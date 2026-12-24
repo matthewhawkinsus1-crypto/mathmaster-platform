@@ -43,9 +43,9 @@ Found by playing the games as a teacher from another district would, with 3 stud
 ## Which have the owner's yes
 
 - **Patch 1: yes** (Q347, 24 December; row 536 of the polish list). It may merge once its checks are clean. This is not a release. The patch the owner saw is this one, and it goes onto main `5083a3cd6aac` with no line changed: tree `a268cf0c98d8`, ledger and lint pass, 995 of 995 game and Solver Race tests pass. Full suite there: 22,488 tests, 22,486 pass, 0 fail, 2 skipped. It also goes unchanged onto main `498674247` (tree `edeea1c9bcba`; ledger, lint and the same tests pass).
-- **Patches 2 to 9: with the owner** (Q386). They must not land before that yes, nor in the same file as patch 1.
+- **Patches 2 to 9: yes** (Q386, 24 December), once their full run is clean and audit eleven has read the changed patch 2. They land as one file, `LC-LANDING-4-DEMO-2-TO-9.patch`, after patch 1 (#967).
 - **Patch 2 was cut a third time (24 December).** The full suite on 2 to 9 together, on main `498674247`, found one failure: `pxFontSizeRatchet.test.mjs` read a rounding step inside the equation's size as a fixed pixel size. The rounding moved into the helper; the size on the screen is the same (299 of 299 equations whole again). This lane had run only the game tests on the second cut, so it missed it.
-- **2 to 9 together on main `53bbd182c092`:** tree `60ffe4ea92da`; ledger and lint pass; 1,240 of 1,240 game, CI-list and font-size tests pass; full suite running. On this main patch 2's CI step meets two newer ones: keep both sides.
+- **The landing file:** 28 commits, patches 2 to 9 in order and one ledger commit, on #967's head `bbf6e5a73bca` (main `60a4f37aa616` and patch 1). End tree `76a173d393dd`, sha256 `6332084203698181e69ebb1bb8d80880de88fd9cf2f9e53c17ab16b01b46c9e4`. Ledger and lint pass; 1,243 of 1,243 game, CI-list and font-size tests pass; all 299 equations show whole in CI's font. Its full suite is running. Patch 2's CI step met two newer ones; both sides are kept.
 - **First load:** patch 2 adds 16 bytes for students and teachers; the others add 0.
 
 ## Dropped, by the integrator's ruling of 23 December

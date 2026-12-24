@@ -30,6 +30,7 @@ Patches 1 to 7 are one step each, behind a switch, off as shipped. The one marke
 | **landing 1** | `LC-LANDING-1-PACE-RACE.patch` | none: two fixes | main `c31cb695c453` | `e1221451f7fd` | `a482d4964fd6` | `ea3980440015…` | `LC-LANDING.md`; open as #956; audit eleven: TAKE |
 | **landing 2** | `LC-LANDING-2-CLOCKS.patch` | as its parts, all off | landing 1 | `68fff93590ff` | `fa9712d07063` | `9d0bbd091a28…` | `LC-LANDING.md`; table refreshed after #941; full suite clean; audit eleven: TAKE; one more table refresh due after #959 and PR-8 |
 | **landing 3** | `LC-LANDING-3-TABLE-UPKEEP.patch` | none: a build tool | landing 2 | `5a4254fa40c6` | `b337f9f0cd08` | `7630ed2a8db4…` | `LC-LANDING.md`; full suite clean; audit eleven: TAKE |
+| **landing 4**, after #967 | `LC-LANDING-4-DEMO-2-TO-9.patch` | none: eight fixes | #967 `bbf6e5a73bca` | `e65247f18ab9` | `76a173d393dd` | `633208420369…` | `LC-DEMO.md`; the owner said yes (Q386) once clean and read; full suite running; with audit eleven |
 | replaced | `LC-LANDING-AFTER-936.patch` | | | | | | use the two above |
 
 Full hashes are in the notes.

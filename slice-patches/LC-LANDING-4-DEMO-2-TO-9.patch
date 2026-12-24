@@ -1,0 +1,2169 @@
+From 4868a3260f08fa4a37aec8a6604feb4b217d9a24 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 15:36:33 +0000
+Subject: [PATCH 01/28] Live Challenge: a round shows its question's table,
+ graph, steps or equation
+
+Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
+---
+ .../LiveChallengeArenaProjector.jsx           |   5 +-
+ .../LiveChallengeFieldQuestion.jsx            |   4 +
+ .../liveChallenge/LiveChallengeTeacher.jsx    |   2 +
+ .../liveChallenge/RoundQuestionMaterial.jsx   |  32 +++++
+ .../liveChallenge/roundEquationLatex.js       |  30 +++++
+ .../liveChallengeQuestionMaterial.test.mjs    | 112 ++++++++++++++++++
+ 6 files changed, 184 insertions(+), 1 deletion(-)
+ create mode 100644 src/components/liveChallenge/RoundQuestionMaterial.jsx
+ create mode 100644 src/platform/liveChallenge/roundEquationLatex.js
+ create mode 100644 tests/platform/liveChallengeQuestionMaterial.test.mjs
+
+diff --git a/src/components/liveChallenge/LiveChallengeArenaProjector.jsx b/src/components/liveChallenge/LiveChallengeArenaProjector.jsx
+index 65374d2eb..523acd6a1 100644
+--- a/src/components/liveChallenge/LiveChallengeArenaProjector.jsx
++++ b/src/components/liveChallenge/LiveChallengeArenaProjector.jsx
+@@ -4,6 +4,7 @@ import { useModalDialog } from '../../ui/Dialog.jsx';
+ import { RushRaceBoard, rushBadges, rushSettingsLine } from './GraphFeatureRushHost.jsx';
+ import { lineSettingsLine } from './LineGraphHost.jsx';
+ import RevealedLine from './RevealedLine.jsx';
++import RoundQuestionMaterial from './RoundQuestionMaterial.jsx';
+ import {
+   ChallengeClockText,
+   ChallengeCountdown,
+@@ -572,7 +573,8 @@ function RunningView({ room, clock, clockOffsetMs, leaderboard, presentation, jo
+   const liveRows = standingsRows(leaderboard);
+   const liveBoard = publicStandingsRows(room, liveRows, { spaceForRows: rows });
+   const prompt = String(room?.currentQuestion?.prompt || '');
+-  const promptSize = prompt.length > 220 ? 'clamp(calc(20 * var(--mm-px)), calc(3vh * var(--mm-text-scale, 1)), calc(30 * var(--mm-px)))' : prompt.length > 120 ? 'clamp(calc(24 * var(--mm-px)), calc(3.8vh * var(--mm-text-scale, 1)), calc(38 * var(--mm-px)))' : 'clamp(calc(28 * var(--mm-px)), calc(5vh * var(--mm-text-scale, 1)), calc(48 * var(--mm-px)))';
++  // A question with a table, a graph or steps under it is written at the long question's size, so both are on screen.
++  const promptSize = prompt.length > 220 || room?.currentQuestion?.stimulus ? 'clamp(calc(20 * var(--mm-px)), calc(3vh * var(--mm-text-scale, 1)), calc(30 * var(--mm-px)))' : prompt.length > 120 ? 'clamp(calc(24 * var(--mm-px)), calc(3.8vh * var(--mm-text-scale, 1)), calc(38 * var(--mm-px)))' : 'clamp(calc(28 * var(--mm-px)), calc(5vh * var(--mm-text-scale, 1)), calc(48 * var(--mm-px)))';
+   const answeredShare = joinedCount > 0 ? Math.min(100, Math.round((answeredCount / joinedCount) * 100)) : 0;
+   return (
+     <div className="mm-arena-running-grid" style={{ height: '100%', minHeight: 0, display: 'grid', gridTemplateColumns: 'minmax(0,1.45fr) minmax(min(100%, 320px),.85fr)', gap: 'clamp(12px, 1.6vw, 20px)' }}>
+@@ -594,6 +596,7 @@ function RunningView({ room, clock, clockOffsetMs, leaderboard, presentation, jo
+           >
+             {room?.currentQuestion?.prompt}
+           </MathText>
++          <RoundQuestionMaterial question={room?.currentQuestion} projector />
+         </div>
+         <div>
+           <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, fontSize: 'clamp(calc(14 * var(--mm-px)), calc(1.4vw * var(--mm-text-scale, 1)), calc(19 * var(--mm-px)))', fontWeight: 900, color: 'rgba(236,241,255,.78)' }}>
+diff --git a/src/components/liveChallenge/LiveChallengeFieldQuestion.jsx b/src/components/liveChallenge/LiveChallengeFieldQuestion.jsx
+index 4e157cca1..abf098e08 100644
+--- a/src/components/liveChallenge/LiveChallengeFieldQuestion.jsx
++++ b/src/components/liveChallenge/LiveChallengeFieldQuestion.jsx
+@@ -1,6 +1,7 @@
+ import { useEffect, useId, useMemo, useRef, useState } from 'react';
+ import MathInput from '../../MathInput.jsx';
+ import MathText from '../common/MathText.jsx';
++import { PathQuestionStimulus } from '../student/PathQuestionStimulus.jsx';
+ import { liveChallengeResponseReadiness } from '../../../functions/shared/liveChallenge.mjs';
+ import { radioGroupKeyAction, radioTabStopIndex } from '../../platform/interaction/radioGroupKeys.js';
+ import TypedEntryNotice from '../common/TypedEntryNotice.jsx';
+@@ -286,6 +287,9 @@ function LiveChallengeFieldQuestionView({ question, disabled, onSubmit }) {
+       <MathText as="h2" style={{ margin: '8px 0 18px', whiteSpace: 'pre-wrap', lineHeight: 1.45, fontSize: 'calc(22 * var(--mm-px))' }}>
+         {question?.prompt}
+       </MathText>
++      {/* The table, graph, pairs or steps the question is about: My Math Path draws
++          the same card for the same question (PathSessionPlayer.jsx). */}
++      <PathQuestionStimulus stimulus={question?.stimulus} headingLevel={3} />
+       <div style={{ display: 'grid', gap: 15 }}>
+         {fields.map((field, fieldIndex) => {
+           const locked = disabled || busy;
+diff --git a/src/components/liveChallenge/LiveChallengeTeacher.jsx b/src/components/liveChallenge/LiveChallengeTeacher.jsx
+index fc6a4bd75..3e3a913be 100644
+--- a/src/components/liveChallenge/LiveChallengeTeacher.jsx
++++ b/src/components/liveChallenge/LiveChallengeTeacher.jsx
+@@ -9,6 +9,7 @@ import { ChallengeClockText, ChallengeCountdown, ChallengeShellStyles, ConfirmDi
+ import { HostControlBar, HostRosterPanel, HostRoundResultsPanel, HostSolutionPanel, NotJoinedLine, StagePill } from './ChallengeHostConsole.jsx';
+ import MathText from '../common/MathText.jsx';
+ import { SR_ONLY_STYLE } from '../../ui/srOnly.js';
++import RoundQuestionMaterial from './RoundQuestionMaterial.jsx';
+ import { fetchPathCoverage } from '../../platform/path/pathCoverageService.js';
+ import { summarizeCoverage } from '../../../functions/shared/pathCoverage.mjs';
+ import { publicLeaderboard } from '../../../functions/shared/liveChallenge.mjs';
+@@ -268,6 +269,7 @@ export function ChallengeLiveStatus({ room, clockOffsetMs = 0, answeredCount = 0
+         <div style={{ flex: '1 1 320px', minWidth: 0 }}>
+           <div style={{ color: 'var(--mm-primary-text)', fontSize: 'calc(12 * var(--mm-px))', fontWeight: 1000, textTransform: 'uppercase' }}>{clock.isReplay ? `Second Chance round ${clock.replayNumber}` : `Round ${(room.currentRound || 0) + 1} of ${room.roundCount}`} · {room.currentQuestion?.teksCode || 'Mixed review'}</div>
+           <MathText as="div" style={{ marginTop: 8, whiteSpace: 'pre-wrap', fontSize: 'calc(20 * var(--mm-px))', lineHeight: 1.45, fontWeight: 700 }}>{room.currentQuestion?.prompt}</MathText>
++          <RoundQuestionMaterial question={room.currentQuestion} />
+         </div>
+         <div style={{ minWidth: 150, textAlign: 'center', padding: 12, borderRadius: 12, background: low || locked ? 'var(--mm-error-bg)' : 'var(--mm-primary-soft)', color: low || locked ? 'var(--mm-error-text)' : 'var(--mm-primary-text)' }}>
+           <div style={{ fontSize: 'calc(12 * var(--mm-px))', fontWeight: 900, textTransform: 'uppercase' }}>{timerLabel}</div>
+diff --git a/src/components/liveChallenge/RoundQuestionMaterial.jsx b/src/components/liveChallenge/RoundQuestionMaterial.jsx
+new file mode 100644
+index 000000000..e727bedd3
+--- /dev/null
++++ b/src/components/liveChallenge/RoundQuestionMaterial.jsx
+@@ -0,0 +1,32 @@
++import MathText from '../common/MathText.jsx';
++import { PathQuestionStimulus } from '../student/PathQuestionStimulus.jsx';
++import { roundEquationLatex } from '../../platform/liveChallenge/roundEquationLatex.js';
++
++/*
++ * WHAT A CLASSIC ROUND'S QUESTION ASKS ABOUT, under its prompt on the
++ * projector and the teacher's console: the equation of a round solved in the
++ * algebra workspace (its prompt says only "Solve for x"), and the table,
++ * graph, pairs, steps or list the question refers to. A student's own screen
++ * draws the same card through the same PathQuestionStimulus.
++ *
++ * The card has the page's own colours, so on the dark arena its text colour
++ * is set here too: what inherits it (a graph's curve) would otherwise be
++ * drawn white on white.
++ */
++export default function RoundQuestionMaterial({ question, projector = false }) {
++  const latex = roundEquationLatex(question);
++  const stimulus = question?.stimulus || null;
++  if (!latex && !stimulus) return null;
++  return (
++    <>
++      {latex && (
++        <div data-mm-round-equation="1" style={{ marginTop: projector ? 18 : 8, fontWeight: 700, fontSize: projector ? 'clamp(calc(34 * var(--mm-px)), calc(7vh * var(--mm-text-scale, 1)), calc(68 * var(--mm-px)))' : 'calc(26 * var(--mm-px))' }}><MathText>{`$${latex}$`}</MathText></div>
++      )}
++      {stimulus && (
++        <div data-mm-round-stimulus="1" style={{ marginTop: 10, textAlign: 'left', color: 'var(--mm-text-strong)', ...(projector ? { zoom: stimulus.graph || stimulus.panels?.length ? 1 : 1.2 } : null) }}>
++          <PathQuestionStimulus stimulus={stimulus} headingLevel={3} />
++        </div>
++      )}
++    </>
++  );
++}
+diff --git a/src/platform/liveChallenge/roundEquationLatex.js b/src/platform/liveChallenge/roundEquationLatex.js
+new file mode 100644
+index 000000000..06d410364
+--- /dev/null
++++ b/src/platform/liveChallenge/roundEquationLatex.js
+@@ -0,0 +1,30 @@
++/*
++ * THE EQUATION OF A ROUND SOLVED IN THE ALGEBRA WORKSPACE, as mathematics.
++ *
++ * A Solver Race question's prompt is "Solve for x using the algebra
++ * workspace." and its equation travels beside it, written for the workspace to
++ * parse (`2*(x+3)-6 = 6`, `|x-6| <= 5`). The student's workspace draws it; the
++ * projector and the console had only the prompt. A question whose own prompt
++ * already writes its equation gets nothing more.
++ *
++ * Pure: no React, no I/O.
++ */
++const TERM = String.raw`(?:\([^()]*\)|[A-Za-z]|\d+(?:\.\d+)?)`;
++const FRACTION = new RegExp(String.raw`(${TERM}(?:\*${TERM})*)\/(${TERM})`, 'g');
++const bare = (part) => (/^\([^()]*\)$/.test(part) ? part.slice(1, -1) : part);
++
++export const plainEquationToLatex = (value) => String(value ?? '').trim()
++  .replace(FRACTION, (match, top, bottom) => `\\frac{${bare(top)}}{${bare(bottom)}}`)
++  .replace(/(\d)\s*\*\s*(?=\d)/g, '$1 \\cdot ')
++  .replace(/\s*\*\s*/g, '')
++  .replace(/<=/g, '\\le ')
++  .replace(/>=/g, '\\ge ');
++
++/** The round's equation in LaTeX, or '' when it has none or its prompt already shows one. */
++export const roundEquationLatex = (question) => {
++  if (question?.pathToolId !== 'stepAlgebra') return '';
++  if (/[=<>≤≥]|\\(?:le|ge|lt|gt)(?![A-Za-z])/.test(String(question.prompt ?? ''))) return '';
++  const written = String(question.tool?.equationLatex || question.tool?.equation || '').trim();
++  if (!written) return '';
++  return written.includes('\\') ? written : plainEquationToLatex(written);
++};
+diff --git a/tests/platform/liveChallengeQuestionMaterial.test.mjs b/tests/platform/liveChallengeQuestionMaterial.test.mjs
+new file mode 100644
+index 000000000..d529b4566
+--- /dev/null
++++ b/tests/platform/liveChallengeQuestionMaterial.test.mjs
+@@ -0,0 +1,112 @@
++// A LIVE CHALLENGE ROUND SHOWS THE WHOLE QUESTION.
++//
++// "The table lists points on a line. What is the slope?" with no table. A Standard Challenge drew a question's prompt
++// and its answer boxes and nothing else: the table, graph, ordered pairs or steps the prompt refers to reached the
++// room (mathPath.sanitizeStimulus) and no screen of the game read them, on the student's device, the projector or the
++// teacher's console. My Math Path draws the same questions with PathQuestionStimulus. In a Solver Race the projector
++// and the console said "Solve for x using the algebra workspace." and never which equation.
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import React from 'react';
++import { renderToStaticMarkup } from 'react-dom/server';
++
++import { SOLVER_RACE_CATALOG, generateSolverRaceQuestion } from '../../functions/shared/solverRace.mjs';
++import { plainEquationToLatex, roundEquationLatex } from '../../src/platform/liveChallenge/roundEquationLatex.js';
++
++let vite = null;
++before(async () => {
++  const { createServer } = await import('vite');
++  vite = await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'silent' });
++});
++after(async () => { await vite?.close(); });
++
++const markup = async (file, exportName, props) => {
++  const module = await vite.ssrLoadModule(file);
++  return renderToStaticMarkup(React.createElement(module[exportName], props));
++};
++
++const TABLE_QUESTION = {
++  questionInstanceId: 'q1',
++  prompt: 'The table lists points on a line. What is the slope?',
++  teksCode: 'A.3A',
++  responseFields: [{ id: 'slope', label: 'Slope', inputProfile: 'number' }],
++  stimulus: { kind: 'table', title: 'Points on the line', table: { headers: ['x', 'y'], rows: [{ cells: ['4', '91'] }, { cells: ['6', '97'] }] } },
++};
++const STEPS_QUESTION = { ...TABLE_QUESTION, prompt: 'Which step has the mistake?', stimulus: { kind: 'steps', steps: [{ id: 's1', label: 'Step 1', work: 'Subtract eleven' }] } };
++const SOLVER_QUESTION = { questionInstanceId: 'q2', prompt: 'Solve for x using the algebra workspace.', pathToolId: 'stepAlgebra', tool: { equation: '3*x = -18', challengeFamily: 'linearEquation' } };
++
++const room = (currentQuestion) => {
++  const startsAt = Date.now() - 2000;
++  return {
++    roomId: 'r', title: 'Period 1', status: 'running', roundState: 'open', currentRound: 0, roundCount: 3, roundVersion: 1,
++    startsAt, endsAt: startsAt + 600_000, roundStartedAt: startsAt, roundEndsAt: startsAt + 600_000, currentQuestion,
++  };
++};
++const SCREENS = {
++  student: (question) => markup('/src/components/liveChallenge/LiveChallengeFieldQuestion.jsx', 'default', { question, disabled: false, onSubmit() {} }),
++  projector: (question) => markup('/src/components/liveChallenge/LiveChallengeArenaProjector.jsx', 'default', { room: room(question), joinedCount: 3, answeredCount: 0, onExit() {} }),
++  console: (question) => markup('/src/components/liveChallenge/LiveChallengeTeacher.jsx', 'ChallengeLiveStatus', { room: room(question), joinedCount: 3 }),
++};
++
++for (const [screen, draw] of Object.entries(SCREENS)) {
++  test(`the ${screen} shows the table and the steps a question is about`, async () => {
++    const table = await draw(TABLE_QUESTION);
++    assert.match(table, /The table lists points on a line/, 'the prompt');
++    assert.match(table, /<table[\s\S]*91[\s\S]*97[\s\S]*<\/table>/, 'and its table');
++    assert.match(await draw(STEPS_QUESTION), /<ol[\s\S]*Step 1[\s\S]*Subtract eleven[\s\S]*<\/ol>/, 'and its steps');
++    assert.doesNotMatch(await draw({ ...TABLE_QUESTION, stimulus: null }), /<table|Question information/, 'and nothing for a question with none');
++  });
++}
++
++test('the table is read after the prompt and before the answer boxes on the student screen', async () => {
++  const page = await SCREENS.student(TABLE_QUESTION);
++  assert.ok(page.indexOf('The table lists') < page.indexOf('<table') && page.indexOf('</table>') < page.indexOf('Slope</'), 'prompt, table, box');
++});
++
++test('a Solver Race round shows its equation on the projector and the console', async () => {
++  for (const screen of ['projector', 'console']) {
++    const page = await SCREENS[screen](SOLVER_QUESTION);
++    assert.match(page, /data-mm-round-equation="1"/, screen);
++    assert.match(page, /18/, `${screen}: its numbers`);
++  }
++});
++
++// Both spellings as arithmetic, so the LaTeX is checked by what it says and not by how this repository writes it.
++const toJs = (text) => {
++  let js = text;
++  for (let guard = 0; guard < 6; guard += 1) js = js.replace(/\\frac\{([^{}]*)\}\{([^{}]*)\}/g, '(($1)/($2))');
++  js = js.replace(/\\cdot/g, '*').replace(/\\le(?![A-Za-z])/g, '<=').replace(/\\ge(?![A-Za-z])/g, '>=').replace(/\s+/g, '');
++  js = js.replace(/\|([^|]*)\|/g, '§($1)');
++  for (let guard = 0; guard < 2; guard += 1) js = js.replace(/([0-9A-Za-z)])(?=[A-Za-z(§])/g, '$1*');
++  return js.replace(/§/g, 'Math.abs').replace(/([A-Za-z])\*(?=[a-z]+\()/g, '$1');
++};
++const VALUES = Object.freeze(Object.fromEntries([...'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ'].map((letter, index) => [letter, 1.7 + index * 0.31])));
++const sides = (text) => toJs(text).split(/<=|>=|=|<|>/).map((side) => {
++  const js = side.replace(/Math\.abs|[A-Za-z]/g, (token) => (token === 'Math.abs' ? token : String(VALUES[token])));
++  assert.match(js.replace(/Math\.abs/g, ''), /^[-+*/().0-9e]+$/, `${text} -> ${js}`);
++  // eslint-disable-next-line no-new-func
++  return Number(new Function(`return (${js});`)());
++});
++const signs = (text) => text.replace(/\\le(?![A-Za-z])/g, '<=').replace(/\\ge(?![A-Za-z])/g, '>=').match(/<=|>=|=|<|>/g);
++
++test('every Solver Race equation is written as mathematics and says the same thing', () => {
++  for (const structure of SOLVER_RACE_CATALOG) {
++    for (const seed of ['a', 'b', 'c']) {
++      const { equation, id } = generateSolverRaceQuestion(structure, `shown-${seed}`);
++      const latex = plainEquationToLatex(equation);
++      assert.doesNotMatch(latex, /\*|\//, `${id}: ${latex}`);
++      assert.deepEqual(signs(latex), signs(equation), `${id}: ${latex}`);
++      const [stored, shown] = [sides(equation), sides(latex)];
++      assert.equal(shown.length, stored.length, id);
++      stored.forEach((value, index) => assert.ok(Math.abs(value - shown[index]) < 1e-9, `${id}: ${equation} shown as ${latex}`));
++    }
++  }
++});
++
++test('a prompt that already writes its equation gets no second copy, and other questions none', () => {
++  assert.equal(roundEquationLatex(SOLVER_QUESTION), '3x = -18');
++  assert.equal(roundEquationLatex({ ...SOLVER_QUESTION, prompt: 'Solve $3x = -18$.' }), '');
++  assert.equal(roundEquationLatex({ ...SOLVER_QUESTION, tool: { equationLatex: '\\frac{x}{3} = 5' } }), '\\frac{x}{3} = 5');
++  assert.equal(roundEquationLatex(TABLE_QUESTION), '');
++  assert.equal(roundEquationLatex(null), '');
++});
+
+base-commit: bbf6e5a73bca89a681b61e5033ff549d9deedfd5
+-- 
+2.43.0
+
+
+From 4c56578c49a48611b0e9fc0190d4ec36daeb37ef Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 15:36:34 +0000
+Subject: [PATCH 02/28] Switch ledger: the question material on the three
+ screens
+
+Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
+---
+ .../liveChallenge/LiveChallengeArenaProjector.jsx.json       | 5 +++++
+ .../liveChallenge/LiveChallengeFieldQuestion.jsx.json        | 4 ++++
+ .../components/liveChallenge/LiveChallengeTeacher.jsx.json   | 4 +++-
+ .../components/liveChallenge/RoundQuestionMaterial.jsx.json  | 3 +++
+ .../src/platform/liveChallenge/roundEquationLatex.js.json    | 3 +++
+ 5 files changed, 18 insertions(+), 1 deletion(-)
+ create mode 100644 docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeArenaProjector.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeFieldQuestion.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/components/liveChallenge/RoundQuestionMaterial.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/liveChallenge/roundEquationLatex.js.json
+
+diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeArenaProjector.jsx.json b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeArenaProjector.jsx.json
+new file mode 100644
+index 000000000..e19b0467e
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeArenaProjector.jsx.json
+@@ -0,0 +1,5 @@
++[
++{"key":"b82cdaa8ee225afd","at":"+576,2","box":"d","what":"Live Challenge: the student screen, projector and console draw the question's table, graph, steps or equation"},
++{"key":"c39bdd04a07589f8","at":"+7","box":"d","what":"Live Challenge: the student screen, projector and console draw the question's table, graph, steps or equation"},
++{"key":"c6a28df8a05f126c","at":"+599","box":"d","what":"Live Challenge: the student screen, projector and console draw the question's table, graph, steps or equation"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeFieldQuestion.jsx.json b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeFieldQuestion.jsx.json
+new file mode 100644
+index 000000000..e1675b2a7
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeFieldQuestion.jsx.json
+@@ -0,0 +1,4 @@
++[
++{"key":"e2e76238f11b194d","at":"+4","box":"d","what":"Live Challenge: the student screen, projector and console draw the question's table, graph, steps or equation"},
++{"key":"fa1cdd733b55551d","at":"+290,3","box":"d","what":"Live Challenge: the student screen, projector and console draw the question's table, graph, steps or equation"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeTeacher.jsx.json b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeTeacher.jsx.json
+index 1e14b4a8c..0a30f2cec 100644
+--- a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeTeacher.jsx.json
++++ b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeTeacher.jsx.json
+@@ -3,6 +3,8 @@
+ {"key":"24a4760115effc83","at":"+509","box":"d","what":"A host's remembered Live Challenge room that no longer exists is forgotten and said so, instead of loading for ever; a room already on screen is never dropped (CHALLENGE-ROOM-GONE). Test: liveChallengeJoinBackoff.test.mjs."},
+ {"key":"40da97ccd7b3d8a0","at":"+507","box":"d","what":"A host's remembered Live Challenge room that no longer exists is forgotten and said so, instead of loading for ever; a room already on screen is never dropped (CHALLENGE-ROOM-GONE). Test: liveChallengeJoinBackoff.test.mjs."},
+ {"key":"53d2797ef1267d34","at":"+75","box":"d","what":"A host's remembered Live Challenge room that no longer exists is forgotten and said so, instead of loading for ever; a room already on screen is never dropped (CHALLENGE-ROOM-GONE). Test: liveChallengeJoinBackoff.test.mjs."},
++{"key":"94f76116941af0a0","at":"+272","box":"d","what":"Live Challenge: the student screen, projector and console draw the question's table, graph, steps or equation"},
+ {"key":"bf99de141d9f1ae2","at":"+330","box":"d","what":"a fix: the teacher's screens play music and the end-of-round and end-of-game announcer, no effects; one host tab plays; owner's ruling of 22 December 2026 (Q157); tests/platform/liveChallengeSoundScreens.test.mjs"},
+-{"key":"d54c1420dd851a94","at":"+334","box":"d","what":"a fix: the teacher's screens play music and the end-of-round and end-of-game announcer, no effects; one host tab plays; owner's ruling of 22 December 2026 (Q157); tests/platform/liveChallengeSoundScreens.test.mjs"}
++{"key":"d54c1420dd851a94","at":"+334","box":"d","what":"a fix: the teacher's screens play music and the end-of-round and end-of-game announcer, no effects; one host tab plays; owner's ruling of 22 December 2026 (Q157); tests/platform/liveChallengeSoundScreens.test.mjs"},
++{"key":"f4b1d08498d45bc0","at":"+12","box":"d","what":"Live Challenge: the student screen, projector and console draw the question's table, graph, steps or equation"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/RoundQuestionMaterial.jsx.json b/docs/plans/switch-ledger/src/components/liveChallenge/RoundQuestionMaterial.jsx.json
+new file mode 100644
+index 000000000..bc043d5ef
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/liveChallenge/RoundQuestionMaterial.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"520eb21242743f80","at":"+1,32 (added)","box":"d","what":"Live Challenge: the student screen, projector and console draw the question's table, graph, steps or equation"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/liveChallenge/roundEquationLatex.js.json b/docs/plans/switch-ledger/src/platform/liveChallenge/roundEquationLatex.js.json
+new file mode 100644
+index 000000000..1220cc511
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/liveChallenge/roundEquationLatex.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"4f85ddefe91d1e94","at":"+1,30 (added)","box":"d","what":"Live Challenge: the student screen, projector and console draw the question's table, graph, steps or equation"}
++]
+-- 
+2.43.0
+
+
+From 322405929b3e85288b964f68e9e4053084fee990 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 15:54:25 +0000
+Subject: [PATCH 03/28] Live Challenge projector: a question's graph stands
+ beside its words, whole
+
+Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
+---
+ .../liveChallenge/LiveChallengeArenaProjector.jsx      |  6 +++++-
+ tests/platform/liveChallengeQuestionMaterial.test.mjs  | 10 ++++++++++
+ 2 files changed, 15 insertions(+), 1 deletion(-)
+
+diff --git a/src/components/liveChallenge/LiveChallengeArenaProjector.jsx b/src/components/liveChallenge/LiveChallengeArenaProjector.jsx
+index 523acd6a1..a7b2ce91e 100644
+--- a/src/components/liveChallenge/LiveChallengeArenaProjector.jsx
++++ b/src/components/liveChallenge/LiveChallengeArenaProjector.jsx
+@@ -575,6 +575,8 @@ function RunningView({ room, clock, clockOffsetMs, leaderboard, presentation, jo
+   const prompt = String(room?.currentQuestion?.prompt || '');
+   // A question with a table, a graph or steps under it is written at the long question's size, so both are on screen.
+   const promptSize = prompt.length > 220 || room?.currentQuestion?.stimulus ? 'clamp(calc(20 * var(--mm-px)), calc(3vh * var(--mm-text-scale, 1)), calc(30 * var(--mm-px)))' : prompt.length > 120 ? 'clamp(calc(24 * var(--mm-px)), calc(3.8vh * var(--mm-text-scale, 1)), calc(38 * var(--mm-px)))' : 'clamp(calc(28 * var(--mm-px)), calc(5vh * var(--mm-text-scale, 1)), calc(48 * var(--mm-px)))';
++  // A graph stands beside the words, where the screen has its height; under them only its top showed.
++  const graphBeside = Boolean(room?.currentQuestion?.stimulus?.graph || room?.currentQuestion?.stimulus?.panels?.length);
+   const answeredShare = joinedCount > 0 ? Math.min(100, Math.round((answeredCount / joinedCount) * 100)) : 0;
+   return (
+     <div className="mm-arena-running-grid" style={{ height: '100%', minHeight: 0, display: 'grid', gridTemplateColumns: 'minmax(0,1.45fr) minmax(min(100%, 320px),.85fr)', gap: 'clamp(12px, 1.6vw, 20px)' }}>
+@@ -588,7 +590,8 @@ function RunningView({ room, clock, clockOffsetMs, leaderboard, presentation, jo
+         {/* A long question scrolls in this box, and on a phone the column around it scrolls, and neither held anything
+             Tab could reach (TT27, fifth slice; axe scrollable-region-focusable on a phone): a named region the keyboard
+             can reach and scroll from. */}
+-        <div role="region" aria-label="Question" tabIndex={0} style={{ minHeight: 0, overflow: 'auto' }}>
++        <div role="region" aria-label="Question" tabIndex={0} style={{ minHeight: 0, overflow: 'auto', ...(graphBeside ? { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 260px), 1fr))', gap: 16, alignItems: 'start' } : null) }}>
++          <div>
+           <div style={labelStyle}>{finishing ? 'Finishing up' : locked ? 'Time is up' : 'Solve now'}</div>
+           <MathText
+             as="div"
+@@ -596,6 +599,7 @@ function RunningView({ room, clock, clockOffsetMs, leaderboard, presentation, jo
+           >
+             {room?.currentQuestion?.prompt}
+           </MathText>
++          </div>
+           <RoundQuestionMaterial question={room?.currentQuestion} projector />
+         </div>
+         <div>
+diff --git a/tests/platform/liveChallengeQuestionMaterial.test.mjs b/tests/platform/liveChallengeQuestionMaterial.test.mjs
+index d529b4566..2d1fdb8fc 100644
+--- a/tests/platform/liveChallengeQuestionMaterial.test.mjs
++++ b/tests/platform/liveChallengeQuestionMaterial.test.mjs
+@@ -58,6 +58,16 @@ for (const [screen, draw] of Object.entries(SCREENS)) {
+   });
+ }
+ 
++test('the projector stands a graph beside the words, and a table under them', async () => {
++  // Under a prompt of three lines only the top of a graph fitted a 768-pixel projector.
++  const graph = { ...TABLE_QUESTION, prompt: 'Read the graph.', stimulus: { kind: 'graph', graph: { xMin: -5, xMax: 5, yMin: -5, yMax: 5, ariaLabel: 'A line', lines: [{ label: 'Line', boundaryStyle: 'solid', points: [{ x: 0, y: 1 }, { x: 1, y: 3 }] }] } } };
++  const region = (page) => page.match(/<div role="region" aria-label="Question"[^>]*>/)?.[0] || '';
++  const beside = await SCREENS.projector(graph);
++  assert.match(beside, /data-mm-round-stimulus="1"/);
++  assert.match(region(beside), /grid-template-columns:repeat\(auto-fit/);
++  assert.doesNotMatch(region(await SCREENS.projector(TABLE_QUESTION)), /grid-template-columns/);
++});
++
+ test('the table is read after the prompt and before the answer boxes on the student screen', async () => {
+   const page = await SCREENS.student(TABLE_QUESTION);
+   assert.ok(page.indexOf('The table lists') < page.indexOf('<table') && page.indexOf('</table>') < page.indexOf('Slope</'), 'prompt, table, box');
+-- 
+2.43.0
+
+
+From 1f9749f730de4efeb2e739dde275e73aa9f21526 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 15:54:27 +0000
+Subject: [PATCH 04/28] Switch ledger: the graph beside its words
+
+Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
+---
+ .../liveChallenge/LiveChallengeArenaProjector.jsx.json       | 5 +++--
+ 1 file changed, 3 insertions(+), 2 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeArenaProjector.jsx.json b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeArenaProjector.jsx.json
+index e19b0467e..0aa5f52b7 100644
+--- a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeArenaProjector.jsx.json
++++ b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeArenaProjector.jsx.json
+@@ -1,5 +1,6 @@
+ [
+-{"key":"b82cdaa8ee225afd","at":"+576,2","box":"d","what":"Live Challenge: the student screen, projector and console draw the question's table, graph, steps or equation"},
++{"key":"5ef32cfa12b3ac30","at":"+593,2","box":"d","what":"Live Challenge: the student screen, projector and console draw the question's table, graph, steps or equation"},
+ {"key":"c39bdd04a07589f8","at":"+7","box":"d","what":"Live Challenge: the student screen, projector and console draw the question's table, graph, steps or equation"},
+-{"key":"c6a28df8a05f126c","at":"+599","box":"d","what":"Live Challenge: the student screen, projector and console draw the question's table, graph, steps or equation"}
++{"key":"d651f18f52b3d659","at":"+602,2","box":"d","what":"Live Challenge: the student screen, projector and console draw the question's table, graph, steps or equation"},
++{"key":"df708b733701511e","at":"+576,4","box":"d","what":"Live Challenge: the student screen, projector and console draw the question's table, graph, steps or equation"}
+ ]
+-- 
+2.43.0
+
+
+From 7690638dee73de60c49df87cc1ba4282cb95d1e2 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 18:04:57 +0000
+Subject: [PATCH 05/28] Live Challenge projector: a long equation is drawn
+ smaller, not cut off
+
+The fit, its browser check and its CI step are the polish fixes lane's (PROJECTOR-EQUATION), which this replaces.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
+---
+ .../workflows/student-teacher-journeys.yml    |  5 +
+ .../liveChallenge/RoundQuestionMaterial.jsx   | 10 +-
+ .../liveChallenge/roundEquationLatex.js       |  9 ++
+ .../liveChallengeProjectorEquation.html       |  8 ++
+ .../liveChallengeProjectorEquation.mjs        | 98 +++++++++++++++++++
+ .../liveChallengeProjectorEquationMain.jsx    | 33 +++++++
+ .../liveChallengeQuestionMaterial.test.mjs    | 20 +++-
+ .../platform/pass3BrowserDriversInCi.test.mjs |  2 +
+ 8 files changed, 182 insertions(+), 3 deletions(-)
+ create mode 100644 tests/browser/teacherWorkflow/liveChallengeProjectorEquation.html
+ create mode 100644 tests/browser/teacherWorkflow/liveChallengeProjectorEquation.mjs
+ create mode 100644 tests/browser/teacherWorkflow/liveChallengeProjectorEquationMain.jsx
+
+diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
+index fa08d480a..fb679d2d3 100644
+--- a/.github/workflows/student-teacher-journeys.yml
++++ b/.github/workflows/student-teacher-journeys.yml
+@@ -835,6 +835,11 @@ jobs:
+         env:
+           PLAYWRIGHT_MODULE: playwright
+         run: node tests/browser/teacherWorkflow/classroomStepsJourneys.mjs
++      - name: The projector shows every Solver Race equation
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++        run: node tests/browser/teacherWorkflow/liveChallengeProjectorEquation.mjs
+       # Finding the work: Home's counts (late or missing, due today, second
+       # chances) each open Assignments on exactly the rows counted; a row
+       # says what it can still earn and until when ("Reopened: earn up to 50
+diff --git a/src/components/liveChallenge/RoundQuestionMaterial.jsx b/src/components/liveChallenge/RoundQuestionMaterial.jsx
+index e727bedd3..3c316d9b0 100644
+--- a/src/components/liveChallenge/RoundQuestionMaterial.jsx
++++ b/src/components/liveChallenge/RoundQuestionMaterial.jsx
+@@ -1,6 +1,6 @@
+ import MathText from '../common/MathText.jsx';
+ import { PathQuestionStimulus } from '../student/PathQuestionStimulus.jsx';
+-import { roundEquationLatex } from '../../platform/liveChallenge/roundEquationLatex.js';
++import { equationEms, roundEquationLatex } from '../../platform/liveChallenge/roundEquationLatex.js';
+ 
+ /*
+  * WHAT A CLASSIC ROUND'S QUESTION ASKS ABOUT, under its prompt on the
+@@ -9,6 +9,9 @@ import { roundEquationLatex } from '../../platform/liveChallenge/roundEquationLa
+  * graph, pairs, steps or list the question refers to. A student's own screen
+  * draws the same card through the same PathQuestionStimulus.
+  *
++ * The equation is as large as the wall allows and never wider than its box: a
++ * long one is drawn smaller, not cut off.
++ *
+  * The card has the page's own colours, so on the dark arena its text colour
+  * is set here too: what inherits it (a graph's curve) would otherwise be
+  * drawn white on white.
+@@ -17,10 +20,13 @@ export default function RoundQuestionMaterial({ question, projector = false }) {
+   const latex = roundEquationLatex(question);
+   const stimulus = question?.stimulus || null;
+   if (!latex && !stimulus) return null;
++  const largest = projector ? 'calc(8vh * var(--mm-text-scale, 1)), calc(84 * var(--mm-px))' : 'calc(26 * var(--mm-px))';
+   return (
+     <>
+       {latex && (
+-        <div data-mm-round-equation="1" style={{ marginTop: projector ? 18 : 8, fontWeight: 700, fontSize: projector ? 'clamp(calc(34 * var(--mm-px)), calc(7vh * var(--mm-text-scale, 1)), calc(68 * var(--mm-px)))' : 'calc(26 * var(--mm-px))' }}><MathText>{`$${latex}$`}</MathText></div>
++        <div data-mm-round-equation="1" style={{ marginTop: projector ? 18 : 8, containerType: 'inline-size' }}>
++          <MathText as="div" style={{ paddingBottom: '.35em', fontSize: `min(${largest}, calc(100cqi / ${equationEms(latex).toFixed(2)}))` }}>{`$${latex}$`}</MathText>
++        </div>
+       )}
+       {stimulus && (
+         <div data-mm-round-stimulus="1" style={{ marginTop: 10, textAlign: 'left', color: 'var(--mm-text-strong)', ...(projector ? { zoom: stimulus.graph || stimulus.panels?.length ? 1 : 1.2 } : null) }}>
+diff --git a/src/platform/liveChallenge/roundEquationLatex.js b/src/platform/liveChallenge/roundEquationLatex.js
+index 06d410364..0d243932f 100644
+--- a/src/platform/liveChallenge/roundEquationLatex.js
++++ b/src/platform/liveChallenge/roundEquationLatex.js
+@@ -28,3 +28,12 @@ export const roundEquationLatex = (question) => {
+   if (!written) return '';
+   return written.includes('\\') ? written : plainEquationToLatex(written);
+ };
++
++/**
++ * How many ems wide an equation can draw, never fewer than it does: a sign with
++ * its spacing is at most 1.34, a bracket 0.42, a digit or letter 0.6 (the polish
++ * fixes lane measured 4,363 equations against it). A screen divides its width by
++ * this, so a short count would cut off a digit.
++ */
++export const equationEms = (latex) => [...String(latex).replace(/\\(?:le|ge|cdot)(?![a-z])/g, '=').replace(/\\[a-z]+|[\s{}$^]/g, '')]
++  .reduce((ems, sign) => ems + (/[-+=<>]/.test(sign) ? 1.34 : /[()|]/.test(sign) ? 0.42 : 0.6), 0.5);
+diff --git a/tests/browser/teacherWorkflow/liveChallengeProjectorEquation.html b/tests/browser/teacherWorkflow/liveChallengeProjectorEquation.html
+new file mode 100644
+index 000000000..d056112e4
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/liveChallengeProjectorEquation.html
+@@ -0,0 +1,8 @@
++<!doctype html>
++<html>
++  <head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /><title>Live Challenge projector: the round's equation</title></head>
++  <body>
++    <div id="root"></div>
++    <script type="module" src="/tests/browser/teacherWorkflow/liveChallengeProjectorEquationMain.jsx"></script>
++  </body>
++</html>
+diff --git a/tests/browser/teacherWorkflow/liveChallengeProjectorEquation.mjs b/tests/browser/teacherWorkflow/liveChallengeProjectorEquation.mjs
+new file mode 100644
+index 000000000..217ea11b2
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/liveChallengeProjectorEquation.mjs
+@@ -0,0 +1,98 @@
++// THE PROJECTOR SHOWS THE EQUATION OF A SOLVER RACE ROUND.
++//
++//   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &
++//   node tests/browser/teacherWorkflow/liveChallengeProjectorEquation.mjs
++//
++//   (TEACHER_HARNESS_ORIGIN, PLAYWRIGHT_MODULE, CHROMIUM_PATH as in
++//   teacherWorkflow/journeys.mjs; SHOTS=<dir> keeps the pictures.)
++//
++// The projector said "Solve for x using the algebra workspace." over an empty
++// card, in every round. Here every Solver Race structure is drawn as the room
++// draws it, and the real projector shows its equation: as mathematics with no
++// `*`, `/` or `<=` left in it, large, and inside the question's box at
++// 1024x768, 1280x800, 1366x768, 1920x1080 and 390 wide. The narrowest wall
++// also takes a second draw of each structure, and every wall takes one long
++// equation. A prompt that already says its equation does not say it twice.
++//
++// Exit code 1 on any finding.
++import { mkdirSync } from 'node:fs';
++import path from 'node:path';
++import { SOLVER_RACE_CATALOG } from '../../../functions/shared/solverRace.mjs';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const ORIGIN = process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188';
++const SHOTS = process.env.SHOTS || '';
++if (SHOTS) mkdirSync(SHOTS, { recursive: true });
++const launch = { args: ['--no-sandbox'] };
++if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
++else if (!process.env.PLAYWRIGHT_MODULE) launch.executablePath = '/opt/pw-browsers/chromium';
++const browser = await chromium.launch(launch);
++const failures = [];
++const PAGE = `${ORIGIN}/tests/browser/teacherWorkflow/liveChallengeProjectorEquation.html`;
++
++// What is measured is the ink: every drawn sign in the shadow root, with the maths fonts loaded. The host's own box is narrower.
++const read = (page) => page.evaluate(async () => {
++  await Promise.all(['KaTeX_Main', 'KaTeX_Math'].map((name) => document.fonts.load(`20px ${name}`)));
++  await document.fonts.ready;
++  await new Promise((done) => { requestAnimationFrame(() => requestAnimationFrame(done)); });
++  const box = document.querySelector('[role="region"][aria-label="Question"]');
++  const frame = box.getBoundingClientRect();
++  const drawn = [...box.querySelectorAll('math-span')].map((node) => {
++    const ink = [node, ...(node.shadowRoot?.querySelectorAll('.ML__latex *') || [])].map((part) => part.getBoundingClientRect()).filter(({ width }) => width);
++    const rect = { left: Math.min(...ink.map(({ left }) => left)), right: Math.max(...ink.map(({ right }) => right)), bottom: Math.max(...ink.map(({ bottom }) => bottom)) };
++    return {
++      fonts: ['KaTeX_Main', 'KaTeX_Math'].every((name) => document.fonts.check(`20px ${name}`)),
++      source: node.textContent,
++      visible: (node.shadowRoot || node).textContent,
++      drawn: Boolean(node.shadowRoot?.querySelector('.ML__latex, .ML__base')),
++      size: parseFloat(getComputedStyle(node).fontSize),
++      inside: rect.left >= frame.left - 1 && rect.right <= frame.right + 1 && rect.bottom <= frame.bottom + 1,
++    };
++  });
++  return { drawn, equation: window.__equation };
++});
++// The equation down to its digits, letters and signs, however it is drawn.
++const signs = (text) => text
++  .replace(/\\le(?![a-z])/g, '<=').replace(/\\ge(?![a-z])/g, '>=')
++  .replace(/\\[a-z]+/g, '').replace(/[\s{}()*/|]/g, '');
++
++const wrongWith = ({ drawn: [one], equation }, innerWidth) => {
++  if (!one) return 'no equation is shown';
++  if (!one.drawn) return 'the equation did not draw';
++  if (/[*/]|<=|>=/.test(one.visible)) return `it reads "${one.visible}"`;
++  if (signs(one.source) !== signs(equation)) return `it says "${one.source}"`;
++  if (!one.fonts) return 'the maths fonts did not load, so its width is not known';
++  if (!one.inside) return 'it runs out of the box, so the class cannot see all of it';
++  return one.size < (innerWidth > 1300 ? 48 : innerWidth > 1000 ? 36 : 20) ? `it is ${one.size}px` : '';
++};
++
++// Wider than any drawn below: it lost 173 px of itself at 1024x768.
++const LONG = '5*(x-5)-2 = 2*(x+3)-42';
++const draws = (width) => [
++  ...(width === 1024 ? ['projector-0', 'a'] : ['projector-0']).flatMap((seed) => SOLVER_RACE_CATALOG.map(({ id }) => ({ id, query: `q=${encodeURIComponent(id)}&seed=${seed}` }))),
++  { id: 'a long equation', query: `equation=${encodeURIComponent(LONG)}` },
++];
++
++for (const size of [{ width: 1024, height: 768 }, { width: 1280, height: 800 }, { width: 1366, height: 768 }, { width: 1920, height: 1080 }, { width: 390, height: 844 }]) {
++  const page = await browser.newPage({ viewport: size });
++  page.on('pageerror', (error) => failures.push(`${size.width}: page error ${error.message}`));
++  let good = 0;
++  for (const structure of draws(size.width)) {
++    await page.goto(`${PAGE}?${structure.query}`, { waitUntil: 'domcontentloaded', timeout: 180000 });
++    await page.getByRole('region', { name: 'Question' }).waitFor({ timeout: 60000 });
++    await page.locator('[aria-label="Question"] math-span').first().waitFor({ timeout: 2500 }).catch(() => {});
++    const seen = await read(page);
++    const wrong = wrongWith(seen, size.width);
++    if (wrong) failures.push(`${size.width}: ${structure.id} (${seen.equation}): ${wrong}`); else good += 1;
++    if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `${structure.id.replace(/ /g, '-')}-${size.width}.png`) });
++  }
++  console.log(`${size.width}: ${good} of ${draws(size.width).length} equations are shown whole`);
++  await page.goto(`${PAGE}?plain=1`, { waitUntil: 'domcontentloaded' });
++  await page.locator('[aria-label="Question"] math-span').first().waitFor({ timeout: 10000 });
++  const times = (await read(page)).drawn.length;
++  if (times !== 1) failures.push(`${size.width}: a prompt that says its equation shows it ${times} times`);
++  await page.close();
++}
++await browser.close();
++if (failures.length) { console.log(`\n${failures.length} finding(s):\n  ${failures.slice(0, 12).join('\n  ')}`); process.exit(1); }
++console.log('\nThe projector shows every Solver Race equation.');
+diff --git a/tests/browser/teacherWorkflow/liveChallengeProjectorEquationMain.jsx b/tests/browser/teacherWorkflow/liveChallengeProjectorEquationMain.jsx
+new file mode 100644
+index 000000000..70d6ac4e8
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/liveChallengeProjectorEquationMain.jsx
+@@ -0,0 +1,33 @@
++/*
++ * THE REAL PROJECTOR ON A SOLVER RACE ROUND AS ISSUED (?q=<structure>).
++ *
++ * The question is drawn from a seed and put through the server's public
++ * payload, the two things the room does; nothing about it is set by hand.
++ * ?equation=<text> puts another equation of the same kind in it.
++ * ?plain=1 is a question whose prompt already says its equation.
++ */
++import React from 'react';
++import { createRoot } from 'react-dom/client';
++import LiveChallengeArenaProjector from '../../../src/components/liveChallenge/LiveChallengeArenaProjector.jsx';
++import { SOLVER_RACE_CATALOG, generateSolverRaceQuestion } from '../../../functions/shared/solverRace.mjs';
++import { buildPublicToolPayload } from '../../../functions/shared/pathToolContracts.mjs';
++import '../../../src/index.css';
++import '../../../src/App.css';
++
++const params = new URLSearchParams(window.location.search);
++const structure = SOLVER_RACE_CATALOG.find((entry) => entry.id === params.get('q')) || SOLVER_RACE_CATALOG[0];
++const issued = generateSolverRaceQuestion(structure, params.get('seed') || 'projector-0');
++const long = params.get('equation');
++if (long) issued.equation = long;
++const question = params.get('plain') === '1' ? { ...issued, prompt: `Solve $${issued.equation}$.` } : issued;
++const payload = buildPublicToolPayload(question);
++if (long) payload.tool = { ...payload.tool, equation: long, equationLatex: undefined };
++const startsAt = Date.now() - 2000;
++const room = {
++  roomId: 'projector-equation', title: 'Made-up class', status: 'running', challengeMode: 'solverRace',
++  solverRaceFocus: 'mixed', solverRaceDifficulty: 'ramp', roundCount: 10, currentRound: 0, roundState: 'open',
++  currentQuestion: { prompt: question.prompt, challengeFamily: question.challengeFamily, ...payload },
++  timingMode: 'timed', startsAt, roundStartedAt: startsAt, endsAt: startsAt + 600000, roundEndsAt: startsAt + 600000,
++};
++window.__equation = question.equation;
++createRoot(document.getElementById('root')).render(<LiveChallengeArenaProjector room={room} joinedCount={2} answeredCount={0} />);
+diff --git a/tests/platform/liveChallengeQuestionMaterial.test.mjs b/tests/platform/liveChallengeQuestionMaterial.test.mjs
+index 2d1fdb8fc..bd8801f6a 100644
+--- a/tests/platform/liveChallengeQuestionMaterial.test.mjs
++++ b/tests/platform/liveChallengeQuestionMaterial.test.mjs
+@@ -11,7 +11,7 @@ import React from 'react';
+ import { renderToStaticMarkup } from 'react-dom/server';
+ 
+ import { SOLVER_RACE_CATALOG, generateSolverRaceQuestion } from '../../functions/shared/solverRace.mjs';
+-import { plainEquationToLatex, roundEquationLatex } from '../../src/platform/liveChallenge/roundEquationLatex.js';
++import { equationEms, plainEquationToLatex, roundEquationLatex } from '../../src/platform/liveChallenge/roundEquationLatex.js';
+ 
+ let vite = null;
+ before(async () => {
+@@ -58,6 +58,24 @@ for (const [screen, draw] of Object.entries(SCREENS)) {
+   });
+ }
+ 
++test('a long equation is drawn smaller on the projector and the console, never wider than its box', async () => {
++  // At 1024 to 1366 pixels wide the end of `5*(x-5)-2 = 2*(x+3)-42` was past the edge: the class read a wrong number.
++  // tests/browser/teacherWorkflow/liveChallengeProjectorEquation.mjs measures every kind; this holds the rule.
++  const widthRule = async (screen, equation) => {
++    const html = await SCREENS[screen]({ ...SOLVER_QUESTION, tool: { ...SOLVER_QUESTION.tool, equation } });
++    const drawn = html.match(/data-mm-round-equation="1" style="[^"]*container-type:inline-size[^"]*"><\w+[^>]*font-size:min\([^"]*100cqi \/ ([\d.]+)/);
++    return Number(drawn?.[1]);
++  };
++  for (const screen of ['projector', 'console']) {
++    const short = await widthRule(screen, '3*x = -18');
++    const long = await widthRule(screen, '5*(x-5)-2 = 2*(x+3)-42');
++    assert.ok(short > 0 && long > 1.8 * short, `${screen}: ${short} and ${long}`);
++  }
++  // 9 digits and letters, 5 signs, 4 brackets, and the space round them: no sign may be left out.
++  assert.equal(equationEms(plainEquationToLatex('5*(x-5)-2 = 2*(x+3)-42')).toFixed(2), (0.5 + 9 * 0.6 + 5 * 1.34 + 4 * 0.42).toFixed(2));
++  assert.equal(equationEms('x \\le 5').toFixed(2), (0.5 + 2 * 0.6 + 1.34).toFixed(2), 'a relation written as a command counts as a sign');
++});
++
+ test('the projector stands a graph beside the words, and a table under them', async () => {
+   // Under a prompt of three lines only the top of a graph fitted a 768-pixel projector.
+   const graph = { ...TABLE_QUESTION, prompt: 'Read the graph.', stimulus: { kind: 'graph', graph: { xMin: -5, xMax: 5, yMin: -5, yMax: 5, ariaLabel: 'A line', lines: [{ label: 'Line', boundaryStyle: 'solid', points: [{ x: 0, y: 1 }, { x: 1, y: 3 }] }] } } };
+diff --git a/tests/platform/pass3BrowserDriversInCi.test.mjs b/tests/platform/pass3BrowserDriversInCi.test.mjs
+index fe0a20b55..1cc2cdab9 100644
+--- a/tests/platform/pass3BrowserDriversInCi.test.mjs
++++ b/tests/platform/pass3BrowserDriversInCi.test.mjs
+@@ -92,6 +92,8 @@ const DRIVERS = [
+   ['student-teacher-journeys.yml', 'teacher-case-review', 'teacher', ['teacherWorkflow/createAndAssignWordsJourneys']],
+   // The Google Classroom page counts its steps in order.
+   ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/classroomStepsJourneys']],
++  // A Solver Race round's equation, on the projector.
++  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/liveChallengeProjectorEquation']],
+   // NV14: Back and a reload inside Recovery, Corrections and a Test review.
+   ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/innerScreenBackJourneys']],
+   // The calculator's number keys, read where they are on the screen, in every mode.
+-- 
+2.43.0
+
+
+From 5d41bd1add2d5efe068e1914c86cd02956e98ef9 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 18:05:22 +0000
+Subject: [PATCH 06/28] Switch ledger: the equation fits its box
+
+Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
+---
+ .../src/components/liveChallenge/RoundQuestionMaterial.jsx.json | 2 +-
+ .../src/platform/liveChallenge/roundEquationLatex.js.json       | 2 +-
+ 2 files changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/RoundQuestionMaterial.jsx.json b/docs/plans/switch-ledger/src/components/liveChallenge/RoundQuestionMaterial.jsx.json
+index bc043d5ef..afd582ad0 100644
+--- a/docs/plans/switch-ledger/src/components/liveChallenge/RoundQuestionMaterial.jsx.json
++++ b/docs/plans/switch-ledger/src/components/liveChallenge/RoundQuestionMaterial.jsx.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"520eb21242743f80","at":"+1,32 (added)","box":"d","what":"Live Challenge: the student screen, projector and console draw the question's table, graph, steps or equation"}
++{"key":"580ae4855eb67065","at":"+1,38 (added)","box":"d","what":"Live Challenge: the student screen, projector and console draw the question's table, graph, steps or equation; a long equation fits its box"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/liveChallenge/roundEquationLatex.js.json b/docs/plans/switch-ledger/src/platform/liveChallenge/roundEquationLatex.js.json
+index 1220cc511..e294da132 100644
+--- a/docs/plans/switch-ledger/src/platform/liveChallenge/roundEquationLatex.js.json
++++ b/docs/plans/switch-ledger/src/platform/liveChallenge/roundEquationLatex.js.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"4f85ddefe91d1e94","at":"+1,30 (added)","box":"d","what":"Live Challenge: the student screen, projector and console draw the question's table, graph, steps or equation"}
++{"key":"b80a4a449ba60d80","at":"+1,39 (added)","box":"d","what":"Live Challenge: the student screen, projector and console draw the question's table, graph, steps or equation; a long equation fits its box"}
+ ]
+-- 
+2.43.0
+
+
+From 3168af1033e4d8c571481f6d9f8bd6ef4af641cf Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 02:36:34 +0000
+Subject: [PATCH 07/28] Live Challenge projector: the equation's width is
+ rounded where it is counted
+
+The font-size rule's scanner read the rounding step in the size as a fixed pixel size. The size is the same.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
+---
+ src/components/liveChallenge/RoundQuestionMaterial.jsx | 2 +-
+ src/platform/liveChallenge/roundEquationLatex.js       | 4 ++--
+ 2 files changed, 3 insertions(+), 3 deletions(-)
+
+diff --git a/src/components/liveChallenge/RoundQuestionMaterial.jsx b/src/components/liveChallenge/RoundQuestionMaterial.jsx
+index 3c316d9b0..f2fab5463 100644
+--- a/src/components/liveChallenge/RoundQuestionMaterial.jsx
++++ b/src/components/liveChallenge/RoundQuestionMaterial.jsx
+@@ -25,7 +25,7 @@ export default function RoundQuestionMaterial({ question, projector = false }) {
+     <>
+       {latex && (
+         <div data-mm-round-equation="1" style={{ marginTop: projector ? 18 : 8, containerType: 'inline-size' }}>
+-          <MathText as="div" style={{ paddingBottom: '.35em', fontSize: `min(${largest}, calc(100cqi / ${equationEms(latex).toFixed(2)}))` }}>{`$${latex}$`}</MathText>
++          <MathText as="div" style={{ paddingBottom: '.35em', fontSize: `min(${largest}, calc(100cqi / ${equationEms(latex)}))` }}>{`$${latex}$`}</MathText>
+         </div>
+       )}
+       {stimulus && (
+diff --git a/src/platform/liveChallenge/roundEquationLatex.js b/src/platform/liveChallenge/roundEquationLatex.js
+index 0d243932f..aa5410b7c 100644
+--- a/src/platform/liveChallenge/roundEquationLatex.js
++++ b/src/platform/liveChallenge/roundEquationLatex.js
+@@ -35,5 +35,5 @@ export const roundEquationLatex = (question) => {
+  * fixes lane measured 4,363 equations against it). A screen divides its width by
+  * this, so a short count would cut off a digit.
+  */
+-export const equationEms = (latex) => [...String(latex).replace(/\\(?:le|ge|cdot)(?![a-z])/g, '=').replace(/\\[a-z]+|[\s{}$^]/g, '')]
+-  .reduce((ems, sign) => ems + (/[-+=<>]/.test(sign) ? 1.34 : /[()|]/.test(sign) ? 0.42 : 0.6), 0.5);
++export const equationEms = (latex) => Number([...String(latex).replace(/\\(?:le|ge|cdot)(?![a-z])/g, '=').replace(/\\[a-z]+|[\s{}$^]/g, '')]
++  .reduce((ems, sign) => ems + (/[-+=<>]/.test(sign) ? 1.34 : /[()|]/.test(sign) ? 0.42 : 0.6), 0.5).toFixed(2));
+-- 
+2.43.0
+
+
+From 868d5103e72933798aebf76edfe1def47dd7b3b2 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 02:36:36 +0000
+Subject: [PATCH 08/28] Switch ledger: the rounding step
+
+Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
+---
+ .../src/components/liveChallenge/RoundQuestionMaterial.jsx.json | 2 +-
+ .../src/platform/liveChallenge/roundEquationLatex.js.json       | 2 +-
+ 2 files changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/RoundQuestionMaterial.jsx.json b/docs/plans/switch-ledger/src/components/liveChallenge/RoundQuestionMaterial.jsx.json
+index afd582ad0..cd585c454 100644
+--- a/docs/plans/switch-ledger/src/components/liveChallenge/RoundQuestionMaterial.jsx.json
++++ b/docs/plans/switch-ledger/src/components/liveChallenge/RoundQuestionMaterial.jsx.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"580ae4855eb67065","at":"+1,38 (added)","box":"d","what":"Live Challenge: the student screen, projector and console draw the question's table, graph, steps or equation; a long equation fits its box"}
++{"key":"7e6bcf827b5a2d20","at":"+1,38 (added)","box":"d","what":"Live Challenge: the student screen, projector and console draw the question's table, graph, steps or equation; a long equation fits its box"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/liveChallenge/roundEquationLatex.js.json b/docs/plans/switch-ledger/src/platform/liveChallenge/roundEquationLatex.js.json
+index e294da132..880ea82a6 100644
+--- a/docs/plans/switch-ledger/src/platform/liveChallenge/roundEquationLatex.js.json
++++ b/docs/plans/switch-ledger/src/platform/liveChallenge/roundEquationLatex.js.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"b80a4a449ba60d80","at":"+1,39 (added)","box":"d","what":"Live Challenge: the student screen, projector and console draw the question's table, graph, steps or equation; a long equation fits its box"}
++{"key":"fd3e3fb7ca6942a3","at":"+1,39 (added)","box":"d","what":"Live Challenge: the student screen, projector and console draw the question's table, graph, steps or equation; a long equation fits its box"}
+ ]
+-- 
+2.43.0
+
+
+From 439d9244253763a09c69e059266f5e098e7ca4da Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 14:34:18 +0000
+Subject: [PATCH 09/28] Live Challenge sound: New leader is said of a student
+ in the lead
+
+Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
+---
+ .../liveChallenge/liveChallengeAudio.js       | 15 +++++-
+ .../platform/liveChallengeNewLeader.test.mjs  | 48 +++++++++++++++++++
+ 2 files changed, 62 insertions(+), 1 deletion(-)
+ create mode 100644 tests/platform/liveChallengeNewLeader.test.mjs
+
+diff --git a/src/platform/liveChallenge/liveChallengeAudio.js b/src/platform/liveChallenge/liveChallengeAudio.js
+index d0f73f5a6..d464241a0 100644
+--- a/src/platform/liveChallenge/liveChallengeAudio.js
++++ b/src/platform/liveChallenge/liveChallengeAudio.js
+@@ -91,6 +91,19 @@ export const cooldownReady = ({ lastPlayedAt = 0, nowMs = Date.now(), cooldownMs
+   !Number(lastPlayedAt) || Number(nowMs) - Number(lastPlayedAt) >= Math.max(0, Number(cooldownMs) || 0)
+ );
+ 
++/**
++ * Who is in the lead, or null when nobody is: the first row, with points, and
++ * nobody sharing its place. Everyone on 0 after an unanswered round is not a
++ * lead, and calling one spent the round's announcement on it, so the student
++ * who then really took the lead was never announced.
++ */
++export const soleLeaderKey = (leaderboard = []) => {
++  const [top, next] = Array.isArray(leaderboard) ? leaderboard : [];
++  if (!top || !(Number(top.liveScore ?? top.score) > 0)) return null;
++  if (next && Number.isFinite(Number(top.rank)) && Number(next.rank) === Number(top.rank)) return null;
++  return top.playerKey || top.alias || null;
++};
++
+ export const nextLeaderHoldState = (state = {}, leaderKey = null, nowMs = Date.now(), holdMs = NEW_LEADER_HOLD_MS) => {
+   const announcedLeaderKey = state?.announcedLeaderKey || null;
+   const incoming = leaderKey || null;
+@@ -385,7 +398,7 @@ export class LiveChallengeAudioDirector {
+     }
+     if (room.status === 'finished' && previousRoom?.status !== 'finished') { this.playSfx('victorySparkle'); this.announce('complete'); }
+ 
+-    const leaderKey = leaderboard?.[0]?.playerKey || leaderboard?.[0]?.alias || null;
++    const leaderKey = soleLeaderKey(leaderboard);
+     // Leader changes are evaluated only after solving closes. Announcing a
+     // transient lead while classmates are still working is distracting and can
+     // produce several announcements in one round.
+diff --git a/tests/platform/liveChallengeNewLeader.test.mjs b/tests/platform/liveChallengeNewLeader.test.mjs
+new file mode 100644
+index 000000000..cedb19f1a
+--- /dev/null
++++ b/tests/platform/liveChallengeNewLeader.test.mjs
+@@ -0,0 +1,48 @@
++// "NEW LEADER" IS SAID OF A LEADER.
++//
++// The teacher's computer announced the first row of the board at the end of a round. After a first round nobody got
++// right, that row was simply the first of a class on 0: the voice said "New leader", and the student who took the
++// lead in the next round, being the same first row, was never announced.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++
++import { LiveChallengeAudioDirector } from '../../src/platform/liveChallenge/liveChallengeAudio.js';
++
++const NEW_LEADER = 'new_leader.wav';
++const rows = (...entries) => entries.map(([playerKey, rank, score]) => ({ playerKey, rank, score }));
++
++const host = async (t) => {
++  const heard = [];
++  class FakeAudio {
++    constructor(src) { this.src = src; }
++    addEventListener() {}
++    play() { heard.push(this.src.split('/').pop()); return Promise.resolve(); }
++    pause() {}
++  }
++  let now = 0;
++  const director = new LiveChallengeAudioDirector({ AudioClass: FakeAudio, fetchImpl: async () => ({ ok: false }), now: () => now, locks: null });
++  t.after(() => director.dispose());
++  await director.prime();
++  const see = (room, leaderboard, remainingMs) => { now += 3000; director.sync({ room: { roomId: 'r', roundCount: 4, status: 'running', ...room }, leaderboard, remainingMs, nowMs: now }); };
++  return (round, board) => {
++    const from = heard.length;
++    see({ currentRound: round, roundState: 'open', roundEndsAt: { seconds: 10 + round } }, board, 5000);
++    see({ currentRound: round, roundState: 'closed', roundEndsAt: { seconds: 10 + round } }, board, 0);
++    see({ currentRound: round, roundState: 'closed', roundEndsAt: { seconds: 10 + round } }, board, 0);
++    return heard.slice(from).filter((file) => file === NEW_LEADER).length;
++  };
++};
++
++test('a round that leaves everyone on 0 announces no leader, and the first real one is announced', async (t) => {
++  const playRound = await host(t);
++  assert.equal(playRound(0, rows(['a', 1, 0], ['b', 1, 0], ['c', 1, 0])), 0, 'nobody has a point');
++  assert.equal(playRound(1, rows(['a', 1, 900], ['b', 2, 0], ['c', 2, 0])), 1, 'a takes the lead');
++  assert.equal(playRound(2, rows(['a', 1, 1800], ['b', 2, 900], ['c', 3, 0])), 0, 'and keeps it');
++  assert.equal(playRound(3, rows(['b', 1, 2700], ['a', 2, 1800], ['c', 3, 0])), 1, 'b passes them');
++});
++
++test('a shared first place is nobody\'s lead', async (t) => {
++  const playRound = await host(t);
++  assert.equal(playRound(0, rows(['a', 1, 900], ['b', 1, 900], ['c', 3, 0])), 0, 'tied for first');
++  assert.equal(playRound(1, rows(['b', 1, 1800], ['a', 2, 900], ['c', 3, 0])), 1, 'the tie is broken');
++});
+-- 
+2.43.0
+
+
+From d168d4eb5de95ba92bda0bdadc2f8eb8ac8b6298 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 14:34:19 +0000
+Subject: [PATCH 10/28] Switch ledger: the leader announcement
+
+Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
+---
+ .../src/platform/liveChallenge/liveChallengeAudio.js.json     | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)
+
+diff --git a/docs/plans/switch-ledger/src/platform/liveChallenge/liveChallengeAudio.js.json b/docs/plans/switch-ledger/src/platform/liveChallenge/liveChallengeAudio.js.json
+index 25744770b..6809dc2b6 100644
+--- a/docs/plans/switch-ledger/src/platform/liveChallenge/liveChallengeAudio.js.json
++++ b/docs/plans/switch-ledger/src/platform/liveChallenge/liveChallengeAudio.js.json
+@@ -3,6 +3,7 @@
+ {"key":"21d65dd5a8c2fb4a","at":"+442,3","box":"d","what":"a fix: the teacher's screens play music and the end-of-round and end-of-game announcer, no effects; one host tab plays; owner's ruling of 22 December 2026 (Q157); tests/platform/liveChallengeSoundScreens.test.mjs"},
+ {"key":"32ec39cf8e7662b4","at":"+348,2","box":"d","what":"a fix: the teacher's screens play music and the end-of-round and end-of-game announcer, no effects; one host tab plays; owner's ruling of 22 December 2026 (Q157); tests/platform/liveChallengeSoundScreens.test.mjs"},
+ {"key":"404b2e1feee6d8be","at":"+142","box":"d","what":"a fix: the teacher's screens play music and the end-of-round and end-of-game announcer, no effects; one host tab plays; owner's ruling of 22 December 2026 (Q157); tests/platform/liveChallengeSoundScreens.test.mjs"},
++{"key":"45bc40b0155fea76","at":"+401","box":"d","what":"New leader is announced only for one student with points in the lead"},
+ {"key":"55e2ce520f5d8ba3","at":"+399","box":"d","what":"a fix: the teacher's screens play music and the end-of-round and end-of-game announcer, no effects; one host tab plays; owner's ruling of 22 December 2026 (Q157); tests/platform/liveChallengeSoundScreens.test.mjs"},
+ {"key":"63c06f5f3a9ccf69","at":"+120,6","box":"d","what":"a fix: the teacher's screens play music and the end-of-round and end-of-game announcer, no effects; one host tab plays; owner's ruling of 22 December 2026 (Q157); tests/platform/liveChallengeSoundScreens.test.mjs"},
+ {"key":"aa515b0d94760b3b","at":"+3,3","box":"d","what":"a fix: the teacher's screens play music and the end-of-round and end-of-game announcer, no effects; one host tab plays; owner's ruling of 22 December 2026 (Q157); tests/platform/liveChallengeSoundScreens.test.mjs"},
+@@ -11,5 +12,6 @@
+ {"key":"b98edacd6eefc3be","at":"+368,3","box":"d","what":"a fix: the teacher's screens play music and the end-of-round and end-of-game announcer, no effects; one host tab plays; owner's ruling of 22 December 2026 (Q157); tests/platform/liveChallengeSoundScreens.test.mjs"},
+ {"key":"c3ba5aba32c045a6","at":"+160,31","box":"d","what":"a fix: the teacher's screens play music and the end-of-round and end-of-game announcer, no effects; one host tab plays; owner's ruling of 22 December 2026 (Q157); tests/platform/liveChallengeSoundScreens.test.mjs"},
+ {"key":"c92c00e8f91f6342","at":"+335","box":"d","what":"a fix: the teacher's screens play music and the end-of-round and end-of-game announcer, no effects; one host tab plays; owner's ruling of 22 December 2026 (Q157); tests/platform/liveChallengeSoundScreens.test.mjs"},
+-{"key":"cbbda94a8adfccde","at":"+247","box":"d","what":"a fix: the teacher's screens play music and the end-of-round and end-of-game announcer, no effects; one host tab plays; owner's ruling of 22 December 2026 (Q157); tests/platform/liveChallengeSoundScreens.test.mjs"}
++{"key":"cbbda94a8adfccde","at":"+247","box":"d","what":"a fix: the teacher's screens play music and the end-of-round and end-of-game announcer, no effects; one host tab plays; owner's ruling of 22 December 2026 (Q157); tests/platform/liveChallengeSoundScreens.test.mjs"},
++{"key":"e660e95f54323ef6","at":"+94,13","box":"d","what":"New leader is announced only for one student with points in the lead"}
+ ]
+-- 
+2.43.0
+
+
+From 942f1e91c49d5866accf17905a995abf43ff649b Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 17:27:54 +0000
+Subject: [PATCH 11/28] Live Challenge test: a first row on 0 is no leader,
+ even alone on its rank
+
+Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
+---
+ tests/platform/liveChallengeNewLeader.test.mjs | 9 +++++++++
+ 1 file changed, 9 insertions(+)
+
+diff --git a/tests/platform/liveChallengeNewLeader.test.mjs b/tests/platform/liveChallengeNewLeader.test.mjs
+index cedb19f1a..8c8d1daa5 100644
+--- a/tests/platform/liveChallengeNewLeader.test.mjs
++++ b/tests/platform/liveChallengeNewLeader.test.mjs
+@@ -46,3 +46,12 @@ test('a shared first place is nobody\'s lead', async (t) => {
+   assert.equal(playRound(0, rows(['a', 1, 900], ['b', 1, 900], ['c', 3, 0])), 0, 'tied for first');
+   assert.equal(playRound(1, rows(['b', 1, 1800], ['a', 2, 900], ['c', 3, 0])), 1, 'the tie is broken');
+ });
++
++test('a first row on 0 is no leader, even when nobody shares its rank', async (t) => {
++  const alone = await host(t);
++  assert.equal(alone(0, rows(['a', 1, 0])), 0, 'one student, no points');
++  assert.equal(alone(1, rows(['a', 1, 900])), 1, 'and then a real lead');
++  const listed = await host(t);
++  assert.equal(listed(0, rows(['a', 1, 0], ['b', 2, 0])), 0, 'two on 0, with ranks of their own');
++  assert.equal(listed(1, rows(['b', 1, 900], ['a', 2, 0])), 1, 'b takes the lead');
++});
+-- 
+2.43.0
+
+
+From 6d3f513cd80a0e17253cd3bbbe5caac3b2a1f5be Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 14:34:27 +0000
+Subject: [PATCH 12/28] Live Challenge projector: the End Game question covers
+ the screen
+
+Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
+---
+ .../LiveChallengeArenaProjector.jsx           |  3 ++
+ .../liveChallengeProjectorDialog.test.mjs     | 47 +++++++++++++++++++
+ 2 files changed, 50 insertions(+)
+ create mode 100644 tests/platform/liveChallengeProjectorDialog.test.mjs
+
+diff --git a/src/components/liveChallenge/LiveChallengeArenaProjector.jsx b/src/components/liveChallenge/LiveChallengeArenaProjector.jsx
+index a7b2ce91e..f4043bca1 100644
+--- a/src/components/liveChallenge/LiveChallengeArenaProjector.jsx
++++ b/src/components/liveChallenge/LiveChallengeArenaProjector.jsx
+@@ -1078,6 +1078,9 @@ export default function LiveChallengeArenaProjector({
+           mask-image: linear-gradient(to bottom, rgba(0,0,0,.8), transparent 85%);
+         }
+         .mm-arena-shell > * { position: relative; z-index: 1; min-width: 0; }
++        /* The question before a game or a round is ended covers the screen, as on the console. As one more row of the
++           stage (the rule above) it opened under the controls and squeezed the results out of their panels. */
++        .mm-arena-shell > .mm-shell-dialog-backdrop { position: fixed; z-index: 20000; }
+         .mm-arena-shell button:focus-visible, .mm-arena-shell select:focus-visible, .mm-arena-shell [role="region"]:focus-visible { outline: 3px solid #8ab4f8; outline-offset: 2px; }
+         .mm-arena-pulse {
+           width: 9px;
+diff --git a/tests/platform/liveChallengeProjectorDialog.test.mjs b/tests/platform/liveChallengeProjectorDialog.test.mjs
+new file mode 100644
+index 000000000..f4912e1c3
+--- /dev/null
++++ b/tests/platform/liveChallengeProjectorDialog.test.mjs
+@@ -0,0 +1,47 @@
++// "END THIS GAME?" COVERS THE PROJECTOR.
++//
++// The dialog's backdrop is a fixed layer (challengeShellCss), but the projector's own `.mm-arena-shell > *` rule, which
++// comes later at the same weight, made every child of the stage a relative one. The question opened as another row at
++// the bottom of the page and squeezed the results out of their panels.
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import React from 'react';
++import { renderToStaticMarkup } from 'react-dom/server';
++
++let vite = null;
++before(async () => {
++  const { createServer } = await import('vite');
++  vite = await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'silent' });
++});
++after(async () => { await vite?.close(); });
++
++/* What the page's own styles leave on one element that is a child of the stage: the heaviest rule wins, then the
++   later one, as in a browser. Only the plain selectors this page uses for it. */
++const settle = (css, property) => {
++  const matches = (selector) => /^(?:\.mm-arena-shell > )?(?:\*|\.mm-shell-dialog-backdrop)$/.test(selector) && selector !== '*';
++  let won = null;
++  for (const [, selectors, body] of css.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
++    const value = body.match(new RegExp(`(?:^|;)\\s*${property}\\s*:\\s*([^;]+)`))?.[1]?.trim();
++    if (!value) continue;
++    for (const selector of selectors.split(',').map((part) => part.trim())) {
++      if (!matches(selector)) continue;
++      const weight = (selector.match(/\./g) || []).length;
++      if (!won || weight >= won.weight) won = { value, weight };
++    }
++  }
++  return won?.value;
++};
++
++test('the projector\'s End Game question is a layer over the whole screen', async () => {
++  const { default: Projector } = await vite.ssrLoadModule('/src/components/liveChallenge/LiveChallengeArenaProjector.jsx');
++  const startsAt = Date.now() - 2000;
++  const page = renderToStaticMarkup(React.createElement(Projector, {
++    room: { roomId: 'r', title: 'Period 1', status: 'running', roundState: 'open', currentRound: 0, roundCount: 3, startsAt, endsAt: startsAt + 60_000, currentQuestion: { prompt: 'x' } },
++    joinedCount: 3, onExit() {},
++  }));
++  const css = [...page.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map((match) => match[1].replace(/&gt;/g, '>')).join('\n');
++  assert.match(css, /\.mm-arena-shell > \*/, 'the stage lays out its children');
++  assert.match(css, /\.mm-shell-dialog-backdrop/, 'and carries the dialog\'s own style');
++  assert.equal(settle(css, 'position'), 'fixed');
++  assert.equal(settle(css, 'z-index'), '20000');
++});
+-- 
+2.43.0
+
+
+From 97939dc2dd99167d249298ab54589217622da91c Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 14:34:28 +0000
+Subject: [PATCH 13/28] Switch ledger: dialog
+
+Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
+---
+ .../liveChallenge/LiveChallengeArenaProjector.jsx.json         | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeArenaProjector.jsx.json b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeArenaProjector.jsx.json
+index 0aa5f52b7..fac281963 100644
+--- a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeArenaProjector.jsx.json
++++ b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeArenaProjector.jsx.json
+@@ -2,5 +2,6 @@
+ {"key":"5ef32cfa12b3ac30","at":"+593,2","box":"d","what":"Live Challenge: the student screen, projector and console draw the question's table, graph, steps or equation"},
+ {"key":"c39bdd04a07589f8","at":"+7","box":"d","what":"Live Challenge: the student screen, projector and console draw the question's table, graph, steps or equation"},
+ {"key":"d651f18f52b3d659","at":"+602,2","box":"d","what":"Live Challenge: the student screen, projector and console draw the question's table, graph, steps or equation"},
+-{"key":"df708b733701511e","at":"+576,4","box":"d","what":"Live Challenge: the student screen, projector and console draw the question's table, graph, steps or equation"}
++{"key":"df708b733701511e","at":"+576,4","box":"d","what":"Live Challenge: the student screen, projector and console draw the question's table, graph, steps or equation"},
++{"key":"e3518190b1f36ca8","at":"+1074,3","box":"d","what":"Projector: the End Game and End Round question opens over the whole screen"}
+ ]
+-- 
+2.43.0
+
+
+From 432088dd4fa3f914b5fe171e51c445450abdcce6 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 15:36:36 +0000
+Subject: [PATCH 14/28] Live Challenge: a student's results, next round and
+ finish open at their top
+
+Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
+---
+ .../liveChallenge/LiveChallengeStudent.jsx    |  6 ++-
+ src/platform/liveChallenge/studentSceneTop.js | 45 +++++++++++++++++++
+ .../liveChallengeStudentSceneTop.test.mjs     | 42 +++++++++++++++++
+ 3 files changed, 92 insertions(+), 1 deletion(-)
+ create mode 100644 src/platform/liveChallenge/studentSceneTop.js
+ create mode 100644 tests/platform/liveChallengeStudentSceneTop.test.mjs
+
+diff --git a/src/components/liveChallenge/LiveChallengeStudent.jsx b/src/components/liveChallenge/LiveChallengeStudent.jsx
+index 099fb1fbb..e09ae7af1 100644
+--- a/src/components/liveChallenge/LiveChallengeStudent.jsx
++++ b/src/components/liveChallenge/LiveChallengeStudent.jsx
+@@ -28,6 +28,7 @@ import { REFUSAL_OUTCOME, classifyAnswerRefusal, resendAtGoDelayMs } from '../..
+ import { timerFromRoom } from '../../../functions/shared/liveChallengeTimer.mjs';
+ import LiveChallengeFieldQuestion from './LiveChallengeFieldQuestion.jsx';
+ import { ChallengeCountdown, ChallengeShellStyles, Confetti, ConnectionPill } from './ChallengeShellParts.jsx';
++import { studentScene, useSceneFromTop } from '../../platform/liveChallenge/studentSceneTop.js';
+ import { createJoinRetry, isFinalJoinRefusal } from '../../platform/liveChallenge/challengeJoinRetry.js';
+ import { createFinalStandingsRepair } from '../../platform/liveChallenge/challengeFinalRepair.js';
+ import { readFinalStandingsFromServer } from '../../platform/liveChallenge/challengeFinalStandingsRead.js';
+@@ -1171,6 +1172,9 @@ export default function LiveChallengeStudent({ invite, studentProfile = {}, onEx
+   // each boundary (a countdown step, the start, the deadline) — not on a timer.
+   const stageClock = useChallengeClock(room, clock.offsetMs);
+   const stage = stageClock.stage;
++  // A new round, its results and the final standings each open at their own top.
++  const pageRef = useRef(null);
++  useSceneFromTop(pageRef, studentScene(room, stage));
+   // SOUND: the shared 3 · 2 · 1 and GO, off the round's own start, and this
+   // student's own right or wrong (classic below; the rounds that grade on the
+   // device report theirs). Nothing a classmate does makes a sound.
+@@ -1472,7 +1476,7 @@ export default function LiveChallengeStudent({ invite, studentProfile = {}, onEx
+   const finalLoading = !finalStandings || !summaryFresh || (selfRow?.joined === true && !ownFinal);
+ 
+   return (
+-    <div className="mm-gp-arena-page" style={{ minHeight: '100vh', padding: '20px 14px 50px', fontFamily: '"Segoe UI", sans-serif', color: '#eef2ff' }}>
++    <div className="mm-gp-arena-page" style={{ minHeight: '100vh', padding: '20px 14px 50px', fontFamily: '"Segoe UI", sans-serif', color: '#eef2ff' }} ref={pageRef}>
+       <ChallengeShellStyles />
+       <GrandPrixStyles />
+       <div data-mm-student-stage={stage} style={{ maxWidth: 900, margin: '0 auto' }}>
+diff --git a/src/platform/liveChallenge/studentSceneTop.js b/src/platform/liveChallenge/studentSceneTop.js
+new file mode 100644
+index 000000000..78cb7a1a3
+--- /dev/null
++++ b/src/platform/liveChallenge/studentSceneTop.js
+@@ -0,0 +1,45 @@
++import { useEffect, useRef } from 'react';
++
++import { MATCH_STATE } from '../../../functions/shared/liveChallengeLifecycle.mjs';
++
++/*
++ * A NEW SCENE OPENS AT ITS TOP.
++ *
++ * A student who scrolled down to the last answer box stayed scrolled when the
++ * round ended: the results, the next round and the final standings opened with
++ * their headings, and the student's own place, above the screen.
++ *
++ * The scene is what the page is about, not the server's every state: a round is
++ * one scene from its countdown to its buzzer (paused or not), so nothing moves
++ * under a student who is answering. Its results are another, and the finish.
++ */
++const SCENE_OF_STAGE = Object.freeze({
++  [MATCH_STATE.COUNTDOWN]: 'round',
++  [MATCH_STATE.ROUND_ACTIVE]: 'round',
++  [MATCH_STATE.ROUND_PAUSED]: 'round',
++  [MATCH_STATE.ROUND_LOCKED]: 'round',
++  [MATCH_STATE.ROUND_RESULTS]: 'results',
++  [MATCH_STATE.COMPLETED]: 'finish',
++  [MATCH_STATE.CANCELLED]: 'finish',
++});
++
++export const studentScene = (room, stage) => {
++  if (!room) return '';
++  const scene = SCENE_OF_STAGE[stage] || 'lobby';
++  const id = room.roomId || room.id || '';
++  return scene === 'round' || scene === 'results' ? `${id}:${scene}:${Number(room.currentRound) || 0}` : `${id}:${scene}`;
++};
++
++/** Whether the page moves: a scene followed another, and the page's top is above the screen. */
++export const sceneOpensAtTop = ({ before = '', now = '', top = 0 } = {}) => Boolean(before && now && before !== now && top < 0);
++
++export function useSceneFromTop(pageRef, scene) {
++  const beforeRef = useRef('');
++  useEffect(() => {
++    const before = beforeRef.current;
++    beforeRef.current = scene;
++    const page = pageRef.current;
++    if (!page || !sceneOpensAtTop({ before, now: scene, top: page.getBoundingClientRect().top })) return;
++    page.scrollIntoView({ block: 'start' });
++  }, [pageRef, scene]);
++}
+diff --git a/tests/platform/liveChallengeStudentSceneTop.test.mjs b/tests/platform/liveChallengeStudentSceneTop.test.mjs
+new file mode 100644
+index 000000000..2fe7da8f3
+--- /dev/null
++++ b/tests/platform/liveChallengeStudentSceneTop.test.mjs
+@@ -0,0 +1,42 @@
++// A STUDENT'S RESULTS, NEXT ROUND AND FINISH OPEN AT THEIR TOP.
++//
++// A student who had scrolled to the last answer box stayed scrolled there when the round ended, so the results opened
++// with their heading and the student's own place above the screen.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++
++import { MATCH_STATE } from '../../functions/shared/liveChallengeLifecycle.mjs';
++import { sceneOpensAtTop, studentScene } from '../../src/platform/liveChallenge/studentSceneTop.js';
++
++const room = (currentRound) => ({ roomId: 'r', currentRound });
++
++test('a round is one scene from its countdown to its buzzer: nothing moves under a student who is answering', () => {
++  const scenes = [MATCH_STATE.COUNTDOWN, MATCH_STATE.ROUND_ACTIVE, MATCH_STATE.ROUND_PAUSED, MATCH_STATE.ROUND_ACTIVE, MATCH_STATE.ROUND_LOCKED]
++    .map((stage) => studentScene(room(2), stage));
++  assert.equal(new Set(scenes).size, 1);
++});
++
++test('the lobby, each round, its results and the finish are different scenes', () => {
++  const scenes = [
++    studentScene(room(0), MATCH_STATE.LOBBY),
++    studentScene(room(0), MATCH_STATE.ROUND_ACTIVE), studentScene(room(0), MATCH_STATE.ROUND_RESULTS),
++    studentScene(room(1), MATCH_STATE.COUNTDOWN), studentScene(room(1), MATCH_STATE.ROUND_RESULTS),
++    studentScene(room(1), MATCH_STATE.COMPLETED),
++  ];
++  assert.equal(new Set(scenes).size, scenes.length);
++  assert.equal(studentScene(null, MATCH_STATE.LOBBY), '', 'no game, no scene');
++});
++
++test('the page moves only when a scene follows another and its top is off the screen', () => {
++  assert.equal(sceneOpensAtTop({ before: 'a', now: 'b', top: -400 }), true);
++  assert.equal(sceneOpensAtTop({ before: 'a', now: 'b', top: 60 }), false, 'its top is in view');
++  assert.equal(sceneOpensAtTop({ before: 'a', now: 'a', top: -400 }), false, 'the same scene');
++  assert.equal(sceneOpensAtTop({ before: '', now: 'b', top: -400 }), false, 'the first one: a refresh keeps the browser\'s place');
++});
++
++test('the student\'s game page follows its scene', () => {
++  const page = readFileSync('src/components/liveChallenge/LiveChallengeStudent.jsx', 'utf8');
++  assert.match(page, /useSceneFromTop\(pageRef, studentScene\(room, stage\)\)/);
++  assert.match(page, /<div className="mm-gp-arena-page" style=\{\{[^}]*\}\} ref=\{pageRef\}>/);
++});
+-- 
+2.43.0
+
+
+From b4aa46ee48683f167b3ce590dac1aca60c61dddc Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 15:36:37 +0000
+Subject: [PATCH 15/28] Switch ledger: a new scene opens at its top
+
+Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
+---
+ .../liveChallenge/LiveChallengeStudent.jsx.json   | 15 ++++++++++++++-
+ .../liveChallenge/studentSceneTop.js.json         |  3 +++
+ 2 files changed, 17 insertions(+), 1 deletion(-)
+ create mode 100644 docs/plans/switch-ledger/src/platform/liveChallenge/studentSceneTop.js.json
+
+diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json
+index 9689090cf..ba826f0aa 100644
+--- a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json
++++ b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json
+@@ -1,19 +1,32 @@
+ [
+ {"key":"04100f1c8c6c18bc","at":"+288,2","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
++{"key":"04b31b019fad7f0a","at":"+1172,20","box":"a","what":"owner-approved visible change: a student's own device plays the 3-2-1, GO and right/wrong for their own answers, with a Sound on/off button; owner's report of 22 December 2026 (sound from the teacher's computer; \"the sound effects only need to come from the student computers\"); tests/platform/liveChallengeSoundScreens.test.mjs"},
+ {"key":"226409f87d5f4e79","at":"+989","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
+ {"key":"286b7c9f3dadfca1","at":"+1571","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
+ {"key":"3d9df46404763478","at":"+1260,3","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
++{"key":"4f6e8589b37c6199","at":"+80,9","box":"a","what":"owner-approved visible change: a student's own device plays the 3-2-1, GO and right/wrong for their own answers, with a Sound on/off button; owner's report of 22 December 2026 (sound only from student computers); tests/platform/liveChallengeSoundScreens.test.mjs"},
+ {"key":"66fd0fc3fdcc34f4","at":"+291","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
+ {"key":"6bacd043dd0291f1","at":"+1265,3","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
+ {"key":"713c54fe0eebe422","at":"+727","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
+ {"key":"8ca78a531d0d743b","at":"+1275","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
++{"key":"8cdcea0a2d1ef0b0","at":"+1565","box":"a","what":"owner-approved visible change: a student's own device plays the 3-2-1, GO and right/wrong for their own answers, with a Sound on/off button; owner's report of 22 December 2026 (sound from the teacher's computer; \"the sound effects only need to come from the student computers\"); tests/platform/liveChallengeSoundScreens.test.mjs"},
++{"key":"a21d40b28d75aa7a","at":"+30,3","box":"d","what":"a fix: the imports of the final standings repair (challengeFinalRepair.js), its one server read (challengeFinalStandingsRead.js) and the app's database it reads with; owner's yes of 2026-12-21 (the lead's Q110, build only); tests/platform/liveChallengeFinalStandingsRepair.test.mjs"},
++{"key":"a2ad42ce341f7d19","at":"+1208,14","box":"d","what":"a fix: the 2.5 s ensureLiveChallengeFinalStandings call moved into the repair unchanged, then one server read of the final 5 s after it answers, only while finalMissing; nothing in a normal finish (no timer, no read); tests/platform/liveChallengeFinalStandingsRepair.test.mjs; tests/integration/liveChallengeLaunch (a screen that never hears the final standings)"},
+ {"key":"a42aa1fd4aa62ec1","at":"+974","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
++{"key":"b2ab4ecf99e3fa87","at":"+1537","box":"a","what":"owner-approved visible change: a student's own device plays the 3-2-1, GO and right/wrong for their own answers, with a Sound on/off button; owner's report of 22 December 2026 (sound from the teacher's computer; \"the sound effects only need to come from the student computers\"); tests/platform/liveChallengeSoundScreens.test.mjs"},
++{"key":"b2ab4ecf99e3fa87#2","at":"+1551","box":"a","what":"owner-approved visible change: a student's own device plays the 3-2-1, GO and right/wrong for their own answers, with a Sound on/off button; owner's report of 22 December 2026 (sound from the teacher's computer; \"the sound effects only need to come from the student computers\"); tests/platform/liveChallengeSoundScreens.test.mjs"},
++{"key":"b9d4d0a5921a36f8","at":"+12,2","box":"a","what":"owner-approved visible change: a student's own device plays the 3-2-1, GO and right/wrong for their own answers, with a Sound on/off button; owner's report of 22 December 2026 (sound from the teacher's computer; \"the sound effects only need to come from the student computers\"); tests/platform/liveChallengeSoundScreens.test.mjs"},
++{"key":"c4ff19ce73b37e5c","at":"+1492,9","box":"a","what":"owner-approved visible change: a student's own device plays the 3-2-1, GO and right/wrong for their own answers, with a Sound on/off button; owner's report of 22 December 2026 (sound from the teacher's computer; \"the sound effects only need to come from the student computers\"); tests/platform/liveChallengeSoundScreens.test.mjs"},
+ {"key":"d170d85815871065","at":"+16","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
++{"key":"d4ad61c706a1961b","at":"+1471","box":"d","what":"Student game page: a new scene opens at its top"},
+ {"key":"d8c03d71dc271bef","at":"+1003","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
++{"key":"dcafd7943cb538a1","at":"+1199,6","box":"d","what":"a fix: the comment on the repair now names the screen whose listener missed the final the server holds; the one-step timer's ref replaced by the repair's; finalMissing is unchanged (held by tests/platform/liveChallengeFinalStandingsRepair.test.mjs)"},
+ {"key":"e49e5e694cb2ee1c","at":"+244,2","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
+ {"key":"e4f1f37cc095642d","at":"+1023","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
++{"key":"e68e69f915adf441","at":"+1171,3","box":"d","what":"Student game page: a new scene opens at its top"},
+ {"key":"ec698e60e67fc5ad","at":"+1355,3","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
+ {"key":"f704b2887d358e1c","at":"+983","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
+ {"key":"fc8a1f610e6e1411","at":"+1540","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
+-{"key":"fc8a1f610e6e1411#2","at":"+1554","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."}
++{"key":"fc8a1f610e6e1411#2","at":"+1554","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
++{"key":"fcb88ba470a0a580","at":"+30","box":"d","what":"Student game page: a new scene opens at its top"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/liveChallenge/studentSceneTop.js.json b/docs/plans/switch-ledger/src/platform/liveChallenge/studentSceneTop.js.json
+new file mode 100644
+index 000000000..eb9ede542
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/liveChallenge/studentSceneTop.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"30e3c1c9c0b56684","at":"+1,45 (added)","box":"d","what":"Student game page: a new scene opens at its top"}
++]
+-- 
+2.43.0
+
+
+From 91697c3e807093db1036d489d73b6b0313398fcf Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 14:34:33 +0000
+Subject: [PATCH 16/28] Live Challenge: the student's countdown card holds what
+ it says
+
+Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
+---
+ .../liveChallenge/LiveChallengeStudent.jsx    |  7 ++++---
+ .../liveChallenge/grandPrixTheme.js           |  3 +++
+ .../liveChallengeCountdownCard.test.mjs       | 20 +++++++++++++++++++
+ 3 files changed, 27 insertions(+), 3 deletions(-)
+ create mode 100644 tests/platform/liveChallengeCountdownCard.test.mjs
+
+diff --git a/src/components/liveChallenge/LiveChallengeStudent.jsx b/src/components/liveChallenge/LiveChallengeStudent.jsx
+index e09ae7af1..ff5f42843 100644
+--- a/src/components/liveChallenge/LiveChallengeStudent.jsx
++++ b/src/components/liveChallenge/LiveChallengeStudent.jsx
+@@ -697,14 +697,15 @@ export function ChallengeRound({
+         )}
+       </section>
+ 
+-      <div style={{ position: 'relative' }}>
++      <div className={roundStarted ? undefined : 'mm-gp-count-stack'} style={{ position: 'relative' }}>
+       {/* 3 · 2 · 1 off the round's authoritative start (this device's
+           monotonic anchor of it). The question is mounted only at GO (SI08):
+           until then it is not in the page at all, so neither the inspector
+           nor a screen reader can read it during the countdown. An empty box
+-          keeps the countdown's size; GO never blocks a tap. */}
++          keeps the countdown's least size, in one cell with the card, which is
++          as tall as what it says; GO never blocks a tap. */}
+       {(!roundStarted || elapsedMs < GO_FLASH_MS) && (
+-        <div data-mm-round-countdown={roundStarted ? 'go' : 'counting'} style={{ position: 'absolute', inset: 0, zIndex: 2, display: 'grid', placeItems: 'center', borderRadius: 14, pointerEvents: roundStarted ? 'none' : 'auto', background: roundStarted ? 'transparent' : 'radial-gradient(120% 90% at 50% 0%, #2a0f5c 0%, #0c1446 60%, #080c2a 100%)', border: roundStarted ? 0 : '1px solid rgba(53,227,255,.35)', minHeight: 220 }}>
++        <div data-mm-round-countdown={roundStarted ? 'go' : 'counting'} style={{ ...(roundStarted ? { position: 'absolute', inset: 0 } : { position: 'relative' }), zIndex: 2, display: 'grid', placeItems: 'center', borderRadius: 14, pointerEvents: roundStarted ? 'none' : 'auto', background: roundStarted ? 'transparent' : 'radial-gradient(120% 90% at 50% 0%, #2a0f5c 0%, #0c1446 60%, #080c2a 100%)', border: roundStarted ? 0 : '1px solid rgba(53,227,255,.35)', minHeight: 220 }}>
+           <ChallengeCountdown
+             look="student"
+             clock={{ countdownStep: roundStarted ? null : Math.min(3, Math.max(1, Math.ceil(startsInMs / 1000))), showGo: roundStarted }}
+diff --git a/src/components/liveChallenge/grandPrixTheme.js b/src/components/liveChallenge/grandPrixTheme.js
+index c402d77e1..d38456cb1 100644
+--- a/src/components/liveChallenge/grandPrixTheme.js
++++ b/src/components/liveChallenge/grandPrixTheme.js
+@@ -220,6 +220,9 @@ export const GP_RACE_CSS = `
+ .mm-gp-light { width: 26px; height: 26px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #3a3f55, #15182a 70%); }
+ .mm-gp-light[data-on="red"] { background: radial-gradient(circle at 35% 30%, #ffe3e7 0%, #ff3d5a 42%, #b3122c 78%); box-shadow: 0 0 0 3px rgba(255,61,90,.4); }
+ .mm-gp-light[data-on="green"] { background: radial-gradient(circle at 35% 30%, #e6fff0 0%, #45ff8a 42%, #12a148 78%); box-shadow: 0 0 0 3px rgba(69,255,138,.4); }
++/* The countdown card and the empty box under it share one cell: the taller one sets the height. */
++.mm-gp-count-stack { display: grid; }
++.mm-gp-count-stack > * { grid-area: 1 / 1; min-width: 0; }
+ .mm-gp-go { font-style: italic; font-weight: 1000; text-transform: uppercase; display: inline-block; transform: skewX(-8deg); color: ${GP.green}; text-shadow: 3px 3px 0 rgba(53,227,255,.55), 0 6px 0 #06301a; }
+ /* As big as what it shows, centred on the screen it covers: a small layer.
+    It ends at opacity 0 and stays (the compositor draws nothing for it). */
+diff --git a/tests/platform/liveChallengeCountdownCard.test.mjs b/tests/platform/liveChallengeCountdownCard.test.mjs
+new file mode 100644
+index 000000000..31f29f816
+--- /dev/null
++++ b/tests/platform/liveChallengeCountdownCard.test.mjs
+@@ -0,0 +1,20 @@
++// THE STUDENT'S 3 · 2 · 1 CARD HOLDS WHAT IT SAYS.
++//
++// The countdown was laid over an empty box 220 pixels tall; its lights, number and line of words need more, and spilled
++// over the card's edges. While it counts it now shares one grid cell with that box, so the taller sets the height. GO
++// is laid over the question as before and moves nothing.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++
++const page = readFileSync('src/components/liveChallenge/LiveChallengeStudent.jsx', 'utf8');
++const theme = readFileSync('src/components/liveChallenge/grandPrixTheme.js', 'utf8');
++
++test('the countdown is in the flow while it counts, and laid over the question only at GO', () => {
++  const card = page.match(/<div data-mm-round-countdown=[^\n]*/)?.[0] || '';
++  assert.match(card, /roundStarted \? \{ position: 'absolute', inset: 0 \} : \{ position: 'relative' \}/);
++  assert.match(page, /className=\{roundStarted \? undefined : 'mm-gp-count-stack'\}/);
++  assert.match(page, /data-mm-question-at-go="1" style=\{\{ minHeight: 220 \}\}/, 'never shorter than it was');
++  assert.match(theme, /\.mm-gp-count-stack \{ display: grid; \}/);
++  assert.match(theme, /\.mm-gp-count-stack > \* \{ grid-area: 1 \/ 1; min-width: 0; \}/);
++});
+-- 
+2.43.0
+
+
+From c68976902ec01cb8b832be1928d3711d24bd0f2b Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 14:34:34 +0000
+Subject: [PATCH 17/28] Switch ledger: countdown
+
+Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
+---
+ .../src/components/liveChallenge/LiveChallengeStudent.jsx.json | 3 +++
+ .../src/components/liveChallenge/grandPrixTheme.js.json        | 3 +++
+ 2 files changed, 6 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/src/components/liveChallenge/grandPrixTheme.js.json
+
+diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json
+index ba826f0aa..19fce3cf5 100644
+--- a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json
++++ b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json
+@@ -5,6 +5,7 @@
+ {"key":"286b7c9f3dadfca1","at":"+1571","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
+ {"key":"3d9df46404763478","at":"+1260,3","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
+ {"key":"4f6e8589b37c6199","at":"+80,9","box":"a","what":"owner-approved visible change: a student's own device plays the 3-2-1, GO and right/wrong for their own answers, with a Sound on/off button; owner's report of 22 December 2026 (sound only from student computers); tests/platform/liveChallengeSoundScreens.test.mjs"},
++{"key":"4f9484fc4b440d33","at":"+700,2","box":"d","what":"Student countdown: the card is as tall as its words"},
+ {"key":"66fd0fc3fdcc34f4","at":"+291","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
+ {"key":"6bacd043dd0291f1","at":"+1265,3","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
+ {"key":"713c54fe0eebe422","at":"+727","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
+@@ -18,9 +19,11 @@
+ {"key":"b9d4d0a5921a36f8","at":"+12,2","box":"a","what":"owner-approved visible change: a student's own device plays the 3-2-1, GO and right/wrong for their own answers, with a Sound on/off button; owner's report of 22 December 2026 (sound from the teacher's computer; \"the sound effects only need to come from the student computers\"); tests/platform/liveChallengeSoundScreens.test.mjs"},
+ {"key":"c4ff19ce73b37e5c","at":"+1492,9","box":"a","what":"owner-approved visible change: a student's own device plays the 3-2-1, GO and right/wrong for their own answers, with a Sound on/off button; owner's report of 22 December 2026 (sound from the teacher's computer; \"the sound effects only need to come from the student computers\"); tests/platform/liveChallengeSoundScreens.test.mjs"},
+ {"key":"d170d85815871065","at":"+16","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
++{"key":"d4360da3d620a47f","at":"+695","box":"d","what":"Student countdown: the card is as tall as its words"},
+ {"key":"d4ad61c706a1961b","at":"+1471","box":"d","what":"Student game page: a new scene opens at its top"},
+ {"key":"d8c03d71dc271bef","at":"+1003","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
+ {"key":"dcafd7943cb538a1","at":"+1199,6","box":"d","what":"a fix: the comment on the repair now names the screen whose listener missed the final the server holds; the one-step timer's ref replaced by the repair's; finalMissing is unchanged (held by tests/platform/liveChallengeFinalStandingsRepair.test.mjs)"},
++{"key":"dd6156f6e5de84ae","at":"+703","box":"d","what":"Student countdown: the card is as tall as its words"},
+ {"key":"e49e5e694cb2ee1c","at":"+244,2","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
+ {"key":"e4f1f37cc095642d","at":"+1023","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
+ {"key":"e68e69f915adf441","at":"+1171,3","box":"d","what":"Student game page: a new scene opens at its top"},
+diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/grandPrixTheme.js.json b/docs/plans/switch-ledger/src/components/liveChallenge/grandPrixTheme.js.json
+new file mode 100644
+index 000000000..3a13544d2
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/liveChallenge/grandPrixTheme.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"8ea3eee64357e25f","at":"+223,3","box":"d","what":"Student countdown: the card is as tall as its words"}
++]
+-- 
+2.43.0
+
+
+From 51455fdf98ad4d08c7df0fe613d53bd4154cd5d4 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 19:02:44 +0000
+Subject: [PATCH 18/28] Live Challenge: the countdown card's browser check runs
+ in CI
+
+The check and its CI step are the polish fixes lane's (COUNTDOWN-IN-ITS-BOX), which this replaces.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
+---
+ .../workflows/student-teacher-journeys.yml    |  5 ++
+ .../countdownInItsBoxJourneys.mjs             | 76 +++++++++++++++++++
+ tests/browser/teacherWorkflow/raceStart.html  |  3 +
+ .../browser/teacherWorkflow/raceStartMain.jsx | 31 ++++++++
+ .../platform/pass3BrowserDriversInCi.test.mjs |  2 +
+ 5 files changed, 117 insertions(+)
+ create mode 100644 tests/browser/teacherWorkflow/countdownInItsBoxJourneys.mjs
+ create mode 100644 tests/browser/teacherWorkflow/raceStart.html
+ create mode 100644 tests/browser/teacherWorkflow/raceStartMain.jsx
+
+diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
+index fb679d2d3..952db3da2 100644
+--- a/.github/workflows/student-teacher-journeys.yml
++++ b/.github/workflows/student-teacher-journeys.yml
+@@ -822,6 +822,11 @@ jobs:
+           PLAYWRIGHT_MODULE: playwright
+           VIEWPORTS: "1366x768,390x844"
+         run: node tests/browser/teacherWorkflow/studentScreenChange.mjs
++      - name: The 3-2-1 before a Live Challenge round stays inside its box
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++        run: node tests/browser/teacherWorkflow/countdownInItsBoxJourneys.mjs
+       # NV14: a Recovery, Corrections, a Test review and a practice test each
+       # keep the student's place through Back, Forward and a reload.
+       - name: Back and a reload inside Recovery, Corrections, a Test review and Tests & Exams
+diff --git a/tests/browser/teacherWorkflow/countdownInItsBoxJourneys.mjs b/tests/browser/teacherWorkflow/countdownInItsBoxJourneys.mjs
+new file mode 100644
+index 000000000..ca754e6c7
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/countdownInItsBoxJourneys.mjs
+@@ -0,0 +1,76 @@
++// THE 3-2-1 STAYS INSIDE ITS BOX (polish walk, row 83): the real
++// LiveChallengeStudent on a page of its own (raceStart.html), a classic round
++// about to start.
++//
++//   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &
++//   node tests/browser/teacherWorkflow/countdownInItsBoxJourneys.mjs
++//
++// At each size, and with text at 200%: everything the countdown shows is
++// inside its box, and what comes after it starts just below it; at GO the
++// question is there, as far under the round's banner as the box was, and GO
++// takes no tap.
++// Exits non-zero on any failure. Pictures: SHOTS.
++import { mkdirSync } from 'node:fs';
++import path from 'node:path';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const PAGE = `${process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188'}/tests/browser/teacherWorkflow/raceStart.html`;
++const SHOTS = process.env.SHOTS || '';
++if (SHOTS) mkdirSync(SHOTS, { recursive: true });
++const launch = { args: ['--no-sandbox'] };
++if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
++else if (!process.env.PLAYWRIGHT_MODULE) launch.executablePath = '/opt/pw-browsers/chromium';
++const browser = await chromium.launch(launch);
++
++const failures = [];
++const check = (ok, label, detail = '') => {
++  console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${detail && !ok ? ` — ${detail}` : ''}`);
++  if (!ok) failures.push(label);
++};
++
++
++const SIZES = [['laptop', { width: 1366, height: 768 }], ['laptop, 200% text', { width: 1366, height: 768 }, true], ['tablet', { width: 820, height: 1180 }], ['phone', { width: 390, height: 844 }], ['small phone', { width: 320, height: 568 }]];
++const LARGE = ':root { --mm-text-scale: 2; --mm-px: 2px; }';
++const slug = (name) => name.replace(/[^a-z0-9]+/g, '-');
++
++for (const [name, viewport, large] of SIZES) {
++  const context = await browser.newContext({ viewport });
++  const page = await context.newPage();
++  page.on('pageerror', (error) => check(false, `${name}: page error`, error.message));
++  // Opened once to load the code, so the second load's seconds are the round's.
++  await page.goto(`${PAGE}?in=600`, { waitUntil: 'domcontentloaded', timeout: 180000 });
++  await page.locator('[data-mm-round-countdown="counting"]').waitFor({ timeout: 90000 });
++  await page.goto(`${PAGE}?in=14`, { waitUntil: 'domcontentloaded' });
++  if (large) await page.addStyleTag({ content: LARGE });
++  await page.locator('[data-mm-round-countdown="counting"]').waitFor({ timeout: 13000 });
++  await page.waitForTimeout(900); // the number has finished growing in
++  const seen = await page.evaluate(() => {
++    const box = document.querySelector('[data-mm-round-countdown="counting"]');
++    if (!box) return null;
++    const { top, bottom, left, right } = box.getBoundingClientRect();
++    const out = [...box.querySelectorAll('*')].filter((element) => {
++      const rect = element.getBoundingClientRect();
++      return rect.width > 0 && (rect.top < top - 1 || rect.bottom > bottom + 1 || rect.left < left - 1 || rect.right > right + 1);
++    }).map((element) => element.innerText.replace(/\s+/g, ' ').slice(0, 40));
++    return { gap: top - box.parentElement.previousElementSibling.getBoundingClientRect().bottom, bottom, words: box.innerText.replace(/\s+/g, ' '), out, after: box.parentElement.nextElementSibling?.getBoundingClientRect().top ?? null };
++  });
++  check(seen && /Get ready/.test(seen.words), `${name}: the countdown is on the screen`, JSON.stringify(seen));
++  check(seen && seen.out.length === 0, `${name}: all of it is inside its box`, JSON.stringify(seen?.out));
++  check(seen && (seen.after === null || (seen.after >= seen.bottom - 1 && seen.after <= seen.bottom + 40)), `${name}: what comes next starts just below the box`, JSON.stringify(seen));
++  if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `countdown-${slug(name)}.png`) });
++  const go = await page.waitForFunction(() => {
++    const flash = document.querySelector('[data-mm-round-countdown="go"]');
++    const question = document.querySelector('[data-mm-question-at-go]') ? null : [...document.querySelectorAll('h2')].find((heading) => /120 miles/.test(heading.textContent))?.closest('section');
++    return flash && question ? { taps: getComputedStyle(flash).pointerEvents, gap: question.getBoundingClientRect().top - flash.parentElement.previousElementSibling.getBoundingClientRect().bottom } : false;
++  }, null, { timeout: 20000, polling: 'raf' }).then((handle) => handle.jsonValue(), () => null);
++  check(go && Math.abs(go.gap - seen.gap) <= 1, `${name}: at GO the question is where the box was`, JSON.stringify({ go, was: seen?.gap }));
++  check(go?.taps === 'none', `${name}: GO takes no tap`, JSON.stringify(go));
++  await context.close();
++}
++
++await browser.close();
++if (failures.length) {
++  console.error(`\n${failures.length} failure(s):\n- ${failures.join('\n- ')}`);
++  process.exit(1);
++}
++console.log('\nThe 3-2-1 stays inside its box: all checks pass.');
+diff --git a/tests/browser/teacherWorkflow/raceStart.html b/tests/browser/teacherWorkflow/raceStart.html
+new file mode 100644
+index 000000000..eea33c5d6
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/raceStart.html
+@@ -0,0 +1,3 @@
++<!doctype html>
++<html><head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /><title>A Live Challenge round about to start</title></head>
++<body><div id="root"></div><script type="module" src="/tests/browser/teacherWorkflow/raceStartMain.jsx"></script></body></html>
+diff --git a/tests/browser/teacherWorkflow/raceStartMain.jsx b/tests/browser/teacherWorkflow/raceStartMain.jsx
+new file mode 100644
+index 000000000..685d5aa53
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/raceStartMain.jsx
+@@ -0,0 +1,31 @@
++/*
++ * A STUDENT'S LIVE CHALLENGE SCREEN AS A CLASSIC ROUND STARTS.
++ *
++ * The real LiveChallengeStudent over the in-memory Firestore: one room, its
++ * first round `?in=<seconds>` away (default 8), one player. No server: the
++ * clock falls back to this device's own. Driven by the Journeys beside it.
++ */
++import { createRoot } from 'react-dom/client';
++import { MathfieldElement } from 'mathlive';
++import LiveChallengeStudent from '../../../src/components/liveChallenge/LiveChallengeStudent.jsx';
++import { harnessStore, Timestamp } from './fakeFirestore.js';
++import '../../../src/index.css';
++import '../../../src/App.css';
++
++MathfieldElement.fontsDirectory = '/node_modules/mathlive/fonts';
++
++const STUDENT = 'harness-student';
++const ROOM = 'race-start';
++const wait = Number(new URLSearchParams(window.location.search).get('in') || 8);
++const startsAtMs = Date.now() + wait * 1000;
++const at = (seconds) => Timestamp.fromMillis(startsAtMs + seconds * 1000);
++const invite = { studentId: STUDENT, roomId: ROOM, playerKey: 'p1', alias: 'Silver Panther 21', status: 'running' };
++harnessStore.set(`liveChallengeInvites/${STUDENT}`, invite);
++harnessStore.set(`liveChallengeRooms/${ROOM}`, {
++  title: 'Unit rates', status: 'running', currentRound: 0, roundCount: 5, roundSeconds: 60, activeRoundSeconds: 60,
++  startsAt: at(0), roundStartedAt: at(0), endsAt: at(60), roundEndsAt: at(60), timingMode: 'timed',
++  currentQuestion: { questionInstanceId: 'q1', prompt: 'A car goes 120 miles in 2 hours. How many miles does it go in 1 hour?', standard: '6.2A', responseFields: [{ id: 'a', label: 'Miles', inputProfile: 'number' }] },
++});
++harnessStore.set(`liveChallengeRooms/${ROOM}/players/p1`, { alias: invite.alias, joined: true, score: 0, correctCount: 0 });
++
++createRoot(document.getElementById('root')).render(<LiveChallengeStudent invite={invite} studentProfile={{ studentId: STUDENT }} onExit={() => {}} />);
+diff --git a/tests/platform/pass3BrowserDriversInCi.test.mjs b/tests/platform/pass3BrowserDriversInCi.test.mjs
+index 1cc2cdab9..1543a2e41 100644
+--- a/tests/platform/pass3BrowserDriversInCi.test.mjs
++++ b/tests/platform/pass3BrowserDriversInCi.test.mjs
+@@ -99,6 +99,8 @@ const DRIVERS = [
+   // The calculator's number keys, read where they are on the screen, in every mode.
+   ['student-teacher-journeys.yml', 'pass3-student-journeys', 'teacher', ['teacherWorkflow/calculatorKeypadJourneys']],
+   ['student-pass3-emulator-journeys.yml', 'pass3-test-cycle-rich-tools', 'self', ['testCycleRichToolQa']],
++  // The 3-2-1 before a Live Challenge round, inside its box.
++  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/countdownInItsBoxJourneys']],
+   // CI16: a whole Test Cycle, ran by hand until it was run twice in a row green.
+   ['student-pass3-emulator-journeys.yml', 'pass3-test-cycle-lifecycle', 'self', ['testCycleLifecycleQa']],
+   ['student-pass3-emulator-journeys.yml', 'pass3-live-challenge-shell', 'self', ['liveChallengeShellQa']],
+-- 
+2.43.0
+
+
+From 895afd0dd08a5351ab7e4c70b93b0f1b2a53241a Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 14:34:58 +0000
+Subject: [PATCH 19/28] Live Challenge report: a standard is shown as teachers
+ write it
+
+Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
+---
+ .../liveChallenge/LiveChallengeTeacher.jsx    |  5 +--
+ .../liveChallengeReportStandard.test.mjs      | 32 +++++++++++++++++++
+ 2 files changed, 35 insertions(+), 2 deletions(-)
+ create mode 100644 tests/platform/liveChallengeReportStandard.test.mjs
+
+diff --git a/src/components/liveChallenge/LiveChallengeTeacher.jsx b/src/components/liveChallenge/LiveChallengeTeacher.jsx
+index 3e3a913be..37240b15b 100644
+--- a/src/components/liveChallenge/LiveChallengeTeacher.jsx
++++ b/src/components/liveChallenge/LiveChallengeTeacher.jsx
+@@ -5,6 +5,7 @@ import { RushHostStatus, RushRaceBoard, RushReport, rushSettingsLine } from './G
+ import { LineGraphHostStatus, LineGraphReport, lineSettingsLine } from './LineGraphHost.jsx';
+ import { GameReportTable } from './GameReportTable.jsx';
+ import LiveChallengeArenaProjector from './LiveChallengeArenaProjector.jsx';
++import { toDisplayCode } from '../../utils/teksUtils.js';
+ import { ChallengeClockText, ChallengeCountdown, ChallengeShellStyles, ConfirmDialog, StandingsBoard, useLowTime } from './ChallengeShellParts.jsx';
+ import { HostControlBar, HostRosterPanel, HostRoundResultsPanel, HostSolutionPanel, NotJoinedLine, StagePill } from './ChallengeHostConsole.jsx';
+ import MathText from '../common/MathText.jsx';
+@@ -167,7 +168,7 @@ export function ChallengeReport({ report }) {
+       {report.weakestStandard && (
+         <div style={{ padding: '12px 14px', borderRadius: 10, background: 'var(--mm-warning-soft)', border: '1px solid #f9ab00', marginBottom: 14 }}>
+           <div style={{ fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900, letterSpacing: '.06em', textTransform: 'uppercase', color: 'var(--mm-warning-text)' }}>Hardest for this class</div>
+-          <strong style={{ display: 'block', marginTop: 4, fontSize: 'calc(17 * var(--mm-px))', color: 'var(--mm-text-strong)' }}>{report.weakestStandard.standard} — {pct(report.weakestStandard.accuracyPercent)} correct</strong>
++          <strong style={{ display: 'block', marginTop: 4, fontSize: 'calc(17 * var(--mm-px))', color: 'var(--mm-text-strong)' }}>{toDisplayCode(report.weakestStandard.standard)} — {pct(report.weakestStandard.accuracyPercent)} correct</strong>
+         </div>
+       )}
+       <ul style={{ display: 'flex', gap: 18, flexWrap: 'wrap', margin: '0 0 14px', padding: 0, listStyle: 'none', fontSize: 'calc(14 * var(--mm-px))', color: 'var(--mm-text)' }}>
+@@ -186,7 +187,7 @@ export function ChallengeReport({ report }) {
+           style={{ marginBottom: 14 }}
+           title="By standard, hardest first"
+           columns={['Standard', 'Results']}
+-          rows={report.standards.map((entry) => ({ ...entry, key: entry.standard, label: entry.standard }))}
++          rows={report.standards.map((entry) => ({ ...entry, key: entry.standard, label: toDisplayCode(entry.standard) }))}
+           value={(entry) => `${entry.correct}/${entry.answered} correct · ${pct(entry.accuracyPercent)}`}
+           rule="var(--mm-border-soft)"
+         />
+diff --git a/tests/platform/liveChallengeReportStandard.test.mjs b/tests/platform/liveChallengeReportStandard.test.mjs
+new file mode 100644
+index 000000000..c67d0e818
+--- /dev/null
++++ b/tests/platform/liveChallengeReportStandard.test.mjs
+@@ -0,0 +1,32 @@
++// THE TEACHER'S REPORT NAMES A STANDARD AS TEACHERS WRITE IT.
++//
++// "Hardest for this class: texas:A.3E — 0% correct". The game stores a standard under its catalog key; the report
++// printed the key. The stored report keeps it (evidence is matched on it): only what is read changes.
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import React from 'react';
++import { renderToStaticMarkup } from 'react-dom/server';
++
++import { summarizeRounds, summarizeStandards } from '../../functions/shared/liveChallengeReport.mjs';
++
++let vite = null;
++before(async () => {
++  const { createServer } = await import('vite');
++  vite = await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'silent' });
++});
++after(async () => { await vite?.close(); });
++
++test('the hardest standard and the table by standard show the code without its catalog name', async () => {
++  const standards = summarizeStandards(summarizeRounds({
++    scheduledRoundCount: 2, answeredCounts: { 0: 3, 1: 3 }, roundMisses: { 0: 3, 1: 1 }, roundStandards: { 0: 'texas:A.3E', 1: 'texas:A2.7I' },
++  }));
++  assert.equal(standards[0].standard, 'texas:A.3E', 'what is stored is unchanged');
++  const { ChallengeReport } = await vite.ssrLoadModule('/src/components/liveChallenge/LiveChallengeTeacher.jsx');
++  const page = renderToStaticMarkup(React.createElement(ChallengeReport, {
++    report: { weakestStandard: standards[0], standards, playedCount: 3, eligibleCount: 3, classAccuracyPercent: 33, scheduledRoundCount: 2, playedRoundCount: 2, rounds: [], players: [] },
++  }));
++  const text = page.replace(/<[^>]*>/g, ' ');
++  assert.doesNotMatch(text, /texas:/);
++  assert.equal(text.match(/A\.3E/g)?.length, 2, 'in the box and in the table');
++  assert.match(text, /A2\.7I/);
++});
+-- 
+2.43.0
+
+
+From 07d269e23bd2ed6dc184b1f4ed0de2b9635422a9 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 14:35:00 +0000
+Subject: [PATCH 20/28] Switch ledger: report
+
+Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
+---
+ .../src/components/liveChallenge/LiveChallengeTeacher.jsx.json | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeTeacher.jsx.json b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeTeacher.jsx.json
+index 0a30f2cec..61459d2b1 100644
+--- a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeTeacher.jsx.json
++++ b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeTeacher.jsx.json
+@@ -1,9 +1,12 @@
+ [
++{"key":"146eeb253ff4e983","at":"+189","box":"d","what":"Report: a standard is shown without its catalog name"},
+ {"key":"1dc8bac2efff78d5","at":"+514","box":"d","what":"A host's remembered Live Challenge room that no longer exists is forgotten and said so, instead of loading for ever; a room already on screen is never dropped (CHALLENGE-ROOM-GONE). Test: liveChallengeJoinBackoff.test.mjs."},
+ {"key":"24a4760115effc83","at":"+509","box":"d","what":"A host's remembered Live Challenge room that no longer exists is forgotten and said so, instead of loading for ever; a room already on screen is never dropped (CHALLENGE-ROOM-GONE). Test: liveChallengeJoinBackoff.test.mjs."},
+ {"key":"40da97ccd7b3d8a0","at":"+507","box":"d","what":"A host's remembered Live Challenge room that no longer exists is forgotten and said so, instead of loading for ever; a room already on screen is never dropped (CHALLENGE-ROOM-GONE). Test: liveChallengeJoinBackoff.test.mjs."},
++{"key":"49566a9c46151bd7","at":"+170","box":"d","what":"Report: a standard is shown without its catalog name"},
+ {"key":"53d2797ef1267d34","at":"+75","box":"d","what":"A host's remembered Live Challenge room that no longer exists is forgotten and said so, instead of loading for ever; a room already on screen is never dropped (CHALLENGE-ROOM-GONE). Test: liveChallengeJoinBackoff.test.mjs."},
+ {"key":"94f76116941af0a0","at":"+272","box":"d","what":"Live Challenge: the student screen, projector and console draw the question's table, graph, steps or equation"},
++{"key":"b2e54a82048e3147","at":"+8","box":"d","what":"Report: a standard is shown without its catalog name"},
+ {"key":"bf99de141d9f1ae2","at":"+330","box":"d","what":"a fix: the teacher's screens play music and the end-of-round and end-of-game announcer, no effects; one host tab plays; owner's ruling of 22 December 2026 (Q157); tests/platform/liveChallengeSoundScreens.test.mjs"},
+ {"key":"d54c1420dd851a94","at":"+334","box":"d","what":"a fix: the teacher's screens play music and the end-of-round and end-of-game announcer, no effects; one host tab plays; owner's ruling of 22 December 2026 (Q157); tests/platform/liveChallengeSoundScreens.test.mjs"},
+ {"key":"f4b1d08498d45bc0","at":"+12","box":"d","what":"Live Challenge: the student screen, projector and console draw the question's table, graph, steps or equation"}
+-- 
+2.43.0
+
+
+From 007f657696ba9b2af2ee2069ffd51a69e3c7ef33 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 14:35:01 +0000
+Subject: [PATCH 21/28] Live Challenge setup: what a class of three sees is
+ said
+
+Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
+---
+ .../liveChallenge/LiveChallengeTeacher.jsx    |  2 +-
+ .../liveChallengeSmallClassSetup.test.mjs     | 22 +++++++++++++++++++
+ 2 files changed, 23 insertions(+), 1 deletion(-)
+ create mode 100644 tests/platform/liveChallengeSmallClassSetup.test.mjs
+
+diff --git a/src/components/liveChallenge/LiveChallengeTeacher.jsx b/src/components/liveChallenge/LiveChallengeTeacher.jsx
+index 37240b15b..3628d5267 100644
+--- a/src/components/liveChallenge/LiveChallengeTeacher.jsx
++++ b/src/components/liveChallenge/LiveChallengeTeacher.jsx
+@@ -1392,7 +1392,7 @@ export default function LiveChallengeTeacher({
+                 </select>
+                 <span style={{ display: 'block', marginTop: 6, fontWeight: 500, fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-text-muted)' }}>{standingsDisplay === STANDINGS_DISPLAY.FULL
+                   ? 'Every player the screen has room for, last place included. Each student still sees their own place on their device.'
+-                  : 'Nobody is shown in last place: the class sees the top 5, and each student sees their own place on their device.'}</span>
++                  : 'Nobody is shown in last place: the class sees the top 5 at most, and each student sees their own place on their device. With 3 players or fewer the projector names nobody; choose Full standings to show the board and the podium.'}</span>
+               </label>
+               {!ownSettingsGame && <label style={{ fontWeight: 800 }}>Scoring
+                 <select data-mm-classic-scoring="1" value={classicStrategyId} onChange={(event) => setClassicScoringId(event.target.value)} style={field}>
+diff --git a/tests/platform/liveChallengeSmallClassSetup.test.mjs b/tests/platform/liveChallengeSmallClassSetup.test.mjs
+new file mode 100644
+index 000000000..10efdf473
+--- /dev/null
++++ b/tests/platform/liveChallengeSmallClassSetup.test.mjs
+@@ -0,0 +1,22 @@
++// WHAT THE SETUP SAYS OF "TOP 5 ONLY" IS TRUE OF A SMALL CLASS.
++//
++// "The class sees the top 5." A first game with three students shows no names at all: the public rule (LC22) never
++// lets the class work out who is last. The rule stands; the setup says so, and says which choice shows the board.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++
++import { publicStandingsRows } from '../../functions/shared/liveChallengePrivacy.mjs';
++
++const board = (count) => Array.from({ length: count }, (_, index) => ({ playerKey: `p${index}`, alias: `P${index}`, rank: index + 1, score: 1000 - index * 100 }));
++const named = (count) => publicStandingsRows({}, board(count), { spaceForRows: 10 }).rows.length;
++
++test('three players or fewer are not named, four are, and the setup says it', () => {
++  assert.deepEqual([1, 2, 3].map(named), [0, 0, 0]);
++  assert.ok(named(4) > 0);
++  const setup = readFileSync('src/components/liveChallenge/LiveChallengeTeacher.jsx', 'utf8');
++  const sentence = setup.match(/'(Nobody is shown in last place:[^']*)'/)?.[1] || '';
++  assert.match(sentence, /top 5 at most/);
++  assert.match(sentence, /With 3 players or fewer the projector names nobody/);
++  assert.match(sentence, /choose Full standings/);
++});
+-- 
+2.43.0
+
+
+From dcf016755fe8186193fe42e59210fb0370b8d176 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 14:35:03 +0000
+Subject: [PATCH 22/28] Switch ledger: words
+
+Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
+---
+ .../src/components/liveChallenge/LiveChallengeTeacher.jsx.json   | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeTeacher.jsx.json b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeTeacher.jsx.json
+index 61459d2b1..cf5890031 100644
+--- a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeTeacher.jsx.json
++++ b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeTeacher.jsx.json
+@@ -5,6 +5,7 @@
+ {"key":"40da97ccd7b3d8a0","at":"+507","box":"d","what":"A host's remembered Live Challenge room that no longer exists is forgotten and said so, instead of loading for ever; a room already on screen is never dropped (CHALLENGE-ROOM-GONE). Test: liveChallengeJoinBackoff.test.mjs."},
+ {"key":"49566a9c46151bd7","at":"+170","box":"d","what":"Report: a standard is shown without its catalog name"},
+ {"key":"53d2797ef1267d34","at":"+75","box":"d","what":"A host's remembered Live Challenge room that no longer exists is forgotten and said so, instead of loading for ever; a room already on screen is never dropped (CHALLENGE-ROOM-GONE). Test: liveChallengeJoinBackoff.test.mjs."},
++{"key":"6a94956342bf33ed","at":"+1392","box":"d","what":"Setup: says what the projector shows a class of three"},
+ {"key":"94f76116941af0a0","at":"+272","box":"d","what":"Live Challenge: the student screen, projector and console draw the question's table, graph, steps or equation"},
+ {"key":"b2e54a82048e3147","at":"+8","box":"d","what":"Report: a standard is shown without its catalog name"},
+ {"key":"bf99de141d9f1ae2","at":"+330","box":"d","what":"a fix: the teacher's screens play music and the end-of-round and end-of-game announcer, no effects; one host tab plays; owner's ruling of 22 December 2026 (Q157); tests/platform/liveChallengeSoundScreens.test.mjs"},
+-- 
+2.43.0
+
+
+From f591cbf7c245db1adcb0c86649cd0616f48f5efe Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 14:44:12 +0000
+Subject: [PATCH 23/28] Live Challenge setup: speak of the standings only; the
+ podium is the owner's Q180
+
+Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
+---
+ src/components/liveChallenge/LiveChallengeTeacher.jsx | 2 +-
+ tests/platform/liveChallengeSmallClassSetup.test.mjs  | 2 +-
+ 2 files changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/src/components/liveChallenge/LiveChallengeTeacher.jsx b/src/components/liveChallenge/LiveChallengeTeacher.jsx
+index 3628d5267..64d8d5179 100644
+--- a/src/components/liveChallenge/LiveChallengeTeacher.jsx
++++ b/src/components/liveChallenge/LiveChallengeTeacher.jsx
+@@ -1392,7 +1392,7 @@ export default function LiveChallengeTeacher({
+                 </select>
+                 <span style={{ display: 'block', marginTop: 6, fontWeight: 500, fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-text-muted)' }}>{standingsDisplay === STANDINGS_DISPLAY.FULL
+                   ? 'Every player the screen has room for, last place included. Each student still sees their own place on their device.'
+-                  : 'Nobody is shown in last place: the class sees the top 5 at most, and each student sees their own place on their device. With 3 players or fewer the projector names nobody; choose Full standings to show the board and the podium.'}</span>
++                  : 'Nobody is shown in last place: the class sees the top 5 at most, and each student sees their own place on their device. With 3 players or fewer the standings show no names; choose Full standings to show them.'}</span>
+               </label>
+               {!ownSettingsGame && <label style={{ fontWeight: 800 }}>Scoring
+                 <select data-mm-classic-scoring="1" value={classicStrategyId} onChange={(event) => setClassicScoringId(event.target.value)} style={field}>
+diff --git a/tests/platform/liveChallengeSmallClassSetup.test.mjs b/tests/platform/liveChallengeSmallClassSetup.test.mjs
+index 10efdf473..e75aae72c 100644
+--- a/tests/platform/liveChallengeSmallClassSetup.test.mjs
++++ b/tests/platform/liveChallengeSmallClassSetup.test.mjs
+@@ -17,6 +17,6 @@ test('three players or fewer are not named, four are, and the setup says it', ()
+   const setup = readFileSync('src/components/liveChallenge/LiveChallengeTeacher.jsx', 'utf8');
+   const sentence = setup.match(/'(Nobody is shown in last place:[^']*)'/)?.[1] || '';
+   assert.match(sentence, /top 5 at most/);
+-  assert.match(sentence, /With 3 players or fewer the projector names nobody/);
++  assert.match(sentence, /With 3 players or fewer the standings show no names/);
+   assert.match(sentence, /choose Full standings/);
+ });
+-- 
+2.43.0
+
+
+From 2a81abaa080230e7a0fa1fb4aefca11afc9f306c Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 14:44:14 +0000
+Subject: [PATCH 24/28] Switch ledger: the setup sentence
+
+Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
+---
+ .../src/components/liveChallenge/LiveChallengeTeacher.jsx.json | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeTeacher.jsx.json b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeTeacher.jsx.json
+index cf5890031..8469d652c 100644
+--- a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeTeacher.jsx.json
++++ b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeTeacher.jsx.json
+@@ -10,5 +10,6 @@
+ {"key":"b2e54a82048e3147","at":"+8","box":"d","what":"Report: a standard is shown without its catalog name"},
+ {"key":"bf99de141d9f1ae2","at":"+330","box":"d","what":"a fix: the teacher's screens play music and the end-of-round and end-of-game announcer, no effects; one host tab plays; owner's ruling of 22 December 2026 (Q157); tests/platform/liveChallengeSoundScreens.test.mjs"},
+ {"key":"d54c1420dd851a94","at":"+334","box":"d","what":"a fix: the teacher's screens play music and the end-of-round and end-of-game announcer, no effects; one host tab plays; owner's ruling of 22 December 2026 (Q157); tests/platform/liveChallengeSoundScreens.test.mjs"},
+-{"key":"f4b1d08498d45bc0","at":"+12","box":"d","what":"Live Challenge: the student screen, projector and console draw the question's table, graph, steps or equation"}
++{"key":"f4b1d08498d45bc0","at":"+12","box":"d","what":"Live Challenge: the student screen, projector and console draw the question's table, graph, steps or equation"},
++{"key":"fcec839702161994","at":"+1392","box":"d","what":"Setup: says what the standings show a class of three"}
+ ]
+-- 
+2.43.0
+
+
+From 834704126ea76863148afed8eaa92928db28096c Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 14:35:04 +0000
+Subject: [PATCH 25/28] Graph the Line projector: a naming round is not told to
+ place points
+
+Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
+---
+ .../LiveChallengeArenaProjector.jsx           | 14 +++++-
+ .../platform/lineGraphProjectorTask.test.mjs  | 43 +++++++++++++++++++
+ 2 files changed, 55 insertions(+), 2 deletions(-)
+ create mode 100644 tests/platform/lineGraphProjectorTask.test.mjs
+
+diff --git a/src/components/liveChallenge/LiveChallengeArenaProjector.jsx b/src/components/liveChallenge/LiveChallengeArenaProjector.jsx
+index f4043bca1..e411531d5 100644
+--- a/src/components/liveChallenge/LiveChallengeArenaProjector.jsx
++++ b/src/components/liveChallenge/LiveChallengeArenaProjector.jsx
+@@ -692,6 +692,16 @@ const LINE_FORMAT_LABELS = Object.freeze({
+   [LINE_GRAPH_FORMAT.RUSH]: 'Rush',
+ });
+ 
++// What a Classic round asks, from the room's settings. The room's public card
++// does not say whether THIS round is drawn or named, so a game with both says
++// both: "Place two points" stood over a round answered by choosing an equation.
++export const lineTaskWords = ({ itemTypes = [], nameStyle } = {}) => {
++  const kinds = Array.isArray(itemTypes) ? itemTypes : [];
++  if (!kinds.includes('name')) return 'Place two points — let go to check.';
++  if (kinds.includes('graph')) return 'Draw it or name it, as your screen asks.';
++  return nameStyle === 'build' ? 'Build its equation.' : 'Choose its equation.';
++};
++
+ // `finishing`: past the class's buzzer while students with extended time
+ // finish their set (Classic, Sprint) — the room's neutral "still finishing",
+ // never who. Their lines after the buzzer never move the race board.
+@@ -711,9 +721,9 @@ function LineRunningView({ room, clock, clockOffsetMs, players, joinedCount, row
+   const raceBoard = publicStandingsRows(room, rushRaceRanked(race), { spaceForRows: rows });
+   let headline = 'Everyone has their own lines. Graph as many as you can!';
+   if (locked) headline = 'Saving the last answers — results next.';
+-  else if (together) headline = 'Everyone has the same line. Place two points — let go to check.';
++  else if (together) headline = `Everyone has the same line. ${lineTaskWords(config)}`;
+   else if (format === LINE_GRAPH_FORMAT.SPRINT) headline = `Everyone works through ${config.sprintLength || 'their'} lines. Accuracy breaks ties.`;
+-  else if (format === LINE_GRAPH_FORMAT.CLASSIC) headline = 'Everyone has their own line. Place two points — let go to check.';
++  else if (format === LINE_GRAPH_FORMAT.CLASSIC) headline = `Everyone has their own line. ${lineTaskWords(config)}`;
+   return (
+     <div className="mm-arena-running-grid" data-mm-line-running={format || 'line'} style={{ height: '100%', minHeight: 0, display: 'grid', gridTemplateColumns: 'minmax(0,1.2fr) minmax(min(100%, 320px),1fr)', gap: 'clamp(12px, 1.6vw, 20px)' }}>
+       <section style={{ ...glassPanel, padding: 'clamp(16px, 2.4vw, 32px)', display: 'grid', gridTemplateRows: 'auto minmax(0,1fr) auto', gap: 14, overflow: 'hidden' }}>
+diff --git a/tests/platform/lineGraphProjectorTask.test.mjs b/tests/platform/lineGraphProjectorTask.test.mjs
+new file mode 100644
+index 000000000..b70186314
+--- /dev/null
++++ b/tests/platform/lineGraphProjectorTask.test.mjs
+@@ -0,0 +1,43 @@
++// THE PROJECTOR SAYS WHAT A GRAPH THE LINE ROUND ASKS.
++//
++// "Place two points — let go to check." stood on the projector over a round whose students were choosing an equation.
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import React from 'react';
++import { renderToStaticMarkup } from 'react-dom/server';
++
++import { LINE_GRAPH_FORMAT, LINE_ITEM_TYPE, lineGraphFormatOfMode } from '../../functions/shared/lineGraphRules.mjs';
++import { LIVE_CHALLENGE_MODES } from '../../functions/shared/liveChallengeModes.mjs';
++
++let vite = null;
++before(async () => {
++  const { createServer } = await import('vite');
++  vite = await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'silent' });
++});
++after(async () => { await vite?.close(); });
++
++const mode = Object.values(LIVE_CHALLENGE_MODES).map((entry) => entry?.id || entry).find((id) => lineGraphFormatOfMode(id) === LINE_GRAPH_FORMAT.CLASSIC);
++const projector = async (config) => {
++  const { default: Projector } = await vite.ssrLoadModule('/src/components/liveChallenge/LiveChallengeArenaProjector.jsx');
++  const startsAt = Date.now() - 2000;
++  return renderToStaticMarkup(React.createElement(Projector, {
++    room: { roomId: 'r', title: 'Period 1', challengeMode: mode, status: 'running', roundState: 'open', currentRound: 0, roundCount: 3, roundSeconds: 60, startsAt, endsAt: startsAt + 60_000, roundStartedAt: startsAt, roundEndsAt: startsAt + 60_000, lineGraph: { config } },
++    joinedCount: 3, onExit() {},
++  })).replace(/<style[\s\S]*?<\/style>/g, '').replace(/<[^>]*>/g, ' ');
++};
++
++test('a naming round is not told to place points, whichever line each student has', async () => {
++  assert.ok(mode, 'the classic Graph the Line mode');
++  for (const sameEquations of [true, false]) {
++    const drawn = await projector({ itemTypes: [LINE_ITEM_TYPE.GRAPH], sameEquations });
++    assert.match(drawn, /Place two points — let go to check\./, 'drawing is as it was');
++    const chosen = await projector({ itemTypes: [LINE_ITEM_TYPE.NAME], nameStyle: 'choose', sameEquations });
++    assert.doesNotMatch(chosen, /Place two points/);
++    assert.match(chosen, /Choose its equation\./);
++    const built = await projector({ itemTypes: [LINE_ITEM_TYPE.NAME], nameStyle: 'build', sameEquations });
++    assert.match(built, /Build its equation\./);
++    const both = await projector({ itemTypes: [LINE_ITEM_TYPE.GRAPH, LINE_ITEM_TYPE.NAME], nameStyle: 'choose', sameEquations });
++    assert.doesNotMatch(both, /Place two points/);
++    assert.match(both, /Draw it or name it, as your screen asks\./);
++  }
++});
+-- 
+2.43.0
+
+
+From 5be650e82bfcaf2a32e598811d284810d766919c Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 14:35:06 +0000
+Subject: [PATCH 26/28] Switch ledger: lines
+
+Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
+---
+ .../liveChallenge/LiveChallengeArenaProjector.jsx.json         | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeArenaProjector.jsx.json b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeArenaProjector.jsx.json
+index fac281963..35e93fd81 100644
+--- a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeArenaProjector.jsx.json
++++ b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeArenaProjector.jsx.json
+@@ -1,7 +1,10 @@
+ [
++{"key":"52b80fb64d403efb","at":"+719","box":"d","what":"Graph the Line projector: says what the round asks"},
+ {"key":"5ef32cfa12b3ac30","at":"+593,2","box":"d","what":"Live Challenge: the student screen, projector and console draw the question's table, graph, steps or equation"},
++{"key":"b828576327d2e645","at":"+717","box":"d","what":"Graph the Line projector: says what the round asks"},
+ {"key":"c39bdd04a07589f8","at":"+7","box":"d","what":"Live Challenge: the student screen, projector and console draw the question's table, graph, steps or equation"},
+ {"key":"d651f18f52b3d659","at":"+602,2","box":"d","what":"Live Challenge: the student screen, projector and console draw the question's table, graph, steps or equation"},
++{"key":"d8ba4c7fbcc63e16","at":"+688,10","box":"d","what":"Graph the Line projector: says what the round asks"},
+ {"key":"df708b733701511e","at":"+576,4","box":"d","what":"Live Challenge: the student screen, projector and console draw the question's table, graph, steps or equation"},
+ {"key":"e3518190b1f36ca8","at":"+1074,3","box":"d","what":"Projector: the End Game and End Round question opens over the whole screen"}
+ ]
+-- 
+2.43.0
+
+
+From 54b4857435d88ac4b974425f81ef708d6e768ce3 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 14:35:36 +0000
+Subject: [PATCH 27/28] Graph the Line projector test: read the mode from the
+ rules
+
+Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
+---
+ tests/platform/lineGraphProjectorTask.test.mjs | 5 ++---
+ 1 file changed, 2 insertions(+), 3 deletions(-)
+
+diff --git a/tests/platform/lineGraphProjectorTask.test.mjs b/tests/platform/lineGraphProjectorTask.test.mjs
+index b70186314..6abe200ff 100644
+--- a/tests/platform/lineGraphProjectorTask.test.mjs
++++ b/tests/platform/lineGraphProjectorTask.test.mjs
+@@ -6,8 +6,7 @@ import assert from 'node:assert/strict';
+ import React from 'react';
+ import { renderToStaticMarkup } from 'react-dom/server';
+ 
+-import { LINE_GRAPH_FORMAT, LINE_ITEM_TYPE, lineGraphFormatOfMode } from '../../functions/shared/lineGraphRules.mjs';
+-import { LIVE_CHALLENGE_MODES } from '../../functions/shared/liveChallengeModes.mjs';
++import { LINE_GRAPH_FORMAT, LINE_ITEM_TYPE, lineGraphModeOfFormat } from '../../functions/shared/lineGraphRules.mjs';
+ 
+ let vite = null;
+ before(async () => {
+@@ -16,7 +15,7 @@ before(async () => {
+ });
+ after(async () => { await vite?.close(); });
+ 
+-const mode = Object.values(LIVE_CHALLENGE_MODES).map((entry) => entry?.id || entry).find((id) => lineGraphFormatOfMode(id) === LINE_GRAPH_FORMAT.CLASSIC);
++const mode = lineGraphModeOfFormat(LINE_GRAPH_FORMAT.CLASSIC);
+ const projector = async (config) => {
+   const { default: Projector } = await vite.ssrLoadModule('/src/components/liveChallenge/LiveChallengeArenaProjector.jsx');
+   const startsAt = Date.now() - 2000;
+-- 
+2.43.0
+
+
+From e65247f18ab93c671a4659fd3739b7fbb3b78d26 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 03:03:05 +0000
+Subject: [PATCH 28/28] Switch ledger: demo fixes 2 to 9 joined
+
+Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
+---
+ .../liveChallenge/LiveChallengeStudent.jsx.json        | 10 ----------
+ .../liveChallenge/LiveChallengeTeacher.jsx.json        |  1 -
+ 2 files changed, 11 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json
+index 19fce3cf5..03e0597b8 100644
+--- a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json
++++ b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json
+@@ -1,28 +1,18 @@
+ [
+ {"key":"04100f1c8c6c18bc","at":"+288,2","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
+-{"key":"04b31b019fad7f0a","at":"+1172,20","box":"a","what":"owner-approved visible change: a student's own device plays the 3-2-1, GO and right/wrong for their own answers, with a Sound on/off button; owner's report of 22 December 2026 (sound from the teacher's computer; \"the sound effects only need to come from the student computers\"); tests/platform/liveChallengeSoundScreens.test.mjs"},
+ {"key":"226409f87d5f4e79","at":"+989","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
+ {"key":"286b7c9f3dadfca1","at":"+1571","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
+ {"key":"3d9df46404763478","at":"+1260,3","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
+-{"key":"4f6e8589b37c6199","at":"+80,9","box":"a","what":"owner-approved visible change: a student's own device plays the 3-2-1, GO and right/wrong for their own answers, with a Sound on/off button; owner's report of 22 December 2026 (sound only from student computers); tests/platform/liveChallengeSoundScreens.test.mjs"},
+ {"key":"4f9484fc4b440d33","at":"+700,2","box":"d","what":"Student countdown: the card is as tall as its words"},
+ {"key":"66fd0fc3fdcc34f4","at":"+291","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
+ {"key":"6bacd043dd0291f1","at":"+1265,3","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
+ {"key":"713c54fe0eebe422","at":"+727","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
+ {"key":"8ca78a531d0d743b","at":"+1275","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
+-{"key":"8cdcea0a2d1ef0b0","at":"+1565","box":"a","what":"owner-approved visible change: a student's own device plays the 3-2-1, GO and right/wrong for their own answers, with a Sound on/off button; owner's report of 22 December 2026 (sound from the teacher's computer; \"the sound effects only need to come from the student computers\"); tests/platform/liveChallengeSoundScreens.test.mjs"},
+-{"key":"a21d40b28d75aa7a","at":"+30,3","box":"d","what":"a fix: the imports of the final standings repair (challengeFinalRepair.js), its one server read (challengeFinalStandingsRead.js) and the app's database it reads with; owner's yes of 2026-12-21 (the lead's Q110, build only); tests/platform/liveChallengeFinalStandingsRepair.test.mjs"},
+-{"key":"a2ad42ce341f7d19","at":"+1208,14","box":"d","what":"a fix: the 2.5 s ensureLiveChallengeFinalStandings call moved into the repair unchanged, then one server read of the final 5 s after it answers, only while finalMissing; nothing in a normal finish (no timer, no read); tests/platform/liveChallengeFinalStandingsRepair.test.mjs; tests/integration/liveChallengeLaunch (a screen that never hears the final standings)"},
+ {"key":"a42aa1fd4aa62ec1","at":"+974","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
+-{"key":"b2ab4ecf99e3fa87","at":"+1537","box":"a","what":"owner-approved visible change: a student's own device plays the 3-2-1, GO and right/wrong for their own answers, with a Sound on/off button; owner's report of 22 December 2026 (sound from the teacher's computer; \"the sound effects only need to come from the student computers\"); tests/platform/liveChallengeSoundScreens.test.mjs"},
+-{"key":"b2ab4ecf99e3fa87#2","at":"+1551","box":"a","what":"owner-approved visible change: a student's own device plays the 3-2-1, GO and right/wrong for their own answers, with a Sound on/off button; owner's report of 22 December 2026 (sound from the teacher's computer; \"the sound effects only need to come from the student computers\"); tests/platform/liveChallengeSoundScreens.test.mjs"},
+-{"key":"b9d4d0a5921a36f8","at":"+12,2","box":"a","what":"owner-approved visible change: a student's own device plays the 3-2-1, GO and right/wrong for their own answers, with a Sound on/off button; owner's report of 22 December 2026 (sound from the teacher's computer; \"the sound effects only need to come from the student computers\"); tests/platform/liveChallengeSoundScreens.test.mjs"},
+-{"key":"c4ff19ce73b37e5c","at":"+1492,9","box":"a","what":"owner-approved visible change: a student's own device plays the 3-2-1, GO and right/wrong for their own answers, with a Sound on/off button; owner's report of 22 December 2026 (sound from the teacher's computer; \"the sound effects only need to come from the student computers\"); tests/platform/liveChallengeSoundScreens.test.mjs"},
+ {"key":"d170d85815871065","at":"+16","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
+ {"key":"d4360da3d620a47f","at":"+695","box":"d","what":"Student countdown: the card is as tall as its words"},
+ {"key":"d4ad61c706a1961b","at":"+1471","box":"d","what":"Student game page: a new scene opens at its top"},
+ {"key":"d8c03d71dc271bef","at":"+1003","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
+-{"key":"dcafd7943cb538a1","at":"+1199,6","box":"d","what":"a fix: the comment on the repair now names the screen whose listener missed the final the server holds; the one-step timer's ref replaced by the repair's; finalMissing is unchanged (held by tests/platform/liveChallengeFinalStandingsRepair.test.mjs)"},
+ {"key":"dd6156f6e5de84ae","at":"+703","box":"d","what":"Student countdown: the card is as tall as its words"},
+ {"key":"e49e5e694cb2ee1c","at":"+244,2","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
+ {"key":"e4f1f37cc095642d","at":"+1023","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
+diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeTeacher.jsx.json b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeTeacher.jsx.json
+index 8469d652c..20c18ef4f 100644
+--- a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeTeacher.jsx.json
++++ b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeTeacher.jsx.json
+@@ -5,7 +5,6 @@
+ {"key":"40da97ccd7b3d8a0","at":"+507","box":"d","what":"A host's remembered Live Challenge room that no longer exists is forgotten and said so, instead of loading for ever; a room already on screen is never dropped (CHALLENGE-ROOM-GONE). Test: liveChallengeJoinBackoff.test.mjs."},
+ {"key":"49566a9c46151bd7","at":"+170","box":"d","what":"Report: a standard is shown without its catalog name"},
+ {"key":"53d2797ef1267d34","at":"+75","box":"d","what":"A host's remembered Live Challenge room that no longer exists is forgotten and said so, instead of loading for ever; a room already on screen is never dropped (CHALLENGE-ROOM-GONE). Test: liveChallengeJoinBackoff.test.mjs."},
+-{"key":"6a94956342bf33ed","at":"+1392","box":"d","what":"Setup: says what the projector shows a class of three"},
+ {"key":"94f76116941af0a0","at":"+272","box":"d","what":"Live Challenge: the student screen, projector and console draw the question's table, graph, steps or equation"},
+ {"key":"b2e54a82048e3147","at":"+8","box":"d","what":"Report: a standard is shown without its catalog name"},
+ {"key":"bf99de141d9f1ae2","at":"+330","box":"d","what":"a fix: the teacher's screens play music and the end-of-round and end-of-game announcer, no effects; one host tab plays; owner's ruling of 22 December 2026 (Q157); tests/platform/liveChallengeSoundScreens.test.mjs"},
+-- 
+2.43.0
+
