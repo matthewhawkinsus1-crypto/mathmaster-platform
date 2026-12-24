@@ -122,6 +122,8 @@ All five patches apply with the same bytes, and no patch touches a file #951 cha
 
 **The walk in both views is complete:** eight screens, on `498674247c56`. What a teacher sees in each is in the held folder's README. The made-up school's lessons name no course, so the question editor refuses every one of them, with or without The Balance; the walk's sample is given one.
 
+**One red, switch on, not settled** (`7ce89961f5ce`, CI's fonts): Certify interactive capabilities, release tier, the work-view shard: on 1, off 0. One scene of its matrix, `balance-algebra` at chromebook-67-percent-css: "closing Work View changed the mathematics", and the same on opening again. That scene is main's own Step-by-Step Algebra question (2x + 5 = 19), not this tool. The same script passed the same scene and device, switch on, same bytes, in the Work View matrix job minutes later. It runs again with nothing beside it, on twice and off once, when the list ends. Until then its cause is not known.
+
 ### A thirteenth time: `60a4f37aa616` (#965, #966)
 
 **All five patches, and EXIT-TICKET-TIMING-ENDS, applied with the same bytes** (patch 3 has changed since, for the reason above). None of the files that moved is in a patch here.
