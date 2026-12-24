@@ -101,6 +101,23 @@ Where they are: Algebra I bank 103, Algebra II bank 209, the district DOL 2 test
 
 ## Latest, newest first (UTC from the clock)
 
+- **2026-12-24 14:46 UTC: the Live Challenge full run is clean, and main moved to `0949942742b6` (#990 to #993) with nothing to cut again.**
+  - **The run:** cut `76329432…` on the labels `d62fd23b…` on main `8397800f19fe` (green on its own CI, run 51591620183), tree `8113bd02f4f7bd63201e6dc44d073a75d630fb68`. Platform suite 23,045 tests, 0 fail, 2 skipped; tools 2,051 pass; 16 plain checks and lint exit 0; all 38 emulator suites, 1,828 tests, 0 fail; browser 2 of 2 jobs asked for, 4 commands, rig `ea9fbd901`, no alarm. First load against that main: +7, +6 and +1 bytes, inside the build's own check.
+  - **It stands for the cut to take, `9a361e8b…`** on the labels `cbe85810…`: only record reasons and notes differ. Audit two CONFIRMED `9a361e8b…`. It waits for the owner's yes by number, for the labels first, and for no round or dry run to be open at the deploy.
+  - **On main `0949942742b6`,** whose CI is pending: every set applies with the same sha256, ledger 0, `switchLedger.test.mjs` 14 of 14, own platform tests green, and none touches a file that changed.
+
+    | Set | Tree on `0949942742b6` |
+    | --- | --- |
+    | secure Test pair (ready) | `9d1a4a690329` |
+    | similar-problem | `5ae05b8b9da7` |
+    | labels | `41a13fe03da0` |
+    | labels, Live Challenge | `41243a407f4e` |
+    | similar-problem, regression (do not take) | `5609df36f52c` |
+    | typed words; with its CI file | `c656ce82fa6b`; `b06489a36fd3` |
+    | all but regression, together | `6fd2ebbc528a` |
+
+  - No run of mine is under way or owed, but regression's after its new cut.
+
 - **2026-12-24 13:56 UTC: Live Challenge cut once more, records and note only.** `LIVE-CHALLENGE-LEVEL-NOT-ASKED.on-8397800f1.patch` is now `9a361e8b0cd458e4e39d364dfa3fb2602f3d6ea74093521f5f1867a0e00a4d25`, on the labels `cbe85810…` on main `8397800f19fe`, tree `9e4afbfc10b350bb9656d21a861803c3178319be`. **Do not use `fe2eabe9…`.**
   - Seven box (d) records said "A fix (the integrator, 2026-12-22)". The integrator's page asks for the cut and says each merge is asked by number, so they now say: waits for the owner's yes by number; the integrator asked for the cut. A paragraph of the note says the same.
   - Ledger 0, `switchLedger.test.mjs` 14 of 14, tools 2,051 pass, 16 plain checks and lint exit 0. No code, bank or test line differs from the tree under its full run, `8113bd02f4f7`.
