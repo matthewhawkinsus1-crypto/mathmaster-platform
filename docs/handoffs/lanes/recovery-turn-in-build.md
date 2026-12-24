@@ -2,6 +2,32 @@
 
 Newest first. Branch `claude/lane-recovery-turn-in-build`. Each entry names its own base.
 
+## 2026-12-24, 00:55 UTC: row 420 (cut 6) has the owner's yes (Q347); a form that lands alone is cut and goes to audit
+
+Read from the owner's page (`docs/commercial/owner-polish-eight-groups.md` at `dd806fbbd`, group C, row 420) and the record (`owner-decisions.md` at `915c89bdc`, Q347). Main is `5083a3cd6aac`.
+
+**Cut 6 against the page:**
+
+- The same as the page: "A Recovery counts up to 90%." on an exit ticket's Recovery, only when the limit lowered the score.
+- **Not on the page: a Warm-Up Recovery says "A Recovery counts up to 85%."** 85 is main's own limit for a Warm-Up (`functions/shared/recoveryPolicy.mjs`), and a lesson can set another number. The sentence gives the limit that Recovery was taken under. **For the lead: does the yes cover it, or is it a new yes?** Fixing the number at 90 would be false for a Warm-Up.
+- The sentence is in two places: the results card and the page that finishes a Recovery. The page names no place.
+
+**What cut 6 needs under it.** The audited form needs cut 1, 1C and 1D (the one-pull-request file), so it waits for 1D's words. Its own code needs none of them, so there is now a form for main alone, which waits for no other cut:
+
+| Row | Patch | sha256 | Audit one | Ran, on which main and tree | Owed |
+|---|---|---|---|---|---|
+| 420, to land now | `slice-patches/cut-6-recovery-limit-said-ALONE-ON-MAIN-5083a3cd6.patch` | `62f8c7911c29150e41a03cb8c5f4f615c4c6b4257c5db7c6228e951d3fd7fed9` | **not read yet** | Main `5083a3cd6aac`, tree `f6e0974a3f80169bc3aa3c0877ec7614f34c94ea`: `git apply --index` 0; ledger 0; its new test, every Recovery test file under `tests/platform` and `switchLedger` 0 (667 of 667); lint 0; build 0; first load by content: sign-in, student Home and teacher Home all 0 bytes, no file changed | audit one's TAKE; the platform suite and CI on this tree; the lead's word on 85% |
+| 420, as audited, in the stack only | `slice-patches/held/cut-6-HELD-recovery-limit-said-ON-THE-ONE-PULL-REQUEST-FORM.patch` | `7e9aa97ce94ef9e0039dbcd35ee8a18672c2fbf77d95d699b0ce09a23e901de5` | TAKE | in the whole stack: main `6cfea1a5890e`, tree `ea40e93129fb`, 69 commands 0; main `7ce89961f5ce`, tree `e4a6e0aae7cf`, 31 of 32 student browser jobs pass, 1 known local red; main `5083a3cd6aac`, tree `021d1c3c210f`, 37 of 48 browser jobs pass, no red, 11 to run | cut 1, 1C, 1D under it, and 1D's words |
+
+- **The new test was broken five ways, each red, then restored green:** never said; always said; the number fixed at 90; not on the results card; not on the finishing page.
+- The code lines are the audited ones. New: the test is its own file, `tests/platform/recoveryLimitSaid.test.mjs`, and adds the Warm-Up's limit; the note and the ledger rows name Q347.
+- Not run on this tree: the platform suite, any browser job.
+- **If it lands first,** cut 1 (alone and in the one-pull-request form) no longer applies and must be re-cut on it, and the old cut 6 falls away. Cuts 2 and 3 still apply.
+
+**Wordings that still wait for the owner:** 1D, 5, 8, 8B, 10 and 11.
+
+**Cuts 7 and 9: withdrawn, says the polish walk's page (rows 419 and 420), by the lead's choice of 23 December.** This page had no word of it, so I ask the lead to confirm. Their place is taken by polish-fixes' `CLOSED-RECOVERY-NOT-READY.patch` and `RECOVERY-SAYS-THE-CAP.patch`, which have the owner's yes. If so: cut 8 stands on 7 and must be cut again; 8B goes with 7's word "Ended"; 10 and 11 do not apply to main alone and need new forms. **I stop asking the owner about 7 and 9 until the lead answers.** Also seen: those two patches do not apply one after the other (both edit the same place in `student-teacher-journeys.yml` and `pass3BrowserDriversInCi.test.mjs`), which is the polish-fixes lane's to settle.
+
 ## 2026-12-23, 23:50 UTC: student browser jobs done, 31 of 32 pass and one known red; teacher and server jobs, 20 of 48 pass, no red
 
 Main has not moved: `5083a3cd6aac`. The run was stopped again by its two-hour limit, at 23:46, with `pass3-test-cycle-lifecycle` and `pass3-live-challenge-shell` in hand; nothing was left running. Only the teacher and server part was started again.
