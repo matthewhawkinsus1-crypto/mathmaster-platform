@@ -21,6 +21,24 @@ Raised only; none of these holds a patch unless its row says so.
 | Live Challenge, teacher's audio panel, two tabs open (after LIVE-CHALLENGE-SOUND) | The button says "Audio Ready" while this tab is silent | The other tab took the sound over, and nothing says so | A teacher with the game open in two tabs |
 | Live Challenge, Rush games and Graph the Line (after LIVE-CHALLENGE-SOUND) | No sound button during the round | A student has to wait for the round to end to turn sound off | Students in those games |
 
+## NEW-VIEW-CHECK (`claude/lane-design-moving-explanations` at `401e82a4b`)
+
+**NEW-VIEW-CHECK `2608f7085af5`: TAKE WITH CHANGES.** Test files only. On main `60a4f37aa616`, tree `8290743b0571`; with PLATFORM-WORDS `da149bc55922` after it, tree `e7d5df5a8696`; both match. The full platform suite with both is running and is not in this verdict yet.
+
+Owed, both in `tests/browser/movingNotesInNewView.mjs`:
+
+1. **It can pass without the new view on the graph.** The frame is looked for once, on the notes page. I opened the graph's page in the classic view (`classic=1`) and all 72 checks still passed. After each page it opens, it should look for `[data-student-frame-places]`.
+2. **"Play and Next are in view" passes with no Play button.** Only buttons that are drawn are measured. I hid Play in the product and all 72 passed. On a step that moves, Play has to be there.
+
+What holds:
+
+- The browser check passes here on `60a4f37aa616`: 72 of 72, twice, and the picture shows the new view. The lane had not run it on this main.
+- It goes red with the new view off in the server, with the notes page in the classic view, and with something drawn over the example's buttons.
+- **No other lesson sees a difference.** I built the made-up school's records on main and on the patch for ten lesson names (none, every existing one, and one that does not exist), each with and without a compiled lesson: identical. Only `questions=moving` differs. The note cards are added only for a lesson file that has them, and only the new one does.
+- Ledger and lint clean.
+
+Raised, not owed: no workflow runs this check, so it guards nothing until someone runs it by hand.
+
 ## PLATFORM-WORDS, cut again on main (`claude/lane-design-moving-explanations` at `58273ddf6`)
 
 **PLATFORM-WORDS `da149bc55922`: TAKE.** On main `498674247c56`, tree `4c8fd16aab8f`, matches. It replaces `19af8422392b` (tree `d972b8e9da66`), on which everything below was run. I compared the two trees: one line differs, in `docs/plans/switch-ledger/notes/platform-words.md`, which now says that 16 My Math Path questions lose one empty hint (13 in Algebra 1, 3 in Grade 8; my count is the same). No code, test or list differs, so the full runs stand. Ledger and writing check run again on it: clean. `5f4f338bed78` is dead too. It has no switch: every student sees the new words. The owner approved the wording on 24 December (Q354); the merge is still a separate question for the owner. Full platform suite on it: 22,550 tests, 22,548 pass, 2 skipped, 0 fail; tool tests 2,031, 0 fail.
