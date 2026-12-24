@@ -43,6 +43,7 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | ROW-554 `363033d4161d…`, fractions in the polynomial workshop's lists | **TAKE**, final: **full run clean** on tree `0138ecbd79cb`. Needs a Functions deploy, with or before Hosting |
 | ROW-555, third cut `954ac47963a4…`, fractions in three more list boxes | **TAKE**, final: **full run clean** on tree `0138ecbd79cb`. Replaces `bba1e1a63585…`. Needs a Functions deploy, with or before Hosting |
 | 954-MEND `81f841487896…`, the teacher-screen check on #954 | **TAKE.** The check is not weaker. #954's head `d7198e8d83ab` has exactly this tree |
+| ROW-412-LAPTOP `1699bf8535c9…`, an answer box left under the button bar, on main `45f9341d7` | **TAKE**. The lane's full run is clean. One correction to its note: with the Warm-Up banner pinned, 200% text at 1366 by 768 is not mended either. Owner's yes, students see it. Hosting only |
 | ROW-BRIDGE-SMALL-VALUES, final cut `72bd47f6b4a6…`, small answers in the exponent and logarithm tool, on main `45f9341d7` | **TAKE**, once the lane's full run is clean. An answer exactly 5% off is now right. Replaces `c4faa1424b22…` and `038f3d21efdc…`. Functions with or before Hosting |
 | ROW-SEQUENCE-SMALL-VALUES, final cut `60744e3e72fa…`, the same rule in the Sequence Explorer, on top of the bridge | **TAKE**, once the lane's full run is clean. Replaces `3012ad87fc91…` and `1c3c5cbe3dd6…`. If both land as one pull request, three ledger records must be cut again (below) |
 | ROW-BRIDGE-SMALL-VALUES, second cut `038f3d21efdc…`, small answers in the exponent and logarithm tool | **DO NOT TAKE this cut: my TAKE is withdrawn.** An answer exactly 5% off is sometimes refused (0.07 for 1/15). The lane found it and is cutting again. Replaces `14aeb2f39c43…`. Needs a Functions deploy, with or before Hosting |
@@ -1621,6 +1622,29 @@ Asked for: a case each for the misconception reader's input, the axis step's "re
 The edited old expectations: `1/2` for 0.5 and `-1/2` for -0.5 were the fault itself. A space alone no longer counts as 0: stricter. A blank value where the key is 0 no longer listed as correct: stricter.
 
 Not run by me: the full suite, the ledger.
+
+## ROW-412-LAPTOP (sha256 `1699bf8535c9…`, on main `45f9341d7`, tree `29182cb386d0`): TAKE
+
+- **One rule in `src/App.css`**, from 769 px up and only on the assignment screen. No marking, no server file, no words.
+- **Measured in a browser, not read:** two synthetic students, their nine questions, each box focused once from the top of the page and once from the foot, one character typed, nine points down the box tested for something on top or for being off the screen. "Covered" counts tries, main first, then the patch:
+
+| Window and text | Student 1 (8 tries) | Student 2, Warm-Up banner pinned (10 tries) |
+|---|---|---|
+| 1366 by 768, 100% | 0, 0 | 0, 0 |
+| 1366 by 768, 125% | not run | 4, 0 |
+| 1366 by 768, 200% | 4, 0 | 9, **8** |
+| 1280 by 600, 100% | 4, 0 | 5, 0 |
+| 1280 by 600, 150% | 4, 0 | 5, 0 |
+| 769 by 700, 150% | 4, 0 | 6, **5** |
+| 1024 by 540, 150% | not run | 5, 0 |
+| 1536 by 864, 100% | 0, 0 | 0, 0 |
+
+- **What is left, and the note should say so:** with the Warm-Up banner pinned on top, 49 px are free between the task card and the bar at 1366 by 768 and 200%, and the box is 99 px tall. At 769 by 700 and 150% the box fits (126 px free) but about 14 px of it stay under the bar, because the page also keeps 56 px for a label. Still better than main, where the page did not scroll to the box at all in the two questions I looked at.
+- **Work View:** nothing covered before or after. On a phone the rule does not apply.
+- **Gates:** 734 of 734 tests that read a style sheet, lint 0, ledger 0. With #988: tree `28c11d482e1b`, as stated. With the approved stack and with BLANK-SUBMIT: no clash in code.
+- **Faults:** the rule taken out, or the bottom margin put back, is red. A later rule that wins over it is green, since the test reads the sheet. Raised, not owed: one focus check in `studentShellLargeText.mjs`.
+- **Not run by me:** the full suite and the lane's 24 browser jobs.
+
 
 ## ROW-BRIDGE-SMALL-VALUES, final cut (`72bd47f6b4a6…`, tree `ecaf594cb54a`), and ROW-SEQUENCE-SMALL-VALUES, final cut (`60744e3e72fa…`, tree `8475cff77632`), on main `45f9341d7`: TAKE
 
