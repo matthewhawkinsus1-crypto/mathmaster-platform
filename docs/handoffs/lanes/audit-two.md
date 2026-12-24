@@ -4,6 +4,7 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
+| SECURE-TEST-FACTOR-BOX-KEY, form for main with #959, `619a18daa34b…` | **CONFIRMED: TAKE**, with #959. Both changed expectations hold; the second is stricter |
 | WEEKLY-PATH-NO-EMPTY-CHOICE-after-437 `cc3e8a2cb0be…`, records only, on `60a4f37aa616` over WEEKLY-PATH-SETTINGS | **CONFIRMED** |
 | APPROVED-THREE-AS-ONE-LEDGER-RECORDS `614efdaff001…`, records only | **CONFIRMED** |
 | STORED-RECORDS-FIT `bc9d194df5cf…`, tests only | **TAKE** |
@@ -116,6 +117,29 @@ Seen in local builds with made-up data, at 1366x768, drawn in Inter. Newest firs
 | The same screen, after one scroll | Slices of the page show between the top bar, the question bar and the pinned task: half of "Transformations Lab" and half of the "Open Work View" button | yes | student | not known | the same |
 | Transformations Lab after a wrong Submit (one-question test page, not the app) | Two messages under each other say the same thing: "Not yet", then "Not quite" in a red box | no | student | `src/tools/transformations/TransformationsLab.jsx`, `feedbackBlock`; the red box's file is not known | one made-up match question |
 | Transformations Lab, Grab the Graph on, as the question opens | The names "vertex" and "arm" sit on the axis numbers and the target line | no | student | `src/tools/transformations/grab/GrabTheGraph.jsx`, `place` in `handle` (on the lane's branch) | the same |
+
+## SECURE-TEST-FACTOR-BOX-KEY for main with #959: CONFIRMED
+
+**Covers:** `claude/lane-answer-checker-survey`, `slice-patches/SECURE-TEST-FACTOR-BOX-KEY.after-959.patch`, sha256 `619a18daa34b6c5bdb8dc1a159d4c050ac4fd81ba1dfef1060f20a301752355f`. Base: main `60a4f37aa616` merged with #959 at `3c68e39ae129` (`67f73b11bd49`), then SECURE-TEST-FACTORED-FORM-ACCEPTED `ddd534692132…` (`907b3b3fa7d9`), then this: `7f2f14ba27da`. All are the lane's trees. **Use it only with #959 under it;** without #959 the first form `98497a891cb6…` stands.
+
+**What differs from the first form:** one test file and one paragraph of the note. The secure Test's questions, the scripts that make them and the ledger rows are the same.
+
+**Ledger:** 0 for the pair from main with #959, and from main. Measured against its partner alone it exits 1, because the pair change the same file and the row is counted from the pair's base. So the two go in one pull request.
+
+### The two changed expectations
+
+I put each old value back by itself. Each is red at that one place, with the other two tests of the file green.
+
+| The check | Was | Now | Why it is right |
+| --- | --- | --- | --- |
+| How many choice boxes the Grade 8 bank holds | 96 | 99, still exact | I compared the two banks: #959 gives three questions one choice box each (`mm_gen_8_8_2B_reverse-radicand`, `mm_gen_8_8_10A_reverse-translation`, `mm_gen_8_8_11A_trend-predict`). All three are pressed by the test, and each has one right option |
+| Boxes beside a tool, which nothing marks | one, named | none | #959 rewrote that question, `mm_A_3C_v2_multi-feature-intercepts`, and its second version no longer asks "what went wrong?" in a box. It asks the student to plot and give the slope |
+
+**The second is stricter.** It used to let one known fault pass by name. Now any choice box beside a tool is red. I put one back, and it was.
+
+**Also run here:** a new Grade 8 box keyed to a label and not to an option, red; 348 nearby tests, 0 fail; the 17 plain checks, exit 0 each.
+
+**Not run here:** the whole suite and CI's browser jobs on this tree. If #959 changes again before it lands, this count must be read again.
 
 ## A correction: Curriculum Pacing's skill picks do not reach a student. And row 417's second form: CONFIRMED
 
