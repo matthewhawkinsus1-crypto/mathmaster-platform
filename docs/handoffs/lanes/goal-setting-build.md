@@ -41,6 +41,18 @@ January restack to settle, with the lanes lead's word. Everything else is raised
 | New teacher view, Goals page. Needs goals on | The button says "Back to TEKS & Mastery"; the tab says "Mastery" | no | teacher | this lane's, E3 (`GoalEvidencePage.jsx:211`) | harness school |
 | My goal panel, first card. Needs goals on | "Set a goal" and "Not now" look the same, so the main action does not stand out; its buttons also use the browser's font | no | student, visitor | this lane's, E2 (`MyGoalPanel.jsx:196`) | harness school |
 
+## 2026-12-24 05:58 UTC: main moved a long way, to `df50a21a8c9c` (nine merges); all three patches apply as they are
+
+| Row and patch | sha256 | Tree on `df50a21a8c9c` | Ledger | Tests |
+| --- | --- | --- | --- | --- |
+| 437, WEEKLY-PATH-SETTINGS-STAY-WITH-THEIR-CLASS | `55ed974b8c05` | `a8bd2571b8a4e360be697b0861d867011a216c76` | 0 | 286 pass |
+| 417, WEEKLY-PATH-NO-EMPTY-CHOICE-after-437, on it | `cc3e8a2cb0be` | `156bffbaa2acd91c02180cb0b7d4fdf52de7d3ef` | 0 | 289 pass |
+| 26, WEEKLY-PATH-PRACTICE-EXISTS-on-498674247, alone | `ed6e7f6f8482` | `2eeb0d5f199843077459129b70fca9a7662d3e10` | 0 | 299 pass |
+
+Tests: `switchLedger.test.mjs`, every `weeklyPath*` test, and the two that landed with #964. No file of these patches was changed by the nine merges. The curriculum pacing fault (row 501) stands: `fetchPathSettings` is still called only in the teacher's sign-in. That main's own CI had not finished when this was written.
+
+Row 417's browser jobs run on, on `60a4f37aa616`: 3 of 12 done, all pass.
+
 ## 2026-12-24 05:28 UTC: row 417 passes all 61 commands
 
 `WEEKLY-PATH-NO-EMPTY-CHOICE-after-437.patch` `cc3e8a2cb0be` on row 437's patch, main `60a4f37aa616` (still the newest), tree `3b41dbabdc31`: all 61 commands of `full-platform-suite.yml` exit 0, ended 05:28 UTC. tests/platform: 22,564 tests, 22,562 pass, 0 fail, 2 skipped. So row 437 has now also run in full under it on the newest main. Its 12 browser jobs started 05:28.
