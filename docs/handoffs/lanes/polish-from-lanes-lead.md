@@ -84,6 +84,16 @@ Three more things for your list.
 
 Main moved to `498674247c56` at 00:53 UTC (#964, #925, #926). Every lane is trying its patches there now; hashes and trees on my board change with that.
 
+## Fifty-third gather, 16:01 UTC on 2026-12-24: 2 rows since the fifty-second gather
+
+### lane-review-accessibility @ `31c1f6cc0` (2 new)
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| P75. Attendance marks by keyboard, on the firm base (set A), not on main | **Seen, 15:34 UTC.** One press of Enter held for 3 seconds on "Late" records the mark 5 or 6 times when a save takes half a second, and up to 59 times when it is quick. On main it is recorded once. The live room in both views, and classic Attendance History. Part 41. | yes | teacher | src/components/teacher/LiveAttendancePanel.jsx, AttendanceHistoryPanel.jsx | teacher test harness, made-up class |
+| P74. Late answers, after any decision (new with #991) | The page jumps up to the message above the list, by mouse too: on the new view 756 px at 1366 and 1,527 at 390 for row 11 of 12. The next student's row is out of sight. | yes | teacher, administrator |  |  |
+| P61 (**fixed on main by #991**, part 41). Classic Home, and Grading, To review: "the list of late answers", "Do not count" | **A double press makes the final decision.** The first press swaps in "This cannot be undone here. / Yes, do not count / Cancel" and the keyboard is already on "Yes, do not count". Enter twice, or held down: the answers are discarded, both views, 1366 and 390. A double click does the same where the new button comes up under the pointer, which depends on the length of the row's words and on the part of the button pressed (corrected 07:42 UTC; audit three saw it in both views). WCAG 3.3.4. New with #958. | yes | teacher | src/components/teacher/LateAnswersPanel.jsx:97 | teacher test harness, made-up class; the decision itself was a stand-in |
+
 ## Fifty-second gather, 15:04 UTC on 2026-12-24: 1 row since the fifty-first gather
 
 ### lane-recovery-turn-in-build @ `06d4503f6` (1 new)
