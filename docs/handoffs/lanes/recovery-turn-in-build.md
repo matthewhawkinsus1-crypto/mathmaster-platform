@@ -8,7 +8,7 @@ The owner's direction and the integrator's rules are on `claude/district-platfor
 
 **Kept, both for lost work:**
 - **Cut 1, alone form** `03523d4dd182…` on `8397800f19fe`, tree `828f35e372a4`: a student's saved Recovery answers are turned in when time ends. With audit one; its words wait for the owner (O78).
-- **The O79 draft** `20ab1f32800f…` on `8397800f19fe`, tree `32b81d003c33`: a right answer lost by following the heading. Line 1b of the priority list. The list says "O79 claim: OK" for `MultiAnswerGrader.jsx` line 404 and the one value in `QuestionEngine.jsx`, and to cut on the firm base. The note inside the patch still says that word is not given; it is mended when the patch is cut on the firm base. `MultiAnswerGrader.jsx:214`, which names the value, is one line more than the list says: asked. With audit one; its words wait for the owner.
+- **The O79 draft** `20ab1f32800f…` on `8397800f19fe`, tree `32b81d003c33`: a right answer lost by following the heading. Line 1b of the priority list. The list says "O79 claim: OK" for `MultiAnswerGrader.jsx` line 404 and the one value in `QuestionEngine.jsx`, and to cut on the firm base. The note inside the patch still says that word is not given; it is mended when the patch is cut on the firm base. `MultiAnswerGrader.jsx:214`, which names the value, is one line more than the list says: the lanes lead agrees and names all three places in the request to the integrator, whose answer on that line is not in yet. With audit one; its words wait for the owner.
 
 **Stopped, and where each stood:**
 
