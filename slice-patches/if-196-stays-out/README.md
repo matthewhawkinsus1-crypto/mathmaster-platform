@@ -20,7 +20,7 @@ The base is tree `aee02a257dd3b645286c8ee3c0d2ba28f37d7177`.
 - **File 15** holds what `../landing-fourth/README.md` lists.
 - **File 16** is row 23. The large tilted "CORRECT" is no longer drawn over a right answer. When the student comes back to that question, a small green "Correct" stands where a missed question says "Incorrect". It shows on every kind of question, on a laptop and a phone. It is not shown right after answering, when the page already says "Correct! This question is complete.", nor where results are held.
 - **File 17** is tests only; nothing a person sees changes. The check that Administration's answers are seen now also deletes a student. With main's page it fails at all three widths: the words land about 5,000 pixels above a laptop's window. With `ADMIN-ANSWER-IN-SIGHT` (in `../landing-approved/04-BATCH-EIGHT.patch`) it passes.
-- **File 18** is part of row 241, and **the owner has not answered it yet: do not land it.** When a class control does not save, the pop-up says so in the app's own words. See batch nineteen in `../README.md`.
+- **File 18** is part of row 241, and **the owner said yes** (Q430, 24 December). It goes into the set once its full run is clean. When a class control does not save, the pop-up says so in the app's own words. See batch nineteen in `../README.md`.
 - **File 19** is row 576. Under Teacher accounts, the owner's own words (Q421, Q425) say what a listed teacher sees. Words only. Its merge is a later yes. It goes on after file 17, or after file 18 with `git am -3`.
 
 ![Teacher accounts, before and after](../pictures/teacher-accounts-words.jpg)
@@ -42,7 +42,7 @@ The base is tree `aee02a257dd3b645286c8ee3c0d2ba28f37d7177`.
 | File 19: ledger, lint, 242 related tests, its browser check (fails on the old words) | Pass; first load unchanged |
 | File 20: ledger, lint, color check, build, 175 related tests, its browser check at eight sizes (14 findings on the old code) | Pass; first load unchanged |
 | Plain checks with files 16 to 19, file 18 at its first cut (tree `dada1564dfa0`) | 20 of 21 exit 0. The ledger, run against the end of the twelve, is exit 1: see below |
-| Full platform run with files 16, 17 and 19, and not 18 (tree `013d58ef38be`) | Waiting its turn |
+| Full platform run with files 16 to 19, what lands (tree `48d89e105e52`) | Waiting its turn |
 | Full platform run with files 16 to 20 (tree `c425f8d51dc5`) | After that |
 | Full platform run with file 16 | Waiting its turn |
 
@@ -50,9 +50,9 @@ First load for file 16, against file 15: no change as written on any page.
 
 ## The audit
 
-Audit nine, 24 December: **take** files 13 and 16; **take** file 15 (`studentShellLargeText.mjs` passed there, on the tree after file 16). All of them also wait for a full run with 0 failures: files 13 and 15 have theirs, file 16's is to come. **Take** files 17 and 19. **Take with changes** file 18: the change is made in this second cut and is back with them; the owner's yes is still needed.
+Audit nine, 24 December: **take** files 13 and 16; **take** file 15 (`studentShellLargeText.mjs` passed there, on the tree after file 16). All of them also wait for a full run with 0 failures: files 13 and 15 have theirs, file 16's is to come. **Take** files 17 and 19. **Take** file 18 at its second cut. File 20 is with them.
 
-**How it lands (the lead, 24 December):** the files go in as **one pull request** after the twelve, cut on the main of the day, with a ledger-only commit at the end. **File 18 stays out until the owner answers Q430.** The set works with it and without it: file 19 goes on either way, and the ledger commit closes at exit 0 either way.
+**How it lands (the lead, 24 December):** the files go in as **one pull request** after the twelve, cut on the main of the day, with a ledger-only commit at the end. **File 18 is in** (Q430). **File 20 stays out until the owner answers it.** The set with 13 and 15 to 19 ends at tree `48d89e105e524eea5c8f4df6ac682583a741b7e3`.
 
 **The ledger when several files land as one pull request.** Each file's ledger is exit 0 against the file before it. Against the end of the twelve, files 13 to 15 together give **exit 1**: both change one line in `DistrictAnalyticsView.jsx` and one in `StudentResponseInspector.jsx`, so two joined changes have no record and four old records are gone. The product code is right as it is. The landing cut must end with one ledger-only commit (`--write-pending --prune`, then box (a) for the joined lines) made against the main of the day. Tried on the side, it gives exit 0, both after the twelve and with the twelve in the same pull request.
 
