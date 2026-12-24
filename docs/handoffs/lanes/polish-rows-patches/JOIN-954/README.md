@@ -1,4 +1,30 @@
-# #954 joined with main after #925, #926 and #958
+# #954 joined with main
+
+## Now: on main `df50a21a8` (24 December, 06:00 UTC)
+
+#954's head `1ab65ca80a5f` (tree `497e7dd4d869`, the join below, pushed) merged with main `df50a21a8c9c` (tree `1219022437d2`). One conflict, a ledger record; its three entries are all kept.
+
+1. On #954's head, `git merge --no-commit --no-ff df50a21a8`.
+2. `git checkout --theirs docs/plans/switch-ledger/src/MultiAnswerGrader.jsx.json`, then `git add` it.
+3. `git apply --index JOIN-954-ON-df50a21a8.patch` (`72cf2c9fd78e`).
+4. The tree must be `7599a54dd616`. Ledger 0 against that main, lint 0.
+
+One source file is changed on both sides, `src/MultiAnswerGrader.jsx`; git joined it, and the two changes are in different places (#954 empties the answer box; main outlines only the chosen option after a mark).
+
+| My patches, in this order | Tree after it | Alone on the join |
+| --- | --- | --- |
+| ROW-533-534 | `f7399dc3c662` | – |
+| ROW-546 | `914bc87e27fd` | – |
+| ROW-549 | `eafe2d492a09` | `17e3d5b0142f` |
+| ROW-554 | `a9704a384ea1` | `65bb51c28e5f` |
+| ROW-555 | `71cc58af3f2f` | `a91af7d60b42` |
+| ROW-412-LAPTOP | – | `f1ca7a918d3c` |
+| ROW-BRIDGE-SMALL-VALUES | – | `a8ee29dbad54` |
+| ROW-SEQUENCE-SMALL-VALUES, on the bridge | – | `2caf0b963b43` |
+
+**ROW-556 no longer applies**: main has its own entries in three of the same ledger files. It is being cut again.
+
+# Before: joined with main after #925, #926 and #958 (pushed)
 
 ## Done: the mend for #954's red forced-colours jobs
 
