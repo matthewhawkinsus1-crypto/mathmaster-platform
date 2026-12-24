@@ -2121,7 +2121,7 @@ In a Test on a small phone the graph kept 150 px and the keypad its own height, 
 - **The page stays:** row 11 of 12 decided, by mouse and by key, both views, 1366 and 390: it moves by 1 px at most, where it jumped by 756 to 1,731. The next Tab is the next student's button; it was the first row's.
 - **By ear:** "Count them", "Do not count" and "Yes, do not count" are each read with the student and the lesson after their name. **The names themselves are as they were,** so a list of buttons still shows two names: main's own check asks for "Do not count" exactly, and it was not edited.
 - **Still right:** a double click, a double tap and Enter twice decide nothing by mistake.
-- **Checks:** a new platform test, four breaks each red; 172 related platform tests, lint, colours, ledger and order test pass; first load 0 bytes; rig `ea9fbd901`, no alarm. **The one CI job that opens the panel, `teacher-new-view`, was still running when this was written.** No whole suite, no Safari or Firefox.
+- **Checks:** a new platform test, four breaks each red; 172 related platform tests, lint, colours, ledger and order test pass; first load 0 bytes; rig `ea9fbd901`, no alarm. The one CI job that opens the panel, `teacher-new-view`, passes: 1 of 1, 2 commands, 17:25 UTC. No whole suite, no Safari or Firefox.
 
 # Comparison, all parts
 
