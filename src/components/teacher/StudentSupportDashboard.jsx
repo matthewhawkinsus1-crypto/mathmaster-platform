@@ -51,6 +51,8 @@ export default function StudentSupportDashboard({
   needsAttention = [],
   supportEvents = [],
   sessionSummaries = [],
+  // False when those summaries could not be read: an empty list then says nothing about the sessions.
+  sessionsRead = true,
   classId = null,
   classPeriod = null,
   nowValue = Date.now(),
@@ -454,7 +456,7 @@ export default function StudentSupportDashboard({
                 </div>
               </div>
             );
-          }) : <div style={{ color: 'var(--mm-text-subtle)', fontSize: 'calc(12 * var(--mm-px))' }}>No recent session meets the productivity-review threshold.</div>}
+          }) : <div style={{ color: 'var(--mm-text-subtle)', fontSize: 'calc(12 * var(--mm-px))' }}>{sessionsRead ? 'No recent session meets the productivity-review threshold.' : 'Not checked: recent sessions could not be read.'}</div>}
         </div>
       </div>
 
