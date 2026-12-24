@@ -10,7 +10,7 @@ Main is green. Files in `on-45f9341d/` at `61dc1cf8d`. **All are the patches I t
 
 | Patch | Verdict |
 | --- | --- |
-| ROW-23 `a56d6a4004e5…`, ROW-55 `e4c299634086…` | **TAKE carries over,** approved with set one |
+| ROW-23 `a56d6a4004e5…`, ROW-55 `e4c29963408f…` | **TAKE carries over,** approved with set one |
 | FOCUS-ON-ONE-BOX `0cb36922a47c…` on main; `99ffe364ad78…` after set one | **TAKE once the owner says yes,** each in its place |
 | GRADES-BOXES-APART `2f63877cdf7b…` | **TAKE once the owner says yes** |
 
@@ -46,6 +46,8 @@ Every changed line of code, tests and notes is the same as in the old cuts; only
 **Bell Schedule with #954's new refusal,** classic view, at 390, at 360 with 200% text, and at 1366: a period with a start and no end is refused with "Not saved. Period 1 has no end time on A Day. Fix this, then save again." The words are whole, nothing runs sideways, and they go away once the time is filled in; Save then works.
 
 **Not run by me on this main:** L in a browser, the new teacher view (the lane reports both views), the full suite, the emulator suites.
+
+**The full suite is in,** as the lanes lead and the lane report, on `4899edbb7a15`: 23,011 run, 23,007 passed, 0 failed, 4 skipped. Two were skipped for missing history and then run, 77 of 77; two need an emulator.
 
 ### What applies on main `45f9341d7e24`, 2026-12-24, 11:30 UTC
 
