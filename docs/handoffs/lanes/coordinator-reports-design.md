@@ -25,7 +25,7 @@ Branch `claude/lane-coordinator-reports-design`, from `main` at `3c11bfcef`. Rep
 - Seven breaks of its own each turn my platform test red, and all but one my browser check. The one is the Tab stop taken out: Chromium stops at a scrolling box by itself, so only the platform test guards it.
 - Not run by it: the whole platform suite, emulator suites, Safari, Firefox.
 
-**The number beside "DOK": yes, it is one line of the product.** A draft is made on row 508's tree on `96734c77e0d3`: the two are held together, no word changes. Its ledger and platform tests pass, and the new test is red without the line. Its browser check, first load and the full suite are queued; I offer it when they have run.
+**The number beside "DOK": yes, a small held patch; two lines of the product, not one.** The first form was one line. Its check passed, but its picture showed a cost: the first column grew by 32 pixels and pushed the last column out of sight on a 390 phone. The form I keep lets the word after the number go down a line, so the table is as wide as before. [Before and after, phone, classic view](../../../slice-patches/pictures/dok-number-phone-before-after.jpg). Cut on row 508's tree on `96734c77e0d3`: sha256 `e4471fcd2c04`, tree `fb8083ec9b11`. Ledger and platform tests pass, and the new test is red with each of its four parts taken out. First load, the browser check of the cut and the full suite are running; I offer it when they have run.
 
 ## 24 December 2026, 09:42 UTC: `main` moved to `96734c77e0d3`; everything that applied still does
 
