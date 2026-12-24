@@ -223,7 +223,7 @@ export function createAssignmentActions(scope) {
 
       // Publication validity and previewability are different boundaries.
       // A parseable V5 with question-level blockers still opens Preflight.
-      const preflightModel = buildAssignmentV5PreflightModel(result.parsed.assignmentV5);
+      const preflightModel = buildAssignmentV5PreflightModel(result.parsed.assignmentV5, { modelNamesRequired: true });
       const salvageResult = {
         ...result,
         ok: false,
@@ -285,7 +285,7 @@ export function createAssignmentActions(scope) {
       // persistence-safe object. This is a final race/defense check, not a
       // separate validation system.
       await ensurePreflightAnswerForms(reviewedCandidate);
-      const finalPreflight = buildAssignmentV5PreflightModel(reviewedCandidate);
+      const finalPreflight = buildAssignmentV5PreflightModel(reviewedCandidate, { modelNamesRequired: assignmentPreflight?.authoredNow === true });
       if (!finalPreflight.isValid) {
         throw new Error(`This assignment is no longer ready to create:\n${finalPreflight.errors.join('\n')}`);
       }
@@ -973,7 +973,7 @@ export function createAssignmentActions(scope) {
   const saveQuestionEditor = async ({ title, questions, liveRepairs = [], appendedSections = [] }) => {
     if (!questionEditorAssignment?.id) return;
     const {
-      GRAPH_VIEWPORT_REPAIR_KIND, buildAssignmentV5PreflightModel, ensurePreflightAnswerForms, questionFingerprint,
+      GRAPH_VIEWPORT_REPAIR_KIND, buildAssignmentV5PreflightModel, ensurePreflightAnswerForms, questionFingerprint, questionsThatMustNameTheirModel,
       repairAssignmentTrackerForGranularWorkflowCredit, repairAssignmentTrackerForLiveCorrections, withAppendedQuestionSections,
     } = await authoringKit();
     const normalizedQuestions = normalizeAssignmentQuestions(questions);
@@ -988,10 +988,15 @@ export function createAssignmentActions(scope) {
       titleOverride: title,
       questions: normalizedQuestions,
     });
+    const live = !isLibraryAssignment(questionEditorAssignment)
+      || allStudents.some((student) => student.gradesByAssignment?.[questionEditorAssignment.id] !== undefined);
+    const modelNamesRequired = questionsThatMustNameTheirModel(
+      normalizeAssignmentQuestions(getStoredAssignmentQuestions(questionEditorAssignment)), normalizedQuestions, { live },
+    );
     // A box that asks for a form has its keys read against that form before
     // anything is saved; the rule loads here when the editor ran without it.
     await ensurePreflightAnswerForms(candidateV5);
-    const model = buildAssignmentV5PreflightModel(candidateV5);
+    const model = buildAssignmentV5PreflightModel(candidateV5, { modelNamesRequired });
     if (!model.isValid) {
       throw new Error(`These question edits cannot be saved until MathMaster’s assignment checks are clean:\n${model.errors.join('\n')}`);
     }

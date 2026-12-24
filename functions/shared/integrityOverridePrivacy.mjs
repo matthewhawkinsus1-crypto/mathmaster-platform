@@ -211,8 +211,8 @@ export const migratedIncidentId = ({ studentId, assignmentId, groupKey }) => (
  *           grade copy that DIFFERS from it is kept under
  *           integrityOverrideMigration.gradeCopies so nothing is lost.
  *   create  no incident exists to hold the details: a teacher-confirmed
- *           incident is written, authorized for the teacher who acted (or
- *           the student's assigned teacher).
+ *           incident is written. It says who acted; who may read it is
+ *           `currentTeachers`, the student's teacher now (none: nobody).
  *
  * Only integrity entries are migrated (isIntegrityOverrideEntry). Any other
  * entry that holds a note, actor or participant role is left exactly as it is
@@ -225,6 +225,7 @@ export const planIntegrityOverrideNoteMigration = ({
   studentId,
   gradeData = {},
   incidentsById = {},
+  currentTeachers = [],
   nowIso = new Date().toISOString(),
 } = {}) => {
   const byAssignment = isObject(gradeData?.teacherGradeOverridesByAssignment)
@@ -305,7 +306,7 @@ export const planIntegrityOverrideNoteMigration = ({
         assignmentTitle: null,
         originTeacherEmail: email,
         createdByEmail: email,
-        authorizedTeacherEmails: [email],
+        authorizedTeacherEmails: [...currentTeachers],
         createdAt: text(entry?.at) || nowIso,
         source: 'teacher',
         confidence: 'confirmed',

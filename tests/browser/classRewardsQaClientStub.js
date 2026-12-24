@@ -6,6 +6,7 @@
 // REAL transactions (functions/lib/classRewardStore.js) against the same
 // emulator, so a click here exercises the real store end to end.
 export {
+  classNameOf,
   newClassRewardRequestId,
   subscribeToClassRewardCatalog,
   subscribeToPendingClassRewardRequests,

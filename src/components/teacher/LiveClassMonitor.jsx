@@ -260,7 +260,7 @@ function StudentTile({
 
       {live?.assignmentId ? (
         <>
-          <div style={{ fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-text-muted)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+          <div style={{ fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-text-muted)', overflowWrap: 'anywhere' }}>
             <span aria-hidden="true" style={{ marginRight: 6 }}>{glyph}</span>
             {String(live.activityRole || 'activity').toUpperCase()} Q{Number(live.sectionQuestionIndex ?? live.questionIndex ?? 0) + 1} · {live.questionLabel || live.assignmentTitle || 'Working'}
           </div>

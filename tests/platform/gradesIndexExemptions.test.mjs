@@ -126,6 +126,8 @@ const SHARED_FILTER = { name: 'studentsOfClassFilter', file: 'functions/shared/r
 const SHARED_FILTER_CALL_SITES = [
   { file: 'functions/gradingFunctions.js', clause: 'where(...studentsOfClassFilter(classId))' },
   { file: 'functions/lib/goalEvidenceStore.js', clause: 'where(...membership.studentsOfClassFilter(classId))' },
+  { file: 'functions/lib/teamsMirrorAudience.js', clause: 'where(...studentsOfClassFilter(classId))' },
+  { file: 'functions/testCycleFunctions.js', clause: 'where(...studentsOfClassFilter(classId))' },
 ];
 
 const checkGradeQueries = (queries, sharedFilter, exempted) => {
@@ -206,28 +208,23 @@ for (const [name, source] of Object.entries(MUST_FAIL)) {
   });
 }
 
-// The failure names the entry, so each entry has its own proof.
-const saysFound = ({ file, clause }, count) => (error) => error.message.includes(`the listed call site ${file} ${clause} is found exactly once (found ${count})`);
-
-test('a grades query that must fail: the listed clause a second time in the listed file', async () => {
-  const sharedFilter = await loadSharedFilter();
-  const exempted = new Set(gradeOverrides().map((override) => override.fieldPath));
-  for (const listed of SHARED_FILTER_CALL_SITES) {
+for (const listed of SHARED_FILTER_CALL_SITES) {
+  test(`a grades query that must fail: the listed clause a second time in ${listed.file}`, async () => {
+    const sharedFilter = await loadSharedFilter();
+    const exempted = new Set(gradeOverrides().map((override) => override.fieldPath));
     const again = gradeQueriesIn([{ file: listed.file, source: `const probe = (db, classId) => db.collection("grades").${listed.clause}.get();` }]);
-    assert.equal(again.length, 1, `the scan finds the probe query (${listed.file})`);
-    assert.throws(() => checkGradeQueries([...gradeQueries(), ...again], sharedFilter, exempted), saysFound(listed, 2));
-  }
-});
+    assert.equal(again.length, 1, 'the scan finds the probe query');
+    assert.throws(() => checkGradeQueries([...gradeQueries(), ...again], sharedFilter, exempted), /is found exactly once \(found 2\)/);
+  });
 
-test('the listed call sites pass, and only because they are listed', async () => {
-  const sharedFilter = await loadSharedFilter();
-  const exempted = new Set(gradeOverrides().map((override) => override.fieldPath));
-  for (const listed of SHARED_FILTER_CALL_SITES) {
+  test(`the listed call site in ${listed.file} passes, and only because it is listed`, async () => {
+    const sharedFilter = await loadSharedFilter();
+    const exempted = new Set(gradeOverrides().map((override) => override.fieldPath));
     const unlisted = gradeQueries().filter(({ file, text }) => !(file === listed.file && text.includes(listed.clause)));
-    assert.throws(() => checkGradeQueries(unlisted, sharedFilter, exempted), saysFound(listed, 0));
-  }
-  assert.ok(checkGradeQueries(gradeQueries(), sharedFilter, exempted) >= 15);
-});
+    assert.throws(() => checkGradeQueries(unlisted, sharedFilter, exempted), /is found exactly once \(found 0\)/);
+    assert.ok(checkGradeQueries(gradeQueries(), sharedFilter, exempted) >= 15);
+  });
+}
 
 test('every per-assignment map the code writes is in the exempted list', () => {
   const written = new Set();

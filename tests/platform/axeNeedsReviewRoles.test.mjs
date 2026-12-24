@@ -17,5 +17,5 @@ test('Step Algebra: the balance stage is a named group, its "=" an image named "
 
 test('Live Challenge: the round clock is a timer', () => {
   const live = read('src/components/liveChallenge/LiveChallengeStudent.jsx');
-  assert.match(live, /<div\s+role="timer"\s+aria-label=\{roundStarted \? `\$\{Math\.ceil\(remainingMs \/ 1000\)\} seconds left`/);
+  assert.match(live, /<div\s+role="timer"\s+aria-label=\{roundStarted \? \(endsAtMs > 0 \? `\$\{Math\.ceil\(remainingMs \/ 1000\)\} seconds left`/);
 });

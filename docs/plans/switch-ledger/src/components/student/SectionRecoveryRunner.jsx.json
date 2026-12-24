@@ -1,5 +1,9 @@
 [
+{"key":"157881a47d9aba7c","at":"+219,3","box":"a","what":"A Recovery question has one Submit (polish walk row 238); waits for the owner's yes; notes/recovery-one-submit.md"},
 {"key":"771942ef6a43e58c","at":"+498","box":"b","what":"Slice 6: a folded spread on the question's box, for the question frame to lay it out (two exact builds, diff -r). tests/platform/newStudentViewPlaces.test.mjs"},
 {"key":"b9e284c3032d892b","at":"+188","box":"b","what":"Slice 6: a folded spread on today's Back button, for the top bar's Up to press (two exact builds, diff -r). tests/platform/newStudentViewPlaces.test.mjs"},
+{"key":"d72ec0fa64b66d64","at":"+283","box":"a","what":"A Recovery question has one Submit (polish walk row 238); waits for the owner's yes; notes/recovery-one-submit.md"},
+{"key":"e66d6645f698006b","at":"+668","box":"a","what":"A Recovery question has one Submit (polish walk row 238); waits for the owner's yes; notes/recovery-one-submit.md"},
+{"key":"f3803c3f2607f6d4","at":"+920","box":"a","what":"A Recovery question has one Submit (polish walk row 238); waits for the owner's yes; notes/recovery-one-submit.md"},
 {"key":"f886b856ee80e887","at":"+820,10","box":"b","what":"Slice 6: a folded spread on the question's box, for the question frame to lay it out (two exact builds, diff -r). tests/platform/newStudentViewPlaces.test.mjs"}
 ]

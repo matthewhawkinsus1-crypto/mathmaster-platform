@@ -151,7 +151,9 @@ function ChoiceGroup({ field, choices, value, onChange, disabled }) {
                   borderRadius: '50%',
                   border: `2px solid ${selected ? '#1a73e8' : 'var(--mm-border)'}`,
                   background: selected ? '#1a73e8' : 'var(--mm-surface)',
-                  color: '#fff',
+                  // White only on the blue of a chosen one: on a choice not chosen
+                  // yet it was white on white, and the letter was lost (WCAG 1.4.3).
+                  color: selected ? '#fff' : 'var(--mm-text-strong)',
                   fontWeight: 900,
                   fontSize: 'calc(13 * var(--mm-px))',
                   display: 'grid',

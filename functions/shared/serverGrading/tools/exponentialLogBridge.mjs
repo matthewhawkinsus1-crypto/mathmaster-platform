@@ -8,10 +8,10 @@
  * 2^(2x − 1) = 16; solveLogarithmic log₃(2x + 1) = 2 — base 3, not 2;
  * inverse and composition on f(x) = 2^x with x = 2 and x = 1, and y = f(x + 1)
  * unless `y` or `inverseSeedX` is authored), the same exponential/log
- * mathematics (exponentialLogMath.mjs), the same number reading (Number(), so
- * "1/2" and the U+2212 minus are NOT read, exactly as the bridge never read
- * them), the same 0.01 tolerance, and the same score — the share of checks
- * that are right.
+ * mathematics (exponentialLogMath.mjs), the same 0.01 tolerance on a decimal,
+ * and the same score — the share of checks that are right. A decimal is read
+ * with Number(); a fraction or a root is right when it equals the key
+ * (toolMath/shared/exactEntry.mjs). The bridge used to mark both wrong.
  *
  * Completeness: every typed box is non-blank, and the inverse view's domain
  * <select> has left its "Choose…" placeholder.
@@ -19,6 +19,7 @@
 import declaration from '../declarations/exponentialLogBridge.mjs';
 import { bindToolGrader } from '../toolGraderDefinition.mjs';
 import { gradedResult, ungradedResult } from '../gradingResult.mjs';
+import { exactEntryEquals } from '../../toolMath/shared/exactEntry.mjs';
 import { nearlyEqual } from '../../toolMath/shared/toolMath.mjs';
 import {
   composeForwardAfterInverse,
@@ -38,13 +39,13 @@ const TOLERANCE = 0.01;
 const entry = (value) => (typeof value === 'string' || typeof value === 'number' ? String(value) : '');
 const filled = (value) => entry(value).trim() !== '';
 
-// The bridge's own rule: a blank box never matches, and the number is read
-// with Number() inside nearlyEqual.
+// A blank box never matches. A decimal is read with Number() inside
+// nearlyEqual, an exact form by exactEntryEquals.
 const numberPart = (id, label, value, expected) => ({
   id,
   label,
   isComplete: filled(value),
-  isCorrect: filled(value) && nearlyEqual(entry(value), expected, TOLERANCE),
+  isCorrect: filled(value) && (nearlyEqual(entry(value), expected, TOLERANCE) || exactEntryEquals(value, expected)),
   response: entry(value),
 });
 

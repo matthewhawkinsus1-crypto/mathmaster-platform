@@ -152,7 +152,7 @@ test('repeat lifecycle deletions merge monotonically instead of becoming false e
   assert.equal(second.rapidCorrectCount, 2);
 });
 
-test('reauthorized previous history keeps its origin teacher while adding the current teacher', () => {
+test('a summary merged after a move keeps its origin as history and is read by the current teacher alone', () => {
   const previous = {
     originClassId: 'class-a',
     originTeacherEmail: 'teacher.a@school.org',
@@ -176,10 +176,7 @@ test('reauthorized previous history keeps its origin teacher while adding the cu
   });
   assert.equal(next.originClassId, 'class-a');
   assert.equal(next.originTeacherEmail, 'teacher.a@school.org');
-  assert.deepEqual(next.authorizedTeacherEmails, [
-    'teacher.a@school.org',
-    'teacher.b@school.org',
-  ]);
+  assert.deepEqual(next.authorizedTeacherEmails, ['teacher.b@school.org']);
 });
 
 test('invalid incomplete presence snapshots are not archived', () => {

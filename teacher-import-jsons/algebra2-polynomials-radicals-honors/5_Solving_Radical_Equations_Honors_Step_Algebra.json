@@ -113,11 +113,11 @@
         },
         {
           "questionId": "srh-wu-2",
-          "standard": "A2.4F",
+          "standard": "A2.7B",
           "alignments": [
             {
               "framework": "teks",
-              "code": "A2.4F",
+              "code": "A2.7B",
               "role": "primary"
             }
           ],
@@ -1190,7 +1190,8 @@
               }
             },
             "derived": {
-              "d": "a * s + c"
+              "d": "a * s + c",
+              "sol": "(s^n - b)/m"
             },
             "constraints": [
               "10 * (n - 4) + s > 0",
@@ -1203,11 +1204,11 @@
           "solutionReview": {
             "headline": "Isolate the root, raise to the index, solve, check.",
             "reasoning": [
-              "Isolate the root: undo the {{c|signed}} and the factor {{a}} in front of it, so the root equals {{s}}.",
+              "Isolate the root: undo the {{c|signed}} and any number multiplied in front, so the root equals {{s}}.",
               "Raise both sides to the power {{n}} (the index of the root): {{m|coef}}x {{b|signed}} = ({{s}})^{{n}}.",
-              "Solve that linear equation for x, then check your value in the ORIGINAL equation."
+              "Solve for x: x = {{sol}}. Then check it in the ORIGINAL equation."
             ],
-            "answerSummary": "{{m|coef}}x {{b|signed}} = ({{s}})^{{n}}, then solve for x",
+            "answerSummary": "{{m|coef}}x {{b|signed}} = ({{s}})^{{n}}, so x = {{sol}}",
             "commonError": "Raising both sides to the wrong power: isolate the root, then undo an nth root with the nth power."
           }
         },
@@ -1456,7 +1457,7 @@
         {
           "questionId": "srh-p-8",
           "familyId": "mathmaster:sat:A2.4G:ccmr-challenge-parameter-from-valid-root",
-          "familyVersion": 1,
+          "familyVersion": 2,
           "standard": "A2.4G",
           "prompt": "The equation $\\sqrt{x+k}=x-{{b}}$ has $x={{p}}$ as a solution. What is the value of $k$?",
           "studentActions": [
@@ -1561,7 +1562,7 @@
             "Squaring can introduce a candidate that does not satisfy the original radical equation. Check every candidate in the unsquared equation."
           ],
           "supportHints": [
-            "After squaring, substitute each candidate into the original equation and check that the nonradical side is nonnegative where required."
+            "Put the solution in for x on both sides. Then square to find k."
           ],
           "ccmrSource": {
             "source": "auditedBank",
@@ -1570,7 +1571,7 @@
             "domainId": "advancedMath",
             "documentId": "mm_sat_A2_4G_challenge_parameter-from-valid-root_v21",
             "familyId": "mathmaster:sat:A2.4G:ccmr-challenge-parameter-from-valid-root",
-            "familyVersion": 1
+            "familyVersion": 2
           },
           "questionFamily": {
             "scope": "assignment"
@@ -1794,7 +1795,7 @@
         {
           "questionId": "srh-p-12",
           "familyId": "mathmaster:sat:A2.6B:ccmr-challenge-nested-linear-cuberoot",
-          "familyVersion": 1,
+          "familyVersion": 2,
           "standard": "A2.6B",
           "prompt": "What is the solution to $\\sqrt[3]{ {{m}}x {{a|signed}} }+{{c}}={{n}}$?",
           "studentActions": [
@@ -1892,7 +1893,7 @@
             "Use the inverse relationship between cubing and taking a cube root, then verify the result in the original equation."
           ],
           "supportHints": [
-            "Isolate the cube-root expression before cubing both sides. Odd roots allow real positive and negative values."
+            "Move the number outside the root first. Then cube both sides."
           ],
           "ccmrSource": {
             "source": "auditedBank",
@@ -1901,7 +1902,7 @@
             "domainId": "advancedMath",
             "documentId": "mm_sat_A2_6B_challenge_3_nested-linear-cuberoot_v21",
             "familyId": "mathmaster:sat:A2.6B:ccmr-challenge-nested-linear-cuberoot",
-            "familyVersion": 1
+            "familyVersion": 2
           },
           "questionFamily": {
             "scope": "assignment"
@@ -2274,7 +2275,8 @@
               }
             },
             "derived": {
-              "d": "a * s + c"
+              "d": "a * s + c",
+              "sol": "(s^n - b)/m"
             },
             "constraints": [
               "10 * (n - 4) * (n - 4) + s > 0",
@@ -2287,11 +2289,11 @@
           "solutionReview": {
             "headline": "Isolate the root, raise to the index, solve, check.",
             "reasoning": [
-              "Isolate the root: undo the {{c|signed}} and the factor {{a}} in front of it, so the root equals {{s}}.",
+              "Isolate the root: undo the {{c|signed}} and any number multiplied in front, so the root equals {{s}}.",
               "Raise both sides to the power {{n}} (the index of the root): {{m|coef}}x {{b|signed}} = ({{s}})^{{n}}.",
-              "Solve that linear equation for x, then check your value in the ORIGINAL equation."
+              "Solve for x: x = {{sol}}. Then check it in the ORIGINAL equation."
             ],
-            "answerSummary": "{{m|coef}}x {{b|signed}} = ({{s}})^{{n}}, then solve for x",
+            "answerSummary": "{{m|coef}}x {{b|signed}} = ({{s}})^{{n}}, so x = {{sol}}",
             "commonError": "Raising to the index before isolating the root: subtract and divide first, then raise both sides to the index."
           }
         }

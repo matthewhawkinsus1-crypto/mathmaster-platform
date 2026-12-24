@@ -1282,7 +1282,7 @@
           ],
           "dok": 2,
           "difficultyBand": 3,
-          "prompt": "Solve $(x - 2)^{\\frac{1}{2}} + 4 = 1$. Watch what the isolated square root equals.",
+          "prompt": "Solve $(x - 2)^{\\frac{1}{2}} + 4 = 1$. Watch what the isolated square root equals. Square both sides anyway, then check the value you get.",
           "radicalEquation": {
             "radicand": {
               "m": 1,
@@ -1374,12 +1374,17 @@
         },
         {
           "questionId": "sr-p-11",
-          "standard": "A2.7H",
+          "standard": "A2.4F",
           "alignments": [
             {
               "framework": "teks",
-              "code": "A2.7H",
+              "code": "A2.4F",
               "role": "primary"
+            },
+            {
+              "framework": "teks",
+              "code": "A2.7H",
+              "role": "secondary"
             }
           ],
           "studentActions": [
@@ -1408,12 +1413,17 @@
         },
         {
           "questionId": "sr-p-12",
-          "standard": "A2.7H",
+          "standard": "A2.4F",
           "alignments": [
             {
               "framework": "teks",
-              "code": "A2.7H",
+              "code": "A2.4F",
               "role": "primary"
+            },
+            {
+              "framework": "teks",
+              "code": "A2.7H",
+              "role": "secondary"
             }
           ],
           "studentActions": [
@@ -1467,7 +1477,7 @@
               "Check: √(8 + 7) = √15 and √(2 · 8 − 1) = √15, so x = 8 is a solution."
             ],
             "answerSummary": "x = 8",
-            "commonError": "With a square root on each side, squaring removes both radicals at once."
+            "commonError": "Squaring what is inside too: (√(x + 7))² is x + 7, not (x + 7)²."
           }
         },
         {

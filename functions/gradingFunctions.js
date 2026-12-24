@@ -16,6 +16,7 @@ const logger = require("firebase-functions/logger");
 const { runtimeIncludedQuestionIndices, runtimeIncludedQuestionIndicesForSection, runtimeQuestionsFromAssignment } = require("./lib/assignmentRuntime");
 const { weightedQuestionTotals } = require("./lib/questionWeights");
 const authLib = require("./lib/auth");
+const { studentsTaughtNow } = require("./lib/currentTeacher");
 const mathPath = require("./lib/mathPath");
 /* =========================================================================
  * SERVER INGESTION OF ORDINARY STUDENT SUBMISSIONS.
@@ -581,6 +582,18 @@ async function submissionDisposition() {
 
 const SUBMISSION_RECEIPT_COLLECTION = "studentSubmissionReceipts";
 
+/** The student's saved work on one assignment, read only to date an answer that arrived late (lateArrivals.mjs). */
+const savedWorkOnAssignment = ({ db, transaction, studentId, assignmentId }) => (
+  transaction.get(db.collection("studentWorkspaceDrafts").doc(`${studentId}__${assignmentId}`))
+);
+
+/** This student's receipts for one question, read only when a try waits for an earlier one (lateArrivals.mjs). */
+const receiptsForQuestion = async ({ db, transaction, studentId, envelope }) => (
+  await transaction.get(db.collection(SUBMISSION_RECEIPT_COLLECTION)
+    .where("studentId", "==", studentId).where("assignmentId", "==", envelope.assignmentId)
+    .where("questionIndex", "==", envelope.questionIndex))
+).docs.map((entry) => entry.data() || {});
+
 /**
  * Ingest ONE envelope inside a transaction and return its receipt.
  *
@@ -589,13 +602,20 @@ const SUBMISSION_RECEIPT_COLLECTION = "studentSubmissionReceipts";
  * together — so a teacher never sees a grade without its evidence, and a
  * deadline can never turn one response into two attempts.
  */
-async function ingestOneSubmission({ db, studentId, envelope, now, serverGradingSettings = {}, hints = null, historySource = "submission" }) {
+// `teacherReview` is set only by reviewLateAnswers: the teacher counted an answer held in its receipt.
+async function ingestOneSubmission({ db, studentId, envelope, now, serverGradingSettings = {}, hints = null, historySource = "submission", teacherReview = null }) {
   const ingestion = await submissionIngestion();
   const dispositions = await submissionDisposition();
   const { assignmentFinalCloseAt, teacherHadWarmupOpenAt } = await import("./shared/sectionDeadline.mjs");
+  const solutions = await import("./shared/solutionsOpened.mjs");
+  const lateArrivals = await import("./shared/lateArrivals.mjs");
+  const reviewMyWork = require("./lib/reviewMyWork");
+  const reviewDeps = await reviewMyWork.reviewMyWorkDeps();
 
   const gradeRef = db.collection("grades").doc(studentId);
   const assignmentRef = db.collection("assignments").doc(envelope.assignmentId);
+  const openRef = gradeRef.collection(reviewMyWork.REVIEW_MY_WORK_OPENS_COLLECTION).doc(envelope.assignmentId);
+  const unlockRef = gradeRef.collection(solutions.LATE_PASS_SOLUTION_UNLOCKS_COLLECTION).doc(envelope.assignmentId);
   const receiptRef = db.collection(SUBMISSION_RECEIPT_COLLECTION).doc(
     `${encodeURIComponent(studentId)}__${encodeURIComponent(envelope.actionId)}`.slice(0, 1400),
   );
@@ -607,15 +627,19 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
   const overrideRef = await studentOverrideRef(db, studentId, envelope.assignmentId);
   const stamp = await districtStampFor();
 
+  const reviewedBy = teacherReview ? { classId: teacherReview.classId, teacherReview: { ...teacherReview, reviewedAt: FieldValue.serverTimestamp() } } : {};
+
   let answerHistoryInput = null;
   const receipt = await db.runTransaction(async (transaction) => {
     answerHistoryInput = null;
-    const [assignmentSnapshot, gradeSnapshot, receiptSnapshot, checkpointSnapshot, overrideSnapshot] = await Promise.all([
+    const [assignmentSnapshot, gradeSnapshot, receiptSnapshot, checkpointSnapshot, overrideSnapshot, openSnapshot, unlockSnapshot] = await Promise.all([
       transaction.get(assignmentRef),
       transaction.get(gradeRef),
       transaction.get(receiptRef),
       checkpointRef ? transaction.get(checkpointRef) : Promise.resolve(null),
       overrideRef ? transaction.get(overrideRef) : Promise.resolve(null),
+      transaction.get(openRef),
+      transaction.get(unlockRef),
     ]);
     const privateOverride = privateOverrideFrom(overrideSnapshot);
 
@@ -630,8 +654,12 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
      * outcome is carried alongside, for the recovery report rather than for
      * the queue.
      */
-    if (receiptSnapshot.exists) {
-      const previous = receiptSnapshot.data() || {};
+    const previous = receiptSnapshot.exists ? receiptSnapshot.data() || {} : null;
+    const held = lateArrivals.receiptIsHeld(previous);
+    if (held && !teacherReview) {
+      return { actionId: envelope.actionId, disposition: previous.disposition, reason: previous.reason || null, receiptId: receiptSnapshot.id };
+    }
+    if (previous && !held) {
       return {
         actionId: envelope.actionId,
         disposition: dispositions.SUBMISSION_DISPOSITION.DUPLICATE,
@@ -696,8 +724,17 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
     // pinned profile (functions/shared/supportDeadline.mjs) — same answer the
     // student's dashboard and the checkpoint finalizer give.
     const finalCloseAtMs = assignment ? assignmentFinalCloseAt(assignment, null, studentId, gradeData?.profile || null, { privateOverride }) : null;
-    const decision = ingestion.decideSubmissionIngestion({
-      envelope,
+    // Whether this student had the solutions before this answer arrived
+    // (solutionsOpened.mjs), from the server's own records. A teacher's draft
+    // recovery is not a delivery: its time is the server's own save time. An
+    // answer the teacher counts passed this check when it arrived.
+    const solutionsOpenedAtMs = historySource === "draft-recovery" || teacherReview ? null : solutions.solutionsOpenedAt({
+      open: openSnapshot.exists ? openSnapshot.data() || {} : null,
+      unlock: unlockSnapshot.exists ? unlockSnapshot.data() || {} : null,
+      now,
+    });
+    const decide = (numbered) => ingestion.decideSubmissionIngestion({
+      envelope: numbered,
       assignmentExists: assignmentSnapshot.exists,
       gradeRecordExists: gradeSnapshot.exists,
       authorizedForClass: assignment
@@ -717,6 +754,28 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
       deliveryAttempts: envelope.deliveryAttempts || 0,
       now,
     });
+    let ordinaryDecision = decide(envelope);
+    if (ordinaryDecision.reason === "awaiting-earlier-attempt") {
+      const receipts = await receiptsForQuestion({ db, transaction, studentId, envelope });
+      const numbered = lateArrivals.numberedWithoutDeclined({ envelope, canonicalRecord, receipts });
+      if (numbered) ordinaryDecision = decide(numbered);
+    }
+    const openedDecision = solutions.decideAfterSolutionsOpened({
+      decision: ordinaryDecision, openedAtMs: solutionsOpenedAtMs, finalCloseAtMs, activityRole,
+      warmupsWithheld: solutionsOpenedAtMs !== null && reviewMyWork.warmupReopenPending({ assignment, now: solutionsOpenedAtMs, deps: reviewDeps }),
+    });
+    // An answer that arrives after the close waits for the teacher, unless the
+    // server held the same answer before it (lateArrivals.mjs).
+    const late = historySource === "submission" && !teacherReview
+      && lateArrivals.arrivedAfterClose({ capturedAt: envelope.capturedAt, finalCloseAtMs, now });
+    const decision = lateArrivals.decideLateArrival({
+      decision: openedDecision,
+      late,
+      saved: late && await lateArrivals.answerSavedBeforeClose({
+        envelope, finalCloseAtMs, checkpointSnapshot,
+        readDraft: () => savedWorkOnAssignment({ db, transaction, studentId, assignmentId: envelope.assignmentId }),
+      }),
+    });
 
     if (decision.disposition !== dispositions.SUBMISSION_DISPOSITION.ACCEPTED) {
       // Nothing is written for a non-acceptance except, for a PROVEN one, the
@@ -725,7 +784,14 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
       if (!dispositions.RETIRING_DISPOSITIONS.includes(decision.disposition)) {
         return { actionId: envelope.actionId, disposition: decision.disposition, reason: decision.reason };
       }
+      const heldFields = decision.disposition === dispositions.SUBMISSION_DISPOSITION.HELD_FOR_TEACHER
+        ? lateArrivals.heldReceiptFields({ envelope, classId, finalCloseAtMs })
+        : {};
+      if (!heldFields) {
+        return { actionId: envelope.actionId, disposition: dispositions.SUBMISSION_DISPOSITION.NEEDS_REVIEW, reason: "late-answer-too-large" };
+      }
       transaction.set(receiptRef, stamp(receiptRef, {
+        ...heldFields,
         studentId,
         actionId: envelope.actionId,
         assignmentId: envelope.assignmentId,
@@ -734,6 +800,7 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
         reason: decision.reason || null,
         capturedAt: envelope.capturedAt ? new Date(envelope.capturedAt) : null,
         issuedAt: FieldValue.serverTimestamp(),
+        ...reviewedBy,
       }, { stored: receiptSnapshot }));
       return {
         actionId: envelope.actionId,
@@ -781,6 +848,7 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
           reason: "practice-pass-redeemed",
           capturedAt: envelope.capturedAt ? new Date(envelope.capturedAt) : null,
           issuedAt: FieldValue.serverTimestamp(),
+          ...reviewedBy,
         }, { stored: receiptSnapshot }));
         return {
           actionId: envelope.actionId,
@@ -882,6 +950,7 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
         reason: built.reason,
         capturedAt: envelope.capturedAt ? new Date(envelope.capturedAt) : null,
         issuedAt: FieldValue.serverTimestamp(),
+        ...reviewedBy,
       }, { stored: receiptSnapshot }));
       return {
         actionId: envelope.actionId,
@@ -993,6 +1062,7 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
       // the gap between them rather than by moving the grade.
       academicOccurredAt: new Date(built.academicAt),
       issuedAt: FieldValue.serverTimestamp(),
+      ...reviewedBy,
     }, { stored: receiptSnapshot }));
 
     answerHistoryInput = {
@@ -2235,6 +2305,7 @@ exports.overrideStudentAssignmentGrade = onCall(withCallerDistrict("overrideStud
   const nowIso = new Date().toISOString();
   const identity = await studentIdentity();
   const integrityPrivacy = await import("./shared/integrityOverridePrivacy.mjs");
+  const { currentTeacherList } = await import("./shared/authorizationContext.mjs");
   const stamp = await districtStampFor(request.auth);
 
   let answerHistoryOverride = null;
@@ -2248,6 +2319,7 @@ exports.overrideStudentAssignmentGrade = onCall(withCallerDistrict("overrideStud
     if (!authLib.isRootAdminEmail(teacherEmail) && !ownsClass) {
       throw new HttpsError("permission-denied", "Only this student's teacher of record may change this assignment grade.");
     }
+    const currentTeachers = currentTeacherList({ student: gradeData, classRecord: classSnap?.exists ? { ...classSnap.data(), classId: classSnap.id } : null });
     const assignment = { id: assignmentSnap.id, ...assignmentSnap.data() };
     if (!authLib.isRootAdminEmail(teacherEmail) && !studentMatchesAssignmentAudience({ assignment, classId: gradeData.classId || null })) {
       throw new HttpsError("permission-denied", "This assignment is not assigned to the student's current class.");
@@ -2308,7 +2380,8 @@ exports.overrideStudentAssignmentGrade = onCall(withCallerDistrict("overrideStud
         studentName: identity.studentNameForStorage(studentIdentityRecord(identity, studentId, gradeData)),
         classId: gradeData.classId || null, assignmentId, assignmentTitle: assignment.title || null,
         originClassId: gradeData.classId || null, originTeacherEmail: teacherEmail,
-        createdByEmail: teacherEmail, authorizedTeacherEmails: [teacherEmail], createdAt: nowIso, createdAtServer: FieldValue.serverTimestamp(),
+        // An administrator may give the zero: who reads it is the student's teacher.
+        createdByEmail: teacherEmail, authorizedTeacherEmails: currentTeachers, createdAt: nowIso, createdAtServer: FieldValue.serverTimestamp(),
         source: "teacher", confidence: "confirmed", relatedEventId: incidentRef.id };
       transaction.set(incidentRef, stamp(incidentRef, { ...commonEvent, kind: "academicIntegrityIncident", stage: "teacherConfirmed",
         signalKey: `academicIntegrityIncident:${incidentRef.id}`, summary: ASSIGNMENT_ZERO_REASONS[reasonCode], note: incidentDetails.note,
@@ -3555,6 +3628,123 @@ exports.getStudentPersistenceRecoveryReport = onCall({ timeoutSeconds: 300 }, wi
 }));
 
 /*
+ * ANSWERS THAT ARRIVED AFTER THE CLOSE: THE TEACHER'S LIST, AND THEIR DECISION.
+ *
+ * Only classes the caller teaches, and only students they teach now. `list`
+ * returns what waits in them (question numbers and times, never a response). `decide` counts one class's named
+ * answers or does not.
+ * Counting runs each through the ordinary path, in the order the student gave
+ * them, so attempts, credit and a newer answer are judged as for any
+ * submission; not counting writes only the receipt, which keeps the answer.
+ */
+const LATE_ANSWERS_LIST_LIMIT = 300;
+const LATE_ANSWERS_DECIDE_LIMIT = 100;
+const LATE_ANSWERS_CLASS_LIMIT = 30;
+
+exports.reviewLateAnswers = onCall({ timeoutSeconds: 300 }, withCallerDistrict("reviewLateAnswers", async (request) => {
+  const action = String(request.data?.action || "list");
+  const classIds = Array.isArray(request.data?.classIds)
+    ? [...new Set(request.data.classIds.map((value) => String(value || "").trim()).filter(Boolean))]
+    : [];
+  if (!classIds.length || classIds.length > LATE_ANSWERS_CLASS_LIMIT || !["list", "decide"].includes(action)) {
+    throw new HttpsError("invalid-argument", `Choose 1 to ${LATE_ANSWERS_CLASS_LIMIT} classes, and an action.`);
+  }
+  const [classId] = classIds;
+  if (action === "decide" && classIds.length !== 1) throw new HttpsError("invalid-argument", "Decide one class's answers at a time.");
+  const receiptIds = Array.isArray(request.data?.receiptIds)
+    ? [...new Set(request.data.receiptIds.map((value) => String(value || "")).filter((value) => value && !value.includes("/")))]
+    : [];
+  if (action === "decide" && (!receiptIds.length || receiptIds.length > LATE_ANSWERS_DECIDE_LIMIT || typeof request.data?.count !== "boolean")) {
+    throw new HttpsError("invalid-argument", `Choose 1 to ${LATE_ANSWERS_DECIDE_LIMIT} answers, and whether they count.`);
+  }
+  let email = null;
+  for (const id of classIds) {
+    // eslint-disable-next-line no-await-in-loop
+    ({ email } = await requireClassTeacher(request, id));
+  }
+  const db = getFirestore();
+  const dispositions = await submissionDisposition();
+  const lateArrivals = await import("./shared/lateArrivals.mjs");
+  const HELD = dispositions.SUBMISSION_DISPOSITION.HELD_FOR_TEACHER;
+
+  if (action === "list") {
+    const snapshots = await Promise.all(classIds.map((id) => db.collection(SUBMISSION_RECEIPT_COLLECTION)
+      .where("classId", "==", id).where("disposition", "==", HELD)
+      .limit(LATE_ANSWERS_LIST_LIMIT + 1).get()));
+    const waiting = snapshots.flatMap((snapshot) => snapshot.docs.slice(0, LATE_ANSWERS_LIST_LIMIT));
+    // An answer names the class its student was in when it arrived; they may have another teacher now.
+    const taught = authLib.isRootAdminEmail(email)
+      ? null
+      : await studentsTaughtNow(db, email, waiting.map((entry) => entry.data().studentId));
+    return {
+      truncated: snapshots.some((snapshot) => snapshot.size > LATE_ANSWERS_LIST_LIMIT),
+      answers: waiting.filter((entry) => !taught || taught.has(String(entry.data().studentId).trim())).map((entry) => {
+        const data = entry.data() || {};
+        return {
+          receiptId: entry.id,
+          classId: data.classId,
+          studentId: data.studentId,
+          assignmentId: data.assignmentId,
+          questionNumber: Number(data.questionIndex) + 1,
+          arrivedAt: millisOf(data.issuedAt),
+          deviceSaysAt: millisOf(data.capturedAt),
+          closedAt: millisOf(data.closedAt),
+        };
+      }),
+    };
+  }
+
+  const count = request.data.count;
+  const snapshots = await db.getAll(...receiptIds.map((id) => db.collection(SUBMISSION_RECEIPT_COLLECTION).doc(id)));
+  const mine = snapshots.filter((entry) => entry.exists && entry.data()?.classId === classId);
+  if (mine.length !== receiptIds.length) throw new HttpsError("not-found", "An answer in this list is not from this class. Load the list again.");
+  for (const studentId of new Set(mine.map((entry) => entry.data().studentId))) {
+    // eslint-disable-next-line no-await-in-loop
+    const grade = await db.collection("grades").doc(studentId).get();
+    if (!grade.exists || authoritativeStudentClassId(grade.data() || {}) !== classId) {
+      throw new HttpsError("permission-denied", "A student in this list is no longer in this class.");
+    }
+  }
+
+  const serverGradingSettings = (await getSharedSetting(db, "serverGrading")).data() || {};
+  const teacherReview = { classId, count, reviewedByEmail: email };
+  const ordered = mine.map((entry) => ({ ref: entry.ref, data: entry.data() }))
+    .sort((left, right) => (millisOf(left.data.capturedAt) || 0) - (millisOf(right.data.capturedAt) || 0)
+      || (millisOf(left.data.issuedAt) || 0) - (millisOf(right.data.issuedAt) || 0));
+  const results = [];
+  for (const { ref, data } of ordered) {
+    let result;
+    try {
+      const envelope = count ? lateArrivals.heldEnvelopeOf(data) : null;
+      if (envelope) {
+        // eslint-disable-next-line no-await-in-loop
+        result = await ingestOneSubmission({ db, studentId: data.studentId, envelope, now: Date.now(), serverGradingSettings, teacherReview });
+      } else if (count) {
+        result = { disposition: lateArrivals.receiptIsHeld(data) ? "unreadable" : dispositions.SUBMISSION_DISPOSITION.DUPLICATE };
+      } else {
+        // eslint-disable-next-line no-await-in-loop
+        result = await db.runTransaction(async (transaction) => {
+          const current = await transaction.get(ref);
+          if (!lateArrivals.receiptIsHeld(current.data())) return { disposition: dispositions.SUBMISSION_DISPOSITION.DUPLICATE };
+          transaction.update(ref, {
+            disposition: dispositions.SUBMISSION_DISPOSITION.PERMANENTLY_INVALID,
+            reason: lateArrivals.LATE_ARRIVAL_DECLINED_REASON,
+            teacherReview: { ...teacherReview, reviewedAt: FieldValue.serverTimestamp() },
+          });
+          return { disposition: dispositions.SUBMISSION_DISPOSITION.PERMANENTLY_INVALID };
+        });
+      }
+    } catch (error) {
+      logger.error("Could not decide a late answer", { classId, studentId: data.studentId, errorMessage: error?.message, errorCode: error?.code ?? null });
+      result = { disposition: dispositions.SUBMISSION_DISPOSITION.RETRYABLE };
+    }
+    results.push({ receiptId: ref.id, disposition: result.disposition, reason: result.reason || null });
+  }
+  logger.info("Late answers decided", { classId, count, answers: results.length });
+  return { classId, count, results };
+}));
+
+/*
  * HOW A CLASS DID ON EACH STAGE OF A CALCULATOR TECHNIQUE ITEM.
  *
  * The one server function of the calculator technique trainings
@@ -3879,20 +4069,32 @@ exports.listGradeTransferState = onCall(withCallerDistrict("listGradeTransferSta
     Promise.all(classIds.map((classId) => db.collection("classPointRewardRedemptions").where("classId", "==", classId).get())),
   ]);
 
+  const redemptions = redemptionGroups.flatMap((group) => group.docs.map((entry) => entry.data() || {}));
+  const rowsOf = (data) => (Array.isArray(data?.rows) ? data.rows : []);
+  // A stored transfer lists the class as it was. Students with another teacher
+  // now are left out of the answer; the stored record is not changed.
+  const email = callerEmail(request);
+  const isRootAdmin = request.auth?.token?.rootAdmin === true && authLib.isRootAdminEmail(email);
+  const taught = isRootAdmin ? null : await studentsTaughtNow(db, email, [
+    ...snapshotGroups.flatMap((group) => group.docs.flatMap((entry) => rowsOf(entry.data()).map((row) => row?.studentId))),
+    ...redemptions.map((value) => value.studentId),
+  ]);
+  const shown = (studentId) => !taught || taught.has(String(studentId || ""));
+
   const snapshots = snapshotGroups.flatMap((group) => group.docs.map((entry) => {
     const data = entry.data() || {};
     return {
       id: entry.id,
       ...data,
+      ...(Array.isArray(data.rows) ? { rows: data.rows.filter((row) => shown(row?.studentId)) } : {}),
       createdAt: serializableGradeTransferDate(data.createdAt),
       uploadConfirmedAt: serializableGradeTransferDate(data.uploadConfirmedAt),
     };
   }));
-  const practicePassKeys = [...new Set(redemptionGroups.flatMap((group) => group.docs
-    .map((entry) => entry.data() || {})
-    .filter((value) => value.rewardCode === "practicePass" && value.status === "redeemed")
+  const practicePassKeys = [...new Set(redemptions
+    .filter((value) => value.rewardCode === "practicePass" && value.status === "redeemed" && shown(value.studentId))
     .map((value) => `${String(value.studentId || "")}__${String(value.classId || "")}__${String(value.assignmentId || "")}`)
-    .filter((value) => !value.startsWith("__"))))];
+    .filter((value) => !value.startsWith("__")))];
 
   return { snapshots, practicePassKeys };
 }));
@@ -4341,6 +4543,13 @@ exports.getTeamsSyncMirror = onCall(withCallerDistrict("getTeamsSyncMirror", asy
       teamsGradebookCopyDoc(classRef, authority.classId, entry.sectionRef),
     ]))
     : [];
+  const parsed = sections.map((entry, index) => ({
+    mirror: snapshots[index * 2]?.exists ? module.parseTeamsMirror(snapshots[index * 2].data()?.mirror) : null,
+    copy: snapshots[index * 2 + 1]?.exists ? module.parseTeamsGradebookCopy(snapshots[index * 2 + 1].data()?.copy) : null,
+  }));
+  const forCaller = authority.isRootAdmin ? parsed : await require("./lib/teamsMirrorAudience").sectionsForTeacher(db, {
+    teacherEmail: authority.email, classId: authority.classId, sections: parsed,
+  });
   return {
     classId: authority.classId,
     selection: module.teamsSelectionState(classState.selection),
@@ -4363,14 +4572,14 @@ exports.getTeamsSyncMirror = onCall(withCallerDistrict("getTeamsSyncMirror", asy
         readAt: stored?.readAt || null,
         preview: stored?.preview === true,
         tooLarge: stored?.tooLarge === true,
-        mirror: stored ? module.parseTeamsMirror(stored.mirror) : null,
+        mirror: forCaller[index].mirror,
         // The whole TEAMS gradebook, as last read (it may be newer than the
         // mirror: a copy needs only its own section read).
         copy: copy ? {
           readAt: copy.readAt || null,
           preview: copy.preview === true,
           tooLarge: copy.tooLarge === true,
-          gradebook: module.parseTeamsGradebookCopy(copy.copy),
+          gradebook: forCaller[index].copy,
         } : null,
       };
     }),

@@ -343,8 +343,7 @@ test('the callable is the teacher of record\'s, for a student in the audience wh
   const lookup = code.indexOf('await assignmentForTeacherCall(request, db)');
   assert.ok(lookup > 0, 'the assignment is looked up through assignmentForTeacherCall');
   assert.doesNotMatch(code.slice(0, lookup), /\.doc\(|\.get\(\)/, 'nothing is read before the caller is known');
-  assert.ok(code.indexOf('await assertTeacherMayManageAssignment(request, assignmentSnapshot)') > lookup, 'only the teacher who may manage the assignment');
-  assert.match(code, /await assertStudentInTestCycleAudience\(db, \{\s*assignment, assignmentId, studentId: request\.data\?\.studentId,\s*\}\)/);
+  assert.ok(code.indexOf('await teacherForStudentTest(db, request, { assignmentSnapshot, studentId: request.data?.studentId })') > lookup, 'only the student\'s teacher, for a student on this Test');
   assert.match(code, /if \(!choice\.ok\) throw new HttpsError\("invalid-argument", choice\.errors\.join\(" "\)\);/);
   assert.match(code, /if \(choice\.excusedSlotIds\.length && !rules\.planFewerItems\(\{ profile: gradeData\?\.profile \|\| null, assignment, nowValue: now \}\)\.listed\) \{\s*throw new HttpsError\("failed-precondition"/);
 });

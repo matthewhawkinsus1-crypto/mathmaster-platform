@@ -134,7 +134,8 @@ export const buildExtensionGrantRecord = ({
     grantedByEmail: cleanEmail(grantedByEmail) || null,
     grantedAtMs: millisOrNull(grantedAtMs),
     source: String(source || 'applyStudentAttendanceExtension'),
-    authorizedTeacherEmails: authorizedEmails(grantedByEmail, teacherOfRecordEmail),
+    // The student's teacher now. `grantedByEmail` says who gave it, and gives no access.
+    authorizedTeacherEmails: authorizedEmails(teacherOfRecordEmail),
   };
 };
 

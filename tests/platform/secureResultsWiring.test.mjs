@@ -12,6 +12,7 @@ import {
 import { TEST_CYCLE_STAGE as S } from '../../src/platform/assessment/testCycle.js';
 import { componentSource, executableSource, region } from './helpers/sourceContract.mjs';
 import { screenAsShipped } from './helpers/newStudentScreens.mjs';
+import { stillTestingList } from '../../src/components/teacher/stillTestingList.js';
 
 /*
  * RESULTS THAT TEACH, ON THE SCREENS THAT SHOW THEM.
@@ -427,18 +428,22 @@ test('a held review says when the answers will come, and the teacher can release
   const button = region(controls, "{!external && ['test', 'retest'].map((stage) => {", '})}', 'answers button');
   assert.match(button, /if \(!held \|\| held\.released \|\| !rows\.some\(\(row\) => row\[stage\]\?\.state === 'released'\)\) return null;/);
   // The names are the server's roster-based list, and exactly those ids go back with the release.
-  assert.match(button, /const stillTestingIds = Array\.isArray\(held\.stillTestingIds\) \? held\.stillTestingIds : \[\];/);
-  assert.match(button, /const stillTesting = stillTestingIds\.map\(\(studentId\) => \(/);
+  assert.match(button, /const waitingFor = stillTestingList\(held, \(studentId\) => \(/);
+  const labelOf = (id) => `Student ${id}`;
+  assert.deepEqual(stillTestingList({ stillTestingIds: ['a', 'b'] }, labelOf), { count: 2, words: 'Student a, Student b', moved: 0 });
+  assert.deepEqual(stillTestingList({ stillTestingIds: ['a'], stillTestingMoved: 1 }, labelOf), { count: 2, words: 'Student a, 1 student who has another teacher now', moved: 1 });
+  assert.deepEqual(stillTestingList({ stillTestingIds: [], stillTestingMoved: 3 }, labelOf), { count: 3, words: '3 students who have another teacher now', moved: 3 });
+  assert.deepEqual(stillTestingList(null, labelOf), { count: 0, words: '', moved: 0 });
   assert.doesNotMatch(button, /\['assigned', 'inProgress'\]/, 'not only the students whose sessions are open');
-  assert.match(button, /\(\$\{stillTesting\.length\}\): \$\{stillTesting\.join\(', '\)\}\./);
-  assert.match(button, /work: \(\) => releaseTestCycleAnswers\(\{ assignmentId, stage, confirmed: Array\.isArray\(held\.confirmKeys\) \? held\.confirmKeys : \[\] \}\)/);
+  assert.match(button, /\(\$\{waitingFor\.count\}\): \$\{waitingFor\.words\}\./);
+  assert.match(button, /work: \(\) => releaseTestCycleAnswers\(\{ assignmentId, stage, confirmed: Array\.isArray\(held\.confirmKeys\) \? held\.confirmKeys : \[\], confirmedMoved: waitingFor\.moved \}\)/);
   // The release dialogs say exactly what a score release shows, and when the answers follow.
   assert.match(controls, /their own answer and whether it was right\. The correct answers and worked solutions stay closed until every student this \$\{noun\} is assigned to, in every class, has submitted it/);
   assert.match(controls, /The correct answers and worked solutions stay closed while any student can still take this retest, counting students in Corrections or yet to take the \$\{noun\}/);
   assert.doesNotMatch(executableSource(controls), /open once every student has finished the Test|open once every student retesting has finished/);
   assert.doesNotMatch(executableSource(controls), /Students will see their score and question review\./);
   const service = componentSource('src/services/testCycleService.js');
-  assert.match(region(service, 'export const releaseTestCycleAnswers = async (', '\n};', 'service'), /return call\('releaseTestCycleAnswers', \{ assignmentId, stage, confirmed \}\);/);
+  assert.match(region(service, 'export const releaseTestCycleAnswers = async (', '\n};', 'service'), /return call\('releaseTestCycleAnswers', \{ assignmentId, stage, confirmed, \.\.\.\(confirmedMoved \? \{ confirmedMoved \} : \{\}\) \}\);/);
 });
 
 test('every open review asks the server again, and a refusal closes it (coordinator re-check, PR #461)', () => {

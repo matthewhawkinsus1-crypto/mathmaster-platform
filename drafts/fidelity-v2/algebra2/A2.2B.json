@@ -12,7 +12,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.2B:v2-linear-reflection-write",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -22,7 +22,7 @@
       "difficultyBand": 2,
       "dok": 2,
       "taskType": "representationTranslation",
-      "prompt": "Construct the graph of $f(x)={{m}}x{{b|signed}}$ from the required points. Then reflect the graph across $y=x$ and write the inverse using $f^{-1}(x)$ notation.",
+      "prompt": "Construct the graph of $f(x)={{m|coef}}x{{b|term}}$ from the required points. Then reflect the graph across $y=x$ and write the inverse using $f^{-1}(x)$ notation.",
       "functionSpec": {
         "type": "linear",
         "m": "{{m}}",
@@ -65,7 +65,7 @@
         ],
         "requireInverseSketch": true,
         "requireInverseEquation": true,
-        "expectedEquation": "f^-1(x)=(x-({{b}}))/{{m}}",
+        "expectedEquation": "f^-1(x)={{b|xshift}}/{{m}}",
         "equationLabel": "Write the equation of the inverse using inverse-function notation.",
         "inverseLineLabel": "Draw the inverse graph through the reflected points."
       },
@@ -75,7 +75,7 @@
           "Reflecting across $y=x$ sends each point $(x,y)$ on $f$ to $(y,x)$ on $f^{-1}$.",
           "Swapping $x$ and $y$ in the linear equation and isolating $y$ gives the inverse equation."
         ],
-        "answerSummary": "$f^{-1}(x)=\\frac{x-({{b}})}{{{m}}}$"
+        "answerSummary": "$f^{-1}(x)=\\frac{x{{neg_b|term}}}{{{m}}}$"
       },
       "attemptFeedback": [
         "Use the same two source points for the reflection; do not take a reciprocal of the original equation."
@@ -110,7 +110,8 @@
           }
         },
         "derived": {
-          "y1": "m*x1+b"
+          "y1": "m*x1+b",
+          "neg_b": "-b"
         }
       }
     },
@@ -122,7 +123,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.2B:v2-table-reflection-write",
-      "familyVersion": 4,
+      "familyVersion": 6,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -209,7 +210,7 @@
         ],
         "requireInverseSketch": true,
         "requireInverseEquation": true,
-        "expectedEquation": "f^-1(x)=(x-({{b}}))/{{m}}",
+        "expectedEquation": "f^-1(x)={{b|xshift}}/{{m}}",
         "equationLabel": "Write the inverse equation in $f^{-1}(x)$ notation.",
         "inverseLineLabel": "Draw the inverse graph through the reflected points."
       },
@@ -219,7 +220,7 @@
           "The table gives actual points on $f$, so graph those points before reflecting.",
           "After reflection, the coordinates are swapped and the reflected graph is $f^{-1}$."
         ],
-        "answerSummary": "$f^{-1}(x)=\\frac{x-({{b}})}{{{m}}}$"
+        "answerSummary": "$f^{-1}(x)=\\frac{x{{neg_b|term}}}{{{m}}}$"
       },
       "attemptFeedback": [
         "Read the table as ordered pairs first; then swap coordinates only when you build the inverse."
@@ -246,7 +247,8 @@
         },
         "derived": {
           "ym1": "b-m",
-          "y1": "b+m"
+          "y1": "b+m",
+          "neg_b": "-b"
         }
       },
       "variants": [
@@ -261,7 +263,7 @@
           "difficultyBand": 4,
           "taskType": "representationTranslation",
           "representation": "table",
-          "prompt": "Use all four table rows to construct the graph of $f(x)=\\frac12x+{{b}}$. Reflect the graph across $y=x$, draw $f^{-1}$, and write the inverse equation in inverse-function notation.",
+          "prompt": "Use all four table rows to construct the graph of $f(x)=\\frac12x{{b|term}}$. Reflect the graph across $y=x$, draw $f^{-1}$, and write the inverse equation in inverse-function notation.",
           "stimulus": {
             "kind": "table",
             "title": "Values of f",
@@ -307,7 +309,7 @@
           "pointTasks": [
             {
               "id": "r1",
-              "label": "Plot x=-4",
+              "label": "Plot the point at x = -4",
               "x": -4,
               "expected": [
                 -4,
@@ -316,7 +318,7 @@
             },
             {
               "id": "r2",
-              "label": "Plot x=-2",
+              "label": "Plot the point at x = -2",
               "x": -2,
               "expected": [
                 -2,
@@ -325,7 +327,7 @@
             },
             {
               "id": "r3",
-              "label": "Plot x=2",
+              "label": "Plot the point at x = 2",
               "x": 2,
               "expected": [
                 2,
@@ -334,7 +336,7 @@
             },
             {
               "id": "r4",
-              "label": "Plot x=4",
+              "label": "Plot the point at x = 4",
               "x": 4,
               "expected": [
                 4,
@@ -352,7 +354,7 @@
             ],
             "requireInverseSketch": true,
             "requireInverseEquation": true,
-            "expectedEquation": "f^-1(x)=2*(x-({{b}}))",
+            "expectedEquation": "f^-1(x)=2*(x{{neg_b|term}})",
             "equationLabel": "Write the inverse equation in $f^{-1}(x)$ notation.",
             "inverseLineLabel": "Draw the inverse graph through the reflected points."
           },
@@ -360,9 +362,9 @@
             "headline": "A fractional slope makes the reflected inverse steeper but the coordinate-swap rule is unchanged.",
             "reasoning": [
               "Each point $(x,y)$ on f becomes $(y,x)$ on the inverse.",
-              "Solving $y=\\frac12x+{{b}}$ for x gives $f^{-1}(x)=2(x-{{b}})$."
+              "Solving $y=\\frac12x{{b|term}}$ for x gives $f^{-1}(x)=2{{b|xshift}}$."
             ],
-            "answerSummary": "$f^{-1}(x)=2(x-{{b}})$"
+            "answerSummary": "$f^{-1}(x)=2{{b|xshift}}$"
           },
           "attemptFeedback": [
             "Reflect ordered pairs before using algebra to check the inverse equation."
@@ -382,7 +384,8 @@
               "ym4": "b-2",
               "ym2": "b-1",
               "y2": "b+1",
-              "y4": "b+2"
+              "y4": "b+2",
+              "neg_b": "-b"
             }
           }
         }
@@ -396,7 +399,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.2B:v2-restricted-quadratic-inverse",
-      "familyVersion": 4,
+      "familyVersion": 6,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -406,7 +409,7 @@
       "difficultyBand": 4,
       "dok": 3,
       "taskType": "reverseReasoning",
-      "prompt": "The quadratic is restricted to $x\\ge {{h}}$ so that it is one-to-one. Construct the restricted graph of $f(x)=(x-({{h}}))^2{{k|signed}}$, reflect it across $y=x$, then write $f^{-1}(x)$.",
+      "prompt": "The quadratic is restricted to $x\\ge {{h}}$ so that it is one-to-one. Construct the restricted graph of $f(x)={{h|xshift}}^2{{k|term}}$, reflect it across $y=x$, then write $f^{-1}(x)$.",
       "functionSpec": {
         "type": "quadratic",
         "a": 1,
@@ -474,7 +477,7 @@
           "The domain restriction keeps only one side of the parabola, so the original function is one-to-one.",
           "Reflecting that branch across $y=x$ produces a square-root graph."
         ],
-        "answerSummary": "$f^{-1}(x)=\\sqrt{x-({{k}})}+{{h}}$"
+        "answerSummary": "$f^{-1}(x)=\\sqrt{x{{neg_k|term}}}{{h|term}}$"
       },
       "attemptFeedback": [
         "Do not reflect the missing half of the parabola; the domain restriction is part of the function."
@@ -499,7 +502,8 @@
           "h1": "h+1",
           "h2": "h+2",
           "k1": "k+1",
-          "k4": "k+4"
+          "k4": "k+4",
+          "neg_k": "-k"
         }
       },
       "variants": [
@@ -546,7 +550,7 @@
             },
             {
               "id": "q1",
-              "label": "Plot x=1",
+              "label": "Plot the point at x = 1",
               "x": 1,
               "expected": [
                 1,
@@ -555,7 +559,7 @@
             },
             {
               "id": "q2",
-              "label": "Plot x=2",
+              "label": "Plot the point at x = 2",
               "x": 2,
               "expected": [
                 2,
@@ -601,7 +605,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.2B:v2-square-root-to-quadratic",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -611,7 +615,7 @@
       "difficultyBand": 4,
       "dok": 3,
       "taskType": "reverseReasoning",
-      "prompt": "Construct $f(x)=\\sqrt{x-({{h}})}{{k|signed}}$ from the required points. Reflect the graph across $y=x$, draw the inverse branch, and write the equation of $f^{-1}(x)$.",
+      "prompt": "Construct $f(x)=\\sqrt{x{{neg_h|term}}}{{k|term}}$ from the required points. Reflect the graph across $y=x$, draw the inverse branch, and write the equation of $f^{-1}(x)$.",
       "functionSpec": {
         "type": "squareRoot",
         "a": 1,
@@ -665,7 +669,7 @@
         ],
         "requireInverseSketch": true,
         "requireInverseEquation": true,
-        "expectedEquation": "f^-1(x)=(x-({{k}}))^2+{{h}}",
+        "expectedEquation": "f^-1(x)={{k|xshift}}^2{{h|term}}",
         "equationLabel": "Write the inverse equation using $f^{-1}(x)$ notation.",
         "inverseLineLabel": "Draw the inverse quadratic branch through the reflected points."
       },
@@ -675,7 +679,7 @@
           "The square-root graph starts at its endpoint and is already one-to-one.",
           "After coordinates are swapped, the reflected graph is a quadratic branch whose domain begins at the original range endpoint."
         ],
-        "answerSummary": "$f^{-1}(x)=(x-({{k}}))^2+{{h}}$"
+        "answerSummary": "$f^{-1}(x)={{k|xshift}}^2{{h|term}}$"
       },
       "attemptFeedback": [
         "Your inverse should be only one quadratic branch, matching the reflected square-root graph."
@@ -700,7 +704,8 @@
           "h1": "h+1",
           "h4": "h+4",
           "k1": "k+1",
-          "k2": "k+2"
+          "k2": "k+2",
+          "neg_h": "-h"
         }
       }
     },
@@ -712,7 +717,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.2B:v2-rational-reflection-write",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -722,7 +727,7 @@
       "difficultyBand": 4,
       "dok": 3,
       "taskType": "reverseReasoning",
-      "prompt": "Construct both branches of $f(x)=\\frac{{{a}}}{x-({{h}})}{{k|signed}}$. Reflect the graph across $y=x$, draw the inverse, and write the inverse equation in $f^{-1}(x)$ notation.",
+      "prompt": "Construct both branches of $f(x)=\\frac{{{a}}}{x{{neg_h|term}}}{{k|term}}$. Reflect the graph across $y=x$, draw the inverse, and write the inverse equation in $f^{-1}(x)$ notation.",
       "functionSpec": {
         "type": "rational",
         "a": "{{a}}",
@@ -786,7 +791,7 @@
         ],
         "requireInverseSketch": true,
         "requireInverseEquation": true,
-        "expectedEquation": "f^-1(x)={{a}}/(x-({{k}}))+{{h}}",
+        "expectedEquation": "f^-1(x)={{a}}/{{k|xshift}}+{{h}}",
         "equationLabel": "Write the inverse rational equation using $f^{-1}(x)$ notation.",
         "inverseLineLabel": "Draw both branches of the inverse graph through the reflected points."
       },
@@ -796,7 +801,7 @@
           "Reflection across $y=x$ swaps the roles of the original vertical and horizontal asymptotes.",
           "Solving the equation after swapping $x$ and $y$ gives another rational function, not the reciprocal $1/f(x)$."
         ],
-        "answerSummary": "$f^{-1}(x)=\\frac{{{a}}}{x-({{k}})}+{{h}}$"
+        "answerSummary": "$f^{-1}(x)=\\frac{{{a}}}{x{{neg_k|term}}}{{h|term}}$"
       },
       "attemptFeedback": [
         "Keep both branches. Inverse-function notation does not mean take the reciprocal of the function value."
@@ -833,7 +838,9 @@
           "leftHalf": "k-a/2",
           "leftFull": "k-a",
           "rightFull": "k+a",
-          "rightHalf": "k+a/2"
+          "rightHalf": "k+a/2",
+          "neg_h": "-h",
+          "neg_k": "-k"
         }
       }
     }

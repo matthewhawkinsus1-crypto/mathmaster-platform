@@ -289,7 +289,7 @@ test('App wires the save line: the model it imports, an answer marked as sent on
   // unsaved-work notice: draftSaveFailureNotice.test.mjs).
   assert.match(region(app, 'const studentSaveLineShown = ', ';\n', 'when the line shows'), /^const studentSaveLineShown = studentPersistenceStatus !== 'idle'/);
   const saveLine = region(workspace, '{!preview && studentSaveLineShown && (', '</p>', 'the save line');
-  assert.match(saveLine, /\{studentSaveLine\s*\? studentSaveLine\s*: studentPersistenceStatus === 'rejected'/);
+  assert.match(saveLine, /\{studentSaveLine\s*\? \(currentSectionClosed \? saveLineWhenClosed\(studentSaveLine\) : studentSaveLine\)\s*: studentPersistenceStatus === 'rejected'/);
   assert.doesNotMatch(saveLine, /Recorded by MathMaster|Syncing ·/);
   // A routine save is not a second announcement of the result: the shown line
   // is not a live region; one always-mounted region says only what needs the
@@ -298,7 +298,7 @@ test('App wires the save line: the model it imports, an answer marked as sent on
   const region2 = region(workspace, '{!preview && (\n              <span role="status" aria-live="polite" data-save-line-announcement=""', '</span>', 'the save announcement');
   assert.match(region2, /\{studentSaveLineAnnouncement\}/);
   const said = region(app, 'const studentSaveLineAnnouncement = ', ";\n", 'what is said');
-  assert.match(said, /\['offline', 'needs-review'\]\.includes\(studentPersistenceStatus\) \? studentSaveLine \|\| '' : ''/);
+  assert.match(said, /\['offline', 'needs-review', 'held'\]\.includes\(studentPersistenceStatus\) \? studentSaveLine \|\| '' : ''/);
   assert.doesNotMatch(said, /volatile/, 'not stored: the question\'s alert says it already');
 });
 

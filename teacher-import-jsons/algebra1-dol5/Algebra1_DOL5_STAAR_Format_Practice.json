@@ -730,7 +730,7 @@
               "The x-intercept is ({{z}}, 0), on the x-axis. (0, {{z}}) is a point on the y-axis, so that statement is false.",
               "The slope is {{m}}, the coefficient of x. {{b}} is the constant term, so \"the slope is {{b}}\" is false."
             ],
-            "answerSummary": "True, True, False, False, False (zero {{z}}; y-intercept (0, {{b}}))",
+            "answerSummary": "True: the zero is {{z}}; the y-intercept is (0, {{b}}). The other three are false.",
             "commonError": "Writing the x-intercept as (0, {{z}}). On the x-axis y is 0, so the x-intercept is ({{z}}, 0)."
           },
           "generator": {
@@ -858,7 +858,7 @@
           "solutionReview": {
             "headline": "The x-intercept is ({{p}}, 0) and the y-intercept is (0, {{q}}).",
             "reasoning": [
-              "x-intercept: set y = 0. Then {{A}}x = {{C}}, so x = {{p}}. The point is ({{p}}, 0).",
+              "x-intercept: set y = 0. Then {{A|coef}}x = {{C}}, so x = {{p}}. The point is ({{p}}, 0).",
               "y-intercept: set x = 0. Then {{B}}y = {{C}}, so y = {{q}}. The point is (0, {{q}}).",
               "Why not the others: (0, {{p}}) puts the x-intercept on the y-axis. (0, {{C}}) forgets to divide by {{B}}. ({{q}}, 0) uses the y-intercept’s value for the x-intercept."
             ],
@@ -1398,7 +1398,7 @@
                 "{{P}}",
                 "{{K}}"
               ],
-              "message": "Those are the right two numbers in the wrong places. Check: {{P}} pies at {{p}} dollars and {{K}} cakes at {{c}} dollars make {{T}} dollars."
+              "message": "That number belongs in the other box. Check: {{P}} pies at {{p}} dollars and {{K}} cakes at {{c}} dollars make {{T}} dollars."
             },
             {
               "match": [
@@ -1623,7 +1623,8 @@
               "w1*x + y != w2*x + b2*y",
               "x + w1*y != w1*x + y",
               "b2*x + w2*y != w2*x + b2*y",
-              "w2*x + b2*y != w1*x + y"
+              "w2*x + b2*y != w1*x + y",
+              "w1*b2 != w2"
             ]
           },
           "questionFamily": {
@@ -1698,7 +1699,7 @@
             "correct": "parallel"
           },
           "solutionReview": {
-            "headline": "No solution; infinitely many; one solution; one solution.",
+            "headline": "Compare slopes first, then y-intercepts.",
             "reasoning": [
               "y = {{m|coef}}x {{b1|signed}} and y = {{m|coef}}x {{b2|signed}}: the same slope and different y-intercepts. The lines are parallel, so there is no solution.",
               "{{nkm|coef}}x + {{k}}y = {{kb1}}: divide every term by {{k}} and solve for y. It is y = {{m|coef}}x {{b1|signed}}, the same line as the first equation, so there are infinitely many solutions.",
@@ -1706,7 +1707,7 @@
               "y = {{s}} is a horizontal line and x = {{t}} is a vertical line. They cross once, at ({{t}}, {{s}}). One solution.",
               "Why not the others: the same y-intercept does not make the same line when the slopes differ, and equations that look different can still be the same line."
             ],
-            "answerSummary": "no solution; infinitely many solutions; one solution; one solution",
+            "answerSummary": "Parallel lines: none. The same line written two ways: infinitely many. The two pairs that cross: one each.",
             "commonError": "Deciding from how the equations look. Solved for y, {{nkm|coef}}x + {{k}}y = {{kb1}} is y = {{m|coef}}x {{b1|signed}}: the same line, so infinitely many solutions."
           },
           "generator": {

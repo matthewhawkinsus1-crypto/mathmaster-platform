@@ -364,6 +364,10 @@ import { markStartupStage } from './platform/runtime/startupStages.js';
 // the kit (app/teacher/teacherKit.js).
 const NO_TEACHER_CONTROLS = Object.freeze([]);
 
+// A teacher's, the same on every draw: the raised hand's effect below runs when the tracker changes, and a new
+// empty one each time ran it for ever while a teacher's screen was opening (app/teacher/useScreenOpening.js).
+const NO_TRACKER = {};
+
 function App() {
   const auth = useAuth();
   // Identity is owned entirely by <AuthProvider>. `user` below is the
@@ -1170,7 +1174,7 @@ function App() {
       recoveryAnnouncedRef.current.add(`${user.id}:${opportunity.noticeKey}`);
       markRecoveryNotified(user.id, opportunity);
     });
-    const notice = recoveryNotice(fresh);
+    const notice = recoveryNotice(fresh, { onHome: studentDashboardMode === 'assignments' });
     if (notice) (notice.tone === 'success' ? toastSuccess : toastInfo)(notice.title, notice.message);
   }, [studentRecoveryDiscovery, activeView, studentDashboardMode, user?.role, user?.id, toastInfo, toastSuccess]);
 
@@ -2143,7 +2147,7 @@ function App() {
   // What the save line says aloud: only when the student must act.
   const studentSaveLineAnnouncement = studentPersistenceStatus === 'rejected'
     ? 'This change was not accepted because the assignment is no longer available.'
-    : ['offline', 'needs-review'].includes(studentPersistenceStatus) ? studentSaveLine || '' : '';
+    : ['offline', 'needs-review', 'held'].includes(studentPersistenceStatus) ? studentSaveLine || '' : '';
   // From the subject the line shows (the fold's), not the state it last started from.
   const markAnswerSent = () => setStudentSaveSubject((current) => nextSaveSubject(renderFold.from('saveSubject', current), { type: 'answer-sent' }));
   // The line is about this student's work in this assignment: it starts over
@@ -3074,7 +3078,7 @@ function App() {
     ? previewTracker
     : isPracticeMode
       ? practiceTracker[activeAssignmentId] || {}
-      : tracker[activeAssignmentId] || {};
+      : tracker[activeAssignmentId] || (askingStudentId ? {} : NO_TRACKER);
 
   useEffect(() => {
     if (!activeQuestions.length) return;
@@ -3458,7 +3462,7 @@ function App() {
 
   const { studentScreenAnnouncement } = useStudentScreenChange({
     user, assignmentResultRoute, activeView, teacherTab, assignments, activeAssignmentId, studentDashboardMode,
-    activeTestCycleAssignmentId,
+    activeTestCycleAssignmentId, recoverySession,
   });
 
   useQuestionReveal({ activeView, activeAssignmentId, currentQuestionIndex, assignmentQuestionStageRef });

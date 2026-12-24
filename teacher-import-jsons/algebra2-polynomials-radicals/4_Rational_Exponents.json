@@ -611,8 +611,8 @@
           "solutionReview": {
             "headline": "Substitute and evaluate the rational power.",
             "reasoning": [
-              "168^(8/5) ≈ 3637.6",
-              "146,230 / 3637.6 ≈ 40.2",
+              "168^(8/5) ≈ 3634.9",
+              "146,230 / 3634.9 ≈ 40.2",
               "512 − 40.2 ≈ 471.8"
             ],
             "answerSummary": "about 472 kg",
@@ -1476,7 +1476,7 @@
             }
           ],
           "hints": [
-            "80^(8/5) ≈ 1109.6."
+            "80^(8/5) ≈ 1109.0."
           ],
           "scaffold": {
             "prompt": "Let’s back up. Which number do you substitute for B?",
@@ -1490,8 +1490,8 @@
             "headline": "Substitute B = 80 and evaluate in order.",
             "reasoning": [
               "M = 512 − 146,230 · 80^(−8/5) = 512 − 146,230/80^(8/5).",
-              "80^(8/5) ≈ 1109.6, so 146,230/1109.6 ≈ 131.8.",
-              "M ≈ 512 − 131.8 = 380.2, about 380 kg."
+              "80^(8/5) ≈ 1109.0, so 146,230/1109.0 ≈ 131.9.",
+              "M ≈ 512 − 131.9 = 380.1, about 380 kg."
             ],
             "answerSummary": "M ≈ 380 kg",
             "commonError": "80^(−8/5) is a reciprocal: it is 1/80^(8/5), not −80^(8/5)."

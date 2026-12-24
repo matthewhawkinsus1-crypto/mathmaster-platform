@@ -34,14 +34,16 @@ const read = (page, root) => page.evaluate(({ root: selector, source }) => {
 }, { root, source: NOT_HERE.source });
 
 const check = async (page, at, root) => {
-  // Until the screen has stopped saying it is opening or loading.
-  await page.waitForFunction((selector) => { const text = document.querySelector(selector)?.innerText || ''; return text.trim() && !/^(Loading|Opening)\b[^\n]{0,60}$/.test(text.trim()); }, root, { timeout: 15_000 }).catch(() => {});
+  // Until the screen has stopped saying it is opening or loading. While one opens, the screen before it stays
+  // on the page (.tw-opening says so): its words are not the new screen's.
+  await page.waitForFunction((selector) => { const text = document.querySelector(selector)?.innerText || ''; return !document.querySelector('.tw-opening') && text.trim() && !/^(Loading|Opening)\b[^\n]{0,60}$/.test(text.trim()); }, root, { timeout: 15_000 }).catch(() => {});
   await page.waitForTimeout(900);
   // Folded parts are read too: a teacher opens them.
   await page.evaluate((selector) => document.querySelectorAll(`${selector} details:not([open])`).forEach((item) => { item.open = true; }), root);
   await page.waitForTimeout(300);
   const screen = await read(page, root);
   seen.push(`${at}: ${screen.words} words; ${screen.headings.slice(0, 2).join(' / ') || '(no heading)'}`);
+  if (await page.locator('.tw-opening').count()) findings.push(`${at}: never opened`);
   if (screen.words < 6) findings.push(`${at}: blank`);
   screen.names.forEach((line) => findings.push(`${at}: names a system this district does not have: "${line}"`));
   if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `plain-${at.replace(/\W+/g, '-')}.png`) });

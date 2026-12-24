@@ -284,7 +284,8 @@ export function ChallengeRound({
   // Still waiting on the round's results well past this student's deadline:
   // the server's sweep is closing it (LC20, challengeShellModel.js).
   const lockedLong = !roundClosed && endsAtMs > 0 && elapsedMs - personalClock.durationMs >= LOCKED_WAIT_NOTICE_MS;
-  const urgent = !expired && remainingMs <= 10000;
+  // A Pace Race has no deadline until its closing countdown: that is not "no time left".
+  const urgent = !expired && endsAtMs > 0 && remainingMs <= 10000;
   const deviceRoom = deviceRoomKey(room.roomId, studentId);
   const resultKey = persistResult ? challengeResultKey(deviceRoom, roundIndex, room.roundVersion) : null;
   const [result, setResult] = useState(() => readStoredResult(resultKey));
@@ -645,7 +646,7 @@ export function ChallengeRound({
           </div>
           <div
             role="timer"
-            aria-label={roundStarted ? `${Math.ceil(remainingMs / 1000)} seconds left` : `Round starts in ${Math.ceil(startsInMs / 1000)} seconds`}
+            aria-label={roundStarted ? (endsAtMs > 0 ? `${Math.ceil(remainingMs / 1000)} seconds left` : `${Math.ceil(elapsedMs / 1000)} seconds elapsed`) : `Round starts in ${Math.ceil(startsInMs / 1000)} seconds`}
             style={{
               fontSize: 'calc(40 * var(--mm-px))',
               fontWeight: 1000,

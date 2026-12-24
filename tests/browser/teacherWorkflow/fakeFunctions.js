@@ -364,6 +364,11 @@ const handlers = {
   // only a teacher the harness is told has connected Google Classroom has one
   // (fakeAdminScreens.js, GOOGLE CLASSROOM, CONNECTED).
   listClassroomCourseMappings: () => ({ mappings: classroomCourseMappings() }),
+  // A finished game's report, as the server hands it over. The console's names are still not simulated.
+  getLiveChallengeHostRoster: ({ roomId, report } = {}) => {
+    if (report !== true) throw unimplementedCallableError('getLiveChallengeHostRoster');
+    return { roomId, report: harnessStore.get(`liveChallengeReports/${roomId}`) || null };
+  },
   advanceSectionRecovery: ({ assignmentId, section, action = 'status', payload = {} } = {}) => {
     const studentId = requireStudent();
     const context = harnessRecoveryContext({ studentId, assignmentId, section, action });
@@ -1343,6 +1348,21 @@ const handlers = {
       gradingEvidence,
       auditHistory,
     });
+  },
+  // Answers that arrived after the close, read from the receipts as gradingFunctions.js reviewLateAnswers lists them.
+  // One class the caller does not teach refuses the whole request; the root administrator may ask for any. Deciding
+  // is not modelled here.
+  reviewLateAnswers: ({ action = 'list', classIds = [] } = {}) => {
+    const wanted = classIds.map((classId) => (harness.rootAdmin === true ? String(classId || '').trim() : requireClassTeacher(classId)));
+    if (!wanted.length) throw rejection('invalid-argument', 'Choose a class.');
+    if (action !== 'list') throw unimplementedCallableError('reviewLateAnswers: decide');
+    const answers = harnessStore.paths('studentSubmissionReceipts/')
+      .map((path) => ({ ...harnessStore.get(path), receiptId: path.split('/').pop() }))
+      .filter((receipt) => receipt.disposition === 'held-for-teacher' && wanted.includes(receipt.classId))
+      .map(({ receiptId, classId, studentId, assignmentId, questionIndex, issuedAt, capturedAt, closedAt }) => ({
+        receiptId, classId, studentId, assignmentId, questionNumber: Number(questionIndex) + 1, arrivedAt: issuedAt, deviceSaysAt: capturedAt, closedAt,
+      }));
+    return { answers, truncated: false };
   },
   // The class's week from the same documents the student's own callables read (getMyWeeklyPathCompletions and
   // getStudentWeeklyPathGoalSnapshot below), by the same completion rule. A student with none of them has no entry.
