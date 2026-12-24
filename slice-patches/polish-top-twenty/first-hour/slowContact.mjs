@@ -23,14 +23,14 @@ for (const view of ['classic', 'new']) {
   await page.waitForTimeout(3000);
   const student = page.locator('form select').first(); const outcome = page.locator('form textarea').last(); const save = page.getByRole('button', { name: 'Save contact' });
   const inHistory = (text) => page.locator('details').evaluateAll((all, wanted) => all.filter((e) => e.textContent.includes(wanted)).length, text);
-  const notes = page.locator('form textarea').first();
+  const notes = page.locator('form textarea').first(); const date = page.locator('form input[type="date"]').first();
   await student.selectOption({ index: 1 }); await notes.fill('First notes.'); await outcome.fill('First family.'); await save.click();
-  await student.selectOption({ index: 2 }); await notes.fill('Second notes.'); await outcome.fill('Second family.'); await save.click(); await page.waitForTimeout(600);
+  await student.selectOption({ index: 2 }); await notes.fill('Second notes.'); await date.fill('2026-12-22'); await outcome.fill('Second family.'); await save.click(); await page.waitForTimeout(600);
   await student.selectOption({ index: 3 }); await outcome.fill('Third family, being written.');
   await page.waitForTimeout(6500);
   say(await inHistory('First family.') === 1 && await inHistory('Second family.') === 1, `${view}: two families' contacts, the second before the first was answered, are both saved once`);
   const words = await outcome.inputValue(); say(words === 'Third family, being written.', `${view}: once the answers have come, the third family's words are "${words}"`);
-  const left = await notes.inputValue(); say(left === '', `${view}: and nothing of the family before is left in the notes: "${left}"`);
+  const left = [await notes.inputValue(), await date.inputValue()]; say(left.join('') === '', `${view}: only the outcome was written over: the notes and the date of the family before are gone: "${left.join('", "')}"`);
   if (!words) await outcome.fill('Third family, being written.');
   await save.click(); await page.waitForTimeout(5000);
   say(await inHistory('Third family, being written.') === 1 && await outcome.inputValue() === '', `${view}: saved, and left alone until the answer, the form is empty again`);
