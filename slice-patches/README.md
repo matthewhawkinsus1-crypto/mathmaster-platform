@@ -13,7 +13,7 @@ This table replaces those under it, which are for older mains. Every tree is mai
 | `SIMILAR-PROBLEM`, then `PATH-BANK-REGRESSION-TOLERANCE.on-df50a21a8.patch` (M47), **cut again**. It marks more strictly: detail with the owner | `050909196caec9ed4d009f9717abe2a74fb284b744098901fa075a19917fad2a` | `8ffd5f404fad` | the owner's yes, its runs. Audit two: **TAKE**; one sentence of the note to put right at the next cut |
 | `NUMBER-BOX-KEEPS-TYPED-WORDS.patch`; its CI file goes with it | `6c08c163a3b5c33b63c24c4523f30a2662f242cf943669ae5c8dfbd47442146a` | `c6985d5c50bc`; with the CI file `72429599cce4` | the owner's yes, its runs |
 
-- **Main moved to `96734c77e0d3` (#928): every set still applies, ledger exit 0.** The trees there are in the lane's status file.
+- **Main moved to `96734c77e0d3` (#928), then `45f9341d7e24` (#954): every set still applies, ledger exit 0.** The trees there are in the lane's status file.
 - Each set: ledger exit 0, `switchLedger.test.mjs` 14 of 14, its own tests green. All but regression also go on one tree together, ledger exit 0.
 - **Labels and regression both write the bank's release identity.** Whichever lands second is cut again, records and identity only.
 - **WITHDRAWN: `PATH-BANK-KEYS-SENTENCE-LABELS.on-df50a21a8.patch` and `PATH-BANK-REGRESSION-KEYS-LEDGER-JOIN.on-df50a21a8.patch`,** and every older keys cut. The two ASVAB keys (M90, M91) belong to the whole-bank checker lane, whose ASVAB-1 and ASVAB-5 make the same change to the key and are audited. #959 mended the Grade 7 one (M12).

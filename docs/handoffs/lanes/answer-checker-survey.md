@@ -101,6 +101,19 @@ Where they are: Algebra I bank 103, Algebra II bank 209, the district DOL 2 test
 
 ## Latest, newest first (UTC from the clock)
 
+- **2026-12-24 11:19 UTC: main moved to `45f9341d7e24` (#954). Every set applies with the same sha256; nothing is cut again.** None touches a file #954 changed. Ledger 0, `switchLedger.test.mjs` 14 of 14 and own platform tests green on each. That main's CI is queued; `96734c77e0d3` is green (the lead read its run, 51557320966).
+
+    | Set | Tree on `45f9341d7e24` |
+    | --- | --- |
+    | secure Test pair (ready) | `d6dbecba0719` |
+    | similar-problem | `b8751f816657` |
+    | labels | `bac464ebd516` |
+    | labels, Live Challenge | `30ab1954cfcb` |
+    | similar-problem, regression | `88d0d51e01af` |
+    | typed words; with its CI file | `23bb58b53883`; `61c9fbbebb9f` |
+
+  - **Typed words with its CI file,** alone on main `96734c77e0d3`, tree `d92e1ce013bd17db951f88c09289b10bb1738760`: platform suite 22,901 tests, 0 fail, 2 skipped; tools 2,035 pass; 16 plain checks and lint exit 0; first load against that main -1, -17 and -40 bytes. Its 7 browser jobs are running, rig `ea9fbd901`.
+
 - **2026-12-24 10:21 UTC: Live Challenge is clean, on the labels, as it would land after them.** `a5fe6f5cbc20666db5ee5a2d5a8599fadedf8702613938dbbebcfe66a2038679`, main `df50a21a8c9c`, tree `9473ba41d6031f905e10ee162c2bfa56a784b5fa`.
   - Platform suite 22,907 tests, 0 fail, 2 skipped; tools 2,035 pass; 16 plain checks and lint exit 0; ledger 0, `switchLedger.test.mjs` 14 of 14. First load against `df50a21a8c9c`: 0, -14 and -24 bytes.
   - All 38 emulator suites: 1,783 tests, 0 fail. The 27th was cut off by my run's time limit and was run again whole; the rest ran once.
