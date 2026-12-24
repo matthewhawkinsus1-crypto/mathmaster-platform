@@ -4,6 +4,33 @@ The audit lane for the student polish patches. It builds nothing and fixes nothi
 
 ## Verdicts
 
+### Student screens: the cuts for main `45f9341d7e24`, 2026-12-24, 12:50 UTC
+
+Main is green. Files in `on-45f9341d/` at `61dc1cf8d`. **All are the patches I took: every code, test and note line is the same, ledger records only.** Ledger 0, the order test and their own platform tests green on each.
+
+| Patch | Verdict |
+| --- | --- |
+| ROW-23 `a56d6a4004e5…`, ROW-55 `e4c299634086…` | **TAKE carries over,** approved with set one |
+| FOCUS-ON-ONE-BOX `0cb36922a47c…` on main; `99ffe364ad78…` after set one | **TAKE once the owner says yes,** each in its place |
+| GRADES-BOXES-APART `2f63877cdf7b…` | **TAKE once the owner says yes** |
+
+| Tree, built here from the parts | |
+| --- | --- |
+| set one, nine, on the joined label patch `94578a671e6b` | `48c376343227`; `SET-ONE-STACKED.patch` `6c4fb6feaf5b…` gives the same |
+| the eight, without ROW-235 | `4c6b5ed644be` |
+| ROW-416 on the nine | `7d7db34f0304` |
+| the fourteen on the nine; on the eight | `15469b1d4837`; `f543f42b3be3`. `SET-TWO-STACKED.patch` `909b16d39bfc…` gives both, on set one only, not on main |
+| the nine, then row 167's three | `9c7c14575475` |
+
+**The two screens #954 changed, seen with everything on:** the nine, the fourteen and row 167's three, tree `141dd4ae305f`, at 1366 and 390, no page error.
+
+- **A question closed after the last try:** on a phone the verdict and the student's own answer are in sight, with one Continue button. On a laptop the verdict stands behind the top bar, as on main today; 167 L or C is the held cure.
+- **Grades with a TEAMS grade:** #954's words "MathMaster work only. The grade on your report card is your TEAMS grade, above." and the separate boxes stand together, nothing sideways.
+
+**Browser on that tree, rig ea9fbd901, no alarm, all exit 0:** TEAMS grades 191, submit and finish 61, restored draft 171, Bell Schedule's seven, the closed verdict 142, feedback 154, raising a grade, the grade page on a phone 7, after the last miss 328, live challenge 46, My Math Path landmarks 25.
+
+**Still owed by the lane:** the full suite on this main. All of it stays provisional on how the label patch lands.
+
 ### Row 167: Bell Schedule and L cut again for main `45f9341d7e24`, 2026-12-24, 12:00 UTC
 
 | Patch | Tree | Verdict |
