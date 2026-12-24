@@ -2,6 +2,35 @@
 
 Written by the rostering-designs audit lane. Newest first. Times are UTC, when each verdict was sent to the lanes lead. Private items are left out; the lanes lead has them.
 
+## 2026-12-24 12:31 UTC: MAIN 45f9341d7e24: eleven new cuts read. All CONFIRMED but Recovery's cut 3, which stays on hold
+
+For each: tree rebuilt, ledger 0 on its parent, switchLedger passes, no row of main's lost from a joined record, and the words added and taken out are the same as in the form I passed before, one for one, unless the table says what differs.
+| patch | sha256 | tree | verdict |
+|---|---|---|---|
+| The choice shuffle is made even, 1 | 4047cd73c22cef6b38a631420875cc7d511a0db949050cf031db7c11e5fb345d | f26921382938 | CONFIRMED, held |
+| with 2C (preferred) | 1ff2c000f49f9b743332786bfe73627636a2a79d7df5b92d6e16a88aa7ed60e8 | 9ca5cedeee87 | CONFIRMED, held |
+| with 2C-MIN | fb2e04cd8c2ec123772c73cf8b771473a0d667c78ba9994b2b0bc5fae74d83ca | bfd7f8a53365 | CONFIRMED, held |
+| TEKS-COUNTS-SUBMITTED-WORK | 9a8b7253a7fbac0a3772ede3bdf7aac9a9bd8b8f4b6e6d4f51fd0eca53c75748 | cf5b4880c748 | CONFIRMED: TAKE on the owner's yes, as before |
+| The Balance, patch 3 | 49b9ace370bcbf76ece482b98073b56cd6a87ecc6d53fba51d9dec33901dde95 | f9e3b0ade19a | CONFIRMED: TAKE when the full browser list is in |
+| Recovery cut 6 | a0b08da703c630d1909fbe23ae8e1c57320d8a44d7fe6bcb44332dfd4148c5f6 | df74b793beec | CONFIRMED |
+| Recovery joined cut 1, on cut 6 | 0ef3899af7b6ef39109bdfbdc890bc3da013635a84dc0c39d3f0ae0bb53c2bcc | 43647ee65462 | CONFIRMED |
+| Recovery joined cut 1, alone | d60b9be7723ca897f2ae3f2b44872e195a24841cc815586cb959e1d67b105544 | 4fa5f493b3b1 | CONFIRMED |
+| Recovery cut 3 | f73cef5feeb64943ff044a43642beb048fa582516d9a08cc509a8942d9380a65 | 9c318c23ba2c | **STILL ON HOLD** |
+| Row 16, the grade window's words | d050a20457d1f16fc7c85382d2f0b5e0acdc885597df31e9e2c55654fff2ac4e | ffde411c460e | my change is in: TAKE on the owner's yes |
+| Row 29, question kinds | aea48957a333f8dd15ca9912a73d310baaf63d6151fb1742eb7181edde5aa44a | 8004024ef879 | one test more: TAKE on the owner's yes |
+
+- **The Balance:** 1, 2, 4 and 5 as before; whole stack with EXIT-TICKET-TIMING-ENDS's cut for this main 984b69ec5aa9. 1,328 of 1,328 nearest tests. **Switched off, the built app is no longer byte for byte main's,** as it was on the last one: patch 3 makes the bundler write two shared imports in the other order in two tools' files, and the other files that differ change only the names they point to. Same sizes, first load 0 bytes. Nothing a person could notice.
+- **Recovery, cuts 6 and 1 with #954's "Save answer" button,** seen on screen at 1366 and 390: "Closes … When time ends, your saved answers are turned in." over "Save answer", and "Submit Exit ticket Recovery (2/3 saved)" for the whole. They agree. The cross-device journey passes, 100 of 100. 3,847 and 3,844 nearest tests.
+- **Recovery cut 3** turns one test of main's red, newTeacherView.test.mjs, as before: "No lesson open" where it expects "Not started". Nothing new to say about it until that is settled.
+- **Rows 16, 21 and 29 together:** tree f824c42a544f, 969 of 969 nearest tests. The new sentence in row 16 is true to the code. Row 29's new test is red when I change the download. Row 21 is unchanged.
+- **TEKS-COUNTS:** 118 of 118. Its cure is still to be seen on a screen by its lane.
+
+**DOK-NUMBER-ON-ONE-LINE,** claude/lane-coordinator-reports-design at c5c183f75, sha256 e4471fcd2c04692216027e6473eae35d74544d976fe7f4ca29a6d24824dcc645, on row 508 (which applies here unchanged): tree a34ad1980677. **TAKE with row 508, on the owner's yes to it.**
+- Two lines of one file. "DOK 1" stands on one line on a phone. Measured before and after in both teacher views, the record and the panel, at seven sizes: the table, every column and every row keep their size exactly. At 768 and at 1366 the table is the same pixel for pixel; with text at 200% on a Chromebook only the classic view's panel changes, as the lane says.
+- The lane's check, 188 of 188. First load 0 bytes. It edits only the two tests row 508 adds, and loosens neither.
+
+Not run by me on these: the whole platform suite, the emulator suites, CI's browser list. Browser work was on my own sealed rig.
+
 ## 2026-12-24 11:26 UTC: GATE RIDER's switch-on patch, new cut: READ RIGHT. THREE SMALL DRAFTS: rows 21 and 29 TAKE on the owner's yes; row 16 one sentence to change
 
 All on main 96734c77e0d3. Browser work on my own sealed rig with CI's fonts; nothing left the machine.
