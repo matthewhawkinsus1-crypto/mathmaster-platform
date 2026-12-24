@@ -248,6 +248,22 @@ sha256 `4b21ea2627eb`, on main `5083a3cd6aac`, tree `0e68cf50ad37`. A plain diff
 - The 159 platform tests that read the sweep, its gate or its shards pass. Ledger 0, lint 0, workflow files parse.
 - Not run by me: the full platform suite, which the lane has not run either. The patch touches only the sweep, its gate and its test.
 
+### The landing files, cut at the end of the queue, second cut (no switch)
+
+Eleven files in `slice-patches/landing-end-of-queue/` on `claude/lane-polish-fixes` (`6f051fa3f`), on base tree `312020a39693`. **TAKE all eleven, with the owner's yes, once the queue has landed.** This replaces the first cut below, which is void. On today's main use the fourth cut instead.
+
+- Every sha256 and all eleven trees match the README; the end tree is `4733ba9462f7`. `git am` takes each file.
+- **Against the first cut only the three findings changed.** The one program change is that the lane's second "no classes" message is gone from `GradeTransferCenter.jsx`. The rest is two browser checks that now look for the queue's words, one that looks for the queue's message once, and the notes.
+- **All 47 browser checks pass** in GitHub's font, the three that were owed among them.
+- 711 related platform test files: 7,233 tests, 7,233 pass. Lint 0. Ledger 0 after each file and on the whole.
+- The workflow files parse after each file. All 97 jobs kept, no step lost, 43 added, every script is there.
+- First load is within its limit: sign-in the same, student Home 690.9 KB (691.0 before), teacher Home 803.8 KB (803.4 before).
+- Not run by me: the full platform run and the five walks. The lane had them running on `22ebf5423143`, one line of one browser check away.
+
+**The queue has moved since this cut, and the set still holds.** #954 is now at `19680aa779e2`: it took the repair of two Honors browser checks, and no program code. With that, the base tree is `70fba0babe18` and the same eleven files end at `aee02a257dd3`, as the README says they would. There I ran the ledger, lint, the workflow check, the two repaired checks and the three that were owed: all pass. The README's table of trees is for the older base, so after each file the tree will differ from it.
+
+If anything else joins the queue, the trees change again and the joins need another look.
+
 ### The landing files, cut at the end of the queue (no switch)
 
 `slice-patches/landing-end-of-queue/` on `claude/lane-polish-fixes` (`c44d380f3`): eleven files, for the main that #964, #925, #926, #958, #954, #934, #960, #962 and row 405 will leave (tree `312020a39693`). End tree `7db5d14b0eff`. **DO NOT TAKE this cut.** Three things are owed, and a new cut settles them.
