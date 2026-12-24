@@ -1,0 +1,339 @@
+diff --git a/docs/plans/2026-12-17-demo-people-writer-design.md b/docs/plans/2026-12-17-demo-people-writer-design.md
+index f3646150c..d857af2a1 100644
+--- a/docs/plans/2026-12-17-demo-people-writer-design.md
++++ b/docs/plans/2026-12-17-demo-people-writer-design.md
+@@ -3,7 +3,7 @@
+ **Date:** 2026-12-17. **By:** the demo-district-early lane, for the lead and the owner. **Status:** DESIGN ONLY. No code is written until the owner says yes. It is item 1 of section 2 of [the demo district before January](2026-12-17-demo-district-before-january.md) (called "the page" below).
+ 
+ **On `main` (2026-12-19, the people-writer lane).** The tool was cut onto `main` from the spine with three differences, each because `main` lacks a spine-only piece:
+-- a spare student's roster row has no `classJoinedAt`: `main`'s `createStudentAccount` does not write it (that field is F2, spine only);
++- a spare student's roster row has no `classJoinedAt`: `main`'s `createStudentAccount` does not write it (that field is F2, spine only; both write it now);
+ - the shapes are pinned against what `setTeacherAccess`, `saveClass` and `createStudentAccount` really write, in the emulator (`tests/integration/demoPeopleWriter/demoPeopleShapes.test.mjs`), not through `realShapes.mjs` (spine only);
+ - the way back is rehearsed on the emulators (`demoPeopleWayBack.test.mjs`; the operator steps: [the people writer and its way back](2026-12-19-people-writer-and-its-way-back.md)).
+ 
+diff --git a/docs/plans/2026-12-19-people-writer-and-its-way-back.md b/docs/plans/2026-12-19-people-writer-and-its-way-back.md
+index 914f11abe..83d940995 100644
+--- a/docs/plans/2026-12-19-people-writer-and-its-way-back.md
++++ b/docs/plans/2026-12-19-people-writer-and-its-way-back.md
+@@ -18,7 +18,7 @@ What it deleted: adminAuditLog 9, classJoinCodes 1, classes 2, grades 5, student
+ 
+ Checked red by mutation: with the accounts purge skipped, or with a demo staff record left behind, the last step fails. With the writer's roster row given a field `createStudentAccount` does not write, or its staff record given one `setTeacherAccess` does not write, the shapes pin (`demoPeopleShapes.test.mjs`) fails. With stamping off, the run fails at step 2.
+ 
+-**One difference from the spine's writer, on the lead's ruling:** on `main` a spare student's roster row has one field fewer, no `classJoinedAt`. `main`'s `createStudentAccount` does not write it (that field is F2, which is on the spine only), and the writer writes exactly what the callable writes. The emulator pin (`demoPeopleShapes.test.mjs`) compares the two field for field, so the day F2 reaches `main` it goes red and the field comes back to the writer with it.
++**One difference from the spine's writer, on the lead's ruling:** on `main` a spare student's roster row has one field fewer, no `classJoinedAt`. `main`'s `createStudentAccount` does not write it (that field is F2, which is on the spine only), and the writer writes exactly what the callable writes. The emulator pin (`demoPeopleShapes.test.mjs`) compares the two field for field, so the day F2 reaches `main` it goes red and the field comes back to the writer with it. (It has: `createStudentAccount` and the writer both write `classJoinedAt` now.)
+ 
+ **It holds only in the demo's world:** R1 to R7 on (critical path, steps 7 to 17). The rehearsal turns them on through the test hook. If stamping were off, a trainee's PIN and class code would carry no district, so the export would not hold them and the purge would leave them behind. The two-district rehearsal (5a4) measured the same for its district B.
+ 
+diff --git a/docs/plans/switch-ledger/functions/accountsFunctions.js.json b/docs/plans/switch-ledger/functions/accountsFunctions.js.json
+index 2f52d2a73..7dddbe85b 100644
+--- a/docs/plans/switch-ledger/functions/accountsFunctions.js.json
++++ b/docs/plans/switch-ledger/functions/accountsFunctions.js.json
+@@ -7,6 +7,7 @@
+ {"key":"1d28048d9144148e","at":"+2936,9","box":"d","what":"permanentlyDeleteStudent skips, on its email path, an email whose studentDirectory entry names a non-empty student id other than the deleted one (an unlink stopped before clearing linkedEmail, then the account linked to someone else): that student's Auth account is no longer deleted; an email with no entry, or an entry naming no student, is looked up as before; tests/integration/rosterLinkDeletedStudent tests 18, 19 and 20 (lane roster-link-deleted-students, SIGNIN-AFTER-MARK commits B and C)"},
+ {"key":"252998cf5a6da7a1","at":"+2962,3","box":"d","what":"The batch's record of what its students share is passed through; in a dry run a sign-in account two planned rows name is counted once, as the run deletes it once. The callable passes none."},
+ {"key":"28635e9357aa21cf","at":"+3114,2","box":"d","what":"Hands the deletion the product's own rules for a game's report, rewards job and standings digest, and the batch's shared record."},
++{"key":"2b0ad4df64adeeec","at":"+998,2","box":"d","what":"A new account placed in a class, and a move to another class, also save the time (classJoinedAt) on the roster row. Nothing on any screen changes. The owner's yes to build (Q444, decision 65); live only with a functions release the owner approves"},
+ {"key":"2c7902929e0fbc85","at":"+3743,5","box":"c","what":"the plan's digest holds the retired account's goal-word count when there are some (the owner's condition on Q76): with none, as for every account today, the digest is the plan's alone, as before; and the refusal text for 50 or more (studentGoalsMerge.test.mjs)"},
+ {"key":"314d257fed51faf7","at":"+3117","box":"d","what":"Fix: the audit log is cleaned with the student's own details and the roster's ids; the answer says how many entries still hold the id in a text."},
+ {"key":"319a72e1f09fd1c5","at":"+3896,3","box":"c","what":"the dry run's digest, ok and blocking take the goal-word count: unchanged with none (every account today); 50 or more make the plan one that cannot run, with a line saying so (studentGoalsMerge.test.mjs)"},
+@@ -28,6 +29,7 @@
+ {"key":"b3dcef5c7d68556b","at":"+2967","box":"d","what":"The batch's record of what its students share is passed through; in a dry run a sign-in account two planned rows name is counted once, as the run deletes it once. The callable passes none."},
+ {"key":"caad1ee8d41ae8c7","at":"+3121,7","box":"d","what":"Fix: the audit log is cleaned with the student's own details and the roster's ids that hold theirs."},
+ {"key":"cb493750d8f8f321","at":"+3028","box":"d","what":"Fix: the audit log is cleaned with the student's own details and the roster's ids; the answer says how many entries still hold the id in a text."},
++{"key":"e1c2e3e091d4e770","at":"+2015,2","box":"d","what":"A new account placed in a class, and a move to another class, also save the time (classJoinedAt) on the roster row. Nothing on any screen changes. The owner's yes to build (Q444, decision 65); live only with a functions release the owner approves"},
+ {"key":"e4219f86901392a1","at":"+3078","box":"d","what":"The batch's record of what its students share is passed through; in a dry run a sign-in account two planned rows name is counted once, as the run deletes it once. The callable passes none."},
+ {"key":"e5eb7845a36d1945","at":"+2679,3","box":"d","what":"A comment: which records the student's own step reaches, and which the shared one."},
+ {"key":"e68098a6c4851378","at":"+3163,3","box":"d","what":"Fix: the deletion goes through every game, so it has nine minutes and 1 GiB in place of the default minute."},
+diff --git a/docs/plans/switch-ledger/functions/shared/classModel.mjs.json b/docs/plans/switch-ledger/functions/shared/classModel.mjs.json
+index ebf9afcac..b062c524b 100644
+--- a/docs/plans/switch-ledger/functions/shared/classModel.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/classModel.mjs.json
+@@ -1,3 +1,4 @@
+ [
+-{"key":"9af76deef78f46b2","at":"+355,2","box":"a","what":"A teacher's screens keep the whole school's answer on a shared period, so a student with no class record is still named as on no roster; the review keeps a lesson's first class first"}
++{"key":"9af76deef78f46b2","at":"+355,2","box":"a","what":"A teacher's screens keep the whole school's answer on a shared period, so a student with no class record is still named as on no roster; the review keeps a lesson's first class first"},
++{"key":"9bfe870bb7e95b70","at":"+203,20","box":"d","what":"classJoinFields: when the server saves that time, and when it leaves it alone. Nothing on any screen changes. The owner's yes to build (Q444, decision 65); live only with a functions release the owner approves"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/studentAccountMerge.mjs.json b/docs/plans/switch-ledger/functions/shared/studentAccountMerge.mjs.json
+index 201cbd196..b78638bac 100644
+--- a/docs/plans/switch-ledger/functions/shared/studentAccountMerge.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/studentAccountMerge.mjs.json
+@@ -1,4 +1,6 @@
+ [
++{"key":"1a41a9b738cbc95f","at":"+768,7","box":"d","what":"Undoing an account merge puts the retired account's own joining time back. Nothing on any screen changes. The owner's yes to build (Q444, decision 65); live only with a functions release the owner approves"},
+ {"key":"53662301c651c66a","at":"+216,19","box":"b","what":"the goals' entry in what a merge leaves with the retired account, shown only when studentGoals is on for the caller's district (collectionsThatStayFor; off, COLLECTIONS_THAT_STAY itself)"},
++{"key":"5ba800101e5913c3","at":"+809","box":"d","what":"Undoing an account merge puts the retired account's own joining time back. Nothing on any screen changes. The owner's yes to build (Q444, decision 65); live only with a functions release the owner approves"},
+ {"key":"ed5e666ee85cee9d","at":"+791,5","box":"c","what":"a comment only (S1c; the S1b audit's note): the undo steps do not undo the goals' handling at a merge; UNDO_STEPS itself, stored in every merge record, is unchanged"}
+ ]
+diff --git a/docs/plans/switch-ledger/notes/student-joined-class.md b/docs/plans/switch-ledger/notes/student-joined-class.md
+new file mode 100644
+index 000000000..95a70984d
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/student-joined-class.md
+@@ -0,0 +1,10 @@
++# The server saves when a student joined their class
++
++Decision 65 ("new joiners count from the next week") and Q444. This is the saving part only; the rules that protect the field were already on `main`.
++
++- `classJoinedAt` on `grades/{studentId}` is the server's time when it put the student into a class they were not in: a new account placed in a class (`createStudentAccount`), or a move (`setStudentClass`).
++- Unchanged by: the same class again, being taken out of a class, a class's own new period or teacher (`saveClass`), an account merge, and the period-to-class migration.
++- No saved time means the student joined before everything: nothing is left out for them.
++- A move in a school still on periods (`assignStudentToTeacher`) has no class, so it saves no time.
++- Nothing reads the field yet. Each reader is its own change, with its own yes.
++- Nothing is saved until those two functions are released.
+diff --git a/functions/accountsFunctions.js b/functions/accountsFunctions.js
+index 0907f42ad..3865d6c5c 100644
+--- a/functions/accountsFunctions.js
++++ b/functions/accountsFunctions.js
+@@ -1006,6 +1006,8 @@ exports.createStudentAccount = onCall(withCallerDistrict("createStudentAccount",
+     sisStudentIdVerifiedAt: FieldValue.serverTimestamp(),
+     sisStudentIdVerifiedBy: actor.email,
+     classId: membership.classId,
++    // When the student joined this class (F2): a new account placed in one.
++    ...model.classJoinFields({ previousClassId: null, nextClassId: membership.classId, at: FieldValue.serverTimestamp() }),
+     classPeriod,
+     status: model.ACCOUNT_STATUS.ACTIVE,
+     assignedTeacherEmail,
+@@ -2032,6 +2034,8 @@ exports.setStudentClass = onCall(withCallerDistrict("setStudentClass", async (re
+     // membershipFieldsFor carries assignedTeacherEmail, so the roster record
+     // and the security rule it feeds can never disagree with the class.
+     ...model.membershipFieldsFor(classRecord),
++    // When the student joined this class (F2): only a move into a different class stamps it.
++    ...model.classJoinFields({ previousClassId: previous.classId, nextClassId: classRecord?.classId, at: FieldValue.serverTimestamp() }),
+     updatedAt: FieldValue.serverTimestamp(),
+   }, { stored: studentSnapshot }), { merge: true });
+ 
+diff --git a/functions/shared/classModel.mjs b/functions/shared/classModel.mjs
+index 5cbd09ade..bbcf18564 100644
+--- a/functions/shared/classModel.mjs
++++ b/functions/shared/classModel.mjs
+@@ -200,6 +200,26 @@ export const membershipFieldsFor = (classRecord) => (classRecord ? {
+   assignedTeacherEmail: null,
+ });
+ 
++/**
++ * WHEN A STUDENT JOINED THEIR CLASS (F2; the owner, 2026-12-12: "new joiners
++ * count from the next week"). The server stamps `classJoinedAt` on
++ * the roster row (the server's own time, a Firestore timestamp) when it puts the student into a class they were not already
++ * in: a new account placed in a class, or a move to another class. Nothing
++ * else changes it: a class's own restamp (saveClass), a merge's kept account,
++ * and the period-to-class migration (the same students, the same period) keep
++ * whatever is there. A row without it counts as joined before any week, so
++ * every student already on a roster is graded as before. No browser writes it.
++ */
++export const CLASS_JOINED_AT_FIELD = 'classJoinedAt';
++export const classJoinFields = ({ previousClassId = null, nextClassId = null, at } = {}) => {
++  const next = String(nextClassId || '').trim();
++  const previous = String(previousClassId || '').trim();
++  if (!next || next === previous) return {};
++  // `at`: the server's own time of the write (FieldValue.serverTimestamp()), as the row's other times are.
++  if (at === undefined || at === null) throw new Error('classJoinFields: at is required');
++  return { [CLASS_JOINED_AT_FIELD]: at };
++};
++
+ /**
+  * Plan the period-to-class migration, and say exactly what it found.
+  *
+diff --git a/functions/shared/studentAccountMerge.mjs b/functions/shared/studentAccountMerge.mjs
+index 037a30bb5..1d527c87a 100644
+--- a/functions/shared/studentAccountMerge.mjs
++++ b/functions/shared/studentAccountMerge.mjs
+@@ -765,7 +765,13 @@ export const KEEP_NAME_STAMP_FIELDS = Object.freeze(['nameUpdatedAt', 'nameUpdat
+ export const keepFieldsChanged = (plan) => (plan?.carriedName
+   ? [...KEEP_FIELDS_CHANGED, ...Object.keys(plan.carriedName.fields), ...KEEP_NAME_STAMP_FIELDS]
+   : [...KEEP_FIELDS_CHANGED]);
+-export const RETIRE_FIELDS_CHANGED = Object.freeze(['status', 'deactivatedAt', 'classId', 'classPeriod', 'assignedTeacherEmail']);
++/*
++ * On RETIRE: what the merge changes, and classJoinedAt, which the merge leaves
++ * but the way back changes: setStudentClass stamps the time it puts a student
++ * into a class (classModel.classJoinFields), and the retired account did not
++ * newly join the class it goes back to (UNDO_STEPS' last step).
++ */
++export const RETIRE_FIELDS_CHANGED = Object.freeze(['status', 'deactivatedAt', 'classId', 'classPeriod', 'assignedTeacherEmail', 'classJoinedAt']);
+ 
+ /**
+  * Everything the merge overwrote or deleted on KEEP, and what it changed on
+@@ -800,4 +806,5 @@ export const UNDO_STEPS = Object.freeze([
+   'Set the kept account\'s keepFieldsBefore back (its district ID and its verification stamp, and its name fields when the merge carried a name over); delete a field marked absent.',
+   'On the retired account grades/{retireId}: delete mergedInto, mergedAt, mergedBy and mergeId (the Admin SDK or the Firebase console; no browser can).',
+   'Reactivate the retired account with setStudentAccountStatus (this re-enables its Google sign-in) and put it back in its class (retireFieldsBefore.classId) with setStudentClass (this gives its teacher back its records). Its records were never rewritten.',
++  'Then set the retired account\'s classJoinedAt back from retireFieldsBefore, or delete it where it is marked absent (the Admin SDK or the Firebase console): setStudentClass stamps the time it put the student back, and the student did not newly join that class.',
+ ]);
+diff --git a/scripts/lib/demoPeopleWriter.mjs b/scripts/lib/demoPeopleWriter.mjs
+index 85bc457c0..f9935c8e9 100644
+--- a/scripts/lib/demoPeopleWriter.mjs
++++ b/scripts/lib/demoPeopleWriter.mjs
+@@ -28,7 +28,7 @@ import { createHash } from 'node:crypto';
+ import fs from 'node:fs';
+ import path from 'node:path';
+ 
+-import { membershipFieldsFor, normalizeClassInput } from '../../functions/shared/classModel.mjs';
++import { classJoinFields, membershipFieldsFor, normalizeClassInput } from '../../functions/shared/classModel.mjs';
+ import { validateStudentNameInput } from '../../functions/shared/studentIdentity.mjs';
+ // The server's own rule for when two ids are one student (leading zeros: createStudentAccount's checks).
+ import { districtStudentIdVariants } from '../../functions/shared/studentDistrictId.mjs';
+@@ -110,7 +110,7 @@ export const rosterShape = ({ studentId, firstName, lastName, displayName, klass
+   return {
+     firstName, lastName, displayName,
+     sisStudentId: studentId, sisStudentIdVerifiedAt: at, sisStudentIdVerifiedBy: byEmail,
+-    classId: membership.classId, classPeriod: membership.classPeriod, status: 'active',
++    classId: membership.classId, ...classJoinFields({ previousClassId: null, nextClassId: membership.classId, at }), classPeriod: membership.classPeriod, status: 'active',
+     assignedTeacherEmail: membership.assignedTeacherEmail,
+     profile: {}, gradesByAssignment: {}, assignmentActivity: {}, dolGradesByAssignment: {}, classworkGradesByAssignment: {}, supportUsageByAssignment: {},
+     createdAt: at, createdBy: by,
+diff --git a/tests/integration/studentAccountMerge/combineStudentAccounts.test.mjs b/tests/integration/studentAccountMerge/combineStudentAccounts.test.mjs
+index 24d732329..87d541f4e 100644
+--- a/tests/integration/studentAccountMerge/combineStudentAccounts.test.mjs
++++ b/tests/integration/studentAccountMerge/combineStudentAccounts.test.mjs
+@@ -330,6 +330,7 @@ test('combining jordan.sample and 118122: dry run, refusals, the merge, the reti
+   assert.deepEqual(snapshot.keepFieldsBefore.sisStudentId, { value: TYPO });
+   assert.ok(snapshot.keepFieldsBefore.sisStudentIdVerifiedAt.value instanceof Timestamp, 'a Timestamp comes back a Timestamp');
+   assert.deepEqual(snapshot.retireFieldsBefore.deactivatedAt, { absent: true });
++  assert.deepEqual(snapshot.retireFieldsBefore.classJoinedAt, { absent: true }, 'the retired account had no join time: the way back deletes the one setStudentClass stamps');
+ 
+   // The number is the kept account's now: the retired record blocks nothing.
+   const confirmed = await fns.setStudentSisId.run(rootRequest({ studentId: KEEP, sisStudentId: DISTRICT }));
+@@ -344,7 +345,7 @@ test('combining jordan.sample and 118122: dry run, refusals, the merge, the reti
+   assert.equal((await db.collection('studentAccountMerges').get()).size, 1);
+ 
+   // THE WAY BACK, following UNDO_STEPS: the snapshot, then two existing callables.
+-  assert.equal(merge.UNDO_STEPS.length, 6);
++  assert.equal(merge.UNDO_STEPS.length, 7);
+   const fieldPath = (segments) => new (fromFunctions('firebase-admin/firestore').FieldPath)(...segments);
+   const keepUndo = [];
+   snapshot.keepRootBefore.forEach((entry) => keepUndo.push(fieldPath(entry.path), entry.absent ? FieldValue.delete() : entry.value));
+@@ -358,6 +359,10 @@ test('combining jordan.sample and 118122: dry run, refusals, the merge, the reti
+   await gradeRef(RETIRE).update({ mergedInto: FieldValue.delete(), mergedAt: FieldValue.delete(), mergedBy: FieldValue.delete(), mergeId: FieldValue.delete() });
+   await fns.setStudentAccountStatus.run(rootRequest({ studentId: RETIRE, active: true }));
+   await fns.setStudentClass.run(rootRequest({ studentId: RETIRE, classId: snapshot.retireFieldsBefore.classId.value }));
++  // setStudentClass stamped classJoinedAt (decision 65, F2); the last step puts it back.
++  assert.ok((await gradeRef(RETIRE).get()).data().classJoinedAt, 'setStudentClass stamps the time it put the student back');
++  const joinedBefore = snapshot.retireFieldsBefore.classJoinedAt;
++  await gradeRef(RETIRE).update({ classJoinedAt: joinedBefore.absent ? FieldValue.delete() : joinedBefore.value });
+ 
+   const restored = await everything();
+   const withoutStamps = ({ updatedAt: _updated, deactivatedAt, ...rest }) => (deactivatedAt === null || deactivatedAt === undefined ? rest : { ...rest, deactivatedAt });
+diff --git a/tests/platform/classJoinedAt.test.mjs b/tests/platform/classJoinedAt.test.mjs
+new file mode 100644
+index 000000000..ba29f6f32
+--- /dev/null
++++ b/tests/platform/classJoinedAt.test.mjs
+@@ -0,0 +1,64 @@
++/*
++ * WHEN A STUDENT JOINED THEIR CLASS (decision 65: "new joiners count from the
++ * next week"; Q444). The server saves it on the roster row when it puts a
++ * student into a class they were not in, and nothing else changes it.
++ *
++ * The callables run as written, against the stand-in database.
++ */
++import assert from 'node:assert/strict';
++import test from 'node:test';
++import { ROOT_ADMIN_EMAIL } from '../../functions/shared/rolePolicy.mjs';
++import { classJoinFields } from '../../functions/shared/classModel.mjs';
++import { FakeFirestore, SERVER_TIME, runServerCallable, teacherRequest } from './helpers/serverCallableHarness.mjs';
++
++const TEACHER = 'teacher@example.org';
++const BEFORE = 'an earlier join';
++const klass = (name, period, more = {}) => ({ name, course: 'algebra1', period, teacherOfRecord: TEACHER, coTeachers: [], status: 'active', ...more });
++const school = (student = null) => new FakeFirestore({
++  classes: { a: klass('Algebra 1', 'Period 1'), b: klass('Algebra 1 Lab', 'Period 3') },
++  teacherDirectory: { [TEACHER]: { email: TEACHER, active: true }, 'new@example.org': { email: 'new@example.org', active: true } },
++  grades: student ? { 104512: { firstName: 'Ada', lastName: 'Student', status: 'active', classPeriod: 'Period 1', assignedTeacherEmail: TEACHER, ...student } } : {},
++});
++const call = (db, name, data) => runServerCallable(name, { db, request: teacherRequest(ROOT_ADMIN_EMAIL, data, { rootAdmin: true }) });
++const row = (db) => db.dump().grades['104512'];
++
++test('a new account placed in a class saves the server\'s time; one with no class saves nothing', async () => {
++  const placed = school();
++  await call(placed, 'createStudentAccount', { studentId: '104512', firstName: 'Ada', lastName: 'Student', classId: 'a' });
++  assert.equal(row(placed).classId, 'a');
++  assert.deepEqual(row(placed).classJoinedAt, SERVER_TIME);
++
++  const waiting = school();
++  await call(waiting, 'createStudentAccount', { studentId: '104512', firstName: 'Ada', lastName: 'Student' });
++  assert.equal(Object.hasOwn(row(waiting), 'classJoinedAt'), false);
++});
++
++test('a move to another class, or a first class, saves the new time', async () => {
++  for (const student of [{ classId: 'a', classJoinedAt: BEFORE }, { classId: 'a' }, { classId: null }]) {
++    const db = school(student);
++    await call(db, 'setStudentClass', { studentId: '104512', classId: 'b' });
++    assert.equal(row(db).classId, 'b');
++    assert.deepEqual(row(db).classJoinedAt, SERVER_TIME);
++  }
++});
++
++test('the same class again, or out of a class, leaves the time as it was', async () => {
++  for (const classId of ['a', null]) {
++    const db = school({ classId: 'a', classJoinedAt: BEFORE });
++    await call(db, 'setStudentClass', { studentId: '104512', classId });
++    assert.equal(row(db).classId, classId);
++    assert.equal(row(db).classJoinedAt, BEFORE);
++  }
++});
++
++test('a class given another teacher and period does not make its students new', async () => {
++  const db = school({ classId: 'a', classJoinedAt: BEFORE });
++  await call(db, 'saveClass', { classId: 'a', ...klass('Algebra 1', 'Period 5', { teacherOfRecord: 'new@example.org' }) });
++  assert.equal(row(db).assignedTeacherEmail, 'new@example.org', 'the row was rewritten');
++  assert.equal(row(db).classJoinedAt, BEFORE);
++});
++
++test('a time must be given, and spacing does not make a class another class', () => {
++  assert.throws(() => classJoinFields({ previousClassId: null, nextClassId: 'a' }), /at is required/);
++  assert.deepEqual(classJoinFields({ previousClassId: ' a ', nextClassId: 'a', at: 1 }), {});
++});
+diff --git a/tests/platform/demoPeopleWriter.test.mjs b/tests/platform/demoPeopleWriter.test.mjs
+index 7d5a05cf1..e2de2a69a 100644
+--- a/tests/platform/demoPeopleWriter.test.mjs
++++ b/tests/platform/demoPeopleWriter.test.mjs
+@@ -29,7 +29,7 @@ const rosterRow = ({ studentId, firstName, lastName, klass }, { at, by, byEmail
+   return {
+     firstName, lastName, displayName: `${firstName} ${lastName}`.trim(),
+     sisStudentId: studentId, sisStudentIdVerifiedAt: at, sisStudentIdVerifiedBy: byEmail,
+-    classId: membership.classId, classPeriod: membership.classPeriod, status: 'active',
++    classId: membership.classId, classJoinedAt: at, classPeriod: membership.classPeriod, status: 'active',
+     assignedTeacherEmail: membership.assignedTeacherEmail,
+     profile: {}, gradesByAssignment: {}, assignmentActivity: {}, dolGradesByAssignment: {}, classworkGradesByAssignment: {}, supportUsageByAssignment: {},
+     createdAt: at, createdBy: by,
+diff --git a/tests/platform/helpers/serverCallableHarness.mjs b/tests/platform/helpers/serverCallableHarness.mjs
+index babf1c4f3..5467bb842 100644
+--- a/tests/platform/helpers/serverCallableHarness.mjs
++++ b/tests/platform/helpers/serverCallableHarness.mjs
+@@ -367,7 +367,7 @@ export const topLevelFunction = (name) => withoutEarlyDistrictRefusal(withoutDis
+ export const callableSource = (name) => withoutDistrictContractWiring(callableSourceAsWritten(name));
+ 
+ const HELPERS = [
+-  'callerEmail', 'requireTeacher', 'requireRootAdmin', 'translateAuthError', 'loadClasses',
++  'callerEmail', 'requireTeacher', 'requireRootAdmin', 'translateAuthError', 'translateClassError', 'loadClasses',
+   'isAuthorizedTeacher', 'assignClaims', 'mintSignInToken', 'readStudentRosterPresence', 'readCanonicalStudentId', 'resolveCanonicalStudentId',
+   'lookupJoinCode', 'resolveJoinCodeMembership', 'joinCodeMatchesRoster', 'writeAdminAudit',
+ ];
+@@ -406,6 +406,12 @@ export const runServerCallable = async (name, { db, request, auth = fakeAdminAut
+     CLASS_COLLECTION: constant('CLASS_COLLECTION'),
+     STUDENT_NOT_ON_ROSTER_MESSAGE: constant('STUDENT_NOT_ON_ROSTER_MESSAGE'),
+     serializableDate: (value) => value ?? null,
++    // A move also puts the student's other records under the new teacher. That is run against the emulator
++    // (tests/integration); here it is only recorded.
++    reauthorizeStudentRecords: async (_db, studentId, classRecord) => {
++      (db.reauthorizedStudents ||= []).push({ studentId, classId: classRecord?.classId ?? null });
++      return {};
++    },
+     // A roster change invites the student to their class's Live Challenge if
+     // one is on. That is Live Challenge machinery (transactions, rooms), run
+     // against the emulator in tests/integration/liveChallengeServerSweep; here
+diff --git a/tests/platform/studentAccountMerge.test.mjs b/tests/platform/studentAccountMerge.test.mjs
+index fe93b8efa..9efe59fc5 100644
+--- a/tests/platform/studentAccountMerge.test.mjs
++++ b/tests/platform/studentAccountMerge.test.mjs
+@@ -406,6 +406,10 @@ test('the snapshot splits into parts under the size limit and joins back whole',
+   assert.deepEqual(back.keepFieldsBefore.sisStudentId, { value: TYPO });
+   assert.deepEqual(back.retireFieldsBefore.classId, { value: 'class-p6' });
+   assert.deepEqual(back.retireFieldsBefore.deactivatedAt, { absent: true });
++  assert.deepEqual(back.retireFieldsBefore.classJoinedAt, { absent: true });
++  // A join time the retired account had is kept, so the way back can set it again (UNDO_STEPS' last step).
++  const joinedAt = { seconds: 1797000000, nanoseconds: 0 };
++  assert.deepEqual(merge.fieldsBefore({ ...retireAccount().data, classJoinedAt: joinedAt }, merge.RETIRE_FIELDS_CHANGED).classJoinedAt, { value: joinedAt });
+   assert.deepEqual(back.keepRootBefore, JSON.parse(JSON.stringify(result.before.keepRoot)));
+   assert.deepEqual(back.keepDocsBefore, JSON.parse(JSON.stringify(result.before.keepDocs)));
+   assert.ok(merge.SNAPSHOT_PART_MAX_BYTES < 1_048_576 * 0.8, 'a part stays far below Firestore\'s 1 MiB');

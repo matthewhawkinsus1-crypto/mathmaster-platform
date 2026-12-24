@@ -1,6 +1,6 @@
 # Lessons due before a student joined: design
 
-Teacher view lane, 24 December 2026. **Design only; nothing is built (Q436).** Read from tree `04ea7fc6b030` and `claude/district-platform-phase2` at `15a4c3094`.
+Teacher view lane, 24 December 2026. **The owner said yes to all three questions below (Q444, Q445, Q446). Audit eleven read the design and its points are in. Step 1 is built: `step-1-server-saves-joining-date.patch`. Step 2 is not.** Read from tree `04ea7fc6b030` and `claude/district-platform-phase2` at `15a4c3094`.
 
 ## The problem
 
@@ -45,16 +45,22 @@ Nothing on any screen changes in this step. No new collection, index, server fun
 One condition in `lessonIsDueFor` (`src/platform/teacher/nextView/unfinishedDueWork.js`): a lesson counts only if its due date **for that student** is after the day they joined.
 
 - A lesson left out is in neither number, finished or not, like an excused one.
-- A lesson due on the joining day is left out: they may have had an hour for it.
-- A student with no saved date is counted as today.
+- A lesson due on the joining day is left out (Q446). "Day" is the school's day, in the district's time zone; the saved value is an instant.
+- No saved date means they joined before everything: nothing is left out for them.
 - The screen already loads the full student record, so there is no extra read.
 
 ## What it does not fix
 
 - **Students already in a class.** They have no saved date until they are next moved.
-- **A student who changes period in the same course.** Moving from Period 1 to Period 3 is saved as joining Period 3, so earlier lessons given to both classes stop counting. A student who is behind drops off the list until three more lessons are due. See question 2.
-- **A mistaken removal.** Removing a student and putting them back has the same effect.
+- **A move in a school still on periods.** `assignStudentToTeacher` changes the period and teacher with no class, so no date is saved.
+- **A student switched off and on again.** They keep their old date, so after months away they can be named for lessons due while they could not sign in. For step 2 to decide.
 - **Other places that count old work**, such as the gradebook and Home. They are not part of this.
+
+## Moves between classes (for step 2)
+
+A lesson both classes were given must still count after a move (Q445). The date alone cannot say that. `setStudentClass` already writes an admin audit entry with the old and the new class for every move, so the history is being kept now, with no new field and no rule. How a teacher's screen can use it is step 2's question, because teachers cannot be assumed to read that log. It also covers a wrong move put right the same day, and a removal followed by a return.
+
+**Step 2 must not go out without this.** With the date alone, a student who changes period would drop off the list.
 
 ## TEAMS
 
@@ -66,8 +72,18 @@ TEAMS sends an entry date for each student in a linked class. MathMaster reads i
 - Step 2: tests for due before, on and after the joining day, an extension that runs past it, and no date. Each is broken on purpose once.
 - Each step is its own patch, with its own audit and its own yes to merge. Step 1 goes first.
 
-## Questions for the owner
+## Questions the owner answered
 
-1. **Build step 1 now, apart from the rest of P?** Recommended: yes. Every week without it is a week of joiners with no date.
-2. **When a student moves between two classes that were both given a lesson, should it still count?** Recommended: yes, because they had it the whole time. That needs one more saved field, the class they came from, and a rule to protect it. If no, the simple version above is enough, and a move gives a fresh start.
-3. **Should a lesson due on the joining day be left out?** Recommended: yes.
+1. Build step 1 now, apart from the rest of P? **Yes** (Q444), live only with a functions release the owner approves.
+2. When a student moves between two classes that were both given a lesson, should it still count? **Yes** (Q445).
+3. Should a lesson due on the joining day be left out? **Yes** (Q446).
+
+## Step 1 as built
+
+Base: main `df50a21a8c9c`, tree `1219022437d2`. Tree after: `3d571e5e6db35aed0e80c4a2eba36e4867a333e0`. File sha256 starts `97d5c8f29ee8c11f`. It also applies after the eight teacher patches (tree `2fe2c1ac6067`), ledger exit 0 there too.
+
+- The two functions run as written in five new tests; a fault planted for each rule was caught.
+- Emulator: account merge 14 passed, demo-people writer 21 passed, 0 failed.
+- 3,470 related tests passed, 0 failed. Ledger 0, lint 0, build 0. Data map up to date. First load: 0 bytes, as written and as downloaded.
+- The demo-people writer saves the date too, because it copies what `createStudentAccount` writes.
+- **Not done: the full suite. Not audited.**
