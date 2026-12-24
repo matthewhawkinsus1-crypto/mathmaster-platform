@@ -39,13 +39,13 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | Tool-sample 14b `becf86958ff5…` in place of 14, or `9c3e72f1a798…` on top of #954; tree `e4f8b7afb528` | **TAKE**, final. Tests only, over 14. My full run on this tree is clean: 22,387 tests, 22,385 pass, 0 fail, 2 skipped. The line it owed is 14-FOLLOW-UP `363a592a43fd…`, tree `e99aeb9b904e`: **TAKE**, the same line I tested |
 | ROW-533-534, second cut `52bb841b56bb…`, on main `716113f5d045`, tree `2645da491ac0` | **TAKE**, once the lane's full run is clean and the owner says yes. What was owed is done. Replaces `55b685d7d8e8…`. Hosting only **Full run clean** on tree `1ca38f591f7c`: 22,687 tests, 0 failed, 2 skipped; emulator 710 of 710 (the lane's report). Only the owner's yes is left |
 | ROW-546, third cut `530dd48db109…`, on top of ROW-533-534, tree `ee574ea4a09a` | **TAKE**, once the lane's full run is clean and the owner says yes. Must land together with ROW-533-534. Replaces `9aa5daa35d36…`. Hosting only **Full run clean** on tree `1ca38f591f7c`: 22,687 tests, 0 failed, 2 skipped; emulator 710 of 710 (the lane's report). Only the owner's yes is left |
-| ROW-549, second cut `03e062de413d…`, marking of an absolute value over a number | **TAKE**, once the lane's full run is clean. Same code as `c9da5983f479…`, one test more. Needs a Functions deploy, with or before Hosting |
-| ROW-554 `363033d4161d…`, fractions in the polynomial workshop's lists | **TAKE**, once the lane's full run is clean. Needs a Functions deploy, with or before Hosting |
-| ROW-555, third cut `954ac47963a4…`, fractions in three more list boxes | **TAKE**, once the lane's full run is clean. Replaces `bba1e1a63585…`. Needs a Functions deploy, with or before Hosting |
+| ROW-549, second cut `03e062de413d…`, marking of an absolute value over a number | **TAKE**, final: **full run clean** on tree `0138ecbd79cb`. Same code as `c9da5983f479…`, one test more. Needs a Functions deploy, with or before Hosting |
+| ROW-554 `363033d4161d…`, fractions in the polynomial workshop's lists | **TAKE**, final: **full run clean** on tree `0138ecbd79cb`. Needs a Functions deploy, with or before Hosting |
+| ROW-555, third cut `954ac47963a4…`, fractions in three more list boxes | **TAKE**, final: **full run clean** on tree `0138ecbd79cb`. Replaces `bba1e1a63585…`. Needs a Functions deploy, with or before Hosting |
 | 954-MEND `81f841487896…`, the teacher-screen check on #954 | **TAKE.** The check is not weaker. #954's head `d7198e8d83ab` has exactly this tree |
 | ROW-BRIDGE-SMALL-VALUES, second cut `038f3d21efdc…`, small answers in the exponent and logarithm tool | **TAKE**, once the lane's full run is clean (the lane reports the owner chose option A on one-digit roundings). Replaces `14aeb2f39c43…`. Needs a Functions deploy, with or before Hosting |
 | ROW-SEQUENCE-SMALL-VALUES `1c3c5cbe3dd6…`, the same rule in the Sequence Explorer | **TAKE**, on the same condition, after the bridge. Functions with or before Hosting |
-| ROW-556, second cut `a499653ec383…`, every tool's number box takes a fraction | **TAKE**, once the lane's full run is clean. Replaces `b9c07f97e65c…`. Functions with or before Hosting |
+| ROW-556, recut `1983d2f0f7fa…`, every tool's number box takes a fraction | **TAKE**, once the lane's full run is clean. Same code and tests as `a499653ec383…`. Functions with or before Hosting |
 | HONORS-CHECKS-ON-A-PHONE `b6160d809124…`, two browser checks on #954 | **TAKE.** Not weaker |
 | PRECALCULUS-F5-PIECEWISE `be5370a07b51…`, step and piecewise graphs | **TAKE**, switch `NEW_COURSES` off |
 | PRECALCULUS-F4-WAVES `1bc180aabe42…`, sine and cosine graphs | **TAKE**, switch `NEW_COURSES` off; the lane's full run is clean |
@@ -214,6 +214,14 @@ Raised only; none of these holds a patch unless its row says so.
 - **Planted faults:** 12. 8 red. 4 green: two are harmless or change nothing, one lets a power be written twice (`\sin^2(x)^3`), and one lets the stand-in letter clash with a letter already in the answer. The patch is right on both; no test holds it.
 - Raised, still refused as today: `\ln\frac32` for ln(3/2), `\sin 30^\circ` for sin(30°), the point `(\sin x,\cos x)`, and `x\ln x` for ln(x)x.
 - Raised, already so on main: `\ln3x` is marked right for ln(3)x, and `\ln(2)3` for ln(23).
+
+## Rows 533 to 556 on the join with #928: rebuilt
+
+- **All trees are as the lane states:** #954's join on main with #928 `91a552ff0ea1`, then `50a18e5433fa`, `b4311a41ce45`, `9f7ce8b5dbf0`, `95d41c4af805`, `0138ecbd79cb`, `ff5e51244836`. 533-534, 546, 549, 554 and 555 are the files I read; the lane's full run on `0138ecbd79cb` is clean, so those verdicts are final.
+- **ROW-556, recut `1983d2f0f7fa…`:** compared line by line with `a499653ec383…`. Only three ledger records differ, now added to files main already has. No code or test line changed. **The verdict stands**, final once its full run is clean. On the whole stack: 2,063 of 2,063 nearby tests, lint 0, ledger 0, build 0.
+- **With rows 40 and 573 on top:** two places clash, `answerEquivalence.mjs` and its ledger record. In the code keep both sides: `sameAbsoluteValues`, then `numbersOfPowers`. Joined so, 2,282 of 2,282 nearby tests pass and cases that need both are marked right. The ledger record needs the lane's own recut.
+- **First load, measured on that join:** a student's Home is 709,597 bytes and the limit is 709,627. **30 bytes are left**, before BLANK-SUBMIT's 1.6 KB. HOME-WITHOUT-GRADERS, or another saving, has to land before the last of these.
+- **Not run by me:** the full suite, the emulator, the browser jobs. The lane says no browser job was run on `0138ecbd79cb` either.
 
 ## GRADER-NEGATIVE-IN-BRACKETS (sha256 `b07a39ace061…`, on row 573, tree `b76a71e1b972`): DO NOT TAKE as cut
 
