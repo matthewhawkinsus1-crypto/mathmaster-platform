@@ -2,6 +2,25 @@
 
 Newest first.
 
+## 2026-12-24, 14:52 UTC: STOPPED, on the lead's word
+
+**`APPROVED-ELEVEN-AFTER-954` (`c18d77790cea`): DO NOT LAND. Set A carries nine.**
+
+**The lead, 14:52 UTC, in short:** both findings are posted for the integrator (the lead's board, `56629514f`). The eleven are off the ready rows; only EDITOR-TWO-TOGETHER (rows 547 and 342) is to be cut, once, on the firm base. Set A's pacing sentences the lead read in the file itself. The patch for them is not ordered from this lane: it is the other side's file, and the lead offered the three phrases on top of set A if the integrator asks. Stop here.
+
+**What waits, and for what**
+
+| What | Waits for |
+| --- | --- |
+| EDITOR-TWO-TOGETHER (rows 547, 342; approved) | The firm base: main after set A with #993, tree `62ee00308b54` |
+| PACING-THREE-PHRASES (row 156; approved) | The integrator's word on set A's pacing lines |
+| O69, O70, O71 (rows 16, 21, 29 of the coordinator's walk) | The owner; then the firm base and one full suite. Audit one has still to read row 21's new cut `51556cd2e3db` |
+| Rows 170 and 548 (O45), row 432's Library part, the pasted question pair, the exit ticket put back, the Library opening its lesson | The owner; then one cut on the firm base |
+| Row 53 in the question editor | O3 |
+| Row 393, the upgrade | The integrator by file, then the owner, then a server release |
+
+Nothing is running and nothing is being built.
+
 ## 2026-12-24, 14:51 UTC: polish set A already carries nine of my eleven, with the wrong pacing words; the new working rules
 
 **The lead, 14:46 and 14:50 UTC, in short (the owner's direction, on the decisions page and `docs/handoffs/priority-list.md`):** (1) polish goes to the new teacher view and the new student view; a fault only on a screen they replace is written down and left, unless it is wrong marking, lost work or a privacy fault. (2) One owner per row: check the polish walk page and the open pull requests first. (3) One lane builds the next base; the others only check that their cuts apply. (4) No cut for a base the integrator has not called firm; the firm base is main after polish set A with #993, tree `62ee00308b54`. (5) No full run for work not on the priority list. (6) Before building anything new, a claim to the lead: what, which line of the list, which files; wait until it is posted. (7) A lane with nothing on lines 1 to 3 stops and says so. On a main move: only the cheap check, only for audited patches that wait.
@@ -36,7 +55,7 @@ Newest first.
 
 **The lead, 13:22 UTC, in short:** with `--only`, a name that matches no job runs nothing and still exits 0. Check that the number of jobs that ran is the number asked for, and say it. Known chance reds on main alone: `secureExamNavigation.mjs` "the record keeps the points beside the answers", about 1 in 10, and `afterLastMiss.mjs`. **Checked here:** every browser log of mine says how many jobs it ran, and none is empty.
 
-## 2026-12-24, 13:08 UTC: the approved eleven are run in full, all green
+## 2026-12-24, 13:08 UTC: the approved eleven are run in full, all green (withdrawn at 14:52 UTC: do not land)
 
 **`APPROVED-ELEVEN-AFTER-954.patch`,** sha256 `c18d77790ceae89e301ea3fdeded139cdf9908bfcadffa34510ad7661a481849`, on main `45f9341d7e24` (green in its own CI, read by the lead), tree `efe09ce41900`. Audit two: CONFIRMED, TAKE. The owner's yes: polish group 3 of 23 December for rows 32, 28, 12 (part), 44, 340, 392 and 156 (its three phrases); Q347 and Q356 item 11 for rows 547 and 342.
 
@@ -90,7 +109,7 @@ Newest first.
 
 **The lead, 11:18 UTC, in short:** #954 merged; main is `45f9341d7e24` (tree `91a552ff0ea1`), its CI not finished then. Try each patch there; say in one message which keep their hash and which need a new cut. Runs under way stay; one not started goes once on the new main; a new cut goes back to its audit. The lanes that waited for #954, this one among them, cut now.
 
-**The form to land: `APPROVED-ELEVEN-AFTER-954.patch`,** sha256 `c18d77790ceae89e301ea3fdeded139cdf9908bfcadffa34510ad7661a481849`, base `45f9341d7e24`, tree `efe09ce41900`. Plain `git am`; ledger 0 and the ledger-order test 14 of 14 after each part. The trees are those of the trial of 10:10 UTC: #954 landed as it was tried. Its 1,093 product, test and note lines are those of the ten `8580a06b29d2` and PACING-THREE-PHRASES `2bce98107427`, in order; only shared ledger records are joined. No function, rule or index changes.
+**(Withdrawn at 14:52 UTC: do not land, set A carries nine.) The form to land: `APPROVED-ELEVEN-AFTER-954.patch`,** sha256 `c18d77790ceae89e301ea3fdeded139cdf9908bfcadffa34510ad7661a481849`, base `45f9341d7e24`, tree `efe09ce41900`. Plain `git am`; ledger 0 and the ledger-order test 14 of 14 after each part. The trees are those of the trial of 10:10 UTC: #954 landed as it was tried. Its 1,093 product, test and note lines are those of the ten `8580a06b29d2` and PACING-THREE-PHRASES `2bce98107427`, in order; only shared ledger records are joined. No function, rule or index changes.
 
 **To leave row 156 off: stop after commit 20 of 22** ("Switch ledger: The question editor counts its questions the way a teacher does"), tree `4082bc3c39da`. The last two commits are PACING-THREE-PHRASES.
 
