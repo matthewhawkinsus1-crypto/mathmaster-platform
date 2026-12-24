@@ -10,7 +10,7 @@ A `2f34fc6f…`, B and Bell Schedule on main `498674247c56`, tree `193c4b3c4707`
 
 - **498 platform test files near what they change:** 4,909 of 4,909, 0 skipped. This is not the full suite; the lane's, on this exact tree, is still owed.
 - **Browser,** CI's text fonts and the math fonts, all exit 0: the closed verdict 142 of 142, dark 8.89 to 1 and readable; Bell Schedule at its seven sizes and themes; submit and finish 51 (61 before, with the student patches on, which add five checks at each of two sizes); main's new calculator keypad check 96; feedback 154.
-- **Which view:** Bell Schedule was seen in the classic teacher view only. The new teacher view was not checked here.
+- **Which view:** I saw Bell Schedule in the classic teacher view only. In the new view, as the lane reports: the same fault on main, cured by the patch, but the time boxes are 37 pixels high there, not 44, because that view's own style rule is stronger. It reports the lead's ruling: leave it, no new cut.
 
 ### What the owner's yes now covers, 2026-12-24, 01:30 UTC
 
