@@ -2,6 +2,27 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## 24 December 2026, 11:57 UTC: sign-in and first-hour patches, and the solver set, on main 45f9341d7e24: CONFIRMED
+
+Rebuilt from scratch in each lane's order; every tree is the lane's. The new cuts differ from the ones I took only in the ledger records' place. What each waited for, it still waits for.
+
+**`claude/lane-review-teacher-first-hour`,** stacked in this order. Ledger 0 on each step and for all eleven against main; order test and own tests pass at each step.
+
+| | Patch | Tree after it |
+| --- | --- | --- |
+| Sign-in 1 to 4, same files | `21b79b2b11f3`, `4f27de66ba39`, `7e5fa3c950f3`, `81031426f5a4` | `3599d54216dc`, `d14a61355bc3`, `58f6d455b320`, `20e459ace73f` |
+| Sign-in 5, password reset with no connection | `0045a5f2842e` (was `768b568bc2a4`) | `1490c8580e0b` |
+| Sign-in 6, storage refused | `5f79e425c911` (was `cc5e9a377d01`) | `743caeb05dbd` |
+| Grades caught up | `0f8c9f815801` (was `6882617213ae`) | `a40bb84a0652` |
+| Bell schedule's save words, same file | `908cc0bfa406` | `c2ca54aaee50` |
+| Step keeps the cursor | `e39ca50aab0a` (was `25fb05b67975`) | `b4c72ede578b` |
+| Assign to a class, same file | `46646fc0082f` | `7f1b75d06e28` |
+| Open administration, form f | `a765a6d9799e` (was `984893a4865c`) | `d77b89fcf3af` |
+
+**`claude/lane-solver-anywhere-design`** at `d8afd1dd9`, `restack-45f9341d`: two new cuts, `SOLVER-SUPPORT-5C-BUTTON` `214bb89110b6` (was `1917594013c6`) and `5D-STUDENT-LESSON` `422182334d22` (was `88fc633ec708`). The other eleven and the alternative are the same files. Last tree `fd582116cbdd`, alternative `e77dabc30a7a`. Ledger 0 at each step. #954 gave the closed section a name in `assignmentWorkspaceView.jsx`; its condition is the one that stood there, word for word, so the solver's button meets a closed section as before.
+
+**Not run on this main:** the browser, first load, the full suite, the emulator suites.
+
 ## 24 December 2026, 11:49 UTC: three drafts from the coordinator's walk (O66, O67, O68), and eight more new cuts CONFIRMED
 
 ### The three drafts
