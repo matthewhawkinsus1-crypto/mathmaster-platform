@@ -30,17 +30,17 @@ Raised only; none of these holds a patch unless its row says so.
 | Grades → Details, each question's card | "Question 1 · freeResponse · Grade ×1" | The program's own name for a kind of question | Every teacher who opens Details |
 | Lesson review, closed with Escape after Save | The keyboard is left on nothing and starts from the top of the page. Same before and after patch W | The place is lost | A teacher who works by keyboard |
 
-## Accessibility: a class chosen while a page opens (F23, both views): the program is right; one new test needs a mend
+## Accessibility: a class chosen while a page opens (F23, both views): TAKE, with the owner's yes
 
-`slice-patches/after-group-3/A11Y-GROUP-1-FIX-NEW-VIEW-SCREENS.patch`, sha256 `7ca65322cee2`, on main `45f9341d7` (tree `91a552ff0ea1`), giving tree `c10abcecdd1f`. It replaces `ac8ee0d23220`, which missed the Gradebook. **TAKE WITH CHANGES.**
+`slice-patches/after-group-3/A11Y-GROUP-1-FIX-NEW-VIEW-SCREENS.patch`, sha256 `5a9ea08d3ae4`, on main `45f9341d7` (tree `91a552ff0ea1`), giving tree `cae8af81a327`. It replaces `ac8ee0d23220`, which missed the Gradebook, `7ca65322cee2`, whose new test failed by chance, and `9e459ccb4226`, one line of test earlier. **TAKE.**
 
-Two lines of program. The class a teacher picks on a page now goes to the page that is still opening: from Points & passes, Class grid and Attendance in the new view, and from the Gradebook's "Which class?" in both views. So **today's view changes too**, and the ledger row says so.
+Two lines of program. The class a teacher picks on a page now goes to the page that is still opening: from Points & passes, Class grid and Attendance in the new view, and from the Gradebook's "Which class?" in both views. So **today's view changes too**, and the ledger row says so. The program is the same as in `7ca65322cee2`.
 
-**Owed: the test F23-gradebook-today fails by chance.** It failed in 3 of my first 5 runs of it, with the program right (this page first said 4 of 6, which counted a run with a planted fault). It looks for a group named "Classes", and part of a name is enough, so it can stop waiting while Home is still on the page; it then holds back code the Gradebook itself still needs, and "Which class?" never comes. Looking inside the "Which class?" region, by the group's exact name, passed 8 of 8 here, and still failed 2 of 2 without the program's line. `chosenInGradebook` serves both new cases; the new view's passed every time.
+**The test is mended.** F23-gradebook-today had failed in 3 of my first 5 runs with the program right. It now looks inside "Which class?" by the exact name, and all three cases hold back only the TEAMS page, from before the first page opens.
 
 **It needs the owner's yes,** with today's view named in the question. Leaving the student list alone (`TeacherWorkspace.jsx:1351`) is right: it sets a class only when a student's record is opened.
 
-**Ran:** sha256 and tree match; ledger, lint, build, first load and colors exit 0; the other 11 F23 cases pass; the two views compared, 96 journeys, no finding. **Not run:** the full platform suite, which the lane is running with W on top.
+**Ran on this cut:** sha256 and tree match; ledger and lint exit 0; the three cases together, 8 runs of 8 pass; with the program's lines taken out, all three fail. **On `9e459ccb4226`:** all 27 accessibility cases pass. **On `7ca65322cee2`, the same program:** build, first load and colors exit 0; the two views compared, 96 journeys, no finding. **Not run by me:** the full platform suite, which the lane runs with W on top.
 
 ## Polish set A, cut for the main it lands on: TAKE, and sets A and B, 8, 9 and W pass a full run together
 
