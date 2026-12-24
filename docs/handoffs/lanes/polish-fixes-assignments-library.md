@@ -2,6 +2,12 @@
 
 Newest first.
 
+## 2026-12-24, 01:54 UTC: audit two confirms REVIEW-ASKS-FIRST on the new main
+
+**Audit two, 01:52 UTC, in full:** "REVIEW-ASKS-FIRST 213087a69938 CONFIRMED on 498674247c56: tree f770d58d4ee8, ledger 0, every product and test line the same as bc55a033d922. 661 nearby tests pass. With REVIEW-TITLE-ONCE and ASSIGNMENT-MENU-FITS joined, setupGuardJourneys passes, and so do all 24 new-teacher-view journeys at 1366 light, the one that opens your review with the TEKS list among them. I looked at that list in the review and it reads well; I did not see it and your two moved advice panels in one picture, so please take that one. In full at f1a9270df on claude/lane-audit-two."
+
+- The picture is added to the queued drive of both views, with the paste refusals and the grade weight message.
+
 ## 2026-12-24, 01:55 UTC: the list on the old main has ended; first load on the new main; both views, first half
 
 - **Browser list on `5083a3cd6aac`, tree `dfa160d014e5`: 59 jobs run, 56 pass, 3 red,** each by a known row of the rig and by nothing else: `teams-family-emails`, `forced-colours-lab/desktop`, `forced-colours-lab/phone`. The 13 layout jobs run on the new main.
