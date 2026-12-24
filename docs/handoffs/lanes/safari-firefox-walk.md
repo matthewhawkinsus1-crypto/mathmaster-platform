@@ -2,6 +2,16 @@
 
 Branch `claude/lane-safari-firefox-walk`. Base: `main` `5f52032`. Newest first. Findings only. Local build and emulators only, made-up people only.
 
+## 2026-12-24, 11:03 UTC: the walk is mended for today's `main`
+
+`walk.mjs` now uses `main`'s own made-up lessons where the demo school's files are not there. On `main` `96734c77e0d3`, as it is:
+
+- **63 of 63 school steps work, at each of the three sizes, in Chromium and in Firefox 155.** No step works in one only. The teacher part ran a second time, after its last mend; the rest is one run. Sign-in as before: 6 of 8 in both, the same two.
+- **The checkout it was written for still works:** 64 of 64 at each size, in Chromium; the last mend, which touches only `main`'s branch of one step, came after that run.
+- **What "assign, to the end" proves on `main` is less:** that school's Library lesson has no course, so the step ends at the app's own message, not at an assigned lesson. The three planes in 3D are not walked on `main` either; its school has no such lesson.
+- **The held certification patch is audited: audit three says take.** It ran all 26 tools on 8 devices with it, every one exit 0. Its one remark, not a condition: when only the order of the values changed, "the same values in another order" would be clearer than "gone nothing; new nothing".
+- **One more polish note,** the last row: messages over the menu on a phone.
+
 ## 2026-12-24, 10:42 UTC: a held test-only patch: the certification says which field changed
 
 `slice-patches/HELD-certify-names-the-changed-fields.patch`, for the lanes lead and audit three. Not audited yet, not for landing before both say so.
@@ -407,3 +417,4 @@ Log: `safari-firefox-walk/rig/proof-requests.jsonl`. Picture: `safari-firefox-wa
 | A lesson on a phone, 360 wide (and 390 wide in Firefox 155 here): a question whose task text takes four lines | The second row of Language Tools is cut through the middle: only the top half of "Read a part" shows at the edge of the task band. The band does scroll, but nothing says so. Seen in Chromium at 360 and in Firefox at 360 and 390. Picture: `pictures/phone-read-a-part-cut.png` | yes | student | the band's limit of a quarter of the screen, `src/components/student/MathToolMobileLayout.css:276`, still so on `df50a21a8c9c`; the screen itself was seen on `5f52032`, whose demo school has that lesson | demo school, 3×3 Systems: Planes & Elimination, Classwork Q1 |
 | A lesson on a phone, 390 wide: a short task with a fraction in it | The bottom of the fraction touches the "Vocabulary" button under it. Seen in Chromium and Firefox 155, on `df50a21a8c9c`. Picture: `pictures/phone-fraction-touches-button.png` | no | student | not looked up | the lesson with "Write 6/8 in lowest terms", Classwork Q1 |
 | New student view, Assignments, open one, at 1024x768 | In the Sections table "Classwork" breaks in the middle of the word, "Classwo / rk", and "Warm-Up" takes two lines. Whole at 1366. Seen in Chromium and Firefox 155 on `96734c77e0d3`. Picture: `pictures/new-student-view-classwork-broken.png` | yes | student, visitor; not students today, the view is off | `src/components/student/next/studentNextScreens.css:80` lets a title break anywhere; read, not proved | Systems of Equations — Lesson 3, student Oakley Garza |
+| Classic teacher view on a phone, 390x844: Library, Assign to class, Save Dates on a lesson the app cannot open | Two messages fill the top of the screen and lie over the menu, so no other screen can be opened until they go, about 10 seconds, or are closed one by one. Both have a close button. Chromium and Firefox 155, `96734c77e0d3`. Picture: `pictures/phone-messages-over-menu.png` | no | teacher | the message stack, `src/ui/Toast.jsx`; the same stack as the first note | main's made-up school, Quadratics — Lesson 1 |
