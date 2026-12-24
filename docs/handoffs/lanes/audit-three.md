@@ -2,6 +2,43 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## 24 December 2026, 05:49 UTC: the rig's alarm, both patches: TAKE, together
+
+**Covers:** `claude/lane-safari-firefox-walk` at `88be9c1ac704`, `docs/handoffs/lanes/safari-firefox-walk/`. Lane tooling only: nothing here is on main or in the app. Both patches read in full.
+
+| Patch | sha256 | Tree I rebuilt |
+| --- | --- | --- |
+| `alarm-NOT-IN-USE.patch` | `2f96d59deb0a` | `30d733686b73` |
+| `alarm-gaps-NOT-IN-USE.patch`, on the first | `c6bf7207b587` | `f5a111dfb233` |
+
+**Verdict: TAKE, both or neither.** The first alone leaves both gaps open. Nothing goes in before the lanes lead's word.
+
+**What I ran, all in Chromium, all sealed in, with nothing outside ever answering**
+- `alarm.sh`: 45 ok with the first patch, 50 ok with both. No FAIL, exit 0.
+- The rig's own proof (`start.sh`, then `prove.mjs`) with both patches in the block, on main `60a4f37aa616`: every line ok, "proved", exit 0, no alarm in any log.
+- About 25 escapes of my own, against a counting server.
+
+**My escapes**
+- **Shared worker gap: closed.** It got out on today's rig and with the first patch alone. With both it is refused, in the page and in two kinds of fresh frame, with a log row. In a new empty window it is refused with no log row.
+- **Web socket gap: closed.** A driver that lets a socket through to an outside server now rings. It did not before.
+- **An ordinary request that a driver sends on to an outside address: rings.**
+- **Two false alarms of today's rig are gone:** a recorded answer replayed, and an answer the driver made up itself.
+- **One false alarm remains, on the safe side:** a real local answer handed on under an outside address. No driver on main does that.
+- **An outside request that is let on and never answered leaves with no alarm.** The alarm is about answers. If the page closes just as the answer lands, it is sometimes heard and sometimes not. Today's rig is no better, and the sealed network still stops both.
+- **Two other ways round remain, and both are in today's rig too.** I tried a small cure: it catches both, and `alarm.sh` still gives 50 ok. They went to the lanes lead by message. They are a follow-up, not a reason to wait. The app and main's drivers use neither.
+
+**Would a check of main start failing? None that I found.**
+- By reading: main's drivers hand back made-up answers in four places, and each is made by the driver. None uses the patterns the new alarm can ring on. Read again on main `d8eef90ed5ac`: the same four.
+- By running, with both patches, through the shared runner on main `60a4f37aa616`: 5 of 5 jobs pass, 21 commands, every one exit 0, no alarm. They are the Live Challenge browser job and the journeys `teacher`, `teams-family-emails`, `app-urls` and `teacher-new-view`.
+- `teams-family-emails` was a known local red on this rig. It now passes.
+
+**To do when it goes in, none of it blocking**
+- `README.md` line 159 and the `teams-family-emails` row of `KNOWN-LOCAL-RESULTS.md` will be out of date.
+- `drivers.mjs` does not look for the alarm's line; `ci-node` does, and turns that run's exit 0 into 9.
+- The alarm primes itself on a browser's first context. One opened as a persistent context first would not be primed, and its first stand-in would ring falsely. No driver on main opens one.
+
+**Not run by me:** Firefox (this container has none, so 43 and 48 there are the lane's word), and the other main jobs, about 87.
+
 ## 24 December 2026, 05:31 UTC: the projector's whole letters after the Live Challenge landing, two cuts: CONFIRMED
 
 **Covers:** `claude/lane-polish-top-twenty`, `slice-patches/polish-top-twenty/after-live-challenge/`. Rebuilt from scratch: #967 at `bbf6e5a73bca` (on main `60a4f37aa616`), `LC-LANDING-4-DEMO-2-TO-9` `633208420369`, tree `76a173d393dd`. Every tree is the lane's.
