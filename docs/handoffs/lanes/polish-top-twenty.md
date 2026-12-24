@@ -2,6 +2,32 @@
 
 Newest first. Rows are numbered as on the polish walk (`docs/handoffs/lanes/polish-walk.md` on `claude/lane-polish-walk`). Base: main `5f52032a5`. Made-up people only, in the in-memory test school on main and on single screens drawn from made-up data (not the demo school, which is not on main); nothing from production was read or written.
 
+## 2026-12-24, 03:40 UTC: row 162's new cut, and the last browser group is done
+
+**Row 162, `third-set/math-tools-opens-on-its-list`, second form of today:** sha256 `a5ed6c6f96183dcf606b2fd3e753db1cebacf204945082b1d8ae85e1e2f1ea59` (was `adde2fbbddea`), base main `60a4f37aa616`, tree after `57a73cc9bc56da4079bf93a22d1f2a090f623485`. **It needs the integrator's word on one line of its check, audit three's word, and the owner's answer.**
+
+What differs from the last cut: one line of `tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs`, and a passage of the patch's note that says "This changes a check added by #926, because row 162 changes what it waited for", with the old and new line. The screen is the same.
+
+| Journey `switchOpen`, at 1366 and 390, light and dark | Exit |
+| --- | --- |
+| The cut as it is | 0 (4 of 4) |
+| Break: a tool left open after the switch | 1 (4 red) |
+| Break: a tool left open, and the list's sentence shown as well | 1 (4 red) |
+| Break: the list's sentence missing, in both views | 1 (4 red, at the new view's step) |
+| Break: the list's sentence missing in the classic view only | 1 (4 red, at the changed line) |
+| Break: the other view's words staying after a switch | 1 (4 red, at Conduct, the first screen) |
+| Main's own line on the patched screen | 1 (4 red) |
+| The changed line on main's screen | 1 (4 red) |
+
+Ledger exit 0; `switchLedger.test.mjs` with the platform tests that name the screen or the driver: 213 of 213.
+
+**The 24 browser jobs on `498674247c56`** (stack tree `7fc1e433a66d`): 19 exit 0. Five red:
+
+- `teacher-new-view`: row 162, above.
+- `forced-colours/desktop`, `/phone`, `forced-colours-lab/desktop`, `/phone`: the rig's own known row in each and nothing else: `forcedColorsSelfTest.mjs`, one case, "math-fixed-colour light found nothing". The certification itself, `forcedColorsCertification.mjs`, is exit 0 in all four, and main's CI passed the four jobs on this commit. No patch touches the colour of formulas.
+
+**RUNNING since 03:35 on main `60a4f37aa616`, whole stack with the new cut, tree `ee1ba43b05ec`:** the full suite, alone. After it: `teacher-new-view` whole, and the jobs that open the screens of rows 471 and 473.
+
 ## 2026-12-24, 02:55 UTC: one real red, and it is row 162's
 
 **`student-teacher-journeys/teacher-new-view`: exit 1 with the stack** on main `498674247c56` (tree `7fc1e433a66d`, rig `5b720c821`, CI's fonts). **On main alone it is green** (main's own CI, run 51477178190, read here). The job is new on main since #926.
@@ -9,7 +35,7 @@ Newest first. Rows are numbered as on the polish walk (`docs/handoffs/lanes/poli
 - `newTeacherViewParityJourneys.mjs`: 92 journeys pass, 4 findings, all one thing: `switchOpen`, at 1366 and 390, light and dark: "Math Tools, switched to classic: the other view's words stay". `plainDistrictWalk.mjs`: exit 0.
 - **Why:** the journey leaves Math Tools open, goes back to the classic view, and waits for a tool to have opened by itself (`.mm-tools-lab-tool`). Row 162 makes the classic view open on the list, as the new view does. So the check asks for the very thing the owner's yes to row 162 changes. It is not a chance red, and no other patch is in it.
 - When this was written nothing was edited. The one line (line 118, the classic half): from waiting for `.mm-tools-lab-tool` to waiting for "Choose a tool from the list to try it.", as the new half does. The other way is to leave the classic view's opening alone, and row 162 is then only the fold.
-- **The lead's ruling, 02:53 UTC: the one line is changed,** made at least as strict, with breaks shown red, a plain sentence in the patch's note, and audit three on the new cut. **Row 162 needs the integrator's word on one line of its check** (the file came with #926), and the owner's answer. Until then it is not ready. The new cut is made and is being tested; its hash follows here.
+- **The lead's ruling, 02:53 UTC: the one line is changed,** made at least as strict, with breaks shown red, a plain sentence in the patch's note, and audit three on the new cut. **Row 162 needs the integrator's word on one line of its check** (the file came with #926), and the owner's answer. Until then it is not ready. The new cut: section above.
 
 **The ledger order of the cuts of today:** `tests/platform/switchLedger.test.mjs` on the tree after each of rows 162, 321 and 471, and on both whole stacks: 14 of 14, five times.
 

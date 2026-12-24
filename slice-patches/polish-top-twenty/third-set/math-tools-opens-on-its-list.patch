@@ -1,9 +1,9 @@
 diff --git a/docs/plans/switch-ledger/notes/polish-top-twenty-math-tools-opens-on-its-list.md b/docs/plans/switch-ledger/notes/polish-top-twenty-math-tools-opens-on-its-list.md
 new file mode 100644
-index 000000000..41c7d870d
+index 000000000..66504f3e9
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/polish-top-twenty-math-tools-opens-on-its-list.md
-@@ -0,0 +1,14 @@
+@@ -0,0 +1,21 @@
 +# Math Tools Lab opens on its list (lane: polish top twenty)
 +
 +Box **a**, a visible change with no switch. **Waits for the owner's yes.** From row 162.
@@ -18,6 +18,13 @@ index 000000000..41c7d870d
 +| "Capability Contract" (program code) and "Attempt Event Preview" in view | Both under "Technical details", closed |
 +
 +**What does not change:** Every tool, its sample question, and who can open the page. The new teacher view already opens on the list (on main since #926); this does it in the usual view too. The accessibility certification met the Transformations Lab only because it opened itself; its driver now chooses it, so no tool loses its check. The folded words are no longer in view for that check. **The owner's other choice (form B), not built:** show this tab only to the platform administrator; that needs `src/TeacherSidebar.jsx` and `src/app/teacher/TeacherWorkspace.jsx`.
++
++**This changes a check added by #926, because row 162 changes what it waited for.** `tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs`, journey `switchOpen`, one line: what the classic view must show when Math Tools is left open through a switch of view.
++
++| | The check waits for |
++| --- | --- |
++| Before | `page.locator('.mm-tools-lab-tool').waitFor({ state: 'attached' })`: a tool has opened by itself |
++| Now | "Choose a tool from the list to try it." is in view, and `.mm-tools-lab-tool` is `detached`: the list, and no tool open |
 diff --git a/docs/plans/switch-ledger/src/dev/MathToolsLab.jsx.json b/docs/plans/switch-ledger/src/dev/MathToolsLab.jsx.json
 index 85c5daaf5..488495cf0 100644
 --- a/docs/plans/switch-ledger/src/dev/MathToolsLab.jsx.json
@@ -106,6 +113,19 @@ index 538b7d9b8..22a27ed71 100644
  };
  
  // THE MATH TOOLS LAB'S OTHER TOOLS (student-keyboard-ci). The scene above audits the Lab with its first tool, the
+diff --git a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
+index ae5e6686d..f5875ec8d 100644
+--- a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
++++ b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
+@@ -115,7 +115,7 @@ const JOURNEYS = [
+       ['grading', 'Readiness', () => heading('Readiness'), () => heading('Class analytics & readiness')],
+       ['grading', 'Mastery', () => page.getByText(/\d+ TEKS$/).first().waitFor({ timeout: WAIT }), () => page.getByText('Active Texas course registry').waitFor({ timeout: WAIT })],
+       ['setup', 'Accounts', () => heading('Accounts'), () => heading('Student Access')],
+-      ['setup', 'Math Tools', () => page.getByText('Choose a tool from the list to try it.').waitFor({ timeout: WAIT }), () => page.locator('.mm-tools-lab-tool').waitFor({ state: 'attached', timeout: WAIT })],
++      ['setup', 'Math Tools', () => page.getByText('Choose a tool from the list to try it.').waitFor({ timeout: WAIT }), () => Promise.all([page.getByText('Choose a tool from the list to try it.').waitFor({ timeout: WAIT }), page.locator('.mm-tools-lab-tool').waitFor({ state: 'detached', timeout: WAIT })])],
+     ]) {
+       const step = (view, run) => run().catch(() => { throw new Error(`${name}, ${view}: the other view's words stay`); });
+       await place(page, id);
 diff --git a/tests/browser/workViewOpenerCover.mjs b/tests/browser/workViewOpenerCover.mjs
 index 8b453aeaa..8f612d703 100644
 --- a/tests/browser/workViewOpenerCover.mjs
