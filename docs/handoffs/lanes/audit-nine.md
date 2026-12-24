@@ -28,25 +28,30 @@ Raised only; none of these holds a patch unless its row says so.
 | Classic Home, "Live classroom ready" | "Home is using the lightweight live roster so it does not keep every student's historical grade record in memory" | It describes how the page is built | Every teacher on Classic |
 | Lesson review, closed with Escape after Save | The keyboard is left on nothing and starts from the top of the page. Same before and after patch W | The place is lost | A teacher who works by keyboard |
 
-## The polish sets, cut on top of #928: TAKE WITH CHANGES, one word owed in file 2
+## The polish sets on top of #928, second cut: one line owed in file 1
 
-Folder `slice-patches/after-928/`, on tree `445bad634391` (main `df50a21a8c9c` with #928). These replace the cuts in the next section if #928 lands first.
+Folder `slice-patches/after-928/` at `453c9027c`, on tree `445bad634391` (main `df50a21a8c9c` with #928). These replace the first cut there and the older cuts in the next section.
 
 | File | sha256 | Tree after it | Verdict |
 | --- | --- | --- | --- |
-| `1-THE-TWELVE` | `fe95fb4f24b3` | `fb5f0b723512` | TAKE, once a full run ends clean. Its joins are ledger records only |
-| `2-THE-LATER-SET` | `80bf209bdc59` | `e8e6afb80daa` | TAKE WITH CHANGES, below. The lane reports the owner's yes for file 20 (Q441) |
-| `3-PATH-CLAIMS-NO-RECENT-WORK` | `5b63178266c7` | `cc5045b7f85a` | TAKE; the merge waits for the owner's yes |
+| `1-THE-TWELVE` | `020ef78f1da6` | `8ca65835cfde` | TAKE WITH CHANGES, below |
+| `2-THE-LATER-SET` | `fce171b7d88e` | `e0d8ccae1541` | TAKE, once a full run ends clean. The lane reports the owner's yes for file 20 (Q441) |
+| `3-PATH-CLAIMS-NO-RECENT-WORK` | `c5d469684185` | `70a8f47d4f72` | TAKE; the merge waits for the owner's yes |
+| `4-NOT-REACHED-IS-NOT-REVIEW`, new | `4172ae4c73cd` | `0007d11f4a0c` | TAKE; the merge waits for the owner's yes |
 
-**Owed, file 2:** `gradebookTableJourneys.mjs` fails with #928 in, every time. The screen is right. #928 made each student's name a row heading, and the check takes every heading in the table for a column head. Reading only `thead th` mends it; with that change it passes here. CI runs this check, so it would go red.
+**Owed, file 1:** `demoPathNamedJourneys.mjs` fails with #928 in, every time. The app is right. #928 keeps the screen before in place until the new one is ready, so the check presses "Students" in the side navigation before the demo is there. Taking the button from the demo's own navigation mends it; with that change it passes here.
 
-**The four product joins are right.** I merged the four files myself, word by word. `gradebookTabView.jsx`, the one with long lines changed on both sides, comes out the same as the lane's. The other three differ only where the lane says. #928's edits to the sign-in screen, the gradebook and its assignment bar are word for word its own.
+**Since the first cut** two lines changed, both in browser checks: `gradebookTableJourneys.mjs`, which I had asked for, and `publishedComesFirstJourneys.mjs`, which the lane found. Both pass here now.
 
-**Ran:** ledger exit 0 on each file; no workflow job lost. On the last tree: lint, build, first load and five plain checks exit 0; 574 changed tests pass; #928's accessibility check passes 24 of 24.
+**The four product joins with #928 are right.** I merged the four files myself, word by word. `gradebookTabView.jsx`, the one with long lines changed on both sides, comes out the same as the lane's. The other three differ only where the lane says.
 
-**Still running here:** the sets' changed teacher browser checks on the last tree, to find any other check that #928 breaks. **Not run by me:** the full platform suite on these trees.
+**File 4.** My Math Path called a skill "Review" even when the class had not come to it. It now reads "Extra practice" on the week's card, at the head of the practice, on its last page, and on the student's profile. Which skills are chosen, their order and grades do not change, and nothing on the server does. **Faults of mine:** five, all caught by its tests or its browser check. **Raised, not owed:** `clearWeeklyAlternative` puts a swapped skill back but keeps the swapped-in label. The app does not use it that way today.
 
-## The polish sets, cut on main `df50a21a8c9c`: TAKE, all three
+**Ran:** ledger exit 0 on each file; no workflow job lost. On the first cut's last tree, which has the same product code as file 3's: lint, build, first load and five plain checks exit 0; 574 changed tests pass; #928's accessibility check passes 24 of 24.
+
+**Still running here:** the full platform suite on the first cut's last tree, and the rest of the sets' changed teacher browser checks there. I ran no lint, build or full suite on file 4's tree.
+
+## The polish sets, cut on main `df50a21a8c9c`: replaced by the cut above; file 1 here has a failing check
 
 Folder `slice-patches/main-df50a21a8/` at `f54208782`. They go on in this order.
 
@@ -62,7 +67,9 @@ Folder `slice-patches/main-df50a21a8/` at `f54208782`. They go on in this order.
 
 **File 3.** My Math Path told a brand-new student how their "recent work" went. It now says "Extra practice with a skill from your course." The swap list and the teacher's page are mended the same way. Which skills are chosen, their order and grades do not change. A week already made keeps its old sentence. **Faults of mine:** each old sentence put back in turn; all three caught.
 
-**Ran, on each of the three trees:** ledger against the one before, lint, build, first load within baseline, colour check: all exit 0. No workflow job lost. All 563 tests in the test files the sets change pass on the last tree. Nine browser checks there pass: file 3's own, and eight on the screens where the joins are.
+**Ran, on each of the three trees:** ledger against the one before, lint, build, first load within baseline, colour check: all exit 0. No workflow job lost. All 563 tests in the test files the sets change pass on the last tree. File 3's own browser check passes.
+
+**A correction, mine.** I first wrote here that eight more browser checks passed. That was wrong: my script printed 0 whatever the check did. One of the eight, `publishedComesFirstJourneys.mjs` in file 1, fails on this cut. I found the same mistake in earlier work and ran the ledger again for polish batches ten, twelve and thirteen, #958 and the older merges: all exit 0. Some old browser runs for #925 and #926 had also failed unseen, from how I had set them up as far as I can tell. I am running those checks again on main with #928.
 
 **Beside the other two patches waiting on this main.** With On Track, only three ledger records conflict. With #928, file 1 conflicts only in two ledger records; with files 2 and 3 on as well, product code conflicts too, in `LoginScreen.jsx`, `gradebookTabView.jsx`, `GradebookAssignmentBar.jsx` and `LessonPreflightModal.jsx`. Whichever lands second needs a new cut, and I read those joins.
 
