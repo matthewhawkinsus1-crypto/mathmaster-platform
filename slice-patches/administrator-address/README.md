@@ -9,8 +9,12 @@ To read one: `git fetch slice-patches/administrator-address/<file> refs/tags/<ta
 | --- | --- | --- | --- | --- | --- |
 | `0-test-addresses.bundle` | `xadm-0` | `02b005605b20b4d41fab28854d6fd60aa945f52b` | `90e313436f91d5d7fceedf131866c079ae7bdd7f` | `main` df50a21a8 | Audited: take. The same change, moved to this `main` |
 | `1-browser-uses-the-servers-answer.bundle` | `xadm-1` | `fa33f3d124fe500086f0e8935a35355dd313268b` | `57efa63f8bfcfde3a2e715092e213c83b015f2d4` | `xadm-0` (fetch file 0 first) | Audited: take. The same change, moved to this `main` |
-| `2-the-server-knows-a-fingerprint.bundle` | `xadm-2` | `e9231660a0b53ecaa188ea261c0ee83ff7716173` | `f8ce17487e41a591bac71bb20e6fea494e011c7c` | `xadm-1` | For audit seven to read |
-| `3-the-documents.bundle` | `xadm-3` | `f746bac24379c6852c4b75128ad5bf6498376352` | `966d8097b3f8473911660233766d3be54094d421` | `xadm-2` | For audit seven to read |
+| `2-the-server-knows-a-fingerprint.bundle` | `fadm-2` | `71fcc75833f2d28d367743150df243c9491863e3` | `0447c3dce59a213b5cc03222e397bf56ab1f0b56` | `0ebb7031917e`, then stand-ins for #961 and #974 (in the bundle), last `c7cd1d8c0686` | For audit seven to read. Test names: 3 removed, all rewritten under new names, 7 added |
+| `3-the-documents.bundle` | `fadm-3` | `ef7ca4b09cdde10aa4e99d1a51c16d9779b2cc2f` | `23e9bac374fef3301b6af8705c1af440b65ea402` | `fadm-2` (fetch file 2 first) | For audit seven to read. Test names: 1 removed, rewritten, 1 added |
+
+Files 2 and 3 were cut again on 24 December for the firm base. The full suites on the two together: every emulator suite, 0 failures; lint 0; ledger 0 for each;
+platform 23,285 tests, 23,282 pass, 2 skipped, 1 failure. That one, "the places this repository ignores are the allowed ones", found two log files
+left in the checkout by an earlier emulator run; on a clean checkout of the same tree its file passes, 13 of 13.
 
 **0. Test addresses.** 55 files: tests and two certification scripts, no program code. Made-up people now have `example.com` addresses.
 On the earlier `main` 5083a3cd6: full platform suite 22,485 tests, 22,483 passed, 0 failed, 2 skipped; integration 710, rules 481, deletion 48, district guard 11,
