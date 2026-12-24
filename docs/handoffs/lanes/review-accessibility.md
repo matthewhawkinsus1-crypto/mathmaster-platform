@@ -1764,7 +1764,7 @@ The ledger records of the patches in the yes still say "waits for the owner's ye
 
 ## The STAAR answer box: which patch owns which line (rows 491 and 226)
 
-Proposed to the question-screen lane; **not agreed until it is said so here.** Row 491's `STAAR-ANSWER-BOX-COLOURS` (`3c7a8f2ddc20`) goes first and is not changed. Row 226 is cut once on top of it, after the owner has answered on both looks.
+**Agreed with the question-screen lane, 24 December, 01:04 UTC, as written below.** Row 491's `STAAR-ANSWER-BOX-COLOURS` goes first. Its file on this main is `0f2e8ab1ca89`, tree `6b2a7ad2112a` (it was `3c7a8f2ddc20`; that lane says the product lines are the same). Row 226 is cut once on top of it, after the owner has answered on both looks.
 
 | In a colour choice | Owner | What 226 does when cut on top |
 |---|---|---|
@@ -1778,7 +1778,7 @@ Proposed to the question-screen lane; **not agreed until it is said so here.** R
 | The answer formats (tick boxes, tiles, drop-downs, tables), dialogs, menus, calculators | 226 | keeps them |
 | The Default look | 226 | keeps it, only if the owner says yes to it |
 
-**Row 492 is a second overlap.** `STAAR-EVERY-WORD-COLOURS` (`119ec289ae50`) sets most of the same colours as 226's second and third patches. It is on the "still to answer" list. If both get a yes, one of them has to give way there too.
+**Row 492 is a second overlap.** `STAAR-EVERY-WORD-COLOURS` (`119ec289ae50`) sets most of the same colours as 226's second and third patches. It is on the "still to answer" list. Agreed with that lane: 226 goes first, and 492 is cut again with only what 226 leaves out, or dropped.
 
 **Pictures.** `review-accessibility/owner-sheet.md` has before and after for Default in both themes and for each of the nine choices, taken on 22 December on the made-up school, on main `c874fbe1d87f`. The patches' stylesheet lines are the same today. They are taken again on the newest main, behind the rig, when the browser list has ended: one rig at a time on this machine.
 
