@@ -59,7 +59,9 @@ Read: `owner-polish-eight-groups.md` and the long list it links to, on `claude/l
 **Results on set one, tree `344495a4528b`, main `498674247c56`, all PROVISIONAL until the label patch's own cut gives the same base:**
 
 - 02:01 UTC: `submit-and-finish` and `app-urls`, 2 of 2 PASS in CI's fonts, all 7 commands exit 0. They hold ROW-24's and ROW-23's own check (`submitAndFinishJourneys.mjs`: "Your answer" over the box and "Type your answer" in it, laptop and phone), ROW-168's (`findWorkJourneys.mjs`) and the label patch's (`labelBesideItsBoxJourneys.mjs`: beside its box on two laptops and a tablet, over it on a phone).
-- Under way: the plain checks and tools, then the platform suite, bytes, `build:firebase`, the 38 emulator suites, the other 17 browser jobs.
+- 02:04 UTC: CI's plain checks, 19 of 19 exit 0, `tests/tools` 2,031 of 2,031.
+- **02:31 UTC, the audit: TAKE on all four files** (ROW-24 `9a4e192b`, ROW-23 `de313d82`, PATH-MENU `3517b32e`, and the ledger file `d79205c1` for one joint pull request only). It confirms both trees, `344495a4528b` and `d33be8746756`, and ran every one of the nine's own browser checks there itself: all exit 0. Still owed before READY: the full suite, the emulator suites, first load on this main, both teacher views.
+- Under way: the platform suite, then bytes, `build:firebase`, the 38 emulator suites, the other 17 browser jobs.
 
 **For the integrator: LABEL-BESIDE-ITS-BOX on `498674247c56`, both sides kept.** Tree `32f8985554d1`. These are its only two places that clashed, as they stand on this main; its other four files go on as they are in `7cef6ad5f5bb`. **Every result on `344495a4528b` is PROVISIONAL** until the integrator's own cut gives this tree. If it gives another, only what the difference reaches runs again.
 
