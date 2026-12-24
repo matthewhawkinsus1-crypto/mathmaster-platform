@@ -58,6 +58,8 @@ Raised only; none of these holds a patch unless its row says so.
 
 ## NEW-VIEW-CHECK-IN-CI, after NEW-VIEW-CHECK
 
+**Cut again as `46d64b0f5d8d`: TAKE stands, and it still needs the owner's own yes.** Only the place changed. It adds and removes the same 27 lines, in the same order, as `09661af1f482`; the two `ciAreas.mjs` lines now sit after `workedExamplePlayer*` in the same list. After NEW-VIEW-CHECK `f58ac550f67d` I get the lane's trees: `e02ec29be2b6` on main `094994274` and `b37ab9f06b46` on the firm base `0ebb7031917e`, where `ciPlan.test.mjs` passes (23 of 23). No test name is removed. The lane's 521 tests and browser check were not run again here.
+
 **NEW-VIEW-CHECK-IN-CI `09661af1f482`: TAKE, with the owner's own yes, because it changes a workflow.** After `f58ac550f67d` on main `60a4f37aa616`, tree `56c332eae596`; with PLATFORM-WORDS `da149bc55922` too, tree `ec32adcaad05`; both match. Nothing owed. Three files, no product code.
 
 - **Can the step go green without the check running? Not by any way this patch adds.** The step runs after an earlier failure, and a server that does not start fails the job. With no server, or no Playwright, the check exits 1. Red in the contract test: `|| true` after the command, no address, the wrong port, the plain server in place of this one, no `!cancelled()`. Red in the area test: the file out of the area.
