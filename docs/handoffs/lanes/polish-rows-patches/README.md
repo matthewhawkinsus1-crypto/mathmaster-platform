@@ -107,6 +107,10 @@ On #954's join for main after #928 (tree `91a552ff0ea1`), in order 533 and 534, 
 
 Trees there: 533 and 534 `50a18e5433fa`, 546 `b4311a41ce45`, 549 `9f7ce8b5dbf0`, 554 `95d41c4af805`, 555 `0138ecbd79cb`, 556 `ff5e51244836`. Alone: 549 `1ccd76396efc`, 554 `f78207778edd`, 555 `931ef8bc74b9`, 556 `07d524d82f6c`, 412 laptop `29182cb386d0`, bridge `0f971e8610be`, sequence on it `9873abc1d0eb`. These replace the trees given in the sections below.
 
+**Row 556 on top of them** (tree `ff5e51244836`): **clean.** 23,038 platform tests, 23,036 passed, 0 failed, 2 skipped; emulator 710 of 710; tool gates, ledger, lint and both builds pass. First load: 134.1, 691.7 and 804.0 KB, inside the baselines. `tests/browser/toolNumberBoxFractions.mjs`: 173 checks, all pass. Audit ten's TAKE stands for the recut. **It goes back to the owner by number before any merge.**
+
+The bridge and sequence patches land as two pull requests, bridge first. Each passes the ledger on its own base; put in one pull request, three changes that touch both would need new ledger entries.
+
 ## Rows 533 and 534: a set typed the way the box shows it
 
 `ROW-533-534.patch` (`52bb841b56bb`, the second cut), one patch, on main `716113f5d045` (tree `2645da491ac0`; with #954 under it `a0fd413be37a`). **It waits for the owner's yes.** No switch, no Functions deploy.
@@ -196,7 +200,7 @@ Nothing went from wrong to right.
 
 ## Row 556 (Q335): a tool's number box takes a fraction
 
-`ROW-556.patch` (`1983d2f0f7fa`), its own patch, on #954's join (tree `015254d46c12`): tree `3ff7cdf64932`; after rows 533, 534, 546, 549, 554 and 555, `b3da69414fe0`. **Audit ten: TAKE, once the full run is clean (not run yet).** **Needs a Functions deploy, with or before Hosting. It goes back to the owner by number before any merge.** No switch, no stored work marked again.
+`ROW-556.patch` (`1983d2f0f7fa`), its own patch, on #954's join (tree `015254d46c12`): tree `3ff7cdf64932`; after rows 533, 534, 546, 549, 554 and 555, `b3da69414fe0`. **Audit ten: TAKE. Full run clean.** **Needs a Functions deploy, with or before Hosting. It goes back to the owner by number before any merge.** No switch, no stored work marked again.
 
 - **Before:** "2/3" in a tool's number box became 23, was saved as 23 and used a try. Now the box shows 2/3, 1 1/2 or -2/3 as typed.
 - **Tools changed:** Graphing Lines, point meaning, relationship model, axis set-up, interactive graph, function investigation, inverse and composition, inverse derivation, step algebra, inequality building, systems, transformations, constraint function builder.
