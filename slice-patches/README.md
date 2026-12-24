@@ -119,6 +119,18 @@ Only the ledger's words and one line of the note changed since the audited 62ff6
 - On main 60a4f37aa: full suite 22,564 tests, 22,562 passed, 0 failed, 2 skipped. First load as written the same. Not run in full on df50a21a8.
 - `secureExamNavigation.mjs`: 636 of 637, then 637 of 637. The one failure is explained: it is the fault below, on main, not this patch.
 
-## `STEP-BOX-CURSOR.patch`: a number typed in a step loses its digits (being gated)
+## `STEP-BOX-CURSOR.patch`: a number typed in a step loses its digits
 
-In a secure Test, an answer box that a step opens takes the cursor while the student is still typing the step.
+sha256 `78efce87dbe42a6f4278b703b653f08d49ac3a87b4bcf3b5a040cfc430528ad5`, on main df50a21a8, resulting tree `9b9e48427c2d660322077a7424026860a5ddcc31`.
+Over #978 and SECURE-ONE-SLIP-2 it applies too: `7ad4114449d2453fcf0675e61db23251281ac023`. **The owner's yes: Q449**, once the full run is clean and audit eight says take.
+Shared file: `src/components/question/RichQuestionRuntime.jsx`, one new line with its comment, one changed line.
+
+In a secure Test, an answer box that a step opens by itself took the cursor while the student was still typing the step. A run of 10 was kept as 1
+and the 0 went into the answer. The pair of numbers and the table row did the same. A step typed again added to an answer already given: -2 became -22.
+Now that box leaves the cursor where it is. Classwork, Practice, the DOL and My Math Path never had the fault (typed on main). Corrections: read, not typed.
+
+- The typed checks in `secureExamNavigation.mjs` are red without the fix and green with it. Those in `showTheStep.mjs` are guards: green on main too.
+- The driver's own order, 60 times at each size: 5 lost on main, 0 with the fix. This is the 1-of-637 failure above.
+- `secureExamNavigation.mjs` 655 of 655; `showTheStep.mjs` 171 of 171; `secureResults.mjs` 350 of 350. Ledger 0, lint 0. First load as written the same.
+- The full suite is running on tree 85dfee549870: the same code and tests, before the ledger and the note named Q449.
+- In the repository one lesson has a step (Algebra 2 Honors Thanksgiving packet, Unit 8, in Classwork). Lessons teachers made were not looked at.
