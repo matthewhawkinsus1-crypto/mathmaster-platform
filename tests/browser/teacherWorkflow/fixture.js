@@ -254,6 +254,8 @@ export const buildTeacherWorkflowFixture = ({ now = Date.now(), Timestamp, param
     : questionSet === 'lmr' ? lmrLessonSections
       : questionSet === 'systems' ? systemsLessonSections
         : ['matrices', 'dividing', 'radicals', 'runtime', 'room'].includes(questionSet) && compiledSections ? compiledSections
+           // `?questions=moving`: a moving example and note cards (movingNotesLesson.js).
+           : questionSet === 'moving' && compiledSections ? compiledSections
           // `?questions=staar`: a review whose Practice is in STAAR mode (staarLesson.js).
           : questionSet === 'staar' && compiledSections ? compiledSections
           : lessonSections;
