@@ -132,13 +132,16 @@ sha256 `56feb789156c8ecf79f56718ced9900f1126f69542b4f27e2f0535bb9a389d5c`, on #9
 #961 has no typed check in Corrections. This adds it to `secureResults.mjs`: an accepted step typed again as a longer number stays in its own box. Audit eight ran
 these lines on #961: they pass. No product code, ledger 0.
 
-## `TOOLS-CLEAR-OF-FRACTION.patch`: "Language tools" against a fraction on a phone (BEING GATED, do not open yet)
+## `TOOLS-CLEAR-OF-FRACTION.patch`: "Language tools" against a fraction on a phone (gate clean, at audit eight)
 
 sha256 `19b14d0047ec73d564126f7bcd6e97c1e2b5d50f0b802b7ddd1614022477bf2a`, on main 96734c77e, resulting tree `d7d88cb0a2c4f9be8c8ba77afab8a0edf7bb86b6`. Independent of the four patches above.
 On no switch, and students see it: **it needs the owner's yes.** Audit eight's find, not yet audited.
 
 - On a phone, the button sat hard against the bottom of a fraction in the task, 0 px apart ("Write 6/8 in lowest terms.", the made-up school at 390 wide).
   The 8 was whole, not cut. Now there are 6 px, only when the task has mathematics in it. A laptop does not change.
+- Gate on that tree: full suite 22,895 pass, 0 fail, 2 skipped; `readAloudTranslate`, `hostAccessibility`, `showTheStep` and `dividingPolynomialsPhoneJourneys`
+  all pass; ledger 0, lint 0. First load, sign in / student / teacher: as written 432,312 / 2,171,240 / 2,521,150, the same as main;
+  as downloaded 137,193 / 707,200 / 822,207, main 137,196 / 707,194 / 822,205.
 - One rule in `MathToolMobileLayout.css`, which is not in the first load. The new check in `readAloudTranslate.mjs` is red without it (0 px), green with it.
 
 ## `JOIN-961-PathResponseFields.patch`: a ledger join for #961, not a fix
