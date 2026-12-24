@@ -857,6 +857,24 @@ The answer box asks the step whether it may take the cursor. Yes as a part opens
 
 `pass3-student-screens-2` PASS, 19 commands. `browser-accessibility-keyboard-and-names`: 24 commands 0, and `calculatorKeyboard.mjs` red once, "1366x768: ArrowUp moves up". Run again alone, eight times on main and eight with the nine: 0 every time. The check waits a fixed 80 thousandths of a second after the key and the unit suite ran beside it, so timing is likely; not proved.
 
+## On main `96734c77e0d3` (#928), 09:53 UTC, 24 December
+
+Every patch was tried in order; `switchLedger.test.mjs` and the ledger exit 0 after each. Where only ledger records met, they are joined; **app code and tests are the same, line for line** (compared).
+
+| Patch | On this main |
+|---|---|
+| Of the thirteen: `sign-in-no-firebase-text`, `sign-in-numeric-error-code`, `teacher-form-after-failed-sign-in-over-966`, `slow-sign-in-way-on-over-925`, `grades-caught-up`, `bell-schedule-save-words`, `assign-to-class-focus-over-926`, `weekly-path-no-class-words`, `new-view-no-class-says-why-BAR-over-926` | Same sha256 |
+| `password-reset-no-connection` | New cut `password-reset-no-connection-over-928` `0045a5f2842e` |
+| `sign-in-storage-refused-over-password-reset` | New cut `sign-in-storage-refused-over-928` `5f79e425c911` |
+| `step-keeps-the-cursor-over-926` | New cut `step-keeps-the-cursor-over-928` `e39ca50aab0a` |
+| `open-administration-form-f-over-926` | New cut `open-administration-form-f-over-928` `a765a6d9799e` |
+| The six sign-in patches | tree `34ebe71a076b` |
+| All thirteen | tree `a17ba34179a3`; the 88 tests in the files they touch pass |
+| `export-says-late-answers-wait`, `grades-say-late-answer-waits`, `student-record-opens-on-lessons`, `case-skills-plain-words` | Same sha256; trees alone `43316a9c3a69`, `3806f86d0360`, `4a77aa1800fa`, `25d556d71b6e` |
+| `gradebook-with-no-lessons` | New cut `gradebook-with-no-lessons-over-928` `5b001ee3c545`, tree alone `865e2751e0be` |
+
+No full suite, browser job or emulator suite has been run on this main.
+
 ## Three drafts from the coordinator's walk (its rows 20, 37 and 30)
 
 Written 24 December, 09:40 UTC. From `claude/lane-coordinator-first-hour-walk`, on the lead's word. HELD, none has the owner's yes. Each alone on main `df50a21a8c9c`; also together. All three rows were seen on main first, in both teacher views, in the repository's teacher test school (stand-in data), rig `ea9fbd901`.

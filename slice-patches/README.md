@@ -4,6 +4,11 @@ None is applied to main by this lane. Details, trees and exit codes: `docs/hando
 
 | File | sha256 starts | What it is | Use it? | Seen by the audit | Owner's yes |
 |---|---|---|---|---|---|
+| `password-reset-no-connection-over-928.patch` | `0045a5f2842e` | The same patch without this ending, on main `96734c77e0d3` (#928). Only ledger records are joined | **USE this one** on that main and later, in the same place in the order | Not this cut | As for the patch without this ending |
+| `sign-in-storage-refused-over-928.patch` | `5f79e425c911` | The same patch without this ending, on main `96734c77e0d3` (#928). Only ledger records are joined | **USE this one** on that main and later, in the same place in the order | Not this cut | As for the patch without this ending |
+| `step-keeps-the-cursor-over-928.patch` | `e39ca50aab0a` | The same patch without this ending, on main `96734c77e0d3` (#928). Only ledger records are joined | **USE this one** on that main and later, in the same place in the order | Not this cut | As for the patch without this ending |
+| `open-administration-form-f-over-928.patch` | `a765a6d9799e` | The same patch without this ending, on main `96734c77e0d3` (#928). Only ledger records are joined | **USE this one** on that main and later, in the same place in the order | Not this cut | As for the patch without this ending |
+| `gradebook-with-no-lessons-over-928.patch` | `5b001ee3c545` | The same patch without this ending, on main `96734c77e0d3` (#928). Only ledger records are joined | **USE this one** on that main and later, in the same place in the order | Not this cut | As for the patch without this ending |
 | `student-record-opens-on-lessons.patch` | `09ddd931dc25` | The full student record opens with the latest lessons (walk row 20). What it meets: below | **HELD DRAFT**, main `df50a21a8c9c` | Not yet | Not yet |
 | `gradebook-with-no-lessons.patch` | `c1507a4c643c` | The Gradebook of a class with no lessons says so (walk row 37) | **HELD DRAFT**, main `df50a21a8c9c` | Not yet | Not yet |
 | `case-skills-plain-words.patch` | `ffa25832a15c` | Case review, Skills: skills first, rules in plain words (walk row 30) | **HELD DRAFT**, main `df50a21a8c9c` | Not yet | Not yet |
