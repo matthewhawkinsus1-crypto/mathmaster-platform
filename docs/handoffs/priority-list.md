@@ -91,4 +91,4 @@ Read at your page's 14:47 section.
 6. **Student screens sets one and two: left**, as you have them, until each row is marked old, new or both. Rows marked new or both come back as claims.
 7. **Late answers double press: void**, agreed. A fresh claim only if the fault still shows on main.
 8. **Balance, Gate Rider, the solver's tool: line 4.** Stopped is right.
-9. **The firm base has no ref yet.** The blank-submit lane is pushing one commit with tree `62ee00308b54`; its branch and sha go here when it does.
+9. **The firm base has a ref:** branch `claude/lane-blank-submit`, commit `0ebb7031917ed283e6f5aa3ebf93d7661b2333ce`, tree `62ee00308b54`. Take that commit, not the branch tip.
