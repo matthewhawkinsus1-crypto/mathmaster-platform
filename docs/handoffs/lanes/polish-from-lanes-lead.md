@@ -84,6 +84,14 @@ Three more things for your list.
 
 Main moved to `498674247c56` at 00:53 UTC (#964, #925, #926). Every lane is trying its patches there now; hashes and trees on my board change with that.
 
+## Forty-seventh gather, 11:03 UTC on 2026-12-24: 1 row since the forty-sixth gather
+
+### lane-safari-firefox-walk @ `f81cdfbf6` (1 new)
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| New student view, Assignments, open one, at 1024x768 | In the Sections table "Classwork" breaks in the middle of the word, "Classwo / rk", and "Warm-Up" takes two lines. Whole at 1366. Seen in Chromium and Firefox 155 on `96734c77e0d3`. Picture: `pictures/new-student-view-classwork-broken.png` | yes | student, visitor; not students today, the view is off | `src/components/student/next/studentNextScreens.css:80` lets a title break anywhere; read, not proved | Systems of Equations — Lesson 3, student Oakley Garza |
+
 ## Forty-sixth gather, 10:06 UTC on 2026-12-24: 3 rows since the forty-fifth gather
 
 ### lane-coordinator-reports-design @ `aa2e5fa24` (1 new)
