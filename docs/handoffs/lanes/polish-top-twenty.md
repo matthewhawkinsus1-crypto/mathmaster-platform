@@ -2,6 +2,25 @@
 
 Newest first. Rows are numbered as on the polish walk (`docs/handoffs/lanes/polish-walk.md` on `claude/lane-polish-walk`). Base: main `5f52032a5`. Made-up people only, in the in-memory test school on main and on single screens drawn from made-up data (not the demo school, which is not on main); nothing from production was read or written.
 
+## 2026-12-24, 08:50 UTC: the coordinator's first hour: two held drafts, one row already mended
+
+Base `df50a21a8c9c`, rig `ea9fbd901`. Everything is in `slice-patches/polish-top-twenty/first-hour/` (README, patches, the check, pictures). **Both drafts wait for the owner's yes.**
+
+| Row | What was found | Now |
+| --- | --- | --- |
+| 10 | Reproduced, both views | `gradebook-keeps-its-lesson.patch`, `e97be90828d1`. 0 bytes |
+| 13 | Reproduced, both views and widths | **#928 already mends it**, measured. No patch |
+| 6 | Reproduced on classic Home; the list is also in the new view | `take-off-the-follow-up-list.patch`, `00dd47f07df9`. -8 bytes on teacher home |
+
+**Two rows for the integrator: findings, no patch.**
+
+- **Row 3** ("23 need you", then nothing is waiting). Two counts share one name. The red number counts students in the live room (`NewTeacherHome.jsx:177`). "Needs you" at the foot counts reviews, follow-ups and questions (`needsYouEmptyLine`, `homeModel.js`). Each is right by its own rule. A different name for either would end it. The sentence that Home does not check who is behind is true; the teacher view lane's `teacher-home-truth` 01 is about that.
+- **Row 14** ("All 9 questions" over six). `describeDeliveredRigor` (`gradeEvidence.js`) counts one for each saved try. The other sentence there, "N of M questions were adapted", has the same slip. Row 466's patch, `RECEIVED-COUNTS-QUESTIONS`, changes `AdaptationReport.jsx` only, so it does not mend this one. Its way of telling questions apart, by lesson and question number, would do here too.
+
+**One thing seen on the way, read in the code and not reproduced:** when a contact is recorded for a parent follow-up, the workspace hands over which follow-up it answers (`TeacherWorkspace.jsx:1429`), but `recordStudentSupportEvent` does not save that. The follow-up may then stay open in the Action Center.
+
+**Running:** the full platform suite on both drafts together, tree `943657c68691`.
+
 ## 2026-12-24, 08:20 UTC: row 162 clean on `df50a21a8c9c`; the two load-sensitive jobs side by side
 
 **Main `df50a21a8c9c` is green on its own CI** (run 51521541943: 102 success, 0 failed, 3 skipped, read by the lanes lead).
