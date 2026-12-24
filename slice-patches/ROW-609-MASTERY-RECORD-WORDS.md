@@ -37,6 +37,6 @@ On the last tree: 237 of 237 nearby tests, lint 0, and all three browser checks 
 
 **Audit eleven: TAKE; the join, take with one change, made here.** The hand-joined card line now has its own ledger row, box a (Q498 and Q500), in place of the two rows it replaced. Only the ledger record differs from the join that was audited. Counted across the three patches alone, the ledger exits 0.
 
-**Not this patch's:** counted from the firm base, the student view lane's hand-joined patches before these three have lines with no box yet (both Homes, the Live room).
+**Count the ledger one patch at a time,** each from the tree just under it. An earlier cut of this note said the student view lane's patches had lines with no box; counted that way, none is missing.
 
 **Audit eleven, second cut: TAKE, as one pull request of the three.** Keep them together: the ledger exits 1 if the first join lands without the second.
