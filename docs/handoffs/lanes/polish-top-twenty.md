@@ -2,6 +2,52 @@
 
 Newest first. Rows are numbered as on the polish walk (`docs/handoffs/lanes/polish-walk.md` on `claude/lane-polish-walk`). Base: main `5f52032a5`. Made-up people only, in the in-memory test school on main and on single screens drawn from made-up data (not the demo school, which is not on main); nothing from production was read or written.
 
+## 2026-12-24, 00:47 UTC: the owner's yes, read against these patches
+
+Read at the source: `owner-decisions.md` on `claude/district-platform-phase2` (Q347, 24 December 00:37 UTC, and the entry of 23 December about 05:25 UTC, "Yes to polish 1-5 and 7-9"), and the two pages it answers, on `claude/lane-polish-walk`. A yes is to the merge, once checks are clean and an audit's TAKE stands. The integrator merges. The words "waits for the owner's yes" inside a patch's own note are older than this.
+
+All fifteen patches of the stack, plus the held draft. The verdicts are audit three's.
+
+| Row | Patch | sha256 | Owner's yes | Audit three |
+| --- | --- | --- | --- | --- |
+| **159** | `second-set/classes-before-repairs` | `55db92441fe7` | **Q347, group H** | TAKE (23 December, 14:49) |
+| **162** | `third-set/math-tools-opens-on-its-list.ON-TOP-OF-P18` | `b3b610b65dee` | **Q347, group G** | CONFIRMED. Cannot land before P18 |
+| 34, 35 | `projector-whole-letters` | `985dda6bace6` | 23 December, group 8 | CONFIRMED |
+| 36 | `tied-medal` | `c691bf14dc09` | 23 December, group 8 | CONFIRMED |
+| 339 | `section-shares-add-up` | `b64f3f00d937` | 23 December, group 8 | CONFIRMED |
+| 320 | `integrity-box-aligned` | `19031e4bf3ac` | 23 December, group 2 | CONFIRMED |
+| 321 | `second-set/this-week-for-a-teacher` | `f58546d7bf9d` | 23 December, group 1 | CONFIRMED |
+| 143 | `second-set/demo-plain-words` | `f189fbb909dc` | 23 December, group 5 | CONFIRMED |
+| 152, 160 | `second-set/path-coverage-words` | `8be2387f0bda` | 23 December, group 5 | TAKE |
+| 153 | `no-skip-link-on-paper` | `4c8cc7176ca5` | 23 December, group 4. The page names the first cut, `987266f006db`; this is the corrected one | TAKE (23 December, 16:13) |
+| 374 | `second-set/graded-means-finished` | `5652f4fce5b7` | **NO**: not on the owner's pages | TAKE |
+| 203 | `administration/ai-check-plain-words` | `3cf5c144dbdb` | **NO**: still to answer, group 13 | CONFIRMED |
+| 471 | `administration/reset-pin-looks-off` | `f060207cb96b` | **NO**: still to answer, group 19 | TAKE |
+| 423 | `administration/course-table-says-what-it-does` | `08c86981a186` | **NO**: not on the owner's pages | TAKE |
+| 473 | `sign-in/google-sign-in-blocked` | `b99fb430ac58` | **NO**: held, 47 bytes on each first load | none found |
+| 333 | `inspector-question` | `cb11db2e2795` | **NO**: held draft, not in the stack. Another lane's patch has the row | none |
+
+**Does the screen show what the page says?** The eight-groups page gives row 159 one line and row 162 only its number; the long list it links to says more. Against both:
+
+- **Row 159: as the pages say, with one small thing that is on neither.** When the crash counts cannot be read, the line "No failures have been reported." is no longer shown beside the reason. Today it is shown, though nothing was counted.
+- **Row 162: as the long list says, with one small thing that is on neither.** "Attempt Event Preview" is folded under "Technical details" too, with the program code.
+
+Whether these two need a new yes is for the lead to rule.
+
+**What ran, rows 159 and 162** (each inside the whole stack unless "alone" is said; exit 0 unless said otherwise):
+
+| What | Main | Tree |
+| --- | --- | --- |
+| Row 159 alone: applies, ledger, its own platform tests | `5083a3cd6aac` | `59699e4cdd9d` |
+| Row 162 on P18's `MathToolsLab.jsx`, in the stack: applies, ledger | `5083a3cd6aac` | `2c15d3882920` |
+| Full platform suite, 22,350 pass, 0 fail, 2 skipped; `tests/tools`; plain checks | `dc8f618d28a3` | `115174fa8155` |
+| 41 browser jobs: 40 exit 0, one the rig's own known row | `7ce89961f5ce` | `8dc0fc27bab5` |
+| The other 39 browser jobs, RUNNING: 12 exit 0 so far, no red | `5083a3cd6aac` | `2c15d3882920` |
+
+**Owed for both:** the rest of those 39 jobs; the full suite once on the newest main. **For row 162 also:** P18 on main, and main's own copies of `accessibilityTeacherScreens.mjs` and `workViewOpenerCover.mjs` on the patched code.
+
+**Eight of these patches are also inside the landing files of the polish fixes lane** (`slice-patches/landing/`, 01, 02, 04, 05 and 07). Seven are there at the hashes above. **File 04 holds the first cut of row 153, `987266f006db`, which CI's large-text check fails.** That lane's page says so, says "Do not land this cut", and means to write another fix. The corrected cut above is ready and has its TAKE. Each of the eight must land once only: from the landing file or from here.
+
 ## 2026-12-23, 23:35 UTC: the first browser group is done: 40 of 41 exit 0, the other is the rig's own known row
 
 Main `7ce89961f5ce`, stack tree `8dc0fc27bab5`, rig `5b720c821`, CI's fonts. The names are in the section on `5083a3cd6aac` below.
