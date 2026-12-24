@@ -875,7 +875,7 @@ Own tests, with the records joined on scratch only: 64 pass for the ten of the t
 
 HELD: waits for the owner's yes (O77). Cut on the lead's word on the firm base; tree alone `def8889abcb3`. Every code and test line is the same as in `-3-over-991`, compared by program; only the ledger records are new, and each of the 12 reasons names O77. Ledger 0, `switchLedger.test.mjs` 0, 9 own tests pass, 0 first-load bytes on all three pages by content.
 
-**Audit three, 15:17 UTC: CONFIRMED,** same tree. **Browser, rig `ea9fbd901`: 1 job asked for, 1 run, 1 pass,** no alarm: `student-teacher-journeys/teacher-new-view` (2 commands), which opens the export in both teacher views. That job holds no late answer: it shows the export still works, not the new sentences. Those were seen in the app on the cuts before this one, by this lane and by audit three. No full suite was run on this base.
+**Audit three, 15:17 UTC: CONFIRMED,** same tree. **Browser, rig `ea9fbd901`: 1 job asked for, 1 run, 1 pass,** no alarm: `student-teacher-journeys/teacher-new-view` (2 commands), which opens the export in both teacher views. That job plants late answers for its Home check, not for the export: it shows the export still works in both views, not the new sentences. Those were seen in the app on the cuts before this one, by this lane and by audit three. No full suite was run on this base.
 
 ## Stopped, 24 December, 14:46 UTC, by the owner's priority rules
 
