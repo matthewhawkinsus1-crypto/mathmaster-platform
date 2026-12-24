@@ -343,6 +343,19 @@ The times in the patch's note are an estimate from the emulator, and the note sa
 
 One test and one small change were owed on the cut before; both are in.
 
+## Home says when late answers wait: take it
+
+`HOME-SAYS-LATE-ANSWERS-WAIT.patch` at `621ffc538`, sha256 `7453e1fca5ec`, on `3ba4f7794bd6` (main `df50a21a8` with #928, #954, #988, the faster purge and the late answers above): tree `a41397f0590a` as stated.
+
+| Check | Result |
+| --- | --- |
+| Full platform suite, the cut before (tree `262bcd486071`; since then 12 lines of one test) | 23,047 tests, 23,045 pass, 0 fail, 2 skipped |
+| The changed test file, this cut | 3 of 3; red with the fault it was written for |
+| Four browser journeys at two sizes, light and dark, the cut before | 16 of 16 |
+| Lint, switch ledger | 0, 0 |
+
+The faster purge for that base, `STUDENT-PURGE-SPEED-after-988.patch`, sha256 `60d19b1ca49c`, tree `e22434cfb1c2`: take it. Its code and tests are the cut above; only ledger files are joined. Deletion 78, account merge 15, outside ids 11, roster links 20, purge 49, all passed.
+
 ## Not run
 
 A real Chromebook, a screen reader, a live account. The browser checks used the development build. My faults for 05-A were judged by its own platform tests.
