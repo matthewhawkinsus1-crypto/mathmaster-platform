@@ -6,6 +6,8 @@
 
 Apply with `git apply --index`, in the order given.
 
+**On the firm base for waiting cuts (`0ebb70319`, tree `62ee00308b54`) row 508, `DOK-NUMBER` and `CR-1` each need a new cut:** the first two for one ledger file only, `CR-1` for its lines in `DemoExperience.jsx`. Not started; see the status page.
+
 | Patch | sha256 | Tree after it | State |
 | --- | --- | --- | --- |
 | `LEARNING-PROFILE-FITS-A-PHONE` (row 508) | `22f8627507e37a54c17cfd78a52331ee607c4309c7301aa62e1f382845ed9aae` | `8c3f9663173dc579174f8a7c686441440d8bba57` | **Audited: TAKE, on the owner's yes (O35).** Cut on `498674247c56`; audited on `df50a21a8c9c`, tree `f5152cfae762` there |

@@ -2,6 +2,25 @@
 
 Branch `claude/lane-coordinator-reports-design`, from `main` at `3c11bfcef`. Reports to the lanes lead. Newest first.
 
+## 24 December 2026, 15:03 UTC: the firm base; every patch here needs a new cut on it, none is started
+
+**The lanes lead** (this lane is not named among those that cut):
+
+> THE FIRM BASE HAS A REF (integrator's priority list, c08ed6ac3): branch claude/lane-blank-submit, commit 0ebb7031917ed283e6f5aa3ebf93d7661b2333ce, tree 62ee00308b54f8d055a51159b085b55af858cb23 [...]. TAKE THAT COMMIT, NOT THE BRANCH TIP [...]. It is main 0949942742b6 with polish set A on top. It is not main and not green by any CI run I have read; it is the tree waiting cuts are made on.
+> 1. EVERY LANE with audited patches that wait: ONE cheap check on that commit (apply, ledger, order test, own tests). Report in one message: which apply with the same sha256 (with the tree), which need a new cut and why (the file or ledger record that clashes). Do not cut unless you are named in 2. No suite, no emulator set, no browser list.
+> 3. EVERYONE ELSE: after the cheap check you are stopped again. [...]
+> 4. A NEW CUT IS READ BY ITS AUDIT AS A NEW PATCH where code lines moved, and by file, key, box and reason where only ledger records moved. Set A may already do what your patch does: before you cut, look in the firm base for your own change and tell me if it is already there [...].
+> Unchanged: claims before anything new; questions for the owner to me; a refused action is not tried another way; times from `date -u`.
+
+| Patch | On the firm base `0ebb70319` | What clashes |
+|---|---|---|
+| Row 508, and `DOK-NUMBER-ON-ONE-LINE` on it | **New cut, ledger record only** | `StudentLearningProfileView.jsx.json`: set A put three records beside mine. The code of both applies as it is, and their 4 tests pass there |
+| CR-1 | **New cut, code** | `DemoExperience.jsx`, in the lines of the District tab: set A reworded the lines around it. Its ledger file now exists too |
+| CR-1-VITE | Applies, useless alone | |
+| EV-1, EV-1C | **New cut, code**, as before | `StudentsRoster.jsx`, `DistrictAnalyticsView.jsx`, and four ledger files |
+
+**None of these changes is in the firm base already.** Its Learning Profile still has the 640-pixel table and "DOK" apart from its number. Because row 508 does not apply whole, no tree, ledger or order result is given. Nothing is cut; this lane is stopped again.
+
 ## 24 December 2026, 14:50 UTC: this lane has stopped; what it holds, by the priority list
 
 **The lanes lead, carrying the owner's instruction:**
