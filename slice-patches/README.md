@@ -71,6 +71,8 @@ Not one of the seventeen the owner answered about. With the switch off, nothing 
 
 Tree `5d9fe1b68507` on `1b302c7b075a`. Ledger 0, lint 0, 2 of 2 planted faults red. **Audit ten: take. Full run clean,** on tree `efe880429a42` (the seventeen, this patch and #954's first new test commit): 22,835 tests, 22,833 pass, 0 fail, 2 skipped. With the emulator: My Path 12 of 12, isolation 5 of 5, rules 481 of 481, challenge finish 710 of 710, callable boundaries 132 of 132.
 
+**With the marking fix** (`ROW-BRIDGE-SMALL-VALUES.patch`, `038f3d21efdc`, the tool-sample lane's): no shared file. After the seventeen, either order ends at tree `609859e8a893`: ledger 0, 49 of 49 card and bridge tests pass, and "0" for 5⁻³ is marked wrong. Once that fix is on `main`, this patch is a nicety, not a need. It is an eighteenth patch and needs its own yes.
+
 ## The recut
 
 `main` moved, and the fourteen no longer went on cleanly. They were cut again on `main` `6cfea1a5890e`. Audit ten took all fourteen there (tree `43ef899d2094`).
