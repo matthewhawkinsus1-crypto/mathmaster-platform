@@ -2,6 +2,22 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## 24 December 2026, 06:52 UTC: the rig's third alarm patch: TAKE, with the other two
+
+**Covers:** `claude/lane-safari-firefox-walk` at `43f318d590`, `alarm-more-NOT-IN-USE.patch` `7a09a62402e1`, on top of `2f96d59deb0a` and `c6bf7207b587`. All three on that branch's `2820acc56d`: tree `6e431c1c3426`, the lane's. Read in full. Lane tooling only: nothing of it is on main or in the app.
+
+**Verdict: TAKE. The three go in as one change, on the lanes lead's word.** It closes the two older ways round that I had left as a follow-up, and the missing log row.
+
+**What I ran, in Chromium, sealed in**
+- `alarm.sh` with all three: 61 ok, no FAIL, exit 0.
+- Sixteen more tries of my own, from fresh windows, frames of four kinds, and workers. Everything the patch is meant to refuse was refused, and everything it is meant to ring on rang.
+- An attempt from an empty window whose opener is gone or cut off is refused but leaves no log row. That is harmless: nothing left.
+- One more way round is out of its reach, as the lane says itself. I tried it: the sealed network is what stops it. It went by message. Nothing in the app or in main's drivers uses it.
+
+**Would a check of main start failing? None that I found.** All three patches in the shared runner, on main `df50a21a8c9c`: 5 of 5 jobs pass, every command exit 0, no alarm, and nothing in the logs of a page asking for what is now refused. The jobs: the Live Challenge browser job, `teacher`, `teams-family-emails`, `app-urls` and `teacher-new-view`.
+
+**Not run by me:** Firefox (59 ok there is the lane's word), WebKit, and the other main jobs.
+
 ## 24 December 2026, 06:27 UTC: main `df50a21a8c9c`: what I took still applies, with new trees; one solver slice is red; four new cuts
 
 **Covers:** main `df50a21a8c9c`, tree `1219022437d2`, after #958, #959, #963, #945, #967, #969, #956, #957 and #968. Every patch file at the tip of a lane's branch whose hash is on this page was tried on it, alone, then on top of others I had taken.
