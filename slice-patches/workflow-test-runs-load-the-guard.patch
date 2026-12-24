@@ -1,0 +1,144 @@
+diff --git a/.github/workflows/algebra1-fidelity-v2-certification.yml b/.github/workflows/algebra1-fidelity-v2-certification.yml
+index bdb46274a..2a0904168 100644
+--- a/.github/workflows/algebra1-fidelity-v2-certification.yml
++++ b/.github/workflows/algebra1-fidelity-v2-certification.yml
+@@ -27,7 +27,7 @@ jobs:
+ 
+       - name: Run Algebra I Fidelity V2 structural and issuability tests
+         run: |
+-          node --test \
++          node --test --import=./tests/platform/helpers/outsideConnectionsGuard.mjs \
+             tests/platform/algebra1FidelityV2CandidateAssembly.test.mjs \
+             tests/platform/algebra1FidelityV2Staged.test.mjs \
+             tests/platform/algebra1FidelityV2StagedIssuability.test.mjs \
+diff --git a/.github/workflows/full-platform-suite.yml b/.github/workflows/full-platform-suite.yml
+index 8d2f43f7e..8e7baa0fc 100644
+--- a/.github/workflows/full-platform-suite.yml
++++ b/.github/workflows/full-platform-suite.yml
+@@ -477,7 +477,7 @@ jobs:
+       - run: npm --prefix functions ci
+ 
+       - name: Run standalone tool tests
+-        run: node --test tests/tools/*.test.mjs
++        run: node --test --import=./tests/platform/helpers/outsideConnectionsGuard.mjs tests/tools/*.test.mjs
+ 
+       # The Path release gate. `--verify` recompiles every built-in course family
+       # from the seeds, certifies its Firestore storage shape, proves it issuable
+diff --git a/.github/workflows/path-tool-browser-contract.yml b/.github/workflows/path-tool-browser-contract.yml
+index c3234d381..ce38f0805 100644
+--- a/.github/workflows/path-tool-browser-contract.yml
++++ b/.github/workflows/path-tool-browser-contract.yml
+@@ -65,7 +65,7 @@ jobs:
+         run: git diff --exit-code -- tests/platform/fixtures/capturedToolResponses.json tests/platform/fixtures/capturedRegistryToolResponses.json
+ 
+       - name: Re-grade the captured wire format on the server contract
+-        run: node --test tests/platform/toolResponseContracts.test.mjs tests/platform/pathDataModelingGrading.test.mjs tests/platform/registryToolCapturedResponses.test.mjs
++        run: node --test --import=./tests/platform/helpers/outsideConnectionsGuard.mjs tests/platform/toolResponseContracts.test.mjs tests/platform/pathDataModelingGrading.test.mjs tests/platform/registryToolCapturedResponses.test.mjs
+ 
+       - name: Upload Regression Calculator phone screenshot
+         if: always()
+diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
+index fa08d480a..b94101f7b 100644
+--- a/.github/workflows/student-teacher-journeys.yml
++++ b/.github/workflows/student-teacher-journeys.yml
+@@ -311,7 +311,7 @@ jobs:
+           PLAYWRIGHT_MODULE: playwright
+         run: >-
+           npx firebase emulators:exec --only firestore --project demo-accommodation-523
+-          "node --test tests/platform/retroactiveAccommodationEmulator.test.mjs && node tests/browser/accommodationReviewQa.mjs"
++          "node --test --import=./tests/platform/helpers/outsideConnectionsGuard.mjs tests/platform/retroactiveAccommodationEmulator.test.mjs && node tests/browser/accommodationReviewQa.mjs"
+ 
+   # The teacher journeys, in three jobs of about ten minutes each: one runner
+   # took 29 minutes for them all (PR #513), against a 40-minute limit.
+diff --git a/.github/workflows/work-view-browser-matrix.yml b/.github/workflows/work-view-browser-matrix.yml
+index d44287163..e2a7356b9 100644
+--- a/.github/workflows/work-view-browser-matrix.yml
++++ b/.github/workflows/work-view-browser-matrix.yml
+@@ -108,7 +108,7 @@ jobs:
+           "
+ 
+       - name: Re-assert the fixture through the ordinary suite
+-        run: node --test tests/platform/workViewMatrixFindings.test.mjs tests/platform/workViewStage3A.test.mjs tests/platform/workViewStage3B.test.mjs tests/platform/workViewCapabilities.test.mjs
++        run: node --test --import=./tests/platform/helpers/outsideConnectionsGuard.mjs tests/platform/workViewMatrixFindings.test.mjs tests/platform/workViewStage3A.test.mjs tests/platform/workViewStage3B.test.mjs tests/platform/workViewCapabilities.test.mjs
+ 
+       # Issue #334: isolate x with Step Algebra's own controls, drop the token
+       # the platform builds onto x in Equation 2, and require the embedded
+diff --git a/tests/platform/retroactiveAccommodationEmulator.test.mjs b/tests/platform/retroactiveAccommodationEmulator.test.mjs
+index 9f3399ad2..76d1540b0 100644
+--- a/tests/platform/retroactiveAccommodationEmulator.test.mjs
++++ b/tests/platform/retroactiveAccommodationEmulator.test.mjs
+@@ -5,6 +5,11 @@ import { canonicalPresentedAssignmentGrade, canonicalPresentedSectionGrade } fro
+ import { studentRequiredQuestions } from '../../src/assignmentLifecycle.js';
+ import { buildWorkloadReceipt } from '../../functions/shared/workloadReceipt.mjs';
+ 
++// The Admin SDK, finding no credentials, asks the cloud's metadata address
++// (169.254.169.254) who it is. Against the emulator it needs no answer, and on
++// a runner that address is the host's own metadata service: do not ask.
++process.env.METADATA_SERVER_DETECTION ||= 'none';
++
+ // CI runs this against the emulator (the accommodation-review job, before its
+ // browser driver): its transactions are re-run as production re-runs them, as
+ // the integration suites' are. Without the emulator the module patches nothing.
+diff --git a/tests/platform/workflowTestRunsAreGuarded.test.mjs b/tests/platform/workflowTestRunsAreGuarded.test.mjs
+new file mode 100644
+index 000000000..e592b3279
+--- /dev/null
++++ b/tests/platform/workflowTestRunsAreGuarded.test.mjs
+@@ -0,0 +1,57 @@
++// Every test run a workflow starts with `node --test` loads the guard that
++// refuses outside connections (tests/platform/helpers/outsideConnectionsGuard.mjs).
++//
++// `npm run test:platform` loads it through its runner. A workflow step that
++// calls `node --test` itself goes round the runner, and a test file that uses
++// none of the app-loading helpers was then not guarded at all.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { existsSync, readFileSync } from 'node:fs';
++import { readWorkflow, runCommandsOf, workflowFiles } from './helpers/ciWorkflows.mjs';
++
++const FLAG = '--import=./tests/platform/helpers/outsideConnectionsGuard.mjs';
++const direct = workflowFiles().flatMap((file) => runCommandsOf(readWorkflow(file))
++  .filter((command) => /\bnode\s+--test\b/.test(command))
++  .map((command) => ({ file, command })));
++
++test('the flag names the guard, by the path the suite\'s runner uses', () => {
++  assert.ok(existsSync(new URL('./helpers/outsideConnectionsGuard.mjs', import.meta.url)));
++  assert.ok(readFileSync(new URL('../../scripts/explain-test-failures.mjs', import.meta.url), 'utf8').includes(`'${FLAG}'`));
++  // Relative to the repository's root, where every one of these steps runs.
++  for (const file of new Set(direct.map((each) => each.file))) assert.doesNotMatch(readWorkflow(file), /working-directory:/, file);
++});
++
++test('every `node --test` a workflow runs carries the flag, straight after --test', () => {
++  assert.ok(direct.length > 0);
++  for (const { file, command } of direct) {
++    const runs = command.match(/\bnode\s+--test\b[^&|;"]*/g);
++    for (const run of runs) assert.ok(run.startsWith(`node --test ${FLAG} `), `${file}: ${run.slice(0, 120)}`);
++  }
++});
++
++test('these are the five steps, and none was dropped to make this pass', () => {
++  assert.deepEqual(direct.map(({ file }) => file).sort(), [
++    'algebra1-fidelity-v2-certification.yml',
++    'full-platform-suite.yml',
++    'path-tool-browser-contract.yml',
++    'student-teacher-journeys.yml',
++    'work-view-browser-matrix.yml',
++  ]);
++  const of = (file) => direct.find((each) => each.file === file).command;
++  assert.match(of('full-platform-suite.yml'), /tests\/tools\/\*\.test\.mjs$/);
++  assert.match(of('student-teacher-journeys.yml'), /tests\/platform\/retroactiveAccommodationEmulator\.test\.mjs && node tests\/browser\/accommodationReviewQa\.mjs"$/);
++  assert.match(of('path-tool-browser-contract.yml'), /toolResponseContracts\.test\.mjs .*pathDataModelingGrading\.test\.mjs .*registryToolCapturedResponses\.test\.mjs$/);
++  assert.equal((of('work-view-browser-matrix.yml').match(/tests\/platform\/[\w.]+\.test\.mjs/g) || []).length, 4);
++  assert.equal((readWorkflow('algebra1-fidelity-v2-certification.yml').split(/node --test/)[1].split(/\n\s*\n|\n {6}- /)[0].match(/tests\/platform\/\w+\.test\.mjs/g) || []).length, 9);
++});
++
++test('a comment that mentions the flag is not a guarded run', () => {
++  assert.deepEqual(runCommandsOf(`\njobs:\n  a:\n    steps:\n      - run: |\n          # node --test ${FLAG} x.test.mjs\n          node --test x.test.mjs\n`), ['node --test x.test.mjs']);
++});
++
++test('the emulator test does not ask the cloud metadata address who it is', () => {
++  // With the guard on, that question is an outside connection and fails the test.
++  const source = readFileSync(new URL('./retroactiveAccommodationEmulator.test.mjs', import.meta.url), 'utf8');
++  assert.match(source, /^process\.env\.METADATA_SERVER_DETECTION \|\|= 'none';$/m);
++  assert.ok(source.indexOf("METADATA_SERVER_DETECTION ||= 'none'") < source.indexOf('await import('), 'before anything is loaded that could ask');
++});
