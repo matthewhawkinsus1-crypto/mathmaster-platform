@@ -2,6 +2,14 @@
 
 Newest first.
 
+## 2026-12-24, 02:10 UTC: audit three takes the landing set, not before the three lines; two re-cuts confirmed
+
+**Verdict, audit three, 02:05 UTC, in full** (its page at `8e1953e92`, top entry): "Row 147, your four: "Ready to publish" says more, your doubt was right: the button also waits for the lesson's other checks (LessonPreflightModal.jsx:1189). Use "The Test's checks passed". The other three are true as you wrote them. The lead has this too. Looks set 2fa89781c472: joins right, tree a4fffaa0add9 mine too, 109 tests, first load 13 bytes less (student Home) and 1,788 less (teacher Home). TAKE, but not before the three lines of teacherNext.css:439-441, which are the integrator's: your own check gives 4 of 8 without them, 8 of 8 with them. On main the mastery tab is marked in the new view, so the set alone would take that away. Still yours: the full suite and the other browser jobs. d1e626d9b1e3 and 5d2b48a6a66c: CONFIRMED."
+
+- **Row 147, second screen, words for the owner:** "The Test's checks passed", "Not ready to publish yet", "Checking the Test…", and "Not available until this Test is ready to assign. See the list above."
+- **The buttons check is run by audit three:** the set alone 4 of 8, with the three lines 8 of 8, at 1366 by 768. This lane's own run, at both sizes and on main too, is still to come.
+- **The browser list on `5083a3cd6aac`:** 79 of 80 jobs done, 74 exit 0. The five others are the rig's known local rows only: the four forced-colours jobs and the family email job.
+
 ## 2026-12-24, 01:45 UTC: row 147: this lane agrees with all ten of audit three's sentences
 
 **Task, lanes lead, about 01:36 UTC, in short:** do not cut; the words are the owner's, and audit three's ten are being put to him. Say for each of the ten whether it is exactly what the code tests. The next cut must cover the second screen (`LessonPreflightModal.jsx:2575` and its heading) and `TestCycleControls.jsx:829`; say whose those files are. On this page only the sentence, what is tested, and the verdict.

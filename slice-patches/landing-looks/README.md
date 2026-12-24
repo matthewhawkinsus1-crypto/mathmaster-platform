@@ -2,11 +2,12 @@
 
 Thirteen fixes of the teacher data lane, joined in one patch, one commit. Client only: no server function, rule, index or package changes.
 
-**Do not land it yet.** Three things are missing:
+**Audit three, 24 December, 02:05 UTC: the joins are right; TAKE, but not before the three lines named here.**
+
+**Do not land it yet.** Two things are missing:
 
 1. **Three lines of `src/components/teacher/next/teacherNext.css`** (439, 440, 441), which are the integrator's. Without them, in the new teacher view, TEKS & Mastery no longer shows which tab is chosen, and Submit on Tests is grey instead of red. See below.
-2. Audit three's verdict on the joins.
-3. The full runs on this tree.
+2. The full runs on this tree.
 
 | | |
 | --- | --- |
