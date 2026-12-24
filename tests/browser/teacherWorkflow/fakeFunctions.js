@@ -216,7 +216,9 @@ const writeFamilyContact = (message, logContact, nowMs) => {
 };
 // Scenario knobs: fail the next N snapshot saves; make weekly Path fail like production did.
 harness.failNextPersists = harness.failNextPersists || 0;
-harness.weeklyPathFails = new URLSearchParams(window.location.search).get('weeklyPath') !== 'ok';
+harness.weeklyPathFails = !['ok', 'cut'].includes(new URLSearchParams(window.location.search).get('weeklyPath'));
+// `&weeklyPath=cut`: the answer was cut at its limit, so the teacher is told it is not whole.
+harness.weeklyPathCut = new URLSearchParams(window.location.search).get('weeklyPath') === 'cut';
 harness.calls = [];
 harness.unimplementedCalls = [];
 // The signed-in teacher is a teacher of record, not the root administrator.
@@ -425,6 +427,13 @@ const handlers = {
     };
   },
   resolveSignedInRole: () => ({ role: 'teacher' }),
+  // What an absence earns (the server's own checks on it are tests/platform/attendanceExtension*'s): the later cutoff, for this class's own student.
+  applyStudentAttendanceExtension: ({ classId, studentId, assignmentId, proposedLateDueAtMs } = {}) => {
+    const cls = requireClassTeacher(classId);
+    if ((harnessStore.get(`grades/${studentId}`) || {}).classId !== cls) throw rejection('failed-precondition', 'This student does not currently belong to that class.');
+    if (!harnessStore.get(`assignments/${assignmentId}`)) throw rejection('not-found', 'That assignment was not found.');
+    return { applied: Number.isFinite(proposedLateDueAtMs) };
+  },
   // authoringFunctions.js getAssignmentEvidenceSummary, as Review / Edit Setup
   // asks it: every student, whoever teaches them now. The delete dialog's own
   // question has no fake. harness.failStudentWorkCheck: the server is out of reach.
@@ -1344,7 +1353,7 @@ const handlers = {
       const goal = harnessStore.get(`weeklyPathGoalSnapshots/${studentId}__${weekKey}`);
       if (goal) goalsByStudentId[studentId] = goal;
     });
-    return { byStudentId, goalsByStudentId, truncated: false };
+    return { byStudentId, goalsByStudentId, truncated: harness.weeklyPathCut };
   },
   // A class's weekly Path auto-publish setting (functions/index.js
   // getWeeklyPathClassroomSync / setWeeklyPathClassroomSync): the class's

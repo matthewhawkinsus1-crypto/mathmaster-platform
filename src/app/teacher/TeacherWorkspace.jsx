@@ -320,6 +320,7 @@ export default function TeacherWorkspace({
   // from the one account that needs to fix/deploy it.
   const rootAdminUiEligible = user.isRootAdmin === true
     || isRootAdminEmail(user.email);
+  const isRootAdmin = user.isRootAdmin === true;
   // The administrator's screen (./administrationView.jsx), asked for as soon
   // as the workspace draws for the one account that can open it.
   const administration = useOnDemandCode(administrationView, rootAdminUiEligible);
@@ -706,11 +707,12 @@ export default function TeacherWorkspace({
       learningProfilesByStudentId={teacherLearningProfiles}
       activeClassId={activeClass.classId}
       classes={classes}
+      allClasses={allClasses}
       noClassOfTheirs={noClassOfTheirs}
       teacherUid={auth.session?.uid || user.uid || ''}
       teacherEmail={user.email || ''}
       teacherLabel={user.displayName || user.name || user.email || 'Your teacher'}
-      isRootAdmin={user.isRootAdmin === true}
+      isRootAdmin={isRootAdmin}
       studentSupportEvents={studentSupportEvents}
       studentSessionSummaries={studentSessionSummaries}
       onRecordStudentSupportEvent={handleRecordStudentSupportEvent}
@@ -748,12 +750,12 @@ export default function TeacherWorkspace({
   // WHAT THE NEW VIEW'S SCREENS READ, by the workspace's own names (null with the switch off). Which
   // screen is drawn, and what each is given, is ./newViewScreens.jsx's, fetched with the switch.
   const nv = newView.on ? {
-    teacherTab, view: newView.viewOf(teacherTab), home: classicHome?.props, handOff, selectTeacherTab, setActiveClass, activeClass,
-    classes, classesById, allStudents, assignments, user, now, studentsInActiveClass, gradingPeriodSettings, teacherStudentDataMode,
+    view: newView.viewOf(teacherTab), teacherTab, home: classicHome?.props, handOff, selectTeacherTab, setActiveClass, activeClass,
+    classes, allStudents, assignments, user, now, studentsInActiveClass, gradingPeriodSettings, teacherStudentDataMode,
     gradebookHasPracticePass, setProfileDrawerStudentId, openAssignmentHub, beginEditAssignmentSetup, teacherActionItems,
     actionGradeScope, openActionWorkflow, studentSupportEvents, parentContacts, setParentContactSourceAction, completeParentFollowUp,
-    profileDrawerStudent, profileDrawerSupportEvents, setGradeExportScope,
-    parts: { ClassRewardRequestsPanel, ClassRewardCatalogEditor, PracticePassLimitSetting, LatePassClassSettings, LatePassClassLine },
+    profileDrawerStudent, profileDrawerSupportEvents, setGradeExportScope, libraryNavigation, setLibraryNavigation,
+    parts: { ClassRewardRequestsPanel, ClassRewardCatalogEditor, PracticePassLimitSetting },
   } : null;
   // The new view: every student name opens the student's profile as one page, with the family, conduct and
   // gradebook parts it lacked (StudentProfileDrawer's `page`; two more pieces of ./newViewScreens.jsx).
@@ -886,10 +888,10 @@ export default function TeacherWorkspace({
         busy={{ warmup: warmupControlBusyKey, section: sectionAccessBusyKey, dolUnlock: dolUnlockBusyKey, dolGrant: dolAttemptGrantBusyKey, dolControl: dolControlBusyKey }}
         onClose={() => setAssignmentHubTarget(null)}
         onOpenGrades={(classId, assignmentId) => handOff.openGradebookFor(classId, assignmentId)}
-        onOpenStudentWork={(classId, assignmentId, studentId) => handOff.openGradebookFor(classId, assignmentId, studentId)}
+        onOpenStudentWork={handOff.openGradebookFor}
         onOpenLive={(classContext, assignmentId) => openLiveFor(classContext, assignmentId)}
         onOpenExport={(scope) => handOff.openGradeExport(scope)}
-        onOpenStudent={(studentId) => { setProfileDrawerStudentId(studentId); }}
+        onOpenStudent={setProfileDrawerStudentId}
         onOpenClass={(classContext) => { setAssignmentHubTarget(null); handleGoToClassFromHome(classContext); }}
         onPreview={(assignment) => { setAssignmentHubTarget(null); startTeacherPreview(assignment.id); }}
         onOpenTestCycleResults={(assignment) => { setAssignmentHubTarget(null); setFocusedTestCycleAssignmentId(assignment.id); setTeacherTab('exams'); }}
@@ -993,7 +995,7 @@ export default function TeacherWorkspace({
 
       <div className="mm-dashboard-shell" style={{ maxWidth: '1360px', margin: '0 auto', background: 'var(--mm-surface)', borderRadius: '12px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)', display: 'flex', alignItems: 'stretch' }}>
         {newView.on ? (
-          <TeacherRail activeTab={teacherTab} activeView={newView.viewOf(teacherTab)} onSelectTab={selectTeacherTab} classes={classes} activeClassId={activeClass.classId} onSelectClass={setActiveClass} />
+          <TeacherRail activeTab={teacherTab} activeView={nv.view} onSelectTab={selectTeacherTab} classes={classes} activeClassId={activeClass.classId} onSelectClass={setActiveClass} />
         ) : (
         <TeacherSidebar
           activeTab={teacherTab}
@@ -1032,14 +1034,14 @@ export default function TeacherWorkspace({
         {newView.on && (
             <TeacherTopBar
               activeTab={teacherTab}
-              activeView={newView.viewOf(teacherTab)}
+              activeView={nv.view}
               onSelectTab={selectTeacherTab}
               classes={classes}
               activeClassId={activeClass.classId}
               onSelectClass={selectClassInTopBar}
               allowAllClasses={CLASS_SCOPED_TABS[teacherTab]?.allowAllClasses !== false}
               onFind={() => setQuickSearchOpen(true)}
-              userLabel={user.displayName || user.name || user.email || ''}
+              user={user}
               onClassicView={() => newView.setOn(false)}
               onAdministration={rootAdminUiEligible ? () => setTeacherWorkspaceMode('administration') : null}
               onLogout={handleLogout}
@@ -1229,6 +1231,7 @@ export default function TeacherWorkspace({
 
           {teacherTab === 'library' && (
             <AssignmentLibrary
+              nv={nv}
               assignments={assignments}
               folderPaths={assignmentFolderPaths}
               onCreateFolder={handleCreateFolder}
@@ -1281,6 +1284,7 @@ export default function TeacherWorkspace({
             movingFolderAssignmentId,
             movingFolderValue,
             now,
+            nv,
             openAssignmentHub,
             openDeleteDialog,
             openGradebookFor: handOff.openGradebookFor,
@@ -1325,14 +1329,14 @@ export default function TeacherWorkspace({
               pacingByClass={pacingByClass}
               skillOverrides={skillOverrides}
               onChangeClassPeriod={handleChangeClassPeriod}
-              teacherEmail={user?.email || ''}
+              teacherEmail={user.email || ''}
               onSupportProfileSaved={handleSupportProfileSaved}
               onGenerateIEPReport={openIEPReport}
               isRootAdmin={rootAdminUiEligible}
               onOpenAdministration={() => setTeacherWorkspaceMode('administration')}
               onOpenProfileDrawer={setProfileDrawerStudentId}
               onOpenAssignment={openAssignmentHub}
-              onOpenStudentWork={(classId, assignmentId, studentId) => handOff.openGradebookFor(classId, assignmentId, studentId)}
+              onOpenStudentWork={handOff.openGradebookFor}
               gradingPeriodSettings={gradingPeriodSettings}
               recordToOpenStore={recordToOpenStore}
               onSelectClass={setActiveClass}
@@ -1365,6 +1369,7 @@ export default function TeacherWorkspace({
               onKeepExtension={handleKeepAttendanceExtension}
               onApplyShorterExtension={handleApplyShorterAttendanceExtension}
               initialClassId={activeClass.classId}
+              nv={nv}
             />
           )}
 
@@ -1395,7 +1400,7 @@ export default function TeacherWorkspace({
               contacts={parentContacts}
               teacherEmail={user.email || ''}
               teacherName={user.displayName || user.name || ''}
-              isRootAdmin={user.isRootAdmin === true}
+              isRootAdmin={isRootAdmin}
               initialClassId={activeClass.classId || null}
               onRecordContact={(contact) => parentContactStore().then((store) => store.recordParentContact({ db, teacherEmail: user.email, contact }))}
             />
@@ -1453,7 +1458,7 @@ export default function TeacherWorkspace({
               onDolControl={handleDolControlForClass}
               dolControlBusyKey={dolControlBusyKey}
               onOpenAssignment={openAssignmentHub}
-              onOpenLive={(classContext) => openLiveFor(classContext, null)}
+              onOpenLive={openLiveFor}
               onOpenExport={(classId) => handOff.openGradeExport({ classIds: [classId] })}
               gradingPeriodSettings={gradingPeriodSettings}
               initialPeriod={homeNavigationPeriod}
@@ -1487,23 +1492,23 @@ export default function TeacherWorkspace({
               <ClassRewardCatalogEditor
                 classId={activeClass.classId}
                 ownerUid={user.uid}
-                className={classes.find((entry) => entry.classId === activeClass.classId)?.name}
+                className={classesById[activeClass.classId]?.name}
               />
               {/* The Practice Pass limit applies in every class, linked to TEAMS or not (decision C on #690). */}
               <PracticePassLimitSetting
                 classId={activeClass.classId}
-                className={classes.find((entry) => entry.classId === activeClass.classId)?.name}
+                className={classesById[activeClass.classId]?.name}
               />
               {/* Late Passes in this class: on or off, and the limits (plan phase 4). */}
               <LatePassClassSettings
                 classId={activeClass.classId}
-                className={classes.find((entry) => entry.classId === activeClass.classId)?.name}
+                className={classesById[activeClass.classId]?.name}
               />
             </section>
           )}
 
 
-          {teacherTab === 'classes' && (
+          {teacherTab === 'classes' && !nv?.view && (
             <div>
               <h2 style={{ marginTop: 0 }}>Class & Bell Schedule Settings</h2>
               <ClassCourseSettings classPeriods={CLASS_PERIODS} courseProfiles={courseProfiles} assignments={assignments} onChange={handleUpdateCourseProfile} onSave={handleSaveCourseProfiles} saving={courseProfilesSaving} />
@@ -1614,10 +1619,10 @@ export default function TeacherWorkspace({
               students={allStudents}
               teacherUid={auth.session?.uid || user.uid || ''}
               teacherEmail={user.email || ''}
-              isRootAdmin={user.isRootAdmin === true}
+              isRootAdmin={isRootAdmin}
               gradingPeriodSettings={gradingPeriodSettings}
               initialScope={gradeExportScope}
-              onOpenGrades={(classId, assignmentId) => handOff.openGradebookFor(classId, assignmentId)}
+              onOpenGrades={handOff.openGradebookFor}
               onOpenAssignment={(assignmentId, classId) => openAssignmentHub(assignmentId, classId)}
             />
           )}
@@ -1667,7 +1672,7 @@ export default function TeacherWorkspace({
               // simulations they already run on this same secure runtime.
               testCycleAssignments={assignments.filter(isTestCycleAssignment)}
               focusedTestCycleAssignmentId={focusedTestCycleAssignmentId}
-              onPreviewTestCycle={(assignment) => setTestCyclePreviewAssignment(assignment)}
+              onPreviewTestCycle={setTestCyclePreviewAssignment}
             />
           )}
 
@@ -1676,7 +1681,7 @@ export default function TeacherWorkspace({
               <h2 style={{ marginTop: 0 }}>Math Tools Lab</h2>
               <p style={{ color: 'var(--mm-ink-muted)', marginTop: '-4px' }}>
                 A preview bench for the interactive tools. These run standalone — nothing here is graded,
-                saved to a student record, or published to Google Classroom, so it is safe to experiment.
+                saved to a student record, or published to students, so it is safe to experiment.
               </p>
               <MathToolsLab />
             </div>

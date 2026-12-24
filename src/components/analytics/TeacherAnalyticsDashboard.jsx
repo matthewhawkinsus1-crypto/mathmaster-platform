@@ -63,7 +63,7 @@ export const TeacherAnalyticsDashboard = ({
 
   return (
     <div>
-      <DistrictAnalyticsView analytics={analytics} title="Class analytics & readiness" />
+      <DistrictAnalyticsView analytics={analytics} title={typeof document !== 'undefined' && document.documentElement.dataset.teacherView === 'new' ? 'Readiness' : 'Class analytics & readiness'} />
 
       <h2 style={{ marginTop: 30, marginBottom: 4 }}>Suggested instructional groups</h2>
       <p style={{ color: 'var(--mm-text-muted)', marginTop: 0, maxWidth: '70ch' }}>

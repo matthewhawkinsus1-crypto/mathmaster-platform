@@ -285,7 +285,7 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
 
   return (
     <div>
-      <h2 style={{ marginTop: 0 }}>{adminMode ? 'Administration' : 'Student Access'}</h2>
+      <h2 style={{ marginTop: 0 }}>{adminMode ? 'Administration' : typeof document !== 'undefined' && document.documentElement.dataset.teacherView === 'new' ? 'Accounts' : 'Student Access'}</h2>
       <p style={{ color: 'var(--mm-text-muted)', maxWidth: '80ch', lineHeight: 1.6 }}>
         {adminMode
           ? 'Root administration is server-authorized. Manage teacher access, student accounts, permanent erasure, and the administrative audit trail here.'
@@ -293,7 +293,7 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
       </p>
       <p style={{ color: 'var(--mm-text-muted)', maxWidth: '80ch', lineHeight: 1.6, marginTop: 0 }}>
         Each student has a <strong>MathMaster ID</strong> — they sign in with it, and all of their work stays attached to it — and a{' '}
-        <strong>district ID</strong>, the only number grade exports to TEAMS use. They are usually the same. If a district ID is wrong,
+        <strong>district ID</strong>, the only number grade exports use. They are usually the same. If a district ID is wrong,
         use <em>Edit district ID</em> on the student&apos;s row: it changes only the number grade exports use.
       </p>
 
@@ -403,7 +403,7 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
         {!loading && noDistrictIdCount > 0 && (
           <p data-district-id-diagnostic style={{ margin: '0 0 12px', padding: '9px 12px', borderRadius: '8px', background: 'var(--mm-warning-soft)', color: 'var(--mm-warning-text)', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.5 }}>
             <strong>{noDistrictIdCount} student{noDistrictIdCount === 1 ? ' has' : 's have'} no usable district ID on file.</strong>{' '}
-            Their grades cannot be exported to TEAMS until one is added with <em>Add district ID</em> or <em>Edit district ID</em>.
+            Their grades cannot be exported until one is added with <em>Add district ID</em> or <em>Edit district ID</em>.
           </p>
         )}
 

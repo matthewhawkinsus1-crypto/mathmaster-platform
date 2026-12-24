@@ -25,7 +25,7 @@
 //   C10 with no class to offer, a lesson's review and a student's page say who
 //       can give one
 //   C11 a student with no class record, in a period a colleague teaches too, is
-//       on no roster, and the bar says so
+//       on no roster: the bar says so, and so does the new view's Home
 //   C12 "Release Feedback" on a Quiz both teach names the colleague's class, not its id
 //
 // Exit code 1 on any finding. Screenshots in tests/browser/artifacts/colleagueClass/.
@@ -268,6 +268,11 @@ for (const [query, isRoot] of [['', false], ['&rootAdmin=1', true]]) {
   await page.waitForTimeout(2500);
   expect('C11', (await main(page)).includes('1 student is not on any class roster'), `the bar does not say ${name} is on no roster`);
   await shot(page, 'c11-no-roster');
+  await newView(page);
+  const row = page.locator('.tn-needs__row', { hasText: 'not on any class roster' });
+  await row.waitFor({ timeout: 20_000 }).catch(() => {});
+  expect('C11', await row.count() === 1 && (await row.innerText()).includes('1 student is not on any class roster'), `the new view's Home does not say ${name} is on no roster`);
+  await shot(page, 'c11-no-roster-new-view');
   await context.close();
 }
 {
