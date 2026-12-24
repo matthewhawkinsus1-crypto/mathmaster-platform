@@ -20,7 +20,7 @@ The owner's answers of 24 December 2026. Each is its own patch, and **each merge
 | File 5's browser check, `reviewClaimsNoRecentWorkJourneys.mjs`, laptop and phone | Passes; 2 findings on the old code |
 | Files 6 and 7's browser check, journey C8 of `caseReviewJourneys.mjs`, laptop and phone | Passes; 4 findings on the old code |
 | Journeys C1, C4 and C5 of the same check | Pass |
-| Full platform run | Not yet: it waits for #928 |
+| Full platform run on files 1 to 7 together, by audit nine | Clean: 23,087 run, 23,085 pass, 0 fail, 2 skipped |
 
 Row 586 (Q463) is not here: it is cut after `MASTERY-MATRIX-SAYS-WEIGHTED` lands.
 
