@@ -31,6 +31,7 @@ Raised only; none of these holds a patch unless its row says so.
 - A pull request that changes the check, its lesson, either config, the frame, the moving board, the example player or the note cards runs the job.
 - I ran both steps' own commands: 76 of 76 in 67 seconds. The job took about two and a half minutes on main's last two runs, of 20 allowed.
 - Ledger and lint clean.
+- Full platform suite with this patch in: the lane's own run, not mine, on tree `56c332eae596`, without PLATFORM-WORDS: 22,558 tests, 22,556 pass, 2 skipped, 0 fail.
 - Not run: the workflow itself on GitHub, and the Playwright version CI installs. The first pull request that carries it is its first real run.
 
 ## NEW-VIEW-CHECK (`claude/lane-design-moving-explanations` at `401e82a4b`)
