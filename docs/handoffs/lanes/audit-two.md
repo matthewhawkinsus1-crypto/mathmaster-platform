@@ -4,6 +4,8 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
+| Row 10, gradebook-keeps-its-lesson `e97be90828d1…`, on `df50a21a8c9c` | **TAKE**, once the owner says yes to a fuller question and CI's browser jobs are in |
+| Row 6, take-off-the-follow-up-list `a313aa46e030…`, on `df50a21a8c9c` | **TAKE WITH CHANGES** (two, both tried), then the owner's yes. As cut, one click can also close an older follow-up that the list does not show |
 | Ruling: `newStudentViewSecureTest.mjs` red beside COMBINED-APPROVED-NINE and the three on it (`8414ae023d92`) | **Not the patches'.** Main alone goes red as often. It no longer holds them back; CI's own job on the merge must still be green |
 | APPROVED-TEN-TOGETHER `f0f5f3fb4e6b…`, on `df50a21a8c9c`, in APPROVED-ELEVEN-TOGETHER's place | **CONFIRMED: TAKE**, once the lane's platform suite and CI's browser jobs are in. It is the eleven without row 156 |
 | PACING-THREE-PHRASES `2bce98107427…` (row 156 cut down), on `df50a21a8c9c` | **TAKE**, once its platform suite and browser jobs are in. It goes no further than the page the owner said yes to |
@@ -129,6 +131,59 @@ Seen in local builds with made-up data, at 1366x768, drawn in Inter. Newest firs
 | The same screen, after one scroll | Slices of the page show between the top bar, the question bar and the pinned task: half of "Transformations Lab" and half of the "Open Work View" button | yes | student | not known | the same |
 | Transformations Lab after a wrong Submit (one-question test page, not the app) | Two messages under each other say the same thing: "Not yet", then "Not quite" in a red box | no | student | `src/tools/transformations/TransformationsLab.jsx`, `feedbackBlock`; the red box's file is not known | one made-up match question |
 | Transformations Lab, Grab the Graph on, as the question opens | The names "vertex" and "arm" sit on the axis numbers and the target line | no | student | `src/tools/transformations/grab/GrabTheGraph.jsx`, `place` in `handle` (on the lane's branch) | the same |
+
+## Row 10: the Gradebook keeps the lesson (24 December)
+
+**Covers.** Branch `claude/lane-polish-top-twenty` at `4d58ac084`, `first-hour/gradebook-keeps-its-lesson.patch`, sha256 `e97be90828d13467bdc4139e2157b4dff38e6eaa2add2288fc7d697cc6f8332c`. Base main `df50a21a8c9c`. My tree is the lane's, `0b1416bf4f53`. Ledger clean.
+
+**Verdict: TAKE**, once the owner says yes and CI's browser jobs are in.
+
+**The question should say one thing more.** The patch is named for "the lesson a teacher chose", but it also keeps a lesson the Gradebook picked by itself. A teacher who looks in the morning, chooses nothing, and comes back in the afternoon without loading the page again finds the morning's lesson; today they would find the one due next. In plain words: *"When a teacher comes back to the Gradebook, may it stay on the lesson that class was last on, even one the Gradebook picked itself, until the page is loaded again?"* If the owner wants only a chosen lesson kept, the patch must change.
+
+**Can a kept lesson show under another class?** No. It is kept by class id, and opened only if it is in that class's own list at that moment.
+
+**After a class changes teacher?** Signing out does not empty the memory. A second person signing in on the same open page, with the same class, could start on the lesson the first was on. It is one of that class's own lessons, and only its id is kept: no name, grade or answer. I do not ask for a change.
+
+**On the screen,** both teacher views, 1366 by 768, my sealed rig, no real host tried: the lane's driver, all lines ok (Students and back, Export grades and back, another class on the way).
+
+**Broken on purpose.** Its tests catch one memory for all classes, a lesson no longer the class's, and one opened over a student. They do not catch the screen's wiring: the answer thrown away, or asked for only once. The lane's browser driver covers coming back, but CI does not run it. Worth saying at the merge; I ask for no new cut.
+
+**First load:** nothing changes. **Not run by me:** the whole platform suite and CI's browser jobs.
+
+## Row 6: a parent follow-up pressed by mistake can be taken back (24 December)
+
+**Covers.** Branch `claude/lane-polish-top-twenty` at `4d58ac084`, `first-hour/take-off-the-follow-up-list.patch` (second cut), sha256 `a313aa46e03074492973fa6743a983be3ab1bcd47688f95b2c256f19a8283307`. Base main `df50a21a8c9c`. My tree is the lane's, `c8f3c509aa2d`; with row 10, in either order, `590aac5778a0`. Ledger clean.
+
+**Verdict: TAKE WITH CHANGES**, two; then the owner's yes and CI's browser jobs.
+
+**The fault.** The list counts the last 14 days. The button answers *every* press on that student in the page's history, however old. I drew the real rows with made-up events:
+
+| The student's history | Closed by one click, as cut | With change 1 |
+| --- | --- | --- |
+| One press today | today's | today's |
+| A press 20 days ago, still owed, and one by mistake today | **both** | today's; the older one stays owed |
+| A press 5 days ago and one today | both | both: both are why the student is on the list |
+| Contacted 60 days ago, and one press today | no button at all | today's |
+
+In the second row the older follow-up leaves the Action Center and Families, and nothing on the card said it was there.
+
+**Change 1.** In `src/components/teacher/ParentFollowUpRows.jsx`, take a `nowValue` prop, and end the filter in `pressesOf` with `&& nowValue - Date.parse(event.createdAt) <= 14 * 86400000`, the list's own window. In `src/components/teacher/StudentSupportDashboard.jsx`, pass `nowValue={nowValue}` to `<ParentFollowUpRows`. In `tests/platform/parentFollowUpUndo.test.mjs`, the test that runs the helpers must hand them `nowValue` (`now`) as well; nothing it expects changes.
+
+**Change 2, a test.** Taking `event.studentId === studentId &&` out of `pressesOf` leaves every test green, 611 nearby ones too. That fault would close other students' follow-ups with one click. Add a test: with this student's press today, an older one of 20 days, and another student's press, `pressesOf` gives today's only. I tried both changes: 7 pass; each half taken out, red.
+
+**What else I read.**
+
+- **Who reads the new record.** Its kind `resolved` closes what it names, in the Action Center, Home and Families, and nothing else. The server's hold on TEAMS grades reads the kind too, but matches only integrity reviews by id. Watch Practice asks for the stage `resolved` as well, so it is not ended. The press stays in the history.
+- **What it cannot close:** an integrity incident, a note, a day the teacher confirmed. Only the Live tile writes a follow-up with the source `liveMonitor`.
+- **Rules:** the record carries the page's class, as Mark contacted does. No rule, index or server function changes.
+
+**On the screen,** both teacher views, 1366 by 768, my sealed rig, no real host tried: the lane's own driver, all lines ok. The button stands beside Mark contacted; after it, the list, the Action Center and Families are clear of the student.
+
+**First load** (with row 10): teacher home 8 bytes smaller, the others unchanged.
+
+**For the owner, beside the lane's question:** the rows now load on demand. If the device is offline before they have loaded, the card says "This device is offline. The list shows when it is back online." Those words are new on this card.
+
+**Not run by me:** the whole platform suite and CI's browser jobs.
 
 ## The secure Test check that goes red by itself: a ruling (24 December)
 
