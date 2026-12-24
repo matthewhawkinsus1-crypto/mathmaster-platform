@@ -117,6 +117,8 @@ Patches 1, 2, 4 and 5: the same sha256. **Patch 3 is cut again: `49b9ace370bcbf7
 
 Trees after 1 to 4: `d7621cafb33d1cdcf7b9dd76e20ee8b49bd7e985`, `e227f75416a33080f00ec370d939ec8af095fec9`, `f9e3b0ade19a00ce9bb195246fef1293de99226d`, `f0a0d78d1de6d154af769b11617a96e4d57ec25f`; with the scratch timing patch and patch 5 `984b69ec5aa9c508afb3c0bad153b15a03d5d74d`. Ledger 0 after each and on the whole; `switchLedger.test.mjs` 14 of 14 after 1 to 4 and on the whole. Own and near tests on the whole stack, switch off: 487, all pass. Not run here yet: the full suite, lint, the emulator suites, browsers. Main's own CI had not finished there at 11:18 UTC.
 
+**EXIT-TICKET-TIMING-ENDS has its new cut** (by its own lane, 11:26 UTC): `5cb8a86404b04ea065ef86e0df04e57959fd4d87ec9c887f49f71e9158fdfe3c`, at `b7d1e15660` on its branch. Compared here: every added and removed line is the same as before. It applies between patches 4 and 5 as it is, and the whole stack is the same tree tested above, `984b69ec5aa9`. Ledger 0 and the ledger-order test 14 of 14 after each of the six; own tests, its test and the ledger-order test, 88 of 88. Audit three is asked to confirm it. It is also inside that lane's APPROVED-ELEVEN-AFTER-954, commits 15 and 16: whichever lands first, the other must leave it out.
+
 **The lead's rule (24 December, 11:18 UTC):** the same as at the last move; also say so if a patch touches a file #954 changed. This lane's does: the two files above.
 
 ### A fifteenth time: `96734c77e0d3` (#928)

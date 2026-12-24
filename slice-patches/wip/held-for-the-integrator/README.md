@@ -2,11 +2,11 @@
 
 **Kept out of Exit Tickets, Quizzes and Tests** (the owner's decision, Q257, 23 December 2026: practice and classwork first). Only patch 3 gives a teacher anything to add, and it holds the check.
 
-**The switch must not go on before EXIT-TICKET-TIMING-ENDS is on main** (sha256 `06b166a78146…`, `claude/lane-polish-fixes-assignments-library`). Without it, taking out a lesson's exit ticket leaves its timing on, and the app times another question as the exit ticket. That could be a Balance question.
+**The switch must not go on before EXIT-TICKET-TIMING-ENDS is on main** (sha256 `5cb8a86404b0…`, `claude/lane-polish-fixes-assignments-library`). Without it, taking out a lesson's exit ticket leaves its timing on, and the app times another question as the exit ticket. That could be a Balance question.
 
 **State: not ready. Cut on the new main; checks still running.** Base: main `45f9341d7e242a6bf29a254cc9389d5b92122ceb` (24 December 2026). Switch: `BALANCE_THAT_BREAKS`, off. Apply patches 1 to 4 in order with `git apply --index`; `git write-tree` after each gives the tree shown (replayed and checked). `vite.config.js` still waits for the integrator's go-ahead by file.
 
-**On this base:** the ledger, 0 after each patch and on the whole; own and near tests, 487, all pass. **EXIT-TICKET-TIMING-ENDS as published (`06b166a78146…`) does not apply here:** one ledger record meets #954's, and its own lane must cut it again. Patch 5's tree was made with that record joined in scratch, so it will be stated again when the new cut is out.
+**On this base:** the ledger, 0 after each patch and on the whole; own and near tests, 487, all pass. EXIT-TICKET-TIMING-ENDS was cut again by its own lane for this main, `5cb8a86404b04ea065ef86e0df04e57959fd4d87ec9c887f49f71e9158fdfe3c`, only its ledger record changed; it applies between patches 4 and 5 as it is, tree `21a7043471bfa2b75ed204b9238f3b0d6d429acd`. That lane also carries it inside its APPROVED-ELEVEN-AFTER-954 (commits 15 and 16): whichever lands first, the other must leave it out. If it is on main already, skip it here.
 
 Run on `df50a21a8c9c`, two mains earlier, with patch 3 as `1d357c443eca`, whole stack, switch off: the full platform suite, 22,943 tests, 0 failed, 2 skipped; the plain checks, lint, tools tests and first-load budget, 0; first load by content, 0 bytes; the ledger, 0 after each patch and on the whole. All 38 emulator suites, 0; this tool's own server tests, 6 of 6. Main itself is green there (run 51521541943). Still running: 27 browser jobs that open this tool's screens. The full browser list is complete on `7ce89961f5ce`, with the earlier patch 3 (`7ca4379b3bef`). Everything that ran, with its base: `docs/handoffs/lanes/build-balance.md`.
 
@@ -39,7 +39,7 @@ In patch 2 the only file that differs is `docs/plans/switch-ledger/functions/sha
 - **2** is the grading: two new files, one switched line each in `gradingManifest.mjs` and `toolGraders.mjs`, and the hold in `submissionIngestion.mjs`. No new server function; `ingestStudentSubmissions` marks it.
 - **3** is the screen, the registrations, the authoring block, Pre-Flight, View Student Work, and one switched line in `FullAssignmentAudit.jsx`.
 - **4** is one step in `student-runtime-browser-gates.yml` and one path in `ciAreas.mjs`.
-- **5 is one test, and goes on last, after EXIT-TICKET-TIMING-ENDS.** Applied on patches 1 to 4 and then that patch (on `df50a21a8c9c`, as cut by its own lane, `06b166a78146…`), it passes. Without that patch it fails, as it should.
+- **5 is one test, and goes on last, after EXIT-TICKET-TIMING-ENDS.** Applied on patches 1 to 4 and then that patch (as cut by its own lane, `5cb8a86404b0…`), it passes. Without that patch it fails, as it should.
 
 **The tool ships with no timer.**
 
