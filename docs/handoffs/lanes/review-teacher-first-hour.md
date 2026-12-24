@@ -877,11 +877,13 @@ Written 24 December, 08:01 UTC. HELD, neither has the owner's yes. Cut on main `
 | First load, by content | 0 bytes | 0 bytes |
 | Own tests | 7, red when any of 9 parts is broken | 6, red when any of 6 parts is broken |
 | Ledger, `switchLedger.test.mjs` | 0 (12 hunks, box a), 0 | 0 (7 hunks, box a), 0 |
-| Seen | Usual view at 1366 and 390, new view at 1366, before the last change of words ("Not in these grades yet." and "Not in these files." stood there) | 1366 and 390 |
+| Seen | Usual view at 1366 and 390, new view at 1366. The final words again in the usual view (S82); once the teacher had counted the answer, the lesson said "Final grades are ready to export." again | 1366 and 390 (S83) |
 
 **Still untrue after P81 (SHOWN):** "See results" on that row opens a page that says "Not counted — this closed with no recorded work" and "the grade above can no longer change." **Not looked at (READ):** Automatic TEAMS sync does not ask about waiting answers either.
 
-**Under way on both together** (`a500ad0e7537`): the full suite, and six browser jobs on rig `c37cab0f2`.
+**The full suite on both together,** tree `a500ad0e7537`, 08:02 to 09:05 UTC, 24 December: **22,910 unit tests: 22,908 pass, 0 fail, 2 skipped** (the two that need the emulators). Lint, build, the 22 plain checks and `tests/tools` exit 0.
+
+**Browser jobs on it,** rig `c37cab0f2`: `browser-accessibility-ratchet`, `pass3-student-screens-2`, `teacher` pass; `district-id`, `student-grade-journeys`, `teacher-new-view` still to come.
 
 **For the owner, in plain words**
 
