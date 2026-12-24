@@ -2,6 +2,30 @@
 
 Branch `claude/lane-demo-evidence-screens`, from `main` `5f52032a5c5c`. Newest first.
 
+## 24 December 2026, 06:50 UTC: the third walk, as a visiting coordinator, on `main` `df50a21a8c9c`
+
+Findings only, asked for by the lanes lead at 06:35 UTC. **Nothing is cut.** 14 new rows are at the end of Polish notes; 9 would embarrass in a demo.
+
+**How.** `main` `df50a21a8c9c` with none of this lane's patches, built, with the made-up school's own files from the preview branch (`9e240cb46598`). Both teacher views, 1366 and 390 wide. The machine's network was closed off, and the block refused five real Firebase and Google hosts before the school opened; no page then asked for any other machine, and there were no page errors. The school runs on in-browser stand-ins, not the emulator. Not the preview's own build, and not in CI's fonts.
+
+**Opened:** the Mastery matrix and its five other views; Students, three students' drawers and Case reviews, and two students' full records; Gradebook, Class grid, Readiness, Grade Export, the class page, the Question bench, the Honors choice, Home, To review and the Action Center.
+
+**The late answers were put in by hand.** The school has none, so three or five receipts were written into the stand-in store, as `main`'s own check does. They are not a student's work. They show what the screens say, no more. That Case review leaves them out was also run through the server's own function, `summarizeReceipts`. Pressing "Count them" was not tried: the stand-in does not model it.
+
+**Does a number on one screen disagree with another?** Yes: the rows on mastery against the Gradebook, the two trends, the two labels on one time, and "provided". The old ones below stand too.
+
+**Does a sentence say more than the screen shows?** Yes: "records no answers", "Released to the student's class", "completed 0", "none blocking current work".
+
+**What the nine merges changed that the twelve patches assumed**
+- **`CASE-REVIEW-UNFINISHED-COUNT` says "1 missing".** "Missing" used to mean that nothing came. It can now mean that answers wait in the new list. The patch repeats the page's own word, so it is no worse than today, but the word is weaker than when it was cut.
+- **`MASTERY-MATRIX-SAYS-WEIGHTED` is still true.** It explains weights only. It does not say that unanswered questions are left out, which is the larger gap for a student such as Uri Flores. That was so before the merges.
+- **`ACTION-CENTER-GRADE-EXPORT-NAME`:** the Action Center has no row for the late answers. The patch does not depend on it.
+- **The other nine:** nothing found.
+
+**Seen again, already on this page or another lane's:** Demand & Complexity "Never asked of this class" beside Item Analysis with 30 answers a question; "0 of 12" on Readiness and the Learning Profile; CCMR's 30 students; the empty Question bench; "Rigor varied"; the Honors choice with no count; "Grade Transfer"; "Select all 1 exportable" beside "To export 0"; supports 1 and 2; "Opens Dec 20"; the matrix opening on Algebra I.
+
+**The two widths** show the same words. No screen scrolled sideways as a page.
+
 ## 24 December 2026, 06:01 UTC: `main` moved to `df50a21a8c9c`
 
 `main` is `df50a21a8c9c63e1d60e53d56339f216e6e459f3`, nine merges on from `60a4f37aa616`. Its own CI is still running, so it is not known green.
@@ -1242,3 +1266,17 @@ Raised only. Seen at 1366 by 768. Rows already on another lane's page are left o
 | "Grade Transfer", for the page the menu calls Grade Export: the held Recovery mark in the Gradebook and the Recovery audit's sentences; the question editor's note on new weights; TEAMS sync errors; Practice Pass and Class Points messages; errors from saving an export | A name the menu does not have | no | teacher, administrator, visitor | `src/app/teacher/gradebookTabView.jsx:213`; `src/platform/recovery/teacherRecoveryAudit.js:169`, `:170`, `:187`, `:321`; `src/AssignmentQuestionEditorBase.jsx:637`; `src/platform/gradeTransfer/teamsSyncBridge.js:64`, `:104`, `:105`; `functions/shared/rewardGrants.mjs:111`, `:140`; `functions/gradingFunctions.js:3856`, `:3917`, `:3924` | none: read in the code of `main` `2e9ff54b9`, not seen on screen |
 | Action Center, a grade export row after the export, before it is marked uploaded | "Exported package still needs upload acknowledgement." Our words, not a teacher's | yes | teacher, visitor | `src/platform/teacher/teacherActionCenter.js:188` | seen by the teacher first hour lane, the real app on the emulators, `main` `2e9ff54b9`; not seen by me |
 | Home (today's view) and the live room, the badge by each student | "Establishing Baseline" for everyone, however much they have done: the levels are not loaded there | yes | teacher, visitor | `src/components/common/StudentPerformanceBadge.jsx:54` | demo school on `main` `2e9ff54b9`, not the preview's own build |
+| Grading → To review (today's view: Home) and Case review, one student with answers waiting | The list says Morgan Garza's Questions 1, 2 and 3 on Variables on Both Sides wait for the teacher ([picture](demo-evidence-screens/45-late-list.jpg)). Case review calls that lesson "Missing", "no answers", and offers this fact to copy: "MathMaster records no answers on 1 assigned activity whose final cutoff has passed" ([picture](demo-evidence-screens/46-case-facts-with-late-answers.jpg)). Nothing there says answers wait | yes | teacher, visitor | `functions/shared/caseReviewEvidence.mjs:203` counts a waiting answer as "other", which no screen shows; `src/platform/caseReview/narrativeFacts.js:27` | the same, with three late answers put in by hand |
+| TEKS & Mastery (Grading → Mastery), Algebra II, against the Gradebook, one student | Uri Flores: "Meets", High confidence, 77% on A2.7D. The Gradebook has 26% on that lesson: 9 of 29 answered. The matrix never says that questions not answered are left out | yes | teacher, visitor | `src/masteryEngine.js`; the sentence would go in `src/TexasStandardsDashboard.jsx` | demo school's files on `main` `df50a21a8c9c` |
+| Case review → What needs attention?, and → Supports, one support | "Text-to-speech / read aloud · available on 0 · provided on 0 · 1 recorded use". The Supports tab says provided "n/a" for the same support | yes | teacher, visitor | `src/platform/caseReview/attentionSummary.js:100`; `src/components/teacher/caseReview/CaseSupportTab.jsx:41` | demo school's files on `main` `df50a21a8c9c` |
+| Case review → Skills, and → Summary | Skills shows a trend for A2.7D, "75% → 91%", from two days of one lesson. Summary says a trend needs "4 dated values across two or more weeks" | yes | teacher, visitor | `src/platform/caseReview/skillAnalysis.js:86`; `src/platform/caseReview/studentCaseReview.js:76` | demo school's files on `main` `df50a21a8c9c` |
+| Case review → Timeline | On 16 December it lists "Dec 18 — Solving Inequalities assigned. Released to the student's class", as a direct record. It has not opened | yes | teacher, visitor | `src/platform/caseReview/caseTimeline.js:116` | demo school's files on `main` `df50a21a8c9c` |
+| Case review → Completion, and → Summary, active time | The same browser-counted minutes are a "Direct platform record" on one tab and a "Legacy record with limitation" on the other | yes | teacher, visitor | `src/platform/supportEvidence/evidenceAggregation.js:464` | demo school's files on `main` `df50a21a8c9c` |
+| Case review → Narrative facts, the first fact | "The student was assigned 7 MathMaster activities… and completed 0". Four of the seven are still open to the student and one has not opened | yes | teacher, visitor | `src/platform/caseReview/narrativeFacts.js` | demo school's files on `main` `df50a21a8c9c` |
+| A student → Assignments, against Case review, closed lessons | "In progress · 25/29" and "Not started" for lessons marked Closed. Case review calls them "Closed incomplete" and "Missing", and the closed grade "70% so far" | no | teacher, visitor | `src/components/teacher/StudentAssignmentsList.jsx:25` | demo school's files on `main` `df50a21a8c9c` |
+| A student → Learning Profile | "FOUNDATION GAPS 0, none blocking current work", beside "no evidence yet" | yes | teacher, visitor | `src/components/teacher/StudentLearningProfileView.jsx:178` | demo school's files on `main` `df50a21a8c9c` |
+| TEKS & Mastery, a student with no evidence in the course | Estimate "Insufficient", and "Band 3" as the next recommendation. The two exports carry the 3 as well | no | teacher, visitor | `src/TexasStandardsDashboard.jsx:424`, `:452`, `:279` | demo school's files on `main` `df50a21a8c9c` |
+| Home (new view), with late answers waiting | The Grading card says "No review, question or retest waiting", and Needs you does not name them. The Action Center in today's view has no row for them | no | teacher, visitor | `src/platform/teacher/nextView/homeModel.js:318` | the same, with three late answers put in by hand |
+| Home (today's view), with late answers waiting, while any class is in session | Nothing at all. The list appears after the last bell. Student questions, held back the same way, still show a count | no | teacher, visitor | `src/TeacherHome.jsx:259` | the same, with three late answers put in by hand |
+| Classes → a class (today's view), the class bar | "Showing the class for this class" | no | teacher, visitor | `src/app/screenScopes.js:33` | demo school's files on `main` `df50a21a8c9c` |
+| Students → a student (new view) | "No TEAMS average: the student's record is not in this class", for a student in the class. The demo's stand-in server refuses the call; the product is not at fault | yes | visitor | `tests/browser/teacherWorkflow/fakeFunctions.js:1122` | demo school's files on `main` `df50a21a8c9c` |
