@@ -35,8 +35,9 @@ const SCREENS = {
   async 'preflight-preview'(page, view) { await SCREENS.preflight(page, view); await page.locator('[aria-label="Lesson pre-flight review"]').getByRole('button', { name: /Open the student preview/ }).click(); await page.locator(TOOL).waitFor({ timeout: 60_000 }); return '[aria-label="Lesson pre-flight review"]'; },
   async 'student-work'(page, view) {
     await go(page, view, 'Home', 'home');
-    const tile = page.locator('[data-live-tile="910003"]'); await tile.waitFor({ timeout: 60_000 }); await tile.getByRole('button').first().click();
-    const drawer = page.locator('aside[aria-label^="Learning profile for"]'); await drawer.waitFor({ timeout: 30_000 });
+    if (view === 'new') await page.getByRole('main').getByRole('button', { name: /Val Jensen/ }).first().click();
+    else { const tile = page.locator('[data-live-tile="910003"]'); await tile.waitFor({ timeout: 60_000 }); await tile.getByRole('button').first().click(); }
+    const drawer = page; await page.locator('li', { hasText: 'Systems of Equations — Lesson 3: Elimination' }).getByRole('button', { name: 'Work' }).first().waitFor({ timeout: 30_000 });
     await drawer.locator('li', { hasText: 'Systems of Equations — Lesson 3: Elimination' }).getByRole('button', { name: 'Work' }).click();
     await page.getByRole('button', { name: 'Inspect Response / Override Grade' }).first().waitFor({ timeout: 60_000 });
     await page.evaluate(() => { document.querySelectorAll('article').forEach((a) => { if (/Question 3 /.test(a.textContent)) a.setAttribute('data-tv', 'work'); }); });
@@ -46,11 +47,15 @@ const SCREENS = {
     await go(page, view, 'Assignments', 'plan', 'Assignments');
     const card = page.locator('[data-assignment-card="a-today"], [id*="a-today"]').first(); await card.waitFor({ timeout: 30_000 });
     await card.locator('button[aria-haspopup="menu"]').first().click(); await page.getByRole('menuitem', { name: /Edit Questions/ }).or(page.getByRole('button', { name: /Repair Center \/ Edit Questions/ })).first().click();
-    await page.getByRole('region', { name: 'Assignment Repair Center' }).or(page.getByText('Assignment Repair Center')).first().waitFor({ timeout: 60_000 }); await page.waitForTimeout(1500); return 'main, [role="dialog"]'; },
+    const said = []; for (let n = 0; n < 40 && !(await page.locator('section[aria-label="Edit assignment questions"]').count()); n += 1) { said.push(...await page.evaluate(() => document.body.innerText.split('\n').filter((l) => /could not|cannot|Loading/i.test(l)))); await page.waitForTimeout(500); }
+    if (!(await page.locator('section[aria-label="Edit assignment questions"]').count())) throw new Error(`no editor; the page said: ${JSON.stringify([...new Set(said)].filter(Boolean))}`);
+    await page.waitForTimeout(1500); return 'section[aria-label="Edit assignment questions"]'; },
   async 'view-as-student'(page, view) {
     await go(page, view, 'Assignments', 'plan', 'Assignments');
     const card = page.locator('[data-assignment-card="a-today"], [id*="a-today"]').first(); await card.waitFor({ timeout: 30_000 });
-    await card.locator('button[aria-haspopup="menu"]').first().click(); await page.getByText('View as Student', { exact: true }).first().click(); await page.waitForTimeout(3000); return 'body'; },
+    await card.locator('button[aria-haspopup="menu"]').first().click(); await page.getByText('View as Student', { exact: true }).first().click(); await page.waitForTimeout(3000);
+    for (let n = 0; n < 7 && !(await page.locator(TOOL).count()); n += 1) { await press(page.getByRole('button', { name: /^Next/ })); await page.waitForTimeout(1500); }
+    await page.locator(TOOL).waitFor({ timeout: 10_000 }); return 'body'; },
 };
 const read = (page, selector) => page.locator(selector).first().evaluate((root) => {
   const tool = root.matches('.mm-balance-scale') ? root : root.querySelector('.mm-balance-scale');
@@ -58,7 +63,7 @@ const read = (page, selector) => page.locator(selector).first().evaluate((root) 
   const PROPS = ['color', 'background-color', 'border-top-color', 'border-top-width', 'border-top-left-radius', 'font-size', 'font-weight', 'font-family', 'text-align', 'padding-top', 'padding-left', 'line-height', 'fill', 'stroke', 'text-transform', 'letter-spacing', 'cursor', 'display'];
   const all = tool ? [tool, ...tool.querySelectorAll('*')] : [root, ...root.querySelectorAll('*')].slice(0, 1500);
   all.forEach((el, i) => { const s = getComputedStyle(el), r = el.getBoundingClientRect(); parts[`${i} ${el.tagName.toLowerCase()} "${(el.textContent || '').trim().slice(0, 24)}"`] = [...PROPS.map((p) => `${p}:${s.getPropertyValue(p)}`), `w:${Math.round(r.width)}`, `h:${Math.round(r.height)}`]; });
-  return { tool: Boolean(tool), text: root.innerText.replace(/\s+\n/g, '\n'), parts, sideways: document.documentElement.scrollWidth - innerWidth };
+  return { tool: Boolean(tool), text: root.innerText.replace(/\s+\n/g, '\n'), parts, sideways: document.documentElement.scrollWidth - innerWidth, cut: tool ? [...tool.querySelectorAll('button')].filter((b) => { const e = b.getBoundingClientRect(); for (let q = b.parentElement; q; q = q.parentElement) { if (getComputedStyle(q).overflowX !== 'visible' && e.right > q.getBoundingClientRect().right + 1) return true; } return e.right > innerWidth; }).map((b) => b.textContent.trim()) : [] };
 });
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH, args: ['--no-sandbox'] });
 let stuck = 0, differ = 0;
@@ -76,7 +81,7 @@ for (const [name, open] of Object.entries(SCREENS)) {
       const selector = await open(page, view); await page.waitForTimeout(1500);
       got[view] = await read(page, selector); await page.locator(selector).first().scrollIntoViewIfNeeded(); await page.screenshot({ path: `${OUT}/${name}-${view}.png` });
       if (got[view].tool) { await page.locator(TOOL).first().evaluate((e) => e.scrollIntoView({ block: 'start' })); await page.screenshot({ path: `${OUT}/${name}-${view}-tool.png` }); }
-      console.log(`opened ${name}, ${view}: tool ${got[view].tool}, page errors ${errors.length}, sideways ${got[view].sideways}`);
+      console.log(`opened ${name}, ${view}: tool ${got[view].tool}, page errors ${errors.length}, sideways ${got[view].sideways}, buttons cut off ${JSON.stringify(got[view].cut)}`);
     } catch (error) { stuck += 1; console.log(`STUCK ${name}, ${view}: ${String(error.message).split('\n').slice(0, 3).join(' | ')}`); await page.screenshot({ path: `${OUT}/${name}-${view}-STUCK.png` }).catch(() => {}); }
     await context.close();
   }

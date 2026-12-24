@@ -111,9 +111,20 @@ All five patches apply with the same bytes, and no patch touches a file #951 cha
 
 **Patch 3 is now `7ca4379b3bef24181069c45f483de1be222d4f692bc83b6c1e8dedb0f2095845`**, with audit one for the difference. On `5083a3cd6aac` the whole stack is `b9a788a4fbe326746667f48310f5b96558fad00d`; ledger 0. Ran on these bytes: the tool's whole browser check, 11 of 11; 126 near tests; lint and the colour audit 0. **By the same ruling,** browser jobs already passed on the tool's own screens with the switch on run again on these bytes.
 
+### A fault of this tool, found in the classic teacher view: patch 3 changes again (24 December, 04:30 UTC)
+
+**Patch 3 is now `1d357c443eca86f468e15ce4e2433c15ca20ad1f1fad528130fbcda9f5b36155`** (was `ab0667eb05cb`), cut on `60a4f37aa616`. Trees: after 3 `a705bb5901da`, after 4 `5dbc7d57681b`, after EXIT-TICKET-TIMING-ENDS `3dc970cda1cd`, whole stack `1f9c8e2e0a3d`. Patches 1, 2, 4 and 5 keep their bytes. Ledger 0 and `switchLedger.test.mjs` 14 of 14 after each; 97 near tests, 0 failed.
+
+- **The fault:** classic view, Math Tools Lab, "Close full screen", The Balance. The Lab leaves the tool 436 pixels of a 1366 window. The tool stacked by the window's width only, so its right side was cut off, "Place on the right pan" with it.
+- **The change:** it stacks by the width of its own box, at 640 pixels or less. One wrapper, one rule. On the question screen it is side by side as before.
+- **The test:** `narrowBox` in the tool's browser check, at 436, 560, 633 and 641 pixels. Red with the rule removed (2 columns at 436, buttons over the edge). The whole check: 12 of 12, on `498674247c56`, CI's fonts.
+- **Its limit:** stacked, the tool is 873 pixels tall, so in that one place a teacher scrolls. Out of full screen, the Lab leaves no room to do otherwise.
+
+**The walk in both views is complete:** eight screens, on `498674247c56`. What a teacher sees in each is in the held folder's README. The made-up school's lessons name no course, so the question editor refuses every one of them, with or without The Balance; the walk's sample is given one.
+
 ### A thirteenth time: `60a4f37aa616` (#965, #966)
 
-**All five patches, and EXIT-TICKET-TIMING-ENDS, apply with the same bytes.** New trees are in the held folder's README. None of the files that moved is in a patch here.
+**All five patches, and EXIT-TICKET-TIMING-ENDS, applied with the same bytes** (patch 3 has changed since, for the reason above). None of the files that moved is in a patch here.
 
 **Ledger order (asked by the lead, 02:50 UTC, after another lane's joined record was out of key order while `ledger:switches` exited 0):** on `60a4f37aa616`, `tests/platform/switchLedger.test.mjs` passes 14 of 14 on the tree after each of patches 1 to 4, after EXIT-TICKET-TIMING-ENDS and after patch 5; the ledger exits 0 after each and on the whole stack. No patch needs cutting again. Nothing else has been run on this main yet.
 
@@ -144,9 +155,9 @@ The twelve answers (Q356) name other lanes only. Nothing about The Balance is ap
 
 #926 put a new teacher view on main, whose styles can win over a classic screen's. Every patch that changes what a teacher sees must say which view was checked; the other is checked on `498674247c56` before READY; no file of the new view is edited; only differences go to the lead.
 
-**Patch 3 is the only one of the five a teacher sees, and only with the switch on. Checked so far: neither view by eye on this main.** Every earlier check drove the classic view. A walk of the teacher's screens in both views is written (`build-balance-checks/two-views/`): the Math Tools Lab, Pre-Flight, its refusal of an Exit Ticket, its student preview, the question editor, View as Student, a student's work, and the response inspector. It runs when one of the two browser places is free.
+**Patch 3 is the only one of the five a teacher sees, and only with the switch on. Both views are now checked** (above). The walk: `build-balance-checks/two-views/`: the Math Tools Lab, Pre-Flight, its refusal of an Exit Ticket, its student preview, the question editor, View as Student, a student's work, and the response inspector.
 
-Read in the code, not yet seen: the new view restyles bare buttons, but only on its Tests and Mastery screens, and The Balance is on neither. In the new view the Math Tools Lab opens on its list, so The Balance has to be chosen there.
+The new view restyles bare buttons, but only on its Tests and Mastery screens, and The Balance is on neither. In the new view the Math Tools Lab opens on its list, so The Balance has to be chosen there.
 
 **Known local red, switch off and on, `7ce89961f5ce`:** teams-family-emails, two steps exit 9 (`teamsEmailPage.mjs`, `teamsReportCardPage.mjs`), exactly the row in `KNOWN-LOCAL-RESULTS.md`: every check of theirs "ok", and the drivers answer the outside address themselves. The job's other two steps 0.
 

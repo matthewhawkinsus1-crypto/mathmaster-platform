@@ -6,9 +6,20 @@
 
 **State: not ready. Cut on the new main; checks still running.** Base: main `60a4f37aa6169f4d318b66ae6d9a402c39324525` (24 December 2026). Switch: `BALANCE_THAT_BREAKS`, off. Apply patches 1 to 4 in order with `git apply --index`; `git write-tree` after each gives the tree shown (replayed and checked). `vite.config.js` still waits for the integrator's go-ahead by file.
 
-Run on this base: `switchLedger.test.mjs`, exit 0 after each patch; `npm run ledger:switches` on the whole stack as one commit, exit 0. Nothing else has run on this base yet. The full platform suite passed on the whole stack on main `dc8f618d28a3`. Still owed on this base: that suite once more, the tools tests and plain checks, all the emulator suites, first-load bytes, and the browser jobs that open this tool's screens. The browser list already under way finishes on `7ce89961f5ce`. Everything that ran, with its base: `docs/handoffs/lanes/build-balance.md`.
+Run on this base: `switchLedger.test.mjs`, exit 0 after each patch; `npm run ledger:switches` on the whole stack as one commit, exit 0; 97 tests nearest the tool, 0 failed. Nothing else has run on this base yet. The full platform suite passed on the whole stack on main `dc8f618d28a3`. Still owed on this base: that suite once more, the tools tests and plain checks, all the emulator suites, first-load bytes, and the browser jobs that open this tool's screens. The browser list already under way finishes on `7ce89961f5ce`. Everything that ran, with its base: `docs/handoffs/lanes/build-balance.md`.
 
-**Patch 3 has audit one's "take with one change"** (23 December, 23:27 UTC), and the change and the two small additions are in these bytes; audit one reads the difference. It was sent as `7ca4379b3bef`, cut on `5083a3cd6aac`; this cut has the same code, and only its ledger record of `MathToolsLab.jsx` is joined with main's (#926). The tool's whole browser check passed on that cut, 11 of 11, in CI's fonts at 1366 by 768.
+**Patch 3 has audit one's "take with one change"** (23 December, 23:27 UTC), and the change and the two small additions are in these bytes; audit one reads the difference. It was sent as `7ca4379b3bef`, cut on `5083a3cd6aac`. Two things have changed since: its ledger record of `MathToolsLab.jsx` is joined with main's (#926; that form was `ab0667eb05cb`), and the tool now stacks by the width of its own box (one wrapper, one CSS rule, one browser check, two ledger keys). The tool's whole browser check passes with that change, 12 of 12, in CI's fonts at 1366 by 768.
+
+**What a teacher sees, in each view** (switch on; made-up school; main `498674247c56`; 1366 by 768; CI's fonts; mouse):
+
+| Screen | Classic view | New view |
+| --- | --- | --- |
+| Math Tools Lab, out of full screen | the tool gets 436 pixels, so the scale sits over its buttons and the teacher scrolls. Before this cut its right side was cut off | the tool gets 816 pixels: scale and buttons side by side |
+| Pre-Flight's student preview; View as Student; the question editor; the response inspector | the same | the same |
+| A student's work | the same words | the same words; the card is 27 pixels wider |
+| Pre-Flight; its refusal of an Exit Ticket | the same words | main's own extra row "TEKS, question by question", for any lesson |
+
+No page error in either, and no button of the tool cut off in either. Not checked: the Lab's own full screen, any other size, a real Chromebook.
 
 **Why patch 3 changed.** CI's own browser checks, with the switch on, went red for the tool's colours (light, dark, and forced colours on a dark device), for having no Work View, and, once drawn in CI's fonts, for the writing on a balloon touching its edge. Then the draft sweep never pressed the pan buttons, which said "Put"; they say "Place" now. Then the keyboard sweep read a pan, which the mouse can press, as a control with no key; it is marked as part of the drawing now, and its button beside it does the same by key. No CI check was edited: the tool was changed.
 
@@ -16,9 +27,9 @@ Run on this base: `switchLedger.test.mjs`, exit 0 after each patch; `npm run led
 | --- | --- | --- | --- | --- |
 | 1 | `BALANCE-1-SWITCH-AND-ARITHMETIC.patch` | `67aea7fe478d28504075da0e7644235ae0f2aa33813235de602c953d7370ed2c` | `42d56f1c5fcf1cc79ee05577512821432bda7917` | re-placed: the same added lines beside main's in `vite.config.js` and the switch table |
 | 2 | `BALANCE-2-GRADING.patch` | `d5e144a2021ef2bd04f7555a28ffa1c5e27d85ec7fdd9263c01af4fcb02cd8b5` | `9d5be34822d71385c5b715ab10dbd937cf850a66` | the same added code; the ledger record of `submissionIngestion.mjs` joined with main's |
-| 3 | `BALANCE-3-TOOL.patch` | `ab0667eb05cb18ee61b44b5c6a1aecad4c4368112976e9745d6a97220a3f9551` | `2384ea74b8c34300efbdd44d6a1a48e79717780e` | **changed**: the tool's colours, its balloons' size, its Work View, the Sound button, the tool's browser check and two more tests |
-| 4 | `BALANCE-4-CI.patch` | `74d15ff464a92d36bd604af0ef0eba83dbb1b9a6ea394e777a4e13f7eff4fe9e` | `44ae830500eec223c11656b997e502a08a0ccdf8` | re-placed: the same seven added lines |
-| 5 | `BALANCE-5-TIMING-TEST.patch` | `e1f45f589b2acf40b077064499d6feaa7dbc207481500c457353f48b2c7decd4` | `41b04e7f6ea3cef0b9123f96bf70aa0f7f0630a2` | same bytes |
+| 3 | `BALANCE-3-TOOL.patch` | `1d357c443eca86f468e15ce4e2433c15ca20ad1f1fad528130fbcda9f5b36155` | `a705bb5901da3f0c3a16bdcb7f502ae77eccd83a` | **changed**: the tool's colours, its balloons' size, its Work View, the Sound button, the tool's browser check, two more tests, and stacking by its own width. **Teacher views checked: both, classic and new** (below) |
+| 4 | `BALANCE-4-CI.patch` | `74d15ff464a92d36bd604af0ef0eba83dbb1b9a6ea394e777a4e13f7eff4fe9e` | `5dbc7d57681bd068d24790d85b559c6e9e377efd` | re-placed: the same seven added lines |
+| 5 | `BALANCE-5-TIMING-TEST.patch` | `e1f45f589b2acf40b077064499d6feaa7dbc207481500c457353f48b2c7decd4` | `1f9c8e2e0a3deeb0fdc51ef5416ef3a792e64a3a` | same bytes |
 
 In patch 2 the only file that differs is `docs/plans/switch-ledger/functions/shared/submissionIngestion.mjs.json`: main now has it, so this tool's two records are added beside main's, made by the ledger script.
 
@@ -26,7 +37,7 @@ In patch 2 the only file that differs is `docs/plans/switch-ledger/functions/sha
 - **2** is the grading: two new files, one switched line each in `gradingManifest.mjs` and `toolGraders.mjs`, and the hold in `submissionIngestion.mjs`. No new server function; `ingestStudentSubmissions` marks it.
 - **3** is the screen, the registrations, the authoring block, Pre-Flight, View Student Work, and one switched line in `FullAssignmentAudit.jsx`.
 - **4** is one step in `student-runtime-browser-gates.yml` and one path in `ciAreas.mjs`.
-- **5 is one test, and goes on last, after EXIT-TICKET-TIMING-ENDS.** Applied on patches 1 to 4 and then that patch (as cut by its own lane, `06b166a78146…`; tree after it `87088e4d40095b7f661ea1939550084bd3f67583`), it passes. Without that patch it fails, as it should.
+- **5 is one test, and goes on last, after EXIT-TICKET-TIMING-ENDS.** Applied on patches 1 to 4 and then that patch (as cut by its own lane, `06b166a78146…`; tree after it `3dc970cda1cd4fa3111573fe8dbeae1c8e2f2a2f`), it passes. Without that patch it fails, as it should.
 
 **The tool ships with no timer.**
 

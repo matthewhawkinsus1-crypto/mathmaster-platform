@@ -10,3 +10,6 @@ if 'balanceScale' not in t:
   assert t.count(a)==1 and t.count(b)==1
   t=t.replace(a,'    2: '+W%"{ after: 1, side: 'left', first: { op: 'add', n: 3, of: 'ones' }, second: { op: 'subtract', n: 3, of: 'ones' }, why: 'different' }"+',').replace(b,'    2: '+W%''+',')
   open(p,'w').write(t)
+# A course, which the made-up lesson does not name: without one the question editor refuses every lesson of this school.
+t=open(p).read(); a="export const addResponseInspectorScenario = ({ fixture, now = Date.now() } = {}) => {\n"; assert t.count(a)==1
+if 'courseId: ' not in t.split(a)[1][:200]: open(p,'w').write(t.replace(a,a+"  Object.assign(fixture['assignments/a-today'], { courseId: 'algebra2' });\n"))

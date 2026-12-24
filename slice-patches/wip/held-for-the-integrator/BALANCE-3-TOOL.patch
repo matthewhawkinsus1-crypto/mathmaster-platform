@@ -94,12 +94,12 @@ index 000000000..b755d1f34
 +]
 diff --git a/docs/plans/switch-ledger/src/tools/balanceScale/BalanceScale.jsx.json b/docs/plans/switch-ledger/src/tools/balanceScale/BalanceScale.jsx.json
 new file mode 100644
-index 000000000..e7305b922
+index 000000000..4bf5c2724
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/tools/balanceScale/BalanceScale.jsx.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"68e17fca4ef84c81","at":"+1,294 (added)","box":"b","what":"Behind BALANCE_THAT_BREAKS, off as shipped (functions/shared/balanceScaleSwitch.mjs). New file that only the switched registration of the balanceScale tool loads. Off changes nothing: tests/platform/balanceScaleSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/balance-scale.md)."}
++{"key":"dc79b32bf8d1a081","at":"+1,294 (added)","box":"b","what":"Behind BALANCE_THAT_BREAKS, off as shipped (functions/shared/balanceScaleSwitch.mjs). New file that only the switched registration of the balanceScale tool loads. Off changes nothing: tests/platform/balanceScaleSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/balance-scale.md)."}
 +]
 diff --git a/docs/plans/switch-ledger/src/tools/balanceScale/BalanceScalePicture.jsx.json b/docs/plans/switch-ledger/src/tools/balanceScale/BalanceScalePicture.jsx.json
 new file mode 100644
@@ -112,12 +112,12 @@ index 000000000..ba0c7c9e9
 +]
 diff --git a/docs/plans/switch-ledger/src/tools/balanceScale/balanceScale.css.json b/docs/plans/switch-ledger/src/tools/balanceScale/balanceScale.css.json
 new file mode 100644
-index 000000000..ea61fb45c
+index 000000000..c8c7e9d83
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/tools/balanceScale/balanceScale.css.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"eb7d9b4cf60cca73","at":"+1,145 (added)","box":"b","what":"Behind BALANCE_THAT_BREAKS, off as shipped (functions/shared/balanceScaleSwitch.mjs). New file that only the switched registration of the balanceScale tool loads. Off changes nothing: tests/platform/balanceScaleSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/balance-scale.md)."}
++{"key":"76572c3e64bdcf3b","at":"+1,150 (added)","box":"b","what":"Behind BALANCE_THAT_BREAKS, off as shipped (functions/shared/balanceScaleSwitch.mjs). New file that only the switched registration of the balanceScale tool loads. Off changes nothing: tests/platform/balanceScaleSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/balance-scale.md)."}
 +]
 diff --git a/docs/plans/switch-ledger/src/tools/balanceScale/balanceScalePersistence.js.json b/docs/plans/switch-ledger/src/tools/balanceScale/balanceScalePersistence.js.json
 new file mode 100644
@@ -545,7 +545,7 @@ index 000000000..f4b302695
 +export { BALANCE_SCALE_TOOL };
 diff --git a/src/tools/balanceScale/BalanceScale.jsx b/src/tools/balanceScale/BalanceScale.jsx
 new file mode 100644
-index 000000000..8025661df
+index 000000000..66d600a26
 --- /dev/null
 +++ b/src/tools/balanceScale/BalanceScale.jsx
 @@ -0,0 +1,294 @@
@@ -774,7 +774,7 @@ index 000000000..8025661df
 +  return (
 +    <ToolShell title="The Balance" subtitle="An equation on a scale. Keep it level, and get x alone." badge="Solve it" widthProfile="wide">
 +      <TaskCard question={questionData} task={TASK} steps={STEPS} stepsAreControls />
-+      <div className="mm-balance-scale" data-math-state={JSON.stringify([moves, half])} data-balance-equation={equationText(pans)} data-balance-moves={moves.length} data-balance-breaks={breaks.length} data-balance-pending={pending?.side}>
++      <div className="mm-balance-room"><div className="mm-balance-scale" data-math-state={JSON.stringify([moves, half])} data-balance-equation={equationText(pans)} data-balance-moves={moves.length} data-balance-breaks={breaks.length} data-balance-pending={pending?.side}>
 +        <BalanceScalePicture pans={drawn} pending={pending} broken={broken} canPress={!locked} onPress={put} label={picture} />
 +        <div className="bs-controls">
 +          <div className="bs-head">
@@ -839,7 +839,7 @@ index 000000000..8025661df
 +            </div>
 +          ) : null}
 +        </div>
-+      </div>
++      </div></div>
 +    </ToolShell>
 +  );
 +}
@@ -929,10 +929,10 @@ index 000000000..6d68a3ffc
 +}
 diff --git a/src/tools/balanceScale/balanceScale.css b/src/tools/balanceScale/balanceScale.css
 new file mode 100644
-index 000000000..d7d75ccb2
+index 000000000..50339172d
 --- /dev/null
 +++ b/src/tools/balanceScale/balanceScale.css
-@@ -0,0 +1,145 @@
+@@ -0,0 +1,150 @@
 +/*
 + * THE BALANCE THAT BREAKS. A bag is always x and a block is always ones, and
 + * each carries its worth in writing; a balloon is always negative. Colour is
@@ -993,6 +993,11 @@ index 000000000..d7d75ccb2
 +}
 +@media (max-width: 760px) {
 +  .mm-balance-scale { grid-template-columns: 1fr; }
++}
++/* The same by the tool's own box: a teacher's Math Tools Lab gives it far less than the window. */
++.mm-balance-room { width: 100%; container-type: inline-size; }
++@container (max-width: 640px) {
++  .mm-balance-scale { grid-template-columns: minmax(0, 1fr); }
 +}
 +/* A phone on its side: too short to stack the picture over its buttons. */
 +@media (orientation: landscape) and (max-height: 500px) {
@@ -1417,10 +1422,10 @@ index 000000000..d0f6e5efe
 +</html>
 diff --git a/tests/browser/balanceScale.mjs b/tests/browser/balanceScale.mjs
 new file mode 100644
-index 000000000..cf85e2c99
+index 000000000..0d3040a6a
 --- /dev/null
 +++ b/tests/browser/balanceScale.mjs
-@@ -0,0 +1,467 @@
+@@ -0,0 +1,482 @@
 +/*
 + * THE BALANCE ON A SCHOOL CHROMEBOOK'S SCREEN: 1366x768, MOUSE AND KEYBOARD,
 + * THE APP'S OWN BARS AROUND IT. Real Chromium, the item mounted through
@@ -1533,6 +1538,21 @@ index 000000000..cf85e2c99
 +const both = async (page, move) => { await pick(page, move); await put(page, 'left'); await put(page, 'right'); };
 +
 +const checks = {
++  // The Math Tools Lab, out of full screen in the classic view, leaves the tool 436 pixels of a 1366 window.
++  async narrowBox() {
++    const { page, close } = await open('shell=app');
++    const cutOff = (room) => page.locator('.mm-balance-room').evaluate(async (box, width) => {
++      box.style.width = width; await new Promise((resolve) => setTimeout(resolve, 100));
++      const edge = box.getBoundingClientRect().right + 1;
++      const tool = box.firstElementChild;
++      return { room: Math.round(box.getBoundingClientRect().width), columns: getComputedStyle(tool).gridTemplateColumns.split(' ').length, over: [...tool.querySelectorAll('button, .bs-picture, .bs-said, [data-balance-shown]')].filter((part) => part.getBoundingClientRect().right > edge).map((part) => part.textContent.trim().slice(0, 30) || part.className) };
++    }, room);
++    assert.equal((await cutOff('')).columns, 2, 'side by side on the question screen');
++    for (const width of [436, 560, 633]) assert.deepEqual(await cutOff(`${width}px`), { room: width, columns: 1, over: [] }, `nothing is cut off in ${width} pixels`);
++    const wide = await cutOff('641px');
++    assert.deepEqual([wide.columns, wide.over], [2, []], 'side by side again as soon as both fit');
++    await close();
++  },
 +  async keyboard() {
 +    const { page, close } = await open('item=bothSides&shell=app');
 +    await bringToolUp(page);
