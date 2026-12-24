@@ -2,7 +2,7 @@
 
 Written by the rostering-designs audit lane. Newest first. Times are UTC, when each verdict was sent to the lanes lead. Private items are left out; the lanes lead has them.
 
-## 2026-12-24 12:31 UTC: MAIN 45f9341d7e24: eleven new cuts read. All CONFIRMED but Recovery's cut 3, which stays on hold
+## 2026-12-24 12:31 UTC: MAIN 45f9341d7e24: twelve new cuts read. All CONFIRMED but Recovery's cut 3, which stays on hold
 
 For each: tree rebuilt, ledger 0 on its parent, switchLedger passes, no row of main's lost from a joined record, and the words added and taken out are the same as in the form I passed before, one for one, unless the table says what differs.
 | patch | sha256 | tree | verdict |
@@ -16,6 +16,7 @@ For each: tree rebuilt, ledger 0 on its parent, switchLedger passes, no row of m
 | Recovery joined cut 1, on cut 6 | 0ef3899af7b6ef39109bdfbdc890bc3da013635a84dc0c39d3f0ae0bb53c2bcc | 43647ee65462 | CONFIRMED |
 | Recovery joined cut 1, alone | d60b9be7723ca897f2ae3f2b44872e195a24841cc815586cb959e1d67b105544 | 4fa5f493b3b1 | CONFIRMED |
 | Recovery cut 3 | f73cef5feeb64943ff044a43642beb048fa582516d9a08cc509a8942d9380a65 | 9c318c23ba2c | **STILL ON HOLD** |
+| Gate Rider, patch 3, for this main | 77735c9cccccfeed45ce805cdfa6f554549ae6a37d3b9810441a918dd53a60f9 | f00c7933b83a; whole stack 625c8e512fe7; with the held patch 4f16a4a08c54 | CONFIRMED, ledger records only; 132 of 132 |
 | Row 16, the grade window's words | d050a20457d1f16fc7c85382d2f0b5e0acdc885597df31e9e2c55654fff2ac4e | ffde411c460e | my change is in: TAKE on the owner's yes |
 | Row 29, question kinds | aea48957a333f8dd15ca9912a73d310baaf63d6151fb1742eb7181edde5aa44a | 8004024ef879 | one test more: TAKE on the owner's yes |
 
