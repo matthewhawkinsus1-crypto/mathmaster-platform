@@ -161,9 +161,12 @@ test('App asks before releasing, with the still-working list, from what the teac
   // Only a teacher releases feedback: the three come from the teacher kit
   // (src/app/teacher/teacherKit.js), never with a student's first load.
   const kit = await import('../../src/app/teacher/teacherKit.js');
-  assert.equal(kit.describeFeedbackRelease, describeFeedbackRelease);
-  assert.equal(kit.releaseHoldReport, releaseHoldReport);
+  // The kit loads the first two when a teacher presses Release, not with their Home.
+  const release = await kit.loadFeedbackRelease();
+  assert.equal(release.describeFeedbackRelease, describeFeedbackRelease);
+  assert.equal(release.releaseHoldReport, releaseHoldReport);
   assert.equal(kit.readReleaseControls, readReleaseControls);
+  assert.equal(kit.releaseHoldReport, undefined);
   assert.doesNotMatch(app, /from '\.\/app\/teacher\/feedbackRelease(?:Hold|Controls)\.js'/);
   // Since the App split the release handler is createDolClassControls' (the
   // teacher kit), which App hands confirmAction, requireTeacherKit and the
@@ -176,20 +179,33 @@ test('App asks before releasing, with the still-working list, from what the teac
   }
   // The handler itself, run with a teacher who keeps the feedback held, then one who releases it.
   const { parameters } = teacherControlsSeam('createDolClassControls');
-  for (const proceeds of [false, true]) {
+  for (const [proceeds, loads] of [[false, true], [true, true], [true, false]]) {
     const written = [];
     const asked = [];
+    const told = [];
     const build = new Function('assignmentUsesTeacherReleasePolicy', 'assignmentFeedbackWasReleased', 'doc', 'updateDoc', 'db', `${executableSource(dolControls).replace(/^import [^;]*;$/gm, '').replace(/^export /m, '')}\nreturn createDolClassControls;`)(
       () => true, () => false, (_db, ...path) => path.join('/'), async (path, patch) => { written.push({ path, patch }); }, {},
     );
     const given = {
       confirmAction: async (question) => { asked.push(question); return proceeds; },
-      requireTeacherKit: () => ({ ...kit, readReleaseControls: async () => ({}) }),
+      requireTeacherKit: () => ({
+        ...kit,
+        readReleaseControls: async () => ({}),
+        loadFeedbackRelease: async () => {
+          if (!loads) throw new Error('offline');
+          return release;
+        },
+      }),
+      toastError: (title) => told.push(title),
       user: { email: 'teacher@example.org' }, classes, allStudents: [student('Al', 'p1', '1', { 1: done })],
       allClasses: [...classes, { classId: 'p5-other-teacher', name: 'Algebra I — Period 5' }],
     };
     // eslint-disable-next-line no-await-in-loop
     await build(...parameters.map((name) => given[name] ?? (() => {})))[0](quiz({ assignedClassIds: ['p1', 'p5-other-teacher'] }));
+    if (!loads) {
+      assert.deepEqual([asked.length, written.length, told.length], [0, 0, 1], 'the check did not load: nothing is released, and the teacher is told');
+      continue;
+    }
     assert.equal(asked.length, 1);
     assert.match(asked[0].message, /Al/, 'names who has not finished');
     assert.match(asked[0].message, /Algebra I — Period 5: not one of your classes/, 'and the class it could not check, by its name');

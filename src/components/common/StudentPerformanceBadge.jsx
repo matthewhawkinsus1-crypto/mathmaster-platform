@@ -51,13 +51,9 @@ export default function StudentPerformanceBadge({
   onClick = null,
   studentName = null,
 }) {
-  if (!profile) {
-    return (
-      <span style={chip(BAND_TONE[BASELINE], size)} title="No profile has been built for this student yet.">
-        Establishing Baseline
-      </span>
-    );
-  }
+  // No profile: this student's work has not been read here, so nothing is said about it.
+  // "Establishing Baseline" is what a profile says, after reading too little work.
+  if (!profile) return null;
 
   const band = profile.instructionalBand;
   const projection = profile.performanceProjection;
