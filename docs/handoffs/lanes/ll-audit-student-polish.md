@@ -25,7 +25,16 @@ The older cuts that stopped before still stop.
 | the four sheets, the strip, TEST-TOOLS | `4331df03015b`, `2ce96a023480`, `c6839f7e9d54` |
 | older Safari, its notice | `9860c80c5386`, `645155fdade1` |
 
-**Meeting a merged change in the same file:** ROW-23, in a test file only (`submitAndFinish.test.mjs`). No other. Their own checks are running on one tree with all of them on; the counts follow.
+**Meeting a merged change in the same file:** ROW-23, in a test file only (`submitAndFinish.test.mjs`). No other.
+
+**All together on this main, tree `431968efad89`,** finished 07:00 UTC: set one, row 167 on it, the four sheets, the strip, TEST-TOOLS, older Safari and its notice. No failure of theirs.
+
+- **Browser, sixteen checks, all exit 0, old rig, no alarm in any log:** submit and finish 59, finding the work 72, the label 16, Bell Schedule's seven, the calculator's keypad 96, restored draft 164, My Math Path landmarks 25, the closed verdict 142, the sheet's room 58, the strip 53, live challenge by keyboard 42, a Path session's end 14, Radical Workshop 188, show the step 153, student Home, spoken mathematics. The counts for restored draft and live challenge are lower than in older entries because F57, ROW-109 and ROW-180 are not on this tree.
+- **Platform, 1,581 files:** 16,801 run, 16,799 passed, 0 failed, 2 skipped. I also ran seven sample files under `tests/platform/fixtures/` by mistake; they hold tests that fail on purpose, and the repository's own command leaves them out. This is not the full suite.
+- **Older Safari again:** the real old JavaScriptCore reads 701 of 701 built files; 5,068,440 calls, 0 differences.
+- **Not run:** the full suite, the emulator suites, first load, CI.
+
+**What the student screens lane reports for set one** (its page at `718163026`; trees confirmed here): on `60a4f37aa616`, 38 of 38 emulator suites, 19 of 19 browser jobs, both teacher views without a difference. On `498674247c56`, the platform suite 22,562 run, 22,559 passed, 1 failed, 2 skipped; the one was its own leftover log file, and that quarter rerun is 5,671 of 5,671. First load -100 bytes on student and teacher Home. It is still provisional on how the label patch lands.
 
 ### Every tree on main `60a4f37aa616`, 2026-12-24, 02:55 UTC
 
