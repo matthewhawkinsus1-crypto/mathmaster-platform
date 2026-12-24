@@ -16,7 +16,9 @@ Branch `claude/lane-ll-audit-demo-school`, from `main` `e9327740c`. Newest verdi
 
 **A correction to the entry below on shot 1.** The worked example opens first only in the new-view preview's build, the one I ran. By the lane's page, `demoSchoolJourneys.mjs` is green, every shot, on the video's own build (`npm run demo:school`). The shot list needs no change. **Run by me too, 04:05 UTC:** the video's own build (`--production`) of `564db06320fa`: no example lies over the board, the one-side move is flagged as the shot list says, and `demoSchoolJourneys.mjs` is exit 0. Only somebody who films from the new-view preview's page of links must press **Skip to my question** first.
 
-**Running on `564db06320fa`:** by the lane, the full platform suite. By me, 29 browser jobs, the ones that open the teacher harness this set changes, and then the emulator suites. **Not repeated:** the other 55 browser jobs. They draw no screen this set changes; the risk is `main`'s own changes since `5083a3cd6aac` (for the lane's 27, since `7ce89961f5ce`), and CI on the pull request is the last word there.
+**The full platform suite on `564db06320fa`, run by the lane:** 22,868 tests, 22,866 pass, 0 fail, 2 skipped; `tests/tools` 2,031 of 2,031; 17 of CI's 18 plain checks, `audit:theme-colors` red as on the bare preview.
+
+**Mine, on the same tree:** the 29 browser jobs that open the teacher harness this set changes are running, 8 in at 04:47 UTC, all pass. Of CI's 38 emulator suites `test:rules` is in, 481 of 481; the other 37 follow the browser jobs, one at a time, in a sealed network. **Not repeated:** the other 55 browser jobs. They draw no screen this set changes; the risk is `main`'s own changes since `5083a3cd6aac` (for the lane's 27, since `7ce89961f5ce`), and CI on the pull request is the last word there.
 
 ### 24 December 2026, 03:57 UTC: the second forms on the newest preview
 
