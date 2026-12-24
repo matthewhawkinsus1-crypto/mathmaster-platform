@@ -10,6 +10,9 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 
 | Patch | sha256 | Base | Tree | Verdict |
 | --- | --- | --- | --- | --- |
+| TEST-IN-CLASS-TILES, second cut (screens lane, at `79096d568`; Q456) | `4b5fb5fcc90c7056c8d073fc3a7551af9642a9011b24a6b1d48b5458c8bc31fd` | row 459 second cut, tree `74b56d01578f` | `34149c90d915` (matches) | **TAKE when the lane's full suite is clean, with the owner's yes for +313 bytes on teacher Home** (0 / 0 elsewhere). Both my changes are made and their faults are red. Replaces `50aad9c336c8` (eightieth round) |
+| My Math Path in a teacher's words, recut (teacher view lane, at `a3bb4e3bc`; Q459): for main, and for main after #928 and Home 1 to 5 | `552e5a8cbea84c52114653389f3fefcfa57ea5aa750244a8abca6b9ead435225` and `e397e37edc44e545040ff45f2a0a0458a278da85fe38b7219fc7552f38521bf6` | main `df50a21a8c9c`; tree `2c278f91975a` | `1e9b9ba8ed44` and `04e26cbe067a` (both match) | **TAKE when the lane's full suite is clean.** The four older tests pass unchanged; a student's screens identical on 28 drawings; eight faults red; 0 / 0 / -1 bytes. The merge is the owner's own question. Replaces `11ef951d5f5e` and `d4c843074249` (eightieth round) |
+| Teacher Home patch 6 on main `df50a21a8c9c`, the lane's full suite | `10de4d64…` | patch 5 | `e623c55e1f2b` | **TAKE, with the owner's yes for its bytes.** The lane's run: 24,975 passed, 0 failed, 2 skipped; lint and five browser journeys 0 (eightieth round) |
 | My Math Path in a teacher's words, Q459 (teacher view lane, at `f92d38ece`): the cut for main and the cut for main after #928 and Home 1 to 5 | `11ef951d5f5ec78e…` and `d4c843074249c519…` (first 16, as the lane gives them) | main `df50a21a8c9c`; tree `2c278f91975a` | `4aa0521d5f79` and `b9aefd2d3303` (both match) | **NOT YET**: four existing tests are red with the patch on both cuts and green on both bases (`myMathPathProgress`, `pathTopicBrowserWiring` twice, `practiceHistoryPresentation`). The change itself reads sound: a student's own screens are identical on 28 drawings and 12 word cases; seven faults red; first load 0 / 0 / -1 (seventy-ninth round) |
 | Screens joins for the order #928, #954, #988, then #955, #960, #962 (screens lane, at `5888b13ed`) | `e1291ac919ab…` (#955), `0a1983eb3919…` (#960, the after-988 file), `4e642e349a66…` (#962) | main after #928, #954, #988: tree `1429c922c794` (rebuilt, the same) | `38834c864b64`, `50b3c2359ecb`, `5990dc4cf739`; all three `7af5218d1f9b` in two orders (all match) | **Joins confirmed.** No ledger record lost; the two joined program files hold exactly both sides. The verdicts on the pull requests stand; the lane's full suite on `7af5218d1f9b` has not run (seventy-eighth round) |
 | LC-LANDING-2-CLOCKS-AFTER-FORMER-TEACHER, the clocks file joined for that order (Live Challenge lane, at `89c9e7e9d`) | `492162a692b56d7ec5ba5e9a8e36adde2f3bb05f3d1e3623c0aefd6f9fc148d3` | that main plus the demo file, tree `c7cd544b33f7` | `7c5a80d62ff8` (matches) | **Join confirmed.** Outside the ledger its lines are the clocks file's exactly; record 13 + 37 gives 43, none lost. TAKE when the lane's full suite on it is clean (seventy-eighth round) |
@@ -5146,6 +5149,69 @@ to see.
 **Not checked:** the teacher's panel in a browser at 1366 and 390 with the keyboard, in either view (I drove
 the old panel for the proposal, not this one); the Path Simulator opening from the link in the running app;
 the second cut's bytes; dark colours; a screen reader; a full suite.
+
+## Eightieth round, 24 December: two second cuts, and Home patch 6's count
+
+### TEST-IN-CLASS-TILES, second cut
+
+Screens lane at `79096d568`. Sha256 `4b5fb5fcc90c7056c8d073fc3a7551af9642a9011b24a6b1d48b5458c8bc31fd` on row
+459's tree gives `34149c90d9153f344ff8dd46c59b25ea40452d74`, as stated. Ledger 0, lint 0, workflow as before.
+
+Against the first cut the program changes in two places, both read:
+
+- **Change 1, made.** Times a teacher typed count only when they open and close on the same day. My cases
+  again: an hour around now and 8:00 to 16:00 today give the line; two days either side, 15:00 yesterday to
+  noon today, and 23:00 last night to 23:30 tonight give nothing. The walk has the two-day case in both views
+  and sizes.
+- **Change 2, made.** An empty entry, an entry that is not an object, and a value that is not a list are
+  passed over; none of my six shapes throws, and a good entry after an empty one still counts.
+- The polish line is taken: the usual view's line is in the app's blue notice box.
+
+| Check | Result |
+| --- | --- |
+| Platform test and its neighbour | 10 of 10 in UTC, Chicago and Auckland time |
+| The walk, CI fonts | 72 of 72, twice; row 459's walk 44 of 44 |
+| Typed times over days counting again | red: walk 12, platform 1 |
+| An empty entry throwing again | red in the platform test |
+| Not-a-list throwing again | red in the platform test |
+| First load against row 459, names normalised | 0 / 0 / **+313** on teacher Home (as built +2 / +10 / +312; the lane's normalised figure is +311) |
+
+**TAKE when the lane's full suite on `34149c90d915` is clean, with the owner's yes for the bytes by number.**
+For the owner to see, the lane's choice: a typed window that is the whole of one school day, 8:00 to 16:00,
+still counts as the Test's day. **Not checked:** the walkthrough driver, dark colours, a screen reader,
+another time zone than the school's, a full suite.
+
+### My Math Path in a teacher's words, recut
+
+Teacher view lane at `a3bb4e3bc`. For main: sha256
+`552e5a8cbea84c52114653389f3fefcfa57ea5aa750244a8abca6b9ead435225`, tree
+`1e9b9ba8ed444e988d6ca334fd9147afb8dd691e`. For main after #928 and Home 1 to 5:
+`e397e37edc44e545040ff45f2a0a0458a278da85fe38b7219fc7552f38521bf6`, tree
+`04e26cbe067a1bb9ac5e99ae2d65e634cca5259a`. Both as stated; ledger 0 and lint 0 on both; the cuts differ in
+the same two lines as before.
+
+- **The four older tests pass, and are not edited.** The only older test file the patch touches is the one it
+  adds a test to, with no line removed. The program was reshaped instead: All topics gives its rows no
+  chooser for a teacher; the teacher's progress words and history notice are functions of their own; the
+  wheel's heading is written out twice. I read those hunks.
+- Every platform test that names a touched file: **1,030 of 1,030** on the main cut.
+- **A student's own screens:** 28 of 28 drawings identical to main, and the 12 word cases. All 33 of my
+  drawings are also identical to the first cut's.
+- **Eight faults put back, all red:** a teacher offered Start on the Path tab, in All topics, and on the
+  weekly card; told Level 1; the reasons losing their label; "your" on the wheel and in the history notice;
+  progress speaking to a teacher as "you".
+- First load against main, names normalised: 0 / 0 / **-1**. Budget within baseline.
+
+**TAKE when the lane's full suite is clean.** The merge is the owner's own question, with "Level 1" hidden
+from a teacher among the lines beyond the approved table. **Not checked:** the panel in a browser at 1366 and
+390 with the keyboard; the link opening the Path Simulator in the running app; the second cut's bytes and
+tests beyond the five files; dark colours; a screen reader.
+
+### Teacher Home patch 6
+
+The lane reports its full suite on tree `e623c55e1f2b`, the tree I confirmed (sixty-sixth round): 24,975
+passed, 0 failed, 2 skipped; lint and five browser journeys exit 0. The lane's run, not mine. **Patch 6 on
+main `df50a21a8c9c`: TAKE, with the owner's yes for its bytes.** Patches 7 and 8 wait on the run now started.
 
 ## A standing step from 23 December: workflow files must parse and keep their jobs
 
