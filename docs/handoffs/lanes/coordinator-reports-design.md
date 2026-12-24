@@ -2,6 +2,16 @@
 
 Branch `claude/lane-coordinator-reports-design`, from `main` at `3c11bfcef`. Reports to the lanes lead. Newest first.
 
+## 24 December 2026, 10:15 UTC: a trap in test scripts, closed in mine
+
+**The lanes lead, to every lane:**
+
+> A TRAP TO CLOSE NOW. "node --test" given an empty variable or an empty list runs EVERY test file in the tree, the server and emulator suites included, outside any block. One lane met this today after a search came back empty; it stopped the run after two minutes. Rule from now: never pass a computed list of tests to a runner without first checking that the list is not empty and that every name is a file; stop if either fails; never start an emulator or integration suite except by its own named command with the emulator address set. Check your own scripts for this now, fix them, and say in your next report to me that you have. If you ever start a run you did not mean to, stop it and tell me at once, as that lane did.
+
+- **One of my scripts had it:** the one that tries my patches on a new `main` gave the runner whatever a search found. It now goes through a small guard that refuses an empty list, a name that is no file, and anything but a platform or tools test. I tried each refusal, and a good list.
+- The other scripts name a fixed folder pattern. Emulator suites are started only by their own named commands.
+- I found no sign that a run of mine ever started this way: every count I recorded is of the tests I named.
+
 ## 24 December 2026, 09:49 UTC: row 508's audit is done: TAKE, on the owner's yes
 
 **The lanes lead:**
