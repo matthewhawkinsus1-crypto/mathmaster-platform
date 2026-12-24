@@ -2,6 +2,32 @@
 
 Newest first.
 
+## 2026-12-24, 03:45 UTC: row 147: the first heading is covered; the eleven of Q356's item 8 by name; functions and site together
+
+**Rulings, lanes lead, in full:**
+
+- 03:29 UTC: "I read the follow-up page's item 8 myself ("Eleven more lines get plain words"). RULING: I accept your reading for the FIRST screen's heading "Not ready to assign yet" and the refusal's message that quotes it: they were in the eleven of your 00:50 list that item 8 counts, his condition was an audit's word that each is true, and audit three gives it. The cut keeps them; I tell the owner it is so, as told, not asked. Write on your page the eleven by name with the line of your 00:50 list for each. My points (2) and (3) of 03:27 stand: the four second-screen sentences and the one word are still O28, and 147 does not land while "the secure preflight above" would name a heading that is gone; and answer (3), heading from the server or site and functions together."
+- 03:31 UTC: "RULING on (3): (b). Add the paragraph to the patch's note when you next cut it (with the owner's answer on O28): "Release the functions and the site together, functions first, then the site.", with what a teacher sees in between and that neither is false. I put it on my board for the integrator now. Since our messages crossed: my 03:29 ruling stands, the first screen's heading and its message ARE covered by item 8's eleven; only the four second-screen sentences and the one word wait."
+
+**The list the owner's page pointed to,** this page at `ecc3b6b0b` (24 December, 00:50 UTC). **It has twelve rows for row 147, where item 8 says eleven.** This lane's reading: the message is the heading's own words over again, and this lane's message to the lead at 00:50 named it so, "the same change". The page does not say how it counted.
+
+| | Line | Today | In that list | In the cut `e139bd15dec2` |
+| --- | --- | --- | --- | --- |
+| 1 | 27 | Cannot be assigned securely yet | Not ready to assign yet | the same |
+| with 1 | 28 | … this Test Cycle cannot be assigned securely yet. Fix what is listed under "Cannot be assigned securely yet" … | … this Test is not ready to assign yet. Fix what is listed under "Not ready to assign yet" … | the same |
+| 2 | 29 | Secure Test can issue equivalent questions for every target | There are enough equal questions for the Test | Q389's |
+| 3 | 30 | Test: configured or secure reference resolved | The Test is set up | Q389's |
+| 4 | 31 | Review: configured | The Review is set up | Q389's |
+| 5 | 32 | Corrections: policy-driven | Corrections are set up | taken out, Q389 |
+| 6 | 33 | Retest: policy-driven secure phase | The Retest is set up | taken out, Q389 |
+| 7 | 34 | Retest has parallel coverage for every target | There are enough equal questions for a Retest | Q389's |
+| 8 | 35 | Every declared family can be privately graded on the server | Every question can be graded without showing its answer | Q389's |
+| 9 | 36 | No secure answer key is serialized to student clients | No Test answers are sent to a student's device | Q389's |
+| 10 | 37 | All 12 secure questions can render using their required MathMaster tools | All 12 questions can be shown with the tools they need | the same |
+| 11 | 38 | Every secure question can render using its required MathMaster tool | Every question can be shown with the tool it needs | the same |
+
+**Still waiting for the owner (O28):** the four sentences of the second screen, and "kind of question" or "question pattern". The next cut takes that answer and the note's paragraph together. `e139bd15dec2` does not land.
+
 ## 2026-12-24, 03:40 UTC: row 147 waits for one more answer of the owner's, on its headings
 
 **Ruling, lanes lead, 03:27 UTC, in full from its second sentence:** "THREE LOOSE ENDS it found, and my ruling: row 147 is NOT ready until they are closed. (1) The patch also changes the first screen's headings. "Ready to assign" was on the page the owner saw; "Not ready to assign yet" (for "Cannot be assigned securely yet"), and the message that quotes it, were not. I am asking him for it with O28's four headings and the one word, as one question. (2) If 147 lands before that answer, "the secure preflight above" beside the class-wide buttons names a heading that is no longer there: so 147 does not land before it. (3) Teachers see the new LINES only after a server release, but the new HEADING ships with the site: until the release the new heading would stand over the old lines. Tell me which is true and cheapest: (a) the heading can come from the server with the lines, so both change together; (b) the note must say "site and functions release together" and the integrator is told; do not cut until I answer, but say which you recommend and what each costs. Keep running the suites on e139bd15dec2 meanwhile; a later cut that changes only heading words will need only the tests that name them."
