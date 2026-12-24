@@ -4,6 +4,27 @@ Branch `claude/lane-build-balance`, cut from main `3c11bfcefb1f3108f362378d71496
 
 **Kept out of Exit Tickets, Quizzes and Tests** (the owner's decision, Q257, 23 December 2026). Pre-Flight allows a Balance question in Warm-Up, Classwork and Practice sections and nowhere else. `balanceScaleKeptOutOfTests.test.mjs` fails if one can be added to any of the three. What it tries, and what it does not cover: `slice-patches/wip/held-for-the-integrator/README.md`.
 
+## Stopped here, 24 December 2026, 14:45 UTC (the lead's order)
+
+**The lead (14:44 UTC):** "by the owner's rule 7 ... The Balance That Breaks is a new tool behind a switch: it serves none of lines 1, 1b, 2 or 3 of the priority list. STOP NOW ... Do not cut again ... Nothing is lost: the stack waits as it is." The two notes it names, with rule 7 and the priority list, had not reached this lane when it stopped.
+
+**Not ready, and nothing here is landed.** The patches, in `slice-patches/wip/held-for-the-integrator/`, all apply with these bytes on main `8397800f19fe` and on `45f9341d7e24`:
+
+| # | sha256 | Tree on `45f9341d7e24` | Tree on `8397800f19fe` |
+| --- | --- | --- | --- |
+| 1 | `67aea7fe478d28504075da0e7644235ae0f2aa33813235de602c953d7370ed2c` | `d7621cafb33d` | `c1a13b4d2a38` |
+| 2 | `d5e144a2021ef2bd04f7555a28ffa1c5e27d85ec7fdd9263c01af4fcb02cd8b5` | `e227f75416a3` | `ef55b0d7bbfd` |
+| 3, **confirmed by audit one** | `088787b6eece60261d067e4c67b997caa5ac6191c554f70de5959670b5a50deb` | `254ae3a4c6ae` | `98efcb198fe3` |
+| 4 | `74d15ff464a92d36bd604af0ef0eba83dbb1b9a6ea394e777a4e13f7eff4fe9e` | `191ec8acffb2` | `4f15bc9fd496` |
+| the timing patch, another lane's | `5cb8a86404b04ea065ef86e0df04e57959fd4d87ec9c887f49f71e9158fdfe3c` | `1ab1c4ad1635` | `e31eb63a85ce` |
+| 5 | `e1f45f589b2acf40b077064499d6feaa7dbc207481500c457353f48b2c7decd4` | `9112816dcbe2` | `0075deb94868` |
+
+**Finished on the exact cut, main `45f9341d7e24`, whole stack, switch off:** plain checks, lint, ledger and tools tests, all 0; the full platform suite, 23,048 tests, 23,046 pass, 0 fail, 2 skipped; first-load budget 0; first load by content 0 bytes at all three; patches 1 to 4 built against main, 797 files, 0 differ. With the timing patch and patch 5 as well, one on-demand file differs, `workspaceAssignmentActions`, which is the timing patch's own.
+
+**Stopped part way:** the emulator suites, 3 of 38 finished, all 0; the next was cut off, so it has no result. **Never started, all on `8397800f19fe`:** this tool's two server tests on the new cut, the byte check there, and teacher-new-view, question-editor and pass3-student-screens-2. The last full emulator run, 38 of 38 at 0 and the two server tests 6 of 6, is on `df50a21a8c9c`, with the earlier patch 3 (`1d357c443eca`); so are the 27 browser jobs.
+
+**To pick it up:** try the patches on the main of the day; if they apply, run what is named above. Audit one: "TAKE when your full suite and browser list are in." Still wanted: the integrator's go-ahead for `vite.config.js`; audit three on the timing patch's new cut, and that patch on main before patch 5.
+
 ## Which browser results count (23 December 2026)
 
 **The lead's ruling (14:12 UTC):** these containers draw text in Inter; CI draws it in DejaVu Sans, which is wider. A layout result made in Inter is **not counted**, pass or fail, and is run again in CI's fonts (`tests/browser/support/ciFonts.conf`). A check that only reads behaviour or data keeps its result, labelled. Pictures taken so far are in Inter.
