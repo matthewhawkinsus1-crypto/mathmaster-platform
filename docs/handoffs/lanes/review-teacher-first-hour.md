@@ -632,6 +632,8 @@ Read at 00:47 UTC on `docs/commercial/owner-decisions.md` (`claude/district-plat
 
 - **Apply unchanged:** 362, numeric, 364, 363, 438, 451 (bell times), `assignment-panel-presence`, and the storage join `cc5e9a377d01` once `slow-sign-in-way-on` is in.
 - **Two re-cut, their ledger record only; code and tests the same:** `slow-sign-in-way-on-over-925` (`81031426f5a4`) and `step-keeps-the-cursor-over-926` (`25fb05b67975`).
+- **Three patches approved or audited earlier, not among the ten, re-cut the same way** (records only): `assign-to-class-focus-over-926` (`46646fc0082f`), `open-administration-form-f-over-926` (`984893a4865c`), `new-view-no-class-says-why-BAR-over-926` (`300ac8f14405`). Ledger 0 on each; the unit tests near the last two pass, 1,293 and 1,330. `weekly-path-no-class-words` applies unchanged. All four apply on top of the ten. #926 also changed the new view for a teacher with no class, and nobody has yet looked at `new-view-no-class-says-why` beside it in a browser.
+- **On main already:** `assign-to-class-dead-end`, through #922. Nothing of this lane's came in through #925, #926 or #964.
 - **The live room patches do not apply** (#926 changed the same files). Two are withdrawn already; two are cut again after `LEFT-THE-LESSON`.
 - **Trees:** the six sign-in patches together `e1137dd2e240`; with 438, 451, the assignment panel and the cursor, ten in all, `93f41b6e27af`. `ledger:switches` 0 on main and on each join; lint and build 0.
 - **Running on `93f41b6e27af`:** the plain checks, `tests/tools`, and the full unit suite. The browser list goes on beside it on `5083a3cd6aac`, one job at a time so that no more than two things run; 47 of 79 PASS there, none red.

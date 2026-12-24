@@ -4,10 +4,13 @@ None is applied to main by this lane. Details, trees and exit codes: `docs/hando
 
 | File | sha256 starts | What it is | Use it? | Seen by the audit | Owner's yes |
 |---|---|---|---|---|---|
-| `assign-to-class-dead-end.patch` | `3d6f623687d8` | Assign to class (finding 2) | **USE.** It is pull request #922 | Yes: TAKE | Yes, Q203 |
+| `assign-to-class-dead-end.patch` | `3d6f623687d8` | Assign to class (finding 2) | **ON MAIN** through #922; nothing left to land | Yes: TAKE | Yes, Q203 |
 | `assign-to-class-focus-on-1c.patch` | `327429d16548` | The keyboard starts in the first box | **USE**, once #901 and #922 are both in, with their shared record sorted by key | Yes: confirmed, with both trees | Not yet |
+| `assign-to-class-focus-over-926.patch` | `46646fc0082f` | The row above on main `498674247c56` (#925, #926), where its ledger records met others. Only the records are joined; code and tests are the same | **USE this one** on that main and later. Ledger 0; it applies with the ten and with the other two re-cuts. Its browser checks have not run on this main | Not yet | Not yet |
 | `open-administration-form-f-over-901.patch` | `eddd1a0fd9ed` | Open Administration (finding 3) | **USE**, after #901, never with it | Yes: TAKE | Yes to the words, Q166 and Q170 |
+| `open-administration-form-f-over-926.patch` | `984893a4865c` | The row above on main `498674247c56` (#925, #926), where its ledger records met others. Only the records are joined; code and tests are the same | **USE this one** on that main and later. Ledger 0; it applies with the ten and with the other two re-cuts. Its browser checks have not run on this main | Not yet | Yes to the words, Q166 and Q170 |
 | `new-view-no-class-says-why-BAR-with-check.patch` | `cf44a94db9cb` | No class: the new view says why (finding 51), with the class bar, 34 bytes | **USE** after #901; all gates 0. The integrator's choice under Q224 | Yes: TAKE | Yes, Q224 |
+| `new-view-no-class-says-why-BAR-over-926.patch` | `300ac8f14405` | The row above on main `498674247c56` (#925, #926), where its ledger records met others. Only the records are joined; code and tests are the same | **USE this one** on that main and later. Ledger 0; it applies with the ten and with the other two re-cuts. Its browser checks have not run on this main | Not yet | Yes, Q224 |
 | `weekly-path-no-class-words.patch` | `01d5bf4b5b20` | Weekly Path with no class: new words (finding 52), 0 bytes | **USE**; all gates 0; any order | Yes: TAKE | Yes, Q222 |
 | `sign-in-no-firebase-text.patch` | `21b79b2b11f3` | Sign-in shows only sentences written for people (P36), 44 bytes. One loss: see its note about password rules | Waits for the owner's yes; gates 0; any order | Yes: TAKE | **Yes, Q347 (row 362)** |
 | `password-reset-no-connection.patch` | `768b568bc2a4` | "Reset password" with no connection promises no email (P39), 19 bytes | Waits for the owner's yes; gates 0; any order | Yes: TAKE | **Yes, Q347 (row 363)** |
@@ -39,7 +42,7 @@ None is applied to main by this lane. Details, trees and exit codes: `docs/hando
 
 | File | How it says it | The stronger check | State |
 |---|---|---|---|
-| `new-view-no-class-says-why-BAR-with-check.patch` | The class bar of the usual view, 34 bytes | Yes | **USE**, after #901 |
+| `new-view-no-class-says-why-BAR-with-check.patch` | The class bar of the usual view, 34 bytes | Yes | Replaced by `-BAR-over-926` |
 | `new-view-no-class-says-why.patch` | A plain sentence, 79 bytes | No | **Set aside (Q224).** Seen by the audit |
 | `new-view-no-class-says-why-PLAIN-with-check.patch` | The same plain sentence, 79 bytes | Yes | **Set aside (Q224).** Not gated |
 
