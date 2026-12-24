@@ -1,33 +1,51 @@
 # The emulator suites do not ask the cloud metadata service who they are
 
-**Third cut. Take this one:** `slice-patches/emulator-suites-do-not-ask-cloud-metadata-3.patch`
-sha256: `a23c2b9be0767ebd5b53a16c84903b6527de2163a4badec7750551baa079c1e7`
+**Fourth cut. Take this one:** `slice-patches/emulator-suites-do-not-ask-cloud-metadata-4.patch`
+sha256: `c30d433307ced76680630c8ac487944111a42267ebb2c157837fb8275a80eade`
 Base: main `df50a21a8c9c63e1d60e53d56339f216e6e459f3` (the new main)
-Tree after: `c88592bd7a322c02ac1f00e6a2aa4f9c75877dbe`
+Tree after: `eb4d4c5b1e6b86fc6c65cd78a7452acf9aca4a07`
+**Tests only**: the emulator support module, one import line in a browser
+driver's helper, and one new platform test. No `package.json`, no workflow.
 
-**Not tests only any more: one script line in `package.json` changes.** The
-rest is `tests/integration/support/emulatorTransactions.mjs` and three test files.
-
-History of the cuts:
+History of the cuts (only the first and the fourth are in this folder):
 - First (`…-metadata.patch`, sha256 `6c62b277f83f…`, base 60a4f37aa616): audit
   four, TAKE WITH CHANGES. The change is right; on the new main its own test is
   red, because #963 brought a new emulator script,
-  `test:real-rules-browser:emulator`, that does not load the module.
-- Second (sha256 `2398495fde65…`): withdrawn and removed from this folder. It
-  named that script as an unmeasured exception. Audit four had meanwhile
-  measured it: it asks both metadata addresses, once each. An exception was the
-  wrong answer.
-- Third, this one, as audit four asked: that script loads the module like the
-  41 others (`node --import ./tests/integration/support/emulatorTransactions.mjs
-  tests/browser/realRules/studentLessonJourney.mjs`), and
-  `tests/platform/realRulesBrowserHarness.test.mjs`, which holds that script's
-  exact text, expects the new text. `test:rules` stays the one exception.
-  Audit four ran that script with the module loaded: nothing asked, 25 of 25.
-  I have not run it myself.
+  `test:real-rules-browser:emulator`, that does not load the module. Audit four
+  measured that script: it asks both metadata addresses, once each.
+- Second (an exception for that script) and third (the module loaded in that
+  script's line in `package.json`): withdrawn and removed. The second was the
+  wrong answer; the third was right in effect but changed `package.json`, which
+  is not tests only.
+- Fourth, this one, as the integrator asked: the same end reached in a test
+  file. The driver's helper, `tests/browser/realRules/realRulesSchool.mjs`, loads
+  the module as its first import, before the Admin SDK it requires later. The
+  script line is unchanged, so the test that pins its text is unchanged too.
+  The new platform test holds that the import is there, is first, and that the
+  driver reaches for nothing of the SDK ahead of its helper.
+
+**For audit four to weigh:** whether the import is weaker than the script line.
+The difference I can see: a second driver added to that script later, with a
+helper of its own, would not load the module, where a script-line `--import`
+would cover it. The test's list of exceptions would not catch that either,
+since the script is already on it. If that matters, the integrator asks the
+owner for the script line.
+
+Not run by me: that script under its emulators with the import in place (my
+emulator was busy with the final run). I checked that loading the helper under
+emulator variables sets the switch. Audit four ran the script with the module
+loaded by `--import` (nothing asked, 25 of 25); the import should be run the
+same way before this is taken.
 
 One side effect to know: the module also re-runs a transaction the emulator
 closes (its first purpose). That driver now gets that too, as every other
 browser driver against the emulator does.
+
+Checks on this cut, on the new main: the new test 7 of 7; with the harness
+tests that read that driver 15 of 15; with the module's own test 19 of 19;
+lint 0; four faults on the new part 4 of 4 red (the import removed, the import
+not first, the driver reaching for the SDK first, the switch never called).
+The eight faults below were run on the first cut.
 
 ## Measured first (24 December 2026, main 60a4f37aa616)
 
