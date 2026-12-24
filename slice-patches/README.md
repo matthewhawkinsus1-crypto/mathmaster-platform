@@ -2,17 +2,17 @@
 
 **HELD. Nothing here is on `main` or in a pull request.** Each needs the owner's yes by number.
 
-## As it stands, 24 December 2026, on `main` `45f9341d7e242a6bf29a254cc9389d5b92122ceb` (tree `91a552ff0ea1`; CI green)
+## As it stands, 24 December 2026, on `main` `8397800f19fea62024cdef9401ab31f10c8258f4` (tree `e27e20318380`; its CI had only started at 13:12 UTC). The `main` before it, `45f9341d7e24`, is green
 
 Apply with `git apply --index`, in the order given.
 
 | Patch | sha256 | Tree after it | State |
 | --- | --- | --- | --- |
-| `LEARNING-PROFILE-FITS-A-PHONE` (row 508) | `22f8627507e37a54c17cfd78a52331ee607c4309c7301aa62e1f382845ed9aae` | `44c2243bdeeb7b303ad764e13f031632269441d0` | **Audited: TAKE, on the owner's yes (O35).** Cut on `498674247c56`; audited on `df50a21a8c9c`, tree `f5152cfae762` there |
-| `DOK-NUMBER-ON-ONE-LINE`, on row 508 | `e4471fcd2c04692216027e6473eae35d74544d976fe7f4ca29a6d24824dcc645` | `a34ad1980677755802940d004284356eabdd88a4` | **Audited: TAKE with row 508.** Held for the owner's yes, asked together with row 508 (O35). Cut on row 508 on `96734c77e0d3`, tree `fb8083ec9b11` there |
-| `CR-1` | `fc6886e5d53a99a938a042755b39c34b1b448410504d3397505869638d83fde3` | `5f8230a248af619efe0a1f09ba2180f4ca00ee2f` | Audited, held off. Same bytes as audited |
-| `CR-1-VITE`, on `CR-1` | `e8536a47ae077122ae0647abf125ee801ec8e265ddbab32deaa0e71b7711e010` | `4ac9c7d01b5d8960c51adf5bb8194cbb14664e93` | The same |
-| All four: `CR-1`, `CR-1-VITE`, row 508, `DOK-NUMBER` | | `9c2fc9e6b4b5e130676ef0473d0a8a2ef8f5428d` | |
+| `LEARNING-PROFILE-FITS-A-PHONE` (row 508) | `22f8627507e37a54c17cfd78a52331ee607c4309c7301aa62e1f382845ed9aae` | `8c3f9663173dc579174f8a7c686441440d8bba57` | **Audited: TAKE, on the owner's yes (O35).** Cut on `498674247c56`; audited on `df50a21a8c9c`, tree `f5152cfae762` there |
+| `DOK-NUMBER-ON-ONE-LINE`, on row 508 | `e4471fcd2c04692216027e6473eae35d74544d976fe7f4ca29a6d24824dcc645` | `cc52ec012a17f26b44803de50c7f0fa9967d5f21` | **Audited: TAKE with row 508.** Held for the owner's yes, asked together with row 508 (O35). Cut on row 508 on `96734c77e0d3`, tree `fb8083ec9b11` there |
+| `CR-1` | `fc6886e5d53a99a938a042755b39c34b1b448410504d3397505869638d83fde3` | `2a3c75abc8936baec4dac80f893e8271140eeaa3` | Audited, held off. Same bytes as audited |
+| `CR-1-VITE`, on `CR-1` | `e8536a47ae077122ae0647abf125ee801ec8e265ddbab32deaa0e71b7711e010` | `8b06cff6d8013b8e49b6788376179e4f2ab20059` | The same |
+| All four: `CR-1`, `CR-1-VITE`, row 508, `DOK-NUMBER` | | `fde2d710ad5812bcea1578c3a1603401086f95a5` | |
 | `EV-1`, `EV-1-VITE`, `EV-1C` | below | | **Do not use.** `EV-1` and `EV-1C` no longer apply. They are cut again once, after the owner's answer on `EV-1`'s words, and go back to audit |
 
 Switch ledger and `switchLedger.test.mjs`: exit 0 for each row above that applies.

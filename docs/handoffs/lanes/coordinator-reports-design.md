@@ -2,6 +2,26 @@
 
 Branch `claude/lane-coordinator-reports-design`, from `main` at `3c11bfcef`. Reports to the lanes lead. Newest first.
 
+## 24 December 2026, 13:12 UTC: `main` moved to `8397800f19fe`; the four live patches still apply
+
+**The lanes lead:**
+
+> MAIN MOVED at 13:08:58 UTC: 8397800f19fea62024cdef9401ab31f10c8258f4 (pull request #988), tree e27e203183803cd03c9e0d183449ab699053570f. Its checks (run 51591620183) have only started: it is NOT green yet; I will say when it is.
+> It changes 168 files, 69 of them tests. In the app itself only nine: src/components/rewards/ClassRewardRequestsPanel.jsx, src/components/teacher/TestCycleControls.jsx, src/components/teacher/stillTestingList.js, src/platform/liveChallenge/challengeReportWatch.js and liveChallengeService.js, src/platform/rewards/classRewardsClient.js, classRewardsModel.js and useClassRewards.js, src/services/testCycleService.js. The rest is server code [...], firestore.indexes.json, some scripts, and ledger records for all of those.
+> The usual rule: try every patch of yours on this main (apply, ledger, the order test, its own tests) and tell me in one message which apply with the same sha256 and which need a new cut. A new cut goes back to its audit. Runs under way on 45f9341d7e24 stay and are reported as of that main; runs not yet started go once on the new main. Do not start whole suites again only because main moved unless your patch touches one of the files above.
+> Unchanged: questions for the owner come to me by message; a refused action is not tried another way; the guard on computed test lists.
+
+| Patch, same sha256 | Tree on `8397800f19fe` | Ledger, and its order test |
+|---|---|---|
+| Row 508 | `8c3f9663173d` | exit 0, exit 0 |
+| Row 508, then `DOK-NUMBER-ON-ONE-LINE` | `cc52ec012a17` | exit 0, exit 0 |
+| CR-1 | `2a3c75abc893` | exit 0, exit 0 |
+| CR-1, then CR-1-VITE | `8b06cff6d801` | exit 0, exit 0 |
+| All four | `fde2d710ad58` | exit 0, exit 0 |
+| EV-1, EV-1C | **Need the new cut**, as before | not run |
+
+My platform tests with all four in: 41 pass, 0 fail. #988 changes no file of any patch here, so no browser check or suite is run again.
+
 ## 24 December 2026, 12:41 UTC: the `DOK` patch passed its audit: TAKE with row 508
 
 **Audit one:**
