@@ -27,6 +27,7 @@ node ci.mjs <your checkout> --base origin/main --only 'work-view|liveChallengeSh
 node ci.mjs <your checkout> --base origin/main --report        # exit code, seconds and command, for each
 ```
 
+- **`--only` with a name that matches nothing is refused, exit 2,** and so is a list `a|b` where one of the two matches nothing. Before 24 December it ran nothing and ended with 0. Say how many jobs ran when you report.
 - **Your checkout needs `node_modules` and `functions/node_modules`** (links are fine). It is never written to: each job works in a copy of the files as they are at that moment, uncommitted ones too.
 - **Stopped? Run the same line again.** What passed on exactly these files is not run again. Change one file and everything is new, on purpose.
 - **Each job has its own sealed network, `/tmp`, set of programs and build caches,** all gone when it ends, so jobs cannot meet on a port or in a cache. It sees your `node_modules` under a layer of its own: nothing is written to your copy. If `node_modules/node_modules` exists (a stray link to itself, which gives pages two copies of React), nothing is run. Before its first step a job proves that an outside address is refused, by the network and by the page block. If not, it runs nothing.

@@ -2,6 +2,12 @@
 
 Branch `claude/lane-safari-firefox-walk`. Base: `main` `5f52032`. Newest first. Findings only. Local build and emulators only, made-up people only.
 
+## 2026-12-24, 14:43 UTC: the `--only` cure is in the rig; every Firefox result has its version
+
+- **The rig now refuses a name that matches no job,** after audit three's "take". On the rig as published: the page block and the sealed network proved in Chromium 159.0 and in Firefox 155.0; `alarm.sh` 61 of 61 and 59 of 59; a wrong name, exit 2, nothing run; a right name, 1 job of 1, pass. A lane that has `ea9fbd901` may keep it and report the number of jobs that ran.
+- **Was it Firefox?** Every Firefox result of 24 December on this page carries 155.0 in its log. Two had only the name and were run again with the version printed, same result: large text at 1024 wide, and the tab that is not marked after Find. The setting that puts Chromium under Firefox's name was never on. The Live Challenge run with stand-ins says so where it stands.
+- **The Firefox option for the rig** is with audit three again, with its two changes. Not in use.
+
 ## 2026-12-24, 13:41 UTC: the rig: CI's jobs in Firefox, a second patch for audit
 
 **`rig-engine-NOT-IN-USE.patch`, sha256 `a631fbacf72f151c0554e29db802fad205373fe9cc42b7e6e929b0fc2ee72dc1`, on top of `rig-only-NOT-IN-USE.patch`.** `ci.mjs --engine firefox` runs CI's own browser jobs in another browser. It is never CI's condition, and its results have a folder of their own. Not in use, not audited yet.
