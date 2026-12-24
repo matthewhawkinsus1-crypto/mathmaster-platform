@@ -1,6 +1,6 @@
 # Release note, DRAFT: the corrected student deletion
 
-For the owner's terminal. The fix is merged (#966, `main` at `53bbd182c`). Nothing else here has been done, and each is its own yes: the release, the rehearsal's result, the live purge.
+For the owner's terminal. The fix is merged (#966, in `main` since `53bbd182c`). This note is for a release of `main` at `df50a21a8`. Nothing else here has been done, and each is its own yes: the release, the rehearsal's result, the live purge.
 
 Words in `<...>` are to be filled in. `<live>` is the live project's id, `<scratch>` a scratch project that has **no functions of its own**. Keep every `--out` folder outside the repository and never copy one into it: they name students.
 
@@ -19,8 +19,8 @@ node scripts/release-firebase.mjs --execute
 `git status --porcelain` must print nothing. The second command only prints the plan; the third deploys, and asks for the project id.
 
 - **Functions and Hosting go out together in this one command**, Hosting last. How much goes out depends on which build is live now, and the plan (second command) says it. Read that before the third command:
-  - Live build from just before #964: 7 functions, the build-info function, the path-admin group and Hosting. About 5 minutes of planned time.
-  - Live build from before #951 and #901: **277 of the 280 functions**, in 37 paced groups. **About 83 minutes** of planned time; allow more, because Google can slow it. A build older still changes more, and the plan says so.
+  - For `df50a21a8` it is **all 281 functions**, the path-admin group and Hosting, whichever recent build is live (measured from just before #951, just before #964, and from #966). 38 paced groups, **about 86 minutes** of planned time. Allow more, because Google can slow it.
+  - All 281, because the question bank's own files changed (#957) and the tool cannot tell which functions read them.
 - **Everything merged since the live build goes live with it.** People would notice these:
   - #966, this fix.
   - #964: what a teacher sees in a student's My Math Path, in words for the teacher.
@@ -28,6 +28,10 @@ node scripts/release-firebase.mjs --execute
   - #926: the new teacher view's missing pieces. Today's view stays the one every teacher gets.
   - #951: a correct step that gets no closer to the answer earns no credit.
   - #901: a teacher sees only the classes they teach. **Before the release, look for a live class with no teacher of record**: #901 asks for that.
+  - #958: an answer that arrives after the student opened the solutions is not counted.
+  - #945: a DOL or Quiz cannot be published with a question MathMaster cannot check.
+  - #957: Secure Test questions stay out of practice.
+  - #956, #967, #968, #959, #965, #969: Live Challenge's Pace Race banner and clock, the Solver Race's pay, how a chosen option is coloured, question repairs, and Escape in the calculators.
 - **The browser extension is not part of this release.** Its files changed too, and this command deploys none of them.
 - One function changes how it is set up: the administrator's "delete a student" may now take 9 minutes and use 1 GiB of memory (before: 1 minute and the usual memory), because it now goes through every old game.
 - No database rules and no indexes change (measured from #949 on; the plan names any older one).
@@ -106,4 +110,10 @@ The full runbook, with every case, is `docs/plans/2026-12-12-fresh-start-runbook
 
 ## How long
 
-Without the speed patch, by the last measure: the plan about 14 hours, the run about 23, and the check an estimated 7 to 14, each time. With it: being measured; the figure goes here. The first part measured, a plan for 200 made-up students and 284,619 records, took 73 minutes on a busy machine. The speed patch is not merged and has not been audited on this `main`.
+| | Without the speed patch | With it |
+| --- | --- | --- |
+| The plan | 13 h 40, measured on the scratch copy | 68 minutes, measured on 200 made-up students and 284,619 records |
+| The run | 22 h 31, measured on the scratch copy | being measured |
+| The check | 7 to 14 hours, an estimate | not measured |
+
+The right-hand column is from the emulator with 75 ms added to each call, not from the real database. The speed patch is not merged. It cannot be used from a checkout on its own: the run needs the commit that is live, so it must be merged **and released** before the rehearsal's run.
