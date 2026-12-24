@@ -10,6 +10,7 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 
 | Patch | sha256 | Base | Tree | Verdict |
 | --- | --- | --- | --- | --- |
+| LC-LANDING-4-DEMO-2-TO-9 (Live Challenge lane): demo fixes 2 to 9 in one landing file | `6332084203698181e69ebb1bb8d80880de88fd9cf2f9e53c17ab16b01b46c9e4` | #967's head `bbf6e5a73bca` (main `60a4f37aa616` with LC-DEMO-01) | `76a173d393dd` (matches) | **TAKE when the lane's full suite on this exact tree is clean.** Its code and tests are the eight cuts I judged, line for line; only the CI-list test's neighbours differ. LC-DEMO-02's third cut read (sixty-first round). Ledger 0 against #967 and main; both drivers exit 0 (sixty-second round) |
 | LC-DEMO-02, third cut (Live Challenge lane); replaces `b4c7fc626d5b` | `ff1a9e8970cf4c0f8618fdcb3c5c4a613caf17e431673e409cf518b2a1b11865` | main `0d0883f236ff` | `01118578784a` (matches) | **TAKE when a full suite is clean.** The second cut failed one test in the lane's full suite (the font-size ratchet); I reproduced it. This cut passes it. One line in each of two files; what the screen is told is the same text as before (sixty-first round) |
 | #954 joined on #958's head (tool-sample lane; replaces `015254d46c12`) | join patch `1b11a47cbbdf` | #954 `19680aa779e2` with `660aea7dd4ea` | `497e7dd4d869` (matches) | **Join confirmed**, 14 conflicts, all ledger records. Ledger 0, lint 0. Rows 533/534 then 546 on it: `473c8494e938`, `30bc17dc06dc`. No suite run by me (sixty-first round) |
 | Teacher Home truth, five patches (teacher view lane, `slice-patches/teacher-home-truth` at `c498212f3`): 01 `7c385ee77e83…`, 02 `f8af1c321362…`, 03 `0795ffef6212…`, 04 `886e4e3514a9…`, 05 `6e2cde341464…` | as named | #958's head `660aea7dd4ea`, tree `04ea7fc6b030` | `486aabe2eda0`, `8f0a522fc0c1`, `009b01b2f08d`, `49338a4ff92c`, `c4199a2648b8` (all match) | **Each: TAKE when the lane's full suite on this base is clean, with the owner's yes** (box a). In number order, each its own merge. Three notes for the lane (sixtieth round). First load, hash names normalised: 01 0 / -107 / -816; 02 +23 on teacher Home; 03 0; 04 +3 / +1; 05 +12 / +9 |
@@ -4035,6 +4036,42 @@ So the text the screen is given is the same as on the second cut, which I drove 
 
 **Not checked:** the browser driver on this cut (the lane reports 299 of 299); a full suite; the cut on a newer
 main, where the lane says its CI step meets others' new ones and both sides are kept.
+
+## Sixty-second round, 24 December: the Live Challenge landing file, demo fixes 2 to 9
+
+Lane branch at `0d7f6a196`. The lane reports the owner's yes to fixes 2 to 9 (Q386, as the lane reports; not seen
+by me) on two conditions: a clean full run, and that I have read the changed fix 2. The second is done: the
+sixty-first round, third cut `ff1a9e8970cf`.
+
+`slice-patches/LC-LANDING-4-DEMO-2-TO-9.patch`, sha256
+`6332084203698181e69ebb1bb8d80880de88fd9cf2f9e53c17ab16b01b46c9e4`, 28 commits. Base: #967's head
+`bbf6e5a73bca` (open; it holds main `60a4f37aa616` and adds LC-DEMO-01, 3 files). Applied by me with `git am`:
+tree `76a173d393ddb5930cc4c2c3c71dcbe62054d9d6`, as stated.
+
+**The eight patches on the lane's branch are the cuts I judged:** 02 `ff1a9e8970cf`, 03 `5ae6a026be2a`,
+04 `3e85090f5252`, 05 `4f570254b5ab`, 06 `e9ed8dd079bb`, 07 `d1b0a058143a`, 08 `33525fd3dcdd`,
+09 `35e71fd895ba`.
+
+**Is the landing file those eight and nothing else?** I applied the eight one by one on the old main
+`0d0883f236ff` (five met each other in ledger records only) and compared every changed line under `src`,
+`functions`, `tests/platform` and `tests/browser` with the landing file's on #967: 1,083 lines against 1,085. The
+only difference is in `pass3BrowserDriversInCi.test.mjs`, where main's two new entries sit beside the lane's two;
+all four are kept. No product line differs.
+
+| Check | Result |
+| --- | --- |
+| Ledger against #967; against main | 0; 0 |
+| Lint | 0 |
+| Workflow | `student-teacher-journeys.yml` parses; 25 jobs to 25, none with fewer steps, 167 steps to 169 |
+| Game, Solver Race, CI-list and font-size tests on the end tree | 1,061 of 1,061 (my selection; the lane counts 1,243) |
+| `liveChallengeProjectorEquation.mjs`, CI's fonts | exit 0; every equation whole at all five widths |
+| `countdownInItsBoxJourneys.mjs`, CI's fonts | exit 0, 25 checks |
+
+**TAKE when the lane's full suite on `76a173d393dd` is clean.**
+
+**Not checked:** a full suite (the lane's is running); the last ledger commit line by line (it drops 11 record
+lines; the ledger gate passes both ways); first-load bytes on this base (each fix was measured alone on the old
+main in its own round); the room itself in a browser beyond the two drivers.
 
 ## A standing step from 23 December: workflow files must parse and keep their jobs
 
