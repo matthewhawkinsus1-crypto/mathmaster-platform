@@ -17,6 +17,14 @@
 - Of 722 families in the three banks, only these four change.
 - Found by a sweep of every live Path question: each piece of math in the question was typed back into each expression and equation box (3,506 tries). The other hits are right answers that the question itself shows, or the marker rules below.
 
+**Reproduced on plain main `60a4f37aa`**, with none of my patches: from the root of a checkout, `node content-fixes-20-reproduce.mjs`, the [script beside this page](content-fixes-20-reproduce.mjs).
+
+| | Question typed back is marked right |
+|---|---|
+| main, `mm_gen_6_6_7C_reverse-factor` | 200 of 200 draws |
+| main, `mm_gen_6_6_7D_factor-gcf` | 200 of 200 draws |
+| with PR-13, each | 0 of 200 draws |
+
 **`familyVersion`** goes up by one in the four families. That changes no student's stored mastery, deletes nothing and marks nothing again. Mastery is stored and scored by standard and `familyId`, never by version.
 
 **Raised, not changed (checker code)**
