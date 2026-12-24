@@ -33,6 +33,10 @@ const { db, fns, repo } = await import('./canonicalPersistenceHarness.mjs');
 const require = createRequire(import.meta.url);
 const store = require(path.join(repo, 'functions/lib/studentAnswerHistoryStore.js'));
 const history = await import('../../functions/shared/studentAnswerHistory.mjs');
+const { standInDistrictTenancyForTest } = await import('../../functions/shared/districtTenancy.mjs');
+// Stamping (stampNewWrites) has shipped on since R1; this file's records carry a district of their own, which
+// stamping would refuse to write over, so stamping is named off for the whole file (its own process).
+let restoreTenancy;
 
 const HISTORY = db.collection('studentAnswerHistory');
 // A district no other file writes: this file's records, and its reductions' walk.
@@ -52,11 +56,13 @@ const record = (studentId, { schoolYear, attempts, reducedAt = null }) => {
 const snapshot = async () => Object.fromEntries(await Promise.all(IDS.map(async (id) => [id, (await HISTORY.doc(id).get()).data()])));
 
 before(async () => {
+  restoreTenancy = standInDistrictTenancyForTest({ stampNewWrites: false });
   await HISTORY.doc('ahreduce-ended').set(record('ahreduce-ended', { schoolYear: '2026-27', attempts: 5 }));
   await HISTORY.doc('ahreduce-later').set(record('ahreduce-later', { schoolYear: '2027-28', attempts: 3 }));
   await HISTORY.doc('ahreduce-done').set(record('ahreduce-done', { schoolYear: '2026-27', attempts: 1, reducedAt: new Date('2027-05-23T00:00:00Z') }));
 });
 after(async () => {
+  restoreTenancy?.();
   await Promise.all(IDS.map((id) => HISTORY.doc(id).delete()));
 });
 

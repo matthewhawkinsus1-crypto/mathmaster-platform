@@ -104,8 +104,10 @@ test('B2: the plan opens no database; --count only reads; --execute needs every 
 
 test('B3: it refuses unless stamping of new records is on; the stand-in is for the emulator alone', async () => {
   await refused(school(), { stampingOn: false }, /Stamping of new records is off/);
-  // As shipped, stamping is off, so the real script cannot write anywhere.
-  assert.equal(DISTRICT_TENANCY.stampNewWrites, false);
+  // As shipped (release R1), stamping is on, so the real script may write once every other check passes.
+  assert.equal(DISTRICT_TENANCY.stampNewWrites, true);
+  assert.deepEqual(stampingForRun({ shipped: DISTRICT_TENANCY.stampNewWrites, env: {}, project: 'mathmaster-aleks' }), { on: true, problem: null });
+  // With stamping off (the undo: a release with it off) the real script cannot write anywhere.
   assert.deepEqual(stampingForRun({ shipped: false, env: {}, project: 'mathmaster-aleks' }), { on: false, problem: null });
   assert.deepEqual(stampingForRun({ shipped: true, env: {}, project: 'mathmaster-aleks' }), { on: true, problem: null });
   const emulator = { [EMULATOR_STAMPING_VARIABLE]: 'on', FIRESTORE_EMULATOR_HOST: '127.0.0.1:8188' };
@@ -119,30 +121,74 @@ test('B3: it refuses unless stamping of new records is on; the stand-in is for t
     assert.equal(answer.on, false);
     assert.match(answer.problem, new RegExp(EMULATOR_STAMPING_VARIABLE));
   }
+  // The stand-in says "on" or "off", and either is taken only with the emulator's host and a demo- project,
+  // whatever the checkout ships. Anywhere else each is refused: it never turns stamping on or off for a real project.
+  for (const [asked, on] of [['on', true], ['off', false]]) {
+    for (const shipped of [false, true]) {
+      assert.deepEqual(stampingForRun({ shipped, env: { [EMULATOR_STAMPING_VARIABLE]: asked, FIRESTORE_EMULATOR_HOST: '127.0.0.1:8188' }, project: 'demo-backfill' }), { on, problem: null }, `${asked}, shipped ${shipped}`);
+      for (const [env, project] of [
+        [{ [EMULATOR_STAMPING_VARIABLE]: asked, FIRESTORE_EMULATOR_HOST: '127.0.0.1:8188' }, 'mathmaster-aleks'],
+        [{ [EMULATOR_STAMPING_VARIABLE]: asked }, 'demo-backfill'],
+        [{ [EMULATOR_STAMPING_VARIABLE]: asked, FIRESTORE_EMULATOR_HOST: '' }, 'demo-backfill'],
+      ]) {
+        const answer = stampingForRun({ shipped, env, project });
+        assert.equal(answer.on, false, `${asked}, shipped ${shipped}, ${project}`);
+        assert.match(answer.problem, /MATHMASTER_BACKFILL_EMULATOR_STAMPING works only against the Firestore emulator with a demo- project\. It is never a way to turn stamping on or off for a real project\./);
+      }
+    }
+  }
+  for (const asked of ['yes', 'ON', 'Off', 'true', '1']) {
+    const answer = stampingForRun({ shipped: true, env: { ...emulator, [EMULATOR_STAMPING_VARIABLE]: asked }, project: 'demo-backfill' });
+    assert.deepEqual(answer, { on: false, problem: 'MATHMASTER_BACKFILL_EMULATOR_STAMPING may only be "on" or "off".' }, asked);
+  }
 });
 
-test('B3: the real script, as shipped, refuses every --execute before it opens a database', () => {
+test('B3: the real script, with stamping off, refuses every --execute before it opens a database; as shipped stamping is on', () => {
   const out = newDirectory();
   const full = ['--execute', '--project', PROJECT, '--confirm-project', PROJECT, '--district', CURRENT, '--collection', 'classes', '--operator', 'Pat', '--out', out, '--i-understand-this-writes'];
   const env = { ...process.env, GOOGLE_APPLICATION_CREDENTIALS: '/nonexistent' };
   delete env.FIRESTORE_EMULATOR_HOST;
   delete env[EMULATOR_STAMPING_VARIABLE];
-  const result = spawnSync(process.execPath, ['scripts/backfill-district.mjs', ...full], { cwd: repoRoot, encoding: 'utf8', env });
-  assert.equal(result.status, 1, result.stderr);
-  assert.match(result.stderr, /REFUSED\. Nothing was read or written\.[\s\S]*Stamping of new records is off/);
+  // As shipped (release R1) stamping is on, so a complete --execute with nothing stood in would open the
+  // database: it is not run here (unit tests open none). With stamping stood in as off (the emulator's stand-in,
+  // pointed at a loopback port where nothing listens) the real script refuses before it opens anything.
+  assert.equal(DISTRICT_TENANCY.stampNewWrites, true);
+  const deadPort = { FIRESTORE_EMULATOR_HOST: '127.0.0.1:1', FIREBASE_AUTH_EMULATOR_HOST: '127.0.0.1:1' };
+  const off = spawnSync(process.execPath, ['scripts/backfill-district.mjs', ...full], { cwd: repoRoot, encoding: 'utf8', env: { ...env, ...deadPort, [EMULATOR_STAMPING_VARIABLE]: 'off' } });
+  assert.equal(off.status, 1, off.stderr);
+  assert.match(off.stderr, /REFUSED\. Nothing was read or written\.[\s\S]*Stamping of new records is off/);
   assert.equal(fs.existsSync(out), false);
-  // The stand-in is refused outside the emulator, before anything is opened.
-  const standIn = spawnSync(process.execPath, ['scripts/backfill-district.mjs', ...full], { cwd: repoRoot, encoding: 'utf8', env: { ...env, [EMULATOR_STAMPING_VARIABLE]: 'on' } });
-  assert.equal(standIn.status, 2);
-  assert.match(standIn.stderr, /works only against the Firestore emulator with a demo- project/);
+  // The same refusal, where the script decides it: stampingForRun({ shipped }) answers off, and the script
+  // refuses on that answer before any database is opened for --execute.
+  assert.deepEqual(stampingForRun({ shipped: false, env, project: PROJECT }), { on: false, problem: null });
+  assert.deepEqual(stampingForRun({ shipped: DISTRICT_TENANCY.stampNewWrites, env, project: PROJECT }), { on: true, problem: null });
+  const script = fs.readFileSync(path.join(repoRoot, 'scripts/backfill-district.mjs'), 'utf8');
+  assert.match(script, /const stamping = stampingForRun\(\{ shipped: DISTRICT_TENANCY\.stampNewWrites, env: process\.env, project \}\);/);
+  const refusal = script.search(/if \(execute && !stamping\.on\) \{\n[^\n]*\n {2}console\.error\('REFUSED\. Nothing was read or written\.'\);\n {2}console\.error\('[^']*Stamping of new records is off[^']*'\);\n {2}process\.exit\(1\);\n\}/);
+  assert.ok(refusal > 0, 'the refusal with stamping off is in the script');
+  // Every database the script opens for --execute or --count is opened after that refusal. The one opened
+  // before it is --count-all's, which takes no --execute (held by the CLI case below).
+  const openings = [...script.matchAll(/\bopen(?:Database|AccountsAndDatabase)\(project\)/g)].map((match) => match.index);
+  const countAllOpening = script.indexOf('if (countAll && !problems.length) {\n  const { db } = openDatabase(project);');
+  assert.ok(countAllOpening > 0 && countAllOpening < refusal);
+  assert.equal(openings.length, 3);
+  assert.deepEqual(openings.filter((at) => at < refusal), [countAllOpening + 'if (countAll && !problems.length) {\n  const { db } = '.length]);
+  // The stand-in, "on" or "off", is refused outside the emulator, before anything is opened.
+  for (const asked of ['on', 'off']) {
+    const standIn = spawnSync(process.execPath, ['scripts/backfill-district.mjs', ...full], { cwd: repoRoot, encoding: 'utf8', env: { ...env, [EMULATOR_STAMPING_VARIABLE]: asked } });
+    assert.equal(standIn.status, 2, asked);
+    assert.match(standIn.stderr, /works only against the Firestore emulator with a demo- project/);
+  }
   // The plan opens nothing; mistakes stop before anything.
   const plan = spawnSync(process.execPath, ['scripts/backfill-district.mjs'], { cwd: repoRoot, encoding: 'utf8', env });
   assert.equal(plan.status, 0);
-  assert.match(plan.stdout, /No database was opened[\s\S]*Stamping of new records is OFF/);
+  assert.match(plan.stdout, /No database was opened[\s\S]*Stamping of new records is ON\./);
+  assert.doesNotMatch(plan.stdout, /Stamping of new records is OFF/);
   for (const [args, expected] of [
     [['--execute', '--project', PROJECT], /--collection <name> is needed/],
     [full.filter((arg) => arg !== '--i-understand-this-writes'), /--execute needs --i-understand-this-writes/],
     [['--count', '--execute', '--project', PROJECT, '--collection', 'classes'], /give one of them/],
+    [['--count-all', ...full], /--count-all counts every collection, reads only, and takes no --execute/],
     [['--resume'], /mean nothing without --execute/],
     [['--execte'], /Unknown argument/],
     [full.filter((arg, index) => arg !== '--confirm-project' && full[index - 1] !== '--confirm-project'), /--execute needs --confirm-project <project-id>, the same project typed a second time/],
@@ -151,6 +197,8 @@ test('B3: the real script, as shipped, refuses every --execute before it opens a
     assert.equal(result2.status, 2, args.join(' '));
     assert.match(result2.stderr, expected);
   }
+  // None of these runs made the journal's directory.
+  assert.equal(fs.existsSync(out), false);
 });
 
 test('B4: it refuses unless the district\'s record exists and is active, and every other district\'s record is sound', async () => {

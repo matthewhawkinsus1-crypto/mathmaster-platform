@@ -9,6 +9,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
+import { standInDistrictTenancyForTest } from '../../functions/shared/districtTenancy.mjs';
+
 import { documentDb } from './helpers/wrappedFunctionsHarness.mjs';
 import { CALLERS, CURRENT, RAN, TEACHER, WROTE, callerRequest, compareCase, proveIdentical, stateAfter, tableOf } from './helpers/wrappedFunctionsProof.mjs';
 
@@ -86,6 +88,24 @@ test('disciplineFunctions: the fourteen callables, wrapped, behave exactly as be
     // Any request to the district's form is compared too, side by side.
     // eslint-disable-next-line no-await-in-loop
     assert.deepEqual(tableOf(inputs, await proveIdentical(DISCIPLINE, name, inputs, disciplineDb, { extra: () => network.splice(0) })), expected[name], name);
+  }
+  // The switch, as shipped (dualWriteDistrictSettings on): written to the district's own copy too, the same.
+  const seedOf = (db) => Object.fromEntries(db.dump());
+  const setMode = async () => (await stateAfter(DISCIPLINE, 'setFamilyMessagingMode', { data: { mode: 'off' }, auth: CALLERS['root administrator'], rawRequest: { headers: {} } }, seedOf(disciplineDb()))).seed;
+  const shipped = await setMode();
+  assert.equal(shipped['disciplineStatus/familyMessaging'].mode, 'off', 'the shared document is written');
+  assert.deepEqual(shipped[`districts/${CURRENT}/status/familyMessaging`], shipped['disciplineStatus/familyMessaging'], 'and the district\'s own copy, the same');
+  // With the dual write off (a release with it off is the undo): the same proof, and only the shared document.
+  const restore = standInDistrictTenancyForTest({ dualWriteDistrictSettings: false });
+  try {
+    const [name, inputs] = cases.find(([entry]) => entry === 'setFamilyMessagingMode');
+    network.length = 0;
+    assert.deepEqual(tableOf(inputs, await proveIdentical(DISCIPLINE, name, inputs, disciplineDb, { extra: () => network.splice(0) })), expected[name], `${name}, the dual write off`);
+    const undone = await setMode();
+    assert.equal(undone['disciplineStatus/familyMessaging'].mode, 'off', 'the shared document is written');
+    assert.ok(!Object.keys(undone).some((docPath) => docPath.startsWith('districts/')), 'no district\'s copy');
+  } finally {
+    restore();
   }
 });
 

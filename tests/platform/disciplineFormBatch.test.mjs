@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
+import { requestDistrict } from '../../functions/shared/districtTenancy.mjs';
 
 const require = createRequire(import.meta.url);
 const { submitDisciplineForms, districtDisciplineForm, newIncidentFormState, SENDING_STALE_MS, MAX_RETRIES } = require('../../functions/lib/disciplineFormBatch.js');
@@ -20,25 +21,40 @@ const fakeDb = (seed) => {
   const valueAt = (data, field) => field.split('.').reduce((value, key) => value?.[key], data);
   const snapshot = (path) => {
     const data = store.get(path);
-    return { id: path.split('/')[1], exists: data !== undefined, data: () => structuredClone(data), ref: ref(path) };
+    return { id: path.split('/').at(-1), exists: data !== undefined, data: () => structuredClone(data), ref: ref(path) };
   };
+  const write = (path, data, options) => { store.set(path, options?.merge ? { ...store.get(path), ...structuredClone(data) } : structuredClone(data)); };
+  // A document's subcollections, as real Firestore has them (a district's own copy of a shared settings
+  // document lives at districts/{id}/status/{name}).
+  const collectionAt = (prefix) => ({
+    doc: (id) => ref(`${prefix}/${id}`),
+    where: (field, op, value) => ({
+      get: async () => ({
+        docs: [...store.keys()]
+          .filter((path) => path.startsWith(`${prefix}/`) && path.split('/').length === prefix.split('/').length + 1 && valueAt(store.get(path), field) === value)
+          .map(snapshot),
+      }),
+    }),
+  });
   const ref = (path) => ({
     path,
-    id: path.split('/')[1],
+    id: path.split('/').at(-1),
     get: async () => snapshot(path),
-    set: async (data, options) => { store.set(path, options?.merge ? { ...store.get(path), ...structuredClone(data) } : structuredClone(data)); },
+    set: async (data, options) => { write(path, data, options); },
+    collection: (name) => collectionAt(`${path}/${name}`),
   });
   let queue = Promise.resolve();
   const db = {
     store,
-    collection: (name) => ({
-      doc: (id) => ref(`${name}/${id}`),
-      where: (field, op, value) => ({
-        get: async () => ({
-          docs: [...store.keys()].filter((path) => path.startsWith(`${name}/`) && valueAt(store.get(path), field) === value).map(snapshot),
-        }),
-      }),
-    }),
+    collection: (name) => collectionAt(name),
+    // A batch, as real Firestore's: the writes are applied together at commit, one result each.
+    batch: () => {
+      const writes = [];
+      return {
+        set(entry, data, options) { writes.push([entry.path, structuredClone(data), options]); return this; },
+        commit: async () => { for (const [path, data, options] of writes) write(path, data, options); return writes.map(() => ({})); },
+      };
+    },
     getAll: async (...refs) => refs.filter((entry) => entry?.path).map((entry) => snapshot(entry.path)),
     // Transactions run one at a time, as Firestore's contention makes them.
     runTransaction: (fn) => {
@@ -148,6 +164,8 @@ test('a changed district form stops the batch and says why; nothing is guessed',
   assert.equal(forms.posts.length, 0);
   assert.match(summary.formProblems[0], /no longer offers: Electronic Device Collected/);
   assert.equal(db.store.get('disciplineStatus/form').ok, false);
+  // The district's own copy is written with it, the same (dualWriteDistrictSettings, on as shipped).
+  assert.deepEqual(db.store.get(`districts/${requestDistrict()}/status/disciplineForm`), db.store.get('disciplineStatus/form'));
   assert.equal(stateOf(db, 't1').state, 'pending', 'still waiting, to go once the form is fixed');
   // A sign-in page instead of the form: also stopped.
   const signIn = fakeForms({ page: '<html>Sign in</html>' });

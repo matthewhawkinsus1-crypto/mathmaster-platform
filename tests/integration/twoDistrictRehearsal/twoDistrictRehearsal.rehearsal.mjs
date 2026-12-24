@@ -24,7 +24,10 @@
 // tests/integration/callableBoundaries/callableHost.mjs. Switches are turned
 // on ONLY through their test hooks: standInDistrictTenancyForTest in this
 // process, and the tools' emulator-only environment variables, which they
-// refuse anywhere but the emulators with a demo- project.
+// refuse anywhere but the emulators with a demo- project. "Today" is every
+// switch off: release R1 ships stampNewWrites and dualWriteDistrictSettings
+// on, so this process stands both in as off until a step turns one on, and
+// the backfill and its undo are told stamping is off where a step says so.
 //
 //   npm run test:two-district-rehearsal:emulator
 //
@@ -44,7 +47,7 @@ import { connectFirestoreEmulator, doc, getDoc, getFirestore } from 'firebase/fi
 import {
   adminAuth, browser, db, refusalOf, repo, shutdown, signedIn,
 } from '../callableBoundaries/callableHost.mjs';
-import { DISTRICT_FIELD, standInDistrictTenancyForTest } from '../../../functions/shared/districtTenancy.mjs';
+import { DISTRICT_FIELD, DISTRICT_TENANCY, districtTenancy, standInDistrictTenancyForTest } from '../../../functions/shared/districtTenancy.mjs';
 import { CURRENT_DISTRICT_ID } from '../../../functions/shared/districtProfileData.mjs';
 import { buildDistrictProfile } from '../../../functions/shared/districtProfile.mjs';
 import { BACKFILL_REPORT_FILE, EMULATOR_STAMPING_VARIABLE } from '../../../scripts/lib/districtBackfill.mjs';
@@ -124,7 +127,7 @@ const backfill = (collection, { stamping = true, district = A } = {}) => {
   const run = tool('scripts/backfill-district.mjs', [
     '--execute', '--project', PROJECT, '--confirm-project', PROJECT, '--district', district, '--collection', collection, '--operator', 'Rehearsal Operator',
     '--out', out, '--i-understand-this-writes', '--batch-size', '50', '--pause-ms', '0',
-  ], stamping ? { [EMULATOR_STAMPING_VARIABLE]: 'on' } : {});
+  ], { [EMULATOR_STAMPING_VARIABLE]: stamping ? 'on' : 'off' });
   const reportFile = path.join(out, BACKFILL_REPORT_FILE);
   return { ...run, out, report: fs.existsSync(reportFile) ? JSON.parse(fs.readFileSync(reportFile, 'utf8')) : null };
 };
@@ -229,9 +232,13 @@ const browserRead = async (firestore, docPath) => {
   }
 };
 
-/** The switches in force in this process, through the only door that exists for that: the test hook. */
+/**
+ * The switches in force in this process, through the only door that exists for that: the test hook. Each set is
+ * laid over today's switches, every one off (null: today's), not over the checkout's: release R1 ships two on.
+ */
+const TODAY_SWITCHES = Object.freeze({ stampNewWrites: false, dualWriteDistrictSettings: false });
 let restoreSwitches = () => {};
-const switches = (set) => { restoreSwitches(); restoreSwitches = standInDistrictTenancyForTest(set); };
+const switches = (set) => { restoreSwitches(); restoreSwitches = standInDistrictTenancyForTest({ ...TODAY_SWITCHES, ...set }); };
 
 /** The record of a district the checked-in profile file does not have: the record shape, from a profile built for it. */
 const recordOfB = () => buildDistrictProfile(B, { name: 'Rehearsal District B', shortName: 'Rehearsal B', state: 'TX' });
@@ -253,6 +260,10 @@ after(async () => {
 /* ---- 1. today ----------------------------------------------------------- */
 
 test('1. today: one district, no district field anywhere; a teacher and a student sign in as they do now', async () => {
+  // Today: every switch off, whatever this checkout ships (release R1: stampNewWrites and dualWriteDistrictSettings on).
+  assert.deepEqual([DISTRICT_TENANCY.stampNewWrites, DISTRICT_TENANCY.dualWriteDistrictSettings], [true, true]);
+  switches(null);
+  assert.deepEqual(Object.entries(districtTenancy()).filter(([, value]) => value === true), [], 'every switch off in this process');
   assert.equal((await fetch(`http://${FIRESTORE}/emulator/v1/projects/${PROJECT}/databases/(default)/documents`, { method: 'DELETE' })).status, 200);
   assert.equal((await fetch(`http://${AUTH}/emulator/v1/projects/${PROJECT}/accounts`, { method: 'DELETE' })).status, 200);
   // Today's rules, the file that is deployed, loaded the way the rules suite loads them.
@@ -388,7 +399,9 @@ test('2c. the backfill: refused with stamping off; then each collection with the
   const planned = [...plan.stdout.matchAll(/^ {2}(\w+) +batches of/gm)].map((match) => match[1]);
   const at = (name) => planned.indexOf(name);
   assert.ok(at('classes') < at('assignments') && at('assignments') < at('grades') && at('grades') < at('presence'), planned.join(' '));
-  assert.match(plan.stdout, /Stamping of new records is OFF/, 'the plan reads the checkout\'s switch, not the test hook');
+  // Stamping is off in this process (2b turned it on through the test hook; the tools are told so by their variable)
+  // and on in the checkout since release R1: the plan says on.
+  assert.match(plan.stdout, /Stamping of new records is ON\./, 'the plan reads the checkout\'s switch, not the test hook');
   const count = tool('scripts/backfill-district.mjs', ['--count', '--project', PROJECT, '--collection', 'grades', '--district', A]);
   assert.equal(count.status, 0, count.stderr);
   assert.match(count.stdout, /grades: 4 records; 1 already carry the district, 3 carry none, 0 carry another district/);
@@ -534,25 +547,35 @@ test('3b2. the readiness report (read only): A ready after its backfill; B not r
     return { status: run.status, report: JSON.parse(run.stdout), stderr: run.stderr };
   };
   const before = await everything();
+  // The report judges this checkout's switches (line 9 included), not the test hook. Since release R1 the checkout
+  // stamps new records, so with two active districts and scopeJobWalks off, line 9 (the scheduled jobs) is not
+  // ready, for A and for B, with exactly the switches' own rule's reasons (jobWalksReadiness). Every other line of
+  // A's is ready or noted, as it was with stamping off in the checkout.
+  assert.equal(DISTRICT_TENANCY.stampNewWrites, true);
+  const SCHEDULED_JOBS = ['scheduled jobs', 'Stamping is on with 2 active districts, and scopeJobWalks is off: every job\'s pass walks every district\'s records. '
+    + '2 districts are active, and knownDistrictsFromRecords is off: every scheduled job runs for the current district only, and no other district\'s pass is run.'];
   const forA = readiness(A);
-  assert.equal(forA.status, 0, JSON.stringify(forA.report.lines.filter((entry) => entry.status === 'not ready'), null, 1));
-  assert.equal(forA.report.ready, true);
+  assert.equal(forA.status, 1, forA.stderr);
+  assert.equal(forA.report.ready, false);
+  assert.deepEqual(forA.report.lines.filter((entry) => entry.status === 'not ready').map((entry) => [entry.topic, entry.why]), [SCHEDULED_JOBS]);
   const forB = readiness(B);
   assert.equal(forB.status, 1);
   const notReadyB = forB.report.lines.filter((entry) => entry.status === 'not ready');
-  // B has a sound, active record, and nothing of its own yet: what stops it is that the server does not know it.
+  // B has a sound, active record, and nothing of its own yet: what stops it is that the server does not know it,
+  // and, as for A, the scheduled jobs.
   assert.deepEqual(notReadyB.map((entry) => [entry.topic, entry.why]), [[
     'known to the server',
     'a sign-in labelled with this district is refused by the server (this checkout\'s code: This account is not assigned to a district.); '
       + 'the server knows a district only from the program\'s own list until it learns districts from records (knownDistrictsFromRecords)',
-  ]]);
+  ], SCHEDULED_JOBS]);
   assert.equal(forB.report.lines.find((entry) => entry.topic === 'record').status, 'ready');
   assert.equal(forB.report.lines.find((entry) => entry.topic === `other record ${A}`).status, 'ready');
   assert.deepEqual(await everything(), before, 'the report wrote nothing');
 
   // A second run, with knownDistrictsFromRecords on (the rehearsal lane's piece 5, through the test hook): the
   // report's own library in this process, since the tool's process cannot be given a test switch. B's record is
-  // active, so the server knows B, and line 8 reads READY. The run above is unchanged.
+  // active, so the server knows B, and line 8 reads READY. The run above is unchanged. Line 9 still judges this
+  // checkout's switches (stamping on since release R1, knownDistrictsFromRecords off), as above.
   switches({ stampNewWrites: true, issueDistrictClaim: true, knownDistrictsFromRecords: true });
   let knownB;
   try {
@@ -562,10 +585,10 @@ test('3b2. the readiness report (read only): A ready after its backfill; B not r
   }
   const line8 = knownB.lines.find((entry) => entry.number === 8);
   assert.deepEqual([line8.topic, line8.status], ['known to the server', 'ready'], line8.why);
-  assert.deepEqual(knownB.lines.filter((entry) => entry.status === 'not ready'), [], 'with B known, nothing else stops it');
-  assert.equal(knownB.ready, true);
+  assert.deepEqual(knownB.lines.filter((entry) => entry.status === 'not ready').map((entry) => [entry.topic, entry.why]), [SCHEDULED_JOBS], 'with B known, only the scheduled jobs stop it');
+  assert.equal(knownB.ready, false);
   assert.deepEqual(await everything(), before, 'the second run wrote nothing either');
-  saw('3b2 readiness', { A: 'ready', B: `not ready: ${notReadyB.map((entry) => entry.topic).join(', ')}`, BWithKnownDistrictsFromRecords: 'ready (line 8 ready)' });
+  saw('3b2 readiness', { A: 'not ready: scheduled jobs', B: `not ready: ${notReadyB.map((entry) => entry.topic).join(', ')}`, BWithKnownDistrictsFromRecords: 'not ready: scheduled jobs (line 8 ready)' });
 });
 
 test('3c. onboarding B through the administrator\'s own tools: the teacher, the class and a student all land in district A', async () => {
@@ -1005,11 +1028,18 @@ test('5d. undo the backfill with its own tool, after stamping is off as its runb
   assert.equal(report.stampedList?.lines >= 1, true, `the report names its list of stamped records: ${JSON.stringify(report.stampedList)}`);
   const args = ['--from', S.classesBackfillOut, '--project', PROJECT, '--district', A, '--collection', 'classes'];
   const before = await everything();
-  const dry = tool('scripts/undo-district-backfill.mjs', args);
+  // Stamping is off in this process since 5c; the tool is told so by its variable. As shipped (release R1: stamping
+  // on in the checkout) the undo refuses, writing nothing.
+  const stampingOff = { [EMULATOR_STAMPING_VARIABLE]: 'off' };
+  const executeArgs = ['--execute', ...args, '--confirm-project', PROJECT, '--operator', 'Rehearsal Operator', '--i-understand-this-writes', '--pause-ms', '0'];
+  const asShipped = tool('scripts/undo-district-backfill.mjs', [...executeArgs, '--out', newOut('undo-classes-as-shipped')]);
+  assert.equal(asShipped.status, 2, asShipped.stdout);
+  assert.match(asShipped.stderr, /Stamping of new records is on\. Undoing now would be undone by the next save of each record: the field would come straight back\. Turn stamping off first\./);
+  assert.deepEqual(await everything(), before, 'refused, it wrote nothing');
+  const dry = tool('scripts/undo-district-backfill.mjs', args, stampingOff);
   assert.equal(dry.status, 0, `${dry.stdout}\n${dry.stderr}`);
   assert.deepEqual(await everything(), before, 'the dry run wrote nothing');
-  const run = tool('scripts/undo-district-backfill.mjs', ['--execute', ...args, '--confirm-project', PROJECT, '--operator', 'Rehearsal Operator',
-    '--out', newOut('undo-classes'), '--i-understand-this-writes', '--pause-ms', '0']);
+  const run = tool('scripts/undo-district-backfill.mjs', [...executeArgs, '--out', newOut('undo-classes')], stampingOff);
   assert.equal(run.status, 0, `${run.stdout}\n${run.stderr}`);
   const after = await everything();
   const changed = Object.keys(after).filter((docPath) => JSON.stringify(after[docPath]) !== JSON.stringify(before[docPath]));

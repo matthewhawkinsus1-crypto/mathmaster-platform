@@ -466,7 +466,12 @@ export function documentDb(seed = {}, { failing = false } = {}) {
         update: batch.update,
         create: batch.create,
         delete: batch.delete,
-        commit: async () => { writes.forEach((apply) => apply()); },
+        // One write result per write, as Firestore's commit answers (functions/shared/sharedSettingsDocs.mjs
+        // reads the first, for the dual write of a shared settings document).
+        commit: async () => {
+          writes.forEach((apply) => apply());
+          return writes.map(() => ({ writeTime: realFirestore.Timestamp.fromMillis(Date.now()) }));
+        },
       };
     },
     runTransaction: async (fn) => {

@@ -24,6 +24,8 @@ import { readFileSync } from 'node:fs';
 
 import { arrivedStudentCheckpoints, studentClassroomDeadlines } from '../../functions/shared/classroomStudentDeadlines.mjs';
 import { buildSupportProjection } from '../../functions/shared/supportProfileModel.mjs';
+import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
+import { standInDistrictTenancyForTest } from '../../functions/shared/districtTenancy.mjs';
 import { executableSource, region } from './helpers/sourceContract.mjs';
 import { functionsBackendSource, topLevelDeclaration } from './helpers/functionsBackendSource.mjs';
 
@@ -270,11 +272,22 @@ test('the scheduler wakes each recorded student at their own time; a final retir
 test('recording and waking, against a fake state document', async () => {
   const writes = [];
   const stateRef = {
+    // As a real DocumentReference: 'collection/id', which the district stamp reads.
+    path: 'classroomGradeCheckpointState/A1',
     set: async (data, options) => { writes.push(['set', data, options]); },
     update: async (...args) => { writes.push(['update', args]); },
   };
   assert.equal(await checkpoints.recordDeferredStudentCheckpoint({ stateRef, assignmentId: 'A1', studentId: 'S2', deferred: { kind: 'final', atMs: Date.parse('2026-10-04T23:00:00.000Z') } }), true);
-  assert.deepEqual(writes.shift(), ['set', { assignmentId: 'A1', pendingStudentFinalAt: { S2: '2026-10-04T23:00:00.000Z' } }, { merge: true }]);
+  // Stamping is on as shipped (R1): the state document is the current district's.
+  assert.deepEqual(writes.shift(), ['set', { assignmentId: 'A1', pendingStudentFinalAt: { S2: '2026-10-04T23:00:00.000Z' }, district: resolveDistrictProfile().id }, { merge: true }]);
+  // With stamping off (the undo): exactly the record, with no district.
+  const restore = standInDistrictTenancyForTest({ stampNewWrites: false });
+  try {
+    assert.equal(await checkpoints.recordDeferredStudentCheckpoint({ stateRef, assignmentId: 'A1', studentId: 'S2', deferred: { kind: 'final', atMs: Date.parse('2026-10-04T23:00:00.000Z') } }), true);
+    assert.deepEqual(writes.shift(), ['set', { assignmentId: 'A1', pendingStudentFinalAt: { S2: '2026-10-04T23:00:00.000Z' } }, { merge: true }]);
+  } finally {
+    restore();
+  }
   assert.equal(await checkpoints.recordDeferredStudentCheckpoint({ stateRef, assignmentId: 'A1', studentId: 'S2', deferred: null }), false);
   assert.equal(writes.length, 0);
 

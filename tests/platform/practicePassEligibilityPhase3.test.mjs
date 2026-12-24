@@ -287,11 +287,15 @@ class MemoryFirestore {
 
   collection(name) {
     const db = this;
+    // As a real CollectionReference: its name is its path.
     const query = (filters) => ({
-      kind: 'query', name, filters,
+      kind: 'query', name, filters, id: name, path: name,
       where: (field, _op, value) => query([...filters, [field, value]]),
       doc: (id) => {
         const ref = { kind: 'doc', name, id: id || `auto-${(db.auto += 1)}` };
+        // As a real DocumentReference: 'collection/id', which the district stamp reads.
+        ref.path = `${ref.name}/${ref.id}`;
+        ref.parent = db.collection(name);
         // A read outside any transaction (the class's TEAMS settings and the marking periods).
         ref.get = async () => { db.outsideReads.push(`${ref.name}/${ref.id}`); return db.read(ref); };
         return ref;
@@ -471,7 +475,8 @@ test('two uses at the same moment, one below the limit: one goes through and the
   assert.notEqual(lockId, practicePassUseLockId({ studentId: STUDENT, classId: 'c2' }));
   assert.ok(!lockId.includes(STUDENT), 'the id names nobody');
   // Its status can never be read as an active use (a missing status reads as 'redeemed').
-  assert.deepEqual(Object.keys(db.docs('classPointRewardRedemptions').get(lockId)).sort(), ['kind', 'status', 'updatedAt', 'uses']);
+  // `district`: stamping is on as shipped (R1), and the lock is a district's record like the uses beside it.
+  assert.deepEqual(Object.keys(db.docs('classPointRewardRedemptions').get(lockId)).sort(), ['district', 'kind', 'status', 'updatedAt', 'uses']);
   assert.equal(db.docs('classPointRewardRedemptions').get(lockId).status, PRACTICE_PASS_USE_LOCK_STATUS);
   assert.equal(isActivePracticePassRedemption(db.docs('classPointRewardRedemptions').get(lockId)), false, 'never an active use');
   assert.equal(db.docs('classPointRewardRedemptions').get(lockId).uses, 1);

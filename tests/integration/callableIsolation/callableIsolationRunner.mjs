@@ -23,6 +23,7 @@
  */
 import { outsideMark, outsideSince } from './networkGuard.mjs';
 import { installTouchCounter, startCounting, stopCounting } from './touchCounter.mjs';
+import { standInDistrictTenancyForTest } from '../../../functions/shared/districtTenancy.mjs';
 import {
   A, A_PUBLICATION, B, DISTRICT_A, answerReadsDistrictA, isolationWorld, touchesDistrictA,
 } from './callableIsolationWorld.mjs';
@@ -57,7 +58,7 @@ export const SIGNED_OUT = 'signedOut';
  * Who calls. Each is a different person from district A's owners: their own
  * account, email and student id, with a roster row and a class of their own
  * in district B (callableIsolationWorld.mjs). Their sign-ins carry NO
- * `district` claim, as every sign-in does today: the server turns a claim it
+ * `district` claim, as no sign-in is given one as shipped: the server turns a claim it
  * has no district profile for into "not assigned to a district" at every
  * write it stamps (functions/shared/districtTenancy.mjs callerDistrictId), so
  * a made-up second district would look refused there for that reason and not
@@ -175,7 +176,23 @@ export const harness = Object.freeze({
   seedWorld: ({ teacherUid } = {}) => { ownerTeacherUid = teacherUid; return seedWorld(); },
 });
 
+/*
+ * The switches this baseline is measured with: stampNewWrites and
+ * dualWriteDistrictSettings off, the rest as shipped. The table and
+ * touchedBeforeRefusing.expected.json are the measurement with every
+ * switch off, before R1 turned those two on, and stay so until server
+ * enforcement is judged against them. Its world is two made-up districts, every
+ * record stamped, and callers with no claim (PEOPLE). With stamping on,
+ * a caller with no claim is read as the current district, and every save
+ * of a district A or B record is refused as belonging to another district,
+ * for every caller, the owners too: that answers nothing this baseline
+ * asks. The functions run in this process (callableHost.mjs), so the
+ * stand-in reaches them. Restored when the run ends.
+ */
+export const SWITCHES_MEASURED = Object.freeze({ stampNewWrites: false, dualWriteDistrictSettings: false });
+
 export const runCallableIsolation = async ({ cases, onCallable = () => {} }) => {
+  const restoreSwitches = standInDistrictTenancyForTest(SWITCHES_MEASURED);
   const people = {};
   for (const key of [...PERSONS, ...CONTROLS]) people[key] = await host.signedIn(PEOPLE[key]);
   ownerTeacherUid = people.ownerTeacher.uid;
@@ -199,7 +216,11 @@ export const runCallableIsolation = async ({ cases, onCallable = () => {} }) => 
       onCallable(name, Date.now() - started);
     }
   } finally {
-    await host.shutdown();
+    try {
+      await host.shutdown();
+    } finally {
+      restoreSwitches();
+    }
   }
   return { callables, touches };
 };

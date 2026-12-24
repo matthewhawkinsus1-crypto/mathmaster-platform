@@ -7,6 +7,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { FAMILY_MESSAGE_LIMITS } from '../../functions/shared/familyMessages.mjs';
+import { requestDistrict } from '../../functions/shared/districtTenancy.mjs';
 import { at, contactsIn, messagesIn, OTHER, outbox, queue, serverTimestamp, TEACHER, tap, world } from './helpers/familyMessageWorld.mjs';
 
 // The extension's side, as it will run in the teacher's SchoolStatus tab.
@@ -203,6 +204,9 @@ test('the switch is saved checked', async () => {
   const saved = await outbox.saveMessagingSettings({ db, input: { mode: 'test', testDistrictIds: ['1500101'] }, byEmail: TEACHER, nowMs: 1 });
   assert.deepEqual(saved, { mode: 'test', testDistrictIds: ['1500101'] });
   assert.deepEqual(await outbox.readMessagingSettings(db), saved);
+  // The district's own copy is written with it, the same (dualWriteDistrictSettings, on as shipped).
+  assert.ok(db.store.has('disciplineStatus/familyMessaging'));
+  assert.deepEqual(db.store.get(`districts/${requestDistrict()}/status/familyMessaging`), db.store.get('disciplineStatus/familyMessaging'));
 });
 
 test('test mode shows a teacher only the test district IDs of students on their own rosters; the root administrator sees all', async () => {

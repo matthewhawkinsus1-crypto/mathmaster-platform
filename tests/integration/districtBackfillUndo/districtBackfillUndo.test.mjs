@@ -17,14 +17,15 @@
 //   5. every trigger that runs on a write of those collections, handed the
 //      REAL before and after snapshots of each undone record, does nothing
 //      (the answer-key shadow its one read);
-//   6. refused: stamping on, a list edited after the run, another collection;
-//      a record the run was about to stamp, with no write recorded, is left.
+//   6. refused: stamping on (as shipped, and stood in), a list edited after the
+//      run, another collection; a record the run was about to stamp, with no
+//      write recorded, is left.
 //
 //   npm run test:district-backfill-undo:emulator
 //
-// EMULATOR ONLY. Stamping stands in as on, for the backfill only, through an
-// environment variable the script honours only with FIRESTORE_EMULATOR_HOST set
-// and a demo- project. The record and trigger harness is the backfill suite's,
+// EMULATOR ONLY. Stamping stands in as on for the backfill, and as off for the
+// undo (the checkout ships it on, release R1), through an environment variable
+// the scripts honour only with FIRESTORE_EMULATOR_HOST set and a demo- project. The record and trigger harness is the backfill suite's,
 // copied (tests/integration/districtBackfill/), so that suite stays as it is.
 
 import test from 'node:test';
@@ -38,7 +39,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { ASSIGNMENT_KEYS_COLLECTION } from '../../../functions/shared/assignmentKeySplit.mjs';
-import { DISTRICT_FIELD } from '../../../functions/shared/districtTenancy.mjs';
+import { DISTRICT_FIELD, DISTRICT_TENANCY } from '../../../functions/shared/districtTenancy.mjs';
 import { encodeFirestoreValue } from '../../../scripts/lib/districtExport.mjs';
 import { BACKFILL_REPORT_FILE, BACKFILL_STAMPED_LIST_FILE, EMULATOR_STAMPING_VARIABLE } from '../../../scripts/lib/districtBackfill.mjs';
 import { UNDO_REPORT_FILE } from '../../../scripts/lib/districtBackfillUndo.mjs';
@@ -212,10 +213,16 @@ const readingDb = () => {
 /** A snapshot the way a trigger sees one, from plain data: for the controls only. */
 const plainSnapshot = (data) => ({ exists: true, id: 'doc', data: () => data });
 // ---- The undo. ----
-const undo = (collection, from, { execute = false, out = null, env = {}, typed = {} } = {}) => spawnSync(process.execPath, ['scripts/undo-district-backfill.mjs',
-  '--from', from, '--project', PROJECT, '--district', typed.district ?? DISTRICT, '--collection', typed.collection ?? collection,
-  ...(execute ? ['--execute', '--confirm-project', PROJECT, '--operator', 'Test Operator', '--out', out ?? newDirectory(`undo-${collection}`), '--i-understand-this-writes', '--batch-size', '4', '--pause-ms', '0'] : []),
-], { cwd: repoRoot, encoding: 'utf8', env: { ...process.env, FIRESTORE_EMULATOR_HOST: HOST, ...env } });
+// Run as its runbook says, after stamping is turned off: stamping stands in as off, unless a test says
+// otherwise (env), or runs it with nothing stood in (asShipped: the checkout's switch, on since release R1).
+const undo = (collection, from, { execute = false, out = null, env = {}, typed = {}, asShipped = false } = {}) => {
+  const environment = { ...process.env, FIRESTORE_EMULATOR_HOST: HOST, [EMULATOR_STAMPING_VARIABLE]: 'off', ...env };
+  if (asShipped) delete environment[EMULATOR_STAMPING_VARIABLE];
+  return spawnSync(process.execPath, ['scripts/undo-district-backfill.mjs',
+    '--from', from, '--project', PROJECT, '--district', typed.district ?? DISTRICT, '--collection', typed.collection ?? collection,
+    ...(execute ? ['--execute', '--confirm-project', PROJECT, '--operator', 'Test Operator', '--out', out ?? newDirectory(`undo-${collection}`), '--i-understand-this-writes', '--batch-size', '4', '--pause-ms', '0'] : []),
+  ], { cwd: repoRoot, encoding: 'utf8', env: environment });
+};
 const undoReportOf = (out) => JSON.parse(fs.readFileSync(path.join(out, UNDO_REPORT_FILE), 'utf8'));
 const countersOf = (stdout) => Object.fromEntries([...stdout.matchAll(/(\w+) (\d+)/g)].filter(([, name]) => ['listed', 'removed', 'wouldRemove', 'gone', 'notThisDistrict', 'changedSince', 'intentOnly', 'couldNotBeRemoved'].includes(name)).map(([, name, number]) => [name, Number(number)]));
 const listLinesOf = (run) => fs.readFileSync(path.join(run, BACKFILL_STAMPED_LIST_FILE), 'utf8').split('\n').slice(0, -1).map((line) => JSON.parse(line));
@@ -264,7 +271,7 @@ test('a backfill run leaves the list of what it stamped; the undo takes the fiel
   }
   assert.deepEqual(await everything(), stamped, 'a dry run writes nothing');
 
-  // 4. The undo, stamping off (as shipped).
+  // 4. The undo, stamping off (stood in: as shipped since release R1 it is on, and the undo refuses; see the last test).
   for (const [collection, removed] of [['assignments', 8], ['grades', 7]]) {
     const out = newDirectory(`undo-${collection}`);
     const result = undo(collection, runs[collection], { execute: true, out });
@@ -336,6 +343,14 @@ test('refused, with nothing written: stamping on, a list edited after the run, a
   const stampingOn = undo('grades', runs.grades, { execute: true, env: { [EMULATOR_STAMPING_VARIABLE]: 'on' } });
   assert.equal(stampingOn.status, 2);
   assert.match(stampingOn.stderr, /Stamping of new records is on\. Undoing now would be undone by the next save/);
+  // As shipped (release R1: stampNewWrites on), with nothing stood in: refused the same way.
+  assert.equal(DISTRICT_TENANCY.stampNewWrites, true);
+  const asShippedOut = newDirectory('undo-as-shipped');
+  const asShipped = undo('grades', runs.grades, { execute: true, out: asShippedOut, asShipped: true });
+  assert.equal(asShipped.status, 2, asShipped.stdout);
+  assert.match(asShipped.stderr, /Stamping of new records is on\. Undoing now would be undone by the next save of each record: the field would come straight back\. Turn stamping off first\./);
+  assert.match(asShipped.stderr, /Nothing was read from the database or written\./);
+  assert.equal(fs.existsSync(asShippedOut), false);
   // A list edited after the run.
   const edited = newDirectory('edited');
   fs.cpSync(runs.grades, edited, { recursive: true });

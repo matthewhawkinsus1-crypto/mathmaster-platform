@@ -1,12 +1,16 @@
-// STEP 3 OF THE SETTINGS MOVE, THE SERVER'S HALF, BEHIND TWO SWITCHES THAT ARE OFF
+// STEP 3 OF THE SETTINGS MOVE, THE SERVER'S HALF, BEHIND TWO SWITCHES: THE READ SWITCH OFF AS SHIPPED, THE
+// DUAL WRITE ON (release R1)
 // (functions/shared/sharedSettingsDocs.mjs, functions/lib/sharedSettings.js;
 // docs/plans/2026-12-10-district-settings-per-district-design.md, migration steps 2 and 4).
 //
 // Proven here, against a recording stand-in for the database:
 //   - SWITCHES OFF, NOTHING CHANGES: every reference the server makes to a shared settings document (found by
 //     reading the server's code, and pinned) is RUN, the way that reference makes it, and its calls on the
-//     database are exactly today's, call for call and argument for argument, with the same answer: as shipped
-//     (the switches absent), with the switches set false, inside a district's request and outside one.
+//     database are exactly today's, call for call and argument for argument, with the same answer: with the
+//     dual write set false (the read switch as shipped, off), with both set false, inside a district's request
+//     and outside one. A release with the dual write off is the undo.
+//   - AS SHIPPED (dual write on, read off): every read is today's; every write is one batch of the current
+//     district's own copy and the shared document, with the very value and options.
 //   - serverGrading, whatever the switches: today's calls. The district is asked (requestDistrict()) only when
 //     a switch is on for the call: a sign-in the platform would refuse is not refused by a switch that is off.
 //   - SWITCHES ON (through the test hook): the district requestDistrict() names reads its own copy (with
@@ -249,10 +253,10 @@ test('the server\'s references are the pinned ones, each a name the accessor kno
 test('SWITCHES OFF: every server reference makes exactly today\'s calls and gets today\'s answer', async () => {
   await wrapper.sharedSettingsBound();
   assert.notEqual(districtTenancy().readDistrictSettings, true, 'shipped off');
-  assert.notEqual(districtTenancy().dualWriteDistrictSettings, true, 'shipped off');
+  assert.equal(districtTenancy().dualWriteDistrictSettings, true, 'shipped on (release R1)');
   const conditions = [
-    ['as shipped, in a district\'s request', (run) => inDistrict('district-a', run)],
-    ['as shipped, outside any request', (run) => run()],
+    ['the dual write set false, in a district\'s request', (run) => withSwitches({ dualWriteDistrictSettings: false }, () => inDistrict('district-a', run))],
+    ['the dual write set false, outside any request', (run) => withSwitches({ dualWriteDistrictSettings: false }, run)],
     ['set false, in a district\'s request', (run) => withSwitches({ readDistrictSettings: false, dualWriteDistrictSettings: false }, () => inDistrict('district-a', run))],
     ['set false, a signed-in caller', (run) => withSwitches({ readDistrictSettings: false, dualWriteDistrictSettings: false }, () => signedInTo('district-a', run))],
   ];
@@ -271,6 +275,48 @@ test('SWITCHES OFF: every server reference makes exactly today\'s calls and gets
   }
 });
 
+test('AS SHIPPED (dual write on, read off): every read is today\'s; every write is one batch of the current district\'s copy and the shared document', async () => {
+  await wrapper.sharedSettingsBound();
+  assert.notEqual(DISTRICT_TENANCY.readDistrictSettings, true, 'the read switch ships off');
+  assert.equal(DISTRICT_TENANCY.dualWriteDistrictSettings, true, 'the dual write ships on (release R1)');
+  const district = resolveDistrictProfile().id;
+  // With requestDistrictFromAccount off (as shipped), requestDistrict() is the one current district, in a
+  // district's request or outside one.
+  const conditions = [
+    ['as shipped, in a district\'s request', (run) => inDistrict('district-a', run)],
+    ['as shipped, outside any request', (run) => run()],
+  ];
+  let writes = 0;
+  for (const reference of serverReferences()) {
+    for (const [condition, around] of conditions) {
+      const db = recordingDb();
+      // eslint-disable-next-line no-await-in-loop
+      const { lines, result: { answer, args } } = await logged(() => around(() => runReference(reference, db)));
+      const today = todaysCalls({ ...reference, args });
+      const where = today.at(-1)[1];
+      if (reference.op === 'set') {
+        writes += 1;
+        const own = `districts/${district}/${DISTRICT_SETTINGS_PLACES[reference.name]}/${reference.name}`;
+        assert.deepEqual(db.calls, [
+          ...today.slice(0, 2),
+          ['collection', 'districts'], ['doc', `districts/${district}`], ['collection', `districts/${district}/${DISTRICT_SETTINGS_PLACES[reference.name]}`], ['doc', own],
+          ['batch'], ['batch.set', own, args], ['batch.set', where, args], ['commit', [own, where]],
+        ], `${label(reference)}, ${condition}: one batch of both`);
+        assert.equal(answer, `wrote ${own}`, `${label(reference)}, ${condition}: the district's write result is the answer`);
+        const [first, second] = db.reads();
+        assert.ok(first[2][0] === args[0] && second[2][0] === args[0], 'the very value, both places');
+        if (args.length > 1) assert.ok(first[2][1] === args[1] && second[2][1] === args[1], 'the very options, both places');
+      } else {
+        assert.deepEqual(db.calls, today, `${label(reference)}, ${condition}: today's read`);
+        assert.deepEqual(answer, { exists: true, data: { from: where } }, `${label(reference)}, ${condition}: today's answer`);
+      }
+      assert.deepEqual([lines.info, lines.warn, lines.error], [[], [], []], 'nothing logged');
+    }
+  }
+  assert.equal(writes, 2 * serverReferences().filter(({ op }) => op === 'set').length);
+  assert.ok(writes > 0, 'the server\'s writes were run');
+});
+
 test('serverGrading, whatever the switches, makes today\'s calls; a switch that is off never asks the district', async () => {
   await wrapper.sharedSettingsBound();
   const everything = { readDistrictSettings: true, dualWriteDistrictSettings: true, requestDistrictFromAccount: true };
@@ -286,7 +332,10 @@ test('serverGrading, whatever the switches, makes today\'s calls; a switch that 
   // A sign-in naming a district the platform does not have: requestDistrict() refuses it once
   // requestDistrictFromAccount is on. A settings switch that is off for the call never asks, so nothing is refused.
   for (const reference of serverReferences()) {
-    const offForThisCall = reference.op === 'set' ? { readDistrictSettings: true, requestDistrictFromAccount: true } : { dualWriteDistrictSettings: true, requestDistrictFromAccount: true };
+    // Only the other half's switch on: the dual write (on as shipped) is set off explicitly for a write.
+    const offForThisCall = reference.op === 'set'
+      ? { readDistrictSettings: true, dualWriteDistrictSettings: false, requestDistrictFromAccount: true }
+      : { readDistrictSettings: false, dualWriteDistrictSettings: true, requestDistrictFromAccount: true };
     const db = recordingDb();
     // eslint-disable-next-line no-await-in-loop
     const { result: { args } } = await logged(() => withSwitches(offForThisCall, () => signedInTo('no-such-district', () => runReference(reference, db))));
@@ -401,9 +450,10 @@ test('DUAL WRITE ON: a failed batch is the write\'s failure, and nothing is writ
 
 test('the read switch counts only with the dual write on: a district\'s copy that writes do not reach would go stale', async () => {
   await wrapper.sharedSettingsBound();
-  // Read on, dual write off: the combination is not possible. Every read and write is today's.
+  // Read on, dual write off (set off explicitly: it ships on): the combination is not possible. Every read and
+  // write is today's.
   const db = recordingDb();
-  await withSwitches({ readDistrictSettings: true, requestDistrictFromAccount: true }, () => inDistrict('district-a', async () => {
+  await withSwitches({ readDistrictSettings: true, dualWriteDistrictSettings: false, requestDistrictFromAccount: true }, () => inDistrict('district-a', async () => {
     await wrapper.getSharedSetting(db, 'classSchedule');
     await wrapper.txGetSharedSetting(db, db.transaction, 'teamsNotices');
     await wrapper.setSharedSetting(db, 'teamsNotices', { mode: 'off' });

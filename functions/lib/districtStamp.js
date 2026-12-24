@@ -10,7 +10,7 @@
  * `stamp` is synchronous, so it can be used inside a transaction. It is given
  * the place written to (a reference, or the collection's name) and decides
  * from it whether that record is a district's to stamp: every create and set
- * goes through it. With the switch off (as shipped) it returns the record it
+ * goes through it. With the switch off (as shipped before R1) it returns the record it
  * was given. A writer with
  * no caller (a scheduled job, a library that is handed only an email) asks
  * with nothing and gets the current district's stamp, until callers carry
@@ -35,7 +35,7 @@ async function districtStampFor(auth = null, { guessCounter = false, storedDecid
   // whose record names no district is the current district's only BECAUSE it names none. A record of a later
   // district not yet stamped would be stamped the current district's for good. So it is stamped only when the
   // stored record (`options.stored`) or the record written names a district, or claimRequired is on; else it
-  // is written as given. With stampNewWrites off (as shipped) the stamp returns it as given anyway.
+  // is written as given. With stampNewWrites off (as before R1) the stamp returns it as given anyway.
   if (storedDecides) {
     const stamp = await districtStampFor(auth);
     return (place, record, options) => (

@@ -31,6 +31,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { resolveDistrictProfile } from '../../../functions/shared/districtProfile.mjs';
+import { DISTRICT_TENANCY } from '../../../functions/shared/districtTenancy.mjs';
 import { DISTRICT_SETTINGS_PLACES, SHARED_SETTINGS_DOCS, districtSettingsPath } from '../../../functions/shared/sharedSettingsDocs.mjs';
 import { BROWSER_CARRIES_DISTRICT } from '../../../src/platform/district/browserCarriesDistrict.js';
 import { countAllCollections } from '../../../scripts/lib/districtCompleteness.mjs';
@@ -93,6 +94,9 @@ test.before(async () => {
     [`teacherDirectory/${PEOPLE.teacher.email}`]: { email: PEOPLE.teacher.email, displayName: PEOPLE.teacher.name, active: true, district: CURRENT },
     [`grades/${PEOPLE.student.studentId}`]: { firstName: 'Studently', lastName: 'Person', district: CURRENT },
     'grades/readiness-student-in-a-class': { classId: 'readiness-class-1', district: CURRENT },
+    // The connection check's own document (functions/shared/connectionProbe.js): in the roster collection, in no class, no
+    // student. Stamped, as the backfill stamps it; line 12 must not count it.
+    'grades/test_connection': { ok: true, at: 1765400000000, district: CURRENT },
   }, { project: PROJECT });
   await auth.createUser({ uid: PEOPLE.teacher.uid, email: PEOPLE.teacher.email, displayName: PEOPLE.teacher.name });
   await auth.setCustomUserClaims(PEOPLE.teacher.uid, { role: 'teacher' });
@@ -112,17 +116,23 @@ test('1. the current district before it is ready: exit 1, and each line says exa
   assert.deepEqual([lines['other records'].status, lines['other records'].why], ['ready', 'no other district has a record']);
   assert.deepEqual([lines['backfill classes'].status, lines['backfill classes'].why], ['not ready', '1 record without a district (counted now)']);
   assert.equal(lines['settings copy'].status, 'not ready');
-  // This checkout has dualWriteDistrictSettings off, as shipped: the line says the order too (KG16).
-  assert.equal(lines['settings copy'].why, `not copied: ${Object.keys(DISTRICT_SETTINGS_PLACES).join(', ')}; and dualWriteDistrictSettings is off: copy only once the server writes both copies`);
+  // This checkout has dualWriteDistrictSettings on, as shipped since release R1: the server writes both copies, so
+  // the line names what is not copied and adds no order (KG16; the order with it off is held in tests/platform).
+  assert.equal(DISTRICT_TENANCY.dualWriteDistrictSettings, true);
+  assert.equal(lines['settings copy'].why, `not copied: ${Object.keys(DISTRICT_SETTINGS_PLACES).join(', ')}`);
   assert.equal(lines['accounts: staff'].status, 'noted', 'lacking the label is noted without --expect issueDistrictClaim=true');
   assert.match(lines['accounts: staff'].why, /^some lack the label, not judged without --expect issueDistrictClaim=true: 0 carry the district's label; 1 belong to it by their record and do not;/);
   assert.deepEqual([lines['accounts: students'].status], ['ready']);
   assert.match(lines['accounts: students'].why, /^1 carry the district's label; 0 belong to it by their record and do not;/);
   assert.equal(lines['switches (this checkout)'].status, 'noted');
-  assert.match(lines['switches (this checkout)'].why, /DISTRICT_TENANCY: .*stampNewWrites off.*refuseInactiveDistrict off[^.]*\. OUTSIDE_ID_SWITCHES: lookup off\. SCHOOL_SWITCHES: records off\. This is the code in this checkout, NOT what is deployed\./);
+  // Release R1: stampNewWrites and dualWriteDistrictSettings on in this checkout, the rest off.
+  assert.match(lines['switches (this checkout)'].why, /DISTRICT_TENANCY: stampNewWrites on, .*refuseInactiveDistrict off, readDistrictSettings off, dualWriteDistrictSettings on[^.]*\. OUTSIDE_ID_SWITCHES: lookup off\. SCHOOL_SWITCHES: records off\. This is the code in this checkout, NOT what is deployed\./);
+  assert.deepEqual(Object.entries(DISTRICT_TENANCY).filter(([, value]) => value === true).map(([name]) => name), ['stampNewWrites', 'dualWriteDistrictSettings']);
+  for (const [name, value] of Object.entries(DISTRICT_TENANCY)) assert.ok(lines['switches (this checkout)'].why.includes(`${name} ${value ? 'on' : 'off'}`), name);
   assert.deepEqual([lines['rules flag'].status, lines['rules flag'].why], ['noted', 'platformFlags/districtTenancy does not exist (the rules do not enforce districts)']);
   assert.equal(lines['known to the server'].status, 'ready');
-  // 12: of the two student records, the one in no class; noted while requestDistrictFromAccount is not to go on.
+  // 12: of the two student records, the one in no class; noted while requestDistrictFromAccount is not to go on. The
+  // connection check is in no class too, and is not counted: it is no student.
   assert.deepEqual([lines['grades in no class'].status, lines['grades in no class'].why], ['noted', '1 student record is in no class: it will be refused by the grade triggers (syncGradeToClassroom, syncSectionGradeToClassroom) while requestDistrictFromAccount is on, since a grade\'s district is decided by its class']);
   assert.equal(byTopic(json(['--district', CURRENT, '--project', PROJECT, '--expect', 'requestDistrictFromAccount=true']).report)['grades in no class'].status, 'not ready');
   assert.match(text.stdout, /^NOT READY 3\. backfill classes: 1 record without a district \(counted now\)$/m);
@@ -162,10 +172,13 @@ test('2. the same district made ready: exit 0, every line ready or noted', async
   assert.equal(text.status, 0);
   assert.match(text.stdout, /READY: no line is not ready\.\n$/);
   assertNoPerson(text.stdout + JSON.stringify(report));
-  // Judged against what a runbook step expects: met, then not.
-  const met = json(['--district', CURRENT, '--project', PROJECT, '--expect', 'enforced=false', '--expect', 'stampNewWrites=false']);
+  // Judged against what a runbook step expects: met, then not. Stamping is on in this checkout (release R1).
+  const met = json(['--district', CURRENT, '--project', PROJECT, '--expect', 'enforced=false', '--expect', 'stampNewWrites=true']);
   assert.equal(met.status, 0, met.stdout);
   assert.deepEqual([byTopic(met.report)['rules flag'].status, byTopic(met.report)['switch stampNewWrites (this checkout)'].status], ['ready', 'ready']);
+  const stampingExpectedOff = run(['--district', CURRENT, '--project', PROJECT, '--expect', 'stampNewWrites=false']);
+  assert.equal(stampingExpectedOff.status, 1);
+  assert.match(stampingExpectedOff.stdout, /^NOT READY 5\. switch stampNewWrites \(this checkout\): on in this checkout's code, expected off\. This is the code in this checkout, NOT what is deployed\.$/m);
   const unmet = run(['--district', CURRENT, '--project', PROJECT, '--expect', 'enforced=true']);
   assert.equal(unmet.status, 1);
   assert.match(unmet.stdout, /^NOT READY 7\. rules flag: platformFlags\/districtTenancy\.enforced is false, expected true$/m);

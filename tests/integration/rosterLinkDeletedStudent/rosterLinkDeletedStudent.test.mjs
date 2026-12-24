@@ -259,7 +259,11 @@ test('a correction between two living students is unchanged: replaced and report
 // carries the caller's district. The world is built before stamping, as every record is before the
 // backfill, so the district on the row is the one the link wrote, not one it kept.
 test('with stampNewWrites on, a link writes its district on the roster row and on the stored link', async () => {
-  const classId = await buildWorld();
+  // Built with stamping off, whatever this tree ships (R1 turns it on), so the district asserted below is
+  // the one the link wrote.
+  const unstamped = standInDistrictTenancyForTest({ stampNewWrites: false });
+  let classId;
+  try { classId = await buildWorld(); } finally { unstamped(); }
   assert.equal((await rosterRecord(DOOMED))[DISTRICT_FIELD], undefined, 'built with stamping off: no district yet');
   const restore = standInDistrictTenancyForTest({ stampNewWrites: true });
   try {

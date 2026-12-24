@@ -6,7 +6,10 @@
 //   1. switch off: read, list and link answer nothing or refuse, and nothing
 //      is written;
 //   2. two districts may hold the SAME outside id without colliding: two
-//      entries, two keys, each pointing at its own district's student;
+//      entries, two keys, each pointing at its own district's student (linked
+//      with stamping and the settings dual write stood in off, as before R1:
+//      as shipped, a caller with no claim is the current district and may not
+//      link for another district, 7b);
 //   3. one district's read and list never return the other's;
 //   4. a second link of the same key is REFUSED (design O2, O5), whatever it
 //      points at, and changes nothing: one entry, one audit line; two links
@@ -18,6 +21,8 @@
 //      another district's are each refused, and nothing is written;
 //   7. with stamping on, the stamp refuses an entry that is not the caller's
 //      district;
+//   7b. as shipped (R1), a link with no caller is the current district's: its
+//      own entry is made and carries it, another district's is refused;
 //   8. the export and the purge see the entries: a district's export takes
 //      its own entries and not the other's, and the purge's plan and guard
 //      allow them;
@@ -92,6 +97,11 @@ const withLookup = async (run) => {
   const restore = store.standInOutsideIdSwitchesForTest({ lookup: true });
   try { return await run(); } finally { restore(); }
 };
+// Stamping and the settings dual write off, as before R1: a write with no caller may then make a second district's entry.
+const withSwitchesOff = async (run) => {
+  const restore = standInDistrictTenancyForTest({ stampNewWrites: false, dualWriteDistrictSettings: false });
+  try { return await run(); } finally { restore(); }
+};
 const link = (district, record, extra = {}) => store.linkOutsideId(db, {
   parts: partsIn(district), record, linkedBy: 'roster-apply', reason: 'made-up roster', ...extra,
 });
@@ -117,8 +127,8 @@ test('1. switch off: nothing is read or linked, and nothing is written', async (
   assert.deepEqual(await everything(), before);
 });
 
-test('2 and 3. two districts hold the same outside id without colliding, and each sees only its own', async () => {
-  await withLookup(async () => {
+test('2 and 3. two districts hold the same outside id without colliding, and each sees only its own (switches off)', async () => {
+  await withSwitchesOff(() => withLookup(async () => {
     const a = await link(A, { kind: 'student', id: STUDENT_A });
     const b = await link(B, { kind: 'student', id: STUDENT_B });
     assert.notEqual(a.key, b.key);
@@ -147,7 +157,7 @@ test('2 and 3. two districts hold the same outside id without colliding, and eac
     assert.deepEqual(audit.map((line) => [line.key, line.district, line.system, line.kind, line.recordBefore, line.recordAfter.id, line.by]).sort(),
       [[a.key, A, 'sis', 'user', null, STUDENT_A, 'roster-apply'], [b.key, B, 'sis', 'user', null, STUDENT_B, 'roster-apply']].sort());
     assert.ok(!JSON.stringify(audit).includes(SHARED_ID), 'no outside id in the audit log');
-  });
+  }));
 });
 
 test('4. a second link of the same key is refused, whatever it points at, and changes nothing', async () => {
@@ -220,6 +230,19 @@ test('7. with stamping on, the stamp refuses an entry that is not the caller\'s 
   } finally {
     restoreTenancy();
   }
+});
+
+test('7b. as shipped (R1), a link with no caller is the current district\'s: its own entry is made and stamped, another district\'s is refused', async () => {
+  await withLookup(async () => {
+    const before = await everything();
+    const answer = await refused(store.linkOutsideId(db, { parts: partsIn(B, 'OUTSIDE-SHIPPED-1'), record: { kind: 'student', id: STUDENT_B }, linkedBy: 'roster-apply' }));
+    assert.deepEqual(answer, { code: 'permission-denied', message: 'That record belongs to another district.' });
+    assert.deepEqual(await everything(), before, 'nothing was written');
+    const own = await store.linkOutsideId(db, { parts: partsIn(A, 'OUTSIDE-SHIPPED-2'), record: { kind: 'student', id: STUDENT_A }, linkedBy: 'roster-apply' });
+    assert.equal((await db.doc(`outsideIds/${own.key}`).get()).data().district, A);
+    const line = (await all('adminAuditLog')).find((entry) => entry.action === 'outsideIdLinked' && entry.key === own.key);
+    assert.equal(line.district, A, 'its audit line is stamped too');
+  });
 });
 
 test('8. the export and the purge see the entries, each district its own', async () => {

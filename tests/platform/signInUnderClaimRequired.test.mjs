@@ -19,8 +19,9 @@
 //   account with neither stays refused; a record of another district than the
 //   claim a caller carries stays refused; a third callable never awaits.
 //
-// Every switch is off as shipped; the first test holds that nothing here
-// changes then.
+// Every switch here but stamping is off as shipped; stamping is on since R1.
+// "Off" below is every switch off, stamping included (SWITCHES_OFF, the undo
+// of R1), pinned so; the first test holds that nothing here changes then.
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -42,6 +43,8 @@ const HERE = CURRENT_DISTRICT_ID;
 const OTHER = 'rehearsal-district-b';
 // Every switch the break plan has on by 19 January.
 const CLAIM_REQUIRED = { issueDistrictClaim: true, claimRequired: true, requestDistrictFromAccount: true, stampNewWrites: true };
+// Every switch off: the others are off as shipped, and stamping (on as shipped since R1) is turned off.
+const SWITCHES_OFF = { stampNewWrites: false };
 
 // The request wrapper reads a caller's own record (a sign-in with no district) from `db`, as the server does.
 const withSwitches = async (switches, db, run) => {
@@ -67,16 +70,22 @@ const schoolWithAdmin = (adminRecord) => new FakeFirestore({
   teacherDirectory: adminRecord ? { [ROOT_ADMIN_EMAIL]: { email: ROOT_ADMIN_EMAIL, active: true, accessLevel: 'rootAdmin', ...adminRecord } } : {},
 });
 
-test('KG13, off as shipped: the administrator\'s sign-in writes what it always wrote', async () => {
-  for (const adminRecord of [null, {}, { assignmentRepairer: true }]) {
-    const db = schoolWithAdmin(adminRecord);
-    const auth = fakeAdminAuth();
-    const answer = await resolve(db, auth, 'uid-root', { email: ROOT_ADMIN_EMAIL, email_verified: true });
-    assert.deepEqual(answer, { role: 'teacher', email: ROOT_ADMIN_EMAIL, accessLevel: 'rootAdmin', rootAdmin: true, assignmentRepairer: false });
-    assert.deepEqual(auth.claims.get('uid-root'), { role: 'teacher', admin: true, rootAdmin: true }, 'an administrator is never given assignmentRepairer from their record');
-    const written = db.docsOf('teacherDirectory').get(ROOT_ADMIN_EMAIL);
-    assert.equal(written.accessLevel, 'rootAdmin');
-    assert.equal(Object.hasOwn(written, DISTRICT_FIELD), false, 'no district is written with the switches off');
+test('KG13, every switch off, and as shipped: the administrator\'s sign-in writes what it always wrote', async () => {
+  // As shipped, stamping is on with claimRequired off: a staff record naming no district is written as given.
+  for (const [label, switches] of [['switches off', SWITCHES_OFF], ['as shipped', {}]]) {
+    for (const adminRecord of [null, {}, { assignmentRepairer: true }]) {
+      const db = schoolWithAdmin(adminRecord);
+      // eslint-disable-next-line no-await-in-loop
+      await withSwitches(switches, () => db, async () => {
+        const auth = fakeAdminAuth();
+        const answer = await resolve(db, auth, 'uid-root', { email: ROOT_ADMIN_EMAIL, email_verified: true });
+        assert.deepEqual(answer, { role: 'teacher', email: ROOT_ADMIN_EMAIL, accessLevel: 'rootAdmin', rootAdmin: true, assignmentRepairer: false });
+        assert.deepEqual(auth.claims.get('uid-root'), { role: 'teacher', admin: true, rootAdmin: true }, 'an administrator is never given assignmentRepairer from their record');
+        const written = db.docsOf('teacherDirectory').get(ROOT_ADMIN_EMAIL);
+        assert.equal(written.accessLevel, 'rootAdmin');
+        assert.equal(Object.hasOwn(written, DISTRICT_FIELD), false, `no district is written, ${label}`);
+      });
+    }
   }
 });
 
@@ -133,22 +142,33 @@ const link = (db, auth, token, studentId = NEW_STUDENT) => runServerCallable('li
 const districtsWritten = (db) => db.writes.map((entry) => `${entry.collection}/${entry.id}`).sort()
   .map((place) => [place, db.docsOf(place.split('/')[0]).get(place.split('/')[1])?.[DISTRICT_FIELD] ?? null]);
 
-test('KG14, off as shipped: a first sign-in of a teacher and of a Google student writes what it always wrote, and reads nothing more', async () => {
+test('KG14, every switch off: a first sign-in of a teacher and of a Google student writes what it always wrote, and reads nothing more', async () => {
+  const firstSignIns = async (db) => {
+    const auth = fakeAdminAuth();
+    await resolve(db, auth, 'uid-new-teacher', firstTeacherToken);
+    assert.deepEqual(auth.claims.get('uid-new-teacher'), { role: 'teacher', assignmentRepairer: false });
+    assert.deepEqual(await resolve(db, auth, 'google-uid-bo', firstStudentToken), { role: null, needsLink: true, email: NEW_STUDENT_EMAIL });
+    const readsBefore = db.reads.length;
+    await link(db, auth, firstStudentToken);
+    assert.deepEqual(auth.claims.get('google-uid-bo'), { role: 'student', studentId: NEW_STUDENT });
+    // The switch adds no read of the roster row: the one plain read, as before, and the one inside the
+    // transaction that writes the alias, the directory entry and the row (LINK-GOOGLE-DELETED: a student
+    // deleted, or being deleted, since the plain read gets none of them). Not a read of KG14's.
+    const rowReads = db.reads.slice(readsBefore).filter((entry) => entry.collection === 'grades' && entry.id === NEW_STUDENT).map((entry) => entry.via);
+    assert.equal(rowReads.filter((via) => !String(via).startsWith('transaction.')).length, 1, 'the link reads the roster row once outside the transaction, as before');
+    assert.deepEqual(rowReads.filter((via) => String(via).startsWith('transaction.')), ['transaction.getAll'], 'and once in the transaction that writes it');
+  };
   const db = january({ teacherDistrict: null, studentDistrict: null });
-  const auth = fakeAdminAuth();
-  await resolve(db, auth, 'uid-new-teacher', firstTeacherToken);
-  assert.deepEqual(auth.claims.get('uid-new-teacher'), { role: 'teacher', assignmentRepairer: false });
-  assert.deepEqual(await resolve(db, auth, 'google-uid-bo', firstStudentToken), { role: null, needsLink: true, email: NEW_STUDENT_EMAIL });
-  const readsBefore = db.reads.length;
-  await link(db, auth, firstStudentToken);
-  assert.deepEqual(auth.claims.get('google-uid-bo'), { role: 'student', studentId: NEW_STUDENT });
-  // The switch adds no read of the roster row: the one plain read, as before, and the one inside the
-  // transaction that writes the alias, the directory entry and the row (LINK-GOOGLE-DELETED: a student
-  // deleted, or being deleted, since the plain read gets none of them). Not a read of KG14's.
-  const rowReads = db.reads.slice(readsBefore).filter((entry) => entry.collection === 'grades' && entry.id === NEW_STUDENT).map((entry) => entry.via);
-  assert.equal(rowReads.filter((via) => !String(via).startsWith('transaction.')).length, 1, 'the link reads the roster row once outside the transaction, as before');
-  assert.deepEqual(rowReads.filter((via) => String(via).startsWith('transaction.')), ['transaction.getAll'], 'and once in the transaction that writes it');
+  await withSwitches(SWITCHES_OFF, () => db, () => firstSignIns(db));
   assert.deepEqual(districtsWritten(db).filter(([, district]) => district !== null), [], 'no district is written with the switches off');
+  // As shipped (stamping on, claimRequired off): the same answers and reads; what the link writes is the
+  // current district's, and the staff record, naming no district, is written as given.
+  const shipped = january({ teacherDistrict: null, studentDistrict: null });
+  await withSwitches({}, () => shipped, () => firstSignIns(shipped));
+  assert.deepEqual(districtsWritten(shipped).filter(([, district]) => district !== null), [
+    ['grades/555002', HERE], ['studentAliases/555002', HERE], [`studentDirectory/${NEW_STUDENT_EMAIL}`, HERE],
+  ]);
+  assert.equal(Object.hasOwn(shipped.docsOf('teacherDirectory').get(NEW_TEACHER), DISTRICT_FIELD), false);
 });
 
 test('KG14: under claim required, a new teacher\'s first sign-in is served, in the district of their staff record', async () => {
@@ -323,8 +343,9 @@ test('SI1: a first sign-in guessing class codes is locked out after eight wrong 
       return { seen, throttle: db.docsOf('authThrottle').get('googleLink_google-uid-bo') ?? null };
     });
   };
-  const off = await answers({});
+  const off = await answers(SWITCHES_OFF);
   const on = await answers(CLAIM_REQUIRED);
+  assert.deepEqual((await answers({})).seen, off.seen, 'the same answers as shipped');
   assert.deepEqual(off.seen.slice(0, 8), Array(8).fill('permission-denied: That class code is not valid. Ask your teacher for the current one.'));
   assert.match(off.seen[8], LOCKED);
   assert.match(off.seen[9], LOCKED);
@@ -364,13 +385,15 @@ test('SI2: a student id of another district is answered exactly as an id not on 
     assert.equal(await guess(unknown, fakeAdminAuth(), decidedToken, { classCode: JOIN }), NOT_ON_ROSTER);
     assert.equal(unknown.docsOf('authThrottle').get('googleLink_google-uid-bo').failures, 1);
   });
-  // Off, as shipped: an id not on the roster is answered as today and not counted.
+  // Every switch off: an id not on the roster is answered as today and not counted.
   const off = january();
-  const auth = fakeAdminAuth();
-  for (let attempt = 0; attempt < 9; attempt += 1) {
-    // eslint-disable-next-line no-await-in-loop
-    assert.equal(await guess(off, auth, firstStudentToken, { studentId: '999999', classCode: JOIN }), NOT_ON_ROSTER);
-  }
+  await withSwitches(SWITCHES_OFF, () => off, async () => {
+    const auth = fakeAdminAuth();
+    for (let attempt = 0; attempt < 9; attempt += 1) {
+      // eslint-disable-next-line no-await-in-loop
+      assert.equal(await guess(off, auth, firstStudentToken, { studentId: '999999', classCode: JOIN }), NOT_ON_ROSTER);
+    }
+  });
   assert.equal(off.docsOf('authThrottle')?.get('googleLink_google-uid-bo') ?? null, null);
 });
 
@@ -411,19 +434,21 @@ test('SI2b: a first sign-in learns nothing of another district\'s ids, linked or
     assert.equal(await guess(sameClass, fakeAdminAuth(), firstStudentToken, { classCode: JOIN }), NOT_ON_ROSTER);
     assert.equal(sameClass.docsOf('authThrottle').get('googleLink_google-uid-bo').failures, 1);
   });
-  // Off, as shipped: today's order and today's words (the already-linked answer before the class code is
+  // Every switch off: today's order and today's words (the already-linked answer before the class code is
   // compared), with the one change that the already-linked answer is counted.
   const off = school();
-  const offAuth = fakeAdminAuth();
-  assert.equal(await guess(off, offAuth, firstStudentToken, { classCode: JOIN }), ALREADY_LINKED, 'the wrong class: today\'s words');
-  off.docsOf('grades').set(NEW_STUDENT, { ...off.docsOf('grades').get(NEW_STUDENT), classId: 'class-1', classPeriod: 'Period 2' });
-  assert.equal(await guess(off, offAuth, firstStudentToken, { classCode: JOIN }), ALREADY_LINKED, 'the student\'s own class: the same words as today');
-  assert.equal(off.docsOf('authThrottle').get('googleLink_google-uid-bo').failures, 2, 'both counted');
-  for (let attempt = 0; attempt < 6; attempt += 1) {
-    // eslint-disable-next-line no-await-in-loop
-    assert.equal(await guess(off, offAuth, firstStudentToken, { classCode: JOIN }), ALREADY_LINKED);
-  }
-  assert.match(await guess(off, offAuth, firstStudentToken, { classCode: JOIN }), LOCKED, 'a linked id cannot be asked about without limit');
+  await withSwitches(SWITCHES_OFF, () => off, async () => {
+    const offAuth = fakeAdminAuth();
+    assert.equal(await guess(off, offAuth, firstStudentToken, { classCode: JOIN }), ALREADY_LINKED, 'the wrong class: today\'s words');
+    off.docsOf('grades').set(NEW_STUDENT, { ...off.docsOf('grades').get(NEW_STUDENT), classId: 'class-1', classPeriod: 'Period 2' });
+    assert.equal(await guess(off, offAuth, firstStudentToken, { classCode: JOIN }), ALREADY_LINKED, 'the student\'s own class: the same words as today');
+    assert.equal(off.docsOf('authThrottle').get('googleLink_google-uid-bo').failures, 2, 'both counted');
+    for (let attempt = 0; attempt < 6; attempt += 1) {
+      // eslint-disable-next-line no-await-in-loop
+      assert.equal(await guess(off, offAuth, firstStudentToken, { classCode: JOIN }), ALREADY_LINKED);
+    }
+    assert.match(await guess(off, offAuth, firstStudentToken, { classCode: JOIN }), LOCKED, 'a linked id cannot be asked about without limit');
+  });
 });
 
 test('SI2b: what a link is answered, and whether it is counted: today\'s order with the switch off, the class code proved first with it on', async () => {
@@ -475,7 +500,7 @@ test('SI2b: what a link is answered, and whether it is counted: today\'s order w
     }, NEW_STUDENT, { off: [SERVED, 0], on: [NOT_ON_ROSTER, 1] }],
   ];
   for (const [name, arrange, studentId, expected] of cases) {
-    for (const [label, switches] of [['off', {}], ['on', CLAIM_REQUIRED]]) {
+    for (const [label, switches] of [['off', SWITCHES_OFF], ['on', CLAIM_REQUIRED]]) {
       const db = january();
       arrange(db);
       // eslint-disable-next-line no-await-in-loop
@@ -539,7 +564,7 @@ test('SI4: a link refused for its class code or its Google account settles nothi
     }, NOT_THEIRS],
   ];
   for (const [name, school, expected] of cases) {
-    for (const switches of [{}, CLAIM_REQUIRED]) {
+    for (const switches of [SWITCHES_OFF, CLAIM_REQUIRED]) {
       const db = school();
       // eslint-disable-next-line no-await-in-loop
       await withSwitches(switches, () => db, async () => {

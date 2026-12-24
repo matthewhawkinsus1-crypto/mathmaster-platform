@@ -2,9 +2,10 @@
 // (functions/shared/districtTenancy.mjs, functions/lib/districtStamp.js;
 // tenancy design step 1, priorities item 7).
 //
-//   - THE SWITCH IS OFF as shipped, and off means off: a wired writer writes
+//   - THE SWITCH IS ON as shipped (release R1); off (a stand-in, tests only,
+//     and the undo: a release with it off) means off: a wired writer writes
 //     exactly what it wrote before, byte for byte, with no `district`;
-//   - on (a stand-in, tests only), every record a wired writer creates or sets
+//   - on, every record a wired writer creates or sets
 //     carries the caller's district, an update never does, and a record is
 //     never moved between districts;
 //   - a sign-in that names an unknown district is refused, never read as
@@ -36,35 +37,41 @@ const withTenancy = async (switches, run) => {
   try { return await run(); } finally { restore(); }
 };
 const STAMPING = { stampNewWrites: true };
+// Stamping off: the undo of release R1 (a release with the switch off), which must stay proven.
+const NOT_STAMPING = { stampNewWrites: false };
 
-test('as shipped the switch is off, and nothing in the program can turn it on at run time', () => {
-  // Turning this on writes a new field on live records. Before it does:
+test('as shipped stamping is on and the shared settings are written twice, every other switch off, and nothing in the program can change them at run time', () => {
+  // Turning stamping on writes a new field on live records. Before it did:
   //   1. no rule refuses the browser's next save of a stamped document (held below, and in the emulator by
   //      tests/rules/districtStampRules.test.mjs: it needed no rules change);
-  //   2. a write that changes only `district` is proven to wake no grades/assignments trigger
+  //   2. a write that changes only `district` was proven to wake no grades/assignments trigger
   //      (districtStampTriggers.test.mjs holds it for the shipped triggers);
-  //   3. the owner has said go.
-  // If you are changing the line below, those three are done and this test changes with it.
-  // `issueDistrictClaim` (the district on sign-in claims) is the third switch, off too: it writes to sign-in
+  //   3. the owner said go.
+  // If you are changing the line below, those three are done and this test changes with it. They were done for
+  // release R1, which turned it on.
+  // `dualWriteDistrictSettings` (the server writes a shared settings document to the district's copy and the
+  // shared one; the settings move, the connectors lane's) is on too, in the same release. `readDistrictSettings`
+  // is off.
+  // `issueDistrictClaim` (the district on sign-in claims) is off: it writes to sign-in
   // accounts and has its own test, tests/platform/districtSignInClaims.test.mjs.
   // `requestDistrictFromAccount` and `knownDistrictsFromRecords` (which district a request is in:
   // docs/plans/2026-12-11-callers-district-design.md) are off too; their own test is
   // tests/platform/districtRequestDistrict.test.mjs.
-  // `readDistrictSettings` and `dualWriteDistrictSettings` (the settings move, the connectors lane's) are off too.
   // `refuseInactiveDistrict` (moved here from functions/lib/districtRecords.js; gap 12) is off too; its own test is
   // tests/platform/districtRecords.test.mjs.
   // `scopeJobWalks` (each scheduled job's pass walks only its own district) is off too; its own test is
   // tests/platform/districtJobWalksSwitch.test.mjs.
-  const OFF = {
-    stampNewWrites: false, issueDistrictClaim: false, claimRequired: false, requestDistrictFromAccount: false, knownDistrictsFromRecords: false,
-    refuseInactiveDistrict: false, readDistrictSettings: false, dualWriteDistrictSettings: false, scopeJobWalks: false,
+  const SHIPPED = {
+    stampNewWrites: true, issueDistrictClaim: false, claimRequired: false, requestDistrictFromAccount: false, knownDistrictsFromRecords: false,
+    refuseInactiveDistrict: false, readDistrictSettings: false, dualWriteDistrictSettings: true, scopeJobWalks: false,
   };
-  assert.deepEqual(DISTRICT_TENANCY, OFF);
+  assert.deepEqual(DISTRICT_TENANCY, SHIPPED);
   assert.ok(Object.isFrozen(DISTRICT_TENANCY));
   assert.equal(districtTenancy(), DISTRICT_TENANCY);
-  const restore = standInDistrictTenancyForTest(STAMPING);
-  assert.deepEqual(districtTenancy(), { ...OFF, stampNewWrites: true });
-  assert.deepEqual(DISTRICT_TENANCY, OFF, 'the stand-in never changes the shipped switches');
+  // The stand-in turns stamping off (the undo), on top of the shipped switches.
+  const restore = standInDistrictTenancyForTest(NOT_STAMPING);
+  assert.deepEqual(districtTenancy(), { ...SHIPPED, stampNewWrites: false });
+  assert.deepEqual(DISTRICT_TENANCY, SHIPPED, 'the stand-in never changes the shipped switches');
   restore();
   assert.equal(districtTenancy(), DISTRICT_TENANCY);
   // The field (and the claim) is `district`, NOT `districtId`: in this platform "district ID" already
@@ -77,17 +84,19 @@ test('as shipped the switch is off, and nothing in the program can turn it on at
   // Only the tests' stand-in can change the switches in force.
   const source = executableSource(readFileSync(path.join(repoRoot, 'functions/shared/districtTenancy.mjs'), 'utf8'));
   assert.equal((source.match(/switchesForTest\s*=[^=]/g) || []).length, 3, 'declared, set by the stand-in, cleared by its undo: nowhere else');
-  assert.doesNotMatch(source, /process\.env|getFirestore|\.collection\(|\bimport\(/, 'no environment variable or database flag turns stamping on: the module reads neither');
+  assert.doesNotMatch(source, /process\.env|getFirestore|\.collection\(|\bimport\(/, 'no environment variable or database flag turns stamping on or off: the module reads neither');
   assert.equal((source.match(/platformFlags/g) || []).length, 1, 'platformFlags is named once, as a collection that is not stamped');
 });
 
 test('off, the stamp hands back the very record it was given; on, a copy that says its district', async () => {
   const record = Object.freeze({ studentId: 'u-ada', note: 'x', nested: Object.freeze({ a: 1 }) });
   const ref = { path: 'disciplineIncidents/alg1-p3_tap1' };
-  assert.equal(stampDistrict(ref, record, CURRENT), record, 'the same object: nothing a writer writes can differ');
-  // Off, it looks at nothing it is given: not the record, not the place, not the district.
-  [null, undefined, 'text', 7, ['a']].forEach((value) => assert.equal(stampDistrict(ref, value, CURRENT), value));
-  assert.equal(stampDistrict(null, record, ''), record);
+  await withTenancy(NOT_STAMPING, () => {
+    assert.equal(stampDistrict(ref, record, CURRENT), record, 'the same object: nothing a writer writes can differ');
+    // Off, it looks at nothing it is given: not the record, not the place, not the district.
+    [null, undefined, 'text', 7, ['a']].forEach((value) => assert.equal(stampDistrict(ref, value, CURRENT), value));
+    assert.equal(stampDistrict(null, record, ''), record);
+  });
 
   await withTenancy(STAMPING, () => {
     const stamped = stampDistrict(ref, record, 'north-district');
@@ -174,8 +183,9 @@ test('the district of a caller: their claim; with none, the current district unt
     assert.deepEqual(districtStamper()('platformFlags', { a: 1 }), { a: 1 });
     assert.throws(() => districtStamper({ token: { district: 'north-district' } }), refused, 'refused before anything is stamped');
   });
+  // Off (the undo), the stamper hands back the very record.
   const untouched = { a: 1 };
-  assert.equal(districtStamper()('classes', untouched), untouched);
+  await withTenancy(NOT_STAMPING, () => assert.equal(districtStamper()('classes', untouched), untouched));
 });
 
 // THE WIRED WRITERS. In a file listed here EVERY create and set goes through
@@ -350,7 +360,7 @@ const saveDiscipline = async (auth) => {
 };
 const withoutDistrict = ({ district, ...rest }) => rest;
 
-test('with the switch off (as shipped) a wired writer writes what it always wrote: no district on anything', async () => {
+test('with the switch off (the undo) a wired writer writes what it always wrote: no district on anything', () => withTenancy(NOT_STAMPING, async () => {
   const outreach = await saveOutreach();
   assert.deepEqual(outreach.map((write) => [write.op, write.path, write.options]), [['set', 'familyOutreachSettings/teacher@example.org', { merge: true }]]);
   assert.equal('district' in outreach[0].data, false);
@@ -360,16 +370,16 @@ test('with the switch off (as shipped) a wired writer writes what it always wrot
   assert.deepEqual(Object.keys(settings[0].data).sort(), ['principalEmail', 'principalName', 'teacherName', 'updatedAt']);
   // Even a caller who carries a district writes none while the switch is off.
   assert.equal('district' in (await saveDiscipline(teacher({ district: CURRENT })))[0].data, false);
-});
+}));
 
 test('with the switch on, the same writers write the same record plus its district, to the same place', async () => {
-  const [offOutreach] = await saveOutreach();
+  const [offOutreach] = await withTenancy(NOT_STAMPING, saveOutreach);
   const [onOutreach] = await withTenancy(STAMPING, saveOutreach);
   assert.equal(onOutreach.data.district, CURRENT);
   assert.deepEqual(withoutDistrict(onOutreach.data), offOutreach.data, 'nothing else about the record changes');
   assert.deepEqual([onOutreach.op, onOutreach.path, onOutreach.options], [offOutreach.op, offOutreach.path, offOutreach.options]);
 
-  const [offSettings] = await saveDiscipline(teacher());
+  const [offSettings] = await withTenancy(NOT_STAMPING, () => saveDiscipline(teacher()));
   const [onSettings] = await withTenancy(STAMPING, () => saveDiscipline(teacher({ district: CURRENT })));
   assert.equal(onSettings.data.district, CURRENT);
   assert.deepEqual(Object.keys(withoutDistrict(onSettings.data)).sort(), Object.keys(offSettings.data).sort());
@@ -379,7 +389,7 @@ test('with the switch on, the same writers write the same record plus its distri
 });
 
 test('a sign-in that names a district the platform does not have writes nothing and is refused as a callable refuses', async () => {
-  for (const switches of [STAMPING, {}]) {
+  for (const switches of [STAMPING, NOT_STAMPING]) {
     const recording = recordingDb();
     live.db = recording.db;
     const error = await withTenancy(switches, () => discipline.saveDisciplineSettings.run({ auth: teacher({ district: 'north-district' }), data: { teacherName: 'Ms. A' } }).then(() => null, (thrown) => thrown));
@@ -470,7 +480,7 @@ const createAccount = async () => {
 };
 
 test('creating a student account: off, no record says a district; on, every top-level record it creates does, and nothing else differs', async () => {
-  const off = await createAccount();
+  const off = await withTenancy(NOT_STAMPING, createAccount);
   const on = await withTenancy(STAMPING, createAccount);
   const created = (database) => database.writes.filter((write) => write.op !== 'update').map((write) => `${write.collection}/${write.id}`).sort();
   assert.ok(created(off).length >= 2 && created(off).some((docPath) => docPath.startsWith('grades/')), `the account's records were written: ${created(off)}`);
