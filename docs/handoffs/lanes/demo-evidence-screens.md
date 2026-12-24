@@ -2,6 +2,15 @@
 
 Branch `claude/lane-demo-evidence-screens`, from `main` `5f52032a5c5c`. Newest first.
 
+## 24 December 2026, 07:17 UTC: audit three on the two drafts
+
+- **`CASE-REVIEW-SUPPORT-LINE` `1bb4302295d3`: TAKE** once the owner says yes. One line is added to its question, below: a support that was available but never used no longer shows its zero.
+- **`CASE-REVIEW-ANSWERS-WAITING` `62cb16b991be`: TAKE WITH CHANGES. Do not take this form; it will be cut again.**
+  1. For a student with a very large number of receipts, the review can still miss an answer that waits. The cure is one more read in `loadStudentCaseEvidence`, in `functions/gradingFunctions.js`. **That file is not this lane's, so the claim stops here** until the integrator gives the word for it by name.
+  2. Questions & attempts and the questions CSV still called a waiting question "Skipped" or "Not attempted". Done in scratch: "No answer counted". A new word for the owner's question.
+  3. A test with two lessons waiting at once. Done in scratch, with the fault audit three found green now red.
+  - Also done in scratch: a tile on the Completion tab, only while something waits.
+
 ## 24 December 2026, 07:08 UTC: the browser rig
 
 Every browser result on this page up to here ran on the **old rig**. From the next run on it is **rig `c37cab0f2`**, which says so in the log when a page reaches outside the machine. Its own proof passes here ("the alarm is proved"). No run was under way when it was taken. `teams-family-emails` is no longer a known local red on it.
@@ -24,11 +33,13 @@ The lanes lead asked for these at 06:53 UTC. **Each patch is a DRAFT, on its own
 **1. Case review, when a student's late answers wait for you.** Answers that arrive after an assignment closes now wait in a list for the teacher. While they wait, the student's case review still calls the assignment "Missing", with "no answers", and offers that as a fact for a letter or a meeting. Should it say the answers are waiting?
 - *Today:* "Missing", and "MathMaster records no answers on 1 assigned activity whose final cutoff has passed."
 - *Proposed:* "Answers waiting for a decision", and "1 assigned activity has answers that arrived after the final cutoff and wait for the teacher's decision." One line above every tab says the same, and that the review does not count them yet ([Summary](demo-evidence-screens/47-case-answers-waiting.jpg), [facts](demo-evidence-screens/49-case-facts-waiting.jpg)).
+- A question in that assignment with no graded answer reads "No answer counted", where it reads "Skipped" or "Not attempted" today (in the next cut).
 - With nothing waiting, no word changes. No grade changes. It needs a functions release.
 
 **2. Case review, "Support evidence that exists".** The list shows zeros, and a zero for something MathMaster cannot measure, where the Supports tab says "n/a". Should it list only what is on record?
 - *Today:* "Text-to-speech / read aloud · available on 0 · provided on 0 · 1 recorded use · 0 staff records"
 - *Proposed:* "Text-to-speech / read aloud · 1 recorded use" ([picture](demo-evidence-screens/48-case-support-line.jpg))
+- A support that was available but never used now reads "available on 1", without "0 recorded uses".
 - The Supports tab and the printed table keep every zero and every "n/a".
 
 **3. TEKS & Mastery, unanswered questions. No code.** A student who answered 9 of 29 questions can read "Meets", while the Gradebook shows 26%. Both are right: mastery counts only the questions a student answered. Should one sentence say so?
