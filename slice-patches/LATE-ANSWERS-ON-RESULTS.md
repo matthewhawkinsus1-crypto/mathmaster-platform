@@ -38,7 +38,7 @@ Both student views are covered. While nothing waits, every page reads as before.
 - An answer still on its way cannot be warned about. If a student's late answers have all not arrived, the solutions open as today.
 - Where a question has a recorded answer and a later try waits, the question shows the recorded one. The page's count includes the try that waits.
 - "Practice anyway" on closed work keeps the question it has today, which names only the Late Pass.
-- Home and the Assignments lists still say "Closed" or "Missing".
+- Home and the Assignments lists still say "Closed" or "Missing". [LATE-ANSWERS-ON-LISTS](LATE-ANSWERS-ON-LISTS.md) changes that.
 
 ## How it works
 
@@ -52,4 +52,4 @@ Both student views are covered. While nothing waits, every page reads as before.
 - Callable emulator tests 152 pass. The whole rules suite passes (481, and 258 in the older file). The new list query has its row (45) in the district inventory: it needs no district filter.
 - Browser: reviewMyWork (with a keyboard check), studentResultUpNext, newStudentViewScreens, gradeCenterMobile and studentGradesRaise pass.
 - First load as downloaded: sign-in 4 bytes smaller, student Home 1 smaller, teacher Home 13 smaller.
-- Full platform suite on the first cut: 23,062 pass, 0 fail, 2 skipped. On this cut it runs once, on [the last tree](after-992/README.md).
+- Full platform suite on the first cut: 23,062 pass, 0 fail, 2 skipped. On this cut it ran once, on [the last tree](after-992/README.md): 23,269 pass, 0 fail, 2 skipped.

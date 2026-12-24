@@ -1,4 +1,20 @@
-# The landing order after #992: each tree
+# The firm base, and the trees that led to it
+
+**The firm base for every waiting cut is commit `0ebb7031917ed283e6f5aa3ebf93d7661b2333ce`, tree `62ee00308b54f8d055a51159b085b55af858cb23`.**
+It is on this branch: `git fetch origin claude/lane-blank-submit`, then `git checkout --detach 0ebb7031917e`. Nothing on it is released.
+
+| After | Commit | Tree |
+| --- | --- | --- |
+| Main with #993 | `094994274` | `7bbe1e702889` |
+| LATE-ANSWERS-ON-RESULTS (`770f174d30e3`, #994) | `966ef2650` | `8b7d8fd1b8eb` |
+| #955 | `3df3ea5d8` | `7081d9e67ad8` |
+| #960 | `9c02699c7` | `6595fe097495` |
+| #962 | `2ceef6eba` | `7843204b6d1a` |
+| Polish set A | `0ebb70319` | `62ee00308b54` |
+
+It differs from the older tree `e583a335b045` below only by #993, which is tests only. The full platform run below was on that older tree.
+
+## Before #993
 
 Main `8397800f1`, then #990, #991 and #992, then LATE-ANSWERS-ON-RESULTS, the screens lane's three joins and polish
 set A. Built here on 24 December 2026. No step needed a hand join. Each step's switch ledger is clean from the step before it.
@@ -27,4 +43,7 @@ These apply on the last tree unchanged:
 | AUDIT-SERVER-MARKED-ONLY (`531187fc7358`) alone | `7d99cdb9d8ee` |
 | OWN-LESSON-QUESTIONS (`da32f97e0e21`) alone | `d328c4015ac5` |
 
-Full platform suite on the last tree: running.
+Full platform suite on the last tree `e583a335b045`: 23,269 pass, 0 fail, 2 skipped.
+
+[LATE-ANSWERS-ON-LISTS](../LATE-ANSWERS-ON-LISTS.md) (`8e8959e6b774`) comes after LATE-ANSWERS-ON-RESULTS. On the last tree it gives `87c24cf162cc`,
+and the empty-answer patches and OWN-LESSON-QUESTIONS still apply after it.

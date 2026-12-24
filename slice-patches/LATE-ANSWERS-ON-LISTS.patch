@@ -1,0 +1,700 @@
+diff --git a/docs/plans/switch-ledger/notes/late-answers-on-lists.md b/docs/plans/switch-ledger/notes/late-answers-on-lists.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..27052706c4ef1c3911023687c1311e1d864c8c84
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/late-answers-on-lists.md
+@@ -0,0 +1,12 @@
++# Home and the Assignments lists while a late answer waits: why the hunks have their boxes
++
++The results page and Grades say that a late answer waits for the teacher
++(`late-answers-on-results.md`). Home and the two Assignments lists still said
++"Closed", "Closed — not counted" or "Missing" about the same work.
++
++All box (a): the same accepted words (Q471) on the three screens a student
++meets first.
++
++- Home listens only when the student has closed work.
++- The words of the review moved to their own file, so Home does not load them.
++- While nothing waits, the three screens read as before.
+diff --git a/docs/plans/switch-ledger/src/App.jsx.json b/docs/plans/switch-ledger/src/App.jsx.json
+index a90029228bf1dbd8d4ac8bc3fb2860146967b224..1d5c77eabff3e046d0ee29f39f70a4035a7d59fa 100644
+--- a/docs/plans/switch-ledger/src/App.jsx.json
++++ b/docs/plans/switch-ledger/src/App.jsx.json
+@@ -2,6 +2,7 @@
+ {"key":"02068fe1da291af7","at":"+4691","box":"c","what":"the skill \"Practice this skill\" opens is worked out by the result page, from the same assignment, question and section: the same button for the same assignments"},
+ {"key":"079aeeb0f4783f6a","at":"+510,6","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+ {"key":"157730773868c83e","at":"+4777","box":"b","what":"one folded prop spread on today's screen: with NEW_STUDENT_VIEW off it folds to `...null` and is dropped"},
++{"key":"19cceb880efba937","at":"+4645","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"},
+ {"key":"217e9b18a14d6247","at":"+1167","box":"a","what":"Home says a Recovery once (polish walk row 237); waits for the owner's yes; notes/recovery-counted-once.md"},
+ {"key":"244973b6d2af11bf","at":"+373","box":"a","what":"The timed-section pop-ups close on arrival, for the owner's yes (notes/timed-notices-close.md)"},
+ {"key":"3796afaa05f5a88f","at":"+4747","box":"a","what":"The results pages, the review of answers and Grades say when a late answer waits, and the review asks before the solutions (Q471, Q472)"},
+diff --git a/docs/plans/switch-ledger/src/components/student/ReviewMyWork.jsx.json b/docs/plans/switch-ledger/src/components/student/ReviewMyWork.jsx.json
+index 8c81db848d29d6acddc12f3646849d07b6749965..9cdd4db10ad7c3edb77c64d14acaacc305a46a17 100644
+--- a/docs/plans/switch-ledger/src/components/student/ReviewMyWork.jsx.json
++++ b/docs/plans/switch-ledger/src/components/student/ReviewMyWork.jsx.json
+@@ -1,4 +1,5 @@
+ [
++{"key":"166e1008e6d840a1","at":"+26","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"},
+ {"key":"969a88667592dca5","at":"+252,2","box":"a","what":"The results pages, the review of answers and Grades say when a late answer waits, and the review asks before the solutions (Q471, Q472)"},
+ {"key":"a4d400036c321cd1","at":"+58,2","box":"a","what":"The results pages, the review of answers and Grades say when a late answer waits, and the review asks before the solutions (Q471, Q472)"},
+ {"key":"ac1707875626fd55","at":"+285","box":"a","what":"The results pages, the review of answers and Grades say when a late answer waits, and the review asks before the solutions (Q471, Q472)"},
+diff --git a/docs/plans/switch-ledger/src/components/student/StudentAssignmentsCenter.jsx.json b/docs/plans/switch-ledger/src/components/student/StudentAssignmentsCenter.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..68e8a8f5d0ee30bce50b49fb0bfef8d37a2406bd
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/student/StudentAssignmentsCenter.jsx.json
+@@ -0,0 +1,9 @@
++[
++{"key":"441a450e846c2666","at":"+135","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"},
++{"key":"61b02ce3d104c4eb","at":"+17,2","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"},
++{"key":"84d787881d3866c8","at":"+232,2","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"},
++{"key":"92fd183bc029915a","at":"+235","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"},
++{"key":"cfc35e00cca4c65c","at":"+124,3","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"},
++{"key":"f8792a6c6940f323","at":"+67","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"},
++{"key":"fdd68b70293435be","at":"+491","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/student/StudentDashboardView.jsx.json b/docs/plans/switch-ledger/src/components/student/StudentDashboardView.jsx.json
+index 75467d9a768e7a9dc4130a512aa4e0ba8dcf4b3a..2781bcf5664932e61992e23b5bcf89a749b3c0b2 100644
+--- a/docs/plans/switch-ledger/src/components/student/StudentDashboardView.jsx.json
++++ b/docs/plans/switch-ledger/src/components/student/StudentDashboardView.jsx.json
+@@ -1,3 +1,10 @@
+ [
+-{"key":"432059c867eb569a","at":"+581","box":"a","what":"Home says a Recovery once (polish walk row 237); waits for the owner's yes; notes/recovery-counted-once.md"}
++{"key":"0185bbfe4bf4865a","at":"+191,3","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"},
++{"key":"2844acab48add891","at":"+383","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"},
++{"key":"3561210073c516e5","at":"+387","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"},
++{"key":"432059c867eb569a","at":"+581","box":"a","what":"Home says a Recovery once (polish walk row 237); waits for the owner's yes; notes/recovery-counted-once.md"},
++{"key":"7d81f121e2d4992f","at":"+335","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"},
++{"key":"990b866904426bd9","at":"+179,5","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"},
++{"key":"99839744bcf67668","at":"+408","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"},
++{"key":"baf5d442c206eff1","at":"+18,2","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/student/next/StudentNextAssignments.jsx.json b/docs/plans/switch-ledger/src/components/student/next/StudentNextAssignments.jsx.json
+index a7bc640743586524e575765aa3dae081d07372ae..e2d5a710bd02937d976c6a74130caf13edc95fea 100644
+--- a/docs/plans/switch-ledger/src/components/student/next/StudentNextAssignments.jsx.json
++++ b/docs/plans/switch-ledger/src/components/student/next/StudentNextAssignments.jsx.json
+@@ -1,3 +1,7 @@
+ [
+-{"key":"370f4518ec1c7278","at":"+1,164 (added)","box":"b","what":"a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"}
++{"key":"370f4518ec1c7278","at":"+1,164 (added)","box":"b","what":"a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"},
++{"key":"4d1a343a4ff9500f","at":"+34","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"},
++{"key":"6226f531cf87b9d2","at":"+32","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"},
++{"key":"b59c47167048e0b2","at":"+7","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"},
++{"key":"d09cc84bae674700","at":"+56,2","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/student/lateAnswerReviewWords.js.json b/docs/plans/switch-ledger/src/platform/student/lateAnswerReviewWords.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..292a189229344980bc7f6cb9e1623a19f94f8034
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/student/lateAnswerReviewWords.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"83fca07e750fd373","at":"+1,20 (added)","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/student/lateAnswerWords.js.json b/docs/plans/switch-ledger/src/platform/student/lateAnswerWords.js.json
+index 22b00f31c87c089fe3a006d3e773a8b6187a6184..abb90aaaa04f7a968db1ac6546b3563436d3535d 100644
+--- a/docs/plans/switch-ledger/src/platform/student/lateAnswerWords.js.json
++++ b/docs/plans/switch-ledger/src/platform/student/lateAnswerWords.js.json
+@@ -1,3 +1,6 @@
+ [
+-{"key":"75def2e33a3e2e08","at":"+1,51 (added)","box":"a","what":"The results pages, the review of answers and Grades say when a late answer waits, and the review asks before the solutions (Q471, Q472)"}
++{"key":"3e4e206fd0c95268","at":"+4,4","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"},
++{"key":"75def2e33a3e2e08","at":"+1,51 (added)","box":"a","what":"The results pages, the review of answers and Grades say when a late answer waits, and the review asks before the solutions (Q471, Q472)"},
++{"key":"b9c190a7eed3875a","at":"+36,8","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"},
++{"key":"f1d33158650db17d","at":"+10,0","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/student/nextView/studentNextWork.js.json b/docs/plans/switch-ledger/src/platform/student/nextView/studentNextWork.js.json
+index 3fd6cf2a6fe841345d212c2ce9cc1a23fc813d4b..ae66e25dd687d2987114ffe226d16bb2f2607e7c 100644
+--- a/docs/plans/switch-ledger/src/platform/student/nextView/studentNextWork.js.json
++++ b/docs/plans/switch-ledger/src/platform/student/nextView/studentNextWork.js.json
+@@ -1,3 +1,10 @@
+ [
+-{"key":"dca708a0e26bc6e3","at":"+1,338 (added)","box":"b","what":"a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"}
++{"key":"096fecddb63da0ee","at":"+28","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"},
++{"key":"43b390ddbce70226","at":"+118","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"},
++{"key":"48c295acbac579e3","at":"+108","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"},
++{"key":"5b917f8f0e1cdfc5","at":"+208","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"},
++{"key":"920bca9ffa991cfd","at":"+218","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"},
++{"key":"dca708a0e26bc6e3","at":"+1,338 (added)","box":"b","what":"a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"},
++{"key":"eb2e6d0670e358aa","at":"+105,2","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"},
++{"key":"f7a68019d5bc8509","at":"+221,2","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/student/reviewMyWorkModel.js.json b/docs/plans/switch-ledger/src/platform/student/reviewMyWorkModel.js.json
+index 3ea3048a133245fb5afbc3eebe17ab350e19c681..c91f6cb02af90410461e5f47e8ae45f3d2261bca 100644
+--- a/docs/plans/switch-ledger/src/platform/student/reviewMyWorkModel.js.json
++++ b/docs/plans/switch-ledger/src/platform/student/reviewMyWorkModel.js.json
+@@ -2,5 +2,6 @@
+ {"key":"22da7ff6c23e4e2c","at":"+266","box":"a","what":"The results pages, the review of answers and Grades say when a late answer waits, and the review asks before the solutions (Q471, Q472)"},
+ {"key":"643de3962f78525e","at":"+2","box":"a","what":"The results pages, the review of answers and Grades say when a late answer waits, and the review asks before the solutions (Q471, Q472)"},
+ {"key":"994e6478753a3bc0","at":"+264","box":"a","what":"The results pages, the review of answers and Grades say when a late answer waits, and the review asks before the solutions (Q471, Q472)"},
+-{"key":"ad9f35642c7c648f","at":"+252,2","box":"a","what":"The results pages, the review of answers and Grades say when a late answer waits, and the review asks before the solutions (Q471, Q472)"}
++{"key":"ad9f35642c7c648f","at":"+252,2","box":"a","what":"The results pages, the review of answers and Grades say when a late answer waits, and the review asks before the solutions (Q471, Q472)"},
++{"key":"d8f344a0d4ecc181","at":"+2,2","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"}
+ ]
+diff --git a/src/App.jsx b/src/App.jsx
+index 2c29045313729a26fcf8ad2e8a2c5e8a0eecd503..f8a7ae825358758f62555fdcea40cc8f7943a7b6 100644
+--- a/src/App.jsx
++++ b/src/App.jsx
+@@ -4642,6 +4642,7 @@ function App() {
+         recoveryOpportunities={studentRecoveryDiscovery}
+         onOpenRecovery={openStudentRecovery}
+         reopenedByAssignment={reopenedWork}
++        studentId={user.id}
+         // A count under the next action: Assignments opens on that work.
+         onOpenAttention={(attention) => { setAssignmentsAttention(attention); navigateStudent(STUDENT_DESTINATION.ASSIGNMENTS); }}
+         recommended={{
+diff --git a/src/components/student/ReviewMyWork.jsx b/src/components/student/ReviewMyWork.jsx
+index c42e3e6d835c61f4a63e0678efb9d3af9f6f7311..05c281f3772eefb3f7bd83b3fe4f75361cb622db 100644
+--- a/src/components/student/ReviewMyWork.jsx
++++ b/src/components/student/ReviewMyWork.jsx
+@@ -23,7 +23,7 @@ import {
+ 
+ import { LATE_PASS_OFFER, latePassHeldWords } from '../../platform/rewards/latePassCandidates.js';
+ import { checkLatePassUse, spendLatePass } from '../../platform/rewards/rewardsClient.js';
+-import { LATE_ANSWER_CHOICE } from '../../platform/student/lateAnswerWords.js';
++import { LATE_ANSWER_CHOICE } from '../../platform/student/lateAnswerReviewWords.js';
+ 
+ // The Late Pass confirm step (#694), loaded only when the student presses "Use a Late Pass instead".
+ const UseLatePassDialog = lazy(() => import('./rewards/UseLatePassDialog.jsx'));
+diff --git a/src/components/student/StudentAssignmentsCenter.jsx b/src/components/student/StudentAssignmentsCenter.jsx
+index 1cd8700a86665f033ab6a5bb44d571c26e057a8e..29543c860dcdbb80eefadfce31c1a7e6261119e0 100644
+--- a/src/components/student/StudentAssignmentsCenter.jsx
++++ b/src/components/student/StudentAssignmentsCenter.jsx
+@@ -14,6 +14,8 @@ import { RecoveryInlineNotice } from './RecoveryOpportunities.jsx';
+ import { readAssignmentsView, writeAssignmentsView } from '../../platform/student/assignmentsCenterMemory.js';
+ import { SEE_RESULTS } from '../../platform/student/studentWords.js';
+ import ExtensionNote from './ExtensionNote.jsx';
++import { lateAnswerWords } from '../../platform/student/lateAnswerWords.js';
++import useMyLateAnswers from '../../platform/student/useMyLateAnswers.js';
+ 
+ /*
+  * THE ASSIGNMENTS CENTER.
+@@ -62,7 +64,7 @@ const control = (primary) => ({
+   color: primary ? 'var(--mm-on-primary)' : 'var(--mm-text)',
+ });
+ 
+-function AssignmentRow({ row, onContinue, onOpenResult, onPractice, studentId, onOpenRecovery, extensionWords = null }) {
++function AssignmentRow({ row, onContinue, onOpenResult, onPractice, studentId, onOpenRecovery, extensionWords = null, late = null }) {
+   const tone = STATUS_TONE[row.status] || STATUS_TONE.notStarted;
+   // The row's main button, which the whole card opens (index.css,
+   // .mm-assignment-card): Start/Continue, else its Recovery, else its results.
+@@ -119,6 +121,9 @@ function AssignmentRow({ row, onContinue, onOpenResult, onPractice, studentId, o
+               {row.standing.line}
+             </div>
+           )}
++          {late && (
++            <p data-late-answers="" style={{ margin: '8px 0 0', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.5, color: 'var(--mm-text)' }}>{late.sentence}</p>
++          )}
+           <ExtensionNote words={extensionWords} />
+         </div>
+         <div style={{ textAlign: 'right', minWidth: 0 }}>
+@@ -127,7 +132,7 @@ function AssignmentRow({ row, onContinue, onOpenResult, onPractice, studentId, o
+           )}
+           {row.statusLabel && (
+             <span style={{ display: 'inline-block', marginTop: 4, padding: '4px 9px', borderRadius: 999, fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900, textTransform: 'uppercase', background: tone.bg, color: tone.color }}>
+-              {row.statusLabel}
++              {late?.headline || row.statusLabel}
+             </span>
+           )}
+         </div>
+@@ -224,7 +229,10 @@ export default function StudentAssignmentsCenter({
+   // ATTENTION): the list opens on exactly the work it counted. Told once.
+   initialAttention = null,
+   onInitialAttentionShown = null,
++  // For tests: what tells this screen which late answers wait (useMyLateAnswers).
++  watchLateAnswers = undefined,
+ }) {
++  const waitingAnswers = useMyLateAnswers(studentId, watchLateAnswers);
+   // As the student left them, when they come Back (assignmentsCenterMemory.js).
+   const [remembered] = useState(() => readAssignmentsView(studentId));
+   const [search, setSearch] = useState(remembered.search || '');
+@@ -480,6 +488,7 @@ export default function StudentAssignmentsCenter({
+               onPractice={onPractice}
+               studentId={studentId}
+               onOpenRecovery={onOpenRecovery}
++              late={lateAnswerWords(row.gradeEntry, waitingAnswers[row.assignmentId])}
+             />
+           ))
+         )}
+diff --git a/src/components/student/StudentDashboardView.jsx b/src/components/student/StudentDashboardView.jsx
+index 0af4d14087d85874f48181079bc16ba19716d856..882ead8b58bce78dbbe3f87894736252a047cb21 100644
+--- a/src/components/student/StudentDashboardView.jsx
++++ b/src/components/student/StudentDashboardView.jsx
+@@ -15,6 +15,8 @@ import { firstOpenLiveQuestionIndex } from '../../platform/student/liveSectionEn
+ import { describeClassroomReceipt } from '../../platform/classroom/classroomReceiptPresentation.js';
+ import { testCycleHasUnseenChange } from '../../platform/student/testCycleDiscovery.js';
+ import { RecoveryHomeSection } from './RecoveryOpportunities.jsx';
++import { lateAnswerCardWords } from '../../platform/student/lateAnswerWords.js';
++import useMyLateAnswers from '../../platform/student/useMyLateAnswers.js';
+ 
+ // A Test Cycle's pill, by the tone its stage description gives it.
+ const TEST_CYCLE_TONE = {
+@@ -174,6 +176,11 @@ export default function StudentDashboardView({
+   reopenedByAssignment = {},
+   // A count in "at a glance" was pressed: opens Assignments on that work.
+   onOpenAttention = null,
++  // The signed-in student, whose late answers may wait for their teacher
++  // (useMyLateAnswers). Absent in the Teacher Path Simulator.
++  // `watchLateAnswers` is for tests.
++  studentId = null,
++  watchLateAnswers = undefined,
+ }) {
+   const {
+     visibleAssignments, resumeAssignment, resumeQuestionIndex, resumeQuestionAddress = null, resumeLifecycle,
+@@ -181,6 +188,9 @@ export default function StudentDashboardView({
+     activeDols = [], activeWarmups = [], groups,
+   } = dashboard;
+   const hideCountdowns = Boolean(supportPresentation.hideCountdowns);
++  // Only closed work can have an answer that waits.
++  const hasClosedWork = Object.values(groups || {}).some((entries) => entries.some((entry) => entry.lifecycle?.isPracticeOnly));
++  const waitingAnswers = useMyLateAnswers(hasClosedWork ? studentId : null, watchLateAnswers);
+   // The workspace's own numbering ("Classwork Question 2"), the same address
+   // the question's URL carries — not its position in storage.
+   const resumeQuestionLabel = questionAddressLabel(resumeQuestionAddress) || `Question ${(resumeQuestionIndex ?? 0) + 1}`;
+@@ -322,6 +332,7 @@ export default function StudentDashboardView({
+     const waiting = !finished && !actionable;
+     const isRecovery = actionable && entry.action === 'recovery';
+     const late = !finished && Boolean(lifecycle.isLate);
++    const lateAnswers = lateAnswerCardWords(entry, waitingAnswers[assignment.id]);
+ 
+     const status = excused
+       ? { border: 'var(--mm-border)', bg: 'var(--mm-surface-control)', color: 'var(--mm-text)', label: 'Excused' }
+@@ -369,11 +380,11 @@ export default function StudentDashboardView({
+     );
+ 
+     return (
+-      <article key={assignment.id} className="mm-assignment-card" data-assignment-card={assignment.id} data-card-status={status.label} style={{ background: 'var(--mm-surface)', padding: 'clamp(14px, 3vw, 21px) clamp(14px, 3vw, 24px)', borderRadius: '12px', boxShadow: '0 2px 10px rgba(0,0,0,0.05)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '14px', flexWrap: 'wrap', border: `2px solid ${status.border}` }}>
++      <article key={assignment.id} className="mm-assignment-card" data-assignment-card={assignment.id} data-card-status={lateAnswers?.headline || status.label} style={{ background: 'var(--mm-surface)', padding: 'clamp(14px, 3vw, 21px) clamp(14px, 3vw, 24px)', borderRadius: '12px', boxShadow: '0 2px 10px rgba(0,0,0,0.05)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '14px', flexWrap: 'wrap', border: `2px solid ${status.border}` }}>
+         <div style={{ textAlign: 'left', flex: '1 1 320px', minWidth: 0 }}>
+           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', marginBottom: '4px' }}>
+             <h3 style={{ margin: 0, color: 'var(--mm-text-strong)', overflowWrap: 'anywhere' }}>{assignment.title}</h3>
+-            <span data-status-chip style={{ ...CHIP, textTransform: 'uppercase', background: status.bg, color: status.color }}>{status.label}</span>
++            <span data-status-chip style={{ ...CHIP, textTransform: 'uppercase', background: status.bg, color: status.color }}>{lateAnswers?.headline || status.label}</span>
+           </div>
+           <WorkloadReceipt receipt={entry.workloadReceipt} showGrade={showGrade && !feedbackHeld} />
+           {sections.length > 0 && (
+@@ -394,6 +405,7 @@ export default function StudentDashboardView({
+             {!finished && <>{dates.dueLine}{dates.finalLine ? ` · ${dates.finalLine}` : ''}</>}
+             {!finished && entry.dueTodayInProgress && <strong data-due-today="" style={{ color: 'var(--mm-text)' }}> · Due today</strong>}
+             {finished && !excused && dates.dueLine}
++            {lateAnswers && <span data-late-answers="" style={{ display: 'block', color: 'var(--mm-text)' }}>{lateAnswers.sentence}</span>}
+             {reopenedLine && <><br /><strong data-reopened-work style={{ color: 'var(--mm-success-text)' }}>{reopenedLine}.</strong></>}
+             {late && !reopenedLine && <><br /><strong style={{ color: 'var(--mm-warning-text)' }}>Late work is still open for {formatRemainingTime(lifecycle.millisecondsRemaining)}.</strong></>}
+             {dolOpensAt && !waitLine && <><br />{EXIT_TICKET} opens at {dolOpensAt}.</>}
+diff --git a/src/components/student/next/StudentNextAssignments.jsx b/src/components/student/next/StudentNextAssignments.jsx
+index 858103194aeb22ef322f1ab0dc25020ed65b58a3..454d81671d0ec693df678e8fd602ba2aac648c5e 100644
+--- a/src/components/student/next/StudentNextAssignments.jsx
++++ b/src/components/student/next/StudentNextAssignments.jsx
+@@ -4,6 +4,7 @@ import { ALL_PERIODS_ID } from '../../../platform/student/studentAssignmentsCent
+ import { STUDENT_DESTINATION } from '../../../platform/student/navigationModel.js';
+ import { STUDENT_LAYOUT, useStudentFrameLayout } from '../../../platform/student/nextView/studentFrameLayout.js';
+ import { NEXT_TAB, NEXT_TAB_EMPTY, NEXT_TAB_ORDER, buildNextAssignments } from '../../../platform/student/nextView/studentNextWork.js';
++import useMyLateAnswers from '../../../platform/student/useMyLateAnswers.js';
+ import BuildStamp from '../BuildStamp.jsx';
+ import useStudentNextLatePass from './useStudentNextLatePass.js';
+ import { NextChip, NextGrade, NextLatePassDialog, NextTabs, nextSupportClass } from './StudentNextParts.jsx';
+@@ -28,8 +29,9 @@ export default function StudentNextAssignments({
+   dashboard, gradeCenter, gradingPeriodSettings = null, supportPresentation = {},
+   onNavigate = null, onContinue = null, onOpenResult = null, onPractice = null,
+   recoveryByAssignment = {}, studentId = null, onOpenRecovery = null, reopenedByAssignment = {},
+-  initialAttention = null, onInitialAttentionShown = null, next = null,
++  initialAttention = null, onInitialAttentionShown = null, next = null, watchLateAnswers = undefined,
+ }) {
++  const waitingAnswers = useMyLateAnswers(studentId, watchLateAnswers);
+   const layout = useStudentFrameLayout();
+   const phone = layout === STUDENT_LAYOUT.PHONE;
+   const nowValue = dashboard?.nowValue;
+@@ -51,8 +53,8 @@ export default function StudentNextAssignments({
+   const view = useMemo(() => buildNextAssignments({
+     dashboard, gradeCenter, gradingPeriodSettings, search, periodId, recoveryByAssignment, reopenedByAssignment, attention, nowValue,
+     tab, reopenable: latePass.candidates, windows: latePass.windows, passesHeld: latePass.passesHeld,
+-    weeklyPath: next?.weeklyPath || null, hideCountdowns: supportPresentation.hideCountdowns === true,
+-  }), [dashboard, gradeCenter, gradingPeriodSettings, search, periodId, recoveryByAssignment, reopenedByAssignment, attention, nowValue, tab, latePass.candidates, latePass.windows, latePass.passesHeld, next?.weeklyPath, supportPresentation.hideCountdowns]);
++    weeklyPath: next?.weeklyPath || null, hideCountdowns: supportPresentation.hideCountdowns === true, waitingAnswers,
++  }), [dashboard, gradeCenter, gradingPeriodSettings, search, periodId, recoveryByAssignment, reopenedByAssignment, attention, nowValue, tab, latePass.candidates, latePass.windows, latePass.passesHeld, next?.weeklyPath, supportPresentation.hideCountdowns, waitingAnswers]);
+   const { tabs, activeTab, periodOptions, activePeriodId, visibleEntries, isSearching, attention: shown } = view;
+   const across = isSearching || Boolean(shown);
+   const periodLabel = periodOptions.find((option) => option.id === activePeriodId)?.label || 'All marking periods';
+diff --git a/src/platform/student/lateAnswerReviewWords.js b/src/platform/student/lateAnswerReviewWords.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..daab3e8484a0f982c2c0afcffe1daa95d3e5c393
+--- /dev/null
++++ b/src/platform/student/lateAnswerReviewWords.js
+@@ -0,0 +1,20 @@
++/*
++ * What the review of a student's answers says while a late answer waits for
++ * their teacher. The pages' own words are in lateAnswerWords.js, apart, so
++ * Home does not load these.
++ */
++/** What a question with no recorded answer says instead, by the server's word for it. */
++export const LATE_ANSWER_TEXT = Object.freeze({
++  waiting: 'Your answer arrived after this assignment closed. Your teacher will decide if it counts.',
++  declined: 'Your answer arrived after this assignment closed. Your teacher did not count it.',
++});
++
++const STILL_COUNT = 'Some of your answers arrived after this assignment closed, and your teacher has not decided yet. Those answers can still count.';
++export const LATE_ANSWER_CHOICE = Object.freeze({
++  title: 'Look at the solutions now?',
++  // Said alone beside the Late Pass question, which has its own warning.
++  stillCount: STILL_COUNT,
++  sentence: `${STILL_COUNT} If you look at the solutions now, any answer that has not reached MathMaster yet will not count, and you cannot use a Late Pass on this assignment.`,
++  seeLabel: 'See the solutions',
++  notNowLabel: 'Not now',
++});
+diff --git a/src/platform/student/lateAnswerWords.js b/src/platform/student/lateAnswerWords.js
+index 87f06cbedae331054d9c6cbe22f78ea56ef2190d..91fc65c3171b8d36710d4930821db71d329d08dd 100644
+--- a/src/platform/student/lateAnswerWords.js
++++ b/src/platform/student/lateAnswerWords.js
+@@ -1,29 +1,13 @@
+ /*
+  * WHAT A STUDENT READS WHILE A LATE ANSWER WAITS FOR THEIR TEACHER
+  * (functions/shared/lateArrivals.mjs keeps it, ungraded, until the teacher
+- * counts it or does not). Shared by both results pages, the review of a
+- * student's answers and Grades. It decides nothing: how many wait comes from
+- * the student's own receipts (myLateAnswersStore.js), and whether the
+- * solutions are asked about first from the server (reviewMyWork.js).
++ * counts it or does not). Shared by both results pages, Grades, Home and both
++ * Assignments lists; the review of a student's answers has its own words
++ * (lateAnswerReviewWords.js). It decides nothing: how many wait comes from the
++ * student's own receipts (myLateAnswersStore.js).
+  */
+ export const WAITING_FOR_TEACHER = 'Waiting for your teacher';
+ 
+-/** What a question with no recorded answer says instead, by the server's word for it. */
+-export const LATE_ANSWER_TEXT = Object.freeze({
+-  waiting: 'Your answer arrived after this assignment closed. Your teacher will decide if it counts.',
+-  declined: 'Your answer arrived after this assignment closed. Your teacher did not count it.',
+-});
+-
+-const STILL_COUNT = 'Some of your answers arrived after this assignment closed, and your teacher has not decided yet. Those answers can still count.';
+-export const LATE_ANSWER_CHOICE = Object.freeze({
+-  title: 'Look at the solutions now?',
+-  // Said alone beside the Late Pass question, which has its own warning.
+-  stillCount: STILL_COUNT,
+-  sentence: `${STILL_COUNT} If you look at the solutions now, any answer that has not reached MathMaster yet will not count, and you cannot use a Late Pass on this assignment.`,
+-  seeLabel: 'See the solutions',
+-  notNowLabel: 'Not now',
+-});
+-
+ /** How many answers wait on each assignment, from the receipts that wait. */
+ export const waitingByAssignment = (receipts = []) => {
+   const counts = {};
+@@ -49,3 +33,11 @@ export const lateAnswerWords = (entry, waiting) => {
+     canChange: entry.frozen && !entry.teacherGrade ? `Your grade can still change if your teacher counts ${one ? 'it' : 'them'}.` : null,
+   };
+ };
++
++/** The same words for Home's card, whose entry is the dashboard's. */
++export const lateAnswerCardWords = (entry, waiting) => (entry ? lateAnswerWords({
++  frozen: entry.lifecycle?.isPracticeOnly === true,
++  displayGrade: entry.questionsAttempted > 0 ? entry.recordedGrade : null,
++  excused: entry.excused,
++  isTestCycle: Boolean(entry.testCycle),
++}, waiting) : null);
+diff --git a/src/platform/student/nextView/studentNextWork.js b/src/platform/student/nextView/studentNextWork.js
+index be8c73e68a3ecc2fdeff4ef13b4542fab3561d7b..149cd44061757714a0160aaec816b3ea6235712c 100644
+--- a/src/platform/student/nextView/studentNextWork.js
++++ b/src/platform/student/nextView/studentNextWork.js
+@@ -25,6 +25,7 @@ import { SECTION_STATE, describeSectionWait } from '../lessonSections.js';
+ import { GRADE_STATUS } from '../studentGradeCenterModel.js';
+ import { CLOSED_WORK, DUE_WORDS, SEE_RESULTS } from '../studentWords.js';
+ import { formatWhenDate, formatWhenDateTime, formatWhenTime, toWhenDate } from '../studentWhen.js';
++import { WAITING_FOR_TEACHER, lateAnswerWords } from '../lateAnswerWords.js';
+ import { LATE_PASS_OFFER } from '../../rewards/latePassCandidates.js';
+ 
+ const list = (value) => (Array.isArray(value) ? value : []);
+@@ -101,9 +102,10 @@ const chip = (kind, icon, text) => ({ kind, icon, text });
+ 
+ /**
+  * The one chip that matters most on a row. `dueInChip`: a phone row has no Due
+- * column, so its plain "To do" says when it is due instead.
++ * column, so its plain "To do" says when it is due instead. `waiting`: how
++ * many late answers wait for the teacher.
+  */
+-export const nextChipFor = (row, { window = null, hideCountdowns = false, nowValue = Date.now(), dueInChip = false } = {}) => {
++export const nextChipFor = (row, { window = null, hideCountdowns = false, nowValue = Date.now(), dueInChip = false, waiting = 0 } = {}) => {
+   const now = toWhenDate(nowValue) || new Date();
+   if (row.excused) return chip('neutral', '—', 'Excused');
+   if (window) return chip('pass', '⏰', `Late Pass · ${latePassLeftText(window, { hideCountdowns, nowValue })}`);
+@@ -113,6 +115,7 @@ export const nextChipFor = (row, { window = null, hideCountdowns = false, nowVal
+   const recovery = list(row.recovery)[0];
+   if ((recovery || row.canRecover) && !row.canContinue) return chip('recovery', '↻', recoveryWords(recovery?.phase));
+   if (isClosed(row)) {
++    if (lateAnswerWords(row.gradeEntry, waiting)?.headline) return chip('progress', '◷', WAITING_FOR_TEACHER);
+     if (row.bucket === BUCKET.COMPLETED) return chip('done', '✓', 'Done');
+     return Number(row.questionsAttempted) > 0 ? chip('neutral', '—', CLOSED_WORK.label) : chip('late', '✕', 'Missing');
+   }
+@@ -202,7 +205,7 @@ export const weeklyPathRow = (progress) => {
+  * hands buildStudentAssignmentsCenter.
+  */
+ export const buildNextAssignments = ({
+-  tab = NEXT_TAB.TO_DO, reopenable = [], windows = [], passesHeld = 0, weeklyPath = null, hideCountdowns = false, ...input
++  tab = NEXT_TAB.TO_DO, reopenable = [], windows = [], passesHeld = 0, weeklyPath = null, hideCountdowns = false, waitingAnswers = {}, ...input
+ } = {}) => {
+   const center = buildStudentAssignmentsCenter(input);
+   const nowValue = input.nowValue ?? Date.now();
+@@ -212,10 +215,11 @@ export const buildNextAssignments = ({
+     const window = windowOf.get(row.assignmentId) || null;
+     return { ...row, window, tabs: nextTabsFor(row, { reopenable: canReopen }) };
+   };
++  const chipOf = (row, extra) => nextChipFor(row, { window: row.window, hideCountdowns, nowValue, waiting: waitingAnswers[row.assignmentId], ...extra });
+   const drawn = (row, inTab) => ({
+     ...row,
+-    chip: nextChipFor(row, { window: row.window, hideCountdowns, nowValue }),
+-    phoneChip: nextChipFor(row, { window: row.window, hideCountdowns, nowValue, dueInChip: true }),
++    chip: chipOf(row),
++    phoneChip: chipOf(row, { dueInChip: true }),
+     dueText: nextDueText(row.dueAt, { nowValue }),
+     doneText: !row.isTestCycle && Number(row.questionsTotal) > 0 ? `${row.questionsDone} of ${row.questionsTotal}` : '—',
+     grade: nextGradeCell(row.gradeEntry),
+diff --git a/src/platform/student/reviewMyWorkModel.js b/src/platform/student/reviewMyWorkModel.js
+index 28a222f3ce36066a22af0159ed469bed83d5463b..9b0627017c48b35cbfca0fe3a25b9e4092c1523a 100644
+--- a/src/platform/student/reviewMyWorkModel.js
++++ b/src/platform/student/reviewMyWorkModel.js
+@@ -1,5 +1,6 @@
+ import { EXIT_TICKET } from './studentWords.js';
+-import { LATE_ANSWER_TEXT, WAITING_FOR_TEACHER } from './lateAnswerWords.js';
++import { LATE_ANSWER_TEXT } from './lateAnswerReviewWords.js';
++import { WAITING_FOR_TEACHER } from './lateAnswerWords.js';
+ import { getStoredAssignmentQuestions } from '../contract/storedAssignmentV5.js';
+ import { getIncludedQuestionIndices } from '../../assignmentLifecycle.js';
+ 
+diff --git a/tests/browser/studentHomeToday.mjs b/tests/browser/studentHomeToday.mjs
+index 5d04989340d0a1c59357531f6d2db9cc8c820049..4b9439a4b4be4fea39063d23dddf4aa08ebff251 100644
+--- a/tests/browser/studentHomeToday.mjs
++++ b/tests/browser/studentHomeToday.mjs
+@@ -277,6 +277,14 @@ for (const viewport of VIEWPORTS) {
+   check(allDone.nextAction.kind === 'clear', tag(`allDone: next action ${JSON.stringify(allDone.nextAction)}`));
+   check(!/\bLate\b/.test(allDoneWords.replace(/Late work is still open and still counts\./g, '')), tag('allDone: finished work says Late'));
+ 
++  const late = await scene('lateAnswers');
++  for (let guard = 0; guard < 10 && await closedGroup.count(); guard += 1) await closedGroup.first().click();
++  await sceneBasics('lateAnswers', late);
++  const waitingCard = await page.locator('[data-assignment-card="untouched"]').innerText();
++  const gradedCard = await page.locator('[data-assignment-card="closed"]').innerText();
++  check(/Waiting for your teacher/i.test(waitingCard) && waitingCard.includes('3 of your answers arrived after this assignment closed. Your teacher will decide if they count.'), tag(`lateAnswers: ${JSON.stringify(waitingCard)}`));
++  check(!/Waiting for your teacher/i.test(gradedCard) && gradedCard.includes('1 of your answers arrived after this assignment closed. Your teacher will decide if it counts.'), tag(`lateAnswers: ${JSON.stringify(gradedCard)}`));
++
+   const weekly = await scene('weeklyPath');
+   await sceneBasics('weeklyPath', weekly);
+   check(weekly.nextAction.kind === 'weeklyPath', tag(`weeklyPath: next action ${JSON.stringify(weekly.nextAction)}`));
+diff --git a/tests/browser/studentHomeTodayMain.jsx b/tests/browser/studentHomeTodayMain.jsx
+index c83936a49768c2ec2139e33b49c08ade0e048cba..488f9eaedcdeb004a14678e23aefd358644708a1 100644
+--- a/tests/browser/studentHomeTodayMain.jsx
++++ b/tests/browser/studentHomeTodayMain.jsx
+@@ -81,6 +81,8 @@ const A = {
+   excused: lesson('excused', 'Scatter Plots', { classwork: 1, practice: 1 }, { dueAt: at(-24 * HOUR), lateDueAt: at(5 * 24 * HOUR), studentOverrides: { [STUDENT_ID]: { excused: true } } }),
+   finished: lesson('finished', 'Solving Two-Step Equations', { classwork: 1, practice: 2 }, { dueAt: at(-24 * HOUR), lateDueAt: at(5 * 24 * HOUR) }),
+   closed: lesson('closed', 'Order of Operations', { classwork: 1, practice: 2 }, { dueAt: at(-10 * 24 * HOUR), lateDueAt: at(-3 * 24 * HOUR) }),
++  // Closed with nothing recorded: its answers came in late (lateAnswers).
++  untouched: lesson('untouched', 'Rates of Change', { classwork: 1, practice: 2 }, { dueAt: at(-10 * 24 * HOUR), lateDueAt: at(-3 * 24 * HOUR) }),
+   dollive: lesson('dollive', 'Rate of Change', { classwork: 1, dol: 2 }, { dol: { enabled: true, instructionDate: TODAY } }),
+   // A live Warm-Up whose first question is already answered: Start lands on
+   // the second one, never back on the finished first.
+@@ -210,6 +212,11 @@ const SCENES = {
+   waitingOnly: () => home({ assignments: [A.locked, A.dolwait], weeklyProgress: { completed: 2, required: 2, remaining: 0 }, extras: { rewardWallet: WALLET, onOpenRewards: record('rewards') } }),
+   nothingAssigned: () => home({ assignments: [], extras: { rewardWallet: WALLET, onOpenRewards: record('rewards') } }),
+   allDone: () => home({ assignments: [A.finished, A.excused, A.closed], weeklyProgress: { completed: 2, required: 2, remaining: 0 }, extras: { rewardWallet: WALLET, onOpenRewards: record('rewards') } }),
++  // Late answers wait for the teacher: nothing recorded, and a recorded grade.
++  lateAnswers: () => home({
++    assignments: [A.inprog, A.closed, A.untouched],
++    extras: { studentId: STUDENT_ID, watchLateAnswers: (_studentId, onCounts) => { onCounts({ untouched: 3, closed: 1 }); return () => {}; } },
++  }),
+   weeklyPath: () => home({ assignments: [A.finished, A.excused], extras: { rewardWallet: WALLET, onOpenRewards: record('rewards') } }),
+   pathUnknown: () => home({ assignments: [A.finished], weeklyProgress: null }),
+ };
+diff --git a/tests/browser/studentResultUpNext.mjs b/tests/browser/studentResultUpNext.mjs
+index 6379971bf2ec5d765bfb84f30a008e2acadc9e33..3d16f9d7501abe50c42c2add3cd713e6ddf3822e 100644
+--- a/tests/browser/studentResultUpNext.mjs
++++ b/tests/browser/studentResultUpNext.mjs
+@@ -317,6 +317,18 @@ for (const viewport of VIEWPORTS) {
+     });
+   }
+ 
++  await scene('centerLateAnswers', async (problems) => {
++    expect(problems, await clickButton(page, 'Closed') === 'ok', 'could not open the closed tab');
++    await page.waitForTimeout(120);
++    const rowText = (id) => page.locator(`[data-assignment-row="${id}"]`).innerText();
++    const waiting = await rowText('untouched');
++    expect(problems, /waiting for your teacher/i.test(waiting) && waiting.includes('3 of your answers arrived after this assignment closed. Your teacher will decide if they count.') && !/not counted/i.test(waiting), `the waiting row: ${JSON.stringify(waiting)}`);
++    const graded = await rowText('closed');
++    expect(problems, !/waiting for your teacher/i.test(graded) && graded.includes('1 of your answers arrived after this assignment closed. Your teacher will decide if it counts.'), `the graded row: ${JSON.stringify(graded)}`);
++    problems.push(...await layoutProblems(page));
++    if (SHOTS) await screenshotKeepingTouch(page, { path: path.join(SHOTS, `${viewport.name}-center-late-answers.png`), fullPage: true });
++  });
++
+   await scene('resultExcused', async (problems) => {
+     expect(problems, !(await buttons(page)).some((label) => /Try .*again/.test(label)), 'excused work offered a retry');
+     expect(problems, /excused/i.test(await textOf(page)), 'excused result does not say Excused');
+diff --git a/tests/browser/studentResultUpNextMain.jsx b/tests/browser/studentResultUpNextMain.jsx
+index cca9c9890434b8edfcf85285944b9f7fd49018d6..05fbfe3531d0fc194326f10f7b20a15305c1c0b6 100644
+--- a/tests/browser/studentResultUpNextMain.jsx
++++ b/tests/browser/studentResultUpNextMain.jsx
+@@ -19,10 +19,12 @@ import '../../src/theme/tokens.css';
+ import StudentAssignmentsCenter from '../../src/components/student/StudentAssignmentsCenter.jsx';
+ import StudentAssignmentResult from '../../src/components/student/StudentAssignmentResult.jsx';
+ import StudentGradeCenter from '../../src/components/student/StudentGradeCenter.jsx';
+-import { NOW, buildScreens } from '../platform/fixtures/studentTodayScreens.mjs';
++import { ASSIGNMENTS, NOW, buildScreens } from '../platform/fixtures/studentTodayScreens.mjs';
+ import { describeOpenNotice } from '../../src/platform/student/studentOpenGate.js';
+ 
+ const screens = buildScreens();
++// The week with one more closed assignment, nothing recorded on it.
++const lateWeek = buildScreens({ assignments: [...ASSIGNMENTS, { ...ASSIGNMENTS.find((item) => item.id === 'closed'), id: 'untouched', title: 'Rates of Change' }] });
+ window.__mmCalls = [];
+ const record = (type) => (...args) => {
+   window.__mmCalls.push({ type, args: JSON.parse(JSON.stringify(args.map((value) => (
+@@ -66,6 +68,20 @@ const SCENES = {
+       onPractice={record('practice')}
+     />
+   ),
++  // Late answers wait for the teacher: nothing recorded, and a recorded grade.
++  centerLateAnswers: () => (
++    <StudentAssignmentsCenter
++      dashboard={lateWeek.dashboard}
++      gradeCenter={lateWeek.gradeCenter}
++      studentId="student"
++      watchLateAnswers={(_studentId, onCounts) => { onCounts({ untouched: 3, closed: 1 }); return () => {}; }}
++      onNavigate={record('navigate')}
++      onLogout={() => {}}
++      onContinue={record('continue')}
++      onOpenResult={record('openResult')}
++      onPractice={record('practice')}
++    />
++  ),
+   // Grades with the dashboard's entries: Start/Continue follows the same
+   // "Today" rule as the Assignments Center.
+   grades: () => (
+diff --git a/tests/platform/lateAnswersOnResults.test.mjs b/tests/platform/lateAnswersOnResults.test.mjs
+index 2d3de238af6d75325350583708f9a0e9ede09639..f82163f295e1923ae66b34676dcce8858220d74b 100644
+--- a/tests/platform/lateAnswersOnResults.test.mjs
++++ b/tests/platform/lateAnswersOnResults.test.mjs
+@@ -15,7 +15,8 @@ import { installMinimalDom } from './helpers/minimalDom.mjs';
+ import { ASSIGNMENTS, CLASS_ID, NOW as WEEK_NOW, STUDENT_ID } from './fixtures/studentTodayScreens.mjs';
+ import { buildStudentGradeCenter } from '../../src/platform/student/studentGradeCenterModel.js';
+ import { buildReviewMyWorkModel } from '../../src/platform/student/reviewMyWorkModel.js';
+-import { LATE_ANSWER_CHOICE, lateAnswerWords, waitingByAssignment } from '../../src/platform/student/lateAnswerWords.js';
++import { LATE_ANSWER_CHOICE } from '../../src/platform/student/lateAnswerReviewWords.js';
++import { lateAnswerCardWords, lateAnswerWords, waitingByAssignment } from '../../src/platform/student/lateAnswerWords.js';
+ 
+ const reviewMyWork = createRequire(import.meta.url)('../../functions/lib/reviewMyWork.js');
+ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+@@ -249,10 +250,11 @@ test('beside the review of their answers too, the page never says that the grade
+   });
+ });
+ 
+-test('the app tells the results page and Grades which student is signed in', () => {
++test('the app tells every screen that says it which student is signed in', () => {
+   const app = readFileSync(path.join(root, 'src/App.jsx'), 'utf8');
+-  for (const screen of ['StudentAssignmentResult', 'StudentGradeCenter']) {
+-    const drawn = app.split(`<${screen}\n`).slice(1).map((rest) => rest.slice(0, rest.indexOf('\n          />')));
++  for (const screen of ['StudentAssignmentResult', 'StudentGradeCenter', 'StudentDashboardView', 'StudentAssignmentsCenter']) {
++    // One screen's own props: to the first line that is only its close.
++    const drawn = app.split(`<${screen}\n`).slice(1).map((rest) => rest.split(/^ *\/>$/m)[0]);
+     assert.ok(drawn.length > 0, screen);
+     for (const props of drawn) assert.match(props, /^ +studentId=\{user\.id\}$/m, screen);
+   }
+@@ -315,3 +317,103 @@ test('the Late Pass question also says that the waiting answers can still count'
+     assert.equal(container.textContent.includes(STILL_COUNT), false);
+   });
+ });
++
++/* ------------------------------------ Home and the two Assignments lists */
++
++const lists = async () => {
++  const { buildScreens } = await import('./fixtures/studentTodayScreens.mjs');
++  const { dashboard, gradeCenter: center, todayEntryOf } = buildScreens({
++    assignments: [...ASSIGNMENTS, { ...ASSIGNMENTS.find((item) => item.id === 'closed'), id: 'untouched', title: 'Rates of Change' }],
++  });
++  return { dashboard, center, untouched: todayEntryOf('untouched'), worked: todayEntryOf('closed') };
++};
++const holding = (container, attribute, id) => elements(container).find((element) => element.getAttribute?.(attribute) === id);
++const NOT_HERE = /Waiting for your teacher|arrived after this assignment closed/;
++
++test('fixture check: Home and the lists hold closed work, one untouched and one with answers', async () => {
++  const { untouched, worked } = await lists();
++  assert.deepEqual([untouched, worked].map((entry) => [entry.bucket, entry.questionsAttempted]), [['practice', 0], ['practice', 2]]);
++});
++
++test('Home says on the card that a late answer waits', async () => {
++  const { dashboard, untouched, worked } = await lists();
++  const counts = { [untouched.assignment.id]: 3, [worked.assignment.id]: 1 };
++  const props = { dashboard, student: { id: STUDENT_ID, classPeriod: '1' }, studentId: STUDENT_ID };
++  const openClosed = (container) => React.act(async () => {
++    const group = elements(container).find((element) => element.getAttribute?.('aria-controls') === 'group-practice-body');
++    group[Object.keys(group).find((key) => key.startsWith('__reactProps$'))].onClick({});
++  });
++  await mounted('StudentDashboardView', { ...props, watchLateAnswers: watchOf(counts) }, async ({ container }) => {
++    await openClosed(container);
++    const card = holding(container, 'data-assignment-card', untouched.assignment.id);
++    assert.ok(card.textContent.includes('Waiting for your teacher') && card.textContent.includes(THREE), card.textContent);
++    assert.equal(card.getAttribute('data-card-status'), 'Waiting for your teacher');
++    // A grade that is recorded keeps its card as it was, with the sentence.
++    const kept = holding(container, 'data-assignment-card', worked.assignment.id);
++    assert.equal(kept.getAttribute('data-card-status'), 'Closed');
++    assert.ok(kept.textContent.includes('1 of your answers arrived after this assignment closed. Your teacher will decide if it counts.'), kept.textContent);
++  });
++  await mounted('StudentDashboardView', { ...props, watchLateAnswers: watchOf({}) }, async ({ container }) => {
++    await openClosed(container);
++    assert.equal(holding(container, 'data-assignment-card', untouched.assignment.id).getAttribute('data-card-status'), 'Closed');
++    assert.doesNotMatch(container.textContent, NOT_HERE);
++  });
++});
++
++test("Home's card says nothing about late answers on excused work or a test", async () => {
++  const { untouched } = await lists();
++  assert.equal(lateAnswerCardWords(untouched, 3).headline, 'Waiting for your teacher');
++  for (const entry of [null, { ...untouched, excused: true }, { ...untouched, testCycle: { key: 'complete' } }]) assert.equal(lateAnswerCardWords(entry, 3), null);
++});
++
++test('Home listens only for a signed-in student with closed work', async () => {
++  const { dashboard } = await lists();
++  const groups = Object.fromEntries(Object.entries(dashboard.groups).map(([name, entries]) => [name, entries.filter((entry) => !entry.lifecycle?.isPracticeOnly)]));
++  for (const props of [{ dashboard }, { dashboard: { ...dashboard, groups }, studentId: STUDENT_ID }]) {
++    const seen = [];
++    await mounted('StudentDashboardView', { student: { id: STUDENT_ID }, ...props, watchLateAnswers: watchOf({}, seen) }, async () => {});
++    assert.deepEqual(seen, []);
++  }
++});
++
++test("today's Assignments list says it on the row", async () => {
++  const { dashboard, center: gradeCenterModel, untouched, worked } = await lists();
++  const props = { dashboard, gradeCenter: gradeCenterModel, studentId: STUDENT_ID, onNavigate() {} };
++  const closedTab = async ({ container }) => React.act(async () => {
++    const tab = elements(container).find((element) => element.getAttribute?.('role') === 'tab' && element.textContent.includes('Closed'));
++    tab[Object.keys(tab).find((key) => key.startsWith('__reactProps$'))].onClick({});
++  });
++  await mounted('StudentAssignmentsCenter', { ...props, watchLateAnswers: watchOf({ [untouched.assignment.id]: 3, [worked.assignment.id]: 1 }) }, async (screen) => {
++    await closedTab(screen);
++    const row = holding(screen.container, 'data-assignment-row', untouched.assignment.id);
++    assert.ok(row.textContent.includes('Waiting for your teacher') && row.textContent.includes(THREE), row.textContent);
++    assert.doesNotMatch(row.textContent, /not counted/);
++    const kept = holding(screen.container, 'data-assignment-row', worked.assignment.id);
++    assert.equal(kept.textContent.includes('Waiting for your teacher'), false);
++    assert.ok(kept.textContent.includes('1 of your answers arrived'));
++  });
++  await mounted('StudentAssignmentsCenter', { ...props, watchLateAnswers: watchOf({}) }, async (screen) => {
++    await closedTab(screen);
++    assert.match(holding(screen.container, 'data-assignment-row', untouched.assignment.id).textContent, /Closed — not counted/);
++    assert.doesNotMatch(screen.container.textContent, NOT_HERE);
++  });
++});
++
++test("the new view's Assignments list says it in the row's chip, in place of Missing", async () => {
++  const { buildNextAssignments } = await import('../../src/platform/student/nextView/studentNextWork.js');
++  const { dashboard, center: gradeCenterModel, untouched, worked } = await lists();
++  const rowsWith = (waitingAnswers) => buildNextAssignments({ dashboard, gradeCenter: gradeCenterModel, nowValue: WEEK_NOW, periodId: 'all', tab: 'done', waitingAnswers })
++    .tabs.flatMap((tab) => tab.entries);
++  const chipsOf = (rows, entry) => { const row = rows.find((item) => item.assignmentId === entry.assignment.id); return [row.chip.text, row.phoneChip.text]; };
++  assert.deepEqual(chipsOf(rowsWith(undefined), untouched), ['Missing', 'Missing']);
++  const rows = rowsWith({ [untouched.assignment.id]: 3, [worked.assignment.id]: 1 });
++  assert.deepEqual(chipsOf(rows, untouched), ['Waiting for your teacher', 'Waiting for your teacher']);
++  assert.deepEqual(chipsOf(rows, worked), ['Closed', 'Closed']);
++  const seen = [];
++  await mounted('next/StudentNextAssignments', { dashboard, gradeCenter: gradeCenterModel, nowValue: WEEK_NOW, studentId: STUDENT_ID, watchLateAnswers: watchOf({ [untouched.assignment.id]: 3 }, seen) }, async ({ container }) => {
++    assert.deepEqual(seen, [STUDENT_ID]);
++    const done = elements(container).find((element) => element.getAttribute?.('role') === 'tab' && element.textContent.includes('Done'));
++    await React.act(async () => { done[Object.keys(done).find((key) => key.startsWith('__reactProps$'))].onClick({}); });
++    assert.match(holding(container, 'data-next-row', untouched.assignment.id).textContent, /Waiting for your teacher/);
++  });
++});
