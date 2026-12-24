@@ -10,6 +10,8 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 
 | Patch | sha256 | Base | Tree | Verdict |
 | --- | --- | --- | --- | --- |
+| LC-ROW-638-ONE-ROOM-COUNT, one count of the room in both views (Live Challenge lane, at `ec3472c6b`) | `f023c9be478a189d5c7be073a17cd67d1a644996654f42b8d8e33321d95bff7e` | `c8c7f3daa0b0` (a base that is no longer the landing one) | `26c87b8902e7` (matches) | **NOT YET, three things:** (1) it and ROW-459 change the same lines of `LiveClassMonitor.jsx` and `homeModel.js`, and it does not apply on row 459; whichever lands second needs a real join, and the two rules must be made to agree; (2) the first load grows, **student Home +194 bytes, teacher Home +248** (names normalised), which the lane did not state and the owner must say yes to by number; (3) one test, for "all periods together". The fix itself is right and I reproduced the fault. Test names removed: 0 (ninety-second round) |
+| Teacher Home patches 1 to 8 (teacher view lane) | as rounds 88 and 90 | the landing base after set A | as rounds 88 and 90 | **TAKE.** Both conditions are met: the lane's full suite on `115d11c809a5`, 25,351 passed, 0 failed, 2 skipped; and the owner's Q491, yes to patch 01's words as I read them. The run was on the base `c8c7f3daa0b0`; the trees on the later bases differ from it only by other lanes' files |
 | TEST-IN-CLASS-TILES for the base after set A (screens lane, at `1a7954fcc`, `slice-patches/after-set-a/`) | `a2a111385e4ad2d7c67b1f46c2f1369bafc73e083cb0d6a44f451584c3b4aa29` | row 459's tree `88aea8b8f071` | `812617803a5a` (matches) | **TAKE WITH ONE CHANGE:** a test for the edge of its one new rule. In a Test the student who left a lesson reads plain: held, fault red. That the same student stays amber when the class simply has nothing open: held by nothing, fault green in 142 tests and three walks. The new rule is the owner's to see. Test names removed: 0 (ninety-first round) |
 | ROW-459-morning-after-a-lesson for the base after set A | `cdea2a9edf04a469e8f95e5d622e9b7f297a8cebb9202d7401bff3d4fe2c06f3` | "Your school"'s tree `69115526205c` | `88aea8b8f071` (matches) | **TAKE WITH ONE CHANGE:** a test for the order of the two steps in Home. The order is right in both Homes. Reversed in the new Home it is green in 142 tests and three walks. Test names removed: 0 |
 | YOUR-SCHOOL-FIRST-SLICE for the base after set A | `9d0e68d012f7263710e753a72c5167490f2351b5c6232c5d626b02f806a73801` | skill cards' tree `86c0fc7abcb6` | `69115526205c` (matches) | **TAKE, as before.** The join is in test files only and makes the walk stricter: 104 of 104; a revoked account counted is red, 4. Test names removed: 0 |
@@ -6016,6 +6018,97 @@ second cut included.
 
 **Not checked:** builds and bytes on these trees (the lane's table gives them); the walks of the other seven;
 the pages by my own hand; a full suite.
+
+## Ninety-second round, 24 December: LC-ROW-638, one count of the room
+
+Live Challenge lane at `ec3472c6b`. Sha256 `f023c9be478a189d5c7be073a17cd67d1a644996654f42b8d8e33321d95bff7e`
+on `c8c7f3daa0b0` gives `26c87b8902e7003cb5c4b249f3448fe5cd5b31ff`, as stated. Ledger 0, lint 0. One commit,
+no switch. The lane's full suite: 23,250 pass, 0 fail, 2 skipped (its run).
+
+### Read
+
+One rule, `liveRowGroup` in `livePresence.js`, now says where a live row is counted: needs the teacher
+(asked for help, stuck, or an alert, except "not started" in the first five minutes after the bell), not
+started, left the lesson, or working. The new Home's rule is moved there unchanged; the classic Live Class
+now counts by it and is given the bell of the class shown. Its header says the working count, where it said
+how many were online.
+
+### The fault and the fix, in a browser
+
+The lane's "counts" journey on my own harness, CI fonts, 1366 and 390, light and dark:
+
+| Tree | Result |
+| --- | --- |
+| The patch | 4 of 4, twice |
+| The patch's tests with the base's program files | 0 of 4: "the classic view says working 4, needs you 22; the new view working 3, needs you 23" |
+
+### Faults put back
+
+459 platform tests in 35 files that name these functions, clean 459 of 459:
+
+| Fault | Result |
+| --- | --- |
+| A stuck student counts as working again | red, 2 |
+| No grace after the bell | red, 2 |
+| Grace before the bell too | red, 3 |
+| Grace when there is no bell time | red, 3 |
+| One who left the lesson counts as working | red |
+| The classic header says "online" again | red |
+| The classic view is not given the bell | red |
+| Home's count taken from another rule | red |
+| **With "all periods together" chosen, the classic view takes one period's bell** | **green, and green in the journey** |
+
+### Where the lane asked me to press
+
+- An open lesson with no recent activity: still counted as working ("Viewing"), as today. Tried on a small
+  made-up room.
+- A class with no bell time: no grace; the counts are the same at every minute. Held by a test.
+- "All periods together": the code gives no bell, which is right, **but no test holds it** (last row above).
+- The grace runs from the bell to just under five minutes after it; at exactly five minutes and before the
+  bell there is none.
+
+### Three things before it can land
+
+1. **It meets ROW-459 in the same lines.** Both change `LiveClassMonitor.jsx` and the grouping line of
+   `homeModel.js`. On the screens lane's row 459 this patch does not apply; on the tree just before row 459
+   it does. Whichever lands second needs a join by hand, and it is more than lines. Row 459 and Test tiles
+   calm a row by clearing its flags, and by this patch's rule a row with no flags is "working". Their
+   `calmWhenNothingOpen` also sets "need a look" by its own rule and does not set the new working count. Left
+   as they are, the two would bring back two counts for one room. The lanes need to agree the join and the
+   order with the integrator.
+2. **The first load grows.** Against the base, names normalised: sign-in 0, **student Home +194 bytes,
+   teacher Home +248 bytes** (as built -7, +206, +276). Budget within baseline. `livePresence.js` is on every
+   student's page, so the rule placed there is paid for by students. The lane's message does not give the
+   count. It needs the owner's yes by number, or the rule placed where students do not load it.
+3. **One test:** "all periods together" takes no bell.
+
+Its base, `c8c7f3daa0b0`, is also no longer the landing base; it needs a cut for the one that is.
+
+**NOT YET.** The fix is right and the visible change is as the lane lists it, for the owner's yes: in the
+classic Live Class a stuck student counts under "need a look"; "working" leaves out everyone in "need a
+look"; and for five minutes after the bell "not started" is out of "need a look" and out of the Attention
+tab's number, while the tiles still show those students.
+
+**Polish note, one line:** in those five minutes the classic header's two numbers no longer add up to the
+students present (those not started are in neither), and nothing on the line says why.
+
+**Not checked:** the classic page by my own hand; the projector view; other journeys; a full suite of mine.
+
+## Teacher Home patches 1 to 8: TAKE recorded, 24 December
+
+The teacher view lane reports its full suite on `115d11c809a5`: 25,351 passed, 0 failed, 2 skipped; lint 0;
+its browser journeys were still running. The owner's answer on patch 01's words is Q491, read on the spine at
+its head today: the alerts box keeps set A's words and patch 1's line about Weekly Path follows them, which
+is the file I read (`0af60c18b209d77d…`). **Both conditions are met: TAKE for all eight.** Each still needs
+the owner's yes where I named bytes.
+
+## The landing base keeps moving, 24 December
+
+Since the ninetieth round the integrator has stated two more bases after set A: `e583a335b045`, then, with
+#993 in, `62ee00308b54`. Main is now `094994274`, tree `7bbe1e702889` (read here). By the integrator's word
+they differ from `3641bbfb520f` only in one inventory row and test files that none of the cuts I hold
+touches, and the integrator checks that at apply time. I have not rebuilt either, and the trees on this page
+for `3641bbfb520f` are not the trees that will land.
 
 ## A standing step from 23 December: workflow files must parse and keep their jobs
 
