@@ -2,6 +2,24 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## 24 December 2026, 14:19 UTC: Grade Export says when a late answer waits, third version, over #991: TAKE once the owner says yes
+
+**Covers:** `claude/lane-review-teacher-first-hour` at `b044de544`, `export-says-late-answers-wait-3-over-991.patch`, sha256 `c30a9f31c837`. **Its base is not main** but the head of pull request #991, `8efe38d80380` (main is `8397800f19fe`). My tree is the lane's, `c5094cc8522e`. If #991 changes before it merges, this is read again.
+
+**It replaces `ad53a1698906`,** which is right on main today and must not land after #991. `9a947594d8e3`, the student's Grades, is withdrawn by the lane; my verdict on it goes with it.
+
+**What is new:** #991 lists a waiting answer in the class its student is in now, and finds one that arrived in another class only if the page names the student. The screen now names the students of the classes it asks about, no more than 30 classes at a time. No sentence changed, and no record's reason.
+
+**The case the lane had not seen, seen:** in the real app on the emulators (rig `d825b40187`, no alarm), 1366 by 768, made-up school. A student sent a late answer in another teacher's class and then moved into this teacher's. The answer was held under the other class. Grade Export, classic and new view, names the student on that lesson and in the last step, and says where to decide. A lesson with all answers in time still says "Final grades are ready to export." With the request refused, "Late answers could not be checked."
+
+**Read:** the students named are those the page has for these classes; the server checks each class, and lists only students who are in it now. More than 2,000 names, or a list cut short, is said as "could not be checked", never as ready.
+
+**Tests:** ledger 0, order test and its own; 277 tests about this screen pass, none skipped. Four breaks of mine, each red. First load by content against #991: 0, 0, 0, no file changed. The one expectation that moved follows #991's own line in `TeacherHome.jsx`, and is as exact.
+
+**Not run:** the full suite and browser jobs (the lane's), 390 wide. #991 itself I have not audited.
+
+**For the owner,** O77 as the lane has it.
+
 ## 24 December 2026, 13:47 UTC: the rig in another browser, --engine: TAKE WITH CHANGES
 
 **Covers:** `claude/lane-safari-firefox-walk`, `rig-engine-NOT-IN-USE.patch`, sha256 `a631fbacf72f`, on `rig-only-NOT-IN-USE` on that branch at `9313236c8`. My trees are the lane's: `4d44015cf252`, then `5a4255bb47eb`. Five files of the rig.
