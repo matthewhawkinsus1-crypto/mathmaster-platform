@@ -50,7 +50,9 @@ First load for file 16, against file 15: no change as written on any page.
 
 ## The audit
 
-Audit nine, 24 December: **take** files 13 and 16; **take** file 15 (`studentShellLargeText.mjs` passed there, on the tree after file 16). All of them also wait for a full run with 0 failures: files 13 and 15 have theirs, and so has file 16; the run with 17 to 19 in is to come. **Take** files 17 and 19. **Take** file 18 at its second cut. File 20 is with them.
+Audit nine, 24 December: **take** files 13 and 16; **take** file 15 (`studentShellLargeText.mjs` passed there, on the tree after file 16). All of them also wait for a full run with 0 failures: files 13 and 15 have theirs, and so has file 16; the run with 17 to 19 in is to come. **Take** files 17 and 19. **Take** file 18 at its second cut. **Take** file 20, with the owner's yes; nothing owed.
+
+**Raised on file 20, for a later cut:** no check goes red if the scroll listener is taken out; if the text grows with nothing else on the page changing, the button lies on Submit until the next scroll or resize; with the keypad open on a phone on its side, it lies partly on the control that opens Work View.
 
 **How it lands (the lead, 24 December):** the files go in as **one pull request** after the twelve, cut on the main of the day, with a ledger-only commit at the end. **File 18 is in** (Q430). **File 20 stays out until the owner answers it.** The set with 13 and 15 to 19 ends at tree `48d89e105e524eea5c8f4df6ac682583a741b7e3`.
 
