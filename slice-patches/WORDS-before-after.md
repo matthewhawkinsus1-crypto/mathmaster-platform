@@ -83,7 +83,7 @@ The same label is on every teacher screen that shows a student's level, so all o
 
 ## J. Secure Exams, a Test, the checks above its students (row 147)
 
-**HELD, 24 December, 01:33 UTC.** Audit three: nine of these ten check lines say more than their check tests. The words to be asked for are in the entry of 01:40 UTC on `docs/handoffs/lanes/polish-fixes-teacher-data.md`. Do not land this cut.
+**Answered, Q389, and cut again on 24 December, 03:25 UTC:** `e139bd15dec2` on main `60a4f37aa616`. The table below is the withdrawn cut's; the words that land are in the patch's note, `docs/plans/switch-ledger/notes/test-checks-words.md`.
 
 | Today | Proposed |
 | --- | --- |

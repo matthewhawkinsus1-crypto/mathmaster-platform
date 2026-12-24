@@ -2,6 +2,25 @@
 
 Newest first.
 
+## 2026-12-24, 03:25 UTC: row 147 is cut again with the owner's ten sentences (Q389)
+
+**Order, lanes lead, 03:08 UTC, in short:** the owner said yes, Q389, `owner-decisions.md` on `claude/district-platform-phase2`: "the ten truer readiness sentences of row 147, on both screens; they need a server release." Cut it on main `60a4f37aa616` with audit three's ten exactly; do not put in the four headings of the second screen or "question pattern" unless the yes names them; name the server files; say what clashes with #960; to audit three line by line, with the ledger test; then suites, both views and the READY row. Q390 (#928 may merge) and Q398 (#954) bear on the landing set.
+
+| | |
+| --- | --- |
+| `TEST-CHECKS-WORDS` | `e139bd15dec2fab2037431d97911a580f9d15fa2a06f9d4527ee7d8eac90fb9a` (was `158bf53753b9`) |
+| Base and tree | main `60a4f37aa616` alone, tree `48274643bc43825d619806c731104265a7859de5` |
+| Ledger, and its test | 0; 14 of 14 |
+| Every platform test that names a Test Cycle or either screen | 2,961 of 2,961 |
+
+- **The yes names the ten sentences only.** The record says neither the four headings nor "question pattern", so neither is in. The lead's own list for the owner (O28) had both; that is not his answer.
+- **Main's edited tests, named:** `secureRichToolPreflight`, `testCycleAuthoringPreflight`, `testCycleTeacherActionsPanel` (main's own copies on this patch: 1 red in each, the edited words) and `tests/integration/testCycleRichToolCertification.test.mjs:202` (emulator, to run).
+- **New test:** made-up plans with one fault each; only the line that names the fault is crossed, and no line may be one that cannot be crossed. Tried red: a check made always true (lines 1, 3, 9), a line that tests nothing put back, an old claim put back, the old heading put back.
+- **Server:** one file, `functions/shared/testCyclePreflight.mjs`; the seven functions are named in the note. The ten lines reach a teacher only with a server release.
+- **Clashes, tried on main `60a4f37aa616` against every open pull request:** #960 in `TestCycleControls.jsx`, the heading's line, and its ledger record; #954 in one ledger record. It also meets the landing set in that line (`TEST-CHECKS-FOLD`). The second to land is cut again.
+- **To know, not this patch's:** with one question line 10 reads "All 1 question can be shown with the tools they need". Main has the same slip.
+- **Queued:** both views, first load, plain checks, platform suite, 38 emulator suites on this tree; then the browser jobs that open the landing set's screens, on the set, and those that open a Test's, on this.
+
 ## 2026-12-24, 02:55 UTC: the ledger test on every form cut again today: green
 
 **Order, lanes lead, 02:50 UTC, in short:** a record joined out of key order passes `ledger:switches` and fails `tests/platform/switchLedger.test.mjs`; run that test now on every second form cut on `498674247c56` or `60a4f37aa616`.

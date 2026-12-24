@@ -1,23 +1,24 @@
-From 4ffdf86c2da7917a58c4716f25c90c23a1f4e2e9 Mon Sep 17 00:00:00 2001
+From d705445b0301867f5e6f4871dc49e8695d6c226a Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 23:17:14 +0000
-Subject: [PATCH 1/2] A Test's checks are in a teacher's words
+Subject: [PATCH 1/2] A Test's checks say what they test, in a teacher's words
 
-Words only. It waits for the owner's yes.
+The owner's yes: Q389. Two lines that tested nothing are taken out. The lines come from the
+server, so they need a server release.
 
 Claude-Session: https://claude.ai/code/session_01L3q7PPhQxCjQrp9ZKtRvn4
 ---
  .../secure-rich-question-runtime.md           |  2 +-
- .../switch-ledger/notes/test-checks-words.md  | 25 ++++++
- functions/shared/testCyclePreflight.mjs       | 22 ++---
+ .../switch-ledger/notes/test-checks-words.md  | 30 ++++++++
+ functions/shared/testCyclePreflight.mjs       | 21 +++---
  src/components/teacher/TestCycleControls.jsx  |  2 +-
  src/platform/teacher/testCycleCallErrors.js   |  4 +-
  .../testCycleRichToolCertification.test.mjs   |  2 +-
  .../platform/secureRichToolPreflight.test.mjs |  3 +-
- tests/platform/testChecksWords.test.mjs       | 90 +++++++++++++++++++
+ tests/platform/testChecksWords.test.mjs       | 74 +++++++++++++++++++
  .../testCycleAuthoringPreflight.test.mjs      |  3 +-
  .../testCycleTeacherActionsPanel.test.mjs     |  6 +-
- 10 files changed, 139 insertions(+), 20 deletions(-)
+ 10 files changed, 127 insertions(+), 20 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/test-checks-words.md
  create mode 100644 tests/platform/testChecksWords.test.mjs
 
@@ -36,42 +37,49 @@ index ab7c05f83..3a1e1a3f7 100644
  - warnings: a target whose families mix tools (set the target's tool to make it
 diff --git a/docs/plans/switch-ledger/notes/test-checks-words.md b/docs/plans/switch-ledger/notes/test-checks-words.md
 new file mode 100644
-index 000000000..338b59b4a
+index 000000000..48fff06c7
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/test-checks-words.md
-@@ -0,0 +1,25 @@
-+# A Test's checks are in a teacher's words (lane: polish fixes, teacher data)
+@@ -0,0 +1,30 @@
++# A Test's checks say what they test, in a teacher's words (lane: polish fixes, teacher data; row 147)
 +
-+Box **a**, a visible change of words with no switch. **It waits for the owner's yes**, by number, to merge.
++Box **a**, a visible change of words with no switch. **The owner said yes:** Q389, 24 December 2026, "the ten truer readiness sentences of row 147, on both screens; they need a server release" (`docs/commercial/owner-decisions.md`). The sentences are audit three's, each no more than its check tests.
 +
-+**Where:** Secure Exams, a Test, the checks above its students.
++**Where:** two screens draw the same lines. Secure Exams, a Test, the checks above its students (`TestCycleControls.jsx`); and the lesson's own check before publishing (`LessonPreflightModal.jsx`). The same in the classic and the new teacher view.
 +
-+| Today | Proposed |
-+| --- | --- |
-+| … is not available: this Test Cycle cannot be assigned securely yet. Fix what is listed under "Cannot be assigned securely yet" on this Test | … is not available: this Test is not ready to assign yet. Fix what is listed under "Not ready to assign yet" on this Test |
-+| Cannot be assigned securely yet / Secure preflight passed | Not ready to assign yet / Ready to assign |
-+| Secure Test can issue equivalent questions for every target | There are enough equal questions for the Test |
-+| Test: configured or secure reference resolved | The Test is set up |
-+| Review: configured | The Review is set up |
-+| Corrections: policy-driven | Corrections are set up |
-+| Retest: policy-driven secure phase | The Retest is set up |
-+| Retest has parallel coverage for every target | There are enough equal questions for a Retest |
-+| Every declared family can be privately graded on the server | Every question can be graded without showing its answer |
-+| No secure stage is authored as client-visible content | Students cannot see Test questions before the Test |
-+| No secure answer key is serialized to student clients | No Test answers are sent to a student's device |
-+| All 12 secure questions can render using their required MathMaster tools | All 12 questions can be shown with the tools they need |
-+| Every secure question can render using its required MathMaster tool | Every question can be shown with the tool it needs |
++| # | Today | New |
++| --- | --- | --- |
++| 1 | Secure Test can issue equivalent questions for every target | Each part of the Test has enough kinds of question |
++| 2 | Test: configured or secure reference resolved | The Test's plan was found |
++| 3 | Review: configured | This lesson has a Review section |
++| 4 | Corrections: policy-driven | taken out: always ticked, it tested nothing |
++| 5 | Retest: policy-driven secure phase | taken out: the same |
++| 6 | Retest has parallel coverage for every target | Each part has a spare kind of question, or one that makes new versions |
++| 7 | Every declared family can be privately graded on the server | MathMaster can grade every kind of question in the Test's plan |
++| 8 | No secure stage is authored as client-visible content | No section of this lesson is marked Test, Retest or Quiz |
++| 9 | No secure answer key is serialized to student clients | No answer field was found in the Test's plan |
++| 10 | All 12 secure questions can render using their required MathMaster tools; or: Every secure question can render using its required MathMaster tool | All 12 questions can be shown with the tools they need; or: Every question can be shown with the tool it needs |
++| Heading, first screen | Cannot be assigned securely yet / Secure preflight passed | Not ready to assign yet / Ready to assign |
++| Message when a button is refused | … is not available: this Test Cycle cannot be assigned securely yet. Fix what is listed under "Cannot be assigned securely yet" on this Test … | … is not available: this Test is not ready to assign yet. Fix what is listed under "Not ready to assign yet" on this Test … |
 +
-+Nothing but the words on the screen changes. Held by `tests/platform/testChecksWords.test.mjs`.
++**Not changed, because the yes does not name them:** the second screen's headings ("Test Cycle server preflight passed", "Test Cycle cannot be published", "Resolving secure Test…") and "Not available until this Test passes the secure preflight above."
 +
-+Four of main's tests compare these words, and each now expects the new ones, as exactly: `secureRichToolPreflight`, `testCycleAuthoringPreflight` and `testCycleTeacherActionsPanel` under `tests/platform`, and `tests/integration/testCycleRichToolCertification.test.mjs:202`, which runs in `npm run test:challenge-finish` against the emulator. `docs/architecture/secure-rich-question-runtime.md` quotes the same sentence and is changed with it.
++**What is checked does not change,** nor what blocks a Test, nor any error or warning. Lines 4 and 5 could not be crossed, and nothing reads them.
++
++**The ten lines come from the server, so a teacher sees them only after a server release.** One server file changes, `functions/shared/testCyclePreflight.mjs`. The functions that send the lines: `preflightTestCycleAssignment`, `preflightTestCycleCandidate`, `assignTestCycleSessions`, `attachTestCycleContract`, `runTestCycleBulkAction`, `publishAssignmentToClassrooms`, `publishAssignmentToClassroom`. The heading and the message are in the app: with the app released first, the new heading stands over the old lines until the server is.
++
++Held by `tests/platform/testChecksWords.test.mjs`: made-up plans, each with one fault, and the one line that names the fault is the one crossed.
++
++Four of main's tests compare these words, and each expects the new ones, as exactly: `secureRichToolPreflight`, `testCycleAuthoringPreflight` and `testCycleTeacherActionsPanel` under `tests/platform`, and `tests/integration/testCycleRichToolCertification.test.mjs:202`, which runs in `npm run test:challenge-finish` against the emulator. `docs/architecture/secure-rich-question-runtime.md` quotes line 10 and changes with it.
 diff --git a/functions/shared/testCyclePreflight.mjs b/functions/shared/testCyclePreflight.mjs
-index bda2daebb..4aa82165d 100644
+index bda2daebb..c86984adb 100644
 --- a/functions/shared/testCyclePreflight.mjs
 +++ b/functions/shared/testCyclePreflight.mjs
-@@ -432,20 +432,20 @@ export const preflightTestCycle = ({
+@@ -431,21 +431,20 @@ export const preflightTestCycle = ({
+     errors,
      warnings,
      blocked: errors.length > 0,
++    // Each sentence says what its check tests and no more (tests/platform/testChecksWords.test.mjs).
      checks: [
 -      { id: 'secureTestCoverage', label: 'Secure Test can issue equivalent questions for every target', passed: coverage.every((entry) => entry.sufficientForTest) },
 -      { id: 'testPhaseResolvable', label: 'Test: configured or secure reference resolved', passed: contract.testResolvable },
@@ -82,15 +90,13 @@ index bda2daebb..4aa82165d 100644
 -      { id: 'privateGrading', label: 'Every declared family can be privately graded on the server', passed: declaredFamilyIds.every((familyId) => issuability[familyId]?.issuable === true) },
 -      { id: 'stageIsolation', label: 'No secure stage is authored as client-visible content', passed: !sections.some((section) => TEST_CYCLE_FORBIDDEN_ROLES.includes(clean(section?.role).toLowerCase())) },
 -      { id: 'noSerializedAnswerKeys', label: 'No secure answer key is serialized to student clients', passed: leaks.length === 0 },
-+      { id: 'secureTestCoverage', label: 'There are enough equal questions for the Test', passed: coverage.every((entry) => entry.sufficientForTest) },
-+      { id: 'testPhaseResolvable', label: 'The Test is set up', passed: contract.testResolvable },
-+      { id: 'reviewConfigured', label: 'The Review is set up', passed: contract.phases.review.configured },
-+      { id: 'correctionsConfigured', label: 'Corrections are set up', passed: contract.phases.corrections.configured },
-+      { id: 'retestConfigured', label: 'The Retest is set up', passed: contract.phases.retest.configured },
-+      { id: 'retestParallelCoverage', label: 'There are enough equal questions for a Retest', passed: coverage.every((entry) => entry.sufficientForRetest) },
-+      { id: 'privateGrading', label: 'Every question can be graded without showing its answer', passed: declaredFamilyIds.every((familyId) => issuability[familyId]?.issuable === true) },
-+      { id: 'stageIsolation', label: 'Students cannot see Test questions before the Test', passed: !sections.some((section) => TEST_CYCLE_FORBIDDEN_ROLES.includes(clean(section?.role).toLowerCase())) },
-+      { id: 'noSerializedAnswerKeys', label: 'No Test answers are sent to a student\'s device', passed: leaks.length === 0 },
++      { id: 'secureTestCoverage', label: 'Each part of the Test has enough kinds of question', passed: coverage.every((entry) => entry.sufficientForTest) },
++      { id: 'testPhaseResolvable', label: 'The Test\'s plan was found', passed: contract.testResolvable },
++      { id: 'reviewConfigured', label: 'This lesson has a Review section', passed: contract.phases.review.configured },
++      { id: 'retestParallelCoverage', label: 'Each part has a spare kind of question, or one that makes new versions', passed: coverage.every((entry) => entry.sufficientForRetest) },
++      { id: 'privateGrading', label: 'MathMaster can grade every kind of question in the Test\'s plan', passed: declaredFamilyIds.every((familyId) => issuability[familyId]?.issuable === true) },
++      { id: 'stageIsolation', label: 'No section of this lesson is marked Test, Retest or Quiz', passed: !sections.some((section) => TEST_CYCLE_FORBIDDEN_ROLES.includes(clean(section?.role).toLowerCase())) },
++      { id: 'noSerializedAnswerKeys', label: 'No answer field was found in the Test\'s plan', passed: leaks.length === 0 },
        {
          id: 'secureRendering',
          label: secureRenderingPassed
@@ -143,7 +149,7 @@ index d11f63f32..0b711933d 100644
    preflight.secureRendering.forEach((entry) => {
      assert.deepEqual(entry.modes, { secureTest: true, secureRetest: true, corrections: true }, entry.targetId);
 diff --git a/tests/platform/secureRichToolPreflight.test.mjs b/tests/platform/secureRichToolPreflight.test.mjs
-index 6a48dfa4b..8c0c5663d 100644
+index 6a48dfa4b..973e2fed8 100644
 --- a/tests/platform/secureRichToolPreflight.test.mjs
 +++ b/tests/platform/secureRichToolPreflight.test.mjs
 @@ -48,7 +48,8 @@ test('all secure questions renderable: the check passes and says how many', () =
@@ -151,109 +157,93 @@ index 6a48dfa4b..8c0c5663d 100644
    const check = result.checks.find((entry) => entry.id === 'secureRendering');
    assert.equal(check.passed, true);
 -  assert.equal(check.label, 'All 2 secure questions can render using their required MathMaster tools');
-+  // Words for the owner's yes (notes/test-checks-words.md); what is checked is the same.
++  // The owner's words, Q389 (notes/test-checks-words.md); what is checked is the same.
 +  assert.equal(check.label, 'All 2 questions can be shown with the tools they need');
    assert.equal(result.blocked, false, result.errors.join('\n'));
  });
  
 diff --git a/tests/platform/testChecksWords.test.mjs b/tests/platform/testChecksWords.test.mjs
 new file mode 100644
-index 000000000..742a5ee29
+index 000000000..76812d4ee
 --- /dev/null
 +++ b/tests/platform/testChecksWords.test.mjs
-@@ -0,0 +1,90 @@
-+// A TEST'S CHECKS ARE IN A TEACHER'S WORDS.
+@@ -0,0 +1,74 @@
++// A TEST'S CHECKS ARE IN A TEACHER'S WORDS, AND EACH SAYS WHAT IT TESTS AND NO MORE.
 +//
-+// The words on the screen, as the code writes them (comments left out). The old ones are gone from the same places.
++// The check is run on made-up plans. Each plan breaks one thing, and the one sentence that names that thing is
++// the one that is crossed. A sentence that is ticked whatever the plan holds would tell a teacher nothing.
 +import test from 'node:test';
 +import assert from 'node:assert/strict';
 +import { readFileSync } from 'node:fs';
++import { preflightTestCycle } from '../../functions/shared/testCyclePreflight.mjs';
 +import { executableSource } from './helpers/sourceContract.mjs';
 +
-+const WORDS = [
-+  [
-+    "src/components/teacher/TestCycleControls.jsx",
-+    "'Cannot be assigned securely yet' : 'Secure preflight passed'",
-+    "'Not ready to assign yet' : 'Ready to assign'"
-+  ],
-+  [
-+    "src/platform/teacher/testCycleCallErrors.js",
-+    "this Test Cycle cannot be assigned securely yet. `\n      + 'Fix what is listed under \"Cannot be assigned securely yet\" on this Test",
-+    "this Test is not ready to assign yet. `\n      + 'Fix what is listed under \"Not ready to assign yet\" on this Test"
-+  ],
-+  [
-+    "functions/shared/testCyclePreflight.mjs",
-+    "'Secure Test can issue equivalent questions for every target'",
-+    "'There are enough equal questions for the Test'"
-+  ],
-+  [
-+    "functions/shared/testCyclePreflight.mjs",
-+    "'Test: configured or secure reference resolved'",
-+    "'The Test is set up'"
-+  ],
-+  [
-+    "functions/shared/testCyclePreflight.mjs",
-+    "'Review: configured'",
-+    "'The Review is set up'"
-+  ],
-+  [
-+    "functions/shared/testCyclePreflight.mjs",
-+    "'Corrections: policy-driven'",
-+    "'Corrections are set up'"
-+  ],
-+  [
-+    "functions/shared/testCyclePreflight.mjs",
-+    "'Retest: policy-driven secure phase'",
-+    "'The Retest is set up'"
-+  ],
-+  [
-+    "functions/shared/testCyclePreflight.mjs",
-+    "'Retest has parallel coverage for every target'",
-+    "'There are enough equal questions for a Retest'"
-+  ],
-+  [
-+    "functions/shared/testCyclePreflight.mjs",
-+    "'Every declared family can be privately graded on the server'",
-+    "'Every question can be graded without showing its answer'"
-+  ],
-+  [
-+    "functions/shared/testCyclePreflight.mjs",
-+    "'No secure stage is authored as client-visible content'",
-+    "'Students cannot see Test questions before the Test'"
-+  ],
-+  [
-+    "functions/shared/testCyclePreflight.mjs",
-+    "'No secure answer key is serialized to student clients'",
-+    "'No Test answers are sent to a student\\'s device'"
-+  ],
-+  [
-+    "functions/shared/testCyclePreflight.mjs",
-+    "`All ${secureQuestionCount} secure question${secureQuestionCount === 1 ? '' : 's'} can render using their required MathMaster tools`",
-+    "`All ${secureQuestionCount} question${secureQuestionCount === 1 ? '' : 's'} can be shown with the tools they need`"
-+  ],
-+  [
-+    "functions/shared/testCyclePreflight.mjs",
-+    "'Every secure question can render using its required MathMaster tool'",
-+    "'Every question can be shown with the tool it needs'"
-+  ]
-+];
-+const squash = (text) => text.replace(/\s+/g, ' ');
++const read = (file) => executableSource(readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8'));
 +
-+for (const [file, before, now] of WORDS) {
-+  test(`${file}: ${squash(now).slice(0, 90)}`, () => {
-+    const source = squash(executableSource(readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8')));
-+    assert.ok(source.includes(squash(now)), 'the new words are where the screen draws them');
-+    assert.ok(!source.includes(squash(before)), 'and the old ones are not');
-+  });
-+}
++const generator = { parameters: { a: { type: 'int', min: 1, max: 9 } } };
++const typed = (id, extra = {}) => ({ id, active: true, validated: true, generator, prompt: 'Compute {{a}}.', responseFields: [{ id: 'answer', expected: '{{a}}' }], ...extra });
++const once = (id) => ({ ...typed(id), generator: undefined, prompt: 'Compute 2.' });
++const part = (extra = {}) => ({ targetId: 'A.3C', alignmentKey: 'texas:A.3C', questionCount: 1, anchor: true, familyIds: ['f1', 'f2'], ...extra });
 +
-+test('the message that sends a teacher to the checks names them as the screen does', () => {
-+  const read = (file) => executableSource(readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8'));
-+  const heading = read('src/components/teacher/TestCycleControls.jsx').match(/\{blocked \? '([A-Z][^']+)' : '[A-Z]/)[1];
-+  assert.ok(read('src/platform/teacher/testCycleCallErrors.js').includes(`under "${heading}" on this Test`), heading);
++const checksOf = ({ targets = [part()], families = [typed('f1'), typed('f2')], sections = [{ id: 'r', role: 'review' }], graded = () => true, blueprint: more = {} } = {}) => {
++  const blueprint = { blueprintId: 'bp', title: 'Unit Test', calculatorMode: 'questionSpecific', targets, ...more };
++  return preflightTestCycle({
++    assignment: { assessmentPolicy: { mode: 'testCycle' }, testBlueprint: blueprint, sections },
++    blueprint,
++    families,
++    familyIssuability: Object.fromEntries(families.map(({ id }) => [id, { issuable: graded(id), reason: graded(id) ? null : 'no_gradable_definition' }])),
++  }).checks;
++};
++const crossed = (plan) => checksOf(plan).filter((check) => !check.passed).map((check) => check.label);
++
++const ENOUGH = 'Each part of the Test has enough kinds of question';
++const FOUND = 'The Test\'s plan was found';
++const REVIEW = 'This lesson has a Review section';
++const SPARE = 'Each part has a spare kind of question, or one that makes new versions';
++const GRADED = 'MathMaster can grade every kind of question in the Test\'s plan';
++const MARKED = 'No section of this lesson is marked Test, Retest or Quiz';
++const ANSWERS = 'No answer field was found in the Test\'s plan';
++const SHOWN = 'Every question can be shown with the tool it needs';
++
++test('a Test with nothing wrong shows these eight lines, in this order, each ticked', () => {
++  const checks = checksOf();
++  assert.deepEqual(checks.map((check) => check.label), [ENOUGH, FOUND, REVIEW, SPARE, GRADED, MARKED, ANSWERS, 'All 1 question can be shown with the tools they need']);
++  assert.ok(checks.every((check) => check.passed));
++});
++
++test('each line is crossed by the thing it names, and by nothing else', () => {
++  assert.deepEqual(crossed({ targets: [part({ questionCount: 3 })] }), [ENOUGH], 'three questions, two kinds that make new versions');
++  assert.deepEqual(crossed({ sections: [{ id: 'p', role: 'practice' }] }), [REVIEW]);
++  assert.deepEqual(crossed({ targets: [part({ questionCount: 2 })], families: [once('f1'), once('f2')] }), [SPARE], 'two questions, two kinds, none to spare and none that makes new versions');
++  assert.deepEqual(crossed({ graded: (id) => id !== 'f2' }), [GRADED]);
++  for (const role of ['test', 'retest', 'quiz']) {
++    assert.deepEqual(crossed({ sections: [{ id: 'r', role: 'review' }, { id: 's', role }] }), [MARKED], role);
++  }
++  assert.deepEqual(crossed({ blueprint: { notes: { answerKey: 'x' } } }), [ANSWERS]);
++  assert.deepEqual(crossed({ targets: [part({ toolId: 'graphing2' })] }), [SHOWN], 'the part asks for a tool its kinds do not use');
++  assert.ok(crossed({ targets: [] }).includes(FOUND), 'no plan');
++});
++
++test('every line can be crossed: none is ticked whatever the Test holds', () => {
++  const plans = [{ targets: [part({ questionCount: 3 })] }, { sections: [] }, { targets: [part({ questionCount: 2 })], families: [once('f1'), once('f2')] }, { graded: () => false },
++    { sections: [{ id: 's', role: 'test' }] }, { blueprint: { notes: { answerKey: 'x' } } }, { targets: [part({ toolId: 'graphing2' })] }, { targets: [] }];
++  const everCrossed = new Set(plans.flatMap((plan) => checksOf(plan).filter((check) => !check.passed).map((check) => check.id)));
++  assert.deepEqual(checksOf().map((check) => check.id).filter((id) => !everCrossed.has(id)), []);
++});
++
++test('both screens draw the lines as the server sends them', () => {
++  assert.match(read('src/components/teacher/TestCycleControls.jsx'), /\(preflight\.checks \|\| \[\]\)\.map\(\(check\) => \([\s\S]{0,260}\{check\.label\}/);
++  assert.match(read('src/components/teacher/LessonPreflightModal.jsx'), /\(serverCyclePreflight\.checks \|\| \[\]\)\.map\(\(check\) => <div key=\{check\.id\}>[^<]*\{check\.label\}<\/div>\)/);
++});
++
++test('the heading on a Test, and the message that sends a teacher to it, say the same', () => {
++  const heading = read('src/components/teacher/TestCycleControls.jsx').match(/\{blocked \? '([A-Z][^']+)' : '([A-Z][^']+)'\}/);
++  assert.deepEqual(heading?.slice(1), ['Not ready to assign yet', 'Ready to assign']);
++  const message = read('src/platform/teacher/testCycleCallErrors.js');
++  assert.ok(message.includes('this Test is not ready to assign yet. ') && message.includes(`under "${heading[1]}" on this Test`));
 +});
 diff --git a/tests/platform/testCycleAuthoringPreflight.test.mjs b/tests/platform/testCycleAuthoringPreflight.test.mjs
-index c6b42b5d6..662bc8bb1 100644
+index c6b42b5d6..694b5b634 100644
 --- a/tests/platform/testCycleAuthoringPreflight.test.mjs
 +++ b/tests/platform/testCycleAuthoringPreflight.test.mjs
 @@ -357,5 +357,6 @@ test('the teacher screen offers the class-wide action and the override controls'
@@ -261,11 +251,11 @@ index c6b42b5d6..662bc8bb1 100644
    assertCapability(controls, [/teacherActionsForRow\(row\)/, /teacherActionsForRow\(row, \{ external \}\)/], 'the panel must offer the row-appropriate controls.');
    // Preflight is shown before the assign button, not after a failed attempt.
 -  assert.match(controls, /Cannot be assigned securely yet/);
-+  // Words for the owner's yes (notes/test-checks-words.md); what is checked is the same.
++  // The owner's words, Q389 (notes/test-checks-words.md); what is checked is the same.
 +  assert.match(controls, /Not ready to assign yet/);
  });
 diff --git a/tests/platform/testCycleTeacherActionsPanel.test.mjs b/tests/platform/testCycleTeacherActionsPanel.test.mjs
-index bff0d410c..ddd42773c 100644
+index bff0d410c..d39ad9ab2 100644
 --- a/tests/platform/testCycleTeacherActionsPanel.test.mjs
 +++ b/tests/platform/testCycleTeacherActionsPanel.test.mjs
 @@ -70,8 +70,10 @@ test('a Test Cycle that is not ready is explained to the teacher, not in the wor
@@ -274,9 +264,9 @@ index bff0d410c..ddd42773c 100644
      assert.doesNotMatch(text, /Your teacher has been notified/, 'the teacher is the one reading this');
 -    assert.match(text, /^Waive Review is not available: this Test Cycle cannot be assigned securely yet\./);
 -    assert.match(text, /Fix what is listed under "Cannot be assigned securely yet"/);
-+    // Words for the owner's yes (notes/test-checks-words.md); what is checked is the same.
++    // The owner's words, Q389 (notes/test-checks-words.md); what is checked is the same.
 +    assert.match(text, /^Waive Review is not available: this Test is not ready to assign yet\./);
-+    // Words for the owner's yes (notes/test-checks-words.md); what is checked is the same.
++    // The owner's words, Q389 (notes/test-checks-words.md); what is checked is the same.
 +    assert.match(text, /Fix what is listed under "Not ready to assign yet"/);
      assert.match(text, /Nothing was changed\./);
    }
@@ -285,48 +275,49 @@ index bff0d410c..ddd42773c 100644
 2.43.0
 
 
-From 3fb78ebf49be0bd9176cbc6ba0fa95ec02623c9c Mon Sep 17 00:00:00 2001
+From c8978fb580a8e5b4dc57a3607738c5f75c44649d Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 20:01:22 +0000
-Subject: [PATCH 2/2] Ledger: A Test's checks are in a teacher's words
+Date: Thu, 24 Dec 2026 03:09:09 +0000
+Subject: [PATCH 2/2] Ledger: A Test's checks say what they test
 
 Claude-Session: https://claude.ai/code/session_01L3q7PPhQxCjQrp9ZKtRvn4
 ---
- .../functions/shared/testCyclePreflight.mjs.json              | 4 ++++
- .../src/components/teacher/TestCycleControls.jsx.json         | 3 +++
- .../src/platform/teacher/testCycleCallErrors.js.json          | 3 +++
- 3 files changed, 10 insertions(+)
+ .../functions/shared/testCyclePreflight.mjs.json             | 5 +++++
+ .../src/components/teacher/TestCycleControls.jsx.json        | 3 +++
+ .../src/platform/teacher/testCycleCallErrors.js.json         | 3 +++
+ 3 files changed, 11 insertions(+)
  create mode 100644 docs/plans/switch-ledger/functions/shared/testCyclePreflight.mjs.json
  create mode 100644 docs/plans/switch-ledger/src/components/teacher/TestCycleControls.jsx.json
  create mode 100644 docs/plans/switch-ledger/src/platform/teacher/testCycleCallErrors.js.json
 
 diff --git a/docs/plans/switch-ledger/functions/shared/testCyclePreflight.mjs.json b/docs/plans/switch-ledger/functions/shared/testCyclePreflight.mjs.json
 new file mode 100644
-index 000000000..8858931a5
+index 000000000..f6115d5d3
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/shared/testCyclePreflight.mjs.json
-@@ -0,0 +1,4 @@
+@@ -0,0 +1,5 @@
 +[
-+{"key":"0427f1c781822802","at":"+435,9","box":"a","what":"A Test's checks are in a teacher's words, words for the owner's yes (notes/test-checks-words.md)"},
-+{"key":"b689f6d87b675b14","at":"+447,2","box":"a","what":"A Test's checks are in a teacher's words, words for the owner's yes (notes/test-checks-words.md)"}
++{"key":"6012bbc19be43fb2","at":"+434","box":"a","what":"A Test's checks say what they test, in a teacher's words, the owner's yes Q389 (notes/test-checks-words.md)"},
++{"key":"868080b888fb6c16","at":"+436,7","box":"a","what":"A Test's checks say what they test, in a teacher's words, the owner's yes Q389 (notes/test-checks-words.md)"},
++{"key":"b689f6d87b675b14","at":"+446,2","box":"a","what":"A Test's checks say what they test, in a teacher's words, the owner's yes Q389 (notes/test-checks-words.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/TestCycleControls.jsx.json b/docs/plans/switch-ledger/src/components/teacher/TestCycleControls.jsx.json
 new file mode 100644
-index 000000000..5689a7df5
+index 000000000..e9d0c4d71
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/teacher/TestCycleControls.jsx.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"bb0adad4e10b6c28","at":"+538","box":"a","what":"A Test's checks are in a teacher's words, words for the owner's yes (notes/test-checks-words.md)"}
++{"key":"bb0adad4e10b6c28","at":"+538","box":"a","what":"A Test's checks say what they test, in a teacher's words, the owner's yes Q389 (notes/test-checks-words.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/teacher/testCycleCallErrors.js.json b/docs/plans/switch-ledger/src/platform/teacher/testCycleCallErrors.js.json
 new file mode 100644
-index 000000000..f91f6205b
+index 000000000..a53fffa96
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/teacher/testCycleCallErrors.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"b6039e3ca14754a3","at":"+44,2","box":"a","what":"A Test's checks are in a teacher's words, words for the owner's yes (notes/test-checks-words.md)"}
++{"key":"b6039e3ca14754a3","at":"+44,2","box":"a","what":"A Test's checks say what they test, in a teacher's words, the owner's yes Q389 (notes/test-checks-words.md)"}
 +]
 -- 
 2.43.0
