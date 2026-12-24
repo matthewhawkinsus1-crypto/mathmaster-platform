@@ -4,6 +4,7 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
+| Everything standing, tried on the newest main `8397800f19fe` (#988) | **New cuts needed:** LIVE-CHALLENGE-LEVEL (records only) and REPORT-SAVED-PATH-SETTINGS (one test file), and one of the repair pair as before. All others apply with the same hash |
 | CONTACT-FORM-KEEPS-THE-NEXT-WORDS, second cut `46450bfe11c0…`, on SAVE-CONTACT-ONCE, `45f9341d7e24` | **CONFIRMED: TAKE**, once the lane's platform suite and CI's browser jobs are in, after SAVE-CONTACT-ONCE has merged. The only cut to use |
 | NUMBER-BOX-KEEPS-TYPED-WORDS `6c08c163a3b5…`, on `45f9341d7e24` | **The change audit three asked for is in: TAKE**, once the owner says yes. Audit three had already said so of this same file |
 | SOLVED-BOARD-WORDS-AFTER-LETTER-ALONE `7dd52be29e40…`, on LETTER-ALONE-FINISHES `7dcef7d59c60`, `45f9341d7e24` | **CONFIRMED**, records only; the pair still waits for the owner's yes to the wider rule. Replaces `6cda862d4f9a` |
@@ -146,6 +147,36 @@ Seen in local builds with made-up data, at 1366x768, drawn in Inter. Newest firs
 | The same screen, after one scroll | Slices of the page show between the top bar, the question bar and the pinned task: half of "Transformations Lab" and half of the "Open Work View" button | yes | student | not known | the same |
 | Transformations Lab after a wrong Submit (one-question test page, not the app) | Two messages under each other say the same thing: "Not yet", then "Not quite" in a red box | no | student | `src/tools/transformations/TransformationsLab.jsx`, `feedbackBlock`; the red box's file is not known | one made-up match question |
 | Transformations Lab, Grab the Graph on, as the question opens | The names "vertex" and "arm" sit on the axis numbers and the target line | no | student | `src/tools/transformations/grab/GrabTheGraph.jsx`, `place` in `handle` (on the lane's branch) | the same |
+
+## Main moved to `8397800f19fe` (24 December)
+
+**Covers.** Main `8397800f19fea62024cdef9401ab31f10c8258f4`, tree `e27e20318380`, with #988. Each patch I have said TAKE to: applied from scratch, the ledger, its test, the patch's own tests. Nothing else was run there. Its CI was not green yet at the lead's word of 13:12 UTC.
+
+**Need a new cut:**
+
+- **LIVE-CHALLENGE-LEVEL-NOT-ASKED `a5fe6f5cbc20`,** ledger records only (`liveChallengeFunctions.js.json`, `testCycleFunctions.js.json`). #988 also changed `functions/liveChallengeFunctions.js`: who may read a finished game's report and the console's names. The patch changes how a question is drawn, elsewhere in that file. The code applies.
+- **REPORT-SAVED-PATH-SETTINGS `0e2a3ef21070`,** in one test, `operatorToolDefaults.test.mjs`, where both add a line. No code clashes.
+- **PASTED-QUESTION-KEEPS-ITS-SECTION** of the repair pair, records only, as on the main before.
+
+REVIEW-TITLE-ONCE and EDITOR-TWO clash alone, in records only. APPROVED-ELEVEN-AFTER-954 holds both and applies.
+
+**Apply with the same hash, ledger clean, their tests pass:**
+
+| Patch | Tree |
+| --- | --- |
+| COMBINED-APPROVED-NINE; all four; EXAMPLE-ABOVE-IS-HEARD; POINT-CARD | `165a3d59014f`; `58767c4b40b8`; `773d9789f182`; `301452cdde40` |
+| APPROVED-ELEVEN-AFTER-954; ASSIGNMENT-MENU-FITS; PACING-THREE-PHRASES | `46ca529d5dd2`; `ead09ef6958c`; `8d82a87d959e` |
+| STORED-RECORDS-FIT; Q253; CCMR-COUNTS; the two QUESTION-BENCH | `1f74d9cf97a3`; `4ae69004d227`; `7ea0afb154aa`; `c57512e35db5` |
+| TEST-SCRATCHPAD; LOADING-THE-TOOL; STAAR-TASK-CARD; ONE-SUBMIT | `cd60cdde956b`; `a241cfda6874`; `2f52ee290e21`; `b2681b29c7c1` |
+| HONORS-MIX; RECEIVED-COUNTS; CASE-REVIEW | `e47362824823`; `612797e043f6`; `ee4c0e46f4fa` |
+| No count for a student not counted; WEEKLY-PATH-NO-EMPTY-CHOICE; its form after row 437 | `1287986801c1`; `3ed5434a0e24`; `3573ad5815f1` |
+| MARK-CONTACTED-ONCE; SUPPORT-CARDS on it; row 6 on it | `6f6c132cb1a1`; `54b304602141`; `ba229e5a350b` |
+| SAVE-CONTACT-ONCE; CONTACT-FORM-KEEPS-THE-NEXT-WORDS on it | `821d7b176ef6`; `43ac968edf55` |
+| The secure Test pair; ASVAB-WATER-LEVEL; the checker on all three; ASVAB-1, 2, 3, 5 and 6 | `ecc36608f700`; `dbe8b83e6e9b`; `aca95a720885`; `a47fe510b8cf` |
+| SIMILAR-PROBLEM; the regression patch on it; the labels patch | `b0ff022010e2`; `75079927626d`; `ff727334000f` |
+| LETTER-ALONE and its words; NUMBER-BOX-KEEPS-TYPED-WORDS; the exam sentence | `56400cbdfecd`; `146eede89e7a`; `536f87e5f66f` |
+
+The three that stand on another first-hour patch have a clean ledger only once that one has merged. No patch here changes any of the nine app files #988 changed. One, no count for a student not counted, changes the browser harness's `fakeFunctions.js`, as #988 does, in another place.
 
 ## The contact form, second cut: my change is in (24 December)
 
