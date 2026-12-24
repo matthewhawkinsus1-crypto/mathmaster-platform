@@ -11,7 +11,8 @@ Newest first.
 - **APPROVED-TEN-TOGETHER is cut again with it:** `f0f5f3fb4e6b` is now **`8580a06b29d2`**, sha256 `8580a06b29d2d29ae7c6ceb4dce2d711c66440ba288d323edb5735b33ee38e82`, tree `8993e3e06992`; with PACING-THREE-PHRASES on top, `938ac7064a99`. Ledger 0, ledger-order test 14 of 14 after each part. Its lines are the ten patches' own. Both cuts go to audit two.
 - **Against #954 as it stands, the new ten clash in three ledger records only,** no code. When #954 lands, only those records are joined again. #960: one ledger record.
 - **On `df50a21a8c9c`, the ten with PACING-THREE-PHRASES (tree `349dc550abc1`), rig `ea9fbd901`:** own tests green, six teacher browser jobs 6 of 6. Its platform suite is running and stays.
-- **Queued on the new ten, tree `8993e3e06992`, rig `ea9fbd901`:** own tests, first load, the six teacher jobs and `browser-accessibility-ratchet` (it holds #928's own browser cases for these boxes), the platform suite, the plain checks. No result yet.
+- **Queued on the new ten, tree `8993e3e06992`, rig `ea9fbd901`:** own tests, first load, the six teacher jobs and `browser-accessibility-ratchet` (it holds #928's own browser cases for these boxes), the plain checks. No result yet.
+- **The lead, 09:57 UTC, in short:** the old ten is withdrawn from the ready rows. #954 near 11:45 UTC at the earliest. Run the short things on the new ten now; **hold the full platform suite and run it once, on the main after #954, on the cut joined for it.** Audit two reads both new cuts meanwhile.
 
 | Patch | Tree on `96734c77e0d3` |
 | --- | --- |
