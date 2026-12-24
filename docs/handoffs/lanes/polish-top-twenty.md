@@ -2,6 +2,29 @@
 
 Newest first. Rows are numbered as on the polish walk (`docs/handoffs/lanes/polish-walk.md` on `claude/lane-polish-walk`). Base: main `5f52032a5`. Made-up people only, in the in-memory test school on main and on single screens drawn from made-up data (not the demo school, which is not on main); nothing from production was read or written.
 
+## 2026-12-24, 05:25 UTC: the eight approved patches alone, and where the other copies are
+
+The eight with the owner's yes of 23 December, alone and in this order on main `60a4f37aa616`. **None needs an unapproved patch under it.** Paths are under `slice-patches/polish-top-twenty/`. Each: applies, ledger exit 0 against the one before it and against main. On the top tree: `switchLedger.test.mjs` 14 of 14, the eight's own platform tests 38 of 38.
+
+| Order | Row | File | sha256 | Tree after it | The other copy |
+| --- | --- | --- | --- | --- | --- |
+| 1 | 34, 35 | `projector-whole-letters.patch` | `985dda6bace69212caa425c9a2053b88d0c5ad504951ea91d623bedbcb64694b` | `1e92b10aa4c3ff07be385902ebe251b22a3d11de` | **none.** Only here |
+| 2 | 36 | `tied-medal.patch` | `c691bf14dc09659d0f31a6a744a3cbc25d5d4283c960f22e4c7767e4ff3f7171` | `113f846dcbc9324e7750d522d72f155c3278b1f4` | **none.** Only here |
+| 3 | 339 | `section-shares-add-up.patch` | `b64f3f00d9378b607304ffd361e243c3a8c4c06b3ca1e09d399167b44228182c` | `cbf49731fdc4c5fab7754760f6a4bb32f5be4433` | same lines in `15-OLDER-GROUPS` |
+| 4 | 320 | `integrity-box-aligned.patch` | `19031e4bf3ac0795c67da2f67940f4d44e345b893c78d677d1d0ed8622243271` | `55a268419552edc25fd62d97979d1379f4def413` | same lines in `15-OLDER-GROUPS` |
+| 5 | 153 | `no-skip-link-on-paper.patch` | `4c8cc7176ca5469f81dac0229cb95bc27e6e587f2ec37689927f4f329f4e371b` | `d3bec22c8934d2053e7833a8f2d312344c246a1b` | **another fix** in `15-OLDER-GROUPS`: hidden when printing, nothing moved on screen. Land one of the two, never both |
+| 6 | 143 | `second-set/demo-plain-words.patch` | `f189fbb909dcec73d4f4071c4d95d706ec5bb4eaa35f996d20ed472e7dda3317` | `08bf901bfa598efacd3ec83aae745da96372ba16` | same lines in `15-OLDER-GROUPS` |
+| 7 | 152, 160 | `second-set/path-coverage-words.patch` | `8be2387f0bdaa5ee504b2540aebecaa258b7579eb2232b5a514ba0d41a6f3b5d` | `a941a02a5feb7334402bcb6e491a4b8a403f2c9b` | same lines in `15-OLDER-GROUPS` |
+| 8 | 321 | `second-set/this-week-for-a-teacher.patch` | `b8caddb4652215ee2db6c5b175c03752352f47bc17d30b64c7a52b6417e743cb` | `d2743f36c4ab0c44dd15cf139bea85b1622ba501` | same lines in `15-OLDER-GROUPS` |
+
+**The other copies** are on `claude/lane-polish-fixes` at `ea6732e53`, in `slice-patches/if-196-stays-out/15-OLDER-GROUPS.patch` (`b7ee1ea53685`). By that lane's page: audit nine TAKE, and the full run after it is clean. It goes in after files of theirs that come before it. The older `landing/` and `landing-fourth/` are replaced; do not land them.
+
+- **So six of the eight are already in that set, and only rows 34, 35 and 36 land from here or nowhere.** That lane left them out because the Live Challenge lane is changing those files. The Live Challenge lane does not have them: no patch on any `claude/lane-*` branch but this one holds those lines, apart from the replaced `landing/`.
+- **Rows 34, 35 and 36 beside the Live Challenge lane's `LC-LANDING-4-DEMO-2-TO-9` (`633208420369`):** on main with it first, `tied-medal` applies clean; `projector-whole-letters` joins with a conflict in the ledger record only. Keep both sides.
+- `projector-whole-letters` and that lane's `PROJECTOR-TITLE-WHOLE` meet on one line, the projector's title, as the polish fixes page says. That join is not made.
+
+**Owed on the top tree, `d2743f36c4ab`:** first-load bytes, the full platform suite once, and the browser jobs that open these screens. They wait for the two runs now going.
+
 ## 2026-12-24, 04:25 UTC: the full suite on main `60a4f37aa616`: clean
 
 Whole stack, all fifteen patches, tree `ee1ba43b05ec`, alone on the machine:
