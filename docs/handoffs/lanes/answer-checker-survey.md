@@ -101,6 +101,8 @@ Where they are: Algebra I bank 103, Algebra II bank 209, the district DOL 2 test
 
 ## Latest, newest first (UTC from the clock)
 
+- **2026-12-24 13:16 UTC: audit two's word on typed words `6c08c163…` is in, by the lead: the change is in, TAKE once the owner says yes.** No ruling on its CI file, which is the integrator's. The new Live Challenge cut `76329432…` is sent to audit two with its tree.
+
 - **2026-12-24 13:15 UTC: main moved to `8397800f19fe` (#988). Live Challenge is cut again; every other set applies with the same sha256.** That main's CI has started and is not green yet.
 
     | Set | Tree on `8397800f19fe` |
