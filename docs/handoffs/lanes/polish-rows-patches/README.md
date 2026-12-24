@@ -105,17 +105,17 @@ Not repeated here: the smaller hover and error texts of 342 and 426; they are in
 
 On #954's join for main after #928 (tree `91a552ff0ea1`), in order 533 and 534, 546, 549, 554, 555: tree `0138ecbd79cb`. **Clean.** 23,026 platform tests, 23,024 passed, 0 failed, 2 skipped; emulator 710 of 710; tool gates, ledger, lint and both builds pass. First load, gzip: sign-in 134.1 KB, a student's Home 691.6 KB, a teacher's Home 804.0 KB, inside the baselines. No browser jobs run on this tree.
 
-Trees there: 533 and 534 `50a18e5433fa`, 546 `b4311a41ce45`, 549 `9f7ce8b5dbf0`, 554 `95d41c4af805`, 555 `0138ecbd79cb`, 556 `ff5e51244836`. Alone: 549 `1ccd76396efc`, 554 `f78207778edd`, 555 `931ef8bc74b9`, 556 `07d524d82f6c`, 412 laptop `29182cb386d0`, bridge `db6559174373`, sequence on it `059b273ea51d`. These replace the trees given in the sections below.
+Trees there: 533 and 534 `50a18e5433fa`, 546 `b4311a41ce45`, 549 `9f7ce8b5dbf0`, 554 `95d41c4af805`, 555 `0138ecbd79cb`, 556 `ff5e51244836`. Alone: 549 `1ccd76396efc`, 554 `f78207778edd`, 555 `931ef8bc74b9`, 556 `07d524d82f6c`, 412 laptop `29182cb386d0`, bridge `ecaf594cb54a`, sequence on it `8475cff77632`. These replace the trees given in the sections below.
 
 **Row 556 on top of them** (tree `ff5e51244836`): **clean.** 23,038 platform tests, 23,036 passed, 0 failed, 2 skipped; emulator 710 of 710; tool gates, ledger, lint and both builds pass. First load: 134.1, 691.7 and 804.0 KB, inside the baselines. `tests/browser/toolNumberBoxFractions.mjs`: 173 checks, all pass. Audit ten's TAKE stands for the recut. **It goes back to the owner by number before any merge.**
 
 The bridge and sequence patches land as two pull requests, bridge first. Each passes the ledger on its own base; put in one pull request, three changes that touch both would need new ledger entries.
 
-**Bridge and sequence were recut after this run, and need a new one** (tree `059b273ea51d`). An answer exactly 5% off could be marked wrong through the machine's rounding: 0.07 for 1/15, 0.05 for 1/21, 0.1 for 2/21. The owner's rule includes 5%, and main marks them right. One line in the shared helper, one new test (red without the line). All 1,244 such cases with bottoms to 2,000 are now right; 604 were wrong. Audit ten's TAKE was on the first cut.
+**Bridge and sequence were recut after this run, and need a new one** (tree `8475cff77632`). An answer exactly 5% off could be marked wrong through the machine's rounding: 0.07 for 1/15, 0.05 for 1/21, 0.1 for 2/21. The owner's rule includes 5%, and main marks them right. One line in the shared helper, one new test (red without the line). All 1,244 such cases with bottoms to 2,000 are now right; 604 were wrong. Audit ten withdrew the TAKE on the first cut and reads this one. Tests cover both sides of the line, a negative value, and both real graders.
 
 **The first cut together** (tree `9873abc1d0eb`): **clean.** 23,002 platform tests, 23,000 passed, 0 failed, 2 skipped; tool tests 2,062 of 2,062, the 11 new ones among them; emulator 710 of 710; gates, lint and both builds pass. First load: 134.1, 691.1 and 803.4 KB, inside the baselines.
 
-**On main after #954 and #988** (tree `e27e20318380`) every patch applies unchanged: 533 and 534 `e25843bef4c6`, 546 `e05d829cc365`, 549 `5f193141f76d`, 554 `a31f6d952ed0`, 555 `0ad919c43d05`, 556 `1d2d2d81b963`. Alone: 549 `39ad2262070e`, 554 `58a5d0cf3b50`, 555 `a29daeda92aa`, 556 `a04935bb7ae7`, 412 laptop `28c11d482e1b`, bridge `415417411107`, sequence on it `5206885e116d`. The suites were not run on these.
+**On main after #954 and #988** (tree `e27e20318380`) every patch applies unchanged: 533 and 534 `e25843bef4c6`, 546 `e05d829cc365`, 549 `5f193141f76d`, 554 `a31f6d952ed0`, 555 `0ad919c43d05`, 556 `1d2d2d81b963`. Alone: 549 `39ad2262070e`, 554 `58a5d0cf3b50`, 555 `a29daeda92aa`, 556 `a04935bb7ae7`, 412 laptop `28c11d482e1b`, bridge `6f605325afbb`, sequence on it `dcd4ec790ba0`. The suites were not run on these.
 
 ## Rows 533 and 534: a set typed the way the box shows it
 
@@ -179,7 +179,7 @@ The bridge and sequence patches land as two pull requests, bridge first. Each pa
 
 ## The exponential and log bridge: a small value matched by 0
 
-`ROW-BRIDGE-SMALL-VALUES.patch` (`c4faa1424b22`), its own patch, on #954's join (tree `015254d46c12`): trees in the first section. **Needs a Functions deploy, with or before Hosting. It waits for the owner's yes, and must land before AUTHORING_CARDS goes on.** No switch, no stored work marked again.
+`ROW-BRIDGE-SMALL-VALUES.patch` (`72bd47f6b4a6`), its own patch, on #954's join (tree `015254d46c12`): trees in the first section. **Needs a Functions deploy, with or before Hosting. It waits for the owner's yes, and must land before AUTHORING_CARDS goes on.** No switch, no stored work marked again.
 
 - **True on main,** driven in the app: for 5^-3 (0.008) both "0" and "0.01" are marked right; "0" also for 10^-3 and 2^-7. A decimal was right within 0.01, however small the value.
 - **Now** a decimal is right within 0.01 or a twentieth of the value, whichever is less. Nothing changes from 0.2 up. An answer that is zero still takes 0. Fractions are read as before.
@@ -235,7 +235,7 @@ Nothing went from wrong to right.
 
 ## The Sequence Explorer: a small term matched by 0
 
-`ROW-SEQUENCE-SMALL-VALUES.patch` (`3012ad87fc91`), its own patch, **on top of the bridge patch, whose two shared helpers it uses**: trees in the first section. **Needs a Functions deploy, with or before Hosting. Audit ten: TAKE. It waits for the owner's yes.** No switch, no stored work marked again.
+`ROW-SEQUENCE-SMALL-VALUES.patch` (`60744e3e72fa`), its own patch, **on top of the bridge patch, whose two shared helpers it uses**: trees in the first section. **Needs a Functions deploy, with or before Hosting. Audit ten: TAKE. It waits for the owner's yes.** No switch, no stored work marked again.
 
 - **True on main,** driven in the app: for 1, 1/2, 1/4 ... "0" and "0.01" are marked right for the 8th term, 1/128, under a table that shows the 7th as 0.0156. "0" is also right for a missing term of 0.00025.
 - **Now** a term, a sum and a difference are right within 0.01 or a twentieth of the value, whichever is less; a common change and a first term within 0.001 or a twentieth. Zero is still right where the answer is zero. Points on the graph are not changed.

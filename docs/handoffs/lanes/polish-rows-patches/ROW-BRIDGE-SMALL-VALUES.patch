@@ -347,10 +347,10 @@ index 149f9015eba637e0414ab478c2f3142aafd59e4b..1124bf5c7dca3a1176a98fb326dba8ec
    const solve = q({ mode: 'solveExponential', equation: { base: 3, m: 2, c: 1, rhs: 81 } });
 diff --git a/tests/tools/exponentialLogBridgeSmallValues.test.mjs b/tests/tools/exponentialLogBridgeSmallValues.test.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..fb8074ed1b8ce9c3587a7183ee3ce025e385d886
+index 0000000000000000000000000000000000000000..8554a201afe22abcec1b823aaee0529049ff58c5
 --- /dev/null
 +++ b/tests/tools/exponentialLogBridgeSmallValues.test.mjs
-@@ -0,0 +1,143 @@
+@@ -0,0 +1,149 @@
 +// The bridge allowed 0.01 either way however small the value, so 0 was right for 5^-3.
 +import assert from 'node:assert/strict';
 +import test from 'node:test';
@@ -421,16 +421,16 @@ index 0000000000000000000000000000000000000000..fb8074ed1b8ce9c3587a7183ee3ce025
 +});
 +
 +test('a decimal exactly a twentieth off is right, whatever the machine makes of the subtraction', () => {
-+  let found = 0;
++  const found = { under: 0, over: 0 };
 +  for (let bottom = 6; bottom <= 1050; bottom += 1) {
 +    for (let top = 1; top * 5 < bottom; top += 1) {
-+      for (const places of [1, 2, 3]) {
-+        const digits = Math.round((top / bottom) * 10 ** places);
++      for (const [places, side] of [1, 2, 3].flatMap((count) => [[count, 'under'], [count, 'over']])) {
++        const digits = Math.round((top / bottom) * (side === 'under' ? 0.95 : 1.05) * 10 ** places);
 +        // |digits/10^places - top/bottom| against (top/bottom)/20, in whole numbers.
-+        const off = Math.abs(digits * bottom - top * 10 ** places) * 20;
++        const off = (digits * bottom - top * 10 ** places) * (side === 'under' ? -20 : 20);
 +        const limit = top * 10 ** places;
 +        if (off !== limit) continue;
-+        found += 1;
++        found[side] += 1;
 +        const value = top / bottom;
 +        const typed = (digits / 10 ** places).toFixed(places);
 +        assert.equal(nearlyEqual(typed, value, decimalTolerance(value)), true, `${typed} for ${top}/${bottom}`);
@@ -438,8 +438,14 @@ index 0000000000000000000000000000000000000000..fb8074ed1b8ce9c3587a7183ee3ce025
 +      }
 +    }
 +  }
-+  assert.ok(found > 300, String(found));
-+  assert.equal(nearlyEqual('0.0701', 1 / 15, decimalTolerance(1 / 15)), false, 'more than a twentieth off');
++  assert.ok(found.under > 300 && found.over > 300, JSON.stringify(found));
++  // Through the tool's own grader: 15^-1, and y = -1/15. The next decimal out is refused.
++  const negative = { mode: 'composition', function: { a: -1, base: 2, h: 0, k: 0 }, x: 1, y: -1 / 15 };
++  for (const [typed, right] of [['0.07', true], ['0.0701', false], ['0.0633', false], ['0.0634', true]]) {
++    assert.equal(power(15, -1, typed), right, typed);
++    assert.equal(marksOf(negative, { inverseAfterForward: '1', forwardAfterInverse: `-${typed}` })['forward-after-inverse'], right, `-${typed}`);
++  }
++  for (const [typed, right] of [['0.05', true], ['0.0499', false]]) assert.equal(power(19, -1, typed), right, `${typed} for 1/19`);
 +});
 +
 +test('a number copied from the screen is always right, and no nonzero number is printed as 0', () => {
