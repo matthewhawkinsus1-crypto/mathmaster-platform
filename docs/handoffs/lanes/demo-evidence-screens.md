@@ -31,8 +31,8 @@ Rows 37 and 53 together on `60a4f37aa616`: tree `64e15deb58df8640a8dea017d3c98c0
 | Tool tests; the ledger's own test; the platform tests that moved and these patches' own | 2,031 of 2,031; 14 of 14; 298 of 298 |
 | First load by content, names held still, against `main` `498674247c56` | 0 at sign-in, 0 at student Home, 0 at teacher Home (135,429; 696,351; 807,325) |
 | Build against `main` alone | Only three files of code differ: the Action Center screen, its rows, and the TEKS & Mastery screen. The 19 browser jobs were chosen for those screens; no more are needed |
-| Full platform suite, alone | Running. Shards 1, 2 and 3 of 4: exit 0 (16,961 run, 16,959 pass, 2 skipped) |
-| 19 browser jobs, then the 38 emulator suites | Not started |
+| Full platform suite, alone, four shards | 22,552 run, 22,550 pass, 0 fail, 2 skipped; exit 0 for each shard |
+| 19 browser jobs, in CI's fonts, then the 38 emulator suites | Browser jobs running since 02:42 UTC; emulator suites not started |
 
 ## 24 December 2026, 01:26 UTC: every patch in both teacher views
 
@@ -72,6 +72,8 @@ Where a cure was not seen here, the patch's own test holds it, and both views dr
 | `CCMR-COUNTS-LESSON-EXAM-QUESTIONS` | `73f6db796908` | `a101f1a5db142cb780c1a9491095e1b065aa6b2c0ddeaf64758d4c1d3b8d816b` | `304c35f6aedb` |
 | `QUESTION-BENCH-READS-SECTIONS` | `222d86a4df3d` | `156fedfe668dc6bd2e39e9936e035852063625a7b3d9cea54cf15fb047db55eb` | `2fc16a82aa66` |
 | `QUESTION-BENCH-SUBMIT-COUNTS`, on the one above | `faf3efd6cff0` | `af92b432e5223f77889f3ebdd42c619f0fd4c88c98ab8a2aa2837c39f3e0db91` | `2b0d49379f17` |
+
+**The order of the ledger rows, asked for by the lanes lead at 02:50 UTC:** `tests/platform/switchLedger.test.mjs` on the tree after each of the six, on `498674247c56` and again on `60a4f37aa616`: 14 of 14 each time, 12 runs.
 
 **Six apply unchanged,** same sha256:
 
