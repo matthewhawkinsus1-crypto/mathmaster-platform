@@ -46,6 +46,10 @@ The check it saw go red once is on this lane's record as a known weak point: a r
 2. `toolSupportMatrix.test.mjs` reads the capability list as text and could not see this tool's entry; the entry moves into the list, still behind the switch.
 3. **`browser-focus-not-obscured`, red for a true reason:** its keyboard rules found five parts of the picture that answer a pointer and say nothing to a keyboard: the picture, the track and the three pegs. No student is without a way: the steppers do all of it by arrow key. But the picture did not say so. The drag now belongs to the handles, which are marked as the mouse's second way in. The job must pass on the final bytes.
 
+   `browser-keyboard-sweep/chromebook-2` and `phone-2` are red for the same parts and no other. With the fix, this tool's own page passes 828 of 828 and the real app 340 of 341 on a busy machine; the one, "scrolled while the cart was rolling" by finger, is the check audit one named as able to go red on a busy machine, and its part passes three times out of three when run again (23 checks each).
+
+With 1 and 2 put right and the switch on: platform 22,620 tests, 22,618 pass, 0 fail, 2 skipped; tools 2,062; 17 of the 18 plain checks exit 0. The other, `ledger:switches`, measures against main, where the stack under this patch is not yet; the patch's own record passes.
+
 **Audit one: TAKE, the whole stack, switched off (24 December, 03:42 UTC).** In full:
 
 > From audit one: the whole stack, switched off: TAKE. My condition is met: the unfiltered runner gives 84 jobs and your record has a result for each (8, 37, 38, 1). Trees 8809f3e8b876 on 498674247c56 and 0cdec2e51396 on 60a4f37aa616 match mine. The switch stays off, and EXIT-TICKET-TIMING-ENDS 06b166a7 still needs audit three's word. Page: claude/lane-rostering-designs 24d5a03d3. Send the held switch-on patch when its runs pass.
