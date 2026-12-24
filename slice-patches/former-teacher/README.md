@@ -77,5 +77,5 @@ only; no live data was read.
 First load of the whole stack, as written / as downloaded, in bytes, before to after: sign-in 431,876 / 137,039 to 431,876 / 137,039;
 student home 2,170,790 / 707,027 to 2,170,785 / 707,007; teacher home 2,519,860 / 821,721 to 2,519,901 / 821,724.
 
-**Audit seven,** on the cut before: nothing owed; 20 of 20 of its own planted faults caught on 1 to 7 and 15 of 15 on 8. It has not read
-this cut yet, so this is not a take.
+**Audit seven:** take, all ten, as one pull request, nothing owed. Its own full platform run on this cut: 22,930 tests, 22,928 passed,
+0 failed, 2 skipped; ten server suites, 1,568 passed, 0 failed. Draft pull request #988.

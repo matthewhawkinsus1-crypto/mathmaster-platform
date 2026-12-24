@@ -10,9 +10,10 @@ today's students see, and the owner said yes to it.
 ## Also in this lane, 23 December
 
 - **Design note, no code:** `docs/plans/2026-12-23-administrator-address-out-of-the-code.md`. Read from `main` 5083a3cd6; nothing in it was run.
-- **A former teacher keeps access to some of a student's records:** ten files in `slice-patches/former-teacher/`, on `main` df50a21a8, for the audit. Full platform and emulator suites 0 failed. Nothing is merged or released.
+- **A former teacher keeps access to some of a student's records:** ten files in `slice-patches/former-teacher/`, on `main` df50a21a8. Audited: take, all ten. Draft pull request #988, on hold for the owner's yes. Released only with the late-answers fix. Not merged.
 - **The browser uses the server's answer for Administration:** audited, take, moved to `main` df50a21a8. File 1 in `slice-patches/administrator-address/`; pull request #974. Not merged.
 - **Test addresses to example.com: audited, take.** `slice-patches/administrator-address/` (55 files, tests and two certification scripts only).
+- **To do before the new view is turned on: larger text grows twice.** With accessibility patch M (`9e4887f6378c`, on #928) the new view would enlarge a student's larger text a second time (audit eight). To be cut once M is on `main`. Nothing today's students see: the switch is off.
 
 ## First, on `main` 4d3a1e29f, before every other slice
 
