@@ -3322,7 +3322,10 @@ With `ROW-533-534.patch` (`52bb841b56bb`) and `ROW-546.patch` on top the lane st
 ROW-546 file I held (`9aa5daa35d36`) I got `ea578de5d8f8`: the lane's branch at `274b6687d` now carries a different
 ROW-546, sha256 starting `530dd48db109`, and with that one I get `bfe12b09bfda`. So the tree is confirmed, and
 **ROW-546 has changed in its product code** since the copy I applied before (how unclosed absolute value bars are
-read). I have audited neither cut of it; the rows are not in my queue.
+read). I have audited neither cut of it; the rows are not in my queue. *The lane's answer, 00:26 UTC:* `530dd48db109` is the row's third cut, pushed at 21:03 UTC on
+23 December with changes audit ten asked for; audit ten gave it TAKE at 21:29 UTC, and the lane's full run on
+`1ca38f591f7c` was on that cut. That is the lane's account; I have not read audit ten's page. I have dropped the
+old copy.
 
 Downstream again, every file unchanged, none failing to apply:
 
