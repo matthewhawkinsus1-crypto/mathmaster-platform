@@ -58,7 +58,7 @@ The integrator's order ahead of set A is #954, #988, #990, `LATE-ANSWER-MOVES` (
 - **Ran on the cut before this one** (`0bb41a1a240a`): lint, build, first load and four plain checks exit 0; no workflow job lost.
 - **Browser checks, all of them pass** on `07b80a7735ff`, sets A and B, 8, 9 and W together: 17 journeys, among them the 108 that compare the new and classic teacher views, the case review, its printed pages, the proctor monitor and the gradebook table; and all 29 accessibility cases. Lint, build, first load and four plain checks exit 0 there too.
 - **The full platform suite on the same tree:** exit 0; 23,258 tests, 23,256 pass, 0 fail, 2 skipped. **Owed on set A: nothing.** Set B, 8, 9 and W still wait for the owner's yes.
-- **The trees will move by one line.** #988 gained one line in `tests/browser/classRewardsQaClientStub.js`, a browser test's stand-in, after I built these. No patch here touches that file, so none needs a new cut.
+- **The trees after #988's added line.** #988 gained one line in `tests/browser/classRewardsQaClientStub.js`, a browser test's stand-in, after I built these. I built them again with it: main before set A `fe80a054c4ce`, A `c8c7f3daa0b0`, B `f69bcb52526f`, 8 `9911336d7033`, 9 `09e521dae821`, W `a11f736ea809`. The lane gets the same five. Ledger exit 0 from that main to W. The last tree differs from the one I ran in full by that line only. No new cut is needed.
 
 ## #928 is on main, and it is the tree I audited
 
