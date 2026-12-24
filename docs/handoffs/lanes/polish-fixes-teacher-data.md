@@ -2,6 +2,15 @@
 
 Newest first.
 
+## 2026-12-24, 06:54 UTC: the landing set's 22 browser jobs: 13 pass, 2 known local rows, 7 void by this lane's own fault
+
+On tree `a4fffaa0add9`, main `498674247c56`.
+
+- **13 passed:** contrast and targets, contrast dark, ratchet, keyboard and names, teacher large text 1 to 3, teacher accessibility sweep 1 to 3, focus not obscured, the new teacher view's accessibility, readability.
+- **2 known local rows:** `forced-colours/desktop` and `/phone`. Their self-test fails here on `math-fixed-colour` (light), as on main; the certification itself passed in both.
+- **7 void:** `student-teacher-journeys/` `teacher`, `teacher-case-review`, `district-id`, `private-controls`, `app-urls`, `pass3-student-journeys`, `teacher-new-view`. A setting of this lane's own page script reached them and sent them to a server that was not there: every step stopped at "connection refused". They say nothing about the patch, for or against.
+- **The setting is taken out,** and the seven run once on the set on `df50a21a8c9c` (`2f21e062b53d`), with the new teacher view's accessibility job. No READY row before they are green.
+
 ## 2026-12-24, 06:03 UTC: every patch tried on main `df50a21a8c9c`; none newly breaks
 
 **Ruling, lanes lead, 05:56 UTC, in short:** main is `df50a21a8c9c63e1d60e53d56339f216e6e459f3`, after #958, #959, #963, #945, #967, #969, #956, #957 and #968, not yet known green. Try every patch; a run under way on `60a4f37a` or `498674247c56` stays and counts; a run not started runs once on the new main; rerun only your own tests and the browser jobs for screens the nine touched; a patch that no longer applies is cut again and audited.
