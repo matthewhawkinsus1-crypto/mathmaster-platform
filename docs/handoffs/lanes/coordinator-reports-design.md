@@ -2,6 +2,27 @@
 
 Branch `claude/lane-coordinator-reports-design`, from `main` at `3c11bfcef`. Reports to the lanes lead. Newest first.
 
+## 24 December 2026, 11:18 UTC: `main` moved to `45f9341d7e24`; the small `DOK` patch is offered
+
+**The lanes lead, 10:44, to every lane:** "MAIN 96734c77e0d321606b80371dcf2bb1457fea74e2 IS GREEN: its CI run 51557320966, first attempt, completed success at 10:39: 102 passed, 0 failed, 3 skipped; I read all 105 jobs. So a red you see on 96734c77e0d3 alone is yours or a chance fault to reproduce, not main's known state."
+
+**The lanes lead, 11:18, to every lane:**
+
+> MAIN HAS MOVED AGAIN: 45f9341d7e242a6bf29a254cc9389d5b92122ceb (tree 91a552ff0ea1), pull request #954 merged at 11:15; 218 files changed since 96734c77e0d3 (which was green). Its CI run 51573339698 is queued: NOT green yet; I will tell you. Same rule: (1) try each of your patches on 45f9341d7e24 now (git apply --check, ledger, the ledger-order test, own tests) and tell me in ONE message which apply with the same sha256 and which need a new cut; (2) runs under way on 96734c77e0d3 or df50a21a8c9c stay and finish; (3) a run not yet started goes once on 45f9341d7e24; (4) a new cut goes back to its audit; (5) #954 changes StudentGradeCenter.jsx, ProctorLiveMonitor.jsx, TestCycleControls.jsx, newTeacherView.test.mjs and secure Test files among its 218: if you touch a file it changed, say so. Lanes that were waiting for #954 (teacher data, assignments, new-teacher): cut now. Say the base and the rig commit in every result. Remember the guard on test lists.
+
+| Patch, same sha256 | Tree on `45f9341d7e24` | Ledger, and its order test |
+|---|---|---|
+| CR-1 | `5f8230a248af` | exit 0, exit 0 |
+| CR-1, then CR-1-VITE | `4ac9c7d01b5d` | exit 0, exit 0 |
+| Row 508 | `44c2243bdeeb` | exit 0, exit 0 |
+| Row 508, then `DOK-NUMBER-ON-ONE-LINE` (`e4471fcd2c04`) | `a34ad1980677` | exit 0, exit 0 |
+| All four | `9c2fc9e6b4b5` | exit 0, exit 0 |
+| EV-1, EV-1C | **Need the new cut**, as before | not run |
+
+- With all four in: my platform tests 41 pass; both browser checks exit 0, rig `ea9fbd901`, no alarm; first load 0 bytes; CR-1 switched off changes no byte.
+- **`DOK-NUMBER-ON-ONE-LINE` is offered,** held. What ran is in `slice-patches/README.md`.
+- **#954 changes one file of EV-1's: `TexasStandardsDashboard.jsx`,** and its ledger file. It adds a line for teachers: "Only questions a student answered count here. A grade also counts a question left blank as 0." The re-cut must keep that line and check that it stays true with EV-1's switch on. No other file of my patches changed.
+
 ## 24 December 2026, 10:15 UTC: a trap in test scripts, closed in mine
 
 **The lanes lead, to every lane:**
@@ -25,7 +46,7 @@ Branch `claude/lane-coordinator-reports-design`, from `main` at `3c11bfcef`. Rep
 - Seven breaks of its own each turn my platform test red, and all but one my browser check. The one is the Tab stop taken out: Chromium stops at a scrolling box by itself, so only the platform test guards it.
 - Not run by it: the whole platform suite, emulator suites, Safari, Firefox.
 
-**The number beside "DOK": yes, a small held patch; two lines of the product, not one.** The first form was one line. Its check passed, but its picture showed a cost: the first column grew by 32 pixels and pushed the last column out of sight on a 390 phone. The form I keep lets the word after the number go down a line, so the table is as wide as before. [Before and after, phone, classic view](../../../slice-patches/pictures/dok-number-phone-before-after.jpg). Cut on row 508's tree on `96734c77e0d3`: sha256 `e4471fcd2c04`, tree `fb8083ec9b11`. Ledger and platform tests pass, and the new test is red with each of its four parts taken out. First load, the browser check of the cut and the full suite are running; I offer it when they have run.
+**The number beside "DOK": yes, a small held patch; two lines of the product, not one.** The first form was one line. Its check passed, but its picture showed a cost: the first column grew by 32 pixels and pushed the last column out of sight on a 390 phone. The form I keep lets the word after the number go down a line, so the table is as wide as before. [Before and after, phone, classic view](../../../slice-patches/pictures/dok-number-phone-before-after.jpg). Cut on row 508's tree on `96734c77e0d3`: sha256 `e4471fcd2c04`, tree `fb8083ec9b11`. Ledger and platform tests pass, and the new test is red with each of its four parts taken out. Offered at 11:18, above.
 
 ## 24 December 2026, 09:42 UTC: `main` moved to `96734c77e0d3`; everything that applied still does
 

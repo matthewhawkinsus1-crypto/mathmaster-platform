@@ -2,16 +2,17 @@
 
 **HELD. Nothing here is on `main` or in a pull request.** Each needs the owner's yes by number.
 
-## As it stands, 24 December 2026, on `main` `df50a21a8c9c63e1d60e53d56339f216e6e459f3` (tree `1219022437d2`, CI green)
+## As it stands, 24 December 2026, on `main` `45f9341d7e242a6bf29a254cc9389d5b92122ceb` (tree `91a552ff0ea1`; its CI had not finished at 11:18 UTC)
 
 Apply with `git apply --index`, in the order given.
 
 | Patch | sha256 | Tree after it | State |
 | --- | --- | --- | --- |
-| `LEARNING-PROFILE-FITS-A-PHONE` (row 508) | `22f8627507e37a54c17cfd78a52331ee607c4309c7301aa62e1f382845ed9aae` | `f5152cfae7622fdd70d435f58a81589cd0cb4c45` | **Ready for its audit.** Cut on `498674247c56`, tree `42218ea63dcd` there |
-| `CR-1` | `fc6886e5d53a99a938a042755b39c34b1b448410504d3397505869638d83fde3` | `f126d911090a61d1f57f90448fd3738925b5b07b` | Audited, held off. Same bytes as audited |
-| `CR-1-VITE`, on `CR-1` | `e8536a47ae077122ae0647abf125ee801ec8e265ddbab32deaa0e71b7711e010` | `2baf75ea1de5efe569824f9df5e4b1ed88af3478` | The same |
-| The three: `CR-1`, `CR-1-VITE`, row 508 | | `c3a5132faf7020d8ba23ccf209c3d9eb538431eb` | |
+| `LEARNING-PROFILE-FITS-A-PHONE` (row 508) | `22f8627507e37a54c17cfd78a52331ee607c4309c7301aa62e1f382845ed9aae` | `44c2243bdeeb7b303ad764e13f031632269441d0` | **Audited: TAKE, on the owner's yes (O35).** Cut on `498674247c56`; audited on `df50a21a8c9c`, tree `f5152cfae762` there |
+| `DOK-NUMBER-ON-ONE-LINE`, on row 508 | `e4471fcd2c04692216027e6473eae35d74544d976fe7f4ca29a6d24824dcc645` | `a34ad1980677755802940d004284356eabdd88a4` | **Offered, not audited.** Cut on row 508 on `96734c77e0d3`, tree `fb8083ec9b11` there |
+| `CR-1` | `fc6886e5d53a99a938a042755b39c34b1b448410504d3397505869638d83fde3` | `5f8230a248af619efe0a1f09ba2180f4ca00ee2f` | Audited, held off. Same bytes as audited |
+| `CR-1-VITE`, on `CR-1` | `e8536a47ae077122ae0647abf125ee801ec8e265ddbab32deaa0e71b7711e010` | `4ac9c7d01b5d8960c51adf5bb8194cbb14664e93` | The same |
+| All four: `CR-1`, `CR-1-VITE`, row 508, `DOK-NUMBER` | | `9c2fc9e6b4b5e130676ef0473d0a8a2ef8f5428d` | |
 | `EV-1`, `EV-1-VITE`, `EV-1C` | below | | **Do not use.** `EV-1` and `EV-1C` no longer apply. They are cut again once, after the owner's answer on `EV-1`'s words, and go back to audit |
 
 Switch ledger and `switchLedger.test.mjs`: exit 0 for each row above that applies.
@@ -29,7 +30,22 @@ Switch ledger and `switchLedger.test.mjs`: exit 0 for each row above that applie
 - **For CI, the integrator's to add:** a line in `.github/` for `tests/browser/learningProfileFitsPhone.mjs`. No CI job runs it yet.
 - **It meets `STUDENT-PROFILE-WORDS`** (another lane) only in the ledger file of the same screen. Whichever lands second needs that record joined.
 
-### What ran
+### `DOK` and its number stay on one line
+
+Asked for by the lanes lead after row 508's audit. **No switch, and it needs row 508 under it.** On a phone "DOK 1" broke after "DOK". Now the two stay together and the word after them goes down a line.
+
+- **One product file, two lines:** `StudentLearningProfileView.jsx`. No word changes. No server function, rule or index. First load 0 bytes.
+- **The table is as wide as before.** A first form of one line grew the first column by 32 pixels and pushed the last column out of sight on a 390 phone. It is not used.
+- **Both teacher views,** full record and panel. On a Chromebook at the usual text size, before and after are the same pixel for pixel in both. At 200% text only the classic view's panel changes.
+- [Before and after, phone, classic view](pictures/dok-number-phone-before-after.jpg). Ledger note in the patch, box (d).
+- **What ran, on `96734c77e0d3` (CI green):** full platform suite, 22,901 tests: 22,899 pass, 0 fail, 2 skipped; lint; `learningProfileFitsPhone.mjs`, 188 checks, exit 0, and 13 red with the old line back (rig `ea9fbd901`). Each of its four parts taken out turns the platform test red.
+- **Not run for it:** CI's browser jobs, the emulator suites, Safari, Firefox.
+
+### On `45f9341d7e24`, all four
+
+Platform tests of these patches and the ledger order test: 41 pass. Both browser checks exit 0, no alarm, rig `ea9fbd901`. First load with row 508 and `DOK-NUMBER`, 0 bytes. `CR-1` and `CR-1-VITE` switched off change no byte of the site.
+
+### What ran for row 508 and CR-1
 
 | What | On | Result |
 | --- | --- | --- |
