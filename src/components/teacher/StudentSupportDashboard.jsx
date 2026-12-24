@@ -46,6 +46,8 @@ const fmt = (value) => {
 export default function StudentSupportDashboard({
   students = [],
   profilesByStudentId = {},
+  // False on Home, which reads no grades: the academic patterns groups are made from were not looked for.
+  academicCoverage = true,
   needsAttention = [],
   supportEvents = [],
   sessionSummaries = [],
@@ -328,7 +330,7 @@ export default function StudentSupportDashboard({
               </div>
               <button type="button" style={{ ...actionButton, marginTop: 6 }} onClick={() => saveGroup(group)}>Save group</button>
             </div>
-          )) : <div style={{ color: 'var(--mm-text-subtle)', fontSize: 'calc(12 * var(--mm-px))' }}>No repeated academic pattern is large enough for a suggested group.</div>}
+          )) : <div style={{ color: 'var(--mm-text-subtle)', fontSize: 'calc(12 * var(--mm-px))' }}>{academicCoverage ? 'No repeated academic pattern is large enough for a suggested group.' : 'Not checked here: Home does not read students’ grades.'}</div>}
         </div>
 
         <div style={cardStyle}>
