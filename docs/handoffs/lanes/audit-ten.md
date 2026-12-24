@@ -53,7 +53,7 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | ROW-SIGN-ANALYZER-SMALL-VALUES `8971b9586833…`, with its cut for after rows 533 to 556: small answers in radical equations in the sign analyzer | **TAKE**, on the lane's full run of all eight. The owner's yes is needed: marks change. Functions with or before Hosting |
 | ROW-SYSTEMS-SMALL-VALUES `49b65a20290f…`, or after rows 533 to 556 `c7c10c9d815f…`: small answers in the systems workspace, its own rule | **TAKE**, on the lane's full run of all eight. It does not need the bridge. The owner's yes is needed: marks change. Functions with or before Hosting |
 | SMALL-VALUES-FOLLOW-UP `5d7f6a0e4595…`, then SYSTEMS-SMALL-VALUES-FOLLOW-UP `057e96274093…`, on the eight | **TAKE**, both. Everything owed or raised on the eight is done. Land them with the eight |
-| PRECALCULUS-F4B-GRID-ON-A-PHONE `b8c6e0b7818a…`, on PRECALCULUS-F4 | **TAKE** for my part (the tests and where a tap lands), switch `NEW_COURSES` off; the lane's full run is clean. The look is audit eight's |
+| PRECALCULUS-F4B-GRID-ON-A-PHONE, second cut `2393a480533e…` (replaces `b8c6e0b7818a…`), on PRECALCULUS-F4 | **TAKE** for my part (the tests and where a tap lands), switch `NEW_COURSES` off; the lane's full run of the first cut is clean, and the second adds tests only. The look is audit eight's |
 | ROW-BRIDGE-SMALL-VALUES, final cut `72bd47f6b4a6…`, small answers in the exponent and logarithm tool, on main `45f9341d7` | **TAKE**, final: the lane's full run is clean. The owner said yes on 24 December (Q488). An answer exactly 5% off is now right. Replaces `c4faa1424b22…` and `038f3d21efdc…`. Functions with or before Hosting |
 | ROW-SEQUENCE-SMALL-VALUES, final cut `60744e3e72fa…`, the same rule in the Sequence Explorer, on top of the bridge | **TAKE**, final: the lane's full run is clean. The owner said yes on 24 December (Q488). Replaces `3012ad87fc91…` and `1c3c5cbe3dd6…`. If both land as one pull request, three ledger records must be cut again (below) |
 | ROW-BRIDGE-SMALL-VALUES, second cut `038f3d21efdc…`, small answers in the exponent and logarithm tool | **DO NOT TAKE this cut: my TAKE is withdrawn.** An answer exactly 5% off is sometimes refused (0.07 for 1/15). The lane found it and is cutting again. Replaces `14aeb2f39c43…`. Needs a Functions deploy, with or before Hosting |
@@ -676,6 +676,10 @@ The rule is the one of ROW-BRIDGE: a typed number is right within the old allowa
 - **One marking line changed:** a rounded candidate stands for the nearest solution, not the first one close enough. The 19 honest answers marked wrong above are now right, and against main still nothing becomes right that was wrong (47,733 equations).
 - **The parabola and inverse solutions** now say the number on the screen.
 - **8 of 8 faults red**, the three that were green among them. 2,105 of 2,105 tool tests, lint 0, ledger 0 for each, test names removed 0. **Not run:** the full suite on these two.
+
+## PRECALCULUS-F4B-GRID-ON-A-PHONE, second cut (`2393a480533e…`, tree `47a6247cc809`): TAKE for my part, switch off
+
+One commit more than the cut below, tests only: each browser check now taps a grid with thousands up its side. The old tap sum put back, across or down, in either tool: 4 of 4 red, at 320 by 640. Both checks pass clean, 47 of 47 nearby tests, ledger 0 from main, test names removed 0. Nothing is owed. **Not run again:** the full suite.
 
 ## PRECALCULUS-F4B-GRID-ON-A-PHONE (`b8c6e0b7818a…`, tree `94e07d079bbe`): TAKE for my part, switch off
 
