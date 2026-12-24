@@ -2,7 +2,15 @@
 
 Newest first. Rows are numbered as on the polish walk (`docs/handoffs/lanes/polish-walk.md` on `claude/lane-polish-walk`). Base: main `5f52032a5`. Made-up people only, in the in-memory test school on main and on single screens drawn from made-up data (not the demo school, which is not on main); nothing from production was read or written.
 
-## 2026-12-24, 08:50 UTC: the coordinator's first hour: two held drafts, one row already mended
+## 2026-12-24, 09:15 UTC: row 6 cut again; the open follow-up reproduced
+
+**Row 6, second cut:** `take-off-the-follow-up-list.patch`, sha256 `a313aa46e03074492973fa6743a983be3ab1bcd47688f95b2c256f19a8283307`, tree `c8f3c509aa2deff41089a432c3a552743fde9161`. The first cut, below, is **not to be taken**: about a week later a follow-up taken off the list would have come back as owed in the new view. Found here, before any audit answered. Rows 10 and 6 together: tree `590aac5778a04fc7c00b4f00b53c4e91e4562ea0`. Checks again: own tests 6 of 6, five breaks red, ledger exit 0, 0, 0 and -8 bytes, the browser check green in both views. No rule, index or server function changes.
+
+**Reproduced, no patch: a contact saved for a parent follow-up leaves it open.** Both views. A teacher fills in the contact, saves it, is told it was recorded, and the follow-up is still owed. Detail in the first-hour README.
+
+**The full platform suite** was stopped for the new cut and started again on both together, tree `590aac5778a0`.
+
+## 2026-12-24, 08:46 UTC: the coordinator's first hour: two held drafts, one row already mended
 
 Base `df50a21a8c9c`, rig `ea9fbd901`. Everything is in `slice-patches/polish-top-twenty/first-hour/` (README, patches, the check, pictures). **Both drafts wait for the owner's yes.**
 
@@ -19,7 +27,7 @@ Base `df50a21a8c9c`, rig `ea9fbd901`. Everything is in `slice-patches/polish-top
 
 **One thing seen on the way, read in the code and not reproduced:** when a contact is recorded for a parent follow-up, the workspace hands over which follow-up it answers (`TeacherWorkspace.jsx:1429`), but `recordStudentSupportEvent` does not save that. The follow-up may then stay open in the Action Center.
 
-**Running:** the full platform suite on both drafts together, tree `943657c68691`.
+The full platform suite on this pair was stopped before a result: section above.
 
 ## 2026-12-24, 08:20 UTC: row 162 clean on `df50a21a8c9c`; the two load-sensitive jobs side by side
 

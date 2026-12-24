@@ -1,6 +1,6 @@
-From f46ed8d78c5c76653be9907b5f8915e455dbe950 Mon Sep 17 00:00:00 2001
+From b0b57c92a0553d2c4831366592e88f2c36fc06c8 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Thu, 24 Dec 2026 08:38:03 +0000
+Date: Thu, 24 Dec 2026 08:48:04 +0000
 Subject: [PATCH] A parent follow-up pressed by mistake can be taken back
 
 One press on a live tile put a student on the Parent Follow-Up list, with
@@ -10,17 +10,17 @@ Coordinator's first hour, row 6. Waits for the owner's yes.
 
 Claude-Session: https://claude.ai/code/session_01L3q7PP4H3o3fhM6ZCjQWoY
 ---
- ...-top-twenty-take-off-the-follow-up-list.md | 19 ++++++
+ ...-top-twenty-take-off-the-follow-up-list.md | 30 ++++++++
  .../app/teacher/teacherPanelPrefetch.js.json  |  4 +-
  .../src/app/teacher/teacherPanels.js.json     |  1 +
  .../teacher/ParentFollowUpRows.jsx.json       |  3 +
  .../teacher/StudentSupportDashboard.jsx.json  |  7 ++
  src/app/teacher/teacherPanelPrefetch.js       |  4 +-
  src/app/teacher/teacherPanels.js              |  2 +
- src/components/teacher/ParentFollowUpRows.jsx | 41 ++++++++++++
+ src/components/teacher/ParentFollowUpRows.jsx | 42 +++++++++++
  .../teacher/StudentSupportDashboard.jsx       | 32 +++------
- tests/platform/parentFollowUpUndo.test.mjs    | 66 +++++++++++++++++++
- 10 files changed, 154 insertions(+), 25 deletions(-)
+ tests/platform/parentFollowUpUndo.test.mjs    | 72 +++++++++++++++++++
+ 10 files changed, 172 insertions(+), 25 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/polish-top-twenty-take-off-the-follow-up-list.md
  create mode 100644 docs/plans/switch-ledger/src/components/teacher/ParentFollowUpRows.jsx.json
  create mode 100644 docs/plans/switch-ledger/src/components/teacher/StudentSupportDashboard.jsx.json
@@ -29,10 +29,10 @@ Claude-Session: https://claude.ai/code/session_01L3q7PP4H3o3fhM6ZCjQWoY
 
 diff --git a/docs/plans/switch-ledger/notes/polish-top-twenty-take-off-the-follow-up-list.md b/docs/plans/switch-ledger/notes/polish-top-twenty-take-off-the-follow-up-list.md
 new file mode 100644
-index 000000000..67d62616d
+index 000000000..278473932
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/polish-top-twenty-take-off-the-follow-up-list.md
-@@ -0,0 +1,19 @@
+@@ -0,0 +1,30 @@
 +# A parent follow-up pressed by mistake can be taken back (lane: polish top twenty)
 +
 +Box **a**, a visible change with no switch. **Waits for the owner's yes.** From row 6 of the coordinator's first hour.
@@ -47,7 +47,18 @@ index 000000000..67d62616d
 +
 +**When it is there:** only for a student listed by that press alone. Not for a day the teacher confirmed, a note they wrote, or an integrity incident.
 +
-+**What it saves:** one more record in the student support history, "Teacher took the student off the Parent Follow-Up list." The first record stays. The Action Center then counts the follow-up as completed.
++**What it saves:** one new document in the collection `studentSupportEvents`, by the function that saves every support event today (`recordStudentSupportEvent`). Nothing is edited or deleted, so the first record stays. The Action Center then counts the follow-up as completed.
++
++| Field | Value |
++| --- | --- |
++| `kind`, `stage` | `resolved`, `actionTaken`: both words are in use today, not together |
++| `summary` | "Teacher took the student off the Parent Follow-Up list." |
++| `evidence.resolvesEventId` | the id of the follow-up it answers. Readers know this field already; nothing wrote it in `evidence` until now |
++| `source` | `supportDashboard` |
++| `studentId`, `studentName`, `classId`, `classPeriod` | the student and the class on the page |
++| the rest | what that function writes for every event: version, signal key, the teacher's own address, the times, and empty fields |
++
++**No rule, index or server function changes.** The rule for this collection already lets a teacher add an event for their own student.
 +
 +**What does not change:** the press itself, its notice, the other words, and who can do it. No question is asked first.
 +
@@ -75,12 +86,12 @@ index b94a187ce..69c33c476 100644
  ]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/ParentFollowUpRows.jsx.json b/docs/plans/switch-ledger/src/components/teacher/ParentFollowUpRows.jsx.json
 new file mode 100644
-index 000000000..54c065edc
+index 000000000..2b46cfe0e
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/teacher/ParentFollowUpRows.jsx.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"8266814c2450231a","at":"+1,41 (added)","box":"a","what":"NEEDS THE OWNER'S YES: a parent follow-up pressed by mistake can be taken back (row 6 of the coordinator's first hour)"}
++{"key":"2f83e28578d79772","at":"+1,42 (added)","box":"a","what":"NEEDS THE OWNER'S YES: a parent follow-up pressed by mistake can be taken back (row 6 of the coordinator's first hour)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/StudentSupportDashboard.jsx.json b/docs/plans/switch-ledger/src/components/teacher/StudentSupportDashboard.jsx.json
 new file mode 100644
@@ -132,10 +143,10 @@ index 1baa8ad33..8205e2291 100644
  // The root administrator's screen (app/teacher/TeacherWorkspace.jsx, ./administrationView.jsx), asked for as the workspace draws for that account.
 diff --git a/src/components/teacher/ParentFollowUpRows.jsx b/src/components/teacher/ParentFollowUpRows.jsx
 new file mode 100644
-index 000000000..069134768
+index 000000000..02f185d2f
 --- /dev/null
 +++ b/src/components/teacher/ParentFollowUpRows.jsx
-@@ -0,0 +1,41 @@
+@@ -0,0 +1,42 @@
 +import { SUPPORT_EVENT_KIND, SUPPORT_EVENT_STAGE } from '../../platform/teacher/studentSupportSignals.js';
 +
 +/*
@@ -143,7 +154,8 @@ index 000000000..069134768
 + *
 + * "Parent follow-up" on a Live tile lists a student with one press and asks nothing first, so a press by mistake can be
 + * taken back here. Only that press: not a day the teacher confirmed, a note they wrote, or an integrity incident. The
-+ * history is append-only and keeps both records; the later one names the earlier.
++ * history is append-only and keeps both records; the later one names the earlier. Its kind is one the new view reads from
++ * the server (nextView/waitingReads.js); its stage is not "resolved", which would also end the student's Watch Practice.
 + */
 +export default function ParentFollowUpRows({ entries, events, labelFor, onOpenStudent, record, actionButton }) {
 +  const pressesOf = ({ studentId }) => events.filter((event) => event.studentId === studentId && event.kind === SUPPORT_EVENT_KIND.PARENT_FOLLOW_UP);
@@ -167,8 +179,8 @@ index 000000000..069134768
 +        },
 +      })}>Mark contacted</button>
 +      {onlyPressed(entry) && <button type="button" style={{ ...actionButton, margin: '6px 0 0 6px' }} onClick={() => pressesOf(entry).forEach((event) => record({
-+        kind: SUPPORT_EVENT_KIND.TEACHER_INTERVENTION,
-+        stage: SUPPORT_EVENT_STAGE.RESOLVED,
++        kind: SUPPORT_EVENT_KIND.RESOLVED,
++        stage: SUPPORT_EVENT_STAGE.ACTION_TAKEN,
 +        studentId: entry.studentId,
 +        studentName: entry.studentName,
 +        summary: 'Teacher took the student off the Parent Follow-Up list.',
@@ -240,10 +252,10 @@ index 3a7039d97..d0534ec7d 100644
          <div style={cardStyle}>
 diff --git a/tests/platform/parentFollowUpUndo.test.mjs b/tests/platform/parentFollowUpUndo.test.mjs
 new file mode 100644
-index 000000000..d7a69b630
+index 000000000..266e9a31e
 --- /dev/null
 +++ b/tests/platform/parentFollowUpUndo.test.mjs
-@@ -0,0 +1,66 @@
+@@ -0,0 +1,72 @@
 +/*
 + * A PARENT FOLLOW-UP PRESSED BY MISTAKE CAN BE TAKEN BACK.
 + *
@@ -257,6 +269,7 @@ index 000000000..d7a69b630
 +import { readFileSync } from 'node:fs';
 +import { SUPPORT_EVENT_KIND as KIND, SUPPORT_EVENT_STAGE as STAGE, buildWatchPracticeList, hasDismissedSignal } from '../../src/platform/teacher/studentSupportSignals.js';
 +import { buildTeacherActionItems } from '../../src/platform/teacher/teacherActionCenter.js';
++import { WAITING_EVENT_KINDS } from '../../src/platform/teacher/nextView/waitingReads.js';
 +
 +const read = (file) => readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8');
 +const rows = read('src/components/teacher/ParentFollowUpRows.jsx');
@@ -269,7 +282,7 @@ index 000000000..d7a69b630
 +const pressed = { ...base, id: 'e-1', kind: KIND.PARENT_FOLLOW_UP, stage: STAGE.TEACHER_CONFIRMED, createdAt: at(5) };
 +
 +// The record the button writes, as the file has it.
-+const taken = rows.match(/record\((\{\s+kind: SUPPORT_EVENT_KIND\.TEACHER_INTERVENTION[\s\S]+?evidence: \{ resolvesEventId: event\.id \},\s+\})\)/)?.[1];
++const taken = rows.match(/record\((\{\s+kind: SUPPORT_EVENT_KIND\.RESOLVED[\s\S]+?evidence: \{ resolvesEventId: event\.id \},\s+\})\)/)?.[1];
 +const undoOf = (event) => run(`(${taken})`, ['SUPPORT_EVENT_KIND', 'SUPPORT_EVENT_STAGE', 'entry', 'event'], [KIND, STAGE, base, event]);
 +const undone = { ...base, ...undoOf(pressed), id: 'e-2', createdAt: at(4) };
 +// The events the list is made from, as the dashboard has it.
@@ -283,6 +296,11 @@ index 000000000..d7a69b630
 +  assert.equal(owed([pressed]), 1);
 +  assert.deepEqual(eventsFor([undone, pressed]).map((event) => event.id), ['e-2'], 'the record of taking it back lists nobody: its kind is not a follow-up');
 +  assert.equal(owed([undone, pressed]), 0);
++});
++
++test('the new view, which asks the server for a few kinds of record only, is sent this one', () => {
++  const sent = [undone, pressed].filter((event) => WAITING_EVENT_KINDS.includes(event.kind));
++  assert.equal(owed(sent), 0);
 +});
 +
 +test('only that press is taken back: one made after it stands', () => {

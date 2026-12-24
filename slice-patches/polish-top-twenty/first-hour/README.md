@@ -5,8 +5,8 @@ Base: main `df50a21a8c9c`. **Held drafts. Each waits for the owner's yes.** Rows
 | Row | Patch | sha256 | Tree after |
 | --- | --- | --- | --- |
 | 10 | `gradebook-keeps-its-lesson.patch` | `e97be90828d13467bdc4139e2157b4dff38e6eaa2add2288fc7d697cc6f8332c` | `0b1416bf4f53768772f9c65e1ec214c721d77083` |
-| 6 | `take-off-the-follow-up-list.patch` | `00dd47f07df9458f7aa3f0887ec40d976abd8af5762b7f0edc7d9d30a1a509a8` | `f9514c34085cdfee8e09d4dbb04a0555f4454bf6` |
-| 10 and 6, either order | both | | `943657c6869147ee9a2583a7b0ff9ad3c5559c43` |
+| 6 | `take-off-the-follow-up-list.patch` | `a313aa46e03074492973fa6743a983be3ab1bcd47688f95b2c256f19a8283307` | `c8f3c509aa2deff41089a432c3a552743fde9161` |
+| 10 and 6, either order | both | | `590aac5778a04fc7c00b4f00b53c4e91e4562ea0` |
 | 13 | **none: #928 already mends it** | | |
 
 Server functions touched: none. New reads: none. Row 6 saves one more record when its button is pressed.
@@ -32,6 +32,8 @@ Server functions touched: none. New reads: none. Row 6 saves one more record whe
 - Both views: classic Home under Live Class; in the new view, Grading, To review, "Productivity review and notes". It is the one shared card. No file of the new view is changed.
 - Not offered for a day the teacher confirmed, a note, or an integrity incident.
 - The history keeps the press and adds "Teacher took the student off the Parent Follow-Up list." The notice after it is today's "Student support note recorded". The Action Center then counts the follow-up as completed.
+- **What it saves:** one new document in `studentSupportEvents`, by the function that saves every support event today: `kind` `resolved`, `stage` `actionTaken`, `summary` as above, `evidence.resolvesEventId` (the follow-up it answers), `source` `supportDashboard`, the student and the class; the rest is what that function writes for every event. The patch's own note has the table. **No rule, index or server function changes.**
+- **Second cut.** The first (`00dd47f07df9`) saved a kind the new view does not ask the server for. It looked right on the day, because the newest 750 events are read as well. About a week later the follow-up would have come back as owed in Families and on Home. A platform test now holds the kind; the browser check cannot see this fault.
 - No dialog. The press itself and its notice are unchanged.
 - **Why not an undo on the tile itself:** built and measured first; it adds 278 compressed bytes to teacher Home. This form adds none, and still works after the page is loaded again.
 - The card's own sentence, "Requires repeated teacher-confirmed productivity concerns", is still untrue of a student added by one press. Its words are not changed here.
@@ -51,8 +53,8 @@ Server functions touched: none. New reads: none. Row 6 saves one more record whe
 | --- | --- |
 | `firstHour.mjs`, both views, on main | rows 10, 6 and 13 red |
 | The same with both patches | rows 10 and 6 green; 13 red, as it should be |
-| The same on #928, polish fixes' `after-928/1` and `2`, and both patches together | all green, row 13 too |
-| Own tests, 4 and 5 | green; five and six breaks, each red |
+| The same on #928, polish fixes' `after-928/1` and `2`, and both patches together | all green, row 13 too (row 6 in its first cut) |
+| Own tests, 4 and 6 | green; five breaks each, each red |
 | Switch ledger, each and both; `switchLedger.test.mjs`, each | exit 0 |
 | First load by content, names still: sign-in, student home, teacher home | row 10: 0, 0, 0. Row 6: 0, 0, -8. Budget exit 0 |
 | Full platform suite on both together | running; the status page has it |
@@ -62,3 +64,9 @@ Server functions touched: none. New reads: none. Row 6 saves one more record whe
 **Overlap:** `gradebookTabView.jsx` is also changed by #928, polish fixes' later set, and recovery's cuts 2 and 4. Row 10's code goes on each unchanged; the ledger record `gradebookTabView.jsx.json` must be joined. `StudentSupportDashboard.jsx` is also changed by the teacher view lane's `teacher-home-truth` 01 and 02: row 6's code goes on unchanged.
 
 Pictures, before and after: `pictures/row-10-*`, `pictures/row-6-*`.
+
+## A contact saved for a follow-up leaves the follow-up open: reproduced, no patch
+
+Main `df50a21a8c9c`, both views, `contactCloses.mjs`. A teacher opens the follow-up from the Action Center (new view: To review, Open Contact). The form comes filled in: the student, and "Parent contact completed." They press Save contact. The notice says "Student support note recorded". **The follow-up is still there, open and owed:** in the Action Center, in To review and in Families. Saving again does not close it.
+
+Why: the workspace says which follow-up the contact answers (`TeacherWorkspace.jsx:1429`), and `recordStudentSupportEvent` (`studentSupportStore.js`) does not save that field. Row 6's button, on a student listed by one press, does close it. Pictures: `pictures/contact-saved-still-open-*`.

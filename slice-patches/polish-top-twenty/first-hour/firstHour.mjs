@@ -33,9 +33,9 @@ const open = async (view, size = LAPTOP) => {
   if (mark !== view) throw new Error(`the page is in the ${mark} view, not ${view}`);
   return page;
 };
-const PLACES = { Grades: ['grading', 'Gradebook'], Students: ['students', null], 'Grade Export': ['grading', 'TEAMS'] };
+const PLACES = { 'Action Center': ['grading', 'To review'], Home: ['home', null], Grades: ['grading', 'Gradebook'], Students: ['students', null], 'Grade Export': ['grading', 'TEAMS'] };
 const go = async (page, view, name) => {
-  if (view === 'classic') await page.locator('nav.mm-dashboard-nav').getByRole('button', { name: new RegExp(`${name}$`) }).first().click();
+  if (view === 'classic') await page.locator('nav.mm-dashboard-nav').getByRole('button', { name: new RegExp(`${name}( \\(\\d+\\))?$`) }).first().click();
   else {
     const [place, tab] = PLACES[name];
     await page.locator(`nav[aria-label="Teacher places"] [data-place="${place}"]`).locator('visible=true').first().click();
@@ -62,6 +62,13 @@ const chooseLesson = async (page, title) => {
   await page.waitForTimeout(900);
 };
 const scores = (page) => page.getByRole('region', { name: 'Gradebook scores by student' });
+
+// How many follow-ups are owed: this student's rows in the Action Center; in the new view To review's own count, for the class.
+const owedFor = async (page, view, name) => {
+  await go(page, view, 'Action Center'); await page.waitForTimeout(3000);
+  if (view === 'classic') return page.locator('main tr, article, li').filter({ hasText: name }).filter({ hasText: /parent follow-up/i }).count();
+  const said = (await page.locator('main').first().innerText()).match(/(\d+) family follow-ups?/); return said ? Number(said[1]) : 0;
+};
 
 const ROWS = {
   // The lesson a teacher chose is still there when they come back; another class still starts on its own.
@@ -117,6 +124,10 @@ const ROWS = {
       await page.locator('nav[aria-label$=" screens"] button').filter({ hasText: /^To review$/ }).first().click(); await page.waitForTimeout(1500);
       await page.locator('summary').filter({ hasText: 'Productivity review and notes' }).click(); await page.waitForTimeout(1500);
     }
+    // What is owed is read first, so that "none owed" after it means something.
+    const owedBefore = await owedFor(page, view, 'Arden Fernhill'); say(owedBefore === 1, `6 ${view}: pressed once, the Action Center says ${owedBefore} owed for this student`);
+    if (view === 'classic') await go(page, view, 'Home');
+    else { await page.locator('details').filter({ hasText: 'Productivity review and notes' }).last().evaluate((e) => { e.open = true; }); await page.waitForTimeout(1500); }
     await card.waitFor(); const pressed = await list();
     say(pressed !== before, `6 ${view}: pressed once, the list says: ${pressed}`);
     const shown = card.locator('..'); await shown.evaluate((e) => scrollTo(0, scrollY + e.getBoundingClientRect().top - 60)); await shot(page, `row-6-${view}-1-pressed`);
@@ -125,6 +136,14 @@ const ROWS = {
     if (offered) {
       await undo.click(); await page.waitForTimeout(1500);
       say(await list() === before, `6 ${view}: taken back, the list says: ${await list()}`); await shot(page, `row-6-${view}-2-taken-back`);
+      if (view === 'new') { await go(page, view, 'Home'); }
+      if (view === 'new') { // Families asks the server for a few kinds of record only (nextView/waitingReads.js)
+        await page.locator('nav[aria-label="Teacher places"] [data-place="families"]').locator('visible=true').first().click(); await page.waitForTimeout(3500);
+        const said = (await page.locator('main').first().innerText()).replace(/\s+/g, ' ').match(/Families to contact ?(\(\d+\))?/)?.[0];
+        const named = await page.locator('.tn-needs__row, li').filter({ hasText: 'Arden Fernhill' }).filter({ hasText: /follow-up/i }).count();
+        say(named === 0, `6 new: taken back, Families lists the student ${named} times ("${said}")`);
+      }
+      const owed = await owedFor(page, view, 'Arden Fernhill'); say(owed === 0, `6 ${view}: taken back, the Action Center says ${owed} owed for this student`);
     }
     await page.context().close();
   },

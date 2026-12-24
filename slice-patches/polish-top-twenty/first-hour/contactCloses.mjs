@@ -1,0 +1,32 @@
+// Does recording the contact close the parent follow-up it was opened from? Made-up school, classic view. Run as firstHour.mjs is.
+import path from 'node:path';
+const TREE = process.env.RIG_TREE; const { newSchoolContext } = await import(path.join(TREE, 'tests/browser/teacherWorkflow/schoolClock.mjs'));
+const { chromium } = await import(process.env.PLAYWRIGHT_MODULE);
+const browser = await chromium.launch();
+const page = await (await newSchoolContext(browser, { viewport: { width: 1366, height: 768 }, deviceScaleFactor: 2, serviceWorkers: 'block' })).newPage(); page.setDefaultTimeout(25_000);
+const shot = (name) => process.env.SHOTS && page.screenshot({ path: path.join(process.env.SHOTS, `contact-${name}.png`) });
+const menu = async (name) => { await page.locator('nav.mm-dashboard-nav').getByRole('button', { name: new RegExp(`${name}( \\(\\d+\\))?$`) }).first().click(); await page.waitForTimeout(3000); };
+await page.goto('http://127.0.0.1:5188/tests/browser/teacherWorkflow/index.html?reset=1&weeklyPath=ok&gradeExport=scale&conduct=1&p3StartMin=20');
+await page.getByRole('button', { name: 'Parent follow-up', exact: true }).first().click(); await page.waitForTimeout(1500);
+const row = page.locator('main tr, article, li').filter({ hasText: 'Arden Fernhill' }).filter({ hasText: /parent follow-up/i });
+await menu('Action Center'); console.log('owed after the press:', await row.count(), '|', (await row.first().innerText()).replace(/\s+/g, ' '));
+await row.first().scrollIntoViewIfNeeded(); await shot('1-owed');
+await row.first().getByRole('button', { name: 'Open Parent Contacts' }).click(); await page.waitForTimeout(2500);
+const outcome = page.locator('form textarea').last(); console.log('the form came filled in: student', await page.locator('form select').first().evaluate((e) => e.selectedOptions[0].textContent), '| outcome', await outcome.inputValue());
+await page.getByRole('button', { name: 'Save contact' }).click(); await page.waitForTimeout(2500);
+console.log('notices:', (await page.locator('.mm-toast, [role="status"], [role="alert"]').allInnerTexts()).filter(Boolean).join(' | ').replace(/\s+/g, ' ')); await shot('2-saved');
+await menu('Action Center'); const left = await row.count(); console.log('owed after the contact is saved:', left); if (left) await row.first().scrollIntoViewIfNeeded(); await shot('3-after');
+// The new view, the same way: To review, Families' contact form, To review.
+await page.locator('nav.mm-dashboard-nav').getByRole('button', { name: /Home$/ }).first().click(); await page.waitForTimeout(1500);
+await page.getByRole('button', { name: /try the new teacher view/i }).click(); await page.locator('nav[aria-label="Teacher places"]').first().waitFor({ state: 'attached' }); await page.waitForTimeout(1500);
+const toReview = async () => { await page.locator('nav[aria-label="Teacher places"] [data-place="grading"]').locator('visible=true').first().click(); await page.waitForTimeout(700); await page.locator('nav[aria-label$=" screens"] button').filter({ hasText: /^To review$/ }).first().click(); await page.waitForTimeout(3000); return (await page.locator('main').first().innerText()).match(/\d+ family follow-ups?[^\n]*/)?.[0] || 'no family follow-up'; };
+console.log('new view, To review:', await toReview());
+const open = page.locator('.tn-needs__row').filter({ hasText: /family follow-up/ }).getByRole('button').first(); console.log('its button:', await open.innerText()); await open.click(); await page.waitForTimeout(2500);
+await shot('4-new-families'); console.log('it opens:', (await page.locator('main').first().innerText()).replace(/\s+/g, ' ').slice(0, 420));
+const families = async () => (await page.locator('main').first().innerText()).replace(/\s+/g, ' ').match(/Families to contact ?(\(\d+\))?.{0,150}/)?.[0];
+await page.locator('main').getByRole('button', { name: 'Record contact' }).first().click(); await page.waitForTimeout(1000);
+console.log('its form: student', await page.locator('form select').first().evaluate((e) => e.selectedOptions[0].textContent), '| outcome', await page.locator('form textarea').last().inputValue());
+if (!await page.locator('form textarea').last().inputValue()) await page.locator('form textarea').last().fill('Spoke with the family.');
+await page.getByRole('button', { name: 'Save contact' }).click(); await page.waitForTimeout(3000);
+console.log('new view, after the contact is saved, Families:', await families()); await shot('5-new-after'); console.log('To review:', await toReview());
+await browser.close(); process.exit(left ? 1 : 0);
