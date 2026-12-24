@@ -34,7 +34,7 @@ confirming "Do not count" (row 581). **Box (d).** Merging needs the owner's yes 
 ## Checks
 
 - Real sign-ins against the real functions (`tests/integration/callableBoundaries/lateArrivals.test.mjs`): 30 of 30.
-  Before the fix, on main, 8 of the tests for a move failed for the reasons above.
+  An earlier version of this file, run on main without the fix, failed 10 of its 20 tests.
 - Thirteen faults planted one at a time in the server's rule: each is caught by at least one test.
 - Browser, today's `newTeacherViewParityJourneys.mjs`: `late`, `lateAdmin` and `held` pass at 1366x768 and 390x844,
   light and dark. With the old buttons, `late` fails: focus is on "Yes, do not count".
