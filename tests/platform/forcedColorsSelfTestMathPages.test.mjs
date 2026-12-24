@@ -48,12 +48,14 @@ test('both pages are walked: every page in the list is, in both themes', () => {
   assert.ok(selfTest.indexOf("'math-fixed-colour': {") < selfTest.indexOf("'math-part-fixed-colour': {"));
 });
 
-test('the note says what to expect when the browser pin moves, and the pin points to it', () => {
+test('the note says what to expect when the browser pin moves, and the CI page tells whoever moves it', () => {
   const note = selfTest.slice(selfTest.indexOf('// The same defect made by the page itself'), selfTest.indexOf("  'math-part-fixed-colour': {"));
-  for (const words of ['Playwright 1.55', '.github/actions/setup/action.yml', 'the walk is\n  // not broken', "the owner's decision"]) assert.ok(note.includes(words), words);
-  const setup = read('.github/actions/setup/action.yml');
-  const pin = setup.indexOf('npm install --no-save playwright@1.55.0');
-  assert.ok(pin > 0, 'the pin the note names is the pin there is');
-  const above = setup.slice(setup.lastIndexOf('\n    - if:', pin) - 300, pin);
-  assert.match(above, /'math-part-fixed-colour' in\n\s+# tests\/browser\/forcedColorsSelfTest\.mjs/);
+  for (const words of ['Playwright 1.55', '.github/actions/setup/action.yml', 'the walk is\n  // not broken', "the owner's decision", 'docs/ci.md']) assert.ok(note.includes(words), words);
+  // The version the note and the page name is the version CI installs.
+  const pinned = read('.github/actions/setup/action.yml').match(/npm install --no-save playwright@(\d+\.\d+)\.\d+/);
+  assert.ok(pinned, 'the setup action pins a Playwright version');
+  assert.ok(note.includes(`Playwright ${pinned[1]},`), `the note names Playwright ${pinned[1]}`);
+  const docs = read('docs/ci.md');
+  const section = docs.slice(docs.indexOf('## Before you move the Playwright version'), docs.indexOf('## The longest jobs are split'));
+  for (const words of [`playwright@${pinned[0].split('@')[1]}`, 'tests/browser/forcedColorsSelfTest.mjs', 'math-fixed-colour', 'math-part-fixed-colour', "owner's\ndecision", 'must-find']) assert.ok(section.includes(words), words);
 });

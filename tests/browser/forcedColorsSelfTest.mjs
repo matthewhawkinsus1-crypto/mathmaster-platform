@@ -202,6 +202,7 @@ export const PAGES = {
   // .github/actions/setup/action.yml moves and 'math-fixed-colour' then finds nothing in the light theme, the walk is
   // not broken: that page has no defect left on that browser. It is a must-find all the same, and what becomes of it
   // is the owner's decision at that time; this page keeps the rule proven either way.
+  // (docs/ci.md, "Before you move the Playwright version", says the same to whoever moves the pin.)
   'math-part-fixed-colour': {
     css: `${THEMED} math-span::part(render) { color: #fff; forced-color-adjust: none; }`,
     html: '<p>Solve <math-span id="planted">2x+5=17</math-span>.</p>',
