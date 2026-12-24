@@ -2,6 +2,12 @@
 
 Newest first.
 
+## 2026-12-24, 10:10 UTC: the eleven for the main after #954, tried
+
+**The lead, 10:10 UTC, in full:** "Yes: at the cut for the main after #954, PACING-THREE-PHRASES goes in as the last commits, eleven approved patches in one file, with a note saying exactly where to stop to leave it off and the tree at that point. Audit two reads the joined file. Your full run of the ten with the three phrases on df50a21a8c9c is noted."
+
+- **Tried on a trial merge** of main `96734c77e0d3` with #954 at `ae3003d920f7` (tree `91a552ff0ea1`): the eleven go on with ledger records joined and no code clash; ledger 0 and ledger-order test 14 of 14 after each part; the 1,093 product, test and note lines are the same; 83 of 83 tests in the twelve nearest files. Stop at tree `4082bc3c39da` for the ten, `efe09ce41900` with row 156. **A trial only:** nothing to land until #954 is on main, and these trees hold only if it lands as it stands.
+
 ## 2026-12-24, 10:06 UTC: the ten with row 156's three phrases are run in full on `df50a21a8c9c`, all green
 
 - **Tree `349dc550abc1`** (the ten's cut `f0f5f3fb4e6b`, then PACING-THREE-PHRASES `2bce98107427`): platform suite 22,931 run, 22,929 passed, 0 failed, 2 skipped, exit 0; own tests 1,500 of 1,500; plain checks 20 of 20; six teacher browser jobs, both views, 6 of 6, rig `ea9fbd901`, alarm proved, no alarm; first load sign-in 0, each Home 4 bytes smaller. No function, rule or index changes, so no emulator suites.
