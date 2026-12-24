@@ -45,7 +45,7 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | 954-MEND `81f841487896…`, the teacher-screen check on #954 | **TAKE.** The check is not weaker. #954's head `d7198e8d83ab` has exactly this tree |
 | ROW-BRIDGE-SMALL-VALUES, second cut `038f3d21efdc…`, small answers in the exponent and logarithm tool | **TAKE**, once the lane's full run is clean (the lane reports the owner chose option A on one-digit roundings). Replaces `14aeb2f39c43…`. Needs a Functions deploy, with or before Hosting |
 | ROW-SEQUENCE-SMALL-VALUES `1c3c5cbe3dd6…`, the same rule in the Sequence Explorer | **TAKE**, on the same condition, after the bridge. Functions with or before Hosting |
-| ROW-556, recut `1983d2f0f7fa…`, every tool's number box takes a fraction | **TAKE**, once the lane's full run is clean. Same code and tests as `a499653ec383…`. Functions with or before Hosting |
+| ROW-556, recut `1983d2f0f7fa…`, every tool's number box takes a fraction | **TAKE**, final: **full run clean** on tree `ff5e51244836` (23,038 tests, 0 fail; the lane's browser check of the boxes 173 of 173). Same code and tests as `a499653ec383…`. Functions with or before Hosting |
 | HONORS-CHECKS-ON-A-PHONE `b6160d809124…`, two browser checks on #954 | **TAKE.** Not weaker |
 | PRECALCULUS-F5-PIECEWISE `be5370a07b51…`, step and piecewise graphs | **TAKE**, switch `NEW_COURSES` off |
 | PRECALCULUS-F4-WAVES `1bc180aabe42…`, sine and cosine graphs | **TAKE**, switch `NEW_COURSES` off; the lane's full run is clean |
