@@ -4,7 +4,7 @@ As of 2026-12-24 11:23 UTC. Findings: `../review-student-chromebook-day.md` (29)
 applied nowhere. Audit three: own numbers `8e74bf19423f` **TAKE**; the late-answer slices **CONFIRMED** as cut on `480698680928` (`on-0d0883f2/` differs by ledger rows and one note paragraph).
 
 **`main` is `45f9341d7e24`** (tree `91a552ff0ea1`; #954; from `git ls-remote`). Not called green here until its own CI ends. #954 changes three code files this lane's patches also change (`QuestionEngine.jsx`, `assignmentWorkspaceView.jsx`, `secureExamNavigationModel.js`), in other places.
-- **Cut again, `slice-patches/on-45f9341d/`, ledger rows only; every added and removed line of code, test and note is the same.** Back to audit three:
+- **Cut again, `slice-patches/on-45f9341d/`, ledger rows only; every added and removed line of code, test and note is the same.** **Audit three: all CONFIRMED** (24 December, by message 11:34 UTC), with slices 1 to 3, the on-hold test and the Path patch as they are; Q215's tree not checked by it:
   - `LATE-TEST-ANSWERS-4-STUDENT-WORDS` `0a7ea5298e85fa4abeb1990d65cf1f363e9862f2f471868c3ddc129d8a5976df`
   - `WARMUP-CLOSED-WORDS` `21437f2af27341cf9927439fdaa9d665e3b8c9bad334d9e7d4c8044a8767ee0e`
   - `HELD-OWN-NUMBERS-KEEP-THE-ANSWER` `df2ac5f6a0f275d79cf3bd7947f12e7bf94b7660b97d8b4e604e89989baa80dd` (still HELD)
