@@ -44,6 +44,24 @@ Each was checked against the server's own function in the emulator, and each has
 - One line is added to a safety list, `tests/platform/operatorToolDefaults.test.mjs`: the tool refuses when run with no flags.
 - No server function and no page changes. First load: 0 bytes, since nothing the app loads is touched.
 
+### On `main` `96734c77e` (#928, 24 December): every patch applies as it is
+
+**Nothing is cut again. Every file and sha256 in the table below stands.** Only the trees differ. Each was tried on `96734c77e0d321606b80371dcf2bb1457fea74e2` (tree `445bad634391`): the ledger exits 0 at every step, `switchLedger.test.mjs` passes, and so do each patch's own tests. That `main` had no CI result yet when this was written.
+
+| Patch | Tree on `96734c77e` |
+|---|---|
+| ASVAB-1, then 2, 3, 5, 6, each on the one before | `24d55270c0cf`, `2f66de5f3530`, `be4362885ae1`, `35dddcefb35c`, `bfc93d739438` |
+| ASVAB-WATER-LEVEL | `b49fe11677d0` |
+| on it, the two SECURE-TEST patches | `776be5f48dba`, `d7539e12cdd9` |
+| on them, WHOLE-BANK-CHECKER-AFTER-WATER-LEVEL | `e3ad6eb6cf8d` |
+| EXAM-PRACTICE-COMES-LATER | `6ea44fbb0d12` |
+| REPORT-SAVED-PATH-SETTINGS | `54c21fd26604` |
+| STORED-RECORDS-FIT | `9ebd858509e6` |
+
+- The report's and STORED-RECORDS-FIT's emulator suite ran with both in: 38 of 38 pass.
+- No patch here touches a file #928 changed.
+- PATH-B is still **DO NOT TAKE**, and was not tried.
+
 ### On `main` `df50a21a8` (24 December): what to take now
 
 #959 and #957 are on `main`. This table is the one to use; the older ones are history.
