@@ -19,18 +19,18 @@ Each row goes on the one before it. The trees were made by applying these files 
 
 ### What a teacher sees, classic view and new view
 
-The new teacher view came to main with #926. No patch here changes a teacher screen's layout or words, or a file of the new view. By reading the code, both views draw the same components for these. **No patch has been checked in a browser in the new view yet.**
+**Both views checked on main `53bbd182c`, 24 December, at 1366 and 390 px: the questions are the same in both.** The real app on the teacher harness, inside the shared rig's seal. No page error. No patch here changes a teacher screen's layout or words, or a file of the new view.
 
 | Patch | Where a teacher meets it | Classic view | New view |
 | --- | --- | --- | --- |
 | 1 and 5 | nowhere: a student's worked example | nothing to check | nothing to check |
-| 2 and 3 | a question's answer, sentence or label, where a teacher previews that question | not checked on screen | not checked on screen |
+| 2 and 3 | a question's answer, sentence or label, where a teacher previews that question | one version of five changed families opened in the Test preview | the same: every word, box and size |
 | 4 | nowhere: ledger records | nothing to check | nothing to check |
-| 6 | the version of a question drawn in the Live Challenge dry run | not checked on screen | not checked on screen |
-| 7 | the choices and key of secure test questions, in the Test preview | not checked on screen | not checked on screen |
-| 8 | a number box in the My Math Path preview, the question review panel and the Test preview: it keeps the words typed in it | not checked on a teacher screen | **owed before it is called ready** |
+| 6 | the version of a question drawn in the Live Challenge dry run | the dry run opened with one of those questions. Which version is drawn is the server's work, checked by `liveChallengeVersionDraw` | the same question and words; the box is wider, as the page is |
+| 7 | the choices and key of secure test questions, in the Test preview | both changed questions opened | the same |
+| 8 | a number box in a teacher's preview: it keeps the words typed in it | typed in the Test preview: `40 visitors` stays `40visitors`, `3 or 5` stays `3or5`, `-2/3` is still a fraction | the same |
 
-Owed on the newest main, when the browser list ends: row 8 typed in a teacher's preview in both views, and one look at rows 2, 3, 6 and 7 in each.
+Not opened: the number box in the My Math Path preview and in the question review panel. They use the same box.
 
 - **On main `716113f5d` (#949) every file applies.** Trees in the same order: `06918195983b`, `96ee98bf5486`, `9a22708fa3eb`, `1061213e2fe9`, `0f39b32090bd`, `815f391ddda8`, `361e1e9a2fbf` and `0dd868800286`, `fcc22b00db22`. The ledger on the whole stack exits 0.
 - **Why row 7's second patch changed.** Its own test, `tests/platform/choiceBoxKeysAreOptions.test.mjs`, said the banks hold exactly 3,258 choice boxes. #941 rewrote three questions and there are more now, so the patch would have turned CI red on any main since. No box was wrong.

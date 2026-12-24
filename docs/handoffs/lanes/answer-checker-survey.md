@@ -101,6 +101,14 @@ Where they are: Algebra I bank 103, Algebra II bank 209, the district DOL 2 test
 
 ## Latest, newest first (UTC from the clock)
 
+- **2026-12-24 02:44 UTC: the last full run is clean so far, and both teacher views show my patches the same.**
+  - **On main `498674247c56`, stacked tree `bc35513a37fc`:** platform suite 22,582 tests, 22,580 pass, 0 fail, 2 skipped. Tools 2,031 pass, 0 fail. The 16 plain checks and lint: exit 0. The first-load check passes. The emulator suites are running.
+  - **First load, gzip bytes, main `498674247c56` then the stack:** sign-in 137,010 then 137,005; student Home 706,578 then 706,550; teacher Home 821,170 then 821,142. The same 19, 192 and 232 files, so nothing is added.
+  - **The browser list has ended** (main `5083a3cd6`, tree `8753c47f1111`): 65 of 70 pass. The five red are known rows of `KNOWN-LOCAL-RESULTS.md` and nothing else: `teams-family-emails`, and the four forced-colours jobs, where only the self-test case `math-fixed-colour` fails and the certification passes.
+  - **Main `53bbd182c` (#966):** every patch applies, same sha256, stacked tree `e1f547b727ab`, whole-stack ledger exit 0, no shared file. It changes student deletion, and one Live Challenge file that is not mine (`liveChallengeClassPoints.mjs`).
+  - **Now running there:** the eight browser jobs whose drivers open a screen my patches change, with the number-box check. **Risk, in one line:** the other browser jobs did not run here on a main newer than `5083a3cd6`; CI on the pull request covers them.
+  - **Both teacher views:** table in `slice-patches/README.md`.
+
 - **2026-12-24 01:16 UTC: which teacher view each patch was checked in: none in the new view yet.** By reading, no patch of mine changes a teacher screen's layout or words, and both views draw the same preview components. The browser check in both views is owed before any patch a teacher can meet is called ready. It waits for the browser list, so the machine is not overloaded. The table is in `slice-patches/README.md`.
 
 - **2026-12-24 00:59 UTC: every patch still applies on main `498674247c56`** (after #964, #925 and #926), same sha256, in the landing order. Stacked tree `bc35513a37fc`. Whole-stack switch ledger: exit 0. None of the 245 files main changed is a file of mine, and none of my patches is on main yet. No suite has run on this tree yet.
