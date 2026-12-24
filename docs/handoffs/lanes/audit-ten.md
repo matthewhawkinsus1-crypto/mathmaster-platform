@@ -50,7 +50,8 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | PRECALCULUS-F5-PIECEWISE `be5370a07b51…`, step and piecewise graphs | **TAKE**, switch `NEW_COURSES` off |
 | CARDS-SMALL-VALUES `4bc9169d47b6…`, one line of the AI's card | **TAKE**, `AUTHORING_CARDS` off. Final: the lane's full run on tree `efe880429a42` is clean, 22,835 tests, 0 failed, 2 skipped |
 | GRADES-6-8-6-drawn-pictures `b9c68b8ad7f2…`, 18 drafts | **TAKE** (keys and server), once its full run is clean |
-| GRADES-6-8-7-pictures `1e732d3dc485…`, 24 drafts and five kinds of picture | **TAKE WITH CHANGES**: one rounding slip and one gap in the allowlist. The keys are right |
+| GRADES-6-8-7-pictures, recut `f3cdb07d4a9c…` (first cut `1e732d3dc485…`), 24 drafts and five kinds of picture | **TAKE** (keys and server), once its full run is clean. Both points owed on the first cut are fixed |
+| GRADES-6-8-8-money, recut `13e573d591da…`, 60 drafts, all inactive | **TAKE WITH CHANGES**: one question's key can be argued with. The other 59 are right, and an inactive question is not served |
 | PR-959-THEN-FIX-TOOL-TEST `14c36660ad0b…`, on #959's head `81455e25d781`, tree `443052eec764` | **TAKE.** A test only. The tool-test job passes with it: 2,031 of 2,031 |
 | ANSWER-CHECK-8, third cut `a87985795e44…`, last of fifteen on main `5083a3cd6`, tree `b0a9565f9bcd` | **TAKE**, final: the lane's full run on that tree is clean (22,614 tests, 0 fail), and with it the fourteen before it. Two narrow gaps to close before anything loads it; nothing does today. Replaces `73895623595f…` |
 | ANSWER-CHECK-9 `946e4a7e7612…`, the polynomial workshop, on top of the fifteen, tree `e71adc169177` | **TAKE**, once the lane's full run on that tree is clean. Three small things before anything loads it; nothing does today |
@@ -161,6 +162,7 @@ Raised only; none of these holds a patch unless its row says so.
 | A Live Challenge page left open over the release (after BLANK-SUBMIT) | After an empty answer: "Nothing was entered", with the answer still locked until the next retry, then "That round has closed" | Two messages that do not agree | A student on the older page; read from the code, not tried |
 | A tool question that is already right as it opens (after BLANK-SUBMIT), such as "rewrite in factored form" given y = 15(x − 3), or solve x = 5 | "Submit — enter an answer first" until they take a step, though the server would mark it right | The student has nothing to do and is told to do something. Before, one press gave full credit | A student on a badly written question. I made these by hand and did not find one in use |
 | A tool question without its numbers, switch off (after TOOL-SAMPLE-NEVER-GRADED) | "Opening Work View…" until one setting is read, up to 4 seconds on a bad connection, then the tool's example as today | A wait that changes nothing for the student while the switch is off | A student on such a question |
+- My Math Path number boxes: "84 dollars" is refused where "$84" and "84" are right, though the explanation itself reads "84 dollars". Not new with the money questions.
 
 ## The gates shared by the seven patches below
 
@@ -1327,6 +1329,24 @@ Keys and server only; screens and words are audit eight's. Built with `git am` o
 **Ten faults of mine: eight red.** Green: a variant that carries another variant's explanation (please add a check), and a screen reader told where the point is on the unnumbered line (a suggestion).
 
 **Not run by me:** the full suite, the emulator suites, any screen.
+
+## GRADES-6-8-7, recut (`f3cdb07d4a9c…`): TAKE. GRADES-6-8-8-money (`13e573d591da…`): TAKE WITH CHANGES
+
+Built with `git am` on patch 6: trees `33fc093d46cb` and `1aefcc2a4b06`, as stated.
+
+**7.** 7.7 and 8.2 are drawn: none of 22,000 draws is refused. Each kind now sends its own names only. A stray value beside the unknown square, an unknown name, an odd list and seven odd kinds: nothing extra is sent, and none throws. Switch off: no picture is issued, and the build is patch 5's but for the build's time and commit. My faults on a swapped explanation are now red.
+
+**8, the keys.** A solver of mine worked out 50 of the 60 from what the student is sent: 21,965 different draws, every key the same; no wrong choice right; no number 0.01 off right. It also refuses ties, a percent that falls between two rows, an answer below zero where none is meant, and two possible answers: none came up. I read all the statements of the ten sorting questions. In 36,000 draws the explanation ends in the keyed answer.
+
+**8, owed.** `6_14A_feature-match` asks which account "fits best" for a student who "loses the debit card often", and keys the bank with the cheapest new card. That bank also has the higher monthly fee. Half the draws need more than ten lost cards a year before it is the cheapest, and one needs 27. A student who works out the year is marked wrong. The ATM version is milder: up to six visits a month. Ask for the thing that is keyed ("which bank charges least for a new card?"), or say how many times and key the lowest cost for the year.
+
+**8, `active: false`.** I followed every place that reads the bank. My Math Path, Live Challenge, coverage, the framework release and the Test cycle all leave an inactive question out. The coverage index was run for three of the standards: not launchable while inactive, launchable once active. Import keeps the mark. No bank file holds one of the 60. I did not run a server.
+
+**8, the lane's checks.** Eleven faults of mine that a test could see: ten red. Green: a sorting statement replaced by a second copy of another. A suggestion, not a condition.
+
+**Both.** 1,454 of 1,454 nearby tests, lint 0, ledger 0 for each patch. The facts in `grades-6-8-money-facts.md` still need a person.
+
+**Not run by me yet:** the full suite (going now), the emulator suites, any screen.
 
 ## HONORS-CHECKS-ON-A-PHONE (`b6160d809124…`): TAKE
 
