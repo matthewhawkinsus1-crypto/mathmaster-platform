@@ -2,6 +2,20 @@
 
 Branch `claude/lane-safari-firefox-walk`. Base: `main` `5f52032`. Newest first. Findings only. Local build and emulators only, made-up people only.
 
+## 2026-12-24, 10:42 UTC: a held test-only patch: the certification says which field changed
+
+`slice-patches/HELD-certify-names-the-changed-fields.patch`, for the lanes lead and audit three. Not audited yet, not for landing before both say so.
+
+| | |
+|---|---|
+| sha256 | `55a2437882950f86e5531255ca651267548d3dd3aa3fd640de6dfa9ca9f7dc40` |
+| Base and tree after | `main` `96734c77e0d3`, tree `591731b0b085` |
+| File | `tests/browser/workViewCertification.mjs`, 11 lines added, 1 changed. No app file, no server function, so nothing in the first load |
+| What it does | adds to one finding's words the values that went and the values that came, after the turn and after turning back. No comparison, wait or expectation changes |
+
+- **Planted faults, rig `ea9fbd901`:** Data Modeling Lab made to lose the chosen direction on a turn, and made to change it. The test as it is on `main` and the patched one are both green on the clean tool and both red on each fault. Patched, the finding ends with the field and its old and new value.
+- **Also ran on it:** the whole job, `certify (android-landscape)`, all its tools: pass. Lint, the ledger, and 27 tests of the ledger and the Work View's phone frame: pass. Nothing else.
+
 ## 2026-12-24, 10:37 UTC: both new views in Firefox; the six stops; the unsteady certification job
 
 **The new teacher view and the new student view, Firefox 155 against Chromium.** `main` `96734c77e0d3`, rig `ea9fbd901`, the repository's own made-up school on its dev server, 1366x768, 1024x768 and 390x844. The seal was proved in each browser first. It is Playwright's Firefox on Linux, not Firefox on a school's device.

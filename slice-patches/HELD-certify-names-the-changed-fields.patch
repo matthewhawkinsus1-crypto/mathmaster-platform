@@ -1,0 +1,30 @@
+diff --git a/tests/browser/workViewCertification.mjs b/tests/browser/workViewCertification.mjs
+index 902f03852..bd076b8c5 100644
+--- a/tests/browser/workViewCertification.mjs
++++ b/tests/browser/workViewCertification.mjs
+@@ -152,6 +152,16 @@ const mathStateSnapshot = async (toolRoot) => toolRoot.evaluate((node) => {
+   return { fields, pressed, mathState, marks, placedCards, placements, progress };
+ });
+ 
++// For a finding's own words only: which drawn values went and which came between
++// two snapshots. It decides nothing; the comparison above it does.
++const whatChanged = (before, after) => {
++  const flat = (state) => Object.entries(state).flatMap(([kind, values]) => values.map((value) => `${kind}: ${value}`));
++  const left = (from, take) => take.reduce((rest, value) => { const at = rest.indexOf(value); return at < 0 ? rest : rest.toSpliced(at, 1); }, from);
++  const list = (values) => (values.length ? `${values.slice(0, 8).map((value) => JSON.stringify(value.slice(0, 120))).join(', ')}${values.length > 8 ? ` and ${values.length - 8} more` : ''}` : 'nothing');
++  const [was, is] = [flat(before), flat(after)];
++  return `gone ${list(left(was, is))}; new ${list(left(is, was))}`;
++};
++
+ const makeStatefulEdit = async (page, shell, toolId, toolRoot) => {
+   const baseline = await mathStateSnapshot(toolRoot);
+   const changed = async (description) => {
+@@ -631,7 +641,7 @@ for (const device of certificationDevices) {
+                   await page.setViewportSize({ width: device.viewportHeight, height: device.viewportWidth });
+                   await page.waitForTimeout(180);
+                   if (drawnChanged || JSON.stringify(beforeResize) !== JSON.stringify(turnedBack)) {
+-                    problems.push(`resize/orientation changed mathematical state after ${edit.description}`);
++                    problems.push(`resize/orientation changed mathematical state after ${edit.description} [turned: ${whatChanged(beforeResize, afterResize)}] [turned back: ${whatChanged(beforeResize, turnedBack)}]`);
+                   }
+                 }
+                 const resizedShell = toolRoot.locator('.mathmaster-work-view-host[data-open="true"]').first();
