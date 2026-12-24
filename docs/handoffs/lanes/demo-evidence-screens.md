@@ -2,6 +2,12 @@
 
 Branch `claude/lane-demo-evidence-screens`, from `main` `5f52032a5c5c`. Newest first.
 
+## 24 December 2026, 14:52 UTC: two patches WITHDRAWN; the lane stays stopped
+
+**Withdrawn, on the lanes lead's word: `QUESTION-BENCH-READS-SECTIONS` (`156fedfe668d`) and `QUESTION-BENCH-SUBMIT-COUNTS` (`af92b432e522`).** They repeat `QUESTION-BENCH-LESSONS` of the student view screens lane, which is on the landing list. Do not land them. The files stay in `slice-patches/` as a record only; wherever this page calls them held, this line replaces it. The look at Submit on a screen, owed for them, is dropped.
+
+**Fourteen patches wait.** The lead has asked the integrator to place row 37 (`MASTERY-MATRIX-SAYS-WEIGHTED`) and the Grade Export button, and has posted rows 610 and 440 of the polish walk page. Nothing is cut until the integrator answers, then once, on the firm base.
+
 ## 24 December 2026, 14:52 UTC: the cheap check on `main` `0949942742b6`
 
 Apply, ledger, the ledger's own test and own platform tests, nothing more. No cut was made. **Fifteen of the sixteen waiting patches pass, same sha256: ledger exit 0 and order test 14 of 14 for each. One needs a new cut and is left, as ordered.** `main` was not yet known green.
