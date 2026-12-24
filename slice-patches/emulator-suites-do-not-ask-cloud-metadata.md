@@ -47,6 +47,14 @@ lint 0; four faults on the new part 4 of 4 red (the import removed, the import
 not first, the driver reaching for the SDK first, the switch never called).
 The eight faults below were run on the first cut.
 
+## Final run, done
+
+All 44 scripts as package.json has them with this patch and the guard's flag,
+guard refusing: 44 of 44 exit 0, 1,970 tests, 0 failed, no outside connection
+refused. One request remains that neither patch reaches: the Firebase
+command-line tool's own, once per script, before the emulators start. See
+`package-test-runs-load-the-guard.md`.
+
 ## Measured first (24 December 2026, main 60a4f37aa616)
 
 44 scripts: `test:rules`, `test:live-challenge`, `test:path-release` and the 41
