@@ -11,3 +11,4 @@
 - **The second** has the same code, note and test as the first. Only the ledger record differs: both sides are kept.
 - **The third** leaves the room title's line to `PROJECTOR-TITLE-WHOLE`, unchanged, which already gives the letters room for their tails on a line of its own. This patch then mends the podium names and the "Round results" title only, and its test and note say so. Row 290 had no yes from the owner on the page read here, so this cut is for later.
 - To make the third's base, `PROJECTOR-TITLE-WHOLE` was joined onto landing 4 here, in scratch only: both sides kept in the workflow's list of steps, in `pass3BrowserDriversInCi.test.mjs` and in the ledger record. That join is the integrator's to make.
+- **Audit three has confirmed all three,** and `tied-medal`, trees the same as here.
