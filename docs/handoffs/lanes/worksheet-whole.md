@@ -6,6 +6,8 @@ Branch `claude/lane-worksheet-whole`, from `main` at `870b3d78159b`. Newest firs
 
 #928, accessibility. It shares no file with this lane. Every patch applies with the same sha256, whole-stack ledger 0 with each of the seven joins; new trees are in `slice-patches/README.md`. It changes `LessonPreflightModal.jsx`, a screen the 16 pre-flight browser jobs open, so CI's run on the pull request is the word there. The runs below, on `df50a21a8c9c`, count.
 
+**The suite on the whole order with 22.R6 last,** tree `5c5c7089309e` on this `main`: 23,044 tests, 23,042 pass, 0 fail, 2 skipped for want of the emulator; `tests/tools` 2,035 pass; every plain check, build, budget and lint exit 0; ledger 0 for 22 on 4C. Not run there: browser and emulator jobs. The audit has not yet read R6.
+
 ## 2026-12-24 (UTC): what is missing from the paper, counted; 22, new
 
 **On `main`, 641 of the 1,729 built-in questions print without something the screen shows: 502 without their choices, 82 without their cards or tiles, 57 without a graph. 467 more ask more than is printed. After this lane's patches: none.** This page first said "cannot be answered", which was too much. The audit confirms the count by its own method and read 60 of its 587 questions without choices or cards: 29 cannot be answered from the sheet, 8 can in part, 23 can in the student's own words. 13 of the 57 graphs are not needed for the answer, and 151 of the 467 lose only a word such as "Simplified". 4 cures most, then 5, 7, 8 and 15; the count after each is in `slice-patches/README.md`. 1 to 3 cure none of it.
