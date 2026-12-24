@@ -1,7 +1,18 @@
 # Status: the Chromebook-day review lane
 
-As of 2026-12-24 14:46 UTC. Findings: `../review-student-chromebook-day.md` (29). Patches are files under `slice-patches/`,
+As of 2026-12-24 15:07 UTC. Findings: `../review-student-chromebook-day.md` (29). Patches are files under `slice-patches/`,
 applied nowhere. Audit three: own numbers `8e74bf19423f` **TAKE**; the late-answer slices **CONFIRMED** as cut on `480698680928` (`on-0d0883f2/` differs by ledger rows and one note paragraph).
+
+**The firm base** is commit `0ebb7031917e` (tree `62ee00308b54`: `main` `0949942742b6` with polish set A). The cheap check there, 24 December, 15:07 UTC; nothing was cut, and no patch here is already inside it:
+
+| Patch | On the firm base |
+|---|---|
+| `TEST-TIME-WARNING-WORDS` (Q215) `5ab63357e475` | Applies, same sha256; tree `79d70f96f3f3`; ledger 0; 20 of 20 |
+| `PATH-KEEPS-TYPED-ANSWER` (O40) `a916fb11e5f8` | **Needs a new cut, code.** Set A adds lines at the same place in `PathSessionPlayer.jsx` and `MyMathPathProductionContainer.jsx`. By reading: set A's right or wrong mark looks only at answers typed since the page opened, so an answer this patch brought back and the student checked untouched would carry no mark. One line more joins them |
+| `on-45f9341d/WARMUP-CLOSED-WORDS` (Q217) `21437f2af273` | Needs a new cut. Set A brings #955's sentence for a closed Warm-Up with no answer beside it; the one this patch changes is still there. Its own lines merge as they are |
+| `on-45f9341d/HELD-OWN-NUMBERS-KEEP-THE-ANSWER` `df2ac5f6a0f2` (HELD) | Needs a new cut, ledger rows of `QuestionEngine.jsx` only |
+| Late answers, slice 1 `ac03985b0a86` | Applies, same sha256; tree `ad642d2914f8`; ledger 0; 48 of 48 |
+| Late answers, slices 2 to 4, and the retry (held) | Need a new cut, ledger rows only |
 
 **`main` is `0949942742b6`** (#990 to #993; from `git ls-remote`).
 
