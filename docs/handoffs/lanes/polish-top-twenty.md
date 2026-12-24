@@ -39,7 +39,11 @@ Main took nine merges (#956 to #959, #963, #945, #967 to #969). Its own CI had n
 
 **Rows 34 to 36 alone, the full suite, on main `60a4f37aa616`, tree `113f846dcbc9`: clean** (06:18 UTC). Platform suite, four shards: **22,560 tests, 22,558 pass, 0 fail, 2 skipped;** `tests/tools` 2,031 of 2,031; plain checks, both builds, lint, ledger, `switchLedger.test.mjs`: exit 0. First load by content, names still: **0 bytes** on sign-in, student home and teacher home.
 
-**RUNNING since 06:18 on `df50a21a8c9c`, once each:** the four browser jobs that open the projector or the medal, one at a time; this lane's checks on the three forms; and for row 162 `teacher-new-view`, `math-tools-lab` and `work-view-opener-cover`.
+**Rows 34 to 36 on `df50a21a8c9c`, tree `c73746d095bb`: clean** (06:46 UTC). The four browser jobs that open the projector or the medal, one at a time, exit 0: `live-challenge-option-b/browser`, `pass3-live-challenge-shell`, `pass3-graph-feature-rush`, `pass3-graph-the-line`. This lane's own checks (`check.mjs` rows 34, 34-long, 35 and 36) are green on all three forms: on main; after landing 4 with its record joined in scratch (`8d73c1021bd8`); and after the title patch too (`c45effc35163`, on the older main). The projector reads the same with either teacher view's styles. The polish fixes lane's `projectorTitleWholeJourneys.mjs` passes on the third form, 27 checks.
+
+**Row 162 on `df50a21a8c9c`: a false start of mine.** `teacher-new-view` and `work-view-opener-cover` ended red after two minutes: a port I had set for my own check leaked into the rig, so the app's server never came up where the drivers look, and they never ran. It says nothing about the patch. **RUNNING again since 06:55 from a clean environment,** with `math-tools-lab`, which had passed under the same slip.
+
+**After it, last:** the two load-sensitive jobs side by side, three times on main `7ce89961f5ce` and three with the stack.
 
 ## 2026-12-24, 05:25 UTC: the eight approved patches alone, and where the other copies are
 
