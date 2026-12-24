@@ -227,6 +227,36 @@ What I ran:
 - First load with courses on: student Home 695.6 KB, teacher Home 811.7 KB, as the lane says. Both are over the limit on this base, as before, and need a main with #937.
 - Not run by me: the full suite (the lane's: 22,332 tests, 22,330 pass, 0 fail, 2 skipped); a real phone, Safari or a screen reader. The owner has not seen the tool's words.
 
+### Written opinion: may the no-tracking test allow the word "amplitude"? (`NO-TRACKING-TEST-ALLOWS-THE-MATHS-WORD`, a draft)
+
+sha256 `bd5c87af4212`, on main `5083a3cd6aac`, tree `bd70cbaf6e3f`. One test file.
+
+**Opinion: yes, in our own code it is weaker for its real purpose. DO NOT TAKE this draft.** The need is real, and a narrower change meets it.
+
+**Where it is as strong or stronger.** The usual way in is an npm package, and there it is stronger: the bare name is refused in both `package.json` files and both lockfiles. A plain import, the company's hosts, its script tag and an ordinary call are still refused. I read seven of its published packages as text. Six ship ready-to-use code, and there the new test misses one file, a type file, that the old one catches. In the seventh, its inner core package, it misses 52 of 110.
+
+**Where it is weaker.** I wrote 40 short traces that the old test refuses. The new one lets 31 through. The ones that matter most:
+
+- the start of the company's own page snippet, `e.amplitude||{_q:[]}`, when its script is served from our own site;
+- `const { amplitude } = window`;
+- `import.meta.env.VITE_AMPLITUDE` and `process.env.AMPLITUDE`;
+- `onClick={amplitude.track}` and `amplitude.init.apply(...)`;
+- `<AmplitudeProvider>` and `useAmplitude()`;
+- `{ provider: 'amplitude', id: '...' }` handed to a general analytics helper;
+- a host put together from parts.
+
+I planted two in `src/main.jsx`: a self-hosted snippet with a key and a collecting address, and the `window` line with `amplitude.track` handed to a timer. **Both pass the new test and fail today's.**
+
+The note's own account of the weakness is too mild. It says code passes if it hides the company under another name. These traces name it openly.
+
+**What I would take instead.** Keep the bare word refused everywhere, as today, except in a short written list of the maths files that need it. The lane counts six wave files. In those files, use this draft's patterns. The test should also check that every listed file exists and uses the word, so the list cannot go stale. Keep the new check on the four package files. Then nothing is weaker outside the listed files, and a new file that needs the word has to be added by hand, where a reviewer sees it. More patterns alone would not settle it: each one only catches what somebody thought of.
+
+- I ran: the test on the patch (7 of 7), lint 0, ledger 0, the 40 traces and the two planted faults.
+- Not run by me: the full suite, or the draft against the wave files, which are not published yet.
+- Same before and after, so not held against the draft: `.json` files, folders named `vendor` and file names are not scanned.
+
+The owner asked for the draft and decides on it.
+
 ### Escape on the calculator's own button closes it (`CALCULATOR-ESCAPE-FROM-ITS-BUTTON`, no switch)
 
 sha256 `0613ca3df469`, on main `5083a3cd6aac`, tree `87778f602c43`. A plain diff: `git apply`, not `git am`. **TAKE, with the owner's yes.** Nothing is owed.
