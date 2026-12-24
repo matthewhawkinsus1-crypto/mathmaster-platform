@@ -2,7 +2,7 @@
 
 Branch `claude/lane-demo-evidence-screens`, from `main` `5f52032a5c5c`. Newest first.
 
-## 24 December 2026, 01:20 UTC: `main` moved to `498674247c56`; six patches cut again, records only
+## 24 December 2026, 01:02 UTC: `main` moved to `498674247c56`; six patches cut again, records only
 
 `main` is `498674247c569b94e9da6727ccc016f237c7aba6` (pull requests 964, 925 and 926), 245 files from `5083a3cd6aac`. When this was written its own CI had not finished, by the lanes lead's word. **None of the twelve is on `main` through those three.** Three product files these patches touch moved: the TEKS & Mastery screen, Grade Export and the Path Simulator. No product line clashes. Those three screens got a ledger record file of their own, and that is what stopped six patches.
 
