@@ -677,6 +677,43 @@ No new cut. #988 changes no file that a patch here changes. That main's own CI h
 - **This container restarted twice** (12:25 to 12:45 and before 13:11 UTC) and cut off the last browser jobs each time. `student-teaching` had passed first, so set two's jobs on `1537431e1635` stand at 17 passed, one red explained above, and two not finished: `pass3-student-journeys`, `work-view-opener-cover`.
 - **Running on `82445941d9da`, this main, rig `ea9fbd901`:** those two and `pass3-secure-screens` again, a look at the closed question and Grades, then one full platform suite.
 
+### Main moved to `0949942742b6` (#990 to #993): every patch applies, same sha256. STOPPED here (24 December)
+
+By the owner's direction of 24 December (`docs/handoffs/priority-list.md` on `claude/district-platform-phase2`), nothing is running and no new cut or run starts until the lanes lead posts a claim. The next cut, if any is needed, is for the firm base (main after polish set A, tree `62ee00308b54`). Main's change touches no file that a patch here changes; its own CI had not finished.
+
+| On `0949942742b6` | Tree | Ledger, `switchLedger` | Own platform tests |
+| --- | --- | --- | --- |
+| Set one, nine | `b544057decb317074fb777f570ed3a8becdee5a4` | 0, 14 of 14 | 95 of 95 |
+| Set one, eight without ROW-235 | `922c39093ce3215994a558389d62f9189e9511ee` | 0, 14 of 14 | 75 of 75 |
+| The fourteen on main, on the nine, on the eight | `00a8533445e9`, `676d71468b8a`, `58b55896f54f` | 0, 14 of 14 | 217 of 217 on each |
+| ROW-416-PATH-TABS-ONE-ROW on the nine | `e9534b0875c3` | 0, 14 of 14 | |
+
+**Finished on `82445941d9da` (the fourteen on the nine, main `8397800f19fe`, rig `ea9fbd901`, no alarm):**
+
+- Three browser jobs asked for, three ran, three passed, 20 commands: `pass3-secure-screens`, `pass3-student-journeys`, `work-view-opener-cover`. The known chance red in `secureExamNavigation.mjs` did not appear in this one run; that does not mean it is gone. `keyboardPhoneJourneys.mjs` exit 0.
+- Full platform suite: 23,053 run, 23,051 passed, 0 failed, 2 skipped.
+- Set two's twenty browser jobs have therefore all passed at least once, across two trees: 17 on `1537431e1635`, 3 here. They have not all been run on one tree.
+- The teacher's preview, both teacher views, 1366 and 390: seen, reads well.
+- The look at a closed question and Grades stopped early here: the local script typed the right answer, 5, as its first miss. Put right and run once on `676d71468b8a`: today's and the new student view, laptop and phone, no page error, nothing wider than the screen.
+
+**Old view, new view, or both.** Read in the source of `0949942742b6`: the new student view has its own Assignments list and assignment result only (`src/app/lazyScreens.js`, `withNextScreen`). Every other student screen is today's, drawn inside the new frame. "Later" is read from the unmerged student view branches.
+
+| Patch | View | Later | How known |
+| --- | --- | --- | --- |
+| ROW-23, ROW-24 | both | both | seen in both |
+| FOCUS-ON-ONE-BOX | both | both | seen in both |
+| INTERVAL-KEEPS-BOTH-ENDS, BLANK-POWER-RAISED, ROW-246, PHONE-TASK-FRACTION, F57-TAB-WHILE-LOADING | both | both | source |
+| ROW-368, ROW-235, PATH-MENU, ROW-416-PATH-TABS, HISTORY-NO-ANSWERS-YET | both | both: no new My Math Path found | source |
+| ROW-180, ROW-109, ROW-210 | both | both: no new Live Challenge found | source |
+| ROW-212, WORDS-START-AT-THE-LEFT, REWARDS-WAITING-BUTTON | both | both | source |
+| ROW-266 | both | both: the new Grades reads the same model | source |
+| GRADES-BOXES-APART | both | **old**, once the new Grades lands | Grades seen in both |
+| ROW-55 | both | **old**, once the new Home lands | source |
+| HINT-LINES-AT-THE-LEFT | both on Home, old on Assignments | **old**, once the new Home lands | source |
+| ROW-168 | **old** | old | source |
+
+None of them is wrong marking, lost work or a privacy fault. The nearest is INTERVAL-KEEPS-BOTH-ENDS: a student reads "0, ∞)" where the lesson says "[0, ∞)". The marking is right; the maths shown is not.
+
 ## Polish notes
 
 | where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
