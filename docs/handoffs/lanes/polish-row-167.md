@@ -33,7 +33,14 @@ All were applied with `git am` to a fresh checkout and gave these trees. Withdra
 - **14 ran once, last, on this main,** tree `494627bb618f`, 22:44 to 00:09, **and all 14 passed, no red:** `radical-server-grading`, `submit-and-finish`, `restored-draft-focus`, `step-algebra-operand`, `student-grade-journeys`, `pass3-student-journeys`, `contrast-and-targets`, `keyboard-and-names`, `pass3-student-screens-2`, `work-view-opener-cover`, the student large-text jobs (3) and focus not obscured. They open the demo school or a teacher screen, or their drivers load its files. Five of them have already passed on the main below: the first two, `contrast-and-targets`, `keyboard-and-names` and `pass3-student-screens-2`.
 - CI's new command, `colleagueClassJourneys`, is in a teacher job, so it is not among these.
 
-**Running since 00:10:** one platform suite, `tests/tools`, the plain checks and the first load, on `494627bb618f`. **Owed:** the emulator suites, to be cited from the squeeze lane's run on the top of the order.
+**The last full suite, on `494627bb618f`, done 00:44 on 24 December.** `tests/platform`: 22,522 run, 22,520 pass, 0 fail, 2 skipped (24 parts, each exit 0). `tests/tools`: 2,031 of 2,031. The 22 plain checks exit 0.
+
+**First load, against main `5083a3cd6aac`,** by content: the whole ruled order adds nothing. Sign-in 0 bytes; student home and teacher home each 502 bytes less (74 less compressed), which is the 26. **Against the 26 alone, A, B, the bar patch and L together: 0 bytes, no file changed.**
+
+**The emulator suites run here,** on `494627bb618f`, one at a time, each in a network with no way out; started 00:44.
+
+- **The squeeze lane's tree does hold these exact patches.** Its two sheet files (`3294c5909dba…` and `c4eeaecd69c3…`), applied to my trees, give its own top trees: `191d9e97daca` becomes `1d73a31df128` on main `7ce89961f5ce`, and `494627bb618f` becomes `f65920f80845` on `5083a3cd6aac`. My trees are made from A `bdccc3150c07…`, B `185975bf8859…`, the bar patch `039301c24a2d…` and L `b51a6fc93602…`.
+- Its finished emulator run is on `1d73a31df128`. The one on the newest main was not in when my suite ended, so by the lead's rule I run them myself.
 
 ## The main the browser list runs on, `7ce89961f5ce50c0ca5306495a7dc7b5bd30cfa0` (19:13 on 23 December)
 
