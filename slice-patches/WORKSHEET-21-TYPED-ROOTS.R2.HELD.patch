@@ -18,18 +18,18 @@ index 1aab22d6a08d06d7ea8e141fcb35bdb17284ec9d..c47cc64561166b5a96d60fc28637cccb
  {"key":"a21f0e91cd44ca81","at":"+1,87 (added)","box":"d","what":"Worksheet lane, patch 9: the printed key in a reader's words, its figures named as on the sheet. Paper only. Test: answerLineWords.test.mjs."}
  ]
 diff --git a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdf.js.json b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdf.js.json
-index 43298314fe9b3f55be993c9a0c13433c55119592..a56ed2af8c2dbbf3a4b7c9276ac2d1e84431e137 100644
+index 63bfa2184c4ee0caf7ad0a9d3183e7c742dac41b..94ae5c1775f775305c8e8587893f927f617554cb 100644
 --- a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdf.js.json
 +++ b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdf.js.json
 @@ -47,6 +47,7 @@
- {"key":"4ec93426524cfcbf","at":"+204","box":"d","what":"Worksheet lane, patch 7: sort cards, figures to match, choices about a graph and response formats are printed, in the screen's order and empty for a pencil (91 more built-in questions whole); raised numbers in a plain-words fraction are set as powers. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsCards.test.mjs and worksheetDrawsEveryPart.test.mjs."},
  {"key":"4f8c4526860df17e","at":"+370","box":"d","what":"Worksheet lane, patch 16: the same questions on fewer printed pages. Paper only. Test: worksheetPagesAsRead.test.mjs."},
+ {"key":"5783c862c0168e33","at":"+70,9","box":"d","what":"Worksheet lane, patch 20: a piece of a question on a further page, without the graph, cards or table it asks about, says which page they are on. Waits for the owner's yes. Test: worksheetPagesAsRead.test.mjs."},
  {"key":"5a0570e0c153fb6d","at":"+394,3","box":"d","what":"Worksheet lane, patch 11: the printed page's foot stands clear of the printer's edge, and a question ends above it. Paper only. Tests: worksheetPageFlow.test.mjs, worksheetPagesAsRead.test.mjs."},
-+{"key":"5ef5497b5f63688f","at":"+77","box":"d","what":"Worksheet lane, patch 21: a root typed by its name in a formula prints as a root, as the screen draws it. Waits for the owner's yes. Test: worksheetPagesAsRead.test.mjs."},
++{"key":"5ef5497b5f63688f","at":"+81","box":"d","what":"Worksheet lane, patch 21: a root typed by its name in a formula prints as a root, as the screen draws it. Waits for the owner's yes. Test: worksheetPagesAsRead.test.mjs."},
  {"key":"658c6c2e4961bf2b","at":"+373","box":"d","what":"Worksheet lane, patch 7G: a question's parts stay with the graph, table or matrix they ask about, on every printed page. Paper only. Test: worksheetPagesAsRead.test.mjs."},
  {"key":"663791061b2770d8","at":"+378","box":"d","what":"Worksheet lane, patch 16: the same questions on fewer printed pages. Paper only. Test: worksheetPagesAsRead.test.mjs."},
  {"key":"6aee5fd7e4c66ced","at":"+11","box":"d","what":"Worksheet lane, patch 20: a piece of a question on a further page, without the graph, cards or table it asks about, says which page they are on. Waits for the owner's yes. Test: worksheetPagesAsRead.test.mjs."},
-@@ -93,6 +94,7 @@
+@@ -92,6 +93,7 @@
  {"key":"df7dd9c337adb1cf","at":"+276,3","box":"d","what":"Worksheet lane, patch 3: a question taller than a page flows onto the next, and no question stops the export. On main four built-in lessons cannot make a Teacher Copy and two of them no Answer Key. The student sheets of every built-in lesson keep every question whole on one page. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."},
  {"key":"e3db24b1d9435ffd","at":"+172,7","box":"d","what":"Worksheet lane, patch 7: sort cards, figures to match, choices about a graph and response formats are printed, in the screen's order and empty for a pencil (91 more built-in questions whole); raised numbers in a plain-words fraction are set as powers. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsCards.test.mjs and worksheetDrawsEveryPart.test.mjs."},
  {"key":"e43391c5e36ddf97","at":"+8","box":"d","what":"Worksheet lane, patch 3: a question taller than a page flows onto the next, and no question stops the export. On main four built-in lessons cannot make a Teacher Copy and two of them no Answer Key. The student sheets of every built-in lesson keep every question whole on one page. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."},
@@ -68,7 +68,7 @@ index c376c42372f5c5127d5a3df3bfb9ca0b0733a071..a5cc67a2cbdb0eb27a55bd4362c30051
 +/** A line with the typed roots of its formulas drawn. Before it is divided: "$2 nthRoot(3x - 6, 5) + 4 = 10$" was taken for money. */
 +export const withDrawnRoots = (line) => line.replace(/\$(?!\s)([^$]*[^$\s])\$/g, (whole, formula) => (ROOTS.test(formula) ? `$${typedRoots(formula)}$` : whole));
 diff --git a/src/platform/resources/assignmentWorksheetPdf.js b/src/platform/resources/assignmentWorksheetPdf.js
-index bc35ae45ceac49cf4fb6b3c9e64886dc924a237d..c14bfa833bcbfdd1047077157b0790814fbfc74a 100644
+index 49e6425e3bbee2a88fa41c46f1fb4fb347f88d80..b545bd27038715936f9f4e54ecd86d3c04ff605c 100644
 --- a/src/platform/resources/assignmentWorksheetPdf.js
 +++ b/src/platform/resources/assignmentWorksheetPdf.js
 @@ -7,7 +7,7 @@ import { stackDivisions } from '../../../functions/shared/stackDivisions.mjs';
@@ -80,7 +80,7 @@ index bc35ae45ceac49cf4fb6b3c9e64886dc924a237d..c14bfa833bcbfdd1047077157b079081
  import { flowQuestionsOntoPages, fontsArrived, squeezedRoom, whereTheyAre } from './worksheetPageFlow.js';
  
  const PAGE_WIDTH = 816;
-@@ -74,7 +74,7 @@ const renderWorksheetVisual = (visual) => shown(drawVisual(visual), NAMES[visual
+@@ -78,7 +78,7 @@ const renderWorksheetVisual = (visual) => shown(drawVisual(visual), NAMES[visual
  
  const appendRichText = (parent, value, { size = 15, weight = 400 } = {}) => {
    const line = el('div', { fontSize: `${size}px`, fontWeight: String(weight), lineHeight: '1.45', whiteSpace: 'pre-wrap' });
@@ -90,7 +90,7 @@ index bc35ae45ceac49cf4fb6b3c9e64886dc924a237d..c14bfa833bcbfdd1047077157b079081
    const long = text.length > LONG_TEXT;
    if (long) line.dataset.flowLead = '0';
 diff --git a/tests/platform/worksheetPagesAsRead.test.mjs b/tests/platform/worksheetPagesAsRead.test.mjs
-index af02789ed1e06af9ee43736eefbb4d03f2888809..549174855b1a93ed03cdaf4e910c4920dab76582 100644
+index f6d9cae1bf3455a96afe54bd5758850fe0287ff9..7ae8419fe07e842ea525f0fa6e27ec48f59114e8 100644
 --- a/tests/platform/worksheetPagesAsRead.test.mjs
 +++ b/tests/platform/worksheetPagesAsRead.test.mjs
 @@ -9,6 +9,7 @@ import test, { after, before } from 'node:test';
@@ -101,7 +101,7 @@ index af02789ed1e06af9ee43736eefbb4d03f2888809..549174855b1a93ed03cdaf4e910c4920
  import { answerKeyLines } from '../../src/platform/resources/assignmentAnswerKeyLines.js';
  import { everyQuestionIn } from './helpers/builtInWorksheetQuestions.mjs';
  import { openPrinter } from './helpers/printedPages.mjs';
-@@ -257,6 +258,27 @@ test('an inequality typed with ">=" is printed with its sign', async () => {
+@@ -283,6 +284,27 @@ test('an inequality typed with ">=" is printed with its sign', async () => {
    assert.doesNotMatch(given, /&gt;|&lt;/);
  });
  
