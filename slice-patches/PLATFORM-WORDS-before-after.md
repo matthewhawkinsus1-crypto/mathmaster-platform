@@ -412,7 +412,7 @@ Rows worth a closer look, because more than the wording changed:
 
 ## Tips (the optional help behind the Notes button)
 
-The first line of each is its title, which does not change.
+The first line of each is its title. One title changes: the sorting tip.
 
 | Before | After |
 | --- | --- |
