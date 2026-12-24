@@ -2,6 +2,44 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## 24 December 2026, 10:06 UTC: a contact saved for a parent follow-up closes it: TAKE WITH CHANGES, then the owner's yes
+
+**Covers:** `claude/lane-polish-top-twenty`, `contact-closes-its-follow-up.patch`, sha256 `f7fbff3d1e21`, on main `df50a21a8c9c`. My tree is the lane's, `51e96e0ae3bc`. With `mark-contacted-once` and row 6's fourth cut under it: `c3d578264720`.
+
+**On the new main `96734c77e0d3` it does not apply:** only the ledger record of `TeacherWorkspace.jsx` refuses. It needs a new cut in any case.
+
+**It does what it says,** in the browser at 1366 by 768, both teacher views (teacher harness, the repository's made-up school). The follow-up is opened, the contact saved, and 1 owed becomes 0. Saved for another student, chosen in the form, it closes nothing, and that student's history no longer speaks of a follow-up. Back on the first student, a contact then closes it.
+
+**One change: a follow-up the teacher walked away from is closed by a later contact about something else.** Open the follow-up, leave for Home, come back to Parent Contacts by the menu: the form is still filled in for that student. Save a contact there with the reason "Positive contact", and the follow-up is closed without a word. Both views. On main the form comes back filled in too, but nothing is closed. The new view already holds this to be a fault for a follow-up with a date (`familiesModel.js`, "THE HAND-OFF FOR A DATED FOLLOW-UP ENDS") and ends the hand-off when the list is left.
+
+What I tried, and it works in both views:
+
+- `TeacherWorkspace.jsx`, under `sourceAction={parentContactSourceAction}`: `onLeave={setParentContactSourceAction}`.
+- `ParentContactCenter.jsx`: a new prop `onLeave = null`, `useRef` in the import, and after the effect that reads `sourceAction`:
+
+```js
+const here = useRef(false);
+useEffect(() => { here.current = true; return () => { here.current = false; setTimeout(() => { if (!here.current) onLeave?.(null); }); }; }, [onLeave]);
+```
+
+After leaving, the form comes back empty and the follow-up stays owed; the ordinary path still closes it. 2,560 tests in the 202 files that touch this are green with it. An effect in `TeacherWorkspace.jsx` itself is refused by `appShellSplit.test.mjs`, rightly. It needs a test of its own. **Cost:** teacher Home is 6 bytes above main where the patch alone is 2 below, so the lane has 6 to find.
+
+**The three things the lead asked**
+
+- *A follow-up it was not opened for:* another student, no. A second follow-up of the same student, no (its test). A follow-up with a date still asks first. One left behind, yes: above.
+- *What now reads `evidence.resolvesEventId`:* two readers. The Action Center's list, which is the point. And the TEAMS sync's hold for work under integrity review: it looks only for marks of that review, and this screen is never opened from one, so no hold is lifted. An integrity incident's own parent follow-up is closed too, as it should be.
+- *The two shortened lines:* the same. Grade Export's opener already drops an empty class and turns a missing lesson into none; the drawer's next line already tests for no student.
+
+**Tests:** ledger 0, order test and its own 5 pass. Five breaks of mine, each red. First load by content, names held still: sign-in 0, student 0, teacher Home -2.
+
+**Main's own, not this patch's:** a double click on "Save contact" saves two contacts, on main and here. The form is not held while it saves. Here it also writes two closing records; the second changes nothing.
+
+**For the owner,** the lane's question as written. With the change, one thing to add: a teacher who leaves the screen and comes back finds the form empty, not filled in.
+
+**Row 6 and "Mark contacted"** are audit two's. I had already driven the double click: on either button, in both views, it is now for one student. Nothing more read. If the two ever land as one change, the ledger against main exits 1 (two recorded hunks are gone), so land "Mark contacted" first or prune.
+
+**Not run:** the full suite, CI's browser jobs, the rig, 390 wide.
+
 ## 24 December 2026, 09:39 UTC: two screens say when a late answer waits (P82, P81): both TAKE once the owner says yes
 
 **Covers:** `claude/lane-review-teacher-first-hour`, two held drafts, on main `df50a21a8c9c`, rebuilt from scratch. Every tree is the lane's.
