@@ -4,8 +4,8 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
+| CONTACT-FORM-EMPTIES-AT-THE-PRESS, second cut `cbd7033ae560…`, on the two contact patches, `8397800f19fe` | **CONFIRMED: TAKE**, once the owner says yes and the lane's platform suite and CI's browser jobs are in. The only cut to use |
 | LIVE-CHALLENGE-LEVEL-NOT-ASKED `9a361e8b0cd4…`, on the labels patch `cbe85810d648`, `8397800f19fe` | **CONFIRMED: TAKE**, once the owner says yes by number; deploy only with no round open. The only cut to use |
-| CONTACT-FORM-EMPTIES-AT-THE-PRESS `f76277a103dc…`, on the two contact patches, `8397800f19fe` | **TAKE WITH CHANGES**, two, both tried; then the owner's yes. As cut, a failed save can still put one family's words in another's form |
 | PATH-BANK-DOMAIN-RANGE-LABELS `cbe85810d648…`; SIMILAR-PROBLEM `5b9519c8546e…`; both on `8397800f19fe` | **CONFIRMED: TAKE**, each, once the owner says yes by number. They replace `d62fd23b6659` and `11dff8c75780` |
 | REPORT-SAVED-PATH-SETTINGS-AFTER-988 `49de86155e80…`, on `8397800f19fe` | **CONFIRMED: TAKE.** The only cut to use; replaces `0e2a3ef21070` |
 | Every re-cut confirmed today as records only, its records read again by reason | 26 compared: no reason or box changed in any. **One reason is wrong, and was before its re-cut:** LIVE-CHALLENGE-LEVEL claims the owner's yes; there is none |
@@ -149,6 +149,22 @@ Seen in local builds with made-up data, at 1366x768, drawn in Inter. Newest firs
 | The same screen, after one scroll | Slices of the page show between the top bar, the question bar and the pinned task: half of "Transformations Lab" and half of the "Open Work View" button | yes | student | not known | the same |
 | Transformations Lab after a wrong Submit (one-question test page, not the app) | Two messages under each other say the same thing: "Not yet", then "Not quite" in a red box | no | student | `src/tools/transformations/TransformationsLab.jsx`, `feedbackBlock`; the red box's file is not known | one made-up match question |
 | Transformations Lab, Grab the Graph on, as the question opens | The names "vertex" and "arm" sit on the axis numbers and the target line | no | student | `src/tools/transformations/grab/GrabTheGraph.jsx`, `place` in `handle` (on the lane's branch) | the same |
+
+## The contact form empties at the press, second cut (24 December)
+
+**Covers.** Branch `claude/lane-polish-top-twenty` at `b842084e8`, `first-hour/contact-form-empties-at-the-press.patch`, sha256 `cbd7033ae5603ec012919f2c3f880738fc2fdecfb6b177a6af8c574e024f9d13`, on SAVE-CONTACT-ONCE `e0ddd0c62c34` and CONTACT-FORM-KEEPS-THE-NEXT-WORDS `46450bfe11c0`. Base main `8397800f19fe`. My tree is the lane's, `ad8a8cf6c788`; ledger clean on the patch below it.
+
+**Verdict: CONFIRMED, take it**, once the owner says yes and the lane's platform suite and CI's browser jobs are in. It replaces `f76277a103dc`.
+
+- **Read as a difference:** both my changes are in as I wrote them, with three tests, one for each case, and one row of the note reworded to match. Two ledger records have new keys; no reason or box changed, and all six say it needs the owner's yes.
+- **My cases again:** no family's words land in another's form, words written while it asks stay, and a phone call does not come back as an email.
+- **Broken on purpose:** each of the three conditions put back as it was. One test red each time.
+- **In the browser:** the lane's two checks pass in both teacher views, 1366 by 768, my sealed rig, no real host tried.
+- **With no connection:** the lane tried it with the real Firebase library, and reports the contact in the list within 300 ms and still there after the page is loaded again. That was my reading of the code. I did not run it.
+
+**The owner's question wants one sentence more.** It says that with no connection "nothing has reached the server yet", which sounds like a loss. Add: "The contact shows in the history at once, and is sent when the connection is back."
+
+**Landing:** a pull request of its own, after the patch below has merged. **Not run by me:** the whole platform suite, first load (the lane reports 0 on all three pages), CI's browser jobs.
 
 ## LIVE-CHALLENGE-LEVEL-NOT-ASKED, every reason now says it waits (24 December)
 
