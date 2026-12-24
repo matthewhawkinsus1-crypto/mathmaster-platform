@@ -2,6 +2,10 @@
 
 Branch `claude/lane-worksheet-whole`, from `main` at `870b3d78159b`. Newest first. Every patch here **waits for the owner's yes**.
 
+## 2026-12-24 (UTC): `main` is `8397800f19fe`
+
+#988. It shares no file with this lane, nor with the shuffle pair. Every patch file applies with the same sha256; ledger 0 with each of the seven joins and for 4B, 4C and 22 each on its parent; the ledger-order test passes; the sheet's own tests pass after 22, 139 of 139 (tree `ebcdac874561`). New trees are in `slice-patches/README.md`. The whole suite is running on `45f9341d7e24` with everything in, and is not started again for this move.
+
 ## 2026-12-24 (UTC): `main` is `45f9341d7e24`
 
 #954. It shares no file with this lane's own patches. Every patch file applies with the same sha256: whole-stack ledger 0 with each of the seven joins, ledger 0 for 4B, 4C and 22 each on its parent, the ledger-order test passes, and the sheet's own tests pass after 22: 139 of 139 (tree `e595cd87967f`). New trees are in `slice-patches/README.md`.
