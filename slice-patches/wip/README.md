@@ -28,7 +28,9 @@ One comment in `answerEquivalence.mjs` still gives $2,768 as its example. It is 
 | B5 | the same file | `8275b3b48e02f3a5954ffc961f62685415cdb8dc` | `a182e541e296d46c7cf52fee891aa90720e744c609497f8388dbeadf1ce2f995` |
 | B6 | the same file | `2260ad1f4b9075932ff9f57b20adaee4c6f1d93c` | `ae99971128522075b81d40d831c26d64d1e3db329880240988241cd708295ec5` |
 
-## LIVE-CHALLENGE-WINNER-ROW (accessibility walk P71): a draft, its suites still running
+## LIVE-CHALLENGE-WINNER-ROW (accessibility walk P71): duplicate of Q466's patch; do not take
+
+**The integrator's side holds the fix.** The owner answered it as Q466 (24 December, about 07:31 UTC), and asked for more than this draft does: every name whole, "Practice Pass" under the name when there is no room beside it. This draft cures only the winners' rows and still cuts a very long name on a phone. It is kept for its browser check. Its platform suite was stopped in the first shard of four. What follows was written before that was known.
 
 Asked for by the lanes lead, 24 December, 06:57 UTC. Alone on main `df50a21a8c9c`; it also applies on top of the ten marking patches.
 

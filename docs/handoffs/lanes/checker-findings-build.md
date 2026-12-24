@@ -113,6 +113,7 @@ The rule enforced: equivalent radical forms are graded alike. A held draft on A1
 - **2026-12-24, 06:07 UTC, the lanes lead.** "On the "Teacher review" button over Submit: the owner answered it at about 06:03 as Q441 on the decisions page ("in View as Student the 'Teacher review' button stands clear of Submit and the number keypad; its merge is a later yes"), put to him by the integrator, so a lane on the integrator's side very likely holds the fix. Find it on claude/lane-polish-walk's pages before you write a line; if it exists, STOP building, and instead send me what your phone run adds (widths, both views, light and dark, the keypad) so I can post it for that lane. If you have already cut something, keep it as a draft marked "duplicate of Q441's patch; do not take both"."
 - **2026-12-24, 06:57 UTC, the lanes lead.** "Logged: the ten clean on df50a21a8c9c at c1d495b1fdfb, and the number for the owner is now 432. Next piece, from the accessibility lane's walk (its Polish notes row P71 [...]): Live Challenge console on a phone, Final standings: the winners have no names; the "Practice Pass" label takes all the room, so the name is 0 px wide at 360 and 390 and 5 px at 412; fine at 600 and wider; older than #956. This time search FIRST and widely [...]. If one exists, stop and tell me which. If none: a DRAFT on main df50a21a8c9c, smallest change so a winner's name is whole or cut with an ellipsis and never less than half the row at 320, 360, 390 and 412, light and dark, with its own browser check red without it, ledger, switchLedger.test.mjs, bytes, pictures. Say which Live Challenge files it shares with LC-LANDING-4 so the integrator can order them. Then audit one, and the owner's one line to me."
 - **2026-12-24, 06:58 UTC, the lanes lead, to every lane, with its correction.** The rig has a new version with an alarm that rings when a browser test reaches outside the machine: `c37cab0f2` on `claude/lane-safari-firefox-walk` (not `fc02cf5eb`). Take it at the start of the next browser run, "NEVER in the middle of one". An alarm is a line in `log.txt` that begins "!!! REACHED", and anything but 0 in the last column of `commands.tsv`; a driver that failed and rang keeps its own code. `teams-family-emails` "is NO LONGER a known local red on the new rig; a REACHED line there now means stop and tell me". `math-fixed-colour` (light) is still the known local row. "When you report a browser result, say which rig it ran on". Every browser result on this page up to here is on the old rig (`5b720c821` for the last ones).
+- **2026-12-24, 07:38 UTC, the lanes lead.** "STOP the draft for row P71 (Live Challenge winners' names on a phone): the owner answered it at about 07:31 as Q466 on the decisions page, put to him by the integrator, whose side holds the fix ("every name is shown whole and 'Practice Pass' goes under the name when there is no room beside it"). If you have cut anything, mark it "duplicate of Q466's patch; do not take" and send me only what your phone run adds for that lane (widths, both themes). Then push everything and tell me "pushed" with the commit: your ten wait on the owner (O34) and the integrator, and I may archive this lane to make room for six new jobs the owner has sent; nothing is lost and I unarchive you on his answer."
 
 ## Audit verdicts
 
@@ -146,6 +147,18 @@ The rule enforced: equivalent radical forms are graded alike. A held draft on A1
   - I had only the lead's summary: the branch it named for the full text, `claude/lane-audit-one`, is not on GitHub.
 
 ## Latest, newest first
+
+### 24 December, 07:39 UTC: where this lane stands, if it is archived here
+
+**Waiting, and ready to land when both are given:** the ten marking patches A1 to B6 and their join, on main `df50a21a8c9c`, tree `c1d495b1fdfb`. Files, sha256s and trees: the first table of `slice-patches/wip/README.md`. Audit one: take, on the owner's yes. They wait for (1) the owner's yes, O34: rows 9, 11, 13 and 33; row 29 by itself; B1 to B6; A4 by itself; and (2) the integrator's go-ahead by name for `simplestRadicalFormEquivalence.mjs`, `answerShapeGuard.js`, `simplifiedPolynomialForm.mjs`, `practiceLikeThis.js` and `scripts/grading-parity-real-items-review.json`.
+
+**Whoever picks it up:** if main has moved, apply the ten in order, run the ledger, `switchLedger.test.mjs`, the tests near the files and the answer sweep, which is the check that caught lesson changes twice. The whole platform suite, `tests/tools`, the emulator suites and the plain checks last ran on `60a4f37aa616`, all green, with A2's older test.
+
+**Two duplicates, marked not to be taken:** REVIEW-CLEAR-OF-SUBMIT (Q441) and LIVE-CHALLENGE-WINNER-ROW (Q466). **Nothing of this lane is running.**
+
+### 24 December, 07:39 UTC: LIVE-CHALLENGE-WINNER-ROW is a duplicate and is stopped; its last run
+
+The real game in the sealed rig, old rig, on `df50a21a8c9c`: with the change exit 0, every scene, no finding; without it 16 findings. This time in the page's real light and real dark (the row is drawn `rgb(244,247,251)` and `rgb(23,26,33)`), at 320, 360, 390, 412 and 1366 wide, with the students' names shown and not.
 
 ### 24 December, 07:21 UTC: LIVE-CHALLENGE-WINNER-ROW is drafted; two runs and its suite are under way
 
