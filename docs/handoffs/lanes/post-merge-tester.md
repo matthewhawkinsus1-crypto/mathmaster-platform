@@ -27,9 +27,11 @@ Contains #966 (deleting a student removes their Live Challenge and sync records 
 | Full platform suite | 22,557 tests: 22,555 pass, 0 fail, 2 skipped |
 | Tool tests | 2,031 pass |
 
+**After a deletion (#966).** Real functions on local emulators, a made-up student and a made-up administrator (the administrator address was replaced in the throwaway checkout only), with two log notes about somebody else that carry the student's ID. Administration → Accounts & sign-in → Permanently delete → type the confirmation → Permanently Delete Student. PASS, the page says: "Garza, Oakley · ID 920101 and their MathMaster data were permanently deleted. 2 entries in the administrators' log are about something else and still have "920101" in them. They were left alone, because it may be an ordinary word there." At 1366×768 that message is at the top of the page, above what is on screen, so the administrator does not see it without scrolling up.
+
 **Grade sync screen at 390 wide** (Grade Export → Automatic TEAMS sync: link, unlink, link, Send now), asked for because one CI job stopped there once before the merge. PASS: the link, unlink and Send now journey passed 5 times in a row and 12 more times four at once; walked once more with pictures, the class showed "Linked", "Unlinked from TEAMS", "Linked" again and "Sent 8 lesson sections", with no sideways scrolling. The stop did not happen here, so its cause is not known from this.
 
-Not run: the callable boundary suite, the browser journey scripts (neither merge changes one), a real Chromebook. The one new screen sentence of #966 (after a deletion, when the administrators' log still has the ID in a note) was not seen on a screen: the made-up school has no administrator walk; its words are covered by the platform suite.
+Not run: the callable boundary suite, the browser journey scripts (neither merge changes one), a real Chromebook. #966's new sentence was seen on a screen afterwards: see "After a deletion" below.
 
 ## Round 22: main `498674247` (#964, #925, #926)
 
@@ -504,3 +506,5 @@ About 20 minutes. The demo school is not on `main`, so `overlay.sh` lays the new
 - New teacher view, Families: a second title "Parent Contact Center" under "Families to contact", and the date box is a little wider than its card at 1366 (round 22).
 - Grade Export on a phone: the TEAMS sync explanation is a very long block of small text before the first class card (round 23).
 - Grade Export on a phone: the count badge of "1 student in this scope needs a district student ID" sits alone on its own line, and "scope" is a system word (round 23).
+- After "Permanently Delete Student" the confirmation message is above the visible part of the page (round 23).
+- That message says "They were left alone, because it may be an ordinary word there": "they" then "it" (round 23).
