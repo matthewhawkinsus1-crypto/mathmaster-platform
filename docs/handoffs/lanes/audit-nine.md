@@ -28,6 +28,22 @@ Raised only; none of these holds a patch unless its row says so.
 | Classic Home, "Live classroom ready" | "Home is using the lightweight live roster so it does not keep every student's historical grade record in memory" | It describes how the page is built | Every teacher on Classic |
 | Lesson review, closed with Escape after Save | The keyboard is left on nothing and starts from the top of the page. Same before and after patch W | The place is lost | A teacher who works by keyboard |
 
+## Accessibility: "Assign to class" and the keyboard (patch W), new cut on #928: TAKE, with the owner's yes
+
+| Patch | sha256 | Base | Tree with it |
+| --- | --- | --- | --- |
+| `slice-patches/after-group-3/A11Y-W-ASSIGN-FROM-LIBRARY.patch`, at `339629474` | `5d256f4012ef` | tree `445bad634391` (main `df50a21a8c9c` with #928) | `34b441a29629` |
+
+**What it does.** "Assign to class" in the Library takes the keyboard to the lesson's dates and classes. When that form closes, the keyboard goes to the lesson's menu, or its group's heading. New in this cut: with a class selected, the lesson and its group leave the list, so the keyboard goes to the heading "Assignments".
+
+**Owed: nothing in the code.** Two things are still to come: the lane's full platform run, and the owner's yes, as it changes the usual view.
+
+**What the lane's cases leave out, I tried.** Save Dates with no class chosen, with and without a class selected at the top, and in the new view with none; Cancel in the new view with a class selected; Cancel at 390 px; Cancel by mouse. The keyboard lands on the group's heading or on "Assignments" each time; I tried four of these without the patch, and it was on nothing each time. Saving with a class chosen opens the lesson review, and the keyboard goes into the review, as before.
+
+**Ran:** ledger, lint, build, first load and two plain checks exit 0; no workflow job lost; all 29 accessibility cases pass. **Faults of mine:** three, all caught. It joins polish files 1 to 7 without a conflict. **Not run by me:** the full platform suite with W.
+
+**Not this patch:** closing the lesson review with Escape still leaves the keyboard on nothing. It is in the notes above.
+
 ## The polish sets on top of #928, third cut, files 1 to 7: nothing owed in the code
 
 Folder `slice-patches/after-928/` at `6653d79dc` (files 5 to 7 in `next/`), in order on tree `445bad634391`. This is the cut to land. The two sections below hold what I read and why.
@@ -996,7 +1012,7 @@ These are verdicts on how the merges are made, not full audits of those pull req
 
 | Patch | sha256 | Tree | Verdict |
 | --- | --- | --- | --- |
-| W | `d06748929048` | `dc606cab3940`, on the join `4d9b05fb27a0` | **void on main `c9734b4b6`: #922 changed the same screen, and the lane will cut it again.** It was TAKE, with the owner's yes: it changes the usual view |
+| W | `d06748929048` | `dc606cab3940`, on the join `4d9b05fb27a0` | **void on main `c9734b4b6`: #922 changed the same screen. The new cut is above.** It was TAKE, with the owner's yes: it changes the usual view |
 
 Opening a lesson's dates and classes from the Library now takes the keyboard there, and Cancel brings it back beside the lesson. When it is opened from a lesson's own menu, the keyboard stays with that menu's button.
 
