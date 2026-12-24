@@ -23,11 +23,13 @@ Raised only; none of these holds a patch unless its row says so.
 
 ## OWN-LESSON-QUESTIONS (`claude/lane-blank-submit` at `bfb8712b4`)
 
-**OWN-LESSON-QUESTIONS `5989db774cd6`: TAKE WITH CHANGES. One test is owed.** The questions, keys, standards and marking are right. The merge is the owner's own yes. Two lesson files are replaced with our own.
+**OWN-LESSON-QUESTIONS `da32f97e0e21`: TAKE, nothing owed.** It replaces `5989db774cd6`, which was TAKE WITH CHANGES. The questions, keys, standards and marking are right. The merge is the owner's own yes. Two lesson files are replaced with our own.
 
-Base main `df50a21a8`, tree `1219022437d2`; with the patch and its two `git rm` lines, tree `c09c24314c96`, as the page says. It applies unchanged on main `45f9341d7` too (tree `86db34cea2c5`).
+**The new cut** adds the owed test and changes nothing else. Trees: `4db7302ec45f` on `df50a21a8`, `c6d1206d1f27` on main `8397800f1`, as the lane says. The test lists all 18 cards with their groups. I moved one card in each sort again: it goes red both times. All 15 tests in its file pass on both trees; ledger, lint and writing check are clean.
 
-- **Owed: a test that holds the two sorts to their right groups.** The worked-step test used to name the group of every card in the lesson's two sorts. It now does that for two sorts written inside the test, so nothing holds the lesson's own (`polyops-cw-1` and `polyops-pr-3`, nine cards each). I put one card of each in a wrong group: all 346 tests in the 32 files that read these lessons still passed. The same fault in the old lesson turns `kSteps_lessonWorkedSteps` red on main. All 18 cards are in the right group today. A list of each card and its group in `algebra2OperationsOnPolynomialsLesson.test.mjs` is enough.
+**The first cut, `5989db774cd6`:** base main `df50a21a8`, tree `1219022437d2`; with the patch and its two `git rm` lines, tree `c09c24314c96`, as the page says. It applies unchanged on main `45f9341d7` too (tree `86db34cea2c5`).
+
+- **Owed then, now in: a test that holds the two sorts to their right groups.** The worked-step test used to name the group of every card in the lesson's two sorts. It now does that for two sorts written inside the test, so nothing holds the lesson's own (`polyops-cw-1` and `polyops-pr-3`, nine cards each). I put one card of each in a wrong group: all 346 tests in the 32 files that read these lessons still passed. The same fault in the old lesson turns `kSteps_lessonWorkedSteps` red on main. All 18 cards are in the right group today. A list of each card and its group in `algebra2OperationsOnPolynomialsLesson.test.mjs` is enough.
 - **Every question, all 65, worked by hand:** answers, options, hints, back-up steps and worked solutions. No error found. All 32 are A2.7B and all 33 are A2.7C.
 - **The same by machine:** a separate algebra program divided all 15 Workshop divisions and worked the nine add, subtract and area-model questions again. It read 196 equations out of the hints and solutions. 181 hold as written; the other 15 are lines that name a value or an equation to solve, or are decimals, and are right by hand.
 - **Marking, on the server's grader, 91 boxes:** each key is right; so is each typed key with raised powers, with spaces, and with its terms in another order. A wrong value, a changed sign and an empty box are each refused. Of the 57 options, only the key is right.
@@ -37,7 +39,7 @@ Base main `df50a21a8`, tree `1219022437d2`; with the patch and its two `git rm` 
 
 **Run here:** switch ledger clean on main `45f9341d7`; lint has no errors; the writing check passes; the 32 test files that read the lessons (346 tests) on that main; the lesson import (6 of 6) and the demo school (21 of 21) on the emulators. Browser: both lessons' own drivers, `afterLastMiss`, `feedbackTeaches`, `divisionReplay`, dividing polynomials on a phone, and all 65 questions in `everyQuestionRenders`. All pass.
 
-**Full platform suite on `c09c24314c96`:** the first two of four parts pass, 11,393 tests, 0 fail. The rest is still running; the result will be added here.
+**Full platform suite on `c09c24314c96`:** 22,897 tests, 22,895 pass, 2 skipped, 0 fail; tool tests 2,035, 0 fail. It was not run again on the new cut, which adds one test.
 
 **Not run:** the other five journeys the lane names on the teacher and student harness, and `everyQuestionRenders` over every lesson.
 
