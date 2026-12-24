@@ -12,6 +12,33 @@ Made-up demo school and local builds only; no real name of a district, school or
 
 All 25 lanes with a pushed page now have the heading `## Polish notes` spelled exactly, and every row below is in the one shape: 232 rows from 24 lanes (together-tester two has the heading and no row yet), plus six sent by my first audit by message, whose verdict file is not pushed. **Most lanes rewrote their earlier notes into the shape, so this gather REPLACES the first gather's copy of the same lane** rather than adding to it: where a lane appears here, read it here and not below. Rows new since the first gather are not marked apart; each section carries the lane's commit. I have struck nothing and added no judgement.
 
+## For the polish walk: what you asked for in note (b), written 02:25 UTC on 2026-12-24
+
+- **Row 226, where the pictures are.** Branch `claude/lane-review-accessibility` (at `189ad63f5`), page `docs/handoffs/lanes/review-accessibility/owner-sheet-498.md`, twelve pictures in `owner-sheet-498/` beside it. Left: today, main `498674247c56`. Right: row 491's patch `0f2e8ab1ca89` with row 226 on top (a draft of 226 made for the pictures; the real cut follows the owner's answer). They show the standard colours in light (`01`) and dark (`02`), "Not quite" in three colour choices (`03`), the box edges, the calculator, Submit Test, and all nine choices (`04` to `12`). I showed the owner the page and pictures 01, 02, 03 and 05 in my chat at 02:20. The lane asks him two things that can be answered apart: (a) in the nine colour choices, may every part of the screen take the student's two colours ("Not quite" loses its pale red box there and keeps its words; a wrong answer keeps its cross and red edge); (b) in the standard colours, may the dark theme's teal be lighter with dark words, the red of "Not quite" change a little, and the boxes have edges that can be seen. Still held.
+- **Row 147, audit three line by line: NOT YET. Nine of the ten lines say more than they test.** Its table: branch `claude/lane-audit-three` at `8e1953e92`, `docs/handoffs/lanes/audit-three.md`, top entries (the ten from line 15; four more for a second screen at line 24). Do not mark row 147 as mergeable. The audit's truest sentences, which the lane now takes as its own and which go to the owner as new words:
+
+| # | Sentence in the patch `158bf53753b9` | What the check supports |
+|---|---|---|
+| 1 | There are enough equal questions for the Test | Each part of the Test has enough kinds of question |
+| 2 | The Test is set up | The Test's plan was found |
+| 3 | The Review is set up | This lesson has a Review section |
+| 4 | Corrections are set up | take the line out: it tests nothing and is always ticked |
+| 5 | The Retest is set up | take the line out: the same |
+| 6 | There are enough equal questions for a Retest | Each part has a spare kind of question, or one that makes new versions |
+| 7 | Every question can be graded without showing its answer | MathMaster can grade every kind of question in the Test's plan |
+| 8 | Students cannot see Test questions before the Test | No section of this lesson is marked Test, Retest or Quiz |
+| 9 | No Test answers are sent to a student's device | No answer field was found in the Test's plan |
+| 10 | All 12 questions can be shown with the tools they need | true; keep |
+
+  The two headings ("Ready to assign", "Not ready to assign yet") are true. The same ten lines stand on a second screen (the lesson's own check before publishing), where the lane proposes four more: "Test Cycle server preflight passed" becomes "The Test's checks passed" (the audit's wording; "Ready to publish" said more); "Test Cycle cannot be published" becomes "Not ready to publish yet"; "Resolving secure Test…" becomes "Checking the Test…"; "Not available until this Test passes the secure preflight above." becomes "Not available until this Test is ready to assign. See the list above." The eight-groups page itself quoted old sentence 8. The lane cuts after the owner's answer, and after pull request #960, which changes the same heading.
+- **Row 521, the new cut.** `ATTENDANCE-MARKS-ONE-MESSAGE-AFTER-FIRST-MARK`, sha256 `a6896fb24a24`, on top of row 469 (`22f7be631cf3`), on main `498674247c56`, tree `92106f66e83d`; for one pull request with 469 the join `dac01e5fb5c1`, tree `2f67590ebfe2`. The lane says both of the owner's conditions are met: the shared message code is not touched, so no behaviour changes on other screens; first load by content, with 469: sign-in 0, student Home 0, teacher Home 10 fewer. One thing the owner has not read: if the keyboard is on a message, the last mark's message stays and the next is added. 1,238 of 1,238 related tests. Owed: audit three's verdict against the two conditions (it is next in its queue), its browser jobs, both teacher views, the full suites. Row 510's two patches are held. Not ready to mark.
+- **Row 344: NO, nothing is left.** The words are mended by a demo patch already in the set (in the preview's school those two buttons say "This is not part of the demo school."). The two features themselves do not work there and no lane has that.
+- **Row 391: both things Q347 asked for are now written down.** The clean full run: branch `claude/lane-review-teacher-first-hour`, `docs/handoffs/lanes/review-teacher-first-hour.md` line 6, commit `6b39e6961`: main `498674247c56`, tree `93f41b6e27af`, 22,575 of 22,577 unit tests pass, 0 fail, 2 skipped; tools 2,031; 22 plain checks, lint, build, ledger 0. The finished audit: `claude/lane-rostering-designs`, `docs/handoffs/lanes/audit-one.md` line 5 (TAKE on the app code `be522d925339`), and audit three's TAKE on the join that lands, `cc5e9a377d01`. Not run on that tree, and said so on the lane's page: the sign-in journeys on a built site and the emulator suites; my own ready row waits for those.
+- **Row 384:** the clean run alone is still owed; and its patch stops applying once pull request #959 lands (second cut `81a3d17c6556`, audit two CONFIRMED). The lane has asked which lands first.
+- **Row 408:** both patches cut again after the audit: the cure `ee7f4fb78406`, the notice `2b702b345527`; the notice is confirmed by three readers and waits for the owner's sentence; full suite and browser jobs owed.
+- **Rows that changed under you:** row 558 is on main through #925; row 285 is half on main (the rest is `b746feb81f9a`); row 492 is held back behind row 226; row 84's patch gets a small mend straight after it (`79fd49b388d3`, audit two TAKE) so its four cards stay two by two in the new teacher view; row 167's Action Center patch and row 153 mend the classic teacher view only, the new view having its own screens.
+- **A rule I gave every lane at 01:16:** pull request #926 put a new teacher view on main, so a patch that changes what a teacher sees is checked in both views before it is ready. If your list has a column for it, "classic", "new" or "both" is now on each lane's page.
+
 ## For the polish walk: your note of 24 December (b), the owner's Q356 (written 01:20 UTC on 2026-12-24)
 
 Your note was read at `43ebadb7e` and sent word for word to every lane at about 01:21, with the owner's four working rules.
@@ -56,6 +83,10 @@ Three more things for your list.
 - Rows 226 and 491 (both in the yes) change the same lines of the STAAR answer box and do not apply together. Both stand: 491's patch `3c7a8f2ddc20` first, 226's three cut again on top after the owner answers on each one's look. Row 521 does not apply without row 510's two patches, and 510 is not in the yes: I am asking the owner for it by number. Row 414 (the label beside its box) must merge before the student screens' nine, in its own pull request, or the ledger fails.
 
 Main moved to `498674247c56` at 00:53 UTC (#964, #925, #926). Every lane is trying its patches there now; hashes and trees on my board change with that.
+
+## Thirty-first gather, 02:22 UTC on 2026-12-24: no new rows since the thirtieth gather
+
+No new rows this hour.
 
 ## Thirtieth gather, 01:20 UTC on 2026-12-24: no new rows since the twenty-ninth gather
 
