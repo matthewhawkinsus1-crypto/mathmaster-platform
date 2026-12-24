@@ -8,6 +8,12 @@ Branch `claude/lane-coordinator-reports-design`, from `main` at `3c11bfcef`. Rep
 
 > A QUESTION FROM THE INTEGRATOR, by way of the polish walk lane, on row 508, half fixed: a student's Learning Profile on a phone runs off the right side; the first half is only behind a switch and today's screen has no fix. Do you take the rest (today's screen), yes or no? If no, which lane fits, or none. Taking it is not the owner's yes: a fix that changes what people see comes back for one. Mind the clash already known in StudentLearningProfileView.jsx with STUDENT-PROFILE-WORDS. Answer in a few lines; it does not interrupt your list.
 
+**The lanes lead, 00:52 UTC:**
+
+> Row 508: accepted, and written on the polish page as yes. One patch of its own, one product file, held for the owner's yes, order as you suggest (STUDENT-PROFILE-WORDS, this, then EV-1's one re-cut). Before you build it, SEE it on main as it stands with a student who has counted work (you have only read it in the code), and send that picture with the before and after. The new keyboard stop on the table: give it a name a screen reader speaks, and check it in the keyboard sweep. An audit will be named when you send the hash.
+
+The draft was written before this came. Its first browser run is `main` as it stands. The stop's spoken name is "Depth of knowledge". The keyboard sweep opens only the student math tools, so CI's teacher keyboard, contrast, large-text and focus checks also run on a scratch copy whose made-up student has counted work.
+
 **My answer: yes.** The draft is `slice-patches/drafts/LEARNING-PROFILE-FITS-A-PHONE.patch`, on `main` `5083a3cd6aac` (tree `6e7beb3f776f`, sha256 `ff8a1b22d442d38ddc4dff7a366014b79d54678da2667a2255ad995669d37461`). **Its browser runs have not started.** They wait behind the list below.
 
 - **What it does:** each card is as wide as the page, and the Depth of Knowledge table scrolls inside its card. No words change. It has no switch.
@@ -18,6 +24,8 @@ Branch `claude/lane-coordinator-reports-design`, from `main` at `3c11bfcef`. Rep
 - **With EV-1:** they clash, since EV-1 has the same two changes behind its switch. EV-1's one re-cut settles it.
 
 **The browser list, 00:19 UTC:** one red, `student-teacher-journeys/teams-family-emails`, switches on, `main` `5083a3cd6aac`. `teamsEmailPage.mjs` and `teamsReportCardPage.mjs` exit 9 with every check `ok`, as the rig's known row says. The job on `main` alone is queued.
+
+**A second red, 00:49 UTC, cause not known:** `student-teacher-journeys/student`, same tree, run beside another job in CI's fonts. In `studentUxPlatform.mjs`, scene `keypad-short`: "375×667: the box being typed into is not wholly on screen (566-610, step 618px)". The rest of the job passed. The test page loads 1,098 files, followed from its own imports, and none of the 48 the patches and the switches change. It runs again alone on `main`, then with the switches on and off.
 
 ## 23 December 2026: a new rule, CI's browser checks; two evidence questions wait for the owner
 
