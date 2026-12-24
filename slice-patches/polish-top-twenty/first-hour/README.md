@@ -1,15 +1,17 @@
 # The coordinator's first hour: rows 10, 13 and 6
 
-Base: main `df50a21a8c9c`. **Held drafts. Each waits for the owner's yes, but `mark-contacted-once.patch`, a fault on main mended.** Rows are those of `docs/handoffs/lanes/coordinator-first-hour-walk/WALK.md`. Made-up people only. Browser results: rig `ea9fbd901`, proved sealed at each start, CI's fonts.
+Base: main `96734c77e0d3` (tree `445bad634391`, its own CI green). Rows are those of `docs/handoffs/lanes/coordinator-first-hour-walk/WALK.md`. Made-up people only. Browser results: rig `ea9fbd901`, proved sealed at each start, CI's fonts.
 
-| Row | Patch | sha256 | Tree after |
-| --- | --- | --- | --- |
-| 10 | `gradebook-keeps-its-lesson.patch` | `e97be90828d13467bdc4139e2157b4dff38e6eaa2add2288fc7d697cc6f8332c` | `0b1416bf4f53768772f9c65e1ec214c721d77083` |
-| on main | `mark-contacted-once.patch` | `3ca14b47114b42ec4c3ef4b4b85f926f5cf010a2d4dc2ae09ea2c77ed8d1e64a` | `085ef92ff7f456b159e73d81b11439085167137f` |
-| 6, **on top of `mark-contacted-once`** | `take-off-the-follow-up-list.patch` | `fb8a449a61f5390d621fc7ea9b89cf56c07ea3f763ec98bc0f020e8381312605` | `c04b5e34bff75e44955f4f86331cb40105fdc780` |
-| a contact closes its follow-up | `contact-closes-its-follow-up.patch` | `f7fbff3d1e2129c01e9a0e8a369532347dac6b55b9f3e8a03d9f285f9060d4c1` | `51e96e0ae3bccb90750045d961874c72c84dfbf7` |
-| all four, in the order once, 6, 10, contact | | | `a9a181a3c50d1862503d11ef0581ca3fcdb6da2e` |
-| 13 | **none: #928 already mends it** | | |
+| Order | Patch | sha256 | Tree, alone on main | Waits for |
+| --- | --- | --- | --- | --- |
+| 1 | `mark-contacted-once.patch`, a fault on main | `3ca14b47114b42ec4c3ef4b4b85f926f5cf010a2d4dc2ae09ea2c77ed8d1e64a` | `213fff3239b338048afeb8382d7c76b25914a000` | nothing of the owner's |
+| 2 | `take-off-the-follow-up-list.patch`, row 6, **on top of 1** | `fb8a449a61f5390d621fc7ea9b89cf56c07ea3f763ec98bc0f020e8381312605` | on 1: `de51f15f4d940d238def781858a6940f503b8e0a` | the owner's yes |
+| 3 | `gradebook-keeps-its-lesson.patch`, row 10 | `26b0d27b17d47c66b26a3c71bf9330acd6468850f58acda539755b0f3388db53` | `8322d5dc890bfb302b88cc4c5dbbbb6f732f1b85` | the owner's yes |
+| 4 | `contact-closes-its-follow-up.patch` | `d0a0b423989b312d3a0eda914bdf72918c53d4bf8fa3c4ee34a28f02c25d0c18` | `dfb3d9f78b33b98d29099ee1d947c8806311faeb` | the owner's yes |
+| | all four, in this order | | `4101b591505e55bd836c7c0ac1e6fe892fad531a` | |
+| | row 13 | | | **none needed: #928 mended it, and it is on main** |
+
+Patches 3 and 4 were cut again for this main. Row 10: its ledger record only, the code line for line the same (it was `e97be90828d1`). The contact patch: also a change audit three asked for (it was `f7fbff3d1e21`: do not take it).
 
 Server functions touched: none. New reads: none. Row 6 saves one more record when its button is pressed.
 
@@ -51,53 +53,62 @@ Server functions touched: none. New reads: none. Row 6 saves one more record whe
 
 Found by audit three; `mark-contacted-once.patch`, by the lead's order. The student's row goes as the button is pressed, and the next moves up under the pointer. The second press of a double click marked that family contacted too, and kept the student off the list for a week. Nothing said so. Now the second press does nothing; a single press and the keyboard are as before. No new word. One file, `StudentSupportDashboard.jsx`.
 
-**The same shape, not touched:** "Check-in done" and "Observed, okay" in Watch Practice, and the buttons in the integrity and productivity cards, also stand in rows that may move up. Read, not tried.
+**The other buttons there, and "Save contact":** next section.
 
-## Row 13: already mended
+## The other double clicks: what a teacher sees on main (no patch yet)
 
-#928 (accessibility fixes, `A11Y-D-GRADEBOOK`) moves the keyboard to the student's heading, and the page goes with it. Position of the name in the window:
+`doubleClickOthers.mjs`, main `96734c77e0d3`, classic Home. In the new view the same cards stand on To review. Two presses a fifth of a second apart; the stand-in database answers after half a second, as a server does.
 
-| | Main | With #928 (`FINISHED-MERGE-928-ON-MAIN-df50a21a8.patch`, `a357de9205a7`) |
+| Card | Button | A double click today |
 | --- | --- | --- |
-| Classic, 1366 / 390 | -667 / -1797 | 371 / 399 |
-| New view, 1366 / 390 | -392 / -1292 | 411 / 419 |
+| Integrity Review | **Close review** | **closes the next student's review too.** While a review is open, TEAMS Sync does not raise a lower grade typed into TEAMS; closed, it may |
+| Integrity Review | **Dismiss** | dismisses the next student's pattern too |
+| Productivity Review | **Dismiss / legitimate** | dismisses the next student's session too |
+| Integrity Review | Log for review | the same student's review is logged twice |
+| Watch Practice | Check-in done | two check-ins in the history for one |
+| Watch Practice | Observed, okay | "concern resolved" twice for one |
+| Productivity Review | Observed off-task | once here: the page moved from under the pointer. The button has no guard, so it is not safe, only lucky |
+| Parent Contacts | **Save contact** | two contacts in the family's history |
+
+Nothing on the page says that a second student was touched.
+
+## Row 13: mended by #928
+
+Position of the student's name in the window, on main `df50a21a8c9c` and on `96734c77e0d3`: classic, 1366 / 390, from -667 / -1797 to 371 / 399; new view, from -392 / -1292 to 411 / 419.
 
 ## What ran
 
-| Check | Result |
-| --- | --- |
-| `firstHour.mjs`, both views, on main | rows 10, 6 and 13 red |
-| The same with both patches | rows 10 and 6 green; 13 red, as it should be |
-| The same on #928, polish fixes' `after-928/1` and `2`, and both patches together | all green, row 13 too (row 6 in its first cut) |
-| Own tests: row 10, 4; row 6, 8; once, 3 | green; five, nine and two breaks, each red |
-| Switch ledger, each and both; `switchLedger.test.mjs`, each | exit 0 |
-| First load by content, names still: sign-in, student home, teacher home | row 10: 0, 0, 0. `mark-contacted-once`: 0, 0, 0. Row 6 on it: 0, 0, -14. All four: 0, 0, -16. Budget exit 0 |
-| `doubleClick.mjs`, three students listed, both views | on main 2 wrong: a double click takes two off. With `mark-contacted-once`, and with all four: 0 wrong |
-| Full platform suite on all four together, tree `a9a181a3c50d` | running; the status page has it |
+| Check | On | Result |
+| --- | --- | --- |
+| `firstHour.mjs`, both views | main `df50a21a8c9c`: rows 10, 6, 13 red. All four on `96734c77e0d3` | 0 wrong |
+| `doubleClick.mjs`, both views | main `df50a21a8c9c`: 2 wrong. All four on `96734c77e0d3` | 0 wrong |
+| `contactCloses.mjs`, both views | main `96734c77e0d3`: 5 wrong. The patch alone, and all four | 0 wrong |
+| Own tests: once 3, row 6 8, row 10 4, contact 6 | each patch | green; every break red |
+| Switch ledger, each against what it stands on; `switchLedger.test.mjs` | `96734c77e0d3` | exit 0 |
+| First load by content, names still: sign-in, student home, teacher home | `96734c77e0d3` | once 0, 0, 0 (on `df50a21a8c9c`); row 6 on it 0, 0, -14; row 10 0, 0, 0; contact 0, 0, 0; all four 0, 0, -14 |
+| **Full platform suite, four shards** | `df50a21a8c9c`, all four together, tree `a9a181a3c50d` | **22,917 tests, 22,915 pass, 0 fail, 2 skipped** (they need an emulator); `tests/tools` 2,035 of 2,035; plain checks, builds, lint, ledger exit 0 |
+
+**What the full suite does not cover:** the contact patch as it is now. It ran with the earlier cut, `f7fbff3d1e21`. The new one: 1,081 tests of the teacher screens it touches, all green. The full suite was not run on `96734c77e0d3`.
 
 **Existing checks edited: none.** Not run: CI's browser jobs on these patches; the emulator suites.
 
-**Overlap:** `gradebookTabView.jsx` is also changed by #928, polish fixes' later set, and recovery's cuts 2 and 4. Row 10's code goes on each unchanged; the ledger record `gradebookTabView.jsx.json` must be joined. `StudentSupportDashboard.jsx` is also changed by the teacher view lane's `teacher-home-truth` 01 and 02: row 6's code goes on unchanged.
-
-Pictures, before and after: `pictures/row-10-*`, `pictures/row-6-*`.
+**Overlap:** row 10 shares `gradebookTabView.jsx` with polish fixes' later set and recovery's cuts 2 and 4; the contact patch shares `TeacherWorkspace.jsx` and `ParentContactCenter.jsx` with polish fixes' sets; row 6 and patch 1 share `StudentSupportDashboard.jsx` with the teacher view lane's `teacher-home-truth`. Tried on main `df50a21a8c9c`: the code goes on each, only ledger records must be joined.
 
 ## A contact saved for a follow-up leaves the follow-up open
 
-Reproduced on main `df50a21a8c9c`, both views. A teacher opens the follow-up from the Action Center (new view: To review, Open Contact). The form comes filled in: the student, and "Parent contact completed." They press Save contact. The notice says "Student support note recorded". **The follow-up is still there, open and owed:** in the Action Center, in To review and in Families. Saving again does not close it. Pictures: `pictures/contact-saved-still-open-*`.
+Reproduced on main, both views. A teacher opens the follow-up from the Action Center (new view: To review, Open Contact). The form comes filled in: the student, and "Parent contact completed." They press Save contact. The notice says "Student support note recorded". **The follow-up is still there, open and owed:** in the Action Center, in To review and in Families. Saving again does not close it. Pictures: `pictures/contact-saved-still-open-*`.
 
 **Held draft, by the lead's order: `contact-closes-its-follow-up.patch`.** It changes two files of the app:
 
 - `src/app/teacher/TeacherWorkspace.jsx`: the follow-up is named in `evidence`, the field the support log saves. Two other lines there say the same thing shorter, to pay for it in the first load.
-- `src/components/teacher/ParentContactCenter.jsx`, the contact form: the follow-up is named only for the student the form was opened for.
+- `src/components/teacher/ParentContactCenter.jsx`, the contact form: the follow-up is named only for the student the form was opened for, and forgotten when the teacher leaves the screen.
 
 No rule, index or server function. **Nothing stored is repaired.**
 
-**Question for the owner:** *A teacher opens a parent follow-up, records the contact, and the follow-up stays on the list as if nothing was done. May it be marked completed when the contact is saved? Follow-ups already answered stay as they are. Yes or no.*
+**Question for the owner:** *A teacher opens a parent follow-up, records the contact, and the follow-up stays on the list as if nothing was done. May it be marked completed when the contact is saved? Follow-ups already answered stay as they are. A teacher who leaves the screen without saving and comes back finds the form empty, not filled in. Yes or no.*
 
 - **A second fault in the same place, mended with it:** opened for one student and saved for another chosen in the form, today it writes "Parent follow-up completed by recorded parent contact." in the other student's history. With only the first mend, that would also have closed the first student's follow-up. Now it does neither.
-- Its test runs the form's hand-over and the page's own save over the real support log: 5 of 5; on main 4 red; with either file's change alone 2 red; not handed over 1 red. Ledger exit 0, `switchLedger.test.mjs` 14 of 14.
-- `contactCloses.mjs`, both views: 3 wrong on main, 0 with the patch, 0 with all four.
-- First load, names still: 0, 0, -2 bytes.
+- **Audit three's change is in:** a follow-up opened and walked away from is no longer closed by a later contact about something else, a "Positive contact" for one. It ends only what the form was opened for: a follow-up opened as the teacher leaves is kept.
+- Its test runs the form's hand-over and the page's own save over the real support log, and draws the form: 6 of 6; on main 5 red; five breaks, each red.
 - With row 6 on as well, a student whose contact is saved also leaves the Parent Follow-Up card.
-- Its code goes on #928 with polish fixes' two sets, on those two sets alone, and on `PARENT-CONTACTS-FORM.patch`. The ledger records of `TeacherWorkspace.jsx` and `ParentContactCenter.jsx` may need joining.
 - Pictures: `pictures/contact-*-after.png`.

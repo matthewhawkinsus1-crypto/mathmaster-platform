@@ -1,6 +1,6 @@
-From 64f5bb2ef8839bcfab0141eaf7bd5700fe62ffe2 Mon Sep 17 00:00:00 2001
+From b78e5d9efb64e4ad7aa9316291d7b08e5b49613f Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Thu, 24 Dec 2026 08:33:04 +0000
+Date: Thu, 24 Dec 2026 10:07:12 +0000
 Subject: [PATCH] The Gradebook keeps the lesson a teacher chose
 
 Coming back to the Gradebook from another screen opened it on the lesson it
@@ -47,16 +47,21 @@ index 000000000..9850e08b6
 +
 +**Two small things that follow:** pressing Grades while already on it, and choosing "Choose an assignment…" in the list, leave the lesson as it is. Today both go to the lesson the Gradebook picks.
 diff --git a/docs/plans/switch-ledger/src/app/teacher/gradebookTabView.jsx.json b/docs/plans/switch-ledger/src/app/teacher/gradebookTabView.jsx.json
-index 95b370e76..a3a5a8986 100644
+index 789b1b143..eb3156695 100644
 --- a/docs/plans/switch-ledger/src/app/teacher/gradebookTabView.jsx.json
 +++ b/docs/plans/switch-ledger/src/app/teacher/gradebookTabView.jsx.json
-@@ -1,4 +1,6 @@
- [
+@@ -3,9 +3,11 @@
  {"key":"360d1994fefda36f","at":"+66","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
--{"key":"404e1efb0afae294","at":"+155","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."}
-+{"key":"404e1efb0afae294","at":"+155","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
-+{"key":"5d588c0e4a22ce39","at":"+148,7","box":"a","what":"NEEDS THE OWNER'S YES: the Gradebook keeps the lesson a teacher chose (row 10)"},
-+{"key":"fb0029ed423a9def","at":"+29","box":"a","what":"NEEDS THE OWNER'S YES: the Gradebook keeps the lesson a teacher chose (row 10)"}
+ {"key":"404e1efb0afae294","at":"+155","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+ {"key":"52467256a064393e","at":"+119,8","box":"a","what":"NEEDS THE OWNER'S YES. F7: Back draws the list, then focuses the student's own Details button (WCAG 2.4.3)"},
++{"key":"5d588c0e4a22ce39","at":"+160,7","box":"a","what":"NEEDS THE OWNER'S YES: the Gradebook keeps the lesson a teacher chose (row 10)"},
+ {"key":"75569bd9a61d12f7","at":"+247","box":"a","what":"NEEDS THE OWNER'S YES. F16: Details names its student, and has an id to come back to (WCAG 2.4.6)"},
+ {"key":"8ca687788073ffd3","at":"+225","box":"a","what":"NEEDS THE OWNER'S YES. F7, F16: the table has an id to go to when a row is gone; the student cell is the row's header (WCAG 1.3.1)"},
+ {"key":"90ecbc8ce3d66359","at":"+258","box":"a","what":"NEEDS THE OWNER'S YES. F7: the student's heading takes the keyboard as it arrives; Back uses the function above"},
+ {"key":"a487ef41931958cb","at":"+52,3","box":"a","what":"NEEDS THE OWNER'S YES. F7: the function that does it"},
+-{"key":"ea2f7d3b4cfc8a00","at":"+179","box":"a","what":"NEEDS THE OWNER'S YES. F7: Back does too"}
++{"key":"ea2f7d3b4cfc8a00","at":"+179","box":"a","what":"NEEDS THE OWNER'S YES. F7: Back does too"},
++{"key":"fb0029ed423a9def","at":"+30","box":"a","what":"NEEDS THE OWNER'S YES: the Gradebook keeps the lesson a teacher chose (row 10)"}
  ]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/GradebookKeepsLesson.jsx.json b/docs/plans/switch-ledger/src/components/teacher/GradebookKeepsLesson.jsx.json
 new file mode 100644
@@ -77,10 +82,10 @@ index 000000000..1dc99e37c
 +{"key":"19515a33c8c18015","at":"+1,18 (added)","box":"a","what":"NEEDS THE OWNER'S YES: the Gradebook keeps the lesson a teacher chose (row 10)"}
 +]
 diff --git a/src/app/teacher/gradebookTabView.jsx b/src/app/teacher/gradebookTabView.jsx
-index 9507085ab..131b14f38 100644
+index adbdfd81a..adbd5838b 100644
 --- a/src/app/teacher/gradebookTabView.jsx
 +++ b/src/app/teacher/gradebookTabView.jsx
-@@ -26,6 +26,7 @@ import { assignmentGradeOverrideFor, canonicalPresentedAssignmentGrade, projecte
+@@ -27,6 +27,7 @@ import { assignmentGradeOverrideFor, canonicalPresentedAssignmentGrade, projecte
  import { assignmentFeedbackWasReleased, assignmentUsesTeacherReleasePolicy, formatTimeStamp } from '../student/assignmentRuntimeHelpers.js';
  import { QuestionSignalNotes, WorkedExamplesBySkill } from './teacherPanels.js';
  import { drawnPanel } from './onDemandCode.js';
@@ -88,7 +93,7 @@ index 9507085ab..131b14f38 100644
  import { formatStudentName } from '../../platform/studentName';
  import { isTestCycleAssignment } from '../../platform/assessment/testCycle.js';
  import { describeWorkloadSummary } from '../../../functions/shared/reducedWorkload.mjs';
-@@ -144,6 +145,13 @@ export function renderGradebookTab(scope) {
+@@ -156,6 +157,13 @@ export function renderGradebookTab(scope) {
                  onOpenLive={(assignmentId) => openLiveFor({ classId: gradebookFilter.classId || null, classPeriod: selectedGradebookPeriod || null }, assignmentId)}
                  onOpenExport={(assignmentId) => openGradeExport({ classIds: gradebookFilter.classId ? [gradebookFilter.classId] : [], assignmentId })}
                />

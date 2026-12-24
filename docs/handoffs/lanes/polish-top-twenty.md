@@ -2,6 +2,21 @@
 
 Newest first. Rows are numbered as on the polish walk (`docs/handoffs/lanes/polish-walk.md` on `claude/lane-polish-walk`). Base: main `5f52032a5`. Made-up people only, in the in-memory test school on main and on single screens drawn from made-up data (not the demo school, which is not on main); nothing from production was read or written.
 
+## 2026-12-24, 10:45 UTC: the first hour on main `96734c77e0d3`; the full suite is clean
+
+**The full platform suite** on the four first-hour patches together, main `df50a21a8c9c`, tree `a9a181a3c50d`: **22,917 tests, 22,915 pass, 0 fail, 2 skipped** (they need an emulator); `tests/tools` 2,035 of 2,035; plain checks, builds, lint and ledger exit 0.
+
+| Order | Patch, on `96734c77e0d3` | sha256 | Audit |
+| --- | --- | --- | --- |
+| 1 | `mark-contacted-once` | `3ca14b47114b`, unchanged | two: TAKE |
+| 2 | `take-off-the-follow-up-list` (row 6), on 1 | `fb8a449a61f5`, unchanged | two: CONFIRMED, on the owner's yes |
+| 3 | `gradebook-keeps-its-lesson` (row 10) | `26b0d27b17d4`, **new cut**, ledger record only | two and three: TAKE on the old cut |
+| 4 | `contact-closes-its-follow-up` | `d0a0b423989b`, **new cut**, with audit three's change | three, to confirm |
+
+Browser checks on all four together, both views, rig `ea9fbd901`: 0 wrong. First load 0, 0, -14 bytes. The suite above ran with the contact patch's earlier cut; the new one has 1,081 related tests green, not the full suite. Row 13 is mended on main by #928.
+
+**The other double clicks, on main:** seven of eight buttons act twice. "Close review", "Dismiss" and "Dismiss / legitimate" also act on the next student. The table is in the first-hour README. No patch yet: reported first, by the lead's order.
+
 ## 2026-12-24, 09:46 UTC: main is now `96734c77e0d3` (#928): seventeen patches unchanged, two to cut again
 
 Tree `445bad634391`; its own CI had not finished. Each patch alone: `git apply`, ledger, `switchLedger.test.mjs` and its own platform tests. No browser and no build on this main yet.
