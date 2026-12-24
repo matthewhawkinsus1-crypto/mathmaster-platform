@@ -189,7 +189,7 @@ P20 and P21 were also seen to be gone on the preview (no "Content V1", no large 
 | where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
 | --- | --- | --- | --- | --- | --- |
 | P77. Late answers, the class changed while a decision is being saved | The last class's late answers are drawn under the new class. Seen once, new view. Part 41. | yes | teacher | src/components/teacher/LateAnswersPanel.jsx | teacher test harness, made-up class |
-| P76. Late answers, "Count them", then a slow second click | **Another student's answer is counted.** The list closes up and the next "Count them" is under the still mouse. No undo. Found by audit three; 4 of 4 on main, new view. Part 41. | yes, wrong marking | teacher | src/components/teacher/LateAnswersPanel.jsx | teacher test harness, made-up class |
+| P76. Late answers, "Count them", then a slow second click | **Another student's answer is counted.** The list closes up and the next "Count them" is under the still mouse. No undo. Found by audit three; on main in both views, at every decision after the first. Part 41. | yes, wrong marking | teacher | src/components/teacher/LateAnswersPanel.jsx | teacher test harness, made-up class |
 | P75. Attendance marks by keyboard, on the firm base (set A), not on main | **Seen, 15:34 UTC.** One press of Enter held for 3 seconds on "Late" records the mark 5 or 6 times when a save takes half a second, and up to 59 times when it is quick. On main it is recorded once. The live room in both views, and classic Attendance History. Part 41. | yes | teacher | src/components/teacher/LiveAttendancePanel.jsx, AttendanceHistoryPanel.jsx | teacher test harness, made-up class |
 | P74. Late answers, after any decision (new with #991) | The page jumps up to the message above the list, by mouse too: on the new view 756 px at 1366 and 1,527 at 390 for row 11 of 12. The next student's row is out of sight. | yes | teacher, administrator |  |  |
 | P73. Live Challenge at 200% text | Podium on a 1366 projector: "Clever Pa…", and "Play Again" sits on top of second place. Student's results on a phone: "Clev…", "Nim…". The console during a round on a phone runs off the right side, 457 px in 390. WCAG 1.4.4, 1.4.10. Older than #956; see also F46. | yes | teacher, student, visitor | src/components/liveChallenge/LiveChallengeArenaProjector.jsx | Live Challenge on the local emulator with the real server functions, made-up class |
@@ -2132,8 +2132,17 @@ In a Test on a small phone the graph kept 150 px and the keypad its own height, 
 | The class changed during a save, new view | the new class's own list, nothing said |
 | Double click, double tap, Enter twice, both views | nothing decided by mistake |
 
+**P76 on main alone, six students waiting, one slow extra click after each decision** (18:05 UTC; classic and new view, 1366 and 390, the row as it opened and in the middle of the window; 40 decisions):
+
+| The decision | Main `d459c897bad7`: the extra click counted another student | The new cut |
+|---|---|---|
+| The first after the panel is opened | 0 of 24 | 0 |
+| Any after that | **16 of 16** | 0 |
+
+The new cut: 0 of 40 in all. The first is spared because the message is new then and pushes the rows down. The panel was opened again after each wrong hit, to put it right, so half the decisions here are firsts; a teacher who works straight down has one.
+
 - **Tests:** one platform test file; a step added to the late answers journey of `newTeacherViewParityJourneys.mjs`, whose own steps are unchanged. Six breaks: five red in the platform test, the sixth (only the newest line kept) red in the journey.
-- **Also:** 173 related platform tests, lint, colours, ledger, order test pass; first load 0 bytes; rig `ea9fbd901`, no alarm. The CI job `teacher-new-view` was running when this was written. No whole suite, no Safari or Firefox, no screen reader.
+- **Also:** 173 related platform tests, lint, colours, ledger, order test pass; first load 0 bytes; rig `ea9fbd901`, no alarm. The CI job `teacher-new-view` passes: 1 of 1, 2 commands, 17:59 UTC. No whole suite, no Safari or Firefox, no screen reader.
 
 # Comparison, all parts
 
