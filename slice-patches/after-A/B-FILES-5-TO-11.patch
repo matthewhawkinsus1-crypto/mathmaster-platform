@@ -1,0 +1,1196 @@
+From 7117a10608aa5f4d5997174b02d68559d3dc34d1 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 08:54:33 +0000
+Subject: [PATCH 1/7] Foundation gaps are not shown, because nothing counts
+ them
+
+- Foundation gaps are not shown, because nothing counts them
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
+---
+ .../notes/foundation-gaps-not-shown.md        | 11 ++++++
+ .../StudentLearningProfileView.jsx.json       |  1 +
+ .../teacher/WeeklyPathExplainer.jsx.json      |  3 ++
+ .../teacher/StudentLearningProfileView.jsx    |  5 ---
+ .../teacher/WeeklyPathExplainer.jsx           |  1 -
+ .../reviewClaimsNoRecentWorkJourneys.mjs      |  1 +
+ .../platform/foundationGapsNotShown.test.mjs  | 37 +++++++++++++++++++
+ 7 files changed, 53 insertions(+), 6 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/foundation-gaps-not-shown.md
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/WeeklyPathExplainer.jsx.json
+ create mode 100644 tests/platform/foundationGapsNotShown.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/foundation-gaps-not-shown.md b/docs/plans/switch-ledger/notes/foundation-gaps-not-shown.md
+new file mode 100644
+index 000000000..4130fd42d
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/foundation-gaps-not-shown.md
+@@ -0,0 +1,11 @@
++# "Foundation gaps 0" is taken off two screens (lane: polish fixes)
++
++Box **a**, a visible change with no switch. The owner asked for it (Q460, 24 December 2026); the merge waits for the owner's own yes.
++
++**What was wrong.** The student's Learning Profile showed "Foundation gaps 0, none blocking current work", and the Path Simulator showed the same 0. The app does not work that number out, so it read 0 for every student, even one with no work yet.
++
++**What changes.** The tile is gone from both screens. The figures beside it stay as they are.
++
++**What does not change.** Nothing else reads differently, and no work is chosen differently. Working the number out is a separate job and is not approved.
++
++Held by `tests/platform/foundationGapsNotShown.test.mjs` and `tests/browser/teacherWorkflow/reviewClaimsNoRecentWorkJourneys.mjs`.
+diff --git a/docs/plans/switch-ledger/src/components/teacher/StudentLearningProfileView.jsx.json b/docs/plans/switch-ledger/src/components/teacher/StudentLearningProfileView.jsx.json
+index cf0c7c7c9..59f58f378 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/StudentLearningProfileView.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/StudentLearningProfileView.jsx.json
+@@ -1,5 +1,6 @@
+ [
+ {"key":"015cf093b4fe87e0","at":"+123","box":"a","what":"NEEDS THE OWNER'S YES: This week, said to the teacher (row 321)"},
++{"key":"3f610fdc575cd388","at":"+201,0","box":"a","what":"The Foundation gaps tile is taken off, since nothing works the number out; the owner's ask, Q460 (notes/foundation-gaps-not-shown.md)"},
+ {"key":"44910f724ff7735e","at":"+81,27","box":"a","what":"Why MathMaster chose a session, said to the teacher (row 321), with no claim of recent work a student has not done, the owner's words, Q442 (notes/review-claims-no-recent-work.md)"},
+ {"key":"4fb52e8fcf8127ed","at":"+206,4","box":"d","what":"A fix: the list on the Learning Profile and the student drawer is planned now, and says so instead of 'This week' (for the owner's yes)."},
+ {"key":"5bb3f04a96451811","at":"+120","box":"a","what":"NEEDS THE OWNER'S YES: This week, said to the teacher (row 321)"},
+diff --git a/docs/plans/switch-ledger/src/components/teacher/WeeklyPathExplainer.jsx.json b/docs/plans/switch-ledger/src/components/teacher/WeeklyPathExplainer.jsx.json
+new file mode 100644
+index 000000000..3e13ac215
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/WeeklyPathExplainer.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"61406ccd212df433","at":"+148,0","box":"a","what":"The Foundation gaps tile is taken off, since nothing works the number out; the owner's ask, Q460 (notes/foundation-gaps-not-shown.md)"}
++]
+diff --git a/src/components/teacher/StudentLearningProfileView.jsx b/src/components/teacher/StudentLearningProfileView.jsx
+index 7b8af64c9..3a0eaad1d 100644
+--- a/src/components/teacher/StudentLearningProfileView.jsx
++++ b/src/components/teacher/StudentLearningProfileView.jsx
+@@ -199,11 +199,6 @@ export default function StudentLearningProfileView({
+           value={pct(profile.retentionStrength)}
+           hint="of what was mastered and is still holding"
+         />
+-        <Stat
+-          label="Foundation gaps"
+-          value={profile.foundationGapDepth || 0}
+-          hint={profile.foundationGapDepth ? 'prerequisite levels below the course' : 'none blocking current work'}
+-        />
+       </div>
+ 
+       <div style={CARD}>
+diff --git a/src/components/teacher/WeeklyPathExplainer.jsx b/src/components/teacher/WeeklyPathExplainer.jsx
+index 18d7192ce..b64a43ca7 100644
+--- a/src/components/teacher/WeeklyPathExplainer.jsx
++++ b/src/components/teacher/WeeklyPathExplainer.jsx
+@@ -146,7 +146,6 @@ export default function WeeklyPathExplainer({
+               return entry?.attempts ? `${Math.round(entry.accuracy * 100)}%` : '—';
+             }).join(' / ')}</div></div>
+             <div><strong>Course mastery</strong><div>{profile.courseMastery == null ? '—' : `${Math.round(profile.courseMastery * 100)}%`}</div></div>
+-            <div><strong>Foundation gaps</strong><div>{profile.foundationGapDepth || 0}</div></div>
+           </div>
+         )}
+         {gaps.length > 0 && (
+diff --git a/tests/browser/teacherWorkflow/reviewClaimsNoRecentWorkJourneys.mjs b/tests/browser/teacherWorkflow/reviewClaimsNoRecentWorkJourneys.mjs
+index 44dedda54..aac44cb35 100644
+--- a/tests/browser/teacherWorkflow/reviewClaimsNoRecentWorkJourneys.mjs
++++ b/tests/browser/teacherWorkflow/reviewClaimsNoRecentWorkJourneys.mjs
+@@ -77,6 +77,7 @@ for (const [label, width, height] of [['laptop', 1366, 900], ['phone', 390, 844]
+   check(/Extra practice with a skill from the course\./.test(await reason.innerText()), `${label}: the teacher reads the same reason`, await reason.innerText());
+   const told = await recentWork(page);
+   check(!told, `${label}: nothing on the teacher's page speaks of recent work`, told);
++  check(!/foundation gaps/i.test(await page.locator('body').innerText()), `${label}: no count of foundation gaps, which nothing works out`);
+   await shot(page, `teacher-${label}`);
+   await context.close();
+ }
+diff --git a/tests/platform/foundationGapsNotShown.test.mjs b/tests/platform/foundationGapsNotShown.test.mjs
+new file mode 100644
+index 000000000..eed2c8da9
+--- /dev/null
++++ b/tests/platform/foundationGapsNotShown.test.mjs
+@@ -0,0 +1,37 @@
++// NO SCREEN SHOWS A COUNT OF FOUNDATION GAPS, BECAUSE NOTHING COUNTS THEM (Q460).
++//
++// The student's Learning Profile and the Path Simulator showed "Foundation gaps 0, none blocking current work" for
++// every student, with evidence or without: nothing hands the profile a number, so it is always 0.
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import { startAppModuleLoader } from './helpers/appModuleLoader.mjs';
++import { RERENDERING_SHIM } from './helpers/rerenderingComponent.mjs';
++
++let loader; let mount; const load = {};
++before(async () => {
++  loader = await startAppModuleLoader({ components: true });
++  for (const name of ['StudentLearningProfileView', 'WeeklyPathExplainer']) load[name] = (await loader.ssrLoadModule(`/src/components/teacher/${name}.jsx`)).default;
++  ({ mount } = await loader.ssrLoadModule(RERENDERING_SHIM));
++});
++after(() => loader?.close());
++
++const all = (node) => (Array.isArray(node) ? node.map(all).join(' ') : node && typeof node === 'object' ? `${node.props?.label || ''} ${node.props?.title || ''} ${all(node.props?.children)}` : typeof node === 'string' || typeof node === 'number' ? String(node) : '');
++
++test('the Learning Profile keeps its three figures and has no foundation gaps', () => {
++  const profile = { skillsWithEvidence: 4, courseMastery: 0.6, dokProfile: {}, difficultyProfile: {}, baseline: { established: true } };
++  const text = all(mount(load.StudentLearningProfileView, { studentName: 'Sample Student', profile, plan: { sessions: [] } }).output);
++  ['Course mastery', 'Working difficulty', 'Retention'].forEach((label) => assert.match(text, new RegExp(label)));
++  assert.doesNotMatch(text, /foundation gaps|none blocking/i);
++});
++
++test('the Path Simulator, for a student past the baseline, has none either', () => {
++  const codes = ['A.5A', 'A.3A', 'A.9A', 'A.2A', 'A.7A'];
++  const questions = codes.flatMap((code) => [1, 2, 3, 4].map((index) => ({ questionId: `${code}-${index}`, activityRole: index % 2 ? 'classwork' : 'dol', type: 'algebra', prompt: 'Solve.', teks: code, standards: { primary: [code] }, dok: 2 })));
++  const right = { status: 'correct', attemptCount: 1, totalAttempts: 1, partialCredit: 100, bestPartialCredit: 100, lastAttemptAt: '2026-12-10T15:00:00Z' };
++  const assignment = (id) => ({ id, title: id, courseId: 'algebra1', assignmentType: id, questions });
++  const learner = { id: 'sample', gradesByAssignment: Object.fromEntries(['one', 'two'].map((id) => [id, Object.fromEntries(questions.map((_, index) => [index, right]))])) };
++  const text = all(mount(load.WeeklyPathExplainer, { learner, assignments: [assignment('one'), assignment('two')], now: Date.parse('2026-12-16T17:00:00Z') }).output);
++  assert.match(text, /Stable band/, 'the figures are drawn');
++  assert.match(text, /Course mastery/);
++  assert.doesNotMatch(text, /foundation gaps/i);
++});
+
+From 46a1597224685af493668134623192014c1b61e6 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 08:54:33 +0000
+Subject: [PATCH 2/7] The case review's timeline waits for a lesson to open
+
+- The case review's timeline waits for a lesson to open
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
+---
+ .../notes/case-timeline-waits-for-the-day.md    | 11 +++++++++++
+ .../platform/caseReview/caseTimeline.js.json    |  4 ++++
+ .../caseReview/studentCaseReview.js.json        |  3 +++
+ src/platform/caseReview/caseTimeline.js         |  4 +++-
+ src/platform/caseReview/studentCaseReview.js    |  1 +
+ .../teacherWorkflow/caseReviewJourneys.mjs      | 17 +++++++++++++++++
+ tests/platform/caseReviewTimeline.test.mjs      |  6 ++++++
+ 7 files changed, 45 insertions(+), 1 deletion(-)
+ create mode 100644 docs/plans/switch-ledger/notes/case-timeline-waits-for-the-day.md
+ create mode 100644 docs/plans/switch-ledger/src/platform/caseReview/caseTimeline.js.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/caseReview/studentCaseReview.js.json
+
+diff --git a/docs/plans/switch-ledger/notes/case-timeline-waits-for-the-day.md b/docs/plans/switch-ledger/notes/case-timeline-waits-for-the-day.md
+new file mode 100644
+index 000000000..316a97af3
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/case-timeline-waits-for-the-day.md
+@@ -0,0 +1,11 @@
++# The case review's timeline waits for a lesson to open (lane: polish fixes)
++
++Box **a**, a visible change with no switch. The owner asked for it (Q462, 24 December 2026); the merge waits for the owner's own yes.
++
++**What was wrong.** On 16 December the timeline said a lesson was "assigned" and "Released to the student's class" on 18 December. It had not happened.
++
++**What changes.** That line is left out until the lesson opens. The number of events at the top of the timeline goes down by one for each such lesson. Print and export follow the screen.
++
++**What does not change.** The lesson's due date is still listed, and the lesson still counts wherever it counted before.
++
++Held by `tests/platform/caseReviewTimeline.test.mjs` and journey C8 in `tests/browser/teacherWorkflow/caseReviewJourneys.mjs`.
+diff --git a/docs/plans/switch-ledger/src/platform/caseReview/caseTimeline.js.json b/docs/plans/switch-ledger/src/platform/caseReview/caseTimeline.js.json
+new file mode 100644
+index 000000000..e0295af65
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/caseReview/caseTimeline.js.json
+@@ -0,0 +1,4 @@
++[
++{"key":"e25627a2bba1384c","at":"+109","box":"a","what":"The case timeline leaves a lesson out until it opens; the owner's ask, Q462 (notes/case-timeline-waits-for-the-day.md)"},
++{"key":"f6353692acd06058","at":"+116,2","box":"a","what":"The case timeline leaves a lesson out until it opens; the owner's ask, Q462 (notes/case-timeline-waits-for-the-day.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/caseReview/studentCaseReview.js.json b/docs/plans/switch-ledger/src/platform/caseReview/studentCaseReview.js.json
+new file mode 100644
+index 000000000..a5c7b19e8
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/caseReview/studentCaseReview.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"53bd8327816cb735","at":"+488","box":"a","what":"The case timeline leaves a lesson out until it opens; the owner's ask, Q462 (notes/case-timeline-waits-for-the-day.md)"}
++]
+diff --git a/src/platform/caseReview/caseTimeline.js b/src/platform/caseReview/caseTimeline.js
+index a0c62fdcb..eb815c182 100644
+--- a/src/platform/caseReview/caseTimeline.js
++++ b/src/platform/caseReview/caseTimeline.js
+@@ -106,13 +106,15 @@ export const buildCaseTimeline = ({
+   extraEntries = [],
+   fromMs = null,
+   toMs = null,
++  nowMs = Infinity,
+ } = {}) => {
+   const within = (ms) => Number.isFinite(ms) && (fromMs === null || ms >= fromMs) && (toMs === null || ms <= toMs);
+   const entries = [];
+ 
+   list(assignments).forEach(({ row, questions = [], events = [], completion = null, gradeImpact = null }) => {
+     const assignment = { assignmentId: row.assignmentId, title: clean(row.title) || 'Untitled assignment' };
+-    if (Number.isFinite(row.releaseAtMs)) {
++    // A lesson that has not opened has not been released to anyone (Q462).
++    if (Number.isFinite(row.releaseAtMs) && row.releaseAtMs <= nowMs) {
+       entries.push(entry({ atMs: row.releaseAtMs, kind: 'assigned', label: `${assignment.title} assigned`, detail: 'Released to the student\'s class', provenance: CASE_PROVENANCE.DIRECT, assignmentId: row.assignmentId }));
+     }
+     if (Number.isFinite(row.classDueAtMs)) {
+diff --git a/src/platform/caseReview/studentCaseReview.js b/src/platform/caseReview/studentCaseReview.js
+index 79153c215..261ee7e6d 100644
+--- a/src/platform/caseReview/studentCaseReview.js
++++ b/src/platform/caseReview/studentCaseReview.js
+@@ -485,6 +485,7 @@ export const buildStudentCaseReview = ({
+   });
+ 
+   const timeline = buildCaseTimeline({
++    nowMs: now,
+     assignments: entries.map((entry) => ({
+       row: entry.supportRow,
+       questions: entry.questions,
+diff --git a/tests/browser/teacherWorkflow/caseReviewJourneys.mjs b/tests/browser/teacherWorkflow/caseReviewJourneys.mjs
+index b04aa5a5c..0da64e5cb 100644
+--- a/tests/browser/teacherWorkflow/caseReviewJourneys.mjs
++++ b/tests/browser/teacherWorkflow/caseReviewJourneys.mjs
+@@ -37,6 +37,7 @@
+ //   C7  the teacher's next steps come back after the case review is closed
+ //       and after a reload (printed and exported), clear on request, never
+ //       reach another account using the tab, and leave with sign-out
++//   C8  a lesson that opens in two days is not called assigned or released yet
+ //
+ // At phone width (390x844 is in the default run; 344x882 on request) every
+ // screen is also checked for what a phone teacher meets: nothing scrolls
+@@ -656,6 +657,22 @@ const journeys = {
+     expect('C7', (await drafts()).length === 0, `signing out leaves no draft in the tab (${(await drafts()).join(', ')})`);
+   },
+ 
++  async C8(page) {
++    await page.evaluate(() => {
++      const inDays = (days) => new Date(Date.now() + days * 24 * 60 * 60 * 1000).toISOString();
++      const { id: _id, ...today } = JSON.parse(JSON.stringify(Object.fromEntries(JSON.parse(localStorage.getItem('mm-teacher-workflow-harness-db-v1')))['assignments/a-today']));
++      window.__mmHarnessStore.set('assignments/a-soon', { ...today, title: 'Opens In Two Days', releaseAt: inDays(2), dueAt: inDays(3), lateDueAt: inDays(5) });
++    });
++    const review = await openCaseReview(page);
++    await build(page, review, { period: 'all' });
++    await tab(page, review, 'Timeline');
++    const timeline = await text(panel(review, 'timeline'));
++    expect('C8', /Lesson 3: Elimination assigned/.test(timeline), 'a lesson that has opened is listed as assigned');
++    expect('C8', !/Opens In Two Days assigned/.test(timeline), 'a lesson that has not opened is not');
++    await panel(review, 'timeline').getByText(/class due date/).last().scrollIntoViewIfNeeded();
++    await shot(page, 'not-open-timeline');
++  },
++
+   async C6(page) {
+     const requested = [];
+     page.on('request', (request) => requested.push(request.url()));
+diff --git a/tests/platform/caseReviewTimeline.test.mjs b/tests/platform/caseReviewTimeline.test.mjs
+index 757ea2e94..4ef968e60 100644
+--- a/tests/platform/caseReviewTimeline.test.mjs
++++ b/tests/platform/caseReviewTimeline.test.mjs
+@@ -52,6 +52,12 @@ test('without attempt events, only the last answer per question is dated — and
+   assert.equal(workDays[0].provenance, 'derived');
+ });
+ 
++test('a lesson that has not opened is not listed as assigned; once it opens it is', () => {
++  const kinds = (nowMs) => buildCaseTimeline({ assignments: [{ row }], nowMs }).entries.map((item) => item.kind);
++  assert.deepEqual(kinds(row.releaseAtMs - 1), ['due', 'individual-due'], 'its due dates stay');
++  assert.deepEqual(kinds(row.releaseAtMs), ['assigned', 'due', 'individual-due']);
++});
++
+ test('the selected window bounds the timeline', () => {
+   const timeline = buildCaseTimeline({ assignments: [{ row, questions, events: [] }], fromMs: T0 + DAY / 2, toMs: T0 + 3 * DAY });
+   assert.ok(timeline.entries.every((item) => item.atMs >= T0 + DAY / 2 && item.atMs <= T0 + 3 * DAY));
+
+From b4fc8d3aed456bc0db02b0f94f2265ef1b99a303 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 08:54:33 +0000
+Subject: [PATCH 3/7] The case review says how much assigned work is still open
+
+- The case review says how much assigned work is still open
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
+---
+ .../notes/case-facts-say-what-is-open.md        | 13 +++++++++++++
+ .../platform/caseReview/narrativeFacts.js.json  |  4 ++++
+ src/platform/caseReview/narrativeFacts.js       | 12 ++++++++++--
+ .../teacherWorkflow/caseReviewJourneys.mjs      |  7 ++++++-
+ tests/platform/caseReviewModel.test.mjs         | 17 +++++++++++++++--
+ 5 files changed, 48 insertions(+), 5 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/case-facts-say-what-is-open.md
+ create mode 100644 docs/plans/switch-ledger/src/platform/caseReview/narrativeFacts.js.json
+
+diff --git a/docs/plans/switch-ledger/notes/case-facts-say-what-is-open.md b/docs/plans/switch-ledger/notes/case-facts-say-what-is-open.md
+new file mode 100644
+index 000000000..280eab1ae
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/case-facts-say-what-is-open.md
+@@ -0,0 +1,13 @@
++# The case review says how much assigned work is still open (lane: polish fixes)
++
++Box **a**, a visible change with no switch. The owner asked for the added sentence (Q461) and chose its words (Q467), both on 24 December 2026.
++
++**What was wrong.** Narrative facts said "The student was assigned 9 MathMaster activities during the selected period and completed 0." Six of the nine were still open and one had not opened. Copied into a report, it was unfair to the student.
++
++**What changes.** The same fact goes on: "Of the 9 assigned, 6 are still open and 1 is not open yet." Each half is said only when there is such work. When nothing is open, the fact reads as before. Print and export carry it too.
++
++**The words.** "Of the 9 assigned", not "Of these", which after "completed 0" could be read as the completed ones. The owner's first form also had "1 has not opened yet". The case review refuses "has not opened" in any of its sentences, so that none can claim what a student did not do. That rule stays as it is. "Not open yet" is what the case review already calls such a lesson.
++
++**What does not change.** The two counts.
++
++Held by `tests/platform/caseReviewModel.test.mjs` and journey C8 in `tests/browser/teacherWorkflow/caseReviewJourneys.mjs`.
+diff --git a/docs/plans/switch-ledger/src/platform/caseReview/narrativeFacts.js.json b/docs/plans/switch-ledger/src/platform/caseReview/narrativeFacts.js.json
+new file mode 100644
+index 000000000..e7138a069
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/caseReview/narrativeFacts.js.json
+@@ -0,0 +1,4 @@
++[
++{"key":"90db907f39d7332c","at":"+90,6","box":"a","what":"The case review says how much assigned work is still open; the owner's ask, Q461 (notes/case-facts-say-what-is-open.md)"},
++{"key":"c2131bed66488e95","at":"+27,4","box":"a","what":"The case review says how much assigned work is still open; owner Q461 and Q467 (notes/case-facts-say-what-is-open.md)"}
++]
+diff --git a/src/platform/caseReview/narrativeFacts.js b/src/platform/caseReview/narrativeFacts.js
+index 8c5cb8737..34dd82449 100644
+--- a/src/platform/caseReview/narrativeFacts.js
++++ b/src/platform/caseReview/narrativeFacts.js
+@@ -24,6 +24,10 @@ import { RECOVERY_RECORDS_TRUNCATED } from './errorPatterns.js';
+ 
+ export const TEMPLATES = Object.freeze({
+   assignedCompleted: 'The student was assigned {assigned} MathMaster {activityWord} during the selected period and completed {completed}.',
++  // Added to the sentence above, so that open work is not read as work not done (Q461).
++  assignedStillOpen: 'The student was assigned {assigned} MathMaster {activityWord} during the selected period and completed {completed}. Of the {assigned} assigned, {open} {openVerb} still open.',
++  assignedNotOpenYet: 'The student was assigned {assigned} MathMaster {activityWord} during the selected period and completed {completed}. Of the {assigned} assigned, {soon} {soonVerb} not open yet.',
++  assignedOpenAndNotOpenYet: 'The student was assigned {assigned} MathMaster {activityWord} during the selected period and completed {completed}. Of the {assigned} assigned, {open} {openVerb} still open and {soon} {soonVerb} not open yet.',
+   noAnswersPastFinal: 'MathMaster records no answers on {count} assigned {activityWord} whose final cutoff has passed.',
+   incompleteOpen: '{count} assigned {activityWord} {verb} partly answered.',
+   completedAfterDue: '{count} of the completed {activityWord} {verb} completed after the student\'s due date.',
+@@ -83,8 +87,12 @@ export const buildNarrativeFacts = (model) => {
+ 
+   // Completion.
+   if (summary.assigned > 0) {
+-    add('completion.assigned-completed', 'completion', 'assignedCompleted', {
+-      assigned: summary.assigned, completed: summary.completed, activityWord: plural(summary.assigned, 'activity', 'activities'),
++    const values = { assigned: summary.assigned, completed: summary.completed, activityWord: plural(summary.assigned, 'activity', 'activities') };
++    const open = assignments.filter((entry) => ['not-started', 'in-progress'].includes(entry.status)).length;
++    const soon = assignments.filter((entry) => entry.status === 'scheduled').length;
++    const template = open ? (soon ? 'assignedOpenAndNotOpenYet' : 'assignedStillOpen') : (soon ? 'assignedNotOpenYet' : 'assignedCompleted');
++    add('completion.assigned-completed', 'completion', template, {
++      ...values, open, soon, openVerb: plural(open, 'is', 'are'), soonVerb: plural(soon, 'is', 'are'),
+     }, CASE_PROVENANCE.DERIVED, [instanceSource, recordSource]);
+   }
+   if (summary.missing > 0) {
+diff --git a/tests/browser/teacherWorkflow/caseReviewJourneys.mjs b/tests/browser/teacherWorkflow/caseReviewJourneys.mjs
+index 0da64e5cb..68e72b18c 100644
+--- a/tests/browser/teacherWorkflow/caseReviewJourneys.mjs
++++ b/tests/browser/teacherWorkflow/caseReviewJourneys.mjs
+@@ -37,7 +37,8 @@
+ //   C7  the teacher's next steps come back after the case review is closed
+ //       and after a reload (printed and exported), clear on request, never
+ //       reach another account using the tab, and leave with sign-out
+-//   C8  a lesson that opens in two days is not called assigned or released yet
++//   C8  a lesson that opens in two days is not called assigned or released yet,
++//       and the count of assigned work says what is open and what is not open yet
+ //
+ // At phone width (390x844 is in the default run; 344x882 on request) every
+ // screen is also checked for what a phone teacher meets: nothing scrolls
+@@ -671,6 +672,10 @@ const journeys = {
+     expect('C8', !/Opens In Two Days assigned/.test(timeline), 'a lesson that has not opened is not');
+     await panel(review, 'timeline').getByText(/class due date/).last().scrollIntoViewIfNeeded();
+     await shot(page, 'not-open-timeline');
++    await tab(page, review, 'Narrative facts');
++    const fact = await text(panel(review, 'facts').locator('[data-fact-key="completion.assigned-completed"] .cr-fact__text'));
++    expect('C8', /^The student was assigned 5 .* and completed \d\. Of the 5 assigned, \d (is|are) still open and 1 is not open yet\.$/.test(fact), `the count says what is still open (${fact})`);
++    await shot(page, 'still-open-fact');
+   },
+ 
+   async C6(page) {
+diff --git a/tests/platform/caseReviewModel.test.mjs b/tests/platform/caseReviewModel.test.mjs
+index dda817336..ba8e72a55 100644
+--- a/tests/platform/caseReviewModel.test.mjs
++++ b/tests/platform/caseReviewModel.test.mjs
+@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
+ 
+ import { buildStudentCaseReview, trendOf } from '../../src/platform/caseReview/studentCaseReview.js';
+ import { narrativeViolations } from '../../src/platform/caseReview/narrativeGuard.js';
+-import { TEMPLATES } from '../../src/platform/caseReview/narrativeFacts.js';
++import { TEMPLATES, buildNarrativeFacts } from '../../src/platform/caseReview/narrativeFacts.js';
+ import { CASE_PROVENANCE } from '../../src/platform/caseReview/caseProvenance.js';
+ import { QUESTION_OUTCOME } from '../../src/platform/caseReview/attemptAnalysis.js';
+ import { RECONCILIATION_STATUS } from '../../src/platform/caseReview/sisReconciliation.js';
+@@ -126,7 +126,7 @@ test('every narrative fact has provenance, sources where it claims a record, and
+     assert.doesNotMatch(fact.text, /undefined|NaN|null/, fact.key);
+   });
+   const texts = model.narrativeFacts.map((fact) => fact.text);
+-  assert.ok(texts.includes('The student was assigned 6 MathMaster activities during the selected period and completed 4.'));
++  assert.ok(texts.includes('The student was assigned 6 MathMaster activities during the selected period and completed 4. Of the 6 assigned, 1 is still open.'));
+   assert.ok(texts.some((text) => /^Classwork: \d+ of \d+ answered items were correct by the final attempt \(\d+%\)\.$/.test(text)));
+   assert.ok(texts.some((text) => /initially incorrect grade-level questions? (?:was|were) corrected on a later attempt\./.test(text)));
+   assert.ok(texts.some((text) => /^On Modified work, 8 of 8 scored questions were correct on the first attempt\.$/.test(text)), 'Modified work in its own sentence');
+@@ -137,6 +137,19 @@ test('every narrative fact has provenance, sources where it claims a record, and
+   assert.ok(texts.some((text) => text.startsWith('MathMaster does not contain a record establishing whether')));
+ });
+ 
++test('the count of assigned work says how much is still open or not open yet', () => {
++  const said = (...statuses) => {
++    const assignments = statuses.map((status, index) => ({ assignmentId: `a${index}`, status }));
++    const snapshot = { assigned: statuses.length, completed: statuses.filter((status) => status === 'completed').length };
++    return buildNarrativeFacts({ assignments, summary: { snapshot } })[0].text;
++  };
++  const start = (assigned, completed) => `The student was assigned ${assigned} MathMaster activit${assigned === 1 ? 'y' : 'ies'} during the selected period and completed ${completed}.`;
++  assert.equal(said('missing', 'missing', 'in-progress', ...Array(5).fill('not-started'), 'scheduled'), `${start(9, 0)} Of the 9 assigned, 6 are still open and 1 is not open yet.`);
++  assert.equal(said('completed', 'in-progress'), `${start(2, 1)} Of the 2 assigned, 1 is still open.`);
++  assert.equal(said('completed', 'scheduled', 'scheduled'), `${start(3, 1)} Of the 3 assigned, 2 are not open yet.`);
++  assert.equal(said('completed', 'missing', 'closed-incomplete', 'excused'), start(4, 1), 'with nothing open, the sentence is as it was');
++});
++
+ test('what needs attention: ordered, recoverable work named, and no diagnosis', () => {
+   const attention = model.attention;
+   assert.equal(attention.incomplete[0].assignmentId, 'L6', 'missing work first');
+
+From f3d5ca7aba373a33d7b89da6aded7a7b6ac671de Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 09:03:57 +0000
+Subject: [PATCH 4/7] What a student was given counts each question once
+
+It counted every try: "All 9 questions" stood over six (row 647).
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
+---
+ .../notes/given-questions-counted-once.md     | 11 +++++
+ .../src/app/teacher/gradebookTabView.jsx.json |  1 +
+ .../platform/teacher/deliveredRigor.js.json   |  3 ++
+ .../platform/teacher/gradeEvidence.js.json    |  3 ++
+ src/app/teacher/gradebookTabView.jsx          |  3 +-
+ src/platform/teacher/deliveredRigor.js        | 42 +++++++++++++++++++
+ src/platform/teacher/gradeEvidence.js         | 34 ---------------
+ .../gradebookTableJourneys.mjs                | 15 ++++++-
+ tests/platform/gradeEvidence.test.mjs         | 15 ++++++-
+ 9 files changed, 90 insertions(+), 37 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/given-questions-counted-once.md
+ create mode 100644 docs/plans/switch-ledger/src/platform/teacher/deliveredRigor.js.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/teacher/gradeEvidence.js.json
+ create mode 100644 src/platform/teacher/deliveredRigor.js
+
+diff --git a/docs/plans/switch-ledger/notes/given-questions-counted-once.md b/docs/plans/switch-ledger/notes/given-questions-counted-once.md
+new file mode 100644
+index 000000000..0c1ab4e2e
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/given-questions-counted-once.md
+@@ -0,0 +1,11 @@
++# "What this student was given" counts questions, not tries (lane: polish fixes)
++
++Box **a**, a visible change with no switch. Row 647 of the polish walk. The owner chose the words (Q477, 24 December 2026).
++
++**What was wrong.** In the Gradebook, a student's Details said "All 9 questions were delivered exactly as authored" above six questions. It counted every try: a question tried three times was three. It also said "All" when the student had answered only some of the questions.
++
++**What changes.** Each question is counted once, and the line says which ones it means: "The 6 questions answered so far were delivered exactly as authored." The line about adapted questions, "2 of 6 questions were adapted", counts the same way. Its words are as they were.
++
++**What does not change.** No grade, and nothing a student sees. The line still counts only questions the student has answered.
++
++Held by `tests/platform/gradeEvidence.test.mjs` and `tests/browser/teacherWorkflow/gradebookTableJourneys.mjs`.
+diff --git a/docs/plans/switch-ledger/src/app/teacher/gradebookTabView.jsx.json b/docs/plans/switch-ledger/src/app/teacher/gradebookTabView.jsx.json
+index aef320f6e..baf129ab9 100644
+--- a/docs/plans/switch-ledger/src/app/teacher/gradebookTabView.jsx.json
++++ b/docs/plans/switch-ledger/src/app/teacher/gradebookTabView.jsx.json
+@@ -9,6 +9,7 @@
+ {"key":"561f566e916f805c","at":"+75","box":"a","what":"Grades opens on a lesson the class has begun, for the owner's yes (notes/grades-opens-on-work.md)"},
+ {"key":"74890a09fe809297","at":"+225","box":"a","what":"The gradebook's table can be read, for the owner's yes (notes/gradebook-table.md)"},
+ {"key":"75569bd9a61d12f7","at":"+247","box":"a","what":"NEEDS THE OWNER'S YES. F16: Details names its student, and has an id to come back to (WCAG 2.4.6)"},
++{"key":"8afc3732d9b0abe7","at":"+25,2","box":"a","what":"What a student was given counts each question once, not each try; for the owner's yes (notes/given-questions-counted-once.md)"},
+ {"key":"8ca687788073ffd3","at":"+225","box":"a","what":"NEEDS THE OWNER'S YES. F7, F16: the table has an id to go to when a row is gone; the student cell is the row's header (WCAG 1.3.1)"},
+ {"key":"90ecbc8ce3d66359","at":"+258","box":"a","what":"NEEDS THE OWNER'S YES. F7: the student's heading takes the keyboard as it arrives; Back uses the function above"},
+ {"key":"9fcd09dec89e715f","at":"+198","box":"a","what":"The gradebook's table can be read, for the owner's yes (notes/gradebook-table.md)"},
+diff --git a/docs/plans/switch-ledger/src/platform/teacher/deliveredRigor.js.json b/docs/plans/switch-ledger/src/platform/teacher/deliveredRigor.js.json
+new file mode 100644
+index 000000000..e506deec0
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/teacher/deliveredRigor.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"ec1558d54b4d068b","at":"+1,42 (added)","box":"a","what":"What a student was given counts each question once; owner Q477 (notes/given-questions-counted-once.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/teacher/gradeEvidence.js.json b/docs/plans/switch-ledger/src/platform/teacher/gradeEvidence.js.json
+new file mode 100644
+index 000000000..6a24a4b68
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/teacher/gradeEvidence.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"f3c534f147439f36","at":"+338,0","box":"a","what":"What a student was given counts each question once, not each try; for the owner's yes (notes/given-questions-counted-once.md)"}
++]
+diff --git a/src/app/teacher/gradebookTabView.jsx b/src/app/teacher/gradebookTabView.jsx
+index 4d2a2bb2e..0f87f165b 100644
+--- a/src/app/teacher/gradebookTabView.jsx
++++ b/src/app/teacher/gradebookTabView.jsx
+@@ -22,7 +22,8 @@ import { normalizeQuestionRecord, getQuestionCredit } from '../../attemptPolicy'
+ import { CLASS_PERIODS, questionIsIncluded, studentRequiredQuestions } from '../../assignmentLifecycle';
+ import { getStoredAssignmentQuestions } from '../../platform/contract/storedAssignmentV5.js';
+ import { normalizeQuestionWeight } from '../../platform/grading/questionWeights.js';
+-import { splitGrade, splitGradesBySection, COMPARABILITY, describeDeliveredRigor, explainGrade } from '../../platform/teacher/gradeEvidence.js';
++import { splitGrade, splitGradesBySection, COMPARABILITY, explainGrade } from '../../platform/teacher/gradeEvidence.js';
++import { describeDeliveredRigor } from '../../platform/teacher/deliveredRigor.js';
+ import { assignmentGradeOverrideFor, canonicalPresentedAssignmentGrade, projectedAssignmentTrackerFor } from '../../platform/grading/canonicalGradeProjection.js';
+ import { assignmentFeedbackWasReleased, assignmentUsesTeacherReleasePolicy, formatTimeStamp } from '../student/assignmentRuntimeHelpers.js';
+ import { QuestionSignalNotes, WorkedExamplesBySkill } from './teacherPanels.js';
+diff --git a/src/platform/teacher/deliveredRigor.js b/src/platform/teacher/deliveredRigor.js
+new file mode 100644
+index 000000000..f25a54c8c
+--- /dev/null
++++ b/src/platform/teacher/deliveredRigor.js
+@@ -0,0 +1,42 @@
++// Apart from gradeEvidence.js, which every student's first load carries: only the Gradebook reads this.
++// Each try is an event of its own, so questions are counted, not events: nine tries at six questions were "All 9 questions", over six.
++const countQuestions = (events) => new Set(events.map((event) => (
++  event?.source?.questionIndex ?? event?.questionSnapshot?.questionId ?? event
++))).size;
++
++/**
++ * What one student was given, in the words a teacher would use.
++ *
++ * The per-student half of the same question. Returns null when the evidence
++ * says nothing was adapted, because "you got what was assigned" needs no
++ * explanation.
++ */
++export const describeDeliveredRigor = (events = [], assignmentId = null) => {
++  const relevant = (Array.isArray(events) ? events : []).filter((event) => (
++    !assignmentId || String(event?.source?.assignmentId || '') === String(assignmentId)
++  ));
++  const adapted = relevant.filter((event) => event?.questionSnapshot?.adapted);
++  if (!relevant.length) return null;
++  const total = countQuestions(relevant);
++  if (!adapted.length) {
++    return {
++      adaptedCount: 0,
++      total,
++      // Only answered questions leave an event, so the sentence says so.
++      summary: `The ${total} question${total === 1 ? '' : 's'} answered so far ${total === 1 ? 'was' : 'were'} delivered exactly as authored.`,
++      reasons: [],
++    };
++  }
++  // Reasons are deduplicated: five questions moved for the same reason is one
++  // thing a teacher needs to read, not five.
++  const reasons = [...new Set(adapted
++    .map((event) => event?.adaptation?.reason)
++    .filter(Boolean))];
++  const adaptedCount = countQuestions(adapted);
++  return {
++    adaptedCount,
++    total,
++    summary: `${adaptedCount} of ${total} questions were adapted for this student. The assigned standard was preserved every time.`,
++    reasons,
++  };
++};
+diff --git a/src/platform/teacher/gradeEvidence.js b/src/platform/teacher/gradeEvidence.js
+index 0b79d4afa..07b9059d3 100644
+--- a/src/platform/teacher/gradeEvidence.js
++++ b/src/platform/teacher/gradeEvidence.js
+@@ -336,38 +336,4 @@ export const rigorComparability = ({ evidenceByStudentId = {}, assignmentId = nu
+   };
+ };
+ 
+-/**
+- * What one student was given, in the words a teacher would use.
+- *
+- * The per-student half of the same question. Returns null when the evidence
+- * says nothing was adapted, because "you got what was assigned" needs no
+- * explanation.
+- */
+-export const describeDeliveredRigor = (events = [], assignmentId = null) => {
+-  const relevant = list(events).filter((event) => (
+-    !assignmentId || String(event?.source?.assignmentId || '') === String(assignmentId)
+-  ));
+-  const adapted = relevant.filter((event) => event?.questionSnapshot?.adapted);
+-  if (!relevant.length) return null;
+-  if (!adapted.length) {
+-    return {
+-      adaptedCount: 0,
+-      total: relevant.length,
+-      summary: `All ${relevant.length} question${relevant.length === 1 ? '' : 's'} were delivered exactly as authored.`,
+-      reasons: [],
+-    };
+-  }
+-  // Reasons are deduplicated: five questions moved for the same reason is one
+-  // thing a teacher needs to read, not five.
+-  const reasons = [...new Set(adapted
+-    .map((event) => event?.adaptation?.reason)
+-    .filter(Boolean))];
+-  return {
+-    adaptedCount: adapted.length,
+-    total: relevant.length,
+-    summary: `${adapted.length} of ${relevant.length} questions were adapted for this student. The assigned standard was preserved every time.`,
+-    reasons,
+-  };
+-};
+-
+ export default splitGrade;
+diff --git a/tests/browser/teacherWorkflow/gradebookTableJourneys.mjs b/tests/browser/teacherWorkflow/gradebookTableJourneys.mjs
+index 913a66864..8a06d1226 100644
+--- a/tests/browser/teacherWorkflow/gradebookTableJourneys.mjs
++++ b/tests/browser/teacherWorkflow/gradebookTableJourneys.mjs
+@@ -11,7 +11,8 @@
+ // three lines saying so. On a laptop and a phone: every two heads have a gap
+ // between their words, no pill breaks, a student with nothing recorded has
+ // one dash, and on a laptop "Details" is still within the table's frame.
+-// The scores are read too: they are the same.
++// The scores are read too: they are the same. And a student's Details counts
++// the questions they were given, not their tries at them.
+ //
+ // Exit code 1 on any finding.
+ import { mkdirSync } from 'node:fs';
+@@ -66,6 +67,18 @@ for (const device of [{ name: 'laptop', width: 1366, height: 900 }, { name: 'pho
+   if (device.name === 'laptop') check(read.inside, 'laptop: Details is within the table\'s frame');
+   await frame.scrollIntoViewIfNeeded();
+   if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `gradebook-${device.name}.png`) });
++
++  // Details: nine tries at six questions are six questions, as many as the cards under the line.
++  await pick.selectOption({ label: await pick.locator('option').filter({ hasText: 'Linear Functions — Review' }).first().innerText() });
++  await page.getByRole('button', { name: 'Check delivered rigor' }).click();
++  await page.getByText('Reading delivery history…').waitFor({ state: 'detached', timeout: 30000 });
++  await frame.getByRole('button', { name: 'Details for Garza, Oakley' }).click();
++  const given = page.getByText('What this student was given', { exact: true });
++  await given.waitFor({ timeout: 30000 });
++  const said = await given.locator('xpath=following-sibling::*[1]').innerText();
++  const cards = await page.getByText(/^Question \d+ · /).count();
++  check(cards > 0 && said === `The ${cards} questions answered so far were delivered exactly as authored.`, `${device.name}: a question tried more than once is counted once`, `"${said}" over ${cards} cards`);
++  if (SHOTS) { await given.scrollIntoViewIfNeeded(); await page.screenshot({ path: path.join(SHOTS, `given-${device.name}.png`) }); }
+   await context.close();
+ }
+ await browser.close();
+diff --git a/tests/platform/gradeEvidence.test.mjs b/tests/platform/gradeEvidence.test.mjs
+index c9391a502..de755ef0e 100644
+--- a/tests/platform/gradeEvidence.test.mjs
++++ b/tests/platform/gradeEvidence.test.mjs
+@@ -13,8 +13,9 @@ import assert from 'node:assert/strict';
+ 
+ import {
+   GRADE_SHAPE, COMPARABILITY,
+-  splitGrade, explainGrade, rigorComparability, describeDeliveredRigor,
++  splitGrade, explainGrade, rigorComparability,
+ } from '../../src/platform/teacher/gradeEvidence.js';
++import { describeDeliveredRigor } from '../../src/platform/teacher/deliveredRigor.js';
+ 
+ const assignment = (count = 10) => ({
+   id: 'asn-1',
+@@ -204,6 +205,18 @@ test('adapted delivery reports the reason, deduplicated', () => {
+   assert.match(described.summary, /assigned standard was preserved/);
+ });
+ 
++test('a question tried more than once is one question', () => {
++  const tried = (questionIndex, extra = {}) => { const event = eventFor('asn-1', { band: 3, dok: 2, ...extra }); return { ...event, source: { ...event.source, questionIndex } }; };
++  const asGiven = describeDeliveredRigor([0, 1, 2, 2, 2, 3, 3, 4, 5].map((index) => tried(index)), 'asn-1');
++  assert.equal(asGiven.total, 6);
++  assert.equal(asGiven.summary, 'The 6 questions answered so far were delivered exactly as authored.');
++  assert.equal(describeDeliveredRigor([tried(0), tried(0)], 'asn-1').summary, 'The 1 question answered so far was delivered exactly as authored.');
++  // Adapted on one try is an adapted question, counted once, and no reason is lost.
++  const moved = describeDeliveredRigor([tried(0), tried(1, { adapted: true, reason: 'First.' }), tried(1, { adapted: true, reason: 'Second.' }), tried(1), tried(2)], 'asn-1');
++  assert.deepEqual([moved.adaptedCount, moved.total, moved.reasons], [1, 3, ['First.', 'Second.']]);
++  assert.match(moved.summary, /^1 of 3 questions /);
++});
++
+ 
+ test('assignment grade honors explicit question weights while unweighted questions remain weight 1', () => {
+   const weighted = assignment(3);
+
+From 24a22924c1948cf78e6516b69ffa2259b6988436 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 09:05:01 +0000
+Subject: [PATCH 5/7] Every printed page of a case review says whose it is
+
+Pages 2 to 10 had no name, no title and no number (row 668).
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
+---
+ .../workflows/student-teacher-journeys.yml    |  5 +
+ .../notes/case-review-pages-say-whose.md      | 13 +++
+ .../teacher/caseReview/CasePrintView.jsx.json |  4 +
+ .../caseReview/StudentCaseReviewView.jsx.json |  6 ++
+ .../teacher/caseReview/caseReview.css.json    |  1 +
+ .../platform/caseReview/casePrintPage.js.json |  3 +
+ .../teacher/caseReview/CasePrintView.jsx      |  3 +-
+ .../caseReview/StudentCaseReviewView.jsx      |  8 +-
+ .../teacher/caseReview/caseReview.css         |  2 +-
+ src/platform/caseReview/casePrintPage.js      | 23 +++++
+ .../caseReviewPrintJourneys.mjs               | 96 +++++++++++++++++++
+ tests/platform/casePrintPage.test.mjs         | 20 ++++
+ .../platform/pass3BrowserDriversInCi.test.mjs |  1 +
+ 13 files changed, 182 insertions(+), 3 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/case-review-pages-say-whose.md
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/caseReview/CasePrintView.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/caseReview/StudentCaseReviewView.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/caseReview/casePrintPage.js.json
+ create mode 100644 src/platform/caseReview/casePrintPage.js
+ create mode 100644 tests/browser/teacherWorkflow/caseReviewPrintJourneys.mjs
+ create mode 100644 tests/platform/casePrintPage.test.mjs
+
+diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
+index 68418b83f..5c9e20f4d 100644
+--- a/.github/workflows/student-teacher-journeys.yml
++++ b/.github/workflows/student-teacher-journeys.yml
+@@ -403,6 +403,11 @@ jobs:
+         env:
+           PLAYWRIGHT_MODULE: playwright
+         run: node tests/browser/teacherWorkflow/supportReportPrintJourneys.mjs
++      - name: Every printed page of a case review says whose it is
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++        run: node tests/browser/teacherWorkflow/caseReviewPrintJourneys.mjs
+       - name: Create and Assign speaks to a teacher
+         if: ${{ !cancelled() }}
+         env:
+diff --git a/docs/plans/switch-ledger/notes/case-review-pages-say-whose.md b/docs/plans/switch-ledger/notes/case-review-pages-say-whose.md
+new file mode 100644
+index 000000000..0571311b1
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/case-review-pages-say-whose.md
+@@ -0,0 +1,13 @@
++# Every printed page of a case review says whose it is (lane: polish fixes)
++
++Box **a**, a visible change with no switch. Row 668 of the polish walk. The owner said yes (Q478, 24 December 2026).
++
++**What was wrong.** "Print / Save PDF" made about ten pages. Pages 2 to 10 had no name, no title and no page number, so a dropped page belonged to nobody.
++
++**What changes.** Each page has the title and the student's name and ID at the top, and "Page 2 of 10" at the foot. Page 1 already has the title and the name, so it gets only its number. The paper's margins are now set by the page, so a long case review can run to a different number of pages.
++
++**What does not change.** Nothing on the screen, no words in the case review itself, and no other printed page.
++
++**Where it shows.** In Chrome and Edge from version 131, Chromebooks included. A browser that cannot do this prints the case review without these lines, as before.
++
++Held by `tests/platform/casePrintPage.test.mjs` and `tests/browser/teacherWorkflow/caseReviewPrintJourneys.mjs`, which reads the PDF.
+diff --git a/docs/plans/switch-ledger/src/components/teacher/caseReview/CasePrintView.jsx.json b/docs/plans/switch-ledger/src/components/teacher/caseReview/CasePrintView.jsx.json
+new file mode 100644
+index 000000000..cc407be61
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/caseReview/CasePrintView.jsx.json
+@@ -0,0 +1,4 @@
++[
++{"key":"164ebc9d603b051e","at":"+51","box":"a","what":"Every printed page of a case review has the title, the student and its number; for the owner's yes (notes/case-review-pages-say-whose.md)"},
++{"key":"b28fb0211cbff2e8","at":"+16","box":"a","what":"Every printed page of a case review has the title, the student and its number; for the owner's yes (notes/case-review-pages-say-whose.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/caseReview/StudentCaseReviewView.jsx.json b/docs/plans/switch-ledger/src/components/teacher/caseReview/StudentCaseReviewView.jsx.json
+new file mode 100644
+index 000000000..9029862d2
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/caseReview/StudentCaseReviewView.jsx.json
+@@ -0,0 +1,6 @@
++[
++{"key":"459e61f5bdaeb0aa","at":"+199","box":"a","what":"Every printed page of a case review has the title, the student and its number; for the owner's yes (notes/case-review-pages-say-whose.md)"},
++{"key":"653040a1d3e93328","at":"+188,4","box":"a","what":"Every printed page of a case review has the title, the student and its number; for the owner's yes (notes/case-review-pages-say-whose.md)"},
++{"key":"6adfcfd5d54ab6f1","at":"+7","box":"a","what":"Every printed page of a case review has the title, the student and its number; for the owner's yes (notes/case-review-pages-say-whose.md)"},
++{"key":"9fe36ca0785fb3ca","at":"+30","box":"a","what":"Every printed page of a case review has the title, the student and its number; for the owner's yes (notes/case-review-pages-say-whose.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/caseReview/caseReview.css.json b/docs/plans/switch-ledger/src/components/teacher/caseReview/caseReview.css.json
+index 4f02c642c..5da88d6c8 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/caseReview/caseReview.css.json
++++ b/docs/plans/switch-ledger/src/components/teacher/caseReview/caseReview.css.json
+@@ -1,3 +1,4 @@
+ [
++{"key":"373c62e7b24408ed","at":"+213","box":"a","what":"Every printed page of a case review has the title, the student and its number; for the owner's yes (notes/case-review-pages-say-whose.md)"},
+ {"key":"916f841d0c66c1dd","at":"+62,2","box":"a","what":"Batch twelve, for the owner's yes (notes/grades-table-fits.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/caseReview/casePrintPage.js.json b/docs/plans/switch-ledger/src/platform/caseReview/casePrintPage.js.json
+new file mode 100644
+index 000000000..62181ea5e
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/caseReview/casePrintPage.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"26704d7fdcc83f16","at":"+1,23 (added)","box":"a","what":"Every printed page of a case review has the title, the student and its number; for the owner's yes (notes/case-review-pages-say-whose.md)"}
++]
+diff --git a/src/components/teacher/caseReview/CasePrintView.jsx b/src/components/teacher/caseReview/CasePrintView.jsx
+index 3df51752c..041a9ede3 100644
+--- a/src/components/teacher/caseReview/CasePrintView.jsx
++++ b/src/components/teacher/caseReview/CasePrintView.jsx
+@@ -13,6 +13,7 @@ import { day, pct, when } from './CaseReviewParts.jsx';
+  * twelve keep their numbers).
+  */
+ 
++export const CASE_PRINT_TITLE = 'Student Case Review — Academic Evidence';
+ const SECTION_ORDER = ['warmup', 'classwork', 'practice', 'dol', 'assessment'];
+ const title = (key) => PRINT_SECTIONS.find((section) => section.key === key)?.title || key;
+ const label = (level) => CASE_PROVENANCE_LABEL[level] || level || '';
+@@ -47,7 +48,7 @@ export default function CasePrintView({ model, nextSteps = '' }) {
+   return (
+     <article className="cr-print-doc" data-case-print={meta.studentId}>
+       <section>
+-        <h1>Student Case Review — Academic Evidence</h1>
++        <h1>{CASE_PRINT_TITLE}</h1>
+         <h2>{title('overview')}</h2>
+         <p>
+           <strong>{meta.studentName}</strong> (ID {meta.studentId}) · {meta.className || 'No class'} · {meta.gradingPeriodLabel} · {meta.fromDateKey} to {meta.toDateKey}
+diff --git a/src/components/teacher/caseReview/StudentCaseReviewView.jsx b/src/components/teacher/caseReview/StudentCaseReviewView.jsx
+index b308deb01..09bec7efd 100644
+--- a/src/components/teacher/caseReview/StudentCaseReviewView.jsx
++++ b/src/components/teacher/caseReview/StudentCaseReviewView.jsx
+@@ -4,6 +4,7 @@ import { db, functions } from '../../../firebase.js';
+ import { courseLabel } from '../../../../functions/shared/classModel.mjs';
+ import { normalizeGradingPeriodSettings } from '../../../platform/student/gradingPeriods.js';
+ import { selectReportAssignments } from '../../../platform/supportEvidence/supportEvidenceReport.js';
++import { casePrintPageCss } from '../../../platform/caseReview/casePrintPage.js';
+ import { buildStudentCaseReview } from '../../../platform/caseReview/studentCaseReview.js';
+ import { loadStudentCaseRecords, saveSisSnapshot } from '../../../platform/caseReview/caseReviewStore.js';
+ import {
+@@ -26,7 +27,7 @@ import CaseTimelineTab from './CaseTimelineTab.jsx';
+ import CaseGradebookTab from './CaseGradebookTab.jsx';
+ import CaseNarrativeTab from './CaseNarrativeTab.jsx';
+ import CaseAttentionTab from './CaseAttentionTab.jsx';
+-import CasePrintView from './CasePrintView.jsx';
++import CasePrintView, { CASE_PRINT_TITLE } from './CasePrintView.jsx';
+ import { day, when } from './CaseReviewParts.jsx';
+ import { keepTableCellsLabelled } from './tableCellLabels.js';
+ import { acceptStudentName, formatStudentName } from '../../../platform/studentName.js';
+@@ -184,6 +185,10 @@ export default function StudentCaseReviewView({
+   useEffect(() => {
+     if (!printing) return undefined;
+     document.body.classList.add('cr-printing');
++    // Every page's margins say whose it is, while this prints and no longer.
++    const margins = document.createElement('style');
++    margins.textContent = model ? casePrintPageCss({ title: CASE_PRINT_TITLE, ...model.meta }) : '';
++    document.head.append(margins);
+     const done = () => setPrinting(false);
+     window.addEventListener('afterprint', done);
+     const timer = setTimeout(() => window.print(), 120);
+@@ -191,6 +196,7 @@ export default function StudentCaseReviewView({
+       clearTimeout(timer);
+       window.removeEventListener('afterprint', done);
+       document.body.classList.remove('cr-printing');
++      margins.remove();
+     };
+   }, [printing]);
+ 
+diff --git a/src/components/teacher/caseReview/caseReview.css b/src/components/teacher/caseReview/caseReview.css
+index d16694a20..5174f209b 100644
+--- a/src/components/teacher/caseReview/caseReview.css
++++ b/src/components/teacher/caseReview/caseReview.css
+@@ -210,5 +210,5 @@
+   .cr-print-root { font-size: 11.5px; } /* px-to-rem-ignore: paper, like the PDFs */
+   .cr-print-root section { break-inside: auto; margin-bottom: 8px; }
+   .cr-print-root tr { break-inside: avoid; }
+-  .cr-print-root, .cr-print-root * { color: #000 !important; background: #fff !important; border-color: #999 !important; }
++  html:has(> body.cr-printing), .cr-print-root, .cr-print-root * { color: #000 !important; background: #fff !important; border-color: #999 !important; }
+ }
+diff --git a/src/platform/caseReview/casePrintPage.js b/src/platform/caseReview/casePrintPage.js
+new file mode 100644
+index 000000000..dda63d60d
+--- /dev/null
++++ b/src/platform/caseReview/casePrintPage.js
+@@ -0,0 +1,23 @@
++/*
++ * The margins of the printed case review. A page can leave the pile it was
++ * printed in, so each one carries the title, the student and its number.
++ * Page 1 has the title and the student at its head already.
++ *
++ * CSS margin boxes: a browser without them prints as before. Their colour is
++ * the root element's, which caseReview.css makes black while this prints.
++ */
++const cssText = (value) => `"${String(value ?? '').replace(/[^\p{L}\p{N} ,.()'-]/gu, (mark) => `\\${mark.codePointAt(0).toString(16)} `)}"`;
++
++export const casePrintPageCss = ({ title, studentName, studentId }) => {
++  const box = 'font: 9pt Arial, sans-serif;';
++  return `@page {
++  margin: 0.7in 0.5in 0.6in;
++  @top-left { content: ${cssText(title)}; ${box} }
++  @top-right { content: ${cssText(`${studentName} (ID ${studentId})`)}; ${box} }
++  @bottom-right { content: "Page " counter(page) " of " counter(pages); ${box} }
++}
++@page :first {
++  @top-left { content: none; }
++  @top-right { content: none; }
++}`;
++};
+diff --git a/tests/browser/teacherWorkflow/caseReviewPrintJourneys.mjs b/tests/browser/teacherWorkflow/caseReviewPrintJourneys.mjs
+new file mode 100644
+index 000000000..0910d1900
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/caseReviewPrintJourneys.mjs
+@@ -0,0 +1,96 @@
++// EVERY PRINTED PAGE OF A CASE REVIEW SAYS WHOSE IT IS.
++//
++//   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &
++//   node tests/browser/teacherWorkflow/caseReviewPrintJourneys.mjs
++//
++//   (TEACHER_HARNESS_ORIGIN, PLAYWRIGHT_MODULE, CHROMIUM_PATH as in journeys.mjs;
++//   SHOTS=<dir> keeps the PDF. Reads it with functions/'s pdfjs-dist.)
++//
++// Ten pages were printed, and pages 2 to 10 had no name, no title and no page
++// number. The real button is pressed, the page is saved as a PDF as the print
++// dialog saves it, and each sheet is read: the student and "Page 2 of 10" on
++// every one, the title on every one and only once on the first, no sheet
++// blank, and nothing of the app behind it. The class list, printed after the
++// case review is closed, has none of it.
++//
++// Exit code 1 on any finding.
++import { mkdirSync, writeFileSync } from 'node:fs';
++import { createRequire } from 'node:module';
++import path from 'node:path';
++import { newSchoolContext } from './schoolClock.mjs';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const functionsRequire = createRequire(new URL('../../../functions/index.js', import.meta.url));
++const { getDocument } = await import(functionsRequire.resolve('pdfjs-dist/legacy/build/pdf.mjs'));
++const ORIGIN = process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188';
++const SHOTS = process.env.SHOTS || '';
++if (SHOTS) mkdirSync(SHOTS, { recursive: true });
++const launch = { args: ['--no-sandbox'] };
++if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
++else if (!process.env.PLAYWRIGHT_MODULE) launch.executablePath = '/opt/pw-browsers/chromium';
++const browser = await chromium.launch(launch);
++
++const failures = [];
++const check = (ok, label, detail = '') => {
++  console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${detail && !ok ? `: ${detail}` : ''}`);
++  if (!ok) failures.push(label);
++  return ok;
++};
++// A PDF places letters, not words: a reader may put a space inside one. Compared with none.
++const squash = (text) => text.replace(/\s+/g, '').toLowerCase();
++const has = (paper, words) => paper.includes(squash(words));
++
++// The page as the print dialog saves it: each sheet's text.
++const printed = async (page, name) => {
++  const bytes = await page.pdf({ format: 'Letter' });
++  if (SHOTS) writeFileSync(path.join(SHOTS, `${name}.pdf`), bytes);
++  const task = getDocument({ data: new Uint8Array(bytes), verbosity: 0 });
++  const document = await task.promise;
++  const sheets = [];
++  for (let number = 1; number <= document.numPages; number += 1) {
++    const { items } = await (await document.getPage(number)).getTextContent();
++    sheets.push(squash(items.map((item) => item.str).join('')));
++  }
++  await task.destroy();
++  return sheets;
++};
++
++
++const NAME = 'Garza, Oakley'; // 910002 (fixture.js), invented
++const TITLE = 'Student Case Review — Academic Evidence';
++const context = await newSchoolContext(browser, { viewport: { width: 1366, height: 768 } });
++const page = await context.newPage();
++page.on('pageerror', (error) => failures.push(`page error ${error.message}`));
++await page.goto(`${ORIGIN}/tests/browser/teacherWorkflow/index.html?reset=1`, { waitUntil: 'domcontentloaded', timeout: 180000 });
++await page.locator('nav, aside').getByRole('button', { name: /Students(\s*\(\d+\))?$/ }).first().click({ timeout: 60000 });
++await page.getByRole('button', { name: NAME, exact: true }).first().click();
++await page.locator('[data-case-review-entry]').getByRole('button', { name: 'Open case review' }).click();
++const review = page.locator('[data-case-review]');
++await review.getByLabel('Marking period').selectOption('all');
++await review.getByRole('button', { name: 'Build case review' }).click();
++await review.getByRole('tab', { name: 'Print & export' }).click({ timeout: 30000 });
++await page.evaluate(() => { window.printAsked = 0; window.print = () => { window.printAsked += 1; }; });
++await review.getByRole('button', { name: 'Print / Save PDF' }).click();
++await page.waitForFunction(() => window.printAsked === 1);
++// The margins take the root's colour: black on white, whatever theme the screen is in.
++await page.emulateMedia({ media: 'print' });
++await page.evaluate(() => { document.documentElement.style.color = 'white'; });
++check(await page.evaluate(() => getComputedStyle(document.documentElement).color) === 'rgb(0, 0, 0)', 'the margins are printed in black');
++const sheets = await printed(page, 'case-review');
++const lacking = (words) => sheets.map((text, index) => (has(text, words(index + 1)) ? 0 : index + 1)).filter(Boolean).join(', ');
++check(sheets.length > 1, 'the case review is more than one page', String(sheets.length));
++check(!lacking(() => `${NAME} (ID 910002)`), 'every page has the student\'s name and ID', `not pages ${lacking(() => `${NAME} (ID 910002)`)}`);
++check(!lacking(() => TITLE), 'every page has the title', `not pages ${lacking(() => TITLE)}`);
++check(!lacking((number) => `Page ${number} of ${sheets.length}`), 'every page has its number', `not pages ${lacking((number) => `Page ${number} of ${sheets.length}`)}`);
++check(sheets[0].split(squash(TITLE)).length === 2, 'page 1 says the title once');
++check(has(sheets.join(''), '1. Student and case overview') || has(sheets.join(''), 'Assigned'), 'the case review itself is on paper');
++check(!sheets.some((text) => has(text, 'Skip to main content') || has(text, 'Change selection')), 'nothing of the app is on it');
++
++await page.evaluate(() => window.dispatchEvent(new Event('afterprint')));
++await page.locator('.cr-print-root').waitFor({ state: 'detached' });
++const after = (await printed(page, 'after')).join('');
++check(!/page1of\d/.test(after), 'once it is printed, no other page carries its margins');
++await context.close();
++await browser.close();
++console.log(failures.length ? `\n${failures.length} finding(s)` : '\nEvery printed page of a case review says whose it is.');
++process.exitCode = failures.length ? 1 : 0;
+diff --git a/tests/platform/casePrintPage.test.mjs b/tests/platform/casePrintPage.test.mjs
+new file mode 100644
+index 000000000..36e6e9a36
+--- /dev/null
++++ b/tests/platform/casePrintPage.test.mjs
+@@ -0,0 +1,20 @@
++// Every printed page of a case review says whose it is (row 668).
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { casePrintPageCss } from '../../src/platform/caseReview/casePrintPage.js';
++
++const css = (studentName) => casePrintPageCss({ title: 'Student Case Review — Academic Evidence', studentName, studentId: '910002' });
++
++test('the margins carry the title, the student and the page number', () => {
++  const text = css('Garza, Oakley');
++  assert.match(text, /@top-left \{ content: "Student Case Review \\2014 {2}Academic Evidence";/);
++  assert.match(text, /@top-right \{ content: "Garza, Oakley \(ID 910002\)";/);
++  assert.match(text, /@bottom-right \{ content: "Page " counter\(page\) " of " counter\(pages\);/);
++  assert.match(text, /@page :first \{\s+@top-left \{ content: none; \}\s+@top-right \{ content: none; \}/, 'page 1 has them at its head');
++});
++
++test('a name cannot end the text it is in, and letters of any alphabet are kept', () => {
++  assert.match(css('Núñez-O\'Hara, Zoë'), /content: "Núñez-O'Hara, Zoë \(ID/);
++  const text = css('A"; } body { display: none } \\ </style>\n');
++  assert.match(text, /content: "A\\22 \\3b  \\7d  body \\7b  display\\3a  none \\7d  \\5c  \\3c \\2f style\\3e \\a  \(ID 910002\)";/);
++});
+diff --git a/tests/platform/pass3BrowserDriversInCi.test.mjs b/tests/platform/pass3BrowserDriversInCi.test.mjs
+index 7d7da0128..2067d8f33 100644
+--- a/tests/platform/pass3BrowserDriversInCi.test.mjs
++++ b/tests/platform/pass3BrowserDriversInCi.test.mjs
+@@ -89,6 +89,7 @@ const DRIVERS = [
+   ['student-teacher-journeys.yml', 'pass3-student-journeys', 'a11yApp', ['teacherWorkflow/askMyTeacherJourneys']],
+   // The support evidence report, read from the PDF it prints.
+   ['student-teacher-journeys.yml', 'teacher-case-review', 'teacher', ['teacherWorkflow/supportReportPrintJourneys']],
++  ['student-teacher-journeys.yml', 'teacher-case-review', 'teacher', ['teacherWorkflow/caseReviewPrintJourneys']],
+   // Create and Assign speaks to a teacher, first try included.
+   ['student-teacher-journeys.yml', 'teacher-case-review', 'teacher', ['teacherWorkflow/createAndAssignWordsJourneys']],
+   // The Google Classroom page counts its steps in order.
+
+From 7cedde660784f9f33d8fff5b7b0d062b9b37011d Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 13:14:20 +0000
+Subject: [PATCH 6/7] The case review says the official gradebook
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
+---
+ .../notes/case-review-names-no-gradebook.md           | 11 +++++++++++
+ .../src/platform/caseReview/studentCaseReview.js.json |  3 ++-
+ src/platform/caseReview/studentCaseReview.js          |  2 +-
+ tests/browser/teacherWorkflow/caseReviewJourneys.mjs  |  3 +++
+ tests/platform/caseReviewModel.test.mjs               |  2 +-
+ 5 files changed, 18 insertions(+), 3 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/case-review-names-no-gradebook.md
+
+diff --git a/docs/plans/switch-ledger/notes/case-review-names-no-gradebook.md b/docs/plans/switch-ledger/notes/case-review-names-no-gradebook.md
+new file mode 100644
+index 000000000..5f64bbbcd
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/case-review-names-no-gradebook.md
+@@ -0,0 +1,11 @@
++# The case review says "the official gradebook" (lane: polish fixes)
++
++Box **a**, a visible change with no switch. The owner chose the words (Q481, 24 December 2026).
++
++**What was wrong.** On the Grades tab and in print, the case review said a section's category and weight "are set in the gradebook (TEAMS)". A parent or a coordinator who reads the page may not know the name, and not every district uses it.
++
++**What changes.** "...its category and weight are set in the official gradebook, not in MathMaster."
++
++**What does not change.** No grade and no weight. The name stays where a teacher exports grades to it.
++
++Held by `tests/platform/caseReviewModel.test.mjs` and journey C8 in `tests/browser/teacherWorkflow/caseReviewJourneys.mjs`.
+diff --git a/docs/plans/switch-ledger/src/platform/caseReview/studentCaseReview.js.json b/docs/plans/switch-ledger/src/platform/caseReview/studentCaseReview.js.json
+index a5c7b19e8..d78945bc8 100644
+--- a/docs/plans/switch-ledger/src/platform/caseReview/studentCaseReview.js.json
++++ b/docs/plans/switch-ledger/src/platform/caseReview/studentCaseReview.js.json
+@@ -1,3 +1,4 @@
+ [
+-{"key":"53bd8327816cb735","at":"+488","box":"a","what":"The case timeline leaves a lesson out until it opens; the owner's ask, Q462 (notes/case-timeline-waits-for-the-day.md)"}
++{"key":"53bd8327816cb735","at":"+488","box":"a","what":"The case timeline leaves a lesson out until it opens; the owner's ask, Q462 (notes/case-timeline-waits-for-the-day.md)"},
++{"key":"65f804e9000f6498","at":"+69","box":"a","what":"The case review says the official gradebook; owner Q481 (notes/case-review-names-no-gradebook.md)"}
+ ]
+diff --git a/src/platform/caseReview/studentCaseReview.js b/src/platform/caseReview/studentCaseReview.js
+index 261ee7e6d..0742b807d 100644
+--- a/src/platform/caseReview/studentCaseReview.js
++++ b/src/platform/caseReview/studentCaseReview.js
+@@ -66,7 +66,7 @@ export const TYPE_LABEL = Object.freeze({
+   testCycle: 'Test Cycle (secure test)',
+ });
+ 
+-export const WEIGHT_POLICY_NOTE = 'Within an assignment MathMaster weights questions by their question weight. Each lesson section is a separate gradebook item; its category and weight are set in the gradebook (TEAMS), not in MathMaster.';
++export const WEIGHT_POLICY_NOTE = 'Within an assignment MathMaster weights questions by their question weight. Each lesson section is a separate gradebook item; its category and weight are set in the official gradebook, not in MathMaster.';
+ 
+ /** Earlier half vs later half of a dated series; needs ≥ 4 points over ≥ 2 weeks. */
+ export const trendOf = (points = [], { threshold = 10 } = {}) => {
+diff --git a/tests/browser/teacherWorkflow/caseReviewJourneys.mjs b/tests/browser/teacherWorkflow/caseReviewJourneys.mjs
+index 68e72b18c..bf3120e00 100644
+--- a/tests/browser/teacherWorkflow/caseReviewJourneys.mjs
++++ b/tests/browser/teacherWorkflow/caseReviewJourneys.mjs
+@@ -676,6 +676,9 @@ const journeys = {
+     const fact = await text(panel(review, 'facts').locator('[data-fact-key="completion.assigned-completed"] .cr-fact__text'));
+     expect('C8', /^The student was assigned 5 .* and completed \d\. Of the 5 assigned, \d (is|are) still open and 1 is not open yet\.$/.test(fact), `the count says what is still open (${fact})`);
+     await shot(page, 'still-open-fact');
++    await tab(page, review, 'Grades');
++    const weights = await panel(review, 'grades').locator('.cr-note', { hasText: 'question weight' }).first().textContent();
++    expect('C8', /its category and weight are set in the official gradebook, not in MathMaster\.$/.test(weights.trim()), `the gradebook is called the official one (${weights})`);
+   },
+ 
+   async C6(page) {
+diff --git a/tests/platform/caseReviewModel.test.mjs b/tests/platform/caseReviewModel.test.mjs
+index ba8e72a55..82855a391 100644
+--- a/tests/platform/caseReviewModel.test.mjs
++++ b/tests/platform/caseReviewModel.test.mjs
+@@ -26,7 +26,7 @@ test('only the student\'s real assignment instances, with the exact grade contri
+   assert.deepEqual(l1.sections.map((section) => section.key), ['warmup', 'classwork', 'practice', 'dol']);
+   assert.deepEqual(l1.gradeItems.map((item) => [item.key, item.grade]), [['warmup', 100], ['classwork', 100], ['practice', 100], ['dol', 0]]);
+   assert.equal(l1.points.possible, 8);
+-  assert.match(l1.weightPolicy, /set in the gradebook/);
++  assert.match(l1.weightPolicy, /its category and weight are set in the official gradebook, not in MathMaster\.$/);
+   assert.equal(entry('L2').changedSinceExport, true, 'L2 Classwork was exported at 70 and is now 80');
+   assert.equal(entry('L2').gradeItems.find((item) => item.key === 'classwork').exportStatus.state, 'changed-since-export');
+ });
+
+From 64f95693aa67683c539bc0221425579ae70abcd0 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 13:14:20 +0000
+Subject: [PATCH 7/7] The list at the foot of Home has a name of its own
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
+---
+ .../notes/home-foot-list-has-its-own-name.md          | 11 +++++++++++
+ .../components/teacher/next/NewTeacherHome.jsx.json   |  1 +
+ src/components/teacher/next/NewTeacherHome.jsx        |  2 +-
+ .../teacherWorkflow/newTeacherViewParityJourneys.mjs  |  2 ++
+ tests/platform/newTeacherViewFirstHour.test.mjs       |  4 +++-
+ 5 files changed, 18 insertions(+), 2 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/home-foot-list-has-its-own-name.md
+
+diff --git a/docs/plans/switch-ledger/notes/home-foot-list-has-its-own-name.md b/docs/plans/switch-ledger/notes/home-foot-list-has-its-own-name.md
+new file mode 100644
+index 000000000..43f7b27d1
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/home-foot-list-has-its-own-name.md
+@@ -0,0 +1,11 @@
++# The list at the foot of Home is called "Waiting for you" (lane: polish fixes)
++
++Box **a**, a visible change with no switch. Row N93 of the polish walk. The owner chose the words (Q474, 24 December 2026).
++
++**What was wrong.** In the new teacher view, Home said "23 need you" at the top and "Needs you" at the foot. The first counts students in the class now on. The second lists reviews, follow-ups and questions. Both were right, but one name for two things read as a wrong count.
++
++**What changes.** The heading at the foot is "Waiting for you". When its list is empty it already said "Nothing is waiting for you."
++
++**What does not change.** Who is counted, what the list holds, and the box at the top.
++
++Held by `tests/platform/newTeacherViewFirstHour.test.mjs` and `tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs`.
+diff --git a/docs/plans/switch-ledger/src/components/teacher/next/NewTeacherHome.jsx.json b/docs/plans/switch-ledger/src/components/teacher/next/NewTeacherHome.jsx.json
+index 43f29e551..45b63d2c4 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/next/NewTeacherHome.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/next/NewTeacherHome.jsx.json
+@@ -15,6 +15,7 @@
+ {"key":"70bbe7a257c3edbe","at":"+96,15","box":"a","what":"The new teacher view's Home has one row, and the Grading card a count, when late answers wait; needs the owner's yes"},
+ {"key":"718e158c66699602","at":"+28","box":"a","what":"The new view only: Home before a class, or its bell times, exist"},
+ {"key":"7761ff4518dcb214","at":"+50,9","box":"a","what":"In the new view the Live room, alert list and questions panel arrive when first drawn; offline the Live room says it is waiting"},
++{"key":"7ec3eb4529c2b028","at":"+359","box":"a","what":"The list at the foot of Home has a name of its own; owner Q474 (notes/home-foot-list-has-its-own-name.md)"},
+ {"key":"8577a14a437b459b","at":"+33","box":"a","what":"A student who answered in this class and left the lesson reads No assignment open with the number answered, not Not started, for the owner's yes (notes/left-the-lesson.md)"},
+ {"key":"93e47bfc18de2138","at":"+380,2","box":"a","what":"The new view only: Home before a class, or its bell times, exist"},
+ {"key":"9d6c3907444000aa","at":"+96,3","box":"a","what":"In the new view the Live room, alert list and questions panel arrive when first drawn; offline the Live room says it is waiting"},
+diff --git a/src/components/teacher/next/NewTeacherHome.jsx b/src/components/teacher/next/NewTeacherHome.jsx
+index 1e69d3338..7e694929e 100644
+--- a/src/components/teacher/next/NewTeacherHome.jsx
++++ b/src/components/teacher/next/NewTeacherHome.jsx
+@@ -356,7 +356,7 @@ export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork
+ 
+       {(hasClass || needsYou.length > 0) && <section aria-labelledby="tn-needs" className="tn-needs">
+         <h3 id="tn-needs" className="tn-needs__title">
+-          Needs you {needsYou.length > 0 && <span className="tw-muted">({needsYou.length})</span>}
++          Waiting for you {needsYou.length > 0 && <span className="tw-muted">({needsYou.length})</span>}
+         </h3>
+         {/* "Nothing" is said only when every source of this list was read whole; else what was checked (homeModel.js needsYouEmptyLine). */}
+         {emptyLine && <p className="tn-empty">{emptyLine}</p>}
+diff --git a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
+index f201366e4..f3f102734 100644
+--- a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
++++ b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
+@@ -194,6 +194,8 @@ const JOURNEYS = [
+   }, BASE.replace(/\?.*/, '?reset=1&newcomer=none')],
+   ['heldHome', 'With one Recovery held and nothing else waiting, Home says what it checked, not that nothing waits', async (page, done) => {
+     await page.locator('[data-job="grading"]', { hasText: 'No review, question or retest waiting' }).waitFor({ timeout: WAIT });
++    // The foot list has a name of its own: "need you" counts the students in the class now on.
++    if (await page.locator('.tn-needs').getByRole('heading', { name: /^Waiting for you/ }).count() !== 1) throw new Error(`the foot list is called: ${await page.locator('.tn-needs h3').innerText()}`);
+     await done('held-home');
+   }, BASE.replace(/\?.*/, '?reset=1&recovery=p0&weeklyPath=ok&p3Over=1')],
+   ['lateHome', 'Home says when late answers wait, and one press lists them all in To review; nothing of them when none wait', async (page, done) => {
+diff --git a/tests/platform/newTeacherViewFirstHour.test.mjs b/tests/platform/newTeacherViewFirstHour.test.mjs
+index 82590ba05..071174373 100644
+--- a/tests/platform/newTeacherViewFirstHour.test.mjs
++++ b/tests/platform/newTeacherViewFirstHour.test.mjs
+@@ -46,7 +46,7 @@ test('a teacher with no class is told so, once, and only a root administrator is
+   const home = (props) => mount(NewTeacherHome, { homeProps: { classes: [], needsAttention: [alert], nowValue: new Date(2026, 11, 9, 12).getTime(), onOpenAdministration: () => opened.push('admin'), ...props }, onOpenTab: (...args) => opened.push(args) }).output;
+   const plain = home({});
+   assert.match(text(plain), /No classes yet.*Only an administrator can create one\./);
+-  assert.doesNotMatch(text(plain), /No classes meet today|No more classes today|to check on|Something to check|Needs you/);
++  assert.doesNotMatch(text(plain), /No classes meet today|No more classes today|to check on|Something to check|Needs you|Waiting for you/);
+   assert.equal(all(plain, (node) => node.type === 'button' && /Administration/.test(text(node))).length, 0);
+   all(home({ isRootAdmin: true }), (node) => node.type === 'button' && /Open Administration/.test(text(node)))[0].props.onClick();
+   assert.deepEqual(opened, ['admin']);
+@@ -60,4 +60,6 @@ test('a teacher with no class is told so, once, and only a root administrator is
+   const belled = home({ classes, needsAttention: [], classSchedule: { version: 2, daySchedules: { B: { periods: { 'Period 3': { enabled: true, start: '10:00', end: '11:00' } } } } } });
+   assert.doesNotMatch(text(belled), /no bell times/, 'a class that does not meet today has bell times');
+   assert.match(text(belled), /No classes meet today/);
++  // Not "Needs you": the students in the class now on who "need you" are another count, in the boxes above it.
++  assert.equal(text(all(belled, (node) => node.props?.id === 'tn-needs')[0]).trim(), 'Waiting for you');
+ });
