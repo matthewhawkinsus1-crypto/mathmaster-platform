@@ -10,6 +10,8 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 
 | Patch | sha256 | Base | Tree | Verdict |
 | --- | --- | --- | --- | --- |
+| LC-ROW-639-ANOTHER-LESSON, rows 639 and 94 (Live Challenge lane, at `189f36908`) | `433116dbe14106b401ff08e9734631a7219753f92c8d08492791eaf2f38db657` | row 638's second cut | `2a5a9fee2179` (matches) | **TAKE, with the owner's yes** for new words ("· 1 on another lesson") and **teacher Home +29 bytes** on the first load. Ledger 0. Both faults red; its journey 4 of 4, and 0 of 4 without its fix. Test names removed: 0 (ninety-seventh round) |
+| LC-ROW-638-ONE-ROOM-COUNT, second cut | `eaa70b016aa0e77794aa3507a05e38975cf4f23dac02625d41c9bb6796d36b54` | `95e41eec9c42`: the firm base, the screens lane's ten, then the polish lane's LIVE-TILE-MATH (rebuilt here) | `7ce0d2a6cfe3` (matches) | **TAKE, with the owner's yes** for the classic Live Class's changed numbers and **teacher Home +211 bytes** on the first load (sign-in 0, student Home 0). All three of my points are answered. Eight faults red, the "all periods" one among them. No full suite on this cut by anyone; CI is the run. Replaces `f023c9be478a` |
 | new-view-names-and-buttons, rows N1 and N3, Q503 (teacher view lane, at `621f0d68f`) | `c74485d738fe95db…` | the firm base `0ebb7031917e` | `a4806d9a4a15`; after Home 1 to 8 `a9f0f967b893` (both match) | **TAKE, after the owner has seen the pictures**, as the lane's README says he will. Ledger 0, lint 0. The rule that hides a classic title hides exactly two headings in the whole new view, and nothing in the classic view. Four faults red in the lane's journey. First load 0, 0, 0 bytes. Test names removed: 0 (ninety-sixth round) |
 | Polish 48-settling-in for the firm base, after 22 and 46 (teacher view lane) | `cd1049222b12045c…` | 22 then 46 on the firm base | `16b8ad84f11d`; after Home 1 to 8 `016bd8114fa8` (both match) | **The join with set A: sound and held by a test. The patch: NOT YET**, for two reasons outside the join: it does not apply after the screens lane's row 459, and it and LC-ROW-638 each bring the classic Live Class its own five quiet minutes, by different rules, in the same lines |
 | My Math Path after set A, second cut (`d7fc7f7e65fc0c48…`); sign-in off, server and screen (`6a27bb1791a76cbe…`, `0363be7da5d42d8d…`) | as before | as before | as rounds 88 to 90 and the firm-base table | **TAKE.** My condition was the lane's full suite: on `ddd3909d7de5`, everything of the lane together, 25,399 passed, 0 failed, 2 skipped, 7 journeys passed (its run) |
@@ -6510,6 +6512,75 @@ Also read, not asked: the patch removes 91 lines of styles from `App.css`. I sea
 
 **Not checked:** rows 22 and 46 beyond their trees; row 48 in a browser; bytes for the three (the lane
 states them).
+
+## Ninety-seventh round, 24 December: LC-ROW-638 second cut, and rows 639 and 94
+
+Live Challenge lane at `189f36908`.
+
+### The base
+
+The lane states its base as a tree with no commit: the firm base, the screens lane's ten in order, then the
+polish lane's `LIVE-TILE-MATH` (`be740ea3d46d…`, from `claude/lane-polish-fixes`, `slice-patches/after-A/`).
+That last one clashes with the screens stack in one ledger record. Keeping both sides' rows, sorted by key,
+gives `95e41eec9c42d4c5cc9a73e3e91b935e29bb9bd4`, the tree the lane names. I have not audited
+`LIVE-TILE-MATH`; it is only under these two.
+
+On it: row 638 `eaa70b016aa0…` gives `7ce0d2a6cfe3…`; row 639 `433116dbe141…` gives `2a5a9fee2179…`. Both as
+stated. Ledger 0 each, lint 0.
+
+### Row 638: my three points
+
+| Point from the ninety-second round | Now |
+| --- | --- |
+| It met row 459 in the same lines, and the two rules disagreed about a calmed row | Cut on top of the screens stack. A calmed row (nothing open, or a Test) is neither working nor in need, in both views, by one rule. `calmWhenNothingOpen` is not changed; the classic header and Attention tab take their numbers from the new rule. A calmed row counted as working: red, 3 |
+| First load grew for students | The rule lives in `liveAttendance.js`; `livePresence.js` is untouched. Measured, names normalised: sign-in 0, **student Home 0, teacher Home +211 bytes** |
+| "All periods together" had no test | With Period 1's bell given to all periods: red |
+
+**Read.** `liveRowGroup` and `liveRoomCounts` in `liveAttendance.js`; the new Home's grouping line calls the
+first, the classic Live Class the second with the bell of the class shown.
+
+**Faults, 451 tests in 35 files, clean 451 of 451.** A stuck student counted as working; no grace; grace
+before the bell; a calmed row counted as working; one who left counted as working; all periods given a bell;
+the header saying "online" again; the Attention tab's number by the old rule. Each red.
+
+### Rows 639 and 94: the line counts everyone present
+
+Three lines in `LiveClassMonitor.jsx`: the header counts out of every student present, on every tab, and adds
+"· N on another lesson" when one lesson is chosen and some students are in another. Out of those on this
+lesson again: red. The words gone: red.
+
+Who the number counts, tried on a small made-up room: a student whose live record names another lesson. A
+student with no record, or with no lesson open, stays in the grid as "Not started" and is not in it.
+
+### In a browser, on my harness
+
+| Tree | "counts" and "elsewhere" journeys, 1366 and 390, light and dark |
+| --- | --- |
+| Both patches | 8 of 8, twice |
+| The base's program files | 0 of 8: "classic working 4, needs you 22; new working 3, needs you 23" |
+| Row 638's program files only | "elsewhere" 0 of 4: "the Room is out of 26, the Walkthrough out of 25" |
+
+The screens lane's row 459 walk on the last tree: 56 of 56.
+
+### Bytes, names normalised, against the lane's base
+
+| | Sign-in | Student Home | Teacher Home |
+| --- | --- | --- | --- |
+| Row 638 | 0 | 0 | **+211** |
+| Row 639 on top | 0 | 0 | **+29** |
+
+Budget within baseline. Test names removed: 0 in both.
+
+**Both TAKE, with the owner's yes** for the bytes by number, for the classic Live Class's changed numbers
+(row 638, as listed in the ninety-second round) and for the new words (row 639).
+
+**Still open between lanes:** the teacher view lane's polish row 48 does not apply after these either, and
+gives the same five quiet minutes by another rule (ninety-sixth round).
+
+**Polish note, one line:** "on another lesson" also counts a student whose record on the other lesson is hours old and who would otherwise read "Disconnected".
+
+**Not checked:** `LIVE-TILE-MATH` itself; the Test-in-class and left-the-lesson walks on this tree (the lane
+reports they pass); a full suite, which nobody ran on this cut.
 
 ## A standing step from 23 December: workflow files must parse and keep their jobs
 
