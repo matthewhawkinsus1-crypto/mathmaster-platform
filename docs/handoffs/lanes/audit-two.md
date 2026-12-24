@@ -4,6 +4,7 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
+| The audited patches that wait, once on the firm base, tree `62ee00308b54` | Most apply as they are, some need their ledger records cut again, six need code or a test cut again, and many are **already in it**. One thing in it goes past the owner's yes: Curriculum Pacing's longer words |
 | The audited patches that wait, cheap check on main `0949942742b6` | All apply with the same hash, ledger and own tests clean. **No open pull request mends the same fault on the same screen as any of them** |
 | CONTACT-FORM-EMPTIES-AT-THE-PRESS, second cut `cbd7033ae560…`, on the two contact patches, `8397800f19fe` | **CONFIRMED: TAKE**, once the owner says yes and the lane's platform suite and CI's browser jobs are in. The only cut to use |
 | LIVE-CHALLENGE-LEVEL-NOT-ASKED `9a361e8b0cd4…`, on the labels patch `cbe85810d648`, `8397800f19fe` | **CONFIRMED: TAKE**, once the owner says yes by number; deploy only with no round open. The only cut to use |
@@ -150,6 +151,40 @@ Seen in local builds with made-up data, at 1366x768, drawn in Inter. Newest firs
 | The same screen, after one scroll | Slices of the page show between the top bar, the question bar and the pinned task: half of "Transformations Lab" and half of the "Open Work View" button | yes | student | not known | the same |
 | Transformations Lab after a wrong Submit (one-question test page, not the app) | Two messages under each other say the same thing: "Not yet", then "Not quite" in a red box | no | student | `src/tools/transformations/TransformationsLab.jsx`, `feedbackBlock`; the red box's file is not known | one made-up match question |
 | Transformations Lab, Grab the Graph on, as the question opens | The names "vertex" and "arm" sit on the axis numbers and the target line | no | student | `src/tools/transformations/grab/GrabTheGraph.jsx`, `place` in `handle` (on the lane's branch) | the same |
+
+## The firm base, tried once (24 December)
+
+**Covers.** Commit `0ebb7031917ed283e6f5aa3ebf93d7661b2333ce`, tree `62ee00308b54f8d055a51159b085b55af858cb23`, which I computed too: main `0949942742b6`, then #994, #955, #960, #962 and polish set A. By the lead's rule: applied from scratch, ledger, order test, own tests. Nothing else was run, and nothing cut.
+
+**Curriculum Pacing in set A goes past the owner's yes.** It holds the first, longer PACING-PLAIN-WORDS, not the three phrases. Among its words are "The part you choose changes only the timing" and "The part you choose here counts". Neither is on the page the owner read, and neither is true while a student's app does not read that choice. PACING-THREE-PHRASES `2bce98107427` was cut for this reason. The lead has it on their page already; I read the lines myself.
+
+**Already in the firm base:** ASSIGNMENT-MENU-FITS, REVIEW-ASKS-FIRST, REVIEW-TITLE-ONCE, EXIT-TICKET-TIMING-ENDS and the others of the approved ten but EDITOR-TWO; NUMBER-BOX-KEEPS-TYPED-WORDS, the same file as `6c08c163a3b5` (the owner's yes is in polish group 8, so my "once the owner says yes" on it is met); and seven of the approved nine.
+
+**Apply with the same hash, ledger clean, tests pass:**
+
+| Patch | Tree |
+| --- | --- |
+| Row 491; STORED-RECORDS-FIT; STAAR-TASK-CARD | `56b219943c42`; `6df8e4e02419`; `a27906635859` |
+| MARK-CONTACTED-ONCE; SUPPORT-CARDS on it | `1942fb04d390`; `70a879d05ae5` |
+| HONORS-MIX; RECEIVED-COUNTS; CASE-REVIEW | `33902cf057eb`; `8ef4f2a87000`; `e4791fa224d3` |
+| The secure Test pair; ASVAB-WATER-LEVEL; ASVAB-1, 2, 3, 5 and 6 | `13ea4b6112ad`; `90a8a0bf5ed0`; `1237dce73307` |
+| SIMILAR-PROBLEM; regression on it; labels; LIVE-CHALLENGE-LEVEL on them | `f881bfc40954`; `1290aec9ef16`; `bbc2130df9d2`; `febbf0b0915d` |
+| The exam sentence; REPORT-SAVED-PATH-SETTINGS | `0a6f37be2997`; `551177fb7913` |
+
+**Need a new cut, ledger records only:**
+
+- SAVE-CONTACT-ONCE `e0ddd0c62c34`, and so the two contact patches on it (`ParentContactCenter.jsx.json`; set A lines up that form)
+- EDITOR-TWO `bdf9e138bb0c` (`AssignmentQuestionEditorBase.jsx.json`)
+- CCMR-COUNTS `8ad88ecd6b0a` (`TexasStandardsDashboard.jsx.json`)
+- TEST-SCRATCHPAD `2d9bd0073882` (`SecureExamContainer.jsx.json`)
+- No count for a student not counted `679743dd0540` (`MyMathPathApp.jsx.json`)
+- WEEKLY-PATH-NO-EMPTY-CHOICE, both forms (`WeeklyPathControls.jsx.json`)
+
+**Need a new cut, code or tests:**
+
+- COMBINED-APPROVED-NINE `d77224b31055`. **Only two of its nine are not there yet:** REGRESSION-TABLE-DRAWN and MATH-SAMPLE-PALE-IN-DARK. FUNCTION-CARDS and the joining record stand on it.
+- WEEKLY-PATH-PRACTICE-EXISTS `ed6e7f6f8482`: one line of `MyMathPathApp.jsx`, near line 340
+- EXAMPLE-ABOVE-IS-HEARD `048ac7e23ac1`, POINT-CARD `0572cfccd758`, LOADING-THE-TOOL `e23964d81806` and ONE-SUBMIT `b281bc2fe977`: one browser test each, `assignmentChromeJourneys.mjs` near line 129. Their app code applies.
 
 ## The cheap check on `0949942742b6`, and the open pull requests (24 December)
 
