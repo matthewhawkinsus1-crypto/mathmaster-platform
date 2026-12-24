@@ -10,6 +10,8 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 
 | Patch | sha256 | Base | Tree | Verdict |
 | --- | --- | --- | --- | --- |
+| LC-Q489-LEAVE-UNSAVED-LESSON, polish row 623 (Live Challenge lane, at `78fac2420`) | `9db2395e9a54f7009208be76f41d67576be6bc33857a215f7e2b8f40de35b5ab` | Q490's tree | `2d47dac0f2e4` (matches) | **TAKE.** The owner's Q489 words, letter for letter. Escape asks too, which the owner's answer does not name: for the owner to know. Five faults red; the walk passes at laptop and phone and has 4 findings without the fix. Teacher Home first load **+26 bytes**, for the owner by number. One workflow step added, no job lost. Test names removed: 0 (ninety-ninth round) |
+| LC-Q490-WHO-WROTE-IT, polish row 612 | `1061aa9af91bc420ee2f66a71807eaee14e37df2b3af96d26e4c3324a0863fd9` | the firm base `0ebb7031917e` | `85a9e448e0ac` (matches) | **TAKE.** The review box reads as the owner's Q490, letter for letter. First load 0, 0, 0. One test name reworded, none lost. **One line still says "AI prepared":** the Google Classroom manager's status line. It is outside the three places Q490 names, and the new test does not see it |
 | Polish 48-settling-in, cut after row 639 (teacher view lane, at `91497fb77`) | `d8c6e687226f0980…` | `3fb9e92f5e11`: the firm base, the screens ten, LIVE-TILE-MATH, rows 638 and 639, then polish 22 and 46 (rebuilt here) | `62e141cce964` (matches) | **TAKE, with the owner's yes** for what a teacher sees with no switch. Both reasons for my NOT YET are gone: it applies in the landing order and has no clock of its own. Eight of nine faults red, the two that were green before among them. First load smaller: student Home -342 bytes, teacher Home -138. No full suite by anyone. Replaces `cd1049222b12045c`. Test names removed: 0 (ninety-eighth round) |
 | LC-ROW-639-ANOTHER-LESSON, rows 639 and 94 (Live Challenge lane, at `189f36908`) | `433116dbe14106b401ff08e9734631a7219753f92c8d08492791eaf2f38db657` | row 638's second cut | `2a5a9fee2179` (matches) | **TAKE, with the owner's yes** for new words ("· 1 on another lesson") and **teacher Home +29 bytes** on the first load. Ledger 0. Both faults red; its journey 4 of 4, and 0 of 4 without its fix. Test names removed: 0 (ninety-seventh round) |
 | LC-ROW-638-ONE-ROOM-COUNT, second cut | `eaa70b016aa0e77794aa3507a05e38975cf4f23dac02625d41c9bb6796d36b54` | `95e41eec9c42`: the firm base, the screens lane's ten, then the polish lane's LIVE-TILE-MATH (rebuilt here) | `7ce0d2a6cfe3` (matches) | **TAKE, with the owner's yes** for the classic Live Class's changed numbers and **teacher Home +211 bytes** on the first load (sign-in 0, student Home 0). All three of my points are answered. Eight faults red, the "all periods" one among them. No full suite on this cut by anyone; CI is the run. Replaces `f023c9be478a` |
@@ -6638,6 +6640,65 @@ both views with no switch.
 
 **Not checked:** the card by my own hand at 390; that each removed style is unused, beyond a search of `src`,
 `functions` and `tests`; polish 22 and 46 beyond their trees; a full suite.
+
+## Ninety-ninth round, 24 December: Q490 (who wrote a lesson) and Q489 (leaving an unsaved lesson)
+
+Live Challenge lane at `78fac2420`. On the firm base: Q490 `1061aa9af91b…` gives `85a9e448e0ac…`; Q489 on top,
+`9db2395e9a54…`, gives `2d47dac0f2e4…`. Both as stated. Ledger 0 each, lint 0. The owner's answers are on the
+spine ("Yes to 486 to 492").
+
+### Q490: the lesson review stops saying who wrote a lesson
+
+Three lines of words in two files. The review box now reads, as the owner's answer has it: "Google Classroom
+post and student notes. MathMaster saves the topic, post, grade settings and notes plan with this lesson. You
+still choose the classes and dates before anything is published."
+
+One test is reworded, because its name said "AI prepared"; its assertions now pin the new words and refuse
+the old. Test names: 1 removed and 1 added in its place.
+
+**One line left.** `ClassroomManagerV2.jsx`, about line 303, still sets the status "AI prepared (the notes'
+title) … and Classroom publishing information." It is not one of the three places, and the test's pattern
+(`AI-prepared|AI-written`) does not match "AI prepared" with a space. Whether it should go too is the
+owner's; told to the lane.
+
+### Q489: leaving a lesson that is not saved asks first
+
+A lesson that passed the import checks and came from no draft is marked `keptNowhere`, in one place. While it
+is, the X, "Back to Creator", a phone's Cancel and Escape ask "This lesson is not saved yet. Leave it?" with
+"Stay" and "Leave without saving". Every save path closes the review, so the mark cannot outlive a save.
+
+**Escape** is the lane's addition: the owner's answer names the button and the X. It loses the lesson the
+same way, so asking is consistent; the owner should know it was added.
+
+| Fault, 529 tests in 41 files, clean 529 of 529 | Result |
+| --- | --- |
+| Q490's old words back in the review | red |
+| Other words in the question | red |
+| The X closes unasked | red |
+| A lesson kept in Incomplete Assignments is asked about too | red |
+| The mark never reaches the review | red |
+| Escape closes unasked when nothing was typed | red; and 2 findings in the walk |
+
+**The walk** (`leaveUnsavedLessonJourneys.mjs`, laptop and phone) on my harness: passes, twice; "Stay" has
+the keyboard and keeps the lesson; "Leave without saving" stores nothing; a lesson kept in Incomplete
+Assignments is left without a question. With the base's program files: 4 findings.
+
+**The workflow:** one step added to `student-teacher-journeys.yml`; it parses, jobs 25 to 25, none lost,
+steps 235 to 236. Row 665's third cut adds a step to the same job, so the two will need a join there.
+
+### Bytes, names normalised, against the firm base
+
+| | Sign-in | Student Home | Teacher Home |
+| --- | --- | --- | --- |
+| Q490 | 0 | 0 | 0 |
+| Q489 on top | 0 | 0 | **+26** |
+
+Budget within baseline.
+
+**Both TAKE.**
+
+**Not checked:** the question at 390 by my own hand (the walk does it); a failed save to Incomplete
+Assignments, which the lane says leaves without a question, as today; a full suite.
 
 ## A standing step from 23 December: workflow files must parse and keep their jobs
 
