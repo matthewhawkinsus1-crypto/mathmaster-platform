@@ -15,6 +15,7 @@ Deliverable: `docs/plans/2026-12-20-solver-on-any-question-design.md` and static
 
 - **4 is cut again (`5b7220896893`):** a join in one ledger file, no line of code or test changed; it goes to audit three. All else, the letter pair too, applies as the same files, ledger 0. Trees: thirteen `644884d9e7ba`, alternative `a1d4e9529b48`, letter pair on main `fe30277d2d3f`, on the thirteen `caeb8de95d3e`.
 - **Near tests green (10:09):** thirteen 4,971 tests in 428 files, letter pair 1,254 in 116, 0 fail, 0 skipped. **Three browser jobs on `df50a21a8c9c`, rig `ea9fbd901`: 3 of 3 pass** (`teacher-case-review`, `teacher-new-view`, `pass3-student-journeys`), no alarm.
+- **Lead's rule, 10:15:** a computed test list goes to `node --test` only through `$S/nodetest.sh` (stops on an empty list or a name that is not a platform or tool test file); near tests: `$S/near-next.sh`; one emulator file: `$S/emu-one.sh`, which now stops the same way. All were tried with bad input. The old scripts are in `$S/retired/` and refuse to run. **To say in the next report to the lead.**
 - **The queue is `$S/ci/chain16.sh`, log `$S/ci/chain16.progress`** (run it again to resume); what runs where is in that folder's README. The letter pair's 38 browser jobs are done (38 of 38, `60a4f37aa616`, old rig).
 
 ## BEFORE THAT: `df50a21a8c9c` (nine merges; 24 Dec, 06:02 UTC): `slice-patches/restack-df50a21a/`
