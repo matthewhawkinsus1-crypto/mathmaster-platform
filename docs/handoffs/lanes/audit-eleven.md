@@ -10,6 +10,8 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 
 | Patch | sha256 | Base | Tree | Verdict |
 | --- | --- | --- | --- | --- |
+| Teacher Home truth, patch 07: the practice test's Student box follows the chosen class (teacher view lane, at `bb403d1f7`) | `3901c89890b974f8137dda6536f08f3f9e0964c1f820ad83dc36c61aedb7af01` | the tree after patch 6, `ee58d45e97f5` | `8f5b86978e85` (matches) | **TAKE when the lane's full suite is clean, with the owner's yes** (Q434 open). 0 bytes. Four faults red. Not reached in a browser with a class chosen (sixty-fifth round) |
+| Teacher Home truth, patch 08: the Class page with no classes (same lane) | `46872d00234e279e2786fe8ab7acf66451485e7a6fb2c9c0f2d5ae06d374df6c` | the tree after patch 7 | `b171a0d3636d` (matches) | **TAKE when the lane's full suite is clean, with the owner's yes** (Q435 open). 0 bytes. Two faults red. One note on its words. Not seen in a browser (sixty-fifth round) |
 | Teacher Home truth, patch 06, second cut (teacher view lane, at `bb403d1f7`); replaces `e1241f7b…` | `10de4d644055319b716d5d03c63af9660206ff6a0a50df47190652bc2d780619` | the tree after patch 5, `c4199a2648b8` | `ee58d45e97f5` (matches) | **TAKE when the lane's full suite on this tree is clean, with the owner's yes.** My change is made: archived, paused and draft lessons are in neither number, each red when put back. First load, normalised: 0 / +7 / +16, as the last cut (sixty-fourth round) |
 | Teacher Home truth, patch 06: To review, "Not finishing enough work" (teacher view lane, at `ab9f3202e`) | `e1241f7b65fb64d3560162f33f5d028da1b0922bfe1f45d0120215a1cb82acf7` | the tree after patch 5, `c4199a2648b8` | `d6793adcc5c4` (matches) | **TAKE WITH CHANGES** (sixty-third round): a student is named for lessons the teacher archived or paused. First load, normalised: 0 / +7 / +16. The lane's full suite: 24,650 passed, 0 failed, 2 skipped |
 | LC-LANDING-4-DEMO-2-TO-9 (Live Challenge lane): demo fixes 2 to 9 in one landing file | `6332084203698181e69ebb1bb8d80880de88fd9cf2f9e53c17ab16b01b46c9e4` | #967's head `bbf6e5a73bca` (main `60a4f37aa616` with LC-DEMO-01) | `76a173d393dd` (matches) | **TAKE** (the lane's full suite on this exact tree: 22,583 tests, 22,581 pass, 0 fail, 2 skipped; first load +16 student Home, +16 teacher Home, normalised, measured by me). Its code and tests are the eight cuts I judged, line for line; only the CI-list test's neighbours differ. LC-DEMO-02's third cut read (sixty-first round). Ledger 0 against #967 and main; both drivers exit 0 (sixty-second round) |
@@ -4206,6 +4208,66 @@ on the last cut; one is running on patches 6, 7 and 8 together, which is not thi
 **Not checked:** the section with a name on a screen (the made-up school names nobody; the lane took finished
 work away by script to see it, and I did not); a full suite; patches 07 and 08, which the lane says have no yes
 from the owner yet and which nobody has asked me to audit.
+
+## Sixty-fifth round, 24 December: Teacher Home truth, patches 07 and 08
+
+Asked by the integrator; the owner's questions on both are open (Q434, Q435, as the integrator says). Lane branch
+at `bb403d1f7`. Each on the one before, after patch 06's second cut:
+
+| Patch | sha256 starts | Tree | Ledger |
+| --- | --- | --- | --- |
+| 07 practice test, Student box | `3901c89890b974f8` | `8f5b86978e85430a875b4c38eebd5e1dcb8543a0` | 0 |
+| 08 Class page, no classes | `46872d00234e279e` | `b171a0d3636dd2bb55200ecf6fe2620b6a1f17d5` | 0 |
+
+Both trees as the lane's README states. Lint 0. No workflow file. Both read whole: 07 changes one screen file, 08
+one. Their tests: 7 of 7.
+
+**First load,** hash names normalised, after 06, 07 and 08: 135,428 / 696,243 / 806,570 each time. **0 bytes**
+for both. Budget within baseline.
+
+### 07
+
+Grading, Tests, "Create a practice test". Before, the Student box listed every student and started on the first
+of them, whatever class was chosen, so a practice test could be made for a student of another class. Now the box
+lists the chosen class's students and starts on one of them; a choice made under another class is not carried
+over; "Choose student…" stays chosen if the teacher chose it; a class with no students offers nobody and makes
+nothing. "All classes" lists everyone, as before.
+
+| Fault put back | Tests |
+| --- | --- |
+| The box lists everyone | red, 3 |
+| A choice from another class is carried over | red |
+| "Choose student…" is not kept | red |
+| The list is everyone while the start is the class's | red, 3 |
+
+In a browser, Classic, Tests & Exams, 1366 by 768, "All classes": the box holds 28 students from three periods
+and "Choose student…", 44px tall, nothing sideways. **With a class chosen I did not reach it**: three tries at
+the path by keyboard failed in my own driver, not in the page.
+
+### 08
+
+A school with no class records drew eight empty cards, "Period 1" to "Period 8". Now it draws a card only for a
+period some student is in, and with none it says: "No classes yet. Rosters, pacing, grades and weekly goals all
+belong to a class. Only an administrator can create one."
+
+| Fault put back | Tests |
+| --- | --- |
+| Eight empty cards back | red, 2 |
+| No sentence | red |
+
+**A note on the words.** The page is given the teacher's own classes. So the same sentence shows for a teacher
+who has no class in a school that has classes, and for a teacher whose classes are all archived. "No classes yet"
+is then not quite true. The new Home uses the same heading there and adds "If you should have a class, reload
+this page. If it is still not here, ask your administrator to give you one."; the class bar has separate words
+for "none of your own". Before this patch those teachers saw eight empty cards, which was worse.
+
+### Verdicts
+
+**07 and 08: each TAKE when the lane's full suite is clean, with the owner's yes.** The lane's suite is running
+on 06, 07 and 08 together, which is 08's tree.
+
+**Not checked:** a full suite; 07 with a class chosen and 08 at all in a browser (the lane gave the empty school
+by script; I did not); the new view's path to the box.
 
 ## A standing step from 23 December: workflow files must parse and keep their jobs
 
