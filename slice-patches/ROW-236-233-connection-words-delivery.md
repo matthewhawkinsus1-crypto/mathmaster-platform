@@ -33,7 +33,7 @@ The code is the audited cut's (`767c84e1`); only the ledger records are new, and
 - Ledger 0, lint 0. 1,466 related tests pass, 0 fail.
 - `secureExamNavigation.mjs`: 659 pass, 0 fail. `connectionLostLine.mjs`: no findings.
 - First load, compressed / written: student Home +20 / +45 bytes, teacher Home +30 / +45, sign-in +4 / 0.
-- Full platform suite: waiting its turn.
+- Full platform suite: row 480's counts, whose tree `f340908c7f6e` holds this patch too: 22,716 tests, 22,714 pass, 0 fail, 2 skipped.
 
 ## Checks on the cuts before
 
