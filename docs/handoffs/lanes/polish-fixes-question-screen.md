@@ -1,5 +1,11 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
+## 24 Dec, 13:22 UTC: the empty-run trap in the shared rig; none of my results came from it
+
+- **From the lanes lead (13:22 UTC, data):** the rig's runner with `--only` and a name that matches no job runs nothing and still exits 0; a name needs its workflow too, such as `student-teacher-journeys/teacher`. Before any browser result run with `--only` is reported, check that the number of jobs that ran is the number asked for, and say it. If an earlier result came from `--only`, check its log and tell the lead only if a run was empty.
+- **Also from the lead:** known chance reds on main alone, until told otherwise: `secureExamNavigation.mjs` "the record keeps the points beside the answers" (about 1 in 10; #961 cures it) and `afterLastMiss.mjs` in pass3-student-screens-2 (seen under load by two lanes). Report either as red with its count; not the patch's, and not clean.
+- **Checked here:** I use my own runner, not `--only`; it refuses a name that matches no job. Finished jobs against jobs reported: 37 of 37 on the ten, 4 on main 96734c77e0d3 plus the four, 8 so far of 10 on main 45f9341d7e24 plus the four. No empty run.
+
 ## 24 Dec, 13:17 UTC: main moved to 8397800f19fe (#988); every held patch still applies unchanged
 
 - **From the lanes lead (13:12 UTC, data):** main is `8397800f19fea62024cdef9401ab31f10c8258f4`, tree `e27e20318380`, merged 13:08:58; its own checks (run 51591620183) had only started, so it is **not known green yet**. Nine app files changed (class reward requests, Test Cycle controls, the still-testing list, Live Challenge, class rewards, the Test Cycle service); the rest is server code, indexes, scripts and ledger records. Runs under way on 45f9341d7e24 stay and are reported as of that main; runs not yet started go once on the new main; no whole suite again only because main moved unless a patch touches one of those files.
