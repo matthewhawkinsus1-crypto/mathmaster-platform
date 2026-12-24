@@ -58,6 +58,7 @@ You may cite a row instead of proving it again, **if your failure is exactly the
 |---|---|
 | `newStudentViewSecureTest.mjs`, `a course Test at 1366: trying every way out is as many integrity events as today` | Seen by the third audit lane, not by me: on `main` `dc8f618d28a3` alone, nothing beside it, two red in three runs, the extra count once on each side. A red at this one check says nothing about a patch: run it again on `main` alone and report both |
 | **On `main` until pull request #961 lands:** `secureExamNavigation.mjs` (the job `pass3-secure-screens`), the step journey, `the record keeps the points beside the answers` | Seen by the student screens lane, not by me: red about 1 run in 10, on `main` `96734c77e0d3` alone as on its own tree, ten runs of each, rig `ea9fbd901`. When a step is complete the answer box takes the cursor, so what is typed next does not reach the step. #961 cures it. If you meet it, run it again once and say which run was red. Source: `polish-student-screens.md` on `claude/lane-polish-student-screens`. Here, on `45f9341d7e24` in Chromium, one run: green |
+| `afterLastMiss.mjs` (the job `pass3-student-screens-2`), `phone factorings: wrong answers are marked ✗`, with nothing between the commas | On `main` `45f9341d7e24` alone, Chromium, rig `ea9fbd901`: red once, green when the job ran again. By reading: the driver looks 400 ms after it presses the button, whatever the page is doing; another job ran beside it. CI is green there |
 
 ## Not the container's fault, but it looks like it
 

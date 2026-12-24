@@ -2,6 +2,31 @@
 
 Branch `claude/lane-safari-firefox-walk`. Base: `main` `5f52032`. Newest first. Findings only. Local build and emulators only, made-up people only.
 
+## 2026-12-24, 13:05 UTC: Firefox: dark colours, large text, a Test to the end, Live Challenge
+
+Playwright's Firefox 155.0 on Linux, Chromium as control. It is not Firefox on a school's device.
+
+**Dark colours and 200% text, both new views,** `main` `96734c77e0d3`, rig `ea9fbd901`, 1366x768, 1024x768, 390x844.
+
+- **No difference that Firefox alone shows.** 136 screens in dark colours and 131 in large text, where 1024 wide becomes the phone's layout; the words are the same on every one, drop-down lists left out.
+- **The look of the math was compared this time:** every formula and answer box is within 3 pixels of Chromium's in width and height. The math font loaded in both.
+- **The accessibility check (axe) finds the same in both:** nothing in dark colours, and in large text one thing, on Mastery, at all three sizes: an area that scrolls cannot be reached by keyboard.
+- **Two flaws, in both browsers:** the last two polish notes.
+
+**A Test taken to the end, on the real server functions and local emulators,** `main` `45f9341d7e24`, CI's own jobs and commands, in a private copy of rig `ea9fbd901` that can run them in Firefox.
+
+| CI job | Chromium | Firefox |
+|---|---|---|
+| `pass3-test-cycle-lifecycle`: a whole Test Cycle, teacher and students, to the end | pass | pass |
+| `pass3-test-cycle-rich-tools`: the tools inside a Test | pass | pass |
+| `pass3-live-challenge-shell`: Live Challenge played whole, a class of 40 included | pass | every game plays through; see below |
+| `pass3-secure-screens` | pass | red; **one matter for secure Tests: with the lanes lead** |
+| `pass3-student-screens-2`, 19 commands | one red, then green | 16 pass; 3 cannot run in Firefox |
+
+- **Live Challenge:** the driver asks for things only Chromium has: freezing a page, slowing its processor, reading its memory. With those left out, all eleven scenes run to the end. What is still red there is the memory check, which had nothing to read, and Firefox's own words for a connection the test itself had cut. So freezing, a slow processor and memory were **not** tested in Firefox.
+- **Not run in Firefox for the same reason:** `afterLastMiss` after its first part, `stepAlgebraFirstOperand`, `newStudentViewBarText`, `secureAccessParity`.
+- **A chance red in Chromium, on `main` alone:** `afterLastMiss.mjs`, "phone factorings: wrong answers are marked", once in two runs. In the table of known results.
+
 ## 2026-12-24, 11:15 UTC: `main` is `45f9341d7e24`; all three patches apply
 
 Unchanged, same sha256 (#954, tool samples): trees `d45ea7ad0874`, with the notice `3dcb8328c62b`; the held certification patch alone `adce8d024bc4`. They touch none of its 218 files. For the two older-iPad patches the ledger check is clean and the 30 tests pass. Nothing else was run on them there, and the first load was not measured again.
@@ -422,3 +447,5 @@ Log: `safari-firefox-walk/rig/proof-requests.jsonl`. Picture: `safari-firefox-wa
 | A lesson on a phone, 390 wide: a short task with a fraction in it | The bottom of the fraction touches the "Vocabulary" button under it. Seen in Chromium and Firefox 155, on `df50a21a8c9c`. Picture: `pictures/phone-fraction-touches-button.png` | no | student | not looked up | the lesson with "Write 6/8 in lowest terms", Classwork Q1 |
 | New student view, Assignments, open one, at 1024x768 | In the Sections table "Classwork" breaks in the middle of the word, "Classwo / rk", and "Warm-Up" takes two lines. Whole at 1366. Seen in Chromium and Firefox 155 on `96734c77e0d3`. Picture: `pictures/new-student-view-classwork-broken.png` | yes | student, visitor; not students today, the view is off | `src/components/student/next/studentNextScreens.css:80` lets a title break anywhere; read, not proved | Systems of Equations — Lesson 3, student Oakley Garza |
 | Classic teacher view on a phone, 390x844: Library, Assign to class, Save Dates on a lesson the app cannot open | Two messages fill the top of the screen and lie over the menu, so no other screen can be opened until they go, about 10 seconds, or are closed one by one. Both have a close button. Chromium and Firefox 155, `96734c77e0d3`. Picture: `pictures/phone-messages-over-menu.png` | no | teacher | the message stack, `src/ui/Toast.jsx`; the same stack as the first note | main's made-up school, Quadratics — Lesson 1 |
+| New teacher view on a phone, 390x844: open a screen with Find (Ctrl K, "Readiness") rather than by its tab | The row of tabs stays at its start, so the tab you are on is out of sight to the right and no tab looks chosen. At ordinary text size. Chromium and Firefox 155, `45f9341d7e24`. Picture: `pictures/phone-no-tab-marked.png` | no | teacher, visitor | `src/components/teacher/next/TeacherTopBar.jsx:85`; nothing in that file scrolls the row | main's made-up school |
+| New teacher view on a phone, 390x844, with the browser's text at 200%: Plan, Assignments and Library; Families, Failure notices; Setup, Schedule | The search boxes, the class list and the course-level lists run off the right edge and are cut there; the page does not scroll sideways to show the rest. Chromium and Firefox 155, `96734c77e0d3`. Picture: `pictures/phone-large-text-boxes-cut.png` | no | teacher | not looked up | main's made-up school |
