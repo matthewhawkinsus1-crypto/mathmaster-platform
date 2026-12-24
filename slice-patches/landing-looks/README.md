@@ -36,6 +36,8 @@ Thirteen fixes of the teacher data lane, joined in one patch, one commit. Client
 | `TEST-CHECKS-FOLD` | `a0b95c2dde23` | 147 | group 4 |
 | `SECURE-EXAMS-BUTTONS` | `c61bec35c6c4` | 150 | group 4, line 68 |
 
+**Row 150: the owner's page names `7dee2ee6295e`, and this set carries `c61bec35c6c4`.** The boxes, the buttons, the red and the gap are the same. Between the two cuts main got #944, by which Submit asks "are you sure?" first. The later cut keeps that question, on main's own line, and says so in its note. So the page's "It still does not ask" is no longer true, through main and not through this patch.
+
 ## What was joined
 
 Every other added or removed line of code and test is a line of the audited patches, compared line by line.
@@ -57,6 +59,10 @@ Every other added or removed line of code and test is a line of the audited patc
 
 The lines, each with `:not([class*='tw-'])` after `button`, `select` and `input[type='number']`. **Tried** in scratch, in a bare page with only the app's own style sheets, in Chromium with no network: the colours of the last two columns are read from it. The first column is read from the code. The app itself was not opened for this. The classic view is right without the lines.
 
+**The check that would go red on it:** `teacherNextButtonsJourneys.mjs`, beside this page. It goes to `tests/browser/teacherWorkflow/` with the three lines. In both views, at 1366 by 768 and 390 by 844: the chosen tab of TEKS & Mastery stands out and the difference moves with the choice; Submit on Tests has the product's danger colour in its words and border, and "+5 min" does not. It is to be run on main, on this set, and on this set with the three lines.
+
+**This set is marked "not before those three lines are mended"** (lanes lead, 24 December).
+
 ## Checks
 
 | Check | Result |
@@ -67,6 +73,7 @@ The lines, each with `:not([class*='tw-'])` after `button`, `select` and `input[
 | Lint of the changed files | 0 errors |
 | Platform suite, tools, plain checks, 38 emulator suites, first load | waiting for the running browser list |
 | Browser jobs for these screens | not started |
+| `teacherNextButtonsJourneys.mjs`, beside this page | written, **not run yet**: next after the running browser list |
 
 ## What it meets
 

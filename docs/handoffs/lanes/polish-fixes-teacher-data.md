@@ -2,6 +2,21 @@
 
 Newest first.
 
+## 2026-12-24, 01:20 UTC: the set keeps rows 372, 379 and 150; row 97's patch goes by itself
+
+**Ruling, lanes lead, about 01:03 UTC, in full:** "I read the yes myself: owner-decisions.md (now line 561) "Yes to polish 1-5 and 7-9", and the page at b6f692150 lines 30, 44, 65, 68. Rows 372, 379 and 150 STAY IN the set; my condition is met. Note on your page that the page names row 150 as 7dee2ee6295e and you carry c61bec35c6c4, and what differs. 01-SCREEN-LOOKS 2fa89781c472, tree a4fffaa0add9: to audit three now, with the three joins. teacherNext.css lines 439 to 441: do not touch it; it goes on my board for the integrator in your words, with your proposed change, and the set is marked "not before those three lines are mended" (new teacher view only; classic view right). Add to the set's README a browser check that would go red on it: the chosen TEKS and Mastery tab and the Tests Submit colour in the new teacher view. RESPONSE-HISTORY-TIMES 991bfbd534cf: yes, by itself, after the set; tree and its own tests on 498674247c56, and say which audit's take stands on the cut you hold."
+
+- **Row 150:** the same look in both cuts. The later one keeps main's "are you sure?" from #944; the note's sentence changed with it. Written in the set's README.
+- **The browser check is written, not run:** `slice-patches/landing-looks/teacherNextButtonsJourneys.mjs`. It runs first after the browser list, on main, on the set, and on the set with the three lines in scratch.
+- **`RESPONSE-HISTORY-TIMES` `991bfbd534cf`** (row 97 in part), the same bytes since 22 December:
+
+| | Tree | Ledger | Its test and every platform test that names its screen |
+| --- | --- | --- | --- |
+| On `498674247c56` alone | `b8a041a11471` | 0 | 131 of 131 |
+| After the landing set | `bf2f4c10dfc3` | 0 | 131 of 131 |
+
+  Two audits stand on this exact cut. **Audit nine: TAKE,** on its own page (`docs/handoffs/lanes/audit-nine.md`, the row with this hash). **Audit one: TAKE, and CONFIRMED** after the two test lines it had asked for; that is on the lanes lead's page (`docs/handoffs/lanes-lead.md`, "Seven teacher-data patches"), as audit one keeps no page of its own that audit nine could find. Its full suite on this main is not run; the last one with it, joined, was clean on `c9734b4b6bbe` (22,293 run, 0 fail).
+
 ## 2026-12-24, 01:10 UTC: every patch tried on main `498674247c56`
 
 **Order, lanes lead, marked 00:55 UTC, to every lane, in short:** try every patch on main `498674247c56` and write the result here; drop what is now on main; cut again once what no longer applies, and send it to its audit; stop nothing that is running; what has not started runs once on this main, with, of the browser jobs, only those that hold a patch's own checks or open a screen it changes, and any of the new ones (`student-teacher-journeys/teacher-new-view`, `supportReportPrintJourneys`, `createAndAssignWordsJourneys`, `classroomStepsJourneys`, `fullStudentRecordJourneys`, `calculatorKeypadJourneys`) that opens such a screen; CI on the pull request is the last word for the rest; no READY on a tree whose suite did not run on the exact cut. Main's own CI on it (run 51477178190) had not finished.
