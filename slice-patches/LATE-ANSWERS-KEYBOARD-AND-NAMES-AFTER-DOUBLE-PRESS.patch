@@ -221,10 +221,10 @@ index c6b62f10a3..3dea65d6ae 100644
      const after = await button.count() ? await button.boundingBox() : { x: -1, y: -1 };
 diff --git a/tests/browser/teacherWorkflow/lateAnswersKeyboard.mjs b/tests/browser/teacherWorkflow/lateAnswersKeyboard.mjs
 new file mode 100644
-index 0000000000..c01ca4bc09
+index 0000000000..ef1e6cab30
 --- /dev/null
 +++ b/tests/browser/teacherWorkflow/lateAnswersKeyboard.mjs
-@@ -0,0 +1,144 @@
+@@ -0,0 +1,150 @@
 +// THE LATE ANSWERS LIST BY KEYBOARD AND BY EAR (WCAG 2.4.3, 2.4.6, 4.1.2), in the real app, with real keys.
 +//
 +//   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &
@@ -291,6 +291,11 @@ index 0000000000..c01ca4bc09
 +        seen: box.top >= 0 && box.bottom <= window.innerHeight && ring.outlineStyle !== 'none' && parseFloat(ring.outlineWidth) >= 1,
 +      };
 +    });
++    // Until so many rows are left. When they never are, that is a finding, and the walk goes on.
++    const leaves = async (count) => {
++      const left = await page.waitForFunction((n) => document.querySelectorAll('section[aria-labelledby="late-answers-title"] li strong').length === n, count, { timeout: 5_000 }).then(() => true, () => false);
++      expect(`${where}, the decision`, left, `${(await rows()).length} rows are left, not ${count}`);
++    };
 +    const brief = (now) => `${now.on} "${now.words.slice(0, 60)}"`;
 +
 +    // NAMES. Each its own, its own words first (2.5.3), with the student's name in it.
@@ -307,7 +312,7 @@ index 0000000000..c01ca4bc09
 +    expect(`${where}, while it saves`, now.words === 'Saving…', `the keyboard is not on the button pressed (${brief(now)})`);
 +    // A second press while it saves asks for nothing more.
 +    await page.keyboard.press('Enter');
-+    await page.waitForFunction((n) => document.querySelectorAll('section[aria-labelledby="late-answers-title"] li strong').length === n, 4, { timeout: 15_000 });
++    await leaves(4);
 +    await page.waitForTimeout(400);
 +    now = await keyboard();
 +    expect(`${where}, counted`, now.on === 'li' && now.words.startsWith(before[2]), `the keyboard is not on the row that took its place (${brief(now)}; it was "${before[2]}")`);
@@ -341,22 +346,23 @@ index 0000000000..c01ca4bc09
 +    await page.waitForTimeout(250);
 +    now = await keyboard();
 +    expect(`${where}, not counted, while it saves`, now.words === 'Saving…', `the keyboard is not on the button pressed (${brief(now)})`);
-+    await page.waitForFunction((n) => document.querySelectorAll('section[aria-labelledby="late-answers-title"] li strong').length === n, 3, { timeout: 15_000 });
++    await leaves(3);
 +    await page.waitForTimeout(400);
 +    now = await keyboard();
 +    expect(`${where}, not counted`, now.on === 'li' && now.words.startsWith(four[2]), `the keyboard is not on the last row left (${brief(now)})`);
 +
 +    // WITH A MOUSE nothing new is drawn: no ring round the row.
 +    await buttons(/^Count them$/).first().click();
-+    await page.waitForFunction((n) => document.querySelectorAll('section[aria-labelledby="late-answers-title"] li strong').length === n, 2, { timeout: 15_000 });
++    await leaves(2);
 +    await page.waitForTimeout(400);
 +    expect(`${where}, by mouse`, await page.evaluate(() => getComputedStyle(document.activeElement).outlineStyle) === 'none', 'a ring is drawn after a click');
 +
 +    // THE REST, then the title.
 +    for (let left = 2; left > 0; left -= 1) {
++      if (!await buttons(/^Count them$/).count()) break;
 +      await buttons(/^Count them$/).first().focus();
 +      await page.keyboard.press('Enter');
-+      await page.waitForFunction((n) => document.querySelectorAll('section[aria-labelledby="late-answers-title"] li strong').length === n, left - 1, { timeout: 15_000 });
++      await leaves(left - 1);
 +      await page.waitForTimeout(300);
 +    }
 +    now = await keyboard();

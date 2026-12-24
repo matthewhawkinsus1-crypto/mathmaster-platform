@@ -1994,11 +1994,15 @@ Asked for by the lanes lead, 06:22 UTC. Findings only, no patch. Main `df50a21a8
 
 # Part 40: P62 and P63, a held patch on top of the late answers fix (24 December, 12:44 UTC)
 
-Asked for by the lanes lead, 12:28 UTC. **UNDER TEST, not ready.** `slice-patches/LATE-ANSWERS-KEYBOARD-AND-NAMES-AFTER-DOUBLE-PRESS.patch`, sha256 `9b470953bfe5`, on `LATE-ANSWERS-DOUBLE-PRESS` (tree `546d0e542c8b`) on main `45f9341d7e24`: tree `401f45469eed`. Its ledger is right when the double press fix is already on main; to land both as one, the records must be cut again. Server functions touched: none.
+Asked for by the lanes lead, 12:28 UTC. **HELD; its checks pass (13:11 UTC); audit three has not read it yet.** `slice-patches/LATE-ANSWERS-KEYBOARD-AND-NAMES-AFTER-DOUBLE-PRESS.patch`, sha256 `633e6ffa8271` (`9b470953bfe5` is void), on `LATE-ANSWERS-DOUBLE-PRESS` (tree `546d0e542c8b`) on main `45f9341d7e24`: tree `54c4f2690d5a`. Its ledger is right when the double press fix is already on main; to land both as one, the records must be cut again. Server functions touched: none.
 
 - **By keyboard:** the button pressed keeps the keyboard while it says "Saving…". Then the keyboard is on the row that took the place of the one decided, or on the title when none is left. It is on the row and not on its "Count them", where one more Enter would decide for the next student.
 - **By ear:** each button is named with the student and the lesson after its own words, and "Cancel" and "Yes, do not count" are read with "This cannot be undone here."
-- **What is drawn:** no word changes. With the keyboard, a ring round the next row after a decision, the browser's own; today there is no ring at all then. With a mouse, nothing new.
+- **What is drawn:** no word changes. With the keyboard, a ring round the next row after a decision, the browser's own; today there is no ring at all then. With a mouse, nothing new. **A question for the owner:** is that ring all right? [Before and after](review-accessibility/late-answers/keyboard-before-and-after.jpg) ("today" is with the double press fix; main shows no ring either).
+- **Its own browser check,** `lateAnswersKeyboard.mjs`, real keys and one mouse click, both teacher views, 1366 and 390: **72 of 72. On main's own panel 60 of the 72 fail.** The double press check still passes, 288 of 288. Rig `ea9fbd901`, no alarm. CI does not run either file yet.
+- **A platform test CI does run,** `lateAnswersKeyboard.test.mjs`, 5 tests; six breaks each turn it red. It found one fault in this lane's own first form: the keyboard's new place depended on two updates being drawn together.
+- **Also:** 1,303 related platform tests, lint and the colour audit pass. First load by content 0, 0, 0 bytes. `teacher-new-view` and `browser-accessibility-new-teacher-view` pass. These ran on tree `401f45469eed`; since then only the browser check file changed. The whole platform suite and the server run were not done.
+- **Two files of the double press fix change with it:** its platform test gets a stand-in for the page, and its browser check finds the buttons by their first words, as their names are longer now.
 
 # Comparison, all parts
 
