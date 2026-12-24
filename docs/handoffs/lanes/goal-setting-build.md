@@ -41,6 +41,20 @@ January restack to settle, with the lanes lead's word. Everything else is raised
 | New teacher view, Goals page. Needs goals on | The button says "Back to TEKS & Mastery"; the tab says "Mastery" | no | teacher | this lane's, E3 (`GoalEvidencePage.jsx:211`) | harness school |
 | My goal panel, first card. Needs goals on | "Set a goal" and "Not now" look the same, so the main action does not stand out; its buttons also use the browser's font | no | student, visitor | this lane's, E2 (`MyGoalPanel.jsx:196`) | harness school |
 
+## 2026-12-24 09:43 UTC: every patch tried on the new main `96734c77e0d3` (tree `445bad634391`, not green yet when tried)
+
+| Row | sha256 | Applies unchanged | Tree on `96734c77e0d3` | Ledger, ledger test and own tests |
+|---|---|---|---|---|
+| 437 | `55ed974b8c05` | yes | `44b52426280ff3da2c738cca7b4098dffc1ef41f` | exit 0; 18 of 18 |
+| 417, on 437 | `cc3e8a2cb0be` | yes | `b9023a341cb2bef4e8faa492f23c07d947da10eb` | exit 0; 21 of 21 |
+| 26 | `ed6e7f6f8482` | yes | `1d52458d83f71d377ec23617a194fd89fd93df22` | exit 0; 31 of 31 |
+| "0 of 4" follow-up, alone | `679743dd0540` | yes | `32fb7c7f83f80de59d856d34de90eafd076bbdab` | exit 0; 20 of 20 |
+| 437 + 417 + follow-up | the same three | yes | `d3ed800946d87858f01a549abd0a8829c57a0870` | exit 0; 27 of 27 |
+
+- No patch here touches a file #928 changed.
+- Row 26 does not apply after 437 or after the follow-up: the clash is in the ledger's records only. Its code applies.
+- The evidence patches stay frozen for the January restack; E1 to E3 and the two small-numbers patches need a new cut then, as they already did.
+
 ## 2026-12-24 09:37 UTC: the "0 of 4" follow-up has run in full; HELD for the owner's yes
 
 - **Patch:** `slice-patches/given-week/TEACHER-SEES-NO-COUNT-FOR-A-STUDENT-NOT-COUNTED`, sha256 `679743dd05403eac3d4eeef7d62699c672b4f71184ecdc935714d8f46b124dec`, alone on main `df50a21a8c9c`, tree `39de20d5244a9cbeeeb1f4dcd77ec6d92bd3a9db`.
