@@ -138,6 +138,18 @@ The rule enforced: equivalent radical forms are graded alike. A held draft on A1
 
 ## Latest, newest first
 
+### 24 December, first load by content on `60a4f37aa616`: nothing added
+
+Main `60a4f37aa616` against the same with all ten patches and the join, tree `47751a763eb4`. Both built with one fixed commit and build time, file names held still (`first-load-measure/compare.mjs`).
+
+| Page | Gzip, names held still | Files whose content changed |
+| --- | --- | --- |
+| Sign-in | 135,445 to 135,445 (0) | none |
+| Student home | 696,368 to 696,259 (109 fewer) | `answerEquivalence`, `answerUtils`, `graphing`, `simplifiedPolynomialForm` |
+| Teacher home | 807,343 to 807,234 (109 fewer) | the same four |
+
+`check-first-load-budget.mjs` exit 0 on both. The baseline is untouched. A first pair of builds, without the fixed commit and time, showed sign-in 4 bytes more; the only files that differed there were the build stamp and one that names it, so that pair is not used.
+
 ### 24 December, 04:17 UTC: every check with no browser is green on `60a4f37aa616`
 
 The exact cut: `60a4f37aa616` with all ten patches and the join A1-TO-B6, tree `47751a763eb4`. `git ls-remote` still gives that main at 04:15.
