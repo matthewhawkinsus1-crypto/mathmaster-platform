@@ -40,6 +40,23 @@ January restack to settle, with the lanes lead's word. Everything else is raised
 | New teacher view, Goals page. Needs goals on | The button says "Back to TEKS & Mastery"; the tab says "Mastery" | no | teacher | this lane's, E3 (`GoalEvidencePage.jsx:211`) | harness school |
 | My goal panel, first card. Needs goals on | "Set a goal" and "Not now" look the same, so the main action does not stand out; its buttons also use the browser's font | no | student, visitor | this lane's, E2 (`MyGoalPanel.jsx:196`) | harness school |
 
+## 2026-12-24 00:50 UTC: row 437 is now this lane's one delivery; the last checks run on it alone
+
+The lanes lead's rulings on the section below: row 437 lands by itself; the order of 437 and 196 is the integrator's to say, and 437 is not cut on top of 196 unless told; rows 444 and 507 go to the integrator and the owner; row 417 goes to audit two.
+
+- **Queue changed.** Browser part two goes on as it was (six joined, main `5083a3cd6aac`, tree `dedb059ef303`). When it ends, three builds are made with names held still (main, the six, 437 alone), and then the 61 commands of `full-platform-suite.yml` run on **437 alone**: main `5083a3cd6aac`, tree `0b648bfd6ead`. The browser jobs that the build comparison names run on 437 alone after that. The planned 61 on the six joined will not run.
+- **Row 417, WEEKLY-PATH-NO-EMPTY-CHOICE `838bdd7160d9`:** sent to audit two.
+
+**What a person sees, for the owner's yes.**
+
+| Patch | Before | After |
+| --- | --- | --- |
+| 417, NO-EMPTY-CHOICE | Teacher: Weekly Path offers "You select every session", but no screen lets them pick, so MathMaster goes on choosing and nothing says so. Student: no change | Teacher: that choice is gone. A class already saved with it still shows it, with "You cannot pick the sessions here yet. For now, MathMaster picks them for this class." Student: no change |
+| 26, PRACTICE-EXISTS | Student (Grades 6 to 8, 12 personal finance skills): a graded week can hold a session that will not start, and a perfect student is held to 80. Teacher: nothing says so | Student: a new week holds only skills with practice. Teacher: a skill they assigned or recommended is left out too, and Weekly Path says so: "Left out of the week: Personal budgets (7.13B). You assigned or recommended this skill, but it has no practice yet. It comes back when practice is added." |
+
+- **To know about PRACTICE-EXISTS:** weeks already set do not change and nothing is regraded. It adds 45 bytes to the student first load and 80 to the teacher's (measured on main `e9327740ce0d`). In made-up weeks, a student who practised 36 or more skills in 17 days got a week too short to start more often than today (17 of the 288 weeks against 6, at 40 skills).
+- **Row 417 stays true beside row 436:** its sentence holds only while a student's app does not read "who selects". Row 436's patch passes on the number of sessions and the first day of the week and nothing else (`weekShapeByClass.js`, read).
+
 ## 2026-12-24 00:48 UTC: the owner's yes of Q347, matched to the six patches
 
 **Row 437 is carried by WEEKLY-PATH-SETTINGS-STAY-WITH-THEIR-CLASS, and it is the only one of my six in the Q347 yes.** It shows what the page says and no new words. Three others already have a yes (Q302) and are in open pull request #964. Two have no yes to merge.
