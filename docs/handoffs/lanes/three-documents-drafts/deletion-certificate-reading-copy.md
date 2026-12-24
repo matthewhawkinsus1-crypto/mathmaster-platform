@@ -2,7 +2,7 @@
 
 **This is a draft for the owner. It is not legal advice, and nobody who wrote it is a lawyer.** Nothing here is approved, sent or merged, and the deletion tools were not run. The patch is `slice-patches/DOC-DELETION-CERTIFICATE.patch`.
 
-- **Today's words:** no certificate page exists on `main` (`df50a21a8c9c`), `claude/lane-public-pages` (`6ecf4c27c289`) or `claude/district-platform-phase2` (`3721b7f24ae0`). What exists is the text the two tools print: `scripts/lib/districtPurge.mjs:192-236` and `scripts/lib/districtAccountPurge.mjs:254-290`, both on `main`. The integrator's branch holds an older copy of both tools, so `main` is what was read.
+- **Today's words:** no certificate page exists on `main` (`df50a21a8c9c`), `claude/lane-public-pages` (`6ecf4c27c289`) or `claude/district-platform-phase2` (`3721b7f24ae0`). What exists is the text the two tools print: `scripts/lib/districtPurge.mjs:192-228` and `scripts/lib/districtAccountPurge.mjs:255-286`, both on `main`. The integrator's branch holds an older copy of both tools, so `main` is what was read.
 - **So this is a new page,** and every sentence of it is marked **[NEW]**. Part 3 shows the tools' printed sentence beside each new one.
 - **What the tool prints was not changed.** That is code, and it is the integrator's (question D2).
 
@@ -96,13 +96,13 @@ Signed: ________   Date: ________
 | A7 | `tests/platform/districtPurge.test.mjs:177` (`:187`, `:202`); `tests/integration/districtExportPurge/districtExportPurge.test.mjs:80` (`:180-183`) | `kept` |
 | A8 | `tests/platform/districtPurge.test.mjs:206`, `:456`, `:322`; `tests/platform/districtExport.test.mjs:232` | `export.ownership`: `stamped` is the label; `assumed-single-district` is the only district |
 | A9 | `tests/platform/districtPurge.test.mjs:177` (`:190`), `:330` | No blank |
-| B1 | `tests/platform/districtAccountPurge.test.mjs:397` (`:403`) | `startedAt`, `completedAt`, `operator` of `account-deletion-certificate.json` |
+| B1 | `tests/platform/districtAccountPurge.test.mjs:397` (`:404`) | `startedAt`, `completedAt`, `operator` of `account-deletion-certificate.json` |
 | B2 | `tests/platform/districtAccountPurge.test.mjs:367`, `:246`, `:283`, `:348`; `tests/integration/districtExportPurge/accountsPurge.test.mjs:111` (`:195-201`) | `deleted.studentAccounts`, `deleted.teacherAccounts`, `deleted.files` |
 | B3 | `tests/platform/districtAccountPurge.test.mjs:427`; `tests/integration/districtExportPurge/accountsPurge.test.mjs:111` (`:201`) | `complete` must be `true` and `remaining` empty |
-| B4 | `tests/platform/districtAccountPurge.test.mjs:397` (`:408-411`, `:419`), `:313`; `tests/integration/districtExportPurge/accountsPurge.test.mjs:111` (`:202`) | The number of entries in `notDeleted.unproven` |
+| B4 | `tests/platform/districtAccountPurge.test.mjs:397` (`:409-412`, `:420`), `:313`; `tests/integration/districtExportPurge/accountsPurge.test.mjs:111` (`:202`) | The number of entries in `notDeleted.unproven` |
 | B5 | `tests/platform/districtAccountPurge.test.mjs:246` | No blank |
 | C1 | `tests/platform/districtPurge.test.mjs:177` (`:207`, `:215`); the list is `scripts/lib/districtExport.mjs:107-113` | No blank |
-| C2 | `tests/platform/districtAccountPurge.test.mjs:348` (`:361`), `:367` | No blank |
+| C2 | `tests/platform/districtAccountPurge.test.mjs:348` (`:364`), `:367` | No blank |
 | C3 | This line limits the others; it claims nothing done. | No blank |
 | X1 | `tests/platform/districtPurge.test.mjs:431` (`:449-453`); `tests/platform/districtAccountPurge.test.mjs:427` | Records: the sum of `remaining` in the first file; accounts and files: `remaining` in the second |
 | X2 | `tests/integration/districtExportPurge/districtExportPurge.test.mjs:241` (`:283`, `:291`, `:296`) | `notDeletedChangedSinceExport` |
@@ -112,7 +112,7 @@ Signed: ________   Date: ________
 
 ## Part 3. What the tool prints today, beside the new words
 
-The printed words are from `scripts/lib/districtPurge.mjs:192-236` (lines A, C and X) and `scripts/lib/districtAccountPurge.mjs:92-102` and `:254-290` (lines B and C2).
+The printed words are from `scripts/lib/districtPurge.mjs:192-228` (lines A, C and X) and `scripts/lib/districtAccountPurge.mjs:96-101` and `:255-286` (lines B and C2).
 
 | Line | What the tool prints today | New words | Why |
 | --- | --- | --- | --- |
@@ -153,7 +153,7 @@ The printed words are from `scripts/lib/districtPurge.mjs:192-236` (lines A, C a
 
 | What | Why | Test |
 | --- | --- | --- |
-| The district's account record and policy settings | They record that the district existed and ended, and stop its id being used again (`scripts/lib/districtPurge.mjs:28-33`) | `tests/platform/districtPurge.test.mjs:177`, `:330`; `tests/integration/districtExportPurge/districtExportPurge.test.mjs:80` |
+| The district's account record and policy settings | They record that the district existed and ended, and stop its id being used again (`scripts/lib/districtPurge.mjs:32-36`) | `tests/platform/districtPurge.test.mjs:177`, `:330`; `tests/integration/districtExportPurge/districtExportPurge.test.mjs:80` |
 | Every record of the platform's shared collections | They belong to no district | `tests/platform/districtPurge.test.mjs:177`, `:330`; `tests/integration/districtExportPurge/districtExportPurge.test.mjs:80`, `:198` |
 | Every record of another district | Not this district's | `tests/platform/districtPurge.test.mjs:322`, `:456`; `tests/integration/districtExportPurge/districtExportPurge.test.mjs:80` |
 | A record changed after the copy was made | So no change is lost | `tests/integration/districtExportPurge/districtExportPurge.test.mjs:241` |
@@ -169,7 +169,7 @@ The printed words are from `scripts/lib/districtPurge.mjs:192-236` (lines A, C a
 - **Backups, server logs, and copies at Google** after a file or record is deleted.
 - **The copy itself.** Nothing deletes the operator's own copy of the district's records.
 - **How long a sign-in that was already open keeps working** after its account is deleted.
-- **Lesson PDFs uploaded for "Create from my lesson"** (off for every district). They are in another folder, so line C2 applies. The daily clean-up finds a file through its database record (`functions/lib/lessonImportStore.js:101-130`), and deleting the district's records removes that record first, so the file would stay. See question D5.
+- **Lesson PDFs uploaded for "Create from my lesson"** (off for every district). They are in another folder, so line C2 applies. The daily clean-up finds a file through its database record (`functions/lib/lessonImportStore.js:110-130`), and deleting the district's records removes that record first, so the file would stay. See question D5.
 - **Start times after a cut-off run, and the list by kind in an incomplete deletion** (F3 and F5).
 
 ## Part 5. Deleting one student is a different tool

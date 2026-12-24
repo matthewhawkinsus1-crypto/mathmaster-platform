@@ -1,6 +1,6 @@
 diff --git a/docs/commercial/deletion-certificate-DRAFT.md b/docs/commercial/deletion-certificate-DRAFT.md
 new file mode 100644
-index 0000000000000000000000000000000000000000..1e8f9a99bd56d2c22c25f9ad669416b01247830f
+index 0000000000000000000000000000000000000000..af4f3b462e9e159b886acea14f91c7667d9c01c6
 --- /dev/null
 +++ b/docs/commercial/deletion-certificate-DRAFT.md
 @@ -0,0 +1,81 @@
@@ -74,13 +74,13 @@ index 0000000000000000000000000000000000000000..1e8f9a99bd56d2c22c25f9ad669416b0
 +| A7 | `tests/platform/districtPurge.test.mjs:177` (`:187`, `:202`); `tests/integration/districtExportPurge/districtExportPurge.test.mjs:80` (`:180-183`) | `kept` |
 +| A8 | `tests/platform/districtPurge.test.mjs:206`, `:456`, `:322`; `tests/platform/districtExport.test.mjs:232` | `export.ownership`: `stamped` is the label; `assumed-single-district` is the only district |
 +| A9 | `tests/platform/districtPurge.test.mjs:177` (`:190`), `:330` | No blank |
-+| B1 | `tests/platform/districtAccountPurge.test.mjs:397` (`:403`) | `startedAt`, `completedAt`, `operator` of `account-deletion-certificate.json` |
++| B1 | `tests/platform/districtAccountPurge.test.mjs:397` (`:404`) | `startedAt`, `completedAt`, `operator` of `account-deletion-certificate.json` |
 +| B2 | `tests/platform/districtAccountPurge.test.mjs:367`, `:246`, `:283`, `:348`; `tests/integration/districtExportPurge/accountsPurge.test.mjs:111` (`:195-201`) | `deleted.studentAccounts`, `deleted.teacherAccounts`, `deleted.files` |
 +| B3 | `tests/platform/districtAccountPurge.test.mjs:427`; `tests/integration/districtExportPurge/accountsPurge.test.mjs:111` (`:201`) | `complete` must be `true` and `remaining` empty |
-+| B4 | `tests/platform/districtAccountPurge.test.mjs:397` (`:408-411`, `:419`), `:313`; `tests/integration/districtExportPurge/accountsPurge.test.mjs:111` (`:202`) | The number of entries in `notDeleted.unproven` |
++| B4 | `tests/platform/districtAccountPurge.test.mjs:397` (`:409-412`, `:420`), `:313`; `tests/integration/districtExportPurge/accountsPurge.test.mjs:111` (`:202`) | The number of entries in `notDeleted.unproven` |
 +| B5 | `tests/platform/districtAccountPurge.test.mjs:246` | No blank |
 +| C1 | `tests/platform/districtPurge.test.mjs:177` (`:207`, `:215`); the list is `scripts/lib/districtExport.mjs:107-113` | No blank |
-+| C2 | `tests/platform/districtAccountPurge.test.mjs:348` (`:361`), `:367` | No blank |
++| C2 | `tests/platform/districtAccountPurge.test.mjs:348` (`:364`), `:367` | No blank |
 +| C3 | This line limits the others; it claims nothing done. | No blank |
 +| X1 | `tests/platform/districtPurge.test.mjs:431` (`:449-453`); `tests/platform/districtAccountPurge.test.mjs:427` | Records: the sum of `remaining` in the first file; accounts and files: `remaining` in the second |
 +| X2 | `tests/integration/districtExportPurge/districtExportPurge.test.mjs:241` (`:283`, `:291`, `:296`) | `notDeletedChangedSinceExport` |
