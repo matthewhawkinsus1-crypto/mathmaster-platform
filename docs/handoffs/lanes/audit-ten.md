@@ -127,6 +127,7 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | PLANE-SPACE-1-SWITCH `ac8ac5406d41…`, grading half | **TAKE**, switch off. Nothing owed. |
 | TOOL-SAMPLE-NEVER-GRADED, final cut `ffb0148502af`, patch `ba00b6810b10…` | **TAKE**, switch off; full run clean. The gap I asked for is closed |
 | TOOL-FEEDBACK-SAYS-WHAT-IS-TRUE `2e0be22b9f93…` | **TAKE**; owner's yes, students see it. Full run clean |
+| BLANK-SUBMIT-SPENDS-NO-TRY, cut again on main `425eed29f0d1…`, alone | **TAKE**. Replaces `c4c01f4a84a8…`; the fixture is inside it. The lane's full run is clean. It and #958 clash in three app files: that join needs its own check. Owner's yes, students see it |
 | BLANK-SUBMIT-SPENDS-NO-TRY, recut `c4c01f4a84a8…`, on GEOMETRY-A and TOOL-FEEDBACK | **TAKE**. All three tests I asked for are in. Final: my full run is clean (22,139 tests, 22,137 pass, 0 fail, 2 skipped). TEST-REGRADE-BLANK-FIXTURE must land with it. Owner's yes, students see it |
 | BLANK-ATTEMPTS-COUNT `0a49a322739b…`, TEST-BLANK-IS-UNANSWERED `7de843fded3c…`, cut again | **TAKE**, final, after the one above; both were in my clean full run |
 | IMPORT-KEEPS-EVERY-NUMBER | Not cut yet |
@@ -527,6 +528,17 @@ On main, a `solveLiteral` question that comes in through the import has no key a
 - **Planted faults:** 10. 8 red. 2 green: a key with two equals signs cut short, and `solveForLatex` dropped.
 - **Gates here:** ledger 0, lint 0, build 0, first load within its limit, 34 of 34, and its count tool's emulator test 2 of 2. **Not run by me:** the full platform suite; the lane's is clean. I read the count tool; it only reads. Audit four has it.
 - **Raised, not owed. This grader compares writing, not algebra, and always has.** With the key A/l, `w = A/l` and `A ÷ l` are wrong. With the key 5/9*(F-32), `5(F-32)/9` and even `5/9(F-32)` are wrong. Until now nobody met this, because every answer was wrong. Once it lands they will. Two small helps in this patch: keep the author's own `w = A/l` as a second accepted form beside `A/l`, and take the letter off when the author writes `A/l = w`.
+
+## BLANK-SUBMIT-SPENDS-NO-TRY, cut again on main (sha256 `425eed29f0d1…`, base `498674247`, tree `90f3fd4f1096`): TAKE
+
+- **What changed since the cut I took:** no line of app or server code, except that the Geometry tool's rule is out because that tool is not on main. One test name goes with it, and the one-line fixture is in.
+- **On today's main** (`60a4f37aa`): merges with no conflict, tree `6c4353a9bfcd`. Everything below except the sweep ran there. Ledger 0, lint 0, build 0. The one workflow file changed keeps all 10 jobs.
+- **My sweep, on its own base:** 227 questions from the repository's lesson files, 3,327 answers, through the real ingestion code before and after. Empty answers are now refused with no try and no grade. No answer with anything in it changed: 0, text, a ticked box, one box of several, the key, a 20,000-digit number, malformed work.
+- **Tests:** 2,241 of 2,241 platform and tool tests; 30 of 30 on the emulator (assignment, Path, Live Challenge, Corrections); 113 of 113 callables; the browser driver passes.
+- **Size:** the first load is the same number of bytes (17 more once compressed). The whole app grows about 4 KB compressed.
+- **Faults planted:** five of six turn the tests red. The sixth, removing QuestionEngine's own guard on a press, stays green, in the browser driver too. The tool and the server each stop that press as well, so no try is lost. Raised, not owed.
+- **Collisions:** #958 (late work held for the teacher) in `App.jsx`, `durableActionOutbox.js`, `saveStatusModel.js` and one test. Both sides must be kept. If one save has both a held answer and an empty one, the held line should win, or a student is not told their work is waiting. #934 and #962 clash in CI lists only; #954, #959, #960 and #961 in ledger records only; #945 and #970 not at all.
+- **Not run here:** the full suite (the lane's: 22,565 tests, 0 fail, 2 skipped, on its base) and the lane's other browser drivers.
 
 ## BLANK-SUBMIT-SPENDS-NO-TRY, recut (sha256 `c4c01f4a84a8…`, on main `32a5b9bb4` with GEOMETRY-A and TOOL-FEEDBACK, tree `8be7a00bddab`): TAKE
 
