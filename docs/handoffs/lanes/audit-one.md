@@ -2,6 +2,34 @@
 
 Written by the rostering-designs audit lane. Newest first. Times are UTC, when each verdict was sent to the lanes lead. Private items are left out; the lanes lead has them.
 
+## 2026-12-24 07:42 UTC: THE BALANCE, patch 3 1d357c443eca: THE MEND IS REAL, HOLD LIFTED. TAKE when the lane's full CI browser list is in
+
+- Covers: claude/lane-build-balance, slice-patches/wip/held-for-the-integrator/, the bytes at 4f9a36598. Patch 3 1d357c443eca86f468e15ce4e2433c15ca20ad1f1fad528130fbcda9f5b36155; 1, 2, 4 and 5 are 67aea7fe478d, d5e144a2021e, 74d15ff464a9, e1f45f589b2a. It replaces ab0667eb05cb.
+- Trees on main df50a21a8c9c, rebuilt by me: 1 c445f1abf89c, 2 b9aeca604cc7, 3 c7965528d630, 4 d8381755d921, EXIT-TICKET-TIMING-ENDS 89dbc240c19d, 5 309a8e4983c2. Ledger 0 for each and for the whole.
+- Against 7ca4379b3bef, the cut I read before, only this differs: one wrapper round the tool, one CSS rule (one column when the tool's own box is 640 pixels or less), the check narrowBox, their ledger rows, and the joined ledger record of MathToolsLab.jsx. No existing test is edited by the change.
+
+**SWITCHED OFF, NOTHING CHANGES.** The app built from main and from main with patches 1 to 4: all 793 files are the same, byte for byte.
+
+**SWITCHED ON, THE MATH TOOLS LAB, BOTH TEACHER VIEWS.** CI's fonts, real packages, nothing off the machine. In every row below no part of the tool was cut off; in the new view both pans were pressed too.
+| screen | classic: tool's box | new: tool's box |
+|---|---|---|
+| 1366 by 768 | 436, one column | 816, two columns |
+| 1024 by 768 | 614, one column | 524, one column |
+| 1366 by 490 | two columns | 816, two columns |
+| 1100 by 480 | two columns | 600, two columns |
+| 844 by 390 | two columns | 624, two columns |
+| 683 by 384 | two columns | 563, two columns |
+| 390 by 844 | one column | 270, one column |
+| 1366 by 768, text at 200% | one column | 806, two columns |
+
+- With the rule taken out the fault comes back. Classic at 1366 by 768: "Place on the right pan" is cut by 162 pixels and cannot be pressed. **New view at 1024 by 768 had it too, which nobody had reported:** the same button loses 74 pixels, "Start over" 55, "Sound" 85. The mend cures both.
+- The student's question screen, the tool's box at every fourth width from 300 to 900 pixels, at 1366 by 768, 1366 by 490 and with text at 200%: no width cuts anything off.
+- Five breaks for narrowBox: the rule removed, the container removed, the limit at 500, the limit at 700, buttons too wide when stacked. Red for all five. The lane's browser check as cut: exit 0.
+- Tests nearest the tool: 166 pass with 1 to 4, 169 with the whole stack. 17 of 17 plain checks.
+- One thing to look at, not a reason to wait: on a short wide window (1366 by 490) in the classic view the older rule for a phone on its side still gives two columns in a narrow box, so "Place on the left pan" is written on five lines. It is all there and can be pressed.
+
+NOT RUN BY ME: CI's full browser list, the whole platform suite, the emulator suites, a real Chromebook, touch, a screen reader. My earlier words on 1, 2, 4 and 5 stand.
+
 ## 2026-12-24 06:52 UTC: MAIN df50a21a8c9c: the patches I have passed, tried again; Recovery's two second forms and the checker's new A2 CONFIRMED
 
 Rebuilt by me on main df50a21a8c9c, whose own CI had not finished when I was last told. Ledger 0 for each patch on the one before it and for the whole, except where said; switchLedger passes after each; 17 plain checks 0 on each stack. No file of the app or its tests is changed both by main's nine merges and by one of these, but for the three named below.
