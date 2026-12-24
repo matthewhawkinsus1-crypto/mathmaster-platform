@@ -2,6 +2,15 @@
 
 Newest first. Branch `claude/lane-recovery-turn-in-build`. Each entry names its own base.
 
+## 2026-12-24, 14:11 UTC: cut 6 WAITS for the owner's answer on the 85%
+
+The lanes lead's rule: if cut 6 shows a student or a teacher the 85% anywhere main does not, it waits for that answer. **It does, for a student.**
+
+- **Student, main `8397800f19fe`:** nothing says the limit; a Warm-Up Recovery above it reads "Final 85%" with no reason. Cut 6 adds "A Recovery counts up to 85%." on the results card and on the page that finishes a Recovery.
+- **Teacher, main:** already reads "Recovery (counts up to 85%)" in a student's Details (`src/platform/recovery/teacherRecoveryAudit.js:304`). The 85 is main's rule (`functions/shared/recoveryPolicy.mjs:71`).
+- If a lesson sets another limit, cut 6 shows that number.
+- Cut 6's records (`46bdaa854053…`) already say this; no new form. **While it waits, cut 1 goes in its alone form,** `03523d4dd182…`, tree `828f35e372a4`.
+
 ## 2026-12-24, 14:10 UTC: cut 6's reasons mended, every reason checked, and Submit fully in sight on question 2; new forms of cuts 6 and 1
 
 **Do not use:** cut 6 `a0b08da703c6`; cut 1 `8317b19339c6` and `f616f1806062`. All are in `held/older-form/`. On `8397800f19fe`, for audit one:
