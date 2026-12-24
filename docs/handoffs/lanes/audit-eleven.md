@@ -10,6 +10,7 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 
 | Patch | sha256 | Base | Tree | Verdict |
 | --- | --- | --- | --- | --- |
+| My Math Path in a teacher's words, Q459 (teacher view lane, at `f92d38ece`): the cut for main and the cut for main after #928 and Home 1 to 5 | `11ef951d5f5ec78e…` and `d4c843074249c519…` (first 16, as the lane gives them) | main `df50a21a8c9c`; tree `2c278f91975a` | `4aa0521d5f79` and `b9aefd2d3303` (both match) | **NOT YET**: four existing tests are red with the patch on both cuts and green on both bases (`myMathPathProgress`, `pathTopicBrowserWiring` twice, `practiceHistoryPresentation`). The change itself reads sound: a student's own screens are identical on 28 drawings and 12 word cases; seven faults red; first load 0 / 0 / -1 (seventy-ninth round) |
 | Screens joins for the order #928, #954, #988, then #955, #960, #962 (screens lane, at `5888b13ed`) | `e1291ac919ab…` (#955), `0a1983eb3919…` (#960, the after-988 file), `4e642e349a66…` (#962) | main after #928, #954, #988: tree `1429c922c794` (rebuilt, the same) | `38834c864b64`, `50b3c2359ecb`, `5990dc4cf739`; all three `7af5218d1f9b` in two orders (all match) | **Joins confirmed.** No ledger record lost; the two joined program files hold exactly both sides. The verdicts on the pull requests stand; the lane's full suite on `7af5218d1f9b` has not run (seventy-eighth round) |
 | LC-LANDING-2-CLOCKS-AFTER-FORMER-TEACHER, the clocks file joined for that order (Live Challenge lane, at `89c9e7e9d`) | `492162a692b56d7ec5ba5e9a8e36adde2f3bb05f3d1e3623c0aefd6f9fc148d3` | that main plus the demo file, tree `c7cd544b33f7` | `7c5a80d62ff8` (matches) | **Join confirmed.** Outside the ledger its lines are the clocks file's exactly; record 13 + 37 gives 43, none lost. TAKE when the lane's full suite on it is clean (seventy-eighth round) |
 | TEST-IN-CLASS-TILES, teacher Home calls nobody late while a class sits a Test (screens lane, at `ad4400798`; Q456) | `50aad9c336c89949e0d93c46f388f6f57d0294ca7cb190f73f1b570fa852058f` | row 459 second cut, tree `74b56d01578f` | `edb042146d0b` (matches) | **TAKE WITH TWO CHANGES**: (1) a Test window the teacher typed by hand can run for days (the server allows 21), and for all of it Home calls nobody late in any lesson; bound it or put it to the owner; (2) a saved list holding an empty entry makes the rule throw where the server's rule does not. Then TAKE when the lane's full suite is clean, with the owner's yes for **+280** bytes on teacher Home (0 / 0 elsewhere). Eleven faults red (seventy-seventh round) |
@@ -5079,6 +5080,72 @@ run.
 #928 and #954 alone the plain clocks file applies (the lane's page; I did not rebuild that column).
 
 **Not checked, both:** a full suite; browser drivers; builds and bytes on the new main.
+
+## Seventy-ninth round, 24 December: My Math Path in a teacher's words (Q459)
+
+Teacher view lane, branch at `f92d38ece`, `slice-patches/my-path-teacher-words/`. Two cuts, one commit each.
+The lane's full suite has not run.
+
+| Check | Cut for main `df50a21a8c9c` | Cut for main after #928 and Home 1 to 5 |
+| --- | --- | --- |
+| sha256, first 16 | `11ef951d5f5ec78e` | `d4c843074249c519` |
+| Tree | `4aa0521d5f799d484974f2f078bac4866fc7061f`, as stated | `b9aefd2d3303b698e6aed26016797da77198a982`, as stated |
+| Ledger, lint | 0, 0 | 0, 0 |
+| Workflows | none touched | none touched |
+
+The two cuts differ in two lines, as the lane says: the link's handler (`selectTeacherTab` or #928's
+`openTeacherTab`) and the test that names it.
+
+**Read, every hunk.** Each changed word sits behind a `teacherView` or `audience` setting whose default is the
+student's. The one place that turns it on is the read-only panel in the teacher's Students page; nothing on a
+student's route passes it. `StudentReads` returns its children untouched when off. The setting taken away
+from the Students page, `classPeriods`, was declared there on main and never read.
+
+### The place the lane asked me to look hardest: a student's own screens
+
+I drew the screens as a student on main and with the patch, with the clock fixed, and compared the markup:
+the lane's 13 cases that can be drawn on main and 15 of my own (Algebra 1 as built, buttons disabled, nothing
+covered, no chooser, a mastered skill, a second locked skill, the week all done and none done, Practice
+History empty, loading and under its limit). **28 of 28 identical.** The progress card cannot be drawn alone
+on main, so I compared its words and the history notice instead: 12 cases, identical.
+
+### Four existing tests go red
+
+Every platform test that names a touched file: 1,023 of 1,023 on main; **1,026 of 1,030 with the patch**
+(seven are the patch's new ones). The same four fail on the second cut and pass on its base.
+
+| Test | What it still expects |
+| --- | --- |
+| `myMathPathProgress.test.mjs`, "the screen renders the shared descriptions…" | the old call `describeGrowthForStudent({ history: state.data, now })` |
+| `pathTopicBrowserWiring.test.mjs`, "the browser renders the model, opens only launchable skills…" | the old line that decides the start button |
+| `pathTopicBrowserWiring.test.mjs`, "the wheel labels its wedges by topic…" | the words "Topics on your wheel" in the file |
+| `practiceHistoryPresentation.test.mjs`, "Practice History renders names…" | the old call of the cap notice |
+
+Each reads the program's text for a line the patch rewrote. They need to come along, still holding what they
+held for the student.
+
+### Faults put back: seven, all red in the patch's tests
+
+A teacher offered Start on the Path tab; a teacher told Level 1; the weekly card offering Start; the link not
+wired to the Path Simulator; the reasons losing their label; the wheel saying "your" to a teacher. (One fault
+of mine did not apply the first time and was redone.)
+
+### First load against main, names normalised
+
+Sign-in 0, student Home 0, teacher Home **-1** (as built +1 / +13 / +23). Budget within baseline.
+
+### Verdict
+
+**NOT YET**, for one reason: the four tests above. With them brought along and the lane's full suite clean, I
+expect TAKE; the merge is the owner's own question.
+
+On "Level 1 · Foundation" hidden from a teacher: right as built, since the view does not read the student's
+levels and said Level 1 for everyone. It is beyond the approved table, as the lane says, so it is the owner's
+to see.
+
+**Not checked:** the teacher's panel in a browser at 1366 and 390 with the keyboard, in either view (I drove
+the old panel for the proposal, not this one); the Path Simulator opening from the link in the running app;
+the second cut's bytes; dark colours; a screen reader; a full suite.
 
 ## A standing step from 23 December: workflow files must parse and keep their jobs
 
