@@ -609,6 +609,24 @@ Newest first. Raised only: nothing here is being fixed by this lane. "Finding" m
 | P2. Assignment review, preview table | "Evaluate $\sqrt{ {{s2}} }$ and $ {{t}}^2 $.", "translations.es", "solutionReview" (finding 11) | yes | teacher, visitor | not looked up | emulator class of three |
 | P1. Home, with a student working | Raw math code in the student tiles: "Isaiah says $\sqrt{20} = 10$, because…" (finding 16), and the unfilled "{{top}}" (finding 48) | yes | teacher, visitor | not looked up | emulator class of three |
 
+## The owner's yes, Q347 (24 December 2026, 00:37 UTC), against these patches
+
+Read at 00:47 UTC on `docs/commercial/owner-decisions.md` (`claude/district-platform-phase2`) and `owner-polish-eight-groups.md` with its long list (`claude/lane-polish-walk`). It lets each patch merge once its checks are clean. It is not a release.
+
+| Row | Patch | Words on the owner's page | Words in the patch |
+|---|---|---|---|
+| 362 | `sign-in-no-firebase-text` `21b79b2b11f3` | "Enter your password."; "Something went wrong. Try again." | The same |
+| 363 | `password-reset-no-connection` `768b568bc2a4` | "No connection. Check the network and try again." | The same |
+| 364 | `teacher-form-after-failed-sign-in` `314d15b9a377` | The teacher's form comes back | The same. The page names `77177e681e0c`; only a ledger record has changed since, and audit three confirmed it |
+| 365 | `slow-sign-in-way-on` `616cca50b6b4` | After ten seconds, "This is taking longer than usual." and "Try again" | The same |
+| 409, and 391 (held) | `sign-in-storage-refused` `be522d925339`, after `sign-in-numeric-error-code` `4f27de66ba39` | "This browser is not keeping you signed in. You will need to sign in again if you close or reload this tab." | The same sentence. **Not on the page:** it takes the place of the tick box "Keep me signed in on this device" |
+| 438 | `grades-caught-up` `6882617213ae` | "Nothing to make up right now. You still have open work in Assignments." | The same |
+| 451, the bell times | `bell-schedule-save-words` `908cc0bfa406` | Both messages in full | The same |
+
+- **391 and 409 are one patch**, so holding 391 holds 409. Its clean full run is in `slice-patches/README.md`, the row `sign-in-storage-refused`: all gates and journeys 0 on `44403d0d1fe9`, tree `04c50e502e78`, 22,173 pass, 2 skipped. Its finished audit is in `docs/handoffs/lanes-lead.md` on `claude/lanes-lead` (line 2233 at `77aa2e954`): audit one, TAKE on the owner's yes to the sentence.
+- **To land together on `5083a3cd6aac`:** the code of all six sign-in patches applies in the order 362, numeric, 364, 365, 363, 409. The last two both write the ledger record for `src/LoginScreen.jsx`, so whichever lands second needs that record joined.
+- **Not in this yes:** the four live room patches. `LEFT-THE-LESSON` (row 406) is in it, and speaks on the same tile: "No assignment open" where `live-room-not-in-a-lesson` says "Not in a lesson now". With its code in, `live-room-off-the-students-download` no longer applies (`src/livePresence.js`), and two of the other three stand on that one. `step-keeps-the-cursor` has its own yes, Q313.
+
 ## CI's browser checks, on main and with the patches
 
 Asked for on 23 December. "journeys" in this lane's gates has always meant one file, `tests/browser/teacherWorkflow/journeys.mjs`; `student-teacher-journeys.yml` runs about 75 steps. So every earlier "journeys 0" on this page covers that one file only.
