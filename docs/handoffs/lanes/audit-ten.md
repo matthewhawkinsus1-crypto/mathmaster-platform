@@ -49,9 +49,9 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | HONORS-CHECKS-ON-A-PHONE `b6160d809124…`, two browser checks on #954 | **TAKE.** Not weaker |
 | PRECALCULUS-F5-PIECEWISE `be5370a07b51…`, step and piecewise graphs | **TAKE**, switch `NEW_COURSES` off |
 | CARDS-SMALL-VALUES `4bc9169d47b6…`, one line of the AI's card | **TAKE**, `AUTHORING_CARDS` off. Final: the lane's full run on tree `efe880429a42` is clean, 22,835 tests, 0 failed, 2 skipped |
-| GRADES-6-8-6-drawn-pictures `b9c68b8ad7f2…`, 18 drafts | **TAKE** (keys and server), once its full run is clean |
+| GRADES-6-8-6-drawn-pictures `b9c68b8ad7f2…`, 18 drafts | **TAKE** (keys and server); the lane's full run is clean (22,209 tests, 22,207 passed, 2 skipped) |
 | GRADES-6-8-7-pictures, third cut `0a67ab4b7f89…` (first cut `1e732d3dc485…`), 24 drafts and five kinds of picture | **TAKE** (keys and server), once its full run is clean. Both points owed on the first cut are fixed |
-| GRADES-6-8-8-money, fifth cut `5acdfd42939f…`, 60 drafts, all inactive | **TAKE** (keys and server), once its full run is clean and a person has checked its facts. The one question owed is rewritten |
+| GRADES-6-8-8-money, sixth cut `733cf3021dbf…`, 60 drafts, all inactive | **TAKE** (keys and server), once its full run is clean and a person has checked its facts. The one question owed is rewritten |
 | PR-959-THEN-FIX-TOOL-TEST `14c36660ad0b…`, on #959's head `81455e25d781`, tree `443052eec764` | **TAKE.** A test only. The tool-test job passes with it: 2,031 of 2,031 |
 | ANSWER-CHECK-8, third cut `a87985795e44…`, last of fifteen on main `5083a3cd6`, tree `b0a9565f9bcd` | **TAKE**, final: the lane's full run on that tree is clean (22,614 tests, 0 fail), and with it the fourteen before it. Two narrow gaps to close before anything loads it; nothing does today. Replaces `73895623595f…` |
 | ANSWER-CHECK-9 `946e4a7e7612…`, the polynomial workshop, on top of the fifteen, tree `e71adc169177` | **TAKE**, once the lane's full run on that tree is clean. Three small things before anything loads it; nothing does today |
@@ -1385,6 +1385,8 @@ Built with `git am` on patch 6: trees `33fc093d46cb` and `1aefcc2a4b06`, as stat
 **8, fourth cut (`f74ba7afb5df…`, tree `3dce3ba9c847`, as stated): TAKE.** The bank question now gives the money kept and the number of ATM visits, and asks for the bank with the lowest fees and what they are. My solver totals all three banks: 600 different draws, every key the same. One bank is always barred and always the cheapest, the other two never tie, and paying the fees never takes the student under what the bank asks. The other 49 worked questions and 36,000 explanations agree as before. 185 of 185, lint 0, ledger 0. My faults: opening the barred bank and keying its fees are red. Loosening the rule against ties stays green, because the test's draws met no tie. A new full run of 6, 7 and 8 at their last cuts is going.
 
 **8, fifth cut (`5acdfd42939f…`, tree `9b2522e9be0d`, as stated): TAKE.** Three 7.13D questions now work with the hours of one month, and a few words changed. The keys of all 50 worked questions agree on 22,298 draws, and 36,000 explanations end in the keyed answer. 185 of 185, lint 0, ledger 0. The full run that is going holds the fourth cut; the fifth differs from it only in the three draft files and their own test. A suggestion: "40 hours a week for 4 weeks" beside a cost "a month" could say "4 weeks a month".
+
+**8, sixth cut (`733cf3021dbf…`, tree `2e7858f10164`, as stated): TAKE.** Words made safer after the legal research lane read them; no sum changed. The keys agree again on 22,298 draws, and 36,000 explanations end in the keyed answer. The two statements about need now carry four choices of their own: the server sends those four, and exactly one is right, as for the other nine. 187 of 187, lint 0, ledger 0, all 60 inactive. In "which one must be off", the youngest item keyed is nine years old for a missed payment or an unpaid bill, and twelve for a bankruptcy.
 
 ## HONORS-CHECKS-ON-A-PHONE (`b6160d809124…`): TAKE
 
