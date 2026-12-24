@@ -22,4 +22,4 @@ These six and then the six in `../landing-waiting/` end at `aee02a257dd3b645286c
 
 ## Checks
 
-The owner has since approved the rest as well (Q351), so all twelve files can land together. The full runs are on that end tree: see `../landing-end-of-queue/README.md`. On the tree of these six alone: ledger 0, the workflow file parses, and all 23 of their own browser checks pass in GitHub's fonts. There is no full platform run on the six alone.
+The owner has since approved the rest as well (Q351), so all twelve files can land together. The full runs are on that end tree: see `../landing-end-of-queue/README.md`. On the tree of these six alone: ledger 0, the workflow file parses, and all 23 of their own browser checks and four neighbouring ones pass in GitHub's fonts. There is no full platform run on the six alone.
