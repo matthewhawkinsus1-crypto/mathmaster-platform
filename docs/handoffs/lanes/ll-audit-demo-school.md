@@ -28,6 +28,16 @@ On the last tree the demo school's tests are 91 of 91, the pin with the newest `
 - 9 reach only one line of `functions/shared/classModel.mjs`, which acts when `sharesPeriod` is set; only `teacherScreenClasses.js` sets it, and none of the nine loads that. They stand.
 - 4 run again by the lane: `student-runtime` and `pass3-student-screens-2`, which open the whole app, and `student-runtime-4` and `pass3-secure-screens`. By my reading the last two reach only that same line; running them does no harm.
 
+**My browser jobs on the scratch merge are all in, 24 December, 00:47 UTC:** tree `6a735a318d23` (the twenty with `main` `5083a3cd6aac`), CI's fonts, two at a time. **47 jobs: 46 pass, 1 red**, `teams-family-emails`, as it is on this machine; its 139 checks pass.
+
+| Jobs | Result |
+| --- | --- |
+| student-teacher-journeys, 22 | 21 pass, the one red |
+| accessibility-certification, 24 | 24 pass |
+| `browser-readability` | pass |
+
+Running now on the preview's own tree `a6f45dbcc82e`: forced colours 4, work view 2, and the three that open the changed Home.
+
 ### 24 December 2026, 00:05 UTC: the DESIGN of a Test Cycle in the demo school (slice 7; nothing is built)
 
 **Build it, with these changes.** The way is right: the server's own file unchanged, twelve made-up questions in one demo file, the preview only, nothing under `src/`, `functions/`, rules or `scripts/`.
