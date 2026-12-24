@@ -107,22 +107,23 @@ Nothing on the page says so.
 
 The history shows both under the second student, and nothing says so. `contact-form-keeps-the-next-words` does not mend it: 4 wrong there, as on main. How often it has happened is not known; nothing from production was read.
 
-**`contact-form-empties-at-the-press.patch`, HELD, with audit two.** sha256 `f76277a103dc824a6febb9f84832301e438179faba7fa507f7d45d60df044b36`; on top of `contact-form-keeps-the-next-words`; tree on `8397800f19fe`: `d8be9cafb9c2d172312785f823b5254d5f823c59`. One file, `ParentContactCenter.jsx`. No server function, rule or index. **Nothing stored is repaired.**
+**`contact-form-empties-at-the-press.patch`, second cut, HELD, with audit two.** sha256 `cbd7033ae5603ec012919f2c3f880738fc2fdecfb6b177a6af8c574e024f9d13`; on top of `contact-form-keeps-the-next-words`; tree on `8397800f19fe`: `ad8a8cf6c788d83eb18bb8e4a35de9f4887eb0c7`. One file, `ParentContactCenter.jsx`. No server function, rule or index. **Nothing stored is repaired.**
 
-**Question for the owner:** *On a slow connection, one family's private notes can be saved in the next family's record. May the contact form empty as soon as Save is pressed, not when the server answers? If the save fails, the words come back; if the teacher has begun another family by then, a line says which contact was not saved, with a button to put it back. With no connection at all the form is also empty, though nothing has reached the server yet; today the words stay in it. Yes or no.*
+**Do not take the first cut, `f76277a103dc`.** While the question "Does this contact complete the follow-up?" stood open the form could be changed, and a failed save could still put one family's words in another's form (audit two). Both its changes are in.
+
+**Question for the owner (O76):** *On a slow connection, one family's private notes can be saved in the next family's record. May the contact form empty as soon as Save is pressed, not when the server answers? The contact shows in the history at once, even with no connection, as it does today. If the save fails, the words come back; if the teacher has gone on to something else by then, a line says which contact was not saved, with a button to put it back. Yes or no.*
 
 | Today | Proposed |
 | --- | --- |
 | The form empties when the server answers | It empties at the press |
-| A failed save: the reason, the words still in the form | The same, if nothing new was begun |
-| (nothing) | If another family was begun: "The contact for (name) was not saved. (reason)" and the button "Put it back in the form", which can be pressed once the form is empty |
+| A failed save: the reason, the words still in the form | The same, if nothing in the form was changed |
+| (nothing) | If the form has gone on: "The contact for (name) was not saved. (reason)" and the button "Put it back in the form", which can be pressed once the form is empty |
 
-- Browser, rig `ea9fbd901`: main 4 wrong, `contact-form-keeps-the-next-words` 4 wrong, this 0. `slowContact.mjs`: main 2 wrong, this 0. A double click on Save contact saves one.
-- Own tests 6 of 6; without the change 4 red; three breaks, each red. Ledger exit 0. First load 0, 0, 0; budget exit 0.
-- **Not covered:** while a save waits, nothing on the page says it is waiting, and closing the page or leaving the screen then loses the notice of a failure (on main leaving loses it too, but the words were still in sight until then). If a save fails after the teacher changed only the method or reason, the words come back beside the new choice.
-- Not run: the full suite and CI's browser jobs with this patch.
-- The check first counted wrong: it took the made-up school to begin with no contacts, and it begins with one. It now counts from what is there.
-- Pictures: `pictures/next-family-*-before.png`, `next-family-*-after.png`, `not-saved-*-after.png`.
+- Browser, rig `ea9fbd901`, both views: `nextFamilysRecord.mjs` main 4 wrong, `contact-form-keeps-the-next-words` 4 wrong, this 0. `slowContact.mjs`: main 2 wrong, this 0. `contactPictures.mjs`, 1366 and 390: main 2 wrong, this 0.
+- Own tests 9 of 9. With the first cut's code three red, one for each fault audit two found; each of its changes taken out alone turns its own test red. Ledger exit 0. First load 0, 0, 0; budget exit 0.
+- **With no connection at all** (`really-offline/check.mjs`: the app's form, save and live list on the real Firebase library with its local copy, a made-up project, a sealed network): the contact is in "History by student" within 300 ms, on main and with the patch, and still there after the page is loaded again. So no "Saving..." line is proposed. The form was on a page of its own, not in the signed-in app, and there was no connection from the start; one lost midway was not tried.
+- **Not mended, the same on main:** a save that fails after the teacher has left the screen tells nobody. Nothing says that a contact has not reached the server yet.
+- Pictures: `pictures/contact-form-*`; `main` or `empties` at the end of the name says which.
 
 ## Landing order, and what cannot share a pull request
 
