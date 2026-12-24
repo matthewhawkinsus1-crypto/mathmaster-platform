@@ -20,7 +20,7 @@ Read: `owner-polish-eight-groups.md` and the long list it links to, on `claude/l
 | 416, part | PATH-MENU-AT-THE-LEFT | Yes | |
 | 435 | INTERVAL-KEEPS-BOTH-ENDS | Yes | Teachers see it too: one shared maths display |
 
-**Answered, Q356 item 3 (24 December, about 01:06 UTC): yes** to "You finished the Warm-Up question.", to "Type your answer", and to "My Math Path could not…". Read on `owner-polish-follow-up-2026-12-24.md`. Rows 23 and 24 have all their words. **Row 235 has one ending that page does not show:** with no number to give, "If it keeps happening, tell your teacher." It is asked of the lanes lead whether the yes covers it.
+**Answered, Q356 item 3 (24 December, about 01:06 UTC): yes** to "You finished the Warm-Up question.", to "Type your answer", and to "My Math Path could not…". Read on `owner-polish-follow-up-2026-12-24.md`. Rows 23 and 24 have all their words. **Row 235 has one ending that page does not show:** with no number to give, "If it keeps happening, tell your teacher." The lanes lead does not rule that the yes covers it and has put it to the owner. **Row 235 is held.** If no answer comes in time, set one lands without it, as eight: tree `d33be8746756` on `32f8985554d1`.
 
 **Not covered: 17 of the 26.**
 
