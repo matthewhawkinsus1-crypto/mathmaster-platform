@@ -2,6 +2,12 @@
 
 Branch `claude/lane-demo-sample-work`, from `main` `3c11bfcef`. Newest first.
 
+## 24 December 2026, 05:07 UTC: the preview's head `c8b6caff9e92`: every patch applies, same bytes
+
+Two files under `slice-patches/` are all that differ from `00ad99a0daa2`, so the runs on that cut stand. **Trees on `c8b6caff9e92c3bcacb253616f7ed56f708e8668`:** the 25, `ccad23f3c20946c5054d7d38b2b2f32ee2b30dfa`; with the held course Test, `dd00fc61b9f770f3dc1a9286561362873c9a1da3`. There: `ledger:switches` exit 0, `switchLedger.test.mjs` green.
+
+**Running, on the lanes lead's word of 04:50 UTC:** the full suite with `HELD-DEMO-TEST-CYCLE` on, tree `e5a68f675ed1dc694b963b87ff776af98ee99210`, and after it every screen and the preview's driver.
+
 ## 24 December 2026, 04:46 UTC: THE FULL SUITE IS GREEN on the final cut `564db06320fa`
 
 | Ran on `564db06320fa746f704449c2cf0c758062215c64` (the 25, on the preview's `00ad99a0daa2`) | Result |
