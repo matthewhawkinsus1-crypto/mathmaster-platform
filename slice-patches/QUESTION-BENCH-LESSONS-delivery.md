@@ -32,7 +32,7 @@ A Test Cycle; an assignment marked secure in any way the server's retest rule re
 | Related tests, with the cards and "Your school" on top | 411 pass, 0 fail |
 | Ledger, lint | exit 0, exit 0 |
 | First load, downloaded bytes: sign-in, student Home, teacher Home | +5, -7, +12; as written, 0 on all three, so these are only changed file names |
-| Full platform suite | not run yet |
+| Full platform suite on this cut, tree `9c719b949727` | 22,722 tests, 22,720 pass, 0 fail, 2 skipped. Main has moved since, so it is cut and run again on the final queue end |
 
 The questions are read with the app's own reader, `getStoredAssignmentQuestions`. The server's secure rule is restated and held equal by the test: importing it put 72 bytes, as written, into student Home and 161 into teacher Home.
 
