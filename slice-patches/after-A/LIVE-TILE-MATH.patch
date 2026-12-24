@@ -1,4 +1,4 @@
-From 3853ab7976738512a287caf1aafdfcb2b0c3b2f3 Mon Sep 17 00:00:00 2001
+From a639c585e0505e13eae54f8dece317085bef3938 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 14:42:39 +0000
 Subject: [PATCH] Live tiles and the inspector show maths as maths
@@ -19,15 +19,16 @@ Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
  src/app/teacher/teacherPanelPrefetch.js       |  4 +-
  src/app/teacher/teacherPanels.js              |  2 +
  src/components/teacher/LiveClassMonitor.jsx   | 12 +--
- src/components/teacher/PromptLine.jsx         |  6 ++
+ src/components/teacher/PromptLine.jsx         |  9 ++
  .../teacher/StudentResponseInspector.jsx      |  3 +-
  src/livePresence.js                           | 10 +-
  src/platform/teacher/promptWords.js           | 47 +++++++++
  .../teacherWorkflow/liveTileMathJourneys.mjs  | 96 +++++++++++++++++++
  tests/platform/livePresence.test.mjs          |  2 +-
  .../platform/pass3BrowserDriversInCi.test.mjs |  2 +
- tests/platform/promptWords.test.mjs           | 60 ++++++++++++
- 20 files changed, 271 insertions(+), 15 deletions(-)
+ tests/platform/promptWords.test.mjs           | 75 +++++++++++++++
+ tests/platform/reviewOnAPhone.test.mjs        |  4 +-
+ 21 files changed, 292 insertions(+), 16 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/live-tile-math.md
  create mode 100644 docs/plans/switch-ledger/src/components/teacher/PromptLine.jsx.json
  create mode 100644 docs/plans/switch-ledger/src/platform/teacher/promptWords.js.json
@@ -95,32 +96,29 @@ index b94a187ce..647a30dd6 100644
  {"key":"a7552a4f699ac326","at":"+71,2","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."}
  ]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/LiveClassMonitor.jsx.json b/docs/plans/switch-ledger/src/components/teacher/LiveClassMonitor.jsx.json
-index ed6b7e7ce..1eaa4e593 100644
+index ed6b7e7ce..b57efa4bb 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/LiveClassMonitor.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/LiveClassMonitor.jsx.json
-@@ -1,9 +1,14 @@
+@@ -1,6 +1,11 @@
  [
 +{"key":"072b30bb5d803316","at":"+89","box":"a","what":"Live tiles and the inspector show maths as maths, for the owner's yes (notes/live-tile-math.md)"},
-+{"key":"1769257acc4ca7d4","at":"+1345","box":"a","what":"Live tiles and the inspector show maths as maths, for the owner's yes (notes/live-tile-math.md)"},
++{"key":"1bd3e536816b5423","at":"+265,2","box":"a","what":"Live tiles and the inspector show maths as maths; owner Q347 (notes/live-tile-math.md)"},
  {"key":"53331d24f5cb7ac6","at":"+292","box":"a","what":"A student who answered in this class and left the lesson reads No assignment open with the number answered, not Not started, for the owner's yes (notes/left-the-lesson.md)"},
 +{"key":"58e3de29c58efca5","at":"+201","box":"a","what":"Live tiles and the inspector show maths as maths, for the owner's yes (notes/live-tile-math.md)"},
++{"key":"5b59f6775efc3bff","at":"+1347","box":"a","what":"Live tiles and the inspector show maths as maths; owner Q347 (notes/live-tile-math.md)"},
  {"key":"5e4bd06e669a6a85","at":"+263","box":"a","what":"On a phone the review shows its whole table, and a live tile its whole lesson name (polish walk row 485); waits for the owner's yes; notes/review-on-a-phone.md"},
 +{"key":"75b0627157bed6d3","at":"+15","box":"a","what":"Live tiles and the inspector show maths as maths, for the owner's yes (notes/live-tile-math.md)"},
  {"key":"7c6761fc8f60b4bc","at":"+249,2","box":"a","what":"Home shows a level only when it knows one, for the owner's yes (notes/home-level-only-when-known.md)"},
  {"key":"86afa6b6198bfbd5","at":"+252","box":"a","what":"Home shows a level only when it knows one, for the owner's yes (notes/home-level-only-when-known.md)"},
  {"key":"8f21e9c6b1796d39","at":"+51","box":"d","what":"The live monitor asks for Spotlight requests only for students whose own row holds the class id, so one student placed by period alone no longer stops a group of eight (SPOTLIGHT-CLASS-GROUP). Tests: liveSpotlight.test.mjs, spotlightClassGroup.test.mjs."},
-+{"key":"9980ba240fb326ed","at":"+264,2","box":"a","what":"Live tiles and the inspector show maths as maths, for the owner's yes (notes/live-tile-math.md)"},
- {"key":"bace551b06650263","at":"+660","box":"d","what":"The live monitor asks for Spotlight requests only for students whose own row holds the class id, so one student placed by period alone no longer stops a group of eight (SPOTLIGHT-CLASS-GROUP). Tests: liveSpotlight.test.mjs, spotlightClassGroup.test.mjs."},
- {"key":"f65331e95341afd3","at":"+1257","box":"c","what":"Hands the attendance panel the same button style"}
- ]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/PromptLine.jsx.json b/docs/plans/switch-ledger/src/components/teacher/PromptLine.jsx.json
 new file mode 100644
-index 000000000..ddf0f168d
+index 000000000..540aef75c
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/teacher/PromptLine.jsx.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"b6d3ac272ca61a31","at":"+1,6 (added)","box":"a","what":"Live tiles and the inspector show maths as maths, for the owner's yes (notes/live-tile-math.md)"}
++{"key":"ff596e4492beaf0c","at":"+1,9 (added)","box":"a","what":"Live tiles and the inspector show maths as maths; owner Q347 (notes/live-tile-math.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/StudentResponseInspector.jsx.json b/docs/plans/switch-ledger/src/components/teacher/StudentResponseInspector.jsx.json
 index 08c9246bb..297ccf30a 100644
@@ -191,7 +189,7 @@ index 1baa8ad33..e659a738a 100644
  export const WorthAConversationTile = drawnPanel(() => import('../../components/teacher/WorthAConversation.jsx'), "This device is offline. Worth a conversation shows when it is back online.");
  // A student's signals beside each question of an assignment's results (app/teacher/TeacherWorkspace.jsx, the gradebook's student view).
 diff --git a/src/components/teacher/LiveClassMonitor.jsx b/src/components/teacher/LiveClassMonitor.jsx
-index 7cc41dcd8..212bfc530 100644
+index 7cc41dcd8..698fc0915 100644
 --- a/src/components/teacher/LiveClassMonitor.jsx
 +++ b/src/components/teacher/LiveClassMonitor.jsx
 @@ -12,7 +12,7 @@ import StudentPerformanceBadge from '../common/StudentPerformanceBadge.jsx';
@@ -228,7 +226,7 @@ index 7cc41dcd8..212bfc530 100644
 -            <span aria-hidden="true" style={{ marginRight: 6 }}>{glyph}</span>
 -            {String(live.activityRole || 'activity').toUpperCase()} Q{Number(live.sectionQuestionIndex ?? live.questionIndex ?? 0) + 1} · {live.questionLabel || live.assignmentTitle || 'Working'}
 +            {glyph && <span aria-hidden="true" style={{ marginRight: 6 }}>{glyph}</span>}
-+            {String(live.activityRole || 'activity').toUpperCase()} Q{Number(live.sectionQuestionIndex ?? live.questionIndex ?? 0) + 1} · {live.questionLabel ? <PromptLine prompt={live.questionLabel} limit={80} fallback={live.assignmentTitle || 'Working'} /> : live.assignmentTitle || 'Working'}
++            {String(live.activityRole || 'activity').toUpperCase()} Q{Number(live.sectionQuestionIndex ?? live.questionIndex ?? 0) + 1} · <PromptLine live={live} />
            </div>
            <ProgressStrip questionStates={live.questionStates} questionIndex={live.questionIndex} conceal={roomMode} />
            <div style={{ fontSize: 'calc(11 * var(--mm-px))', color: 'var(--mm-text-subtle)', marginTop: 6 }}>
@@ -237,21 +235,24 @@ index 7cc41dcd8..212bfc530 100644
                  <div>
                    <strong style={{ color: 'var(--mm-primary-text)' }}>Teacher is on Classwork Q{effectiveTeacherQuestionIndex + 1} of {selectedClasswork.questions.length}</strong>
 -                  <div style={{ marginTop: 4, maxWidth: 760, color: 'var(--mm-text)', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.45 }}>{String(currentQuestion?.prompt || currentQuestion?.question || 'Current classwork question').slice(0, 220)}</div>
-+                  <div style={{ marginTop: 4, maxWidth: 760, color: 'var(--mm-text)', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.45 }}><PromptLine prompt={currentQuestion?.prompt || currentQuestion?.question} limit={220} fallback="Current classwork question" /></div>
++                  <div style={{ marginTop: 4, maxWidth: 760, color: 'var(--mm-text)', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.45 }}><PromptLine question={currentQuestion} /></div>
                  </div>
                  {liveTeachingActiveForClass ? (
                    <span style={{ fontSize: 'calc(11.5 * var(--mm-px))', fontWeight: 800, color: 'var(--mm-success-text)', background: 'var(--mm-success-bg)', padding: '5px 9px', borderRadius: 999 }}>Following the live teaching exemplar</span>
 diff --git a/src/components/teacher/PromptLine.jsx b/src/components/teacher/PromptLine.jsx
 new file mode 100644
-index 000000000..59a704b91
+index 000000000..876fc72ce
 --- /dev/null
 +++ b/src/components/teacher/PromptLine.jsx
-@@ -0,0 +1,6 @@
+@@ -0,0 +1,9 @@
 +import { promptWords } from '../../platform/teacher/promptWords.js';
 +
-+// A question's prompt on one line of a Live tile, or `fallback` where it holds no words.
-+export default function PromptLine({ prompt, limit, fallback }) {
-+  return promptWords(prompt, { limit }) || fallback;
++// A question's prompt on one line: on a Live tile (`live`, what the student's device sent), and in the walkthrough's
++// "Teacher is on" (`question`). What stands there when the prompt holds no words is here too, so Home's first load carries none of it.
++export default function PromptLine({ live, question }) {
++  return live
++    ? promptWords(live.questionLabel, { limit: 80 }) || live.assignmentTitle || 'Working'
++    : promptWords(question?.prompt || question?.question, { limit: 220 }) || 'Current classwork question';
 +}
 diff --git a/src/components/teacher/StudentResponseInspector.jsx b/src/components/teacher/StudentResponseInspector.jsx
 index 8d9507abc..a6a0b67db 100644
@@ -483,15 +484,16 @@ index 7d7da0128..63d4944a2 100644
    // A saved scratchpad drawing is there when it is opened again (polish walk row 494).
 diff --git a/tests/platform/promptWords.test.mjs b/tests/platform/promptWords.test.mjs
 new file mode 100644
-index 000000000..30b812ad5
+index 000000000..756dc8f27
 --- /dev/null
 +++ b/tests/platform/promptWords.test.mjs
-@@ -0,0 +1,60 @@
+@@ -0,0 +1,75 @@
 +import test from 'node:test';
 +import assert from 'node:assert/strict';
 +import { readFileSync } from 'node:fs';
 +import { promptWords } from '../../src/platform/teacher/promptWords.js';
 +import { LIVE_ACTIVITY, describeLiveStudent } from '../../src/livePresence.js';
++import { startAppModuleLoader } from './helpers/appModuleLoader.mjs';
 +
 +test('a prompt reads as words and signs, not as code', () => {
 +  assert.equal(promptWords('Isaiah says $\\sqrt{20} = 10$. Is he right?'), 'Isaiah says √20 = 10. Is he right?');
@@ -542,8 +544,37 @@ index 000000000..30b812ad5
 +test('the live view and the inspector draw no raw prompt', () => {
 +  const read = (file) => readFileSync(new URL(`../../src/components/teacher/${file}`, import.meta.url), 'utf8');
 +  const live = read('LiveClassMonitor.jsx');
-+  assert.match(live, /<PromptLine prompt=\{live\.questionLabel\}/);
-+  assert.match(live, /<PromptLine prompt=\{currentQuestion\?\.prompt/);
++  assert.match(live, /<PromptLine live=\{live\} \/>/);
++  assert.match(live, /<PromptLine question=\{currentQuestion\} \/>/);
 +  assert.doesNotMatch(live, /\{live\.questionLabel \|\||'¶'/);
 +  assert.match(read('StudentResponseInspector.jsx'), /<MathText>\{model\.question\.prompt\}<\/MathText>/);
 +});
++
++test('a line without words of its own says the lesson, or that it is a question', async (t) => {
++  const loader = await startAppModuleLoader({ components: true });
++  t.after(() => loader.close());
++  const PromptLine = (await loader.ssrLoadModule('/src/components/teacher/PromptLine.jsx')).default;
++  const label = 'Isaiah says $\\sqrt{20} = 10$.';
++  assert.equal(PromptLine({ live: { questionLabel: label, assignmentTitle: 'Lesson 3' } }), 'Isaiah says √20 = 10.');
++  assert.equal(PromptLine({ live: { questionLabel: '', assignmentTitle: 'Lesson 3' } }), 'Lesson 3');
++  assert.equal(PromptLine({ live: {} }), 'Working');
++  assert.match(PromptLine({ live: { questionLabel: 'a'.repeat(80) } }), /…$/, 'the device sends 80 characters: a line that long was cut');
++  assert.equal(PromptLine({ question: { prompt: label } }), 'Isaiah says √20 = 10.');
++  assert.equal(PromptLine({ question: { question: 'Older field' } }), 'Older field');
++  assert.equal(PromptLine({ question: null }), 'Current classwork question');
++});
+diff --git a/tests/platform/reviewOnAPhone.test.mjs b/tests/platform/reviewOnAPhone.test.mjs
+index 3dd7f8747..a7b7d5bb7 100644
+--- a/tests/platform/reviewOnAPhone.test.mjs
++++ b/tests/platform/reviewOnAPhone.test.mjs
+@@ -8,7 +8,9 @@ const read = (path) => readFileSync(`src/components/teacher/${path}`, 'utf8');
+ // number, a table ran off the screen, and the review's foot took a fifth of it.
+ test('a live tile shows the whole name of the lesson', () => {
+   const monitor = read('LiveClassMonitor.jsx');
+-  const line = monitor.slice(0, monitor.indexOf("|| live.assignmentTitle || 'Working'}")).split('<div style=').at(-1);
++  const at = monitor.indexOf('<PromptLine live={live} />');
++  assert.ok(at > 0, 'the line that ends in the question, or the lesson, is there');
++  const line = monitor.slice(0, at).split('<div style=').at(-1);
+   assert.doesNotMatch(line, /ellipsis|nowrap/);
+   assert.match(line, /overflowWrap: 'anywhere'/);
+ });

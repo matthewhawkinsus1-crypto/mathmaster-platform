@@ -67,20 +67,22 @@ Put back on the list by the lead on 24 December 2026: the new Home's "Live room"
 | | |
 |---|---|
 | File | `LIVE-TILE-MATH.patch`, 1 commit |
-| sha256 | `c1b410f5f49ac6c86d65d7e491bfba96499f205fa087c989f1fa4521e3fc6879` |
+| sha256 | `be740ea3d46d7d100ec68e71b272a94a6f7e199a0554daf4bfa045bb0fd74c1a` |
 | Base | the firm base, tree `62ee00308b54f8d055a51159b085b55af858cb23` |
-| Tree after it | `76e4224d08e3103a82d163abf3122eaf5442aa90` |
+| Tree after it | `1a9f8f31eb0c2ca5e61e91c0af8c8438b88fe8a1` |
 
-It and files 5 to 11 apply in either order, to one tree, `a98f417abd6e1e786110a8b26b3a2f078a2a6483`.
+It and files 5 to 11 apply in either order, to one tree, `072c03c444b4bb902da243f5055bc064f4374492`.
 
 **What a teacher sees.** "CLASSWORK Q1 · Isaiah says √20 = 10" in place of the formula's code, no "¶", and one number for a question. "Inspect answer" typesets the question.
 
-**Joined by hand, both sides kept:** `teacherPanelPrefetch.js` (with `LateAnswersPanel`), `LiveClassMonitor.jsx` (set A lets the line wrap, this patch gives its words), `StudentResponseInspector.jsx` (set A's result line, this patch's typeset question). **New since audit eight read it:** the browser check also opens the new view's Live room.
+**Joined by hand, both sides kept:** `teacherPanelPrefetch.js` (with `LateAnswersPanel`), `LiveClassMonitor.jsx` (set A lets the line wrap, this patch gives its words), `StudentResponseInspector.jsx` (set A's result line, this patch's typeset question). **New since audit eight read it:** the browser check also opens the new view's Live room. The line's length and its words when there is no question ("Working", "Current classwork question") moved into `PromptLine.jsx`, which loads after Home; the first cut (`c1b410f5f49a`) added 88 bytes. `reviewOnAPhone.test.mjs`, which guards that a tile's line wraps, looked for the old wording; it now looks for the new line and fails if it is not there.
+
+**Lands before** the Live Challenge lane's row 638, by the lead's order.
 
 | Check | Result |
 |---|---|
 | Ledger; lint; colors; build; first-load budget | Clean |
-| First load, as downloaded | Student Home 9 fewer, sign-in 1 fewer, **teacher Home 88 more** |
+| First load, as downloaded | Student Home 16 fewer, sign-in 3 fewer, **teacher Home 6 more** (71 more as written) |
 | Test names removed | None |
 | `liveTileMathJourneys.mjs`, laptop and phone, both views | Pass; all 18 checks fail on the old code |
 | Full platform run | Running |
