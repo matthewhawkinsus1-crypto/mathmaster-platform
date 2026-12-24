@@ -47,7 +47,7 @@ Branch: `claude/lane-new-courses-geometry-precalc-calculus`, base main `d542afea
 - **An unfinished answer uses no try:** the owner said yes (Q374, Q380, Q392, as the lead passed it on). [The design](../../plans/2026-12-24-unfinished-answer-uses-no-try.md) is read by audit eight; building waits for the blank-answer patch on main. The one list of tools is below.
 - **At the recut:** once BLANK-SUBMIT-SPENDS-NO-TRY is on main, `declareTool` refuses a tool that does not say what blank means. Plane Figures, the Proof Builder, the Unit Circle, piecewise graphs and wave graphs must each bring that rule, in the patch that adds the tool.
 - **Draft, audit eight: TAKE:** `NO-TRACKING-TEST-LISTS-THE-MATHS-FILES`, tests only, now cut on main `498674247`; full run clean. The owner asked for the draft in this session on 24 December. The first draft let the word through everywhere, and audit eight said not to take it. In this one the word stays refused except in a written list of maths files. Its merge needs the owner's own yes. F4 follows it.
-- **Delivered, with audit ten (full run clean, 22,585 tests):** GRADER-POWER-BASE-IS-ONE-NUMBER (polish row 573): `(.5)^t`, `(50/100)^t` and `(1/2)^t` were refused for the key `(0.5)^t`. It goes on row 40's third cut. No right answer turns wrong on 130,000 earlier pairs or 60,000 new ones.
+- **Delivered; audit ten: TAKE, nothing owed (full run clean, 22,585 tests):** GRADER-POWER-BASE-IS-ONE-NUMBER (polish row 573): `(.5)^t`, `(50/100)^t` and `(1/2)^t` were refused for the key `(0.5)^t`. It goes on row 40's third cut. No right answer turns wrong on 130,000 earlier pairs or 60,000 new ones.
 - **Built, its full run queued:** GRADER-NEGATIVE-IN-BRACKETS, on the patch above: a wrong answer marked right. Main takes `-2^n` for the key `(-2)^n`, and `x(-5)` for the key `x-5`. [Every saved key it touches](new-courses/negative-in-brackets-keys.tsv).
 - **Next:** the rest of piece F: piecewise and step graphs, then reading a drawn wave (the rest of P.2F to P.2I); audit findings; held exact answers on a secure Test; the "Mark the Parts" item; topic-by-topic AP Calculus verdicts.
 
@@ -60,6 +60,11 @@ Branch: `claude/lane-new-courses-geometry-precalc-calculus`, base main `d542afea
 - `src/texasStandards.js` already lists Geometry and Precalculus as courses marked "planned", with the right rule numbers and no standards. `functions/shared/aiLessonImportPolicy.mjs` already accepts both as import courses.
 
 ## Polish notes (raised only, nothing changed)
+
+- **A student's Home is close to its size limit, 693.0 KB.** Audit ten measured 690.5 on main `df50a21a8`. My four grading patches add 1,449 bytes: row 40, 842; row 573, 434; brackets, 170; the fraction box, 3. BLANK-SUBMIT adds about 1.6 KB by audit ten's count. All together: about 693.5, over the limit.
+  - Why it grows: Home loads the marking code, though no question is open. `responseCheckpoint.js` needs three small helpers that live in the same file as the graders (`ordinaryResponseGrading.mjs`). Splitting them out would let tens of KB load with the first question instead.
+  - Tried in a throwaway copy, not finished, so the saving is not measured. Three importers were moved (`responseCheckpoint.js`, `gradingSupport.mjs`, `literalWorkspace.mjs`); `workflowStageWork.mjs` still holds the tie, and there may be more. One real difficulty: a point key written as text, `(1/2, 3)`, is judged readable by the marking code itself.
+  - The code that saves a student's answer must stay in the first load (the owner's call, held by `firstLoadStudentScreens.test.mjs`); this would not change that.
 
 - **No word about brackets:** once `-2^n` is marked wrong for the key `(-2)^n`, a student with tries left reads only "Not quite", unless the question's author wrote more. A sentence about the brackets would help; its words would need the owner's yes.
 - **Refused although right, on main (24 December):** `1.5^t*80` for `80(1.5)^t`.
