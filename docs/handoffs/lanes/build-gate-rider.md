@@ -38,7 +38,7 @@ The check it saw go red once is on this lane's record as a known weak point: a r
 > - The join then needs cutting again.
 > gateRider.mjs with gateRiderApp.mjs on the whole stack here: 329 checks, 0 failed.
 
-**READY, switched off (24 December, about 03:45 UTC).** The stack: 1 to 9F, EXIT-TICKET-TIMING-ENDS (`06b166a7…`), 5 and the join `f3bf1bc6…`. Audit one has read all of it right.
+**READY, switched off (24 December, 03:35 UTC).** The stack: 1 to 9F, EXIT-TICKET-TIMING-ENDS (`06b166a7…`), 5 and the join `f3bf1bc6…`. Audit one has read this lane's patches and the join right, and its whole-stack tree matches. EXIT-TICKET-TIMING-ENDS is the assignments lane's and with audit three; this lane has not seen that audit's word on the new cut.
 
 - **The five browser jobs on `498674247c56`, tree `8809f3e8b876…`: 5 of 5 pass**: both Math Tools Lab accessibility jobs, both `pass3-student-screens` (this tool's own page, 828 checks, and the real app are in the second), and `teacher-new-view`.
 - Every suite on that exact tree passes (figures above). That main is green on its own CI.
