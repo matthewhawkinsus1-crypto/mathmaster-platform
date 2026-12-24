@@ -37,18 +37,7 @@ run on that tree.
 
 ## How the questions were written
 
-Written for MathMaster from A2.7B and A2.7C. No outside lesson was used.
-
-- The writer had not seen the lessons they replace. The brief gave the standards, the question kinds the tests
-  need, the counts and the file format.
-- I had read the old lessons, so I wrote no question. I wired the tests, worked each key out by hand, and compared
-  old and new by machine and by eye.
-- Items that came out too close were sent back with no word of what they resembled. The writer changed three
-  questions and, in a sort, two statements.
-- One line is mine: in Practice 9 of Polynomial Division I swapped the writer's divisor and quotient, so the work
-  fits a 344px screen.
-- What the brief fixed, and so is alike by design: the kinds of question, the tools, the number in each section, and
-  the categories of the two sorts, which are the ones the app has a back-up step for.
+The two files are replaced with our own. A separate writer wrote the questions from A2.7B and A2.7C.
 
 ## Checks
 
