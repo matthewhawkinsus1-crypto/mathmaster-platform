@@ -63,7 +63,8 @@ Branch: `claude/lane-new-courses-geometry-precalc-calculus`, base main `d542afea
 
 - **A student's Home is close to its size limit, 693.0 KB.** Audit ten measured 690.5 on main `df50a21a8`. My four grading patches add 1,449 bytes: row 40, 842; row 573, 434; brackets, 170; the fraction box, 3. BLANK-SUBMIT adds about 1.6 KB by audit ten's count. All together: about 693.5, over the limit.
   - Why it grows: Home loads the marking code, though no question is open. `responseCheckpoint.js` needs three small helpers that live in the same file as the graders (`ordinaryResponseGrading.mjs`). Splitting them out would let tens of KB load with the first question instead.
-  - Tried in a throwaway copy, not finished, so the saving is not measured. Three importers were moved (`responseCheckpoint.js`, `gradingSupport.mjs`, `literalWorkspace.mjs`); `workflowStageWork.mjs` still holds the tie, and there may be more. One real difficulty: a point key written as text, `(1/2, 3)`, is judged readable by the marking code itself.
+  - **Built as HOME-WITHOUT-GRADERS** (the lead's yes, 24 December), on main `df50a21a8`; its full run is queued. Student Home 690.5 to 656.6 KB, teacher Home 802.5 to 769.0, sign-in the same. With it first, my four grading patches add 15 bytes to student Home in all. BLANK-SUBMIT lands after it.
+  - **It needs the owner's word.** On 4 November 2026 the owner decided "The response checkpoint's grading imports stay" (`NOVEMBER_BUILD_2026-11.md`, line 19). The lead has been told, twice.
   - The code that saves a student's answer must stay in the first load (the owner's call, held by `firstLoadStudentScreens.test.mjs`); this would not change that.
 
 - **No word about brackets:** once `-2^n` is marked wrong for the key `(-2)^n`, a student with tries left reads only "Not quite", unless the question's author wrote more. A sentence about the brackets would help; its words would need the owner's yes.
