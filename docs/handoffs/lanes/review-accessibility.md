@@ -1854,6 +1854,22 @@ The lanes lead's ruling, 02:23 UTC: one tree with all four, one run of the full 
 
 **The run, on this exact tree, one thing at a time:** both teacher views; the platform suite alone; tools and plain checks; first-load bytes; the 16 browser jobs that open attendance, rewards, or the teacher screens; the 38 emulator suites. Results go here as they come. **Not ready until they are in.** Both teacher views, 02:27 UTC: exit 0 at 1366 and 390 for marks, live room, rewards and standards, no difference between the views. The other browser jobs are left to CI on the pull request.
 
+**Main moved to `60a4f37aa616` (#965, #966), 02:40 UTC: no clash.** Every patch applies with the same sha256, ledger exit 0. The run goes on: `498674247c56` is a green main (CI run 51477178190), and none of the four touches a file the merge changed or a screen that draws the calculator, sign-in or the deletion words. Trees on the new main:
+
+| Patch | Tree |
+|---|---|
+| **The four, all five files** | `d9658d442a91` |
+| 469 / N78 / 377, each alone | `59024b22bf3c` / `b532e92c9f2f` / `e0b969de38b9` |
+| 469 and 521 with the join | `2034824e4eaa` |
+| TEKS-COURSE-CHOSEN-SAID / TEKS-PATHWAY-KEEPS-PLACE | `2fd407bf0ea2` / `64218da36623` |
+| DISCIPLINE-PRESS-SAID, then HELD-KEY, or then UNDO with its join | `fbc6ac09a035`, `03fcf688e686`, `f5f34664b5c7` |
+| REWARD-SUGGESTION, after N78 | `6574ca3d5a27` |
+| LIVE-ATTENDANCE / ATTENDANCE-HISTORY, each alone | `64d2b1cd3338` / `395296b292d5` |
+| The two of row 510, held | `da3c1711a664` |
+| The draft of 226 on 491, for the pictures | applies |
+
+**Row 226, when it is cut:** it changes how the keypad calculator looks on the STAAR screen, and #965 changed `CalculatorPanel.jsx`. So it is cut on the newest main, and its runs include the calculator's own browser jobs.
+
 # Comparison, all parts
 
 ## Against the conformance report draft
