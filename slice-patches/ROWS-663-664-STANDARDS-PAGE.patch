@@ -35,7 +35,7 @@ index 0000000000000000000000000000000000000000..2740c54083e96517115223f3b2a878a7
 +
 +Held by `tests/platform/teksItemsForClass.test.mjs` and `tests/browser/teacherWorkflow/standardsPageJourneys.mjs`.
 diff --git a/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json b/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
-index e1112025b799665701de72e804e0f17811c34450..fd6cbc4b08b826b8d7fd639db5a2ac4cdd1c3bac 100644
+index e1112025b799665701de72e804e0f17811c34450..09e44ca3d301c9debd285b1a425961e9665a8400 100644
 --- a/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
 +++ b/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
 @@ -1,5 +1,12 @@
@@ -46,23 +46,22 @@ index e1112025b799665701de72e804e0f17811c34450..fd6cbc4b08b826b8d7fd639db5a2ac4c
  {"key":"4a7ef48ac63084bc","at":"+357,2","box":"a","what":"The new view only (html[data-teacher-view]): the page is titled as its tab; the classic view keeps its title"},
 +{"key":"508a9214f24c2b07","at":"+181,2","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
 +{"key":"6f861e41e5f79bdc","at":"+1","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
-+{"key":"9e4c0cdf01b0f2d8","at":"+25","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
  {"key":"a73d8188e83127e7","at":"+337","box":"c","what":"An attribute only the new view's styles read; nothing is drawn differently in Classic"},
 +{"key":"ec2177a4a35850c9","at":"+455","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
++{"key":"f3ec6b2d8e64a3fa","at":"+19","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
  {"key":"fb878989078cee49","at":"+354","box":"a","what":"The new view only (html[data-teacher-view]): the page is titled as its tab; the classic view keeps its title"}
  ]
-diff --git a/docs/plans/switch-ledger/src/platform/mastery/teksDashboardAssignments.js.json b/docs/plans/switch-ledger/src/platform/mastery/teksDashboardAssignments.js.json
+diff --git a/docs/plans/switch-ledger/src/platform/mastery/itemsForStudentsShown.js.json b/docs/plans/switch-ledger/src/platform/mastery/itemsForStudentsShown.js.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..da265fce2d11a7b2c5692bed5bb4bb13b4d90106
+index 0000000000000000000000000000000000000000..de9f70a3dd8f8f6e7c319322f9e2efaae050d7de
 --- /dev/null
-+++ b/docs/plans/switch-ledger/src/platform/mastery/teksDashboardAssignments.js.json
-@@ -0,0 +1,4 @@
++++ b/docs/plans/switch-ledger/src/platform/mastery/itemsForStudentsShown.js.json
+@@ -0,0 +1,3 @@
 +[
-+{"key":"f0559e7c8aaa601a","at":"+18","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
-+{"key":"f88d33b12ae69c8d","at":"+26,13","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"}
++{"key":"7ea377a36cde514b","at":"+1,14 (added)","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"}
 +]
 diff --git a/src/TexasStandardsDashboard.jsx b/src/TexasStandardsDashboard.jsx
-index abb8bfe1a27aec16d8030ef3a19bffde8462e58f..08ea67098facc03612f1427189058a17630f6f6e 100644
+index abb8bfe1a27aec16d8030ef3a19bffde8462e58f..1ec0418ecd7fca81ccac715e4201b930a7d2943a 100644
 --- a/src/TexasStandardsDashboard.jsx
 +++ b/src/TexasStandardsDashboard.jsx
 @@ -1,4 +1,4 @@
@@ -71,16 +70,15 @@ index abb8bfe1a27aec16d8030ef3a19bffde8462e58f..08ea67098facc03612f1427189058a17
  import {
    ALGEBRA_I_REPORTING_CATEGORIES,
    TEXAS_MATH_ACTIVE_COURSES,
-@@ -22,7 +22,7 @@ import {
-   serverRecordCellText, serverRecordCodes, serverRecordExportCells, serverRecordFor, serverRecordsByStudentId,
- } from './platform/mastery/serverMasteryRecord.js';
- import { fetchTeacherServerMastery } from './platform/mastery/teacherServerMasteryReads.js';
--import { teksDashboardAssignments } from './platform/mastery/teksDashboardAssignments.js';
-+import { itemsForStudentsShown, teksDashboardAssignments } from './platform/mastery/teksDashboardAssignments.js';
- import CognitiveDemandView from './components/teacher/CognitiveDemandView.jsx';
- import CcmrDashboard from './components/teacher/CcmrDashboard.jsx';
- 
-@@ -178,8 +178,8 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments
+@@ -16,6 +16,7 @@ import {
+   buildStandardsExportPayload,
+ } from './masteryEngine.js';
+ import { legacyPerformanceTone, toneChip } from './platform/profile/performanceTone.js';
++import { itemsForStudentsShown } from './platform/mastery/itemsForStudentsShown.js';
+ import { compareStudentsByName, formatStudentName, studentIdLabel } from './platform/studentName.js';
+ import {
+   SERVER_RECORD_EXPORT_HEADERS, SERVER_RECORD_LABEL, SERVER_RECORD_NAME, SERVER_RECORD_NOTE, SERVER_RECORD_SOURCES,
+@@ -178,8 +179,8 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments
    const profileMap = useMemo(() => Object.fromEntries(profiles.map((profile) => [profile.studentId, profile])), [profiles]);
    const itemAnalytics = useMemo(() => buildItemAnalytics({ students, assignments: masteryAssignments }), [students, masteryAssignments]);
    const courseItemAnalytics = useMemo(
@@ -91,7 +89,7 @@ index abb8bfe1a27aec16d8030ef3a19bffde8462e58f..08ea67098facc03612f1427189058a17
    );
    const taggedItems = courseItemAnalytics.filter((row) => row.primaryTeks.length && row.dok).length;
    const coverage = courseItemAnalytics.length ? Math.round(taggedItems / courseItemAnalytics.length * 100) : 0;
-@@ -310,6 +310,7 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments
+@@ -310,6 +311,7 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments
    const exportFull = () => {
      const payload = {
        ...buildStandardsExportPayload({ students, assignments: masteryAssignments }),
@@ -99,7 +97,7 @@ index abb8bfe1a27aec16d8030ef3a19bffde8462e58f..08ea67098facc03612f1427189058a17
        // Its own section, never merged into the assignment evidence above (F4).
        mathMasterRecord: {
          label: SERVER_RECORD_LABEL,
-@@ -320,6 +321,16 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments
+@@ -320,6 +322,16 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments
      download('mathmaster_texas_math_mastery_export.json', JSON.stringify(payload, null, 2), 'application/json;charset=utf-8');
    };
  
@@ -116,7 +114,7 @@ index abb8bfe1a27aec16d8030ef3a19bffde8462e58f..08ea67098facc03612f1427189058a17
    const viewButtons = [
      ['matrix', 'Student Matrix'],
      // The class-level question the standards matrix cannot answer: is this
-@@ -391,8 +402,9 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments
+@@ -391,8 +403,9 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments
            <p data-mathmaster-record-note style={{ flex: '1 1 100%', margin: 0, color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))' }}>
              {SERVER_RECORD_NOTE}{serverRecordState === 'loading' ? ' Loading…' : ''}{serverRecordState === 'unavailable' ? ' It could not be loaded just now; the assignment evidence is shown alone.' : ''}
            </p>
@@ -128,7 +126,7 @@ index abb8bfe1a27aec16d8030ef3a19bffde8462e58f..08ea67098facc03612f1427189058a17
                <thead>
                  <tr style={{ background: 'var(--mm-surface-sunken)' }}>
                    <th style={{ textAlign: 'left', padding: '10px' }}>Student</th>
-@@ -440,7 +452,7 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments
+@@ -440,7 +453,7 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments
              </table>
            </div>
  
@@ -137,22 +135,13 @@ index abb8bfe1a27aec16d8030ef3a19bffde8462e58f..08ea67098facc03612f1427189058a17
              {selectedStudent ? (
                <>
                  <h3 style={{ margin: 0 }}>{formatStudentName(selectedStudent)}</h3>
-diff --git a/src/platform/mastery/teksDashboardAssignments.js b/src/platform/mastery/teksDashboardAssignments.js
-index 9fbc5bf09d9f216c1d9531fbe532cc82647b33aa..85abd7389709fcdd335d99ea772feb6710a2649f 100644
---- a/src/platform/mastery/teksDashboardAssignments.js
-+++ b/src/platform/mastery/teksDashboardAssignments.js
-@@ -15,6 +15,7 @@
-  * learning paths, My Path's skill choice) are unchanged: what feeds those is
-  * decision 69's (B), not yet the owner's.
-  */
+diff --git a/src/platform/mastery/itemsForStudentsShown.js b/src/platform/mastery/itemsForStudentsShown.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..d391f999fdf1422e28e2dd88d3d39282b678e822
+--- /dev/null
++++ b/src/platform/mastery/itemsForStudentsShown.js
+@@ -0,0 +1,14 @@
 +import { assignmentIsForStudent } from '../../assignmentLifecycle.js';
- import { getStoredAssignmentQuestions } from '../contract/storedAssignmentV5.js';
- 
- export const teksDashboardAssignments = (assignments) => (Array.isArray(assignments) ? assignments : []).map((assignment) => (
-@@ -22,3 +23,16 @@ export const teksDashboardAssignments = (assignments) => (Array.isArray(assignme
-     ? { ...assignment, questions: getStoredAssignmentQuestions(assignment) }
-     : assignment
- ));
 +
 +/*
 + * ONE CLASS'S LINES IN ITEM ANALYSIS. The students shown are one class's when the teacher chose a class, but every
@@ -168,10 +157,10 @@ index 9fbc5bf09d9f216c1d9531fbe532cc82647b33aa..85abd7389709fcdd335d99ea772feb67
 +};
 diff --git a/tests/browser/teacherWorkflow/standardsPageJourneys.mjs b/tests/browser/teacherWorkflow/standardsPageJourneys.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..3283c35d2fbb1e1ebf4743551e803709d5bf768b
+index 0000000000000000000000000000000000000000..cc0a59618e2d0c06a68c887abe6715ff91e8b66a
 --- /dev/null
 +++ b/tests/browser/teacherWorkflow/standardsPageJourneys.mjs
-@@ -0,0 +1,116 @@
+@@ -0,0 +1,120 @@
 +// THE STANDARDS PAGE, ONE CLASS CHOSEN (polish walk rows 663 and 664).
 +//
 +//   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &
@@ -220,6 +209,8 @@ index 0000000000000000000000000000000000000000..3283c35d2fbb1e1ebf4743551e803709
 +const screen = page.locator('[data-screen="mastery"]');
 +await screen.waitFor({ timeout: 60_000 });
 +const matrix = screen.getByRole('region', { name: 'Student mastery matrix' });
++// The made-up answers are on Algebra I standards, whichever course the page opens on.
++await screen.getByRole('button', { name: 'Algebra I', exact: true }).click();
 +await matrix.locator('tbody tr').first().waitFor({ timeout: 60_000 });
 +const cut = () => matrix.evaluate((box) => {
 +  const edge = box.getBoundingClientRect().left + box.clientWidth;
@@ -262,6 +253,7 @@ index 0000000000000000000000000000000000000000..3283c35d2fbb1e1ebf4743551e803709
 +await page.evaluate(() => window.scrollTo(0, 0));
 +await picture('items-1366');
 +await classBar.selectOption(every);
++await screen.getByRole('button', { name: 'Algebra I', exact: true }).click();
 +await page.waitForTimeout(1500);
 +check(await items.count() > count && (await lessons()).some((name) => OTHERS.test(name)), 'with every class chosen, every lesson is listed, as before', String(await items.count()));
 +await context.close();
@@ -276,6 +268,7 @@ index 0000000000000000000000000000000000000000..3283c35d2fbb1e1ebf4743551e803709
 +  await open.waitFor({ timeout: 90_000 });
 +  await open.evaluate((button) => button.click());
 +  const box = usual.getByRole('region', { name: 'Student mastery matrix' });
++  await usual.locator('[data-screen="mastery"]').getByRole('button', { name: 'Algebra I', exact: true }).click();
 +  await box.locator('tbody tr').first().waitFor({ timeout: 60_000 });
 +  await usual.waitForTimeout(500);
 +  check(await box.evaluate((element) => element.scrollWidth - element.clientWidth) <= 1, 'classic view on a laptop: both standards are whole', JSON.stringify(await box.evaluate((element) => [element.clientWidth, element.scrollWidth])));
@@ -326,7 +319,7 @@ index 986fde46546d3a606c27b8c7b5f46fc67b82c6e9..18d99a6fd09adc007f80165e40b788f1
    // The calculator's number keys, read where they are on the screen, in every mode.
 diff --git a/tests/platform/teksItemsForClass.test.mjs b/tests/platform/teksItemsForClass.test.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..c4e323ccabe237484f5e01441e3cd47538e625d2
+index 0000000000000000000000000000000000000000..a442e51e320b355c43ed530e3abfb5dd137a76dc
 --- /dev/null
 +++ b/tests/platform/teksItemsForClass.test.mjs
 @@ -0,0 +1,32 @@
@@ -335,7 +328,7 @@ index 0000000000000000000000000000000000000000..c4e323ccabe237484f5e01441e3cd475
 +import assert from 'node:assert/strict';
 +
 +import { buildItemAnalytics } from '../../src/masteryEngine.js';
-+import { itemsForStudentsShown } from '../../src/platform/mastery/teksDashboardAssignments.js';
++import { itemsForStudentsShown } from '../../src/platform/mastery/itemsForStudentsShown.js';
 +
 +const lesson = (id, assignedClassIds) => ({ id, title: id, assignedClassIds, questions: [{ type: 'numeric' }, { type: 'numeric' }] });
 +const right = { status: 'correct', totalAttempts: 1 };
