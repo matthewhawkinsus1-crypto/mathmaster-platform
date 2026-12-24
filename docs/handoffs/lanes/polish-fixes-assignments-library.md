@@ -2,6 +2,14 @@
 
 Newest first.
 
+## 2026-12-24, 02:55 UTC: both teacher views are done but for one color; one difference
+
+- **The review, both views, 1366 and 1024 by 768, on `498674247c56`** (Library, Assign to class, a class ticked, Save Dates; the app itself, all twenty-one joined, sealed, CI's fonts): the title is said once; it opens on title, folder and dates, then the classes; "What students will actually do" and "Section Balance & Rigor" are in step 4. In the new view #926's "TEKS, question by question" follows them and nothing overlaps. ![Step 4 in the new view](../../../slice-patches/assignments-library/pictures/review-check-with-teks-new-view.jpg) The picture is of a window 2,400 high, to have all three in one.
+- **HELD-LIBRARY-OPENS-ITS-LESSON, new view, driven by me too, both sizes:** no class, a class, a class and a folder, and the Repair Center button: right each time, as audit three found.
+- **REVIEW-FIRST-BOX-WORDS:** the same words in both. **REVIEW-FIRST-BOX-QUIET:** its grey was not seen: my lesson had an import note, which stays yellow by design, and my second had one question, where the box needs four. It is seen once more after the suites. The box does not ask which view it is in.
+- **THE ONE DIFFERENCE between the views in my patches: row 53, EDITOR-NAMES-GRADE-EXPORT.** The message says "Grade Export will mark anything already exported whose grades change as Changed since export." That is the classic menu's name. The new view's menu says "TEAMS" there (in a district without that gradebook, "Grade export"). Today's word, "Grade Transfer", is in neither menu, so the patch makes nothing worse. The owner has approved the sentence as it is. **Recommendation: land it, and give the new view its own name for the place when that view becomes the usual one.**
+- **`EDITOR-THREE-TOGETHER`: its suites are running on the exact cut,** tree `84d87ad2ea25`. Nothing else is owed for it here.
+
 ## 2026-12-24, 02:45 UTC: main is `60a4f37aa616`; every patch applies with the same hash
 
 **The lead, 02:38 UTC, in short:** main `498674247c56` is green in its own CI (102 passed, 0 failed, 3 skipped; the lead read it, I did not). Main moved to `60a4f37aa616` (#966 deletion leftovers, #965 the calculator closes on Escape). Try the patches there; report only one that no longer applies, changes hash or is on main. Runs on `498674247c56` stand and count, unless a patch touches a changed file or a screen that draws the calculator, sign-in or the deletion words.
