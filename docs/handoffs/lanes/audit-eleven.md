@@ -2899,6 +2899,13 @@ test files, 211 of 211. The lane's browser checks after groups 5 to 9 on the new
 
 **Not checked by me:** the driver's other seven parts; a build; the suite.
 
+**On #954's newest join `015254d46c12`** (lane branch at `1774db9b3`, 00:38 UTC on 24 December): the 28 files are
+byte for byte the fifth cut's. Rebuilt by me: 27 of 27 trees as the README gives them; group ends `9ffab6e0751a`,
+`e545313f92cc`, `5226d3ef2731`, `d1e239a20ce6`, `6f45fec5c880`, `ad1b1a37d7c2`; ledger exit 0 per group.
+The lane's browser checks after groups 5 to 9, its runs and on the join before this one (`6d49b3ce52b6`, two
+browser test files earlier): every driver exit 0; Places 464, 480 and 480 checks after groups 7, 8 and 9;
+SecureTest 193 each time.
+
 **So: records only, confirmed.** The product code and tests are what was audited; the verdicts on those patches
 stand.
 
