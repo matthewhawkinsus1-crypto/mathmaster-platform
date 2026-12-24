@@ -295,6 +295,22 @@ From `claude/lane-student-view-question-frame` at `8adeb4599`, sha256 `c968b6b2d
 - **Built files that differ:** `checkpointShape`, `PathSessionPlayer`, the test cycles model, and the manifest. Nothing a student is graded on changes.
 - **Not covered, as the lane says:** a step finished in Step Algebra on those screens still moves the cursor to the box.
 
+### Accessibility groups 2 and 3 for main after polish set A
+
+From `claude/lane-accessibility-fixes`, for the main whose tree is `c8c7f3daa0b0`. That main does not exist yet. I built it from its parts (main `8397800f1`, #990, #991, #955, #960, #962, set A) and got the same tree.
+
+| Patch | sha256 | Tree | Verdict |
+| --- | --- | --- | --- |
+| Group 2, student screens | `a5d3027cc1f9` | `f11c885eca22` | **TAKE** |
+| Group 3, plan supports, on group 2 | `112062bee0e0` | `4c770121009f` | **TAKE** |
+
+- **What differs from the cuts I confirmed:** group 2, no line outside the ledger's records. Group 3, only `WeeklyPathGoalPanel.jsx`, its browser case and one sentence of the note.
+- **The join by hand is right.** Set A shows "Practice for this skill is being prepared" in the place of a session's reason, with no Start button. A decluttered screen hides the reason and keeps that sentence. Without it the card would give no way on and no cause.
+- **What is new on that main, against Q and M:** nothing set A or the five pull requests add sits inside a part that Q hides. The new "Correct" on a right answer a student comes back to is outside those parts. No new text on a student's screen has a fixed size. Of the other twelve open pull requests I looked at, one changes a file Q marks (#934, held) and none adds a word with a fixed size; Grab the Graph's two names inside the drawing follow the drawing, as every graph does.
+- **Run by me on both groups:** 57 of 57 cases; 3,951 related tests pass, 0 fail, 2 skipped; ledger 0 on each; lint 0; the same 97 workflow jobs. The case goes red when the sentence is hidden.
+- **Raised, not owed:** no case notices if a session's reason line stops being hidden. F41 looks for "Recommended for you" and "and says why", not for the reason itself.
+- **Not run:** the full suite. The lane's was still going on these trees.
+
 ### Accessibility groups 2 and 3 on main `45f9341d7`, and larger text on its own
 
 From `claude/lane-accessibility-fixes`. Every sha256 and tree matches the lane's. **The three verdicts stand on these bytes; use these, not the cut below.** The owner's yes is needed as before.
