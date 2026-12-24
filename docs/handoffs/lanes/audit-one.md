@@ -2,6 +2,31 @@
 
 Written by the rostering-designs audit lane. Newest first. Times are UTC, when each verdict was sent to the lanes lead. Private items are left out; the lanes lead has them.
 
+## 2026-12-24 15:04 UTC: a correction to my comparison of reasons; Recovery cuts 6 and 1, row 21 and the O79 heading read
+
+**1. A CORRECTION.** My comparison of reasons (13:59) read only the records under switch-ledger/src/. It skipped those for the server's files, under switch-ledger/functions/. Done again in full, with the number of rows checked against a plain count: 40 steps from one form to the next, all of today's.
+- **The first answer stands:** no reason lost, and none changed where I had said "records only".
+- **The second did not.** I said one form claimed too much. Joined cut 1 had five reasons that also did, four of them in the server's records: they named Q196 for cut 1C's own mark, which no decision names, or did not say that the words still wait. Its lane found them, not I. They are mended below.
+
+**2. RECOVERY,** cut on main 8397800f19fe, all **CONFIRMED:**
+| patch | sha256 | tree |
+|---|---|---|
+| cut 6 | 46bdaa854053655e6caba96fe03b2c9a3e46cf074168ff60aca3d229cd518e98 | 06e9f5621eb6 |
+| joined cut 1 on it | b66ead174bd013f47ae50160e693ed235cd52c8f18521435991c908d07198aa8 | 713252b1b35b |
+| joined cut 1 alone | 03523d4dd1820772912c11dc8e25a4d0a98f466c3cae053b8264e83251a37a20 | 828f35e372a4 |
+- Cut 6: three reasons and its note, no code. They now say that Q347 covers the 90% sentence and that the 85% waits. **It must not land before that answer.**
+- Cut 1: the closing line's line height, one assertion, five reasons and three notes. I read the reasons and notes against the decisions page: Q196 and Q205 are quoted as they stand there, and no words are said to be approved.
+- Submit, answer saved, 1366 by 768: 5 pixels inside on question 2 and 25 on question 1 (main 20 and 40). The three cases of last time are still right. 3,851 of 3,851 nearest tests, 17 of 17 plain checks.
+- **On today's main, 0949942742b6, both forms of cut 1 need a new cut:** one ledger record clashes. Cut 6 applies. By the lead's rule nobody cuts before the firm base.
+
+**3. ROW 21,** HELD-PLANNED-SKILLS-ARE-NAMED, new cut 51556cd2e3db242b38dc64ceac415077f418da6710e5656e673fb7d6a3d16ca4, tree 5267c15b0608 on 8397800f19fe; with 16 and 29 4e1fcd2af700. **CONFIRMED: TAKE on the owner's yes.** The form I passed turned texasLogicGuard.test.mjs red, and I had not run that test. I put the old line back and saw it red; the new line passes, and shows the same words. Applies on 0949942742b6; 660 of 660 nearest tests there.
+
+**4. THE RECOVERY'S REVIEW HEADING (O79),** HELD, 20ab1f32800f4dfa47c5e2ab5cd1fd49a8f96d887fedcdcb0236e1df6e69a8c9, tree 32b81d003c33. **READ RIGHT.** It waits for the integrator's word on two files and for the owner's yes.
+- No marking line changes: the new value is read in one place, the heading.
+- No other page can get it. Two pages name a question's button. The secure Test does so only when it is secure, and is then left out; a teacher's preview and Corrections name none.
+- 577 of 577 tests that name the grader. Three breaks, all red. It applies on 0949942742b6 and on top of cuts 6 and 1.
+- By reading only, no browser. The words are mended, not the loss itself: a student who still presses the Recovery's Submit, then "Submit anyway", turns it in without the answer on the screen.
+
 ## 2026-12-24 14:44 UTC: GATE RIDER 9G, the scroll check made certain: TAKE, after 9F
 
 - claude/lane-build-gate-rider at be05b93ad, GATE-RIDER-9G-SCROLL-TEST.patch, sha256 e217c4b8c27d96d8a62d4cfe99e131d8ceff3d67a4ee9247d1f15eb50b6cbea4. A test only: one file, tests/browser/gateRiderApp.mjs, no ledger record, no reason to compare.
