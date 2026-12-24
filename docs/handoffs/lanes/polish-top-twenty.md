@@ -2,6 +2,14 @@
 
 Newest first. Rows are numbered as on the polish walk (`docs/handoffs/lanes/polish-walk.md` on `claude/lane-polish-walk`). Base: main `5f52032a5`. Made-up people only, in the in-memory test school on main and on single screens drawn from made-up data (not the demo school, which is not on main); nothing from production was read or written.
 
+## 2026-12-24, 14:54 UTC: main is now `0949942742b6`: every waiting patch applies; no new cuts before the firm base
+
+Main `0949942742b644b9d49d8a0f545cdcea1683df93`, its checks not finished. Cheap check only (`git apply`, ledger, `switchLedger.test.mjs`, own tests): all 22 patches and stacks green with the same sha256. **None needs a new cut.** No build, browser or suite on it, by the lead's rule.
+
+Trees: `mark-contacted-once` `60919bb6451a`; on it `support-cards-one-press` `111e913d6ece` and row 6 `51497b29e812`; `save-contact-once` `42eac83d2edf`; on it `contact-form-keeps-the-next-words` `ccc14dcb7dbb`; on that `contact-form-empties-at-the-press` `635b46be509e`; row 10 `a10ba2ded038`; the contact patch `95ccf7e58ade`; rows 34 to 36 together `5eff95514be5`; row 159 `b45e466dd716`; row 374 `17cd0be694ce`.
+
+**Stopped:** older copies and rows waiting for the owner get nothing but this check. No other work is looked for.
+
 ## 2026-12-24, 14:09 UTC: `contact-form-empties-at-the-press`, second cut
 
 sha256 `cbd7033ae5603ec012919f2c3f880738fc2fdecfb6b177a6af8c574e024f9d13`, tree on main `8397800f19fe` `ad8a8cf6c788`. **HELD, waits for the owner's yes (O76). Audit two: CONFIRMED;** its two changes are in. It replaces `f76277a103dc`: do not take that one. Browser, both views: main 4 wrong, this 0. Bytes 0, 0, 0.
