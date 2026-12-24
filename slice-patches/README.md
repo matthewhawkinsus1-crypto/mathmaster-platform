@@ -49,7 +49,7 @@ Each was checked against the server's own function in the emulator, and each has
 The owner said yes to this row on 24 December (Q347). It stays held until a clean full test run and a finished audit are written down. The file is `ASVAB-1-ACROSS-A-BRACKET.patch`, `cd2942f8bb35a7c41f63bcab22dbb9850d99c06aa35b81d8e987be163332eee7`.
 
 - **Audit: finished.** Audit two says TAKE on this same file: `docs/handoffs/lanes/audit-two.md` on `claude/lane-audit-two`, under "The five ASVAB questions".
-- **Clean full test run: owed.** It has only been run together with the other patches here. A run of ASVAB-1 alone on `main` `5083a3cd6` (tree `29e63d95d385`) is queued behind the browser list: the platform suite, tests/tools, the plain checks, lint, build, the emulator suites, and the 7 browser jobs CI picks for it.
+- **Clean full test run: owed.** It has only been run together with the other patches here. A run of ASVAB-1 alone on `main` `498674247` (tree `5878f32331d8`) is queued behind the browser list: the platform suite, tests/tools, the plain checks, lint, build, the emulator suites, and the 7 browser jobs CI picks for it.
 
 **What a student sees, beyond what the owner's page says.** The page names the key, 18 to 29, and the refresh button. The patch also does this:
 
@@ -57,6 +57,25 @@ The owner said yes to this row on 24 December (Q347). It stays held until a clea
 - One wrong option changes with the key. In the example, 72 becomes 116.
 - The last line of the solution says 29, not 18.
 - College & Career practice tests take it with the next functions deploy. The refresh button holds back My Math Path only.
+
+### On `main` `498674247` (#964, #925 and #926, 24 December)
+
+Every patch applies as it is, with the same sha256, except ASVAB-FIVE-OVER-CONTENT-FIXES, which was already waiting. None changes a file that this `main` changed, and none of them is on `main` yet.
+
+| Patch | Tree on `498674247` |
+|---|---|
+| ASVAB-1, 2, 3, 5, 6, in that order | `5878f32331d8`, `bc73c01a8e8c`, `6ab5ce0954fc`, `e34ce27d496d`, `59ccab846d09` |
+| ASVAB-FIVE-ON-MAIN | `907e1ed21837` |
+| The two SECURE-TEST patches, then WHOLE-BANK-CHECKER | `979e5438966a` |
+| PATH-A, then PATH-B, then EXAM-PRACTICE-COMES-LATER | `55812144ed0b`, `fa7d4ebdfd11`, `995759c9d452` |
+| EXAM-PRACTICE-COMES-LATER alone; REPORT-SAVED-PATH-SETTINGS alone | `6e79fe2070ff`; `1040f3c4a0d0` |
+| All of them together | `cad7ce87c68d` |
+
+**Ran there:** the ledger is clean for ASVAB-1 alone and for all of them together. All together, the tests near these patches: 127 pass, 0 fail, 0 skipped.
+
+**Queued there, after the browser list on `5083a3cd6` ends:** first ASVAB-1 alone, then all together. Each gets the platform suite, tests/tools, the plain checks, lint, build and the 38 emulator suites. ASVAB-1 alone also gets the 7 browser jobs CI picks for it.
+
+**All together, 7 browser jobs, not all 71:** the ones whose drivers open My Math Path, exam practice or the teacher's exam pages, two of them holding new checks. The risk: a clash between these patches and this `main` on any other screen would first show in CI on the pull request.
 
 ### On `main` `5083a3cd6` (#901, 23 December)
 

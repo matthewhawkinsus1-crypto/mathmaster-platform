@@ -12,7 +12,9 @@
 
 ## Where it stands
 
-**`main` is now `5083a3cd6` (#901, 23 December).** Every patch still applies as it is, with the same sha256, except ASVAB-FIVE-OVER-CONTENT-FIXES, which was already waiting.
+**`main` is now `498674247` (24 December).** Every patch still applies as it is, with the same sha256, except ASVAB-FIVE-OVER-CONTENT-FIXES. None is on `main` yet. The browser list stays on `5083a3cd6`, where 35 of 70 jobs have passed and none has failed. What has not started runs on `498674247`. [The trees and the queue](../../../slice-patches/README.md).
+
+**`main` before that was `5083a3cd6` (#901, 23 December).** Every patch still applies as it is, with the same sha256, except ASVAB-FIVE-OVER-CONTENT-FIXES, which was already waiting.
 
 **On `5083a3cd6` with every patch here (tree `842deb3d5010`):** the platform suite has 22,553 pass, 0 fail, 2 skipped. tests/tools, plain checks, ledger, lint and build exit 0. First load is 0 bytes against that same `main`. 33 of 38 emulator suites are done, all exit 0. CI's 70 browser jobs come next and none has started.
 
