@@ -2,6 +2,105 @@
 
 Newest first.
 
+## 2026-12-24, 00:50 UTC: the owner's yes (Q347) against this lane's patches, row by row
+
+**Task, lanes lead, 00:47 UTC, in full:** "THE OWNER SAID YES (Q347, 00:37 UTC; I read it on docs/commercial/owner-decisions.md on claude/district-platform-phase2 at 915c89bdc): the eight groups on docs/commercial/owner-polish-eight-groups.md (that page is on branch claude/lane-polish-walk, commit dd806fbbd) may each merge once checks are clean and an audit's TAKE stands. The integrator merges; it is not a release, deploy or switch. YOURS: rows 4, 38 and 319 (TEKS-WORDS), 10 and 42 (GRADES-DETAILS-WORDS), 41, 47, 147, 151, 154, 155, 158, 169, 227, 401, 407, 468; row 147 also needs a server update. DO NOW, in a pause: read that page row by row against your present patches. If a patch shows a person ANYTHING different from what the page says (words changed by an audit since, such as J's "No Test answers…" or C's hint), it needs a new yes: list those for me exactly, old and new. Then send me one table and put it on your status page: row, patch name, sha256, audit and verdict with its page, what has run on which main and tree, what is still owed, and for 147 which server function. Rows of yours not in the yes stay waiting. Nothing lands before your lists end and I write the ready row."
+
+**Read:** the decision at `915c89bdc`, the eight groups at `dd806fbbd`, and the long list it points to (`owner-polish-yes-2026-12-23.md`), which quotes the words. This lane's rows on both read the same as at `5baca989b`, the version before the answer.
+
+### 1. Nothing contradicts what the owner read
+
+Every sentence the two pages quote is in the patch, letter for letter, and every hash there is the hash of the present file.
+
+**But the pages quote samples.** The words below are in the patches and on neither page. They were on `slice-patches/WORDS-before-after.md`, which the long list links to, in their present form before the answer. Whether the yes reaches them is not this lane's to say. **Recommendation:** ask the owner once, for this list.
+
+| Row | Today | The patch |
+| --- | --- | --- |
+| 4, 38, 319 | 42 Algebra I question records | 42 Algebra I questions |
+| | Q1 · freeResponse | Question 1 · Typed answer (the page shows only "Typed answer") |
+| | guidedPractice, and the other purposes and levels by their code | Guided practice, and the app's own name for each |
+| 4, 38, 319, 10, 42 | The code name of each other kind of question, such as `literal` | A name for each of the 55 kinds, such as "Literal equation"; the whole list is on the words page. "Other kind" for one not listed |
+| 41 | Skills with evidence | Standards worked on |
+| | structural complexity, independent of depth | the hardest questions they get right most of the time, 1 to 5 |
+| | System signals, teacher confirmations, dismissals and actions remain separate in this append-only history. | What MathMaster noticed, and what a teacher confirmed, set aside or did. Entries are added, never changed. |
+| 47 | Establishing Baseline (or "baseline"), also in Weekly Path, the level by course, and the name of a teaching group | Not enough work yet, in each (the page says "beside each student") |
+| 147 | Cannot be assigned securely yet | Not ready to assign yet |
+| | … is not available: this Test Cycle cannot be assigned securely yet. Fix what is listed under "Cannot be assigned securely yet" on this Test, then try again. | … is not available: this Test is not ready to assign yet. Fix what is listed under "Not ready to assign yet" on this Test, then try again. |
+| | Secure Test can issue equivalent questions for every target | There are enough equal questions for the Test |
+| | Test: configured or secure reference resolved | The Test is set up |
+| | Review: configured | The Review is set up |
+| | Corrections: policy-driven | Corrections are set up |
+| | Retest: policy-driven secure phase | The Retest is set up |
+| | Retest has parallel coverage for every target | There are enough equal questions for a Retest |
+| | Every declared family can be privately graded on the server | Every question can be graded without showing its answer |
+| | No secure answer key is serialized to student clients | No Test answers are sent to a student's device |
+| | All 12 secure questions can render using their required MathMaster tools | All 12 questions can be shown with the tools they need |
+| | Every secure question can render using its required MathMaster tool | Every question can be shown with the tool it needs |
+| 154 | n=0; Diagnostic Level 6 is an alternate official pathway | 0 students have enough work to count. A Diagnostic Level 6 is another official way to qualify. |
+| 169 | Each row links back to its authoritative workflow. | Each row has a button to the page where you finish it. |
+| | completed | Completed |
+| 227 | Active-minute ledger (PR #401) | Active minutes (the page says only that the ending goes) |
+| | Before the PR #401 timer repair, students with the no-idle-timer support recorded no browser time. | Before MathMaster repaired its timer, students with the no-idle-timer support recorded no browser time. |
+
+**Shown whole on the page, nothing more in the patch:** 151, 155, 158, 401, 407, 468.
+
+### 2. The table
+
+All verdicts are on `docs/handoffs/lanes/audit-three.md`, branch `claude/lane-audit-three`, under the date given.
+
+| Row | Patch | sha256 | Verdict, audit three | Must stand on |
+| --- | --- | --- | --- | --- |
+| 4, 38, 319 | `TEKS-WORDS` | `eed474506017` | TAKE on the yes ("Grades and TEKS words, new cut") | main alone |
+| the same | or `TEKS-WORDS-AFTER-ROW-4-BOTH` | `aadf58f34c40` | TAKE on the yes, 23 Dec 20:15 | `TEKS-ROW-4-BOTH` |
+| 10, 42 | `GRADES-DETAILS-WORDS` | `83d96966317b` | CONFIRMED, 23 Dec 20:06 | main alone |
+| 41 | `STUDENT-PROFILE-WORDS` | `5f67eff6e391` | TAKE on the yes, 23 Dec 20:08 | main alone |
+| 47 | `NOT-ENOUGH-WORK-YET-WORDS` | `0cfa2335fc70` | TAKE on the yes, 23 Dec 20:24 | main alone |
+| 147 | `TEST-CHECKS-WORDS` | `158bf53753b9` | TAKE on the yes, 23 Dec 20:06 | main alone |
+| 151 | `PRACTICE-TEST-MESSAGE-WORDS` | `5155a757ff3b` | TAKE on the yes, 23 Dec 20:24 | main alone |
+| 154 | `ANALYTICS-WORDS` | `2153a90419a6` | the same | main alone |
+| 155 | `STUDENTS-INTRO-WORDS` | `53561c8f5c36` | the same | main alone |
+| 158 | `PARENT-CONTACTS-WORDS` | `3ae5370f92a2` | the same | main alone |
+| 227 | `CASE-REVIEW-WORDS` | `f07ff2f95263` | the same | main alone |
+| 169 | `ACTION-CENTER-WORDS-AFTER-TABLE` | `42be09241860` | TAKE on the yes, 23 Dec 20:15 | `ACTION-CENTER-TABLE` |
+| 401 | `ACTION-CENTER-STILL-CHECKING` | `4a9b612bf4de` | CONFIRMED ("The Action Center's missing rows, second re-cut") | `ACTION-CENTER-TABLE`, `ACTION-CENTER-EMPTY-WORDS` |
+| 401 | or `ACTION-CENTER-STILL-CHECKING-AFTER-GROUP-4` | `e4a1e109293b` | CONFIRMED, 23 Dec 10:59 | landing file 04 |
+| 407 | `STUDENT-ASSIGNMENTS-OPENS` | `7812a5ab86c8` | TAKE on the yes ("Two teacher-data patches") | main alone |
+| 468 | `FAILURE-NOTICES-NOT-READ` | `092fae713174` | TAKE on the yes, 23 Dec 10:59 | main alone |
+
+**What has run, the same for every row:** all joined on main `5083a3cd6aac`, tree `c322cfcc440f` (rows 4 and 169 in their first forms with the fixes joined by hand): 414 of 414 platform tests of the touched files and the ledger; switch ledger exit 0; browser jobs, see the entry of 23:10 and the end of the running list. Earlier: the 38 emulator suites on `716113f5d045`, tree `739ebffd7f64`, 37 exit 0 and one red, from the old cut of row 147, mended; first load, plain checks and tools tests on `7ce89961f5ce`.
+
+**Still owed, for every row:** the rest of the 80 browser jobs, the full platform suite, first load, the plain checks and the 38 emulator suites on `5083a3cd6aac`. All are in the running queue.
+
+**Owed by one row only:**
+
+- **10 and 42:** the integrator's written go-ahead for 12 lines in `vite.config.js`. The form without them (`0d3945d75cd4`) must not land with `TEKS-WORDS`: together they add 8 and 21 bytes to the first load.
+- **47:** 5 bytes on student Home and 8 on teacher Home when landed by itself. The long list names these bytes in its group table; the eight groups do not.
+- **147:** a functions deploy, which is its own yes. The functions that send the words: `preflightTestCycleAssignment`, `preflightTestCycleCandidate`, `assignTestCycleSessions`, `attachTestCycleContract`, `runTestCycleBulkAction`, `publishAssignmentToClassrooms`, `publishAssignmentToClassroom`. Until it, the heading is new and the checks under it are old.
+- **151 and 401:** main's own copy of the edited browser check has not been run on the patched app (`accessibilityTeacherScreens.mjs:597` for 151; `actionCenterReopenJourneys.mjs:91, 140`, which is row 379's edit under 401).
+- **407 and 468:** nothing of their own.
+
+### 3. Most of the word patches need a new cut after the fixes land
+
+Each applies on main by itself. The owner's earlier yeses cover fixes to the same screens, and most words do not apply on top of them. Tried today, each pair, on `5083a3cd6aac`:
+
+| Words | Do not apply after | What meets |
+| --- | --- | --- |
+| `TEKS-WORDS` | `TEKS-ROW-4-BOTH` (its second form does) and `TEKS-ITEM-ANALYSIS-NO-FALSE-ZERO` | code |
+| `GRADES-DETAILS-WORDS` | `GRADES-DETAILS-QUESTION-TEXT` | code |
+| `TEST-CHECKS-WORDS` | `TEST-CHECKS-FOLD` | code |
+| `ANALYTICS-WORDS` | `ANALYTICS-FITS-THE-CLASS` | code |
+| `PARENT-CONTACTS-WORDS` | `PARENT-CONTACTS-FORM` | code |
+| `ACTION-CENTER-WORDS-AFTER-TABLE` | `ACTION-CENTER-EMPTY-WORDS`, `ACTION-CENTER-STILL-CHECKING` | code |
+| `STUDENTS-INTRO-WORDS` | `STUDENTS-LIST-READS-CLEAR` | a ledger record |
+| `PRACTICE-TEST-MESSAGE-WORDS` | `SECURE-EXAMS-BUTTONS` | a ledger record |
+| `GRADES-DETAILS-WORDS` and `TEKS-WORDS` | each other: both add the file of kinds | the same new file |
+
+**These five apply after each of the fixes, tried one at a time:** `STUDENT-PROFILE-WORDS`, `NOT-ENOUGH-WORK-YET-WORDS`, `CASE-REVIEW-WORDS`, `STUDENT-ASSIGNMENTS-OPENS`, `FAILURE-NOTICES-NOT-READ`.
+
+**Recommendation:** the fixes land first; then this lane cuts the words once, as one set on that main, and audit three reads the set once. The joined tree under test already holds the result.
+
+**Still waiting for the owner:** rows 195 (`PROCTOR-MONITOR-WORDS`) and 197 (`GRADE-EXPORT-REASON-WORDS`), and this lane's patches with no row on the page.
+
 ## 2026-12-23, 23:15 UTC: main's own CI on `5083a3cd6aac` finished red, in one browser job
 
 - **Run 51418936180, first attempt: 99 jobs succeeded, 3 nightly jobs were skipped, 2 failed.** The two are `work-view-stage-4-certification / certify (android-landscape)` and the CI gate, which is red because of it.
