@@ -10,6 +10,7 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 
 | Patch | sha256 | Base | Tree | Verdict |
 | --- | --- | --- | --- | --- |
+| ROW-665-CARD-STAYS-IN-VIEW, third cut (public pages lane, at `76d80ce94`) | `4365dd68cbe94ea2687b4aa29211296774c20bab679da7cd39a1126182385184` | the firm base `0ebb7031917e` | `47a266ad53c2` (matches) | **TAKE, with the owner's yes.** Over the second cut: one step in a workflow, one line in the CI areas, one row in a test; 11 lines. No job lost (25 to 25, steps 235 to 236). The check passes against the teacher harness as the step runs it, and fails without the fix. The workflow has not run anywhere yet. Replaces `7955b54bf067` |
 | GRADEBOOK-SAYS-WHAT-IT-FOUND, polish rows 644 and 645 (Grab the Graph lane, at `f931bc842`) | `58ed9ad0b2b59a2694067cf14ec5cb319a595129cc34e2cd56c19eef5357fc61` | the firm base `0ebb7031917e`, tree `62ee00308b54` | `f149c7eaa51a` (matches) | **TAKE, with the owner's yes** for words a teacher sees with no switch. Ledger 0, lint 0. Thirteen of fourteen faults red; all the new sentences seen on a screen by keyboard, including "could not be read", which the lane had not seen. First load: 0, 0, teacher Home -22 bytes. No full suite was run by anyone; CI is the run. Test names removed: 0 (ninety-fourth round) |
 | ROW-665-CARD-STAYS-IN-VIEW, second cut (public pages lane, at `e0258080b`) | `7955b54bf067f566c1652600f4a468159e392c9d4eb1ecba90cb313d4d5c1e2b` | the firm base `0ebb7031917e` | `4254663e0dd8` (matches) | **TAKE, with the owner's yes** (its ledger record says it waits for that). The one change is made: ledger 0. Against the first cut only the ledger record and its note differ; program and tests are the same. No full suite was run by anyone, by the integrator's rule; CI is the run. Replaces `631a6df4ea18` |
 | ROW-665-CARD-STAYS-IN-VIEW, the student's card stays beside the name pressed in the Student Matrix (public pages lane, at `5604fbb0b`) | `631a6df4ea18243e62c793cb4e7974bbee9fc684b317a9dc66623390ae858aa3` | the firm base `0ebb7031917e`, tree `62ee00308b54` | `2cb88c15cbcf` (matches) | **TAKE WITH ONE CHANGE:** the patch's own hunk in `TexasStandardsDashboard.jsx` has no ledger record, so the ledger exits 1 for it (the lane's note says it adds none; it adds one). The fix is right, works in the real teacher page in both views, and adds 0 bytes to the first load. No full suite was run by anyone. Test names removed: 0 (ninety-third round) |
@@ -6305,6 +6306,23 @@ baseline. Test names removed: 0; added 9.
 
 **Not checked:** the new teacher view's Gradebook; dark colours; the demo school; a full suite, which neither
 the lane nor I ran, by the integrator's rule.
+
+## Row 665, third cut: the browser check is run by a workflow, 24 December
+
+Public pages lane at `76d80ce94`. Sha256 `4365dd68cbe9…` on the firm base gives `47a266ad53c2`, as stated.
+Ledger 0, lint 0. Over the second cut three files change, 11 lines added, none removed: a step in job
+`app-urls` of `student-teacher-journeys.yml`, a line in `scripts/lib/ciAreas.mjs`, a row in
+`pass3BrowserDriversInCi.test.mjs`. Program, tests and ledger record are the second cut's.
+
+- **The workflow parses;** jobs 25 to 25, none lost, none with fewer steps; steps 235 to 236.
+- **The step as it will run:** the check against the teacher harness's own server (my port), 33 of 33 twice;
+  with the base's program files, 29 pass and 4 fail.
+- **The row holds the step:** with the step's command changed to something else, 2 tests red.
+- The tests that read the workflow or the areas, with the patch's own, 13 files: 225 pass, 1 fail. The one
+  failure is on the base too (219 pass, 1 fail there) and is my worktree, which has no pull request history
+  for that test to sample; it is not this patch.
+
+**TAKE, with the owner's yes.** The workflow itself has not run anywhere; the first CI run is its proof.
 
 ## A standing step from 23 December: workflow files must parse and keep their jobs
 
