@@ -958,4 +958,27 @@ S07 (Business and Commerce Code chapter 521) was opened again on 2026-12-23 for 
 - Words relied on:
   - "to prepare derivative works based upon the copyrighted work"
 
+### S110 to S124. Laws and rules for page 26
+
+- Opened: 2026-12-24, all at Cornell Law School (`https://www.law.cornell.edu/`), which is not the official server. S110 was also seen on govinfo.gov, 2023 edition.
+- The words relied on are quoted on page 26.
+
+| No. | Law or rule | Path |
+|---|---|---|
+| S110 | 15 U.S.C. §1681c | <https://www.law.cornell.edu/uscode/text/15/1681c> |
+| S111 | 11 U.S.C. §301 | <https://www.law.cornell.edu/uscode/text/11/301> |
+| S112 | 12 CFR §1022.43 | <https://www.law.cornell.edu/cfr/text/12/1022.43> |
+| S113 | 12 CFR §1022.74 | <https://www.law.cornell.edu/cfr/text/12/1022.74> |
+| S114 | 15 U.S.C. §1681a | <https://www.law.cornell.edu/uscode/text/15/1681a> |
+| S115 | 20 U.S.C. §1070a | <https://www.law.cornell.edu/uscode/text/20/1070a> |
+| S116 | 20 U.S.C. §1091b | <https://www.law.cornell.edu/uscode/text/20/1091b> |
+| S117 | 20 U.S.C. §1070g-2 | <https://www.law.cornell.edu/uscode/text/20/1070g-2> |
+| S118 | 26 CFR §1.117-3 | <https://www.law.cornell.edu/cfr/text/26/1.117-3> |
+| S119 | 42 U.S.C. §1869c | <https://www.law.cornell.edu/uscode/text/42/1869c> |
+| S120 | 20 U.S.C. §1087e | <https://www.law.cornell.edu/uscode/text/20/1087e> |
+| S121 | 34 CFR §675.1 | <https://www.law.cornell.edu/cfr/text/34/675.1> |
+| S122 | 15 U.S.C. §1666i-1 | <https://www.law.cornell.edu/uscode/text/15/1666i-1> |
+| S123 | 12 CFR §1022.73 | <https://www.law.cornell.edu/cfr/text/12/1022.73> |
+| S124 | 15 U.S.C. §1681b | <https://www.law.cornell.edu/uscode/text/15/1681b> |
+
 **Looked for and could not open, page 22:** `bluebonnet.tea.texas.gov` and `accessbluebonnet.tea.texas.gov` (the lessons and their notices), `creativecommons.org` (the licence text), and a district's posted copy of the Algebra I year plan. The state's Bluebonnet FAQ (<https://tea.texas.gov/curriculum-and-instruction/instructional-materials/house-bill-1605/oer-imra-faqs-6.pdf>) was read and does not mention a licence.
