@@ -1,4 +1,6 @@
-# Stage 4 resize check waits for the tool's state to settle
+# Stage 4 resize check waits for the tool's state to settle (first cut: SUPERSEDED)
+
+**Do not take this cut.** Audit four found that it loosens the check: its settled reading of the state BEFORE the turn hides work a tool loses by itself within about 300 ms of the edit. Take the second cut, `stage4-resize-check-waits-for-settled-state-2.patch`, described in `stage4-resize-check-waits-for-settled-state-2.md`. The rest of this page is the first cut's record.
 
 Patch: `slice-patches/stage4-resize-check-waits-for-settled-state.patch`
 sha256: `d62e8cfd7dd89429c3eec8cead4c50f82106ca4f1e97dea64fa829bf2659787b`

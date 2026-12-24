@@ -1,0 +1,2 @@
+// Audit four's plant: on the edit's change event the tool shows a mark for 260 ms and then loses it by itself.
+document.addEventListener('change', () => { const host = document.querySelector('[data-stage4-tool]'); if (!host) return; const m = document.createElement('span'); m.hidden = true; m.setAttribute('data-math-state', 'work that goes away'); host.append(m); setTimeout(() => m.remove(), 260); }, true);
