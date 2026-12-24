@@ -281,13 +281,21 @@ The deletion leaves some Live Challenge and sync records behind.
 
 It does not touch what the deletion leaves behind.
 
-### The fix for what is left behind: not yet, sent by message
+### The fix for what is left behind: take it
 
-Fifth cut of `PURGE-DELETION-LEFTOVERS.patch`, sha256 `9b1185bb27eb`, on main `5083a3cd6aac`: tree `f83c8dedba1b` as stated. The points from the cuts before it are done. One more is owed before it is taken. The verdict went to the lane and the lead by message.
+Ninth cut of `PURGE-DELETION-LEFTOVERS.patch` at `cdabf7693058`, sha256 `60a7cf7d0799`, on main `5083a3cd6aac`: tree `2f1f8237f919` as stated, `f9d00e4ac763` with audit four's test file, on which I ran everything below.
+
+- Full platform suite: 22,491 tests, 22,489 passed, 0 failed, 2 skipped. Deletion 75 of 75, purge 55 of 55.
+- 50 stops part way, each finished by a second run with nothing left behind, and the plan equal to the run. Run on the eighth cut; no product code differs from the ninth.
+- 14 planted faults, six on the seventh cut and eight on the ninth: 12 red. The two that stayed green are tests to add with the speed patch that follows. In both the code does the right thing; I ran each case.
 
 ### Counting the shapes of roster ids: safe to run
 
 `ROSTER-ID-SHAPES.patch`, sha256 `52ffa6fd5ff4`, tree `78d9393b0d47`: it makes one read, writes nothing and prints counts and the project name only. Read in full and run on the emulator with made-up people; not run on a real project.
+
+## Test addresses: take it
+
+`0-test-addresses.bundle`, commit `17712424926b`, tree `c0ff45386f5b`, on main `5083a3cd6`. 55 files, tests and two certification scripts, no program code: made-up people get `example.com` addresses. Every hunk checked. Run by me: 433 platform tests, 136 rules tests and 144 integration tests around the changed files, all passed; a changed administrator still turns the tests red. The full platform suite and the browser files were not run by me on it.
 
 ## Not run
 
