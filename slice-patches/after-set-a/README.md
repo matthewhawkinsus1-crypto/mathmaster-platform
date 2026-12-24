@@ -9,16 +9,19 @@ Base: tree `c8c7f3daa0b0b8f90c34019446260c81ce04a128`, rebuilt here from main `8
 | `3-GRADER-READER-KNOWS-FUNCTIONS-THREE.patch` | `9cdbce19e66a7101452162576a765e39d791747e0fb2dbc114a2168f26e102db` | `7b72b4b9a2b144f9d7d82af279dc47c6118a8503` |
 | `4-GRADER-POWER-BASE-IS-ONE-NUMBER.patch` | `db0c7f2e1313d48214c76f85c66d3554ce5d37e328bc5f9b11576617c849ce6d` | `a104146885e3d714ddef91aeab47e9ccfdf9f506` |
 | `5-GRADER-NEGATIVE-IN-BRACKETS.patch` | `9e5a4c143b857a6a513b0046e54478a8f47421a4a7f5379a1c3096b0babb32dc` | `65603fd420c99c1dd3917372af6440f34f78e247` |
+| `6-GRADER-FUNCTION-POWERS-IN-FRACTIONS.patch` | `86dced9d1875781a696671cd8283238f80e3a1376972cbe79db7f74838e9d78b` | `e255cf34eb3783e7eb7021eeb22910b061b6d323` |
 
 **What differs from the cuts audit ten took.** The program and test lines are the same, line for line. Only the ledger record `answerEquivalence.mjs.json` is joined, in 4 and 5: every row of both sides is kept.
 
-**The owner's yes.** 1: yes, Q468. 2, 3, 4 and 5 change what a typed answer is marked, and none of Q467 to Q485 names them.
+6 is new: audit ten has not read it yet. Its own page is `../GRADER-FUNCTION-POWERS-IN-FRACTIONS.md`; its program lines are the same there and here.
+
+**The owner's yes.** 1: yes, Q468. 2 and 3: what they do, Q365; the merge is a later question. 4, 5 and 6: none yet.
 
 | Check | Result |
 |---|---|
 | Ledger from that base, on each | exit 0 |
-| Lint, on the last | 0 |
-| The 1,947 platform tests nearest to it, with the fraction-box patch on top | all pass |
+| Lint, on 6 | 0 |
+| The 1,947 platform tests nearest to them, on 6 | all pass |
 | Build, on 1 and on 5 | builds |
 | Full platform suite, on 5 | running |
 | The four empty-answer patches (`after-polish-set-a/`) on 1 | apply with no clash; not run |
