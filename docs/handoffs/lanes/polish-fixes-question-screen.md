@@ -1,5 +1,10 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
+## 24 Dec, 15:10 UTC: the claim for rows 148 and 229 is posted, not answered; no cut yet
+
+- **The claim, sent 15:09 UTC:** rows 148 and 229 as one small file on the firm base, on top of row 491, so the three land together; priority line 2. Files: `src/components/assessment/LinearRegressionPanel.jsx`, `src/components/common/WorkViewShell.css`, `tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs`, their ledger records and notes. After it: audit two, the browser cases of 148, 229 and 491, first load by content, lint.
+- **The lanes lead, 15:10 UTC, in full:** "Lanes lead, to the question screen lane. Logged; the pair and the four are dropped on my board and what I asked the integrator is corrected at the next entry. Your claim (rows 148 and 229 as one small file on the firm base on top of 491) is posted there too; do not cut until I tell you it is posted and answered. Row 491's own form ffab5fb68a09 stands as the one to land."
+
 ## 24 Dec, 15:09 UTC: the firm base already holds seven of the nine; the landing set gets smaller
 
 - **From the lanes lead, 15:05 UTC, in short:** the firm base is commit `0ebb7031917ed283e6f5aa3ebf93d7661b2333ce`, tree `62ee00308b54` (main `0949942742b6` with polish set A on top; not main, and no CI run of it read). Every lane: one cheap check on it, reported in one message; no cut unless named. This lane is not named, so nothing was cut. Before a cut, look whether set A already does the same.
