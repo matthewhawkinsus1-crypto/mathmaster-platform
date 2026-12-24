@@ -6,6 +6,8 @@ Verdicts in full, newest first. The integrator reads this page.
 
 **Covers:** `math-tools-opens-on-its-list` `947ed74bae33` (was `a5ed6c6f9618`), `claude/lane-polish-top-twenty`, alone on main `60a4f37aa616`. Tree `e36023aa79a3`, the lane's; ledger 0; order test passes. By diff, my five test lines and nothing else. Green on the patch, red on a Lab that opens a tool only when first opened in the classic view. The `teacher-new-view` job of the entry below stands: no line it runs has changed. The full suite, and CI's other jobs that open the Lab, are the lane's.
 
+**The file that stands is `e5ecbe14ac0e`, tree `acccf500f4ff`: CONFIRMED,** in place of `947ed74bae33`. By diff only its note grew, by one paragraph that proposes to the integrator the two sentences I named in the journey. Ledger 0; both tests pass.
+
 ## 24 December 2026, 03:59 UTC: row 162 with one line of #926's check changed: TAKE WITH ONE CHANGE, to the lane's own test
 
 **Covers:** `math-tools-opens-on-its-list` `a5ed6c6f9618` (was `adde2fbbddea`), `claude/lane-polish-top-twenty`, on main `60a4f37aa616`. Tree `57a73cc9bc56`, the lane's; ledger 0; order test passes. The screen is byte for byte the one I had confirmed. New: one line of `newTeacherViewParityJourneys.mjs`, and its reason in the note.
