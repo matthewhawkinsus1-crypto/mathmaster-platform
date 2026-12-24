@@ -1,29 +1,29 @@
 diff --git a/docs/plans/switch-ledger/functions/liveChallengeFunctions.js.json b/docs/plans/switch-ledger/functions/liveChallengeFunctions.js.json
-index 62b7badc0..ba894f310 100644
+index 62b7badc0..17dc0c821 100644
 --- a/docs/plans/switch-ledger/functions/liveChallengeFunctions.js.json
 +++ b/docs/plans/switch-ledger/functions/liveChallengeFunctions.js.json
 @@ -1,7 +1,13 @@
  [
-+{"key":"0d0f174dda08c423","at":"+3809","box":"d","what":"A fix (the integrator, 2026-12-22): opening a round, its progress, its grading and the dry run all draw through drawLiveChallengeQuestion, so they always hold the same answerable version. A Second Chance round draws the version of the round it replays, with numbers of its own."},
-+{"key":"2b601052459c6a5f","at":"+4095","box":"d","what":"A fix (the integrator, 2026-12-22): opening a round, its progress, its grading and the dry run all draw through drawLiveChallengeQuestion, so they always hold the same answerable version. A Second Chance round draws the version of the round it replays, with numbers of its own."},
-+{"key":"3232f2698bd9add5","at":"+690","box":"d","what":"A fix (the integrator, 2026-12-22): opening a round, its progress, its grading and the dry run all draw through drawLiveChallengeQuestion, so they always hold the same answerable version. A Second Chance round draws the version of the round it replays, with numbers of its own."},
++{"key":"0d0f174dda08c423","at":"+3809","box":"d","what":"WAITS FOR THE OWNER'S YES BY NUMBER. A fix; the integrator asked for the cut, 2026-12-22: opening a round, its progress, its grading and the dry run all draw through drawLiveChallengeQuestion, so they always hold the same answerable version. A Second Chance round draws the version of the round it replays, with numbers of its own."},
++{"key":"2b601052459c6a5f","at":"+4095","box":"d","what":"WAITS FOR THE OWNER'S YES BY NUMBER. A fix; the integrator asked for the cut, 2026-12-22: opening a round, its progress, its grading and the dry run all draw through drawLiveChallengeQuestion, so they always hold the same answerable version. A Second Chance round draws the version of the round it replays, with numbers of its own."},
++{"key":"3232f2698bd9add5","at":"+690","box":"d","what":"WAITS FOR THE OWNER'S YES BY NUMBER. A fix; the integrator asked for the cut, 2026-12-22: opening a round, its progress, its grading and the dry run all draw through drawLiveChallengeQuestion, so they always hold the same answerable version. A Second Chance round draws the version of the round it replays, with numbers of its own."},
  {"key":"40f24a9b025e4cde","at":"+15","box":"d","what":"Secure Test questions stay out of practice and live games"},
  {"key":"43fc3f264e2e3114","at":"+3790,2","box":"d","what":"Secure Test questions stay out of practice and live games"},
-+{"key":"46f3e7a3d0b26878","at":"+667,17","box":"d","what":"A fix (the integrator, 2026-12-22): opening a round, its progress, its grading and the dry run all draw through drawLiveChallengeQuestion, so they always hold the same answerable version. A Second Chance round draws the version of the round it replays, with numbers of its own."},
-+{"key":"629a35277dafef42","at":"+1462","box":"d","what":"A fix (the integrator, 2026-12-22): opening a round, its progress, its grading and the dry run all draw through drawLiveChallengeQuestion, so they always hold the same answerable version. A Second Chance round draws the version of the round it replays, with numbers of its own."},
++{"key":"46f3e7a3d0b26878","at":"+667,17","box":"d","what":"WAITS FOR THE OWNER'S YES BY NUMBER. A fix; the integrator asked for the cut, 2026-12-22: opening a round, its progress, its grading and the dry run all draw through drawLiveChallengeQuestion, so they always hold the same answerable version. A Second Chance round draws the version of the round it replays, with numbers of its own."},
++{"key":"629a35277dafef42","at":"+1462","box":"d","what":"WAITS FOR THE OWNER'S YES BY NUMBER. A fix; the integrator asked for the cut, 2026-12-22: opening a round, its progress, its grading and the dry run all draw through drawLiveChallengeQuestion, so they always hold the same answerable version. A Second Chance round draws the version of the round it replays, with numbers of its own."},
  {"key":"6a4d4d9b6298b038","at":"+3006","box":"a","what":"a Live Challenge's host is given the real names of students they teach now; the others stay by game name (tests/integration/studentMovedTest.test.mjs)"},
-+{"key":"8794bdd16f8850b9","at":"+1650,3","box":"d","what":"A fix (the integrator, 2026-12-22): opening a round, its progress, its grading and the dry run all draw through drawLiveChallengeQuestion, so they always hold the same answerable version. A Second Chance round draws the version of the round it replays, with numbers of its own."},
++{"key":"8794bdd16f8850b9","at":"+1650,3","box":"d","what":"WAITS FOR THE OWNER'S YES BY NUMBER. A fix; the integrator asked for the cut, 2026-12-22: opening a round, its progress, its grading and the dry run all draw through drawLiveChallengeQuestion, so they always hold the same answerable version. A Second Chance round draws the version of the round it replays, with numbers of its own."},
  {"key":"8d704f216ac69c5d","at":"+668,2","box":"d","what":"Secure Test questions stay out of practice and live games"},
  {"key":"8f559ed3e248e997","at":"+211","box":"d","what":"Secure Test questions stay out of practice and live games"},
  {"key":"abc661dcad652c18","at":"+2988,5","box":"a","what":"a Live Challenge's host is given the real names of students they teach now; the others stay by game name (tests/integration/studentMovedTest.test.mjs)"},
 diff --git a/docs/plans/switch-ledger/functions/shared/liveChallengeDraw.mjs.json b/docs/plans/switch-ledger/functions/shared/liveChallengeDraw.mjs.json
 new file mode 100644
-index 000000000..b51b5b806
+index 000000000..edd6069d8
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/shared/liveChallengeDraw.mjs.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"8398de5ff3ebad90","at":"+1,38 (added)","box":"d","what":"A fix (the integrator, 2026-12-22): a version a live round cannot present is left out before the seed chooses, and a Second Chance round keeps the version its original round drew."}
++{"key":"8398de5ff3ebad90","at":"+1,38 (added)","box":"d","what":"WAITS FOR THE OWNER'S YES BY NUMBER. A fix; the integrator asked for the cut, 2026-12-22: a version a live round cannot present is left out before the seed chooses, and a Second Chance round keeps the version its original round drew."}
 +]
 diff --git a/docs/plans/switch-ledger/functions/shared/pathQuestionGeneration.mjs.json b/docs/plans/switch-ledger/functions/shared/pathQuestionGeneration.mjs.json
 new file mode 100644
@@ -49,11 +49,13 @@ index 6db499dd9..0484227de 100644
  {"key":"aedca23239934c78","at":"+2039,3","box":"a","what":"one student's Test is opened and changed by the teacher they have now, for that student only, or by the Test's teacher for a student who is theirs (tests/integration/studentMovedTest.test.mjs)"},
 diff --git a/docs/plans/switch-ledger/notes/live-challenge-level-not-asked.md b/docs/plans/switch-ledger/notes/live-challenge-level-not-asked.md
 new file mode 100644
-index 000000000..13a2e31f3
+index 000000000..94c4a3272
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/live-challenge-level-not-asked.md
-@@ -0,0 +1,111 @@
+@@ -0,0 +1,113 @@
 +# Live Challenge: the boxes of LIVE-CHALLENGE-LEVEL-NOT-ASKED
++
++**Waits for the owner's yes, by number.** The decisions page has none for this patch. The integrator asked for the cut; that approves nothing.
 +
 +## What was wrong
 +

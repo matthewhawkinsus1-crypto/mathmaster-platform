@@ -101,6 +101,13 @@ Where they are: Algebra I bank 103, Algebra II bank 209, the district DOL 2 test
 
 ## Latest, newest first (UTC from the clock)
 
+- **2026-12-24 13:56 UTC: Live Challenge cut once more, records and note only.** `LIVE-CHALLENGE-LEVEL-NOT-ASKED.on-8397800f1.patch` is now `9a361e8b0cd458e4e39d364dfa3fb2602f3d6ea74093521f5f1867a0e00a4d25`, on the labels `cbe85810…` on main `8397800f19fe`, tree `9e4afbfc10b350bb9656d21a861803c3178319be`. **Do not use `fe2eabe9…`.**
+  - Seven box (d) records said "A fix (the integrator, 2026-12-22)". The integrator's page asks for the cut and says each merge is asked by number, so they now say: waits for the owner's yes by number; the integrator asked for the cut. A paragraph of the note says the same.
+  - Ledger 0, `switchLedger.test.mjs` 14 of 14, tools 2,051 pass, 16 plain checks and lint exit 0. No code, bank or test line differs from the tree under its full run, `8113bd02f4f7`.
+  - Tried again after: every set as in the entry below, and all together, tree `706a73731daa`. All clean.
+  - **Audit two CONFIRMED labels `cbe85810…` and similar-problem `5b9519c8…`.** Both wait for the owner's yes by number.
+  - The secure Test pair is left as it is, at the lead's ruling: the owner has said yes, and its records claim less than that.
+
 - **2026-12-24 13:42 UTC: labels and similar-problem cut again, at the lead's ruling, records and notes only.** Their records now begin "WAITS FOR THE OWNER'S YES BY NUMBER", and say the lead asked for the build, which approves nothing. Both go to audit two. No code, bank or test line differs, so their runs stand.
 
     | Set, on main `8397800f19fe` | sha256 of the new cut | Tree |
