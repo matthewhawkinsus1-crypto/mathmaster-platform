@@ -40,7 +40,7 @@ Branch: `claude/lane-new-courses-geometry-precalc-calculus`, base main `d542afea
 - **Live Challenge:** each piece on the owner's page says how it would be a round. The game itself belongs to `claude/lane-live-challenge-game-design`.
 - **Reading trig, logs and sums:** design page `docs/plans/2026-12-22-reading-trig-logs-and-sums.md`. The owner accepted all five recommendations (Q190). Built as piece E. One part of the design is not in it: a secure Test refuses these boxes until a teacher has a place to see one held answer.
 - **AP Calculus AB:** checked against the College Board's own document on 2026-12-22, with page numbers. No number was wrong. Topic-by-topic verdicts are still to do.
-- **For the owner to decide:** in Shapes on the Plane, the Proof Builder, the Unit Circle and the graph tools, pressing Check on an unfinished answer says what to finish and still uses a try. My advice: say it and use no try. Not changed.
+- **For the owner to decide: should an unfinished answer use a try?** The one list, below. My advice: say what is missing and use no try. Not changed.
 - **Draft, with audit eight:** `NO-TRACKING-TEST-LISTS-THE-MATHS-FILES`, tests only, on main 5083a3cd6. The owner asked for the draft in this session on 24 December. The first draft let the word through everywhere, and audit eight said not to take it. In this one the word stays refused except in a written list of maths files. Its merge needs the owner's own yes. F4 follows it.
 - **Built, not delivered:** PRECALCULUS-F4-WAVES, sine and cosine graphs. Its full run failed one test: `siteClaimsNoTracking.test.mjs` bans the word "amplitude", which is also an analytics company's name. The change to that test (Q331) waits for a person's approval in this lane's session; the lead reports the owner's yes.
 - **For the waves before they are delivered:** numbers of 1,000 or more on the y-axis would be cut off, and a dot on the left axis touches its number. Both are put right in the piecewise tool.
@@ -80,3 +80,36 @@ Branch: `claude/lane-new-courses-geometry-precalc-calculus`, base main `d542afea
 - An exact-answer box: `sqrt3/2` typed without leaving the root is √(3/2). The box shows it, but a hurried student may not look.
 - Typing a sum: the cursor starts above the ∑, so the top number is typed first. Most students would write the bottom first.
 - The secure Test holds a whole item or nothing: a teacher cannot be shown one answer the checker could not read.
+
+## Unfinished answers: which tools use a try (24 December 2026)
+
+**How it was run.** The real app in a browser, on the made-up school, signed in as a student, with three tries. On each question: one entry, then Submit if it was open; if not, one more entry, up to ten. Then the stored tries were read. "Unfinished" is the tool's own grader saying the work is not complete. 128 questions on main `5083a3cd6`, 19 on this lane's stack with `NEW_COURSES` on.
+
+**On main: 14 tools use a try on unfinished work.**
+
+| Tool | Where it was seen |
+|---|---|
+| Complex Plane Lab | operations, division, powers, quadratic roots, features |
+| Exponential and Log Bridge | both kinds of equation, composition, equivalent forms |
+| Function Investigation | features |
+| Function Operations Workbench | its one form |
+| Inverse and Composition Lab | full, composition, derive the inverse |
+| Mapping Diagram | numbers entered, no arrows drawn |
+| Number Line and Intervals | one endpoint placed, no interval written |
+| Parabola Geometry Lab | equal distances, from geometry, equation |
+| Polynomial Workshop | long and synthetic division, area model, add and subtract, factors, factor a quadratic |
+| Representation Bridge | linear |
+| Sequence Explorer | rules, missing term, partial sum, analyze |
+| Sign and Solution Analyzer | solve a radical equation |
+| Systems Workspace | build an inequality: "Check boundary" with one of two points |
+| Transformations Lab | map a point, describe, find the vertex |
+
+**Behind NEW_COURSES: 3 tools do the same.** Shapes on the Plane, the Proof Builder, Step and Piecewise Graphs. Not the Unit Circle: one turn or one mark is a finished answer there.
+
+**On main, Submit stays closed until the work is finished:** Data Modeling Lab, Graphing, Matrix Lab, Radical Workshop, Representation Match. Submit never opened within the entries made, so no try was used: Linear Table Workbench, Expression Meaning, Answer Formats (two of three kinds), the other Systems Workspace forms, and the ordinary questions with several parts.
+
+**A half-typed number** (`2/` in the last box) uses a try on main in all nine questions tried: composition, inverse, Function Investigation, Transformations (vertex, map a point, match), Function Builder, Complex Plane and Sequence Explorer. The first seven drop the slash and mark a 2. Complex Plane and Sequence Explorer keep `2/`. ROW-556 was not in the build.
+
+**Not settled:** the step-by-step tools, Open Sort Board, Sequence Explorer's full bridge, Representation Bridge's many-representations board, the Regression Calculator with part of a table, the inequality's own point, Solution Review, Calculator Techniques. My probe could not work them, or had no question.
+
+**Not covered:** My Math Path, a Test, Live Challenge. "On main" is merged code; what is released to the district was not read.
