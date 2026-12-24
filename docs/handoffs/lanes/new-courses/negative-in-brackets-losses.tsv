@@ -1,0 +1,99 @@
+kind	key	typed
+other order or slip	(((-1.5)/(((-5)^(10)(-1))/(-5(-7)))-1(-12)^7)/(10^(-2)))/(b+0.5)	(((-1.5)/(((-5)^(10)+(-1))/(-5(-7)))-1(-12)^7)/(10^(-2)))/(b+0.5)
+other order or slip	((-1)^(n+(-1)))/n+log(-3√(5*0.5+b)+(b^(-n)4^(-n)+b(-3)^4)/(-4(-3)^(n+(-1))-0.5(-0.5)^(-n)))sqrt(y^2log(1n))	(-1^(n+(-1)))/n+log(-3√(5*0.5+b)+(b^(-n)4^(-n)+b(-3)^4)/(-4(-3)^(n-1)-0.5(-0.5)^(-n)))sqrt(y^2log(1n))
+other order or slip	(-5)/(1^(n+(-1)))	(-5)/(1^(n(-1)))
+other order or slip	(-5)^n+√(x_1^(n+(-1))(-3)^(n-1)+(-2.5)^(-n)) or (-2.5)	-5^n+√(x_1^(n+(-1))(-3)^(n-1)+(-2.5)^(-n)) or -2.5
+other order or slip	(-7)\left(-12\right)+(-7)^{-n}	(-7)^(-n)-12(-7)
+other order or slip	(3^(-n)n^t-12(-1.5)) or -7	\left(3^{-n}n^t-1.5\left(-12\right)\right) or (-7)
+other order or slip	(abs((-2.5)^(n-1)))/((-1)^5b^(n+(-1))) or (-1.5)	(abs(-2.5^(n+(-1))))/((-1)^5b^(n+(-1))) or -1.5
+other order or slip	(sqrt((-0.5)^(n+(-1))+(-1.5)^(-n))+n)+t	(sqrt(-0.5^(n-1)+(-1.5)^(-n))+n)+t
+other order or slip	(sqrt(n)abs((-0.5)^(n+(-1))))/(|(-2)^n(-3)|+(-1.5))	\frac{\sqrt{n}\left|-0.5^{n+(-1)}\right|}{\left|\left(-2\right)^n(-3)\right|+\left(-1.5\right)}
+other order or slip	-1(-3)+|(-0.5)^(-n)(-1)^n|	abs((-0.5)^(-n)(-1)^n)-3(-1)
+other order or slip	-1\left(-0.5\right)+\left(-2.5\right)^t	-0.5\left(-1\right)+(-2.5)^t
+other order or slip	-5(-0.5)+(-3)^t	(-3)^t-0.5(-5)
+other order or slip	-5(-7)+x_1\cdot 5	x_1*5-7(-5)
+other order or slip	-7+|(-2)^(-n)|*y	-7+|-2^(-n)|*y
+other order or slip	1^(n+(-1))	1^(n(-1))
+other order or slip	3 to (-0.5)^t(-2.5)^(-2)	3 to (-2.5)^{-2}\left(-0.5\right)^t
+other order or slip	3 to (-12)^{-n}+\left(-12\right)	3 to \left(-12\right)+\left(-12\right)^{-n}
+other order or slip	3 to (-4)^4-7	3 to -7+(-4)^4
+other order or slip	3 to (-5)^t+\left(-3\right)^t	3 to (-3)^t+\left(-5\right)^t
+other order or slip	3 to (|(-1.5)^n|)/((-0.5)^2*(-12)^(n-1))	3 to (|-1.5^n|)/((-0.5)^2(-12)^(n-1))
+other order or slip	3 to -0.5\left(-1\right)+\left(-2.5\right)^tx	3 to -1(-0.5)+(-2.5)^tx
+other order or slip	3 to -7+\left(-2\right)^{n-1}	3 to (-2)^(n-1)+(-7)
+other order or slip	3 to -7+\left(-5\right)^{-2}	3 to (-5)^(-2)+(-7)
+other order or slip	3 to -7x+\left(-1\right)^t	3 to (-1)^t-7x
+other order or slip	3 to \frac{\log\left(x\right)}{\left(-2\right)^{-n}+(-1)^t\sqrt{1^{-n}+5^t}}+x_1\sqrt{-2(\left(-3\right)^{-2}\left(-1\right)^n+\frac{x_1\left(-1\right)^t}{(-7)^t})}	3 to \frac{\log\left(x\right)}{-2^{-n}+\left(-1\right)^t\sqrt{1^{-n}+5^t}}+x_1\sqrt{-2\left(\left(-3\right)^{-2}\left(-1\right)^n+\frac{x_1\cdot \left(-1\right)^t}{\left(-7\right)^t}\right)}
+other order or slip	3 to \left(-1\right)^n-4	3 to -4+(-1)^n
+other order or slip	3 to \left(-1\right)^{10}+(-2.5)	3 to -2.5+(-1)^(10)
+other order or slip	3 to \left(-3\right)^{-n}+(-2)	3 to -2+(-3)^{-n}
+other order or slip	3 to \left(-5\right)^{-n}-0.5(-4)	3 to -0.5(-4)+\left(-5\right)^{-n}
+other order or slip	3 to \sqrt{\frac{-3+(-1)^{10}}{y\cdot (-3)^n}}\left(-1.5\right)^{-n}+10^{10}	3 to \sqrt{\frac{-3-1^{10}}{y\left(-3\right)^n}}\left(-1.5\right)^{-n}+10^{10}
+other order or slip	3 to b^t\left(2\cdot 0.5^{-1}\right)-1.5\left(-7\right)	3 to b^t(2*0.5^(-1))-7(-1.5)
+other order or slip	3 to x_1(\frac{2^{-n}}{3}-7\left(-1\right))+x^{10}	3 to x_1((2^(-n))/3-1(-7))+x^(10)
+other order or slip	8+1^(n-1)	8+1^(n(-1))
+other order or slip	\frac{(-5)^{-n}}{\sqrt[3]{b^{-n}\left(-12\right)^{-n}+5^n}\left(-2.5\right)^{n+\left(-1\right)}-4}+\sqrt{(-7)^{n-1}\left(-2.5\right)^2}\sqrt[3]{-4\left(1.2^{-n}\right)} or -0.5	\frac{-5^{-n}}{\sqrt[3]{b^{-n}\left(-12\right)^{-n}+5^n}(-2.5)^{n+(-1)}+(-4)}+\sqrt{(-7)^{n+\left(-1\right)}\left(-2.5\right)^2}\sqrt[3]{-4\left(1.2^{-n}\right)} or (-0.5)
+other order or slip	\frac{10^n\left|\frac{(-0.5)^n}{-1\left(-7\right)^{n-1}}\right|}{\frac{1.2}{5y+\left(-0.5\right)^2}+\sqrt{-0.5(-12)^n}3} or (-12)	(10^n|(-0.5^n)/(-1(-7)^(n-1))|)/(1.2/(5y+(-0.5)^2)+√(-0.5(-12)^n)3) or -12
+other order or slip	\frac{\left(-12\right)^{n+\left(-1\right)}}{\left|-4y+b^t\left(-12\right)^{-n}\right|\left(-7\right)+\left|2\left(-12\right)^{-n}+\frac{8^7}{t^{-n}}\right|}+(-1)^{-n}t or -1	((-12)^(n+(-1)))/(|-4y+b^t(-12)^(-n)|+(-7)+|2(-12)^(-n)+(8^7)/(t^(-n))|)+(-1)^(-n)t or -1
+other order or slip	\frac{\left(-1\right)^{-n}+(-4)^t}{\left(-1.5\right)^t\left(n^{n+(-1)}t^{-1}+4^t10^{n-1}\right)}-3\sqrt{\left(\left(-2\right)^t\right)\ln\left(-4\left(-1.5\right)^{n-1}+n^{10}\right)} or -2	\frac{-1^{-n}+\left(-4\right)^t}{\left(-1.5\right)^t\cdot \left(n^{n-1}t^{-1}+4^t10^{n+(-1)}\right)}-3\cdot \sqrt{(\left(-2\right)^t)\ln\left(-4\left(-1.5\right)^{n-1}+n^{10}\right)} or (-2)
+other order or slip	\frac{\ln\left(1x_1\right)\left|\left(-2\right)^{10}\right|}{\frac{10}{3(-12)}}	\frac{\ln\left(1x_1\right)\left|-2^{10}\right|}{\frac{10}{3\left(-12\right)}}
+other order or slip	\frac{x_1^3\sqrt{\frac{b}{10^{-n}}+(-7)^{-n}}+3}{\left(-12\right)^3\left((-2.5)^2\right)}-5\sqrt{(-5)^{n+(-1)}t}	\frac{x_1^3\sqrt{\frac{b}{10^{-n}}-7^{-n}}+3}{(-12)^3\left(\left(-2.5\right)^2\right)}-5\sqrt{\left(-5\right)^{n-1}t}
+other order or slip	\left(1^{n+\left(-1\right)}\left(-7\right)\right)+5^{n+(-1)}	(1^(n(-1))(-7))+5^(n-1)
+other order or slip	\left|(-1)^t\right|+5 or (-7)	|-1^t|+5 or -7
+other order or slip	\left|(-2.5)^n\right|10+\sqrt[3]{(-0.5)^{n+(-1)}}	\left|-2.5^n\right|10+\sqrt[3]{(-0.5)^{n-1}}
+other order or slip	\left|\frac{\frac{\left(-1.5\right)^{n-1}}{t(-7)}}{\left(-5\right)^tx_1}\right|+\left|-2.5+n^t\right|y^4	|((-1.5^(n-1))/(t(-7)))/((-5)^t*x_1)|+abs(-2.5+n^t)*y^4
+other order or slip	\left|\left(-3\right)^{n-1}\right|(-12)+(-0.5)^t	\left|-3^{n-1}\right|\left(-12\right)+\left(-0.5\right)^t
+other order or slip	\left|\left(-4\right)^{-n}\right|0.5	\left|-4^{-n}\right|0.5
+other order or slip	\ln\left(\frac{n+\left(-1.5\right)^{n-1}}{\left(-5\right)^{-n}1+5^n\left(-12\right)^n}+\frac{-7\left(-2\right)^{-n}}{-1.5x_1}\right)\left(-0.5\right)^{-3}	\ln(\frac{n-1.5^{n+\left(-1\right)}}{\left(-5\right)^{-n}1+5^n\left(-12\right)^n}+\frac{-7\left(-2\right)^{-n}}{-1.5x_1})\left(-0.5\right)^{-3}
+other order or slip	\log\left(\left(-4\right)^{n-1}\right)+(-12)^n	\log\left(\left(-4\right)^{n+\left(-1\right)}\right)-12^n
+other order or slip	\sqrt{\sin(\frac{1^{n+\left(-1\right)}}{4^n})t^7}+\frac{(-3)^{n-1}(-12)^t}{\left(-5\right)^t+\frac{-0.5+\left(-2.5\right)^{10}}{\left(-7\right)^{n+\left(-1\right)}+(-5)^{-1}}}	sqrt(sin((1^(n(-1)))/(4^n))t^7)+((-3)^(n+(-1))(-12)^t)/((-5)^t+(-0.5+(-2.5)^(10))/((-7)^(n-1)+(-5)^(-1)))
+other order or slip	abs((-2)^n)	abs(-2^n)
+other order or slip	abs((-5)^(n+(-1)))ln(t)+(-4)^(-3)	\left|-5^{n+\left(-1\right)}\right|\ln(t)+(-4)^{-3}
+other order or slip	b+\left|(-1)^2\right|(-3)^{n-1} or (-4)	b+\left|-1^2\right|\left(-3\right)^{n-1} or -4
+other order or slip	b\left(b\left|\left(-2.5\right)^2\right|+\left(-2.5\right)^{-n}\right)+\sqrt{\frac{\frac{(-1)^{n+(-1)}}{y}+\left(-7\right)^{-n}\left(-1.5\right)}{3^t}+x} or -2.5	b(b\left|-2.5^2\right|+(-2.5)^{-n})+\sqrt{\frac{\frac{\left(-1\right)^{n-1}}{y}+\left(-7\right)^{-n}\left(-1.5\right)}{3^t}+x} or (-2.5)
+other order or slip	sqrt(cbrt((-2.5)^(10))+sqrt((-0.5)^(n-1)+(-0.5)^(-n)))(-0.5)^t+((-5)^(10)5+x_1)(-7)^(-n)	sqrt(cbrt((-2.5)^(10))+sqrt(-0.5^(n-1)+(-0.5)^(-n)))(-0.5)^t+((-5)^(10)5+x_1)(-7)^(-n)
+other order or slip	tn+abs((-0.5)^(-n))b or -12	tn+abs(-0.5^(-n))b or (-12)
+other order or slip	x is (-0.5)^(-n)-2.5(-1.5)	x is -2.5(-1.5)+(-0.5)^(-n)
+other order or slip	x is (-2)^7+\left(-4\right)^t	x is (-4)^t-2^7
+other order or slip	x is (-4)^(-n)*cbrt((1^(n+(-1))(-3)^(-n))/((-1)^ny+(-7)^7))	x is (-4)^(-n)cbrt((1^(n(-1))(-3)^(-n))/((-1)^ny+(-7)^7))
+other order or slip	x is (-4)^t(-4)^(-3)	x is (-4)^(-3)(-4)^t
+other order or slip	x is (-5)^(10)+(-0.5)^n((-2)^(-1))	x is \left(-0.5\right)^n(\left(-2\right)^{-1})+\left(-5\right)^{10}
+other order or slip	x is (-7)^(n-1)+(-2.5)^(10)	x is (-2.5)^{10}+\left(-7\right)^{n+(-1)}
+other order or slip	x is -3+(-5)^{-n}t	x is (-5)^{-n}t-3
+other order or slip	x is \left(-12\right)^{-n}+\left(-1.5\right)^{-2}	x is \left(-1.5\right)^{-2}+(-12)^{-n}
+other order or slip	x is \left(-12\right)^{-n}+\left(-1\right)	x is -1+(-12)^{-n}
+other order or slip	x is \left|(-3)^{n-1}\right|\left(-7\right)^t	x is \left|-3^{n+(-1)}\right|\left(-7\right)^t
+other order or slip	x is abs((-7)^n)t	x is abs(-7^n)t
+other order or slip	x is t(-4)+t	x is t+t(-4)
+other order or slip	x is √(((-7)^(n-1))/((-7)^n+b)+(-1)^(-n))	x is √((-7^(n-1))/((-7)^n+b)+(-1)^(-n))
+other order or slip	x/(log((-1)^(-n)+x_1(-7)^(n+(-1)))y^n)+(-5)^(-n)(-12)^(-2)	x/(log(-1^(-n)+x_1(-7)^(n-1))y^n)+(-5)^(-n)(-12)^(-2)
+other order or slip	x=(-7)^t\left(-5\right)^{-1}+y	x=(-5)^(-1)(-7)^t+y
+other order or slip	x=-12\left(-2\right)+\left(\sqrt{\left(-2.5\right)^n+1(-3)}\cdot b+\left(-5\right)\right)	x=-2(-12)+(-5+sqrt((-2.5)^n+1(-3))b)
+other order or slip	x=-4(((-2)^(n-1))/(4b+bt)+x_1sqrt(-4-1.5(-4)^(n+(-1))))	x=-4((-2^(n+(-1)))/(4b+bt)+x_1sqrt(-4-1.5(-4)^(n+(-1))))
+other order or slip	x=1^(n+(-1))(-0.5)	x=1^(n(-1))(-0.5)
+other order or slip	x=\frac{\ln\left((-0.5)^{n-1}\right)(x_1t^3+\frac{\left(-7\right)^{-n}}{\left(-2\right)^{n+\left(-1\right)}})+\frac{(-4)^4}{0.5^3y^{-n}+\left(-3\right)^{n-1}}}{y}+n\left(-1\right)	x=\frac{\ln\left((-0.5)^{n-1}\right)\cdot \left(x_1t^3+\frac{-7^{-n}}{\left(-2\right)^{n+\left(-1\right)}}\right)+\frac{(-4)^4}{0.5^3y^{-n}+\left(-3\right)^{n-1}}}{y}+n(-1)
+other order or slip	x=\sqrt[3]{\left(-0.5\right)^{n+\left(-1\right)}}+\frac{\frac{-4+\left(-2.5\right)^{-3}}{\left(-1\right)^n\cdot n^{-1}+\left(-4\right)^{-1}}+\sqrt{\frac{\frac{\left(-1\right)^{-n}}{(-1.5)^{-n}\left(-3\right)}}{(-3)^{n+(-1)}}}\left(-4\right)^{n-1}}{t}	x=\sqrt[3]{-0.5^{n-1}}+\frac{\frac{-4+\left(-2.5\right)^{-3}}{\left(-1\right)^nn^{-1}+\left(-4\right)^{-1}}+\sqrt{\frac{\frac{(-1)^{-n}}{\left(-1.5\right)^{-n}\left(-3\right)}}{\left(-3\right)^{n-1}}}\left(-4\right)^{n+\left(-1\right)}}{t}
+other order or slip	x=abs((-3)^4)8^5	x=|-3^4|8^5
+other order or slip	x=ln((-12)^(-n)+sqrt((-2.5*10^(n-1))/((-0.5)^(-n))))	x=ln(-12^(-n)+sqrt((-2.5*10^(n-1))/((-0.5)^(-n))))
+other order or slip	x=|(-2)^(n-1)|+3	x=\left|-2^{n-1}\right|+3
+other order or slip	x^t-4(-3)	-3\left(-4\right)+x^t
+other order or slip	x_1-2.5(-2)	x_1-2(-2.5)
+other order or slip	y*sqrt(((-4)^(n-1))/(1.2+(-2)^n(-3))+(-12)^(-3)sqrt((-2)/((-0.5)^(n+(-1))))) or -5	y*sqrt((-4^(n-1))/(1.2+(-2)^n(-3))+(-12)^(-3)sqrt((-2)/((-0.5)^(n-1)))) or -5
+other order or slip	y=(-0.5*(-2.5*2^t)-5(-3))sin(x_1(-1))+(-3)	y=(-3(-5)-0.5*(-2.5*2^t))sin(x_1(-1))-3
+other order or slip	y=(-12)^{-n}-1.5(-5)	y=(-12)^{-n}-5\left(-1.5\right)
+other order or slip	y=(-2.5)^(-1)sin((-3)^n)+(-5)^(10)(-2)^(-1)	y=(-2.5)^(-1)sin((-3)^n)+(-2)^(-1)(-5)^(10)
+other order or slip	y=-0.5(-2)+4(-3)^(-n)	y=-2\left(-0.5\right)+4(-3)^{-n}
+other order or slip	y=-7(-0.5)+sqrt((-2)^(-n))	y=sqrt((-2)^(-n))-0.5(-7)
+other order or slip	y=\sin\left(x_1\cdot 2-2.5(-4)\right)	y=sin(2x_1-4(-2.5))
+other order or slip	y=\sqrt[3]{\left(-7\right)^n+4^{n+\left(-1\right)}\sqrt{4^{-n}(-2.5)^{n-1}}}-12\cdot 5	y=\sqrt[3]{-7^n+4^{n-1}\sqrt{4^{-n}\left(-2.5\right)^{n+\left(-1\right)}}}-12\cdot 5
+other order or slip	y=ln(((-0.5)^(n+(-1))+(-7)^(n+(-1))(-7)^(10))/(4(-1)^(n-1)))	y=\ln\left(\frac{\left(-0.5\right)^{n\left(-1\right)}+\left(-7\right)^{n+(-1)}\left(-7\right)^{10}}{4(-1)^{n-1}}\right)
+other order or slip	y=|(-2)^t|	y=abs(-2^t)
+other order or slip	|(-3)^n|+n	\left|-3^n\right|+n
+same form	(((-5)/((-7)^(n+(-1))))+|((-4)^4(-2)^n)/2+(-4)|sqrt(0.5+((-2.5)^4)/((-1.5)^(n-1)0.5^7)))/(|(-3)^n+1^t|y)-7sin((((-1)^t(-5))/(3^n))/((-5)^(-2))+t) or (-2.5)	(((-5)/((-7)^(n+(-1))))+abs(((-4)^4(-2)^n)/2+(-4))sqrt(0.5+((-2.5)^4)/((-1.5)^(n+(-1))0.5^7)))/(abs((-3)^n+1^t)y)-7sin((((-1)^t(-5))/(3^n))/((-5)^(-2))+t) or (-2.5)
+same form	((-2)^7)/(y+((-1)^(10)1)/(x_1n+3^(n+(-1))(-12)^n))	\frac{(-2)^7}{y+\frac{(-1)^{10}1}{x_1n+3^{n-1}(-12)^n}}
+same form	(sqrt(x_1+x_1y))/(ln((-3)^(-n)(-1)^(n-1)+(-7)^(n+(-1))(-2)^t)10^(-1)+((-12)^(10)1.2^n)/(y^(n+(-1))))+((-1.5)^7)/((-2)^4)	\frac{\sqrt{x_1+x_1y}}{\ln((-3)^{-n}(-1)^{n+\left(-1\right)}+\left(-7\right)^{n-1}\left(-2\right)^t)10^{-1}+\frac{\left(-12\right)^{10}1.2^n}{y^{n-1}}}+\frac{\left(-1.5\right)^7}{(-2)^4}
+same form	\left(\frac{\left(-3\right)^3(-0.5)^{-n}}{(-2)^{n+\left(-1\right)}}\right)(\left(-5\right)^nb-1\left(1^{-3}4^n\right))+\left|\left|1^{-n}\cdot \left(-3\right)^t\right|\left(-12\right)+x_1\right|b	(((-3)^3(-0.5)^(-n))/((-2)^(n+(-1))))((-5)^nb-1(1^(-3)4^n))+abs(|1^(-n)(-3)^t|(-12)+x_1)b
+same form	\left|\left|\left(-0.5\right)^t+\frac{-12\left(-1.5\right)^n}{\frac{y^{10}\cdot \left(-3\right)^{-n}}{2^2}}\right|\left(-0.5\right)\right|	abs(abs((-0.5)^t+(-12(-1.5)^n)/((y^(10)(-3)^(-n))/(2^2)))(-0.5))
+same form	x is (-4)^{-2}+5^n\log\left(\frac{\left(-12\right)^{10}3^5}{(-0.5)^{-n}}+\ln\left(by+n\right)\left(-2.5\right)^{n+\left(-1\right)}\right)	x is (-4)^(-2)+5^n*log(((-12)^(10)3^5)/((-0.5)^(-n))+ln(by+n)(-2.5)^(n-1))
+same form	x is |abs(8*2+8)(-2.5)^(-3)|2^(-n)	x is \left|\left|8\cdot 2+8\right|\left(-2.5\right)^{-3}\right|2^{-n}
+same form	|((-2.5)^(-n)-2)|(-1.5)^3-1.5||(-1.5) or -1.5	|((-2.5)^(-n)-2)abs((-1.5)^3-1.5)|(-1.5) or (-1.5)
