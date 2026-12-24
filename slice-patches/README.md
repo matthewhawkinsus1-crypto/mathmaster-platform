@@ -44,6 +44,20 @@ Each was checked against the server's own function in the emulator, and each has
 - One line is added to a safety list, `tests/platform/operatorToolDefaults.test.mjs`: the tool refuses when run with no flags.
 - No server function and no page changes. First load: 0 bytes, since nothing the app loads is touched.
 
+### Row 384, ASVAB-1: approved and held
+
+The owner said yes to this row on 24 December (Q347). It stays held until a clean full test run and a finished audit are written down. The file is `ASVAB-1-ACROSS-A-BRACKET.patch`, `cd2942f8bb35a7c41f63bcab22dbb9850d99c06aa35b81d8e987be163332eee7`.
+
+- **Audit: finished.** Audit two says TAKE on this same file: `docs/handoffs/lanes/audit-two.md` on `claude/lane-audit-two`, under "The five ASVAB questions".
+- **Clean full test run: owed.** It has only been run together with the other patches here. A run of ASVAB-1 alone on `main` `5083a3cd6` (tree `29e63d95d385`) is queued behind the browser list: the platform suite, tests/tools, the plain checks, lint, build, the emulator suites, and the 7 browser jobs CI picks for it.
+
+**What a student sees, beyond what the owner's page says.** The page names the key, 18 to 29, and the refresh button. The patch also does this:
+
+- It corrects every version of the question, not one. There were 988 versions and there are 1,029 now: 762 stay, 226 go and 267 are new.
+- One wrong option changes with the key. In the example, 72 becomes 116.
+- The last line of the solution says 29, not 18.
+- College & Career practice tests take it with the next functions deploy. The refresh button holds back My Math Path only.
+
 ### On `main` `5083a3cd6` (#901, 23 December)
 
 Every patch applies as it is, with the same sha256, except ASVAB-FIVE-OVER-CONTENT-FIXES, which was already waiting. None changes a file that this `main` changed.
