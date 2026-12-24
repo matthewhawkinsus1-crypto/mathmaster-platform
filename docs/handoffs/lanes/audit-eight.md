@@ -260,6 +260,18 @@ sha256 `1bc180aabe42`, on F5B with the no-tracking patch (tree `4da6228a3b8e`), 
 - **Raised:** the numbers along the axes shrink with the drawing, to about 10 px at 390 wide and 8 px at 320, and a larger text setting does not make them bigger. The piecewise graphs do the same. Worth settling for both tools before the courses are turned on.
 - **Not checked:** the join with today's main, a real phone, Safari, a screen reader.
 
+### The step box in My Math Path and Corrections (`STEP-BOX-CURSOR-2`, no switch)
+
+From `claude/lane-student-view-question-frame` at `8adeb4599`, sha256 `c968b6b2d9c2`. Base: main `96734c77e` with `SECURE-ONE-SLIP`, `SECURE-ONE-SLIP-2` and `STEP-BOX-CURSOR` (tree `d20ebea7cb34`); result `62590b02f070`. Both match. **TAKE, once the lane's full suite on this tree is clean. The merge needs the owner's own yes** (Q457 is the yes to build it).
+
+- **It fixes the fault I found.** Real keys, My Math Path, an accepted step's run cleared and typed as 12: before, the 2 went into the answer 3 of 3 times; now 12 stays in the step, 3 of 3, and the answer stays empty. Corrections is held by the lane's new typed check, which passes here.
+- **"Check my step" still puts the cursor in the box it opens,** on both screens.
+- **The changed test is not looser.** It still holds the whole old definition, with the one new condition in front, and the new condition has a test file of its own. Six of seven faults of mine go red there. The seventh, My Math Path ignoring the mark, goes red in the browser check for a math box. For a box that takes a word it stays green everywhere: nothing tests that line. It is right as written; one check for it can come with a later patch.
+- **Run by me on this tree:** 1,630 of 1,630 related tests; `showTheStep` all passed; `secureResults` 354 of 354; `secureExamNavigation` 655 of 655; lint 0; the same 97 workflow jobs. The lane's full suite (22,899 pass) was on an older main.
+- **Landing order:** the ledger exits 0 when `STEP-BOX-CURSOR` is already on main. In one pull request with it, against main, the ledger exits 1 (one line with no box, two records gone) and must be written again.
+- **Built files that differ:** `checkpointShape`, `PathSessionPlayer`, the test cycles model, and the manifest. Nothing a student is graded on changes.
+- **Not covered, as the lane says:** a step finished in Step Algebra on those screens still moves the cursor to the box.
+
 ### Accessibility groups 2 and 3, cut again on #928 `6dd58cbca` (main `df50a21a8`)
 
 From `claude/lane-accessibility-fixes` at `339629474904`. Both files, all 17 single patches and every tree match the lane's.
