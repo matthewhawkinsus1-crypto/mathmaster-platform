@@ -371,6 +371,12 @@ The faster purge for that base, `STUDENT-PURGE-SPEED-after-988.patch`, sha256 `6
 
 Owed at the next cut: the newer test files move to the made-up administrator, and one test refuses the old name in any server file (written, not yet run by me). The joined cut needs its own read.
 
+## The audit's server-marked check, cut again: the same change
+
+`AUDIT-SERVER-MARKED-ONLY.patch` at `bfb8712b4`, sha256 `4045252e2d64`, against the cut before, `99b1e9ec8a5a`. Outside the switch ledger all 206 added and removed lines are the same, and so are the lines around them. In the ledger one record is joined.
+
+I rebuilt its base step by step: `e27e20318380`, `970b418ca9c1`, `e430e057adf8`, `7227db2fee12`, `fe80a054c4ce`, `c8c7f3daa0b0`. The tree after the patch is `844bb580283b`, as stated. Lint 0, ledger 0, its platform file 4 of 4. The full suite on this cut is the lane's to run, not mine.
+
 ## Not run
 
 A real Chromebook, a screen reader, a live account. The browser checks used the development build. My faults for 05-A were judged by its own platform tests.
