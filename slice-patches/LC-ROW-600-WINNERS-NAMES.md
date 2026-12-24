@@ -43,4 +43,5 @@ Audit eleven read the first cut (`09b6686e9d4c`): TAKE with one change. They als
 
 - **The change:** nothing held those screens' four columns. Now both the fast test and the browser check do. With the audit's own fault put in, both fail.
 - **Their remark:** at 360 a short name such as "Bright Eagle 36" could break in two. It now stays on one line, with the points under it. The browser check holds this at every size except 200% text.
+- **Audit eleven has read the second cut:** TAKE once its full suite is clean.
 - The whole-game run above was made on the first cut. The second cut was checked with the browser check, not with another whole game.
