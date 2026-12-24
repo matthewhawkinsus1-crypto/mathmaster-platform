@@ -871,9 +871,11 @@ Tree `62ee00308b54`: main `0949942742b6` with #994, #955, #960, #962 and polish 
 
 Own tests, with the records joined on scratch only: 64 pass for the ten of the thirteen that go on, 21 for the four drafts.
 
-### `export-says-late-answers-wait-3-over-0ebb70319` `fd78087eea1c`, 15:17 UTC
+### `export-says-late-answers-wait-3-over-0ebb70319` `fd78087eea1c`, 15:16 UTC
 
 HELD: waits for the owner's yes (O77). Cut on the lead's word on the firm base; tree alone `def8889abcb3`. Every code and test line is the same as in `-3-over-991`, compared by program; only the ledger records are new, and each of the 12 reasons names O77. Ledger 0, `switchLedger.test.mjs` 0, 9 own tests pass, 0 first-load bytes on all three pages by content.
+
+**Audit three, 15:17 UTC: CONFIRMED,** same tree. **Browser, rig `ea9fbd901`: 1 job asked for, 1 run, 1 pass,** no alarm: `student-teacher-journeys/teacher-new-view` (2 commands), which opens the export in both teacher views. That job holds no late answer: it shows the export still works, not the new sentences. Those were seen in the app on the cuts before this one, by this lane and by audit three. No full suite was run on this base.
 
 ## Stopped, 24 December, 14:46 UTC, by the owner's priority rules
 
