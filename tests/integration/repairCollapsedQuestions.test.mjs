@@ -39,7 +39,7 @@ import path from 'node:path';
 import { db, fns, refusal, repo, studentRequest, teacherRequest } from './canonicalPersistenceHarness.mjs';
 
 import { emptyQuestionRecord } from '../../functions/shared/attemptPolicy.mjs';
-import { RUN_AUDIT_ACTION, RestoreRefused, restoreRepairCopies } from '../../scripts/lib/questionRepairRestore.mjs';
+import { RUN_AUDIT_ACTION, RestoreRefused, countLines, restoreRepairCopies } from '../../scripts/lib/questionRepairRestore.mjs';
 import { ROOT_ADMIN_EMAIL } from '../support/standInAdministrator.mjs';
 
 const require = createRequire(import.meta.url);
@@ -302,6 +302,7 @@ test('a record stored as a list keeps every other answer; a stored value that is
   assert.equal(back[`grades/${odd}`].gradesByAssignment[lessonId], 'complete');
 });
 
+const RAN_THROUGH = { stoppedBecauseTheLessonChanged: false, notTried: 0 };
 const restore = (world, eventId, extra = {}) => restoreRepairCopies({ db, FieldPath, FieldValue, assignmentId: world.lessonId, eventId, ...extra });
 const auditEntries = async (world) => (await db.collection('adminAuditLog').where('action', '==', RUN_AUDIT_ACTION).get()).docs
   .map((doc) => doc.data()).filter((entry) => entry.details?.assignmentId === world.lessonId);
@@ -315,7 +316,10 @@ test('the way back: a dry run writes nothing; told to write, each untouched stud
   // The dry run: counts, and nothing written.
   const dry = await restore(world, eventId);
   assert.equal(dry.mode, 'dry-run');
-  assert.deepEqual(dry.counts, { recordsOfTheLessonsClasses: 3, byOutcome: { restore: 2, workedSince: 0, alreadyRestored: 0, nothingKept: 1, recordGone: 0 } });
+  assert.deepEqual(dry.counts, {
+    recordsOfTheLessonsClasses: 3, byOutcome: { restore: 2, workedSince: 0, alreadyRestored: 0, nothingKept: 1, recordGone: 0 },
+    copiesKeptByTheRepair: 2, copiesFound: 2, foundOutsideTheLessonsClasses: 0, copiesNotReached: 0,
+  });
   assert.equal(dry.execution, null);
   assert.deepEqual(dry.students.map((student) => Object.keys(student).sort().join()), ['outcome,studentId', 'outcome,studentId', 'outcome,studentId'], 'ids and outcomes only');
   assert.deepEqual(await stored(world), repaired, 'a dry run writes nothing');
@@ -328,7 +332,7 @@ test('the way back: a dry run writes nothing; told to write, each untouched stud
 
   const done = await restore(world, eventId, { mode: 'execute', operator: 'Test Operator' });
   assert.deepEqual(done.counts.byOutcome, { restore: 1, workedSince: 1, alreadyRestored: 0, nothingKept: 1, recordGone: 0 });
-  assert.deepEqual(done.execution, { restored: 1, changedSincePlan: 0, failed: 0 });
+  assert.deepEqual(done.execution, { restored: 1, changedSincePlan: 0, failed: 0, ...RAN_THROUGH });
   const after = await stored(world);
   // s-a: every record as before the repair, the Classwork summary back, a reconciliation asked for.
   const sA = `grades/${world.id('s-a')}`;
@@ -352,16 +356,112 @@ test('the way back: a dry run writes nothing; told to write, each untouched stud
   const audit = await auditEntries(world);
   assert.equal(audit.length, 1);
   assert.equal(audit[0].operator, 'Test Operator');
-  assert.deepEqual(audit[0].details.execution, { restored: 1, changedSincePlan: 0, failed: 0 });
+  assert.deepEqual(audit[0].details.execution, { restored: 1, changedSincePlan: 0, failed: 0, ...RAN_THROUGH });
   assert.doesNotMatch(JSON.stringify(audit[0]), /cqr-restore-s-/);
 
   // A second run puts nothing back twice.
   const again = await restore(world, eventId, { mode: 'execute', operator: 'Test Operator' });
   assert.deepEqual(again.counts.byOutcome, { restore: 0, workedSince: 1, alreadyRestored: 1, nothingKept: 1, recordGone: 0 });
-  assert.deepEqual(again.execution, { restored: 0, changedSincePlan: 0, failed: 0 });
+  assert.deepEqual(again.execution, { restored: 0, changedSincePlan: 0, failed: 0, ...RAN_THROUGH });
   const afterAgain = await stored(world);
   assert.deepEqual(afterAgain[sA], after[sA]);
   assert.deepEqual(afterAgain[`${sA}/questionRepairCopies/${eventId}`], after[`${sA}/questionRepairCopies/${eventId}`]);
+});
+
+test('the way back: the lesson\'s questions were moved since the repair, so the copies (kept by number) are refused whole and nothing is written', async () => {
+  const world = await seed('moved-questions');
+  const { eventId } = await call(teacherRequest(data(world), T1));
+  // The teacher swaps the two Practice questions: number 1 now holds p2, the repaired question is number 2.
+  const lessonRef = db.collection('assignments').doc(world.lessonId);
+  const sections = (await lessonRef.get()).data().sections;
+  await lessonRef.update({ sections: sections.map((section) => (section.id === 'prac' ? { ...section, questions: [...section.questions].reverse() } : section)) });
+  const before = await stored(world);
+  for (const mode of ['dry-run', 'execute']) {
+    // eslint-disable-next-line no-await-in-loop
+    await assert.rejects(restore(world, eventId, { mode, operator: 'Test Operator' }), (error) => error instanceof RestoreRefused
+      && /questions have changed since the repair: number 2 was g1 and is now p2/.test(error.message));
+  }
+  assert.deepEqual(await stored(world), before, 'no answer put on another question, no reconciliation asked for, no copy marked');
+  assert.equal((await auditEntries(world)).length, 0);
+  // A question added in front moves every number: refused as well. One added at the end moves none: allowed.
+  await lessonRef.update({ sections: [{ id: 'new', role: 'warmup', title: 'New', questions: [plain('n1')] }, ...sections] });
+  await assert.rejects(restore(world, eventId), (error) => error instanceof RestoreRefused);
+  await lessonRef.update({ sections: [...sections, { id: 'new', role: 'exit', title: 'New', questions: [plain('n1')] }] });
+  assert.deepEqual((await restore(world, eventId)).counts.byOutcome, { restore: 2, workedSince: 0, alreadyRestored: 0, nothingKept: 1, recordGone: 0 });
+  // A record of the repair that does not say its numbers cannot be checked: refused.
+  const lesson = (await lessonRef.get()).data();
+  await lessonRef.update({ questionRepairs: lesson.questionRepairs.map(({ questionIndices: _gone, ...rest }) => rest) });
+  await assert.rejects(restore(world, eventId), (error) => error instanceof RestoreRefused && /does not say which question numbers/.test(error.message));
+});
+
+test('the way back: the questions are moved between the plan and a student\'s write, and the run stops with nothing more written', async () => {
+  const world = await seed('moved-meanwhile');
+  const { eventId } = await call(teacherRequest(data(world), T1));
+  const lessonRef = db.collection('assignments').doc(world.lessonId);
+  const sections = (await lessonRef.get()).data().sections;
+  const swapped = sections.map((section) => (section.id === 'prac' ? { ...section, questions: [...section.questions].reverse() } : section));
+  // The same database, except that the swap lands just as the first student's transaction opens.
+  let moved = false;
+  const racing = new Proxy(db, {
+    get(target, key) {
+      if (key !== 'runTransaction') { const value = target[key]; return typeof value === 'function' ? value.bind(target) : value; }
+      return async (work) => {
+        if (!moved) { moved = true; await lessonRef.update({ sections: swapped }); }
+        return target.runTransaction(work);
+      };
+    },
+  });
+  const before = await stored(world);
+  const done = await restoreRepairCopies({ db: racing, FieldPath, FieldValue, assignmentId: world.lessonId, eventId, mode: 'execute', operator: 'Test Operator' });
+  assert.deepEqual(done.execution, { restored: 0, changedSincePlan: 0, failed: 0, stoppedBecauseTheLessonChanged: true, notTried: 2 });
+  assert.match(countLines(done).join('\n'), /STOPPED: the lesson's questions changed during the run; not tried\s+2/);
+  const after = await stored(world);
+  for (const student of ['s-a', 's-b']) {
+    assert.deepEqual(after[`grades/${world.id(student)}`], before[`grades/${world.id(student)}`]);
+    assert.deepEqual(after[`grades/${world.id(student)}/questionRepairCopies/${eventId}`], before[`grades/${world.id(student)}/questionRepairCopies/${eventId}`]);
+  }
+});
+
+test('the way back: a student moved to another class since the repair is still reached, and a copy that cannot be found is counted, not passed over', async () => {
+  const world = await seed('moved-student');
+  const original = await stored(world);
+  const { eventId } = await call(teacherRequest(data(world), T1));
+  // s-b is moved out of the lesson's classes after the repair.
+  const sB = world.id('s-b');
+  await db.collection('grades').doc(sB).update({ classId: world.id('class-elsewhere') });
+  // A copy under the same id that belongs to another lesson is not this repair's (s-d, never in these classes).
+  await db.collection('grades').doc(world.id('s-d')).collection('questionRepairCopies').doc(eventId).set({ assignmentId: world.id('another-lesson'), eventId, questions: { 1: answered('not ours') } });
+  const dry = await restore(world, eventId);
+  assert.deepEqual(dry.counts, {
+    recordsOfTheLessonsClasses: 2, byOutcome: { restore: 2, workedSince: 0, alreadyRestored: 0, nothingKept: 1, recordGone: 0 },
+    copiesKeptByTheRepair: 2, copiesFound: 2, foundOutsideTheLessonsClasses: 1, copiesNotReached: 0,
+  });
+  assert.deepEqual(dry.students.find((student) => student.studentId === sB), { studentId: sB, outcome: 'restore', outsideTheLessonsClasses: true });
+  // s-d was elsewhere all along and has no copy: asked, and not counted as anything.
+  assert.equal(dry.students.some((student) => student.studentId === world.id('s-d')), false);
+  assert.match(countLines(dry).join('\n'), /copies the repair kept \(the server's row of the run\)\s+2\n.*copies found\s+2\n.*no longer in the lesson's classes\s+1/);
+  assert.doesNotMatch(countLines(dry).join('\n'), /NOT REACHED/);
+
+  const done = await restore(world, eventId, { mode: 'execute', operator: 'Test Operator' });
+  assert.deepEqual(done.execution, { restored: 2, changedSincePlan: 0, failed: 0, ...RAN_THROUGH });
+  const after = await stored(world);
+  assert.deepEqual(after[`grades/${sB}`].gradesByAssignment, original[`grades/${sB}`].gradesByAssignment, 'the moved student has their records back');
+
+  // Another repair's worth: a copy whose student's whole record is gone cannot be found by any walk of the records.
+  const gone = await seed('moved-gone');
+  const second = await call(teacherRequest(data(gone), T1));
+  await db.collection('grades').doc(gone.id('s-b')).delete();
+  const short = await restore(gone, second.eventId);
+  assert.equal(short.counts.copiesKeptByTheRepair, 2);
+  assert.equal(short.counts.copiesFound, 1);
+  assert.equal(short.counts.copiesNotReached, 1);
+  assert.match(countLines(short).join('\n'), /NOT REACHED: copies the repair kept that were not found\s+1/);
+  // With no row of the run to say how many were kept, the number is said to be not known, and everyone is asked.
+  await db.collection('assignmentVersionEvents').doc(second.eventId).delete();
+  const blind = await restore(gone, second.eventId);
+  assert.equal(blind.counts.copiesKeptByTheRepair, null);
+  assert.equal(blind.counts.copiesNotReached, null);
+  assert.match(countLines(blind).join('\n'), /NOT KNOWN: no row of the run/);
 });
 
 test('the way back: a student who answers between the plan and the write is left alone', async () => {
@@ -383,7 +483,7 @@ test('the way back: a student who answers between the plan and the write is left
   });
   const done = await restoreRepairCopies({ db: racing, FieldPath, FieldValue, assignmentId: world.lessonId, eventId, mode: 'execute', operator: 'Test Operator' });
   assert.deepEqual(done.counts.byOutcome, { restore: 2, workedSince: 0, alreadyRestored: 0, nothingKept: 1, recordGone: 0 }, 'both were planned');
-  assert.deepEqual(done.execution, { restored: 1, changedSincePlan: 1, failed: 0 });
+  assert.deepEqual(done.execution, { restored: 1, changedSincePlan: 1, failed: 0, ...RAN_THROUGH });
   const after = await stored(world);
   assert.deepEqual(after[`grades/${sB}`].gradesByAssignment[world.lessonId][1], answered('y=2x+1'), 'the answer given meanwhile is kept');
   assert.equal(after[`grades/${sB}/questionRepairCopies/${eventId}`].restoredAt, undefined);
@@ -402,8 +502,11 @@ test('the way back on a lesson that names only periods: the students are found b
   const { eventId, affectedStudentCount } = await call(teacherRequest(data(own), T1));
   assert.equal(affectedStudentCount, 1, 'the repair does not reach "Unassigned"');
   const done = await restore(own, eventId, { mode: 'execute', operator: 'Test Operator' });
-  assert.deepEqual(done.counts, { recordsOfTheLessonsClasses: 1, byOutcome: { restore: 1, workedSince: 0, alreadyRestored: 0, nothingKept: 0, recordGone: 0 } });
-  assert.deepEqual(done.execution, { restored: 1, changedSincePlan: 0, failed: 0 });
+  assert.deepEqual(done.counts, {
+    recordsOfTheLessonsClasses: 1, byOutcome: { restore: 1, workedSince: 0, alreadyRestored: 0, nothingKept: 0, recordGone: 0 },
+    copiesKeptByTheRepair: 1, copiesFound: 1, foundOutsideTheLessonsClasses: 0, copiesNotReached: 0,
+  });
+  assert.deepEqual(done.execution, { restored: 1, changedSincePlan: 0, failed: 0, ...RAN_THROUGH });
   const after = await stored(own);
   assert.deepEqual(after[`grades/${P}restore-period-s-a`].gradesByAssignment[own.lessonId], { 0: answered('w'), 1: answered('y=x') });
   assert.deepEqual(after[`grades/${P}restore-period-s-b`].gradesByAssignment[own.lessonId], { 1: answered('elsewhere') }, 'never read, never written');

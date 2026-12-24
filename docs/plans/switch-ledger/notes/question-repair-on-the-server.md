@@ -85,6 +85,22 @@ questions, puts back the Classwork summary the repair dropped unless one has
 been earned since, asks for the grade reconciliation, and marks the copy; then
 it writes one audit entry naming the operator.
 
+The copy is kept by the question's number in the lesson. So the lesson is read
+before anything is planned and again inside every student's write: each number
+the repair emptied must still hold the question the repair put there
+(`questionRepairs` keeps the numbers beside the ids). If a question has been
+moved, added in front or removed since, the whole run is refused and nothing is
+written; an answer is never put on another question. The operator's choice then
+is to put the lesson's questions back in the repair's order first.
+
+The students are found as the repair found them, by the lesson's classes. The
+server's row of the run says how many copies it kept (`copiesKept`). When fewer
+are found, every student's record is asked for a copy of this run, so a student
+moved to another class since is reached; the counts say how many copies the
+repair kept, how many were found, how many of those are students no longer in
+the lesson's classes, and, on a line of its own, how many were NOT REACHED
+(a copy whose student's whole record is gone).
+
 It never overwrites work: a student who has answered a repaired question since
 is left exactly as they are, and counted. It does not change the lesson: the
 repaired question stays as the repair left it, so it is the right step when the
@@ -94,10 +110,26 @@ is never removed, and one put back is marked, so a second run does nothing.
 It opens the project through the one opener, like every operator tool, and
 has been run only in the emulator.
 
+## Release order
+
+The functions first, then the website. The new screen calls
+`repairCollapsedQuestions`; released the other way round, the button would call
+something that is not there yet. The older website keeps working against the
+newer functions: it makes its own two writes and never calls the new one.
+
 ## Known limits
 
-- A student moved out of the lesson's classes is not reached: records are
-  found by class, not by lesson.
+- A teacher can still CREATE a lesson that carries a made-up `questionRepairs`
+  entry: both rules files guard the field on a change, not on a create (the
+  same as `recoveryContent`). Such an entry names no real run: there is no row
+  for it in `assignmentVersionEvents` and no copy.
+- Answers given to the collapsed question stay in the student's skill record,
+  as they do today; the repair empties the lesson's record of the question
+  only.
+
+- The REPAIR does not reach a student moved out of the lesson's classes before
+  it ran: records are found by class, not by lesson. (The way back does reach
+  one moved after it.)
 - A student's record stored as a list is written back as a map by the same
   numbers, every answer in it; a stored value that is no record at all is
   left as it is and not counted.
@@ -124,10 +156,15 @@ and the district draft.
   lesson, both teachers and the root administrator, every refusal with nothing
   written, the period-only lesson, a record stored split, a record stored as
   a list, the limit; and the way back: its dry run, the write, a student who
-  worked since, a split record, its refusals.
+  worked since, a split record, its refusals; the lesson's questions moved
+  since the repair (refused whole) and moved during the run (stopped); a
+  student moved to another class (reached) and a copy that cannot be found
+  (counted).
 - `tests/platform/questionRepairRestore.test.mjs`: what the way back decides
-  for one student.
+  for one student, and whether each repaired number still holds its question.
 - `tests/rules/questionRepairCopyRules.test.mjs` (emulator): the copy is closed.
 - `tests/platform/repairedLessonStudents.test.mjs` and the browser journey
   `tests/browser/teacherWorkflow/repairFromOriginalJourneys.mjs` (P1 to P5):
   the screen checks, asks once with the two ids, writes nothing, says the count.
+  The journey runs in the `teacher` job of
+  `.github/workflows/student-teacher-journeys.yml`.

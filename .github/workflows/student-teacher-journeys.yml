@@ -366,6 +366,11 @@ jobs:
         env:
           PLAYWRIGHT_MODULE: playwright
         run: node tests/browser/teacherWorkflow/recoveryDraftCrossDeviceJourneys.mjs
+      - name: A collapsed question is repaired from its original by the server, and the screen says the count
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+        run: node tests/browser/teacherWorkflow/repairFromOriginalJourneys.mjs
       - name: Teacher signals — facts only, not conclusive, in Live view, the assignment's results and the case review
         if: ${{ !cancelled() }}
         env:

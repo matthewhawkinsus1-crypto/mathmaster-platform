@@ -10,12 +10,24 @@
  * they are and counted. It does not touch the lesson: the repaired questions stay as the repair left them, so this
  * is the right step only when the question the students answered and the question now stored are the same one.
  * A copy is never removed; one that has been put back is marked, so a second run does nothing.
+ *
+ * The copy is kept by the question's NUMBER in the lesson. So before anything is planned, and again inside every
+ * student's write, the lesson is read: each repaired number must still hold the question the repair put there
+ * (questionRepairs: questionIndices beside questionIds). A lesson whose questions were moved, added or removed
+ * since is refused whole; an answer is never put on another question.
+ *
+ * The students are found as the repair found them, by the lesson's classes. A student moved to another class since
+ * still has their copy: when fewer copies are found than the server's row of the repair says it kept
+ * (assignmentVersionEvents/{event}: copiesKept), every student's record is asked for a copy of this event, and the
+ * count says how many were reached that way and how many were not reached at all.
  */
+import { storedLessonQuestions } from '../../functions/shared/collapsedQuestionRepair.mjs';
 import { mergeTracker, isSplitSummary, trackerForStorage, RESPONSE_DETAIL_COLLECTION } from '../../functions/shared/gradeEntryStorage.mjs';
 
 export const COPIES = 'questionRepairCopies';
 export const RUN_AUDIT_ACTION = 'question_repair_copies_restored';
 export const OUTCOMES = Object.freeze(['restore', 'workedSince', 'alreadyRestored', 'nothingKept', 'recordGone']);
+export const LESSON_CHANGED = 'lessonChanged';
 
 export class RestoreRefused extends Error {}
 
@@ -47,6 +59,29 @@ export const planStudentRestore = ({ copy, tracker, gradeExists = true }) => {
   if (Object.keys(kept).some((index) => hasWork(now[index]))) return { outcome: 'workedSince' };
   return { outcome: 'restore', tracker: { ...now, ...kept }, questions: Object.keys(kept).length };
 };
+
+/**
+ * Does each number the repair emptied still hold the question the repair put there? `repair` is the lesson's own
+ * record of the run. Says which do not ({ index, questionId, now }); a record without its numbers cannot be checked
+ * and is not in place.
+ */
+export const repairedQuestionsInPlace = (lesson, repair) => {
+  const ids = Array.isArray(repair?.questionIds) ? repair.questionIds : [];
+  const indices = Array.isArray(repair?.questionIndices) ? repair.questionIndices : [];
+  if (!ids.length || ids.length !== indices.length) return { ok: false, moved: [], unreadable: true };
+  const stored = storedLessonQuestions(lesson);
+  const moved = indices.flatMap((index, at) => {
+    const now = String(stored[index]?.question?.questionId ?? '').trim();
+    return Number.isInteger(index) && now && now === String(ids[at] ?? '').trim() ? [] : [{ index, questionId: ids[at], now: now || null }];
+  });
+  return { ok: moved.length === 0, moved, unreadable: false };
+};
+
+const lessonMovedMessage = (place) => (place.unreadable
+  ? 'The lesson\'s record of that repair does not say which question numbers it emptied, so the copies cannot be put back safely.'
+  : `The lesson's questions have changed since the repair: ${place.moved.map((entry) => `number ${Number(entry.index) + 1} was ${entry.questionId} and is now ${entry.now ?? 'not there'}`).join('; ')}. The copies are kept by number, so putting them back would put answers on another question.`);
+
+const repairOf = (lesson, eventId) => (Array.isArray(lesson?.questionRepairs) ? lesson.questionRepairs : []).find((entry) => entry?.eventId === eventId);
 
 const lessonClasses = (lesson = {}) => ({
   classIds: [...new Set((Array.isArray(lesson.assignedClassIds) ? lesson.assignedClassIds : []).map((id) => String(id || '').trim()).filter(Boolean))],
@@ -90,9 +125,16 @@ export const restoreRepairCopies = async ({
   if (mode === 'execute' && !String(operator || '').trim()) throw new RestoreRefused('The operator\'s name is needed to write.');
   const lessonSnap = await db.collection('assignments').doc(assignmentId).get();
   if (!lessonSnap.exists) throw new RestoreRefused('That assignment does not exist.');
+  const lessonRef = lessonSnap.ref;
   const lesson = lessonSnap.data() || {};
-  const repair = (Array.isArray(lesson.questionRepairs) ? lesson.questionRepairs : []).find((entry) => entry?.eventId === eventId);
+  const repair = repairOf(lesson, eventId);
   if (!repair) throw new RestoreRefused('That assignment records no repair with that event id.');
+  const place = repairedQuestionsInPlace(lesson, repair);
+  if (!place.ok) throw new RestoreRefused(lessonMovedMessage(place));
+  // The server's own row of the run: how many copies it kept (absent on no row: not known).
+  const eventSnap = await db.collection('assignmentVersionEvents').doc(eventId).get();
+  const keptByTheRepair = eventSnap.exists && eventSnap.data()?.assignmentId === assignmentId && Number.isInteger(eventSnap.data()?.copiesKept)
+    ? eventSnap.data().copiesKept : null;
 
   // The students: the records of the lesson's classes, as the repair found them.
   const { classIds, periods } = lessonClasses(lesson);
@@ -111,27 +153,65 @@ export const restoreRepairCopies = async ({
   const startedAt = now();
   const byOutcome = Object.fromEntries(OUTCOMES.map((outcome) => [outcome, 0]));
   const students = [];
+  let copiesFound = 0;
+  const planOne = async (studentId, gradeRef, outsideTheLessonsClasses) => {
+    const state = await readStudent(db, gradeRef, assignmentId, eventId);
+    const plan = planStudentRestore(state);
+    if (state.copy) copiesFound += 1;
+    byOutcome[plan.outcome] += 1;
+    students.push({ studentId, outcome: plan.outcome, ...(outsideTheLessonsClasses ? { outsideTheLessonsClasses: true } : {}) });
+  };
   for (const [studentId, gradeRef] of [...gradeRefs].sort(([a], [b]) => a.localeCompare(b))) {
     // eslint-disable-next-line no-await-in-loop
-    const plan = planStudentRestore(await readStudent(db, gradeRef, assignmentId, eventId));
-    byOutcome[plan.outcome] += 1;
-    students.push({ studentId, outcome: plan.outcome });
+    await planOne(studentId, gradeRef, false);
+  }
+  const recordsOfTheLessonsClasses = gradeRefs.size;
+  // A student moved out of the lesson's classes since the repair still has their copy. Fewer found than the
+  // repair kept (or no row to say): every student's record is asked for a copy of this event.
+  let foundOutsideTheLessonsClasses = 0;
+  if (keptByTheRepair === null || copiesFound < keptByTheRepair) {
+    const everyone = (await db.collection('grades').select().get()).docs.filter((doc) => !gradeRefs.has(doc.id));
+    for (let at = 0; at < everyone.length; at += 100) {
+      const some = everyone.slice(at, at + 100);
+      // eslint-disable-next-line no-await-in-loop
+      const copies = await db.getAll(...some.map((doc) => doc.ref.collection(COPIES).doc(eventId)));
+      // Only a copy of THIS lesson's repair: an event id is the server's, one per run.
+      copies.forEach((copy, index) => { if (copy.exists && copy.data()?.assignmentId === assignmentId) gradeRefs.set(some[index].id, some[index].ref); });
+    }
+    for (const [studentId, gradeRef] of [...gradeRefs].sort(([a], [b]) => a.localeCompare(b))) {
+      if (students.some((entry) => entry.studentId === studentId)) continue;
+      foundOutsideTheLessonsClasses += 1;
+      // eslint-disable-next-line no-await-in-loop
+      await planOne(studentId, gradeRef, true);
+    }
   }
   const report = {
     mode, assignmentId, eventId, startedAt,
-    repair: { at: repair.at ?? null, questionIds: repair.questionIds ?? [], students: repair.students ?? null },
-    counts: { recordsOfTheLessonsClasses: gradeRefs.size, byOutcome },
+    repair: { at: repair.at ?? null, questionIds: repair.questionIds ?? [], questionIndices: repair.questionIndices ?? [], students: repair.students ?? null },
+    counts: {
+      recordsOfTheLessonsClasses,
+      byOutcome,
+      copiesKeptByTheRepair: keptByTheRepair,
+      copiesFound,
+      foundOutsideTheLessonsClasses,
+      copiesNotReached: keptByTheRepair === null ? null : Math.max(0, keptByTheRepair - copiesFound),
+    },
     students,
     execution: null,
   };
   if (mode !== 'execute') return report;
 
-  const execution = { restored: 0, changedSincePlan: 0, failed: 0 };
-  for (const entry of students.filter((student) => student.outcome === 'restore')) {
+  const execution = { restored: 0, changedSincePlan: 0, failed: 0, stoppedBecauseTheLessonChanged: false, notTried: 0 };
+  const toRestore = students.filter((student) => student.outcome === 'restore');
+  for (const entry of toRestore) {
     const gradeRef = gradeRefs.get(entry.studentId);
     // Read and planned again inside its own transaction: work done meanwhile is never overwritten.
     // eslint-disable-next-line no-await-in-loop
     const outcome = await db.runTransaction(async (transaction) => {
+      // The lesson again, in the same transaction as the write: its questions moved meanwhile, and nothing is written.
+      const lessonNow = await transaction.get(lessonRef);
+      const lessonData = lessonNow.exists ? lessonNow.data() || {} : {};
+      if (!repairedQuestionsInPlace(lessonData, repairOf(lessonData, eventId)).ok) return LESSON_CHANGED;
       const state = await readStudent(transaction, gradeRef, assignmentId, eventId);
       const plan = planStudentRestore(state);
       if (plan.outcome !== 'restore') return plan.outcome;
@@ -154,6 +234,13 @@ export const restoreRepairCopies = async ({
       transaction.update(state.copyRef, { restoredAt: at, restoredBy: String(operator) });
       return 'restore';
     }).catch(() => 'failed');
+    if (outcome === LESSON_CHANGED) {
+      // The run stops here: every student after this one would be refused for the same reason.
+      execution.stoppedBecauseTheLessonChanged = true;
+      execution.notTried = toRestore.length - toRestore.indexOf(entry);
+      toRestore.slice(toRestore.indexOf(entry)).forEach((left) => { left.applied = false; left.outcomeAtWrite = LESSON_CHANGED; });
+      break;
+    }
     if (outcome === 'restore') {
       execution.restored += 1;
       entry.applied = true;
@@ -182,6 +269,10 @@ export const countLines = (report) => {
   const lines = [];
   const add = (label, value) => lines.push(`  ${label.padEnd(64)} ${value}`);
   add('records of the lesson\'s classes', report.counts.recordsOfTheLessonsClasses);
+  add('copies the repair kept (the server\'s row of the run)', report.counts.copiesKeptByTheRepair ?? 'NOT KNOWN: no row of the run');
+  add('copies found', report.counts.copiesFound);
+  add('of those, students no longer in the lesson\'s classes', report.counts.foundOutsideTheLessonsClasses);
+  if (report.counts.copiesNotReached) add('NOT REACHED: copies the repair kept that were not found', report.counts.copiesNotReached);
   add('a copy to put back, nothing done on those questions since', report.counts.byOutcome.restore);
   add('LEFT ALONE: the student has worked on a repaired question since', report.counts.byOutcome.workedSince);
   add('already put back by an earlier run', report.counts.byOutcome.alreadyRestored);
@@ -191,6 +282,7 @@ export const countLines = (report) => {
     add('PUT BACK', report.execution.restored);
     add('changed between the plan and the write: left alone', report.execution.changedSincePlan);
     add('failed (nothing of that student written)', report.execution.failed);
+    if (report.execution.stoppedBecauseTheLessonChanged) add('STOPPED: the lesson\'s questions changed during the run; not tried', report.execution.notTried);
   }
   return lines;
 };
