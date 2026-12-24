@@ -60,3 +60,11 @@ I did not watch the clips. If the lesson title or "STAAR" shows on screen, renam
 - The alignment summary's counts (10 December) were not recounted.
 - The goal-setting and recommendations design notes on the spine still use current T-TESS names. The research list asks for a check against both rubrics, which is not a wording change.
 - SST's screen, reference sheet and calculator policy: NOT VERIFIED.
+
+## #971 joined onto the firm base (24 December 2026)
+
+- Patch: `STAAR-WORDS-join-firm.patch`, sha256 `142b3d43e71fe508e881fa81ae09feb6abbe588fb8eb6c9fc75721d40396241d`.
+- Base: `0ebb7031917e` (tree `62ee00308b54`). Tree after: `4d06c4e7245457784c20756a0ef3109626d8e094`.
+- Steps: check out `0ebb7031917e`, then `git apply --index slice-patches/STAAR-WORDS-join-firm.patch`. Or merge #971's head `c76a2a7cc` and keep both sides' entries in the two `docs/plans/switch-ledger/src/` records that conflict (`TexasStandardsDashboard.jsx.json`, `platform/contract/authoringContract.js.json`).
+- Full suite: 23,271 tests, 23,269 pass, 0 fail, 2 skipped. Lint, build, first-load budget pass. Ledger with `--base 0ebb7031917e`: 7 hunks, none unexplained.
+- The app lines are the same as #971's; only the two records are joined.
