@@ -10,6 +10,8 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 
 | Patch | sha256 | Base | Tree | Verdict |
 | --- | --- | --- | --- | --- |
+| ROW-609-MASTERY-RECORD-WORDS, "With My Path and tests: 100% · Secure" in the Student Matrix (new courses lane, at `6bac536fe`) | `48829a785f87…` (first 12, as fetched) | the firm base `0ebb7031917e` | `f6fcf17788bc` (matches) | **TAKE.** Words only; ledger 0, lint 0; first load 0, 0, 0 bytes; the old word put back is red in the platform test and in the browser check. Test names removed: 0. I could not read Q502's own words on the spine, only "Yes to 495 to 510" (ninety-fifth round) |
+| The join for the shared pull request: `1-ROW-665-ON-663-664` then `2-ROW-609-LAST` (new courses lane) | `d67b76549bac…`, `0573c34b8856…` | the screens stack on the firm base, `1ce4eaa2e80f` | `4e39030d9e50`, then `ef548fbb2b73` (both match) | **TAKE WITH ONE CHANGE, which the lane already names as owed:** the hand-joined card line has no ledger record, so the ledger exits 1 across the three. The join itself is exact: against row 665's third cut one line differs, the card's width (280 px kept from rows 663/664, sticky kept from row 665); join 2 has no line different from row 609 alone |
 | ROW-665-CARD-STAYS-IN-VIEW, third cut (public pages lane, at `76d80ce94`) | `4365dd68cbe94ea2687b4aa29211296774c20bab679da7cd39a1126182385184` | the firm base `0ebb7031917e` | `47a266ad53c2` (matches) | **TAKE, with the owner's yes.** Over the second cut: one step in a workflow, one line in the CI areas, one row in a test; 11 lines. No job lost (25 to 25, steps 235 to 236). The check passes against the teacher harness as the step runs it, and fails without the fix. The workflow has not run anywhere yet. Replaces `7955b54bf067` |
 | GRADEBOOK-SAYS-WHAT-IT-FOUND, polish rows 644 and 645 (Grab the Graph lane, at `f931bc842`) | `58ed9ad0b2b59a2694067cf14ec5cb319a595129cc34e2cd56c19eef5357fc61` | the firm base `0ebb7031917e`, tree `62ee00308b54` | `f149c7eaa51a` (matches) | **TAKE, with the owner's yes** for words a teacher sees with no switch. Ledger 0, lint 0. Thirteen of fourteen faults red; all the new sentences seen on a screen by keyboard, including "could not be read", which the lane had not seen. First load: 0, 0, teacher Home -22 bytes. No full suite was run by anyone; CI is the run. Test names removed: 0 (ninety-fourth round) |
 | ROW-665-CARD-STAYS-IN-VIEW, second cut (public pages lane, at `e0258080b`) | `7955b54bf067f566c1652600f4a468159e392c9d4eb1ecba90cb313d4d5c1e2b` | the firm base `0ebb7031917e` | `4254663e0dd8` (matches) | **TAKE, with the owner's yes** (its ledger record says it waits for that). The one change is made: ledger 0. Against the first cut only the ledger record and its note differ; program and tests are the same. No full suite was run by anyone, by the integrator's rule; CI is the run. Replaces `631a6df4ea18` |
@@ -6323,6 +6325,63 @@ Ledger 0, lint 0. Over the second cut three files change, 11 lines added, none r
   for that test to sample; it is not this patch.
 
 **TAKE, with the owner's yes.** The workflow itself has not run anywhere; the first CI run is its proof.
+
+## Ninety-fifth round, 24 December: row 609, the words on the mastery record, and its join
+
+New courses lane at `6bac536fe` (the lane's message says `5f644b07e`; the files are the ones it names by
+checksum). Row 609 alone on the firm base: `48829a785f87…` gives `f6fcf17788bc`, as stated. Ledger 0, lint 0.
+
+### Read
+
+In the Student Matrix the second line of a box read "Record 100% · Secure". It now reads "With My Path and
+tests: 100% · Secure", from one new constant. Two program lines. One assertion added to a platform test and
+two checks added to the screen's browser check; nothing removed.
+
+### The join, for one pull request with rows 663/664 and 665
+
+On the screens stack on the firm base (`1ce4eaa2e80f`, rebuilt here):
+
+| Step | Tree | Against the patch it stands for |
+| --- | --- | --- |
+| `1-ROW-665-ON-663-664` | `4e39030d9e50`, as stated | one line differs from row 665's third cut: the card keeps 280 px from rows 663/664 and the sticky place from row 665 |
+| `2-ROW-609-LAST` | `ef548fbb2b73`, as stated | no line differs from row 609 alone |
+
+Ledger: join 1 exits 1 (`NO BOX: src/TexasStandardsDashboard.jsx +473,4`, the joined card line), and so does
+the whole of the three. The lane names this as owed. Lint 0 on the last tree.
+
+### Tests and faults, on the last tree
+
+125 of 125 in the 14 files that read the dashboard or the record. The record browser check and the card
+browser check both pass on my server.
+
+| Fault | Result |
+| --- | --- |
+| The box says "Record" again | red; and red in the browser check, laptop and phone |
+| Other words in the constant | red |
+| The card back to 370 px | red |
+| The card not sticky | red |
+
+### What a teacher sees
+
+Measured on the check's page, before and after row 609:
+
+| Width | Record line | Tallest row | Table |
+| --- | --- | --- | --- |
+| 1366 | 56 px, now up to 82 | 133 px, now 159 | 758 px, unchanged; no sideways scroll |
+| 390 | 74 px, now up to 120 | 168 px, now 215 | 577 px, unchanged; scrolls inside its own box, as before |
+
+The words stay inside their box and the page is no wider than the screen. First load against the base:
+0, 0, 0 bytes. Test names removed: 0.
+
+**Row 609: TAKE. The join: TAKE WITH ONE CHANGE** (the ledger record for the card line).
+
+**The owner's yes:** the spine records "Yes to 495 to 510". I did not find Q502's own wording there, so I
+could not compare the words with what was asked; the lane states them as Q502's.
+
+**Polish note, one line:** the longer words wrap to three or four lines in a narrow column, so matrix rows are about a fifth taller on a laptop and more on a phone.
+
+**Not checked:** the screens lane's standards-page walk on the last tree (the lane reports it passes); the
+export's headings, which this patch does not touch; a full suite, by the integrator's rule.
 
 ## A standing step from 23 December: workflow files must parse and keep their jobs
 
