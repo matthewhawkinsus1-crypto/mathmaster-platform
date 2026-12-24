@@ -9,8 +9,10 @@ Branch `claude/lane-demo-sample-work`, from `main` `3c11bfcef`. Newest first.
 | Platform suite | 22,868 tests: 22,866 pass, 0 fail, 2 skipped (15323 and 15324, "real callable ...", which skip themselves) |
 | `tests/tools` | 2,031 of 2,031 |
 | CI's 18 plain checks | 17 exit 0; `audit:theme-colors` red, with the same output on the bare preview `4a1b7f517170` |
+| Every teacher screen, classic and new (`demoEveryScreen.mjs`, the new-view preview, in the rig with CI's fonts), 04:49 UTC | exit 0 |
+| The preview's driver, laptop and phone | exit 0; "asked nothing of any other machine" |
 
-**Verdicts:** the audit's TAKE on all 25 and on the held course Test. **Running:** every screen and the preview's driver (this lane); 29 teacher-side browser jobs and the emulator suites (the audit). **Not run:** the full suite with the course Test on. **Waiting for:** the integrator's word by file on the `HELD-` patches; the owner's answer on the STAAR review.
+**Verdicts:** the audit's TAKE on all 25 and on the held course Test. **Running:** 29 teacher-side browser jobs and the emulator suites (the audit). **Not run:** the full suite with the course Test on. **Waiting for:** the integrator's word by file on the `HELD-` patches; the owner's answer on the STAAR review.
 
 ## 24 December 2026, 03:52 UTC: THE FINAL CUT, on the preview's newest head `00ad99a0daa2`; the full suite is running on it
 
