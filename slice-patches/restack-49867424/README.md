@@ -19,6 +19,8 @@ Order and landing forms: `../restack-c9734b4b/README.md`. The setting once stude
 
 All thirteen, the alternative records and both letter files apply as they are, ledger exit 0 at each step and for the whole. No file of ours was changed there. Trees: thirteen `413c16435e7e`, with the alternative records `c15a0288808b`; letter pair on main `96105ad4b634`, `fd8f0ee429db`, on the thirteen `990458b48ac0`, `181ebd8038d2`. **The runs below had not started, so they run on this main,** with our page check and the two-view check again.
 
+`tests/platform/switchLedger.test.mjs`, 14 of 14 on the tree after each re-cut (4, 5C, 5D, 5E), after 1B and 5F, after each letter patch on main and on the thirteen, and on the alternative form; 4, 5C, 5D and the thirteen on `498674247c56` too. Main `498674247c56` has its own CI green (lead, 02:38 UTC).
+
 ## What runs (the lead's rule, 00:55 UTC: only what had not started, once)
 
 Near tests, CI's tool-test job, first load, our own check, all 38 emulator suites and the platform suite, for the thirteen and for the letter pair. Browser jobs:
