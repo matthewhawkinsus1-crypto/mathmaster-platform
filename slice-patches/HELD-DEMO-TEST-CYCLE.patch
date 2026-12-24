@@ -170,7 +170,7 @@ index f05484ec0..d18c7d548 100644
        else if (step.reward || step.handedOut) await useRewards(step);
 diff --git a/tests/browser/teacherWorkflow/demoWork/courseTest.js b/tests/browser/teacherWorkflow/demoWork/courseTest.js
 new file mode 100644
-index 000000000..d24f49096
+index 000000000..9b5c62de2
 --- /dev/null
 +++ b/tests/browser/teacherWorkflow/demoWork/courseTest.js
 @@ -0,0 +1,226 @@
@@ -200,7 +200,7 @@ index 000000000..d24f49096
 +  { id: 'trinomials', code: 'A2.7E', label: 'Factoring trinomials', dok: 2, difficultyBand: 3, anchor: true, questions: [
 +    { prompt: '$x^2 + {{s}}x + {{p}}$ is $(x + {{m}})(x + n)$ when it is factored. What number is $n$?', numbers: { m: int(2, 6), n: int(7, 12) }, worked: { s: 'm+n', p: 'm*n' }, right: 'n',
 +      hint: 'The two numbers multiply to the last term and add to the middle one.', slip: ({ s }) => s }, // the sum, not the number
-+    { prompt: 'One factor of $x^2 - {{d}}x - {{p}}$ is $(x + {{m}})$. The other is $(x - k)$. What number is $k$?', numbers: { m: int(2, 5), k: int(8, 14) }, worked: { d: 'k-m', p: 'k*m' }, right: 'k',
++    { prompt: 'Multiplying $x + {{m}}$ by a second binomial, $x - k$, makes $x^2 - {{d}}x - {{p}}$. What is $k$?', numbers: { m: int(2, 5), k: int(8, 14) }, worked: { d: 'k-m', p: 'k*m' }, right: 'k',
 +      hint: 'The two number parts multiply to the last term.', slip: ({ d }) => d }, // the middle term
 +    { prompt: 'A garden is $x + {{m}}$ feet wide, and its area is $x^2 + {{s}}x + {{p}}$ square feet. Its length is $x + c$ feet. What number is $c$?', numbers: { m: int(3, 8), c: int(9, 13) }, worked: { s: 'm+c', p: 'm*c' }, right: 'c',
 +      hint: 'Factor the area. One factor is the width.', slip: ({ p, m }) => p - m }, // took away, and did not divide
@@ -254,7 +254,7 @@ index 000000000..d24f49096
 +  schemaVersion: 5,
 +  assignment: { title: COURSE_TEST_TITLE, courseId: 'algebra2', instructionalPurpose: 'review', gradingPurpose: 'practice' },
 +  sections: [{ id: 'review', role: 'review', title: 'Review', feedbackMode: 'immediate', hintsAllowed: true, attemptsAllowed: 3, questions: [
-+    review('demo-test-review-1', 'A2.7E', 'Two numbers add to $11$ and multiply to $18$. Use them to factor $x^2 + 11x + 18$. What is the larger number?', '9', 'List the pairs that multiply to 18.'),
++    review('demo-test-review-1', 'A2.7E', '$x^2 + 11x + 18 = (x + 2)(x + b)$ is true for every $x$. Which number does $b$ stand for?', '9', '2 times b is 18, and 2 and b add to 11.'),
 +    review('demo-test-review-2', 'A2.7E', 'The expression $x^2 - 196$ has $x + 14$ as a factor. The other factor is $x$ take away a number. Which number?', '14', 'Which number times itself is 196?'),
 +    review('demo-test-review-3', 'A2.7G', 'Write $\\sqrt{98}$ as a whole number times $\\sqrt{2}$. Which whole number?', '7', '98 is 49 times 2.'),
 +  ] }],
@@ -476,10 +476,10 @@ index 513cfced6..a0f0fb54e 100644
  };
 diff --git a/tests/platform/demoSchoolCourseTest.test.mjs b/tests/platform/demoSchoolCourseTest.test.mjs
 new file mode 100644
-index 000000000..2912cb427
+index 000000000..bdce101c2
 --- /dev/null
 +++ b/tests/platform/demoSchoolCourseTest.test.mjs
-@@ -0,0 +1,372 @@
+@@ -0,0 +1,379 @@
 +// THE DEMO SCHOOL'S COURSE TEST (tests/browser/teacherWorkflow/demoWork/courseTest.js): MADE-UP QUESTIONS, AND EVERY MARK,
 +// STAGE AND GRADE THE SERVER'S. The bundle a page loads (previewServer/tests.js) is itself run here, as a visitor would.
 +// Asked for by the lanes lead, 23 December 2026: a student of the demo school is never sent an answer key for it, and the cap
@@ -497,7 +497,8 @@ index 000000000..2912cb427
 +const { schoolMorningBefore } = await import(at('schoolClock.mjs'));
 +const { bundleTests } = await import(at('demoWork/plugin.mjs'));
 +const { FREE, OAKLEY } = await import(at('demoWork/plan.js'));
-+const { COURSE_TEST, COURSE_TEST_TITLE, courseTestQuestions, openCourseTest } = await import(at('demoWork/courseTest.js'));
++const { COURSE_TEST, COURSE_TEST_REVIEW, COURSE_TEST_TITLE, courseTestQuestions, openCourseTest } = await import(at('demoWork/courseTest.js'));
++const { gonePrompts, storedPrompts, tooLike } = await import('./helpers/demoLessonsOut.mjs');
 +const { resolveTestCycleStage } = await import('../../functions/shared/testCycleStages.mjs');
 +const NOW = Date.parse('2026-12-16T17:00:00Z');
 +const { school } = await makePreviewSchool({ now: NOW });
@@ -580,7 +581,7 @@ index 000000000..2912cb427
 +const n = (text) => Number(text);
 +const WORKED = [
 +  [/^\$x\^2 \+ (\d+)x \+ (\d+)\$ is \$\(x \+ (\d+)\)\(x \+ n\)\$/, ([s, p, m]) => { assert.equal(n(p) % n(m), 0); assert.equal(n(p) / n(m) + n(m), n(s)); return n(p) / n(m); }],
-+  [/^One factor of \$x\^2 - (\d+)x - (\d+)\$ is \$\(x \+ (\d+)\)\$/, ([d, p, m]) => { assert.equal(n(m) - n(p) / n(m), -n(d)); return n(p) / n(m); }],
++  [/^Multiplying \$x \+ (\d+)\$ by a second binomial, \$x - k\$, makes \$x\^2 - (\d+)x - (\d+)\$/, ([m, d, p]) => { assert.equal(n(m) - n(p) / n(m), -n(d)); return n(p) / n(m); }],
 +  [/^A garden is \$x \+ (\d+)\$ feet wide, and its area is \$x\^2 \+ (\d+)x \+ (\d+)\$/, ([m, s, p]) => { assert.equal(n(s) - n(m), n(p) / n(m)); return n(s) - n(m); }],
 +  [/^\$x\^2 - (\d+) = \(x - k\)\(x \+ k\)\$/, ([q]) => Math.sqrt(n(q))],
 +  [/^\$(\d+)x\^2 - (\d+) = \(ax - b\)\(ax \+ b\)\$/, ([q, r]) => { assert.ok(Number.isInteger(Math.sqrt(n(q)))); return Math.sqrt(n(r)); }],
@@ -611,6 +612,12 @@ index 000000000..2912cb427
 +  items.forEach(({ item }) => assert.equal(Number(item.privateGrading.fields[0].expected), workedFromPrompt(item.prompt), item.prompt));
 +  // … and is in no lesson, and My Math Path never deals one.
 +  Object.entries(school).filter(([key]) => /^pathSessions\//.test(key)).forEach(([key, data]) => assert.ok(!JSON.stringify(data).includes('demo_test_'), key));
++});
++
++test('no question is too like one of the lessons that went, or a stored one: figures only', () => {
++  const mine = [...[...courseTestQuestions().values()], ...COURSE_TEST_REVIEW.sections[0].questions].map(({ id, questionId, prompt }) => ({ id: id || questionId, prompt }));
++  assert.equal(mine.length, 15);
++  [gonePrompts(), storedPrompts()].forEach((others) => { assert.ok(others.length > 100); assert.deepEqual(tooLike(mine, others), []); });
 +});
 +
 +test('the questions are in the bank My Math Path is dealt from only while a Test call is made', async () => {

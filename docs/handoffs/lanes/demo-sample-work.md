@@ -2,6 +2,36 @@
 
 Branch `claude/lane-demo-sample-work`, from `main` `3c11bfcef`. Newest first.
 
+## 24 December 2026, 04:05 UTC: ONE NEW CUT on the preview's head `4a1b7f517170`, with the audit's six changes and the course Test's
+
+This takes the place of the two sections below it where they name hashes and trees. **NOT WITHOUT `DEMO-OWN-LESSONS` AND `HELD-DEMO-OWN-LESSONS-PLACES`:** every patch of the set and every tree before the last.
+
+**Base:** `claude/preview-new-student-view` at `4a1b7f517170280ec648bb0bf926f632fc659fec` (it holds `main` up to `53bbd182c`, #966). **Trees:** the 25, `e14fb6a2ce51d3ddaeddef3422603020161fd288`; with the course Test, `37fe0618dd9b1e1dfc0eaa3168590e95a41be226`. Every step's tree is in `slice-patches/README.md`.
+
+| Patch | sha256 | Against the form the audit last saw |
+| --- | --- | --- |
+| 22 of the 25 | as before | the same bytes |
+| `HELD-DEMO-WORDS-ON-f799e4274` | `3187e9049eb97d4ebb01260d374eb39555cfe37c9dbef973269fde47d865a029` | one paragraph of `docs/preview/README.md` clashed (number 9); the preview's new sentence stays |
+| `DEMO-OWN-LESSONS` | `1532b4cb04476c1214cd9a17d1aa3f847c96d7ad81bb2c4f6b93110dd6976440` | **SECOND FORM, for the audit:** its six changes |
+| `HELD-DEMO-OWN-LESSONS-PLACES` | `039f18bef01ee1b4ad56d85da0ca6420c51642e9704ffe1078f0da71c6e92536` | the same paragraph; one comment in `demoSchoolLessons.js` |
+| `HELD-DEMO-TEST-CYCLE` (in no landing order) | `da3c2cda7663ab3a2d73b394f4004d5fad5b5ff197910f604a0556877caedc87` | **SECOND FORM, for the audit:** its two changes, and two questions written again |
+
+**The audit on `DEMO-OWN-LESSONS` `e39d98faf1c1`, 03:06 UTC: TAKE WITH CHANGE, six; `HELD-DEMO-OWN-LESSONS-PLACES` `a41675770bfe`: TAKE, with it.** "All 164 questions read and worked: every answer is right." What was done, in its order:
+1. `own-mse-c5`, `own-gro-c5`, `own-gro-c6`: a plain $25. A new test: no backslash, and no words taken for a formula, by the product's own splitter.
+2. `own-sys-p5`: the third equation is x + 4y + 8z = 44; answer still 4, 6, 2; the hint is the audit's.
+3. The teacher's answer (`people.js`): the audit's words, with "look for a difference of two squares".
+4. `own-sys-c3`: "You found three numbers. Where is that in the model?"
+5. `own-div-w3`: "exactly" is gone.
+6. The nine questions are written anew. The audit's rule is now a test (`helpers/demoLessonsOut.mjs`), against the eight old lessons and the stored questions, figures only. It reads every prompt inside the old files, more than the audit's list, and so found two more: `own-div-c4` and `own-fac-w1`, also written anew. None of the 164 is over the line now. The audit's look for the eight lessons, by a print of each sentence, is in the test too, over both schools.
+
+**The video school's pin moved with these:** `702 1731ef93eb083296f5e69d9bfb93f5051591577a1e00f4a1e2caf4a89678cec6`, for the audit to confirm.
+
+**The course Test:** the two changes of 02:32 UTC, as told in the section below. `demo_test_trinomials_2` and `demo-test-review-1` are written anew, and all 15 questions are held to the same rule by a test.
+
+**The lanes lead, 02:46 UTC:** "a full suite on the old head 5e16cba5cead proves nothing that lands: STOP it now ... cut the whole set once ... and run the suite ONCE on that exact cut. Order: (1) the cut ... (2) shot 1 looked at on the bare new head ... (3) the suite." The old suite was stopped at 15,453 passed, none failed; it counts for nothing.
+
+**Ran on `37fe0618dd9b` (all 25 and the course Test):** the demo school's tests, 143 of 143; `switchLedger.test.mjs` green; `ledger:switches` and `lint` exit 0. **Not run yet on this cut:** the full suite, the emulator suites, every screen, the preview's driver, the shots, and any look at the changed questions on a screen.
+
 ## 24 December 2026, 03:05 UTC: the set on the preview's new head, the course Test's two changes, and shot 1
 
 **NOT WITHOUT `DEMO-OWN-LESSONS` AND `HELD-DEMO-OWN-LESSONS-PLACES`:** every patch of the set and every tree before the last.
