@@ -1,4 +1,4 @@
-From 3567125ac778003cb010d5b2a1c5e2fe4b708669 Mon Sep 17 00:00:00 2001
+From 9e088a79646023127a992e7601f0b9c61d61a53c Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 21:06:10 +0000
 Subject: [PATCH] Solver as a support, slice 1: the resolver (policy), imported
@@ -6,13 +6,15 @@ Subject: [PATCH] Solver as a support, slice 1: the resolver (policy), imported
 
 Claude-Session: https://claude.ai/code/session_01L3q7PRTjz8iYnwYJzSFWut
 ---
+ .../notes/solver-support-excluded-families.md |   3 +
  .../switch-ledger/notes/solver-support.md     |  15 +
  .../policies/solverSupportPolicy.js.json      |   3 +
  .../solverSupportPolicyModules.js.json        |   3 +
- src/platform/policies/solverSupportPolicy.js  | 226 ++++++++++++++
+ src/platform/policies/solverSupportPolicy.js  | 229 ++++++++++++++
  .../policies/solverSupportPolicyModules.js    |  13 +
- tests/platform/solverSupportPolicy.test.mjs   | 277 ++++++++++++++++++
- 6 files changed, 537 insertions(+)
+ tests/platform/solverSupportPolicy.test.mjs   | 281 ++++++++++++++++++
+ 7 files changed, 547 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/notes/solver-support-excluded-families.md
  create mode 100644 docs/plans/switch-ledger/notes/solver-support.md
  create mode 100644 docs/plans/switch-ledger/src/platform/policies/solverSupportPolicy.js.json
  create mode 100644 docs/plans/switch-ledger/src/platform/policies/solverSupportPolicyModules.js.json
@@ -20,6 +22,15 @@ Claude-Session: https://claude.ai/code/session_01L3q7PRTjz8iYnwYJzSFWut
  create mode 100644 src/platform/policies/solverSupportPolicyModules.js
  create mode 100644 tests/platform/solverSupportPolicy.test.mjs
 
+diff --git a/docs/plans/switch-ledger/notes/solver-support-excluded-families.md b/docs/plans/switch-ledger/notes/solver-support-excluded-families.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..e1d6d1f752fb45a504390c947a7e82637b31030f
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/solver-support-excluded-families.md
+@@ -0,0 +1,3 @@
++# Solver as a support: the excluded families (slice 1)
++
++**The seventh excluded family (2026-12-24, audit three).** #959 moved `mathmaster:7.10A:gen-reverse-total` to the standard 7.11A, which is a solving standard; its name still says 7.10A. It asks "Add b to both sides of mx - b = total. Write the new equation.", which is one of the solver's own moves, so the solver would write the answer. It is on `SOLVER_SUPPORT_EXCLUDED_FAMILIES`, and grade 7 still reaches 4 families.
 diff --git a/docs/plans/switch-ledger/notes/solver-support.md b/docs/plans/switch-ledger/notes/solver-support.md
 new file mode 100644
 index 0000000000000000000000000000000000000000..d5508b3677bd80d35a704d5e9a09e733f54b583d
@@ -43,12 +54,12 @@ index 0000000000000000000000000000000000000000..d5508b3677bd80d35a704d5e9a09e733
 +`solverSupportPolicy.js` imports nothing now: it is handed its shared modules once, from `solverSupportPolicyModules.js`, the one list the app and the tests share. Imported, those modules made the bundler move first-load code when the button (slice 5) was added. The rules are line for line the audited ones, but for: the four imports gone; the course list built when the modules are handed in; the practice mode written out (a test holds it equal to `QUESTION_RUNTIME_MODES.PRACTICE`); and one new answer, `notLoaded`, a no until the modules are in. A missing module throws by name.
 diff --git a/docs/plans/switch-ledger/src/platform/policies/solverSupportPolicy.js.json b/docs/plans/switch-ledger/src/platform/policies/solverSupportPolicy.js.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..5b5f1bc01c1caafc449ce0034b90f86f93a56a47
+index 0000000000000000000000000000000000000000..eb0ad8fb570f17ad53417b2a718985ef566eea42
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/policies/solverSupportPolicy.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"dfc3ad8295f91f3a","at":"+1,226 (added)","box":"b","what":"New file src/platform/policies/solverSupportPolicy.js (the solver-as-a-support resolver, slice 1): loaded by nothing. Pinned by tests/platform/solverSupportPolicy.test.mjs (no file under src/ or functions/ imports it). Imports nothing: the shared modules are handed in (solverSupportPolicyModules.js); until then every answer is no"}
++{"key":"6717080ccb6fbbeb","at":"+1,229 (added)","box":"b","what":"New file src/platform/policies/solverSupportPolicy.js (the solver-as-a-support resolver, slice 1): loaded by nothing. Pinned by tests/platform/solverSupportPolicy.test.mjs (no file under src/ or functions/ imports it). Imports nothing: the shared modules are handed in (solverSupportPolicyModules.js); until then every answer is no"}
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/policies/solverSupportPolicyModules.js.json b/docs/plans/switch-ledger/src/platform/policies/solverSupportPolicyModules.js.json
 new file mode 100644
@@ -61,10 +72,10 @@ index 0000000000000000000000000000000000000000..17cd334e7c44a06aafc0be1389262cfa
 +]
 diff --git a/src/platform/policies/solverSupportPolicy.js b/src/platform/policies/solverSupportPolicy.js
 new file mode 100644
-index 0000000000000000000000000000000000000000..3813c6cc0a994db397611da1e7343d1cf46b085f
+index 0000000000000000000000000000000000000000..64334881a4ef8a258c036596938f33a720247ecb
 --- /dev/null
 +++ b/src/platform/policies/solverSupportPolicy.js
-@@ -0,0 +1,226 @@
+@@ -0,0 +1,229 @@
 +/*
 + * THE SOLVER AS A SUPPORT ON SOLVING QUESTIONS: WHERE IT MAY BE OFFERED.
 + *
@@ -131,8 +142,10 @@ index 0000000000000000000000000000000000000000..3813c6cc0a994db397611da1e7343d1c
 +
 +/**
 + * Never offered, whatever the standard (T5): an item that asks the student to
-+ * correct a named error, or to classify by a property the solver's own moves
-+ * would reveal (how many solutions, which sign, whether ± belongs).
++ * correct a named error, to classify by a property the solver's own moves
++ * would reveal (how many solutions, which sign, whether ± belongs), or to
++ * write the result of one named move, which is the solver's own output ("Add b
++ * to both sides of mx - b = total": 7.10A in its name, 7.11A in what it measures).
 + */
 +export const SOLVER_SUPPORT_EXCLUDED_FAMILIES = Object.freeze([
 +  'mathmaster:A.8A:v2-error-missing-plus-minus',
@@ -141,6 +154,7 @@ index 0000000000000000000000000000000000000000..3813c6cc0a994db397611da1e7343d1c
 +  'mathmaster:A.3F:v2-classify-parallel',
 +  'mathmaster:8.8C:gen-special-case',
 +  'mathmaster:8.8C:gen-find-the-flawed-step',
++  'mathmaster:7.10A:gen-reverse-total',
 +]);
 +
 +/**
@@ -312,10 +326,10 @@ index 0000000000000000000000000000000000000000..d6be00d1ff895fd387f9b4026f367446
 +export const SOLVER_SUPPORT_POLICY_MODULES = /* @__PURE__ */ Object.freeze({ resolveCalculatorPolicy, resolveQuestionRuntimePolicy, normalizeActivityRole });
 diff --git a/tests/platform/solverSupportPolicy.test.mjs b/tests/platform/solverSupportPolicy.test.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..b8d4d267fbaee9c0f7018e776d835d7f6ff792a2
+index 0000000000000000000000000000000000000000..62e2d0d473aa6d8002b4738b51ce28fc2affe6e2
 --- /dev/null
 +++ b/tests/platform/solverSupportPolicy.test.mjs
-@@ -0,0 +1,277 @@
+@@ -0,0 +1,281 @@
 +// The solver as a support on solving questions: where it may be offered
 +// (slice 1 of the build plan; design
 +// docs/plans/2026-12-20-solver-as-a-support-on-solving-questions.md on
@@ -446,8 +460,9 @@ index 0000000000000000000000000000000000000000..b8d4d267fbaee9c0f7018e776d835d7f
 +  for (const question of [null, 'A.5A', []]) assert.equal(offer({ question }).reason, R.NOT_A_SOLVING_STANDARD);
 +});
 +
-+test('the six items that ask to correct a named error or classify by a property the solver reveals are never offered (T5)', () => {
++test('the seven items that ask to correct a named error, classify by a property the solver reveals, or write the result of one named move are never offered (T5)', () => {
 +  assert.deepEqual([...SOLVER_SUPPORT_EXCLUDED_FAMILIES].sort(), [
++    'mathmaster:7.10A:gen-reverse-total',
 +    'mathmaster:8.8C:gen-find-the-flawed-step',
 +    'mathmaster:8.8C:gen-special-case',
 +    'mathmaster:A.3F:v2-classify-parallel',
@@ -456,9 +471,12 @@ index 0000000000000000000000000000000000000000..b8d4d267fbaee9c0f7018e776d835d7f
 +    'mathmaster:A.8A:v2-error-missing-plus-minus',
 +  ]);
 +  for (const familyId of SOLVER_SUPPORT_EXCLUDED_FAMILIES) {
-+    const construct = familyId.split(':')[1];
++    // One family's name says 7.10A; the standard it measures is 7.11A, which is a solving standard.
++    const construct = familyId === 'mathmaster:7.10A:gen-reverse-total' ? '7.11A' : familyId.split(':')[1];
 +    assert.deepEqual(offer({ question: { ...TWO_STEP, familyId, assessedConstruct: construct } }), { offered: false, reason: R.EXCLUDED_ITEM }, familyId);
 +  }
++  // The same question by any other family is offered, so it is the list that refuses.
++  assert.equal(offer({ question: { ...TWO_STEP, familyId: 'mathmaster:7.11A:gen-any-other', assessedConstruct: '7.11A' } }).offered, true);
 +});
 +
 +test('items the solver cannot carry yet are not offered, each named', () => {

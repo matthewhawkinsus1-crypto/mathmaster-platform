@@ -1,4 +1,4 @@
-From 0503dcdb4a2bb085986d6f23035a62f0fa3f32ad Mon Sep 17 00:00:00 2001
+From f4166f04ff9cf5fe3ca1dfd1781b4a76b79bf6ab Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 21:01:12 +0000
 Subject: [PATCH] Solver as a support, slice 5a: the two rules the owner kept,
@@ -32,7 +32,7 @@ index 0000000000000000000000000000000000000000..e980661cf0fa57d89d05e057e8642731
 +
 +Over the 57 built-in lessons exactly 16 questions are admitted, each named in `solverSupportPolicyV5.test.mjs`, and the two rules refuse exactly three: the delivery driver, and the locker plans in both reviews. A new lesson's question joins only by being named there. They read an assignment's own question (V5); the path bank's shape, which no host hands in, is unchanged.
 diff --git a/docs/plans/switch-ledger/src/platform/policies/solverSupportPolicy.js.json b/docs/plans/switch-ledger/src/platform/policies/solverSupportPolicy.js.json
-index 34805c87fc2222201a8f8b1a600cc4e16e2f3f90..f3c6742d7109f0543dacf99329990fc1e0f44bbc 100644
+index f7e8a3f8d856261074670fdcc37921e1dbee4c45..4c48c5e0bc9b346c69b31505e0db4d9e19d69e03 100644
 --- a/docs/plans/switch-ledger/src/platform/policies/solverSupportPolicy.js.json
 +++ b/docs/plans/switch-ledger/src/platform/policies/solverSupportPolicy.js.json
 @@ -1,8 +1,15 @@
@@ -43,19 +43,19 @@ index 34805c87fc2222201a8f8b1a600cc4e16e2f3f90..f3c6742d7109f0543dacf99329990fc1
  {"key":"3194d84002ea1972","at":"+186,245","box":"b","what":"slice 1b: the resolver also reads an assignment's own question shape (V5), failing closed (a solving standard from standard/alignments; exactly multiAnswer with only number fields; no truthy secure; Classwork or Practice; the bank's excluded and not-yet lists; refused by name: the error-analysis item and the two label-equation items; structural refusals: a relation in any text the multiAnswer screen draws (a field's label, prompt, id or placeholder; the heading and graph title; every string inside a graph, visual, figure or candidate graph), read after entity decoding and NFKC; a drawn text that is not a string; a field with options, choices or a checkpoint; a stimulus, a table or matrices, a mathDisplay or supportingMath; anything that throws while it is read; an invisible character read as a space, never removed, so a TeX sign stays a sign). Loaded by nothing on this base (the resolver's importer is slice 5, behind the district switch, off for every district); the bank reading is unchanged (slice 1's tests untouched)"},
 +{"key":"3df44cf8739e621f","at":"+291,3","box":"b","what":"slice 5a: the two rules the owner kept (Q143, Q218: a prompt that holds an inequality, a carried graph its prompt names), in the resolver, which nothing loads; exactly 16 built-in questions admitted, named in solverSupportPolicyV5.test.mjs"},
 +{"key":"5f4610eb44032e7e","at":"+461,4","box":"b","what":"slice 5a: the two rules the owner kept (Q143, Q218: a prompt that holds an inequality, a carried graph its prompt names), in the resolver, which nothing loads; exactly 16 built-in questions admitted, named in solverSupportPolicyV5.test.mjs"},
+ {"key":"6717080ccb6fbbeb","at":"+1,229 (added)","box":"b","what":"New file src/platform/policies/solverSupportPolicy.js (the solver-as-a-support resolver, slice 1): loaded by nothing. Pinned by tests/platform/solverSupportPolicy.test.mjs (no file under src/ or functions/ imports it). Imports nothing: the shared modules are handed in (solverSupportPolicyModules.js); until then every answer is no"},
 +{"key":"8ab8912990690dce","at":"+307","box":"b","what":"slice 5a: the two rules the owner kept (Q143, Q218: a prompt that holds an inequality, a carried graph its prompt names), in the resolver, which nothing loads; exactly 16 built-in questions admitted, named in solverSupportPolicyV5.test.mjs"},
 +{"key":"9fa962c9ffb3e18e","at":"+310,2","box":"b","what":"slice 5a: the two rules the owner kept (Q143, Q218: a prompt that holds an inequality, a carried graph its prompt names), in the resolver, which nothing loads; exactly 16 built-in questions admitted, named in solverSupportPolicyV5.test.mjs"},
  {"key":"a9879fd9401506d5","at":"+460,10","box":"b","what":"slice 1b: the resolver also reads an assignment's own question shape (V5), failing closed (a solving standard from standard/alignments; exactly multiAnswer with only number fields; no truthy secure; Classwork or Practice; the bank's excluded and not-yet lists; refused by name: the error-analysis item and the two label-equation items; structural refusals: a relation in any text the multiAnswer screen draws (a field's label, prompt, id or placeholder; the heading and graph title; every string inside a graph, visual, figure or candidate graph), read after entity decoding and NFKC; a drawn text that is not a string; a field with options, choices or a checkpoint; a stimulus, a table or matrices, a mathDisplay or supportingMath; anything that throws while it is read). Loaded by nothing on this base (the resolver's importer is slice 5, behind the district switch, off for every district); the bank reading is unchanged (slice 1's tests untouched)"},
  {"key":"c4fd96c2add1ce63","at":"+120,13","box":"b","what":"slice 1b: the resolver also reads an assignment's own question shape (V5), failing closed (a solving standard from standard/alignments; exactly multiAnswer with only number fields; no truthy secure; Classwork or Practice; the bank's excluded and not-yet lists; refused by name: the error-analysis item and the two label-equation items; structural refusals: a relation in any text the multiAnswer screen draws (a field's label, prompt, id or placeholder; the heading and graph title; every string inside a graph, visual, figure or candidate graph), read after entity decoding and NFKC; a drawn text that is not a string; a field with options, choices or a checkpoint; a stimulus, a table or matrices, a mathDisplay or supportingMath; anything that throws while it is read). Loaded by nothing on this base (the resolver's importer is slice 5, behind the district switch, off for every district); the bank reading is unchanged (slice 1's tests untouched)"},
 +{"key":"d118601a7d12145c","at":"+394,36","box":"b","what":"slice 5a: the two rules the owner kept (Q143, Q218: a prompt that holds an inequality, a carried graph its prompt names), in the resolver, which nothing loads; exactly 16 built-in questions admitted, named in solverSupportPolicyV5.test.mjs"},
- {"key":"dfc3ad8295f91f3a","at":"+1,226 (added)","box":"b","what":"New file src/platform/policies/solverSupportPolicy.js (the solver-as-a-support resolver, slice 1): loaded by nothing. Pinned by tests/platform/solverSupportPolicy.test.mjs (no file under src/ or functions/ imports it). Imports nothing: the shared modules are handed in (solverSupportPolicyModules.js); until then every answer is no"},
  {"key":"e3b29fd3e91dab06","at":"+489,14","box":"b","what":"slice 1b: the resolver also reads an assignment's own question shape (V5), failing closed (a solving standard from standard/alignments; exactly multiAnswer with only number fields; no truthy secure; Classwork or Practice; the bank's excluded and not-yet lists; refused by name: the error-analysis item and the two label-equation items; structural refusals: a relation in any text the multiAnswer screen draws (a field's label, prompt, id or placeholder; the heading and graph title; every string inside a graph, visual, figure or candidate graph), read after entity decoding and NFKC; a drawn text that is not a string; a field with options, choices or a checkpoint; a stimulus, a table or matrices, a mathDisplay or supportingMath; anything that throws while it is read). Loaded by nothing on this base (the resolver's importer is slice 5, behind the district switch, off for every district); the bank reading is unchanged (slice 1's tests untouched)"}
  ]
 diff --git a/src/platform/policies/solverSupportPolicy.js b/src/platform/policies/solverSupportPolicy.js
-index fb425a3c19361106eff6b0adf179bff4f3ac51d9..9a205e8cf17fac386420030f31309742a8227bc9 100644
+index b10fea6e9c35e06d8c42e454b3fc436799a777ce..c722fad5249932e8464c548b58a7bfd19ceda04d 100644
 --- a/src/platform/policies/solverSupportPolicy.js
 +++ b/src/platform/policies/solverSupportPolicy.js
-@@ -128,6 +128,9 @@ export const SOLVER_SUPPORT_REASONS = Object.freeze({
+@@ -131,6 +131,9 @@ export const SOLVER_SUPPORT_REASONS = Object.freeze({
    DRAWN_TEXT_HOLDS_EQUATION: 'drawnTextHoldsEquation',
    DRAWN_TEXT_NOT_TEXT: 'drawnTextNotText',
    FIELD_DRAWS_MORE: 'fieldDrawsMore',
@@ -65,7 +65,7 @@ index fb425a3c19361106eff6b0adf179bff4f3ac51d9..9a205e8cf17fac386420030f31309742
    // Reading the question threw (a throwing getter, a hostile proxy): unknown means no.
    UNREADABLE: 'unreadable',
  });
-@@ -285,6 +288,9 @@ const ENTITY_RELATIONS = [
+@@ -288,6 +291,9 @@ const ENTITY_RELATIONS = [
    'eqslantless', 'eqslantgtr', 'els', 'egs', 'el', 'eg', 'pr', 'sc', 'pre', 'sce', 'prec', 'succ', 'preceq', 'succeq', 'prop', 'propto',
  ].sort((one, two) => two.length - one.length);
  const ENTITY_RELATION = new RegExp(`&(?:${ENTITY_RELATIONS.join('|')})(?![A-Za-z]);?`, 'gi');
@@ -75,7 +75,7 @@ index fb425a3c19361106eff6b0adf179bff4f3ac51d9..9a205e8cf17fac386420030f31309742
  const codePoint = (value) => {
    try { return String.fromCodePoint(value); } catch { return '\uFFFD'; }
  };
-@@ -298,15 +304,18 @@ const decodeEntities = (text) => {
+@@ -301,15 +307,18 @@ const decodeEntities = (text) => {
    return decoded
      .replace(/&#(\d+);?/g, (_, digits) => codePoint(Number(digits)))
      .replace(/&#x([0-9a-f]+);?/gi, (_, hex) => codePoint(Number.parseInt(hex, 16)))
@@ -95,7 +95,7 @@ index fb425a3c19361106eff6b0adf179bff4f3ac51d9..9a205e8cf17fac386420030f31309742
    if (parts.length < 2) return false;
    for (let index = 0; index < parts.length - 1; index += 1) {
      if (CONTENT.test(parts[index]) && CONTENT.test(parts[index + 1])) return true;
-@@ -382,6 +391,42 @@ const drawnQuestionTextRefusal = (question) => {
+@@ -385,6 +394,42 @@ const drawnQuestionTextRefusal = (question) => {
    return null;
  };
  
@@ -138,7 +138,7 @@ index fb425a3c19361106eff6b0adf179bff4f3ac51d9..9a205e8cf17fac386420030f31309742
  const v5QuestionRefusalReading = (question = {}) => {
    const R = SOLVER_SUPPORT_REASONS;
    // The standard as V5 states it, or as the bank does (a typed item may carry either).
-@@ -413,6 +458,10 @@ const v5QuestionRefusalReading = (question = {}) => {
+@@ -416,6 +461,10 @@ const v5QuestionRefusalReading = (question = {}) => {
    if (question.stimulus) return R.CARRIES_STIMULUS;
    if (question.table || question.matrices) return R.CARRIES_TABLE;
    if (question.mathDisplay || question.supportingMath) return R.CARRIES_MATH_DISPLAY;

@@ -1,4 +1,4 @@
-From 3e305dc2a6b9dfee2fad3ede3f06b7b94c343d82 Mon Sep 17 00:00:00 2001
+From 625156d60b84b6c52dcb955950ad408e0029c42a Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 21:06:32 +0000
 Subject: [PATCH] Solver as a support, slice 1b: the resolver reads an
@@ -251,24 +251,24 @@ index 0000000000000000000000000000000000000000..e822f365b6a876cf650e5efcd8f50d3c
 +
 +**Re-cut on slice 1's re-cut (2026-12-22):** the V5 reading is unchanged; its tests hand the resolver the shared modules first.
 diff --git a/docs/plans/switch-ledger/src/platform/policies/solverSupportPolicy.js.json b/docs/plans/switch-ledger/src/platform/policies/solverSupportPolicy.js.json
-index 5b5f1bc01c1caafc449ce0034b90f86f93a56a47..34805c87fc2222201a8f8b1a600cc4e16e2f3f90 100644
+index eb0ad8fb570f17ad53417b2a718985ef566eea42..f7e8a3f8d856261074670fdcc37921e1dbee4c45 100644
 --- a/docs/plans/switch-ledger/src/platform/policies/solverSupportPolicy.js.json
 +++ b/docs/plans/switch-ledger/src/platform/policies/solverSupportPolicy.js.json
 @@ -1,3 +1,8 @@
  [
--{"key":"dfc3ad8295f91f3a","at":"+1,226 (added)","box":"b","what":"New file src/platform/policies/solverSupportPolicy.js (the solver-as-a-support resolver, slice 1): loaded by nothing. Pinned by tests/platform/solverSupportPolicy.test.mjs (no file under src/ or functions/ imports it). Imports nothing: the shared modules are handed in (solverSupportPolicyModules.js); until then every answer is no"}
+-{"key":"6717080ccb6fbbeb","at":"+1,229 (added)","box":"b","what":"New file src/platform/policies/solverSupportPolicy.js (the solver-as-a-support resolver, slice 1): loaded by nothing. Pinned by tests/platform/solverSupportPolicy.test.mjs (no file under src/ or functions/ imports it). Imports nothing: the shared modules are handed in (solverSupportPolicyModules.js); until then every answer is no"}
 +{"key":"0b0b697058f245b7","at":"+441","box":"b","what":"slice 1b: the resolver also reads an assignment's own question shape (V5), failing closed (a solving standard from standard/alignments; exactly multiAnswer with only number fields; no truthy secure; Classwork or Practice; the bank's excluded and not-yet lists; refused by name: the error-analysis item and the two label-equation items; structural refusals: a relation in any text the multiAnswer screen draws (a field's label, prompt, id or placeholder; the heading and graph title; every string inside a graph, visual, figure or candidate graph), read after entity decoding and NFKC; a drawn text that is not a string; a field with options, choices or a checkpoint; a stimulus, a table or matrices, a mathDisplay or supportingMath; anything that throws while it is read). Loaded by nothing on this base (the resolver's importer is slice 5, behind the district switch, off for every district); the bank reading is unchanged (slice 1's tests untouched)"},
 +{"key":"3194d84002ea1972","at":"+186,245","box":"b","what":"slice 1b: the resolver also reads an assignment's own question shape (V5), failing closed (a solving standard from standard/alignments; exactly multiAnswer with only number fields; no truthy secure; Classwork or Practice; the bank's excluded and not-yet lists; refused by name: the error-analysis item and the two label-equation items; structural refusals: a relation in any text the multiAnswer screen draws (a field's label, prompt, id or placeholder; the heading and graph title; every string inside a graph, visual, figure or candidate graph), read after entity decoding and NFKC; a drawn text that is not a string; a field with options, choices or a checkpoint; a stimulus, a table or matrices, a mathDisplay or supportingMath; anything that throws while it is read; an invisible character read as a space, never removed, so a TeX sign stays a sign). Loaded by nothing on this base (the resolver's importer is slice 5, behind the district switch, off for every district); the bank reading is unchanged (slice 1's tests untouched)"},
++{"key":"6717080ccb6fbbeb","at":"+1,229 (added)","box":"b","what":"New file src/platform/policies/solverSupportPolicy.js (the solver-as-a-support resolver, slice 1): loaded by nothing. Pinned by tests/platform/solverSupportPolicy.test.mjs (no file under src/ or functions/ imports it). Imports nothing: the shared modules are handed in (solverSupportPolicyModules.js); until then every answer is no"},
 +{"key":"a9879fd9401506d5","at":"+460,10","box":"b","what":"slice 1b: the resolver also reads an assignment's own question shape (V5), failing closed (a solving standard from standard/alignments; exactly multiAnswer with only number fields; no truthy secure; Classwork or Practice; the bank's excluded and not-yet lists; refused by name: the error-analysis item and the two label-equation items; structural refusals: a relation in any text the multiAnswer screen draws (a field's label, prompt, id or placeholder; the heading and graph title; every string inside a graph, visual, figure or candidate graph), read after entity decoding and NFKC; a drawn text that is not a string; a field with options, choices or a checkpoint; a stimulus, a table or matrices, a mathDisplay or supportingMath; anything that throws while it is read). Loaded by nothing on this base (the resolver's importer is slice 5, behind the district switch, off for every district); the bank reading is unchanged (slice 1's tests untouched)"},
 +{"key":"c4fd96c2add1ce63","at":"+120,13","box":"b","what":"slice 1b: the resolver also reads an assignment's own question shape (V5), failing closed (a solving standard from standard/alignments; exactly multiAnswer with only number fields; no truthy secure; Classwork or Practice; the bank's excluded and not-yet lists; refused by name: the error-analysis item and the two label-equation items; structural refusals: a relation in any text the multiAnswer screen draws (a field's label, prompt, id or placeholder; the heading and graph title; every string inside a graph, visual, figure or candidate graph), read after entity decoding and NFKC; a drawn text that is not a string; a field with options, choices or a checkpoint; a stimulus, a table or matrices, a mathDisplay or supportingMath; anything that throws while it is read). Loaded by nothing on this base (the resolver's importer is slice 5, behind the district switch, off for every district); the bank reading is unchanged (slice 1's tests untouched)"},
-+{"key":"dfc3ad8295f91f3a","at":"+1,226 (added)","box":"b","what":"New file src/platform/policies/solverSupportPolicy.js (the solver-as-a-support resolver, slice 1): loaded by nothing. Pinned by tests/platform/solverSupportPolicy.test.mjs (no file under src/ or functions/ imports it). Imports nothing: the shared modules are handed in (solverSupportPolicyModules.js); until then every answer is no"},
 +{"key":"e3b29fd3e91dab06","at":"+489,14","box":"b","what":"slice 1b: the resolver also reads an assignment's own question shape (V5), failing closed (a solving standard from standard/alignments; exactly multiAnswer with only number fields; no truthy secure; Classwork or Practice; the bank's excluded and not-yet lists; refused by name: the error-analysis item and the two label-equation items; structural refusals: a relation in any text the multiAnswer screen draws (a field's label, prompt, id or placeholder; the heading and graph title; every string inside a graph, visual, figure or candidate graph), read after entity decoding and NFKC; a drawn text that is not a string; a field with options, choices or a checkpoint; a stimulus, a table or matrices, a mathDisplay or supportingMath; anything that throws while it is read). Loaded by nothing on this base (the resolver's importer is slice 5, behind the district switch, off for every district); the bank reading is unchanged (slice 1's tests untouched)"}
  ]
 diff --git a/src/platform/policies/solverSupportPolicy.js b/src/platform/policies/solverSupportPolicy.js
-index 3813c6cc0a994db397611da1e7343d1cf46b085f..fb425a3c19361106eff6b0adf179bff4f3ac51d9 100644
+index 64334881a4ef8a258c036596938f33a720247ecb..b10fea6e9c35e06d8c42e454b3fc436799a777ce 100644
 --- a/src/platform/policies/solverSupportPolicy.js
 +++ b/src/platform/policies/solverSupportPolicy.js
-@@ -117,6 +117,19 @@ export const SOLVER_SUPPORT_REASONS = Object.freeze({
+@@ -120,6 +120,19 @@ export const SOLVER_SUPPORT_REASONS = Object.freeze({
    CALCULATOR_UNAVAILABLE: 'calculatorUnavailable',
    COURSE_UNKNOWN: 'courseUnknown',
    ACTIVITY_NOT_ALLOWED: 'activityNotAllowed',
@@ -288,7 +288,7 @@ index 3813c6cc0a994db397611da1e7343d1cf46b085f..fb425a3c19361106eff6b0adf179bff4
  });
  
  /*
-@@ -170,6 +183,251 @@ export const isTypedResponseQuestion = (question = {}) => {
+@@ -173,6 +186,251 @@ export const isTypedResponseQuestion = (question = {}) => {
    return fields.some((field) => TYPED_PROFILES.includes(clean(field?.inputProfile)));
  };
  
@@ -540,7 +540,7 @@ index 3813c6cc0a994db397611da1e7343d1cf46b085f..fb425a3c19361106eff6b0adf179bff4
  const no = (reason) => Object.freeze({ offered: false, reason });
  
  /**
-@@ -180,7 +438,7 @@ const no = (reason) => Object.freeze({ offered: false, reason });
+@@ -183,7 +441,7 @@ const no = (reason) => Object.freeze({ offered: false, reason });
   * `calculator` is exactly what resolveCalculatorPolicy takes for this student
   * and this question.
   */
@@ -549,7 +549,7 @@ index 3813c6cc0a994db397611da1e7343d1cf46b085f..fb425a3c19361106eff6b0adf179bff4
    districtFeatureOn = false,
    toolPolicy = null,
    host = null,
-@@ -199,10 +457,16 @@ export const solverSupportOffer = ({
+@@ -202,10 +460,16 @@ export const solverSupportOffer = ({
    const runtime = resolveQuestionRuntimePolicy(runtimeMode);
    if (runtime.secure === true || runtime.mode !== SOLVER_SUPPORT_RUNTIME_MODE) return no(R.RUNTIME_MODE);
    if (verdictsWithheld !== false) return no(R.VERDICTS_WITHHELD);
@@ -570,7 +570,7 @@ index 3813c6cc0a994db397611da1e7343d1cf46b085f..fb425a3c19361106eff6b0adf179bff4
    if (!isObject(calculator)) return no(R.CALCULATOR_UNAVAILABLE);
    // A second, independent gate: the activity policy the calculator is asked
    // with must itself be Classwork or Independent Practice and not secure, so
-@@ -222,5 +486,19 @@ export const solverSupportOffer = ({
+@@ -225,5 +489,19 @@ export const solverSupportOffer = ({
    return Object.freeze({ offered: true, reason: R.OFFERED });
  };
  
