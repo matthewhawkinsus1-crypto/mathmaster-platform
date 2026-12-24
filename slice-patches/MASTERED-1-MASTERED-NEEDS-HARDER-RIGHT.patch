@@ -1,0 +1,995 @@
+diff --git a/docs/handoffs/lanes/mastered-needs-right.md b/docs/handoffs/lanes/mastered-needs-right.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..13dfa91445f7a5fe9366bd5588c603df08ad4d27
+--- /dev/null
++++ b/docs/handoffs/lanes/mastered-needs-right.md
+@@ -0,0 +1,121 @@
++# Lane: Mastered needs a harder question RIGHT
++
++Branch `claude/lane-mastered-needs-right`, on `main` `7410a50b033d`. **Status, 2026-12-22: both patches are cut and with the audit. Both switches ship OFF, so nothing changes until the owner turns them on.** The patches and the results of the checks are on the branch, in `slice-patches/README.md`.
++
++## The rule, in one sentence
++
++> **To be called Mastered on MathMaster's own evidence, a student needs 85% or higher over at least four questions, two of them right on their own, and at least one harder, multi-step question (DOK 3) right.**
++
++Only the last part changes: today the harder question need only have been answered. "Right" is the grader's own verdict on the student's final attempt at that question, so wrong then right counts. Help does not stop it counting, because "two right on their own" is already a separate condition.
++
++## What was decided
++
++**1. Only the DOK-3 question must be right.** The fourth question is as today.
++
++| Answers (real scorer) | Today | Rule on |
++|---|---|---|
++| Six right at DOK 2, wrong at DOK 3 | 86 Mastered | **86 Secure** |
++| Test: right at DOK 3, right, right; then a wrong Live Challenge answer | 86 Mastered | **86 Mastered, intended** (a test pins it) |
++| Right at DOK 3, right, right; then half credit | 88 Mastered | 88 Mastered |
++
++**2. A skill already Mastered keeps it until it slips.** "Slips" means it fails one of the other three conditions. From then on the new rule applies in full. An old record cannot say whether its DOK-3 answer was right, and without this an honest student would drop to Secure for getting the next question right.
++
++| Already Mastered when the rule comes on | Next answers | Result |
++|---|---|---|
++| **The honest student:** DOK 3 right, six right, one wrong (88) | right | 89 Mastered |
++| **The wrong label:** six right, DOK 3 wrong (86) | right | 88, **still Mastered** |
++| | then wrong | 78 Secure |
++| | then five right at DOK 2 | 86, still Secure |
++| | then right at DOK 3 | 87 Mastered |
++
++**Only a rescoring removes a wrong label before it slips.** The existing `scripts/backfill-mastery-scoring.mjs` will not do it: it skips records already rescored and refuses any student who would lose a level. A rescoring would need its own tool, and none is built here.
++
++**3. A skill not yet Mastered needs a RECORDED right DOK-3 answer.** One answered before the recording was on does not count, so that student needs another. This is why the recording is worth turning on early.
++
++**4. Two switches, both off,** in `functions/shared/learningDesignSwitches.mjs`:
++
++| Switch | On, it | What anyone sees |
++|---|---|---|
++| `RECORD_RIGHT_BY_DOK` | stores how many questions were right at each DOK | nothing: every screen output is byte for byte the same |
++| `MASTERED_NEEDS_HARDER_RIGHT` | applies the rule; does nothing unless the first is on | fewer new Mastered, and the new checklist words |
++
++**5. A question changed for the student (modified work)** counts as today: right, it is still the harder question.
++
++## For the owner: Q167, not touched here
++
++**The ruling does not reach every "Mastered" a student sees.** Every student screen shows the better of two records: MathMaster's evidence (the rule above) and the student's assignment average. The assignment average says Mastered at 90% from **any number of questions, at any DOK** (product decision 8, `src/platform/mastery/unifiedMastery.js`, `assignmentRecordFor`). Through the real code:
++
++| Assignment work on one skill | Evidence record | What the student sees |
++|---|---|---|
++| ONE question right at DOK 2 | Not Enough Evidence | **Mastered** ("Mastered in your assignment work") |
++| Four right at DOK 2 | 100 Secure | **Mastered** (the same words) |
++| Six right at DOK 2, one wrong at DOK 3 | 86 Mastered (the fault) | Mastered now; Secure with the rule on |
++
++## What is stored
++
++By `functions/shared/masteryScoring.mjs`, on the skill's record:
++
++- **With the recording on:** `accumulator.rightByDok`, for example `{"2": 6, "3": 1}`, and `d` on each question row (the DOK it was right at, or 0). A later attempt replaces an earlier one, and trimmed rows stay counted.
++- **With the rule on as well:** `accumulator.harderRight`, either `kept` (decision 2) or `required`.
++
++**Turning them on.** The recording needs Functions only. The rule needs **Functions, then Hosting**, because the screens work the status out again themselves; between the two, a browser on the old page can still show Mastered where the server says Secure. **Turning them off** puts every reader back on today's rule once deployed. The next answer drops the two accumulator fields, and turned on again the count restarts from the rows' `d`.
++
++## Who reads "Mastered", and what changes with the switch on
++
++None needs its own rule: all read the shared one or the label it stored. "Follows" means fewer new Mastered, and no other change.
++
++| Reader | Changes? |
++|---|---|
++| Wheel, skill card, topic browser, "Skills that moved" | Follows, subject to Q167 |
++| Skill card checklist | New words, below |
++| Path map and locks | Follows. Locks on later skills use the score, not the label. A skill that is not Mastered can itself show as locked, future or repair, where Mastered would have hidden that |
++| Recommendations, weekly planner | Follows: the skill stays practice, not extension. At a score of 90 the planner extends it anyway |
++| What the Path serves next (`rigorPolicy.js`) | Follows. At 85 to 87 a standard-class student is asked for DOK 2, not DOK 3, until 88 (or a third pass). **So the harder question they now need comes slightly later** |
++| Challenge | Follows; a score of 90 still earns it alone |
++| 14, 30 and 60 day checks | Follows: none is due until Mastered |
++| Class Points and badges | Follows: 5 points wait for the right answer. Nothing paid is taken back |
++| Weekly mastery history | Follows from the next answer; past weeks are not rewritten |
++| Goals (S1): levels and verdict | Follows: a goal of Mastered is reached only by the new rule. Offering that goal still needs only a DOK-3 question met. No edit to `studentGoals.mjs`, so no clash with S1-GOAL-NEEDS-EVIDENCE |
++| Teacher's "MathMaster record" column and export | Follows: shows the stored label |
++| Simulated student, and a skill with no server record | No change: nothing is marked, so today's rule |
++
++**Operator tools:** `masteredEvidenceSnapshot` (used by the rescoring backfill) and `pathChoiceMasteryRemoval.mjs` classify or rebuild a record themselves. Both carry the new fields, or they would hand back the old Mastered.
++
++## The student's words
++
++| | Today | New |
++|---|---|---|
++| Line | Work a harder, multi-step question (DOK 3) | **Get a harder, multi-step question right (DOK 3)** |
++| Not met | Not yet / Hardest so far: DOK 2 | Not yet |
++| Met | Hardest so far: DOK 3 | Done |
++
++"Not yet" never says "wrong", because an older record cannot tell.
++
++## Facts for the owner: does a grade move?
++
++**No grade is computed from the level.** I followed the static imports of 71 grade, Classroom, gradebook and weekly Path modules, on the server and in the browser. One of them reaches the mastery rule: `weeklyPathFreezeInputs.js`, which fixes the week's sessions and computes no grade. Imports made at run time were not traced. The grade suites on the emulator pass with both switches off and with both on.
++
++**Two indirect routes exist today, and stay:**
++
++1. **The weekly Path grade.** The level helps choose the week's sessions and how hard they are, and accuracy is 20% of that grade. Weeks already frozen do not move.
++2. **The Practice Pass.** Each newly Mastered skill pays 5 Class Points, and 100 points buy a Practice Pass, which can raise a practice grade. With the rule on, some of those points come later. Nothing already paid is taken back.
++
++## The count tool (run by the owner's operator only)
++
++```
++node scripts/report-mastered-without-harder-right.mjs --project <project-id> --confirm-project <project-id>
++```
++
++It reads each stored Mastered skill's evidence and prints counts, never a student or a skill. It has no way to write a record or a file. It sorts the skills into:
++
++1. a DOK-3 question answered right is in the evidence;
++2. none can be shown, split into: (a) answered and not right, with every counted question found; (b) answered and not right, but the record counts more answers than were found; (c) no DOK-3 answer found.
++
++Only 2a is a wrong label for certain. A record from before each question was scored once counts every try, so it can land in 2b with nothing missing. The tool also says how many of group 2 the student's screens show as Mastered anyway (Q167). It has been run on made-up students only.
++
++## Polish notes (raised, not fixed)
++
++- One right assignment answer shows a skill as Mastered (Q167). To a teacher this looks like a mistake.
++- "DOK 3" is a teacher's term on a student's checklist.
++- The comment above `masteredReachable` in `studentGoals.mjs` says "the rule needs a DOK-3 success". It is untrue today and true once the switch is on.
++- A changed question answered WRONG at DOK 3 also ticks today's DOK-3 line, though it carries no weight.
+diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+index 68b37079fe549b8c39cb1670a8f0eee64483009b..95b678618329c268224457c5d636f45143e65e29 100644
+--- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
++++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+@@ -165,6 +165,8 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
+ | `CALCULATOR_TECHNIQUES` | `functions/shared/learningDesignSwitches.mjs` (calculator technique trainings, design `docs/plans/2026-12-17-staar-calculator-technique-trainings.md`; the build defines `globalThis.__CALCULATOR_TECHNIQUES__` from it, `vite.config.js`) | off | register the `calculatorTechnique` tool (G1, solve by graphing each side, graded by stages from the calculator's state and named actions), keep G9's evidence (test the answer choices: a count of choices tried) beside `calculatorUsed` in an attempt, and answer `listClassTechniqueStages` | `calculatorTechniqueSwitch.test.mjs` (the build's value is the constant; registered nowhere; a technique item cannot be validated, and ingestion holds one for the teacher), `calculatorTechniqueGraderOff.test.mjs`, `calculatorTechniqueAnswerChoicesOff.test.mjs` (the stored attempt byte for byte as before), `calculatorTechniqueClassStages.test.mjs` (the function refuses before it reads); the build's every file is `main`'s (`slice-patches/README.md` on `claude/lane-calculator-techniques`) |
+ | `MOVING_EXPLANATIONS` | `functions/shared/learningDesignSwitches.mjs` (moving explanations, design `docs/plans/2026-12-22-moving-mini-explanations-design.md`; the build defines `globalThis.__MOVING_EXPLANATIONS__` from it, `vite.config.js`) | off | act an example's step out in the example player: the terms of an equation move, and what a step adds to a graph arrives one part at a time, on Next, with a Play button; drawn from the replay's own data, no video, no sound, still under reduced motion | `movingExplanationsOff.test.mjs` ("the switch is off as shipped", "off, a replay carries nothing to move", "off, the player draws the still lines") |
+ | `CLASSWORK_NOTES` | `functions/shared/learningDesignSwitches.mjs` (Classwork notes, design `docs/plans/2026-12-22-guided-notes-design.md`; the build defines `globalThis.__CLASSWORK_NOTES__` from it, `vite.config.js`) | off | let a teacher tick, in Pre-Flight, fill-in-the-word note cards for one assignment (`classworkNotes: { on, cards }`): an optional opening before the first Classwork question, never locked, never graded, no mastery, and the same cards behind the Notes button in Classwork and Practice, never on a DOL, quiz or test; what a student fills in is kept in their existing `studentWorkspaceDrafts`, no new collection, callable or rule | `classworkNotes.test.mjs` (the switch is off as shipped; off, nothing is offered, saved or drawn, whatever an assignment says) |
++| `RECORD_RIGHT_BY_DOK` | `functions/shared/learningDesignSwitches.mjs` (page `docs/handoffs/lanes/mastered-needs-right.md`; the build defines `globalThis.__RECORD_RIGHT_BY_DOK__` from it, `vite.config.js`) | off | store, on each skill's mastery record, how many questions were answered right at each DOK level; no level, number or screen changes | `masteredNeedsHarderRight.test.mjs` (off: 30,003 scored answers and every screen read from them are byte for byte `main`'s; on alone: every screen is the same) |
++| `MASTERED_NEEDS_HARDER_RIGHT` | `functions/shared/learningDesignSwitches.mjs` (page `docs/handoffs/lanes/mastered-needs-right.md`; the build defines `globalThis.__MASTERED_NEEDS_HARDER_RIGHT__` from it, `vite.config.js`) | off | make Mastered need a DOK-3 question answered right, not only answered, and say so on the student's checklist; nothing unless `RECORD_RIGHT_BY_DOK` is on too; a skill already Mastered keeps it until it slips | `masteredNeedsHarderRight.test.mjs` (the same off proof; alone it does nothing), `tests/integration/masteredNeedsHarderRight.test.mjs` (as shipped, through the real trigger) |
+ | `SEAL_TEACHER_TOKENS` | `functions/lib/classroom.js` | off | seal teachers' Google tokens at rest | `teacherTokenSealing.test.mjs`: off, writes byte for byte as before and no key is asked for |
+ | `FOLD_LOOK_ALIKE_CHARACTERS` | `functions/shared/answerEquivalence.mjs` | off | fold look-alike characters before grading (math-alphanumeric letters U+1D400–1D7FF and ℎ, full-width U+FF01–FF5E, ÷ and `\div` to /, primes and curly quotes, `\mathit`/`\mathsf`/`\mathcal` unwrapped), so a pasted 𝑥 or ｘ is marked as x; the browser instant check and the server flip together in one release (classroom faults CF4) | `lookAlikeFold.test.mjs` ("shipped off"): off, every verdict is today's; the sweep: no checked-in answer key changes verdict with it on |
+ | `YEAR_AVERAGE_ROUNDED` | `functions/shared/teamsLongGame.mjs` | off | (on `main` too, unchanged) | the same value as `main` |
+diff --git a/docs/plans/switch-ledger/functions/shared/learningDesignSwitches.mjs.json b/docs/plans/switch-ledger/functions/shared/learningDesignSwitches.mjs.json
+index a81b883b47331aa025352da287b680df11f46df7..99f3cd0dcb6739f5a69be0a2b2a95dba072d5117 100644
+--- a/docs/plans/switch-ledger/functions/shared/learningDesignSwitches.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/learningDesignSwitches.mjs.json
+@@ -1,3 +1,4 @@
+ [
++{"key":"030ae89df18373af","at":"+36,22","box":"b","what":"The two switches, both false, and their readers. Off is main byte for byte: masteredNeedsHarderRight.test.mjs."},
+ {"key":"2dc1bbcfec5fbfa7","at":"+33,21","box":"b","what":"CLASSWORK_NOTES (off as shipped): +export const MOVING_EXPLANATIONS = false;"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/masteryRule.mjs.json b/docs/plans/switch-ledger/functions/shared/masteryRule.mjs.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..f42f1a9504999d3ec84bf38184e3c222723fdc8f
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/masteryRule.mjs.json
+@@ -0,0 +1,11 @@
++[
++{"key":"0a1a86fa80761130","at":"+167,3","box":"b","what":"The DOK-3 condition, the facts and the checklist line: only with MASTERED_NEEDS_HARDER_RIGHT and RECORD_RIGHT_BY_DOK on. Off is main byte for byte: masteredNeedsHarderRight.test.mjs."},
++{"key":"74d2b43da0268cab","at":"+18,2","box":"b","what":"The DOK-3 condition, the facts and the checklist line: only with MASTERED_NEEDS_HARDER_RIGHT and RECORD_RIGHT_BY_DOK on. Off is main byte for byte: masteredNeedsHarderRight.test.mjs."},
++{"key":"913ea3ce58d95bee","at":"+136,2","box":"b","what":"The DOK-3 condition, the facts and the checklist line: only with MASTERED_NEEDS_HARDER_RIGHT and RECORD_RIGHT_BY_DOK on. Off is main byte for byte: masteredNeedsHarderRight.test.mjs."},
++{"key":"91f333f080a1e57a","at":"+180,8","box":"b","what":"The DOK-3 condition, the facts and the checklist line: only with MASTERED_NEEDS_HARDER_RIGHT and RECORD_RIGHT_BY_DOK on. Off is main byte for byte: masteredNeedsHarderRight.test.mjs."},
++{"key":"bbf05dedd383ea94","at":"+45,19","box":"b","what":"The DOK-3 condition, the facts and the checklist line: only with MASTERED_NEEDS_HARDER_RIGHT and RECORD_RIGHT_BY_DOK on. Off is main byte for byte: masteredNeedsHarderRight.test.mjs."},
++{"key":"c167f37cdb6146e9","at":"+116,2","box":"b","what":"The DOK-3 condition, the facts and the checklist line: only with MASTERED_NEEDS_HARDER_RIGHT and RECORD_RIGHT_BY_DOK on. Off is main byte for byte: masteredNeedsHarderRight.test.mjs."},
++{"key":"d892188f934f4cc1","at":"+219","box":"b","what":"The DOK-3 condition, the facts and the checklist line: only with MASTERED_NEEDS_HARDER_RIGHT and RECORD_RIGHT_BY_DOK on. Off is main byte for byte: masteredNeedsHarderRight.test.mjs."},
++{"key":"dfa60377fa743183","at":"+101,2","box":"b","what":"The DOK-3 condition, the facts and the checklist line: only with MASTERED_NEEDS_HARDER_RIGHT and RECORD_RIGHT_BY_DOK on. Off is main byte for byte: masteredNeedsHarderRight.test.mjs."},
++{"key":"f951515eb46e5fa7","at":"+125","box":"b","what":"The DOK-3 condition, the facts and the checklist line: only with MASTERED_NEEDS_HARDER_RIGHT and RECORD_RIGHT_BY_DOK on. Off is main byte for byte: masteredNeedsHarderRight.test.mjs."}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/masteryScoring.mjs.json b/docs/plans/switch-ledger/functions/shared/masteryScoring.mjs.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..a271312cfbd4ec142da6c3a356d28d25eaad0d78
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/masteryScoring.mjs.json
+@@ -0,0 +1,9 @@
++[
++{"key":"04088dc8cb6da41b","at":"+51,2","box":"b","what":"The count of right answers by DOK (RECORD_RIGHT_BY_DOK) and the status and mark under the rule (MASTERED_NEEDS_HARDER_RIGHT). Off, neither is computed or stored. Off is main byte for byte: masteredNeedsHarderRight.test.mjs."},
++{"key":"2df5a9eadacbfb8b","at":"+304","box":"b","what":"The count of right answers by DOK (RECORD_RIGHT_BY_DOK) and the status and mark under the rule (MASTERED_NEEDS_HARDER_RIGHT). Off, neither is computed or stored. Off is main byte for byte: masteredNeedsHarderRight.test.mjs."},
++{"key":"4355a8cac7cae828","at":"+131,2","box":"b","what":"The count of right answers by DOK (RECORD_RIGHT_BY_DOK) and the status and mark under the rule (MASTERED_NEEDS_HARDER_RIGHT). Off, neither is computed or stored. Off is main byte for byte: masteredNeedsHarderRight.test.mjs."},
++{"key":"63ade9829d6c8608","at":"+238,2","box":"b","what":"The count of right answers by DOK (RECORD_RIGHT_BY_DOK) and the status and mark under the rule (MASTERED_NEEDS_HARDER_RIGHT). Off, neither is computed or stored. Off is main byte for byte: masteredNeedsHarderRight.test.mjs."},
++{"key":"8190a809d4de7787","at":"+157,34","box":"b","what":"The count of right answers by DOK (RECORD_RIGHT_BY_DOK) and the status and mark under the rule (MASTERED_NEEDS_HARDER_RIGHT). Off, neither is computed or stored. Off is main byte for byte: masteredNeedsHarderRight.test.mjs."},
++{"key":"8dffe6517d01cdd2","at":"+241","box":"b","what":"The count of right answers by DOK (RECORD_RIGHT_BY_DOK) and the status and mark under the rule (MASTERED_NEEDS_HARDER_RIGHT). Off, neither is computed or stored. Off is main byte for byte: masteredNeedsHarderRight.test.mjs."},
++{"key":"ff2651ca400d96ff","at":"+141","box":"b","what":"The count of right answers by DOK (RECORD_RIGHT_BY_DOK) and the status and mark under the rule (MASTERED_NEEDS_HARDER_RIGHT). Off, neither is computed or stored. Off is main byte for byte: masteredNeedsHarderRight.test.mjs."}
++]
+diff --git a/docs/plans/switch-ledger/notes/mastered-needs-harder-right.md b/docs/plans/switch-ledger/notes/mastered-needs-harder-right.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..646b9bf6992b61bfd3a8a38dd18653e3998a7215
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/mastered-needs-harder-right.md
+@@ -0,0 +1,8 @@
++# Mastered needs a harder question right
++
++Lane page: `docs/handoffs/lanes/mastered-needs-right.md`. Owner's ruling, 2026-12-22: to be called Mastered, a student must get a DOK-3 question RIGHT.
++
++Two switches in `functions/shared/learningDesignSwitches.mjs`, both **off** as shipped: `RECORD_RIGHT_BY_DOK` and `MASTERED_NEEDS_HARDER_RIGHT` (which does nothing without the first).
++
++- **Every hunk is box b.** Off, `tests/platform/masteredNeedsHarderRight.test.mjs` runs 4,000 answer sequences (30,003 answers) through the real scorer and nine real readers after every answer, and holds the digest that `main` `7410a50b033d` gives. With the recording alone on, the same table shows every screen unchanged and the stored entry changed only by `accumulator.rightByDok` and the row field `d`.
++- **The build:** with both off, the browser carries two unused argument names in `classifyMasteryStatus` and no branch of the rule.
+diff --git a/functions/shared/learningDesignSwitches.mjs b/functions/shared/learningDesignSwitches.mjs
+index e867d134c7fda9ebed2d9b6f64a7bc1d698d3f15..4de69107a3496dc0e33e84a6635952609eb1f202 100644
+--- a/functions/shared/learningDesignSwitches.mjs
++++ b/functions/shared/learningDesignSwitches.mjs
+@@ -54,6 +54,28 @@ export const CLASSWORK_NOTES = false;
+ /** For server code and tests (never folded by a build): is the feature on? */
+ export const calculatorTechniquesOn = () => (globalThis.__CALCULATOR_TECHNIQUES__ ?? CALCULATOR_TECHNIQUES) === true;
+ 
++/*
++ * MASTERED NEEDS A HARDER QUESTION RIGHT (the owner, 2026-12-22;
++ * docs/handoffs/lanes/mastered-needs-right.md). Two switches, both OFF as
++ * shipped, each one line, read by the server and (vite.config.js) by the build.
++ *
++ *   RECORD_RIGHT_BY_DOK   the scorer also records how many questions were
++ *                         answered right at each DOK level. No level, number
++ *                         or screen changes.
++ *   MASTERED_NEEDS_HARDER_RIGHT   Mastered needs a DOK-3 question RIGHT, not
++ *                         only answered (masteryRule.mjs). It does nothing
++ *                         unless RECORD_RIGHT_BY_DOK is on too.
++ */
++export const RECORD_RIGHT_BY_DOK = false;
++export const MASTERED_NEEDS_HARDER_RIGHT = false;
++
++/** Is the scorer recording right answers by DOK level? */
++export const recordRightByDokOn = () => (globalThis.__RECORD_RIGHT_BY_DOK__ ?? RECORD_RIGHT_BY_DOK) === true;
++
++/** Does Mastered need a DOK-3 question right? Only ever with the recording on. */
++export const masteredNeedsHarderRightOn = () => (globalThis.__RECORD_RIGHT_BY_DOK__ ?? RECORD_RIGHT_BY_DOK) === true
++  && (globalThis.__MASTERED_NEEDS_HARDER_RIGHT__ ?? MASTERED_NEEDS_HARDER_RIGHT) === true;
++
+ export const CALCULATOR_TECHNIQUE_TOOL = 'calculatorTechnique';
+ 
+ /** Is this question a calculator technique item, whatever else it says? */
+diff --git a/functions/shared/masteryRule.mjs b/functions/shared/masteryRule.mjs
+index 91f4d29795d39c062e021328e83b6bfc981722b1..0133bebb109858c3f693140969f3cde5257a6219 100644
+--- a/functions/shared/masteryRule.mjs
++++ b/functions/shared/masteryRule.mjs
+@@ -15,6 +15,8 @@
+  * Pure: no Firestore. Shared by Cloud Functions and the browser.
+  */
+ 
++import { MASTERED_NEEDS_HARDER_RIGHT, RECORD_RIGHT_BY_DOK } from './learningDesignSwitches.mjs';
++
+ export const MASTERY_STATUS = Object.freeze({
+   MASTERED: 'Mastered',
+   SECURE: 'Secure',
+@@ -40,6 +42,25 @@ export const MASTERY_RULE = Object.freeze({
+ const num = (value) => (Number.isFinite(Number(value)) ? Number(value) : 0);
+ const doks = (value) => (Array.isArray(value) ? value.map(Number).filter(Number.isFinite) : []);
+ 
++/*
++ * THE HARDER QUESTION MUST BE RIGHT (the owner, 2026-12-22), behind
++ * MASTERED_NEEDS_HARDER_RIGHT, OFF as shipped (learningDesignSwitches.mjs
++ * masteredNeedsHarderRightOn; written out below so a build with it off drops
++ * every branch). The scorer (masteryScoring.mjs)
++ * then marks each record it scores:
++ *   'required'  Mastered needs a recorded right answer at DOK 3 or above.
++ *   'kept'      the skill was already Mastered when the rule reached it. Its
++ *               record cannot say whether its DOK-3 answer was right, so the
++ *               old condition (one answered) stands until the skill slips.
++ * No mark: not scored since the switch, so it is read by the old condition and
++ * the switch alone never lowers it.
++ */
++export const HARDER_RIGHT = Object.freeze({ REQUIRED: 'required', KEPT: 'kept' });
++
++/** How many questions a record holds as right at the rule's DOK or above. */
++export const harderRightCount = (rightByDok) => Object.entries(rightByDok && typeof rightByDok === 'object' ? rightByDok : {})
++  .reduce((sum, [dok, count]) => (Number(dok) >= MASTERY_RULE.masteredDok ? sum + num(count) : sum), 0);
++
+ // Lowest to highest. "Not Enough Evidence" sits lowest: it is never a reason
+ // to raise a status, and the more favourable record never sets it.
+ const STATUS_ORDER = [
+@@ -77,6 +98,8 @@ export const classifyMasteryStatus = ({
+   effectiveWeight = 0,
+   independentSuccesses = 0,
+   dokRepresented = [],
++  rightByDok = undefined,
++  harderRight = undefined,
+   favourableRecord = null,
+   // When the facts carry the more favourable record, the server's own number
+   // and weight (masteryFactsFromProfile): each side is classified on its OWN
+@@ -90,6 +113,8 @@ export const classifyMasteryStatus = ({
+     effectiveWeight: serverEffectiveWeight === undefined ? effectiveWeight : serverEffectiveWeight,
+     independentSuccesses,
+     dokRepresented,
++    rightByDok,
++    harderRight,
+   });
+   const record = validRecord(favourableRecord);
+   // The higher of the two statuses. Only a real status raises one: a record
+@@ -97,7 +122,7 @@ export const classifyMasteryStatus = ({
+   return record && masteryStatusRank(record.status) > Math.max(0, masteryStatusRank(earned)) ? record.status : earned;
+ };
+ 
+-const classifyEarnedStatus = ({ estimate, eligibleEvents, effectiveWeight, independentSuccesses, dokRepresented }) => {
++const classifyEarnedStatus = ({ estimate, eligibleEvents, effectiveWeight, independentSuccesses, dokRepresented, rightByDok, harderRight }) => {
+   const rule = MASTERY_RULE;
+   if (num(eligibleEvents) < rule.minimumEvents || num(effectiveWeight) < rule.minimumWeight) {
+     return MASTERY_STATUS.NOT_ENOUGH_EVIDENCE;
+@@ -108,6 +133,8 @@ const classifyEarnedStatus = ({ estimate, eligibleEvents, effectiveWeight, indep
+     && num(eligibleEvents) >= rule.masteredEvents
+     && num(independentSuccesses) >= rule.masteredIndependentSuccesses
+     && doks(dokRepresented).some((value) => value >= rule.masteredDok)
++    && !((globalThis.__RECORD_RIGHT_BY_DOK__ ?? RECORD_RIGHT_BY_DOK) === true && (globalThis.__MASTERED_NEEDS_HARDER_RIGHT__ ?? MASTERED_NEEDS_HARDER_RIGHT) === true
++      && harderRight === HARDER_RIGHT.REQUIRED && harderRightCount(rightByDok) < 1)
+   ) return MASTERY_STATUS.MASTERED;
+   if (score >= rule.secureEstimate) return MASTERY_STATUS.SECURE;
+   if (score >= rule.developingEstimate) return MASTERY_STATUS.DEVELOPING;
+@@ -137,6 +164,9 @@ export const masteryFactsFromProfile = (profile = {}) => {
+     eligibleEvents: events,
+     independentSuccesses: num(profile?.accumulator?.independentSuccesses ?? profile?.dimensions?.independentSuccesses),
+     dokRepresented: doks(profile?.dimensions?.dokRepresented),
++    ...((globalThis.__RECORD_RIGHT_BY_DOK__ ?? RECORD_RIGHT_BY_DOK) === true && (globalThis.__MASTERED_NEEDS_HARDER_RIGHT__ ?? MASTERED_NEEDS_HARDER_RIGHT) === true
++      ? { rightByDok: profile?.accumulator?.rightByDok, harderRight: profile?.accumulator?.harderRight }
++      : {}),
+     // The questions the shown number rests on (the Path map's count).
+     shownEvents: recordLeads && Number(record.items) > 0 ? num(record.items) : events,
+     ...(record ? { favourableRecord: record, serverEstimate: own, serverEffectiveWeight: weight } : {}),
+@@ -147,6 +177,14 @@ export const isMasteredProfile = (profile) => (
+   classifyMasteryStatus(masteryFactsFromProfile(profile)) === MASTERY_STATUS.MASTERED
+ );
+ 
++// The checklist's DOK-3 line when the harder question must be right. Ticked by
++// a recorded right answer, or on a skill that is still Mastered by the old
++// condition. "Not yet" never says "wrong": an older record cannot tell.
++const harderRightItem = (facts) => {
++  const met = harderRightCount(facts.rightByDok) > 0 || classifyMasteryStatus({ ...facts, favourableRecord: null }) === MASTERY_STATUS.MASTERED;
++  return { key: 'dok3', label: 'Get a harder, multi-step question right (DOK 3)', met, progress: met ? 'Done' : 'Not yet' };
++};
++
+ /**
+  * "What's left to master this", straight from the rule. Every item is a fact
+  * the student can act on; nothing here reveals a question or an answer.
+@@ -178,7 +216,7 @@ export const masteryChecklist = (profile = {}) => {
+       met: facts.independentSuccesses >= rule.masteredIndependentSuccesses,
+       progress: `${Math.min(facts.independentSuccesses, rule.masteredIndependentSuccesses)} of ${rule.masteredIndependentSuccesses}`,
+     },
+-    {
++    (globalThis.__RECORD_RIGHT_BY_DOK__ ?? RECORD_RIGHT_BY_DOK) === true && (globalThis.__MASTERED_NEEDS_HARDER_RIGHT__ ?? MASTERED_NEEDS_HARDER_RIGHT) === true ? harderRightItem(facts) : {
+       key: 'dok3',
+       label: 'Work a harder, multi-step question (DOK 3)',
+       met: highestDok != null && highestDok >= rule.masteredDok,
+diff --git a/functions/shared/masteryScoring.mjs b/functions/shared/masteryScoring.mjs
+index 44810065c0d7c0c4bf06638c114dfeb284c8dcd7..7b4835a197f9cd8e8ca1972e34b1e30efb781d7d 100644
+--- a/functions/shared/masteryScoring.mjs
++++ b/functions/shared/masteryScoring.mjs
+@@ -48,7 +48,8 @@
+  * Pure: no Firestore. The helpers the trigger already uses (functions/lib/
+  * mathPath.js) are passed in, so the trigger and the backfill share one path.
+  */
+-import { classifyMasteryStatus } from './masteryRule.mjs';
++import { masteredNeedsHarderRightOn, recordRightByDokOn } from './learningDesignSwitches.mjs';
++import { HARDER_RIGHT, MASTERY_STATUS, classifyMasteryStatus, masteryFactsFromProfile } from './masteryRule.mjs';
+ 
+ export const MASTERY_SCORING_VERSION = 2;
+ // About 100 bytes a row stored: 1,500 rows is roughly 150 KB of a 1 MiB
+@@ -127,7 +128,8 @@ export const masteryEventFacts = (evidence = {}, helpers, { eventId = null } = {
+ 
+ // One question's share of the sums, compactly: w weight, c credit × weight,
+ // e eligible (0/1), m modified (0/1), s independent success (0/1),
+-// n attempt number, t time.
++// n attempt number, t time. With recordRightByDokOn, d the DOK level it was
++// answered right at (0 when not right, or the question carries no level).
+ const contributionOf = (facts) => ({
+   w: facts.weight,
+   c: facts.creditedScore * facts.weight,
+@@ -136,6 +138,7 @@ const contributionOf = (facts) => ({
+   s: facts.isCorrect && facts.independent && facts.weight > 0 ? 1 : 0,
+   n: facts.attemptNumber,
+   t: facts.occurredAt,
++  ...(recordRightByDokOn() ? { d: facts.isCorrect ? num(facts.dok) : 0 } : {}),
+ });
+ 
+ // The higher attempt number wins; a lower number wins only when it is later
+@@ -151,6 +154,40 @@ const isLater = (next, previous) => {
+   return next.t > num(previous.t);
+ };
+ 
++/*
++ * RIGHT ANSWERS BY DOK LEVEL, { '2': 5, '3': 1 } (recordRightByDokOn). Counted
++ * per question like the other sums, so a replaced attempt takes its share with
++ * it and a dropped row's share stays. A record with no count starts from what
++ * its rows know (nothing, unless the recording was on before).
++ */
++const rightByDokOf = (prior) => {
++  if (prior.accumulator?.rightByDok) return { ...prior.accumulator.rightByDok };
++  const counts = {};
++  Object.values(prior.questions || {}).forEach((row) => { if (num(row?.d) > 0) counts[row.d] = num(counts[row.d]) + 1; });
++  return counts;
++};
++export const rightByDokAfter = (prior, { removed = [], added = [] }) => {
++  const counts = rightByDokOf(prior);
++  const move = (row, by) => {
++    const level = num(row?.d);
++    if (level <= 0) return;
++    counts[level] = Math.max(0, num(counts[level]) + by);
++    if (!counts[level]) delete counts[level];
++  };
++  removed.forEach((row) => move(row, -1));
++  added.forEach((row) => move(row, 1));
++  return counts;
++};
++
++/**
++ * The mark a record is scored under (masteryRule.mjs HARDER_RIGHT): a skill
++ * already Mastered when the rule first scores it is kept until it slips under
++ * the other conditions; harderRightAfter is what is then stored.
++ */
++export const harderRightMarkOf = (prior) => prior.accumulator?.harderRight
++  || (classifyMasteryStatus(masteryFactsFromProfile(prior)) === MASTERY_STATUS.MASTERED ? HARDER_RIGHT.KEPT : HARDER_RIGHT.REQUIRED);
++export const harderRightAfter = (status, mark) => (status === MASTERY_STATUS.MASTERED ? mark : HARDER_RIGHT.REQUIRED);
++
+ const confidenceFor = ({ eligibleEvents, effectiveWeight, dokRepresented }) => (
+   eligibleEvents >= 8 && effectiveWeight >= 5 && dokRepresented.length >= 2 ? 'High'
+     : eligibleEvents >= 4 && effectiveWeight >= 2.4 ? 'Medium' : 'Low'
+@@ -198,7 +235,10 @@ export const applyMasteryEvent = (previous = {}, facts, code, { now = Date.now()
+     independentSuccesses: sums.independentSuccesses,
+     dokRepresented,
+   };
++  if (recordRightByDokOn()) sums.rightByDok = ruleFacts.rightByDok = rightByDokAfter(prior, { removed: before ? [before] : [], added: [next] });
++  if (masteredNeedsHarderRightOn()) ruleFacts.harderRight = harderRightMarkOf(prior);
+   const status = classifyMasteryStatus(ruleFacts);
++  if (masteredNeedsHarderRightOn()) sums.harderRight = harderRightAfter(status, ruleFacts.harderRight);
+   // The evidence at the moment the skill first reached Mastered, kept: a later
+   // attempt replaces an earlier one and rescoring rebuilds the sums, so the
+   // live counts can fall below the thresholds a Mastered skill once met
+@@ -253,6 +293,7 @@ export const masteredEvidenceSnapshot = (entry = {}) => {
+   const estimate = effectiveWeight > 0 ? Math.round((num(sums.weightedScoreSum) / effectiveWeight) * 100) : null;
+   const status = classifyMasteryStatus({
+     estimate, eligibleEvents: num(sums.eligibleEvents), effectiveWeight, independentSuccesses: num(sums.independentSuccesses), dokRepresented,
++    rightByDok: sums.rightByDok, harderRight: sums.harderRight,
+   });
+   return status === 'Mastered'
+     ? snapshotOf({ eligibleEvents: num(sums.eligibleEvents), independentSuccesses: num(sums.independentSuccesses), effectiveWeight, weightedScoreSum: num(sums.weightedScoreSum) }, dokRepresented, entry?.updatedAt)
+diff --git a/scripts/lib/pathChoiceMasteryRemoval.mjs b/scripts/lib/pathChoiceMasteryRemoval.mjs
+index 17803a01fdb35bc9d9577b0b8cf33f6d57fe935a..67e671bfe55326091d9e1ff07989fe2969a5329a 100644
+--- a/scripts/lib/pathChoiceMasteryRemoval.mjs
++++ b/scripts/lib/pathChoiceMasteryRemoval.mjs
+@@ -44,7 +44,8 @@
+  * already in `voidedEvidence` is skipped, so a second run writes nothing.
+  */
+ import { classifyMasteryStatus } from '../../functions/shared/masteryRule.mjs';
+-import { masteredEvidenceSnapshot, masteryEventFacts } from '../../functions/shared/masteryScoring.mjs';
++import { masteredNeedsHarderRightOn, recordRightByDokOn } from '../../functions/shared/learningDesignSwitches.mjs';
++import { harderRightAfter, harderRightMarkOf, masteredEvidenceSnapshot, masteryEventFacts, rightByDokAfter } from '../../functions/shared/masteryScoring.mjs';
+ 
+ export const PATH_CHOICE_VOID_REASON = 'path-choice-id-before-hotfix-456';
+ export const VOIDED_EVIDENCE_FIELD = 'voidedEvidence';
+@@ -97,13 +98,18 @@ const entryWithout = (prior, { questionIds, dokRepresented, familiesRepresented,
+   // Floating-point subtraction can leave -1e-17; nothing here is negative.
+   Object.keys(sums).forEach((key) => { sums[key] = Math.max(0, Math.round(sums[key] * 1e9) / 1e9); });
+   const estimate = sums.effectiveWeight > 0 ? Math.round((sums.weightedScoreSum / sums.effectiveWeight) * 100) : null;
+-  const status = classifyMasteryStatus({
++  const ruleFacts = {
+     estimate,
+     eligibleEvents: sums.eligibleEvents,
+     effectiveWeight: sums.effectiveWeight,
+     independentSuccesses: sums.independentSuccesses,
+     dokRepresented,
+-  });
++  };
++  // The trigger's scorer does the same, behind the same two switches.
++  if (recordRightByDokOn()) sums.rightByDok = ruleFacts.rightByDok = rightByDokAfter(prior, { removed: questionIds.map((id) => prior.questions?.[id]) });
++  if (masteredNeedsHarderRightOn()) ruleFacts.harderRight = harderRightMarkOf(prior);
++  const status = classifyMasteryStatus(ruleFacts);
++  if (masteredNeedsHarderRightOn()) sums.harderRight = harderRightAfter(status, ruleFacts.harderRight);
+   const entry = {
+     ...prior,
+     teksCode: code,
+diff --git a/tests/integration/masteredNeedsHarderRight.test.mjs b/tests/integration/masteredNeedsHarderRight.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..17173acfbb19b943d88614880df0c13bc5b4a43b
+--- /dev/null
++++ b/tests/integration/masteredNeedsHarderRight.test.mjs
+@@ -0,0 +1,126 @@
++/*
++ * MASTERED NEEDS A HARDER QUESTION RIGHT, THROUGH THE REAL TRIGGER.
++ *
++ *   firebase emulators:exec --only firestore --project mathmaster-harder-right \
++ *     --config tests/browser/emulator/firebase.json \
++ *     "node --import ./tests/integration/support/emulatorTransactions.mjs --test tests/integration/masteredNeedsHarderRight.test.mjs"
++ * (`npm run test:challenge-finish` globs this folder and runs it too.)
++ *
++ * Each answer is a real evidence event in Firestore, delivered once to the real
++ * updateMyMathPathMasteryFromEvidence. Read back: the stored mastery profile
++ * and the weekly history. The rule itself, over a large table, is
++ * tests/platform/masteredNeedsHarderRight.test.mjs.
++ */
++import test, { after, afterEach } from 'node:test';
++import assert from 'node:assert/strict';
++
++const { db, fns } = await import('./canonicalPersistenceHarness.mjs');
++const { SKILL, answer } = await import('../platform/fixtures/masteryAnswerSequences.mjs');
++const { buildChallengeEvidenceEvents } = await import('../../functions/shared/liveChallengeEvidence.mjs');
++
++const PREFIX = 'harderright';
++const used = new Set();
++const set = (record, rule) => {
++  globalThis.__RECORD_RIGHT_BY_DOK__ = record;
++  globalThis.__MASTERED_NEEDS_HARDER_RIGHT__ = rule;
++};
++afterEach(() => {
++  delete globalThis.__RECORD_RIGHT_BY_DOK__;
++  delete globalThis.__MASTERED_NEEDS_HARDER_RIGHT__;
++});
++after(async () => {
++  for (const id of used) {
++    // eslint-disable-next-line no-await-in-loop
++    await db.recursiveDelete(db.collection('grades').doc(id));
++    // eslint-disable-next-line no-await-in-loop
++    await Promise.all(['studentMasteryProfiles', 'studentMasteryHistory'].map((name) => db.collection(name).doc(id).delete()));
++    // eslint-disable-next-line no-await-in-loop
++    const applied = await db.collection('masteryEvidenceApplications').where('studentId', '==', id).get();
++    // eslint-disable-next-line no-await-in-loop
++    await Promise.all(applied.docs.map((entry) => entry.ref.delete()));
++  }
++});
++
++const student = (name) => {
++  const studentId = `${PREFIX}-${name}`;
++  used.add(studentId);
++  let index = 0;
++  const deliver = async (event) => {
++    const ref = db.collection('grades').doc(studentId).collection('evidenceEvents').doc(event.eventKey);
++    await ref.set({ ...event, studentId, classId: `${PREFIX}-class` });
++    await fns.updateMyMathPathMasteryFromEvidence.run({ params: { studentId, eventId: ref.id }, data: await ref.get() });
++    const [profile, history] = await Promise.all(['studentMasteryProfiles', 'studentMasteryHistory'].map((name) => db.collection(name).doc(studentId).get()));
++    const entry = profile.data().profiles[SKILL];
++    const weeks = history.data().weeks;
++    const week = weeks[Object.keys(weeks).sort().at(-1)].skills[SKILL];
++    assert.equal(week[1] === 4, entry.mastery.status === 'Mastered', 'the weekly history agrees with the profile');
++    return entry;
++  };
++  return {
++    studentId,
++    answers: async (list) => {
++      let entry;
++      const said = [];
++      for (const options of list) {
++        // eslint-disable-next-line no-await-in-loop
++        entry = await deliver(answer(index, options));
++        index += 1;
++        said.push(`${entry.mastery.estimate} ${entry.mastery.status}`);
++      }
++      return { entry, said };
++    },
++    // The event the finished game writes, from its own builder.
++    liveChallengeWrong: async () => {
++      const [event] = buildChallengeEvidenceEvents({
++        roomId: `${studentId}-room`, roundStandards: { 0: `texas:${SKILL}` },
++        players: [{ studentId, joined: true, answeredRounds: [0], missedRounds: [0] }],
++        occurredAt: answer(index).occurredAt,
++      });
++      const entry = await deliver(event);
++      return `${entry.mastery.estimate} ${entry.mastery.status}`;
++    },
++  };
++};
++
++const SIX = Array.from({ length: 6 }, () => ({}));
++const WRONG_DOK3 = { dok: 3, right: false };
++
++test('six right at DOK 2 then one WRONG at DOK 3: as shipped Mastered with nothing new stored; recording only, the same; the rule on, Secure', async () => {
++  const shipped = await student('shipped').answers([...SIX, WRONG_DOK3]);
++  assert.deepEqual(shipped.said.slice(-2), ['100 Secure', '86 Mastered']);
++  assert.equal('rightByDok' in shipped.entry.accumulator || 'harderRight' in shipped.entry.accumulator, false);
++
++  set(true, false);
++  const recording = await student('recording').answers([...SIX, WRONG_DOK3]);
++  assert.deepEqual(recording.said, shipped.said);
++  assert.deepEqual(recording.entry.accumulator.rightByDok, { 2: 6 });
++
++  set(true, true);
++  const ruled = student('ruled');
++  const first = await ruled.answers([...SIX, WRONG_DOK3]);
++  assert.deepEqual(first.said.slice(-2), ['100 Secure', '86 Secure']);
++  const then = await ruled.answers([{ dok: 3 }]);
++  assert.deepEqual(then.said, ['88 Mastered']);
++  assert.deepEqual(then.entry.accumulator.rightByDok, { 2: 6, 3: 1 });
++});
++
++test('INTENDED: right at DOK 3, right, right, then a wrong Live Challenge answer is Mastered with the rule on', async () => {
++  set(true, true);
++  const one = student('live');
++  await one.answers([{ role: 'test', dok: 3 }, { role: 'test' }, { role: 'test' }]);
++  assert.equal(await one.liveChallengeWrong(), '86 Mastered');
++});
++
++test('Mastered before the rule: the honest student keeps it on a right answer; the wrong-DOK-3 label survives until it slips, then needs a DOK-3 right', async () => {
++  const honest = student('honest');
++  assert.equal((await honest.answers([{ dok: 3 }, ...SIX, { right: false }])).said.at(-1), '88 Mastered');
++  const label = student('label');
++  assert.equal((await label.answers([...SIX, WRONG_DOK3])).said.at(-1), '86 Mastered');
++
++  set(true, true);
++  assert.deepEqual((await honest.answers([{}])).said, ['89 Mastered']);
++  assert.deepEqual((await label.answers([{}, { right: false }])).said, ['88 Mastered', '78 Secure']);
++  const back = await label.answers(Array.from({ length: 5 }, () => ({})));
++  assert.equal(back.said.at(-1), '86 Secure');
++  assert.deepEqual((await label.answers([{ dok: 3 }])).said, ['87 Mastered']);
++});
+diff --git a/tests/platform/fixtures/masteryAnswerSequences.mjs b/tests/platform/fixtures/masteryAnswerSequences.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..2843f018c2b4d9e5935de6caee5d8a0851b4711a
+--- /dev/null
++++ b/tests/platform/fixtures/masteryAnswerSequences.mjs
+@@ -0,0 +1,106 @@
++/*
++ * A LARGE TABLE OF ANSWER SEQUENCES, and what the real scorer and the real
++ * readers say after every answer (tests/platform/masteredNeedsHarderRight.test.mjs).
++ *
++ * `load(path)` imports one repository module, so the same table can be run
++ * against another checkout: that is how the digest the test pins was made
++ * (main 7410a50b033d, before the switches existed).
++ */
++import { createHash } from 'node:crypto';
++
++export const SKILL = 'A.5A';
++const START = Date.UTC(2026, 9, 1);
++const HOUR = 60 * 60 * 1000;
++
++/** One evidence event, as the trigger receives it. `q` names the question, so two events on one q are two attempts. */
++export const answer = (index, { q = `q${index}`, role = 'practice', right = true, score = right ? 1 : 0, dok = 2, n = 1, at = index, help = false, modified = false } = {}) => ({
++  eventKey: `event-${index}`,
++  occurredAt: START + at * HOUR,
++  masteryEvidenceKeys: [`texas:${SKILL}`],
++  questionSnapshot: { questionInstanceId: q, dok, familyId: `family-${dok}` },
++  source: { kind: 'path', activityRole: role },
++  performance: { score, isCorrect: right, attemptNumber: n },
++  supportUsage: { ...(help ? { hintUsed: true } : {}), ...(modified ? { modified: true } : {}) },
++});
++
++// A fixed generator (mulberry32): the same table on every machine.
++const random = (seed) => () => {
++  seed = (seed + 0x6D2B79F5) | 0;
++  let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
++  t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
++  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
++};
++const ROLES = ['practice', 'practice', 'practice', 'warmup', 'classwork', 'dol', 'quiz', 'test', 'retention', 'liveChallenge'];
++
++export const answerSequences = (count = 4000) => {
++  const next = random(20261222);
++  const pick = (list) => list[Math.floor(next() * list.length)];
++  return Array.from({ length: count }, () => {
++    const able = pick([0.5, 0.8, 0.9, 0.95, 1]);
++    // Some students never get a DOK-3 question right: the case the rule is about.
++    const ableAtDok3 = pick([0, 0, 0.5, able]);
++    const asked = [];
++    return Array.from({ length: 2 + Math.floor(next() * 12) }, (_, index) => {
++      // One in six is another attempt at an earlier question; some of those arrive late, or restart at attempt 1.
++      const again = asked.length && next() < 1 / 6 ? pick(asked) : null;
++      const role = again?.role || pick(ROLES);
++      const item = again || { q: `q${index}`, role, dok: role === 'liveChallenge' ? null : pick([1, 2, 2, 2, 2, 2, 2, 3, 4]), n: 0 };
++      const right = next() < (item.dok >= 3 ? ableAtDok3 : able);
++      item.n += 1;
++      if (!again) asked.push(item);
++      return answer(index, {
++        q: item.q, role, dok: item.dok, right,
++        score: right ? 1 : pick([0, 0, 0.5]),
++        n: again && next() < 0.2 ? 1 : item.n,
++        at: again && next() < 0.2 ? index - 3 : index,
++        help: next() < 0.15,
++        modified: next() < 0.05,
++      });
++    });
++  });
++};
++
++/** The scorer and every shared reader, from one checkout. */
++export const loadReaders = async (load) => {
++  const [scoring, rule, history, goals, growth, retention, unified, adapter, mathPath] = await Promise.all([
++    'functions/shared/masteryScoring.mjs', 'functions/shared/masteryRule.mjs', 'functions/shared/masteryHistory.mjs',
++    'functions/shared/studentGoals.mjs', 'functions/shared/growthRewardRules.mjs', 'functions/shared/pathRetentionCheck.mjs',
++    'src/platform/mastery/unifiedMastery.js', 'src/platform/path/topicBrowser.js', 'functions/lib/mathPath.js',
++  ].map(load));
++  return { scoring, rule, history, goals, growth, retention, unified, topic: adapter, helpers: mathPath.default || mathPath };
++};
++
++/** What the student, the teacher and the server read from one stored entry. */
++export const screensOf = (readers, entry) => {
++  const { rule, history, goals, growth, retention, unified, topic } = readers;
++  const profiles = unified.buildUnifiedMasteryProfiles({ serverProfiles: { [SKILL]: entry } });
++  const shown = profiles[SKILL];
++  return {
++    shown: { ...shown.mastery, breadth: shown.signals.breadth },
++    path: unified.toPathSkillMastery(shown),
++    topic: topic.masteryStatusForProfile(shown),
++    checklist: rule.masteryChecklist(shown),
++    history: history.masteryHistorySnapshot({ [SKILL]: entry }),
++    goal: [goals.skillStatus(entry), goals.masteredReachable(entry)],
++    paid: growth.payableMasteredSkills({ profiles: { [SKILL]: entry } }),
++    reached: growth.reachedMasteredEvidence(SKILL, entry),
++    retentionDue: retention.retentionCheckIsDue({ profile: entry, now: START + 90 * 24 * HOUR }),
++  };
++};
++
++/** Scores one sequence through the real scorer: the stored entry after each answer. */
++export const scoreSequence = (readers, events, start = undefined) => {
++  let entry = start;
++  return events.map((evidence) => {
++    entry = readers.scoring.applyMasteryEvent(entry, readers.scoring.masteryEventFacts(evidence, readers.helpers), SKILL, { now: evidence.occurredAt }).entry;
++    return entry;
++  });
++};
++
++export const digestOf = (readers, sequences) => {
++  const hash = createHash('sha256');
++  sequences.forEach((events) => scoreSequence(readers, events).forEach((entry) => {
++    hash.update(JSON.stringify([entry, screensOf(readers, entry)]));
++  }));
++  return hash.digest('hex');
++};
+diff --git a/tests/platform/masteredNeedsHarderRight.test.mjs b/tests/platform/masteredNeedsHarderRight.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..16382d0892c55e1557b4699fa4abfbad9e0b4ea8
+--- /dev/null
++++ b/tests/platform/masteredNeedsHarderRight.test.mjs
+@@ -0,0 +1,259 @@
++/*
++ * MASTERED NEEDS A HARDER QUESTION RIGHT (the owner, 2026-12-22), behind two
++ * switches that ship OFF (functions/shared/learningDesignSwitches.mjs).
++ *
++ * Off, and with only the recording on, everything a student, a teacher or the
++ * server reads is what main 7410a50b033d gave, over a large table of answer
++ * sequences through the real scorer. On, Mastered also needs a DOK-3 question
++ * right; a skill already Mastered is kept until it slips.
++ * The same through the real trigger: tests/integration/masteredNeedsHarderRight.test.mjs.
++ */
++import test, { afterEach } from 'node:test';
++import assert from 'node:assert/strict';
++
++import {
++  CALCULATOR_TECHNIQUES, MASTERED_NEEDS_HARDER_RIGHT, RECORD_RIGHT_BY_DOK, masteredNeedsHarderRightOn, recordRightByDokOn,
++} from '../../functions/shared/learningDesignSwitches.mjs';
++import { SKILL, answer, answerSequences, digestOf, loadReaders, scoreSequence, screensOf } from './fixtures/masteryAnswerSequences.mjs';
++import { planStudentChoiceMissRemoval } from '../../scripts/lib/pathChoiceMasteryRemoval.mjs';
++
++// digestOf over answerSequences() on main 7410a50b033d. A deliberate change to scoring moves it: make it again on
++// the main that change is based on, and say so. Never re-pin it to make this branch's own switches pass.
++const DIGEST_ON_MAIN = '8e66709d5e5a29fcdd173cd93181a31cb1487755b1137f6ea1d5a9a97498e852';
++
++const readers = await loadReaders((path) => import(`../../${path}`));
++const sequences = answerSequences();
++
++const set = ({ record, rule }) => {
++  globalThis.__RECORD_RIGHT_BY_DOK__ = record;
++  globalThis.__MASTERED_NEEDS_HARDER_RIGHT__ = rule;
++};
++const OFF = { record: false, rule: false };
++const RECORD = { record: true, rule: false };
++const ON = { record: true, rule: true };
++afterEach(() => {
++  delete globalThis.__RECORD_RIGHT_BY_DOK__;
++  delete globalThis.__MASTERED_NEEDS_HARDER_RIGHT__;
++});
++
++const levels = (entries) => entries.map((entry) => `${entry.mastery.estimate} ${entry.mastery.status}`);
++const right = (count, options = {}) => Array.from({ length: count }, () => options);
++const events = (list, from = 0) => list.map((options, index) => answer(from + index, options));
++const WRONG_DOK3 = { dok: 3, right: false };
++const LIVE_WRONG = { role: 'liveChallenge', dok: null, right: false };
++const SIX_THEN_WRONG_DOK3 = [...right(6), WRONG_DOK3];
++const HONEST = [{ dok: 3 }, ...right(6), { right: false }];
++
++/** An entry without what the recording adds. */
++const withoutRecording = (entry) => {
++  const { rightByDok, ...accumulator } = entry.accumulator;
++  const questions = Object.fromEntries(Object.entries(entry.questions).map(([id, { d, ...row }]) => [id, row]));
++  return { ...entry, accumulator, questions };
++};
++
++test('both switches ship OFF, the build reads the same constants, and the rule does nothing without the recording', async () => {
++  assert.equal(RECORD_RIGHT_BY_DOK, false);
++  assert.equal(MASTERED_NEEDS_HARDER_RIGHT, false);
++  assert.equal(recordRightByDokOn(), false);
++  assert.equal(masteredNeedsHarderRightOn(), false);
++  const { default: config } = await import('../../vite.config.js');
++  const { define } = await config({ command: 'build', mode: 'production' });
++  assert.equal(define['globalThis.__RECORD_RIGHT_BY_DOK__'], JSON.stringify(RECORD_RIGHT_BY_DOK));
++  assert.equal(define['globalThis.__MASTERED_NEEDS_HARDER_RIGHT__'], JSON.stringify(MASTERED_NEEDS_HARDER_RIGHT));
++  assert.equal(define['globalThis.__CALCULATOR_TECHNIQUES__'], JSON.stringify(CALCULATOR_TECHNIQUES));
++
++  set({ record: false, rule: true });
++  assert.equal(masteredNeedsHarderRightOn(), false);
++  assert.equal(digestOf(readers, sequences), DIGEST_ON_MAIN, 'the rule switch alone changes nothing');
++});
++
++test('OFF: every stored entry and every screen is byte for byte what main gives', () => {
++  assert.ok(sequences.flat().length > 25_000);
++  assert.equal(digestOf(readers, sequences), DIGEST_ON_MAIN);
++});
++
++test('RECORD ONLY: the entry gains the count of right answers by DOK and nothing else, and no screen changes', () => {
++  let counted = 0;
++  sequences.forEach((sequence) => {
++    set(OFF);
++    const before = scoreSequence(readers, sequence).map((entry) => [entry, screensOf(readers, entry)]);
++    set(RECORD);
++    scoreSequence(readers, sequence).forEach((entry, index) => {
++      assert.equal(JSON.stringify(withoutRecording(entry)), JSON.stringify(before[index][0]));
++      assert.equal(JSON.stringify(screensOf(readers, entry)), JSON.stringify(before[index][1]));
++      assert.equal(entry.accumulator.harderRight, undefined, 'no mark while the rule is off');
++      if (Object.keys(entry.accumulator.rightByDok).length) counted += 1;
++    });
++  });
++  assert.ok(counted > 20_000, `right answers were counted (${counted})`);
++});
++
++test('the count is the questions whose final attempt is right, by level', () => {
++  set(RECORD);
++  sequences.forEach((sequence) => {
++    const [entry] = scoreSequence(readers, sequence).slice(-1);
++    // Worked out from the events alone: the final attempt is the higher number, or a lower one later in time.
++    const final = new Map();
++    sequence.forEach((event) => {
++      const q = event.questionSnapshot.questionInstanceId;
++      const held = final.get(q);
++      const n = event.performance.attemptNumber;
++      const wins = !held || n > held.performance.attemptNumber
++        || (n === held.performance.attemptNumber ? event.occurredAt >= held.occurredAt : event.occurredAt > held.occurredAt);
++      if (wins) final.set(q, event);
++    });
++    const expected = {};
++    final.forEach(({ questionSnapshot: { dok }, performance }) => {
++      if (performance.isCorrect && dok) expected[dok] = (expected[dok] || 0) + 1;
++    });
++    assert.deepEqual(entry.accumulator.rightByDok, expected);
++  });
++});
++
++test('ON, over the whole table: Mastered exactly when main says Mastered AND a DOK-3 question is right; every other level and every number is unchanged', () => {
++  let withheld = 0;
++  let mastered = 0;
++  sequences.forEach((sequence) => {
++    set(OFF);
++    const before = scoreSequence(readers, sequence);
++    set(ON);
++    scoreSequence(readers, sequence).forEach((entry, index) => {
++      const was = before[index].mastery;
++      const hasRight = Object.entries(entry.accumulator.rightByDok).some(([dok, count]) => Number(dok) >= 3 && count > 0);
++      const expected = was.status === 'Mastered' && !hasRight ? 'Secure' : was.status;
++      assert.deepEqual(entry.mastery, { ...was, status: expected });
++      const screens = screensOf(readers, entry);
++      assert.equal(screens.shown.status, expected, 'the wheel');
++      assert.equal(Boolean(screens.path?.mastered), expected === 'Mastered', 'the Path map');
++      assert.equal(screens.topic, expected, 'the topic browser');
++      assert.equal(screens.checklist.status, expected, 'the skill card');
++      assert.equal(screens.checklist.items.every((item) => item.met), expected === 'Mastered', 'the ticks agree with the level');
++      assert.equal(screens.history[SKILL][1] === 4, expected === 'Mastered', 'the weekly history');
++      assert.equal(screens.goal[0], expected, 'goals');
++      assert.equal(screens.paid.length === 1, expected === 'Mastered', 'Class Points');
++      if (expected !== 'Mastered') assert.equal(screens.retentionDue, false, 'no 14, 30 or 60 day check');
++      if (was.status !== expected) withheld += 1;
++      if (expected === 'Mastered') mastered += 1;
++    });
++  });
++  assert.ok(withheld > 200 && mastered > 2000, `both happen in the table (${withheld} withheld, ${mastered} Mastered)`);
++});
++
++test('six right at DOK 2, then ONE WRONG at DOK 3: Mastered today, Secure with the rule on, Mastered once a DOK-3 question is right', () => {
++  assert.equal(levels(scoreSequence(readers, events(SIX_THEN_WRONG_DOK3))).at(-1), '86 Mastered');
++  set(ON);
++  const entries = scoreSequence(readers, events([...SIX_THEN_WRONG_DOK3, { dok: 3 }]));
++  assert.deepEqual(levels(entries).slice(-3), ['100 Secure', '86 Secure', '88 Mastered']);
++  assert.equal(entries.at(-2).masteredEvidence, undefined, 'nothing for a reward to pay on');
++  assert.ok(entries.at(-1).masteredEvidence);
++});
++
++test('INTENDED: right at DOK 3, right, right, then a wrong Live Challenge answer is Mastered with the rule on too', () => {
++  // The owner ruled on the harder question only. This student got it right; the fourth question need only be answered.
++  const list = events([{ role: 'test', dok: 3 }, ...right(2, { role: 'test' }), LIVE_WRONG]);
++  const today = levels(scoreSequence(readers, list));
++  assert.equal(today.at(-1), '86 Mastered');
++  set(ON);
++  assert.deepEqual(levels(scoreSequence(readers, list)), today);
++});
++
++test('wrong then right at DOK 3 counts, right with a hint counts, and a right answer replaced by a wrong final attempt does not', () => {
++  set(ON);
++  const status = (list) => scoreSequence(readers, events(list)).at(-1).mastery.status;
++  assert.equal(status([...right(6), { q: 'hard', dok: 3, right: false }, { q: 'hard', dok: 3, n: 2 }]), 'Mastered');
++  assert.equal(status([...right(6), { dok: 3, help: true }]), 'Mastered');
++  assert.equal(status([...right(7), { q: 'hard', dok: 3 }, { q: 'hard', dok: 3, right: false, n: 2 }]), 'Secure');
++  assert.equal(status([...right(6), { dok: 3, modified: true }]), 'Mastered', 'a changed question counts as it does today');
++});
++
++for (const [when, earlier] of [['nothing recorded', OFF], ['the recording on first', RECORD]]) {
++  test(`a skill already Mastered when the rule comes on is kept until it slips (${when})`, () => {
++    const start = (list) => { set(earlier); return scoreSequence(readers, events(list)).at(-1); };
++    const honest = start(HONEST);
++    const byWrong = start(SIX_THEN_WRONG_DOK3);
++    assert.deepEqual(levels([honest, byWrong]), ['88 Mastered', '86 Mastered']);
++
++    set(ON);
++    // Untouched since the switch: read as Mastered everywhere.
++    [honest, byWrong].forEach((entry) => {
++      const screens = screensOf(readers, entry);
++      assert.equal(screens.shown.status, 'Mastered');
++      assert.equal(screens.checklist.remaining, 0);
++    });
++    // The honest student is not lowered by getting the next one right.
++    assert.equal(levels(scoreSequence(readers, events([{}], 20), honest)).at(-1), '89 Mastered');
++    // The label earned by a wrong DOK-3 answer survives a right answer too; only a slip (or a rescoring) removes it...
++    const later = scoreSequence(readers, events([{}, { right: false }, { right: false }, ...right(12)], 20), byWrong);
++    assert.deepEqual(levels(later).slice(0, 3), ['88 Mastered', '78 Secure', '70 Secure']);
++    assert.equal(later[0].accumulator.harderRight, 'kept');
++    // ...and after that the new rule applies in full: back over 85%, and still Secure without a DOK-3 right.
++    assert.equal(levels(later).at(-1), '86 Secure');
++    assert.equal(levels(scoreSequence(readers, events([{ dok: 3 }], 50), later.at(-1))).at(-1), '87 Mastered');
++  });
++}
++
++test('a skill not yet Mastered needs a DOK-3 right RECORDED: one from before the recording does not count, one recorded before the rule does', () => {
++  const list = [{ dok: 3 }, ...right(2)];
++  set(OFF);
++  const unrecorded = scoreSequence(readers, events(list)).at(-1);
++  set(RECORD);
++  const recorded = scoreSequence(readers, events(list)).at(-1);
++  set(ON);
++  const next = (entry) => levels(scoreSequence(readers, events([{}], 20), entry)).at(-1);
++  assert.equal(next(unrecorded), '100 Secure');
++  assert.equal(next(recorded), '100 Mastered');
++});
++
++test('turning the switches off puts today\'s levels back at once, and on again counts from the rows', () => {
++  set(ON);
++  const withheld = scoreSequence(readers, events(SIX_THEN_WRONG_DOK3)).at(-1);
++  const hard = scoreSequence(readers, events([...right(2), { dok: 3 }])).at(-1);
++  set(OFF);
++  assert.equal(screensOf(readers, withheld).shown.status, 'Mastered');
++  const next = scoreSequence(readers, events([{ right: false }], 20), hard).at(-1);
++  assert.deepEqual([next.accumulator.rightByDok, next.accumulator.harderRight], [undefined, undefined]);
++  set(ON);
++  // Another attempt at the same right DOK-3 question must not take away the count it already holds.
++  const again = scoreSequence(readers, events([{ q: 'q2', dok: 3, n: 2 }], 30), next).at(-1);
++  assert.deepEqual(again.accumulator.rightByDok, { 2: 2, 3: 1 });
++});
++
++test('the student\'s checklist: the new words only with the rule on, ticked by a right answer and never called wrong', () => {
++  const line = (entry) => { const { label, met, progress } = screensOf(readers, entry).checklist.items.find((item) => item.key === 'dok3'); return [label, met, progress]; };
++  const list = [{}, {}, WRONG_DOK3];
++  assert.deepEqual(line(scoreSequence(readers, events(list)).at(-1)), ['Work a harder, multi-step question (DOK 3)', true, 'Hardest so far: DOK 3']);
++  set(ON);
++  const label = 'Get a harder, multi-step question right (DOK 3)';
++  assert.deepEqual(line(scoreSequence(readers, events(list)).at(-1)), [label, false, 'Not yet']);
++  assert.deepEqual(line(scoreSequence(readers, events([{}, {}, { dok: 3 }])).at(-1)), [label, true, 'Done']);
++});
++
++test('the operator tools do not hand Mastered back: the kept-evidence snapshot, the rescoring and the answer removal', () => {
++  set(ON);
++  const list = events(SIX_THEN_WRONG_DOK3);
++  const { masteredEvidenceSnapshot, rescoreProfilesFromEvidence } = readers.scoring;
++  const withheld = scoreSequence(readers, list).at(-1);
++  assert.equal(masteredEvidenceSnapshot(withheld), null);
++  // A rescoring applies the rule to the whole history, so it does remove a label a wrong DOK-3 answer earned.
++  const rescored = rescoreProfilesFromEvidence(list.map((evidence) => ({ id: evidence.eventKey, evidence })), readers.helpers, { now: 1 });
++  assert.equal(rescored[SKILL].mastery.status, 'Secure');
++
++  // Taking one wrong DOK-2 answer out of a withheld record leaves it withheld; out of a kept one, kept.
++  const list2 = events([...SIX_THEN_WRONG_DOK3, ...right(6), { right: false }]);
++  const last = list2.at(-1).eventKey;
++  const removeLast = (entry) => planStudentChoiceMissRemoval({
++    studentId: 's', stored: { profiles: { [SKILL]: entry } }, helpers: readers.helpers, now: 1,
++    events: list2.map((evidence) => ({ id: evidence.eventKey, evidence })),
++    listed: [{ eventId: last, eventKey: last, applied: true }],
++  }).document.profiles[SKILL];
++  const start = scoreSequence(readers, list2).at(-1);
++  assert.equal(start.mastery.status, 'Secure');
++  const after = removeLast(start);
++  assert.deepEqual([after.mastery.status, after.accumulator.harderRight, after.accumulator.rightByDok], ['Secure', 'required', { 2: 12 }]);
++  set(OFF);
++  const old = scoreSequence(readers, list2).at(-1);
++  assert.equal(old.mastery.status, 'Mastered');
++  set(ON);
++  const kept = removeLast(old);
++  assert.deepEqual([kept.mastery.status, kept.accumulator.harderRight], ['Mastered', 'kept']);
++});
+diff --git a/vite.config.js b/vite.config.js
+index 16c5e9072d08999ea84a888eb1c00a0ac6609089..2d0570fed216fbb82163d876722c709ae0d185d0 100644
+--- a/vite.config.js
++++ b/vite.config.js
+@@ -10,6 +10,7 @@ import { BROWSER_CARRIES_DISTRICT, QUERIES_ASK_BY_DISTRICT } from './src/platfor
+ import { COURSE_CALCULATOR_RULE } from './src/platform/policies/courseCalculatorSwitch.js'
+ import { NEW_STUDENT_VIEW } from './src/platform/student/newStudentViewSwitch.js'
+ import { CALCULATOR_TECHNIQUES } from './functions/shared/learningDesignSwitches.mjs'
++import { MASTERED_NEEDS_HARDER_RIGHT, RECORD_RIGHT_BY_DOK } from './functions/shared/learningDesignSwitches.mjs'
+ 
+ /*
+  * A BUILD MUST BE ABLE TO NAME ITSELF.
+@@ -65,6 +66,9 @@ export default defineConfig(() => {
+       'globalThis.__MOVING_EXPLANATIONS__': JSON.stringify(MOVING_EXPLANATIONS),
+       // Classwork's fill-in-the-word notes (the same module), OFF as shipped: folded out.
+       'globalThis.__CLASSWORK_NOTES__': JSON.stringify(CLASSWORK_NOTES),
++      // Mastered needs a harder question right (the same module), both OFF as shipped.
++      'globalThis.__RECORD_RIGHT_BY_DOK__': JSON.stringify(RECORD_RIGHT_BY_DOK),
++      'globalThis.__MASTERED_NEEDS_HARDER_RIGHT__': JSON.stringify(MASTERED_NEEDS_HARDER_RIGHT),
+     },
+     build: {
+       // dist/.vite/manifest.json: what each chunk loads, for the student
