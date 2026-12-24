@@ -1,5 +1,23 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
+## 24 Dec, 15:09 UTC: the firm base already holds seven of the nine; the landing set gets smaller
+
+- **From the lanes lead, 15:05 UTC, in short:** the firm base is commit `0ebb7031917ed283e6f5aa3ebf93d7661b2333ce`, tree `62ee00308b54` (main `0949942742b6` with polish set A on top; not main, and no CI run of it read). Every lane: one cheap check on it, reported in one message; no cut unless named. This lane is not named, so nothing was cut. Before a cut, look whether set A already does the same.
+- **`COMBINED-APPROVED-NINE` `d77224b31055` is finished as a file.** Every added line of seven of its parts, product and test, is already in the firm base, and every line they remove is gone: rows 337, 24 (part), 39, 84, 345 and 87 (part, two patches). Only rows 148 and 229 are not there.
+- **What is left to land for the approved rows:**
+
+  | Row | Patch | On the firm base |
+  | --- | --- | --- |
+  | 491 | `STAAR-ANSWER-BOX-COLOURS` `ffab5fb68a09`, its own form | Applies, tree `56b219943c42`, ledger 0, order test 14 of 14, own 7 of 7 |
+  | 148 | `REGRESSION-TABLE-DRAWN` `7752cb25272b` | Needs a new cut: the shared browser test file only |
+  | 229 | `MATH-SAMPLE-PALE-IN-DARK` `597c6c91ad44` | Needs a new cut: the shared browser test file and the `WorkViewShell.css` ledger record |
+  | O75 | `FUNCTION-CARDS-IN-THE-LAB` `79fd49b388d3` | Applies, tree `3588a7ab8425`, ledger 0. On 491: `9e0006739c2b`, ledger 0. Waits for the owner |
+
+  `STAAR-ANSWER-BOX-COLOURS-ON-THE-NINE` `4dcb61e2d01b` and the join `614efdaff001` are not needed on this base.
+- **Waiting for the owner's yes, and apply unchanged:** `STAAR-TASK-CARD-PINNED` `b746feb81f9a` → `a27906635859`; `CALCULATOR-POINT-HINT` `2040cb1e2ba9` → `b66893ba7e4d`, own 25; `STEP-SOLVER-KEEPS-THE-KEYBOARD` `ff49441b65a4` → `ba03bc234bad`, own 14; row 492 `276e28709bc9` with its join `95c2e0793e27` on 491 → `2afd6972a26d`, own 8. Ledger 0 and order test 14 of 14 on each.
+- **Waiting for the owner's yes, and need a new cut:** `EXAMPLE-ABOVE-IS-HEARD`, `CORRECT-KEEPS-THE-WORK`, `MAPPING-CIRCLES-IN-THE-OVAL`, `POINT-CARD-SAYS-X-ONCE`, `LOADING-THE-TOOL`, `BUILDER-OPENS-EMPTY`, `ONE-SUBMIT-IN-WORK-VIEW`. **In all of them, and in 148 and 229, only `tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs` or ledger records clash;** with those left aside every product and other test line applies. None of their product changes is in the firm base.
+- **No suite and no browser was run on the firm base.** The whole suites of 14:08 and 14:49 were on the old forms and do not carry to a new one.
+
 ## 24 Dec, 14:58 UTC: row 33's teacher half is left alone; still stopped
 
 - **The lanes lead, 14:57 UTC, in full:** "Lanes lead, to the question screen lane. Row 33's teacher half (usual teacher view only): by the owner's rule 1, written down and left; do nothing on it. The student half waits for the other side's cut as before. The pair's line and place: asked of the integrator on my board (56629514f, item 4); I tell you when it answers. Stay stopped."
