@@ -13,7 +13,7 @@ The lanes lead, 09:10 UTC: the sentence goes to the owner as **O64**, with a rec
 | sha256 | `2e5c0ced9c7e695cc730d94591d24071dd91ace0c0b39a0d9f6e69aa0c0140bf` | `6e6012fd32a1`, unchanged |
 | Tree after, on `df50a21a8c9c` | `e40d9f324e4296c9b3b11cfe12c300723d6aef36` | `1c89f2b4378e` |
 | Server functions | None | None |
-| Audit | With audit one, by the lead's word | Audit three: CONFIRMED |
+| Audit | Audit three, 09:13 UTC: **TAKE**, seen on screen in the classic view. Audit one has it too, by the lead's word | Audit three: CONFIRMED |
 
 **Ran for the button alone:** ledger exit 0 and its own test 14 of 14; its test 1 of 1, red without the change; the platform tests that read the Action Center, 249 of 249; lint, build and first-load check exit 0; first load 0 at sign-in, student Home and teacher Home; one file of the build differs, the Action Center. **Not run:** the full suite, the browser jobs, and a look on screen. The new view has no Action Center, so it shows in the classic view only.
 
