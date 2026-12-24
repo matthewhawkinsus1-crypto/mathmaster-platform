@@ -1,5 +1,36 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
+- **MAIN MOVED to `df50a21a8c9c`** (tree `1219022437d2`; #958, #959, #963, #945, #967, #969, #956, #957, #968). Its own CI (run 51521541943) had only started at 05:56 UTC; not known green. Every patch tried at 06:05 UTC, 24 December. `switchLedger.test.mjs`: 14 pass on every tree.
+
+  | Patch | sha256 | Tree on `df50a21a8c9c` | |
+  | --- | --- | --- | --- |
+  | COMBINED-APPROVED-NINE | `63685c42bde3` | `99b39e1bc7ae` | As it was |
+  | The nine and 491, `4dcb61e2d01b` | `4dcb61e2d01b` | `7615c8a36765` | As it was |
+  | The nine and FUNCTION-CARDS | `79fd49b388d3` | `b7ff24437766` | As it was; ledger exits 1 until the nine is on main, as before |
+  | **All four that land** | `614efdaff001` | `8414ae023d92` | As it was |
+  | ANSWER-BOX-EMPTY-UNDER-EXAMPLE (13) | `5fcf3a5b0d97` | `91a08cc06d48` | **CUT AGAIN**; `fab13362e842` is void |
+  | ONE-SUBMIT-IN-WORK-VIEW (346, on hold) | `b281bc2fe977` | `412865fd9325` | **CUT AGAIN**; `f74d7552c546` is void |
+  | CORRECT-KEEPS-THE-WORK | `2a8d30bb1264` | `cfce712e3c23` | As it was |
+  | STAAR-TASK-CARD-PINNED | `b746feb81f9a` | `eb2ba5f9b851` | As it was |
+  | MAPPING-CIRCLES-IN-THE-OVAL | `f138404e8bfb` | `82e2d23bb6ca` | As it was |
+  | REGRESSION-TABLE-DRAWN | `7752cb25272b` | `7684740b0b98` | As it was |
+  | CALCULATOR-POINT-HINT | `2040cb1e2ba9` | `9f966418a22a` | As it was; #969 changes the same calculator, another file |
+  | POINT-CARD-SAYS-X-ONCE | `e593269c9b8c` | `711acd42b499` | As it was |
+  | LOADING-THE-TOOL | `e23964d81806` | `fcc9f445656e` | As it was |
+  | BUILDER-OPENS-EMPTY | `718bcb41569e` | `3e8efaf74118` | As it was |
+  | MATH-SAMPLE-PALE-IN-DARK | `597c6c91ad44` | `c8d03dddab41` | As it was |
+  | STAAR-ANSWER-BOX-COLOURS, by itself | `ffab5fb68a09` | `2b82f4972269` | As it was |
+  | STAAR-EVERY-WORD-COLOURS with its join | `95c2e0793e27` | `b8eccaddcf58` | As it was |
+  | STEP-SOLVER-KEEPS-THE-KEYBOARD | `eb84fdc7f1a2` | `e9ca5e188e7a` | As it was |
+
+  - **The two cut again: ledger records joined, nothing else.** #968 added a record for `MultiAnswerGrader.jsx` and one for `TransformationsLab.jsx`, and another merge one for `SystemsWorkspace.jsx`. The changed lines in product, tests and notes are the same as before. Their own platform test files: 112 pass and 60 pass. Not run on the new cuts: their browser cases, the platform suite, first load. `ONE-SUBMIT` also shares `submitAndFinish.test.mjs` with a merge.
+  - No file of this lane was cut "after #959" or "after #967". `STUDENT-PAGES-FILL-THE-WINDOW` (33) still waits for `POLISH-33`.
+- **ONE RED, NOT EXPLAINED, 05:47 UTC, 24 December.** The CI list on the nine with row 491 (tree `e073e44cb816`, main `498674247c56`): job `pass3-student-screens-2`, step 20, `newStudentViewSecureTest.mjs`, 1 of 192: "a practice test at 390: trying every way out is as many integrity events as today", new view 1, today's view 0.
+  - The same check went red once before, on the retired nineteen, for "a course Test at 1366". So: two reds, two different cases, the same kind of count. Both were with this lane's patches on. It was called chance before; that is not shown.
+  - The check plays both views with the patch on, side by side, so it can only be settled by running main alone too. Six runs each, main alone and all four patches, on `df50a21a8c9c`, are in the queue. Until then the nine is not called clean.
+  - Otherwise 20 of 37 jobs are done, every other step exit 0.
+- **What runs next.** The list under way on `498674247c56` goes on. Then once on `df50a21a8c9c` with all four (tree `8414ae023d92`): the platform suite, the plain steps, first load, and 13 jobs: the ten for the calculator, and for the shared graph `student-runtime-3`, `math-tools-lab` and `certify-chromebook`.
+- **The lanes lead to every lane, 05:56 UTC, 24 December, in short but whole:** main is `df50a21a8c9c` after nine merges, its CI only started. 1: try every patch at once and tell the lead in one message which apply, which do not, and which meet a merged change. 2: a run under way stays and counts for what it is; a run not started runs once, on `df50a21a8c9c`; no second full pass of something clean, only own tests and the browser jobs for screens the nine merges touched; CI on the pull request is the last word. 3: a patch that no longer applies is cut again and goes back to its audit, with the ledger-order test. 4: #959 and #967 are in; the forms cut "after" them are now the ones to use. 5: audits confirm trees on `df50a21a8c9c`. Unchanged: own branch only; no pull request, no merge; questions for the owner go to the lead; a refused permission stops you.
 - **The lanes lead to every lane, 05:06 UTC, 24 December, in full:** "1. Do not put the word "asvab" in the name of a checkout's folder: one of main's tests (ccmrV21ProductionReleaseContent.test.mjs) reads each file's whole path and goes red on it. It is not a fault in any patch. 2. main is still 60a4f37aa6169f4d318b66ae6d9a402c39324525 (green). The preview branch claude/preview-new-student-view moved to c8b6caff9e92; lanes cut on it, try your patches there and tell me what changed. 3. The decisions page is read through Q429 (c06c552eb). None of our open questions is answered there yet. Keep working on what does not wait."
   - No checkout here has that word in its name. No patch of this lane is cut on the preview branch. **CI list at 05:06 UTC:** 16 of 37 jobs done on the nine with row 491, every step exit 0; still running.
 - **Audit three on row 491, 03:07 UTC, 24 December, in full:** "YES, MY TAKE CARRIES TO 4dcb61e2d01b, STAAR-ANSWER-BOX-COLOURS-ON-THE-NINE, with the owner's yes (Q356, item 4). Trees the same as yours on both mains, baca59fb3682 and f079574c26f3; alone, ffab5fb68a09: 3754ac5c683f and 2938534875e6. Order test 14 of 14 on all four, ledger 0. On the nine with 491, staarBoxColours passes, and is red with the nine's style sheet put back; its two neighbours in the file pass. The fault got past me too: I had not run switchLedger.test.mjs. My confirmation of 0f2e8ab1ca89 is withdrawn. Still yours: the whole of assignmentChromeJourneys.mjs on the nine with 491 (it ran into my own time limit, so I have no result), and the full suite. Page: docs/handoffs/lanes/audit-three.md on claude/lane-audit-three, 6d180efa2, top entry."
