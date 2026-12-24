@@ -10,6 +10,7 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 
 | Patch | sha256 | Base | Tree | Verdict |
 | --- | --- | --- | --- | --- |
+| #954 joined on main as it will be after #928 (tool-sample lane, at `31e118c0fdbd`) | join patch `a02fdbaa62f3` | #954 `c523bda27902` with main `df50a21a8c9c` plus #928 `6dd58cbcab9e` (tree `445bad634391`) | `91a552ff0ea1` (matches) | **Join confirmed**, for use only once #928 is on main with that tree. One ledger-record conflict, 14 entries, none lost. Three source files joined by git, each exactly both sides. Ledger 0, lint 0. No full suite by me (seventy-third round) |
 | ROW-459, second cut: the rule moved into `liveAttendance.js`, time objects read, the tile button 25px (screens lane, at `d4a00685a`) | `c11f62e07a88139bfbf5e8b93dfa850f78e809e07a5d4c1f21c5f1d7e411c6ae` | tree `8acaf4d3a547` | `74b56d01578f` (matches) | **TAKE when the lane's full suite on this tree is clean, and with the owner's yes.** Replaces `8adb03727faf`. Bytes now: sign-in 0, student Home **+2**, teacher Home **+280** (as built +1 / -9 / +282). Five faults red (seventy-second round) |
 | ROW-459, Home the morning after a lesson, cut after Your school on main `df50a21a8c9c` (screens lane, at `50f4b0b8c`) | `8adb03727faff1e1879ec20166c925946eb8624b6e4c5b34facbf7f68b9ce24d` | tree `8acaf4d3a547` | `446f56012c30` (matches) | **TAKE when the lane's full suite on this tree is clean, and with the owner's yes**: a visible change with no switch, and bytes, sign-in 0, student Home **+16**, teacher Home **+416** (as built -1 / +18 / +436). Eleven faults red. Driven by keyboard in both views at both sizes. Three notes (seventy-first round) |
 | #955, #960, #962 and #961 joined on main `df50a21a8c9c` (screens lane, at `916063f50`) | join diffs `a303b4b4bc95`, `ff52946792c4`, `1ecda13d83ba`, `793a37336130` | each pull request's head with main `df50a21a8c9c` | `50e2f0d5c218`, `81ea12d66ba4`, `182d72a36743`, `94f17f0fb2f9`; the first three together `9383d3fe02d7`, with #961 `f5d57baeaadf` (all match) | **Joins confirmed.** No ledger record of either side lost, changed or repeated; the driver list keeps both sides' lines. Ledger 0, lint 0. No full suite by me (seventieth round) |
@@ -4697,6 +4698,36 @@ five browser journeys exit 0. This is the lane's run, not mine; by the integrato
 
 **Patches 01 to 05: each TAKE, with the owner's yes for the bytes.** The condition I set is met. Patches 06, 07
 and 08 still wait on the lane's runs on `e623c55e1f2b` and `626497b18d92`.
+
+## Seventy-third round, 24 December: #954 joined on main after #928
+
+Tool-sample lane, branch at `31e118c0fdbd`, `JOIN-954-AFTER-928.patch` sha256 starting `a02fdbaa62f3`. #928 is
+open and not merged; this join is for the main that follows it.
+
+**Main after #928.** #928's head `6dd58cbcab9e` already holds main `df50a21a8c9c`, and its tree is
+`445bad634391`. Merging it into main gives that same tree, as the lane says main's will be. If anything else
+lands first, this join no longer applies.
+
+**The join,** by the lane's steps on #954's head `c523bda27902` (tree `7599a54dd616`, the join of the
+sixty-sixth round): one conflict, `docs/plans/switch-ledger/src/components/teacher/AdaptivePreview.jsx.json`;
+take main's; apply the patch. Tree `91a552ff0ea1`, as stated. Ledger 0 against that main, lint 0, no workflow
+file differs. The record: 13 on #954's side, 3 on main's, 14 joined; none lost, none changed, none repeated,
+none new.
+
+**Three source files changed on both sides, joined by git:**
+
+| File | #954's lines | #928's | Joined | Other than both together |
+| --- | --- | --- | --- | --- |
+| `src/App.jsx` | 4 | 6 | 10 | 0 |
+| `src/components/teacher/AdaptivePreview.jsx` | 31 | 1 | 32 | 0 |
+| `src/components/teacher/LessonPreflightModal.jsx` | 7 | 21 | 28 | 0 |
+
+No other file outside the ledger is changed on both sides. In `App.jsx` and the preflight screen the two sides
+are hundreds of lines apart. In `AdaptivePreview.jsx` #928's one line, a name for the "Why" button, sits four
+lines from #954's changes; I read the joined region and the button, its `expanded` and its `row.index` are all
+there. The 63 test files that read these screens, with the Administration test: 675 of 675.
+
+**Not checked:** a full suite (the lane's is running); a browser; the lane's rows re-cut on this join.
 
 ## A standing step from 23 December: workflow files must parse and keep their jobs
 
