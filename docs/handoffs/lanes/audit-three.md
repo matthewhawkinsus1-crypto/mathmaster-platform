@@ -2,6 +2,50 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## 24 December 2026, 03:59 UTC: row 162 with one line of #926's check changed: TAKE WITH ONE CHANGE, to the lane's own test
+
+**Covers:** `math-tools-opens-on-its-list` `a5ed6c6f9618` (was `adde2fbbddea`), `claude/lane-polish-top-twenty`, on main `60a4f37aa616`. Tree `57a73cc9bc56`, the lane's; ledger 0; order test passes. The screen is byte for byte the one I had confirmed. New: one line of `newTeacherViewParityJourneys.mjs`, and its reason in the note.
+
+### The line: I accept it
+
+**What the journey is for:** a screen left open through a switch of view takes the words of the view it is now in, both ways. **What the old line gave it:** in Math Tools the two views opened differently, so a tool opening by itself showed that the page had followed. Row 162 ends that difference: the Lab is now the same in both views. The old line would be red on correct behaviour, and it is.
+
+**What is lost, plainly:** on Math Tools the journey can no longer tell a page that followed the switch from one that did not, because there is nothing left to tell apart. No line could. The other five screens still prove the following, each with words of its own.
+
+**Does anything the old line would have caught now pass?** One thing: a Lab that decides once, when it is drawn, whether to open a tool, and does not look again at the switch. Reached the way this journey reaches it, that Lab shows the list in both views, which is what row 162 wants. So it is not a fault in this journey. It is one elsewhere: see the change below. The old line also showed that a tool can be drawn in the classic view. The accessibility check of the Lab does that, by choosing a tool there and waiting for it.
+
+| My break, on the patch | New line |
+| --- | --- |
+| A tool left open from the start | red |
+| The sentence missing | red |
+| The sentence missing in the classic view only | red |
+| A tool opens in the classic view, following the switch (main's screen) | red |
+| Another screen keeps the other view's title | red, at that screen |
+| A tool opens by itself only when the Lab is first opened in the classic view | **green** |
+| A tool opens by itself 0.6 seconds after the switch | **green** |
+
+The last one passed because the line looks once and the journey moves on. The old line did not guard against it either.
+
+**The whole `teacher-new-view` job, both drivers, in CI's fonts:** main alone, 96 journeys and 72 screens, no finding. With the patch, 96 and 72, no finding.
+
+### The one change: `tests/platform/mathToolsOpensOnItsList.test.mjs`, the lane's own
+
+Row 162 promises that no tool opens itself in the **usual** view. The test draws the Lab with no page at all, so the view is never asked, and the sixth break above stays green there too. After line 16, before `const html = ...`:
+
+```js
+  // As it first opens in the usual view (no data-teacher-view) and in the new one.
+  for (const teacherView of [undefined, 'new']) {
+    globalThis.document = { documentElement: { dataset: teacherView ? { teacherView } : {} } };
+    try { assert.doesNotMatch(renderToStaticMarkup(React.createElement(Lab)), /mm-tools-lab-tool"/, `${teacherView || 'classic'} view`); } finally { delete globalThis.document; }
+  }
+```
+
+I tried it: green on the patch, red on that break, red on main's screen.
+
+**For the integrator, whose check it is; not asked of the patch:** the journey's title still says "takes the words, **and the opening tool**, of the view it is now in", and the comment above `toNew` still speaks of "a classic tool open full screen". Neither is true once row 162 lands.
+
+**Not run:** the full suite, and CI's other jobs that open the Lab.
+
 ## 24 December 2026, 03:44 UTC: `EXIT-TICKET-TIMING-ENDS` `06b166a78146` stated again for today's mains: TAKE
 
 `claude/lane-polish-fixes-assignments-library`. My verdict on the patch is **TAKE**, and it carries to this cut, which I CONFIRMED on 23 December: only its ledger record differed from the one before. I had said "once the owner says yes"; his yes to row 392 is given: polish group 3, 23 December, on the polish walk's page (`owner-polish-yes-2026-12-23.md`, line 115, on `claude/lane-polish-walk`).
