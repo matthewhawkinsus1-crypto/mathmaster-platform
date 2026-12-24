@@ -2,6 +2,32 @@
 
 Newest first. Branch `claude/lane-recovery-turn-in-build`. Each entry names its own base.
 
+## 2026-12-24, 09:52 UTC: main is now `96734c77e0d3`: only the three gradebook patches (2, 4, 5) needed a new cut
+
+`96734c77e0d321606b80371dcf2bb1457fea74e2` (#928, accessibility group 1). Its CI run 51557320966 was queued when the lanes lead wrote, so it is **not known green**. None of my patches is on it.
+
+| Patch | On `96734c77e0d3` | Tree |
+|---|---|---|
+| Cut 6 `62f8c7911c29…` | applies, same sha256 | `e81bc9def0be` |
+| Cut 1 joined, alone `5be23b5430dd…` | applies, same sha256 | `b6cfad7e9455` |
+| Cut 1 joined, on cut 6 `0fa03fec1f3b…` | applies, same sha256 | `4bae57bf03f0` |
+| Cut 10 joined, new form `4fbb7bbac433…` | applies, same sha256 | `4146a2898726` |
+| Cut 3 (held) `21375ce07af6…` | applies, same sha256 | `f52fb39de8c2` |
+| 7, 8, 8B (held) | apply, same sha256 | `5c946d6b7b36`, `2a962e2b07ae`, `b33df0b9515b` |
+| 9 (held) | applies, same sha256 | `98aa53a90e69` |
+| **Cut 2** | **new cut** `cut-2-gradebook-recovery-rows-ON-96734c77e.patch`, `fa8d4672eeb8cf130fcf067b9e032715369df15868f27b25a6d37f88b309be83` | `ba012a401c26` |
+| **Cut 4, on cut 2** | **new cut** `cut-4-gradebook-after-final-deadline-ON-TOP-OF-CUT-2-ON-96734c77e.patch`, `bab98b18fb02274f1b13935ce6d6d0fe7d542cbe41dae5f94677c1e76d0e3497` | `f16b8e6fe6bc` |
+| **Cut 5 (held), on cut 4** | **new cut** `held/cut-5-HELD-gradebook-part-headings-ON-96734c77e.patch`, `8eb244cd166e61f3bcd43f9c5feea40c8e7c26cb6283afff3711fefa70adc95f` | `25892b56a018` |
+| 11 (held) | needs a new cut, as before | |
+
+Each: ledger on its parent exit 0, ledger-order test exit 0. The landing stack: `e1f9395f70a7`.
+
+- **Why 2, 4 and 5 clashed.** #928 changes the same long lines of `gradebookTabView.jsx`, two lines of `GradebookAssignmentBar.jsx`, and both files' ledger records. **Every word my cuts add or take out under `src/` is the same as before,** compared word by word. The records are main's with my rows on top; all of main's rows remain. The older forms are in `held/older-form/`. **They go back to audit one.**
+- **Where they meet on the screen.** #928 tells a screen reader which filter was pressed, in the filter's own words. With cut 4, on a closed lesson, by the code it says "Showing 3 students: not finished." where main says "in progress". Not listened to.
+- **Tests on the landing stack, `e1f9395f70a7`:** nearest tests, #928's changed `appShellSplit` test and cuts 2 and 4's own: 2,039 of 2,039.
+- **Owed for 2, 4 and 5:** #928's own browser check, `accessibilityFixes`, which opens this gradebook.
+- **Runs.** The landing stack's list on `df50a21a8c9c` (tree `25a5a62e8dc2`) goes on: 34 commands in, all exit 0. Not started, so now on `96734c77e0d3`: cut 6's 4 browser jobs, then cut 10's 69 commands and 12 browser jobs. Rig `ea9fbd901`.
+
 ## 2026-12-24, 09:38 UTC: audit one reads the new cut 10 right
 
 **Audit one on `4fbb7bbac433…`, tree `a790eb6b6fa4`: "READ RIGHT. TAKE when its commands and 12 browser jobs are in on this form, and on the owner's yes."** My script there: 8 of 8. Its own, in the present and the new teacher view: a 95-second drop, a 3-second blip and coming back, all right; a second tab too, in the present view only. **First load: 0 bytes,** all three of its measurements.
