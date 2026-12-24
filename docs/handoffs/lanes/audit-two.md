@@ -4,6 +4,7 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
+| Ruling: `newStudentViewSecureTest.mjs` red beside COMBINED-APPROVED-NINE and the three on it (`8414ae023d92`) | **Not the patches'.** Main alone goes red as often. It no longer holds them back; CI's own job on the merge must still be green |
 | APPROVED-TEN-TOGETHER `f0f5f3fb4e6b…`, on `df50a21a8c9c`, in APPROVED-ELEVEN-TOGETHER's place | **CONFIRMED: TAKE**, once the lane's platform suite and CI's browser jobs are in. It is the eleven without row 156 |
 | PACING-THREE-PHRASES `2bce98107427…` (row 156 cut down), on `df50a21a8c9c` | **TAKE**, once its platform suite and browser jobs are in. It goes no further than the page the owner said yes to |
 | LIVE-CHALLENGE-LEVEL-NOT-ASKED `a5fe6f5cbc20…`, on the labels patch | **CONFIRMED: TAKE**, once the owner says yes; deploy only with no round open. The note is put right. Replaces `09f6da0e96bd…` |
@@ -128,6 +129,20 @@ Seen in local builds with made-up data, at 1366x768, drawn in Inter. Newest firs
 | The same screen, after one scroll | Slices of the page show between the top bar, the question bar and the pinned task: half of "Transformations Lab" and half of the "Open Work View" button | yes | student | not known | the same |
 | Transformations Lab after a wrong Submit (one-question test page, not the app) | Two messages under each other say the same thing: "Not yet", then "Not quite" in a red box | no | student | `src/tools/transformations/TransformationsLab.jsx`, `feedbackBlock`; the red box's file is not known | one made-up match question |
 | Transformations Lab, Grab the Graph on, as the question opens | The names "vertex" and "arm" sit on the axis numbers and the target line | no | student | `src/tools/transformations/grab/GrabTheGraph.jsx`, `place` in `handle` (on the lane's branch) | the same |
+
+## The secure Test check that goes red by itself: a ruling (24 December)
+
+**Covers.** `tests/browser/newStudentViewSecureTest.mjs` on main `df50a21a8c9c`, and with the four patches on it: COMBINED-APPROVED-NINE `63685c42bde3`, row 491, FUNCTION-CARDS `79fd49b388d3` and the joining record `614efdaff001`. My tree with the four is the lane's, `8414ae023d92`. The runs are the lane's (branch `claude/lane-polish-fixes-question-screen` at `62c1f4b02`, rig `c37cab0f2`); I did not repeat them.
+
+**Ruling: the red is main's own and is not a fault of the four patches.**
+
+- **The counts.** Six runs a side, in turn: 3 of 6 red on main alone, 3 of 6 with the four, and the same two kinds of check. By single checks it is 9 against 15. That is too few runs to rule out a small difference.
+- **The code.** I read the list of files the four change. None records an integrity event, handles Back, or saves an answer. Two are style sheets that also come with a question on a Test, and what they change is colour and a graph's height. So "none touches the secure Test's screen" is a little too strong, but nothing in them can add an event or a message.
+- **CI.** The same check passed in main's own CI run 51521541943.
+
+**What still stands.** The check stays as it is: not skipped, not loosened, no retry added to it. CI's own job on the merge must be green. If it goes red there, the failed checks are read before it is run again; anything but these two kinds is new and comes back to me.
+
+**For whoever owns the check.** The lane names two races. The "still open" message after Back is in the code as it says. The off-by-one event count is its guess, not proved: it needs the kinds of event printed, not only their number.
 
 ## The approved ten in one file (24 December)
 
