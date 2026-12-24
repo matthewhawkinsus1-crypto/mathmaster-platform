@@ -2,6 +2,10 @@
 
 Written by the rostering-designs audit lane. Newest first. Times are UTC, when each verdict was sent to the lanes lead. Private items are left out; the lanes lead has them.
 
+## 2026-12-24 12:41 UTC: GATE RIDER's held switch-on patch 708980559247: TAKE on the owner's yes
+
+The runs I was waiting for are in, as its lane reports them (main 96734c77e0d3, tree 3126d0f423b9, rig ea9fbd901, no alarm): platform 22,960 tests, 0 fail; tools 2,066; 20 browser jobs, 18 pass and 2 red by the known forced-colours case only. One of the 18, pass3-student-screens-2, was red beside other work and passed when two of its commands were run again alone. That is the scroll check's own timing on a busy machine. It passed here in the first form, 341 of 341. The full CI list with the switch on is for the pull request.
+
 ## 2026-12-24 12:31 UTC: MAIN 45f9341d7e24: twelve new cuts read. All CONFIRMED but Recovery's cut 3, which stays on hold
 
 For each: tree rebuilt, ledger 0 on its parent, switchLedger passes, no row of main's lost from a joined record, and the words added and taken out are the same as in the form I passed before, one for one, unless the table says what differs.
