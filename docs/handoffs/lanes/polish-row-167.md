@@ -113,11 +113,33 @@ The bar patch is not in that file: it is in `MobileViewportContainer.jsx`. Besid
 
 All were applied with `git am` to a fresh checkout and gave these trees. Withdrawn: `a65e7964`, `ab7a3fc6`, `a801cfef`, `153c5979`, `dd0e1cd4` and, for the bell schedule, `bb009332`. Server functions: none. No rules, nothing under `.github/`.
 
-## The newest main, `60a4f37aa616` (tree `65da90c03a85`, told 02:38 on 24 December)
+## The newest main, `df50a21a8c9c` (tree `1219022437d2`, told 05:56 on 24 December; its own CI had only started)
+
+**Nothing has to be cut again.** The same files, same sha256; ledger 0 against main and `switchLedger` 14 of 14 after each:
+
+| Stack | Tree |
+| --- | --- |
+| A `2f34fc6f6ddb` | `3901e7973c45` |
+| B `185975bf8859` | `c3c6102165ef` |
+| Bell Schedule `8c5e8caaaa53` | `66fafbe952ea` |
+| **A, B, Bell Schedule** | **`27344c6b10ff`** |
+| Not approved: the bar patch | `d11a7f5f811d` |
+| Not approved: A, B, bar, L | `2c53f865753e` |
+| Not approved: A, C | `98ed101bcc56` |
+
+- **After the student screens lane's set one, the order the lead noted:** I carried its two steps from `498674247c56` onto this main. Both go on with no conflict: `c4b25173d4aa`, then `f5ed22fc5e45`, for that lane to confirm. Then A as `69da9a6ad96c` `f1d87ee5631c`, B `7e67b666caf7`, Bell Schedule `c6095c3ab697`. Ledger 0 against set one, 23 of 23 of the patches' own tests and `switchLedger`.
+- **The Action Center patch** `c74ca7383ddc` still waits for landing file 04, which is not in this main.
+- **The nine merges change no source file these patches change.** They do change the question screen around them: the graphing calculator, the save status, the coordinate plane.
+- **Running on `27344c6b10ff`:** first load by content, the chip check, the Bell Schedule check, B on a phone in the real app, and six browser jobs that open the question screen: `submit-and-finish`, `student`, `student-teaching`, `pass3-student-journeys`, `student-runtime-2`, `keyboard-and-names`.
+- **Not repeated here, by the lead's rule (05:56):** the full platform suite, the other browser jobs and the emulator suites. They stand on the trees named below.
+
+## The main before it, `60a4f37aa616` (tree `65da90c03a85`, told 02:38 on 24 December)
 
 **Every patch applies unchanged, same sha256, ledger 0 on each.** Trees: A `3dd98db1d2c5`, B `9d80ca9124a3`, Bell Schedule `20edea0b4539`; **A, B and the Bell Schedule `b9353954a176`**; the bar patch `2fb8b279fbca`; A, B, bar, L `136d296f52a4`; A, C `62dfe6b16a96`. `switchLedger` and the three patches' own platform tests: 23 of 23.
 
 **One file main changed is opened from the question screen:** `CalculatorPanel.jsx`, which now closes on Escape in the first moment after it opens. My patches touch none of it. By the lead's rule (02:38), after the present run I run on `b9353954a176` only the keyboard-and-names job, which holds both my verdict check and the calculator's keyboard check, and the six keyboard sweeps, whose driver main changed. Everything else stands on `498674247c56`, whose own CI is green: run 51477178190, 102 success, 0 failed, 3 skipped, as the lead read it.
+
+**Those seven ran on `b9353954a176` and all pass,** none was red (05:12 to 06:00).
 
 ## The main these patches are tested on, `498674247c56` (tree `74a92766b67d`, 00:53 on 24 December)
 
@@ -166,7 +188,7 @@ Three pull requests came in: #964, #925 and #926. **None of my patches is on mai
 | `bellSchedulePhone.mjs` | exit 0, all 7 settings |
 | B on a phone in the real app, 390 by 844 and 360 by 740, each with and without fewer things on the screen | the verdict is on the screen in all 4 |
 | Emulator suites, on `1a4a8507c236`, main `5083a3cd6aac` | **All 38 have passed.** 37 the first time; `line-graph-launch` was red once by the test's own transport, then passed 4 of 4 three times out of three, alone: twice with the patches, once on main without them. So that red was chance |
-| 28 browser jobs | running since 02:33 |
+| 28 browser jobs | **all 28 pass**, none was red (02:33 to 05:12; stopped once by a two-hour limit and carried on) |
 
 **What runs where,** by the lead's rule of 00:55:
 
