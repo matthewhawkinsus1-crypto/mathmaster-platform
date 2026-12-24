@@ -1,0 +1,282 @@
+diff --git a/docs/plans/switch-ledger/notes/gradebook-says-what-it-found.md b/docs/plans/switch-ledger/notes/gradebook-says-what-it-found.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..fe0b0c353a7a90311e18257739a7e5ccd2e8eb90
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/gradebook-says-what-it-found.md
+@@ -0,0 +1,16 @@
++# The Gradebook says when a group is empty, and what the rigor check found (polish walk, rows 644 and 645)
++
++Box **a**, a visible change with no switch, in today's view and the new one. It waits for the owner's own yes to merge.
++
++**What was wrong:** a number that is 0, pressed, left the table's headings with nothing under them. "Check delivered rigor", pressed where there was too little to compare, left the same words and the same button.
++
++**What changes, in words that are new:**
++
++- Under the headings: "No students in this group. Show everyone". Show everyone puts the keyboard on the table.
++- "Worked examples, by skill" is not drawn while the group is empty. It said "No worked example was opened on this assignment" with no student looked at.
++- After a press: "Checked. Fewer than two students have a recent delivery record for this lesson, so there is nothing to compare." The button then reads "Check again".
++- Where a read failed: "The delivery history could not be read for 3 students. Try again." A failed read was kept as an empty history; it is now kept with no value.
++
++**What does not:** every score, the table, how rigor is compared, and what is read: a press makes the same reads as before.
++
++Held by `tests/platform/gradebookSaysWhatItFound.test.mjs`.
+diff --git a/docs/plans/switch-ledger/src/app/teacher/controls/gradebookNavigation.js.json b/docs/plans/switch-ledger/src/app/teacher/controls/gradebookNavigation.js.json
+index 4a83b5375e200999a8d203123550621af26fc8ba..131e0c1487717c72a3537bb236794e498b80f292 100644
+--- a/docs/plans/switch-ledger/src/app/teacher/controls/gradebookNavigation.js.json
++++ b/docs/plans/switch-ledger/src/app/teacher/controls/gradebookNavigation.js.json
+@@ -1,4 +1,5 @@
+ [
+ {"key":"68e73c37380cb3bb","at":"+60,8","box":"d","what":"The assignment hub's grade read leaves out and counts a student who has moved to another teacher, instead of failing the class (CLASS-GRADES-ONE-MOVED). Test: classGradeRead.test.mjs."},
++{"key":"693a72cabe5f9d03","at":"+106,2","box":"a","what":"A press of Check delivered rigor keeps a history that could not be read with no value, not as an empty one; the same reads as before, for the owner's yes (notes/gradebook-says-what-it-found.md)"},
+ {"key":"e1dadc1e4b4fd45b","at":"+10","box":"d","what":"The assignment hub's grade read leaves out and counts a student who has moved to another teacher, instead of failing the class (CLASS-GRADES-ONE-MOVED). Test: classGradeRead.test.mjs."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/app/teacher/gradebookTabView.jsx.json b/docs/plans/switch-ledger/src/app/teacher/gradebookTabView.jsx.json
+index aef320f6e137d48dab2dc31c3cee4ac43190311a..203c82824b466c69fbf312e235cf92709b2f3a67 100644
+--- a/docs/plans/switch-ledger/src/app/teacher/gradebookTabView.jsx.json
++++ b/docs/plans/switch-ledger/src/app/teacher/gradebookTabView.jsx.json
+@@ -1,20 +1,26 @@
+ [
+ {"key":"0f9e7e5e6970fe59","at":"+262","box":"a","what":"Joined with the accessibility fixes of #928 on the same lines; the words and looks are each approved patch's own"},
+ {"key":"22f0758383f1e23a","at":"+229","box":"a","what":"The gradebook's table can be read, for the owner's yes (notes/gradebook-table.md)"},
++{"key":"2600a0b3c89c045d","at":"+56,11","box":"a","what":"After a press that finds no answer, the rigor line says what was found or that it could not be read, and the button reads Check again, for the owner's yes (notes/gradebook-says-what-it-found.md)"},
+ {"key":"2e31130883eaea2d","at":"+229","box":"a","what":"Joined with the accessibility fixes of #928 on the same lines; the words and looks are each approved patch's own"},
+ {"key":"33037687fdf6f076","at":"+19","box":"a","what":"NEEDS THE OWNER'S YES. F7: flushSync, so the target is drawn before it is focused"},
+ {"key":"360d1994fefda36f","at":"+66","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
++{"key":"3b1199dfd6ab9737","at":"+133","box":"a","what":"After a press that finds no answer, the rigor line says what was found or that it could not be read, and the button reads Check again, for the owner's yes (notes/gradebook-says-what-it-found.md)"},
+ {"key":"404e1efb0afae294","at":"+155","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
++{"key":"4de92c86f62e94c9","at":"+275","box":"a","what":"An empty group has words under the headings and Show everyone; worked examples are not drawn while no student is looked at, for the owner's yes (notes/gradebook-says-what-it-found.md)"},
+ {"key":"52467256a064393e","at":"+119,8","box":"a","what":"NEEDS THE OWNER'S YES. F7: Back draws the list, then focuses the student's own Details button (WCAG 2.4.3)"},
+ {"key":"561f566e916f805c","at":"+75","box":"a","what":"Grades opens on a lesson the class has begun, for the owner's yes (notes/grades-opens-on-work.md)"},
+ {"key":"74890a09fe809297","at":"+225","box":"a","what":"The gradebook's table can be read, for the owner's yes (notes/gradebook-table.md)"},
+ {"key":"75569bd9a61d12f7","at":"+247","box":"a","what":"NEEDS THE OWNER'S YES. F16: Details names its student, and has an id to come back to (WCAG 2.4.6)"},
+ {"key":"8ca687788073ffd3","at":"+225","box":"a","what":"NEEDS THE OWNER'S YES. F7, F16: the table has an id to go to when a row is gone; the student cell is the row's header (WCAG 1.3.1)"},
++{"key":"909cb4ed3ddc8e08","at":"+234","box":"a","what":"After a press that finds no answer, the rigor line says what was found or that it could not be read, and the button reads Check again, for the owner's yes (notes/gradebook-says-what-it-found.md)"},
+ {"key":"90ecbc8ce3d66359","at":"+258","box":"a","what":"NEEDS THE OWNER'S YES. F7: the student's heading takes the keyboard as it arrives; Back uses the function above"},
+ {"key":"9fcd09dec89e715f","at":"+198","box":"a","what":"The gradebook's table can be read, for the owner's yes (notes/gradebook-table.md)"},
+ {"key":"a487ef41931958cb","at":"+52,3","box":"a","what":"NEEDS THE OWNER'S YES. F7: the function that does it"},
+ {"key":"a90a57bdc5845ad0","at":"+34","box":"a","what":"Grades shows each question's text on a student's page, for the owner's yes (notes/grades-details-question-text.md)"},
+ {"key":"de0e3723ae43c18d","at":"+139","box":"a","what":"Grades opens on a lesson the class has begun, for the owner's yes (notes/grades-opens-on-work.md)"},
+ {"key":"e32e3478b611db67","at":"+251","box":"a","what":"Joined with the accessibility fixes of #928 on the same lines; the words and looks are each approved patch's own"},
+-{"key":"ea2f7d3b4cfc8a00","at":"+179","box":"a","what":"NEEDS THE OWNER'S YES. F7: Back does too"}
++{"key":"ea2f7d3b4cfc8a00","at":"+179","box":"a","what":"NEEDS THE OWNER'S YES. F7: Back does too"},
++{"key":"f36f5ef14eb94ad7","at":"+226","box":"a","what":"After a press that finds no answer, the rigor line says what was found or that it could not be read, and the button reads Check again, for the owner's yes (notes/gradebook-says-what-it-found.md)"},
++{"key":"f9042012593ddb11","at":"+266,8","box":"a","what":"An empty group has words under the headings and Show everyone; worked examples are not drawn while no student is looked at, for the owner's yes (notes/gradebook-says-what-it-found.md)"}
+ ]
+diff --git a/src/app/teacher/controls/gradebookNavigation.js b/src/app/teacher/controls/gradebookNavigation.js
+index 0c34e52d71d1dc65fef41137293d9ec14ba09e43..6006b4aa663b32d2106c0de86013f8408021951f 100644
+--- a/src/app/teacher/controls/gradebookNavigation.js
++++ b/src/app/teacher/controls/gradebookNavigation.js
+@@ -103,10 +103,8 @@ export function createGradebookNavigation(
+       // Settled, not all: one student with an unreadable history must not cost
+       // the teacher the answer for the other twenty-nine.
+       const results = await Promise.allSettled(ids.map((id) => fetchStudentEvidenceEvents(id)));
+-      setClassEvidenceByStudentId(Object.fromEntries(results.map((result, index) => [
+-        ids[index],
+-        result.status === 'fulfilled' ? result.value : [],
+-      ])));
++      // One that could not be read is kept with no value: it is not an empty history.
++      setClassEvidenceByStudentId(Object.fromEntries(results.map((result, index) => [ids[index], result.value])));
+     } finally {
+       setClassEvidenceLoading(false);
+     }
+diff --git a/src/app/teacher/gradebookTabView.jsx b/src/app/teacher/gradebookTabView.jsx
+index 4d2a2bb2e5fc0fa34fb3d88e697f14f5a091042a..9ca7fabbab99baa049195071f394396980845f0b 100644
+--- a/src/app/teacher/gradebookTabView.jsx
++++ b/src/app/teacher/gradebookTabView.jsx
+@@ -53,6 +53,17 @@ const DISTRICT_HAS_LMS = districtScreenOn('teacher.classroom');
+ // The student's heading, as it arrives (one function for good, so it runs then and not on every render).
+ const takeKeyboard = (heading) => heading?.focus();
+ 
++// What a press of "Check delivered rigor" found when there is no answer: '' before a press, and wherever there is one.
++// "Recent": only a student's newest events are read (evidencePersistence.js).
++const rigorCheckedWords = (rigor, readByStudentId = {}, students = []) => {
++  const read = students.filter((student) => Object.hasOwn(readByStudentId, student.id));
++  if (rigor.state !== COMPARABILITY.UNKNOWN || !read.length) return '';
++  const failed = read.filter((student) => !readByStudentId[student.id]).length;
++  return failed
++    ? `The delivery history could not be read for ${failed} student${failed === 1 ? '' : 's'}. Try again.`
++    : 'Checked. Fewer than two students have a recent delivery record for this lesson, so there is nothing to compare.';
++};
++
+ export function renderGradebookTab(scope) {
+   const {
+     AssignmentGradeOverrideControls,
+@@ -119,6 +130,7 @@ export function renderGradebookTab(scope) {
+     weeklyPathWeekComplete,
+     weeklyPathWeekKey,
+   } = scope;
++  const rigorChecked = rigorCheckedWords(gradebookRigor, classEvidenceByStudentId, selectedClassStudents);
+   // One student and the class list take each other's place, and the button that was pressed goes with the one that
+   // leaves. The keyboard goes to what came instead: the student's heading, then their own row's button again (the
+   // table, where a filter has since dropped the row).
+@@ -211,7 +223,7 @@ export function renderGradebookTab(scope) {
+                   <span style={{ padding: '3px 8px', borderRadius: 999, fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900, background: gradebookRigor.state === COMPARABILITY.VARIED ? 'var(--mm-accent-soft)' : gradebookRigor.state === COMPARABILITY.IDENTICAL ? 'var(--mm-success-bg)' : 'var(--mm-surface-control)', color: gradebookRigor.state === COMPARABILITY.VARIED ? 'var(--mm-accent-text)' : gradebookRigor.state === COMPARABILITY.IDENTICAL ? 'var(--mm-success-text)' : 'var(--mm-text-muted)' }}>
+                     {gradebookRigor.state === COMPARABILITY.VARIED ? 'RIGOR VARIED' : gradebookRigor.state === COMPARABILITY.IDENTICAL ? 'SAME RIGOR' : 'RIGOR UNKNOWN'}
+                   </span>
+-                  <span style={{ flex: 1, minWidth: 220, textAlign: 'left', color: 'var(--mm-text)', fontSize: 'calc(12.5 * var(--mm-px))', lineHeight: 1.45 }}>{gradebookRigor.note}</span>
++                  <span role="status" style={{ flex: 1, minWidth: 220, textAlign: 'left', color: 'var(--mm-text)', fontSize: 'calc(12.5 * var(--mm-px))', lineHeight: 1.45 }}>{rigorChecked || gradebookRigor.note}</span>
+                   {gradebookRigor.state === COMPARABILITY.UNKNOWN && (
+                     <button
+                       type="button"
+@@ -219,7 +231,7 @@ export function renderGradebookTab(scope) {
+                       disabled={classEvidenceLoading}
+                       style={{ padding: '7px 12px', border: '1px solid var(--mm-border)', borderRadius: 8, background: 'var(--mm-surface)', color: 'var(--mm-primary-text)', fontWeight: 800, fontSize: 'calc(12.5 * var(--mm-px))', cursor: classEvidenceLoading ? 'wait' : 'pointer' }}
+                     >
+-                      {classEvidenceLoading ? 'Reading delivery history…' : 'Check delivered rigor'}
++                      {classEvidenceLoading ? 'Reading delivery history…' : rigorChecked ? 'Check again' : 'Check delivered rigor'}
+                     </button>
+                   )}
+                 </div>
+@@ -251,8 +263,16 @@ export function renderGradebookTab(scope) {
+                   {gradeExplanation && <div style={{ marginTop: 4, fontSize: 'calc(11 * var(--mm-px))', color: 'var(--mm-text-muted)', lineHeight: 1.4, minWidth: 136, maxWidth: 280 }}>{gradeExplanation}</div>}</td><td style={{ fontSize: 'calc(12 * var(--mm-px))', fontWeight: 800 }}>{sectionGrades.warmup.attempted ? `${sectionGrades.warmup.score}%` : '—'}{recoveredMark('warmup')}</td><td style={{ fontSize: 'calc(12 * var(--mm-px))', fontWeight: 800 }}>{sectionGrades.classwork.attempted ? `${sectionGrades.classwork.score}%` : '—'}</td><td style={{ fontSize: 'calc(12 * var(--mm-px))', fontWeight: 800 }}>{sectionGrades.practice?.excused ? <span title="The student used a Practice Pass: Practice is excused — not scored and not required." style={{ color: 'var(--mm-accent-text)' }}>Excused (Pass)</span> : sectionGrades.practice.attempted ? `${sectionGrades.practice.score}%` : '—'}</td><td style={{ fontSize: 'calc(12 * var(--mm-px))', fontWeight: 800 }}>{sectionGrades.dol.attempted ? `${sectionGrades.dol.score}%` : '—'}{recoveredMark('dol')}</td><td style={{ fontSize: 'calc(12 * var(--mm-px))' }}>{modified ? `Modified: ${(usage.modifications || []).join(', ')}` : (usage.accommodations || []).length ? `Accommodated: ${usage.accommodations.join(', ')}` : 'Standard'}</td><td style={{ fontSize: 'calc(12 * var(--mm-px))', lineHeight: 1.45 }}>{activity.totalTimeSeconds ? <>Total {formatTime(activity.totalTimeSeconds)}<br />On time {formatTime(activity.onTimeSeconds || 0)} · Late {formatTime(activity.lateSeconds || 0)}</> : activity.lastActiveBeforeDue || activity.lastActiveLate ? 'Time not recorded' : '—'}{activity.lastActiveBeforeDue ? <><br />Last on-time: {formatTimeStamp(activity.lastActiveBeforeDue)}</> : null}{activity.lastActiveLate ? <><br />Last late: {formatTimeStamp(activity.lastActiveLate)}</> : null}</td><td><button id={`gradebook-details-${student.id}`} aria-label={`Details for ${formatStudentName(student)}`} onClick={() => setGradebookFilter((current) => ({ ...current, student }))} style={{ padding: '8px 12px', border: 0, borderRadius: '6px', background: '#1a73e8', color: '#fff', fontWeight: 'bold' }}>Details</button></td></tr>; })}</tbody></table></div>
+               )}
+ 
++              {selectedGradebookPeriod && selectedAssignment && !gradebookFilter.student && !gradebookVisibleStudents.length && gradebookProgressFilter !== 'all' && (
++                <p style={{ margin: '12px', textAlign: 'left', fontSize: 'calc(14 * var(--mm-px))' }}>
++                  No students in this group.{' '}
++                  {/* The button goes with the message, so the keyboard is put on the table it fills. */}
++                  <button type="button" className="tw-link" onClick={() => { setGradebookProgressFilter('all'); document.getElementById('gradebook-scores')?.focus(); }}>Show everyone</button>
++                </p>
++              )}
++
+               {/* Per skill: who opened a worked example, and how the next question on it was marked (WE-G). A name opens that student's results, where the worth-a-conversation notes are. */}
+-              {selectedGradebookPeriod && selectedAssignment && !gradebookFilter.student && (
++              {selectedGradebookPeriod && selectedAssignment && !gradebookFilter.student && gradebookVisibleStudents.length > 0 && (
+                 <WorkedExamplesBySkill assignment={selectedAssignment} students={gradebookVisibleStudents.map((student) => ({ id: student.id, name: formatStudentName(student), tracker: projectedAssignmentTrackerFor({ student, assignment: selectedAssignment }) || {}, omitted: studentRequiredQuestions({ assignment: selectedAssignment, profile: student.profile || null, tracker: student.gradesByAssignment?.[selectedAssignment.id] || null }).omitted }))} onOpenStudent={(studentId) => { const student = gradebookVisibleStudents.find((entry) => entry.id === studentId); if (student) setGradebookFilter((current) => ({ ...current, student })); }} />
+               )}
+ 
+diff --git a/tests/platform/gradebookSaysWhatItFound.test.mjs b/tests/platform/gradebookSaysWhatItFound.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..f4395904c9b038ae9d94e9f252e924b4e18f9e46
+--- /dev/null
++++ b/tests/platform/gradebookSaysWhatItFound.test.mjs
+@@ -0,0 +1,116 @@
++// THE GRADEBOOK SAYS WHEN A GROUP IS EMPTY, AND WHAT "CHECK DELIVERED RIGOR" FOUND (polish walk, rows 644 and 645).
++//
++// A number that is 0, pressed, left the table's headings with nothing under them. "Check delivered rigor", pressed where
++// there was too little to compare, left the same words and the same button.
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import { rigorComparability } from '../../src/platform/teacher/gradeEvidence.js';
++import { startAppModuleLoader } from './helpers/appModuleLoader.mjs';
++import { startRerenderingLoader } from './helpers/rerenderingComponent.mjs';
++
++let loader;
++before(async () => { loader = await startRerenderingLoader(); });
++after(async () => { await loader?.close(); });
++
++const none = () => null;
++const lesson = { id: 'l1', title: 'Lesson', schemaVersion: 5, sections: [{ id: 'cw', role: 'classwork', title: 'Classwork', questions: [{ type: 'freeResponse', prompt: 'First.' }] }] };
++const students = ['s1', 's2', 's3'].map((id) => ({ id, firstName: 'Made', lastName: `Up ${id}`, gradesByAssignment: {} }));
++
++// The class list, drawn by the gradebook's own render function (src/app/teacher/gradebookTabView.jsx).
++const draw = async ({ visible = students, filter = 'all', read = {}, loading = false, ...scope } = {}) => {
++  const { renderGradebookTab } = await loader.ssrLoadModule('/src/app/teacher/gradebookTabView.jsx');
++  return renderGradebookTab({
++    AssignmentGradeOverrideControls: none, GradebookAssignmentBar: none, GradebookClassChooser: none, MarkingPeriodSettings: none,
++    SectionRecoveryAuditTrail: none, StudentDolRecoveryRow: none, WeeklyPathGradePanel: none, activeClass: {}, allStudents: students,
++    assignmentsForSelectedClass: [lesson], calculateGrade: () => 0, classes: [], classesById: {}, formatTime: () => '0s',
++    formatTimeStamp: () => '', gradebookFilter: { assignmentId: 'l1' }, gradebookHasPracticePass: () => false,
++    gradebookProgressFilter: filter, gradebookVisibleStudents: visible, gradingPeriodSettings: {}, now: 0,
++    classEvidenceByStudentId: read, classEvidenceLoading: loading, gradebookRigor: rigorComparability({ evidenceByStudentId: read, assignmentId: 'l1' }),
++    selectedAssignment: lesson, selectedClassStudents: students, selectedGradebookPeriod: 'Period 1', teacherLearningProfiles: {}, user: {},
++    teacherWeeklyGoalsByStudent: {}, weeklyPathCompletionsByStudent: {}, teacherWeeklyRoster: [], ...scope,
++  });
++};
++const all = (node, match, found = []) => {
++  if (Array.isArray(node)) node.forEach((child) => all(child, match, found));
++  else if (node && typeof node === 'object' && 'props' in node) { if (match(node)) found.push(node); all(node.props?.children, match, found); }
++  return found;
++};
++const words = (node) => (Array.isArray(node) ? node.map(words).join('') : node && typeof node === 'object' ? words(node.props?.children) : typeof node === 'string' || typeof node === 'number' ? String(node) : '');
++const button = (tree, name) => all(tree, (element) => element.type === 'button' && words(element) === name)[0];
++const examples = async (tree) => { const { WorkedExamplesBySkill } = await loader.ssrLoadModule('/src/app/teacher/teacherPanels.js'); return all(tree, (element) => element.type === WorkedExamplesBySkill).length; };
++const EMPTY = 'No students in this group.';
++
++test('an empty group says so under the headings, and one press shows everyone', async (t) => {
++  let shown = null;
++  let keyboard = null;
++  globalThis.document = { getElementById: (id) => ({ focus: () => { keyboard = id; } }) };
++  t.after(() => { delete globalThis.document; });
++  const tree = await draw({ visible: [], filter: 'notStarted', setGradebookProgressFilter: (key) => { shown = key; } });
++  assert.ok(words(tree).includes(EMPTY));
++  button(tree, 'Show everyone').props.onClick();
++  assert.equal(shown, 'all');
++  assert.equal(keyboard, 'gradebook-scores', 'the button goes, so the keyboard is put on the table');
++});
++
++test('a group with a student in it, and the whole class, say nothing of the kind', async () => {
++  for (const scope of [{ visible: students.slice(0, 1), filter: 'complete' }, {}, { visible: [], filter: 'all' }]) {
++    assert.ok(!words(await draw(scope)).includes(EMPTY), JSON.stringify(scope.filter));
++  }
++});
++
++test('worked examples are not said to be unopened when no student was looked at', async () => {
++  assert.equal(await examples(await draw({ visible: [], filter: 'notStarted' })), 0);
++  assert.equal(await examples(await draw()), 1);
++});
++
++const event = (difficultyBand) => ({ source: { assignmentId: 'l1' }, questionSnapshot: { difficultyBand, dok: 2 } });
++const BEFORE = 'Not enough delivery history to say whether these scores came from the same rigor.';
++const NOTHING = 'Checked. Fewer than two students have a recent delivery record for this lesson, so there is nothing to compare.';
++
++test('before a press, the check reads as it did', async () => {
++  const tree = await draw();
++  assert.ok(words(tree).includes(BEFORE));
++  assert.ok(button(tree, 'Check delivered rigor'));
++});
++
++test('a press that finds too little to compare says so', async () => {
++  for (const read of [{ s1: [], s2: [], s3: [] }, { s1: [event(2)], s2: [], s3: [] }]) {
++    const tree = await draw({ read });
++    const said = all(tree, (element) => element.props?.role === 'status' && words(element) === NOTHING);
++    assert.equal(said.length, 1);
++    assert.ok(!words(tree).includes(BEFORE));
++    assert.ok(button(tree, 'Check again'));
++  }
++});
++
++test('a history that could not be read is never called an empty one', async () => {
++  const one = words(await draw({ read: { s1: [], s2: undefined, s3: [] } }));
++  assert.ok(one.includes('The delivery history could not be read for 1 student. Try again.'));
++  assert.ok(!one.includes('Checked.'));
++  assert.ok(words(await draw({ read: { s1: undefined, s2: undefined, s3: undefined } })).includes('could not be read for 3 students. Try again.'));
++});
++
++test('an answer is still the answer, with no button', async () => {
++  const tree = await draw({ read: { s1: [event(2)], s2: [event(2)], s3: [] } });
++  assert.ok(words(tree).includes('SAME RIGOR'));
++  assert.ok(words(tree).includes('These scores are directly comparable.') && !words(tree).includes('Checked.'));
++  assert.ok(!button(tree, 'Check again') && !button(tree, 'Check delivered rigor'));
++});
++
++test('while it reads, the button says so', async () => {
++  for (const read of [{}, { s1: [], s2: [], s3: [] }]) assert.equal(button(await draw({ loading: true, read }), 'Reading delivery history…').props.disabled, true);
++});
++
++test('the press itself keeps a read that failed apart from an empty history', async (t) => {
++  // With no Firebase behind it, every read fails (appModuleLoader.mjs).
++  const app = await startAppModuleLoader();
++  t.after(() => app.close());
++  const { createGradebookNavigation } = await app.ssrLoadModule('/src/app/teacher/controls/gradebookNavigation.js');
++  let kept = null;
++  const nothing = () => {};
++  const check = createGradebookNavigation(
++    nothing, [], {}, nothing, students, nothing, nothing, nothing, nothing, (value) => { kept = value; }, false, nothing, nothing,
++  )[6];
++  await check(['s1', 's2']);
++  assert.deepEqual(kept, { s1: undefined, s2: undefined });
++});
+diff --git a/tests/platform/workedExampleTeacherView.test.mjs b/tests/platform/workedExampleTeacherView.test.mjs
+index ecb2c58cd5e7375e186d581bfc15a797568c534d..d54eaeac8520d75129fd89ebebf4fc80c3d96783 100644
+--- a/tests/platform/workedExampleTeacherView.test.mjs
++++ b/tests/platform/workedExampleTeacherView.test.mjs
+@@ -266,7 +266,7 @@ test('no grade, attempt or mastery path, and nothing on the student\'s side, rea
+ test('in the teacher\'s results: the class view per skill, and the student\'s view beside the worth-a-conversation notes', () => {
+   const workspace = executableSource(teacherWorkspaceSource());
+   // The class: every visible student's records for the assignment; a name opens that student's results.
+-  assert.match(workspace, /\{selectedGradebookPeriod && selectedAssignment && !gradebookFilter\.student && \(\s*<WorkedExamplesBySkill assignment=\{selectedAssignment\} students=\{gradebookVisibleStudents\.map\(\(student\) => \(\{ id: student\.id, name: formatStudentName\(student\), tracker: projectedAssignmentTrackerFor\(\{ student, assignment: selectedAssignment \}\) \|\| \{\}, omitted: studentRequiredQuestions\(\{ assignment: selectedAssignment, profile: student\.profile \|\| null, tracker: student\.gradesByAssignment\?\.\[selectedAssignment\.id\] \|\| null \}\)\.omitted \}\)\)\} onOpenStudent=\{/);
++  assert.match(workspace, /\{selectedGradebookPeriod && selectedAssignment && !gradebookFilter\.student && gradebookVisibleStudents\.length > 0 && \(\s*<WorkedExamplesBySkill assignment=\{selectedAssignment\} students=\{gradebookVisibleStudents\.map\(\(student\) => \(\{ id: student\.id, name: formatStudentName\(student\), tracker: projectedAssignmentTrackerFor\(\{ student, assignment: selectedAssignment \}\) \|\| \{\}, omitted: studentRequiredQuestions\(\{ assignment: selectedAssignment, profile: student\.profile \|\| null, tracker: student\.gradesByAssignment\?\.\[selectedAssignment\.id\] \|\| null \}\)\.omitted \}\)\)\} onOpenStudent=\{/);
+   assert.match(workspace, /onOpenStudent=\{\(studentId\) => \{ const student = gradebookVisibleStudents\.find\(\(entry\) => entry\.id === studentId\); if \(student\) setGradebookFilter\(\(current\) => \(\{ \.\.\.current, student \}\)\); \}\}/);
+   // The student: above the question cards, each of which carries its signals (QuestionSignalNotes).
+   const single = workspace.indexOf('<WorkedExamplesBySkill single assignment={selectedAssignment} students={[{ id: student.id, name: formatStudentName(student), tracker: studentGrades, omitted: drillRequired.omitted }]} />');

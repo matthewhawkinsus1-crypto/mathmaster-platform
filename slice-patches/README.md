@@ -64,3 +64,7 @@ This lane's patch is withdrawn in favour of `step-keeps-the-cursor` on `claude/l
 ## Three approved patches for one pull request
 
 The choice outline and the lab graph with its test: files, trees, checks and the open pull requests they meet are in `docs/handoffs/lanes/three-approved-patches.md`.
+
+## The Gradebook says what it found
+
+`gradebook-says/`: polish rows 644 and 645. Page: `docs/handoffs/lanes/gradebook-says-what-it-found.md`.
