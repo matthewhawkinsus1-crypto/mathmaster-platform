@@ -17,6 +17,8 @@ Both lanes had written to each other at once. They proposed that mine lands and 
 - **10A ran:** ledger 0; nearest tests 2,017 of 2,017; first load by content 0 bytes on all three pages, no file changed. **10B ran:** ledger 0 on 10A; 237 of 237. As one change with 10A against main the ledger is 1, so they go in as two.
 - **Both views:** one page for both. The new-teacher lane reports walking the old cut 10 in both on `60a4f37aa616`, same numbers. My own check of 10A on a screen is owed.
 - **Owed for 10A:** audit one's reading, its own full run, the browser jobs that open the assignment page.
+- **Not proven yet, and owed too:** that a copy kept by the browser and being offline are not counted, against a real Firestore. So far this is shown only with stand-ins (`assignmentPanelPresence.test.mjs`, `classPresence.test.mjs`). To do: a browser on the emulator with the app's own saved copies on, an hour-old copy, then offline.
+- The new-teacher lane will walk 10A from Home, Assignments and the Gradebook in both views, reading the counts every 30 ms; its walk has no saved copies and no offline state.
 - **After 10A,** cut 7 clashes in one ledger record, and with it 8 and 8B; cut 11 stands on the old cut 10. They are cut again when it is known which of them land.
 
 **Suites.** Cut 6 alone: 34 commands done, 0 red, when the two-hour limit stopped it at 03:47; started again, passes kept. After it, on `60a4f37aa616`: 10A alone, then the cuts nearest to landing together (6, joined 1, 10A, 2, 4, 5, the test-only patch), tree `d21a486567d7b87c6591072d1a77ef674a4b33cd`. This takes the place of the run on `a7596cfc11e3`, which held the old cut 10 and had not started.
