@@ -227,6 +227,19 @@ What I ran:
 - First load with courses on: student Home 695.6 KB, teacher Home 811.7 KB, as the lane says. Both are over the limit on this base, as before, and need a main with #937.
 - Not run by me: the full suite (the lane's: 22,332 tests, 22,330 pass, 0 fail, 2 skipped); a real phone, Safari or a screen reader. The owner has not seen the tool's words.
 
+### The fix: the answer box no longer takes the cursor (`STEP-BOX-CURSOR`, no switch)
+
+sha256 `78efce87dbe4`, on main `df50a21a8`, tree `9b9e48427c2d`; over #978 and `SECURE-ONE-SLIP-2`, tree `7ad4114449d2`. The owner's yes: Q449, secure Tests only. **TAKE WITH CHANGES. The fix works; one test is red.**
+
+**Owed:**
+
+1. `answerEntryUx.test.mjs`, test 8, fails with the patch and passes on main. It pins the old text of the line the patch changes. It should pin the new line, not be loosened.
+2. The note says My Math Path keeps every key. It does not always (below). Correct the words.
+
+**What I ran, with real keys, at 1366 and 390 wide:** two points (a question of one part, and of two), the pair of numbers, and the table row. On main, 8 of 8 lose digits into the answer; an answer of -2 became 235 when the step was typed again as -135. With the fix, 0 of 8, and the answer stays -2. From the step, one Tab reaches the answer. Secure driver 655 of 655; ledger 0, lint 0, workflow files parse; 1,545 of 1,546 related tests, the one being point 1. The lane's full suite is still running.
+
+**Found beside it, on main, for a patch of its own:** My Math Path and Corrections have a rarer form of the fault. After "Check my step" says the step is right, the box closes when the step is changed, and opens again by itself, with the cursor, when the step is typed back to the accepted text. So with a Run of 1 accepted, clearing it and typing 12 leaves 1 in Run and puts 2 in the answer: 3 of 3 times on each. Corrections was tried on a small page of my own, not in the whole app.
+
 ### New courses: sine and cosine graphs (`PRECALCULUS-F4-WAVES`, behind `NEW_COURSES`, off)
 
 sha256 `1bc180aabe42`, on F5B with the no-tracking patch (tree `4da6228a3b8e`), tree `cb3c5e562299`, 5 commits. **TAKE for the screens, the wording, the printed page and the switched-off build.** The marking on the server goes to audit six or ten; I read it and found nothing wrong. Nothing here is on until the owner turns the courses on, and the owner has not seen the tool's words.
@@ -251,7 +264,7 @@ sha256 `1bc180aabe42`, on F5B with the no-tracking patch (tree `4da6228a3b8e`), 
 - **Where.** `RichQuestionRuntime.jsx:494`: `autoFocus` is true for the open part while `walk.focus === 0`, and the box is mounted new each time the step opens it. A box that opens because of the step should not take the cursor.
 - **Who can meet it.** A secure Test question whose part has a `checkpoint`. A teacher's imported lesson may carry them. In the repository, only one question in a teacher import file does. Whether any class has one in a Test, I cannot see from here.
 - **The question frame lane found the same fault by itself.** With its steps (Rise -20, Run 10, real keys at 180 ms) I saw it 6 of 6 times: Run keeps 1 and the 0 is saved as the answer. Its fix is in its full run. The lane reports that on main the pair of numbers and the table row also lose their last digit into the answer; I have not tried those two yet.
-- **By reading only:** the pair of numbers and the table row steps open the box the same way. The DOL screen (`MultiAnswerGrader.jsx`) moves the cursor only when the student changes part, so it should be safe. My Math Path opens the box from the "Check my step" button. None of these three was tried.
+- **By reading only:** the pair of numbers and the table row steps open the box the same way. The DOL screen (`MultiAnswerGrader.jsx`) moves the cursor only when the student changes part, so it should be safe. My Math Path opens the box from the "Check my step" button. All were tried later; see the fix, below.
 
 ### The follow-up: resuming a Test while the student is away (`SECURE-ONE-SLIP-2`)
 
