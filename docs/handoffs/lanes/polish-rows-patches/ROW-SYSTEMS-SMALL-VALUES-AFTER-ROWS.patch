@@ -1,0 +1,222 @@
+diff --git a/docs/plans/switch-ledger/functions/shared/serverGrading/tools/systemsWorkspace/algebraic.mjs.json b/docs/plans/switch-ledger/functions/shared/serverGrading/tools/systemsWorkspace/algebraic.mjs.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..42b477cdc7002eb3cf4e8e98d16fbaf2105ec4db
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/serverGrading/tools/systemsWorkspace/algebraic.mjs.json
+@@ -0,0 +1,4 @@
++[
++{"key":"907e0ddc393133bd","at":"+171","box":"d","what":"0 is right for a coordinate only where the coordinate is 0; the 0.05 allowance stays; systemsWorkspaceSmallValues.test.mjs"},
++{"key":"a1e7c07ff4004c75","at":"+54","box":"d","what":"0 is right for a coordinate only where the coordinate is 0; the 0.05 allowance stays; systemsWorkspaceSmallValues.test.mjs"}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/serverGrading/tools/systemsWorkspace/graphical.mjs.json b/docs/plans/switch-ledger/functions/shared/serverGrading/tools/systemsWorkspace/graphical.mjs.json
+index f8a2fa50cb5406b65119af584908adc6bc03677a..734fd815923da83dbbcb33ccbaa101b0ec86e3ac 100644
+--- a/docs/plans/switch-ledger/functions/shared/serverGrading/tools/systemsWorkspace/graphical.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/serverGrading/tools/systemsWorkspace/graphical.mjs.json
+@@ -5,6 +5,9 @@
+ {"key":"4649f8e8b1dc075c","at":"+45","box":"d","what":"OWN-POINT-NOT-THE-MARKED-ONE: a point of the student's own may not be the one point the question marks, and the step says so before any check."},
+ {"key":"60ae2ad20d701068","at":"+358","box":"d","what":"OWN-POINT-IS-GRADED: a question that asks for a point of the student's own now counts it, and one that asks for a solution takes only a solution."},
+ {"key":"7ec7438a4f819a3d","at":"+463","box":"d","what":"OWN-POINT-IS-GRADED: a question that asks for a point of the student's own now counts it, and one that asks for a solution takes only a solution."},
++{"key":"8c45ece8998ab2bd","at":"+28,2","box":"d","what":"0 is right for a coordinate only where the coordinate is 0; the 0.05 allowance stays; systemsWorkspaceSmallValues.test.mjs"},
++{"key":"9cf2a856c1bc9c08","at":"+115","box":"d","what":"0 is right for a coordinate only where the coordinate is 0; the 0.05 allowance stays; systemsWorkspaceSmallValues.test.mjs"},
+ {"key":"baaa7c6f6c798168","at":"+409,4","box":"d","what":"OWN-POINT-NOT-THE-MARKED-ONE: a point of the student's own may not be the one point the question marks, and the step says so before any check."},
+-{"key":"d6851ecf0105cbef","at":"+433,3","box":"d","what":"OWN-POINT-IS-GRADED: a question that asks for a point of the student's own now counts it, and one that asks for a solution takes only a solution."}
++{"key":"d6851ecf0105cbef","at":"+433,3","box":"d","what":"OWN-POINT-IS-GRADED: a question that asks for a point of the student's own now counts it, and one that asks for a solution takes only a solution."},
++{"key":"f5316f89b935b0e7","at":"+158,3","box":"d","what":"0 is right for a coordinate only where the coordinate is 0; the 0.05 allowance stays; systemsWorkspaceSmallValues.test.mjs"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/toolMath/systemsWorkspace/solutionValue.mjs.json b/docs/plans/switch-ledger/functions/shared/toolMath/systemsWorkspace/solutionValue.mjs.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..99a5197e03f5c10de48d533fa200bc94cf1a9b64
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/toolMath/systemsWorkspace/solutionValue.mjs.json
+@@ -0,0 +1,3 @@
++[
++{"key":"b81040c36df12020","at":"+1,9 (added)","box":"d","what":"0 is right for a coordinate only where the coordinate is 0; the 0.05 allowance stays; systemsWorkspaceSmallValues.test.mjs"}
++]
+diff --git a/docs/plans/switch-ledger/notes/systems-workspace-small-values.md b/docs/plans/switch-ledger/notes/systems-workspace-small-values.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..55e377c8bec34b13c62bf71f39834808fe43a58f
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/systems-workspace-small-values.md
+@@ -0,0 +1,13 @@
++# Systems workspace: small values
++
++0 is right for a coordinate only where the coordinate is 0; the 0.05 allowance stays
++
++**Before:** 0 was right for x = 0.04 (0.05 either way).
++
++**Now:** 0 is right only where the coordinate is 0, or under 0.00005, where the reduced matrix on screen prints 0. Every other answer is marked as before: 0.3 and 0.37 are still right for 1/3.
++
++**Not changed:** the 0.05 allowance; the step-by-step systems of three equations and questions marked exactly, which already refuse a near number; the typed sides of a verification; the points on a graph.
++
++**Tests:** `tests/tools/systemsWorkspaceSmallValues.test.mjs`.
++
++Nothing stored is marked again. Marking changes in the browser and on the server: this needs a Functions deploy, with or before Hosting.
+diff --git a/docs/plans/switch-ledger/src/tools/shared/reviews/systemsWorkspaceReview.js.json b/docs/plans/switch-ledger/src/tools/shared/reviews/systemsWorkspaceReview.js.json
+index c5000f9538f130750172777710178b849eb8429b..8f085eefcf0c4017020315182b5fadddf6920eed 100644
+--- a/docs/plans/switch-ledger/src/tools/shared/reviews/systemsWorkspaceReview.js.json
++++ b/docs/plans/switch-ledger/src/tools/shared/reviews/systemsWorkspaceReview.js.json
+@@ -2,6 +2,7 @@
+ {"key":"235892d7244edeeb","at":"+81","box":"d","what":"OWN-POINT-NOT-THE-MARKED-ONE: a point of the student's own may not be the one point the question marks, and the step says so before any check."},
+ {"key":"39030d11433a7ddc","at":"+1120","box":"d","what":"OWN-POINT-IS-GRADED: a question that asks for a point of the student's own now counts it, and one that asks for a solution takes only a solution."},
+ {"key":"50481b9ef7a83a8b","at":"+188","box":"d","what":"a comment: the boxes now also take fractions"},
++{"key":"5a198a4afde8800e","at":"+186,5","box":"d","what":"the worked solution never states 0 for a coordinate that is not 0; systemsWorkspaceSmallValues.test.mjs"},
+ {"key":"66f81434c94effd2","at":"+154","box":"d","what":"a comment: the boxes now also take fractions"},
+ {"key":"9f5d54189f23e341","at":"+207","box":"d","what":"a comment: the boxes now also take fractions"},
+ {"key":"b2a959b7485e980a","at":"+1119,2","box":"d","what":"OWN-POINT-NOT-THE-MARKED-ONE: a point of the student's own may not be the one point the question marks, and the step says so before any check."},
+diff --git a/functions/shared/serverGrading/tools/systemsWorkspace/algebraic.mjs b/functions/shared/serverGrading/tools/systemsWorkspace/algebraic.mjs
+index 9d7194832d2ca8d92e3d34d7487a2f800803a9a3..5a79991930dd4a00b32f10308303049bca4f2781 100644
+--- a/functions/shared/serverGrading/tools/systemsWorkspace/algebraic.mjs
++++ b/functions/shared/serverGrading/tools/systemsWorkspace/algebraic.mjs
+@@ -51,7 +51,7 @@
+  * or x/y/z, studentChoice, verification required).
+  */
+ import { gradedResult, ungradedResult } from '../../gradingResult.mjs';
+-import { matchesNumericAnswer } from '../../../toolMath/shared/toolMath.mjs';
++import { matchesSolutionValue } from '../../../toolMath/systemsWorkspace/solutionValue.mjs';
+ import {
+   algebraicSystemDimension,
+   degenerateStatementTruth,
+@@ -168,7 +168,7 @@ const specialCaseChoice = (work, field) => {
+  */
+ const valueMatches = (value, target, exact) => (exact
+   ? value !== null && reductionValueMatches(value, target)
+-  : matchesNumericAnswer(value, target, 0.05));
++  : matchesSolutionValue(value, target));
+ 
+ const gradeOrderedPair = (config, expected, work, { exact = false } = {}) => {
+   const { variables, equations } = config;
+diff --git a/functions/shared/serverGrading/tools/systemsWorkspace/graphical.mjs b/functions/shared/serverGrading/tools/systemsWorkspace/graphical.mjs
+index 037d9e7bd4a4a5410907a531068d6427bfb1a55e..7acfa946b2c467e971f3779b3b7ea982bbeaf789 100644
+--- a/functions/shared/serverGrading/tools/systemsWorkspace/graphical.mjs
++++ b/functions/shared/serverGrading/tools/systemsWorkspace/graphical.mjs
+@@ -25,7 +25,8 @@
+  */
+ import { gradedResult, ungradedResult } from '../../gradingResult.mjs';
+ import { gradeMultiAnswerResponse, multiAnswerFields } from '../../../ordinaryResponseGrading.mjs';
+-import { matchesNumericAnswer, parseNumericAnswer, solveTwoLines } from '../../../toolMath/shared/toolMath.mjs';
++import { parseNumericAnswer, solveTwoLines } from '../../../toolMath/shared/toolMath.mjs';
++import { matchesSolutionValue } from '../../../toolMath/systemsWorkspace/solutionValue.mjs';
+ import {
+   SYSTEMS_WORKSPACE_DEFAULTS,
+   inequalityRelationToken,
+@@ -111,7 +112,7 @@ const linear = (question, work) => {
+     parts.push(part(
+       'solution',
+       'Intersection point',
+-      matchesNumericAnswer(work.x, solution.x, 0.05) && matchesNumericAnswer(work.y, solution.y, 0.05),
++      matchesSolutionValue(work.x, solution.x) && matchesSolutionValue(work.y, solution.y),
+       typed(work.x) && typed(work.y),
+       pairText(work.x, work.y),
+     ));
+@@ -154,9 +155,9 @@ const matrix = (question, work) => {
+     parts.push(part(
+       'solution',
+       'Solution',
+-      matchesNumericAnswer(work.x, solution.x, 0.05)
+-        && matchesNumericAnswer(work.y, solution.y, 0.05)
+-        && (!isMatrix3 || matchesNumericAnswer(work.z, solution.z, 0.05)),
++      matchesSolutionValue(work.x, solution.x)
++        && matchesSolutionValue(work.y, solution.y)
++        && (!isMatrix3 || matchesSolutionValue(work.z, solution.z)),
+       coordinatesTyped,
+       isMatrix3 ? `(${entry(work.x)}, ${entry(work.y)}, ${entry(work.z)})` : pairText(work.x, work.y),
+     ));
+diff --git a/functions/shared/toolMath/systemsWorkspace/solutionValue.mjs b/functions/shared/toolMath/systemsWorkspace/solutionValue.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..3c8f19ff90ecb285f8e77a89099d85b0d3a59165
+--- /dev/null
++++ b/functions/shared/toolMath/systemsWorkspace/solutionValue.mjs
+@@ -0,0 +1,9 @@
++import { matchesNumericAnswer, parseNumericAnswer } from '../shared/toolMath.mjs';
++
++/*
++ * A typed coordinate of a solution: within 0.05, as always, but 0 only where
++ * the coordinate is 0 (0 used to be right for 0.04). Under 0.00005 the reduced
++ * matrix on screen prints 0, so 0 is right there.
++ */
++export const matchesSolutionValue = (typed, value) => matchesNumericAnswer(typed, value, 0.05)
++  && (parseNumericAnswer(typed) !== 0 || Math.abs(value) < 0.00005);
+diff --git a/src/tools/shared/reviews/systemsWorkspaceReview.js b/src/tools/shared/reviews/systemsWorkspaceReview.js
+index ded3644dbff61c654264208daf6c1553dfbb0666..24fdc945c6dc84cc087496dd622a4187481e45d7 100644
+--- a/src/tools/shared/reviews/systemsWorkspaceReview.js
++++ b/src/tools/shared/reviews/systemsWorkspaceReview.js
+@@ -183,7 +183,11 @@ const stated = (value) => {
+   const [numerator, denominator] = exact(value).replace(MINUS, '-').split('/');
+   return denominator === undefined ? Number(numerator) : Number(numerator) / Number(denominator);
+ };
+-const approx = (value, places = 2) => signed(String(clean(Number(Number(value).toFixed(places)))));
++// Never 0 for a value that is not 0: 1/300 prints as 0.0033, which is marked right, and 0 is not.
++const approx = (value, places = 2) => {
++  const fixed = clean(Number(Number(value).toFixed(places)));
++  return signed(String(fixed === 0 && Math.abs(value) >= 0.00005 ? Number(Number(value).toPrecision(2)) : fixed));
++};
+ // Display only: exact where it can be, otherwise marked as rounded.
+ const shown = (value) => exactOrNull(value) ?? `≈ ${approx(value)}`;
+ // What goes in a box as a decimal: exact when it has at most four
+diff --git a/tests/tools/systemsWorkspaceSmallValues.test.mjs b/tests/tools/systemsWorkspaceSmallValues.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..b47877976425ec0bf735429af89cca3e9947039a
+--- /dev/null
++++ b/tests/tools/systemsWorkspaceSmallValues.test.mjs
+@@ -0,0 +1,61 @@
++// The systems workspace allows 0.05 either way. 0 is not a rounding of 0.04, so it is no longer right for it.
++import assert from 'node:assert/strict';
++import test from 'node:test';
++import grader from '../../functions/shared/serverGrading/tools/systemsWorkspace.mjs';
++import { gradeWorkWithGrader } from '../../functions/shared/serverGrading/toolWorkGrading.mjs';
++import { buildSystemsWorkspaceReview } from '../../src/tools/shared/reviews/systemsWorkspaceReview.js';
++
++const marks = (question, work) => Object.fromEntries(gradeWorkWithGrader({ grader, question: { type: 'systemsWorkspace', ...question }, work }).parts.map((part) => [part.id, part.isCorrect]));
++
++const lines = (m1, x) => ({ mode: 'linear', system: { m1, b1: -m1 * x, m2: 0, b2: 0 } });
++const solution = (x, typed) => marks(lines(1, x), { classification: 'one', x: typed, y: '0' }).solution;
++
++test('0 is not right for a coordinate that is not 0', () => {
++  for (const x of [0.04, -0.04, 0.05, 1 / 30]) for (const typed of ['0', '0.00', '-0', '0/3']) assert.equal(solution(x, typed), false, `${typed} for ${x}`);
++  for (const typed of ['0.04', '1/25', '0.02', '0.08', '0.001']) assert.equal(solution(0.04, typed), true, `${typed}: the 0.05 allowance stays`);
++});
++
++test('0 is still right where the coordinate is 0, or the screen itself prints 0', () => {
++  assert.equal(solution(0, '0'), true);
++  assert.equal(solution(0, '0.03'), true);
++  // 0.3 − 0.1 − 0.2 is meant as 0; the reduced matrix prints four places.
++  assert.equal(solution(0.3 - 0.1 - 0.2, '0'), true);
++  assert.equal(solution(0.00004, '0'), true);
++});
++
++test('y and z are read the same way as x, one at a time', () => {
++  const line = { mode: 'linear', system: { m1: 1, b1: 0.04, m2: 0, b2: 0.04 } };
++  const two = { mode: 'matrix', matrix: { a11: 1, a12: 0, b1: 2, a21: 0, a22: 25, b2: 1 } };
++  const three = { mode: 'matrix3', matrix: { rows: [[1, 0, 0, 2], [0, 25, 0, 1], [0, 0, 25, 1]] } };
++  const mark = (question, typed) => marks(question, { classification: 'one', technologyUsed: true, ...typed }).solution;
++  assert.deepEqual([mark(line, { x: '0', y: '0.04' }), mark(line, { x: '0', y: '0' })], [true, false]);
++  assert.deepEqual([mark(two, { x: '2', y: '0.04' }), mark(two, { x: '2', y: '0' })], [true, false]);
++  assert.deepEqual([mark(three, { x: '2', y: '0.04', z: '0.04' }), mark(three, { x: '2', y: '0', z: '0.04' }), mark(three, { x: '2', y: '0.04', z: '0' })], [true, false, false]);
++});
++
++test('ordinary answers are read exactly as before', () => {
++  for (const [typed, right] of [['0.3', true], ['0.33', true], ['0.37', true], ['0.39', false]]) assert.equal(solution(1 / 3, typed), right, typed);
++  assert.equal(solution(1, '0'), false);
++});
++
++test('the worked solution never states 0 for a coordinate that is not 0', () => {
++  for (const x of [1 / 300, 1 / 130, -1 / 700]) {
++    const question = { type: 'systemsWorkspace', ...lines(300, x) };
++    const review = buildSystemsWorkspaceReview(question);
++    assert.ok(review, String(x));
++    const [, stated] = JSON.stringify(review.items).match(/\(([−-]?[\d.]+), 0\)/) || [];
++    assert.ok(stated, JSON.stringify(review.items));
++    assert.equal(marks(question, { classification: 'one', x: stated, y: '0' }).solution, true, stated);
++  }
++});
++
++test('the matrix view and the substitution and elimination views read it the same way', () => {
++  const matrix = { mode: 'matrix', matrix: { a11: 25, a12: 0, b1: 1, a21: 0, a22: 1, b2: 2 } };
++  const algebraic = { mode: 'algebraic', method: 'substitution', equations: ['25x + y = 3', 'y = 2'], variables: ['x', 'y'], requireVerification: false };
++  const seen = [];
++  for (const typed of ['0.04', '0']) {
++    seen.push(Object.fromEntries(Object.entries(marks(matrix, { classification: 'one', x: typed, y: '2' })).filter(([id]) => id === 'solution')));
++    seen.push(marks(algebraic, { values: { x: Number(typed), y: 2 } }));
++  }
++  assert.deepEqual(seen, [{ solution: true }, { 'value-x': true, 'value-y': true }, { solution: false }, { 'value-x': false, 'value-y': true }]);
++});

@@ -1,0 +1,222 @@
+diff --git a/docs/plans/switch-ledger/functions/shared/serverGrading/tools/signSolutionAnalyzer.mjs.json b/docs/plans/switch-ledger/functions/shared/serverGrading/tools/signSolutionAnalyzer.mjs.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..a0642ee63f9db93354ba6e4d3279d58a8bd51123
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/serverGrading/tools/signSolutionAnalyzer.mjs.json
+@@ -0,0 +1,8 @@
++[
++{"key":"14ff98726b0b5451","at":"+166","box":"d","what":"a small value is right only within a twentieth of it, so 0 is no longer right for 0.008; signSolutionAnalyzerSmallValues.test.mjs"},
++{"key":"498a1fa456e2aafa","at":"+156,4","box":"d","what":"a small value is right only within a twentieth of it, so 0 is no longer right for 0.008; signSolutionAnalyzerSmallValues.test.mjs"},
++{"key":"8671666e73f67b13","at":"+182,7","box":"d","what":"a small value is right only within a twentieth of it, so 0 is no longer right for 0.008; signSolutionAnalyzerSmallValues.test.mjs"},
++{"key":"898ba2db1f82d68c","at":"+192","box":"d","what":"a small value is right only within a twentieth of it, so 0 is no longer right for 0.008; signSolutionAnalyzerSmallValues.test.mjs"},
++{"key":"a12aeeab9e2361c0","at":"+142,2","box":"d","what":"a small value is right only within a twentieth of it, so 0 is no longer right for 0.008; signSolutionAnalyzerSmallValues.test.mjs"},
++{"key":"b4ab34d01db244c9","at":"+30,2","box":"d","what":"a small value is right only within a twentieth of it, so 0 is no longer right for 0.008; signSolutionAnalyzerSmallValues.test.mjs"}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/toolMath/signSolutionAnalyzer/signSolutionMath.mjs.json b/docs/plans/switch-ledger/functions/shared/toolMath/signSolutionAnalyzer/signSolutionMath.mjs.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..34f29198e64b0f2a23fefe8f334a9835a0ae4fbf
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/toolMath/signSolutionAnalyzer/signSolutionMath.mjs.json
+@@ -0,0 +1,5 @@
++[
++{"key":"bdb42625e7ac783c","at":"+1","box":"d","what":"a small value is right only within a twentieth of it, so 0 is no longer right for 0.008; signSolutionAnalyzerSmallValues.test.mjs"},
++{"key":"d21e87ed50b9067e","at":"+222","box":"d","what":"a small value is right only within a twentieth of it, so 0 is no longer right for 0.008; signSolutionAnalyzerSmallValues.test.mjs"},
++{"key":"f17b7f2d0b26d3b0","at":"+224,2","box":"d","what":"a small value is right only within a twentieth of it, so 0 is no longer right for 0.008; signSolutionAnalyzerSmallValues.test.mjs"}
++]
+diff --git a/docs/plans/switch-ledger/notes/sign-and-solution-analyzer-small-values.md b/docs/plans/switch-ledger/notes/sign-and-solution-analyzer-small-values.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..ee2f506dece1a3e2ef451c0d46c953d2f83ab3af
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/sign-and-solution-analyzer-small-values.md
+@@ -0,0 +1,13 @@
++# Sign and solution analyzer: small values
++
++A small value is right only within a twentieth of it, so 0 is no longer right for 0.008.
++
++**Before:** in the radical solve view 0 was right for a side of 0.008, a coefficient and a candidate (0.01 either way).
++
++**Now:** A typed decimal is right within the old allowance or a twentieth of the value, whichever is less. Exactly a twentieth off is right. Nothing changes from 0.2 up. A value that is zero still takes 0. Beside a rounded candidate (0.667 for 2/3), the 0 that the exact candidate gives is still right. The equation printed 0.00064 as 0.0006, which a student may copy: it now prints 0.00064.
++
++**Not changed:** the sign charts and the radical check, where the student picks.
++
++**Tests:** `tests/tools/signSolutionAnalyzerSmallValues.test.mjs`.
++
++Nothing stored is marked again. Marking changes in the browser and on the server: this needs a Functions deploy, with or before Hosting.
+diff --git a/docs/plans/switch-ledger/src/tools/signSolutionAnalyzer/radicalSolveReadout.js.json b/docs/plans/switch-ledger/src/tools/signSolutionAnalyzer/radicalSolveReadout.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..06894ac8223fc453a2348f17a71befaa2c08c3db
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/tools/signSolutionAnalyzer/radicalSolveReadout.js.json
+@@ -0,0 +1,4 @@
++[
++{"key":"35df36e60dc53f69","at":"+13,8","box":"a","what":"a small value is printed with enough figures that a copy of it is marked right; signSolutionAnalyzerSmallValues.test.mjs"},
++{"key":"f600c9b25532e649","at":"+7,2","box":"a","what":"a small value is printed with enough figures that a copy of it is marked right; signSolutionAnalyzerSmallValues.test.mjs"}
++]
+diff --git a/functions/shared/serverGrading/tools/signSolutionAnalyzer.mjs b/functions/shared/serverGrading/tools/signSolutionAnalyzer.mjs
+index 65aa0ed446a43ee40768edf3f502bd4d6837d6f9..eaf0f526f65a7ad1a404c0cdfeba48bff8b48321 100644
+--- a/functions/shared/serverGrading/tools/signSolutionAnalyzer.mjs
++++ b/functions/shared/serverGrading/tools/signSolutionAnalyzer.mjs
+@@ -27,8 +27,8 @@
+ import declaration from '../declarations/signSolutionAnalyzer.mjs';
+ import { bindToolGrader } from '../toolGraderDefinition.mjs';
+ import { gradedResult, ungradedResult } from '../gradingResult.mjs';
+-import { parsePolynomial, samePolynomial } from '../../algebraicForm.mjs';
+-import { matchesNumericAnswer } from '../../toolMath/shared/toolMath.mjs';
++import { parsePolynomial } from '../../algebraicForm.mjs';
++import { decimalTolerance, matchesNumericAnswer, nearlyEqual } from '../../toolMath/shared/toolMath.mjs';
+ import {
+   RADICAL_SOLVE_DEFAULT,
+   buildSignIntervals,
+@@ -139,7 +139,8 @@ const radicalCheck = (question, work) => withKey(
+  *   final       the solutions of the original equation, or no real solution
+  *
+  * Expressions are read as polynomials in the equation's variable
+- * (algebraicForm.mjs), values as numbers or fractions within 0.01.
++ * (algebraicForm.mjs), values as numbers or fractions within 0.01, or a
++ * twentieth of the value where that is less.
+  */
+ const entry = (value) => (typeof value === 'string' || typeof value === 'number' ? String(value) : '');
+ const filled = (value) => entry(value).trim() !== '';
+@@ -152,13 +153,17 @@ const polynomialIn = (coefficients, variable) => new Map(coefficients
+   })
+   .filter(([, value]) => Math.abs(value) > 1e-12));
+ 
++// Two polynomials coefficient by coefficient, each within decimalTolerance of the key's.
++const sameTypedPolynomial = (typed, expected) => [...new Set([...typed.keys(), ...expected.keys()])]
++  .every((key) => nearlyEqual(typed.get(key) || 0, expected.get(key) || 0, decimalTolerance(expected.get(key) || 0)));
++
+ const expressionPart = (id, label, value, expected, variable) => {
+   const parsed = filled(value) ? parsePolynomial(entry(value)) : null;
+   return {
+     id,
+     label,
+     isComplete: filled(value),
+-    isCorrect: Boolean(parsed) && samePolynomial(parsed, polynomialIn(expected, variable), 0.01),
++    isCorrect: Boolean(parsed) && sameTypedPolynomial(parsed, polynomialIn(expected, variable)),
+     response: entry(value),
+   };
+ };
+@@ -174,11 +179,17 @@ const radicalSolve = (question, work) => withKey(
+     const checked = candidates.kind === 'values' ? candidates.values.map((value, index) => {
+       const row = rows[index] && typeof rows[index] === 'object' && !Array.isArray(rows[index]) ? rows[index] : {};
+       const sides = radicalSolveSides(key.equation, value);
+-      const leftRight = sides.left === null ? isNotRealEntry(entry(row.left)) : matchesNumericAnswer(entry(row.left), sides.left, 0.01);
++      // A rounded candidate (0.667 for 2/3) moves a side off 0; the 0 the exact
++      // candidate gives is still right there.
++      const exact = key.candidates.find((candidate) => sameRadicalValueSet([value], [candidate]));
++      const exactSides = exact === undefined ? sides : radicalSolveSides(key.equation, exact);
++      const sideMatches = (typed, side) => matchesNumericAnswer(entry(typed), sides[side], 0.01)
++        && [sides, exactSides].some((at) => at[side] !== null && matchesNumericAnswer(entry(typed), at[side], decimalTolerance(at[side])));
++      const leftRight = sides.left === null ? isNotRealEntry(entry(row.left)) : sideMatches(row.left, 'left');
+       const decided = typeof row.decision === 'string' && DECISIONS.includes(row.decision) ? row.decision : '';
+       return {
+         complete: filled(row.left) && filled(row.right) && decided !== '',
+-        correct: leftRight && matchesNumericAnswer(entry(row.right), sides.right, 0.01) && decided === (sides.holds ? 'solution' : 'extraneous'),
++        correct: leftRight && sideMatches(row.right, 'right') && decided === (sides.holds ? 'solution' : 'extraneous'),
+         response: `${variable} = ${value}: ${entry(row.left) || '?'} vs ${entry(row.right) || '?'}, ${decided || '?'}`,
+       };
+     }) : [];
+diff --git a/functions/shared/toolMath/signSolutionAnalyzer/signSolutionMath.mjs b/functions/shared/toolMath/signSolutionAnalyzer/signSolutionMath.mjs
+index 72fbab0edd9f0e97d2e0e1d0b893813713d14e49..43aae767ff5f20a45d87f5fdd734ed2d0e526cf2 100644
+--- a/functions/shared/toolMath/signSolutionAnalyzer/signSolutionMath.mjs
++++ b/functions/shared/toolMath/signSolutionAnalyzer/signSolutionMath.mjs
+@@ -1,4 +1,4 @@
+-import { nearlyEqual, parseNumericAnswer } from '../shared/toolMath.mjs';
++import { decimalTolerance, nearlyEqual, parseNumericAnswer } from '../shared/toolMath.mjs';
+ 
+ const uniqueSorted = (values = []) => [...new Set(values.map(Number).filter(Number.isFinite))].sort((a, b) => a - b);
+ 
+@@ -219,10 +219,10 @@ export const parseRadicalValueList = (text, variable = 'x') => {
+   return { kind: 'values', values: distinct.map(tidyZero) };
+ };
+ 
+-/** The same set of values, in any order, each within the tolerance. */
++/** The same set of values, in any order, each within the tolerance, or a twentieth of the value where that is less. */
+ export const sameRadicalValueSet = (typed = [], expected = [], tolerance = 0.01) => typed.length === expected.length
+-  && expected.every((value) => typed.some((entry) => Math.abs(entry - value) <= tolerance))
+-  && typed.every((entry) => expected.some((value) => Math.abs(entry - value) <= tolerance));
++  && expected.every((value) => typed.some((entry) => nearlyEqual(entry, value, decimalTolerance(value, tolerance))))
++  && typed.every((entry) => expected.some((value) => nearlyEqual(entry, value, decimalTolerance(value, tolerance))));
+ 
+ // "Not real" for the left side at a value where an even root is of a negative.
+ const NOT_REAL_WORDS = /^(?:undefined|not real|non-?real|imaginary|no real (?:value|number)|not a real number|dne|does not exist)$/i;
+diff --git a/src/tools/signSolutionAnalyzer/radicalSolveReadout.js b/src/tools/signSolutionAnalyzer/radicalSolveReadout.js
+index 717776e74de2ecb310c03a2b0cb94a5cf9670a05..7dddd8b658719d2c0a5a7e5e922c6481741cbce7 100644
+--- a/src/tools/signSolutionAnalyzer/radicalSolveReadout.js
++++ b/src/tools/signSolutionAnalyzer/radicalSolveReadout.js
+@@ -4,11 +4,20 @@
+  * "(3y + 1)^(1/3) + 5 = 0" — with the true minus sign and no "1y" or "+ −4".
+  * Display only: the grader reads the authored numbers, never this text.
+  */
++import { decimalTolerance, roundForScreen } from '../shared/toolMath.js';
++
+ const SUPERSCRIPT_DIGITS = '⁰¹²³⁴⁵⁶⁷⁸⁹';
+ const ROOT_SIGNS = Object.freeze({ 2: '√', 3: '∛', 4: '∜' });
+ 
+ const tidy = (value) => (Object.is(value, -0) ? 0 : value);
+-const magnitude = (value) => String(Number(Math.abs(value).toFixed(4)));
++// Never 6.4e-7: plain digits.
++const plain = (value) => (value !== 0 && value < 1e-6 ? value.toFixed(12).replace(/0+$/, '') : String(value));
++// Four places, or four significant figures where a copy would be marked wrong (0.0006 for 0.00064).
++const magnitude = (value) => {
++  const size = Math.abs(value);
++  const four = Number(size.toFixed(4));
++  return plain(Math.abs(four - size) <= decimalTolerance(size) ? four : roundForScreen(size));
++};
+ const number = (value) => (tidy(value) < 0 ? `−${magnitude(value)}` : magnitude(value));
+ 
+ /** mx + b in the variable: "y − 2", "−3x − 5", "5m + 4", "x", "6". */
+diff --git a/tests/tools/signSolutionAnalyzerSmallValues.test.mjs b/tests/tools/signSolutionAnalyzerSmallValues.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..d0fefdecbdd80d3cce403107435fc836b3c35dc7
+--- /dev/null
++++ b/tests/tools/signSolutionAnalyzerSmallValues.test.mjs
+@@ -0,0 +1,48 @@
++// The radical solve view allowed 0.01 either way however small the value, so 0 was right for a side of 0.008.
++import assert from 'node:assert/strict';
++import test from 'node:test';
++import grader from '../../functions/shared/serverGrading/tools/signSolutionAnalyzer.mjs';
++import { gradeWorkWithGrader } from '../../functions/shared/serverGrading/toolWorkGrading.mjs';
++import { linearReadout } from '../../src/tools/signSolutionAnalyzer/radicalSolveReadout.js';
++import { sameRadicalValueSet } from '../../functions/shared/toolMath/signSolutionAnalyzer/signSolutionMath.mjs';
++
++const marks = (question, work) => Object.fromEntries(gradeWorkWithGrader({ grader, question: { type: 'signSolutionAnalyzer', ...question }, work }).parts.map((part) => [part.id, part.isCorrect]));
++
++// √x = 0.008, so x = 0.000064.
++const SMALL = { mode: 'radicalSolve', radicalEquation: { index: 2, coefficient: 1, radicand: { m: 1, b: 0 }, outside: 0, rhs: { m: 0, b: 0.008 }, variable: 'x' } };
++const work = (side, x) => ({ isolated: side, raised: x, candidates: x, rows: [{ left: side, right: side, decision: 'solution' }], finalAnswer: x });
++const solve = (question, typed) => marks(question, typed);
++
++test('small sides and candidates are right within a twentieth of them, and never as 0', () => {
++  assert.ok(Object.values(solve(SMALL, work('0.008', '0.000064'))).every(Boolean), JSON.stringify(solve(SMALL, work('0.008', '0.000064'))));
++  const zero = solve(SMALL, work('0', '0'));
++  assert.deepEqual([zero.isolate, zero.raise, zero.candidates, zero.final], [false, false, false, false]);
++  const near = solve(SMALL, { ...work('0.0084', '0.000064'), rows: [{ left: '0', right: '0', decision: 'solution' }] });
++  assert.deepEqual([near.isolate, near.check], [true, false]);
++});
++
++test('a side that is 0 at the exact candidate is still 0 beside a rounded one', () => {
++  // √(x + 1/3) + 1 = 3x − 2: x = 13/9, and 2/3 is extraneous (2 against 0). At the typed 0.667 the right side is 0.001.
++  const question = { mode: 'radicalSolve', radicalEquation: { index: 2, coefficient: 1, radicand: { m: 1, b: 1 / 3 }, outside: 1, rhs: { m: 3, b: -2 }, variable: 'x' } };
++  const check = (right) => marks(question, { candidates: '0.667, 13/9', rows: [{ left: '2', right, decision: 'extraneous' }, { left: '7/3', right: '7/3', decision: 'solution' }] });
++  assert.deepEqual([check('0').candidates, check('0').check, check('0.001').check, check('0.02').check], [true, true, true, false]);
++});
++
++test('every typed value needs a value of its own, and every value a typed one', () => {
++  assert.equal(sameRadicalValueSet([0.015, 0.008], [0.008, 0.015]), true);
++  assert.equal(sameRadicalValueSet([0.008, 0.008], [0.008, 0.015]), false, '0.015 has no typed value');
++  assert.equal(sameRadicalValueSet([0.008, 0.012], [0.008, 0.008]), false, '0.012 is no value');
++});
++
++test('from 0.2 up nothing changes', () => {
++  const question = { mode: 'radicalSolve', radicalEquation: { index: 2, coefficient: 1, radicand: { m: 1, b: 0 }, outside: 0, rhs: { m: 0, b: 1 / 3 }, variable: 'x' } };
++  for (const [side, right] of [['0.33', true], ['0.34', true], ['0.32', false]]) assert.equal(marks(question, work(side, '1/9')).isolate, right, side);
++});
++
++test('the equation prints a small number so that a copy of it is marked right', () => {
++  for (const [value, printed] of [[0.00064, '0.00064'], [-0.00004, '−0.00004'], [0.00000064, '0.00000064'], [0.0123, '0.0123'], [1 / 3, '0.3333'], [2.5, '2.5'], [0, '0']]) {
++    assert.equal(linearReadout(0, value), printed);
++    const question = { ...SMALL, radicalEquation: { ...SMALL.radicalEquation, rhs: { m: 0, b: value } } };
++    assert.equal(marks(question, { isolated: printed }).isolate, true, printed);
++  }
++});

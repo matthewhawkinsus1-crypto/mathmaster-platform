@@ -293,6 +293,50 @@ Run through each tool's own server grader on main `91a552ff0ea1`:
 
 On main, a try is used when one box is empty (or "2/") and the rest are filled, in: composition, inverse, function investigation, transformations (match and anchor), the inequality's own point, and the function builder. Found by audit ten, given to this lane (December 24). The Geometry and new courses lanes have the same question for the new tools, so one answer covers all. The new courses lane is making the list. **No code until the owner answers.**
 
+## Small values in eight more tools: one patch each
+
+Seven tools marked 0 right for 0.008, and the systems workspace marked it right for 0.04. All cut for main `8397800f1` (tree `e27e20318380`). **Each waits for the owner's yes, by number. None has a switch. Each needs a Functions deploy, with or before Hosting.** Nothing stored is marked again.
+
+- **The seven** go on top of `ROW-BRIDGE-SMALL-VALUES.patch` (`72bd47f6b4a6`) and use its rule: right within the old allowance or a twentieth of the value, whichever is less. A value that is zero still takes 0. Nothing changes from 0.2 up (0.4 where the old allowance was 0.02).
+- **Systems workspace** stands on main alone. The 0.05 allowance stays; 0 is right only where the coordinate is 0, or under 0.00005, where the reduced matrix on screen prints 0. The owner can drop or change it without touching the others.
+
+| Tool | Patch `ROW-…-SMALL-VALUES.patch` | Sum | Tree alone (the seven: with the bridge) | Tree in order, after bridge and sequence | `…-AFTER-ROWS.patch` sum | Its tree |
+|---|---|---|---|---|---|---|
+| Polynomial workshop | POLYNOMIAL | `1fb44f455545` | `c255a0e4e429` | `ca660714d9cc` | `ff2c102949c4` | `9b0a35a01c14` |
+| Function investigation | INVESTIGATION | `9f1882ab4175` | `840f60a2a842` | `1895a7e8a220` | `2a1d475892a7` | `9322024ba6c0` |
+| Parabola lab | PARABOLA | `23bc9960ce5b` | `81728ab933b4` | `94e187ea0aa9` | `23bc9960ce5b` | `129ecbbcb142` |
+| Complex plane | COMPLEX-PLANE | `09e4a760155f` | `b43c6aa36b28` | `d6911741dc3c` | `09e4a760155f` | `8c663f55ad7c` |
+| Inverse and composition | INVERSE | `0d0650f9357c` | `b991ee5c57d9` | `74984df941f9` | `145afef590cb` | `6800ba2a5f3b` |
+| Transformations lab | TRANSFORMATIONS | `d10c39b926fa` | `74aeada1dda0` | `594bbf23faa3` | `60c3e894bef7` | `b7e4461ce2bf` |
+| Sign and solution analyzer | SIGN-ANALYZER | `8971b9586833` | `e4fb9b1648b2` | `5d0f757bca4f` | `8971b9586833` | `9603b901e1de` |
+| Systems workspace | SYSTEMS | `49b65a20290f` | `4bbde9af0499` | `f6cce6a3642c` | `c7c10c9d815f` | `9c8c9b7c1ca0` |
+
+**The `AFTER-ROWS` cuts** are for a main that already has rows 533 to 556 and 412's laptop patch (tree `e1e8ccc5a0c6`), applied in the table's order after `ROW-BRIDGE-SMALL-VALUES-AFTER-ROWS.patch` (`368ee1887eb7`, tree `12fba13db80b`) and `ROW-SEQUENCE-SMALL-VALUES-AFTER-ROWS.patch` (`e894ab0fae03`, tree `31bc889337b0`). Rows 554 and 556 touch the same lines: in code for the polynomial, investigation, inverse and transformations patches; for the bridge and sequence only in ledger files. Both sides are kept: 556's reading of fractions, with the new allowance.
+
+**Screens that change.** A student may copy what the screen prints, so a printed number must be marked right.
+
+- Inverse and composition: f(1) = 0.00137 was printed as 0.001. It is now printed as 0.00137.
+- Sign and solution analyzer: the radical equation printed 0.00064 as 0.0006. It now prints 0.00064.
+- Parabola lab: the point P, the same way.
+- Worked solutions (complex plane, parabola, transformations): two places wherever two places are marked right, four significant figures otherwise. 1/27 was stated as 0.04.
+- Inverse and composition's worked solution still rounds to three places; where that would be marked wrong there is none, as before.
+
+**Checks.**
+
+- Each patch has its own test file, red on the unchanged code.
+- 41 planted faults, each putting one old allowance back: all red. The first tests missed 11, so four files were made fuller.
+- 160,000 random typed decimals through the old and new graders, 20,000 a tool: none newly right; every one newly wrong is more than a twentieth off, or, in systems, a typed 0. The table's order and the `AFTER-ROWS` order gave the same counts. This ran before the three screen changes, which touch no grader.
+- All tool tests on the `AFTER-ROWS` tree: 2,100 of 2,100.
+- Each patch's ledger record exits 0 on its own base.
+
+**Old expectations changed on purpose:** 0 right for 0.005 (`polynomialWorkshopSharedGrading`); two places always (`kAudit_complexPlaneLab`); the frozen copy of the old Check (`inverseCompositionLabSharedGrading`).
+
+**Polish notes, raise only.**
+
+- Sign and solution analyzer, radical solve, on main: a correct rounded candidate (0.667 for 2/3) must be called "extraneous" to earn the check part; "solution" is marked wrong. The grader asks whether the two sides agree to a billionth at the typed number.
+- Systems: for x = 1/2, 0.45 is right and 0.55 is wrong. Exactly at the edge, the machine's arithmetic decides.
+- Systems: after a right answer of 1/300 the message still says the lines meet at (0, 0), because it rounds to two places.
+
 ## Rows 561 and 562 (the bridge and the Sequence Explorer): the owner's rule
 
 The owner chose "one-digit roundings are wrong" (Q338). The patches do not do exactly that: a decimal is right within a twentieth of the value. 0.02 for 1/64 is wrong; 0.008 for 1/128 and 0.06 for 1/16 are still right, as on main. Through both graders, on values under 0.2: "0" is never right, two digits are always right, and of the one-digit roundings 44 of 99 (bridge) and 161 of 324 (sequence) are still right. This lane had described the rule too simply. Asked again as Q350. **The owner's answer: "right if within 5%".** The patches stay as built. Their merge is its own question, once the full run is clean.

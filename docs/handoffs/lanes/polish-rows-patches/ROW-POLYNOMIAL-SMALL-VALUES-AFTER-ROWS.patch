@@ -1,0 +1,206 @@
+diff --git a/docs/plans/switch-ledger/functions/shared/serverGrading/tools/polynomialWorkshop.mjs.json b/docs/plans/switch-ledger/functions/shared/serverGrading/tools/polynomialWorkshop.mjs.json
+index 41c04731e18bdb2f1f7a7b09c567b508ccea1ca7..9ce5481ee2628b1b7f1eb113b1f9eafa9ff05b20 100644
+--- a/docs/plans/switch-ledger/functions/shared/serverGrading/tools/polynomialWorkshop.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/serverGrading/tools/polynomialWorkshop.mjs.json
+@@ -1,3 +1,10 @@
+ [
++{"key":"00b037a896e8875d","at":"+447","box":"d","what":"a small value is right only within a twentieth of it, so 0 is no longer right for 0.008; polynomialWorkshopSmallValues.test.mjs"},
++{"key":"31009419e1555ad1","at":"+428,4","box":"d","what":"a small value is right only within a twentieth of it, so 0 is no longer right for 0.008; polynomialWorkshopSmallValues.test.mjs"},
++{"key":"3daaa19441c5d615","at":"+35","box":"d","what":"a small value is right only within a twentieth of it, so 0 is no longer right for 0.008; polynomialWorkshopSmallValues.test.mjs"},
++{"key":"409a81a9a214f2da","at":"+11,2","box":"d","what":"a small value is right only within a twentieth of it, so 0 is no longer right for 0.008; polynomialWorkshopSmallValues.test.mjs"},
++{"key":"67e14db23c6cbb29","at":"+74","box":"d","what":"a small value is right only within a twentieth of it, so 0 is no longer right for 0.008; polynomialWorkshopSmallValues.test.mjs"},
++{"key":"88ab17c767f48c01","at":"+85","box":"d","what":"a small value is right only within a twentieth of it, so 0 is no longer right for 0.008; polynomialWorkshopSmallValues.test.mjs"},
++{"key":"8a8b5896f1121105","at":"+479","box":"d","what":"a small value is right only within a twentieth of it, so 0 is no longer right for 0.008; polynomialWorkshopSmallValues.test.mjs"},
+ {"key":"eea4214ab09acc2c","at":"+10","box":"d","what":"a comment: coefficient lists read fractions too"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/toolMath/polynomialWorkshop/polynomialMath.mjs.json b/docs/plans/switch-ledger/functions/shared/toolMath/polynomialWorkshop/polynomialMath.mjs.json
+index 13085ddb103c8bf1f0eb04f39474caabfd87f236..ce6de7f4742dfc0970086c545c5b3d0221559bca 100644
+--- a/docs/plans/switch-ledger/functions/shared/toolMath/polynomialWorkshop/polynomialMath.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/toolMath/polynomialWorkshop/polynomialMath.mjs.json
+@@ -1,4 +1,6 @@
+ [
+ {"key":"20f94d94db7dd6db","at":"+290","box":"d","what":"a piece of a coefficient list is read as the workshop's one-number boxes read theirs, so 3/2, -1/4 is right where 1.5, -0.25 was: a right answer marked wrong; a fraction was skipped before, so a list with a fraction too many (1, 1/2, 2 for x + 2) is now wrong; polynomialCoefficientListFractions.test.mjs"},
++{"key":"7ad4c860d741d652","at":"+293","box":"d","what":"a small value is right only within a twentieth of it, so 0 is no longer right for 0.008; polynomialWorkshopSmallValues.test.mjs"},
++{"key":"ae0178ad1ba92984","at":"+1","box":"d","what":"a small value is right only within a twentieth of it, so 0 is no longer right for 0.008; polynomialWorkshopSmallValues.test.mjs"},
+ {"key":"fb9cd43114638f19","at":"+271,6","box":"d","what":"a comment: how each piece of the list is read"}
+ ]
+diff --git a/docs/plans/switch-ledger/notes/polynomial-workshop-small-values.md b/docs/plans/switch-ledger/notes/polynomial-workshop-small-values.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..3263e2daf847dcbefea99d2aedea188d65b399a5
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/polynomial-workshop-small-values.md
+@@ -0,0 +1,13 @@
++# Polynomial workshop: small values
++
++A small value is right only within a twentieth of it, so 0 is no longer right for 0.008.
++
++**Before:** 0 was right for P(0.2) = 0.008, in every number box, coefficient list and typed quotient (0.01 either way).
++
++**Now:** A typed decimal is right within the old allowance or a twentieth of the value, whichever is less. Exactly a twentieth off is right. Nothing changes from 0.2 up. A value that is zero still takes 0.
++
++**Not changed:** the factor pair of a quadratic, whose answers are whole numbers; the views written as text, which are exact.
++
++**Tests:** `tests/tools/polynomialWorkshopSmallValues.test.mjs`. One old expectation changed: 0 was stated as right for 0.005.
++
++Nothing stored is marked again. Marking changes in the browser and on the server: this needs a Functions deploy, with or before Hosting.
+diff --git a/functions/shared/serverGrading/tools/polynomialWorkshop.mjs b/functions/shared/serverGrading/tools/polynomialWorkshop.mjs
+index e16a126c6a3805b23535c792f905143486ea340f..078934c89d9f9e8bd1c6c3b67876c6dea7e793aa 100644
+--- a/functions/shared/serverGrading/tools/polynomialWorkshop.mjs
++++ b/functions/shared/serverGrading/tools/polynomialWorkshop.mjs
+@@ -8,7 +8,8 @@
+  * views draw from), the same polynomial mathematics (polynomialMath.mjs), the
+  * same number reading (matchesNumericAnswer / parseNumericAnswer: fractions
+  * and the U+2212 minus, in a coefficient list too), the same
+- * tolerances (0.01 everywhere, 1e-9 for "P(r) is zero"), and the same score —
++ * tolerances (0.01 everywhere, or a twentieth of the value where that is less;
++ * 1e-9 for "P(r) is zero"), and the same score —
+  * the share of checks that are right (factor pair and rational feature are
+  * single all-or-nothing checks).
+  *
+@@ -32,7 +33,7 @@
+ import declaration from '../declarations/polynomialWorkshop.mjs';
+ import { bindToolGrader } from '../toolGraderDefinition.mjs';
+ import { gradedResult, ungradedResult } from '../gradingResult.mjs';
+-import { evaluatePolynomial, matchesNumericAnswer, parseNumericAnswer } from '../../toolMath/shared/toolMath.mjs';
++import { decimalTolerance, evaluatePolynomial, matchesNumericAnswer, nearlyEqual, parseNumericAnswer } from '../../toolMath/shared/toolMath.mjs';
+ import { choicesAreOwn } from '../../toolMath/shared/judgmentChoices.mjs';
+ import {
+   POLYNOMIAL_WORKSHOP_DEFAULTS as DEFAULTS,
+@@ -71,7 +72,7 @@ import {
+   syntheticDivision as syntheticTable,
+   syntheticRemainderDivisor,
+ } from '../../toolMath/polynomialWorkshop/polynomialMath.mjs';
+-import { parsePolynomial, samePolynomial } from '../../algebraicForm.mjs';
++import { parsePolynomial } from '../../algebraicForm.mjs';
+ 
+ // A typed box holds a string (a number reads the same way). Any other type is
+ // not something the workshop's inputs can produce, so it counts as no entry.
+@@ -82,7 +83,7 @@ const numberPart = (id, label, value, expected) => ({
+   id,
+   label,
+   isComplete: filled(value),
+-  isCorrect: matchesNumericAnswer(entry(value), expected, 0.01),
++  isCorrect: matchesNumericAnswer(entry(value), expected, decimalTolerance(expected)),
+   response: entry(value),
+ });
+ 
+@@ -425,6 +426,10 @@ const rationalFeatures = (question, work) => withKey(
+  * remainder is 0. The quotient asked is the quotient for the divisor the
+  * question names: for ax + b, the table's divided by a.
+  */
++// Two polynomials coefficient by coefficient, each within decimalTolerance of the key's.
++const sameTypedPolynomial = (typed, expected) => [...new Set([...typed.keys(), ...expected.keys()])]
++  .every((key) => nearlyEqual(typed.get(key) || 0, expected.get(key) || 0, decimalTolerance(expected.get(key) || 0)));
++
+ const quotientPolynomial = (coefficients) => new Map(coefficients
+   .map((value, index) => {
+     const degree = coefficients.length - 1 - index;
+@@ -440,7 +445,7 @@ const rowPart = (id, label, cells, expected) => {
+     id,
+     label,
+     isComplete: complete,
+-    isCorrect: complete && expected.every((value, index) => matchesNumericAnswer(typed[index], value, 0.01)),
++    isCorrect: complete && expected.every((value, index) => matchesNumericAnswer(typed[index], value, decimalTolerance(value))),
+     response: typed.join(', '),
+   };
+ };
+@@ -472,7 +477,7 @@ const synthetic = (question, work) => withKey(
+           id: 'quotient',
+           label: 'Quotient',
+           isComplete: filled(work.quotient),
+-          isCorrect: Boolean(quotient) && samePolynomial(quotient, quotientPolynomial(quotientKey), 0.01),
++          isCorrect: Boolean(quotient) && sameTypedPolynomial(quotient, quotientPolynomial(quotientKey)),
+           response: entry(work.quotient),
+         }] : []),
+         ...(asks.includes('factor') ? [choicePart('factor', 'Is (x − r) a factor?', work.factorChoice, YES_NO, Math.abs(key.remainder) < 1e-9 ? 'yes' : 'no')] : []),
+diff --git a/functions/shared/toolMath/polynomialWorkshop/polynomialMath.mjs b/functions/shared/toolMath/polynomialWorkshop/polynomialMath.mjs
+index ed06791086d1a8f9b45ce0f05adb6ea1adb942a9..0500fd13a9f09d1863b2a268256617992c929d0a 100644
+--- a/functions/shared/toolMath/polynomialWorkshop/polynomialMath.mjs
++++ b/functions/shared/toolMath/polynomialWorkshop/polynomialMath.mjs
+@@ -1,4 +1,4 @@
+-import { nearlyEqual, parseNumericAnswer } from '../shared/toolMath.mjs';
++import { decimalTolerance, nearlyEqual, parseNumericAnswer } from '../shared/toolMath.mjs';
+ import { UNANSWERED } from '../shared/judgmentChoices.mjs';
+ import { simplifiedPolynomialTerms, readTypedPolynomial, monomialSignature } from '../../simplifiedPolynomialForm.mjs';
+ 
+@@ -292,7 +292,7 @@ export const parseCoefficientList = (text) => {
+ 
+ /** Two coefficient lists name the same polynomial term by term, in order. */
+ export const sameCoefficientList = (actual = [], expected = [], tolerance = 0.01) => actual.length === expected.length
+-  && actual.every((value, index) => nearlyEqual(value, expected[index], tolerance));
++  && actual.every((value, index) => nearlyEqual(value, expected[index], decimalTolerance(expected[index], tolerance)));
+ 
+ /** The zero the graph-connection view asks about: the authored one, else the first root. */
+ export const graphConnectionTargetEntry = (roots = [], targetRoot) => {
+diff --git a/tests/tools/polynomialWorkshopSharedGrading.test.mjs b/tests/tools/polynomialWorkshopSharedGrading.test.mjs
+index f308d142c0312cd2fa8deef6b48c5c94f1c52888..122dbc7c710b9080988069f7ee9c15acad63996c 100644
+--- a/tests/tools/polynomialWorkshopSharedGrading.test.mjs
++++ b/tests/tools/polynomialWorkshopSharedGrading.test.mjs
+@@ -351,11 +351,13 @@ test('factorZero: an authored polynomial that is not a factor, with fractions, U
+   // x + 2 at r = −5 is −3: the U+2212 minus is read.
+   assert.equal(assertLegacyParity(q({ coefficients: [1, 2], candidateRoot: -5 }), { value: '−3', factorChoice: 'no' }, 'unicode').isCorrect, true);
+   // "Is a factor" means P(r) is zero (|P(r)| < 1e-9), not merely close to it.
+-  // x² − 5x + 6.005 at r = 2 is 0.005: "0" is within the 0.01 value tolerance,
+-  // yet (x − 2) is not a factor; and at 0.5 the answer is "no" just the same.
++  // x² − 5x + 6.005 at r = 2 is 0.005, so (x − 2) is not a factor; and at 0.5
++  // the answer is "no" just the same. A DECISION, not drift: the old Check took
++  // "0" for 0.005; a small value is now right only within a twentieth of it.
+   const nearZero = q({ coefficients: [1, -5, 6.005], candidateRoot: 2 });
+-  assert.equal(assertLegacyParity(nearZero, { value: '0', factorChoice: 'no' }, 'near zero, no').isCorrect, true);
+-  assert.deepEqual(failedIds(assertLegacyParity(nearZero, { value: '0', factorChoice: 'yes' }, 'near zero, yes')), ['factor']);
++  assert.equal(assertLegacyParity(nearZero, { value: '0.005', factorChoice: 'no' }, 'near zero, no').isCorrect, true);
++  assert.deepEqual(failedIds(grade(nearZero, { value: '0', factorChoice: 'no' })), ['value']);
++  assert.deepEqual(failedIds(assertLegacyParity(nearZero, { value: '0.005', factorChoice: 'yes' }, 'near zero, yes')), ['factor']);
+   assert.deepEqual(failedIds(assertLegacyParity(q({ coefficients: [1, -5, 6.5], candidateRoot: 2 }), { value: '0.5', factorChoice: 'yes' }, 'half')), ['factor']);
+   // String coefficients (a rebuilt family instance) read with Number().
+   assert.equal(grade(q({ coefficients: ['1', '-5', '6'], candidateRoot: '3' }), { value: '0', factorChoice: 'yes' }).isCorrect, true);
+diff --git a/tests/tools/polynomialWorkshopSmallValues.test.mjs b/tests/tools/polynomialWorkshopSmallValues.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..0ee8ef14cddf763fc88dbf929bf7c04b896f1399
+--- /dev/null
++++ b/tests/tools/polynomialWorkshopSmallValues.test.mjs
+@@ -0,0 +1,44 @@
++// The polynomial workshop allowed 0.01 either way however small the value, so 0 was right for P(0.2) = 0.008.
++import assert from 'node:assert/strict';
++import test from 'node:test';
++import grader from '../../functions/shared/serverGrading/tools/polynomialWorkshop.mjs';
++import { gradeWorkWithGrader } from '../../functions/shared/serverGrading/toolWorkGrading.mjs';
++
++const marks = (question, work) => Object.fromEntries(gradeWorkWithGrader({ grader, question: { type: 'polynomialWorkshop', ...question }, work }).parts.map((part) => [part.id, part.isCorrect]));
++const CUBE = { mode: 'factorZero', coefficients: [1, 0, 0, 0], candidateRoot: 0.2 };
++const value = (question, typed) => marks(question, { value: typed, factorChoice: 'no' }).value;
++
++test('a small P(r) is right within a twentieth of it, and never as 0', () => {
++  for (const typed of ['0.008', '1/125', '0.0084', '0.0076']) assert.equal(value(CUBE, typed), true, typed);
++  for (const typed of ['0', '0.01', '0.0085', '0.0075', '-0.001']) assert.equal(value(CUBE, typed), false, typed);
++  const minus = { ...CUBE, candidateRoot: -0.2 };
++  assert.equal(value(minus, '-0.0084'), true);
++  assert.equal(value(minus, '0'), false);
++});
++
++test('a value that is zero still takes 0, and from 0.2 up nothing changes', () => {
++  // 0.1² + 0.2(0.1) − 0.03 is meant as 0; the machine leaves a little.
++  const meant = { mode: 'factorZero', coefficients: [1, 0.2, -0.03], candidateRoot: 0.1 };
++  assert.equal(value(meant, '0'), true);
++  assert.equal(value({ mode: 'factorZero', coefficients: [1, 0], candidateRoot: 0 }, '0.005'), true);
++  const third = { mode: 'factorZero', coefficients: [1, 0], candidateRoot: 1 / 3 };
++  for (const [typed, right] of [['0.33', true], ['0.34', true], ['0.32', false]]) assert.equal(value(third, typed), right, typed);
++});
++
++test('the area cells, the coefficient lists, the synthetic rows and the quotient read a small value the same way', () => {
++  const area = { mode: 'multiplyArea', leftBinomial: [0.1, 1], rightBinomial: [0.1, 2] };
++  assert.deepEqual(Object.values(marks(area, { cells: ['0', '0.2', '0.1', '2'], expanded: '0, 0.3, 2' })), [false, true, true, true, false]);
++  assert.deepEqual(Object.values(marks(area, { cells: ['0.01', '0.2', '0.1', '2'], expanded: '0.01, 0.3, 2' })), [true, true, true, true, true]);
++  // (0.08x + 1)(0.1x + 2) = 0.008x² + 0.26x + 2, the whole list read at once.
++  const small = { mode: 'multiplyArea', leftBinomial: [0.08, 1], rightBinomial: [0.1, 2] };
++  const list = (first) => Object.values(marks(small, { cells: ['0.008', '0.16', '0.1', '2'], expanded: `${first}, 0.26, 2` }));
++  assert.deepEqual(list('0.008'), [true, true, true, true, true]);
++  assert.deepEqual(list('0'), [true, true, true, true, false]);
++  // 0.008x² + 1 over x − 1: 0.008x + 0.008, remainder 1.008.
++  const table = { mode: 'synthetic', dividend: [0.008, 0, 1], candidateRoot: 1, ask: ['quotient', 'value'] };
++  const work = (small, quotient) => ({ root: '1', top: [small, '0', '1'], middle: [small, small], bottom: [small, small, '1.008'], quotient, value: '1.008' });
++  const right = marks(table, work('0.008', '0.008x + 0.008'));
++  const zero = marks(table, work('0', '0'));
++  for (const id of ['coefficients', 'products', 'sums']) assert.deepEqual([right[id], zero[id]], [true, false], id);
++  assert.deepEqual([right.quotient, zero.quotient], [true, false]);
++});

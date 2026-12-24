@@ -1,0 +1,133 @@
+diff --git a/docs/plans/switch-ledger/functions/shared/serverGrading/tools/functionInvestigation2.mjs.json b/docs/plans/switch-ledger/functions/shared/serverGrading/tools/functionInvestigation2.mjs.json
+index 7324a71353a9f719e44a461b9439992127adbe49..85d260b997e27943a761d888cd25001ff81f81ba 100644
+--- a/docs/plans/switch-ledger/functions/shared/serverGrading/tools/functionInvestigation2.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/serverGrading/tools/functionInvestigation2.mjs.json
+@@ -1,5 +1,8 @@
+ [
+ {"key":"0ad03c3ef32a7c83","at":"+54,2","box":"d","what":"the typed text is read as the number it says, 2/3 and 1 1/2 included; an unreadable one (2/) is read as an empty box; what was right stays right; toolNumberBoxFractions.test.mjs and tests/browser/toolNumberBoxFractions.mjs"},
++{"key":"263da3956be4fcee","at":"+50,2","box":"d","what":"a small value is right only within a twentieth of it, so 0 is no longer right for 0.008; functionInvestigation2SmallValues.test.mjs"},
+ {"key":"54631a8ad4e3604f","at":"+25","box":"d","what":"the import of the shared number reader or the fraction box"},
++{"key":"5c8aefe9706de2cc","at":"+56","box":"d","what":"a small value is right only within a twentieth of it, so 0 is no longer right for 0.008; functionInvestigation2SmallValues.test.mjs"},
++{"key":"83e5ff6a64daa9f0","at":"+25","box":"d","what":"a small value is right only within a twentieth of it, so 0 is no longer right for 0.008; functionInvestigation2SmallValues.test.mjs"},
+ {"key":"edd70d5bfeb5bd94","at":"+49,2","box":"d","what":"a comment, or a comment and the typed text is read as the number it says, 2/3 and 1 1/2 included; an unreadable one (2/) is read as an empty box; what was right stays right; toolNumberBoxFractions.test.mjs and tests/browser/toolNumberBoxFractions.mjs"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/toolMath/functionInvestigation2/functionInvestigationMath.mjs.json b/docs/plans/switch-ledger/functions/shared/toolMath/functionInvestigation2/functionInvestigationMath.mjs.json
+index 2e01e205e5f9594b8e2c643e010502b7595d24e8..2469db74b2e54ded531c41b064ea03d043e7b8fc 100644
+--- a/docs/plans/switch-ledger/functions/shared/toolMath/functionInvestigation2/functionInvestigationMath.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/toolMath/functionInvestigation2/functionInvestigationMath.mjs.json
+@@ -1,5 +1,7 @@
+ [
++{"key":"4dfc49ac6def8224","at":"+108","box":"d","what":"a small value is right only within a twentieth of it, so 0 is no longer right for 0.008; functionInvestigation2SmallValues.test.mjs"},
+ {"key":"5db6783e11672893","at":"+97,4","box":"d","what":"a comment: how each piece of the list is read"},
+ {"key":"b7ff73cbd60bfc38","at":"+1","box":"d","what":"the import of the number reader the workshop, sequence and other tools already use"},
+-{"key":"e0f788a20f6ec134","at":"+104,8","box":"d","what":"an intercept typed 3/2, 1 1/2 or with a pasted minus is that number, where the whole list was refused: a right answer marked wrong; typedListFractions.test.mjs"}
++{"key":"e0f788a20f6ec134","at":"+104,8","box":"d","what":"an intercept typed 3/2, 1 1/2 or with a pasted minus is that number, where the whole list was refused: a right answer marked wrong; typedListFractions.test.mjs"},
++{"key":"fd50c4a1f9f471e5","at":"+1","box":"d","what":"a small value is right only within a twentieth of it, so 0 is no longer right for 0.008; functionInvestigation2SmallValues.test.mjs"}
+ ]
+diff --git a/docs/plans/switch-ledger/notes/function-investigation-small-values.md b/docs/plans/switch-ledger/notes/function-investigation-small-values.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..b97dc7b83b060e8a60f22e6963533e244c8818c3
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/function-investigation-small-values.md
+@@ -0,0 +1,13 @@
++# Function investigation: small values
++
++A small value is right only within a twentieth of it, so 0 is no longer right for 0.008.
++
++**Before:** 0 was right for a vertex at x = 0.008, for an asymptote and for an intercept (0.01 either way).
++
++**Now:** A typed decimal is right within the old allowance or a twentieth of the value, whichever is less. Exactly a twentieth off is right. Nothing changes from 0.2 up. A value that is zero still takes 0.
++
++**Not changed:** the choices.
++
++**Tests:** `tests/tools/functionInvestigation2SmallValues.test.mjs`.
++
++Nothing stored is marked again. Marking changes in the browser and on the server: this needs a Functions deploy, with or before Hosting.
+diff --git a/functions/shared/serverGrading/tools/functionInvestigation2.mjs b/functions/shared/serverGrading/tools/functionInvestigation2.mjs
+index 6301452989dc3929ac1bd56e5e7f6818fb91703b..a25309c8a47b26e038ff5df98a6ea314b2cefd81 100644
+--- a/functions/shared/serverGrading/tools/functionInvestigation2.mjs
++++ b/functions/shared/serverGrading/tools/functionInvestigation2.mjs
+@@ -22,7 +22,7 @@
+ import declaration from '../declarations/functionInvestigation2.mjs';
+ import { bindToolGrader } from '../toolGraderDefinition.mjs';
+ import { gradedResult } from '../gradingResult.mjs';
+-import { matchesNumericAnswer, parseNumericAnswer } from '../../toolMath/shared/toolMath.mjs';
++import { decimalTolerance, matchesNumericAnswer, parseNumericAnswer } from '../../toolMath/shared/toolMath.mjs';
+ import {
+   behaviorForSpec,
+   compareFunctionValues,
+@@ -47,12 +47,13 @@ const chosen = (value) => typeof value === 'string' && value !== '';
+ const investigatedSpec = (question) => normalizeInvestigationSpec({ type: 'rational', a: 2, h: 1, k: -2, ...question.function });
+ 
+ // A typed coordinate or asymptote: a decimal, a fraction or a mixed number,
+-// within the tool's 0.01. A box that does not read as one is not an answer yet.
++// within the tool's 0.01, or a twentieth of the value where that is less. A box
++// that does not read as one is not an answer yet.
+ const typedNumberPart = (id, label, value, expected) => ({
+   id,
+   label,
+   isComplete: parseNumericAnswer(entry(value)) !== null,
+-  isCorrect: matchesNumericAnswer(entry(value), expected, TOLERANCE),
++  isCorrect: matchesNumericAnswer(entry(value), expected, decimalTolerance(expected, TOLERANCE)),
+   response: entry(value),
+ });
+ 
+diff --git a/functions/shared/toolMath/functionInvestigation2/functionInvestigationMath.mjs b/functions/shared/toolMath/functionInvestigation2/functionInvestigationMath.mjs
+index 271367ad2314e9b0ceaa2388d869f6900c95d36d..99151c777b8055d0c879a9bd7ec5bb34b43ae0bd 100644
+--- a/functions/shared/toolMath/functionInvestigation2/functionInvestigationMath.mjs
++++ b/functions/shared/toolMath/functionInvestigation2/functionInvestigationMath.mjs
+@@ -1,4 +1,4 @@
+-import { evaluateFunctionSpec, nearlyEqual, parseNumericAnswer, round } from '../shared/toolMath.mjs';
++import { decimalTolerance, evaluateFunctionSpec, nearlyEqual, parseNumericAnswer, round } from '../shared/toolMath.mjs';
+ 
+ export const INVESTIGATION_FAMILIES = [
+   'linear', 'quadratic', 'absolute', 'cubic', 'cubeRoot',
+@@ -115,7 +115,7 @@ export const numericSetsMatch = (left, right, tolerance = 1e-4) => {
+   if (!Array.isArray(left) || !Array.isArray(right) || left.length !== right.length) return false;
+   const a = [...left].sort((x, y) => x - y);
+   const b = [...right].sort((x, y) => x - y);
+-  return a.every((value, index) => nearlyEqual(value, b[index], tolerance));
++  return a.every((value, index) => nearlyEqual(value, b[index], decimalTolerance(b[index], tolerance)));
+ };
+ 
+ export const behaviorForSpec = (spec = {}) => {
+diff --git a/tests/tools/functionInvestigation2SmallValues.test.mjs b/tests/tools/functionInvestigation2SmallValues.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..48f1a62ccd5ba4895961a943705c7077787741ec
+--- /dev/null
++++ b/tests/tools/functionInvestigation2SmallValues.test.mjs
+@@ -0,0 +1,34 @@
++// Function investigation allowed 0.01 either way however small the value, so 0 was right for a vertex at x = 0.008.
++import assert from 'node:assert/strict';
++import test from 'node:test';
++import grader from '../../functions/shared/serverGrading/tools/functionInvestigation2.mjs';
++import { gradeWorkWithGrader } from '../../functions/shared/serverGrading/toolWorkGrading.mjs';
++
++const marks = (question, work) => Object.fromEntries(gradeWorkWithGrader({ grader, question: { type: 'functionInvestigation2', ...question }, work }).parts.map((part) => [part.id, part.isCorrect]));
++const vertex = (h, k) => ({ mode: 'features', function: { type: 'quadratic', a: 1, h, k } });
++
++test('a small coordinate or asymptote is right within a twentieth of it, and never as 0', () => {
++  for (const sign of [1, -1]) {
++    const minus = sign < 0 ? '-' : '';
++    for (const typed of ['0.008', '0.0084', '0.0076']) assert.deepEqual(marks(vertex(sign * 0.008, sign * 0.008), { anchorX: minus + typed, anchorY: minus + typed }), { 'anchor-x': true, 'anchor-y': true }, typed);
++    for (const typed of ['0', '0.01', '0.0085']) assert.deepEqual(marks(vertex(sign * 0.008, sign * 0.008), { anchorX: minus + typed, anchorY: minus + typed }), { 'anchor-x': false, 'anchor-y': false }, typed);
++  }
++  const rational = { mode: 'features', function: { type: 'rational', a: 1, h: 0.008, k: 0.008 } };
++  const typed = (text) => marks(rational, { anchorX: text, anchorY: text, verticalAsymptote: text, horizontalAsymptote: text });
++  assert.ok(Object.values(typed('0.008')).every(Boolean));
++  assert.ok(Object.values(typed('0')).every((mark) => !mark));
++});
++
++test('a small intercept is read the same way, and one at zero still takes 0', () => {
++  // y = x² − 0.0001: x = ±0.01, y = −0.0001.
++  const small = { mode: 'intercepts', function: { type: 'quadratic', a: 1, h: 0, k: -0.0001 } };
++  assert.deepEqual(marks(small, { xIntercepts: '-0.01, 0.01', yIntercept: '-0.0001' }), { 'x-intercepts': true, 'y-intercept': true });
++  assert.deepEqual(marks(small, { xIntercepts: '-0.002, 0.002', yIntercept: '0' }), { 'x-intercepts': false, 'y-intercept': false });
++  const origin = { mode: 'intercepts', function: { type: 'linear', a: 1, h: 0, k: 0 } };
++  assert.deepEqual(marks(origin, { xIntercepts: '0', yIntercept: '0' }), { 'x-intercepts': true, 'y-intercept': true });
++});
++
++test('from 0.2 up nothing changes', () => {
++  for (const [typed, right] of [['0.33', true], ['0.34', true], ['0.32', false]]) assert.equal(marks(vertex(1 / 3, 0), { anchorX: typed, anchorY: '0' })['anchor-x'], right, typed);
++  assert.equal(marks(vertex(0, 0), { anchorX: '0.005', anchorY: '0' })['anchor-x'], true, 'a value that is zero keeps its 0.01');
++});
