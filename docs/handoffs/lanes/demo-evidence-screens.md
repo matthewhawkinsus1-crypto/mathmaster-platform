@@ -13,7 +13,7 @@ Read: `owner-polish-eight-groups.md` and the long list on `claude/lane-polish-wa
 
 **The sentence the owner did not read.** The page names the button, "Open Grade Export". The patch also changes the line above it: "Finalized grades are ready in Grade Transfer." becomes "Finalized grades are ready in Grade Export." Same name, same row, but it is not on the page, so it is listed for the owner's yes.
 
-**What ran, for both,** with all twelve patches together on `main` `5083a3cd6aac`, tree `bf12fe29927e`, not each alone: ledger 0; plain checks and tool tests pass; full suite 22,533 run, 22,531 pass, 0 fail, 2 skipped; browser jobs as in the next section, every teacher job among them finished. Neither adds to the first load. No server functions. `main` itself has a green CI run at that commit.
+**What ran, for both,** with all twelve patches together on `main` `5083a3cd6aac`, tree `bf12fe29927e`, not each alone: ledger 0; plain checks and tool tests pass; full suite 22,533 run, 22,531 pass, 0 fail, 2 skipped; browser jobs as in the next section: the 24 on the teacher side are finished, and the dark mode check, which also names these screens, is not. Neither adds to the first load. No server functions. `main` itself has a green CI run at that commit.
 
 **Owed, for both:** the 25 browser jobs not finished and the 38 emulator suites. No run of either patch alone on this `main` beyond applying it (trees `ff99869a74b1` and `64adb6dc236c`).
 
