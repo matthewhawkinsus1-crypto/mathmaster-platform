@@ -369,8 +369,8 @@ await group('T4', async (context) => {
   const page = await open(await context(), { reset: true, query: '&innerScreens=1' });
   await step('T401', 'grade monitor (Google Classroom screen, grade passback monitor)', page, async () => {
     await nav(page, 'Google Classroom');
-    await see(page, /Grade passback monitor/);
-    await see(page, /No grade-sync events yet|Synced|Queued|Failed/i);
+    await see(page, /Grade passback monitor|Grades sent to Google Classroom/); // renamed by #925
+    await see(page, /No grade-sync events yet|No grades have been sent yet|Synced|Queued|Failed/i);
   });
   await step('T402', 'Test Cycle: Secure Exams screen', page, async (notes) => {
     await nav(page, 'Secure Exams');
