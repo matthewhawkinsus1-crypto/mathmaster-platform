@@ -44,6 +44,19 @@ Each was checked against the server's own function in the emulator, and each has
 - One line is added to a safety list, `tests/platform/operatorToolDefaults.test.mjs`: the tool refuses when run with no flags.
 - No server function and no page changes. First load: 0 bytes, since nothing the app loads is touched.
 
+### What a teacher sees, in the classic view and the new one
+
+`main` now has a new teacher view with styles of its own, so each patch says which view was checked.
+
+| Patch | What a teacher sees | Classic view | New view |
+|---|---|---|---|
+| EXAM-PRACTICE-COMES-LATER | The new sentence, in two places that show the student's own page: Students, then My Math Path, then CCMR; and the Path Simulator | not checked yet | not checked yet |
+| The ASVAB patches | The corrected question, wherever a teacher opens it | changes no screen | changes no screen |
+| PATH-A, PATH-B | Nothing. They change what the server gives a student | nothing to check | nothing to check |
+| REPORT-SAVED-PATH-SETTINGS, WHOLE-BANK-CHECKER | Nothing. They are run from a command line | nothing to check | nothing to check |
+
+EXAM-PRACTICE-COMES-LATER is not ready until both views are checked on `498674247`. That check is written and waits for its turn in the browser queue. Until now the sentence was only looked at on the student's page.
+
 ### Row 384, ASVAB-1: approved and held
 
 The owner said yes to this row on 24 December (Q347). It stays held until a clean full test run and a finished audit are written down. The file is `ASVAB-1-ACROSS-A-BRACKET.patch`, `cd2942f8bb35a7c41f63bcab22dbb9850d99c06aa35b81d8e987be163332eee7`.
