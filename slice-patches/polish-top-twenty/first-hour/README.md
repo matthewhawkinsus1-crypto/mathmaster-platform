@@ -11,7 +11,7 @@ Base: main `96734c77e0d3` (tree `445bad634391`, its own CI green). Rows are thos
 | | all four, in this order | | `4101b591505e55bd836c7c0ac1e6fe892fad531a` | |
 | | **Faults on main, no word changed:** | | | |
 | 1a | `support-cards-one-press.patch`, **on top of 1** | `f280d896f38185b9cd26dbc2bd39b7a3d13daf79c395f7d2752d4922bce3cad9` | on 1: `2c4e72a989a23640148a92c120be74bfd8798ae9` | nothing of the owner's |
-| 1b | `save-contact-once.patch` | `76b731996c833f5a2e9138e5ade74de2fe76c5e2e6eff94a7a7a703ac643263b` | `10b9b3772c53288b109b83e8dc3a597b4e625df3` | nothing of the owner's |
+| 1b | `save-contact-once.patch` | `e0ddd0c62c34f58f935eb2b82d3374864cd3f426dc05b20eb42731f8af330a24` | `cfe4e892f3ca1a96760db206608eef2fbc794158` | nothing of the owner's |
 | | row 13 | | | **none needed: #928 mended it, and it is on main** |
 
 Patches 3 and 4 were cut again for this main. Row 10: its ledger record only, the code line for line the same (it was `e97be90828d1`). The contact patch: also a change audit three asked for (it was `f7fbff3d1e21`: do not take it).
@@ -75,9 +75,10 @@ Found by audit three; `mark-contacted-once.patch`, by the lead's order. The stud
 Nothing on the page says so.
 
 - **`support-cards-one-press.patch`:** one guard on the section that holds the cards takes the first of a run of quick clicks. One file, `StudentSupportDashboard.jsx`. So that the first load does not grow, the note form and "Save group" below say the same things shorter; tests hold what each saves, the same on main and here.
-- **`save-contact-once.patch`:** while a contact is being saved, a second press does nothing; a failed save can be pressed again. One file, `ParentContactCenter.jsx`.
+- **`save-contact-once.patch`, second cut:** while a contact is being saved, pressing Save for the same one does nothing; another contact is saved as on main; a failed save can be pressed again. Take not the first cut, `76b731996c83`: with no connection it threw another contact away without a word (audit two). One file, `ParentContactCenter.jsx`.
 - **With both:** all eight buttons act once, both views; 0 wrong. Before: 7 wrong in classic, 5 of 5 tried in the new view.
-- Own tests: 5 and 3; on main 2 and 1 red; each break red. Ledger exit 0. First load 0, 0, 0 for each.
+- **Audit two, 24 December: `support-cards-one-press` TAKE.** Of `save-contact-once`, TAKE WITH CHANGES; they are in this cut.
+- Own tests: 5 and 4; on main 2 and 2 red; each break red. Ledger exit 0. First load 0, 0, 0 for each.
 - **What it costs a teacher:** two quick single presses in one place, one for each of two students, count as one double click, so the second is not taken. They press again.
 - **Landing order:** see the next section.
 
@@ -117,7 +118,7 @@ Position of the student's name in the window, on main `df50a21a8c9c` and on `967
 | First load by content, names still: sign-in, student home, teacher home | `96734c77e0d3` | once 0, 0, 0 (on `df50a21a8c9c`); row 6 on it 0, 0, -14; row 10 0, 0, 0; contact 0, 0, 0; all four 0, 0, -14 |
 | **Full platform suite, four shards** | `df50a21a8c9c`, all four together, tree `a9a181a3c50d` | **22,917 tests, 22,915 pass, 0 fail, 2 skipped** (they need an emulator); `tests/tools` 2,035 of 2,035; plain checks, builds, lint, ledger exit 0 |
 
-**What the full suite does not cover:** the contact patch as it is now. It ran with the earlier cut, `f7fbff3d1e21`. The new one: 1,081 tests of the teacher screens it touches, all green. **Running since 11:00 UTC on `96734c77e0d3`:** the full suite on all six patches together, ledger joined, tree `2660b7125bd3c705235ed69aed69b807554fc96f`.
+**What the full suite does not cover:** the contact patch as it is now. It ran with the earlier cut, `f7fbff3d1e21`. The new one: 1,081 tests of the teacher screens it touches, all green. **Running since 11:00 UTC on `96734c77e0d3`:** the full suite on all six patches together (`save-contact-once` in its first cut), ledger joined, tree `2660b7125bd3c705235ed69aed69b807554fc96f`.
 
 **Existing checks edited: none.** Not run: CI's browser jobs on these patches; the emulator suites.
 

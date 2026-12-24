@@ -2,6 +2,11 @@
 
 Newest first. Rows are numbered as on the polish walk (`docs/handoffs/lanes/polish-walk.md` on `claude/lane-polish-walk`). Base: main `5f52032a5`. Made-up people only, in the in-memory test school on main and on single screens drawn from made-up data (not the demo school, which is not on main); nothing from production was read or written.
 
+## 2026-12-24, 11:11 UTC: audit two on the double clicks; `save-contact-once` cut again
+
+- `support-cards-one-press` `f280d896f381`: **TAKE.**
+- `save-contact-once`: **TAKE WITH CHANGES,** now in. sha256 `e0ddd0c62c34f58f935eb2b82d3374864cd3f426dc05b20eb42731f8af330a24`, tree `cfe4e892f3ca1a96760db206608eef2fbc794158`. **Take not `76b731996c83`:** with no connection the first save has no answer, and another contact was thrown away without a word. Own tests 4 of 4, four breaks red, ledger exit 0. **Its byte count and browser check on this cut wait for the full suite to end.**
+
 ## 2026-12-24, 11:00 UTC: the other double clicks, two patches for main
 
 By the lead's order: reported first, then cut. Main `96734c77e0d3`, rig `ea9fbd901`. Faults on main; no word changes; nothing of the owner's to answer.
