@@ -51,6 +51,10 @@ The first contradicts the page's words on small phones. The other three are left
 
 **The browser run in progress** (51 jobs) is on `f02804896642`, main `5083a3cd6aac`, with the withdrawn file under it. By the lead's word it stands. Everything after it runs once on `498674247c56`.
 
+**What runs next, by the lead's ruling (01:00 UTC):** the scratchpad patch alone first (`f046e0001557`), so that row 413 can land without waiting for row 496: full suite, tools, plain checks and the emulator commands. Then on both together (`70b6eae2eb73`): first-load bytes, plain checks, the sheet's own tests, and the browser jobs that open these screens, still-window too.
+
+**The four sheets' full suite** ran on an older main, `c31cb695c453`, with the strip on. It runs again on `70b6eae2eb73` only if a machine is free. If not, CI on the pull request is its proof.
+
 **The risk left:** three pull requests moved main under most of that run (`QuestionEngine.jsx`, `RichQuestionRuntime.jsx`, `App.css` and `tokens.css` among them). Only the browser jobs that open a secure Test or the reference sheet run again here; CI on the pull request has the last word on the rest.
 
 **What lands is not what was tested so far.** Every run since 16:42 UTC on 23 December has the strip in it. The approved set is the landing order, the four and the scratchpad patch, without the strip. On main `5083a3cd6aac` that is tree `f02804896642`. The scratchpad patch there is the first cut. Ledger 0 on its step and against main.
