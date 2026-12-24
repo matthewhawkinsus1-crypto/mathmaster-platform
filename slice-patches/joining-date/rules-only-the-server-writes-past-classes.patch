@@ -1,0 +1,79 @@
+diff --git a/firestore.rules b/firestore.rules
+index 76719c55f..a433e15df 100644
+--- a/firestore.rules
++++ b/firestore.rules
+@@ -551,13 +551,16 @@ service cloud.firestore {
+           == resource.data.get('assignedTeacherEmail', null)
+         // When the student joined their class (F2): the server's, written with
+         // classId (functions/shared/classModel.mjs classJoinFields).
+-        && request.resource.data.get('classJoinedAt', null) == resource.data.get('classJoinedAt', null);
++        && request.resource.data.get('classJoinedAt', null) == resource.data.get('classJoinedAt', null)
++        // The classes they were in before (Q445): the server's too (classMoveFields).
++        && request.resource.data.get('pastClasses', null) == resource.data.get('pastClasses', null);
+     }
+ 
+     // A browser's create of a roster row never says when the student joined a
+-    // class: only the server writes classJoinedAt (decision 65).
++    // class, or which they were in before: only the server writes classJoinedAt
++    // (decision 65) and pastClasses (Q445).
+     function classJoinedAtAbsentOnClientCreate() {
+-      return !request.resource.data.keys().hasAny(['classJoinedAt']);
++      return !request.resource.data.keys().hasAny(['classJoinedAt', 'pastClasses']);
+     }
+ 
+     // SIS identity is an administrative/export identity, not student work.
+diff --git a/firestore.rules.district-draft b/firestore.rules.district-draft
+index 7b8afd144..cd285f5fb 100644
+--- a/firestore.rules.district-draft
++++ b/firestore.rules.district-draft
+@@ -685,13 +685,16 @@ service cloud.firestore {
+           == resource.data.get('assignedTeacherEmail', null)
+         // When the student joined their class (F2): the server's, written with
+         // classId (functions/shared/classModel.mjs classJoinFields).
+-        && request.resource.data.get('classJoinedAt', null) == resource.data.get('classJoinedAt', null);
++        && request.resource.data.get('classJoinedAt', null) == resource.data.get('classJoinedAt', null)
++        // The classes they were in before (Q445): the server's too (classMoveFields).
++        && request.resource.data.get('pastClasses', null) == resource.data.get('pastClasses', null);
+     }
+ 
+     // A browser's create of a roster row never says when the student joined a
+-    // class: only the server writes classJoinedAt (decision 65).
++    // class, or which they were in before: only the server writes classJoinedAt
++    // (decision 65) and pastClasses (Q445).
+     function classJoinedAtAbsentOnClientCreate() {
+-      return !request.resource.data.keys().hasAny(['classJoinedAt']);
++      return !request.resource.data.keys().hasAny(['classJoinedAt', 'pastClasses']);
+     }
+ 
+     // SIS identity is an administrative/export identity, not student work.
+diff --git a/tests/rules/classJoinedAtRules.test.mjs b/tests/rules/classJoinedAtRules.test.mjs
+index c56688d0d..562c21e3c 100644
+--- a/tests/rules/classJoinedAtRules.test.mjs
++++ b/tests/rules/classJoinedAtRules.test.mjs
+@@ -78,3 +78,26 @@ test('a browser\'s create of a roster row may not carry it; the same create with
+     await assertSucceeds(setDoc(doc(as.teacher(), 'grades/S_NEW'), row()), `${name}: without it`);
+   }
+ });
++
++// THE CLASSES A STUDENT WAS IN BEFORE (Q445; classModel.mjs classMoveFields).
++// `pastClasses` decides which old lessons count for a student, and goes with
++// them to their next teacher, so it is the server's, as classJoinedAt is.
++const LEFT = [{ classId: 'class-0', from: null, to: JOINED }];
++
++test('no browser adds, changes or removes the classes a student was in before', async () => {
++  for (const { name, env, as } of envs) {
++    for (const stored of [{}, { pastClasses: LEFT }]) {
++      await env.clearFirestore();
++      await seed(env, row(stored));
++      for (const [who, db] of [['teacher', as.teacher], ['root administrator', as.root], ['student', as.student]]) {
++        await assertFails(updateDoc(doc(db(), 'grades/S_A'), { pastClasses: [...LEFT, { classId: 'class-9', from: null, to: JOINED }] }), `${name}: ${who} writes it`);
++        if (stored.pastClasses) await assertFails(updateDoc(doc(db(), 'grades/S_A'), { pastClasses: deleteField() }), `${name}: ${who} removes it`);
++      }
++      // The teacher's ordinary edit still goes through, with the list there or not.
++      await assertSucceeds(updateDoc(doc(as.teacher(), 'grades/S_A'), { teacherNoteMarker: 'kept' }), `${name}: an ordinary edit`);
++    }
++    await env.clearFirestore();
++    await assertFails(setDoc(doc(as.teacher(), 'grades/S_NEW'), row({ pastClasses: LEFT })), `${name}: a new row carries it`);
++    await assertFails(setDoc(doc(as.root(), 'grades/S_NEW'), row({ pastClasses: LEFT })), `${name}: the root administrator's new row carries it`);
++  }
++});

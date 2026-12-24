@@ -1,6 +1,6 @@
 # Lessons due before a student joined: step 2, design
 
-Teacher view lane, 24 December 2026. **Design only; nothing is built. Audit eleven has read it and their points are in.** It follows [DESIGN.md](DESIGN.md) and the owner's answers there (Q444, Q445, Q446). Read from main `df50a21a8` with the eight Home patches and step 1.
+Teacher view lane, 24 December 2026. **The server half (2a) and the rules line are built; the screen (2b) is not. Audit eleven has read the design and their points are in.** It follows [DESIGN.md](DESIGN.md) and the owner's answers there (Q444, Q445, Q446). Read from main `df50a21a8` with the eight Home patches and step 1.
 
 ## What it does
 
@@ -39,7 +39,7 @@ In `lessonIsDueFor` (`unfinishedDueWork.js`), after today's tests. "Day" is the 
 
 If only the new class was given the lesson, it is left out for a student who came later. A teacher's separate copy for each class is two lessons here, so the new class's copy is left out too. That is the safer answer: work done on the old copy does not show on the new one, so today such a student is named for work they may have finished.
 
-**A student with a period and no class.** Every screen shows them in the class that has that period, so they were already there. Step 1 as built saves today's date when they are given a class, which would leave out all their earlier lessons. 2a changes that: no date is saved for a student who had a period and no class, as the migration already does. A student removed from a class is "Unassigned", not in a period, so their return is still dated.
+**A student with a period and no class.** Every screen shows them in the class that has that period, so they were already there. Step 1 as built saves today's date when they are given a class, which would leave out all their earlier lessons. 2a changes that: no date is saved for a student who had a period and no class and is given a class **of that same period**, as the migration already does. Given a class of another period, they did join it: the date is saved, and the class their old period showed them in is kept as the one they left. A student removed from a class is "Unassigned", not in a period, so their return is still dated.
 
 ## A student switched off and on again (one question for the owner)
 
@@ -67,3 +67,26 @@ Each has its own audit and its own yes.
 - 2a: the two functions run as written (`serverCallableHarness`): a move, a removal, a return, the same class again, a first placement, a student with a period and no class, two moves at once, the 21st move; off and on, on when already on. Account merge and its undo on the emulator. Demo-people writer. Data map, ledger.
 - The rules: no browser adds, changes or removes either list, or creates a row holding one, in `firestore.rules` and the district draft.
 - 2b: one test per row of the table; due before, on and after the joining day and the leaving day; late evening, where the day differs between UTC and the district; a move a minute before midnight; an extension past the joining day; lists missing or malformed. Each broken on purpose once. First load byte for byte.
+
+## 2a and the rules line as built
+
+| Patch | Goes on | Tree after | sha256 (first 16) |
+|---|---|---|---|
+| `step-2a-server-keeps-the-class-left.patch` | main `df50a21a8` with step 1 | `b56afc440c20` | `6e07e59183dd24ed` |
+| `after-988-steps-1-and-2a.patch` (both steps in one) | #988 at `36cde31e2` (tree `b679dce0442e`) | `c1f8f828ebd7` | `16be996060f3da43` |
+| `rules-only-the-server-writes-past-classes.patch` | main, alone | `53aad7303c47` | `69f179ab919c2726` |
+
+Step 1 then 2a also apply after the eight Home patches, and after #928 with or without them.
+
+**#988 needs its own cut.** It moves the write in `setStudentClass` into `commitRosterMove`, which also queues the student's records to follow them. In that cut `commitRosterMove` can be given the row as it stands, read in the same transaction. #990 does not touch these lines; only ledger records meet.
+
+**What is stored:** `pastClasses` on the student's row in `grades`: class ids and times, no names. The data map says so. The row is deleted with the student, and the deletion suite's made-up student now has the field.
+
+Checked:
+
+- Tests first, seen red: nine for 2a, one for the rules. Eleven parts of 2a taken out one at a time; each turns a test red.
+- Emulator, on main: account merge and its way back 15 passed, student deletion 75, 0 failed. One of them makes two moves at once on a real database.
+- On #988's cut: 395 related tests, account merge 16, a moved student's Test 14, 0 failed. On #990 with 2a: 68 related tests, student deletion 77, 0 failed.
+- Ledger 0 and lint 0 on both cuts of 2a. First load: 0 bytes on main and on #988, as written and as downloaded.
+- One test of step 1 changed with it: a move's joining time now comes from the server's own clock, not Firestore's marker, so that both times are one.
+- **Still running: the wider related tests on 2a, and the whole rules suite. Not run: the full suite.**

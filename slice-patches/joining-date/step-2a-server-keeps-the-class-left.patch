@@ -1,0 +1,412 @@
+diff --git a/docs/commercial/data-map.md b/docs/commercial/data-map.md
+index 469079ae5..e792deb00 100644
+--- a/docs/commercial/data-map.md
++++ b/docs/commercial/data-map.md
+@@ -76,7 +76,7 @@ This page lists every collection (a kind of record) in the MathMaster database.
+ | `familyMessages` | One message to a student's family queued for the browser extension to send through SchoolStatus, with its sending history. Record id: hash of message key + sequence number. | name, ID, messages | student name and district SIS id; teacher email; linked discipline incident ids; message body | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
+ | `familyOutreachSettings` | One teacher's "Message a family" settings: the name they sign with and their tutoring times. Record id: teacher email. | none | teacher email and signature name | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
+ | `gradeTransferSnapshots` | An immutable copy of one grade export to the district SIS (TEAMS): per-student grades, withheld students and upload confirmation. Record id: transfer id (client-generated). | name, ID, grades | district SIS student id; student name on withheld rows; teacher uid and email | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
+-| `grades` | One student's roster row and gradebook: name, district id, class, teacher, grades and activity per assignment, and support profile. Record id: student id (district SIS number for most accounts). | name, ID, work, grades | district SIS id; Google user id/name/email; assigned teacher email; accommodation/support profile projection; account status | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
++| `grades` | One student's roster row and gradebook: name, district id, class (with when they joined it, and the classes they were in before), teacher, grades and activity per assignment, and support profile. Record id: student id (district SIS number for most accounts). | name, ID, work, grades | district SIS id; Google user id/name/email; assigned teacher email; accommodation/support profile projection; account status | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
+ | `grades/accommodationAdjustments` | An audited correction to a student's workload on one assignment after an accommodation was applied retroactively. Record id: event id. | ID, grades, messages | accommodation/IEP support info, including a short source description the teacher types; acting teacher uid and email | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
+ | `grades/assignmentOverrideEvents` | One entry in the history of a student's assignment controls (extensions, reopenings): who changed what, before and after. Record id: event id. | ID | granting teacher identity; may hold verbatim migrated per-student data | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
+ | `grades/attemptSignals` | A note from the student's device about how one attempt on one question went (kind of signal, attempt number, supports used). Record id: derived from assignment id + question index (+ signal). | ID, work | teacher dismissal fields | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
+diff --git a/docs/plans/switch-ledger/functions/accountsFunctions.js.json b/docs/plans/switch-ledger/functions/accountsFunctions.js.json
+index 306063b6c..1aaa8b2f6 100644
+--- a/docs/plans/switch-ledger/functions/accountsFunctions.js.json
++++ b/docs/plans/switch-ledger/functions/accountsFunctions.js.json
+@@ -16,6 +16,7 @@
+ {"key":"41844aa1747247c3","at":"+3043","box":"d","what":"Fix: the audit log is cleaned with the student's own details and the roster's ids; the answer says how many entries still hold the id in a text."},
+ {"key":"4fe9989725948f58","at":"+2907,7","box":"d","what":"permanentlyDeleteStudent re-reads the student's directory entries after its mark (its first snapshot's own query) and revokes, then deletes, those accounts like the others: a first Google sign-in committed between the first read and the mark no longer keeps its Auth account; tests/integration/rosterLinkDeletedStudent (lane roster-link-deleted-students, SIGNIN-AFTER-MARK commit A)"},
+ {"key":"5aedc2da64e34641","at":"+3915","box":"c","what":"retiredAccount.stays gains goalWords only when the count is above 0: with none, the same fields as before (studentGoalsMerge.test.mjs pins the keys)"},
++{"key":"6a6e396e0d286585","at":"+2012,25","box":"d","what":"A move or a removal also keeps the class the student left, with its times (pastClasses), on the roster row, in one transaction. A student with a period and no class, given that period's class, gets no joining time. Nothing on any screen changes. The owner's Q445 needs it; live only with a functions release the owner approves"},
+ {"key":"6c896a5597863bc9","at":"+2958,4","box":"d","what":"Fix: the audit log is cleaned with the student's own details and the roster's ids; the answer says how many entries still hold the id in a text."},
+ {"key":"7853c6e2ab6d1628","at":"+3890,4","box":"c","what":"the dry run counts the retired id's studentGoalWords documents (the owner's condition on Q76): one read added to every dry run, whatever the switch, root administrator only; an equality on studentId with select() and limit(50), served by Firestore's automatic single-field index (no new index, no rules change: the Admin SDK); with no word documents, as for every account today, the dry-run ANSWER is byte for byte as before (studentGoalsMerge.test.mjs)"},
+ {"key":"79c2d13be972fe26","at":"+1307,2","box":"c","what":"Comment only: why the period-to-class migration saves no joining time"},
+@@ -30,6 +31,7 @@
+ {"key":"b3dcef5c7d68556b","at":"+2967","box":"d","what":"The batch's record of what its students share is passed through; in a dry run a sign-in account two planned rows name is counted once, as the run deletes it once. The callable passes none."},
+ {"key":"caad1ee8d41ae8c7","at":"+3121,7","box":"d","what":"Fix: the audit log is cleaned with the student's own details and the roster's ids that hold theirs."},
+ {"key":"cb493750d8f8f321","at":"+3028","box":"d","what":"Fix: the audit log is cleaned with the student's own details and the roster's ids; the answer says how many entries still hold the id in a text."},
++{"key":"d538d901fa98b22c","at":"+10","box":"d","what":"A move or a removal also keeps the class the student left, with its times (pastClasses), on the roster row, in one transaction. A student with a period and no class, given that period's class, gets no joining time. Nothing on any screen changes. The owner's Q445 needs it; live only with a functions release the owner approves"},
+ {"key":"e1c2e3e091d4e770","at":"+2015,2","box":"d","what":"A new account placed in a class, and a move to another class, also save the time (classJoinedAt) on the roster row. Nothing on any screen changes. The owner's yes to build (Q444, decision 65); live only with a functions release the owner approves"},
+ {"key":"e4219f86901392a1","at":"+3078","box":"d","what":"The batch's record of what its students share is passed through; in a dry run a sign-in account two planned rows name is counted once, as the run deletes it once. The callable passes none."},
+ {"key":"e5eb7845a36d1945","at":"+2679,3","box":"d","what":"A comment: which records the student's own step reaches, and which the shared one."},
+diff --git a/docs/plans/switch-ledger/functions/shared/classModel.mjs.json b/docs/plans/switch-ledger/functions/shared/classModel.mjs.json
+index b062c524b..2e75c1db4 100644
+--- a/docs/plans/switch-ledger/functions/shared/classModel.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/classModel.mjs.json
+@@ -1,4 +1,5 @@
+ [
++{"key":"40a284a0d2ba74b7","at":"+223,38","box":"d","what":"classMoveFields: what a move saves about the class joined and the class left. Nothing on any screen changes. The owner's Q445 needs it; live only with a functions release the owner approves"},
+ {"key":"9af76deef78f46b2","at":"+355,2","box":"a","what":"A teacher's screens keep the whole school's answer on a shared period, so a student with no class record is still named as on no roster; the review keeps a lesson's first class first"},
+ {"key":"9bfe870bb7e95b70","at":"+203,20","box":"d","what":"classJoinFields: when the server saves that time, and when it leaves it alone. Nothing on any screen changes. The owner's yes to build (Q444, decision 65); live only with a functions release the owner approves"}
+ ]
+diff --git a/docs/plans/switch-ledger/notes/student-joined-class.md b/docs/plans/switch-ledger/notes/student-joined-class.md
+index 95a70984d..cf7648ef7 100644
+--- a/docs/plans/switch-ledger/notes/student-joined-class.md
++++ b/docs/plans/switch-ledger/notes/student-joined-class.md
+@@ -8,3 +8,15 @@ Decision 65 ("new joiners count from the next week") and Q444. This is the savin
+ - A move in a school still on periods (`assignStudentToTeacher`) has no class, so it saves no time.
+ - Nothing reads the field yet. Each reader is its own change, with its own yes.
+ - Nothing is saved until those two functions are released.
++
++## The class a student left (Q445)
++
++A lesson both classes were given still counts after a move, and a move saves its time over the old joining time. So `setStudentClass` also keeps the class that was left: `pastClasses` on the same row, `[{ classId, from, to }]`, newest last, the newest 20.
++
++- Written by a move and by a removal; not when the class stays the same.
++- `from` is the joining time that was replaced, empty when there was none. `to` and the new `classJoinedAt` are one time, from the server's own clock, because Firestore's server-time marker cannot stand in a list.
++- A student with a period and no class is shown in the one class of that period. Given that class, they were already in it: nothing is saved. Given another, they joined it, and the class their period showed them in is the one they left.
++- The row is read and written in one transaction, so two moves at once lose nothing.
++- An account merge and its way back add nothing to it. It goes with the row when the student is deleted.
++- **To be released together with the joining time above.** Released apart, a move in between loses the class that was left.
++- Before any screen reads it, `firestore.rules` must refuse it from every browser, as it does `classJoinedAt`.
+diff --git a/functions/accountsFunctions.js b/functions/accountsFunctions.js
+index 1433c9dc8..3c4eb1ad6 100644
+--- a/functions/accountsFunctions.js
++++ b/functions/accountsFunctions.js
+@@ -7,7 +7,7 @@
+ const crypto = require("crypto");
+ const { getSharedSetting } = require("./lib/sharedSettings");
+ const { getAuth } = require("firebase-admin/auth");
+-const { getFirestore, FieldPath, FieldValue } = require("firebase-admin/firestore");
++const { getFirestore, FieldPath, FieldValue, Timestamp } = require("firebase-admin/firestore");
+ const { withCallerDistrict, withRecordDistrict } = require("./lib/districtRequest");
+ const { requestDistrictFromAccountOn, settleRequestDistrictFromRecord, settleFirstSignInFromRecord, currentDistrictRequest } = require("./lib/districtSignIn");
+ const { listingDistrictFor } = require("./lib/districtReads");
+@@ -2030,16 +2030,32 @@ exports.setStudentClass = onCall(withCallerDistrict("setStudentClass", async (re
+     }
+   }
+ 
+-  const previous = studentSnapshot.data() || {};
++  // A student with a period and no class is shown in the one class of that period (studentsInClass): the class a move takes them out of.
++  const listed = studentSnapshot.data() || {};
++  let periodClassId = null;
++  if (!listed.classId && listed.classPeriod && listed.classPeriod !== model.UNASSIGNED_PERIOD) {
++    const samePeriod = (await loadClasses(db, await listingDistrictFor(request.auth)))
++      .filter((entry) => entry.status !== model.CLASS_STATUS.ARCHIVED && entry.period === listed.classPeriod);
++    if (samePeriod.length === 1) periodClassId = samePeriod[0].classId;
++  }
++
+   const stamp = await districtStampFor(request.auth);
+-  await studentRef.set(stamp(studentRef, {
+-    // membershipFieldsFor carries assignedTeacherEmail, so the roster record
+-    // and the security rule it feeds can never disagree with the class.
+-    ...model.membershipFieldsFor(classRecord),
+-    // When the student joined this class (F2): only a move into a different class stamps it.
+-    ...model.classJoinFields({ previousClassId: previous.classId, nextClassId: classRecord?.classId, at: FieldValue.serverTimestamp() }),
+-    updatedAt: FieldValue.serverTimestamp(),
+-  }, { stored: studentSnapshot }), { merge: true });
++  const at = Timestamp.now();
++  // Read and written together, so two moves at once both keep the class they left.
++  const previous = await db.runTransaction(async (transaction) => {
++    const snapshot = await transaction.get(studentRef);
++    if (!snapshot.exists) throw new HttpsError("not-found", "That student account is not present in MathMaster.");
++    const before = snapshot.data() || {};
++    transaction.set(studentRef, stamp(studentRef, {
++      // membershipFieldsFor carries assignedTeacherEmail, so the roster record
++      // and the security rule it feeds can never disagree with the class.
++      ...model.membershipFieldsFor(classRecord),
++      // When the student joined this class (F2), and the class they left (Q445).
++      ...model.classMoveFields({ previous: before, periodClassId, nextClass: classRecord, at }),
++      updatedAt: FieldValue.serverTimestamp(),
++    }, { stored: snapshot }), { merge: true });
++    return before;
++  });
+ 
+   // The student's existing evidence, mastery and scratchpads move with them.
+   // Without this the new teacher would hold a roster row for a child whose
+diff --git a/functions/shared/classModel.mjs b/functions/shared/classModel.mjs
+index bbcf18564..f6e36c3bf 100644
+--- a/functions/shared/classModel.mjs
++++ b/functions/shared/classModel.mjs
+@@ -220,6 +220,44 @@ export const classJoinFields = ({ previousClassId = null, nextClassId = null, at
+   return { [CLASS_JOINED_AT_FIELD]: at };
+ };
+ 
++/**
++ * THE CLASSES A STUDENT WAS IN BEFORE (Q445: a lesson both classes were given
++ * still counts after a move). A move saves its time over the old joining time,
++ * so the class that was left is kept beside it: `pastClasses` on the roster
++ * row, [{ classId, from, to }], newest last. `from` is the joining time that
++ * was replaced; null when there was none, which means from the start.
++ */
++export const PAST_CLASSES_FIELD = 'pastClasses';
++export const PAST_CLASSES_KEPT = 20;
++
++/**
++ * What a move (or a removal, `nextClass` null) saves about joining and leaving.
++ *
++ * `periodClassId`: for a student with a period and no class, the one active
++ * class of that period, where every screen shows them (studentsInClass). Given
++ * a class of the SAME period they were already in it, so nothing is saved, as
++ * in the period-to-class migration. Given another, they joined it, and left
++ * the class their period showed them in.
++ *
++ * `at` stands inside a list, where Firestore takes no serverTimestamp(): it is
++ * the server's own clock (Timestamp.now()), and the same for both fields.
++ */
++export const classMoveFields = ({ previous = {}, periodClassId = null, nextClass = null, at } = {}) => {
++  const own = String(previous?.classId || '').trim();
++  const left = own || String(periodClassId || '').trim();
++  const next = String(nextClass?.classId || '').trim();
++  const period = previous?.classPeriod || UNASSIGNED_PERIOD;
++  const samePeriod = !own && Boolean(next) && period !== UNASSIGNED_PERIOD && nextClass.period === period;
++  if (left === next || samePeriod) return {};
++  if (at === undefined || at === null) throw new Error('classMoveFields: at is required');
++  const kept = Array.isArray(previous?.[PAST_CLASSES_FIELD]) ? previous[PAST_CLASSES_FIELD] : [];
++  const entry = { classId: left, from: (own && previous?.[CLASS_JOINED_AT_FIELD]) || null, to: at };
++  return {
++    ...classJoinFields({ previousClassId: left, nextClassId: next, at }),
++    ...(left ? { [PAST_CLASSES_FIELD]: [...kept, entry].slice(-PAST_CLASSES_KEPT) } : {}),
++  };
++};
++
+ /**
+  * Plan the period-to-class migration, and say exactly what it found.
+  *
+diff --git a/scripts/lib/districtDataMapNotes.mjs b/scripts/lib/districtDataMapNotes.mjs
+index 8e1ebd3fd..50ceb6c9e 100644
+--- a/scripts/lib/districtDataMapNotes.mjs
++++ b/scripts/lib/districtDataMapNotes.mjs
+@@ -487,7 +487,7 @@ export const COLLECTION_DATA_NOTES = Object.freeze({
+     confirmed: true,
+   },
+   grades: {
+-    holds: 'One student\'s roster row and gradebook: name, district id, class, teacher, grades and activity per assignment, and support profile.',
++    holds: 'One student\'s roster row and gradebook: name, district id, class (with when they joined it, and the classes they were in before), teacher, grades and activity per assignment, and support profile.',
+     keyedBy: 'student id (district SIS number for most accounts)',
+     studentData: ['name', 'ids', 'work', 'grades'],
+     other: 'district SIS id; Google user id/name/email; assigned teacher email; accommodation/support profile projection; account status',
+diff --git a/tests/integration/studentAccountMerge/combineStudentAccounts.test.mjs b/tests/integration/studentAccountMerge/combineStudentAccounts.test.mjs
+index 87d541f4e..296e24360 100644
+--- a/tests/integration/studentAccountMerge/combineStudentAccounts.test.mjs
++++ b/tests/integration/studentAccountMerge/combineStudentAccounts.test.mjs
+@@ -528,3 +528,20 @@ test('answer history: the kept account gets the combined list; each account\'s d
+   await fns.permanentlyDeleteStudent.run(rootRequest({ studentId: KEEP, confirmation: `DELETE ${KEEP}` }));
+   assert.deepEqual(await ids(), ['someone.else__lesson-shared__q0__v0'], 'deleting the kept student removes everything of theirs');
+ });
++
++test('the class a student leaves is kept with its times, and two moves at once both keep theirs (Q445)', { skip: SKIP }, async () => {
++  await seedWorld();
++  const move = (classId) => fns.setStudentClass.run(rootRequest({ studentId: KEEP, classId }));
++  const stored = async () => (await gradeRef(KEEP).get()).data();
++  await move(RETIRE_CLASS);
++  const moved = await stored();
++  assert.deepEqual(moved.pastClasses.map((entry) => [entry.classId, entry.from]), [[CLASS, null]]);
++  assert.ok(moved.pastClasses[0].to instanceof Timestamp, 'a time in a list is stored as a time');
++  assert.ok(moved.pastClasses[0].to.isEqual(moved.classJoinedAt), 'left one class and joined the other at one time');
++  await Promise.all([move(null), move(CLASS)]);
++  const after = await stored();
++  // In either order: each class left is there once, and no entry is lost.
++  const left = after.pastClasses.map((entry) => entry.classId);
++  assert.deepEqual(left, after.classId === null ? [CLASS, RETIRE_CLASS, CLASS] : [CLASS, RETIRE_CLASS]);
++  assert.ok(after.pastClasses[1].from.isEqual(moved.classJoinedAt));
++});
+diff --git a/tests/integration/studentDeletion/studentDeletionSeed.json b/tests/integration/studentDeletion/studentDeletionSeed.json
+index 39dc3914e..93d12f900 100644
+--- a/tests/integration/studentDeletion/studentDeletionSeed.json
++++ b/tests/integration/studentDeletion/studentDeletionSeed.json
+@@ -518,6 +518,7 @@
+    "assignedTeacherEmail": "zzp.teacher@district.example.test",
+    "assignmentActivity": {},
+    "classId": "zzp-class-1",
++   "classJoinedAt": 1765400000000,
+    "classPeriod": "3",
+    "classworkGradesByAssignment": {},
+    "createdAt": "h7d437eda61a207f50156",
+@@ -528,6 +529,13 @@
+    "gradesByAssignment": {},
+    "lastName": "Vantress",
+    "linkedEmail": "quillon.vantress@student.example.test",
++   "pastClasses": [
++    {
++     "classId": "zzp-class-0",
++     "from": null,
++     "to": 1765400000000
++    }
++   ],
+    "profile": {},
+    "sisStudentId": "990077311",
+    "status": "active",
+diff --git a/tests/platform/classJoinedAt.test.mjs b/tests/platform/classJoinedAt.test.mjs
+index ba29f6f32..6aad754a4 100644
+--- a/tests/platform/classJoinedAt.test.mjs
++++ b/tests/platform/classJoinedAt.test.mjs
+@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
+ import test from 'node:test';
+ import { ROOT_ADMIN_EMAIL } from '../../functions/shared/rolePolicy.mjs';
+ import { classJoinFields } from '../../functions/shared/classModel.mjs';
+-import { FakeFirestore, SERVER_TIME, runServerCallable, teacherRequest } from './helpers/serverCallableHarness.mjs';
++import { FakeFirestore, NOW_ON_THE_SERVER, SERVER_TIME, runServerCallable, teacherRequest } from './helpers/serverCallableHarness.mjs';
+ 
+ const TEACHER = 'teacher@example.org';
+ const BEFORE = 'an earlier join';
+@@ -34,11 +34,11 @@ test('a new account placed in a class saves the server\'s time; one with no clas
+ });
+ 
+ test('a move to another class, or a first class, saves the new time', async () => {
+-  for (const student of [{ classId: 'a', classJoinedAt: BEFORE }, { classId: 'a' }, { classId: null }]) {
++  for (const student of [{ classId: 'a', classJoinedAt: BEFORE }, { classId: 'a' }, { classId: null, classPeriod: 'Unassigned' }]) {
+     const db = school(student);
+     await call(db, 'setStudentClass', { studentId: '104512', classId: 'b' });
+     assert.equal(row(db).classId, 'b');
+-    assert.deepEqual(row(db).classJoinedAt, SERVER_TIME);
++    assert.deepEqual(row(db).classJoinedAt, NOW_ON_THE_SERVER);
+   }
+ });
+ 
+diff --git a/tests/platform/helpers/serverCallableHarness.mjs b/tests/platform/helpers/serverCallableHarness.mjs
+index 5467bb842..db4853202 100644
+--- a/tests/platform/helpers/serverCallableHarness.mjs
++++ b/tests/platform/helpers/serverCallableHarness.mjs
+@@ -36,6 +36,8 @@ const { listingDistrictFor } = require('../../../functions/lib/districtReads.js'
+ 
+ export const DELETE = Object.freeze({ fieldValue: 'delete' });
+ export const SERVER_TIME = Object.freeze({ fieldValue: 'serverTimestamp' });
++/** Timestamp.now(): the server's own clock, for a time that must stand inside a list. */
++export const NOW_ON_THE_SERVER = Object.freeze({ seconds: 1793800000, nanoseconds: 0 });
+ const arrayOp = (op) => (...values) => Object.freeze({ fieldValue: op, values });
+ export const FAKE_FIELD_VALUE = Object.freeze({
+   delete: () => DELETE,
+@@ -393,6 +395,7 @@ export const runServerCallable = async (name, { db, request, auth = fakeAdminAut
+     refuseUnissuedDistrict,
+     signInClaimsFor,
+     FieldValue: FAKE_FIELD_VALUE,
++    Timestamp: { now: () => NOW_ON_THE_SERVER },
+     getFirestore: () => db,
+     getAuth: () => auth,
+     logger: { info() {}, warn() {}, error() {} },
+diff --git a/tests/platform/pastClasses.test.mjs b/tests/platform/pastClasses.test.mjs
+new file mode 100644
+index 000000000..3d418de47
+--- /dev/null
++++ b/tests/platform/pastClasses.test.mjs
+@@ -0,0 +1,127 @@
++/*
++ * THE CLASS A STUDENT LEFT (Q445: a lesson both classes were given still counts after a move). A move saves
++ * a new joining time over the old one, so the server also keeps the class that was left, with its times, in
++ * `pastClasses` on the student's row.
++ *
++ * setStudentClass runs as written, against the stand-in database.
++ */
++import assert from 'node:assert/strict';
++import test from 'node:test';
++import { ROOT_ADMIN_EMAIL } from '../../functions/shared/rolePolicy.mjs';
++import { PAST_CLASSES_KEPT, classMoveFields } from '../../functions/shared/classModel.mjs';
++import { FakeFirestore, NOW_ON_THE_SERVER, runServerCallable, teacherRequest } from './helpers/serverCallableHarness.mjs';
++
++const TEACHER = 'teacher@example.org';
++const SEPTEMBER = { seconds: 1788300000, nanoseconds: 0 };
++const klass = (period, more = {}) => ({ name: `Algebra 1, ${period}`, course: 'algebra1', period, teacherOfRecord: TEACHER, coTeachers: [], status: 'active', ...more });
++const CLASSES = { a: klass('Period 1'), b: klass('Period 3'), c: klass('Period 5') };
++const school = (student, classes = CLASSES) => new FakeFirestore({
++  classes,
++  teacherDirectory: { [TEACHER]: { email: TEACHER, active: true } },
++  grades: { 104512: { firstName: 'Ada', lastName: 'Student', status: 'active', classPeriod: 'Period 1', assignedTeacherEmail: TEACHER, ...student } },
++});
++const move = (db, classId) => runServerCallable('setStudentClass', { db, request: teacherRequest(ROOT_ADMIN_EMAIL, { studentId: '104512', classId }, { rootAdmin: true }) });
++const row = (db) => db.dump().grades['104512'];
++const has = (db, field) => Object.hasOwn(row(db), field);
++
++test('a move keeps the class that was left, from the day it was joined to the time of the move', async () => {
++  const db = school({ classId: 'a', classJoinedAt: SEPTEMBER });
++  await move(db, 'b');
++  assert.equal(row(db).classId, 'b');
++  assert.deepEqual(row(db).pastClasses, [{ classId: 'a', from: SEPTEMBER, to: NOW_ON_THE_SERVER }]);
++  // One time for both: two clocks could fall on either side of midnight.
++  assert.deepEqual(row(db).classJoinedAt, row(db).pastClasses[0].to);
++});
++
++test('a student with no joining time was in the class from the start', async () => {
++  const db = school({ classId: 'a' });
++  await move(db, 'b');
++  assert.deepEqual(row(db).pastClasses, [{ classId: 'a', from: null, to: NOW_ON_THE_SERVER }]);
++});
++
++test('a removal is kept too, and the return after it adds nothing but the new joining time', async () => {
++  const db = school({ classId: 'a', classJoinedAt: SEPTEMBER });
++  await move(db, null);
++  const left = [{ classId: 'a', from: SEPTEMBER, to: NOW_ON_THE_SERVER }];
++  assert.equal(row(db).classId, null);
++  assert.deepEqual(row(db).pastClasses, left);
++  assert.deepEqual(row(db).classJoinedAt, SEPTEMBER, 'a removal joins nothing');
++  await move(db, 'a');
++  assert.deepEqual(row(db).pastClasses, left);
++  assert.deepEqual(row(db).classJoinedAt, NOW_ON_THE_SERVER);
++});
++
++test('the same class again, and a first class, leave no past class', async () => {
++  const same = school({ classId: 'a', classJoinedAt: SEPTEMBER });
++  await move(same, 'a');
++  assert.equal(has(same, 'pastClasses'), false);
++  assert.deepEqual(row(same).classJoinedAt, SEPTEMBER);
++  const first = school({ classId: null, classPeriod: 'Unassigned' });
++  await move(first, 'b');
++  assert.equal(has(first, 'pastClasses'), false);
++  assert.deepEqual(row(first).classJoinedAt, NOW_ON_THE_SERVER);
++});
++
++test('a student with a period and no class, given that period\'s class, was already in it', async () => {
++  const db = school({ classId: null, classPeriod: 'Period 1' });
++  await move(db, 'a');
++  assert.equal(row(db).classId, 'a');
++  assert.equal(has(db, 'classJoinedAt'), false, 'they did not newly join');
++  assert.equal(has(db, 'pastClasses'), false);
++  // The same where two classes share the period, and no screen could place them before.
++  const shared = school({ classId: null, classPeriod: 'Period 1' }, { ...CLASSES, a2: klass('Period 1') });
++  await move(shared, 'a2');
++  assert.equal(row(shared).classId, 'a2');
++  assert.equal(has(shared, 'classJoinedAt'), false);
++  // "Unassigned" is no period: they were in no class, whatever the class says of its own.
++  assert.deepEqual(classMoveFields({ previous: { classPeriod: 'Unassigned' }, nextClass: { classId: 'b', period: 'Unassigned' }, at: 5 }), { classJoinedAt: 5 });
++});
++
++test('given a class of another period, they joined it, and left the class their period showed them in', async () => {
++  const db = school({ classId: null, classPeriod: 'Period 1' });
++  await move(db, 'b');
++  assert.deepEqual(row(db).classJoinedAt, NOW_ON_THE_SERVER);
++  assert.deepEqual(row(db).pastClasses, [{ classId: 'a', from: null, to: NOW_ON_THE_SERVER }]);
++  // Two classes in that period, or none: no screen could say which was theirs, so none is named.
++  for (const classes of [{ ...CLASSES, a2: klass('Period 1') }, { a: klass('Period 1', { status: 'archived' }), b: CLASSES.b }]) {
++    const unclear = school({ classId: null, classPeriod: 'Period 1' }, classes);
++    await move(unclear, 'b');
++    assert.deepEqual(row(unclear).classJoinedAt, NOW_ON_THE_SERVER);
++    assert.equal(has(unclear, 'pastClasses'), false);
++  }
++});
++
++test('moves add up, newest last, and only the newest are kept', async () => {
++  const db = school({ classId: 'a' });
++  await move(db, 'b');
++  await move(db, 'c');
++  assert.deepEqual(row(db).pastClasses.map((entry) => entry.classId), ['a', 'b']);
++  const many = Array.from({ length: PAST_CLASSES_KEPT }, (_, index) => ({ classId: `old-${index}`, from: null, to: SEPTEMBER }));
++  const full = school({ classId: 'a', pastClasses: many });
++  await move(full, 'b');
++  assert.equal(row(full).pastClasses.length, PAST_CLASSES_KEPT);
++  assert.equal(row(full).pastClasses[0].classId, 'old-1');
++  assert.equal(row(full).pastClasses.at(-1).classId, 'a');
++});
++
++test('the row is read and written in one transaction, so another move between them is not lost', async () => {
++  const db = school({ classId: 'a' });
++  const run = db.runTransaction.bind(db);
++  // Another press lands after this one's first look at the row, before its transaction.
++  db.runTransaction = async (callback) => {
++    db.docsOf('grades').set('104512', { ...db.data('grades', '104512'), classId: 'b', pastClasses: [{ classId: 'a', from: null, to: SEPTEMBER }] });
++    return run(callback);
++  };
++  await move(db, 'c');
++  assert.deepEqual(row(db).pastClasses.map((entry) => entry.classId), ['a', 'b']);
++  const written = db.writes.filter((write) => write.collection === 'grades');
++  assert.equal(written.length, 1);
++  assert.match(written[0].group, /^transaction-/);
++  assert.equal(Object.values(db.dump().adminAuditLog)[0].details.fromClassId, 'b', 'the log says what the move really left');
++});
++
++test('a time must be given, and a list that is not one is replaced', () => {
++  assert.throws(() => classMoveFields({ previous: { classId: 'a' }, nextClass: { classId: 'b' } }), /at is required/);
++  assert.deepEqual(classMoveFields({ previous: { classId: 'a', pastClasses: 'broken' }, nextClass: null, at: 5 }), { pastClasses: [{ classId: 'a', from: null, to: 5 }] });
++  assert.deepEqual(classMoveFields({ previous: { classId: ' a ' }, nextClass: { classId: 'a' }, at: 5 }), {});
++});
