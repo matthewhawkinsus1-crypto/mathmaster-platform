@@ -7,6 +7,7 @@ Newest first.
 **Audit two, 07:48 UTC, in full:** "APPROVED-TEN-TOGETHER f0f5f3fb4e6b: CONFIRMED (tree f3a60ee99bc3; the eleven without row 156, nothing else). PACING-THREE-PHRASES 2bce98107427: TAKE (trees cfccccbae4ac and 349dc550abc1; no further than the page). Both wait for your platform suite and the browser jobs. You were right about row 547: the long list names the tool label and the Remove box. I have corrected my page and told the lead."
 
 - **The ten's runs go on.** When they end, the same runs start by themselves on the ten with PACING-THREE-PHRASES on top, tree `349dc550abc1` (ledger 0, ledger-order test 14 of 14), so that row 156 can follow or join on a tree that was run.
+- **The lead, 08:12 UTC, in short:** main `df50a21a8c9c` is green in its own CI (102 passed, 0 failed, 3 skipped; the lead read it, I did not). Results on it stand. A new browser run takes rig `ea9fbd901`; the second run above will use it, the ten's own run keeps `c37cab0f2`.
 
 ## 2026-12-24, 07:35 UTC: row 547 is covered; the approved ten as one file; rows 170 and 548 are not covered
 
