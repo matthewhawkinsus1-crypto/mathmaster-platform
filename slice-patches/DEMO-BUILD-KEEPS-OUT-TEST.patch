@@ -1,0 +1,56 @@
+diff --git a/tests/platform/demoSchoolBuildKeepsOut.test.mjs b/tests/platform/demoSchoolBuildKeepsOut.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..7aaec14c13c5d1d9c465911d8d7f742e7b692cb0
+--- /dev/null
++++ b/tests/platform/demoSchoolBuildKeepsOut.test.mjs
+@@ -0,0 +1,50 @@
++// A test that the preview's build keeps what it must out of its page files.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import fs from 'node:fs';
++import { fileURLToPath } from 'node:url';
++
++process.env.TZ = 'America/Chicago';
++const root = fileURLToPath(new URL('../../', import.meta.url));
++const at = (name) => new URL(`../browser/teacherWorkflow/${name}`, import.meta.url).href;
++const makers = await import(at('demoWork/plugin.mjs'));
++const { makePreviewSchool } = await import(at('demoWork/school.mjs'));
++
++/** A text without its quoting, however many times a file has quoted it. */
++const plain = (text) => text.replace(/\\+u([0-9a-f]{4})/gi, (_, code) => String.fromCharCode(parseInt(code, 16))).replace(/\\+[nrt](?![a-z])/g, '').replace(/[\\\s]/g, '');
++const wordsIn = (value) => (Array.isArray(value) ? value.flatMap(wordsIn) : value && typeof value === 'object'
++  ? Object.entries(value).flatMap(([key, inner]) => (key === 'prompt' && typeof inner === 'string' ? [plain(inner)] : wordsIn(inner))) : []);
++const sharedFolder = new URL('../../functions/shared/', import.meta.url);
++const shared = plain(fs.readdirSync(sharedFolder).filter((file) => file.endsWith('.mjs')).map((file) => fs.readFileSync(new URL(file, sharedFolder), 'utf8')).join('\n'));
++const folder = new URL('../../functions/seeds/secureAssessments/', import.meta.url);
++const kept = [...new Set(fs.readdirSync(folder).filter((file) => file.endsWith('.json')).flatMap((file) => wordsIn(JSON.parse(fs.readFileSync(new URL(file, folder), 'utf8')))))].filter((text) => text.length >= 20 && !shared.includes(text));
++const foundIn = (made) => { const text = plain(made); return kept.filter((one) => text.includes(one)).length; };
++/** Says the made file's name and a count, and nothing else. */
++const keepsOut = (name, made) => {
++  if (typeof made !== 'string' || made.length < 1000) throw new Error(`${name}: not made`);
++  const count = foundIn(made);
++  if (count !== 0) throw new Error(`${name}: ${count}`);
++};
++
++test('the looking works', () => {
++  if (!kept.length) throw new Error('nothing to look for');
++  const quoted = JSON.stringify(JSON.stringify({ prompt: 'x' }));
++  if (foundIn(`${quoted}${JSON.stringify(JSON.stringify(kept[0]))}${quoted}`) < 1) throw new Error('not found where it is');
++});
++
++test('every file the preview makes for its page keeps out what it must', async () => {
++  const names = Object.keys(makers).filter((name) => /^bundle|Questions$/.test(name));
++  assert.ok(names.length >= 3, names.join());
++  for (const name of names) keepsOut(name, await makers[name]()); // eslint-disable-line no-await-in-loop
++  for (const [file, maker] of [['previewLiveChallenge', 'previewLiveChallenge'], ['previewReviewMyWork', 'previewReviewMyWork']]) {
++    const module = await import(new URL(`../../scripts/lib/${file}.mjs`, import.meta.url).href); // eslint-disable-line no-await-in-loop
++    const plugin = await module[maker](root); // eslint-disable-line no-await-in-loop
++    const id = Object.values(module).find((value) => typeof value === 'string' && value.startsWith('mathmaster-preview:'));
++    keepsOut(file, await plugin.load(plugin.resolveId(id))); // eslint-disable-line no-await-in-loop
++  }
++});
++
++test('the school the preview makes keeps out what it must', async () => {
++  const { school } = await makePreviewSchool({ now: Date.parse('2026-12-16T17:00:00Z') });
++  keepsOut('demo-school', JSON.stringify(school));
++});

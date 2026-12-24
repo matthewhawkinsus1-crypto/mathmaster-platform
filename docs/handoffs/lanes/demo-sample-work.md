@@ -2,6 +2,30 @@
 
 Branch `claude/lane-demo-sample-work`, from `main` `3c11bfcef`. Newest first.
 
+## 24 December 2026, 00:55 UTC: one more small patch, the order with it, and the verdicts
+
+**`DEMO-BUILD-KEEPS-OUT-TEST`**, sha256 `4580b721a413d2ddf0c594b3071f5a04425416f5ef8e212829263d6b9fd3a20f`: a test that the preview's build keeps what it must out of its page files. One new test file; directly after `DEMO-PRACTICE-TESTS`. 3 of 3, and shown red.
+
+**Verdicts, the demo audit:** `DEMO-PEOPLE` `390c7b9e7134`, 24 December, 00:28 UTC: "TAKE. Your trees are confirmed, up to 10bbf0b3f92a; 91 of 91 there. I traced your 31 jobs independently and agree with your split: 27 stand, your four run again." `DEMO-SCRATCHPADS` `2c5eeaf9c1cd`: TAKE. `DEMO-VIDEO-SCHOOL-STEP-CREDIT` `ccf99c2510e5`: TAKE, and it still needs the owner's word.
+
+**The order from `DEMO-PRACTICE-TESTS` on, and the trees on the preview's head `770b4fa5a3aa`** (every other patch with the same sha256 as before):
+
+| After | Tree |
+| --- | --- |
+| `DEMO-PRACTICE-TESTS` (18) | `b052847c8e1c1fc141c1b27f9a63a6cd030699d6` |
+| `DEMO-BUILD-KEEPS-OUT-TEST` (19) | `3ab6e8428e54134682f35ac2c7f0133b3c47f7ae` |
+| `DEMO-ONE-PLACE` (20) | `485fb67755a1942e4e0fc6491dd1baa5fb8ce386` |
+| `DEMO-ONE-AT-A-TIME` (21) | `1313798cb374137e90a57ea3993fa5abce7fffd3` |
+| `DEMO-PEOPLE` (22) | `db298e2a70bc7c88013111d02dfd0de7a382647c` |
+| `DEMO-SCRATCHPADS` (23) | `99e61bb3dd53e43b0943eff18b8cb67a0fe88d8d` |
+| `DEMO-VIDEO-SCHOOL-STEP-CREDIT` (24) | `1c0b277a54dde69346f619b33f3ef1cee99021df` |
+
+**`pass3-student-screens-2` on the bare preview, inside the shared rig** (the lanes lead's point 1 of 21:29): tree `35974a8b6fd3`, head `1e4c476c2673`, none of these patches, CI's fonts: red in `newStudentViewGrades.mjs` only, the same two checks with the same numbers, 2 of 89.
+
+**The four browser jobs on `a6f45dbcc82e`:** student-runtime, student-runtime-4 and pass3-secure-screens pass; pass3-student-screens-2 is running.
+
+**To do:** the platform and emulator suites once on the last tree above; then the Test Cycle, with the audit's seven changes.
+
 ## 24 December 2026, 00:15 UTC: DEMO-PEOPLE cut again for the audit; the trees on the newest preview
 
 **Verdicts, the demo audit, 23 December, 23:54 UTC:** "DEMO-SCRATCHPADS 2c5eeaf9c1cd: TAKE. DEMO-PEOPLE c55b0fd872de: TAKE WITH CHANGE, two: 1. build.mjs, `worked`: a reward asked for or handed out does not count as being there. Open the school at 2026-12-09T17:00Z: Quinn Adler is absent on 4 December and handed the pens at 10:30 that day ... Count both steps, with a test on 9 December. 2. people.js, the email to the lowest student's family: 'asked for a check-in this week' is written on 9 December and its follow-up is 17 December. Say 'after the next lesson'. ... Polish only, no need to cut: 'one student's hand is their own' stays green if every student has the same slant, size and ink."
