@@ -12,7 +12,7 @@ Newest first.
 | --- | --- | --- | --- |
 | Landing set `8b30c9c8d812` | Both, but the Action Center's table (rows 169, 379, most of 401) is in the classic view only | 2, for the rest | Audited. 22 browser jobs on `45f9341d7e24` under way |
 | Row 147, A, `2c47f15292cf` | Both | 2 | Audited. No full run started |
-| Rows 407, 468, 97, 47, 227 and three grade export patches | Both by the code; 407 seen in both, the others not driven in the new view | 2 | Cut and audited earlier; nothing running |
+| Rows 407, 468, 97, 47, 227 and three grade export patches | Both by the code; 407 seen in both, the others not driven in the new view | 2 | Cut; the audits are in earlier entries, and the last cuts of two grade export patches (`d1e626d9b1e3`, `5d2b48a6a66c`) have none found there; nothing running |
 | Row 147, B, and the eight word patches still to be cut together | | none claimed | **Not started. Will not start without a claim** |
 
 **Stopped, 14:50 UTC, before it began:** builds, first load, plain checks and platform suites of both patches, seven browser jobs, 38 emulator suites. Why: the list says no full run for work not on it, and that a firm base is main after polish set A, which main is not yet.
