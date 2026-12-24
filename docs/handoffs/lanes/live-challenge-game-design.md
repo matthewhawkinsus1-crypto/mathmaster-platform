@@ -66,6 +66,16 @@ The owner accepted LC-1 to LC-20 as recommended (LC-7 option b; LC-15 later; LC-
 - **What is not known:** I did not record the network on that run. The one refused read is the only request I saw reported; I cannot show there was no other.
 - **Since then:** that page has not been opened again without the guard. The next look used the stand-ins and counted every request: 2,070, all to this machine.
 
+## Three polish rows (24 December)
+
+Seen on the made-up school, in a local build of main after polish set A (tree `c8c7f3daa0b0`). Every page asked only this machine.
+
+- **638, two counts of who is working: seen, and mended.** `slice-patches/LC-ROW-638-ONE-ROOM-COUNT.patch`. Both views count by the new Home's rule. The new browser check fails four times out of four without it and passes four out of four with it. Its first runs here did not count: an older local server was still answering, on plain main. They were run again on the right tree.
+- **623, "Back to Creator" loses the lesson: seen in part.** A lesson with a faulty question is kept in Incomplete Assignments. A lesson with no faulty question is lost, whether it is ready or still needs something in the review itself, such as a title. No code yet: each way to mend it needs new words.
+- **612, every lesson is called AI-prepared: seen.** The words are always there. Nothing decides them, and no lesson records who wrote it. No code: the choice is the owner's.
+
+**A small slip.** The parity journeys leave the browser's path empty, and another browser started, where the block on outside addresses did not hold. The guard stopped both runs before any page opened, but its own test requests, which carry no data, had reached Google. Set `CHROMIUM_PATH` for that file.
+
 ## Next
 - Answer audit eleven on step 3, LC-23 and the step 2 follow-up.
 - The owner said yes to LC-21, LC-22 and LC-23 on 2026-12-22, through the integrator. A few of step 3's words were not on the page the owner answered; they are listed there now, under LC-22. Step 3 is built with LC-22's words behind its switch. LC-23 is its own patch on top.

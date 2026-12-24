@@ -1,0 +1,371 @@
+From bca34bdf5bb12c058220a6c252146e8dd3788e22 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 13:10:49 +0000
+Subject: [PATCH] One count of the room in both teacher views (polish walk, row
+ 638)
+
+The classic Live Class and the new Home counted who is working and who needs
+the teacher by two rules, so one class read "4 working, 22 need a look" in one
+and "3 working, 23 need you" in the other. Both now count by liveRowGroup in
+livePresence.js, which is the new Home's rule. No words change.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
+---
+ .../notes/live-challenge-one-room-count.md    | 21 ++++++++++
+ .../teacher/LiveClassMonitor.jsx.json         |  5 +++
+ .../switch-ledger/src/livePresence.js.json    |  6 ++-
+ .../teacher/nextView/homeModel.js.json        |  4 ++
+ src/components/teacher/LiveClassMonitor.jsx   | 24 ++++++-----
+ src/livePresence.js                           | 28 ++++++++++++-
+ src/platform/teacher/nextView/homeModel.js    | 17 +++++---
+ .../newTeacherViewParityJourneys.mjs          | 16 ++++++++
+ tests/platform/newTeacherView.test.mjs        | 40 ++++++++++++++++++-
+ 9 files changed, 141 insertions(+), 20 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/live-challenge-one-room-count.md
+
+diff --git a/docs/plans/switch-ledger/notes/live-challenge-one-room-count.md b/docs/plans/switch-ledger/notes/live-challenge-one-room-count.md
+new file mode 100644
+index 000000000..f256340bf
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/live-challenge-one-room-count.md
+@@ -0,0 +1,21 @@
++# One count of the room in both teacher views (polish walk, row 638)
++
++For one class at one minute the classic Live Class said "4 of 26 present students working, 22 need a look" and
++the new Home said "3 working, 23 need you". A stuck student was working in one and needed the teacher in the
++other. Each view had its own rule.
++
++`liveRowGroup` in `src/livePresence.js` is now the only rule, and it is the new Home's rule, moved. No words change.
++
++**What a teacher sees change, in the classic Live Class only. For the owner's yes:**
++
++- A stuck student counts under "need a look", not under "working".
++- "Working" leaves out everyone who is in "need a look". Before, a student with the lesson open who asked for help,
++  hid the page, fell behind or was getting many wrong was in both numbers.
++- For the first five minutes after the bell, "not started" is not in "need a look", nor in the number on the
++  Attention tab. The tiles and the Attention list still show those students as before.
++
++**What does not change:** every count of the new Home; "not started" outside the first five minutes; all periods
++together, or a class with no bell time.
++
++Tests: `tests/platform/newTeacherView.test.mjs` (both views, minute by minute) and the `counts` journey of
++`tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs`.
+diff --git a/docs/plans/switch-ledger/src/components/teacher/LiveClassMonitor.jsx.json b/docs/plans/switch-ledger/src/components/teacher/LiveClassMonitor.jsx.json
+index ed6b7e7ce..05e2e7318 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/LiveClassMonitor.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/LiveClassMonitor.jsx.json
+@@ -1,9 +1,14 @@
+ [
++{"key":"344e267c38ada4b0","at":"+977,2","box":"a","what":"The classic Live Class counts by the new Home's rule, the first five minutes included, for the owner's yes (notes/live-challenge-one-room-count.md)"},
++{"key":"3892bedafe26014e","at":"+985,0","box":"a","what":"The classic Live Class counts by the new Home's rule, the first five minutes included, for the owner's yes (notes/live-challenge-one-room-count.md)"},
+ {"key":"53331d24f5cb7ac6","at":"+292","box":"a","what":"A student who answered in this class and left the lesson reads No assignment open with the number answered, not Not started, for the owner's yes (notes/left-the-lesson.md)"},
+ {"key":"5e4bd06e669a6a85","at":"+263","box":"a","what":"On a phone the review shows its whole table, and a live tile its whole lesson name (polish walk row 485); waits for the owner's yes; notes/review-on-a-phone.md"},
+ {"key":"7c6761fc8f60b4bc","at":"+249,2","box":"a","what":"Home shows a level only when it knows one, for the owner's yes (notes/home-level-only-when-known.md)"},
++{"key":"85266076aee980bf","at":"+1174","box":"a","what":"The classic Live Class counts by the new Home's rule, the first five minutes included, for the owner's yes (notes/live-challenge-one-room-count.md)"},
+ {"key":"86afa6b6198bfbd5","at":"+252","box":"a","what":"Home shows a level only when it knows one, for the owner's yes (notes/home-level-only-when-known.md)"},
+ {"key":"8f21e9c6b1796d39","at":"+51","box":"d","what":"The live monitor asks for Spotlight requests only for students whose own row holds the class id, so one student placed by period alone no longer stops a group of eight (SPOTLIGHT-CLASS-GROUP). Tests: liveSpotlight.test.mjs, spotlightClassGroup.test.mjs."},
++{"key":"9db34a0767689684","at":"+25","box":"a","what":"The classic Live Class counts by the new Home's rule, the first five minutes included, for the owner's yes (notes/live-challenge-one-room-count.md)"},
+ {"key":"bace551b06650263","at":"+660","box":"d","what":"The live monitor asks for Spotlight requests only for students whose own row holds the class id, so one student placed by period alone no longer stops a group of eight (SPOTLIGHT-CLASS-GROUP). Tests: liveSpotlight.test.mjs, spotlightClassGroup.test.mjs."},
++{"key":"e381405ca77c94f3","at":"+964,10","box":"a","what":"The classic Live Class counts by the new Home's rule, the first five minutes included, for the owner's yes (notes/live-challenge-one-room-count.md)"},
+ {"key":"f65331e95341afd3","at":"+1257","box":"c","what":"Hands the attendance panel the same button style"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/livePresence.js.json b/docs/plans/switch-ledger/src/livePresence.js.json
+index 24ca70ee3..48dcc9eed 100644
+--- a/docs/plans/switch-ledger/src/livePresence.js.json
++++ b/docs/plans/switch-ledger/src/livePresence.js.json
+@@ -1,3 +1,7 @@
+ [
+-{"key":"82774f0ee92a44af","at":"+249,2","box":"a","what":"A student who answered in this class and left the lesson reads No assignment open with the number answered, not Not started, for the owner's yes (notes/left-the-lesson.md)"}
++{"key":"2e329fe26f439b63","at":"+404,4","box":"a","what":"One rule counts who needs the teacher and who is working, for the classic Live Class and the new Home; the classic counts change, for the owner's yes (notes/live-challenge-one-room-count.md)"},
++{"key":"32718ac5d1be5b7c","at":"+425,2","box":"a","what":"One rule counts who needs the teacher and who is working, for the classic Live Class and the new Home; the classic counts change, for the owner's yes (notes/live-challenge-one-room-count.md)"},
++{"key":"82774f0ee92a44af","at":"+249,2","box":"a","what":"A student who answered in this class and left the lesson reads No assignment open with the number answered, not Not started, for the owner's yes (notes/left-the-lesson.md)"},
++{"key":"b0758a593e04a953","at":"+338,19","box":"a","what":"One rule counts who needs the teacher and who is working, for the classic Live Class and the new Home; the classic counts change, for the owner's yes (notes/live-challenge-one-room-count.md)"},
++{"key":"c527e856445ed677","at":"+361","box":"a","what":"One rule counts who needs the teacher and who is working, for the classic Live Class and the new Home; the classic counts change, for the owner's yes (notes/live-challenge-one-room-count.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/teacher/nextView/homeModel.js.json b/docs/plans/switch-ledger/src/platform/teacher/nextView/homeModel.js.json
+index 126774d3b..2e5c51ce7 100644
+--- a/docs/plans/switch-ledger/src/platform/teacher/nextView/homeModel.js.json
++++ b/docs/plans/switch-ledger/src/platform/teacher/nextView/homeModel.js.json
+@@ -11,17 +11,20 @@
+ {"key":"4c25b68dc3807a41","at":"+171","box":"a","what":"The new teacher view's Home has one row, and the Grading card a count, when late answers wait; needs the owner's yes"},
+ {"key":"4d1e449f91232932","at":"+171,4","box":"a","what":"The new view only: a teacher with no class is not a student to check on; classes with no bell times are found; the Run class card says when no class is on today's bells"},
+ {"key":"4f2dafdfe35ab9c9","at":"+180","box":"c","what":"The same rows from the same rule"},
++{"key":"5899482aae80b4fb","at":"+119,2","box":"c","what":"The new Home takes the same rule from livePresence.js; its counts do not change (notes/live-challenge-one-room-count.md)"},
+ {"key":"5e2377670d85ae36","at":"+112","box":"a","what":"A student who answered in this class and left the lesson reads No assignment open with the number answered, not Not started, for the owner's yes (notes/left-the-lesson.md)"},
+ {"key":"610d6df1d6eb7922","at":"+153","box":"a","what":"NEEDS THE OWNER'S YES. New view only, Home, Needs you: a row naming students who are on no class roster"},
+ {"key":"6960b8c6b6add3d1","at":"+106,2","box":"a","what":"A student who answered in this class and left the lesson reads No assignment open with the number answered, not Not started, for the owner's yes (notes/left-the-lesson.md)"},
+ {"key":"6ce0288072d9baff","at":"+416,3","box":"a","what":"The new view's Grading card opens To review on every class, because its number counts every class; it kept the class at the top. Needs the owner's yes"},
+ {"key":"6e31916ca47ec1c1","at":"+153","box":"a","what":"The new view only: the not-started box counts every row with that label; the Grading card claims only what Home read"},
++{"key":"7353b1eb02b73a24","at":"+21","box":"c","what":"The new Home takes the same rule from livePresence.js; its counts do not change (notes/live-challenge-one-room-count.md)"},
+ {"key":"871b961510d2a545","at":"+397","box":"a","what":"The new teacher view's Home has one row, and the Grading card a count, when late answers wait; needs the owner's yes"},
+ {"key":"879344b56c03b1ca","at":"+25,4","box":"c","what":"The same rows from the same rule"},
+ {"key":"88cfcd4d6e3e401d","at":"+344","box":"a","what":"The new teacher view's Home has one row, and the Grading card a count, when late answers wait; needs the owner's yes"},
+ {"key":"89e74ca78ff039d3","at":"+142,2","box":"a","what":"The new view only: the not-started box counts every row with that label; the Grading card claims only what Home read"},
+ {"key":"8ac4436def270688","at":"+218,19","box":"a","what":"The new view only: a teacher who is not an administrator is told to ask one, in the words the class bar uses. Whether a student is on no roster is told by every class of the school, so a period shared with a colleague counts; every other row still reads only the teacher's own classes"},
+ {"key":"8f18bde54439364b","at":"+389","box":"a","what":"The new teacher view's Home has one row, and the Grading card a count, when late answers wait; needs the owner's yes"},
++{"key":"94ddc571cfa9eabd","at":"+89,8","box":"c","what":"The new Home takes the same rule from livePresence.js; its counts do not change (notes/live-challenge-one-room-count.md)"},
+ {"key":"a68aa3238f05a3d5","at":"+232,4","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. The count is of students, not alerts"},
+ {"key":"a8726d1c34196de3","at":"+281,2","box":"a","what":"The new view only: the not-started box counts every row with that label; the Grading card claims only what Home read"},
+ {"key":"b32ca1737b2a2587","at":"+230","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. The count is of students, not alerts"},
+@@ -32,6 +35,7 @@
+ {"key":"c429018a515b64c9","at":"+341,2","box":"a","what":"The new teacher view's Home has one row, and the Grading card a count, when late answers wait; needs the owner's yes"},
+ {"key":"c4ea169b51eb63d5","at":"+194,14","box":"a","what":"The new teacher view's Home has one row, and the Grading card a count, when late answers wait; needs the owner's yes"},
+ {"key":"c56da66da17d81b0","at":"+311,2","box":"a","what":"The new teacher view's Home has one row, and the Grading card a count, when late answers wait; needs the owner's yes"},
++{"key":"cc3b0d685bf95490","at":"+31,0","box":"c","what":"The new Home takes the same rule from livePresence.js; its counts do not change (notes/live-challenge-one-room-count.md)"},
+ {"key":"df2c180ccb108e2a","at":"+185","box":"a","what":"NEEDS THE OWNER'S YES. New view only, Home, Needs you: a row naming students who are on no class roster. Whether a student is on no roster is told by every class of the school, so a period shared with a colleague counts; every other row still reads only the teacher's own classes"},
+ {"key":"e3137514a9f7e4c0","at":"+188","box":"a","what":"The new teacher view's Home has one row, and the Grading card a count, when late answers wait; needs the owner's yes"},
+ {"key":"f0da89bec218cc70","at":"+29,0","box":"c","what":"The same rows from the same rule"},
+diff --git a/src/components/teacher/LiveClassMonitor.jsx b/src/components/teacher/LiveClassMonitor.jsx
+index 7cc41dcd8..866e50d64 100644
+--- a/src/components/teacher/LiveClassMonitor.jsx
++++ b/src/components/teacher/LiveClassMonitor.jsx
+@@ -22,6 +22,7 @@ import { smallButtonStyle } from './liveMonitorStyles.js';
+ import {
+   assignmentIsForStudent,
+   getDOLState,
++  getPeriodWindow,
+   getWarmupState,
+ } from '../../assignmentLifecycle.js';
+ import { buildWalkthroughMonitor, WALKTHROUGH_STATUS } from '../../platform/teacher/walkthroughMonitor.js';
+@@ -960,10 +961,21 @@ export default function LiveClassMonitor({
+     });
+   }, [walkthroughRoster, selectedAssignment, effectiveTeacherQuestionIndex, liveTeachingPaceReady, checkedStudentIds, effectiveAttendance, nowValue]);
+ 
++  const timerContext = useMemo(() => {
++    if (activeClassId) {
++      const classRecord = classes.find((entry) => String(entry?.classId || '') === String(activeClassId)) || null;
++      return classRecord?.period ? { classId: activeClassId, classPeriod: classRecord.period } : null;
++    }
++    return classPeriod !== 'all' ? { classId: null, classPeriod } : null;
++  }, [activeClassId, classes, classPeriod]);
++
++  // The bell of the class shown, if there is one: until a few minutes after it, "not started" is not counted as needing a look.
++  const periodStartMs = (timerContext && classSchedule && getPeriodWindow(classSchedule, timerContext.classPeriod, nowValue)?.start.getTime()) || null;
+   const { rows, classStats, counts } = useMemo(() => summarizeLiveClass(monitoredRoster, {
+     nowValue,
+     assignmentId: displayAssignmentId === 'all' ? null : displayAssignmentId,
+-  }), [monitoredRoster, nowValue, displayAssignmentId]);
++    periodStartMs,
++  }), [monitoredRoster, nowValue, displayAssignmentId, periodStartMs]);
+ 
+   const absentCount = Math.max(0, roster.length - monitoredRoster.length);
+   const visibleRows = mode === 'attention' ? rows.filter((row) => row.severity !== LIVE_SEVERITY.OK) : rows;
+@@ -971,14 +983,6 @@ export default function LiveClassMonitor({
+   // students, so it is a teacher's list and never shown while projecting.
+   const seeNext = useMemo(() => seeNextQueue({ rows, classStats, nowValue }), [rows, classStats, nowValue]);
+ 
+-  const timerContext = useMemo(() => {
+-    if (activeClassId) {
+-      const classRecord = classes.find((entry) => String(entry?.classId || '') === String(activeClassId)) || null;
+-      return classRecord?.period ? { classId: activeClassId, classPeriod: classRecord.period } : null;
+-    }
+-    return classPeriod !== 'all' ? { classId: null, classPeriod } : null;
+-  }, [activeClassId, classes, classPeriod]);
+-
+   const activeSectionTimers = useMemo(() => {
+     if (!timerContext || !classSchedule) return [];
+     const sourceAssignments = Array.isArray(timerAssignments) ? timerAssignments : assignments;
+@@ -1167,7 +1171,7 @@ export default function LiveClassMonitor({
+       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'center', marginBottom: 12 }}>
+         <h2 style={{ margin: 0, fontSize: 'calc(20 * var(--mm-px))', color: 'var(--mm-text-strong)' }}>Live Class</h2>
+         <span style={{ fontSize: 'calc(13 * var(--mm-px))', color: 'var(--mm-text-muted)' }}>
+-          {counts.online} of {counts.total} present students working
++          {counts.working} of {counts.total} present students working
+           {absentCount > 0 && <span> · {absentCount} absent</span>}
+           {counts.helpRequests > 0 && <strong data-live-help-count="" style={{ color: 'var(--mm-danger)' }}> · {counts.helpRequests} asked for help</strong>}
+           {counts.needsAttention > 0 && <strong style={{ color: 'var(--mm-danger)' }}> · {counts.needsAttention} need a look</strong>}
+diff --git a/src/livePresence.js b/src/livePresence.js
+index 322495c1d..0f2d1763d 100644
+--- a/src/livePresence.js
++++ b/src/livePresence.js
+@@ -335,11 +335,30 @@ export const describeLiveStudent = ({ isOnline, idleMs, flags, counts, live, act
+   return `Viewing · Q${clampInt(live?.questionIndex) + 1}`;
+ };
+ 
++// The first minutes of a period: every student has not started yet, and none is late to.
++export const NOT_STARTED_GRACE_MS = 5 * 60 * 1000;
++
++export const LIVE_GROUP = Object.freeze({ NEEDS_TEACHER: 'needsTeacher', WORKING: 'working', NOT_STARTED: 'notStarted', LEFT: 'left' });
++
++/**
++ * Where a live room counts one row. The classic Live Class and the new Home both count by this: by two
++ * rules, one class read "4 working, 22 need a look" in one and "3 working, 23 need you" in the other.
++ */
++export const liveRowGroup = (row, { inGrace = false } = {}) => {
++  const has = (flag) => row.flags.includes(flag);
++  const notStarted = has(LIVE_FLAGS.NOT_STARTED);
++  if (has(LIVE_FLAGS.HELP_REQUESTED) || has(LIVE_FLAGS.STUCK)
++    || (row.severity === LIVE_SEVERITY.ALERT && !(notStarted && inGrace))) return LIVE_GROUP.NEEDS_TEACHER;
++  if (notStarted) return LIVE_GROUP.NOT_STARTED;
++  // Worked in this class and left the lesson: neither working nor not started.
++  return row.leftLesson ? LIVE_GROUP.LEFT : LIVE_GROUP.WORKING;
++};
++
+ /**
+  * Class-level statistics and the roster, sorted so the students who need the
+  * teacher are at the top of the grid rather than in alphabetical limbo.
+  */
+-export const summarizeLiveClass = (students = [], { nowValue = Date.now(), assignmentId = null } = {}) => {
++export const summarizeLiveClass = (students = [], { nowValue = Date.now(), assignmentId = null, periodStartMs = null } = {}) => {
+   const roster = (Array.isArray(students) ? students : []).filter(Boolean);
+ 
+   const relevant = roster.map((student) => {
+@@ -382,6 +401,10 @@ export const summarizeLiveClass = (students = [], { nowValue = Date.now(), assig
+     .filter((entry) => entry.onThisAssignment)
+     .map((entry) => classifyLiveStudent(entry.student, { classStats, nowValue }));
+ 
++  const sinceBell = periodStartMs === null ? -1 : nowValue - periodStartMs;
++  const inGrace = sinceBell >= 0 && sinceBell < NOT_STARTED_GRACE_MS;
++  const countOf = (group) => rows.filter((row) => liveRowGroup(row, { inGrace }) === group).length;
++
+   const severityRank = { [LIVE_SEVERITY.ALERT]: 0, [LIVE_SEVERITY.WATCH]: 1, [LIVE_SEVERITY.OK]: 2 };
+   // A raised hand first; then within a severity: named students
+   // alphabetically, then any without a name on file (by id), so they sit
+@@ -399,7 +422,8 @@ export const summarizeLiveClass = (students = [], { nowValue = Date.now(), assig
+     counts: {
+       total: rows.length,
+       online: rows.filter((row) => row.isOnline).length,
+-      needsAttention: rows.filter((row) => row.severity === LIVE_SEVERITY.ALERT).length,
++      working: countOf(LIVE_GROUP.WORKING),
++      needsAttention: countOf(LIVE_GROUP.NEEDS_TEACHER),
+       helpRequests: rows.filter((row) => row.flags.includes(LIVE_FLAGS.HELP_REQUESTED)).length,
+     },
+   };
+diff --git a/src/platform/teacher/nextView/homeModel.js b/src/platform/teacher/nextView/homeModel.js
+index 54e235e59..c0483b922 100644
+--- a/src/platform/teacher/nextView/homeModel.js
++++ b/src/platform/teacher/nextView/homeModel.js
+@@ -18,7 +18,7 @@
+  * the bell: all 30 students have not started in the first minute. Until
+  * NOT_STARTED_GRACE_MS of the period has passed it is counted, not listed.
+  */
+-import { LIVE_FLAGS, LIVE_SEVERITY, summarizeLiveClass } from '../../../livePresence.js';
++import { LIVE_FLAGS, LIVE_GROUP, LIVE_SEVERITY, NOT_STARTED_GRACE_MS, liveRowGroup, summarizeLiveClass } from '../../../livePresence.js';
+ import { getPeriodWindow } from '../../../assignmentLifecycle.js';
+ import { studentsInClass, unplaceableStudents } from '../../../../functions/shared/classModel.mjs';
+ import { attendanceByStudentForDay, attendanceIsAbsent } from '../liveAttendance.js';
+@@ -29,8 +29,6 @@ import { WAITING, openFollowUps, waitingWord } from './waitingModel.js';
+ import { districtSwitchOn, isTestClass } from './teacherPlaces.js';
+ import { DISTRICT_WORDS } from './districtWords.js';
+ 
+-export const NOT_STARTED_GRACE_MS = 5 * 60 * 1000;
+-
+ const list = (value) => (Array.isArray(value) ? value : []);
+ const ms = (value) => (value instanceof Date ? value.getTime() : Number(value));
+ 
+@@ -88,6 +86,14 @@ export const classInSession = (day, activeClassId = null) => (
+ 
+ export const ROOM_FILTER = Object.freeze({ NEEDS_YOU: 'needsYou', WORKING: 'working', NOT_STARTED: 'notStarted', ABSENT: 'absent', ALL: 'all' });
+ 
++const FILTER_OF = Object.freeze({
++  [LIVE_GROUP.NEEDS_TEACHER]: ROOM_FILTER.NEEDS_YOU,
++  [LIVE_GROUP.WORKING]: ROOM_FILTER.WORKING,
++  [LIVE_GROUP.NOT_STARTED]: ROOM_FILTER.NOT_STARTED,
++  // Left the lesson: only "all" lists them.
++  [LIVE_GROUP.LEFT]: ROOM_FILTER.ALL,
++});
++
+ /**
+  * The room, for one class in session. `students` carry `liveStatus` (the
+  * presence document), as the classic Live Class is given them.
+@@ -110,9 +116,8 @@ export const buildHomeRoom = ({
+     const notStarted = row.flags.includes(LIVE_FLAGS.NOT_STARTED);
+     const asked = row.flags.includes(LIVE_FLAGS.HELP_REQUESTED);
+     const stuck = row.flags.includes(LIVE_FLAGS.STUCK);
+-    const needsYou = asked || stuck || (row.severity === LIVE_SEVERITY.ALERT && !(notStarted && inGrace));
+-    // Worked in this class and left the lesson: neither working nor not started, so only "all" lists them.
+-    const group = needsYou ? ROOM_FILTER.NEEDS_YOU : notStarted ? ROOM_FILTER.NOT_STARTED : row.leftLesson ? ROOM_FILTER.ALL : ROOM_FILTER.WORKING;
++    const group = FILTER_OF[liveRowGroup(row, { inGrace })];
++    const needsYou = group === ROOM_FILTER.NEEDS_YOU;
+     return {
+       id: row.id,
+       name: row.name,
+diff --git a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
+index f201366e4..c8d51505b 100644
+--- a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
++++ b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
+@@ -361,6 +361,22 @@ const JOURNEYS = [
+     if (!phone && screens > 2) throw new Error(`Home is ${screens.toFixed(2)} screens`);
+     await done('strip');
+   }, IN_CLASS],
++  ['counts', 'the same class at the same minute has one count of who is working and who needs the teacher, in both views', async (page, done) => {
++    const box = (label) => page.locator('.tn-now button', { hasText: label }).first();
++    const read = async (label) => Number(/\d+/.exec(await box(label).innerText())[0]);
++    // The live statuses arrive after the lesson: until then every student is listed as not started.
++    await page.waitForFunction(() => [...document.querySelectorAll('.tn-now button')].some((button) => /^[1-9]\d*\s*working$/.test(button.textContent.trim())), null, { timeout: WAIT });
++    const next = { working: await read('working'), needsYou: await read('need you') };
++    await done('counts-new');
++    await page.locator('summary[aria-label="Account menu"]').click();
++    await page.getByRole('button', { name: 'Classic view', exact: true }).click();
++    const line = page.getByText(/\d+ of \d+ present students working/).first();
++    await line.waitFor({ timeout: WAIT });
++    const said = await line.innerText();
++    const classic = { working: Number(/^\d+/.exec(said)[0]), needsYou: Number(/(\d+) need a look/.exec(said)?.[1] || 0) };
++    await done('counts-classic');
++    if (JSON.stringify(classic) !== JSON.stringify(next)) throw new Error(`the classic view says ${JSON.stringify(classic)}, the new view ${JSON.stringify(next)}`);
++  }, AT_SCALE.replace('p3Over=1', 'conduct=1&p3StartMin=20')],
+   ['taps', 'on a phone every button, chooser and fold is 32 px high or more, and nothing is under 24', async (page) => {
+     if (page.viewportSize().width >= 500) return;
+     // [place, tabs]: the screens whose own buttons were 21 to 31 px high.
+diff --git a/tests/platform/newTeacherView.test.mjs b/tests/platform/newTeacherView.test.mjs
+index eaa9edfa9..ce983f307 100644
+--- a/tests/platform/newTeacherView.test.mjs
++++ b/tests/platform/newTeacherView.test.mjs
+@@ -22,8 +22,9 @@ import {
+   NEW_VIEW_TABS, PHONE_BAR_PLACES, TEACHER_PLACES, findScreens, isTestClass, landingTabFor, orderClassesForChooser, placeForTab, rememberTab,
+ } from '../../src/platform/teacher/nextView/teacherPlaces.js';
+ import {
+-  NEEDS_YOU_KIND, NOT_STARTED_GRACE_MS, ROOM_FILTER, buildHomeDay, buildHomeJobs, buildHomeRoom, buildNeedsYou, classInSession, gradingWaiting, roomRowsFor,
++  NEEDS_YOU_KIND, ROOM_FILTER, buildHomeDay, buildHomeJobs, buildHomeRoom, buildNeedsYou, classInSession, gradingWaiting, roomRowsFor,
+ } from '../../src/platform/teacher/nextView/homeModel.js';
++import { LIVE_SEVERITY, NOT_STARTED_GRACE_MS, summarizeLiveClass } from '../../src/livePresence.js';
+ import { WAITING, waitingQuestionsReport } from '../../src/platform/supports/waitingQuestions.js';
+ import {
+   markSupportEventsRead, noteSupportEventsReadFailed, noteSupportEventsReadStarted, subscribeSupportEventsFailure, supportEventsComplete, supportEventsReadFailed, supportEventsStatus,
+@@ -206,6 +207,43 @@ test('the room counts who needs the teacher; at the bell "not started" is a coun
+   assert.deepEqual(roomRowsFor(null, ROOM_FILTER.ALL), []);
+ });
+ 
++// Polish walk, row 638: the same class at the same minute read "4 working, 22 need a look" in the classic
++// Live Class and "3 working, 23 need you" here, because a stuck student was counted by two rules.
++test('the classic Live Class and the new Home give one count of who is working and who needs the teacher', () => {
++  const start = at(10);
++  const classEntry = { classId: 'c3', classPeriod: 'Period 3', startMs: start, endMs: start + HOUR };
++  const room = (now) => [
++    student('working', 'c3', liveRow(now)),
++    student('stuck', 'c3', liveRow(now, { currentAttempts: 4 })),
++    student('asked', 'c3', liveRow(now, { helpRequestedAt: now - 60_000 })),
++    student('away', 'c3', liveRow(now, { pageVisible: false })),
++    student('closed', 'c3', liveRow(now, { updatedAt: now - 10 * 60_000 })),
++    { ...student('left', 'c3'), leftRow: { flags: [], severity: LIVE_SEVERITY.OK, leftLesson: { answered: 4 } } },
++    student('notStarted', 'c3'),
++  ];
++  const both = (now) => {
++    const students = room(now);
++    const classic = summarizeLiveClass(students, { nowValue: now, periodStartMs: start }).counts;
++    const next = buildHomeRoom({ students, classes: CLASSES, classEntry, nowValue: now, dateKey: '2026-12-09' }).counts;
++    assert.deepEqual({ working: classic.working, needsYou: classic.needsAttention }, { working: next.working, needsYou: next.needsYou }, `minute ${(now - start) / 60_000}`);
++    return classic;
++  };
++  const midClass = both(start + 20 * 60_000);
++  assert.equal(midClass.working, 1, 'the stuck, the away and the closed laptop are not working');
++  assert.equal(midClass.needsAttention, 5, 'stuck, asked, away, closed, and not started twenty minutes in');
++  assert.equal(both(start + 60_000).needsAttention, 4, 'one minute in, nobody is late to start');
++  assert.equal(both(start + NOT_STARTED_GRACE_MS).needsAttention, 5, 'five minutes in, not started needs the teacher');
++  // No class running (a study hall, all periods): not started is counted, as before.
++  assert.equal(summarizeLiveClass(room(start), { nowValue: start }).counts.needsAttention, 5);
++  assert.equal(summarizeLiveClass(room(start - 60_000), { nowValue: start - 60_000, periodStartMs: start }).counts.needsAttention, 5, 'before the bell, as before');
++});
++
++test('the classic Live Class shows that count, and gives it the bell', () => {
++  const monitor = executableSource(read('src/components/teacher/LiveClassMonitor.jsx'));
++  assert.match(monitor, /\{counts\.working\} of \{counts\.total\} present students working/);
++  assert.match(monitor, /summarizeLiveClass\(monitoredRoster, \{[^}]*periodStartMs/);
++});
++
+ test('Needs you lists what a person must act on, each with where one click goes', () => {
+   const events = [
+     { id: 'e1', kind: SUPPORT_EVENT_KIND.INTEGRITY_REVIEW, stage: SUPPORT_EVENT_STAGE.TEACHER_CONFIRMED, studentId: '1', assignmentId: 'a1', assignmentTitle: 'Lesson 3', createdAt: '2026-12-08T10:00:00Z' },
+-- 
+2.43.0
+
