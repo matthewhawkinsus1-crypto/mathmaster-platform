@@ -638,6 +638,27 @@ On main, a `solveLiteral` question that comes in through the import has no key a
 - **Gates here:** ledger 0, lint 0, build 0, first load within its limit, 34 of 34, and its count tool's emulator test 2 of 2. **Not run by me:** the full platform suite; the lane's is clean. I read the count tool; it only reads. Audit four has it.
 - **Raised, not owed. This grader compares writing, not algebra, and always has.** With the key A/l, `w = A/l` and `A ÷ l` are wrong. With the key 5/9*(F-32), `5(F-32)/9` and even `5/9(F-32)` are wrong. Until now nobody met this, because every answer was wrong. Once it lands they will. Two small helps in this patch: keep the author's own `w = A/l` as a second accepted form beside `A/l`, and take the letter off when the author writes `A/l = w`.
 
+## The landing order changed (24 December, 14:00 UTC): my cuts on the new main after set A
+
+Two things now go in after #991, so main after polish set A is tree `3641bbfb520f`, not `c8c7f3daa0b0`. I rebuilt it from its parts and got the same tree. **Every cut goes on unchanged; no hand join; my TAKEs stand.** The first four start from that base, the next six start from it again, and each tree is on the one above it in its set.
+
+| Patch | Alone, in its own set | The four after the six |
+|---|---|---|
+| BLANK-SUBMIT `107da5381af0…` | `4ce9c5f9579d` | `30955219e06c` |
+| GREYED `ae11036766a5…` | `38d8f06665b1` | `41a4bd60b0e0` |
+| BLANK-ATTEMPTS-COUNT `11bb3b223695…` | `54e1057396d6` | `8cb425f95100` |
+| TEST-BLANK `7608ca8cb605…` | `a092c3dd66fc` | `994ee5848475` |
+| HOME-WITHOUT-GRADERS `ebf1e2e8f89b…` | `8c3243395bb9` | |
+| GRADER-LOG-AFTER-A-LETTER `e20cf65d668a…` | `d33a6438ea0a` | |
+| GRADER-READER-KNOWS-FUNCTIONS-THREE `9cdbce19e66a…` | `1388cfb8c367` | |
+| GRADER-POWER-BASE-IS-ONE-NUMBER `db0c7f2e1313…` | `00c993d3e18c` | |
+| GRADER-NEGATIVE-IN-BRACKETS `9e5a4c143b85…` | `e594b8eb0800` | |
+| GRADER-FUNCTION-POWERS-IN-FRACTIONS `65c6189401e8…` | `042e06a9839d` | |
+
+- **Cut for older mains:** ROW-412-LAPTOP `1699bf8535c9…` goes on unchanged (`96af151827e1` on the base, `7dc1901c388d` on all ten). ROW-BRIDGE `72bd47f6b4a6…` goes on the base unchanged (`0145d76ce9ef`). ROW-SEQUENCE `60744e3e72fa…` needs the ledger record `SequenceExplorer.jsx.json` joined; on all ten the record `sequenceExplorer.mjs.json` too. No program line clashes.
+- **On all ten:** ledger 0 at every step (and for the four on the base), lint 0, 2,949 nearby and tool tests pass, student Home 672,133 bytes, teacher Home 788,451. No full suite was run by me, as asked.
+- **Test names removed: none** by any of the ten, by ROW-412-LAPTOP or by ROW-BRIDGE. The same count on #988 gives the 26 names it took out, so it does see a loss. I counted my patches still waiting to land the same way: where a name is taken out, a reworded one for the same thing stands in the same file.
+
 ## The lighter Home and the grading fixes, cut for main after polish set A: TAKE, all six
 
 | Patch | sha256 | Tree after it |
