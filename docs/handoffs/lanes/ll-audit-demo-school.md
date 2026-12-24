@@ -21,7 +21,7 @@ Branch `claude/lane-ll-audit-demo-school`, from `main` `e9327740c`. Newest verdi
 7. **Tests to come with it:** the page's bank holds exactly the 12, every id beginning `demo_test_`; the video school and the ordinary test school are refused the new calls and keep their records; each callable the page is given is used by a test. One more is told by message.
 
 **The likeness check is ready:** `ll-audit-demo-school/likeness.mjs`. It prints three figures a question and nothing of the stored side. A planted copy with other numbers is found (same structure, a run of 15 words); a made-up story problem passes.
-**For the lead to rule:** a short standard instruction of three to five words goes over "a third of the words in common" whatever it asks, so that line alone would send good questions back. I suggest: rewrite at a run of six words, at the same masked structure, or at a third of both questions' words together when the question has eight words or more.
+**Ruled by the lanes lead, 00:08 UTC:** the seven changes stand as conditions. A question is written again at a run of six words in common, at the same structure with numbers masked, or at a third of both questions' words together when it has eight words or more; a shorter one is judged by the run and the structure only. The script says so at its top.
 
 ### 23 December 2026, 23:54 UTC: `DEMO-PEOPLE`, `DEMO-SCRATCHPADS`, and the preview that now holds `main` `5083a3cd6aac`
 

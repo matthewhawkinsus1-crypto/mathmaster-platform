@@ -1,3 +1,6 @@
+// THE RULE (the lanes lead, 24 December 2026): a demo question is written again at a run of six words in common, OR the same
+// structure with numbers masked, OR a third of both questions' words together when the question has eight words or more.
+// A shorter one, a standard instruction, is judged by the run and the structure only.
 // node likeness.mjs <checkout> <questions.json|module.mjs#export>: for each demo question, how alike it is to the stored secure questions.
 // PRINTS THREE FIGURES A QUESTION AND NOTHING OF THE STORED SIDE: no text, no number, no id, no file, not which was nearest.
 // Both sides: lower case, LaTeX commands and signs kept as marks, every number replaced by "#", spaces squeezed.
@@ -19,7 +22,7 @@ console.log('id | words in common, of its own | of both together | longest run o
 for (const { id, questionId, prompt } of demo) {
   const own = words(prompt); const set = new Set(own); let share = 0; let both = 0; let run = 0;
   for (const side of sides) { const common = [...set].filter((word) => side.set.has(word)).length; share = Math.max(share, common / (set.size || 1)); both = Math.max(both, common / (new Set([...set, ...side.set]).size || 1)); run = Math.max(run, longest(own, side.words)); }
-  const same = stored.includes(norm(prompt)); const over = both > 1 / 3 || share > 1 / 3 || run >= 6 || same; if (over) again += 1;
-  console.log(`${id || questionId} | ${(share * 100).toFixed(0)}% | ${(both * 100).toFixed(0)}% | ${run} | ${same ? 'YES' : 'no'}${over ? '   over the line' : ''}`);
+  const same = stored.includes(norm(prompt)); const over = run >= 6 || same || (own.length >= 8 && both >= 1 / 3); if (over) again += 1;
+  console.log(`${id || questionId} | ${(share * 100).toFixed(0)}% | ${(both * 100).toFixed(0)}% | ${run} | ${same ? 'YES' : 'no'}${over ? '   write it again' : ''}`);
 }
-console.log(`${demo.length} questions, ${again} over the line`);
+console.log(`${demo.length} questions, ${again} to write again`);
