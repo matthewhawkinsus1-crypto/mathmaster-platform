@@ -1,0 +1,909 @@
+diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
+index 8dcdbbfcdeb13097538680f4eaa6e42b0ca79186..aa3c86ba33396ea0d5ef0c8ce737785689682d90 100644
+--- a/.github/workflows/student-teacher-journeys.yml
++++ b/.github/workflows/student-teacher-journeys.yml
+@@ -415,6 +415,16 @@ jobs:
+         env:
+           PLAYWRIGHT_MODULE: playwright
+         run: node tests/browser/teacherWorkflow/questionBenchJourneys.mjs
++      # Its switch is off in the app, so it has a server of its own with the switch on.
++      - name: Administration's "Your school", switched on, shows facts and counts and nobody
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++          TEACHER_HARNESS_ORIGIN: http://127.0.0.1:5293
++        run: |
++          npx vite --config tests/browser/teacherWorkflow/yourSchool.vite.config.mjs --host 127.0.0.1 --port 5293 --strictPort >/tmp/your-school-harness.log 2>&1 &
++          for i in {1..120}; do curl -fsS http://127.0.0.1:5293/tests/browser/teacherWorkflow/index.html >/dev/null && break; sleep 1; done
++          node tests/browser/teacherWorkflow/yourSchoolJourneys.mjs || { cat /tmp/your-school-harness.log; exit 1; }
+       - name: Held Recovery — a question MathMaster could not grade
+         if: ${{ !cancelled() }}
+         env:
+diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+index 68b37079fe549b8c39cb1670a8f0eee64483009b..f7c1a23005db681929824b41167e26e1643c1fd5 100644
+--- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
++++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+@@ -155,6 +155,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
+ | `SCHOOL_SWITCHES.records` | `functions/lib/schoolStore.js` | off | read, list and create school records, and let an outside id link to a school | `schoolStore.test.mjs` ("the switch is off as shipped", "off means off", "nothing else loads the school store") |
+ | `ROLE_SWITCHES.issueRoleClaims` | `functions/shared/platformRoles.mjs` | off | put `platformAdmin` on a platform administrator's sign-in (an address on `PLATFORM_ADMIN_EMAILS`, empty as shipped; with no role and no district) and `districtAdmin` on a teacher whose own staff record lists it, beside the district label | `platformRoles.test.mjs` ("off as shipped", "signInClaims: off, the very object given", "resolveSignedInRole off") |
+ | `TEACHER_GUIDES` | `src/platform/teacher/guides/teacherGuidesSwitch.js` (the build defines `globalThis.__TEACHER_GUIDES__` from it, `vite.config.js`; `docs/plans/2026-12-22-built-in-ai-design.md`, part B) | off | `true`: help in the new teacher view, with the guides the owner has checked and no other (the test refuses `true` until every guide has the owner's date). `'preview'`: every guide, unchecked ones marked, for the owner's check and the browser checks, never a release. No AI, no server function, no request and nothing stored | `teacherGuides.test.mjs` ("teacher help ships off, and cannot ship on with a guide the owner has not checked"); off, the build is byte for byte `main`'s (`diff -r` of two exact builds, in each slice's report) |
++| `YOUR_SCHOOL` | `src/platform/admin/yourSchoolSwitch.js` (the build defines `globalThis.__YOUR_SCHOOL__` from it, `vite.config.js`; `docs/plans/2026-12-23-school-page-design.md`) | off | `true`: Administration has a first tab, "Your school", for the root administrator only: the school's settings, counts of classes, teacher accounts and students, and what is missing. Read-only. It reads the list Classes & rosters already reads and keeps only the counts. No new server function, rule, role or stored record | `yourSchool.test.mjs` ("it ships off: no tab, no address, and the build folds it out"); off, the build is byte for byte `main`'s (`diff -r` of two exact builds, in the slice's report) |
+ | `HONORS_AI_BUILDER_ON` | `src/services/assignmentAiService.js`, with the server's own setting `platformSettings/honorsAiBuilder` (`functions/lib/honorsAiBuilder.js`; the owner's AI-12, 2026-12-22) | off | offer "Build Honors Depth with MathMaster AI" in Pre-Flight and let `authorHonorsAssignmentWithGemini` send a lesson to Google's AI. **Off is the change here:** before this switch the button was offered, so a teacher sees words where it was (`docs/plans/switch-ledger/notes/honors-builder-off.md`) | `honorsAiBuilderOff.test.mjs` ("the Honors builder ships off", "a setting that cannot be read is off", "Pre-Flight offers no Honors build button") |
+ | `BROWSER_CARRIES_DISTRICT` | `src/platform/district/browserCarriesDistrict.js` (the build defines `globalThis.__BROWSER_CARRIES_DISTRICT__` from it, `vite.config.js`) | off | add `district`, from the signed-in person's own token claim, to the browser's 22 creates and whole saves of the 17 collections (design section 3), and make the async ones wait for the token first | `browserCarriesDistrict.test.mjs` ("the switch is off as shipped", "off, each site writes exactly today's record"); `browserCarriesDistrictRules.test.mjs`; off, the first load is the same files at the same raw sizes as without the switch (slice N, measured with `npm run budget:exact`) |
+ | `QUERIES_ASK_BY_DISTRICT` | `src/platform/district/browserCarriesDistrict.js` (the build defines `globalThis.__QUERIES_ASK_BY_DISTRICT__` from it, `vite.config.js`) | off | add `where('district', '==', …)`, from the signed-in person's own token claim, to the browser's seven role-wide lists (`districtListQueries.mjs` rows 1-5, 7 and 8), and make session hydration wait for the token first | `queriesAskByDistrict.test.mjs` (platform: "the switch is off as shipped", each off branch is today's query; rules: off, today's query is refused under the draft rules, on, it lists only the caller's district); off, the first load is the same files at the same raw sizes as without the switch (slice N, measured with `npm run budget:exact`) |
+diff --git a/docs/plans/switch-ledger/notes/your-school.md b/docs/plans/switch-ledger/notes/your-school.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..d917c9a6528729450698d91a89086ab9fc337731
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/your-school.md
+@@ -0,0 +1,11 @@
++# Administration's "Your school" page, first slice
++
++Box **b**: behind `YOUR_SCHOOL`, which is off. The owner's yes to build it: Q343, 23 December 2026. The yes to merge it, switch off: Q406, 24 December 2026. Turning it on is its own question.
++
++**With the switch off, nothing changes:** the built files are the same, byte for byte.
++
++**With it on:** the root administrator has a first tab in Administration. It shows the time zone, the current marking period, the periods in a day, today's bells, three counts, and a line for each thing that is missing. "Not set yet" stands for a fact nobody has recorded. It shows no person and changes nothing. Administration still opens on Classes & rosters.
++
++**What it reads:** the list Classes & rosters reads (`listSignInAccess`), once when it opens. Only the counts are kept.
++
++Held by `tests/platform/yourSchool.test.mjs` and `tests/browser/teacherWorkflow/yourSchoolJourneys.mjs`.
+diff --git a/docs/plans/switch-ledger/src/app/lazyScreens.js.json b/docs/plans/switch-ledger/src/app/lazyScreens.js.json
+index 720689a950d5cea5b6e85a1b2f250bbbf39fbc1c..3ae73665fb7ece77b3706b5e1858d5069a641791 100644
+--- a/docs/plans/switch-ledger/src/app/lazyScreens.js.json
++++ b/docs/plans/switch-ledger/src/app/lazyScreens.js.json
+@@ -1,5 +1,6 @@
+ [
+ {"key":"1b4e1c2b7c9e185a","at":"+156,6","box":"b","what":"mounts slice 3's screens in folded statements: with NEW_STUDENT_VIEW off they, and this import, are dropped"},
+ {"key":"85e05b19d3d56896","at":"+142,4","box":"b","what":"mounts slice 3's screens in folded statements: with NEW_STUDENT_VIEW off they, and this import, are dropped"},
++{"key":"d90c81d4f1502281","at":"+240,2","box":"b","what":"Administration's Your school page, behind YOUR_SCHOOL (off, folded out of the build; notes/your-school.md). Owner's yes to build it: Q343"},
+ {"key":"f3c9c7928ebfe772","at":"+13","box":"b","what":"mounts slice 3's screens in folded statements: with NEW_STUDENT_VIEW off they, and this import, are dropped"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/app/routes/appUrl.js.json b/docs/plans/switch-ledger/src/app/routes/appUrl.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..0d2a276a13cf9595029d1b1701f25f64c54ce35e
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/app/routes/appUrl.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"2fc84a3d934954df","at":"+65","box":"b","what":"Administration's Your school page, behind YOUR_SCHOOL (off, folded out of the build; notes/your-school.md). Owner's yes to build it: Q343"}
++]
+diff --git a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
+index 0483f6bd421a805556668bc81e8c45d713726ff2..dde0b02d6094fa486e0b9bf27c871659d534960f 100644
+--- a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
++++ b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
+@@ -14,6 +14,7 @@
+ {"key":"3a2fe65de03a72eb","at":"+1170","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+ {"key":"4729c7a30106a569","at":"+1096,2","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"4c5dc58995cd16f8","at":"+29","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
++{"key":"4ed5cb4978c3821f","at":"+35","box":"b","what":"Administration's Your school page, behind YOUR_SCHOOL (off, folded out of the build; notes/your-school.md). Owner's yes to build it: Q343"},
+ {"key":"508216c92457de3d","at":"+1127","box":"a","what":"NEEDS THE OWNER'S YES. F23: the status line: opening, then open (WCAG 4.1.3)"},
+ {"key":"5294f7a9a0865d0e","at":"+985","box":"c","what":"The same view, read from the object already made: no behaviour change"},
+ {"key":"551221c0d99c8853","at":"+530,2","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+@@ -26,6 +27,7 @@
+ {"key":"7b2cd94dd415eb82","at":"+33","box":"a","what":"owner's yes to Q315, 23 December: Assignment Review no longer stores exit ticket timing off when nobody chose it (notes/exit-ticket-timing-never-set.md). Tests: exitTicketTimingNeverSet.test.mjs, exitTicketTimingNeverSet.mjs"},
+ {"key":"7e7cd094349ab93f","at":"+742,2","box":"a","what":"NEEDS THE OWNER'S YES. Hands Assignments and the Library the new view's values (null with it off), the shared filter among them"},
+ {"key":"7eab4a5093b7a01f","at":"+916","box":"a","what":"\"Open full student record\", for the owner's yes (notes/open-full-student-record.md)"},
++{"key":"821bd4ae533a8f39","at":"+582","box":"b","what":"Administration's Your school page, behind YOUR_SCHOOL (off, folded out of the build; notes/your-school.md). Owner's yes to build it: Q343"},
+ {"key":"851da03042c646f8","at":"+1003,2","box":"a","what":"NEEDS THE OWNER'S YES. F23: a class chosen while a screen opens is that screen's class, not the one's before it"},
+ {"key":"8774abfeae0f1872","at":"+656","box":"a","what":"NEEDS THE OWNER'S YES. F23: a class chosen while a screen opens is that screen's class, not the one's before it"},
+ {"key":"8a4a5a8c5cba2aad","at":"+704","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
+@@ -49,6 +51,7 @@
+ {"key":"b247c66c297f9024","at":"+65","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"b4f6e459e6652be4","at":"+1031","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
+ {"key":"b5854f133b51cc50","at":"+1192","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
++{"key":"be85bc3edd9cf4f4","at":"+611,2","box":"b","what":"Administration's Your school page, behind YOUR_SCHOOL (off, folded out of the build; notes/your-school.md). Owner's yes to build it: Q343"},
+ {"key":"c965fc614a7a385a","at":"+1316","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
+ {"key":"d053333662628607","at":"+1448","box":"a","what":"NEEDS THE OWNER'S YES. F23: a class chosen while a screen opens is that screen's class, not the one's before it"},
+ {"key":"d16db3467a9d678a","at":"+706","box":"a","what":"NEEDS THE OWNER'S YES. Hands the new view's Home every class, for its not-on-a-roster row only; the classic Home does not read it"},
+diff --git a/docs/plans/switch-ledger/src/app/teacher/administrationView.jsx.json b/docs/plans/switch-ledger/src/app/teacher/administrationView.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..d09980ee30cb06d5c4bf1e3765a006357193bfbf
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/app/teacher/administrationView.jsx.json
+@@ -0,0 +1,4 @@
++[
++{"key":"5c5e83b96d4a15cd","at":"+105,6","box":"b","what":"Administration's Your school page, behind YOUR_SCHOOL (off, folded out of the build; notes/your-school.md). Owner's yes to build it: Q343"},
++{"key":"cd12d5bf8b130f5a","at":"+27","box":"b","what":"Administration's Your school page, behind YOUR_SCHOOL (off, folded out of the build; notes/your-school.md). Owner's yes to build it: Q343"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/admin/YourSchool.jsx.json b/docs/plans/switch-ledger/src/components/admin/YourSchool.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..dfee7296c55e3aeea15ad712d466750bb62c13a0
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/admin/YourSchool.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"73fcc836d3c337b8","at":"+1,136 (added)","box":"b","what":"Administration's Your school page, behind YOUR_SCHOOL (off, folded out of the build; notes/your-school.md). Owner's yes to build it: Q343"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/admin/schoolIdentity.js.json b/docs/plans/switch-ledger/src/platform/admin/schoolIdentity.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..0b63090a573fa85708b4c5f528ae782a0b14e201
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/admin/schoolIdentity.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"248bdefe64c0de2c","at":"+1,9 (added)","box":"b","what":"Administration's Your school page, behind YOUR_SCHOOL (off, folded out of the build; notes/your-school.md). Owner's yes to build it: Q343"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/admin/yourSchoolFacts.js.json b/docs/plans/switch-ledger/src/platform/admin/yourSchoolFacts.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..0f4777e84124281ee38d3d8ca44a72e763d4e9c4
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/admin/yourSchoolFacts.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"e80a09476dec415a","at":"+1,8 (added)","box":"b","what":"Administration's Your school page, behind YOUR_SCHOOL (off, folded out of the build; notes/your-school.md). Owner's yes to build it: Q343"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/admin/yourSchoolModel.js.json b/docs/plans/switch-ledger/src/platform/admin/yourSchoolModel.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..fe9fa21ed6e2df1ccb34a5e28a616b63ef4eaa5e
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/admin/yourSchoolModel.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"860d70cad57b4a53","at":"+1,89 (added)","box":"b","what":"Administration's Your school page, behind YOUR_SCHOOL (off, folded out of the build; notes/your-school.md). Owner's yes to build it: Q343"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/admin/yourSchoolSwitch.js.json b/docs/plans/switch-ledger/src/platform/admin/yourSchoolSwitch.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..bd8fdbc6181e0bb8a91ca91399a6fecba2fe284a
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/admin/yourSchoolSwitch.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"8eb0d266af9f4181","at":"+1,16 (added)","box":"b","what":"Administration's Your school page, behind YOUR_SCHOOL (off, folded out of the build; notes/your-school.md). Owner's yes to build it: Q343"}
++]
+diff --git a/src/app/lazyScreens.js b/src/app/lazyScreens.js
+index bdf8bce6f4903c5d8a72e26f0c132f33ba34c10b..2c067e639091597cf777929da86ce63b61008ee2 100644
+--- a/src/app/lazyScreens.js
++++ b/src/app/lazyScreens.js
+@@ -237,6 +237,8 @@ export const ClassesAdmin = teacherPanel(() => import('../components/admin/Class
+ export const PreproductionReset = teacherPanel(() => import('../components/admin/PreproductionReset.jsx'));
+ export const AssignmentAiHealth = teacherPanel(() => import('../components/admin/AssignmentAiHealth.jsx'));
+ export const PlatformHealth = teacherPanel(() => import('../components/admin/PlatformHealth.jsx'));
++// Administration's "Your school" (platform/admin/yourSchoolSwitch.js), beside Classes & rosters. Off, the statement and its import() fold away.
++if (globalThis.__YOUR_SCHOOL__) ClassesAdmin.YourSchool = teacherPanel(() => import('../components/admin/YourSchool.jsx'));
+ export const PathCoverageAudit = teacherPanel(() => import('../components/teacher/PathCoverageAudit.jsx'));
+ export const AttendanceHistoryPanel = teacherPanel(() => import('../components/teacher/AttendanceHistoryPanel.jsx'));
+ export const ParentContactCenter = teacherPanel(() => import('../components/teacher/ParentContactCenter.jsx'));
+diff --git a/src/app/routes/appUrl.js b/src/app/routes/appUrl.js
+index f9cc543cb297c7812e6421c7072604c96c303ba3..e54dc83d9c9011ee631a55ff420da4e7f70bf088 100644
+--- a/src/app/routes/appUrl.js
++++ b/src/app/routes/appUrl.js
+@@ -62,7 +62,7 @@ export const TEACHER_TABS = Object.freeze([
+   // off the workspace shows Home for one of these (app/teacher/useNewTeacherView.js NEW_VIEW_ONLY_TEACHER_TABS).
+   'rewards',
+ ]);
+-export const TEACHER_ADMIN_TABS = Object.freeze(['classes', 'accounts', 'ai', 'coverage', 'reset']);
++export const TEACHER_ADMIN_TABS = Object.freeze([...(globalThis.__YOUR_SCHOOL__ ? ['school'] : []), 'classes', 'accounts', 'ai', 'coverage', 'reset']);
+ 
+ // A section of an assignment, as the workspace names it (activityRole).
+ const SECTION_PATTERN = /^[a-z][a-z0-9-]{0,31}$/;
+diff --git a/src/app/teacher/TeacherWorkspace.jsx b/src/app/teacher/TeacherWorkspace.jsx
+index bed5ffbf3fcd1cdf5907ea0329d900db3d92bdd7..b81f5ae0bce3127fdcb8177179ef65438e19eaa0 100644
+--- a/src/app/teacher/TeacherWorkspace.jsx
++++ b/src/app/teacher/TeacherWorkspace.jsx
+@@ -32,6 +32,7 @@ import { assignmentFolderMatches, titleOrFolderMatches } from '../../assignmentF
+ import { isLibraryAssignment } from '../../assignmentDestinations';
+ import { getStoredSectionVariantModes, storedAssignmentToV5 } from '../../platform/contract/storedAssignmentV5.js';
+ import { exitTicketTimingShown } from '../../platform/assessment/exitTicketTimingSetting.js';
++import { YourSchoolFacts } from '../../platform/admin/yourSchoolFacts.js';
+ import { rigorComparability } from '../../platform/teacher/gradeEvidence.js';
+ import { toDateTimeLocalInputValue } from '../student/assignmentRuntimeHelpers.js';
+ import { CLASS_SCOPED_TABS } from '../screenScopes.js';
+@@ -581,7 +582,7 @@ export default function TeacherWorkspace({
+   if (teacherWorkspaceMode === 'administration' && rootAdminUiEligible) {
+     if (administration.failure) throw administration.failure;
+     if (administration.module) {
+-      return administration.module.renderAdministration({
++      const administrationScreen = administration.module.renderAdministration({
+       AssignmentAiHealth,
+       ClassesAdmin,
+       PathCoverageAudit,
+@@ -610,6 +611,8 @@ export default function TeacherWorkspace({
+       setWeeklyPathGoalSnapshotsByStudent,
+       user,
+       });
++      if (globalThis.__YOUR_SCHOOL__) return <YourSchoolFacts value={{ classSchedule, gradingPeriodSettings, now }}>{administrationScreen}</YourSchoolFacts>;
++      return administrationScreen;
+     }
+     return (
+       <div style={{ fontFamily: '"Segoe UI", sans-serif', backgroundColor: 'var(--mm-surface-control)', minHeight: '100vh', padding: '20px' }}>
+diff --git a/src/app/teacher/administrationView.jsx b/src/app/teacher/administrationView.jsx
+index a238a16daf5012501c2b8c297e977515978f8fe1..6b6d4b527c98d4b32c87242ec4b1cc9f0cb5d1fb 100644
+--- a/src/app/teacher/administrationView.jsx
++++ b/src/app/teacher/administrationView.jsx
+@@ -24,7 +24,7 @@ import { tabKeyTarget } from '../../platform/interaction/tabListKeys.js';
+ // (selecting is Enter or Space, a native button's click), and the content under
+ // them is a tab panel named by the selected tab. Same keys as Live Class. On a
+ // phone they are one row that scrolls sideways (App.css, .mm-admin-tabs).
+-const ADMIN_SECTIONS =[['classes', 'Classes & rosters'], ['accounts', 'Accounts & sign-in'], ['coverage', 'Path content coverage'], ['ai', 'Assignment AI health'], ['reset', 'Pre-production reset']];
++const ADMIN_SECTIONS =[...(globalThis.__YOUR_SCHOOL__ ? [['school', 'Your school']] : []), ['classes', 'Classes & rosters'], ['accounts', 'Accounts & sign-in'], ['coverage', 'Path content coverage'], ['ai', 'Assignment AI health'], ['reset', 'Pre-production reset']];
+ // On the live school the reset is not a tab, and at its own address it offers
+ // only the production lock (platform/runtime/liveProject.js).
+ const LIVE_SCHOOL = isLiveProject(app?.options?.projectId);
+@@ -102,7 +102,12 @@ export function renderAdministration(scope) {
+             {/* Platform health is on the landing section, not a sixth tab: the
+                 owner sees a crash alert on opening Administration, and the
+                 tab row keeps its certified one-row layout. */}
+-            {adminTab === 'classes' && <><PlatformHealth /><ClassesAdmin /></>}
++            {/* "Your school" is one arm of this, not a child of its own: with its
++                switch off (platform/admin/yourSchoolSwitch.js) nothing of it is
++                left in the build. */}
++            {globalThis.__YOUR_SCHOOL__ && adminTab === 'school'
++              ? <ClassesAdmin.YourSchool onOpenSection={setAdminTab} onOpenScreen={(tab) => { setTeacherWorkspaceMode('teacher'); setTeacherTab(tab); }} />
++              : adminTab === 'classes' && <><PlatformHealth /><ClassesAdmin /></>}
+             {adminTab === 'accounts' && <SignInAccess signedInEmail={user.email} mode="admin" onStudentIdentityChanged={refreshTeacherRosterAfterNameChange} />}
+             {adminTab === 'coverage' && <PathCoverageAudit />}
+             {adminTab === 'ai' && <AssignmentAiHealth />}
+diff --git a/src/components/admin/YourSchool.jsx b/src/components/admin/YourSchool.jsx
+new file mode 100644
+index 0000000000000000000000000000000000000000..b1dab9d0054ad678dfa9d6b160cda41d39e95138
+--- /dev/null
++++ b/src/components/admin/YourSchool.jsx
+@@ -0,0 +1,136 @@
++import { useCallback, useContext, useEffect, useRef, useState } from 'react';
++import { describeAuthError, teacherAdmin } from '../../auth/authService';
++import { skipTarget } from '../common/skipTarget.js';
++import { districtSetting } from '../../platform/district/districtSettings.js';
++import { YourSchoolFacts } from '../../platform/admin/yourSchoolFacts.js';
++import { schoolIdentity } from '../../platform/admin/schoolIdentity.js';
++import {
++  SCHOOL_PLACES, currentMarkingPeriodLabel, schoolCounts, timeZoneLabel, todaysBells, whatIsMissing,
++} from '../../platform/admin/yourSchoolModel.js';
++
++/*
++ * "YOUR SCHOOL" (docs/plans/2026-12-23-school-page-design.md, the first slice).
++ *
++ * One page to read: which school this is, its settings, and what is missing. It
++ * changes nothing. It shows facts and counts, never a person: the list it counts
++ * is the one Classes & rosters reads, and only the counts are kept.
++ */
++
++const card = { border: '1px solid var(--mm-border)', borderRadius: 12, padding: '18px 20px', marginBottom: 18, background: 'var(--mm-surface)', textAlign: 'left' };
++const heading = { margin: 0, fontSize: 'calc(17 * var(--mm-px))', color: 'var(--mm-text-strong)' };
++const label = { margin: 0, fontSize: 'calc(13 * var(--mm-px))', fontWeight: 700, color: 'var(--mm-text-muted)' };
++const value = { margin: '3px 0 0', fontSize: 'calc(16 * var(--mm-px))', fontWeight: 700, color: 'var(--mm-text-strong)' };
++const link = { minHeight: 44, padding: '0 14px', border: '1px solid var(--mm-border)', borderRadius: 8, background: 'var(--mm-surface)', color: 'var(--mm-primary-text)', fontSize: 'calc(14 * var(--mm-px))', fontWeight: 700, cursor: 'pointer' };
++const grid = { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 210px), 1fr))', gap: 16, margin: '14px 0 0' };
++
++const NOT_SET = 'Not set yet';
++const DAY = { A: 'A day', B: 'B day', special: 'Special schedule', weekend: 'Weekend' };
++
++function Fact({ name, children }) {
++  return <div><dt style={label}>{name}</dt><dd style={value}>{children}</dd></div>;
++}
++
++export default function YourSchool({ onOpenSection, onOpenScreen }) {
++  const { classSchedule, gradingPeriodSettings, now } = useContext(YourSchoolFacts);
++  const [counts, setCounts] = useState(null);
++  const [error, setError] = useState(null);
++  const read = useCallback(async () => {
++    setError(null);
++    try {
++      setCounts(schoolCounts(await teacherAdmin.listSignInAccess()));
++    } catch (caught) {
++      setError(describeAuthError(caught));
++    }
++  }, []);
++  useEffect(() => { read(); }, [read]);
++  // A button here leaves with the page. Its focus goes to the screen it opened, or a keyboard starts again at the top.
++  const opened = useRef(false);
++  useEffect(() => () => {
++    const target = opened.current && (document.querySelector('main [role="tabpanel"]') || skipTarget(document));
++    if (!target) return;
++    if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
++    // A whole section is entered, not pressed: no ring, as for the main region (index.css).
++    if (target.matches('[role="tabpanel"]')) target.style.outline = 'none';
++    target.focus();
++  }, []);
++
++  const { name, demo } = schoolIdentity();
++  const timeZone = districtSetting('timeZone');
++  const bells = todaysBells({ classSchedule, now, timeZone });
++  const missing = counts ? whatIsMissing({ counts, classSchedule, gradingPeriodSettings }) : [];
++  const placeButton = (id) => {
++    const { label: screen, section, tab } = SCHOOL_PLACES[id];
++    const press = () => {
++      opened.current = true;
++      if (section) onOpenSection(section);
++      else onOpenScreen(tab);
++    };
++    return <button type="button" onClick={press} style={link}>Open {screen}</button>;
++  };
++
++  return (
++    <div>
++      <section aria-labelledby="your-school-name" style={card}>
++        {demo && <p style={{ display: 'inline-block', margin: '0 0 10px', padding: '4px 10px', borderRadius: 8, background: 'var(--mm-warning-bg)', color: 'var(--mm-warning-text)', fontSize: 'calc(13 * var(--mm-px))', fontWeight: 700 }}>Demo school: made-up people</p>}
++        <h2 id="your-school-name" style={{ margin: 0, fontSize: 'calc(22 * var(--mm-px))', color: 'var(--mm-text-strong)' }}>{name || 'Your school'}</h2>
++        <dl style={grid}>
++          {!name && <Fact name="School name">{NOT_SET}</Fact>}
++          <Fact name="Time zone">{timeZoneLabel(timeZone, now)}</Fact>
++          <Fact name="Current marking period">{currentMarkingPeriodLabel(gradingPeriodSettings) || NOT_SET}</Fact>
++          <Fact name="Periods in a day">{districtSetting('periodsPerDay')}</Fact>
++        </dl>
++        <div style={{ marginTop: 16 }}>{placeButton('grades')}</div>
++      </section>
++
++      <section aria-labelledby="your-school-bells" style={card}>
++        <h2 id="your-school-bells" style={heading}>Today&apos;s bell schedule: {DAY[bells.kind] || NOT_SET}</h2>
++        {bells.periods.length > 0 ? (
++          <ul style={{ ...grid, gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 170px), 1fr))', gap: 10, padding: 0, listStyle: 'none' }}>
++            {bells.periods.map(({ period, start, end }) => <li key={period} style={{ color: 'var(--mm-text)', fontSize: 'calc(15 * var(--mm-px))' }}><strong style={{ display: 'block' }}>{period}</strong>{start} to {end}</li>)}
++          </ul>
++        ) : (
++          <p style={{ margin: '10px 0 0', color: 'var(--mm-text)', fontSize: 'calc(15 * var(--mm-px))' }}>No class period is timed for today.</p>
++        )}
++        <div style={{ marginTop: 16 }}>{placeButton('bells')}</div>
++      </section>
++
++      <section aria-labelledby="your-school-counts" style={card}>
++        <h2 id="your-school-counts" style={heading}>Classes and people</h2>
++        {error ? (
++          <div role="alert" style={{ marginTop: 12, color: 'var(--mm-error-text)', fontSize: 'calc(15 * var(--mm-px))' }}>
++            <p style={{ margin: '0 0 10px' }}>The counts could not be read. {error}</p>
++            <button type="button" onClick={read} style={link}>Try again</button>
++          </div>
++        ) : !counts ? (
++          <p role="status" style={{ margin: '10px 0 0', color: 'var(--mm-text-muted)' }}>Counting…</p>
++        ) : (
++          <>
++            <dl style={grid}>
++              <Fact name="Classes">{counts.classes}</Fact>
++              <Fact name="Teacher accounts">{counts.teachers}</Fact>
++              <Fact name="Students">{counts.students}</Fact>
++            </dl>
++            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, marginTop: 16 }}>{placeButton('rosters')}{placeButton('accounts')}</div>
++          </>
++        )}
++      </section>
++
++      {counts && !error && (
++        <section aria-labelledby="your-school-missing" style={card}>
++          <h2 id="your-school-missing" style={heading}>What is missing</h2>
++          {missing.length ? (
++            <ul style={{ margin: '12px 0 0', padding: 0, listStyle: 'none' }}>
++              {missing.map((item) => (
++                <li key={item.id} style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 10, padding: '8px 0', borderTop: '1px solid var(--mm-border-soft)', color: 'var(--mm-text)', fontSize: 'calc(15 * var(--mm-px))' }}>
++                  <span>{item.text}</span>{placeButton(item.goTo)}
++                </li>
++              ))}
++            </ul>
++          ) : (
++            <p style={{ margin: '10px 0 0', color: 'var(--mm-text)', fontSize: 'calc(15 * var(--mm-px))' }}>Every class has a teacher and students, every student has a class, and bell times and a marking period are set.</p>
++          )}
++        </section>
++      )}
++    </div>
++  );
++}
+diff --git a/src/platform/admin/schoolIdentity.js b/src/platform/admin/schoolIdentity.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..5e7fb53948cecbf5d54fcc1abc6858d6d269feff
+--- /dev/null
++++ b/src/platform/admin/schoolIdentity.js
+@@ -0,0 +1,9 @@
++/*
++ * WHICH SCHOOL THIS IS.
++ *
++ * MathMaster has no school record yet, so the name is not recorded anywhere
++ * and "Your school" says "Not set yet". The demo school's page puts its own
++ * module in this one's place (tests/browser/teacherWorkflow/fakeSchoolIdentity.js).
++ * When the school records are on, only this module changes.
++ */
++export const schoolIdentity = () => ({ name: null, demo: false });
+diff --git a/src/platform/admin/yourSchoolFacts.js b/src/platform/admin/yourSchoolFacts.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..753808aa577691753f58276251826ce45d10d266
+--- /dev/null
++++ b/src/platform/admin/yourSchoolFacts.js
+@@ -0,0 +1,8 @@
++import { createContext } from 'react';
++
++/**
++ * What the teacher workspace already holds that "Your school" shows: the bell
++ * schedule, the marking periods and the time. The workspace gives it; the page
++ * reads it. In no build while the switch is off (./yourSchoolSwitch.js).
++ */
++export const YourSchoolFacts = /* @__PURE__ */ createContext(null);
+diff --git a/src/platform/admin/yourSchoolModel.js b/src/platform/admin/yourSchoolModel.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..ae22a401fedfbe4111bd8e53ed3455c59d9fbb7a
+--- /dev/null
++++ b/src/platform/admin/yourSchoolModel.js
+@@ -0,0 +1,89 @@
++/*
++ * "YOUR SCHOOL": ITS FACTS AND COUNTS, AND NOTHING ELSE.
++ *
++ * The page answers "is MathMaster set up right for us?". What it is handed holds
++ * names and emails (the list Classes & rosters reads); what it hands back holds
++ * none: a count, a setting, or null for what nobody has recorded, which the page
++ * says as "Not set yet". Pure.
++ */
++import { CLASS_PERIODS, normalizeSchedule, resolveScheduleDayType } from '../../../functions/shared/classSchedule.mjs';
++import { classIdsOfStudent, teachersOfClass } from '../../../functions/shared/rosterMembership.mjs';
++import { normalizeGradingPeriodSettings } from '../student/gradingPeriods.js';
++
++const text = (value) => String(value ?? '').trim();
++const list = (value) => (Array.isArray(value) ? value : []);
++
++/** The counts, from listSignInAccess. An archived class and a teacher account that is off are not counted. */
++export const schoolCounts = (access) => {
++  const classes = list(access?.classes).filter((entry) => entry?.status !== 'archived');
++  const students = list(access?.students);
++  const used = new Set(students.flatMap(classIdsOfStudent));
++  return {
++    classes: classes.length,
++    teachers: list(access?.teachers).filter((entry) => entry?.active !== false).length,
++    students: students.length,
++    classesWithoutTeacher: classes.filter((entry) => !teachersOfClass(entry).length).length,
++    classesWithoutStudents: classes.filter((entry) => !used.has(text(entry?.classId))).length,
++    studentsWithoutClass: students.filter((student) => !classIdsOfStudent(student).length).length,
++  };
++};
++
++const minutesOf = (value) => {
++  const [, hours, minutes] = /^(\d{1,2}):(\d{2})/.exec(text(value)) || [];
++  return hours === undefined ? null : Number(hours) * 60 + Number(minutes);
++};
++const time = (minutes) => `${Math.floor(minutes / 60) % 12 || 12}:${String(minutes % 60).padStart(2, '0')} ${minutes < 720 ? 'AM' : 'PM'}`;
++
++/** Today's bell schedule: what kind of day it is, and each period that meets, in order. */
++export const todaysBells = ({ classSchedule, now, timeZone }) => {
++  const schedule = normalizeSchedule(classSchedule);
++  const { dayType, dateKey } = resolveScheduleDayType(schedule, now, timeZone);
++  const special = schedule.modifiedSchedules?.[dateKey]?.periods;
++  const weekday = new Date(`${dateKey}T00:00:00Z`).getUTCDay();
++  // The same choice as functions/shared/classSchedule.mjs resolvePeriodWindow: today's own schedule, then the day's.
++  const today = special || (dayType && schedule.daySchedules[dayType]?.periods) || (schedule.version < 2 && schedule.periods) || {};
++  const periods = CLASS_PERIODS
++    .map((period) => ({ period, from: minutesOf(today[period]?.start), to: minutesOf(today[period]?.end) }))
++    .filter(({ period, from, to }) => today[period]?.enabled && from !== null && to > from)
++    .sort((left, right) => left.from - right.from)
++    .map(({ period, from, to }) => ({ period, start: time(from), end: time(to) }));
++  const kind = special ? 'special' : dayType || (weekday === 0 || weekday === 6 ? 'weekend' : null);
++  return { kind, periods };
++};
++
++/** Whether any period of an A day or a B day has its times. */
++export const bellTimesSet = (classSchedule) => {
++  const { daySchedules } = normalizeSchedule(classSchedule);
++  return ['A', 'B'].some((day) => Object.values(daySchedules[day].periods).some((period) => period?.enabled && period.start && period.end));
++};
++
++/** The current marking period's name, or null. MathMaster keeps no dates for one. */
++export const currentMarkingPeriodLabel = (settings) => {
++  const { periods, currentPeriodId } = normalizeGradingPeriodSettings(settings || {});
++  return periods.find((period) => period.id === currentPeriodId)?.label || null;
++};
++
++/** "Central Time (America/Chicago)". */
++export const timeZoneLabel = (timeZone, now) => {
++  const name = new Intl.DateTimeFormat('en-US', { timeZone, timeZoneName: 'longGeneric' }).formatToParts(now).find((part) => part.type === 'timeZoneName')?.value;
++  return name ? `${name} (${timeZone})` : timeZone;
++};
++
++/** The screens the page's buttons open: a section of Administration, or a teacher's tab (app/routes/appUrl.js). */
++export const SCHOOL_PLACES = Object.freeze({
++  rosters: { label: 'Classes & rosters', section: 'classes' },
++  accounts: { label: 'Accounts & sign-in', section: 'accounts' },
++  bells: { label: 'Class & Bell Schedule', tab: 'classes' },
++  grades: { label: 'Grades', tab: 'grades' },
++});
++
++const count = (number, one, many) => `${number} ${number === 1 ? one : many}`;
++
++/** What is missing, a line each, with the screen that sets it. */
++export const whatIsMissing = ({ counts, classSchedule, gradingPeriodSettings }) => [
++  counts.classesWithoutTeacher && { id: 'teacher', text: `${count(counts.classesWithoutTeacher, 'class has', 'classes have')} no teacher.`, goTo: 'rosters' },
++  counts.classesWithoutStudents && { id: 'empty', text: `${count(counts.classesWithoutStudents, 'class has', 'classes have')} no students.`, goTo: 'rosters' },
++  counts.studentsWithoutClass && { id: 'unplaced', text: `${count(counts.studentsWithoutClass, 'student is', 'students are')} not in a class.`, goTo: 'rosters' },
++  !bellTimesSet(classSchedule) && { id: 'bells', text: 'No bell times are set.', goTo: 'bells' },
++  !currentMarkingPeriodLabel(gradingPeriodSettings) && { id: 'marking', text: 'No marking period is set.', goTo: 'grades' },
++].filter(Boolean);
+diff --git a/src/platform/admin/yourSchoolSwitch.js b/src/platform/admin/yourSchoolSwitch.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..536534e36bbc134b35458821194460197f1aefbf
+--- /dev/null
++++ b/src/platform/admin/yourSchoolSwitch.js
+@@ -0,0 +1,16 @@
++/*
++ * "YOUR SCHOOL": ITS ONE SWITCH
++ * (docs/plans/2026-12-23-school-page-design.md; the owner's yes to build the
++ * first slice behind it: Q343, 23 December 2026).
++ *
++ * OFF as shipped. The build turns it into the constant
++ * globalThis.__YOUR_SCHOOL__ (vite.config.js), which the address table
++ * (src/app/routes/appUrl.js), the workspace and Administration's screen ask:
++ * set to false, the built files are byte for byte what they were before the
++ * page existed. In node, where nothing defines it, it reads undefined: off.
++ *
++ * On, Administration has a first tab, "Your school", for the root
++ * administrator and no one else. Turning it on is the owner's decision.
++ * tests/platform/yourSchool.test.mjs holds it false.
++ */
++export const YOUR_SCHOOL = false;
+diff --git a/tests/browser/teacherWorkflow/fakeFunctions.js b/tests/browser/teacherWorkflow/fakeFunctions.js
+index 972ef1f1e91c944f40b87ae1dae717190f0011f9..938e1b446c64be2f396fb56a4e89c1cc208c1355 100644
+--- a/tests/browser/teacherWorkflow/fakeFunctions.js
++++ b/tests/browser/teacherWorkflow/fakeFunctions.js
+@@ -710,7 +710,11 @@ const handlers = {
+       students,
+       classes,
+       authority: { accessLevel: isRootAdmin ? 'rootAdmin' : 'teacher', isRootAdmin, email: TEACHER_EMAIL },
+-      teachers: [],
++      // The root administrator is handed every teacher account, as deployed: here, the classes' teachers and the caller.
++      teachers: isRootAdmin
++        ? [...new Set([caller, ...classes.map((entry) => lower(entry.teacherOfRecord))])].filter(Boolean)
++          .map((email) => ({ email, active: true, assignmentRepairer: false, accessLevel: email === caller ? 'rootAdmin' : 'teacher', hasSignedIn: true, lastSignInAt: null }))
++        : [],
+       bootstrapTeachers: [],
+     };
+   },
+diff --git a/tests/browser/teacherWorkflow/fakeSchoolIdentity.js b/tests/browser/teacherWorkflow/fakeSchoolIdentity.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..42a685cbb67a376e17b040a4f9bb119481ec4ff2
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/fakeSchoolIdentity.js
+@@ -0,0 +1,5 @@
++// In place of src/platform/admin/schoolIdentity.js: the demo school (`&demo=1`) has a name, invented,
++// and says it is a demo. Every other page of the harness has none, as a real school has none today.
++const DEMO = new URLSearchParams(window.location.search).get('demo') === '1';
++
++export const schoolIdentity = () => (DEMO ? { name: 'Bluebonnet Ridge High School', demo: true } : { name: null, demo: false });
+diff --git a/tests/browser/teacherWorkflow/vite.config.mjs b/tests/browser/teacherWorkflow/vite.config.mjs
+index 200fb27e52c0d49db396e1b532e2fb0923d3587e..339c934950e40516afbb5d658b5a1b285bec4ce0 100644
+--- a/tests/browser/teacherWorkflow/vite.config.mjs
++++ b/tests/browser/teacherWorkflow/vite.config.mjs
+@@ -42,6 +42,8 @@ export default defineConfig({
+       // The student's own TEAMS grades, from the contract's fixture, when a
+       // page asks for them with `&teamsGrades=` (fakeMyTeamsGradesService.js).
+       [path.join(root, 'src/services/myTeamsGradesService.js'), path.join(here, 'fakeMyTeamsGradesService.js')],
++      // The demo school's name, for `&demo=1` ("Your school", in Administration).
++      [path.join(root, 'src/platform/admin/schoolIdentity.js'), path.join(here, 'fakeSchoolIdentity.js')],
+       // What the current district has, for `&district=plain` (plainDistrict.js).
+       [path.join(root, 'src/platform/district/districtProfile.js'), path.join(here, 'plainDistrictSwitches.js')],
+       [path.join(root, 'src/platform/district/districtLaterScreens.js'), path.join(here, 'plainDistrictLater.js')],
+diff --git a/tests/browser/teacherWorkflow/yourSchool.vite.config.mjs b/tests/browser/teacherWorkflow/yourSchool.vite.config.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..3c2247f10b6ed2cc9029d8a565950871625219b5
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/yourSchool.vite.config.mjs
+@@ -0,0 +1,17 @@
++/*
++ * The teacher-workflow harness (vite.config.mjs) with Administration's "Your
++ * school" switched ON, for its browser check (yourSchoolJourneys.mjs). Test
++ * only: the app's own vite.config.js defines the switch from
++ * src/platform/admin/yourSchoolSwitch.js, which stays false
++ * (tests/platform/yourSchool.test.mjs).
++ *
++ *   npx vite --config tests/browser/teacherWorkflow/yourSchool.vite.config.mjs --host 127.0.0.1 --port 5293 --strictPort
++ */
++import base from './vite.config.mjs';
++
++export default {
++  ...base,
++  define: { ...base.define, 'globalThis.__YOUR_SCHOOL__': 'true' },
++  // Its own dependency cache, so it never invalidates the plain harness's when both run.
++  cacheDir: `${base.cacheDir}-your-school`,
++};
+diff --git a/tests/browser/teacherWorkflow/yourSchoolJourneys.mjs b/tests/browser/teacherWorkflow/yourSchoolJourneys.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..57d2d2011c06f0ce620ff02d542ec85a5d59a9fd
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/yourSchoolJourneys.mjs
+@@ -0,0 +1,158 @@
++// ADMINISTRATION'S "YOUR SCHOOL" (docs/plans/2026-12-23-school-page-design.md, the first slice), SWITCHED ON.
++//
++//   npx vite --config tests/browser/teacherWorkflow/yourSchool.vite.config.mjs --port 5293 &
++//   TEACHER_HARNESS_ORIGIN=http://127.0.0.1:5293 node tests/browser/teacherWorkflow/yourSchoolJourneys.mjs
++//
++//   (PLAYWRIGHT_MODULE, CHROMIUM_PATH as in journeys.mjs; SHOTS=<dir> keeps the pictures.)
++//
++// On a laptop and a phone, in light and dark:
++//
++//   - the root administrator finds the page as the first tab, by keyboard and at its own address;
++//   - it says what is set, and "Not set yet" for what is not;
++//   - no student's name or ID and no email is in it;
++//   - each button, pressed with Enter, opens the screen it names and leaves the focus on it;
++//   - counts that cannot be read say so, and Try again reads them;
++//   - the demo school has its name and says its people are made up;
++//   - axe finds nothing in it, every button is at least 44px tall and nothing scrolls sideways;
++//   - a teacher who is not the administrator cannot open it.
++//
++// Exit code 1 on any finding.
++import { mkdirSync } from 'node:fs';
++import { createRequire } from 'node:module';
++import path from 'node:path';
++import { newSchoolContext } from './schoolClock.mjs';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const ORIGIN = process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5293';
++const SHOTS = process.env.SHOTS || '';
++if (SHOTS) mkdirSync(SHOTS, { recursive: true });
++const launch = { args: ['--no-sandbox'] };
++if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
++else if (!process.env.PLAYWRIGHT_MODULE) launch.executablePath = '/opt/pw-browsers/chromium';
++const browser = await chromium.launch(launch);
++
++const failures = [];
++const check = (ok, label, detail = '') => {
++  console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${detail && !ok ? `: ${detail}` : ''}`);
++  if (!ok) failures.push(label);
++};
++const HARNESS = `${ORIGIN}/tests/browser/teacherWorkflow/index.html`;
++const open = async (page, query = '') => {
++  await page.goto(`${HARNESS}?reset=1${query}`, { waitUntil: 'domcontentloaded', timeout: 180000 });
++  await page.getByText('IN SESSION NOW').waitFor({ timeout: 90000 });
++};
++
++for (const device of [
++  { name: 'laptop', width: 1366, height: 768 }, { name: 'phone', width: 390, height: 844 },
++  { name: 'laptop, dark', width: 1366, height: 768, dark: true }, { name: 'phone, dark', width: 390, height: 844, dark: true },
++]) {
++  const context = await newSchoolContext(browser, { viewport: { width: device.width, height: device.height }, colorScheme: device.dark ? 'dark' : 'light', deviceScaleFactor: SHOTS ? 2 : 1 });
++  const page = await context.newPage();
++  page.setDefaultTimeout(30000);
++  page.on('pageerror', (error) => check(false, `${device.name}: no page error`, error.message));
++  const say = (label) => `${device.name}: ${label}`;
++  const shot = async (name) => { if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `${device.name.replace(', ', '-')}-${name}.png`), fullPage: true }); };
++  const panel = page.getByRole('tabpanel');
++  const tab = page.getByRole('tab', { name: 'Your school', exact: true });
++  const pressEnter = async (name) => { await panel.getByRole('button', { name }).first().focus(); await page.keyboard.press('Enter'); };
++  const focusName = () => page.evaluate(() => `${document.activeElement?.tagName} ${document.activeElement?.id}`);
++  const focusOn = async (selector) => page.waitForFunction((at) => document.activeElement?.matches(at), selector, { timeout: 5000 }).then(() => true, () => false);
++  const toPage = async () => { await page.goto(`${ORIGIN}/teacher/admin/school?rootAdmin=1`, { waitUntil: 'domcontentloaded' }); await panel.getByText('Teacher accounts').waitFor(); };
++  try {
++    await open(page, '&rootAdmin=1');
++    await page.getByRole('button', { name: 'Administration', exact: true }).click();
++    const tabs = page.getByRole('tablist', { name: 'Administration sections' }).getByRole('tab');
++    await tabs.first().waitFor();
++    check((await tabs.first().innerText()) === 'Your school', say('it is the first tab'));
++    await page.getByRole('tab', { selected: true }).focus();
++    await page.keyboard.press('Home');
++    await page.keyboard.press('Enter');
++    await panel.getByText('Teacher accounts').waitFor();
++    check(await tab.getAttribute('aria-selected') === 'true', say('it opens by keyboard'));
++    const words = await panel.innerText();
++    check(/School name\s+Not set yet/.test(words), say('a school with no name on record says so'), words);
++    check(/Time zone\s+Central Time \(America\/Chicago\)/.test(words) && /Periods in a day\s+8/.test(words), say('it says the time zone and the periods in a day'));
++    check(/Classes\s+[1-9]/.test(words) && /Teacher accounts\s+[1-9]/.test(words) && /Students\s+[1-9]/.test(words), say('and how many classes, teacher accounts and students'));
++    check(/Current marking period\s+(?!Not set yet)\S/.test(words), say('and the current marking period'));
++    check(/Today's bell schedule: (A day|B day|Special schedule)/.test(words) && /Period \d\s+\d+:\d\d [AP]M to \d+:\d\d [AP]M/.test(words), say("and today's bells"));
++    // Every name, ID and email on file, against the words on the page.
++    const people = await page.evaluate(() => {
++      const store = window.__mmHarnessStore;
++      return store.paths('grades/').filter((entry) => entry.split('/').length === 2).flatMap((entry) => {
++        const student = store.get(entry);
++        return [entry.split('/')[1], student.displayName, student.name, student.lastName, student.googleName];
++      }).filter((value) => typeof value === 'string' && value.length > 3);
++    });
++    const shown = people.filter((value) => words.includes(value));
++    check(people.length > 10 && !shown.length && !words.includes('@'), say("no student's name or ID, and no email"), `${people.length} looked for: ${shown.join(', ')}`);
++    const small = await panel.getByRole('button').evaluateAll((nodes) => nodes.filter((node) => node.getBoundingClientRect().height < 44).map((node) => node.innerText));
++    check(!small.length, say('every button is at least 44px tall'), small.join(', '));
++    check(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1), say('no sideways scroll'));
++    await shot('page');
++    await page.addScriptTag({ path: createRequire(import.meta.url).resolve('axe-core/axe.min.js') });
++    const axe = await page.evaluate(() => window.axe.run('[role="tabpanel"]', { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] }).then((report) => report.violations.map((rule) => `${rule.id} (${rule.nodes.length})`)));
++    check(!axe.length, say('axe finds nothing'), axe.join(', '));
++
++    await pressEnter('Open Classes & rosters');
++    check(await page.getByRole('tab', { name: 'Classes & rosters' }).getAttribute('aria-selected') === 'true', say('"Open Classes & rosters" does'));
++    check(await focusOn('[role="tabpanel"]'), say('and the focus is on it'), await focusName());
++    await shot('opened');
++    await page.goBack();
++    await panel.getByText('Teacher accounts').waitFor();
++    check(true, say('and Back returns to the page'));
++    await pressEnter('Open Accounts & sign-in');
++    check(await page.getByRole('tab', { name: 'Accounts & sign-in' }).getAttribute('aria-selected') === 'true', say('"Open Accounts & sign-in" does'));
++    check(await focusOn('[role="tabpanel"]'), say('and the focus is on it'), await focusName());
++    for (const [button, address] of [['Open Class & Bell Schedule', /\/teacher\/classes$/], ['Open Grades', /\/teacher\/grades$/]]) {
++      await toPage(); // At its own address.
++      await pressEnter(button);
++      await page.waitForURL((url) => address.test(url.pathname), { timeout: 10000 }).catch(() => {});
++      check(address.test(new URL(page.url()).pathname), say(`"${button}" does`), page.url());
++      check(await focusOn('main, main h1, main h2'), say('and the focus is on it'), await focusName());
++    }
++
++    // Something missing: a class that loses its teacher.
++    await page.evaluate(() => {
++      const store = window.__mmHarnessStore;
++      store.set('classes/c-bare', { name: 'Geometry', period: 'Period 7', course: 'algebra1', status: 'active', teacherOfRecord: '' });
++    });
++    await toPage();
++    const missing = await panel.getByRole('region', { name: 'What is missing' }).innerText();
++    check(/1 class has no teacher\./.test(missing), say('a class with no teacher is a line under "What is missing"'), missing);
++    await shot('missing');
++
++    // The list cannot be read, then can.
++    await page.evaluate(() => { window.__mmHarness.failCallables = { listSignInAccess: 1 }; });
++    await page.getByRole('tab', { name: 'Assignment AI health' }).click();
++    await tab.click();
++    const alert = panel.getByRole('alert');
++    await alert.waitFor({ timeout: 8000 }).catch(() => {});
++    check(await alert.count() === 1 && /The counts could not be read\./.test(await alert.innerText()) && !/\b0\b/.test(await panel.getByRole('region', { name: 'Classes and people' }).innerText()), say('counts that cannot be read say so, and are not shown as 0'));
++    await shot('not-read');
++    await panel.getByRole('button', { name: 'Try again' }).click();
++    await panel.getByText('Teacher accounts').waitFor();
++    check(true, say('and Try again reads them'));
++
++    await open(page, '&rootAdmin=1&demo=1');
++    await page.getByRole('button', { name: 'Administration', exact: true }).click();
++    await tab.click();
++    await panel.getByText('Teacher accounts').waitFor();
++    const demo = await panel.innerText();
++    check(/Demo school: made-up people/.test(demo) && /Bluebonnet Ridge High School/.test(demo) && !/School name/.test(demo), say('the demo school has its name, and says its people are made up'), demo);
++    await shot('demo');
++
++    await open(page);
++    // Home is drawn, so what an administrator has there would be: the way in, and then the tab.
++    check(!(await page.getByRole('button', { name: 'Administration' }).count()), say('a teacher who is not the administrator has no way into Administration'));
++    await page.goto(`${ORIGIN}/teacher/admin/school`, { waitUntil: 'domcontentloaded' });
++    await page.getByText('IN SESSION NOW').waitFor();
++    check(!(await tab.count()) && !(await page.getByText('Teacher accounts').count()) && !(await page.getByRole('button', { name: 'Administration' }).count()), say('nor by the address: it opens their Home'));
++  } catch (error) {
++    check(false, say('the walk ran to the end'), error.message.split('\n')[0]);
++    await shot('stopped');
++  }
++  await context.close();
++}
++await browser.close();
++if (failures.length) { console.log(`\n${failures.length} finding(s)`); process.exit(1); }
++console.log('\n"Your school" shows facts and counts, and nobody.');
+diff --git a/tests/platform/helpers/appScreens.mjs b/tests/platform/helpers/appScreens.mjs
+index a733e77f92be9282720da0042b0e10b4fbec2299..eabacec30d0ea0c08e3d87f8cd07eca348565ad4 100644
+--- a/tests/platform/helpers/appScreens.mjs
++++ b/tests/platform/helpers/appScreens.mjs
+@@ -34,7 +34,7 @@ export const TEACHER_WORKSPACE_MODULES = Object.freeze([
+   ['src/app/teacher/workspaceAssignmentActions.js', /\.createAssignmentActions\(assignmentActionScope\)/],
+   ['src/app/teacher/assignmentsTabView.jsx', /\{teacherTab === 'assignments' && assignmentsTab\.renderAssignmentsTab\(\{/],
+   ['src/app/teacher/gradebookTabView.jsx', /\{gradebook\.module \? gradebook\.module\.renderGradebookTab\(\{/],
+-  ['src/app/teacher/administrationView.jsx', /return administration\.module\.renderAdministration\(\{/],
++  ['src/app/teacher/administrationView.jsx', /const administrationScreen = administration\.module\.renderAdministration\(\{\n[^{}]*\n {6}\}\);\n {6}if \(globalThis\.__YOUR_SCHOOL__\) return <YourSchoolFacts [^\n]*>\{administrationScreen\}<\/YourSchoolFacts>;\n {6}return administrationScreen;/],
+ ]);
+ 
+ /** TeacherWorkspace.jsx followed by the modules it moved code into, after checking it still calls each. */
+diff --git a/tests/platform/yourSchool.test.mjs b/tests/platform/yourSchool.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..94f07b8fd03133463d13431ca67b3708bc1507d2
+--- /dev/null
++++ b/tests/platform/yourSchool.test.mjs
+@@ -0,0 +1,117 @@
++// "Your school" in Administration (docs/plans/2026-12-23-school-page-design.md, the first slice):
++// off as shipped, facts and counts only, and "nobody has recorded it" told from "there are none".
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++
++import { CLASS_PERIODS, resolvePeriodWindow } from '../../functions/shared/classSchedule.mjs';
++import { YOUR_SCHOOL } from '../../src/platform/admin/yourSchoolSwitch.js';
++import { schoolIdentity } from '../../src/platform/admin/schoolIdentity.js';
++import { TEACHER_ADMIN_TABS, TEACHER_TABS, parseAppPath } from '../../src/app/routes/appUrl.js';
++import {
++  SCHOOL_PLACES, bellTimesSet, currentMarkingPeriodLabel, schoolCounts, timeZoneLabel, todaysBells, whatIsMissing,
++} from '../../src/platform/admin/yourSchoolModel.js';
++
++const read = (file) => readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8');
++const ZONE = 'America/Chicago';
++const at = (iso) => Date.parse(iso);
++const WEDNESDAY = at('2026-10-07T15:00:00Z');
++const bells = { version: 2, daySchedules: { A: { periods: { 'Period 3': { enabled: true, start: '10:35', end: '12:00' }, 'Period 1': { enabled: true, start: '08:30', end: '10:00' }, 'Period 2': { enabled: false, start: '09:00', end: '09:30' } } } } };
++const access = {
++  classes: [
++    { classId: 'c1', name: 'Algebra I', teacherOfRecord: 'rowan.teacher@example.test' },
++    { classId: 'c2', name: 'Algebra II', teacherOfRecord: ' ' },
++    { classId: 'c3', name: 'Last year', status: 'archived', teacherOfRecord: '' },
++  ],
++  students: [{ studentId: '900001', displayName: 'Marlow Quillfeather', classId: 'c1' }, { studentId: '900002', displayName: 'Ottoline Brackwater', classId: '' }],
++  teachers: [{ email: 'rowan.teacher@example.test', active: true }, { email: 'gone.teacher@example.test', active: false }],
++};
++
++test('it ships off: no tab, no address, and the build folds it out', () => {
++  assert.equal(YOUR_SCHOOL, false, "turning it on is the owner's decision");
++  assert.deepEqual([...TEACHER_ADMIN_TABS], ['classes', 'accounts', 'ai', 'coverage', 'reset']);
++  assert.notEqual(parseAppPath('/teacher/admin/school')?.route?.adminTab, 'school');
++  const config = read('vite.config.js');
++  assert.match(config, /^import \{ YOUR_SCHOOL \} from '\.\/src\/platform\/admin\/yourSchoolSwitch\.js'$/m);
++  assert.match(config, /^\s*'globalThis\.__YOUR_SCHOOL__': JSON\.stringify\(YOUR_SCHOOL\),$/m);
++});
++
++test('the counts leave out archived classes and teacher accounts that are off', () => {
++  assert.deepEqual(schoolCounts(access), { classes: 2, teachers: 1, students: 2, classesWithoutTeacher: 1, classesWithoutStudents: 1, studentsWithoutClass: 1 });
++  assert.deepEqual(schoolCounts(null), { classes: 0, teachers: 0, students: 0, classesWithoutTeacher: 0, classesWithoutStudents: 0, studentsWithoutClass: 0 });
++});
++
++test("no person's name, ID or email comes out of what the page is given", () => {
++  const counts = schoolCounts(access);
++  const said = JSON.stringify([counts, whatIsMissing({ counts, classSchedule: null, gradingPeriodSettings: null })]);
++  assert.doesNotMatch(said, /Quillfeather|Brackwater|90000|@|rowan/i);
++  // The page keeps the counts and lets go of the list it counted.
++  const page = read('src/components/admin/YourSchool.jsx');
++  assert.match(page, /setCounts\(schoolCounts\(await teacherAdmin\.listSignInAccess\(\)\)\);/);
++  assert.equal(page.match(/listSignInAccess/g).length, 1);
++});
++
++test("today's bells: the periods that meet, in the order they meet, in the school's own time", () => {
++  assert.deepEqual(todaysBells({ classSchedule: bells, now: WEDNESDAY, timeZone: ZONE }), {
++    kind: 'A',
++    periods: [{ period: 'Period 1', start: '8:30 AM', end: '10:00 AM' }, { period: 'Period 3', start: '10:35 AM', end: '12:00 PM' }],
++  });
++  const kind = (iso, extra = {}) => todaysBells({ classSchedule: { ...bells, ...extra }, now: at(iso), timeZone: ZONE }).kind;
++  assert.equal(kind('2026-10-08T15:00:00Z'), 'B');
++  assert.equal(kind('2026-10-09T15:00:00Z'), null, 'a Friday nobody has set is not guessed');
++  assert.equal(kind('2026-10-10T15:00:00Z'), 'weekend');
++  // Late on Sunday in Chicago is already Monday in UTC.
++  assert.equal(kind('2026-10-12T03:00:00Z'), 'weekend');
++  const special = todaysBells({ classSchedule: { ...bells, modifiedSchedules: { '2026-10-07': { periods: { 'Period 5': { enabled: true, start: '13:00', end: '13:30' } } } } }, now: WEDNESDAY, timeZone: ZONE });
++  assert.deepEqual(special, { kind: 'special', periods: [{ period: 'Period 5', start: '1:00 PM', end: '1:30 PM' }] });
++});
++
++test("today's bells are the windows the server times a student's class by", () => {
++  const days = ['2026-10-07', '2026-10-08', '2026-10-09', '2026-10-10'].map((day) => at(`${day}T15:00:00Z`));
++  const special = { ...bells, modifiedSchedules: { '2026-10-08': { periods: { 'Period 1': { enabled: true, start: '14:30', end: '15:20' }, 'Period 2': { enabled: true, start: '12:15', end: '13:05' }, 'Period 4': { enabled: true, start: '14:00', end: '13:00' } } } } };
++  const old = { periods: { 'Period 6': { enabled: true, start: '00:05', end: '09:00' } } };
++  const clock = (ms) => new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit', timeZone: ZONE }).format(ms).replace(/\s/g, ' ');
++  let compared = 0;
++  for (const classSchedule of [bells, special, old, null]) {
++    for (const now of days) {
++      const server = CLASS_PERIODS.map((classPeriod) => resolvePeriodWindow({ schedule: classSchedule, classPeriod, nowValue: now, timeZone: ZONE })).filter(Boolean)
++        .sort((left, right) => left.startMs - right.startMs).map(({ period, startMs, endMs }) => ({ period, start: clock(startMs), end: clock(endMs) }));
++      assert.deepEqual(todaysBells({ classSchedule, now, timeZone: ZONE }).periods, server);
++      compared += server.length;
++    }
++  }
++  assert.ok(compared >= 5, `${compared} windows compared`);
++});
++
++test('a fact nobody has recorded is null, never a guess', () => {
++  assert.deepEqual(schoolIdentity(), { name: null, demo: false });
++  assert.equal(currentMarkingPeriodLabel(null), null);
++  assert.equal(currentMarkingPeriodLabel({ periods: [{ id: 'mp1', label: '1st' }, { id: 'mp2', label: '2nd' }], currentPeriodId: 'mp1' }), '1st');
++  assert.equal(bellTimesSet(null), false);
++  assert.equal(bellTimesSet(bells), true);
++  assert.equal(timeZoneLabel(ZONE, WEDNESDAY), 'Central Time (America/Chicago)');
++});
++
++test('what is missing: a line each, counted in words that agree, with the screen that sets it', () => {
++  const none = { classesWithoutTeacher: 0, classesWithoutStudents: 0, studentsWithoutClass: 0 };
++  const settings = { classSchedule: bells, gradingPeriodSettings: { periods: [{ id: 'mp1', label: '1st' }] } };
++  assert.deepEqual(whatIsMissing({ counts: none, ...settings }), []);
++  assert.deepEqual(whatIsMissing({ counts: { classesWithoutTeacher: 1, classesWithoutStudents: 2, studentsWithoutClass: 1 }, classSchedule: null, gradingPeriodSettings: null }).map(({ text, goTo }) => [text, goTo]), [
++    ['1 class has no teacher.', 'rosters'], ['2 classes have no students.', 'rosters'], ['1 student is not in a class.', 'rosters'],
++    ['No bell times are set.', 'bells'], ['No marking period is set.', 'grades'],
++  ]);
++});
++
++test('every button opens a screen that exists, by the name that screen has', () => {
++  const sidebar = read('src/TeacherSidebar.jsx');
++  const administration = read('src/app/teacher/administrationView.jsx');
++  Object.values(SCHOOL_PLACES).forEach(({ label, section, tab }) => {
++    if (section) {
++      assert.ok(TEACHER_ADMIN_TABS.includes(section), section);
++      assert.ok(administration.includes(`['${section}', '${label}']`), label);
++    } else {
++      assert.ok(TEACHER_TABS.includes(tab), tab);
++      assert.ok(sidebar.includes(`${tab}: '${label}'`), label);
++    }
++  });
++});
+diff --git a/vite.config.js b/vite.config.js
+index 16c5e9072d08999ea84a888eb1c00a0ac6609089..63274fbab2da87b1cb87fc342c4f558b2eac8e4a 100644
+--- a/vite.config.js
++++ b/vite.config.js
+@@ -4,6 +4,7 @@ import { defineConfig } from 'vite'
+ import react from '@vitejs/plugin-react'
+ import { preloadOnlyWhatIsMissing } from './scripts/lib/modulePreload.mjs'
+ import { TEACHER_GUIDES } from './src/platform/teacher/guides/teacherGuidesSwitch.js'
++import { YOUR_SCHOOL } from './src/platform/admin/yourSchoolSwitch.js'
+ import { MOVING_EXPLANATIONS } from './functions/shared/learningDesignSwitches.mjs'
+ import { CLASSWORK_NOTES } from './functions/shared/learningDesignSwitches.mjs'
+ import { BROWSER_CARRIES_DISTRICT, QUERIES_ASK_BY_DISTRICT } from './src/platform/district/browserCarriesDistrict.js'
+@@ -58,6 +59,8 @@ export default defineConfig(() => {
+       'globalThis.__NEW_STUDENT_VIEW__': JSON.stringify(NEW_STUDENT_VIEW),
+       // Teacher help (src/platform/teacher/guides/teacherGuidesSwitch.js), OFF as shipped.
+       'globalThis.__TEACHER_GUIDES__': JSON.stringify(TEACHER_GUIDES),
++      // Administration's "Your school" page (src/platform/admin/yourSchoolSwitch.js), OFF as shipped.
++      'globalThis.__YOUR_SCHOOL__': JSON.stringify(YOUR_SCHOOL),
+       // Calculator technique items (functions/shared/learningDesignSwitches.mjs), OFF
+       // as shipped: the tool and every technique branch fold out of the build.
+       'globalThis.__CALCULATOR_TECHNIQUES__': JSON.stringify(CALCULATOR_TECHNIQUES),

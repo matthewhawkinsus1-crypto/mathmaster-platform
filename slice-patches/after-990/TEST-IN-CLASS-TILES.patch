@@ -1,0 +1,480 @@
+diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
+index 73a4ae39c27a78390688238ee2bae8f997fb8f3b..dd90f2a10b4c82a9fd3c46d69c6d9b72ba09ed51 100644
+--- a/.github/workflows/student-teacher-journeys.yml
++++ b/.github/workflows/student-teacher-journeys.yml
+@@ -859,6 +859,11 @@ jobs:
+         env:
+           PLAYWRIGHT_MODULE: playwright
+         run: node tests/browser/teacherWorkflow/morningAfterJourneys.mjs
++      - name: While a class sits a Test, Home calls nobody late
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++        run: node tests/browser/teacherWorkflow/testInClassJourneys.mjs
+       - name: The Google Classroom page counts its steps in order
+         if: ${{ !cancelled() }}
+         env:
+diff --git a/docs/plans/switch-ledger/notes/test-in-class-tiles.md b/docs/plans/switch-ledger/notes/test-in-class-tiles.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..35b42260e841077dc2bce23fef6c91315aa6110e
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/test-in-class-tiles.md
+@@ -0,0 +1,13 @@
++# Teacher Home while a class sits a Test
++
++Box **a**, a visible change with no switch, for every teacher. The owner's yes to build it: Q456, 24 December 2026. Its merge waits for the owner's own yes.
++
++**What was wrong:** a student in a Test sends Home no live record. So Home showed every student who was testing in red, "Not started", with "Check the device and the sign-in", and counted them under "need a look" or "need you".
++
++**What changes, in both views:** during the Test's own class time, a student Home hears nothing from reads "Not in a lesson": plain, no advice, not counted. One line above says "<Test name> is open. Home cannot see who is testing. Open the Test to see each student." It is the same with a lesson open too.
++
++**What does not:** a raised hand still counts, and a student in a lesson shows their lesson. Where the teacher set no class time, or "always open", or typed times that run over more than one day, and on the Test's other days (Review, Corrections, Retest), Home is as it was. Nothing stored changes and nothing new is read.
++
++**How it knows the time:** `testOpenLine` in `liveAttendance.js`, from the Test's day and the bell schedule Home already has. `tests/platform/testInClassTiles.test.mjs` holds it equal to `functions/shared/testCycleAvailability.mjs`.
++
++Held also by `tests/browser/teacherWorkflow/testInClassJourneys.mjs`.
+diff --git a/docs/plans/switch-ledger/src/components/teacher/LiveClassMonitor.jsx.json b/docs/plans/switch-ledger/src/components/teacher/LiveClassMonitor.jsx.json
+index 829339c931b54967dc9f379d2f69dcd96de55ea1..391df16a2c65ba9bce996aceb41bc45948ae7ab0 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/LiveClassMonitor.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/LiveClassMonitor.jsx.json
+@@ -1,10 +1,15 @@
+ [
++{"key":"0d60e0265ac5e730","at":"+793,3","box":"a","what":"NEEDS THE OWNER'S YES to merge (built on Q456, 24 December): while a class sits a Test in its class time, teacher Home calls nobody late and one line says why, in both views (notes/test-in-class-tiles.md)"},
+ {"key":"111fc4b2da24b982","at":"+1185","box":"a","what":"NEEDS THE OWNER'S YES: the morning after a lesson, with nothing for the class to open, Home shows no earlier day's record and calls nobody late, in both teacher views (notes/morning-after-a-lesson.md)"},
++{"key":"1dc8e27dc7e59337","at":"+296","box":"a","what":"NEEDS THE OWNER'S YES to merge (built on Q456, 24 December): while a class sits a Test in its class time, teacher Home calls nobody late and one line says why, in both views (notes/test-in-class-tiles.md)"},
+ {"key":"366f7f20a767daa4","at":"+966","box":"a","what":"NEEDS THE OWNER'S YES: the morning after a lesson, with nothing for the class to open, Home shows no earlier day's record and calls nobody late, in both teacher views (notes/morning-after-a-lesson.md)"},
+ {"key":"5032d54482619e44","at":"+211,2","box":"a","what":"NEEDS THE OWNER'S YES: the morning after a lesson, with nothing for the class to open, Home shows no earlier day's record and calls nobody late, in both teacher views (notes/morning-after-a-lesson.md)"},
+ {"key":"5e4bd06e669a6a85","at":"+263","box":"a","what":"On a phone the review shows its whole table, and a live tile its whole lesson name (polish walk row 485); waits for the owner's yes; notes/review-on-a-phone.md"},
++{"key":"6418ddd70d4e928a","at":"+40","box":"a","what":"NEEDS THE OWNER'S YES to merge (built on Q456, 24 December): while a class sits a Test in its class time, teacher Home calls nobody late and one line says why, in both views (notes/test-in-class-tiles.md)"},
+ {"key":"8f21e9c6b1796d39","at":"+51","box":"d","what":"The live monitor asks for Spotlight requests only for students whose own row holds the class id, so one student placed by period alone no longer stops a group of eight (SPOTLIGHT-CLASS-GROUP). Tests: liveSpotlight.test.mjs, spotlightClassGroup.test.mjs."},
++{"key":"9db34a0767689684","at":"+25","box":"a","what":"NEEDS THE OWNER'S YES to merge (built on Q456, 24 December): while a class sits a Test in its class time, teacher Home calls nobody late and one line says why, in both views (notes/test-in-class-tiles.md)"},
+ {"key":"b1b2867ba4012653","at":"+969","box":"a","what":"NEEDS THE OWNER'S YES: the morning after a lesson, with nothing for the class to open, Home shows no earlier day's record and calls nobody late, in both teacher views (notes/morning-after-a-lesson.md)"},
++{"key":"b69ee5a39e4e5b8d","at":"+1184,2","box":"a","what":"NEEDS THE OWNER'S YES to merge (built on Q456, 24 December): while a class sits a Test in its class time, teacher Home calls nobody late and one line says why, in both views (notes/test-in-class-tiles.md)"},
+ {"key":"b8ebf6ed746e50a8","at":"+32","box":"a","what":"NEEDS THE OWNER'S YES: the morning after a lesson, with nothing for the class to open, Home shows no earlier day's record and calls nobody late, in both teacher views (notes/morning-after-a-lesson.md)"},
+ {"key":"bace551b06650263","at":"+660","box":"d","what":"The live monitor asks for Spotlight requests only for students whose own row holds the class id, so one student placed by period alone no longer stops a group of eight (SPOTLIGHT-CLASS-GROUP). Tests: liveSpotlight.test.mjs, spotlightClassGroup.test.mjs."},
+ {"key":"d4e99076ac726b34","at":"+791,2","box":"a","what":"NEEDS THE OWNER'S YES: the morning after a lesson, with nothing for the class to open, Home shows no earlier day's record and calls nobody late, in both teacher views (notes/morning-after-a-lesson.md)"},
+diff --git a/docs/plans/switch-ledger/src/components/teacher/next/NewTeacherHome.jsx.json b/docs/plans/switch-ledger/src/components/teacher/next/NewTeacherHome.jsx.json
+index 5cade653a6bc15cd55c67e822aee564518f732db..4863cc56412577c5be8949e3e159779dc80740de 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/next/NewTeacherHome.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/next/NewTeacherHome.jsx.json
+@@ -1,16 +1,20 @@
+ [
+ {"key":"04562f27f8a89c84","at":"+75","box":"a","what":"NEEDS THE OWNER'S YES: the morning after a lesson, with nothing for the class to open, Home shows no earlier day's record and calls nobody late, in both teacher views (notes/morning-after-a-lesson.md)"},
+ {"key":"12a493f0768f0415","at":"+37,4","box":"a","what":"The new teacher view's Home has one row, and the Grading card a count, when late answers wait; needs the owner's yes"},
++{"key":"16a096cbc81e6b4b","at":"+30","box":"a","what":"NEEDS THE OWNER'S YES to merge (built on Q456, 24 December): while a class sits a Test in its class time, teacher Home calls nobody late and one line says why, in both views (notes/test-in-class-tiles.md)"},
+ {"key":"1f52dc29aeba56ee","at":"+100,5","box":"a","what":"In the new view the Live room, alert list and questions panel arrive when first drawn; offline the Live room says it is waiting"},
++{"key":"2217140c3ae213dc","at":"+91,2","box":"a","what":"NEEDS THE OWNER'S YES to merge (built on Q456, 24 December): while a class sits a Test in its class time, teacher Home calls nobody late and one line says why, in both views (notes/test-in-class-tiles.md)"},
+ {"key":"28ef73876f391819","at":"+120,2","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. The classic list of who needs a check, under its line on Home"},
+ {"key":"2dcd4e07c7df5389","at":"+321","box":"a","what":"The new view only: Home before a class, or its bell times, exist"},
+ {"key":"316c2b4c55fc551b","at":"+30,2","box":"a","what":"NEEDS THE OWNER'S YES: the morning after a lesson, with nothing for the class to open, Home shows no earlier day's record and calls nobody late, in both teacher views (notes/morning-after-a-lesson.md)"},
+ {"key":"320606c761935be9","at":"+306,14","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. The classic list of who needs a check, under its line on Home"},
+ {"key":"320b5d7dd8802cb5","at":"+258","box":"d","what":"A fix: \"+ Points\" in the new teacher view (off until a teacher presses \"Try the new teacher view\") names the student instead of \"Name unavailable\". Tests: newViewAwardNames.test.mjs, studentNameJourneys.mjs N5"},
+ {"key":"34ab9b2aefba41ec","at":"+122","box":"a","what":"The new teacher view's Home has one row, and the Grading card a count, when late answers wait; needs the owner's yes"},
++{"key":"3551a67540560592","at":"+306","box":"a","what":"NEEDS THE OWNER'S YES to merge (built on Q456, 24 December): while a class sits a Test in its class time, teacher Home calls nobody late and one line says why, in both views (notes/test-in-class-tiles.md)"},
+ {"key":"3bd69cacb70c11f9","at":"+332","box":"a","what":"The new view only: Home before a class, or its bell times, exist"},
+ {"key":"427885c43ce686d1","at":"+214","box":"a","what":"The new view only: Home before a class, or its bell times, exist"},
+ {"key":"551607a41f8eb59d","at":"+355,2","box":"a","what":"The new teacher view's Home has one row, and the Grading card a count, when late answers wait; needs the owner's yes"},
++{"key":"5ac1d921e5f4505b","at":"+95,2","box":"a","what":"NEEDS THE OWNER'S YES to merge (built on Q456, 24 December): while a class sits a Test in its class time, teacher Home calls nobody late and one line says why, in both views (notes/test-in-class-tiles.md)"},
+ {"key":"5e59b066fd60d10f","at":"+61,3","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. The classic list of who needs a check, under its line on Home; and every class, for the not-on-a-roster row only"},
+ {"key":"6c0900521a343b61","at":"+300","box":"a","what":"NEEDS THE OWNER'S YES. New view only, Home: draws the not-on-a-roster row, and its button"},
+ {"key":"70bbe7a257c3edbe","at":"+96,15","box":"a","what":"The new teacher view's Home has one row, and the Grading card a count, when late answers wait; needs the owner's yes"},
+diff --git a/docs/plans/switch-ledger/src/platform/teacher/liveAttendance.js.json b/docs/plans/switch-ledger/src/platform/teacher/liveAttendance.js.json
+index f656f36842d77a0f4536aa1d0a24628278063e1b..e20ca0658b2b869df95e6334ba8f45ebfc0ce2bb 100644
+--- a/docs/plans/switch-ledger/src/platform/teacher/liveAttendance.js.json
++++ b/docs/plans/switch-ledger/src/platform/teacher/liveAttendance.js.json
+@@ -1,4 +1,7 @@
+ [
++{"key":"3034d070eefa0a36","at":"+164","box":"a","what":"NEEDS THE OWNER'S YES to merge (built on Q456, 24 December): while a class sits a Test in its class time, teacher Home calls nobody late and one line says why, in both views (notes/test-in-class-tiles.md)"},
+ {"key":"5be1b4528339b5ea","at":"+2","box":"a","what":"NEEDS THE OWNER'S YES: the morning after a lesson, with nothing for the class to open, Home shows no earlier day's record and calls nobody late, in both teacher views (notes/morning-after-a-lesson.md)"},
+-{"key":"663b29157aacaca7","at":"+140,33","box":"a","what":"NEEDS THE OWNER'S YES: the morning after a lesson, with nothing for the class to open, Home shows no earlier day's record and calls nobody late, in both teacher views (notes/morning-after-a-lesson.md)"}
++{"key":"663b29157aacaca7","at":"+140,33","box":"a","what":"NEEDS THE OWNER'S YES: the morning after a lesson, with nothing for the class to open, Home shows no earlier day's record and calls nobody late, in both teacher views (notes/morning-after-a-lesson.md)"},
++{"key":"a59361fbe5c67c1e","at":"+173,20","box":"a","what":"NEEDS THE OWNER'S YES to merge (built on Q456, 24 December): while a class sits a Test in its class time, teacher Home calls nobody late and one line says why, in both views (notes/test-in-class-tiles.md)"},
++{"key":"b6d9ad2b261d8dbf","at":"+169","box":"a","what":"NEEDS THE OWNER'S YES to merge (built on Q456, 24 December): while a class sits a Test in its class time, teacher Home calls nobody late and one line says why, in both views (notes/test-in-class-tiles.md)"}
+ ]
+diff --git a/src/components/teacher/LiveClassMonitor.jsx b/src/components/teacher/LiveClassMonitor.jsx
+index de63fbe58dbf46732ff925e78d8995b26a51921e..13d5cca2fbe2fb2e86e166f992f7e33dbb085215 100644
+--- a/src/components/teacher/LiveClassMonitor.jsx
++++ b/src/components/teacher/LiveClassMonitor.jsx
+@@ -22,6 +22,7 @@ import { smallButtonStyle } from './liveMonitorStyles.js';
+ import {
+   assignmentIsForStudent,
+   getDOLState,
++  getPeriodWindow,
+   getWarmupState,
+ } from '../../assignmentLifecycle.js';
+ import { buildWalkthroughMonitor, WALKTHROUGH_STATUS } from '../../platform/teacher/walkthroughMonitor.js';
+@@ -36,6 +37,7 @@ import {
+   buildLiveAttendanceEvent,
+   localAttendanceDateKey,
+   normalizeLiveAttendance,
++  testOpenLine,
+ } from '../../platform/teacher/liveAttendance.js';
+ import { studentsInClass } from '../../../functions/shared/classModel.mjs';
+ import { suggestMovesForClass } from '../../platform/teacher/liveCoaching.js';
+@@ -291,7 +293,7 @@ function StudentTile({
+           )}
+         </>
+       ) : (
+-        <div style={{ fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-text-muted)' }}>No assignment open</div>
++        <div style={{ fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-text-muted)' }}>{row.nothingOpen ? row.headline : 'No assignment open'}</div>
+       )}
+ 
+       {suggestion && (
+@@ -788,8 +790,9 @@ export default function LiveClassMonitor({
+   }), [assignments, activeClassId, activeClassPeriodLabel, eligibilityMinute, gradingPeriodSettings]);
+   const eligibleAssignmentIds = useMemo(() => new Set(eligibleAssignments.map((assignment) => String(assignment.id))), [eligibleAssignments]);
+   const teachableAssignments = eligibleAssignments;
+-  // The class has nothing it can open, so nobody in it is late (liveAttendance.js).
+-  const nothingOpen = Boolean(activeClassId) && eligibleAssignments.length === 0;
++  // The class has nothing it can open, or is sitting a Test, so nobody in it is late (liveAttendance.js).
++  const testLine = testOpenLine(eligibleAssignments, activeClassId, getPeriodWindow(classSchedule, activeClassPeriodLabel, nowValue), nowValue);
++  const nothingOpen = testLine ? 'test' : Boolean(activeClassId) && eligibleAssignments.length === 0;
+ 
+   // Switching class starts the room over: no assignment, question position or
+   // "checked" mark from the previous class may carry into this one. The
+@@ -1178,6 +1181,8 @@ export default function LiveClassMonitor({
+         </span>
+       </div>
+ 
++      {testLine && <p className="tw-notice" style={{ marginBottom: 12 }}>{testLine}</p>}
++
+       {/* One Tab stop, the selected tab; the panel below is what the tabs control. */}
+       <div role="tablist" aria-label="Live monitoring mode" onKeyDown={moveBetweenModes} style={{ display: 'flex', gap: 7, flexWrap: 'wrap', marginBottom: 12 }}>
+         {[
+diff --git a/src/components/teacher/next/NewTeacherHome.jsx b/src/components/teacher/next/NewTeacherHome.jsx
+index bc86a1b0b92068cea6cac383de7ad9f4ee654c67..78e25cb48f246ba0481b28b1bc18be77620910f3 100644
+--- a/src/components/teacher/next/NewTeacherHome.jsx
++++ b/src/components/teacher/next/NewTeacherHome.jsx
+@@ -28,7 +28,7 @@ import { STUDENT_NAME_UNAVAILABLE, formatStudentName } from '../../../platform/s
+ import {
+   ROOM_FILTER, attentionRows, buildHomeDay, buildHomeJobs, buildHomeRoom, buildNeedsYou, classInSession, classesWithoutBells, gradingWaiting, needsYouEmptyLine, roomRowsFor,
+ } from '../../../platform/teacher/nextView/homeModel.js';
+-import { liveToday, startOfDay } from '../../../platform/teacher/liveAttendance.js';
++import { liveToday, startOfDay, testOpenLine } from '../../../platform/teacher/liveAttendance.js';
+ import { walkthroughAssignmentsForClass } from '../../../platform/assignments/assignmentAvailability.js';
+ import { teamsHomeSummary } from '../../../platform/teacher/nextView/teamsHomeModel.js';
+ import { DISTRICT_WORDS } from '../../../platform/teacher/nextView/districtWords.js';
+@@ -92,10 +92,12 @@ export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork
+   // The same list the live room offers; it changes on the minute (a release, a cutoff), not on every tick.
+   const currentClassId = current?.classId || null;
+   const minute = Math.floor(now.getTime() / 60_000);
+-  const nothingOpen = useMemo(
+-    () => Boolean(currentClassId) && walkthroughAssignmentsForClass({ assignments, classId: currentClassId, nowValue: minute * 60_000, gradingPeriodSettings }).length === 0,
++  const openToClass = useMemo(
++    () => (currentClassId ? walkthroughAssignmentsForClass({ assignments, classId: currentClassId, nowValue: minute * 60_000, gradingPeriodSettings }) : []),
+     [assignments, currentClassId, minute, gradingPeriodSettings],
+   );
++  const testLine = testOpenLine(openToClass, currentClassId, current && { start: current.startMs, end: current.endMs }, now.getTime());
++  const nothingOpen = testLine ? 'test' : Boolean(currentClassId) && openToClass.length === 0;
+   const roomModel = useMemo(
+     () => buildHomeRoom({ students: monitored, classes, classEntry: current, supportEvents: studentSupportEvents, nowValue, nothingOpen }),
+     [monitored, classes, current, studentSupportEvents, nowValue, nothingOpen],
+@@ -320,6 +322,7 @@ export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork
+             </button>
+           </div>
+ 
++          {testLine && <p className="tn-empty">{testLine}</p>}
+           {shownRows.length === 0 ? (
+             <p className="tn-empty">
+               {filter === ROOM_FILTER.NEEDS_YOU
+diff --git a/src/platform/teacher/liveAttendance.js b/src/platform/teacher/liveAttendance.js
+index 4773947aff2ec4458cf85bc3d701981c1672ba54..80b77f58ba1c2dfa06971cfedc4ede9e487aa70b 100644
+--- a/src/platform/teacher/liveAttendance.js
++++ b/src/platform/teacher/liveAttendance.js
+@@ -161,12 +161,32 @@ export const startOfDay = (nowValue) => new Date(nowValue).setHours(0, 0, 0, 0);
+ export const liveToday = (live, dayStartMs) => (live && (toMillis(live.updatedAt) ?? dayStartMs) >= dayStartMs ? live : null);
+ 
+ /** `summary` is summarizeLiveClass's answer (livePresence.js); returned as it came unless nothing is open. */
+-export const calmWhenNothingOpen = (summary, nothingOpen) => {
++export const calmWhenNothingOpen = (summary, nothingOpen) => { // true, or 'test' while the class sits one
+   if (!nothingOpen) return summary;
+   const idle = (row) => row.flags.includes(LIVE_FLAGS.NOT_STARTED);
+   const rows = [
+     ...summary.rows.filter((row) => !idle(row)),
+-    ...summary.rows.filter(idle).map((row) => ({ ...row, flags: [], severity: LIVE_SEVERITY.OK, headline: 'No assignment open', nothingOpen: true })),
++    ...summary.rows.filter(idle).map((row) => ({ ...row, flags: [], severity: LIVE_SEVERITY.OK, headline: nothingOpen === 'test' ? 'Not in a lesson' : 'No assignment open', nothingOpen: true })),
+   ];
+   return { ...summary, rows, counts: { ...summary.counts, needsAttention: rows.filter((row) => row.severity === LIVE_SEVERITY.ALERT).length } };
+ };
++
++/*
++ * WHILE THE CLASS SITS A TEST. A student in a Test sends no live record, so Home called every
++ * one of them late. When it is a Test's own class time now, this is the line Home says instead.
++ * `assignments` are those open to the class; `period` is its bell times today ({ start, end }, or
++ * null). Undefined when the teacher set no time, or "always open": Home cannot tell then.
++ *
++ * It says again, in short, what functions/shared/testCycleAvailability.mjs decides (that file
++ * costs both Homes' first load over 1 KB); testInClassTiles.test.mjs holds the two equal. A past
++ * day the teacher counted by hand (`held`) is not read here: it is not now.
++ *
++ * One difference, on purpose: times the teacher typed count only when they open and close on one
++ * day. The server allows 21 days, and every lesson in them would read as if nobody were late.
++ */
++export const testOpenLine = (assignments, classId, period, now) => assignments.filter(({ assessmentPolicy, testAvailability: set }) => (
++  assessmentPolicy?.mode === 'testCycle' && set?.policy !== 'alwaysOpen'
++  && Array.from(set?.classWindows?.[classId] || []).some((day) => (day?.mode === 'custom'
++    ? day.opensAt <= now && now < day.closesAt && localAttendanceDateKey(day.opensAt) === localAttendanceDateKey(day.closesAt)
++    : period && day?.dateKey === localAttendanceDateKey(now) && period.start <= now && now < Math.max(period.end, day.closesAtOverride || 0)))
++)).map(({ title }) => `${title} is open. Home cannot see who is testing. Open the Test to see each student.`)[0];
+diff --git a/tests/browser/teacherWorkflow/testInClassJourneys.mjs b/tests/browser/teacherWorkflow/testInClassJourneys.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..d65c86d19758ac854a909ac869b1d356d878cf39
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/testInClassJourneys.mjs
+@@ -0,0 +1,106 @@
++// HOME WHILE A CLASS SITS A TEST.
++//
++//   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &
++//   node tests/browser/teacherWorkflow/testInClassJourneys.mjs
++//
++//   (TEACHER_HARNESS_ORIGIN, PLAYWRIGHT_MODULE, CHROMIUM_PATH as in journeys.mjs;
++//   SHOTS=<dir> keeps the pictures.)
++//
++// A student in a Test sends Home no live record, so Home called every one of
++// them late: red, "Not started", "Check the device and the sign-in". During the
++// Test's own class time their tiles are plain, and one line says why. A lesson
++// is open too, one student is in it and one has a hand up. With no class time
++// set, or on another day of the Test, Home is as it was.
++//
++// Exit code 1 on any finding.
++import { mkdirSync } from 'node:fs';
++import path from 'node:path';
++import { newSchoolContext } from './schoolClock.mjs';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const PAGE = `${process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188'}/tests/browser/teacherWorkflow/index.html`;
++const SHOTS = process.env.SHOTS || '';
++if (SHOTS) mkdirSync(SHOTS, { recursive: true });
++const launch = { args: ['--no-sandbox'] };
++if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
++else if (!process.env.PLAYWRIGHT_MODULE) launch.executablePath = '/opt/pw-browsers/chromium';
++const browser = await chromium.launch(launch);
++const failures = [];
++const check = (ok, label, detail = '') => {
++  console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${detail && !ok ? `: ${detail}` : ''}`);
++  if (!ok) failures.push(label);
++};
++const flat = (text) => text.replace(/\s+/g, ' ');
++
++// One lesson and one Test are open. Two students are in the lesson, one with a hand up; six send nothing.
++const aTest = ({ availability }) => {
++  const store = window.__mmHarnessStore;
++  const now = Date.now();
++  const iso = (ms) => new Date(ms).toISOString();
++  const DAY = 86_400_000;
++  const lesson = store.get('assignments/a-today');
++  const open = { releaseAt: iso(now - DAY), dueAt: iso(now + DAY), lateDueAt: iso(now + 2 * DAY) };
++  store.set('assignments/a-today', { ...lesson, ...open });
++  const date = new Date(now + (availability.day || 0) * DAY);
++  const pad = (value) => String(value).padStart(2, '0');
++  const window_ = availability.days ? { id: 'c', mode: 'custom', opensAt: now - availability.days * DAY, closesAt: now + availability.days * DAY } : { id: 'd', mode: 'classPeriod', dateKey: `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}` };
++  store.set('assignments/a-test', {
++    ...lesson, ...open, id: 'a-test', title: 'Unit 3 Test', assessmentPolicy: { mode: 'testCycle', passingScore: 70 },
++    testAvailability: availability.set === false ? null : { policy: 'classTime', classWindows: Object.fromEntries(lesson.assignedClassIds.map((id) => [id, [window_]])) },
++  });
++  const keys = JSON.parse(localStorage.getItem('mm-teacher-workflow-harness-db-v1')).map(([key]) => key).filter((key) => key.startsWith('presence/'));
++  keys.forEach((key, index) => store.set(key, index < 2
++    ? { ...store.get(key), startedAt: now - 600_000, lastInteractionAt: now, updatedAt: now, pageVisible: true, helpRequestedAt: index ? null : now }
++    : { ...store.get(key), startedAt: now - DAY - 600_000, lastInteractionAt: now - DAY, updatedAt: now - DAY, helpRequestedAt: null }));
++};
++const LINE = 'Unit 3 Test is open. Home cannot see who is testing. Open the Test to see each student.';
++const CASES = [
++  ['class time', { availability: {} }, true],
++  ['no class time set', { availability: { set: false } }, false],
++  ['open for four days', { availability: { days: 2 } }, false],
++  ['the day after the Test', { availability: { day: -1 } }, false],
++];
++
++for (const [width, height] of [[1366, 768], [390, 844]]) {
++  for (const view of ['usual', 'new']) {
++    for (const [name, setup, calm] of CASES) {
++      const label = `${width > 640 ? 'laptop' : 'phone'}, ${view} view, ${name}`;
++      const context = await newSchoolContext(browser, { viewport: { width, height }, deviceScaleFactor: SHOTS ? 2 : 1 });
++      if (view === 'new') await context.addInitScript(() => localStorage.setItem('mathmaster:newTeacherView:harness-teacher-uid', 'on'));
++      const page = await context.newPage();
++      page.on('pageerror', (error) => failures.push(`${label}: page error ${error.message}`));
++      await page.goto(`${PAGE}?reset=1&presenceBeat=manual&p3StartMin=20`, { waitUntil: 'domcontentloaded', timeout: 180_000 });
++      const room = page.locator(view === 'new' ? '.tn-now__room' : '#home-live-class');
++      await room.waitFor({ timeout: 60_000 });
++      await page.waitForFunction(() => Boolean(window.__mmHarnessStore?.get?.('assignments/a-today')));
++      await page.waitForTimeout(1500);
++      await page.evaluate(aTest, setup);
++      await page.waitForTimeout(1500);
++      const said = flat(await room.innerText());
++      const times = (words) => said.split(words).length - 1;
++      check(times(LINE) === (calm ? 1 : 0), `${label}: ${calm ? 'one line says the Test is open' : 'no line about a Test'}`, said.slice(0, 300));
++      if (view === 'usual') {
++        const looks = Number((said.match(/(\d+) need a look/) || [])[1] || 0);
++        check(looks === (calm ? 1 : 7), `${label}: ${calm ? 'only the raised hand needs a look' : 'as it was, seven need a look'}`, said.slice(0, 200));
++        check(times('Not in a lesson') === (calm ? 6 : 0) && times('Check the device') === (calm ? 0 : 6), `${label}: ${calm ? 'six tiles read "Not in a lesson", once each, with no advice' : 'the six still read as they did'}`, said.slice(0, 900));
++        check(!calm || !/No assignment open|Not started/.test(said), `${label}: ${calm ? 'nothing untrue on a tile' : 'unchanged'}`, said.slice(0, 900));
++      } else {
++        const count = async (words) => Number(await room.locator('.tn-count').filter({ hasText: words }).locator('.tn-count__value').innerText());
++        check(await count('need you') === (calm ? 1 : 7) && await count('not started') === (calm ? 0 : 6), `${label}: ${calm ? '1 needs you, 0 not started' : 'as it was, 7 need you'}`, said.slice(0, 300));
++        await room.locator('.tn-count').filter({ hasText: 'all here' }).click();
++        const all = flat(await room.innerText());
++        check(all.split('Not in a lesson').length - 1 === (calm ? 6 : 0) && all.split(LINE).length - 1 === (calm ? 1 : 0), `${label}: "all here" lists ${calm ? 'the six, under the same line' : 'them as before'}`, all.slice(0, 500));
++      }
++      check(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), `${label}: no sideways scroll`);
++      if (SHOTS && name === 'class time') {
++        await room.scrollIntoViewIfNeeded();
++        await room.evaluate((element) => window.scrollTo(0, element.getBoundingClientRect().top + window.scrollY - 90));
++        await page.screenshot({ path: path.join(SHOTS, `test-${view}-${width}.png`) });
++      }
++      await context.close();
++    }
++  }
++}
++await browser.close();
++if (failures.length) { console.log(`\n${failures.length} finding(s)`); process.exit(1); }
++console.log('\nDuring a Test, Home is calm and says why.');
+diff --git a/tests/platform/pass3BrowserDriversInCi.test.mjs b/tests/platform/pass3BrowserDriversInCi.test.mjs
+index 73673fede933a60c4de9548fcc958484aa65757f..3c4fdbd05db41817b52d9e83ee929bc78023a951 100644
+--- a/tests/platform/pass3BrowserDriversInCi.test.mjs
++++ b/tests/platform/pass3BrowserDriversInCi.test.mjs
+@@ -100,6 +100,8 @@ const DRIVERS = [
+   ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/innerScreenBackJourneys']],
+   // Home called every student late for a lesson that had closed the day before.
+   ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/morningAfterJourneys']],
++  // Home called a class sitting a Test late for a lesson.
++  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/testInClassJourneys']],
+   // A saved scratchpad drawing is there when it is opened again (polish walk row 494).
+   ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['scratchpadKept']],
+   // The calculator's number keys, read where they are on the screen, in every mode.
+diff --git a/tests/platform/testInClassTiles.test.mjs b/tests/platform/testInClassTiles.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..784646e79a07129838952e6b9eac8a56635dc3d7
+--- /dev/null
++++ b/tests/platform/testInClassTiles.test.mjs
+@@ -0,0 +1,131 @@
++// Home while a class sits a Test (src/platform/teacher/liveAttendance.js testOpenLine, calmWhenNothingOpen).
++// A student in a Test sends Home no live record, so Home called every one of them late.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++
++import { getPeriodWindow } from '../../src/assignmentLifecycle.js';
++import { LIVE_SEVERITY, summarizeLiveClass } from '../../src/livePresence.js';
++import { calmWhenNothingOpen, localAttendanceDateKey, testOpenLine } from '../../src/platform/teacher/liveAttendance.js';
++import { ROOM_FILTER, buildHomeRoom, roomRowsFor } from '../../src/platform/teacher/nextView/homeModel.js';
++import { resolveClassWindows, resolveTestWindowStatus } from '../../functions/shared/testCycleAvailability.mjs';
++
++const MINUTE = 60_000;
++const HOUR = 60 * MINUTE;
++const NOW = new Date(2026, 11, 9, 9, 30).getTime();
++const TODAY = localAttendanceDateKey(NOW);
++const PERIOD = { start: NOW - 20 * MINUTE, end: NOW + 30 * MINUTE };
++const testWith = (windows, extra = {}) => ({
++  id: 't1', title: 'Unit 3 Test', assessmentPolicy: { mode: 'testCycle' }, testAvailability: { classWindows: { c3: windows }, ...extra },
++});
++const LINE = 'Unit 3 Test is open. Home cannot see who is testing. Open the Test to see each student.';
++const day = (extra = {}) => ({ id: 'd', mode: 'classPeriod', dateKey: TODAY, ...extra });
++const found = (assignment, period = PERIOD, now = NOW, classId = 'c3') => testOpenLine([{ id: 'lesson' }, assignment], classId, period, now);
++
++test('the Test whose class time is now is found, beside an open lesson too', () => {
++  assert.equal(found(testWith([day()])), LINE);
++  assert.equal(found(testWith([{ mode: 'custom', opensAt: NOW - HOUR, closesAt: NOW + HOUR }]), null), LINE, 'times the teacher typed');
++  assert.equal(found(testWith([day({ closesAtOverride: NOW + 40 * MINUTE })]), PERIOD, NOW + 35 * MINUTE), LINE, 'extra time past the bell');
++});
++
++test('no Test is found outside its class time, or where Home cannot know it', () => {
++  assert.equal(found(testWith([day({ dateKey: '2026-12-08' })])), undefined, 'yesterday\'s Test: Corrections and Retest days');
++  assert.equal(found(testWith([day()]), PERIOD, NOW + 31 * MINUTE), undefined, 'after the bell');
++  assert.equal(found(testWith([day()]), PERIOD, NOW - 21 * MINUTE), undefined, 'before the class begins');
++  assert.equal(found(testWith([day()]), null), undefined, 'the class does not meet');
++  assert.equal(found(testWith([day()]), PERIOD, NOW, 'c4'), undefined, 'another class\'s Test day');
++  assert.equal(found(testWith([])), undefined, 'no time set');
++  const DAY = 24 * HOUR;
++  [[2 * DAY, 2 * DAY], [2 * DAY, HOUR], [HOUR, 2 * DAY]].forEach(([before, after]) => (
++    assert.equal(found(testWith([{ mode: 'custom', opensAt: NOW - before, closesAt: NOW + after }])), undefined, 'typed times over several days: every lesson in them would read calm')));
++  assert.equal(found(testWith([{ mode: 'custom', opensAt: NOW + HOUR, closesAt: NOW + 2 * HOUR }])), undefined, 'typed times later today');
++  assert.equal(found({ id: 't1', assessmentPolicy: { mode: 'testCycle' } }), undefined, 'never touched');
++  assert.equal(found(testWith([day()], { policy: 'alwaysOpen' })), undefined, 'open at any time');
++  assert.equal(found({ ...testWith([day()]), assessmentPolicy: { mode: 'practice' } }), undefined, 'not a Test');
++});
++
++// Periods 1 to 4 on A days and 5 to 8 on B days, 90 minutes each. Friday has no A/B day; Thursday has its own times.
++const bells = (first, times) => ({ periods: Object.fromEntries(times.map(([start, end], at) => [`Period ${first + at}`, { enabled: true, start, end }])) });
++const USUAL = [['08:00', '09:30'], ['09:40', '11:10'], ['12:00', '13:30'], ['13:40', '15:10']];
++const BELLS = {
++  version: 2, weeklyDayTypes: { 1: 'A', 2: 'B', 3: 'A', 4: 'B' }, daySchedules: { A: bells(1, USUAL), B: bells(5, USUAL) },
++  modifiedSchedules: { '2026-12-10': bells(5, [['08:00', '08:40'], ['08:50', '09:30'], ['09:40', '10:20'], ['10:30', '11:10']]) },
++};
++
++test('a damaged saved time is passed over, as the server passes over it', () => {
++  assert.equal(found(testWith([null, undefined, 'x', 7, {}, day()])), LINE);
++  [null, 'Period 3', 7, {}, { 0: day() }, [null]].forEach((windows) => assert.equal(found(testWith(windows)), undefined, JSON.stringify(windows)));
++  assert.equal(testOpenLine([{ ...testWith([]), testAvailability: { classWindows: null } }], 'c3', PERIOD, NOW), undefined);
++});
++
++test('it answers as the server\'s Test timetable does, but for typed times over several days', () => {
++  let seed = 456;
++  const random = () => {
++    seed = (seed + 0x6d2b79f5) | 0;
++    let mixed = Math.imul(seed ^ (seed >>> 15), 1 | seed);
++    mixed = (mixed + Math.imul(mixed ^ (mixed >>> 7), 61 | mixed)) ^ mixed;
++    return ((mixed ^ (mixed >>> 14)) >>> 0) / 4294967296;
++  };
++  const met = { open: 0, byBell: 0, byBellClosed: 0, extended: 0, overDays: 0 };
++  for (let index = 0; index < 20000; index += 1) {
++    const midnight = new Date(2026, 11, 7 + Math.floor(random() * 5)).getTime();
++    const classPeriod = `Period ${1 + Math.floor(random() * 8)}`;
++    const period = getPeriodWindow(BELLS, classPeriod, midnight + 12 * HOUR);
++    // Mostly around the class's own bells, where the answer turns.
++    const now = Math.round(period && random() < 0.7
++      ? period.start.getTime() - HOUR + random() * (period.end - period.start + 2 * HOUR)
++      : midnight + (7 + random() * 9.5) * HOUR);
++    const windows = Array.from({ length: Math.floor(random() * 3) }, (_, at) => {
++      if (random() < 0.3) {
++        const opensAt = Math.round(now + (random() - 0.5) * 2 * HOUR);
++        return { id: `c${at}`, mode: 'custom', opensAt, closesAt: Math.round(opensAt + 1 + random() * (random() < 0.2 ? 60 : 2) * HOUR) };
++      }
++      return {
++        id: `d${at}`, mode: 'classPeriod', dateKey: localAttendanceDateKey(midnight + 12 * HOUR + (random() < 0.7 ? 0 : Math.floor(random() * 3) - 1) * 24 * HOUR),
++        ...(period && random() < 0.3 ? { closesAtOverride: period.end.getTime() + random() * HOUR } : {}),
++        ...(random() < 0.15 ? { at: now - random() * 2 * HOUR } : {}),
++      };
++    });
++    const assignment = testWith(windows, { policy: random() < 0.1 ? 'alwaysOpen' : 'classTime' });
++    const availability = assignment.testAvailability;
++    const overDays = windows.some((window) => window.mode === 'custom' && localAttendanceDateKey(window.opensAt) !== localAttendanceDateKey(window.closesAt));
++    if (overDays) { met.overDays += 1; continue; }
++    const server = resolveTestWindowStatus({
++      availability, now, classWindows: resolveClassWindows({ availability, classId: 'c3', classPeriod, schedule: BELLS }),
++    }).state === 'open';
++    const today = windows.filter((window) => window.mode === 'classPeriod' && window.dateKey === localAttendanceDateKey(now));
++    if (server) met.open += 1;
++    if (period && today.length === 1 && windows.length === 1) {
++      met[server ? 'byBell' : 'byBellClosed'] += 1;
++      if (server && now >= period.end) met.extended += 1;
++    }
++    assert.equal(Boolean(testOpenLine([assignment], 'c3', period, now)), server, JSON.stringify({ now, classPeriod, availability }));
++  }
++  Object.entries(met).forEach(([name, times]) => assert.ok(times > 20, `the cases reach "${name}" (${times})`));
++});
++
++const live = (extra = {}) => ({
++  assignmentId: 'a1', assignmentTitle: 'Lesson 3', activityRole: 'classwork', questionIndex: 0, questionCount: 4, questionStates: 'c...',
++  updatedAt: NOW, lastInteractionAt: NOW, startedAt: NOW, pageVisible: true, ...extra,
++});
++const student = (id, liveStatus = null) => ({ id, firstName: `S${id}`, lastName: 'Test', classId: 'c3', classPeriod: 'Period 3', liveStatus });
++
++test('a student Home sees nothing from reads "Not in a lesson", without alarm; the rest are as they were', () => {
++  const before = summarizeLiveClass([student('1'), student('2', live()), student('3', live({ helpRequestedAt: NOW }))], { nowValue: NOW });
++  const after = calmWhenNothingOpen(before, 'test');
++  const row = (summary, id) => summary.rows.find((entry) => entry.id === id);
++  assert.equal(row(after, '1').headline, 'Not in a lesson');
++  assert.equal(row(after, '1').severity, LIVE_SEVERITY.OK);
++  assert.deepEqual(row(after, '1').flags, []);
++  assert.equal(row(after, '2'), row(before, '2'), 'a student in a lesson');
++  assert.equal(row(after, '3'), row(before, '3'), 'a raised hand');
++  assert.equal(after.counts.needsAttention, 1);
++});
++
++test('the new Home: only the raised hand needs you, and all are listed', () => {
++  const room = buildHomeRoom({
++    students: [student('1'), student('2'), student('3', live({ helpRequestedAt: NOW }))], classes: [{ classId: 'c3', period: 'Period 3' }],
++    classEntry: { classId: 'c3', classPeriod: 'Period 3', startMs: PERIOD.start, endMs: PERIOD.end }, nowValue: NOW, dateKey: TODAY, nothingOpen: 'test',
++  });
++  assert.deepEqual([room.counts.needsYou, room.counts.notStarted, room.counts.total], [1, 0, 3]);
++  assert.equal(roomRowsFor(room, ROOM_FILTER.ALL).filter((entry) => entry.status === 'Not in a lesson').length, 2);
++});

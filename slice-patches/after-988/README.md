@@ -25,7 +25,7 @@ For main after #928, #954, #988, then #955, #960 and #962: tree `7af5218d1f9b945
 
 - Each file was applied to the tree above it and gave its own tree. Ledger 0 at each step. Lint 0 at the top.
 - At the top: 2,342 related (run before rows 663 and 664's second cut) platform tests pass; the walks `morningAfterJourneys` (44), `testInClassJourneys` (72), `standardsPageJourneys` (20) and `walkthroughJourneys` (34) pass.
-- **Full suite: running on row 480's tree** (`4774667f81e5`). It is the run for the standards' wording, rows 236/233 and row 480 together. The others have not had theirs.
+- **Full suite clean on row 480's tree** (`4774667f81e5`: 23,070 tests, 23,068 pass, 0 fail, 2 skipped). It is the run for the standards' wording, rows 236/233 and row 480 together. The others have not had theirs.
 
 ## First load, in bytes as downloaded
 
