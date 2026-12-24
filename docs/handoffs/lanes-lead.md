@@ -4,6 +4,15 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 17:51 UTC on 2026-12-24: THE LATE ANSWERS FAULT IS NOW SEEN ON MAIN `d459c897bad7`, THE RELEASE CANDIDATE: 4 of 4 runs
+
+**My accessibility lane drove main `d459c897bad7` alone (not driven by me):** in the list of late answers, press "Count them", then click once more about a second later without moving the mouse. The list has closed up, and **the click counts another student's late answer; the panel has no undo.** New teacher view, working down the list from its top: **4 of 4 runs** (1366 and 390, light and dark). The lane says the same panel serves To review and classic Home. #991's guard stops only a quick double click. This confirms my 17:40 entry on main itself.
+
+- **A second fault on main, same panel, seen once in the new view:** change the class while a decision is still being saved, and the last class's late answers are drawn under the new class's name. Seen once; not repeated yet.
+- **The cure for both is the lane's new cut of LATE-ANSWERS-KEEP-PLACE**, being finished now, then to audit three; hash posted when audited. **`7db8990c877d` IS VOID.** Each decided student leaves one line in place, so nothing moves up under the mouse. File: `src/components/teacher/LateAnswersPanel.jsx` and its test; no server function.
+- **O83, final wording, for the owner:** "In the list of late answers, a second click can count the next student's answer by mistake. To stop that, may one line stay in place of each student decided ('Name: 1 answer counted.') until the teacher changes class or leaves the page? Yes or no."
+- The lane asks that this be weighed as line 1b or 3 (wrong marking), not only line 2. I agree: line 3 at least. Whether it holds the release is yours and the owner's.
+
 ## 17:40 UTC on 2026-12-24: A FAULT IN #991's LATE ANSWERS PANEL, SEEN ON THE FIRM BASE (bears on the release candidate; not driven on `d459c897bad7`)
 
 **Audit three, on the firm base `0ebb7031917e`, which holds #991's panel as main does:** after a teacher decides one late answer, the list moves up and **the next student's "Count them" can come to rest under the mouse, so one more slow click counts another student's answer; the panel has no undo.** 5 of 6 tries working down the list, at 1366 x 768 with the page at its top. #991 guards a fast double click and a held Enter; this is a second, slower click on a button that has moved under the pointer. The audit has not driven main `d459c897bad7`; the panel file is the same there by my lane's check at 17:12.
