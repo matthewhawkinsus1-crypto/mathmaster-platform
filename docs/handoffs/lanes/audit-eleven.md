@@ -10,6 +10,7 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 
 | Patch | sha256 | Base | Tree | Verdict |
 | --- | --- | --- | --- | --- |
+| LC-LANDING-3-TABLE-UPKEEP on main `df50a21a8c9c`, the lane's full suite | `aeb9eb9de170…` | the clocks file | `632704307531` | **TAKE, with the owner's yes (Q452).** The lane's run: 22,980 tests, 22,978 pass, 0 fail, 2 skipped (sixty-eighth round) |
 | TEST-IN-CLASS-TILES, second cut (screens lane, at `79096d568`; Q456) | `4b5fb5fcc90c7056c8d073fc3a7551af9642a9011b24a6b1d48b5458c8bc31fd` | row 459 second cut, tree `74b56d01578f` | `34149c90d915` (matches) | **TAKE when the lane's full suite is clean, with the owner's yes for +313 bytes on teacher Home** (0 / 0 elsewhere). Both my changes are made and their faults are red. Replaces `50aad9c336c8` (eightieth round) |
 | My Math Path in a teacher's words, recut (teacher view lane, at `a3bb4e3bc`; Q459): for main, and for main after #928 and Home 1 to 5 | `552e5a8cbea84c52114653389f3fefcfa57ea5aa750244a8abca6b9ead435225` and `e397e37edc44e545040ff45f2a0a0458a278da85fe38b7219fc7552f38521bf6` | main `df50a21a8c9c`; tree `2c278f91975a` | `1e9b9ba8ed44` and `04e26cbe067a` (both match) | **TAKE when the lane's full suite is clean.** The four older tests pass unchanged; a student's screens identical on 28 drawings; eight faults red; 0 / 0 / -1 bytes. The merge is the owner's own question. Replaces `11ef951d5f5e` and `d4c843074249` (eightieth round) |
 | Teacher Home patch 6 on main `df50a21a8c9c`, the lane's full suite | `10de4d64…` | patch 5 | `e623c55e1f2b` | **TAKE, with the owner's yes for its bytes.** The lane's run: 24,975 passed, 0 failed, 2 skipped; lint and five browser journeys 0 (eightieth round) |
@@ -5270,6 +5271,13 @@ would hold to it.
 On the owner's question, lessons due while sign-in was off: I would say yes, as the lane does.
 
 **Not checked:** `setStudentAccountStatus` line by line; the demo-people writer; the data map.
+
+### Added to the sixty-eighth round: the lane's full suite on file 3
+
+The Live Challenge lane reports its full suite on tree `632704307531` (LC-LANDING-3-TABLE-UPKEEP,
+`aeb9eb9de170`), the tree I confirmed: 22,980 tests, 22,978 pass, 0 fail, 2 skipped. The lane's run, not mine.
+**TAKE, with the owner's yes (Q452).** This is for main `df50a21a8c9c`; on main after #928, #954 and #988
+the file applies unchanged (tree `dca1466e82c9`), and no full suite has run there.
 
 ## A standing step from 23 December: workflow files must parse and keep their jobs
 
