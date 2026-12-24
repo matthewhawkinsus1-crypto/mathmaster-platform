@@ -1,8 +1,23 @@
 # The test runs package.json starts load the guard
 
-Patch: `slice-patches/package-test-runs-load-the-guard.patch`
-sha256: `7651f564ad93f25afa48f5e0b5d501732a0932aa00048593940ead9c1baba9b9`
-Tree after: `b115914702cb6945602f79da23948afba320af8b`
+**Second cut. Take this one:** `slice-patches/package-test-runs-load-the-guard-2.patch`
+sha256: `12febb49069d5102fb783059dce7134a93a778b2371c5df57d756e2ed874137c`
+Tree after: `fc3fa505b4fd26085598c7beeb7d1f59d28993b4`
+
+The first cut (`…-guard.patch`, sha256 `7651f564ad93…a9b9`, tree b115914702cb)
+differs only in the test file; **package.json is the same in both**, so a run
+of the scripts on the first cut holds for the second. Audit four found that the
+first cut's test saw only test runs that begin with `node`: a new script
+written `CI=1 node --test …`, `npx cross-env … node --test …`,
+`sh -c 'node --test …'` or `tsx --test …` stayed green without the flag. The
+second cut adds one test that looks for `--test` or a `.test.` file anywhere in
+every script and requires `node`, then the flag, at the start of that run. The
+one exception is named: `test:platform`, whose runner loads the guard itself.
+Nine ways of writing an unflagged test script, those four among them: 9 of 9
+red. The new test 8 of 8; 566 of 566 tests that read package.json; lint 0.
+
+The Firebase tool's own metadata request and the #963 browser script without
+the flag are left as they are, by the integrator's word; both are described below.
 
 **Base: not main alone. It stacks.** Main `df50a21a8c9c63e1d60e53d56339f216e6e459f3`
 with these six applied in this order gives tree
