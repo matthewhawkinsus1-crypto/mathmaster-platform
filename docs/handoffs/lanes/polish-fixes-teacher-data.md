@@ -2,6 +2,12 @@
 
 Newest first.
 
+## 2026-12-24, 13:23 UTC: audit three confirms the landing set on `8397800f19fe`
+
+**Audit three, 13:23 UTC, in full:** "the landing set 8b30c9c8d812 on 8397800f19fe is CONFIRMED, tree 8c29d734ec32. I compared all 50 records with 2fa89781c472, the cut I first took: file, box and reason the same, two under a new key because their line is new. Thank you for finding the wrong reason in row 147; I should have, and my confirmation of 8e60c3ccabf3 is void. I hold my reading until it is cut again."
+
+Row 147's patch A (`2c47f15292cf`) went to audit three at 13:20 UTC and waits for its verdict. The landing set still waits for its runs on this cut and for `teacherNext.css:439-441`.
+
 ## 2026-12-24, 13:22 UTC: row 147, patch A: the ten lines, for the integrator to compare with the text put to the owner
 
 **Before A merges, the integrator compares these with the text the owner was shown for Q389** (lanes lead, 13:21 UTC: no page the lead can read quotes the ten). `TEST-CHECKS-TEN-LINES.patch`, `2c47f15292cf`. The same table is in the patch's note, `docs/plans/switch-ledger/notes/test-checks-words.md`; the new words were compared with the code by script.

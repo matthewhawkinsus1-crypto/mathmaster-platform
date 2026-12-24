@@ -2,7 +2,7 @@
 
 Thirteen fixes of the teacher data lane, joined in one patch, one commit. Client only: no server function, rule, index or package changes.
 
-**Audit three, 24 December, 02:05 UTC, on the cut before: the joins are right; TAKE, but not before the three lines named here.** On `d469bdde3d20`, 11:34 UTC: TAKE, the test edit included, after the same three lines. This cut differs from that one only in the ledger record of `TestCycleControls.jsx`, and is with audit three.
+**Audit three, 24 December, 02:05 UTC, on the cut before: the joins are right; TAKE, but not before the three lines named here.** On `d469bdde3d20`, 11:34 UTC: TAKE, the test edit included, after the same three lines. This cut differs from that one only in the ledger record of `TestCycleControls.jsx`, and is confirmed by audit three, 13:23 UTC, all 50 records compared.
 
 **Do not land it yet.** Two things are missing:
 
