@@ -60,48 +60,49 @@ index fa9419549..1e5d6c53d 100644
  ]
 diff --git a/docs/plans/switch-ledger/src/components/student/MyMathPathProgress.jsx.json b/docs/plans/switch-ledger/src/components/student/MyMathPathProgress.jsx.json
 new file mode 100644
-index 000000000..1dcec9f2c
+index 000000000..8552b04b5
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/student/MyMathPathProgress.jsx.json
-@@ -0,0 +1,10 @@
+@@ -0,0 +1,11 @@
 +[
 +{"key":"0b880af49718d2df","at":"+220,2","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: My Progress is about the student"},
 +{"key":"3713c7819711d073","at":"+80","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: My Progress is about the student"},
 +{"key":"4466ef8c674431da","at":"+102","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: My Progress is about the student"},
 +{"key":"49749717da0e2127","at":"+110","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: My Progress is about the student"},
-+{"key":"61d8ba4b27a44581","at":"+104,2","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: My Progress is about the student"},
 +{"key":"8068cb3bf9fcee5e","at":"+231","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: My Progress is about the student"},
 +{"key":"94cd33e09ba2056f","at":"+74","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: My Progress is about the student"},
-+{"key":"a1ff7bb894d869f0","at":"+234","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: My Progress is about the student"}
++{"key":"a1ff7bb894d869f0","at":"+234","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: My Progress is about the student"},
++{"key":"a831ceb8e00b4a74","at":"+4","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: My Progress is about the student"},
++{"key":"af71d9b25725dca6","at":"+105,5","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: My Progress is about the student"}
 +]
 diff --git a/docs/plans/switch-ledger/src/components/student/MyMathPathTopicBrowser.jsx.json b/docs/plans/switch-ledger/src/components/student/MyMathPathTopicBrowser.jsx.json
 new file mode 100644
-index 000000000..c081a96e1
+index 000000000..b118d7595
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/student/MyMathPathTopicBrowser.jsx.json
 @@ -0,0 +1,13 @@
 +[
 +{"key":"100db47ee8e12d62","at":"+89,4","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: all topics speaks about the student; no Start is drawn; reasons are labelled as the student's"},
-+{"key":"1cc5e6fe879c4fb8","at":"+106","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: all topics speaks about the student; no Start is drawn; reasons are labelled as the student's"},
++{"key":"1771ec477102d525","at":"+252","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: all topics speaks about the student; no Start is drawn; reasons are labelled as the student's"},
 +{"key":"27e507142b9b8d57","at":"+133","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: all topics speaks about the student; no Start is drawn; reasons are labelled as the student's"},
 +{"key":"2b5433d3be3c3a7b","at":"+73","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: all topics speaks about the student; no Start is drawn; reasons are labelled as the student's"},
-+{"key":"78f259044cec82c9","at":"+252","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: all topics speaks about the student; no Start is drawn; reasons are labelled as the student's"},
++{"key":"85d391ade709663b","at":"+51","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: all topics speaks about the student; no Start is drawn; reasons are labelled as the student's"},
 +{"key":"a6e5d0d1b97e324b","at":"+42","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: all topics speaks about the student; no Start is drawn; reasons are labelled as the student's"},
-+{"key":"b311464acdb2c5f5","at":"+49,3","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: all topics speaks about the student; no Start is drawn; reasons are labelled as the student's"},
 +{"key":"ba8f7f5eb8a2e7df","at":"+147,2","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: all topics speaks about the student; no Start is drawn; reasons are labelled as the student's"},
 +{"key":"c0e2dad6dc51f19c","at":"+5","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: all topics speaks about the student; no Start is drawn; reasons are labelled as the student's"},
++{"key":"ddd3ce157fe68c33","at":"+49","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: all topics speaks about the student; no Start is drawn; reasons are labelled as the student's"},
 +{"key":"ebe0f6295340a450","at":"+167","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: all topics speaks about the student; no Start is drawn; reasons are labelled as the student's"},
 +{"key":"ef1d7d6f062cdc63","at":"+174","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: all topics speaks about the student; no Start is drawn; reasons are labelled as the student's"}
 +]
 diff --git a/docs/plans/switch-ledger/src/components/student/MyMathPathWheel.jsx.json b/docs/plans/switch-ledger/src/components/student/MyMathPathWheel.jsx.json
 new file mode 100644
-index 000000000..407a3f734
+index 000000000..3b76890ea
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/student/MyMathPathWheel.jsx.json
 @@ -0,0 +1,4 @@
 +[
-+{"key":"daaeb36574ae37f5","at":"+83","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: \"Topics on the wheel\""},
-+{"key":"e71a5ecd76560fa1","at":"+226","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: \"Topics on the wheel\""}
++{"key":"4a77342841ab6728","at":"+226","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: \"Topics on the wheel\""},
++{"key":"daaeb36574ae37f5","at":"+83","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: \"Topics on the wheel\""}
 +]
 diff --git a/docs/plans/switch-ledger/src/components/student/RetentionQuickCheckBanner.jsx.json b/docs/plans/switch-ledger/src/components/student/RetentionQuickCheckBanner.jsx.json
 new file mode 100644
@@ -173,16 +174,17 @@ index 000000000..3e33dfecc
 +]
 diff --git a/docs/plans/switch-ledger/src/components/student/StudentPracticeHistory.jsx.json b/docs/plans/switch-ledger/src/components/student/StudentPracticeHistory.jsx.json
 new file mode 100644
-index 000000000..8129208e6
+index 000000000..dc8ec9b7f
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/student/StudentPracticeHistory.jsx.json
-@@ -0,0 +1,7 @@
+@@ -0,0 +1,8 @@
 +[
 +{"key":"3f4878a37a0b76c7","at":"+203","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: Practice History is about the student"},
 +{"key":"51162f833ef01308","at":"+81","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: Practice History is about the student"},
 +{"key":"806a10c2032aa7af","at":"+117","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: Practice History is about the student"},
-+{"key":"912bc4c29753bca5","at":"+104","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: Practice History is about the student"},
-+{"key":"eb456a03416777f6","at":"+159","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: Practice History is about the student"}
++{"key":"de89bcb565a11e1c","at":"+11","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: Practice History is about the student"},
++{"key":"eb456a03416777f6","at":"+159","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: Practice History is about the student"},
++{"key":"f5a6a93f4a57d631","at":"+148","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: Practice History is about the student"}
 +]
 diff --git a/docs/plans/switch-ledger/src/components/student/StudentReads.jsx.json b/docs/plans/switch-ledger/src/components/student/StudentReads.jsx.json
 new file mode 100644
@@ -239,23 +241,23 @@ index 8fca64740..ad037f879 100644
  ]
 diff --git a/docs/plans/switch-ledger/src/platform/mastery/practiceHistoryPresentation.js.json b/docs/plans/switch-ledger/src/platform/mastery/practiceHistoryPresentation.js.json
 new file mode 100644
-index 000000000..faa03f15f
+index 000000000..f0594716e
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/mastery/practiceHistoryPresentation.js.json
-@@ -0,0 +1,4 @@
+@@ -0,0 +1,3 @@
 +[
-+{"key":"445899b8ecd07d69","at":"+68","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: the note on how many answers are shown is about the student"},
-+{"key":"467b78e81b438dd5","at":"+66","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: the note on how many answers are shown is about the student"}
++{"key":"672b58e82f2133cf","at":"+72,5","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: the note on how many answers are shown is about the student"}
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/mastery/progressPresentation.js.json b/docs/plans/switch-ledger/src/platform/mastery/progressPresentation.js.json
 new file mode 100644
-index 000000000..600d19bf0
+index 000000000..44d0944fd
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/mastery/progressPresentation.js.json
-@@ -0,0 +1,7 @@
+@@ -0,0 +1,8 @@
 +[
 +{"key":"315bde0837fee44c","at":"+75","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: progress over time is about the student"},
 +{"key":"758b42daeca9bac5","at":"+58,3","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: progress over time is about the student"},
++{"key":"9d7bfe277a099833","at":"+129,2","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: progress over time is about the student"},
 +{"key":"c602a22284f8b810","at":"+66,4","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: progress over time is about the student"},
 +{"key":"ca29948adfcb8f77","at":"+97","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: progress over time is about the student"},
 +{"key":"f7f1ca9ce3fabc73","at":"+110","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: progress over time is about the student"}
@@ -410,10 +412,18 @@ index 083e863f4..c35f49c6c 100644
            onStartPractice={(code, options) => { setSelectedTeks(null); onStartSession?.(code, options); }}
          />
 diff --git a/src/components/student/MyMathPathProgress.jsx b/src/components/student/MyMathPathProgress.jsx
-index 55cbaaf0b..0688981b0 100644
+index 55cbaaf0b..5ea21fab8 100644
 --- a/src/components/student/MyMathPathProgress.jsx
 +++ b/src/components/student/MyMathPathProgress.jsx
-@@ -71,13 +71,13 @@ function useLoaded(load) {
+@@ -1,6 +1,7 @@
+ import React, { useEffect, useMemo, useState } from 'react';
+ import {
+   describeGrowthForStudent,
++  describeGrowthForTeacher,
+   describeWeeklyHistoryForStudent,
+ } from '../../platform/mastery/progressPresentation.js';
+ 
+@@ -71,13 +72,13 @@ function useLoaded(load) {
    return [state, () => setAttempt((value) => value + 1)];
  }
  
@@ -429,7 +439,7 @@ index 55cbaaf0b..0688981b0 100644
          <button type="button" onClick={onRetry} style={BUTTON}>Try again</button>
        </div>
      );
-@@ -99,15 +99,15 @@ function GrowthTile({ tile, baselineLabel }) {
+@@ -99,15 +100,18 @@ function GrowthTile({ tile, baselineLabel }) {
    );
  }
  
@@ -438,7 +448,10 @@ index 55cbaaf0b..0688981b0 100644
    const growth = useMemo(
 -    () => (state.status === 'ready' ? describeGrowthForStudent({ history: state.data, now }) : null),
 -    [state, now],
-+    () => (state.status === 'ready' ? describeGrowthForStudent({ history: state.data, now, audience: teacherView ? 'teacher' : 'student' }) : null),
++    () => {
++      if (state.status !== 'ready') return null;
++      return teacherView ? describeGrowthForTeacher({ history: state.data, now }) : describeGrowthForStudent({ history: state.data, now });
++    },
 +    [state, now, teacherView],
    );
    return (
@@ -449,7 +462,7 @@ index 55cbaaf0b..0688981b0 100644
        {growth?.state === 'empty' && <p style={MUTED}>{growth.message}</p>}
        {growth?.tiles && (
          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 170px), 1fr))', gap: 10 }}>
-@@ -217,6 +217,8 @@ export default function MyMathPathProgress({
+@@ -217,6 +221,8 @@ export default function MyMathPathProgress({
    masteryUnavailableMessage = 'Growth over time is not available here.',
    weeklyUnavailableMessage = 'Past weekly goals are not available here.',
    onOpenPath = null,
@@ -458,7 +471,7 @@ index 55cbaaf0b..0688981b0 100644
  }) {
    const [openedAt] = useState(() => (Number.isFinite(Number(now)) && now !== null ? Number(now) : Date.now()));
    const [masteryState, retryMastery] = useLoaded(loadMasteryHistory);
-@@ -226,10 +228,10 @@ export default function MyMathPathProgress({
+@@ -226,10 +232,10 @@ export default function MyMathPathProgress({
      <section style={{ boxSizing: 'border-box', maxWidth: 980, margin: '0 auto', padding: '24px 16px 42px', textAlign: 'left' }}>
        <header style={{ marginBottom: 16 }}>
          <h1 style={{ margin: 0, color: 'var(--mm-text-strong)', fontSize: 'calc(26 * var(--mm-px))' }}>My Progress</h1>
@@ -472,7 +485,7 @@ index 55cbaaf0b..0688981b0 100644
        </div>
      </section>
 diff --git a/src/components/student/MyMathPathTopicBrowser.jsx b/src/components/student/MyMathPathTopicBrowser.jsx
-index 5500db2f7..a2b369548 100644
+index 5500db2f7..92cd1a864 100644
 --- a/src/components/student/MyMathPathTopicBrowser.jsx
 +++ b/src/components/student/MyMathPathTopicBrowser.jsx
 @@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
@@ -495,9 +508,8 @@ index 5500db2f7..a2b369548 100644
    const other = grouping === TOPIC_GROUPING.UNIT
      ? (skill.topicTitle ? `Topic · ${skill.topicTitle}` : null)
      : (skill.unitTitle && !unitInEvidence ? `Class unit · ${skill.unitTitle}` : null);
--  const canStart = skill.launchable && typeof onChooseSkill === 'function';
 +  // Only the student starts practice (Q459).
-+  const canStart = !teacherView && skill.launchable && typeof onChooseSkill === 'function';
+   const canStart = skill.launchable && typeof onChooseSkill === 'function';
 +  const saysWhy = skill.launchable ? skill.evidence.length > 0 || Boolean(skill.reason) : Boolean(skill.whyNot);
    return (
      <li data-topic-skill={skill.skillId} data-path-state={skill.pathState} style={{ listStyle: 'none', padding: '12px 14px', borderTop: '1px solid var(--mm-border-soft)' }}>
@@ -521,15 +533,6 @@ index 5500db2f7..a2b369548 100644
          </div>
          {canStart && (
            <button
-@@ -95,7 +103,7 @@ function TopicSkill({ skill, grouping, onChooseSkill, disabled }) {
-           </button>
-         )}
-       </div>
--      {skill.strengthen && typeof onChooseSkill === 'function' && (
-+      {!teacherView && skill.strengthen && typeof onChooseSkill === 'function' && (
-         // The repair, not the blocked skill: the student cannot work on the
-         // blocked one yet, so the door offered is the one that opens it.
-         <button
 @@ -122,6 +130,7 @@ export function MyMathPathTopicBrowser({
    onChooseSkill = null,
    onBack = null,
@@ -571,12 +574,12 @@ index 5500db2f7..a2b369548 100644
                  <ul id={panelId} style={{ margin: 0, padding: 0 }}>
                    {group.skills.map((skill) => (
 -                    <TopicSkill key={skill.skillId} skill={skill} grouping={browser.grouping} onChooseSkill={onChooseSkill} disabled={disabled} />
-+                    <TopicSkill key={skill.skillId} skill={skill} grouping={browser.grouping} onChooseSkill={onChooseSkill} disabled={disabled} teacherView={teacherView} />
++                    <TopicSkill key={skill.skillId} skill={skill} grouping={browser.grouping} onChooseSkill={teacherView ? null : onChooseSkill} disabled={disabled} teacherView={teacherView} />
                    ))}
                  </ul>
                )}
 diff --git a/src/components/student/MyMathPathWheel.jsx b/src/components/student/MyMathPathWheel.jsx
-index 243ded732..fe9e2a2e2 100644
+index 243ded732..3475aebdf 100644
 --- a/src/components/student/MyMathPathWheel.jsx
 +++ b/src/components/student/MyMathPathWheel.jsx
 @@ -80,6 +80,7 @@ export const MyMathPathWheel = ({
@@ -592,7 +595,7 @@ index 243ded732..fe9e2a2e2 100644
          <section aria-labelledby={`${legendId}-title`} data-wheel-legend style={{ marginTop: 14, textAlign: 'left' }}>
            <h3 id={`${legendId}-title`} style={{ margin: '0 0 8px', fontSize: 'calc(14 * var(--mm-px))', fontWeight: 900, color: 'var(--mm-text-strong)' }}>
 -            Topics on your wheel
-+            Topics on {teacherView ? 'the' : 'your'} wheel
++            {teacherView ? 'Topics on the wheel' : 'Topics on your wheel'}
            </h3>
            <ol style={{ margin: 0, padding: 0, listStyle: 'none', display: 'grid', gap: 6 }}>
              {strandArcs.map((arc) => {
@@ -923,10 +926,18 @@ index 6f695a7f2..dd128eeb4 100644
        />
      </div>
 diff --git a/src/components/student/StudentPracticeHistory.jsx b/src/components/student/StudentPracticeHistory.jsx
-index 448484326..4da816d53 100644
+index 448484326..491f1b6a2 100644
 --- a/src/components/student/StudentPracticeHistory.jsx
 +++ b/src/components/student/StudentPracticeHistory.jsx
-@@ -78,6 +78,7 @@ export const StudentPracticeHistory = ({
+@@ -8,6 +8,7 @@ import {
+   PRACTICE_SOLUTION,
+   describePracticeHistorySolution,
+   practiceHistoryCapNotice,
++  practiceHistoryCapNoticeForTeacher,
+   practiceHistorySolutionSource,
+   studentAttemptLabel,
+   studentSupportNames,
+@@ -78,6 +79,7 @@ export const StudentPracticeHistory = ({
    // ({ sessionId }) => the session's review (getMyPathSessionRecap). Absent —
    // a teacher's read-only view, the simulator — and no solution is offered.
    loadSessionRecap = null,
@@ -934,16 +945,7 @@ index 448484326..4da816d53 100644
  }) => {
    const [teksFilter, setTeksFilter] = useState('all');
    // One review per session, shared by its questions; a failed load is
-@@ -100,7 +101,7 @@ export const StudentPracticeHistory = ({
-     [evidenceEvents, teksFilter],
-   );
-   const accuracy = report.totalEvents ? Math.round((report.correctEvents / report.totalEvents) * 100) : 0;
--  const capNotice = practiceHistoryCapNotice({ loaded: evidenceEvents.length, limit: eventLimit });
-+  const capNotice = practiceHistoryCapNotice({ loaded: evidenceEvents.length, limit: eventLimit, audience: teacherView ? 'teacher' : 'student' });
-   const weeks = useMemo(
-     () => summarizePracticeByWeek(report.timeline, { loadedEvents: evidenceEvents, limit: eventLimit }),
-     [report.timeline, evidenceEvents, eventLimit],
-@@ -113,7 +114,7 @@ export const StudentPracticeHistory = ({
+@@ -113,7 +115,7 @@ export const StudentPracticeHistory = ({
        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: '16px', flexWrap: 'wrap', marginBottom: '20px' }}>
          <div>
            <h1 style={{ margin: 0, color: 'var(--mm-text-strong)', fontSize: 'calc(26 * var(--mm-px))' }}>Practice History</h1>
@@ -952,7 +954,16 @@ index 448484326..4da816d53 100644
          </div>
          <label style={{ fontSize: 'calc(12 * var(--mm-px))', fontWeight: 800, color: 'var(--mm-text)' }}>
            Skill
-@@ -155,7 +156,7 @@ export const StudentPracticeHistory = ({
+@@ -143,7 +145,7 @@ export const StudentPracticeHistory = ({
+ 
+       {capNotice && (
+         <p role="status" style={{ margin: '-10px 0 18px', padding: '10px 12px', borderRadius: '8px', background: 'var(--mm-surface-tint)', color: 'var(--mm-primary-text)', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.5 }}>
+-          {capNotice}
++          {teacherView ? practiceHistoryCapNoticeForTeacher(eventLimit) : capNotice}
+         </p>
+       )}
+ 
+@@ -155,7 +157,7 @@ export const StudentPracticeHistory = ({
                <li key={week.weekKey} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '6px 14px', flexWrap: 'wrap', padding: '10px 14px', border: '1px solid var(--mm-border)', borderRadius: '9px', background: 'var(--mm-surface)' }}>
                  <strong style={{ color: 'var(--mm-text-strong)' }}>{week.label}</strong>
                  <span style={{ color: 'var(--mm-text)', fontSize: 'calc(13 * var(--mm-px))' }}>
@@ -961,7 +972,7 @@ index 448484326..4da816d53 100644
                    {week.partial && <span style={{ ...chipStyle, marginLeft: '8px', background: 'var(--mm-surface-sunken)', color: 'var(--mm-text-muted)' }}>Older answers not shown</span>}
                  </span>
                </li>
-@@ -199,7 +200,7 @@ export const StudentPracticeHistory = ({
+@@ -199,7 +201,7 @@ export const StudentPracticeHistory = ({
                        and what help was on the table — by the names they saw,
                        never a stored support id. */}
                    <div><strong>Tools on screen:</strong> {studentSupportNames(item.supportsPresented).join(', ') || 'None'}</div>
@@ -1060,23 +1071,23 @@ index 9f4acda10..b71acfb64 100644
          {detailTab === 'supports' && <section style={{ padding: 18, border: '1px solid var(--mm-border)', borderRadius: 10 }}><SupportProfileEditor student={selected} teacherEmail={teacherEmail} onSaved={onSupportProfileSaved} /></section>}
  
 diff --git a/src/platform/mastery/practiceHistoryPresentation.js b/src/platform/mastery/practiceHistoryPresentation.js
-index 2982f977f..d91798e75 100644
+index 2982f977f..a5c61eb90 100644
 --- a/src/platform/mastery/practiceHistoryPresentation.js
 +++ b/src/platform/mastery/practiceHistoryPresentation.js
-@@ -63,9 +63,9 @@ export const studentAttemptLabel = (classification = {}) => (
- );
- 
- /** "Showing your 300 most recent answers…" — only when the list is actually capped. */
--export const practiceHistoryCapNotice = ({ loaded = 0, limit = PRACTICE_HISTORY_EVENT_LIMIT } = {}) => (
-+export const practiceHistoryCapNotice = ({ loaded = 0, limit = PRACTICE_HISTORY_EVENT_LIMIT, audience = 'student' } = {}) => (
-   Number(loaded) >= Number(limit)
--    ? `Showing your ${limit} most recent answers. Older answers still count toward your mastery.`
-+    ? `Showing ${audience === 'teacher' ? 'the' : 'your'} ${limit} most recent answers. Older answers still count toward ${audience === 'teacher' ? '' : 'your '}mastery.`
+@@ -69,6 +69,11 @@ export const practiceHistoryCapNotice = ({ loaded = 0, limit = PRACTICE_HISTORY_
      : null
  );
  
++// The same notice to a teacher reading the student's history (Q459).
++export const practiceHistoryCapNoticeForTeacher = (limit = PRACTICE_HISTORY_EVENT_LIMIT) => (
++  `Showing the ${limit} most recent answers. Older answers still count toward mastery.`
++);
++
+ const eventMillis = (value) => {
+   if (value && typeof value.toMillis === 'function') return value.toMillis();
+   if (value instanceof Date) return value.getTime();
 diff --git a/src/platform/mastery/progressPresentation.js b/src/platform/mastery/progressPresentation.js
-index 8ba44ac2e..6213c314a 100644
+index 8ba44ac2e..cfed89c05 100644
 --- a/src/platform/mastery/progressPresentation.js
 +++ b/src/platform/mastery/progressPresentation.js
 @@ -55,20 +55,24 @@ const changeTile = ({ key, label, now, previous, change, unit = '', note = null
@@ -1126,6 +1137,15 @@ index 8ba44ac2e..6213c314a 100644
            : null,
        }),
        changeTile({
+@@ -122,6 +126,8 @@ export const describeGrowthForStudent = ({ history = null, now = Date.now(), wee
+   };
+ };
+ 
++export const describeGrowthForTeacher = (input) => describeGrowthForStudent({ ...input, audience: 'teacher' });
++
+ const weekStatus = (week) => {
+   if (!week.hasGoal) return { key: 'noGoal', label: week.current ? 'Not set yet' : 'No goal' };
+   if (week.hit) return { key: 'hit', label: 'Goal hit' };
 diff --git a/src/platform/path/topicBrowser.js b/src/platform/path/topicBrowser.js
 index ec6b16a25..28b396826 100644
 --- a/src/platform/path/topicBrowser.js
