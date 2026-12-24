@@ -2,6 +2,31 @@
 
 Newest first.
 
+## 2026-12-24, 08:14 UTC: READY: the landing set of screen looks, after the integrator's three style lines
+
+| | |
+| --- | --- |
+| File | `slice-patches/landing-looks/01-SCREEN-LOOKS.patch` |
+| sha256 | `2fa89781c472888bde334e8a9e8f90780c362d7a1891d97a8448012898295962` |
+| Cut on | main `498674247c56`, alone; applies unchanged on main `df50a21a8c9c` (green, the lead's word of 08:12 UTC) |
+| Tree | `a4fffaa0add9` on `498674247c56`; `2f21e062b53d` on `df50a21a8c9c` |
+| Audit | audit three: TAKE, not before the integrator's three lines |
+| Owner's yes | polish 1 to 5 and 7 to 9, and Q347 |
+| Server functions | none |
+| First load, names held still, measured on `498674247c56` | sign-in 0, student Home -13, teacher Home -1,788 bytes |
+| **Not before** | `teacherNext.css:439-441` give way to the classic buttons (the integrator's file; still as they were on `df50a21a`) |
+| Clashes in code | #960 `TestCycleControls.jsx`, #954 `ProctorLiveMonitor.jsx`, #928 `gradebookTabView.jsx`: whichever lands second is cut again |
+
+**What ran.** On `a4fffaa0add9`: the platform suite, 24 of 24 parts, 22,606 passed, 0 failed, 2 skipped; 38 of 38 emulator suites; the plain checks; builds and the first-load budget; 13 browser jobs passed, old rig. On `2f21e062b53d`: ledger 0, `switchLedger.test.mjs` 14 of 14, its own 95 tests; 8 browser jobs, six on the old rig and two on rig `c37cab0f2`. No alarm line in any log.
+
+- **The two reds of the last entry pass:** `private-controls` and `app-urls`, run again on the same tree, one job at a time. Both had been waits that ran out while two jobs shared this machine.
+- **Red here, known and local:** `forced-colours/desktop` and `/phone`, the self-test's `math-fixed-colour` (light); the certification itself passed.
+- **Not run:** the platform and emulator suites on `df50a21a8c9c`. The merges change no file that the set changes. CI on the pull request decides.
+
+**Row 147, the case with something else to fix, seen** on `df50a21a8c9c` with `b89200a11094`, both views, 1366 by 768: the title emptied, the review says "1 thing still to fix.", Save to Library is off, and the heading "Nothing in this list stops publishing" stays true, with a good plan and with the missing family.
+
+**From the lanes lead, 08:12 UTC:** main `df50a21a8c9c` is green, CI run 51521541943, 102 passed, 0 failed, 3 skipped. For a new browser run take rig `ea9fbd901`. This lane's next browser run, row 147's, uses it.
+
 ## 2026-12-24, 07:26 UTC: the set's journeys on `df50a21a8c9c`: 4 of 8 pass, 2 red and run again, 2 under way
 
 Tree `2f21e062b53d`, old rig (`5b720c821`), no REACHED line.
