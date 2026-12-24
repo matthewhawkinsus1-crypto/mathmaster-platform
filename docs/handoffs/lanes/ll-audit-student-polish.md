@@ -4,6 +4,22 @@ The audit lane for the student polish patches. It builds nothing and fixes nothi
 
 ## Verdicts
 
+### Main `498674247c56`, 2026-12-24, 01:30 UTC: what still applies
+
+Main moved by three merges, 245 files. **None of the patches on this page is on main yet.**
+
+- **167 A, second form `2f34fc6f6ddb…`: the same patch, TAKE carries over.** Every added and removed line is that of `2c66b6dc…`; only its place in main's own ledger record differs. A `ec5ec817755a`; with B `185975bf…` `527efcf34b0e`; with Bell Schedule `8c5e8caa…` `193c4b3c4707`. Ledger 0, lint 0, first load 0 / 0 / 0 by content against this main. Bell Schedule was audited by another audit, not by me.
+- **167 L `0c0d30b3…` and C `f93cea25…`,** cut again: line for line the forms I read. Over A: `6bc4b72a2c5d` and `c819665a5c2e`.
+- **No longer apply, and need one new cut each:**
+
+| Patch | Where it clashes |
+| --- | --- |
+| ALL-26-STACKED `65a9933c…` | five new or changed ledger records, and `WeeklyPathGoalPanel.jsx` itself |
+| ROW-212 | three ledger records, and `WeeklyPathGoalPanel.jsx` itself |
+| WORDS-START-AT-THE-LEFT, ROW-23, FOCUS-ON-ONE-BOX, PATH-MENU, 167 B2 | ledger records only |
+
+- **Everything else standing applies with the same file,** the bar patch, the three sheets and FOUR-JOINED among them. FILL-THE-WINDOW and POLISH-33 still need their cuts.
+
 ### Row 408, the app on Safari before 16.4, 2026-12-24, 01:20 UTC
 
 Read at `71266e6b0` on `claude/lane-safari-firefox-walk`, base main `5083a3cd6aac`. Both files, hashes and trees as the lane states: tree `6bd5a373c28e`, then `cdfa6df8b503`. Ledger 0, lint 0.
