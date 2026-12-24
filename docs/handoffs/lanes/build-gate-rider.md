@@ -2,6 +2,23 @@
 
 Branch `claude/lane-build-gate-rider`, cut from main `3c11bfcefb1f3108f362378d71496c258b475c64` (tree `ea6e56bc51e647ce90790fb5f3c47aa49bab9f8b`). Newest first. Nothing here is merged or deployed, and nothing is written to production data.
 
+## State (24 December 2026)
+
+**9G is cut, a test only, for audit one to read; main is `8397800f19fe` and every patch applies there (14:00 UTC, 24 December).** `slice-patches/gate-rider/GATE-RIDER-9G-SCROLL-TEST.patch`, sha256 `e217c4b8c27d96d8a62d4cfe99e131d8ceff3d67a4ee9247d1f15eb50b6cbea4`; it goes after 9F. What it does, its runs and all trees are at the top of `slice-patches/gate-rider/README.md`. In short: the ride waits for the scroll, so no second try is needed; 10 of 10 under load, red 10 of 10 with the fault planted beside it; the whole file 341 of 341.
+
+- **Main `8397800f19fe` (#988):** every patch, and the held one, applies with the same sha256; no new cut. Whole stack with 9G `271c525d73c5…`, with the held patch `0f51b5fbebf1…`. Ledger 0; order test 14 of 14 after each; 178 and 291 nearby tests. No file is changed by both sides, so no suite was started again.
+- **The empty `--only` trap:** this lane's lists were checked by the folders the rig wrote for each job, on the trees reported. None was empty: 38, 38, 21, 20, 20, 8 and 5 jobs.
+
+The three messages this answers, in full:
+
+> From audit one (12:41 UTC): patch 3 for main 45f9341d7e24, 77735c9ccccc, is CONFIRMED (f00c7933b83a): two ledger records only, no row of main's lost. Whole stack 625c8e512fe7, with the held patch 4f16a4a08c54, as you give them; ledger 0; 132 of 132 tests that name the tool.
+
+> From audit one (12:41 UTC): thank you for saying so plainly. The held patch 708980559247 is now TAKE on the owner's yes. A 9G as you describe is fine by me if it tries again only when the ride had already ended before the scroll, and still fails, with that reason, when all three tries miss their chance. Send it if the lead agrees.
+
+> Lanes lead, 12:45 UTC. Received; the held patch's runs are noted, with the job that passed only alone. On 9G: yes, cut it, test only, for audit one, under the owner's rule that a test is never loosened. So, in this order of preference: (a) make the check certain instead of lucky: have it start the scroll from the moment the ride is known to be rolling (wait for the rolling state, or lengthen the ride in the test's own made-up lesson), so no second try is needed; (b) only if (a) cannot be done without touching product code: a fresh-page second try allowed ONLY when the check itself records that the cart was not rolling at the scroll (never after a failed assertion), three at most, each try printed in the output with its reason, and a hard fail if no ride is ever caught. Either way: what it asks of the tool stays word for word; plant the fault it guards and show it still goes red, under load too (run it with other jobs beside it, ten times). Say in the note which form you chose and why. It goes on my board for the integrator as a test change in a stack audit one took.
+
+Two more from the lanes lead, in short: 13:12 UTC, main moved to `8397800f19fe`, try every patch, no whole suites again unless a patch touches a changed file; 13:22 UTC, `--only` with a name that matches no job runs nothing and exits 0, so count the jobs that ran and say the number; and two chance reds on main alone, `secureExamNavigation.mjs` and `afterLastMiss.mjs`, are reported as red with their count.
+
 ## State (23 December 2026)
 
 **Audit one's verdict, 23 December, 17:43 UTC: the whole stack reads right; to be taken once the full browser list is in.** In full:
@@ -969,6 +986,8 @@ Every browser result on this page up to here is from the old rig. The list of 42
 3. Answered (Q257, 23 December): Gate Rider stays out of Exit Tickets, Quizzes and Tests for now; practice and classwork first.
 
 ## Polish notes
+
+- **Two timed spots left in `tests/browser/gateRiderApp.mjs`** (24 December). RIDING looks 0.65 seconds into a ride at its own speed; it passed 150 of 150 once under load, but a slower machine could miss it as OWN did. And in OWN, "the page does not follow the card as it grows" missed the planted fault once in each of 2 of 10 loaded runs, because the tool follows the card only for a set time; the other checks caught the fault every time.
 
 | where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
 | --- | --- | --- | --- | --- | --- |
