@@ -32,7 +32,7 @@ Branch `claude/lane-coordinator-reports-design`, from `main` at `3c11bfcef`. Rep
 | EV-1, EV-1C | **Do not apply**, same place as before. They wait for the one re-cut | not run |
 
 - My platform tests and the order test, with the three in: 40 pass, 0 fail.
-- #928 changes no file of any patch here. It does change how every teacher screen opens: presses are held back until the new screen is there. So both patches' own browser checks run again on `96734c77e0d3`, rig `ea9fbd901`, with the builds and first load. **Under way.**
+- #928 changes no file of any patch here. It does change how every teacher screen opens: presses are held back until the new screen is there. So both patches' own browser checks run again on `96734c77e0d3`, rig `ea9fbd901`, with the builds and first load. **Done:** row 508's check exit 0, CR-1's check exit 0, no alarm; first load with row 508, 0 bytes on all three; switched off, CR-1 and CR-1-VITE change no byte of the site.
 
 ## 24 December 2026, 09:01 UTC: the earlier reds, run on `main` alone
 
