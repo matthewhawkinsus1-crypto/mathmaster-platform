@@ -28,6 +28,24 @@ Raised only; none of these holds a patch unless its row says so.
 | Classic Home, "Live classroom ready" | "Home is using the lightweight live roster so it does not keep every student's historical grade record in memory" | It describes how the page is built | Every teacher on Classic |
 | Lesson review, closed with Escape after Save | The keyboard is left on nothing and starts from the top of the page. Same before and after patch W | The place is lost | A teacher who works by keyboard |
 
+## The polish sets, cut on top of #928: TAKE WITH CHANGES, one word owed in file 2
+
+Folder `slice-patches/after-928/`, on tree `445bad634391` (main `df50a21a8c9c` with #928). These replace the cuts in the next section if #928 lands first.
+
+| File | sha256 | Tree after it | Verdict |
+| --- | --- | --- | --- |
+| `1-THE-TWELVE` | `fe95fb4f24b3` | `fb5f0b723512` | TAKE, once a full run ends clean. Its joins are ledger records only |
+| `2-THE-LATER-SET` | `80bf209bdc59` | `e8e6afb80daa` | TAKE WITH CHANGES, below. The lane reports the owner's yes for file 20 (Q441) |
+| `3-PATH-CLAIMS-NO-RECENT-WORK` | `5b63178266c7` | `cc5045b7f85a` | TAKE; the merge waits for the owner's yes |
+
+**Owed, file 2:** `gradebookTableJourneys.mjs` fails with #928 in, every time. The screen is right. #928 made each student's name a row heading, and the check takes every heading in the table for a column head. Reading only `thead th` mends it; with that change it passes here. CI runs this check, so it would go red.
+
+**The four product joins are right.** I merged the four files myself, word by word. `gradebookTabView.jsx`, the one with long lines changed on both sides, comes out the same as the lane's. The other three differ only where the lane says. #928's edits to the sign-in screen, the gradebook and its assignment bar are word for word its own.
+
+**Ran:** ledger exit 0 on each file; no workflow job lost. On the last tree: lint, build, first load and five plain checks exit 0; 574 changed tests pass; #928's accessibility check passes 24 of 24.
+
+**Still running here:** the sets' changed teacher browser checks on the last tree, to find any other check that #928 breaks. **Not run by me:** the full platform suite on these trees.
+
 ## The polish sets, cut on main `df50a21a8c9c`: TAKE, all three
 
 Folder `slice-patches/main-df50a21a8/` at `f54208782`. They go on in this order.
