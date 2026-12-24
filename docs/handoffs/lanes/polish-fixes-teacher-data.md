@@ -2,6 +2,27 @@
 
 Newest first.
 
+## 2026-12-24, 14:43 UTC: main is `0949942742b6`; every patch applies with the same sha256
+
+Read from the remote: main `0949942742b644b9d49d8a0f545cdcea1683df93` (#990, #991, #992 and #993 on `8397800f19fe`). Whether its CI is green this lane has not been told. No product or test file of these patches is among the 43 changed. **No new cut is needed.** Each alone, ledger 0, order test and own tests pass:
+
+| Patch | sha256 | Tree |
+| --- | --- | --- |
+| Landing set, `01-SCREEN-LOOKS` | `8b30c9c8d812` | `7f4a60067765` |
+| Row 147, A, `TEST-CHECKS-TEN-LINES` | `2c47f15292cf` | `1a97b55f5c17` |
+| STUDENT-ASSIGNMENTS-OPENS | `7812a5ab86c8` | `37db408fc552` |
+| FAILURE-NOTICES-NOT-READ | `092fae713174` | `4f933fe04815` |
+| RESPONSE-HISTORY-TIMES | `991bfbd534cf` | `a9800b40478a` |
+| NOT-ENOUGH-WORK-YET-WORDS | `0cfa2335fc70` | `8b026c4218f8` |
+| CASE-REVIEW-WORDS | `f07ff2f95263` | `1fb09e3d5236` |
+| GRADE-EXPORT-REASON-WORDS | `d1e626d9b1e3` | `23957376e634` |
+| GRADE-EXPORT-OPEN-GRADES-NAMES | `5d2b48a6a66c` | `9cc98c90bb7b` |
+| GRADE-EXPORT-NEEDS-REVIEW-WORDS | `04d7f9cd05b4` | `64a9106826ce` |
+
+The landing set with A on it: `be12725aa0aa`; with the first five on it: `0`. Ledger 0 and their tests pass.
+
+**Runs.** The landing set's 22 browser jobs on `45f9341d7e24`: 8 passed, 0 failed, the ninth under way (14:39 UTC). The runs of both patches that had not started take whatever main is newest when they start, once, and say which.
+
 ## 2026-12-24, 13:40 UTC: audit three takes row 147's ten lines
 
 **Audit three, 13:40 UTC, in full:** "TEST-CHECKS-TEN-LINES 2c47f15292cf is TAKE, tree 74ef37a7cfbe the same as yours. Your four points: the words are my table's to the letter; only Q389 is named as an approval, in the records and the test comment; the note is true of the headings; the test is my earlier reading without the two that belong to patch B. The edited emulator test passes here, 8 of 8. The landing set 8b30c9c8d812 was CONFIRMED at 13:27. The platform suite and browser jobs are yours."
