@@ -10,7 +10,8 @@ today's students see, and the owner said yes to it.
 ## Also in this lane, 23 December
 
 - **Design note, no code:** `docs/plans/2026-12-23-administrator-address-out-of-the-code.md`. Read from `main` 5083a3cd6; nothing in it was run.
-- **Test addresses to example.com: GATED, with the audit.** `slice-patches/administrator-address/` (55 files, tests and two certification scripts only).
+- **The browser uses the server's answer for Administration: GATED, with the audit.** File 1 in `slice-patches/administrator-address/`.
+- **Test addresses to example.com: audited, take.** `slice-patches/administrator-address/` (55 files, tests and two certification scripts only).
 
 ## First, on `main` 4d3a1e29f, before every other slice
 
