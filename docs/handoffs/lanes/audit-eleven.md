@@ -10,6 +10,8 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 
 | Patch | sha256 | Base | Tree | Verdict |
 | --- | --- | --- | --- | --- |
+| QUESTION-BENCH-LESSONS (screens lane) | `d2342c3c29f4fa7e0a5c509ab7c7de688fa842a528f746dbe6e9773f290e8f8f` | landing tree with ROW-405, `312020a39693` | `1787e866c663` (matches) | **TAKE WITH CHANGES** (fifty-sixth round): (1) an assignment marked `secureMode` or `assessmentMode` "secure" is listed, with its questions; (2) a question marked `secure: true` is offered. The platform's own code treats both as secure. Box a: the owner's yes. No full suite yet |
+| EXAM-SKILL-CARDS-FIT (screens lane) | `85d493a9b8ebe8702c96648ebfd3aa09e0a17ed4363c69e0f5841e3edf737045` | ROW-480 then QUESTION-BENCH-LESSONS, `3ed5a8686979` | `78dcacdaf015` (matches) | **TAKE when the lane's full suite is clean, with the owner's yes** (box a). It sits on the patch above, so it lands after that one's changes; both faults red in a browser; first load 0 bytes normalised |
 | ROW-480, third cut: an ACT number is one name (screens lane) | `a542000a2e82b534ca32f6278d082dd5980a6390eb889ecc37e44336da4594b9` | landing tree with ROW-405, `312020a39693`; also main `5083a3cd6aac` giving `db5082594d52` | `6c0a1e1b14d8` (matches) | **TAKE when the lane's full suite on this tree is clean, and with the owner's yes** (box a, visible with no switch: the example words, and "F 502" alone no longer finds AF 502). I could not break the number rule: 987 searches, 0 wrong. First load: 0 bytes once hash names are normalised (fifty-fifth round) |
 | ROW-405 and STANDARDS-TEXT: the lane's whole runs (received 22:37 UTC) | `927103a74336…`; `2a5a1e97e9d6…` | as their rows below | ROW-405 lands as `312020a39693` on #954's mended join | **TAKE, both** (each with the owner's yes as its own row says). The screens lane's runs, not mine: ROW-405 on `94cf1346fc16` 22,697 tests, 22,695 pass, 0 fail, 2 skipped; STANDARDS-TEXT on `466d6e333acb` 22,494 tests, 22,492 pass, 0 fail, 2 skipped, so a whole clean run of that tree now exists. ROW-405's run is on the base before #954's tests-only mend; the tree that lands differs in three test files |
 | 05-I, the way on is whole (question frame lane; polish walk row N72) | `6fe081a065a1d10c1210544136be8de63497b5b1709c57299499b759734b1aef` | places set on main `6cfea1a5890e`, tree `cd1c5df68695` (a withdrawn base); also applies on the current places end `e07de29714c8`, giving `97e3548bc606` | `bc3a42675ff5` (matches) | **TAKE**, to be cut on the base that lands. One CSS rule behind the switch; switched-off build identical, 0 bytes on the first load; fault red in a browser (fifty-fourth round). Full suite is the lane's, on `bc3a42675ff5` |
@@ -3535,6 +3537,106 @@ stays in it while typing; "ASVAB MK" 29 skills, "equations" 40, "A 601" 5, "ACT 
 
 **Not checked:** the full suite (the lane's is running); dark theme; a screen reader's reading of the count line;
 the real app outside the harness page; anything on a touch screen.
+
+## Fifty-sixth round, 24 December: the Question bench's lessons, and the exam skill cards
+
+Screens lane, branch at `e5eb51d06`. Neither has had a full suite: the lane starts them when ROW-480's ends.
+
+### QUESTION-BENCH-LESSONS
+
+sha256 `d2342c3c29f4fa7e0a5c509ab7c7de688fa842a528f746dbe6e9773f290e8f8f`. The Path Simulator's Question bench (a
+teacher's screen, loaded on demand) said "No classroom assignment exists yet" for every lesson that keeps its
+questions in sections. A new file, `src/platform/simulation/benchAssignments.js`, lists them and leaves the Tests
+out. A second fault mended on the way: a typed answer passed an outcome id the simulator does not know, so nothing
+was counted.
+
+| Check | Result |
+| --- | --- |
+| On `312020a39693` | tree `1787e866c663`, as stated |
+| Ledger; lint | exit 0; exit 0. Every record is box a |
+| Workflow (the standing step) | `student-teacher-journeys.yml` parses; 25 jobs to 25, none with fewer steps, 170 steps to 171 |
+| The patch's tests and the CI list test | 44 of 44 |
+| First load against the base | hash names normalised: 135,484 / 696,792 / 808,092 on both, **0 bytes** |
+| The lane's browser journey, CI's fonts (laptop and phone, light and dark) | exit 0, 56 checks |
+
+**A question's place is the place its grade is stored at: yes.** The bench reads the lesson through
+`getStoredAssignmentQuestions`, which is the list grades are indexed by (`getIncludedQuestionIndices` reads the
+same one), it keeps every question in it, taken-out ones too, and it offers the original index. The drop-down
+numbers what it shows 1, 2, 3 but sends the stored index.
+
+**Can a secure Test's question reach the bench? Two ways, by my trying.** I built lessons by hand and asked the new
+file what it lists:
+
+| Shape | The bench |
+| --- | --- |
+| Assignment `secure: true` | not listed |
+| A Test Cycle, by its policy or by the older three signs | not listed |
+| A `test`, `retest` or `corrections` section, any letter case or spacing | its questions not offered |
+| A question whose own role says practice, in a Test section | not offered |
+| A null section or an empty one before a Test section (would the places slip?) | they do not slip |
+| **Assignment `secureMode: 'secure'` or `assessmentMode: 'secure'`, not `secure: true`** | **listed, its question offered** |
+| **A question marked `secure: true` in an ordinary section** | **offered** |
+| An assignment that is not schema 5 but has a Test section and a flat list without roles | offered |
+
+The two in bold are not shapes I made up. `functions/shared/recoveryContentPlan.mjs` (`assignmentHasOwnRetest`)
+counts `secureMode` and `assessmentMode` "secure" as a secure assessment, beside `secure === true`; and
+`functions/shared/ordinaryResponseGrading.mjs` and `serverGrading/gradingSupport.mjs` refuse a question with
+`secure === true` as a "secure-question". The lane's note to me says `secure === true` is left out "on the section
+or the question"; the code reads it on the assignment only. I do not know whether any stored assignment carries
+either mark today. The last row is, as far as I can find, not a shape the app writes; I only record it.
+
+Who is on this screen matters: it is the teacher's Path Simulator, not a student's page, so this is not a way out
+of a secure Test for a student. It is the lane's own rule, "a secure Test is never opened here", not yet kept.
+
+**Changes I ask for:**
+
+1. Leave out an assignment the platform calls secure by `secureMode` or `assessmentMode`, as `assignmentHasOwnRetest`
+   does, with a test that is red without it.
+2. Leave out a question marked `secure: true`, with a test that is red without it.
+
+**Faults put back.**
+
+| Fault | Unit test | Browser journey |
+| --- | --- | --- |
+| Secure assignments let in | red | not run |
+| Test Cycles let in | red | red, 4 findings |
+| A section's role not read | red | **green**, though its header says it checks "a Test section's question in another lesson" |
+| A question's own role not read | red | not run |
+| Taken-out questions offered | red | not run |
+| The typed answer's old outcome id | **green** | red, 4 findings: "Insufficient Evidence from 0 items" |
+
+Each fault is red somewhere, and both files run in CI. Two notes, not changes: the journey's header promises a
+check it does not make, and the outcome id is held by the browser only.
+
+**Student experience kept on flat assignments** (`simulationVisibleAssignments`): read; it is the old filter kept
+for that one view, and the journey's "still opens on My Math Path" passes at all four. I did not try the plain fix
+to see "Nothing assigned yet" for myself.
+
+### EXAM-SKILL-CARDS-FIT
+
+sha256 `85d493a9b8ebe8702c96648ebfd3aa09e0a17ed4363c69e0f5841e3edf737045`. Two one-line product changes: a College
+and Career skill card gets `box-sizing: border-box` (it stuck out of its panel by 17px), and the simulator's exam
+skill search takes the student box's short examples.
+
+| Check | Result |
+| --- | --- |
+| On `3ed5a8686979` (ROW-480, then the patch above; rebuilt by me) | tree `78dcacdaf015`, as stated |
+| Ledger; lint | exit 0; exit 0. Box a |
+| Workflows | none touched by this patch |
+| Its tests | 8 of 8 |
+| First load against ROW-480's tree | hash names normalised: the same three numbers, **0 bytes** |
+| `ccmrPlanHub.mjs`, CI's fonts | exit 0 |
+| The card's `box-sizing` taken out | exit 1: "a match sticks out of its panel by 17px", laptop and phone |
+| The bench journey on this tree | exit 0 |
+| The simulator's old examples put back | exit 1 at 390: "584px in 216px" |
+| Seen by me at 390 | the card is inside its panel |
+
+**TAKE when the lane's full suite on `78dcacdaf015` is clean, with the owner's yes.** It is cut on top of the
+bench patch, so it follows that one's recut.
+
+**Not checked, either patch:** a full suite; the real teacher workspace outside the harness; keyboard alone on the
+bench (the journey clicks; I did not drive it by Tab); whether any stored assignment carries `secureMode`,
+`assessmentMode` or a secure question.
 
 ## A standing step from 23 December: workflow files must parse and keep their jobs
 
