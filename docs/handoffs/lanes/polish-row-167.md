@@ -34,7 +34,7 @@ Both are the same cure, and add no words. By the lead's rule each is still somet
 | the 26, A, B, Bell Schedule | `b7037f41988d` | 0 |
 
 - **The Action Center patch is not in them:** it goes on after the teacher data lane's landing file 04 (group 4), and does not apply without it.
-- **The tree to deliver is `1a4a8507c236`: main `5083a3cd6aac` with A, B and the Bell Schedule, and nothing else** (the lead, 01:14). It can land whatever happens to the student screens lane's nine. **Running on it since 00:52, one after another:** the 38 emulator commands, the full suite with `tests/tools` and the plain checks, the first load, the chip and bell schedule checks, B on a phone in the real app, then the 27 browser jobs. When the nine's own tree comes, I show only that A's second file applies there, with ledger 0, and that its tests pass.
+- **Main has moved since: the tree to deliver is now `193c4b3c4707`,** under "The newest main". What follows was written for `1a4a8507c236`: main `5083a3cd6aac` with A, B and the Bell Schedule, and nothing else (the lead, 01:14). It can land whatever happens to the student screens lane's nine. **Running on it since 00:52, one after another:** the 38 emulator commands, the full suite with `tests/tools` and the plain checks, the first load, the chip and bell schedule checks, B on a phone in the real app, then the 27 browser jobs. When the nine's own tree comes, I show only that A's second file applies there, with ledger 0, and that its tests pass.
 - B's two extras go to the owner in one line; until the answer, B is held for those two.
 
 **None of these four patches needs any of the 26 under it.** They change other lines, and mostly other files. The one shared file is `QuestionEngine.jsx`: only A's ledger record there depends on what went before. **No new cut is needed:**
@@ -113,7 +113,32 @@ The bar patch is not in that file: it is in `MobileViewportContainer.jsx`. Besid
 
 All were applied with `git am` to a fresh checkout and gave these trees. Withdrawn: `a65e7964`, `ab7a3fc6`, `a801cfef`, `153c5979`, `dd0e1cd4` and, for the bell schedule, `bb009332`. Server functions: none. No rules, nothing under `.github/`.
 
-## The newest main, `5083a3cd6aac95c48951c8bc15d2cf4bf755cd4c` (19:27 on 23 December)
+## The newest main, `498674247c56` (tree `74a92766b67d`, 00:53 on 24 December)
+
+Three pull requests came in: #964, #925 and #926. **None of my patches is on main through them.** Main's own CI on it has not finished.
+
+| Patch | Here | Tree | Ledger |
+| --- | --- | --- | --- |
+| **A** | **No longer applies: cut again, once,** `VERDICT-READABLE-IN-DARK-ON-498674247`, sha256 `2f34fc6f6ddb1c684591939fd9780baff4ea1debabbb56f7fe25e8d2ecab73c4`. The old one is `2c66b6dcf519` | `ec5ec817755a` | 0 |
+| B, `VERDICT-IN-SIGHT-ON-A-PHONE` | same sha256 | `b1c2c89833c7` | 0 |
+| `BELL-SCHEDULE-PHONE` | same sha256 | `d44c5b1a893b` | 0 |
+| **A, B and the Bell Schedule: the tree to deliver here** | | **`193c4b3c4707`** | 0 |
+| The bar patch, both cuts | same sha256. Not covered by the yes | alone `07496b197380` | 0 |
+| L | Cut again: `VERDICT-IN-THE-LAST-TRY-LINE-ON-498674247-AFTER-A`, `0c0d30b329964645299c2746d837a73a5fc764692d82243bc16c1f7dd7d76ec8`. Not covered by the yes | on A `6bc4b72a2c5d` | 0 |
+| C | Cut again: `VERDICT-IN-SIGHT-ON-A-LAPTOP-ON-498674247-AFTER-A`, `f93cea2584fc84fe644193ba5ae2b81714e8e713959c017c75d1b780b68c4d9d`. Not covered by the yes | on A `c819665a5c2e` | 0 |
+| A, B, the bar patch and L | | `67683e159ec5` | 0 |
+| B2 | Does not apply, and is not cut again: the owner chose option A | | |
+| `ACTION-CENTER-PHONE-ROWS-AFTER-GROUP-4` | same sha256; waits for landing file 04, as before | | |
+
+**Why, and what the new cuts change:** #925 added six entries to the ledger record `QuestionEngine.jsx.json`, beside the lines A, L and C write. Each new cut is made from main's own record with my entries put in, in key order. **Every changed line of code, test and note is the same as in the old cut,** compared file by file; only that record differs.
+
+**What runs where,** by the lead's rule of 00:55:
+
+- **The emulator suites go on where they began,** on `1a4a8507c236`, main `5083a3cd6aac`. None of the four patches touches a server function, a rule or a script, and main changed nothing under `functions/` in this move.
+- **Everything not yet started runs once here,** on `193c4b3c4707`: the full suite with `tests/tools`, the plain checks, the first load against `498674247c56`, the chip and bell schedule checks, B on a phone, then **28 browser jobs:** the 27 named below and the new `teacher-new-view`, whose `newTeacherViewParityJourneys` names the bell schedule. The other new checks that load a screen of mine, `calculatorKeypadJourneys` among them, are in jobs already on the list, or reach it only through the whole app.
+- **The risk, in one line:** the other browser jobs that open the question screen are not run on this main with these patches; CI on the pull request has the last word.
+
+## The main before it, `5083a3cd6aac95c48951c8bc15d2cf4bf755cd4c` (19:27 on 23 December)
 
 **Every patch still applies, same sha256, the Action Center and bell schedule ones too; none shares a file or a ledger record with what main changed; ledger exits 0 on each and on the whole stack.** On the whole order `switchLedger` and the two platform tests main brought (`feedbackReleaseHold`, `teacherScreenClasses`) pass, 29 of 29. Trees: A `4e4f0d1fda6d`, B `4b5118ce436c`, B2 `4b8e99710f33`, C `11c918cf3666`, the bar patch `759cd86180ef`, L `3c222fc42efb`; A, B, bar, L `6eab46b1dc8d`; **the whole ruled order `494627bb618f`**; bell schedule `616d48c24ed1`, Action Center `2535d0b6333f`.
 

@@ -1,0 +1,497 @@
+From d561dcb6b88110e15489d6f60c942822ab37ccbc Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 13:21:19 +0000
+Subject: [PATCH] The last-try line says how the question ended
+
+After a graph or a table a laptop's page stops at "That was your last try", and
+the verdict is off the top. The line now begins with it.
+
+It waits for the owner's yes.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNbVUnWVwL3FwMPm7U
+---
+ .../notes/verdict-in-the-last-try-line.md     |  29 +++
+ .../switch-ledger/src/QuestionEngine.jsx.json |   4 +
+ .../platform/language/packs/esSupport.js.json |   3 +
+ .../platform/student/lastTryVerdict.js.json   |   3 +
+ src/QuestionEngine.jsx                        |  11 +-
+ src/platform/language/packs/esSupport.js      |   3 +
+ src/platform/student/lastTryVerdict.js        |  19 ++
+ .../teacherWorkflow/closedVerdictInSight.mjs  | 217 ++++++++++++++++++
+ .../closedVerdictInLastTryLine.test.mjs       |  63 +++++
+ tests/platform/readAloudAndTranslate.test.mjs |   2 +
+ 10 files changed, 350 insertions(+), 4 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/verdict-in-the-last-try-line.md
+ create mode 100644 docs/plans/switch-ledger/src/platform/language/packs/esSupport.js.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/student/lastTryVerdict.js.json
+ create mode 100644 src/platform/student/lastTryVerdict.js
+ create mode 100644 tests/browser/teacherWorkflow/closedVerdictInSight.mjs
+ create mode 100644 tests/platform/closedVerdictInLastTryLine.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/verdict-in-the-last-try-line.md b/docs/plans/switch-ledger/notes/verdict-in-the-last-try-line.md
+new file mode 100644
+index 000000000..8b872080c
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/verdict-in-the-last-try-line.md
+@@ -0,0 +1,29 @@
++# The last-try line says how the question ended (lane: polish row 167)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes, by number, to merge.
++
++**What was wrong:** when a graph or a table closed on the last miss, a laptop's page moved down to "That was your last try" and "Incorrect — review below" went off the top. The page did not say how the question ended.
++
++**What changes:** the line the page stops at says it first, in the words the page already uses.
++
++| How it ended | The line says |
++|---|---|
++| wrong on the last try | **Incorrect.** That was your last try (3 in all). The worked solution is below. |
++| wrong on the only try | **Incorrect.** That was your only try. The worked solution is below. |
++| half credit or more | **Almost.** That was your last try (3 in all). The worked solution is below. |
++
++**My Math Path and Recovery practice** have a sentence of their own there, and it stays as it is.
++
++**What does not change:** where the page stops, a miss with tries left, a right answer, and what is graded. Nothing is added when a question closed with nothing graded, where results are held, or when a closed question is opened again.
++
++**A screen reader** hears the word with the line, once. The row above the work is not announced.
++
++**In Spanish** the words are "Incorrecto." and "Casi.", new in the language pack and for the owner to check. No place was found where a student is shown this line translated today.
++
++**A question for the owner:** after a short question the word is on the screen twice, in the row above the work and in this line.
++
++**On a phone** the line is off the top after a graph, so this does not replace `VERDICT-IN-SIGHT-ON-A-PHONE`.
++
++**An alternative:** `VERDICT-IN-SIGHT-ON-A-LAPTOP`. One or the other, never both.
++
++Held by `tests/platform/closedVerdictInLastTryLine.test.mjs`, and by `tests/browser/teacherWorkflow/closedVerdictInSight.mjs --laptop=line` in the real app, which is in no workflow.
+diff --git a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
+index c2cc39fcd..e5d5f947f 100644
+--- a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
++++ b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
+@@ -1,5 +1,7 @@
+ [
+ {"key":"0795f0fe0c927f5f","at":"+208,4","box":"b","what":"Classwork notes: +const LazyClassworkNotes = globalThis.__CLASSWORK_NOTES__ ? lazy(() => import('./platform/notes/ClassworkNotes.jsx')"},
++{"key":"1a9c4df1dc6a8de0","at":"+138","box":"a","what":"The last-try line says how the question ended, for the owner's yes (notes/verdict-in-the-last-try-line.md)"},
++{"key":"32f076887e457e46","at":"+2637","box":"a","what":"The last-try line says how the question ended, for the owner's yes (notes/verdict-in-the-last-try-line.md)"},
+ {"key":"348023e415fc6604","at":"+1698,4","box":"d","what":"Submit and Enter wait for the answer state to settle before they act (submit-grades-what-is-shown)"},
+ {"key":"3c0ec796a29a2c08","at":"+3329,2","box":"a","what":"In a secure Test, \"Notes\" is called \"How to use this tool\", for the owner's yes (notes/test-tool-directions-named.md)"},
+ {"key":"40a13275460e37b4","at":"+1683,13","box":"d","what":"Why a submit waits, and its state (submit-grades-what-is-shown)"},
+@@ -9,8 +11,10 @@
+ {"key":"948c4dada222b89b","at":"+3334","box":"a","what":"In a secure Test, \"Notes\" is called \"How to use this tool\", for the owner's yes (notes/test-tool-directions-named.md)"},
+ {"key":"af8d2698359e05de","at":"+4362","box":"a","what":"In a secure Test, \"Notes\" is called \"How to use this tool\", for the owner's yes (notes/test-tool-directions-named.md)"},
+ {"key":"b22eb6ee5b5b6b38","at":"+3105,2","box":"a","what":"In a secure Test, \"Notes\" is called \"How to use this tool\", for the owner's yes (notes/test-tool-directions-named.md)"},
++{"key":"b2cdc5f147aa69bf","at":"+2631,5","box":"a","what":"The last-try line says how the question ended, for the owner's yes (notes/verdict-in-the-last-try-line.md)"},
+ {"key":"bb039a7c7dc03513","at":"+111,2","box":"a","what":"In a secure Test, \"Notes\" is called \"How to use this tool\", for the owner's yes (notes/test-tool-directions-named.md)"},
+ {"key":"deb73c30dca11db3","at":"+480,3","box":"a","what":"In a secure Test, \"Notes\" is called \"How to use this tool\", for the owner's yes (notes/test-tool-directions-named.md)"},
++{"key":"df8b90751830b77d","at":"+3037,0","box":"a","what":"The last-try line says how the question ended, for the owner's yes (notes/verdict-in-the-last-try-line.md)"},
+ {"key":"ef7301df79ec6cd4","at":"+4074","box":"a","what":"The verdict on a closed question takes its ground from the theme, for the owner's yes (notes/verdict-readable-in-dark.md)"},
+ {"key":"ef973cd8060e255b","at":"+344,2","box":"b","what":"CLASSWORK_NOTES (off as shipped): +  classworkNotes = null,"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/language/packs/esSupport.js.json b/docs/plans/switch-ledger/src/platform/language/packs/esSupport.js.json
+new file mode 100644
+index 000000000..27e533e33
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/language/packs/esSupport.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"215bf032489a7731","at":"+139,3","box":"a","what":"The last-try line says how the question ended, for the owner's yes (notes/verdict-in-the-last-try-line.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/student/lastTryVerdict.js.json b/docs/plans/switch-ledger/src/platform/student/lastTryVerdict.js.json
+new file mode 100644
+index 000000000..2bcba13df
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/student/lastTryVerdict.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"9e60ea5c3289ecbc","at":"+1,19 (added)","box":"a","what":"The last-try line says how the question ended, for the owner's yes (notes/verdict-in-the-last-try-line.md)"}
++]
+diff --git a/src/QuestionEngine.jsx b/src/QuestionEngine.jsx
+index b7bf18bcd..24dbc9fa7 100644
+--- a/src/QuestionEngine.jsx
++++ b/src/QuestionEngine.jsx
+@@ -137,6 +137,7 @@ import QuestionSupplementBoundary from './QuestionSupplementBoundary';
+ import { canonicalResponseSavedAt } from './platform/persistence/canonicalResponseTime.js';
+ import StandardBadge from './components/common/StandardBadge.jsx';
+ import { questionAssessmentFramework } from './platform/student/questionAlignmentInfo.js';
++import { lastTryVerdict } from './platform/student/lastTryVerdict.js';
+ import { normalizeQuestionStandards } from './questionMetadata';
+ import ReferenceInfoCard from './ReferenceInfoCard';
+ import { resolveReferenceInfo } from './referenceInfo';
+@@ -2632,9 +2633,13 @@ function QuestionEngineBody({
+ 
+   // THE ATTEMPT OUTCOME, WORDED ONCE. The box below the question and a
+   // registry tool's result area show exactly the same words. A closed
+-  // question points at a worked solution only when there is one.
++  // question points at a worked solution only when there is one, and says
++  // first how it ended (lastTryVerdict.js), by the rule the row above the
++  // work goes by.
++  const partialPercent = Math.max(Number(record.bestPartialCredit) || 0, Number(feedback?.partialCredit) || 0);
++  const expiredAlmost = isExpired && partialPercent >= 50;
+   const attemptOutcomeText = feedback
+-    ? (feedback.message || (feedback.isCorrect
++    ? (feedback.message || lastTryVerdict({ feedback: isExpired ? feedback : null, almost: expiredAlmost }) + (feedback.isCorrect
+       ? 'Correct! This question is complete.'
+       : isExpired
+         ? closedAttemptText({ maximumAttempts: resolvedMaximumAttempts, reviewAvailable: reviewAvailable && feedbackOpen, allowReplacement: Boolean(resolvedActivityPolicy?.allowReplacement) })
+@@ -3035,8 +3040,6 @@ function QuestionEngineBody({
+   // "40% partial credit so far" says how much, never what for. Where outcome
+   // feedback is open, the latest graded attempt's parts say which.
+   const partialBreakdown = partialCreditBreakdown(record);
+-  const partialPercent = Math.max(Number(record.bestPartialCredit) || 0, Number(feedback?.partialCredit) || 0);
+-  const expiredAlmost = isExpired && partialPercent >= 50;
+   const formulaAnchor = processedQuestion?.formulaAnchor || processedQuestion?.formulaLatex || null;
+   const heldFeedbackMessage = resolvedActivityPolicy?.feedback === 'teacherRelease'
+     ? 'Your answer is saved. You will see whether it is right when your teacher shares the results.'
+diff --git a/src/platform/language/packs/esSupport.js b/src/platform/language/packs/esSupport.js
+index 611b5bc06..de5cec884 100644
+--- a/src/platform/language/packs/esSupport.js
++++ b/src/platform/language/packs/esSupport.js
+@@ -136,6 +136,9 @@ const attemptOutcome = [
+   ['You have {1} try left — your last one.', 'Te queda {1} intento: el último.'],
+   // An assignment with unlimited attempts (submitCost.js UNLIMITED_TRIES_MISS).
+   ['You can try again — tries are unlimited on this question.', 'Puedes intentarlo de nuevo: los intentos son ilimitados en esta pregunta.'],
++  // How the question ended, first (lastTryVerdict.js).
++  ['Incorrect.', 'Incorrecto.'],
++  ['Almost.', 'Casi.'],
+   ['That was your only try.', 'Ese fue tu único intento.'],
+   ['That was your last try ({1} in all).', 'Ese fue tu último intento ({1} en total).'],
+   ['Your answer is locked.', 'Tu respuesta está cerrada.'],
+diff --git a/src/platform/student/lastTryVerdict.js b/src/platform/student/lastTryVerdict.js
+new file mode 100644
+index 000000000..688f018f6
+--- /dev/null
++++ b/src/platform/student/lastTryVerdict.js
+@@ -0,0 +1,19 @@
++/*
++ * THE LAST-TRY LINE SAYS HOW THE QUESTION ENDED.
++ *
++ * "That was your last try (3 in all). The worked solution is below." is where a
++ * laptop's page stops when a question closes, and "Incorrect — review below",
++ * the row above the work, is off the top by then after a graph or a table. So
++ * the line begins with the same word.
++ *
++ * Only for the graded answer that closed the question: one closed with nothing
++ * graded has no verdict to name. Only before the page's own sentence: a host
++ * that sends its own (My Math Path, Recovery practice) has said its piece.
++ *
++ * `almost` is the caller's, the one that words the row above the work, so there
++ * is one rule for "Almost" and not two.
++ */
++export const lastTryVerdict = ({ feedback = null, almost = false } = {}) => {
++  if (feedback?.expired !== true || feedback.isCorrect === true || feedback.blocked || feedback.message) return '';
++  return almost ? 'Almost. ' : 'Incorrect. ';
++};
+diff --git a/tests/browser/teacherWorkflow/closedVerdictInSight.mjs b/tests/browser/teacherWorkflow/closedVerdictInSight.mjs
+new file mode 100644
+index 000000000..9235519e0
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/closedVerdictInSight.mjs
+@@ -0,0 +1,217 @@
++// A QUESTION THAT CLOSES ON A MISS SHOWS ITS VERDICT, IN THE REAL APP.
++//
++//   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &
++//   node tests/browser/teacherWorkflow/closedVerdictInSight.mjs --laptop=line|stop [--phone=stop|strip] [--only=1366x633,table]
++//
++//   (TEACHER_HARNESS_ORIGIN, PLAYWRIGHT_MODULE, CHROMIUM_PATH as in the other journeys.)
++//
++// On the page a student has open, at 1024x768, 1366x768, 1366x633 and 820x1180, each in a fresh school:
++//
++//   choice     a choice with one try, missed
++//   graph      a line drawn on the page, missed three times
++//   work view  the same, drawn and submitted in Work View, which closes itself
++//   table      a table, missed three times
++//
++// When the page has stopped, the verdict is whole, on the screen and under nothing. Where, is the patch that is in
++// the tree, named by --laptop:
++//
++//   line    VERDICT-IN-THE-LAST-TRY-LINE: "Incorrect. That was your last try (3 in all). ..." (or "Almost."), the
++//           same word as the row above the work, said to a screen reader once, and also for a student with the
++//           reduced-clutter support. After Work View closes the page rests at the top, and the row itself is in sight
++//   stop    VERDICT-IN-SIGHT-ON-A-LAPTOP: the row above the work, "Incorrect — review below", is in sight
++//
++// A phone, 390 and 360 wide, after the graph, for a student with every tool on the screen and for one with the
++// reduced-clutter support, is checked for the patch that is in the tree, named by --phone:
++//
++//   stop    VERDICT-IN-SIGHT-ON-A-PHONE (B): both students have the verdict on the screen
++//   strip   VERDICT-IN-THE-STRIP (B2): the first has it in the strip; the second has no strip and no verdict on
++//           the screen, which is that patch's known limit, held here so that it is not taken for a cure
++//
++// A RED THAT COMES AND GOES AT 1366x633 AFTER A TABLE is main's own: the page now and then scrolls while the bottom bar's
++// new height is not published yet (--mm-action-bar-height), rests 36 pixels too low, and the bar covers the line. Seen
++// on main in 4 of 21 runs, on 23 December. It is a real fault of the screen, so it is not waited out here.
++//
++// Exit code 1 if not.
++import { mkdirSync } from 'node:fs';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++import { newSchoolContext } from './schoolClock.mjs';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const ORIGIN = process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188';
++const ARTIFACTS = path.join(path.dirname(fileURLToPath(import.meta.url)), '../artifacts/closedVerdictInSight');
++mkdirSync(ARTIFACTS, { recursive: true });
++const option = (name) => process.argv.find((entry) => entry.startsWith(`--${name}=`))?.split('=')[1] || '';
++const PHONE = option('phone');
++const LAPTOP = option('laptop');
++if (!['line', 'stop'].includes(LAPTOP)) throw new Error('--laptop is line or stop');
++if (PHONE && !['stop', 'strip'].includes(PHONE)) throw new Error('--phone is stop or strip');
++const ONLY = option('only').split(',').filter(Boolean);
++const STUDENT = '910001';
++const QUERY = `as=student&studentId=${STUDENT}&questions=room`;
++// The table the staged question would build, as one question: y = 2x + 4, seven rows, the y column to fill.
++const TABLE = {
++  columns: [{ key: 'x', label: 'x' }, { key: 'y', label: 'y' }],
++  rows: [0, 1, 2, 3, 4, 5, 6].map((x) => ({ x, y: null })),
++  answers: Object.fromEntries([0, 1, 2, 3, 4, 5, 6].map((x) => [`${x}:y`, String(2 * x + 4)])),
++};
++const browser = await chromium.launch({ args: ['--no-sandbox'], ...(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}) });
++const failures = [];
++const check = (ok, label, detail = '') => {
++  console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${detail ? ` — ${detail}` : ''}`);
++  if (!ok) failures.push(label);
++};
++
++const seen = (page, selector) => page.evaluate((wanted) => {
++  const element = document.querySelector(wanted);
++  if (!element) return { there: false, sight: false };
++  const rect = element.getBoundingClientRect();
++  let top = 0;
++  let bottom = window.innerHeight;
++  for (let up = element.parentElement; up && up !== document.documentElement; up = up.parentElement) {
++    if (getComputedStyle(up).overflowY === 'visible') continue;
++    const box = up.getBoundingClientRect();
++    top = Math.max(top, box.top);
++    bottom = Math.min(bottom, box.bottom);
++  }
++  const free = [0.1, 0.5, 0.9].every((across) => {
++    const hit = document.elementFromPoint(rect.left + rect.width * across, rect.top + rect.height / 2);
++    return hit && element.contains(hit);
++  });
++  return { there: true, sight: rect.height > 0 && rect.top >= top - 1 && rect.bottom <= bottom + 1 && free, says: element.textContent.trim(), top: Math.round(rect.top), bottom: Math.round(rect.bottom) };
++}, selector);
++const settled = async (page) => {
++  const at = () => page.evaluate(() => JSON.stringify([window.scrollY, ...[...document.querySelectorAll('.math-tool-workspace')].map((box) => box.scrollTop), document.querySelector('.mathmaster-closed-verdict')?.getBoundingClientRect().top]));
++  for (let last = '', same = 0; same < 3;) { const now = await at(); same = now === last ? same + 1 : 0; last = now; await page.waitForTimeout(300); }
++};
++const button = (page, name) => page.getByRole('button', { name }).filter({ visible: true }).first();
++
++// The plane is aimed at by its own axis numbers, once it has stopped moving.
++const tapPlane = async (page, x, y, touch) => {
++  const aim = () => page.evaluate(([wantX, wantY]) => {
++    const area = (node) => { const box = node.getBoundingClientRect(); return box.width * box.height; };
++    const plane = [...document.querySelectorAll('svg')].filter((node) => node.checkVisibility()).sort((a, b) => area(b) - area(a))[0];
++    plane.scrollIntoView({ block: 'center', behavior: 'instant' });
++    const numbers = [...plane.querySelectorAll('text')].filter((node) => /^[−-]?\d+$/.test(node.textContent.trim()))
++      .map((node) => { const box = node.getBoundingClientRect(); return { value: Number(node.textContent.trim().replace('−', '-')), x: box.left + box.width / 2, y: box.top + box.height / 2 }; });
++    const line = (across) => { const rows = {}; for (const entry of numbers) (rows[Math.round(entry[across] / 14)] ??= []).push(entry); return Object.values(rows).sort((a, b) => b.length - a.length)[0].sort((a, b) => a.value - b.value); };
++    const place = (list, along, value) => list[0][along] + (value - list[0].value) * (list.at(-1)[along] - list[0][along]) / (list.at(-1).value - list[0].value);
++    return [place(line('y'), 'x', wantX), place(line('x'), 'y', wantY)];
++  }, [x, y]);
++  let at = await aim();
++  for (let tries = 0; tries < 12; tries += 1) {
++    await page.waitForTimeout(200);
++    const now = await aim();
++    const still = Math.abs(now[0] - at[0]) + Math.abs(now[1] - at[1]) < 1;
++    at = now;
++    if (still) break;
++  }
++  await (touch ? page.touchscreen.tap(...at) : page.mouse.click(...at));
++  await page.waitForTimeout(500);
++};
++
++const closeOnAMiss = async (page, kind, touch) => {
++  if (kind === 'work view') { await button(page, /Open Work View/).click(); await page.waitForTimeout(900); }
++  for (let miss = 0; miss < 3; miss += 1) {
++    if (kind === 'choice') await page.locator('label, [role=radio], button').filter({ hasText: 'They are equally steep', visible: true }).last().click();
++    else if (kind === 'table') {
++      const cells = page.locator('.mathmaster-question-tool-workspace input:visible');
++      for (let cell = 0, count = await cells.count(); cell < count; cell += 1) await cells.nth(cell).fill(String(90 + miss + cell));
++    } else {
++      if (miss) await button(page, /^Start over/).click();
++      await tapPlane(page, 1, 1, touch);
++      await tapPlane(page, 3, 4 - miss, touch);
++    }
++    await button(page, /^Submit/).click();
++    await page.waitForTimeout(1500);
++    if (await page.locator('.mathmaster-closed-verdict').count()) break;
++  }
++  await page.locator('.mathmaster-closed-verdict').waitFor({ state: 'attached' });
++  await settled(page);
++};
++
++const visit = async ({ width, height, kind, touch = false, reduced = false }, look) => {
++  const label = `${width}x${height}${reduced ? ', reduced clutter' : ''}, ${kind}`;
++  if (ONLY.length && !ONLY.every((word) => label.split(', ').includes(word))) return;
++  const context = await newSchoolContext(browser, { viewport: { width, height }, isMobile: touch, hasTouch: touch, timezoneId: 'America/Chicago' });
++  const page = await context.newPage();
++  page.on('pageerror', (error) => check(false, `${label}: no page error`, error.message.slice(0, 300)));
++  page.setDefaultTimeout(40000);
++  try {
++    // The room lesson's staged question, made a table on its own. The page compiles it as it does the lesson.
++    let kept = kind !== 'table';
++    await page.route('**/teacherWorkflow/textRoomLesson.js*', async (route) => {
++      const response = await route.fetch();
++      const source = await response.text();
++      const only = source.replace(/(studentActions:\s*\[\s*['"]completeTable['"])[^\]]*\]/, `$1], table: ${JSON.stringify(TABLE)}`);
++      if (only !== source) kept = true;
++      await route.fulfill({ response, body: kind === 'table' ? only : source });
++    });
++    await page.goto(`${ORIGIN}/?reset=1&${QUERY}`, { timeout: 120000 });
++    await page.getByText('Log Out').first().waitFor({ timeout: 120000 });
++    if (!kept) throw new Error('the table question was not made');
++    if (reduced) {
++      // Given as the next page opens, before the school reads its records: the open page would write its own back over it.
++      await context.addInitScript(([key, id]) => {
++        const rows = JSON.parse(localStorage.getItem(key) || '[]');
++        const mine = rows.find(([name]) => name === `grades/${id}`);
++        if (!mine) return;
++        mine[1].profile = { inclusionStatus: false, accommodations: ['declutter-ui'], modifications: [], translationLanguage: null };
++        localStorage.setItem(key, JSON.stringify(rows));
++      }, ['mm-teacher-workflow-harness-db-v1', STUDENT]);
++    }
++    await page.goto(`${ORIGIN}/assignments/a-today/classwork/${{ choice: 2, table: 4 }[kind] || 3}?${QUERY}`);
++    await button(page, /^Submit/).waitFor();
++    await page.waitForTimeout(1500);
++    await closeOnAMiss(page, kind, touch);
++    await page.screenshot({ path: path.join(ARTIFACTS, `${label.replace(/[ ,]+/g, '-')}.png`) });
++    await look(page, label);
++  } catch (error) {
++    check(false, `${label}: the question was answered and closed`, error.message.split('\n')[0]);
++  }
++  await context.close();
++};
++
++const jobs = [];
++for (const [width, height] of [[1024, 768], [1366, 768], [1366, 633], [820, 1180]]) {
++  for (const kind of ['choice', 'graph', 'work view', 'table']) {
++    if (LAPTOP === 'stop') {
++      jobs.push(() => visit({ width, height, kind }, async (page, label) => {
++        const verdict = await seen(page, '.mathmaster-closed-verdict');
++        check(verdict.sight && /^(Incorrect|Almost) — review below$/.test(verdict.says), `${label}: the verdict is on the screen`, JSON.stringify(verdict));
++      }));
++      continue;
++    }
++    for (const reduced of kind === 'choice' ? [false] : [false, true]) {
++      jobs.push(() => visit({ width, height, kind, reduced }, async (page, label) => {
++        const row = await seen(page, '.mathmaster-closed-verdict');
++        const line = await seen(page, '[data-attempt-result-focus]');
++        const strip = await seen(page, '.mathmaster-question-attempt-strip');
++        check(strip.there === !reduced, `${label}: ${reduced ? 'the support takes the strip away' : 'the strip is drawn'}`);
++        const tries = kind === 'choice' ? 'That was your only try\\.' : 'That was your last try \\(3 in all\\)\\.';
++        check(new RegExp(`^(Incorrect|Almost)\\. ${tries} The worked solution is below\\.`).test(line.says || ''), `${label}: the line says how it ended`, line.says);
++        check((line.says || '').split('.')[0] === (row.says || '').split(' ')[0], `${label}: in the same word as the row above the work`, `${line.says} / ${row.says}`);
++        check((/^(Incorrect|Almost)\./.test(line.says || '') && line.sight) || (kind === 'work view' && row.sight), `${label}: the verdict is on the screen`, JSON.stringify({ row, line }));
++        const heard = await page.evaluate(() => [...document.querySelectorAll('[role="status"], [role="alert"], [aria-live="polite"], [aria-live="assertive"]')].filter((node) => /\b(Incorrect|Almost)\b/.test(node.textContent)).length);
++        check(heard === 1, `${label}: a screen reader is told once`, String(heard));
++      }));
++    }
++  }
++}
++if (PHONE) {
++  for (const [width, height] of [[390, 844], [360, 740]]) {
++    for (const reduced of [false, true]) {
++      jobs.push(() => visit({ width, height, kind: 'graph', touch: true, reduced }, async (page, label) => {
++        const strip = await seen(page, '.mathmaster-question-attempt-strip');
++        const verdict = await seen(page, PHONE === 'stop' || reduced ? '.mathmaster-closed-verdict' : '[data-strip-verdict]');
++        check(strip.there === !reduced, `${label}: ${reduced ? 'the support takes the strip away' : 'the strip is drawn'}`);
++        if (PHONE === 'strip' && reduced) check(!verdict.sight, `${label}: this patch does not reach this student: no verdict on the screen`, JSON.stringify(verdict));
++        else check(verdict.sight, `${label}: the verdict is on the screen`, JSON.stringify(verdict));
++      }));
++    }
++  }
++} else console.log('     a phone: not checked (--phone=stop or --phone=strip)');
++await Promise.all([0, 1].map(async () => { while (jobs.length) await jobs.shift()(); }));
++await browser.close();
++console.log(failures.length ? `\n${failures.length} FAILED` : '\nall checks passed');
++process.exit(failures.length ? 1 : 0);
+diff --git a/tests/platform/closedVerdictInLastTryLine.test.mjs b/tests/platform/closedVerdictInLastTryLine.test.mjs
+new file mode 100644
+index 000000000..d0bd7a823
+--- /dev/null
++++ b/tests/platform/closedVerdictInLastTryLine.test.mjs
+@@ -0,0 +1,63 @@
++// THE LAST-TRY LINE SAYS HOW THE QUESTION ENDED, AND SAYS NOTHING IT DOES NOT KNOW.
++//
++// The real screens are checked by tests/browser/teacherWorkflow/closedVerdictInSight.mjs --laptop=line.
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { emptyQuestionRecord, recordQuestionAttempt } from '../../src/attemptPolicy.js';
++import { recoveryPracticeOutcomeMessage } from '../../src/platform/recovery/recoveryPracticeCopy.js';
++import { lastTryVerdict } from '../../src/platform/student/lastTryVerdict.js';
++import { closeEngine, loadEngine, renderEngine } from './helpers/actionBarRender.mjs';
++
++before(async () => { await loadEngine(); });
++after(async () => { await closeEngine(); });
++
++const engine = readFileSync(new URL('../../src/QuestionEngine.jsx', import.meta.url), 'utf8');
++// What the page is handed for each answer, by the rule that counts tries.
++const answers = (count, { maximumAttempts = 3, right = false } = {}) => {
++  let record = emptyQuestionRecord();
++  let result = null;
++  for (let index = 0; index < count; index += 1) {
++    ({ record, result } = recordQuestionAttempt({ record, isCorrect: right && index === count - 1, questionDetails: '', parts: [], responseKey: `answer-${index}`, maximumAttempts }));
++  }
++  return result;
++};
++
++test('the miss that closes the question is named, on the last try and on the only one', () => {
++  assert.equal(lastTryVerdict({ feedback: answers(3) }), 'Incorrect. ');
++  assert.equal(lastTryVerdict({ feedback: answers(1, { maximumAttempts: 1 }) }), 'Incorrect. ');
++  assert.equal(lastTryVerdict({ feedback: answers(3), almost: true }), 'Almost. ');
++});
++
++test('with a try left, after a right answer, and before any answer there is no word', () => {
++  assert.equal(lastTryVerdict({ feedback: answers(2) }), '');
++  assert.equal(lastTryVerdict({ feedback: answers(3, { right: true }) }), '');
++  assert.equal(lastTryVerdict({ feedback: { expired: true, isCorrect: true } }), '');
++  assert.equal(lastTryVerdict({ feedback: null, almost: true }), '');
++  assert.equal(lastTryVerdict(), '');
++});
++
++test('closed with nothing graded, or refused: no verdict is made up', () => {
++  // My Math Path, closed by the session with no grade: what its container hands the page.
++  assert.equal(lastTryVerdict({ feedback: { isCorrect: false, status: 'attempted', expired: false, message: '' } }), '');
++  assert.equal(lastTryVerdict({ feedback: { blocked: true, expired: true } }), '');
++});
++
++test('a host with a sentence of its own keeps it: no "Incorrect. Not quite."', () => {
++  assert.equal(lastTryVerdict({ feedback: { isCorrect: false, expired: true, message: recoveryPracticeOutcomeMessage({ isCorrect: false }) } }), '');
++});
++
++test('one rule for "Almost", and in the words the page writes once', () => {
++  // Joined to them only while the question is closed: one opened again by a teacher's extra try says its tries, no verdict.
++  assert.match(engine, /\? \(feedback\.message \|\| lastTryVerdict\(\{ feedback: isExpired \? feedback : null, almost: expiredAlmost \}\) \+ \(feedback\.isCorrect\n/);
++  assert.equal(engine.match(/const expiredAlmost = /g).length, 1);
++  assert.match(engine, /\{expiredAlmost \? 'Almost' : 'Incorrect'\}\{reviewAvailable/, 'the row above the work goes by the same');
++  // The closed card's one live region says those words (attemptFeedbackAnnounced.test.mjs); nothing else calls for the verdict.
++  assert.equal(engine.match(/lastTryVerdict\(/g).length, 1);
++});
++
++test('a closed question opened again: the line is as it was', async () => {
++  const { html } = await renderEngine({ role: 'classwork', record: { status: 'expired', attemptCount: 3, totalAttempts: 3 } });
++  assert.match(html, /This question is closed after 3 tries\./);
++  assert.doesNotMatch(html, /(Incorrect|Almost)\. This question/);
++});
+diff --git a/tests/platform/readAloudAndTranslate.test.mjs b/tests/platform/readAloudAndTranslate.test.mjs
+index 5c65e7e34..0c7999db0 100644
+--- a/tests/platform/readAloudAndTranslate.test.mjs
++++ b/tests/platform/readAloudAndTranslate.test.mjs
+@@ -43,6 +43,7 @@ import { MISCONCEPTION_STUDENT_MESSAGES, POLYNOMIAL_NOT_SIMPLIFIED_MESSAGES } fr
+ import { GENERIC_MISS_MESSAGES } from '../../src/platform/supports/feedback/genericMissChecks.js';
+ import { closedAttemptText } from '../../src/platform/supports/feedback/attemptFeedbackPlan.js';
+ import { missOutcomeText } from '../../src/platform/student/submitCost.js';
++import { lastTryVerdict } from '../../src/platform/student/lastTryVerdict.js';
+ import { normalizeEvidenceDetails } from '../../functions/shared/supportEvidenceModel.mjs';
+ import { PLATFORM_FAMILY_IDS, defaultFamilyVersion, getPlatformQuestionFamily } from '../../functions/shared/questionFamilyRegistry.mjs';
+ import { resolveFamilyPreviewInstance } from '../../functions/shared/questionFamilyInstance.mjs';
+@@ -357,6 +358,7 @@ test('every miss message, generic hint and outcome sentence MathMaster writes is
+     ...[1, 3].flatMap((maximumAttempts) => [false, true].flatMap((reviewAvailable) => [false, true].map((allowReplacement) => (
+       closedAttemptText({ maximumAttempts, reviewAvailable, allowReplacement })
+     )))),
++    ...[false, true].map((almost) => lastTryVerdict({ feedback: { expired: true }, almost }).trim()),
+   ];
+   texts.forEach((text) => {
+     const result = translateWithPack(text, pack);
+-- 
+2.43.0
+
