@@ -10,6 +10,8 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 
 | Patch | sha256 | Base | Tree | Verdict |
 | --- | --- | --- | --- | --- |
+| QUESTION-BENCH-LESSONS, second cut (screens lane) | `4c9d2f359a59…` | after ROW-480 on the queue's new end, `f340908c7f6e` | `9c719b949727` (matches) | **TAKE when the lane's full suite is clean, with the owner's yes** (box a). Both changes made, each red when put back; first load 0 bytes normalised (fifty-eighth round) |
+| The screens lane's stack on the queue's new end `54a731990e62`: STANDARDS-TEXT `1108b6243836`, ROW-236-233 `0d8f43f95c9d`, ROW-480 `fd9525660d34`, the bench, EXAM-SKILL-CARDS-FIT `10ac62698862`, YOUR-SCHOOL `7672068470b2` | as named | each on the one before | `b0d41ace64f6`, `caf037a06414`, `f340908c7f6e`, `9c719b949727`, `a198ffbee4db`, `b20baa52c81a` (all match) | Trees confirmed, ledger 0 at each step, workflows parse. ROW-480, the cards and Your school are line for line the cuts I read, so their verdicts stand: **Your school is still TAKE WITH CHANGES**, its two changes not yet made |
 | YOUR-SCHOOL-FIRST-SLICE (screens lane; behind a switch that is off) | `769c21a5595b2d4164c821288bcdaae16c03be042f240030d09fe2e0c355ae4c` | the lane's queue's end, then the standards text and rows 236/233: `fd13f58afc3c` (built on #954's join before its newest head) | `64617795e8ee` (matches) | **TAKE WITH CHANGES** (fifty-seventh round): (1) Enter on "Open Accounts & sign-in" drops keyboard focus to the top of the page; (2) the walk's "a teacher who is not the administrator cannot open it" stays green with every client gate opened. Switched off: byte for byte the base's build, 799 files, 0 bytes. No full suite yet |
 | STANDARDS-TEXT and ROW-236-233, recut on the queue's end (screens lane) | `1108b6243836…`; `0d8f43f95c9d…` | queue's end `b8d6dda1ff3d` | `cf43249ecd42`, then `fd13f58afc3c` (both match) | **Records only, confirmed**: against the cuts I passed (`2a5a1e97e9d6`, `767c84e11f3f`) every code and test line is the same; the records and notes now carry the owner's yes (Q339, Q342, as written there; not seen by me). My verdicts stand |
 | QUESTION-BENCH-LESSONS (screens lane) | `d2342c3c29f4fa7e0a5c509ab7c7de688fa842a528f746dbe6e9773f290e8f8f` | landing tree with ROW-405, `312020a39693` | `1787e866c663` (matches) | **TAKE WITH CHANGES** (fifty-sixth round): (1) an assignment marked `secureMode` or `assessmentMode` "secure" is listed, with its questions; (2) a question marked `secure: true` is offered. The platform's own code treats both as secure. Box a: the owner's yes. No full suite yet |
@@ -3771,6 +3773,62 @@ the same road, and I expect the two that leave Administration do the same, but d
 **Not checked:** a full suite (none has run on this cut); the page against the real server or real rules; dark
 theme by my own eye (the walk covers it); a screen reader; the design document against the page; the base is two
 test files behind #954's newest head, and I did not apply the patch on the newer one.
+
+## Fifty-eighth round, 24 December: the screens lane's stack recut on the queue's new end
+
+Lane branch at `1d4b406eb`. Main is now `498674247` (#964, #925 and #926 merged; its tree is `74a92766b67d`, the
+tree I built for that on 23 December). The queue's end, rebuilt by me on #954's newest head: `54a731990e62`, as the
+lane states. Then, each on the one before:
+
+| Patch | sha256 starts | Tree | Ledger | Against the cut I read |
+| --- | --- | --- | --- | --- |
+| STANDARDS-TEXT | `1108b6243836` | `b0d41ace64f6` | 0 | same file as the fifty-seventh round |
+| ROW-236-233 | `0d8f43f95c9d` | `caf037a06414` | 0 | same file |
+| ROW-480 | `fd9525660d34` | `f340908c7f6e` | 0 | every line outside the records the same as `a542000a2e82` |
+| QUESTION-BENCH-LESSONS | `4c9d2f359a59` | `9c719b949727` | 0 | changed: read below |
+| EXAM-SKILL-CARDS-FIT | `10ac62698862` | `a198ffbee4db` | 0 | every line outside the records the same as `85d493a9b8eb` |
+| YOUR-SCHOOL-FIRST-SLICE | `7672068470b2` | `b20baa52c81a` | 0 | every line outside the records the same as `769c21a5595b` |
+
+Every tree is the one the lane states. Workflows over the whole stack: both changed files parse; no job lost, none
+with fewer steps; 105 steps to 106 and 170 to 173.
+
+(My first try gave other trees: I had left the standards and rows 236/233 cuts out of the order. With them in,
+all six match.)
+
+### QUESTION-BENCH-LESSONS, second cut
+
+Both changes I asked for are made.
+
+| My shape from the fifty-sixth round | The bench now |
+| --- | --- |
+| Assignment `secureMode: 'secure'`, any letter case or spacing | not listed |
+| Assignment `assessmentMode: 'secure'` | not listed |
+| The same marks on an older flat assignment | not listed |
+| A question marked `secure: true` among others | not offered; the others keep their places |
+| A lesson whose only question is marked secure | not listed |
+
+The rule is written out in the bench's file, not imported, and a test holds it equal to the server's
+`assignmentHasOwnRetest`. One shape both call not secure: `secureMode: 'open'` with `assessmentMode: 'secure'`,
+because each reads the first mark that is set. That is the server's rule, not this patch's.
+
+| Check | Result |
+| --- | --- |
+| Its tests | 5 of 5 |
+| The two modes not read | red |
+| `assessmentMode` alone not read | red |
+| A secure question offered | red |
+| `secure: true` not read | red, 2 |
+| The browser walk, CI's fonts | exit 0, 56 checks on this cut |
+| The walk with a section's role not read (green last time) | **red now**, 8 findings: "the Test section's question is not" |
+| First load against ROW-480's tree | as built +5, -7, +12; hash names normalised 135,481 / 689,550 / 800,903 on both: **0 bytes** |
+
+The lane's "72 and 161 bytes" is what importing the server's function would have cost; it did not import it.
+
+**TAKE when the lane's full suite on `9c719b949727` is clean, with the owner's yes.**
+
+**Not checked this round:** any full suite (none has run on these six cuts); the browser checks of ROW-480, the
+cards and Your school on the new base (same code as I drove before); Your school's two changes, which are not in
+this cut.
 
 ## A standing step from 23 December: workflow files must parse and keep their jobs
 
