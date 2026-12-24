@@ -2,6 +2,21 @@
 
 Newest first. Branch `claude/lane-recovery-turn-in-build`. Each entry names its own base.
 
+## 2026-12-24, 01:16 UTC: audit one's TAKE on cut 6 alone, with two conditions; cut 1 is ready on top of it
+
+**Cut 6 alone, `62f8c791…`: TAKE once its browser jobs are in and the owner has answered on the Warm-Up's 85%.** No changes asked. The audit's own breaks went red (always shown, fixed at 90, off the finishing page), and 3,814 tests naming Recovery pass. Its page: `claude/lane-rostering-designs` `dca9e216e`, `docs/handoffs/lanes/audit-one.md`.
+
+**Only if cut 6 lands first,** the pull request with cut 1, 1C and 1D takes this file in place of `99496769…`:
+
+| File | sha256 | On | Tree | Checks |
+|---|---|---|---|---|
+| `slice-patches/held/ONE-PULL-REQUEST-cut-1-with-1C-and-1D-ON-TOP-OF-CUT-6-ALONE.patch` | `3e77011d20641b8dec4b6fcfbb6162f487eaf1409b6e803df1c0a3b71939c625` | main `498674247c56` + cut 6 alone (`71e24956ef3e`) | `e336f6819c84b6499750bf6b0cc9ac9522f13d30` | ledger 0; Recovery tests and `switchLedger` 685 of 685 |
+
+- The code merged by itself. Two ledger records were joined: cut 6's rows and cut 1's, all kept, in key order. **Not read by an audit yet.**
+- There is no form of cut 1 by itself here: it must not land without 1D, and the joined file holds all three.
+- On top of it, 2, 3, 4, 5, 7, 8, 8B, 9, 10 and the test-only patch apply unchanged. **Cut 11 does not:** its test sits beside cut 6's old test in `sectionRecoveryTurnIn.test.mjs`. It needs one re-cut then, and still waits for the owner's yes.
+- A mistake of mine: a helper in a script had the name of a system command and called itself. It was stopped after ten minutes; it left one empty file, removed, and changed no patch.
+
 ## 2026-12-24, 01:06 UTC: main is now `498674247c56`: cut 3 is re-cut, for one ledger record; everything else applies unchanged
 
 `498674247c569b94e9da6727ccc016f237c7aba6` (#964, #925, #926). Its own CI has not finished, says the lead. **None of my patches is on main.**
