@@ -1,4 +1,4 @@
-# The solver chain on main `5083a3cd6aac` (23 December 2026): THE CHAIN TO USE
+# The solver chain on main `5083a3cd6aac` (23 December 2026): SUPERSEDED by `../restack-49867424/`
 
 Main took #949, #951 and #901 since `c31cb695c453`. Twelve of the thirteen and the alternative records are the same files as in `../restack-c31cb695/`. **One is cut again: 4, the teacher's setting**, sha256 `176029d02aabd245bd137378a3b086d1e504af4268b16f906af71135535cb1c3` (it replaces `a95cf48761d7`). Audit three CONFIRMED it on this main, 23 December, 20:06 UTC.
 
