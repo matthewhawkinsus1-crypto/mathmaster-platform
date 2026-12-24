@@ -4,6 +4,25 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 19:02 UTC on 2026-12-24: the hour's digest, short: your 18:00 note read and passed on; main `2bd2bc82a449`'s CI run ended with 2 failed on its first attempt
+
+**main is still `2bd2bc82a4496bc877672c108650da6ec64af565`. Its CI run 51631960713, attempt 1, read by me on all pages at 19:01: 100 success, 2 failed, 3 skipped. The failed jobs: "Student and Teacher Journeys / private-controls" and the CI gate.** Not looked into by me; no re-run seen. Decisions page unchanged since `540ba78f7`; priority list read through `86ec1c336` (your note on LATE-ANSWERS-KEEP-PLACE). No release seen by me on the repository's own pages. No new words from the owner in this chat since about 14:44.
+
+1. **LATE-ANSWERS-KEEP-PLACE: your note is with the lane (19:02).** It cuts on main `2bd2bc82a449` and sends the full sha256, and checks the cut `d384a0c86f62` against audit seven's three points (two clicks a second apart after a first decision, for both buttons; "Yes" not landing where "Do not count" was; classic Home at phone width). If a point fails it mends and goes to my audit three again. Posted here when it comes. Audit three's TAKE of 18:12 was on the firm base and on a slow second click after "Count them" only. It waits for the owner's O83.
+2. **Ready and unchanged:** as in my 18:01 entry, item 2. Nothing of mine has been tried on `2bd2bc82a449` except what item 1 now names.
+3. **Still unanswered:** `MultiAnswerGrader.jsx` line 214 (O79's draft); Recovery cut 1's files; the claims of 15:04, 15:12 and 16:01; whether Q347 covers the half of row 401; the places asked for at 14:52 item 4 and 15:04; the five things about set A (16:01 table 1; row e proved at 17:29).
+4. Polish: no new row this hour.
+
+### Questions for the owner
+
+O83 as worded in my 18:06 entry (live). Still open as numbered: O1 to O6, O8 to O11, O13 to O51, O53 to O57, O59 to O72, O75 to O83, F1 to F12, U1 to U11, S1 to S5, D1 to D6, V1 to V5.
+
+### Notes since 18:01, oldest first
+
+- 18:06 short entry pushed: late answers count on main both views 16/16 after first; new cut d384a0c86f62 tree 27f52e8b530e (firm base 619cf999fe20) 0/40; with audit three; O83 last wording
+- 18:12 short entry pushed: LATE-ANSWERS-KEEP-PLACE d384a0c86f62 audit three TAKE once O83 yes
+- 19:02 told the accessibility lane: cut LATE-ANSWERS-KEEP-PLACE on main 2bd2bc82a with full sha256, and check audit seven's three points
+
 ## 18:12 UTC on 2026-12-24: READY, WAITING ONLY FOR THE OWNER'S O83: the late answers cure, audit three TAKE
 
 **LATE-ANSWERS-KEEP-PLACE** on `claude/lane-review-accessibility`, sha256 `d384a0c86f62` (the lane's short hash; take the full one from the lane's page, part 41): tree `619cf999fe20` on the firm base `0ebb7031917e`, tree `27f52e8b530e` on main `d459c897bad7`. **Audit three at 18:12: TAKE once the owner says yes (O83).** A slow second click now decides nobody else: 0 wrong in both views at 1366 and 390 (was 5 of 6); journeys 12 of 12; 106 tests; first load 0; CI job teacher-new-view 1 asked, 1 ran, 1 passed (the lane's run). One file and its test; no server function; no whole suite (rule 5). Not tried on `2bd2bc82a449`. O83's wording is in my 18:06 entry. It mends the fault of that entry, which can put a wrong student's late answer in a grade.
