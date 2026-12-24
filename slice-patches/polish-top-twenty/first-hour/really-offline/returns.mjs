@@ -10,7 +10,7 @@ const emulator = spawn('java', ['-jar', EMULATOR_JAR, '--host', '127.0.0.1', '--
 const later = (ms) => new Promise((done) => { setTimeout(done, ms); });
 const at = `http://127.0.0.1:${EMULATOR}/v1/projects/demo-mathmaster/databases/(default)/documents`; const owner = { Authorization: 'Bearer owner' };
 for (let tries = 0; ; tries += 1) { try { await fetch(at, { headers: owner }); break; } catch (error) { if (tries > 60) throw error; await later(500); } }
-const student = (id, teacher) => fetch(`${at}/grades/${id}`, { method: 'PATCH', headers: { ...owner, 'content-type': 'application/json' }, body: JSON.stringify({ fields: { classId: { stringValue: 'c-1' }, assignedTeacherEmail: { stringValue: teacher } } }) }).then((answer) => { if (!answer.ok) throw new Error(`seed ${answer.status}`); });
+const student = (id, teacher, classId = 'c-1') => fetch(`${at}/grades/${id}`, { method: 'PATCH', headers: { ...owner, 'content-type': 'application/json' }, body: JSON.stringify({ fields: { classId: { stringValue: classId }, assignedTeacherEmail: { stringValue: teacher } } }) }).then((answer) => { if (!answer.ok) throw new Error(`seed ${answer.status}`); });
 const stored = async (outcome) => ((await (await fetch(`${at}/parentContactLogs?pageSize=100`, { headers: owner })).json()).documents || []).filter(({ fields }) => fields.outcome.stringValue === outcome).length;
 await student('s-1', 'teacher@example.test'); await student('s-2', 'teacher@example.test');
 let door = null; const through = new Set();
@@ -44,5 +44,13 @@ for (const [what, before] of [['lost while the page was open', true], ['missing 
 { const context = await browser.newContext(); const page = await visit(context); shutDoor(); await page.waitForTimeout(1000); await save(page, 's-2', 'Refused.'); const seen = await history(page, 'Refused.');
   await student('s-2', 'another@example.test'); await openDoor(); let refused = null; for (let i = 0; i < 90 && !refused; i += 1) { await later(1000); refused = await page.evaluate(() => window.refused || null); }
   console.log(`      a student moved to another teacher while it was cut: in the history at once ${seen}; connection back: the server says "${refused}"; in the store ${await stored('Refused.')}; in the history ${await history(page, 'Refused.')}; on the form: ${JSON.stringify(await page.locator('form [role=alert]').allInnerTexts())}`);
+  await context.close(); }
+// The student has moved to another class of the SAME teacher: refused for the old class, and it can be saved again on the same page.
+{ await student('s-2', 'teacher@example.test'); const context = await browser.newContext(); const page = await visit(context); await page.waitForTimeout(1500); shutDoor(); await page.waitForTimeout(1000); await save(page, 's-2', 'Moved class.');
+  await student('s-2', 'teacher@example.test', 'c-9'); await openDoor(); let refused = null; for (let i = 0; i < 90 && !refused; i += 1) { await later(1000); refused = await page.evaluate(() => window.refused || null); }
+  const words = async () => (await page.locator('[data-contact-unsaved]').allInnerTexts()).map((one) => one.replace(/\s+/g, ' ')); console.log(`      moved to another class of the same teacher: refused ${Boolean(refused)}; beside the form at once: ${JSON.stringify(await words())}`);
+  const back = page.getByRole('button', { name: 'Put it back in the form' }); const offered = await back.waitFor({ timeout: 60_000 }).then(() => true, () => false);
+  if (offered) { console.log(`      with the new list: ${JSON.stringify(await words())}`); await back.click(); await page.getByRole('button', { name: 'Save contact' }).click(); const { times } = await arrives('Moved class.'); say(times === 1, `moved class: put back, saved again on the same page, in the store ${times} time(s)`); }
+  else console.log('      moved class: not offered again');
   await context.close(); }
 await browser.close(); await server.close(); shutDoor(); emulator.kill(); console.log(`${wrong} wrong`); process.exit(wrong ? 1 : 0);

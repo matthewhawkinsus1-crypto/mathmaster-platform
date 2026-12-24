@@ -2,6 +2,10 @@
 
 Newest first. Rows are numbered as on the polish walk (`docs/handoffs/lanes/polish-walk.md` on `claude/lane-polish-walk`). Base: main `5f52032a5`. Made-up people only, in the in-memory test school on main and on single screens drawn from made-up data (not the demo school, which is not on main); nothing from production was read or written.
 
+## 2026-12-24, 16:14 UTC: `contact-refused-elsewhere`, second cut, with audit two
+
+sha256 `1a525ef7476e58c8da0d6fa8deb8b358c268506991cd35bb5815887a4eeac229`, same place, tree `c34c77d5966a`. **HELD (O82).** It replaces `16b72069b880`, on which audit two said NOT YET: do not take that one. Both its changes and the lanes lead's ruling on the notice are in: the notice names no student and gives no reason. Browser, both views: the base 12 wrong, the patch 0 of 18. Bytes 0, 0, 0. The question and every word are in the first-hour README.
+
 ## 2026-12-24, 15:46 UTC: `contact-refused-elsewhere`, held draft, with audit two
 
 sha256 `16b72069b880475cee1234fee8b9dde5f32970d347720871d91e89b967b65a05`, on the firm base `0ebb70319175` on top of the contact form's three, tree `c618ea5ebd9b`. Lost work, both teacher views; claimed. **Waits for the owner's yes;** the question and every new word are in the first-hour README, with pictures at 1366 and 390. Browser: the base 8 wrong, the patch 0. Bytes 0, 0, 0. No full suite, by the lead's order.
