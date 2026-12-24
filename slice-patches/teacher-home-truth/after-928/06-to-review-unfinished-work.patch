@@ -1,0 +1,695 @@
+diff --git a/docs/plans/switch-ledger/notes/unfinished-due-work.md b/docs/plans/switch-ledger/notes/unfinished-due-work.md
+new file mode 100644
+index 000000000..7cc225cb8
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/unfinished-due-work.md
+@@ -0,0 +1,8 @@
++# "Not finishing enough work", in Grading → To review
++
++The owner's yes: Q376 (the section, its words and its rows), Q377 (the rule) and Q412 (the "Not checked" line). New view only.
++
++- Named: finished under half of the lessons already due **for that student**, with at least three due.
++- Not counted: a lesson due later or with no due date, one the student is excused from, one a Practice Pass excused completely, one the teacher archived, paused or still has as a draft, and Tests. A student whose sign-in is turned off is not named.
++- Nobody in a class is named until the grade records, the students' excusals and extensions, and the class's Practice Passes have all been read. When excused work or Practice Passes cannot be read, the class names nobody and the section says "Not checked: excused work could not be read."
++- The count runs in short turns, when the screen opens, when its class or an excusal changes, and every ten minutes.
+diff --git a/docs/plans/switch-ledger/src/App.jsx.json b/docs/plans/switch-ledger/src/App.jsx.json
+index 3bf3c8501..b2c4d105f 100644
+--- a/docs/plans/switch-ledger/src/App.jsx.json
++++ b/docs/plans/switch-ledger/src/App.jsx.json
+@@ -3,6 +3,7 @@
+ {"key":"079aeeb0f4783f6a","at":"+510,6","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+ {"key":"157730773868c83e","at":"+4777","box":"b","what":"one folded prop spread on today's screen: with NEW_STUDENT_VIEW off it folds to `...null` and is dropped"},
+ {"key":"244973b6d2af11bf","at":"+373","box":"a","what":"The timed-section pop-ups close on arrival, for the owner's yes (notes/timed-notices-close.md)"},
++{"key":"2f5ddbac59c54696","at":"+4226","box":"a","what":"For Grading, To review only: App hands the workspace the students' extensions and excusals it already follows. Nothing is drawn from it in Classic"},
+ {"key":"3a2e1f6491a06a31","at":"+3405","box":"a","what":"The timed-section pop-ups close on arrival, for the owner's yes (notes/timed-notices-close.md)"},
+ {"key":"3ade5f269504c4f9","at":"+296","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+ {"key":"4aa1d1a8c62d3a64","at":"+3386","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+diff --git a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
+index e58324565..519658070 100644
+--- a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
++++ b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
+@@ -1,4 +1,5 @@
+ [
++{"key":"0134592755d06f36","at":"+761","box":"a","what":"For Grading, To review only: the workspace hands those records to the new view's screens. Nothing is drawn from it in Classic"},
+ {"key":"05927625cabe362d","at":"+499,2","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"0613b7ac11b82930","at":"+319","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
+ {"key":"0688b4d196a6343c","at":"+1648","box":"c","what":"The same setter, passed as it is instead of inside a function: no behaviour change, and it pays for the line above in the first load"},
+@@ -25,6 +26,7 @@
+ {"key":"79fc4ec7faa5de58","at":"+883","box":"c","what":"A handler passed as it is, where a function only passed its arguments on: no behaviour change, and it pays for the new prop in the first load"},
+ {"key":"7e7cd094349ab93f","at":"+742,2","box":"a","what":"NEEDS THE OWNER'S YES. Hands Assignments and the Library the new view's values (null with it off), the shared filter among them"},
+ {"key":"7eab4a5093b7a01f","at":"+916","box":"a","what":"\"Open full student record\", for the owner's yes (notes/open-full-student-record.md)"},
++{"key":"8471baa521c25d94","at":"+275","box":"a","what":"For Grading, To review only: the workspace hands those records to the new view's screens. Nothing is drawn from it in Classic"},
+ {"key":"851da03042c646f8","at":"+1003,2","box":"a","what":"NEEDS THE OWNER'S YES. F23: a class chosen while a screen opens is that screen's class, not the one's before it"},
+ {"key":"8774abfeae0f1872","at":"+656","box":"a","what":"NEEDS THE OWNER'S YES. F23: a class chosen while a screen opens is that screen's class, not the one's before it"},
+ {"key":"8a4a5a8c5cba2aad","at":"+704","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
+diff --git a/docs/plans/switch-ledger/src/app/teacher/newViewScreens.jsx.json b/docs/plans/switch-ledger/src/app/teacher/newViewScreens.jsx.json
+index 0dae0d551..6522f842b 100644
+--- a/docs/plans/switch-ledger/src/app/teacher/newViewScreens.jsx.json
++++ b/docs/plans/switch-ledger/src/app/teacher/newViewScreens.jsx.json
+@@ -1,4 +1,5 @@
+ [
++{"key":"0907b14e715884bd","at":"+134","box":"a","what":"New view only: To review is handed those records"},
+ {"key":"101f8e9e6ebdfcb9","at":"+46,12","box":"a","what":"NEEDS THE OWNER'S YES. New view only: draws the Assignments filter"},
+ {"key":"29c3803b19f0edae","at":"+200,13","box":"a","what":"NEEDS THE OWNER'S YES. New view only: draws Setup, Class settings"},
+ {"key":"4d6266573b62d6be","at":"+138","box":"c","what":"The same Late Pass panels and class record, found by the screen that draws them instead of handed over by the workspace"},
+diff --git a/docs/plans/switch-ledger/src/components/teacher/next/ToReview.jsx.json b/docs/plans/switch-ledger/src/components/teacher/next/ToReview.jsx.json
+index 24df14e31..b135d8a72 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/next/ToReview.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/next/ToReview.jsx.json
+@@ -1,11 +1,15 @@
+ [
+ {"key":"05fb36d4a8108165","at":"+38,3","box":"c","what":"Today's district reads the same words; one without the sync is not told about TEAMS"},
++{"key":"0c40c5a2fffec060","at":"+46","box":"a","what":"The owner's yes to the words and the rule (Q376, Q377); the merge needs its own. New view only: a section \"Not finishing enough work\", drawn only when it has someone to name"},
++{"key":"19adcd0e9d2cccf2","at":"+116,3","box":"a","what":"The owner's yes to the words and the rule (Q376, Q377); the merge needs its own. New view only: a section \"Not finishing enough work\", drawn only when it has someone to name"},
+ {"key":"2d83ea72ff503ced","at":"+17,4","box":"a","what":"NEEDS THE OWNER'S YES. New view only, Grading, To review: the productivity review reads the class's sessions when its fold is opened (it always said none), and completed actions are listed in a fold"},
+ {"key":"2f417d01fdade07b","at":"+123","box":"c","what":"Today's district reads the same words; one without the sync is not told about TEAMS"},
++{"key":"39c7d6bffb7c1ff9","at":"+58","box":"a","what":"The owner's yes to the words and the rule (Q376, Q377); the merge needs its own. New view only: a section \"Not finishing enough work\", drawn only when it has someone to name"},
+ {"key":"4846ac249ec787ae","at":"+70,2","box":"a","what":"NEEDS THE OWNER'S YES. New view only, Grading, To review: the productivity review reads the class's sessions when its fold is opened (it always said none), and completed actions are listed in a fold"},
+ {"key":"49c3602bbb9c9df7","at":"+219","box":"c","what":"Today's district reads the same words; one without the sync is not told about TEAMS"},
+ {"key":"4d187fff26220ad8","at":"+12,2","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
+ {"key":"50bf50e2ee4da4d6","at":"+51,2","box":"a","what":"NEEDS THE OWNER'S YES. New view only, Grading, To review: the productivity review reads the class's sessions when its fold is opened (it always said none), and completed actions are listed in a fold"},
++{"key":"5715cdc3e24fa09e","at":"+55","box":"a","what":"The owner's yes to the words and the rule (Q376, Q377); the merge needs its own. New view only: a section \"Not finishing enough work\", drawn only when it has someone to name"},
+ {"key":"5aaa85cd99fa89bc","at":"+28","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
+ {"key":"5cf5b722eafd0998","at":"+200,5","box":"a","what":"NEEDS THE OWNER'S YES. New view only, Grading, To review: the productivity review reads the class's sessions when its fold is opened (it always said none), and completed actions are listed in a fold"},
+ {"key":"6bc7f977139f0f80","at":"+46","box":"a","what":"NEEDS THE OWNER'S YES. New view only, Grading, To review: the productivity review reads the class's sessions when its fold is opened (it always said none), and completed actions are listed in a fold"},
+@@ -14,9 +18,13 @@
+ {"key":"97299f6cd477f2ec","at":"+210","box":"a","what":"NEEDS THE OWNER'S YES. New view only, Grading, To review: the productivity review reads the class's sessions when its fold is opened (it always said none), and completed actions are listed in a fold"},
+ {"key":"99ed94a81fbe76fa","at":"+246","box":"a","what":"PROPOSED, needs the owner's yes: in Grading, To review, after recent sessions could not be read, Productivity Review says 'Not checked: recent sessions could not be read.' instead of saying no session meets the threshold"},
+ {"key":"a8697378b63a41d8","at":"+41,2","box":"a","what":"NEEDS THE OWNER'S YES. New view only, Grading, To review: the productivity review reads the class's sessions when its fold is opened (it always said none), and completed actions are listed in a fold"},
++{"key":"aa49c3e492aeb027","at":"+222,23","box":"a","what":"The owner's yes to the words and the rule (Q376, Q377); the merge needs its own. New view only: a section \"Not finishing enough work\", drawn only when it has someone to name"},
+ {"key":"acd90ea18b3bdfb6","at":"+217","box":"a","what":"NEEDS THE OWNER'S YES. New view only, Grading, To review: the productivity review reads the class's sessions when its fold is opened (it always said none), and completed actions are listed in a fold"},
++{"key":"c33ab24b1bda0fdc","at":"+48","box":"a","what":"The owner's yes to the words and the rule (Q376, Q377); the merge needs its own. New view only: a section \"Not finishing enough work\", drawn only when it has someone to name"},
+ {"key":"cbd79b9124efecc7","at":"+220,24","box":"a","what":"NEEDS THE OWNER'S YES. New view only, Grading, To review: the productivity review reads the class's sessions when its fold is opened (it always said none), and completed actions are listed in a fold"},
++{"key":"d4ecc8774097e5bf","at":"+65","box":"a","what":"The owner's yes to the words and the rule (Q376, Q377); the merge needs its own. New view only: a section \"Not finishing enough work\", drawn only when it has someone to name"},
+ {"key":"d7a541c5bbe9920a","at":"+23","box":"a","what":"NEEDS THE OWNER'S YES. New view only, Grading, To review: the productivity review reads the class's sessions when its fold is opened (it always said none), and completed actions are listed in a fold"},
++{"key":"d8c70e6b1e13229b","at":"+20,3","box":"a","what":"The owner's yes to the words and the rule (Q376, Q377); the merge needs its own. New view only: a section \"Not finishing enough work\", drawn only when it has someone to name"},
+ {"key":"e1a6858b6a7a540e","at":"+150,20","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. To review lists Recoveries held for the teacher"},
+ {"key":"e5d5df27aa779bcb","at":"+83,4","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. To review lists Recoveries held for the teacher"},
+ {"key":"e6df722ef502770a","at":"+12,3","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. To review lists Recoveries held for the teacher"},
+diff --git a/docs/plans/switch-ledger/src/components/teacher/next/useUnfinishedDueWork.js.json b/docs/plans/switch-ledger/src/components/teacher/next/useUnfinishedDueWork.js.json
+new file mode 100644
+index 000000000..c4b9a8f6d
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/next/useUnfinishedDueWork.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"b7faf12ea0cb3112","at":"+1,75 (added)","box":"a","what":"The owner's yes to the rule (Q377). Names nobody until grades, excusals and Practice Passes have all been read"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/teacher/nextView/unfinishedDueWork.js.json b/docs/plans/switch-ledger/src/platform/teacher/nextView/unfinishedDueWork.js.json
+new file mode 100644
+index 000000000..78b7280ff
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/teacher/nextView/unfinishedDueWork.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"cf11fd778dd627d0","at":"+1,104 (added)","box":"a","what":"The owner's yes to the rule (Q377): under half of the lessons already due for that student, and at least three due"}
++]
+diff --git a/src/App.jsx b/src/App.jsx
+index e9e6ba871..e245d1d4c 100644
+--- a/src/App.jsx
++++ b/src/App.jsx
+@@ -4227,6 +4227,7 @@ function App() {
+         teacherActionItems={teacherActionItems}
+         teacherActionOpenCount={teacherActionOpenCount}
+         teacherAnalyticsStudents={teacherAnalyticsStudents}
++        teacherClassControls={teacherClassControls}
+         teacherLearningProfiles={teacherLearningProfiles}
+         teacherMasteryProfilesByStudentId={teacherMasteryProfilesByStudentId}
+         teacherStudentDataMode={teacherStudentDataMode}
+diff --git a/src/app/teacher/TeacherWorkspace.jsx b/src/app/teacher/TeacherWorkspace.jsx
+index 882cad396..9c3d30c8d 100644
+--- a/src/app/teacher/TeacherWorkspace.jsx
++++ b/src/app/teacher/TeacherWorkspace.jsx
+@@ -273,6 +273,7 @@ export default function TeacherWorkspace({
+   teacherActionItems,
+   teacherActionOpenCount,
+   teacherAnalyticsStudents,
++  teacherClassControls,
+   teacherLearningProfiles,
+   teacherMasteryProfilesByStudentId,
+   teacherStudentDataMode,
+@@ -765,7 +766,7 @@ export default function TeacherWorkspace({
+   // screen is drawn, and what each is given, is ./newViewScreens.jsx's, fetched with the switch.
+   const nv = newView.on ? {
+     view: newView.viewOf(teacherTab), teacherTab, home: classicHome?.props, handOff, selectTeacherTab: openTeacherTab, setActiveClass, activeClass,
+-    classes, allStudents, assignments, user, now, studentsInActiveClass, gradingPeriodSettings, teacherStudentDataMode,
++    classes, allStudents, assignments, user, now, studentsInActiveClass, gradingPeriodSettings, teacherStudentDataMode, teacherClassControls,
+     gradebookHasPracticePass, setProfileDrawerStudentId, openAssignmentHub, beginEditAssignmentSetup, teacherActionItems,
+     actionGradeScope, openActionWorkflow, studentSupportEvents, parentContacts, setParentContactSourceAction, completeParentFollowUp,
+     profileDrawerStudent, profileDrawerSupportEvents, setGradeExportScope, libraryNavigation, setLibraryNavigation,
+diff --git a/src/app/teacher/newViewScreens.jsx b/src/app/teacher/newViewScreens.jsx
+index ee1a507de..9411cffbe 100644
+--- a/src/app/teacher/newViewScreens.jsx
++++ b/src/app/teacher/newViewScreens.jsx
+@@ -131,6 +131,7 @@ export default function NewViewScreens({ w, part = null, given = null }) {
+         <ToReview
+           homeProps={w.home}
+           onOpenStudentWork={openStudentWork}
++          studentControls={w.teacherClassControls}
+           actionItems={w.teacherActionItems}
+           actionItemsLoading={w.actionGradeScope.loading === true}
+           onOpenAction={w.openActionWorkflow}
+diff --git a/src/components/teacher/next/ToReview.jsx b/src/components/teacher/next/ToReview.jsx
+index 5833dce33..02966ca15 100644
+--- a/src/components/teacher/next/ToReview.jsx
++++ b/src/components/teacher/next/ToReview.jsx
+@@ -17,6 +17,9 @@
+  *   Questions           what students left outside class ("Ask my teacher"):
+  *                       the same panel as Home, with the same rule (a count
+  *                       only while a class is in session).
++ *   Not finishing       students who finished under half of the lessons
++ *                       already due (useUnfinishedDueWork.js). Not drawn when
++ *                       there is nobody to name and nothing was left unread.
+  *   Productivity, notes the classic Student Support panel for one class,
+  *                       folded: its own review and note tools, unchanged.
+  *                       Opening it reads that class's session summaries
+@@ -40,23 +43,26 @@ import { rosterStudentNameForStorage } from '../../../platform/teacher/teacherRo
+ import { buildHomeDay, classInSession, gradingWaiting } from '../../../platform/teacher/nextView/homeModel.js';
+ import { actionQueue, closeReviewRecord, completedActions, heldRecoveries, integrityQueue, markedOn } from '../../../platform/teacher/nextView/toReviewModel.js';
+ import { districtSwitchOn, placeForTab } from '../../../platform/teacher/nextView/teacherPlaces.js';
++import { dueWorkLine } from '../../../platform/teacher/nextView/unfinishedDueWork.js';
+ import useClassSessionSummaries from './useClassSessionSummaries.js';
++import useUnfinishedDueWork from './useUnfinishedDueWork.js';
+ import useWaitingRead from './useWaitingRead.js';
+ import '../teacherWorkspace.css';
+ import './teacherNext.css';
+ 
+ const COMPLETED_SHOWN = 25;
+ 
+-export default function ToReview({ homeProps, onOpenStudentWork, actionItems = [], actionItemsLoading = false, onOpenAction, onOpenTab }) {
++export default function ToReview({ homeProps, studentControls = null, onOpenStudentWork, actionItems = [], actionItemsLoading = false, onOpenAction, onOpenTab }) {
+   const {
+     allStudents = [], assignments = [], classes = [], classSchedule, nowValue = Date.now(), activeClassId = null,
+-    studentSupportEvents = [], needsAttention = [], learningProfilesByStudentId = {},
++    studentSupportEvents = [], needsAttention = [], needsAttentionAcademicCoverage = false, learningProfilesByStudentId = {},
+     teacherEmail = '', isRootAdmin = false, onOpenStudent, onRecordStudentSupportEvent,
+   } = homeProps;
+   const [reported, setQuestions] = useState(null);
+   const [closing, setClosing] = useState('');
+   const [toolsOpen, setToolsOpen] = useState(false);
+   const [allCompleted, setAllCompleted] = useState(false);
++  const [allUnfinished, setAllUnfinished] = useState(false);
+   const [recoveryClassId, setRecoveryClassId] = useState(activeClassId || '');
+   const [recoveryAssignmentId, setRecoveryAssignmentId] = useState('');
+ 
+@@ -107,6 +113,9 @@ export default function ToReview({ homeProps, onOpenStudentWork, actionItems = [
+   const recoveryClasses = classes.filter((entry) => entry?.classId && entry.status !== 'archived' && (isRootAdmin || ownClassIds.has(entry.classId)));
+   // Late answers: the class in the top bar, or every class of this teacher's own.
+   const lateClassIds = classRecord ? [classRecord.classId] : recoveryClasses.filter((entry) => ownClassIds.has(entry.classId)).map((entry) => entry.classId).slice(0, 30);
++  const { rows: unfinished, unread: excusedUnread } = useUnfinishedDueWork({
++    ready: needsAttentionAcademicCoverage, students: allStudents, classes, classIds: lateClassIds, assignments, nowValue, studentControls,
++  });
+   const recoveryClass = recoveryClasses.find((entry) => entry.classId === recoveryClassId) || null;
+   const recoveryAssignments = recoveryClass
+     ? assignments.filter((assignment) => assignmentIsForStudent(assignment, { classId: recoveryClass.classId }))
+@@ -210,6 +219,29 @@ export default function ToReview({ homeProps, onOpenStudentWork, actionItems = [
+         </section>
+       )}
+ 
++      {(unfinished.length > 0 || excusedUnread) && (
++        <section aria-labelledby="tn-review-unfinished" className="tn-needs">
++          <h3 id="tn-review-unfinished" className="tn-needs__title">Not finishing enough work {unfinished.length > 0 && <span className="tw-muted">({unfinished.length}{excusedUnread ? '+' : ''})</span>}</h3>
++          {excusedUnread && <p role="status" className="tn-empty">Not checked: excused work could not be read.</p>}
++          {unfinished.length > 0 && <p className="tw-small tw-muted" style={{ margin: 0 }}>Counts only lessons already due.</p>}
++          {unfinished.length > 0 && <ul className="tn-needs__list">
++            {(allUnfinished ? unfinished : unfinished.slice(0, COMPLETED_SHOWN)).map((row) => (
++              <li key={row.studentId} className="tn-needs__row">
++                <span className="tn-needs__what">
++                  <button type="button" className="tw-link" onClick={() => onOpenStudent && onOpenStudent(row.studentId)}><strong>{nameOf(row.studentId)}</strong></button>
++                  <span> · {dueWorkLine(row)}</span>
++                </span>
++              </li>
++            ))}
++          </ul>}
++          {unfinished.length > COMPLETED_SHOWN && (
++            <button type="button" className="tw-link" onClick={() => setAllUnfinished((value) => !value)}>
++              {allUnfinished ? 'Show fewer' : `Show all ${unfinished.length}`}
++            </button>
++          )}
++        </section>
++      )}
++
+       {(actions.elsewhere.length > 0 || actions.bookkeeping > 0) && (
+         <section aria-labelledby="tn-review-elsewhere" className="tn-needs">
+           <h3 id="tn-review-elsewhere" className="tn-needs__title">Waiting in other places</h3>
+diff --git a/src/components/teacher/next/useUnfinishedDueWork.js b/src/components/teacher/next/useUnfinishedDueWork.js
+new file mode 100644
+index 000000000..daac601d9
+--- /dev/null
++++ b/src/components/teacher/next/useUnfinishedDueWork.js
+@@ -0,0 +1,75 @@
++/*
++ * WHO IS NOT FINISHING ENOUGH WORK, FOR GRADING → TO REVIEW.
++ *
++ * The rule is nextView/unfinishedDueWork.js. What this adds is that nobody is
++ * named on a guess:
++ *
++ *   `ready`            the full grade records are here. Without them every
++ *                      lesson would look unfinished;
++ *   `studentControls`  the students' excusals and extensions, which App
++ *                      follows for the classes on screen
++ *                      (platform/teacher/useTeacherClassControls.js). A class
++ *                      they have not arrived for names nobody;
++ *   Practice Passes    are kept on the server, so a class with someone to name
++ *                      is asked for them first. A pass can only take a name
++ *                      off, so a class with nobody to name is not asked.
++ *
++ * Where either could not be read, the class names nobody and `unread` is true,
++ * but only if someone there might have been named: otherwise nothing is missing.
++ *
++ * Worked out when the screen opens, when its class or those excusals change,
++ * and every ten minutes: not each time any student answers a question.
++ */
++import { useEffect, useRef, useState } from 'react';
++import { loadClassPracticePassKeys, practicePassKey } from '../../../platform/rewards/rewardsClient.js';
++import { studentsBehindOnDueWork } from '../../../platform/teacher/nextView/unfinishedDueWork.js';
++
++const STEP_MS = 10 * 60 * 1000;
++const NONE = Object.freeze([]);
++const NOTHING = Object.freeze({ rows: NONE, unread: false });
++
++export default function useUnfinishedDueWork({
++  ready = false, students = NONE, classes = NONE, classIds = NONE, assignments = NONE, nowValue, studentControls = null,
++}) {
++  const [found, setFound] = useState({ scope: '', ...NOTHING });
++  const latest = useRef(null);
++  latest.current = { students, classes, assignments };
++  // Rounded down, so a lesson never counts before it is due.
++  const nowMs = Math.floor(Number(nowValue) / STEP_MS) * STEP_MS;
++  const known = ready && ['ready', 'unavailable'].includes(studentControls?.status) ? studentControls : null;
++  const scope = known ? classIds.filter((classId) => known.classIds.includes(classId)).join('|') : '';
++  const amount = `${students.length}|${assignments.length}`;
++
++  useEffect(() => {
++    if (!scope) return undefined;
++    let left = false;
++    const work = async () => {
++      const given = { ...latest.current, nowMs, controls: known.byAssignment };
++      const possible = await studentsBehindOnDueWork({ ...given, classIds: scope.split('|') });
++      if (left) return;
++      const passes = {};
++      let unread = false;
++      await Promise.all([...new Set(possible.map((row) => row.classId))].map(async (classId) => {
++        try {
++          if (known.status !== 'ready') throw new Error('The excusals could not be read.');
++          passes[classId] = await loadClassPracticePassKeys(classId);
++        } catch (error) {
++          unread = true;
++          console.warn('Excused work could not be read, so nobody in the class is named:', error);
++        }
++      }));
++      if (left) return;
++      const rows = await studentsBehindOnDueWork({
++        ...given,
++        classIds: Object.keys(passes),
++        only: new Set(possible.map((row) => row.studentId)),
++        hasPracticePass: (studentId, classId, assignmentId) => passes[classId].has(practicePassKey(studentId, classId, assignmentId)),
++      });
++      if (!left) setFound({ scope, rows, unread });
++    };
++    work().catch((error) => console.error('Unfinished work could not be counted:', error));
++    return () => { left = true; };
++  }, [scope, known, amount, nowMs]);
++
++  return scope && found.scope === scope ? found : NOTHING;
++}
+diff --git a/src/platform/teacher/nextView/unfinishedDueWork.js b/src/platform/teacher/nextView/unfinishedDueWork.js
+new file mode 100644
+index 000000000..b50105ed7
+--- /dev/null
++++ b/src/platform/teacher/nextView/unfinishedDueWork.js
+@@ -0,0 +1,104 @@
++/*
++ * GRADING → TO REVIEW: "NOT FINISHING ENOUGH WORK" (the owner's Q376 and Q377).
++ *
++ * A student is named when they have finished under half of the lessons that
++ * are ALREADY DUE FOR THEM, and at least three are. So:
++ *
++ *   a lesson due later, or with no due date, or not yet released, counts for
++ *   nobody, finished or not;
++ *   a student's own later date (an extension, a Late Pass, extra time) is the
++ *   date that counts for them;
++ *   a lesson they are excused from is in neither number. So is a lesson whose
++ *   only questions a Practice Pass excused;
++ *   a Test is not a lesson, and is not counted;
++ *   a lesson the teacher archived, paused or still has as a draft counts for
++ *   nobody: a student cannot open it. A student whose sign-in is turned off
++ *   is not named.
++ *
++ * "Finished" is the gradebook's own answer (assignmentProgress.js), so work
++ * their supports or a Practice Pass removed is not asked of them here either.
++ * Pure: the caller hands in full grade records.
++ */
++import { assignmentIsForStudent } from '../../../assignmentLifecycle.js';
++import { studentsInClass } from '../../../../functions/shared/classModel.mjs';
++import { resolveStudentDeadlines, resolveStudentOverride } from '../../../../functions/shared/studentAssignmentOverrides.mjs';
++import { withStudentSupportDates } from '../../../../functions/shared/supportDeadline.mjs';
++import { assignmentIsArchived, assignmentIsUnpublished } from '../../../../functions/shared/assessmentAvailability.mjs';
++import { isUnpublishedDraft } from '../../assignments/assignmentAvailability.js';
++import { isTestCycleAssignment } from '../../assessment/testCycle.js';
++import { compareStudentsByName } from '../../studentName.js';
++import { PROGRESS_STATE, studentAssignmentProgress } from '../assignmentProgress.js';
++
++export const FEWEST_LESSONS_DUE = 3;
++
++/** Closed to students by the teacher, or never opened to them. */
++const hidden = (assignment) => assignmentIsArchived(assignment) || assignmentIsUnpublished(assignment) || isUnpublishedDraft(assignment);
++
++const list = (value) => (Array.isArray(value) ? value : []);
++
++/** Is this lesson already due for this student, and not excused? `controls`: their private record on it, if read. */
++export const lessonIsDueFor = ({ assignment, student, nowMs, controls = undefined }) => {
++  const own = withStudentSupportDates(assignment, student.id, student.profile || null);
++  const dates = resolveStudentDeadlines({ assignment: own, override: resolveStudentOverride({ assignment: own, studentId: student.id, privateOverride: controls }) });
++  if (dates.excused || dates.dueAtMs === null || (dates.releaseAtMs !== null && nowMs < dates.releaseAtMs)) return false;
++  return nowMs > Math.max(dates.dueAtMs, dates.extensionFinalAtMs ?? -Infinity);
++};
++
++const dueWorkOf = ({ student, classId, lessons }, { nowMs, controls, hasPracticePass }) => {
++  const theirs = lessons.filter((assignment) => lessonIsDueFor({ assignment, student, nowMs, controls: controls[assignment.id]?.[student.id] }));
++  let due = theirs.length;
++  let finished = 0;
++  for (const assignment of theirs) {
++    // Neither can change back below: `due` only falls from here, and `finished` only rises.
++    if (due < FEWEST_LESSONS_DUE || finished * 2 >= due) return null;
++    const progress = studentAssignmentProgress({ student, assignment, practicePassRedeemed: hasPracticePass(student.id, classId, assignment.id) === true });
++    const nothingAsked = !progress.teacherOverride
++      && (progress.total === 0 || (progress.practicePassExcused && progress.state === PROGRESS_STATE.COMPLETE && progress.attempted === 0));
++    if (nothingAsked) due -= 1;
++    else if (progress.state === PROGRESS_STATE.COMPLETE) finished += 1;
++  }
++  return due >= FEWEST_LESSONS_DUE && finished * 2 < due ? { studentId: student.id, classId, due, finished } : null;
++};
++
++const nextTurn = () => new Promise((resolve) => { setTimeout(resolve, 0); });
++
++/**
++ * [{ studentId, classId, due, finished }], by name, for the classes given.
++ *
++ * `controls`: assignment id -> student id -> their private record.
++ * `hasPracticePass(studentId, classId, assignmentId)`: a used Practice Pass.
++ * `only`: these student ids, not the whole roster.
++ *
++ * In turns: a large school's records take a second or more to read through,
++ * so the browser gets the page back after every few students.
++ */
++export const studentsBehindOnDueWork = async ({
++  students = [], classes = [], classIds = [], assignments = [], nowMs,
++  controls = {}, hasPracticePass = () => false, only = null, turnMs = 8, pause = nextTurn,
++}) => {
++  const lessons = list(assignments).filter((assignment) => assignment?.id && !hidden(assignment) && !isTestCycleAssignment(assignment));
++  const seen = new Set();
++  const asked = classIds.flatMap((classId) => {
++    const classRecord = list(classes).find((entry) => entry?.classId === classId);
++    if (!classRecord) return [];
++    const theirs = lessons.filter((assignment) => assignmentIsForStudent(assignment, { classId }));
++    return studentsInClass({ students, classes, classId })
++      .filter((student) => student?.id && student.status !== 'disabled' && (!only || only.has(student.id)) && !seen.has(student.id) && seen.add(student.id))
++      .map((student) => ({ student, classId, lessons: theirs }));
++  }).sort((left, right) => compareStudentsByName(left.student, right.student));
++  const rows = [];
++  let turn = Date.now();
++  for (const entry of asked) {
++    if (Date.now() - turn >= turnMs) {
++      await pause();
++      turn = Date.now();
++    }
++    const row = dueWorkOf(entry, { nowMs, controls, hasPracticePass });
++    if (row) rows.push(row);
++  }
++  return rows;
++};
++
++export const dueWorkLine = ({ due, finished }) => (
++  `${finished} of ${due} lessons already due ${finished === 1 ? 'is' : 'are'} finished`
++);
+diff --git a/tests/platform/fullAuditStudentWork.test.mjs b/tests/platform/fullAuditStudentWork.test.mjs
+index fe288028d..98dd73517 100644
+--- a/tests/platform/fullAuditStudentWork.test.mjs
++++ b/tests/platform/fullAuditStudentWork.test.mjs
+@@ -41,10 +41,11 @@ const REPLY = {
+ /** The audit with its answer imported; `ask` answers for the server (every test gives one: the real call never runs). */
+ const reviewed = async (ask, props = {}) => {
+   const asked = [];
+-  const view = mount(Audit, {
++  const given = {
+     assignmentV5: { sections: [{ questions: [{ questionId: 'q1' }] }] }, assignmentId: 'a1', baseRevision: 7, authorized: true,
+     askForWork: (input) => { asked.push(input); return ask(input); }, ...props,
+-  });
++  };
++  const view = mount(Audit, given);
+   const press = (label) => findElement(view.output, (node) => node.type === 'button' && words(node).startsWith(label)).props.onClick();
+   press('Full Assignment Audit');
+   // It copies the audit package first.
+@@ -54,7 +55,7 @@ const reviewed = async (ask, props = {}) => {
+     .props.onChange({ target: { files: [{ text: async () => JSON.stringify(REPLY) }], value: 'x' } });
+   await settle();
+   assert.match(words(view.output), /1 audited/);
+-  return { said: words(view.output), asked };
++  return { said: words(view.output), asked, saidOf: (assignmentId) => { view.update({ ...given, assignmentId }); return words(view.output); } };
+ };
+ 
+ test('the server says students have worked: the audit says so', async () => {
+@@ -86,3 +87,9 @@ test('a page that already holds the grades is an answer: nothing is asked', asyn
+   assert.deepEqual(asked, []);
+   assert.match(said, WORKED);
+ });
++
++test('the answer is about its own lesson: another lesson in the same place gets the caution', async () => {
++  const { said, saidOf } = await reviewed(async () => ({ everyStudent: true, hasStudentWork: false }));
++  assert.doesNotMatch(said, UNKNOWN);
++  assert.match(saidOf('a2'), UNKNOWN);
++});
+diff --git a/tests/platform/unfinishedDueWork.test.mjs b/tests/platform/unfinishedDueWork.test.mjs
+new file mode 100644
+index 000000000..48def26c3
+--- /dev/null
++++ b/tests/platform/unfinishedDueWork.test.mjs
+@@ -0,0 +1,227 @@
++/*
++ * GRADING → TO REVIEW: "NOT FINISHING ENOUGH WORK".
++ *
++ * Under half of the lessons ALREADY DUE FOR THAT STUDENT, and at least three
++ * due. What must never happen is a student named for work that is not due yet,
++ * or that they were excused from.
++ */
++import assert from 'node:assert/strict';
++import test, { after, before, beforeEach } from 'node:test';
++import { dueWorkLine, studentsBehindOnDueWork } from '../../src/platform/teacher/nextView/unfinishedDueWork.js';
++import { RERENDERING_SHIM, findElement, startRerenderingLoader } from './helpers/rerenderingComponent.mjs';
++
++const NOW = Date.parse('2026-10-21T17:00:00Z');
++const PAST = '2026-10-14T23:00:00Z';
++const TOMORROW = '2026-10-22T23:00:00Z';
++const CLASS = { classId: 'c1', name: 'Algebra II', period: 'Period 3', status: 'active' };
++const question = (id) => ({ id, type: 'algebra' });
++const lesson = (id, more = {}) => ({
++  id, title: id, assignedClassIds: ['c1'], dueAt: PAST, schemaVersion: 5, assignment: { title: id },
++  sections: [{ id: 'practice', role: 'practice', questions: [question(`${id}q`)] }],
++  variantPolicy: { mode: 'shared', sectionModes: { practice: 'shared' } }, ...more,
++});
++const DONE = { 0: { status: 'correct', attemptCount: 1 } };
++const student = (finishedIds = [], more = {}) => ({
++  id: 's1', firstName: 'Ana', lastName: 'Reed', classId: 'c1', classPeriod: 'Period 3', status: 'active',
++  gradesByAssignment: Object.fromEntries(finishedIds.map((id) => [id, DONE])), ...more,
++});
++const ask = (assignments, students = [student(['a1'])], more = {}) => studentsBehindOnDueWork({ students, classes: [CLASS], classIds: ['c1'], assignments, nowMs: NOW, ...more });
++const counts = (rows) => rows.map(({ studentId, due, finished }) => [studentId, finished, due]);
++const FOUR = ['a1', 'a2', 'a3', 'a4'].map((id) => lesson(id));
++
++test('one of four due lessons finished is named, and in the approved words', async () => {
++  assert.deepEqual(counts(await ask(FOUR)), [['s1', 1, 4]]);
++  assert.equal(dueWorkLine({ due: 4, finished: 1 }), '1 of 4 lessons already due is finished');
++  assert.equal(dueWorkLine({ due: 5, finished: 2 }), '2 of 5 lessons already due are finished');
++});
++
++test('exactly half is not under half, and two due lessons are too few to say', async () => {
++  for (const two of [['a1', 'a2'], ['a3', 'a4']]) assert.deepEqual(await ask(FOUR, [student(two)]), []);
++  assert.deepEqual(await ask(FOUR.slice(0, 2), [student([])]), []);
++  assert.deepEqual(counts(await ask(FOUR.slice(0, 3), [student([])])), [['s1', 0, 3]]);
++});
++
++test('a student with 37 of 40 finished is not named', async () => {
++  const lessons = Array.from({ length: 40 }, (_, index) => lesson(`n${index}`));
++  assert.deepEqual(await ask(lessons, [student(lessons.slice(0, 37).map(({ id }) => id))]), []);
++});
++
++test('a lesson due tomorrow does not count, finished or not', async () => {
++  const two = FOUR.slice(1, 3);
++  assert.deepEqual(await ask([...two, lesson('a4', { dueAt: TOMORROW })]), [], 'two are due, not three');
++  assert.deepEqual(counts(await ask([...FOUR, lesson('a5', { dueAt: TOMORROW }), lesson('a6', { dueAt: TOMORROW })], [student(['a1', 'a5', 'a6'])])), [['s1', 1, 4]]);
++});
++
++test('no due date, or not released yet, does not count', async () => {
++  assert.deepEqual(await ask([...FOUR.slice(1, 3), lesson('a4', { dueAt: null })]), []);
++  assert.deepEqual(await ask([...FOUR.slice(1, 3), lesson('a4', { releaseAt: TOMORROW })]), []);
++});
++
++test('a student\'s own later date is the one that counts, for that student only', async () => {
++  const extended = { ...FOUR[3], studentOverrides: { s1: { lateDueAt: '2026-10-30', extension: { dateKey: '2026-10-30' } } } };
++  const lessons = [FOUR[1], FOUR[2], extended];
++  const other = student([], { id: 's2', firstName: 'Ben' });
++  assert.deepEqual(counts(await ask(lessons, [student([]), other])), [['s2', 0, 3]]);
++});
++
++test('extra time from a support plan moves the date too', async () => {
++  const profile = { supportPlan: { windows: [{ revision: 1, status: 'active', effectiveStart: null, accommodations: [{ id: 'extra-time', params: { dueDateExtension: { mode: 'school-days', value: 20 } } }] }] } };
++  assert.deepEqual(await ask(FOUR, [student([], { profile })]), []);
++});
++
++test('an excused lesson is in neither number', async () => {
++  const excused = (lessonRecord) => ({ ...lessonRecord, studentOverrides: { s1: { excused: true } } });
++  assert.deepEqual(await ask([FOUR[1], FOUR[2], excused(FOUR[3])]), []);
++  assert.deepEqual(counts(await ask([...FOUR, excused(lesson('a5'))])), [['s1', 1, 4]]);
++});
++
++test('a lesson that was all Practice, excused by a Practice Pass, is in neither number', async () => {
++  const hasPracticePass = (studentId, classId, assignmentId) => studentId === 's1' && classId === 'c1' && assignmentId === 'a4';
++  assert.deepEqual(counts(await ask(FOUR, undefined, { hasPracticePass })), [['s1', 1, 3]]);
++  assert.deepEqual(await ask(FOUR.slice(1), [student([])], { hasPracticePass }), [], 'two are left, which is too few');
++});
++
++test('a teacher\'s own grade finishes a lesson, and a Test is not a lesson', async () => {
++  const graded = student(['a1'], { teacherGradeOverridesByAssignment: { a2: { __assignment: { active: true, score: 92 } } } });
++  assert.deepEqual(await ask(FOUR, [graded]), []);
++  assert.deepEqual(await ask([FOUR[1], FOUR[2], lesson('t1', { assessmentPolicy: { mode: 'testCycle' } })]), []);
++});
++
++for (const [name, closed] of [
++  ['archived', { archived: true }], ['paused', { unpublished: true }], ['draft', { authoringState: 'needsReview' }],
++]) {
++  test(`a lesson students cannot open (${name}) is in neither number`, async () => {
++    const shut = (id) => lesson(id, closed);
++    assert.deepEqual(await ask([FOUR[0], shut('a2'), shut('a3'), shut('a4')]), []);
++    assert.deepEqual(counts(await ask([...FOUR, shut('a5'), shut('a6')], [student(['a1', 'a5', 'a6'])])), [['s1', 1, 4]], 'finished ones too');
++  });
++}
++
++test('a student whose sign-in is turned off is not named', async () => {
++  assert.deepEqual(await ask(FOUR, [student(['a1'], { status: 'disabled' })]), []);
++});
++
++test('a long roster is read in turns, so the page is never held', async () => {
++  let turns = 0;
++  const students = Array.from({ length: 5 }, (_, index) => student(['a1'], { id: `s${index}` }));
++  const rows = await ask(FOUR, students, { turnMs: 0, pause: async () => { turns += 1; } });
++  assert.equal(rows.length, 5);
++  assert.equal(turns, 5);
++});
++
++/* ---------------------------------------------------------- on the screen */
++
++let loader;
++let mount;
++let ToReview;
++let practicePassKey;
++let asked;
++let passes;
++before(async () => {
++  globalThis.dueWorkPasses = (classId) => { asked.push(classId); return passes(classId); };
++  loader = await startRerenderingLoader({ plugins: [{
++    name: 'due-work-answers',
++    enforce: 'pre',
++    transform: (code, id) => {
++      // Answered here: a test never reaches a server.
++      if (id.endsWith('/rewards/rewardsClient.js')) return code.replace(/export const loadClassPracticePassKeys = [\s\S]*?\n\};/, 'export const loadClassPracticePassKeys = async (classId) => globalThis.dueWorkPasses(classId);');
++      // The page's other reads (reviews, questions) are not this test's: without an address they ask nobody.
++      if (id.endsWith('/next/ToReview.jsx')) return code.replace('useWaitingRead({ teacherEmail,', "useWaitingRead({ teacherEmail: '',");
++      return null;
++    },
++  }] });
++  ({ mount } = await loader.ssrLoadModule(RERENDERING_SHIM));
++  ({ practicePassKey } = await loader.ssrLoadModule('/src/platform/rewards/rewardsClient.js'));
++  ToReview = (await loader.ssrLoadModule('/src/components/teacher/next/ToReview.jsx')).default;
++});
++after(async () => { delete globalThis.dueWorkPasses; await loader?.close(); });
++beforeEach(() => { asked = []; passes = async () => new Set(); });
++
++const settle = () => new Promise((resolve) => { setTimeout(resolve, 40); });
++const words = (node) => {
++  if (node === null || node === undefined || typeof node === 'boolean') return '';
++  if (Array.isArray(node)) return node.map(words).join('');
++  if (typeof node === 'object') return words(node.props?.children);
++  return String(node);
++};
++const section = (view) => findElement(view.output, (node) => node.type === 'section' && node.props['aria-labelledby'] === 'tn-review-unfinished');
++const controls = (more = {}) => ({ status: 'ready', classIds: ['c1'], byAssignment: {}, ...more });
++const open = async (more = {}, studentControls = controls()) => {
++  const opened = [];
++  const view = mount(ToReview, { studentControls, homeProps: {
++    teacherEmail: '', isRootAdmin: true, activeClassId: 'c1', classes: [CLASS], nowValue: NOW, allStudents: [student(['a1'])], assignments: FOUR,
++    needsAttentionAcademicCoverage: true, onOpenStudent: (id) => opened.push(id), ...more,
++  } });
++  await settle();
++  return { view, opened };
++};
++
++test('To review names the student, says what is counted, and the name opens them', async () => {
++  const { view, opened } = await open();
++  const said = words(section(view));
++  assert.match(said, /^Not finishing enough work \(1\)Counts only lessons already due\./);
++  assert.match(said, /Reed, Ana · 1 of 4 lessons already due is finished$/);
++  findElement(section(view), (node) => node.type === 'button').props.onClick();
++  assert.deepEqual(opened, ['s1']);
++  assert.deepEqual(asked, ['c1'], 'the passes are read once');
++});
++
++test('a lesson due a few minutes from now is not counted early', async () => {
++  const soon = FOUR.map((assignment) => ({ ...assignment, dueAt: new Date(NOW + 5 * 60_000).toISOString() }));
++  assert.equal(section((await open({ assignments: soon, nowValue: NOW + 60_000 })).view), null);
++});
++
++test('nobody to name: no section, and nothing is asked of the server', async () => {
++  const { view } = await open({ allStudents: [student(['a1', 'a2'])] });
++  assert.equal(section(view), null);
++  assert.deepEqual(asked, []);
++});
++
++test('before the grade records are here nobody is named', async () => {
++  const { view } = await open({ needsAttentionAcademicCoverage: false });
++  assert.equal(section(view), null);
++  assert.deepEqual(asked, []);
++});
++
++test('an excusal in the student\'s private record, or a used Practice Pass, takes the name off', async () => {
++  const excused = Object.fromEntries(['a3', 'a4'].map((assignmentId) => [assignmentId, { s1: { assignmentId, studentId: 's1', classId: 'c1', excused: true } }]));
++  assert.equal(section((await open({}, controls({ byAssignment: excused }))).view), null);
++  assert.deepEqual(asked, [], 'and the passes are not needed');
++  passes = async () => new Set(['a3', 'a4'].map((id) => practicePassKey('s1', 'c1', id)));
++  assert.equal(section((await open()).view), null);
++});
++
++test('while the excusals are on their way, or are another class\'s, nobody is named', async () => {
++  for (const unknown of [null, controls({ status: 'loading' }), controls({ classIds: ['c2'] })]) {
++    assert.equal(section((await open({}, unknown)).view), null);
++  }
++  assert.deepEqual(asked, []);
++});
++
++test('excusals or passes that could not be read: nobody is named, and the section says it was not checked', async () => {
++  const NOT_CHECKED = 'Not finishing enough work Not checked: excused work could not be read.';
++  assert.equal(words(section((await open({}, controls({ status: 'unavailable' }))).view)), NOT_CHECKED);
++  assert.deepEqual(asked, []);
++  passes = async () => { throw new Error('offline'); };
++  assert.equal(words(section((await open()).view)), NOT_CHECKED);
++  assert.deepEqual(asked, ['c1']);
++});
++
++test('a failed read says nothing when nobody could have been named', async () => {
++  const { view } = await open({ allStudents: [student(['a1', 'a2'])] }, controls({ status: 'unavailable' }));
++  assert.equal(section(view), null);
++});
++
++test('one class unread beside one that was read: its students are missing, and the count says there may be more', async () => {
++  passes = async (classId) => { if (classId === 'c2') throw new Error('offline'); return new Set(); };
++  const both = ['c1', 'c2'];
++  const { view } = await open({
++    activeClassId: null, isRootAdmin: false, teacherEmail: 't@example.test',
++    classes: both.map((classId, index) => ({ ...CLASS, classId, name: classId, period: `Period ${index + 1}`, teacherOfRecord: 't@example.test' })),
++    allStudents: [student(['a1']), student([], { id: 's2', firstName: 'Ben', classId: 'c2' })],
++    assignments: FOUR.map((assignment) => ({ ...assignment, assignedClassIds: both })),
++  }, controls({ classIds: both }));
++  const said = words(section(view));
++  assert.match(said, /\(1\+\)Not checked: excused work could not be read\.Counts only lessons already due\.Reed, Ana · 1 of 4/);
++  assert.doesNotMatch(said, /Ben/);
++});

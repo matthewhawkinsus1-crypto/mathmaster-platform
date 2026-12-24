@@ -1,0 +1,859 @@
+diff --git a/docs/plans/switch-ledger/notes/teacher-home-path-line.md b/docs/plans/switch-ledger/notes/teacher-home-path-line.md
+new file mode 100644
+index 000000000..ee9ae3bc9
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/teacher-home-path-line.md
+@@ -0,0 +1,13 @@
++# Teacher Home says who is behind on the week's path (lane: teacher view)
++
++Box **a**, visible changes with no switch, in Classic and in the new view. The words are Q349's table.
++
++**What was wrong:** Home asked the server for a class's week and dropped the answer, so nobody was ever named as behind. It told a teacher who had chosen a class to choose one. It wrote "Establishing Baseline" on every student in the live room, and "No repeated academic pattern is large enough" about grades it had not read.
++
++**What changes:** once a class is chosen and half its week has gone, Home names who is behind. Its box says what was not checked and why. A student whose profile was not read has no badge. Small groups say "Not checked here".
++
++**Two faults of the old, unused code, fixed before it could show:** work finished today was not counted, and a class whose week starts on Sunday was treated as finished on its first day.
++
++**One change nobody should see:** what Release Feedback asks first now loads on the press. That is what keeps a teacher's first load smaller than before. If it cannot load, nothing is released and the teacher is told.
++
++Held by `tests/platform/teacherHomePathLine.test.mjs` and `tests/platform/feedbackReleaseHold.test.mjs`.
+diff --git a/docs/plans/switch-ledger/src/App.jsx.json b/docs/plans/switch-ledger/src/App.jsx.json
+index 7ff317b9d..3bf3c8501 100644
+--- a/docs/plans/switch-ledger/src/App.jsx.json
++++ b/docs/plans/switch-ledger/src/App.jsx.json
+@@ -12,6 +12,7 @@
+ {"key":"6e5bb387d019a081","at":"+4685,3","box":"c","what":"the skill \"Practice this skill\" opens is worked out by the result page, from the same assignment, question and section: the same button for the same assignments"},
+ {"key":"755b58c776a41ad8","at":"+4054","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+ {"key":"8788803bf1aad485","at":"+3749","box":"a","what":"The question before Release Feedback names another teacher's class on the lesson by its name, and never shows an id"},
++{"key":"a9620510474bde7f","at":"+3725,2","box":"a","what":"PROPOSED, Q349: Home, in Classic and in the new view, names students behind on this week's learning path once a class is chosen and half its week has gone. The read was already made and its answer dropped"},
+ {"key":"a964f23d4c64b8e3","at":"+4754","box":"c","what":"the skill \"Practice this skill\" opens is worked out by the result page, from the same assignment, question and section: the same button for the same assignments"},
+ {"key":"a9c352cfe3a2a778","at":"+173,0","box":"c","what":"the skill \"Practice this skill\" opens is worked out by the result page, from the same assignment, question and section: the same button for the same assignments"},
+ {"key":"bd51eafcee792cdc","at":"+3949","box":"a","what":"The Warm-Up band no longer covers the navigator, for the owner's yes (notes/warmup-band-covers-nothing.md)"},
+diff --git a/docs/plans/switch-ledger/src/TeacherHome.jsx.json b/docs/plans/switch-ledger/src/TeacherHome.jsx.json
+index c4056281d..2fbf18802 100644
+--- a/docs/plans/switch-ledger/src/TeacherHome.jsx.json
++++ b/docs/plans/switch-ledger/src/TeacherHome.jsx.json
+@@ -1,12 +1,15 @@
+ [
+ {"key":"205b59fcf03ee441","at":"+267","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach, and is told to ask the administrator instead of being sent to a screen they do not have. For everyone, Home says so when its controls are for the class in session and not the class chosen."},
++{"key":"2bfe97eadd25e642","at":"+36","box":"a","what":"PROPOSED, Q349: the box on Home says what was and was not checked of this week's learning path: no class chosen, still reading, could not be read, too early in the week, or no one behind"},
+ {"key":"342049233d3ad822","at":"+22","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+ {"key":"5b086bb1232092b2","at":"+64","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
++{"key":"5f4eeb42060f94b5","at":"+194","box":"a","what":"PROPOSED, Q349: the box on Home says what was and was not checked of this week's learning path: no class chosen, still reading, could not be read, too early in the week, or no one behind"},
+ {"key":"70036a9a5df464ba","at":"+51,2","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+ {"key":"7a8895c52754a505","at":"+421","box":"c","what":"One more name exported; nothing drawn changes"},
+ {"key":"85413384599b9fde","at":"+112,4","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach, and is told to ask the administrator instead of being sent to a screen they do not have. For everyone, Home says so when its controls are for the class in session and not the class chosen."},
+ {"key":"86e77c238a30e99b","at":"+14","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
+ {"key":"a996b1883086f270","at":"+251,6","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
+ {"key":"aef6c0b28e278197","at":"+312","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+-{"key":"dc122304b383077a","at":"+36","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."}
++{"key":"dc122304b383077a","at":"+36","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
++{"key":"e59a406432ace8a3","at":"+374","box":"a","what":"PROPOSED, Q349: where grades were not read, Suggested Small Groups says 'Not checked here' instead of saying no pattern was found"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
+index c0e4dcfc1..e58324565 100644
+--- a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
++++ b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
+@@ -19,6 +19,7 @@
+ {"key":"55c7165acadf2aa0","at":"+705","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+ {"key":"6a427b12627a6a48","at":"+53","box":"a","what":"\"Open full student record\", for the owner's yes (notes/open-full-student-record.md)"},
+ {"key":"6bf87ec9c7f971cd","at":"+1319,2","box":"a","what":"\"Open full student record\", for the owner's yes (notes/open-full-student-record.md)"},
++{"key":"6cb18033628fe9f8","at":"+18","box":"a","what":"PROPOSED, Q349: the box on Home says what was and was not checked of this week's learning path: no class chosen, still reading, could not be read, too early in the week, or no one behind"},
+ {"key":"71994c313820273d","at":"+99","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+ {"key":"7996c8fd1c381ad6","at":"+880","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
+ {"key":"79fc4ec7faa5de58","at":"+883","box":"c","what":"A handler passed as it is, where a function only passed its arguments on: no behaviour change, and it pays for the new prop in the first load"},
+@@ -34,6 +35,7 @@
+ {"key":"91de7e1e6a670a03","at":"+907","box":"a","what":"A teacher with no class is told who can give one (lesson review, student page); a refused save of a lesson says so; a class unticked and ticked again keeps its place"},
+ {"key":"940ac124cce1b35b","at":"+1252","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+ {"key":"9916619111849b2a","at":"+1046","box":"a","what":"NEEDS THE OWNER'S YES. F23: every way to a screen from the navigation goes through the transition (WCAG 2.4.3)"},
++{"key":"9bec48488d60d298","at":"+707,5","box":"a","what":"PROPOSED, Q349: the box on Home says what was and was not checked of this week's learning path: no class chosen, still reading, could not be read, too early in the week, or no one behind"},
+ {"key":"9e11ac2f8057c9ef","at":"+739","box":"a","what":"NEEDS THE OWNER'S YES. F23: a class chosen while a screen opens is that screen's class, not the one's before it"},
+ {"key":"a04b3cf120b3aa6f","at":"+746,2","box":"a","what":"NEEDS THE OWNER'S YES. Hands Assignments and the Library the new view's values (null with it off), the shared filter among them"},
+ {"key":"a05f964162f03a67","at":"+375,2","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+diff --git a/docs/plans/switch-ledger/src/app/teacher/controls/dolClassControls.js.json b/docs/plans/switch-ledger/src/app/teacher/controls/dolClassControls.js.json
+index c72fb15a5..d88652efc 100644
+--- a/docs/plans/switch-ledger/src/app/teacher/controls/dolClassControls.js.json
++++ b/docs/plans/switch-ledger/src/app/teacher/controls/dolClassControls.js.json
+@@ -1,4 +1,5 @@
+ [
+ {"key":"61024bffd66e2fb7","at":"+32","box":"a","what":"The question before Release Feedback names another teacher's class on the lesson by its name, and never shows an id"},
+-{"key":"80215995e0ae3cf0","at":"+17","box":"a","what":"The question before Release Feedback names another teacher's class on the lesson by its name, and never shows an id"}
++{"key":"80215995e0ae3cf0","at":"+17","box":"a","what":"The question before Release Feedback names another teacher's class on the lesson by its name, and never shows an id"},
++{"key":"9c1a422cedaf4300","at":"+24,9","box":"a","what":"No change when it works: what Release Feedback asks first loads on the press instead of with every teacher's Home. If it cannot load, nothing is released and the teacher is told"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/app/teacher/feedbackReleaseKit.js.json b/docs/plans/switch-ledger/src/app/teacher/feedbackReleaseKit.js.json
+new file mode 100644
+index 000000000..3ba99706c
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/app/teacher/feedbackReleaseKit.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"d6fd232075be4d9d","at":"+1,8 (added)","box":"a","what":"No change when it works: what Release Feedback asks first loads on the press instead of with every teacher's Home. If it cannot load, nothing is released and the teacher is told"}
++]
+diff --git a/docs/plans/switch-ledger/src/app/teacher/needsAttentionInputs.js.json b/docs/plans/switch-ledger/src/app/teacher/needsAttentionInputs.js.json
+new file mode 100644
+index 000000000..9af7965b4
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/app/teacher/needsAttentionInputs.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"a0f4774d5caab0c5","at":"+1,62 (added)","box":"a","what":"PROPOSED, Q349: Home, in Classic and in the new view, names students behind on this week's learning path once a class is chosen and half its week has gone. The read was already made and its answer dropped"}
++]
+diff --git a/docs/plans/switch-ledger/src/app/teacher/teacherKit.js.json b/docs/plans/switch-ledger/src/app/teacher/teacherKit.js.json
+new file mode 100644
+index 000000000..1710873b4
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/app/teacher/teacherKit.js.json
+@@ -0,0 +1,5 @@
++[
++{"key":"2481511550ed8dcf","at":"+65,3","box":"a","what":"No change when it works: what Release Feedback asks first loads on the press instead of with every teacher's Home. If it cannot load, nothing is released and the teacher is told"},
++{"key":"66a5f4429899ab43","at":"+25","box":"a","what":"PROPOSED, Q349: Home, in Classic and in the new view, names students behind on this week's learning path once a class is chosen and half its week has gone. The read was already made and its answer dropped"},
++{"key":"925fc644985b3afd","at":"+69,0","box":"a","what":"No change when it works: what Release Feedback asks first loads on the press instead of with every teacher's Home. If it cannot load, nothing is released and the teacher is told"}
++]
+diff --git a/docs/plans/switch-ledger/src/app/teacher/useTeacherAnalytics.js.json b/docs/plans/switch-ledger/src/app/teacher/useTeacherAnalytics.js.json
+index 746b4d78d..660d0a507 100644
+--- a/docs/plans/switch-ledger/src/app/teacher/useTeacherAnalytics.js.json
++++ b/docs/plans/switch-ledger/src/app/teacher/useTeacherAnalytics.js.json
+@@ -1,4 +1,10 @@
+ [
++{"key":"1d7a9a0a34de715a","at":"+20,2","box":"a","what":"PROPOSED, Q349: Home, in Classic and in the new view, names students behind on this week's learning path once a class is chosen and half its week has gone. The read was already made and its answer dropped"},
++{"key":"39ad6bdc557374bc","at":"+114,0","box":"a","what":"PROPOSED, Q349: Home, in Classic and in the new view, names students behind on this week's learning path once a class is chosen and half its week has gone. The read was already made and its answer dropped"},
+ {"key":"3d30556356fb36de","at":"+126","box":"a","what":"A teacher's screens keep the whole school's answer on a shared period, so a student with no class record is still named as on no roster; the review keeps a lesson's first class first"},
++{"key":"7517b04f48b680f6","at":"+28,2","box":"a","what":"PROPOSED, Q349: Home, in Classic and in the new view, names students behind on this week's learning path once a class is chosen and half its week has gone. The read was already made and its answer dropped"},
++{"key":"a167ad13e9b76db2","at":"+99,15","box":"a","what":"PROPOSED, Q349: Home, in Classic and in the new view, names students behind on this week's learning path once a class is chosen and half its week has gone. The read was already made and its answer dropped"},
++{"key":"a1ff42184f222168","at":"+97","box":"a","what":"PROPOSED, Q349: Home, in Classic and in the new view, names students behind on this week's learning path once a class is chosen and half its week has gone. The read was already made and its answer dropped"},
++{"key":"c4727494f59763e0","at":"+119,2","box":"a","what":"PROPOSED, Q349: Home, in Classic and in the new view, names students behind on this week's learning path once a class is chosen and half its week has gone. The read was already made and its answer dropped"},
+ {"key":"ccd4a129f073a03c","at":"+129,2","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/common/StudentPerformanceBadge.jsx.json b/docs/plans/switch-ledger/src/components/common/StudentPerformanceBadge.jsx.json
+new file mode 100644
+index 000000000..5f5e3f355
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/common/StudentPerformanceBadge.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"62c4e57754f86b32","at":"+54,3","box":"a","what":"PROPOSED, Q349: a student whose learning profile was not read gets no badge, instead of 'Establishing Baseline'. A profile with too little work still says it"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/NeedsAttentionQueue.jsx.json b/docs/plans/switch-ledger/src/components/teacher/NeedsAttentionQueue.jsx.json
+index bab00e346..387306033 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/NeedsAttentionQueue.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/NeedsAttentionQueue.jsx.json
+@@ -2,7 +2,12 @@
+ {"key":"0331496f0eee4175","at":"+13","box":"c","what":"No behaviour change: an option no caller set is a constant, and two needless steps are gone"},
+ {"key":"0e315d654bf491f5","at":"+82,0","box":"c","what":"No behaviour change: an option no caller set is a constant, and two needless steps are gone"},
+ {"key":"1101f99719515b6c","at":"+104","box":"c","what":"No behaviour change: an option no caller set is a constant, and two needless steps are gone"},
++{"key":"2caff7a03676db35","at":"+114","box":"a","what":"PROPOSED, Q349: Home's box is headed 'Students who may need you' and says in plain words that Home does not read grades. the box on Home says what was and was not checked of this week's learning path: no class chosen, still reading, could not be read, too early in the week, or no one behind"},
++{"key":"479282bc49b36565","at":"+93,2","box":"a","what":"PROPOSED, Q349: Home's box is headed 'Students who may need you' and says in plain words that Home does not read grades. the box on Home says what was and was not checked of this week's learning path: no class chosen, still reading, could not be read, too early in the week, or no one behind"},
++{"key":"7bd5420cfea31098","at":"+119","box":"a","what":"PROPOSED, Q349: Home's box is headed 'Students who may need you' and says in plain words that Home does not read grades. the box on Home says what was and was not checked of this week's learning path: no class chosen, still reading, could not be read, too early in the week, or no one behind"},
+ {"key":"bf73a677b1e0f9c9","at":"+142","box":"c","what":"No behaviour change: an option no caller set is a constant, and two needless steps are gone"},
+ {"key":"d3ab3a183dd0e843","at":"+266","box":"c","what":"No behaviour change: an option no caller set is a constant, and two needless steps are gone"},
+-{"key":"f102182cceb0bf26","at":"+72,3","box":"c","what":"No behaviour change: an option no caller set is a constant, and two needless steps are gone"}
++{"key":"e438991bb50f655d","at":"+157","box":"a","what":"PROPOSED, Q349: Home's box is headed 'Students who may need you' and says in plain words that Home does not read grades. the box on Home says what was and was not checked of this week's learning path: no class chosen, still reading, could not be read, too early in the week, or no one behind"},
++{"key":"f102182cceb0bf26","at":"+72,3","box":"c","what":"No behaviour change: an option no caller set is a constant, and two needless steps are gone"},
++{"key":"f32e7e4d78bed89c","at":"+72,2","box":"a","what":"PROPOSED, Q349: Home's box is headed 'Students who may need you' and says in plain words that Home does not read grades. the box on Home says what was and was not checked of this week's learning path: no class chosen, still reading, could not be read, too early in the week, or no one behind"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/StudentSupportDashboard.jsx.json b/docs/plans/switch-ledger/src/components/teacher/StudentSupportDashboard.jsx.json
+new file mode 100644
+index 000000000..15217f300
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/StudentSupportDashboard.jsx.json
+@@ -0,0 +1,4 @@
++[
++{"key":"527666eca3abb2dd","at":"+333","box":"a","what":"PROPOSED, Q349: where grades were not read, Suggested Small Groups says 'Not checked here' instead of saying no pattern was found"},
++{"key":"a6d12cd997f92399","at":"+49,2","box":"a","what":"PROPOSED, Q349: where grades were not read, Suggested Small Groups says 'Not checked here' instead of saying no pattern was found"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/next/NewTeacherHome.jsx.json b/docs/plans/switch-ledger/src/components/teacher/next/NewTeacherHome.jsx.json
+index 030813278..fd4355e8a 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/next/NewTeacherHome.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/next/NewTeacherHome.jsx.json
+@@ -5,6 +5,7 @@
+ {"key":"320606c761935be9","at":"+306,14","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. The classic list of who needs a check, under its line on Home"},
+ {"key":"320b5d7dd8802cb5","at":"+258","box":"d","what":"A fix: \"+ Points\" in the new teacher view (off until a teacher presses \"Try the new teacher view\") names the student instead of \"Name unavailable\". Tests: newViewAwardNames.test.mjs, studentNameJourneys.mjs N5"},
+ {"key":"3bd69cacb70c11f9","at":"+332","box":"a","what":"The new view only: Home before a class, or its bell times, exist"},
++{"key":"40fdeda4cfe96797","at":"+63","box":"a","what":"PROPOSED, Q349, seen in the new view: 'See who' on Home says what was not checked of this week's learning path"},
+ {"key":"427885c43ce686d1","at":"+214","box":"a","what":"The new view only: Home before a class, or its bell times, exist"},
+ {"key":"5e59b066fd60d10f","at":"+61,3","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. The classic list of who needs a check, under its line on Home; and every class, for the not-on-a-roster row only"},
+ {"key":"6c0900521a343b61","at":"+300","box":"a","what":"NEEDS THE OWNER'S YES. New view only, Home: draws the not-on-a-roster row, and its button"},
+@@ -15,6 +16,7 @@
+ {"key":"a3a95d8c1aa7a21e","at":"+111,2","box":"a","what":"The new view only: Home says it does not know the held Recoveries"},
+ {"key":"b86e57c5a31b41af","at":"+23","box":"a","what":"In the new view the Live room, alert list and questions panel arrive when first drawn; offline the Live room says it is waiting"},
+ {"key":"b9c9e91801546e4e","at":"+187,10","box":"a","what":"The new view only: Home before a class, or its bell times, exist"},
++{"key":"c21db514d55f1cac","at":"+362","box":"a","what":"PROPOSED, Q349, seen in the new view: 'See who' on Home says what was not checked of this week's learning path"},
+ {"key":"c26d87e45afd9e72","at":"+218,20","box":"a","what":"The new view only: Home before a class, or its bell times, exist"},
+ {"key":"dacf0e3aa7f8e9b2","at":"+341","box":"a","what":"In the new view the Live room, alert list and questions panel arrive when first drawn; offline the Live room says it is waiting"},
+ {"key":"dcd89d20a5cff050","at":"+93,2","box":"a","what":"NEEDS THE OWNER'S YES. New view only, Home: draws the not-on-a-roster row, and its button. Whether a student is on no roster is told by every class of the school, so a period shared with a colleague counts; every other row still reads only the teacher's own classes"},
+diff --git a/docs/plans/switch-ledger/src/platform/teacher/needsAttention.js.json b/docs/plans/switch-ledger/src/platform/teacher/needsAttention.js.json
+new file mode 100644
+index 000000000..5bbe99a20
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/teacher/needsAttention.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"dc92cc89b4025054","at":"+95,27","box":"a","what":"PROPOSED, Q349: the box on Home says what was and was not checked of this week's learning path: no class chosen, still reading, could not be read, too early in the week, or no one behind"}
++]
+diff --git a/src/App.jsx b/src/App.jsx
+index 990d55451..e9e6ba871 100644
+--- a/src/App.jsx
++++ b/src/App.jsx
+@@ -3726,8 +3726,8 @@ function App() {
+     profileDrawerStudentDetail, setProfileDrawerStudentDetail, studentSupportEvents, teacherKit,
+     studentSessionSummaries, pacingByClass, skillOverrides, weeklyGoalsByClass, weeklyPathCompletionsByStudent,
+     profileDrawerStudentId, profileSupportHistory, setProfileSupportHistory, weeklyPathTruncated, setQuickSearchOpen,
+-    weeklyPathProgressLoadedFor, now, courseProfiles, classesById, teacherLearningProfiles, teacherWeeklyRoster,
+-    teacherWeeklyGoalsByStudent, setGradebookFilter,
++    weeklyPathProgressLoadedFor, now, courseProfiles, classesById, teacherLearningProfiles,
++    weeklyPathGoalSnapshotsByStudent, setGradebookFilter,
+   );
+ 
+   /*
+diff --git a/src/TeacherHome.jsx b/src/TeacherHome.jsx
+index 2321929bf..b6bd4d228 100644
+--- a/src/TeacherHome.jsx
++++ b/src/TeacherHome.jsx
+@@ -33,7 +33,7 @@ const greetingFor = (date) => {
+ // Landing tab for teachers: today's classes at a glance, so a period's
+ // status and roster are one click away instead of hunting through the
+ // class-period dropdown on Grades or scrolling the full Classes grid.
+-export default function TeacherHome({ allStudents = [], studentIdentityIndex = null, assignments = [], classSchedule, nowValue = Date.now(), presenceById = {}, onSelectPeriod, onOpenStudent, onUnlockDOL = null, dolUnlockBusyKey = null, onGrantDOLAttempt = null, dolAttemptGrantBusyKey = null, onToggleWarmup = null, warmupControlBusyKey = null, onToggleSectionAccess = null, sectionAccessBusyKey = null, needsAttention = [], needsAttentionCompletionCoverage = true, needsAttentionAcademicCoverage = true, onOpenWeeklyPath = null, onOpenAdministration = null, learningProfilesByStudentId = {}, activeClassId = null, classes = [], noClassOfTheirs = false, teacherUid = '', teacherEmail = '', teacherLabel = 'Your teacher', isRootAdmin = false, studentSupportEvents = [], studentSessionSummaries = [], onRecordStudentSupportEvent = null, onRecommendPersonalPath = null, pathInterventionBusyStudentId = null, liveTeachingSession = null, onTeachAssignment = null, onResumeTeaching = null, onEndLiveTeaching = null, onDolControl = null, dolControlBusyKey = null, onOpenAssignment = null, onSelectClass = null, liveFocus = null, gradingPeriodSettings = null, onLiveClassChange = null, onInspectResponse = null }) {
++export default function TeacherHome({ allStudents = [], studentIdentityIndex = null, assignments = [], classSchedule, nowValue = Date.now(), presenceById = {}, onSelectPeriod, onOpenStudent, onUnlockDOL = null, dolUnlockBusyKey = null, onGrantDOLAttempt = null, dolAttemptGrantBusyKey = null, onToggleWarmup = null, warmupControlBusyKey = null, onToggleSectionAccess = null, sectionAccessBusyKey = null, needsAttention = [], needsAttentionCompletionCoverage = true, needsAttentionAcademicCoverage = true, needsAttentionWeeklyLine = '', onOpenWeeklyPath = null, onOpenAdministration = null, learningProfilesByStudentId = {}, activeClassId = null, classes = [], noClassOfTheirs = false, teacherUid = '', teacherEmail = '', teacherLabel = 'Your teacher', isRootAdmin = false, studentSupportEvents = [], studentSessionSummaries = [], onRecordStudentSupportEvent = null, onRecommendPersonalPath = null, pathInterventionBusyStudentId = null, liveTeachingSession = null, onTeachAssignment = null, onResumeTeaching = null, onEndLiveTeaching = null, onDolControl = null, dolControlBusyKey = null, onOpenAssignment = null, onSelectClass = null, liveFocus = null, gradingPeriodSettings = null, onLiveClassChange = null, onInspectResponse = null }) {
+   const now = nowValue instanceof Date ? nowValue : new Date(nowValue);
+   const [recoveryClassId, setRecoveryClassId] = useState('');
+   // The live tiles are on the projector (LiveClassMonitor's Large room tiles).
+@@ -191,6 +191,7 @@ export default function TeacherHome({ allStudents = [], studentIdentityIndex = n
+       queue={needsAttention}
+       completionCoverage={needsAttentionCompletionCoverage}
+       academicCoverage={needsAttentionAcademicCoverage}
++      weeklyLine={needsAttentionWeeklyLine}
+       onOpenStudent={onOpenStudent}
+       onOpenWeeklyPath={onOpenWeeklyPath}
+       onOpenAdministration={onOpenAdministration}
+@@ -370,6 +371,7 @@ export default function TeacherHome({ allStudents = [], studentIdentityIndex = n
+           students={supportRoster}
+           profilesByStudentId={learningProfilesByStudentId}
+           needsAttention={needsAttention}
++          academicCoverage={needsAttentionAcademicCoverage}
+           supportEvents={studentSupportEvents}
+           sessionSummaries={studentSessionSummaries}
+           classId={classIdInSession}
+diff --git a/src/app/teacher/TeacherWorkspace.jsx b/src/app/teacher/TeacherWorkspace.jsx
+index d383f91fa..882cad396 100644
+--- a/src/app/teacher/TeacherWorkspace.jsx
++++ b/src/app/teacher/TeacherWorkspace.jsx
+@@ -15,6 +15,7 @@
+  * the Assignments list take from ./teacherAuthoringKit.js (./authoringKitLoader
+  * .js) instead of importing them, so they are not downloaded before Home.
+  */
++import { weeklyPathLine } from '../../platform/teacher/needsAttention.js';
+ import { Suspense, use, useEffect, useState } from 'react';
+ // Shared with App so the sheets form their own chunk that links before App.css.
+ import '../shell/leadingStyles.js';
+@@ -711,6 +712,11 @@ export default function TeacherWorkspace({
+       onSelectPeriod={handleGoToClassFromHome}
+       needsAttention={needsAttentionQueue}
+       needsAttentionCompletionCoverage={Boolean(activeClass.classId) && weeklyPathProgressLoadedFor === activeClass.classId}
++      needsAttentionWeeklyLine={weeklyPathLine({
++        classChosen: Boolean(activeClass.classId), now,
++        weekKey: weeklyPathWeekKey,
++        loaded: weeklyPathProgressLoadedFor === activeClass.classId, loading: weeklyPathProgressLoading,
++      })}
+       needsAttentionAcademicCoverage={teacherStudentDataMode === 'full'}
+       learningProfilesByStudentId={teacherLearningProfiles}
+       activeClassId={activeClass.classId}
+diff --git a/src/app/teacher/controls/dolClassControls.js b/src/app/teacher/controls/dolClassControls.js
+index 094e55c7b..33a77d1bb 100644
+--- a/src/app/teacher/controls/dolClassControls.js
++++ b/src/app/teacher/controls/dolClassControls.js
+@@ -21,8 +21,15 @@ export function createDolClassControls(
+     // One release opens worked solutions in EVERY class this is assigned to:
+     // name everyone who has not finished, by class, before it goes
+     // (app/teacher/feedbackReleaseHold.js; coordinator QA M3). Only a teacher
+-    // releases feedback, so all three come from the teacher kit.
+-    const { describeFeedbackRelease, readReleaseControls, releaseHoldReport } = requireTeacherKit();
++    // releases feedback, so all three come from the teacher kit, two of them
++    // loaded on this press.
++    // Not loaded, nobody was named: nothing is released, and the teacher is told.
++    const { loadFeedbackRelease, readReleaseControls } = requireTeacherKit();
++    const hold = await loadFeedbackRelease().catch((error) => {
++      toastError('Could not release assessment feedback', error.message);
++    });
++    if (!hold) return;
++    const { describeFeedbackRelease, releaseHoldReport } = hold;
+     // Every assigned class's extensions, not only the classes on screen.
+     const privateRecords = await readReleaseControls({
+       db, assignment, email: user?.email || '', isRootAdmin: user?.isRootAdmin === true,
+diff --git a/src/app/teacher/feedbackReleaseKit.js b/src/app/teacher/feedbackReleaseKit.js
+new file mode 100644
+index 000000000..9fb3de675
+--- /dev/null
++++ b/src/app/teacher/feedbackReleaseKit.js
+@@ -0,0 +1,8 @@
++/*
++ * What releasing an assignment's feedback asks first: who is still working, and
++ * which classes could not be checked. It is loaded when a teacher presses
++ * Release (teacherKit.js loadFeedbackRelease), so it costs a teacher's Home
++ * first load nothing. (The reader of the extensions stays in the kit: loaded
++ * apart, it split a file of every student's first load in two.)
++ */
++export { describeFeedbackRelease, releaseHoldReport } from './feedbackReleaseHold.js';
+diff --git a/src/app/teacher/needsAttentionInputs.js b/src/app/teacher/needsAttentionInputs.js
+new file mode 100644
+index 000000000..5c36f7aec
+--- /dev/null
++++ b/src/app/teacher/needsAttentionInputs.js
+@@ -0,0 +1,62 @@
++/*
++ * WHAT THE NEEDS-ATTENTION QUEUE IS BUILT FROM (teacher kit).
++ *
++ * The shared teacher data hook worked these out itself, in every student's
++ * first load. Only a teacher's Home uses them, so they load with the teacher
++ * kit (./teacherKit.js).
++ *
++ * The week's Path rows are the class's SAVED goals, which come back with the
++ * completions Home already asks for (getTeacherWeeklyPathCompletions). Home
++ * plans nobody's week itself: a plan for each of 26 students took about 50 ms,
++ * again on every tick. A student who has not opened this week has no saved
++ * goal yet, so the number of sessions their class asks for stands in for it.
++ */
++import { formatStudentName } from '../../platform/studentName.js';
++import { weekFractionAt } from '../../platform/teacher/needsAttention.js';
++import { studentsInClass, unplaceableStudents } from '../../../functions/shared/classModel.mjs';
++
++const named = (student) => ({ ...student, displayName: formatStudentName(student) });
++
++/** The sessions a class asks of a student whose week is not saved yet: no more than the skills its teacher chose. */
++const sessionsAsked = ({ sessions, selectionMode, pinnedSkills }) => (
++  selectionMode === 'teacherSelected' ? Math.min(sessions, pinnedSkills.length) : sessions
++);
++
++/**
++ * `students`: the roster in view (the chosen class's, or everyone's).
++ * `weeklyLoaded`: this week's completions were read for the chosen class.
++ * `today`: when today began. `now`: this moment, which is what work finished
++ * today is counted against. `weekKey`: the class's week. `settings`: what the
++ * class asks for each week. `weekRows`: weeklyPathGoal.js buildTeacherWeeklyView. App
++ * hands both over rather than this module importing them: shared with the kit,
++ * those modules split into more files of the student's first load.
++ */
++export const needsAttentionInputs = ({
++  students = [], allStudents = [], classes = [], classesById = {}, weeklyLoaded = false,
++  weekKey, settings, weekRows, goals = {}, completions = {}, truncated = false, today, now = Date.now(),
++}) => {
++  const goalSessions = sessionsAsked(settings);
++  return {
++    students: students.map(named),
++    weeklyByStudentId: weeklyLoaded ? Object.fromEntries(weekRows(
++      students.map((student) => ({
++        studentId: student.id,
++        studentName: formatStudentName(student, { lastFirst: false }),
++        goal: goals[student.id] || { goalSessions },
++        completions: completions[student.id] || [],
++      })),
++      { now },
++    ).map((row) => [row.studentId, row])) : {},
++    classSizes: Object.fromEntries(classes.map((entry) => [
++      entry.classId,
++      studentsInClass({ students: allStudents, classes, classId: entry.classId }).length,
++    ])),
++    unplaceable: unplaceableStudents({ students: allStudents, classes: Object.values(classesById) }).map(named),
++    weeklyProgressTruncated: truncated,
++    // The school's: "no classes have been created" is not "you teach none".
++    classCount: Object.values(classesById).filter((entry) => entry?.status !== 'archived').length,
++    // How far through the week we are, so nobody is told on Monday morning that
++    // a student has not finished the week's work.
++    weekFraction: weekFractionAt(today, weekKey),
++  };
++};
+diff --git a/src/app/teacher/teacherKit.js b/src/app/teacher/teacherKit.js
+index 4250aa8d6..159dbb1d3 100644
+--- a/src/app/teacher/teacherKit.js
++++ b/src/app/teacher/teacherKit.js
+@@ -22,6 +22,7 @@
+  * load then (useTeacherActionCenterData), not before a teacher's Home draws.
+  */
+ export { buildNeedsAttentionQueue } from '../../platform/teacher/needsAttention.js';
++export { needsAttentionInputs } from './needsAttentionInputs.js';
+ export { projectTestCycleTeacherActions } from '../../platform/teacher/testCycleActionProjection.js';
+ export {
+   classDolFieldPatch,
+@@ -61,10 +62,11 @@ export {
+   buildDolWindowOpening,
+   scheduledDolDateFor,
+ } from '../../platform/assessment/assessmentRecovery.js';
+-export { describeFeedbackRelease, releaseHoldReport } from './feedbackReleaseHold.js';
++// Only when a teacher presses Release (feedbackReleaseKit.js), so it is not on Home's first load.
++export const loadFeedbackRelease = () => import('./feedbackReleaseKit.js');
++export { readReleaseControls } from './feedbackReleaseControls.js';
+ export { createWeeklyPathProgressRefresh } from '../../platform/path/weeklyPathProgressRefresh.js';
+ export { followWeeklyPathProgress } from './weeklyPathProgress.js';
+-export { readReleaseControls } from './feedbackReleaseControls.js';
+ // A teacher's controls: the handlers behind the teacher's screen, which App
+ // builds each render from its own state once this kit is here (./controls/*).
+ export { createExportJsonDialogControls } from './controls/exportJsonDialogControls.js';
+diff --git a/src/app/teacher/useTeacherAnalytics.js b/src/app/teacher/useTeacherAnalytics.js
+index 23c177e19..9b7473fd1 100644
+--- a/src/app/teacher/useTeacherAnalytics.js
++++ b/src/app/teacher/useTeacherAnalytics.js
+@@ -17,16 +17,16 @@ import { buildStudentLearningProfile } from '../../platform/profile/studentLearn
+ import { adaptLegacyMasteryToPhase5 } from '../../platform/profile/legacyMasteryAdapter.js';
+ import { overridesForClassContext, storedPacingForClassContext, storedWeeklyGoalForClassContext } from '../../platform/path/pathStore.js';
+ import { buildWeeklyPathPlan } from '../../platform/path/weeklyPathPlan.js';
+-import { buildTeacherWeeklyView, dueAtFor, weekKeyFor, weekStartsOnFor, weeklyPlanClassInputs } from '../../platform/path/weeklyPathGoal.js';
+-import { resolveStudentCourseContext, studentsInClass, unplaceableStudents } from '../../../functions/shared/classModel.mjs';
++import { buildTeacherWeeklyView, dueAtFor, normalizeWeeklyGoalConfig, weekKeyFor, weekStartsOnFor, weeklyPlanClassInputs } from '../../platform/path/weeklyPathGoal.js';
++import { resolveStudentCourseContext, studentsInClass } from '../../../functions/shared/classModel.mjs';
+ 
+ export function useTeacherAnalytics(
+   user, teacherTab, classes, activeClass, setActiveClass, assignments, allStudents, teacherRosterSummaries,
+   profileDrawerStudentDetail, setProfileDrawerStudentDetail, studentSupportEvents, teacherKit,
+   studentSessionSummaries, pacingByClass, skillOverrides, weeklyGoalsByClass, weeklyPathCompletionsByStudent,
+   profileDrawerStudentId, profileSupportHistory, setProfileSupportHistory, weeklyPathTruncated, setQuickSearchOpen,
+-  weeklyPathProgressLoadedFor, now, courseProfiles, classesById, teacherLearningProfiles, teacherWeeklyRoster,
+-  teacherWeeklyGoalsByStudent, setGradebookFilter,
++  weeklyPathProgressLoadedFor, now, courseProfiles, classesById, teacherLearningProfiles,
++  weeklyPathGoalSnapshotsByStudent, setGradebookFilter,
+ ) {
+   // Students in the class the teacher is working in.
+   //
+@@ -94,47 +94,30 @@ export function useTeacherAnalytics(
+ 
+   const needsAttentionQueue = useMemo(() => {
+     if (!teacherKit || !['home', 'classesWorkspace'].includes(teacherTab)) return [];
+-    const scoped = activeClass.classId ? studentsInActiveClass : allStudents;
+-    const weeklyLoaded = Boolean(activeClass.classId) && weeklyPathProgressLoadedFor === activeClass.classId;
+-    const weeklyByStudentId = !weeklyLoaded ? {} : Object.fromEntries(buildTeacherWeeklyView(
+-      teacherWeeklyRoster.map((student) => ({
+-        studentId: student.id,
+-        studentName: formatStudentName(student, { lastFirst: false }),
+-        goal: teacherWeeklyGoalsByStudent[student.id] || null,
+-        completions: weeklyPathCompletionsByStudent[student.id] || [],
+-      })).filter((entry) => entry.goal),
+-      { now: queueDayStart },
+-    ).map((row) => [row.studentId, row]));
+-
+-    const classSizes = Object.fromEntries(classes.map((entry) => [
+-      entry.classId,
+-      studentsInClass({ students: allStudents, classes, classId: entry.classId }).length,
+-    ]));
+-
+-    // How far through the week we are, so nobody is told on Monday morning that
+-    // a student has not finished the week's work. The week runs Monday to Sunday
+-    // and closes at midnight Sunday night, so Monday is 0 and Sunday is 1 — the
+-    // weekend is still working time, not a week already gone.
+-    const day = new Date(queueDayStart).getDay();
+-    const weekFraction = Math.min(1, Math.max(0, ((day + 6) % 7) / 6));
+-
++    // What the queue is built from is worked out in the kit (./needsAttentionInputs.js).
+     return teacherKit.buildNeedsAttentionQueue({
+-      students: scoped.map((student) => ({ ...student, displayName: formatStudentName(student) })),
++      ...teacherKit.needsAttentionInputs({
++        students: activeClass.classId ? studentsInActiveClass : allStudents,
++        allStudents, classes, classesById,
++        weekKey: weeklyPathWeekKey,
++        weeklyLoaded: Boolean(activeClass.classId) && weeklyPathProgressLoadedFor === activeClass.classId,
++        goals: weeklyPathGoalSnapshotsByStudent,
++        completions: weeklyPathCompletionsByStudent,
++        truncated: weeklyPathTruncated,
++        today: queueDayStart,
++        settings: normalizeWeeklyGoalConfig(
++          storedWeeklyGoalForClassContext(weeklyGoalsByClass, activeClass) || {},
++          { honors: String(classesById[activeClass.classId]?.courseLevel || '').toLowerCase() === 'honors' },
++        ),
++        weekRows: buildTeacherWeeklyView,
++      }),
+       profilesByStudentId: teacherLearningProfiles,
+-      weeklyByStudentId,
+-      classSizes,
+-      unplaceable: unplaceableStudents({ students: allStudents, classes: Object.values(classesById) })
+-        .map((student) => ({ ...student, displayName: formatStudentName(student) })),
+-      weeklyProgressTruncated: weeklyPathTruncated,
+-      // The school's: "no classes have been created" is not "you teach none".
+-      classCount: Object.values(classesById).filter((entry) => entry?.status !== 'archived').length,
+-      weekFraction,
+       supportEvents: studentSupportEvents,
+       now: queueDayStart,
+     });
+   }, [
+-    activeClass.classId, studentsInActiveClass, allStudents, classes,
+-    teacherLearningProfiles, teacherWeeklyRoster, teacherWeeklyGoalsByStudent,
++    activeClass, studentsInActiveClass, allStudents, classes, weeklyPathWeekKey,
++    classesById, teacherLearningProfiles, weeklyGoalsByClass, weeklyPathGoalSnapshotsByStudent,
+     weeklyPathCompletionsByStudent, weeklyPathTruncated, weeklyPathProgressLoadedFor, queueDayStart, studentSupportEvents,
+     teacherTab, teacherKit,
+   ]);
+diff --git a/src/components/common/StudentPerformanceBadge.jsx b/src/components/common/StudentPerformanceBadge.jsx
+index d03f62d85..c2a7b910a 100644
+--- a/src/components/common/StudentPerformanceBadge.jsx
++++ b/src/components/common/StudentPerformanceBadge.jsx
+@@ -51,13 +51,9 @@ export default function StudentPerformanceBadge({
+   onClick = null,
+   studentName = null,
+ }) {
+-  if (!profile) {
+-    return (
+-      <span style={chip(BAND_TONE[BASELINE], size)} title="No profile has been built for this student yet.">
+-        Establishing Baseline
+-      </span>
+-    );
+-  }
++  // No profile: this student's work has not been read here, so nothing is said about it.
++  // "Establishing Baseline" is what a profile says, after reading too little work.
++  if (!profile) return null;
+ 
+   const band = profile.instructionalBand;
+   const projection = profile.performanceProjection;
+diff --git a/src/components/teacher/NeedsAttentionQueue.jsx b/src/components/teacher/NeedsAttentionQueue.jsx
+index 9c287c994..23fc9d970 100644
+--- a/src/components/teacher/NeedsAttentionQueue.jsx
++++ b/src/components/teacher/NeedsAttentionQueue.jsx
+@@ -69,6 +69,8 @@ const filterButton = (active) => ({
+   cursor: 'pointer',
+ });
+ 
++const GRADES_NOT_READ = 'Home does not read students’ grades. Open Students to see who is falling behind.';
++
+ // Rows drawn before "Show all".
+ const MAX_VISIBLE = 6;
+ 
+@@ -88,6 +90,8 @@ export default function NeedsAttentionQueue({
+   // student's complete assignment history. False means academic-history
+   // findings are intentionally not loaded on this surface.
+   academicCoverage = true,
++  // What is known of the chosen class's learning path, in words (needsAttention.js weeklyPathLine).
++  weeklyLine = '',
+ }) {
+   const [kind, setKind] = useState(null);
+   const [urgency, setUrgency] = useState(null);
+@@ -107,13 +111,12 @@ export default function NeedsAttentionQueue({
+     return (
+       <section style={{ padding: '16px 18px', border: '1px solid var(--mm-border)', borderRadius: 10, background: 'var(--mm-surface)', marginBottom: 22 }}>
+         <h2 style={{ margin: 0, fontSize: 'calc(17 * var(--mm-px))' }}>
+-          {academicCoverage ? 'Nothing needs your attention right now' : 'Live classroom ready'}
++          {academicCoverage ? 'Nothing needs your attention right now' : 'Students who may need you'}
+         </h2>
+         <p style={{ margin: '6px 0 0', color: 'var(--mm-text-muted)', fontSize: 'calc(13.5 * var(--mm-px))' }}>
+           {academicCoverage
+             ? <>No prerequisite gaps, reasoning gaps, slipping retention{completionCoverage ? ' or overdue path work' : ''} above the reporting threshold. This panel stays quiet on purpose — a queue that always has something in it stops meaning anything.</>
+-            : <>Home is using the lightweight live roster so it does not keep every student&apos;s historical grade record in memory. Open Students, Weekly Path, Grades, TEKS &amp; Mastery, Analytics, or Exams when you need full academic-history analysis.</>}
+-          {!completionCoverage && ' Choose a class above to include this week’s learning-path completion.'}
++            : `${GRADES_NOT_READ} ${weeklyLine}`}
+         </p>
+       </section>
+     );
+@@ -151,9 +154,7 @@ export default function NeedsAttentionQueue({
+       <header style={{ padding: '15px 18px 12px', borderBottom: '1px solid var(--mm-border-soft)' }}>
+         {(!completionCoverage || !academicCoverage) && (
+           <p style={{ margin: '0 0 10px', padding: '8px 10px', borderRadius: 8, background: 'var(--mm-surface-control)', color: 'var(--mm-text)', fontSize: 'calc(12.5 * var(--mm-px))' }}>
+-            {!academicCoverage
+-              ? 'Home is showing live/system information from the lightweight roster. Full academic-history findings load only on detail screens.'
+-              : 'Showing academic and system items only. Choose a class above to include this week\'s learning-path completion.'}
++            {`${academicCoverage ? '' : GRADES_NOT_READ} ${completionCoverage ? '' : weeklyLine}`.trim()}
+           </p>
+         )}
+         <div style={{ display: 'flex', alignItems: 'baseline', gap: 10, flexWrap: 'wrap' }}>
+diff --git a/src/components/teacher/StudentSupportDashboard.jsx b/src/components/teacher/StudentSupportDashboard.jsx
+index 3a7039d97..49880643d 100644
+--- a/src/components/teacher/StudentSupportDashboard.jsx
++++ b/src/components/teacher/StudentSupportDashboard.jsx
+@@ -46,6 +46,8 @@ const fmt = (value) => {
+ export default function StudentSupportDashboard({
+   students = [],
+   profilesByStudentId = {},
++  // False on Home, which reads no grades: the academic patterns groups are made from were not looked for.
++  academicCoverage = true,
+   needsAttention = [],
+   supportEvents = [],
+   sessionSummaries = [],
+@@ -328,7 +330,7 @@ export default function StudentSupportDashboard({
+               </div>
+               <button type="button" style={{ ...actionButton, marginTop: 6 }} onClick={() => saveGroup(group)}>Save group</button>
+             </div>
+-          )) : <div style={{ color: 'var(--mm-text-subtle)', fontSize: 'calc(12 * var(--mm-px))' }}>No repeated academic pattern is large enough for a suggested group.</div>}
++          )) : <div style={{ color: 'var(--mm-text-subtle)', fontSize: 'calc(12 * var(--mm-px))' }}>{academicCoverage ? 'No repeated academic pattern is large enough for a suggested group.' : 'Not checked here: Home does not read students’ grades.'}</div>}
+         </div>
+ 
+         <div style={cardStyle}>
+diff --git a/src/components/teacher/next/NewTeacherHome.jsx b/src/components/teacher/next/NewTeacherHome.jsx
+index 2121e40d9..e7ae3d0ff 100644
+--- a/src/components/teacher/next/NewTeacherHome.jsx
++++ b/src/components/teacher/next/NewTeacherHome.jsx
+@@ -60,7 +60,7 @@ export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork
+   const {
+     allStudents = [], assignments = [], classes = [], allClasses = classes, classSchedule, nowValue = Date.now(), presenceById = {},
+     needsAttention = [], needsAttentionAcademicCoverage = false, studentSupportEvents = [], activeClassId = null, teacherEmail = '', isRootAdmin = false, liveFocus = null,
+-    onOpenStudent, onOpenAssignment, onSelectClass, onOpenAdministration, onOpenWeeklyPath, needsAttentionCompletionCoverage,
++    onOpenStudent, onOpenAssignment, onSelectClass, onOpenAdministration, onOpenWeeklyPath, needsAttentionCompletionCoverage, needsAttentionWeeklyLine,
+     onToggleWarmup, onToggleSectionAccess, onUnlockDOL, onGrantDOLAttempt, onDolControl,
+     warmupControlBusyKey, sectionAccessBusyKey, dolUnlockBusyKey, dolAttemptGrantBusyKey, dolControlBusyKey,
+   } = homeProps;
+@@ -359,6 +359,7 @@ export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork
+                     queue={attentionRows(needsAttention)}
+                     completionCoverage={needsAttentionCompletionCoverage}
+                     academicCoverage={needsAttentionAcademicCoverage}
++                    weeklyLine={needsAttentionWeeklyLine}
+                     onOpenStudent={onOpenStudent}
+                     onOpenWeeklyPath={onOpenWeeklyPath}
+                     onOpenAdministration={onOpenAdministration}
+diff --git a/src/platform/teacher/needsAttention.js b/src/platform/teacher/needsAttention.js
+index beadb9883..b1507ccd3 100644
+--- a/src/platform/teacher/needsAttention.js
++++ b/src/platform/teacher/needsAttention.js
+@@ -92,6 +92,33 @@ export const THRESHOLDS = Object.freeze({
+   minRollUpStudents: 3,
+ });
+ 
++/** The day the week named `weekKey` (its first day, YYYY-MM-DD) starts on: 0 Sunday to 6 Saturday; Monday when none is named. */
++const startDayOf = (weekKey) => (weekKey ? new Date(`${weekKey}T12:00:00`).getDay() : 1);
++
++/**
++ * How much of the class's week has gone: 0 on the day it starts, 1 on its last
++ * day. The weekend is still working time. `weekKey` is the class's own week:
++ * on a Monday week, a Sunday-start class would read as finished on its first day.
++ */
++export const weekFractionAt = (now, weekKey) => ((new Date(now).getDay() - startDayOf(weekKey) + 7) % 7) / 6;
++
++const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
++
++/**
++ * What Home says about the chosen class's learning path when no row says it:
++ * why there is none. Never "no one is behind" before the read has answered, or
++ * before the day the rule starts to speak.
++ */
++export const weeklyPathLine = ({ classChosen = false, loaded = false, loading = false, weekKey, now = Date.now() } = {}) => {
++  if (!classChosen) return 'This week’s learning path is checked once you choose a class.';
++  if (loading && !loaded) return 'Checking this week’s learning path…';
++  if (!loaded) return 'This week’s learning path could not be read for this class.';
++  if (weekFractionAt(now, weekKey) < THRESHOLDS.weekFractionBeforeNagging) {
++    return `This week’s learning path is checked from ${DAYS[(startDayOf(weekKey) + Math.ceil(THRESHOLDS.weekFractionBeforeNagging * 6)) % 7]}.`;
++  }
++  return 'No one in this class is behind on this week’s learning path. Students marked absent are left out.';
++};
++
+ const list = (value) => (Array.isArray(value) ? value : []);
+ const pct = (value) => `${Math.round((Number(value) || 0) * 100)}%`;
+ 
+diff --git a/tests/browser/teacherWorkflow/studentNameJourneys.mjs b/tests/browser/teacherWorkflow/studentNameJourneys.mjs
+index ae2d792b1..0690f55a6 100644
+--- a/tests/browser/teacherWorkflow/studentNameJourneys.mjs
++++ b/tests/browser/teacherWorkflow/studentNameJourneys.mjs
+@@ -325,7 +325,7 @@ const expectStoredNameIsNotAnId = (journey, where, record, studentId) => {
+ const journeys = {
+   async N1(page) {
+     const J = 'N1';
+-    expect(J, /lightweight live roster/.test(await text(page.locator('body'))), 'Home runs on the lightweight (summary) roster');
++    expect(J, /Home does not read students’ grades/.test(await text(page.locator('body'))), 'Home runs on the lightweight (summary) roster');
+     await chooseLab(page);
+     const live = page.locator('#home-live-class');
+     await live.waitFor();
+diff --git a/tests/platform/feedbackReleaseHold.test.mjs b/tests/platform/feedbackReleaseHold.test.mjs
+index 1de4719af..e13c91e91 100644
+--- a/tests/platform/feedbackReleaseHold.test.mjs
++++ b/tests/platform/feedbackReleaseHold.test.mjs
+@@ -161,9 +161,12 @@ test('App asks before releasing, with the still-working list, from what the teac
+   // Only a teacher releases feedback: the three come from the teacher kit
+   // (src/app/teacher/teacherKit.js), never with a student's first load.
+   const kit = await import('../../src/app/teacher/teacherKit.js');
+-  assert.equal(kit.describeFeedbackRelease, describeFeedbackRelease);
+-  assert.equal(kit.releaseHoldReport, releaseHoldReport);
++  // The kit loads the first two when a teacher presses Release, not with their Home.
++  const release = await kit.loadFeedbackRelease();
++  assert.equal(release.describeFeedbackRelease, describeFeedbackRelease);
++  assert.equal(release.releaseHoldReport, releaseHoldReport);
+   assert.equal(kit.readReleaseControls, readReleaseControls);
++  assert.equal(kit.releaseHoldReport, undefined);
+   assert.doesNotMatch(app, /from '\.\/app\/teacher\/feedbackRelease(?:Hold|Controls)\.js'/);
+   // Since the App split the release handler is createDolClassControls' (the
+   // teacher kit), which App hands confirmAction, requireTeacherKit and the
+@@ -176,20 +179,33 @@ test('App asks before releasing, with the still-working list, from what the teac
+   }
+   // The handler itself, run with a teacher who keeps the feedback held, then one who releases it.
+   const { parameters } = teacherControlsSeam('createDolClassControls');
+-  for (const proceeds of [false, true]) {
++  for (const [proceeds, loads] of [[false, true], [true, true], [true, false]]) {
+     const written = [];
+     const asked = [];
++    const told = [];
+     const build = new Function('assignmentUsesTeacherReleasePolicy', 'assignmentFeedbackWasReleased', 'doc', 'updateDoc', 'db', `${executableSource(dolControls).replace(/^import [^;]*;$/gm, '').replace(/^export /m, '')}\nreturn createDolClassControls;`)(
+       () => true, () => false, (_db, ...path) => path.join('/'), async (path, patch) => { written.push({ path, patch }); }, {},
+     );
+     const given = {
+       confirmAction: async (question) => { asked.push(question); return proceeds; },
+-      requireTeacherKit: () => ({ ...kit, readReleaseControls: async () => ({}) }),
++      requireTeacherKit: () => ({
++        ...kit,
++        readReleaseControls: async () => ({}),
++        loadFeedbackRelease: async () => {
++          if (!loads) throw new Error('offline');
++          return release;
++        },
++      }),
++      toastError: (title) => told.push(title),
+       user: { email: 'teacher@example.org' }, classes, allStudents: [student('Al', 'p1', '1', { 1: done })],
+       allClasses: [...classes, { classId: 'p5-other-teacher', name: 'Algebra I — Period 5' }],
+     };
+     // eslint-disable-next-line no-await-in-loop
+     await build(...parameters.map((name) => given[name] ?? (() => {})))[0](quiz({ assignedClassIds: ['p1', 'p5-other-teacher'] }));
++    if (!loads) {
++      assert.deepEqual([asked.length, written.length, told.length], [0, 0, 1], 'the check did not load: nothing is released, and the teacher is told');
++      continue;
++    }
+     assert.equal(asked.length, 1);
+     assert.match(asked[0].message, /Al/, 'names who has not finished');
+     assert.match(asked[0].message, /Algebra I — Period 5: not one of your classes/, 'and the class it could not check, by its name');
+diff --git a/tests/platform/firstLoadTeacherCode.test.mjs b/tests/platform/firstLoadTeacherCode.test.mjs
+index 1742bb96b..3562cb992 100644
+--- a/tests/platform/firstLoadTeacherCode.test.mjs
++++ b/tests/platform/firstLoadTeacherCode.test.mjs
+@@ -76,6 +76,7 @@ for (const [file, why] of [
+   ['src/platform/classroom/teacherTopicStyle.js', 'a teacher\'s saved Classroom topic style is read by the teacher kit and the Classroom Manager only (TT07)'],
+   ['src/platform/teacher/studentSupportSignals.js', 'App reads only the event kinds (teacher/supportEventKinds.js) and the live rapid-correct summary (teacher/rapidCorrectness.js)'],
+   ['src/platform/path/weeklyPathProgressRefresh.js', 'only a teacher\'s screens keep weekly Path completion fresh (teacher kit)'],
++  ['src/app/teacher/needsAttentionInputs.js', 'only a teacher\'s Home builds the needs-attention queue (teacher kit)'],
+   ['src/app/teacher/weeklyPathProgress.js', 'only a teacher\'s screens follow weekly Path completion (teacher kit)'],
+ ]) {
+   test(`${path.basename(file)} is not in the first load: ${why}`, () => {
+diff --git a/tests/platform/teacherHomePathLine.test.mjs b/tests/platform/teacherHomePathLine.test.mjs
+new file mode 100644
+index 000000000..460baee53
+--- /dev/null
++++ b/tests/platform/teacherHomePathLine.test.mjs
+@@ -0,0 +1,140 @@
++/*
++ * TEACHER HOME SAYS WHO IS BEHIND ON THE WEEK'S PATH, AND NOTHING IT DID NOT READ.
++ *
++ * Home asked the server for the class's week and dropped the answer, so
++ * "Behind on this week's learning path" could never show. It also said
++ * "Choose a class above" to a teacher who had chosen one, "Establishing
++ * Baseline" about every student in the live room, and "No repeated academic
++ * pattern is large enough" about grades nobody had read.
++ */
++import assert from 'node:assert/strict';
++import test, { after, before } from 'node:test';
++import { positionalHookSeam } from './helpers/appScreens.mjs';
++import { RERENDERING_SHIM, startRerenderingLoader } from './helpers/rerenderingComponent.mjs';
++
++let loader;
++let mount;
++let kit;
++let load;
++before(async () => {
++  loader = await startRerenderingLoader();
++  load = (file) => loader.ssrLoadModule(file);
++  ({ mount } = await load(RERENDERING_SHIM));
++  const { buildNeedsAttentionQueue } = await load('/src/platform/teacher/needsAttention.js');
++  const { needsAttentionInputs } = await load('/src/app/teacher/needsAttentionInputs.js');
++  kit = { buildNeedsAttentionQueue, needsAttentionInputs };
++});
++after(async () => { await loader?.close(); });
++
++const words = (node) => {
++  if (node === null || node === undefined || typeof node === 'boolean') return '';
++  if (Array.isArray(node)) return node.map(words).join('');
++  if (typeof node === 'object') return words(node.props?.children);
++  return String(node);
++};
++
++const THURSDAY = new Date(2026, 9, 22, 11).getTime();
++const at = (day, hour = 11) => new Date(2026, 9, day, hour).getTime();
++const CLASS = { classId: 'c1', name: 'Algebra II', period: 'Period 3', status: 'active', courseLevel: 'regular' };
++const row = (id, firstName) => ({ id, studentId: id, firstName, lastName: 'Test', classId: 'c1', classPeriod: 'Period 3', status: 'active' });
++const ANA = row('s1', 'Ana');
++const BEN = row('s2', 'Ben');
++
++// The queue as App's own hook builds it, from what App hands it by position.
++const queueOnHome = async (given = {}) => {
++  const { useTeacherAnalytics } = await load('/src/app/teacher/useTeacherAnalytics.js');
++  const { parameters, returned } = positionalHookSeam('useTeacherAnalytics');
++  const inputs = {
++    user: { role: 'teacher', email: 'teacher@example.org' }, teacherTab: 'home', teacherKit: kit, now: THURSDAY,
++    classes: [CLASS], classesById: { c1: CLASS }, activeClass: { classId: 'c1', classPeriod: 'Period 3' },
++    assignments: [], allStudents: [ANA, BEN], teacherRosterSummaries: [ANA, BEN], studentSupportEvents: [], studentSessionSummaries: [],
++    profileDrawerStudentId: null, profileDrawerStudentDetail: null, profileSupportHistory: { studentId: null, events: [], summaries: [] },
++    weeklyGoalsByClass: { c1: { sessions: 4 } }, weeklyPathCompletionsByStudent: {}, weeklyPathGoalSnapshotsByStudent: {},
++    weeklyPathTruncated: false, weeklyPathProgressLoadedFor: 'c1', teacherLearningProfiles: {}, courseProfiles: {}, pacingByClass: {}, skillOverrides: {},
++    ...given,
++  };
++  const Probe = () => {
++    const result = useTeacherAnalytics(...parameters.map((name) => (name in inputs ? inputs[name] : () => {})));
++    return { type: 'probe', props: { queue: result[returned.indexOf('needsAttentionQueue')] } };
++  };
++  const hadWindow = 'window' in globalThis;
++  if (!hadWindow) globalThis.window = { addEventListener() {}, removeEventListener() {} };
++  try { return mount(Probe, {}).output.props.queue; } finally { if (!hadWindow) delete globalThis.window; }
++};
++const behind = (queue) => queue.filter((entry) => entry.rule === 'weeklyPathBehind');
++// A saved week of two sessions, and a session finished for its first one, as the server returns them.
++const SAVED = { goalSessions: 2, weekKey: '2026-10-19', assignmentState: 'assigned', sessions: [1, 2].map((slot) => ({ slot, weeklySlotKey: `slot-${slot}`, teksCode: `A2.${slot}A` })) };
++const finished = (moment) => ({ status: 'completed', sessionId: 'p1', completedAt: moment, teksCode: 'A2.1A', weekKey: '2026-10-19', weeklySlotKey: 'slot-1', weeklySlot: 1 });
++
++test('Home names a student who is behind on the week the server answered with', async () => {
++  const [ana, ben, ...rest] = behind(await queueOnHome());
++  assert.deepEqual([ana.studentId, ben.studentId, rest.length], ['s1', 's2', 0]);
++  assert.match(ana.detail, /^0 of 4 sessions done/, 'a week nobody opened is the number their class asks for');
++});
++
++test('a saved goal is the one that counts, and so does work finished today', async () => {
++  const queue = await queueOnHome({
++    weeklyPathGoalSnapshotsByStudent: { s1: SAVED },
++    weeklyPathCompletionsByStudent: { s1: [finished(Date.now() - 1000)] },
++  });
++  assert.deepEqual(behind(queue).map((entry) => entry.studentId), ['s2'], 'one of two done just now is not behind');
++});
++
++test('nobody is behind while the week was not read, or before half of it has gone', async () => {
++  assert.deepEqual(behind(await queueOnHome({ weeklyPathProgressLoadedFor: null })), [], 'not read is not zero');
++  assert.deepEqual(behind(await queueOnHome({ now: at(21) })), [], 'Wednesday');
++});
++
++test('a class whose week starts on Sunday is not finished on Sunday', async () => {
++  const sundayWeek = { weeklyGoalsByClass: { c1: { sessions: 4, weekStartsOn: 0 } } };
++  assert.deepEqual(behind(await queueOnHome({ ...sundayWeek, now: at(25) })), []);
++  assert.equal(behind(await queueOnHome({ ...sundayWeek, now: at(28) })).length, 2, 'it speaks from Wednesday');
++  assert.equal(behind(await queueOnHome({ now: at(25) })).length, 2, 'a Monday week is on its last day');
++});
++
++test('a teacher who chose two skills asks for two sessions, not four', async () => {
++  const queue = await queueOnHome({ weeklyGoalsByClass: { c1: { sessions: 4, selectionMode: 'teacherSelected', pinnedSkills: ['A', 'B'] } } });
++  assert.match(behind(queue)[0].detail, /^0 of 2 sessions done/);
++});
++
++test('the line about the week: one true sentence for each case', async () => {
++  const { weeklyPathLine } = await load('/src/platform/teacher/needsAttention.js');
++  const line = (given) => weeklyPathLine({ classChosen: true, loaded: true, weekKey: '2026-10-19', now: THURSDAY, ...given });
++  assert.equal(line({ classChosen: false }), 'This week’s learning path is checked once you choose a class.');
++  assert.equal(line({ loaded: false, loading: true }), 'Checking this week’s learning path…');
++  assert.equal(line({ loaded: false }), 'This week’s learning path could not be read for this class.');
++  assert.equal(line({ now: at(19) }), 'This week’s learning path is checked from Thursday.');
++  assert.equal(line({ weekKey: '2026-10-18', now: at(20) }), 'This week’s learning path is checked from Wednesday.');
++  assert.equal(line({}), 'No one in this class is behind on this week’s learning path. Students marked absent are left out.');
++});
++
++test('an empty list says what Home does not read, then the line', async () => {
++  const NeedsAttentionQueue = (await load('/src/components/teacher/NeedsAttentionQueue.jsx')).default;
++  const said = words(mount(NeedsAttentionQueue, { queue: [], academicCoverage: false, completionCoverage: false, weeklyLine: 'THE LINE.' }).output);
++  assert.equal(said, 'Students who may need youHome does not read students’ grades. Open Students to see who is falling behind. THE LINE.');
++});
++
++test('a list with rows never adds "no one is behind" above them', async () => {
++  const NeedsAttentionQueue = (await load('/src/components/teacher/NeedsAttentionQueue.jsx')).default;
++  const queue = await queueOnHome();
++  const said = (completionCoverage) => words(mount(NeedsAttentionQueue, { queue, academicCoverage: false, completionCoverage, weeklyLine: 'THE LINE.' }).output);
++  assert.match(said(true), /Behind on this week’s learning path/i);
++  assert.doesNotMatch(said(true), /THE LINE/);
++  assert.match(said(false), /THE LINE/, 'the half that is missing is said');
++});
++
++test('no profile, no badge; a profile with too little work still says so', async () => {
++  const Badge = (await load('/src/components/common/StudentPerformanceBadge.jsx')).default;
++  const { buildStudentLearningProfile } = await load('/src/platform/profile/studentLearningProfile.js');
++  assert.equal(mount(Badge, { profile: null }).output, null);
++  const profile = buildStudentLearningProfile({ courseId: 'algebra1', evidenceEvents: [], masteryProfilesByTeks: {} });
++  assert.match(words(mount(Badge, { profile }).output), /Establishing Baseline/);
++});
++
++test('small groups: "not checked" where grades were not read, "none" only where they were', async () => {
++  const Dashboard = (await load('/src/components/teacher/StudentSupportDashboard.jsx')).default;
++  const said = (academicCoverage) => words(mount(Dashboard, { students: [], classId: 'c1', nowValue: THURSDAY, academicCoverage }).output);
++  assert.match(said(false), /Not checked here: Home does not read students’ grades\./);
++  assert.doesNotMatch(said(false), /No repeated academic pattern/);
++  assert.match(said(true), /No repeated academic pattern is large enough/);
++});
