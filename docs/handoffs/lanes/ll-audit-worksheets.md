@@ -28,9 +28,9 @@ Read at the worksheet lane's commit `7acdca37`, on `main` `df50a21a8c9c`. All 43
 | --- | --- | --- |
 | Print without their choices, cards or tiles | 584 | 587 |
 | Print without a graph they use | 57 | 55 to 63, by how one counts |
-| Left after 15, and after 4C | 0 | 0 |
+| Left after 15, and after 4C | 3 (first said 0) | 3 (first said 0) |
 
-- Which patch cures what: confirmed. It drops at 4, 5, 7, 8 and 15; 1 to 3 cure none. After 4C every option, card and label of the raw questions is on the sheet.
+- Which patch cures what: confirmed. It drops at 4, 5, 7, 8 and 15; 1 to 3 cure none. After 4C every option, card and label of the raw questions is on the sheet. **Correction: three questions still lose one given value,** the x to follow through a function machine: two in Inverse Linear Functions, one in Operations on Functions. The lane found them; I had not checked single values. I then checked every number the built-in tool questions hold against their sheets, and found no other.
 - **"Cannot be answered from the paper at all" is too strong.** It is a count of what is missing. I read 60 of the 587, evenly spaced: 29 cannot be answered, 8 in part, 23 can be answered whole in the student's own words. So about half, some 210 to 350 of them. 352 of the 430 multi-part questions with choices also ask parts that are not choices. Of the graphs, 13 are not needed for an answer.
 - Of the lane's "asks more than is printed", 151 ask one thing and lose only a word such as "Simplified".
 
