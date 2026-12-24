@@ -1904,7 +1904,7 @@ The lanes lead's ruling, 02:23 UTC: one tree with all four, one run of the full 
 | LIVE-ATTENDANCE / ATTENDANCE-HISTORY, each alone | `84ee894a1f1a` / `451c6efa5948` |
 | The two of row 510, held | `b6befbcb32df` |
 
-**The four on `df50a21a8c9c`, tree `f3010685b650`:** 5,896 related platform tests, 5,894 passed, 0 failed, 2 skipped. Lint and the theme-colour audit exit 0. First load against that main, by content: sign-in 0, student Home 0, teacher Home 10 bytes less. Both teacher views, `private-controls` and `teacher-new-view` are running on it; the result goes here. The whole suite was not run again on this main.
+**The four on `df50a21a8c9c`, tree `f3010685b650`:** 5,896 related platform tests, 5,894 passed, 0 failed, 2 skipped. Lint and the theme-colour audit exit 0. First load against that main, by content: sign-in 0, student Home 0, teacher Home 10 bytes less. Both teacher views exit 0 with no difference, and `private-controls` and `teacher-new-view` pass on it (written 06:20 UTC). The whole suite was not run again on this main.
 
 **Row 226's draft** applies to this main, but #969 changed `GraphingCalculatorPanel.jsx`, which the draft also changes. The pictures sent for the owner were taken before that.
 
