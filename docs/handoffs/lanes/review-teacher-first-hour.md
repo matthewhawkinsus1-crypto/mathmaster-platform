@@ -897,7 +897,7 @@ No full suite, browser job or emulator suite has been run on this main.
   - Persistent errors: "2 or more questions **still not fully right when the tries ran out or the lesson closed**, and at least 40% of the questions answered." (was "still wrong after the last try")
   - Improvement after retries: "2 or more questions **not fully right at first and fully right later**, and at least 30% of the questions answered." (was "wrong at first and right later")
 
-Ledger and order test 0 for each. The second cuts go back to the audit. What stands below is about the first cuts.
+Ledger and order test 0 for each. **Audit three, 11:58 UTC: both second cuts TAKE** once the owner says yes; the five ledger joins among the thirteen CONFIRMED. The full suite and browser jobs on the second cuts are still owed. What stands below is about the first cuts.
 
 Written 24 December, 09:40 UTC. From `claude/lane-coordinator-first-hour-walk`, on the lead's word. HELD, none has the owner's yes. Each alone on main `df50a21a8c9c`; also together. All three rows were seen on main first, in both teacher views, in the repository's teacher test school (stand-in data), rig `ea9fbd901`.
 
