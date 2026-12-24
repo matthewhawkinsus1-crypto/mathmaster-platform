@@ -5721,6 +5721,22 @@ Every tree on this page stated on `e27e20318380` stands on today's main. The int
 holds their words from here and have asked which patches they cover. Until I have read them, each row above
 that says "with the owner's yes" still says so.
 
+## The owner's Q475 and Q480, read on the spine, 24 December
+
+Read on `claude/district-platform-phase2` at `04b9482b4`, `docs/commercial/owner-decisions.md`: the owner's
+words were "Accept Q467 to Q485", a yes by number to each recommendation as the lead put it. None is a yes to
+a release, a rules deploy or a switch.
+
+- **Q480:** merge the Live Challenge winners' names fix (row 600), once green, after the three Live Challenge
+  files. Row 600's second cut (`d778ae8626f7…`) is TAKE on this page, so it now has both: my TAKE and the
+  owner's yes to merge.
+- **Q475:** "Not finishing enough work" leaves out lessons due while a student's sign-in was off. That is the
+  part step 2b left out for his answer. It is not built yet, so nothing on this page changes; I audit it when
+  the lane offers it.
+
+No other row on this page gains a yes from these two. Rows that say "with the owner's yes" for bytes or for a
+merge still need theirs.
+
 ## A standing step from 23 December: workflow files must parse and keep their jobs
 
 From the integrator, after a step name with a colon and a space reached a landing file unseen (invalid YAML: the
