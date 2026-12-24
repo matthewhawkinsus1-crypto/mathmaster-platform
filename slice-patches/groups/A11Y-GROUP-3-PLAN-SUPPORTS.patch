@@ -1248,7 +1248,7 @@ index 7ba7f90d151565c38ca9cedf592dfbdf09faace9..75ae4dd67c6713a9164d0ccdd69372d3
  .mm-toast[data-tone='warning'] { border-left-color: var(--mm-warning); }
 diff --git a/tests/browser/accessibilityFixes/cases/declutter.mjs b/tests/browser/accessibilityFixes/cases/declutter.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..348110731414b4c069134356154e1831abe5d32e
+index 0000000000000000000000000000000000000000..0bda7d33e806a9444ddde9c2e3c5d14598a596ff
 --- /dev/null
 +++ b/tests/browser/accessibilityFixes/cases/declutter.mjs
 @@ -0,0 +1,92 @@
@@ -1284,7 +1284,7 @@ index 0000000000000000000000000000000000000000..348110731414b4c069134356154e1831
 +    kept: { 'the next thing to do': 'button:has-text("Continue")', 'due time': 'text=/(due date|Due):/', 'save status': '[data-save-tone]', Assignments: ':is(button, a):text-is("Assignments")' },
 +  }],
 +  ['My Math Path', 'my-math-path', null, {
-+    hidden: { points: '.mm-identity-points', 'reason lines': 'text="Recommended for you"', '"and says why"': 'span:text("and says why")', topics: 'h3:text-is("Current learning")' },
++    hidden: { points: '.mm-identity-points', 'who recommends it': 'text="Recommended for you"', 'the reason for a skill': 'text=/^(This supports|Extra practice|A quick check|You know this well|You have shown this)/', '"and says why"': 'span:text("and says why")', topics: 'h3:text-is("Current learning")' },
 +    kept: { 'Start session': 'button:has-text("Start session")', 'why a session has no Start': 'text=/^Practice for this skill is being prepared/', 'days left': 'text=/days? left/', 'Browse all topics': 'button:has-text("Browse all topics")' },
 +  }],
 +];
@@ -1339,7 +1339,7 @@ index 0000000000000000000000000000000000000000..348110731414b4c069134356154e1831
 +    await page.locator('math-field').first().focus();
 +    await page.keyboard.type('1/2');
 +    await page.keyboard.press('Enter');
-+    await page.waitForTimeout(1500);
++    await page.locator('[data-tries-left]').filter({ hasText: /\d/ }).first().waitFor({ timeout: 30_000 }).catch(() => {});
 +    const tries = await page.locator('[data-tries-left]').allInnerTexts();
 +    return [folded.includes('Scratchpad') && !/body/.test(reached) && /More/.test(back) && /2/.test(tries[0] || ''), `in More: ${folded.join(', ')}; Tab from More: ${reached}; after the scratchpad: ${back}; after a miss: "${tries.join('')}"`];
 +  }),

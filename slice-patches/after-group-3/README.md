@@ -112,7 +112,7 @@ With group 1 the screen before stays shown while the next one opens. The walk to
 
 ## 2b. `A11Y-GROUP-1-FIX-NEW-VIEW-SCREENS.patch`: the same, for a class chosen on a page
 
-sha256 `d6b134733968f3f6c1f25831afc36b33b46c9b41431212a0db70d57078882ea4`, 10,601 bytes, for main after polish set A, tree `62ee00308b54f8d055a51159b085b55af858cb23`; tree `7cb02b0717f694acc98b44b428166030162c5193`. On top of groups 2 and 3 and W there: `add782f0ec475a7e5e3ebba00fb1536d5794ed5c`, in either order. **The owner's yes: Q487**, today's gradebook named.
+sha256 `d6b134733968f3f6c1f25831afc36b33b46c9b41431212a0db70d57078882ea4`, 10,601 bytes, for main after polish set A, tree `62ee00308b54f8d055a51159b085b55af858cb23`; tree `7cb02b0717f694acc98b44b428166030162c5193`. On top of groups 2 and 3 and W there: `933c3182091aac2e16fda1b2f92f95bd224839c3`, in either order. **The owner's yes: Q487**, today's gradebook named.
 
 **Cut again for that main, 24 December, 14:30 UTC.** Only the ledger file `TeacherWorkspace.jsx.json` is joined, both sides' records kept; no product or test line differs from `5a9ea08d3ae4` (on `45f9341d7`), which audit nine read. On the new cut: ledger, lint, build and first-load budget exit 0; all 27 cases pass; no test name removed. The other results below are from `5a9ea08d3ae4`.
 
@@ -127,7 +127,7 @@ Cases F23-page, F23-gradebook and F23-gradebook-today are red without it (all fo
 
 ## 3. `A11Y-W-ASSIGN-FROM-LIBRARY.patch`: "Assign to class" in the Library
 
-sha256 `5d256f4012ef79e3548a8dfc6dea940f0baac038c1f4d1b153090fa3c7a184b7`, 16,538 bytes, on the tree of #928's finished merge, `445bad634391`; with it `34b441a296295672bc58a5ca8b64f8945a6d7e1b`. The same file goes on #954's tree `91a552ff0ea1` too, and gives `7f34995176c9568fdd1d329d8f2ad01ec81130a9`; its full suite there, with 2b, gives 23,000 pass, 0 fail, 2 skipped. Audit nine's full suite with W on polish files 1 to 7: 23,085 pass, 0 fail, 2 skipped. **On main after set A in the order of 24 December, 14:00 UTC, the same file goes on top of groups 2 and 3 and gives `05d7dd685ab865fc547231abccb90658628d8311`; ledger exit 0; it removes no test name. New cut, 24 December. Audit nine: TAKE. The owner's yes: Q476.**
+sha256 `5d256f4012ef79e3548a8dfc6dea940f0baac038c1f4d1b153090fa3c7a184b7`, 16,538 bytes, on the tree of #928's finished merge, `445bad634391`; with it `34b441a296295672bc58a5ca8b64f8945a6d7e1b`. The same file goes on #954's tree `91a552ff0ea1` too, and gives `7f34995176c9568fdd1d329d8f2ad01ec81130a9`; its full suite there, with 2b, gives 23,000 pass, 0 fail, 2 skipped. Audit nine's full suite with W on polish files 1 to 7: 23,085 pass, 0 fail, 2 skipped. **On the firm base (tree `62ee00308b54`), the same file goes on top of groups 2 and 3 and gives `2581d30a4014f5ec7e3f7d86d2b0c454c562d70d`; ledger exit 0; it removes no test name. New cut, 24 December. Audit nine: TAKE. The owner's yes: Q476.**
 
 **New in this cut.** #922 keeps a lesson on the screen while it is assigned with a class selected. On Cancel the lesson leaves the list, and its group with it, so the earlier cut left the keyboard on nothing. Now it goes to the list's heading, "Assignments". New case G6-class: red on the earlier cut's code, green now. All five G6 cases pass, and so does #922's own journey (L, both widths). Ledger exit 0.
 

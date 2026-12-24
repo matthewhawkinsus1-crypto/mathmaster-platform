@@ -1262,7 +1262,7 @@ index 0000000000000000000000000000000000000000..3168811f98abc39b4bc71cd024c57516
 +}];
 diff --git a/tests/browser/accessibilityFixes/cases/math-path.mjs b/tests/browser/accessibilityFixes/cases/math-path.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..de330501ba69e5616bc5fdf2e1fc529a097bb5e5
+index 0000000000000000000000000000000000000000..ebb5578961a411540eaa99ec82f7c9103f393892
 --- /dev/null
 +++ b/tests/browser/accessibilityFixes/cases/math-path.mjs
 @@ -0,0 +1,51 @@
@@ -1277,7 +1277,7 @@ index 0000000000000000000000000000000000000000..de330501ba69e5616bc5fdf2e1fc529a
 +        await page.setViewportSize({ width: 1366, height });
 +        await page.goto(`${origins.audit}/tests/browser/accessibilityFixesPath.html`);
 +        // The question's own tools arrive a moment after it and push it down; a student has read it by then.
-+        await page.waitForLoadState('networkidle');
++        await page.locator('[data-student-support-tray]').first().waitFor({ timeout: 60_000 });
 +        await page.waitForTimeout(500);
 +        await page.locator('[role="radio"], input[type="radio"]').first().focus();
 +        await page.keyboard.press(KEYS[' ']);
