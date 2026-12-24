@@ -2,6 +2,28 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## 24 December 2026, 07:37 UTC: Case review, answers waiting, cut again in two: both TAKE, best landed together
+
+**Covers:** `claude/lane-demo-evidence-screens`, on main `df50a21a8c9c`, rebuilt from scratch. Both trees are the lane's. These replace `62cb16b991be`.
+
+| Draft | sha256 | Tree | Verdict |
+| --- | --- | --- | --- |
+| A. `CASE-REVIEW-ANSWERS-WAITING` | `09ee7b8ad8bd` | `bf282ee089d1` | **TAKE once the owner says yes** |
+| B. `HELD-CASE-REVIEW-READS-HELD-RECEIPTS`, on A | `e8316b2548e8` | `1991bfc5dea9` | **TAKE, once the integrator gives the word** for `functions/gradingFunctions.js` |
+
+- **My two changes are in as I tried them,** split between A and B, and so is the missing test. The whole difference from the first cut is those, one tile on the Completion tab, and the note.
+- **A without B is true for most students, not for all.** For a student with more than 500 receipts in 30 lessons, A can still say "Missing" and offer "MathMaster records no answers" while an answer waits. A's note says so, and today's review says it of everyone. I advise landing the two together: the same function is released for both.
+- **Seen in the real app** with both in, on the emulators, in both teacher views at 1366 by 768 (rig `c37cab0f2`, no alarm): a waiting question reads "No answer counted", and the Completion tiles add up again.
+- **Tests:** ledger 0 and the order test at each step; 176 case review tests; the emulator file 2 of 2; the 104 tests of the wrapped functions, tenancy and late arrivals with B in.
+- **My breaks, each red:** the count run on from one lesson to the next (green before, red now); the new label put on every lesson; the new read asking for the wrong receipts; a receipt counted twice.
+- **One break stayed green:** the new tile made to count a partly answered lesson too. Not a condition; one line in the test about such a lesson would hold it.
+
+**For the owner,** with the lane's question 1: the label "No answer counted" and the tile "with answers waiting for a decision".
+
+**Still to be proved after a release:** that B needs no index. The emulator does not check indexes, and B's note says the same.
+
+**Not run:** the full suite, CI's browser jobs, first load.
+
 ## 24 December 2026, 07:15 UTC: two Case review drafts: answers waiting, TAKE WITH CHANGES; the support line, TAKE once the owner says yes
 
 **Covers:** `claude/lane-demo-evidence-screens`, each alone on main `df50a21a8c9c`, rebuilt from scratch. Both trees are the lane's. Both are held.
