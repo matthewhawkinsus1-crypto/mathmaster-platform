@@ -88,6 +88,7 @@ const records = (ctx) => [
   ['classPointRewardRedemptions/redemption-a', { studentId: S_A, classId: CLASS_A, rewardId: 'practice-pass' }],
   ['classRewardRequests/request-a', { ...owned, rewardId: 'reward-a', status: 'pending' }],
   ['rewardGrants/grant-a', { ...owned, rewardId: 'reward-a', status: 'available' }],
+  ['studentSubmissionReceipts/receipt-a', { studentId: S_A, assignmentId: ASSIGNMENT_A, disposition: 'held-for-teacher', reason: 'arrived-after-close' }],
   ['latePassUses/use-a', { ...owned, assignmentId: ASSIGNMENT_A }],
   ['studentSupportEvents/event-a', { ...owned, dateKey: SUPPORT_DATE_KEY, kind: 'parentFollowUp', createdAt: ctx.at(-MINUTE) }],
   ['parentContactLogs/contact-a', { ...owned, recordType: 'contact', followUpDate: '2026-12-20', occurredAt: ctx.at(-MINUTE) }],

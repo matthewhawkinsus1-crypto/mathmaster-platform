@@ -52,6 +52,8 @@ const result = (id, extra = {}) => (
   />
 );
 
+const threeWait = (_studentId, onCounts) => { onCounts({ closed: 3 }); return () => {}; };
+
 const SCENES = {
   center: () => (
     <StudentAssignmentsCenter
@@ -86,6 +88,12 @@ const SCENES = {
   resultClosedReview: () => result('closed', {
     reviewPanel: <div data-test-review-panel style={{ padding: 12, border: '1px dashed var(--mm-border)' }}>Your recorded answers</div>,
   }),
+  // Late answers wait for the teacher: nothing recorded, and a recorded grade.
+  resultLateAnswers: () => result('closed', {
+    entry: { ...screens.gradeEntryOf('closed'), displayGrade: null, statusLabel: 'Closed — not counted', exclusionText: 'Not counted — this closed with no recorded work, so it is practice only now.' },
+    studentId: 'student', watchLateAnswers: threeWait,
+  }),
+  resultLateAnswersGraded: () => result('closed', { studentId: 'student', watchLateAnswers: threeWait }),
   resultExcused: () => result('excused'),
   // NAV-8 and NAV-9: opened from Home, a closed lesson that teaches a Path skill.
   resultClosedFromHome: () => result('closed', { origin: 'home', practiceSkillFor: { assignment: TEACHES_A_SKILL }, onPracticeSkill: record('practiceSkill') }),
