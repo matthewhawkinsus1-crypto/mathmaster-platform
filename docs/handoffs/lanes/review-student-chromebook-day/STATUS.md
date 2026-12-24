@@ -1,9 +1,14 @@
 # Status: the Chromebook-day review lane
 
-As of 2026-12-24 08:54 UTC. Findings: `../review-student-chromebook-day.md` (29). Patches are files under `slice-patches/`,
+As of 2026-12-24 09:45 UTC. Findings: `../review-student-chromebook-day.md` (29). Patches are files under `slice-patches/`,
 applied nowhere. Audit three: own numbers `8e74bf19423f` **TAKE**; the late-answer slices **CONFIRMED** as cut on `480698680928` (`on-0d0883f2/` differs by ledger rows and one note paragraph).
 
-**`main` is `df50a21a8c9c`** (tree `1219022437d2`; nine merges, #956 to #959, #963, #967 to #969, #945; from `git ls-remote`). Green by its own CI, run 51521541943 (read by the lead, 08:12 UTC).
+**`main` is `96734c77e0d3`** (tree `445bad634391`; #928; from `git ls-remote`). Not called green here until its own CI ends. **Every patch applies with the same sha256** and none shares a file with #928. Ledger 0 against `main` for each and for all together; `switchLedger.test.mjs` exit 0 on each tree.
+- **Trees:** slices 1 to 4 in order `54b07987e59d`, `ac681ca464f5`, `509d9f1e4893`, `c618349e1c2c`; with the on-hold test `9ce848456c81`; own numbers `1ffce26bc2d7`; retry alone, filled in, `2e4d801dc5cd`; Q215 `07aa2bfd145b`; Warm-Up `81628d392eca`; bell (withdrawn) `9d0c8c68f6a1`; `PATH-KEEPS-TYPED-ANSWER` `899d18dc39f7`; whole stack `3e142006d26c`, with the Warm-Up and bell words `e03dada548f7`.
+- **`PATH-KEEPS-TYPED-ANSWER` alone stays on `df50a21a8c9c`, where it began** (tree `21f776f5f37e`): full suite exit 0, 22,904 tests, 22,902 pass, 0 fail, 2 skipped; first load the same by content on sign-in, student Home and teacher Home (build time and commit number apart). Its browser commands are running.
+- **Everything else not yet started runs once on `96734c77e0d3`:** plain checks, full suite, emulator suites, browser commands, first load, each cut's own suite. The two teacher views are looked at again there, because #928 changes a style sheet of theirs. **Risk:** #928's own new browser check of a Path screen (`accessibilityFixes.mjs`) is not run here with the Path patch; CI on the pull request has the last word.
+
+**`main` was `df50a21a8c9c`** (tree `1219022437d2`; nine merges, #956 to #959, #963, #967 to #969, #945; from `git ls-remote`). Green by its own CI, run 51521541943 (read by the lead, 08:12 UTC).
 - **Slice 1 is cut again:** `on-df50a21a/LATE-TEST-ANSWERS-1-CALLABLE.patch`, `23ed250f260928021e3d3fa69806648b98a53c5b926b52497796104243ffc7f3`. #958 added a callable beside this one, so a count in one test is 253 to 254 (was 252 to 253) and a name sits on another line in two tests. No other line differs. **Audit three: CONFIRMED** (24 December, 06:27 UTC), with slices 2, 3 and 4 on top of it.
 - **Every other patch applies with the same sha256.** Ledger 0 against `main` for each and for all together; `switchLedger.test.mjs` exit 0 on each tree; the platform tests the patches add or change pass on each tree (75 of 75 with everything together).
 - **Trees:** slices 1 to 4 in order `1432ee1282d7`, `5a46b8676d25`, `34e0626dba6a`, `711292d81ff7`; with the on-hold test `3f372eef3988`; own numbers `6a58a5aad1fc`; retry alone, filled in, `f1bcd469e6f2`; Q215 `b8ba8ce4963c`; Warm-Up `279ca8f4447f`; bell `a263037f0793`, with its new test `6a0c19fcece9`; whole stack `99d3463c40a5`, with the Warm-Up and bell words `191505309327`.
