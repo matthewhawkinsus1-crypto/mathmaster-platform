@@ -86,3 +86,20 @@ with none, and the ledger record #900 also makes. In C, a test that the top bar'
   F**: Tab reaches the tools before the work.
 
 Apply in order with `git apply --index`; `git write-tree` then gives the resulting tree.
+
+## Not slice 5: one slip in a secure Test is one warning (polish walk row 567)
+
+`SECURE-ONE-SLIP.patch`, sha256 `cc273bb1642fb142bfb1950df74288b7a971fe39e40b7c9d419c3beaf61bf2b8`, on main `60a4f37aa`, resulting tree `5cdca29054b55c2a11b8c58c5a6b0c184aadca5a`.
+**GATED**, at audit eight. **On no switch: today's students see it.** The owner's yes is Q403, told by the integrator: events within
+750 ms are one slip.
+
+- One Ctrl+T makes the browser report a lost focus, the end of full screen and a hidden tab within 30 ms. Each was counted, so the
+  Test paused at the first slip. `examIntegrityLogger.js` now sends one event for them. The server, the limit of three, the words, and copy,
+  paste and right-click are unchanged.
+- Counted with real keys in Chromium, before and after: one new tab 3, 1; another window and back 2, 1; Escape 1, 1; Escape and then a new
+  tab 3, 2; two new tabs, after only, 2.
+- Fewer than before in one more case: back, and away again within 750 ms, is one.
+- Full suite 22,563 tests, 22,561 passed, 0 failed, 2 skipped, exit 0; it ran before the ledger's words were changed to the owner's yes, and
+  `switchLedger.test.mjs` passes since. `secureExamNavigation.mjs` 637 of 637. Ledger 0, lint 0. First load as written the same as
+  main's; as downloaded sign-in 137,021 (+2), student 706,569 (0), teacher 821,134 (-6).
+- Not checked: a real Chromebook, where the order of the events may differ.

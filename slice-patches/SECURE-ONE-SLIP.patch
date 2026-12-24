@@ -1,0 +1,213 @@
+diff --git a/docs/plans/switch-ledger/notes/secure-one-slip.md b/docs/plans/switch-ledger/notes/secure-one-slip.md
+new file mode 100644
+index 000000000..507e448ea
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/secure-one-slip.md
+@@ -0,0 +1,14 @@
++# One slip in a secure Test is one warning (polish walk row 567)
++
++Visible to today's students, on no switch. The owner's yes to Q403 (told by the integrator, 24 December 2026): events within 750 ms are one slip.
++
++Seen with real keys in Chromium on main 60a4f37aa, made-up school: Ctrl+T once gives "window lost focus", "full screen ended"
++and "tab hidden" within 30 ms. The server counts each event, so the Test paused at the first slip, though the start screen
++says "each time you leave it" and three times in all.
++
++`examIntegrityLogger.js` now sends one event for one slip: a leaving event within 750 ms of a counted one, or of the return
++from it, is the same slip. The server, the limit of three and the words are unchanged. The 750 ms is the old code's own number:
++it already joined a hidden tab to a lost focus, but only in that order.
++
++What it lets through that was counted before: a student who comes back and leaves again within 750 ms is counted once.
++The record of a new tab now holds the first event only, usually `window_blur`. Nothing in the app reads the kind.
+diff --git a/docs/plans/switch-ledger/src/platform/assessment/examIntegrityLogger.js.json b/docs/plans/switch-ledger/src/platform/assessment/examIntegrityLogger.js.json
+new file mode 100644
+index 000000000..7ba27402f
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/assessment/examIntegrityLogger.js.json
+@@ -0,0 +1,11 @@
++[
++{"key":"174546ec13085a6c","at":"+50","box":"a","what":"The owner's yes to Q403, 24 December: in a secure Test one slip counts once. Leaving events within 750 ms of a counted one, or of the return from it, are the same slip; copy, paste and right-click are unchanged (polish walk row 567; notes/secure-one-slip.md)"},
++{"key":"190e9658e63e4167","at":"+28,2","box":"a","what":"The owner's yes to Q403, 24 December: in a secure Test one slip counts once. Leaving events within 750 ms of a counted one, or of the return from it, are the same slip; copy, paste and right-click are unchanged (polish walk row 567; notes/secure-one-slip.md)"},
++{"key":"3ed1e380f0b1dbc2","at":"+96","box":"a","what":"The owner's yes to Q403, 24 December: in a secure Test one slip counts once. Leaving events within 750 ms of a counted one, or of the return from it, are the same slip; copy, paste and right-click are unchanged (polish walk row 567; notes/secure-one-slip.md)"},
++{"key":"3f2f82aadb5f7e67","at":"+92,2","box":"a","what":"The owner's yes to Q403, 24 December: in a secure Test one slip counts once. Leaving events within 750 ms of a counted one, or of the return from it, are the same slip; copy, paste and right-click are unchanged (polish walk row 567; notes/secure-one-slip.md)"},
++{"key":"5c430fc423d86e49","at":"+32","box":"a","what":"The owner's yes to Q403, 24 December: in a secure Test one slip counts once. Leaving events within 750 ms of a counted one, or of the return from it, are the same slip; copy, paste and right-click are unchanged (polish walk row 567; notes/secure-one-slip.md)"},
++{"key":"8c3e1e5a0cda10ce","at":"+73,13","box":"a","what":"The owner's yes to Q403, 24 December: in a secure Test one slip counts once. Leaving events within 750 ms of a counted one, or of the return from it, are the same slip; copy, paste and right-click are unchanged (polish walk row 567; notes/secure-one-slip.md)"},
++{"key":"a0a9b89475c4a813","at":"+12,11","box":"a","what":"The owner's yes to Q403, 24 December: in a secure Test one slip counts once. Leaving events within 750 ms of a counted one, or of the return from it, are the same slip; copy, paste and right-click are unchanged (polish walk row 567; notes/secure-one-slip.md)"},
++{"key":"ad21a8381cda57e3","at":"+64","box":"a","what":"The owner's yes to Q403, 24 December: in a secure Test one slip counts once. Leaving events within 750 ms of a counted one, or of the return from it, are the same slip; copy, paste and right-click are unchanged (polish walk row 567; notes/secure-one-slip.md)"},
++{"key":"d2e5f34748e28dcf","at":"+87,3","box":"a","what":"The owner's yes to Q403, 24 December: in a secure Test one slip counts once. Leaving events within 750 ms of a counted one, or of the return from it, are the same slip; copy, paste and right-click are unchanged (polish walk row 567; notes/secure-one-slip.md)"}
++]
+diff --git a/src/platform/assessment/examIntegrityLogger.js b/src/platform/assessment/examIntegrityLogger.js
+index 4c8ccd2b8..c41af35aa 100644
+--- a/src/platform/assessment/examIntegrityLogger.js
++++ b/src/platform/assessment/examIntegrityLogger.js
+@@ -9,14 +9,27 @@ export const INTEGRITY_EVENT_TYPES = Object.freeze({
+   SHORTCUT_ATTEMPT: 'shortcut_attempt',
+ });
+ 
++/*
++ * ONE SLIP IS ONE EVENT. Opening one new tab makes the browser say up to three
++ * things within a few hundredths of a second (the window lost focus, full
++ * screen ended, the tab is hidden), and coming back can add a late "full
++ * screen ended" or a flicker of focus. Each was sent, the server counts each,
++ * and the Test paused at the first slip of three. So a leaving event this soon
++ * after a counted one, or after the return from it, is the same slip. Any
++ * other counts, and copy, paste and right-click always count by themselves.
++ */
++const SAME_SLIP_MS = 750;
++
+ export class ExamIntegrityLogger {
+   constructor({ examSessionId, onEvent }) {
+     this.examSessionId = examSessionId;
+     this.onEvent = onEvent;
+     this.isListening = false;
+-    this.lastVisibilityViolationAt = 0;
++    this.lastSlipAt = -Infinity;
++    this.away = false;
+     this.boundVisibility = this.handleVisibilityChange.bind(this);
+     this.boundBlur = this.handleBlur.bind(this);
++    this.boundReturn = this.handleReturn.bind(this);
+     this.boundFullscreen = this.handleFullscreenChange.bind(this);
+     this.boundClipboard = this.handleClipboard.bind(this);
+     this.boundContextMenu = this.handleContextMenu.bind(this);
+@@ -34,6 +47,7 @@ export class ExamIntegrityLogger {
+     this.isListening = true;
+     document.addEventListener('visibilitychange', this.boundVisibility);
+     window.addEventListener('blur', this.boundBlur);
++    window.addEventListener('focus', this.boundReturn);
+     document.addEventListener('fullscreenchange', this.boundFullscreen);
+     document.addEventListener('copy', this.boundClipboard);
+     document.addEventListener('paste', this.boundClipboard);
+@@ -47,6 +61,7 @@ export class ExamIntegrityLogger {
+     this.isListening = false;
+     document.removeEventListener('visibilitychange', this.boundVisibility);
+     window.removeEventListener('blur', this.boundBlur);
++    window.removeEventListener('focus', this.boundReturn);
+     document.removeEventListener('fullscreenchange', this.boundFullscreen);
+     document.removeEventListener('copy', this.boundClipboard);
+     document.removeEventListener('paste', this.boundClipboard);
+@@ -55,17 +70,30 @@ export class ExamIntegrityLogger {
+     document.removeEventListener('keydown', this.boundKeyDown);
+   }
+ 
++  /** Sends a leaving event, unless it is part of the slip already sent. */
++  leave(type, message) {
++    const now = Date.now();
++    const sameSlip = now - this.lastSlipAt < SAME_SLIP_MS;
++    this.lastSlipAt = now;
++    if (!sameSlip) this.emit(type, { message });
++  }
++  /** Back from a slip: what the browser says just after it still belongs to it. */
++  handleReturn() {
++    if (!this.away) return;
++    this.away = false;
++    this.lastSlipAt = Date.now();
++  }
+   handleVisibilityChange() {
+-    if (!document.hidden) return;
+-    this.lastVisibilityViolationAt = Date.now();
+-    this.emit(INTEGRITY_EVENT_TYPES.TAB_SWITCH, { message: 'Exam tab became hidden.' });
++    if (!document.hidden) { this.handleReturn(); return; }
++    this.leave(INTEGRITY_EVENT_TYPES.TAB_SWITCH, 'Exam tab became hidden.');
++    this.away = true;
+   }
+   handleBlur() {
+-    if (Date.now() - this.lastVisibilityViolationAt < 750) return;
+-    this.emit(INTEGRITY_EVENT_TYPES.WINDOW_BLUR, { message: 'Exam window lost focus.' });
++    this.leave(INTEGRITY_EVENT_TYPES.WINDOW_BLUR, 'Exam window lost focus.');
++    this.away = true;
+   }
+   handleFullscreenChange() {
+-    if (!document.fullscreenElement) this.emit(INTEGRITY_EVENT_TYPES.FULLSCREEN_EXIT, { message: 'Full-screen exam view was exited.' });
++    if (!document.fullscreenElement) this.leave(INTEGRITY_EVENT_TYPES.FULLSCREEN_EXIT, 'Full-screen exam view was exited.');
+   }
+   handleClipboard(event) {
+     event.preventDefault();
+diff --git a/tests/platform/examIntegrityOneSlip.test.mjs b/tests/platform/examIntegrityOneSlip.test.mjs
+new file mode 100644
+index 000000000..dc278135b
+--- /dev/null
++++ b/tests/platform/examIntegrityOneSlip.test.mjs
+@@ -0,0 +1,84 @@
++/*
++ * ONE SLIP IS ONE WARNING (polish walk row 567).
++ *
++ * A student in a secure Test who opens one new tab makes the browser say three things within 30ms: the window lost
++ * focus, full screen ended, the tab is hidden. Each was counted, so the Test paused at the first slip, under a rule that
++ * says "each time you leave it" and three times in all. The orders below were recorded from Chromium with real keys.
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { ExamIntegrityLogger } from '../../src/platform/assessment/examIntegrityLogger.js';
++
++/** A made-up browser window: `play` sends the recorded events at their times and gives the types that were counted. */
++const play = (moments, { start = 1_000_000 } = {}) => {
++  const listeners = { document: {}, window: {} };
++  const target = (name) => ({
++    addEventListener: (type, handler) => { (listeners[name][type] ||= new Set()).add(handler); },
++    removeEventListener: (type, handler) => { listeners[name][type]?.delete(handler); },
++  });
++  const before = { document: globalThis.document, window: globalThis.window, now: Date.now };
++  let now = start;
++  globalThis.document = Object.assign(target('document'), { hidden: false, fullscreenElement: {} });
++  globalThis.window = target('window');
++  Date.now = () => now;
++  const counted = [];
++  try {
++    const logger = new ExamIntegrityLogger({ examSessionId: 's1', onEvent: (event) => counted.push(event.type) });
++    logger.startListening();
++    const send = (where, type, event = {}) => listeners[where][type]?.forEach((handler) => handler({ type, preventDefault() {}, ...event }));
++    const does = {
++      blur: () => send('window', 'blur'),
++      focus: () => send('window', 'focus'),
++      hidden: () => { document.hidden = true; send('document', 'visibilitychange'); },
++      visible: () => { document.hidden = false; send('document', 'visibilitychange'); },
++      fullOff: () => { document.fullscreenElement = null; send('document', 'fullscreenchange'); },
++      fullOn: () => { document.fullscreenElement = {}; send('document', 'fullscreenchange'); },
++      copy: () => send('document', 'keydown', { key: 'c', ctrlKey: true }),
++      menu: () => send('document', 'contextmenu', { defaultPrevented: false }),
++    };
++    for (const [at, what] of moments) { now = start + at; does[what](); }
++    logger.stopListening();
++    const left = Object.values(listeners).flatMap((kinds) => Object.values(kinds)).reduce((sum, set) => sum + set.size, 0);
++    assert.equal(left, 0, 'every listener is taken off when the Test ends');
++  } finally {
++    globalThis.document = before.document; globalThis.window = before.window; Date.now = before.now;
++  }
++  return counted;
++};
++
++const NEW_TAB = [[0, 'blur'], [11, 'fullOff'], [27, 'hidden']];
++
++test('one new tab, there and back, is one', () => {
++  assert.equal(play([...NEW_TAB, [2527, 'visible'], [2528, 'focus']]).length, 1);
++  assert.equal(play([[0, 'fullOff'], [8, 'blur'], [20, 'hidden']]).length, 1, 'full screen may end first');
++  assert.equal(play([[0, 'hidden'], [4, 'blur']]).length, 1, 'the order that was already one');
++});
++
++test('full screen that is only told to have ended on the way back is the same slip', () => {
++  assert.equal(play([[0, 'blur'], [20, 'hidden'], [9000, 'visible'], [9001, 'focus'], [9017, 'fullOff']]).length, 1);
++  assert.equal(play([[0, 'blur'], [20, 'hidden'], [9000, 'visible'], [9016, 'fullOff'], [9020, 'focus']]).length, 1, 'told before focus is back');
++});
++
++test('focus that flickers on the way back from another window is the same slip', () => {
++  assert.equal(play([[0, 'blur'], [2515, 'focus'], [2516, 'blur'], [2521, 'focus']]).length, 1);
++});
++
++test('every separate slip still counts', () => {
++  assert.equal(play([...NEW_TAB, [2500, 'visible'], [2501, 'focus'], [5000, 'fullOn'], [8000, 'blur'], [8010, 'fullOff'], [8020, 'hidden']]).length, 2, 'two new tabs');
++  assert.equal(play([[0, 'fullOff'], [3000, 'blur'], [3009, 'hidden']]).length, 2, 'Escape, then a new tab');
++  assert.equal(play([[0, 'blur'], [2500, 'focus'], [5000, 'fullOff']]).length, 2, 'another window, then Escape');
++  assert.equal(play([[0, 'blur'], [4000, 'focus'], [4800, 'blur'], [9000, 'focus'], [9800, 'blur']]).length, 3, 'three times to another window');
++  assert.equal(play([[0, 'blur'], [10_000, 'hidden']]).length, 2, 'what comes long after, with no return, counts as it did');
++});
++
++test('a first slip is never missed', () => {
++  assert.equal(play([[0, 'focus'], [100, 'blur']]).length, 1, 'focus alone starts no grace');
++  assert.equal(play([[0, 'fullOn'], [100, 'fullOff']]).length, 1);
++  assert.equal(play([[0, 'visible'], [100, 'hidden']]).length, 1);
++});
++
++test('copy, paste and right-click are counted by themselves, beside a slip too', () => {
++  assert.deepEqual(play([[0, 'copy'], [10, 'copy'], [20, 'menu']]), ['shortcut_attempt', 'shortcut_attempt', 'context_menu']);
++  assert.equal(play([[0, 'blur'], [100, 'focus'], [200, 'copy']]).length, 2);
++  assert.equal(play([[0, 'copy'], [100, 'blur']]).length, 2, 'a copy does not hide a leave');
++});
