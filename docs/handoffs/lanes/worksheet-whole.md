@@ -2,6 +2,12 @@
 
 Branch `claude/lane-worksheet-whole`, from `main` at `870b3d78159b`. Newest first. Every patch here **waits for the owner's yes**.
 
+## 2026-12-24 (UTC): 1 to 3, what has run
+
+- **Platform suite on the tree after 3,** `48782fea3ec3` on `5083a3cd6aac`: 22,503 tests, 0 fail, 2 skipped (they need the emulator), every shard exit 0; `tests/tools` 2,031 pass; the plain checks and the ledger on its parent exit 0.
+- **Browser:** the 16 CI jobs that open the lesson pre-flight, on the tree after 3, `99ca72544c30` on `498674247c56`, the new teacher view's among them: 16 pass.
+- **Still running there:** the emulator commands after 3, then the platform suite after 2B and after 3.
+
 ## 2026-12-24 (UTC): `main` is `60a4f37aa616`; runs stay on `498674247c56`
 
 - #965 and #966 share no file and no ledger record with this lane. Every patch applies with the same sha256; whole-stack ledger 0 with each of the six joins. New trees: `slice-patches/README.md`. They touch no printed page and no pre-flight, so runs on `498674247c56` count; its own CI is green.
