@@ -18,6 +18,10 @@ Branch `claude/lane-coordinator-reports-design`, from `main` at `3c11bfcef`. Rep
 
 57 tests near CR-1 pass there, and the 17 of row 508 and the ledger order. My patches touch none of the files that moved, so what is running stays on `498674247c56`.
 
+**The lanes lead, 02:50 UTC, to every lane** (shortened): "for every second form you cut on 498674247c56 or 60a4f37aa616 (any patch whose ledger record you joined by hand or by script), run tests/platform/switchLedger.test.mjs on the tree after that patch, now, before any long run. If it is green, send me nothing."
+
+Row 508's draft (`22f8627507e3`) is my only one. The test is green after it on both: trees `42218ea63dcd` and `c779c6836e48`.
+
 ## 24 December 2026: row 508 seen on `main`, and the fix in both teacher views
 
 **The fault is real on `main` `498674247c56`, in both teacher views.** Reached in the made-up school: Students, student 910001 with six answers counted in an older lesson, then the profile in the full record and in the panel the student's name opens.
