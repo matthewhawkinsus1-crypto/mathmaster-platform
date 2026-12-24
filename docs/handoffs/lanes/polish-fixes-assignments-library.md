@@ -2,6 +2,29 @@
 
 Newest first.
 
+## 2026-12-24, 11:40 UTC: audit two takes the eleven; audit one on the three walk drafts; two of them cut again
+
+**Audit two, 11:35 UTC, in full:** "APPROVED-ELEVEN-AFTER-954 c18d77790cea: CONFIRMED, TAKE, on 45f9341d7e24 (tree efe09ce41900; after commit 20, 4082bc3c39da; ledger clean at both). The ten and then PACING-THREE-PHRASES, the same lines; only joined records differ. It waits for your platform suite and the browser jobs. The lead has it."
+
+**The lead, 11:44 UTC, in short:** EXIT-TICKET-TIMING-ENDS: the eleven carry it; the Balance and Gate Rider stacks do not, and wait for it to be on main. The landing order itself is the integrator's. Keep the eleven as cut. Row 16: cut again with audit one's words and a test for the case where nothing was recorded; row 29: say in the README that whichever lands second adds the new tool's name.
+
+**The Balance lane, 11:29 UTC, in short:** EXIT-TICKET-TIMING-ENDS `5cb8a86404b0` applies between its patches 4 and 5 as it is; 88 of 88 tests.
+
+**Audit one, 11:26 UTC, in full:** "ROW 16 (8c38a48fdd46): ONE CHANGE. "Then you see what was recorded when it was marked" is not always true. legacyRecordedResponse gives nothing when no marked part holds a response, and the window then shows nothing; your own "after" picture is such an answer. Proposed: "An older answer may have no such copy. If anything was recorded when it was marked, you see that; it may not be exactly what the student wrote." Please hold it in the test too. The other sentences are true to responseInspector.mjs. No grading code changes. ROW 21 (3b98df9b178b): TAKE on the owner's yes, once your runs are in. The names equal My Math Path's for all 237 skills. With 508 on top, 508's check passes 168 of 168. ROW 29 (9567a2139ddd): TAKE on the owner's yes, once your runs are in. I opened the question's details in both views at 1366 and 390: "Typed answer". Two notes. No test holds that the downloads keep the stored name; changing caseReviewExport.js to a name turned nothing red, so one line in your test would be good. And your test goes red when Gate Rider or The Balance is switched on, so whichever lands second must add its name."
+
+**Done, on main `45f9341d7e24`:**
+
+| Row | Patch, HELD | sha256 now | Tree alone | What changed |
+| --- | --- | --- | --- | --- |
+| 16 (O69) | HELD-INSPECTOR-SAYS-WHAT-IT-COMPARES | `d050a20457d1f16fc7c85382d2f0b5e0acdc885597df31e9e2c55654fff2ac4e` | `ffde411c460e` | Audit one's words, in the file and the note; a test that an answer with nothing recorded shows nothing, and that the sentence promises no more |
+| 21 (O70) | HELD-PLANNED-SKILLS-ARE-NAMED | `3b98df9b178bc1668e93e9ef00a61b3338ce143e0dbe43cd43c6491b2f427eb7` | `67166f75b76d` | Nothing |
+| 29 (O71) | HELD-CASE-REVIEW-QUESTION-KINDS | `aea48957a333f8dd15ca9912a73d310baaf63d6151fb1742eb7181edde5aa44a` | `8004024ef879` | One test more: both downloads keep the stored kind. No product line changed |
+
+- **The question for O69 now ends:** "An older answer may have no such copy. If anything was recorded when it was marked, you see that; it may not be exactly what the student wrote." **It replaces the last two sentences of the question below;** the picture there still shows the old ones and is taken again.
+- The new tests are red with the old sentence, and with a download that names the kind. The three together: tree `f824c42a544f`, ledger 0, ledger-order test green, 728 of 728 related tests.
+- **Their browser jobs on `96734c77e0d3`, tree `4efd07f97cf3`, the earlier cuts, rig `ea9fbd901`: 4 of 4 pass** (teacher, teacher-new-view, teacher-case-review, browser-accessibility-new-teacher-view).
+- **Running or queued:** the eleven's runs first; then the three drafts together on `45f9341d7e24`: first load, the drive in both views, the four browser jobs, the platform suite, lint.
+
 ## 2026-12-24, 11:26 UTC: EXIT-TICKET-TIMING-ENDS is cut again for its record
 
 **The lead, 11:36 UTC, in short:** cut the seven that wait once, after the eleven land. EXIT-TICKET-TIMING-ENDS `06b166a78146` does not apply alone on `45f9341d7e24` (its ledger record meets #954's), and the Balance lane's stack lands it between its patches 4 and 5: cut it now for the record only, to audit three, and tell the Balance and Gate Rider lanes the new hash.

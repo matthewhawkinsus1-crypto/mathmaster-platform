@@ -1,6 +1,6 @@
-From f0de633f6ef5c9922aaaf4dab8690973d96edfae Mon Sep 17 00:00:00 2001
+From d2348ab83805f96fff5fd319a30280a8956a0dda Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Thu, 24 Dec 2026 11:05:58 +0000
+Date: Thu, 24 Dec 2026 11:36:28 +0000
 Subject: [PATCH 1/2] HELD: the case review names each kind of question
 
 Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
@@ -8,8 +8,8 @@ Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
  .../notes/case-review-question-kinds.md       | 13 ++++
  .../teacher/caseReview/CaseQuestionsTab.jsx   |  5 +-
  .../teacher/caseReview/questionKind.js        | 71 +++++++++++++++++++
- .../platform/caseReviewQuestionKinds.test.mjs | 43 +++++++++++
- 4 files changed, 130 insertions(+), 2 deletions(-)
+ .../platform/caseReviewQuestionKinds.test.mjs | 52 ++++++++++++++
+ 4 files changed, 139 insertions(+), 2 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/case-review-question-kinds.md
  create mode 100644 src/components/teacher/caseReview/questionKind.js
  create mode 100644 tests/platform/caseReviewQuestionKinds.test.mjs
@@ -142,10 +142,10 @@ index 0000000000..bee2d67eb0
 +};
 diff --git a/tests/platform/caseReviewQuestionKinds.test.mjs b/tests/platform/caseReviewQuestionKinds.test.mjs
 new file mode 100644
-index 0000000000..809e49099e
+index 0000000000..70556fe105
 --- /dev/null
 +++ b/tests/platform/caseReviewQuestionKinds.test.mjs
-@@ -0,0 +1,43 @@
+@@ -0,0 +1,52 @@
 +/*
 + * THE CASE REVIEW NAMES EACH KIND OF QUESTION. Its table of a lesson's
 + * questions said "freeResponse" on every line, in a file a teacher takes to a
@@ -157,6 +157,7 @@ index 0000000000..809e49099e
 +import { SUPPORTED_QUESTION_TYPES } from '../../src/assignmentBlueprint.js';
 +import { QUESTION_TYPE_CATALOG } from '../../src/platform/contract/questionTypeCatalog.js';
 +import { TOOL_CATALOG_IDS } from '../../src/tools/toolCatalog.js';
++import { caseQuestionsCsv, caseReviewJson } from '../../src/platform/caseReview/caseReviewExport.js';
 +import { questionKind } from '../../src/components/teacher/caseReview/questionKind.js';
 +
 +// Kinds no list above names: one behind a switch, and older ones a stored question can still carry.
@@ -189,13 +190,21 @@ index 0000000000..809e49099e
 +test('the names are written out, so that the case review pulls no other list into the first load', () => {
 +  assert.doesNotMatch(readFileSync(new URL('../../src/components/teacher/caseReview/questionKind.js', import.meta.url), 'utf8'), /^import|import\(/m);
 +});
++
++test('the downloads keep the stored kind, for whoever reads the data', () => {
++  const model = { questions: [{ title: 'Lines', questionType: 'freeResponse', attempts: [] }] };
++  for (const file of [caseQuestionsCsv(model), caseReviewJson(model)]) {
++    assert.match(file, /freeResponse/);
++    assert.doesNotMatch(file, /Typed answer/);
++  }
++});
 -- 
 2.43.0
 
 
-From a5efb02ae1ec18fecf6a496af58ffc785516b480 Mon Sep 17 00:00:00 2001
+From aa36a178f372cbdb9267d3da4b961ad2cde92e0e Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Thu, 24 Dec 2026 11:06:00 +0000
+Date: Thu, 24 Dec 2026 11:36:31 +0000
 Subject: [PATCH 2/2] Switch ledger: HELD: the case review names each kind of
  question
 
