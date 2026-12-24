@@ -3,6 +3,20 @@
 First findings page, written 2026-12-22 11:17 UTC. Code read and driven: main `dc3ce328`. Branch `claude/lane-review-teacher-first-hour`.
 Read-only on product code. Emulators only, invented people, nothing from production.
 
+## Row 391 (and 409): the clean full run, 24 December 2026
+
+**The patch:** `sign-in-storage-refused`, here as `slice-patches/sign-in-storage-refused-over-password-reset.patch` (`cc5e9a377d01`). Its app code is line for line `be522d925339`, which audit one read.
+
+**The run:** 00:57 to 01:58 UTC, 24 December, on main `498674247c56`, tree `93f41b6e27af`, ten patches of this lane together. **22,577 unit tests: 22,575 pass, 0 fail, 2 skipped** (four shards, each exit 0). `tests/tools` 2,031 pass, 0 fail. All 22 plain checks, lint and the build exit 0. `ledger:switches` 0.
+
+**What a person sees.** Only in a browser that refuses to keep anything, for example one set to block all site data: today pressing Sign in does nothing; with the patch the person gets in. **The tick box "Keep me signed in on this device" is gone there**, and in its place stands "This browser is not keeping you signed in. You will need to sign in again if you close or reload this tab." The box goes because it would offer what that browser refuses to do. In every other browser the box stays and nothing changes. The owner's yes: Q347 and Q356.
+
+**Audits:** audit one, TAKE (`docs/handoffs/lanes/audit-one.md` on `claude/lane-rostering-designs`); audit three, TAKE on the join.
+
+**Not run yet on this tree:** the 38 emulator suites, and in a browser the sign-in journeys with storage refused, on a built site as audit three asked.
+
+**The other nine in the run:** 362 `sign-in-no-firebase-text`, `sign-in-numeric-error-code`, 364 `teacher-form-after-failed-sign-in`, 365 `slow-sign-in-way-on-over-925`, 363 `password-reset-no-connection`, 438 `grades-caught-up`, 451 `bell-schedule-save-words`, `assignment-panel-presence`, `step-keeps-the-cursor-over-926`.
+
 ## Read first
 
 1. **A new teacher in a district that already has classes is shown other teachers' classes as their own, and the controls work** (finding 1). This is the one that can touch real students in today's district.
@@ -626,7 +640,7 @@ Read at 00:47 UTC on `docs/commercial/owner-decisions.md` (`claude/district-plat
 - **391 and 409 are one patch**, so holding 391 holds 409. Its clean full run is in `slice-patches/README.md`, the row `sign-in-storage-refused`: all gates and journeys 0 on `44403d0d1fe9`, tree `04c50e502e78`, 22,173 pass, 2 skipped. Its finished audit is in `docs/handoffs/lanes-lead.md` on `claude/lanes-lead` (line 2233 at `77aa2e954`): audit one, TAKE on the owner's yes to the sentence.
 - **To land together on `5083a3cd6aac`:** in the order 362, numeric, 364, 365, 363, and last `sign-in-storage-refused-over-password-reset.patch` (`cc5e9a377d01`), tree `590f914caf28`. **The six had never been run together, and as first cut they failed:** the storage patch reads the browser's storage as the sign-in screen loads, and two of this lane's own tests load that screen with no browser window, so four tests said "window is not defined". In a browser nothing was wrong. The new cut gives the two tests a window and joins one ledger record; the app's code is the same. Ledger, lint 0; 642 near tests pass. Full gates and the sign-in journeys are owed after the browser list.
 - **Not in this yes:** the four live room patches. `LEFT-THE-LESSON` (row 406) is in it, and speaks on the same tile: "No assignment open" where `live-room-not-in-a-lesson` says "Not in a lesson now". By the lead's ruling **`live-room-not-in-a-lesson` and `live-room-label` are WITHDRAWN**; `live-room-off-the-students-download` and `live-room-counts-answers` are cut again once `LEFT-THE-LESSON` is on main. The ten are eight from the next tree on; the list now running keeps the ten. `step-keeps-the-cursor` has its own yes, Q313.
-- **Rows 409 and 391: the owner said yes (Q356, 24 December, about 01:06 UTC)** to the sentence taking the place of the tick box "Keep me signed in on this device". In such a browser the box is gone because nothing can be kept, so ticking it would promise what the browser refuses. Audit one's TAKE is on `audit-one.md` (`claude/lane-rostering-designs`). Row 391, the same patch, still waits for one thing: a clean full run on the newest main, running now.
+- **Rows 409 and 391: the owner said yes (Q356, 24 December, about 01:06 UTC)** to the sentence taking the place of the tick box "Keep me signed in on this device". In such a browser the box is gone because nothing can be kept, so ticking it would promise what the browser refuses. Audit one's TAKE is on `audit-one.md` (`claude/lane-rostering-designs`). The clean full run row 391 waited for is at the top of this page.
 
 ### Main moved to `498674247c56` (#925, #926, #964), 00:57 UTC 24 December
 
@@ -636,7 +650,7 @@ Read at 00:47 UTC on `docs/commercial/owner-decisions.md` (`claude/district-plat
 - **On main already:** `assign-to-class-dead-end`, through #922. Nothing of this lane's came in through #925, #926 or #964.
 - **The live room patches do not apply** (#926 changed the same files). Two are withdrawn already; two are cut again after `LEFT-THE-LESSON`.
 - **Trees:** the six sign-in patches together `e1137dd2e240`; with 438, 451, the assignment panel and the cursor, ten in all, `93f41b6e27af`. `ledger:switches` 0 on main and on each join; lint and build 0.
-- **Running on `93f41b6e27af`:** the plain checks, `tests/tools`, and the full unit suite. The browser list goes on beside it on `5083a3cd6aac`, one job at a time so that no more than two things run; 47 of 79 PASS there, none red.
+- **On `93f41b6e27af`:** the plain checks, `tests/tools` and the full unit suite are clean (top of this page). The browser list goes on beside it on `5083a3cd6aac`, one job at a time so that no more than two things run; 47 of 79 PASS there, none red.
 
 ## CI's browser checks, on main and with the patches
 
