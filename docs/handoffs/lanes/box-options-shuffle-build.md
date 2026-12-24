@@ -21,7 +21,16 @@
 
 **The one source file both change is `src/MultiAnswerGrader.jsx`.** #968 outlines only the chosen option after a mark; this lane changes the order the options are asked for in. Different lines, and by reading, no effect on each other: the outline goes by which option was chosen, not by its place. No other file of these patches changed in the nine merges.
 
-**Not run yet on this main:** build, first load, browser jobs. The patches stay held, and the date inside patch 1 stays as it was.
+**First load by content on this main,** compressed bytes with hash names held still (uncompressed in brackets), main against each form; only `App` differs:
+
+| | sign-in | student Home | teacher Home | Build, budget |
+| --- | --- | --- | --- | --- |
+| 1 + 2C | 0 (0) | -5 (-1) | -5 (-1) | exit 0, exit 0 |
+| 1 + 2C-MIN | 0 (0) | +1 (+13) | +1 (+13) | exit 0, exit 0 |
+
+**Running:** 12 browser jobs on 1 + 2C, for the screens the nine merges touched, with the shared rig as of `c37cab0f2` (its alarm proved here first). **Not repeated on this main:** the platform suite, emulator suites, `tests/tools`, plain checks and lint, which passed on `498674247c56`.
+
+The patches stay held, and the date inside patch 1 stays as it was.
 
 ### 2026-12-24 04:30 UTC: all 18 browser jobs pass on 1 + 2C, on main `60a4f37aa616`
 
