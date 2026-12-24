@@ -1,9 +1,9 @@
 diff --git a/docs/plans/switch-ledger/notes/step-box-cursor.md b/docs/plans/switch-ledger/notes/step-box-cursor.md
 new file mode 100644
-index 000000000..68149aa70
+index 000000000..920b41159
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/step-box-cursor.md
-@@ -0,0 +1,14 @@
+@@ -0,0 +1,15 @@
 +# The answer box took the cursor while a step was being typed
 +
 +A secure Test field with a step (`checkpoint`) opens its answer box by itself, at the first digit that finishes the step. The box then
@@ -14,8 +14,9 @@ index 000000000..68149aa70
 +reaches the box with Tab or a click. How an answer is saved, checked or graded is not
 +changed. The owner's yes is Q449.
 +
-+- Where it happened: secure Tests only, in the first field on screen. Classwork, Practice, the DOL and My Math Path keep every key
-+  (typed; Corrections was read, not typed).
++- Where it is fixed: secure Tests, in the first field on screen. Classwork, Practice and the DOL never put the cursor in the box.
++- Not fixed here: My Math Path and Corrections have a rarer form. After "Check my step" says right, a step cleared and typed again opens the box as
++  soon as it reads as the accepted step, and the box takes the cursor: a run of 12 is kept as 1. It needs its own patch and its own yes.
 +- Not changed: a box that is open when the item opens still takes the cursor, and so does one opened by "Check my step" in Corrections.
 +- Also different: a student who comes back to a question whose step is done, with no answer yet, finds no cursor in the box.
 diff --git a/docs/plans/switch-ledger/src/components/question/RichQuestionRuntime.jsx.json b/docs/plans/switch-ledger/src/components/question/RichQuestionRuntime.jsx.json

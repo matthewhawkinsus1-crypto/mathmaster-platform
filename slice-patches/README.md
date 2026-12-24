@@ -121,13 +121,16 @@ Only the ledger's words and one line of the note changed since the audited 62ff6
 
 ## `STEP-BOX-CURSOR.patch`: a number typed in a step loses its digits
 
-sha256 `bef17f84669d591ae4980ba0a14d50b3c5c72db040bfe852ee4dd4e7009aa3da`, on main df50a21a8, resulting tree `107992ff69112a9002db396912b8eeb2b0c2ce0a`.
-Over #978 and SECURE-ONE-SLIP-2 it applies too: `e51421661ff51baa598ab18fc696d28ae0c10f6e`. **The owner's yes: Q449**, once the full run is clean and audit eight says take.
+sha256 `c64f4df2e7c8a147426d17c64f72708c41114da09f9b2fa69608ca44df9d4667`, on main df50a21a8, resulting tree `1b346cf3542d0022c0080212f6ce46aeec375275`.
+Over #978 and SECURE-ONE-SLIP-2 it applies too: `2957f3cbad0a583d37c5ba0854a70f52e5aa0e22`. **The owner's yes: Q449**, once the full run is clean and audit eight says take.
 Shared file: `src/components/question/RichQuestionRuntime.jsx`, one new line with its comment, one changed line.
 
 In a secure Test, an answer box that a step opens by itself took the cursor while the student was still typing the step. A run of 10 was kept as 1
 and the 0 went into the answer. The pair of numbers and the table row did the same. A step typed again added to an answer already given: -2 became -22.
-Now that box leaves the cursor where it is. Classwork, Practice, the DOL and My Math Path never had the fault (typed on main). Corrections: read, not typed.
+Now that box leaves the cursor where it is. Classwork, Practice and the DOL never had the fault (typed on main).
+
+**Not fixed here (audit eight's find):** in My Math Path and Corrections, after "Check my step" says right, a step cleared and typed again can lose a
+digit the same way (3 of 3 each, on main). It gets its own patch and needs its own yes: Q449 is for secure Tests.
 
 - The typed checks in `secureExamNavigation.mjs` are red without the fix and green with it. Those in `showTheStep.mjs` are guards: green on main too.
 - The driver's own order, 60 times at each size: 5 lost on main, 0 with the fix. This is the 1-of-637 failure above.
