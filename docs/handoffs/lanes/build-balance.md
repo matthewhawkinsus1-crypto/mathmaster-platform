@@ -132,7 +132,7 @@ All five patches apply with the same bytes, and no patch touches a file #951 cha
 
 **The lead's rule (24 December, 02:39 UTC):** results on `498674247c56` count, unless a patch touches a moved file or a screen that draws `CalculatorPanel.jsx`, sign-in, or the deletion words; then its own tests and the browser jobs that open that screen run on `60a4f37aa616`. This tool opens on question screens that can draw the calculator, and nothing had been started on `498674247c56` except the two-view walk, which is cut on it. So everything not yet started runs on `60a4f37aa616`.
 
-**Main's own CI on `498674247c56`** (run 51477178190): 102 success, 0 failed, 3 skipped, as read by the lead; not read here. Its CI on `60a4f37aa616` (run 51492563184) had not finished.
+**Main's own CI on `498674247c56`** (run 51477178190): 102 success, 0 failed, 3 skipped, as read by the lead; not read here. `60a4f37aa616` is green too, by the lead's message of 05:06 UTC; not read here. The decisions page, read by the lead through Q429, answers none of the open questions yet.
 
 ### A twelfth time: `498674247c56` (#964, #925, #926)
 
