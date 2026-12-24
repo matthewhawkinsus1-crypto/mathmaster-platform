@@ -34,4 +34,4 @@ The browser checks and first-load numbers were taken on the first base, which ha
 
 Audit eleven: **confirmed** on all three bases, by these steps, same trees. It did not run the related tests, the browser check or a full suite.
 
-**Full platform suite** on `022434f4d97e`: 22,679 run, 22,677 pass, 0 fail, 2 skipped. The tree to land, `8f3e76bedf2d`, differs from it only in two test files of #954; the platform test among them passes there.
+**Full platform suite** on `022434f4d97e`: 22,679 run, 22,677 pass, 0 fail, 2 skipped. The tree to land, `51b653a7bdd7`, differs from it only in four test files of #954; the one platform test among them passes.

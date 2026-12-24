@@ -61,12 +61,16 @@ The files were cut on `312020a396937cf6b595bf54a5d6b4323d8a962c`, where they end
 | All eleven files applied again from the start | Same end tree |
 | The checks the second cut changed, in GitHub's fonts | Pass |
 | Changes to functions, rules or indexes | None |
-| Full platform run, tool tests, plain checks, browser checks and the five walks, on tree `22ebf5423143`, which differs from the end tree in one line of one browser check | Running |
+| Full platform run | 22,758 run, 22,756 pass, 0 fail, 2 skipped |
+| Tool tests | 2,047 of 2,047 |
+| 16 plain checks, both builds, first load, lint, ledger | Exit 0 |
+| Browser checks and the five walks | Running |
+| Where the four rows above ran | Tree `22ebf5423143`: the end tree but for three browser test files |
 
 ## First load, against that base
 
 | | As written | As downloaded |
 | --- | --- | --- |
-| Sign-in | 0 | −5 |
-| Student Home | −282 | −153 |
-| Teacher Home | +808 | +390 |
+| Sign-in | 0 | 0 |
+| Student Home | −282 | −108 |
+| Teacher Home | +808 | +469 |
