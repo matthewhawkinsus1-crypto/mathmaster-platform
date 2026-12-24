@@ -127,6 +127,12 @@ Trees after 1 to 4: `d7621cafb33d1cdcf7b9dd76e20ee8b49bd7e985`, `e227f75416a3308
 
 **It also found that, switched off, the built app is no longer byte for byte main's on `45f9341d7e24`.** With patch 3 the bundler writes two shared imports (`NumberFormsLine`, `useFieldUndoHistory`) in the other order in `ComplexPlaneLab` and `ExponentialLogBridge`; 444 files differ, the rest only in the names they point to. The same on every build, the same sizes, first load 0 bytes; audit one calls it harmless. **Open here:** the standing rule is byte for byte, so this lane looks for a way to keep main's order, and does not count it as met on this main. On `df50a21a8c9c` it was met, all 793 files.
 
+**Mended: patch 3 is now `088787b6eece60261d067e4c67b997caa5ac6191c554f70de5959670b5a50deb`** (24 December, 13:35 UTC). On this main the bundler walked the tool's `import()` in its loader file even with the call folded away, and so met `useFieldUndoHistory` before `NumberFormsLine`. The loader now asks the switch itself. Switched off, patches 1 to 3: 797 files, 0 differ from main's, names included (was 444). Tried first and dropped: the `import()` in `toolRegistry.js`; the build was right too, but two of main's own gates refuse a loader there for a tool that is not registered, and no gate is loosened here. New assertion in `balanceScaleSwitch.test.mjs`, red with the switch taken out of the loader. Also changed: the loader's ledger record, and the note names its main. No other line. The tests that read the registry or this tool: 374, all pass. It goes back to audit one.
+
+Trees now, after 1 to 4: `d7621cafb33d1cdcf7b9dd76e20ee8b49bd7e985`, `e227f75416a33080f00ec370d939ec8af095fec9`, `254ae3a4c6ae86bff5a9497f11c4f7779ac4b946`, `191ec8acffb2be442bcd9f0b5ca8bb2b7aa1bad1`; with the timing patch `1ab1c4ad1635cf719c78496f918015a7f36e0c3c`, and patch 5 `9112816dcbe233fe0dc278a0a78b29e6b834557b`. Ledger 0 and the ledger-order test 14 of 14 after each; ledger 0 on the whole. Started on this exact cut: the full run, then the three browser jobs.
+
+**The red is answered as far as it can be:** `teacher-new-view`, alone, on `df50a21a8c9c`, rig `ea9fbd901`: main 0, 0, 0; this cut 0, 0, 0; 96 of 96 each time. It came once, with another job beside it; load is the likely cause, not shown. Sent to the lead first, 13:12 UTC.
+
 **The lead's rule (24 December, 11:18 UTC):** the same as at the last move; also say so if a patch touches a file #954 changed. This lane's does: the two files above.
 
 ### A fifteenth time: `96734c77e0d3` (#928)

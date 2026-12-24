@@ -27,6 +27,18 @@ index 000000000..2b5d4a97c
 +[
 +{"key":"f92898c7bf9cff89","at":"+1,20 (added)","box":"b","what":"Behind BALANCE_THAT_BREAKS, off as shipped (functions/shared/balanceScaleSwitch.mjs). New file that only the switched registration of the balanceScale tool loads. Off changes nothing: tests/platform/balanceScaleSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/balance-scale.md)."}
 +]
+diff --git a/docs/plans/switch-ledger/notes/balance-scale.md b/docs/plans/switch-ledger/notes/balance-scale.md
+index 0e39b6e8a..b1b69c90c 100644
+--- a/docs/plans/switch-ledger/notes/balance-scale.md
++++ b/docs/plans/switch-ledger/notes/balance-scale.md
+@@ -16,6 +16,6 @@ Every hunk is box **b**: behind that switch, or a new file that only switched co
+ ## How "off changes nothing" was checked
+ 
+ 1. `tests/platform/balanceScaleSwitch.test.mjs`.
+-2. Two builds with the same fixed stamp, one of `main` and one of `main` plus this change, in checkouts set up alike: `diff -r` of the two folders prints nothing (783 files).
++2. Two builds with the same fixed stamp, one of `main` and one of `main` plus this change, in checkouts set up alike: `diff -r` of the two folders prints nothing (797 files, on main `45f9341d7e24`).
+ 
+ **Before the switch goes on, EXIT-TICKET-TIMING-ENDS must be on main** (`claude/lane-polish-fixes-assignments-library`): without it, taking out a lesson's exit ticket leaves its timing on, and the app times another question, which could be a Balance one, as the exit ticket.
 diff --git a/docs/plans/switch-ledger/src/components/teacher/FullAssignmentAudit.jsx.json b/docs/plans/switch-ledger/src/components/teacher/FullAssignmentAudit.jsx.json
 new file mode 100644
 index 000000000..b2413a632
@@ -160,12 +172,12 @@ index 000000000..4a9eedbf7
 +]
 diff --git a/docs/plans/switch-ledger/src/tools/balanceScale/balanceScaleToolLoader.js.json b/docs/plans/switch-ledger/src/tools/balanceScale/balanceScaleToolLoader.js.json
 new file mode 100644
-index 000000000..e77e5aad2
+index 000000000..a046c09c0
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/tools/balanceScale/balanceScaleToolLoader.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"da08ee254ab9768d","at":"+1,17 (added)","box":"b","what":"Behind BALANCE_THAT_BREAKS, off as shipped (functions/shared/balanceScaleSwitch.mjs). New file that only the switched registration of the balanceScale tool loads. Off changes nothing: tests/platform/balanceScaleSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/balance-scale.md)."}
++{"key":"4711e8dc0c295024","at":"+1,23 (added)","box":"b","what":"Behind BALANCE_THAT_BREAKS, off as shipped (functions/shared/balanceScaleSwitch.mjs). New file that only the switched registration of the balanceScale tool loads. Off changes nothing: tests/platform/balanceScaleSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/balance-scale.md)."}
 +]
 diff --git a/docs/plans/switch-ledger/src/tools/toolCapabilities.js.json b/docs/plans/switch-ledger/src/tools/toolCapabilities.js.json
 new file mode 100644
@@ -1256,18 +1268,24 @@ index 000000000..612629005
 +};
 diff --git a/src/tools/balanceScale/balanceScaleToolLoader.js b/src/tools/balanceScale/balanceScaleToolLoader.js
 new file mode 100644
-index 000000000..3d949373f
+index 000000000..854d227d5
 --- /dev/null
 +++ b/src/tools/balanceScale/balanceScaleToolLoader.js
-@@ -0,0 +1,17 @@
+@@ -0,0 +1,23 @@
++import { BALANCE_THAT_BREAKS } from '../../../functions/shared/balanceScaleSwitch.mjs';
++
 +/*
 + * The Balance's loader, kept out of toolRegistry.js, which calls it only when
 + * the switch is on (functions/shared/balanceScaleSwitch.mjs). While it is off
 + * the build folds the call away and no file of the build holds the tool.
++ *
++ * The switch is asked here too: a call folded away still leaves the import()
++ * for the build to walk, and that alone changed the order of two shared
++ * modules in other tools' files. Folded here, there is nothing to walk.
 + */
-+export const balanceScaleLoaders = () => ({
-+  balanceScale: () => import('./BalanceScale.jsx'),
-+});
++export const balanceScaleLoaders = () => ((globalThis.__BALANCE_THAT_BREAKS__ ?? BALANCE_THAT_BREAKS)
++  ? { balanceScale: () => import('./BalanceScale.jsx') }
++  : {});
 +
 +/** The question the Math Tools Lab opens the tool on (a teacher's bench; never a student's). */
 +export const balanceScaleLabSample = () => ({
@@ -2468,10 +2486,10 @@ index 000000000..87ff0a126
 +});
 diff --git a/tests/platform/balanceScaleSwitch.test.mjs b/tests/platform/balanceScaleSwitch.test.mjs
 new file mode 100644
-index 000000000..d74cbc186
+index 000000000..d1c4ccd9c
 --- /dev/null
 +++ b/tests/platform/balanceScaleSwitch.test.mjs
-@@ -0,0 +1,129 @@
+@@ -0,0 +1,132 @@
 +/*
 + * THE BALANCE'S SWITCH, AS SHIPPED (OFF)
 + * (docs/plans/2026-12-22-tools-reimagined.md, concept 3).
@@ -2521,6 +2539,9 @@ index 000000000..d74cbc186
 +  }
 +  assert.equal(QUESTION_WORK_SURFACES.includes('balanceScale'), false);
 +  assert.doesNotMatch(read('src/tools/toolRegistry.js'), /import\('\.\/balanceScale\//);
++  // The loader itself holds no import() while off: one there, even uncalled, changes main's own built files.
++  const { balanceScaleLoaders } = await import('../../src/tools/balanceScale/balanceScaleToolLoader.js');
++  assert.deepEqual(balanceScaleLoaders(), {});
 +});
 +
 +test('every registration asks the switch, in the one form a build can fold', () => {
