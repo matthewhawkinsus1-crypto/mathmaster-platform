@@ -2,6 +2,25 @@
 
 Newest first.
 
+## 2026-12-24, 05:20 UTC: row 147 cut with the proposed words of the second screen, at audit three
+
+**Ruling, lanes lead, 05:14 UTC, in full:** "Lanes lead, 05:15 UTC. Taken back and replaced: O28 now proposes "Nothing in this list stops publishing". Cut row 147 with it now, one cut, and send audit three both cases (the missing family that warns and does not block; a blocker elsewhere on the same screen). Open the second case on a screen yourself too, in both teacher views, before you call it seen. e139bd15dec2 stays listed until the owner answers. I told audit three a cut is coming; give it this sentence, not the earlier one."
+
+**`slice-patches/TEST-CHECKS-WORDS-BOTH-SCREENS.patch`**, sha256 `b89200a110948f833bd0174681b46e38444f003dbce6291767fe6f9cf1217374`, on main `60a4f37aa6169f4d318b66ae6d9a402c39324525` alone, tree `fedc128aac0f163cc63f101e701ba1a40cd57c64`. **It lands only on the owner's yes to O28.** `TEST-CHECKS-WORDS.patch` (`e139bd15dec2`) stays listed until that answer; the two are never applied together.
+
+| Where | On main | In this cut |
+| --- | --- | --- |
+| Review assignment, heading, nothing blocks | Test Cycle server preflight passed | Nothing in this list stops publishing |
+| the same, something blocks | Test Cycle cannot be published | Not ready to publish yet |
+| the same, while it asks | Resolving secure Test… | Checking the Test… |
+| Secure Exams, a Test, beside two held-back buttons | Not available until this Test passes the secure preflight above. | Not available until this Test is ready to assign. See the list above. |
+
+- **Everything else is as in `e139bd15dec2`:** the ten lines, the first screen's heading, the refusal message, the one server file and its seven functions. New in the note: release the functions and the site together, functions first, and what a teacher sees between.
+- **Ran on it:** ledger exit 0; `switchLedger.test.mjs` 14 of 14; the words' own test 6 of 6. The 812 tests of the files under `tests/platform` that name a changed file passed, 0 failed, on this cut before a last change to three texts of the ledger and the note.
+- **Red without the change:** each of the four new sentences put back by itself fails the new test; main's own copies of the three edited platform tests fail, one test each.
+- **Clashes:** the look set and #960, both in `TestCycleControls.jsx` and its record, #960 also in the record of `LessonPreflightModal.jsx`; #954 in the record of `testCyclePreflight.mjs`.
+- **Not run yet:** both screens in both views on this cut, with the second case; builds and first load; the platform and emulator suites; the browser jobs. They are queued behind the look set's browser jobs, and `e139bd15dec2`'s own suites are dropped in their favour.
+
 ## 2026-12-24, 05:14 UTC: row 147: a cut with proposed words is asked for; its first heading is open again
 
 **Ruling, lanes lead, 05:13 UTC, in full:** "Lanes lead, 05:14 UTC (your stamp said 05:25; the machine clock is 05:13: run date -u). Agreed. O28 now carries your recommendation: the heading reads "Ready to publish" when nothing blocks; the other three sentences stand. Cut row 147 with "Ready to publish" as the proposed form, send it to audit three with the case you opened (a missing family that warns and does not block), and keep the old cut e139bd15dec2 listed until the owner answers: the form he approves is the one that lands. Good catch. Go on with the 22 browser jobs for 2fa89781c472."
