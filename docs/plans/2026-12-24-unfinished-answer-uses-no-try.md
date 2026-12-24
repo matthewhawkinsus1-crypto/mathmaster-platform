@@ -1,6 +1,6 @@
 # An unfinished answer uses no try: the design
 
-**Date:** 24 December 2026. **Status:** design only; no code. Audit eight: good to build once four things change. Three are changed here; the fourth is the owner's (below).
+**Date:** 24 December 2026. **Status:** design only; no code. Audit eight: good to build once four things change. Three are changed here; the fourth is with the owner (Q380, below).
 **Asked for by:** the owner (Q364), as the lead passed it on: an unfinished answer uses no try, and the student is told what is missing.
 **What was found:** [the list](../handoffs/lanes/new-courses.md#unfinished-answers-which-tools-use-a-try-24-december-2026): 14 tools on main and 3 behind `NEW_COURSES`.
 
@@ -25,6 +25,7 @@ At most three names, then "and 2 more". The message comes when they press, not w
 - **A missing part is named only if its box is on the screen, and never because of the answer.** Two graders break this today:
   - Function Operations calls an empty "Excluded x-value(s)" box complete only when there are none. Naming it would tell the student there are some. So the box is always needed, and the message adds "write none if there are none".
   - Systems Workspace does the same with the corners of a region. It needs its own "no corners" choice.
+- **The message names only what is empty or cannot be read.** It never says, or lets a student work out, that a part is right or wrong.
 - **Finished never depends on right.** An empty "Excluded x-value(s)" box is always unfinished, even when there are none and the rest is right. If right work were let through there, the refusal itself would tell the student that some exist, at no cost.
 - **Half typed** means it ends in `+ − × / ^ =` or has a bracket left open. `3/0` and `5.` are finished. Number boxes that drop the slash need ROW-556 first.
 
@@ -34,7 +35,7 @@ At most three names, then "and 2 more". The message comes when they press, not w
 |---|---|
 | Complex Plane, Exponential and Log Bridge, Function Investigation, Parabola Geometry, Polynomial Workshop, Sequence Explorer, Transformations | each empty box or unmade choice, by the name it has on screen |
 | Function Operations | the same, and the excluded values as above |
-| Inverse and Composition | each empty box; for "derive the inverse", y is not alone yet. The blank inverse box is covered here |
+| Inverse and Composition | each empty box; for "derive the inverse", there is no line that starts "y =" yet, whatever the line would say. The blank inverse box is covered here |
 | Mapping Diagram | "no arrows drawn yet", and each empty box. It never says how many arrows |
 | Number Line | "one end is placed: place the other, or choose a ray", and each empty box |
 | Representation Bridge | each step not finished, by its name |
@@ -76,8 +77,15 @@ At most three names, then "and 2 more". The message comes when they press, not w
 - Two places refuse unfinished work today: the saved draft's own "complete" mark and the grader's (`responseCheckpointFinalizer.mjs`). Behind the switch, the close job stops asking for either. What "complete" means does not change.
 - **Test 9:** three parts of five done, no Submit, then the close: credit for three, once, even if the close runs twice. *Fault: put either refusal back.* The same work after one submitted try changes nothing. *Fault: skip that check.*
 
-**A point for the owner, from audit eight.** A student who cannot do one part of five would never use a try, so would never reach what follows the last try, the worked solution included. Audit eight advises a second button after the message: "Submit it unfinished — uses a try". It can be added beside the owner's choice and does not replace it. **Not in this design unless the owner says so.**
+## A second button: waiting for the owner (Q380)
+
+A student who cannot do one part of five would never use a try, so would never reach what follows the last try, the worked solution included. Audit eight and the lead advise a button after the message: **Submit it unfinished — uses a try**. The rule, the message and the close are the same either way:
+
+- **If yes:** the button shows only after "Not finished yet", and never on a blank answer. It marks the work as today: finished parts earn credit, and one try is used. The answer carries a mark that the student chose this, and the server accepts an unfinished answer only with that mark. *Tests: one press uses one try and never two; without the mark the server refuses it; a blank answer is refused with or without it.*
+- **If no:** nothing is added. The server refuses every unfinished answer before the close.
+
+It is its own patch, last, so the rest does not wait for the answer.
 
 ## The order of building
 
-1. The rule and tests 1 to 4, for the 17 tools. 2. The server and tests 5 and 6. 3. The screen and test 8. 4. The close, and test 9. Each is its own patch, behind the switch.
+1. The rule and tests 1 to 4, for the 17 tools. 2. The server and tests 5 and 6. 3. The screen and test 8. 4. The close, and test 9. 5. The second button, only on a yes. Each is its own patch, behind the switch.
