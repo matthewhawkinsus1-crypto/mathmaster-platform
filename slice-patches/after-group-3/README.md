@@ -120,7 +120,7 @@ Case F23-page is red without it (all four classes shown) and green with it. Ledg
 
 ## 3. `A11Y-W-ASSIGN-FROM-LIBRARY.patch`: "Assign to class" in the Library
 
-sha256 `5d256f4012ef79e3548a8dfc6dea940f0baac038c1f4d1b153090fa3c7a184b7`, 16,538 bytes, on the tree of #928's finished merge, `445bad634391`; with it `34b441a296295672bc58a5ca8b64f8945a6d7e1b`. **New cut, 24 December. Audit nine: TAKE, with the owner's own yes and a clean full run.**
+sha256 `5d256f4012ef79e3548a8dfc6dea940f0baac038c1f4d1b153090fa3c7a184b7`, 16,538 bytes, on the tree of #928's finished merge, `445bad634391`; with it `34b441a296295672bc58a5ca8b64f8945a6d7e1b`. **New cut, 24 December. Audit nine: TAKE, with the owner's own yes, still to be asked.**
 
 **New in this cut.** #922 keeps a lesson on the screen while it is assigned with a class selected. On Cancel the lesson leaves the list, and its group with it, so the earlier cut left the keyboard on nothing. Now it goes to the list's heading, "Assignments". New case G6-class: red on the earlier cut's code, green now. All five G6 cases pass, and so does #922's own journey (L, both widths). Ledger exit 0.
 
@@ -132,7 +132,7 @@ Commit message: "Library: Assign to class takes the keyboard to the lesson's dat
 
 When the form is opened from a lesson's menu on a phone, Cancel now also brings the page back to that lesson, about 570 px, with a mouse too (audit nine measured it).
 
-Cases G6 and G6-new are red without it, in each view. G6-menu and G6-menu-new hold the way in from a lesson's own menu: each goes red if the form takes the keyboard from the menu, if Cancel does not give it back, or if a keyboard that is somewhere else is moved. It adds no code to the first load: its form was already in a lazy chunk. Measured again on this cut: 0 bytes. Its full suite is running.
+Cases G6 and G6-new are red without it, in each view. G6-menu and G6-menu-new hold the way in from a lesson's own menu: each goes red if the form takes the keyboard from the menu, if Cancel does not give it back, or if a keyboard that is somewhere else is moved. It adds no code to the first load: its form was already in a lazy chunk. Measured again on this cut: 0 bytes. Its full suite: 22,895 pass, 0 fail, 2 skipped.
 
 ## 4. Groups 2 and 3
 

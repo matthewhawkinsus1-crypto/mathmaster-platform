@@ -16,5 +16,7 @@
 | Check | Result |
 | --- | --- |
 | Ledger | exit 0 |
-| Accessibility cases, the CI job's commands, full platform suite, on this cut | running |
+| Accessibility cases | 30 of 30 |
+| The commands of CI's "Tool tests, audits, builds and lint" job, but `npm ci` | every command exits 0 |
+| Full platform suite | running |
 | Audit | audit eight took M, and group 3 with N in it, on 24 December. It has not read this file |
