@@ -2,6 +2,52 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## 24 December 2026, 07:04 UTC: late answers, a double press on "Do not count" is stored: fault CONFIRMED on main; two student re-cuts CONFIRMED
+
+### 1. The fault on main
+
+**Covers:** main `df50a21a8c9c`, `src/components/teacher/LateAnswersPanel.jsx`, from #958. Read and driven only; I changed nothing.
+
+**How:** the real app on the emulators, rig `c37cab0f2`, proved first; made-up school. A signed-in student sent two answers after the close, the server held them, and a signed-in teacher decided them on screen at 1366 by 768. Classic: Home. New view: Grading, then To review. No alarm in the log.
+
+| On "Do not count" | Classic Home | New view |
+| --- | --- | --- |
+| Enter twice | Decided | Decided |
+| Enter held down | Decided | Decided |
+| Space twice | Decided | Decided |
+| Double click, middle of the button | Nothing sent | Nothing sent (it presses Cancel) |
+| Double click, left edge, upper part | Decided | Decided |
+| One press | Asks first, as meant | Asks first, as meant |
+
+- **Why the keys do it:** the question is drawn in the same place, and "Yes, do not count" takes over the very button that was pressed. After one press the focus is already on it.
+- **Why the mouse does it only sometimes:** the two buttons lie partly over each other. In classic it is about the left half of the button and a little over half its height; in the new view about the left tenth. It moves with the length of the row's text.
+
+**What is stored,** on each of the student's answers in that row, all of them at once: `permanently-invalid`, reason `teacher-did-not-count`, and the teacher's review with the class, `count: false`, the teacher's address and the time. The answer itself is kept whole. No grade record is written, so the work stays unmarked. The teacher reads "2 answers not counted."
+
+**Is there a way back? None that I found.**
+
+- The row is gone, and stays gone after a reload: the list holds only what waits.
+- The server, asked to count the same answers afterwards, says `duplicate` and changes nothing. Main's own test holds it to that.
+- The recovery report counts the two answers as `permanently-invalid` and lists nothing to review. I asked its server function; I did not open its screen.
+- What is left to a teacher is to change the grade by hand, or give the student more time and have them answer again. Neither brings the answer back.
+
+**What a cure must pass:** all six rows of the table in both views, with the focus somewhere safe after the first press. Taking the focus off is not enough for the mouse, and moving the button is not enough for the keys.
+
+### 2. Two re-cuts for the student screens, set two
+
+**Covers:** `claude/lane-polish-student-screens` at `9cc48c4b25`, on main `df50a21a8c9c`. The lane gives no tree for either alone; these are mine.
+
+| Patch | sha256 | Tree | Verdict |
+| --- | --- | --- | --- |
+| ROW-109, "Not correct" in Live Challenge | `713566990a65` | `402c4a37735e` | **CONFIRMED** as a re-cut of `afe9c8e4297b` |
+| ROW-212, American spelling | `4f3ae57e3adf` | `7de8dbd44521` | **CONFIRMED** as a re-cut of `268dedcbdffa` |
+
+- **ROW-109: "records only" is true.** Every added and removed line is the same as before, in code, tests and records.
+- **ROW-212: "same words, one sentence moved" is true.** Outside the ledger records no added or removed line differs. The moved sentence stands beside a new one for teachers, which has no such word.
+- Ledger 0, the order test and their own unit tests pass: 22 and 128. The two apply together: tree `b4281bf40a05`.
+- **Both wait for the owner's yes.** This confirms the re-cuts, not a first reading: I had not read either patch before.
+- **Not run:** their browser checks, which the lane has still to run.
+
 ## 24 December 2026, 06:58 UTC: solver slice 1, cut again: TAKE; the solver set stands on main `df50a21a8c9c`
 
 **Covers:** `claude/lane-solver-anywhere-design` at `35f6c7513`, `slice-patches/restack-df50a21a/`, all thirteen and the alternative records, applied from scratch on main `df50a21a8c9c`. Every tree is the lane's. This replaces the NOT YET of 06:27.
