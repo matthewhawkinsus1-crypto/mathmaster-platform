@@ -2,6 +2,35 @@
 
 Branch `claude/lane-coordinator-reports-design`, from `main` at `3c11bfcef`. Reports to the lanes lead. Newest first.
 
+## 24 December 2026: `main` moved to `498674247c56`; EV-1 no longer applies
+
+**The lanes lead, 00:55 UTC, to every lane** (the list of changed files is left out here):
+
+> MAIN MOVED THREE TIMES: 0a3b8d6fd52d (#964, a teacher reads a student's week), bf7f15a47688 (#925, polish fourteen), 498674247c56 (#926, the teacher view standard). Main is 498674247c56, tree 74a92766b67d. 245 files differ from 5083a3cd6aac. Main's own CI on it (run 51477178190) has NOT finished: 5083a3cd6aac is still the newest main I have seen green. Nothing is released. [...]
+>
+> 1. Now, minutes only: try every patch you hold on 498674247c56. Write on your page: same sha256 or not, the tree, the ledger. If a patch of yours IS NOW ON MAIN through #925, #926 or #964, say so and drop it from your set. If one no longer applies, cut it again once, and it goes back to its audit as a second form.
+> 2. A list, suite or emulator run already under way stays on the main it runs on and is not stopped.
+> 3. Anything NOT YET STARTED runs once on 498674247c56: the platform suite, tools and plain checks, the 38 emulator suites, first-load bytes, and of the browser jobs only (a) those that hold your patch's own browser checks, (b) those whose drivers open a screen your patch changes, (c) any of the six new ones above that open such a screen. CI on the pull request is the last word for the rest; write the risk on your page in one line.
+> 4. No READY from me on a tree whose suite did not run on the exact cut.
+
+| Patch | On `498674247c56` | Tree | Ledger |
+|---|---|---|---|
+| EV-1 | **Does not apply.** `StudentsRoster.jsx`, line 1, the import `main` changed, and three ledger files `main` now has too | none | not run |
+| EV-1-VITE | Applies, same sha256; no use without EV-1 | none | not run |
+| EV-1C | **Does not apply:** it sits on EV-1 | none | not run |
+| CR-1 | Applies, same sha256 | `e151292111b9` | exit 0 |
+| CR-1, then CR-1-VITE | Applies, same sha256 | `529d8c6e32cc` | exit 0 |
+| Row 508, draft | Cut again here: only the ledger file changed. sha256 `963886f3068323a969d2edeec9211f1cef1430a4991e671b8488efe41b3b4789` | `ffb2fe1d8cb5` | exit 0 |
+
+- **None of my patches is on `main`.**
+- **EV-1 waits.** The ruling of 23 December, 20:16 UTC, is one more cut, after the owner has chosen the words. That cut takes in this move.
+- **The ledger order test passes** on each set that applies. The 76 nearby tests passed on CR-1's side; EV-1's own tests are not there to run.
+- **Row 508's first load against `main` `498674247c56`:** 0 bytes on all three screens, no file changed.
+- **What still runs on `5083a3cd6aac`:** the browser list with the switches on, already under way, and its two reds on `main` alone.
+- **Dropped, because not started:** the same 75 browser jobs with the switches off, and the nightly jobs. With the switches off the built site was `main`'s, byte for byte.
+- **Queued on `498674247c56`, for CR-1, CR-1-VITE and row 508:** both patches' own browser checks, the full suite on each exact cut, plain checks, rules, emulator suites, first load, and CI's teacher accessibility, large text, focus, readability, `teacher`, `teacher-new-view` and `pass3-student-journeys` jobs.
+- **The risk:** a browser job I did not pick could be red with these patches on. CI on the pull request is the last word.
+
 ## 24 December 2026: row 508, today's screen (a draft, not ready)
 
 **The lanes lead, 00:47 UTC:**
@@ -14,7 +43,7 @@ Branch `claude/lane-coordinator-reports-design`, from `main` at `3c11bfcef`. Rep
 
 The draft was written before this came. Its first browser run is `main` as it stands. The stop's spoken name is "Depth of knowledge". The keyboard sweep opens only the student math tools, so CI's teacher keyboard, contrast, large-text and focus checks also run on a scratch copy whose made-up student has counted work.
 
-**My answer: yes.** The draft is `slice-patches/drafts/LEARNING-PROFILE-FITS-A-PHONE.patch`, on `main` `5083a3cd6aac` (tree `6e7beb3f776f`, sha256 `ff8a1b22d442d38ddc4dff7a366014b79d54678da2667a2255ad995669d37461`). **Its browser runs have not started.** They wait behind the list below.
+**My answer: yes.** The draft is `slice-patches/drafts/LEARNING-PROFILE-FITS-A-PHONE.patch`, first cut on `main` `5083a3cd6aac`, now on `498674247c56` (tree and sha256 in the table above). **Its browser runs have not started.** They wait behind the list below.
 
 - **What it does:** each card is as wide as the page, and the Depth of Knowledge table scrolls inside its card. No words change. It has no switch.
 - **Who sees the fault today** (read in the code, not seen): a teacher on a phone, for a student with counted work. Today only work in older lessons, with one flat list of questions, counts. Lessons stored in sections, as today's are, do not.

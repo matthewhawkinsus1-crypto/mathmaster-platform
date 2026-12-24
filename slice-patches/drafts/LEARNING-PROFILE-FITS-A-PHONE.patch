@@ -12,19 +12,21 @@ index 000000000..21cba4369
 +
 +It shows on the Students page and in the drawer a student's name opens.
 diff --git a/docs/plans/switch-ledger/src/components/teacher/StudentLearningProfileView.jsx.json b/docs/plans/switch-ledger/src/components/teacher/StudentLearningProfileView.jsx.json
-new file mode 100644
-index 000000000..00ca67e4c
---- /dev/null
+index 316fbdd93..1a0817d53 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/StudentLearningProfileView.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/StudentLearningProfileView.jsx.json
-@@ -0,0 +1,6 @@
-+[
+@@ -1,4 +1,8 @@
+ [
 +{"key":"3299234584edfc47","at":"+47","box":"d","what":"a fix, no switch: the learning profile fits a phone (notes/learning-profile-fits-a-phone.md)"},
+ {"key":"4fb52e8fcf8127ed","at":"+206,4","box":"d","what":"A fix: the list on the Learning Profile and the student drawer is planned now, and says so instead of 'This week' (for the owner's yes)."},
+-{"key":"804a3ff5434f4a81","at":"+204","box":"d","what":"A fix: the list on the Learning Profile and the student drawer is planned now, and says so instead of 'This week' (for the owner's yes)."}
 +{"key":"700f1de0961b3475","at":"+25,2","box":"d","what":"a fix, no switch: the learning profile fits a phone (notes/learning-profile-fits-a-phone.md)"},
++{"key":"804a3ff5434f4a81","at":"+204","box":"d","what":"A fix: the list on the Learning Profile and the student drawer is planned now, and says so instead of 'This week' (for the owner's yes)."},
 +{"key":"b651492aaf410d76","at":"+187,5","box":"d","what":"a fix, no switch: the learning profile fits a phone (notes/learning-profile-fits-a-phone.md)"},
 +{"key":"bf82da1b2115bc5c","at":"+131,2","box":"d","what":"a fix, no switch: the learning profile fits a phone (notes/learning-profile-fits-a-phone.md)"}
-+]
+ ]
 diff --git a/src/components/teacher/StudentLearningProfileView.jsx b/src/components/teacher/StudentLearningProfileView.jsx
-index 0d8bf594f..5046ad206 100644
+index c18a3871b..f1fbab839 100644
 --- a/src/components/teacher/StudentLearningProfileView.jsx
 +++ b/src/components/teacher/StudentLearningProfileView.jsx
 @@ -22,6 +22,8 @@ const LABEL = {
