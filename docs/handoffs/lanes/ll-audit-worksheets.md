@@ -12,15 +12,18 @@ Read at the worksheet lane's commit `9435a9404` and later. On `main` `df50a21a8c
   - Full platform suite on the four with the join 1 to 3, on `main` `60a4f37aa616`, tree `d83554a5e6d9`: **22,575 tests, 22,573 pass, 0 fail, 2 skipped.** `tests/tools` 2,031 of 2,031; every plain check exit 0.
   - On `df50a21a8c9c`, whose built-in lessons changed: worksheet tests after 1 207, after 2 215, after 2B 216, after 3 221, all pass. Ledger against the patch before, theme colours, `switchLedger.test.mjs`: exit 0 on each.
   - Join 1 to 2B (`b60855a5`): tree `a7ff78a143d9`, ledger 0 with it, 1 without. Join 1 to 3: tree `3a40a05b3faa`, ledger 0.
-- **20.R2 (`4bb7e233`): nothing against it; no verdict until the platform suite on the whole order is through.** In CI's fonts, 171 sheets, 3,118 pages: 74 lines, every page they name holds the thing, nothing over the foot. 19 made-up long questions meant to break it, three exports: every line right on every page. The first cut (`180bd972`) sent a reader to the wrong graph on such a question; withdrawn.
+- **20.R2 (`4bb7e233`): TAKE.** In CI's fonts, 171 sheets, 3,118 pages: 74 lines, every page they name holds the thing, nothing over the foot. 19 made-up long questions meant to break it, three exports: every line right on every page. The first cut (`180bd972`) sent a reader to the wrong graph on such a question; withdrawn.
   - Six faults planted: four red. Two stay green and print nothing false: one changes nothing on paper, the other would name every page a repeated graph was on, not the nearest.
-- **21.R2 (`50622426`), a typed root: the same, no verdict yet.** Five faults planted, all red.
-- **17.R7, 13.R14, 4D.R12: the code and tests I passed.** Worksheet tests on `df50a21a8c9c`: after 20 308, after 21 309, after 13 310, after 4D 312, all pass.
-- **4B (`2f175758`) and 4C (`2c46698a`):** unchanged; they apply on the shuffle lane's new patch 1 (`623f969f`) with 2C: trees `bdf41d87e633` and `57b73bf2569d`; ledger, order test, colours exit 0.
+- **21.R2 (`50622426`), a typed root: TAKE.** Read on paper: the roots are drawn, money stays as typed. Five faults planted, all red.
+- **4 to 19, 17.R7 (`9f960e7b`), 13.R14 (`0871ca45`), 4D.R12 (`b9a82446`): TAKE stands, the code and tests I passed.** Worksheet tests on `df50a21a8c9c`: after 20 308, after 21 309, after 13 310, after 4D 312, all pass.
+- **4B (`2f175758`) and 4C (`2c46698a`): TAKE stands,** unchanged; worksheet tests 320 and 321, all pass; they apply on the shuffle lane's new patch 1 (`623f969f`) with 2C: trees `bdf41d87e633` and `57b73bf2569d`; ledger, order test, colours exit 0.
 - **Ledger on `df50a21a8c9c`:** every patch against the one before, exit 0; the whole order with each of the six joins, exit 0.
 - **Browser jobs, old rig, CI's fonts, `main` `60a4f37aa616`, tree after 13 `110bed5d264e` (20 in its first cut):** 14 jobs, 82 commands, all pass, no alarm. They are the ones that open a screen the patches change. Three are repeated on `df50a21a8c9c`. Risk in one line: the other jobs are left to CI on the pull request.
 - **CI's browser list started at 18:56 UTC on 23 December has NO result:** the container restarted and none of its 79 jobs had finished. Nothing may rest on it.
-- **Running:** platform suite, `tests/tools`, plain checks and first load on 1 to 21 with 17, 13 and the join, on `df50a21a8c9c`.
+- **Full platform suite on the whole order,** 1 to 21 with 17, 13 and the join, on `df50a21a8c9c`, tree `5412cdf3c559`: **23,004 tests, 23,002 pass, 0 fail, 2 skipped.** `tests/tools` 2,035 of 2,035; every plain check exit 0.
+- **First load on `df50a21a8c9c`, by content:** 0 bytes after 1 to 3, after 1 to 21, and with 17 and 13. Build, budget and lint exit 0.
+- **Not run by me on this `main`:** the full suite on 1 to 3 alone, on 4D, or on 4B and 4C (their lane reports 4D clean); the emulator suites; `test:rules`; `build:firebase`. That `main`'s own CI had not ended when I last heard.
+- **Conditions, unchanged:** the owner's yes for everything after 3, and one by one for 13, 14, 15, 17 and 18; the integrator's for P (`vite.config.js`) and 4C (`src/app/student/studentWorksheetExport.js`); 4D only with the interval patch; 4B and 4C only with the shuffle pair, which another audit reads.
 
 ## The new order at `efcfb7cea`, on `main` `716113f5d045`, 23 December
 
