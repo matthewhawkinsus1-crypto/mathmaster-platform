@@ -17,3 +17,12 @@ It deletes and rewrites the same records, several at a time. Why each change, an
 | The run | being measured | | |
 
 What is new since the first cut (tree `41de47d0f2b9`): the base, tests, and words in the note. No server code.
+
+## The same patch for `main` after #928, #954 and #988
+
+- Base tree: `1429c922c794c39a8c3726fc8ee51272476b7469`
+- Apply: `git apply --index slice-patches/STUDENT-PURGE-SPEED-after-988.patch`
+- Patch sha256: `60d19b1ca49cc90f079aa98d5929b0600c33b7d95a033368f94a8a538261790d`
+- Tree after: `e22434cfb1c2b6833240c1d618bc70c6b1fbc5e8`
+
+Every changed line of code and test is the same. Only the ledger's files for `accountsFunctions.js` and `liveChallengeClassPoints.mjs` differ, because #988 records its own changes there too.
