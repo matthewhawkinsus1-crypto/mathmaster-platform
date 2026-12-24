@@ -2,19 +2,19 @@
 
 **The owner said yes to four rows here on 24 December, 00:37 UTC (Q347):** 167, 446 for the Bell Schedule, 475, and 476 as option A. I read it in `docs/commercial/owner-decisions.md` at `24cc8422e` and on the page answered, `docs/commercial/owner-polish-eight-groups.md` at `dd806fbbd`, with the long list it links to. **It is a yes to merge once checks are clean. It is not a release.** The integrator merges.
 
-## Where this lane stands (24 December, 07:38 UTC): paused by the lead, its ready work done
+## Where this lane stands (24 December, 11:55 UTC): every patch on main `45f9341d7e24`
 
-**READY on main `df50a21a8c9c`, on the lead's board since 07:14.** With mine first the tree is `27344c6b10ff`; after the student screens lane's set one, `c6095c3ab697`. What ran, and what did not, is under "The newest main".
+**Two cut again, ledger records only: Bell Schedule and L.** With mine first the tree is `4899edbb7a15`; after the student screens lane's set one, `9c7c14575475`. What ran, and what did not, is under "The newest main". The new cuts are with the audit.
 
 | Patch in `slice-patches/` | sha256 | State | Waits on |
 | --- | --- | --- | --- |
 | A, `VERDICT-READABLE-IN-DARK-ON-498674247-AFTER-ROW-23` | `69da9a6ad96c` | ready, approved (Q347) | set one to land first, the lead's order |
 | A, `VERDICT-READABLE-IN-DARK-ON-498674247` | `2f34fc6f6ddb` | ready, approved (Q347) | nothing: use this one if mine land before set one |
 | B, `VERDICT-IN-SIGHT-ON-A-PHONE` | `185975bf8859` | ready, approved (Q347, Q356 item 6) | nothing |
-| `BELL-SCHEDULE-PHONE` | `8c5e8caaaa53` | ready, approved (Q347) | nothing |
+| `BELL-SCHEDULE-PHONE-ON-45f9341d7` | `d73b96b07468` | approved (Q347) as `8c5e8caaaa53`; the same code, tests and note | the audit's word on the new cut |
 | `ACTION-CENTER-PHONE-ROWS-AFTER-GROUP-4` | `c74ca7383ddc` | held, approved (Q347) | landing file 04 on main; then its own checks on that cut, in CI's fonts |
 | `BAR-CLEAR-OF-THE-LAST-TRY-LINE`; with B, `…-AFTER-B` | `e8004ab9cb40`; `039301c24a2d` | held, not approved | the owner's answer. I recommend yes |
-| L, `VERDICT-IN-THE-LAST-TRY-LINE-ON-498674247-AFTER-A` | `0c0d30b32996` | held, not approved | the owner's answer on the laptop: L, C or neither. I recommend L |
+| L, `VERDICT-IN-THE-LAST-TRY-LINE-ON-45f9341d7-AFTER-A` | `4dcfbd5cd9c4` | held, not approved | the owner's answer on the laptop: L, C or neither. I recommend L |
 | C, `VERDICT-IN-SIGHT-ON-A-LAPTOP-ON-498674247-AFTER-A` | `f93cea2584fc` | held, not approved | the same answer |
 
 Every other file of this lane in `slice-patches/` is an older cut or was not chosen.
@@ -132,7 +132,53 @@ The bar patch is not in that file: it is in `MobileViewportContainer.jsx`. Besid
 
 All were applied with `git am` to a fresh checkout and gave these trees. Withdrawn: `a65e7964`, `ab7a3fc6`, `a801cfef`, `153c5979`, `dd0e1cd4` and, for the bell schedule, `bb009332`. Server functions: none. No rules, nothing under `.github/`.
 
-## The newest main, `df50a21a8c9c` (tree `1219022437d2`, told 05:56 on 24 December; its own CI had only started)
+## The newest main, `45f9341d7e24` (tree `91a552ff0ea1`, #928 and #954; its own CI was still running at 11:43 UTC)
+
+Ledger 0 against main and `switchLedger` 14 of 14 after each:
+
+| Stack | sha256 | Tree |
+| --- | --- | --- |
+| A | `2f34fc6f6ddb`, unchanged | `59b579567ab0` |
+| B | `185975bf8859`, unchanged | `1203725d2ccb` |
+| **Bell Schedule, cut again** | `8c5e8caaaa53` is now **`d73b96b07468`** | `a8631470c53d` |
+| **A, B, Bell Schedule** | | **`4899edbb7a15`** |
+| Not approved: the bar patch | `e8004ab9cb40`, unchanged | `06dee2eeba47` |
+| Not approved: A, **L, cut again** | `0c0d30b32996` is now **`4dcfbd5cd9c4`** | `d0510b4b103a` |
+| Not approved: A, B, bar, L | `039301c24a2d` for the bar, unchanged | `48026a767f56` |
+| Not approved: A, C | `f93cea2584fc`, unchanged | `68052b211abe` |
+
+- **In both new cuts only a ledger record moved.** #954 wrote entries into the same two records, `ClassScheduleSettings.jsx.json` and `QuestionEngine.jsx.json`. Every changed line of code, test and note is the same as before, compared file by file with `tools/same.py`.
+- **The Action Center patch** `c74ca7383ddc` still waits for landing file 04.
+- **After set one:** A as `69da9a6ad96c`, unchanged, then B and the new Bell Schedule: `ec7a2f00a1dc`, `bf19028972e5`, `9c7c14575475`. Ledger 0 against set one, own tests and `switchLedger` 29 of 29. **Set one itself no longer goes on as it is:** its `ROW-23` clashes in the records of `App.css` and `QuestionEngine.jsx`, and its `ROW-55` in that of `StudentDashboardView.jsx`. Records only, no code. I joined them in a scratch copy (label `94578a671e6b`, set one `48c376343227`); that lane makes its own cut, and the trees here follow it.
+
+**What ran on `4899edbb7a15`, rig `ea9fbd901`, no alarm:**
+
+| Check | Result |
+| --- | --- |
+| The three patches' own platform tests, #954's `classTwinAndBellTimes`, `switchLedger` | 29 of 29 |
+| First load against main `45f9341d7e24`: sign-in, student home, teacher home | 0, 0, 0 bytes; no file's content changed |
+| `bellSchedulePhone` | passes in all 7 settings |
+| `closedVerdictChip` | 142 of 142 |
+| B on a phone in the real app | the verdict is on the screen 4 times of 4 |
+
+**Not run on this main:** the full platform suite, CI's browser jobs, the emulator suites.
+
+### The Bell Schedule with #954's refusal, looked at on the screen
+
+Save now refuses half a period's times and says so above the button. Looked at in both teacher views at 1366 and 390, light, and at 390 also dark and with the text at 200%, on the made-up school.
+
+**They read right together.** The refusal says "Not saved. Period 1 has no end time on A Day. Fix this, then save again." The card on a phone is headed "Period 1", its box "End", and the button above it "A Day": the same words.
+
+- **The patch makes the refusal easier to follow on a phone.** On main alone, the box it asks for is off the right edge, and once it is scrolled to, the periods' names are off the left edge. With the patch the name and the box are on one card.
+- The words are drawn whole, nothing scrolls sideways, they go as soon as the times are put right, and Save then says "A/B schedule saved". With a fault in both tables it names both, "on A Day" and "in today's special times".
+- At 1366 the table is as it was, and the refusal stands under it.
+- **One thing that is main's, not the patch's:** in the new view on a phone, the words push the Save button down, so it can end up behind the bar at the foot of the screen until the page is scrolled a little. The refusal itself stays in sight. Nothing is changed for it here.
+
+![On a phone](polish-row-167/bell-refusal-phone.jpg)
+
+![At 1366](polish-row-167/bell-refusal-laptop.jpg)
+
+## The main before it, `df50a21a8c9c` (tree `1219022437d2`, told 05:56 on 24 December; its own CI had only started)
 
 **Nothing has to be cut again.** The same files, same sha256; ledger 0 against main and `switchLedger` 14 of 14 after each:
 
