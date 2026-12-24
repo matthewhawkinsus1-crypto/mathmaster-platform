@@ -12,7 +12,7 @@ Everything else on the way to a first signature can be drafted for you. These ca
 
 **Do:** pick one email address you will read every day, and one backup person. Use it for privacy, security, breaches and accessibility.
 **Time:** 15 minutes, or an hour if the mailbox must be created.
-**Why:** the agreement has blank boxes for it.
+**Why:** the agreement has blank boxes for it. **Naming the backup person also unlocks the 24-hour breach promise** you approved on 24 December. Until then the incident plan is not in force. Give the name privately, never in this repository.
 
 ### 2. Look up four settings
 

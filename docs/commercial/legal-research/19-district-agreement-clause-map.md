@@ -96,7 +96,7 @@ The district must give data lawfully, publish its yearly notice, protect passwor
 | V.3 Security in general | "administrative, physical, and technical safeguards" [SOURCE] | **Partly** | See the next table. | Exhibit F, plus a questionnaire |
 | V.3 Framework | "implement an adequate Cybersecurity Framework based on one of the nationally recognized standards" [SOURCE] | **Not met** | None is chosen [RECORD]. Exceptions "must be detailed in an attachment to Exhibit “H”" [SOURCE]. | The name of one framework |
 | V.3 Security contact | "contact information of an employee who LEA may contact" [SOURCE] | **Not met** | Blank in every draft [RECORD]. | A name, email and phone |
-| V.4 Breach notice | "within seventy-two (72) hours of confirmation of the incident" [SOURCE] | **Partly** | The draft plan says 72 hours, but it is "Not in force" and there are no automatic alerts [RECORD]. v2.0: "within 24 hours" of a reasonable suspicion [SOURCE]. | A promise you can keep on a weekend |
+| V.4 Breach notice | "within seventy-two (72) hours of confirmation of the incident" [SOURCE] | **Partly** | The draft plan says 72 hours, but it is "Not in force" and there are no automatic alerts [RECORD]. v2.0: "within 24 hours" of a reasonable suspicion [SOURCE]. | The owner approved 24 hours from suspicion, weekends included, on 24 December 2026, once a backup person is named. **Still needed: that name** |
 | V.4(3) Written plan | "have a written incident response plan" and give "a summary" on request [SOURCE] | **Not met** | A draft exists: `docs/security/policies/incident-response-DRAFT.md`. It has no named lead [RECORD]. | The summary |
 
 **The safeguards, one by one (clause V.3, and v2.0 V.1)**

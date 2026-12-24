@@ -48,7 +48,7 @@
 | --- | --- | --- |
 | An outside security test, or a SOC 2 report? | No | [RECORD] |
 | Cyber insurance? | Not yet | [RECORD] |
-| An incident plan in force? | A draft is ready to adopt | [RECORD] |
+| An incident plan in force? | Not yet. A draft is ready, and it starts once a backup person is named | [RECORD] |
 | Practised a restore from backup? | No | [RECORD] |
 | Accounts for parents or principals? | No | [CODE] |
 | Records of several districts kept apart? | Built in part and not switched on. One district today. | [CODE] |

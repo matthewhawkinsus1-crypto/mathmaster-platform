@@ -12,7 +12,7 @@
 
 > **Provider:** OWNER: company's full legal name and address
 > **Service contract:** OWNER: title and date
-> **Contact for notices, privacy and security:** OWNER: name, title, email, phone. **Backup:** OWNER
+> **Contact for notices, privacy and security:** OWNER: name, title, email, phone. **Backup:** [BLANK: backup person, not named yet]
 >
 > **The service.** MathMaster is a website for secondary mathematics. Students use it for assigned lessons, practice, tests and class games. Teachers use it to assign work, see results and support students.
 >
@@ -139,11 +139,11 @@ Today teacher help uses OpenAI. The one tool that used Google's Gemini has two l
 
 *Why:* the older Texas form asks for daily copies [SOURCE]. Seven-day recovery is on by the last record, 12 December [RECORD].
 
-**H-5. Breach notice**
+**H-5. Breach notice. OPEN: do not send yet.** It waits on one blank: **[BLANK: backup person, not named yet]**
 
-> The Provider will tell the District within 24 hours after it suspects or learns of a breach of the District's data. The first notice may be incomplete. The Provider will add facts as it learns them.
+> The Provider will tell the District within 24 hours after it suspects or learns of a breach of the District's data, weekends and holidays included. The first notice may be incomplete. The Provider will add facts as it learns them.
 
-*Why:* this meets both Texas forms, and it is honest that early facts are thin. *If a weekend promise is impossible for you, change it before sending.*
+*Why:* this meets both Texas forms, and it is honest that early facts are thin. The owner approved this promise on 24 December 2026, but only once a backup person is named [RECORD]. Remove the OPEN note when that is done.
 
 **H-6. AI**
 

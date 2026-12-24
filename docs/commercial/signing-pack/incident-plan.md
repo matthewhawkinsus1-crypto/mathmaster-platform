@@ -2,7 +2,7 @@
 
 *Version for the owner's reading, 23 December 2026. Written by an AI assistant that is not a lawyer. This is not legal advice.*
 
-**Not in force until the owner fills the blanks, dates it and signs a private copy.** It is meant to replace `docs/security/policies/incident-response-DRAFT.md`, which has not been changed. The short version to print is [First 72 hours](incident-first-72-hours.md). Marks are explained in the [README](README.md).
+**Not in force.** On 24 December 2026 the owner approved the 24-hour promise, weekends included, **but only once a backup person is named** [RECORD]. Until then nobody may promise it to a district. The plan starts when the backup is named and the owner fills the other blanks, dates it and signs a private copy. It is meant to replace `docs/security/policies/incident-response-DRAFT.md`, which has not been changed. The short version to print is [First 72 hours](incident-first-72-hours.md). Marks are explained in the [README](README.md).
 
 **What changed from the older draft**
 
@@ -40,7 +40,7 @@ If student or staff data may have been exposed, lost or changed, we stop the har
 | Role | Who | Job |
 | --- | --- | --- |
 | **Lead** | OWNER: name, phone | Decides the level, runs the work, speaks for the company |
-| **Backup** | OWNER: name, phone | Does the same if the lead cannot be reached in 30 minutes |
+| **Backup** | **[BLANK: backup person, not named yet]** Name and phone go in the private copy only | Does the same if the lead cannot be reached in 30 minutes |
 | **Engineer** | OWNER: name, phone | Stops the harm, saves evidence, fixes |
 | **District contact** | From each signed agreement | Gets the notice, decides what families are told |
 | **Insurance** | OWNER: company, policy number, claims phone | Called early. A policy may set its own deadline or require its own experts [NOT VERIFIED: no policy exists yet] |
@@ -79,7 +79,7 @@ One person may hold several roles. **The backup must be a different person.**
 
 ## 6. Telling people
 
-**The rule: tell the district within 24 hours after we suspect or learn of it. Do not wait until sure.** Call first for level 1, then write.
+**The rule, once the plan is in force: tell the district within 24 hours after we suspect or learn of it, weekends and holidays included. Do not wait until sure.** Call first for level 1, then write.
 
 | Whose rule | What it says | Mark |
 | --- | --- | --- |
@@ -156,7 +156,8 @@ Once a year, and once **before the first signature**, spend one hour on a made-u
 ## 10. For the owner
 
 - [ ] Names, phones and backup filled in, in a private copy
-- [ ] A 24-hour promise is one you can keep, weekends included
+- [x] The 24-hour promise, weekends included: approved 24 December 2026, once a backup person is named
+- [ ] Backup person named: **[BLANK: backup person, not named yet]**
 - [ ] How long the logs last is written in step 3
 - [ ] The insurance line filled in, or marked "none"
 - [ ] One practice done

@@ -2,7 +2,7 @@
 
 *Print this and fill it by hand. Draft, 23 December 2026. Not legal advice. The reasons and sources are in the [incident plan](incident-plan.md).*
 
-**Lead:** OWNER ____________ **Backup:** OWNER ____________ **Engineer:** OWNER ____________
+**Lead:** OWNER ____________ **Backup (must be named before this page is used):** ____________ **Engineer:** OWNER ____________
 **Insurance claims line:** OWNER ____________
 
 **Noticed at (date, time):** ____________ **By:** ____________
