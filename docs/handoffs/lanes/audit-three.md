@@ -2,6 +2,109 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## 24 December 2026, 02:05 UTC: the second forms for main `498674247c56`, the four extra sentences for row 147, and row 408's three lines
+
+Every tree below is one I built myself on main `498674247c56`. "Same" means it is the lane's tree. Browser steps ran in the local made-up school at 1366 by 768, with every address outside this machine refused and logged; none was asked for.
+
+### Row 408: three lines in `index.html`: CONFIRMED, held for the owner's sentence
+
+**Covers:** `device-too-old-notice.patch` `2b702b345527` over `open-on-older-safari.patch` `ee7f4fb78406`, `claude/lane-safari-firefox-walk`. Trees `66f27f737e51` and `4e2dc712ea52`, both same. I built the site and opened it in Chromium made to behave like the old browsers.
+
+| Device | Stand-in file | What it shows |
+| --- | --- | --- |
+| Today's | not asked for | Sign-in |
+| Old, can be served | arrives | Sign-in |
+| Old, can be served | lost, or answered "not found" | **Sign-in** (without the three lines: the "too old" notice) |
+| Truly too old | arrives or lost | **The notice**, no sign-in |
+
+- **Yes to both questions**, with one precision. When the file is lost, sign-in opens, but the app itself does not load behind it. The person meets the app's "Something went wrong on this screen" with its **Reload MathMaster** button **after** signing in, not before. I saw the app's file refuse to load in that state, and load once the stand-in arrived; the panel itself I read in the code and did not drive. The test's comment, "the app then fails to start", should say that.
+- **Red when broken:** the three lines taken out, the too-old half dropped, the wrong file name, any script accepted. One test fails each time, the right one.
+- Not Safari, not an iPad. The sentence on the notice is still a placeholder for the owner.
+
+### Row 147, four more sentences
+
+| Proposed | What the code does there | Verdict |
+| --- | --- | --- |
+| Ready to publish | The Test's own checks passed. The publish button also waits for the lesson's other checks (`LessonPreflightModal.jsx:1189`) | **Says more.** Use **"The Test's checks passed"** |
+| Not ready to publish yet | While this shows, the button is off, also when the check could not be completed | **True** |
+| Checking the Test… | The server is being asked | **True** |
+| Not available until this Test is ready to assign. See the list above. | The class-wide buttons are off while the list has an error, and the heading above uses the same words | **True** |
+
+### Teacher data's look set, `01-SCREEN-LOOKS` `2fa89781c472`: the joins are right; TAKE, but not before three lines the integrator owns
+
+**Covers:** `claude/lane-polish-fixes-teacher-data`. Tree `a4fffaa0add9`, same. Ledger 0.
+
+- **It is its thirteen patches, line for line,** plus two code joins, and I read both. The Action Center cell keeps the table spacing and the lesson's name; the analytics title keeps #926's words and the course check. Two of the thirteen (`2224b5674932`, `88a3fce2bf8c`) were read by another audit, not by me.
+- **109 of its own and the ledger's tests pass.**
+- **First load, by content, names still:** student Home 13 bytes less, teacher Home 1,788 less.
+- **Known fault, and I see the same.** In the **new** teacher view the chosen TEKS & Mastery tab looks like the other tabs, and Submit on Tests is not red. The lane's own check on the set: 4 pass, 4 fail. With `:not([class*='tw-'])` added to the three lines `src/components/teacher/next/teacherNext.css:439` to `441`: 8 of 8. On main: Submit is not red there today either, but the tab **is** marked, so the set alone would take that mark away.
+- **So the three lines go in before it or with it.** They are the integrator's file.
+- Not run: the full suite, the other browser jobs.
+
+### Three that are more than a ledger record
+
+**Assignments: `HELD-LIBRARY-OPENS-ITS-LESSON` `b33371b554ee`: CONFIRMED, still held for the owner's yes.** `claude/lane-polish-fixes-assignments-library`. Tree `c2f485af3bf2`, same. 22 tests pass. First load 0.
+
+- **Classic view:** the same code as the form I confirmed, once the new view's value is empty; pressed on all seven lessons, each shown and in focus.
+- **New view, pressed on all seven lessons with no class chosen:** each is shown, in sight and in focus. On main the press only opens the list.
+- **New view with a class chosen:** the three lessons that class does not have are shown first, under "Opened from Library · not given to this class", with one Clear filter that clears it. With a folder chosen too, there is still one Clear filter, the boxes' own.
+- **Nothing #926 shows is lost:** the two filter boxes, the folder kept on the way back to the Library, "Repair Center: <lesson>, Open the questions" and "Not now" all behave as on main, and the list is not moved past that line.
+
+**Top twenty: `math-tools-opens-on-its-list` `adde2fbbddea` (row 162): CONFIRMED, waits as before.** Tree `359329141b8d`, same. The screen's file is byte for byte the one I confirmed before. It replaces main's line for the new view. Seen in both views: the list of 27 tools and "Choose a tool from the list to try it.", no tool open; a press opens one, with "Technical details" closed. 278 related tests pass. First load 0.
+
+**A new teacher's first hour: `new-view-no-class-says-why-BAR-over-926` `300ac8f14405`: CONFIRMED (Q224).** Tree `348d7edd0501`, same. Read beside #926: its new Home says "No classes yet" and "ask your administrator to give you one"; this bar says "No classes yet. You are not the teacher of any class yet. Ask your administrator to give you your class." The two agree, on different screens. Journeys C1 to C12 pass. First load: teacher Home 32 bytes more by content (the note says 34), others 0.
+
+### CONFIRMED: only records or context changed
+
+I compared every added and removed line with the form read before. None differs outside the ledger's record files unless the row says so. Each tree is the same as the lane's, each patch's own tests pass, and each ledger exits 0.
+
+| Lane | Patch | sha256 | Tree | Note |
+| --- | --- | --- | --- | --- |
+| Demo evidence screens | `MASTERY-MATRIX-SAYS-WEIGHTED` (row 37) | `04a732819a55` | `2710bbe68ead` | |
+| Accessibility | `TEKS-PATHWAY-WORDS` (row 377) | `895788c09796` | `ef02adeb81b6` | |
+| | `TEKS-COURSE-CHOSEN-SAID` | `d041a1a50094` | `5add53b03492` | |
+| | `TEKS-PATHWAY-KEEPS-PLACE` | `79ef6395d0bf` | `99d2efa51ffb` | |
+| | `DISCIPLINE-PRESS-SAID` | `696b12980532` | `0792a9171f91` | |
+| | `DISCIPLINE-HELD-KEY-ONCE` | `838560a0e620` | `1a63438cdc53` | |
+| | `DISCIPLINE-UNDO` with join `10ca4d23c6c6` | `b59197a10948` | `474884073472` | Over PRESS-SAID |
+| | `LIVE-ATTENDANCE-KEEPS-PLACE` | `8feb607943de` | `37baa9d0e8fe` | Only lines around the change differ |
+| | `ATTENDANCE-HISTORY-KEEPS-PLACE` | `958c4ae38679` | `05c56da5cad4` | One test line opens the classic screen inside #926's wrapper. No assertion changed; both tests red on main's screen |
+| Polish fixes, question screen | `STAAR-ANSWER-BOX-COLOURS` (row 491) | `0f2e8ab1ca89` | `6b2a7ad2112a` | |
+| Teacher data | `GRADE-EXPORT-REASON-WORDS` | `d1e626d9b1e3` | `e58ae1ddc161` | |
+| | `GRADE-EXPORT-OPEN-GRADES-NAMES` | `5d2b48a6a66c` | `b11c43af84ae` | |
+| Demo evidence screens | `GRADE-EXPORT-ALREADY-EXPORTED` | `d6c686aa4be0` | `3b31b886ec22` | See below |
+| Chromebook day | `LATE-TEST-ANSWERS-3` | `52da1b54e8f5` | `a6f528c3f0e7` | See below |
+| | own numbers | `29e0e064f972` | `f1e6f4ca8763` | |
+| First hour | `open-administration-form-f-over-926` | `984893a4865c` | `d3933ce5cc6e` | Earlier form read by another audit, not by me |
+| Top twenty | `this-week-for-a-teacher` (row 321) | `b8caddb46522` | `34bba226a742` | One line of its note |
+| | `reset-pin-looks-off` (row 471) | `049fb35d4272` | `4a99ba1f9a88` | |
+| Assignments | `LIBRARY-FILTERS-SAID` | `e361a3d1669f` | `0d94bc65ecdd` | |
+| Solver | Slices 4, 5C, 5D | `145b720223d9`, `1917594013c6`, `88fc633ec708` | `53b76998abda`, `9f131c71cb87`, `7e29621ac005` | Held off |
+
+- **`GRADE-EXPORT-ALREADY-EXPORTED` in the new view: the line stays true.** The new view moves lessons the gradebook sync already has into a group of their own, but they were never exported as a file, so they are not counted as "already exported". What is no longer exact there is a comment in the code: "the two numbers differ by exactly this many" does not hold once some lessons are in the sync's group. Words for whoever cuts it next; no reason to hold it.
+- **`LATE-TEST-ANSWERS`, slices 1 to 3 or 1 to 4: one pull request.** Ledger 0 against main for the stack, but slice 3 alone on its own parent exits 1, because it rewrites a line slice 2 has a record for. The lane's note says 0 for each.
+- **The new view's own attendance screen** is not covered by the two attendance patches.
+
+### Read in full for the first time
+
+**`BELL-OFFLINE-ANSWER-WORDS` `1da081bd106a`: TAKE (Q155).** `claude/lane-review-student-chromebook-day`. Tree `aca8bb82a826`, same; ledger 0. Words only, in the question, which loads after Home. Its 6 tests pass, and its browser check passes with 152 lines. My breaks: said when online, said once answered, said in a preview, the Warm-Up's line gone, the closed line not joined: each is red in the tests or the browser check. **One break stays green in both:** the line of `QuestionEngine.jsx` that remembers the close was seen offline (`if (closeNow !== sectionClose) setSectionClose(closeNow);`). The check never redraws the question once the connection is back, so it cannot see the sentence vanish. The line is right; the check should redraw. Not a reason to wait.
+
+**`WARMUP-CLOSED-WORDS` `359df050a499`: TAKE (Q217).** Tree `5835ad71fa17`, same; ledger 0. One sentence. It is true: `assignmentLifecycle.js:662` gives "closed" when the teacher closed the Warm-Up and when its time ran out. The words are the ones in the owner's answer. `533dbe66e0e5` is dropped.
+
+**First hour, `assign-to-class-focus-over-926` `46646fc0082f`: TAKE once the owner says yes.** Tree `46d17db032b6`, same; ledger 0. One line. All teacher journeys pass at both sizes, N among them. With a plain `autoFocus` instead, N is red in the way the note says: a due date moves from December to March. The question for the owner: may the keyboard start in "Regular due" when a teacher opens a lesson's dates and classes?
+
+### Solver 5E, read as a new cut: CONFIRMED, held off
+
+**Covers:** `SOLVER-SUPPORT-5E-PREVIEW` `d5b665f1393c`, `claude/lane-solver-anywhere-design`, over 5D. Tree `f339a7bd5a8f`, same; the thirteen `72397f44fd90` and with the alternative records `44d8dbb27299`, both same. Ledger 0 on its parent and for the whole.
+
+- Test files only. The preview now swaps the stand-in the harness really uses.
+- **The new test asks the right thing.** Red with the old swap, red with the stand-in turned off, and red when a plain harness has the switch on.
+- **The page check had not been run on this tree. I ran it: exit 0, all 16 lines,** phone and laptop, among them no button with the setting off, the district off, no calculator, or on an exit ticket.
+
+### What I did not run
+
+The full suites, the emulators and CI's other browser jobs, for any of these. They remain the lanes'.
+
 ## 24 December 2026, 01:33 UTC: row 147, a Test's checks, line by line: NOT YET, nine of the ten lines say more than their check tests
 
 **Covers:** `TEST-CHECKS-WORDS.patch` `158bf53753b9` on `claude/lane-polish-fixes-teacher-data`, on main `498674247c56`; my tree `d92624504447`. It applies, and its own four test files pass (64 tests). Those tests hold that the words are where the screen draws them. None can hold that a sentence is true of its check.
