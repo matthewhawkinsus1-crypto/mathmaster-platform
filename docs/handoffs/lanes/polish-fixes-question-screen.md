@@ -1,5 +1,19 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
+- **THE OWNER'S YES FOR EACH ROW IN `COMBINED-APPROVED-NINE`, asked by the lead at 01:53 UTC, 24 December.** Every row has its line; none comes out. Pages are on `claude/lane-polish-walk`; his words are in `docs/commercial/owner-decisions.md` on `claude/district-platform-phase2`, read at `5048050ea`.
+
+  | Row | Patch | Page he answered | Line | His yes |
+  | --- | --- | --- | --- | --- |
+  | 337 | `QUESTION-GRAPH-SEEN-WHOLE` `513a362ce19e` | `owner-polish-yes-2026-12-23.md` at `b6f692150`, group 7 | 96 | "Yes to polish 1-5 and 7-9", 23 December, about 05:25 UTC; line 575 |
+  | 24, a part | `NO-EMPTY-FORMULA-BOX` `75d9b64776e8` | The same | 97 | The same |
+  | 39 | `COMPLEX-PLANE-NOTATION` `016993dfe091` | The same | 98 | The same |
+  | 84 | `FUNCTION-OPERATIONS-BOXES` `7276988ab5af` | The same; it says the four cards become one column on a small tablet | 99 | The same |
+  | 345 | `SEQUENCE-COMPARISON-IN-VIEW` `94915780c15e` | The same | 100 | The same |
+  | 87, a part | `MODELING-LAB-SUBMIT-IN-WORK-VIEW` `4542473dfec0`, `MODELING-LAB-NO-TEKS-LINE` `1489c5f26dbb` | The same; both named | 101 | The same |
+  | 148 | `REGRESSION-TABLE-DRAWN` `7752cb25272b` | `owner-polish-eight-groups.md` at `5baca989b`, group B; the words are in the long list it links to, at the same commit | 46; long list 387 | Q347, "accept recommendations on Q346, Q347 and Q348", 24 December, 00:37 UTC; line 503 |
+  | 229 | `MATH-SAMPLE-PALE-IN-DARK` `597c6c91ad44` | The same | 46; long list 388 | The same |
+
+  Row 491, on top of the nine: `owner-polish-follow-up-2026-12-24.md`, item 4; Q356, "Yes to 356, 357, 358", about 01:06 UTC. Rows 148 and 229 are named on the eight-groups page by number only; `5baca989b` is the page as it stood when he answered, and the later commits mark his answer.
 - **Audit two, 01:52 UTC, 24 December, in full:** "COMBINED-APPROVED-NINE 63685c42bde3 (42aecd3980f2 on 498674247c56): TAKE, once your platform suite and browser jobs are green. By my own comparison it is exactly its three parts. Against #925 I ran the whole of assignmentChromeJourneys.mjs: 164 checks, none red; 785 tests and the 17 plain checks pass. Also CONFIRMED: LOADING-THE-TOOL e23964d81806 (8d9e7df62bb2), and STAAR-TASK-CARD-PINNED b746feb81f9a (d2fd95c63156), whose browser case passes on this main. The newStudentViewSecureTest red was on NINETEEN, now retired, so I give no ruling on it. Please send me both counts, main alone and the nine, when you have run it several times on 498674247c56."
 - **ROW 491 IS APPROVED (Q356, item 4, 24 December, about 01:06 UTC).** Read on the owner's decisions page: all nine colour choices change, and a marked box loses its pale green or red fill. It may merge once its checks are clean and an audit's TAKE stands. Nothing is left to ask about it.
 - **What lands is now two files, the second on the first, on `498674247c56`:** `COMBINED-APPROVED-NINE` `63685c42bde3` (tree `42aecd3980f2`), then `STAAR-ANSWER-BOX-COLOURS-ON-THE-NINE` `33f2e57a2570` (tree `e073e44cb816`). The platform suite and plain checks run on each tree. The 46 CI jobs, emulator suites included, run once, on the top tree.
