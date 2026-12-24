@@ -5,6 +5,18 @@
 
 ## Latest, newest first
 
+### 2026-12-24 08:35 UTC: the 12 browser jobs pass on main `df50a21a8c9c`; audit one confirms the new cut
+
+**1 + 2C, main `df50a21a8c9c63e1d60e53d56339f216e6e459f3`, tree `92f0115478feebea34ba28c7f1f210a9e342f68c`, rig `c37cab0f2`:** `ci.mjs` exit 0, 12 of 12 jobs pass, 0 fail, 06:58 to 08:34 UTC. All 85 commands that ran ended with 0, and the alarm column is 0 for each. One listed command did not run, `familyPinContainment.mjs --slow`: main marks it nightly only.
+
+The jobs, for the screens the nine merges touched: `pass3-live-challenge-shell`, `student-runtime`, `-2`, `-3`, `pass3-student-screens`, `-2`, `pass3-secure-screens`, `student`, `every-question-renders`, `student-representations`, `pass3-student-journeys`, `teacher-new-view`.
+
+**Main `df50a21a8c9c` is green** (CI run 51521541943, read by the lanes lead).
+
+**Audit one confirms the new cut,** with 2C (preferred) or 2C-MIN, same three trees; 3,792 of 3,792 near tests with each. It also drew this change and #968 together in all 24 orders: the outline stays on the chosen answer. Its page: `c881fb285`.
+
+**Nothing is running. The patches stay held** for the owner's yes, the choice between per student and per class, the date, and the integrator's word on 2C.
+
 ### 2026-12-24 06:58 UTC: main moved to `df50a21a8c9c`; patch 1 is cut again
 
 **Main `df50a21a8c9c63e1d60e53d56339f216e6e459f3`** (tree `1219022437d2`, nine merges). Its CI run 51521541943 was still in progress at 06:58 UTC: not known green.
