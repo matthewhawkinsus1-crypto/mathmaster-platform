@@ -216,6 +216,9 @@ function PinnedQuestion({
   // assignment, so its questions follow the same setting, by the same rules
   // (an assessment's setting only narrows; QuestionEngine resolves it).
   assignmentCalculatorMode = null,
+  // Scratchpad pages by question, for a runner the student can go back in.
+  // In this page's memory only: leaving the Recovery drops them.
+  scratchpads = null,
   // The Recovery that is turned in as a whole: here the question's button
   // only saves, so it says that, never "Submit — your only try".
   submitLabel = null,
@@ -264,8 +267,8 @@ function PinnedQuestion({
       resolutionTechnicalDetails={false}
       onGrade={onGrade}
       onStepGrade={onStepGrade}
-      onLoadScratchpad={async () => null}
-      onSaveScratchpad={async () => null}
+      onLoadScratchpad={async () => scratchpads?.current[pin.fingerprint] || null}
+      onSaveScratchpad={async (pages) => { if (scratchpads) scratchpads.current[pin.fingerprint] = { pages }; }}
       questionRecord={questionRecord}
       maximumAttempts={maximumAttempts}
       draftKey={buildQuestionDraftKey({
@@ -591,6 +594,7 @@ export const UNAVAILABLE_QUESTION_NOTICE = 'MathMaster could not grade this Reco
 function AssessmentRunner({ assignment, entry, studentId, studentProfile, onExit, onRecord }) {
   const { confirm } = useToast();
   const plan = entry.plan;
+  const scratchpads = useRef({});
   // Never a question a teacher replaced: the summary passes the active plan.
   const items = useMemo(() => (Array.isArray(plan?.items) ? plan.items : []), [plan]);
   // Answered and graded before a teacher replaced another question: kept,
@@ -897,6 +901,7 @@ function AssessmentRunner({ assignment, entry, studentId, studentProfile, onExit
       ) : (
         <PinnedQuestion
           item={current}
+          scratchpads={scratchpads}
           question={currentQuestion}
           assignmentId={assignment.id}
           assignmentCalculatorMode={assignment?.toolPolicy?.calculator || null}
