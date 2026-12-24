@@ -1,0 +1,1987 @@
+From 304728cb1be805ba64849b024106a07367b5e53f Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 13:59:05 +0000
+Subject: [PATCH] Held Quiz and Test results wait for the release, then count
+ (switched off)
+
+The owner's Q482, accepted 24 December 2026. With HELD_RESULTS_WAIT on, the
+evidence record of an answer to a question whose results the teacher still
+holds is kept in heldEvidenceEvents, and moves to evidenceEvents, once, when
+it is no longer held. The student's teacher sees it meanwhile; the student
+does not. Records already written stay as they are. Off as shipped.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
+---
+ docs/commercial/data-map.md                   |   7 +-
+ ...2-11-what-changes-with-every-switch-off.md |   1 +
+ .../functions/accountsFunctions.js.json       |   1 +
+ .../functions/gradingFunctions.js.json        |   7 +
+ .../functions/lib/heldResults.js.json         |   3 +
+ .../shared/learningDesignSwitches.mjs.json    |   3 +-
+ .../shared/studentAccountMerge.mjs.json       |   1 +
+ .../plans/switch-ledger/notes/held-results.md |  36 ++
+ .../controls/gradebookNavigation.js.json      |   2 +
+ .../components/student/MyMathPathApp.jsx.json |   7 +
+ .../teacher/StudentsRoster.jsx.json           |   4 +-
+ .../history/evidencePersistence.js.json       |   7 +
+ .../platform/history/teacherHistory.js.json   |   3 +
+ firestore.indexes.json                        |  15 +
+ firestore.rules                               |   9 +
+ firestore.rules.district-draft                |   9 +
+ functions/accountsFunctions.js                |   2 +
+ functions/gradingFunctions.js                 |  67 +++-
+ functions/lib/heldResults.js                  | 143 +++++++
+ functions/shared/learningDesignSwitches.mjs   |  14 +
+ functions/shared/studentAccountMerge.mjs      |   2 +
+ scripts/lib/districtDataMapNotes.mjs          |   8 +
+ scripts/lib/recordReaders.mjs                 |   2 +-
+ .../teacher/controls/gradebookNavigation.js   |   4 +-
+ src/components/student/MyMathPathApp.jsx      |  20 +-
+ src/components/teacher/StudentsRoster.jsx     |   4 +-
+ src/platform/history/evidencePersistence.js   |  30 +-
+ src/platform/history/teacherHistory.js        |  13 +
+ tests/integration/accessMoves.test.mjs        |   2 +-
+ .../districtBackfill.test.mjs                 |   3 +-
+ .../districtBackfillUndo.test.mjs             |   3 +-
+ tests/integration/heldResults.test.mjs        | 373 ++++++++++++++++++
+ .../recordDistrict/recordDistrict.test.mjs    |  26 +-
+ .../studentDeletion/studentDeletionSeed.json  |  40 ++
+ tests/platform/districtRequest.test.mjs       |   2 +-
+ .../platform/districtRequestCoverage.test.mjs |   6 +-
+ .../platform/districtRulesDraft.manifest.json |   2 +
+ tests/platform/districtStampTriggers.test.mjs |   5 +-
+ tests/platform/heldResults.test.mjs           | 101 +++++
+ tests/platform/studentAccountMerge.test.mjs   |   7 +
+ tests/platform/tenancy/tenancyInventory.mjs   |   4 +-
+ ...rictIsolationMatrix.enforced.expected.json |  43 ++
+ .../districtIsolationMatrix.expected.json     |  43 ++
+ tests/rules/districtIsolationMatrix.test.mjs  |  11 +-
+ tests/rules/heldResultsRules.test.mjs         |  71 ++++
+ .../rules/helpers/districtIsolationSeeds.mjs  |   1 +
+ vite.config.js                                |   3 +
+ 47 files changed, 1116 insertions(+), 54 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/functions/lib/heldResults.js.json
+ create mode 100644 docs/plans/switch-ledger/notes/held-results.md
+ create mode 100644 docs/plans/switch-ledger/src/platform/history/evidencePersistence.js.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/history/teacherHistory.js.json
+ create mode 100644 functions/lib/heldResults.js
+ create mode 100644 src/platform/history/teacherHistory.js
+ create mode 100644 tests/integration/heldResults.test.mjs
+ create mode 100644 tests/platform/heldResults.test.mjs
+ create mode 100644 tests/rules/heldResultsRules.test.mjs
+
+diff --git a/docs/commercial/data-map.md b/docs/commercial/data-map.md
+index 8754b907d..da46516aa 100644
+--- a/docs/commercial/data-map.md
++++ b/docs/commercial/data-map.md
+@@ -6,8 +6,8 @@ This page lists every collection (a kind of record) in the MathMaster database.
+ 
+ ## Summary
+ 
+-- **171 collections** in all: **157 belong to a district** and **14 belong to the platform**.
+-- **110 of the district's collections hold a student's personal data.** By kind: a student's name or email in 26; a student identifier in 107; student work or activity in 34; grades, scores or points in 52; messages or free-text notes in 19.
++- **172 collections** in all: **158 belong to a district** and **14 belong to the platform**.
++- **111 of the district's collections hold a student's personal data.** By kind: a student's name or email in 26; a student identifier in 108; student work or activity in 35; grades, scores or points in 53; messages or free-text notes in 19.
+ - **No platform collection holds a student's personal data.** A test fails if that stops being true.
+ - A district's collections are what a district export contains and what a district deletion removes. The platform's are in neither. See [data-export-and-deletion.md](data-export-and-deletion.md).
+ 
+@@ -18,7 +18,7 @@ This page lists every collection (a kind of record) in the MathMaster database.
+ - **(to confirm)** after a name means the description was read from the security rules or a code comment, not from the code that writes the record. It errs on the side of saying data is present.
+ - **Kept how long** says what the software does today. It is not a promise to a district; the agreement with the district is.
+ 
+-## A district's collections (157)
++## A district's collections (158)
+ 
+ | Collection | What one record is | Student data | Other personal or sensitive data | Kept how long |
+ | --- | --- | --- | --- | --- |
+@@ -86,6 +86,7 @@ This page lists every collection (a kind of record) in the MathMaster database.
+ | `grades/engagementMinutes` | A tally of one student's active minutes on one assignment on one day. Record id: ledger id (assignment + UTC day). | ID, work | none | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
+ | `grades/evidenceEvents` | One immutable piece of attempt evidence: how a student did on one question (assignment, Path, challenge, lab or exam). Record id: event key (hash of source ids). | ID, work, grades | authorised teacher emails | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
+ | `grades/gradeOverrideAudits` | The audit record of one teacher correction to a student's grade or recovery, with the teacher's note. Record id: random id. | ID, grades, messages | acting teacher identity; teacher note | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
++| `grades/heldEvidenceEvents` | The same record as evidenceEvents for one Quiz or Test answer whose results the teacher has not released yet. The student cannot read it. It moves to evidenceEvents at the release. Record id: event key (hash of source ids). | ID, work, grades | authorised teacher emails | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
+ | `grades/latePassSolutionUnlocks` | A record that a teacher let one student use a Late Pass on one assignment after its solutions were opened. Record id: assignment id (slashes replaced). | ID, work | teacher email of who allowed it; when the student first opened the solutions | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
+ | `grades/misconceptionEvidence` | A misconception code observed in a student's answer to a recovery question, kept as teacher evidence. Record id: event key. | ID, work | none | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
+ | `grades/responseDetail` | The detailed record of one student's answers on one assignment: parts, steps, last response and support flags. Record id: assignment id. | ID, work, grades | none | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
+diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+index 68b37079f..0c3d61633 100644
+--- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
++++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+@@ -165,6 +165,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
+ | `CALCULATOR_TECHNIQUES` | `functions/shared/learningDesignSwitches.mjs` (calculator technique trainings, design `docs/plans/2026-12-17-staar-calculator-technique-trainings.md`; the build defines `globalThis.__CALCULATOR_TECHNIQUES__` from it, `vite.config.js`) | off | register the `calculatorTechnique` tool (G1, solve by graphing each side, graded by stages from the calculator's state and named actions), keep G9's evidence (test the answer choices: a count of choices tried) beside `calculatorUsed` in an attempt, and answer `listClassTechniqueStages` | `calculatorTechniqueSwitch.test.mjs` (the build's value is the constant; registered nowhere; a technique item cannot be validated, and ingestion holds one for the teacher), `calculatorTechniqueGraderOff.test.mjs`, `calculatorTechniqueAnswerChoicesOff.test.mjs` (the stored attempt byte for byte as before), `calculatorTechniqueClassStages.test.mjs` (the function refuses before it reads); the build's every file is `main`'s (`slice-patches/README.md` on `claude/lane-calculator-techniques`) |
+ | `MOVING_EXPLANATIONS` | `functions/shared/learningDesignSwitches.mjs` (moving explanations, design `docs/plans/2026-12-22-moving-mini-explanations-design.md`; the build defines `globalThis.__MOVING_EXPLANATIONS__` from it, `vite.config.js`) | off | act an example's step out in the example player: the terms of an equation move, and what a step adds to a graph arrives one part at a time, on Next, with a Play button; drawn from the replay's own data, no video, no sound, still under reduced motion | `movingExplanationsOff.test.mjs` ("the switch is off as shipped", "off, a replay carries nothing to move", "off, the player draws the still lines") |
+ | `CLASSWORK_NOTES` | `functions/shared/learningDesignSwitches.mjs` (Classwork notes, design `docs/plans/2026-12-22-guided-notes-design.md`; the build defines `globalThis.__CLASSWORK_NOTES__` from it, `vite.config.js`) | off | let a teacher tick, in Pre-Flight, fill-in-the-word note cards for one assignment (`classworkNotes: { on, cards }`): an optional opening before the first Classwork question, never locked, never graded, no mastery, and the same cards behind the Notes button in Classwork and Practice, never on a DOL, quiz or test; what a student fills in is kept in their existing `studentWorkspaceDrafts`, no new collection, callable or rule | `classworkNotes.test.mjs` (the switch is off as shipped; off, nothing is offered, saved or drawn, whatever an assignment says) |
++| `HELD_RESULTS_WAIT` | `functions/shared/learningDesignSwitches.mjs` (held Quiz and Test results and the skill record; the owner's Q482, 24 December 2026; the build defines `globalThis.__HELD_RESULTS_WAIT__` from it, `vite.config.js`) | off | the evidence record of an answer to a Quiz or Test question whose results the teacher still holds waits in `grades/{id}/heldEvidenceEvents`, and moves to `evidenceEvents` when it is no longer held (`functions/lib/heldResults.js`); the student's teacher sees waiting records where they see counted ones, the student does not; records already written stay as they are | `heldResults.test.mjs` ("the switch is off as shipped, for the server and the build", "only a teacher's page asks for waiting records, and only with the switch on"), and against Firestore `tests/integration/heldResults.test.mjs` ("switch off, as shipped") |
+ | `SEAL_TEACHER_TOKENS` | `functions/lib/classroom.js` | off | seal teachers' Google tokens at rest | `teacherTokenSealing.test.mjs`: off, writes byte for byte as before and no key is asked for |
+ | `FOLD_LOOK_ALIKE_CHARACTERS` | `functions/shared/answerEquivalence.mjs` | off | fold look-alike characters before grading (math-alphanumeric letters U+1D400–1D7FF and ℎ, full-width U+FF01–FF5E, ÷ and `\div` to /, primes and curly quotes, `\mathit`/`\mathsf`/`\mathcal` unwrapped), so a pasted 𝑥 or ｘ is marked as x; the browser instant check and the server flip together in one release (classroom faults CF4) | `lookAlikeFold.test.mjs` ("shipped off"): off, every verdict is today's; the sweep: no checked-in answer key changes verdict with it on |
+ | `YEAR_AVERAGE_ROUNDED` | `functions/shared/teamsLongGame.mjs` | off | (on `main` too, unchanged) | the same value as `main` |
+diff --git a/docs/plans/switch-ledger/functions/accountsFunctions.js.json b/docs/plans/switch-ledger/functions/accountsFunctions.js.json
+index 1c414a45c..888d788f9 100644
+--- a/docs/plans/switch-ledger/functions/accountsFunctions.js.json
++++ b/docs/plans/switch-ledger/functions/accountsFunctions.js.json
+@@ -35,6 +35,7 @@
+ {"key":"4fe9989725948f58","at":"+2907,7","box":"d","what":"permanentlyDeleteStudent re-reads the student's directory entries after its mark (its first snapshot's own query) and revokes, then deletes, those accounts like the others: a first Google sign-in committed between the first read and the mark no longer keeps its Auth account; tests/integration/rosterLinkDeletedStudent (lane roster-link-deleted-students, SIGNIN-AFTER-MARK commit A)"},
+ {"key":"5aedc2da64e34641","at":"+3915","box":"c","what":"retiredAccount.stays gains goalWords only when the count is above 0: with none, the same fields as before (studentGoalsMerge.test.mjs pins the keys)"},
+ {"key":"62cf4250438cd709","at":"+1137,3","box":"a","what":"giving a student another teacher moves their records too, and the job says who (tests/integration/accessMoves.test.mjs)"},
++{"key":"67b5e0e95f7478e4","at":"+110,2","box":"c","what":"a change of teacher names the new collection, empty while HELD_RESULTS_WAIT is off"},
+ {"key":"69f64d670fa39d2d","at":"+1217","box":"a","what":"saveClass writes each student's move job with the roster and says how many are still waiting (tests/integration/accessMoves.test.mjs)"},
+ {"key":"6c896a5597863bc9","at":"+2958,4","box":"d","what":"Fix: the audit log is cleaned with the student's own details and the roster's ids; the answer says how many entries still hold the id in a text."},
+ {"key":"6e2d7e56d796f066","at":"+108,8","box":"a","what":"the further records whose list of readers follows the student's teacher (tests/integration/accessMoves.test.mjs)"},
+diff --git a/docs/plans/switch-ledger/functions/gradingFunctions.js.json b/docs/plans/switch-ledger/functions/gradingFunctions.js.json
+index 78548b3b6..13a113545 100644
+--- a/docs/plans/switch-ledger/functions/gradingFunctions.js.json
++++ b/docs/plans/switch-ledger/functions/gradingFunctions.js.json
+@@ -7,13 +7,16 @@
+ {"key":"1c2ceb254175d3f4","at":"+3727","box":"a","what":"Q450: a late answer that waits goes with its student when they change class, and to the administrator when they are in none"},
+ {"key":"24b98ed19db5da67","at":"+3735,3","box":"a","what":"Q450: a late answer that waits goes with its student when they change class, and to the administrator when they are in none"},
+ {"key":"25c18eea047d4b7d","at":"+625,0","box":"a","what":"Q450: a late answer that waits goes with its student when they change class, and to the administrator when they are in none"},
++{"key":"34a7a63d5ea47a96","at":"+1996","box":"b","what":"HELD_RESULTS_WAIT (off as shipped): the case review reads waiting records too"},
+ {"key":"37e25381fb5009af","at":"+800","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
+ {"key":"37e25381fb5009af#2","at":"+950","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
+ {"key":"386874f10475ac57","at":"+1061","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
+ {"key":"3f20352e84effc64","at":"+3733","box":"a","what":"Q450: a late answer that waits goes with its student when they change class, and to the administrator when they are in none"},
++{"key":"400f5eaed463000c","at":"+19","box":"c","what":"loads the held-results module"},
+ {"key":"41bff98cba942728","at":"+710","box":"d","what":"Past the assignment's close, whether a teacher had the Warm-Up open is read from the assignment"},
+ {"key":"43b3cfbe355be662","at":"+3705,6","box":"a","what":"Q450: a late answer that waits goes with its student when they change class, and to the administrator when they are in none"},
+ {"key":"444beb46fb7875ce","at":"+784,6","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
++{"key":"49dbf3b74a75961b","at":"+394,3","box":"b","what":"HELD_RESULTS_WAIT (off as shipped): the deadline writer asks where the record goes; off, evidenceEvents as before"},
+ {"key":"4d0611dc35469959","at":"+3700","box":"a","what":"Q450: a late answer that waits goes with its student when they change class, and to the administrator when they are in none"},
+ {"key":"4e352ea88230e74f","at":"+3629,7","box":"a","what":"Q450: a late answer that waits goes with its student when they change class, and to the administrator when they are in none"},
+ {"key":"50a7bcf8484744dc","at":"+3686,14","box":"a","what":"Q450: a late answer that waits goes with its student when they change class, and to the administrator when they are in none"},
+@@ -34,17 +37,20 @@
+ {"key":"97ae55a3421c92d4","at":"+621,2","box":"a","what":"ANSWERS-AFTER-SOLUTIONS: an answer that arrives after the student opened the solutions is not counted; the owner's yes to Q278"},
+ {"key":"98f8056c5f53b9fe","at":"+4377","box":"a","what":"the stored TEAMS copy answered with the students the caller teaches now; the stored record is not changed (tests/integration/studentsTaughtNow.test.mjs)"},
+ {"key":"9c3ee7035ee9f282","at":"+634,2","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
++{"key":"a0380e6916c5ed8b","at":"+1969,12","box":"b","what":"HELD_RESULTS_WAIT (off as shipped): the case review reads waiting records too; off, one place as before"},
+ {"key":"a05e6c3b496348d3","at":"+3633","box":"a","what":"Q450: a late answer that waits goes with its student when they change class, and to the administrator when they are in none"},
+ {"key":"a4ba52d54f5724a4","at":"+3665,5","box":"a","what":"Q450: a late answer that waits goes with its student when they change class, and to the administrator when they are in none"},
+ {"key":"a60d1afc28a4e951","at":"+3895","box":"a","what":"grade transfers and Practice passes answered with the students the caller teaches now; the stored record is not changed (tests/integration/studentsTaughtNow.test.mjs)"},
+ {"key":"a6429c0866be3225","at":"+3644,2","box":"a","what":"Q450: a late answer that waits goes with its student when they change class, and to the administrator when they are in none"},
+ {"key":"a891ee83dc33c098","at":"+1091","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
+ {"key":"aa5a4250ec78d83d","at":"+606,4","box":"a","what":"ANSWERS-AFTER-SOLUTIONS and LATE-ARRIVALS in one pull request: an answer that arrives after the student opened the solutions is not counted (Q278); one that arrives after the close waits for the teacher (Q276, Q278)"},
++{"key":"b05026c32f94023d","at":"+2003","box":"b","what":"HELD_RESULTS_WAIT (off as shipped): each record once when both places hold it; off, there is one place"},
+ {"key":"b970c754bef01538","at":"+599,2","box":"a","what":"ANSWERS-AFTER-SOLUTIONS: an answer that arrives after the student opened the solutions is not counted; the owner's yes to Q278"},
+ {"key":"bbdc00e4693da9b2","at":"+3892,2","box":"a","what":"grade transfers and Practice passes answered with the students the caller teaches now; the stored record is not changed (tests/integration/studentsTaughtNow.test.mjs)"},
+ {"key":"bc2d252cd10ae29e","at":"+829,3","box":"a","what":"Q450: a late answer that waits goes with its student when they change class, and to the administrator when they are in none"},
+ {"key":"c2878b61d2c24ff1","at":"+3627,2","box":"a","what":"Q450: a late answer that waits goes with its student when they change class, and to the administrator when they are in none"},
+ {"key":"c69d69271e877901","at":"+2304,2","box":"a","what":"the records of a zero name the student's teacher, whoever gave it (tests/integration/accessMoves.test.mjs)"},
++{"key":"c8311366db7a514d","at":"+1067,3","box":"b","what":"HELD_RESULTS_WAIT (off as shipped): the submission writer asks where the record goes; off, evidenceEvents as before"},
+ {"key":"c9c43c62647b9cd6","at":"+850,0","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
+ {"key":"c9c49cbe2f713d76","at":"+610,2","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
+ {"key":"d38bd9e729de8fba","at":"+3722","box":"a","what":"Q450: a late answer that waits goes with its student when they change class, and to the administrator when they are in none"},
+@@ -54,6 +60,7 @@
+ {"key":"e809637e152c5dc7","at":"+3659","box":"a","what":"Q450: a late answer that waits goes with its student when they change class, and to the administrator when they are in none"},
+ {"key":"ed311e44ead65af7","at":"+848","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
+ {"key":"f1fe9591b9e540c1","at":"+18","box":"a","what":"grade transfers and Practice passes answered with the students the caller teaches now; the stored record is not changed (tests/integration/studentsTaughtNow.test.mjs)"},
++{"key":"f360014cadd47f97","at":"+559,30","box":"c","what":"countReleasedResults runs whatever the switch says; while it is off nothing waits, so it finds nothing (held-results.md)"},
+ {"key":"f3bba623d40213c6","at":"+722,11","box":"a","what":"ANSWERS-AFTER-SOLUTIONS and LATE-ARRIVALS in one pull request: an answer that arrives after the student opened the solutions is not counted (Q278); one that arrives after the close waits for the teacher (Q276, Q278)"},
+ {"key":"f7f0bf29fc33edaf","at":"+661,6","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/lib/heldResults.js.json b/docs/plans/switch-ledger/functions/lib/heldResults.js.json
+new file mode 100644
+index 000000000..bf617aa84
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/lib/heldResults.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"08b2f4e7a4fa8097","at":"+1,143 (added)","box":"b","what":"HELD_RESULTS_WAIT (off as shipped): which questions are held, where a record is written, and the move at release"}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/learningDesignSwitches.mjs.json b/docs/plans/switch-ledger/functions/shared/learningDesignSwitches.mjs.json
+index a81b883b4..3135d79b0 100644
+--- a/docs/plans/switch-ledger/functions/shared/learningDesignSwitches.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/learningDesignSwitches.mjs.json
+@@ -1,3 +1,4 @@
+ [
+-{"key":"2dc1bbcfec5fbfa7","at":"+33,21","box":"b","what":"CLASSWORK_NOTES (off as shipped): +export const MOVING_EXPLANATIONS = false;"}
++{"key":"2dc1bbcfec5fbfa7","at":"+33,21","box":"b","what":"CLASSWORK_NOTES (off as shipped): +export const MOVING_EXPLANATIONS = false;"},
++{"key":"85f23668f19c99aa","at":"+54,14","box":"b","what":"HELD_RESULTS_WAIT (off as shipped): the switch itself"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/studentAccountMerge.mjs.json b/docs/plans/switch-ledger/functions/shared/studentAccountMerge.mjs.json
+index 201cbd196..ec4aa0484 100644
+--- a/docs/plans/switch-ledger/functions/shared/studentAccountMerge.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/studentAccountMerge.mjs.json
+@@ -1,4 +1,5 @@
+ [
+ {"key":"53662301c651c66a","at":"+216,19","box":"b","what":"the goals' entry in what a merge leaves with the retired account, shown only when studentGoals is on for the caller's district (collectionsThatStayFor; off, COLLECTIONS_THAT_STAY itself)"},
++{"key":"86dd22e549b8300a","at":"+154,2","box":"c","what":"combining accounts names the new collection, empty while HELD_RESULTS_WAIT is off"},
+ {"key":"ed5e666ee85cee9d","at":"+791,5","box":"c","what":"a comment only (S1c; the S1b audit's note): the undo steps do not undo the goals' handling at a merge; UNDO_STEPS itself, stored in every merge record, is unchanged"}
+ ]
+diff --git a/docs/plans/switch-ledger/notes/held-results.md b/docs/plans/switch-ledger/notes/held-results.md
+new file mode 100644
+index 000000000..38c9bc4b7
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/held-results.md
+@@ -0,0 +1,36 @@
++# Held Quiz and Test results and the skill record (the Live Challenge lane)
++
++The owner's Q482, accepted 24 December 2026: the results of a Quiz or Test the teacher still holds wait until the release, then count. The switch: `HELD_RESULTS_WAIT` in `functions/shared/learningDesignSwitches.mjs`, **off as shipped**. The server reads it; `vite.config.js` defines `globalThis.__HELD_RESULTS_WAIT__` from it for the build.
++
++## What it does when on
++
++- **Held** is the question's own section (Quiz or Test, by the activity policy) in a lesson that is not released. Open Classwork beside a held Quiz counts at once.
++- The evidence record of such an answer is written, whole and under the same id, to `grades/{id}/heldEvidenceEvents`. The grade record, the receipt and the answer history are written as today.
++- When the lesson is released, or the question stops being held for any other reason, `countReleasedResults` moves what waits to `evidenceEvents`. The existing skill trigger then counts each once, with the time the student answered.
++- The student's teacher sees waiting records where they see counted ones: Students, the gradebook's delivered rigor, the case review, and Practice History in their read-only view of a student's Path. The student cannot read them (`firestore.rules`).
++- Skills, goals, Class Points for skills and Path wait with the record. A goal already finished is not reopened.
++- Records written before it is on are not touched.
++
++## Off
++
++Every hunk is box **b**, except the ones below. No answer waits, no page reads more than today, and no word on any page changes, on or off.
++
++Three things are there while it is off, and change nothing anyone sees (box **c**):
++
++- `countReleasedResults` runs on a change to a lesson. It asks one question of the database only when a lesson is released or a question stops being held, and finds nothing. It runs with the switch off so that turning the switch off after use strands no answer.
++- The new rule and the new index are for a collection that is empty.
++- The lists that follow a student's records (change of teacher, combined accounts, the data map, the district rules draft) name the new collection.
++
++## Before it is turned on
++
++1. The rules and the index (`source.assignmentId`, collection group) are deployed, and the index has finished building.
++2. `countReleasedResults` is deployed, and a release has been seen to run it.
++3. Then the switch, server and website together. A page built with it on asks for the waiting records, which the old rules refuse.
++
++To go back: turn it off. New answers count at once, as today. What already waits still counts at its release; until then a teacher's pages do not list it.
++
++## Tests
++
++- `tests/integration/heldResults.test.mjs` (real functions, Firestore emulator): both writers, a held Quiz beside open Classwork, release, a release delivered twice, answers that cross with the release, released and held again, a section turned into Classwork, moved questions, a move stopped part-way, the switch turned off with answers waiting, the case review before and after, and a finished goal.
++- `tests/platform/heldResults.test.mjs`; `tests/rules/heldResultsRules.test.mjs`.
++- The combined-accounts, change-of-teacher, student-deletion and purge fixtures now hold a waiting record.
+diff --git a/docs/plans/switch-ledger/src/app/teacher/controls/gradebookNavigation.js.json b/docs/plans/switch-ledger/src/app/teacher/controls/gradebookNavigation.js.json
+index 4a83b5375..cc6afb2ab 100644
+--- a/docs/plans/switch-ledger/src/app/teacher/controls/gradebookNavigation.js.json
++++ b/docs/plans/switch-ledger/src/app/teacher/controls/gradebookNavigation.js.json
+@@ -1,4 +1,6 @@
+ [
++{"key":"42c7e2147680a039","at":"+105","box":"b","what":"HELD_RESULTS_WAIT (off as shipped): the class's delivered rigor also asks for waiting records"},
++{"key":"541f6f7e5b0ea623","at":"+11","box":"b","what":"HELD_RESULTS_WAIT (off as shipped): the import for it"},
+ {"key":"68e73c37380cb3bb","at":"+60,8","box":"d","what":"The assignment hub's grade read leaves out and counts a student who has moved to another teacher, instead of failing the class (CLASS-GRADES-ONE-MOVED). Test: classGradeRead.test.mjs."},
+ {"key":"e1dadc1e4b4fd45b","at":"+10","box":"d","what":"The assignment hub's grade read leaves out and counts a student who has moved to another teacher, instead of failing the class (CLASS-GRADES-ONE-MOVED). Test: classGradeRead.test.mjs."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/student/MyMathPathApp.jsx.json b/docs/plans/switch-ledger/src/components/student/MyMathPathApp.jsx.json
+index 36c137b67..58f8aaf8f 100644
+--- a/docs/plans/switch-ledger/src/components/student/MyMathPathApp.jsx.json
++++ b/docs/plans/switch-ledger/src/components/student/MyMathPathApp.jsx.json
+@@ -1,19 +1,26 @@
+ [
++{"key":"09f68ab038eff193","at":"+981","box":"b","what":"HELD_RESULTS_WAIT (off as shipped): a teacher's read-only view keeps Practice History's list apart from what the Path reads"},
+ {"key":"0a76de6d92eff7b3","at":"+348","box":"a","what":"A student app reads the class's sessions per week and the day the week starts, so the week is set as the teacher asked, for the owner's yes (notes/weekly-count-as-set.md)"},
+ {"key":"0ffb0fa4132e2bdc","at":"+519,11","box":"a","what":"A weekly session with no published practice says so and offers no Start, for the owner's yes (notes/weekly-path-ready-skills.md)"},
+ {"key":"20bc8625e63c32a0","at":"+774,3","box":"a","what":"NEEDS THE OWNER'S YES. The Path tab tells the week's box that a teacher is reading, and its free-choice line speaks about the student. Seen in both teacher views. The student's page is unchanged."},
+ {"key":"24f184c81e679bf9","at":"+1064,15","box":"a","what":"A student app reads the class's sessions per week and the day the week starts, so the week is set as the teacher asked, for the owner's yes (notes/weekly-count-as-set.md)"},
+ {"key":"26eab9ead194d53f","at":"+384,2","box":"d","what":"A teacher's read-only My Math Path counts the week the student was given, from the answer it already asks for, and shows no count until that answer arrives; the student's own screen is unchanged."},
+ {"key":"271486a4aea65b22","at":"+865","box":"a","what":"NEEDS THE OWNER'S YES. The Path tab tells the week's box that a teacher is reading, and its free-choice line speaks about the student. Seen in both teacher views. The student's page is unchanged."},
++{"key":"35a9f66e3d6c1abc","at":"+134,2","box":"b","what":"HELD_RESULTS_WAIT (off as shipped): the list Practice History shows; by default the one the Path reads"},
+ {"key":"36a4a1894ae8502d","at":"+149,2","box":"a","what":"A student app reads the class's sessions per week and the day the week starts, so the week is set as the teacher asked, for the owner's yes (notes/weekly-count-as-set.md)"},
++{"key":"39e067bfadaa46e2","at":"+14","box":"b","what":"HELD_RESULTS_WAIT (off as shipped): the import for it"},
++{"key":"3eda2cb955454b96","at":"+995,4","box":"b","what":"HELD_RESULTS_WAIT (off as shipped): a teacher's read-only view also asks for waiting records"},
+ {"key":"3eedbb9bd80f30cc","at":"+350","box":"a","what":"A student app reads the class's sessions per week and the day the week starts, so the week is set as the teacher asked, for the owner's yes (notes/weekly-count-as-set.md)"},
+ {"key":"3f8deeec2deac194","at":"+721","box":"a","what":"A skill the class has not reached is Extra practice, not Review, the owner's words, Q451 (notes/not-reached-is-not-review.md)"},
+ {"key":"45dc151f5d7fcc55","at":"+1103","box":"a","what":"A student app reads the class's sessions per week and the day the week starts, so the week is set as the teacher asked, for the owner's yes (notes/weekly-count-as-set.md)"},
+ {"key":"640dea30b7c8984b","at":"+417,10","box":"d","what":"A teacher's read-only My Math Path counts the week the student was given, from the answer it already asks for, and shows no count until that answer arrives; the student's own screen is unchanged."},
++{"key":"6cc6d25e71bb128f","at":"+1143","box":"b","what":"HELD_RESULTS_WAIT (off as shipped): hands Practice History its list; off, the one the Path reads"},
+ {"key":"6fbe81081b54cd05","at":"+488,3","box":"d","what":"A teacher's read-only My Math Path counts the week the student was given, from the answer it already asks for, and shows no count until that answer arrives; the student's own screen is unchanged."},
++{"key":"791b07e4887d54d0","at":"+950","box":"b","what":"HELD_RESULTS_WAIT (off as shipped): Practice History shows that list; off, the same one as before"},
+ {"key":"8efce85dd2b13e2e","at":"+12","box":"a","what":"My Math Path shows no database text, for the owner's yes (notes/no-database-text.md)"},
+ {"key":"a3a9a7e5a419bf6d","at":"+477,4","box":"d","what":"A teacher's read-only My Math Path counts the week the student was given, from the answer it already asks for, and shows no count until that answer arrives; the student's own screen is unchanged."},
+ {"key":"b437b35cca57fa52","at":"+965,5","box":"a","what":"My Math Path shows no database text, for the owner's yes (notes/no-database-text.md)"},
++{"key":"bbab31c85be1cbd4","at":"+1009,6","box":"b","what":"HELD_RESULTS_WAIT (off as shipped): waiting records are left out of what the Path beside it reads"},
+ {"key":"c42d90aa52cc3204","at":"+971,4","box":"a","what":"My Math Path shows no database text, for the owner's yes (notes/no-database-text.md)"},
+ {"key":"c50707f01f029f59","at":"+912","box":"d","what":"A teacher reading a student's My Math Path sees the student's name and the course, not the student's own greeting; also the lines that patch shares with the given-week fix. The student's page is unchanged."},
+ {"key":"cc0b649e4b22db33","at":"+514","box":"a","what":"A weekly session with no published practice says so and offers no Start, for the owner's yes (notes/weekly-path-ready-skills.md)"},
+diff --git a/docs/plans/switch-ledger/src/components/teacher/StudentsRoster.jsx.json b/docs/plans/switch-ledger/src/components/teacher/StudentsRoster.jsx.json
+index 33782cbe2..a16f91404 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/StudentsRoster.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/StudentsRoster.jsx.json
+@@ -1,4 +1,5 @@
+ [
++{"key":"3515a9c62f963b29","at":"+152","box":"b","what":"HELD_RESULTS_WAIT (off as shipped): the open student's history also asks for waiting Quiz and Test records"},
+ {"key":"376ba2203517d81c","at":"+279","box":"a","what":"Class membership is managed in Administration is a line of text, for the owner's yes (notes/class-membership-is-text.md)"},
+ {"key":"485d2d81256f9b03","at":"+233","box":"a","what":"The Students list says \"Establishing baseline\" once a row, for the owner's yes (notes/students-list-reads-clear.md)"},
+ {"key":"5f44d1a5e9545e1e","at":"+300","box":"a","what":"\"Open full student record\", for the owner's yes (notes/open-full-student-record.md)"},
+@@ -8,5 +9,6 @@
+ {"key":"a4d47b2f69da2f2b","at":"+190,20","box":"a","what":"\"Open full student record\", for the owner's yes (notes/open-full-student-record.md)"},
+ {"key":"c62de3463f6afeaf","at":"+353","box":"a","what":"The Students list says \"Establishing baseline\" once a row, for the owner's yes (notes/students-list-reads-clear.md)"},
+ {"key":"e0a556fe6b95cc33","at":"+236,2","box":"a","what":"The Students list says \"Establishing baseline\" once a row, for the owner's yes (notes/students-list-reads-clear.md)"},
+-{"key":"faa3241be4bdd4e4","at":"+133,4","box":"a","what":"\"Open full student record\", for the owner's yes (notes/open-full-student-record.md)"}
++{"key":"faa3241be4bdd4e4","at":"+133,4","box":"a","what":"\"Open full student record\", for the owner's yes (notes/open-full-student-record.md)"},
++{"key":"fb1608cdccbe5e8a","at":"+13","box":"b","what":"HELD_RESULTS_WAIT (off as shipped): the import for it"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/history/evidencePersistence.js.json b/docs/plans/switch-ledger/src/platform/history/evidencePersistence.js.json
+new file mode 100644
+index 000000000..2b544c555
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/history/evidencePersistence.js.json
+@@ -0,0 +1,7 @@
++[
++{"key":"1967e8bf3c13be14","at":"+3","box":"b","what":"HELD_RESULTS_WAIT (off as shipped): the import for it"},
++{"key":"20c83e4a000a598d","at":"+14","box":"c","what":"the same limit, given a name"},
++{"key":"89a2c7fbe60bfadc","at":"+8,3","box":"c","what":"the same read, given the collection's name"},
++{"key":"924b7d1332f6eb70","at":"+12","box":"c","what":"the same read, given the collection's name"},
++{"key":"a4159f0a4ac658af","at":"+22,20","box":"b","what":"HELD_RESULTS_WAIT (off as shipped): fetchEvidenceEventsForTeacher; off, it is fetchStudentEvidenceEvents"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/history/teacherHistory.js.json b/docs/plans/switch-ledger/src/platform/history/teacherHistory.js.json
+new file mode 100644
+index 000000000..16dbb508c
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/history/teacherHistory.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"d45c6804828a0a85","at":"+1,13 (added)","box":"b","what":"HELD_RESULTS_WAIT (off as shipped): joins the waiting and the counted records for a teacher, each once"}
++]
+diff --git a/firestore.indexes.json b/firestore.indexes.json
+index 02934d180..f6534bdb5 100644
+--- a/firestore.indexes.json
++++ b/firestore.indexes.json
+@@ -790,6 +790,21 @@
+       "fieldPath": "expireAt",
+       "ttl": true,
+       "indexes": []
++    },
++    {
++      "collectionGroup": "heldEvidenceEvents",
++      "fieldPath": "source.assignmentId",
++      "ttl": false,
++      "indexes": [
++        {
++          "order": "ASCENDING",
++          "queryScope": "COLLECTION"
++        },
++        {
++          "order": "ASCENDING",
++          "queryScope": "COLLECTION_GROUP"
++        }
++      ]
+     }
+   ]
+ }
+diff --git a/firestore.rules b/firestore.rules
+index 76719c55f..ee2c69495 100644
+--- a/firestore.rules
++++ b/firestore.rules
+@@ -1164,6 +1164,15 @@ service cloud.firestore {
+         allow create, update, delete: if false;
+       }
+ 
++      // The same records for Quiz and Test answers waiting for the teacher's
++      // release (functions/lib/heldResults.js). The teachers who may read
++      // evidenceEvents may read these; the student may not. The server moves
++      // each one to evidenceEvents at the release.
++      match /heldEvidenceEvents/{eventId} {
++        allow read: if adminOfParent(/databases/$(database)/documents/grades/$(studentId)) || teachesPresenceStudent(studentId) || authorizedTeacher();
++        allow write: if false;
++      }
++
+       // Misconception evidence from Section Recovery and Recovery Practice
+       // items (functions/shared/misconceptionEvidenceSites.mjs). Teacher
+       // evidence, never a grade: written only by the advanceSectionRecovery
+diff --git a/firestore.rules.district-draft b/firestore.rules.district-draft
+index 7b8afd144..010e0e825 100644
+--- a/firestore.rules.district-draft
++++ b/firestore.rules.district-draft
+@@ -1299,6 +1299,15 @@ service cloud.firestore {
+         allow create, update, delete: if false;
+       }
+ 
++      // The same records for Quiz and Test answers waiting for the teacher's
++      // release (functions/lib/heldResults.js). The teachers who may read
++      // evidenceEvents may read these; the student may not. The server moves
++      // each one to evidenceEvents at the release.
++      match /heldEvidenceEvents/{eventId} {
++        allow read: if (adminOfParent(/databases/$(database)/documents/grades/$(studentId)) || authorizedTeacher()) && (rosterInCallerDistrict(studentId));
++        allow write: if false;
++      }
++
+       // Misconception evidence from Section Recovery and Recovery Practice
+       // items (functions/shared/misconceptionEvidenceSites.mjs). Teacher
+       // evidence, never a grade: written only by the advanceSectionRecovery
+diff --git a/functions/accountsFunctions.js b/functions/accountsFunctions.js
+index 5e5390920..9d781767c 100644
+--- a/functions/accountsFunctions.js
++++ b/functions/accountsFunctions.js
+@@ -108,6 +108,8 @@ async function studentDistrictIds() {
+ // get() per document and Firestore caps that at ten per query.
+ const AUTHORIZED_CHILD_COLLECTIONS = Object.freeze([
+   { path: (studentId) => `grades/${studentId}/evidenceEvents`, label: "evidenceEvents" },
++  // Quiz and Test answers waiting for their release (lib/heldResults.js).
++  { path: (studentId) => `grades/${studentId}/heldEvidenceEvents`, label: "heldEvidenceEvents" },
+   { path: (studentId) => `grades/${studentId}/scratchpads`, label: "scratchpads" },
+   // The history of a student's assignment controls (studentAssignmentOverrides.mjs).
+   { path: (studentId) => `grades/${studentId}/assignmentOverrideEvents`, label: "assignmentOverrideEvents" },
+diff --git a/functions/gradingFunctions.js b/functions/gradingFunctions.js
+index 7791e66ef..436a97fe9 100644
+--- a/functions/gradingFunctions.js
++++ b/functions/gradingFunctions.js
+@@ -17,6 +17,7 @@ const { runtimeIncludedQuestionIndices, runtimeIncludedQuestionIndicesForSection
+ const { weightedQuestionTotals } = require("./lib/questionWeights");
+ const authLib = require("./lib/auth");
+ const { studentsTaughtNow } = require("./lib/currentTeacher");
++const heldResults = require("./lib/heldResults");
+ const mathPath = require("./lib/mathPath");
+ /* =========================================================================
+  * SERVER INGESTION OF ORDINARY STUDENT SUBMISSIONS.
+@@ -393,10 +394,9 @@ async function finalizeOneResponseCheckpoint({ db, ref, schedule, classPeriodCac
+       // The event key is deterministic for this exact attempt, so a retry after
+       // a partial failure repeats the same write rather than appending a second
+       // evidence record.
+-      transaction.set(
+-        gradeRef.collection("evidenceEvents").doc(String(finalization.evidenceEvent.eventKey)),
+-        stamp(gradeRef.collection("evidenceEvents").doc(String(finalization.evidenceEvent.eventKey)), finalization.evidenceEvent),
+-      );
++      // Held Quiz and Test results wait (lib/heldResults.js).
++      const evidenceRef = gradeRef.collection(await heldResults.evidenceCollectionFor({ assignment, question })).doc(String(finalization.evidenceEvent.eventKey));
++      transaction.set(evidenceRef, stamp(evidenceRef, finalization.evidenceEvent));
+     }
+     retire(decision.status, decision.reason, {
+       cutoff: decision.cutoff ? new Date(decision.cutoff) : null,
+@@ -559,6 +559,36 @@ exports.expediteCheckpointsOnSectionClose = onDocumentWritten(
+   }),
+ );
+ 
++/**
++ * Quiz and Test answers that waited for the teacher's release count from it
++ * (lib/heldResults.js): their evidence records move to evidenceEvents when the
++ * lesson is released, or when their question stops being held for any other
++ * reason. It asks nothing on any other change to a lesson, and it runs
++ * whatever HELD_RESULTS_WAIT says, so turning that off strands no answer.
++ * Retried until it finishes; each run goes on with what still waits.
++ */
++exports.countReleasedResults = onDocumentWritten(
++  { document: "assignments/{assignmentId}", timeoutSeconds: 540, retry: true },
++  withRecordDistrict("countReleasedResults", async (event) => {
++    const after = event.data?.after?.exists ? event.data.after.data() || {} : null;
++    if (!after) return;
++    const before = event.data?.before?.exists ? event.data.before.data() || {} : {};
++    if (!await heldResults.resultsMayHaveBeenReleased(before, after)) return;
++    const { assignmentId } = event.params;
++    let result;
++    try {
++      result = await heldResults.countWaitingResults(getFirestore(), assignmentId, { stamp: await districtStampFor() });
++    } catch (error) {
++      // Its index is not there yet (code 9): until the switch is on, nothing can be waiting, so there is nothing to retry for.
++      const { heldResultsWaitOn } = await import("./shared/learningDesignSwitches.mjs");
++      if (Number(error?.code) !== 9 || heldResultsWaitOn()) throw error;
++      logger.warn("Waiting Quiz and Test results were not looked for: the index is missing", { assignmentId });
++      return;
++    }
++    if (result.found) logger.info("Quiz and Test results counted at release", { assignmentId, ...result });
++  }),
++);
++
+ // Every attempt's answer (capture C1, functions/lib/studentAnswerHistoryStore.js):
+ // written after the answer's own transaction commits, never inside it, and
+ // nothing at all while district stamping or the capture's switch is off.
+@@ -1039,10 +1069,9 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
+     if (built.evidenceEvent?.eventKey) {
+       // Deterministic for this exact attempt, so a retry after a partial
+       // failure repeats the same write rather than appending a second record.
+-      transaction.set(
+-        gradeRef.collection("evidenceEvents").doc(String(built.evidenceEvent.eventKey)),
+-        stamp(gradeRef.collection("evidenceEvents").doc(String(built.evidenceEvent.eventKey)), built.evidenceEvent),
+-      );
++      // Held Quiz and Test results wait (lib/heldResults.js).
++      const evidenceRef = gradeRef.collection(await heldResults.evidenceCollectionFor({ assignment, question })).doc(String(built.evidenceEvent.eventKey));
++      transaction.set(evidenceRef, stamp(evidenceRef, built.evidenceEvent));
+     }
+ 
+     // THE EXPLICIT SUBMISSION IS NEWER AUTHORITY THAN ITS OWN CHECKPOINT.
+@@ -1944,13 +1973,18 @@ exports.loadStudentCaseEvidence = onCall(withCallerDistrict("loadStudentCaseEvid
+   const draftRefs = assignmentIds.map((assignmentId) => db
+     .collection(WORKSPACE_DRAFT_COLLECTION)
+     .doc(workspaceDraftDocumentId({ studentId, assignmentId })));
+-  const [eventSnapshots, receiptSnapshots, draftSnapshots, auditSnapshot, misconceptionSnapshots] = await Promise.all([
+-    // By assignment (single-field indexes only), so My Math Path and Live
+-    // Challenge events never crowd out the assignments asked about.
+-    Promise.all(chunks.map((ids) => gradeRef.collection("evidenceEvents")
+-      .where("source.assignmentId", "in", ids)
+-      .limit(Math.ceil(limits.maxEvents / chunks.length))
+-      .get())),
++  // By assignment (single-field indexes only), so My Math Path and Live
++  // Challenge events never crowd out the assignments asked about.
++  const eventsIn = (name) => Promise.all(chunks.map((ids) => gradeRef.collection(name)
++    .where("source.assignmentId", "in", ids)
++    .limit(Math.ceil(limits.maxEvents / chunks.length))
++    .get()));
++  // Quiz and Test answers still waiting for the release (lib/heldResults.js) are the teacher's to see. Read first:
++  // one that is released meanwhile is then found in both places, never in neither.
++  const { heldResultsWaitOn } = await import("./shared/learningDesignSwitches.mjs");
++  const waitingSnapshots = heldResultsWaitOn() ? await eventsIn(heldResults.HELD_EVIDENCE_EVENTS) : [];
++  const [countedSnapshots, receiptSnapshots, draftSnapshots, auditSnapshot, misconceptionSnapshots] = await Promise.all([
++    eventsIn(heldResults.EVIDENCE_EVENTS),
+     Promise.all(chunks.map((ids) => db.collection(SUBMISSION_RECEIPT_COLLECTION)
+       .where("studentId", "==", studentId)
+       .where("assignmentId", "in", ids)
+@@ -1966,13 +2000,14 @@ exports.loadStudentCaseEvidence = onCall(withCallerDistrict("loadStudentCaseEvid
+       .get())),
+   ]);
+ 
++  const eventSnapshots = [...waitingSnapshots, ...countedSnapshots];
+   const drafts = {};
+   draftSnapshots.forEach((snapshot, index) => {
+     if (snapshot.exists) drafts[assignmentIds[index]] = snapshot.data() || {};
+   });
+   const response = caseEvidence.buildCaseEvidenceResponse({
+     request: validation.request,
+-    events: eventSnapshots.flatMap((snapshot) => snapshot.docs.map((entry) => ({ id: entry.id, data: entry.data() || {} }))),
++    events: [...new Map(eventSnapshots.flatMap((snapshot) => snapshot.docs.map((entry) => [entry.id, { id: entry.id, data: entry.data() || {} }]))).values()],
+     receipts: receiptSnapshots.flatMap((snapshot) => snapshot.docs.map((entry) => entry.data() || {})),
+     drafts,
+     audits: auditSnapshot.docs.map((entry) => entry.data() || {}),
+diff --git a/functions/lib/heldResults.js b/functions/lib/heldResults.js
+new file mode 100644
+index 000000000..907e55ba5
+--- /dev/null
++++ b/functions/lib/heldResults.js
+@@ -0,0 +1,143 @@
++/*
++ * HELD QUIZ AND TEST RESULTS AND THE SKILL RECORD
++ * (the owner's Q482, 24 December 2026: they wait until release, then count).
++ *
++ * A question is HELD while its own section keeps results until the teacher
++ * releases them (activityPolicies.mjs, feedback 'teacherRelease': Quiz and
++ * Test) and its lesson is not released. It is the question's section, never
++ * the lesson's type: open Classwork beside a held Quiz is not held.
++ *
++ * With HELD_RESULTS_WAIT on (functions/shared/learningDesignSwitches.mjs), the
++ * evidence record of an answer to a held question is written, whole and under
++ * the same id, to
++ *   grades/{studentId}/heldEvidenceEvents/{eventKey}
++ * instead of evidenceEvents. Nothing that builds skills, goals or Path reads
++ * it. The student's teacher may read it; the student may not (firestore.rules).
++ *
++ * THE MOVE. countReleasedResults (gradingFunctions.js) runs when a lesson is
++ * released or a question stops being held for any other reason, and moves what
++ * waits for it to evidenceEvents. The record's creation there wakes the skill
++ * trigger, as an ordinary answer's does.
++ *   - Whether a record still waits is decided by the lesson as it is NOW, read
++ *     in the transaction that moves it, never by the event: a late delivery of
++ *     an old release moves nothing out of a lesson held again.
++ *   - The writers read the lesson in their own transactions, so an answer that
++ *     crosses with the release is either written to evidenceEvents, or is here
++ *     before the release commits and is found by the move that follows it.
++ *   - A record already in evidenceEvents is never replaced.
++ *   - Stopped part-way, the next delivery goes on with what still waits.
++ *
++ * The move works with the switch off too, so switching off strands nothing.
++ * Records written before the switch went on are not touched.
++ */
++const { runtimeQuestionsFromAssignment } = require("./assignmentRuntime");
++const { assignmentFeedbackWasReleased } = require("./activityFeedback");
++
++const EVIDENCE_EVENTS = "evidenceEvents";
++const HELD_EVIDENCE_EVENTS = "heldEvidenceEvents";
++// Records in one transaction: a read of the lesson, two reads and two writes each.
++const MOVED_AT_ONCE = 50;
++
++let policyModule = null;
++const loadPolicies = async () => {
++  if (!policyModule) policyModule = await import("../shared/activityPolicies.mjs");
++  return policyModule;
++};
++
++const waitsForRelease = ({ getEffectiveActivityPolicy }, question) => (
++  getEffectiveActivityPolicy(question?.activityRole).feedback === "teacherRelease"
++);
++// As attemptEvidenceEvent.mjs names a question.
++const questionIdAt = (question, index) => String(question?.questionId || question?.id || `question-${index + 1}`);
++
++/** Are this question's results held? `question` is a runtime question: it names its section's role. */
++async function questionIsHeld({ assignment, question }) {
++  return Boolean(question) && !assignmentFeedbackWasReleased(assignment) && waitsForRelease(await loadPolicies(), question);
++}
++
++/** The collection one ordinary answer's evidence record is written to. */
++async function evidenceCollectionFor({ assignment, question }) {
++  const { heldResultsWaitOn } = await import("../shared/learningDesignSwitches.mjs");
++  return heldResultsWaitOn() && await questionIsHeld({ assignment, question }) ? HELD_EVIDENCE_EVENTS : EVIDENCE_EVENTS;
++}
++
++/** Does this waiting record still wait? A question no longer in the lesson waits for the lesson's release. */
++function recordStillWaits(policies, assignment, questions, record) {
++  if (assignmentFeedbackWasReleased(assignment)) return false;
++  const index = Number(record?.source?.questionIndex);
++  const id = String(record?.questionSnapshot?.questionId || "");
++  const question = questionIdAt(questions[index], index) === id
++    ? questions[index]
++    : questions.find((entry, at) => questionIdAt(entry, at) === id) || questions[index];
++  return !question || waitsForRelease(policies, question);
++}
++
++/** Did this change to a lesson release it, or change which of its questions are held? */
++async function resultsMayHaveBeenReleased(before, after) {
++  if (assignmentFeedbackWasReleased(after)) return !assignmentFeedbackWasReleased(before);
++  if (assignmentFeedbackWasReleased(before)) return false;
++  const policies = await loadPolicies();
++  const heldIn = (assignment) => runtimeQuestionsFromAssignment(assignment)
++    .map((question, index) => (waitsForRelease(policies, question) ? `${index}:${questionIdAt(question, index)}` : null))
++    .filter(Boolean);
++  const heldAfter = new Set(heldIn(after));
++  return heldIn(before).some((entry) => !heldAfter.has(entry));
++}
++
++/**
++ * Records in the order they move: every student's first, then every student's
++ * second. One student's records all change one skill document, so they are not
++ * handed to its trigger all at once.
++ */
++function inTurns(refs) {
++  const byStudent = new Map();
++  refs.forEach((ref) => {
++    const studentId = ref.parent.parent.id;
++    if (!byStudent.has(studentId)) byStudent.set(studentId, []);
++    byStudent.get(studentId).push(ref);
++  });
++  const rows = [...byStudent.values()];
++  const longest = rows.reduce((most, row) => Math.max(most, row.length), 0);
++  return Array.from({ length: longest }, (_, turn) => rows.map((row) => row[turn]).filter(Boolean));
++}
++
++/**
++ * Move every record waiting for this lesson whose question is no longer held.
++ * Returns { found, counted }. `stamp` is the district stamp (districtStamp.js);
++ * `afterGroup` lets a test stop it part-way.
++ */
++async function countWaitingResults(db, assignmentId, { stamp, atOnce = MOVED_AT_ONCE, afterGroup = () => {} }) {
++  const policies = await loadPolicies();
++  // Every student's, whatever class they are in now (firestore.indexes.json holds the index).
++  const found = await db.collectionGroup(HELD_EVIDENCE_EVENTS).where("source.assignmentId", "==", assignmentId).select().get();
++  const assignmentRef = db.collection("assignments").doc(assignmentId);
++  let counted = 0;
++  for (const turn of inTurns(found.docs.map((entry) => entry.ref))) {
++    for (let start = 0; start < turn.length; start += atOnce) {
++      const group = turn.slice(start, start + atOnce);
++      // eslint-disable-next-line no-await-in-loop
++      counted += await db.runTransaction(async (transaction) => {
++        const targets = group.map((ref) => ref.parent.parent.collection(EVIDENCE_EVENTS).doc(ref.id));
++        const [assignmentSnapshot, ...snapshots] = await transaction.getAll(assignmentRef, ...group, ...targets);
++        if (!assignmentSnapshot.exists) return 0;
++        const assignment = assignmentSnapshot.data() || {};
++        const questions = runtimeQuestionsFromAssignment(assignment);
++        let moved = 0;
++        group.forEach((ref, index) => {
++          const held = snapshots[index];
++          if (!held.exists || recordStillWaits(policies, assignment, questions, held.data())) return;
++          if (!snapshots[group.length + index].exists) {
++            transaction.create(targets[index], stamp(targets[index], held.data()));
++            moved += 1;
++          }
++          transaction.delete(ref);
++        });
++        return moved;
++      });
++      afterGroup();
++    }
++  }
++  return { found: found.size, counted };
++}
++
++module.exports = { EVIDENCE_EVENTS, HELD_EVIDENCE_EVENTS, countWaitingResults, evidenceCollectionFor, questionIsHeld, resultsMayHaveBeenReleased };
+diff --git a/functions/shared/learningDesignSwitches.mjs b/functions/shared/learningDesignSwitches.mjs
+index e867d134c..1182dc06e 100644
+--- a/functions/shared/learningDesignSwitches.mjs
++++ b/functions/shared/learningDesignSwitches.mjs
+@@ -51,6 +51,20 @@ export const MOVING_EXPLANATIONS = false;
+  */
+ export const CLASSWORK_NOTES = false;
+ 
++/*
++ * HELD_RESULTS_WAIT: the evidence record of an answer to a Quiz or Test
++ * question whose results the teacher still holds waits for the release, then
++ * counts (functions/lib/heldResults.js; the owner's Q482, 2026-12-24). OFF as
++ * shipped. The server asks heldResultsWaitOn; the teacher's pages, which then
++ * read the waiting records too, ask globalThis.__HELD_RESULTS_WAIT__, which
++ * vite.config.js defines from it. Off, no answer waits and no page reads more
++ * than it did. Records already written are never moved by turning it on.
++ * tests/platform/heldResults.test.mjs and tests/integration/heldResults.test.mjs
++ * hold both states.
++ */
++export const HELD_RESULTS_WAIT = false;
++export const heldResultsWaitOn = () => (globalThis.__HELD_RESULTS_WAIT__ ?? HELD_RESULTS_WAIT) === true;
++
+ /** For server code and tests (never folded by a build): is the feature on? */
+ export const calculatorTechniquesOn = () => (globalThis.__CALCULATOR_TECHNIQUES__ ?? CALCULATOR_TECHNIQUES) === true;
+ 
+diff --git a/functions/shared/studentAccountMerge.mjs b/functions/shared/studentAccountMerge.mjs
+index 037a30bb5..bafab72cc 100644
+--- a/functions/shared/studentAccountMerge.mjs
++++ b/functions/shared/studentAccountMerge.mjs
+@@ -151,6 +151,8 @@ export const ASSIGNMENT_WORK_SUBCOLLECTIONS = Object.freeze([
+   workSubcollection('responseDetail', null),
+   // Immutable attempt evidence (attemptEvidenceEvent.mjs).
+   workSubcollection('evidenceEvents', 'source.assignmentId'),
++  // The same, for Quiz and Test answers waiting for their release (lib/heldResults.js).
++  workSubcollection('heldEvidenceEvents', 'source.assignmentId'),
+   // Exact submitted responses and grader snapshots (Response Inspector).
+   workSubcollection('responseInspectionEvidence', 'assignmentId'),
+   // The audit of each teacher grade correction.
+diff --git a/scripts/lib/districtDataMapNotes.mjs b/scripts/lib/districtDataMapNotes.mjs
+index 6bfe5a046..7b9fd20b1 100644
+--- a/scripts/lib/districtDataMapNotes.mjs
++++ b/scripts/lib/districtDataMapNotes.mjs
+@@ -551,6 +551,14 @@ export const COLLECTION_DATA_NOTES = Object.freeze({
+     readFrom: 'functions/testCycleFunctions.js, firestore.rules',
+     confirmed: true,
+   },
++  'grades/heldEvidenceEvents': {
++    holds: 'The same record as evidenceEvents for one Quiz or Test answer whose results the teacher has not released yet. The student cannot read it. It moves to evidenceEvents at the release.',
++    keyedBy: 'event key (hash of source ids)',
++    studentData: ['ids', 'work', 'grades'],
++    other: 'authorised teacher emails',
++    readFrom: 'functions/lib/heldResults.js, firestore.rules',
++    confirmed: true,
++  },
+   'grades/gradeOverrideAudits': {
+     holds: 'The audit record of one teacher correction to a student\'s grade or recovery, with the teacher\'s note.',
+     keyedBy: 'random id',
+diff --git a/scripts/lib/recordReaders.mjs b/scripts/lib/recordReaders.mjs
+index 4e5639f6f..9ea87dd3e 100644
+--- a/scripts/lib/recordReaders.mjs
++++ b/scripts/lib/recordReaders.mjs
+@@ -28,7 +28,7 @@ const LIST = 'authorizedTeacherEmails';
+  */
+ export const RECORDS_WITH_READERS = Object.freeze([
+   ...['supportProfileRevisions', 'supportEvidence', 'supportServiceLog', 'sisGradebookSnapshots', 'attendanceExtensionGrants',
+-    'evidenceEvents', 'scratchpads', 'assignmentOverrideEvents'].map((name) => ({ name, student: 'under the roster row' })),
++    'evidenceEvents', 'heldEvidenceEvents', 'scratchpads', 'assignmentOverrideEvents'].map((name) => ({ name, student: 'under the roster row' })),
+   ...['studentSupportEvents', 'studentSessionSummaries', 'parentContactLogs', 'studentAssignmentOverrides',
+     'classPointAccounts', 'classPointTransactions', 'classRewardRequests', 'rewardGrants', 'latePassUses'].map((name) => ({ name, student: 'in a field' })),
+   ...['studentMasteryProfiles', 'studentMasteryHistory', 'studentRetentionSchedules', 'studentCcmrPlans'].map((name) => ({ name, student: 'in its id' })),
+diff --git a/src/app/teacher/controls/gradebookNavigation.js b/src/app/teacher/controls/gradebookNavigation.js
+index 0c34e52d7..7436f8fa1 100644
+--- a/src/app/teacher/controls/gradebookNavigation.js
++++ b/src/app/teacher/controls/gradebookNavigation.js
+@@ -8,7 +8,7 @@ import { db } from '../../../firebase';
+ import { joinResponseDetail } from '../../../platform/grades/responseDetailStore.js';
+ import { normalizeStudentProfile } from '../../../studentSupport';
+ import { readClassGradeRecords } from '../../../platform/assignments/classGradeRead.js';
+-import { fetchStudentEvidenceEvents } from '../../../platform/history/evidencePersistence.js';
++import { fetchEvidenceEventsForTeacher } from '../../../platform/history/evidencePersistence.js';
+ import { studentsInClass } from '../../../../functions/shared/classModel.mjs';
+ 
+ export function createGradebookNavigation(
+@@ -102,7 +102,7 @@ export function createGradebookNavigation(
+     try {
+       // Settled, not all: one student with an unreadable history must not cost
+       // the teacher the answer for the other twenty-nine.
+-      const results = await Promise.allSettled(ids.map((id) => fetchStudentEvidenceEvents(id)));
++      const results = await Promise.allSettled(ids.map((id) => fetchEvidenceEventsForTeacher(id)));
+       setClassEvidenceByStudentId(Object.fromEntries(results.map((result, index) => [
+         ids[index],
+         result.status === 'fulfilled' ? result.value : [],
+diff --git a/src/components/student/MyMathPathApp.jsx b/src/components/student/MyMathPathApp.jsx
+index 3256447ee..1f4d50d2b 100644
+--- a/src/components/student/MyMathPathApp.jsx
++++ b/src/components/student/MyMathPathApp.jsx
+@@ -11,7 +11,7 @@ import { fetchStudentMasteryState } from '../../services/masteryStateService.js'
+ import { buildUnifiedMasteryProfiles } from '../../platform/mastery/unifiedMastery.js';
+ import { studentErrorSentence } from '../../platform/student/studentErrorWords.js';
+ import { fetchMyMathPathSkillProgress, fetchPathSessionRecap } from '../../services/pathSessionService.js';
+-import { fetchStudentEvidenceEvents } from '../../platform/history/evidencePersistence.js';
++import { fetchEvidenceEventsForTeacher, fetchStudentEvidenceEvents } from '../../platform/history/evidencePersistence.js';
+ import { toCanonicalKey, toDisplayCode } from '../../utils/teksUtils.js';
+ import { fetchSessionPathCoverage } from '../../platform/path/pathCoverageService.js';
+ import {
+@@ -131,6 +131,8 @@ export const MyMathPathExperience = ({
+   // screen reads it to show the skills a session moved once the trigger lands.
+   serverMasteryProfiles = null,
+   evidenceEvents = [],
++  // What Practice History lists; a teacher's view may hold more than the Path beside it reads.
++  historyEvents = evidenceEvents,
+   skillProgressByTEKS = {},
+   // The Teacher Path Simulator forces assessment evidence directly — "what
+   // does this student's SAT wheel look like at 45%?" — so it supplies the
+@@ -945,7 +947,7 @@ export const MyMathPathExperience = ({
+       {/* "See the solution" asks the student's own review callable, so it is
+           offered only on the student's own live Path (MP18): never in a
+           teacher's read-only view or the simulator. */}
+-      {activeTab === 'history' && <StudentPracticeHistory evidenceEvents={evidenceEvents} availableTeks={availableTeks} loading={loading} error={historyError} eventLimit={PRACTICE_HISTORY_EVENT_LIMIT} loadSessionRecap={readOnly || sessionProvider ? null : fetchPathSessionRecap} />}
++      {activeTab === 'history' && <StudentPracticeHistory evidenceEvents={historyEvents} availableTeks={availableTeks} loading={loading} error={historyError} eventLimit={PRACTICE_HISTORY_EVENT_LIMIT} loadSessionRecap={readOnly || sessionProvider ? null : fetchPathSessionRecap} />}
+       </ScreenBody>
+       {/* Keyed per launch: "Start session N of M" from the end screen opens a
+           fresh container instead of carrying the last review into it. */}
+@@ -976,6 +978,7 @@ export const MyMathPathApp = (props) => {
+   const readOnly = Boolean(props.readOnly);
+   const [masteryData, setMasteryData] = useState({ masteryProfilesByTEKS: {}, retentionSchedulesByTEKS: {} });
+   const [evidenceEvents, setEvidenceEvents] = useState([]);
++  const [teacherHistoryEvents, setTeacherHistoryEvents] = useState(null);
+   const [skillProgressByTEKS, setSkillProgressByTEKS] = useState({});
+   const [loading, setLoading] = useState(true);
+   // The student whose Path has loaded: only their first load says "Loading …".
+@@ -989,7 +992,10 @@ export const MyMathPathApp = (props) => {
+     const [masteryResult, historyResult, passProgressResult] = await Promise.allSettled([
+       fetchStudentMasteryState(studentId, { assignments }),
+       // The same limit Practice History states ("your 300 most recent answers").
+-      fetchStudentEvidenceEvents(studentId, { maxEvents: PRACTICE_HISTORY_EVENT_LIMIT }),
++      // A teacher's view also has the Quiz and Test answers that wait for their release (HELD_RESULTS_WAIT).
++      globalThis.__HELD_RESULTS_WAIT__ && readOnly
++        ? fetchEvidenceEventsForTeacher(studentId, { maxEvents: PRACTICE_HISTORY_EVENT_LIMIT })
++        : fetchStudentEvidenceEvents(studentId, { maxEvents: PRACTICE_HISTORY_EVENT_LIMIT }),
+       // The caller's own pass progress: a teacher's view has none to ask for
+       // (the callable refuses a teacher), and shows no pass badges, as before.
+       readOnly ? null : fetchMyMathPathSkillProgress(),
+@@ -1000,7 +1006,12 @@ export const MyMathPathApp = (props) => {
+       console.error('Could not load the mastery state:', masteryResult.reason);
+       setError(studentErrorSentence(masteryResult.reason, 'Mastery data is unavailable.'));
+     }
+-    if (historyResult.status === 'fulfilled') { setEvidenceEvents(historyResult.value); setHistoryError(null); }
++    if (historyResult.status === 'fulfilled') {
++      // The waiting ones are for Practice History alone: the Path here is the student's own, which they have not reached.
++      setEvidenceEvents(globalThis.__HELD_RESULTS_WAIT__ ? historyResult.value.filter((event) => !event.waitsForRelease) : historyResult.value);
++      if (globalThis.__HELD_RESULTS_WAIT__) setTeacherHistoryEvents(readOnly ? historyResult.value : null);
++      setHistoryError(null);
++    }
+     else {
+       console.error('Could not load the practice history:', historyResult.reason);
+       setHistoryError(studentErrorSentence(historyResult.reason, 'Practice history is temporarily unavailable.'));
+@@ -1129,6 +1140,7 @@ export const MyMathPathApp = (props) => {
+       {...props}
+       masteryData={liveMasteryData}
+       evidenceEvents={evidenceEvents}
++      historyEvents={globalThis.__HELD_RESULTS_WAIT__ && teacherHistoryEvents ? teacherHistoryEvents : evidenceEvents}
+       skillProgressByTEKS={skillProgressByTEKS}
+       loading={loading}
+       firstLoad={loadedStudentId !== studentId}
+diff --git a/src/components/teacher/StudentsRoster.jsx b/src/components/teacher/StudentsRoster.jsx
+index 3667c4d96..82bf7eaa5 100644
+--- a/src/components/teacher/StudentsRoster.jsx
++++ b/src/components/teacher/StudentsRoster.jsx
+@@ -10,7 +10,7 @@ import StudentPerformanceBadge from '../common/StudentPerformanceBadge.jsx';
+ import StudentNameLink from '../common/StudentNameLink.jsx';
+ import StudentLearningProfileView from './StudentLearningProfileView.jsx';
+ import AdaptationReport from './AdaptationReport.jsx';
+-import { fetchStudentEvidenceEvents } from '../../platform/history/evidencePersistence.js';
++import { fetchEvidenceEventsForTeacher } from '../../platform/history/evidencePersistence.js';
+ import { buildWeeklyPathPlan } from '../../platform/path/weeklyPathPlan.js';
+ import { compareStudentsByName, formatStudentName, studentSearchText } from '../../platform/studentName';
+ import MyMathPathApp from '../student/MyMathPathApp.jsx';
+@@ -149,7 +149,7 @@ export default function StudentsRoster({
+     if (detailEvidence.studentId === selectedId && !detailEvidence.error) return undefined;
+     let cancelled = false;
+     setDetailEvidence({ studentId: selectedId, events: [], loading: true, error: null });
+-    fetchStudentEvidenceEvents(selectedId)
++    fetchEvidenceEventsForTeacher(selectedId)
+       .then((events) => {
+         if (!cancelled) setDetailEvidence({ studentId: selectedId, events, loading: false, error: null });
+       })
+diff --git a/src/platform/history/evidencePersistence.js b/src/platform/history/evidencePersistence.js
+index 37a75f192..6c42222a5 100644
+--- a/src/platform/history/evidencePersistence.js
++++ b/src/platform/history/evidencePersistence.js
+@@ -1,15 +1,17 @@
+ import { collection, getDocs, limit, orderBy, query } from 'firebase/firestore';
+ import { db } from '../../firebase.js';
++import { teacherHistory } from './teacherHistory.js';
+ 
+ // Evidence events are written only by the Admin SDK (see firestore.rules,
+ // grades/{studentId}/evidenceEvents). This module only reads them.
+ 
+-export const fetchStudentEvidenceEvents = async (studentId, { maxEvents = 300 } = {}) => {
+-  if (!studentId) return [];
++const boundedMax = (maxEvents) => Math.max(1, Math.min(1000, Number(maxEvents) || 300));
++
++const newestEventsIn = async (name, studentId, maxEvents) => {
+   const eventQuery = query(
+-    collection(db, 'grades', String(studentId), 'evidenceEvents'),
++    collection(db, 'grades', String(studentId), name),
+     orderBy('occurredAt', 'desc'),
+-    limit(Math.max(1, Math.min(1000, Number(maxEvents) || 300))),
++    limit(boundedMax(maxEvents)),
+   );
+   const snapshot = await getDocs(eventQuery);
+   return snapshot.docs.map((eventDoc) => ({
+@@ -17,3 +19,23 @@ export const fetchStudentEvidenceEvents = async (studentId, { maxEvents = 300 }
+     eventKey: eventDoc.data()?.eventKey || eventDoc.id,
+   }));
+ };
++
++export const fetchStudentEvidenceEvents = async (studentId, { maxEvents = 300 } = {}) => {
++  if (!studentId) return [];
++  return newestEventsIn('evidenceEvents', studentId, maxEvents);
++};
++
++/**
++ * The same history for the student's TEACHER, with the Quiz and Test answers
++ * that still wait for the release (functions/lib/heldResults.js). The rules
++ * refuse those to the student, so a student's page never asks here. The waiting
++ * ones are read first: one released meanwhile is found in both places and
++ * shown once, never missed (teacherHistory.js).
++ */
++export const fetchEvidenceEventsForTeacher = async (studentId, { maxEvents = 300 } = {}) => {
++  if (!globalThis.__HELD_RESULTS_WAIT__) return fetchStudentEvidenceEvents(studentId, { maxEvents });
++  if (!studentId) return [];
++  const waiting = await newestEventsIn('heldEvidenceEvents', studentId, maxEvents);
++  const counted = await fetchStudentEvidenceEvents(studentId, { maxEvents });
++  return teacherHistory({ waiting, counted, maxEvents: boundedMax(maxEvents) });
++};
+diff --git a/src/platform/history/teacherHistory.js b/src/platform/history/teacherHistory.js
+new file mode 100644
+index 000000000..a5f0809b2
+--- /dev/null
++++ b/src/platform/history/teacherHistory.js
+@@ -0,0 +1,13 @@
++/**
++ * One student's answer history as their TEACHER sees it: the records that count
++ * and the Quiz and Test ones that still wait for the release
++ * (functions/lib/heldResults.js), newest first. A waiting one says
++ * `waitsForRelease`. One in both lists was released while they were being read:
++ * it counts, and is listed once.
++ */
++export const teacherHistory = ({ waiting = [], counted = [], maxEvents }) => [...new Map([
++  ...waiting.map((event) => ({ ...event, waitsForRelease: true })),
++  ...counted,
++].map((event) => [event.eventKey, event])).values()]
++  .sort((a, b) => (Number(b.occurredAt) || 0) - (Number(a.occurredAt) || 0))
++  .slice(0, maxEvents);
+diff --git a/tests/integration/accessMoves.test.mjs b/tests/integration/accessMoves.test.mjs
+index fade060d0..02d398cde 100644
+--- a/tests/integration/accessMoves.test.mjs
++++ b/tests/integration/accessMoves.test.mjs
+@@ -38,7 +38,7 @@ const classFields = (classId, teacher) => ({ name: classId, course: 'algebra1',
+ /** Every record a teacher reads by its list, as teacher A's class left it. */
+ const recordsOf = (studentId) => {
+   const context = { studentId, classId: CLASS_A, originClassId: CLASS_A, originTeacherEmail: A, authorizedTeacherEmails: [A] };
+-  const child = ['supportProfileRevisions', 'supportEvidence', 'supportServiceLog', 'sisGradebookSnapshots', 'attendanceExtensionGrants', 'evidenceEvents', 'scratchpads', 'assignmentOverrideEvents'];
++  const child = ['supportProfileRevisions', 'supportEvidence', 'supportServiceLog', 'sisGradebookSnapshots', 'attendanceExtensionGrants', 'evidenceEvents', 'heldEvidenceEvents', 'scratchpads', 'assignmentOverrideEvents'];
+   const byField = ['studentSupportEvents', 'studentSessionSummaries', 'parentContactLogs', 'studentAssignmentOverrides', 'classPointAccounts', 'classPointTransactions', 'classRewardRequests', 'rewardGrants', 'latePassUses'];
+   const direct = ['studentMasteryProfiles', 'studentRetentionSchedules', 'studentMasteryHistory', 'studentCcmrPlans'];
+   return Object.fromEntries([
+diff --git a/tests/integration/districtBackfill/districtBackfill.test.mjs b/tests/integration/districtBackfill/districtBackfill.test.mjs
+index 42ae100dc..de08f6268 100644
+--- a/tests/integration/districtBackfill/districtBackfill.test.mjs
++++ b/tests/integration/districtBackfill/districtBackfill.test.mjs
+@@ -162,7 +162,7 @@ const backend = {
+ Module._load = loadModule;
+ const TRIGGERS = Object.freeze({
+   grades: ['syncGradeToClassroom', 'syncSectionGradeToClassroom'],
+-  assignments: ['absorbSharedStudentControls', 'queueReleasedAssessmentGrades', 'expediteCheckpointsOnSectionClose', 'shadowAssignmentKeys'],
++  assignments: ['absorbSharedStudentControls', 'queueReleasedAssessmentGrades', 'expediteCheckpointsOnSectionClose', 'countReleasedResults', 'shadowAssignmentKeys'],
+ });
+ /** Run a shipped trigger on one write, and say what it touched. */
+ const wake = async (name, before, after, params) => {
+@@ -293,6 +293,7 @@ test('control: on these same records, the change each trigger exists for does re
+     absorbSharedStudentControls: [a, { ...a, studentOverrides: { [GRADE_IDS[0]]: { lateDueAt: '2026-12-20' } } }, assignment.ref.path],
+     queueReleasedAssessmentGrades: [{ ...a, feedbackReleased: false, feedbackReleasedAt: null }, a, assignment.ref.path],
+     expediteCheckpointsOnSectionClose: [a, { ...a, warmup: { closedByClassId: { [`${DISTRICT}-class-1`]: { closedAt: '2026-12-09T14:00:00.000Z' } } } }, assignment.ref.path],
++    countReleasedResults: [{ ...a, feedbackReleased: false, feedbackReleasedAt: null }, a, assignment.ref.path],
+   };
+   for (const [name, [beforeData, afterData, documentPath]] of Object.entries(changed)) {
+     // eslint-disable-next-line no-await-in-loop
+diff --git a/tests/integration/districtBackfillUndo/districtBackfillUndo.test.mjs b/tests/integration/districtBackfillUndo/districtBackfillUndo.test.mjs
+index 68c98d752..bf7badd5f 100644
+--- a/tests/integration/districtBackfillUndo/districtBackfillUndo.test.mjs
++++ b/tests/integration/districtBackfillUndo/districtBackfillUndo.test.mjs
+@@ -168,7 +168,7 @@ const backend = {
+ Module._load = loadModule;
+ const TRIGGERS = Object.freeze({
+   grades: ['syncGradeToClassroom', 'syncSectionGradeToClassroom'],
+-  assignments: ['absorbSharedStudentControls', 'queueReleasedAssessmentGrades', 'expediteCheckpointsOnSectionClose', 'shadowAssignmentKeys'],
++  assignments: ['absorbSharedStudentControls', 'queueReleasedAssessmentGrades', 'expediteCheckpointsOnSectionClose', 'countReleasedResults', 'shadowAssignmentKeys'],
+ });
+ /** Run a shipped trigger on one write, and say what it touched. */
+ const wake = async (name, before, after, params) => {
+@@ -323,6 +323,7 @@ test('control: on these same records, the change each trigger exists for does re
+     absorbSharedStudentControls: [a, { ...a, studentOverrides: { [GRADE_IDS[0]]: { lateDueAt: '2026-12-20' } } }, assignment.ref.path],
+     queueReleasedAssessmentGrades: [{ ...a, feedbackReleased: false, feedbackReleasedAt: null }, a, assignment.ref.path],
+     expediteCheckpointsOnSectionClose: [a, { ...a, warmup: { closedByClassId: { [`${DISTRICT}-class-1`]: { closedAt: '2026-12-09T14:00:00.000Z' } } } }, assignment.ref.path],
++    countReleasedResults: [{ ...a, feedbackReleased: false, feedbackReleasedAt: null }, a, assignment.ref.path],
+   };
+   for (const [name, [beforeData, afterData, documentPath]] of Object.entries(changed)) {
+     const result = await wake(name, plainSnapshot(beforeData), plainSnapshot(afterData), paramsOf(documentPath));
+diff --git a/tests/integration/heldResults.test.mjs b/tests/integration/heldResults.test.mjs
+new file mode 100644
+index 000000000..268fc52d8
+--- /dev/null
++++ b/tests/integration/heldResults.test.mjs
+@@ -0,0 +1,373 @@
++/*
++ * HELD QUIZ AND TEST RESULTS AND THE SKILL RECORD (functions/lib/heldResults.js;
++ * the owner's Q482, 24 December 2026), AGAINST REAL FIRESTORE.
++ *
++ * With HELD_RESULTS_WAIT on, an answer to a question whose results the teacher
++ * still holds has its evidence record kept in grades/{id}/heldEvidenceEvents.
++ * It moves to evidenceEvents, once, when the question is no longer held.
++ *
++ * This drives the REAL ingestStudentSubmissions and checkpoint sweep, the REAL
++ * release trigger, and hands each record that reaches evidenceEvents to the
++ * REAL skill trigger. Run through npm run test:challenge-finish. Synthetic
++ * identities only.
++ */
++import test, { after, afterEach, before } from 'node:test';
++import assert from 'node:assert/strict';
++import { createRequire } from 'node:module';
++import path from 'node:path';
++
++const { db, fns, repo, studentRequest, teacherRequest } = await import('./canonicalPersistenceHarness.mjs');
++const { buildSubmissionEnvelope } = await import('../../functions/shared/submissionEnvelope.mjs');
++const { emptyQuestionRecord } = await import('../../functions/shared/attemptPolicy.mjs');
++const goals = await import('../../functions/shared/studentGoals.mjs');
++const { weekKeyFor } = await import('../../functions/shared/weeklyPathGrade.mjs');
++const require = createRequire(import.meta.url);
++const { goalsFor } = require(path.join(repo, 'functions/lib/studentGoalStore.js'));
++const heldResults = require(path.join(repo, 'functions/lib/heldResults.js'));
++
++const PREFIX = 'heldresults';
++const CLASS = `${PREFIX}-class`;
++const TEACHER = 'held.results.teacher@example.test';
++const SKILL = 'A.5A';
++const DAY = 86_400_000;
++const students = new Set();
++const lessons = new Set();
++const switchOn = () => { globalThis.__HELD_RESULTS_WAIT__ = true; };
++const switchOff = () => { delete globalThis.__HELD_RESULTS_WAIT__; };
++
++const question = (lesson, index, role) => ({
++  questionId: `${lesson}-q${index}`, id: `${lesson}-q${index}`, type: 'literal', activityRole: role,
++  prompt: `Question ${index}.`, solveFor: 'y', acceptedAnswers: ['9'], teks: [SKILL],
++});
++/** A lesson: `roles` names each question's section, in order. */
++const lessonOf = (id, roles, fields = {}) => ({
++  title: `Held results ${id}`, assignedClassIds: [CLASS], schemaVersion: 5,
++  releaseAt: new Date(Date.now() - DAY).toISOString(), dueAt: new Date(Date.now() + DAY).toISOString(),
++  sections: roles.map((role, index) => ({ id: `${id}-s${index}`, role, title: role, questions: [question(id, index, role)] })),
++  sectionAccess: Object.fromEntries(roles.map((role) => [role, { defaultState: 'open', overridesByClassId: {} }])),
++  feedbackReleased: false, feedbackReleasedAt: null, ...fields,
++});
++const makeLesson = async (name, roles, fields) => {
++  const id = `${PREFIX}-${name}`;
++  lessons.add(id);
++  await db.collection('assignments').doc(id).set(lessonOf(id, roles, fields));
++  return id;
++};
++const makeStudent = async (name) => {
++  const id = `${PREFIX}-${name}`;
++  students.add(id);
++  await db.collection('grades').doc(id).set({ classId: CLASS, classPeriod: 'Period 1', assignedTeacherEmail: TEACHER, status: 'active', gradesByAssignment: {} });
++  return id;
++};
++
++const answer = async (studentId, assignmentId, questionIndex, role, value = '9') => {
++  const envelope = buildSubmissionEnvelope({
++    actionId: `${studentId}-${assignmentId}-${questionIndex}`, studentId, assignmentId, questionIndex,
++    questionId: `${assignmentId}-q${questionIndex}`, variantIndex: 0, activityRole: role, capturedAt: Date.now(),
++    kind: 'ordinarySubmission', previousTotalAttempts: 0, record: { ...emptyQuestionRecord(), totalAttempts: 1, attemptCount: 1 },
++    response: { kind: 'opaque', type: 'literal', value, fields: [] },
++  });
++  const { receipts } = await fns.ingestStudentSubmissions.run(studentRequest(studentId, { submissions: [envelope] }));
++  assert.equal(receipts[0].disposition, 'accepted', receipts[0].reason);
++};
++const under = async (studentId, name) => (await db.collection('grades').doc(studentId).collection(name).get()).docs
++  .map((entry) => ({ id: entry.id, data: entry.data() }));
++const counted = (studentId) => under(studentId, 'evidenceEvents');
++const waiting = (studentId) => under(studentId, 'heldEvidenceEvents');
++const sizes = async (studentId) => [(await counted(studentId)).length, (await waiting(studentId)).length];
++
++/** Change a lesson as a teacher's page does, and deliver the change to the release trigger `deliveries` times. */
++const change = async (assignmentId, fields, { deliveries = 1 } = {}) => {
++  const ref = db.collection('assignments').doc(assignmentId);
++  const was = await ref.get();
++  await ref.update(fields);
++  const event = { params: { assignmentId }, data: { before: was, after: await ref.get() } };
++  for (let index = 0; index < deliveries; index += 1) {
++    // eslint-disable-next-line no-await-in-loop
++    await fns.countReleasedResults.run(event);
++  }
++  return event;
++};
++const RELEASED = () => ({ feedbackReleased: true, feedbackReleasedAt: new Date().toISOString() });
++const HELD_AGAIN = { feedbackReleased: false, feedbackReleasedAt: null };
++
++/** Every record in evidenceEvents, given to the real skill trigger as Firestore stored it. */
++const applyAll = async (studentId) => {
++  const found = await db.collection('grades').doc(studentId).collection('evidenceEvents').get();
++  for (const entry of found.docs) {
++    // eslint-disable-next-line no-await-in-loop
++    await fns.updateMyMathPathMasteryFromEvidence.run({ params: { studentId, eventId: entry.id }, data: entry });
++  }
++};
++const skill = async (studentId) => (await db.collection('studentMasteryProfiles').doc(studentId).get()).data()?.profiles?.[SKILL] || null;
++
++before(async () => {
++  await db.collection('classes').doc(CLASS).set({ name: 'Synthetic', course: 'algebra1', courseLevel: 'standard', period: 'Period 1', teacherOfRecord: TEACHER, status: 'active' });
++});
++afterEach(switchOff);
++after(async () => {
++  for (const studentId of students) {
++    // eslint-disable-next-line no-await-in-loop
++    await db.recursiveDelete(db.collection('grades').doc(studentId));
++    // eslint-disable-next-line no-await-in-loop
++    await Promise.all(['studentMasteryProfiles', 'studentMasteryHistory'].map((name) => db.collection(name).doc(studentId).delete()));
++    for (const name of ['masteryEvidenceApplications', 'studentSubmissionReceipts', 'studentResponseCheckpoints', goals.STUDENT_GOALS_COLLECTION]) {
++      // eslint-disable-next-line no-await-in-loop
++      const found = await db.collection(name).where('studentId', '==', studentId).get();
++      // eslint-disable-next-line no-await-in-loop
++      await Promise.all(found.docs.map((entry) => entry.ref.delete()));
++    }
++  }
++  await Promise.all([...lessons].map((id) => db.collection('assignments').doc(id).delete()));
++  await db.collection('classes').doc(CLASS).delete();
++});
++
++test('switch off, as shipped: a Quiz answer is recorded where it always was, and a release moves nothing', async () => {
++  const studentId = await makeStudent('off');
++  const lesson = await makeLesson('off', ['quiz']);
++  await answer(studentId, lesson, 0, 'quiz');
++  assert.deepEqual(await sizes(studentId), [1, 0]);
++  const [was] = await counted(studentId);
++  await change(lesson, RELEASED());
++  assert.deepEqual(await counted(studentId), [was]);
++});
++
++for (const role of ['quiz', 'test']) {
++  test(`a held ${role} answer waits; open Classwork in the same lesson counts at once; the grade is recorded either way`, async () => {
++    switchOn();
++    const studentId = await makeStudent(`mixed-${role}`);
++    // The lesson's own type says quiz or test: the question's own section decides.
++    const lesson = await makeLesson(`mixed-${role}`, [role, 'classwork'], { activityRole: role, assignmentType: role });
++    await answer(studentId, lesson, 0, role, '5');
++    assert.deepEqual(await sizes(studentId), [0, 1]);
++    assert.equal(await skill(studentId), null, 'nothing reached the skill record');
++    await answer(studentId, lesson, 1, 'classwork');
++    assert.deepEqual(await sizes(studentId), [1, 1]);
++    assert.equal((await counted(studentId))[0].data.source.activityRole, 'classwork');
++    const grade = (await db.collection('grades').doc(studentId).get()).data();
++    assert.deepEqual(Object.keys(grade.gradesByAssignment[lesson]).sort(), ['0', '1']);
++  });
++}
++
++test('release: each waiting record moves once, unchanged, and counts once, however often the release is delivered', async () => {
++  switchOn();
++  const studentId = await makeStudent('release');
++  const other = await makeStudent('release-other');
++  const lesson = await makeLesson('release', ['quiz', 'quiz']);
++  const elsewhere = await makeLesson('release-elsewhere', ['quiz']);
++  await answer(studentId, lesson, 0, 'quiz');
++  await answer(studentId, lesson, 1, 'quiz', '5');
++  await answer(studentId, elsewhere, 0, 'quiz');
++  await answer(other, lesson, 0, 'quiz');
++  const held = (await waiting(studentId)).filter(({ data }) => data.source.assignmentId === lesson);
++  assert.equal(held.length, 2);
++  const event = await change(lesson, RELEASED(), { deliveries: 2 });
++  assert.deepEqual(await counted(studentId), held, 'the same ids, the same fields, the time the student answered');
++  assert.deepEqual((await waiting(studentId)).map(({ data }) => data.source.assignmentId), [elsewhere], 'another held lesson still waits');
++  assert.deepEqual(await sizes(other), [1, 0]);
++  await applyAll(studentId);
++  const once = await skill(studentId);
++  assert.equal(once.accumulator.eligibleEvents, 2);
++  await fns.countReleasedResults.run(event);
++  await applyAll(studentId);
++  assert.deepEqual(await skill(studentId), once);
++});
++
++test('either release mark is a release', async () => {
++  switchOn();
++  for (const [name, mark] of [['flag', { feedbackReleased: true }], ['time', { feedbackReleasedAt: new Date().toISOString() }]]) {
++    // eslint-disable-next-line no-await-in-loop
++    const studentId = await makeStudent(`mark-${name}`);
++    // eslint-disable-next-line no-await-in-loop
++    const lesson = await makeLesson(`mark-${name}`, ['quiz', 'quiz']);
++    // eslint-disable-next-line no-await-in-loop
++    await answer(studentId, lesson, 0, 'quiz');
++    // eslint-disable-next-line no-await-in-loop
++    await change(lesson, mark);
++    // eslint-disable-next-line no-await-in-loop
++    await answer(studentId, lesson, 1, 'quiz');
++    // eslint-disable-next-line no-await-in-loop
++    assert.deepEqual(await sizes(studentId), [2, 0], name);
++  }
++});
++
++test('never released: it never counts, and an unrelated change to the lesson moves nothing', async () => {
++  switchOn();
++  const studentId = await makeStudent('never');
++  const lesson = await makeLesson('never', ['test', 'classwork']);
++  await answer(studentId, lesson, 0, 'test');
++  await change(lesson, { title: 'A new title', dueAt: new Date(Date.now() + 2 * DAY).toISOString() });
++  await change(lesson, { sectionAccess: { test: { defaultState: 'closed', overridesByClassId: {} } } });
++  assert.deepEqual(await sizes(studentId), [0, 1]);
++});
++
++test('answers that cross with the release: every one ends in evidenceEvents, once', async () => {
++  switchOn();
++  const lesson = await makeLesson('crossing', ['quiz']);
++  const crossing = await Promise.all(Array.from({ length: 12 }, (_, index) => makeStudent(`crossing-${index}`)));
++  const [event] = await Promise.all([
++    new Promise((resolve) => { setTimeout(resolve, 60); }).then(() => change(lesson, RELEASED(), { deliveries: 0 })),
++    ...crossing.map((studentId, index) => new Promise((resolve) => { setTimeout(resolve, index * 12); }).then(() => answer(studentId, lesson, 0, 'quiz'))),
++  ]);
++  // The delivery comes after the release commits; every answer that saw "held" committed before it.
++  await fns.countReleasedResults.run(event);
++  for (const studentId of crossing) {
++    // eslint-disable-next-line no-await-in-loop
++    assert.deepEqual(await sizes(studentId), [1, 0], studentId);
++  }
++});
++
++test('released, held again, released again: counted answers stay counted, new ones wait, then count', async () => {
++  switchOn();
++  const studentId = await makeStudent('again');
++  const lesson = await makeLesson('again', ['quiz', 'quiz']);
++  await answer(studentId, lesson, 0, 'quiz');
++  const release = await change(lesson, RELEASED());
++  await change(lesson, HELD_AGAIN);
++  assert.deepEqual(await sizes(studentId), [1, 0]);
++  await answer(studentId, lesson, 1, 'quiz');
++  assert.deepEqual(await sizes(studentId), [1, 1]);
++  // The first release delivered again, late: the lesson is held NOW, so the new answer still waits.
++  await fns.countReleasedResults.run(release);
++  assert.deepEqual(await sizes(studentId), [1, 1]);
++  await change(lesson, RELEASED());
++  assert.deepEqual(await sizes(studentId), [2, 0]);
++});
++
++test('a Quiz section turned into Classwork is no longer held: its answers count, and the other Quiz still waits', async () => {
++  switchOn();
++  const studentId = await makeStudent('section');
++  const lesson = await makeLesson('section', ['quiz', 'quiz']);
++  await answer(studentId, lesson, 0, 'quiz');
++  await answer(studentId, lesson, 1, 'quiz');
++  const { sections } = lessonOf(lesson, ['classwork', 'quiz']);
++  await change(lesson, { sections });
++  assert.deepEqual((await counted(studentId)).map(({ data }) => data.source.questionIndex), [0]);
++  assert.deepEqual((await waiting(studentId)).map(({ data }) => data.source.questionIndex), [1]);
++});
++
++test('a question found by its own id when questions have moved', async () => {
++  switchOn();
++  const studentId = await makeStudent('moved');
++  const lesson = await makeLesson('moved', ['quiz', 'classwork']);
++  await answer(studentId, lesson, 0, 'quiz');
++  const { sections } = lessonOf(lesson, ['quiz', 'classwork']);
++  await change(lesson, { sections: [sections[1], sections[0]] });
++  assert.deepEqual(await sizes(studentId), [0, 1], 'still a Quiz question, now second');
++});
++
++test('a release stopped part-way is finished by its next delivery, and nothing counts twice', async () => {
++  switchOn();
++  const lesson = await makeLesson('stopped', ['quiz', 'quiz', 'quiz']);
++  const both = [await makeStudent('stopped-a'), await makeStudent('stopped-b')];
++  for (const studentId of both) for (const index of [0, 1, 2]) {
++    // eslint-disable-next-line no-await-in-loop
++    await answer(studentId, lesson, index, 'quiz');
++  }
++  await change(lesson, RELEASED(), { deliveries: 0 });
++  const stamp = (ref, data) => data;
++  let groups = 0;
++  await assert.rejects(heldResults.countWaitingResults(db, lesson, {
++    stamp, atOnce: 1, afterGroup: () => { groups += 1; if (groups === 2) throw new Error('stopped'); },
++  }), /stopped/);
++  const partly = await Promise.all(both.map(sizes));
++  // One record per student before any student's second: the skill trigger is not given a student's whole Quiz at once.
++  assert.deepEqual(partly, [[1, 2], [1, 2]]);
++  assert.deepEqual(await heldResults.countWaitingResults(db, lesson, { stamp, atOnce: 1 }), { found: 4, counted: 4 });
++  assert.deepEqual(await Promise.all(both.map(sizes)), [[3, 0], [3, 0]]);
++});
++
++test('an answer already counted under the same id is never replaced; its waiting copy is only removed', async () => {
++  switchOn();
++  const studentId = await makeStudent('present');
++  const lesson = await makeLesson('present', ['quiz']);
++  await answer(studentId, lesson, 0, 'quiz');
++  const [held] = await waiting(studentId);
++  const already = { ...held.data, performance: { ...held.data.performance, score: 0.25 } };
++  await db.collection('grades').doc(studentId).collection('evidenceEvents').doc(held.id).set(already);
++  await change(lesson, RELEASED());
++  assert.deepEqual(await counted(studentId), [{ id: held.id, data: already }]);
++  assert.deepEqual(await waiting(studentId), []);
++});
++
++test('switched off again with answers waiting: new answers count at once, and a release still counts what waited', async () => {
++  switchOn();
++  const studentId = await makeStudent('rollback');
++  const lesson = await makeLesson('rollback', ['quiz', 'quiz']);
++  await answer(studentId, lesson, 0, 'quiz');
++  switchOff();
++  await answer(studentId, lesson, 1, 'quiz');
++  assert.deepEqual(await sizes(studentId), [1, 1]);
++  await change(lesson, RELEASED());
++  assert.deepEqual(await sizes(studentId), [2, 0]);
++});
++
++test('before the index exists: off, a release is not retried for ever; on, it is retried until it can look', async () => {
++  const lesson = await makeLesson('index', ['quiz']);
++  const event = await change(lesson, RELEASED(), { deliveries: 0 });
++  const query = Object.assign(new Error('The query requires an index.'), { code: 9 });
++  const refuse = (error) => ({ where: () => ({ select: () => ({ get: async () => { throw error; } }) }) });
++  db.collectionGroup = () => refuse(query);
++  try {
++    await fns.countReleasedResults.run(event);
++    switchOn();
++    await assert.rejects(fns.countReleasedResults.run(event), /requires an index/);
++    switchOff();
++    db.collectionGroup = () => refuse(Object.assign(new Error('unavailable'), { code: 14 }));
++    await assert.rejects(fns.countReleasedResults.run(event), /unavailable/);
++  } finally {
++    delete db.collectionGroup;
++  }
++});
++
++test('an answer the server hands in at the deadline waits too', async () => {
++  switchOn();
++  const studentId = await makeStudent('deadline');
++  const lesson = await makeLesson('deadline', ['quiz'], { dueAt: new Date(Date.now() - 60_000).toISOString() });
++  const documentId = `${studentId}-checkpoint`;
++  await db.collection('studentResponseCheckpoints').doc(documentId).set({
++    schemaVersion: 2, documentId, studentId, assignmentId: lesson, classId: CLASS, questionIndex: 0, questionId: `${lesson}-q0`,
++    variantIndex: 0, activityRole: 'quiz', revision: 1, response: { kind: 'scalar', type: 'literal', value: '9', fields: [] },
++    isComplete: true, previousTotalAttempts: 0, candidateFinalizeAt: new Date(Date.now() - 60_000),
++    serverAcknowledgedAt: new Date(Date.now() - 120_000), status: 'active', secure: false,
++  });
++  await fns.sweepStudentResponseCheckpoints.run(teacherRequest({ assignmentId: lesson, classId: CLASS }, TEACHER));
++  const checkpoint = (await db.collection('studentResponseCheckpoints').doc(documentId).get()).data();
++  assert.equal(checkpoint.status, 'auto-submitted', checkpoint.reason);
++  assert.deepEqual(await sizes(studentId), [0, 1]);
++  await change(lesson, RELEASED());
++  assert.deepEqual(await sizes(studentId), [1, 0]);
++});
++
++test('the case review shows the teacher a held answer before the release and the same one after it', async () => {
++  switchOn();
++  const studentId = await makeStudent('review');
++  const lesson = await makeLesson('review', ['quiz', 'classwork']);
++  await answer(studentId, lesson, 0, 'quiz', '5');
++  await answer(studentId, lesson, 1, 'classwork');
++  const load = async () => (await fns.loadStudentCaseEvidence.run(teacherRequest({
++    studentId, assignmentIds: [lesson], fromMs: Date.now() - DAY, toMs: Date.now() + DAY,
++  }, TEACHER))).attemptEvents.sort((a, b) => a.source.questionIndex - b.source.questionIndex);
++  const beforeRelease = await load();
++  assert.deepEqual(beforeRelease.map((entry) => [entry.source.activityRole, entry.performance.isCorrect]), [['quiz', false], ['classwork', true]]);
++  await change(lesson, RELEASED());
++  assert.deepEqual(await load(), beforeRelease);
++});
++
++test('a goal already finished is not reopened by a later release, and the release adds no earlier week', async () => {
++  switchOn();
++  const studentId = await makeStudent('goal');
++  const lesson = await makeLesson('goal', ['quiz']);
++  await answer(studentId, lesson, 0, 'quiz');
++  const goalRef = db.collection(goals.STUDENT_GOALS_COLLECTION).doc(`${studentId}-goal`);
++  await goalRef.set({ studentId, classId: CLASS, standard: SKILL, status: goals.GOAL_STATUS.ACTIVE, startsAt: Date.now() - 21 * DAY, endsAt: Date.now() - DAY, target: 'secure', hasOwnWords: false });
++  await goalsFor(db, { studentId, classId: CLASS, now: Date.now() });
++  const finished = (await goalRef.get()).data();
++  assert.notEqual(finished.status, goals.GOAL_STATUS.ACTIVE);
++  await change(lesson, RELEASED());
++  await applyAll(studentId);
++  await goalsFor(db, { studentId, classId: CLASS, now: Date.now() });
++  assert.deepEqual((await goalRef.get()).data(), finished);
++  const history = (await db.collection('studentMasteryHistory').doc(studentId).get()).data();
++  assert.deepEqual(Object.keys(history.weeks), [weekKeyFor(Date.now())]);
++});
+diff --git a/tests/integration/recordDistrict/recordDistrict.test.mjs b/tests/integration/recordDistrict/recordDistrict.test.mjs
+index 3bae39019..2e514ed04 100644
+--- a/tests/integration/recordDistrict/recordDistrict.test.mjs
++++ b/tests/integration/recordDistrict/recordDistrict.test.mjs
+@@ -5,7 +5,7 @@
+ // withRecordDistrict (functions/lib/districtRequest.js) runs each document trigger as a request of the
+ // district the record itself names. A browser can write that field on some records (grades, assignments),
+ // so the value is not to be trusted (the lead's order of 2026-12-12; the design is in
+-// docs/handoffs/lanes/export-purge.md). This suite runs each of the seven real triggers on a record whose
++// docs/handoffs/lanes/export-purge.md). This suite runs each of the eight real triggers on a record whose
+ // `district` is
+ //
+ //   (i)   absent,
+@@ -128,7 +128,7 @@ const withDistrict = (data, value) => {
+   return value === undefined ? rest : { ...rest, [DISTRICT_FIELD]: value };
+ };
+ 
+-/* --- The seven triggers, each on a record of the case's district -------------------------------- */
++/* --- The eight triggers, each on a record of the case's district -------------------------------- */
+ 
+ const gradePath = `grades/${ISO.student}`;
+ const assignmentPath = `assignments/${ISO.classroomAssignment}`;
+@@ -169,6 +169,7 @@ const TRIGGERS = Object.freeze({
+   queueReleasedAssessmentGrades: { fn: () => fns.queueReleasedAssessmentGrades, event: assignmentEvent },
+   absorbSharedStudentControls: { fn: () => fns.absorbSharedStudentControls, event: assignmentEvent },
+   expediteCheckpointsOnSectionClose: { fn: () => fns.expediteCheckpointsOnSectionClose, event: assignmentEvent },
++  countReleasedResults: { fn: () => fns.countReleasedResults, event: assignmentEvent },
+   updateMyMathPathMasteryFromEvidence: { fn: () => fns.updateMyMathPathMasteryFromEvidence, event: evidenceEvent },
+   archiveStudentPresenceSession: { fn: () => fns.archiveStudentPresenceSession, event: presenceEvent },
+ });
+@@ -215,9 +216,9 @@ before(async () => {
+ });
+ after(() => { globalThis.fetch = fetchEmulator; });
+ 
+-test('the seven triggers wrapped by withRecordDistrict are the seven this suite runs', () => {
++test('the eight triggers wrapped by withRecordDistrict are the eight this suite runs', () => {
+   const wrapped = Object.keys(TRIGGERS).sort();
+-  assert.equal(wrapped.length, 7);
++  assert.equal(wrapped.length, 8);
+   for (const name of wrapped) assert.equal(typeof TRIGGERS[name].fn()?.run, 'function', `${name} is a deployed trigger`);
+ });
+ 
+@@ -311,6 +312,20 @@ const OUTCOMES = {
+       otherKnown: { ranAs: "not run", error: null, wrote: [] },
+     },
+   },
++  countReleasedResults: {
++    shipped: {
++      absent: { ranAs: "A", error: null, wrote: [] },
++      unknown: { ranAs: "unknown", error: null, wrote: [] },
++      misCased: { ranAs: "A in capitals", error: null, wrote: [] },
++      otherKnown: { ranAs: "B", error: null, wrote: [] },
++    },
++    requestDistrictOn: {
++      absent: { ranAs: "A", error: null, wrote: [] },
++      unknown: { ranAs: "not run", error: null, wrote: [] },
++      misCased: { ranAs: "not run", error: null, wrote: [] },
++      otherKnown: { ranAs: "not run", error: null, wrote: [] },
++    },
++  },
+   updateMyMathPathMasteryFromEvidence: {
+     shipped: {
+       absent: { ranAs: "A", error: null, wrote: [] },
+@@ -373,7 +388,7 @@ const runWith = async (switches, fn, event) => {
+ 
+ for (const [name, path, eventOf, others] of [
+   ['syncGradeToClassroom', gradePath, gradeEvent, ['syncSectionGradeToClassroom']],
+-  ['absorbSharedStudentControls', assignmentPath, assignmentEvent, ['queueReleasedAssessmentGrades', 'expediteCheckpointsOnSectionClose']],
++  ['absorbSharedStudentControls', assignmentPath, assignmentEvent, ['queueReleasedAssessmentGrades', 'expediteCheckpointsOnSectionClose', 'countReleasedResults']],
+ ]) {
+   test(`${name}: an unstamped record is stamped once from its anchor, and the stamp's own write does nothing new`, async () => {
+     await clearEmulator();
+@@ -439,6 +454,7 @@ test('K2: a published assignment (its classes, no owner) runs as its classes\' d
+   const triggers = {
+     queueReleasedAssessmentGrades: TRIGGERS.queueReleasedAssessmentGrades.fn(),
+     expediteCheckpointsOnSectionClose: TRIGGERS.expediteCheckpointsOnSectionClose.fn(),
++    countReleasedResults: TRIGGERS.countReleasedResults.fn(),
+     shadowAssignmentKeys: fns.shadowAssignmentKeys ?? functionsRequire('./entry.js').shadowAssignmentKeys,
+     absorbSharedStudentControls: TRIGGERS.absorbSharedStudentControls.fn(),
+   };
+diff --git a/tests/integration/studentDeletion/studentDeletionSeed.json b/tests/integration/studentDeletion/studentDeletionSeed.json
+index 62fd87a13..604d064c9 100644
+--- a/tests/integration/studentDeletion/studentDeletionSeed.json
++++ b/tests/integration/studentDeletion/studentDeletionSeed.json
+@@ -732,6 +732,46 @@
+    "type": "override"
+   }
+  },
++ "grades/zz-probe-7731/heldEvidenceEvents/ev_hb6a86070a8cb3bf27817": {
++  "collection": "grades/heldEvidenceEvents",
++  "data": {
++   "alignmentKeys": [
++    "A.5A"
++   ],
++   "authorizedTeacherEmails": [
++    "zzp.teacher@district.example.test"
++   ],
++   "classId": "zzp-class-1",
++   "eventKey": "ev_hb6a86070a8cb3bf27817",
++   "masteryEvidenceKeys": [
++    "A.5A"
++   ],
++   "occurredAt": "h3aaafa16260601c5f8a1",
++   "originClassId": "zzp-class-1",
++   "originTeacherEmail": "zzp.teacher@district.example.test",
++   "performance": {
++    "attemptNumber": 1,
++    "isCorrect": true,
++    "isMathematicallyIndependent": true,
++    "score": 1,
++    "status": "finalized"
++   },
++   "questionSnapshot": {
++    "questionId": "Q1",
++    "questionInstanceId": "qi_1"
++   },
++   "schemaVersion": 1,
++   "source": {
++    "activityRole": "quiz",
++    "activitySessionId": "SESSION_ID",
++    "kind": "assignment"
++   },
++   "studentId": "zz-probe-7731",
++   "supportUsage": {
++    "isMathematicallyIndependent": true
++   }
++  }
++ },
+  "grades/zz-probe-7731/latePassSolutionUnlocks/zzp-assign-1": {
+   "collection": "grades/latePassSolutionUnlocks",
+   "data": {
+diff --git a/tests/platform/districtRequest.test.mjs b/tests/platform/districtRequest.test.mjs
+index 7a43a3970..92f4697b3 100644
+--- a/tests/platform/districtRequest.test.mjs
++++ b/tests/platform/districtRequest.test.mjs
+@@ -528,7 +528,7 @@ test('K2, switch on: a published assignment is decided by its classes (and every
+   const restore = standInDistrictTenancyForTest({ requestDistrictFromAccount: true, stampNewWrites: true });
+   const event = (data) => ({ document: 'assignments/p1', data: { before: snapshot(null), after: snapshot(data) } });
+   const STAMPING = 'absorbSharedStudentControls';
+-  const OTHERS = ['queueReleasedAssessmentGrades', 'expediteCheckpointsOnSectionClose', 'shadowAssignmentKeys'];
++  const OTHERS = ['queueReleasedAssessmentGrades', 'expediteCheckpointsOnSectionClose', 'countReleasedResults', 'shadowAssignmentKeys'];
+   const runs = (name) => withRecordDistrict(name, async () => currentDistrictRequest().district);
+   try {
+     for (const name of [STAMPING, ...OTHERS]) {
+diff --git a/tests/platform/districtRequestCoverage.test.mjs b/tests/platform/districtRequestCoverage.test.mjs
+index 172d5b9d8..8b8c77d08 100644
+--- a/tests/platform/districtRequestCoverage.test.mjs
++++ b/tests/platform/districtRequestCoverage.test.mjs
+@@ -91,8 +91,8 @@ export const WRAPPED = Object.freeze([
+   'queueClassroomGradeCheckpoints', 'queueReleasedAssessmentGrades', 'removeAssignmentClassroomPackage', 'repairClassroomAssignmentPublications',
+   'retryAllClassroomGradeSyncs', 'retryClassroomGradeSync', 'saveClassroomCourseMapping', 'storeLessonNotesPdf', 'syncGradeToClassroom',
+   'updateAssignmentClassroomPublications',
+-  // functions/gradingFunctions.js: forty-two callables, the section-close trigger and two scheduled jobs.
+-  'advanceSectionRecovery', 'applyStudentAttendanceExtension', 'applyWorkspaceDraftRecovery', 'confirmGradeTransferUploaded', 'expediteCheckpointsOnSectionClose',
++  // functions/gradingFunctions.js: forty-two callables, the section-close and release triggers and two scheduled jobs.
++  'advanceSectionRecovery', 'applyStudentAttendanceExtension', 'applyWorkspaceDraftRecovery', 'confirmGradeTransferUploaded', 'countReleasedResults', 'expediteCheckpointsOnSectionClose',
+   'familyOutreach', 'finalizeStudentResponseCheckpoints', 'getClassTeamsOutlook', 'getMyTeamsGrades', 'getStudentPersistenceRecoveryReport',
+   'getStudentTeamsGrades', 'getTeamsSyncMirror', 'getTeamsSyncState', 'ingestStudentSubmissions', 'inspectStudentResponse',
+   'listClassTechniqueStages', 'listGradeTransferState', 'loadMyExtensionReasons', 'loadMyReviewWork', 'loadStudentCaseEvidence', 'overrideStudentAssignmentGrade',
+@@ -190,7 +190,7 @@ test('every deployed function, its kind, and whether it runs under the request w
+   });
+   assert.deepEqual(byKind, {
+     callable: { functions: 253, wrapped: 253 },
+-    event: { functions: 9, wrapped: 8 },
++    event: { functions: 10, wrapped: 9 },
+     schedule: { functions: 17, wrapped: 17 },
+     https: { functions: 3, wrapped: 1 },
+   });
+diff --git a/tests/platform/districtRulesDraft.manifest.json b/tests/platform/districtRulesDraft.manifest.json
+index 225c285aa..c377cc260 100644
+--- a/tests/platform/districtRulesDraft.manifest.json
++++ b/tests/platform/districtRulesDraft.manifest.json
+@@ -95,6 +95,8 @@
+     "/grades/{studentId}/evidenceEvents/{eventId} create,update,delete: nobody",
+     "/grades/{studentId}/evidenceEvents/{eventId} get,list: checked",
+     "/grades/{studentId}/gradeOverrideAudits/{auditId} get,list,create,update,delete: nobody",
++    "/grades/{studentId}/heldEvidenceEvents/{eventId} create,update,delete: nobody",
++    "/grades/{studentId}/heldEvidenceEvents/{eventId} get,list: checked",
+     "/grades/{studentId}/misconceptionEvidence/{recordId} get,list,create,update,delete: nobody",
+     "/grades/{studentId}/responseDetail/{assignmentId} create,update: checked",
+     "/grades/{studentId}/responseDetail/{assignmentId} delete: nobody",
+diff --git a/tests/platform/districtStampTriggers.test.mjs b/tests/platform/districtStampTriggers.test.mjs
+index c49421b68..16fc91cd6 100644
+--- a/tests/platform/districtStampTriggers.test.mjs
++++ b/tests/platform/districtStampTriggers.test.mjs
+@@ -118,6 +118,7 @@ const TRIGGERS = Object.freeze([
+   { name: 'absorbSharedStudentControls', collection: 'assignments', control: [ASSIGNMENT, { ...ASSIGNMENT, studentOverrides: { 'u-ada': { lateDueAt: '2026-12-15' } } }] },
+   { name: 'queueReleasedAssessmentGrades', collection: 'assignments', control: [{ ...ASSIGNMENT, feedbackReleased: false, feedbackReleasedAt: null }, ASSIGNMENT] },
+   { name: 'expediteCheckpointsOnSectionClose', collection: 'assignments', control: [ASSIGNMENT, { ...ASSIGNMENT, warmup: { closedByClassId: { 'alg1-p3': { closedAt: '2026-12-02T14:00:00.000Z' } } } }] },
++  { name: 'countReleasedResults', collection: 'assignments', control: [{ ...ASSIGNMENT, feedbackReleased: false, feedbackReleasedAt: null }, ASSIGNMENT] },
+ ]);
+ const paramsFor = (collection) => (collection === 'grades' ? { studentId: 'u-ada' } : { assignmentId: 'a1' });
+ 
+@@ -126,11 +127,11 @@ test('the triggers that could be woken by a backfill are exactly the ones this t
+   const firestoreTriggers = deployed.filter((entry) => !['callable', 'schedule', 'https', 'request'].includes(entry.trigger)).map((entry) => entry.name).sort();
+   // Every deployed function that is neither called nor scheduled is a document trigger.
+   assert.deepEqual(firestoreTriggers, [
+-    'absorbSharedStudentControls', 'archiveStudentPresenceSession', 'expediteCheckpointsOnSectionClose', 'queueReleasedAssessmentGrades',
++    'absorbSharedStudentControls', 'archiveStudentPresenceSession', 'countReleasedResults', 'expediteCheckpointsOnSectionClose', 'queueReleasedAssessmentGrades',
+     'shadowAssignmentKeys', 'stampCreatedAskTeacherQuestion',
+     'syncGradeToClassroom', 'syncSectionGradeToClassroom', 'updateMyMathPathMasteryFromEvidence',
+   ], 'a new document trigger: run it here on a stamp-only write before any backfill of its collection');
+-  // Six run on any write (an update included). They are the five below and the answer-key shadow.
++  // Seven run on any write (an update included). They are the six below and the answer-key shadow.
+   const onAnyWrite = [...TRIGGERS.map((entry) => entry.name), 'shadowAssignmentKeys'].sort();
+   const source = (file) => readFileSync(path.join(repoRoot, 'functions', file), 'utf8');
+   const written = ['accountsFunctions.js', 'classroomFunctions.js', 'classroomSectionEntry.js', 'entry.js', 'gradingFunctions.js', 'mathPathFunctions.js', 'platformFunctions.js']
+diff --git a/tests/platform/heldResults.test.mjs b/tests/platform/heldResults.test.mjs
+new file mode 100644
+index 000000000..f88c22ffb
+--- /dev/null
++++ b/tests/platform/heldResults.test.mjs
+@@ -0,0 +1,101 @@
++/*
++ * HELD QUIZ AND TEST RESULTS AND THE SKILL RECORD: which questions are held,
++ * which changes to a lesson can end that, and that the switch is off as
++ * shipped. The writers, the move and the goals run against real Firestore in
++ * tests/integration/heldResults.test.mjs; who may read the waiting records in
++ * tests/rules/heldResultsRules.test.mjs.
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { createRequire } from 'node:module';
++import { readFileSync } from 'node:fs';
++
++import { HELD_RESULTS_WAIT, heldResultsWaitOn } from '../../functions/shared/learningDesignSwitches.mjs';
++import { ACTIVITY_POLICIES } from '../../functions/shared/activityPolicies.mjs';
++import { teacherHistory } from '../../src/platform/history/teacherHistory.js';
++
++const require = createRequire(import.meta.url);
++const { evidenceCollectionFor, questionIsHeld, resultsMayHaveBeenReleased } = require('../../functions/lib/heldResults.js');
++const read = (file) => readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8');
++const lesson = (roles, fields = {}) => ({
++  schemaVersion: 5, sections: roles.map((role, index) => ({ id: `s${index}`, role, questions: [{ questionId: `q${index}-${role}` }] })), ...fields,
++});
++const withSwitch = async (value, run) => {
++  globalThis.__HELD_RESULTS_WAIT__ = value;
++  try { return await run(); } finally { delete globalThis.__HELD_RESULTS_WAIT__; }
++};
++
++test('the switch is off as shipped, for the server and the build', async () => {
++  assert.equal(HELD_RESULTS_WAIT, false);
++  assert.equal(heldResultsWaitOn(), false);
++  const { default: config } = await import('../../vite.config.js');
++  const built = await config({ command: 'build', mode: 'production' });
++  assert.equal(built.define['globalThis.__HELD_RESULTS_WAIT__'], JSON.stringify(HELD_RESULTS_WAIT));
++  assert.equal(await evidenceCollectionFor({ assignment: lesson(['quiz']), question: { activityRole: 'quiz' } }), 'evidenceEvents');
++});
++
++test('switched on, exactly the sections that keep results for the teacher wait, whatever the lesson\'s own type says', async () => {
++  await withSwitch(true, async () => {
++    const waits = [];
++    for (const role of Object.keys(ACTIVITY_POLICIES)) {
++      for (const assignment of [lesson([role]), lesson([role], { activityRole: 'quiz', assignmentType: 'test' })]) {
++        // eslint-disable-next-line no-await-in-loop
++        if (await evidenceCollectionFor({ assignment, question: { activityRole: role } }) === 'heldEvidenceEvents') waits.push(role);
++      }
++    }
++    assert.deepEqual(waits.sort(), ['quiz', 'quiz', 'test', 'test']);
++    for (const mark of [{ feedbackReleased: true }, { feedbackReleasedAt: '2026-12-24T12:00:00.000Z' }]) {
++      // eslint-disable-next-line no-await-in-loop
++      assert.equal(await evidenceCollectionFor({ assignment: lesson(['quiz'], mark), question: { activityRole: 'quiz' } }), 'evidenceEvents');
++    }
++  });
++  assert.equal(await questionIsHeld({ assignment: lesson(['quiz']), question: null }), false);
++});
++
++test('the move is asked for by a release and by any change that ends a hold, and by nothing else', async () => {
++  const held = lesson(['quiz', 'classwork']);
++  const released = { ...held, feedbackReleased: true };
++  const cases = [
++    ['released', held, released, true],
++    ['released by its time alone', held, { ...held, feedbackReleasedAt: '2026-12-24T12:00:00.000Z' }, true],
++    ['the Quiz section made Classwork', held, lesson(['classwork', 'classwork']), true],
++    ['one of two Quiz sections made Practice', lesson(['quiz', 'quiz']), lesson(['quiz', 'practice']), true],
++    ['released after the question was taken out', lesson(['classwork']), lesson(['classwork'], { feedbackReleased: true }), true],
++    ['a new title', held, { ...held, title: 'New' }, false],
++    ['still released', released, { ...released, title: 'New' }, false],
++    ['held again', released, held, false],
++    ['Classwork made a Quiz', lesson(['classwork']), lesson(['quiz']), false],
++    ['a lesson with nothing held', lesson(['classwork']), lesson(['practice']), false],
++  ];
++  for (const [label, before, after, expected] of cases) {
++    // eslint-disable-next-line no-await-in-loop
++    assert.equal(await resultsMayHaveBeenReleased(before, after), expected, label);
++  }
++});
++
++test('a teacher\'s history lists waiting and counted answers together, newest first, each once', () => {
++  const waiting = [{ eventKey: 'a', occurredAt: 30 }, { eventKey: 'b', occurredAt: 10 }];
++  const counted = [{ eventKey: 'c', occurredAt: 20 }, { eventKey: 'b', occurredAt: 10 }];
++  assert.deepEqual(teacherHistory({ waiting, counted, maxEvents: 300 }), [
++    { eventKey: 'a', occurredAt: 30, waitsForRelease: true }, { eventKey: 'c', occurredAt: 20 }, { eventKey: 'b', occurredAt: 10 },
++  ]);
++  assert.deepEqual(teacherHistory({ waiting, counted, maxEvents: 1 }).map(({ eventKey }) => eventKey), ['a']);
++});
++
++test('only a teacher\'s page asks for waiting records, and only with the switch on', () => {
++  const persistence = read('src/platform/history/evidencePersistence.js');
++  assert.match(persistence, /fetchEvidenceEventsForTeacher = async [^\n]+\n {2}if \(!globalThis\.__HELD_RESULTS_WAIT__\) return fetchStudentEvidenceEvents\(/);
++  assert.match(read('src/components/student/MyMathPathApp.jsx'), /globalThis\.__HELD_RESULTS_WAIT__ && readOnly\s+\? fetchEvidenceEventsForTeacher\(/);
++  for (const page of ['src/components/teacher/StudentsRoster.jsx', 'src/app/teacher/controls/gradebookNavigation.js']) {
++    assert.match(read(page), /fetchEvidenceEventsForTeacher\(/, page);
++    assert.doesNotMatch(read(page), /fetchStudentEvidenceEvents/, page);
++  }
++});
++
++test('the index the release reads by is declared', () => {
++  const { fieldOverrides } = JSON.parse(read('firestore.indexes.json'));
++  const mine = fieldOverrides.filter((entry) => entry.collectionGroup === 'heldEvidenceEvents');
++  assert.deepEqual(mine.map(({ fieldPath, indexes }) => [fieldPath, indexes.map(({ queryScope }) => queryScope).sort()]), [
++    ['source.assignmentId', ['COLLECTION', 'COLLECTION_GROUP']],
++  ]);
++});
+diff --git a/tests/platform/studentAccountMerge.test.mjs b/tests/platform/studentAccountMerge.test.mjs
+index fe93b8efa..c1b4c1231 100644
+--- a/tests/platform/studentAccountMerge.test.mjs
++++ b/tests/platform/studentAccountMerge.test.mjs
+@@ -169,6 +169,7 @@ const retireAccount = (overrides = {}) => ({
+       { id: 'shared', data: { studentId: RETIRE, assignmentId: 'shared', questions: { 0: { detailRef: 'r0' } } } },
+     ],
+     evidenceEvents: [evidence(RETIRE, 'shared', 'ev-retire-1'), evidence(RETIRE, 'september', 'ev-retire-2'), { id: 'ev-path', data: { studentId: RETIRE, source: { kind: 'path' } } }],
++    heldEvidenceEvents: [evidence(RETIRE, 'september', 'ev-retire-held')],
+     engagementMinutes: [{ id: 'september__20340', data: { studentId: RETIRE, assignmentId: 'september', utcDay: 20340, minutes: [5] } }],
+   },
+ });
+@@ -212,6 +213,12 @@ test('an assignment only the retired account has: all of its work is copied, ren
+   assert.equal(copiedEvidence.data.studentId, KEEP, 'a copy names the kept account');
+   assert.deepEqual(copiedEvidence.data.source, { assignmentId: 'september' });
+   assert.deepEqual(copiedEvidence.data.authorizedTeacherEmails, ['old.teacher@example.test', 'teacher.p6@example.test'], 'and the kept account\'s teacher can read it');
++  // A Quiz answer still waiting for its release waits on the kept account too.
++  const copiedHeld = docWrite(result, 'heldEvidenceEvents', 'ev-retire-held').data;
++  assert.equal(copiedHeld.studentId, KEEP);
++  assert.deepEqual(copiedHeld.source, { assignmentId: 'september' });
++  assert.deepEqual(copiedHeld.authorizedTeacherEmails, copiedEvidence.data.authorizedTeacherEmails);
++  assert.equal(docWrite(result, 'evidenceEvents', 'ev-retire-held'), undefined);
+   assert.equal(docWrite(result, 'engagementMinutes', 'september__20340').data.studentId, KEEP);
+   assert.equal(docWrite(result, 'evidenceEvents', 'ev-path'), undefined, 'My Math Path evidence belongs to no assignment and stays');
+ 
+diff --git a/tests/platform/tenancy/tenancyInventory.mjs b/tests/platform/tenancy/tenancyInventory.mjs
+index da46934f6..a3ee95647 100644
+--- a/tests/platform/tenancy/tenancyInventory.mjs
++++ b/tests/platform/tenancy/tenancyInventory.mjs
+@@ -118,6 +118,8 @@ export const TENANCY_COLLECTIONS = Object.freeze({
+   'grades/engagementMinutes': 'district',
+   'grades/evidenceEvents': 'district',
+   'grades/gradeOverrideAudits': 'district',
++  // Not in 2.5 (added by the owner's Q482): evidenceEvents waiting for a Quiz's or Test's release.
++  'grades/heldEvidenceEvents': 'district',
+   // Not in 2.5 (added by the closed-work Late Pass): one student's unlock of one assignment's solutions.
+   'grades/latePassSolutionUnlocks': 'district',
+   'grades/misconceptionEvidence': 'district',
+@@ -307,7 +309,7 @@ export const TENANCY_FUNCTIONS = Object.freeze({
+     authorAssignmentWithAI authorHonorsAssignmentWithGemini awardClassPoints awardRewardGrant
+     backfillRecordAuthorization calibrateLiveChallengeClock cancelLiveChallenge checkLatePassUse
+     checkPracticePassUse closeLiveChallengeRound closeOverdueLiveChallengeRounds combineStudentAccounts
+-    commitAssignmentContentUpgrade commitFullAssignmentRepair commitRecoveryContentUpgrade
++    commitAssignmentContentUpgrade commitFullAssignmentRepair commitRecoveryContentUpgrade countReleasedResults
+     commitTeacherQuestionRepair configureLiveChallengeExperience confirmGradeTransferUploaded
+     createAssignmentContentVersion createChallengeDryRun createLiveChallenge createSecureExamSession
+     createStudentAccount deleteExpiredStudentSpotlightFrames diagnosePathSkill discardChallengeDryRun discardLessonImport draftAssignmentFromLesson
+diff --git a/tests/rules/districtIsolationMatrix.enforced.expected.json b/tests/rules/districtIsolationMatrix.enforced.expected.json
+index 7d9f90d96..b64746394 100644
+--- a/tests/rules/districtIsolationMatrix.enforced.expected.json
++++ b/tests/rules/districtIsolationMatrix.enforced.expected.json
+@@ -2845,6 +2845,49 @@
+         "signedOut": { "districtA": "refused", "districtB": "refused" }
+       }
+     },
++    "grades/heldEvidenceEvents": {
++      "scope": "district",
++      "get": {
++        "student": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "teacher": { "districtA": "allowed", "districtB": "refused", "districtBOther": "refused" },
++        "administrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "districtAdministrator": { "districtA": "allowed", "districtB": "refused", "districtBOther": "refused" },
++        "rootAdministrator": { "districtA": "allowed", "districtB": "refused" },
++        "signedOut": { "districtA": "refused", "districtB": "refused" }
++      },
++      "list": {
++        "student": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "teacher": { "districtA": "allowed", "districtB": "refused", "districtBOther": "refused" },
++        "administrator": { "districtA": "allowedWithoutTheRecord", "districtB": "refused", "districtBOther": "refused" },
++        "districtAdministrator": { "districtA": "allowedWithoutTheRecord", "districtB": "refused", "districtBOther": "refused" },
++        "rootAdministrator": { "districtA": "allowed", "districtB": "refused" },
++        "signedOut": { "districtA": "refused", "districtB": "refused" }
++      },
++      "create": {
++        "student": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "teacher": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "administrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "districtAdministrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "rootAdministrator": { "districtA": "refused", "districtB": "refused" },
++        "signedOut": { "districtA": "refused", "districtB": "refused" }
++      },
++      "update": {
++        "student": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "teacher": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "administrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "districtAdministrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "rootAdministrator": { "districtA": "refused", "districtB": "refused" },
++        "signedOut": { "districtA": "refused", "districtB": "refused" }
++      },
++      "delete": {
++        "student": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "teacher": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "administrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "districtAdministrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "rootAdministrator": { "districtA": "refused", "districtB": "refused" },
++        "signedOut": { "districtA": "refused", "districtB": "refused" }
++      }
++    },
+     "grades/latePassSolutionUnlocks": {
+       "scope": "district",
+       "get": {
+diff --git a/tests/rules/districtIsolationMatrix.expected.json b/tests/rules/districtIsolationMatrix.expected.json
+index 07b0bdf25..0560ed444 100644
+--- a/tests/rules/districtIsolationMatrix.expected.json
++++ b/tests/rules/districtIsolationMatrix.expected.json
+@@ -2845,6 +2845,49 @@
+         "signedOut": { "districtA": "refused", "districtB": "refused" }
+       }
+     },
++    "grades/heldEvidenceEvents": {
++      "scope": "district",
++      "get": {
++        "student": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "teacher": { "districtA": "allowed", "districtB": "allowed", "districtBOther": "refused" },
++        "administrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "districtAdministrator": { "districtA": "allowed", "districtB": "refused", "districtBOther": "refused" },
++        "rootAdministrator": { "districtA": "allowed", "districtB": "allowed" },
++        "signedOut": { "districtA": "refused", "districtB": "refused" }
++      },
++      "list": {
++        "student": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "teacher": { "districtA": "allowed", "districtB": "allowed", "districtBOther": "allowedWithoutTheRecord" },
++        "administrator": { "districtA": "allowedWithoutTheRecord", "districtB": "allowedWithoutTheRecord", "districtBOther": "allowedWithoutTheRecord" },
++        "districtAdministrator": { "districtA": "allowedWithoutTheRecord", "districtB": "allowedWithoutTheRecord", "districtBOther": "allowedWithoutTheRecord" },
++        "rootAdministrator": { "districtA": "allowed", "districtB": "allowed" },
++        "signedOut": { "districtA": "refused", "districtB": "refused" }
++      },
++      "create": {
++        "student": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "teacher": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "administrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "districtAdministrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "rootAdministrator": { "districtA": "refused", "districtB": "refused" },
++        "signedOut": { "districtA": "refused", "districtB": "refused" }
++      },
++      "update": {
++        "student": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "teacher": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "administrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "districtAdministrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "rootAdministrator": { "districtA": "refused", "districtB": "refused" },
++        "signedOut": { "districtA": "refused", "districtB": "refused" }
++      },
++      "delete": {
++        "student": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "teacher": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "administrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "districtAdministrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "rootAdministrator": { "districtA": "refused", "districtB": "refused" },
++        "signedOut": { "districtA": "refused", "districtB": "refused" }
++      }
++    },
+     "grades/latePassSolutionUnlocks": {
+       "scope": "district",
+       "get": {
+diff --git a/tests/rules/districtIsolationMatrix.test.mjs b/tests/rules/districtIsolationMatrix.test.mjs
+index 6c645ab81..52a13c2b3 100644
+--- a/tests/rules/districtIsolationMatrix.test.mjs
++++ b/tests/rules/districtIsolationMatrix.test.mjs
+@@ -119,12 +119,13 @@ test('with the switch off the district on the sign-in changes nothing, except wh
+     .flatMap(([op, kinds]) => kinds.map((kind) => `${path} ${op} ${kind}: A allowed, B refused`))).sort();
+   // The district administrator (slice R of docs/plans/2026-12-17-district-admin-build-plan.md) is let in where today's
+   // administrator is, on records of their own district only, whatever the switch says: the one person for whom the
+-  // district on the sign-in decides with the switch off. Each such cell opens for A and stays shut for B; there are 97
+-  // (an assignment's update is one since a teacher changes only their own classes' lessons);
++  // district on the sign-in decides with the switch off. Each such cell opens for A and stays shut for B; there are 98
++  // (an assignment's update is one since a teacher changes only their own classes' lessons, and the get of a waiting
++  // evidence record, heldEvidenceEvents, since it opens where evidenceEvents does, the student apart);
+   // and the root administrator is let in wherever the district administrator of A is (no power beyond today's).
+   const districtAdministrator = disagree.filter((line) => / districtAdministrator: /.test(line) && !expected.includes(line));
+   districtAdministrator.forEach((line) => assert.match(line, /: A (allowed|allowedWithoutTheRecord), B refused$/, line));
+-  assert.equal(districtAdministrator.length, 97, `the district administrator's own-district cells:\n${districtAdministrator.join('\n')}`);
++  assert.equal(districtAdministrator.length, 98, `the district administrator's own-district cells:\n${districtAdministrator.join('\n')}`);
+   for (const [path, ops] of Object.entries(measured.collections)) {
+     for (const op of OPERATIONS) {
+       if (ops[op].districtAdministrator.districtA !== 'refused') assert.notEqual(ops[op].rootAdministrator.districtA, 'refused', `${path} ${op}: the district administrator of A, and not the root administrator`);
+@@ -145,7 +146,7 @@ test('the summary: what a district B person could do to a district A record toda
+ // SLICE R ADDS NOTHING IN DISTRICT B (the lead's gate, 2026-12-17). In both tables, every district-B cell of the
+ // district administrator (the same sign-in carrying district B, and a different person of district B) equals the
+ // existing administrator's cell for cell: the label adds nothing there. And none is more open than the teacher's, who
+-// owns district A's records: the open ones (108 today, 70 with the switch on) are the teacher role's reach, which the
++// owns district A's records: the open ones (110 today, 70 with the switch on) are the teacher role's reach, which the
+ // enforced rules and the rules lane close, not R's.
+ test('slice R adds nothing in district B: the district administrator\'s district-B cells are the administrator\'s, and never beyond the teacher\'s', async () => {
+   const RANK = { refused: 0, allowedWithoutTheRecord: 1, allowed: 2 };
+@@ -164,5 +165,5 @@ test('slice R adds nothing in district B: the district administrator\'s district
+       }
+     }
+   }
+-  assert.deepEqual(open, { 'districtIsolationMatrix.expected.json': 108, 'districtIsolationMatrix.enforced.expected.json': 70 });
++  assert.deepEqual(open, { 'districtIsolationMatrix.expected.json': 110, 'districtIsolationMatrix.enforced.expected.json': 70 });
+ });
+diff --git a/tests/rules/heldResultsRules.test.mjs b/tests/rules/heldResultsRules.test.mjs
+new file mode 100644
+index 000000000..4597f9d5a
+--- /dev/null
++++ b/tests/rules/heldResultsRules.test.mjs
+@@ -0,0 +1,71 @@
++import test, { after, before } from 'node:test';
++import { readFile } from 'node:fs/promises';
++import { assertFails, assertSucceeds, initializeTestEnvironment } from '@firebase/rules-unit-testing';
++import { collection, collectionGroup, deleteDoc, doc, getDoc, getDocs, limit, orderBy, query, setDoc, updateDoc, where } from 'firebase/firestore';
++
++// grades/{sid}/heldEvidenceEvents: the evidence records of Quiz and Test
++// answers waiting for the teacher's release (functions/lib/heldResults.js),
++// through the real Security Rules in the Firestore emulator.
++//
++// The student's teacher reads them, asked as their pages ask
++// (evidencePersistence.js). The student does not, by any query, and nobody
++// writes one from a browser.
++//
++// Synthetic identities only. Own projectId: rules suites run in parallel.
++
++const PROJECT = 'mathmaster-held-results-rules';
++const TEACHER_A = 'teacher.a@example.test';
++const LISTED = 'teacher.listed@example.test';
++const OTHER = 'teacher.other@example.test';
++const HELD = 'grades/S_A/heldEvidenceEvents';
++const RECORD = { eventKey: 'ev_1', studentId: 'S_A', occurredAt: 5, source: { kind: 'assignment', assignmentId: 'a1' }, performance: { isCorrect: false, score: 0 } };
++let env;
++
++const teacher = (email) => env.authenticatedContext(`uid-${email}`, { role: 'teacher', email, email_verified: true }).firestore();
++const admin = () => env.authenticatedContext('uid-root', { role: 'teacher', admin: true, rootAdmin: true, email: 'root.admin@example.test', email_verified: true }).firestore();
++const student = (studentId) => env.authenticatedContext(`uid-${studentId}`, { role: 'student', studentId }).firestore();
++const history = (db, name) => getDocs(query(collection(db, `grades/S_A/${name}`), orderBy('occurredAt', 'desc'), limit(300)));
++
++before(async () => {
++  env = await initializeTestEnvironment({
++    projectId: PROJECT,
++    firestore: { rules: await readFile(new URL('../../firestore.rules', import.meta.url), 'utf8'), host: '127.0.0.1', port: 8181 },
++  });
++  await env.clearFirestore();
++  await env.withSecurityRulesDisabled(async (context) => {
++    const db = context.firestore();
++    await setDoc(doc(db, 'grades/S_A'), { classId: 'class-a', assignedTeacherEmail: TEACHER_A, status: 'active', gradesByAssignment: {} });
++    await setDoc(doc(db, `${HELD}/ev_1`), RECORD);
++    await setDoc(doc(db, `${HELD}/ev_2`), { ...RECORD, eventKey: 'ev_2', authorizedTeacherEmails: [LISTED] });
++    await setDoc(doc(db, 'grades/S_A/evidenceEvents/ev_0'), { ...RECORD, eventKey: 'ev_0' });
++  });
++});
++after(async () => { await env?.cleanup(); });
++
++test('the student\'s teacher reads the waiting records, one or all; a teacher a record names reads that one', async () => {
++  for (const db of [teacher(TEACHER_A), admin()]) {
++    await assertSucceeds(getDoc(doc(db, `${HELD}/ev_1`)));
++    await assertSucceeds(history(db, 'heldEvidenceEvents'));
++  }
++  await assertSucceeds(getDoc(doc(teacher(LISTED), `${HELD}/ev_2`)));
++  await assertFails(getDoc(doc(teacher(LISTED), `${HELD}/ev_1`)));
++});
++
++test('the student cannot read their own waiting record by any query, while their counted ones stay theirs', async () => {
++  const own = student('S_A');
++  await assertSucceeds(history(own, 'evidenceEvents'));
++  await assertFails(history(own, 'heldEvidenceEvents'));
++  for (const db of [own, student('S_B'), teacher(OTHER), env.unauthenticatedContext().firestore()]) {
++    await assertFails(getDoc(doc(db, `${HELD}/ev_1`)));
++    await assertFails(getDocs(collection(db, HELD)));
++    await assertFails(getDocs(query(collectionGroup(db, 'heldEvidenceEvents'), where('studentId', '==', 'S_A'))));
++  }
++});
++
++test('no browser writes, changes or deletes one', async () => {
++  for (const db of [student('S_A'), teacher(TEACHER_A), admin()]) {
++    await assertFails(setDoc(doc(db, `${HELD}/forged`), RECORD));
++    await assertFails(updateDoc(doc(db, `${HELD}/ev_1`), { 'performance.score': 1 }));
++    await assertFails(deleteDoc(doc(db, `${HELD}/ev_1`)));
++  }
++});
+diff --git a/tests/rules/helpers/districtIsolationSeeds.mjs b/tests/rules/helpers/districtIsolationSeeds.mjs
+index 380140d66..bd240a137 100644
+--- a/tests/rules/helpers/districtIsolationSeeds.mjs
++++ b/tests/rules/helpers/districtIsolationSeeds.mjs
+@@ -165,6 +165,7 @@ export const ISOLATION_SEEDS = Object.freeze({
+     update: () => ({ strokes: [{ x: 1, y: 2 }] }),
+   }),
+   'grades/evidenceEvents': record({ parent: 'grades/S_A', id: 'evidence-event-a', data: () => ({ ...owned, assignmentId: ASSIGNMENT_A, kind: 'answered' }) }),
++  'grades/heldEvidenceEvents': record({ parent: 'grades/S_A', id: 'held-evidence-event-a', data: () => ({ ...owned, assignmentId: ASSIGNMENT_A, kind: 'answered' }) }),
+   'grades/gradeOverrideAudits': generic(SERVER_ONLY),
+   'grades/responseInspectionEvidence': generic(SERVER_ONLY),
+   'grades/misconceptionEvidence': generic(SERVER_ONLY),
+diff --git a/vite.config.js b/vite.config.js
+index 16c5e9072..82d710464 100644
+--- a/vite.config.js
++++ b/vite.config.js
+@@ -6,6 +6,7 @@ import { preloadOnlyWhatIsMissing } from './scripts/lib/modulePreload.mjs'
+ import { TEACHER_GUIDES } from './src/platform/teacher/guides/teacherGuidesSwitch.js'
+ import { MOVING_EXPLANATIONS } from './functions/shared/learningDesignSwitches.mjs'
+ import { CLASSWORK_NOTES } from './functions/shared/learningDesignSwitches.mjs'
++import { HELD_RESULTS_WAIT } from './functions/shared/learningDesignSwitches.mjs'
+ import { BROWSER_CARRIES_DISTRICT, QUERIES_ASK_BY_DISTRICT } from './src/platform/district/browserCarriesDistrict.js'
+ import { COURSE_CALCULATOR_RULE } from './src/platform/policies/courseCalculatorSwitch.js'
+ import { NEW_STUDENT_VIEW } from './src/platform/student/newStudentViewSwitch.js'
+@@ -65,6 +66,8 @@ export default defineConfig(() => {
+       'globalThis.__MOVING_EXPLANATIONS__': JSON.stringify(MOVING_EXPLANATIONS),
+       // Classwork's fill-in-the-word notes (the same module), OFF as shipped: folded out.
+       'globalThis.__CLASSWORK_NOTES__': JSON.stringify(CLASSWORK_NOTES),
++      // Held Quiz and Test results wait for the release (the same module), OFF as shipped: folded out.
++      'globalThis.__HELD_RESULTS_WAIT__': JSON.stringify(HELD_RESULTS_WAIT),
+     },
+     build: {
+       // dist/.vite/manifest.json: what each chunk loads, for the student
+-- 
+2.43.0
+

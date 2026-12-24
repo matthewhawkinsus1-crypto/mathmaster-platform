@@ -27,6 +27,8 @@ No added or removed line. In `vite.config.js` the two imports beside patch 1's o
 
 **Not run:** the browser journeys, the rules tests (no rule changes), the whole integration folder. The faults planted by the first lane were not planted again.
 
+**Audited:** audit nine, 24 December 2026: TAKE, switched off. Not a yes to a merge or to either switch.
+
 ## What else it clashes with
 
 - **#989 (Grab the Graph):** `vite.config.js` and the switch list page. The lines sit side by side; both stay.
