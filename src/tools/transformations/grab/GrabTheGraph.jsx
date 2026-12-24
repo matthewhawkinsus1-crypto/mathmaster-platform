@@ -3,6 +3,7 @@ import CoordinatePlane from '../../shared/CoordinatePlane';
 import { planeDotGrowth, planeFontSize } from '../../shared/planeTextScale.js';
 import { HintPanel } from '../../shared/ToolShell';
 import { SubmitText } from '../../shared/ToolRuntimeContext';
+import { equalUnitBox, planeFrameStyle } from '../labPlaneShape.js';
 import { evaluateTransformedFunction, normalizeTransformationSpec } from '../transformationsMath';
 import {
   GRAB_STEP, armHandle, armsPath, arrowSteps, drawnValues, equationText, equationWords, gridPoint, moveArm, moveVertex, nudgeArm, nudgeVertex, pointWords,
@@ -32,14 +33,16 @@ import {
  * one file that draws its figure (enlargedToolPresentation.test.mjs).
  */
 
-// The drawing's size, handed to the plane and used for the handles, and the
-// plane's own padding (CoordinatePlane.jsx, `pad`). A little shorter than the
-// plane's default 380, so the boxes, the whole grid and the button are on a
+// The box the drawing is fitted into, with equal units (labPlaneShape.js), and
+// the plane's own padding (CoordinatePlane.jsx, `pad`). A little shorter than
+// the plane's default 380, so the boxes, the whole grid and the button are on a
 // 768px-high screen together, between the pinned task and the bar. The browser
 // check (tests/browser/grabTheGraph.mjs) holds each handle to its curve.
 // Plain objects at the top of both files, never Object.freeze(…): a call there
 // is code the build keeps even with the switch off.
 export const PLANE_BOX = { width: 560, height: 340, pad: 42 };
+// What the frame leaves for the equation, the boxes and the button.
+const BESIDE = 180;
 
 // How near a press must be to take hold, in drawing units: a handle, and an arm.
 const HANDLE_REACH = 18;
@@ -82,7 +85,9 @@ export default function GrabTheGraph({ values, setters, target, bounds, onCheck,
     return () => clearTimeout(timer);
   }, [words, said]);
 
-  const { width, height, pad } = PLANE_BOX;
+  const { pad } = PLANE_BOX;
+  const drawing = equalUnitBox(bounds, PLANE_BOX);
+  const { width, height } = drawing || PLANE_BOX;
   // On a narrow screen the handles and their names grow as the plane's own dots and text do.
   const [drawnWidth, setDrawnWidth] = useState(null);
   useLayoutEffect(() => {
@@ -242,7 +247,7 @@ export default function GrabTheGraph({ values, setters, target, bounds, onCheck,
       </div>
       <p className="mm-sr-only">Your equation: {words}</p>
       <p className="mm-sr-only" aria-live="polite" data-grab-said="">{said}</p>
-      <div style={{ position: 'relative' }}>
+      <div style={{ position: 'relative', ...(drawing && planeFrameStyle(drawing, BESIDE)) }}>
         <CoordinatePlane
           {...bounds}
           width={width}

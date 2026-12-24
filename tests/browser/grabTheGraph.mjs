@@ -19,6 +19,7 @@
  *   typing     the boxes move the handles, and what is sent is, character for
  *              character, what dragging to the same graph sends
  *   reload     the graph comes back where it was left
+ *   units      a unit up is as long as a unit across, in the panel and the app
  *   looks      handles on the curve at every size; dark, forced colours,
  *              reduced motion; no sideways scroll on a phone
  *   workView   the same handles in Work View, which Escape still closes
@@ -90,11 +91,11 @@ const onScreen = (page, x, y, bounds = THIRD.graphBounds) => page.evaluate(([gx,
   const paper = plane.querySelector('[data-mm-plane-part="paper"]').getBoundingClientRect();
   return [paper.left + ((gx - b.xMin) / (b.xMax - b.xMin)) * paper.width, paper.bottom - ((gy - b.yMin) / (b.yMax - b.yMin)) * paper.height];
 }, [x, y, bounds]);
-const dragTo = async (page, from, to, { release = true } = {}) => {
-  await page.mouse.move(...await onScreen(page, ...from));
+const dragTo = async (page, from, to, { release = true, bounds = THIRD.graphBounds } = {}) => {
+  await page.mouse.move(...await onScreen(page, ...from, bounds));
   await page.mouse.down();
-  await page.mouse.move(...await onScreen(page, (from[0] + to[0]) / 2, (from[1] + to[1]) / 2), { steps: 4 });
-  await page.mouse.move(...await onScreen(page, ...to), { steps: 6 });
+  await page.mouse.move(...await onScreen(page, (from[0] + to[0]) / 2, (from[1] + to[1]) / 2, bounds), { steps: 4 });
+  await page.mouse.move(...await onScreen(page, ...to, bounds), { steps: 6 });
   if (release) await page.mouse.up();
   await page.waitForTimeout(60);
 };
@@ -231,6 +232,27 @@ const typing = async () => {
   await wrong.context().close();
 };
 
+/** How long a unit up is, as a share of a unit across. */
+const unitShape = (page, bounds = THIRD.graphBounds) => page.evaluate((b) => {
+  const paper = document.querySelector('[data-grab-the-graph] [data-mm-plane-part="paper"]').getBoundingClientRect();
+  return (paper.height / (b.yMax - b.yMin)) / (paper.width / (b.xMax - b.xMin));
+}, bounds);
+const units = async () => {
+  const usual = { xMin: -7, xMax: 7, yMin: -7, yMax: 9 };
+  for (const [name, spec, bounds] of [['-8 to 8', THIRD, THIRD.graphBounds], ['the usual window', { ...THIRD, graphBounds: undefined }, usual]]) {
+    for (const [size, options] of [['1366x768', CHROMEBOOK], ['a phone', { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }]]) {
+      const page = await open(spec, options);
+      const shape = await unitShape(page, bounds);
+      check(Math.abs(shape - 1) < 0.02, `units: ${name}, ${size}: up is as long as across`, shape.toFixed(3));
+      await dragTo(page, [0, 0], [2, -3], { bounds });
+      same(await equation(page), 'y = |x − 2| − 3', `units: ${name}, ${size}: the vertex lands where it is dragged`);
+      check(await handleGap(page, 'vertex', 2, -3, bounds) < 1.5 && await handleGap(page, 'arm', 3, -2, bounds) < 1.5, `units: ${name}, ${size}: both handles are on the curve`);
+      await shot(page, `units-${bounds.xMax}-${size.replace(/ /g, '-')}`);
+      await page.context().close();
+    }
+  }
+};
+
 const looks = async () => {
   for (const [name, options] of [
     ['dark', { ...CHROMEBOOK, colorScheme: 'dark' }],
@@ -342,6 +364,8 @@ const inTheApp = async () => {
     return hidden;
   });
   same(covered, [], 'app: boxes, equation, whole grid and Submit are on a 1366x768 screen together');
+  const shape = await unitShape(page, bounds);
+  check(Math.abs(shape - 1) < 0.02, 'app: a unit up is as long as a unit across', shape.toFixed(3));
   await dragTo(page, [0, 0], [3, -2]);
   same(await equation(page), 'y = |x − 3| − 2', 'app: the vertex drags');
   await page.locator('[data-grab-handle="arm"]').focus();
@@ -360,7 +384,7 @@ const inTheApp = async () => {
   await context.close();
 };
 
-const scenes = { mouse, feedback, keyboard, stillPage, typing, looks, workView, elsewhere, app: inTheApp };
+const scenes = { mouse, feedback, keyboard, stillPage, typing, units, looks, workView, elsewhere, app: inTheApp };
 // Side by side, each in its own browser context.
 await Promise.all(Object.entries(scenes).map(([name, scene]) => scene().catch((error) => check(false, `${name} ran to its end`, error.message.split('\n')[0]))));
 await browser.close();
