@@ -1,0 +1,1328 @@
+From 743758ba2fc73175b3e7dfc5c44ed1c53968614d Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 04:57:38 +0000
+Subject: [PATCH] A former teacher keeps access to some of a student's records:
+ one answer to who teaches a student now
+
+One shared function says who a student's current teacher is, and the server
+code that writes a record's list of readers now asks it. Behaviour for an
+archived class is unchanged, and the place is marked.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFkJmUHu2kvjR8HPnSv
+---
+ .../functions/lib/classRewardStore.js.json    |  4 +
+ .../functions/lib/currentTeacher.js.json      |  3 +
+ .../functions/lib/familyMessageOutbox.js.json |  7 ++
+ .../lib/studentSessionSummary.js.json         |  3 +
+ .../functions/lib/teamsNoticeOutbox.js.json   |  8 ++
+ .../functions/mathPathFunctions.js.json       |  7 +-
+ .../shared/assignmentPrivacy.mjs.json         |  3 +
+ .../shared/authorizationContext.mjs.json      | 10 ++
+ .../functions/shared/ccmrPlan.mjs.json        |  3 +
+ .../functions/shared/classPoints.mjs.json     |  7 ++
+ .../functions/shared/masteryHistory.mjs.json  |  5 +-
+ .../studentAssignmentOverrides.mjs.json       |  6 ++
+ functions/lib/classRewardStore.js             |  7 +-
+ functions/lib/currentTeacher.js               | 39 ++++++++
+ functions/lib/familyMessageOutbox.js          | 16 ++-
+ functions/lib/studentSessionSummary.js        | 10 +-
+ functions/lib/teamsNoticeOutbox.js            | 13 ++-
+ functions/mathPathFunctions.js                | 28 +++---
+ functions/shared/assignmentPrivacy.mjs        |  3 +-
+ functions/shared/authorizationContext.mjs     | 61 ++++++++----
+ functions/shared/ccmrPlan.mjs                 |  4 +-
+ functions/shared/classPoints.mjs              | 21 ++--
+ functions/shared/masteryHistory.mjs           | 33 ++++---
+ .../shared/studentAssignmentOverrides.mjs     |  9 +-
+ scripts/lib/latePassGrant.mjs                 |  5 +-
+ .../assignmentPrivacyMigration.test.mjs       |  4 +-
+ .../classRewardsLifecycle.test.mjs            | 18 +++-
+ tests/integration/masteryTeacherList.test.mjs | 16 ++-
+ .../integration/pathChoiceIdEndToEnd.test.mjs | 35 +++++++
+ .../combineStudentAccounts.test.mjs           |  4 +-
+ .../studentAssignmentOverrides.test.mjs       |  2 +-
+ tests/platform/assignmentPrivacy.test.mjs     |  3 +-
+ tests/platform/authorizationContext.test.mjs  | 20 ++--
+ tests/platform/ccmrPlan.test.mjs              |  6 +-
+ tests/platform/classPoints.test.mjs           | 12 +--
+ tests/platform/currentTeacherOnly.test.mjs    | 98 +++++++++++++++++++
+ tests/platform/familyMessageOutbox.test.mjs   | 14 +++
+ tests/platform/masteryHistory.test.mjs        | 30 ++++--
+ tests/platform/singleClassGuard.test.mjs      |  1 -
+ tests/platform/studentSessionSummary.test.mjs |  7 +-
+ tests/platform/teamsNoticeOutbox.test.mjs     | 15 +++
+ tests/rules/securityRules.test.mjs            | 14 ++-
+ 42 files changed, 471 insertions(+), 143 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/functions/lib/classRewardStore.js.json
+ create mode 100644 docs/plans/switch-ledger/functions/lib/currentTeacher.js.json
+ create mode 100644 docs/plans/switch-ledger/functions/lib/familyMessageOutbox.js.json
+ create mode 100644 docs/plans/switch-ledger/functions/lib/studentSessionSummary.js.json
+ create mode 100644 docs/plans/switch-ledger/functions/lib/teamsNoticeOutbox.js.json
+ create mode 100644 docs/plans/switch-ledger/functions/shared/assignmentPrivacy.mjs.json
+ create mode 100644 docs/plans/switch-ledger/functions/shared/authorizationContext.mjs.json
+ create mode 100644 docs/plans/switch-ledger/functions/shared/ccmrPlan.mjs.json
+ create mode 100644 docs/plans/switch-ledger/functions/shared/classPoints.mjs.json
+ create mode 100644 docs/plans/switch-ledger/functions/shared/studentAssignmentOverrides.mjs.json
+ create mode 100644 functions/lib/currentTeacher.js
+ create mode 100644 tests/platform/currentTeacherOnly.test.mjs
+
+diff --git a/docs/plans/switch-ledger/functions/lib/classRewardStore.js.json b/docs/plans/switch-ledger/functions/lib/classRewardStore.js.json
+new file mode 100644
+index 000000000..b4f6eb79f
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/lib/classRewardStore.js.json
+@@ -0,0 +1,4 @@
++[
++{"key":"4f8b656e8eee1c4d","at":"+365","box":"a","what":"The owner's rule (23 December 2026): the list of who may read a student's record is their current teacher. A refund is read by the teacher the student has when it is paid. Tests: tests/platform/currentTeacherOnly.test.mjs, each with a planted fault."},
++{"key":"92126b505ea2bda7","at":"+331,4","box":"a","what":"The owner's rule (23 December 2026): the list of who may read a student's record is their current teacher. A refund is read by the teacher the student has when it is paid. Tests: tests/platform/currentTeacherOnly.test.mjs, each with a planted fault."}
++]
+diff --git a/docs/plans/switch-ledger/functions/lib/currentTeacher.js.json b/docs/plans/switch-ledger/functions/lib/currentTeacher.js.json
+new file mode 100644
+index 000000000..6b676c009
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/lib/currentTeacher.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"0c7ac5f527b2b3e5","at":"+1,39 (added)","box":"a","what":"The owner's rule (23 December 2026): the list of who may read a student's record is their current teacher. A new server file: the current teacher of the students a queued message was about, read in its transaction. Tests: tests/platform/currentTeacherOnly.test.mjs, each with a planted fault."}
++]
+diff --git a/docs/plans/switch-ledger/functions/lib/familyMessageOutbox.js.json b/docs/plans/switch-ledger/functions/lib/familyMessageOutbox.js.json
+new file mode 100644
+index 000000000..b593a3418
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/lib/familyMessageOutbox.js.json
+@@ -0,0 +1,7 @@
++[
++{"key":"01d09449db67c829","at":"+417","box":"a","what":"The owner's rule (23 December 2026): the list of who may read a student's record is their current teacher. The contact a sent text leaves is read by the student's teacher when it is recorded. Tests: tests/platform/currentTeacherOnly.test.mjs, each with a planted fault."},
++{"key":"01d09449db67c829#2","at":"+467","box":"a","what":"The owner's rule (23 December 2026): the list of who may read a student's record is their current teacher. The contact a sent text leaves is read by the student's teacher when it is recorded. Tests: tests/platform/currentTeacherOnly.test.mjs, each with a planted fault."},
++{"key":"30fe8c55ff7c8bc8","at":"+397,8","box":"a","what":"The owner's rule (23 December 2026): the list of who may read a student's record is their current teacher. The contact a sent text leaves is read by the student's teacher when it is recorded. Tests: tests/platform/currentTeacherOnly.test.mjs, each with a planted fault."},
++{"key":"3ea8e74195b0e6c5","at":"+395","box":"a","what":"The owner's rule (23 December 2026): the list of who may read a student's record is their current teacher. The contact a sent text leaves is read by the student's teacher when it is recorded. Tests: tests/platform/currentTeacherOnly.test.mjs, each with a planted fault."},
++{"key":"423d52cbc43b25e2","at":"+36","box":"a","what":"The owner's rule (23 December 2026): the list of who may read a student's record is their current teacher. The contact a sent text leaves is read by the student's teacher when it is recorded. Tests: tests/platform/currentTeacherOnly.test.mjs, each with a planted fault."}
++]
+diff --git a/docs/plans/switch-ledger/functions/lib/studentSessionSummary.js.json b/docs/plans/switch-ledger/functions/lib/studentSessionSummary.js.json
+new file mode 100644
+index 000000000..c46c54476
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/lib/studentSessionSummary.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"2ec1893b85d427e5","at":"+96,3","box":"a","what":"The owner's rule (23 December 2026): the list of who may read a student's record is their current teacher. A session summary is written for that teacher alone. Tests: tests/platform/currentTeacherOnly.test.mjs, each with a planted fault."}
++]
+diff --git a/docs/plans/switch-ledger/functions/lib/teamsNoticeOutbox.js.json b/docs/plans/switch-ledger/functions/lib/teamsNoticeOutbox.js.json
+new file mode 100644
+index 000000000..116687f78
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/lib/teamsNoticeOutbox.js.json
+@@ -0,0 +1,8 @@
++[
++{"key":"0d9de4cc2f95750a","at":"+38","box":"a","what":"The owner's rule (23 December 2026): the list of who may read a student's record is their current teacher. The contact a sent email leaves is read by each student's teacher when it is recorded. Tests: tests/platform/currentTeacherOnly.test.mjs, each with a planted fault."},
++{"key":"2c70a07792b8faa9","at":"+366,2","box":"a","what":"The owner's rule (23 December 2026): the list of who may read a student's record is their current teacher. The contact a sent email leaves is read by each student's teacher when it is recorded. Tests: tests/platform/currentTeacherOnly.test.mjs, each with a planted fault."},
++{"key":"33cf489b1cf4e3af","at":"+362,3","box":"a","what":"The owner's rule (23 December 2026): the list of who may read a student's record is their current teacher. The contact a sent email leaves is read by each student's teacher when it is recorded. Tests: tests/platform/currentTeacherOnly.test.mjs, each with a planted fault."},
++{"key":"58f3d7d41856af2a","at":"+381","box":"a","what":"The owner's rule (23 December 2026): the list of who may read a student's record is their current teacher. The contact a sent email leaves is read by each student's teacher when it is recorded. Tests: tests/platform/currentTeacherOnly.test.mjs, each with a planted fault."},
++{"key":"58f3d7d41856af2a#2","at":"+427","box":"a","what":"The owner's rule (23 December 2026): the list of who may read a student's record is their current teacher. The contact a sent email leaves is read by each student's teacher when it is recorded. Tests: tests/platform/currentTeacherOnly.test.mjs, each with a planted fault."},
++{"key":"68b3cd7b3de3f8fa","at":"+360","box":"a","what":"The owner's rule (23 December 2026): the list of who may read a student's record is their current teacher. The contact a sent email leaves is read by each student's teacher when it is recorded. Tests: tests/platform/currentTeacherOnly.test.mjs, each with a planted fault."}
++]
+diff --git a/docs/plans/switch-ledger/functions/mathPathFunctions.js.json b/docs/plans/switch-ledger/functions/mathPathFunctions.js.json
+index fce4718c9..ae3b32360 100644
+--- a/docs/plans/switch-ledger/functions/mathPathFunctions.js.json
++++ b/docs/plans/switch-ledger/functions/mathPathFunctions.js.json
+@@ -1,11 +1,16 @@
+ [
+ {"key":"51f1fd9cea633622","at":"+3722","box":"d","what":"The mastery record keeps the student's teacher when an answer's event names none (MASTERY-TEACHER-LIST): the stored list, else the student's class; an event that names a teacher is applied as before. Visible: students who had dropped off the TEKS dashboard come back after their next answer. Tests: masteryTeacherList.test.mjs (emulator), masteryHistory.test.mjs."},
++{"key":"5cb75f027bcd4ebc","at":"+3700,3","box":"a","what":"The owner's rule (23 December 2026): the list of who may read a student's record is their current teacher. My Math Path evidence and mastery ask for that teacher inside their own transaction; the same reads as before. Tests: tests/platform/currentTeacherOnly.test.mjs, each with a planted fault."},
+ {"key":"5ef3e92a302c56d6","at":"+1504,81","box":"b","what":"suggestMyGoals, setMyGoal and getMyGoal: behind studentGoals (off), the known-district check (stamping off as shipped refuses too), a deactivated row refused, and setMyGoal also behind GOAL_WRITES_UNLOCKED (false until merges and resets handle goals, S1b)"},
+ {"key":"65295229dae7d77e","at":"+3646,17","box":"d","what":"The mastery record keeps the student's teacher when an answer's event names none (MASTERY-TEACHER-LIST): the stored list, else the student's class; an event that names a teacher is applied as before. Visible: students who had dropped off the TEKS dashboard come back after their next answer. Tests: masteryTeacherList.test.mjs (emulator), masteryHistory.test.mjs."},
+ {"key":"690caaf76916af78","at":"+3718,3","box":"d","what":"The mastery record keeps the student's teacher when an answer's event names none (MASTERY-TEACHER-LIST): the stored list, else the student's class; an event that names a teacher is applied as before. Visible: students who had dropped off the TEKS dashboard come back after their next answer. Tests: masteryTeacherList.test.mjs (emulator), masteryHistory.test.mjs."},
+ {"key":"704892679ed1b335","at":"+10","box":"c","what":"Timestamp joins the firebase-admin/firestore import, for the words' time-to-live date; nothing else reads it"},
+ {"key":"92f340791b34f2d6","at":"+3705,3","box":"d","what":"The mastery record keeps the student's teacher when an answer's event names none (MASTERY-TEACHER-LIST): the stored list, else the student's class; an event that names a teacher is applied as before. Visible: students who had dropped off the TEKS dashboard come back after their next answer. Tests: masteryTeacherList.test.mjs (emulator), masteryHistory.test.mjs."},
+ {"key":"a398d5803f40f38f","at":"+16,2","box":"a","what":"SERVER-KEY-FORM-CHECK (Q51/Q52; the integrator's ruling, its lead page 2026-12-20 18:03 UTC, and the lanes lead's go): commitTeacherQuestionRepair, commitFullAssignmentRepair, createAssignmentContentVersion and seedPathQuestionBank refuse, before their first write, a NEW or CHANGED key written outside the form its box asks for, by the check Pre-Flight shares (functions/shared/answerFormKeyCheck.mjs); a stored key resent unchanged is never refused unless the box's setting itself is new or changed; a check that will not load refuses the call; a call with no answerForm answers, writes and reads as before. No switch: no guarded screen sends what it refuses. Tests: tests/platform/answerFormKeyCheck.test.mjs, tests/integration/callableBoundaries/answerFormKeyServer.test.mjs, answerFormKeyServerUnchanged.test.mjs."},
++{"key":"a6c961f3d5c4662f","at":"+3072,0","box":"a","what":"The owner's rule (23 December 2026): the list of who may read a student's record is their current teacher. My Math Path evidence and mastery ask for that teacher inside their own transaction; the same reads as before. Tests: tests/platform/currentTeacherOnly.test.mjs, each with a planted fault."},
++{"key":"aadad7b1b4fba36a","at":"+3713,3","box":"a","what":"The owner's rule (23 December 2026): the list of who may read a student's record is their current teacher. My Math Path evidence and mastery ask for that teacher inside their own transaction; the same reads as before. Tests: tests/platform/currentTeacherOnly.test.mjs, each with a planted fault."},
+ {"key":"acf38bd195f8e229","at":"+265,22","box":"a","what":"SERVER-KEY-FORM-CHECK (Q51/Q52; the integrator's ruling, its lead page 2026-12-20 18:03 UTC, and the lanes lead's go): commitTeacherQuestionRepair, commitFullAssignmentRepair, createAssignmentContentVersion and seedPathQuestionBank refuse, before their first write, a NEW or CHANGED key written outside the form its box asks for, by the check Pre-Flight shares (functions/shared/answerFormKeyCheck.mjs); a stored key resent unchanged is never refused unless the box's setting itself is new or changed; a check that will not load refuses the call; a call with no answerForm answers, writes and reads as before. No switch: no guarded screen sends what it refuses. Tests: tests/platform/answerFormKeyCheck.test.mjs, tests/integration/callableBoundaries/answerFormKeyServer.test.mjs, answerFormKeyServerUnchanged.test.mjs."},
+-{"key":"c15f3f8a79da3962","at":"+330,7","box":"a","what":"SERVER-KEY-FORM-CHECK (Q51/Q52; the integrator's ruling, its lead page 2026-12-20 18:03 UTC, and the lanes lead's go): commitTeacherQuestionRepair, commitFullAssignmentRepair, createAssignmentContentVersion and seedPathQuestionBank refuse, before their first write, a NEW or CHANGED key written outside the form its box asks for, by the check Pre-Flight shares (functions/shared/answerFormKeyCheck.mjs); a stored key resent unchanged is never refused unless the box's setting itself is new or changed; a check that will not load refuses the call; a call with no answerForm answers, writes and reads as before. No switch: no guarded screen sends what it refuses. Tests: tests/platform/answerFormKeyCheck.test.mjs, tests/integration/callableBoundaries/answerFormKeyServer.test.mjs, answerFormKeyServerUnchanged.test.mjs."}
++{"key":"c15f3f8a79da3962","at":"+330,7","box":"a","what":"SERVER-KEY-FORM-CHECK (Q51/Q52; the integrator's ruling, its lead page 2026-12-20 18:03 UTC, and the lanes lead's go): commitTeacherQuestionRepair, commitFullAssignmentRepair, createAssignmentContentVersion and seedPathQuestionBank refuse, before their first write, a NEW or CHANGED key written outside the form its box asks for, by the check Pre-Flight shares (functions/shared/answerFormKeyCheck.mjs); a stored key resent unchanged is never refused unless the box's setting itself is new or changed; a check that will not load refuses the call; a call with no answerForm answers, writes and reads as before. No switch: no guarded screen sends what it refuses. Tests: tests/platform/answerFormKeyCheck.test.mjs, tests/integration/callableBoundaries/answerFormKeyServer.test.mjs, answerFormKeyServerUnchanged.test.mjs."},
++{"key":"d19b9f08c31b9062","at":"+3096,4","box":"a","what":"The owner's rule (23 December 2026): the list of who may read a student's record is their current teacher. My Math Path evidence and mastery ask for that teacher inside their own transaction; the same reads as before. Tests: tests/platform/currentTeacherOnly.test.mjs, each with a planted fault."},
++{"key":"f7b76c34895085ed","at":"+3102","box":"a","what":"The owner's rule (23 December 2026): the list of who may read a student's record is their current teacher. My Math Path evidence and mastery ask for that teacher inside their own transaction; the same reads as before. Tests: tests/platform/currentTeacherOnly.test.mjs, each with a planted fault."}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/assignmentPrivacy.mjs.json b/docs/plans/switch-ledger/functions/shared/assignmentPrivacy.mjs.json
+new file mode 100644
+index 000000000..bb4d46569
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/assignmentPrivacy.mjs.json
+@@ -0,0 +1,3 @@
++[
++{"key":"9996357e06f13022","at":"+137,2","box":"a","what":"The owner's rule (23 December 2026): the list of who may read a student's record is their current teacher. This record is written by the shared definition. Tests: tests/platform/currentTeacherOnly.test.mjs, each with a planted fault."}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/authorizationContext.mjs.json b/docs/plans/switch-ledger/functions/shared/authorizationContext.mjs.json
+new file mode 100644
+index 000000000..8b452c866
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/authorizationContext.mjs.json
+@@ -0,0 +1,10 @@
++[
++{"key":"0cb47fb6377dd39f","at":"+51,26","box":"a","what":"The owner's rule (23 December 2026): the list of who may read a student's record is their current teacher. The one definition, and the move and backfill plans that use it. An archived class answers as before. Tests: tests/platform/currentTeacherOnly.test.mjs, each with a planted fault."},
++{"key":"208f2f6b88b75f2d","at":"+18,5","box":"a","what":"The owner's rule (23 December 2026): the list of who may read a student's record is their current teacher. The one definition, and the move and backfill plans that use it. An archived class answers as before. Tests: tests/platform/currentTeacherOnly.test.mjs, each with a planted fault."},
++{"key":"25518a84af0dcb87","at":"+33,4","box":"a","what":"The owner's rule (23 December 2026): the shared answer to who teaches a student now asks rosterMembership.mjs. The field list beside it is marked pure, so the browser build drops it: the first load is 102 bytes smaller than main's (two exact builds)."},
++{"key":"815c39e3d9599885","at":"+106,2","box":"a","what":"The owner's rule (23 December 2026): the list of who may read a student's record is their current teacher. The one definition, and the move and backfill plans that use it. An archived class answers as before. Tests: tests/platform/currentTeacherOnly.test.mjs, each with a planted fault."},
++{"key":"96aa780c5509f963","at":"+125,2","box":"a","what":"The owner's rule (23 December 2026): the list of who may read a student's record is their current teacher. The one definition, and the move and backfill plans that use it. An archived class answers as before. Tests: tests/platform/currentTeacherOnly.test.mjs, each with a planted fault."},
++{"key":"b13d1f627f4a4bfd","at":"+173","box":"a","what":"The owner's rule (23 December 2026): the list of who may read a student's record is their current teacher. The one definition, and the move and backfill plans that use it. An archived class answers as before. Tests: tests/platform/currentTeacherOnly.test.mjs, each with a planted fault."},
++{"key":"b3ce66aef9f27b98","at":"+86","box":"a","what":"The owner's rule (23 December 2026): the list of who may read a student's record is their current teacher. The one definition, and the move and backfill plans that use it. An archived class answers as before. Tests: tests/platform/currentTeacherOnly.test.mjs, each with a planted fault."},
++{"key":"e2832c822db61ff0","at":"+131,0","box":"a","what":"The owner's rule (23 December 2026): the list of who may read a student's record is their current teacher. The one definition, and the move and backfill plans that use it. An archived class answers as before. Tests: tests/platform/currentTeacherOnly.test.mjs, each with a planted fault."}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/ccmrPlan.mjs.json b/docs/plans/switch-ledger/functions/shared/ccmrPlan.mjs.json
+new file mode 100644
+index 000000000..298a922fb
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/ccmrPlan.mjs.json
+@@ -0,0 +1,3 @@
++[
++{"key":"2e8ee928130b228f","at":"+229,2","box":"a","what":"The owner's rule (23 December 2026): the list of who may read a student's record is their current teacher. This record is written by the shared definition. Tests: tests/platform/currentTeacherOnly.test.mjs, each with a planted fault."}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/classPoints.mjs.json b/docs/plans/switch-ledger/functions/shared/classPoints.mjs.json
+new file mode 100644
+index 000000000..a70735b43
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/classPoints.mjs.json
+@@ -0,0 +1,7 @@
++[
++{"key":"3cfb8da3dad71296","at":"+404","box":"a","what":"The owner's rule (23 December 2026): the list of who may read a student's record is their current teacher. This record is written by the shared definition. Tests: tests/platform/currentTeacherOnly.test.mjs, each with a planted fault."},
++{"key":"792e594877a02236","at":"+419","box":"a","what":"The owner's rule (23 December 2026): the list of who may read a student's record is their current teacher. This record is written by the shared definition. Tests: tests/platform/currentTeacherOnly.test.mjs, each with a planted fault."},
++{"key":"86c0d8db92dd44e9","at":"+3","box":"a","what":"The owner's rule (23 December 2026): the list of who may read a student's record is their current teacher. This record is written by the shared definition. Tests: tests/platform/currentTeacherOnly.test.mjs, each with a planted fault."},
++{"key":"d9b874ea5574a276","at":"+397,6","box":"a","what":"The owner's rule (23 December 2026): the list of who may read a student's record is their current teacher. This record is written by the shared definition. Tests: tests/platform/currentTeacherOnly.test.mjs, each with a planted fault."},
++{"key":"dc206743e7944b3a","at":"+407","box":"a","what":"The owner's rule (23 December 2026): the list of who may read a student's record is their current teacher. This record is written by the shared definition. Tests: tests/platform/currentTeacherOnly.test.mjs, each with a planted fault."}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/masteryHistory.mjs.json b/docs/plans/switch-ledger/functions/shared/masteryHistory.mjs.json
+index a61ca4151..5ef8817b3 100644
+--- a/docs/plans/switch-ledger/functions/shared/masteryHistory.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/masteryHistory.mjs.json
+@@ -1,3 +1,6 @@
+ [
+-{"key":"167cd98c5487ac0e","at":"+202,19","box":"d","what":"The mastery record keeps the student's teacher when an answer's event names none (MASTERY-TEACHER-LIST): the stored list, else the student's class; an event that names a teacher is applied as before. Visible: students who had dropped off the TEKS dashboard come back after their next answer. Tests: masteryTeacherList.test.mjs (emulator), masteryHistory.test.mjs."}
++{"key":"167cd98c5487ac0e","at":"+202,19","box":"d","what":"The mastery record keeps the student's teacher when an answer's event names none (MASTERY-TEACHER-LIST): the stored list, else the student's class; an event that names a teacher is applied as before. Visible: students who had dropped off the TEKS dashboard come back after their next answer. Tests: masteryTeacherList.test.mjs (emulator), masteryHistory.test.mjs."},
++{"key":"4dcf890556387d71","at":"+215,8","box":"a","what":"The owner's rule (23 December 2026): the list of who may read a student's record is their current teacher. This record is written by the shared definition. Tests: tests/platform/currentTeacherOnly.test.mjs, each with a planted fault."},
++{"key":"8162c73735058f4a","at":"+202","box":"a","what":"The owner's rule (23 December 2026): the list of who may read a student's record is their current teacher. This record is written by the shared definition. Tests: tests/platform/currentTeacherOnly.test.mjs, each with a planted fault."},
++{"key":"8e4a120ca5bb4be0","at":"+205,9","box":"a","what":"The owner's rule (23 December 2026): the list of who may read a student's record is their current teacher. This record is written by the shared definition. Tests: tests/platform/currentTeacherOnly.test.mjs, each with a planted fault."}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/studentAssignmentOverrides.mjs.json b/docs/plans/switch-ledger/functions/shared/studentAssignmentOverrides.mjs.json
+new file mode 100644
+index 000000000..1d71022cf
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/studentAssignmentOverrides.mjs.json
+@@ -0,0 +1,6 @@
++[
++{"key":"2f1f4fab3a336b2f","at":"+66","box":"a","what":"The owner's rule (23 December 2026): the list of who may read a student's record is their current teacher. This record is written by the shared definition. Tests: tests/platform/currentTeacherOnly.test.mjs, each with a planted fault."},
++{"key":"578fca29a92d88ba","at":"+662,2","box":"a","what":"The owner's rule (23 December 2026): the list of who may read a student's record is their current teacher. This record is written by the shared definition. Tests: tests/platform/currentTeacherOnly.test.mjs, each with a planted fault."},
++{"key":"b9adb1c53ec94a1c","at":"+675","box":"a","what":"The owner's rule (23 December 2026): the list of who may read a student's record is their current teacher. This record is written by the shared definition. Tests: tests/platform/currentTeacherOnly.test.mjs, each with a planted fault."},
++{"key":"e78ceecc5503b307","at":"+667","box":"a","what":"The owner's rule (23 December 2026): the list of who may read a student's record is their current teacher. This record is written by the shared definition. Tests: tests/platform/currentTeacherOnly.test.mjs, each with a planted fault."}
++]
+diff --git a/functions/lib/classRewardStore.js b/functions/lib/classRewardStore.js
+index 262758099..40df901c0 100644
+--- a/functions/lib/classRewardStore.js
++++ b/functions/lib/classRewardStore.js
+@@ -332,7 +332,10 @@ async function resolveClassRewardRequest(db, {
+     if (plan.refund) {
+       if (!refundSnap.exists) {
+         const account = accountSnap.exists ? accountSnap.data() : classPoints.emptyAccount({ studentId, classId });
+-        const authorization = classPoints.classPointsAuthorizationContext({ classRecord, existingRecord: accountSnap.exists ? account : null });
++        // A decline may come after the student has left this class.
++        const authorization = classPoints.classPointsAuthorizationContext({
++          classRecord, existingRecord: accountSnap.exists ? account : null, studentRecord: studentSnap.data() || {},
++        });
+         const refund = rules.buildClassRewardRefund({
+           request: { ...request, requestDocId: input.requestDocId },
+           sourceType: classPoints.SOURCE_TYPES.REWARD_REFUND,
+@@ -363,7 +366,7 @@ async function resolveClassRewardRequest(db, {
+  * A class changed hands (or a student joined it): give the class's current
+  * teacher of record access to this student's reward requests FOR THAT CLASS,
+  * exactly as the wallet and ledger rows are re-pointed (reauthorizeClassPointsRecord:
+- * same class only, origin frozen, the access list grows). Without this the new
++ * same class only, origin frozen, the list becomes the new teacher). Without this the new
+  * teacher's pending panel — a query on authorizedTeacherEmails — never shows
+  * the request, and the old teacher can no longer resolve it, so the student's
+  * points stay locked. Called from reauthorizeStudentRecords in functions/index.js.
+diff --git a/functions/lib/currentTeacher.js b/functions/lib/currentTeacher.js
+new file mode 100644
+index 000000000..e3c843b9d
+--- /dev/null
++++ b/functions/lib/currentTeacher.js
+@@ -0,0 +1,39 @@
++/*
++ * WHO TEACHES EACH OF THESE STUDENTS NOW, read inside a transaction.
++ *
++ * For a record written about a student some time after it was asked for (a
++ * queued message to a family): the student may have changed class since. The
++ * answer is shared/authorizationContext.mjs currentTeacherList, from the
++ * student's roster row and the class it names.
++ *
++ * READS: one roster row a student, and one class for each class they are in.
++ * A transaction must read before it writes, so call this first.
++ */
++let sharedModule = null;
++const access = async () => {
++  if (!sharedModule) sharedModule = await import("../shared/authorizationContext.mjs");
++  return sharedModule;
++};
++
++const validId = (value) => {
++  const id = String(value ?? "").trim();
++  return id && !id.includes("/") ? id : "";
++};
++
++/** Map of student id to the list a new record about them carries: one address, or none. */
++async function currentTeacherListsInTransaction(db, transaction, studentIds) {
++  const { currentTeacherList } = await access();
++  const ids = [...new Set((studentIds || []).map(validId).filter(Boolean))];
++  const rows = await Promise.all(ids.map((id) => transaction.get(db.collection("grades").doc(id))));
++  const students = rows.map((row) => (row.exists ? row.data() || {} : null));
++  const classIds = [...new Set(students.map((student) => validId(student?.classId)).filter(Boolean))];
++  const classes = await Promise.all(classIds.map((id) => transaction.get(db.collection("classes").doc(id))));
++  const classById = new Map(classes.map((entry, index) => [
++    classIds[index], entry.exists ? { ...entry.data(), classId: classIds[index] } : null,
++  ]));
++  return new Map(ids.map((id, index) => [
++    id, currentTeacherList({ student: students[index], classRecord: classById.get(validId(students[index]?.classId)) || null }),
++  ]));
++}
++
++module.exports = { currentTeacherListsInTransaction };
+diff --git a/functions/lib/familyMessageOutbox.js b/functions/lib/familyMessageOutbox.js
+index c40bb9359..a9e9eef71 100644
+--- a/functions/lib/familyMessageOutbox.js
++++ b/functions/lib/familyMessageOutbox.js
+@@ -34,6 +34,7 @@
+ const crypto = require("node:crypto");
+ const { getSharedSetting, setSharedSetting, txGetSharedSetting } = require("./sharedSettings");
+ const { districtStampFor } = require("./districtStamp");
++const { currentTeacherListsInTransaction } = require("./currentTeacher");
+ 
+ let sharedModules = null;
+ const loadShared = async () => {
+@@ -395,9 +396,16 @@ async function startFamilyMessage({ db, teacherEmail, messageId, attemptId, nowM
+ }
+ 
+ /** Write the Parent Contacts record and the message's state together. */
+-function writeSent(db, transaction, { ref, stored, update, logContact, nowMs, serverTimestamp, messages, stamp }) {
++async function writeSent(db, transaction, { ref, stored, update, logContact, nowMs, serverTimestamp, messages, stamp }) {
+   const contactId = contactIdFor(stored.id);
+-  const contact = messages.parentContactForFamilyMessage({ ...stored, ...update }, { ...logContact, nowMs });
++  // The student may have changed class since this was queued: the contact is
++  // read by their teacher now, and still says who sent it. Read before any write.
++  const studentId = text(stored.studentId);
++  const teachers = await currentTeacherListsInTransaction(db, transaction, [studentId]);
++  const contact = {
++    ...messages.parentContactForFamilyMessage({ ...stored, ...update }, { ...logContact, nowMs }),
++    authorizedTeacherEmails: teachers.get(studentId) || [],
++  };
+   transaction.set(db.collection("parentContactLogs").doc(contactId), stamp(db.collection("parentContactLogs").doc(contactId), { ...contact, createdAtServer: serverTimestamp() }));
+   transaction.update(ref, { ...update, parentContactId: contactId });
+   return contactId;
+@@ -411,7 +419,7 @@ async function reportFamilyMessage({ db, teacherEmail, messageId, attemptId, out
+     const { ref, stored } = await ownMessage(db, transaction, teacher, messageId);
+     const { update, logContact } = messages.reportFamilyMessage(stored, { attemptId, outcome, reason, confirmation, nowMs });
+     if (logContact) {
+-      const parentContactId = writeSent(db, transaction, { ref, stored, update, logContact, nowMs, serverTimestamp, messages, stamp });
++      const parentContactId = await writeSent(db, transaction, { ref, stored, update, logContact, nowMs, serverTimestamp, messages, stamp });
+       return { messageId: stored.id, state: update.state, parentContactId };
+     }
+     transaction.update(ref, update);
+@@ -462,7 +470,7 @@ async function resolveFamilyMessage({ db, teacherEmail, messageId, action, nowMs
+     const { update, logContact } = messages.teacherFamilyMessageAction(stored, { action, nowMs, by: teacher, others });
+     if (outreachRequeue) transaction.set(guard, stamp(guard, { queueGuardAtMs: nowMs, queueGuardMessageId: stored.id }), { merge: true });
+     if (logContact) {
+-      const parentContactId = writeSent(db, transaction, { ref, stored, update, logContact, nowMs, serverTimestamp, messages, stamp });
++      const parentContactId = await writeSent(db, transaction, { ref, stored, update, logContact, nowMs, serverTimestamp, messages, stamp });
+       return { ...messages.familyMessageView({ ...stored, ...update }, nowMs), parentContactId };
+     }
+     transaction.update(ref, update);
+diff --git a/functions/lib/studentSessionSummary.js b/functions/lib/studentSessionSummary.js
+index 8d4e4cb66..825a1aa02 100644
+--- a/functions/lib/studentSessionSummary.js
++++ b/functions/lib/studentSessionSummary.js
+@@ -93,13 +93,9 @@ function buildMergedSessionSummary({
+   const observedCorrect = hasSessionCounts ? Math.max(0, finite(live.correctCount)) : counts.correct;
+   const assignedTeacherEmail = clean(gradeData.assignedTeacherEmail).toLowerCase();
+   const classId = clean(live.classId || gradeData.classId) || null;
+-  const previousAuthorized = Array.isArray(previous.authorizedTeacherEmails)
+-    ? previous.authorizedTeacherEmails.map((value) => clean(value).toLowerCase()).filter(Boolean)
+-    : [];
+-  const authorizedTeacherEmails = [...new Set([
+-    ...previousAuthorized,
+-    assignedTeacherEmail,
+-  ].filter(Boolean))].sort();
++  // The student's teacher now, replacing whoever was named before
++  // (functions/shared/authorizationContext.mjs).
++  const authorizedTeacherEmails = assignedTeacherEmail ? [assignedTeacherEmail] : [];
+ 
+   const answered = Math.max(finite(previous.answered), observedAnswered);
+   const correct = Math.max(finite(previous.correct), observedCorrect);
+diff --git a/functions/lib/teamsNoticeOutbox.js b/functions/lib/teamsNoticeOutbox.js
+index f80e35dfd..4721ddc53 100644
+--- a/functions/lib/teamsNoticeOutbox.js
++++ b/functions/lib/teamsNoticeOutbox.js
+@@ -36,6 +36,7 @@
+ const crypto = require("node:crypto");
+ const { getSharedSetting, setSharedSetting, txGetSharedSetting } = require("./sharedSettings");
+ const { districtStampFor } = require("./districtStamp");
++const { currentTeacherListsInTransaction } = require("./currentTeacher");
+ 
+ let sharedModules = null;
+ const loadShared = async () => {
+@@ -360,10 +361,14 @@ async function startTeamsNotice({ db, teacherEmail, jobId, attemptId, nowMs }) {
+ }
+ 
+ /** Write the Parent Contacts records and the job's state together. */
+-function writeSent(db, transaction, { ref, stored, update, logContacts, nowMs, serverTimestamp, notices, stamp }) {
++async function writeSent(db, transaction, { ref, stored, update, logContacts, nowMs, serverTimestamp, notices, stamp }) {
+   const contacts = notices.parentContactsForTeamsNotice({ ...stored, ...update }, { ...logContacts, nowMs });
++  // Each contact is read by that student's teacher now, who may not be the
++  // teacher who sent it. Every row is read before any write.
++  const teachers = await currentTeacherListsInTransaction(db, transaction, contacts.map(({ record }) => record.studentId));
+   contacts.forEach(({ id, record }) => {
+-    transaction.set(db.collection("parentContactLogs").doc(id), stamp(db.collection("parentContactLogs").doc(id), { ...record, createdAtServer: serverTimestamp() }));
++    const authorizedTeacherEmails = teachers.get(record.studentId) || [];
++    transaction.set(db.collection("parentContactLogs").doc(id), stamp(db.collection("parentContactLogs").doc(id), { ...record, authorizedTeacherEmails, createdAtServer: serverTimestamp() }));
+   });
+   const parentContactIds = contacts.map(({ id }) => id);
+   transaction.update(ref, { ...update, parentContactIds });
+@@ -378,7 +383,7 @@ async function reportTeamsNotice({ db, teacherEmail, jobId, attemptId, outcome,
+     const { ref, stored } = await ownJob(db, transaction, teacher, jobId);
+     const { update, logContacts } = notices.reportTeamsNotice(stored, { attemptId, outcome, reason, confirmation, nowMs });
+     if (logContacts) {
+-      const parentContactIds = writeSent(db, transaction, { ref, stored, update, logContacts, nowMs, serverTimestamp, notices, stamp });
++      const parentContactIds = await writeSent(db, transaction, { ref, stored, update, logContacts, nowMs, serverTimestamp, notices, stamp });
+       return { jobId: stored.id, state: update.state, recipients: update.recipients.length, parentContactIds, reason: update.reason };
+     }
+     transaction.update(ref, update);
+@@ -425,7 +430,7 @@ async function resolveTeamsNotice({ db, teacherEmail, jobId, action, acknowledge
+     }
+     const { update, logContacts } = notices.teacherTeamsNoticeAction(stored, { action, nowMs, by: teacher, acknowledged: acknowledged === true, classJobs });
+     if (logContacts) {
+-      const parentContactIds = writeSent(db, transaction, { ref, stored, update, logContacts, nowMs, serverTimestamp, notices, stamp });
++      const parentContactIds = await writeSent(db, transaction, { ref, stored, update, logContacts, nowMs, serverTimestamp, notices, stamp });
+       return { ...notices.teamsNoticeView({ ...stored, ...update }, nowMs), parentContactIds };
+     }
+     transaction.update(ref, update);
+diff --git a/functions/mathPathFunctions.js b/functions/mathPathFunctions.js
+index c7de513e4..448e9cd17 100644
+--- a/functions/mathPathFunctions.js
++++ b/functions/mathPathFunctions.js
+@@ -3086,16 +3086,6 @@ exports.submitPathResponse = onCall(withCallerDistrict("submitPathResponse", (re
+   // transaction, a cold-start cost paid on a finished check (MP17).
+   const retentionCheck = await import("./shared/pathRetentionCheck.mjs");
+ 
+-  // The authorization context this evidence will carry, resolved from the
+-  // student's class before the transaction so the read is not inside it.
+-  const auth = await authorizationContext();
+-  const studentRecord = await db.collection("grades").doc(studentId).get();
+-  const authorizationFields = auth.buildAuthorizationContext({
+-    studentId,
+-    student: studentRecord.data() || null,
+-    classRecord: await loadStudentClass(db, studentRecord.data()),
+-  });
+-
+   // Everything routing needs to reason with, read BEFORE the transaction opens.
+   // The mastery profile is what the student knew coming in; the coverage
+   // indexes are what the bank can actually teach. Both are read-only inputs, so
+@@ -3120,9 +3110,13 @@ exports.submitPathResponse = onCall(withCallerDistrict("submitPathResponse", (re
+   let answerHistoryInput = null;
+   const transactionResult = await db.runTransaction(async (transaction) => {
+     answerHistoryInput = null;
+-    const [sessionSnapshot, submissionSnapshot] = await Promise.all([
++    // Who may read this evidence is the student's teacher as it is written:
++    // read here, so an answer sent during a class move cannot name the teacher
++    // the student just left.
++    const [sessionSnapshot, submissionSnapshot, authorizationFields] = await Promise.all([
+       transaction.get(sessionRef),
+       transaction.get(submissionRef),
++      currentClassContext(transaction, db, studentId),
+     ]);
+     if (submissionSnapshot.exists) return { duplicate: true, result: submissionSnapshot.data()?.result };
+     if (!sessionSnapshot.exists || sessionSnapshot.data()?.studentId !== studentId) throw new HttpsError("not-found", "That My Math Path session is not available.");
+@@ -3722,8 +3716,9 @@ exports.updateMyMathPathMasteryFromEvidence = onDocumentCreated(
+       const stored = profileSnapshot.exists ? (profileSnapshot.data() || {}) : {};
+       const profiles = { ...(stored.profiles || {}) };
+       // Read here, before the first write, as a transaction requires.
+-      const authorizationSource = masteryHistory.masteryAuthorizationSource({ evidence, stored })
+-        || await currentClassContext(transaction, db, studentId);
++      const authorizationSource = masteryHistory.masteryAuthorizationSource({
++        evidence, stored, current: await currentClassContext(transaction, db, studentId),
++      });
+ 
+       // ONE definition of Mastered (functions/shared/masteryRule.mjs), read
+       // by the wheel, the Path map, Recommended and the prerequisite locks.
+@@ -3734,10 +3729,9 @@ exports.updateMyMathPathMasteryFromEvidence = onDocumentCreated(
+       // history (masteryScoring.mjs compactQuestionRows).
+       masteryScoring.compactQuestionRows(profiles);
+ 
+-      // The mastery profile inherits the evidence's authorization context, or,
+-      // when the evidence names no teacher, keeps its own; the student's class
+-      // answers only when neither does (masteryAuthorizationSource). The
+-      // history below inherits the very same context object.
++      // Read by the student's teacher today, whoever the evidence names
++      // (masteryAuthorizationSource). The history below inherits the very same
++      // context object.
+       const authorization = masteryHistory.derivedMasteryAuthorization(authorizationSource);
+       // Whole, not merged: a merge would keep question rows dropped from the
+       // bounded lists. `stored` was read in this transaction, so nothing else
+diff --git a/functions/shared/assignmentPrivacy.mjs b/functions/shared/assignmentPrivacy.mjs
+index 927afa8a1..16b2bcda1 100644
+--- a/functions/shared/assignmentPrivacy.mjs
++++ b/functions/shared/assignmentPrivacy.mjs
+@@ -134,7 +134,8 @@ export const buildExtensionGrantRecord = ({
+     grantedByEmail: cleanEmail(grantedByEmail) || null,
+     grantedAtMs: millisOrNull(grantedAtMs),
+     source: String(source || 'applyStudentAttendanceExtension'),
+-    authorizedTeacherEmails: authorizedEmails(grantedByEmail, teacherOfRecordEmail),
++    // The student's teacher now. `grantedByEmail` says who gave it, and gives no access.
++    authorizedTeacherEmails: authorizedEmails(teacherOfRecordEmail),
+   };
+ };
+ 
+diff --git a/functions/shared/authorizationContext.mjs b/functions/shared/authorizationContext.mjs
+index 73817bced..0251e3407 100644
+--- a/functions/shared/authorizationContext.mjs
++++ b/functions/shared/authorizationContext.mjs
+@@ -15,11 +15,11 @@
+ //   written once and never rewritten. A student who moves in March did not
+ //   retroactively do their February work in a different class.
+ //
+-//   WHO MAY READ IT is a current instructional relationship, and that DOES
+-//   change. `authorizedTeacherEmails` carries the teacher who was there when
+-//   the record was made — they taught the student, and their own gradebook
+-//   should not empty out behind them — plus the student's current teacher, who
+-//   needs the history to teach the child in front of them.
++//   WHO MAY READ IT is the student's current teacher, and nobody else but an
++//   administrator. The owner's rule (23 December 2026): "No former teacher
++//   access to student records." `authorizedTeacherEmails` holds that one
++//   address, or none for a student with no teacher. The origin fields say
++//   where a record came from; they give nobody access.
+ //
+ // So a reassignment rewrites the access list and never the record. Both halves
+ // of "preserve an honest historical record" and "the new teacher can actually
+@@ -30,8 +30,10 @@
+ // on a rare administrative action, which is the right place to pay for a read
+ // path that has to be fast and correct every day.
+ 
+-/** Fields every teacher-readable child record carries. */
+-export const AUTHORIZATION_FIELDS = Object.freeze([
++import { classIdsOfStudent, teachersOfClass } from './rosterMembership.mjs';
++
++/** Fields every teacher-readable child record carries. (Marked pure: the browser build then drops it, and no screen loads a file for it.) */
++export const AUTHORIZATION_FIELDS = /* @__PURE__ */ Object.freeze([
+   'studentId',
+   'classId',
+   'authorizedTeacherEmails',
+@@ -46,6 +48,32 @@ const email = (value) => {
+ 
+ const uniqueEmails = (values) => [...new Set(values.map(email).filter(Boolean))].sort();
+ 
++/**
++ * THE ONE ANSWER TO "WHO TEACHES THIS STUDENT NOW".
++ *
++ * The teacher of record of the class the student is in. `classRecord` is
++ * believed only when it IS that class: a record about an old class (a wallet, a
++ * reward request) must not name the old class's teacher. Otherwise the roster
++ * row's own copy of its class's teacher answers. Empty when there is nobody.
++ * This list is what a record's `authorizedTeacherEmails` holds.
++ *
++ * `student` may be left out only where `classRecord` is known to be the
++ * student's class (a class move, a roster check just made).
++ *
++ * AN ARCHIVED CLASS STILL ANSWERS WITH ITS TEACHER, as it always has. When that
++ * ends is the owner's to decide; this is the place it would change.
++ */
++export const currentTeacherList = ({ student = null, classRecord = null } = {}) => {
++  const classIds = classIdsOfStudent(student);
++  const recordClassId = String(classRecord?.classId ?? '').trim();
++  const isTheirClass = !classIds.length || !recordClassId || classIds.includes(recordClassId);
++  const ofClass = isTheirClass ? teachersOfClass(classRecord).map((teacher) => teacher.email) : [];
++  return uniqueEmails(ofClass.length ? ofClass : [student?.assignedTeacherEmail]);
++};
++
++/** That teacher's address, or null when there is nobody. */
++export const currentTeacherEmail = (context = {}) => currentTeacherList(context)[0] || null;
++
+ /**
+  * The authorization context for a NEW record.
+  *
+@@ -55,7 +83,7 @@ const uniqueEmails = (values) => [...new Set(values.map(email).filter(Boolean))]
+  */
+ export const buildAuthorizationContext = ({ studentId, classRecord = null, student = null }) => {
+   const classId = classRecord?.classId ?? student?.classId ?? null;
+-  const teacher = email(classRecord?.teacherOfRecord ?? student?.assignedTeacherEmail);
++  const teacher = currentTeacherEmail({ student, classRecord });
+   return {
+     studentId: String(studentId || ''),
+     classId,
+@@ -75,13 +103,8 @@ export const buildAuthorizationContext = ({ studentId, classRecord = null, stude
+  */
+ export const reauthorizeContext = (existing = {}, { classRecord = null } = {}) => {
+   const nextClassId = classRecord?.classId ?? null;
+-  const nextTeacher = email(classRecord?.teacherOfRecord);
+-
+-  // The origin teacher keeps their access. They taught this student when the
+-  // work happened; removing them would empty out a gradebook they are still
+-  // accountable for.
+-  const keep = email(existing.originTeacherEmail);
+-  const authorizedTeacherEmails = uniqueEmails([keep, nextTeacher]);
++  // Replaced, never added to: the teacher the student left is not kept.
++  const authorizedTeacherEmails = currentTeacherList({ classRecord });
+ 
+   const unchanged = (existing.classId ?? null) === nextClassId
+     && sameList(existing.authorizedTeacherEmails, authorizedTeacherEmails);
+@@ -99,12 +122,13 @@ const sameList = (left, right) => {
+ /**
+  * Whether this record is missing the fields the security rule reads.
+  *
++ * An EMPTY list is not missing: it is a student with no teacher now.
++ *
+  * Used by the backfill to find records written before this existed, and by a
+  * test that refuses to let a new write path forget them.
+  */
+ export const needsAuthorizationBackfill = (record = {}) => (
+   !Array.isArray(record.authorizedTeacherEmails)
+-  || record.authorizedTeacherEmails.length === 0
+   || record.originTeacherEmail === undefined
+ );
+ 
+@@ -146,10 +170,7 @@ export const planAuthorizationBackfill = ({ records = [], studentId, classRecord
+         // per-record from data that is not there.
+         originClassId: record.originClassId ?? fresh.originClassId,
+         originTeacherEmail: record.originTeacherEmail ?? fresh.originTeacherEmail,
+-        authorizedTeacherEmails: uniqueEmails([
+-          record.originTeacherEmail ?? fresh.originTeacherEmail,
+-          fresh.originTeacherEmail,
+-        ]),
++        authorizedTeacherEmails: fresh.authorizedTeacherEmails,
+         authorizationBackfilledAt: true,
+       },
+     });
+diff --git a/functions/shared/ccmrPlan.mjs b/functions/shared/ccmrPlan.mjs
+index f01c5bfc1..14679096f 100644
+--- a/functions/shared/ccmrPlan.mjs
++++ b/functions/shared/ccmrPlan.mjs
+@@ -226,8 +226,8 @@ const sameEmails = (left, right) => {
+  * Authorization is copied from the student's roster row exactly as for the
+  * other per-student documents (functions/shared/authorizationContext.mjs): the
+  * first save records the class and teacher of record; a later save after a
+- * class move keeps that origin teacher and adds the current one, the same rule
+- * a class reassignment applies.
++ * class move keeps that origin as history and names only the current teacher as
++ * a reader, the same rule a class reassignment applies.
+  *
+  * `since` on each goal is when the student first chose it, kept across saves,
+  * so "preparing for the ACT since September" stays true after a date change.
+diff --git a/functions/shared/classPoints.mjs b/functions/shared/classPoints.mjs
+index 95b826c21..771143f69 100644
+--- a/functions/shared/classPoints.mjs
++++ b/functions/shared/classPoints.mjs
+@@ -1,5 +1,6 @@
+ import { createHash } from 'node:crypto';
+ 
++import { currentTeacherList } from './authorizationContext.mjs';
+ import { acceptStudentNamePart, resolveStudentIdentity, splitStudentDisplayName } from './studentIdentity.mjs';
+ 
+ // Class Points: a classroom participation reward currency, scoped to
+@@ -393,19 +394,17 @@ export const applyTransaction = (account, transaction) => {
+  * had.
+  *
+  * `originTeacherEmail` is frozen at whoever taught the class when this
+- * studentId+classId wallet was first created — mirroring the origin/current
+- * split in functions/shared/authorizationContext.mjs — and, per MathMaster's
+- * existing historical-authorization policy, is never dropped from
+- * `authorizedTeacherEmails` even after the class changes hands.
++ * studentId+classId wallet was first created. It is history and gives nobody
++ * access: the list is the student's current teacher only
++ * (functions/shared/authorizationContext.mjs).
++ *
++ * `studentRecord` is the student's roster row. Pass it wherever the student may
++ * have left `classRecord`'s class; without it the class is taken to be theirs.
+  */
+-export const classPointsAuthorizationContext = ({ classRecord = null, existingRecord = null } = {}) => {
++export const classPointsAuthorizationContext = ({ classRecord = null, existingRecord = null, studentRecord = null } = {}) => {
+   const currentTeacher = cleanEmail(classRecord?.teacherOfRecord);
+   const originTeacherEmail = cleanEmail(existingRecord?.originTeacherEmail) || currentTeacher;
+-  const authorizedTeacherEmails = uniqueEmails([
+-    ...(Array.isArray(existingRecord?.authorizedTeacherEmails) ? existingRecord.authorizedTeacherEmails : []),
+-    originTeacherEmail,
+-    currentTeacher,
+-  ]);
++  const authorizedTeacherEmails = currentTeacherList({ student: studentRecord, classRecord });
+   return { originTeacherEmail, authorizedTeacherEmails };
+ };
+ 
+@@ -417,7 +416,7 @@ export const classPointsAuthorizationContext = ({ classRecord = null, existingRe
+  * between classes: a record belonging to a DIFFERENT class than
+  * `classRecord` (e.g. a wallet the student earned before moving classes) is
+  * left completely untouched, never re-pointed at the student's new class.
+- * Only a record for the SAME class gains the new teacher's access, and the
++ * A record for the SAME class changes to the new teacher alone, and the
+  * classId itself is never part of the returned change.
+  */
+ export const reauthorizeClassPointsRecord = (record = {}, { classRecord = null } = {}) => {
+diff --git a/functions/shared/masteryHistory.mjs b/functions/shared/masteryHistory.mjs
+index 586201919..e68afd62e 100644
+--- a/functions/shared/masteryHistory.mjs
++++ b/functions/shared/masteryHistory.mjs
+@@ -199,24 +199,27 @@ export const derivedMasteryAuthorization = (evidence = {}) => ({
+   authorizedTeacherEmails: Array.isArray(evidence?.authorizedTeacherEmails) ? evidence.authorizedTeacherEmails : [],
+ });
+ 
+-const namesATeacher = (record) => Array.isArray(record?.authorizedTeacherEmails) && record.authorizedTeacherEmails.length > 0;
++const hasOrigin = (record) => record?.originTeacherEmail !== undefined && record?.originTeacherEmail !== null;
+ 
+ /**
+- * Which record that context is taken from: the first of these that names a
+- * teacher. Only a My Math Path answer's event carries the list; an assignment
+- * answer, a released exam, a modeling lab and Live Challenge do not, and
+- * copying their empty one took the teacher off the student's mastery record
+- * (and the student off the teacher's TEKS dashboard) at the next answer.
+- *   evidence  the event being applied, when it says who may read it;
+- *   stored    the mastery profile as it stands (a class move keeps its list
+- *             current, accountsFunctions.js reauthorizeStudentRecords);
+- *   current   the student's class today (buildAuthorizationContext), for a
+- *             student whose record has never named anyone.
+- * Undefined when none does: the caller reads `current` only then.
++ * The context both documents carry: who may read is the student's class TODAY
++ * (`current`, buildAuthorizationContext read in the same transaction), never
++ * what an answer or the stored profile says. An event written before a class
++ * move names the teacher the student left, and applying it late would put that
++ * teacher back and take the present one off. An assignment answer names nobody,
++ * and copying its empty list once took the teacher off the record.
++ *
++ * Where the record came from stays history: the answer's own origin, else the
++ * stored one, else today's class.
+  */
+-export const masteryAuthorizationSource = ({ evidence = null, stored = null, current = null } = {}) => (
+-  [evidence, stored, current].find(namesATeacher)
+-);
++export const masteryAuthorizationSource = ({ evidence = null, stored = null, current = null } = {}) => {
++  const origin = [evidence, stored, current].find(hasOrigin) || null;
++  return {
++    ...current,
++    originClassId: origin?.originClassId ?? origin?.classId ?? null,
++    originTeacherEmail: origin?.originTeacherEmail ?? null,
++  };
++};
+ 
+ /**
+  * The whole studentMasteryHistory document after one mastery update.
+diff --git a/functions/shared/studentAssignmentOverrides.mjs b/functions/shared/studentAssignmentOverrides.mjs
+index ef67cd1c2..09296e640 100644
+--- a/functions/shared/studentAssignmentOverrides.mjs
++++ b/functions/shared/studentAssignmentOverrides.mjs
+@@ -63,6 +63,7 @@
+  * Pure: no Firestore, no clock. The callables, the migration, the absorber
+  * trigger, the browser and the tests all read this one definition.
+  */
++import { currentTeacherEmail } from './authorizationContext.mjs';
+ import { parseInstant } from './instructionalCalendar.mjs';
+ 
+ export const STUDENT_ASSIGNMENT_OVERRIDES_COLLECTION = 'studentAssignmentOverrides';
+@@ -658,12 +659,12 @@ const uniqueEmails = (values) => [...new Set(list(values).map(cleanEmail).filter
+ 
+ /**
+  * The authorization context for a record (authorizationContext.mjs fields):
+- * the student's class and teacher of record now, plus the teacher who was
+- * accountable when the record was first written.
++ * the student's class and their current teacher, who alone may read it. The
++ * teacher when the record was first written is kept as history.
+  */
+ export const overrideAuthorizationContext = ({ existing = null, studentId, classRecord = null, student = null } = {}) => {
+   const classId = clean(classRecord?.classId ?? student?.classId) || null;
+-  const teacher = cleanEmail(classRecord?.teacherOfRecord ?? student?.assignedTeacherEmail) || null;
++  const teacher = currentTeacherEmail({ student, classRecord });
+   const originTeacherEmail = existing?.originTeacherEmail !== undefined ? (existing.originTeacherEmail || null) : teacher;
+   const originClassId = existing?.originClassId !== undefined ? (existing.originClassId || null) : classId;
+   return {
+@@ -671,7 +672,7 @@ export const overrideAuthorizationContext = ({ existing = null, studentId, class
+     classId,
+     originClassId,
+     originTeacherEmail,
+-    authorizedTeacherEmails: uniqueEmails([originTeacherEmail, teacher]),
++    authorizedTeacherEmails: uniqueEmails([teacher]),
+   };
+ };
+ 
+diff --git a/scripts/lib/latePassGrant.mjs b/scripts/lib/latePassGrant.mjs
+index 988f3a1cc..5875eb6f8 100644
+--- a/scripts/lib/latePassGrant.mjs
++++ b/scripts/lib/latePassGrant.mjs
+@@ -114,9 +114,8 @@ export const skipReason = ({ student = {}, classRecord = undefined } = {}) => {
+ const teachersFor = (classRecord, existing = null) => {
+   const teacher = email(classRecord?.teacherOfRecord);
+   const origin = email(existing?.originTeacherEmail) || teacher;
+-  const list = [...(Array.isArray(existing?.authorizedTeacherEmails) ? existing.authorizedTeacherEmails : []), origin, teacher]
+-    .map(email).filter(Boolean);
+-  return { originTeacherEmail: origin || null, authorizedTeacherEmails: [...new Set(list)] };
++  // The class's teacher now, and nobody from before (functions/shared/authorizationContext.mjs).
++  return { originTeacherEmail: origin || null, authorizedTeacherEmails: teacher ? [teacher] : [] };
+ };
+ 
+ /** A new pass for one slot. */
+diff --git a/tests/integration/assignmentPrivacyMigration.test.mjs b/tests/integration/assignmentPrivacyMigration.test.mjs
+index c4da5f4c8..1ba059cc0 100644
+--- a/tests/integration/assignmentPrivacyMigration.test.mjs
++++ b/tests/integration/assignmentPrivacyMigration.test.mjs
+@@ -142,10 +142,10 @@ test('a run moves the details off the shared document, verbatim, and keeps the d
+   assert.equal(record.studentId, 'pm-student-1');
+   assert.equal(record.assignmentId, 'pm-a1');
+   assert.equal(record.source, 'migrated-from-assignment');
+-  assert.deepEqual([...record.authorizedTeacherEmails].sort(), ['former.teacher@example.test', 'teacher.a@example.test'], 'readable by the granting teacher and the teacher of record');
++  assert.deepEqual(record.authorizedTeacherEmails, ['teacher.a@example.test'], 'readable by the teacher of record, not the one who granted it');
+ 
+   const last = (await grant('pm-student-3', 'pm-zz-last')).data();
+-  assert.deepEqual(last.authorizedTeacherEmails, ['teacher.b@example.test'], 'a teacher who is both is listed once');
++  assert.deepEqual(last.authorizedTeacherEmails, ['teacher.b@example.test'], 'the teacher of record');
+   assert.deepEqual((await overrides('pm-zz-last'))['pm-student-3'].extension, { dateKey: '2026-10-08', grantedAt: 1759300000000 }, 'the last page was reached and minimized');
+ 
+   const audits = await db.collection(ADMIN_AUDIT_COLLECTION).where('action', '==', 'assignment_privacy_migrated').get();
+diff --git a/tests/integration/classRewardsLifecycle.test.mjs b/tests/integration/classRewardsLifecycle.test.mjs
+index b786c1dc5..05ea37287 100644
+--- a/tests/integration/classRewardsLifecycle.test.mjs
++++ b/tests/integration/classRewardsLifecycle.test.mjs
+@@ -137,7 +137,7 @@ test('a class handed from A to B: B sees the request and declines it with a refu
+   assert.equal(declined.outcome, 'declined');
+   const wallet = (await accountRef(studentId, classId).get()).data();
+   assert.equal(wallet.balance, 100, 'refunded');
+-  assert.ok(wallet.authorizedTeacherEmails.includes(teacherB));
++  assert.deepEqual(wallet.authorizedTeacherEmails, [teacherB]);
+ });
+ 
+ test('a handover never re-points a request paid in a different class', async () => {
+@@ -151,6 +151,22 @@ test('a handover never re-points a request paid in a different class', async ()
+   assert.deepEqual((await requestOf(made.requestDocId)).authorizedTeacherEmails, [teacherA]);
+ });
+ 
++test('a decline after the student has left: the refund is paid, and is read by the teacher they have now', async () => {
++  const teacherA = 'crl-left-a@example.com';
++  const teacherB = 'crl-left-b@example.com';
++  const classId = await seedClass(teacherA);
++  const newClassId = await seedClass(teacherB);
++  const studentId = await seedStudent({ classId, teacher: teacherA });
++  const made = await redeem(studentId, { itemId: 'seat', requestId: 'left' });
++  await db.collection('grades').doc(studentId).update({ classId: newClassId, assignedTeacherEmail: teacherB });
++  assert.equal((await resolve({ requestDocId: made.requestDocId, resolution: 'declined', reason: 'The student moved' }, teacherA)).outcome, 'declined');
++  const wallet = (await accountRef(studentId, classId).get()).data();
++  assert.equal(wallet.balance, 100, 'every point back');
++  assert.equal(wallet.originTeacherEmail, teacherA);
++  const refund = (await db.collection('classPointTransactions').doc(store.refundIdFor(made.requestDocId)).get()).data();
++  assert.deepEqual([wallet.authorizedTeacherEmails, refund.authorizedTeacherEmails], [[teacherB], [teacherB]]);
++});
++
+ test('an archived class\'s teacher can still decline with a refund, but not fulfil', async () => {
+   const teacher = 'crl-archived@example.com';
+   const classId = await seedClass(teacher);
+diff --git a/tests/integration/masteryTeacherList.test.mjs b/tests/integration/masteryTeacherList.test.mjs
+index 4faa61cdf..36b5646ca 100644
+--- a/tests/integration/masteryTeacherList.test.mjs
++++ b/tests/integration/masteryTeacherList.test.mjs
+@@ -148,13 +148,19 @@ test('a record already emptied names the teacher again at the student\'s next an
+   assert.deepEqual(await lists(studentId), both({ emails: [TEACHER_A], classId: CLASS_A, originTeacherEmail: TEACHER_A }));
+ });
+ 
+-test('after a move, the list the move wrote is kept: the former teacher and the new one', async () => {
++test('after a move, only the new teacher: whoever the stored record or a late answer still names', async () => {
+   const studentId = id('moved');
+-  // What reauthorizeStudentRecords leaves behind.
+-  const moved = { classId: CLASS_B, originClassId: CLASS_A, originTeacherEmail: TEACHER_A, authorizedTeacherEmails: [TEACHER_A, TEACHER_B] };
+-  await db.collection('studentMasteryProfiles').doc(studentId).set({ studentId, profiles: {}, ...moved });
++  const former = { classId: CLASS_A, originClassId: CLASS_A, originTeacherEmail: TEACHER_A, authorizedTeacherEmails: [TEACHER_A] };
++  const now = both({ emails: [TEACHER_B], classId: CLASS_B, originTeacherEmail: TEACHER_A });
++  // A record the move did not reach, then an answer that names nobody.
++  await db.collection('studentMasteryProfiles').doc(studentId).set({ studentId, profiles: {}, ...former });
+   await assignmentAnswer(studentId);
+-  assert.deepEqual(await lists(studentId), both({ emails: [TEACHER_A, TEACHER_B], classId: CLASS_B, originTeacherEmail: TEACHER_A }));
++  assert.deepEqual(await lists(studentId), now);
++  // An answer given before the move, whose event reaches the trigger after it.
++  await pathAnswer(studentId, 'before-the-move', former);
++  assert.deepEqual(await lists(studentId), now);
++  assert.equal(await dashboardFinds(TEACHER_A, studentId), false);
++  assert.equal(await dashboardFinds(TEACHER_B, studentId), true);
+ });
+ 
+ test('nobody is guessed: no class and no teacher, or no roster row, names no one', async () => {
+diff --git a/tests/integration/pathChoiceIdEndToEnd.test.mjs b/tests/integration/pathChoiceIdEndToEnd.test.mjs
+index 8b5812828..f1e252d62 100644
+--- a/tests/integration/pathChoiceIdEndToEnd.test.mjs
++++ b/tests/integration/pathChoiceIdEndToEnd.test.mjs
+@@ -180,3 +180,38 @@ test('the right option of a field-level multiple-choice item, as served, is grad
+   const grading = await answerAsServed({ authored: fieldLevelChoice, label: 'Function', tag: 'field-right' });
+   assert.equal(grading.isCorrect, true);
+ });
++
++test('an answer sent while the student is being moved names the teacher they have when it is written', async (t) => {
++  const tag = 'moving';
++  const studentId = `path-choice-harness-${tag}-student`;
++  const sessionId = `path-choice-harness-${tag}-session`;
++  const newClass = db.collection('classes').doc('path-choice-harness-new-class');
++  const newTeacher = 'choice-harness-new@example.com';
++  await newClass.set({ teacherOfRecord: newTeacher, status: 'active' });
++  await seedSession({ studentId, sessionId, item: await openItem(fieldLevelChoice, `qi-choice-harness-${tag}`) });
++  const { questionInstance } = await functionsIndex.issueNextQuestion.run(studentRequest(studentId, { sessionId }));
++  const option = servedOptions(questionInstance).find((choice) => choice.label === 'Function');
++
++  // The move lands after everything the callable reads beforehand, and before
++  // its transaction reads anything.
++  const { runTransaction } = db;
++  t.after(() => { db.runTransaction = runTransaction; return newClass.delete(); });
++  let moved = false;
++  db.runTransaction = async function movedFirst(...args) {
++    if (!moved) {
++      moved = true;
++      await db.collection('grades').doc(studentId).update({ classId: newClass.id, assignedTeacherEmail: newTeacher });
++    }
++    return runTransaction.apply(this, args);
++  };
++  await functionsIndex.submitPathResponse.run(studentRequest(studentId, {
++    sessionId,
++    questionInstanceId: questionInstance.questionInstanceId,
++    submissionId: `sub-choice-harness-${tag}`,
++    responsePayload: { responses: { answer: option.id } },
++  }));
++  assert.equal(moved, true, 'the move happened during the submission');
++  const events = await db.collection('grades').doc(studentId).collection('evidenceEvents').get();
++  assert.ok(events.size > 0, 'the answer wrote its evidence');
++  events.docs.forEach((event) => assert.deepEqual(event.data().authorizedTeacherEmails, [newTeacher]));
++});
+diff --git a/tests/integration/studentAccountMerge/combineStudentAccounts.test.mjs b/tests/integration/studentAccountMerge/combineStudentAccounts.test.mjs
+index 24d732329..f82a90d45 100644
+--- a/tests/integration/studentAccountMerge/combineStudentAccounts.test.mjs
++++ b/tests/integration/studentAccountMerge/combineStudentAccounts.test.mjs
+@@ -297,7 +297,7 @@ test('combining jordan.sample and 118122: dry run, refusals, the merge, the reti
+   const evidence = await subDocs(KEEP, 'evidenceEvents');
+   assert.deepEqual(Object.keys(evidence).sort(), ['ev-keep-daily', 'ev-retire-september', 'ev-retire-shared']);
+   assert.equal(evidence['ev-retire-shared'].studentId, KEEP);
+-  assert.deepEqual([evidence['ev-retire-shared'].classId, evidence['ev-retire-shared'].authorizedTeacherEmails], [CLASS, [OTHER_TEACHER, TEACHER]], 'KEEP\'s teacher can read the copied evidence');
++  assert.deepEqual([evidence['ev-retire-shared'].classId, evidence['ev-retire-shared'].authorizedTeacherEmails], [CLASS, [TEACHER]], 'KEEP\'s teacher, and nobody else, can read the copied evidence');
+   assert.deepEqual(Object.keys(await subDocs(KEEP, 'engagementMinutes')), ['lesson-september__20341']);
+ 
+   // RETIRE: kept, retired, holding no number; its records not rewritten, and
+@@ -310,7 +310,7 @@ test('combining jordan.sample and 118122: dry run, refusals, the merge, the reti
+   const retireEvidence = await subDocs(RETIRE, 'evidenceEvents');
+   for (const [id, data] of Object.entries(original[`${RETIRE}/evidenceEvents`])) {
+     assert.deepEqual(access(retireEvidence[id]), access(data), `${id} is not rewritten`);
+-    assert.deepEqual([retireEvidence[id].classId, retireEvidence[id].authorizedTeacherEmails], [null, [OTHER_TEACHER]], `${id} leaves the old class's view`);
++    assert.deepEqual([retireEvidence[id].classId, retireEvidence[id].authorizedTeacherEmails], [null, []], `${id} leaves the old class's view`);
+   }
+   assert.equal((await db.collection('studentAliases').doc(RETIRE).get()).exists, true, 'identity stays with RETIRE');
+   assert.equal((await auth.getUser(GOOGLE_UID)).disabled, true, 'its Google sign-in user is disabled');
+diff --git a/tests/integration/studentAssignmentOverrides.test.mjs b/tests/integration/studentAssignmentOverrides.test.mjs
+index 37b607720..d1371763f 100644
+--- a/tests/integration/studentAssignmentOverrides.test.mjs
++++ b/tests/integration/studentAssignmentOverrides.test.mjs
+@@ -1309,7 +1309,7 @@ test('a class move re-authorizes the record for the new teacher and keeps the or
+   await fns.setStudentClass.run(rootRequest({ studentId: moved, classId: CLASS_A }));
+   const record = await readOverride(moved, CLOSED);
+   assert.equal(record.classId, CLASS_A);
+-  assert.deepEqual([...record.authorizedTeacherEmails].sort(), [TEACHER_A, TEACHER_B].sort());
++  assert.deepEqual(record.authorizedTeacherEmails, [TEACHER_A], 'the teacher they have now, not the one they left');
+   assert.equal(record.originTeacherEmail, TEACHER_B);
+ });
+ 
+diff --git a/tests/platform/assignmentPrivacy.test.mjs b/tests/platform/assignmentPrivacy.test.mjs
+index 9979d2bfb..8be49d0d5 100644
+--- a/tests/platform/assignmentPrivacy.test.mjs
++++ b/tests/platform/assignmentPrivacy.test.mjs
+@@ -129,7 +129,8 @@ test('migration: every key that leaves the shared document lands in the private
+     assert.deepEqual(entry.grantRecord.legacyExtension[key], assignment.studentOverrides.S_A.extension[key], key);
+   });
+   assert.equal(entry.grantRecord.lateDueAt, '2026-10-09T04:59:59.999Z');
+-  assert.deepEqual(entry.grantRecord.authorizedTeacherEmails, ['teacher.a@example.test', 'teacher.b@example.test']);
++  assert.deepEqual(entry.grantRecord.authorizedTeacherEmails, ['teacher.b@example.test'], 'the student\'s teacher now, not the one who granted it');
++  assert.equal(entry.grantRecord.grantedByEmail, 'teacher.a@example.test', 'who granted it is still on the record');
+ });
+ 
+ test('migration is idempotent: an already-stubbed document plans nothing; an existing record is never rewritten', () => {
+diff --git a/tests/platform/authorizationContext.test.mjs b/tests/platform/authorizationContext.test.mjs
+index e6593af1a..d3d9d1051 100644
+--- a/tests/platform/authorizationContext.test.mjs
++++ b/tests/platform/authorizationContext.test.mjs
+@@ -43,7 +43,7 @@ test('reassignment rewrites who may read, never what happened', () => {
+ 
+   assert.deepEqual(change, {
+     classId: 'class-b',
+-    authorizedTeacherEmails: ['teacher.a@d.org', 'teacher.b@d.org'],
++    authorizedTeacherEmails: ['teacher.b@d.org'],
+   });
+   // The change set does not contain the origin fields at all, so a caller
+   // merging it cannot rewrite history even by accident.
+@@ -55,18 +55,19 @@ test('reassignment rewrites who may read, never what happened', () => {
+   assert.equal(after.originTeacherEmail, 'teacher.a@d.org');
+ });
+ 
+-test('the new teacher can read the history, and the old teacher does not lose their gradebook', () => {
++test('"No former teacher access to student records": the new teacher reads the history, the old one does not', () => {
+   const record = { ...buildAuthorizationContext({ studentId: 'S1', classRecord: CLASS_A }), ...reauthorizeContext(buildAuthorizationContext({ studentId: 'S1', classRecord: CLASS_A }), { classRecord: CLASS_B }) };
+   assert.equal(teacherMayRead(record, 'teacher.b@d.org'), true, 'the current teacher needs the history to teach the child');
+-  assert.equal(teacherMayRead(record, 'teacher.a@d.org'), true, 'the teacher who was there stays accountable for it');
++  assert.equal(teacherMayRead(record, 'teacher.a@d.org'), false, 'the teacher the student left');
++  assert.equal(record.originTeacherEmail, 'teacher.a@d.org', 'whose class it came from is still on the record');
+   assert.equal(teacherMayRead(record, 'teacher.c@d.org'), false);
+ });
+ 
+-test('a student moved out of every class leaves only the teacher who was there', () => {
++test('a student moved out of every class has no teacher who may read, only the record of who was there', () => {
+   const record = buildAuthorizationContext({ studentId: 'S1', classRecord: CLASS_A });
+   const change = reauthorizeContext(record, { classRecord: null });
+   assert.equal(change.classId, null);
+-  assert.deepEqual(change.authorizedTeacherEmails, ['teacher.a@d.org']);
++  assert.deepEqual(change.authorizedTeacherEmails, []);
+ });
+ 
+ test('a move that changes nothing writes nothing', () => {
+@@ -78,16 +79,17 @@ test('moving back does not accumulate a longer and longer access list', () => {
+   const start = buildAuthorizationContext({ studentId: 'S1', classRecord: CLASS_A });
+   const toB = { ...start, ...reauthorizeContext(start, { classRecord: CLASS_B }) };
+   const backToA = { ...toB, ...reauthorizeContext(toB, { classRecord: CLASS_A }) };
+-  // Origin teacher plus current teacher — and here they are the same person.
+   assert.deepEqual(backToA.authorizedTeacherEmails, ['teacher.a@d.org']);
+-  assert.equal(teacherMayRead(backToA, 'teacher.b@d.org'), false, 'a teacher who no longer teaches them, and did not when the work happened, loses access');
++  assert.equal(teacherMayRead(backToA, 'teacher.b@d.org'), false, 'a teacher who no longer teaches them loses access');
+ });
+ 
+ // --- Finding and fixing records written before any of this existed -------------------
+ 
+ test('a record with no authorization fields is found by the backfill', () => {
+   assert.equal(needsAuthorizationBackfill({}), true);
+-  assert.equal(needsAuthorizationBackfill({ authorizedTeacherEmails: [] }), true);
++  assert.equal(needsAuthorizationBackfill({ authorizedTeacherEmails: [] }), true, 'never backfilled: it has no origin either');
++  assert.equal(needsAuthorizationBackfill({ authorizedTeacherEmails: [], originTeacherEmail: 'teacher.a@d.org' }), false,
++    'a student with no teacher now: filling it in would put the old teacher back');
+   assert.equal(needsAuthorizationBackfill(buildAuthorizationContext({ studentId: 'S1', classRecord: CLASS_A })), false);
+ });
+ 
+@@ -119,5 +121,5 @@ test('a backfilled record keeps an origin it already had', () => {
+   const partial = { id: 'ev-3', originClassId: 'class-old', originTeacherEmail: 'teacher.old@d.org' };
+   const { updates } = planAuthorizationBackfill({ records: [partial], studentId: 'S1', classRecord: CLASS_B });
+   assert.equal(updates[0].fields.originTeacherEmail, 'teacher.old@d.org', 'a real origin is never overwritten with a guess');
+-  assert.deepEqual(updates[0].fields.authorizedTeacherEmails, ['teacher.b@d.org', 'teacher.old@d.org']);
++  assert.deepEqual(updates[0].fields.authorizedTeacherEmails, ['teacher.b@d.org']);
+ });
+diff --git a/tests/platform/ccmrPlan.test.mjs b/tests/platform/ccmrPlan.test.mjs
+index c0278c4b9..77d2b8bc4 100644
+--- a/tests/platform/ccmrPlan.test.mjs
++++ b/tests/platform/ccmrPlan.test.mjs
+@@ -184,7 +184,7 @@ test('a later save keeps when each goal was chosen and when the plan began', ()
+   assert.equal(record.updatedAt, later);
+ });
+ 
+-test('after a class move the new teacher gains access and the origin teacher keeps it', () => {
++test('after a class move the plan is for the new teacher to read, and no longer the old one', () => {
+   const first = buildCcmrPlanRecord({
+     studentId: 'S1',
+     plan: ok({ goals: ['act'] }),
+@@ -202,7 +202,7 @@ test('after a class move the new teacher gains access and the origin teacher kee
+   assert.equal(record.classId, 'class-b');
+   assert.equal(record.originClassId, 'class-a');
+   assert.equal(record.originTeacherEmail, 'teacher.a@example.test');
+-  assert.deepEqual(record.authorizedTeacherEmails, ['teacher.a@example.test', 'teacher.b@example.test']);
++  assert.deepEqual(record.authorizedTeacherEmails, ['teacher.b@example.test']);
+ });
+ 
+ test('re-saving the same plan writes nothing', () => {
+@@ -228,7 +228,7 @@ test('re-saving the same plan writes nothing', () => {
+     now: NOON + 5000,
+   });
+   assert.equal(newTeacher.unchanged, false);
+-  assert.deepEqual(newTeacher.record.authorizedTeacherEmails, ['teacher.a@example.test', 'teacher.c@example.test']);
++  assert.deepEqual(newTeacher.record.authorizedTeacherEmails, ['teacher.c@example.test']);
+ });
+ 
+ test('a stored plan is read defensively and handed out without its access list', () => {
+diff --git a/tests/platform/classPoints.test.mjs b/tests/platform/classPoints.test.mjs
+index c306157a6..d7bb28c71 100644
+--- a/tests/platform/classPoints.test.mjs
++++ b/tests/platform/classPoints.test.mjs
+@@ -411,22 +411,22 @@ test('a brand new record is originated at whoever currently teaches the class',
+   assert.deepEqual(context, { originTeacherEmail: TEACHER_A, authorizedTeacherEmails: [TEACHER_A] });
+ });
+ 
+-test('an existing record keeps its origin teacher and gains the new teacher of record', () => {
++test('an existing record keeps its origin as history and is read by the new teacher of record alone', () => {
+   const existing = { originTeacherEmail: TEACHER_A, authorizedTeacherEmails: [TEACHER_A] };
+   const context = classPointsAuthorizationContext({ classRecord: classA({ teacherOfRecord: TEACHER_B }), existingRecord: existing });
+-  assert.equal(context.originTeacherEmail, TEACHER_A, 'the original issuing teacher is never dropped');
+-  assert.deepEqual([...context.authorizedTeacherEmails].sort(), [TEACHER_A, TEACHER_B].sort());
++  assert.equal(context.originTeacherEmail, TEACHER_A, 'who first issued it is history');
++  assert.deepEqual(context.authorizedTeacherEmails, [TEACHER_B]);
+ });
+ 
+-test('same class, teacher changes A to B: the new teacher gains access and the record\'s classId never moves', () => {
++test('same class, teacher changes A to B: the list becomes B alone and the record\'s classId never moves', () => {
+   const record = {
+     schemaVersion: 1, studentId: 'S1', classId: 'class-a', balance: 6, lifetimeEarned: 6, lifetimeSpent: 0,
+     originTeacherEmail: TEACHER_A, authorizedTeacherEmails: [TEACHER_A],
+   };
+   const change = reauthorizeClassPointsRecord(record, { classRecord: classA({ teacherOfRecord: TEACHER_B }) });
+   assert.ok(change, 'a change should be produced when the teacher of record actually changed');
+-  assert.equal(change.originTeacherEmail, TEACHER_A, 'historical accountability: the original issuing teacher keeps access');
+-  assert.deepEqual([...change.authorizedTeacherEmails].sort(), [TEACHER_A, TEACHER_B].sort());
++  assert.equal(change.originTeacherEmail, TEACHER_A, 'who first issued it is history');
++  assert.deepEqual(change.authorizedTeacherEmails, [TEACHER_B]);
+   // The change must never carry classId or balance — reauthorization grants
+   // access, it never touches what class a wallet belongs to or what it holds.
+   assert.equal('classId' in change, false);
+diff --git a/tests/platform/currentTeacherOnly.test.mjs b/tests/platform/currentTeacherOnly.test.mjs
+new file mode 100644
+index 000000000..6ccbe70b4
+--- /dev/null
++++ b/tests/platform/currentTeacherOnly.test.mjs
+@@ -0,0 +1,98 @@
++/*
++ * THE OWNER'S RULE (23 December 2026): "No former teacher access to student
++ * records." A record's access list is the student's current teacher, and every
++ * place on the server that makes one is asked here with a record that still
++ * names the teacher the student left.
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { createRequire } from 'node:module';
++
++import { currentTeacherEmail, currentTeacherList, buildAuthorizationContext, reauthorizeContext, planAuthorizationBackfill } from '../../functions/shared/authorizationContext.mjs';
++import { classPointsAuthorizationContext, reauthorizeClassPointsRecord } from '../../functions/shared/classPoints.mjs';
++import { overrideAuthorizationContext } from '../../functions/shared/studentAssignmentOverrides.mjs';
++import { buildCcmrPlanRecord } from '../../functions/shared/ccmrPlan.mjs';
++import { buildExtensionGrantRecord } from '../../functions/shared/assignmentPrivacy.mjs';
++import { masteryAuthorizationSource } from '../../functions/shared/masteryHistory.mjs';
++import { planSlot } from '../../scripts/lib/latePassGrant.mjs';
++
++const require = createRequire(import.meta.url);
++const { buildMergedSessionSummary } = require('../../functions/lib/studentSessionSummary.js');
++const { currentTeacherListsInTransaction } = require('../../functions/lib/currentTeacher.js');
++
++const FORMER = 'former@example.test';
++const BETWEEN = 'between@example.test';
++const NOW = 'now@example.test';
++const OLD_CLASS = { classId: 'class-old', teacherOfRecord: FORMER };
++const CLASS = { classId: 'class-now', teacherOfRecord: NOW };
++const STUDENT = { classId: 'class-now', classPeriod: 'Period 2', assignedTeacherEmail: NOW };
++/** A record nobody rewrote: made under FORMER, moved once to BETWEEN. */
++const STALE = Object.freeze({
++  studentId: 'S1', classId: 'class-now', originClassId: 'class-old', originTeacherEmail: FORMER, authorizedTeacherEmails: [BETWEEN, FORMER],
++});
++
++test('who teaches a student now: their class says, and an old class does not', () => {
++  assert.equal(currentTeacherEmail({ student: STUDENT, classRecord: CLASS }), NOW);
++  assert.equal(currentTeacherEmail({ student: STUDENT, classRecord: OLD_CLASS }), NOW, 'a record of the old class does not name its teacher');
++  assert.equal(currentTeacherEmail({ student: STUDENT }), NOW);
++  assert.equal(currentTeacherEmail({ classRecord: CLASS }), NOW, 'a class move names the class alone');
++  assert.equal(currentTeacherEmail({ student: { classId: 'class-now', assignedTeacherEmail: FORMER }, classRecord: CLASS }), NOW, 'the class outranks the row\'s copy');
++  assert.equal(currentTeacherEmail({ student: { classId: null, assignedTeacherEmail: ' Now@Example.test ' } }), NOW, 'no class: the teacher on the row');
++  for (const nobody of [undefined, {}, { student: null, classRecord: null }, { student: { classId: 'class-now' } }, { classRecord: { classId: 'class-now', teacherOfRecord: null } }]) {
++    assert.equal(currentTeacherEmail(nobody), null);
++    assert.deepEqual(currentTeacherList(nobody), []);
++  }
++});
++
++test('an archived class still answers with its teacher, as today: when that ends is the owner\'s to decide', () => {
++  assert.deepEqual(currentTeacherList({ student: STUDENT, classRecord: { ...CLASS, status: 'archived' } }), [NOW]);
++});
++
++const LISTS = {
++  'a new record': () => buildAuthorizationContext({ studentId: 'S1', classRecord: CLASS, student: STUDENT }),
++  'a class move': () => reauthorizeContext(STALE, { classRecord: CLASS }),
++  'the backfill of a record with no list': () => planAuthorizationBackfill({
++    records: [{ id: 'e', originTeacherEmail: FORMER }], studentId: 'S1', classRecord: CLASS, student: STUDENT,
++  }).updates[0].fields,
++  'class points, the class handed over': () => classPointsAuthorizationContext({ classRecord: CLASS, existingRecord: STALE }),
++  'class points of a class the student has left': () => classPointsAuthorizationContext({ classRecord: OLD_CLASS, existingRecord: STALE, studentRecord: STUDENT }),
++  'a class points record on a handover': () => reauthorizeClassPointsRecord(STALE, { classRecord: CLASS }),
++  'assignment controls': () => overrideAuthorizationContext({ existing: STALE, studentId: 'S1', classRecord: CLASS, student: STUDENT }),
++  'assignment controls, from the roster row': () => overrideAuthorizationContext({ existing: STALE, studentId: 'S1', student: STUDENT }),
++  'a CCMR plan': () => buildCcmrPlanRecord({ studentId: 'S1', plan: { goals: [] }, existing: STALE, classRecord: CLASS, student: STUDENT, now: 1 }).record,
++  'an extension grant': () => buildExtensionGrantRecord({ studentId: 'S1', assignmentId: 'a', grantedByEmail: FORMER, teacherOfRecordEmail: NOW }),
++  'mastery, from an old answer': () => masteryAuthorizationSource({ evidence: STALE, stored: STALE, current: buildAuthorizationContext({ studentId: 'S1', classRecord: CLASS }) }),
++  'a session summary': () => buildMergedSessionSummary({
++    studentId: 'S1', previous: STALE, observedAt: 8000, gradeData: STUDENT, live: { assignmentId: 'A1', startedAt: 1000, questionStates: 'c' },
++  }),
++  'a Late Pass that moved with the student': () => planSlot({
++    existing: { ...STALE, classId: 'class-old', rewardCode: 'latePass', status: 'available', expiresAt: '2027-01-01T00:00:00.000Z' },
++    studentId: 'S1', classId: 'class-now', classRecord: CLASS, nowIso: '2026-12-23T00:00:00.000Z', nowMs: Date.parse('2026-12-23T00:00:00.000Z'),
++  }).update,
++};
++for (const [name, build] of Object.entries(LISTS)) {
++  test(`the list names the current teacher alone: ${name}`, () => {
++    assert.deepEqual(build().authorizedTeacherEmails, [NOW]);
++  });
++}
++
++test('a student with no teacher now: nobody is named, and the backfill leaves that alone', () => {
++  const change = reauthorizeContext(STALE, { classRecord: null });
++  assert.deepEqual(change.authorizedTeacherEmails, []);
++  const plan = planAuthorizationBackfill({ records: [{ id: 'e', ...STALE, ...change }], studentId: 'S1', classRecord: null, student: { classId: null } });
++  assert.equal(plan.report.toUpdate, 0);
++});
++
++test('a message recorded after the student moved is read by their teacher now', async () => {
++  const documents = {
++    'grades/here': { classId: 'class-now', assignedTeacherEmail: FORMER }, 'grades/also-here': { classId: 'class-now' },
++    'grades/unplaced': { classId: null, assignedTeacherEmail: null }, 'classes/class-now': { teacherOfRecord: NOW },
++  };
++  const reads = [];
++  const db = { collection: (name) => ({ doc: (id) => ({ path: `${name}/${id}` }) }) };
++  const transaction = { get: async ({ path }) => { reads.push(path); return { exists: path in documents, data: () => documents[path] }; } };
++  const lists = await currentTeacherListsInTransaction(db, transaction, ['here', 'also-here', 'here', 'unplaced', 'deleted', '../x', '']);
++  assert.deepEqual(Object.fromEntries(lists), { here: [NOW], 'also-here': [NOW], unplaced: [], deleted: [] });
++  assert.equal(reads.filter((path) => path === 'classes/class-now').length, 1, 'one read a class, not one a student');
++  assert.equal(reads.length, 5);
++});
+diff --git a/tests/platform/familyMessageOutbox.test.mjs b/tests/platform/familyMessageOutbox.test.mjs
+index a74dff54a..80114585c 100644
+--- a/tests/platform/familyMessageOutbox.test.mjs
++++ b/tests/platform/familyMessageOutbox.test.mjs
+@@ -72,6 +72,20 @@ test('claim → start → sent: one message, one Parent Contacts record, never h
+   assert.equal(contactsIn(db).length, 1);
+ });
+ 
++test('the student changed class after it was queued: the contact is their teacher now\'s to read, and still says who sent it', async () => {
++  const db = world();
++  await queue(db);
++  const ext = extension(db);
++  const { message } = await ext.claim(at('09:05'));
++  await ext.start(message, at('09:06'));
++  db.store.set('classes/moved-to', { teacherOfRecord: OTHER });
++  db.store.set('grades/u-ada', { ...db.store.get('grades/u-ada'), classId: 'moved-to', assignedTeacherEmail: OTHER });
++  await ext.report(message, 'sent', at('09:07'), { confirmation: { recipientCount: 1, channel: 'text' } });
++  const [contact] = contactsIn(db);
++  assert.deepEqual(contact.authorizedTeacherEmails, [OTHER]);
++  assert.equal(contact.createdByEmail, TEACHER);
++});
++
+ test('a later violation is a follow-up message about only that one', async () => {
+   const db = world();
+   await queue(db);
+diff --git a/tests/platform/masteryHistory.test.mjs b/tests/platform/masteryHistory.test.mjs
+index 611c5baf1..83395c9ff 100644
+--- a/tests/platform/masteryHistory.test.mjs
++++ b/tests/platform/masteryHistory.test.mjs
+@@ -126,17 +126,27 @@ test('the history carries exactly the authorization the profile gets from the sa
+   assert.deepEqual(derivedMasteryAuthorization({}), { classId: null, originClassId: null, originTeacherEmail: null, authorizedTeacherEmails: [] });
+ });
+ 
+-test('an event that names no teacher does not take the teacher off: the stored record answers, then the class', () => {
+-  const names = (...emails) => ({ authorizedTeacherEmails: emails });
+-  const evidence = names('path@example.test');
+-  const stored = names('stored@example.test');
+-  const current = names('class@example.test');
+-  assert.equal(masteryAuthorizationSource({ evidence, stored, current }), evidence);
+-  for (const silent of [{}, null, names(), { authorizedTeacherEmails: 'not-a-list' }]) {
+-    assert.equal(masteryAuthorizationSource({ evidence: silent, stored, current }), stored);
+-    assert.equal(masteryAuthorizationSource({ evidence: silent, stored: silent, current }), current);
+-    assert.equal(masteryAuthorizationSource({ evidence: silent, stored: silent }), undefined, 'the caller reads the class only now');
++test('who may read is the class today, whatever the answer or the stored record names', () => {
++  const context = (email, classId) => ({
++    studentId: 'S1', classId, originClassId: classId, originTeacherEmail: email, authorizedTeacherEmails: [email],
++  });
++  const former = context('former@example.test', 'class-old');
++  const current = context('now@example.test', 'class-now');
++  const silent = [{}, null, { authorizedTeacherEmails: [] }, { authorizedTeacherEmails: 'not-a-list' }];
++  // An event from before the move, applied late, and a stored record nobody rewrote.
++  for (const [evidence, stored] of [[former, current], [current, former], [former, former], ...silent.map((quiet) => [quiet, former]), ...silent.map((quiet) => [quiet, quiet])]) {
++    const source = masteryAuthorizationSource({ evidence, stored, current });
++    assert.deepEqual(source.authorizedTeacherEmails, ['now@example.test']);
++    assert.equal(source.classId, 'class-now');
+   }
++  // Where it came from is history, and stays.
++  assert.equal(masteryAuthorizationSource({ evidence: {}, stored: former, current }).originTeacherEmail, 'former@example.test');
++  assert.equal(masteryAuthorizationSource({ evidence: {}, stored: former, current }).originClassId, 'class-old');
++  assert.equal(masteryAuthorizationSource({ evidence: {}, stored: {}, current }).originTeacherEmail, 'now@example.test');
++  // A student with no teacher now: nobody, not the last one there was.
++  assert.deepEqual(derivedMasteryAuthorization(masteryAuthorizationSource({
++    evidence: former, stored: former, current: { classId: null, originClassId: null, originTeacherEmail: null, authorizedTeacherEmails: [] },
++  })).authorizedTeacherEmails, []);
+ });
+ 
+ test('bounded: at most 60 weeks, oldest dropped first; a byte budget keeps the newest weeks', () => {
+diff --git a/tests/platform/singleClassGuard.test.mjs b/tests/platform/singleClassGuard.test.mjs
+index db9257e60..000e8de0e 100644
+--- a/tests/platform/singleClassGuard.test.mjs
++++ b/tests/platform/singleClassGuard.test.mjs
+@@ -92,7 +92,6 @@ const PINNED_FILES = Object.freeze([
+   'functions/shared/sectionRecoveryEligibility.mjs',
+   'functions/shared/sectionRecoveryService.mjs',
+   'functions/shared/studentAccountMerge.mjs',
+-  'functions/shared/studentAssignmentOverrides.mjs',
+   'functions/shared/studentDistrictId.mjs',
+   'functions/shared/studentIdentity.mjs',
+   'functions/shared/supportEvidenceModel.mjs',
+diff --git a/tests/platform/studentSessionSummary.test.mjs b/tests/platform/studentSessionSummary.test.mjs
+index 814f7b883..4ab5c6185 100644
+--- a/tests/platform/studentSessionSummary.test.mjs
++++ b/tests/platform/studentSessionSummary.test.mjs
+@@ -152,7 +152,7 @@ test('repeat lifecycle deletions merge monotonically instead of becoming false e
+   assert.equal(second.rapidCorrectCount, 2);
+ });
+ 
+-test('reauthorized previous history keeps its origin teacher while adding the current teacher', () => {
++test('a summary merged after a move keeps its origin as history and is read by the current teacher alone', () => {
+   const previous = {
+     originClassId: 'class-a',
+     originTeacherEmail: 'teacher.a@school.org',
+@@ -176,10 +176,7 @@ test('reauthorized previous history keeps its origin teacher while adding the cu
+   });
+   assert.equal(next.originClassId, 'class-a');
+   assert.equal(next.originTeacherEmail, 'teacher.a@school.org');
+-  assert.deepEqual(next.authorizedTeacherEmails, [
+-    'teacher.a@school.org',
+-    'teacher.b@school.org',
+-  ]);
++  assert.deepEqual(next.authorizedTeacherEmails, ['teacher.b@school.org']);
+ });
+ 
+ test('invalid incomplete presence snapshots are not archived', () => {
+diff --git a/tests/platform/teamsNoticeOutbox.test.mjs b/tests/platform/teamsNoticeOutbox.test.mjs
+index 7deb89f0b..aeef7b59a 100644
+--- a/tests/platform/teamsNoticeOutbox.test.mjs
++++ b/tests/platform/teamsNoticeOutbox.test.mjs
+@@ -168,6 +168,21 @@ test('claim → start → sent: one record per student TEAMS sent to, in the sam
+   assert.notEqual(again.job.jobId, handout.jobId);
+ });
+ 
++test('one student changed class after it was queued: that contact is their teacher now\'s to read, the others are unchanged', async () => {
++  const db = world();
++  await queue(db);
++  const ext = extension(db);
++  const { job } = await ext.claim(at('09:05'));
++  await ext.start(job, at('09:06'));
++  db.store.set('classes/moved-to', { teacherOfRecord: 'next.teacher@example.test' });
++  db.store.set('grades/u-cal', { ...db.store.get('grades/u-cal'), classId: 'moved-to' });
++  await ext.report(job, 'sent', at('09:07'), sentReport(job));
++  assert.deepEqual(
++    Object.fromEntries(contactsIn(db).map((contact) => [contact.studentId, contact.authorizedTeacherEmails])),
++    { 'u-ada': [TEACHER], 'u-cal': ['next.teacher@example.test'] },
++  );
++});
++
+ test('a replayed sent report is refused and writes nothing twice', async () => {
+   const db = world();
+   await queue(db);
+diff --git a/tests/rules/securityRules.test.mjs b/tests/rules/securityRules.test.mjs
+index 3e96ecce9..8cd5ed2f8 100644
+--- a/tests/rules/securityRules.test.mjs
++++ b/tests/rules/securityRules.test.mjs
+@@ -338,13 +338,17 @@ test('a record with no access list is readable by the student\'s current teacher
+   await assertSucceeds(getDoc(doc(admin(), 'grades/STUDENT_A/evidenceEvents/ev-legacy')));
+ });
+ 
+-test('after a move, the new teacher reads the history and the old teacher keeps theirs', async () => {
+-  // What `reauthorizeContext` writes: origin untouched, access list carrying
+-  // the teacher who was there plus the teacher who has them now.
+-  await seedChildren([TEACHER_A, TEACHER_B]);
++test('after a move, the new teacher reads the history and the old teacher does not', async (t) => {
++  // What `reauthorizeContext` writes: origin untouched, the access list the
++  // teacher who has them now. The roster row moves with it.
++  await seedChildren([TEACHER_B]);
++  const enroll = (classId, assignedTeacherEmail) => env.withSecurityRulesDisabled((context) => (
++    setDoc(doc(context.firestore(), 'grades/STUDENT_A'), { classId, assignedTeacherEmail }, { merge: true })));
++  t.after(() => enroll('class-a', TEACHER_A));
++  await enroll('class-b', TEACHER_B);
+   for (const path of CHILD_PATHS) {
+     await assertSucceeds(getDoc(doc(teacherB(), path)));
+-    await assertSucceeds(getDoc(doc(teacherA(), path)));
++    await assertFails(getDoc(doc(teacherA(), path)));
+   }
+   // And the record still says where the work actually happened.
+   const record = await getDoc(doc(admin(), 'grades/STUDENT_A/evidenceEvents/ev-1'));
+-- 
+2.43.0
+

@@ -1,0 +1,1608 @@
+diff --git a/docs/plans/2026-12-11-touched-before-refusing.md b/docs/plans/2026-12-11-touched-before-refusing.md
+index a2fa47ac9fd0a9263a8cc4e58fe4db18d83cd3af..02bd67d19bb6b318d1c40c84028ca0b5db931663 100644
+--- a/docs/plans/2026-12-11-touched-before-refusing.md
++++ b/docs/plans/2026-12-11-touched-before-refusing.md
+@@ -207,3 +207,3 @@ None.
+ | resetStudentPasscode | district B's teacher | 2/0/0 | get classes/{id}, get grades/{id} |
+-| resolveClassRewardRequest | district B's teacher | 3/0/0 | get classRewardRequests/{id}, get classes/{id}, get grades/{id} |
++| resolveClassRewardRequest | district B's teacher | 5/0/0 | get classRewardRequests/{id}, get classes/{id}, get grades/{id} |
+ | resolveDisciplineFormState | district B's teacher | 2/0/0 | get classes/{id}, get disciplineIncidents/{id} |
+@@ -461,3 +461,3 @@ Each cell: reads/writes/Auth calls before the refusal; blank where the caller wa
+ | redeemPracticePass | student | 0/0/0* | 0/0/0* | 11/0/0 | 0/0/0* | 0/0/0* |  |
+-| resolveClassRewardRequest | teacher | 0/0/0* | 3/0/0 | 0/0/0* |  |  | 0/0/0* |
++| resolveClassRewardRequest | teacher | 0/0/0* | 5/0/0 | 0/0/0* |  |  | 0/0/0* |
+ | reverseClassPointAward | teacher | 0/0/0* | 5/0/0 | 0/0/0* |  |  | 0/0/0* |
+diff --git a/docs/plans/switch-ledger/functions/classroomFunctions.js.json b/docs/plans/switch-ledger/functions/classroomFunctions.js.json
+index fd325c238d5522fd447045057b81d0f2d2c1fcdf..b53ee01510cadec118d8955fdacddcfb3315c4e8 100644
+--- a/docs/plans/switch-ledger/functions/classroomFunctions.js.json
++++ b/docs/plans/switch-ledger/functions/classroomFunctions.js.json
+@@ -2,4 +2,9 @@
+ {"key":"31bae81ddced4318","at":"+3051,8","box":"d","what":"The grade monitor lists only the students the caller teaches, asked by the student ids on the caller's own rows and waiting pushes"},
++{"key":"430a17082b7c2a10","at":"+811,9","box":"a","what":"Classroom links are listed for students the teacher teaches now (tests/integration/studentsTaughtNow.test.mjs)"},
++{"key":"4cdc702c2aa52d6a","at":"+3559,10","box":"a","what":"a grade goes to the Classroom course of the student's teacher now (tests/integration/studentsTaughtNow.test.mjs)"},
+ {"key":"5e96f9b349ecf6f1","at":"+3002,22","box":"d","what":"The grade monitor lists only the students the caller teaches, asked by the student ids on the caller's own rows and waiting pushes"},
+ {"key":"75aca5a1bc390077","at":"+3047","box":"d","what":"The grade monitor lists only the students the caller teaches, asked by the student ids on the caller's own rows and waiting pushes"},
++{"key":"7ff0b967e157fe84","at":"+68,2","box":"a","what":"imports for the two changes below"},
++{"key":"aba03c292087989c","at":"+821,2","box":"a","what":"Classroom links are listed for students the teacher teaches now (tests/integration/studentsTaughtNow.test.mjs)"},
++{"key":"d10f9fd522028876","at":"+645,0","box":"a","what":"the mapping's document id moved to lib/classroomGradeAudience.js, unchanged"},
+ {"key":"fcd50f2fa9e574df","at":"+3049","box":"d","what":"The grade monitor lists only the students the caller teaches, asked by the student ids on the caller's own rows and waiting pushes"}
+diff --git a/docs/plans/switch-ledger/functions/classroomSectionEntry.js.json b/docs/plans/switch-ledger/functions/classroomSectionEntry.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..38bddc677b7addb6c81eda51c8f143f6448a8c28
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/classroomSectionEntry.js.json
+@@ -0,0 +1,4 @@
++[
++{"key":"3deec01c5dd53492","at":"+55","box":"a","what":"a section grade goes to the Classroom course of the student's teacher now (tests/integration/studentsTaughtNow.test.mjs)"},
++{"key":"fd81acd949a3f680","at":"+841,13","box":"a","what":"a section grade goes to the Classroom course of the student's teacher now (tests/integration/studentsTaughtNow.test.mjs)"}
++]
+diff --git a/docs/plans/switch-ledger/functions/disciplineFunctions.js.json b/docs/plans/switch-ledger/functions/disciplineFunctions.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..8b67efff7109431063f0527a80149c4e6cfc35c5
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/disciplineFunctions.js.json
+@@ -0,0 +1,9 @@
++[
++{"key":"84ea944d70f52444","at":"+350,7","box":"a","what":"discipline records and principal reports: listed and changed by the student's teacher now, or the administrator (tests/integration/studentsTaughtNow.test.mjs)"},
++{"key":"917827a26139db24","at":"+102,6","box":"a","what":"discipline records and principal reports: listed and changed by the student's teacher now, or the administrator (tests/integration/studentsTaughtNow.test.mjs)"},
++{"key":"98f3f073aae6ff45","at":"+244,4","box":"a","what":"discipline records and principal reports: listed and changed by the student's teacher now, or the administrator (tests/integration/studentsTaughtNow.test.mjs)"},
++{"key":"b82a52457bc82bc0","at":"+38","box":"a","what":"discipline records and principal reports: listed and changed by the student's teacher now, or the administrator (tests/integration/studentsTaughtNow.test.mjs)"},
++{"key":"ea6750161aa270cd","at":"+258","box":"a","what":"discipline records and principal reports: listed and changed by the student's teacher now, or the administrator (tests/integration/studentsTaughtNow.test.mjs)"},
++{"key":"ed99e4009c5e1f88","at":"+241","box":"a","what":"discipline records and principal reports: listed and changed by the student's teacher now, or the administrator (tests/integration/studentsTaughtNow.test.mjs)"},
++{"key":"fa61845d9ab15d4f","at":"+341,5","box":"a","what":"discipline records and principal reports: listed and changed by the student's teacher now, or the administrator (tests/integration/studentsTaughtNow.test.mjs)"}
++]
+diff --git a/docs/plans/switch-ledger/functions/gradingFunctions.js.json b/docs/plans/switch-ledger/functions/gradingFunctions.js.json
+index 908c37b0490215f33d7417020c18bcb2ba9de2f5..a261cbadb1fbaa2369ffe72f0326d3e389576ae1 100644
+--- a/docs/plans/switch-ledger/functions/gradingFunctions.js.json
++++ b/docs/plans/switch-ledger/functions/gradingFunctions.js.json
+@@ -1,4 +1,12 @@
+ [
++{"key":"18e1948c744983d3","at":"+4370","box":"a","what":"the stored TEAMS copy answered with the students the caller teaches now; the stored record is not changed (tests/integration/studentsTaughtNow.test.mjs)"},
++{"key":"601bbe640306549e","at":"+3870,12","box":"a","what":"grade transfers and Practice passes answered with the students the caller teaches now; the stored record is not changed (tests/integration/studentsTaughtNow.test.mjs)"},
++{"key":"8b20a90982b03d64","at":"+4341,7","box":"a","what":"the stored TEAMS copy answered with the students the caller teaches now; the stored record is not changed (tests/integration/studentsTaughtNow.test.mjs)"},
++{"key":"98f8056c5f53b9fe","at":"+4377","box":"a","what":"the stored TEAMS copy answered with the students the caller teaches now; the stored record is not changed (tests/integration/studentsTaughtNow.test.mjs)"},
++{"key":"a60d1afc28a4e951","at":"+3895","box":"a","what":"grade transfers and Practice passes answered with the students the caller teaches now; the stored record is not changed (tests/integration/studentsTaughtNow.test.mjs)"},
+ {"key":"a891ee83dc33c098","at":"+1091","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
+-{"key":"c9c43c62647b9cd6","at":"+850,0","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"}
++{"key":"bbdc00e4693da9b2","at":"+3892,2","box":"a","what":"grade transfers and Practice passes answered with the students the caller teaches now; the stored record is not changed (tests/integration/studentsTaughtNow.test.mjs)"},
++{"key":"c9c43c62647b9cd6","at":"+850,0","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
++{"key":"d9d9f4d080552b77","at":"+3887","box":"a","what":"grade transfers and Practice passes answered with the students the caller teaches now; the stored record is not changed (tests/integration/studentsTaughtNow.test.mjs)"},
++{"key":"f1fe9591b9e540c1","at":"+18","box":"a","what":"grade transfers and Practice passes answered with the students the caller teaches now; the stored record is not changed (tests/integration/studentsTaughtNow.test.mjs)"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/lib/classRewardStore.js.json b/docs/plans/switch-ledger/functions/lib/classRewardStore.js.json
+index 6be235fc7f72e2e27400bdbb8e449120c05f0bd3..2c03426eafcbe0d082901be345f14a04ae355f64 100644
+--- a/docs/plans/switch-ledger/functions/lib/classRewardStore.js.json
++++ b/docs/plans/switch-ledger/functions/lib/classRewardStore.js.json
+@@ -1,3 +1,5 @@
+ [
++{"key":"067acf000ff92f14","at":"+294","box":"a","what":"a class reward request is closed by the student's teacher now, or the administrator; the refund goes to the account it was paid from (tests/integration/studentsTaughtNow.test.mjs)"},
+ {"key":"1a035c0a56e4908f","at":"+382","box":"a","what":"a student's class reward requests, from any class, name their teacher now (tests/platform/classRewardLifecycle.test.mjs)"},
++{"key":"272159d9d94115b1","at":"+330","box":"a","what":"a class reward request is closed by the student's teacher now, or the administrator; the refund goes to the account it was paid from (tests/integration/studentsTaughtNow.test.mjs)"},
+ {"key":"44d7734c085be8bd","at":"+362,6","box":"a","what":"a student's class reward requests, from any class, name their teacher now (tests/platform/classRewardLifecycle.test.mjs)"},
+@@ -5,2 +7,4 @@
+ {"key":"5b81320bd8fd6042","at":"+370","box":"a","what":"a student's class reward requests, from any class, name their teacher now (tests/platform/classRewardLifecycle.test.mjs)"},
++{"key":"7041320b3d96b2c3","at":"+104,20","box":"a","what":"a class reward request is closed by the student's teacher now, or the administrator; the refund goes to the account it was paid from (tests/integration/studentsTaughtNow.test.mjs)"},
++{"key":"754399285fb77fb1","at":"+32","box":"a","what":"a class reward request is closed by the student's teacher now, or the administrator; the refund goes to the account it was paid from (tests/integration/studentsTaughtNow.test.mjs)"},
+ {"key":"8ca77fee19ef3d6a","at":"+373,0","box":"a","what":"a student's class reward requests, from any class, name their teacher now (tests/platform/classRewardLifecycle.test.mjs)"},
+diff --git a/docs/plans/switch-ledger/functions/lib/classroomGradeAudience.js.json b/docs/plans/switch-ledger/functions/lib/classroomGradeAudience.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..e3a0b488b3818dd316ee5a1bb5f6fec2dd5b7a8a
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/lib/classroomGradeAudience.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"cfb5f87446bd7341","at":"+1,64 (added)","box":"a","what":"which Classroom courses a student's grade goes to: those of their teacher now (tests/integration/studentsTaughtNow.test.mjs)"}
++]
+diff --git a/docs/plans/switch-ledger/functions/lib/currentTeacher.js.json b/docs/plans/switch-ledger/functions/lib/currentTeacher.js.json
+index 6b676c009ec23513fbf3ef42cfc9963864df8123..8bc34689d611c43d58bc6bb0a99fc8ce1934ec4f 100644
+--- a/docs/plans/switch-ledger/functions/lib/currentTeacher.js.json
++++ b/docs/plans/switch-ledger/functions/lib/currentTeacher.js.json
+@@ -1,3 +1,10 @@
+ [
+-{"key":"0c7ac5f527b2b3e5","at":"+1,39 (added)","box":"a","what":"The owner's rule (23 December 2026): the list of who may read a student's record is their current teacher. A new server file: the current teacher of the students a queued message was about, read in its transaction. Tests: tests/platform/currentTeacherOnly.test.mjs, each with a planted fault."}
++{"key":"0c7ac5f527b2b3e5","at":"+1,39 (added)","box":"a","what":"The owner's rule (23 December 2026): the list of who may read a student's record is their current teacher. A new server file: the current teacher of the students a queued message was about, read in its transaction. Tests: tests/platform/currentTeacherOnly.test.mjs, each with a planted fault."},
++{"key":"14717cc281f73c64","at":"+5,2","box":"a","what":"one helper answers who teaches each student now, inside a transaction or outside one (tests/integration/studentsTaughtNow.test.mjs)"},
++{"key":"27fcc03d2f1e1121","at":"+27","box":"a","what":"one helper answers who teaches each student now, inside a transaction or outside one (tests/integration/studentsTaughtNow.test.mjs)"},
++{"key":"4a96225002e999e5","at":"+11","box":"a","what":"one helper answers who teaches each student now, inside a transaction or outside one (tests/integration/studentsTaughtNow.test.mjs)"},
++{"key":"71b9446bd079a86f","at":"+39,24","box":"a","what":"one helper answers who teaches each student now, inside a transaction or outside one (tests/integration/studentsTaughtNow.test.mjs)"},
++{"key":"a3ff8fd48ac6f5f5","at":"+2","box":"a","what":"one helper answers who teaches each student now, inside a transaction or outside one (tests/integration/studentsTaughtNow.test.mjs)"},
++{"key":"ca3c478123342f30","at":"+24,2","box":"a","what":"one helper answers who teaches each student now, inside a transaction or outside one (tests/integration/studentsTaughtNow.test.mjs)"},
++{"key":"ee31fb0af9e7c6f6","at":"+30","box":"a","what":"one helper answers who teaches each student now, inside a transaction or outside one (tests/integration/studentsTaughtNow.test.mjs)"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/lib/familyMessageOutbox.js.json b/docs/plans/switch-ledger/functions/lib/familyMessageOutbox.js.json
+index b593a34183924b051e27ef5d25348a6ac3839155..f07025b639812f672d0bd272690257f7e271e9a1 100644
+--- a/docs/plans/switch-ledger/functions/lib/familyMessageOutbox.js.json
++++ b/docs/plans/switch-ledger/functions/lib/familyMessageOutbox.js.json
+@@ -3,5 +3,18 @@
+ {"key":"01d09449db67c829#2","at":"+467","box":"a","what":"The owner's rule (23 December 2026): the list of who may read a student's record is their current teacher. The contact a sent text leaves is read by the student's teacher when it is recorded. Tests: tests/platform/currentTeacherOnly.test.mjs, each with a planted fault."},
++{"key":"09115a612ec37fad","at":"+558,4","box":"a","what":"messages to families: listed, counted, started and settled for students the sender teaches now; a send that happened is still recorded (tests/integration/studentsTaughtNow.test.mjs)"},
++{"key":"286d1b99f56ea825","at":"+522","box":"a","what":"messages to families: listed, counted, started and settled for students the sender teaches now; a send that happened is still recorded (tests/integration/studentsTaughtNow.test.mjs)"},
+ {"key":"30fe8c55ff7c8bc8","at":"+397,8","box":"a","what":"The owner's rule (23 December 2026): the list of who may read a student's record is their current teacher. The contact a sent text leaves is read by the student's teacher when it is recorded. Tests: tests/platform/currentTeacherOnly.test.mjs, each with a planted fault."},
++{"key":"3366859c12d83fa1","at":"+532,2","box":"a","what":"messages to families: listed, counted, started and settled for students the sender teaches now; a send that happened is still recorded (tests/integration/studentsTaughtNow.test.mjs)"},
+ {"key":"3ea8e74195b0e6c5","at":"+395","box":"a","what":"The owner's rule (23 December 2026): the list of who may read a student's record is their current teacher. The contact a sent text leaves is read by the student's teacher when it is recorded. Tests: tests/platform/currentTeacherOnly.test.mjs, each with a planted fault."},
+-{"key":"423d52cbc43b25e2","at":"+36","box":"a","what":"The owner's rule (23 December 2026): the list of who may read a student's record is their current teacher. The contact a sent text leaves is read by the student's teacher when it is recorded. Tests: tests/platform/currentTeacherOnly.test.mjs, each with a planted fault."}
++{"key":"423d52cbc43b25e2","at":"+36","box":"a","what":"The owner's rule (23 December 2026): the list of who may read a student's record is their current teacher. The contact a sent text leaves is read by the student's teacher when it is recorded. Tests: tests/platform/currentTeacherOnly.test.mjs, each with a planted fault."},
++{"key":"42d096ec2bc28ef4","at":"+500","box":"a","what":"messages to families: listed, counted, started and settled for students the sender teaches now; a send that happened is still recorded (tests/integration/studentsTaughtNow.test.mjs)"},
++{"key":"4c3fb11dbf149716","at":"+503,2","box":"a","what":"messages to families: listed, counted, started and settled for students the sender teaches now; a send that happened is still recorded (tests/integration/studentsTaughtNow.test.mjs)"},
++{"key":"8d50fc5a1e36e5c2","at":"+382,4","box":"a","what":"messages to families: listed, counted, started and settled for students the sender teaches now; a send that happened is still recorded (tests/integration/studentsTaughtNow.test.mjs)"},
++{"key":"a2e0ddf52017b54b","at":"+150,2","box":"a","what":"messages to families: listed, counted, started and settled for students the sender teaches now; a send that happened is still recorded (tests/integration/studentsTaughtNow.test.mjs)"},
++{"key":"a3c76058f95156f5","at":"+549,2","box":"a","what":"messages to families: listed, counted, started and settled for students the sender teaches now; a send that happened is still recorded (tests/integration/studentsTaughtNow.test.mjs)"},
++{"key":"bddaf122e5b4a793","at":"+367,7","box":"a","what":"messages to families: listed, counted, started and settled for students the sender teaches now; a send that happened is still recorded (tests/integration/studentsTaughtNow.test.mjs)"},
++{"key":"c4a92fb9d029bf3c","at":"+393","box":"a","what":"messages to families: listed, counted, started and settled for students the sender teaches now; a send that happened is still recorded (tests/integration/studentsTaughtNow.test.mjs)"},
++{"key":"c4a92fb9d029bf3c#2","at":"+462","box":"a","what":"messages to families: listed, counted, started and settled for students the sender teaches now; a send that happened is still recorded (tests/integration/studentsTaughtNow.test.mjs)"},
++{"key":"cb8a61fa407dbb95","at":"+36","box":"a","what":"messages to families: listed, counted, started and settled for students the sender teaches now; a send that happened is still recorded (tests/integration/studentsTaughtNow.test.mjs)"},
++{"key":"ce936be88b7fdb94","at":"+489,2","box":"a","what":"messages to families: listed, counted, started and settled for students the sender teaches now; a send that happened is still recorded (tests/integration/studentsTaughtNow.test.mjs)"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/lib/teamsMirrorAudience.js.json b/docs/plans/switch-ledger/functions/lib/teamsMirrorAudience.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..0e83eb4f0669e7b40124121d7c395ae3a02cb044
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/lib/teamsMirrorAudience.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"ebdb40d719c89880","at":"+1,76 (added)","box":"a","what":"the stored TEAMS copy is answered with the students the caller teaches now, and any MathMaster has no record of (tests/integration/studentsTaughtNow.test.mjs)"}
++]
+diff --git a/docs/plans/switch-ledger/functions/lib/teamsNoticeOutbox.js.json b/docs/plans/switch-ledger/functions/lib/teamsNoticeOutbox.js.json
+index 116687f78bb1a702484f57fb483d0efe8147435a..02e9ac9ac4c983db7b84e57727912e8ca010f5c5 100644
+--- a/docs/plans/switch-ledger/functions/lib/teamsNoticeOutbox.js.json
++++ b/docs/plans/switch-ledger/functions/lib/teamsNoticeOutbox.js.json
+@@ -3,6 +3,15 @@
+ {"key":"2c70a07792b8faa9","at":"+366,2","box":"a","what":"The owner's rule (23 December 2026): the list of who may read a student's record is their current teacher. The contact a sent email leaves is read by each student's teacher when it is recorded. Tests: tests/platform/currentTeacherOnly.test.mjs, each with a planted fault."},
++{"key":"33ae7b0fb6bc48a7","at":"+373,6","box":"a","what":"emails through TEAMS: shown with the students the sender teaches now; none is started or sent again to a family whose student has another teacher (tests/integration/studentsTaughtNow.test.mjs)"},
+ {"key":"33cf489b1cf4e3af","at":"+362,3","box":"a","what":"The owner's rule (23 December 2026): the list of who may read a student's record is their current teacher. The contact a sent email leaves is read by each student's teacher when it is recorded. Tests: tests/platform/currentTeacherOnly.test.mjs, each with a planted fault."},
++{"key":"366ac252cd7ba007","at":"+230","box":"a","what":"emails through TEAMS: shown with the students the sender teaches now; none is started or sent again to a family whose student has another teacher (tests/integration/studentsTaughtNow.test.mjs)"},
+ {"key":"58f3d7d41856af2a","at":"+381","box":"a","what":"The owner's rule (23 December 2026): the list of who may read a student's record is their current teacher. The contact a sent email leaves is read by each student's teacher when it is recorded. Tests: tests/platform/currentTeacherOnly.test.mjs, each with a planted fault."},
+ {"key":"58f3d7d41856af2a#2","at":"+427","box":"a","what":"The owner's rule (23 December 2026): the list of who may read a student's record is their current teacher. The contact a sent email leaves is read by each student's teacher when it is recorded. Tests: tests/platform/currentTeacherOnly.test.mjs, each with a planted fault."},
+-{"key":"68b3cd7b3de3f8fa","at":"+360","box":"a","what":"The owner's rule (23 December 2026): the list of who may read a student's record is their current teacher. The contact a sent email leaves is read by each student's teacher when it is recorded. Tests: tests/platform/currentTeacherOnly.test.mjs, each with a planted fault."}
++{"key":"5ebad879d0001092","at":"+478","box":"a","what":"emails through TEAMS: shown with the students the sender teaches now; none is started or sent again to a family whose student has another teacher (tests/integration/studentsTaughtNow.test.mjs)"},
++{"key":"68b3cd7b3de3f8fa","at":"+360","box":"a","what":"The owner's rule (23 December 2026): the list of who may read a student's record is their current teacher. The contact a sent email leaves is read by each student's teacher when it is recorded. Tests: tests/platform/currentTeacherOnly.test.mjs, each with a planted fault."},
++{"key":"6e3753225fec808c","at":"+480,2","box":"a","what":"emails through TEAMS: shown with the students the sender teaches now; none is started or sent again to a family whose student has another teacher (tests/integration/studentsTaughtNow.test.mjs)"},
++{"key":"76a7c1cb76593388","at":"+469","box":"a","what":"emails through TEAMS: shown with the students the sender teaches now; none is started or sent again to a family whose student has another teacher (tests/integration/studentsTaughtNow.test.mjs)"},
++{"key":"93b17d077a470bc3","at":"+145,25","box":"a","what":"emails through TEAMS: shown with the students the sender teaches now; none is started or sent again to a family whose student has another teacher (tests/integration/studentsTaughtNow.test.mjs)"},
++{"key":"98fffe2e9ce12cb6","at":"+442,7","box":"a","what":"emails through TEAMS: shown with the students the sender teaches now; none is started or sent again to a family whose student has another teacher (tests/integration/studentsTaughtNow.test.mjs)"},
++{"key":"c012fb3c104b70ce","at":"+38","box":"a","what":"emails through TEAMS: shown with the students the sender teaches now; none is started or sent again to a family whose student has another teacher (tests/integration/studentsTaughtNow.test.mjs)"},
++{"key":"edd9d3abf25935a0","at":"+466","box":"a","what":"emails through TEAMS: shown with the students the sender teaches now; none is started or sent again to a family whose student has another teacher (tests/integration/studentsTaughtNow.test.mjs)"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/mathPathFunctions.js.json b/docs/plans/switch-ledger/functions/mathPathFunctions.js.json
+index ae3b32360a7cdb49a0571536603a82c8d475693b..ef8fe995f211b597d5de90544065cefcfa1725a4 100644
+--- a/docs/plans/switch-ledger/functions/mathPathFunctions.js.json
++++ b/docs/plans/switch-ledger/functions/mathPathFunctions.js.json
+@@ -1,2 +1,3 @@
+ [
++{"key":"48af91e110e758ff","at":"+1867,9","box":"a","what":"weekly Path grades use the course mapping of the class's teacher now (tests/integration/studentsTaughtNow.test.mjs)"},
+ {"key":"51f1fd9cea633622","at":"+3722","box":"d","what":"The mastery record keeps the student's teacher when an answer's event names none (MASTERY-TEACHER-LIST): the stored list, else the student's class; an event that names a teacher is applied as before. Visible: students who had dropped off the TEKS dashboard come back after their next answer. Tests: masteryTeacherList.test.mjs (emulator), masteryHistory.test.mjs."},
+diff --git a/docs/plans/switch-ledger/functions/shared/authorizationContext.mjs.json b/docs/plans/switch-ledger/functions/shared/authorizationContext.mjs.json
+index 8b452c86670e51e2d340f579ea4817a887c9c551..1ce274cef3d89db5ebd486be0a65b7f7723e3fd7 100644
+--- a/docs/plans/switch-ledger/functions/shared/authorizationContext.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/authorizationContext.mjs.json
+@@ -4,2 +4,3 @@
+ {"key":"25518a84af0dcb87","at":"+33,4","box":"a","what":"The owner's rule (23 December 2026): the shared answer to who teaches a student now asks rosterMembership.mjs. The field list beside it is marked pure, so the browser build drops it: the first load is 102 bytes smaller than main's (two exact builds)."},
++{"key":"2c47f53a2dd2bf16","at":"+44,3","box":"a","what":"the fields that answer who teaches a student, named once; the browser build drops it"},
+ {"key":"815c39e3d9599885","at":"+106,2","box":"a","what":"The owner's rule (23 December 2026): the list of who may read a student's record is their current teacher. The one definition, and the move and backfill plans that use it. An archived class answers as before. Tests: tests/platform/currentTeacherOnly.test.mjs, each with a planted fault."},
+diff --git a/docs/plans/switch-ledger/src/components/rewards/ClassRewardRequestsPanel.jsx.json b/docs/plans/switch-ledger/src/components/rewards/ClassRewardRequestsPanel.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..0a9d27cf801cf88b2e0161f57b1785c5e339c924
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/rewards/ClassRewardRequestsPanel.jsx.json
+@@ -0,0 +1,10 @@
++[
++{"key":"31fa39096e3fa134","at":"+115,2","box":"a","what":"Class reward requests lists a student's request from an earlier class with the class it came from; a class with none looks as before (tests/platform/classRewardScreens.test.mjs)"},
++{"key":"8ccacbe610cb4e28","at":"+12","box":"a","what":"Class reward requests lists a student's request from an earlier class with the class it came from; a class with none looks as before (tests/platform/classRewardScreens.test.mjs)"},
++{"key":"9908d304d0fca82f","at":"+5,2","box":"a","what":"Class reward requests lists a student's request from an earlier class with the class it came from; a class with none looks as before (tests/platform/classRewardScreens.test.mjs)"},
++{"key":"a1d457a3334483e5","at":"+112","box":"a","what":"Class reward requests lists a student's request from an earlier class with the class it came from; a class with none looks as before (tests/platform/classRewardScreens.test.mjs)"},
++{"key":"ad8ca821af736625","at":"+70","box":"a","what":"Class reward requests lists a student's request from an earlier class with the class it came from; a class with none looks as before (tests/platform/classRewardScreens.test.mjs)"},
++{"key":"b2bf7fd1be1cd6fd","at":"+30,3","box":"a","what":"Class reward requests lists a student's request from an earlier class with the class it came from; a class with none looks as before (tests/platform/classRewardScreens.test.mjs)"},
++{"key":"c422e41d00064e89","at":"+145","box":"a","what":"Class reward requests lists a student's request from an earlier class with the class it came from; a class with none looks as before (tests/platform/classRewardScreens.test.mjs)"},
++{"key":"f03d5e7b520d7242","at":"+37","box":"a","what":"Class reward requests lists a student's request from an earlier class with the class it came from; a class with none looks as before (tests/platform/classRewardScreens.test.mjs)"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/rewards/classRewardsClient.js.json b/docs/plans/switch-ledger/src/platform/rewards/classRewardsClient.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..09db468c350a2e3e54181de254d0cd258482b2e2
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/rewards/classRewardsClient.js.json
+@@ -0,0 +1,9 @@
++[
++{"key":"50d3ae5ab2e33f75","at":"+83,8","box":"a","what":"Class reward requests lists a student's request from an earlier class with the class it came from; a class with none looks as before (tests/platform/classRewardScreens.test.mjs)"},
++{"key":"626102d80d074e29","at":"+68","box":"a","what":"Class reward requests lists a student's request from an earlier class with the class it came from; a class with none looks as before (tests/platform/classRewardScreens.test.mjs)"},
++{"key":"71a7b1820448feb3","at":"+61,3","box":"a","what":"Class reward requests lists a student's request from an earlier class with the class it came from; a class with none looks as before (tests/platform/classRewardScreens.test.mjs)"},
++{"key":"8ea78f1d34e9dc92","at":"+75,0","box":"a","what":"Class reward requests lists a student's request from an earlier class with the class it came from; a class with none looks as before (tests/platform/classRewardScreens.test.mjs)"},
++{"key":"e059660ceb11905e","at":"+20,3","box":"a","what":"Class reward requests lists a student's request from an earlier class with the class it came from; a class with none looks as before (tests/platform/classRewardScreens.test.mjs)"},
++{"key":"e64cde6feb2c96c7","at":"+65","box":"a","what":"Class reward requests lists a student's request from an earlier class with the class it came from; a class with none looks as before (tests/platform/classRewardScreens.test.mjs)"},
++{"key":"fd55c67ff94ec164","at":"+3","box":"a","what":"Class reward requests lists a student's request from an earlier class with the class it came from; a class with none looks as before (tests/platform/classRewardScreens.test.mjs)"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/rewards/classRewardsModel.js.json b/docs/plans/switch-ledger/src/platform/rewards/classRewardsModel.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..dbb120450dc212ec1110375760f94f5350c9f35d
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/rewards/classRewardsModel.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"5525da47cc4cdea4","at":"+208,13","box":"a","what":"Class reward requests lists a student's request from an earlier class with the class it came from; a class with none looks as before (tests/platform/classRewardScreens.test.mjs)"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/rewards/useClassRewards.js.json b/docs/plans/switch-ledger/src/platform/rewards/useClassRewards.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..917c8295b0e841dc0f2e3b975ba0a8526dbab3ec
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/rewards/useClassRewards.js.json
+@@ -0,0 +1,8 @@
++[
++{"key":"072e9643fef88f76","at":"+86,16","box":"a","what":"Class reward requests lists a student's request from an earlier class with the class it came from; a class with none looks as before (tests/platform/classRewardScreens.test.mjs)"},
++{"key":"1209e54d20106b8e","at":"+5","box":"a","what":"Class reward requests lists a student's request from an earlier class with the class it came from; a class with none looks as before (tests/platform/classRewardScreens.test.mjs)"},
++{"key":"2dd87f1918015f6b","at":"+69","box":"a","what":"Class reward requests lists a student's request from an earlier class with the class it came from; a class with none looks as before (tests/platform/classRewardScreens.test.mjs)"},
++{"key":"5c83f3bdf11721e5","at":"+65,2","box":"a","what":"Class reward requests lists a student's request from an earlier class with the class it came from; a class with none looks as before (tests/platform/classRewardScreens.test.mjs)"},
++{"key":"60f0a521b920a630","at":"+75,0","box":"a","what":"Class reward requests lists a student's request from an earlier class with the class it came from; a class with none looks as before (tests/platform/classRewardScreens.test.mjs)"},
++{"key":"aaa5b597ce6993ef","at":"+83","box":"a","what":"Class reward requests lists a student's request from an earlier class with the class it came from; a class with none looks as before (tests/platform/classRewardScreens.test.mjs)"}
++]
+diff --git a/firestore.indexes.json b/firestore.indexes.json
+index 92c03f64a26f7de17ec14342ce522d730b5c0519..02934d180cb6c0cee8f86893c8a1916a46012932 100644
+--- a/firestore.indexes.json
++++ b/firestore.indexes.json
+@@ -308,2 +308,16 @@
+     },
++    {
++      "collectionGroup": "classRewardRequests",
++      "queryScope": "COLLECTION",
++      "fields": [
++        {
++          "fieldPath": "authorizedTeacherEmails",
++          "arrayConfig": "CONTAINS"
++        },
++        {
++          "fieldPath": "status",
++          "order": "ASCENDING"
++        }
++      ]
++    },
+     {
+diff --git a/functions/classroomFunctions.js b/functions/classroomFunctions.js
+index a5ca5fced1c091ec5a2c67b1b9412feaf20ea3b5..bf4aa051a89e55190e0ac434d378e7b53f04de98 100644
+--- a/functions/classroomFunctions.js
++++ b/functions/classroomFunctions.js
+@@ -70,2 +70,4 @@ const authLib = require("./lib/auth");
+ const { ownedMappings } = require("./lib/classroomMappingOwnership");
++const { classroomMappingDocumentId, publicationsForStudent } = require("./lib/classroomGradeAudience");
++const { studentsTaughtNow } = require("./lib/currentTeacher");
+ const {
+@@ -648,10 +650,2 @@ exports.listClassroomStudents = onCall({ secrets: GOOGLE_API_SECRETS }, withCall
+ 
+-function classroomMappingDocumentId(teacherUid, courseId) {
+-  return crypto
+-    .createHash("sha256")
+-    .update(`${teacherUid}|${courseId}`)
+-    .digest("hex")
+-    .slice(0, 32);
+-}
+-
+ function classroomMaterialDocumentId(teacherUid, courseId, materialKey) {
+@@ -822,6 +816,14 @@ exports.listClassroomRosterLinks = onCall(withCallerDistrict("listClassroomRoste
+ 
++  const inCourse = snapshot.docs
++    .map((doc) => ({ id: doc.id, ...(doc.data() || {}) }))
++    .filter((entry) => String(entry.courseId || "") === courseId);
++  // A link keeps a student's name and address after they leave: listed only
++  // for a student this teacher teaches now.
++  const email = callerEmail(request);
++  const isRootAdmin = request.auth?.token?.rootAdmin === true && authLib.isRootAdminEmail(email);
++  const taught = isRootAdmin ? null : await studentsTaughtNow(getFirestore(), email, inCourse.map((entry) => entry.studentId));
++
+   return {
+-    links: snapshot.docs
+-      .map((doc) => ({ id: doc.id, ...(doc.data() || {}) }))
+-      .filter((entry) => String(entry.courseId || "") === courseId)
++    links: inCourse
++      .filter((entry) => !taught || !entry.studentId || taught.has(String(entry.studentId)))
+       .map((entry) => ({
+@@ -3572,6 +3574,12 @@ exports.syncGradeToClassroom = onDocumentWritten(
+         : null;
+-      const publications = publicationsSnap.docs.filter(
+-        (doc) => doc.data().status === "published" && doc.data().courseworkId
+-          && classroomReconcileRuns.publicationInReconcileScope(reconcileScope, doc.data())
+-      );
++      // Only to a course of the student's teacher now (lib/classroomGradeAudience.js).
++      // eslint-disable-next-line no-await-in-loop
++      const publications = await publicationsForStudent(db, {
++        studentId: event.params.studentId,
++        isRootAdminEmail: authLib.isRootAdminEmail,
++        publications: publicationsSnap.docs.filter(
++          (doc) => doc.data().status === "published" && doc.data().courseworkId
++            && classroomReconcileRuns.publicationInReconcileScope(reconcileScope, doc.data())
++        ),
++      });
+       if (publications.length === 0) continue;
+diff --git a/functions/classroomSectionEntry.js b/functions/classroomSectionEntry.js
+index 3ff4d2e77c92f80a78ac673e1b7eb8fd49a22163..267c603b2a2e8fc6365c68a9361ff1134ebef625 100644
+--- a/functions/classroomSectionEntry.js
++++ b/functions/classroomSectionEntry.js
+@@ -56,2 +56,3 @@ const { trackerChangedBeyondTimeOnTask } = require("./lib/classroomTrackerChange
+ const { assignmentFeedbackIsHeld } = require("./lib/activityFeedback");
++const { publicationsForStudent } = require("./lib/classroomGradeAudience");
+ const sectionRecoveryGrades = require("./lib/sectionRecoveryGrades");
+@@ -844,9 +845,15 @@ const syncSectionGradeToClassroom = onDocumentWritten(
+         .get();
+-      const publications = publicationSnapshot.docs.filter((doc) => {
+-        const publication = doc.data() || {};
+-        return publication.publicationKind === "section"
+-          && publication.status === "published"
+-          && Boolean(publication.courseworkId)
+-          && publication.sectionGradePassbackEnabled !== false
+-          && classroomReconcileRuns.publicationInReconcileScope(reconcileScope, publication);
++      // Only to a course of the student's teacher now (lib/classroomGradeAudience.js).
++      // eslint-disable-next-line no-await-in-loop
++      const publications = await publicationsForStudent(db, {
++        studentId: event.params.studentId,
++        isRootAdminEmail: authLib.isRootAdminEmail,
++        publications: publicationSnapshot.docs.filter((doc) => {
++          const publication = doc.data() || {};
++          return publication.publicationKind === "section"
++            && publication.status === "published"
++            && Boolean(publication.courseworkId)
++            && publication.sectionGradePassbackEnabled !== false
++            && classroomReconcileRuns.publicationInReconcileScope(reconcileScope, publication);
++        }),
+       });
+diff --git a/functions/disciplineFunctions.js b/functions/disciplineFunctions.js
+index a54ca3ef5b3c94815c250f4e154bf29c90a21e7a..a8a64c0af70505947ebf1805ccc8ae77cb9ef2e9 100644
+--- a/functions/disciplineFunctions.js
++++ b/functions/disciplineFunctions.js
+@@ -39,2 +39,3 @@ const { districtStampFor } = require("./lib/districtStamp");
+ const familyOutbox = require("./lib/familyMessageOutbox");
++const { studentsTaughtNow } = require("./lib/currentTeacher");
+ const {
+@@ -102,2 +103,8 @@ async function disciplineIncidentAuthority(db, request, incidentId) {
+   const authority = await disciplineClassAuthority(db, request, snapshot.data()?.classId);
++  // The class may be the caller's while the student has left it: only a
++  // student's teacher now, or the administrator, acts on their record.
++  const studentId = snapshot.data()?.studentId;
++  if (!authority.isRootAdmin && !(await studentsTaughtNow(db, authority.email, [studentId])).has(studentId)) {
++    throw new HttpsError("permission-denied", "Only this student's teacher can change this violation.");
++  }
+   return { ref, data: snapshot.data() || {}, authority };
+@@ -236,5 +243,9 @@ exports.listDisciplineIncidents = onCall(withCallerDistrict("listDisciplineIncid
+     .get();
+-  const incidents = snapshot.docs
++  const inScope = snapshot.docs
+     .map((entry) => disciplineIncidentView(entry.id, entry.data()))
+     .filter((incident) => !authority || incident.classId === authority.classId);
++  // The stored teacher is who recorded it. Only students they teach now are listed.
++  const isRootAdmin = request.auth?.token?.rootAdmin === true && authLib.isRootAdminEmail(callerEmail(request));
++  const taught = isRootAdmin ? null : await studentsTaughtNow(db, teacher, inScope.map((incident) => incident.studentId));
++  const incidents = taught ? inScope.filter((incident) => taught.has(incident.studentId)) : inScope;
+   // The last check of the district's live form. A district with no form has none to check.
+@@ -249,3 +260,3 @@ exports.listDisciplineIncidents = onCall(withCallerDistrict("listDisciplineIncid
+       teacherEmail: callerEmail(request),
+-      isRootAdmin: request.auth?.token?.rootAdmin === true && authLib.isRootAdminEmail(callerEmail(request)),
++      isRootAdmin,
+     }),
+@@ -332,3 +343,7 @@ exports.getDisciplineSettings = onCall(withCallerDistrict("getDisciplineSettings
+   const email = callerEmail(request);
+-  const data = (await getFirestore().collection("disciplineSettings").doc(email).get()).data() || {};
++  const db = getFirestore();
++  const data = (await db.collection("disciplineSettings").doc(email).get()).data() || {};
++  const reports = Array.isArray(data.principalReports) ? data.principalReports.slice(-PRINCIPAL_REPORTS_KEPT) : [];
++  const listed = (report) => (Array.isArray(report?.studentIds) ? report.studentIds : []);
++  const taught = await studentsTaughtNow(db, email, reports.flatMap(listed));
+   return {
+@@ -337,4 +352,9 @@ exports.getDisciplineSettings = onCall(withCallerDistrict("getDisciplineSettings
+     teacherName: data.teacherName || "",
+-    // The principal reports the teacher marked sent (recordPrincipalReportSent).
+-    principalReports: Array.isArray(data.principalReports) ? data.principalReports.slice(-PRINCIPAL_REPORTS_KEPT) : [],
++    // The principal reports the teacher marked sent (recordPrincipalReportSent),
++    // with the students they still teach.
++    principalReports: reports.map((report) => ({
++      ...report,
++      studentIds: listed(report).filter((id) => taught.has(id)),
++      ...(Array.isArray(report.students) ? { students: report.students.filter((entry) => taught.has(entry?.studentId)) } : {}),
++    })).filter((report) => report.studentIds.length),
+   };
+diff --git a/functions/gradingFunctions.js b/functions/gradingFunctions.js
+index 94b5894912e6c3896d6208515733f4771482ee89..b9b5cddd28e173c23a7da8f08d0b521e3b4de942 100644
+--- a/functions/gradingFunctions.js
++++ b/functions/gradingFunctions.js
+@@ -18,2 +18,3 @@ const { weightedQuestionTotals } = require("./lib/questionWeights");
+ const authLib = require("./lib/auth");
++const { studentsTaughtNow } = require("./lib/currentTeacher");
+ const mathPath = require("./lib/mathPath");
+@@ -3880,2 +3881,14 @@ exports.listGradeTransferState = onCall(withCallerDistrict("listGradeTransferSta
+ 
++  const redemptions = redemptionGroups.flatMap((group) => group.docs.map((entry) => entry.data() || {}));
++  const rowsOf = (data) => (Array.isArray(data?.rows) ? data.rows : []);
++  // A stored transfer lists the class as it was. Students with another teacher
++  // now are left out of the answer; the stored record is not changed.
++  const email = callerEmail(request);
++  const isRootAdmin = request.auth?.token?.rootAdmin === true && authLib.isRootAdminEmail(email);
++  const taught = isRootAdmin ? null : await studentsTaughtNow(db, email, [
++    ...snapshotGroups.flatMap((group) => group.docs.flatMap((entry) => rowsOf(entry.data()).map((row) => row?.studentId))),
++    ...redemptions.map((value) => value.studentId),
++  ]);
++  const shown = (studentId) => !taught || taught.has(String(studentId || ""));
++
+   const snapshots = snapshotGroups.flatMap((group) => group.docs.map((entry) => {
+@@ -3885,2 +3898,3 @@ exports.listGradeTransferState = onCall(withCallerDistrict("listGradeTransferSta
+       ...data,
++      ...(Array.isArray(data.rows) ? { rows: data.rows.filter((row) => shown(row?.studentId)) } : {}),
+       createdAt: serializableGradeTransferDate(data.createdAt),
+@@ -3889,7 +3903,6 @@ exports.listGradeTransferState = onCall(withCallerDistrict("listGradeTransferSta
+   }));
+-  const practicePassKeys = [...new Set(redemptionGroups.flatMap((group) => group.docs
+-    .map((entry) => entry.data() || {})
+-    .filter((value) => value.rewardCode === "practicePass" && value.status === "redeemed")
++  const practicePassKeys = [...new Set(redemptions
++    .filter((value) => value.rewardCode === "practicePass" && value.status === "redeemed" && shown(value.studentId))
+     .map((value) => `${String(value.studentId || "")}__${String(value.classId || "")}__${String(value.assignmentId || "")}`)
+-    .filter((value) => !value.startsWith("__"))))];
++    .filter((value) => !value.startsWith("__")))];
+ 
+@@ -4342,2 +4355,9 @@ exports.getTeamsSyncMirror = onCall(withCallerDistrict("getTeamsSyncMirror", asy
+     : [];
++  const parsed = sections.map((entry, index) => ({
++    mirror: snapshots[index * 2]?.exists ? module.parseTeamsMirror(snapshots[index * 2].data()?.mirror) : null,
++    copy: snapshots[index * 2 + 1]?.exists ? module.parseTeamsGradebookCopy(snapshots[index * 2 + 1].data()?.copy) : null,
++  }));
++  const forCaller = authority.isRootAdmin ? parsed : await require("./lib/teamsMirrorAudience").sectionsForTeacher(db, {
++    teacherEmail: authority.email, classId: authority.classId, sections: parsed,
++  });
+   return {
+@@ -4364,3 +4384,3 @@ exports.getTeamsSyncMirror = onCall(withCallerDistrict("getTeamsSyncMirror", asy
+         tooLarge: stored?.tooLarge === true,
+-        mirror: stored ? module.parseTeamsMirror(stored.mirror) : null,
++        mirror: forCaller[index].mirror,
+         // The whole TEAMS gradebook, as last read (it may be newer than the
+@@ -4371,3 +4391,3 @@ exports.getTeamsSyncMirror = onCall(withCallerDistrict("getTeamsSyncMirror", asy
+           tooLarge: copy.tooLarge === true,
+-          gradebook: module.parseTeamsGradebookCopy(copy.copy),
++          gradebook: forCaller[index].copy,
+         } : null,
+diff --git a/functions/lib/classRewardStore.js b/functions/lib/classRewardStore.js
+index 210dd98ab764f42031e6fa89d3c3f26d033f8f85..37caf2aec0729bd9d101e934bc9dc3bfa7d91156 100644
+--- a/functions/lib/classRewardStore.js
++++ b/functions/lib/classRewardStore.js
+@@ -32,2 +32,3 @@ const { createHash } = require("node:crypto");
+ const { districtStampFor } = require("./districtStamp");
++const { currentTeacherListsInTransaction } = require("./currentTeacher");
+ const { HttpsError } = require("firebase-functions/v2/https");
+@@ -103,2 +104,22 @@ function authorizeClassTeacher({ classRecord, teacher, allowArchived = false })
+ 
++/*
++ * Who may close one student's request. It was paid from the account of the
++ * class it names, but it is that student's: their teacher now closes it, from
++ * whatever class it came, and the class's teacher does not once the student
++ * has left. With no teacher now, the administrator. A permanently deleted
++ * student has no teacher; the class's teacher may still close what is left of
++ * the request (nothing is refunded or handed out).
++ */
++async function authorizeRequestTeacher({ transaction, db, classRecord, studentSnap, teacher, declining }) {
++  if (!studentSnap?.exists) return authorizeClassTeacher({ classRecord, teacher, allowArchived: declining });
++  if (!classRecord) fail("not-found", "That class was not found.");
++  if (teacher?.isRootAdmin === true) return undefined;
++  const teachers = (await currentTeacherListsInTransaction(db, transaction, [studentSnap.id])).get(studentSnap.id) || [];
++  if (!teachers.includes(cleanEmail(teacher?.email))) {
++    fail("permission-denied", "Only this student's teacher can close this request.");
++  }
++  if (classRecord.status === "archived" && !declining) fail("failed-precondition", "That class is archived. Its rewards can no longer be changed.");
++  return undefined;
++}
++
+ /** Replace a class's reward list. `baseRevision` refuses a save from a stale tab. */
+@@ -275,3 +296,3 @@ async function redeemClassReward(db, {
+  * A request on an ARCHIVED class may still be declined (with its refund) by
+- * the class's teacher of record, never fulfilled.
++ * the student's teacher, never fulfilled.
+  */
+@@ -312,3 +333,3 @@ async function resolveClassRewardRequest(db, {
+     // A decline (which refunds) is allowed on an archived class; a fulfilment is not.
+-    authorizeClassTeacher({ classRecord, teacher, allowArchived: declining });
++    await authorizeRequestTeacher({ transaction, db, classRecord, studentSnap, teacher, declining });
+ 
+diff --git a/functions/lib/classroomGradeAudience.js b/functions/lib/classroomGradeAudience.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..2892e4ccdfa8c308f137e90485da5b8d062d9fa8
+--- /dev/null
++++ b/functions/lib/classroomGradeAudience.js
+@@ -0,0 +1,64 @@
++"use strict";
++
++/**
++ * WHOSE CLASSROOM COURSES A STUDENT'S GRADE MAY GO TO.
++ *
++ * A Classroom post stays published in the course of the teacher who made it.
++ * A grade is sent to it only while that teacher is the student's teacher now
++ * (lib/currentTeacher.js), or is the root administrator, who may map any class.
++ *
++ * The publishing teacher's address is on the course mapping the post was made
++ * through (classroomCourseMappings). A post with no such address, made before
++ * mappings recorded it, is taken to be the teacher's of the class it names. A
++ * post that names neither cannot be placed and is sent as it always was.
++ */
++const crypto = require("crypto");
++const { currentTeacherLists } = require("./currentTeacher");
++
++const lower = (value) => String(value || "").trim().toLowerCase();
++const validId = (value) => {
++  const id = String(value ?? "").trim();
++  return id && !id.includes("/") ? id : "";
++};
++
++/** The mapping's document id for one teacher and course (saveClassroomCourseMapping writes it). */
++const classroomMappingDocumentId = (teacherUid, courseId) => crypto
++  .createHash("sha256")
++  .update(`${teacherUid}|${courseId}`)
++  .digest("hex")
++  .slice(0, 32);
++
++/** The publishing teacher's address for one post, or "" when nothing says. */
++async function publisherAddress(db, publication) {
++  const teacherUid = String(publication?.teacherUid || "").trim();
++  const courseId = String(publication?.courseId || "").trim();
++  const classId = validId(publication?.classId);
++  if (teacherUid && courseId) {
++    const mapping = await db.collection("classroomCourseMappings").doc(classroomMappingDocumentId(teacherUid, courseId)).get();
++    const address = lower(mapping.exists ? mapping.data()?.teacherEmail : "");
++    if (address) return address;
++  }
++  if (!classId) return "";
++  const classSnapshot = await db.collection("classes").doc(classId).get();
++  return lower(classSnapshot.exists ? classSnapshot.data()?.teacherOfRecord : "");
++}
++
++/** The posts (classroomLinks snapshots) this student's grade may be sent to. */
++async function publicationsForStudent(db, { studentId, publications, isRootAdminEmail = () => false }) {
++  if (!publications.length) return publications;
++  const lists = await currentTeacherLists(db, [studentId]);
++  const teachers = lists.get(String(studentId)) || [];
++  const addresses = new Map();
++  const keep = [];
++  for (const entry of publications) {
++    const publication = entry.data() || {};
++    const key = [publication.teacherUid, publication.courseId, publication.classId].map((part) => String(part || "")).join("|");
++    // eslint-disable-next-line no-await-in-loop
++    if (!addresses.has(key)) addresses.set(key, await publisherAddress(db, publication));
++    const address = addresses.get(key);
++    if (!address || teachers.includes(address) || isRootAdminEmail(address)) keep.push(entry);
++  }
++  return keep;
++}
++
++module.exports = { classroomMappingDocumentId, publicationsForStudent };
+diff --git a/functions/lib/currentTeacher.js b/functions/lib/currentTeacher.js
+index e3c843b9da3320436d55616ef1ad461ea87fc00d..e265541ecaa2ddecb00939a851ac87d0e04be745 100644
+--- a/functions/lib/currentTeacher.js
++++ b/functions/lib/currentTeacher.js
+@@ -1,6 +1,7 @@
+ /*
+- * WHO TEACHES EACH OF THESE STUDENTS NOW, read inside a transaction.
++ * WHO TEACHES EACH OF THESE STUDENTS NOW.
+  *
+  * For a record written about a student some time after it was asked for (a
+- * queued message to a family): the student may have changed class since. The
++ * queued message to a family), and for a server answer that names students a
++ * teacher may no longer teach: the student may have changed class since. The
+  * answer is shared/authorizationContext.mjs currentTeacherList, from the
+@@ -9,3 +10,3 @@
+  * READS: one roster row a student, and one class for each class they are in.
+- * A transaction must read before it writes, so call this first.
++ * In a transaction, which must read before it writes, call it first.
+  */
+@@ -22,10 +23,9 @@ const validId = (value) => {
+ 
+-/** Map of student id to the list a new record about them carries: one address, or none. */
+-async function currentTeacherListsInTransaction(db, transaction, studentIds) {
+-  const { currentTeacherList } = await access();
++async function teacherLists(db, studentIds, readAll) {
++  const { currentTeacherList, CURRENT_TEACHER_FIELDS } = await access();
+   const ids = [...new Set((studentIds || []).map(validId).filter(Boolean))];
+-  const rows = await Promise.all(ids.map((id) => transaction.get(db.collection("grades").doc(id))));
++  const rows = await readAll(ids.map((id) => db.collection("grades").doc(id)), CURRENT_TEACHER_FIELDS.student);
+   const students = rows.map((row) => (row.exists ? row.data() || {} : null));
+   const classIds = [...new Set(students.map((student) => validId(student?.classId)).filter(Boolean))];
+-  const classes = await Promise.all(classIds.map((id) => transaction.get(db.collection("classes").doc(id))));
++  const classes = await readAll(classIds.map((id) => db.collection("classes").doc(id)), CURRENT_TEACHER_FIELDS.classRecord);
+   const classById = new Map(classes.map((entry, index) => [
+@@ -38,2 +38,25 @@ async function currentTeacherListsInTransaction(db, transaction, studentIds) {
+ 
+-module.exports = { currentTeacherListsInTransaction };
++/** Map of student id to the list a new record about them carries: one address, or none. */
++const currentTeacherListsInTransaction = (db, transaction, studentIds) => teacherLists(
++  db, studentIds, (refs) => Promise.all(refs.map((ref) => transaction.get(ref))),
++);
++
++/** The same outside a transaction. Reads only the fields it needs and locks nothing. */
++const currentTeacherLists = (db, studentIds) => teacherLists(db, studentIds, async (refs, fieldMask) => {
++  const snapshots = [];
++  for (let index = 0; index < refs.length; index += 300) {
++    // eslint-disable-next-line no-await-in-loop
++    snapshots.push(...await db.getAll(...refs.slice(index, index + 300), { fieldMask }));
++  }
++  return snapshots;
++});
++
++/** Which of these students this teacher teaches now: a Set of their ids. */
++async function studentsTaughtNow(db, teacherEmail, studentIds) {
++  const teacher = String(teacherEmail || "").trim().toLowerCase();
++  if (!teacher) return new Set();
++  const lists = await currentTeacherLists(db, studentIds);
++  return new Set([...lists].filter(([, list]) => list.includes(teacher)).map(([id]) => id));
++}
++
++module.exports = { currentTeacherLists, currentTeacherListsInTransaction, studentsTaughtNow };
+diff --git a/functions/lib/familyMessageOutbox.js b/functions/lib/familyMessageOutbox.js
+index a9e9eef71a932f9df2bd99f487d7fb508a026dde..c0aa6794e296764f4026fa162a0380864ab81688 100644
+--- a/functions/lib/familyMessageOutbox.js
++++ b/functions/lib/familyMessageOutbox.js
+@@ -36,3 +36,3 @@ const { getSharedSetting, setSharedSetting, txGetSharedSetting } = require("./sh
+ const { districtStampFor } = require("./districtStamp");
+-const { currentTeacherListsInTransaction } = require("./currentTeacher");
++const { currentTeacherListsInTransaction, studentsTaughtNow } = require("./currentTeacher");
+ 
+@@ -152,3 +152,4 @@ async function queueFamilyMessages({ db, teacherEmail, classId, classData = {},
+     if (!student || student.classId !== classId) {
+-      results.push({ studentId, status: "notOnRoster" });
++      // Answered only to a teacher who asked for this student by id.
++      if (wanted) results.push({ studentId, status: "notOnRoster" });
+       continue;
+@@ -369,4 +370,9 @@ async function claimNextFamilyMessage({ db, teacherEmail, runnerId, nowMs, newAt
+ 
+-/** Load one message for the teacher who holds it, inside a transaction. */
+-async function ownMessage(db, transaction, teacher, messageId) {
++/**
++ * Load one message for the teacher who holds it, inside a transaction.
++ * `stillTaught`: refuse it once the student has another teacher. Not asked when
++ * a send is reported or given back, so a message that did go out is recorded.
++ * That check is read outside the transaction, as claimChecks is and why.
++ */
++async function ownMessage(db, transaction, teacher, messageId, { stillTaught = false } = {}) {
+   const { messages } = await loadShared();
+@@ -379,2 +385,6 @@ async function ownMessage(db, transaction, teacher, messageId) {
+   if (lower(stored.teacherOfRecord) !== teacher) throw new messages.FamilyMessageError("Only the teacher who queued a message can send or change it.", "permission-denied");
++  const studentId = text(stored.studentId);
++  if (stillTaught && !(await studentsTaughtNow(db, teacher, [studentId])).has(studentId)) {
++    throw new messages.FamilyMessageError("This student has a different teacher now. Do not send this message.", "permission-denied");
++  }
+   return { ref, stored };
+@@ -386,3 +396,3 @@ async function startFamilyMessage({ db, teacherEmail, messageId, attemptId, nowM
+   return db.runTransaction(async (transaction) => {
+-    const { ref, stored } = await ownMessage(db, transaction, teacher, messageId);
++    const { ref, stored } = await ownMessage(db, transaction, teacher, messageId, { stillTaught: true });
+     const settingsSnap = await txGetSharedSetting(db, transaction, "familyMessaging");
+@@ -457,3 +467,3 @@ async function resolveFamilyMessage({ db, teacherEmail, messageId, action, nowMs
+     if (action === "requeue") await transaction.get(guard);
+-    const { ref, stored } = await ownMessage(db, transaction, teacher, messageId);
++    const { ref, stored } = await ownMessage(db, transaction, teacher, messageId, { stillTaught: true });
+     const outreachRequeue = action === "requeue" && messages.familyMessageKind(stored) === messages.FAMILY_MESSAGE_KINDS.OUTREACH;
+@@ -484,3 +494,4 @@ async function resolveFamilyMessage({ db, teacherEmail, messageId, action, nowMs
+  * family" never shows up there as that day's discipline message; "outreach"
+- * for those; "all" for the extension's counts.
++ * for those; "all" for the extension's counts. A student who has another
++ * teacher now is left out.
+  */
+@@ -494,5 +505,7 @@ async function listFamilyMessages({ db, teacherEmail, fromDateKey, toDateKey, cl
+     .get();
+-  return snapshot.docs
++  const list = snapshot.docs
+     .map((entry) => messages.familyMessageView({ id: entry.id, ...entry.data() }, nowMs))
+     .filter((message) => (kind === "all" || message.kind === kind) && (!classId || message.classId === classId));
++  const taught = await studentsTaughtNow(db, teacherEmail, list.map((message) => message.studentId));
++  return list.filter((message) => taught.has(message.studentId));
+ }
+@@ -514,3 +527,3 @@ async function visibleTestDistrictIds({ db, teacherEmail, isRootAdmin = false, t
+   const [assigned, owned] = await Promise.all([
+-    db.collection("grades").where("assignedTeacherEmail", "==", teacher).select("sisStudentId").get(),
++    db.collection("grades").where("assignedTeacherEmail", "==", teacher).select("sisStudentId", "classId").get(),
+     db.collection("classes").where("teacherOfRecord", "==", teacher).select().get(),
+@@ -524,3 +537,4 @@ async function visibleTestDistrictIds({ db, teacherEmail, isRootAdmin = false, t
+   }
+-  const onRoster = new Set([...assigned.docs, ...classMembers]
++  // The assigned teacher answers only for a student who has no class.
++  const onRoster = new Set([...assigned.docs.filter((entry) => !text(entry.data()?.classId)), ...classMembers]
+     .map((entry) => messages.districtIdOf(entry.id, entry.data() || {}))
+@@ -540,3 +554,4 @@ async function messagingSettingsForCaller({ db, teacherEmail, isRootAdmin = fals
+  * family" looks at again while a text is on its way (one read per message,
+- * never the whole list). An id that is not theirs is left out.
++ * never the whole list). An id that is not theirs is left out, and so is a
++ * student who has another teacher now.
+  */
+@@ -548,4 +563,6 @@ async function familyMessagesById({ db, teacherEmail, messageIds = [], nowMs })
+   const snapshots = await db.getAll(...ids.map((id) => db.collection(MESSAGES).doc(id)));
+-  return snapshots
+-    .filter((entry) => entry.exists && lower(entry.data()?.teacherOfRecord) === teacher)
++  const own = snapshots.filter((entry) => entry.exists && lower(entry.data()?.teacherOfRecord) === teacher);
++  const taught = await studentsTaughtNow(db, teacher, own.map((entry) => entry.data().studentId));
++  return own
++    .filter((entry) => taught.has(text(entry.data().studentId)))
+     .map((entry) => messages.familyMessageView({ id: entry.id, ...entry.data() }, nowMs));
+diff --git a/functions/lib/teamsMirrorAudience.js b/functions/lib/teamsMirrorAudience.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..40eba00709ed3a4a1035b2cc8fdd63868c3191bf
+--- /dev/null
++++ b/functions/lib/teamsMirrorAudience.js
+@@ -0,0 +1,76 @@
++"use strict";
++
++/**
++ * THE STORED COPY OF A TEAMS SECTION, WITHOUT STUDENTS WHO NOW HAVE ANOTHER
++ * TEACHER HERE.
++ *
++ * The copy is TEAMS' own roster as last read, so a student who has left can
++ * stay in it until the next read. Only a student MathMaster knows, and whom
++ * the caller does not teach now, is taken out: a TEAMS student MathMaster has
++ * no record of stays, as today.
++ */
++const { studentsTaughtNow } = require("./currentTeacher");
++
++const text = (value) => String(value ?? "").trim();
++const chunksOf = (list, size) => Array.from({ length: Math.ceil(list.length / size) }, (_, index) => list.slice(index * size, (index + 1) * size));
++
++const districtIdsIn = ({ mirror, copy }) => [
++  ...(copy?.students || []).map((student) => student.sis),
++  ...(mirror?.lessons || []).flatMap((lesson) => [
++    ...(lesson.cells || []).map(([sis]) => sis),
++    ...(lesson.exceptions || []).map((entry) => entry.sis),
++  ]),
++  ...(mirror?.unrouted || []).map((entry) => entry.sisStudentId),
++];
++
++/** The district ids among these sections of students with another teacher now. */
++async function departedDistrictIds(db, { teacherEmail, classId, sections }) {
++  const [ids, { studentsOfClassFilter }] = await Promise.all([import("../shared/studentDistrictId.mjs"), import("../shared/rosterMembership.mjs")]);
++  const present = [...new Set(sections.flatMap(districtIdsIn).map(text).filter(Boolean))];
++  if (!present.length) return new Set();
++  const roster = await db.collection("grades").where(...studentsOfClassFilter(classId)).select("sisStudentId").get();
++  const inClass = new Set(roster.docs.map((entry) => ids.canonicalDistrictStudentId(ids.effectiveDistrictStudentId({ id: entry.id, ...entry.data() }))));
++  const others = present.filter((sis) => ids.canonicalDistrictStudentId(sis) && !inClass.has(ids.canonicalDistrictStudentId(sis)));
++  if (!others.length) return new Set();
++  const variants = [...new Set(others.flatMap((sis) => ids.districtStudentIdVariants(sis)))];
++  const [stored, accounts] = await Promise.all([
++    Promise.all(chunksOf(variants, 30).map((chunk) => db.collection("grades").where("sisStudentId", "in", chunk).select("sisStudentId", "mergedInto").get())),
++    // A legacy record has no district id stored: its account id is the number.
++    Promise.all(chunksOf(variants, 300).map((chunk) => db.getAll(...chunk.map((id) => db.collection("grades").doc(id)), { fieldMask: ["sisStudentId", "mergedInto"] }))),
++  ]);
++  const holders = new Map([...stored.flatMap((snapshot) => snapshot.docs), ...accounts.flat().filter((entry) => entry.exists)]
++    .map((entry) => ({ id: entry.id, ...entry.data() }))
++    .filter((record) => !ids.isMergedStudentRecord(record))
++    .map((record) => [record.id, ids.canonicalDistrictStudentId(ids.effectiveDistrictStudentId(record))]));
++  const taught = await studentsTaughtNow(db, teacherEmail, [...holders.keys()]);
++  const known = new Set(holders.values());
++  const stillTheirs = new Set([...holders].filter(([id]) => taught.has(id)).map(([, sis]) => sis));
++  return new Set(others.filter((sis) => {
++    const canonical = ids.canonicalDistrictStudentId(sis);
++    return known.has(canonical) && !stillTheirs.has(canonical);
++  }));
++}
++
++const withoutStudents = ({ mirror, copy }, gone) => {
++  const stays = (sis) => !gone.has(text(sis));
++  return {
++    copy: copy && { ...copy, students: copy.students.filter((student) => stays(student.sis)) },
++    mirror: mirror && {
++      ...mirror,
++      lessons: mirror.lessons.map((lesson) => ({
++        ...lesson,
++        ...(lesson.cells ? { cells: lesson.cells.filter(([sis]) => stays(sis)) } : {}),
++        ...(lesson.exceptions ? { exceptions: lesson.exceptions.filter((entry) => stays(entry.sis)) } : {}),
++      })),
++      ...(mirror.unrouted ? { unrouted: mirror.unrouted.filter((entry) => stays(entry.sisStudentId)) } : {}),
++    },
++  };
++};
++
++/** `sections`: [{ mirror, copy }], each parsed or null. The same, for this teacher. */
++async function sectionsForTeacher(db, { teacherEmail, classId, sections }) {
++  const gone = await departedDistrictIds(db, { teacherEmail, classId, sections });
++  return gone.size ? sections.map((section) => withoutStudents(section, gone)) : sections;
++}
++
++module.exports = { sectionsForTeacher };
+diff --git a/functions/lib/teamsNoticeOutbox.js b/functions/lib/teamsNoticeOutbox.js
+index 4721ddc53b494b234a22d35e73f42f7745b168dd..2d945a47011daa34204974f1d2e60f593b877d57 100644
+--- a/functions/lib/teamsNoticeOutbox.js
++++ b/functions/lib/teamsNoticeOutbox.js
+@@ -38,3 +38,3 @@ const { getSharedSetting, setSharedSetting, txGetSharedSetting } = require("./sh
+ const { districtStampFor } = require("./districtStamp");
+-const { currentTeacherListsInTransaction } = require("./currentTeacher");
++const { currentTeacherListsInTransaction, studentsTaughtNow } = require("./currentTeacher");
+ 
+@@ -146,2 +146,27 @@ async function classCopies(db, classId) {
+ 
++/**
++ * One email names several students. A teacher is shown those they teach now;
++ * an email with none of them left is not shown at all.
++ */
++const withStudentsTaught = (view, taught) => {
++  const keep = (id) => taught.has(text(id));
++  const students = view.students.filter((student) => keep(student.studentId));
++  if (!students.length) return null;
++  // `reason` can name a student TEAMS could not email.
++  const left = [...view.students, ...view.skippedStudents].filter((student) => !keep(student.studentId) && text(student.name));
++  return {
++    ...view,
++    reason: view.reason && left.reduce((words, student) => words.split(text(student.name)).join("a student who has left"), view.reason),
++    students,
++    recipients: view.recipients.filter(keep),
++    notSentStudentIds: view.notSentStudentIds.filter(keep),
++    skippedStudents: view.skippedStudents.filter((student) => keep(student.studentId)),
++  };
++};
++
++async function viewsForTeacher(db, teacher, views) {
++  const taught = await studentsTaughtNow(db, teacher, views.flatMap((view) => view.students.map((student) => student.studentId)));
++  return views.map((view) => withStudentsTaught(view, taught)).filter(Boolean);
++}
++
+ /** The class's jobs from the last two weeks (a single-field query: no index needed). */
+@@ -206,3 +231,3 @@ async function prepareTeamsNotices({ db, teacherEmail, classId, kind, fallbackTe
+     canSetSwitch: canSetSwitch === true,
+-    jobs: jobs.filter((job) => lower(job.teacherOfRecord) === teacher).map((job) => notices.teamsNoticeView(job, nowMs)),
++    jobs: await viewsForTeacher(db, teacher, jobs.filter((job) => lower(job.teacherOfRecord) === teacher).map((job) => notices.teamsNoticeView(job, nowMs))),
+   };
+@@ -351,2 +376,8 @@ async function startTeamsNotice({ db, teacherEmail, jobId, attemptId, nowMs }) {
+     const { ref, stored } = await ownJob(db, transaction, teacher, jobId);
++    // Read outside the transaction, as claimChecks is and why.
++    const students = (stored.students || []).map((student) => student.studentId);
++    const taught = await studentsTaughtNow(db, teacher, students);
++    if (students.some((id) => !taught.has(id))) {
++      throw new notices.TeamsNoticeError("Do not send: a student in this email has a different teacher now.");
++    }
+     const switchSnap = await txGetSharedSetting(db, transaction, "teamsNotices");
+@@ -416,2 +447,9 @@ async function resolveTeamsNotice({ db, teacherEmail, jobId, action, acknowledge
+     const { ref, stored } = await ownJob(db, transaction, teacher, jobId);
++    const taught = await studentsTaughtNow(db, teacher, (stored.students || []).map((student) => student.studentId));
++    // Settling the email is still the sender's while they teach one of its students.
++    const viewed = (update) => withStudentsTaught(notices.teamsNoticeView({ ...stored, ...update }, nowMs), taught);
++    if (!viewed({})) throw new notices.TeamsNoticeError("The students in this email have a different teacher now.", "permission-denied");
++    if (action === "requeue" && stored.students.some((student) => !taught.has(student.studentId))) {
++      throw new notices.TeamsNoticeError("A student in this email has a different teacher now. Start a new email for the class.");
++    }
+     let classJobs = [];
+@@ -433,6 +471,6 @@ async function resolveTeamsNotice({ db, teacherEmail, jobId, action, acknowledge
+       const parentContactIds = await writeSent(db, transaction, { ref, stored, update, logContacts, nowMs, serverTimestamp, notices, stamp });
+-      return { ...notices.teamsNoticeView({ ...stored, ...update }, nowMs), parentContactIds };
++      return { ...viewed(update), parentContactIds };
+     }
+     transaction.update(ref, update);
+-    return notices.teamsNoticeView({ ...stored, ...update }, nowMs);
++    return viewed(update);
+   });
+@@ -445,5 +483,6 @@ async function listTeamsNotices({ db, teacherEmail, classId = "", nowMs }) {
+   const snapshot = await db.collection(JOBS).where("teacherOfRecord", "==", lower(teacherEmail)).where("queuedAtMs", ">=", since).limit(500).get();
+-  return snapshot.docs
++  const views = snapshot.docs
+     .map((entry) => notices.teamsNoticeView({ id: entry.id, ...entry.data() }, nowMs))
+-    .filter((job) => !classId || job.classId === classId)
++    .filter((job) => !classId || job.classId === classId);
++  return (await viewsForTeacher(db, teacherEmail, views))
+     .sort((left, right) => right.queuedAtMs - left.queuedAtMs);
+diff --git a/functions/mathPathFunctions.js b/functions/mathPathFunctions.js
+index 448e9cd1745a341f2ca76c18e92976417a85cd68..e9a4ca8944817d5f5a063ccae27172af8d932f3c 100644
+--- a/functions/mathPathFunctions.js
++++ b/functions/mathPathFunctions.js
+@@ -1878,4 +1878,11 @@ async function runWeeklyPathClassroomSync({ classId, weekKey, dryRun = false, no
+ 
+-  const mappings = await db.collection("classroomCourseMappings").where("classId", "==", classId).limit(1).get();
+-  const mapping = mappings.empty ? null : mappings.docs[0].data();
++  // The class's teacher now: a mapping left by an earlier teacher is not used.
++  const [mappings, classSnapshot] = await Promise.all([
++    db.collection("classroomCourseMappings").where("classId", "==", classId).limit(20).get(),
++    db.collection("classes").doc(classId).get(),
++  ]);
++  const { mappingStillOwned } = require("./lib/classroomMappingOwnership");
++  const classRecord = classSnapshot.exists ? classSnapshot.data() : null;
++  const mapping = mappings.docs.map((entry) => entry.data())
++    .find((entry) => mappingStillOwned(entry, classRecord, { isRootAdminEmail: authLib.isRootAdminEmail })) || null;
+   const courseId = String(mapping?.courseId || "").trim();
+diff --git a/functions/shared/authorizationContext.mjs b/functions/shared/authorizationContext.mjs
+index 0251e3407659433c7af28f260113f8993b0e972c..b9ce8be36eb833c66d2997ce893a7808ebdcbb28 100644
+--- a/functions/shared/authorizationContext.mjs
++++ b/functions/shared/authorizationContext.mjs
+@@ -43,2 +43,5 @@ export const AUTHORIZATION_FIELDS = /* @__PURE__ */ Object.freeze([
+ 
++/** What of a student's row and of a class `currentTeacherList` reads, for a query that asks for no more. */
++export const CURRENT_TEACHER_FIELDS = /* @__PURE__ */ Object.freeze({ student: ['classId', 'assignedTeacherEmail'], classRecord: ['teacherOfRecord'] });
++
+ const email = (value) => {
+diff --git a/src/components/rewards/ClassRewardRequestsPanel.jsx b/src/components/rewards/ClassRewardRequestsPanel.jsx
+index 4ceac732de8810deafedc9f7626b9a15dd1856bb..5e00ace9233541052e9112d1b6a439a3b933d485 100644
+--- a/src/components/rewards/ClassRewardRequestsPanel.jsx
++++ b/src/components/rewards/ClassRewardRequestsPanel.jsx
+@@ -4,2 +4,4 @@ import {
+   pendingSummary,
++  requestClassNote,
++  requestsForClass,
+   sortPendingRequests,
+@@ -9,3 +11,3 @@ import {
+ import { formatRewardDate } from '../../platform/rewards/rewardWallet.js';
+-import { usePendingClassRewardRequests } from '../../platform/rewards/useClassRewards.js';
++import { useClassNames, usePendingClassRewardRequests } from '../../platform/rewards/useClassRewards.js';
+ import './rewards.css';
+@@ -27,2 +29,5 @@ import './rewards.css';
+  *
++ * A student who changed class keeps a request made in the earlier one. It is
++ * shown here, with the class it came from, and closed here.
++ *
+  * Props: classId, teacherEmail (as the signed-in token carries it), and
+@@ -31,3 +36,3 @@ import './rewards.css';
+  */
+-function RequestRow({ request, studentName, onResolve, nowMs }) {
++function RequestRow({ request, studentName, classNote, onResolve, nowMs }) {
+   const [declining, setDeclining] = useState(false);
+@@ -64,2 +69,3 @@ function RequestRow({ request, studentName, onResolve, nowMs }) {
+         <span className="rw-muted" style={{ display: 'block' }}>Asked {formatRewardDate(request.requestedAt, nowMs)}</span>
++        {classNote && <span className="rw-muted" style={{ display: 'block' }}>{classNote}</span>}
+       </span>
+@@ -105,6 +111,7 @@ export default function ClassRewardRequestsPanel({ classId, teacherEmail, studen
+   const { requests, loaded, unavailable, resolve } = usePendingClassRewardRequests({
+-    classId, teacherEmail, enabled: Boolean(classId && teacherEmail),
++    teacherEmail, enabled: Boolean(classId && teacherEmail),
+   });
+   const [announcement, setAnnouncement] = useState('');
+-  const pending = sortPendingRequests(requests);
++  const pending = sortPendingRequests(requestsForClass(requests, { classId, studentNames }));
++  const classNames = useClassNames(pending.map((request) => request.classId).filter((id) => id !== classId));
+ 
+@@ -137,2 +144,3 @@ export default function ClassRewardRequestsPanel({ classId, teacherEmail, studen
+               studentName={teacherRequestStudentName(request, studentNames)}
++              classNote={requestClassNote(request, { classId, classNames })}
+               onResolve={onResolve}
+diff --git a/src/platform/rewards/classRewardsClient.js b/src/platform/rewards/classRewardsClient.js
+index 04c5e48f8bdd08aba979c1483c836fb22cfe7986..2b649cdf7548cee34ee15234f1cd2c767af16cdd 100644
+--- a/src/platform/rewards/classRewardsClient.js
++++ b/src/platform/rewards/classRewardsClient.js
+@@ -2,3 +2,3 @@ import { httpsCallable } from 'firebase/functions';
+ import {
+-  collection, doc, onSnapshot, query, where,
++  collection, doc, getDoc, onSnapshot, query, where,
+ } from 'firebase/firestore';
+@@ -19,4 +19,5 @@ import {
+  *   student requests   this student, this class (theirs only)
+- *   teacher pending    this class's PENDING requests, through the same
+- *                      authorizedTeacherEmails field the ledger uses
++ *   teacher pending    their students' PENDING requests, from any class,
++ *                      through the same authorizedTeacherEmails field the
++ *                      ledger uses
+  *
+@@ -59,10 +60,10 @@ export const subscribeToStudentClassRewardRequests = ({ db, studentId, classId,
+ /**
+- * The class's pending requests, for its teacher. Equality filters only (no
+- * orderBy), so it needs no composite index; the panel sorts them.
++ * The pending requests of a teacher's students. A student who changed class
++ * keeps a request made in the earlier one, so the class is not a filter here:
++ * the panel shows each request with the class its student is in now.
+  */
+-export const subscribeToPendingClassRewardRequests = ({ db, classId, teacherEmail, onRequests, onError = () => {} }) => {
+-  const cls = clean(classId, 120);
++export const subscribeToPendingClassRewardRequests = ({ db, teacherEmail, onRequests, onError = () => {} }) => {
+   // As the token carries it: the rules compare this value to the token's email.
+   const email = clean(teacherEmail, 320);
+-  if (!db || !cls || !email) {
++  if (!db || !email) {
+     onRequests?.([]);
+@@ -74,3 +75,2 @@ export const subscribeToPendingClassRewardRequests = ({ db, classId, teacherEmai
+       where('authorizedTeacherEmails', 'array-contains', email),
+-      where('classId', '==', cls),
+       where('status', '==', 'pending'),
+@@ -82,2 +82,10 @@ export const subscribeToPendingClassRewardRequests = ({ db, classId, teacherEmai
+ 
++/** A class's name, for a request that came from another class. '' when it has none. */
++export const classNameOf = async ({ db, classId }) => {
++  const cls = clean(classId, 120);
++  if (!db || !cls) return '';
++  const data = (await getDoc(doc(db, 'classes', cls))).data() || {};
++  return clean(data.name || data.period, 120);
++};
++
+ const call = (name) => {
+diff --git a/src/platform/rewards/classRewardsModel.js b/src/platform/rewards/classRewardsModel.js
+index 4607a6ef1cbcc51df65a155dd89d1ffbb66136eb..0f0fb11d9fc42c38132bf85a4650b75b718438d9 100644
+--- a/src/platform/rewards/classRewardsModel.js
++++ b/src/platform/rewards/classRewardsModel.js
+@@ -207,2 +207,15 @@ export const sortPendingRequests = (requests = []) => [...(Array.isArray(request
+ 
++/**
++ * One class's panel: the requests of the students in it, whichever class each
++ * was made in, and any other request made in it.
++ */
++export const requestsForClass = (requests = [], { classId, studentNames = {} } = {}) => (Array.isArray(requests) ? requests : [])
++  .filter((request) => request?.classId === classId || Object.hasOwn(studentNames || {}, request?.studentId));
++
++/** Which class a request came from, when it is not the class on screen. */
++export const requestClassNote = (request, { classId, classNames = {} } = {}) => {
++  if (!request?.classId || request.classId === classId) return '';
++  return `From ${classNames[request.classId] || 'an earlier class'}`;
++};
++
+ export const pendingSummary = (requests = []) => {
+diff --git a/src/platform/rewards/useClassRewards.js b/src/platform/rewards/useClassRewards.js
+index 2845e4bb2856fbaaaa270eed9e22d0f5f1f58379..744c8428529dcfb144e115d86c0e9e8e5c571762 100644
+--- a/src/platform/rewards/useClassRewards.js
++++ b/src/platform/rewards/useClassRewards.js
+@@ -4,2 +4,3 @@ import {
+   redeemClassReward,
++  classNameOf,
+   resolveClassRewardRequest,
+@@ -63,7 +64,7 @@ export function useClassRewardCatalog({ classId, enabled = true }) {
+ 
+-/** The class's pending requests, and the resolve action. */
+-export function usePendingClassRewardRequests({ classId, teacherEmail, enabled = true }) {
++/** The teacher's students' pending requests, from any class, and the resolve action. */
++export function usePendingClassRewardRequests({ teacherEmail, enabled = true }) {
+   const [state, setState] = useState({ requests: [], loaded: false, unavailable: false });
+   useEffect(() => {
+-    if (!enabled || !classId || !teacherEmail) {
++    if (!enabled || !teacherEmail) {
+       setState({ requests: [], loaded: false, unavailable: false });
+@@ -74,3 +75,2 @@ export function usePendingClassRewardRequests({ classId, teacherEmail, enabled =
+       db,
+-      classId,
+       teacherEmail,
+@@ -82,4 +82,20 @@ export function usePendingClassRewardRequests({ classId, teacherEmail, enabled =
+     });
+-  }, [enabled, classId, teacherEmail]);
++  }, [enabled, teacherEmail]);
+   return { ...state, resolve: resolveClassRewardRequest };
+ }
++
++/** The names of these classes, by id. A name that could not be read is left out. */
++export function useClassNames(classIds = []) {
++  const [names, setNames] = useState({});
++  const key = [...new Set(classIds.filter(Boolean))].sort().join('|');
++  useEffect(() => {
++    let live = true;
++    (key ? key.split('|') : []).forEach((classId) => {
++      classNameOf({ db, classId })
++        .then((name) => { if (live && name) setNames((current) => ({ ...current, [classId]: name })); })
++        .catch(() => {});
++    });
++    return () => { live = false; };
++  }, [key]);
++  return names;
++}
+diff --git a/tests/integration/callableIsolation/touchedBeforeRefusing.expected.json b/tests/integration/callableIsolation/touchedBeforeRefusing.expected.json
+index f567b40c1ba70ff319033834168ffbb9ece0eb67..b159849efc715b455766106c7e3bb59b3843f80f 100644
+--- a/tests/integration/callableIsolation/touchedBeforeRefusing.expected.json
++++ b/tests/integration/callableIsolation/touchedBeforeRefusing.expected.json
+@@ -4585,3 +4585,3 @@
+           "kind": "relationship",
+-          "reads": 3,
++          "reads": 5,
+           "writes": 0,
+diff --git a/tests/integration/classRewards.test.mjs b/tests/integration/classRewards.test.mjs
+index 20bc7eb938d5d0e859363cac553e94d0cd8c669d..acce165e65226be8898539dce53aa8a9a3559022 100644
+--- a/tests/integration/classRewards.test.mjs
++++ b/tests/integration/classRewards.test.mjs
+@@ -221,3 +221,6 @@ test('a student who moved classes is still refunded to the class they paid from'
+   await db.collection('grades').doc(studentId).update({ classId: OTHER_CLASS, assignedTeacherEmail: OTHER_TEACHER });
+-  await resolve({ requestDocId: made.requestDocId, resolution: 'declined', reason: 'You moved to another class' });
++  const decline = { requestDocId: made.requestDocId, resolution: 'declined', reason: 'You moved to another class' };
++  await assert.rejects(resolve(decline), (error) => error.code === 'permission-denied', 'the teacher of the class they left');
++  assert.equal((await accountOf(studentId, CLASS_ID)).balance, 50, 'nothing refunded by the refused call');
++  await resolve(decline, OTHER_TEACHER);
+   assert.equal((await accountOf(studentId, CLASS_ID)).balance, 100);
+diff --git a/tests/integration/classRewardsLifecycle.test.mjs b/tests/integration/classRewardsLifecycle.test.mjs
+index bccbee05b34bce4494f03fcbe9962db4d048c9ed..02b6e6eb0f00a4754119f0c114adc722c9c649d4 100644
+--- a/tests/integration/classRewardsLifecycle.test.mjs
++++ b/tests/integration/classRewardsLifecycle.test.mjs
+@@ -172,3 +172,5 @@ test('a decline after the student has left: the refund is paid, and is read by t
+   await db.collection('grades').doc(studentId).update({ classId: newClassId, assignedTeacherEmail: teacherB });
+-  assert.equal((await resolve({ requestDocId: made.requestDocId, resolution: 'declined', reason: 'The student moved' }, teacherA)).outcome, 'declined');
++  const decline = { requestDocId: made.requestDocId, resolution: 'declined', reason: 'The student moved' };
++  await assert.rejects(resolve(decline, teacherA), (error) => error.code === 'permission-denied');
++  assert.equal((await resolve(decline, teacherB)).outcome, 'declined');
+   const wallet = (await accountRef(studentId, classId).get()).data();
+diff --git a/tests/integration/districtJobs/offPathShapes.mjs b/tests/integration/districtJobs/offPathShapes.mjs
+index 2409a54c2e34b0c8a54b44ae1f5afbfd43e1b24d..fd920764766c2cd54f679d99b85999eb79d8fe8c 100644
+--- a/tests/integration/districtJobs/offPathShapes.mjs
++++ b/tests/integration/districtJobs/offPathShapes.mjs
+@@ -399,2 +399,4 @@ export const OFF_PATH = Object.freeze({
+   // period); re-pinned on purpose. No write changed.
++  // A class's saved course is used only while its teacher still teaches the class, so each pass also reads the
++  // class record for that, and looks past a course an earlier teacher saved; re-pinned on purpose. No write changed.
+   publishWeeklyPathGrades: [
+@@ -403,4 +405,6 @@ export const OFF_PATH = Object.freeze({
+       queries: [
+-        "classroomCourseMappings where classId EQUAL \"{p}-class\" limit 1",
+-        "classroomCourseMappings where classId EQUAL \"{p}-class\" limit 1",
++        "classroomCourseMappings where classId EQUAL \"{p}-class\" limit 20",
++        "classroomCourseMappings where classId EQUAL \"{p}-class\" limit 20",
++        "getAll classes x1",
++        "getAll classes x1",
+         "getAll classes x1",
+@@ -444,4 +448,6 @@ export const OFF_PATH = Object.freeze({
+       queries: [
+-        "classroomCourseMappings where classId EQUAL \"{p}-class\" limit 1",
+-        "classroomCourseMappings where classId EQUAL \"{p}-class\" limit 1",
++        "classroomCourseMappings where classId EQUAL \"{p}-class\" limit 20",
++        "classroomCourseMappings where classId EQUAL \"{p}-class\" limit 20",
++        "getAll classes x1",
++        "getAll classes x1",
+         "getAll classes x1",
+diff --git a/tests/integration/studentsTaughtNow.test.mjs b/tests/integration/studentsTaughtNow.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..268a9a45bcaaa8438e108a6e1e4bc45f5f572656
+--- /dev/null
++++ b/tests/integration/studentsTaughtNow.test.mjs
+@@ -0,0 +1,323 @@
++/*
++ * "No former teacher access to student records" (the owner, 23 December 2026),
++ * in what the server answers and sends: a stored record keeps the teacher and
++ * the class it was made in, and only students the caller teaches now are
++ * named, changed or sent. The real callables and triggers against a real
++ * Firestore, Google Classroom stubbed. Run through npm run test:challenge-finish.
++ *
++ * MOVED was in teacher A's class and is in teacher B's now. STAYS is still in
++ * A's class. Made-up people only.
++ */
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import { createHash, randomUUID } from 'node:crypto';
++import { createRequire } from 'node:module';
++import path from 'node:path';
++
++import { accountId } from '../../functions/shared/classPoints.mjs';
++import { db, patchGradeCalls, repo, resetClassroomCalls, runClassroomSync } from './canonicalPersistenceHarness.mjs';
++
++const fromFunctions = createRequire(path.join(repo, 'functions/index.js'));
++const fns = fromFunctions('./index.js');
++const sectionEntry = fromFunctions('./classroomSectionEntry.js');
++const { rosterLinkDocumentId } = fromFunctions('./lib/publication.js');
++const { classroomMappingDocumentId } = fromFunctions('./lib/classroomGradeAudience.js');
++const { ROOT_ADMIN_EMAIL } = fromFunctions('./shared/rolePolicyIdentity.cjs');
++
++const RUN = `tn${randomUUID().slice(0, 8)}`;
++const A = `${RUN}-a@example.test`;
++const B = `${RUN}-b@example.test`;
++const [CLASS_A, CLASS_B] = [`${RUN}-class-a`, `${RUN}-class-b`];
++const [MOVED, STAYS] = [`${RUN}-moved`, `${RUN}-stays`];
++const NAMES = { [MOVED]: 'Movena Quill', [STAYS]: 'Stayton Reed' };
++const SIS = { [MOVED]: '7300001', [STAYS]: '7300002' };
++const NOW = Date.now();
++const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Chicago' }).format(new Date(NOW));
++
++const as = (email) => (data) => ({ auth: { uid: `uid-${email}`, token: { role: 'teacher', email, email_verified: true } }, data, rawRequest: { headers: {} } });
++const [asA, asB] = [as(A), as(B)];
++const asRoot = (data) => ({ auth: { uid: `${RUN}-root`, token: { role: 'teacher', admin: true, rootAdmin: true, email: ROOT_ADMIN_EMAIL, email_verified: true } }, data, rawRequest: { headers: {} } });
++const refused = (promise, code = 'permission-denied', why = /./) => assert.rejects(promise, (error) => {
++  assert.equal(error.code, code, error.message);
++  assert.match(error.message, why);
++  assert.ok(!error.message.includes('Movena'), 'a refusal names nobody');
++  return true;
++});
++/** Nothing in an answer to A may point at the student who left. */
++const namesNobodyWhoLeft = (answer) => {
++  const words = JSON.stringify(answer);
++  for (const trace of [MOVED, NAMES[MOVED], SIS[MOVED]]) assert.ok(!words.includes(trace), `${trace} is in the answer`);
++};
++const teamsDocId = (classId, key) => `${classId}~${createHash('sha256').update(`${classId}|${key}`).digest('hex').slice(0, 40)}`;
++
++before(async () => {
++  await Promise.all([A, B].map((email) => db.collection('teacherDirectory').doc(email).set({ email, active: true })));
++  await db.collection('classes').doc(CLASS_A).set({ name: 'Algebra, period 1', period: 'Period 1', teacherOfRecord: A, status: 'active', course: 'algebra1' });
++  await db.collection('classes').doc(CLASS_B).set({ name: 'Algebra, period 4', period: 'Period 4', teacherOfRecord: B, status: 'active', course: 'algebra1' });
++  const row = (id, classId, teacher) => db.collection('grades').doc(id).set({
++    classId, assignedTeacherEmail: teacher, status: 'active', displayName: NAMES[id], sisStudentId: SIS[id], gradesByAssignment: {},
++  });
++  await row(MOVED, CLASS_B, B);
++  await row(STAYS, CLASS_A, A);
++});
++
++/* --- the Discipline Tracker ------------------------------------------------ */
++
++const incident = (studentId) => `${CLASS_A}_${studentId}`;
++test('discipline: A lists and changes only the violations of students they teach now', async () => {
++  for (const studentId of [MOVED, STAYS]) {
++    // eslint-disable-next-line no-await-in-loop
++    await db.collection('disciplineIncidents').doc(incident(studentId)).set({
++      classId: CLASS_A, studentId, type: 'tardy', detail: '', occurredAtMs: NOW, dateKey: today, teacherOfRecord: A, recordedByEmail: A, form: { state: 'failed' },
++    });
++  }
++  const range = { fromDateKey: today, toDateKey: today };
++  for (const data of [range, { ...range, classId: CLASS_A }]) {
++    // eslint-disable-next-line no-await-in-loop
++    const answer = await fns.listDisciplineIncidents.run(asA(data));
++    assert.deepEqual(answer.incidents.map((entry) => entry.studentId), [STAYS]);
++    namesNobodyWhoLeft(answer);
++  }
++  const forRoot = await fns.listDisciplineIncidents.run(asRoot({ ...range, classId: CLASS_A }));
++  assert.equal(forRoot.incidents.length, 2, 'the administrator sees both');
++
++  const before_ = (await db.collection('disciplineIncidents').doc(incident(MOVED)).get()).data();
++  await refused(fns.voidDisciplineIncident.run(asA({ incidentId: incident(MOVED) })));
++  await refused(fns.setDisciplineIncidentDetail.run(asA({ incidentId: incident(MOVED), detail: 'late' })));
++  await refused(fns.resolveDisciplineFormState.run(asA({ incidentIds: [incident(MOVED)], action: 'resubmit' })));
++  assert.deepEqual((await db.collection('disciplineIncidents').doc(incident(MOVED)).get()).data(), before_);
++
++  assert.deepEqual((await fns.resolveDisciplineFormState.run(asA({ incidentIds: [incident(STAYS)], action: 'resubmit' }))).changed, [incident(STAYS)]);
++  assert.ok((await fns.voidDisciplineIncident.run(asA({ incidentId: incident(STAYS) }))).voidedAtMs);
++  assert.ok((await fns.voidDisciplineIncident.run(asRoot({ incidentId: incident(MOVED) }))).voidedAtMs, 'the administrator can');
++});
++
++test('principal reports: only the students A still teaches, and no report left empty', async () => {
++  const entry = (studentId) => ({ studentId, latestAtMs: NOW });
++  await db.collection('disciplineSettings').doc(A).set({
++    principalName: 'P', principalReports: [
++      { sentAtMs: 1, studentIds: [MOVED, STAYS], students: [entry(MOVED), entry(STAYS)] },
++      { sentAtMs: 2, studentIds: [MOVED], students: [entry(MOVED)] },
++    ],
++  });
++  const settings = await fns.getDisciplineSettings.run(asA({}));
++  assert.deepEqual(settings.principalReports, [{ sentAtMs: 1, studentIds: [STAYS], students: [entry(STAYS)] }]);
++  assert.equal(settings.principalName, 'P');
++  assert.equal((await db.collection('disciplineSettings').doc(A).get()).data().principalReports.length, 2, 'the stored reports stay');
++});
++
++/* --- messages and emails to families --------------------------------------- */
++
++const hex = (seed) => createHash('sha256').update(`${RUN}${seed}`).digest('hex').slice(0, 32);
++const ATTEMPT = 'attempt-0001';
++test('family messages: a message about a student who left is not listed, counted, sent again or settled by A', async () => {
++  await db.doc('disciplineStatus/familyMessaging').set({ mode: 'live' });
++  const seed = (studentId, state, extra = {}) => db.collection('familyMessages').doc(`${hex(`${studentId}${state}`)}_1`).set({
++    schemaVersion: 1, messageKey: `${studentId}|${state}`, sequence: 1, teacherOfRecord: A, classId: CLASS_A, studentId, studentName: NAMES[studentId],
++    sisStudentId: SIS[studentId], dateKey: today, incidentIds: [], subject: 's', body: `About ${NAMES[studentId]}`, mode: 'live', state, queuedAtMs: NOW, history: [], ...extra,
++  });
++  const claimed = { attempt: { attemptId: ATTEMPT, runnerId: 'runner-1', claimedAtMs: NOW, leaseUntilMs: NOW + 600_000 } };
++  for (const studentId of [MOVED, STAYS]) {
++    // eslint-disable-next-line no-await-in-loop
++    await Promise.all([seed(studentId, 'unknown'), seed(studentId, 'claimed', claimed), seed(studentId, 'sending', claimed)]);
++  }
++  const id = (studentId, state) => `${hex(`${studentId}${state}`)}_1`;
++
++  const answer = await fns.listDisciplineIncidents.run(asA({ fromDateKey: today, toDateKey: today }));
++  assert.deepEqual(new Set(answer.familyMessages.map((entry) => entry.studentId)), new Set([STAYS]));
++  namesNobodyWhoLeft(answer);
++  const status = await fns.familyMessageOutbox.run(asA({ action: 'status' }));
++  assert.deepEqual([status.inFlight, status.needsTeacher], [2, 1]);
++
++  for (const action of ['cancel', 'requeue', 'markSent']) {
++    // eslint-disable-next-line no-await-in-loop
++    await refused(fns.resolveFamilyMessage.run(asA({ messageId: id(MOVED, 'unknown'), action })));
++  }
++  const step = (studentId, state, action, more = {}) => fns.familyMessageOutbox.run(asA({ action, runnerId: 'runner-1', attemptId: ATTEMPT, messageId: id(studentId, state), ...more }));
++  await refused(step(MOVED, 'claimed', 'start'));
++  assert.equal((await step(STAYS, 'claimed', 'start')).state, 'sending');
++  // One already on its way when they moved did go out: the report is taken.
++  const report = await step(MOVED, 'sending', 'report', { outcome: 'failed', reason: 'SchoolStatus closed' });
++  assert.equal(report.state, 'failed');
++  namesNobodyWhoLeft({ ...report, messageId: '' });
++  assert.equal((await fns.resolveFamilyMessage.run(asA({ messageId: id(STAYS, 'unknown'), action: 'markSent' }))).state, 'sent');
++});
++
++test('emails through TEAMS: one email named both students; A sees the one they teach', async () => {
++  await db.doc('disciplineStatus/teamsNotices').set({ mode: 'on' });
++  const student = (studentId) => ({ studentId, name: NAMES[studentId], sis: SIS[studentId], average: 61 });
++  const seed = (key, students, state, extra = {}) => db.collection('teamsNoticeJobs').doc(hex(key)).set({
++    schemaVersion: 1, kind: 'failure', teacherOfRecord: A, classId: CLASS_A, sectionRef: 'r', batchId: key, students, subject: 's', body: 'b', mode: 'on', state, queuedAtMs: NOW, history: [], ...extra,
++  });
++  const attempt = { attemptId: ATTEMPT, runnerId: 'runner-1', claimedAtMs: NOW, leaseUntilMs: NOW + 600_000, sendingAtMs: NOW };
++  await seed('both', [student(MOVED), student(STAYS)], 'unknown', { attempt, reason: `Not sent: ${NAMES[MOVED]}`, skippedStudents: [{ ...student(MOVED), why: 'noParentEmail' }] });
++  await seed('left', [student(MOVED)], 'unknown', { attempt });
++  await seed('claimed', [student(MOVED), student(STAYS)], 'claimed', { attempt });
++  await seed('sent', [student(MOVED), student(STAYS)], 'sent', { recipients: [MOVED, STAYS], sentAtMs: NOW });
++  await seed('partly', [student(MOVED), student(STAYS)], 'sent', { recipients: [STAYS], notSentStudentIds: [MOVED], sentAtMs: NOW });
++
++  const { jobs } = await fns.listTeamsNotices.run(asA({}));
++  assert.deepEqual(jobs.map((job) => job.id).sort(), [hex('both'), hex('claimed'), hex('sent'), hex('partly')].sort(), 'an email with nobody left is not listed');
++  jobs.forEach((job) => assert.deepEqual(job.students.map((entry) => entry.studentId), [STAYS]));
++  assert.equal(jobs.find((job) => job.id === hex('both')).reason, 'Not sent: a student who has left');
++  assert.deepEqual(jobs.find((job) => job.id === hex('sent')).recipients, [STAYS]);
++  assert.deepEqual(jobs.find((job) => job.id === hex('partly')).notSentStudentIds, []);
++  namesNobodyWhoLeft(jobs);
++  namesNobodyWhoLeft((await fns.prepareTeamsNotices.run(asA({ classId: CLASS_A, kind: 'failure' }))).jobs);
++
++  await refused(fns.resolveTeamsNotice.run(asA({ jobId: hex('left'), action: 'markSent' })));
++  await refused(fns.resolveTeamsNotice.run(asA({ jobId: hex('both'), action: 'requeue', acknowledged: true })), 'failed-precondition', /different teacher now/);
++  await refused(fns.teamsNoticeOutbox.run(asA({ action: 'start', runnerId: 'runner-1', attemptId: ATTEMPT, jobId: hex('claimed') })), 'failed-precondition', /different teacher now/);
++  const settled = await fns.resolveTeamsNotice.run(asA({ jobId: hex('both'), action: 'markSent' }));
++  assert.equal(settled.state, 'sent');
++  namesNobodyWhoLeft(settled);
++});
++
++/* --- class rewards --------------------------------------------------------- */
++
++const walletRef = (studentId, classId) => db.collection('classPointAccounts').doc(accountId(studentId, classId));
++const request = async (key, studentId, classId = CLASS_A) => {
++  const requestDocId = `crr_${hex(key)}`;
++  await walletRef(studentId, classId).set({ studentId, classId, balance: 10, lifetimeEarned: 60, lifetimeSpent: 50, originTeacherEmail: A, authorizedTeacherEmails: [A] });
++  await db.collection('classRewardRequests').doc(requestDocId).set({
++    schemaVersion: 1, requestDocId, requestId: key, studentId, classId, itemId: 'seat', itemLabel: 'Seat', cost: 50, status: 'pending',
++    requestedAt: new Date(NOW).toISOString(), debitTransactionId: `crd_${hex(key)}`, originTeacherEmail: A, authorizedTeacherEmails: [A], history: [],
++  });
++  return requestDocId;
++};
++test('class rewards: the student\'s teacher now closes a request from the old class; the old teacher cannot', async () => {
++  const declined = await request('declined', MOVED);
++  const fulfilled = await request('fulfilled', MOVED);
++  const own = await request('own', STAYS);
++  for (const resolution of ['fulfilled', 'declined']) {
++    // eslint-disable-next-line no-await-in-loop
++    await refused(fns.resolveClassRewardRequest.run(asA({ requestDocId: declined, resolution, reason: 'x' })));
++    // eslint-disable-next-line no-await-in-loop
++    await refused(fns.resolveClassRewardRequest.run(asB({ requestDocId: own, resolution, reason: 'x' })));
++  }
++  assert.equal((await fns.resolveClassRewardRequest.run(asB({ requestDocId: fulfilled, resolution: 'fulfilled' }))).outcome, 'fulfilled');
++  assert.equal((await fns.resolveClassRewardRequest.run(asB({ requestDocId: declined, resolution: 'declined', reason: 'Not in this class' }))).outcome, 'declined');
++  const wallet = (await walletRef(MOVED, CLASS_A).get()).data();
++  assert.equal(wallet.balance, 60, 'the refund goes back to the account it was paid from');
++  assert.equal((await walletRef(MOVED, CLASS_B).get()).exists, false);
++  assert.equal((await fns.resolveClassRewardRequest.run(asA({ requestDocId: own, resolution: 'fulfilled' }))).outcome, 'fulfilled');
++});
++
++test('class rewards: with no teacher now, only the administrator closes it', async () => {
++  const studentId = `${RUN}-none`;
++  await db.collection('grades').doc(studentId).set({ classId: null, assignedTeacherEmail: null, status: 'active' });
++  const requestDocId = await request('nobody', studentId);
++  await refused(fns.resolveClassRewardRequest.run(asA({ requestDocId, resolution: 'declined', reason: 'x' })));
++  assert.equal((await fns.resolveClassRewardRequest.run(asRoot({ requestDocId, resolution: 'declined', reason: 'x' }))).outcome, 'declined');
++});
++
++/* --- the gradebook --------------------------------------------------------- */
++
++test('grade transfers and Practice passes: rows of students who left are not in the answer, and stay stored', async () => {
++  const ref = db.collection('gradeTransferSnapshots').doc(`transfer_${RUN}`);
++  const rows = [MOVED, STAYS].map((studentId) => ({ studentId, grade: 80, sisStudentId: SIS[studentId] }));
++  await ref.set({ classId: CLASS_A, assignmentId: 'x', rows });
++  await Promise.all([MOVED, STAYS].map((studentId) => db.collection('classPointRewardRedemptions').doc(`${RUN}-${studentId}`).set({ studentId, classId: CLASS_A, assignmentId: 'x', rewardCode: 'practicePass', status: 'redeemed' })));
++  const answer = await fns.listGradeTransferState.run(asA({ classIds: [CLASS_A] }));
++  assert.deepEqual(answer.snapshots[0].rows, [rows[1]]);
++  assert.deepEqual(answer.practicePassKeys, [`${STAYS}__${CLASS_A}__x`]);
++  namesNobodyWhoLeft(answer);
++  const passes = await fns.listGradeTransferState.run(asA({ classIds: [CLASS_A], practicePassesOnly: true }));
++  assert.deepEqual(passes.practicePassKeys, answer.practicePassKeys);
++  assert.equal((await fns.listGradeTransferState.run(asRoot({ classIds: [CLASS_A] }))).snapshots[0].rows.length, 2);
++  assert.equal((await ref.get()).data().rows.length, 2);
++});
++
++test('the stored TEAMS copy: a student who left is taken out; one MathMaster does not know stays', async () => {
++  const UNKNOWN = '7309999';
++  // A legacy record: no district id stored, the account id is the number.
++  const LEGACY = '7300055';
++  await db.collection('grades').doc(LEGACY).set({ classId: CLASS_B, assignedTeacherEmail: B, status: 'active' });
++  const classRef = db.collection('teamsSyncClasses').doc(CLASS_A);
++  const everyone = [`00${SIS[MOVED]}`, SIS[STAYS], UNKNOWN, LEGACY];
++  await classRef.set({ sections: [{ sectionRef: 'sec' }] });
++  await classRef.collection('gradebook').doc(teamsDocId(CLASS_A, 'sec')).set({
++    readAt: 'r', copy: JSON.stringify({ version: 1, sectionRef: 'sec', columns: [], students: everyone.map((sis) => ({ sis, average: 80, grades: {} })) }),
++  });
++  await classRef.collection('mirror').doc(teamsDocId(CLASS_A, 'sec')).set({
++    readAt: 'r', mirror: JSON.stringify({
++      version: 1, sectionRef: 'sec',
++      lessons: [{ key: 'k', cells: everyone.map((sis) => [sis, '', 'same', 80, 80, '']), exceptions: everyone.map((sis) => ({ code: 'c', sis })) }],
++      unrouted: everyone.map((sis) => ({ targetKey: 'k', sisStudentId: sis, studentId: '', status: 's', detail: '' })),
++    }),
++  });
++  const { sections: [section] } = await fns.getTeamsSyncMirror.run(asA({ classId: CLASS_A }));
++  const stay = [SIS[STAYS], UNKNOWN];
++  assert.deepEqual(section.copy.gradebook.students.map((entry) => entry.sis), stay);
++  assert.deepEqual(section.mirror.lessons[0].cells.map(([sis]) => sis), stay);
++  assert.deepEqual(section.mirror.lessons[0].exceptions.map((entry) => entry.sis), stay);
++  assert.deepEqual(section.mirror.unrouted.map((entry) => entry.sisStudentId), stay);
++  const { sections: [forRoot] } = await fns.getTeamsSyncMirror.run(asRoot({ classId: CLASS_A }));
++  assert.equal(forRoot.copy.gradebook.students.length, 4);
++});
++
++/* --- Google Classroom ------------------------------------------------------ */
++
++const COURSE_A = `${RUN}-course-a`;
++const COURSE_B = `${RUN}-course-b`;
++const mapping = (email, courseId, classId) => db.collection('classroomCourseMappings').doc(classroomMappingDocumentId(`uid-${email}`, courseId))
++  .set({ teacherUid: `uid-${email}`, teacherEmail: email, courseId, classId });
++
++test('Classroom links: A is not given the name or address of a student who left', async () => {
++  const link = (key, studentId) => db.collection('classroomRosterLinks').doc(`${RUN}-${key}`).set({
++    teacherUid: `uid-${A}`, courseId: COURSE_A, classId: CLASS_A, studentId, googleUserId: `g-${key}`, email: `${key}@example.test`, name: NAMES[studentId] || 'Visitor Person',
++  });
++  await Promise.all([link('moved', MOVED), link('stays', STAYS), link('unmatched', null)]);
++  const { links } = await fns.listClassroomRosterLinks.run(asA({ courseId: COURSE_A }));
++  assert.deepEqual(links.map((entry) => entry.studentId).sort(), [STAYS, null].sort());
++  namesNobodyWhoLeft(links);
++});
++
++test('Classroom grades: a new grade goes to the course of the student\'s teacher now, and not to the old one', async () => {
++  const ASSIGNMENT = `${RUN}-lesson`;
++  await Promise.all([mapping(A, COURSE_A, CLASS_A), mapping(B, COURSE_B, CLASS_B)]);
++  await db.collection('assignments').doc(ASSIGNMENT).set({
++    title: 'Lesson', assignedClassIds: [CLASS_A, CLASS_B], schemaVersion: 5,
++    releaseAt: new Date(NOW - 86_400_000).toISOString(), dueAt: new Date(NOW + 86_400_000).toISOString(), lateDueAt: new Date(NOW + 172_800_000).toISOString(),
++    sections: [{ id: 's', role: 'classwork', title: 'Classwork', questions: [0, 1].map((index) => ({ questionId: `q${index}`, id: `q${index}`, type: 'literal', activityRole: 'classwork', prompt: 'p', solveFor: 'y', acceptedAnswers: ['4'] })) }],
++    sectionAccess: { classwork: { defaultState: 'open', overridesByClassId: {} } },
++  });
++  const post = (email, courseId, classId, key, extra) => db.collection('classroomLinks').doc(`${ASSIGNMENT}-${key}`).set({
++    schemaVersion: 2, publicationId: `${ASSIGNMENT}-${key}`, assignmentId: ASSIGNMENT, courseId, classId, courseworkId: `cw-${key}`, teacherUid: `uid-${email}`, status: 'published', maxPoints: 100, ...extra,
++  });
++  const whole = { sectionKey: 'whole', publicationKind: 'assignment' };
++  const section = { sectionKey: 'classwork', publicationKind: 'section', gradePassbackEnabled: false, sectionGradePassbackEnabled: true };
++  await Promise.all([
++    post(A, COURSE_A, CLASS_A, 'a', whole), post(B, COURSE_B, CLASS_B, 'b', whole),
++    post(A, COURSE_A, CLASS_A, 'a-sec', section), post(B, COURSE_B, CLASS_B, 'b-sec', section),
++    ...[COURSE_A, COURSE_B].flatMap((courseId) => [MOVED, STAYS].map((studentId) => db.collection('classroomRosterLinks').doc(rosterLinkDocumentId(courseId, studentId))
++      .set({ courseId, studentId, googleUserId: `g-${studentId}` }))),
++  ]);
++  const push = async (studentId) => {
++    const ref = db.collection('grades').doc(studentId);
++    const beforeData = (await ref.get()).data();
++    await ref.update({ [`gradesByAssignment.${ASSIGNMENT}`]: { 0: { status: 'correct', attemptCount: 1, totalAttempts: 1 }, 1: { status: 'correct', attemptCount: 1, totalAttempts: 1 } } });
++    resetClassroomCalls();
++    await runClassroomSync(studentId, beforeData);
++    await sectionEntry.cloudFunctions.syncSectionGradeToClassroom.run({ params: { studentId }, data: { before: { exists: true, data: () => beforeData }, after: await ref.get() } });
++    return patchGradeCalls().map((call) => call.courseWorkId).sort();
++  };
++  assert.deepEqual(await push(MOVED), ['cw-b', 'cw-b-sec']);
++  assert.deepEqual(await push(STAYS), ['cw-a', 'cw-a-sec']);
++  const rows = await db.collection('classroomGradeSyncs').where('studentId', '==', MOVED).get();
++  assert.deepEqual([...new Set(rows.docs.map((entry) => entry.data().courseId))], [COURSE_B], 'no row about them is written for the old course');
++});
++
++test('weekly Path grades: a course mapping left by the class\'s earlier teacher is not used', async () => {
++  const classId = `${RUN}-handed-over`;
++  await db.collection('classes').doc(classId).set({ name: 'Handed over', period: 'Period 2', teacherOfRecord: B, status: 'active', course: 'algebra1' });
++  await mapping(A, `${RUN}-course-old`, classId);
++  const run = () => fns.runWeeklyPathClassroomSyncNow.run(asB({ classId, weekKey: '2026-12-14', dryRun: true }));
++  assert.equal((await run()).reason, 'class_is_not_linked_to_a_google_classroom_course');
++  await mapping(B, `${RUN}-course-new`, classId);
++  assert.notEqual((await run()).reason, 'class_is_not_linked_to_a_google_classroom_course');
++});
++
++after(async () => {
++  await Promise.all(['familyMessaging', 'teamsNotices'].map((name) => db.doc(`disciplineStatus/${name}`).delete()));
++});
+diff --git a/tests/platform/classRewardScreens.test.mjs b/tests/platform/classRewardScreens.test.mjs
+index 095686c83848d2809fdbbb841243117c567e21d1..19aefaf6fdad61be174ba7967e454d5adfcf54e1 100644
+--- a/tests/platform/classRewardScreens.test.mjs
++++ b/tests/platform/classRewardScreens.test.mjs
+@@ -4,2 +4,3 @@ import { readFileSync } from 'node:fs';
+ import { assertCapability, componentSource, executableSource, region } from './helpers/sourceContract.mjs';
++import { requestClassNote, requestsForClass } from '../../src/platform/rewards/classRewardsModel.js';
+ 
+@@ -121,3 +122,3 @@ test('the requests panel: a decline needs a reason before it is sent; actions ar
+ 
+-test('the client queries match the rules: own requests by student+class; teacher by authorized email+class+pending', () => {
++test('the client queries match the rules: own requests by student+class; teacher by authorized email+pending, whatever class it was made in', () => {
+   const own = region(client, 'export const subscribeToStudentClassRewardRequests', '\n};', 'student query');
+@@ -126,3 +127,5 @@ test('the client queries match the rules: own requests by student+class; teacher
+   assert.match(teacher, /where\('authorizedTeacherEmails', 'array-contains', email\)/);
+-  assert.match(teacher, /where\('classId', '==', cls\)/);
++  // A student who changed class keeps a request made in the earlier one, and
++  // their teacher now must see it.
++  assert.doesNotMatch(teacher, /where\('classId'/);
+   assert.match(teacher, /where\('status', '==', 'pending'\)/);
+@@ -130,3 +133,15 @@ test('the client queries match the rules: own requests by student+class; teacher
+   assert.match(own, /if \(!db \|\| !student \|\| !cls\)/);
+-  assert.match(teacher, /if \(!db \|\| !cls \|\| !email\)/);
++  assert.match(teacher, /if \(!db \|\| !email\)/);
++});
++
++test('a class\'s panel shows its students\' requests from any class, and says which class an earlier one came from', () => {
++  const made = (requestDocId, studentId, classId) => ({ requestDocId, studentId, classId, status: 'pending' });
++  const requests = [made('here', 's1', 'now'), made('earlier', 's1', 'old'), made('elsewhere', 's9', 'other'), made('not-loaded', 's2', 'now')];
++  const shown = requestsForClass(requests, { classId: 'now', studentNames: { s1: 'Ada' } });
++  assert.deepEqual(shown.map((entry) => entry.requestDocId), ['here', 'earlier', 'not-loaded'], 'another class\'s student is not here');
++  assert.equal(requestClassNote(requests[0], { classId: 'now' }), '');
++  assert.equal(requestClassNote(requests[1], { classId: 'now', classNames: { old: 'Algebra 1, Period 2' } }), 'From Algebra 1, Period 2');
++  assert.equal(requestClassNote(requests[1], { classId: 'now' }), 'From an earlier class', 'before the name is read');
++  assert.match(panel, /requestsForClass\(requests, \{ classId, studentNames \}\)/);
++  assert.match(panel, /classNote=\{requestClassNote\(request, \{ classId, classNames \}\)\}/);
+ });
+diff --git a/tests/platform/disciplineActionItems.test.mjs b/tests/platform/disciplineActionItems.test.mjs
+index b350ecbb61a8192208be99aea15dba395fc19787..7923e365a7ef11595a4a032437d43c6108a051ab 100644
+--- a/tests/platform/disciplineActionItems.test.mjs
++++ b/tests/platform/disciplineActionItems.test.mjs
+@@ -249,3 +249,4 @@ test('the teacher marks the principal report sent; the record is theirs, and sav
+   assert.match(record, /\]\.slice\(-PRINCIPAL_REPORTS_KEPT\);/, 'only the newest are kept');
+-  assert.match(executableSource(functionsDeclaration('getDisciplineSettings')), /principalReports: Array\.isArray\(data\.principalReports\) \? data\.principalReports\.slice\(-PRINCIPAL_REPORTS_KEPT\) : \[\],/);
++  // Which students each report still names: tests/integration/studentsTaughtNow.test.mjs.
++  assert.match(executableSource(functionsDeclaration('getDisciplineSettings')), /const reports = Array\.isArray\(data\.principalReports\) \? data\.principalReports\.slice\(-PRINCIPAL_REPORTS_KEPT\) : \[\];/);
+   assert.match(readFileSync('functions/disciplineFunctions.js', 'utf8'), /const PRINCIPAL_REPORTS_KEPT = 20;/);
+diff --git a/tests/platform/disciplineCallables.test.mjs b/tests/platform/disciplineCallables.test.mjs
+index 310388bc3089d79d0f602a4c6cd0229d0180da88..81db418f32b8c6eff0149ac4b19c49efb58d31ba 100644
+--- a/tests/platform/disciplineCallables.test.mjs
++++ b/tests/platform/disciplineCallables.test.mjs
+@@ -143,3 +143,4 @@ test('the Discipline Tracker and the extension are sent the messaging settings a
+   const list = body('listDisciplineIncidents');
+-  assert.match(list, /familyOutbox\.messagingSettingsForCaller\(\{\s*db,\s*teacherEmail: callerEmail\(request\),\s*isRootAdmin: request\.auth\?\.token\?\.rootAdmin === true && authLib\.isRootAdminEmail\(callerEmail\(request\)\),/);
++  assert.match(list, /const isRootAdmin = request\.auth\?\.token\?\.rootAdmin === true && authLib\.isRootAdminEmail\(callerEmail\(request\)\);/);
++  assert.match(list, /familyOutbox\.messagingSettingsForCaller\(\{\s*db,\s*teacherEmail: callerEmail\(request\),\s*isRootAdmin,/);
+   assert.doesNotMatch(list, /readMessagingSettings/, 'the unfiltered settings are not returned');
+diff --git a/tests/platform/familyMessageOutbox.test.mjs b/tests/platform/familyMessageOutbox.test.mjs
+index 80114585cfefff57a639de0ca73b460ba8241acf..a661e68360dfe33bfd55799fdedf9abafc8e66da 100644
+--- a/tests/platform/familyMessageOutbox.test.mjs
++++ b/tests/platform/familyMessageOutbox.test.mjs
+@@ -232,4 +232,7 @@ test('test mode shows a teacher only the test district IDs of students on their
+   assert.deepEqual((await outbox.familyMessageStatus({ db, teacherEmail: TEACHER, nowMs: at('09:00'), isRootAdmin: true })).testDistrictIds, ['1500101', '1600999']);
+-  // A student assigned to the teacher directly is on their roster too.
++  // A student in another teacher's class is that teacher's, whoever their row still names.
+   db.store.set('grades/u-dee', { classId: 'geo-p2', assignedTeacherEmail: TEACHER, sisStudentId: '1600999' });
++  assert.deepEqual((await outbox.messagingSettingsForCaller({ db, teacherEmail: TEACHER })).testDistrictIds, ['1500101']);
++  // A student with no class, assigned to the teacher directly, is on their roster too.
++  db.store.set('grades/u-dee', { assignedTeacherEmail: TEACHER, sisStudentId: '1600999' });
+   assert.deepEqual((await outbox.messagingSettingsForCaller({ db, teacherEmail: TEACHER })).testDistrictIds, ['1500101', '1600999']);
+diff --git a/tests/platform/familyOutreachServer.test.mjs b/tests/platform/familyOutreachServer.test.mjs
+index c0dbb52cf7848d295197bdf16896c16b5913272d..6a7a04cb26c48c8294333bc9af681dbbc4126264 100644
+--- a/tests/platform/familyOutreachServer.test.mjs
++++ b/tests/platform/familyOutreachServer.test.mjs
+@@ -297,3 +297,3 @@ test('F7: while a text is on its way the screen asks only for those messages, an
+   const getAll = db.getAll;
+-  db.getAll = async (...refs) => { reads.push(...refs.map((entry) => entry.path)); return getAll(...refs); };
++  db.getAll = async (...refs) => { reads.push(...refs.map((entry) => entry.path).filter(Boolean)); return getAll(...refs); };
+   const listed = [];
+@@ -304,3 +304,5 @@ test('F7: while a text is on its way the screen asks only for those messages, an
+   assert.deepEqual(answer.messages.map((entry) => [entry.id, entry.state]), [[adaId, 'queued']]);
+-  assert.deepEqual(reads, [`familyMessages/${adaId}`, `familyMessages/${'f'.repeat(32)}_1`], 'one read per message asked for');
++  assert.deepEqual(reads, [
++    `familyMessages/${adaId}`, `familyMessages/${'f'.repeat(32)}_1`, 'grades/u-ada', 'classes/alg1-p1',
++  ], 'one read per message asked for, and who teaches that student now');
+   assert.deepEqual(listed, [], 'the teacher\'s whole list is not read');
+diff --git a/tests/platform/gradesIndexExemptions.test.mjs b/tests/platform/gradesIndexExemptions.test.mjs
+index d525cec29d18d87ac0cba5263909d7478b780569..0e128dc0b5a1b1f6d6f267ab01073b8da26d4372 100644
+--- a/tests/platform/gradesIndexExemptions.test.mjs
++++ b/tests/platform/gradesIndexExemptions.test.mjs
+@@ -127,2 +127,3 @@ const SHARED_FILTER_CALL_SITES = [
+   { file: 'functions/gradingFunctions.js', clause: 'where(...studentsOfClassFilter(classId))' },
++  { file: 'functions/lib/teamsMirrorAudience.js', clause: 'where(...studentsOfClassFilter(classId))' },
+ ];
+@@ -207,42 +208,18 @@ for (const [name, source] of Object.entries(MUST_FAIL)) {
+ 
+-test('a grades query that must fail: the listed clause a second time in the listed file', async () => {
+-  const sharedFilter = await loadSharedFilter();
+-  const exempted = new Set(gradeOverrides().map((override) => override.fieldPath));
+-  const [listed] = SHARED_FILTER_CALL_SITES;
+-  const again = gradeQueriesIn([{ file: listed.file, source: `const probe = (db, classId) => db.collection("grades").${listed.clause}.get();` }]);
+-  assert.equal(again.length, 1, 'the scan finds the probe query');
+-  assert.throws(() => checkGradeQueries([...gradeQueries(), ...again], sharedFilter, exempted), /is found exactly once \(found 2\)/);
+-});
+-
+-test('the listed call sites pass, and only because they are listed', async () => {
+-  const sharedFilter = await loadSharedFilter();
+-  const exempted = new Set(gradeOverrides().map((override) => override.fieldPath));
+-  const [listed] = SHARED_FILTER_CALL_SITES;
+-  const unlisted = gradeQueries().filter(({ file, text }) => !(file === listed.file && text.includes(listed.clause)));
+-  assert.throws(() => checkGradeQueries(unlisted, sharedFilter, exempted), /is found exactly once \(found 0\)/);
+-  assert.ok(checkGradeQueries(gradeQueries(), sharedFilter, exempted) >= 15);
+-});
+-
+-test('every per-assignment map the code writes is in the exempted list', () => {
+-  const written = new Set();
+-  for (const file of FILES.filter((name) => !name.startsWith('scripts'))) {
+-    const source = read(file);
+-    for (const match of source.matchAll(/new FieldPath\(\s*["']([A-Za-z]+ByAssignment)["']|["'`]([A-Za-z]+ByAssignment)\.(?:\$\{|["'])/g)) {
+-      written.add(match[1] || match[2]);
+-    }
+-  }
+-  assert.ok(written.has('gradesByAssignment'), 'the scan finds the writers');
+-  for (const map of written) assert.ok(GROWING_MAPS.includes(map), `${map} grows with assignments and must be exempted on grades`);
+-});
++for (const listed of SHARED_FILTER_CALL_SITES) {
++  test(`a grades query that must fail: the listed clause a second time in ${listed.file}`, async () => {
++    const sharedFilter = await loadSharedFilter();
++    const exempted = new Set(gradeOverrides().map((override) => override.fieldPath));
++    const again = gradeQueriesIn([{ file: listed.file, source: `const probe = (db, classId) => db.collection("grades").${listed.clause}.get();` }]);
++    assert.equal(again.length, 1, 'the scan finds the probe query');
++    assert.throws(() => checkGradeQueries([...gradeQueries(), ...again], sharedFilter, exempted), /is found exactly once \(found 2\)/);
++  });
+ 
+-test('the ingestion error log keeps the cause', () => {
+-  const source = functionsBackendSource();
+-  const start = source.indexOf('exports.ingestStudentSubmissions = onCall(');
+-  const body = source.slice(start, source.indexOf('\n});', start));
+-  const logs = [...body.matchAll(/logger\.error\(([^;]+?)\}\);/gs)].map((match) => match[1]);
+-  assert.equal(logs.length, 2, 'both ingestion error logs');
+-  for (const log of logs) {
+-    assert.match(log, /errorMessage: error\?\.message/, 'the cause goes in errorMessage');
+-    assert.doesNotMatch(log, /\bmessage: error/, 'a `message` field is overwritten by the logger');
+-  }
+-});
++  test(`the listed call site in ${listed.file} passes, and only because it is listed`, async () => {
++    const sharedFilter = await loadSharedFilter();
++    const exempted = new Set(gradeOverrides().map((override) => override.fieldPath));
++    const unlisted = gradeQueries().filter(({ file, text }) => !(file === listed.file && text.includes(listed.clause)));
++    assert.throws(() => checkGradeQueries(unlisted, sharedFilter, exempted), /is found exactly once \(found 0\)/);
++    assert.ok(checkGradeQueries(gradeQueries(), sharedFilter, exempted) >= 15);
++  });
++}
+diff --git a/tests/platform/teamsSyncCallables.test.mjs b/tests/platform/teamsSyncCallables.test.mjs
+index ed7f49bdd4bfc520f8a063b5fc02a6e36efa8038..a6455c6557aabed1b3e7cea950025f0476b11ab3 100644
+--- a/tests/platform/teamsSyncCallables.test.mjs
++++ b/tests/platform/teamsSyncCallables.test.mjs
+@@ -60,3 +60,5 @@ test('the gradebook mirror and copy are written in the step\'s transaction, per
+   assert.match(read, /db\.getAll\(\.\.\.sections\.flatMap\(\(entry\) => \[\s*teamsSyncMirrorDoc\(classRef, authority\.classId, entry\.sectionRef\),\s*teamsGradebookCopyDoc\(classRef, authority\.classId, entry\.sectionRef\),\s*\]\)\)/);
+-  assert.match(read, /gradebook: module\.parseTeamsGradebookCopy\(copy\.copy\)/);
++  assert.match(read, /copy: snapshots\[index \* 2 \+ 1\]\?\.exists \? module\.parseTeamsGradebookCopy\(snapshots\[index \* 2 \+ 1\]\.data\(\)\?\.copy\) : null/);
++  // Which students are left in it: tests/integration/studentsTaughtNow.test.mjs.
++  assert.match(read, /gradebook: forCaller\[index\]\.copy/);
+   // A section unlinked from the class loses its mirror and its copy.
