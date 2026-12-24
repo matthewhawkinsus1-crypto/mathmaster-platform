@@ -4,6 +4,7 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
+| APPROVED-ELEVEN-TOGETHER `40cd9ac99504…` and EDITOR-TWO-TOGETHER `bdf9e138bb0c…`, on `df50a21a8c9c` | **CONFIRMED: TAKE**, each, once the lane's platform suite, first load and CI's browser jobs are in. It is exactly the eleven audited files. Two of the eleven say or do more than the page the owner said yes to |
 | PATH-BANK-REGRESSION-TOLERANCE.on-df50a21a8 `050909196cae…`, on SIMILAR-PROBLEM | **TAKE**, once the owner says yes (stricter marking). One paragraph of its note must be put right |
 | PATH-BANK-DOMAIN-RANGE-LABELS.on-df50a21a8 `d62fd23b6659…` | **TAKE**, once the owner says yes to the two labels |
 | LIVE-CHALLENGE-LEVEL-NOT-ASKED.on-df50a21a8 `09f6da0e96bd…`, on the labels patch | **TAKE**, once the owner says yes. One paragraph of its note must be put right; deploy only with no round open |
@@ -124,6 +125,27 @@ Seen in local builds with made-up data, at 1366x768, drawn in Inter. Newest firs
 | The same screen, after one scroll | Slices of the page show between the top bar, the question bar and the pinned task: half of "Transformations Lab" and half of the "Open Work View" button | yes | student | not known | the same |
 | Transformations Lab after a wrong Submit (one-question test page, not the app) | Two messages under each other say the same thing: "Not yet", then "Not quite" in a red box | no | student | `src/tools/transformations/TransformationsLab.jsx`, `feedbackBlock`; the red box's file is not known | one made-up match question |
 | Transformations Lab, Grab the Graph on, as the question opens | The names "vertex" and "arm" sit on the axis numbers and the target line | no | student | `src/tools/transformations/grab/GrabTheGraph.jsx`, `place` in `handle` (on the lane's branch) | the same |
+
+## The approved eleven in one file, and the editor's two (24 December)
+
+**Covers.** Branch `claude/lane-polish-fixes-assignments-library`. APPROVED-ELEVEN-TOGETHER, sha256 `40cd9ac99504177646eb3e73937cf2ab9fa44a5f4228fc3f1df1392392e9b5af`; EDITOR-TWO-TOGETHER, `bdf9e138bb0cda50fbb4201a706dba67c9c4ee143b7dec7b295208d7376f9da0`. Base main `df50a21a8c9c`. My trees are the lane's: `dc143f858bb9` for the eleven, `ede7a930f06d` for the editor's two alone.
+
+**Verdict: CONFIRMED, take each**, once the lane's platform suite, first load and CI's browser jobs on `dc143f858bb9` are in.
+
+**Is it exactly the eleven?** Yes. Leaving the ledger's records out, its 1,049 added and removed lines are those of the eleven single files, the same and in the same order. No other patch is in it, and row 53 is not. Eight of the eleven are verdicts on this page. Three are audit three's: EXIT-TICKET-TIMING-ENDS `06b166a78146`, HELD-EDITOR-SHOWS-THE-QUESTION `8a0f0d0d5e36` and HELD-EDITOR-COUNTS-QUESTIONS `68511efb5e64`. For those I checked the file, not the reading.
+
+**The ten trees**, each rebuilt from main: `8525c5f152ff`, `858a6762615e`, `1d369b1c8741`, `ac00cc4b8d1f`, `fc799daa8d0a`, `bee5192d35f0`, `eb595ddaece3`, `b1c0342f7af2`, `5a70a9ae3d7a`, `dc143f858bb9`. All are the lane's. At each the ledger is clean and its test passes 14 of 14. On the whole, 1,515 platform tests near the changed files pass. No server, rules or index file changes.
+
+**EDITOR-TWO** is the first four commits of EDITOR-THREE-TOGETHER `c5e46b44e995`, unchanged: rows 547 and 342.
+
+**Against the pages the owner said yes to.** Nine of the eleven are covered: the words in the patch are the words on the page. Four were shown there from an older cut that behaves the same. Two go further than the page:
+
+- **Row 547.** The page speaks of "the review before assigning" showing `Solve {{equation}}`. The change is in the **question editor** (a later question does name the editor). It also renames the tool label there, for example "stepAlgebra" to "Step-by-step algebra workspace", and changes the words of the box that asks before a question is removed. No page mentions those two.
+- **Row 156.** The page quotes three phrases. The patch rewords more of the Curriculum Pacing page, in the same spirit. Its new lines say that the part a teacher chooses changes the timing of students' work. Today it does not, because a student's app never reads that choice (see my correction on Curriculum Pacing). Main's words claim the same, so this is no worse, but it is now said more plainly.
+
+**Clashes, as the lane says:** #928 with REVIEW-ASKS-FIRST in `LessonPreflightModal.jsx`; #954 in three ledger records only.
+
+**Not run by me:** the whole platform suite, first load and the browser jobs on this tree. They are the lane's.
 
 ## The survey lane's three cuts on `df50a21a8c9c`: TAKE, each once the owner says yes
 
