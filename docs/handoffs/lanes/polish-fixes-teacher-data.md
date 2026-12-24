@@ -7,7 +7,7 @@ Newest first.
 **From the lanes lead, 10:15 UTC, to every lane:** "never pass a computed list of tests to a runner without first checking that the list is not empty and that every name is a file; stop if either fails; never start an emulator or integration suite except by its own named command with the emulator address set. Check your own scripts for this now, fix them, and say in your next report to me that you have."
 
 - **Found:** four scratch scripts of this lane (three that cut patches, one that searches) could have passed an empty list. No run of this lane is known to have done so: every patch cut with them carries tests of its own.
-- **Fixed:** they and the other scripts that name single test files now go through one guard. It stops on an empty list, on an empty name, on a name that is not a file, and on anything outside `tests/platform` and `tests/tools`. Each of the four was tried and stopped.
+- **Fixed:** they and the other scripts that name single test files now go through one guard. It stops on an empty list, on an empty name, on a name that is not a file, and on anything outside `tests/platform` and `tests/tools`. Each of these four cases was tried, the last with a real rules test, and was stopped.
 - **Unchanged:** the whole platform suite runs by its fixed pattern `tests/platform/*.test.mjs`, and the emulator suites only by their own `npm run` names, with no way out of this machine.
 
 ## 2026-12-24, 09:50 UTC: the lead agrees to one cut after #954; the test edit is ready in scratch
