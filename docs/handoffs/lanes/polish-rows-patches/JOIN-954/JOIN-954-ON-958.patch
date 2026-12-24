@@ -54,15 +54,15 @@ index 86c7f3f5f779d9302bd7768b05499e7fc41535d5..8c18654e5c053275039f8ef0a03b9dd8
  {"key":"72f6b1613790c812","at":"+87","box":"a","what":"Create and Assign speaks to a teacher, for the owner's yes (notes/create-and-assign-plain-words.md)"},
  {"key":"7b948634338b37b5","at":"+348,2","box":"a","what":"Create and Assign speaks to a teacher, for the owner's yes (notes/create-and-assign-plain-words.md)"},
 diff --git a/docs/plans/switch-ledger/src/SignInAccess.jsx.json b/docs/plans/switch-ledger/src/SignInAccess.jsx.json
-index 501a75bcabb0e2ed2f8c611710a00b9cd66adb26..b7461c575a6867e5f97c391df2025ce48232b9a3 100644
+index c858c07845052ed2e66949c9208c7b32cae421a1..5d6a8893b44a118567974b4042b49c7be48b637b 100644
 --- a/docs/plans/switch-ledger/src/SignInAccess.jsx.json
 +++ b/docs/plans/switch-ledger/src/SignInAccess.jsx.json
 @@ -1,4 +1,5 @@
  [
 +{"key":"0102822b025b2028","at":"+291","box":"a","what":"Administration says what it is for (polish walk row 424); waits for the owner's yes; notes/administration-says-what-it-is-for.md"},
+ {"key":"192a340aa3f90145","at":"+20","box":"d","what":"After a deletion the root administrator is told how many log entries still have the id in a text."},
  {"key":"3bb8820e583ebe4d","at":"+296","box":"a","what":"Both views, every teacher: two sentences say grade exports, with no vendor's name. The owner's yes"},
  {"key":"aec84f5f010cf24f","at":"+326,2","box":"a","what":"a made-up sample name, for the owner's yes (notes/sample-names.md)"},
- {"key":"c642712409059ffb","at":"+288","box":"a","what":"The new view only (html[data-teacher-view]): the page is titled as its tab; the classic view keeps its title"},
 diff --git a/docs/plans/switch-ledger/src/StepByStepAlgebraCore.jsx.json b/docs/plans/switch-ledger/src/StepByStepAlgebraCore.jsx.json
 index 27cfc0b9b822641f9c298f7f085ddc54b1bbdf04..0b3f3b8993551f7cccb82555983f2f52090c893a 100644
 --- a/docs/plans/switch-ledger/src/StepByStepAlgebraCore.jsx.json
