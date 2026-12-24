@@ -2070,6 +2070,12 @@ service cloud.firestore {
         // could otherwise drop or swap the content a student's Recovery pins
         // were dealt from.
         'recoveryContent',
+        // The record of a question repair: who ran it, when, and for how many
+        // students. Written only by repairCollapsedQuestions, which decides
+        // for itself what was repaired. A browser that could write it could
+        // name another teacher as the one who emptied students' records, or
+        // remove the entry that says it was done.
+        'questionRepairs',
       ];
     }
 

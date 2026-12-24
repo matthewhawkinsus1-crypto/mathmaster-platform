@@ -53,6 +53,19 @@ fresh attempts on the repaired question. Their other work is kept." With no
 student: "No student in this lesson's classes had work on this assignment, so
 no student record was changed."
 
+## The record is the server's in the rules too (the owner's Q439)
+
+A separate commit on top of the repair. `questionRepairs` joins the lesson
+fields no teacher's browser may change (`serverOwnedAssignmentFields`, in
+`firestore.rules` and the district draft): add to it, alter it or drop it, and
+the save is refused, for the lesson's own teachers too. A save that carries
+the record unchanged is an ordinary save. The root administrator's browser
+may change it, as it may every other field on that list. The rules are
+released by the owner's yes, as every rules change is; until then the callable
+works as it does without the line, and the record could be altered by a
+teacher who can edit the lesson. `tests/rules/questionRepairRecordRules.test.mjs`
+holds both files: with the line taken out of either, it fails.
+
 ## What the check is worth
 
 It is a check of shape, not of history. A teacher who may edit the lesson can
