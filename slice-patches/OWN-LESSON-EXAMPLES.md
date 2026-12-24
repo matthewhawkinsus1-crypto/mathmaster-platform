@@ -22,6 +22,7 @@ replaced with our own. **Its merge needs the owner's own yes**, with the first.
 
 ## Checks
 
+- Audit six: take, nothing owed.
 - Full platform suite: 22,896 pass, 0 failed, 2 skipped. `tests/tools`: 2,035 of 2,035.
 - Browser: the two lessons' own drivers, `divisionReplay`, `feedbackTeaches` and `afterLastMiss` pass.
 - Lint: no new warning. The switch ledger is clean.

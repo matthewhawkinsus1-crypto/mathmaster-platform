@@ -15,7 +15,7 @@ With their auditors now, none released:
 
 - [LATE-ANSWERS-ON-LISTS](../../../slice-patches/LATE-ANSWERS-ON-LISTS.md), the same words on Home and the Assignments lists.
 - [PRACTICE-WHILE-LATE-ANSWERS-WAIT](../../../slice-patches/PRACTICE-WHILE-LATE-ANSWERS-WAIT.md) (Q494), on top of it.
-- [OWN-LESSON-EXAMPLES](../../../slice-patches/OWN-LESSON-EXAMPLES.md), on top of OWN-LESSON-QUESTIONS.
+- [OWN-LESSON-EXAMPLES](../../../slice-patches/OWN-LESSON-EXAMPLES.md), on top of OWN-LESSON-QUESTIONS. Audited; both wait for the owner's yes.
 
 **The four patches are cut for the end of the landing order**, after polish set A:
 [base, trees, hashes and checks](../../../slice-patches/after-polish-set-a/README.md). The owner said the first goes first
