@@ -101,6 +101,12 @@ Not repeated here: the smaller hover and error texts of 342 and 426; they are in
 - 424 is quoted as surrounding text by the teacher-view lane's P20-titles: the second to land may need a small recut.
 - 324 after LATE-ARRIVALS clashes in `src/App.jsx` and `saveStatusModel.js`: keep both sides. That lane expects to land first and will recut its own if not.
 
+## Full run of rows 533 to 555 together
+
+On #954's join for main after #928 (tree `91a552ff0ea1`), in order 533 and 534, 546, 549, 554, 555: tree `0138ecbd79cb`. **Clean.** 23,026 platform tests, 23,024 passed, 0 failed, 2 skipped; emulator 710 of 710; tool gates, ledger, lint and both builds pass. First load, gzip: sign-in 134.1 KB, a student's Home 691.6 KB, a teacher's Home 804.0 KB, inside the baselines. No browser jobs run on this tree.
+
+Trees there: 533 and 534 `50a18e5433fa`, 546 `b4311a41ce45`, 549 `9f7ce8b5dbf0`, 554 `95d41c4af805`, 555 `0138ecbd79cb`, 556 `ff5e51244836`. Alone: 549 `1ccd76396efc`, 554 `f78207778edd`, 555 `931ef8bc74b9`, 556 `07d524d82f6c`, 412 laptop `29182cb386d0`, bridge `0f971e8610be`, sequence on it `9873abc1d0eb`. These replace the trees given in the sections below.
+
 ## Rows 533 and 534: a set typed the way the box shows it
 
 `ROW-533-534.patch` (`52bb841b56bb`, the second cut), one patch, on main `716113f5d045` (tree `2645da491ac0`; with #954 under it `a0fd413be37a`). **It waits for the owner's yes.** No switch, no Functions deploy.
