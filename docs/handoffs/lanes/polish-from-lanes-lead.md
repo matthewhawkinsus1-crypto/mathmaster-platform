@@ -84,6 +84,10 @@ Three more things for your list.
 
 Main moved to `498674247c56` at 00:53 UTC (#964, #925, #926). Every lane is trying its patches there now; hashes and trees on my board change with that.
 
+## Forty-second gather, 07:42 UTC on 2026-12-24: no rows copied (the demo audit's 36 rows are on its own page; copied at the next gather) since the forty-first gather
+
+Every lane page was read again; none has a new polish row.
+
 ## Forty-first gather, 07:14 UTC on 2026-12-24: no new rows since the fortieth gather
 
 Every lane page was read again; none has a new polish row.
