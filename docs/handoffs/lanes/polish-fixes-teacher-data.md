@@ -2,6 +2,34 @@
 
 Newest first.
 
+## 2026-12-24, 11:21 UTC: the landing set and row 147 are cut again on main `45f9341d7e24`
+
+Main `45f9341d7e242a6bf29a254cc9389d5b92122ceb` (tree `91a552ff0ea1`), #954 merged; its CI was queued by the lead's word of 11:18 UTC, not green yet.
+
+| | Landing set | Row 147 |
+| --- | --- | --- |
+| File | `slice-patches/landing-looks/01-SCREEN-LOOKS.patch` | `slice-patches/TEST-CHECKS-WORDS-BOTH-SCREENS.patch` |
+| sha256 | `d469bdde3d206a253abbaf398bc4c2414078e6eab63d47c3c405bfb8071a9dd4` | `8e60c3ccabf3ac5e73812d8250880311fc9662a4dd5b89f306a03e776ae1b222` |
+| Tree on `45f9341d7e24`, alone | `eee3f2f16a80` | `79fcb52577f4` |
+| Replaces | `2fa89781c472` | `b89200a11094` |
+| Ledger; order test; own tests | 0; 14 of 14; 95 of 95 | 0; 14 of 14; 56 of 56 |
+| Every changed test file on main's code | red | red |
+| What is new | two long lines joined with #928's and #954's; two test lines (below); records | records only |
+| Server functions | none | the same seven, functions first, then the site |
+| Not before | `teacherNext.css:439-441`, unchanged on this main | the owner's yes to O28 |
+
+**The test edit in the landing set,** `secureExamsButtons.test.mjs`, after `assert.ok(session.examSessionId);`: two lines added, none changed. The planted faults are in the entry of 09:50 UTC.
+
+**Same sha256, ledger 0, order test and own tests pass,** each alone on this main: STUDENT-ASSIGNMENTS-OPENS `2de59866ed67`, FAILURE-NOTICES-NOT-READ `2f97e5b9802d`, RESPONSE-HISTORY-TIMES `d63e0a10809e`, NOT-ENOUGH-WORK-YET-WORDS `626fa978e91d`, CASE-REVIEW-WORDS `cec38fc05599`, GRADE-EXPORT-REASON-WORDS `1ca151178250`, GRADE-EXPORT-OPEN-GRADES-NAMES `9f1e2aa1eeaf`, GRADE-EXPORT-NEEDS-REVIEW-WORDS `f09dc12953a5` (trees). After the landing set: 407 and 468 `730e7b0cea2f`, all five `3ce28fc43162`.
+
+**No longer apply alone:** the old TEST-CHECKS-WORDS `e139bd15dec2` (the old form of row 147; cut again only if the owner chooses it) and PROCTOR-MONITOR-WORDS `5e68de11cd2f` (row 195, waits for the owner; cut again after his answer).
+
+**Files #954 changed that these patches touch:** `TexasStandardsDashboard.jsx`, `ProctorLiveMonitor.jsx`, `testCyclePreflight.mjs`, `LessonPreflightModal.jsx`.
+
+**Both views:** the new cuts change nothing a teacher sees beyond the old ones; the browser jobs under way look at both.
+
+**Under way,** one after the other: builds and first load, plain checks and the platform suite on both trees; 22 browser jobs of the landing set and 13 of row 147, rig `ea9fbd901`; the 38 emulator suites on row 147, which changes a server file. The landing set changes none, so it does not run them again. Nothing is READY yet.
+
 ## 2026-12-24, 10:43 UTC: main `96734c77e0d3` is green
 
 From the lanes lead, 10:44 UTC: CI run 51557320966, first attempt, 102 passed, 0 failed, 3 skipped. #954 has not merged; the lead says when main moves. This lane's two cuts wait for it.

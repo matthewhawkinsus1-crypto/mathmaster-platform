@@ -2,7 +2,7 @@
 
 Thirteen fixes of the teacher data lane, joined in one patch, one commit. Client only: no server function, rule, index or package changes.
 
-**Audit three, 24 December, 02:05 UTC: the joins are right; TAKE, but not before the three lines named here.**
+**Audit three, 24 December, 02:05 UTC, on the cut before: the joins are right; TAKE, but not before the three lines named here.** This cut is with audit three.
 
 **Do not land it yet.** Two things are missing:
 
@@ -12,9 +12,9 @@ Thirteen fixes of the teacher data lane, joined in one patch, one commit. Client
 | | |
 | --- | --- |
 | File | `01-SCREEN-LOOKS.patch` |
-| sha256 | `2fa89781c472888bde334e8a9e8f90780c362d7a1891d97a8448012898295962` |
-| Base | main `498674247c56`, alone |
-| Tree | `a4fffaa0add94f4e36b9676e313b2ce100ccce0d` |
+| sha256 | `d469bdde3d206a253abbaf398bc4c2414078e6eab63d47c3c405bfb8071a9dd4` |
+| Base | main `45f9341d7e242a6bf29a254cc9389d5b92122ceb`, alone. Cut again on 24 December, after #928 and #954; the cut before was `2fa89781c472` on `498674247c56` |
+| Tree | `eee3f2f16a806f7f6c751d9a2c726fdd3c71921a` |
 | How | `git am` |
 
 ## What is in it
@@ -49,6 +49,15 @@ Every other added or removed line of code and test is a line of the audited patc
 | `TeacherAnalyticsDashboard.jsx` | #926 gave the same line a second title for the new view. It keeps that title and gets this set's `algebraOne` |
 | Ledger records | Made anew. Each line keeps its own patch's reason, and main's rows are all kept |
 
+**Joined again on `45f9341d7e24`.** The other changed lines are those of the cut before.
+
+| Where | What |
+| --- | --- |
+| `gradebookTabView.jsx` | One long line. #928 gives the student's heading the keyboard and Back its own function; this set puts the question's text in the same line, elsewhere. Both are kept |
+| `ProctorLiveMonitor.jsx` | One long line. #954 decides which of Unlock, Pause and +5 min are drawn; this set gives them their classes and Submit its colour and gap. Both are kept |
+| `TexasStandardsDashboard.jsx` | #954 adds a sentence above the buttons. No line is shared |
+| `tests/platform/secureExamsButtons.test.mjs` | #954 offers Pause only for a test in progress, and the made-up student had not started. Two lines are added, none is changed: a comment, and `await service.startSecureExamSession({ examSessionId: session.examSessionId });`. The expected buttons are the same |
+
 ## The new teacher view needs three lines
 
 #926 added, for TEKS & Mastery and Tests (`[data-screen]`), rules meant for "a control the screen leaves bare". They also win over the product's button classes, which this set gives those controls.
@@ -66,16 +75,18 @@ The lines, each with `:not([class*='tw-'])` after `button`, `select` and `input[
 
 ## Checks
 
+On this cut:
+
 | Check | Result |
 | --- | --- |
-| Applied from scratch | the tree above |
-| Switch ledger | exit 0 |
-| The set's own tests, every platform test that names a file it changes, and the ledger's | 686 of 686 |
+| Applied from scratch with `git am` | the tree above |
+| Switch ledger, and `switchLedger.test.mjs` | exit 0, 14 of 14 |
+| The set's own tests | 95 of 95; each of the 15 files has a red test on main's code |
 | Lint of the changed files | 0 errors |
-| Platform suite, tools, plain checks, 38 emulator suites, first load | waiting for the running browser list |
-| Browser jobs for these screens | not started |
-| `teacherNextButtonsJourneys.mjs`, beside this page, eight steps in both views and at two sizes | main: 4 pass, 4 fail; this set: 4 pass, 4 fail (all in the new view); this set with the three lines: 8 of 8 |
-| Each screen opened in both views, 1366 by 768 | the same in both but for the two faults above; the table is on the lane's status page, 24 December, 02:50 UTC |
+| Builds, first load, plain checks, platform suite, 22 browser jobs | under way; the lane's status page has them as they end |
+| Emulator suites | 38 of 38 on the cut before. Not run on this one: the set changes no server file, rule or index |
+
+`teacherNextButtonsJourneys.mjs`, beside this page, was run on the cut before: main 4 of 8, the set 4 of 8 (all four faults in the new view), the set with the three lines 8 of 8.
 
 ## What it meets
 
@@ -84,12 +95,6 @@ The lines, each with `:not([class*='tw-'])` after `button`, `select` and `input[
 - **This set adds no product or test file to what clashes.** The files that do are the same on main alone: the workflow file and `pass3BrowserDriversInCi.test.mjs` in all eight; `NewTeacherHome.jsx` and `homeModel.js` in file 4; `AttendanceHistoryPanel.jsx` and `LiveAttendancePanel.jsx` in file 6.
 - **In the switch ledger** it shares a record with file 1 (`TexasStandardsDashboard.jsx.json`) and file 5 (`StudentsRoster.jsx.json`), and main has both records now too.
 
-**Open pull requests, 24 December, 01:50 UTC.** Each was merged with this set in scratch, by git, and compared with the same merge on main alone. Three clash with the set, each in one code file. All the others that are open add no clash. Whichever lands second is cut again.
+**Open pull requests.** #928 and #954 have merged and are in this cut's base. #960, five screen fixes, meets this set in `TestCycleControls.jsx` and its record, as merged in scratch on 24 December, 01:50 UTC. Whichever lands second is cut again.
 
-| Pull request | Code file | Ledger record too |
-| --- | --- | --- |
-| #960, five screen fixes | `TestCycleControls.jsx` | yes |
-| #954, tool sample two | `ProctorLiveMonitor.jsx` | yes |
-| #928, accessibility group 1 (on hold) | `gradebookTabView.jsx` | no |
-
-**Alone, after it, these apply:** `STUDENT-ASSIGNMENTS-OPENS` (row 407) and `FAILURE-NOTICES-NOT-READ` (row 468), together tree `2c0c823d7e61`, ledger 0; and `RESPONSE-HISTORY-TIMES` (`991bfbd534cf`, row 97 in part, yes in group 2, line 44), which is in no landing file today.
+**Alone, after it, these apply:** `STUDENT-ASSIGNMENTS-OPENS` (row 407) and `FAILURE-NOTICES-NOT-READ` (row 468), together tree `730e7b0cea2f`, ledger 0; and `RESPONSE-HISTORY-TIMES` (`991bfbd534cf`, row 97 in part, yes in group 2, line 44), which is in no landing file today.

@@ -1,4 +1,4 @@
-From b6c2059295b6038783680caa44de826a5a54c6db Mon Sep 17 00:00:00 2001
+From e93ae0ee34b8ceb104012ec7e3ea62bdda5c38fd Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 05:19:32 +0000
 Subject: [PATCH 1/2] A Test's checks say what they test, in a teacher's words
@@ -39,7 +39,7 @@ index ab7c05f83..3a1e1a3f7 100644
  - warnings: a target whose families mix tools (set the target's tool to make it
 diff --git a/docs/plans/switch-ledger/notes/test-checks-words.md b/docs/plans/switch-ledger/notes/test-checks-words.md
 new file mode 100644
-index 000000000..ce89e1a9c
+index 000000000..117a9e479
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/test-checks-words.md
 @@ -0,0 +1,41 @@
@@ -64,9 +64,9 @@ index 000000000..ce89e1a9c
 +| Heading, first screen | Cannot be assigned securely yet / Secure preflight passed | Not ready to assign yet / Ready to assign |
 +| Message when a button is refused | … is not available: this Test Cycle cannot be assigned securely yet. Fix what is listed under "Cannot be assigned securely yet" on this Test … | … is not available: this Test is not ready to assign yet. Fix what is listed under "Not ready to assign yet" on this Test … |
 +
-+**Four sentences more, PROPOSED: the owner is asked (O28) and this patch does not land before the answer.**
++**Four sentences more, the lanes lead's question O28 to the owner.** This patch lands only on a yes to these words, recorded in `docs/commercial/owner-decisions.md`.
 +
-+| Where | Today | Proposed |
++| Where | Today | New |
 +| --- | --- | --- |
 +| Second screen, heading, nothing blocks | Test Cycle server preflight passed | Nothing in this list stops publishing |
 +| Second screen, heading, something blocks | Test Cycle cannot be published | Not ready to publish yet |
@@ -85,7 +85,7 @@ index 000000000..ce89e1a9c
 +
 +Four of main's tests compare these words, and each expects the new ones, as exactly: `secureRichToolPreflight`, `testCycleAuthoringPreflight` and `testCycleTeacherActionsPanel` under `tests/platform`, and `tests/integration/testCycleRichToolCertification.test.mjs:202`, which runs in `npm run test:challenge-finish` against the emulator. `docs/architecture/secure-rich-question-runtime.md` quotes line 10 and changes with it.
 diff --git a/functions/shared/testCyclePreflight.mjs b/functions/shared/testCyclePreflight.mjs
-index bda2daebb..c86984adb 100644
+index d571f1a1d..021450eea 100644
 --- a/functions/shared/testCyclePreflight.mjs
 +++ b/functions/shared/testCyclePreflight.mjs
 @@ -431,21 +431,20 @@ export const preflightTestCycle = ({
@@ -121,10 +121,10 @@ index bda2daebb..c86984adb 100644
        },
      ],
 diff --git a/src/components/teacher/LessonPreflightModal.jsx b/src/components/teacher/LessonPreflightModal.jsx
-index 0a4a97f4e..5d50e031c 100644
+index 8d59c780c..cf5fa7b5d 100644
 --- a/src/components/teacher/LessonPreflightModal.jsx
 +++ b/src/components/teacher/LessonPreflightModal.jsx
-@@ -2571,7 +2571,7 @@ export const LessonPreflightModal = ({
+@@ -2578,7 +2578,7 @@ export const LessonPreflightModal = ({
            at once now, so the gate has to be explicit. */}
        {testCyclePreview && serverCyclePreflight && (
          <section aria-label="Authoritative Test Cycle preflight" style={{ ...fieldsetStyle, background: serverCyclePreflight.blocked ? 'var(--mm-error-subtle)' : 'var(--mm-success-subtle)' }}>
@@ -321,71 +321,54 @@ index bff0d410c..d39ad9ab2 100644
 2.43.0
 
 
-From 0b7ff850a860b7a092e24714ab4f5a6a5c57389c Mon Sep 17 00:00:00 2001
+From efc2e8ea414d994e0ead5928758ec7a4c37191fa Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Thu, 24 Dec 2026 05:19:32 +0000
+Date: Thu, 24 Dec 2026 11:17:01 +0000
 Subject: [PATCH 2/2] Ledger: A Test's checks say what they test
 
 Claude-Session: https://claude.ai/code/session_01L3q7PPhQxCjQrp9ZKtRvn4
 ---
- .../functions/shared/testCyclePreflight.mjs.json             | 5 +++++
- docs/plans/switch-ledger/notes/test-checks-words.md          | 4 ++--
+ .../functions/shared/testCyclePreflight.mjs.json             | 5 ++++-
  .../src/components/teacher/LessonPreflightModal.jsx.json     | 1 +
  .../src/components/teacher/TestCycleControls.jsx.json        | 4 ++++
  .../src/platform/teacher/testCycleCallErrors.js.json         | 3 +++
- 5 files changed, 15 insertions(+), 2 deletions(-)
- create mode 100644 docs/plans/switch-ledger/functions/shared/testCyclePreflight.mjs.json
+ 4 files changed, 12 insertions(+), 1 deletion(-)
  create mode 100644 docs/plans/switch-ledger/src/components/teacher/TestCycleControls.jsx.json
  create mode 100644 docs/plans/switch-ledger/src/platform/teacher/testCycleCallErrors.js.json
 
 diff --git a/docs/plans/switch-ledger/functions/shared/testCyclePreflight.mjs.json b/docs/plans/switch-ledger/functions/shared/testCyclePreflight.mjs.json
-new file mode 100644
-index 000000000..f6115d5d3
---- /dev/null
+index 8c16372b0..1af897b74 100644
+--- a/docs/plans/switch-ledger/functions/shared/testCyclePreflight.mjs.json
 +++ b/docs/plans/switch-ledger/functions/shared/testCyclePreflight.mjs.json
-@@ -0,0 +1,5 @@
-+[
+@@ -1,3 +1,6 @@
+ [
+-{"key":"4b88166ba5dbacd3","at":"+151","box":"a","what":"Path content coverage speaks an administrator’s words (polish walk row 426); waits for the owner's yes; notes/path-coverage-plain-words.md"}
++{"key":"4b88166ba5dbacd3","at":"+151","box":"a","what":"Path content coverage speaks an administrator’s words (polish walk row 426); waits for the owner's yes; notes/path-coverage-plain-words.md"},
 +{"key":"6012bbc19be43fb2","at":"+434","box":"a","what":"A Test's checks say what they test, in a teacher's words, the owner's yes Q389 (notes/test-checks-words.md)"},
 +{"key":"868080b888fb6c16","at":"+436,7","box":"a","what":"A Test's checks say what they test, in a teacher's words, the owner's yes Q389 (notes/test-checks-words.md)"},
 +{"key":"b689f6d87b675b14","at":"+446,2","box":"a","what":"A Test's checks say what they test, in a teacher's words, the owner's yes Q389 (notes/test-checks-words.md)"}
-+]
-diff --git a/docs/plans/switch-ledger/notes/test-checks-words.md b/docs/plans/switch-ledger/notes/test-checks-words.md
-index ce89e1a9c..117a9e479 100644
---- a/docs/plans/switch-ledger/notes/test-checks-words.md
-+++ b/docs/plans/switch-ledger/notes/test-checks-words.md
-@@ -19,9 +19,9 @@ Box **a**, a visible change of words with no switch. **The owner said yes:** Q38
- | Heading, first screen | Cannot be assigned securely yet / Secure preflight passed | Not ready to assign yet / Ready to assign |
- | Message when a button is refused | … is not available: this Test Cycle cannot be assigned securely yet. Fix what is listed under "Cannot be assigned securely yet" on this Test … | … is not available: this Test is not ready to assign yet. Fix what is listed under "Not ready to assign yet" on this Test … |
- 
--**Four sentences more, PROPOSED: the owner is asked (O28) and this patch does not land before the answer.**
-+**Four sentences more, the lanes lead's question O28 to the owner.** This patch lands only on a yes to these words, recorded in `docs/commercial/owner-decisions.md`.
- 
--| Where | Today | Proposed |
-+| Where | Today | New |
- | --- | --- | --- |
- | Second screen, heading, nothing blocks | Test Cycle server preflight passed | Nothing in this list stops publishing |
- | Second screen, heading, something blocks | Test Cycle cannot be published | Not ready to publish yet |
+ ]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json b/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
-index 9a4c27c9c..2450580b7 100644
+index 67e635f07..3fe2058e2 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
-@@ -23,6 +23,7 @@
+@@ -28,6 +28,7 @@
  {"key":"ada17df3151b5b6b","at":"+2744,6","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
  {"key":"adcf4143a958e37e","at":"+1589","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
  {"key":"b06fa1e68a6e5536","at":"+1796,12","box":"b","what":"classwork notes, CLASSWORK_NOTES off: +      {globalThis.__CLASSWORK_NOTES__ && activityRoles.includes('classwork') ? ("},
-+{"key":"bbf40ba3f0b88ad8","at":"+2574","box":"a","what":"A Test's second heading and the sentence beside the held-back buttons, question O28 to the owner (notes/test-checks-words.md)"},
++{"key":"bbf40ba3f0b88ad8","at":"+2581","box":"a","what":"A Test's second heading and the sentence beside the held-back buttons, question O28 to the owner (notes/test-checks-words.md)"},
  {"key":"bfec095e95371f03","at":"+735","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"c9f94ee90da84200","at":"+2792","box":"a","what":"On a phone the review shows its whole table, and a live tile its whole lesson name (polish walk row 485); waits for the owner's yes; notes/review-on-a-phone.md"},
  {"key":"cdb9cb55c29c84fe","at":"+902","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
- {"key":"e65faa35f99db176","at":"+1577,3","box":"a","what":"A teacher with no class is told who can give one (lesson review, student page); a refused save of a lesson says so; a class unticked and ticked again keeps its place"},
 diff --git a/docs/plans/switch-ledger/src/components/teacher/TestCycleControls.jsx.json b/docs/plans/switch-ledger/src/components/teacher/TestCycleControls.jsx.json
 new file mode 100644
-index 000000000..a5d2017fe
+index 000000000..7b12e2c76
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/teacher/TestCycleControls.jsx.json
 @@ -0,0 +1,4 @@
 +[
 +{"key":"bb0adad4e10b6c28","at":"+538","box":"a","what":"A Test's checks say what they test, in a teacher's words, the owner's yes Q389 (notes/test-checks-words.md)"},
-+{"key":"f22fe884d6bb39b5","at":"+829","box":"a","what":"A Test's second heading and the sentence beside the held-back buttons, question O28 to the owner (notes/test-checks-words.md)"}
++{"key":"f22fe884d6bb39b5","at":"+829","box":"a","what":"A Test's checks say what they test, in a teacher's words, the owner's yes Q389 (notes/test-checks-words.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/teacher/testCycleCallErrors.js.json b/docs/plans/switch-ledger/src/platform/teacher/testCycleCallErrors.js.json
 new file mode 100644
