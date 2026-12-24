@@ -1,0 +1,364 @@
+diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
+index a3caa972e0a90435615e9fe292c3c056e543c061..ecb444a86d99a1b19f7f67e0453bcf93d3ff32a6 100644
+--- a/.github/workflows/student-teacher-journeys.yml
++++ b/.github/workflows/student-teacher-journeys.yml
+@@ -1343,6 +1343,11 @@ jobs:
+         env:
+           PLAYWRIGHT_MODULE: playwright
+         run: node tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
++      - name: The standards page lists the chosen class's lessons, and shows its standards whole
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++        run: node tests/browser/teacherWorkflow/standardsPageJourneys.mjs
+       - name: A district with every optional feature off, every tab
+         if: ${{ !cancelled() }}
+         env:
+diff --git a/docs/plans/switch-ledger/notes/standards-page-one-class.md b/docs/plans/switch-ledger/notes/standards-page-one-class.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..2740c54083e96517115223f3b2a878a7788da3c0
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/standards-page-one-class.md
+@@ -0,0 +1,14 @@
++# The standards page (TEKS & Mastery): the class that was chosen, shown whole
++
++Polish walk rows 663 and 664. Box **a**, a visible change with no switch, for every teacher who opens the page, in both views. The merge needs the owner's yes.
++
++**What was wrong:** with one class chosen, Item Analysis listed every class's lessons, half of them at 0%. And on a laptop the Student Matrix cut its second standard in half, with nothing to say the table slides.
++
++**What changes**
++
++- Item Analysis, the question count above it, "Export Items" and the item part of "Full JSON" keep a lesson when it is given to the class shown, or when one of its students has answered it. With several classes shown, every lesson is listed as before.
++- The matrix's columns are narrower, and so is the panel beside it (280 pixels, was up to 370). When the matrix is still wider than its box, a line above it says "Slide the table sideways to see every standard."
++
++**What does not:** no score, estimate or stored thing. The matrix, its two exports and the student's panel read what they read before.
++
++Held by `tests/platform/teksItemsForClass.test.mjs` and `tests/browser/teacherWorkflow/standardsPageJourneys.mjs`.
+diff --git a/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json b/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
+index e1112025b799665701de72e804e0f17811c34450..fd6cbc4b08b826b8d7fd639db5a2ac4cdd1c3bac 100644
+--- a/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
++++ b/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
+@@ -1,5 +1,12 @@
+ [
++{"key":"224d389a5adde336","at":"+324,10","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
++{"key":"2ffe3a4395e3a656","at":"+313","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
++{"key":"3649d1b910c0e618","at":"+405,3","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
+ {"key":"4a7ef48ac63084bc","at":"+357,2","box":"a","what":"The new view only (html[data-teacher-view]): the page is titled as its tab; the classic view keeps its title"},
++{"key":"508a9214f24c2b07","at":"+181,2","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
++{"key":"6f861e41e5f79bdc","at":"+1","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
++{"key":"9e4c0cdf01b0f2d8","at":"+25","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
+ {"key":"a73d8188e83127e7","at":"+337","box":"c","what":"An attribute only the new view's styles read; nothing is drawn differently in Classic"},
++{"key":"ec2177a4a35850c9","at":"+455","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
+ {"key":"fb878989078cee49","at":"+354","box":"a","what":"The new view only (html[data-teacher-view]): the page is titled as its tab; the classic view keeps its title"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/mastery/teksDashboardAssignments.js.json b/docs/plans/switch-ledger/src/platform/mastery/teksDashboardAssignments.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..da265fce2d11a7b2c5692bed5bb4bb13b4d90106
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/mastery/teksDashboardAssignments.js.json
+@@ -0,0 +1,4 @@
++[
++{"key":"f0559e7c8aaa601a","at":"+18","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
++{"key":"f88d33b12ae69c8d","at":"+26,13","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"}
++]
+diff --git a/src/TexasStandardsDashboard.jsx b/src/TexasStandardsDashboard.jsx
+index abb8bfe1a27aec16d8030ef3a19bffde8462e58f..08ea67098facc03612f1427189058a17630f6f6e 100644
+--- a/src/TexasStandardsDashboard.jsx
++++ b/src/TexasStandardsDashboard.jsx
+@@ -1,4 +1,4 @@
+-import { useEffect, useMemo, useState } from 'react';
++import { useCallback, useEffect, useMemo, useState } from 'react';
+ import {
+   ALGEBRA_I_REPORTING_CATEGORIES,
+   TEXAS_MATH_ACTIVE_COURSES,
+@@ -22,7 +22,7 @@ import {
+   serverRecordCellText, serverRecordCodes, serverRecordExportCells, serverRecordFor, serverRecordsByStudentId,
+ } from './platform/mastery/serverMasteryRecord.js';
+ import { fetchTeacherServerMastery } from './platform/mastery/teacherServerMasteryReads.js';
+-import { teksDashboardAssignments } from './platform/mastery/teksDashboardAssignments.js';
++import { itemsForStudentsShown, teksDashboardAssignments } from './platform/mastery/teksDashboardAssignments.js';
+ import CognitiveDemandView from './components/teacher/CognitiveDemandView.jsx';
+ import CcmrDashboard from './components/teacher/CcmrDashboard.jsx';
+ 
+@@ -178,8 +178,8 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments
+   const profileMap = useMemo(() => Object.fromEntries(profiles.map((profile) => [profile.studentId, profile])), [profiles]);
+   const itemAnalytics = useMemo(() => buildItemAnalytics({ students, assignments: masteryAssignments }), [students, masteryAssignments]);
+   const courseItemAnalytics = useMemo(
+-    () => itemAnalytics.filter((row) => row.courseIds?.includes(selectedCourseId)),
+-    [itemAnalytics, selectedCourseId],
++    () => itemsForStudentsShown(itemAnalytics, masteryAssignments, students).filter((row) => row.courseIds?.includes(selectedCourseId)),
++    [itemAnalytics, masteryAssignments, students, selectedCourseId],
+   );
+   const taggedItems = courseItemAnalytics.filter((row) => row.primaryTeks.length && row.dok).length;
+   const coverage = courseItemAnalytics.length ? Math.round(taggedItems / courseItemAnalytics.length * 100) : 0;
+@@ -310,6 +310,7 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments
+   const exportFull = () => {
+     const payload = {
+       ...buildStandardsExportPayload({ students, assignments: masteryAssignments }),
++      itemAnalytics: itemsForStudentsShown(itemAnalytics, masteryAssignments, students),
+       // Its own section, never merged into the assignment evidence above (F4).
+       mathMasterRecord: {
+         label: SERVER_RECORD_LABEL,
+@@ -320,6 +321,16 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments
+     download('mathmaster_texas_math_mastery_export.json', JSON.stringify(payload, null, 2), 'application/json;charset=utf-8');
+   };
+ 
++  // Is the matrix wider than its box just now? Then the words above it say that it slides.
++  const [matrixSlides, setMatrixSlides] = useState(false);
++  const matrixBox = useCallback((box) => {
++    if (!box) return undefined;
++    const watch = new ResizeObserver(() => setMatrixSlides(box.scrollWidth - box.clientWidth > 1));
++    watch.observe(box);
++    watch.observe(box.firstElementChild);
++    return () => watch.disconnect();
++  }, []);
++
+   const viewButtons = [
+     ['matrix', 'Student Matrix'],
+     // The class-level question the standards matrix cannot answer: is this
+@@ -391,8 +402,9 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments
+           <p data-mathmaster-record-note style={{ flex: '1 1 100%', margin: 0, color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))' }}>
+             {SERVER_RECORD_NOTE}{serverRecordState === 'loading' ? ' Loading…' : ''}{serverRecordState === 'unavailable' ? ' It could not be loaded just now; the assignment evidence is shown alone.' : ''}
+           </p>
+-          <div role="region" aria-label="Student mastery matrix" tabIndex={0} style={{ flex: '1 1 200px', minWidth: 0, overflowX: 'auto', border: '1px solid var(--mm-border-soft)', borderRadius: '10px' }}>
+-            <table style={{ borderCollapse: 'collapse', width: '100%', minWidth: `${650 + visibleCodes.length * 90}px`, fontSize: 'calc(12 * var(--mm-px))' }}>
++          {matrixSlides && <p style={{ flex: '1 1 100%', margin: 0, fontSize: 'calc(12 * var(--mm-px))' }}>Slide the table sideways to see every standard.</p>}
++          <div ref={matrixBox} role="region" aria-label="Student mastery matrix" tabIndex={0} style={{ flex: '1 1 200px', minWidth: 0, overflowX: 'auto', border: '1px solid var(--mm-border-soft)', borderRadius: '10px' }}>
++            <table style={{ borderCollapse: 'collapse', width: '100%', minWidth: `${300 + visibleCodes.length * 75}px`, fontSize: 'calc(12 * var(--mm-px))' }}>
+               <thead>
+                 <tr style={{ background: 'var(--mm-surface-sunken)' }}>
+                   <th style={{ textAlign: 'left', padding: '10px' }}>Student</th>
+@@ -440,7 +452,7 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments
+             </table>
+           </div>
+ 
+-          <aside style={{ flex: '0 1 370px', minWidth: 'min(100%, 280px)', boxSizing: 'border-box', padding: '14px', border: '1px solid var(--mm-tint-border)', borderRadius: '10px', background: 'var(--mm-surface)' }}>
++          <aside style={{ flex: '0 1 280px', minWidth: 'min(100%, 280px)', boxSizing: 'border-box', padding: '14px', border: '1px solid var(--mm-tint-border)', borderRadius: '10px', background: 'var(--mm-surface)' }}>
+             {selectedStudent ? (
+               <>
+                 <h3 style={{ margin: 0 }}>{formatStudentName(selectedStudent)}</h3>
+diff --git a/src/platform/mastery/teksDashboardAssignments.js b/src/platform/mastery/teksDashboardAssignments.js
+index 9fbc5bf09d9f216c1d9531fbe532cc82647b33aa..85abd7389709fcdd335d99ea772feb6710a2649f 100644
+--- a/src/platform/mastery/teksDashboardAssignments.js
++++ b/src/platform/mastery/teksDashboardAssignments.js
+@@ -15,6 +15,7 @@
+  * learning paths, My Path's skill choice) are unchanged: what feeds those is
+  * decision 69's (B), not yet the owner's.
+  */
++import { assignmentIsForStudent } from '../../assignmentLifecycle.js';
+ import { getStoredAssignmentQuestions } from '../contract/storedAssignmentV5.js';
+ 
+ export const teksDashboardAssignments = (assignments) => (Array.isArray(assignments) ? assignments : []).map((assignment) => (
+@@ -22,3 +23,16 @@ export const teksDashboardAssignments = (assignments) => (Array.isArray(assignme
+     ? { ...assignment, questions: getStoredAssignmentQuestions(assignment) }
+     : assignment
+ ));
++
++/*
++ * ONE CLASS'S LINES IN ITEM ANALYSIS. The students shown are one class's when the teacher chose a class, but every
++ * lesson was listed under them, whoever it was given to. With one class shown, a lesson stays when it is given to that
++ * class, or when one of its students has answered it (one who moved in, a lesson since taken back). With students of
++ * several classes, every lesson stays.
++ */
++export const itemsForStudentsShown = (rows, assignments, students) => {
++  if (new Set(students.map((student) => student.classId)).size > 1) return rows;
++  const theirs = new Set(rows.filter((row) => row.responseCount > 0).map((row) => row.assignmentId));
++  assignments.forEach((assignment) => { if (assignmentIsForStudent(assignment, students[0])) theirs.add(assignment.id); });
++  return rows.filter((row) => theirs.has(row.assignmentId));
++};
+diff --git a/tests/browser/teacherWorkflow/standardsPageJourneys.mjs b/tests/browser/teacherWorkflow/standardsPageJourneys.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..3283c35d2fbb1e1ebf4743551e803709d5bf768b
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/standardsPageJourneys.mjs
+@@ -0,0 +1,116 @@
++// THE STANDARDS PAGE, ONE CLASS CHOSEN (polish walk rows 663 and 664).
++//
++//   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &
++//   node tests/browser/teacherWorkflow/standardsPageJourneys.mjs
++//
++//   (TEACHER_HARNESS_ORIGIN, PLAYWRIGHT_MODULE, CHROMIUM_PATH as in journeys.mjs;
++//   SHOTS=<dir> keeps the pictures.)
++//
++// With one class chosen, Item Analysis listed every class's lessons: 474 lines,
++// half of them never given to it. And on a laptop the matrix cut its second
++// standard in half, with nothing to say the table slides.
++//
++// Exit code 1 on any finding.
++import { mkdirSync } from 'node:fs';
++import path from 'node:path';
++import { newSchoolContext } from './schoolClock.mjs';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const PAGE = `${process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188'}/tests/browser/teacherWorkflow/index.html?reset=1&weeklyPath=ok&gradeExport=scale&p3StartMin=20`;
++const SHOTS = process.env.SHOTS || '';
++if (SHOTS) mkdirSync(SHOTS, { recursive: true });
++const launch = { args: ['--no-sandbox'] };
++if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
++else if (!process.env.PLAYWRIGHT_MODULE) launch.executablePath = '/opt/pw-browsers/chromium';
++const browser = await chromium.launch(launch);
++const failures = [];
++const check = (ok, label, detail = '') => {
++  console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${detail && !ok ? `: ${detail}` : ''}`);
++  if (!ok) failures.push(label);
++};
++// The made-up school's Algebra I lessons are its other class's, but for these: given to nobody, or not yet to both.
++const OTHERS = /M\d T\d L\d\) \[0\]|Quadratics — Lesson 1|Linear Equations — Lesson 5/;
++const SLIDES = /Slide the table sideways to see every standard\./;
++
++const context = await newSchoolContext(browser, { viewport: { width: 1366, height: 768 }, deviceScaleFactor: SHOTS ? 2 : 1 });
++await context.addInitScript(() => localStorage.setItem('mathmaster:newTeacherView:harness-teacher-uid', 'on'));
++const page = await context.newPage();
++page.on('pageerror', (error) => failures.push(`page error ${error.message}`));
++await page.goto(PAGE, { waitUntil: 'domcontentloaded', timeout: 180_000 });
++const classBar = page.locator('.tn-class__select');
++await classBar.waitFor({ timeout: 90_000 });
++const every = await classBar.locator('option').first().getAttribute('value');
++await classBar.selectOption('c-alg2-p3');
++await page.locator('nav[aria-label="Teacher places"] button[data-place="grading"]').first().evaluate((button) => button.click());
++await page.locator('.tn-tabs').getByRole('button', { name: 'Mastery', exact: true }).click();
++const screen = page.locator('[data-screen="mastery"]');
++await screen.waitFor({ timeout: 60_000 });
++const matrix = screen.getByRole('region', { name: 'Student mastery matrix' });
++await matrix.locator('tbody tr').first().waitFor({ timeout: 60_000 });
++const cut = () => matrix.evaluate((box) => {
++  const edge = box.getBoundingClientRect().left + box.clientWidth;
++  return [...box.querySelectorAll('th')].filter((head) => head.getBoundingClientRect().right > edge + 1).map((head) => head.innerText);
++});
++const says = async () => SLIDES.test(await screen.innerText());
++const picture = async (name) => { if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `${name}.png`) }); };
++
++check((await matrix.locator('th').count()) === 6, 'the class has two standards with results');
++check((await cut()).length === 0, 'on a laptop both standards are whole', (await cut()).join(', '));
++check(!await says(), 'and nothing says to slide a table that fits');
++await matrix.evaluate((box) => window.scrollTo(0, box.getBoundingClientRect().top + window.scrollY - 200));
++await picture('matrix-1366');
++await page.setViewportSize({ width: 1024, height: 768 });
++await page.waitForTimeout(400);
++check((await cut()).length === 0 || await says(), 'narrower, a table that is cut says that it slides');
++await page.setViewportSize({ width: 600, height: 768 });
++await page.waitForTimeout(400);
++check((await cut()).length > 0 && await says(), 'in a narrow window it is cut, and says that it slides');
++await matrix.focus();
++for (let press = 0; press < 20; press += 1) await page.keyboard.press('ArrowRight');
++await page.waitForTimeout(400);
++check(await matrix.evaluate((box) => box.scrollLeft > 0), 'the arrow keys slide it');
++check(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), 'the page itself does not slide');
++for (const width of [390, 520, 700, 900, 1366]) {
++  await page.setViewportSize({ width, height: 768 });
++  await page.waitForTimeout(300);
++  const [table, card, room] = await matrix.evaluate((box) => [box, box.parentElement.querySelector('aside'), box.parentElement].map((element) => element.getBoundingClientRect().width));
++  check(table >= 200 && card >= Math.min(279, room - 1), `${width} wide: neither the matrix nor the student's panel is squeezed`, `${table}, ${card} in ${room}`);
++}
++
++await screen.getByRole('button', { name: 'Item Analysis' }).click();
++const items = screen.getByRole('region', { name: 'Question item analysis' }).locator('tbody tr');
++const lessons = () => items.evaluateAll((rows) => [...new Set(rows.map((row) => `${row.querySelector('strong').innerText}${row.children[6].innerText === '0' ? ' [0]' : ''}`))]);
++const mine = await lessons();
++const count = await items.count();
++check(!mine.some((name) => OTHERS.test(name)), 'Item Analysis lists no other class\'s lesson', mine.filter((name) => OTHERS.test(name)).slice(0, 4).join(', '));
++check(mine.some((name) => /Matrices \(M1 T2 L1\)/.test(name)) && mine.some((name) => /Lesson 3: Elimination/.test(name)), 'and lists the class\'s own', mine.join(', ').slice(0, 300));
++check((await screen.innerText()).includes(`${count} Algebra I question records`), 'the count above says the same number', String(count));
++await page.evaluate(() => window.scrollTo(0, 0));
++await picture('items-1366');
++await classBar.selectOption(every);
++await page.waitForTimeout(1500);
++check(await items.count() > count && (await lessons()).some((name) => OTHERS.test(name)), 'with every class chosen, every lesson is listed, as before', String(await items.count()));
++await context.close();
++
++// The classic view leaves the page a narrower column.
++{
++  const classic = await newSchoolContext(browser, { viewport: { width: 1366, height: 768 }, deviceScaleFactor: SHOTS ? 2 : 1 });
++  const usual = await classic.newPage();
++  usual.on('pageerror', (error) => failures.push(`classic: page error ${error.message}`));
++  await usual.goto(PAGE, { waitUntil: 'domcontentloaded', timeout: 180_000 });
++  const open = usual.getByRole('button', { name: /TEKS & Mastery/ }).first();
++  await open.waitFor({ timeout: 90_000 });
++  await open.evaluate((button) => button.click());
++  const box = usual.getByRole('region', { name: 'Student mastery matrix' });
++  await box.locator('tbody tr').first().waitFor({ timeout: 60_000 });
++  await usual.waitForTimeout(500);
++  check(await box.evaluate((element) => element.scrollWidth - element.clientWidth) <= 1, 'classic view on a laptop: both standards are whole', JSON.stringify(await box.evaluate((element) => [element.clientWidth, element.scrollWidth])));
++  if (SHOTS) {
++    await box.evaluate((element) => window.scrollTo(0, element.getBoundingClientRect().top + window.scrollY - 120));
++    await usual.screenshot({ path: path.join(SHOTS, 'matrix-classic-1366.png') });
++  }
++  await classic.close();
++}
++await browser.close();
++if (failures.length) { console.log(`\n${failures.length} finding(s)`); process.exit(1); }
++console.log('\nThe standards page shows the class that was chosen, and shows it whole.');
+diff --git a/tests/platform/accessibilityNamedControls.test.mjs b/tests/platform/accessibilityNamedControls.test.mjs
+index cc155b111d2997d8e8dbef84bb1f3a35ec7d3690..9a4d5b73c48758623f72ceefafde09dbd8dccdce 100644
+--- a/tests/platform/accessibilityNamedControls.test.mjs
++++ b/tests/platform/accessibilityNamedControls.test.mjs
+@@ -390,7 +390,8 @@ test('in the dark theme the Complex Plane Lab draws its blue and purple values l
+ 
+ // On a phone the mastery matrix shared a grid row with the selected student's card, which kept its 280px: the matrix
+ // was left about 2px wide, out of sight, with each of its ~28 names still a Tab stop. The two now wrap: side by side
+-// where the matrix keeps 200px or more (every laptop, exactly as the grid laid them out), the card under it otherwise.
++// where the matrix keeps 200px or more, the card under it otherwise. The card was up to 370px, which cut the matrix's
++// second standard on a laptop (polish walk row 664); it is 280px. standardsPageJourneys.mjs measures both at five widths.
+ test('the mastery matrix is never squeezed out of sight beside the student card', () => {
+   const source = read('src/TexasStandardsDashboard.jsx');
+   const matrix = openingTags(source, 'div').find(({ attributes }) => attributes.includes('aria-label="Student mastery matrix"'));
+@@ -401,7 +402,7 @@ test('the mastery matrix is never squeezed out of sight beside the student card'
+   assert.match(matrix.attributes, /flex: '1 1 200px', minWidth: 0/, 'the matrix takes what is left, and wraps rather than go under 200px');
+   const card = openingTags(source, 'aside').find(({ start }) => start > matrix.start);
+   assert.ok(card, 'the student card after it');
+-  assert.match(card.attributes, /flex: '0 1 370px', minWidth: 'min\(100%, 280px\)', boxSizing: 'border-box'/, 'the card at 370px, as the grid gave it, never under 280px');
++  assert.match(card.attributes, /flex: '0 1 280px', minWidth: 'min\(100%, 280px\)', boxSizing: 'border-box'/, 'the card at 280px, never under it');
+ });
+ 
+ // The new view at 200% text: the rail was 76px whatever the text size, and cut "Grading", "TEAMS", "Families" and
+diff --git a/tests/platform/pass3BrowserDriversInCi.test.mjs b/tests/platform/pass3BrowserDriversInCi.test.mjs
+index 986fde46546d3a606c27b8c7b5f46fc67b82c6e9..18d99a6fd09adc007f80165e40b788f1a8cd1f22 100644
+--- a/tests/platform/pass3BrowserDriversInCi.test.mjs
++++ b/tests/platform/pass3BrowserDriversInCi.test.mjs
+@@ -96,6 +96,8 @@ const DRIVERS = [
+   ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/classroomStepsJourneys']],
+   // NV14: Back and a reload inside Recovery, Corrections and a Test review.
+   ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/innerScreenBackJourneys']],
++  // The standards page listed every class's lessons for one chosen class, and cut its second standard in half.
++  ['student-teacher-journeys.yml', 'teacher-new-view', 'teacher', ['teacherWorkflow/standardsPageJourneys']],
+   // A saved scratchpad drawing is there when it is opened again (polish walk row 494).
+   ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['scratchpadKept']],
+   // The calculator's number keys, read where they are on the screen, in every mode.
+diff --git a/tests/platform/teksItemsForClass.test.mjs b/tests/platform/teksItemsForClass.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..c4e323ccabe237484f5e01441e3cd47538e625d2
+--- /dev/null
++++ b/tests/platform/teksItemsForClass.test.mjs
+@@ -0,0 +1,32 @@
++// Item Analysis on TEKS & Mastery lists the chosen class's lessons, not every class's (polish rows 663 and 664).
++import test from 'node:test';
++import assert from 'node:assert/strict';
++
++import { buildItemAnalytics } from '../../src/masteryEngine.js';
++import { itemsForStudentsShown } from '../../src/platform/mastery/teksDashboardAssignments.js';
++
++const lesson = (id, assignedClassIds) => ({ id, title: id, assignedClassIds, questions: [{ type: 'numeric' }, { type: 'numeric' }] });
++const right = { status: 'correct', totalAttempts: 1 };
++const student = (id, classId, gradesByAssignment = {}) => ({ id, classId, gradesByAssignment });
++const LESSONS = [lesson('mine', ['p3']), lesson('both', ['p1', 'p3']), lesson('theirs', ['p1']), lesson('nobody', []), lesson('moved', ['p1'])];
++const shown = (students, assignments = LESSONS) => {
++  const rows = itemsForStudentsShown(buildItemAnalytics({ students, assignments }), assignments, students);
++  return rows.map((row) => `${row.assignmentId} ${row.questionNumber}`);
++};
++const whole = (...ids) => ids.flatMap((id) => [`${id} 1`, `${id} 2`]);
++
++test('one class: the lessons given to it, answered or not', () => {
++  assert.deepEqual(shown([student('a', 'p3'), student('b', 'p3')]), whole('mine', 'both'));
++});
++
++test('a lesson its students answered is kept whole, whoever it is given to now', () => {
++  assert.deepEqual(shown([student('a', 'p3'), student('new', 'p3', { moved: { 0: right } })]), whole('mine', 'both', 'moved'));
++});
++
++test('several classes: every lesson, as before', () => {
++  assert.deepEqual(shown([student('a', 'p3'), student('b', 'p1')]), whole('mine', 'both', 'theirs', 'nobody', 'moved'));
++});
++
++test('a class with nobody in it lists no other class\'s lessons', () => {
++  assert.deepEqual(shown([]), []);
++});
