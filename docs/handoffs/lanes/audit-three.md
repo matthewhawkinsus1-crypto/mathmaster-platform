@@ -2,6 +2,24 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## 24 December 2026, 03:07 UTC: row 491 cut again, and a check I had left out
+
+**My miss.** At 02:05 I confirmed `STAAR-ANSWER-BOX-COLOURS` `0f2e8ab1ca89`. **That confirmation is withdrawn.** One ledger record was not in key order, and `tests/platform/switchLedger.test.mjs` is red on it. I had run the ledger command, which does not look at the order, and not that test. The lane found it.
+
+**So I ran that test over every second form I confirmed today, and every joined set I still have built.** On `498674247c56` all pass but the void one. Fourteen second forms and accessibility's four I also ran on `60a4f37aa616`: all pass there too. The test is part of my reading of every cut from now on.
+
+**The new cuts, `claude/lane-polish-fixes-question-screen`: my TAKE carries, with the owner's yes (Q356, item 4).**
+
+| File | sha256 | On `498674247c56` | On `60a4f37aa616` |
+| --- | --- | --- | --- |
+| `STAAR-ANSWER-BOX-COLOURS`, alone | `ffab5fb68a09` | `3754ac5c683f` | `2938534875e6` |
+| `STAAR-ANSWER-BOX-COLOURS-ON-THE-NINE`, the one that lands, on `COMBINED-APPROVED-NINE` `63685c42bde3` | `4dcb61e2d01b` | `baca59fb3682` | `f079574c26f3` |
+
+- All trees are the lane's. Against the void cut, one record line moved. Between the two new files only line places differ: the nine and row 491 share one file, a browser check, in different parts.
+- Order test 14 of 14 on all four trees; ledger 0 on the nine and on main; its unit tests pass.
+- **In the browser, on the nine with row 491:** its own check `staarBoxColours` passes, and is red with the nine's style sheet put back (typed words 1.01 to 1 in yellow on blue). `sampleIsPaleInDark` and `regressionBoxes`, which stand beside it, pass.
+- **Not a result:** the whole file `assignmentChromeJourneys.mjs` ran into my own time limit. It is the lane's to run, with the full suite. Audit two holds the verdict on the nine.
+
 ## 24 December 2026, 02:44 UTC: row 471, second form for main `60a4f37aa616`: CONFIRMED
 
 **Covers:** `reset-pin-looks-off` `4b275051ff92` (was `049fb35d4272`), `claude/lane-polish-top-twenty`. Tree `b6afc9eecdbf`, the lane's; ledger 0. Only the ledger record moved, beside #966's, with its line number. Code, test and note are the same. Its test passes, and is red on main's screen. It still waits for the owner's yes. This closes the "no longer applies" in the entry below.
