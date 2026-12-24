@@ -1,3 +1,38 @@
+diff --git a/.github/workflows/student-runtime-browser-gates.yml b/.github/workflows/student-runtime-browser-gates.yml
+index 4ec78c60b..8a2be4638 100644
+--- a/.github/workflows/student-runtime-browser-gates.yml
++++ b/.github/workflows/student-runtime-browser-gates.yml
+@@ -671,8 +671,8 @@ jobs:
+         run: node tests/browser/newStudentViewSecureTest.mjs
+ 
+   # The secure screens (results, navigation, access parity, the tools' Tab
+-  # round) against stubbed services. secureResults and secureExamNavigation
+-  # start their own Vite; secureAccessParity uses the emulator config's stubs;
++  # round) against stubbed services. secureResults, secureExamNavigation and
++  # secureExamEscapeKey start their own Vite; secureAccessParity uses the emulator config's stubs;
+   # secureExamToolFocus opens a practice test in the real app, in memory.
+   # About 13 minutes.
+   pass3-secure-screens:
+@@ -691,6 +691,19 @@ jobs:
+         env:
+           PLAYWRIGHT_MODULE: playwright
+         run: node tests/browser/secureExamNavigation.mjs
++      # Real key presses, sent to a display of its own (Xvfb, XTEST): in full screen the browser keeps Escape for
++      # itself, and Playwright's own presses go past that.
++      - name: A display for real keys
++        if: ${{ !cancelled() }}
++        run: |
++          if ! command -v Xvfb >/dev/null || ! python3 -c "import ctypes; ctypes.CDLL('libXtst.so.6')" 2>/dev/null; then
++            sudo apt-get update && sudo apt-get install -y --no-install-recommends xvfb libxtst6
++          fi
++      - name: Escape in a full-screen test, with real keys
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++        run: node tests/browser/secureExamEscapeKey.mjs
+       - name: Start the stubbed harness server
+         if: ${{ !cancelled() }}
+         run: |
 diff --git a/docs/plans/switch-ledger/src/components/assessment/SecureExamContainer.jsx.json b/docs/plans/switch-ledger/src/components/assessment/SecureExamContainer.jsx.json
 index d3d9adc70..e8696d65d 100644
 --- a/docs/plans/switch-ledger/src/components/assessment/SecureExamContainer.jsx.json
@@ -21,6 +56,18 @@ index 000000000..3d38d0295
 +[
 +{"key":"d4ea675df73935e5","at":"+1,22 (added)","box":"a","what":"PROTOTYPE, NOT FOR MERGE; NEEDS THE OWNER'S YES. In a full-screen secure Test the page asks the browser for the Escape key: a tap closes what is open and does not leave full screen or count; Escape held still leaves, and counts. No switch."}
 +]
+diff --git a/scripts/lib/ciAreas.mjs b/scripts/lib/ciAreas.mjs
+index 6927b4cfe..164320f3b 100644
+--- a/scripts/lib/ciAreas.mjs
++++ b/scripts/lib/ciAreas.mjs
+@@ -423,6 +423,7 @@ export const CI_AREAS = {
+     'tests/browser/toolChoiceGroups*',
+     'tests/browser/secureResults*',
+     'tests/browser/secureExamNavigation*',
++    'tests/browser/secureExamEscapeKey*',
+     'tests/browser/secureAccessParity*',
+     // secureExamToolFocus opens the practice test of the app harness's
+     // `&innerScreens=1` school.
 diff --git a/src/components/assessment/SecureExamContainer.jsx b/src/components/assessment/SecureExamContainer.jsx
 index b29c70938..497cf98e8 100644
 --- a/src/components/assessment/SecureExamContainer.jsx
@@ -89,14 +136,16 @@ index 000000000..7243f0772
 +};
 diff --git a/tests/browser/secureExamEscapeKey.mjs b/tests/browser/secureExamEscapeKey.mjs
 new file mode 100644
-index 000000000..3b1046d08
+index 000000000..49fd46fa2
 --- /dev/null
 +++ b/tests/browser/secureExamEscapeKey.mjs
-@@ -0,0 +1,106 @@
+@@ -0,0 +1,121 @@
 +/*
 + * ESCAPE IN A FULL-SCREEN TEST, WITH REAL KEYS (src/platform/assessment/examEscapeKey.js).
 + *
-+ *   SECURE_NAV_ORIGIN=http://127.0.0.1:<port> node tests/browser/secureExamEscapeKey.mjs
++ *   node tests/browser/secureExamEscapeKey.mjs
++ *
++ * It starts its own Vite unless SECURE_NAV_ORIGIN points at one. It needs Xvfb, python3 and libXtst.
 + *
 + * Playwright sends its keys straight to the page, past the browser's own Escape, so it cannot show this. Here the
 + * browser has a window on an Xvfb display and the keys come from the display (XTEST, through python3 and libXtst).
@@ -113,7 +162,19 @@ index 000000000..3b1046d08
 +import { execFileSync, spawn } from 'node:child_process';
 +
 +const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
-+const ORIGIN = process.env.SECURE_NAV_ORIGIN || 'http://127.0.0.1:5188';
++const PORT = 5246;
++const ORIGIN = process.env.SECURE_NAV_ORIGIN || `http://localhost:${PORT}`;
++let server = null;
++if (!process.env.SECURE_NAV_ORIGIN) {
++  server = spawn('npx', ['vite', '--config', 'tests/browser/secureExamNavigation.vite.config.mjs', '--port', String(PORT), '--strictPort'], {
++    env: { ...process.env, VITE_MATHMASTER_EXECUTION_MODE: 'mockLocal' }, stdio: 'ignore', detached: true,
++  });
++  process.on('exit', () => { try { process.kill(-server.pid, 'SIGKILL'); } catch { /* gone */ } });
++  for (let tries = 0; tries < 120; tries += 1) {
++    try { if ((await fetch(ORIGIN)).status < 500) break; } catch { /* not up yet */ }
++    await new Promise((done) => { setTimeout(done, 500); });
++  }
++}
 +const display = process.env.ESCAPE_TEST_DISPLAY || ':93';
 +const xvfb = spawn('Xvfb', [display, '-screen', '0', '1366x768x24'], { stdio: 'ignore' });
 +await new Promise((done, failed) => { xvfb.on('error', failed); setTimeout(done, 1500); });
@@ -132,8 +193,8 @@ index 000000000..3b1046d08
 +  await context.route('**/*', (route) => (new URL(route.request().url()).origin === ORIGIN || /^(data|blob):/.test(route.request().url()) ? route.continue() : route.abort()));
 +  const page = await context.newPage();
 +  await page.addInitScript(before);
-+  await page.goto(`${ORIGIN}/tests/browser/secureExamNavigation.html?scenario=toolGone`, { waitUntil: 'networkidle' });
-+  await page.waitForFunction(() => window.__secureHarness?.ready);
++  await page.goto(`${ORIGIN}/tests/browser/secureExamNavigation.html?scenario=toolGone`, { waitUntil: 'load', timeout: 180000 });
++  await page.waitForFunction(() => window.__secureHarness?.ready, null, { timeout: 180000 });
 +  await page.getByRole('button', { name: 'Start Test' }).click();
 +  await page.waitForSelector('[data-secure-navigator-toggle]');
 +  await page.waitForTimeout(800);
@@ -199,3 +260,26 @@ index 000000000..3b1046d08
 +  await browser.close();
 +  xvfb.kill();
 +}
++process.exit(0);
+diff --git a/tests/platform/pass3BrowserDriversInCi.test.mjs b/tests/platform/pass3BrowserDriversInCi.test.mjs
+index fe0a20b55..5e2bc3fbe 100644
+--- a/tests/platform/pass3BrowserDriversInCi.test.mjs
++++ b/tests/platform/pass3BrowserDriversInCi.test.mjs
+@@ -54,7 +54,7 @@ const DRIVERS = [
+     // in functions/shared, which this workflow's area reaches.
+     'pathProgressTruth', 'pathSessionEnd', 'myMathPathProgress',
+   ]],
+-  ['student-runtime-browser-gates.yml', 'pass3-secure-screens', 'self', ['secureResults', 'secureExamNavigation']],
++  ['student-runtime-browser-gates.yml', 'pass3-secure-screens', 'self', ['secureResults', 'secureExamNavigation', 'secureExamEscapeKey']],
+   // CI10: the M2 T2 lessons' every question, laptop and phone, and their tries.
+   ['student-runtime-browser-gates.yml', 'student-runtime-2', 'plain', ['algebra1Module2Topic2']],
+   // WCAG 1.4.13: the plane's hover readout and the wheels' detail close on Escape.
+@@ -216,7 +216,7 @@ test('a pull request that changes one of these drivers, or a page it opens, runs
+   const gates = 'student-runtime-browser-gates.yml';
+   ['submitNotQueued', 'toolDraftSyncSweep', 'toolOpenAudit', 'matrixLabFeedback', 'algebra2MatricesLesson',
+     'afterLastMiss', 'day1Systems', 'day2Nonunique', 'assignmentMobile', 'studentHomeToday', 'studentGradesRaise',
+-    'studentResultUpNext', 'studentWhatChanged', 'gradeCenterMobile', 'secureResults', 'secureExamNavigation',
++    'studentResultUpNext', 'studentWhatChanged', 'gradeCenterMobile', 'secureResults', 'secureExamNavigation', 'secureExamEscapeKey',
+     'secureAccessParity', 'stepNotQueued', 'toolOutcomeReach', 'feedbackReasons2', 'toolChoiceGroups', 'mathBoxFocus',
+     'stepAlgebraFirstOperand', 'workflowStepEnter', 'pathProgressTruth', 'pathSessionEnd', 'myMathPathProgress'].forEach((driver) => {
+     for (const file of [`tests/browser/${driver}.mjs`, `tests/browser/${driver}.html`]) {
