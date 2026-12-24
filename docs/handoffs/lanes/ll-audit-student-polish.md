@@ -4,6 +4,46 @@ The audit lane for the student polish patches. It builds nothing and fixes nothi
 
 ## Verdicts
 
+### Row 408, the app on Safari before 16.4, 2026-12-24, 01:20 UTC
+
+Read at `71266e6b0` on `claude/lane-safari-firefox-walk`, base main `5083a3cd6aac`. Both files, hashes and trees as the lane states: tree `6bd5a373c28e`, then `cdfa6df8b503`. Ledger 0, lint 0.
+
+| Patch | Verdict |
+| --- | --- |
+| `open-on-older-safari.patch`, `a0bbac88b485…` | **Read right, checks owed.** TAKE once the owner says yes AND the full suite and CI's browser jobs have passed on it. I found no fault. |
+| `device-too-old-notice.patch`, `597c52a94c0c…` | **TAKE WITH CHANGE**, once the owner has written its words: [ll-audit-old-safari-notice-change.patch](ll-audit-old-safari-notice-change.patch), sha256 `a853c102dd9e…`, on top of both. |
+
+**What a person on such a device sees.** Chromium made to copy it, real server functions on the emulators:
+
+| Device | Today | With the cure | With the notice too |
+| --- | --- | --- | --- |
+| Safari 15.4 to 16.3 | Sign-in looks normal and accepts them. Then "Something went wrong on this screen. Reloading usually fixes this…". Reloading does not. Students and teachers alike | The app opens; student and teacher sign-in steps work | the same |
+| Safari before 15.4 | Should fail as well; not tried on main | Sign-in shows, and the app then lacks other things | The notice in place of sign-in, no box to type in |
+| Today's browsers | as now | as now; the stand-in is not asked for | as now |
+
+**The change to the notice, and why.** If an old iPad that the cure can serve only fails to DOWNLOAD the stand-in, on weak Wi-Fi, the notice tells it "this device is too old", with nothing to press. I blocked that one file and saw it. With my three lines it gets sign-in and then the app's own "Reload", which is right; a device before 15.4 still gets the notice. The notice's test stays 7 of 7, so the lane must add a case for this.
+
+**A real engine, not only a copy.** The lane had only Chromium pretending. An old release of the Bun program (0.1.7) carries JavaScriptCore, the engine inside Safari, from before it learned look-behind: it refuses one with Safari's own kind of message. It is that engine on Linux, not Safari and not an iPad. In it:
+
+- **Today's build:** 25 of 693 script files are refused, "invalid group specifier name". **With the cure:** 0 of 693.
+- **The stand-in gives the same answers as a browser's own look-behind.** 171 patterns, over 2,280 texts, in 13 ways of use: 5,068,440 calls, 0 differences, against both Node's engine and the new JavaScriptCore. A fault planted in the stand-in gives 53,644 differing rows, so the comparison can see one.
+- **The patterns are every one in the BUILT files,** packages included, not only in the source. The lane's test missed none. Those put together while the app runs, 24 places, were tried with made-up values.
+
+**What the build setting changes for today's browsers.** I compared both builds with look-behinds written the same way. The page's scripts and the styles are otherwise identical. The editor's background worker keeps 17 unused patterns, 1.3 kB. First load by content on this main: sign-in 0, student and teacher Home +114 bytes (the lane's +93 is from an older main). `index.html`: +108 bytes, +343 with the notice.
+
+**Beyond look-behind.** I also took away what else Safari gained after 15.4, some 40 built-ins, and walked the demo school, 59 steps at 1024 by 768. 51 pass. Seven fail in the same place on plain main in today's Chromium, so they are the walk's, and show nothing either way: assign to the end, preview as a student, the balance board, a student's work, inspect an answer, and both prints. The eighth is the walk's own script using something I had removed. All 29 tool steps pass.
+
+**Faults planted in the lane's tests:** 10; 9 red, one of them by never ending. Not seen: the stand-in ignoring the "sticky" setting. The app uses no such pattern today, and my own comparison covers it. Worth one line in the test. The notice's file and the 32 test files that name `index.html` or `vite.config`: 313 of 313.
+
+**Only a real old iPad can answer:** whether the app is quick enough there; layout, since Safari 15 lacks container queries and `color-mix`; the math keyboard by touch; Google sign-in; and full screen, which needs Safari 16.4 under the name the app uses. **By reading, a secure Test on such an iPad opens without full screen, as on an iPhone.** The owner should know that before saying older iPads are supported.
+
+**Questions for the owner**
+
+1. "Today people on an iPad older than iPadOS 16.4 can sign in and then only see an error. We can make the app open for iPadOS 15.4 and later. It adds about 220 bytes to the first page for everyone. A secure Test there would run without full screen. Do you want these iPads supported?"
+2. "What should MathMaster say to someone whose device is still too old?"
+
+**Not run:** the full platform suite, CI's 48 browser jobs, the emulator and rules suites, Safari, any real device.
+
 ### The shared rig's REACHED alarm, second cut, 2026-12-23, 21:30 UTC: TAKE
 
 Read: `alarm-NOT-IN-USE.patch`, sha256 `018e552042413dd0f2e5f02700d82204f57cde7bfe171e1148ce76a565df4524`, at `53bfe70de`. `block.mjs`, `ci-node/node` and `alarm.sh` are byte for byte the first cut with my change; only the proofs grew. So the attacks and the `teams-family-emails` pass in the entry below hold for it.

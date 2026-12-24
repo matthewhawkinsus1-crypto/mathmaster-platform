@@ -1,0 +1,14 @@
+diff --git a/index.html b/index.html
+index 32e6bf11d..fab814840 100644
+--- a/index.html
++++ b/index.html
+@@ -58,6 +58,9 @@
+         var runs;
+         try { runs = new RegExp('(?<!a)b').test('b') && !!Object.hasOwn; } catch (e) { runs = false; }
+         if (runs) return;
++        // The stand-in for look-behind was asked for and did not arrive: a weak connection, not an old device. A reload may bring it.
++        var asked = document.scripts || [];
++        for (var i = 0; i < asked.length; i += 1) if (asked[i].src.indexOf('/look-behind-for-old-safari.js') >= 0 && Object.hasOwn) return;
+         var root = document.getElementById('root');
+         root.id = 'device-too-old'; // main.jsx starts nothing without #root
+         root.innerHTML = '<main class="mm-boot" role="alert">[OWNER TO WRITE: this device is too old for MathMaster]</main>';
