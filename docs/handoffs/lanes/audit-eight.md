@@ -229,7 +229,7 @@ What I ran:
 
 ### The fix: the answer box no longer takes the cursor (`STEP-BOX-CURSOR`, no switch)
 
-**The third cut, the one to use (`c64f4df2e7c8`, on `df50a21a8`, tree `1b346cf3542d`; over #978 and `SECURE-ONE-SLIP-2`, tree `2957f3cbad0a`): TAKE, once the lane's full suite on this tree is clean.** Only the note differs from the second cut: it now says the rarer form remains in My Math Path and Corrections. Nothing is owed.
+**The third cut, the one to use (`c64f4df2e7c8`, on `df50a21a8`, tree `1b346cf3542d`; over #978 and `SECURE-ONE-SLIP-2`, tree `2957f3cbad0a`): TAKE.** The lane's full suite on this tree is clean: 22,895 pass, 0 fail, 2 skipped. Only the note differs from the second cut: it now says the rarer form remains in My Math Path and Corrections. Nothing is owed.
 
 **The second cut (`bef17f84669d`, on `df50a21a8`, tree `107992ff6911`; over #978 and `SECURE-ONE-SLIP-2`, tree `e51421661ff5`): TAKE, once the lane's full suite on this tree is clean.** The app's code is the same as in the first cut. The lane had found the red test by itself. The test now asks for the whole old rule and the new condition, and also holds what the condition means, so it is stricter than before: seven of seven faults of mine go red. 1,546 of 1,546 related tests, ledger 0, lint 0. The note's sentence about My Math Path (point 2 below) is still wrong; it can be put right in the follow-up patch and does not hold this one.
 
