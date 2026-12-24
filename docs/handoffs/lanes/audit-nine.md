@@ -42,6 +42,24 @@ With the graphing calculator patch (`85092c2c0569`, #969) in as well, the tree i
 
 **The earlier cut** (`855e701f4c4a`) on main `60a4f37aa616`, without #958, gives `25922faa61f2`. TAKE, if the order changes.
 
+## "On Track", fourth cut: TAKE, once #958 is on main
+
+| File | sha256 | Base | Tree with it |
+| --- | --- | --- | --- |
+| `ON-TRACK-NOTHING-DONE-4`, at `f1da188d` | `a3bdeba9f67f` | #958's pushed branch, `660aea7dd4ea` | `a4c2230e0ec1` |
+
+**What changed from the third cut,** and nothing else: in Weekly Path, a student who has done some of the week's sessions but not all reads "In progress". "On Track" is said once all are done. An overdue week still reads "Needs Follow-Up", and a label the student's profile gave for its own reason still stands.
+
+**Owed: nothing.** The comment in `WeeklyPathControls.jsx` that names `weeklyPathGoal.js` should name `weeklyProgressWords.js`. It is not worth a new cut.
+
+**Ran:** ledger, lint and build exit 0; first load within baseline; its 12 tests and its browser check pass. **Faults of mine:** three in the new rule, all caught by its tests.
+
+**Raised, not owed:** the browser check has no student whose week is partly done. With "In progress" taken out of the code it still passes. Only the unit tests hold it.
+
+**Beside the polish files:** the product code joins by itself. Three ledger records conflict besides the three named below (`TeacherWorkspace.jsx.json`, `StudentsRoster.jsx.json`, `WeeklyPathControls.jsx.json`), so whichever lands second needs a new cut.
+
+**Still running here:** the full platform suite on this tree. The lane reports 24,620 platform and tool tests, 0 failures.
+
 ## Polish file 20, "Teacher review" clear of Submit: TAKE, with the owner's yes
 
 | File | sha256 | Base tree | Tree with it |
@@ -184,7 +202,7 @@ Main now holds #901, #964, #925 and #926. Its tree is `74a92766b67d`, the one th
 
 **Ran:** the guides' test passes 14 of 14 on the base and on today's main; ledger exit 0; every file and line the proof tables name exists on today's main. Of seven faults of mine, five are caught: another address, the address twice, the address on the family page, a changed address, and the English sentence cut short. The two that are not are item 3.
 
-## "On Track", third cut: TAKE, once #958 is on main
+## "On Track", third cut: replaced by the fourth, above
 
 `claude/lane-last-three-switches` at `0b161e9f`, `slice-patches/on-track-nothing-done/ON-TRACK-NOTHING-DONE-3.patch`.
 
