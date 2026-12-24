@@ -28,6 +28,26 @@ Raised only; none of these holds a patch unless its row says so.
 | Classic Home, "Live classroom ready" | "Home is using the lightweight live roster so it does not keep every student's historical grade record in memory" | It describes how the page is built | Every teacher on Classic |
 | Lesson review, closed with Escape after Save | The keyboard is left on nothing and starts from the top of the page. Same before and after patch W | The place is lost | A teacher who works by keyboard |
 
+## Three more polish patches, on file 4 below: TAKE all three; each merge waits for the owner's yes
+
+Folder `slice-patches/after-928/next/` at `271488df6`, in order on tree `0007d11f4a0c`.
+
+| File | sha256 | Tree after it | What changes |
+| --- | --- | --- | --- |
+| `5-FOUNDATION-GAPS-NOT-SHOWN` | `c5558595ea48` | `08add433d3e1` | "Foundation gaps 0" leaves the student's Learning Profile and the Path Simulator |
+| `6-TIMELINE-WAITS-FOR-THE-DAY` | `aef79ba766b0` | `6fa88fadeaae` | The case review no longer lists a lesson as assigned before it opens |
+| `7-CASE-FACTS-SAY-WHAT-IS-OPEN` | `b81f02241e48` | `0b1d4d97b141` | "Of these, 6 are still open and 1 is not open yet" follows the count of assigned work |
+
+**File 5's claim is true.** I read every place that builds a student's profile or week, on the screens, in the simulator and on the server. None passes a number for foundation gaps, so the tile was always 0.
+
+**File 7's words are true.** A lesson counts as open until its final cutoff for that student, late days included. After that it is missing or closed, and is not counted as open.
+
+**Ran, on the last tree:** ledger exit 0 on each file; no workflow job lost; lint, build, first load and four plain checks exit 0; 564 related tests pass; all 40 case review journeys and file 5's browser check pass. **Faults of mine:** seven, all caught; one of them only by the browser check.
+
+**Raised, not owed:** when some work is completed, "completed 2. Of these, 2 are still open" can be read as two of the completed ones. "Of the 5 assigned, 2 are still open" could not. The owner may like to know while the other wording is with them.
+
+**Not run:** the full platform suite.
+
 ## The polish sets on top of #928, second cut: one line owed in file 1
 
 Folder `slice-patches/after-928/` at `453c9027c`, on tree `445bad634391` (main `df50a21a8c9c` with #928). These replace the first cut there and the older cuts in the next section.
@@ -49,7 +69,9 @@ Folder `slice-patches/after-928/` at `453c9027c`, on tree `445bad634391` (main `
 
 **Ran:** ledger exit 0 on each file; no workflow job lost. On the first cut's last tree, which has the same product code as file 3's: lint, build, first load and five plain checks exit 0; 574 changed tests pass; #928's accessibility check passes 24 of 24.
 
-**Still running here:** the full platform suite on the first cut's last tree, and the rest of the sets' changed teacher browser checks there. I ran no lint, build or full suite on file 4's tree.
+**The sets' changed teacher browser checks, on the first cut's last tree: all 71 run.** 67 pass. `assignmentChromeJourneys.mjs` needs a second page server and passes with one. The other three are the check owed above and the two already mended.
+
+**Still running here:** the full platform suite on the first cut's last tree. I ran no lint, build or full suite on file 4's tree alone.
 
 ## The polish sets, cut on main `df50a21a8c9c`: replaced by the cut above; file 1 here has a failing check
 
@@ -69,7 +91,7 @@ Folder `slice-patches/main-df50a21a8/` at `f54208782`. They go on in this order.
 
 **Ran, on each of the three trees:** ledger against the one before, lint, build, first load within baseline, colour check: all exit 0. No workflow job lost. All 563 tests in the test files the sets change pass on the last tree. File 3's own browser check passes.
 
-**A correction, mine.** I first wrote here that eight more browser checks passed. That was wrong: my script printed 0 whatever the check did. One of the eight, `publishedComesFirstJourneys.mjs` in file 1, fails on this cut. I found the same mistake in earlier work and ran the ledger again for polish batches ten, twelve and thirteen, #958 and the older merges: all exit 0. Some old browser runs for #925 and #926 had also failed unseen, from how I had set them up as far as I can tell. I am running those checks again on main with #928.
+**A correction, mine.** I first wrote here that eight more browser checks passed. That was wrong: my script printed 0 whatever the check did. One of the eight, `publishedComesFirstJourneys.mjs` in file 1, fails on this cut. I found the same mistake in earlier work and ran the ledger again for polish batches ten, twelve and thirteen, #958 and the older merges: all exit 0. Some old browser runs for #925 and #926 had also failed unseen, from how I had set them up as far as I can tell. I have now run those five checks again on main with #928, and all pass: support evidence 22, case review 35, the new view's parity journeys 96, the main teacher journeys, and the Test Cycle on 12 device and stage pairs.
 
 **Beside the other two patches waiting on this main.** With On Track, only three ledger records conflict. With #928, file 1 conflicts only in two ledger records; with files 2 and 3 on as well, product code conflicts too, in `LoginScreen.jsx`, `gradebookTabView.jsx`, `GradebookAssignmentBar.jsx` and `LessonPreflightModal.jsx`. Whichever lands second needs a new cut, and I read those joins.
 
