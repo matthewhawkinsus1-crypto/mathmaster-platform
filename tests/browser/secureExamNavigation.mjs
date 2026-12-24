@@ -765,6 +765,33 @@ const toolGoneJourney = async (context, device) => {
   await openTool(page, 'graphingCalculator');
   let state = await toolState(page);
   check(state.panels.includes('graphingCalculator') && state.inert === Boolean(device.mobile), label('the calculator is open on the graphing item'), JSON.stringify(state));
+  // An Escape the page receives, on the calculator's own toolbar button or inside it, neither leaves nor pauses the
+  // Test. On the button it closes a phone's sheet; a laptop's drawer, beside the question, stays.
+  // NOT SHOWN HERE: in full screen the browser keeps a student's Escape for itself. It leaves full screen, which the
+  // Test counts, and the page never gets the key. This walk has no full screen, and its keys go straight to the page.
+  const testState = () => page.evaluate(async () => {
+    const session = await window.__secureHarness.session();
+    return JSON.stringify({ screen: document.querySelector('[data-secure-exam-status]')?.getAttribute('data-secure-exam-status'), server: session.status, violations: session.violationCount || 0, notice: Boolean(document.querySelector('[data-secure-integrity-warning]')), dialogs: document.querySelectorAll('[role="alertdialog"]').length, at: document.querySelector('[data-secure-navigator-toggle]')?.textContent });
+  });
+  const running = await testState();
+  check(/"screen":"in_progress","server":"in_progress","violations":0,"notice":false,"dialogs":0/.test(running), label('(set-up) the Test is running'), running);
+  const calculatorButton = page.locator('[data-secure-exam-header] [data-graphing-calculator-launcher]');
+  await calculatorButton.focus();
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(300);
+  state = await toolState(page);
+  check(state.panels.includes('graphingCalculator') === !device.mobile, label('Escape on the calculator\'s button closes a phone\'s sheet, and leaves a laptop\'s drawer'), JSON.stringify(state));
+  check(await testState() === running, label('Escape on the calculator\'s button: the Test runs on'), await testState());
+  if (device.mobile) await openTool(page, 'graphingCalculator');
+  await page.locator('[data-exam-tool-panel="graphingCalculator"] input').first().focus();
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(300);
+  state = await toolState(page);
+  check(!state.panels.length && await calculatorButton.evaluate((button) => button === document.activeElement), label('Escape inside the calculator closes it, focus back on its button'), JSON.stringify(state));
+  check(await testState() === running, label('Escape inside the calculator: the Test runs on'), await testState());
+  await page.keyboard.press('Escape');
+  check(await testState() === running, label('a second Escape: the Test runs on'), await testState());
+  await openTool(page, 'graphingCalculator');
   if (!device.mobile) {
     await next(page);
     await at(page, 2);
