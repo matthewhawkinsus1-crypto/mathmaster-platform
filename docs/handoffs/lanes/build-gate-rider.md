@@ -38,7 +38,7 @@ The check it saw go red once is on this lane's record as a known weak point: a r
 > - The join then needs cutting again.
 > gateRider.mjs with gateRiderApp.mjs on the whole stack here: 329 checks, 0 failed.
 
-**Runs, as of 02:23 UTC, 24 December.** On `498674247c56`, tree `8809f3e8b876…`: `build:firebase` and the 31 emulator suites exit 0, the 18 plain checks exit 0, rules 481 of 481; the rest are running. Of the last 38 browser jobs on `5083a3cd6`, 32 pass and one is red: `theme-certification/forced-colours/desktop`, **a known local red**. Its self-test `forcedColorsSelfTest.mjs` has one case of 46, `math-fixed-colour`, that finds nothing in this container's browser, as the row in `KNOWN-LOCAL-RESULTS.md` says of plain main; its real certification passes, 194 readings of 97 scenes. The other three forced-colours jobs are expected to be red by the same row, and each log will be read.
+**Runs, as of 02:27 UTC, 24 December.** On `498674247c56`, tree `8809f3e8b876…`: `build:firebase` exit 0; 31 emulator suites 362 of 362; rules 481 of 481; the other six emulator suites 858 of 858; the 18 plain checks exit 0. The tools and platform suites are running (02:27 UTC). Of the last 38 browser jobs on `5083a3cd6`, 32 pass and one is red: `theme-certification/forced-colours/desktop`, **a known local red**. Its self-test `forcedColorsSelfTest.mjs` has one case of 46, `math-fixed-colour`, that finds nothing in this container's browser, as the row in `KNOWN-LOCAL-RESULTS.md` says of plain main; its real certification passes, 194 readings of 97 scenes. The other three forced-colours jobs are expected to be red by the same row, and each log will be read.
 
 **Audit one read the whole stack right on main `498674247c56` (24 December, 02:00 UTC).** In full:
 
