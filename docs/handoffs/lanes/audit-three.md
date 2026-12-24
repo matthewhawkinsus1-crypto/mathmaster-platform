@@ -2,6 +2,10 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## 24 December 2026, 02:44 UTC: row 471, second form for main `60a4f37aa616`: CONFIRMED
+
+**Covers:** `reset-pin-looks-off` `4b275051ff92` (was `049fb35d4272`), `claude/lane-polish-top-twenty`. Tree `b6afc9eecdbf`, the lane's; ledger 0. Only the ledger record moved, beside #966's, with its line number. Code, test and note are the same. Its test passes, and is red on main's screen. It still waits for the owner's yes. This closes the "no longer applies" in the entry below.
+
 ## 24 December 2026, 02:44 UTC: main `60a4f37aa616` (#966, #965): row 364 CONFIRMED; what still applies
 
 **Row 364, `teacher-form-after-failed-sign-in-over-966` `7e5fa3c950f3` (was `314d15b9a377`), `claude/lane-review-teacher-first-hour`: CONFIRMED.** Only one ledger record differs; no line of code or test. Alone on this main: tree `16cc12206f4a`, ledger 0, 2 tests pass, and one goes red with the patch's line taken out.
