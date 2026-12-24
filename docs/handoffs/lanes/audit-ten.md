@@ -112,6 +112,7 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | GRADER-FUNCTION-NAME-FORMS | **TAKE**; full run clean |
 | GRADER-READER-KNOWS-FUNCTIONS and its TESTS | Replaced by the next row. **My TAKE was wrong:** I did not try a function's name in capitals |
 | GRADER-LOG-AFTER-A-LETTER `a7d309a4fd0a…` with GRADER-READER-KNOWS-FUNCTIONS-THREE `8148db23a22a…` (row 40), on main `498674247` | **TAKE**, final, the two together. The lane's full run is clean: 22,581 tests, 0 fail, 2 skipped. Replaces the second cut, `f6670ba30c2e…`, which I refused. It takes marks away on purpose |
+| GRADER-POWER-BASE-IS-ONE-NUMBER `3b0aaf0e4ec6…` (row 573), on row 40's pair | **TAKE**, final; the lane's full run is clean. Owner's yes. Watch the first load beside BLANK-SUBMIT |
 | GRADES-6-8-1-first-batch, recut `73b72c77764e…` | **TAKE**; full run clean |
 | GRADES-6-8-2-data-displays, server half, recut `8583b5fcb494…` | **TAKE**; full run clean |
 | GRADES-6-8-3-place-a-point, server half, recut `7798778fda40…` | **TAKE**; full run clean |
@@ -212,6 +213,19 @@ Raised only; none of these holds a patch unless its row says so.
 - **Planted faults:** 12. 8 red. 4 green: two are harmless or change nothing, one lets a power be written twice (`\sin^2(x)^3`), and one lets the stand-in letter clash with a letter already in the answer. The patch is right on both; no test holds it.
 - Raised, still refused as today: `\ln\frac32` for ln(3/2), `\sin 30^\circ` for sin(30°), the point `(\sin x,\cos x)`, and `x\ln x` for ln(x)x.
 - Raised, already so on main: `\ln3x` is marked right for ln(3)x, and `\ln(2)3` for ln(23).
+
+## GRADER-POWER-BASE-IS-ONE-NUMBER (row 573, sha256 `3b0aaf0e4ec6…`, on row 40's third cut, tree `51005fd43e47`): TAKE
+
+- **It does what it says.** `(.5)^t`, `(1/2)^t` and `(50/100)^t` are right for `(0.5)^t`, alone and after 80. The assignment grader and My Math Path agree.
+- **"It can only add a yes" holds.** 45,000 near misses of mine, the same digits put together in other ways: no mark lost. 7,520 right answers gained in a plain box.
+- **62 more were gained that are different or that I could not read. None is this patch's doing:** spelled alike, all 62 are right without it. They are main's two known habits, `52x` for `5(2)x` and `3-x` for `3(-x)`. The bracket patch is for the second.
+- **Slips a student makes stay wrong:** `80.5^t`, `40^t` and `80(.05)^t` for `80(0.5)^t`; `31/2^t` for `3(1/2)^t`; `-.5^n` for `(-0.5)^n`; `(.33)^t` for `(1/3)^t`.
+- **The lane's question:** `(2/4)^t` for `(1/2)^t` and `(4/2)^t` for `2^t` being right follows what main does for `(2/4)x`. Only a plain box takes them; the boxes that ask for a form still refuse. I agree with it.
+- **Hostile input:** ten kinds, up to 20,000 characters, none slow. The rewrite settles after one pass on 400,000 random texts, so it cannot call itself for ever.
+- **Eight faults:** seven red. Green: the second comparison forgetting the box's own settings, such as an exact number. The code passes them rightly; a test should hold it. Raised, not owed.
+- **Gates:** 2,481 of 2,481 nearby tests, lint 0. With row 40 on main `df50a21a8`: no conflict, tree `feb12d3f2c76`, ledger 0, build 0.
+- **First load:** a student's Home is 690.5 KB on that main and 691.8 with rows 40 and 573. BLANK-SUBMIT adds about 1.6, which makes about 693.4. **The limit is 693.0, so all of them together would fail the check.** Something has to come off first.
+- **Not run by me:** the full suite (the lane's: 22,585 tests, 0 fail, 2 skipped), the emulator.
 
 ## Row 40, third cut: GRADER-LOG-AFTER-A-LETTER (`a7d309a4fd0a…`) with GRADER-READER-KNOWS-FUNCTIONS-THREE (`8148db23a22a…`): TAKE, together
 
