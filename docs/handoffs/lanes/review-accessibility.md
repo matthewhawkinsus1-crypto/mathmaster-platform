@@ -2004,6 +2004,20 @@ Asked for by the lanes lead, 12:28 UTC. **HELD; its checks pass (13:11 UTC); aud
 - **Also:** 1,303 related platform tests, lint and the colour audit pass. First load by content 0, 0, 0 bytes. `teacher-new-view` and `browser-accessibility-new-teacher-view` pass. These ran on tree `401f45469eed`; since then only the browser check file changed. The whole platform suite and the server run were not done.
 - **Two files of the double press fix change with it:** its platform test gets a stand-in for the page, and its browser check finds the buttons by their first words, as their names are longer now.
 
+**Main moved to `8397800f19fe` (#988, 168 files; its CI was not finished when this was written, 13:16 UTC).** Every patch was tried with the ledger command, the ledger-order test and its own tests. All apply with the same sha256 **but one, which stays held and is not cut again now:** the second patch of row 510, `TEST-QUESTION-TAKES-NO-EARLY-PRESS-AFTER-QUESTION`, which the owner did not approve. No other patch changes a file that #988 changed.
+
+| Patch | Tree on `8397800f19fe` |
+|---|---|
+| **The four** / **LATE-ANSWERS-DOUBLE-PRESS** / both | `1c468d17e4ab` / `6805ea1b1cf9` / `446921d8bef4` |
+| LATE-ANSWERS-KEYBOARD-AND-NAMES, on the double press fix | `d4f798d59989` |
+| 469 / N78 / 377, each alone; 469 and 521 with the join | `32247a607205` / `429526bbbc1e` / `0cb44df08527`; `fbf187bb2ceb` |
+| TEKS-COURSE-CHOSEN-SAID / TEKS-PATHWAY-KEEPS-PLACE | `45a30f84021b` / `fcb37a2081af` |
+| TEKS joins: all three / course and place / course and words / place and words | `7fa2f27cc288` / `43c4d3f89792` / `7274842f276c` / `18a426615e14` |
+| DISCIPLINE-PRESS-SAID, then HELD-KEY, or then UNDO with its join; all three | `a26c141d6ff1`, `4171b85e3507`, `4377d71e8c71`; `cf43e322ff6c` |
+| REWARD-SUGGESTION, after N78 | `dd5e2f537103` |
+| LIVE-ATTENDANCE / ATTENDANCE-HISTORY, each alone | `bea8d7525ef9` / `040bbcb09252` |
+| The draft of 226 | applies |
+
 # Comparison, all parts
 
 ## Against the conformance report draft
