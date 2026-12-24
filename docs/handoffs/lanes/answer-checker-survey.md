@@ -101,6 +101,24 @@ Where they are: Algebra I bank 103, Algebra II bank 209, the district DOL 2 test
 
 ## Latest, newest first (UTC from the clock)
 
+- **2026-12-24 15:08 UTC: the cheap check on the firm base, and a correction: typed words HAS the owner's yes.** Base: commit `0ebb7031917e`, tree `62ee00308b54` (main `0949942742b6` with polish set A).
+  - **Correction.** This page and the README have said since 23 December that typed words waits for the owner. It does not. It is row 335 in polish group 8, which he accepted on 23 December at about 05:25 UTC ("Yes to polish 1-5 and 7-9"). The row named this exact file, `6c08c163a3b5`, and said that it narrows his 18 December decision. I read the decisions page for my patches' names and not the polish page it points to.
+  - **Typed words is already in the firm base,** file for file: 12 of its 12 files. No cut is needed. Its record reasons there still say "Waits for the owner"; they claim less than the page.
+  - **Its CI file is not in the base,** so no CI job there runs `tests/browser/numberBoxWords.mjs`. `NUMBER-BOX-KEEPS-TYPED-WORDS-CI.patch`, `f3568bda…`, applies alone with the same sha256. It is the integrator's to take.
+  - Same sha256, ledger 0, `switchLedger.test.mjs` 14 of 14 and own platform tests green on each; none shares a file with the base's changes:
+
+    | Set | Tree on `0ebb7031917e` |
+    | --- | --- |
+    | secure Test pair (ready) | `13ea4b6112ad` |
+    | similar-problem | `f881bfc40954` |
+    | labels | `bbc2130df9d2` |
+    | labels, Live Challenge | `febbf0b0915d` |
+    | similar-problem, regression (do not take) | `1290aec9ef16` |
+    | the typed-words CI file | `f918ed56e161` |
+    | all but regression, together | `a6ce38dea39e` |
+
+  - None of the others is in the base. For similar-problem, labels, Live Challenge and regression I searched the decisions page and the polish pages by name, row and hash, and found no yes. They wait for the owner. The lane is at rest again.
+
 - **2026-12-24 14:48 UTC: this lane is at rest, by the owner's direction of 24 December and the priority list.** Nothing is running, nothing is being built, and nothing new is claimed. Every patch is built, tested and audited; each waits for a yes or a merge. No new cut before the firm base (main after polish set A, tree `62ee00308b54`), unless the lead asks for a patch by name.
   - **Which screens:** none of my patches is for a screen only the old view has. All work on parts both views use: the answer boxes, the question banks, the server's marking and draw.
 
