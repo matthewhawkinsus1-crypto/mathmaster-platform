@@ -15,7 +15,11 @@ Trees and full hashes: `ROWS.txt`. Last trees: thirteen `72397f44fd90`; with the
 
 Order and landing forms: `../restack-c9734b4b/README.md`. The setting once students have work: `../restack-0d0883f2/README.md`. Existing checks the cuts edit: `../restack-2e9ff54b/EDITED-CHECKS.md`.
 
-## What runs on this main (the lead's rule, 00:55 UTC: only what had not started, once)
+## Newer main `60a4f37aa616` (#966, #965; 24 December, checked 02:39 UTC): the same files
+
+All thirteen, the alternative records and both letter files apply as they are, ledger exit 0 at each step and for the whole. No file of ours was changed there. Trees: thirteen `413c16435e7e`, with the alternative records `c15a0288808b`; letter pair on main `96105ad4b634`, `fd8f0ee429db`, on the thirteen `990458b48ac0`, `181ebd8038d2`. **The runs below had not started, so they run on this main,** with our page check and the two-view check again.
+
+## What runs (the lead's rule, 00:55 UTC: only what had not started, once)
 
 Near tests, CI's tool-test job, first load, our own check, all 38 emulator suites and the platform suite, for the thirteen and for the letter pair. Browser jobs:
 
