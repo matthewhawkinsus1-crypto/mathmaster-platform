@@ -1,5 +1,20 @@
 # A fix for group 1, group 1 on top of #926, and patch W
 
+## 0. The finished merge of #928, for main `498674247`
+
+`FINISHED-MERGE-928-ON-MAIN-498674247.patch`, sha256 `855e701f4c4ae83722448da6071d0da23c0e1d998fa4e6e17588b6948e4b2a39`. Put it on main `498674247c569b94e9da6727ccc016f237c7aba6`: tree `c2a032c0dfef819ff634ea3f24c92eea8ed932d6`. **Good for that main only.** It holds group 1, its fix (1), and the two test changes (2a, 2a-2). It does not hold 2b, which waits for the owner. The fix's 14 and 114 bytes also wait for the owner.
+
+To make the merge commit on #928's branch: parents `14ba2d47c` and `498674247`, with that tree.
+
+**Against the join that audits read (2):** the product code adds and removes the same lines, but for `preflightSteps.js`, joined as the table below says. The title line has its fourth argument; without it F15b failed here. Every ledger row of main is kept as it was; eight of ours have new keys.
+
+| Check | Result |
+| --- | --- |
+| Ledger | exit 0 |
+| `accessibilityFixes.mjs` | 23 of 24, then F15b passed once the title line was put right; the whole set runs again |
+| `preflightSteps` and `setupReviewStandingBlockers` | 25 pass, 0 fail |
+| The commands of CI's "Tool tests, audits, builds and lint" job, five teacher journeys, the full platform suite | running |
+
 ## 1. `A11Y-GROUP-1-FIX.patch`: #928 must not merge without it
 
 sha256 `caef2a3e43ea14531819d9f66e616927967c2f616eb9fbc11221b423e45e172d`, 22,404 bytes, on #928's head `14ba2d47c`; tree `fa9939dbbca865b9d988cbea9434b558aaca9645`. **It changes what the owner approved, so it needs the owner's own yes.**
