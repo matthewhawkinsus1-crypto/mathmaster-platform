@@ -52,8 +52,41 @@ The Action Center patch shares no file with the 26. It needs landing file 04 and
 - **First load of `b7037f41988d`:** against the 26 alone, 0 bytes, no file changed. Against main `5083a3cd6aac`: sign-in 0, student home and teacher home 502 bytes less each, which is the 26.
 - **69 of the 82 browser jobs open a file that differs,** because one of the four is the question screen itself. My search follows imports, so it can miss a page opened another way.
 - **27 of them have a check that names what differs:** the verdict or card of a closed question, the last-try line, the bottom bar's height, or the Bell Schedule. **These 27 were chosen to run on `b7037f41988d`; they will run on the tree that lands:** `contrast-and-targets`, `keyboard-and-names`, the student large-text jobs (3), the teacher ones (3), focus not obscured, `student-runtime-2`, `pass3-student-screens` 1 and 2, `pass3-secure-screens`, `submit-and-finish`, `student`, `student-teaching`, `pass3-student-journeys`, `teacher-drafts`, `work-view-opener-cover` and Work View stage 4 (8).
-- **The rest are not to be run again.** What stands for them is my run on `494627bb618f` and `191d9e97daca`, and the student screens lane's on the 26 alone, as far as it has sent them. `b7037f41988d` lies between those two for the question screen.
+- **The rest are not to be run again.** They are listed below with the tree each stands on.
 - **To run first:** the 38 emulator commands, the full suite, the plain checks, the chip check and the bell schedule check. I had written 39 to the lead; it is 38, I had left out one install step when I subtracted.
+
+**The 43 jobs that open a file that differs and are not run again, and the tree each stands on.** The integrator can ask for any of them.
+
+| Jobs | This lane passed it on | The student screens lane passed it on, with the 26 alone |
+| --- | --- | --- |
+| `browser-accessibility-ratchet`, `browser-accessibility-contrast-dark`, `browser-teacher-a11y-sweep/1`, `browser-teacher-a11y-sweep/2`, `browser-teacher-a11y-sweep/3`, `browser-accessibility-math-tools-lab`, `browser-accessibility-math-tools-lab-contrast`, `browser-accessibility-math-tools-lab-contrast-dark`, `browser-accessibility-new-teacher-view`, `teacher`, `teacher-case-review`, `district-id`, `honors-ccmr`, `app-urls` | not run here | `31a7c19c3bce` |
+| `browser-keyboard-sweep/chromebook-1`, `browser-keyboard-sweep/chromebook-2`, `browser-keyboard-sweep/chromebook-3`, `browser-keyboard-sweep/phone-1`, `browser-keyboard-sweep/phone-2`, `browser-keyboard-sweep/phone-3`, `question-family-cases`, `radical-step-algebra/solves`, `radical-step-algebra/versions`, `radical-step-algebra/misses`, `radical-workshop`, `response-formats`, `student-replays`, `every-question-renders`, `student-representations`, `work-view-matrix` | `191d9e97daca` | `cc74c092faba` |
+| `live-challenge-option-b` | `191d9e97daca` | `2e756e409ab7` |
+| `secured-tool-browser-contract` | `74b60151db11` | `cc74c092faba` |
+| `student-runtime`, `student-runtime-3`, `student-runtime-4` | `191d9e97daca` | no result written yet |
+| `radical-server-grading`, `restored-draft-focus`, `student-grade-journeys` | `494627bb618f` | `31a7c19c3bce` |
+| `browser-readability`, `forced-colours/desktop`, `forced-colours/phone`, `forced-colours-lab/desktop`, `forced-colours-lab/phone` | not run here | no result written yet |
+
+**The 12 that open none of those files,** by my search:
+
+| Jobs | This lane passed it on | The student screens lane passed it on, with the 26 alone |
+| --- | --- | --- |
+| `certify/capabilities` | `191d9e97daca` | `cc74c092faba` |
+| `pass3-test-cycle-rich-tools`, `pass3-graph-feature-rush`, `pass3-systems-rush-screens`, `pass3-graph-the-line` | not run here | `2e756e409ab7` |
+| `pass3-test-cycle-lifecycle`, `pass3-live-challenge-shell` | `191d9e97daca` | `2e756e409ab7` |
+| `accommodation-review` | not run here | `cc74c092faba` |
+| `question-editor`, `private-controls` | not run here | `31a7c19c3bce` |
+| `teams-family-emails` | not run here | red on that lane's machine, a known local fault |
+| `step-algebra-operand` | `494627bb618f` | `31a7c19c3bce` |
+
+The trees: `191d9e97daca` and `494627bb618f` are the 26, A, B, the bar patch and L, on main `7ce89961f5ce` and `5083a3cd6aac`; `74b60151db11` is the same on `716113f5d045`. The student lane's are the 26 alone: `cc74c092faba` on `7ce89961f5ce`, `31a7c19c3bce` on `5083a3cd6aac`, `2e756e409ab7` on `6cfea1a5890e`; read on its page at `6459d8a77`. **Every one of these has all 26 on it, so none is the tree that will land.**
+
+**What differs in `QuestionEngine.jsx` between `494627bb618f` and the nine with A, B and the Bell Schedule: two things.**
+
+1. **L goes out,** and its lines go back to main's.
+2. **The student lane's `FOCUS-ON-ONE-BOX` (row 297) goes out.** It hid "Focus on: w." under a question with one box; the line comes back, as on main.
+
+The bar patch is not in that file: it is in `MobileViewportContainer.jsx`. Beside it, that lane's sixteen other patches that are not approved go out of their own files. One of them, `PHONE-TASK-FRACTION`, changes how the task is drawn on a phone, above the verdict that B holds in sight, so B's check on a phone runs again on the tree that lands.
 
 **The rest of row 446,** the tables on Students, Weekly Path, TEKS & Mastery and Secure Exams, and the question table in the review before assigning: **this lane takes them.** Each comes back held, with pictures, for its own yes. Other lanes have patches in most of those files (the table further down), so I cut each one after those have landed.
 
