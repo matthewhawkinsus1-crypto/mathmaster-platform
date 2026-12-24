@@ -61,7 +61,7 @@ Apply these in this order on `main` `5e709c6d2`. The trees from PR-2 on are the 
 | `PR-8-NUMBERS-AND-BOXES.patch` | 12-NUMBERS and 13-EMPTY-BOXES | `71db33a77` | `84964d12a` | `9e3157ab3827439ff37d7935d64ca324dbed21ed01e51441e891f3cf3aed2496` |
 | `PR-9-FRACTION-FACTORS.patch` | a growth or decay factor as a fraction or to two decimal places; on PR-8 | `cf14d4f10` | `c59e4fd1a` | `46be2769f9d4725e20f987e3575194549e113bdd5aa9a1b04436d0c75fe02de2` |
 | `PR-10-VERSION-OFF-MARK.patch` | the mark that turns off one version; on PR-9 | `b7a39c298` | `11f3248e1` | `2870a369ce2dd8fa7e7bc390441327366df8551e2cabdb05bf685a6c2a00924f` |
-| `PR-11-ALGEBRA-2-BASES.patch` | 12 versions, off; on PR-10 | `7d3733e66` | `ea225a55a` | `d14cbd4166f9f1084f452411cbe9e92063930ae9414aa3f314514a15205b7773` |
+| `PR-11-ALGEBRA-2-BASES.patch` | **ON HOLD: needs a new writer.** 12 versions, off; on PR-10 | `7d3733e66` | `ea225a55a` | `d14cbd4166f9f1084f452411cbe9e92063930ae9414aa3f314514a15205b7773` |
 | `PR-12-ALGEBRA-1-PARTS.patch` | **ON HOLD: needs a new writer.** 13 versions, off; on PR-11 | `854310f21` | `649fde7bb` | `f0ab879039674e11540a38884e396fd1afabf89fbd9a1d750bf81fa1c360b2e1` |
 | `PR-13-ALGEBRA-1-OWN-QUESTIONS.patch` | **ON HOLD: needs a new writer.** 3 versions, off; on PR-12 | `835fba32f` | `6c41eaedb` | `65c3c6f567c428a6706bf6a26a4a719ab327e943822bf3d670016453f46620ca` |
 

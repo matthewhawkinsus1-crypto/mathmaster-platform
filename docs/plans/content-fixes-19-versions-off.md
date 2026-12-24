@@ -10,13 +10,15 @@ The owner approved these in Q362 (the first 25) and Q359 (the last three). Each 
 | `PR-12-ALGEBRA-1-PARTS` | 13, in eleven families | the ten parts with no question and the three partly covered |
 | `PR-13-ALGEBRA-1-OWN-QUESTIONS` | 3, in three families | A.3C(x), A.3E(iv) and A.11B(i), which rested on lessons alone |
 
-**PR-12 and PR-13 are on hold. Do not merge them.** An earlier copy of this page said that no lesson file was used. That left out something important. The session that wrote the three questions did not open a lesson while writing them, but it had opened lessons and test reviews earlier, to fix faults in them. One was a lesson on moving linear graphs, the topic of A.3E(iv).
+**PR-11, PR-12 and PR-13 are on hold. Do not merge them.** An earlier copy of this page said that no lesson file was used. That left out something important. The session that wrote the three questions did not open a lesson while writing them, but it had opened lessons and test reviews earlier, to fix faults in them. One was a lesson on moving linear graphs, the topic of A.3E(iv).
 
 The [writing rule](https://github.com/matthewhawkinsus1-crypto/mathmaster-platform/blob/claude/lane-legal-research/docs/commercial/legal-research/25-writing-our-own-lessons.md) says that a writer who has seen another lesson on the topic should hand the writing to someone who has not. So these three, and the ten other parts with no practice question of our own, need a writer who has not seen those files.
 
 The lead ruled on 24 December 2026 that the rule also reaches PR-12, topic by topic: a question stands only if its writer can be sure of having opened no lesson, review or packet on that part. A search of the session's record found some contact with such files, or with output that named the topic, for all ten standards in PR-12. So the writer cannot be sure of any, and **all 13 go to the new writer too**.
 
-**Who writes and who builds:** a new writer, given only the state's words, the practice bank, the writing standard and a list of answer types, writes all 26 questions. This lane builds and tests them without changing the stories or the wording. The sections below describe the questions being replaced.
+The lead then ruled the same for PR-11. The record shows contact on A2.2A. It shows none on A2.5A, but a word search cannot prove that, so **all 12 go to a new writer as well**.
+
+**Who writes and who builds:** two new writers, one for Algebra I (26 questions) and one for Algebra II (12). Each is given only the state's words, the practice bank, the writing standard and a list of answer types. This lane checks which files each writer opened, then builds and tests the questions without changing the stories or the wording. The sections below describe the questions being replaced.
 
 ## The thirteen in PR-12
 
