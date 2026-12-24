@@ -1,5 +1,5 @@
 diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
-index 37d9f9b017bf3af0caf0aca433fb2b453ee65488..f29697c58a72e93a98e9101af8fff7d8f0bccff8 100644
+index 68b37079fe549b8c39cb1670a8f0eee64483009b..5e714ec4bfddaea86d49e8d82ee87693eca458ab 100644
 --- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
 +++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
 @@ -151,6 +151,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
@@ -43,22 +43,33 @@ index 0000000000000000000000000000000000000000..64d20e6d4545cc2e6d7835d123890302
 +{"key":"63ec50314a8b04ad","at":"+1,35 (added)","box":"b","what":"TEST-BLANK-IS-UNANSWERED (docs/plans/switch-ledger/notes/blank-submit.md): behind TEST_BLANK_ANSWER_SWITCHES.useToolRule, off as shipped; the switch itself, new file"}
 +]
 diff --git a/docs/plans/switch-ledger/functions/testCycleFunctions.js.json b/docs/plans/switch-ledger/functions/testCycleFunctions.js.json
-index 62cee677228675b0a73adddacd3a8dc70e4ec650..f220abf4135fa4120926da37edbab53104bde230 100644
+index d165de745c67cd93bb316759e28cb6feac9caca5..a1235b6da9e9be29925edaa6120ea9cd198aff83 100644
 --- a/docs/plans/switch-ledger/functions/testCycleFunctions.js.json
 +++ b/docs/plans/switch-ledger/functions/testCycleFunctions.js.json
-@@ -1,3 +1,6 @@
- [
--{"key":"c8d3b331c2e62d73","at":"+2999,2","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: Corrections refuses a blank"}
+@@ -2,15 +2,18 @@
+ {"key":"00d341117e962be1","at":"+3212,2","box":"a","what":"The owner's hold of 23 December 2026 (and Q274): a Test whose questions are the published ones cannot be given or started until they have new numbers"},
+ {"key":"07d1c9052a056a38","at":"+5027,2","box":"a","what":"The owner's hold of 23 December 2026: a Test whose questions are the published ones cannot be given until they have new numbers"},
+ {"key":"13ce68ed8bd4484a","at":"+5128,3","box":"a","what":"The owner's hold of 23 December 2026: a Test whose questions are the published ones cannot be given until they have new numbers"},
 +{"key":"2d86e50f82b45e58","at":"+977","box":"b","what":"TEST-BLANK-IS-UNANSWERED (docs/plans/switch-ledger/notes/blank-submit.md): behind TEST_BLANK_ANSWER_SWITCHES.useToolRule, off as shipped; a draft save and a recorded answer also ask savedWorkIsAnswer, true at once while the switch is off"},
+ {"key":"2e094056964c0396","at":"+1774,5","box":"d","what":"A Test's records say whose it is; the class a student was in is named once, as the record is made"},
+ {"key":"4dc05c0e85697811","at":"+2629,12","box":"a","what":"The owner's hold of 23 December 2026 (and Q274): a Test whose questions are the published ones cannot be given or started until they have new numbers"},
+ {"key":"4e6ebd9e12ce0d2a","at":"+1713","box":"d","what":"Whose Test it is goes by the records that name a class, and by the server's log of class changes"},
+ {"key":"52e7ee5c3b12d1b7","at":"+1944,8","box":"a","what":"The owner's hold of 23 December 2026 (and Q274): a Test whose questions are the published ones cannot be given or started until they have new numbers"},
+ {"key":"6ae0c39779319022","at":"+5195","box":"a","what":"The owner's hold of 23 December 2026: a Test whose questions are the published ones cannot be given until they have new numbers"},
 +{"key":"78b8c205b2754ab0","at":"+858,2","box":"b","what":"TEST-BLANK-IS-UNANSWERED (docs/plans/switch-ledger/notes/blank-submit.md): behind TEST_BLANK_ANSWER_SWITCHES.useToolRule, off as shipped; a draft save and a recorded answer also ask savedWorkIsAnswer, true at once while the switch is off"},
-+{"key":"c8d3b331c2e62d73","at":"+2999,2","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: Corrections refuses a blank"},
-+{"key":"d988e765978c99dd","at":"+878","box":"b","what":"TEST-BLANK-IS-UNANSWERED (docs/plans/switch-ledger/notes/blank-submit.md): behind TEST_BLANK_ANSWER_SWITCHES.useToolRule, off as shipped; a draft save and a recorded answer also ask savedWorkIsAnswer, true at once while the switch is off"}
- ]
+ {"key":"b3c3a639ac132f07","at":"+3304,2","box":"a","what":"The owner's hold of 23 December 2026 (and Q274): a Test whose questions are the published ones cannot be given or started until they have new numbers"},
+ {"key":"c8d3b331c2e62d73","at":"+2999,2","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: Corrections refuses a blank"},
+ {"key":"cd503f10c67c96a4","at":"+5119","box":"a","what":"The owner's hold of 23 December 2026: a Test whose questions are the published ones cannot be given until they have new numbers"},
+ {"key":"d0336a706fef6106","at":"+1706","box":"d","what":"A Test's records say whose it is; the class a student was in is named once, as the record is made"},
++{"key":"d988e765978c99dd","at":"+878","box":"b","what":"TEST-BLANK-IS-UNANSWERED (docs/plans/switch-ledger/notes/blank-submit.md): behind TEST_BLANK_ANSWER_SWITCHES.useToolRule, off as shipped; a draft save and a recorded answer also ask savedWorkIsAnswer, true at once while the switch is off"},
+ {"key":"e6b24dabec1095ec","at":"+47,2","box":"a","what":"The owner's hold of 23 December 2026 (and Q274): a Test whose questions are the published ones cannot be given or started until they have new numbers"},
+ {"key":"ed3b5b73146b7ea4","at":"+4940","box":"a","what":"The owner's hold of 23 December 2026: a Test whose questions are the published ones cannot be given until they have new numbers"},
+ {"key":"f175e240f75ca993","at":"+2208","box":"a","what":"The owner's hold of 23 December 2026 (and Q274): a Test whose questions are the published ones cannot be given or started until they have new numbers"},
 diff --git a/docs/plans/switch-ledger/notes/blank-submit.md b/docs/plans/switch-ledger/notes/blank-submit.md
-index c4fb59c11be1adf30763f00ffdb1085f839ef78e..d3c5179f19c0379e9af0ace132e84365915eb284 100644
+index a18a1fea6bfeb670dd3784368aa4a9b378d256c8..e81b85c19254bf37bf375d63c589e377b803234e 100644
 --- a/docs/plans/switch-ledger/notes/blank-submit.md
 +++ b/docs/plans/switch-ledger/notes/blank-submit.md
-@@ -16,3 +16,9 @@ Box (a), with the rest of BLANK-SUBMIT. A page opened before this change can sti
+@@ -12,3 +12,9 @@ Box (a), with the rest of BLANK-SUBMIT. A page opened before this change can sti
  The server drops it, and the page used to say "This change was not accepted because the assignment is no
  longer available", which is false. Once the new page is loaded, a queued blank is answered with "Nothing
  was entered, so no try was used. Enter an answer first." Other refusals keep their words.
@@ -168,10 +179,10 @@ index 0000000000000000000000000000000000000000..a7edc29aecbb78aee329fbcfd66da64d
 +
 +module.exports = { TEST_BLANK_ANSWER_SWITCHES, standInTestBlankAnswerSwitchesForTest, testsUseToolBlankRule };
 diff --git a/functions/testCycleFunctions.js b/functions/testCycleFunctions.js
-index efea16cb064a03e6f261c50afa60ccecfacc3342..491e4d518367e7c0810013a32c2be953c6a33255 100644
+index 7ece831f2bf99403cf2831dd5cc54da38b2267c1..1a0d4cc260a28d6fb18babcb659e38d939821fd6 100644
 --- a/functions/testCycleFunctions.js
 +++ b/functions/testCycleFunctions.js
-@@ -860,7 +860,8 @@ exports.saveSecureExamDraft = onCall(withCallerDistrict("saveSecureExamDraft", a
+@@ -862,7 +862,8 @@ exports.saveSecureExamDraft = onCall(withCallerDistrict("saveSecureExamDraft", a
        includeWorkspaceDrafts: true,
      })
      : null;
@@ -181,7 +192,7 @@ index efea16cb064a03e6f261c50afa60ccecfacc3342..491e4d518367e7c0810013a32c2be953
    // Which page sent this save and how new it is (secureExamItems.staleDraftWrite).
    const stamp = draft ? secureExamItems.draftStampOf(request.data) : null;
    const db = getFirestore();
-@@ -880,6 +881,7 @@ exports.saveSecureExamDraft = onCall(withCallerDistrict("saveSecureExamDraft", a
+@@ -882,6 +883,7 @@ exports.saveSecureExamDraft = onCall(withCallerDistrict("saveSecureExamDraft", a
      if (draft && secureExamItems.staleDraftWrite(itemData?.draftResponse, stamp)) {
        return { next: upgrade.session, stale: true, answeredChanged: false };
      }
@@ -189,7 +200,7 @@ index efea16cb064a03e6f261c50afa60ccecfacc3342..491e4d518367e7c0810013a32c2be953
      const now = Date.now();
      const nextEntry = {
        ...entry,
-@@ -980,6 +982,7 @@ exports.submitSecureExamResponse = onCall(withCallerDistrict("submitSecureExamRe
+@@ -982,6 +984,7 @@ exports.submitSecureExamResponse = onCall(withCallerDistrict("submitSecureExamRe
      const safeResponsePayload = (await sanitizeSecureExamDraft(request.data?.responsePayload, safeSupport)).responsePayload;
      const responseRecord = await secureExamItems.buildResponseRecord(itemData.item, {
        session: upgrade.session, responsePayload: safeResponsePayload, supportUsage: safeSupport, now,

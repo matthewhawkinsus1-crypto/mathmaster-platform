@@ -8,14 +8,12 @@ could not get to that button or hear why it was closed. Now Tab reaches it, a pr
 
 | | |
 | --- | --- |
-| Base | BLANK-SUBMIT-SPENDS-NO-TRY (`84ab53bb079777d3d66ee2ca831f41bf690cadaa`) |
-| Head | `ac472ce5addfd53223be205e5a41f882810b2483` |
-| Tree after it | `cdbef033ce7898b60c168a69fb89c73e8a33418a` |
-| sha256 | `6547ac985199055b3d9dae692923bf2a0792b95d2304df60e91fa6940cb5536f` |
-| Switch ledger | 0, measured from main `32a5b9bb4` |
+| Base | main `60a4f37aa616` with BLANK-SUBMIT-SPENDS-NO-TRY (tree `6c4353a9bfcdad64009a764558f4be068e8bf880`) |
+| Tree after it | `91a8e9257d452f6262c11fcf2cea59b4f192cf6f` |
+| sha256 | `bc7efb8922eaa738de849b1c144e900040b3b9e579ab6adf38a410aff421b96d` |
+| Switch ledger | clean, measured from main |
 
-BLANK-ATTEMPTS-COUNT and TEST-BLANK-IS-UNANSWERED apply before it or after it; all three give tree
-`7389b805d301e2df768d9abc172da566fabbbaae` either way.
+Cut again on 24 December 2026. BLANK-ATTEMPTS-COUNT, then TEST-BLANK-IS-UNANSWERED, follow it.
 
 - **One place:** `SubmitButton` in `src/tools/shared/ToolRuntimeContext.jsx`.
 - **The tools:** Constraint Function Builder, Data Modeling Lab, Expression Meaning, Graphing, Linear Table
@@ -23,13 +21,13 @@ BLANK-ATTEMPTS-COUNT and TEST-BLANK-IS-UNANSWERED apply before it or after it; a
   Response Formats, Systems Workspace, Transformations Lab.
 - The words on these buttons are no longer faded with the button.
 
-## First load (bytes as written / as downloaded, fixed build stamp)
+## First load (bytes downloaded, fixed build stamp)
 
-| | Recut | This patch |
+| | Blank patch | With this patch |
 | --- | --- | --- |
-| Sign in | 431,517 / 137,141 | 431,517 / 137,138 |
-| Student home | 2,177,138 / 710,653 | 2,177,138 / 710,656 |
-| Teacher home | 2,523,730 / 824,538 | 2,523,730 / 824,561 |
+| Sign in | 137,023 | 137,024 |
+| Student home | 708,224 | 708,192 |
+| Teacher home | 822,791 | 822,759 |
 
 ## Checks
 
@@ -37,9 +35,9 @@ BLANK-ATTEMPTS-COUNT and TEST-BLANK-IS-UNANSWERED apply before it or after it; a
   1366x768 in today's view. Tab reaches Submit, the line is spoken once, and nothing is recorded.
 - A generated test opens every tool's question scenes with nothing entered: no Submit is `disabled`, and each has
   the shared closing. A second list holds the thirteen that still wait for complete work.
-- Full platform suite: 22,136 tests, 22,134 pass, 2 skipped, 0 failed, on this exact head.
-- `tests/tools`: 2,032 of 2,032. Lint 0. The build passes.
-- With the change undone in that one place, the generated test fails, and so does the browser check (run on
+- Full platform suite: 22,574 tests, 22,572 pass, 2 skipped, 0 failed, on this tree.
+- `tests/tools`: 2,031 of 2,031. Lint 0. The build passes.
+- On the older cut, not repeated on this one: with the change undone in that one place, the generated test fails, and so does the browser check (run on
   Response Formats).
 - Two existing source checks looked for the literal tag `<button` and now accept the shared button too:
   `transformationsLabSharedGrading.test.mjs` and `workViewToolCheck.test.mjs`. The first full run found the

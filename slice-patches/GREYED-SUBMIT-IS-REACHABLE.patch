@@ -23,15 +23,15 @@ index 0000000000000000000000000000000000000000..9c983a828329c93154dccb4bc162bc1a
 +{"key":"4ee4e88cf4ef8091","at":"+228","box":"a","what":"GREYED-SUBMIT-IS-REACHABLE, on BLANK-SUBMIT-SPENDS-NO-TRY (docs/plans/switch-ledger/notes/greyed-submit-is-reachable.md): with nothing entered Submit is closed, can be reached by Tab and says why"}
 +]
 diff --git a/docs/plans/switch-ledger/src/tools/dataModeling/DataModelingLab.jsx.json b/docs/plans/switch-ledger/src/tools/dataModeling/DataModelingLab.jsx.json
-index a6a14acaa294c0f15af9c2a81b468844b0c115dd..7bdd91db65cfdfe602584c7b129d205ad6fe5b7e 100644
---- a/docs/plans/switch-ledger/src/tools/dataModeling/DataModelingLab.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..73a62d17fee661724e551c4f6c1789dda9625e46
+--- /dev/null
 +++ b/docs/plans/switch-ledger/src/tools/dataModeling/DataModelingLab.jsx.json
-@@ -1,3 +1,5 @@
- [
+@@ -0,0 +1,4 @@
++[
 +{"key":"3543839cc88f2838","at":"+36","box":"a","what":"GREYED-SUBMIT-IS-REACHABLE, on BLANK-SUBMIT-SPENDS-NO-TRY (docs/plans/switch-ledger/notes/greyed-submit-is-reachable.md): with nothing entered Submit is closed, can be reached by Tab and says why"},
-+{"key":"8cd3914199d09a89","at":"+764","box":"a","what":"GREYED-SUBMIT-IS-REACHABLE, on BLANK-SUBMIT-SPENDS-NO-TRY (docs/plans/switch-ledger/notes/greyed-submit-is-reachable.md): with nothing entered Submit is closed, can be reached by Tab and says why"},
- {"key":"b117b8312c5cae38","at":"+781","box":"a","what":"TOOL-FEEDBACK-SAYS-WHAT-IS-TRUE, for the owner's yes: a message calls a part right only when the grader marked it right (toolFeedbackSaysWhatIsTrue.test.mjs)"}
- ]
++{"key":"8cd3914199d09a89","at":"+764","box":"a","what":"GREYED-SUBMIT-IS-REACHABLE, on BLANK-SUBMIT-SPENDS-NO-TRY (docs/plans/switch-ledger/notes/greyed-submit-is-reachable.md): with nothing entered Submit is closed, can be reached by Tab and says why"}
++]
 diff --git a/docs/plans/switch-ledger/src/tools/expressionMeaning/ExpressionMeaning.jsx.json b/docs/plans/switch-ledger/src/tools/expressionMeaning/ExpressionMeaning.jsx.json
 new file mode 100644
 index 0000000000000000000000000000000000000000..d695d71d3d82b6d0338f2282d6f8a016335150b3
@@ -156,23 +156,20 @@ index 0ab94b7cb32c0f101f543fd2b1d74fc3a4b944ac..db08068190f015bf4e21513f32125fe3
 +{"key":"16a37f749e5593cb","at":"+1,11 (added)","box":"a","what":"GREYED-SUBMIT-IS-REACHABLE, on BLANK-SUBMIT-SPENDS-NO-TRY (docs/plans/switch-ledger/notes/greyed-submit-is-reachable.md): with nothing entered Submit is closed, can be reached by Tab and says why"}
  ]
 diff --git a/docs/plans/switch-ledger/src/tools/systemsWorkspace/SystemsWorkspace.jsx.json b/docs/plans/switch-ledger/src/tools/systemsWorkspace/SystemsWorkspace.jsx.json
-index 8d4015dd515c305d2c7c9d757d6c792b3908b441..2a0f28b94b089aa05554ae709b37d9d9b61824c2 100644
---- a/docs/plans/switch-ledger/src/tools/systemsWorkspace/SystemsWorkspace.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..5921225d781ecf6a6db041a1331b2ed3620bd49f
+--- /dev/null
 +++ b/docs/plans/switch-ledger/src/tools/systemsWorkspace/SystemsWorkspace.jsx.json
-@@ -1,5 +1,12 @@
- [
- {"key":"13dd7c5cd56bc9af","at":"+69","box":"a","what":"TOOL-FEEDBACK-SAYS-WHAT-IS-TRUE, for the owner's yes: a message calls a part right only when the grader marked it right (toolFeedbackSaysWhatIsTrue.test.mjs)"},
- {"key":"30bd11a13fe7fae8","at":"+732","box":"a","what":"TOOL-FEEDBACK-SAYS-WHAT-IS-TRUE, for the owner's yes: a message calls a part right only when the grader marked it right (toolFeedbackSaysWhatIsTrue.test.mjs)"},
--{"key":"3f68a0dfeb4f2b3b","at":"+370","box":"a","what":"TOOL-FEEDBACK-SAYS-WHAT-IS-TRUE, for the owner's yes: a message calls a part right only when the grader marked it right (toolFeedbackSaysWhatIsTrue.test.mjs)"}
+@@ -0,0 +1,9 @@
++[
 +{"key":"3f0b5dadbcc5bf27","at":"+752","box":"a","what":"GREYED-SUBMIT-IS-REACHABLE, on BLANK-SUBMIT-SPENDS-NO-TRY (docs/plans/switch-ledger/notes/greyed-submit-is-reachable.md): with nothing entered Submit is closed, can be reached by Tab and says why"},
-+{"key":"3f68a0dfeb4f2b3b","at":"+370","box":"a","what":"TOOL-FEEDBACK-SAYS-WHAT-IS-TRUE, for the owner's yes: a message calls a part right only when the grader marked it right (toolFeedbackSaysWhatIsTrue.test.mjs)"},
 +{"key":"4f3a331512c1412a","at":"+9","box":"a","what":"GREYED-SUBMIT-IS-REACHABLE, on BLANK-SUBMIT-SPENDS-NO-TRY (docs/plans/switch-ledger/notes/greyed-submit-is-reachable.md): with nothing entered Submit is closed, can be reached by Tab and says why"},
 +{"key":"57823e95af92b0fc","at":"+166","box":"a","what":"GREYED-SUBMIT-IS-REACHABLE, on BLANK-SUBMIT-SPENDS-NO-TRY (docs/plans/switch-ledger/notes/greyed-submit-is-reachable.md): with nothing entered Submit is closed, can be reached by Tab and says why"},
 +{"key":"57e3e70b1a5888a1","at":"+491","box":"a","what":"GREYED-SUBMIT-IS-REACHABLE, on BLANK-SUBMIT-SPENDS-NO-TRY (docs/plans/switch-ledger/notes/greyed-submit-is-reachable.md): with nothing entered Submit is closed, can be reached by Tab and says why"},
 +{"key":"bbf7f6819a19f6e8","at":"+682","box":"a","what":"GREYED-SUBMIT-IS-REACHABLE, on BLANK-SUBMIT-SPENDS-NO-TRY (docs/plans/switch-ledger/notes/greyed-submit-is-reachable.md): with nothing entered Submit is closed, can be reached by Tab and says why"},
 +{"key":"c0dac8e032a89d8a","at":"+901","box":"a","what":"GREYED-SUBMIT-IS-REACHABLE, on BLANK-SUBMIT-SPENDS-NO-TRY (docs/plans/switch-ledger/notes/greyed-submit-is-reachable.md): with nothing entered Submit is closed, can be reached by Tab and says why"},
 +{"key":"d5b091b3908cac0e","at":"+907,2","box":"a","what":"GREYED-SUBMIT-IS-REACHABLE, on BLANK-SUBMIT-SPENDS-NO-TRY (docs/plans/switch-ledger/notes/greyed-submit-is-reachable.md): with nothing entered Submit is closed, can be reached by Tab and says why"}
- ]
++]
 diff --git a/docs/plans/switch-ledger/src/tools/transformations/TransformationsLab.jsx.json b/docs/plans/switch-ledger/src/tools/transformations/TransformationsLab.jsx.json
 new file mode 100644
 index 0000000000000000000000000000000000000000..5e52840efb89dc30d04250622eea389ffaf7478e
@@ -216,7 +213,7 @@ index fe8e834950363d9d394e9ca2162a787b78ad6d3c..c50edf6ccb96d860d1011d365c6083fd
              <div style={{ marginTop: 8, fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-text-muted)', textAlign: 'center' }}>
                Make at least one mathematical choice or parameter change before submitting.
 diff --git a/src/tools/dataModeling/DataModelingLab.jsx b/src/tools/dataModeling/DataModelingLab.jsx
-index 84342b6fa72b1033475c478e34bc53692ee6b963..60ef65a92f2446dafd423d1d1cb11807dffa14d7 100644
+index 95b33d5bac6a0592a9c134d021da19704486ff8f..9c84317701ab1edee07fe24ce1e7cfded853ab23 100644
 --- a/src/tools/dataModeling/DataModelingLab.jsx
 +++ b/src/tools/dataModeling/DataModelingLab.jsx
 @@ -33,7 +33,7 @@ import {
@@ -539,7 +536,7 @@ index 19a611737b06d6777ebcbdb45f05795d64811d44..cc5fd8ce1e335c93433af7c4192537dd
    cursor: not-allowed !important;
  }
 diff --git a/src/tools/systemsWorkspace/SystemsWorkspace.jsx b/src/tools/systemsWorkspace/SystemsWorkspace.jsx
-index 3012a81b1a928acde78d022d6ec25878c2616e32..93515ebd133de887b2d58168824850801a3591af 100644
+index 665408d75623eeb00faa351bb1d6cd8f0d381ebd..7ba749982a2668213d99ce1a8e9fdc9d4da6beec 100644
 --- a/src/tools/systemsWorkspace/SystemsWorkspace.jsx
 +++ b/src/tools/systemsWorkspace/SystemsWorkspace.jsx
 @@ -6,7 +6,7 @@ import useMathUndoHistory, { questionUndoResetKey } from '../../platform/workVie
@@ -551,7 +548,7 @@ index 3012a81b1a928acde78d022d6ec25878c2616e32..93515ebd133de887b2d5816882485080
  import {
    SYSTEMS_WORKSPACE_DEFAULTS,
    feasibleRegionPolygon,
-@@ -163,7 +163,7 @@ function LinearMode({ questionData, onAction }) {
+@@ -162,7 +162,7 @@ function LinearMode({ questionData, onAction }) {
      <Panel title="Classify and solve">
        <Field label="How many solutions does this system have?"><select value={classification} onChange={(e)=>setClassification(e.target.value)} style={inputStyle}><option value={UNANSWERED}>Choose…</option><option value="one">Exactly one solution</option><option value="none">No solution</option><option value="infinite">Infinitely many solutions</option></select></Field>
        {classification === 'one' ? <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:10,marginTop:12}}><Field label="x"><input type="number" inputMode="decimal" value={x} onChange={(e)=>setX(e.target.value)} style={inputStyle}/></Field><Field label="y"><input type="number" inputMode="decimal" value={y} onChange={(e)=>setY(e.target.value)} style={inputStyle}/></Field></div> : null}
@@ -560,7 +557,7 @@ index 3012a81b1a928acde78d022d6ec25878c2616e32..93515ebd133de887b2d5816882485080
        {!ready ? <p style={{margin:'8px 0 0',color:'var(--mm-text-muted)',fontSize:'calc(13 * var(--mm-px))'}}>{classified ? 'Type x and y for the point where the lines cross.' : 'Choose how many solutions the system has first.'}</p> : null}
        {feedback ? <div style={{marginTop:14}}><ResultPill ok={feedback.isCorrect} message={message()}>{feedback.isCorrect ? 'Correct' : 'Not yet'}</ResultPill></div> : null}
        <HintPanel
-@@ -488,7 +488,7 @@ function ClassicInequalityMode({ questionData, onAction }) {
+@@ -486,7 +486,7 @@ function ClassicInequalityMode({ questionData, onAction }) {
        ) : null}
  
        <div className="mm-ineq-actions">
@@ -569,7 +566,7 @@ index 3012a81b1a928acde78d022d6ec25878c2616e32..93515ebd133de887b2d5816882485080
        </div>
        {!choicesMade ? <p className="mm-ineq-note">{[
          constructionChoicesMade ? null : 'Choose a boundary style and a side to shade for every inequality.',
-@@ -679,7 +679,7 @@ function LinearConstructMode({ questionData, onAction }) {
+@@ -677,7 +677,7 @@ function LinearConstructMode({ questionData, onAction }) {
        <Field label="How many solutions does this system have?"><select value={classification} onChange={(e)=>setClassification(e.target.value)} style={inputStyle}><option value={UNANSWERED}>Choose…</option><option value="one">Exactly one solution</option><option value="none">No solution</option><option value="infinite">Infinitely many solutions</option></select></Field>
        {classification === 'one' ? <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:10}}><Field label={names.x}><input type="number" inputMode="decimal" value={x} onChange={(e)=>setX(e.target.value)} style={inputStyle}/></Field><Field label={names.y}><input type="number" inputMode="decimal" value={y} onChange={(e)=>setY(e.target.value)} style={inputStyle}/></Field></div> : null}
        <div className="mm-ineq-actions">
@@ -578,7 +575,7 @@ index 3012a81b1a928acde78d022d6ec25878c2616e32..93515ebd133de887b2d5816882485080
        </div>
        {!ready ? <p className="mm-ineq-note">{[
          pointsTyped ? null : 'Plot two points on each line.',
-@@ -749,7 +749,7 @@ function LinearQuadraticMode({ questionData, onAction }) {
+@@ -746,7 +746,7 @@ function LinearQuadraticMode({ questionData, onAction }) {
        <Field label="How many real intersections are there?"><select value={count} onChange={(e)=>setCount(e.target.value)} style={inputStyle}><option value="">Choose…</option><option value="0">0</option><option value="1">1</option><option value="2">2</option></select></Field>
        {Number(count) >= 1 ? <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:10,marginTop:12}}><Field label="x₁"><input type="number" inputMode="decimal" step="0.1" value={values.x1} onChange={update('x1')} style={inputStyle}/></Field><Field label="y₁"><input type="number" inputMode="decimal" step="0.1" value={values.y1} onChange={update('y1')} style={inputStyle}/></Field></div> : null}
        {Number(count) >= 2 ? <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:10,marginTop:10}}><Field label="x₂"><input type="number" inputMode="decimal" step="0.1" value={values.x2} onChange={update('x2')} style={inputStyle}/></Field><Field label="y₂"><input type="number" inputMode="decimal" step="0.1" value={values.y2} onChange={update('y2')} style={inputStyle}/></Field></div> : null}
@@ -587,7 +584,7 @@ index 3012a81b1a928acde78d022d6ec25878c2616e32..93515ebd133de887b2d5816882485080
        {feedback ? <div style={{marginTop:14}}><ResultPill ok={feedback.isCorrect} message={message()}>{feedback.isCorrect ? 'Correct' : 'Not yet'}</ResultPill></div> : null}
        <HintPanel
          hints={[
-@@ -898,14 +898,14 @@ function MatrixMode({ questionData, onAction }) {
+@@ -895,14 +895,14 @@ function MatrixMode({ questionData, onAction }) {
          <Field label="y"><input type="number" inputMode="decimal" value={y} onChange={(e)=>setY(e.target.value)} style={inputStyle}/></Field>
          {isMatrix3?<Field label="z"><input type="number" inputMode="decimal" value={z} onChange={(e)=>setZ(e.target.value)} style={inputStyle}/></Field>:null}
        </div>:null}
@@ -706,7 +703,7 @@ index bf2e95c9a30c29323bda02a9ca38687fd5788ec0..e6990e73839691db48d0ff4376791a75
    for (let job = jobs.shift(); job; job = jobs.shift()) await run(...job).catch((error) => check(`${job.join(' / ')}: ran`, false, String(error.message).slice(0, 400)));
  };
 diff --git a/tests/platform/blankSubmitSpendsNoTry.test.mjs b/tests/platform/blankSubmitSpendsNoTry.test.mjs
-index 44cb395e949f7187dd7a37aa911601977fe3b449..9a66738786b0983f45c998a1702d8c30710c2d1a 100644
+index 41522223344948bffb34c29790ff94e1b55c8ce6..60a630e33888cf16e412700b6555896eeba17680 100644
 --- a/tests/platform/blankSubmitSpendsNoTry.test.mjs
 +++ b/tests/platform/blankSubmitSpendsNoTry.test.mjs
 @@ -143,6 +143,43 @@ test('GENERATED: work recorded from real edits is never called blank while it ho
@@ -754,10 +751,10 @@ index 44cb395e949f7187dd7a37aa911601977fe3b449..9a66738786b0983f45c998a1702d8c30
   * One answer at a time: each top-level key of a real answer, set alone on the
   * untouched screen's work. The GRADER says whether that key held an answer (a
 diff --git a/tests/platform/helpers/toolDraftRender.mjs b/tests/platform/helpers/toolDraftRender.mjs
-index b3ab0626865bf198cab0ee3266edb8c95a6e3c13..f6a4fc3ed22b7ee5c702f0d87bb786556c9a417b 100644
+index e5e4b21a72b6664b63cfd328ab457b9a8ac54d92..3b749e0104826f1713fad91f4ae19259712e6626 100644
 --- a/tests/platform/helpers/toolDraftRender.mjs
 +++ b/tests/platform/helpers/toolDraftRender.mjs
-@@ -144,10 +144,11 @@ export async function openToolDraftRenderer({ cacheName = 'tool-drafts' } = {})
+@@ -143,10 +143,11 @@ export async function openToolDraftRenderer({ cacheName = 'tool-drafts' } = {})
     * Open `question` on `record` (written to storage, as a reload reads it) or
     * on `raw` (handed to the cache as it is). `scopes` writes the records of
     * nested draft scopes beside it ({ scope: record }, as a 3×3 keeps its
@@ -771,7 +768,7 @@ index b3ab0626865bf198cab0ee3266edb8c95a6e3c13..f6a4fc3ed22b7ee5c702f0d87bb78655
      opened += 1;
      const draftKey = `tool-draft-test-${opened}`;
      const key = `${draftKey}:work:tool`;
-@@ -158,7 +159,7 @@ export async function openToolDraftRenderer({ cacheName = 'tool-drafts' } = {})
+@@ -157,7 +158,7 @@ export async function openToolDraftRenderer({ cacheName = 'tool-drafts' } = {})
      const definition = toolRegistry.getToolDefinition(question.toolId || question.type);
      if (!definition) throw new Error(`toolDraftRender: ${question.id} opens ${question.toolId || question.type}, which is in no registry of its server`);
      const Tool = definition.component;

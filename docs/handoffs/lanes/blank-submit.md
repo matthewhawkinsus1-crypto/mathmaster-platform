@@ -5,9 +5,18 @@ owner's own yes before it merges: Submit is closed until something is entered
 (BLANK-SUBMIT-SPENDS-NO-TRY), and five tools say different words after a miss
 (TOOL-FEEDBACK-SAYS-WHAT-IS-TRUE). Neither has one yet.**
 
-**24 December 2026: BLANK-SUBMIT-SPENDS-NO-TRY is cut again on main `498674247c56`, by itself.** The owner said it
-goes first (Q375); its merge is a later question. Tree `90f3fd4f1096`, sha256 `425eed29f0d1`. The patch, its
-checks and what changed are in `slice-patches/BLANK-SUBMIT-SPENDS-NO-TRY.md`. It waits for its audit.
+**24 December 2026: the four patches are cut again on main `60a4f37aa616`.** The owner said the first goes first
+(Q375); each merge is a later question.
+
+| Order | Patch | Tree after | sha256 | State |
+| --- | --- | --- | --- | --- |
+| 1 | BLANK-SUBMIT-SPENDS-NO-TRY | `6c4353a9bfcd` | `425eed29f0d1` | Checked. Audit ten: TAKE |
+| 2 | GREYED-SUBMIT-IS-REACHABLE | `91a8e9257d45` | `bc7efb8922ea` | Checked. Waits for its audit |
+| 3 | BLANK-ATTEMPTS-COUNT | `9e5388510408` | `de39ce90b93d` | Its emulator test passes. Full run under way |
+| 4 | TEST-BLANK-IS-UNANSWERED | `1e4f0c8d9b0e` | `d4714147f839` | Its emulator test passes. Full run under way |
+
+First load, downloaded, patch 1 over main: student home +1,655 bytes, teacher home +1,651, sign in +4.
+TOOL-FEEDBACK-SAYS-WHAT-IS-TRUE is not part of this stack.
 
 | | Before | After |
 | --- | --- | --- |

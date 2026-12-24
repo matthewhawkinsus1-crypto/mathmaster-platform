@@ -398,7 +398,7 @@ index 76f1af6c5b5db27872994929981480e95c3d81f5..e666a9bf1d1ebbd4f1231b7f46d40938
  const PINNED = [...BEFORE, ...ADDED_SINCE];
  
 diff --git a/tests/platform/operatorToolDefaults.test.mjs b/tests/platform/operatorToolDefaults.test.mjs
-index 8c3cb08ff3200872bfb67f85101ca7aa7c094cbc..9d867823868516e3d0385eaf794e596ddbe9e537 100644
+index 89f79a4bfa08d6039683442f01e1a1aac496e2d1..3f80dcdac90b87ba0c2ac0070c6528343f82e0f1 100644
 --- a/tests/platform/operatorToolDefaults.test.mjs
 +++ b/tests/platform/operatorToolDefaults.test.mjs
 @@ -40,6 +40,7 @@ export const OPERATOR_TOOLS = Object.freeze({

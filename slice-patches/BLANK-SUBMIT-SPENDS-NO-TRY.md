@@ -6,13 +6,13 @@ before it merges.**
 
 | | |
 | --- | --- |
-| Base | main `498674247c56`, tree `74a92766b67d` |
-| Tree after it | `90f3fd4f10966f3aa4b1d45e191e7c3c8dceef2c` |
+| Base | main `60a4f37aa616` |
+| Tree after it | `6c4353a9bfcdad64009a764558f4be068e8bf880` |
 | sha256 | `425eed29f0d16b19d6ae81f336ff06312d8824e06bfefdb601fcfa74b17a1e6a` |
 | Files | 164 |
 
 It replaces every earlier cut. Cut again on 24 December 2026 for the owner's Q375 ("goes first"). Its merge is
-a later question to the owner.
+a later question to the owner. The patch file is byte for byte the one first cut on `498674247c56`.
 
 ## What changed in this cut
 
@@ -22,20 +22,29 @@ a later question to the owner.
 - The one-line fixture that was `TEST-REGRADE-BLANK-FIXTURE.patch` is inside it.
 - No app or server line was written by hand for this cut: only two CI lists and the ledger's records conflicted.
 
-`BLANK-ATTEMPTS-COUNT`, `TEST-BLANK-IS-UNANSWERED` and `GREYED-SUBMIT-IS-REACHABLE` follow the older cut and need
-cutting again before use.
+`GREYED-SUBMIT-IS-REACHABLE`, `BLANK-ATTEMPTS-COUNT` and `TEST-BLANK-IS-UNANSWERED` are cut again on top, in that order.
 
 ## Checks on this cut
 
-- Full platform suite: 22,565 tests, 22,563 pass, 2 skipped, 0 failed. `tests/tools`: 2,031 of 2,031.
+- Full platform suite: 22,573 tests, 22,571 pass, 2 skipped, 0 failed. `tests/tools`: 2,031 of 2,031.
 - Lint 0, the build passes, the switch ledger is clean.
-- Emulator: 139 of 139 for the submission files, 113 of 113 for the callable boundaries. For Path, Live
-  Challenge, Corrections and secure Tests, 172 tests in one shared database: 169 pass. The other three are in the
-  Path choice report. They fail the same way on main when run beside other files, and pass alone here (5 of 5).
-- Browser: all 75 drivers of the student gate and its neighbours, `blankSubmit.mjs` among them, two secure Test
-  drivers, and 16 journey and check files where a student presses Submit. Nine of them first failed on this
-  machine's set-up (a font folder, a wrong server or port) and pass with the right one.
-- Not measured again: the size of the first load.
+- Emulator, no failure: 139 of 139 for the submission files, 113 of 113 for the callable boundaries, 152 of 152
+  for Path, Live Challenge, Corrections and secure Tests, and 5 of 5 for the Path choice report, run by its own
+  script.
+- Browser: 74 drivers of the student gate and its neighbours, `blankSubmit.mjs` among them, two secure Test drivers,
+  and 16 journey and check files where a student presses Submit. All pass. One driver ran out of time while the
+  machine was shared and passes by itself. `secureAccessParity` passed on the base before and was not run again.
+- Audit ten: TAKE, nothing owed.
+
+## First load (bytes as written / as downloaded, fixed build stamp)
+
+| | Main | This patch | Change, downloaded |
+| --- | --- | --- | --- |
+| Sign in | 431,838 / 137,019 | 431,838 / 137,023 | +4 |
+| Student home | 2,169,887 / 706,569 | 2,173,268 / 708,224 | +1,655 |
+| Teacher home | 2,518,584 / 821,140 | 2,521,965 / 822,791 | +1,651 |
+
+The budget check passes with no baseline raised.
 
 ## What is new since `0002`
 
@@ -83,3 +92,9 @@ not heard. The words show and no try can be spent. The question frame lane found
 Audit eight: `useBlankSubmitRef` removes `aria-disabled` when the work stops being blank, even if the tool set it
 itself in the same step. No tool does today. Shapes on the Plane will: Submit is then faded and does nothing, but a
 screen reader is not told. The clean-up should put back what the tool asked for.
+
+## When #958 lands
+
+It meets this patch in `App.jsx`, `durableActionOutbox.js`, `saveStatusModel.js` and `submitAndFinish.test.mjs`. Keep
+both sides. In the save line, waiting work is told first: `held` wins over `blank` when one tally has both. The
+join goes back to audit ten.
