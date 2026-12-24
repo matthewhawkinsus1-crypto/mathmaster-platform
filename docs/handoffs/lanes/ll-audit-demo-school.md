@@ -8,6 +8,26 @@ Branch `claude/lane-ll-audit-demo-school`, from `main` `e9327740c`. Newest verdi
 
 ## Verdicts
 
+### 24 December 2026, 00:28 UTC: `DEMO-PEOPLE` cut again, and which browser jobs run again. Read this one
+
+**`DEMO-PEOPLE` `390c7b9e71342ef63e4151aa0f4b630869703ff9d8b32c61f4591d45a2ed6308`: TAKE.** Compared line by line with the old cut: my two changes and a test, nothing else.
+
+On the preview `770b4fa5a3aa`, rebuilt here and the same as the lane's:
+
+| After | Tree |
+| --- | --- |
+| the twenty | `a6f45dbcc82ede14bf1c82844c5f53cc7d707b94` |
+| `DEMO-PEOPLE`, new cut | `e5ded2538c337f82c3acc74f2cf85b03576de025` |
+| `DEMO-SCRATCHPADS` `2c5eeaf9c1cd` (stays TAKE) | `0a453713b53a3ae6ae27c4d8ff083871850e0401` |
+| the video school's pin `ccf99c2510e5` | `10bbf0b3f92a776758a753e41c8a28d04ae1cc55` |
+
+On the last tree the demo school's tests are 91 of 91, the pin with the newest `main` among them. Made on 9 and 16 December, 3 and 24 February, 10 March and 19 May: nobody absent is at the rewards. The screens were not opened again: only one sentence on them changed.
+
+**The demo lane's 31 browser jobs, main `5083a3cd6aac`:** I followed every driver's imports and pages with a script of my own (`reach.py`) from `93711aa2e37c` to `a6f45dbcc82e`, and agree with the lane.
+- 18 reach no changed file. They stand.
+- 9 reach only one line of `functions/shared/classModel.mjs`, which acts when `sharesPeriod` is set; only `teacherScreenClasses.js` sets it, and none of the nine loads that. They stand.
+- 4 run again by the lane: `student-runtime` and `pass3-student-screens-2`, which open the whole app, and `student-runtime-4` and `pass3-secure-screens`. By my reading the last two reach only that same line; running them does no harm.
+
 ### 24 December 2026, 00:05 UTC: the DESIGN of a Test Cycle in the demo school (slice 7; nothing is built)
 
 **Build it, with these changes.** The way is right: the server's own file unchanged, twelve made-up questions in one demo file, the preview only, nothing under `src/`, `functions/`, rules or `scripts/`.
@@ -31,7 +51,7 @@ Branch `claude/lane-ll-audit-demo-school`, from `main` `e9327740c`. Newest verdi
 | `DEMO-SCRATCHPADS` | `2c5eeaf9c1cd20e07d3c4abcba9da8c9dea87af9e2a8c74789ea3934d68969f2` | **TAKE** |
 
 **Changes to `DEMO-PEOPLE`**, both in `ll-audit-demo-school/CHANGE-9-REWARD-DAY.patch` (sha256 `554fc0f1f60897a95a247a42b17aa2abd63994972b1eb860827d55f14527098f`, laid on both patches), for the demo lane to check and cut:
-1. **A student marked absent is handed a reward that day.** With the school opened on 9 December, Quinn Adler is absent on 4 December and was handed the pens at 10:30 that morning; the same on 19 May (14 May). `build.mjs` counts work and points as being there, but not a reward asked for or handed out. By the roll's own draw it can happen on 5 of the 23 school Wednesdays from December to May: 9 December and 19 May, which I made and saw, and 3 and 24 February and 10 March, which I did not make. The preview's day, 16 December, is not one. Change: those two steps count too. New test on 9 December: red without the line, green with it.
+1. **A student marked absent is handed a reward that day.** With the school opened on 9 December, Quinn Adler is absent on 4 December and was handed the pens at 10:30 that morning; the same on 19 May (14 May). `build.mjs` counts work and points as being there, but not a reward asked for or handed out. It happened on 3 of the 23 school Wednesdays from December to May: 9 December, 10 March and 19 May, all made and seen. (This line first said 5: the roll's draw alone allows 3 and 24 February too, and those schools are clean.) The preview's day, 16 December, is not one. Change: those two steps count too. New test on 9 December: red without the line, green with it.
 2. **"The family wrote back and asked for a check-in this week."** The email is of 9 December and its follow-up is due on 17 December, the week after; both stand in one entry of Families, Contact. Change: "asked for a check-in after the next lesson."
 
 **Read:** every changed line of both. Only `tests/` changes; nothing under `src/`, `functions/`, rules, workflows or `scripts/`. The video school and the ordinary test school run none of it: the new calls ask for `window.__demoSchool` first, and the plans are used only for the states school. No condition, family member's name or way to reach one. No real name.
