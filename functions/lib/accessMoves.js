@@ -17,7 +17,7 @@
  * A failed pass is tried again, later each time, and is never given up.
  *
  * Collection (server-only; no rule opens it):
- *   accessMoves/{studentId}  { studentId, moveId, requestedAtMs, nextAtMs, attempts }
+ *   accessMoves/{studentId}  { studentId, moveId, requestedAtMs, nextAtMs, attempts, keepRecommendation? }
  */
 const crypto = require("node:crypto");
 const { districtStampFor } = require("./districtStamp");
@@ -34,11 +34,21 @@ const loadAccess = async () => {
   return accessModule;
 };
 
+/**
+ * One student's job. `keepRecommendation`: the student's teacher has not just
+ * changed; only the lists stored on old records are being put right
+ * (scripts/rewrite-record-readers.mjs), so the My Path recommendation they
+ * have now stays. A real move has no such field and clears it as always.
+ */
+const accessMoveJob = (studentId, { nowMs = Date.now(), keepRecommendation = false } = {}) => ({
+  studentId, moveId: crypto.randomUUID(), requestedAtMs: nowMs, nextAtMs: nowMs + MINUTE_MS, attempts: 0, ...(keepRecommendation ? { keepRecommendation: true } : {}),
+});
+
 /** Add each student's job to `writer`, a batch or a transaction that also changes their roster row. */
 function queueAccessMoves(writer, db, studentIds, { stamp, nowMs = Date.now() }) {
   studentIds.forEach((studentId) => {
     const ref = db.collection(ACCESS_MOVES_COLLECTION).doc(studentId);
-    writer.set(ref, stamp(ref, { studentId, moveId: crypto.randomUUID(), requestedAtMs: nowMs, nextAtMs: nowMs + MINUTE_MS, attempts: 0 }));
+    writer.set(ref, stamp(ref, accessMoveJob(studentId, { nowMs })));
   });
 }
 
@@ -65,7 +75,7 @@ const sameTarget = (left, right) => left.exists === right.exists
   && (left.classRecord?.teacherOfRecord ?? null) === (right.classRecord?.teacherOfRecord ?? null);
 
 /**
- * One pass over one student. `rewrite(db, studentId, classRecord, { movedAtMs })`
+ * One pass over one student. `rewrite(db, studentId, classRecord, { movedAtMs, keepRecommendation })`
  * changes the records and returns how many, by collection. Never throws for a
  * record it could not write: the job stays, and says when it is next due.
  */
@@ -79,7 +89,7 @@ async function runAccessMove(db, studentId, { rewrite, clock = Date.now }) {
   let failure = null;
   try {
     target = await accessTarget(db, studentId, (ref) => ref.get());
-    if (target.exists) counts = await rewrite(db, studentId, target.classRecord, { movedAtMs: job.requestedAtMs });
+    if (target.exists) counts = await rewrite(db, studentId, target.classRecord, { movedAtMs: job.requestedAtMs, keepRecommendation: job.keepRecommendation === true });
   } catch (error) {
     failure = error;
   }
@@ -144,4 +154,4 @@ async function commitRosterMove(db, studentRef, fields, { auth = null, storedRow
   await batch.commit();
 }
 
-module.exports = { ACCESS_MOVES_COLLECTION, SECOND_PASS_MS, commitRosterMove, dueAccessMoves, queueAccessMoves, runAccessMove, runAccessMoves };
+module.exports = { ACCESS_MOVES_COLLECTION, SECOND_PASS_MS, accessMoveJob, commitRosterMove, dueAccessMoves, queueAccessMoves, runAccessMove, runAccessMoves };

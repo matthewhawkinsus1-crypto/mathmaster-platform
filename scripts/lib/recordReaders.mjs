@@ -108,8 +108,10 @@ const rightLists = async (db, pageSize) => {
  *   toRewrite,           of them, with any record whose list is not right
  *   collections: { [name]: { scanned, right, toChange, toEmpty, noList, noRosterRow, unreadable } }
  * }
+ * `found`, for the rewrite only: { students: Set, offRoster: [] } is filled with whose records and which
+ * records off the roster are not right. Never printed.
  */
-export const countRecordReaders = async (db, { pageSize = DEFAULT_PAGE_SIZE } = {}) => {
+export const countRecordReaders = async (db, { pageSize = DEFAULT_PAGE_SIZE, found = null } = {}) => {
   const lists = await rightLists(db, pageSize);
   const readByAnother = new Set();
   const toRewrite = new Set();
@@ -125,8 +127,10 @@ export const countRecordReaders = async (db, { pageSize = DEFAULT_PAGE_SIZE } = 
         const state = stateOf({ studentId, stored, right });
         counts.scanned += 1;
         counts[state] += 1;
+        if (state === 'noRosterRow') found?.offRoster.push(entry.ref.path);
         if (!right || state === 'right') return;
         toRewrite.add(studentId);
+        found?.students.add(studentId);
         if (Array.isArray(stored) && stored.some((email) => !right.includes(email))) readByAnother.add(studentId);
       });
     }
@@ -144,6 +148,7 @@ export const reportLines = (report) => {
     `Students on the roster: ${report.students}.`,
     `Students with a record that names someone who does not teach them now: ${report.readByAnother}.`,
     `Students with any record to rewrite: ${report.toRewrite}.`,
+    `Records of students no longer on the roster that still name a teacher: ${total('noRosterRow')}.`,
     '',
     `${'collection'.padEnd(28)}${columns.map((column) => column.padStart(13)).join('')}`,
     ...Object.entries(report.collections).map(([name, counts]) => row(name, counts)),

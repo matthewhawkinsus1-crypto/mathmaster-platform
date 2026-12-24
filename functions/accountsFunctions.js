@@ -123,7 +123,8 @@ const ACCESS_LIST_COLLECTIONS = Object.freeze(["rewardGrants", "latePassUses"]);
  * never do.
  *
  * `movedAtMs` is when the teacher changed. A pass that runs later (lib/accessMoves.js)
- * leaves alone what the new teacher has made since.
+ * leaves alone what the new teacher has made since. `keepRecommendation`: nobody
+ * moved, so their My Path recommendation stays.
  */
 async function handOverOpenTeacherQuestions(db, studentId, classRecord, apply) {
   const lifecycle = await import("./shared/askTeacherLifecycle.mjs");
@@ -134,7 +135,7 @@ async function handOverOpenTeacherQuestions(db, studentId, classRecord, apply) {
   return apply(waiting.docs, (entry) => lifecycle.openQuestionHandover(entry.data() || {}, classRecord));
 }
 
-async function reauthorizeStudentRecords(db, studentId, classRecord, { movedAtMs = null } = {}) {
+async function reauthorizeStudentRecords(db, studentId, classRecord, { movedAtMs = null, keepRecommendation = false } = {}) {
   const auth = await authorizationContext();
   const points = await classPoints();
   const counts = {};
@@ -238,7 +239,7 @@ async function reauthorizeStudentRecords(db, studentId, classRecord, { movedAtMs
   // carrying the old teacher's live intervention into a new class.
   const personalPathRef = db.collection("studentPathInterventions").doc(studentId);
   const personalPathSnapshot = await personalPathRef.get();
-  if (personalPathSnapshot.exists && (movedAtMs === null || !(Number(personalPathSnapshot.data()?.createdAt) > movedAtMs))) {
+  if (personalPathSnapshot.exists && !keepRecommendation && (movedAtMs === null || !(Number(personalPathSnapshot.data()?.createdAt) > movedAtMs))) {
     await personalPathRef.delete();
     counts.studentPathInterventions = 1;
   } else {

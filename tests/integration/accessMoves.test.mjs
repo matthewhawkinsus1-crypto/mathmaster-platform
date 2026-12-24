@@ -9,6 +9,10 @@ import test, { after, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { randomUUID } from 'node:crypto';
+import { spawnSync } from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 
 const require = createRequire(import.meta.url);
 assert.ok(process.env.FIRESTORE_EMULATOR_HOST, 'Run through npm run test:challenge-finish.');
@@ -18,6 +22,7 @@ const { ROOT_ADMIN_EMAIL } = require('../../functions/shared/rolePolicyIdentity.
 const moves = require('../../functions/lib/accessMoves.js');
 const { STUDENT_DIRECT_COLLECTIONS } = require('../../functions/lib/admin.js');
 const { RECORDS_WITH_READERS, countRecordReaders, sizesOf } = await import('../../scripts/lib/recordReaders.mjs');
+const { applyRewrite, planRewrite } = await import('../../scripts/lib/recordReadersRewrite.mjs');
 
 const db = admin.firestore();
 const RUN = `am${randomUUID().slice(0, 8)}`;
@@ -259,5 +264,111 @@ test('the operator\'s count (scripts/report-record-readers.mjs) finds a student 
     assert.deepEqual(await counted(), { students: 1, readByAnother: 0, toRewrite: 0, collections: each({ right: 1 }) });
   } finally {
     await apart.delete();
+  }
+});
+
+/** Every document of a database, by its path. */
+const everything = async (database) => {
+  const found = {};
+  const walk = async (collection) => {
+    for (const ref of await collection.listDocuments()) {
+      const entry = await ref.get();
+      if (entry.exists) found[ref.path] = entry.data();
+      for (const child of await ref.listCollections()) await walk(child);
+    }
+  };
+  for (const collection of await database.listCollections()) await walk(collection);
+  return found;
+};
+
+test('the rewrite of stored lists, as an operator types it: a plan, a named yes, the server\'s own job for each student, and nobody for those off the roster', async () => {
+  const project = `demo-${RUN}`;
+  const apart = admin.initializeApp({ projectId: project }, project);
+  const store = apart.firestore();
+  const work = fs.mkdtempSync(path.join(os.tmpdir(), 'record-readers-'));
+  const run = (...args) => spawnSync(process.execPath, ['scripts/rewrite-record-readers.mjs', '--project', project, ...args], {
+    cwd: path.resolve(import.meta.dirname, '../..'), encoding: 'utf8', env: { PATH: process.env.PATH, HOME: process.env.HOME, FIRESTORE_EMULATOR_HOST: process.env.FIRESTORE_EMULATOR_HOST },
+  });
+  const execute = (plan, out, ...more) => run('--confirm-project', project, '--execute', '--plan', plan, '--operator', 'A Made-up Operator', '--out', path.join(work, out), '--i-understand-this-rewrites-readers', ...more);
+  const planOf = (result) => { assert.equal(result.status, 0, result.stderr); return result.stdout.match(/Plan code: ([0-9a-f]{16})\./)[1]; };
+  const seed = async (studentId, row) => {
+    const records = { ...recordsOf(studentId), ...(row ? { [`grades/${studentId}`]: row } : {}) };
+    for (const [where, data] of Object.entries(records)) await store.doc(where).set(data);
+  };
+  try {
+    await store.doc(`classes/${CLASS_A}`).set(classFields(CLASS_A, A));
+    await store.doc(`classes/${CLASS_B}`).set(classFields(CLASS_B, B));
+    await seed('left-behind', { classId: CLASS_B, assignedTeacherEmail: B });
+    await seed('waiting', { classId: CLASS_B, assignedTeacherEmail: B });
+    await seed('settled', { classId: CLASS_A, assignedTeacherEmail: A });
+    await seed('gone', null);
+    // A teacher change made since the release has its own job, which this must not replace.
+    const ownJob = { studentId: 'waiting', moveId: 'their-own', requestedAtMs: 1, nextAtMs: 2, attempts: 0 };
+    await store.doc('accessMoves/waiting').set(ownJob);
+    await store.doc('studentPathInterventions/left-behind').set({ studentId: 'left-behind', createdAt: 5 });
+    const before = await everything(store);
+
+    const dry = run();
+    const plan = planOf(dry);
+    assert.match(dry.stdout, /Records of students no longer on the roster that still name a teacher: 21\./);
+    assert.match(dry.stdout, /Would queue the move job for 2 students and set 21 records/);
+    assert.doesNotMatch(dry.stdout, /left-behind|settled|gone|@|class-/, 'numbers only');
+
+    // Not without the whole yes, not with another plan, not once something has changed.
+    assert.equal(run('--execute', '--plan', plan).status, 2);
+    const other = execute('0123456789abcdef', 'other');
+    assert.equal(other.status, 1);
+    assert.match(other.stderr, /is not what that plan code names/);
+    assert.deepEqual(await everything(store), before);
+    await store.doc('grades/settled').update({ classId: CLASS_B });
+    assert.equal(execute(plan, 'changed').status, 1, 'a student moved since the plan');
+    await store.doc('grades/settled').update({ classId: CLASS_A });
+    assert.deepEqual(await everything(store), before, 'nothing was written by any of them');
+    assert.deepEqual(fs.readdirSync(work), []);
+
+    const done = execute(plan, 'done');
+    assert.equal(done.status, 0, done.stderr);
+    const after = await everything(store);
+    const { 'accessMoves/left-behind': job, ...rest } = after;
+    const gone = new Set(Object.keys(recordsOf('gone')));
+    assert.deepEqual(rest, Object.fromEntries(Object.entries(before).map(([where, data]) => [where, gone.has(where) ? { ...data, authorizedTeacherEmails: [] } : data])), 'one job, and the lists of the student off the roster; nothing else');
+    assert.equal(job.keepRecommendation, true);
+    assert.match(done.stdout, /Queued 1 students' jobs \(1 were already waiting, 0 left the roster since\)\. Set 21 records to nobody\./);
+    const receiptText = fs.readFileSync(path.join(work, 'done', 'record-readers-receipt.json'), 'utf8');
+    const receipt = JSON.parse(receiptText);
+    assert.equal(receipt.status, 'done');
+    assert.equal(receipt.before.collections.latePassUses.noRosterRow, 1);
+    assert.equal(receipt.after.collections.latePassUses.noRosterRow, 0);
+    assert.equal(receipt.jobsWaiting, 2);
+    assert.doesNotMatch(receiptText, /left-behind|settled|gone|@|class-/);
+
+    // Twice: the same jobs, and nothing new.
+    const again = execute(planOf(run()), 'again');
+    assert.match(again.stdout, /Queued 0 students' jobs \(2 were already waiting/);
+    assert.deepEqual(await everything(store), after);
+
+    // A plan is one project's, and what changed after it was made is left alone.
+    assert.notEqual((await planRewrite(store, { project: 'demo-another' })).code, (await planRewrite(store, { project })).code);
+    const late = await applyRewrite(store, { students: ['gone'], offRoster: [`grades/settled/evidenceEvents/r1`, 'latePassUses/settled-r1', 'studentCcmrPlans/settled', 'latePassUses/deleted-since'] });
+    assert.deepEqual(late, { queued: 0, alreadyWaiting: 0, leftSince: 1, emptied: 0 }, 'a student back on the roster keeps their teacher');
+    assert.deepEqual(await everything(store), after);
+
+    // THE JOB IT QUEUED, run by the server: every record is the current teacher's, and the recommendation stays.
+    const studentId = await seedStudent('repaired');
+    await db.collection('grades').doc(studentId).set({ classId: CLASS_B, assignedTeacherEmail: B }, { merge: true });
+    const recommendation = db.doc(`studentPathInterventions/${studentId}`);
+    await recommendation.set({ studentId, classId: CLASS_B, createdAt: Date.now() - 1000 });
+    await jobRef(studentId).set({ ...job, studentId });
+    await age(studentId, 0);
+    await sweep();
+    await assertAllNamed(studentId, [B], CLASS_B);
+    assert.equal((await recommendation.get()).exists, true, 'nobody moved: it stays');
+    // A real move while that job waits is a real move.
+    await fns.setStudentClass.run(root({ studentId, classId: CLASS_A }));
+    assert.equal((await jobRef(studentId).get()).data().keepRecommendation, undefined);
+    assert.equal((await recommendation.get()).exists, false);
+  } finally {
+    await apart.delete();
+    fs.rmSync(work, { recursive: true, force: true });
   }
 });
