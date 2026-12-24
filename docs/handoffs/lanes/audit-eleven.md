@@ -6129,6 +6129,41 @@ in a Test has gone to the owner through the integrator. The lane also states tre
 `62ee00308b54` (`ec8351a7c056`, `66627a2bbb71`, `1ce4eaa2e80f`); I have not rebuilt that base. Both still
 meet LC-ROW-638 (ninety-second round).
 
+## The firm base, `62ee00308b54`: every cut I hold applies on it, 24 December
+
+The integrator gave the firm base a commit: `0ebb7031917e` on `claude/lane-blank-submit`, tree `62ee00308b54`
+(fetched and read here). Against the `3641bbfb520f` I rebuilt it differs in five files: one plan page and
+four test files, none touched by a cut I hold. Each cut below applied unchanged, in order.
+
+| Screens lane | Tree on the firm base |
+| --- | --- |
+| ROW-405 | `af4f286cd6a0` |
+| Standards' wording | `2f9ac16dd98d` |
+| Rows 236 and 233 | `7f898056943b` |
+| Row 480 | `e70b173923e8` |
+| Question bench | `73bb39d4e64d` |
+| Skill cards | `aca1ed427e10` |
+| "Your school" | `77c2fbfcbec9` |
+| Row 459, second cut | `ec8351a7c056`, as the lane states |
+| Test tiles, second cut | `66627a2bbb71`, as the lane states |
+| Rows 663 and 664 | `1ce4eaa2e80f`, as the lane states |
+
+| Teacher view lane | Tree on the firm base |
+| --- | --- |
+| Home 04 | `7fc5a81cecd5` |
+| Home 08 | `821f6d83c9d9` |
+| Joining steps 1 and 2a on Home 08 | `990ad2ec8d80` |
+| Step 2b | `453605b7561b` |
+| Sign-in off, server | `5a9e6b85a2a6` |
+| Sign-in off, screen | `a26ba803395c` |
+| My Math Path, second cut, on Home 04 | `2228b52f81e3` |
+| Past-classes rules line on the base | `5322dc950d32` |
+| Sign-in off rules on that | `0b8408ad3978` |
+
+Only the three marked are trees a lane has stated to me for this base; the rest are what I got, for the
+integrator to compare at apply time. Ledger and lint were not run again here: no program file differs
+between the two bases. Verdicts are unchanged.
+
 ## A standing step from 23 December: workflow files must parse and keep their jobs
 
 From the integrator, after a step name with a colon and a space reached a landing file unseen (invalid YAML: the
