@@ -1,0 +1,135 @@
+From 2326b9018c015830b8675dd7eda8040a6295f7dc Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 08:36:46 +0000
+Subject: [PATCH] My Math Path on a phone: the five tabs are one row
+
+Row 416, the rest. Waits for the owner's yes.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNrjX5RPPPVm3uWqWv
+---
+ .../student-screens-path-tabs-one-row.md      | 13 ++++++++++
+ .../components/student/MyMathPathApp.jsx.json |  3 +++
+ src/components/student/MyMathPathApp.jsx      | 18 ++++++++++---
+ tests/browser/myMathPathLandmarks.mjs         | 25 +++++++++++++++++++
+ 4 files changed, 56 insertions(+), 3 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/student-screens-path-tabs-one-row.md
+
+diff --git a/docs/plans/switch-ledger/notes/student-screens-path-tabs-one-row.md b/docs/plans/switch-ledger/notes/student-screens-path-tabs-one-row.md
+new file mode 100644
+index 000000000..604793718
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/student-screens-path-tabs-one-row.md
+@@ -0,0 +1,13 @@
++# My Math Path on a phone: the five tabs are one row (lane: polish student screens, row 416, the rest)
++
++Box **a**, a visible change with no switch. **Waits for the owner's yes.** Goes on after `student-screens-path-menu-left.md`.
++
++**Where:** My Math Path, on a phone.
++
++**Today:** the tabs take two rows, so the week starts far down the screen. **Proposed:** one row, reading **Path, Mastery, Progress, CCMR, History**, and less empty space under the title. The week starts 66px higher on a 390px phone.
++
++**What does not change:** on a laptop the tabs still read Mastery Overview, My Progress and Practice History. A screen reader hears those whole names on a phone too. The two rows of buttons stay: the place the student is on is never folded away (NAV-13), and five buttons do not fit one row.
++
++**A teacher** reading a student's My Math Path sees the same short names on a phone. The box there is narrower, so History still goes to a second row. Where that box's title has the tabs under it, there is 14px less space between them, on a laptop in the classic view too.
++
++Held by `tests/browser/myMathPathLandmarks.mjs`.
+diff --git a/docs/plans/switch-ledger/src/components/student/MyMathPathApp.jsx.json b/docs/plans/switch-ledger/src/components/student/MyMathPathApp.jsx.json
+index 77da7c543..4b900aaa1 100644
+--- a/docs/plans/switch-ledger/src/components/student/MyMathPathApp.jsx.json
++++ b/docs/plans/switch-ledger/src/components/student/MyMathPathApp.jsx.json
+@@ -1,10 +1,13 @@
+ [
+ {"key":"1a6e32639bb84e30","at":"+811","box":"a","what":"NEEDS THE OWNER'S YES: phone: room above the title, menu at the left (notes/student-screens-path-menu-left.md)"},
++{"key":"1b392330b212604d","at":"+98,11","box":"a","what":"NEEDS THE OWNER'S YES: phone: the five tabs are one row, less space under the title (notes/student-screens-path-tabs-one-row.md)"},
+ {"key":"20bc8625e63c32a0","at":"+774,3","box":"a","what":"NEEDS THE OWNER'S YES. The Path tab tells the week's box that a teacher is reading, and its free-choice line speaks about the student. Seen in both teacher views. The student's page is unchanged."},
+ {"key":"26eab9ead194d53f","at":"+384,2","box":"d","what":"A teacher's read-only My Math Path counts the week the student was given, from the answer it already asks for, and shows no count until that answer arrives; the student's own screen is unchanged."},
+ {"key":"271486a4aea65b22","at":"+865","box":"a","what":"NEEDS THE OWNER'S YES. The Path tab tells the week's box that a teacher is reading, and its free-choice line speaks about the student. Seen in both teacher views. The student's page is unchanged."},
+ {"key":"640dea30b7c8984b","at":"+417,10","box":"d","what":"A teacher's read-only My Math Path counts the week the student was given, from the answer it already asks for, and shows no count until that answer arrives; the student's own screen is unchanged."},
++{"key":"6ab393c847c5b804","at":"+816","box":"a","what":"NEEDS THE OWNER'S YES: phone: the five tabs are one row, less space under the title (notes/student-screens-path-tabs-one-row.md)"},
+ {"key":"6fbe81081b54cd05","at":"+488,3","box":"d","what":"A teacher's read-only My Math Path counts the week the student was given, from the answer it already asks for, and shows no count until that answer arrives; the student's own screen is unchanged."},
++{"key":"9c02eb6651dcef31","at":"+842,3","box":"a","what":"NEEDS THE OWNER'S YES: phone: the five tabs are one row, less space under the title (notes/student-screens-path-tabs-one-row.md)"},
+ {"key":"a3a9a7e5a419bf6d","at":"+477,4","box":"d","what":"A teacher's read-only My Math Path counts the week the student was given, from the answer it already asks for, and shows no count until that answer arrives; the student's own screen is unchanged."},
+ {"key":"aae4d1f687d50560","at":"+789","box":"a","what":"NEEDS THE OWNER'S YES: phone: room above the title, menu at the left (notes/student-screens-path-menu-left.md)"},
+ {"key":"c50707f01f029f59","at":"+912","box":"d","what":"A teacher reading a student's My Math Path sees the student's name and the course, not the student's own greeting; also the lines that patch shares with the given-week fix. The student's page is unchanged."}
+diff --git a/src/components/student/MyMathPathApp.jsx b/src/components/student/MyMathPathApp.jsx
+index 374f03b2c..d1d832759 100644
+--- a/src/components/student/MyMathPathApp.jsx
++++ b/src/components/student/MyMathPathApp.jsx
+@@ -95,6 +95,17 @@ const TABS = [
+   ['history', 'Practice History'],
+ ];
+ 
++// On a phone the five tabs are one row, not two: each shows its own word, and
++// the rest of its name is still read out (a screen reader hears "My Progress").
++const PHONE_TAB_WORD = { dashboard: 'Mastery', progress: 'Progress', history: 'History' };
++const PHONE_TABS_CSS = '@media (max-width: 640px) { .mm-path-tabs { gap: 0 !important; align-self: flex-start; } .mm-path-tabs__rest { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } }';
++const tabName = (tab, label) => {
++  const word = PHONE_TAB_WORD[tab];
++  if (!word) return label;
++  const [before, after] = label.split(word);
++  return <>{before && <span className="mm-path-tabs__rest">{before}</span>}{word}{after && <span className="mm-path-tabs__rest">{after}</span>}</>;
++};
++
+ const chooseRecommendedTeks = ({ profiles, pathOptions, courseId }) => {
+   const panel = pathOptions ? curateStudentPanel(pathOptions) : null;
+   const engineChoice = panel?.best?.skillId || panel?.strengthen?.skillId || null;
+@@ -802,7 +813,7 @@ export const MyMathPathExperience = ({
+   return (
+     <div style={{ minHeight: '100%', background: 'var(--mm-surface-sunken)' }}>
+       {activeTab !== 'session' && (
+-        <header style={{ minHeight: '60px', padding: '0 20px', borderBottom: '1px solid var(--mm-border)', background: 'var(--mm-surface)', display: 'flex', justifyContent: 'space-between', gap: '14px', alignItems: 'center', flexWrap: 'wrap' }}>
++        <header style={{ minHeight: '60px', padding: '0 20px', borderBottom: '1px solid var(--mm-border)', background: 'var(--mm-surface)', display: 'flex', justifyContent: 'space-between', gap: '0 14px', alignItems: 'center', flexWrap: 'wrap' }}>
+           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', padding: '8px 0' }}><span aria-hidden="true">📐</span>{pathHeaderIsH1({ activeTab, embedded: embeddedInTeacherPage })
+             ? <h1 style={PATH_HEADER_H1_STYLE}><strong>My Math Path</strong></h1>
+             : <strong>{readOnly ? `${studentName || 'Student'} · My Math Path` : 'My Math Path'}</strong>}{readOnly && <span style={{ padding: '3px 7px', borderRadius: 999, background: 'var(--mm-warning-bg)', color: 'var(--mm-warning-text)', fontSize: 'calc(10 * var(--mm-px))', fontWeight: 900 }}>TEACHER · READ ONLY</span>}</div>
+@@ -828,8 +839,9 @@ export const MyMathPathExperience = ({
+                 style={{ padding: '8px 0 0' }}
+               />
+             )}
+-            <nav aria-label="My Math Path navigation" style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
+-              {visibleTabs.map(([tab, label]) => <button key={tab} type="button" onClick={() => setActiveTab(tab)} style={{ minHeight: 44, padding: '12px 8px 10px', border: 0, borderBottom: `3px solid ${activeTab === tab ? '#1a73e8' : 'transparent'}`, background: 'transparent', color: activeTab === tab ? 'var(--mm-primary-text)' : 'var(--mm-text-muted)', fontWeight: 900, cursor: 'pointer' }}>{label}</button>)}
++            <style>{PHONE_TABS_CSS}</style>
++            <nav aria-label="My Math Path navigation" className="mm-path-tabs" style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
++              {visibleTabs.map(([tab, label]) => <button key={tab} type="button" onClick={() => setActiveTab(tab)} style={{ minHeight: 44, padding: '12px 8px 10px', border: 0, borderBottom: `3px solid ${activeTab === tab ? '#1a73e8' : 'transparent'}`, background: 'transparent', color: activeTab === tab ? 'var(--mm-primary-text)' : 'var(--mm-text-muted)', fontWeight: 900, cursor: 'pointer' }}>{tabName(tab, label)}</button>)}
+               {ownExitLabel && <button type="button" onClick={onExit} style={{ marginLeft: '6px', minHeight: 44, padding: '8px 11px', border: '1px solid var(--mm-border)', borderRadius: '7px', background: 'var(--mm-surface)', color: 'var(--mm-text)', fontWeight: 800, cursor: 'pointer' }}>{ownExitLabel}</button>}
+             </nav>
+           </div>
+diff --git a/tests/browser/myMathPathLandmarks.mjs b/tests/browser/myMathPathLandmarks.mjs
+index e579d87b6..66f147f6f 100644
+--- a/tests/browser/myMathPathLandmarks.mjs
++++ b/tests/browser/myMathPathLandmarks.mjs
+@@ -76,6 +76,31 @@ try {
+       check(viewport.id, head.above >= 8, `the title has room above it (${head.above}px)`);
+       if (!head.wide) check(viewport.id, head.left <= 24, `the menu starts at the left (${head.left}px in)`);
+ 
++      // My Math Path's five tabs are one row at both sizes. A phone shows each
++      // tab's own word; its whole name is still its name to a screen reader.
++      const tabs = page.getByRole('navigation', { name: 'My Math Path navigation' });
++      for (const name of ['Path', 'Mastery Overview', 'My Progress', 'CCMR', 'Practice History']) {
++        check(viewport.id, await tabs.getByRole('button', { name, exact: true }).count() === 1, `a tab is named "${name}"`);
++      }
++      const drawnTabs = () => tabs.getByRole('button').evaluateAll((buttons) => buttons.map((button) => {
++        const box = button.getBoundingClientRect();
++        // What is drawn: the button's text less the parts clipped to a pixel.
++        const words = [...button.childNodes].filter((node) => node.nodeType === 3 || node.getBoundingClientRect().width > 1).map((node) => node.textContent).join('').trim();
++        return { words, top: Math.round(box.top), left: Math.round(box.left), height: Math.round(box.height), right: box.right, cut: button.scrollWidth > button.clientWidth + 1 };
++      }));
++      const row = await drawnTabs();
++      check(viewport.id, row.length === 5 && new Set(row.map((tab) => tab.top)).size === 1, `the five tabs are one row (tops ${JSON.stringify(row.map((tab) => tab.top))})`);
++      check(viewport.id, row.every((tab) => tab.height >= 44 && !tab.cut && tab.right <= viewport.width), 'every tab is 44px tall, whole, and on the screen');
++      check(viewport.id, row.map((tab) => tab.words).join('|') === (head.wide ? 'Path|Mastery Overview|My Progress|CCMR|Practice History' : 'Path|Mastery|Progress|CCMR|History'), `the tabs read ${JSON.stringify(row.map((tab) => tab.words))}`);
++      if (!head.wide) {
++        check(viewport.id, row[0].left <= 24, `the tabs start at the left, under the menu (${row[0].left}px in)`);
++        // A small phone too.
++        await page.setViewportSize({ width: 360, height: 740 });
++        const small = await drawnTabs();
++        check(viewport.id, new Set(small.map((tab) => tab.top)).size === 1 && small.every((tab) => tab.right <= 360), `one row at 360px too (right edges ${JSON.stringify(small.map((tab) => Math.round(tab.right)))})`);
++        await page.setViewportSize({ width: viewport.width, height: viewport.height });
++      }
++
+       // 3. The skip link, from the keyboard.
+       await page.locator('a.mm-skip-link').focus();
+       await page.keyboard.press('Enter');
+-- 
+2.43.0
+
