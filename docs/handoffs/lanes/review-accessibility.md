@@ -2113,6 +2113,16 @@ In a Test on a small phone the graph kept 150 px and the keypad its own height, 
 - **Checks:** three more in the step this lane adds to `secureExamNavigation.mjs`; with today's layout all three fail. That journey: 43 of 43. A platform test, 2 tests. Four breaks (the rule gone, less room for the list, a graph that may go to 0, no scrolling) are each caught. The crash fix's own check still passes with it, 72 of 72. 459 related platform tests, lint, colours, ledger and order test pass. Rig `ea9fbd901`, no alarm.
 - **Not run on it:** CI's two calculator jobs, whole; the whole platform suite; Safari and Firefox.
 
+## Late answers: the page keeps its place, and the buttons say whose answers they are about (17:20 UTC). HELD for the owner's yes
+
+`slice-patches/LATE-ANSWERS-KEEP-PLACE.patch`, sha256 `7db8990c877d`, on main `d459c897bad7` (tree `c3a4c6a8b813`); the same file applies on the firm base `0ebb7031917e` (tree `412c27d13786`). It mends P74 and P63. Audit three has not read it.
+
+- **What a teacher sees:** what happened is written where the decided row was, not above the list ([picture](review-accessibility/late-answers/keep-place-new-view.png)). No word changes.
+- **The page stays:** row 11 of 12 decided, by mouse and by key, both views, 1366 and 390: it moves by 1 px at most, where it jumped by 756 to 1,731. The next Tab is the next student's button; it was the first row's.
+- **By ear:** "Count them", "Do not count" and "Yes, do not count" are each read with the student and the lesson after their name. **The names themselves are as they were,** so a list of buttons still shows two names: main's own check asks for "Do not count" exactly, and it was not edited.
+- **Still right:** a double click, a double tap and Enter twice decide nothing by mistake.
+- **Checks:** a new platform test, four breaks each red; 172 related platform tests, lint, colours, ledger and order test pass; first load 0 bytes; rig `ea9fbd901`, no alarm. **The one CI job that opens the panel, `teacher-new-view`, was still running when this was written.** No whole suite, no Safari or Firefox.
+
 # Comparison, all parts
 
 ## Against the conformance report draft

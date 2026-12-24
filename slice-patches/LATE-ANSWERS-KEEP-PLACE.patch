@@ -1,0 +1,197 @@
+diff --git a/docs/plans/switch-ledger/notes/late-answers-keep-place.md b/docs/plans/switch-ledger/notes/late-answers-keep-place.md
+new file mode 100644
+index 0000000000..60a0512a8a
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/late-answers-keep-place.md
+@@ -0,0 +1,11 @@
++# The late answers list keeps the teacher's place (lane: accessibility review, P63 and P74)
++
++Box **a (the owner's yes)**. HELD. No switch, and no word on the screen changes.
++
++**What was wrong:** after each decision, by mouse too, the page jumped up to the message above the list, and on a long list the next student was out of sight. And every row's two buttons were called the same, with nothing to say whose answers they were about.
++
++**What changes:** what happened is written where the decided row was, not above the list. The page stays where it is, and the next Tab is the next student's button. A screen reader reads the student and the lesson after the name of "Count them", "Do not count" and "Yes, do not count".
++
++**What does not:** what is counted, what is sent, the words, and the names of the buttons.
++
++Held by `tests/platform/lateAnswersKeepPlace.test.mjs`. The late answers journey of `tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs` passes unchanged.
+diff --git a/docs/plans/switch-ledger/src/components/teacher/LateAnswersPanel.jsx.json b/docs/plans/switch-ledger/src/components/teacher/LateAnswersPanel.jsx.json
+index d5bb46db22..2b46f03541 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/LateAnswersPanel.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/LateAnswersPanel.jsx.json
+@@ -1,19 +1,34 @@
+ [
++{"key":"14d259a78f05069a","at":"+119","box":"a","what":"NEEDS THE OWNER'S YES. What happened is drawn in the list at the place of the decided row, not above the list. No switch. (late-answers-keep-place)"},
++{"key":"150d4c14912e7dc3","at":"+138","box":"a","what":"NEEDS THE OWNER'S YES. The button is read with its student and lesson; its name is as it was. No switch. (late-answers-keep-place)"},
++{"key":"186edc3072115c90","at":"+62,3","box":"a","what":"NEEDS THE OWNER'S YES. What happened takes the focus without scrolling the page. No switch. (late-answers-keep-place)"},
+ {"key":"1991458e44e73f38","at":"+109,2","box":"d","what":"Row 581: a second Enter, a held Enter or a double click no longer confirms \"Do not count\"; the question puts focus on Cancel"},
+ {"key":"1a65324793350373","at":"+44","box":"a","what":"Q450: a late answer that waits goes with its student when they change class, and to the administrator when they are in none"},
+ {"key":"1c8891cd42cc046b","at":"+83","box":"a","what":"Q450: a late answer that waits goes with its student when they change class, and to the administrator when they are in none"},
+ {"key":"20e8ca1fda2d10da","at":"+55,8","box":"d","what":"Row 581: a second Enter, a held Enter or a double click no longer confirms \"Do not count\"; the question puts focus on Cancel"},
++{"key":"262985b64a6fa02b","at":"+32","box":"a","what":"NEEDS THE OWNER'S YES. What happened is drawn in the list at the place of the decided row, not above the list. No switch. (late-answers-keep-place)"},
++{"key":"3671d2566bea08a3","at":"+95,6","box":"a","what":"NEEDS THE OWNER'S YES. What happened is drawn in the list at the place of the decided row, not above the list. No switch. (late-answers-keep-place)"},
++{"key":"36785eaed4e6e95b","at":"+130","box":"a","what":"NEEDS THE OWNER'S YES. The button is read with its student and lesson; its name is as it was. No switch. (late-answers-keep-place)"},
+ {"key":"3922e8821a5752af","at":"+28","box":"a","what":"Q450: a late answer that waits goes with its student when they change class, and to the administrator when they are in none"},
+ {"key":"480ab7ef4e076282","at":"+11","box":"a","what":"Q450: a late answer that waits goes with its student when they change class, and to the administrator when they are in none"},
+ {"key":"552f695c5ec836b4","at":"+88","box":"d","what":"Row 581: a second Enter, a held Enter or a double click no longer confirms \"Do not count\"; the question puts focus on Cancel"},
++{"key":"582f2411bfcc1166","at":"+88","box":"a","what":"NEEDS THE OWNER'S YES. What happened is drawn in the list at the place of the decided row, not above the list. No switch. (late-answers-keep-place)"},
+ {"key":"59bea8fa4644b8f7","at":"+26","box":"a","what":"Q450: a late answer that waits goes with its student when they change class, and to the administrator when they are in none"},
+ {"key":"6a5e5ba1337dabac","at":"+1,114 (added)","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
++{"key":"86ec71710c054106","at":"+135","box":"a","what":"NEEDS THE OWNER'S YES. The button is read with its student and lesson; its name is as it was. No switch. (late-answers-keep-place)"},
+ {"key":"8888f2840c3e93fc","at":"+49","box":"a","what":"Q450: a late answer that waits goes with its student when they change class, and to the administrator when they are in none"},
+ {"key":"90e85e3110399ed1","at":"+118,4","box":"d","what":"Row 581: a second Enter, a held Enter or a double click no longer confirms \"Do not count\"; the question puts focus on Cancel"},
+ {"key":"a214cc9be8f4821d","at":"+113,2","box":"a","what":"Q450: a late answer that waits goes with its student when they change class, and to the administrator when they are in none"},
+ {"key":"a4d0fe8884193b7c","at":"+124,6","box":"d","what":"Row 581: a second Enter, a held Enter or a double click no longer confirms \"Do not count\"; the question puts focus on Cancel"},
++{"key":"ad2de56892914b37","at":"+91,0","box":"a","what":"NEEDS THE OWNER'S YES. What happened takes the focus without scrolling the page. No switch. (late-answers-keep-place)"},
++{"key":"adf89f659baf1ff8","at":"+78","box":"a","what":"NEEDS THE OWNER'S YES. What happened is drawn in the list at the place of the decided row, not above the list. No switch. (late-answers-keep-place)"},
++{"key":"b553ccb9df68d686","at":"+122,2","box":"a","what":"NEEDS THE OWNER'S YES. The button is read with its student and lesson; its name is as it was. No switch. (late-answers-keep-place)"},
++{"key":"bf8f146dcdbbfb6f","at":"+143","box":"a","what":"NEEDS THE OWNER'S YES. What happened is drawn in the list at the place of the decided row, not above the list. No switch. (late-answers-keep-place)"},
+ {"key":"c1aa4c13f7bb2782","at":"+34,4","box":"d","what":"Row 581: a second Enter, a held Enter or a double click no longer confirms \"Do not count\"; the question puts focus on Cancel"},
++{"key":"c4799d4dbc010907","at":"+76","box":"a","what":"NEEDS THE OWNER'S YES. What happened is drawn in the list at the place of the decided row, not above the list. No switch. (late-answers-keep-place)"},
++{"key":"c687f999836d31b9","at":"+86","box":"a","what":"NEEDS THE OWNER'S YES. What happened is drawn in the list at the place of the decided row, not above the list. No switch. (late-answers-keep-place)"},
+ {"key":"dbe663a8dab274e9","at":"+15,5","box":"d","what":"Row 581: a second Enter, a held Enter or a double click no longer confirms \"Do not count\"; the question puts focus on Cancel"},
+ {"key":"e2acb0b6543984ef","at":"+67","box":"a","what":"Q450: a late answer that waits goes with its student when they change class, and to the administrator when they are in none"},
++{"key":"e5ca2c0fdb43475c","at":"+117,0","box":"a","what":"NEEDS THE OWNER'S YES. What happened is drawn in the list at the place of the decided row, not above the list. No switch. (late-answers-keep-place)"},
+ {"key":"ee584b6f566bd7a4","at":"+21,4","box":"a","what":"Q450: a late answer that waits goes with its student when they change class, and to the administrator when they are in none"}
+ ]
+diff --git a/src/components/teacher/LateAnswersPanel.jsx b/src/components/teacher/LateAnswersPanel.jsx
+index 967f364c16..be43d09d55 100644
+--- a/src/components/teacher/LateAnswersPanel.jsx
++++ b/src/components/teacher/LateAnswersPanel.jsx
+@@ -29,7 +29,7 @@ export default function LateAnswersPanel({ classIds = [], students = [], classes
+   const [state, setState] = useState({ status: 'loading', answers: [], truncated: false });
+   const [busy, setBusy] = useState('');
+   const [asking, setAsking] = useState('');
+-  const [notice, setNotice] = useState('');
++  const [notice, setNotice] = useState(null); // { text, at }: what happened, and the place of its row in the list
+   const latest = useRef(0);
+   const cancelButton = useRef(null);
+   const declineButtons = useRef(new Map());
+@@ -59,6 +59,9 @@ export default function LateAnswersPanel({ classIds = [], students = [], classes
+     else if (cancelled.current) declineButtons.current.get(cancelled.current)?.focus();
+     cancelled.current = '';
+   }, [asking]);
++  // What happened stands where its row was, and takes the focus the row's buttons lose: in sight, with the next student's
++  // buttons the next Tab. The page is not scrolled.
++  useEffect(() => { if (notice) said.current?.focus({ preventScroll: true }); }, [notice]);
+   const cancel = (row) => { cancelled.current = row.key; setAsking(''); };
+ 
+   const nameOf = (studentId) => {
+@@ -70,8 +73,9 @@ export default function LateAnswersPanel({ classIds = [], students = [], classes
+ 
+   const decide = async (row, count) => {
+     if (busy) return;
++    const say = (text) => setNotice({ text: `${nameOf(row.studentId)}: ${text}`, at: rows.indexOf(row) });
+     setBusy(row.key);
+-    setNotice('');
++    setNotice(null);
+     try {
+       const results = [];
+       for (let at = 0; at < row.receiptIds.length; at += LATE_ANSWERS_PER_REQUEST) {
+@@ -79,16 +83,21 @@ export default function LateAnswersPanel({ classIds = [], students = [], classes
+         const done = await decideLateAnswers({ classId: row.classId, receiptIds: row.receiptIds.slice(at, at + LATE_ANSWERS_PER_REQUEST), count });
+         results.push(...done.results);
+       }
+-      setNotice(`${nameOf(row.studentId)}: ${decisionText({ count, results })}`);
++      say(decisionText({ count, results }));
+     } catch (error) {
+-      setNotice(`${nameOf(row.studentId)}: ${error?.code === 'functions/permission-denied' ? 'this student has changed class.' : 'this could not be saved. Try again.'}`);
++      say(error?.code === 'functions/permission-denied' ? 'this student has changed class.' : 'this could not be saved. Try again.');
+     }
+     setAsking('');
+     setBusy('');
+-    said.current?.focus(); // the row's buttons are about to go: focus stays with what happened
+     await load();
+   };
+ 
++  const withNotice = (list) => (notice ? [
++    ...list.slice(0, notice.at),
++    <li key="said" className="tn-needs__row"><p ref={said} tabIndex={-1} role="status" className="tw-small">{notice.text}</p></li>,
++    ...list.slice(notice.at),
++  ] : list);
++
+   if (quiet && !notice && rows.length === 0 && state.status !== 'failed') return null;
+   return (
+     <section aria-labelledby="late-answers-title" className="tn-needs">
+@@ -106,33 +115,32 @@ export default function LateAnswersPanel({ classIds = [], students = [], classes
+       {state.status === 'loading' && <p role="status" className="tn-empty">Checking for late answers…</p>}
+       {state.status === 'failed' && <p role="alert" className="tn-empty">Late answers could not be read. <button type="button" className="tw-link" onClick={load}>Try again</button></p>}
+       {state.status === 'ready' && rows.length === 0 && <p className="tn-empty">No answer is waiting.</p>}
+-      <p ref={said} tabIndex={-1} role="status" className="tw-small">{notice}</p>
+       <ul className="tn-needs__list" onKeyDown={ignoreHeldEnter}>
+-        {rows.map((row) => (
++        {withNotice(rows.map((row, at) => (
+           <li key={row.key} className="tn-needs__row">
+             <span className="tn-needs__what">
+-              <strong>{nameOf(row.studentId)}</strong>
+-              <span> · {titleOf(row)} · {questionsText(row.questions)}</span>
++              <strong id={`late-answers-who-${at}`}>{nameOf(row.studentId)}</strong>
++              <span id={`late-answers-what-${at}`}> · {titleOf(row)} · {questionsText(row.questions)}</span>
+               {movedText(row) && <span> · {movedText(row)}</span>}
+               <span className="tw-muted"> · closed {clock(row.closedAt)} · the device says finished {clock(row.deviceSaysAt)} · arrived {clock(row.arrivedAt)}</span>
+             </span>
+             {asking === row.key ? (
+               <span key="ask" role="group" aria-labelledby="late-answers-ask" className="tw-row">
+                 <span id="late-answers-ask" className="tw-small">This cannot be undone here.</span>
+-                <button type="button" className="tw-btn tw-btn--sm" disabled={Boolean(busy)} onClick={once(() => decide(row, false))}>{busy === row.key ? 'Saving…' : 'Yes, do not count'}</button>
++                <button type="button" className="tw-btn tw-btn--sm" aria-describedby={`late-answers-who-${at} late-answers-what-${at}`} disabled={Boolean(busy)} onClick={once(() => decide(row, false))}>{busy === row.key ? 'Saving…' : 'Yes, do not count'}</button>
+                 <button ref={cancelButton} type="button" className="tw-btn tw-btn--sm" disabled={Boolean(busy)} onClick={once(() => cancel(row))}>Cancel</button>
+               </span>
+             ) : (
+               <span key="choose" className="tw-row">
+-                <button type="button" className="tw-btn tw-btn--sm tw-btn--primary" disabled={Boolean(busy)} onClick={once(() => decide(row, true))}>{busy === row.key ? 'Saving…' : 'Count them'}</button>
++                <button type="button" className="tw-btn tw-btn--sm tw-btn--primary" aria-describedby={`late-answers-who-${at} late-answers-what-${at}`} disabled={Boolean(busy)} onClick={once(() => decide(row, true))}>{busy === row.key ? 'Saving…' : 'Count them'}</button>
+                 <button
+                   ref={(node) => { if (node) declineButtons.current.set(row.key, node); else declineButtons.current.delete(row.key); }}
+-                  type="button" className="tw-btn tw-btn--sm" disabled={Boolean(busy)} onClick={once(() => setAsking(row.key))}
++                  type="button" className="tw-btn tw-btn--sm" aria-describedby={`late-answers-who-${at} late-answers-what-${at}`} disabled={Boolean(busy)} onClick={once(() => setAsking(row.key))}
+                 >Do not count</button>
+               </span>
+             )}
+           </li>
+-        ))}
++        )))}
+       </ul>
+     </section>
+   );
+diff --git a/tests/platform/lateAnswersKeepPlace.test.mjs b/tests/platform/lateAnswersKeepPlace.test.mjs
+new file mode 100644
+index 0000000000..7ab30dab84
+--- /dev/null
++++ b/tests/platform/lateAnswersKeepPlace.test.mjs
+@@ -0,0 +1,35 @@
++// THE LATE ANSWERS LIST KEEPS THE TEACHER'S PLACE, AND ITS BUTTONS SAY WHOSE ANSWERS THEY ARE ABOUT.
++//
++// What happened was written above the list and took the focus there, so each decision, by mouse too, threw a long list back
++// to its top. Now it stands where the decided row was. And every row's buttons had the same two names and nothing more.
++// newTeacherViewParityJourneys.mjs (CI) presses these buttons; Node cannot draw the .jsx, so this holds the wiring.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { executableSource } from './helpers/sourceContract.mjs';
++
++const code = executableSource(readFileSync(new URL('../../src/components/teacher/LateAnswersPanel.jsx', import.meta.url), 'utf8'));
++
++test('what happened takes the focus without moving the page', () => {
++  assert.match(code, /useEffect\(\(\) => \{ if \(notice\) said\.current\?\.focus\(\{ preventScroll: true \}\); \}, \[notice\]\);/);
++  assert.equal(code.match(/said\.current\?\.focus\(/g).length, 1);
++});
++
++test('it is put into the list at the place of the row that was decided', () => {
++  assert.match(code, /at: rows\.indexOf\(row\)/);
++  const body = code.match(/const withNotice = \(list\) => \(([\s\S]*?) : list\);/)?.[1];
++  assert.ok(body, 'the list is not drawn with what happened in it');
++  const drawn = new Function('list', 'notice', `return ${body.replace(/<li key="said"[\s\S]*?<\/li>/, '`(${notice.text})`')} : list;`);
++  assert.deepEqual(drawn(['one', 'two', 'three'], { text: 'counted', at: 1 }), ['one', '(counted)', 'two', 'three']);
++  assert.deepEqual(drawn([], { text: 'counted', at: 0 }), ['(counted)']);
++  assert.deepEqual(drawn(['one'], null), ['one']);
++  assert.match(code, /\{withNotice\(rows\.map\(/);
++});
++
++test('the three buttons that decide are read with their student and lesson', () => {
++  assert.match(code, /<strong id=\{`late-answers-who-\$\{at\}`\}>\{nameOf\(row\.studentId\)\}/);
++  assert.match(code, /<span id=\{`late-answers-what-\$\{at\}`\}> · \{titleOf\(row\)\}/);
++  const buttons = code.match(/<button[\s\S]*?<\/button>/g).filter((button) => /ount them'|Do not count<|Yes, do not count/.test(button));
++  assert.equal(buttons.length, 3);
++  buttons.forEach((button) => assert.match(button, /aria-describedby=\{`late-answers-who-\$\{at\} late-answers-what-\$\{at\}`\}/));
++});
