@@ -2,6 +2,12 @@
 
 Newest first.
 
+## 2026-12-24, 11:34 UTC: audit three takes both new cuts
+
+**Audit three, in full:** "on 45f9341d7e24, both trees the same as yours: 01-SCREEN-LOOKS d469bdde3d20 is TAKE, the edit to secureExamsButtons.test.mjs included (it lands after teacherNext.css:439-441, as before). Row 147 8e60c3ccabf3 is CONFIRMED; it waits for O28. The full suites and browser jobs remain yours."
+
+Read by this lane so far on `45f9341d7e24`, names held still: first load of the landing set sign-in 0, student Home -10, teacher Home -1,784 bytes; of row 147 0, 0 and 0. Builds and budget 0 on both. The suites and browser jobs are under way.
+
 ## 2026-12-24, 11:21 UTC: the landing set and row 147 are cut again on main `45f9341d7e24`
 
 Main `45f9341d7e242a6bf29a254cc9389d5b92122ceb` (tree `91a552ff0ea1`), #954 merged; its CI was queued by the lead's word of 11:18 UTC, not green yet.

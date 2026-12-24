@@ -2,7 +2,7 @@
 
 Thirteen fixes of the teacher data lane, joined in one patch, one commit. Client only: no server function, rule, index or package changes.
 
-**Audit three, 24 December, 02:05 UTC, on the cut before: the joins are right; TAKE, but not before the three lines named here.** This cut is with audit three.
+**Audit three, 24 December, 02:05 UTC, on the cut before: the joins are right; TAKE, but not before the three lines named here.** On this cut, 11:34 UTC: TAKE, the test edit included, after the same three lines.
 
 **Do not land it yet.** Two things are missing:
 
