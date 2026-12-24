@@ -171,6 +171,7 @@ export const ISOLATION_SEEDS = Object.freeze({
   'grades/misconceptionEvidence': generic(SERVER_ONLY),
   'grades/ccmrProgress': generic(NO_MATCH),
   'grades/latePassSolutionUnlocks': generic(NO_MATCH),
+  'grades/questionRepairCopies': generic(NO_MATCH),
   'grades/reviewMyWorkOpens': generic(NO_MATCH),
 
   // ---- a student's records kept beside the roster row ----

@@ -591,6 +591,14 @@ export const COLLECTION_DATA_NOTES = Object.freeze({
     readFrom: 'functions/lib/gradeDetailStore.js, firestore.rules',
     confirmed: true,
   },
+  'grades/questionRepairCopies': {
+    holds: 'One student\'s records on the questions a question repair emptied, as they were before it, kept so they can be put back.',
+    keyedBy: 'the repair event id',
+    studentData: ['ids', 'work', 'grades'],
+    other: 'acting teacher sign-in id',
+    readFrom: 'functions/authoringFunctions.js',
+    confirmed: true,
+  },
   'grades/responseInspectionEvidence': {
     holds: 'The exact response a student submitted for one question and the grader snapshot, kept for teacher review.',
     keyedBy: 'derived from assignment id + question index',

@@ -292,6 +292,9 @@ export const teacherAdmin = {
     callable('previewTeacherQuestionRepair')(payload).then((result) => result.data || {}),
   commitTeacherQuestionRepair: (payload) =>
     callable('commitTeacherQuestionRepair')(payload).then((result) => result.data || {}),
+  // A question saved collapsed, put right by the server in one step: the question and every student's record on it.
+  repairCollapsedQuestions: (payload) =>
+    callable('repairCollapsedQuestions')(payload).then((result) => result.data || {}),
 
   // Classes, rosters, and the three different things "remove" can mean.
   listClasses: () => callable('listClasses')().then((result) => result.data || {}),

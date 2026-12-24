@@ -784,6 +784,25 @@
    "supportUsage": {
     "isMathematicallyIndependent": true
    }
+   }
+  },
+ "grades/zz-probe-7731/questionRepairCopies/x5c1e0b7a94d2": {
+  "collection": "grades/questionRepairCopies",
+  "data": {
+   "assignmentId": "zzp-assign-1",
+   "byUid": "TEACHER_UID",
+   "classworkSummary": null,
+   "eventId": "x5c1e0b7a94d2",
+   "questions": {
+    "1": {
+     "attemptCount": 1,
+     "questionDetails": "y = x",
+     "status": "incorrect",
+     "totalAttempts": 1
+    }
+   },
+   "repairedAt": "2026-12-10T15:00:00.000Z",
+   "studentId": "zz-probe-7731"
   }
  },
  "grades/zz-probe-7731/latePassSolutionUnlocks/zzp-assign-1": {
