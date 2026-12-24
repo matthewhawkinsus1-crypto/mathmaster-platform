@@ -2,6 +2,16 @@
 
 Branch `claude/lane-safari-firefox-walk`. Base: `main` `5f52032`. Newest first. Findings only. Local build and emulators only, made-up people only.
 
+## 2026-12-24, 13:41 UTC: the rig: CI's jobs in Firefox, a second patch for audit
+
+**`rig-engine-NOT-IN-USE.patch`, sha256 `a631fbacf72f151c0554e29db802fad205373fe9cc42b7e6e929b0fc2ee72dc1`, on top of `rig-only-NOT-IN-USE.patch`.** `ci.mjs --engine firefox` runs CI's own browser jobs in another browser. It is never CI's condition, and its results have a folder of their own. Not in use, not audited yet.
+
+- **The page block is proved in that browser before any step.** With the block broken on purpose in Firefox only, the job is refused, exit 97, and no step runs.
+- **Chromium runs are as before:** `pass3-test-cycle-lifecycle` on `main` `8397800f19fe`, 1 job of 1 asked for: pass in Chromium and in Firefox.
+- **Refused as well:** no browser folder given, exit 2; an unknown browser name.
+- **`alarm.sh` on the patched rig:** 61 of 61 in Chromium, 59 of 59 in Firefox.
+- **Not tried:** WebKit, `--still-window` together with `--engine`, more than one job at a time in the final form of the patch.
+
 ## 2026-12-24, 13:20 UTC: the rig: `--only` with a wrong name ran nothing and ended with 0
 
 Found by the new-teacher lane; the fault is this rig's. Until the cure is in: **after `ci.mjs --only`, read the line "N browser job(s)" and say N when you report.**
