@@ -2,6 +2,10 @@
 
 Branch `claude/lane-demo-evidence-screens`, from `main` `5f52032a5c5c`. Newest first.
 
+## 24 December 2026, 07:08 UTC: the browser rig
+
+Every browser result on this page up to here ran on the **old rig**. From the next run on it is **rig `c37cab0f2`**, which says so in the log when a page reaches outside the machine. Its own proof passes here ("the alarm is proved"). No run was under way when it was taken. `teams-family-emails` is no longer a known local red on it.
+
 ## 24 December 2026, 07:07 UTC: two drafts and one question, from the third walk
 
 The lanes lead asked for these at 06:53 UTC. **Each patch is a DRAFT, on its own on `main` `df50a21a8c9c`, HELD: it waits for the owner's yes by number, and for audit three.** That `main`'s own CI had not finished when they were cut.
