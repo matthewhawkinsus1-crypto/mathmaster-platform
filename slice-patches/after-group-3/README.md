@@ -27,7 +27,7 @@ To make the merge commit on #928's branch: parents `14ba2d47c` and `60a4f37aa`, 
 | #958's tree `04ea7fc6b030` | `e8dc70d42374c2621410b84e213829ad4de4c203` |
 | #958 and #969, in either order | `45b6c5572fa3177f3b411acca1c41ab3dbe45a6e` |
 
-On the first: ledger, lint, build and first load exit 0; `accessibilityFixes.mjs` 24 of 24. The full suite is queued. Merge commit parents: `14ba2d47c` and main's commit then.
+On the first: ledger, lint, build and first load exit 0; `accessibilityFixes.mjs` 24 of 24. Full platform suite: 22,579 pass, 0 fail, 2 skipped. Merge commit parents: `14ba2d47c` and main's commit then.
 
 ## 1. `A11Y-GROUP-1-FIX.patch`: #928 must not merge without it
 
