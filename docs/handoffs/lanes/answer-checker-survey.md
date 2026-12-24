@@ -101,6 +101,25 @@ Where they are: Algebra I bank 103, Algebra II bank 209, the district DOL 2 test
 
 ## Latest, newest first (UTC from the clock)
 
+- **2026-12-24 05:08 UTC: every run owed on the stacked patches is finished. No red that is mine.**
+  - **On main `498674247c56`** (green on CI), tree `bc35513a37fc`: platform suite, tools, plain checks, lint, first load, 38 emulator suites. All clean.
+  - **On main `53bbd182c`,** tree `edeeb7de0caf` (with `NUMBER-BOX-KEEPS-TYPED-WORDS-CI.patch`): the 8 browser jobs whose drivers open a screen my patches change. 8 pass, `numberBoxWords.mjs` among them.
+  - **On main `60a4f37aa616`,** tree `8596f7d28ff8`: the 3 browser jobs that open the calculator or the secure Test. 3 pass.
+  - **Not run here on a main newer than `5083a3cd6`:** the other browser jobs. CI on the pull request covers them.
+  - **What each patch still waits for:**
+
+    | Patch | Audit | Owner | Meets #959 |
+    | --- | --- | --- | --- |
+    | similar-problem | take | none needed that I know of | fits |
+    | factored form with factor box | take, both forms | yes to the fixes (Q152, Q204) | fits, with the second form |
+    | worked example | **owed** | detail with the owner | fits |
+    | Live Challenge level | take | **yes owed** | fits |
+    | number-box words | take with one change, made; whether the audit has read the change is not recorded here | **yes owed** | fits |
+    | regression | take | **yes owed** | cut again |
+    | keys, sentence, labels | take on the older key cut; no verdict on this cut recorded here | not recorded here | cut again |
+
+  - **Now running:** the platform suite, tools, plain checks and first load on main `60a4f37aa616` with #959 and the six patches that fit there, tree `164e5152fdc8`, ledger exit 0. #959 will probably land first, so this is the state they would land on.
+
 - **2026-12-24 03:35 UTC: audit two CONFIRMED `SECURE-TEST-FACTOR-BOX-KEY.after-959.patch` `619a18da…`,** both changed expectations and all three trees. Each old value put back is red at its one place, and a new Grade 8 box keyed to a label is red too. It ran 348 nearby tests and 17 plain checks: all pass. Two conditions: keep it in one pull request with `SECURE-TEST-FACTORED-FORM-ACCEPTED.patch` (landing it second needs the extra record file, as before), and count again if #959 moves from `3c68e39ae129`.
 
 - **2026-12-24 03:28 UTC: the last full run is complete and clean on main `498674247c56`, stacked tree `bc35513a37fc`.** All 38 emulator suites the workflow names: 1,700 tests, 1,700 pass, 0 fail. Platform suite, tools, plain checks, lint and first load were already clean there (entry of 02:44). Still running: the browser jobs my patches reach, on `53bbd182c`, then the calculator and secure Test jobs on `60a4f37aa616`.
