@@ -18,6 +18,8 @@ import useMyTeamsGrades from '../../platform/student/useMyTeamsGrades.js';
 import { TEAMS_DESTINATION, buildTeamsGradebook, resolveTeamsTarget } from '../../platform/student/teamsGradebookModel.js';
 import { TEAMS_LATE_PASS_KIND, buildTeamsNextSteps } from '../../platform/student/teamsNextStepsModel.js';
 import { checkLatePassUse, spendLatePass } from '../../platform/rewards/rewardsClient.js';
+import { lateAnswerWords } from '../../platform/student/lateAnswerWords.js';
+import useMyLateAnswers from '../../platform/student/useMyLateAnswers.js';
 import { LATE_PASS_OFFER, gradeRowOffersLatePass } from '../../platform/rewards/latePassCandidates.js';
 
 // The Late Pass confirm dialog (#694), loaded only when a "Use a Late Pass"
@@ -274,7 +276,7 @@ function WaysToRaise({ ways, onWayAction }) {
   );
 }
 
-function GradeRow({ entry, hidden, onOpenResult, onPractice, onStart, today = null, headingLevel = 3, spellExitTicket = false, extensionWords = null, onLatePass = null }) {
+function GradeRow({ entry, hidden, onOpenResult, onPractice, onStart, today = null, headingLevel = 3, spellExitTicket = false, extensionWords = null, onLatePass = null, late = null }) {
   const Title = `h${headingLevel}`;
   const titleId = `grade-row-${String(entry.assignmentId || '').replace(/[^A-Za-z0-9_-]/g, '_')}`;
   const tone = TONE[entry.status] || TONE[GRADE_STATUS.NOT_STARTED];
@@ -318,7 +320,7 @@ function GradeRow({ entry, hidden, onOpenResult, onPractice, onStart, today = nu
             {hidden ? <HiddenGradeMask /> : entry.displayGrade === null ? '—' : `${entry.displayGrade}%`}
           </div>
           <span style={{ display: 'inline-block', marginTop: 4, padding: '4px 9px', borderRadius: 999, fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900, textTransform: 'uppercase', background: tone.bg, color: tone.color }}>
-            {entry.statusLabel}
+            {late?.headline || entry.statusLabel}
           </span>
         </div>
       </div>
@@ -335,7 +337,10 @@ function GradeRow({ entry, hidden, onOpenResult, onPractice, onStart, today = nu
         <p data-teacher-grade style={{ margin: '10px 0 0', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.5, fontWeight: 800, color: 'var(--mm-text)' }}>{entry.teacherGradeText}</p>
       )}
 
-      {entry.exclusionText && (
+      {late && (
+        <p data-late-answers="" style={{ margin: '10px 0 0', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.5, color: 'var(--mm-text)' }}>{late.sentence}</p>
+      )}
+      {entry.exclusionText && !late?.headline && (
         <p style={{ margin: '10px 0 0', fontSize: 'calc(12 * var(--mm-px))', lineHeight: 1.5, color: 'var(--mm-text-muted)' }}>{entry.exclusionText}</p>
       )}
 
@@ -379,7 +384,7 @@ function GradeRow({ entry, hidden, onOpenResult, onPractice, onStart, today = nu
  * counts presses of the summary's "N missing →": each opens the group and moves
  * focus to its first missing row (NAV-2).
  */
-function PeriodGroup({ group, hidden, onOpenResult, onPractice, onStart, todayByAssignment = null, headingLevel = 2, revealMissing = 0, exitTicketSpelledOutOn = null, extensionWordsByAssignmentId = {}, latePassRow = null }) {
+function PeriodGroup({ group, hidden, onOpenResult, onPractice, onStart, todayByAssignment = null, headingLevel = 2, revealMissing = 0, exitTicketSpelledOutOn = null, extensionWordsByAssignmentId = {}, latePassRow = null, waitingAnswers = {} }) {
   const [open, setOpen] = useState(group.defaultOpen === true);
   const bodyRef = useRef(null);
   const focusMissing = useRef(false);
@@ -450,6 +455,7 @@ function PeriodGroup({ group, hidden, onOpenResult, onPractice, onStart, todayBy
               headingLevel={Math.min(6, headingLevel + 1)}
               spellExitTicket={entry.assignmentId === exitTicketSpelledOutOn}
               onLatePass={latePassRow && latePassRow.offers(entry) ? latePassRow.open : null}
+              late={lateAnswerWords(entry, waitingAnswers[entry.assignmentId])}
             />
           ))}
         </div>
@@ -562,7 +568,10 @@ export default function StudentGradeCenter({
   // How many usable Late Passes the student holds (App's reward wallet). A
   // closed row offers "Use a Late Pass" only when this is above 0.
   latePassesHeld = 0,
+  // For tests: what tells this screen which late answers wait (useMyLateAnswers).
+  watchLateAnswers = undefined,
 }) {
+  const waitingAnswers = useMyLateAnswers(studentId, watchLateAnswers);
   const [hidden, setHidden] = useState(false);
   const loadedTeamsGrades = useMyTeamsGrades({ studentId, enabled: teamsGrades === undefined });
   const teams = teamsGrades === undefined ? loadedTeamsGrades : teamsGrades;
@@ -660,7 +669,7 @@ export default function StudentGradeCenter({
         <WaysToRaise ways={waysToRaise} onWayAction={onWayAction} />
 
         {currentGroup && (
-          <PeriodGroup group={currentGroup} extensionWordsByAssignmentId={extensionWordsByAssignmentId} exitTicketSpelledOutOn={exitTicketSpelledOutOn} hidden={hidden} onOpenResult={onOpenResult} onPractice={onPractice} onStart={onStart} todayByAssignment={todayByAssignment} headingLevel={2} revealMissing={missingRequest} latePassRow={latePassRow} />
+          <PeriodGroup group={currentGroup} extensionWordsByAssignmentId={extensionWordsByAssignmentId} exitTicketSpelledOutOn={exitTicketSpelledOutOn} hidden={hidden} onOpenResult={onOpenResult} onPractice={onPractice} onStart={onStart} todayByAssignment={todayByAssignment} headingLevel={2} revealMissing={missingRequest} latePassRow={latePassRow} waitingAnswers={waitingAnswers} />
         )}
 
         {pastPeriodGroups.length > 0 && (
@@ -668,6 +677,7 @@ export default function StudentGradeCenter({
             <h2 style={{ margin: '22px 0 6px', fontSize: 'calc(15 * var(--mm-px))', color: 'var(--mm-text)' }}>Past Marking Periods</h2>
             {pastPeriodGroups.map((group) => (
               <PeriodGroup
+                waitingAnswers={waitingAnswers}
                 extensionWordsByAssignmentId={extensionWordsByAssignmentId}
                 key={group.period.id}
                 group={group}

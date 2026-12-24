@@ -1,7 +1,7 @@
 // EVERY LIST QUERY THE BROWSER SENDS TO A DISTRICT-CHECKED COLLECTION, as
 // the app builds it today (src/ at the time of writing; the switches lane's
 // inventory, docs/plans/2026-12-13-district-queries-plan.md, rows 1-40, rows
-// 41-43, which the detector below found, and row 44, added since), and
+// 41-43, which the detector below found, and rows 44-45, added since), and
 // what the draft rules (firestore.rules.district-draft) ask of it once the
 // district switch is on:
 //
@@ -99,6 +99,9 @@ export const LIST_QUERIES = Object.freeze([
 
   // ---- added with FIRST-REVIEW-READ: asked only when the read by id is refused ----
   q({ row: 44, site: 'src/platform/preflight/assignmentQuestionReviewStore.js', what: 'a teacher\'s own review of one assignment', collection: 'assignmentQuestionReviews', asker: 'teacher', asksByDistrict: false, where: (who) => [['ownerUid', '==', who.uid], ['assignmentId', '==', ASSIGNMENT_A]] }),
+
+  // ---- added with LATE-ANSWERS-ON-RESULTS: no browser can write a receipt ----
+  q({ row: 45, site: 'src/platform/student/myLateAnswersStore.js', what: 'a student\'s own answers waiting for the teacher', collection: 'studentSubmissionReceipts', asker: 'student', asksByDistrict: false, where: (who) => [['studentId', '==', who.studentId], ['disposition', '==', 'held-for-teacher']] }),
 ]);
 
 /**
