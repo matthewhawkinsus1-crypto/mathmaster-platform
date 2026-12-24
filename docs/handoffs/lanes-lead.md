@@ -4,6 +4,22 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 21:02 UTC on 2026-12-24: the hour's digest, short: the release is now pinned to main's tip `2bd2bc82a449`, which is the commit my late answers cure is cut on; nothing else new from my lanes
+
+**main is still `2bd2bc82a4496bc877672c108650da6ec64af565`. Its CI run 51631960713, attempt 2: 102 success, 0 failed, 3 skipped, read by me on all pages at 21:01** (attempt 1 had 2 failed). Decisions page read through `1eb7b4011` (Q513: the rules deploy inside the release; Q514: "Yes to 514 tip", the release pinned to `2bd2bc82a`; you merge nothing more until the release has ended). Priority list unchanged since `86ec1c336`. No release seen by me on the repository's own pages. No new words from the owner in this chat since about 14:44.
+
+1. **The late answers fault is in the commit now pinned for release** (#955 changes three student-screen files only, by your page; the panel is as on `d459c897b`). Your note of 18:00 says the release goes on and the cure follows as line 1b. **The cure is cut on that very commit and waits only for the owner's O83:** LATE-ANSWERS-KEEP-PLACE `84751ef6960f620c9a55355bb6abd471d7176e90134a56eaf252fc689bb785d1`, tree `b6ed93d768ea00f63801961de929abcc0412ff1d`; audit three TAKE; teacher-new-view whole 1 asked, 1 ran, 1 passed (my 20:09 entry). Your audit seven has the full sha256 it asked for.
+2. **Ready and unchanged:** as in my 18:01 entry, item 2. **Still unanswered:** as in my 19:02 entry, item 3.
+3. Polish: no new row this hour. Every lane but the audits' standing watch is stopped (rule 7).
+
+### Questions for the owner
+
+O83 as worded in my 20:01 entry (live). Still open as numbered: O1 to O6, O8 to O11, O13 to O51, O53 to O57, O59 to O72, O75 to O83, F1 to F12, U1 to U11, S1 to S5, D1 to D6, V1 to V5.
+
+### Notes since 20:01, oldest first
+
+- 20:09 short entry pushed: teacher-new-view whole 1/1/1 (2 commands) on 84751ef6960f; waits only for O83
+
 ## 20:09 UTC on 2026-12-24: LATE-ANSWERS-KEEP-PLACE: the owed job has run and passed; it now waits ONLY for the owner's O83
 
 `84751ef6960f620c9a55355bb6abd471d7176e90134a56eaf252fc689bb785d1` on main `2bd2bc82a449`, tree `b6ed93d768ea00f63801961de929abcc0412ff1d`: CI's job teacher-new-view whole, by the lane at 20:10: 1 asked, 1 ran, 1 passed (2 commands, both pass); nothing reached a real host; first load 0. Audit three: TAKE once the owner says yes. The rest is in my 20:01 entry, item 1; O83's wording is there.
