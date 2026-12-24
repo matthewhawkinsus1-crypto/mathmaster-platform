@@ -28,9 +28,9 @@ Patches 1 to 7 are one step each, behind a switch, off as shipped. The one marke
 | **dropped** | `LC-DEMO-11-TIED-MEDAL.patch` | none: a fix | main `0d0883f23` | `1bf8055183b0` | `4af3d58d4511` | `6698e113e9e6…` | the top twenty lane's patch does the same; do not land |
 | any time | `LC-GAME-HARNESS.patch` | none: test scripts | main `6cfea1a5890e` | `fafec75f8ef5` | `b823c9b58b87` | `3958063a8c19…` | `LC-GAME-HARNESS.md`; audit eleven: TAKE |
 | **landing 1** | `LC-LANDING-1-PACE-RACE.patch` | none: two fixes | main `c31cb695c453` | `e1221451f7fd` | `a482d4964fd6` | `ea3980440015…` | `LC-LANDING.md`; **on main, #956**; audit eleven: TAKE |
-| **landing 2**, after landing 4 | `LC-LANDING-2-CLOCKS.patch` | as its parts, all off | landing 4 | `cd0c069f68bf` | `57bc91d9834a` | `8c87ef3b45cf…` | `LC-LANDING.md`; recut with the table refreshed after #959; full suite running; audit eleven: TAKE once clean |
+| **landing 2**, after landing 4 | `LC-LANDING-2-CLOCKS.patch` | as its parts, all off | landing 4 | `cd0c069f68bf` | `57bc91d9834a` | `8c87ef3b45cf…` | `LC-LANDING.md`; recut with the table refreshed after #959; full suite clean; audit eleven: TAKE; **ready** |
 | **landing 3**, after landing 2 | `LC-LANDING-3-TABLE-UPKEEP.patch` | none: a build tool | landing 2 | `78c02cf9f468` | `632704307531` | `aeb9eb9de170…` | `LC-LANDING.md`; same change, recut; full suite running; audit eleven: TAKE once clean; the owner said yes (Q452) |
-| after landing 3 | `LC-ROW-600-WINNERS-NAMES.patch` | none: a fix | landing 3 | `f37d493e23f5` | `a50dcb18a110` | `09b6686e9d4c…` | `LC-ROW-600-WINNERS-NAMES.md`; full suite queued; with audit eleven; the owner said yes to the change (Q466), not yet to the merge |
+| after landing 3 | `LC-ROW-600-WINNERS-NAMES.patch` | none: a fix | landing 3 | `14f2c58e7ba4` | `346597f52cbb` | `d778ae8626f7…` | `LC-ROW-600-WINNERS-NAMES.md`; second cut, with the audit's change; full suite running; the owner said yes to the change (Q466), not yet to the merge |
 | **landing 4**, next | `LC-LANDING-4-DEMO-2-TO-9.patch` | none: eight fixes | main `df50a21a8` | `15f289647e08` | `4080f298f321` | `0dd66df3dbab…` | `LC-DEMO.md`; the owner said yes (Q386, Q420); recut after #956, only the ledger differs; full suite clean; audit eleven: TAKE; **ready** |
 | replaced | `LC-LANDING-AFTER-936.patch` | | | | | | use the two above |
 

@@ -11,7 +11,7 @@ File 1 is on main (#956). Files 2 and 3 are recut on top of the demo file, `LC-L
 
 - **What changed in file 2:** two new commits. The question-time table is made again after #959 (14 lines of numbers, each time moved by 6 seconds or less), and the ledger is joined. Every other line outside the ledger is the same as in the approved cut.
 - **File 3:** the same change, line for line.
-- **Checks:** ledger and lint pass; 1,371 of 1,371 related tests pass with both on. Full suites: file 2's is running, file 3's is next.
+- **Checks:** ledger and lint pass; 1,371 of 1,371 related tests pass with both on. **File 2's full suite on its tree: 22,979 tests, 22,977 pass, 0 fail, 2 skipped.** File 3's is running.
 - **Switched-off build, on these trees:** the website built with file 2, or with files 2 and 3, is the same as without them: 793 files, no byte differs. So they add nothing to the first load. (Build time and commit id held fixed.)
 - **Audit eleven has read the joins:** trees, ledger and lint agree on all three files; TAKE for each once its full suite is clean.
 - **The owner said yes to file 3 (Q452):** after file 2, as its own merge.

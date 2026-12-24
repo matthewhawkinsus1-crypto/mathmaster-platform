@@ -1,7 +1,7 @@
 From 4f0f91d742631ba593e37579a1ba2d4ebb6c2755 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 07:09:59 +0000
-Subject: [PATCH 1/2] Live Challenge: a teacher's phone shows every name in the
+Subject: [PATCH 1/4] Live Challenge: a teacher's phone shows every name in the
  standings
 
 The Practice Pass tag took all the room, so the winners had no names (polish walk, row 600).
@@ -319,7 +319,7 @@ base-commit: 78c02cf9f468c6883e70135e32e9e92c6e7d6b38
 From f37d493e23f55344f31b91ddfb68a4b4a2405913 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 07:20:06 +0000
-Subject: [PATCH 2/2] Switch ledger: the winners' names
+Subject: [PATCH 2/4] Switch ledger: the winners' names
 
 Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
 ---
@@ -342,6 +342,190 @@ index 000000000..70e858cea
 +{"key":"9394a2c94ebeb00a","at":"+255,13","box":"d","what":"Live Challenge: a teacher's phone shows every name in the standings (polish walk, row 600)"},
 +{"key":"e0ec04d774adab40","at":"+246","box":"d","what":"Live Challenge: a teacher's phone shows every name in the standings (polish walk, row 600)"}
 +]
+-- 
+2.43.0
+
+
+From 82e29a95f576c833f0256b0c204ca5967fb69c76 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 07:44:57 +0000
+Subject: [PATCH 3/4] Live Challenge standings: tests hold the class screen's
+ and students' four columns; a usual name stays on one line
+
+Audit eleven's change and remark.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
+---
+ .../liveChallenge/ChallengeShellParts.jsx     |  6 ++---
+ .../teacherWorkflow/finalStandingsMain.jsx    |  7 ++++--
+ .../teacherWorkflow/finalStandingsNames.mjs   | 22 +++++++++++++++++--
+ .../liveChallengeStandingsNames.test.mjs      |  6 +++++
+ 4 files changed, 34 insertions(+), 7 deletions(-)
+
+diff --git a/src/components/liveChallenge/ChallengeShellParts.jsx b/src/components/liveChallenge/ChallengeShellParts.jsx
+index 8cd3e5301..bdc06365f 100644
+--- a/src/components/liveChallenge/ChallengeShellParts.jsx
++++ b/src/components/liveChallenge/ChallengeShellParts.jsx
+@@ -214,8 +214,8 @@ export function StandingsBoard({
+   if (!visible.total) return <p style={{ margin: 0, color: style.muted }}>{emptyText}</p>;
+   const unit = presentation?.total?.short || 'pts';
+   // The teacher's own list, also read on a phone: a name is never cut. A long
+-  // one takes a second line, the reward goes under it, and at very large text
+-  // the numbers go under both. (Beside a reward that would not give way, the
++  // one takes a second line, the reward goes under it, and where a usual name
++  // (9em) does not fit beside the numbers, they go under both. (Beside a reward that would not give way, the
+   // winners' names had no width left at all.) The projector's rows keep their
+   // height: its list is counted in rows.
+   const whole = look === 'console';
+@@ -240,7 +240,7 @@ export function StandingsBoard({
+         }}
+       >
+         <RankCell row={row} style={style} look={look} />
+-        <span style={{ minWidth: 0, display: 'flex', alignItems: 'center', gap: 8, ...(whole ? { flex: '1 1 7em', flexWrap: 'wrap', rowGap: 2 } : null) }}>
++        <span style={{ minWidth: 0, display: 'flex', alignItems: 'center', gap: 8, ...(whole ? { flex: '1 1 9em', flexWrap: 'wrap', rowGap: 2 } : null) }}>
+           <span style={{ fontWeight: 900, ...nameText }}>{row.alias}</span>
+           {namesByKey?.get(row.playerKey) && (
+             <span data-mm-standing-name="1" style={{ fontSize: '.85em', fontWeight: 700, color: style.muted, ...nameText }}>{namesByKey.get(row.playerKey)}</span>
+diff --git a/tests/browser/teacherWorkflow/finalStandingsMain.jsx b/tests/browser/teacherWorkflow/finalStandingsMain.jsx
+index 7849ef4aa..4d3067ccc 100644
+--- a/tests/browser/teacherWorkflow/finalStandingsMain.jsx
++++ b/tests/browser/teacherWorkflow/finalStandingsMain.jsx
+@@ -3,6 +3,7 @@
+  *
+  * The real StandingsBoard as the finished console draws it: a Practice Pass
+  * for the top three, and (?names=1) each student's name beside the game name.
++ * ?look=projector or student draws the list as those screens do.
+  * Driven by finalStandingsNames.mjs beside it.
+  */
+ import { createRoot } from 'react-dom/client';
+@@ -17,12 +18,14 @@ const PLAYERS = [
+ ];
+ const rows = standingsRows(PLAYERS.map(([alias, , score, rank, tied], index) => ({ playerKey: `p${index}`, alias, score, rank: rank || index + 1, tied: tied === true, position: index, correctCount: 12 - index, roundsAnswered: 10 })));
+ const rewards = placementRewardsFor(rows, { placement: [{ maxRank: 3, minRoundsAnswered: 1, rewardCode: 'practicePass', label: 'Practice Pass' }] });
+-const names = new URLSearchParams(window.location.search).get('names') === '1' ? new Map(PLAYERS.map(([, name], index) => [`p${index}`, name])) : null;
++const params = new URLSearchParams(window.location.search);
++const look = params.get('look') || 'console';
++const names = params.get('names') === '1' ? new Map(PLAYERS.map(([, name], index) => [`p${index}`, name])) : null;
+ 
+ createRoot(document.getElementById('root')).render(
+   // The page's own side room on a phone: 42 pixels each side of a row.
+   <main style={{ padding: '20px 42px', textAlign: 'left' }}>
+     <ChallengeShellStyles />
+-    <StandingsBoard rows={rows} presentation={scorePresentation({})} look="console" limit={40} showCorrect rewardsByKey={rewards} namesByKey={names} label="Final standings" />
++    <StandingsBoard rows={rows} presentation={scorePresentation({})} look={look} limit={40} showCorrect rewardsByKey={rewards} namesByKey={names} label="Final standings" />
+   </main>,
+ );
+diff --git a/tests/browser/teacherWorkflow/finalStandingsNames.mjs b/tests/browser/teacherWorkflow/finalStandingsNames.mjs
+index 901576992..b8ec2383a 100644
+--- a/tests/browser/teacherWorkflow/finalStandingsNames.mjs
++++ b/tests/browser/teacherWorkflow/finalStandingsNames.mjs
+@@ -6,7 +6,9 @@
+ //
+ // At each size, with and without the students' names, and with text at 200%:
+ // every name is shown whole, the winners have their reward, and nothing in a
+-// row covers anything else or leaves the row. On a laptop a row stays one line.
++// row covers anything else or leaves the row. On a laptop a row stays one line,
++// and a usual game name does at every size but 200% text.
++// The projector's and a student's rows keep their four columns, on one line.
+ // Exits non-zero on any failure. Pictures: SHOTS.
+ import { mkdirSync } from 'node:fs';
+ import path from 'node:path';
+@@ -54,18 +56,34 @@ for (const [device, width, large] of SIZES) for (const names of [false, true]) {
+     }
+     const out = pieces.filter((piece) => piece.left < box.left - 1 || piece.right > box.right + 1 || piece.top < box.top - 1 || piece.bottom > box.bottom + 1);
+     const over = pieces.flatMap((a, i) => pieces.slice(i + 1).filter((b) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 4 && b.top < a.bottom - 4).map((b) => `${a.text} / ${b.text}`));
+-    return { words: pieces.map((piece) => piece.text), cut: pieces.filter((piece) => piece.cut).map((piece) => piece.text), out: out.map((piece) => piece.text), over, height: box.height };
++    return { words: pieces.map((piece) => piece.text), cut: pieces.filter((piece) => piece.cut).map((piece) => piece.text), out: out.map((piece) => piece.text), over, height: box.height, lines: Math.round((pieces[1].bottom - pieces[1].top) / parseFloat(getComputedStyle(row).fontSize) / 1.25) };
+   }));
+   const cut = seen.flatMap((row) => row.cut);
+   check(seen.length === 6 && cut.length === 0, `${name}: every name is shown whole`, JSON.stringify(cut));
+   check(seen.slice(0, 3).every((row) => row.words.some((word) => /Practice Pass/.test(word))), `${name}: the winners have their reward`, JSON.stringify(seen.map((row) => row.words)));
+   check(seen.every((row) => !row.out.length && !row.over.length), `${name}: nothing covers anything or leaves its row`, JSON.stringify(seen.map((row) => [row.out, row.over])));
++  if (!large) check(seen.filter((row) => row.words.includes('Bright Eagle 36') || row.words.includes('Sigma Orbit 39')).every((row) => row.lines === 1), `${name}: a usual game name is on one line`, JSON.stringify(seen.map((row) => row.lines)));
+   check(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `${name}: the page does not scroll sideways`);
+   if (width === 1366) check(seen.every((row) => row.height <= 46), `${name}: a row is one line`, JSON.stringify(seen.map((row) => row.height)));
+   if (SHOTS) await page.locator('ol[aria-label="Final standings"]').screenshot({ path: path.join(SHOTS, `standings-${width}${large ? '-large' : ''}${names ? '-names' : ''}.png`) });
+   await context.close();
+ }
+ 
++for (const look of ['projector', 'student']) {
++  const page = await browser.newPage({ viewport: { width: 1366, height: 768 } });
++  await page.goto(`${PAGE}?look=${look}`, { waitUntil: 'domcontentloaded' });
++  await page.locator('ol[aria-label="Final standings"] li').first().waitFor({ timeout: 90000 });
++  const rowsSeen = await page.locator('ol[aria-label="Final standings"] li').evaluateAll((list) => list.map((row) => {
++    const points = row.querySelector('.mm-shell-bump').getBoundingClientRect();
++    const count = [...row.querySelectorAll('span')].find((span) => /^\d+ ✓$/.test(span.textContent)).getBoundingClientRect();
++    const tracks = getComputedStyle(row).gridTemplateColumns.split(' ').map(parseFloat);
++    const inner = row.getBoundingClientRect();
++    return { columns: tracks.length, last: Math.abs(tracks[3] - points.width) <= 1, end: Math.abs(inner.right - 13 - points.right) <= 1, between: points.left - count.right };
++  }));
++  check(rowsSeen.length === 6 && rowsSeen.every((row) => row.columns === 4 && row.last && row.end && Math.abs(row.between - 10) <= 1), `${look}: place, name, count and points are four columns`, JSON.stringify(rowsSeen));
++  await page.close();
++}
++
+ await browser.close();
+ if (failures.length) {
+   console.error(`\n${failures.length} failure(s):\n- ${failures.join('\n- ')}`);
+diff --git a/tests/platform/liveChallengeStandingsNames.test.mjs b/tests/platform/liveChallengeStandingsNames.test.mjs
+index d8fce52eb..ab9c703a8 100644
+--- a/tests/platform/liveChallengeStandingsNames.test.mjs
++++ b/tests/platform/liveChallengeStandingsNames.test.mjs
+@@ -26,6 +26,9 @@ const draw = (look) => {
+   return { html, styleOf, row: html.match(/<li [^>]*style="([^"]*)"/)[1], cell: html.match(/<span style="([^"]*)"><span style="[^"]*">Graph Fox 40</)[1] };
+ };
+ 
++// The style of the element holding both the count ("2 ✓") and the points.
++const numbersWrapper = (look) => draw(look).html.match(/<span style="([^"]*)"><span style="[^"]*"><span>2 ✓<\/span>/)?.[1];
++
+ test("the teacher's list shows a name whole, and the reward goes under it when there is no room", () => {
+   const { html, styleOf, row, cell } = draw('console');
+   for (const name of ['Graph Fox 40', 'Dev Chen', 'Sigma Orbit 39']) {
+@@ -34,6 +37,7 @@ test("the teacher's list shows a name whole, and the reward goes under it when t
+   }
+   assert.match(cell, /flex-wrap:wrap/, 'the reward may take the next line');
+   assert.match(row, /flex-wrap:wrap/, 'the numbers may take the next line');
++  assert.match(numbersWrapper('console'), /^display:flex/, 'the count and the points stay together');
+   assert.match(html, /Practice Pass/);
+ });
+ 
+@@ -43,5 +47,7 @@ test("the projector's rows and a student's stay one line high", () => {
+     assert.match(row, /display:grid/, look);
+     assert.match(styleOf('Graph Fox 40'), /white-space:nowrap/, look);
+     assert.doesNotMatch(cell, /flex-wrap/, look);
++    // The count and the points share a wrapper that only the teacher's list draws: here each is its own column.
++    assert.equal(numbersWrapper(look), 'display:contents', look);
+   }
+ });
+-- 
+2.43.0
+
+
+From 14f2c58e7ba4e11ae68a5d8de8c34ede0f338314 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 07:44:59 +0000
+Subject: [PATCH 4/4] Switch ledger: the winners' names, after the audit
+
+Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
+---
+ .../src/components/liveChallenge/ChallengeShellParts.jsx.json | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/ChallengeShellParts.jsx.json b/docs/plans/switch-ledger/src/components/liveChallenge/ChallengeShellParts.jsx.json
+index 70e858cea..7a010283c 100644
+--- a/docs/plans/switch-ledger/src/components/liveChallenge/ChallengeShellParts.jsx.json
++++ b/docs/plans/switch-ledger/src/components/liveChallenge/ChallengeShellParts.jsx.json
+@@ -1,9 +1,9 @@
+ [
+-{"key":"0d9fb898eca88eee","at":"+243,2","box":"d","what":"Live Challenge: a teacher's phone shows every name in the standings (polish walk, row 600)"},
++{"key":"0472c2d97199c04d","at":"+243,2","box":"d","what":"Live Challenge: a teacher's phone shows every name in the standings (polish walk, row 600)"},
+ {"key":"13ce850231aa9e1a","at":"+161","box":"d","what":"Live Challenge: a teacher's phone shows every name in the standings (polish walk, row 600)"},
+-{"key":"403d135e04773a75","at":"+216,7","box":"d","what":"Live Challenge: a teacher's phone shows every name in the standings (polish walk, row 600)"},
+ {"key":"43d15c540cf628e6","at":"+268,0","box":"d","what":"Live Challenge: a teacher's phone shows every name in the standings (polish walk, row 600)"},
+ {"key":"62582a86d77ef6aa","at":"+230","box":"d","what":"Live Challenge: a teacher's phone shows every name in the standings (polish walk, row 600)"},
+ {"key":"9394a2c94ebeb00a","at":"+255,13","box":"d","what":"Live Challenge: a teacher's phone shows every name in the standings (polish walk, row 600)"},
++{"key":"db4c902ad5811633","at":"+216,7","box":"d","what":"Live Challenge: a teacher's phone shows every name in the standings (polish walk, row 600)"},
+ {"key":"e0ec04d774adab40","at":"+246","box":"d","what":"Live Challenge: a teacher's phone shows every name in the standings (polish walk, row 600)"}
+ ]
 -- 
 2.43.0
 
