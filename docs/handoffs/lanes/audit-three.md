@@ -2,6 +2,16 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## 24 December 2026, 15:19 UTC: the editor's two together, on the firm base: CONFIRMED
+
+**Covers:** `EDITOR-TWO-TOGETHER` (rows 547 and 342), `claude/lane-polish-fixes-assignments-library` at `22304a6d98`, sha256 `bd043224ca1d` (was `bdf9e138bb0c`), on `0ebb7031917e`, tree `62ee00308b54` (not main). My tree is the lane's, `cf50f2fe72f7`. **CONFIRMED.**
+
+- Its four commits are the first four of `EDITOR-THREE-TOGETHER` `c5e46b44e995`, which I confirmed on 23 December: every added and removed line of code, tests and notes is the same, commit by commit. The two left out are the third patch, on the Grade Export screen's name.
+- Six ledger records, the same keys, boxes and reasons; each says "for the owner's yes". Ledger 0, order test passes.
+- 91 tests in the files about the editor pass, none skipped.
+
+**The owner's yes** is the lane's account; I have not seen it. **Not run:** first load and the two browser jobs on this base, which the lane has running.
+
 ## 24 December 2026, 15:17 UTC: on the firm base: what set A leaves of the screen looks, TAKE once the owner says yes; Grade Export and late answers CONFIRMED
 
 **Base of both:** `0ebb7031917e`, tree `62ee00308b54` (not main). Both trees are the lanes'.
