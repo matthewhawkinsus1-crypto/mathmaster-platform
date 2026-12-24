@@ -103,4 +103,4 @@ No. The record holds the kind ("full screen was left"), a fixed sentence and the
 - It runs in CI's `pass3-secure-screens` job, about a minute, with a step before it that installs Xvfb and libXtst if the runner lacks them. **CI itself has not run it yet:** that needs a pull request.
 - The tests of CI's own set-up: 106 pass, 0 fail. Ledger passes.
 - On the first cut (the same product code): `secureExamNavigation.mjs` 610 passed, 0 failed; secure exam platform tests 123 passed, 0 failed; lint passes; first load unchanged.
-- The full platform suite and the commands of CI's "Tool tests, audits, builds and lint" job: running.
+- On this cut: the full platform suite, 22,547 pass, 0 fail, 2 skipped; the commands of CI's "Tool tests, audits, builds and lint" job, but `npm ci`, all exit 0.
