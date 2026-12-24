@@ -1,0 +1,100 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 03:10:04 +0000
+Subject: [PATCH] CI: the moving examples' check in the new student view runs
+ on pull requests
+
+One start step and one driver step in the submit-and-finish job, the driver in
+that workflow's area, and the contract that keeps drivers in CI knows it. The
+switches are on in that step's server only.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFmUxfboWqCWr2kqWmL
+---
+ .github/workflows/student-teacher-journeys.yml | 18 +++++++++++++++++-
+ scripts/lib/ciAreas.mjs                        |  2 ++
+ .../platform/pass3BrowserDriversInCi.test.mjs  |  6 +++++-
+ 3 files changed, 24 insertions(+), 2 deletions(-)
+
+diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
+index fa08d480a2c5a93fab0786d832b961f6e8dd29fb..e122b6132d2b5ec8486bb586d8c4be456eec8503 100644
+--- a/.github/workflows/student-teacher-journeys.yml
++++ b/.github/workflows/student-teacher-journeys.yml
+@@ -693,7 +693,7 @@ jobs:
+         run: node tests/browser/teacherWorkflow/radicalServerGradingJourneys.mjs
+ 
+   # Its own runner: the teacher job is near its time limit. One journey,
+-  # 1366x768 and 390x844.
++  # 1366x768 and 390x844, then the new student view's moving examples.
+   submit-and-finish:
+     if: ${{ !inputs.only || contains(format(',{0},', inputs.only), ',submit-and-finish,') }}
+     runs-on: ubuntu-24.04
+@@ -711,6 +711,22 @@ jobs:
+         env:
+           PLAYWRIGHT_MODULE: playwright
+         run: node tests/browser/teacherWorkflow/submitAndFinishJourneys.mjs
++      # The moving examples and the Classwork note cards inside the new student
++      # view, in a server of their own with the three switches on (off as
++      # shipped): every button is there and can be pressed, and the picture and
++      # its words stay in view, on a laptop and a 360-pixel phone.
++      - name: Start the new student view harness (the switches on here only)
++        if: ${{ !cancelled() }}
++        run: |
++          npx vite --config tests/browser/teacherWorkflow/movingNotesNewView.vite.config.mjs --host 127.0.0.1 --port 5290 --strictPort >/tmp/moving-notes-harness.log 2>&1 &
++          for i in {1..120}; do curl -fsS http://127.0.0.1:5290/tests/browser/teacherWorkflow/index.html >/dev/null && exit 0; sleep 1; done
++          cat /tmp/moving-notes-harness.log; exit 1
++      - name: Moving examples and note cards in the new student view
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++          AUDIT_ORIGIN: "http://127.0.0.1:5290"
++        run: node tests/browser/movingNotesInNewView.mjs
+ 
+   # Its own runner: the teacher job is near its time limit, and these journeys
+   # run every device size in both storage states (mirrored, retired).
+diff --git a/scripts/lib/ciAreas.mjs b/scripts/lib/ciAreas.mjs
+index 6927b4cfe272a0c196b6df4c37b3a89da6eddbec..8b7166f6c7e264cad52444cddb36166891cb4fcc 100644
+--- a/scripts/lib/ciAreas.mjs
++++ b/scripts/lib/ciAreas.mjs
+@@ -485,6 +485,8 @@ export const CI_AREAS = {
+     'tests/browser/showTheStep*',
+     'tests/browser/readAloudTranslate*',
+     'tests/browser/reviewMyWork*',
++    // The moving examples and the note cards inside the new student view.
++    'tests/browser/movingNotesInNewView*',
+     // The accommodation review's QA journey, run after its emulator test.
+     'tests/browser/accommodationReviewQa*',
+     // The Question Editor's own checks, and the assignments they build in node.
+diff --git a/tests/platform/pass3BrowserDriversInCi.test.mjs b/tests/platform/pass3BrowserDriversInCi.test.mjs
+index fe0a20b559ffc022fe3cf9093cb4be05e70a4fae..c4168392c529ed66e4387b76a3fb0d92d40d16c2 100644
+--- a/tests/platform/pass3BrowserDriversInCi.test.mjs
++++ b/tests/platform/pass3BrowserDriversInCi.test.mjs
+@@ -32,6 +32,7 @@ const SERVERS = {
+   teacher: /npx vite --config tests\/browser\/teacherWorkflow\/vite\.config\.mjs/,
+   a11yApp: /TEACHER_HARNESS_PORT=(\d+) npx vite --config tests\/browser\/accessibilityAppHarness\.vite\.config\.mjs/,
+   stubbed: /npx vite --config tests\/browser\/emulator\/vite\.config\.mjs[^\n]*--port (\d+)/,
++  movingNotes: /npx vite --config tests\/browser\/teacherWorkflow\/movingNotesNewView\.vite\.config\.mjs[^\n]*--port (\d+)/,
+   self: null,
+   vite: null,
+ };
+@@ -124,6 +125,9 @@ const DRIVERS = [
+   // #386 R12: the operand typed on a fresh Step Algebra stage outlives the
+   // server's copy of the drafts arriving, in the real App.
+   ['student-teacher-journeys.yml', 'step-algebra-operand', 'teacher', ['teacherWorkflow/stepAlgebraOperandDraftJourneys']],
++  // The moving examples and the note cards inside the new student view, the
++  // switches on in that step's server only.
++  ['student-teacher-journeys.yml', 'submit-and-finish', 'movingNotes', ['movingNotesInNewView']],
+   // Every question of every lesson renders for a student (2026-11-28 audit):
+   // the driver's self-test, then a stratified sample (its test is below).
+   ['student-teacher-journeys.yml', 'every-question-renders', 'plain', ['everyQuestionRenders']],
+@@ -162,7 +166,7 @@ for (const [workflow, job, server, drivers] of DRIVERS) {
+       assert.ok(start, `${job} starts the ${server} server before ${driver}`);
+       const port = start.match(pattern)[1];
+       if (server === 'plain') assert.match(step, /AUDIT_ORIGIN: "http:\/\/127\.0\.0\.1:5199"/, `${driver} is pointed at 5199`);
+-      if (server === 'stubbed') assert.match(step, new RegExp(`AUDIT_ORIGIN: "http://127\\.0\\.0\\.1:${port}"`), `${driver} is pointed at the stubbed server`);
++      if (server === 'stubbed' || server === 'movingNotes') assert.match(step, new RegExp(`AUDIT_ORIGIN: "http://127\\.0\\.0\\.1:${port}"`), `${driver} is pointed at the ${server} server`);
+       if (server === 'a11yApp') assert.match(step, new RegExp(`TEACHER_HARNESS_ORIGIN: "http://127\\.0\\.0\\.1:${port}"`), `${driver} is pointed at the accessibility App harness`);
+     });
+   });
+-- 
+2.43.0
+
