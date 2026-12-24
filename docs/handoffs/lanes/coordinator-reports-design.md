@@ -2,6 +2,26 @@
 
 Branch `claude/lane-coordinator-reports-design`, from `main` at `3c11bfcef`. Reports to the lanes lead. Newest first.
 
+## 24 December 2026, 13:22 UTC: a trap in the shared rig; none of my reported runs was empty
+
+**The lanes lead:**
+
+> A TRAP IN THE SHARED RIG, found by the new-teacher lane: when you run browser jobs with --only and a name matches no job, the runner runs NOTHING and still exits 0. A name needs its workflow too, such as student-teacher-journeys/teacher. From now: before you report any browser result run with --only, check that the number of jobs that actually ran is the number you asked for, and say that number in your report. If any result you have already reported to me came from --only, check its log now and tell me only if a run turned out to be empty.
+> Also known chance reds on main alone, until told otherwise: secureExamNavigation.mjs "the record keeps the points beside the answers" (about 1 in 10; the integrator's #961 cures it), and afterLastMiss.mjs in pass3-student-screens-2 (seen under load by two lanes). Report either as red with its count; do not call it your patch's and do not call it clean.
+
+I read the log of every run still kept that I reported:
+
+| Run | Asked for | Ran | Result |
+|---|---|---|---|
+| 4 student jobs, switches on, `716113f5d045` | 4 | 4 | 4 pass |
+| The same, switches off | 4 | 4 | 4 pass |
+| The rest of the list, switches on, `5083a3cd6aac` | 75 | 75 | 69 pass, 6 red; run again alone, 70 pass, 5 red |
+| Teacher and accessibility jobs, `498674247c56` | 16 | 16 | 16 pass |
+| Accessibility jobs with counted work, `df50a21a8c9c` | 12 | 12 | 12 pass |
+| The earlier reds on `main` alone, `df50a21a8c9c` | 6 | 6 | 2 pass, 4 red |
+
+One other run of mine was empty: the reds on `main` alone at 02:15. I saw it then, never counted it, and the last row replaces it.
+
 ## 24 December 2026, 13:12 UTC: `main` moved to `8397800f19fe`; the four live patches still apply
 
 **The lanes lead:**
