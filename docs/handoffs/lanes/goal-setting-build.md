@@ -41,6 +41,20 @@ January restack to settle, with the lanes lead's word. Everything else is raised
 | New teacher view, Goals page. Needs goals on | The button says "Back to TEKS & Mastery"; the tab says "Mastery" | no | teacher | this lane's, E3 (`GoalEvidencePage.jsx:211`) | harness school |
 | My goal panel, first card. Needs goals on | "Set a goal" and "Not now" look the same, so the main action does not stand out; its buttons also use the browser's font | no | student, visitor | this lane's, E2 (`MyGoalPanel.jsx:196`) | harness school |
 
+## 2026-12-24 15:06 UTC: the cheap check on the firm base: all four need a new cut, three of them for ledger records only
+
+Firm base: commit `0ebb7031917ed283e6f5aa3ebf93d7661b2333ce`, tree `62ee00308b54f8d055a51159b085b55af858cb23` (main `0949942742b6` with polish set A). No new cut is made: this lane has not been named for one.
+
+| Row | sha256 | What clashes | Code lines | Own tests with the code alone applied |
+|---|---|---|---|---|
+| 437 | `55ed974b8c05` | ledger record `WeeklyPathControls.jsx.json`: set A now has one too | apply | 4 of 4 |
+| 417, on 437 | `cc3e8a2cb0be` | not tried with its ledger, since 437 must go first | apply | 7 of 7, both rows |
+| "0 of 4" follow-up | `679743dd0540` | ledger record `MyMathPathApp.jsx.json` | apply, on top of 437 and 417 | 6 of 6 |
+| 26 | `ed6e7f6f8482` | ledger records of `MyMathPathApp.jsx`, `StudentLearningProfileView.jsx`, `WeeklyPathControls.jsx`; and one code hunk, `MyMathPathApp.jsx:352` | one hunk clashes: set A changed the line just below it | not run |
+
+- **None of the first three is already in set A.** With only their tests put on the firm base, 7 of 13 fail: every test that guards 437 or 417 except one, and the follow-up's new one. 26's new file and names are not in the firm base either.
+- The ledger tool and the order test were not run: they need the records joined first.
+
 ## 2026-12-24 14:49 UTC: the cheap check on main `0949942742b6` (tree `7bbe1e702889`, not green yet), and against the waiting cuts
 
 | Row | sha256 | On `0949942742b6` | Tree | Tests | Beside polish set A, files 5 to 11 and the My Math Path words (code only, shared files) |
