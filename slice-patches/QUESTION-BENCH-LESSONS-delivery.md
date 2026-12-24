@@ -2,7 +2,7 @@
 
 Patch: `QUESTION-BENCH-LESSONS.patch`, sha256 `4c9d2f359a59d9cb32a9472d353f5717ab023bbf10eab9dd685f7438b3fb7a80`.
 Base: after row 480, `f340908c7f6e`. Result tree: `9c719b9497275d88282deaf54ef7b3312bf05e5f`.
-It needs the owner's own yes.
+Owner's yes: Q397, 24 December: it may merge when green, after it is cut and run again on the final queue end, behind row 480. The ledger's words are to name Q397 in that cut.
 
 Audit eleven took the cut before (`d2342c3c`) **with changes**, all made here: two kinds of secure question could still reach the bench. **On this cut: take, when the full suite on its tree is clean, with the owner's yes.**
 
