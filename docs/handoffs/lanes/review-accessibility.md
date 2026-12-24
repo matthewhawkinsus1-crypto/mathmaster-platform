@@ -1762,6 +1762,8 @@ The ledger records of the patches in the yes still say "waits for the owner's ye
 - **Not cut again, on purpose:** `STAAR-REFERENCES-WINDOW-FITS-ALONE` and the three STAAR colour patches. They clash with main in the ledger record. Row 491's patch lands first and changes that record again, so they are cut once, after it.
 - **The browser jobs still running are for `5083a3cd6aac`.** #925 and #926 reach many of them; what must run again is worked out when the list ends.
 
+**F60 is still in the new teacher view on this main** (audit three asked, 01:14 UTC). `ClassAttendance.jsx:214` still switches the mark buttons off while a mark saves, and for every student, not only the one marked; lines 151, 219 and 220 do the same. Read in the code on `498674247c56`, not driven again; F60 was seen on screen on an earlier main. The file is the integrator's, so there is no patch from this lane. The two attendance patches here mend the screens teachers use today.
+
 ## The STAAR answer box: which patch owns which line (rows 491 and 226)
 
 **Agreed with the question-screen lane, 24 December, 01:04 UTC, as written below.** Row 491's `STAAR-ANSWER-BOX-COLOURS` goes first. Its file on this main is `0f2e8ab1ca89`, tree `6b2a7ad2112a` (it was `3c7a8f2ddc20`; that lane says the product lines are the same). Row 226 is cut once on top of it, after the owner has answered on both looks.
