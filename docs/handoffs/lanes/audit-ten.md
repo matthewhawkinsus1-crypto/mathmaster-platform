@@ -111,7 +111,7 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | HONORS-BUILDER-OFF | **TAKE**; full run clean |
 | GRADER-FUNCTION-NAME-FORMS | **TAKE**; full run clean |
 | GRADER-READER-KNOWS-FUNCTIONS and its TESTS | Replaced by the next row. **My TAKE was wrong:** I did not try a function's name in capitals |
-| GRADER-LOG-AFTER-A-LETTER `a7d309a4fd0a…` with GRADER-READER-KNOWS-FUNCTIONS-TWO `f6670ba30c2e…`, on main `498674247` | **DO NOT TAKE yet.** `Sin x` for `sin(x)` is right on main and wrong after. The account of the 577 holds |
+| GRADER-LOG-AFTER-A-LETTER `a7d309a4fd0a…` with GRADER-READER-KNOWS-FUNCTIONS-THREE `8148db23a22a…` (row 40), on main `498674247` | **TAKE**, final, the two together. The lane's full run is clean: 22,581 tests, 0 fail, 2 skipped. Replaces the second cut, `f6670ba30c2e…`, which I refused. It takes marks away on purpose |
 | GRADES-6-8-1-first-batch, recut `73b72c77764e…` | **TAKE**; full run clean |
 | GRADES-6-8-2-data-displays, server half, recut `8583b5fcb494…` | **TAKE**; full run clean |
 | GRADES-6-8-3-place-a-point, server half, recut `7798778fda40…` | **TAKE**; full run clean |
@@ -212,6 +212,18 @@ Raised only; none of these holds a patch unless its row says so.
 - **Planted faults:** 12. 8 red. 4 green: two are harmless or change nothing, one lets a power be written twice (`\sin^2(x)^3`), and one lets the stand-in letter clash with a letter already in the answer. The patch is right on both; no test holds it.
 - Raised, still refused as today: `\ln\frac32` for ln(3/2), `\sin 30^\circ` for sin(30°), the point `(\sin x,\cos x)`, and `x\ln x` for ln(x)x.
 - Raised, already so on main: `\ln3x` is marked right for ln(3)x, and `\ln(2)3` for ln(23).
+
+## Row 40, third cut: GRADER-LOG-AFTER-A-LETTER (`a7d309a4fd0a…`) with GRADER-READER-KNOWS-FUNCTIONS-THREE (`8148db23a22a…`): TAKE, together
+
+- **What made me refuse the second cut is mended.** `Sinx`, `Logx`, `sinA` and nine more give main's marks in all eight readers.
+- **Against the second cut** one code file differs, `algebraicForm.mjs`, and its tests. Trees `f76dc457bec9` and `e78b6aaacecb` match.
+- **23,170 new random answers**, main against this, judged by value. In a plain box 718 different answers stop being right, which is what the patch is for. 2,576 right ones are gained. 57 different ones are gained, in the shapes already known: two powers in a row, and a power on a bare number (`tlog 7^3` for `tlog(7)^3`). Main takes these without the letter in front.
+- **Right answers lost in a plain box: 30.** They have something more after a name without brackets: `tan y X` for `tan(y)X`, now read as tan(yX). It can be read both ways, and with brackets it stays right.
+- **Words:** 7,769 committed answers that hold letters, and everyday words with a function's name in them (`absolute value`, `exponent`, `total cost`), typed 56,594 ways. No mark is lost.
+- **One loss I missed on the second cut, and it has no excuse of two readings.** In the My Math Path reader for rational expressions only, a cube or higher of a function beside a letter is refused, even typed exactly as the key: `cln(x)^3`. No committed question meets it: 71 boxes use that reader and none has a function in its key. **Raised, not owed;** the lane should mend it before anyone writes such a question.
+- **Gates:** 2,485 of 2,485 nearby tests, 7 of 7 faults red, lint 0. Joined to today's main `60a4f37aa` (tree `b8a8f8631464`) with no conflict: ledger 0, build 0, first load no larger. No conflict with #945, #954, #958, #959 or #970.
+- **On release:** nothing stored is marked again. A student half way through who types `2sin(x)` for `sin(2x)` is now told it is wrong. Functions and Hosting both change.
+- **Not run by me:** the full suite, the emulator, a browser.
 
 ## GRADER-LOG-AFTER-A-LETTER (`a7d309a4fd0a…`) with GRADER-READER-KNOWS-FUNCTIONS-TWO (`f6670ba30c2e…`): DO NOT TAKE yet
 
