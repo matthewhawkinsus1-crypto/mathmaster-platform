@@ -56,7 +56,7 @@ A new test in `nothingOpen.test.mjs` holds the three together.
 - **Test names removed: 0** in every patch and in the three joins. One test in the standards' wording is rewritten under its own name. No test file is deleted.
 - Not run in a browser: a student who did the Warm-Up, during a Test. A platform test holds it.
 
-**Full suites:** the clean runs on the older trees are for the standards' wording, rows 236/233, row 480, the Question bench, the skill cards and "Your school" (`slice-patches/after-990/README.md`; "Your school": `bc4cb31c1d09`, 23,097 tests, 23,095 pass, 0 fail, 2 skipped, 13:11 to 14:01 UTC). None ran on the trees above. Row 459's is running on `88aea8b8f071`: the same program lines as the file here, before the two test changes audit eleven asked for.
+**Full suites:** the clean runs on the older trees are for the standards' wording, rows 236/233, row 480, the Question bench, the skill cards and "Your school" (`slice-patches/after-990/README.md`; "Your school": `bc4cb31c1d09`, 23,097 tests, 23,095 pass, 0 fail, 2 skipped, 13:11 to 14:01 UTC). None ran on the trees above. Row 459's is clean on `88aea8b8f071` (23,306 pass, 0 fail, 2 skipped; 15:03 UTC): the same program lines as the file here, before the two test changes audit eleven asked for.
 
 ## First load on Teacher Home, in bytes
 
