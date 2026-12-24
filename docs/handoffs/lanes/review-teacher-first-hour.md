@@ -903,6 +903,36 @@ All three together: tree `77c4ad9a546a`, ledger 0. **"To show"** in row 37 is on
 
 **Under way on all three together:** the full suite, and six browser jobs on rig `ea9fbd901`.
 
+## Second versions of the two late-answer drafts (P82, P81)
+
+Written 10:02 UTC, 24 December. HELD. Cut on main `96734c77e0d3` on the lead's word, after audit three's three notes. **The first versions, below, are the audited ones and stand until the audit has read these.**
+
+| | `export-says-late-answers-wait-2` | `grades-say-late-answer-waits-2` |
+|---|---|---|
+| sha256, tree alone | `ad53a1698906`, `045bd287de8e` | `6d14e0f7682c`, `055033795f26` |
+| Both, tree | `10a440e6884c` | |
+| What is new | A test of its own for a list the server cut short. "On Home" says when | An assignment with more time given and no decision yet. The results page ("See results") |
+| App files added | None | `StudentAssignmentResult.jsx` |
+| First load, by content | 0 bytes | 2 bytes fewer on student and teacher Home, 0 on sign-in |
+| Own tests | 8 | 8 |
+| Ledger, `switchLedger.test.mjs` | 0, 0 | 0, 0 |
+
+Both together: ledger 0; 957 tests in the files that name these screens pass. Each new part, broken, turns a test red (11 of 11). **Not run yet:** the full suite, any browser job, any look on the emulators.
+
+**Every sentence that differs from the first version**
+
+| Where | On main today | First version | Second version |
+|---|---|---|---|
+| Grade Export, usual view, a lesson and the last step | "Final grades are ready to export." and "Held back None" | "… Decide on Home, under “Answers that arrived after the close”." | "… Decide on Home after class, under “Answers that arrived after the close”." The usual Home hides that list while a class is in session or the room is shown |
+| The same, when the list could not be read | The same | "Could not be checked. Look on Home, under …" | "Could not be checked. Look on Home after class, under …" |
+| Grades, the teacher has given more time and not decided | "Missing" (or "Not Started"), "Not counted yet — nothing has been recorded for this assignment." | As on main | "Waiting for your teacher", "Not counted yet — your answer arrived after this closed. Your teacher will decide if it counts." |
+| Results page, the grade box | "Closed — not counted", "Not counted — this closed with no recorded work, so it is practice only now." | As on main | "Waiting for your teacher", and the same sentence as above |
+| Results page, a grade with a late answer beside it | No sentence | As on main | "An answer arrived after this closed and is not in this grade yet. Your teacher will decide if it counts." |
+| Results page, a part with nothing counted | "Not attempted" | As on main | "Nothing counted yet" |
+| Results page, below | "This assignment is past its final deadline, so the grade above can no longer change." | As on main | "This assignment is past its final deadline. The grade above can still change: your teacher will decide if your late answer counts." |
+
+The new view's "Decide in Grading, To review, under …" is as it was. **Left as it is:** the results page's list of questions comes from the server and still says "Not answered" and "No answer recorded" for the waiting one.
+
 ## Two drafts: other screens say when a late answer waits (P82, P81)
 
 Written 24 December, 08:01 UTC. HELD, neither has the owner's yes. Cut on main `df50a21a8c9c`, each alone; they also apply together, in either order. Searched first: no branch has either. **P83 is not cut here: it exists,** `HOME-SAYS-LATE-ANSWERS-WAIT.patch` on `claude/lane-blank-submit`.

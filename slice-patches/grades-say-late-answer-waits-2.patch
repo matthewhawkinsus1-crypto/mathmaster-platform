@@ -1,0 +1,405 @@
+diff --git a/docs/plans/switch-ledger/src/components/student/GradeSectionBreakdown.jsx.json b/docs/plans/switch-ledger/src/components/student/GradeSectionBreakdown.jsx.json
+new file mode 100644
+index 000000000..37ce15c8a
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/student/GradeSectionBreakdown.jsx.json
+@@ -0,0 +1,4 @@
++[
++{"key":"4ceab0c7c36cda19","at":"+31,3","box":"a","what":"Grades and an assignment's results say an answer that arrived after the close is waiting for the teacher, instead of no recorded work and Not attempted; no grade or average changes. Needs the owner's yes"},
++{"key":"a34db7f803855aae","at":"+71","box":"a","what":"Grades and an assignment's results say an answer that arrived after the close is waiting for the teacher, instead of no recorded work and Not attempted; no grade or average changes. Needs the owner's yes"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/student/StudentAssignmentResult.jsx.json b/docs/plans/switch-ledger/src/components/student/StudentAssignmentResult.jsx.json
+index 1199ce46d..cb3d414d5 100644
+--- a/docs/plans/switch-ledger/src/components/student/StudentAssignmentResult.jsx.json
++++ b/docs/plans/switch-ledger/src/components/student/StudentAssignmentResult.jsx.json
+@@ -1,6 +1,12 @@
+ [
++{"key":"052ceee02d5e6856","at":"+70","box":"a","what":"Grades and an assignment's results say an answer that arrived after the close is waiting for the teacher, instead of no recorded work and Not attempted; no grade or average changes. Needs the owner's yes"},
++{"key":"3bf5243189c1c059","at":"+128","box":"a","what":"Grades and an assignment's results say an answer that arrived after the close is waiting for the teacher, instead of no recorded work and Not attempted; no grade or average changes. Needs the owner's yes"},
++{"key":"469b817448c0c5e1","at":"+361","box":"a","what":"Grades and an assignment's results say an answer that arrived after the close is waiting for the teacher, instead of no recorded work and Not attempted; no grade or average changes. Needs the owner's yes"},
+ {"key":"6ef64cbd63d596f2","at":"+127","box":"c","what":"the result page works out the skill \"Practice this skill\" opens, with the rule App used: the same button for the same assignments"},
+ {"key":"91d9ed8193fd6d55","at":"+407,2","box":"c","what":"the result page works out the skill \"Practice this skill\" opens, with the rule App used: the same button for the same assignments"},
+ {"key":"961b1368661d81f7","at":"+75,6","box":"c","what":"the result page works out the skill \"Practice this skill\" opens, with the rule App used: the same button for the same assignments"},
+-{"key":"bb982b74f521dfc3","at":"+10","box":"c","what":"the result page works out the skill \"Practice this skill\" opens, with the rule App used: the same button for the same assignments"}
++{"key":"9690c2ab34b5990b","at":"+14,2","box":"a","what":"Grades and an assignment's results say an answer that arrived after the close is waiting for the teacher, instead of no recorded work and Not attempted; no grade or average changes. Needs the owner's yes"},
++{"key":"bb982b74f521dfc3","at":"+10","box":"c","what":"the result page works out the skill \"Practice this skill\" opens, with the rule App used: the same button for the same assignments"},
++{"key":"c2f26f1cb085ff50","at":"+356","box":"a","what":"Grades and an assignment's results say an answer that arrived after the close is waiting for the teacher, instead of no recorded work and Not attempted; no grade or average changes. Needs the owner's yes"},
++{"key":"c3a71a2ecdbe10c8","at":"+328","box":"a","what":"Grades and an assignment's results say an answer that arrived after the close is waiting for the teacher, instead of no recorded work and Not attempted; no grade or average changes. Needs the owner's yes"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/student/StudentGradeCenter.jsx.json b/docs/plans/switch-ledger/src/components/student/StudentGradeCenter.jsx.json
+new file mode 100644
+index 000000000..76527f320
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/student/StudentGradeCenter.jsx.json
+@@ -0,0 +1,5 @@
++[
++{"key":"34e2a9601d8a8a24","at":"+18,2","box":"a","what":"Grades and an assignment's results say an answer that arrived after the close is waiting for the teacher, instead of no recorded work and Not attempted; no grade or average changes. Needs the owner's yes"},
++{"key":"adfa703e6a84e6a1","at":"+342","box":"a","what":"Grades and an assignment's results say an answer that arrived after the close is waiting for the teacher, instead of no recorded work and Not attempted; no grade or average changes. Needs the owner's yes"},
++{"key":"d07ce8ada5d7386f","at":"+595,2","box":"a","what":"Grades and an assignment's results say an answer that arrived after the close is waiting for the teacher, instead of no recorded work and Not attempted; no grade or average changes. Needs the owner's yes"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/student/useLateAnswersWaiting.js.json b/docs/plans/switch-ledger/src/components/student/useLateAnswersWaiting.js.json
+new file mode 100644
+index 000000000..7db0f7ae6
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/student/useLateAnswersWaiting.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"356b3fc6a17c91cf","at":"+1,31 (added)","box":"a","what":"Grades and an assignment's results say an answer that arrived after the close is waiting for the teacher, instead of no recorded work and Not attempted; no grade or average changes. Needs the owner's yes"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/student/lateAnswersWaiting.js.json b/docs/plans/switch-ledger/src/platform/student/lateAnswersWaiting.js.json
+new file mode 100644
+index 000000000..cb23bc8ad
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/student/lateAnswersWaiting.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"cc8cdb3fde0edd23","at":"+1,58 (added)","box":"a","what":"Grades and an assignment's results say an answer that arrived after the close is waiting for the teacher, instead of no recorded work and Not attempted; no grade or average changes. Needs the owner's yes"}
++]
+diff --git a/src/components/student/GradeSectionBreakdown.jsx b/src/components/student/GradeSectionBreakdown.jsx
+index 0d9e43f5f..4a4f6bfbc 100644
+--- a/src/components/student/GradeSectionBreakdown.jsx
++++ b/src/components/student/GradeSectionBreakdown.jsx
+@@ -28,7 +28,9 @@ const SECTION_LABEL = {
+ // breakdown shows the section grades alone, exactly as before.
+ // `spellExitTicket`: this breakdown is the screen's first mention of the exit
+ // ticket (a result page has one breakdown; Grades has one per row).
+-export default function GradeSectionBreakdown({ sections = {}, shares = null, hidden = false, compact = false, spellExitTicket = true }) {
++// `notAttempted`: other words for a section with nothing counted, while an
++// answer waits for the teacher (lateAnswersWaiting.js).
++export default function GradeSectionBreakdown({ sections = {}, shares = null, hidden = false, compact = false, spellExitTicket = true, notAttempted = 'Not attempted' }) {
+   const present = SECTION_GRADE_KEYS
+     .map((key) => ({ key, split: sections?.[key] || null }))
+     .filter(({ split }) => Number(split?.total) > 0);
+@@ -66,7 +68,7 @@ export default function GradeSectionBreakdown({ sections = {}, shares = null, hi
+               {key === 'dol' && spellExitTicket ? EXIT_TICKET_SPELLED_OUT : SECTION_LABEL[key]}
+             </div>
+             <div style={{ marginTop: 2, fontSize: excused || noEvidence || hidden ? 'calc(13 * var(--mm-px))' : 'calc(18 * var(--mm-px))', fontWeight: 900, color: excused ? 'var(--mm-accent-text)' : noEvidence ? 'var(--mm-text-muted)' : 'var(--mm-text-strong)', overflowWrap: 'anywhere' }}>
+-              {hidden ? <HiddenGradeMask /> : excused ? '✓ Excused (Practice Pass)' : noEvidence ? 'Not attempted' : `${split.score}%`}
++              {hidden ? <HiddenGradeMask /> : excused ? '✓ Excused (Practice Pass)' : noEvidence ? notAttempted : `${split.score}%`}
+             </div>
+             {!excused && Number.isFinite(Number(shares?.[key]?.sharePercent)) && Number(shares?.[key]?.possibleWeight) > 0 && (
+               <div data-section-share={key} style={{ marginTop: 2, fontSize: 'calc(11 * var(--mm-px))', color: 'var(--mm-text-muted)', overflowWrap: 'anywhere' }}>
+diff --git a/src/components/student/StudentAssignmentResult.jsx b/src/components/student/StudentAssignmentResult.jsx
+index 97a9370f9..a8c512650 100644
+--- a/src/components/student/StudentAssignmentResult.jsx
++++ b/src/components/student/StudentAssignmentResult.jsx
+@@ -11,6 +11,8 @@ import { resolveAssignmentPathLaunch } from '../../platform/path/assignmentPathL
+ import { OPEN_NOTICE, describeOpenNotice } from '../../platform/student/studentOpenGate.js';
+ import { formatDateTime, studentDueText } from '../../assignmentLifecycle';
+ import ExtensionNote from './ExtensionNote.jsx';
++import useLateAnswersWaiting from './useLateAnswersWaiting.js';
++import { LATE_ANSWER_WORDS, withLateAnswerWaiting } from '../../platform/student/lateAnswersWaiting.js';
+ 
+ /*
+  * ONE ASSIGNMENT'S RESULT — AND WHAT TO DO NEXT.
+@@ -65,7 +67,7 @@ const actionStyle = (primary) => ({
+ });
+ 
+ export default function StudentAssignmentResult({
+-  entry,
++  entry: recordedEntry,
+   // The Classroom section a split link arrived through, when there was one.
+   sectionLabel = null,
+   supportPresentation = {},
+@@ -123,6 +125,7 @@ export default function StudentAssignmentResult({
+   // For tests and the browser harness; the page otherwise reads the clock.
+   nowValue = undefined,
+ }) {
++  const entry = withLateAnswerWaiting(recordedEntry, useLateAnswersWaiting());
+   const cameFromGrades = origin === LEVEL.GRADES;
+   const practiceSkill = onPracticeSkill && practiceSkillFor ? resolveAssignmentPathLaunch(practiceSkillFor) : null;
+   // The label comes from the navigation model, which owns the rule that a Back
+@@ -322,7 +325,7 @@ export default function StudentAssignmentResult({
+           </section>
+         )}
+ 
+-        <GradeSectionBreakdown sections={entry.sections} />
++        <GradeSectionBreakdown sections={entry.sections} notAttempted={entry.lateAnswerWaits ? LATE_ANSWER_WORDS.section : undefined} />
+         <TestCycleGradeBreakdown entry={entry} />
+         {recoveryPanel}
+ 
+@@ -350,12 +353,12 @@ export default function StudentAssignmentResult({
+ 
+         {entry.frozen && !reviewPanel && (
+           <p style={{ margin: '14px 0 0', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.55, color: 'var(--mm-text-muted)' }}>
+-            This assignment is past its final deadline, so the grade above can no longer change. Opening it again gives you every question with full solutions — your recorded answers are not replayed, and the scores above are the record. Nothing you do there changes this grade or your Google Classroom score.
++            {entry.lateAnswerWaits ? LATE_ANSWER_WORDS.closedButWaiting : 'This assignment is past its final deadline, so the grade above can no longer change.'}{' '}Opening it again gives you every question with full solutions — your recorded answers are not replayed, and the scores above are the record. Nothing you do there changes this grade or your Google Classroom score.
+           </p>
+         )}
+         {entry.frozen && reviewPanel && (
+           <p style={{ margin: '14px 0 0', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.55, color: 'var(--mm-text-muted)' }}>
+-            This assignment is past its final deadline, so the grade above can no longer change. Trying it again changes nothing here — not this grade or your Google Classroom score.
++            {entry.lateAnswerWaits ? LATE_ANSWER_WORDS.closedButWaiting : 'This assignment is past its final deadline, so the grade above can no longer change.'}{' '}Trying it again changes nothing here — not this grade or your Google Classroom score.
+           </p>
+         )}
+ 
+diff --git a/src/components/student/StudentGradeCenter.jsx b/src/components/student/StudentGradeCenter.jsx
+index 994c99256..f2d8fd5aa 100644
+--- a/src/components/student/StudentGradeCenter.jsx
++++ b/src/components/student/StudentGradeCenter.jsx
+@@ -15,6 +15,8 @@ import ExtensionNote from './ExtensionNote.jsx';
+ import MyExtensions from './MyExtensions.jsx';
+ import MyTeamsGrade from './MyTeamsGrade.jsx';
+ import useMyTeamsGrades from '../../platform/student/useMyTeamsGrades.js';
++import useLateAnswersWaiting from './useLateAnswersWaiting.js';
++import { LATE_ANSWER_WORDS, withLateAnswersWaiting } from '../../platform/student/lateAnswersWaiting.js';
+ import { TEAMS_DESTINATION, buildTeamsGradebook, resolveTeamsTarget } from '../../platform/student/teamsGradebookModel.js';
+ import { TEAMS_LATE_PASS_KIND, buildTeamsNextSteps } from '../../platform/student/teamsNextStepsModel.js';
+ import { checkLatePassUse, spendLatePass } from '../../platform/rewards/rewardsClient.js';
+@@ -337,7 +339,7 @@ function GradeRow({ entry, hidden, onOpenResult, onPractice, onStart, today = nu
+       )}
+ 
+       <WorkloadReceipt receipt={entry.workloadReceipt} showGrade={!hidden && entry.displayGrade !== null} />
+-      <GradeSectionBreakdown sections={entry.sections} shares={entry.sectionShares} hidden={hidden} compact spellExitTicket={spellExitTicket} />
++      <GradeSectionBreakdown sections={entry.sections} shares={entry.sectionShares} hidden={hidden} compact notAttempted={entry.lateAnswerWaits ? LATE_ANSWER_WORDS.section : undefined} spellExitTicket={spellExitTicket} />
+       <TestCycleGradeBreakdown entry={entry} hidden={hidden} compact />
+ 
+       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 14 }}>
+@@ -590,7 +592,8 @@ export default function StudentGradeCenter({
+     open: (entry) => setLatePassFor({ assignmentId: entry.assignmentId, title: entry.title || 'this assignment' }),
+   } : null;
+   const [missingRequest, setMissingRequest] = useState(0);
+-  const { periodGroups = [], currentPeriod, currentSummary, pastPeriodGroups = [], courseLabel } = gradeCenter || {};
++  const lateAnswers = useLateAnswersWaiting(studentId);
++  const { periodGroups = [], currentPeriod, currentSummary, pastPeriodGroups = [], courseLabel } = useMemo(() => withLateAnswersWaiting(gradeCenter, lateAnswers), [gradeCenter, lateAnswers]) || {};
+   const currentGroup = periodGroups.find((group) => group.period.isCurrent) || null;
+   // D9: "Exit ticket (DOL)" once on Grades — on the first row, in screen order,
+   // whose breakdown shows an exit ticket; "Exit ticket" on every other.
+diff --git a/src/components/student/useLateAnswersWaiting.js b/src/components/student/useLateAnswersWaiting.js
+new file mode 100644
+index 000000000..2bfc3b818
+--- /dev/null
++++ b/src/components/student/useLateAnswersWaiting.js
+@@ -0,0 +1,31 @@
++import { useEffect, useState } from 'react';
++import { collection, getDocs, query, where } from 'firebase/firestore';
++import { auth, db } from '../../firebase.js';
++
++// SUBMISSION_DISPOSITION.HELD_FOR_TEACHER, written out: its module is in the first load, and a second reader split that file.
++const HELD_FOR_TEACHER = 'held-for-teacher';
++
++/**
++ * The assignments where this student has an answer waiting for the teacher,
++ * from the student's own receipts. Asked once as the screen opens; if it cannot
++ * be read, the screen says what it said before. With no `studentId` (the results
++ * page has none) it is the signed-in student's own; a teacher has none.
++ */
++export default function useLateAnswersWaiting(studentId) {
++  const [waiting, setWaiting] = useState(null);
++  useEffect(() => {
++    setWaiting(null);
++    if (studentId === null) return undefined;
++    let current = true;
++    const own = async () => studentId || (await auth.currentUser?.getIdTokenResult())?.claims?.studentId || null;
++    own().then((id) => (id ? getDocs(query(
++      collection(db, 'studentSubmissionReceipts'),
++      where('studentId', '==', String(id)),
++      where('disposition', '==', HELD_FOR_TEACHER),
++    )) : { docs: [] }))
++      .then((found) => { if (current) setWaiting(new Set(found.docs.map((entry) => entry.data()?.assignmentId).filter(Boolean))); })
++      .catch(() => {});
++    return () => { current = false; };
++  }, [studentId]);
++  return waiting;
++}
+diff --git a/src/platform/student/lateAnswersWaiting.js b/src/platform/student/lateAnswersWaiting.js
+new file mode 100644
+index 000000000..133f4ac28
+--- /dev/null
++++ b/src/platform/student/lateAnswersWaiting.js
+@@ -0,0 +1,58 @@
++/*
++ * GRADES AND AN ASSIGNMENT'S RESULTS, WHILE A LATE ANSWER WAITS FOR THE TEACHER.
++ *
++ * An answer that arrived after the close is in no grade until the teacher
++ * decides. Until then "closed with no recorded work" and "Not attempted" are
++ * not true of its assignment. Only the words and the two counts beside the
++ * grade change here; the grade, the average and what can be opened do not.
++ */
++import { EXCLUSION_REASON, GRADE_STATUS } from './studentGradeCenterModel.js';
++
++export const LATE_ANSWER_WORDS = Object.freeze({
++  label: 'Waiting for your teacher',
++  notCounted: 'Not counted yet — your answer arrived after this closed. Your teacher will decide if it counts.',
++  besideAGrade: 'An answer arrived after this closed and is not in this grade yet. Your teacher will decide if it counts.',
++  section: 'Nothing counted yet',
++  // On the results page, in place of "so the grade above can no longer change".
++  closedButWaiting: 'This assignment is past its final deadline. The grade above can still change: your teacher will decide if your late answer counts.',
++});
++
++// Where an assignment with nothing recorded is counted beside the grade.
++const COUNTED_AS = Object.freeze({ [GRADE_STATUS.PRACTICE_ONLY]: 'closed', [GRADE_STATUS.MISSING]: 'missing' });
++// "No recorded work", and "nothing has been recorded" when the teacher has since given more time.
++const NOTHING_RECORDED = new Set([EXCLUSION_REASON.PRACTICE_ONLY, EXCLUSION_REASON.NO_EVIDENCE]);
++
++/** One assignment's entry, for Grades and for its results page, given the ids with an answer waiting. */
++export const withLateAnswerWaiting = (entry, waiting) => {
++  if (!entry || !waiting?.has(entry.assignmentId)) return entry;
++  if (NOTHING_RECORDED.has(entry.exclusionReason)) {
++    return { ...entry, lateAnswerWaits: true, statusLabel: LATE_ANSWER_WORDS.label, exclusionText: LATE_ANSWER_WORDS.notCounted };
++  }
++  // A grade the teacher set, an excused assignment and one with a reason of its own keep their words.
++  if (entry.teacherGradeText || entry.exclusionText) return entry;
++  return { ...entry, lateAnswerWaits: true, exclusionText: LATE_ANSWER_WORDS.besideAGrade };
++};
++
++const waitingGroup = (group, waiting) => {
++  const entries = group.entries.map((entry) => withLateAnswerWaiting(entry, waiting));
++  if (entries.every((entry, index) => entry === group.entries[index])) return group;
++  // Counted with "waiting on your teacher" instead of missing, closed or not started.
++  const summary = { ...group.summary };
++  entries.filter((entry) => entry.lateAnswerWaits && NOTHING_RECORDED.has(entry.exclusionReason)).forEach((entry) => {
++    summary.pending += 1;
++    summary[COUNTED_AS[entry.status] || 'notCountedOther'] -= 1;
++  });
++  return { ...group, entries, summary };
++};
++
++/** The grade center as Grades draws it, given the ids of the assignments with an answer waiting. */
++export const withLateAnswersWaiting = (gradeCenter, waiting) => {
++  if (!gradeCenter || !waiting?.size) return gradeCenter;
++  const periodGroups = (gradeCenter.periodGroups || []).map((group) => waitingGroup(group, waiting));
++  return {
++    ...gradeCenter,
++    periodGroups,
++    pastPeriodGroups: (gradeCenter.pastPeriodGroups || []).map((group) => waitingGroup(group, waiting)),
++    currentSummary: periodGroups.find((group) => group.period.isCurrent)?.summary || gradeCenter.currentSummary,
++  };
++};
+diff --git a/tests/platform/gradesSayLateAnswerWaits.test.mjs b/tests/platform/gradesSayLateAnswerWaits.test.mjs
+new file mode 100644
+index 000000000..74d2d4a89
+--- /dev/null
++++ b/tests/platform/gradesSayLateAnswerWaits.test.mjs
+@@ -0,0 +1,131 @@
++// GRADES, WHILE A LATE ANSWER WAITS FOR THE TEACHER.
++//
++// The question page says "Your answer arrived after the assignment closed. Your teacher will decide if it counts."
++// Grades said "this closed with no recorded work, so it is practice only now." and "Not attempted" of the same answer.
++// The words now agree. No grade, average or button changes.
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import React from 'react';
++import { renderToStaticMarkup } from 'react-dom/server';
++import { GRADE_STATUS, buildStudentGradeCenter, describeGradeMath } from '../../src/platform/student/studentGradeCenterModel.js';
++import { LATE_ANSWER_WORDS, withLateAnswerWaiting, withLateAnswersWaiting } from '../../src/platform/student/lateAnswersWaiting.js';
++import { SUBMISSION_DISPOSITION } from '../../functions/shared/studentSubmissionDisposition.mjs';
++import { executableSource } from './helpers/sourceContract.mjs';
++
++const read = (file) => executableSource(readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8'));
++const correct = { status: 'correct', attemptCount: 1, totalAttempts: 1 };
++const lesson = (id) => ({
++  id, title: id, schemaVersion: 5, assignedClassIds: ['c1'],
++  dueAt: '2026-09-07T12:00:00.000Z', lateDueAt: '2026-09-08T12:00:00.000Z',
++  sections: [{ id: 'classwork', role: 'classwork', title: 'Classwork', questions: [{ id: 'q1' }, { id: 'q2' }] }],
++});
++const build = (extra = {}) => buildStudentGradeCenter({
++  assignments: [lesson('empty'), lesson('part'), lesson('other')], classId: 'c1', classPeriod: 'Period 1', studentId: 's1',
++  nowValue: Date.parse('2026-09-09T12:00:00.000Z'), tracker: { part: { 0: correct }, other: { 0: correct, 1: correct } }, ...extra,
++});
++
++// The row as Grades draws it.
++const rowOf = (center, id) => center.periodGroups.flatMap((group) => group.entries).find((entry) => entry.assignmentId === id);
++
++let vite;
++before(async () => {
++  const { createServer } = await import('vite');
++  vite = await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'silent' });
++});
++after(async () => { await vite?.close(); });
++
++test('a closed assignment with nothing else recorded: waiting for the teacher, not "no recorded work"', () => {
++  const plain = build();
++  assert.equal(rowOf(plain, 'empty').status, GRADE_STATUS.PRACTICE_ONLY, 'the fixture is the case');
++  assert.match(rowOf(plain, 'empty').exclusionText, /closed with no recorded work/);
++  const center = withLateAnswersWaiting(plain, new Set(['empty']));
++  const entry = rowOf(center, 'empty');
++  assert.equal(entry.statusLabel, 'Waiting for your teacher');
++  assert.equal(entry.exclusionText, 'Not counted yet — your answer arrived after this closed. Your teacher will decide if it counts.');
++  assert.equal(center.currentSummary.pending, plain.currentSummary.pending + 1);
++  assert.equal(center.currentSummary.closed, plain.currentSummary.closed - 1);
++  assert.match(describeGradeMath(center.currentSummary).lines.join(' '), /1 waiting on your teacher/);
++  assert.doesNotMatch(describeGradeMath(center.currentSummary).lines.join(' '), /closed with no work recorded/);
++});
++
++test('beside a grade, the row says the late answer is not in it', () => {
++  const center = withLateAnswersWaiting(build(), new Set(['part']));
++  const entry = rowOf(center, 'part');
++  assert.equal(entry.exclusionText, LATE_ANSWER_WORDS.besideAGrade);
++  assert.equal(entry.statusLabel, rowOf(build(), 'part').statusLabel);
++});
++
++test('no grade, average, status or button changes, and nothing at all when nothing waits', () => {
++  const plain = build();
++  assert.equal(withLateAnswersWaiting(plain, new Set()), plain);
++  assert.equal(withLateAnswersWaiting(plain, null), plain, 'not read yet, or could not be read');
++  const center = withLateAnswersWaiting(plain, new Set(['empty', 'part']));
++  assert.equal(center.currentSummary.score, plain.currentSummary.score);
++  assert.equal(center.currentSummary.graded, plain.currentSummary.graded);
++  for (const id of ['empty', 'part', 'other']) {
++    const [was, is] = [rowOf(plain, id), rowOf(center, id)];
++    for (const field of ['status', 'displayGrade', 'actions', 'sections', 'weights', 'countsTowardPeriodGrade']) assert.deepEqual(is[field], was[field], `${id}.${field}`);
++  }
++  assert.equal(rowOf(center, 'other'), rowOf(plain, 'other'));
++});
++
++test('the teacher gave more time and has not decided: still waiting, not "Missing" and nothing recorded', () => {
++  for (const [name, dates, was] of [
++    ['late window open again', { lateDueAt: '2026-09-12T12:00:00.000Z' }, 'missing'],
++    ['due again later', { dueAt: '2026-09-11T12:00:00.000Z', lateDueAt: '2026-09-12T12:00:00.000Z' }, 'notCountedOther'],
++  ]) {
++    const plain = build({ assignments: [{ ...lesson('empty'), ...dates }, lesson('other')] });
++    assert.match(rowOf(plain, 'empty').exclusionText, /nothing has been recorded/, `${name}: the fixture is the case`);
++    const center = withLateAnswersWaiting(plain, new Set(['empty']));
++    assert.equal(rowOf(center, 'empty').statusLabel, LATE_ANSWER_WORDS.label, name);
++    assert.equal(rowOf(center, 'empty').exclusionText, LATE_ANSWER_WORDS.notCounted, name);
++    assert.equal(rowOf(center, 'empty').status, rowOf(plain, 'empty').status, `${name}: what can be opened is as it was`);
++    assert.equal(center.currentSummary[was], plain.currentSummary[was] - 1, name);
++    assert.equal(center.currentSummary.pending, plain.currentSummary.pending + 1, name);
++    assert.equal(center.currentSummary.score, plain.currentSummary.score, name);
++  }
++});
++
++test('the results page says what Grades says, and not that the grade can no longer change', async () => {
++  const Result = (await vite.ssrLoadModule('/src/components/student/StudentAssignmentResult.jsx')).default;
++  const entry = rowOf(build(), 'empty');
++  const page = (props) => renderToStaticMarkup(React.createElement(Result, { nowValue: Date.parse('2026-09-09T12:00:00.000Z'), reviewPanel: 'x', ...props })).replace(/<!-- -->/g, '');
++  const plain = page({ entry });
++  assert.match(plain, /so the grade above can no longer change\. Trying it again changes nothing here/);
++  assert.match(plain, /closed with no recorded work/);
++  const waiting = page({ entry: withLateAnswerWaiting(entry, new Set(['empty'])) });
++  assert.match(waiting, /Your teacher will decide if it counts/);
++  assert.match(waiting, /Nothing counted yet/);
++  assert.match(waiting, /The grade above can still change: your teacher will decide if your late answer counts\. Trying it again changes nothing here/);
++  assert.doesNotMatch(waiting, /can no longer change|no recorded work|Not attempted/);
++  const unreviewed = page({ entry: withLateAnswerWaiting(entry, new Set(['empty'])), reviewPanel: null });
++  assert.match(unreviewed, /The grade above can still change: your teacher will decide if your late answer counts\. Opening it again/);
++  assert.doesNotMatch(unreviewed, /can no longer change/);
++  assert.match(read('src/components/student/StudentAssignmentResult.jsx'), /const entry = withLateAnswerWaiting\(recordedEntry, useLateAnswersWaiting\(\)\);/);
++});
++
++test('a grade the teacher set keeps its own words', () => {
++  const plain = build({ teacherGradeOverridesByAssignment: { part: { __assignment: { active: true, score: 0, reasonCode: 'cellPhoneUse' } } } });
++  assert.ok(rowOf(plain, 'part').teacherGradeText, 'the fixture is the case');
++  assert.equal(rowOf(withLateAnswersWaiting(plain, new Set(['part'])), 'part'), rowOf(plain, 'part'));
++});
++
++test('a section with nothing counted says so, and "Not attempted" everywhere else', async () => {
++  const Breakdown = (await vite.ssrLoadModule('/src/components/student/GradeSectionBreakdown.jsx')).default;
++  const sections = { warmup: { total: 1, attempted: 0, score: 0 } };
++  assert.match(renderToStaticMarkup(React.createElement(Breakdown, { sections })), /Not attempted/);
++  const waiting = renderToStaticMarkup(React.createElement(Breakdown, { sections, notAttempted: LATE_ANSWER_WORDS.section }));
++  assert.match(waiting, /Nothing counted yet/);
++  assert.doesNotMatch(waiting, /Not attempted/);
++});
++
++test('Grades reads only this student\'s own waiting receipts, and draws what they change', () => {
++  const hook = read('src/components/student/useLateAnswersWaiting.js');
++  assert.match(hook, /where\('studentId', '==', String\(id\)\),\s*where\('disposition', '==', HELD_FOR_TEACHER\)/);
++  assert.equal(hook.match(/const HELD_FOR_TEACHER = '([^']+)';/)[1], SUBMISSION_DISPOSITION.HELD_FOR_TEACHER);
++  const screen = read('src/components/student/StudentGradeCenter.jsx');
++  assert.match(screen, /useLateAnswersWaiting\(studentId\)/);
++  assert.match(screen, /withLateAnswersWaiting\(gradeCenter, lateAnswers\)/);
++  assert.match(screen, /notAttempted=\{entry\.lateAnswerWaits \? LATE_ANSWER_WORDS\.section : undefined\}/);
++});

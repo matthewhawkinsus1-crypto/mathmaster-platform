@@ -12,6 +12,8 @@ None is applied to main by this lane. Details, trees and exit codes: `docs/hando
 | `student-record-opens-on-lessons.patch` | `09ddd931dc25` | The full student record opens with the latest lessons (walk row 20). What it meets: below | **HELD DRAFT**, main `df50a21a8c9c` | Not yet | Not yet |
 | `gradebook-with-no-lessons.patch` | `c1507a4c643c` | The Gradebook of a class with no lessons says so (walk row 37) | **HELD DRAFT**, main `df50a21a8c9c` | Not yet | Not yet |
 | `case-skills-plain-words.patch` | `ffa25832a15c` | Case review, Skills: skills first, rules in plain words (walk row 30) | **HELD DRAFT**, main `df50a21a8c9c` | Not yet | Not yet |
+| `export-says-late-answers-wait-2.patch` | `ad53a1698906` | The next row with audit three's notes cured, on main `96734c77e0d3` | **HELD DRAFT**; in place of the next row once audited | Not yet | Not yet |
+| `grades-say-late-answer-waits-2.patch` | `6d14e0f7682c` | The first `grades-say-late-answer-waits` with audit three's note cured, and the results page | **HELD DRAFT**; in its place once audited | Not yet | Not yet |
 | `export-says-late-answers-wait.patch` | `b0b2fc9a865e` | Grade Export says when a late answer waits (P82) | **HELD DRAFT**, main `df50a21a8c9c` | Yes: audit three, TAKE once the owner says yes | Not yet |
 | `grades-say-late-answer-waits.patch` | `2d3ede31c492` | The student's Grades says so too (P81) | **HELD DRAFT**, main `df50a21a8c9c` | Yes: audit three, TAKE once the owner says yes | Not yet |
 | `assign-to-class-dead-end.patch` | `3d6f623687d8` | Assign to class (finding 2) | **ON MAIN** through #922; nothing left to land | Yes: TAKE | Yes, Q203 |
