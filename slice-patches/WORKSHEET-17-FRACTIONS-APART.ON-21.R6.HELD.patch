@@ -1,30 +1,30 @@
 diff --git a/docs/plans/switch-ledger/notes/worksheet-whole.md b/docs/plans/switch-ledger/notes/worksheet-whole.md
-index 667348f3a2d4846c6eb87464012fb437153af84d..51685b394f99c389d502a9f255bac97b7f1cfb30 100644
+index 072ccc4fd4924eb4973326c615d71331c816f764..20aa342c30b16bf3d4ac75bb25f24c3ca85dc364 100644
 --- a/docs/plans/switch-ledger/notes/worksheet-whole.md
 +++ b/docs/plans/switch-ledger/notes/worksheet-whole.md
-@@ -94,3 +94,5 @@ A graph that goes on past its window has an arrowhead there, as on screen. The s
- **Patch 18, the key graphs the solution** (on top of patch 16). Every hunk is box (d) and **waits for the owner's yes**. `assignmentAnswerKeyLines.js`: where an inequality says "Then graph its solution", the key says the graph too, "Number-line graph: open circle at 3, shaded left", in the words it has for a number-line question. 42 of the sheets' questions printed no graph on the key. `assignmentWorksheetWorkspaces.js`: the question "is its solution to be graphed?" is one function, read by the sheet and the key; the sheet does not change. Held by `tests/platform/answerKeyAnswersEveryQuestion.test.mjs`.
+@@ -98,3 +98,5 @@ A graph that goes on past its window has an arrowhead there, as on screen. The s
+ **Patch 20, where the graph is** (on top of patch 19). Every hunk is box (d) and **waits for the owner's yes**. Patches 3 and 4 let a long question run over several pages, and some of its pieces then stand on a page without the graph, cards or table they ask about. `main` never parts a question. `assignmentWorksheetPdf.js` and `worksheetPageFlow.js`: such a piece says "Its graph is on page 5." under its title. Held by `tests/platform/worksheetPagesAsRead.test.mjs`, on all 171 sheets, and `worksheetPageFlow.test.mjs`.
  
- **Patch 19, a test for patch 9** (on top of patch 18). No source line changes. A formula is measured with no line height to see whether its line needs air; `tests/platform/worksheetPagesAsRead.test.mjs` now holds that its line height is put back.
+ **Patch 21, a typed root** (on top of patch 20). Every hunk is box (d) and **waits for the owner's yes**. `answerLineWords.js` and `assignmentWorksheetPdf.js`: "sqrt(x + 4)" and "nthRoot(x - 6, 4)" in a formula print as roots, as the screen draws them. Ten built-in equations, one of them printed with its dollar signs. Held by `tests/platform/worksheetPagesAsRead.test.mjs`, on all 171 sheets.
 +
 +**Patch 17, air between stacked fractions** (on top of patch 16). The one hunk is box (d) and **waits for the owner's yes**. `assignmentWorksheetPdf.js`: an answer line drawn taller than its type, by a fraction or a root, has 4 px above and below, where it had 2, so 1/8 over 1/x⁹ no longer reads as one tall fraction. Held by `tests/platform/worksheetPagesAsRead.test.mjs`.
 diff --git a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdf.js.json b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdf.js.json
-index 4adc57c87f4cb3726634e711bdfd993311f7a740..67cde22040a24543b529976f5d446330c1573009 100644
+index a56ed2af8c2dbbf3a4b7c9276ac2d1e84431e137..e8ba2ffd84df6cf87051e4c78eb64811350ef07a 100644
 --- a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdf.js.json
 +++ b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdf.js.json
-@@ -59,6 +59,7 @@
+@@ -65,6 +65,7 @@
  {"key":"868415eba2a287c0","at":"+368","box":"d","what":"Worksheet lane, patch 7G: a question's parts stay with the graph, table or matrix they ask about, on every printed page. Paper only. Test: worksheetPagesAsRead.test.mjs."},
  {"key":"8b65ffab16c30a1c","at":"+498,2","box":"d","what":"Worksheet lane, patch 14: no empty working box under a printed answer. Paper only. Test: worksheetPagesAsRead.test.mjs."},
  {"key":"93da4d3f8e75b8be","at":"+103,16","box":"d","what":"Worksheet lane, patch 3: a question taller than a page flows onto the next, and no question stops the export. On main four built-in lessons cannot make a Teacher Copy and two of them no Answer Key. The student sheets of every built-in lesson keep every question whole on one page. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."},
-+{"key":"954b5a1cfa4bce83","at":"+145","box":"d","what":"Worksheet lane, patch 17: on the answer key, a line drawn taller than its type, by a fraction or a root, has a little more air, so two fractions one under the other do not read as one. Waits for the owner's yes. Test: worksheetPagesAsRead.test.mjs."},
++{"key":"954b5a1cfa4bce83","at":"+150","box":"d","what":"Worksheet lane, patch 17: on the answer key, a line drawn taller than its type, by a fraction or a root, has a little more air, so two fractions one under the other do not read as one. Waits for the owner's yes. Test: worksheetPagesAsRead.test.mjs."},
  {"key":"9584150c1a16dccf","at":"+210,10","box":"d","what":"Worksheet lane, patch 5: where a question's screen gives a plane, a number line or a graph, the sheet prints one (203 more built-in questions whole). Windows fitted to the answer print without numbers, and a graph the student is to make is not drawn. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
  {"key":"99748e113d718807","at":"+508","box":"d","what":"Worksheet lane, patch 11: the printed page's foot stands clear of the printer's edge, and a question ends above it. Paper only. Tests: worksheetPageFlow.test.mjs, worksheetPagesAsRead.test.mjs."},
  {"key":"9e39898c909e791f","at":"+295","box":"d","what":"Worksheet lane, patch 11: the printed page's foot stands clear of the printer's edge, and a question ends above it. Paper only. Tests: worksheetPageFlow.test.mjs, worksheetPagesAsRead.test.mjs."},
 diff --git a/src/platform/resources/assignmentWorksheetPdf.js b/src/platform/resources/assignmentWorksheetPdf.js
-index e5bd854fb6a8dfcf394dce869905647597dc963b..60ed7a1605ece5b0c9a63bef177ad082088eb7a8 100644
+index c14bfa833bcbfdd1047077157b0790814fbfc74a..893ef3175659a4b7f0b91e5460b146d92930a052 100644
 --- a/src/platform/resources/assignmentWorksheetPdf.js
 +++ b/src/platform/resources/assignmentWorksheetPdf.js
-@@ -142,7 +142,7 @@ const airTallLines = (content) => {
+@@ -147,7 +147,7 @@ const airTallLines = (content) => {
    each('0');
    const tall = rows.map(({ formulas }) => formulas.some(({ formula }) => formula.getBoundingClientRect().height > 1.15 * parseFloat(formula.style.fontSize)));
    each('');
@@ -34,10 +34,10 @@ index e5bd854fb6a8dfcf394dce869905647597dc963b..60ed7a1605ece5b0c9a63bef177ad082
  
  const choiceList = (list, several = false) => {
 diff --git a/tests/platform/worksheetPagesAsRead.test.mjs b/tests/platform/worksheetPagesAsRead.test.mjs
-index d72518e3bf227133323161fa19f4cbb0491d30e4..70c8660ef6d2d15b5123085ecb369248ee490ea1 100644
+index 549174855b1a93ed03cdaf4e910c4920dab76582..a74e83b826d0abade1c244210ba7554079f175bc 100644
 --- a/tests/platform/worksheetPagesAsRead.test.mjs
 +++ b/tests/platform/worksheetPagesAsRead.test.mjs
-@@ -204,7 +204,7 @@ test('an answer line drawn taller than its type has air, whatever makes it tall'
+@@ -234,7 +234,7 @@ test('an answer line drawn taller than its type has air, whatever makes it tall'
      const pages = await print({ ...model, sections: [{ label: 'Practice', questions: [{ number: 1, type: 'multiAnswer', prompt: 'Find x.', answerLines: [line] }] }] });
      return pages.flatMap((page) => all(page)).find(({ children, style }) => style.lineHeight === '1.45' && children[0]?.style.display === 'inline').style.padding ?? '0';
    };

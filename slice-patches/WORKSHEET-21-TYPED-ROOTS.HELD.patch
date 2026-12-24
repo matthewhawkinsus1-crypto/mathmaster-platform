@@ -1,0 +1,131 @@
+diff --git a/docs/plans/switch-ledger/notes/worksheet-whole.md b/docs/plans/switch-ledger/notes/worksheet-whole.md
+index 818a69b1b3ccd80bfe8b736fd9c96cc955ff14a1..072ccc4fd4924eb4973326c615d71331c816f764 100644
+--- a/docs/plans/switch-ledger/notes/worksheet-whole.md
++++ b/docs/plans/switch-ledger/notes/worksheet-whole.md
+@@ -96,3 +96,5 @@ A graph that goes on past its window has an arrowhead there, as on screen. The s
+ **Patch 19, a test for patch 9** (on top of patch 18). No source line changes. A formula is measured with no line height to see whether its line needs air; `tests/platform/worksheetPagesAsRead.test.mjs` now holds that its line height is put back.
+ 
+ **Patch 20, where the graph is** (on top of patch 19). Every hunk is box (d) and **waits for the owner's yes**. Patches 3 and 4 let a long question run over several pages, and some of its pieces then stand on a page without the graph, cards or table they ask about. `main` never parts a question. `assignmentWorksheetPdf.js` and `worksheetPageFlow.js`: such a piece says "Its graph is on page 5." under its title. Held by `tests/platform/worksheetPagesAsRead.test.mjs`, on all 171 sheets, and `worksheetPageFlow.test.mjs`.
++
++**Patch 21, a typed root** (on top of patch 20). Every hunk is box (d) and **waits for the owner's yes**. `answerLineWords.js` and `assignmentWorksheetPdf.js`: "sqrt(x + 4)" and "nthRoot(x - 6, 4)" in a formula print as roots, as the screen draws them. Ten built-in equations, one of them printed with its dollar signs. Held by `tests/platform/worksheetPagesAsRead.test.mjs`, on all 171 sheets.
+diff --git a/docs/plans/switch-ledger/src/platform/resources/answerLineWords.js.json b/docs/plans/switch-ledger/src/platform/resources/answerLineWords.js.json
+index 1aab22d6a08d06d7ea8e141fcb35bdb17284ec9d..c47cc64561166b5a96d60fc28637cccbe6fdcb22 100644
+--- a/docs/plans/switch-ledger/src/platform/resources/answerLineWords.js.json
++++ b/docs/plans/switch-ledger/src/platform/resources/answerLineWords.js.json
+@@ -1,3 +1,4 @@
+ [
++{"key":"711bd6bbc8856757","at":"+88,22","box":"d","what":"Worksheet lane, patch 21: a root typed by its name in a formula prints as a root, as the screen draws it. Waits for the owner's yes. Test: worksheetPagesAsRead.test.mjs."},
+ {"key":"a21f0e91cd44ca81","at":"+1,87 (added)","box":"d","what":"Worksheet lane, patch 9: the printed key in a reader's words, its figures named as on the sheet. Paper only. Test: answerLineWords.test.mjs."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdf.js.json b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdf.js.json
+index 43298314fe9b3f55be993c9a0c13433c55119592..a56ed2af8c2dbbf3a4b7c9276ac2d1e84431e137 100644
+--- a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdf.js.json
++++ b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdf.js.json
+@@ -47,6 +47,7 @@
+ {"key":"4ec93426524cfcbf","at":"+204","box":"d","what":"Worksheet lane, patch 7: sort cards, figures to match, choices about a graph and response formats are printed, in the screen's order and empty for a pencil (91 more built-in questions whole); raised numbers in a plain-words fraction are set as powers. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsCards.test.mjs and worksheetDrawsEveryPart.test.mjs."},
+ {"key":"4f8c4526860df17e","at":"+370","box":"d","what":"Worksheet lane, patch 16: the same questions on fewer printed pages. Paper only. Test: worksheetPagesAsRead.test.mjs."},
+ {"key":"5a0570e0c153fb6d","at":"+394,3","box":"d","what":"Worksheet lane, patch 11: the printed page's foot stands clear of the printer's edge, and a question ends above it. Paper only. Tests: worksheetPageFlow.test.mjs, worksheetPagesAsRead.test.mjs."},
++{"key":"5ef5497b5f63688f","at":"+77","box":"d","what":"Worksheet lane, patch 21: a root typed by its name in a formula prints as a root, as the screen draws it. Waits for the owner's yes. Test: worksheetPagesAsRead.test.mjs."},
+ {"key":"658c6c2e4961bf2b","at":"+373","box":"d","what":"Worksheet lane, patch 7G: a question's parts stay with the graph, table or matrix they ask about, on every printed page. Paper only. Test: worksheetPagesAsRead.test.mjs."},
+ {"key":"663791061b2770d8","at":"+378","box":"d","what":"Worksheet lane, patch 16: the same questions on fewer printed pages. Paper only. Test: worksheetPagesAsRead.test.mjs."},
+ {"key":"6aee5fd7e4c66ced","at":"+11","box":"d","what":"Worksheet lane, patch 20: a piece of a question on a further page, without the graph, cards or table it asks about, says which page they are on. Waits for the owner's yes. Test: worksheetPagesAsRead.test.mjs."},
+@@ -93,6 +94,7 @@
+ {"key":"df7dd9c337adb1cf","at":"+276,3","box":"d","what":"Worksheet lane, patch 3: a question taller than a page flows onto the next, and no question stops the export. On main four built-in lessons cannot make a Teacher Copy and two of them no Answer Key. The student sheets of every built-in lesson keep every question whole on one page. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."},
+ {"key":"e3db24b1d9435ffd","at":"+172,7","box":"d","what":"Worksheet lane, patch 7: sort cards, figures to match, choices about a graph and response formats are printed, in the screen's order and empty for a pencil (91 more built-in questions whole); raised numbers in a plain-words fraction are set as powers. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsCards.test.mjs and worksheetDrawsEveryPart.test.mjs."},
+ {"key":"e43391c5e36ddf97","at":"+8","box":"d","what":"Worksheet lane, patch 3: a question taller than a page flows onto the next, and no question stops the export. On main four built-in lessons cannot make a Teacher Copy and two of them no Answer Key. The student sheets of every built-in lesson keep every question whole on one page. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."},
++{"key":"e8d90fbc1c20cb81","at":"+10","box":"d","what":"Worksheet lane, patch 21: a root typed by its name in a formula prints as a root, as the screen draws it. Waits for the owner's yes. Test: worksheetPagesAsRead.test.mjs."},
+ {"key":"f191d7d228262fc6","at":"+443,3","box":"d","what":"Worksheet lane, patch 14: no empty working box under a printed answer. Paper only. Test: worksheetPagesAsRead.test.mjs."},
+ {"key":"f41eb4bce51764df","at":"+79","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
+ {"key":"f4f7d04b5a2c9a2f","at":"+4,3","box":"d","what":"Worksheet lane, patch 4: a question answered in parts prints each part's label, and its choices in the screen's order (965 built-in questions; 780 lost some of it). No answer, hint or rationale is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsWhole.test.mjs and worksheetPrintsNoAnswer.test.mjs."},
+diff --git a/src/platform/resources/answerLineWords.js b/src/platform/resources/answerLineWords.js
+index c376c42372f5c5127d5a3df3bfb9ca0b0733a071..a5cc67a2cbdb0eb27a55bd4362c300517b5c7775 100644
+--- a/src/platform/resources/answerLineWords.js
++++ b/src/platform/resources/answerLineWords.js
+@@ -85,3 +85,25 @@ export const answerLinePieces = (line, options) => {
+   });
+   return pieces;
+ };
++
++const ROOTS = /(?<![\\A-Za-z])(sqrt|cbrt|nthRoot)\s*\(/;
++/** A formula whose roots are typed by name, as the step tools read them, with roots LaTeX draws: "nthRoot(x - 6, 4)" is \sqrt[4]{x - 6}. */
++export const typedRoots = (formula) => {
++  const found = ROOTS.exec(formula);
++  if (!found) return formula;
++  const start = found.index + found[0].length;
++  let depth = 1;
++  let comma = -1;
++  let end = start;
++  for (; end < formula.length; end += 1) {
++    if (formula[end] === '(') depth += 1;
++    else if (formula[end] === ')') { depth -= 1; if (!depth) break; }
++    else if (formula[end] === ',' && depth === 1) comma = end;
++  }
++  // Left as typed where it cannot be read: a bracket never closed, or an nthRoot that does not say which.
++  if (depth || (found[1] === 'nthRoot') !== (comma > 0)) return `${formula.slice(0, start)}${typedRoots(formula.slice(start))}`;
++  const index = { sqrt: '', cbrt: '[3]' }[found[1]] ?? `[${formula.slice(comma + 1, end).trim()}]`;
++  return `${formula.slice(0, found.index)}\\sqrt${index}{${typedRoots(formula.slice(start, comma > 0 ? comma : end))}}${typedRoots(formula.slice(end + 1))}`;
++};
++/** A line with the typed roots of its formulas drawn. Before it is divided: "$2 nthRoot(3x - 6, 5) + 4 = 10$" was taken for money. */
++export const withDrawnRoots = (line) => line.replace(/\$(?!\s)([^$]*[^$\s])\$/g, (whole, formula) => (ROOTS.test(formula) ? `$${typedRoots(formula)}$` : whole));
+diff --git a/src/platform/resources/assignmentWorksheetPdf.js b/src/platform/resources/assignmentWorksheetPdf.js
+index bc35ae45ceac49cf4fb6b3c9e64886dc924a237d..c14bfa833bcbfdd1047077157b0790814fbfc74a 100644
+--- a/src/platform/resources/assignmentWorksheetPdf.js
++++ b/src/platform/resources/assignmentWorksheetPdf.js
+@@ -7,7 +7,7 @@ import { stackDivisions } from '../../../functions/shared/stackDivisions.mjs';
+ import { PRINT_OUTPUT_MODES, worksheetFileName } from './assignmentWorksheetPdfModel.js';
+ import { graphsAcross, renderWorksheetVisual as drawVisual } from './assignmentWorksheetVisuals.js';
+ import { breakLongWords, formulaPieces, pictureCodeAsWords, wordPieces } from './worksheetLongContent.js';
+-import { answerLinePieces, worksInDecimals } from './answerLineWords.js';
++import { answerLinePieces, withDrawnRoots, worksInDecimals } from './answerLineWords.js';
+ import { flowQuestionsOntoPages, fontsArrived, squeezedRoom, whereTheyAre } from './worksheetPageFlow.js';
+ 
+ const PAGE_WIDTH = 816;
+@@ -74,7 +74,7 @@ const renderWorksheetVisual = (visual) => shown(drawVisual(visual), NAMES[visual
+ 
+ const appendRichText = (parent, value, { size = 15, weight = 400 } = {}) => {
+   const line = el('div', { fontSize: `${size}px`, fontWeight: String(weight), lineHeight: '1.45', whiteSpace: 'pre-wrap' });
+-  const text = pictureCodeAsWords(value);
++  const text = withDrawnRoots(pictureCodeAsWords(value));
+   // Words that may take a page: in pieces, so that they can part between two.
+   const long = text.length > LONG_TEXT;
+   if (long) line.dataset.flowLead = '0';
+diff --git a/tests/platform/worksheetPagesAsRead.test.mjs b/tests/platform/worksheetPagesAsRead.test.mjs
+index af02789ed1e06af9ee43736eefbb4d03f2888809..549174855b1a93ed03cdaf4e910c4920dab76582 100644
+--- a/tests/platform/worksheetPagesAsRead.test.mjs
++++ b/tests/platform/worksheetPagesAsRead.test.mjs
+@@ -9,6 +9,7 @@ import test, { after, before } from 'node:test';
+ import assert from 'node:assert/strict';
+ import { fileURLToPath } from 'node:url';
+ import { buildAssignmentWorksheetModel, PRINT_OUTPUT_MODES } from '../../src/platform/resources/assignmentWorksheetPdfModel.js';
++import { typedRoots, withDrawnRoots } from '../../src/platform/resources/answerLineWords.js';
+ import { answerKeyLines } from '../../src/platform/resources/assignmentAnswerKeyLines.js';
+ import { everyQuestionIn } from './helpers/builtInWorksheetQuestions.mjs';
+ import { openPrinter } from './helpers/printedPages.mjs';
+@@ -257,6 +258,27 @@ test('an inequality typed with ">=" is printed with its sign', async () => {
+   assert.doesNotMatch(given, /&gt;|&lt;/);
+ });
+ 
++test('a root typed by its name is printed as a root, and no built-in sheet prints the name', async () => {
++  assert.equal(typedRoots('sqrt(x + 4) + 2 = x'), '\\sqrt{x + 4} + 2 = x');
++  assert.equal(typedRoots('2 nthRoot(x - 6, 4) - 3 = 1'), '2 \\sqrt[4]{x - 6} - 3 = 1');
++  assert.equal(typedRoots('cbrt(2(x + 1)) = sqrt(sqrt(x))'), '\\sqrt[3]{2(x + 1)} = \\sqrt{\\sqrt{x}}');
++  // LaTeX already, or not to be read: as it was.
++  ['\\sqrt{x}', '\\sqrt(x)', 'sqrt(x', 'nthRoot(x)', 'sqrt(x, 4)', '3(x + 1)'].forEach((formula) => assert.equal(typedRoots(formula), formula));
++
++  assert.equal(withDrawnRoots('Equation: $2 nthRoot(3x - 6, 5) + 4 = 10$'), 'Equation: $2 \\sqrt[5]{3x - 6} + 4 = 10$');
++  assert.equal(withDrawnRoots('$5 for cbrt(8) and $3, or cbrt(2)'), '$5 for cbrt(8) and $3, or cbrt(2)');
++
++  let read = 0;
++  for (const { name, model } of await everySheet()) {
++    for (const page of await print(model)) {
++      const text = words(page);
++      if (/Solving_Radical_Equations_Honors_Step_Algebra/.test(name) && /Equation:/.test(text)) read += 1;
++      assert.doesNotMatch(text, /sqrt|cbrt|nthRoot/i, name);
++    }
++  }
++  assert.ok(read >= 6, `${read} pages with an equation in the step lesson's three sheets`);
++});
++
+ test('on all 171 sheets no question comes down to the line over the page\'s foot, wherever the foot stands', async () => {
+   const sheets = await everySheet();
+   const readFeet = async ({ name, model }) => {

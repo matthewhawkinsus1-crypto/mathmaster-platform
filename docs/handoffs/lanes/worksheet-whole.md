@@ -2,6 +2,16 @@
 
 Branch `claude/lane-worksheet-whole`, from `main` at `870b3d78159b`. Newest first. Every patch here **waits for the owner's yes**.
 
+## 2026-12-24 (UTC): 20 and 21, new; `main` is `498674247c56`
+
+- **20 mends row 506, this lane's own fault.** A page that goes on without the graph, cards or table it asks about says where they are: "Its graphs are on page 18." **It waits for the owner's yes, and 4 and all after it wait for it.** 1 to 3 do not.
+- **21 is the rest of row 360.** "sqrt(x + 4)" under "Given" prints as a root: 10 equations. ">=" was mended already, in 9: the page draws ≥. **Waits for the owner's yes.**
+- **The browser list on 1 to 4E is finished:** 58 of 63 pass; the 5 red are red on `main` here too, and none is a fault of a patch (`slice-patches/README.md`).
+- **`main` moved** (#964, #925, #926). It shares no file with this lane's patches. All apply, whole-stack ledger 0 with each of the six joins. The choice-shuffle lane's first patch no longer applies there, by its ledger record of `QuestionEngine.jsx` alone, so 4B and 4C wait for its next cut.
+- **Running:** the platform suite on the tree after 3, what the yes covers.
+
+![A page that goes on without its graphs, after patch 20](worksheet-whole/its-graphs-are-on-page-18.png)
+
 ## 2026-12-24 (UTC): the owner's yes (Q347), set against this lane's order
 
 Read from `docs/commercial/owner-polish-eight-groups.md`, group G. Counts: all 57 built-in lessons, 171 sheets, laid out on `main` `5083a3cd6aac`.

@@ -1,8 +1,8 @@
 diff --git a/docs/plans/switch-ledger/notes/worksheet-whole.md b/docs/plans/switch-ledger/notes/worksheet-whole.md
-index 15742c329c9a32a3b060cb47f12433da1b352bee..e934e829cc65de25fcb4ad989ab637ba18ae49e3 100644
+index cd33b8b594cd473e845ae541ccef882f81ef72be..3f069269c99ec7d340550a47db3eb55c6e7e7941 100644
 --- a/docs/plans/switch-ledger/notes/worksheet-whole.md
 +++ b/docs/plans/switch-ledger/notes/worksheet-whole.md
-@@ -100,3 +100,53 @@ A graph that goes on past its window has an arrowhead there, as on screen. The s
+@@ -104,3 +104,53 @@ A graph that goes on past its window has an arrowhead there, as on screen. The s
  **Patch 13, lines to write on** (on top of patch 14). A visible change, on its own so that the owner can take it or leave it. Every hunk is box (d) and **waits for the owner's yes**. The boxes for the work have writing lines; their code always asked for them, and the drawing library left them out. Held by `tests/platform/worksheetDrawsEveryPart.test.mjs`.
  
  **Patch 4D, both ends of an interval** (on top of patch 4E and the student-screens lane's INTERVAL-KEEPS-BOTH-ENDS). Every hunk is box (d) and **waits for the owner's yes**. The sheet calls `intervalEndsToMathMarkup`, the screen's own mend, last before MathLive reads the text. Held by `tests/platform/worksheetPrintsIntervals.test.mjs`.
