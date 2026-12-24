@@ -5213,6 +5213,64 @@ The lane reports its full suite on tree `e623c55e1f2b`, the tree I confirmed (si
 passed, 0 failed, 2 skipped; lint and five browser journeys exit 0. The lane's run, not mine. **Patch 6 on
 main `df50a21a8c9c`: TAKE, with the owner's yes for its bytes.** Patches 7 and 8 wait on the run now started.
 
+## A design read, 24 December: lessons due before a student joined, step 2
+
+Teacher view lane, `slice-patches/joining-date/STEP-2.md` at `600f06da7`. A design; nothing is built, so no
+verdict. Read against main `df50a21a8c9c` with step 1's second cut.
+
+### The lane's three questions
+
+**1. Does the list need its rules line before the screen may use it? Yes, before the screen; the server half
+need not wait.**
+
+- A student cannot write it: their update is held to a named list of fields
+  (`studentChangesOnlyClientOwnedFields`). Confirmed.
+- A teacher's browser can, on a student they teach, and so can an admin's: the update rule holds only the
+  fields it names, and `pastClasses` would not be one. A browser can also create a row already holding the
+  list; the create rule keeps out `classJoinedAt` only.
+- The list decides whether a student is named for not finishing enough work, and it travels with the student
+  to their next teacher. The joining date got its own rule for that reason and the rule is already on main.
+  The list should have the same, on update and on create, before the screen that trusts it is merged. The
+  same goes for `signInOff` if the owner says yes to it.
+
+**2. Any other server path that puts a student in or out of a class? One gap, and two that are as the
+design says.**
+
+- `createStudentAccount`: a new row only (it refuses an existing id), stamped by step 1. No past class to
+  keep.
+- A class join code places nobody: sign-in refuses a code that does not match the class on the row.
+- `saveClass` changes its members' period and teacher, not their class. `setClassStatus` moves nobody.
+  `migrateClassesFromPeriods` places students with no date on purpose. Combining accounts and
+  `assignStudentToTeacher` are named in the design.
+- **The gap: a student with a period and no class who is then given that class in Accounts.** Step 1 stamps
+  today as the day they joined, and there is no class left behind to record, so every earlier lesson is left
+  out although they sat in that period all along. The design says this "starts the record"; by its own table
+  it should read "counts". It wants a row in the table and a rule.
+- A teacher's browser can create a row that already names a class. It gets no date, so every lesson counts,
+  as today.
+
+**3. Must the server half go out in the same functions release as step 1? Yes, or with a repair.** Step 1
+alone saves a new date over the old on every move and keeps no class left. A move in the gap would later be
+read as a new joiner, which Q445 rules out. The admin log does keep each move, with the class left, the class
+joined and the time, so a one-time server repair from it could fill a gap; the same release is simpler and I
+would hold to it.
+
+### Three more points
+
+- **The time of leaving.** The joining date is the database's own time of the write. That marker cannot be
+  put inside a list, so `to` will come from another clock, or the list must be a map. Either works with a
+  rule by whole days; say which, and test a move a minute before midnight in the district's zone.
+- **Two moves at once.** `setStudentClass` reads the row and then writes it, not in one transaction. Two
+  presses close together could lose an entry. Add entries with the database's own list-add, or in a
+  transaction; and cap the list's length.
+- **"The same lesson."** Rule 2 holds when one assignment names both classes. Where a teacher made a copy
+  for each class, the old class's lesson is another assignment and a mover's October work is left out. Worth
+  one line on which the school does.
+
+On the owner's question, lessons due while sign-in was off: I would say yes, as the lane does.
+
+**Not checked:** `setStudentAccountStatus` line by line; the demo-people writer; the data map.
+
 ## A standing step from 23 December: workflow files must parse and keep their jobs
 
 From the integrator, after a step name with a colon and a space reached a landing file unseen (invalid YAML: the
