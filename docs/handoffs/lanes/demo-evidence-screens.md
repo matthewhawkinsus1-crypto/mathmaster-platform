@@ -2,6 +2,40 @@
 
 Branch `claude/lane-demo-evidence-screens`, from `main` `5f52032a5c5c`. Newest first.
 
+## 24 December 2026, 00:50 UTC: the owner's yes to rows 37 and 53 (Q347), against this lane's twelve
+
+Read: `owner-polish-eight-groups.md` and the long list on `claude/lane-polish-walk` at `dd806fbbd0`, and Q347 on the decisions page. **The yes covers two of the twelve.** It is a yes to merge once checks are clean, not to release.
+
+| Row | Patch | sha256 | Audit and verdict | What ran | Owed |
+| --- | --- | --- | --- | --- | --- |
+| 37, the one sentence | `MASTERY-MATRIX-SAYS-WEIGHTED` | `44bcbaf63bb8997a742bc0fa65055efbede3dc5df1eecf2d4fe091964f54da44` | Audit three: **CONFIRMED**, in writing | Below | Below. Its words are the page's, word for word |
+| 53, the Action Center | `ACTION-CENTER-GRADE-EXPORT-NAME` | `6e6012fd32a1084e14506f9f7c20baef1c130d4cd5087a3d42f54778e9452576` | Audit three: **CONFIRMED**, in writing | Below | Below, and **one sentence the owner did not read** |
+
+**The sentence the owner did not read.** The page names the button, "Open Grade Export". The patch also changes the line above it: "Finalized grades are ready in Grade Transfer." becomes "Finalized grades are ready in Grade Export." Same name, same row, but it is not on the page, so it is listed for the owner's yes.
+
+**What ran, for both,** with all twelve patches together on `main` `5083a3cd6aac`, tree `bf12fe29927e`, not each alone: ledger 0; plain checks and tool tests pass; full suite 22,533 run, 22,531 pass, 0 fail, 2 skipped; browser jobs as in the next section, every teacher job among them finished. Neither adds to the first load. No server functions. `main` itself has a green CI run at that commit.
+
+**Owed, for both:** the 25 browser jobs not finished and the 38 emulator suites. No run of either patch alone on this `main` beyond applying it (trees `ff99869a74b1` and `64adb6dc236c`).
+
+**Landing order.** Each applies on `main` as it is, and both together. After another approved patch on the same screen, neither applies as cut:
+
+- `MASTERY-MATRIX-SAYS-WEIGHTED` stops after landing file 01 (group 1), `MATRIX-TOO-FEW` (row 338) or `TEKS-PATHWAY-WORDS` (row 377), and they stop after it. Only the ledger record file clashes: with those records left out, all four apply in the two orders tried. The join is every record of each.
+- `ACTION-CENTER-GRADE-EXPORT-NAME` and row 167's `ACTION-CENTER-PHONE-ROWS-ON-MAIN` (`44feab18ece9`): the same, in both orders. The second cut, `d79c8e1add14`, does not fit after that one either; it was made for the older `-AFTER-GROUP-4` cut.
+- Tried by applying only. No test ran on any joined tree.
+
+**The other ten are not in this yes.**
+
+| Row | Patch | Where it stands with the owner |
+| --- | --- | --- |
+| 465 | `CASE-REVIEW-NOT-OPEN-YET`, `CASE-REVIEW-UNFINISHED-COUNT` | On the long list, group 19, still to answer |
+| 466 | `RECEIVED-COUNTS-QUESTIONS` | The same |
+| 467 | `CLASS-PAGE-COUNTS-ALL-SUPPORTS` | The same; it also waits for the integrator's word on `src/ClassesWorkspace.jsx` |
+| 440 | `GRADE-EXPORT-ALREADY-EXPORTED` | The same. The other lane's version is withdrawn, so there is no choice left to make |
+| 373 | `TEKS-COUNTS-SUBMITTED-WORK` | On neither page. The polish list still says it waits for audit; audit one's TAKE reached this lane through the lanes lead, and I have not found it written on a page |
+| 189, in part | `QUESTION-BENCH-READS-SECTIONS`, then `QUESTION-BENCH-SUBMIT-COUNTS` | On neither page. The polish list says NOBODY has row 189; the first of these cures its "No classroom assignment exists yet" |
+| None found | `HONORS-MIX-READS-SECTIONS` | On neither page |
+| None found | `CCMR-COUNTS-LESSON-EXAM-QUESTIONS` | On neither page. It also needs a yes to 3 bytes more on each Home |
+
 ## 23 December 2026, 19:35 UTC: `main` moved an eleventh time, to `5083a3cd6aac`
 
 Full hash `5083a3cd6aac95c48951c8bc15d2cf4bf755cd4c`. It keeps a colleague's class off a teacher's screens. **All twelve apply unchanged, alone and together; every hash stays.** 40 files moved, none of them one these patches touch, ledger records included. All twelve together: tree `bf12fe29927eaaf6cba040777e92743966a0c231`. Ledger: 0 on `main` alone, 0 on the whole stack. The platform tests that moved, the switch ledger's own test and the 14 test files these patches add or edit: 92 run, 92 pass, exit 0.
@@ -36,7 +70,7 @@ Full hash `5083a3cd6aac95c48951c8bc15d2cf4bf755cd4c`. It keeps a colleague's cla
 | The test files these patches add or edit, and the platform tests that moved | 78 run, 78 pass, exit 0 |
 | First load by content, names held still, against `main` `5083a3cd6aac` | 0 at sign-in; +3 bytes at each Home (696,176 to 696,179; 807,182 to 807,185), from the CCMR patch as before |
 | Full platform suite, alone, four shards | 22,533 run, 22,531 pass, 0 fail, 2 skipped; exit 0 for each shard |
-| Browser jobs, in CI's fonts | At 23:35 UTC 39 of 81 finished: 38 pass; `teams-family-emails` exit 1, which is the known result on this machine (`teamsEmailPage.mjs` and `teamsReportCardPage.mjs` exit 9 with every check `ok`; `teamsFailureNotices.mjs` exit 0). The two-hour limit has stopped the list twice; started again each time, keeping what finished |
+| Browser jobs, in CI's fonts | At 00:49 UTC, 24 December, 56 of 81 finished: 55 pass; `teams-family-emails` exit 1, the known result on this machine (`teamsEmailPage.mjs` and `teamsReportCardPage.mjs` exit 9 with every check `ok`; `teamsFailureNotices.mjs` exit 0). Two are running, 23 not started |
 | Emulator suites | Not started; they follow the browser jobs |
 
 Four browser jobs stay on `716113f5d045`, and passed there: graph feature rush, graph the line, systems rush screens, `response-formats`.
