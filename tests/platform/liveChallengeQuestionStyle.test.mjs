@@ -165,13 +165,13 @@ test('the round bar shows standing, not just instructions', () => {
   assert.match(student, /room\.secondChanceOf != null \? `FINAL ROUND/);
   assert.match(student, /`Round \$\{roundIndex \+ 1\} of \$\{room\.roundCount\}`/);
   assert.match(student, /Points banked this round/);
-  assert.match(student, /const urgent = !expired && remainingMs <= 10000;/);
+  assert.match(student, /const urgent = !expired && endsAtMs > 0 && remainingMs <= 10000;/);
 });
 
 test('the countdown is announced to a screen reader, not only coloured', () => {
   assert.match(
     student,
-    /aria-label=\{roundStarted \? `\$\{Math\.ceil\(remainingMs \/ 1000\)\} seconds left` : `Round starts in \$\{Math\.ceil\(startsInMs \/ 1000\)\} seconds`\}/,
+    /aria-label=\{roundStarted \? \(endsAtMs > 0 \? `\$\{Math\.ceil\(remainingMs \/ 1000\)\} seconds left` : `\$\{Math\.ceil\(elapsedMs \/ 1000\)\} seconds elapsed`\) : `Round starts in \$\{Math\.ceil\(startsInMs \/ 1000\)\} seconds`\}/,
     'the live region must announce both the authoritative pre-round countdown and active time remaining',
   );
   assert.match(student, /aria-live="polite"/);

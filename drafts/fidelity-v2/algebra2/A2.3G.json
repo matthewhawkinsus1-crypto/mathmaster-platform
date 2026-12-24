@@ -12,7 +12,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.3G:v2-two-inclusive-feasible",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "graphing",
@@ -28,7 +28,7 @@
         "testPoint",
         "candidate"
       ],
-      "prompt": "Use the displayed solution region for $y\\ge {{m1}}x{{b1|signed}}$ and $y\\le {{m2}}x{{b2|signed}}$. Decide whether the marked point is a possible solution, then enter a feasible ordered pair from the solution set.",
+      "prompt": "Use the displayed solution region for $y\\ge {{m1|coef}}x{{b1|term}}$ and $y\\le {{m2|coef}}x{{b2|term}}$. Decide whether the marked point is a possible solution, then enter a feasible ordered pair from the solution set.",
       "inequalities": [
         {
           "m": "{{m1}}",
@@ -103,7 +103,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.3G:v2-strict-boundary-rejection",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "graphing",
@@ -119,7 +119,7 @@
         "testPoint",
         "candidate"
       ],
-      "prompt": "The system is $y>{{m1}}x{{b1|signed}}$ and $y\\le {{m2}}x{{b2|signed}}$. The marked point lies exactly on the dashed first boundary. Determine whether it is possible, then enter a feasible ordered pair from the solution set.",
+      "prompt": "The system is $y>{{m1|coef}}x{{b1|term}}$ and $y\\le {{m2|coef}}x{{b2|term}}$. The marked point lies exactly on the dashed first boundary. Determine whether it is possible, then enter a feasible ordered pair from the solution set.",
       "inequalities": [
         {
           "m": "{{m1}}",
@@ -203,7 +203,7 @@
             "testPoint",
             "candidate"
           ],
-          "prompt": "The system is $y>{{m1}}x{{b1|signed}}$, $y\\le{{m2}}x{{b2|signed}}$, and $y\\ge{{floor}}$. The marked point lies on the dashed first boundary. Decide whether it is possible under ALL THREE constraints, then enter a feasible ordered pair.",
+          "prompt": "The system is $y>{{m1|coef}}x{{b1|term}}$, $y\\le {{m2|coef}}x{{b2|term}}$, and $y\\ge{{floor}}$. The marked point lies on the dashed first boundary. Decide whether it is possible under ALL THREE constraints, then enter a feasible ordered pair.",
           "inequalities": [
             {
               "m": "{{m1}}",
@@ -289,7 +289,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.3G:v2-three-constraint-feasible",
-      "familyVersion": 3,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "graphing",
@@ -305,7 +305,7 @@
         "testPoint",
         "candidate"
       ],
-      "prompt": "Determine whether the marked point is possible for ALL THREE constraints $y\\ge {{m1}}x{{b1|signed}}$, $y\\le {{m2}}x{{b2|signed}}$, and $y>{{floor}}$. then enter a feasible ordered pair from the solution set.",
+      "prompt": "Determine whether the marked point is possible for ALL THREE constraints $y\\ge {{m1|coef}}x{{b1|term}}$, $y\\le {{m2|coef}}x{{b2|term}}$, and $y>{{floor}}$. Then enter a feasible ordered pair from the solution set.",
       "inequalities": [
         {
           "m": "{{m1}}",
@@ -485,7 +485,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.3G:v2-inclusive-boundary-error-repair",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "graphing",
@@ -501,7 +501,7 @@
         "testPoint",
         "candidate"
       ],
-      "prompt": "A student says the marked point cannot be a solution because it lies on the boundary of $y\\ge {{m1}}x{{b1|signed}}$. The full system is $y\\ge {{m1}}x{{b1|signed}}$ and $y<{{m2}}x{{b2|signed}}$. Correct the student's decision, then enter a feasible point from the solution set.",
+      "prompt": "A student says the marked point cannot be a solution because it lies on the boundary of $y\\ge {{m1|coef}}x{{b1|term}}$. The full system is $y\\ge {{m1|coef}}x{{b1|term}}$ and $y<{{m2|coef}}x{{b2|term}}$. Correct the student's decision, then enter a feasible point from the solution set.",
       "inequalities": [
         {
           "m": "{{m1}}",

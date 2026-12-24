@@ -180,7 +180,7 @@ test('ten Algebra II lessons on matrices, polynomials and radicals: no reasoning
 test('the Algebra I lessons in ALGEBRA1: no reasoning choice gives its key away by length, but the ones named', () => {
   // Each distractor is a claim with a reason, wrong in one way ("No — their
   // slopes differ, so they cross once" beside "No — they are parallel lines
-  // 2 units apart"), so the key no longer stands out among bare claims.
+  // 2 units above the other"), so the key no longer stands out among bare claims.
   Object.entries(ALGEBRA1).forEach(([file, kept]) => {
     const prose = choicesOf(JSON.parse(readFileSync(path.join(LESSONS, file), 'utf8'))).filter(isProse);
     assert.ok(prose.length > 0, `${file}: its prose choices are read`);

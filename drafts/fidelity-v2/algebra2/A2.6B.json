@@ -12,7 +12,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.6B:v2-basic-complete-cube-root-solve",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -21,7 +21,7 @@
       "difficultyBand": 2,
       "dok": 2,
       "taskType": "procedural",
-      "prompt": "Solve $\\sqrt[3]{x-({{h}})}={{r}}$. Show the equation after cubing before giving x.",
+      "prompt": "Solve $\\sqrt[3]{x{{neg_h|term}}}={{r}}$. Show the equation after cubing before giving x.",
       "responseFields": [
         {
           "id": "cubed",
@@ -39,7 +39,7 @@
       "solutionReview": {
         "headline": "Cubing reverses a cube root for every real value.",
         "reasoning": [
-          "Cubing both sides gives $x-({{h}})={{r3}}$.",
+          "Cubing both sides gives ${{h|xshift}}={{r3}}$.",
           "Then x={{x}}."
         ],
         "answerSummary": "$x={{x}}$"
@@ -73,7 +73,8 @@
         },
         "derived": {
           "r3": "r*r*r",
-          "x": "h+r3"
+          "x": "h+r3",
+          "neg_h": "-h"
         }
       }
     },
@@ -85,7 +86,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.6B:v2-scaled-linear-radicand",
-      "familyVersion": 4,
+      "familyVersion": 7,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -94,7 +95,7 @@
       "difficultyBand": 3,
       "dok": 2,
       "taskType": "procedural",
-      "prompt": "Solve ${{a}}\\sqrt[3]{{{{m}}x{{c|signed}}}}{{k|signed}}={{y}}$. Isolate the cube root, cube both sides, then solve the resulting linear equation.",
+      "prompt": "Solve ${{a}}\\sqrt[3]{{{{m|coef}}x{{c|term}}}}{{k|term}}={{y}}$. Isolate the cube root, cube both sides, then solve the resulting linear equation.",
       "stimulus": {
         "kind": "steps",
         "title": "Required solve stages",
@@ -102,7 +103,7 @@
           {
             "id": "isolate",
             "label": "1 · Isolate",
-            "work": "Undo the outside +k and multiplier a."
+            "work": "Undo the number added outside, then the number multiplied outside."
           },
           {
             "id": "cube",
@@ -145,7 +146,7 @@
         "headline": "Undo outside operations before applying the inverse power.",
         "reasoning": [
           "Subtract {{k}} and divide by {{a}} to get the cube root equal to {{r}}.",
-          "Cubing gives ${{m}}x{{c|signed}}={{r3}}$.",
+          "Cubing gives ${{m|coef}}x{{c|term}}={{r3}}$.",
           "Solving the linear equation gives x={{x}}."
         ],
         "answerSummary": "$x={{x}}$"
@@ -212,7 +213,7 @@
           "difficultyBand": 4,
           "taskType": "procedural",
           "representation": "multipleRepresentation",
-          "prompt": "Solve ${{a}}\\sqrt[3]{{{{m}}x{{c|signed}}}}{{k|signed}}={{y}}$. The linear radicand coefficient is negative and the isolated cube-root value is a noninteger real number. Isolate the radical, cube both sides exactly, then finish the linear solve.",
+          "prompt": "Solve ${{a}}\\sqrt[3]{{{{m|coef}}x{{c|term}}}}{{k|term}}={{y}}$. The linear radicand coefficient is negative and the isolated cube-root value is a noninteger real number. Isolate the radical, cube both sides exactly, then finish the linear solve.",
           "responseFields": [
             {
               "id": "isolated",
@@ -240,10 +241,10 @@
             }
           ],
           "solutionReview": {
-            "headline": "A harder cube-root equation is still solved by isolation, cubing, then linear algebra.",
+            "headline": "Get the cube root alone, cube both sides, then solve for x.",
             "reasoning": [
               "Undo the outside shift and scale to isolate the cube root at {{r}}.",
-              "Cubing gives ${{m}}x{{c|signed}}={{r3}}$.",
+              "Cubing gives ${{m|coef}}x{{c|term}}={{r3}}$.",
               "Solve the resulting linear equation to obtain x={{x}}."
             ],
             "answerSummary": "$x={{x}}$"
@@ -311,7 +312,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.6B:v2-noninteger-real-cube-root",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "basic",
@@ -377,7 +378,7 @@
         "answerSummary": "$x={{x}}$"
       },
       "attemptFeedback": [
-        "Do not round the cube before solving; the generated decimal is exact."
+        "Do not round the cube before solving; the decimal is exact."
       ],
       "supportHints": [
         "Compute r³, then solve the linear equation in x."
@@ -418,7 +419,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.6B:v2-context-modeled-cube-root",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -459,9 +460,9 @@
         "reasoning": [
           "Subtract {{d}} and divide by {{q}} to isolate the cube root at {{r}}.",
           "Cubing gives ${{m}}t{{c|signed}}={{r3}}$.",
-          "Solving gives t={{t}} seconds."
+          "Solving gives $t={{t}}$ second{{t|plural}}."
         ],
-        "answerSummary": "$t={{t}}$ seconds"
+        "answerSummary": "$t={{t}}$ second{{t|plural}}"
       },
       "attemptFeedback": [
         "The final value is elapsed time; keep the context interpretation after the algebra is complete."
@@ -518,7 +519,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.6B:v2-square-instead-of-cube-error",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -527,7 +528,7 @@
       "difficultyBand": 4,
       "dok": 3,
       "taskType": "errorAnalysis",
-      "prompt": "A student solves ${{a}}\\sqrt[3]{{{{m}}x{{c|signed}}}}{{k|signed}}={{y}}$ by isolating the radical correctly but then SQUARING both sides. Diagnose the inverse-operation error, repair it, and finish x.",
+      "prompt": "A student solves ${{a}}\\sqrt[3]{{{{m|coef}}x{{c|term}}}}{{k|term}}={{y}}$ by isolating the radical correctly but then SQUARING both sides. Diagnose the inverse-operation error, repair it, and finish x.",
       "stimulus": {
         "kind": "steps",
         "title": "Student's work",
@@ -535,7 +536,7 @@
           {
             "id": "isolate",
             "label": "Correct isolation",
-            "work": "$\\sqrt[3]{{{{m}}x{{c|signed}}}}={{r}}$"
+            "work": "$\\sqrt[3]{{{{m|coef}}x{{c|term}}}}={{r}}$"
           },
           {
             "id": "wrong",
@@ -582,7 +583,7 @@
         "headline": "Match the inverse power to the cube-root index, then finish the solve.",
         "reasoning": [
           "A cube root is undone by cubing, not squaring.",
-          "The corrected equation is ${{m}}x{{c|signed}}={{r3}}$.",
+          "The corrected equation is ${{m|coef}}x{{c|term}}={{r3}}$.",
           "Solving gives x={{x}}."
         ],
         "answerSummary": "Cube both sides; $x={{x}}$."
@@ -649,7 +650,7 @@
           "difficultyBand": 3,
           "taskType": "errorAnalysis",
           "representation": "verbal",
-          "prompt": "A student solves $2\\sqrt[3]{x-({{h}})}{{k|signed}}={{target}}$ by isolating the cube root correctly at 2, but then squares both sides. Diagnose the inverse-operation mistake, write the correct equation after cubing, and finish x.",
+          "prompt": "A student solves $2\\sqrt[3]{x{{neg_h|term}}}{{k|term}}={{target}}$ by isolating the cube root correctly at 2, but then squares both sides. Diagnose the inverse-operation mistake, write the correct equation after cubing, and finish x.",
           "responseFields": [
             {
               "id": "diagnosis",
@@ -687,8 +688,8 @@
           "solutionReview": {
             "headline": "Undo a cube root by cubing, not squaring.",
             "reasoning": [
-              "After isolation the equation is $\\sqrt[3]{x-({{h}})}=2$.",
-              "Cubing both sides gives $x-({{h}})=8$.",
+              "After isolation the equation is $\\sqrt[3]{x{{neg_h|term}}}=2$.",
+              "Cubing both sides gives ${{h|xshift}}=8$.",
               "Therefore x={{x}}."
             ],
             "answerSummary": "Cube both sides; $x={{x}}$."
@@ -714,7 +715,8 @@
             },
             "derived": {
               "target": "4+k",
-              "x": "h+8"
+              "x": "h+8",
+              "neg_h": "-h"
             }
           },
           "stimulus": {
@@ -724,7 +726,7 @@
               {
                 "id": "isolate",
                 "label": "Correct isolation",
-                "work": "$\\sqrt[3]{x-({{h}})}=2$"
+                "work": "$\\sqrt[3]{x{{neg_h|term}}}=2$"
               },
               {
                 "id": "wrong",

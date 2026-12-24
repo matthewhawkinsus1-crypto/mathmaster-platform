@@ -122,6 +122,8 @@ const renderChoiceText = (value, { dimensions = false } = {}) => {
 
 // A choice field: one radio group (choiceGroup.js) — one tab stop, arrows
 // move and select, and the chosen option carries a ✓ as well as its colour.
+// Once graded, only the chosen option takes the mark's colour: an option the
+// student did not choose was not marked, right or wrong.
 function ChoiceFieldOptions({ label, options, value, grade, markId, onSelect, dimensions = false }) {
   const raws = options.map((option) => String(option));
   const optionProps = useChoiceGroup({ ids: raws, value, onSelect });
@@ -142,7 +144,7 @@ function ChoiceFieldOptions({ label, options, value, grade, markId, onSelect, di
               minHeight: '46px',
               padding: '10px 12px',
               borderRadius: '8px',
-              border: `2px solid ${selected ? '#1a73e8' : grade ? (grade.isCorrect ? '#188038' : '#d93025') : 'var(--mm-border)'}`,
+              border: `2px solid ${!selected ? 'var(--mm-border)' : grade ? (grade.isCorrect ? '#188038' : '#d93025') : '#1a73e8'}`,
               background: selected ? 'var(--mm-primary-soft)' : 'var(--mm-surface)',
               color: 'var(--mm-text-strong)',
               fontSize: 'calc(16 * var(--mm-px))',

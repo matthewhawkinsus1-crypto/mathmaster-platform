@@ -11,7 +11,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.9D:v2-construct-growth",
-      "familyVersion": 3,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -21,7 +21,7 @@
       "taskType": "representationTranslation",
       "representation": "graph",
       "type": "functionInvestigation",
-      "prompt": "Construct the growth graph $y={{a}}({{base}})^x{{k|signed}}$ by plotting three requested points and sketching the exponential curve. Then identify the y-intercept and horizontal asymptote.",
+      "prompt": "Construct the growth graph $y={{a}}({{base}})^x{{k|term}}$ by plotting three requested points and sketching the exponential curve. Then identify the y-intercept and horizontal asymptote.",
       "functionSpec": {
         "type": "exponential",
         "a": "{{a}}",
@@ -38,7 +38,7 @@
       "pointTasks": [
         {
           "id": "p0",
-          "label": "Plot x = 0",
+          "label": "Plot the point at x = 0",
           "x": 0,
           "expected": [
             0,
@@ -47,7 +47,7 @@
         },
         {
           "id": "p1",
-          "label": "Plot x = 1",
+          "label": "Plot the point at x = 1",
           "x": 1,
           "expected": [
             1,
@@ -56,7 +56,7 @@
         },
         {
           "id": "p2",
-          "label": "Plot x = 2",
+          "label": "Plot the point at x = 2",
           "x": 2,
           "expected": [
             2,
@@ -133,7 +133,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.9D:v2-construct-decay",
-      "familyVersion": 3,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -143,7 +143,7 @@
       "taskType": "representationTranslation",
       "representation": "graph",
       "type": "functionInvestigation",
-      "prompt": "Construct the decay graph $y={{a}}({{base}})^x{{k|signed}}$ using the three requested points. Then identify its y-intercept and horizontal asymptote.",
+      "prompt": "Construct the decay graph $y={{a}}({{base}})^x{{k|term}}$ using the three requested points. Then identify its y-intercept and horizontal asymptote.",
       "functionSpec": {
         "type": "exponential",
         "a": "{{a}}",
@@ -160,7 +160,7 @@
       "pointTasks": [
         {
           "id": "p0",
-          "label": "Plot x = 0",
+          "label": "Plot the point at x = 0",
           "x": 0,
           "expected": [
             0,
@@ -169,7 +169,7 @@
         },
         {
           "id": "p1",
-          "label": "Plot x = 1",
+          "label": "Plot the point at x = 1",
           "x": 1,
           "expected": [
             1,
@@ -178,7 +178,7 @@
         },
         {
           "id": "p2",
-          "label": "Plot x = 2",
+          "label": "Plot the point at x = 2",
           "x": 2,
           "expected": [
             2,
@@ -258,7 +258,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.9D:v2-context-growth-graph",
-      "familyVersion": 3,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -381,7 +381,7 @@
           "difficultyBand": 4,
           "taskType": "representationTranslation",
           "representation": "graph",
-          "prompt": "Construct the shifted exponential growth graph $y={{a}}({{base}})^x{{k|signed}}$ using FOUR requested points, including x=-1. Then identify the y-intercept and horizontal asymptote.",
+          "prompt": "Construct the shifted exponential growth graph $y={{a}}({{base}})^x{{k|term}}$ using FOUR requested points, including x=-1. Then identify the y-intercept and horizontal asymptote.",
           "functionSpec": {
             "type": "exponential",
             "a": "{{a}}",
@@ -398,7 +398,7 @@
           "pointTasks": [
             {
               "id": "pneg",
-              "label": "Plot x = -1",
+              "label": "Plot the point at x = -1",
               "x": -1,
               "expected": [
                 -1,
@@ -407,7 +407,7 @@
             },
             {
               "id": "p0",
-              "label": "Plot x = 0",
+              "label": "Plot the point at x = 0",
               "x": 0,
               "expected": [
                 0,
@@ -416,7 +416,7 @@
             },
             {
               "id": "p1",
-              "label": "Plot x = 1",
+              "label": "Plot the point at x = 1",
               "x": 1,
               "expected": [
                 1,
@@ -425,7 +425,7 @@
             },
             {
               "id": "p2",
-              "label": "Plot x = 2",
+              "label": "Plot the point at x = 2",
               "x": 2,
               "expected": [
                 2,
@@ -632,7 +632,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.9D:v2-error-asymptote-shift",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -659,7 +659,7 @@
       "pointTasks": [
         {
           "id": "p0",
-          "label": "Plot x = 0",
+          "label": "Plot the point at x = 0",
           "x": 0,
           "expected": [
             0,
@@ -668,7 +668,7 @@
         },
         {
           "id": "p1",
-          "label": "Plot x = 1",
+          "label": "Plot the point at x = 1",
           "x": 1,
           "expected": [
             1,
@@ -677,7 +677,7 @@
         },
         {
           "id": "p2",
-          "label": "Plot x = 2",
+          "label": "Plot the point at x = 2",
           "x": 2,
           "expected": [
             2,

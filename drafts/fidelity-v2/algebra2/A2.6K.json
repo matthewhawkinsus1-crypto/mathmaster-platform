@@ -12,7 +12,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.6K:v2-translated-reciprocal-three-notations",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -21,7 +21,7 @@
       "difficultyBand": 3,
       "dok": 2,
       "taskType": "representationTranslation",
-      "prompt": "For $f(x)=\\frac{{{a}}}{x-({{h}})}{{k|signed}}$, determine the vertical and horizontal asymptotes. Then represent both the domain and range in interval notation, inequality form, and set-builder notation.",
+      "prompt": "For $f(x)=\\frac{{{a}}}{x{{neg_h|term}}}{{k|term}}$, determine the vertical and horizontal asymptotes. Then represent both the domain and range in interval notation, inequality form, and set-builder notation.",
       "responseFields": [
         {
           "id": "vertical",
@@ -131,6 +131,9 @@
             "min": -7,
             "max": 7
           }
+        },
+        "derived": {
+          "neg_h": "-h"
         }
       },
       "variants": [
@@ -145,7 +148,7 @@
           "difficultyBand": 2,
           "taskType": "representationTranslation",
           "representation": "multipleRepresentation",
-          "prompt": "For $f(x)=\\frac{1}{x-({{h}})}{{k|signed}}$, identify the vertical and horizontal asymptotes, then write the domain and range in interval notation, inequality form, and set-builder notation.",
+          "prompt": "For $f(x)=\\frac{1}{x{{neg_h|term}}}{{k|term}}$, identify the vertical and horizontal asymptotes, then write the domain and range in interval notation, inequality form, and set-builder notation.",
           "responseFields": [
             {
               "id": "vertical",
@@ -256,6 +259,9 @@
                 "min": -3,
                 "max": 3
               }
+            },
+            "derived": {
+              "neg_h": "-h"
             }
           }
         }
@@ -269,7 +275,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.6K:v2-two-vertical-asymptotes-domain",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -278,7 +284,7 @@
       "difficultyBand": 4,
       "dok": 2,
       "taskType": "representationTranslation",
-      "prompt": "For $g(x)=\\frac{{{a}}}{(x-({{p}}))(x-({{q}}))}$, use the denominator factors to determine both vertical asymptotes and represent the domain in interval notation, as three inequality regions, and in set-builder notation.",
+      "prompt": "For $g(x)=\\frac{{{a}}}{{{p|xshift}}{{q|xshift}}}$, use the denominator factors to determine both vertical asymptotes and represent the domain in interval notation, as three inequality regions, and in set-builder notation.",
       "stimulus": {
         "kind": "table",
         "title": "Denominator factors",
@@ -290,12 +296,12 @@
           ],
           "rows": [
             [
-              "x-({{p}})",
+              "x{{neg_p|term}}",
               "{{p}}",
               "excluded"
             ],
             [
-              "x-({{q}})",
+              "x{{neg_q|term}}",
               "{{q}}",
               "excluded"
             ]
@@ -389,7 +395,9 @@
           }
         },
         "derived": {
-          "q": "p+gap"
+          "q": "p+gap",
+          "neg_p": "-p",
+          "neg_q": "-q"
         }
       }
     },
@@ -401,7 +409,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.6K:v2-squared-denominator-positive-range",
-      "familyVersion": 4,
+      "familyVersion": 6,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -410,7 +418,7 @@
       "difficultyBand": 4,
       "dok": 2,
       "taskType": "procedural",
-      "prompt": "For $p(x)=\\frac{{{a}}}{(x-({{h}}))^2}{{k|signed}}$ with {{a}}>0, determine the asymptotic domain restriction and the one-sided range. Represent both domain and range in interval, inequality, and set-builder notation.",
+      "prompt": "For $p(x)=\\frac{{{a}}}{{{h|xshift}}^2}{{k|term}}$, determine the asymptotic domain restriction and the one-sided range. Represent both domain and range in interval, inequality, and set-builder notation.",
       "responseFields": [
         {
           "id": "vertical",
@@ -490,7 +498,7 @@
         "headline": "A positive number divided by a nonzero square is always positive.",
         "reasoning": [
           "x={{h}} makes the squared denominator zero, so it is excluded.",
-          "For every allowed x, {{a}}/(x-({{h}}))^2 is positive.",
+          "For every allowed x, {{a}}/{{h|xshift}}^2 is positive.",
           "Therefore p(x) is always above y={{k}}: the range is y>{{k}}, not merely y≠{{k}}."
         ],
         "answerSummary": "Domain x≠{{h}}; range y>{{k}}."
@@ -529,7 +537,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.6K:v2-squared-denominator-negative-range",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -538,7 +546,7 @@
       "difficultyBand": 4,
       "dok": 2,
       "taskType": "interpretation",
-      "prompt": "For $r(x)=\\frac{-{{a}}}{(x-({{h}}))^2}{{k|signed}}$, use the formula and the asymptotic-behavior table to determine the domain and one-sided range. Represent each in interval, inequality, and set-builder notation.",
+      "prompt": "For $r(x)=\\frac{-{{a}}}{{{h|xshift}}^2}{{k|term}}$, use the formula and the asymptotic-behavior table to determine the domain and one-sided range. Represent each in interval, inequality, and set-builder notation.",
       "stimulus": {
         "kind": "table",
         "title": "Asymptotic behavior",
@@ -626,7 +634,7 @@
         "headline": "A negative reciprocal-square term keeps every output below the horizontal asymptote.",
         "reasoning": [
           "x={{h}} is excluded because the denominator is zero.",
-          "-{{a}}/(x-({{h}}))^2 is always negative for allowed x.",
+          "-{{a}}/{{h|xshift}}^2 is always negative for allowed x.",
           "So r(x) approaches {{k}} from below but never reaches it, giving y<{{k}}."
         ],
         "answerSummary": "Domain x≠{{h}}; range y<{{k}}."
@@ -665,7 +673,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.6K:v2-notation-error-full-repair",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -674,7 +682,7 @@
       "difficultyBand": 4,
       "dok": 3,
       "taskType": "errorAnalysis",
-      "prompt": "A student analyzes $s(x)=\\frac{{{a}}}{(x-({{h}}))^2}{{k|signed}}$ and writes domain $[{{h}},\\infty)$ and range $(-\\infty,{{k}})\\cup({{k}},\\infty)$. Diagnose the two mistakes, then repair the domain and range in interval, inequality, and set-builder notation.",
+      "prompt": "A student analyzes $s(x)=\\frac{{{a}}}{{{h|xshift}}^2}{{k|term}}$ and writes domain $[{{h}},\\infty)$ and range $(-\\infty,{{k}})\\cup({{k}},\\infty)$. Diagnose the two mistakes, then repair the domain and range in interval, inequality, and set-builder notation.",
       "stimulus": {
         "kind": "steps",
         "title": "Student work",
