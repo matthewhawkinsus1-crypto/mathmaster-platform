@@ -2,13 +2,13 @@
 
 Newest first. Rows are numbered as on the polish walk (`docs/handoffs/lanes/polish-walk.md` on `claude/lane-polish-walk`). Base: main `5f52032a5`. Made-up people only, in the in-memory test school on main and on single screens drawn from made-up data (not the demo school, which is not on main); nothing from production was read or written.
 
-## 2026-12-24, 04:05 UTC: audit three on row 162: TAKE WITH ONE CHANGE, made
+## 2026-12-24, 04:05 UTC: audit three on row 162: TAKE WITH ONE CHANGE, made and CONFIRMED
 
 **Row 162, `third-set/math-tools-opens-on-its-list`:** sha256 `e5ecbe14ac0e0ae9866c4f39eda47e5f174e5f9973b9ea6f46b0bd7672367090` (was `a5ed6c6f9618`), base main `60a4f37aa616`, tree after `acccf500f4ff202d9b34de5ef099a9870ffaba66`. Five lines are added to this patch's own test, `mathToolsOpensOnItsList.test.mjs`, and to its note, as the lead asked, a proposal for the integrator: two sentences in #926's file that are no longer true once this lands. (`947ed74bae33`, pushed minutes before, lacks only the proposal.)
 
 Audit three (`2f5c9a6cf`) accepts the changed line of `newTeacherViewParityJourneys.mjs` as it is, and ran the whole `teacher-new-view` job: clean on main alone and with the patch, 96 journeys and 72 screens each. Its change: the test drew the page without asking which view it is in, so a tool that opens by itself only when the page is **first** opened in the classic view passed. The test now draws it once in each view. Tried here: green on the patch; red on that break, which the test before this change let through; red on main's screen. Ledger exit 0, `switchLedger.test.mjs` 14 of 14.
 
-**Still owed for row 162:** audit three's word on this hash, the integrator's word on the one line, the owner's answer. The full suite now running holds the cut before this one; the shard with this test runs again on the exact tree of the stack, `7607c5cf74adca6c9f15965c56cbdbb9937a91c2`.
+**Audit three has CONFIRMED this hash; its TAKE carries** (`b310ef0ec`, 04:01 UTC). **Still owed for row 162:** the integrator's word on the one line, the owner's answer. The full suite now running holds the cut before this one; the shard with this test runs again on the exact tree of the stack, `7607c5cf74adca6c9f15965c56cbdbb9937a91c2`.
 
 ## 2026-12-24, 03:40 UTC: row 162's new cut, and the last browser group is done
 
