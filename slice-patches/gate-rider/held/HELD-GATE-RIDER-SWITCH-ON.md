@@ -6,7 +6,7 @@
 
 - **What changed:** in a window 500 pixels high or less, the picture beside the result took its full width whatever the tool's box, so the result's column could shrink to nothing. It now takes no more than 58%. One line of CSS, its record and note, and a new part, SHORT, in `tests/browser/gateRider.mjs`: one marked page is pulled through 250 sizes, 360 to 1366 wide and 320 to 500 high, and the result is never under 150 pixels or past the tool's edge. On the old rule it is red, 0 pixels at 470 by 480, 646 by 480 and 668 by 500 among them.
 - **On main `45f9341d7e24`** it applies with the same sha256: tree `4f16a4a08c5405ba07696cbd600134759c0a8da0` over the whole stack with EXIT-TICKET-TIMING-ENDS `5cb8a864…`; 291 of 291 nearby tests.
-- **What ran on it:** this tool's page 831 of 831, the real app 341 of 341, ledger 0, the ledger-order test 14 of 14. **Running:** the platform, tools and plain suites, and the same 20 browser jobs on rig ea9fbd901. What stands below under "What ran" is the first form's.
+- **What ran on it:** this tool's page 831 of 831, the real app 341 of 341, ledger 0, the ledger-order test 14 of 14. `tests/platform` 22,960 tests: 22,958 pass, 0 fail, 2 skipped; `tests/tools` 2,066 of 2,066; 17 of the 18 plain checks exit 0, the other being `ledger:switches`, as below. **Running:** the last 10 of the same 20 browser jobs on rig ea9fbd901. What stands below under "What ran" is the first form's.
 
 ## Questions first. Each is a part of the patch that can be taken out
 
