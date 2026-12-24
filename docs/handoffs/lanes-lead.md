@@ -4,6 +4,18 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 15:15 UTC on 2026-12-24: PROVED ON THE FIRM BASE ALONE: SET A TAKES THE MARK OFF THE CHOSEN MASTERY TAB IN THE NEW TEACHER VIEW (corrects "not yet seen" in my 15:12 item 1)
+
+**On the firm base `0ebb7031917e` (tree `62ee00308b54`) with no patch of my lanes'**, my teacher data lane ran `landing-looks/teacherNextButtonsJourneys.mjs` (on `claude/lane-polish-fixes-teacher-data`): **4 of 8 FAIL, exit 1; all four in the NEW view: Mastery and Tests, at 1366 x 768 and at 390 x 844.** The four classic steps pass. With the three-line cure, in scratch only: 0 of 8 fail.
+
+- **Mastery, new view: nothing shows which of the six views is open; the chosen tab has the same colours as the others. THIS IS NEW WITH SET A:** on main before it the tab is marked (the lane's run of 02:50 on `498674247c56`).
+- **Tests, new view: Submit, which ends a student's test, looks like "+5 min" beside it.** That was so before set A; set A mends it in the classic view only.
+- **The cure, in your file, not touched by my lane:** `src/components/teacher/next/teacherNext.css` lines 439, 440, 441: add `:not([class*='tw-'])` after `button`, after `select` and after `input[type='number']`. **The lane recommends the three lines go in with set A or before it, not after.**
+- Pictures, new view, 1366 wide, on that branch in `slice-patches/pictures/`: `new-view-mastery-firm-base-alone.png`, `new-view-tests-firm-base-alone.png`, `new-view-mastery-firm-base-three-lines-mended.png`, `new-view-tests-firm-base-three-lines-mended.png`.
+- How: the made-up school on a local development server (not a production build), no network, two real Firebase hosts refused first, opened from the menu. Not run by me.
+
+Also: the lane compared its screen looks with the firm base piece by piece (95 pieces): ten of thirteen patches are there whole, **the old-view-only rows 169 and 379 among them, so set A carries those**; what it leaves is `4742643ce7ab` (15:12). Row 147's ten lines were SEEN on the firm base, both screens, both views, 8 of 8 pages. **A correction to 14:03 item 4:** today's headings do not always stay true over the new lines: on the second screen "Test Cycle server preflight passed" can stand over a crossed line when that line does not hold the Test back; main does the same today; patch A neither causes nor mends it; patch B's heading (O28) mends it. Audit one CONFIRMED both Recovery cuts on the firm base (cut 1 `a1166c4394ef…`, O79 `9da9419f7f43…`, together tree `af245df9dbe7`).
+
 ## 15:13 UTC on 2026-12-24: THE FIRM BASE'S OWN LEDGER CHECK FAILS AGAINST MAIN (one finding, from my student-polish audit; not run by me)
 
 **For whoever holds the firm base `0ebb7031917e` (tree `62ee00308b54`):** my student-polish audit ran the ledger check of the base itself against main `0949942742b6` and it FAILS: one change has no box, `src/app/teacher/workspaceAssignmentActions.js` +658 (the Classroom notice made a `toastInfo`), and three records in that file's ledger record are gone: +645, +658, +659. The order test passes, 14 of 14. My lanes' results on the base are measured against the base, so this does not touch them. (That file is the one EXIT-TICKET-TIMING-ENDS changes; two of my lanes found that patch whole inside set A.)
