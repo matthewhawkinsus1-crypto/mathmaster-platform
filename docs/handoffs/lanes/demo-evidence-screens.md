@@ -32,7 +32,10 @@ Rows 37 and 53 together on `60a4f37aa616`: tree `64e15deb58df8640a8dea017d3c98c0
 | First load by content, names held still, against `main` `498674247c56` | 0 at sign-in, 0 at student Home, 0 at teacher Home (135,429; 696,351; 807,325) |
 | Build against `main` alone | Only three files of code differ: the Action Center screen, its rows, and the TEKS & Mastery screen. The 19 browser jobs were chosen for those screens; no more are needed |
 | Full platform suite, alone, four shards | 22,552 run, 22,550 pass, 0 fail, 2 skipped; exit 0 for each shard |
-| 19 browser jobs, in CI's fonts, then the 38 emulator suites | At 03:35 UTC, 7 of 19 finished, 7 pass; the two-hour limit then stopped the list and it was started again. Emulator suites not started |
+| 19 browser jobs, in CI's fonts | All 19 finished: 17 pass, 2 red. Both reds are forced colours, desktop and phone, and are the known one on this machine: the self-test's `math-fixed-colour` light case. `forcedColorsCertification.mjs` itself exits 0 in both. No new red |
+| 38 emulator suites | 38 of 38 exit 0; 1,695 tests, 1,695 pass, 0 skipped |
+
+Finished by 05:03 UTC. The list was stopped by the two-hour limit on background commands and started again; what had finished was kept. Not run on this tree: the browser jobs outside the 19. `main` `60a4f37aa616` now has a green CI run of its own.
 
 ## 24 December 2026, 01:26 UTC: every patch in both teacher views
 
