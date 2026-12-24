@@ -223,10 +223,10 @@ index 000000000..24201738d
 +{"key":"eba811302b4920b0","at":"+1,66 (added)","box":"b","what":"Slice 1c, a new later file: the open Warm-Up or exit ticket for the live chip. Imported only by the chrome; off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewLiveAndFullScreen.test.mjs, tests/browser/newStudentViewFrame.mjs"}
 +]
 diff --git a/scripts/lib/ciAreas.mjs b/scripts/lib/ciAreas.mjs
-index 7de87554c..79dd093f1 100644
+index 8d8cf8484..6f0ec1c24 100644
 --- a/scripts/lib/ciAreas.mjs
 +++ b/scripts/lib/ciAreas.mjs
-@@ -320,6 +320,8 @@ export const CI_AREAS = {
+@@ -323,6 +323,8 @@ export const CI_AREAS = {
      // Its question frame by keyboard, every answer format and tool (the same job), and the lesson it answers.
      'tests/browser/newStudentViewQuestion.mjs',
      'tests/browser/teacherWorkflow/questionFormatsLesson.js',

@@ -1,17 +1,16 @@
 # The landing set, in pull-request-sized groups
 
-Cut on **`main` `5083a3cd6aac` with #926, then #958, then #954 merged** (#954 at `19680aa779e2`; tree `015254d46c12`), the integrator's order. It goes on once `main` has that tree, not before. That `main` has `FL-1` (#937) and group 1 (#942). Plain `git apply --index`, in this order. Files are in this folder; group 1's are gone from it, as it has landed.
+**Groups 2 to 4 are cut on the integrator's firm base** (tree `62ee00308b54`, commit `0ebb7031917e` on `claude/lane-blank-submit`: `main` `094994274` + #994, #955, #960, #962 and polish set A). Place 10 in the landing order of `docs/handoffs/priority-list.md`. Plain `git apply --index`, in this order.
 
-- **24 December: DO NOT OPEN FROM THESE FILES AS THEY ARE.** `main` has moved on to `6bb850097` without groups 2 to 4. Tried on it, applying only: every change outside `docs/plans/switch-ledger/` still applies, but for one hunk of `tests/platform/secureResultsWiring.test.mjs` in file 72; the ledger's records need cutting again from file 22 on. No build or test was run there. The set is cut again once the integrator calls a base firm. What follows is about the cut as it stands.
-- **STATUS: every check on every group is done. Groups 2 to 4 fit once `main` has tree `015254d46c12`.** On this base, after every group: ledger 0, switched-off build identical to the base's (797 files), lint 0.
-  Full suite on the end tree `e07de29714c8` (this set on #954's join before, `5484d6cba793`): 22,809 tests, 22,807 pass, 0 fail, 2 skipped, exit 0. Since then #954 has changed four test files (three browser drivers, one platform test) and file 71 one line of a browser driver. The full run was not repeated; the 20 platform test files that name the changed files or the student-view drivers were run on the new end trees and pass (211 and 36 tests).
-  The browser checks after groups 2 to 4 all pass with #954 in (run on its first join, `baf57f2eb80b`; only test files have changed since), SecureTest 193 of 193.
-  After each of groups 5 to 9 they all pass too (run on #954 at `d7198e8d83ab`; two teacher-side browser drivers differ since): Places 464, 480 and 480 of its checks after 7, 8 and 9.
+**Groups 5 to 9 are NOT cut on it.** Their files are the cut of 23 December (on tree `015254d46c12`, never landed) and so are their trees below. Tried on `main` `6bb850097`, applying only: every change outside the ledger's records applies, but for one hunk of `tests/platform/secureResultsWiring.test.mjs` in file 72. They are cut again when groups 2 to 4 are in.
+
+- **STATUS, groups 2 to 4 on the firm base:** ledger 0, switched-off build identical to the base's (805 files), lint 0; the platform tests these groups change, with the ledger's own: 110 of 110. Browser checks: BarText, Frame and SecureTest (193) pass; **Question 271 of 272, one real fault, so DO NOT OPEN YET.**
+  **The fault** (new view only, phone, keyboard): after Escape closes the calculator, focus is lost instead of going back to Tools. #969 made `GraphingCalculatorPanel` note where focus was in a layout effect, so it notes the button inside the closing Tools sheet. With only that line back as an effect the check passes. The fix is the question-frame lane's.
+  **Owed before they are opened:** the full suite, when their turn nears (the integrator's rule), and another check that they apply on the real `main`.
+- **Against the cut before:** 22, 31, 41, 42 and 44 changed, in the ledger's records only; 21, 23, 32, 43 and 45 are the same files. `950-join.diff` changed.
+- **The cut before, on tree `015254d46c12`:** every check passed on every group, the browser checks after each one. The full suite passed on #954's join before that: 22,809 tests, 22,807 pass, 0 fail, 2 skipped. Audit eleven confirmed it.
 - **File 71 changed: one line of `newStudentViewPlaces.mjs`.** #954 renames Recovery's per-question button from "Submit ..." to "Save answer". The driver looked for the old name, so 6 Places checks failed on the end tree. It now looks for exactly "Save answer". Nothing under `src/` changed. Group 7 is the first with this driver, so groups 2 to 6 are not affected.
-- **The cut just before** (commit 1145ca5c4, without #954; the same patches outside the ledger's records; audit eleven confirmed it): full suite on its end tree `4c6b63094bea` 22,704 tests, 22,702 pass, 0 fail, 2 skipped, exit 0;
-  the browser checks after groups 2 to 4 all pass, SecureTest 193 of 193.
-- **An earlier cut** (`main` `6cfea1a5890e`, commit 7c370634e; the same patches outside the ledger's records): every student-view browser check CI runs passed after every one of the six groups, and audit eleven confirmed it.
-- **Groups 2 to 4 are now ONE pull request.** Alone, group 2 fails CI (#950) and so would group 3: with the switch on, a phone loses its way to Tests, because the new Home takes away the old menu and the frame's More button came only with group 4. With the switch off nothing was wrong. #950 can keep its three commits: merge this `main` into it; git stops at two record files, `App.jsx.json` and `components/student/StudentDashboardView.jsx.json` in `docs/plans/switch-ledger/src/`. Take `main`'s for both (`git checkout <main> -- <files>`), then `git apply --index 950-join.diff` (sha256 `e33b3647aaffaf4ac23867ee4240f3e92227cc0623868e4a4e5945dd876568b0`), and commit. The tree is then the one after `23` below. Then add 31 to 45.
+- **Groups 2 to 4 are now ONE pull request.** Alone, group 2 fails CI (#950) and so would group 3: with the switch on, a phone loses its way to Tests, because the new Home takes away the old menu and the frame's More button came only with group 4. With the switch off nothing was wrong. #950 can keep its three commits: merge this `main` into it; git stops at two record files, `App.jsx.json` and `components/student/StudentDashboardView.jsx.json` in `docs/plans/switch-ledger/src/`. Take `main`'s for both (`git checkout <main> -- <files>`), then `git apply --index 950-join.diff` (sha256 `da742a82110803a1104a37da510acc4cfb99fb9273c101c47548985eba57b7bd`), and commit. The tree is then the one after `23` below. Then add 31 to 45.
 - **How it was missed:** the browser checks had been run on the end tree only, not after each group. They now run after every group.
 - **Outside the ledger's records every patch but `71` (one driver line, above) is, line for line, the one its audit took** (compared by script). "As read" means the very file.
 - **"Records cut again":** only `docs/plans/switch-ledger/src/` differs. Each group's records are cut against the group before it, because the ledger
@@ -23,7 +22,7 @@ Cut on **`main` `5083a3cd6aac` with #926, then #958, then #954 merged** (#954 at
 
 | Group | What | Patches | Size | Tree after |
 | --- | --- | --- | --- | --- |
-| 2 to 4 | Home, the question frame, the frame and one full screen | 10 | 75 files, 4946 added, 123 removed | `9ffab6e0751adc629015cec1600686408c93fb10` |
+| 2 to 4 | Home, the question frame, the frame and one full screen | 10 | 75 files, 4944 added, 123 removed | `1a39e4fe77a298ae197d3e197d8442c6fdd98aca` |
 | 5 | Late Pass copy, Grades, "Hide grade" | 3 | 47 files, 1971 added, 34 removed | `e545313f92cc43b495e93c7c01999cc120d6884e` |
 | 6 | Late Passes, the way out, live rounds, a refused full screen | 6 | 36 files, 901 added, 66 removed | `5226d3ef273149ae89e59c138a6f25ace53c3561` |
 | 7 | My Path, Recovery, Test Cycle, Tests, Rewards | 2 | 40 files, 1420 added, 33 removed | `d1e239a20ce635a8becbb900a27f56f5a7dbbe51` |
@@ -34,16 +33,16 @@ Cut on **`main` `5083a3cd6aac` with #926, then #958, then #954 merged** (#954 at
 
 | File | sha256 | Compared with the patch as read | Tree after |
 | --- | --- | --- | --- |
-| `21-SV-4-1-screen.patch` | `4e5f9d59864e617a47446a6d660ff8eebe73caca25a44871e075a1d35059e8ee` | records cut again; as read: `615ba8089487` | `875b3419011b` |
-| `22-SV-4-2-mount-after-TV-1.patch` | `b92c2a48cd418dd04f18eadc79d918090703fae9bda27eaae32ab5976d841cf2` | records cut again; as read: `075df44363b0` | `139b3f96a2e9` |
-| `23-SV-4-2b-estimate.patch` | `75b478d554e780ac8842830de9e0bcd28068c9d8239305a44d6832eec6e5253d` | records cut again; as read: `13806370ef96` | `43605b569977` |
-| `31-05-A-on-SV-4.patch` | `14e790878a47834b949499f31c97cca6bbe11a107909e71624dbcf395c455b28` | records cut again; as read: `44420841e744` | `c66241cf7bad` |
-| `32-05-C-on-SV-4.patch` | `2e3f04b298668592761fb03effa0b7ed3b63c72308bc6dd15f02ac5f4ecec068` | records cut again; as read: `45e53d65a418` | `497d705b03ed` |
-| `41-SV-1c-on-05-C.patch` | `b9d7d5b94a23aacb70e7a13d524881ce5a682170edda72f5929acc747bb709ff` | records cut again; as read: `0213e3480fe8` | `2d94730af3ed` |
-| `42-05-D-one-full-screen.patch` | `0d91a53b75fa991da8dee43f3df601008b7c69bb80118cb34d35666c9fb8fbc2` | records cut again; as read: `66bbe350fa56` | `bec74b3d6fbe` |
-| `43-05-E-short-window.patch` | `2d21db48c91f66f86b2026ea96d86cab51187ce2e00a69a59f19e36a0f01d6a8` | records cut again; as read: `880a2bc75603` | `06168be8e131` |
-| `44-05-F-follow-ups.patch` | `5893f509f742daba00d94f1f356deea18f41b31a77e53fcddb51396b890d19ee` | records cut again; as read: `13363c8f0505` | `90819f3c1c81` |
-| `45-05-H-three-owed-checks.patch` | `c94c8abb8010e841357d4c882fa405984a3605e7388a59084d01ec5604250a0f` | records cut again; as read: `9c54ef192b22` | `9ffab6e0751a` |
+| `21-SV-4-1-screen.patch` | `4e5f9d59864e617a47446a6d660ff8eebe73caca25a44871e075a1d35059e8ee` | records cut again; as read: `615ba8089487` | `c907016b622e` |
+| `22-SV-4-2-mount-after-TV-1.patch` | `9043a024ebe0cfab9d7f9bb89f83f593e25f9656e3eba9fabad8cb592e6c2e49` | records cut again; as read: `075df44363b0` | `e0be42bfc344` |
+| `23-SV-4-2b-estimate.patch` | `75b478d554e780ac8842830de9e0bcd28068c9d8239305a44d6832eec6e5253d` | records cut again; as read: `13806370ef96` | `662eefc8c30c` |
+| `31-05-A-on-SV-4.patch` | `c22b490cffdaae50c48223ce5cc0a0e53a12dac0e50e92bd6b6d5f3ecc7ff3a9` | records cut again; as read: `44420841e744` | `405d3889555e` |
+| `32-05-C-on-SV-4.patch` | `2e3f04b298668592761fb03effa0b7ed3b63c72308bc6dd15f02ac5f4ecec068` | records cut again; as read: `45e53d65a418` | `0c29cd4ba832` |
+| `41-SV-1c-on-05-C.patch` | `a10bef6612316a12e2577ae10238a5a9e6b71387d59ab8848713ea68d9e83ded` | records cut again; as read: `0213e3480fe8` | `4e83b481a026` |
+| `42-05-D-one-full-screen.patch` | `a8bcd4d6f97bfb3d1b4d103a21b689b315e6382f457f783bbf722dbf7467302c` | records cut again; as read: `66bbe350fa56` | `252d3cf41ee9` |
+| `43-05-E-short-window.patch` | `2d21db48c91f66f86b2026ea96d86cab51187ce2e00a69a59f19e36a0f01d6a8` | records cut again; as read: `880a2bc75603` | `42d82d9cceac` |
+| `44-05-F-follow-ups.patch` | `80f0834d0914cdb7950136e5336a15a38f8ab9340be937cc3c458f0e6457c7f4` | records cut again; as read: `13363c8f0505` | `386148b5af7e` |
+| `45-05-H-three-owed-checks.patch` | `c94c8abb8010e841357d4c882fa405984a3605e7388a59084d01ec5604250a0f` | records cut again; as read: `9c54ef192b22` | `1a39e4fe77a2` |
 
 ## Group 5: Late Pass copy, Grades, "Hide grade"
 
