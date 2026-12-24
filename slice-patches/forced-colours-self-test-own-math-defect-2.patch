@@ -1,0 +1,127 @@
+diff --git a/docs/ci.md b/docs/ci.md
+index e28ddb544..088486088 100644
+--- a/docs/ci.md
++++ b/docs/ci.md
+@@ -253,6 +253,19 @@ Figures are from main's run of 2026-12-07 (85 jobs, 757 runner minutes), plus
+ the two jobs this change added by splitting the two longest, plus the twelve
+ added on 2026-12-19 (below).
+ 
++## Before you move the Playwright version
++
++CI installs one Playwright version, written in `.github/actions/setup/action.yml`
++(`playwright@1.55.0` today). Moving it moves the browser every browser job runs.
++
++One page of the forced-colours self-test (`tests/browser/forcedColorsSelfTest.mjs`,
++the page `math-fixed-colour`) shows its defect only on the browser that version
++brings. A newer browser draws that page correctly, and the self-test then says
++`FAIL math-fixed-colour light found nothing` although nothing is broken. That
++page is a must-find and is not to be loosened or removed without the owner's
++decision. Read the note beside `math-part-fixed-colour` in that file first; that
++second page proves the same rule on any browser.
++
+ ## The longest jobs are split, never trimmed
+ 
+ A run takes as long as its longest job, and the queue is shared, so a job that
+diff --git a/tests/browser/forcedColorsSelfTest.mjs b/tests/browser/forcedColorsSelfTest.mjs
+index c2ab20ad2..c58becd16 100644
+--- a/tests/browser/forcedColorsSelfTest.mjs
++++ b/tests/browser/forcedColorsSelfTest.mjs
+@@ -39,6 +39,10 @@
+  *                        (drawn in the new theme, then renamed, as the app follows
+  *                        the device): the formula stays white on the white page
+  *                        while the words are black
++ *   math-part-fixed-colour  the same defect made by the page, on every browser:
++ *                        the formula's own part (::part(render)) given a fixed
++ *                        white and kept out of forced colours. The page above
++ *                        depends on the browser CI pins; see the note beside it
+  *   math-canvastext      fixed: the same, the math element given the theme's
+  *                        text colour under forced colours
+  *   math-theme-colour    fixed: words in the theme's own colour, which the switch
+@@ -191,6 +195,20 @@ export const PAGES = {
+     math: true,
+     expect: { dark: [], light: ['mm-forced-math-colour-kept'] },
+   },
++  // The same defect made by the page itself, so every browser shows it: the formula's own part given a fixed white,
++  // kept out of forced colours. 'math-fixed-colour' above shows it only where the browser leaves a typeset formula's
++  // colour behind on the switch, which the browser CI pins does (Playwright 1.55, Chromium 140) and a newer one does
++  // not (Chromium 159 redraws the formula in the new theme: read 24 December 2026). When the pin in
++  // .github/actions/setup/action.yml moves and 'math-fixed-colour' then finds nothing in the light theme, the walk is
++  // not broken: that page has no defect left on that browser. It is a must-find all the same, and what becomes of it
++  // is the owner's decision at that time; this page keeps the rule proven either way.
++  // (docs/ci.md, "Before you move the Playwright version", says the same to whoever moves the pin.)
++  'math-part-fixed-colour': {
++    css: `${THEMED} math-span::part(render) { color: #fff; forced-color-adjust: none; }`,
++    html: '<p>Solve <math-span id="planted">2x+5=17</math-span>.</p>',
++    math: true,
++    expect: { dark: [], light: ['mm-forced-math-colour-kept'] },
++  },
+   'math-canvastext': {
+     css: `${THEMED} @media (forced-colors: active) { math-span { color: CanvasText; } }`,
+     html: '<p style="color: #fff">Solve <math-span id="planted">2x+5=17</math-span>.</p>',
+diff --git a/tests/platform/forcedColorsSelfTestMathPages.test.mjs b/tests/platform/forcedColorsSelfTestMathPages.test.mjs
+new file mode 100644
+index 000000000..089b2a9b3
+--- /dev/null
++++ b/tests/platform/forcedColorsSelfTestMathPages.test.mjs
+@@ -0,0 +1,61 @@
++// The forced-colours self-test proves the formula rule on a page of its own
++// making, not only on one that needs a certain browser.
++//
++// 'math-fixed-colour' has no defect in its markup: it shows one only where the
++// browser leaves a typeset formula's colour behind when the contrast theme
++// switches. The browser CI pins does; a newer one does not, and there the page
++// finds nothing though nothing is broken. 'math-part-fixed-colour' makes the
++// same defect in the page's own style, so the rule stays proven on any browser.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { mathColourKept } from '../../scripts/lib/forcedColors.mjs';
++import { MATHLIVE_RENDER_PART_SELECTOR } from '../../src/platform/math/mathLiveCompat.js';
++
++const read = (file) => readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8');
++const selfTest = read('tests/browser/forcedColorsSelfTest.mjs');
++const page = (name) => {
++  const at = selfTest.indexOf(`  '${name}': {`);
++  assert.ok(at > 0, name);
++  return selfTest.slice(at, selfTest.indexOf('\n  },', at));
++};
++
++test('the browser-dependent page is unchanged and still a must-find', () => {
++  const old = page('math-fixed-colour');
++  assert.match(old, /css: THEMED,\n/);
++  assert.match(old, /html: '<p style="color: #fff">Solve <math-span id="planted">2x\+5=17<\/math-span>\.<\/p>',/);
++  assert.match(old, /expect: \{ dark: \[\], light: \['mm-forced-math-colour-kept'\] \},/);
++});
++
++test('the new page makes the defect itself: the formula\'s part a fixed white, kept out of forced colours', () => {
++  const made = page('math-part-fixed-colour');
++  assert.match(made, /css: `\$\{THEMED\} math-span::part\(render\) \{ color: #fff; forced-color-adjust: none; \}`,/);
++  assert.match(made, /math: true,/);
++  assert.match(made, /expect: \{ dark: \[\], light: \['mm-forced-math-colour-kept'\] \},/);
++  // The words around it are the theme's own, so only the formula is wrong.
++  assert.match(made, /html: '<p>Solve <math-span id="planted">2x\+5=17<\/math-span>\.<\/p>',/);
++  // The part it styles is the one the walk reads the formula from.
++  assert.equal(MATHLIVE_RENDER_PART_SELECTOR, '[part="render"]');
++});
++
++test('white on the light theme is judged kept, white on the dark theme is not: what the page expects of each', () => {
++  assert.equal(mathColourKept({ colour: 'rgb(0, 0, 0)', formulaColour: 'rgb(255, 255, 255)' }), true);
++  assert.equal(mathColourKept({ colour: 'rgb(255, 255, 255)', formulaColour: 'rgb(255, 255, 255)' }), false);
++});
++
++test('both pages are walked: every page in the list is, in both themes', () => {
++  assert.match(selfTest, /for \(const name of Object\.keys\(PAGES\)\) \{\n\s+for \(const scheme of THEMES\) \{/);
++  assert.ok(selfTest.indexOf("'math-fixed-colour': {") < selfTest.indexOf("'math-part-fixed-colour': {"));
++});
++
++test('the note says what to expect when the browser pin moves, and the CI page tells whoever moves it', () => {
++  const note = selfTest.slice(selfTest.indexOf('// The same defect made by the page itself'), selfTest.indexOf("  'math-part-fixed-colour': {"));
++  for (const words of ['Playwright 1.55', '.github/actions/setup/action.yml', 'the walk is\n  // not broken', "the owner's decision", 'docs/ci.md']) assert.ok(note.includes(words), words);
++  // The version the note and the page name is the version CI installs.
++  const pinned = read('.github/actions/setup/action.yml').match(/npm install --no-save playwright@(\d+\.\d+)\.\d+/);
++  assert.ok(pinned, 'the setup action pins a Playwright version');
++  assert.ok(note.includes(`Playwright ${pinned[1]},`), `the note names Playwright ${pinned[1]}`);
++  const docs = read('docs/ci.md');
++  const section = docs.slice(docs.indexOf('## Before you move the Playwright version'), docs.indexOf('## The longest jobs are split'));
++  for (const words of [`playwright@${pinned[0].split('@')[1]}`, 'tests/browser/forcedColorsSelfTest.mjs', 'math-fixed-colour', 'math-part-fixed-colour', "owner's\ndecision", 'must-find']) assert.ok(section.includes(words), words);
++});
