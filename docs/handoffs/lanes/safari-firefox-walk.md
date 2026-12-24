@@ -2,6 +2,11 @@
 
 Branch `claude/lane-safari-firefox-walk`. Base: `main` `5f52032`. Newest first. Findings only. Local build and emulators only, made-up people only.
 
+## 2026-12-24, 05:55 UTC: `main` is `d8eef90ed5ac`; both patches apply; audit three takes the alarm patches
+
+- **My two older-iPad patches apply unchanged on `d8eef90ed5ac`** (#958, late answers): trees `38179276c93c`, and with the notice `6a98d0e5efeb`. The ledger check is clean, and their own 16 tests and the ledger's 14 pass. They touch no file #958 touches. Nothing else was run on them there, first load not measured again: the full checks are on `498674247c56`, tree `4e2dc712ea52`.
+- **Audit three: take both alarm patches, together** (its page, 05:49 UTC). It ran `teams-family-emails` with both, and it passes; that job was red here by the old alarm's false ring. I have not run it. The rig in use is unchanged until the lanes lead says so.
+
 ## 2026-12-24, 05:14 UTC: the alarm's last cases, and a second patch for its two older gaps
 
 The alarm says `REACHED` when a real answer from outside comes back in a browser run. Both patches are for the rig only, and neither is in use.
