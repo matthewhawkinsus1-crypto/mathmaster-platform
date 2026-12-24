@@ -146,6 +146,20 @@ Three pull requests came in: #964, #925 and #926. **None of my patches is on mai
 
 ![Bell Schedule on a phone at 390: the new view on main, the new view with the patch, the classic view with the patch](polish-row-167/bell-schedule-both-views.jpg)
 
+**The full suite on the exact tree to deliver, `193c4b3c4707`, is clean** (ended 02:28 on 24 December):
+
+| What ran | Result |
+| --- | --- |
+| `tests/platform` | 22,558 run, 22,556 pass, 0 fail, 2 skipped; 24 parts, each exit 0 |
+| `tests/tools` | 2,031 of 2,031 |
+| The 22 plain checks | each exit 0 |
+| First load against main `498674247c56`, by content | sign-in 0, student home 0, teacher home 0; no file changed |
+| `closedVerdictChip.mjs`, A and B | 142 of 142 |
+| `bellSchedulePhone.mjs` | exit 0, all 7 settings |
+| B on a phone in the real app, 390 by 844 and 360 by 740, each with and without fewer things on the screen | the verdict is on the screen in all 4 |
+| Emulator suites, on `1a4a8507c236`, main `5083a3cd6aac` | 37 of 38; the red one runs again now |
+| 28 browser jobs | running after it |
+
 **What runs where,** by the lead's rule of 00:55:
 
 - **The emulator suites have ended (01:44): 37 of 38 exit 0. One is red, `test:line-graph-launch:emulator`,** 2 of its 4 tests. The test itself says why: "test transport fault, not the product", a pretend device's connection died in the test's own transport during the class of 35; the second failure is its report, which found that round missing. **I do not count it as cleared on those words:** it runs again alone, twice with the patches and once on main alone, as soon as the full suite ends.
