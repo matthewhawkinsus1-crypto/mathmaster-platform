@@ -2,6 +2,12 @@
 
 Newest first. Branch `claude/lane-recovery-turn-in-build`. Each entry names its own base.
 
+## 2026-12-24, 01:00 UTC: the lead's rulings on row 420, and on cuts 7 and 9
+
+- **85% on a Warm-Up Recovery goes to the owner, by the lead.** Cut 6 is held for the answer and the patch is not changed.
+- **`62f8c791…`, tree `f6e0974a3f80`, is the form to land for row 420.** In order: audit one reads it; then the platform suite, the emulator suites and the build-comparison browser jobs on that tree alone.
+- **Cuts 7 and 9 are NOT withdrawn.** The lead made no such ruling and has asked the polish walk where the line comes from. 7, 8B and 9 stay as they are, held. Which lands for rows 419 and 420, these or polish-fixes' two patches, is for the integrator and the owner to say. This corrects the last paragraph of the entry below.
+
 ## 2026-12-24, 00:55 UTC: row 420 (cut 6) has the owner's yes (Q347); a form that lands alone is cut and goes to audit
 
 Read from the owner's page (`docs/commercial/owner-polish-eight-groups.md` at `dd806fbbd`, group C, row 420) and the record (`owner-decisions.md` at `915c89bdc`, Q347). Main is `5083a3cd6aac`.
