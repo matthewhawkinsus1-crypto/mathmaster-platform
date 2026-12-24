@@ -69,13 +69,26 @@ At most three names, then "and 2 more". The message comes when they press, not w
 
 **Decided (Q374, as the lead passed it on):** an unfinished answer with no try used is marked as it stands, so a student keeps credit for the parts done. Today it earns nothing.
 
-- **No try used** means no answer was ever submitted for that question. If one was, its result stands.
+- **No try used** means no answer was ever submitted for that question. If one was, unfinished work saved after it is not marked, and its result stands.
+- **Finished work is marked at the close as it is today,** also when it was saved after a first try.
 - **What is marked** is the last work the server received before the close. Work that arrives later earns nothing, as today.
 - **A blank answer is still blank:** nothing is recorded.
-- **Assignments that are already closed do not change.**
+- **Assignments that are already closed do not change.** The switch carries the date and time it goes on, and the close job compares the assignment's own closing time with it. A draft left over from an earlier close is treated as today, even if the job reaches it later.
+- **Only the grade gets it (my advice, for the owner to confirm).** The close job also writes three other things for finished work. For unfinished work:
+  - *The skill record and the common-mistake record:* nothing. One box of five would otherwise read as a wrong answer on that skill, when the student had only run out of time.
+  - *The classwork completion rule* (a full classwork grade once enough questions are done): the question does not count as done. One box each would otherwise be enough.
+  - The question's record says it was marked unfinished at the close, so the teacher can see why it has part credit.
 - The five tools that already keep Submit closed get the same rule at the close.
 - Two places refuse unfinished work today: the saved draft's own "complete" mark and the grader's (`responseCheckpointFinalizer.mjs`). Behind the switch, the close job stops asking for either. What "complete" means does not change.
-- **Test 9:** three parts of five done, no Submit, then the close: credit for three, once, even if the close runs twice. *Fault: put either refusal back.* The same work after one submitted try changes nothing. *Fault: skip that check.*
+- **Test 9,** each with its planted fault:
+
+| Work at the close | Result | Fault |
+|---|---|---|
+| 3 parts of 5, never submitted | credit for 3, once, even if the job runs twice | put either refusal back |
+| 3 parts of 5, after one submitted try | nothing changes | skip the try check |
+| all 5 parts, after one submitted try | marked, as today | use the try check for finished work too |
+| 3 parts of 5, closed before the switch went on, draft still waiting | nothing changes | drop the date check |
+| 3 parts of 5, never submitted | no skill or common-mistake record; not counted as done for classwork | write either; count it |
 
 ## A second button: waiting for the owner (Q380)
 
