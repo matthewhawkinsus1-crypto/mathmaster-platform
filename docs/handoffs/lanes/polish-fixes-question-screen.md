@@ -1,5 +1,10 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
+- **Both teacher views looked at, 01:54 to 02:01 UTC, 24 December, for the nine and row 491 together** (tree `e073e44cb816`, on `498674247c56`), at 1366 by 768, light and dark, CI's fonts, as the made-up teacher. Nothing left the sealed network. The platform run's plain checks were going beside it.
+  - **Math Tools Lab** (Complex Plane, Function Operations, Compare the Sequences): every part has the same words, colours and edges in both views. Sizes differ, because the new view gives a tool 864 pixels where classic gives 484. That is main's.
+  - **Lesson preview** (a graph, an equation with no formula, the regression table, an ordered pair, a Modeling Lab): the same in both views, part for part, sizes too. The regression table has its own boxes, the sample is paler than an answer, and the teacher still reads "No TEKS alignment".
+  - **ONE DIFFERENCE between the views, not on the page the owner read (row 84).** In the new view's Math Tools Lab on a laptop, the four Function Operations cards go from two by two to one column, 370 pixels longer. In the classic view they were in one column already. It is the same change the page gives for a small tablet. Recommendation: leave it. In two columns there the box is too narrow for the size of its text on a phone or tablet, and only this bench shows it. [picture, main left, patch right](../../../slice-patches/pictures/function-operations-new-teacher-view-lab.jpg)
+  - **Not looked at:** row 491 in a teacher's preview of a STAAR section, in either view. By the code, the STAAR screen covers the whole window and is the student's own.
 - **`COMBINED-APPROVED-NINE` `63685c42bde3` on `498674247c56`, tree `42aecd3980f2`, 01:53 UTC, 24 December: the exact cut is clean.** `tests/platform` 22,549 run, 22,547 pass, 0 fail, 2 skipped. `tests/tools` 2,031 pass. 21 of CI's plain steps exit 0, lint, both builds and the first-load budget among them. Switch ledger and `ledger:switches` exit 0. First load 0 bytes on sign-in and both Homes, by content. Not run yet: the 46 CI jobs with the emulator suites, on the top tree with row 491, and the look in both teacher views.
 - **THE OWNER'S YES FOR EACH ROW IN `COMBINED-APPROVED-NINE`, asked by the lead at 01:53 UTC, 24 December.** Every row has its line; none comes out. Pages are on `claude/lane-polish-walk`; his words are in `docs/commercial/owner-decisions.md` on `claude/district-platform-phase2`, read at `5048050ea`.
 
@@ -23,7 +28,7 @@
 
   | Patch | What a teacher sees | Classic view | New view |
   | --- | --- | --- | --- |
-  | `COMBINED-APPROVED-NINE` | The same tools and questions as a student, in the Math Tools Lab and in question previews. A teacher's Modeling Lab preview keeps its "No TEKS alignment" line | Not looked at on this main | **Not looked at. Owed before it is called ready** |
+  | `COMBINED-APPROVED-NINE` | The same tools and questions as a student, in the Math Tools Lab and in question previews. A teacher's Modeling Lab preview keeps its "No TEKS alignment" line | Looked at, 02:01 UTC | Looked at, 02:01 UTC; one difference, row 84, above |
   | Rows 13, 85, 88, 295, 326, 346, 356, 557 and `CORRECT-KEEPS-THE-WORK` | The same, in the same two places | Not looked at on this main | Not looked at |
   | Rows 285, 491 and 492 (STAAR) | Only in a preview of a STAAR section | Not looked at | Not looked at |
 
@@ -435,6 +440,8 @@ Newest first.
 - **23:43 UTC, the lanes lead (kept here, out of order).** The Polish notes heading had gone from this page; put it and its table back, and add anything new from the walk of tools inside a Test and My Math Path. Done.
 
 ## Polish notes
+
+- 24 December, not fixed: in the lesson review's student preview, at 1366 by 768, "Open Work View" lies over the top right corner of an equation's answer box. Seen in the new teacher view; the classic view measures the same.
 
 Raised only, newest first. A row that one of this lane's waiting patches fixes names the patch in its last column.
 
