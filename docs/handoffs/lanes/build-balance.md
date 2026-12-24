@@ -111,6 +111,14 @@ All five patches apply with the same bytes, and no patch touches a file #951 cha
 
 **Patch 3 is now `7ca4379b3bef24181069c45f483de1be222d4f692bc83b6c1e8dedb0f2095845`**, with audit one for the difference. On `5083a3cd6aac` the whole stack is `b9a788a4fbe326746667f48310f5b96558fad00d`; ledger 0. Ran on these bytes: the tool's whole browser check, 11 of 11; 126 near tests; lint and the colour audit 0. **By the same ruling,** browser jobs already passed on the tool's own screens with the switch on run again on these bytes.
 
+### A thirteenth time: `60a4f37aa616` (#965, #966)
+
+**All five patches, and EXIT-TICKET-TIMING-ENDS, apply with the same bytes.** New trees are in the held folder's README. None of the files that moved is in a patch here. Nothing has been run on this main yet.
+
+**The lead's rule (24 December, 02:39 UTC):** results on `498674247c56` count, unless a patch touches a moved file or a screen that draws `CalculatorPanel.jsx`, sign-in, or the deletion words; then its own tests and the browser jobs that open that screen run on `60a4f37aa616`. This tool opens on question screens that can draw the calculator, and nothing had been started on `498674247c56` except the two-view walk, which is cut on it. So everything not yet started runs on `60a4f37aa616`.
+
+**Main's own CI on `498674247c56`** (run 51477178190): 102 success, 0 failed, 3 skipped, as read by the lead; not read here. Its CI on `60a4f37aa616` (run 51492563184) had not finished.
+
 ### A twelfth time: `498674247c56` (#964, #925, #926)
 
 **The lead's rule (24 December, 00:55 UTC):** try every patch now; a running list stays on its main; anything not started runs once on `498674247c56`: the platform suite, tools and plain checks, the 38 emulator suites, first-load bytes, and only the browser jobs that hold this tool's own check, open a screen the patches change, or are one of the six new checks and open such a screen. CI on the pull request is the last word for the rest. No READY on a tree whose suite did not run on the exact cut.
