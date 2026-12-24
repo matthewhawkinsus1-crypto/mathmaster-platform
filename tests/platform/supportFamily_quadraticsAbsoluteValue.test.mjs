@@ -1111,12 +1111,12 @@ test('every statement a zeros hint makes about the coefficients is true', () => 
         assert.ok(math.divide(b, a).d === 1n && math.divide(c, a).d === 1n, `${item.label}: "${hint}" is true`);
       }
       if (/shares the leading coefficient as a factor/.test(hint)) assert.ok(math.divide(b, a).d === 1n && math.divide(c, a).d === 1n, `${item.label}: "${hint}" is true`);
-      const ac = /does not divide every term, so use the ac method(?:: a × c = (-?\d+)\. Look for two numbers whose product is (-?\d+) and whose sum is (-?\d+)\.)?/.exec(hint);
+      const ac = /does not divide every term, so use the ac method(?:\. Find two numbers with product (-?\d+) and sum (-?\d+)\.)?/.exec(hint);
       if (ac) {
         acMethod += 1;
         assert.ok(math.divide(b, a).d !== 1n || math.divide(c, a).d !== 1n, `${item.label}: a really does not divide every term`);
         if (ac[1]) {
-          assert.ok(eq(F(ac[1]), math.multiply(a, c)) && eq(F(ac[2]), math.multiply(a, c)) && eq(F(ac[3]), b), `${item.label}: "${hint}"`);
+          assert.ok(eq(F(ac[1]), math.multiply(a, c)) && eq(F(ac[2]), b), `${item.label}: "${hint}"`);
           // The two numbers exist: integers with that product and that sum.
           const disc = rationalSqrt(math.subtract(math.multiply(b, b), math.multiply(F(4), math.multiply(a, c))));
           assert.ok(disc && math.divide(math.add(b, disc), F(2)).d === 1n, `${item.label}: the ac numbers are integers`);

@@ -1055,8 +1055,8 @@ const FIT_HINTS = Object.freeze({
     [null, 'Square-root regression reports a, h and k of y = a√(x − h) + k. The point (h, k) is where the graph begins, and a stretches it.'],
   ],
   stepper: (n, span) => [
-    [`Look at all ${n} points, from ${span}, before you move the line.`, 'Look at every point before you move the line.'],
-    [null, 'Move the slope and intercept steppers until the points are spread evenly above and below the line.'],
+    [`Look at all ${n} points before you move the line. They run from ${span}.`, 'Look at every point before you move the line.'],
+    [null, 'Move the slope and the intercept. Stop when the points spread evenly above and below the line.'],
     [null, 'Use the residual plot: the residuals should scatter around zero with no curve or trend.'],
   ],
 });
@@ -1112,7 +1112,7 @@ const dataHints = (model) => {
     }
   }
   if (parts.includes('fit') || parts.includes('prediction')) {
-    out.push([null, 'Check: your model’s value at one of the data’s x-values should be close to the y-value recorded there.']);
+    out.push([null, 'Check your model at one x-value from the data. Its y-value should be close to the recorded one.']);
   } else if (parts.includes('modelChoice')) {
     out.push([null, `Check: the family you choose should have the smallest ${metricName} in the lab’s list, and its curve should pass close to the points.`]);
   } else {

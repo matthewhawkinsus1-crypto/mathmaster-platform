@@ -1115,8 +1115,8 @@ const firstSafe = (variants, guard) => list(variants).find((variant) => variant 
  * Hints: each rung has a spelling that quotes the problem and a plain one.
  * ------------------------------------------------------------------------- */
 
-const ENDPOINT_RULE = '≤ and ≥ include the boundary number (closed dot), while < and > leave it out (open dot).';
-const notationRule = (pieces) => `For interval notation, write the left end first. A closed dot becomes a square bracket, an open dot a parenthesis, and an end that goes on forever is written -∞ or ∞ with a parenthesis.${pieces > 1 ? ' Join the pieces with ∪.' : ''}`;
+const ENDPOINT_RULE = '≤ and ≥ include the boundary (closed dot); < and > do not (open dot).';
+const notationRule = (pieces) => `${pieces > 1 ? 'Join the pieces with ∪.' : 'Write the left end first.'} A closed dot is a square bracket; an open dot or ∞ is a parenthesis.`;
 const countWord = (count) => (['zero', 'one', 'two', 'three', 'four'][count] || String(count));
 
 const probeFor = (pieces) => {
@@ -1130,23 +1130,23 @@ const graphHints = (model) => {
   const pieces = model.key;
   const bounded = pieces.length === 1 && Number.isFinite(pieces[0].min) && Number.isFinite(pieces[0].max);
   const shape = pieces.length > 1
-    ? [`${G} joins ${countWord(pieces.length)} conditions with "or", so its graph has ${countWord(pieces.length)} separate pieces: graph each condition on its own.`,
-      `This inequality joins its conditions with "or", so its graph has separate pieces: graph each condition on its own.`]
+    ? [`${G} joins ${countWord(pieces.length)} conditions with "or". Graph each part on its own, as ${countWord(pieces.length)} pieces.`,
+      `This inequality joins its conditions with "or". Graph each part on its own, as separate pieces.`]
     : bounded
-      ? [`${G} says ${v} is between two numbers, so its graph is one piece with an endpoint at each end.`,
-        `This inequality says ${v} is between two numbers, so its graph is one piece with an endpoint at each end.`]
-      : [`${G} has one boundary number. Mark it on the number line first, then decide which side of it holds the solutions.`,
-        'This inequality has one boundary number. Mark it on the number line first, then decide which side of it holds the solutions.'];
+      ? [`${G} says ${v} is between two numbers. Its graph is one piece with two endpoints.`,
+        `This inequality says ${v} is between two numbers. Its graph is one piece with two endpoints.`]
+      : [`${G} has one boundary number. Mark it first, then decide which side holds the solutions.`,
+        'This inequality has one boundary number. Mark it first, then decide which side holds the solutions.'];
   const probe = probeFor(pieces);
   const last = model.ask.includes('interval')
     ? [notationRule(pieces.length)]
-    : [`Shade every number that makes ${G} true, and put an arrow on any side that goes on forever.`,
-      'Shade every number that makes the inequality true, and put an arrow on any side that goes on forever.'];
+    : [`Shade every number that makes ${G} true. Draw an arrow where it goes on forever.`,
+      'Shade every number that makes the inequality true. Draw an arrow where it goes on forever.'];
   return [
     shape,
-    [`Look at each symbol in ${G}: ${ENDPOINT_RULE}`, ENDPOINT_RULE],
-    [`To decide which way to shade, substitute a test number such as ${fmt(probe)} into ${G}. If the statement is true, that number belongs on the shaded part; if not, shade the other side.`,
-      'To decide which way to shade, substitute any test number into the inequality. If the statement is true, that number belongs on the shaded part; if not, shade the other side.'],
+    [`Look at ${G}. ${ENDPOINT_RULE}`, ENDPOINT_RULE],
+    [`Test ${fmt(probe)} in ${G}. True means ${fmt(probe)} is shaded; false means it is not.`,
+      'Test any number in the inequality. True means it is shaded; false means it is not.'],
     last,
   ];
 };
@@ -1155,31 +1155,31 @@ const solveHints = (run, variable, closing) => {
   const O = run.display;
   const v = variable;
   const rungs = [[
-    `Solve ${O} the way you would solve an equation: undo what is done to ${v}, one step at a time, doing the same thing to both sides.`,
-    `Solve the inequality the way you would solve an equation: undo what is done to ${v}, one step at a time, doing the same thing to both sides.`,
+    `Solve ${O} like an equation. Undo one step at a time, on both sides.`,
+    'Solve the inequality like an equation. Undo one step at a time, on both sides.',
   ]];
   let net = rval(run.A);
   if (run.grouped) {
     // Only the move the brackets allow is named, never the expanded numbers.
     rungs.push({
       mixed: [
-        `In ${O}, ${v} is both inside and outside brackets. Distribute first to clear the brackets, then combine the ${v}-terms and solve, one step at a time, on both sides.`,
-        `When ${v} is both inside and outside brackets, distribute first to clear the brackets, then combine the ${v}-terms and solve, one step at a time, on both sides.`,
+        `In ${O}, ${v} is inside and outside brackets. Distribute first, then combine the ${v}-terms.`,
+        `${v} is inside and outside brackets. Distribute first, then combine the ${v}-terms.`,
       ],
       bare: [
-        `In ${O}, nothing multiplies, divides or negates the brackets, so you can drop them and solve as usual, one step at a time, on both sides.`,
-        'When nothing multiplies, divides or negates a bracket, you can drop the brackets and solve as usual, one step at a time, on both sides.',
+        `In ${O}, nothing multiplies or negates the brackets. Drop them and solve as usual.`,
+        'Nothing multiplies or negates the brackets. Drop them and solve as usual.',
       ],
       applied: [
-        `In ${O}, ${v} is inside brackets. Either distribute first, or undo what is done to the whole bracket, one step at a time, on both sides.`,
-        `When ${v} is inside brackets, either distribute first, or undo what is done to the whole bracket, one step at a time, on both sides.`,
+        `In ${O}, ${v} is inside brackets. Distribute first, or undo what is done to the whole bracket.`,
+        `${v} is inside brackets. Distribute first, or undo what is done to the whole bracket.`,
       ],
     }[run.grouped]);
     if (run.varSide !== 'both') net = rval(run.varSide === 'left' ? run.a1 : run.a2);
   } else if (run.varSide === 'both') {
     const a2 = rval(run.a2);
     rungs.push([
-      `First gather the ${v}-terms on one side of ${O}: ${a2 < 0 ? `add ${termText(-a2, v)} to` : `subtract ${termText(a2, v)} from`} both sides.`,
+      `Gather the ${v}-terms first: ${a2 < 0 ? `add ${termText(-a2, v)} to` : `subtract ${termText(a2, v)} from`} both sides.`,
       `First gather the ${v}-terms on one side, doing the same thing to both sides.`,
     ]);
   } else {
@@ -1191,19 +1191,19 @@ const solveHints = (run, variable, closing) => {
         ? `${fmt(Math.abs(c))} is ${c > 0 ? 'added to' : 'subtracted from'} ${v}`
         : `${v} is multiplied by ${fmt(a)}, then ${fmt(Math.abs(c))} is ${c > 0 ? 'added' : 'subtracted'}`;
       rungs.push([
-        `In ${O}, ${what}. Undo the ${c > 0 ? 'addition' : 'subtraction'} first: ${c > 0 ? 'subtract' : 'add'} ${fmt(Math.abs(c))} on both sides.`,
+        `${what}. Undo the ${c > 0 ? 'addition' : 'subtraction'} first: ${c > 0 ? 'subtract' : 'add'} ${fmt(Math.abs(c))} on both sides.`,
         `Undo the number added to or subtracted from the ${v}-term first, on both sides.`,
       ]);
     }
   }
   if (net < 0) {
     rungs.push([
-      `The ${v}-term ends up with a negative coefficient, ${fmt(net)}. When you divide both sides by ${fmt(net)}, what has to happen to the inequality symbol?`,
-      'When you multiply or divide both sides of an inequality by a negative number, what has to happen to the inequality symbol?',
+      `You divide both sides by ${fmt(net)}, a negative number. What has to happen to the inequality symbol?`,
+      'Think about multiplying or dividing both sides by a negative number. What happens to the inequality symbol?',
     ]);
   } else if (net !== 1) {
     rungs.push([
-      `Dividing both sides by ${fmt(net)}, a positive number, keeps the inequality symbol pointing the same way.`,
+      `Dividing both sides by ${fmt(net)}, a positive number, keeps the symbol the same way.`,
       'Dividing both sides by a positive number keeps the inequality symbol pointing the same way.',
     ]);
   }
@@ -1240,9 +1240,9 @@ const verbalHints = (model) => {
 };
 
 const unknownIntervalHints = (model) => [
-  ['Find the boundary number or numbers first, then decide which side of each boundary holds the solutions.'],
+  ['Find each boundary number first. Then decide which side of it holds the solutions.'],
   [ENDPOINT_RULE],
-  model.ask.includes('interval') ? [notationRule(1)] : ['Shade every number that makes the condition true, and put an arrow on any side that goes on forever.'],
+  model.ask.includes('interval') ? [notationRule(1)] : ['Shade every number that makes the condition true. Draw an arrow where it goes on forever.'],
 ];
 
 const signChartHints = (model) => {
@@ -1268,12 +1268,12 @@ const signChartHints = (model) => {
 };
 
 const radicalHints = (model) => [
-  [`Squaring both sides of ${model.equation} can create candidates that do not solve the original equation, so every candidate has to be checked.`,
-    'Squaring both sides of a radical equation can create candidates that do not solve the original equation, so every candidate has to be checked.'],
-  [`For each candidate, check the radicand ${model.radicand} first: if it comes out negative, the square root is not a real number and the candidate is rejected.`,
-    'For each candidate, check the expression under the square root first: if it comes out negative, the candidate is rejected.'],
-  [`Then substitute each remaining candidate into the original equation ${model.equation}. A square root is never negative, so both sides must come out exactly equal.`,
-    'Then substitute each remaining candidate into the original equation. A square root is never negative, so both sides must come out exactly equal.'],
+  [`Squaring both sides can create candidates that do not work. Check every one in ${model.equation}.`,
+    'Squaring both sides can create candidates that do not work. Check every one in the original equation.'],
+  [`For each candidate, find ${model.radicand} first. If it is negative, reject the candidate.`,
+    'For each candidate, find the value under the square root first. If it is negative, reject the candidate.'],
+  [`Then put each remaining candidate into ${model.equation}. Both sides must match, and a square root is never negative.`,
+    'Then put each remaining candidate into the original equation. Both sides must match, and a square root is never negative.'],
 ];
 
 const pointHints = (model) => {
@@ -1320,17 +1320,19 @@ const hintLadder = (model) => {
     case 'interval':
       switch (model.sub) {
         case 'graph': return graphHints(model);
-        case 'solve': return solveHints(model.run, model.variable, (O) => [
-          `Once ${model.variable} is alone, mark the boundary number: closed dot for ≤ or ≥, open dot for < or >. Then shade the side whose numbers make ${O} true.${model.ask.includes('interval') ? ' In interval notation a closed dot becomes a square bracket and an open dot a parenthesis.' : ''}`,
-          `Once ${model.variable} is alone, mark the boundary number: closed dot for ≤ or ≥, open dot for < or >. Then shade the side whose numbers make the original inequality true.`,
+        case 'solve': return solveHints(model.run, model.variable, () => [
+          model.ask.includes('interval')
+            ? `Once ${model.variable} is alone, shade the true side. ≤ or ≥ gives a square bracket; < or > gives a parenthesis.`
+            : `Once ${model.variable} is alone, mark the boundary: closed dot for ≤ or ≥, open dot for < or >. Then shade the true side.`,
+          `Once ${model.variable} is alone, find which side makes the original inequality true. Shade that side.`,
         ]);
         case 'factored': return factoredHints(model);
         case 'verbal': return verbalHints(model);
         default: return unknownIntervalHints(model);
       }
     case 'linearInequality': return solveHints(model.run, model.variable, (O) => [
-      `Check your result: pick a number on your solution side and substitute it into ${O}. It should make the original inequality true.`,
-      'Check your result: pick a number on your solution side and substitute it into the original inequality. It should make it true.',
+      `Check a number from your solution. It should make ${O} true.`,
+      'Check a number from your solution. It should make the original inequality true.',
     ]);
     case 'signChart': return signChartHints(model);
     case 'radical': return radicalHints(model);
