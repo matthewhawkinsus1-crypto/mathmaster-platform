@@ -1,0 +1,776 @@
+From 9750b7d888f4ff86a0cf86720fd602972170ce45 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 16:31:10 +0000
+Subject: [PATCH 1/9] The polynomial reader knows a function's name: 2sin(x) is
+ not sin(2x)
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ functions/shared/algebraicForm.mjs            | 105 ++++++++++++++++-
+ ...actoredPolynomialExpressionEquivalence.mjs |  16 +--
+ .../readerKnowsFunctionNames.test.mjs         | 108 ++++++++++++++++++
+ 3 files changed, 216 insertions(+), 13 deletions(-)
+ create mode 100644 tests/platform/readerKnowsFunctionNames.test.mjs
+
+diff --git a/functions/shared/algebraicForm.mjs b/functions/shared/algebraicForm.mjs
+index 0b3fa0199..ce4ffde13 100644
+--- a/functions/shared/algebraicForm.mjs
++++ b/functions/shared/algebraicForm.mjs
+@@ -28,7 +28,7 @@ const EPSILON = 1e-9;
+ // A polynomial is a map from a monomial key to a coefficient. The key is the
+ // variables in sorted order with their powers ("" is the constant term, "x" is
+ // x, "x^2" is x², "xy" is xy), which makes equality a matter of comparing two
+-// small maps.
++// small maps. A function with its argument is one variable, `{sin:2x*1}`.
+ 
+ const constantPoly = (value) => new Map(value === 0 ? [] : [['', value]]);
+ const variablePoly = (name) => new Map([[name, 1]]);
+@@ -44,11 +44,17 @@ const addPoly = (left, right, sign = 1) => {
+   return prune(out);
+ };
+ 
+-const parseMonomial = (key) => {
++export const parseMonomial = (key) => {
+   const powers = new Map();
+   if (!key) return powers;
+-  for (const [, name, exponent] of key.matchAll(/([a-z])(?:\^(\d+))?/g)) {
+-    powers.set(name, (powers.get(name) || 0) + (exponent ? Number(exponent) : 1));
++  for (let at = 0; at < key.length;) {
++    let end = at + 1;
++    // A function's own key may hold another function's, so its braces are counted.
++    for (let depth = key[at] === '{' ? 1 : 0; depth; end += 1) depth += { '{': 1, '}': -1 }[key[end]] || 0;
++    const name = key.slice(at, end);
++    const exponent = /^\^(\d+)/.exec(key.slice(end));
++    powers.set(name, (powers.get(name) || 0) + (exponent ? Number(exponent[1]) : 1));
++    at = end + (exponent ? exponent[0].length : 0);
+   }
+   return powers;
+ };
+@@ -100,7 +106,8 @@ export const polynomialDegree = (poly) => {
+   let degree = 0;
+   for (const key of poly.keys()) {
+     let total = 0;
+-    for (const power of parseMonomial(key).values()) total += power;
++    // A function is never of degree one: no line, and no linear equation, holds one.
++    for (const [name, power] of parseMonomial(key)) total += name[0] === '{' ? 2 * power : power;
+     degree = Math.max(degree, total);
+   }
+   return degree;
+@@ -209,10 +216,89 @@ export const normalizeAlgebraicText = (value) => {
+   return text;
+ };
+ 
++/*
++ * A FUNCTION'S NAME IS A NAME (GRADER-READER-KNOWS-FUNCTIONS). `sin(2x)` was
++ * read as s·i·n·(2x), so `2sin(x)`, `2log(x)` for `log(2x)` and even `six n`
++ * for `sin(x)` were right. A name below, with its argument, is one thing.
++ *
++ * Every other run of letters is a product of letters, as it always was: `xy`,
++ * `2ab`, `cost(` … and a name with nothing after it (`2ln`). In `xsin(x)` the
++ * letters before the name multiply it.
++ *
++ * With no brackets the argument is the product written next to it, as in a
++ * textbook: `sin2x` is sin(2x), `sinxy` is sin(xy), `sinx^2` is sin(x^2) and
++ * `lnx/2` is ln(x)/2. sqrt, cbrt, abs and exp are only read with brackets.
++ * A name inside a longer word is not read: answers are words too, and `total
++ * cost` keeps every verdict it had.
++ *
++ * What it calls the same is only ever less than before, but for the two
++ * spellings of a power, `sin^2(x)` and `sin(x)^2`.
++ */
++const TRIG = 'sin|cos|tan|csc|sec|cot';
++const BRACKETED_FUNCTION = new RegExp(`^(arc(?:${TRIG})|${TRIG}|log|ln|sqrt|cbrt|abs|exp)(?:\\^(-1|\\d|\\((?:-1|\\d)\\)))?(?=\\()`, 'i');
++const BARE_FUNCTION = new RegExp(`^(arc(?:${TRIG})|${TRIG}|log|ln)(?:\\^(-1|\\d(?!\\d)|\\((?:-1|\\d)\\)))?(?=[\\da-z.])`);
++const BARE_ARGUMENT = new RegExp(`^(?:\\d*\\.?\\d+)?(?:(?!(?:arc(?:${TRIG})|${TRIG}|log|ln)[\\d.a-z(^])[a-z](?:\\^(?:\\d+|\\(\\d+\\)))?)*`);
++// f(-u) = -f(u), so `sin(-x)` stays the `-sin(x)` it always was.
++const ODD_FUNCTION = /^(?:sin|tan|csc|cot|arcsin|arctan|arccsc|cbrt)$/;
++
++/** Whether the letters round `index` are a word, `totalcost`, and not `xsinxcosy`. */
++const insideAWord = (text, index) => {
++  const run = `${/[a-z]*$/i.exec(text.slice(0, index))[0]}${/^[a-z]*/i.exec(text.slice(index))[0]}`;
++  return run.replace(new RegExp(`arc(?:${TRIG})|${TRIG}|log|ln`, 'g'), '').length > 3;
++};
++
++/** The function starting at `index`, { name, power, inner, end }, or null. */
++const functionAt = (text, index) => {
++  const rest = text.slice(index);
++  const bracketed = BRACKETED_FUNCTION.exec(rest);
++  const match = bracketed || (insideAWord(text, index) ? null : BARE_FUNCTION.exec(rest));
++  if (!match) return null;
++  let name = match[1].toLowerCase();
++  let power = match[2] ? Number(match[2].replace(/[()]/g, '')) : 1;
++  if (power === -1) {
++    if (!new RegExp(`^(?:${TRIG})$`).test(name)) return null;
++    name = `arc${name}`;
++    power = 1;
++  }
++  const start = index + match[0].length;
++  if (!bracketed) {
++    const inner = BARE_ARGUMENT.exec(text.slice(start))[0];
++    // `sinh(x)` and `cost(x)` hold no sin or cos: letters, as before.
++    return inner && text[start + inner.length] !== '(' ? { name, power, inner, end: start + inner.length } : null;
++  }
++  let depth = 0;
++  for (let at = start; at < text.length; at += 1) {
++    if (text[at] === '(') depth += 1;
++    else if (text[at] === ')') { depth -= 1; if (depth === 0) return { name, power, inner: text.slice(start + 1, at), end: at + 1 }; }
++  }
++  return null;
++};
++
++/** One function of a polynomial, as a polynomial. */
++const functionPoly = (name, argument) => {
++  const keys = [...argument.keys()].sort();
++  const lead = keys.length ? argument.get(keys[keys.length - 1]) : 0;
++  // The factors these functions let out, and no others: |2x| is 2|x|.
++  const factor = ODD_FUNCTION.test(name) ? Math.sign(lead) : name === 'abs' ? Math.abs(lead) : 1;
++  if (!keys.length && /^(?:sin|tan|arcsin|arctan|abs|sqrt|cbrt)$/.test(name)) return constantPoly(0);
++  const written = keys.map((key) => `${key}*${Number((argument.get(key) / (factor || 1)).toPrecision(10))}`).join(',');
++  return new Map([[`{${name}:${written}}`, factor || 1]]);
++};
++
+ const tokenize = (text) => {
+   const tokens = [];
+   for (let index = 0; index < text.length;) {
+     const char = text[index];
++    const named = /[a-z]/i.test(char) ? functionAt(text, index) : null;
++    if (named) {
++      const inside = tokenize(named.inner);
++      const argument = inside?.length ? parseTokens(inside) : null;
++      const value = argument && powerPoly(functionPoly(named.name, argument), constantPoly(named.power));
++      if (!value) return null;
++      tokens.push({ kind: 'function', value });
++      index = named.end;
++      continue;
++    }
+     if (/\d|\./.test(char)) {
+       const match = /^\d*\.?\d+/.exec(text.slice(index));
+       if (!match) return null;
+@@ -243,7 +329,7 @@ const parseTokens = (tokens) => {
+   const peek = () => tokens[position] || null;
+   const startsAtom = () => {
+     const token = peek();
+-    return Boolean(token) && (token.kind === 'number' || token.kind === 'name' || token.kind === '(');
++    return Boolean(token) && (token.kind === 'number' || token.kind === 'name' || token.kind === 'function' || token.kind === '(');
+   };
+ 
+   let parseExpression;
+@@ -253,6 +339,7 @@ const parseTokens = (tokens) => {
+     if (!token) return null;
+     if (token.kind === 'number') { position += 1; return constantPoly(token.value); }
+     if (token.kind === 'name') { position += 1; return variablePoly(token.value); }
++    if (token.kind === 'function') { position += 1; return token.value; }
+     if (token.kind === '(') {
+       position += 1;
+       const inner = parseExpression();
+@@ -324,6 +411,12 @@ const parseTokens = (tokens) => {
+   return result && position === tokens.length ? result : null;
+ };
+ 
++/** The function written at `index` of normalized text, `{ polynomial, end }`, or null. */
++export const readFunctionAt = (text, index) => {
++  const named = functionAt(text, index);
++  return named && { polynomial: parsePolynomial(text.slice(index, named.end)), end: named.end };
++};
++
+ /** One side of an equation as a polynomial, or null when it cannot be read. */
+ export const parsePolynomial = (value) => {
+   const text = normalizeAlgebraicText(value);
+diff --git a/functions/shared/factoredPolynomialExpressionEquivalence.mjs b/functions/shared/factoredPolynomialExpressionEquivalence.mjs
+index 6714a2dda..f704da33a 100644
+--- a/functions/shared/factoredPolynomialExpressionEquivalence.mjs
++++ b/functions/shared/factoredPolynomialExpressionEquivalence.mjs
+@@ -26,7 +26,7 @@
+ 
+ import { agreesOnFunctionValues } from './functionNotation.mjs';
+ import { countingCapitals } from './capitalLetters.mjs';
+-import { normalizeAlgebraicText, parsePolynomial, polynomialDegree, samePolynomial } from './algebraicForm.mjs';
++import { normalizeAlgebraicText, parseMonomial, parsePolynomial, polynomialDegree, readFunctionAt, samePolynomial } from './algebraicForm.mjs';
+ 
+ const MAX_FACTOR_DEGREE = 8;
+ const MAX_POWER = 12;
+@@ -52,8 +52,7 @@ const readExponent = (text, index) => {
+ 
+ // The degree-ordered first term, so (4 − 3a) and (3a − 4) normalize alike and
+ // (y − x) and (x − y) do too.
+-const termDegree = (key) => [...key.matchAll(/[a-z](?:\^(\d+))?/g)]
+-  .reduce((total, match) => total + (match[1] ? Number(match[1]) : 1), 0);
++const termDegree = (key) => [...parseMonomial(key).values()].reduce((total, power) => total + power, 0);
+ const leadingCoefficient = (polynomial) => {
+   const keys = [...polynomial.keys()].sort((a, b) => (termDegree(b) - termDegree(a)) || (a < b ? -1 : a > b ? 1 : 0));
+   return keys.length ? polynomial.get(keys[0]) : 0;
+@@ -65,8 +64,8 @@ const letterFactor = (name) => new Map([[name, 1]]);
+ const splitMonomial = (polynomial) => {
+   const [[key, coefficient]] = [...polynomial];
+   const letters = [];
+-  for (const [, name, exponent] of key.matchAll(/([a-z])(?:\^(\d+))?/g)) {
+-    for (let copy = 0; copy < (exponent ? Number(exponent) : 1); copy += 1) letters.push(letterFactor(name));
++  for (const [name, power] of parseMonomial(key)) {
++    for (let copy = 0; copy < power; copy += 1) letters.push(letterFactor(name));
+   }
+   return { coefficient, letters };
+ };
+@@ -129,7 +128,8 @@ export const parseFactoredProduct = (value) => {
+       if (!group) return null;
+       atom = { polynomial: parsePolynomial(group.inner), end: group.end };
+     } else if (/[a-z]/i.test(char)) {
+-      atom = { polynomial: letterFactor(char.toLowerCase()), end: index + 1 };
++      // A function with its argument is one factor, never its name's letters.
++      atom = readFunctionAt(text, index) || { polynomial: letterFactor(char.toLowerCase()), end: index + 1 };
+     } else {
+       const number = /^\d*\.?\d+/.exec(text.slice(index));
+       if (!number) return null; // a top-level + or −: a sum, not a product
+@@ -159,7 +159,9 @@ export const parseFactoredProduct = (value) => {
+ 
+   // A factored-form answer must actually contain a product of factors: two
+   // factors with letters, or a number other than 1 times one.
+-  if (!factors.length || (factors.length < 2 && scalar === 1)) return null;
++  // (A lone function, `sin(x)`, is taken as it always was.)
++  const oneFunction = factors.length === 1 && [...factors[0].keys()].some((key) => key.startsWith('{'));
++  if (!factors.length || (factors.length < 2 && scalar === 1 && !oneFunction)) return null;
+   return { scalar, factors };
+ };
+ 
+diff --git a/tests/platform/readerKnowsFunctionNames.test.mjs b/tests/platform/readerKnowsFunctionNames.test.mjs
+new file mode 100644
+index 000000000..5f2c89381
+--- /dev/null
++++ b/tests/platform/readerKnowsFunctionNames.test.mjs
+@@ -0,0 +1,108 @@
++/*
++ * THE POLYNOMIAL READER KNOWS A FUNCTION'S NAME (functions/shared/algebraicForm.mjs).
++ * `sin(2x)` was read as s·i·n·2x, so `2sin(x)` was right for it. Read through
++ * the assignment grader, the server's grader and My Math Path's server function.
++ */
++import { test } from 'node:test';
++import assert from 'node:assert/strict';
++import { createRequire } from 'node:module';
++
++import { gradeQuestionResponse } from '../../functions/shared/serverGrading/questionResponseGrading.mjs';
++import { gradeServerResponse } from '../../functions/shared/serverGrading/serverResponseGrading.mjs';
++import { parsePolynomial, polynomialDegree, samePolynomial } from '../../functions/shared/algebraicForm.mjs';
++import { sameEquivalentExpression } from '../../functions/shared/equivalentExpression.mjs';
++import { sameFactoredPolynomialExpression } from '../../functions/shared/factoredPolynomialExpressionEquivalence.mjs';
++
++const { gradeResponse } = createRequire(import.meta.url)('../../functions/lib/mathPath.js');
++
++const verdict = async (key, typed, type = 'expression') => {
++  const question = { type: 'multiAnswer', prompt: 'p', answerFields: [{ id: 'a', label: 'a', type, answer: key, acceptedAnswers: [key] }] };
++  const response = { kind: 'fields', type: 'multiAnswer', value: '', fields: [{ id: 'a', value: typed, isComplete: true }] };
++  const browser = gradeQuestionResponse({ question, response });
++  const server = gradeServerResponse({ question, response });
++  const path = await gradeResponse({ fields: [{ id: 'a', type, inputProfile: type, expected: key, accepted: [key] }] }, { responses: { a: typed } });
++  assert.equal(browser.graded, true);
++  assert.deepEqual([server.isCorrect, path.isCorrect], [browser.isCorrect, browser.isCorrect], `${typed} for ${key}: every surface agrees`);
++  return browser.isCorrect;
++};
++const all = async (expected, rows) => { for (const [key, ...typed] of rows) for (const answer of typed) assert.equal(await verdict(key, answer), expected, `${answer} for ${key}`); };
++const same = (left, right) => samePolynomial(parsePolynomial(left), parsePolynomial(right));
++
++const TRIG = ['sin', 'cos', 'tan', 'csc', 'sec', 'cot'];
++const NAMES = [...TRIG, ...TRIG.map((name) => `arc${name}`), 'log', 'ln', 'abs', 'exp'];
++
++for (const name of NAMES) {
++  test(`${name}: a number or a letter does not pass through its brackets`, async () => {
++    // |2x| is 2|x|, the one function here that lets a positive number out.
++    const lets = name === 'abs';
++    await all(lets, [[`${name}(2x)`, `2${name}(x)`]]);
++    await all(false, [[`${name}(xy)`, `y${name}(x)`], [`${name}(x)`, [...`${name}x`].reverse().join(' ')], [`${name}(2x)`, `-2${name}(-x)+1`]]);
++    await all(true, [[`2${name}(x)+1`, `1+2${name}(x)`, `2*${name}(x)+1`], [`x${name}(x)`, `${name}(x)*x`], [`y=2${name}(x)+1`, `y=1+2${name}(x)`]]);
++    assert.equal(same(`${name}((x+1)(x+2))`, `(x+1)${name}(x+2)`), false);
++    assert.equal(same(`0.5${name}(3x)`, `${name}(x*3)/2`), true);
++    assert.equal(sameEquivalentExpression(`2${name}(x)`, `${name}(2x)`), lets);
++    assert.equal(sameFactoredPolynomialExpression(`2${name}(x)`, `${name}(2x)`), lets);
++    assert.equal(sameFactoredPolynomialExpression(`x*2${name}(3x)`, `2x*${name}(3x)`), true);
++  });
++}
++
++test('without brackets the argument is the product written next to the name', async () => {
++  for (const name of [...TRIG, 'log', 'ln']) {
++    await all(false, [[`${name}(2x)`, `2${name}x`, `2${name} x`], [`x${name}(2x)`, `2x${name}x`]]);
++    assert.equal(same(`${name}2x`, `${name}(2x)`), true);
++    assert.equal(same(`${name}xy`, `${name}(xy)`), true);
++    assert.equal(same(`${name}x^2`, `${name}(x^2)`), true);
++    assert.equal(same(`${name}x^2`, `${name}(x)^2`), false);
++    assert.equal(same(`${name}x/2`, `0.5${name}(x)`), true);
++    assert.equal(same(`${name}x${name}y`, `${name}(y)${name}(x)`), true);
++  }
++});
++
++test('powers, inverses, signs and zero', () => {
++  assert.equal(same('sin^2(x)', 'sin(x)^2'), true);
++  assert.equal(same('sin^2(x)', 'sin(x^2)'), false);
++  assert.equal(same('sin^2x', 'sin(x)^2'), true);
++  assert.equal(same('sin^-1(x)', 'arcsin(x)'), true);
++  assert.equal(parsePolynomial('sin^12x'), null, 'sin^12 x, or sin^1 of 2x');
++  assert.equal(parsePolynomial('ln^-1(x)'), null);
++  for (const odd of ['sin', 'tan', 'csc', 'cot', 'arcsin', 'arctan', 'arccsc']) assert.equal(same(`${odd}(-x)`, `-${odd}(x)`), true, odd);
++  for (const other of ['cos', 'sec', 'arccos', 'log', 'ln', 'exp', 'abs']) assert.equal(same(`${other}(-x)`, `-${other}(x)`), false, other);
++  assert.equal(same('abs(-2x)', '-2abs(x)'), false);
++  assert.equal(same('abs(2x-6)', '2abs(x-3)'), true);
++  assert.equal(same('sin(0)', '0'), true);
++  assert.equal(same('cos(0)', '0'), false);
++  assert.equal(same('exp(0)', '0'), false);
++  assert.equal(same('sin(sin(2x))', 'sin(2sin(x))'), false);
++  assert.equal(same('sin(sin(x)+1)', 'sin(1+sin(x))'), true);
++});
++
++test('one function is not another, and a lone one is a factored answer, as it was', () => {
++  for (const [index, name] of NAMES.entries()) assert.equal(same(`${name}(x)`, `${NAMES[(index + 1) % NAMES.length]}(x)`), false, name);
++  assert.equal(sameFactoredPolynomialExpression('sin(x)', 'sin(x)'), true);
++});
++
++test('letters side by side, and words, are read as they were', async () => {
++  const letters = (text) => JSON.stringify([...parsePolynomial(text)]);
++  assert.equal(letters('xy'), '[["xy",1]]');
++  assert.equal(letters('2ab'), '[["ab",2]]');
++  assert.equal(letters('4ba^2'), '[["a^2b",4]]');
++  assert.equal(letters('2ln'), '[["ln",2]]');
++  assert.equal(letters('tan'), '[["ant",1]]');
++  assert.equal(letters('f(x)'), '[["fx",1]]');
++  assert.equal(letters('sinh(x)'), '[["hinsx",1]]', 'a name the list does not hold');
++  await all(true, [['fee cost', 'cost fee'], ['5cost', 'cost*5'], ['2xy+3ab', '3ba+2yx'], ['x^2y', 'yx^2']]);
++});
++
++test('sqrt and cbrt, which only reach the reader with a bracket inside', async () => {
++  for (const name of ['sqrt', 'cbrt']) {
++    await all(false, [[`${name}((x+1)(x+2))`, `(x+1)${name}((x+2)(1))`], [`${name}(2(x+1))`, `2${name}((x+1)(1))`]]);
++    await all(true, [[`2${name}((x+1)(x+2))+1`, `1+2${name}((x+1)(x+2))`]]);
++    assert.equal(same(`${name}(2(x+1))`, `2${name}((x+1)1)`), false);
++    assert.equal(same(`3${name}(2(x+1))`, `${name}(2(1+x))*3`), true);
++  }
++});
++
++test('no equation with a function in it is a line', () => {
++  assert.equal(polynomialDegree(parsePolynomial('2sin(x)+1')) > 1, true);
++  assert.equal(polynomialDegree(parsePolynomial('ln(5)')) > 1, true);
++});
+
+base-commit: 18f5bf53bc560f8f6c555de522f8427099df3795
+-- 
+2.43.0
+
+
+From c8e012d1cc7593cbdeb83c847909d76527bcbe01 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 16:31:22 +0000
+Subject: [PATCH 2/9] The reader knows function names: the switch ledger's
+ boxes
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ .../functions/shared/algebraicForm.mjs.json           | 11 +++++++++++
+ .../notes/grader-reader-knows-functions.md            |  5 +++++
+ 2 files changed, 16 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/functions/shared/algebraicForm.mjs.json
+ create mode 100644 docs/plans/switch-ledger/notes/grader-reader-knows-functions.md
+
+diff --git a/docs/plans/switch-ledger/functions/shared/algebraicForm.mjs.json b/docs/plans/switch-ledger/functions/shared/algebraicForm.mjs.json
+new file mode 100644
+index 000000000..98256bb49
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/algebraicForm.mjs.json
+@@ -0,0 +1,11 @@
++[
++{"key":"195a3a6b9605a456","at":"+332","box":"d","what":"the polynomial reader: sin, cos, tan, their reciprocals and inverses, log, ln, sqrt, cbrt, abs and exp, with their argument, are one thing and not a product of letters, so 2sin(x) is not sin(2x) (GRADER-READER-KNOWS-FUNCTIONS): a wrong answer the grader marked right, by the integrator's ruling of 2026-12-22; readerKnowsFunctionNames.test.mjs"},
++{"key":"3dd47de844958ea6","at":"+31","box":"d","what":"the polynomial reader: sin, cos, tan, their reciprocals and inverses, log, ln, sqrt, cbrt, abs and exp, with their argument, are one thing and not a product of letters, so 2sin(x) is not sin(2x) (GRADER-READER-KNOWS-FUNCTIONS): a wrong answer the grader marked right, by the integrator's ruling of 2026-12-22; readerKnowsFunctionNames.test.mjs"},
++{"key":"43bd0d984d47dc7a","at":"+50,8","box":"d","what":"the polynomial reader: sin, cos, tan, their reciprocals and inverses, log, ln, sqrt, cbrt, abs and exp, with their argument, are one thing and not a product of letters, so 2sin(x) is not sin(2x) (GRADER-READER-KNOWS-FUNCTIONS): a wrong answer the grader marked right, by the integrator's ruling of 2026-12-22; readerKnowsFunctionNames.test.mjs"},
++{"key":"5789948cccc8a87d","at":"+342","box":"d","what":"the polynomial reader: sin, cos, tan, their reciprocals and inverses, log, ln, sqrt, cbrt, abs and exp, with their argument, are one thing and not a product of letters, so 2sin(x) is not sin(2x) (GRADER-READER-KNOWS-FUNCTIONS): a wrong answer the grader marked right, by the integrator's ruling of 2026-12-22; readerKnowsFunctionNames.test.mjs"},
++{"key":"6591b4d75199103b","at":"+414,6","box":"d","what":"the polynomial reader: sin, cos, tan, their reciprocals and inverses, log, ln, sqrt, cbrt, abs and exp, with their argument, are one thing and not a product of letters, so 2sin(x) is not sin(2x) (GRADER-READER-KNOWS-FUNCTIONS): a wrong answer the grader marked right, by the integrator's ruling of 2026-12-22; readerKnowsFunctionNames.test.mjs"},
++{"key":"7e37a0ccb23642c9","at":"+47","box":"d","what":"the polynomial reader: sin, cos, tan, their reciprocals and inverses, log, ln, sqrt, cbrt, abs and exp, with their argument, are one thing and not a product of letters, so 2sin(x) is not sin(2x) (GRADER-READER-KNOWS-FUNCTIONS): a wrong answer the grader marked right, by the integrator's ruling of 2026-12-22; readerKnowsFunctionNames.test.mjs"},
++{"key":"e5ffd98ad2c9d0b9","at":"+109,2","box":"d","what":"the polynomial reader: sin, cos, tan, their reciprocals and inverses, log, ln, sqrt, cbrt, abs and exp, with their argument, are one thing and not a product of letters, so 2sin(x) is not sin(2x) (GRADER-READER-KNOWS-FUNCTIONS): a wrong answer the grader marked right, by the integrator's ruling of 2026-12-22; readerKnowsFunctionNames.test.mjs"},
++{"key":"fa76ed5287fa8b14","at":"+292,10","box":"d","what":"the polynomial reader: sin, cos, tan, their reciprocals and inverses, log, ln, sqrt, cbrt, abs and exp, with their argument, are one thing and not a product of letters, so 2sin(x) is not sin(2x) (GRADER-READER-KNOWS-FUNCTIONS): a wrong answer the grader marked right, by the integrator's ruling of 2026-12-22; readerKnowsFunctionNames.test.mjs"},
++{"key":"fdb99efe8bd9c621","at":"+219,69","box":"d","what":"the polynomial reader: sin, cos, tan, their reciprocals and inverses, log, ln, sqrt, cbrt, abs and exp, with their argument, are one thing and not a product of letters, so 2sin(x) is not sin(2x) (GRADER-READER-KNOWS-FUNCTIONS): a wrong answer the grader marked right, by the integrator's ruling of 2026-12-22; readerKnowsFunctionNames.test.mjs"}
++]
+diff --git a/docs/plans/switch-ledger/notes/grader-reader-knows-functions.md b/docs/plans/switch-ledger/notes/grader-reader-knows-functions.md
+new file mode 100644
+index 000000000..dd53327ad
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/grader-reader-knows-functions.md
+@@ -0,0 +1,5 @@
++# GRADER-READER-KNOWS-FUNCTIONS: the boxes
++
++Every hunk this patch adds under `functions/` is box **(d), a fix**, with no switch. The polynomial reader took `sin(2x)` as s·i·n·2x, so `2sin(x)`, `2log(x)` for `log(2x)` and `yln(x)` for `ln(xy)` were marked right.
++
++Marks move one way, from right to wrong, with one exception: `sin^2(x)` and `sin(x)^2` now match in the two opt-in readers. No stored work is regraded. The owner's yes is asked at the merge.
+-- 
+2.43.0
+
+
+From 39827cbe2246c782618290a5a3e1055a3f03ba5f Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 01:21:06 +0000
+Subject: [PATCH 3/9] Switch ledger: the reader knows function names, on
+ today's main
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ .../factoredPolynomialExpressionEquivalence.mjs.json       | 7 ++++++-
+ 1 file changed, 6 insertions(+), 1 deletion(-)
+
+diff --git a/docs/plans/switch-ledger/functions/shared/factoredPolynomialExpressionEquivalence.mjs.json b/docs/plans/switch-ledger/functions/shared/factoredPolynomialExpressionEquivalence.mjs.json
+index 958dc72c9..e06aeba78 100644
+--- a/docs/plans/switch-ledger/functions/shared/factoredPolynomialExpressionEquivalence.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/factoredPolynomialExpressionEquivalence.mjs.json
+@@ -1,6 +1,11 @@
+ [
+ {"key":"05ec8accbf076cbf","at":"+27,2","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"},
++{"key":"15f88573ca4fcc34","at":"+131,2","box":"d","what":"the factored-form reader takes a function with its argument as one factor, by the same reader (GRADER-READER-KNOWS-FUNCTIONS): a wrong answer the grader marked right, by the integrator's ruling of 2026-12-22; readerKnowsFunctionNames.test.mjs"},
+ {"key":"2c0f212c9a13fee3","at":"+165","box":"d","what":"a function's value is not the letter times the bracket"},
++{"key":"365f10e78cec7f44","at":"+29","box":"d","what":"the factored-form reader takes a function with its argument as one factor, by the same reader (GRADER-READER-KNOWS-FUNCTIONS): a wrong answer the grader marked right, by the integrator's ruling of 2026-12-22; readerKnowsFunctionNames.test.mjs"},
++{"key":"3c3e97ea2b2740be","at":"+67,2","box":"d","what":"the factored-form reader takes a function with its argument as one factor, by the same reader (GRADER-READER-KNOWS-FUNCTIONS): a wrong answer the grader marked right, by the integrator's ruling of 2026-12-22; readerKnowsFunctionNames.test.mjs"},
+ {"key":"6526d69edfa45edb","at":"+182,6","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"},
+-{"key":"ca319965f4323012","at":"+196,2","box":"d","what":"a function's value is not the letter times the bracket"}
++{"key":"9945f1a926b0807a","at":"+162,3","box":"d","what":"the factored-form reader takes a function with its argument as one factor, by the same reader (GRADER-READER-KNOWS-FUNCTIONS): a wrong answer the grader marked right, by the integrator's ruling of 2026-12-22; readerKnowsFunctionNames.test.mjs"},
++{"key":"ca319965f4323012","at":"+196,2","box":"d","what":"a function's value is not the letter times the bracket"},
++{"key":"e43b75b4f17d1cb2","at":"+55","box":"d","what":"the factored-form reader takes a function with its argument as one factor, by the same reader (GRADER-READER-KNOWS-FUNCTIONS): a wrong answer the grader marked right, by the integrator's ruling of 2026-12-22; readerKnowsFunctionNames.test.mjs"}
+ ]
+-- 
+2.43.0
+
+
+From fca213018a2fe4a896005483b888ffa129e4374b Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 19:25:37 +0000
+Subject: [PATCH 4/9] The reader of function names: tests for the faults the
+ audit planted
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ tests/platform/functionNameForms.test.mjs     | 13 +++++++
+ .../readerKnowsFunctionNames.test.mjs         | 39 +++++++++++++++++++
+ 2 files changed, 52 insertions(+)
+
+diff --git a/tests/platform/functionNameForms.test.mjs b/tests/platform/functionNameForms.test.mjs
+index 864b11f49..02b101c76 100644
+--- a/tests/platform/functionNameForms.test.mjs
++++ b/tests/platform/functionNameForms.test.mjs
+@@ -94,3 +94,16 @@ test('a box that keeps the key\'s sides keeps them', () => {
+   assert.equal(sameValue('t=\\ln7', 'ln(7)=t', 1e-6, { typed: true, sidesAsKeyed: true }), false);
+   assert.equal(sameValue('\\ln7=t', 'ln(7)=t', 1e-6, { typed: true, sidesAsKeyed: true }), true);
+ });
++
++test('a power over a power on a function is refused, whichever it means', async () => {
++  await all(false, [['sin(x)^6', '\\sin^2(x)^3'], ['sin^2(x^3)', '\\sin^2(x)^3']]);
++});
++
++test('an answer that already has the letter a function is read as', async () => {
++  for (const letter of ['q', 'w', 'u', 'v', 'z']) {
++    await all(true, [[`sin(x)+${letter}`, `\\sin x+${letter}`, `${letter}+\\sin x`]]);
++    await all(false, [[`sin(x)+${letter}`, `2${letter}`, `2\\sin x`, `\\sin ${letter}+x`]]);
++    // Read as the same letter, these two would each be right.
++    await all(false, [[`sin(x)/${letter}`, `\\frac{${letter}}{\\sin x}`], ['ln(x)-ln(x)', `\\ln x-${letter}`]]);
++  }
++});
+diff --git a/tests/platform/readerKnowsFunctionNames.test.mjs b/tests/platform/readerKnowsFunctionNames.test.mjs
+index 5f2c89381..158ba1340 100644
+--- a/tests/platform/readerKnowsFunctionNames.test.mjs
++++ b/tests/platform/readerKnowsFunctionNames.test.mjs
+@@ -106,3 +106,42 @@ test('no equation with a function in it is a line', () => {
+   assert.equal(polynomialDegree(parsePolynomial('2sin(x)+1')) > 1, true);
+   assert.equal(polynomialDegree(parsePolynomial('ln(5)')) > 1, true);
+ });
++
++/* Five faults the audit planted in the reader that no test above saw. Each would have changed marks. */
++test('a letter\'s power counts in the factored form, one factor a power', () => {
++  for (const [left, right] of [['x(x+1)', 'x^2(x+1)'], ['2x', '2x^3'], ['(x)(x+1)', '(x^2)(x+1)'], ['x(x+1)', '(x^2)(x+1)'], ['2x', '2(x^3)'], ['sin(x)(x+1)', 'sin^2(x)(x+1)'], ['xsin(x)', 'x^2sin(x)'], ['sin(x)(x+1)', 'sin(x)^2(x+1)']]) {
++    assert.equal(sameFactoredPolynomialExpression(left, right), false, `${left} for ${right}`);
++    assert.equal(sameFactoredPolynomialExpression(right, left), false, `${right} for ${left}`);
++  }
++  assert.equal(sameFactoredPolynomialExpression('x*x(x+1)', 'x^2(1+x)'), true);
++  assert.equal(sameFactoredPolynomialExpression('2x*x^2', '2x^3'), true);
++});
++
++test('a function inside a function, times something, is still two factors', () => {
++  for (const [left, right] of [['ysin(cos(x))', 'sin(cos(x))y'], ['ln(sin(cos(x)))*z*y', 'y*z*ln(sin(cos(x)))'], ['cos(x)sin(ln(x))', 'sin(ln(x))cos(x)']]) {
++    assert.equal(same(left, right), true, `${left} for ${right}`);
++    assert.equal(sameFactoredPolynomialExpression(left, right), true, `${left} for ${right}, factored`);
++  }
++  assert.equal(same('y^2sin(cos(x))', 'ysin(cos(x))'), false);
++  assert.equal(same('ysin(12cos(x))', 'ysin(21cos(x))'), false);
++  assert.equal(same('ysin(cos(x)+12)', 'ysin(cos(x)+21)'), false);
++  assert.equal(same('ysin(cos(x))*y', 'y^2sin(cos(x))'), true);
++  assert.equal(same('sin(cos(x))sin(cos(x))', 'sin(cos(x))^2'), true);
++});
++
++test('close numbers inside a function are two numbers', async () => {
++  await all(false, [['sin(2.01x)', 'sin(2.02x)'], ['ln(1.0001x)', 'ln(1.0002x)']]);
++  assert.equal(same('sin(1000001x)', 'sin(1000002x)'), false);
++  assert.equal(same('sin(x/3)', 'sin(2x/6)'), true);
++});
++
++test('ln(0) and log(0) are not 0', async () => {
++  await all(false, [['0', 'ln(0)', 'log(0)'], ['x+1', 'x+1+ln(0)']]);
++  for (const name of ['ln', 'log', 'arccos', 'sec']) assert.equal(same(`${name}(0)`, '0'), false, name);
++});
++
++test('capital letters name the same function', async () => {
++  await all(true, [['2sin(x)+1', '2SIN(x)+1', '1+2Sin(x)'], ['ln(x)*3', '3LN(x)']]);
++  assert.equal(same('SIN(x)', 'sin(x)'), true);
++  assert.equal(same('SIN(2x)', '2sin(x)'), false);
++});
+-- 
+2.43.0
+
+
+From 7dab94c7c2dd9cb38e7663c5cb6532106a9c4c1b Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 02:42:48 +0000
+Subject: [PATCH 5/9] The reader of function names: capitals, exp, abs and
+ roots without brackets, and letters round a name, keep the marks main gives
+ them
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ functions/shared/algebraicForm.mjs            | 26 ++++++++++++-------
+ .../readerKnowsFunctionNames.test.mjs         | 26 +++++++++++++++++++
+ 2 files changed, 42 insertions(+), 10 deletions(-)
+
+diff --git a/functions/shared/algebraicForm.mjs b/functions/shared/algebraicForm.mjs
+index ce4ffde13..a58c3b2de 100644
+--- a/functions/shared/algebraicForm.mjs
++++ b/functions/shared/algebraicForm.mjs
+@@ -227,7 +227,7 @@ export const normalizeAlgebraicText = (value) => {
+  *
+  * With no brackets the argument is the product written next to it, as in a
+  * textbook: `sin2x` is sin(2x), `sinxy` is sin(xy), `sinx^2` is sin(x^2) and
+- * `lnx/2` is ln(x)/2. sqrt, cbrt, abs and exp are only read with brackets.
++ * `lnx/2` is ln(x)/2, and `sin 6^2` is sin(6^2).
+  * A name inside a longer word is not read: answers are words too, and `total
+  * cost` keeps every verdict it had.
+  *
+@@ -236,15 +236,18 @@ export const normalizeAlgebraicText = (value) => {
+  */
+ const TRIG = 'sin|cos|tan|csc|sec|cot';
+ const BRACKETED_FUNCTION = new RegExp(`^(arc(?:${TRIG})|${TRIG}|log|ln|sqrt|cbrt|abs|exp)(?:\\^(-1|\\d|\\((?:-1|\\d)\\)))?(?=\\()`, 'i');
+-const BARE_FUNCTION = new RegExp(`^(arc(?:${TRIG})|${TRIG}|log|ln)(?:\\^(-1|\\d(?!\\d)|\\((?:-1|\\d)\\)))?(?=[\\da-z.])`);
+-const BARE_ARGUMENT = new RegExp(`^(?:\\d*\\.?\\d+)?(?:(?!(?:arc(?:${TRIG})|${TRIG}|log|ln)[\\d.a-z(^])[a-z](?:\\^(?:\\d+|\\(\\d+\\)))?)*`);
++// `Sin x`, `EXP 2x`: a name without brackets, in any capitals.
++const BARE_NAME = `arc(?:${TRIG})|${TRIG}|log|ln|exp|abs|sqrt|cbrt`;
++const BARE_FUNCTION = new RegExp(`^(${BARE_NAME})(?:\\^(-1|\\d(?!\\d)|\\((?:-1|\\d)\\)))?(?=[\\da-z.])`, 'i');
++const BARE_ARGUMENT = new RegExp(`^(?:\\d*\\.?\\d+(?:\\^\\d+)?)?(?:(?!(?:${BARE_NAME})[\\d.a-z(^])[a-z](?:\\^(?:\\d+|\\(\\d+\\)))?)*`, 'i');
+ // f(-u) = -f(u), so `sin(-x)` stays the `-sin(x)` it always was.
+ const ODD_FUNCTION = /^(?:sin|tan|csc|cot|arcsin|arctan|arccsc|cbrt)$/;
+ 
+-/** Whether the letters round `index` are a word, `totalcost`, and not `xsinxcosy`. */
++/** Whether the letters round `index` are a word, `totalcost`, and not `xsinxcosy` or `xysinxy`. */
+ const insideAWord = (text, index) => {
+   const run = `${/[a-z]*$/i.exec(text.slice(0, index))[0]}${/^[a-z]*/i.exec(text.slice(index))[0]}`;
+-  return run.replace(new RegExp(`arc(?:${TRIG})|${TRIG}|log|ln`, 'g'), '').length > 3;
++  const letters = run.split(new RegExp(BARE_NAME, 'i'));
++  return letters.join('').length > 3 && (letters[0].length > 2 || letters.some((part) => part.length > 3));
+ };
+ 
+ /** The function starting at `index`, { name, power, inner, end }, or null. */
+@@ -411,19 +414,22 @@ const parseTokens = (tokens) => {
+   return result && position === tokens.length ? result : null;
+ };
+ 
++// Text already normalized. Normalized twice, the root in `xsqrt(2)` was lost.
++const readTokens = (text) => {
++  const tokens = tokenize(text);
++  return tokens?.length ? parseTokens(tokens) : null;
++};
++
+ /** The function written at `index` of normalized text, `{ polynomial, end }`, or null. */
+ export const readFunctionAt = (text, index) => {
+   const named = functionAt(text, index);
+-  return named && { polynomial: parsePolynomial(text.slice(index, named.end)), end: named.end };
++  return named && { polynomial: readTokens(text.slice(index, named.end)), end: named.end };
+ };
+ 
+ /** One side of an equation as a polynomial, or null when it cannot be read. */
+ export const parsePolynomial = (value) => {
+   const text = normalizeAlgebraicText(value);
+-  if (!text) return null;
+-  const tokens = tokenize(text);
+-  if (!tokens || !tokens.length) return null;
+-  return parseTokens(tokens);
++  return text ? readTokens(text) : null;
+ };
+ 
+ /** `left = right`, split at the single top-level equals sign. */
+diff --git a/tests/platform/readerKnowsFunctionNames.test.mjs b/tests/platform/readerKnowsFunctionNames.test.mjs
+index 158ba1340..8ea7f2511 100644
+--- a/tests/platform/readerKnowsFunctionNames.test.mjs
++++ b/tests/platform/readerKnowsFunctionNames.test.mjs
+@@ -145,3 +145,29 @@ test('capital letters name the same function', async () => {
+   assert.equal(same('SIN(x)', 'sin(x)'), true);
+   assert.equal(same('SIN(2x)', '2sin(x)'), false);
+ });
++
++/* The audit's finding on the second cut: these were right on main and this reader made them wrong. */
++test('capital letters name the same function without brackets too', async () => {
++  for (const name of [...TRIG, 'log', 'ln']) {
++    const [Name, NAME] = [name[0].toUpperCase() + name.slice(1), name.toUpperCase()];
++    await all(true, [[`${name}(x)`, `${Name} x`, `${NAME} x`, `${Name}x`], [`${name}(2x)`, `${Name} 2x`, `${NAME} 2x`], [`y=2${name}(x)`, `y=2 ${Name} x`], [`${name}(A)`, `${name} A`, `${name}A`, `${Name} A`]]);
++    await all(false, [[`${name}(2x)`, `2 ${Name} x`, `2${NAME}x`], [`x${name}(2x)`, `2x ${Name} x`]]);
++    for (const reader of [sameEquivalentExpression, sameFactoredPolynomialExpression]) {
++      for (const typed of [`${name} A`, `${name}A`, `${Name} a`, `${NAME}a`]) assert.equal(reader(typed, `${name}(A)`), true, `${typed} for ${name}(A)`);
++      assert.equal(reader(`3x${Name} x${NAME} y`, `3x${name}(x)${name}(y)`), true, `${Name}: two in a row, after a letter`);
++      assert.equal(reader(`2${Name} x`, `${name}(2x)`), false);
++    }
++  }
++});
++
++test('exp, abs and a root are read without brackets too, and letters on both sides are still letters', async () => {
++  for (const name of ['exp', 'abs']) await all(true, [[`${name}(x)`, `${name} x`, `${name[0].toUpperCase()}${name.slice(1)} x`], [`5${name}(3x)`, `5 ${name} 3x`]]);
++  await all(false, [['exp(2x)', '2 exp x'], ['abs(xy)+1', '1+x abs y+1']]);
++  await all(true, [['xsqrt(3)', 'x sqrt 3', 'x Sqrt 3'], ['xysin(xy)', 'xy sin xy', 'xy Sin xy'], ['ablog(xy)', 'ab log xy']]);
++  await all(false, [['xysin(xy)', 'xy sin x', 'x sin xy']]);
++  await all(true, [['xsin(abc)', 'x sin abc'], ['cost fee', 'fee cost'], ['sin(6^2)', 'sin 6^2', 'sin 36']]);
++  assert.equal(same('sin 6^2', 'sin(6)^2'), false);
++  // A root after a letter, in a factored answer.
++  assert.equal(sameFactoredPolynomialExpression('(x+1)xsqrt(2)', 'xsqrt(2)(1+x)'), true);
++  assert.equal(sameFactoredPolynomialExpression('(x+1)xsqrt(3)', 'xsqrt(2)(x+1)'), false);
++});
+-- 
+2.43.0
+
+
+From 637e918ea388e9b1f78eafe2e2b51e5f80d71a63 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 02:44:17 +0000
+Subject: [PATCH 6/9] Switch ledger: the reader knows function names, capitals
+ and bare names
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ .../switch-ledger/functions/shared/algebraicForm.mjs.json  | 7 ++++---
+ .../switch-ledger/notes/grader-reader-knows-functions.md   | 2 ++
+ 2 files changed, 6 insertions(+), 3 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/functions/shared/algebraicForm.mjs.json b/docs/plans/switch-ledger/functions/shared/algebraicForm.mjs.json
+index 98256bb49..5ad6abd06 100644
+--- a/docs/plans/switch-ledger/functions/shared/algebraicForm.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/algebraicForm.mjs.json
+@@ -3,9 +3,10 @@
+ {"key":"3dd47de844958ea6","at":"+31","box":"d","what":"the polynomial reader: sin, cos, tan, their reciprocals and inverses, log, ln, sqrt, cbrt, abs and exp, with their argument, are one thing and not a product of letters, so 2sin(x) is not sin(2x) (GRADER-READER-KNOWS-FUNCTIONS): a wrong answer the grader marked right, by the integrator's ruling of 2026-12-22; readerKnowsFunctionNames.test.mjs"},
+ {"key":"43bd0d984d47dc7a","at":"+50,8","box":"d","what":"the polynomial reader: sin, cos, tan, their reciprocals and inverses, log, ln, sqrt, cbrt, abs and exp, with their argument, are one thing and not a product of letters, so 2sin(x) is not sin(2x) (GRADER-READER-KNOWS-FUNCTIONS): a wrong answer the grader marked right, by the integrator's ruling of 2026-12-22; readerKnowsFunctionNames.test.mjs"},
+ {"key":"5789948cccc8a87d","at":"+342","box":"d","what":"the polynomial reader: sin, cos, tan, their reciprocals and inverses, log, ln, sqrt, cbrt, abs and exp, with their argument, are one thing and not a product of letters, so 2sin(x) is not sin(2x) (GRADER-READER-KNOWS-FUNCTIONS): a wrong answer the grader marked right, by the integrator's ruling of 2026-12-22; readerKnowsFunctionNames.test.mjs"},
+-{"key":"6591b4d75199103b","at":"+414,6","box":"d","what":"the polynomial reader: sin, cos, tan, their reciprocals and inverses, log, ln, sqrt, cbrt, abs and exp, with their argument, are one thing and not a product of letters, so 2sin(x) is not sin(2x) (GRADER-READER-KNOWS-FUNCTIONS): a wrong answer the grader marked right, by the integrator's ruling of 2026-12-22; readerKnowsFunctionNames.test.mjs"},
++{"key":"6f33d4101a3ac14e","at":"+219,72","box":"d","what":"the polynomial reader: sin, cos, tan, their reciprocals and inverses, log, ln, sqrt, cbrt, abs and exp, with their argument, are one thing and not a product of letters, so 2sin(x) is not sin(2x) (GRADER-READER-KNOWS-FUNCTIONS): a wrong answer the grader marked right, by the integrator's ruling of 2026-12-22; readerKnowsFunctionNames.test.mjs"},
+ {"key":"7e37a0ccb23642c9","at":"+47","box":"d","what":"the polynomial reader: sin, cos, tan, their reciprocals and inverses, log, ln, sqrt, cbrt, abs and exp, with their argument, are one thing and not a product of letters, so 2sin(x) is not sin(2x) (GRADER-READER-KNOWS-FUNCTIONS): a wrong answer the grader marked right, by the integrator's ruling of 2026-12-22; readerKnowsFunctionNames.test.mjs"},
++{"key":"adfc2f2cccb3b01a","at":"+432","box":"d","what":"the polynomial reader: sin, cos, tan, their reciprocals and inverses, log, ln, sqrt, cbrt, abs and exp, with their argument, are one thing and not a product of letters, so 2sin(x) is not sin(2x) (GRADER-READER-KNOWS-FUNCTIONS): a wrong answer the grader marked right, by the integrator's ruling of 2026-12-22; readerKnowsFunctionNames.test.mjs"},
++{"key":"c96cf7e0fecf1d77","at":"+417,12","box":"d","what":"the polynomial reader: sin, cos, tan, their reciprocals and inverses, log, ln, sqrt, cbrt, abs and exp, with their argument, are one thing and not a product of letters, so 2sin(x) is not sin(2x) (GRADER-READER-KNOWS-FUNCTIONS): a wrong answer the grader marked right, by the integrator's ruling of 2026-12-22; readerKnowsFunctionNames.test.mjs"},
+ {"key":"e5ffd98ad2c9d0b9","at":"+109,2","box":"d","what":"the polynomial reader: sin, cos, tan, their reciprocals and inverses, log, ln, sqrt, cbrt, abs and exp, with their argument, are one thing and not a product of letters, so 2sin(x) is not sin(2x) (GRADER-READER-KNOWS-FUNCTIONS): a wrong answer the grader marked right, by the integrator's ruling of 2026-12-22; readerKnowsFunctionNames.test.mjs"},
+-{"key":"fa76ed5287fa8b14","at":"+292,10","box":"d","what":"the polynomial reader: sin, cos, tan, their reciprocals and inverses, log, ln, sqrt, cbrt, abs and exp, with their argument, are one thing and not a product of letters, so 2sin(x) is not sin(2x) (GRADER-READER-KNOWS-FUNCTIONS): a wrong answer the grader marked right, by the integrator's ruling of 2026-12-22; readerKnowsFunctionNames.test.mjs"},
+-{"key":"fdb99efe8bd9c621","at":"+219,69","box":"d","what":"the polynomial reader: sin, cos, tan, their reciprocals and inverses, log, ln, sqrt, cbrt, abs and exp, with their argument, are one thing and not a product of letters, so 2sin(x) is not sin(2x) (GRADER-READER-KNOWS-FUNCTIONS): a wrong answer the grader marked right, by the integrator's ruling of 2026-12-22; readerKnowsFunctionNames.test.mjs"}
++{"key":"fa76ed5287fa8b14","at":"+292,10","box":"d","what":"the polynomial reader: sin, cos, tan, their reciprocals and inverses, log, ln, sqrt, cbrt, abs and exp, with their argument, are one thing and not a product of letters, so 2sin(x) is not sin(2x) (GRADER-READER-KNOWS-FUNCTIONS): a wrong answer the grader marked right, by the integrator's ruling of 2026-12-22; readerKnowsFunctionNames.test.mjs"}
+ ]
+diff --git a/docs/plans/switch-ledger/notes/grader-reader-knows-functions.md b/docs/plans/switch-ledger/notes/grader-reader-knows-functions.md
+index dd53327ad..a18ccc72e 100644
+--- a/docs/plans/switch-ledger/notes/grader-reader-knows-functions.md
++++ b/docs/plans/switch-ledger/notes/grader-reader-knows-functions.md
+@@ -3,3 +3,5 @@
+ Every hunk this patch adds under `functions/` is box **(d), a fix**, with no switch. The polynomial reader took `sin(2x)` as s·i·n·2x, so `2sin(x)`, `2log(x)` for `log(2x)` and `yln(x)` for `ln(xy)` were marked right.
+ 
+ Marks move one way, from right to wrong, with one exception: `sin^2(x)` and `sin(x)^2` now match in the two opt-in readers. No stored work is regraded. The owner's yes is asked at the merge.
++
++**After the audit of the second cut:** the same boxes. A name without brackets is now read in any capitals, `exp`, `abs` and the roots are read without brackets, and letters round a name stay letters (`xy sin xy`). Without these, right answers that main accepts became wrong.
+-- 
+2.43.0
+
+
+From 4806353c436990fba98e2e59f3e5efb512bff34d Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 02:46:44 +0000
+Subject: [PATCH 7/9] cos x(2x+1) is cos(x) times the bracket, as main takes it
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ functions/shared/algebraicForm.mjs               | 4 ++--
+ tests/platform/readerKnowsFunctionNames.test.mjs | 2 ++
+ 2 files changed, 4 insertions(+), 2 deletions(-)
+
+diff --git a/functions/shared/algebraicForm.mjs b/functions/shared/algebraicForm.mjs
+index a58c3b2de..574e477ee 100644
+--- a/functions/shared/algebraicForm.mjs
++++ b/functions/shared/algebraicForm.mjs
+@@ -266,8 +266,8 @@ const functionAt = (text, index) => {
+   const start = index + match[0].length;
+   if (!bracketed) {
+     const inner = BARE_ARGUMENT.exec(text.slice(start))[0];
+-    // `sinh(x)` and `cost(x)` hold no sin or cos: letters, as before.
+-    return inner && text[start + inner.length] !== '(' ? { name, power, inner, end: start + inner.length } : null;
++    // `sinh(x)` holds no sin: letters, as before. `cos x(2x+1)` is cos(x) times the bracket.
++    return inner && !(text[start + inner.length] === '(' && /^h$/i.test(inner)) ? { name, power, inner, end: start + inner.length } : null;
+   }
+   let depth = 0;
+   for (let at = start; at < text.length; at += 1) {
+diff --git a/tests/platform/readerKnowsFunctionNames.test.mjs b/tests/platform/readerKnowsFunctionNames.test.mjs
+index 8ea7f2511..8d1cd444e 100644
+--- a/tests/platform/readerKnowsFunctionNames.test.mjs
++++ b/tests/platform/readerKnowsFunctionNames.test.mjs
+@@ -167,6 +167,8 @@ test('exp, abs and a root are read without brackets too, and letters on both sid
+   await all(false, [['xysin(xy)', 'xy sin x', 'x sin xy']]);
+   await all(true, [['xsin(abc)', 'x sin abc'], ['cost fee', 'fee cost'], ['sin(6^2)', 'sin 6^2', 'sin 36']]);
+   assert.equal(same('sin 6^2', 'sin(6)^2'), false);
++  await all(true, [['cos(x)(2x+1)', 'cos x(2x+1)', '(2x+1) cos x', 'Cos x (1+2x)']]);
++  await all(false, [['cos(2x)(x+1)', '2cos x(x+1)']]);
+   // A root after a letter, in a factored answer.
+   assert.equal(sameFactoredPolynomialExpression('(x+1)xsqrt(2)', 'xsqrt(2)(1+x)'), true);
+   assert.equal(sameFactoredPolynomialExpression('(x+1)xsqrt(3)', 'xsqrt(2)(x+1)'), false);
+-- 
+2.43.0
+
+
+From 5e629af1a25f700bb074dd8f941186931eef77d6 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 02:48:18 +0000
+Subject: [PATCH 8/9] Switch ledger: the bracket after a bare name
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ .../plans/switch-ledger/functions/shared/algebraicForm.mjs.json | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/docs/plans/switch-ledger/functions/shared/algebraicForm.mjs.json b/docs/plans/switch-ledger/functions/shared/algebraicForm.mjs.json
+index 5ad6abd06..27cff0d45 100644
+--- a/docs/plans/switch-ledger/functions/shared/algebraicForm.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/algebraicForm.mjs.json
+@@ -3,7 +3,7 @@
+ {"key":"3dd47de844958ea6","at":"+31","box":"d","what":"the polynomial reader: sin, cos, tan, their reciprocals and inverses, log, ln, sqrt, cbrt, abs and exp, with their argument, are one thing and not a product of letters, so 2sin(x) is not sin(2x) (GRADER-READER-KNOWS-FUNCTIONS): a wrong answer the grader marked right, by the integrator's ruling of 2026-12-22; readerKnowsFunctionNames.test.mjs"},
+ {"key":"43bd0d984d47dc7a","at":"+50,8","box":"d","what":"the polynomial reader: sin, cos, tan, their reciprocals and inverses, log, ln, sqrt, cbrt, abs and exp, with their argument, are one thing and not a product of letters, so 2sin(x) is not sin(2x) (GRADER-READER-KNOWS-FUNCTIONS): a wrong answer the grader marked right, by the integrator's ruling of 2026-12-22; readerKnowsFunctionNames.test.mjs"},
+ {"key":"5789948cccc8a87d","at":"+342","box":"d","what":"the polynomial reader: sin, cos, tan, their reciprocals and inverses, log, ln, sqrt, cbrt, abs and exp, with their argument, are one thing and not a product of letters, so 2sin(x) is not sin(2x) (GRADER-READER-KNOWS-FUNCTIONS): a wrong answer the grader marked right, by the integrator's ruling of 2026-12-22; readerKnowsFunctionNames.test.mjs"},
+-{"key":"6f33d4101a3ac14e","at":"+219,72","box":"d","what":"the polynomial reader: sin, cos, tan, their reciprocals and inverses, log, ln, sqrt, cbrt, abs and exp, with their argument, are one thing and not a product of letters, so 2sin(x) is not sin(2x) (GRADER-READER-KNOWS-FUNCTIONS): a wrong answer the grader marked right, by the integrator's ruling of 2026-12-22; readerKnowsFunctionNames.test.mjs"},
++{"key":"57fe1b875d4f7868","at":"+219,72","box":"d","what":"the polynomial reader: sin, cos, tan, their reciprocals and inverses, log, ln, sqrt, cbrt, abs and exp, with their argument, are one thing and not a product of letters, so 2sin(x) is not sin(2x) (GRADER-READER-KNOWS-FUNCTIONS): a wrong answer the grader marked right, by the integrator's ruling of 2026-12-22; readerKnowsFunctionNames.test.mjs"},
+ {"key":"7e37a0ccb23642c9","at":"+47","box":"d","what":"the polynomial reader: sin, cos, tan, their reciprocals and inverses, log, ln, sqrt, cbrt, abs and exp, with their argument, are one thing and not a product of letters, so 2sin(x) is not sin(2x) (GRADER-READER-KNOWS-FUNCTIONS): a wrong answer the grader marked right, by the integrator's ruling of 2026-12-22; readerKnowsFunctionNames.test.mjs"},
+ {"key":"adfc2f2cccb3b01a","at":"+432","box":"d","what":"the polynomial reader: sin, cos, tan, their reciprocals and inverses, log, ln, sqrt, cbrt, abs and exp, with their argument, are one thing and not a product of letters, so 2sin(x) is not sin(2x) (GRADER-READER-KNOWS-FUNCTIONS): a wrong answer the grader marked right, by the integrator's ruling of 2026-12-22; readerKnowsFunctionNames.test.mjs"},
+ {"key":"c96cf7e0fecf1d77","at":"+417,12","box":"d","what":"the polynomial reader: sin, cos, tan, their reciprocals and inverses, log, ln, sqrt, cbrt, abs and exp, with their argument, are one thing and not a product of letters, so 2sin(x) is not sin(2x) (GRADER-READER-KNOWS-FUNCTIONS): a wrong answer the grader marked right, by the integrator's ruling of 2026-12-22; readerKnowsFunctionNames.test.mjs"},
+-- 
+2.43.0
+
+
+From 7c08ce51979555bdb67ce28b2f0ef18a24ca99da Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 05:09:54 +0000
+Subject: [PATCH 9/9] The reader of function names: the bracket after a bare
+ name is tested in the readers that take it
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ tests/platform/readerKnowsFunctionNames.test.mjs | 7 +++++--
+ 1 file changed, 5 insertions(+), 2 deletions(-)
+
+diff --git a/tests/platform/readerKnowsFunctionNames.test.mjs b/tests/platform/readerKnowsFunctionNames.test.mjs
+index 8d1cd444e..b11f4985c 100644
+--- a/tests/platform/readerKnowsFunctionNames.test.mjs
++++ b/tests/platform/readerKnowsFunctionNames.test.mjs
+@@ -167,8 +167,11 @@ test('exp, abs and a root are read without brackets too, and letters on both sid
+   await all(false, [['xysin(xy)', 'xy sin x', 'x sin xy']]);
+   await all(true, [['xsin(abc)', 'x sin abc'], ['cost fee', 'fee cost'], ['sin(6^2)', 'sin 6^2', 'sin 36']]);
+   assert.equal(same('sin 6^2', 'sin(6)^2'), false);
+-  await all(true, [['cos(x)(2x+1)', 'cos x(2x+1)', '(2x+1) cos x', 'Cos x (1+2x)']]);
+-  await all(false, [['cos(2x)(x+1)', '2cos x(x+1)']]);
++  // A bracket after a name with no brackets multiplies it. Only the two opt-in readers take this, as before.
++  for (const reader of [sameEquivalentExpression, sameFactoredPolynomialExpression]) {
++    for (const typed of ['cos x(2x+1)', '(2x+1) cos x', 'Cos x (1+2x)']) assert.equal(reader(typed, 'cos(x)(2x+1)'), true, typed);
++    for (const typed of ['2cos x(x+1)', 'cos x(2x+1)']) assert.equal(reader(typed, 'cos(2x)(x+1)'), false, typed);
++  }
+   // A root after a letter, in a factored answer.
+   assert.equal(sameFactoredPolynomialExpression('(x+1)xsqrt(2)', 'xsqrt(2)(1+x)'), true);
+   assert.equal(sameFactoredPolynomialExpression('(x+1)xsqrt(3)', 'xsqrt(2)(x+1)'), false);
+-- 
+2.43.0
+

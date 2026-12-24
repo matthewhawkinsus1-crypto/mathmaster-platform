@@ -1,0 +1,841 @@
+From a5a825d1e445e97f1275af9d9a9fd41c2fd18004 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 03:26:33 +0000
+Subject: [PATCH 01/14] Grader: -2^n is not right for the key (-2)^n
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ functions/shared/answerEquivalence.mjs | 11 ++++++++---
+ 1 file changed, 8 insertions(+), 3 deletions(-)
+
+diff --git a/functions/shared/answerEquivalence.mjs b/functions/shared/answerEquivalence.mjs
+index 4ff1fcd6d..111d66d7a 100644
+--- a/functions/shared/answerEquivalence.mjs
++++ b/functions/shared/answerEquivalence.mjs
+@@ -979,6 +979,11 @@ const hasVariableGrouping = (value) => {
+  * vertex form into standard form, factor, distribute, reorder terms, or move
+  * anything across the equals sign.
+  */
++// Brackets round one number, which group nothing and go: `x-(-5)`, `3(2)^n`.
++// Round a NEGATIVE number under a power they do group: (-2)^n is not -2^n, nor
++// (-2)^2 -2^2, so they stay. An odd whole power is the same without them.
++const ODD_POWER = '\\d*[13579](?![\\d.])';
++const PLAIN_NUMBER_BRACKETS = `\\((\\d+(?:\\.\\d+)?|-\\d+(?:\\.\\d+)?(?!\\)\\s*\\^(?!\\s*(?:${ODD_POWER}|\\{\\s*${ODD_POWER}\\s*\\}|\\(\\s*${ODD_POWER}\\s*\\)))))\\)`;
+ // A plus that opens a bracket or a brace (normalizeFormPreservingSide).
+ const OPENING_PLUS = /([({])\+/g;
+ const normalizeFormPreservingSide = (value, { side = false } = {}) => {
+@@ -1007,8 +1012,8 @@ const normalizeFormPreservingSide = (value, { side = false } = {}) => {
+     // BEFORE removing numeric bookkeeping parentheses. Restrict this to a
+     // numeric coefficient immediately followed by a powered numeric base, so
+     // named calls such as sqrt(4) and structural groups are untouched.
+-    .replace(/(\d)\((-?\d+(?:\.\d+)?)\)(?=\s*\^)/g, '$1*$2')
+-    .replace(/\((-?\d+(?:\.\d+)?)\)/g, '$1');
++    .replace(new RegExp(`(\\d)${PLAIN_NUMBER_BRACKETS}(?=\\s*\\^)`, 'g'), '$1*$2')
++    .replace(new RegExp(PLAIN_NUMBER_BRACKETS, 'g'), '$1');
+ 
+   for (let guard = 0; guard < 4; guard += 1) {
+     const next = radicalReady
+@@ -1041,7 +1046,7 @@ const normalizeFormPreservingSide = (value, { side = false } = {}) => {
+   //   x-(-2) -> x--2 -> x+2
+   //   +(-3) -> +-3 -> -3
+   // They are not algebraic grouping around a variable expression.
+-  text = text.replace(/\((-?\d+(?:\.\d+)?)\)/g, '$1');
++  text = text.replace(new RegExp(PLAIN_NUMBER_BRACKETS, 'g'), '$1');
+ 
+   // Settle adjacent signs created by removing numeric bookkeeping parentheses.
+   for (let guard = 0; guard < 4; guard += 1) {
+
+base-commit: a6e9835859adf743ba193fff4eb65d7b556d29a9
+-- 
+2.43.0
+
+
+From df17152ed128ec81bc9e02eaeff6ee0334e99d4c Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 03:36:35 +0000
+Subject: [PATCH 02/14] Grader: x-5 is not right for the key x(-5)
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ functions/shared/answerEquivalence.mjs     |  8 ++-
+ tests/platform/negativeInBrackets.test.mjs | 70 ++++++++++++++++++++++
+ 2 files changed, 76 insertions(+), 2 deletions(-)
+ create mode 100644 tests/platform/negativeInBrackets.test.mjs
+
+diff --git a/functions/shared/answerEquivalence.mjs b/functions/shared/answerEquivalence.mjs
+index 111d66d7a..bad47c0cc 100644
+--- a/functions/shared/answerEquivalence.mjs
++++ b/functions/shared/answerEquivalence.mjs
+@@ -984,6 +984,9 @@ const hasVariableGrouping = (value) => {
+ // (-2)^2 -2^2, so they stay. An odd whole power is the same without them.
+ const ODD_POWER = '\\d*[13579](?![\\d.])';
+ const PLAIN_NUMBER_BRACKETS = `\\((\\d+(?:\\.\\d+)?|-\\d+(?:\\.\\d+)?(?!\\)\\s*\\^(?!\\s*(?:${ODD_POWER}|\\{\\s*${ODD_POWER}\\s*\\}|\\(\\s*${ODD_POWER}\\s*\\)))))\\)`;
++// …and straight after a factor they say "times": x(-5) is x*-5, never x-5. Not
++// after a function's name, a command (`\cdot`, `\ne`) or the words or, and.
++const TIMES_NEGATIVE = /((?:[\d)\]π]|(?<!(?:or|and)\s*)\}|(?<![A-Za-z\\])(?!(?:or|and|sin|cos|tan|sec|csc|cot|log|ln|abs|exp)(?![A-Za-z]))[A-Za-z]{1,3})\s*)(?=\(\s*-\s*\d+(?:\.\d+)?\s*\))/g;
+ // A plus that opens a bracket or a brace (normalizeFormPreservingSide).
+ const OPENING_PLUS = /([({])\+/g;
+ const normalizeFormPreservingSide = (value, { side = false } = {}) => {
+@@ -1012,6 +1015,7 @@ const normalizeFormPreservingSide = (value, { side = false } = {}) => {
+     // BEFORE removing numeric bookkeeping parentheses. Restrict this to a
+     // numeric coefficient immediately followed by a powered numeric base, so
+     // named calls such as sqrt(4) and structural groups are untouched.
++    .replace(TIMES_NEGATIVE, '$1*')
+     .replace(new RegExp(`(\\d)${PLAIN_NUMBER_BRACKETS}(?=\\s*\\^)`, 'g'), '$1*$2')
+     .replace(new RegExp(PLAIN_NUMBER_BRACKETS, 'g'), '$1');
+ 
+@@ -1177,8 +1181,8 @@ const commutedProduct = (term) => {
+     let end = -1;
+     let isLetter = false;
+     if (character === '*') {
+-      // A product sign, then any factor: a number is one only here (`x*2`).
+-      const numeral = /^\*(\d+(?:\.\d+)?)(?![\d.\\])/.exec(rest);
++      // A product sign, then any factor: a number is one only here (`x*2`, `x*-2`).
++      const numeral = /^\*(-?\d+(?:\.\d+)?)(?![\d.\\])/.exec(rest);
+       if (numeral) {
+         // (A product sign with no factor before it finishes nothing: below.)
+         if (!coefficient && !factors.length) return null;
+diff --git a/tests/platform/negativeInBrackets.test.mjs b/tests/platform/negativeInBrackets.test.mjs
+new file mode 100644
+index 000000000..1fccca7be
+--- /dev/null
++++ b/tests/platform/negativeInBrackets.test.mjs
+@@ -0,0 +1,70 @@
++// Brackets round a negative number: `-2^n` was right for `(-2)^n`, and `x-5` for
++// `x(-5)`. Read through the assignment grader, the server's grader and My Math
++// Path's server function.
++import { test } from 'node:test';
++import assert from 'node:assert/strict';
++import { createRequire } from 'node:module';
++
++import { gradeQuestionResponse } from '../../functions/shared/serverGrading/questionResponseGrading.mjs';
++import { gradeServerResponse } from '../../functions/shared/serverGrading/serverResponseGrading.mjs';
++
++const { gradeResponse } = createRequire(import.meta.url)('../../functions/lib/mathPath.js');
++
++const verdict = async (key, typed, type = 'expression') => {
++  const question = { type: 'multiAnswer', prompt: 'p', answerFields: [{ id: 'a', label: 'a', type, answer: key, acceptedAnswers: [key] }] };
++  const response = { kind: 'fields', type: 'multiAnswer', value: '', fields: [{ id: 'a', value: typed, isComplete: true }] };
++  const browser = gradeQuestionResponse({ question, response });
++  const server = gradeServerResponse({ question, response });
++  const path = await gradeResponse({ fields: [{ id: 'a', type, inputProfile: type, expected: key, accepted: [key] }] }, { responses: { a: typed } });
++  assert.equal(browser.graded, true);
++  assert.deepEqual([server.isCorrect, path.isCorrect], [browser.isCorrect, browser.isCorrect], `${typed} for ${key}: every surface agrees`);
++  return browser.isCorrect;
++};
++const all = async (expected, rows) => { for (const [key, ...typed] of rows) for (const answer of typed) assert.equal(await verdict(key, answer), expected, `${answer} for ${key}`); };
++
++test('a negative number under a power keeps its brackets', async () => {
++  await all(false, [
++    ['(-2)^n', '-2^n', '-2^{n}'],
++    ['-2^n', '(-2)^n'],
++    ['(-2)^2', '-2^2', '-2^{2}', '-4'],
++    ['(-2)^12', '-2^{12}'],
++    ['3(-2)^n', '3*-2^n', '3-2^n'],
++    ['5+(-2)^n', '5-2^n'],
++    ['y=(-3)^x', 'y=-3^x'],
++    ['(-0.5)^t', '-.5^t'],
++  ]);
++  await all(true, [
++    ['(-2)^n', '\\left(-2\\right)^{n}', '(-2)^{n}'],
++    ['3*(-2)^(n-1)', '3(-2)^{n-1}', '3\\left(-2\\right)^{n-1}', '3\\cdot(-2)^{n-1}'],
++    ['3(2)^n', '3*2^n', '3\\cdot2^{n}'],
++    ['(-2)^2', '4'],
++  ]);
++});
++
++test('an odd whole power is the same without them', async () => {
++  await all(true, [['(-2)^3', '-2^3', '-8'], ['x+(-2)^3', 'x-2^3', 'x-2^{3}', 'x-2^(3)'], ['y+(-2)^13', 'y-2^{13}'], ['x-2^3', 'x+(-2)^{3}', 'x+(-2)^(3)']]);
++  await all(false, [['x+(-2)^3.2', 'x-2^3.2'], ['x+(-2)^{32}', 'x-2^{32}']]);
++});
++
++test('a negative number in brackets after a factor is multiplied', async () => {
++  await all(false, [
++    ['x(-5)', 'x-5'], ['x-5', 'x(-5)'], ['3(-5)', '3-5'], ['3x-5', '3x(-5)'], ['xy(-5)', 'xy-5'],
++    ['(x+1)(-5)', '(x+1)-5'], ['x^2(-4)', 'x^2-4'], ['\\sqrt{2}(-3)', '\\sqrt{2}-3'], ['pi(-2)', 'pi-2'],
++    ['x(-2)^3', 'x-2^3'], ['y=x(-5)', 'y=x-5'],
++  ]);
++  await all(true, [
++    ['x(-5)', '-5x', 'x*(-5)', 'x\\cdot(-5)', 'x\\left(-5\\right)'],
++    ['3(-5)', '-15', '3\\cdot(-5)', '3*-5'],
++    ['(x+1)(-5)', '(x+1)*(-5)'],
++    // …and it still changes places with the other terms and factors.
++    ['5(x+1)(-5)+y^x', 'y^x+5(x+1)(-5)'], ['x(-5)+y^x', 'y^x+x(-5)', 'y^x+x\\cdot(-5)'],
++  ]);
++});
++
++test('brackets that only hold a sign still go', async () => {
++  await all(true, [
++    ['x+(-5)', 'x-5'], ['x-(-5)', 'x+5'], ['x-(5)', 'x-5'], ['x!=(-5)', 'x\\ne-5', 'x\\ne(-5)'],
++    ['3*-5+y', 'y+3(-5)', '3\\cdot(-5)+y'], ['x^(-2)', 'x^{-2}'], ['sin(-2)', '\\sin(-2)', 'sin -2'],
++    ['x=5 or (-5)', 'x=5 or -5'], ['x=5\\text{ or }(-5)', 'x=5\\text{ or }-5'],
++  ]);
++});
+-- 
+2.43.0
+
+
+From ebbc744fe65206be4cb57f65afcb67a0f4c84077 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 03:52:47 +0000
+Subject: [PATCH 03/14] Switch ledger: brackets round a negative number
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ .../functions/shared/answerEquivalence.mjs.json             | 6 +++++-
+ .../switch-ledger/notes/grader-negative-in-brackets.md      | 3 +++
+ 2 files changed, 8 insertions(+), 1 deletion(-)
+ create mode 100644 docs/plans/switch-ledger/notes/grader-negative-in-brackets.md
+
+diff --git a/docs/plans/switch-ledger/functions/shared/answerEquivalence.mjs.json b/docs/plans/switch-ledger/functions/shared/answerEquivalence.mjs.json
+index 0bb6b8015..066a1133e 100644
+--- a/docs/plans/switch-ledger/functions/shared/answerEquivalence.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/answerEquivalence.mjs.json
+@@ -1,4 +1,5 @@
+ [
++{"key":"0e7cef786f3d085f","at":"+979,8","box":"d","what":"brackets round a negative number mean something under a power and after a factor, so -2^n is not right for (-2)^n, nor x-5 for x(-5) (GRADER-NEGATIVE-IN-BRACKETS): a wrong answer the grader marked right"},
+ {"key":"0f4dda3597c3dc84","at":"+1693","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"},
+ {"key":"1d8cddca881ab26b","at":"+1455,3","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"},
+ {"key":"1f5085ad773a5678","at":"+2383","box":"d","what":"a function's value is not the letter times the bracket"},
+@@ -7,6 +8,8 @@
+ {"key":"43a722ee7ef41937","at":"+25","box":"d","what":"an equal inverse function is right however it is written"},
+ {"key":"4b12e64c8de11f7a","at":"+1639","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"},
+ {"key":"4b52a31e6ce12556","at":"+2455,5","box":"d","what":"a number in an answer with a power is the same number however it is written, so (.5)^t, (50/100)^t and (1/2)^t are right for the key (0.5)^t (GRADER-POWER-BASE-IS-ONE-NUMBER): a right answer the grader marked wrong"},
++{"key":"6ba7fce2e004b10d","at":"+1015,3","box":"d","what":"brackets round a negative number mean something under a power and after a factor, so -2^n is not right for (-2)^n, nor x-5 for x(-5) (GRADER-NEGATIVE-IN-BRACKETS): a wrong answer the grader marked right"},
++{"key":"8dc364ab73706461","at":"+1181,2","box":"d","what":"brackets round a negative number mean something under a power and after a factor, so -2^n is not right for (-2)^n, nor x-5 for x(-5) (GRADER-NEGATIVE-IN-BRACKETS): a wrong answer the grader marked right"},
+ {"key":"917dcae65b0ff22a","at":"+19","box":"d","what":"the import for the call: a typed answer (never an option) refused by every comparison above is read once more with its functions' names as one spelling: a right answer the grader marked wrong (GRADER-FUNCTION-NAME-FORMS); it can only turn a refusal into a right; functionNameForms.test.mjs"},
+ {"key":"a086881266fd07a6","at":"+2354,16","box":"d","what":"the call: a typed answer (never an option) refused by every comparison above is read once more with its functions' names as one spelling: a right answer the grader marked wrong (GRADER-FUNCTION-NAME-FORMS); it can only turn a refusal into a right; functionNameForms.test.mjs"},
+ {"key":"a08e34a12bf19d66","at":"+1514,6","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"},
+@@ -16,5 +19,6 @@
+ {"key":"cff95ebb86afc91e","at":"+19","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"},
+ {"key":"d865f7b631f232a6","at":"+927,5","box":"d","what":"an equal inverse function is right however it is written"},
+ {"key":"e6036330dfda608f","at":"+2475,7","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"},
+-{"key":"e8b186a4ac1dcdc4","at":"+9","box":"d","what":"a number in an answer with a power is the same number however it is written, so (.5)^t, (50/100)^t and (1/2)^t are right for the key (0.5)^t (GRADER-POWER-BASE-IS-ONE-NUMBER): a right answer the grader marked wrong"}
++{"key":"e8b186a4ac1dcdc4","at":"+9","box":"d","what":"a number in an answer with a power is the same number however it is written, so (.5)^t, (50/100)^t and (1/2)^t are right for the key (0.5)^t (GRADER-POWER-BASE-IS-ONE-NUMBER): a right answer the grader marked wrong"},
++{"key":"f2493b4f7981755a","at":"+1050","box":"d","what":"brackets round a negative number mean something under a power and after a factor, so -2^n is not right for (-2)^n, nor x-5 for x(-5) (GRADER-NEGATIVE-IN-BRACKETS): a wrong answer the grader marked right"}
+ ]
+diff --git a/docs/plans/switch-ledger/notes/grader-negative-in-brackets.md b/docs/plans/switch-ledger/notes/grader-negative-in-brackets.md
+new file mode 100644
+index 000000000..8b8886304
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/grader-negative-in-brackets.md
+@@ -0,0 +1,3 @@
++# Brackets round a negative number
++
++No switch: a wrong answer the grader marked right. `-2^n` was right for the key `(-2)^n`, and `x-5` for the key `x(-5)`, because one step dropped the brackets round any number. They now stay under a power (unless it is an odd whole number, where they change nothing), and after a factor a multiplication sign takes their place. Marks move from right to wrong. No stored work is regraded. The owner's yes is asked at the merge.
+-- 
+2.43.0
+
+
+From cd86376890ca0b8d76112f54f1213334f49383ab Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 08:36:23 +0000
+Subject: [PATCH 04/14] Brackets round a negative number: roots, odd negative
+ powers and words
+
+A typed root round kept brackets is read as the editor's root; -2^{-1} is
+(-2)^{-1}; a short word before (-5) is no factor; a kept bracket reads the
+same beside a fraction, a braced power, bars and in either factor order.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ functions/shared/answerEquivalence.mjs     | 46 +++++++++++++++++-----
+ tests/platform/negativeInBrackets.test.mjs | 36 +++++++++++++++++
+ 2 files changed, 73 insertions(+), 9 deletions(-)
+
+diff --git a/functions/shared/answerEquivalence.mjs b/functions/shared/answerEquivalence.mjs
+index bad47c0cc..ec55a702e 100644
+--- a/functions/shared/answerEquivalence.mjs
++++ b/functions/shared/answerEquivalence.mjs
+@@ -981,12 +981,31 @@ const hasVariableGrouping = (value) => {
+  */
+ // Brackets round one number, which group nothing and go: `x-(-5)`, `3(2)^n`.
+ // Round a NEGATIVE number under a power they do group: (-2)^n is not -2^n, nor
+-// (-2)^2 -2^2, so they stay. An odd whole power is the same without them.
+-const ODD_POWER = '\\d*[13579](?![\\d.])';
++// (-2)^2 -2^2, so they stay. An odd whole power, 3 or -1, is the same without them.
++const ODD_POWER = '-?\\d*[13579](?![\\d.])';
+ const PLAIN_NUMBER_BRACKETS = `\\((\\d+(?:\\.\\d+)?|-\\d+(?:\\.\\d+)?(?!\\)\\s*\\^(?!\\s*(?:${ODD_POWER}|\\{\\s*${ODD_POWER}\\s*\\}|\\(\\s*${ODD_POWER}\\s*\\)))))\\)`;
+ // …and straight after a factor they say "times": x(-5) is x*-5, never x-5. Not
+-// after a function's name, a command (`\cdot`, `\ne`) or the words or, and.
+-const TIMES_NEGATIVE = /((?:[\d)\]π]|(?<!(?:or|and)\s*)\}|(?<![A-Za-z\\])(?!(?:or|and|sin|cos|tan|sec|csc|cot|log|ln|abs|exp)(?![A-Za-z]))[A-Za-z]{1,3})\s*)(?=\(\s*-\s*\d+(?:\.\d+)?\s*\))/g;
++// after a function's name, a command (`\cdot`, `\ne`) or a word: `x is (-5)`,
++// `3 to (-1)`. Letters with a space after them are a word, but for one alone.
++const TIMES_NEGATIVE = /((?:[\d)\]π]|(?<!(?:or|and|\\(?:text|mathrm|operatorname)\s*\{[^{}]*)\s*)\}|(?<![A-Za-z\\])(?:[A-Za-z]|(?!(?:or|and|is|to|sin|cos|tan|sec|csc|cot|log|ln|abs|exp)(?![A-Za-z]))[A-Za-z]{2,3}(?!\s)))\s*)(?=\(\s*-\s*\d+(?:\.\d+)?\s*\))/g;
++// The same after the bar that closes an absolute value, |x|(-5): every second one.
++const BAR_BEFORE_NEGATIVE = /(?<=[\w)\]}]\s*)\|\s*(?=\(\s*-\s*\d+(?:\.\d+)?\s*\))/g;
++// Beside brackets that stay, `sqrt((-3)^2+16)`, a root and a power are written
++// as the editor does: the readers of a typed root stop at a bracket inside it.
++const BRACKETS_KEPT = /\(-\d+(?:\.\d+)?\)/;
++const BRACED_POWER = /(\^)\s*\{(?!\s*-?\d+\s*\})([^{}]*)\}/g;
++// …and without the times sign that changes how a fraction is read: `(-4)^2n`.
++const TIMES_UNWRITTEN = /(?<=[A-Za-z)\]}]|\)\s*\^\s*\d+)\s*(?:\*|\\cdot(?![A-Za-z])|\\times(?![A-Za-z]))\s*(?=[A-Za-z(\\])/g;
++const TYPED_ROOT = /((?<![A-Za-z\\])(?:sqrt|cbrt)|[√∛∜]|\\surd)\s*(?=\()/g;
++const ROOT_INDEX = { cbrt: '[3]', '∛': '[3]', '∜': '[4]' };
++const besideKeptBrackets = (value) => (!BRACKETS_KEPT.test(value) ? value : [...value.matchAll(TYPED_ROOT)].reverse()
++  .reduce((text, { 0: match, 1: name, index }) => {
++    const open = index + match.length;
++    const close = closingGroupEnd(text, open);
++    return close < 0 ? text : `${text.slice(0, index)}\\sqrt${ROOT_INDEX[name] || ''}{${text.slice(open + 1, close)}}${text.slice(close + 1)}`;
++  }, value)
++  .replace(BRACED_POWER, '$1($2)')
++  .replace(TIMES_UNWRITTEN, ''));
+ // A plus that opens a bracket or a brace (normalizeFormPreservingSide).
+ const OPENING_PLUS = /([({])\+/g;
+ const normalizeFormPreservingSide = (value, { side = false } = {}) => {
+@@ -1016,6 +1035,7 @@ const normalizeFormPreservingSide = (value, { side = false } = {}) => {
+     // numeric coefficient immediately followed by a powered numeric base, so
+     // named calls such as sqrt(4) and structural groups are untouched.
+     .replace(TIMES_NEGATIVE, '$1*')
++    .replace(BAR_BEFORE_NEGATIVE, (bar, at, whole) => (whole.slice(0, at).split('|').length % 2 ? bar : '|*'))
+     .replace(new RegExp(`(\\d)${PLAIN_NUMBER_BRACKETS}(?=\\s*\\^)`, 'g'), '$1*$2')
+     .replace(new RegExp(PLAIN_NUMBER_BRACKETS, 'g'), '$1');
+ 
+@@ -1034,6 +1054,7 @@ const normalizeFormPreservingSide = (value, { side = false } = {}) => {
+   // call BEFORE MathLive/ASCII radical normalization.
+   radicalReady = radicalReady
+     .replace(/([0-9A-Za-z)\]])sqrt\s*\(/g, '$1*sqrt(');
++  radicalReady = besideKeptBrackets(radicalReady);
+ 
+   let text = canonicalizeDivisions(normalizeStructuralMathLive(radicalReady), { side })
+     .replace(/\\cdot|\\times/g, '*')
+@@ -1074,9 +1095,9 @@ const normalizeFormPreservingSide = (value, { side = false } = {}) => {
+   // An explicit multiplication mark next to a variable/group is just a typing
+   // style. Do NOT remove 2*3, because turning it into 23 would change value.
+   text = text
+-    .replace(/([0-9A-Za-z)\]])\*(?=[A-Za-z(])/g, '$1')
++    .replace(/([0-9A-Za-z)\]}])\*(?=[A-Za-z(])/g, '$1')
+     .replace(/([0-9A-Za-z)\]])\*(?=\\sqrt[[{])/g, '$1')
+-    .replace(/([A-Za-z)\]])\*(?=\()/g, '$1');
++    .replace(/([A-Za-z)\]|])\*(?=\()/g, '$1');
+ 
+   // A power of one is no power (grader spellings, 2026-11): a generated
+   // `x^1*\sqrt[3]{x^1}` is the `x\sqrt[3]{x}` the editor writes. Only on a
+@@ -1171,6 +1192,9 @@ const commutedProduct = (term) => {
+     factors.push(term.slice(0, end));
+     index = end;
+   }
++  // A factor's own minus is the term's, and its number the coefficient:
++  // `(-4)^n*-2` is `-2(-4)^n`.
++  let minus = '';
+   let letterRun = 0;
+   let onlyLetters = !coefficient && !factors.length;
+   let capitals = 0;
+@@ -1188,7 +1212,11 @@ const commutedProduct = (term) => {
+         if (!coefficient && !factors.length) return null;
+         end = attachmentsEnd(term, index + numeral[0].length);
+         if (end < 0) return null;
+-        factors.push(term.slice(index + 1, end));
++        const minusLength = numeral[1][0] === '-' ? 1 : 0;
++        if (minusLength) minus = minus ? '' : '-';
++        const factor = term.slice(index + 1 + minusLength, end);
++        if (minusLength && !coefficient && !/[\^_]/.test(factor)) coefficient = factor;
++        else factors.push(factor);
+         index = end;
+         letterRun = 0;
+         onlyLetters = false;
+@@ -1289,7 +1317,7 @@ const commutedProduct = (term) => {
+   }
+   if (capitals >= 2) return null;
+   if (onlyLetters && factors.length > 1) return null;
+-  return [coefficient, ...factors.sort()].filter(Boolean).join('·');
++  return minus + [coefficient, ...factors.sort()].filter(Boolean).join('·');
+ };
+ 
+ const commutedSum = (text) => {
+@@ -1321,7 +1349,7 @@ const commutedSum = (text) => {
+     if (!body) return null;
+     const product = commutedProduct(body);
+     if (product === null) return null;
+-    ordered.push(`${sign}${product}`);
++    ordered.push(product[0] === '-' ? `${sign === '-' ? '+' : '-'}${product.slice(1)}` : `${sign}${product}`);
+   }
+   return ordered.sort().join('');
+ };
+diff --git a/tests/platform/negativeInBrackets.test.mjs b/tests/platform/negativeInBrackets.test.mjs
+index 1fccca7be..d6a9283fa 100644
+--- a/tests/platform/negativeInBrackets.test.mjs
++++ b/tests/platform/negativeInBrackets.test.mjs
+@@ -68,3 +68,39 @@ test('brackets that only hold a sign still go', async () => {
+     ['x=5 or (-5)', 'x=5 or -5'], ['x=5\\text{ or }(-5)', 'x=5\\text{ or }-5'],
+   ]);
+ });
++
++const bothWays = (pairs) => pairs.flatMap(([a, b]) => [[a, b], [b, a]]);
++
++test('a root round kept brackets is one root, typed or from the editor', async () => {
++  await all(true, bothWays([
++    ['\\sqrt{(-3)^2+4^2}', 'sqrt((-3)^2+4^2)'],
++    ['d=\\sqrt{(-3)^2+4^2}', 'd=sqrt((-3)^2+4^2)'],
++    ['\\frac{-(-5)+\\sqrt{(-5)^2-4(2)(-3)}}{2(2)}', '(-(-5)+sqrt((-5)^2-4(2)(-3)))/(2(2))'],
++    ['\\sqrt{(-2)^n}', 'sqrt((-2)^n)'], ['\\sqrt{(-2)^n}', '√((-2)^n)'], ['3\\sqrt{(-2)^4}', '3sqrt((-2)^4)'],
++    ['\\sqrt[3]{(-2)^n}', 'cbrt((-2)^n)'], ['\\sqrt{\\sqrt{(-2)^n}+8}', 'sqrt(sqrt((-2)^n)+8)'],
++    ['\\sqrt{(-2)^n}\\cdot\\sqrt{x}', 'sqrt((-2)^n)sqrt(x)'],
++  ]));
++  await all(false, [['\\sqrt{(-2)^n}', 'sqrt(-2^n)'], ['sqrt((-3)^2+x)', '\\sqrt{-3^2+x}'], ['\\sqrt{x(-5)}', 'sqrt(x-5)']]);
++});
++
++test('an odd negative power is the same without its brackets, an even one is not', async () => {
++  await all(true, bothWays([['(-2)^{-1}', '-2^{-1}'], ['(-2)^{-3}', '-2^{-3}'], ['x+(-2)^(-3)', 'x-2^{-3}']]));
++  await all(false, [['(-2)^{-2}', '-2^{-2}'], ['(-2)^{-n}', '-2^{-n}'], ['x+(-2)^{-2}', 'x-2^{-2}']]);
++});
++
++test('a word before a negative number is no factor', async () => {
++  await all(true, bothWays([['x is -5', 'x is (-5)'], ['3 to -1', '3 to (-1)'], ['x is at -5', 'x is at (-5)'], ['x is -5', 'x is(-5)'], ['3\\text{ to }-1', '3\\text{ to }(-1)']]));
++  await all(false, [['x (-5)', 'x -5'], ['ab(-5)', 'ab-5']]);
++});
++
++test('kept brackets beside a fraction, a power or bars', async () => {
++  await all(true, bothWays([
++    ['x+\\frac{(-4)^2n}{5}', 'x+\\frac{(-4)^2\\cdot n}{5}'],
++    ['x+\\frac{(-4)^tn}{2}', 'x+\\frac{(-4)^t\\cdot n}{2}'], ['x+\\frac{(-4)^tn}{2}', 'x+((-4)^t*n)/2'],
++    ['x+\\frac{(-5)^{n-1}2}{7}', 'x+((-5)^(n-1)2)/7'],
++    ['\\frac{5^{n-1}(-12)^2}{t}', '(5^(n-1)(-12)^2)/t'],
++    ['-2(-4)^n', '(-4)^n(-2)'], ['5-2(-4)^{n-1}', '5+(-4)^{n-1}(-2)'],
++    ['\\left|x\\right|(-5)+y^x', 'abs(x)(-5)+y^x'],
++  ]));
++  await all(false, [['-2(-4)^n', '(-4)^n-2'], ['2(-4)^n', '(-4)^n(-2)'], ['\\left|x\\right|(-5)+y^x', '\\left|x\\right|-5+y^x']]);
++});
+-- 
+2.43.0
+
+
+From ad22c50cfa87e2ea060a8e4cfd4eba2da4d428ce Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 08:36:43 +0000
+Subject: [PATCH 05/14] Switch ledger: the recut of brackets round a negative
+ number
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ .../functions/shared/answerEquivalence.mjs.json       | 11 +++++++++--
+ .../notes/grader-negative-in-brackets.md              |  2 ++
+ 2 files changed, 11 insertions(+), 2 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/functions/shared/answerEquivalence.mjs.json b/docs/plans/switch-ledger/functions/shared/answerEquivalence.mjs.json
+index 066a1133e..0f6556812 100644
+--- a/docs/plans/switch-ledger/functions/shared/answerEquivalence.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/answerEquivalence.mjs.json
+@@ -1,18 +1,25 @@
+ [
+-{"key":"0e7cef786f3d085f","at":"+979,8","box":"d","what":"brackets round a negative number mean something under a power and after a factor, so -2^n is not right for (-2)^n, nor x-5 for x(-5) (GRADER-NEGATIVE-IN-BRACKETS): a wrong answer the grader marked right"},
++{"key":"0094005bff3c440a","at":"+1212,5","box":"d","what":"brackets round a negative number mean something under a power and after a factor, so -2^n is not right for (-2)^n, nor x-5 for x(-5), and an answer that keeps its brackets still meets the other spellings of itself, sqrt((-3)^2+4^2) and the editor\'s root (GRADER-NEGATIVE-IN-BRACKETS): a wrong answer the grader marked right"},
+ {"key":"0f4dda3597c3dc84","at":"+1693","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"},
+ {"key":"1d8cddca881ab26b","at":"+1455,3","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"},
+ {"key":"1f5085ad773a5678","at":"+2383","box":"d","what":"a function's value is not the letter times the bracket"},
+ {"key":"242e7aed3034ff26","at":"+2441","box":"d","what":"the call: a typed answer (never an option) refused by every comparison above is read once more with its functions' names as one spelling: a right answer the grader marked wrong (GRADER-FUNCTION-NAME-FORMS); it can only turn a refusal into a right; functionNameForms.test.mjs"},
++{"key":"2c3117461d97c118","at":"+1095","box":"d","what":"brackets round a negative number mean something under a power and after a factor, so -2^n is not right for (-2)^n, nor x-5 for x(-5), and an answer that keeps its brackets still meets the other spellings of itself, sqrt((-3)^2+4^2) and the editor\'s root (GRADER-NEGATIVE-IN-BRACKETS): a wrong answer the grader marked right"},
+ {"key":"2c423cf526f8330c","at":"+569,2","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"},
++{"key":"372430643e83de4e","at":"+1192,3","box":"d","what":"brackets round a negative number mean something under a power and after a factor, so -2^n is not right for (-2)^n, nor x-5 for x(-5), and an answer that keeps its brackets still meets the other spellings of itself, sqrt((-3)^2+4^2) and the editor\'s root (GRADER-NEGATIVE-IN-BRACKETS): a wrong answer the grader marked right"},
++{"key":"3b748115bb5e6f0a","at":"+1097","box":"d","what":"brackets round a negative number mean something under a power and after a factor, so -2^n is not right for (-2)^n, nor x-5 for x(-5), and an answer that keeps its brackets still meets the other spellings of itself, sqrt((-3)^2+4^2) and the editor\'s root (GRADER-NEGATIVE-IN-BRACKETS): a wrong answer the grader marked right"},
+ {"key":"43a722ee7ef41937","at":"+25","box":"d","what":"an equal inverse function is right however it is written"},
++{"key":"478ce94f9a74cab6","at":"+1034,4","box":"d","what":"brackets round a negative number mean something under a power and after a factor, so -2^n is not right for (-2)^n, nor x-5 for x(-5), and an answer that keeps its brackets still meets the other spellings of itself, sqrt((-3)^2+4^2) and the editor\'s root (GRADER-NEGATIVE-IN-BRACKETS): a wrong answer the grader marked right"},
+ {"key":"4b12e64c8de11f7a","at":"+1639","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"},
+ {"key":"4b52a31e6ce12556","at":"+2455,5","box":"d","what":"a number in an answer with a power is the same number however it is written, so (.5)^t, (50/100)^t and (1/2)^t are right for the key (0.5)^t (GRADER-POWER-BASE-IS-ONE-NUMBER): a right answer the grader marked wrong"},
+-{"key":"6ba7fce2e004b10d","at":"+1015,3","box":"d","what":"brackets round a negative number mean something under a power and after a factor, so -2^n is not right for (-2)^n, nor x-5 for x(-5) (GRADER-NEGATIVE-IN-BRACKETS): a wrong answer the grader marked right"},
++{"key":"592e7061a8fef4d3","at":"+1054","box":"d","what":"brackets round a negative number mean something under a power and after a factor, so -2^n is not right for (-2)^n, nor x-5 for x(-5), and an answer that keeps its brackets still meets the other spellings of itself, sqrt((-3)^2+4^2) and the editor\'s root (GRADER-NEGATIVE-IN-BRACKETS): a wrong answer the grader marked right"},
++{"key":"6181abcd83c0c19a","at":"+1317","box":"d","what":"brackets round a negative number mean something under a power and after a factor, so -2^n is not right for (-2)^n, nor x-5 for x(-5), and an answer that keeps its brackets still meets the other spellings of itself, sqrt((-3)^2+4^2) and the editor\'s root (GRADER-NEGATIVE-IN-BRACKETS): a wrong answer the grader marked right"},
+ {"key":"8dc364ab73706461","at":"+1181,2","box":"d","what":"brackets round a negative number mean something under a power and after a factor, so -2^n is not right for (-2)^n, nor x-5 for x(-5) (GRADER-NEGATIVE-IN-BRACKETS): a wrong answer the grader marked right"},
+ {"key":"917dcae65b0ff22a","at":"+19","box":"d","what":"the import for the call: a typed answer (never an option) refused by every comparison above is read once more with its functions' names as one spelling: a right answer the grader marked wrong (GRADER-FUNCTION-NAME-FORMS); it can only turn a refusal into a right; functionNameForms.test.mjs"},
++{"key":"9982a284ed6b2a8f","at":"+979,27","box":"d","what":"brackets round a negative number mean something under a power and after a factor, so -2^n is not right for (-2)^n, nor x-5 for x(-5), and an answer that keeps its brackets still meets the other spellings of itself, sqrt((-3)^2+4^2) and the editor\'s root (GRADER-NEGATIVE-IN-BRACKETS): a wrong answer the grader marked right"},
+ {"key":"a086881266fd07a6","at":"+2354,16","box":"d","what":"the call: a typed answer (never an option) refused by every comparison above is read once more with its functions' names as one spelling: a right answer the grader marked wrong (GRADER-FUNCTION-NAME-FORMS); it can only turn a refusal into a right; functionNameForms.test.mjs"},
+ {"key":"a08e34a12bf19d66","at":"+1514,6","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"},
++{"key":"aad326c85314dd19","at":"+1349","box":"d","what":"brackets round a negative number mean something under a power and after a factor, so -2^n is not right for (-2)^n, nor x-5 for x(-5), and an answer that keeps its brackets still meets the other spellings of itself, sqrt((-3)^2+4^2) and the editor\'s root (GRADER-NEGATIVE-IN-BRACKETS): a wrong answer the grader marked right"},
+ {"key":"aca0e2892146c466","at":"+9","box":"d","what":"a function's value is not the letter times the bracket"},
+ {"key":"c433aab0a347ab6d","at":"+1459","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"},
+ {"key":"c7f1328e5d2bccb6","at":"+1470","box":"d","what":"a function's value is not the letter times the bracket"},
+diff --git a/docs/plans/switch-ledger/notes/grader-negative-in-brackets.md b/docs/plans/switch-ledger/notes/grader-negative-in-brackets.md
+index 8b8886304..3169ebdd3 100644
+--- a/docs/plans/switch-ledger/notes/grader-negative-in-brackets.md
++++ b/docs/plans/switch-ledger/notes/grader-negative-in-brackets.md
+@@ -1,3 +1,5 @@
+ # Brackets round a negative number
+ 
+ No switch: a wrong answer the grader marked right. `-2^n` was right for the key `(-2)^n`, and `x-5` for the key `x(-5)`, because one step dropped the brackets round any number. They now stay under a power (unless it is an odd whole number, where they change nothing), and after a factor a multiplication sign takes their place. Marks move from right to wrong. No stored work is regraded. The owner's yes is asked at the merge.
++
++The recut (audit ten, 24 December 2026): with the brackets kept, a typed root, a braced power, a times sign before a bracket and a product in the other order each stopped meeting the editor's spelling. Those hunks bring them back together. An odd negative power (`-2^{-1}`) and a short word before `(-5)` are read as before.
+-- 
+2.43.0
+
+
+From 1157d51a032ecacbeb82b3f4bf556a9690273995 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 08:40:17 +0000
+Subject: [PATCH 06/14] Switch ledger: a row that could not be read is mended
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ .../shared/answerEquivalence.mjs.json          | 18 +++++++++---------
+ 1 file changed, 9 insertions(+), 9 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/functions/shared/answerEquivalence.mjs.json b/docs/plans/switch-ledger/functions/shared/answerEquivalence.mjs.json
+index 0f6556812..015ead7d2 100644
+--- a/docs/plans/switch-ledger/functions/shared/answerEquivalence.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/answerEquivalence.mjs.json
+@@ -1,25 +1,25 @@
+ [
+-{"key":"0094005bff3c440a","at":"+1212,5","box":"d","what":"brackets round a negative number mean something under a power and after a factor, so -2^n is not right for (-2)^n, nor x-5 for x(-5), and an answer that keeps its brackets still meets the other spellings of itself, sqrt((-3)^2+4^2) and the editor\'s root (GRADER-NEGATIVE-IN-BRACKETS): a wrong answer the grader marked right"},
++{"key":"0094005bff3c440a","at":"+1212,5","box":"d","what":"brackets round a negative number mean something under a power and after a factor, so -2^n is not right for (-2)^n, nor x-5 for x(-5), and an answer that keeps its brackets still meets the other spellings of itself, sqrt((-3)^2+4^2) and the root the editor writes (GRADER-NEGATIVE-IN-BRACKETS): a wrong answer the grader marked right"},
+ {"key":"0f4dda3597c3dc84","at":"+1693","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"},
+ {"key":"1d8cddca881ab26b","at":"+1455,3","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"},
+ {"key":"1f5085ad773a5678","at":"+2383","box":"d","what":"a function's value is not the letter times the bracket"},
+ {"key":"242e7aed3034ff26","at":"+2441","box":"d","what":"the call: a typed answer (never an option) refused by every comparison above is read once more with its functions' names as one spelling: a right answer the grader marked wrong (GRADER-FUNCTION-NAME-FORMS); it can only turn a refusal into a right; functionNameForms.test.mjs"},
+-{"key":"2c3117461d97c118","at":"+1095","box":"d","what":"brackets round a negative number mean something under a power and after a factor, so -2^n is not right for (-2)^n, nor x-5 for x(-5), and an answer that keeps its brackets still meets the other spellings of itself, sqrt((-3)^2+4^2) and the editor\'s root (GRADER-NEGATIVE-IN-BRACKETS): a wrong answer the grader marked right"},
++{"key":"2c3117461d97c118","at":"+1095","box":"d","what":"brackets round a negative number mean something under a power and after a factor, so -2^n is not right for (-2)^n, nor x-5 for x(-5), and an answer that keeps its brackets still meets the other spellings of itself, sqrt((-3)^2+4^2) and the root the editor writes (GRADER-NEGATIVE-IN-BRACKETS): a wrong answer the grader marked right"},
+ {"key":"2c423cf526f8330c","at":"+569,2","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"},
+-{"key":"372430643e83de4e","at":"+1192,3","box":"d","what":"brackets round a negative number mean something under a power and after a factor, so -2^n is not right for (-2)^n, nor x-5 for x(-5), and an answer that keeps its brackets still meets the other spellings of itself, sqrt((-3)^2+4^2) and the editor\'s root (GRADER-NEGATIVE-IN-BRACKETS): a wrong answer the grader marked right"},
+-{"key":"3b748115bb5e6f0a","at":"+1097","box":"d","what":"brackets round a negative number mean something under a power and after a factor, so -2^n is not right for (-2)^n, nor x-5 for x(-5), and an answer that keeps its brackets still meets the other spellings of itself, sqrt((-3)^2+4^2) and the editor\'s root (GRADER-NEGATIVE-IN-BRACKETS): a wrong answer the grader marked right"},
++{"key":"372430643e83de4e","at":"+1192,3","box":"d","what":"brackets round a negative number mean something under a power and after a factor, so -2^n is not right for (-2)^n, nor x-5 for x(-5), and an answer that keeps its brackets still meets the other spellings of itself, sqrt((-3)^2+4^2) and the root the editor writes (GRADER-NEGATIVE-IN-BRACKETS): a wrong answer the grader marked right"},
++{"key":"3b748115bb5e6f0a","at":"+1097","box":"d","what":"brackets round a negative number mean something under a power and after a factor, so -2^n is not right for (-2)^n, nor x-5 for x(-5), and an answer that keeps its brackets still meets the other spellings of itself, sqrt((-3)^2+4^2) and the root the editor writes (GRADER-NEGATIVE-IN-BRACKETS): a wrong answer the grader marked right"},
+ {"key":"43a722ee7ef41937","at":"+25","box":"d","what":"an equal inverse function is right however it is written"},
+-{"key":"478ce94f9a74cab6","at":"+1034,4","box":"d","what":"brackets round a negative number mean something under a power and after a factor, so -2^n is not right for (-2)^n, nor x-5 for x(-5), and an answer that keeps its brackets still meets the other spellings of itself, sqrt((-3)^2+4^2) and the editor\'s root (GRADER-NEGATIVE-IN-BRACKETS): a wrong answer the grader marked right"},
++{"key":"478ce94f9a74cab6","at":"+1034,4","box":"d","what":"brackets round a negative number mean something under a power and after a factor, so -2^n is not right for (-2)^n, nor x-5 for x(-5), and an answer that keeps its brackets still meets the other spellings of itself, sqrt((-3)^2+4^2) and the root the editor writes (GRADER-NEGATIVE-IN-BRACKETS): a wrong answer the grader marked right"},
+ {"key":"4b12e64c8de11f7a","at":"+1639","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"},
+ {"key":"4b52a31e6ce12556","at":"+2455,5","box":"d","what":"a number in an answer with a power is the same number however it is written, so (.5)^t, (50/100)^t and (1/2)^t are right for the key (0.5)^t (GRADER-POWER-BASE-IS-ONE-NUMBER): a right answer the grader marked wrong"},
+-{"key":"592e7061a8fef4d3","at":"+1054","box":"d","what":"brackets round a negative number mean something under a power and after a factor, so -2^n is not right for (-2)^n, nor x-5 for x(-5), and an answer that keeps its brackets still meets the other spellings of itself, sqrt((-3)^2+4^2) and the editor\'s root (GRADER-NEGATIVE-IN-BRACKETS): a wrong answer the grader marked right"},
+-{"key":"6181abcd83c0c19a","at":"+1317","box":"d","what":"brackets round a negative number mean something under a power and after a factor, so -2^n is not right for (-2)^n, nor x-5 for x(-5), and an answer that keeps its brackets still meets the other spellings of itself, sqrt((-3)^2+4^2) and the editor\'s root (GRADER-NEGATIVE-IN-BRACKETS): a wrong answer the grader marked right"},
++{"key":"592e7061a8fef4d3","at":"+1054","box":"d","what":"brackets round a negative number mean something under a power and after a factor, so -2^n is not right for (-2)^n, nor x-5 for x(-5), and an answer that keeps its brackets still meets the other spellings of itself, sqrt((-3)^2+4^2) and the root the editor writes (GRADER-NEGATIVE-IN-BRACKETS): a wrong answer the grader marked right"},
++{"key":"6181abcd83c0c19a","at":"+1317","box":"d","what":"brackets round a negative number mean something under a power and after a factor, so -2^n is not right for (-2)^n, nor x-5 for x(-5), and an answer that keeps its brackets still meets the other spellings of itself, sqrt((-3)^2+4^2) and the root the editor writes (GRADER-NEGATIVE-IN-BRACKETS): a wrong answer the grader marked right"},
+ {"key":"8dc364ab73706461","at":"+1181,2","box":"d","what":"brackets round a negative number mean something under a power and after a factor, so -2^n is not right for (-2)^n, nor x-5 for x(-5) (GRADER-NEGATIVE-IN-BRACKETS): a wrong answer the grader marked right"},
+ {"key":"917dcae65b0ff22a","at":"+19","box":"d","what":"the import for the call: a typed answer (never an option) refused by every comparison above is read once more with its functions' names as one spelling: a right answer the grader marked wrong (GRADER-FUNCTION-NAME-FORMS); it can only turn a refusal into a right; functionNameForms.test.mjs"},
+-{"key":"9982a284ed6b2a8f","at":"+979,27","box":"d","what":"brackets round a negative number mean something under a power and after a factor, so -2^n is not right for (-2)^n, nor x-5 for x(-5), and an answer that keeps its brackets still meets the other spellings of itself, sqrt((-3)^2+4^2) and the editor\'s root (GRADER-NEGATIVE-IN-BRACKETS): a wrong answer the grader marked right"},
++{"key":"9982a284ed6b2a8f","at":"+979,27","box":"d","what":"brackets round a negative number mean something under a power and after a factor, so -2^n is not right for (-2)^n, nor x-5 for x(-5), and an answer that keeps its brackets still meets the other spellings of itself, sqrt((-3)^2+4^2) and the root the editor writes (GRADER-NEGATIVE-IN-BRACKETS): a wrong answer the grader marked right"},
+ {"key":"a086881266fd07a6","at":"+2354,16","box":"d","what":"the call: a typed answer (never an option) refused by every comparison above is read once more with its functions' names as one spelling: a right answer the grader marked wrong (GRADER-FUNCTION-NAME-FORMS); it can only turn a refusal into a right; functionNameForms.test.mjs"},
+ {"key":"a08e34a12bf19d66","at":"+1514,6","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"},
+-{"key":"aad326c85314dd19","at":"+1349","box":"d","what":"brackets round a negative number mean something under a power and after a factor, so -2^n is not right for (-2)^n, nor x-5 for x(-5), and an answer that keeps its brackets still meets the other spellings of itself, sqrt((-3)^2+4^2) and the editor\'s root (GRADER-NEGATIVE-IN-BRACKETS): a wrong answer the grader marked right"},
++{"key":"aad326c85314dd19","at":"+1349","box":"d","what":"brackets round a negative number mean something under a power and after a factor, so -2^n is not right for (-2)^n, nor x-5 for x(-5), and an answer that keeps its brackets still meets the other spellings of itself, sqrt((-3)^2+4^2) and the root the editor writes (GRADER-NEGATIVE-IN-BRACKETS): a wrong answer the grader marked right"},
+ {"key":"aca0e2892146c466","at":"+9","box":"d","what":"a function's value is not the letter times the bracket"},
+ {"key":"c433aab0a347ab6d","at":"+1459","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"},
+ {"key":"c7f1328e5d2bccb6","at":"+1470","box":"d","what":"a function's value is not the letter times the bracket"},
+-- 
+2.43.0
+
+
+From 18d1b00b57b525ed68bd654b1f4ec79139c8a33e Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 08:49:01 +0000
+Subject: [PATCH 07/14] Brackets round a negative number: a minus before a
+ letter is the term's own
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ functions/shared/answerEquivalence.mjs     | 2 ++
+ tests/platform/negativeInBrackets.test.mjs | 4 ++--
+ 2 files changed, 4 insertions(+), 2 deletions(-)
+
+diff --git a/functions/shared/answerEquivalence.mjs b/functions/shared/answerEquivalence.mjs
+index ec55a702e..18cb752a5 100644
+--- a/functions/shared/answerEquivalence.mjs
++++ b/functions/shared/answerEquivalence.mjs
+@@ -1227,6 +1227,8 @@ const commutedProduct = (term) => {
+         if (!coefficient && !factors.length) return null;
+         if (index + 1 >= term.length || term[index + 1] === '*') return null;
+         index += 1;
++        // `x_1*-x` is minus the term too.
++        if (/^-[A-Za-z(]/.test(term.slice(index))) { minus = minus ? '' : '-'; index += 1; }
+       }
+       continue;
+     }
+diff --git a/tests/platform/negativeInBrackets.test.mjs b/tests/platform/negativeInBrackets.test.mjs
+index d6a9283fa..d7e7ce8a3 100644
+--- a/tests/platform/negativeInBrackets.test.mjs
++++ b/tests/platform/negativeInBrackets.test.mjs
+@@ -99,8 +99,8 @@ test('kept brackets beside a fraction, a power or bars', async () => {
+     ['x+\\frac{(-4)^tn}{2}', 'x+\\frac{(-4)^t\\cdot n}{2}'], ['x+\\frac{(-4)^tn}{2}', 'x+((-4)^t*n)/2'],
+     ['x+\\frac{(-5)^{n-1}2}{7}', 'x+((-5)^(n-1)2)/7'],
+     ['\\frac{5^{n-1}(-12)^2}{t}', '(5^(n-1)(-12)^2)/t'],
+-    ['-2(-4)^n', '(-4)^n(-2)'], ['5-2(-4)^{n-1}', '5+(-4)^{n-1}(-2)'],
++    ['x_1(-1)x+x', 'x+x_1(-1)x'], ['-2(-4)^n', '(-4)^n(-2)'], ['5-2(-4)^{n-1}', '5+(-4)^{n-1}(-2)'],
+     ['\\left|x\\right|(-5)+y^x', 'abs(x)(-5)+y^x'],
+   ]));
+-  await all(false, [['-2(-4)^n', '(-4)^n-2'], ['2(-4)^n', '(-4)^n(-2)'], ['\\left|x\\right|(-5)+y^x', '\\left|x\\right|-5+y^x']]);
++  await all(false, [['-2(-4)^n', '(-4)^n-2'], ['2(-4)^n', '(-4)^n(-2)'], ['x_1(-1)x+x', 'x+x_1x'], ['\\left|x\\right|(-5)+y^x', '\\left|x\\right|-5+y^x']]);
+ });
+-- 
+2.43.0
+
+
+From b26458b284ae6917fbf06c5f7be67ac13c54375a Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 08:49:06 +0000
+Subject: [PATCH 08/14] Switch ledger: the minus before a letter
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ .../switch-ledger/functions/shared/answerEquivalence.mjs.json    | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/docs/plans/switch-ledger/functions/shared/answerEquivalence.mjs.json b/docs/plans/switch-ledger/functions/shared/answerEquivalence.mjs.json
+index 015ead7d2..2a05152d1 100644
+--- a/docs/plans/switch-ledger/functions/shared/answerEquivalence.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/answerEquivalence.mjs.json
+@@ -25,6 +25,7 @@
+ {"key":"c7f1328e5d2bccb6","at":"+1470","box":"d","what":"a function's value is not the letter times the bracket"},
+ {"key":"cff95ebb86afc91e","at":"+19","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"},
+ {"key":"d865f7b631f232a6","at":"+927,5","box":"d","what":"an equal inverse function is right however it is written"},
++{"key":"e44f9dd7cd4255b6","at":"+1227,2","box":"d","what":"a product with a minus inside it, x_1*-x, is minus the term, so its factors and terms can still change places once x(-1) is read as a product (GRADER-NEGATIVE-IN-BRACKETS): part of a wrong answer the grader marked right"},
+ {"key":"e6036330dfda608f","at":"+2475,7","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"},
+ {"key":"e8b186a4ac1dcdc4","at":"+9","box":"d","what":"a number in an answer with a power is the same number however it is written, so (.5)^t, (50/100)^t and (1/2)^t are right for the key (0.5)^t (GRADER-POWER-BASE-IS-ONE-NUMBER): a right answer the grader marked wrong"},
+ {"key":"f2493b4f7981755a","at":"+1050","box":"d","what":"brackets round a negative number mean something under a power and after a factor, so -2^n is not right for (-2)^n, nor x-5 for x(-5) (GRADER-NEGATIVE-IN-BRACKETS): a wrong answer the grader marked right"}
+-- 
+2.43.0
+
+
+From 5f2a475d33e18ac7efd5913e1c3b226d09ee17c9 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 10:00:06 +0000
+Subject: [PATCH 09/14] Brackets round a negative number: a long minus or a
+ space inside them changes nothing
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ functions/shared/answerEquivalence.mjs     |  3 +++
+ tests/platform/negativeInBrackets.test.mjs | 15 ++++++++++++++-
+ 2 files changed, 17 insertions(+), 1 deletion(-)
+
+diff --git a/functions/shared/answerEquivalence.mjs b/functions/shared/answerEquivalence.mjs
+index 18cb752a5..255e4c884 100644
+--- a/functions/shared/answerEquivalence.mjs
++++ b/functions/shared/answerEquivalence.mjs
+@@ -1026,6 +1026,9 @@ const normalizeFormPreservingSide = (value, { side = false } = {}) => {
+     // Read as plain brackets first, or `5\left(4\right)^{n-1}` misses both
+     // rules below and ends as 54^{n-1}, while the typed 5(4)^(n-1) is right.
+     .replace(/\\(?:left|right)(?![A-Za-z])/g, '')
++    // One minus, and no space inside a negative number's brackets: `(− 3)` is `(-3)`.
++    .replace(/−/g, '-')
++    .replace(/\(\s*-\s*(\d+(?:\.\d+)?)\s*\)/g, '(-$1)')
+     // Brackets round the whole side go before the rules below read its first
+     // term: `(1(x-1)^2-8)` is `1(x-1)^2-8`, whose 1 then goes (withoutWholeBrackets).
+     .replace(/[\s\S]+/, withoutWholeBrackets)
+diff --git a/tests/platform/negativeInBrackets.test.mjs b/tests/platform/negativeInBrackets.test.mjs
+index d7e7ce8a3..b74885cb4 100644
+--- a/tests/platform/negativeInBrackets.test.mjs
++++ b/tests/platform/negativeInBrackets.test.mjs
+@@ -77,7 +77,7 @@ test('a root round kept brackets is one root, typed or from the editor', async (
+     ['d=\\sqrt{(-3)^2+4^2}', 'd=sqrt((-3)^2+4^2)'],
+     ['\\frac{-(-5)+\\sqrt{(-5)^2-4(2)(-3)}}{2(2)}', '(-(-5)+sqrt((-5)^2-4(2)(-3)))/(2(2))'],
+     ['\\sqrt{(-2)^n}', 'sqrt((-2)^n)'], ['\\sqrt{(-2)^n}', '√((-2)^n)'], ['3\\sqrt{(-2)^4}', '3sqrt((-2)^4)'],
+-    ['\\sqrt[3]{(-2)^n}', 'cbrt((-2)^n)'], ['\\sqrt{\\sqrt{(-2)^n}+8}', 'sqrt(sqrt((-2)^n)+8)'],
++    ['\\sqrt[3]{(-2)^n}', 'cbrt((-2)^n)'], ['\\sqrt[3]{(-2)^n}', '∛((-2)^n)'], ['\\sqrt[4]{(-2)^n}', '∜((-2)^n)'], ['\\sqrt{\\sqrt{(-2)^n}+8}', 'sqrt(sqrt((-2)^n)+8)'],
+     ['\\sqrt{(-2)^n}\\cdot\\sqrt{x}', 'sqrt((-2)^n)sqrt(x)'],
+   ]));
+   await all(false, [['\\sqrt{(-2)^n}', 'sqrt(-2^n)'], ['sqrt((-3)^2+x)', '\\sqrt{-3^2+x}'], ['\\sqrt{x(-5)}', 'sqrt(x-5)']]);
+@@ -104,3 +104,16 @@ test('kept brackets beside a fraction, a power or bars', async () => {
+   ]));
+   await all(false, [['-2(-4)^n', '(-4)^n-2'], ['2(-4)^n', '(-4)^n(-2)'], ['x_1(-1)x+x', 'x+x_1x'], ['\\left|x\\right|(-5)+y^x', '\\left|x\\right|-5+y^x']]);
+ });
++
++test('a long minus or a space inside the brackets changes nothing', async () => {
++  await all(true, bothWays([
++    ['sqrt((−3)^2+4^2)', '\\sqrt{(-3)^2+4^2}'], ['sqrt((−3)^2+4^2)', '\\sqrt{(−3)^2+4^2}'],
++    ['\\sqrt{(-3)^2+4^2}', 'sqrt((- 3)^2 + 4^2)'], ['(-2)^n', '( −2 )^n'], ['x(-5)+y^x', 'x( - 5 )+y^x'],
++  ]));
++  await all(false, [['(−2)^n', '−2^n'], ['(- 2)^n', '-2^n'], ['x(−5)', 'x−5'], ['x−5', 'x(−5)']]);
++});
++
++test("a factor's own minus turns its term's sign", async () => {
++  await all(true, bothWays([['5+2x^y', '5-x^y*-2'], ['7+(-4)^n(-3)', '7-3(-4)^n'], ['7+(n-1)(-3)', '7-3(n-1)'], ['5+2(-4)^n', '5-(-4)^n(-2)']]));
++  await all(false, [['5-2x', '5-x*-2'], ['5+2x', '5+x*-2'], ['5-2(-4)^n', '5-(-4)^n(-2)'], ['5+2(-4)^n', '5+(-4)^n(-2)']]);
++});
+-- 
+2.43.0
+
+
+From e038a6529194cddf9b4984579a00afe3fec50315 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 10:00:12 +0000
+Subject: [PATCH 10/14] Switch ledger: the long minus
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ .../switch-ledger/functions/shared/answerEquivalence.mjs.json    | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/docs/plans/switch-ledger/functions/shared/answerEquivalence.mjs.json b/docs/plans/switch-ledger/functions/shared/answerEquivalence.mjs.json
+index 2a05152d1..f1d61fee1 100644
+--- a/docs/plans/switch-ledger/functions/shared/answerEquivalence.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/answerEquivalence.mjs.json
+@@ -21,6 +21,7 @@
+ {"key":"a08e34a12bf19d66","at":"+1514,6","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"},
+ {"key":"aad326c85314dd19","at":"+1349","box":"d","what":"brackets round a negative number mean something under a power and after a factor, so -2^n is not right for (-2)^n, nor x-5 for x(-5), and an answer that keeps its brackets still meets the other spellings of itself, sqrt((-3)^2+4^2) and the root the editor writes (GRADER-NEGATIVE-IN-BRACKETS): a wrong answer the grader marked right"},
+ {"key":"aca0e2892146c466","at":"+9","box":"d","what":"a function's value is not the letter times the bracket"},
++{"key":"b6123553bd79a120","at":"+1026,3","box":"d","what":"(− 3) with a long minus or a space is (-3) before its brackets are judged (GRADER-NEGATIVE-IN-BRACKETS): part of a wrong answer the grader marked right, and it keeps right answers right"},
+ {"key":"c433aab0a347ab6d","at":"+1459","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"},
+ {"key":"c7f1328e5d2bccb6","at":"+1470","box":"d","what":"a function's value is not the letter times the bracket"},
+ {"key":"cff95ebb86afc91e","at":"+19","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"},
+-- 
+2.43.0
+
+
+From 8feba7e055c8548125e023ef184b4c8c8c5ff0d9 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 10:09:21 +0000
+Subject: [PATCH 11/14] The long minus and the space count only under a power
+ or after a factor
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ functions/shared/answerEquivalence.mjs     | 14 ++++++++------
+ tests/platform/negativeInBrackets.test.mjs |  3 ++-
+ 2 files changed, 10 insertions(+), 7 deletions(-)
+
+diff --git a/functions/shared/answerEquivalence.mjs b/functions/shared/answerEquivalence.mjs
+index 255e4c884..89ccd4069 100644
+--- a/functions/shared/answerEquivalence.mjs
++++ b/functions/shared/answerEquivalence.mjs
+@@ -982,14 +982,18 @@ const hasVariableGrouping = (value) => {
+ // Brackets round one number, which group nothing and go: `x-(-5)`, `3(2)^n`.
+ // Round a NEGATIVE number under a power they do group: (-2)^n is not -2^n, nor
+ // (-2)^2 -2^2, so they stay. An odd whole power, 3 or -1, is the same without them.
+-const ODD_POWER = '-?\\d*[13579](?![\\d.])';
++const ODD_POWER = '(?:[-−]\\s*)?\\d*[13579](?![\\d.])';
+ const PLAIN_NUMBER_BRACKETS = `\\((\\d+(?:\\.\\d+)?|-\\d+(?:\\.\\d+)?(?!\\)\\s*\\^(?!\\s*(?:${ODD_POWER}|\\{\\s*${ODD_POWER}\\s*\\}|\\(\\s*${ODD_POWER}\\s*\\)))))\\)`;
+ // …and straight after a factor they say "times": x(-5) is x*-5, never x-5. Not
+ // after a function's name, a command (`\cdot`, `\ne`) or a word: `x is (-5)`,
+ // `3 to (-1)`. Letters with a space after them are a word, but for one alone.
+-const TIMES_NEGATIVE = /((?:[\d)\]π]|(?<!(?:or|and|\\(?:text|mathrm|operatorname)\s*\{[^{}]*)\s*)\}|(?<![A-Za-z\\])(?:[A-Za-z]|(?!(?:or|and|is|to|sin|cos|tan|sec|csc|cot|log|ln|abs|exp)(?![A-Za-z]))[A-Za-z]{2,3}(?!\s)))\s*)(?=\(\s*-\s*\d+(?:\.\d+)?\s*\))/g;
++const TIMES_NEGATIVE = /((?:[\d)\]π]|(?<!(?:or|and|\\(?:text|mathrm|operatorname)\s*\{[^{}]*)\s*)\}|(?<![A-Za-z\\])(?:[A-Za-z]|(?!(?:or|and|is|to|sin|cos|tan|sec|csc|cot|log|ln|abs|exp)(?![A-Za-z]))[A-Za-z]{2,3}(?!\s)))\s*)(?=\(\s*[-−]\s*\d+(?:\.\d+)?\s*\))/g;
+ // The same after the bar that closes an absolute value, |x|(-5): every second one.
+-const BAR_BEFORE_NEGATIVE = /(?<=[\w)\]}]\s*)\|\s*(?=\(\s*-\s*\d+(?:\.\d+)?\s*\))/g;
++const BAR_BEFORE_NEGATIVE = /(?<=[\w)\]}]\s*)\|\s*(?=\(\s*[-−]\s*\d+(?:\.\d+)?\s*\))/g;
++// Both with a long minus or a space inside: `(− 3)^2`, `x(− 5)`. Elsewhere such
++// brackets are read as they always were, `(−2)/(x+1)` over its whole denominator.
++const LOOSE_NEGATIVE = /((?:\*|\\cdot|\\times)\s*)?\(\s*[-−]\s*(\d+(?:\.\d+)?)\s*\)(\s*\^)?/g;
++const tightNegative = (match, times = '', number, power = '') => (times || power ? `${times}(-${number})${power}` : match);
+ // Beside brackets that stay, `sqrt((-3)^2+16)`, a root and a power are written
+ // as the editor does: the readers of a typed root stop at a bracket inside it.
+ const BRACKETS_KEPT = /\(-\d+(?:\.\d+)?\)/;
+@@ -1026,9 +1030,6 @@ const normalizeFormPreservingSide = (value, { side = false } = {}) => {
+     // Read as plain brackets first, or `5\left(4\right)^{n-1}` misses both
+     // rules below and ends as 54^{n-1}, while the typed 5(4)^(n-1) is right.
+     .replace(/\\(?:left|right)(?![A-Za-z])/g, '')
+-    // One minus, and no space inside a negative number's brackets: `(− 3)` is `(-3)`.
+-    .replace(/−/g, '-')
+-    .replace(/\(\s*-\s*(\d+(?:\.\d+)?)\s*\)/g, '(-$1)')
+     // Brackets round the whole side go before the rules below read its first
+     // term: `(1(x-1)^2-8)` is `1(x-1)^2-8`, whose 1 then goes (withoutWholeBrackets).
+     .replace(/[\s\S]+/, withoutWholeBrackets)
+@@ -1039,6 +1040,7 @@ const normalizeFormPreservingSide = (value, { side = false } = {}) => {
+     // named calls such as sqrt(4) and structural groups are untouched.
+     .replace(TIMES_NEGATIVE, '$1*')
+     .replace(BAR_BEFORE_NEGATIVE, (bar, at, whole) => (whole.slice(0, at).split('|').length % 2 ? bar : '|*'))
++    .replace(LOOSE_NEGATIVE, tightNegative)
+     .replace(new RegExp(`(\\d)${PLAIN_NUMBER_BRACKETS}(?=\\s*\\^)`, 'g'), '$1*$2')
+     .replace(new RegExp(PLAIN_NUMBER_BRACKETS, 'g'), '$1');
+ 
+diff --git a/tests/platform/negativeInBrackets.test.mjs b/tests/platform/negativeInBrackets.test.mjs
+index b74885cb4..3ee10c8b2 100644
+--- a/tests/platform/negativeInBrackets.test.mjs
++++ b/tests/platform/negativeInBrackets.test.mjs
+@@ -109,8 +109,9 @@ test('a long minus or a space inside the brackets changes nothing', async () =>
+   await all(true, bothWays([
+     ['sqrt((−3)^2+4^2)', '\\sqrt{(-3)^2+4^2}'], ['sqrt((−3)^2+4^2)', '\\sqrt{(−3)^2+4^2}'],
+     ['\\sqrt{(-3)^2+4^2}', 'sqrt((- 3)^2 + 4^2)'], ['(-2)^n', '( −2 )^n'], ['x(-5)+y^x', 'x( - 5 )+y^x'],
++    ['y(-2)^{-1}', 'y(−2)^(− 1)'], ['\\frac{-2}{x+1}', '(−2)/(x+1)'], ['x\\sqrt[3]{-7}', 'x*cbrt(− 7)'],
+   ]));
+-  await all(false, [['(−2)^n', '−2^n'], ['(- 2)^n', '-2^n'], ['x(−5)', 'x−5'], ['x−5', 'x(−5)']]);
++  await all(false, [['(−2)^n', '−2^n'], ['(- 2)^n', '-2^n'], ['x(−5)', 'x−5'], ['x−5', 'x(−5)'], ['(-3)^n\\cdot(- 2)', '(-3)^n+(-2)'], ['(-3)^{n-1}', '(-3)^{n\\cdot (− 1)}']]);
+ });
+ 
+ test("a factor's own minus turns its term's sign", async () => {
+-- 
+2.43.0
+
+
+From 9f0ea0d722554aaf006577fdd304babe195ea5b7 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 10:09:28 +0000
+Subject: [PATCH 12/14] Switch ledger: the long minus and the space
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ .../functions/shared/answerEquivalence.mjs.json              | 5 ++---
+ 1 file changed, 2 insertions(+), 3 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/functions/shared/answerEquivalence.mjs.json b/docs/plans/switch-ledger/functions/shared/answerEquivalence.mjs.json
+index f1d61fee1..e31ce24ce 100644
+--- a/docs/plans/switch-ledger/functions/shared/answerEquivalence.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/answerEquivalence.mjs.json
+@@ -9,22 +9,21 @@
+ {"key":"372430643e83de4e","at":"+1192,3","box":"d","what":"brackets round a negative number mean something under a power and after a factor, so -2^n is not right for (-2)^n, nor x-5 for x(-5), and an answer that keeps its brackets still meets the other spellings of itself, sqrt((-3)^2+4^2) and the root the editor writes (GRADER-NEGATIVE-IN-BRACKETS): a wrong answer the grader marked right"},
+ {"key":"3b748115bb5e6f0a","at":"+1097","box":"d","what":"brackets round a negative number mean something under a power and after a factor, so -2^n is not right for (-2)^n, nor x-5 for x(-5), and an answer that keeps its brackets still meets the other spellings of itself, sqrt((-3)^2+4^2) and the root the editor writes (GRADER-NEGATIVE-IN-BRACKETS): a wrong answer the grader marked right"},
+ {"key":"43a722ee7ef41937","at":"+25","box":"d","what":"an equal inverse function is right however it is written"},
+-{"key":"478ce94f9a74cab6","at":"+1034,4","box":"d","what":"brackets round a negative number mean something under a power and after a factor, so -2^n is not right for (-2)^n, nor x-5 for x(-5), and an answer that keeps its brackets still meets the other spellings of itself, sqrt((-3)^2+4^2) and the root the editor writes (GRADER-NEGATIVE-IN-BRACKETS): a wrong answer the grader marked right"},
+ {"key":"4b12e64c8de11f7a","at":"+1639","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"},
+ {"key":"4b52a31e6ce12556","at":"+2455,5","box":"d","what":"a number in an answer with a power is the same number however it is written, so (.5)^t, (50/100)^t and (1/2)^t are right for the key (0.5)^t (GRADER-POWER-BASE-IS-ONE-NUMBER): a right answer the grader marked wrong"},
+ {"key":"592e7061a8fef4d3","at":"+1054","box":"d","what":"brackets round a negative number mean something under a power and after a factor, so -2^n is not right for (-2)^n, nor x-5 for x(-5), and an answer that keeps its brackets still meets the other spellings of itself, sqrt((-3)^2+4^2) and the root the editor writes (GRADER-NEGATIVE-IN-BRACKETS): a wrong answer the grader marked right"},
+ {"key":"6181abcd83c0c19a","at":"+1317","box":"d","what":"brackets round a negative number mean something under a power and after a factor, so -2^n is not right for (-2)^n, nor x-5 for x(-5), and an answer that keeps its brackets still meets the other spellings of itself, sqrt((-3)^2+4^2) and the root the editor writes (GRADER-NEGATIVE-IN-BRACKETS): a wrong answer the grader marked right"},
+ {"key":"8dc364ab73706461","at":"+1181,2","box":"d","what":"brackets round a negative number mean something under a power and after a factor, so -2^n is not right for (-2)^n, nor x-5 for x(-5) (GRADER-NEGATIVE-IN-BRACKETS): a wrong answer the grader marked right"},
+ {"key":"917dcae65b0ff22a","at":"+19","box":"d","what":"the import for the call: a typed answer (never an option) refused by every comparison above is read once more with its functions' names as one spelling: a right answer the grader marked wrong (GRADER-FUNCTION-NAME-FORMS); it can only turn a refusal into a right; functionNameForms.test.mjs"},
+-{"key":"9982a284ed6b2a8f","at":"+979,27","box":"d","what":"brackets round a negative number mean something under a power and after a factor, so -2^n is not right for (-2)^n, nor x-5 for x(-5), and an answer that keeps its brackets still meets the other spellings of itself, sqrt((-3)^2+4^2) and the root the editor writes (GRADER-NEGATIVE-IN-BRACKETS): a wrong answer the grader marked right"},
++{"key":"98550e97ff1369b4","at":"+1038,5","box":"d","what":"brackets round a negative number, written with a plain or a long minus or a space, mean something under a power and after a factor, so -2^n is not right for (-2)^n, nor x-5 for x(-5), and an answer that keeps its brackets still meets the other spellings of itself (GRADER-NEGATIVE-IN-BRACKETS): a wrong answer the grader marked right"},
+ {"key":"a086881266fd07a6","at":"+2354,16","box":"d","what":"the call: a typed answer (never an option) refused by every comparison above is read once more with its functions' names as one spelling: a right answer the grader marked wrong (GRADER-FUNCTION-NAME-FORMS); it can only turn a refusal into a right; functionNameForms.test.mjs"},
+ {"key":"a08e34a12bf19d66","at":"+1514,6","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"},
+ {"key":"aad326c85314dd19","at":"+1349","box":"d","what":"brackets round a negative number mean something under a power and after a factor, so -2^n is not right for (-2)^n, nor x-5 for x(-5), and an answer that keeps its brackets still meets the other spellings of itself, sqrt((-3)^2+4^2) and the root the editor writes (GRADER-NEGATIVE-IN-BRACKETS): a wrong answer the grader marked right"},
+ {"key":"aca0e2892146c466","at":"+9","box":"d","what":"a function's value is not the letter times the bracket"},
+-{"key":"b6123553bd79a120","at":"+1026,3","box":"d","what":"(− 3) with a long minus or a space is (-3) before its brackets are judged (GRADER-NEGATIVE-IN-BRACKETS): part of a wrong answer the grader marked right, and it keeps right answers right"},
+ {"key":"c433aab0a347ab6d","at":"+1459","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"},
+ {"key":"c7f1328e5d2bccb6","at":"+1470","box":"d","what":"a function's value is not the letter times the bracket"},
+ {"key":"cff95ebb86afc91e","at":"+19","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"},
++{"key":"d442a122caa5699f","at":"+979,31","box":"d","what":"brackets round a negative number, written with a plain or a long minus or a space, mean something under a power and after a factor, so -2^n is not right for (-2)^n, nor x-5 for x(-5), and an answer that keeps its brackets still meets the other spellings of itself (GRADER-NEGATIVE-IN-BRACKETS): a wrong answer the grader marked right"},
+ {"key":"d865f7b631f232a6","at":"+927,5","box":"d","what":"an equal inverse function is right however it is written"},
+ {"key":"e44f9dd7cd4255b6","at":"+1227,2","box":"d","what":"a product with a minus inside it, x_1*-x, is minus the term, so its factors and terms can still change places once x(-1) is read as a product (GRADER-NEGATIVE-IN-BRACKETS): part of a wrong answer the grader marked right"},
+ {"key":"e6036330dfda608f","at":"+2475,7","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"},
+-- 
+2.43.0
+
+
+From 0f6f4627098792b008e7380b81adb3bdfb370d1d Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 10:12:40 +0000
+Subject: [PATCH 13/14] Test: a long minus after an absolute value
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ tests/platform/negativeInBrackets.test.mjs | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/tests/platform/negativeInBrackets.test.mjs b/tests/platform/negativeInBrackets.test.mjs
+index 3ee10c8b2..86852a99a 100644
+--- a/tests/platform/negativeInBrackets.test.mjs
++++ b/tests/platform/negativeInBrackets.test.mjs
+@@ -108,7 +108,7 @@ test('kept brackets beside a fraction, a power or bars', async () => {
+ test('a long minus or a space inside the brackets changes nothing', async () => {
+   await all(true, bothWays([
+     ['sqrt((−3)^2+4^2)', '\\sqrt{(-3)^2+4^2}'], ['sqrt((−3)^2+4^2)', '\\sqrt{(−3)^2+4^2}'],
+-    ['\\sqrt{(-3)^2+4^2}', 'sqrt((- 3)^2 + 4^2)'], ['(-2)^n', '( −2 )^n'], ['x(-5)+y^x', 'x( - 5 )+y^x'],
++    ['\\sqrt{(-3)^2+4^2}', 'sqrt((- 3)^2 + 4^2)'], ['(-2)^n', '( −2 )^n'], ['x(-5)+y^x', 'x( - 5 )+y^x'], ['|x|(-5)+y^x', '|x|(− 5)+y^x'],
+     ['y(-2)^{-1}', 'y(−2)^(− 1)'], ['\\frac{-2}{x+1}', '(−2)/(x+1)'], ['x\\sqrt[3]{-7}', 'x*cbrt(− 7)'],
+   ]));
+   await all(false, [['(−2)^n', '−2^n'], ['(- 2)^n', '-2^n'], ['x(−5)', 'x−5'], ['x−5', 'x(−5)'], ['(-3)^n\\cdot(- 2)', '(-3)^n+(-2)'], ['(-3)^{n-1}', '(-3)^{n\\cdot (− 1)}']]);
+-- 
+2.43.0
+
+
+From 2b11ae26293a26a3d1cbe372b4e8fc8be33e16b0 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 10:14:05 +0000
+Subject: [PATCH 14/14] Test: a long minus after an absolute value is still a
+ factor
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ tests/platform/negativeInBrackets.test.mjs | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/tests/platform/negativeInBrackets.test.mjs b/tests/platform/negativeInBrackets.test.mjs
+index 86852a99a..1dcbfbb08 100644
+--- a/tests/platform/negativeInBrackets.test.mjs
++++ b/tests/platform/negativeInBrackets.test.mjs
+@@ -111,7 +111,7 @@ test('a long minus or a space inside the brackets changes nothing', async () =>
+     ['\\sqrt{(-3)^2+4^2}', 'sqrt((- 3)^2 + 4^2)'], ['(-2)^n', '( −2 )^n'], ['x(-5)+y^x', 'x( - 5 )+y^x'], ['|x|(-5)+y^x', '|x|(− 5)+y^x'],
+     ['y(-2)^{-1}', 'y(−2)^(− 1)'], ['\\frac{-2}{x+1}', '(−2)/(x+1)'], ['x\\sqrt[3]{-7}', 'x*cbrt(− 7)'],
+   ]));
+-  await all(false, [['(−2)^n', '−2^n'], ['(- 2)^n', '-2^n'], ['x(−5)', 'x−5'], ['x−5', 'x(−5)'], ['(-3)^n\\cdot(- 2)', '(-3)^n+(-2)'], ['(-3)^{n-1}', '(-3)^{n\\cdot (− 1)}']]);
++  await all(false, [['(−2)^n', '−2^n'], ['(- 2)^n', '-2^n'], ['x(−5)', 'x−5'], ['x−5', 'x(−5)'], ['|x|(− 5)+y^x', '|x|-5+y^x'], ['3|x|(− 5)', '3|x|-5'], ['(-3)^n\\cdot(- 2)', '(-3)^n+(-2)'], ['(-3)^{n-1}', '(-3)^{n\\cdot (− 1)}']]);
+ });
+ 
+ test("a factor's own minus turns its term's sign", async () => {
+-- 
+2.43.0
+
