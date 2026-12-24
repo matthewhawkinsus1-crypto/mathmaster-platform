@@ -241,3 +241,7 @@ Nothing went from wrong to right.
 Nothing went from wrong to right.
 
 - **For the owner to choose, with the bridge's one-digit roundings:** a question that asks for "the nearest hundredth" would mark a correct 0.02 for 1/64 wrong. No sample question in the repository does; a teacher's could.
+
+## Taken: the rest of row 412
+
+At 1366 by 768 with text at 200%, the bottom bar covers the lower edge of the answer box. This lane takes it (asked by the polish walk lane, December 24). Not started. It comes after the browser jobs on #954 and the full runs of rows 549 to 556, the bridge and the sequence, as its own patch on #954's join.
