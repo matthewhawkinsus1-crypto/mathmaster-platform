@@ -2,6 +2,12 @@
 
 Newest first.
 
+## 2026-12-24, 08:36 UTC: row 147 adds nothing to the first load
+
+- **`b89200a11094` on `df50a21a8c9c`:** builds and budget exit 0; first load by content, names held still: sign-in 0, student Home 0, teacher Home 0 bytes, and no first-load file changed.
+- **Running:** its plain checks, then the platform suite, the 38 emulator suites and 13 browser jobs (rig `ea9fbd901`).
+- **`private-controls` and `app-urls` also pass on main `df50a21a8c9c` alone,** one at a time, rig `c37cab0f2`.
+
 ## 2026-12-24, 08:14 UTC: READY: the landing set of screen looks, after the integrator's three style lines
 
 | | |
