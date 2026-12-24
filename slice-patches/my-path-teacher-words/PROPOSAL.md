@@ -15,7 +15,9 @@ By script, for these pictures only: the week's sessions were readable, and pract
 
 In a teacher's read-only view, draw no Start button: weekly sessions, skill cards, "Practice this skill as…", and the skills map's "Start quick practice". One line at the top of the Path tab instead:
 
-> Only the student can start practice. To try the questions yourself, use Path Simulator.
+> Only the student can start practice. To try the questions yourself, open Path Simulator.
+
+"Path Simulator" is a link that opens it. The left-hand menu of the new view does not name it: it is a tab inside Setup. In Classic it is in the side menu, under Explore. A link is right in both.
 
 ### B. Fixed words
 
@@ -29,8 +31,9 @@ In a teacher's read-only view, draw no Start button: weekly sessions, skill card
 | Path, note | Yours already. You can practise any of them again whenever you want to. | Mastered already. The student can practise any of them again. |
 | Weekly card | Do this next | Next for the student |
 | Skills map | Choose any part of the wheel to practise. Your Path will suggest a focus once your class position is set. | Choose any part of the wheel to see its skills. A focus is suggested once the class position is set. |
+| Skills map | Topics on your wheel | Topics on the wheel |
 | Topic browser | Every skill in your course | Every skill in the course |
-| My Progress | How your skills have grown, and the weeks you've hit. | How the student's skills have grown, and the weeks they hit. |
+| My Progress | How your skills have grown, and the weeks you've hit. | How the student's skills have grown, and the weeks they met their goal. |
 | My Progress | Your progress over time | Progress over time |
 | My Progress | Your progress starts with your next answer. | Progress starts with the student's next answer. |
 | Practice History | Every answer you have checked, newest first. | Every answer the student has checked, newest first. |
@@ -45,7 +48,7 @@ Recommended: leave these sentences exactly as they are, and put a small label ab
 
 It is true, it lets a teacher talk about the same words with the student, and no sentence can drift from the student's. The other way is a second, teacher version of all 35. That is more work, and every new sentence would then need two.
 
-## Questions for the owner
+## Questions for the owner (Q459)
 
 1. No Start buttons in a teacher's view of a student's path, with the one line instead? Recommended: yes.
 2. The words in table B? Recommended: yes.
