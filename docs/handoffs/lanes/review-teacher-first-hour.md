@@ -955,6 +955,15 @@ Both together: ledger 0; 957 tests in the files that name these screens pass. Ea
 | Eli counted | "1 student has an answer waiting for your decision: Fay Lund." | Not looked at | Eli: 20%, Practice 100%, no sentence |
 | Fay not counted | "Final grades are ready to export." | Not looked at | Fay: 0%, no sentence; results: "so the grade above can no longer change" |
 
+**More time given, no decision yet,** 12:40 to 12:58 UTC, a second lesson: Ben's only answer reached the server more than ten minutes after the close.
+
+| Step | Ben's Grades | Ben's results page | Grade Export, usual view |
+|---|---|---|---|
+| He waits, lesson closed | "Waiting for your teacher", "Not counted yet — your answer arrived after this closed. Your teacher will decide if it counts.", "1 pending", "0 missing" | Not looked at | Not looked at |
+| The teacher moves the dates to the evening | The same, with "Start" | "No recorded grade", "Waiting for your teacher", the same sentence, "This assignment is open — you can work on it now." | "Grades finalize after the final (late) deadline." and "1 student has an answer waiting for your decision: Ben Stone. …" |
+
+Not looked at: 390 wide with these cuts, and the usual Home while a class is in session.
+
 **Two moments when a screen is behind (SHOWN).** (1) The first time Grades and the results opened after the student reconnected, they showed the device's own mark, 20% and Practice 100%, beside "is not in this grade yet". After a reload, and on a second device, both said 0%. READ, not run on main alone: the drafts change no number, so main shows that first number too; the sentence beside it is new. (2) An Export screen opened before the answers arrived says "Final grades are ready to export." until it is opened again. READ: its window asks again.
 
 **Every sentence that differs from the first version**
