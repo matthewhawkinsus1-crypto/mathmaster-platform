@@ -1,6 +1,6 @@
 # An unfinished answer uses no try: the design
 
-**Date:** 24 December 2026. **Status:** design only; no code. Audit eight has read it and is owed nothing more before building. It waits for the blank-answer patch on today's main, and for the owner on the second button (Q380) and on what the close writes.
+**Date:** 24 December 2026. **Status:** design only; no code. Audit eight has read it and is owed nothing more before building. The owner has said yes to the second button (Q380) and to what the close writes (Q392), as the lead passed it on. It waits only for the blank-answer patch on today's main.
 **Asked for by:** the owner (Q364), as the lead passed it on: an unfinished answer uses no try, and the student is told what is missing.
 **What was found:** [the list](../handoffs/lanes/new-courses.md#unfinished-answers-which-tools-use-a-try-24-december-2026): 14 tools on main and 3 behind `NEW_COURSES`.
 
@@ -74,7 +74,7 @@ At most three names, then "and 2 more". The message comes when they press, not w
 - **What is marked** is the last work the server received before the close. Work that arrives later earns nothing, as today.
 - **A blank answer is still blank:** nothing is recorded.
 - **Assignments that are already closed do not change.** The switch carries the date and time it goes on, and the close job compares the assignment's own closing time with it. A draft left over from an earlier close is treated as today, even if the job reaches it later.
-- **Only the grade gets it (my advice, for the owner to confirm).** The close job also writes three other things for finished work. For unfinished work:
+- **Only the grade gets it (Q392: the owner said yes, as the lead passed it on).** The close job also writes three other things for finished work. For unfinished work:
   - *The skill record and the common-mistake record:* nothing. One box of five would otherwise read as a wrong answer on that skill, when the student had only run out of time.
   - *The classwork completion rule* (a full classwork grade once enough questions are done): the question does not count as done. One box each would otherwise be enough.
   - The question's record says it was marked unfinished at the close, so the teacher can see why it has part credit.
@@ -90,15 +90,16 @@ At most three names, then "and 2 more". The message comes when they press, not w
 | 3 parts of 5, closed before the switch went on, draft still waiting | nothing changes | drop the date check |
 | 3 parts of 5, never submitted | no skill or common-mistake record; not counted as done for classwork | write either; count it |
 
-## A second button: waiting for the owner (Q380)
+## A second button (Q380: the owner said yes)
 
-A student who cannot do one part of five would never use a try, so would never reach what follows the last try, the worked solution included. Audit eight and the lead advise a button after the message: **Submit it unfinished — uses a try**. The rule, the message and the close are the same either way:
+A student who cannot do one part of five would never use a try, so would never reach what follows the last try, the worked solution included. So a button comes after the message: **Submit it unfinished — uses a try**.
 
-- **If yes:** the button shows only after "Not finished yet", and never on a blank answer. It marks the work as today: finished parts earn credit, and one try is used. The answer carries a mark that the student chose this, and the server accepts an unfinished answer only with that mark. *Tests: one press uses one try and never two; without the mark the server refuses it; a blank answer is refused with or without it.*
-- **If no:** nothing is added. The server refuses every unfinished answer before the close.
+- The button shows only after "Not finished yet", and never on a blank answer. It marks the work as today: finished parts earn credit, and one try is used.
+- The answer carries a mark that the student chose this, and the server accepts an unfinished answer only with that mark.
+- *Tests: one press uses one try and never two; without the mark the server refuses it; a blank answer is refused with or without it.*
 
-It is its own patch, last, so the rest does not wait for the answer.
+It is its own patch, last.
 
 ## The order of building
 
-1. The rule and tests 1 to 4, for the 17 tools. 2. The server and tests 5 and 6. 3. The screen and test 8. 4. The close, and test 9. 5. The second button, only on a yes. Each is its own patch, behind the switch.
+1. The rule and tests 1 to 4, for the 17 tools. 2. The server and tests 5 and 6. 3. The screen and test 8. 4. The close, and test 9. 5. The second button. Each is its own patch, behind the switch.
