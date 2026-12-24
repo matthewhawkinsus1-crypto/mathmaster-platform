@@ -14,7 +14,8 @@
 > - **A student's name on a phone** is 25 pixels tall to press, as on main. The cut before made it 23.
 > - `morningAfterJourneys.mjs` 44 of 44, now with the name's height; without the change, 32 findings; without the height, 2. `walkthroughJourneys.mjs` 34 of 34. 1,858 related tests pass. Ledger 0, lint 0.
 > - Audit eleven took the cut before, when its full suite is clean and with the owner's yes. This cut has been sent to it.
-> - For the owner to know: "No assignment open" also shows for a class sitting a Test, and beside a lesson that is closed but still open for practice.
+> - For the owner to know: "No assignment open" also shows beside a lesson that is closed but still open for practice.
+> - **Correction, a class sitting a Test:** while a Test is open for the class, this patch leaves the tiles as they are on main. They are red, say "Not started", "No assignment open" and "Check the device", and count under "need a look". Seen in the browser, in both views, before and after. The students who are testing send Home no live record. The wrong words are main's; this patch neither makes them nor mends them. Not built: what the tiles should say instead, which waits for the owner.
 > - Full platform suite: not run on this cut. The tables below are the earlier cut's.
 
 Polish walk row 459. Waits for the owner's yes. No server change.
