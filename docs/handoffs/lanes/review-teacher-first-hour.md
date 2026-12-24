@@ -756,6 +756,15 @@ No file the nine change was touched by any merge since `c9734b4b6bbe`, and none 
 
 **The list on `5083a3cd6aac`, read at 21:44 UTC 23 December.** With the ten patches together (tree `e67e8ea59e9b`), in CI's fonts, the 14 jobs nearest the patches all PASS, none red. 65 of the 79 are left. The container stopped the list at its two-hour limit with two jobs part-way (`browser-accessibility-ratchet`, `browser-accessibility-contrast-and-targets`), so neither has a verdict yet; the list was started again and keeps what passed. **Read at 23:56 UTC: 36 of 79 PASS, none red, 43 not run yet**; all the large-text, keyboard-sweep, focus and teacher sweep jobs are among the 36, and the two part-way at 21:44.
 
+**Correction, 24 December 02:56 UTC: two jobs of that list are red, and I had said none.** `student-teacher-journeys/teams-family-emails` went red at 01:26 and I missed it, because I read only the end of the log. Both are on the shared rig's list of reds that are main's own in this container, and neither touches these patches:
+
+- `teams-family-emails`: exit 9 from `teamsEmailPage.mjs` and `teamsReportCardPage.mjs`, with every check in them ok. The driver answers an outside address itself, inside the browser, and the rig's block cannot tell that from a real answer. Nothing got out.
+- `forced-colours/desktop`: one case of `forcedColorsSelfTest.mjs`, `math-fixed-colour`, light. The certification itself, `forcedColorsCertification.mjs`, passes. The shared rig's page puts it down, as likely, to a newer Chromium here than CI's; the same red was seen there on main alone. The other three `forced-colours` jobs will probably show it too.
+
+**So a real fault of that one kind (a formula that keeps its old color) would not show here.** CI is the word on it.
+
+**Ledger order, asked by the lead:** `switchLedger.test.mjs` passes after each of the fourteen patches on `60a4f37aa616`, and after the first eight on `498674247c56`.
+
 ### Which browser results stand after the font correction
 
 - **Again in CI's fonts, on `474dd9eef5ed`, same exit codes:** `studentGradesRaise.mjs` with `grades-caught-up`: new check on the patched app 0; main's check on the patched app 1, at the one sentence, laptop and phone, and nowhere else; main's check on main 0; new check on main 1.
