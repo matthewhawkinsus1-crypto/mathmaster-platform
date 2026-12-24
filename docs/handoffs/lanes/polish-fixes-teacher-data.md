@@ -2,6 +2,18 @@
 
 Newest first.
 
+## 2026-12-24, 04:50 UTC: the landing set's platform suite is green; its emulator suites are part done
+
+All on main `498674247c56`, the main it was started on.
+
+| Tree | Platform suite | First load, names held still |
+| --- | --- | --- |
+| The landing set, `a4fffaa0add9` | 24 of 24 parts exit 0: 22,608 tests, 22,606 passed, 0 failed, 2 skipped | sign-in 0, student Home -13, teacher Home -1,788 bytes |
+| The set with 407 and 468, `2c0c823d7e61` | 24 of 24 parts exit 0: 22,617 tests, 22,615 passed, 0 failed, 2 skipped | the same three |
+
+- **Emulator suites on the landing set:** 16 of 38 done, each exit 0. The rest are running.
+- **Not run yet:** the 22 browser jobs on this exact cut, and everything queued for row 147. So there is no READY row yet.
+
 ## 2026-12-24, 03:45 UTC: row 147: the first heading is covered; the eleven of Q356's item 8 by name; functions and site together
 
 **Rulings, lanes lead, in full:**
