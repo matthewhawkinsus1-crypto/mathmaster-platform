@@ -2,6 +2,14 @@
 
 Newest first. Rows are numbered as on the polish walk (`docs/handoffs/lanes/polish-walk.md` on `claude/lane-polish-walk`). Base: main `5f52032a5`. Made-up people only, in the in-memory test school on main and on single screens drawn from made-up data (not the demo school, which is not on main); nothing from production was read or written.
 
+## 2026-12-24, 13:18 UTC: main is now `8397800f19fe` (#988): every patch unchanged
+
+Tree `e27e20318380`; its own CI had not finished. Each patch: `git apply`, ledger, `switchLedger.test.mjs`, own tests: all green with the same sha256. #988 changes no app file of these patches. No browser and no build on this main yet.
+
+Trees: `mark-contacted-once` `6f6c132cb1a1`; on it `support-cards-one-press` `54b304602141` and row 6 `ba229e5a350b`; `save-contact-once` `821d7b176ef6`; on it `contact-form-keeps-the-next-words` `43ac968edf55`; row 10 `2dece85c9fb0`; the contact patch `e7e2f44ff06e`; rows 34 to 36 together `debf9d926855`; row 159 `cef4da0deb17`; row 162 `dba7c0640507`; row 374 `07aa14571785`. The two older copies, rows 153 and 152/160, are left as they are.
+
+**Audit two:** `contact-form-keeps-the-next-words`, second cut `46450bfe11c0`: CONFIRMED.
+
 ## 2026-12-24, 12:28 UTC: the contact form keeps the next family's words; the set that needs no owner's yes
 
 Main `45f9341d7e24` (its own CI green), rig `ea9fbd901`. **New, a fault on main mended:** `contact-form-keeps-the-next-words`, sha256 `46450bfe11c04bb237daaa42d39f5ca17ead74197bc798737f39fb4b45cb2669`, on top of `save-contact-once`, tree `ad5f0b3ba27c`. Browser check `slowContact.mjs`, both views: main 2 wrong, the patch 0. Bytes 0, 0, 0. With audit two. **Take not the first cut, `cfaaa97a9e39`:** the first family's notes could go into the second family's record.
