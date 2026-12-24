@@ -101,6 +101,18 @@ Where they are: Algebra I bank 103, Algebra II bank 209, the district DOL 2 test
 
 ## Latest, newest first (UTC from the clock)
 
+- **2026-12-24 05:11 UTC: the lanes lead's ruling: each landing set is tested alone, as it would land.** No ready row before that. The runs are queued one after another.
+
+    | Set | Files, sha256 | On | Tree | Ledger | `switchLedger` | Own tests | Suite, plain checks, first load, browser |
+    | --- | --- | --- | --- | --- | --- | --- | --- |
+    | a | `SIMILAR-PROBLEM-AVOIDS-ANSWER-FRACTION.patch` `11dff8c75780bd90503bed1f8415ece108da3dd95375a5dbde25126acf7b1a6b` | main `60a4f37aa616` | `f94ea37b9760` | 0 | 14 of 14 | 2 of 2 | queued |
+    | b, before #959 | `SECURE-TEST-FACTORED-FORM-ACCEPTED.patch` `ddd53469213270466bf09906bbabb8481cb795f3d6fb38364f12f5f6654f0a63`; `SECURE-TEST-FACTOR-BOX-KEY.patch` `98497a891cb66ffa4551a09974d0ce58d9cb3fa555d11ba9b58c27e6b6395428` | main `60a4f37aa616` | `b2e1b95bc671` | 0 | 14 of 14 | 26 of 26 | queued |
+    | b, after #959 | the first file again; `SECURE-TEST-FACTOR-BOX-KEY.after-959.patch` `619a18daa34b6c5bdb8dc1a159d4c050ac4fd81ba1dfef1060f20a301752355f` | main with #959 | `7f2f14ba27da` | 0 | 14 of 14 | 26 of 26 | queued |
+
+  - **The owner's word.** b: Q152 and Q204. **a: I find no decision that names it** (decisions page read to Q430), so it is a question for him and not a ready row. What he would be asked: on 16 of 52,180 examples tried, the student is shown another worked example of the same kind. **No answer is showing today;** the leak check mistakes part of a longer number for the answer, and the patch steers round that. No wording changes.
+  - **Server functions, rules, indexes:** none of the three changes one. a changes one file of the student app, b only the data of one secure Test and its author scripts. So no emulator suite is owed.
+  - **The worked-example patch** goes to audit two; it has the branch, the path and the hash.
+
 - **2026-12-24 05:08 UTC: every run owed on the stacked patches is finished. No red that is mine.**
   - **On main `498674247c56`** (green on CI), tree `bc35513a37fc`: platform suite, tools, plain checks, lint, first load, 38 emulator suites. All clean.
   - **On main `53bbd182c`,** tree `edeeb7de0caf` (with `NUMBER-BOX-KEEPS-TYPED-WORDS-CI.patch`): the 8 browser jobs whose drivers open a screen my patches change. 8 pass, `numberBoxWords.mjs` among them.
