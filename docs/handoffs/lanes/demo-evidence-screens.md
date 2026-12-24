@@ -2,6 +2,22 @@
 
 Branch `claude/lane-demo-evidence-screens`, from `main` `5f52032a5c5c`. Newest first.
 
+## 24 December 2026, 10:50 UTC: row 37 alone, the whole run on `df50a21a8c9c`, no new red
+
+`MASTERY-MATRIX-SAYS-WEIGHTED`, `04a732819a55`, by itself on `main` `df50a21a8c9c` (green in CI), tree `5ec6cef6b2276184360ff0c3464b962fc15c1c3c`, rig `ea9fbd901`:
+
+| Check | Result |
+| --- | --- |
+| Full platform suite, four shards | 22,899 run, 22,897 pass, 0 fail, 2 skipped; exit 0 for each shard |
+| The 9 browser jobs whose drivers open its screen | 7 pass: ratchet, contrast and targets, contrast dark, keyboard and names, new teacher view, `browser-teacher-large-text/2`, `teacher-new-view`. 2 red: forced colours, desktop and phone, by the known self-test case only; `forcedColorsCertification.mjs` exits 0 in both. No alarm in any |
+| Ledger, own tests, build, first load | As in the 06:33 section: exit 0; 0 bytes added |
+
+**Not run on it alone:** the 61 other browser jobs CI picks, and the emulator suites. On `main` `96734c77e0d3`, green in CI too, it applies unchanged (tree `f96ae1f63c6f`), ledger 0, own tests pass; nothing more has run there on it alone.
+
+**Running now:** every held patch together on `96734c77e0d3`, tree `54f6e444b59a`. The Grade Export button follows.
+
+**Test runner:** no script here can start a test run from an empty list any more, or from a name that is not a file, or on a server test. Each case was tried and stops before anything runs. No sign was found that it had ever happened here.
+
 ## 24 December 2026, 09:46 UTC: `main` moved to `96734c77e0d3`
 
 Pull request 928, accessibility group 1; 44 files. Its own CI has not finished, so it is not known green.
