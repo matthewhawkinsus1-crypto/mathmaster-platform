@@ -17,7 +17,14 @@ That tree lacks the last two additions to row 162 (five lines of its own test, o
 
 **RUNNING on that tree:** that shard, then ten browser jobs: `teacher-new-view`, the three `math-tools-lab` jobs, `browser-accessibility-new-teacher-view`, `-ratchet`, `-keyboard-and-names`, `work-view-opener-cover` (row 162), `district-id` and `browser-readability` (row 471). No job of CI's opens the sign-in page itself, so row 473 rests on its own test and check.
 
-**The emulator suites: NOT RUN.** No patch changes server functions, rules, indexes or scripts, and no file under `tests/integration`, `tests/rules` or `functions` names a file the patches change. The lead is asked whether to run them all the same.
+**Emulator suites not run (the lead's ruling, 04:19 UTC): no function, rule, index or script changed, and no file under `tests/integration`, `tests/rules` or `functions` names a changed file.** CI on the pull request is the last word. Shown so, with `$T` the whole stack at tree `7607c5cf74ad`; both print 0:
+
+```
+git diff --name-only 60a4f37aa616 $T -- functions scripts '*.rules' '*indexes*.json' package.json | wc -l
+git diff --name-only 60a4f37aa616 $T -- src tests | xargs -n1 basename | while read -r f; do git grep -lF "$f" 60a4f37aa616 -- tests/integration tests/rules tests/firestore-rules.test.mjs functions; done | wc -l
+```
+
+**Row 473 stays held and out of any landing set** (the lead): its 47 bytes are for the owner.
 
 ## 2026-12-24, 04:05 UTC: audit three on row 162: TAKE WITH ONE CHANGE, made and CONFIRMED
 
