@@ -1883,6 +1883,31 @@ The lanes lead's ruling, 02:23 UTC: one tree with all four, one run of the full 
 
 `switchLedger.test.mjs` also passes on the five trees with a join, on `60a4f37aa616`.
 
+**The four: READY, 06:07 UTC. Every stage on tree `9fa8830cb6f4`, main `498674247c56`, is in, and none is red.** With the results above:
+
+- **Browser jobs:** 16 of 16 passed, `private-controls` with journey P9 and `teacher-new-view` among them.
+- **Emulator suites:** 38 of 38 exit 0, one at a time, finished 05:57 UTC.
+- **Server functions touched:** none.
+
+**Main moved to `df50a21a8c9c` (nine merges, 539 files; its CI was not finished when this was written).** Every patch this lane holds applies with the same sha256, and `switchLedger.test.mjs` passes on every tree below. No held patch changes a file that the merges changed. `TeacherHome.jsx`, `App.jsx` and the teacher panel list did change, and they open these screens.
+
+| Patch | Tree on `df50a21a8c9c` |
+|---|---|
+| **The four, all five files** | `f3010685b650` |
+| 469 / N78 / 377, each alone | `f428cd6b6e5d` / `d59da7d69a77` / `962dffd38687` |
+| 469 and 521 with the join | `79e27ccc2143` |
+| TEKS-COURSE-CHOSEN-SAID / TEKS-PATHWAY-KEEPS-PLACE | `0a5264d7a2d9` / `48c532932c82` |
+| TEKS joins: all three / course and place / course and words / place and words | `743f56ef3076` / `951238ed0478` / `dbab09fb04bb` / `3d60ffcfe816` |
+| DISCIPLINE-PRESS-SAID, then HELD-KEY, or then UNDO with its join | `9b61688cba63`, `f1aaea1a0984`, `0b989d7c1af8` |
+| All three Discipline patches with their join | `02a5c7b7e8ce` |
+| REWARD-SUGGESTION, after N78 | `33b75fa6649d` |
+| LIVE-ATTENDANCE / ATTENDANCE-HISTORY, each alone | `84ee894a1f1a` / `451c6efa5948` |
+| The two of row 510, held | `b6befbcb32df` |
+
+**The four on `df50a21a8c9c`, tree `f3010685b650`:** 5,896 related platform tests, 5,894 passed, 0 failed, 2 skipped. Lint and the theme-colour audit exit 0. First load against that main, by content: sign-in 0, student Home 0, teacher Home 10 bytes less. Both teacher views, `private-controls` and `teacher-new-view` are running on it; the result goes here. The whole suite was not run again on this main.
+
+**Row 226's draft** applies to this main, but #969 changed `GraphingCalculatorPanel.jsx`, which the draft also changes. The pictures sent for the owner were taken before that.
+
 # Comparison, all parts
 
 ## Against the conformance report draft
