@@ -2,6 +2,19 @@
 
 Newest first. Branch `claude/lane-recovery-turn-in-build`. Each entry names its own base.
 
+## 2026-12-24, 15:09 UTC: design only: the Recovery's Submit and an answer not saved
+
+Asked for by the lanes lead. **Nothing is built and no file is touched;** it is a claim on the lead's board, waiting for the integrator. Read from the code, not tried.
+
+1. **What Submit does (recommended).** It first saves a finished answer the student typed and did not save, the same way "Save answer" does, then goes on as today: it checks the account, warns about questions with no answer, and submits. Saving marks nothing; the server marks what is handed in, as now.
+2. **How it knows.** The question already tells an ordinary lesson about a finished, changed answer (`onResponseCheckpoint`, `QuestionEngine.jsx`), never one the student only opened. The Recovery page would listen too and keep the newest for each question, so a finished answer on a question the student moved away from is kept as well. Submit has to wait for the last keystrokes to be reported.
+3. **Words.** None new. An answer with a part empty cannot be saved, so today's warning still counts it: "1 question has no saved answer and will count as incorrect."
+4. **The other choice, if Submit should not save by itself:** the warning says "Question 3 is answered but not saved." with the buttons "Save and submit" and "Keep working". New words, so the owner's yes.
+5. **Files:** `src/components/student/SectionRecoveryRunner.jsx` only, with a test, a note and its ledger row. No marking code, no server function, nothing in `QuestionEngine.jsx`. It stands beside cut 1, which changes the same file.
+
+- **What the owner would be asked for choice 1:** may Submit hand in a finished answer that the student did not press "Save answer" on?
+- **What it leaves:** when time ends (cut 1), only saved answers are turned in, so a finished answer never saved is still lost there. Saving finished answers as the student works would cover both, and is a larger change.
+
 ## 2026-12-24, 15:08 UTC: cut 1 and O79 are cut once on the firm base
 
 **Firm base:** commit `0ebb7031917ed283e6f5aa3ebf93d7661b2333ce` (tree `62ee00308b54`): main `0949942742b6` with polish set A on top. It is not main, and no CI run on it is known green.
