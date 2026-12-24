@@ -57,5 +57,7 @@ now nothing uploaded them, so they were lost with the runner.
   run, no `if:`, one folder left out, every folder kept, no pictures made an
   error, a journey with `|| true`, `continue-on-error` on a journey, the artifact
   renamed, the step moved before the last journey.
+- A limit (audit four): a job stopped by its 20-minute limit is cancelled, not
+  failed, so `failure()` is false and no picture is kept for that case.
 - Not checked: the step itself on a runner. It runs only on a failed job, so its
   first real run will be the next failure of this job.
