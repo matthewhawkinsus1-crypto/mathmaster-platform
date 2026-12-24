@@ -41,6 +41,19 @@ January restack to settle, with the lanes lead's word. Everything else is raised
 | New teacher view, Goals page. Needs goals on | The button says "Back to TEKS & Mastery"; the tab says "Mastery" | no | teacher | this lane's, E3 (`GoalEvidencePage.jsx:211`) | harness school |
 | My goal panel, first card. Needs goals on | "Set a goal" and "Not now" look the same, so the main action does not stand out; its buttons also use the browser's font | no | student, visitor | this lane's, E2 (`MyGoalPanel.jsx:196`) | harness school |
 
+## 2026-12-24 11:18 UTC: every patch tried on the new main `45f9341d7e24` (tree `91a552ff0ea1`, not green yet when tried)
+
+| Row | sha256 | Applies unchanged | Tree on `45f9341d7e24` | Ledger, ledger test and own tests |
+|---|---|---|---|---|
+| 437 | `55ed974b8c05` | yes | `d15f02c0cd735e9761e6e2f047e9975e6c68a126` | exit 0; 18 of 18 |
+| 417, on 437 | `cc3e8a2cb0be` | yes | `a3492c1016aaadcd37a8d650c06cf5ee1678f044` | exit 0; 21 of 21 |
+| 26 | `ed6e7f6f8482` | yes | `a864101c6d94cdfe508d4047df41c405d4083974` | exit 0; 31 of 31 |
+| "0 of 4" follow-up, alone | `679743dd0540` | yes | `1c0c503a03a3c279681c432dd0125866c56146a9` | exit 0; 20 of 20 |
+| 437 + 417 + follow-up | the same three | yes | `01689c84eb1a8b8e67bd4972754b2a8688797629` | exit 0; 27 of 27 |
+
+- None of these four touches a file #954 changed. The frozen evidence patch E3 does: `src/TexasStandardsDashboard.jsx` and its ledger record. It already needed a new cut in January.
+- Main `96734c77e0d3`, the one before, went green (CI run 51557320966, as read by the lanes lead).
+
 ## 2026-12-24 10:13 UTC: this lane's scripts closed against an empty list of tests
 
 - Three of this lane's own scripts could have run every test file in the tree if a computed list came back empty: two "tests near the change" runs and the emulator helper. The saved logs of the two plain ones show only their short lists ran (448, 449 and the 99-file list).
