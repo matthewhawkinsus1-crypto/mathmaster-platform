@@ -1,6 +1,6 @@
 # Lessons due before a student joined: design
 
-Teacher view lane, 24 December 2026. **The owner said yes to all three questions below (Q444, Q445, Q446). Audit eleven read the design and its points are in. Step 1 is built: `step-1-server-saves-joining-date.patch`. Step 2 is not.** Read from tree `04ea7fc6b030` and `claude/district-platform-phase2` at `15a4c3094`.
+Teacher view lane, 24 December 2026. **The owner said yes to all three questions below (Q444, Q445, Q446). Audit eleven read the design and its points are in. Step 1 is built: `step-1-server-saves-joining-date.patch`. Step 2 is not; its design is in [STEP-2.md](STEP-2.md).** Read from tree `04ea7fc6b030` and `claude/district-platform-phase2` at `15a4c3094`.
 
 ## The problem
 
