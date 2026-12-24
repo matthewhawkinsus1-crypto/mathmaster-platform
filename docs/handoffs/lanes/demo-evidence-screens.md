@@ -2,6 +2,22 @@
 
 Branch `claude/lane-demo-evidence-screens`, from `main` `5f52032a5c5c`. Newest first.
 
+## 24 December 2026, 12:50 UTC: five cures seen on a screen
+
+Owed since the both-views check. **Each was seen today and with its patch, in the classic and the new view, 1366 and 390 wide; the words are the same in all four.** Made-up school's files on `main` `df50a21a8c9c`, sealed, block proved first, no other machine asked for, no page errors. Not in CI's fonts.
+
+| Patch | Today | With the patch | How the data was made |
+| --- | --- | --- | --- |
+| `TEKS-COUNTS-SUBMITTED-WORK` | A student one right step in: 33% on A.5A. Item Analysis: 2 responses, 50%, 0.5 attempts ([picture](demo-evidence-screens/51-started-today.jpg)) | A dash. Item Analysis: 1 response, 100%, 1 attempt ([picture](demo-evidence-screens/52-started-after.jpg)). Once submitted: 100% and 2 responses, the same as today | One record, made by the product's own `recordQuestionStep` and `recordQuestionAttempt`, put into the stand-in store |
+| `CCMR-COUNTS-LESSON-EXAM-QUESTIONS` | "30 students have met no exam-style question"; a dash for everyone | "1 student has answered no exam-style question in a lesson"; the others read 100% over 2 questions, "Too little exam-style evidence" | Two questions of a finished lesson marked as ACT and SAT style by hand. The answers are the school's own |
+| `CASE-REVIEW-NOT-OPEN-YET` | "Assigned · not open yet · still open" | "Assigned · not open yet" | The school's own |
+| `HONORS-MIX-READS-SECTIONS` | Only the planning target | "Recent sequence: 96% core · 4% prerequisite · 0% CCMR" above it | Period 3 set to Honors on the screen, not saved |
+| `QUESTION-BENCH-READS-SECTIONS` | "No classroom assignment exists yet" | 13 assignments to choose from; a question opens in the bench | The school's own |
+
+**Still owed on a screen:** `QUESTION-BENCH-SUBMIT-COUNTS`. This script did not manage to answer the question in the bench, so Submit was never pressed. Its platform tests hold it.
+
+**Row 37's new cut on `45f9341d7e24`:** its full suite is done: 23,004 run, 23,002 pass, 0 fail, 2 skipped. Its 9 browser jobs started at 12:49 UTC. This walk's last browser closed about a minute after that, so a red in the first two would be run again alone.
+
 ## 24 December 2026, 11:21 UTC: `main` moved to `45f9341d7e24`; three cut again, records only
 
 Pull request 954, 218 files. Its own CI has not finished, so it is not known green.
@@ -11,7 +27,7 @@ Pull request 954, 218 files. Its own CI has not finished, so it is not known gre
 | Patch | Was | Now, on `45f9341d7e24` | Tree after | Own tests, with the ledger's | Audit |
 | --- | --- | --- | --- | --- | --- |
 | `MASTERY-MATRIX-SAYS-WEIGHTED` (row 37, the owner's yes) | `04a732819a55` | `f29288115706392c7d649c8d7ac70607ed25f3beec5f742e75a1d717cac42a73` | `06a76bd0309b2770831d4d9c2784bf4bfca7fa37` | 16 of 16 | Three, 11:34 UTC: **CONFIRMED**, and no clash with 954's sentence |
-| `TEKS-COUNTS-SUBMITTED-WORK` | `5516218384f9` | `9a8b7253a7fbac0a3772ede3bdf7aac9a9bd8b8f4b6e6d4f51fd0eca53c75748` | `cf5b4880c7489575f4e02c11248cca3120baf159` | 24 of 24 | One |
+| `TEKS-COUNTS-SUBMITTED-WORK` | `5516218384f9` | `9a8b7253a7fbac0a3772ede3bdf7aac9a9bd8b8f4b6e6d4f51fd0eca53c75748` | `cf5b4880c7489575f4e02c11248cca3120baf159` | 24 of 24 | One, 12:41 UTC: **CONFIRMED** |
 | `CCMR-COUNTS-LESSON-EXAM-QUESTIONS` | `a101f1a5db14` | `8ad88ecd6b0a7b61e0c5abe2c1695ead61dc28ae67cb0f7ee70318843142973a` | `89d03c1c9ca9273c8c74e8602e015a7f0047a2da` | 36 of 36 | Two, 11:28 UTC: **CONFIRMED** |
 
 **Thirteen apply with the same sha256.** For each: ledger exit 0, the ledger's own test green, own tests as below.
@@ -34,7 +50,7 @@ Pull request 954, 218 files. Its own CI has not finished, so it is not known gre
 
 - **Files both change:** `src/TexasStandardsDashboard.jsx`, in other lines, by those three. No other patch here shares a file with 954.
 - **The question on unanswered questions is WITHDRAWN.** `main` now says it on TEKS & Mastery: "Only questions a student answered count here. A grade also counts a question left blank as 0." The class grid says the other half. That cures the polish row on mastery against the Gradebook. Row 37's sentence, about weights, does not repeat it or contradict it.
-- **Runs.** Row 37's new cut goes first, on this `main`: its full suite and its 9 browser jobs. **It is not ready until they finish.** Then the Grade Export button on this `main`. The joint tree had started, so it stays on `96734c77e0d3`: plain checks exit 0; full suite 22,954 run, 22,952 pass, 0 fail, 2 skipped (11:29 UTC); its emulator suites run now, and its browser set comes last.
+- **Runs.** Row 37's new cut goes first, on this `main`: its full suite and its 9 browser jobs. **It is not ready until they finish.** Then the Grade Export button on this `main`. The joint tree had started, so it stays on `96734c77e0d3`: plain checks exit 0; full suite 22,954 run, 22,952 pass, 0 fail, 2 skipped (11:29 UTC); its emulator suites 38 of 38 exit 0, 1,780 tests; its browser set comes last.
 
 ## 24 December 2026, 10:50 UTC: row 37 alone, the whole run on `df50a21a8c9c`, no new red
 
