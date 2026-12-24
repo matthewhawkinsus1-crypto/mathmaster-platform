@@ -1,0 +1,118 @@
+diff --git a/docs/plans/switch-ledger/notes/mastery-record-words.md b/docs/plans/switch-ledger/notes/mastery-record-words.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..bef14722e0466ef5f52dc188c3976730c0309abc
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/mastery-record-words.md
+@@ -0,0 +1,11 @@
++# The Mastery box names the work its second number counts (lane: new courses; row 609)
++
++Box **a**, a visible change with no switch. The owner's yes is Q502.
++
++**What was wrong:** a box in the Student Matrix could read "Insufficient Evidence" and, under it, "Record 100% · Secure". Two verdicts on one standard, and nothing said they count different work.
++
++**What changes:** the second line reads "With My Path and tests: 100% · Secure".
++
++**What does not:** both numbers and how they are worked out, the note above the matrix, the line's tooltip, the student's card and every export.
++
++Held by `tests/platform/serverMasteryRecord.test.mjs` and `tests/browser/teksMathMasterRecord.mjs`.
+diff --git a/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json b/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
+index cf1a0c324cb72086bd29d4bf72243e09a804228b..57a3dcf96501f1f9bace1efa46cc8cc2a2aaf744 100644
+--- a/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
++++ b/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
+@@ -12,6 +12,7 @@
+ {"key":"66845018766a8833","at":"+156,2","box":"a","what":"TEKS & Mastery opens on the course of the class it shows, for the owner's yes (notes/teks-opens-on-class-course.md)"},
+ {"key":"6718472ff69b01c6","at":"+178,2","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
+ {"key":"6a4dedb7e0a38418","at":"+158,0","box":"a","what":"TEKS & Mastery opens on the course of the class it shows, for the owner's yes (notes/teks-opens-on-class-course.md)"},
++{"key":"6bfdbb17428e63f0","at":"+21","box":"a","what":"The Mastery box says With My Path and tests in place of Record (row 609); the owner's yes is Q502; notes/mastery-record-words.md"},
+ {"key":"6f59c4a6d28dba36","at":"+348,4","box":"a","what":"TEKS & Mastery wears the product's own buttons, for the owner's yes (notes/teks-screen-buttons.md)"},
+ {"key":"6f861e41e5f79bdc","at":"+1","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
+ {"key":"7769dcea33095a71","at":"+344,3","box":"a","what":"The class grid and TEKS & Mastery say what a blank question does (polish walk row N69); waits for the owner's yes; notes/blank-questions-said.md"},
+@@ -19,6 +20,7 @@
+ {"key":"995cc06426bd4cf1","at":"+19","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
+ {"key":"99a0207f7c1f56f6","at":"+234","box":"a","what":"TEKS & Mastery opens on the course of the class it shows, for the owner's yes (notes/teks-opens-on-class-course.md)"},
+ {"key":"a73d8188e83127e7","at":"+337","box":"c","what":"An attribute only the new view's styles read; nothing is drawn differently in Classic"},
++{"key":"c019688245dd8127","at":"+446","box":"a","what":"The Mastery box says With My Path and tests in place of Record (row 609); the owner's yes is Q502; notes/mastery-record-words.md"},
+ {"key":"c50c88b95e91020e","at":"+508","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
+ {"key":"c68f9a30ff8a65ac","at":"+137","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
+ {"key":"c7cfdabd511960d3","at":"+184,2","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
+diff --git a/docs/plans/switch-ledger/src/platform/mastery/serverMasteryRecord.js.json b/docs/plans/switch-ledger/src/platform/mastery/serverMasteryRecord.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..04475d7c077a43cd4ddf8bac61ed92d766a2d5d2
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/mastery/serverMasteryRecord.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"8a03f5d09eed3540","at":"+19,2","box":"a","what":"The Mastery box says With My Path and tests in place of Record (row 609); the owner's yes is Q502; notes/mastery-record-words.md"}
++]
+diff --git a/src/TexasStandardsDashboard.jsx b/src/TexasStandardsDashboard.jsx
+index f47e91e1f99e686a5de74d9600d4dcc6448fa8ee..f47d0ac5e95e1d86ae80f5f9bb38808f09fd6924 100644
+--- a/src/TexasStandardsDashboard.jsx
++++ b/src/TexasStandardsDashboard.jsx
+@@ -19,7 +19,7 @@ import { legacyPerformanceTone, toneChip } from './platform/profile/performanceT
+ import { itemsForClass } from './platform/mastery/itemsForClass.js';
+ import { compareStudentsByName, formatStudentName, studentIdLabel } from './platform/studentName.js';
+ import {
+-  SERVER_RECORD_EXPORT_HEADERS, SERVER_RECORD_LABEL, SERVER_RECORD_NAME, SERVER_RECORD_NOTE, SERVER_RECORD_SOURCES,
++  SERVER_RECORD_CELL_NAME, SERVER_RECORD_EXPORT_HEADERS, SERVER_RECORD_LABEL, SERVER_RECORD_NAME, SERVER_RECORD_NOTE, SERVER_RECORD_SOURCES,
+   serverRecordCellText, serverRecordCodes, serverRecordExportCells, serverRecordFor, serverRecordsByStudentId,
+ } from './platform/mastery/serverMasteryRecord.js';
+ import { fetchTeacherServerMastery } from './platform/mastery/teacherServerMasteryReads.js';
+@@ -458,7 +458,7 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments
+                           {/* The server's record (F4), its own line, never combined with the assignment number above. */}
+                           {serverRecordFor(serverRecords, student.id, code) && (
+                             <div data-mathmaster-record title={`${SERVER_RECORD_LABEL}: ${serverRecordCellText(serverRecordFor(serverRecords, student.id, code))}, ${serverRecordFor(serverRecords, student.id, code).items} items`} style={{ marginTop: 4, paddingTop: 3, borderTop: '1px dashed var(--mm-border-soft)', color: 'var(--mm-primary-text)', fontSize: 'calc(10 * var(--mm-px))', fontWeight: 700 }}>
+-                              Record {serverRecordCellText(serverRecordFor(serverRecords, student.id, code))}
++                              {SERVER_RECORD_CELL_NAME}: {serverRecordCellText(serverRecordFor(serverRecords, student.id, code))}
+                             </div>
+                           )}
+                         </td>
+diff --git a/src/platform/mastery/serverMasteryRecord.js b/src/platform/mastery/serverMasteryRecord.js
+index faa524773148466d409e507a461bddd57eac8f76..96b7313e4a585177db911215abd6055efcaf59be 100644
+--- a/src/platform/mastery/serverMasteryRecord.js
++++ b/src/platform/mastery/serverMasteryRecord.js
+@@ -16,6 +16,8 @@
+ // The short name, for a cell and a marker; the label, exactly what it is, for headings, notes and every export header
+ // (the lead, 2026-12-11: "the server's combined record (My Path, released tests, graded assignment evidence)").
+ export const SERVER_RECORD_NAME = 'MathMaster record';
++// The matrix box says which work the second number counts, so its two numbers do not read as two verdicts on one thing.
++export const SERVER_RECORD_CELL_NAME = 'With My Path and tests';
+ export const SERVER_RECORD_SOURCES = 'My Path, released tests, graded assignment evidence';
+ export const SERVER_RECORD_LABEL = `${SERVER_RECORD_NAME} (${SERVER_RECORD_SOURCES})`;
+ export const SERVER_RECORD_NOTE = `${SERVER_RECORD_LABEL}: the server's combined record. It can differ from the assignment column because it counts more kinds of work, and it is never combined with it.`;
+diff --git a/tests/browser/teksMathMasterRecord.mjs b/tests/browser/teksMathMasterRecord.mjs
+index 89256920aa4b0f96e3fc398a63f5d75d7193849c..b2e9794fa825fee3d81bf05a2c6fb5d7778e24ea 100644
+--- a/tests/browser/teksMathMasterRecord.mjs
++++ b/tests/browser/teksMathMasterRecord.mjs
+@@ -31,6 +31,9 @@ try {
+       check(await page.locator('[data-mathmaster-record-note]').isVisible(), `${label}: the note`);
+       check((await page.locator('[data-record-only]').allTextContents()).some((text) => /No assignment evidence · MathMaster record on 1 standard/.test(text)), `${label}: the record-only student`);
+       check(await page.locator('[data-mathmaster-record]').count() >= 3, `${label}: record lines`);
++      check((await page.locator('[data-mathmaster-record]').allTextContents()).every((text) => /^With My Path and tests: \d+% · \S/.test(text)), `${label}: each record line names its work`);
++      const spill = await page.locator('[data-mathmaster-record]').evaluateAll((lines) => lines.filter((line) => line.scrollWidth > line.clientWidth + 1).length);
++      check(spill === 0, `${label}: the words stay inside their box`);
+     }
+     const sideways = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
+     check(!sideways, `${label}: the page scrolls sideways`);
+diff --git a/tests/platform/serverMasteryRecord.test.mjs b/tests/platform/serverMasteryRecord.test.mjs
+index d8926a1e693110d421a7fc85923947168c942c19..086709fd4c5d5d8b069b20d531a86e54a71ff2d6 100644
+--- a/tests/platform/serverMasteryRecord.test.mjs
++++ b/tests/platform/serverMasteryRecord.test.mjs
+@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
+ import { readFileSync } from 'node:fs';
+ 
+ import {
+-  SERVER_RECORD_EXPORT_HEADERS, SERVER_RECORD_LABEL, SERVER_RECORD_NOTE, SERVER_RECORD_SOURCES, serverRecordCellText, serverRecordCodes,
++  SERVER_RECORD_CELL_NAME, SERVER_RECORD_EXPORT_HEADERS, SERVER_RECORD_LABEL, SERVER_RECORD_NOTE, SERVER_RECORD_SOURCES, serverRecordCellText, serverRecordCodes,
+   serverRecordExportCells, serverRecordFor, serverRecordsByStudentId,
+ } from '../../src/platform/mastery/serverMasteryRecord.js';
+ import { executableSource } from './helpers/sourceContract.mjs';
+@@ -46,6 +46,9 @@ test('the dashboard loads the record itself, with the rules\' own query, and sho
+   assert.match(dashboard, /loadServerMastery = fetchTeacherServerMastery/);
+   // Its own line in each cell, under the assignment number; the record-only student named; its own card section.
+   assert.match(dashboard, /data-mathmaster-record title=/);
++  // The line names the work it counts (row 609): "Record 100% · Secure" under "Insufficient Evidence" read as a second verdict.
++  assert.match(dashboard, /\{SERVER_RECORD_CELL_NAME\}: \{serverRecordCellText\(serverRecordFor\(serverRecords, student\.id, code\)\)\}/);
++  assert.equal(SERVER_RECORD_CELL_NAME, 'With My Path and tests');
+   assert.match(dashboard, /No assignment evidence · \{SERVER_RECORD_NAME\} on \{recordCount\}/);
+   assert.match(dashboard, /data-mathmaster-record-card/);
+   // The three exports carry it, each as its own columns or section.

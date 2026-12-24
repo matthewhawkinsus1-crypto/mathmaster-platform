@@ -21,3 +21,18 @@ In the Student Matrix the second line of a box now reads "With My Path and tests
 | First load | no code added: the same bytes as written. As downloaded, +12 sign-in, +15 student Home, +11 teacher Home, from changed file names only |
 
 **Built before its claim was answered.** The lead's rule is a claim first. This went ahead without one.
+
+## With rows 663/664 and row 665 (one pull request, the lead's word)
+
+**Order: rows 663/664, then row 665, then this one.** Built on the firm base with the student view lane's ten patches in their order; after its last, rows 663/664, the tree is `1ce4eaa2e80f`, as its page says.
+
+| In `slice-patches/row-609-last/` (`git apply --index`) | What was joined | Tree after |
+|---|---|---|
+| `1-ROW-665-ON-663-664.patch` | by hand, one line: the student's card keeps row 665's sticky place and rows 663/664's 280 pixels | `4e39030d9e504a6278591837bbb87e38029af9db` |
+| `2-ROW-609-LAST.patch` | ledger rows only, both sides kept | `ef548fbb2b739140afd7fcb779a2d23b60077cf2` |
+
+On the last tree: 237 of 237 nearby tests, lint 0, and all three browser checks of this screen pass (this one, `matrixStudentPanel.mjs`, `standardsPageJourneys.mjs`).
+
+**Rows 663/664 made the columns narrower; these longer words do not make the table wider.** Its least width is the same with and without them (577 pixels in the classic view, 581 in the new). They make a row taller: at 1366 wide the line takes up to 82 pixels in place of 56 in the classic view, and 31 in the new.
+
+**Owed at the join:** the ledger has no box for the hand-joined card line. It is two approved changes on one line (Q498 and Q500), so box a. The other open rows on that tree are places where this chain changes lines main has already moved; they are not this patch's.
