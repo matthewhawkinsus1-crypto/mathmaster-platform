@@ -2,6 +2,50 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## 24 December 2026, 01:33 UTC: row 147, a Test's checks, line by line: NOT YET, nine of the ten lines say more than their check tests
+
+**Covers:** `TEST-CHECKS-WORDS.patch` `158bf53753b9` on `claude/lane-polish-fixes-teacher-data`, on main `498674247c56`; my tree `d92624504447`. It applies, and its own four test files pass (64 tests). Those tests hold that the words are where the screen draws them. None can hold that a sentence is true of its check.
+
+**This replaces my earlier "TAKE once the owner says yes" for this patch.** I had looked for sentences that went further than the old ones, not for sentences that went further than the code. The owner asks the second question, and it is the right one.
+
+**How I read it.** The code from `functions/shared/testCyclePreflight.mjs:435` and everything it calls. Then I ran the patched check on fourteen made-up plans and wrote down which lines it ticked.
+
+| # | New sentence | What the check tests | Verdict | Truest sentence the check supports |
+| --- | --- | --- | --- | --- |
+| 1 | There are enough equal questions for the Test | Each part of the plan names at least as many approved question kinds as it asks questions. Nothing compares the kinds with each other or with the part's standard and level | **Says more** ("equal") | **Each part of the Test has enough kinds of question** |
+| 2 | The Test is set up | A plan with at least one part was found | **Says more**: ticked while line 1 is crossed because no question can be drawn | **The Test's plan was found** |
+| 3 | The Review is set up | One section of the lesson has the role Review. A Review with no questions is ticked | **Says more** | **This lesson has a Review section** |
+| 4 | Corrections are set up | **Nothing. Always ticked**, also for a Test given outside MathMaster, which has no Corrections | **Says more** | None. **Take the line out** |
+| 5 | The Retest is set up | **Nothing. Always ticked** | **Says more** | None. **Take the line out**; line 6 is the Retest's real check |
+| 6 | There are enough equal questions for a Retest | Each part has one kind to spare, or one kind that makes new versions. One is enough, however many questions the part asks | **Says more** ("enough", "equal") | **Each part has a spare kind of question, or one that makes new versions** |
+| 7 | Every question can be graded without showing its answer | The server can grade every kind the plan names; four versions are tried of a kind that makes its own. Showing is not tested | **Says more** ("without showing its answer") | **MathMaster can grade every kind of question in the Test's plan** |
+| 8 | Students cannot see Test questions before the Test | No section of this lesson has the role Test, Retest or Quiz | **Says more** | **No section of this lesson is marked Test, Retest or Quiz** |
+| 9 | No Test answers are sent to a student's device | No field in the Test's plan has one of a list of answer names. Only the plan is read, and only the names | **Says more** | **No answer field was found in the Test's plan** |
+| 10 | All 12 questions can be shown with the tools they need / Every question can be shown with the tool it needs | Every kind's tool is on MathMaster's approved list for the Test, the Retest and Corrections, and is the tool the plan asks for | **True**, for a Test that has a plan | Keep |
+
+**Lines 1 to 9 say more than they test, two of them because they test nothing. Line 10 is true.**
+
+**With no plan at all,** lines 1, 6, 7, 8, 9 and 10 are all ticked, line 10 as "All 0 questions". Main does the same. The heading is right then ("Not ready to assign yet"), and line 2 is crossed.
+
+**The two headings are true.** "Ready to assign" is shown only when the list of errors is empty, and the server refuses to open a Test on the same list. A Test on hold is on that list.
+
+**The lane's own proposals, against the same code:**
+
+| Lane's proposal | Verdict |
+| --- | --- |
+| Corrections / The Retest follow MathMaster's rules, with nothing to set up | **No.** An outside Test has no Corrections, and a teacher can change the retest policy on this very screen |
+| MathMaster can grade every question | Nearly. The check tries kinds, not every question: use mine |
+| No part of this lesson is marked as a Test | True, but the line is also crossed for a Quiz or a Retest, and would then not say why: use mine |
+| The Test's plan has no answers in it | **Still says more.** The check reads names of fields, not what is in them: use mine |
+
+The lane found five of these itself, and it called lines 1, 2, 3 and 6 true. I do not agree on those four.
+
+**Two more things for the next cut.** The same ten lines are drawn on a second screen, the lesson's own check before publishing (`LessonPreflightModal.jsx:2575`), which the note does not name and whose heading keeps the old words. And `TestCycleControls.jsx:829` still says "until this Test passes the secure preflight above", a name this patch takes off the screen.
+
+**Lines 4 and 5:** taking them out is two lines of code. No test and no other code on main reads either of them.
+
+**Not run:** the full suite, any emulator, a browser.
+
 ## Main `498674247c56` (#964, #925, #926): what still applies, and two re-cuts (24 December 2026, 01:14 UTC)
 
 **Covers:** every set I have taken, from scratch on main `498674247c56` (hash from git), whole-stack ledger against main. 28 apply unchanged. The rest clash, and I joined each in scratch to see how.
