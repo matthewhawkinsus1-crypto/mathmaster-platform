@@ -282,7 +282,7 @@ True, but incomplete. Our own privacy draft says that a child's grades go "to th
 
 ### 13.1 Former teachers
 
-**The facts.** Some records keep a list of teachers' emails, and that list includes former teachers. This is already public in `docs/commercial/data-map.md`.
+**The facts.** A former teacher keeps access to some of a student's records.
 
 **The rule.** A school
 
@@ -294,7 +294,7 @@ True, but incomplete. Our own privacy draft says that a child's grades go "to th
 
 **His answer:** "No former teacher access to student records." It is a rule to build.
 
-*For the builder, checked in the code and in a local test on 23 December:* this is wider than one database rule. It needs a change in the rules, in the server, and in records already stored, and the last is a production write with its own yes. The full list was sent to the integrator and is not on this public page. **One thing to settle first:** when a class is archived, its teacher still counts as the current teacher, so the build needs a date when "current" ends.
+*For the builder, checked in the code and in a local test on 23 December:* the details were sent to the integrator and are not on this public page.
 
 ### 13.2 "We do not sell student information"
 

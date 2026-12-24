@@ -20,7 +20,7 @@
 
 **Who can see records**
 - A student opens only their own record. [CODE]
-- The student list and gradebook show a teacher the students they teach now. **A former teacher keeps access to some records.** We plan to stop that. [CODE]
+- The student list and gradebook show a teacher the students they teach now. **A former teacher keeps access to some of a student's records.** [CODE]
 - One administrator account can open every student's records. Opening a record is not logged. [CODE]
 - In some class activities, classmates may see a name with points or a score. [CODE]
 

@@ -4,12 +4,12 @@
 
 ## Short answer
 
-- **Most of what we say holds up.** This page lists only the 68 sentences that do not, or not fully. 18 of them need the owner. The rest are plain corrections. A few points that need technical detail went to the lead instead.
+- **Most of what we say holds up.** This page lists only the 68 sentences that do not, or not fully. 17 of them need the owner. The rest are plain corrections. A few points that need technical detail went to the lead instead.
 - **Nothing here has been changed.** No statement below has been edited, and none of the drafts is published.
 - **Fix these five first.** A family or a privacy officer would notice them:
   1. "Other students cannot see your child's grades or work." Classmates can see Class Points announcements.
   2. "Nothing else stores them." Copies can be on devices and in district systems.
-  3. A teacher sees "only" their own students. **A former teacher keeps access to some records.**
+  3. A teacher sees "only" their own students. **A former teacher keeps access to some of a student's records.**
   4. The outside services page leaves out lesson import, which sends text to OpenAI when it is on.
   5. "The school district's MathMaster administrator." There is one administrator account for the whole platform.
 - **What we can say today** is on one page: [What we can truthfully say](../signing-pack/what-we-can-truthfully-say.md).
@@ -31,7 +31,7 @@ These three pages are built and switched off (branch `claude/lane-public-pages`)
 | P-09 | "No home address, no photos of the student, no location, no payment details." | **Unprovable.** The product has no box for these, but a person can type an address into a note. | "MathMaster does not ask for a home address, a photo of the student, a location or payment details." | [CODE] | No |
 | P-15 | "Sale of student information:" | **Blank.** The owner gave the answer on 23 December. The code cannot show it. It is the company's promise. | "MathMaster does not sell student information." | [RECORD] | Yes: confirm the final words |
 | P-18 | "The school district's MathMaster administrator." | **False.** There is one administrator account for the whole platform, not one for each district (`functions/shared/rolePolicy.mjs`). | "The MathMaster administrator account, which runs the platform and can open every student's records." | [CODE] | Yes |
-| P-20 | "are shared with the student's teacher or teachers of record." | **Too narrow.** A former teacher keeps access to some records. | Best: stop that access, then publish. Until then add: "A former teacher keeps access to some records." | [CODE] | Yes: publish now with the sentence, or wait for the fix |
+| P-20 | "are shared with the student's teacher or teachers of record." | **Keep as it is.** A former teacher keeps access to some of a student's records. | Keep these words. Do not write "only", and do not use the stronger sentence, until the owner's rule of 23 December ("No former teacher access to student records") is live. | [CODE] and [RECORD] | No |
 | P-21 | "Class lists, assignments and answer keys are shared" | **Unclear.** "Class lists" can be read as lists of students. What is shared is the list of classes: name, period, course and teacher email. | "The list of classes (not the students in them), assignments and answer keys are shared among the platform's teachers." | [CODE] | No |
 | P-22 | "Other students cannot see a student's grades or work, except in the two classroom activities described next." | **False.** There is a third case. When a teacher announces Class Points, classmates see a first name with a last initial, the points and the reason (`firestore.rules:2565`). | "Other students cannot open a student's grades or work. Classmates may see some of it in three classroom activities described next." Then add: "When a teacher announces Class Points, classmates see the student's first name and last initial, the points and the reason." | [CODE] | Yes: the owner is choosing this sentence |
 | P-28 | "Messages to families go through the district's messaging system or the teacher's school email." | **Too narrow.** Failing-grade notices go through the gradebook's own email. | "... the district's messaging system, the gradebook's own email, or the teacher's school email." | [CODE] | No |
@@ -48,7 +48,7 @@ The Spanish page says the same things, so it needs the same changes, checked by 
 
 | Where | The sentence today | What is wrong | Use instead | Mark | Owner? |
 | --- | --- | --- | --- | --- | --- |
-| Who can see it? | "Your child, your child's math teacher or teachers, and the MathMaster administrator account, which runs the platform." | **Too narrow.** A family reads this as the whole list. A former teacher keeps access to some records, and classmates can see some things in class activities. | Keep the sentence. Add: "A former teacher keeps access to some records. In some class activities, classmates may see a name with points or a score." | [CODE] | Yes |
+| Who can see it? | "Your child, your child's math teacher or teachers, and the MathMaster administrator account, which runs the platform." | **Too narrow.** A family reads this as the whole list, but classmates can see some things in class activities. | Keep the sentence. Add: "In some class activities, classmates may see a name with points or a score." | [CODE] | Yes |
 | What is kept? | "and notes of contacts and messages with your family." | **Too narrow.** It leaves out questions the child types to the teacher, points and rewards, and the school Google email. | Add: "questions your child types to the teacher, points and rewards, and the school Google email if one is used." | [CODE] data map | No |
 | Are there ads? | "MathMaster does not sell student information." | **Code cannot show it.** It is the owner's promise, given on 23 December. | Keep. | [RECORD] | Already answered |
 
@@ -70,7 +70,7 @@ File: `docs/commercial/privacy-at-a-glance-draft.md` on `main`. The number is th
 | --- | --- | --- | --- | --- | --- |
 | 38 | "Other students cannot see your child's grades or work." | **False.** Same as P-22. | Use the P-22 wording. | [CODE] | Yes |
 | 42 | "and only when the teacher sends it:" | **Too wide.** Classroom scores and conduct reports can be sent on a timer after the teacher sets them up. | "Only to systems your school district already uses, after a teacher or the district sets it up:" | [CODE] | No |
-| 62 | "You cannot see other teachers' students." | **Too wide.** A former teacher keeps access to some records. | "The class pages show the students you teach now. A former teacher keeps access to some records." | [CODE] | Yes |
+| 62 | "You cannot see other teachers' students." | **Too wide.** A former teacher keeps access to some of a student's records. | "The class pages show the students you teach now. A former teacher keeps access to some of a student's records." | [CODE] | Yes |
 | 68 | "or Google's Gemini for Honors repairs" | **Out of date.** That tool is off on `main`. | Take out the words about Gemini. | [CODE] | No |
 
 ## Outside services page
@@ -123,7 +123,7 @@ File: `docs/security/security-overview.md` on `main`. The number is the line.
 | Where | The sentence today | What is wrong | Use instead | Mark | Owner? |
 | --- | --- | --- | --- | --- | --- |
 | 13 | "Nobody reads or writes anything without signing in." | **Too wide.** Two things need no sign-in: the page that says which version is running, and a lesson-notes PDF for anyone holding its link. | "Student records cannot be read or changed from a browser without signing in." | [CODE] | No |
-| 14 | "A teacher sees only the students in classes they teach. A student sees only their own record." | **Too wide.** A former teacher keeps access to some records. Classmates can see a Class Points announcement. | "The student list and gradebook show a teacher the students they teach now. A former teacher keeps access to some records. A student opens only their own record." | [CODE] | Yes |
+| 14 | "A teacher sees only the students in classes they teach. A student sees only their own record." | **Too wide.** A former teacher keeps access to some of a student's records. Classmates can see a Class Points announcement. | "The student list and gradebook show a teacher the students they teach now. A former teacher keeps access to some of a student's records. A student opens only their own record." | [CODE] | Yes |
 | 18 | "only a commit that passed those checks on the main branch can be released" | **Too wide.** A person can override the check, and the override is printed. | "The release tool refuses a commit that has not passed, unless a person overrides it. The override is printed." Drop the number of tests, which keeps changing. | [CODE] | No |
 | 23 | "now runs 187 functions" | **Out of date.** The test now says 202. | Take the number out. | [CODE] | No |
 | 27 | "is not recorded anywhere in the repository" | **Out of date.** It was recorded on 12 December: recovery to any point in the last 7 days is on, daily backups are off. | "The database can be restored to any point in the last 7 days, as recorded on 12 December. Daily backups were off that day. No restore has been practised." | [RECORD] Today's setting: [NOT VERIFIED] | Yes: check the console |
