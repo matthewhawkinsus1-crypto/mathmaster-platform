@@ -2,6 +2,18 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## 24 December 2026, 14:57 UTC: the rig in another browser, --engine, second cut: TAKE
+
+**Covers:** `claude/lane-safari-firefox-walk`, `rig-engine-NOT-IN-USE.patch`, sha256 `74de6fd09c14` (was `a631fbacf72f`), on the rig as published at `4d671f00d`. My tree: `c98819fdc92e`; the lane gave none.
+
+**Both my changes are in,** and I read the whole difference: two lines of `ci.mjs`, some words in one log line, two sentences of the README. The mount, the proof of the block and the stand-in are as I read them.
+
+**Tried by me,** on main `0949942742b6`: with `STANDIN=1`, refused, exit 2, nothing run. Plain and with `CDP_STANDIN=1`: a folder each. With no browser in the folder: 97, no step run. A Chromium run's folder keeps its name.
+
+**Not run:** Firefox itself; there is none here. By the lane's word its own runs were in Firefox 155.0 with `STANDIN` not set, and the job it tried was red there at one check, whose cause is with the lead. I did not repeat the alarm's proof or a plain Chromium job on this cut; both passed on the last one, and no line of theirs has changed. Nobody has tried WebKit.
+
+**For every lane:** a result from it stands beside CI's own browser, never in its place, and names the browser's version.
+
 ## 24 December 2026, 14:47 UTC: after #991: two late-answer patches are no longer needed as they are; five others still apply
 
 **On main `0949942742b6`,** the cheap check only (apply, ledger, order test, own tests), all green with the same sha256: Grade Export and late answers `c30a9f31c837` (tree `7357b7828cf9`; #991 is on main as I read it, so that verdict stands); the landing set `8b30c9c8d812` (`7f4a60067765`); row 147's ten lines `2c47f15292cf` (`1a97b55f5c17`); a contact closes its follow-up `d0a0b423989b` (`95ccf7e58ade`); the Gradebook's lesson `26b0d27b17d4` (`a10ba2ded038`).
