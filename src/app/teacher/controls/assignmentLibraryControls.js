@@ -11,6 +11,7 @@ import { manageAssignmentLifecycle } from '../../../services/assessmentLifecycle
 import { GRADING_PERIOD_SETTINGS_DOC, gradingPeriodAssignmentPatch, normalizeGradingPeriodSettings } from '../../../platform/student/gradingPeriods.js';
 import { defaultAssignmentDateInputs } from '../../../platform/assignments/assignmentDateDefaults.js';
 import { writeSharedSetting } from '../../../platform/district/districtSettings.js';
+import { refusedInWords } from '../refusedInWords.js';
 
 export function createAssignmentLibraryControls(
   confirmAction, toastError, toastSuccess, allClasses, assignments, setEditingAssignmentId, setEditingAssignmentDates,
@@ -141,7 +142,7 @@ export function createAssignmentLibraryControls(
       return true;
     } catch (error) {
       console.error(error);
-      toastError('Bulk update failed', error.message);
+      toastError('Bulk update failed', refusedInWords(error));
       return false;
     } finally {
       setBulkBusy(false);

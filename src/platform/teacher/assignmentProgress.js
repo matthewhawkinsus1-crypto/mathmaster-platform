@@ -63,6 +63,11 @@ export const studentAssignmentProgress = ({ student, assignment, practicePassRed
   };
 };
 
+/** Has anyone in this roster begun this assignment? Full grade records only. */
+export const classHasBegun = ({ assignment, roster = [] }) => (
+  roster.some((student) => studentAssignmentProgress({ student, assignment }).state !== PROGRESS_STATE.NOT_STARTED)
+);
+
 /*
  * "Below 70%" is about HOW a student is doing, not how far along they are. A
  * student who has answered one Warm-Up question correctly has a 17% grade only

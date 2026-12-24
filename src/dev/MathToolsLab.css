@@ -14,3 +14,13 @@
     grid-template-columns: minmax(0, 1fr) !important;
   }
 }
+
+/* Under about 1060px wide the tool sits below the list, not beside it (the list and the tool need 700px
+   between them, and the teacher's menu takes the rest). A list that stuck there stayed over the page as
+   the tool scrolled up behind it, and the names under the tool could not be pressed. App.css says the
+   same up to 860px. */
+@media (max-width: 1100px) {
+  .mm-tools-lab-list {
+    position: static !important;
+  }
+}

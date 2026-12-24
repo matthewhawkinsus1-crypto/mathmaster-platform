@@ -1,4 +1,6 @@
 [
 {"key":"191ff0c21561ad0e","at":"+16","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+{"key":"56d20d0804d3793e","at":"+145","box":"a","what":"A refused control says so in words, not the database's, for the owner's yes (notes/refused-controls-in-words.md)"},
+{"key":"c73c7caac06abed4","at":"+14","box":"a","what":"A refused control says so in words, not the database's, for the owner's yes (notes/refused-controls-in-words.md)"},
 {"key":"f2a500ef9fd0e20e","at":"+286","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."}
 ]

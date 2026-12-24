@@ -199,7 +199,7 @@ const CHOICE_KEYS = {
   [`${SYSTEMS_DAY1}#2`]: { meaning: 'A point that lies on all three planes.' },
   [`${SYSTEMS_DAY1}#4`]: { connection: 'The ordered triple satisfies all three equations, so the point lies on all three planes.' },
   [`${SYSTEMS_DAY1}#8`]: { classification: 'The three planes share one common point.' },
-  [`${SYSTEMS_DAY1}#12`]: { geometry: 'Its coordinates make all three equations true at the same time.' },
+  [`${SYSTEMS_DAY1}#12`]: { geometry: 'On planes 1 and 2 only, so it is not a solution.' },
   '#0': { geometric_meaning: 'An ordered triple that satisfies all three equations simultaneously.' },
   // Equations 1 and 3 both carry +2z; Equation 2's −z needs only ×2.
   '#1': { strategy_first_variable: 'z (since both equations have +2z, subtracting eliminates z immediately)',

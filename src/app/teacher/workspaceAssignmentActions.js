@@ -33,6 +33,7 @@ import { resolveQuestionActivityRole } from '../../platform/policies/activityPol
 import { normalizeFolderPath } from '../../assignmentFolders';
 import { buildDestinationGroups, destinationAssignmentKey, findAssignmentKeyConflict, isLibraryAssignment, resolveAssignmentDates, resolveCreationMode } from '../../assignmentDestinations';
 import { flattenV5Sections, rebuildV5SectionsFromQuestions } from '../../platform/contract/assignmentSchemaV5.js';
+import { projectCurrentAssignmentContent } from '../../platform/assignments/currentContentProjection.js';
 import { canonicalV5PersistencePatch, getStoredAssignmentQuestions, getStoredAssignmentTypeProjection, getStoredAssignmentVariantMode, storedAssignmentToV5, testCycleContractFields, lessonSupportsFields } from '../../platform/contract/storedAssignmentV5.js';
 import { presentationPersistenceField } from '../../platform/staar/staarPresentation.js';
 import { normalizeQuestionWeight } from '../../platform/grading/questionWeights.js';
@@ -53,8 +54,15 @@ import { latePassChoiceOf, rewardPolicyAfterSwitches } from '../../platform/rewa
 // Whether the district has a learning management system MathMaster publishes to (its lmsSync switch).
 const DISTRICT_HAS_LMS = districtScreenOn('teacher.classroom');
 
+// Does the lesson, as students get it, hold an exit ticket question? What the timer itself looks for first
+// (assignmentLifecycle.js resolveDOLQuestionIndices).
+const hasExitTicket = (assignment) => projectCurrentAssignmentContent(assignment).entries.some((entry) => (
+  entry.logicalRole === 'dol' || entry.question?.isDOL === true
+));
+
 export function createAssignmentActions(scope) {
   const {
+    answerNotices,
     allStudents,
     assignmentFolderPaths,
     assignmentPreflight,
@@ -265,6 +273,9 @@ export function createAssignmentActions(scope) {
     // created nothing and leaves the review open to try again; a failure after
     // it must never read as "not created", or a second press duplicates it.
     let committed = false;
+    // What Google Classroom said, told after "Published": the lesson is live either way.
+    const classroomNotices = [];
+    answerNotices();
     try {
       const {
         assertFirestoreSafeAssignmentPayload, buildAssignmentV5PreflightModel, certifyHonorsExtensionQuestion, confirmHonorsCandidateForCreate, ensurePreflightAnswerForms,
@@ -645,27 +656,27 @@ export function createAssignmentActions(scope) {
             const classroomResult = await autoPublishAssignmentPackageToClassroom(createdAssignment);
             if (classroomResult.status === 'needs-mapping') {
               // The lesson is assigned: nothing failed, so this is a notice and not a warning.
-              toastInfo(
+              classroomNotices.push(() => toastInfo(
                 'Assigned in MathMaster',
                 `“${createdAssignment.title}” was not posted in Google Classroom, because no Google Classroom class is linked to ${createdAssignment.assignedClassPeriods.join(', ')}. To post it there too, link the class in Google Classroom Manager.`,
-              );
+              ));
             } else if (classroomResult.status === 'failed' || classroomResult.status === 'partial') {
-              toastWarning(
+              classroomNotices.push(() => toastWarning(
                 'MathMaster assignment published; Classroom needs attention',
                 `${createdAssignment.title} is live in MathMaster. Google Classroom published ${classroomResult.published || 0} destination(s) and failed ${classroomResult.failed || 0}. Open Google Classroom Manager for details/retry.`,
-              );
+              ));
             } else if (classroomResult.status === 'published') {
-              toastSuccess(
+              classroomNotices.push(() => toastSuccess(
                 'Google Classroom published',
                 `${createdAssignment.title} was posted automatically to ${classroomResult.published} mapped Classroom destination${classroomResult.published === 1 ? '' : 's'}.`,
-              );
+              ));
             }
           } catch (classroomError) {
             console.error('Automatic Google Classroom publication failed:', classroomError);
-            toastWarning(
+            classroomNotices.push(() => toastWarning(
               'MathMaster assignment published; Classroom did not post',
               `${createdAssignment.title} is live in MathMaster, but Google Classroom returned: ${classroomError.message}`,
-            );
+            ));
           }
         }
       }
@@ -697,12 +708,14 @@ export function createAssignmentActions(scope) {
 
       const repairMessage = '';
       const sourceMessage = 'Created with MathMaster Assignment Creator after teacher review.';
+      // Published first, then what Google Classroom said about it.
       toastSuccess(
         creationMode === 'library' ? `Saved “${title}” to the library` : `Published “${title}”`,
         creationMode === 'library'
           ? `${sourceMessage} Not assigned to any class yet, so it has no due date. Assign it when you are ready.${folder ? `\nFolder: ${folder}` : ''}${repairMessage}`
           : `${sourceMessage} Assigned to ${assignedClassPeriods.length} class period(s)${folder ? `\nFolder: ${folder}` : ''}.${repairMessage}`,
       );
+      classroomNotices.forEach((tell) => tell());
 
     } catch (error) {
       if (committed) {
@@ -711,6 +724,7 @@ export function createAssignmentActions(scope) {
         console.error('Created the assignment, but a step after saving it failed:', error);
         setAssignmentPreflight(null);
         toastWarning('Created, but MathMaster could not finish refreshing', `The assignment was saved. ${error.message} Refresh the page to see it.`);
+        classroomNotices.forEach((tell) => tell());
       } else {
         toastError('Could not create assignment', `${error.message}\nNothing was created. Your review is still open with every choice kept, so you can fix this and create again.`);
       }
@@ -1019,9 +1033,16 @@ export function createAssignmentActions(scope) {
       questions: persistedQuestions,
     });
     const correctedAt = new Date().toISOString();
+    // THE LAST EXIT TICKET QUESTION WAS JUST TAKEN OUT, AND ITS TIMING IS STILL ON. The timer would pick some other
+    // question, lock it until the end of class, and time it as the exit ticket. So the timing goes off with it. Only
+    // when this edit took it out: an older lesson with no exit ticket section may time one question on purpose.
+    const exitTicketTimingEnds = questionEditorAssignment.dol?.enabled === true
+      && hasExitTicket(questionEditorAssignment)
+      && !hasExitTicket({ ...questionEditorAssignment, ...persistence });
     const assignmentPatch = {
       ...persistence,
-      'dol.questionIndex': dolIndex >= 0 ? dolIndex : null,
+      'dol.questionIndex': dolIndex >= 0 && !exitTicketTimingEnds ? dolIndex : null,
+      ...(exitTicketTimingEnds ? { 'dol.enabled': false } : {}),
       updatedAt: correctedAt,
     };
 
@@ -1230,6 +1251,12 @@ export function createAssignmentActions(scope) {
     } else {
       await updateDoc(doc(db, 'assignments', questionEditorAssignment.id), assignmentPatch);
     }
+    if (exitTicketTimingEnds) {
+      toastInfo(
+        'Exit ticket timing is off',
+        'This lesson no longer has an exit ticket (DOL), so its timing is turned off; if you add one back, turn the timing on again in Review / Edit Setup.',
+      );
+    }
 
     setQuestionEditorAssignment(null);
     await fetchAssignments();
@@ -1328,7 +1355,7 @@ export function createAssignmentActions(scope) {
         questions: prepared.questions,
         authoringWarnings: prepared.warnings,
       },
-      `Library · ${assignment.title}`,
+      'Library',
       draftOverrides,
       { sourceContentLineage: assignment.contentLineage || null, sourceAssignmentId: assignment.id || null },
     );
@@ -1463,10 +1490,10 @@ export function createAssignmentActions(scope) {
           dolInstructionDate: editingAssignmentDates.dolInstructionDate || '',
         });
         setEditingAssignmentId(null);
-        toastInfo(
+        answerNotices(toastInfo(
           'Review before assigning',
           'The library template is staying unchanged. Preflight will create the correct destination version(s) for the classes you selected.',
-        );
+        ));
       } catch (error) {
         toastError('Could not open assignment Preflight', error.message);
       }
@@ -1500,10 +1527,10 @@ export function createAssignmentActions(scope) {
           dolInstructionDate: editingAssignmentDates.dolInstructionDate || '',
         });
         setEditingAssignmentId(null);
-        toastInfo(
+        answerNotices(toastInfo(
           'Review the added class delivery',
           'The current class assignment and its dates stay unchanged. MathMaster reused the assignment for only the new class(es), so their due date and Standard/Honors depth can be managed independently.',
-        );
+        ));
       } catch (error) {
         toastError('Could not prepare the added class', error.message);
       }

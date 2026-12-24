@@ -200,7 +200,7 @@ test('Classes Workspace stays on live lightweight data instead of silently showi
   assert.match(classesWorkspace, /academicDataLoaded = true/);
   assert.match(classesWorkspace, /activeOnAssignmentCount/);
   assert.match(classesWorkspace, /active now/);
-  assert.match(classesWorkspace, /This screen stays lightweight during class/);
+  assert.match(classesWorkspace, /This page shows who is here now\. For grades, gaps and past work, open the full Gradebook/);
 });
 
 test('Parent Contacts opts into complete academic detail only while that tab is open', () => {

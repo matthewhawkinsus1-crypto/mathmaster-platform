@@ -45,7 +45,9 @@ test('blank demo student has a fresh experience and at least one current live as
 test('demo uses the real question renderer and live client-only Path player instead of a hard-coded showcase equation', () => {
   assert.match(demoSource, /QuestionEngine/);
   assert.match(demoSource, /PathSessionPlayer/);
-  assert.match(demoSource, /CLIENT-ONLY DEMO PATH|CLIENT ONLY/);
+  // Said in a visitor's words, beside the button that starts the session. The programmer's labels are gone.
+  assert.match(demoSource, /Demo path sessions run entirely in this browser/);
+  assert.doesNotMatch(demoSource, /CLIENT[- ]ONLY|NO SERVER DATA|No server request/);
   assert.match(demoSource, /Start Guided Presentation/);
   assert.match(demoSource, /DEMO TEACHER ACCOUNT/);
   assert.doesNotMatch(demoSource, /pathSessionService|submitPathResponse|startMyMathPathSession/);

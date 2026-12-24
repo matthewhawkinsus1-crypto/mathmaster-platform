@@ -7,7 +7,7 @@ writes teacher-import-jsons/algebra2-honors-dol2/District_DOL2_Absolute_Value_an
 audited Digital SAT items are converted by the platform's own
 functions/lib/ccmrAssignmentBank.js, exactly as an Honors class would get them.
 
-Blueprint (DeSoto ISD, SY26-27, 20 items):
+Blueprint (district, SY26-27, 20 items):
   A2.2A 3 | A2.3A 2 | A2.3B 2 | A2.6C 3 | A2.6D 3 | A2.6E 3 | A2.6F 3
 Out of scope (struck on the blueprint): sqrt, 1/x, x^3, cbrt, b^x, log_b x,
 asymptotic behavior, linear-quadratic systems.
@@ -595,7 +595,7 @@ classwork = [
             {'framework': 'teks', 'code': 'A2.3B', 'role': 'secondary'},
         ],
         'dok': 3, 'difficultyBand': 3,
-        'prompt': 'In a playoff game, the DeSoto Eagles made 34 shots for a total of 70 points: free throws (1 point each), two-point field goals (2 points each), and three-point field goals (3 points each). They made 6 more two-point field goals than free throws and three-pointers combined. Let x, y, and z be the numbers of free throws, two-point field goals, and three-point field goals. Write a matrix equation A · X = B for the situation, solve it with technology, and report how many of each shot they made.',
+        'prompt': 'In a playoff game, a basketball team made 34 shots for a total of 70 points: free throws (1 point each), two-point field goals (2 points each), and three-point field goals (3 points each). They made 6 more two-point field goals than free throws and three-pointers combined. Let x, y, and z be the numbers of free throws, two-point field goals, and three-point field goals. Write a matrix equation A · X = B for the situation, solve it with technology, and report how many of each shot they made.',
         'studentActions': ['solveMatrixEquation'],
         'equations': ['x + y + z = 34', 'x + 2y + 3z = 70', 'y = x + z + 6'],
         'showEquations': False,
@@ -1595,7 +1595,7 @@ assignment = {
         'gradingPurpose': 'classwork',
         'essentialQuestion': 'How do I show that I can analyze and transform absolute value functions, write and solve absolute value equations and inequalities, and write and solve systems of three linear equations?',
         'teacherNotes': (
-            'Built from the DeSoto ISD Algebra II Honors DOL #2 blueprint (SY26-27, 20 items): A2.2A (3), A2.3A (2), A2.3B (2), '
+            'Built from the district’s Algebra II Honors DOL #2 blueprint (SY26-27, 20 items): A2.2A (3), A2.3A (2), A2.3B (2), '
             'A2.6C (3), A2.6D (3), A2.6E (3), A2.6F (3). Every standard appears in Classwork, Practice and the DOL. '
             'Struck from this DOL and therefore left out: √x, 1/x, x³, ∛x, bˣ and log_b(x) parent functions, asymptotic behavior, '
             'and linear-quadratic systems. Warm-Up and Classwork are shared for whole-class discussion; Practice and the DOL '
@@ -1639,7 +1639,7 @@ assignment = {
             {
                 'name': 'Algebra_II_Honors_DOL_2_Blueprint_SY26-27.docx.pdf',
                 'role': 'district assessment blueprint',
-                'notes': 'DeSoto ISD Algebra II Honors DOL #2 (Grade 9/10), DRAFT: 20 questions, types TBD. A2.2A 3 (15%), A2.3A 2 (10%), A2.3B 2 (10%), A2.6C 3 (15%), A2.6D 3 (15%), A2.6E 3 (15%), A2.6F 3 (15%).',
+                'notes': 'District Algebra II Honors DOL #2 (Grade 9/10), DRAFT: 20 questions, types TBD. A2.2A 3 (15%), A2.3A 2 (10%), A2.3B 2 (10%), A2.6C 3 (15%), A2.6D 3 (15%), A2.6E 3 (15%), A2.6F 3 (15%).',
             },
         ],
     },

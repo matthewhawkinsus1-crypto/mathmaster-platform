@@ -541,7 +541,6 @@ export function createAssignmentWorkspaceView(
     const engineNextEntry = visibleQuestionEntries
       .slice(currentVisibleEntryPosition + 1)
       .find((entry) => entryIsWorkableNow(entry)) || nextQuestionEntry;
-    const nextQuestionSectionMeta = engineNextEntry ? (activitySectionMeta[engineNextEntry.role] || { label: engineNextEntry.role }) : null;
     const nextQuestionDestinationLabel = engineNextEntry ? `Question ${engineNextEntry.sectionPosition + 1} of ${navigationSections.find((section) => section.role === engineNextEntry.role)?.entries.length || 1}` : '';
     const currentNavigationSectionIndex = navigationSections.findIndex((section) => section.role === currentNavigationSection?.role);
     const laterNavigationSections = currentNavigationSectionIndex >= 0
@@ -1578,7 +1577,6 @@ export function createAssignmentWorkspaceView(
               assignmentId={activeAssignmentId}
               executionScope={preview ? 'teacherPreview' : lifecycle.isPracticeOnly ? 'postDuePractice' : 'student'}
               nextQuestionLabel={nextQuestionDestinationLabel}
-              nextQuestionSectionLabel={nextQuestionSectionMeta?.label || ''}
               sectionComplete={Boolean(currentNavigationSection?.complete)}
               sectionLabel={currentSectionMeta.label}
               sectionQuestionCount={currentSectionQuestionCount}

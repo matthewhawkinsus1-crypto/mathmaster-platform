@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { withLeftLessons } from './platform/teacher/leftTheLesson.js';
 import { setRoomProjected as shareRoomProjected } from './platform/teacher/roomProjection.js';
 import {
   CLASS_PERIODS,
@@ -48,8 +49,10 @@ export default function TeacherHome({ allStudents = [], studentIdentityIndex = n
   useEffect(() => () => shareRoomProjected(false), []);
   const [recoveryAssignmentId, setRecoveryAssignmentId] = useState('');
 
+  // A new teacher, before their first class: no room to watch, no periods to choose. The class bar says so.
+  const noClassYet = !allStudents.length && !classes.some((entry) => entry?.status !== 'archived');
   // Period labels stand in for classes only in a school that has none.
-  const classOptions = classes.length || noClassOfTheirs
+  const classOptions = classes.length || noClassOfTheirs || noClassYet
     ? classes.filter((entry) => entry?.status !== 'archived')
     : CLASS_PERIODS.map((period) => ({ classId: null, name: period, period }));
 
@@ -154,10 +157,11 @@ export default function TeacherHome({ allStudents = [], studentIdentityIndex = n
   // presence document still appears, as "Not started".
   // Memoized so the identity lookups below (studentIdentityIndexFor caches one
   // index per roster array) are not rebuilt on renders that changed nothing.
-  const monitoredStudents = useMemo(() => allStudents.map((student) => ({
+  const classStartMs = currentClass?.window ? currentClass.window.start.getTime() : null;
+  const monitoredStudents = useMemo(() => withLeftLessons(allStudents.map((student) => ({
     ...student,
     liveStatus: presenceById[student.id] || null,
-  })), [allStudents, presenceById]);
+  })), studentSessionSummaries, classStartMs), [allStudents, presenceById, studentSessionSummaries, classStartMs]);
   const hasClassInSession = Boolean(currentClass);
   const supportRoster = useMemo(() => (hasClassInSession
     ? studentsInClass({
@@ -189,7 +193,8 @@ export default function TeacherHome({ allStudents = [], studentIdentityIndex = n
   const attentionQueue = (
     <NeedsAttentionQueue
       queue={needsAttention}
-      completionCoverage={needsAttentionCompletionCoverage}
+      // With no class of their own there is no path completion to wait for, and no class to choose.
+      completionCoverage={needsAttentionCompletionCoverage || noClassOfTheirs}
       academicCoverage={needsAttentionAcademicCoverage}
       onOpenStudent={onOpenStudent}
       onOpenWeeklyPath={onOpenWeeklyPath}
@@ -319,7 +324,7 @@ export default function TeacherHome({ allStudents = [], studentIdentityIndex = n
             }}
           />
         </section>
-      ) : (
+      ) : (!noClassYet || noClassOfTheirs) && (
         <div className="tw-card tw-card--muted" style={{ marginBottom: 16 }}>
           <strong>No class is in session right now.</strong>
           {noClassOfTheirs ? <div className="tw-small tw-muted">{NO_CLASS_OF_YOUR_OWN}</div> : <div className="tw-small tw-muted">Choose a class above to open its page, or pick one in the class bar to see its lessons and live room here.</div>}
@@ -330,7 +335,7 @@ export default function TeacherHome({ allStudents = [], studentIdentityIndex = n
           period this is the thing the teacher is actually looking at. An
           assignment's "Live view" lands here, scrolled into view and focused. */}
       <div ref={liveRef} id="home-live-class" style={{ scrollMarginTop: 12 }}>
-        <LiveClassMonitor
+        {!noClassYet && <LiveClassMonitor
           students={monitoredStudents}
           assignments={assignments.filter((assignment) => getAssignmentLifecycle(assignment, nowValue).isOpen)}
           timerAssignments={assignments}
@@ -361,7 +366,7 @@ export default function TeacherHome({ allStudents = [], studentIdentityIndex = n
           // A student's current question in the Response Inspector, as the
           // gradebook opens it (TeacherWorkspace's one inspector).
           onInspectResponse={onInspectResponse}
-        />
+        />}
       </div>
 
       {teachingNow && attentionQueue}

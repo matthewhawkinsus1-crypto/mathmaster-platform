@@ -182,7 +182,8 @@ export const PHONE_BAR_PLACES = Object.freeze(['home', 'class', 'grading', 'team
  * only in the keywords.
  */
 export const findScreens = (query, { limit = 5, places = TEACHER_PLACES } = {}) => {
-  const words = String(query ?? '').toLowerCase().split(/\s+/).filter(Boolean);
+  // A mark on its own, as the "&" in "TEKS & Mastery", is not a word to look for.
+  const words = String(query ?? '').toLowerCase().split(/\s+/).filter((word) => /[\p{L}\p{N}]/u.test(word));
   if (!words.length || words.join('').length < 2) return [];
   const scored = [];
   places.forEach((place) => place.tabs.forEach((entry) => {

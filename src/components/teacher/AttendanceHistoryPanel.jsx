@@ -1,5 +1,5 @@
 import { Suspense, lazy, useEffect, useMemo, useState } from 'react';
-import { STUDENT_NAME_UNAVAILABLE, formatStudentLabel, formatStudentName } from '../../platform/studentName';
+import { STUDENT_NAME_UNAVAILABLE, compareStudentsByName, formatStudentLabel, formatStudentName } from '../../platform/studentName';
 import { studentsInClass } from '../../../functions/shared/classModel.mjs';
 import { classifySchoolDay, localDateKeyOf, MEETING_STATUS, previousActualMeetingDateKey } from '../../platform/attendance/classMeetings.js';
 import { resolveReturnCheckIns } from '../../platform/attendance/returnCheckIn.js';
@@ -165,15 +165,8 @@ function ClassicAttendanceHistory({
     supportEvents: scopedEvents, classId, dateKey,
   }), [scopedEvents, classId, dateKey]);
 
-  // Named students by name; any with no name on file after them, by id.
-  const sortedRoster = useMemo(() => roster
-    .map((student) => ({
-      student,
-      id: String(student?.id || student?.studentId || ''),
-      name: formatStudentName(student, { lastFirst: false, fallbackToNeutral: false }),
-    }))
-    .sort((a, b) => Number(!a.name) - Number(!b.name) || a.name.localeCompare(b.name) || a.id.localeCompare(b.id))
-    .map((entry) => entry.student), [roster]);
+  // Named students by last name, as on Students; any with no name on file after them, by id.
+  const sortedRoster = useMemo(() => [...roster].sort(compareStudentsByName), [roster]);
 
   const submitCorrection = async (student, mark) => {
     if (!onRecordCorrection) return;
@@ -312,10 +305,11 @@ function ClassicAttendanceHistory({
                     <button
                       key={option.value}
                       type="button"
-                      disabled={busyStudentId === id}
-                      onClick={() => submitCorrection(student, option.value)}
+                      // Not `disabled`: that drops the keyboard's focus after every mark.
+                      aria-disabled={busyStudentId === id || undefined}
+                      onClick={() => { if (busyStudentId !== id) submitCorrection(student, option.value); }}
                       aria-pressed={effective?.mark === option.value}
-                      style={{ ...smallButtonStyle, background: effective?.mark === option.value ? 'var(--mm-primary-soft)' : 'var(--mm-surface)', borderColor: effective?.mark === option.value ? '#1a73e8' : 'var(--mm-border)' }}
+                      style={{ ...smallButtonStyle, background: effective?.mark === option.value ? 'var(--mm-primary-soft)' : 'var(--mm-surface)', borderColor: effective?.mark === option.value ? '#1a73e8' : 'var(--mm-border)', opacity: busyStudentId === id ? 0.55 : 1 }}
                     >
                       {option.label}
                     </button>

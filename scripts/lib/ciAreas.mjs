@@ -47,6 +47,7 @@ export const DRIVER_LESSONS = [
   'teacher-import-jsons/algebra1-dol1/District_DOL1_Technology_Graph_Analysis_Review.json',
   'teacher-import-jsons/algebra1-dol3/Algebra1_DOL3_Review.json',
   'teacher-import-jsons/algebra1-module2-topic2/**',
+  'teacher-import-jsons/algebra1-module3/T1_L1_Solving_Linear_Equations.json',
   'teacher-import-jsons/algebra1-module3/T2_L1_Solving_Systems_by_Graphing.json',
   'teacher-import-jsons/algebra1-module3/T2_L2_Solving_Systems_by_Substitution.json',
   'teacher-import-jsons/algebra1-module3/T2_L2_Solving_Systems_by_Substitution_Honors.json',

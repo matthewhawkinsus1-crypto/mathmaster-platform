@@ -14,7 +14,7 @@ import { isTestCycleAssignment } from '../../platform/assessment/testCycle.js';
 import { liveRecoverySections, planAssignmentRecoveryContent } from '../../../functions/shared/recoveryContentPlan.mjs';
 import { normalizeRecoveryContent } from '../../../functions/shared/recoveryContent.mjs';
 import { lightRecoveryKeyCheck } from '../../../functions/shared/recoveryLightKeyCheck.mjs';
-import { recoveryReadinessSummary } from '../../platform/recovery/recoveryReadinessCopy.js';
+import { closedRecoverySections, recoveryReadinessSummary } from '../../platform/recovery/recoveryReadinessCopy.js';
 import { recoveryPlanKey } from '../../platform/recovery/recoveryPlanKey.js';
 import {
   RECOVERY_ROSTER_GROUP,
@@ -181,6 +181,12 @@ function AssignmentRecoverySection({
     : null;
 
   const snapshotCurrent = snapshot && snapshot.assignmentId === assignment.id && snapshot.classId === (classContext?.classId || null);
+  // Past its final deadline no student can take a Recovery, so nothing here
+  // reads "Ready", unless the class just read has a student who still can
+  // (one given more time).
+  const studentStillCan = snapshotCurrent && Object.values(snapshot.roster.sections).some(({ counts }) => (
+    counts[RECOVERY_ROSTER_GROUP.PRACTICING] || counts[RECOVERY_ROSTER_GROUP.UNLOCKED] || counts[RECOVERY_ROSTER_GROUP.IN_PROGRESS]));
+  const closed = getAssignmentLifecycle(assignment, nowValue).isClosed && !studentStillCan;
   const readRoster = async () => {
     if (!classContext) return;
     setRosterBusy(true);
@@ -230,9 +236,9 @@ function AssignmentRecoverySection({
     <section className="tw-stack" style={{ gap: 8 }} aria-labelledby="assignment-hub-recovery" data-assignment-hub-recovery={assignment.id}>
       <h3 id="assignment-hub-recovery" ref={headingRef} tabIndex={-1} className="tw-card__title">
         Warm-Up &amp; DOL Recovery
-        <span className="tw-small tw-muted" style={{ fontWeight: 600 }}> · {recoveryReadinessSummary(sections)}</span>
+        <span className="tw-small tw-muted" style={{ fontWeight: 600 }}> · {recoveryReadinessSummary(closed ? closedRecoverySections(sections) : sections)}</span>
       </h3>
-      <RecoveryReadinessPanel sections={sections} fullyReady={fullyReadyNow} context="live" title="Recovery readiness" />
+      <RecoveryReadinessPanel sections={sections} fullyReady={fullyReadyNow} context="live" closed={closed} title="Recovery readiness" />
       {versionLine && <div className="tw-small tw-muted" data-recovery-content-version={content.version}>{versionLine}</div>}
       {preparable.length > 0 && (
         <div className="tw-notice" data-recovery-preparable={preparable.length}>

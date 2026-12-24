@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { describeAuthError, teacherAdmin } from '../../auth/authService';
 import { classTwin, classTwinQuestion } from '../../platform/admin/classTwin.js';
 import { useToast } from '../../ui/Toast.jsx';
@@ -37,6 +37,19 @@ export default function ClassesAdmin() {
   const [busy, setBusy] = useState(null);
   const [error, setError] = useState(null);
   const [status, setStatus] = useState(null);
+  // THE ANSWER IS SEEN WHERE THE PERSON IS. The box that says what happened is
+  // at the top of a long page: after "Create class" it was 2,500 pixels up, and a
+  // refused Delete looked like nothing at all.
+  // When it is out of sight the same words also come in the corner notice; in
+  // sight, nothing more is said. (SignInAccess.jsx does the same.)
+  const answerRef = useRef(null);
+  const { showToast } = useToast();
+  const answer = error || status;
+  const answerTone = error ? 'error' : 'success';
+  useEffect(() => {
+    const box = answerRef.current?.getBoundingClientRect();
+    if (answer && box && (box.top < 0 || box.bottom > window.innerHeight)) showToast({ tone: answerTone, message: answer });
+  }, [answer, answerTone, showToast]);
   const [draft, setDraft] = useState(EMPTY_CLASS);
   const [selectedClassId, setSelectedClassId] = useState('');
   const [confirming, setConfirming] = useState(null);
@@ -141,8 +154,8 @@ export default function ClassesAdmin() {
 
   return (
     <div>
-      {error && <div role="alert" style={{ ...card, background: 'var(--mm-error-bg)', borderColor: 'var(--mm-error-border-soft)', color: 'var(--mm-error-text)', marginBottom: 14 }}>{error}</div>}
-      {status && <div role="status" style={{ ...card, background: 'var(--mm-success-bg)', borderColor: 'var(--mm-success-border)', color: 'var(--mm-success-text)', marginBottom: 14 }}>{status}</div>}
+      {error && <div ref={answerRef} role="alert" style={{ ...card, background: 'var(--mm-error-bg)', borderColor: 'var(--mm-error-border-soft)', color: 'var(--mm-error-text)', marginBottom: 14 }}>{error}</div>}
+      {status && <div ref={answerRef} role="status" style={{ ...card, background: 'var(--mm-success-bg)', borderColor: 'var(--mm-success-border)', color: 'var(--mm-success-text)', marginBottom: 14 }}>{status}</div>}
 
       {/* The migration is the deployment gate for the scoped security rule, so
           it reports rather than just runs, and it can be re-run safely. */}
@@ -389,7 +402,7 @@ export default function ClassesAdmin() {
             {busy === 'save-class' ? 'Saving…' : draft.classId ? 'Save changes' : 'Create class'}
           </button>
           {draft.classId && <button type="button" style={quiet} onClick={() => setDraft(EMPTY_CLASS)}>Cancel</button>}
-          {!teachers.length && <span style={{ alignSelf: 'center', color: 'var(--mm-warning-text)', fontSize: 'calc(13 * var(--mm-px))' }}>Add a teacher under Sign-in access before assigning one.</span>}
+          {!teachers.length && <span style={{ alignSelf: 'center', color: 'var(--mm-warning-text)', fontSize: 'calc(13 * var(--mm-px))' }}>Add a teacher under Accounts &amp; sign-in before assigning one.</span>}
         </div>
       </section>
 
@@ -507,7 +520,7 @@ export default function ClassesAdmin() {
           ))}
         </div>
         <p style={{ margin: '12px 0 0', color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))' }}>
-          Permanent deletion lives with the student account under Sign-in access, and asks for the student ID to be typed.
+          Permanent deletion lives with the student account under Accounts &amp; sign-in, and asks for the student ID to be typed.
         </p>
       </section>
     </div>

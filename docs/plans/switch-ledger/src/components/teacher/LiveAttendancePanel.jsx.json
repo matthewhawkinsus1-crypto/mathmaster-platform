@@ -1,5 +1,9 @@
 [
 {"key":"5decad77b9bfe72b","at":"+18","box":"c","what":"The same button style, handed in"},
 {"key":"620d374e55d7840c","at":"+58","box":"c","what":"The same button style, handed in"},
-{"key":"90325189e5979494","at":"+8,0","box":"c","what":"The same button style, handed in"}
+{"key":"90325189e5979494","at":"+8,0","box":"c","what":"The same button style, handed in"},
+{"key":"a36170fb067965de","at":"+28","box":"a","what":"Both attendance lists use the order Students uses, for the owner's yes (notes/attendance-by-last-name.md)"},
+{"key":"a9fab86e607aff9f","at":"+7","box":"a","what":"Both attendance lists use the order Students uses, for the owner's yes (notes/attendance-by-last-name.md)"},
+{"key":"d2b82b53776e1870","at":"+56,3","box":"a","what":"The keyboard stays on the mark just pressed, for the owner's yes (notes/attendance-keeps-place.md)"},
+{"key":"f7c55a7ca62a813c","at":"+20","box":"a","what":"Both attendance lists use the order Students uses, for the owner's yes (notes/attendance-by-last-name.md)"}
 ]

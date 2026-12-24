@@ -143,7 +143,7 @@ test('no question or answer content crosses the client boundary', () => {
 });
 
 test('the legacy one-shot course refresh is deprecated and no longer the normal route', () => {
-  const deprecated = region(admin, 'Deprecated: one-shot course refresh', '</details>', 'deprecated course refresh');
+  const deprecated = region(admin, 'Older way: refresh one course at once', '</details>', 'deprecated course refresh');
   assert.match(deprecated, /Superseded by the certified course Path release/);
   assert.match(deprecated, /Refresh course Path bank/);
   assert.match(deprecated, /cannot be resumed/);

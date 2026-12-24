@@ -78,6 +78,33 @@ function DokTable({ dokProfile }) {
   );
 }
 
+// Why MathMaster chose a session, said to the teacher. The student's own sentence
+// (recommendationV2.js STUDENT_EXPLANATION) says "you", and the engine's reasons are its own names.
+const WHY_THIS_SKILL = Object.freeze({
+  currentLearning: 'It is part of what the class is learning now.',
+  responsiveReview: 'Extra practice with a skill from the course.',
+  foundationBridge: 'The current work depends on this skill, so it is strengthened first.',
+  retention: 'A quick check that this has stuck.',
+  extension: 'Already shown, so this version goes further.',
+});
+// The transfer reasons are weeklyTransferFramework.js TRANSFER_FRAMEWORK_REASON's, written out: importing it
+// here split that file into a chunk of its own in every first load.
+const whyThisSkill = (session) => {
+  if (session.purpose !== 'transfer') return WHY_THIS_SKILL[session.purpose] || session.studentExplanation;
+  if (session.transferFrameworkReason === 'testSoon') return 'A test is coming up, so this practice uses its format.';
+  if (['studentGoal', 'goalWithGap'].includes(session.transferFrameworkReason)) return 'The student is preparing for a test, so this practice uses its format.';
+  return 'Strong on this in class, so now it is asked the way an exam asks it.';
+};
+const WHY_THIS_LEVEL = Object.freeze({
+  retry_same_standard_at_a_manageable_complexity: 'a step easier, after a miss on a harder question',
+  bridge_should_be_accessible: 'kept within reach',
+  retention_checks_what_was_held: 'the level the student last held',
+  extension_raises_demand_before_complexity: 'deeper thinking first, harder numbers later',
+  exam_style_application: 'asked the way an exam asks it',
+  reasoning_evidence_supports_more_demand: 'deeper thinking, because recent work supports it',
+  core_expectation_at_stable_band: 'the level the student is steady at now',
+});
+
 function SessionRow({ session }) {
   return (
     <li style={{ padding: '11px 0', borderTop: '1px solid var(--mm-border-soft)', listStyle: 'none' }}>
@@ -91,10 +118,10 @@ function SessionRow({ session }) {
         </div>
       </div>
       {/* Why MathMaster chose it — the sentence the teacher will be asked about. */}
-      <div style={{ ...MUTED, marginTop: 4 }}>{session.studentExplanation}</div>
+      <div style={{ ...MUTED, marginTop: 4 }}>{whyThisSkill(session)}</div>
       {session.targetReason && (
         <div style={{ ...MUTED, marginTop: 2, fontStyle: 'italic' }}>
-          Difficulty and depth: {String(session.targetReason).replace(/_/g, ' ')}
+          Difficulty and depth: {WHY_THIS_LEVEL[session.targetReason] || String(session.targetReason).replace(/_/g, ' ')}
         </div>
       )}
     </li>

@@ -230,7 +230,7 @@ export default function ClassContextBar({
       {unplaceable.length > 0 && (
         <div style={{ flexBasis: '100%', marginTop: 2, padding: '9px 11px', borderRadius: 8, background: 'var(--mm-warning-soft)', color: 'var(--mm-warning-text)', fontSize: 'calc(12.5 * var(--mm-px))' }}>
           <strong>{unplaceable.length} student{unplaceable.length === 1 ? ' is' : 's are'} not on any class roster.</strong>{' '}
-          Their class period is used by more than one class, so MathMaster cannot tell which one they belong to.
+          Their class period is used by more than one class, so MathMaster cannot tell which one they belong to.{' '}
           {isRootAdmin ? 'Give them a class in Administration' : 'Ask your administrator to give them a class'} and they will appear again.
         </div>
       )}

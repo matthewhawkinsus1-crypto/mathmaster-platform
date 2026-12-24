@@ -275,7 +275,7 @@ test('the screen learns from the server whether the district has a form, and wit
   assert.match(source, /const \[hasForm, setHasForm\] = useState\(true\);/);
   assert.match(source, /setHasForm\(result\.hasDistrictForm !== false\);/);
   // With a form, the words and the controls are the ones the screen has always had.
-  assert.match(source, /\{hasForm\s*\? <>Tap a violation as it happens\. MathMaster saves the time and sends each student&apos;s violations to the district&apos;s\s+Campus Violation Tracker form after the class period ends\.<\/>\s*: <>Tap a violation as it happens\. MathMaster saves the time\.<\/>\}/);
+  assert.match(source, /\{hasForm\s*\? <>Tap a violation as it happens\. MathMaster saves the time and sends each student&apos;s violations to the district&apos;s\s+conduct form after the class period ends\.<\/>\s*: <>Tap a violation as it happens\. MathMaster saves the time\.<\/>\}/);
   assert.match(source, /\{summary\.total\} violation\{summary\.total === 1 \? '' : 's'\}\{hasForm && <> · \{summary\.sent\} sent to the form · \{summary\.waiting\} waiting<\/>\}/);
   // Send now exists only with a form, and it is the one control that sends.
   assert.match(source, /\{hasForm && <button type="button" className="tw-btn tw-btn--sm" disabled=\{busy \|\| !summary\.waiting\} onClick=\{sendNow\}>/);

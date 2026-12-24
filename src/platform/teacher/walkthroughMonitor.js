@@ -35,7 +35,7 @@ const stateAt = (live, teacherQuestionIndex) => (
   String(live?.classworkQuestionStates || '')[teacherQuestionIndex] || '.'
 );
 
-const reasonFor = ({ status, behindBy, inactive, offline, live, attendance, questionState = '.' }) => {
+const reasonFor = ({ student = null, status, behindBy, inactive, offline, live, attendance, questionState = '.' }) => {
   if (live?.helpRequestedAt || live?.helpRequested) return 'Help requested';
   if (status === WALKTHROUGH_STATUS.DONE) {
     return questionState === 'n' ? 'Not required for this student (fewer items)' : 'Teacher question completed';
@@ -44,6 +44,7 @@ const reasonFor = ({ status, behindBy, inactive, offline, live, attendance, ques
   if (status === WALKTHROUGH_STATUS.AHEAD) return attendance.mark === 'late' ? 'Late arrival · working ahead' : 'Working ahead';
   if (status === WALKTHROUGH_STATUS.ELSEWHERE) return 'Working another assignment';
   if (status !== WALKTHROUGH_STATUS.NEEDS_CHECK) return '';
+  if (!live?.assignmentId && student?.leftRow) return 'No assignment open';
   if (!live?.assignmentId) return attendance.mark === 'late' ? 'Late arrival · not started' : 'Not started';
   const latePrefix = attendance.mark === 'late' ? 'Late arrival · ' : '';
   if (offline) return `${latePrefix}${behindBy || 0} behind · connection inactive`;
@@ -130,7 +131,7 @@ export function buildWalkthroughMonitor({
       helpRequested: Boolean(live?.helpRequestedAt || live?.helpRequested),
       reason: '',
     };
-    row.reason = reasonFor({ status, behindBy, inactive, offline, live, attendance, questionState });
+    row.reason = reasonFor({ student, status, behindBy, inactive, offline, live, attendance, questionState });
     all.push(row);
   }
 

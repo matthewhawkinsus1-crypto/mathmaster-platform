@@ -20,6 +20,9 @@ const BRAND_POINTS = [
 ];
 
 const PINS_DIFFER = 'The two PINs do not match. Type the same one twice.';
+// What was pressed last. This screen is taken down while an account is checked, and a teacher whose email is not
+// added yet comes back to it: without this it took them for a student.
+let chosenRole = '';
 
 /**
  * The single entry point into MathMaster.
@@ -34,7 +37,7 @@ export default function LoginScreen({ launchAssignment }) {
   const auth = useAuth();
   const hints = useRef(readLoginHints()).current;
 
-  const [role, setRole] = useState(hints.role === 'teacher' ? 'teacher' : 'student');
+  const [role, setRole] = useState((chosenRole || hints.role) === 'teacher' ? 'teacher' : 'student');
   const [remember, setRemember] = useState(() => readRememberDevice());
 
   const [studentId, setStudentId] = useState(hints.studentId || '');
@@ -87,6 +90,7 @@ export default function LoginScreen({ launchAssignment }) {
   }, [showPasswordForm]);
 
   const switchRole = (nextRole) => {
+    chosenRole = nextRole;
     setRole(nextRole);
     setLocalError(null);
     setNotice(null);
@@ -434,8 +438,20 @@ export default function LoginScreen({ launchAssignment }) {
         <button type="button" className="mm-login__link" onClick={() => auth.signOut()}>
           Sign in as someone else
         </button>
-        <span className="mm-login__help">Teachers: ask an existing teacher to add your email in Access.</span>
       </div>
+    </>
+  );
+
+  /** The same moment for a teacher: only an administrator can add an email, so there is nothing to fill in. */
+  const renderTeacherNotAdded = () => (
+    <>
+      <p className="mm-login__hint">
+        You are signed in as <strong>{auth.linkRequest?.email || 'your Google account'}</strong>, but that email does not
+        have teacher access yet. Ask your school&apos;s MathMaster administrator to add it, then sign in again.
+      </p>
+      <button type="button" className="mm-login__submit" onClick={() => auth.signOut()}>
+        Back to sign in
+      </button>
     </>
   );
 
@@ -471,32 +487,26 @@ export default function LoginScreen({ launchAssignment }) {
             MathMaster
           </div>
 
-          {linking ? (
-            <h2 className="mm-login__title">Connect your account</h2>
-          ) : (
-            <>
-              <h2 className="mm-login__title">Welcome back</h2>
-              <p className="mm-login__hint">Choose how you are signing in today.</p>
-              <div className="mm-login__roles" role="group" aria-label="Sign in as">
-                <button
-                  type="button"
-                  className="mm-login__role"
-                  aria-pressed={role === 'student'}
-                  onClick={() => switchRole('student')}
-                >
-                  I&apos;m a student
-                </button>
-                <button
-                  type="button"
-                  className="mm-login__role"
-                  aria-pressed={role === 'teacher'}
-                  onClick={() => switchRole('teacher')}
-                >
-                  I&apos;m a teacher
-                </button>
-              </div>
-            </>
-          )}
+          <h2 className="mm-login__title">{!linking ? 'Welcome back' : role === 'student' ? 'Connect your account' : 'Your account is not added yet'}</h2>
+          {!linking && <p className="mm-login__hint">Choose how you are signing in today.</p>}
+          <div className="mm-login__roles" role="group" aria-label="Sign in as" style={linking ? { marginTop: 14 } : undefined}>
+            <button
+              type="button"
+              className="mm-login__role"
+              aria-pressed={role === 'student'}
+              onClick={() => switchRole('student')}
+            >
+              I&apos;m a student
+            </button>
+            <button
+              type="button"
+              className="mm-login__role"
+              aria-pressed={role === 'teacher'}
+              onClick={() => switchRole('teacher')}
+            >
+              I&apos;m a teacher
+            </button>
+          </div>
 
           {launchAssignment && !linking && (
             <div className="mm-login__alert mm-login__alert--info">
@@ -529,7 +539,7 @@ export default function LoginScreen({ launchAssignment }) {
             )}
           </div>
 
-          {linking ? renderLinkForm() : role === 'student' ? renderStudentForm() : renderTeacherForm()}
+          {role === 'student' ? (linking ? renderLinkForm() : renderStudentForm()) : linking ? renderTeacherNotAdded() : renderTeacherForm()}
         </div>
       </main>
     </div>

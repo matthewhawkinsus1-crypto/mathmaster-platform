@@ -910,7 +910,7 @@ export default function GradeTransferCenter({
     {!view && <div>
       <h2 id="grade-transfer-heading" style={{ margin: 0 }}>Grade Export</h2>
       <p className="tw-muted" style={{ margin: '4px 0 0', fontSize: 'calc(14 * var(--mm-px))' }}>
-        {HAS_SYNC ? 'Final grades as Frontline TEAMS files' : 'Final grades as CSV files'}: one folder per lesson with separate two-column CSVs for Warm-Up, Classwork, Practice and DOL.
+        {HAS_SYNC ? "Final grades as files for the district's gradebook (TEAMS format)" : 'Final grades as CSV files'}: one folder per lesson with separate two-column CSVs for Warm-Up, Classwork, Practice and DOL.
         Exporting never locks anything — the same grades can be exported again at any time.
       </p>
     </div>}
@@ -918,7 +918,7 @@ export default function GradeTransferCenter({
     {view === 'files' && (
       <details className="tn-help">
         <summary>How this works</summary>
-        <p>{HAS_SYNC ? 'Final grades as Frontline TEAMS files' : 'Final grades as CSV files'}: one folder per lesson with separate two-column CSVs for Warm-Up, Classwork, Practice and DOL. Exporting never locks anything: the same grades can be exported again at any time.{HAS_SYNC && ' A class that syncs to TEAMS does not need these files.'}</p>
+        <p>{HAS_SYNC ? "Final grades as files for the district's gradebook (TEAMS format)" : 'Final grades as CSV files'}: one folder per lesson with separate two-column CSVs for Warm-Up, Classwork, Practice and DOL. Exporting never locks anything: the same grades can be exported again at any time.{HAS_SYNC && ' A class that syncs to TEAMS does not need these files.'}</p>
       </details>
     )}
 
