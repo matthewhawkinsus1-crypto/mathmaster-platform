@@ -10,6 +10,7 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 
 | Patch | sha256 | Base | Tree | Verdict |
 | --- | --- | --- | --- | --- |
+| Teacher Home truth, patch 06, second cut (teacher view lane, at `bb403d1f7`); replaces `e1241f7b…` | `10de4d644055319b716d5d03c63af9660206ff6a0a50df47190652bc2d780619` | the tree after patch 5, `c4199a2648b8` | `ee58d45e97f5` (matches) | **TAKE when the lane's full suite on this tree is clean, with the owner's yes.** My change is made: archived, paused and draft lessons are in neither number, each red when put back. First load, normalised: 0 / +7 / +16, as the last cut (sixty-fourth round) |
 | Teacher Home truth, patch 06: To review, "Not finishing enough work" (teacher view lane, at `ab9f3202e`) | `e1241f7b65fb64d3560162f33f5d028da1b0922bfe1f45d0120215a1cb82acf7` | the tree after patch 5, `c4199a2648b8` | `d6793adcc5c4` (matches) | **TAKE WITH CHANGES** (sixty-third round): a student is named for lessons the teacher archived or paused. First load, normalised: 0 / +7 / +16. The lane's full suite: 24,650 passed, 0 failed, 2 skipped |
 | LC-LANDING-4-DEMO-2-TO-9 (Live Challenge lane): demo fixes 2 to 9 in one landing file | `6332084203698181e69ebb1bb8d80880de88fd9cf2f9e53c17ab16b01b46c9e4` | #967's head `bbf6e5a73bca` (main `60a4f37aa616` with LC-DEMO-01) | `76a173d393dd` (matches) | **TAKE** (the lane's full suite on this exact tree: 22,583 tests, 22,581 pass, 0 fail, 2 skipped; first load +16 student Home, +16 teacher Home, normalised, measured by me). Its code and tests are the eight cuts I judged, line for line; only the CI-list test's neighbours differ. LC-DEMO-02's third cut read (sixty-first round). Ledger 0 against #967 and main; both drivers exit 0 (sixty-second round) |
 | LC-DEMO-02, third cut (Live Challenge lane); replaces `b4c7fc626d5b` | `ff1a9e8970cf4c0f8618fdcb3c5c4a613caf17e431673e409cf518b2a1b11865` | main `0d0883f236ff` | `01118578784a` (matches) | **TAKE when a full suite is clean.** The second cut failed one test in the lane's full suite (the font-size ratchet); I reproduced it. This cut passes it. One line in each of two files; what the screen is told is the same text as before (sixty-first round) |
@@ -4173,6 +4174,38 @@ see the section with a name in it**; the lane says it did, also with a forced fa
 
 **Not checked:** a full suite by me; the section with rows on a screen, its buttons' height and focus; the
 ten-minute refresh in a running page; a large school's read time; the real server.
+
+## Sixty-fourth round, 24 December: Teacher Home truth, patch 06, second cut
+
+Lane branch at `bb403d1f7`, sha256 `10de4d644055319b716d5d03c63af9660206ff6a0a50df47190652bc2d780619`, on the
+tree after patch 5. Tree `ee58d45e97f5d290e2841748da82a5a386a986f2`, as stated. Ledger 0, lint 0. Against the
+cut I read, four files change: the rule, its record, its note and its test.
+
+| What I asked or noted | Now | Put back as a fault |
+| --- | --- | --- |
+| Archived lessons counted | in neither number | red |
+| Paused lessons counted | in neither number | red |
+| (the lane's own addition) drafts | in neither number | red |
+| A switched-off student named | not named | red |
+| The clock rounded up stayed green | a test for a lesson due in five minutes | red |
+
+Tests: 29 of 29 with patch 04's. My probes again: three archived, nobody; three paused, nobody; six open lessons
+with one finished, beside three archived ones that are finished: named "1 of 6", so finished archived work does
+not help or hurt; four open all finished beside four archived unfinished: nobody.
+
+First load against patch 5, hash names normalised: 0 / +7 / +16, the same as the last cut (as built +1 / -3 /
++15). Budget within baseline.
+
+**One thing the lane left as it was and asks about:** a lesson that is still locked for a student, because they
+have not finished an earlier one, counts once it is due. I think that is right for this section: the lock is the
+student's own unfinished work. It is the owner's rule to read, so I pass it on, and do not hold the patch for it.
+
+**TAKE when the lane's full suite on `ee58d45e97f5` is clean, with the owner's yes.** The lane's clean suite was
+on the last cut; one is running on patches 6, 7 and 8 together, which is not this tree alone.
+
+**Not checked:** the section with a name on a screen (the made-up school names nobody; the lane took finished
+work away by script to see it, and I did not); a full suite; patches 07 and 08, which the lane says have no yes
+from the owner yet and which nobody has asked me to audit.
 
 ## A standing step from 23 December: workflow files must parse and keep their jobs
 
