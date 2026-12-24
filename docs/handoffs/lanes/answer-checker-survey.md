@@ -101,6 +101,12 @@ Where they are: Algebra I bank 103, Algebra II bank 209, the district DOL 2 test
 
 ## Latest, newest first (UTC from the clock)
 
+- **2026-12-24 13:37 UTC: every ledger reason in my patches checked against the owner's decisions page.**
+  - 39 patch files, 963 added record rows. 582 rows (69 different reasons) name the owner or a decision. **One reason claimed a yes that is not there:** the Live Challenge one, 8 rows in its four older files. The new cut is right. The numbers the others name (Q30a to Q30e, Q51, Q52, Q53, Q154) are all accepted on the page; the rest say they wait for the owner.
+  - **Do not use** any older Live Challenge file, nor `a5fe6f5c…` or `76329432…`. The one to take is `fe2eabe9…`.
+  - Plain checks on the new cut, tree `404588e094ed`: tools 2,051 pass, 0 fail; 16 plain checks and lint exit 0.
+  - **The regression patch's box is wrong.** It is boxed (d), a fix. It marks more strictly and waits for the owner, so it is box (a), as the form rules were. Its next cut, which it needs once the labels land, puts that right, with the one sentence of its note. **Do not take the present cut `05090919…`.**
+
 - **2026-12-24 13:29 UTC: Live Challenge, audit two: TAKE WITH ONE CHANGE, in the records only. Made.** Two reasons in the record file of `pathQuestionGeneration.mjs` said the owner had said yes by number. **He has not:** the decisions page has no such yes, and the patch's own note says it waits for one. The mistake was mine, and it was in every cut before. They now say it waits for his yes by number.
   - The file is now `fe2eabe9d3e4797838c336f80382daf1d936abb5fd1d1de6007c0a8cd1a802dd`, on the labels on main `8397800f19fe`, tree `404588e094edc822c06737c40a2caf8f3b933282`. It replaces `76329432…`. Ledger 0, `switchLedger.test.mjs` 14 of 14. Two lines differ, no code and no test.
   - The full run under way is on tree `8113bd02f4f7`, the cut before. Audit two says it can stand, as only two reasons differ.
