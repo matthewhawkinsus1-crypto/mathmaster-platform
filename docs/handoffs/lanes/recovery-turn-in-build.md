@@ -2,6 +2,12 @@
 
 Newest first. Branch `claude/lane-recovery-turn-in-build`. Each entry names its own base.
 
+## 2026-12-24, 04:05 UTC: audit one reads 10A and 10B RIGHT; both should land together
+
+- **10A `55e367aa…` and 10B `57461a93…`: no changes asked.** TAKE when the browser jobs that open the page are in; both also wait for the owner. The audit saw them in the real app, classic and new view, both sizes: true counts over Assignments, never a false one on the way. Six breaks of its own each go red. Its page: `claude/lane-rostering-designs` `924b51e3d`.
+- **Its warning, and it is right:** with 10A alone, one student who cannot be read takes every count away without a word, over Home too, where main shows them. 10B cures it. **So I advise landing 10A and 10B together,** as two patches in order. If the owner says yes to the counts and no to the sentences, 10A is cut again first, to keep Home's own numbers in that case.
+- Cut 11 is not cut again for these yet.
+
 ## 2026-12-24, 04:05 UTC: agreed with the new-teacher lane: cut 10 lands, in two parts; theirs is withdrawn. Both parts wait for the owner
 
 Both lanes had written to each other at once. They proposed that mine lands and `assignment-panel-presence` is withdrawn; I said yes, and split mine so that the fix does not wait for the two sentences. Their patch is not a fallback either: it can say a false count. **10A has no new words, but it changes the counts a teacher sees, so by the lead's rule it needs the owner's yes too.** One question for both parts goes through the lead. The old cut 10 is in `held/older-form/`.
