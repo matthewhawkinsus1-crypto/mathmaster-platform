@@ -2,6 +2,10 @@
 
 Branch `claude/lane-worksheet-whole`, from `main` at `870b3d78159b`. Newest first. Every patch here **waits for the owner's yes**.
 
+## 2026-12-24 (UTC): `main` is `96734c77e0d3`
+
+#928, accessibility. It shares no file with this lane. Every patch applies with the same sha256, whole-stack ledger 0 with each of the seven joins; new trees are in `slice-patches/README.md`. It changes `LessonPreflightModal.jsx`, a screen the 16 pre-flight browser jobs open, so CI's run on the pull request is the word there. The runs below, on `df50a21a8c9c`, count.
+
 ## 2026-12-24 (UTC): what is missing from the paper, counted; 22, new
 
 **On `main`, 641 of the 1,729 built-in questions print without something the screen shows: 502 without their choices, 82 without their cards or tiles, 57 without a graph. 467 more ask more than is printed. After this lane's patches: none.** This page first said "cannot be answered", which was too much. The audit confirms the count by its own method and read 60 of its 587 questions without choices or cards: 29 cannot be answered from the sheet, 8 can in part, 23 can in the student's own words. 13 of the 57 graphs are not needed for the answer, and 151 of the 467 lose only a word such as "Simplified". 4 cures most, then 5, 7, 8 and 15; the count after each is in `slice-patches/README.md`. 1 to 3 cure none of it.
@@ -11,7 +15,7 @@ Branch `claude/lane-worksheet-whole`, from `main` at `870b3d78159b`. Newest firs
 **22 mends that. It waits for the owner's yes.**
 
 - A question about three planes prints its choices. The lesson files in this repository hold six of these questions; the demo school's "Three Equations, Three Unknowns" has four.
-- **Cut again after its audit, now R4.** A tool question with short words ("Solve and classify the system.", "Factor the quadratic as (x + p)(x + q).") printed without its equations and got no line. The tool's own numbers are looked for in the words now; if they are not there, the line. Thirteen short prompts, on every built-in tool question of 25 kinds: all get it. A word problem with no formula does not, nor does any built-in question. **Known limit:** where a tool holds a single whole number and nothing else, the same number in the words by chance hides the loss.
+- **It goes last, on 4C, by the lead's ruling, now R5;** 17, 13, 4D, 4B and 4C are the cuts on 21 the audit passed. **Mended after its audit.** A tool question with short words ("Solve and classify the system.", "Factor the quadratic as (x + p)(x + q).") printed without its equations and got no line. The tool's own numbers are looked for in the words now; if they are not there, the line. Thirteen short prompts, on every built-in tool question of 25 kinds: all get it. A word problem with no formula does not, nor does any built-in question. The words may put it another way: "slope 2 through the origin", "y = 1 + 2x", "the cube root of 54". **Known limits:** where a tool holds a single whole number and nothing else, the same number in the words by chance hides the loss; and a wording nobody thought of may get the line without need, which is why it says "may".
 - **Three built-in questions still lost something, also after 4C.** They ask to follow a value through a function machine, and "x = 5" was on the screen alone. It prints under "Given" now.
 - Any kind of question that nobody has read on paper gets one line. The list of those that have been read is in `worksheetScreenOnly.js`. A kind added to the platform later gets the line by itself, and a new built-in lesson that holds one turns a test red until somebody has read it.
 - No built-in question gets a line.
