@@ -1810,7 +1810,7 @@ Read on `docs/commercial/owner-decisions.md`, 24 December, about 01:06 UTC.
 | 510 | Not approved; row 521 is to go without it | QUESTION `6b7eff81b5ac` and TEST-QUESTION `024987bce24c` are held |
 | 521 | Cut again: no button behaviour changes on other screens, nothing added to the first load | Done, below. **The old pair is retired:** REPEATED-MESSAGE `980fc0664d75` and SHARE-ONE-MESSAGE `354c91e9128b`. Do not use them |
 | 226 | Held until the owner has seen pictures | **Taken, 02:17 UTC:** [review-accessibility/owner-sheet-498.md](review-accessibility/owner-sheet-498.md), on this main, with row 491's `0f2e8ab1ca89` under a draft of 226 (made for the pictures only) |
-| 491 (question-screen lane) | Yes | Goes under 226 |
+| 491 (question-screen lane) | Yes | Goes under 226. Its file is now `ffab5fb68a09`, or `4dcb61e2d01b` on that lane's approved nine; the older hashes are void. Only the order of its ledger record changed, so the pictures stand |
 
 **`ATTENDANCE-MARKS-ONE-MESSAGE-AFTER-FIRST-MARK.patch`**, sha256 `a6896fb24a24`, box a, on row 469's patch. Tree on `498674247c56`: `92106f66e83d`, ledger against 469 exit 0. Landing in the same pull request as 469, add `records-joins/FIRST-MARK+ONE-MESSAGE.patch` `dac01e5fb5c1`: tree `2f67590ebfe2`, ledger against main exit 0. (`da85919f7356` was on this page for a few minutes and is replaced: two of main's own tests were red on it. The patch was changed, not the tests.)
 
@@ -1867,6 +1867,8 @@ The lanes lead's ruling, 02:23 UTC: one tree with all four, one run of the full 
 | LIVE-ATTENDANCE / ATTENDANCE-HISTORY, each alone | `64d2b1cd3338` / `395296b292d5` |
 | The two of row 510, held | `da3c1711a664` |
 | The draft of 226 on 491, for the pictures | applies |
+
+`tests/platform/switchLedger.test.mjs` passes on every tree in this table but the draft. It also checks the order of the records, which the ledger command does not (the question-screen lane's warning).
 
 **Row 226, when it is cut:** it changes how the keypad calculator looks on the STAAR screen, and #965 changed `CalculatorPanel.jsx`. So it is cut on the newest main, and its runs include the calculator's own browser jobs.
 
