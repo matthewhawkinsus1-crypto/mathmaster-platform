@@ -42,7 +42,19 @@ With the graphing calculator patch (`85092c2c0569`, #969) in as well, the tree i
 
 **The earlier cut** (`855e701f4c4a`) on main `60a4f37aa616`, without #958, gives `25922faa61f2`. TAKE, if the order changes.
 
-## "On Track", fourth cut: TAKE, once #958 is on main
+## The accessibility lane's merge of #928 on main `df50a21a8c9c`: TAKE, once one full run ends clean
+
+| File | sha256 | Tree with it |
+| --- | --- | --- |
+| `slice-patches/after-group-3/FINISHED-MERGE-928-ON-MAIN-df50a21a8.patch` | `a357de9205a7` | `445bad634391` |
+
+These are the bytes I passed on #958's branch. The eight merges since #958 change 468 files, and none is among this patch's 44.
+
+**Do they work together? Ran on this tree:** ledger, lint and build exit 0; first load within baseline; five plain checks exit 0; no workflow job lost; the accessibility cases pass 24 of 24; the held-Recovery, plain-district and main teacher journeys pass.
+
+**Still running here:** the full platform suite. That is the one condition; the lane's own clean run on this tree would also meet it.
+
+## "On Track", fourth cut: TAKE
 
 | File | sha256 | Base | Tree with it |
 | --- | --- | --- | --- |
@@ -58,7 +70,9 @@ With the graphing calculator patch (`85092c2c0569`, #969) in as well, the tree i
 
 **Beside the polish files:** the product code joins by itself. Three ledger records conflict besides the three named below (`TeacherWorkspace.jsx.json`, `StudentsRoster.jsx.json`, `WeeklyPathControls.jsx.json`), so whichever lands second needs a new cut.
 
-**Still running here:** the full platform suite on this tree. The lane reports 24,620 platform and tool tests, 0 failures.
+**On main `df50a21a8c9c`,** which now holds #958, it goes on without a change: tree `fbb1b563864b`, ledger exit 0.
+
+**Not run by me to the end:** the full platform suite. I stopped mine at the point main moved, with no failure so far, to run #928's first. The lane reports 24,620 platform and tool tests on the old base, 0 failures.
 
 ## Polish file 20, "Teacher review" clear of Submit: TAKE, with the owner's yes
 
