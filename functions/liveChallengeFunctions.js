@@ -2979,6 +2979,18 @@ exports.calibrateLiveChallengeClock = onCall(withCallerDistrict("calibrateLiveCh
   return { serverAt };
 }));
 
+async function gameReportForTeacher(db, { roomId, teacherEmail }) {
+  const snapshot = await db.collection(LIVE_CHALLENGE_REPORTS).doc(roomId).get();
+  if (!snapshot.exists) return null;
+  const stored = snapshot.data() || {};
+  const millis = (value) => (typeof value?.toMillis === "function" ? value.toMillis() : value ?? null);
+  const report = { ...stored, finishedAt: millis(stored.finishedAt), createdAt: millis(stored.createdAt) };
+  if (authLib.isRootAdminEmail(teacherEmail)) return report;
+  const rules = await liveChallengeReportRules();
+  const taught = await studentsTaughtNow(db, teacherEmail, rules.reportStudentIds(report));
+  return { ...report, ...rules.reportRowsWithout(report, (studentId) => !taught.has(studentId)) };
+}
+
 /*
  * THE TEACHER'S ROSTER FOR A ROOM: player key -> student name.
  *
@@ -2994,12 +3006,18 @@ exports.calibrateLiveChallengeClock = onCall(withCallerDistrict("calibrateLiveCh
  * and a refresh lost the names for good. The durable match result (server-only,
  * written in the finishing transaction) still knows who played under which
  * key, so the roster is read from it then.
+ *
+ * With `report: true` it answers the finished game's report instead (null until
+ * it is written). One stored report names the whole class, so the rows of a
+ * student who has another teacher now are taken out here. The class's totals
+ * stay, and the stored report is not changed.
  */
 exports.getLiveChallengeHostRoster = onCall(withCallerDistrict("getLiveChallengeHostRoster", async (request) => {
   const roomId = String(request.data?.roomId || "").trim();
   if (!roomId) throw new HttpsError("invalid-argument", "roomId is required.");
   const db = getFirestore();
   const { teacherEmail } = await requireOwnedChallenge(db, request, roomId);
+  if (request.data?.report === true) return { roomId, report: await gameReportForTeacher(db, { roomId, teacherEmail }) };
   let players = await loadPrivateChallengePlayers(db.collection(LIVE_CHALLENGE_PRIVATE).doc(roomId));
   if (!players.length) {
     const result = await db.collection(LIVE_CHALLENGE_MATCH_RESULTS).doc(roomId).get();

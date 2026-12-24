@@ -914,7 +914,7 @@ test('a draft sent after time is up is refused, and the test is graded on the la
   assert.equal(stored.responses[questionInstanceId].grading.isCorrect, true, 'the draft saved in time is the one graded');
 });
 
-test('a record holder past the 400 the teacher\'s table reads is still on the list a release confirms', async () => {
+test('a record holder past the 400 the teacher\'s table reads is still counted in what a release confirms, unnamed once they have moved', async () => {
   // Assigned to the roster P1 class; 400 records of students who finished,
   // and one more, out of the roster (they moved class), still testing.
   await db.collection('assignments').doc(CAP_ASSIGNMENT_ID).set({ ...navAssignment({ classIds: [ROSTER_P1] }), id: CAP_ASSIGNMENT_ID });
@@ -928,9 +928,10 @@ test('a record holder past the 400 the teacher\'s table reads is still on the li
   await batch.commit();
   const listing = await fns.listTeacherTestCycleRecords.run(teacherRequest({ assignmentId: CAP_ASSIGNMENT_ID }));
   assert.equal(listing.rows.some((row) => row.studentId === CAP_HOLDER), false, 'the table itself stops at 400 records');
-  assert.ok(listing.answersRelease.test.stillTestingIds.includes(CAP_HOLDER), 'but the student still testing is on the list');
+  assert.equal(listing.answersRelease.test.stillTestingMoved, 1, 'but the student still testing is counted');
+  assert.doesNotMatch(JSON.stringify(listing), new RegExp(CAP_HOLDER), 'and, with another teacher now, not named');
   // So the release the teacher confirms goes through, rather than refusing forever.
-  await fns.releaseTestCycleAnswers.run(teacherRequest({ assignmentId: CAP_ASSIGNMENT_ID, stage: 'test', confirmed: listing.answersRelease.test.confirmKeys }));
+  await fns.releaseTestCycleAnswers.run(teacherRequest({ assignmentId: CAP_ASSIGNMENT_ID, stage: 'test', confirmed: listing.answersRelease.test.confirmKeys, confirmedMoved: 1 }));
   assert.equal((await fns.listTeacherTestCycleRecords.run(teacherRequest({ assignmentId: CAP_ASSIGNMENT_ID }))).answersRelease.test.released, true);
 });
 

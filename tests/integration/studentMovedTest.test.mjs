@@ -169,6 +169,40 @@ test('an unreleased Test of a student who moved is listed for their teacher now 
   }
 });
 
+test('the Test\'s table shows the students the teacher has now, and still counts everyone a release reaches', async () => {
+  const table = await fns.listTeacherTestCycleRecords.run(asA());
+  assert.deepEqual(table.rows.map((row) => row.studentId), [STAYS]);
+  assert.equal(table.audience.studentCount, 1);
+  assert.equal(table.readyToRelease.test, 2, 'releasing to the class reaches both');
+  assert.doesNotMatch(JSON.stringify(table), new RegExp(MOVED));
+  assert.deepEqual((await fns.listTeacherTestCycleRecords.run(asAdmin())).rows.map((row) => row.studentId).sort(), [MOVED, STAYS].sort());
+  // Added by the administrator from another teacher's class: on this Test by a decision made now.
+  await db.doc(recordPath(MOVED)).update({ openedInClassId: CLASS_B, classId: CLASS_B, audience: { individual: true, withClassId: CLASS_A, addedBy: ROOT_ADMIN_EMAIL } });
+  assert.deepEqual((await fns.listTeacherTestCycleRecords.run(asA())).rows.map((row) => row.studentId).sort(), [MOVED, STAYS].sort());
+});
+
+test('a student who moved and is still testing is a number to the class\'s teacher, who can still release the answers', async () => {
+  const testing = { examSessionId: sessionId(MOVED), state: 'inProgress', attempt: 1, answeredQuestions: 0, totalQuestions: 1 };
+  await db.doc(recordPath(MOVED)).update({ test: testing });
+  await db.doc(recordPath(STAYS)).update({ test: { ...testing, examSessionId: sessionId(STAYS) } });
+  const held = async (request) => (await fns.listTeacherTestCycleRecords.run(request)).answersRelease.test;
+  const mine = await held(asA());
+  assert.deepEqual([mine.stillTestingIds, mine.stillTestingMoved, mine.stillTesting, mine.confirmKeys.length], [[STAYS], 1, 2, 1]);
+  assert.doesNotMatch(JSON.stringify(mine), new RegExp(MOVED));
+  const all = await held(asAdmin());
+  assert.deepEqual([all.stillTestingIds.length, all.stillTestingMoved, all.confirmKeys.length], [2, 0, 2]);
+
+  const release = (data) => fns.releaseTestCycleAnswers.run(asA({ stage: 'test', confirmed: mine.confirmKeys, ...data }));
+  const untold = await refusal(release({}));
+  assert.equal(untold?.code, 'failed-precondition');
+  assert.match(untold.message, /^1 student who has another teacher now is still testing\./);
+  const unnamed = await refusal(release({ confirmed: [], confirmedMoved: 5 }));
+  assert.match(unnamed?.message || '', /1 student who is still testing was not on the list/, 'a number never stands in for a student who is theirs');
+  assert.equal((await release({ confirmedMoved: 1 })).covered, 2);
+  assert.equal((await held(asA())).released, true);
+  await db.doc(`testCycleAnswerReleases/${TEST}`).delete();
+});
+
 test('a class-wide action leaves a student who moved as they are, and its account does not name them', async () => {
   await db.doc(recordPath(MOVED)).update({ audience: { individual: true, withClassId: CLASS_A, addedBy: TEACHER_EMAIL } });
   const everyone = await fns.runTestCycleBulkAction.run(asA({ action: 'waiveReview', operationId: 'movedtest-everyone', scope: { kind: 'all' } }));
@@ -218,4 +252,30 @@ test('a Live Challenge\'s host is given real names only of students they teach n
   assert.match(a[`key-${STAYS}`][0], /Made/);
   assert.deepEqual(a[`key-${MOVED}`], ['', 'Hawk 2']);
   assert.match((await names(asAdmin({ roomId: ROOM })))[`key-${MOVED}`][0], /Made/);
+});
+
+test('a finished Live Challenge\'s report leaves out a student who moved; the class totals and the stored report stay', async () => {
+  await db.doc(`liveChallengeRooms/${ROOM}`).set({ teacherEmail: TEACHER_EMAIL, classId: CLASS_A, status: 'finished' });
+  const where = db.doc(`liveChallengeReports/${ROOM}`);
+  const ask = async (request) => (await fns.getLiveChallengeHostRoster.run(request)).report;
+  const asking = (as) => as({ roomId: ROOM, report: true });
+  try {
+    assert.equal(await ask(asking(asA)), null, 'not written yet');
+    const row = (studentId) => ({ studentId, alias: `Game name of ${studentId}`, joined: true, score: 1 });
+    const stored = {
+      roomId: ROOM, teacherEmail: TEACHER_EMAIL, classId: CLASS_A, status: 'finished', finishedAt: new Date(1000), createdAt: new Date(1000),
+      studentIds: [STAYS, MOVED], playedCount: 2, eligibleCount: 2, classAccuracyPercent: 50,
+      players: [row(STAYS), row(MOVED)], neverJoined: [row(MOVED)], lineGraph: { accuracyPercent: 50, players: [row(MOVED), row(STAYS)] },
+    };
+    await where.set(stored);
+    const mine = await ask(asking(asA));
+    assert.doesNotMatch(JSON.stringify(mine), new RegExp(MOVED));
+    assert.deepEqual([mine.players, mine.neverJoined, mine.lineGraph.players].map((rows) => rows.map((entry) => entry.studentId)), [[STAYS], [], [STAYS]]);
+    assert.deepEqual([mine.playedCount, mine.classAccuracyPercent, mine.finishedAt], [2, 50, 1000]);
+    assert.equal((await ask(asking(asAdmin))).players.length, 2);
+    assert.equal((await where.get()).data().players.length, 2);
+    assert.equal((await refusal(fns.getLiveChallengeHostRoster.run(asking(asB))))?.code, 'permission-denied');
+  } finally {
+    await where.delete();
+  }
 });

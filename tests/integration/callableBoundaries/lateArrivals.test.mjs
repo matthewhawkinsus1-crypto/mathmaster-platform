@@ -194,6 +194,8 @@ test("only the class's own teacher sees or decides them, and only for a student 
   await refused(people.teacher.call('reviewLateAnswers', { action: 'decide', classIds: [CLASS_ID], receiptIds: [rows[0].receiptId] }), 'invalid-argument');
   await db.collection('grades').doc(idOf('moved')).update({ classId: OTHER_CLASS_ID });
   await refused(decide('moved', rows, true), 'permission-denied');
+  assert.equal(rows.length, 1);
+  assert.deepEqual(await waiting('moved'), [], 'their answer leaves the list of the teacher they had');
   assert.equal(await recordOf('moved'), undefined);
 });
 

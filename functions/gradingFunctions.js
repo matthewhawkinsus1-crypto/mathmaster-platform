@@ -3627,8 +3627,8 @@ exports.getStudentPersistenceRecoveryReport = onCall({ timeoutSeconds: 300 }, wi
 /*
  * ANSWERS THAT ARRIVED AFTER THE CLOSE: THE TEACHER'S LIST, AND THEIR DECISION.
  *
- * Only classes the caller teaches. `list` returns what waits in them (question
- * numbers and times, never a response). `decide` counts one class's named
+ * Only classes the caller teaches, and only students they teach now. `list`
+ * returns what waits in them (question numbers and times, never a response). `decide` counts one class's named
  * answers or does not.
  * Counting runs each through the ordinary path, in the order the student gave
  * them, so attempts, credit and a newer answer are judged as for any
@@ -3668,9 +3668,14 @@ exports.reviewLateAnswers = onCall({ timeoutSeconds: 300 }, withCallerDistrict("
     const snapshots = await Promise.all(classIds.map((id) => db.collection(SUBMISSION_RECEIPT_COLLECTION)
       .where("classId", "==", id).where("disposition", "==", HELD)
       .limit(LATE_ANSWERS_LIST_LIMIT + 1).get()));
+    const waiting = snapshots.flatMap((snapshot) => snapshot.docs.slice(0, LATE_ANSWERS_LIST_LIMIT));
+    // An answer names the class its student was in when it arrived; they may have another teacher now.
+    const taught = authLib.isRootAdminEmail(email)
+      ? null
+      : await studentsTaughtNow(db, email, waiting.map((entry) => entry.data().studentId));
     return {
       truncated: snapshots.some((snapshot) => snapshot.size > LATE_ANSWERS_LIST_LIMIT),
-      answers: snapshots.flatMap((snapshot) => snapshot.docs.slice(0, LATE_ANSWERS_LIST_LIMIT)).map((entry) => {
+      answers: waiting.filter((entry) => !taught || taught.has(String(entry.data().studentId).trim())).map((entry) => {
         const data = entry.data() || {};
         return {
           receiptId: entry.id,

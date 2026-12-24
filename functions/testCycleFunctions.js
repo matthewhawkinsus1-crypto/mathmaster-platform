@@ -579,16 +579,31 @@ async function courseAnswersHeld(db, shared, assignmentId, stage, known = {}) {
  * since the page loaded), nothing is released: the teacher refreshes and
  * confirms the new list, rather than opening the answers to a student nobody
  * was told about.
+ *
+ * A student with another teacher now is not named to this one, so the confirm
+ * gives their number (`stillTestingMoved`) and sends it back (`confirmedMoved`).
+ * They never stop a class's release, and never go unmentioned.
  */
 exports.releaseTestCycleAnswers = onCall(TEST_CYCLE_ACTION_OPTIONS, withCallerDistrict("releaseTestCycleAnswers", async (request) => {
   const db = getFirestore();
   const assignmentSnapshot = await assignmentForTeacherCall(request, db);
-  const { teacherUid } = await assertTeacherMayManageAssignment(request, assignmentSnapshot);
+  const { teacherUid, teacherEmail } = await assertTeacherMayManageAssignment(request, assignmentSnapshot);
   const { assignmentId, assignment, shared } = await loadTestCycleAssignment(db, assignmentSnapshot.id, { allowInvalid: true });
   const stage = String(request.data?.stage || "test").trim() === "retest" ? "retest" : "test";
   const confirmed = new Set((Array.isArray(request.data?.confirmed) ? request.data.confirmed : []).slice(0, 5000).map(String));
-  const { stillTestingKeys } = await courseAnswersRelease(db, shared, assignmentId, stage, { assignment });
-  const unnamed = stillTestingKeys.filter((key) => !confirmed.has(key));
+  const { stillTesting, stillTestingKeys } = await courseAnswersRelease(db, shared, assignmentId, stage, { assignment });
+  const theirs = await testStudentsFor(db, { teacherEmail, assignmentId, studentIds: stillTesting });
+  const moved = stillTesting.filter((studentId) => !theirs.has(studentId)).length;
+  const unnamed = stillTestingKeys.filter((key, index) => theirs.has(stillTesting[index]) && !confirmed.has(key));
+  // Those with another teacher now were confirmed as a number: more of them than that were not.
+  const movedConfirmed = Math.max(0, Math.floor(Number(request.data?.confirmedMoved)) || 0);
+  if (!unnamed.length && moved > movedConfirmed) {
+    throw new HttpsError(
+      "failed-precondition",
+      `${moved === 1 ? "1 student who has another teacher now is" : `${moved} students who have another teacher now are`} still testing. Refresh, check the list and release again.`,
+      { reason: "still_testing_changed", unnamed: moved - movedConfirmed },
+    );
+  }
   if (unnamed.length) {
     throw new HttpsError(
       "failed-precondition",
@@ -3532,7 +3547,7 @@ function testCycleRosterFieldMask(identity, assignmentId) {
 }
 
 /** Every active student this Test Cycle is for: its classes, and anyone added on their own. */
-async function loadTestCycleRoster(db, { assignment, assignmentId, recordsByStudent, identity }) {
+async function loadTestCycleRoster(db, { assignment, assignmentId, recordsByStudent, identity, teacherEmail }) {
   const fieldMask = testCycleRosterFieldMask(identity, assignmentId);
   const gradeDataByStudent = new Map();
   const classSizes = new Map();
@@ -3549,7 +3564,8 @@ async function loadTestCycleRoster(db, { assignment, assignmentId, recordsByStud
     classSizes.set(classId, size);
   }
   // Record holders outside the current classes (moved class, or added on
-  // their own) keep their row: their evidence still exists.
+  // their own) are read too: the Test's counts are everyone's. `movedOn` are
+  // those who are not this teacher's now (testStudentsFor): they are never named.
   const missing = [...recordsByStudent.keys()].filter((studentId) => studentId && !gradeDataByStudent.has(studentId));
   for (let index = 0; index < missing.length; index += 100) {
     // eslint-disable-next-line no-await-in-loop
@@ -3559,7 +3575,8 @@ async function loadTestCycleRoster(db, { assignment, assignmentId, recordsByStud
     );
     snapshots.forEach((gradeSnapshot) => gradeDataByStudent.set(gradeSnapshot.id, gradeSnapshot.exists ? gradeSnapshot.data() || {} : {}));
   }
-  return { gradeDataByStudent, classSizes };
+  const theirs = await testStudentsFor(db, { teacherEmail, assignmentId, studentIds: missing });
+  return { gradeDataByStudent, classSizes, movedOn: new Set(missing.filter((studentId) => !theirs.has(studentId))) };
 }
 
 /**
@@ -3746,7 +3763,9 @@ exports.listTeacherTestCycleRecords = onCall(TEST_CYCLE_PANEL_OPTIONS, withCalle
 
   // The audience: every active student in the assignment's classes, plus
   // anyone added on their own (a record holder outside those classes).
-  const { gradeDataByStudent, classSizes } = await loadTestCycleRoster(db, { assignment, assignmentId, recordsByStudent, identity });
+  const { gradeDataByStudent, classSizes, movedOn } = await loadTestCycleRoster(db, {
+    assignment, assignmentId, recordsByStudent, identity, teacherEmail: callerEmail(request),
+  });
   // One bell-schedule read for the whole table, and each class's period once.
   const now = Date.now();
   const hasWindows = !policy.externalAssessment;
@@ -3782,7 +3801,7 @@ exports.listTeacherTestCycleRecords = onCall(TEST_CYCLE_PANEL_OPTIONS, withCalle
 
   const stages = shared.stages.TEST_CYCLE_STAGE;
   const testQuestionCount = shared.blueprint.normalizeTestBlueprint(blueprint).totalQuestions;
-  const rows = [];
+  const everyRow = [];
   for (const [studentId, gradeData] of gradeDataByStudent.entries()) {
     const record = shared.record.normalizeTestCycleRecord(recordsByStudent.get(studentId) || { assignmentId, studentId });
     const grade = shared.record.recordGradeState(record, policy);
@@ -3801,7 +3820,7 @@ exports.listTeacherTestCycleRecords = onCall(TEST_CYCLE_PANEL_OPTIONS, withCalle
       : null;
     const state = shared.stages.resolveTestCycleStage({ policy, record, reviewProgress, schedule });
     const attention = testCycleRowAttention(record, lockedSessions);
-    rows.push({
+    everyRow.push({
       studentId,
       studentName: identity.studentNameForStorage(studentIdentityRecord(identity, studentId, gradeData)) || null,
       classId: record.classId || gradeData?.classId || null,
@@ -3876,6 +3895,10 @@ exports.listTeacherTestCycleRecords = onCall(TEST_CYCLE_PANEL_OPTIONS, withCalle
     });
   }
 
+  // A student who has another teacher now is that teacher's to see. Only the
+  // class's sittings and what a class-wide release reaches still count them.
+  const rows = everyRow.filter((row) => !movedOn.has(row.studentId));
+
   const summary = Object.fromEntries(Object.values(TEACHER_ROW_BUCKET).map((bucket) => [bucket, 0]));
   rows.forEach((row) => { summary[row.bucket] = (summary[row.bucket] || 0) + 1; });
   const describedPolicy = shared.grade.describeTestCycleGradePolicy(policy);
@@ -3912,7 +3935,7 @@ exports.listTeacherTestCycleRecords = onCall(TEST_CYCLE_PANEL_OPTIONS, withCalle
     availability: shared.availability.resolveAssessmentAvailability({ assignment, now: Date.now() }),
     // When the Test and the home window are open for each class, in exact
     // school-zone times. Null for an external-original cycle.
-    testSchedule: await teacherTestCycleSchedule(db, shared, { assignmentId, assignment, policy, classSizes, bell, now, classSittings: classSittingsOf(shared, rows) }),
+    testSchedule: await teacherTestCycleSchedule(db, shared, { assignmentId, assignment, policy, classSizes, bell, now, classSittings: classSittingsOf(shared, everyRow) }),
     // Who this Test is for: its classes, anyone added on their own, and the
     // record of every addition.
     audience: {
@@ -3925,8 +3948,8 @@ exports.listTeacherTestCycleRecords = onCall(TEST_CYCLE_PANEL_OPTIONS, withCalle
     // is here to be finished, and a finished one keeps its per-student account.
     operations: await recentTestCycleOperations(db, shared, { assignmentId, teacherEmail: callerEmail(request) }),
     readyToRelease: {
-      test: rows.filter((row) => row.test.state === "submitted").length,
-      retest: rows.filter((row) => row.retest.state === "submitted").length,
+      test: everyRow.filter((row) => row.test.state === "submitted").length,
+      retest: everyRow.filter((row) => row.retest.state === "submitted").length,
     },
     // Whether the answers and worked solutions are open to students yet, and
     // who can still sit each stage (courseAnswersRelease): the list a release
@@ -3938,12 +3961,18 @@ exports.listTeacherTestCycleRecords = onCall(TEST_CYCLE_PANEL_OPTIONS, withCalle
       const release = await courseAnswersRelease(db, shared, assignmentId, stage, {
         assignment, records: snapshot.size < 400 ? recordsByStudent : null, rosterIds: [...gradeDataByStudent.keys()],
       });
+      // Past the 400 records, a holder may be one the table has not read.
+      const unread = release.stillTesting.filter((studentId) => !gradeDataByStudent.has(studentId));
+      const unreadTheirs = await testStudentsFor(db, { teacherEmail: callerEmail(request), assignmentId, studentIds: unread });
+      const hasMovedOn = (studentId) => movedOn.has(studentId) || (!gradeDataByStudent.has(studentId) && !unreadTheirs.has(studentId));
       return [stage, {
         released: release.released,
         explicit: release.explicit,
         stillTesting: release.stillTesting.length,
-        stillTestingIds: release.stillTesting,
-        confirmKeys: release.stillTestingKeys,
+        stillTestingIds: release.stillTesting.filter((studentId) => !hasMovedOn(studentId)),
+        confirmKeys: release.stillTestingKeys.filter((_key, index) => !hasMovedOn(release.stillTesting[index])),
+        // Counted, never named: they have another teacher now.
+        stillTestingMoved: release.stillTesting.filter(hasMovedOn).length,
         heldFor: release.heldFor.length,
       }];
     }))),
