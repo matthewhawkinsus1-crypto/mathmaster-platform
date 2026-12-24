@@ -4689,6 +4689,15 @@ no switch; the bytes above by number).
 **Not re-done on this cut:** my own keyboard drive (the screens' code differs from the first cut only by the
 import lines and the button's height); the other seven faults of the first cut.
 
+### Added to the sixty-sixth round: the lane's full suite on patches 1 to 5
+
+The teacher view lane reports its full suite on tree `5b79468cf48445038f83859ad4976dca2ef35b9e` (main
+`df50a21a8c9c` with patches 1 to 5), which is the tree I confirmed: 24,950 passed, 0 failed, 2 skipped; lint and
+five browser journeys exit 0. This is the lane's run, not mine; by the integrator's rule CI is the second run.
+
+**Patches 01 to 05: each TAKE, with the owner's yes for the bytes.** The condition I set is met. Patches 06, 07
+and 08 still wait on the lane's runs on `e623c55e1f2b` and `626497b18d92`.
+
 ## A standing step from 23 December: workflow files must parse and keep their jobs
 
 From the integrator, after a step name with a colon and a space reached a landing file unseen (invalid YAML: the
