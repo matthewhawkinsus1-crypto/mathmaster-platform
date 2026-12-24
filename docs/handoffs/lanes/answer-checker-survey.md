@@ -101,6 +101,10 @@ Where they are: Algebra I bank 103, Algebra II bank 209, the district DOL 2 test
 
 ## Latest, newest first (UTC from the clock)
 
+- **2026-12-24 00:59 UTC: every patch still applies on main `498674247c56`** (after #964, #925 and #926), same sha256, in the landing order. Stacked tree `bc35513a37fc`. Whole-stack switch ledger: exit 0. None of the 245 files main changed is a file of mine, and none of my patches is on main yet. No suite has run on this tree yet.
+  - **Browser jobs, on main `5083a3cd6`, tree `8753c47f1111`: the run goes on there.** 58 of 70 pass, 1 is red, 11 are still to finish. The red is `teams-family-emails`, and only by its row in the rig's `KNOWN-LOCAL-RESULTS.md`: both commands exit 9 because the drivers answer an outside address themselves. Every check in them is `ok`, and the job's third command passes. The run was stopped twice by its two-hour limit and carried on; passes are kept.
+  - **After it, once, on the newest main:** platform suite, tool tests, plain checks, first-load bytes, the emulator suites, and the browser jobs that main's moves and my patches both reach. The other browser jobs will not run here on the newer main: CI on the pull request covers those.
+
 - **2026-12-23 20:10 UTC: every emulator suite `full-platform-suite.yml` names is clean on the stacked patches:** 38 suites, 1,700 tests, 0 fail. Main `716113f5d`, tree `43ad4e7bdd20`. With the platform suite, tool tests, plain checks and lint already clean there, only CI's browser jobs are left on this round. They run on main `5083a3cd6`, tree `8753c47f1111`. Then the platform and emulator suites once more, on the newest main.
 
 - **2026-12-23 20:04 UTC, for the integrator: what else guards the question banks.** One choice box a student can be given was deleted from each bank file in turn (the whole question, where questions have one box). Then the 118 other platform tests that read a bank ran, with four release and seed checks. **Every deletion was caught by something else too.** With nothing deleted: 1,142 tests, 0 fail. Tree `fcc22b00db22`, main `716113f5d`.
