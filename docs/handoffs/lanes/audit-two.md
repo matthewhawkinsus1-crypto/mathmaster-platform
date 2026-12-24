@@ -6,7 +6,7 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 | --- | --- |
 | APPROVED-THREE-AS-ONE-LEDGER-RECORDS `614efdaff001…`, records only | **CONFIRMED** |
 | STORED-RECORDS-FIT `bc9d194df5cf…`, tests only | **TAKE** |
-| FUNCTION-CARDS-IN-THE-LAB `79fd49b388d3…`, on COMBINED-APPROVED-NINE | **TAKE**, once the lead says the owner's yes to row 84 covers it, and with the nine's own jobs |
+| FUNCTION-CARDS-IN-THE-LAB `79fd49b388d3…`, on COMBINED-APPROVED-NINE | **TAKE**, with the nine's own jobs. The lead has ruled that the owner's yes to row 84 covers it |
 | PATH-B-ON-WHOLE-SKILL `59c0f334f602…`, on `498674247c56` with #957 | **TAKE WITH CHANGES** (one, and it must go in): as cut, the index it writes is **over Firestore's limit**, so the write would be refused in production. Then the integrator's word and the owner's yes |
 | ASVAB-1-ON-CONTENT-FIXES-2 `81a3d17c6556…`, on `498674247c56` with #959 | **CONFIRMED: TAKE**, once the owner says yes |
 | ONE-SUBMIT-IN-WORK-VIEW `f74d7552c546…`, alone | TAKE on the patch as before. It is **not** in the approved nine: it waits for the owner's yes, and for browser jobs of its own |
@@ -183,6 +183,8 @@ It guards the fault found in PATH-B below: it stores the whole bank with the ser
 | A student's Work View | 1, then 2 from about 1120 wide | windows of about 1120 to 1136: 2 where 400 gives 1. Harmless |
 
 - **A word on the note:** "a student's screen does not change at every width measured" is true of the eleven widths the lane measured, and the Work View differs in that one narrow band. No change needed.
+
+**The owner's yes, by the lead's ruling of 24 December, about 02:16 UTC:** the yes to row 84 covers this patch. In the new view's Lab it keeps the cards as main shows them today, and in a student's Work View between about 1120 and 1136 it gives the two by two that row 84 describes. The owner has been told and may still say otherwise. The first reason checks out: main asks for 300 a card, and the Lab's 816 wide grid fits two of those across.
 
 **Not run here:** the lane's test with 400 put back, the platform suite on this patch, first load, and CI's jobs.
 
