@@ -1,10 +1,11 @@
 # LATE-ANSWERS-ON-RESULTS: a student reads that a late answer waits, and is asked before the solutions
 
 The owner accepted the five sentences (Q471) and choice A, ask first (Q472), on 24 December 2026.
-It rides in the same release as pull request #991, after #990 and #991.
+It rides in the same release as pull request #991, after #990, #991 and #992. [The trees behind it](after-992/README.md).
 
 - Patch: `LATE-ANSWERS-ON-RESULTS.patch`, sha256 `11ef2f871f7b0dbb11262447fffc0e1e9991a4fb121f9e03cad5f6eda0bee85e`
-- Base tree `970b418ca9c1` (main with #990 and #991), tree after `d2a85bf7d8c1`
+- Base tree `e4e4a26f5046` (main with #990, #991 and #992), tree after `edc9d1cfa7a8`. The checks below ran on `d2a85bf7d8c1`,
+  which is the same without #992's one test file.
 - It joins the patches that wait behind it (to the end of polish set A, and the four empty-answer patches) with no conflict.
 
 ## What a student sees
