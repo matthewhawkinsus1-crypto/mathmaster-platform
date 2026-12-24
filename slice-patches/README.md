@@ -44,6 +44,22 @@ Each was checked against the server's own function in the emulator, and each has
 - One line is added to a safety list, `tests/platform/operatorToolDefaults.test.mjs`: the tool refuses when run with no flags.
 - No server function and no page changes. First load: 0 bytes, since nothing the app loads is touched.
 
+### The checker, read against #959 (24 December)
+
+#959 may merge when green (Q396). The checker was run on `main` `60a4f37aa` joined with #959 at `3c68e39ae`.
+
+- **139 of the 148 known faults are gone.** They come off the checker's list. 9 stay.
+- **One new fault, in a question #959 rewrites:** `mm_asvab_mk_7_3A_balance_after_weekly_falls`. It asks where a water level is "in cm from the mark" and offers the same number with a minus sign and without one. Nothing in the question says that below the mark is negative; only the solution does. It shows in 124 of 4,000 versions. This lane passed it on for the content fixes on 23 December.
+- **The changed answers have been read.** The checker lists 814 entries. 674 are questions that separate AI sessions read on 23 December, and nothing but hints or version numbers changed in them since. This lane, an AI session, read the other 140 today and worked every one that has a typed or chosen answer. No wrong answer was found. Most of the 140 are answered only in a drawing tool, so their answers were not checked here. That gap is the same as before.
+
+| Patch | Base (tree) | Tree after | sha256 | State |
+|---|---|---|---|---|
+| `WHOLE-BANK-CHECKER-AFTER-959.patch` | that join, then the two SECURE-TEST patches (`744e3a4764c3`) | `ddf31fb61f65` | `b318da299906ec4be43612ed5733408857f594ce7d4f20f4db97de3e842bfe69` | HELD. Its own test is **red on that one question** until the question is mended. It is not put on the known list: the list is not for getting green |
+
+Only two files differ from the audited checker: the answer record and the known-faults list.
+
+**SECURE-TEST-FACTOR-BOX-KEY meets #959 too.** Its count of choice boxes for Grade 8 is 96, and with #959 it is 99. Whoever lands second changes that one line.
+
 ### Two open pull requests change what to take (24 December)
 
 **PATH-A is replaced. Do not take it.** Pull request #957 holds another lane's fix for the same 72 skills, approved as Q317. It reads 200 of a skill's questions, as PATH-A does. The two clash, so PATH-A is withdrawn and #957 stands.
