@@ -39,6 +39,10 @@
 
 **Tests removed: none.** TEST-QUESTIONS-APART-2 renames four tests in `sharedBankRules.test.mjs`, which now check three collections and not two. The other twenty remove no test name.
 
-**Checks here:** ledger 0 after each. Lint 0 and 1,779 of 1,779 tests in the 178 nearest files, on the same patches over `3641bbfb520f`. **The full run on the end tree `c24ae26021cf` is going.**
+**Full run on the end tree `c24ae26021cf`: clean** (24 December). 23,418 tests, 23,416 pass, 0 fail, 2 skipped. With the emulator: My Math Path 53 of 53, callable isolation 5 of 5, rules 481 of 481, challenge finish 754 of 754, callable boundaries 152 of 152, student deletion 78 of 78. Ledger 0 after each, lint 0, build 0. The browser drivers were not run here.
+
+**Audits:** ten takes all 21, and four takes TEST-QUESTIONS-APART-2, -3 and -4. Both waited only for this run. Those three go in one pull request.
+
+**Next:** TEST-QUESTIONS-APART lands right after #974, which is a real join (`PathCoverageAudit.jsx`, `rolePolicy.test.mjs`). It is cut when the integrator calls that base, and audit ten reads it. The eighteen are line 5 of the priority list.
 
 #934 is not in the base. Every switch is off.
