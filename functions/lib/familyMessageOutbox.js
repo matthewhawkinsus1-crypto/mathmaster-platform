@@ -34,6 +34,7 @@
 const crypto = require("node:crypto");
 const { getSharedSetting, setSharedSetting, txGetSharedSetting } = require("./sharedSettings");
 const { districtStampFor } = require("./districtStamp");
+const { currentTeacherListsInTransaction } = require("./currentTeacher");
 
 let sharedModules = null;
 const loadShared = async () => {
@@ -395,9 +396,16 @@ async function startFamilyMessage({ db, teacherEmail, messageId, attemptId, nowM
 }
 
 /** Write the Parent Contacts record and the message's state together. */
-function writeSent(db, transaction, { ref, stored, update, logContact, nowMs, serverTimestamp, messages, stamp }) {
+async function writeSent(db, transaction, { ref, stored, update, logContact, nowMs, serverTimestamp, messages, stamp }) {
   const contactId = contactIdFor(stored.id);
-  const contact = messages.parentContactForFamilyMessage({ ...stored, ...update }, { ...logContact, nowMs });
+  // The student may have changed class since this was queued: the contact is
+  // read by their teacher now, and still says who sent it. Read before any write.
+  const studentId = text(stored.studentId);
+  const teachers = await currentTeacherListsInTransaction(db, transaction, [studentId]);
+  const contact = {
+    ...messages.parentContactForFamilyMessage({ ...stored, ...update }, { ...logContact, nowMs }),
+    authorizedTeacherEmails: teachers.get(studentId) || [],
+  };
   transaction.set(db.collection("parentContactLogs").doc(contactId), stamp(db.collection("parentContactLogs").doc(contactId), { ...contact, createdAtServer: serverTimestamp() }));
   transaction.update(ref, { ...update, parentContactId: contactId });
   return contactId;
@@ -411,7 +419,7 @@ async function reportFamilyMessage({ db, teacherEmail, messageId, attemptId, out
     const { ref, stored } = await ownMessage(db, transaction, teacher, messageId);
     const { update, logContact } = messages.reportFamilyMessage(stored, { attemptId, outcome, reason, confirmation, nowMs });
     if (logContact) {
-      const parentContactId = writeSent(db, transaction, { ref, stored, update, logContact, nowMs, serverTimestamp, messages, stamp });
+      const parentContactId = await writeSent(db, transaction, { ref, stored, update, logContact, nowMs, serverTimestamp, messages, stamp });
       return { messageId: stored.id, state: update.state, parentContactId };
     }
     transaction.update(ref, update);
@@ -462,7 +470,7 @@ async function resolveFamilyMessage({ db, teacherEmail, messageId, action, nowMs
     const { update, logContact } = messages.teacherFamilyMessageAction(stored, { action, nowMs, by: teacher, others });
     if (outreachRequeue) transaction.set(guard, stamp(guard, { queueGuardAtMs: nowMs, queueGuardMessageId: stored.id }), { merge: true });
     if (logContact) {
-      const parentContactId = writeSent(db, transaction, { ref, stored, update, logContact, nowMs, serverTimestamp, messages, stamp });
+      const parentContactId = await writeSent(db, transaction, { ref, stored, update, logContact, nowMs, serverTimestamp, messages, stamp });
       return { ...messages.familyMessageView({ ...stored, ...update }, nowMs), parentContactId };
     }
     transaction.update(ref, update);

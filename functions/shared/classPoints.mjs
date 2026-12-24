@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
 
+import { currentTeacherList } from './authorizationContext.mjs';
 import { acceptStudentNamePart, resolveStudentIdentity, splitStudentDisplayName } from './studentIdentity.mjs';
 
 // Class Points: a classroom participation reward currency, scoped to
@@ -393,19 +394,17 @@ export const applyTransaction = (account, transaction) => {
  * had.
  *
  * `originTeacherEmail` is frozen at whoever taught the class when this
- * studentId+classId wallet was first created — mirroring the origin/current
- * split in functions/shared/authorizationContext.mjs — and, per MathMaster's
- * existing historical-authorization policy, is never dropped from
- * `authorizedTeacherEmails` even after the class changes hands.
+ * studentId+classId wallet was first created. It is history and gives nobody
+ * access: the list is the student's current teacher only
+ * (functions/shared/authorizationContext.mjs).
+ *
+ * `studentRecord` is the student's roster row. Pass it wherever the student may
+ * have left `classRecord`'s class; without it the class is taken to be theirs.
  */
-export const classPointsAuthorizationContext = ({ classRecord = null, existingRecord = null } = {}) => {
+export const classPointsAuthorizationContext = ({ classRecord = null, existingRecord = null, studentRecord = null } = {}) => {
   const currentTeacher = cleanEmail(classRecord?.teacherOfRecord);
   const originTeacherEmail = cleanEmail(existingRecord?.originTeacherEmail) || currentTeacher;
-  const authorizedTeacherEmails = uniqueEmails([
-    ...(Array.isArray(existingRecord?.authorizedTeacherEmails) ? existingRecord.authorizedTeacherEmails : []),
-    originTeacherEmail,
-    currentTeacher,
-  ]);
+  const authorizedTeacherEmails = currentTeacherList({ student: studentRecord, classRecord });
   return { originTeacherEmail, authorizedTeacherEmails };
 };
 
@@ -417,7 +416,7 @@ export const classPointsAuthorizationContext = ({ classRecord = null, existingRe
  * between classes: a record belonging to a DIFFERENT class than
  * `classRecord` (e.g. a wallet the student earned before moving classes) is
  * left completely untouched, never re-pointed at the student's new class.
- * Only a record for the SAME class gains the new teacher's access, and the
+ * A record for the SAME class changes to the new teacher alone, and the
  * classId itself is never part of the returned change.
  */
 export const reauthorizeClassPointsRecord = (record = {}, { classRecord = null } = {}) => {

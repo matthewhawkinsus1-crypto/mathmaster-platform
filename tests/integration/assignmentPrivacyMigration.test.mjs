@@ -142,10 +142,10 @@ test('a run moves the details off the shared document, verbatim, and keeps the d
   assert.equal(record.studentId, 'pm-student-1');
   assert.equal(record.assignmentId, 'pm-a1');
   assert.equal(record.source, 'migrated-from-assignment');
-  assert.deepEqual([...record.authorizedTeacherEmails].sort(), ['former.teacher@example.test', 'teacher.a@example.test'], 'readable by the granting teacher and the teacher of record');
+  assert.deepEqual(record.authorizedTeacherEmails, ['teacher.a@example.test'], 'readable by the teacher of record, not the one who granted it');
 
   const last = (await grant('pm-student-3', 'pm-zz-last')).data();
-  assert.deepEqual(last.authorizedTeacherEmails, ['teacher.b@example.test'], 'a teacher who is both is listed once');
+  assert.deepEqual(last.authorizedTeacherEmails, ['teacher.b@example.test'], 'the teacher of record');
   assert.deepEqual((await overrides('pm-zz-last'))['pm-student-3'].extension, { dateKey: '2026-10-08', grantedAt: 1759300000000 }, 'the last page was reached and minimized');
 
   const audits = await db.collection(ADMIN_AUDIT_COLLECTION).where('action', '==', 'assignment_privacy_migrated').get();

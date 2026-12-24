@@ -36,6 +36,7 @@
 const crypto = require("node:crypto");
 const { getSharedSetting, setSharedSetting, txGetSharedSetting } = require("./sharedSettings");
 const { districtStampFor } = require("./districtStamp");
+const { currentTeacherListsInTransaction } = require("./currentTeacher");
 
 let sharedModules = null;
 const loadShared = async () => {
@@ -360,10 +361,14 @@ async function startTeamsNotice({ db, teacherEmail, jobId, attemptId, nowMs }) {
 }
 
 /** Write the Parent Contacts records and the job's state together. */
-function writeSent(db, transaction, { ref, stored, update, logContacts, nowMs, serverTimestamp, notices, stamp }) {
+async function writeSent(db, transaction, { ref, stored, update, logContacts, nowMs, serverTimestamp, notices, stamp }) {
   const contacts = notices.parentContactsForTeamsNotice({ ...stored, ...update }, { ...logContacts, nowMs });
+  // Each contact is read by that student's teacher now, who may not be the
+  // teacher who sent it. Every row is read before any write.
+  const teachers = await currentTeacherListsInTransaction(db, transaction, contacts.map(({ record }) => record.studentId));
   contacts.forEach(({ id, record }) => {
-    transaction.set(db.collection("parentContactLogs").doc(id), stamp(db.collection("parentContactLogs").doc(id), { ...record, createdAtServer: serverTimestamp() }));
+    const authorizedTeacherEmails = teachers.get(record.studentId) || [];
+    transaction.set(db.collection("parentContactLogs").doc(id), stamp(db.collection("parentContactLogs").doc(id), { ...record, authorizedTeacherEmails, createdAtServer: serverTimestamp() }));
   });
   const parentContactIds = contacts.map(({ id }) => id);
   transaction.update(ref, { ...update, parentContactIds });
@@ -378,7 +383,7 @@ async function reportTeamsNotice({ db, teacherEmail, jobId, attemptId, outcome, 
     const { ref, stored } = await ownJob(db, transaction, teacher, jobId);
     const { update, logContacts } = notices.reportTeamsNotice(stored, { attemptId, outcome, reason, confirmation, nowMs });
     if (logContacts) {
-      const parentContactIds = writeSent(db, transaction, { ref, stored, update, logContacts, nowMs, serverTimestamp, notices, stamp });
+      const parentContactIds = await writeSent(db, transaction, { ref, stored, update, logContacts, nowMs, serverTimestamp, notices, stamp });
       return { jobId: stored.id, state: update.state, recipients: update.recipients.length, parentContactIds, reason: update.reason };
     }
     transaction.update(ref, update);
@@ -425,7 +430,7 @@ async function resolveTeamsNotice({ db, teacherEmail, jobId, action, acknowledge
     }
     const { update, logContacts } = notices.teacherTeamsNoticeAction(stored, { action, nowMs, by: teacher, acknowledged: acknowledged === true, classJobs });
     if (logContacts) {
-      const parentContactIds = writeSent(db, transaction, { ref, stored, update, logContacts, nowMs, serverTimestamp, notices, stamp });
+      const parentContactIds = await writeSent(db, transaction, { ref, stored, update, logContacts, nowMs, serverTimestamp, notices, stamp });
       return { ...notices.teamsNoticeView({ ...stored, ...update }, nowMs), parentContactIds };
     }
     transaction.update(ref, update);

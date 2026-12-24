@@ -411,22 +411,22 @@ test('a brand new record is originated at whoever currently teaches the class', 
   assert.deepEqual(context, { originTeacherEmail: TEACHER_A, authorizedTeacherEmails: [TEACHER_A] });
 });
 
-test('an existing record keeps its origin teacher and gains the new teacher of record', () => {
+test('an existing record keeps its origin as history and is read by the new teacher of record alone', () => {
   const existing = { originTeacherEmail: TEACHER_A, authorizedTeacherEmails: [TEACHER_A] };
   const context = classPointsAuthorizationContext({ classRecord: classA({ teacherOfRecord: TEACHER_B }), existingRecord: existing });
-  assert.equal(context.originTeacherEmail, TEACHER_A, 'the original issuing teacher is never dropped');
-  assert.deepEqual([...context.authorizedTeacherEmails].sort(), [TEACHER_A, TEACHER_B].sort());
+  assert.equal(context.originTeacherEmail, TEACHER_A, 'who first issued it is history');
+  assert.deepEqual(context.authorizedTeacherEmails, [TEACHER_B]);
 });
 
-test('same class, teacher changes A to B: the new teacher gains access and the record\'s classId never moves', () => {
+test('same class, teacher changes A to B: the list becomes B alone and the record\'s classId never moves', () => {
   const record = {
     schemaVersion: 1, studentId: 'S1', classId: 'class-a', balance: 6, lifetimeEarned: 6, lifetimeSpent: 0,
     originTeacherEmail: TEACHER_A, authorizedTeacherEmails: [TEACHER_A],
   };
   const change = reauthorizeClassPointsRecord(record, { classRecord: classA({ teacherOfRecord: TEACHER_B }) });
   assert.ok(change, 'a change should be produced when the teacher of record actually changed');
-  assert.equal(change.originTeacherEmail, TEACHER_A, 'historical accountability: the original issuing teacher keeps access');
-  assert.deepEqual([...change.authorizedTeacherEmails].sort(), [TEACHER_A, TEACHER_B].sort());
+  assert.equal(change.originTeacherEmail, TEACHER_A, 'who first issued it is history');
+  assert.deepEqual(change.authorizedTeacherEmails, [TEACHER_B]);
   // The change must never carry classId or balance — reauthorization grants
   // access, it never touches what class a wallet belongs to or what it holds.
   assert.equal('classId' in change, false);

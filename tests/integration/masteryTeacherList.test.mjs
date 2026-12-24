@@ -148,13 +148,19 @@ test('a record already emptied names the teacher again at the student\'s next an
   assert.deepEqual(await lists(studentId), both({ emails: [TEACHER_A], classId: CLASS_A, originTeacherEmail: TEACHER_A }));
 });
 
-test('after a move, the list the move wrote is kept: the former teacher and the new one', async () => {
+test('after a move, only the new teacher: whoever the stored record or a late answer still names', async () => {
   const studentId = id('moved');
-  // What reauthorizeStudentRecords leaves behind.
-  const moved = { classId: CLASS_B, originClassId: CLASS_A, originTeacherEmail: TEACHER_A, authorizedTeacherEmails: [TEACHER_A, TEACHER_B] };
-  await db.collection('studentMasteryProfiles').doc(studentId).set({ studentId, profiles: {}, ...moved });
+  const former = { classId: CLASS_A, originClassId: CLASS_A, originTeacherEmail: TEACHER_A, authorizedTeacherEmails: [TEACHER_A] };
+  const now = both({ emails: [TEACHER_B], classId: CLASS_B, originTeacherEmail: TEACHER_A });
+  // A record the move did not reach, then an answer that names nobody.
+  await db.collection('studentMasteryProfiles').doc(studentId).set({ studentId, profiles: {}, ...former });
   await assignmentAnswer(studentId);
-  assert.deepEqual(await lists(studentId), both({ emails: [TEACHER_A, TEACHER_B], classId: CLASS_B, originTeacherEmail: TEACHER_A }));
+  assert.deepEqual(await lists(studentId), now);
+  // An answer given before the move, whose event reaches the trigger after it.
+  await pathAnswer(studentId, 'before-the-move', former);
+  assert.deepEqual(await lists(studentId), now);
+  assert.equal(await dashboardFinds(TEACHER_A, studentId), false);
+  assert.equal(await dashboardFinds(TEACHER_B, studentId), true);
 });
 
 test('nobody is guessed: no class and no teacher, or no roster row, names no one', async () => {

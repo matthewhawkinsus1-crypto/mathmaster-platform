@@ -297,7 +297,7 @@ test('combining jordan.sample and 118122: dry run, refusals, the merge, the reti
   const evidence = await subDocs(KEEP, 'evidenceEvents');
   assert.deepEqual(Object.keys(evidence).sort(), ['ev-keep-daily', 'ev-retire-september', 'ev-retire-shared']);
   assert.equal(evidence['ev-retire-shared'].studentId, KEEP);
-  assert.deepEqual([evidence['ev-retire-shared'].classId, evidence['ev-retire-shared'].authorizedTeacherEmails], [CLASS, [OTHER_TEACHER, TEACHER]], 'KEEP\'s teacher can read the copied evidence');
+  assert.deepEqual([evidence['ev-retire-shared'].classId, evidence['ev-retire-shared'].authorizedTeacherEmails], [CLASS, [TEACHER]], 'KEEP\'s teacher, and nobody else, can read the copied evidence');
   assert.deepEqual(Object.keys(await subDocs(KEEP, 'engagementMinutes')), ['lesson-september__20341']);
 
   // RETIRE: kept, retired, holding no number; its records not rewritten, and
@@ -310,7 +310,7 @@ test('combining jordan.sample and 118122: dry run, refusals, the merge, the reti
   const retireEvidence = await subDocs(RETIRE, 'evidenceEvents');
   for (const [id, data] of Object.entries(original[`${RETIRE}/evidenceEvents`])) {
     assert.deepEqual(access(retireEvidence[id]), access(data), `${id} is not rewritten`);
-    assert.deepEqual([retireEvidence[id].classId, retireEvidence[id].authorizedTeacherEmails], [null, [OTHER_TEACHER]], `${id} leaves the old class's view`);
+    assert.deepEqual([retireEvidence[id].classId, retireEvidence[id].authorizedTeacherEmails], [null, []], `${id} leaves the old class's view`);
   }
   assert.equal((await db.collection('studentAliases').doc(RETIRE).get()).exists, true, 'identity stays with RETIRE');
   assert.equal((await auth.getUser(GOOGLE_UID)).disabled, true, 'its Google sign-in user is disabled');

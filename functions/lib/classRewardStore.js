@@ -332,7 +332,10 @@ async function resolveClassRewardRequest(db, {
     if (plan.refund) {
       if (!refundSnap.exists) {
         const account = accountSnap.exists ? accountSnap.data() : classPoints.emptyAccount({ studentId, classId });
-        const authorization = classPoints.classPointsAuthorizationContext({ classRecord, existingRecord: accountSnap.exists ? account : null });
+        // A decline may come after the student has left this class.
+        const authorization = classPoints.classPointsAuthorizationContext({
+          classRecord, existingRecord: accountSnap.exists ? account : null, studentRecord: studentSnap.data() || {},
+        });
         const refund = rules.buildClassRewardRefund({
           request: { ...request, requestDocId: input.requestDocId },
           sourceType: classPoints.SOURCE_TYPES.REWARD_REFUND,
@@ -363,7 +366,7 @@ async function resolveClassRewardRequest(db, {
  * A class changed hands (or a student joined it): give the class's current
  * teacher of record access to this student's reward requests FOR THAT CLASS,
  * exactly as the wallet and ledger rows are re-pointed (reauthorizeClassPointsRecord:
- * same class only, origin frozen, the access list grows). Without this the new
+ * same class only, origin frozen, the list becomes the new teacher). Without this the new
  * teacher's pending panel — a query on authorizedTeacherEmails — never shows
  * the request, and the old teacher can no longer resolve it, so the student's
  * points stay locked. Called from reauthorizeStudentRecords in functions/index.js.
