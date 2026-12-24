@@ -55,7 +55,7 @@ Each was checked against the server's own function in the emulator, and each has
 | Patch | Base (tree) | Tree after | sha256 | State |
 |---|---|---|---|---|
 | `PATH-B-ON-WHOLE-SKILL.patch` | `main` `498674247` with #957 at `3292cf33d` (`0e42723f0e52`) | `5b202067ab97` | `59c0f334f602c1185ac1a818913ac685d22304d8b20809bf5eba72fcc8581530` | **DO NOT TAKE, in any cut. HELD.** See below |
-| `STORED-RECORDS-FIT.patch`, tests only | `main` `498674247` (`74a92766b67d`) | `6fe2ec6d8458` | `bc9d194df5cf59fdaf0be481dad94ba3560f4e7049181a4980c8d068242dff55` | HELD: needs an audit. Nothing anybody sees changes |
+| `STORED-RECORDS-FIT.patch`, tests only | `main` `498674247` (`74a92766b67d`) | `6fe2ec6d8458` | `bc9d194df5cf59fdaf0be481dad94ba3560f4e7049181a4980c8d068242dff55` | Audit two: **TAKE.** Nothing anybody sees changes. The full suite has not run on it |
 | `ASVAB-1-ON-CONTENT-FIXES-2.patch` | `main` `498674247` with #959 at `3c68e39ae` (`03e7b5dbdfb9`) | `6e78adf73aea` | `81a3d17c6556563cb39b4b4d820a0a68cfe9e38734ab15a56464114147a913ca` | Audit two: CONFIRMED, TAKE on the owner's yes. HELD for a clean full run and the owner's word on what the page left out |
 
 - **PATH-B, the fault audit two found.** The record it writes for each course is too big for Firestore, which allows 40,000 index entries a record. It comes to between 41,312 and 42,597, against about 27,000 on `main`. In production the write would be refused. The emulator does not check that limit, so this lane's tests could not see it. The older cut, `fd87beebdfc9…`, has the same fault, and its TAKE is withdrawn.
