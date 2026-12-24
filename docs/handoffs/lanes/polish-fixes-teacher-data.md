@@ -2,6 +2,25 @@
 
 Newest first.
 
+## 2026-12-24, 13:22 UTC: row 147, patch A: the ten lines, for the integrator to compare with the text put to the owner
+
+**Before A merges, the integrator compares these with the text the owner was shown for Q389** (lanes lead, 13:21 UTC: no page the lead can read quotes the ten). `TEST-CHECKS-TEN-LINES.patch`, `2c47f15292cf`. The same table is in the patch's note, `docs/plans/switch-ledger/notes/test-checks-words.md`; the new words were compared with the code by script.
+
+| # | Today | New |
+| --- | --- | --- |
+| 1 | Secure Test can issue equivalent questions for every target | Each part of the Test has enough kinds of question |
+| 2 | Test: configured or secure reference resolved | The Test's plan was found |
+| 3 | Review: configured | This lesson has a Review section |
+| 4 | Corrections: policy-driven | taken out: always ticked, it tested nothing |
+| 5 | Retest: policy-driven secure phase | taken out: the same |
+| 6 | Retest has parallel coverage for every target | Each part has a spare kind of question, or one that makes new versions |
+| 7 | Every declared family can be privately graded on the server | MathMaster can grade every kind of question in the Test's plan |
+| 8 | No secure stage is authored as client-visible content | No section of this lesson is marked Test, Retest or Quiz |
+| 9 | No secure answer key is serialized to student clients | No answer field was found in the Test's plan |
+| 10 | All 12 secure questions can render using their required MathMaster tools; or: Every secure question can render using its required MathMaster tool | All 12 questions can be shown with the tools they need; or: Every question can be shown with the tool it needs |
+
+**Browser jobs of A:** four run. **Nine of the earlier thirteen are left out:** `pass3-student-journeys`; `browser-accessibility-ratchet`; `browser-accessibility-new-teacher-view`; `browser-teacher-large-text` 1, 2 and 3; `browser-teacher-a11y-sweep` 1, 2 and 3. Why: there the test school answers with an empty list, so none of the ten lines is drawn, and A changes no file under `src/`. The lead agrees with the choice.
+
 ## 2026-12-24, 13:22 UTC: no browser run of this lane was empty; each result now says how many jobs ran
 
 **From the lanes lead, 13:22 UTC:** a name given to `--only` that matches no job runs nothing and exits 0; check that the number of jobs that ran is the number asked for, and say it. **Known chance reds on main alone:** `secureExamNavigation.mjs`, "the record keeps the points beside the answers" (about 1 in 10; #961 cures it), and `afterLastMiss.mjs` in `pass3-student-screens-2`. Report either as red with its count.
