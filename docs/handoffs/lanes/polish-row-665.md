@@ -1,6 +1,6 @@
 # Polish row 665: the student's card stays beside the pressed name
 
-**Third cut on the firm base: audit eleven's ledger record, and the integrator's ask that CI runs the browser check. Not merged.**
+**Third cut on the firm base: audit eleven's ledger record, and the integrator's ask that CI runs the browser check. Audit eleven: TAKE, with the owner's yes. Not merged.**
 
 | | |
 |---|---|
@@ -51,6 +51,8 @@ Third cut (the integrator's ask, sent while the second was being cut): something
 - `scripts/lib/ciAreas.mjs`: `tests/browser/matrixStudentPanel*` in the workflow's area, so a pull request that changes only the check still runs it.
 
 Checked for the third cut, on the base with the patch: the browser check against the teacher harness's own server (port 5188), 33 of 33; the tests that read the workflow and the areas, with my unit test, the ledger and writing tests, 252 of 252; the ledger against the firm base exits 0. **The workflow itself has not run**: nothing here runs GitHub's workflows.
+
+Audit eleven on the third cut (sha256 `4365dd68cbe9…`, tree `47a266ad53c2`): **TAKE, with the owner's yes.** It confirmed the tree, the ledger and lint; that the workflow still parses with no job lost and one step more; the browser check against the teacher harness server, 33 of 33, and 29 pass, 4 fail without the fix; and that changing the step's command turns two tests red.
 
 Its note, not a condition: the browser check's page has no card taller than the screen, so there it goes red only if the card is not sticky. The maximum height and inner scroll are held by the unit test alone. Not changed in this cut.
 
