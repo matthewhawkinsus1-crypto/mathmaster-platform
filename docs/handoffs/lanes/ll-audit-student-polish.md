@@ -8,9 +8,9 @@ The audit lane for the student polish patches. It builds nothing and fixes nothi
 
 Read on the decisions page (Q347, Q356), `claude/district-platform-phase2` at `3ae908d2b`. A yes lets a patch merge once its checks are clean and its TAKE stands. It is not a release.
 
-- **Covered:** the assignment sheet on a small phone (rows 411, 495, 496); ROW-23, ROW-24 and ROW-235's sentences; the verdict kept in sight on a phone, in narrow windows too (row 476).
-- **Not covered, so still "once the owner says yes":** ASSIGNMENT-SHEET-FORMULAS-FIT; the strip; row 408, older Safari, and its notice; the bar patch; 167 L and C.
-- **The one that matters:** my verdict is that the three sheet patches land only together with FORMULAS-FIT. Without it a student with large text on a phone sees formulas cut at the side. So the approved three wait for a yes to that one. Its question is with the lanes lead.
+- **Covered:** the assignment sheet on a small phone (rows 411, 495, 496) **with ASSIGNMENT-SHEET-FORMULAS-FIT**, so FOUR-JOINED `3294c5909dba…` as a whole; ROW-23, ROW-24 and ROW-235's sentences; the verdict kept in sight on a phone, in narrow windows too (row 476).
+- **Not covered, so still "once the owner says yes":** the strip; row 408, older Safari, and its notice; the bar patch; 167 L and C.
+- **Corrected 01:30 UTC:** I first wrote that FORMULAS-FIT had no yes. It has: the eight-groups page of Q347 says rows 411 and 495 go in with "a fix that keeps formulas inside their cards". My condition, the three sheets only together with it, is met by FOUR-JOINED.
 
 ### Second forms on main `498674247c56`, 2026-12-24, 01:25 UTC
 
