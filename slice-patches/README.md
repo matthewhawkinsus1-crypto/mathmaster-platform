@@ -120,45 +120,17 @@ Only the ledger's words and one line of the note changed since the audited 62ff6
 - On main df50a21a8, both patches together: 22,904 tests, 22,902 passed, 0 failed, 2 skipped; `secureExamNavigation.mjs` 649 of 649.
 - `secureExamNavigation.mjs`: 636 of 637, then 637 of 637. The one failure is explained: it is the fault below, on main, not this patch.
 
-## `STEP-BOX-CURSOR.patch`: a number typed in a step loses its digits
+## The two `STEP-BOX-CURSOR` patches: WITHDRAWN
 
-**ON HOLD, do not open: pull request #961 already fixes this fault and changes the same lines.** Being checked against #961 now.
+Pull request #961 (row 522, the owner's Q313) already fixes the same fault, on the same lines, in secure Tests and My Math Path. Audit eight tried it joined to
+main 96734c77e and the slip patches: every case closed, in Corrections too, `secureExamNavigation.mjs` 669 of 669. The files are gone from this folder; the last
+commit that has them is ce5c988f3. The 1-of-637 failure above was this fault, so it can still turn up until #961 is on main.
 
-sha256 `c64f4df2e7c8a147426d17c64f72708c41114da09f9b2fa69608ca44df9d4667`, on main df50a21a8, resulting tree `1b346cf3542d0022c0080212f6ce46aeec375275`.
-Over #978 and SECURE-ONE-SLIP-2 it applies too: `2957f3cbad0a583d37c5ba0854a70f52e5aa0e22`. **The owner's yes: Q449**, and both conditions are met: the full run is clean and audit eight says TAKE on these bytes.
-Shared file: `src/components/question/RichQuestionRuntime.jsx`, one new line with its comment, one changed line.
+## `CORRECTIONS-STEP-CHECK.patch`: a test only, after #961
 
-In a secure Test, an answer box that a step opens by itself took the cursor while the student was still typing the step. A run of 10 was kept as 1
-and the 0 went into the answer. The pair of numbers and the table row did the same. A step typed again added to an answer already given: -2 became -22.
-Now that box leaves the cursor where it is. Classwork, Practice and the DOL never had the fault (typed on main).
-
-**Not fixed here (audit eight's find):** in My Math Path and Corrections, after "Check my step" says right, a step cleared and typed again can lose a
-digit the same way (3 of 3 each, on main). It gets its own patch and needs its own yes: Q449 is for secure Tests.
-
-- The typed checks in `secureExamNavigation.mjs` are red without the fix and green with it. Those in `showTheStep.mjs` are guards: green on main too.
-- The driver's own order, 60 times at each size: 5 lost on main, 0 with the fix. This is the 1-of-637 failure above.
-- `secureExamNavigation.mjs` 655 of 655; `showTheStep.mjs` 171 of 171; `secureResults.mjs` 350 of 350. Ledger 0, lint 0. First load as written the same.
-- First full suite (tree 85dfee549870): 22,897 tests, 22,894 passed, **1 failed**, 2 skipped. The failure was this patch's: `answerEntryUx.test.mjs` pins the
-  exact line that was changed. It now asks for the old rule in full, the new condition, and what that condition means. The browser runs above are on
-  that tree; the product code has not changed since. Full suite on the final tree
-  1b346cf3542d: 22,897 tests, 22,895 passed, 0 failed, 2 skipped, exit 0.
-- In the repository one lesson has a step (Algebra 2 Honors Thanksgiving packet, Unit 8, in Classwork). Lessons teachers made were not looked at.
-
-## `STEP-BOX-CURSOR-2.patch`: the same in My Math Path and Corrections (at audit eight)
-
-**ON HOLD, do not open: pull request #961 already fixes this fault and changes the same lines.** Being checked against #961 now.
-
-sha256 `c968b6b2d9c2c1649ee40dc1379c21c613548b8d8d0b7c3ec932206adfb1c132`, on main 96734c77e with SECURE-ONE-SLIP, SECURE-ONE-SLIP-2 and STEP-BOX-CURSOR on it (tree
-`d20ebea7cb344260733387c3e1ed5adb6ac5e2d8`), resulting tree `62590b02f07043d520a443e4bddc8ef795a20c31`. It must land after STEP-BOX-CURSOR.
-The owner's yes to building it: Q457. **Its merge needs his yes by number.**
-
-After "Check my step" says right, a step cleared and typed again no longer loses a digit into the answer. "Check my step" still moves the cursor to the box.
-
-- Shared files: `RichQuestionRuntime.jsx`, `PathResponseFields.jsx`, `checkpointShape.js`.
-- The new browser checks are red without the fix and green with it (the red run was on an earlier form with the same checks).
-- Gate on the old base (tree b9d635619081, main df50a21a8): full suite 22,901 tests, 22,899 passed, 0 failed, 2 skipped; `showTheStep.mjs` 175 of 175;
-  `secureResults.mjs` 354 of 354; `secureExamNavigation.mjs` 655 of 655. Recut since because main added a ledger record for the same file.
-- On the new base: ledger 0, lint 0, the related tests pass, first load as written the same as main's with all four patches on. The full suite has not been run there.
+sha256 `56feb789156c8ecf79f56718ced9900f1126f69542b4f27e2f0535bb9a389d5c`, on #961 joined to main 96734c77e (tree `25a9a45af7ffaab91240f020e5034355202ba1bd`), resulting tree `721c3269cb1387c0265d4c3cb7c3fbf3bc48951e`.
+#961 has no typed check in Corrections. This adds it to `secureResults.mjs`: an accepted step typed again as a longer number stays in its own box. Audit eight ran
+these lines on #961: they pass. No product code, ledger 0.
 
 ## `TOOLS-CLEAR-OF-FRACTION.patch`: "Language tools" against a fraction on a phone (BEING GATED, do not open yet)
 

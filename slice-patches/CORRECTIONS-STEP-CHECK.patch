@@ -1,0 +1,34 @@
+diff --git a/tests/browser/secureResults.mjs b/tests/browser/secureResults.mjs
+index 9dd6126d2..50830985d 100644
+--- a/tests/browser/secureResults.mjs
++++ b/tests/browser/secureResults.mjs
+@@ -503,6 +503,29 @@ for (const device of DEVICES) {
+     check(await scope.locator('[data-secure-answer-editor]').count() === 0, at('corrections step: no answer box before the step'));
+     check(await scope.locator('form button[type="submit"]').isDisabled(), at('corrections step: Submit waits for the step'));
+     const press = async (...keys) => { for (const key of keys) { await page.keyboard.press(key); await new Promise((resolve) => { setTimeout(resolve, 30); }); } };
++    // An accepted step, (0, 4) and (1, 7), whose run is typed again as 12, key by
++    // key: the box opens at the 1 and leaves the cursor in the step.
++    await stepBox.locator('svg[data-mm-plane]').focus();
++    await press('ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowUp', 'Enter', 'ArrowRight', 'ArrowUp', 'ArrowUp', 'ArrowUp', 'Enter');
++    await stepBox.locator('[data-step-entry="rise"]').fill('3');
++    await stepBox.locator('[data-step-entry="run"]').fill('1');
++    await stepBox.locator('[data-step-check]').click();
++    await scope.locator('[data-secure-answer-editor]').first().waitFor({ state: 'visible', timeout: 8000 });
++    await page.waitForTimeout(400);
++    check(await page.evaluate(() => Boolean(document.activeElement?.closest?.('[data-secure-answer-editor]'))), at('corrections step: Check my step puts the cursor in the box it opens'));
++    await stepBox.locator('[data-step-entry="run"]').focus();
++    await press('Control+A', 'Backspace');
++    await page.keyboard.type('12', { delay: 180 });
++    await page.waitForTimeout(400);
++    const again = await page.evaluate(() => ({
++      run: document.querySelector('[data-step-entry="run"]')?.value,
++      cursor: document.activeElement?.getAttribute('data-step-entry') || document.activeElement?.tagName,
++    }));
++    check(again.run === '12' && again.cursor === 'run', at('corrections step: an accepted step typed again as a longer number stays in its own box'), JSON.stringify(again));
++    await stepBox.getByRole('button', { name: 'Clear my points' }).click();
++    // Back to the origin, where the next points are counted from.
++    await stepBox.locator('svg[data-mm-plane]').focus();
++    await press('ArrowLeft', ...Array(7).fill('ArrowDown'));
+     // (0, 4) and (1, 5): the second is off y = 3x + 4.
+     await stepBox.locator('svg[data-mm-plane]').focus();
+     await press('ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowUp', 'Enter', 'ArrowRight', 'ArrowUp', 'Enter');
