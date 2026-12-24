@@ -6,7 +6,7 @@
 |---|---|---|---|
 | `1-THE-TWELVE.patch` | `2ce9da979b91e49b02e3f41b92742ee1be883180be9b4e33ff5d0dbca4f5d89c` | `c8decc857e478c07bbeb0e5badb1a05f640bcd1c` | the twelve approved files and one ledger commit (13 commits) |
 | `2-THE-LATER-SET.patch` | `0c2fb3b4a92ff93b66ff480ee37e8a94876afd8f35ac7c8ba9875f99985d7b70` | `1f1fe818c8679b1ca5427e5c1337f38c2f276757` | files 13 and 15 to 20 and one ledger commit (47 commits) |
-| `3-PATH-CLAIMS-NO-RECENT-WORK.patch` | `09c022881645bb6b4f1c8b475cd60768cab71045fa727e03f11202e01549d654` | `251ada459cb6adc6ac457e3c8ba63a075a58c2ce` | row 578, the owner's words (Q442); not audited yet |
+| `3-PATH-CLAIMS-NO-RECENT-WORK.patch` | `09c022881645bb6b4f1c8b475cd60768cab71045fa727e03f11202e01549d654` | `251ada459cb6adc6ac457e3c8ba63a075a58c2ce` | row 578, the owner's words (Q442); its merge waits for the owner's yes |
 
 ## The joins, for the audit
 
@@ -19,6 +19,10 @@ The audited cuts stood on a queue of pull requests that are not all on main. Fiv
 5. **`ProctorLiveMonitor.jsx`, file 15.** The approved buttons, with main's own rules for which button shows; `proctorSessionControls` is not on main.
 
 In the workflow file, one step of another pull request ("A question opens on its work") came in with a join and was taken out. The other joins are ledger records.
+
+**Audit nine: TAKE** on all three, 24 December. Files 1 and 2 once their full runs end clean; file 3 with the owner's yes to merge. The owner has said yes to file 20 inside the later set (Q441).
+
+**Landing order:** #928 meets file 1 in two ledger records, and files 2 and 3 in `LoginScreen.jsx`, `gradebookTabView.jsx`, `GradebookAssignmentBar.jsx` and `LessonPreflightModal.jsx`. Whichever lands second needs a new cut, and audit nine reads those joins.
 
 ## Checks
 
