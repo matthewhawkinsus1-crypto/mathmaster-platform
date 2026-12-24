@@ -61,21 +61,30 @@ They follow #974, and are moved again once that `main` is real. Each needs the o
 
 ## #961, then #974: after polish set A
 
-The lead's order, 24 December 2026: #990, #991, #955, #960, #962, polish set A, then these two. That `main` was rebuilt here and gives the
-tree the polish lane states, `c8c7f3daa0b0b8f90c34019446260c81ce04a128`. This replaces the earlier join for #974.
+The lead's order, 24 December 2026, 14:00 UTC: #990, #991, #992, LATE-ANSWERS-ON-RESULTS, #955, #960, #962, polish set A, then these two.
+That `main` was rebuilt here, every step the tree the blank-submit lane states, and ends at `3641bbfb520fb8cff0e87d966d0197e6cc8bc3b7`.
 
 | Pull request | Head | Patch | sha256 | Tree when joined |
 | --- | --- | --- | --- | --- |
-| #961 | `ec3dded0d59d` | `JOIN-961-after-set-A.patch` | `b4270192d26552430fab3b14ca950bd3c4ed71dd8500b744f66fbc7aa90c65b7` | `1e9a32b66e26a5082bf98d10c13114a6146b7aa0` |
-| #974 | `566f371263ce` | `JOIN-974-after-961.patch` | `fd638f8fd91af49f42224c3a3b49291b411bd30f6a20628830a45d51da8b686d` | `21cb00fd8a003240df86313cd9522fce8e36d1ec` (on `main` without #961: `ed8ca6be9b87cddf5cd4e6febee5febcaa987789`) |
+| #961 | `ec3dded0d59d` | `JOIN-961-after-set-A.patch` | `b4270192d26552430fab3b14ca950bd3c4ed71dd8500b744f66fbc7aa90c65b7` | `5b6a1d800cb9b56fc955e30304a5a6af8cf6b639` |
+| #974 | `566f371263ce` | `JOIN-974-after-961.patch` and one step by hand | `fd638f8fd91af49f42224c3a3b49291b411bd30f6a20628830a45d51da8b686d` | `eef02238b9bef0d5a75c3a953314d3452b84f683` (on `main` without #961: `33d67e5c882166fd7ef03c4e780b16df5a795676`) |
 
-For each: on the head, `git merge --no-commit --no-ff <main>`; `git checkout --theirs` and `git add` every file git names as a conflict;
-`git apply --index` the patch; `git write-tree` must give the tree above.
+1. On the pull request's head, `git merge --no-commit --no-ff <main>`.
+2. **#974 only, first:** `tests/rules/securityRules.test.mjs` conflicts at its imports. Take out the three marker lines and keep both imports:
+   `sed -i '/^<<<<<<< /d;/^=======$/d;/^>>>>>>> /d' tests/rules/securityRules.test.mjs`, then `git add` it.
+   **Do not take `main`'s side of this file:** nothing would complain, and #974's change to it would be lost.
+3. `git checkout --theirs` and `git add` every other file git names. They must be exactly these; if another is named, stop.
+   - #961: the switch-ledger record of `PathResponseFields.jsx`.
+   - #974: the switch-ledger records of `App.jsx`, `TeacherWorkspace.jsx`, `TeacherSecureExamDashboard.jsx`, `PathCoverageAudit.jsx` and
+     `TestCycleControls.jsx`, and `src/app/teacher/TeacherWorkspace.jsx`.
+4. `git apply --index` the patch. `git write-tree` must give the tree above.
 
-- **#961:** one switch-ledger record conflicts, `PathResponseFields.jsx.json`.
-- **#974:** five switch-ledger records and **one source file**, `src/app/teacher/TeacherWorkspace.jsx`: #974 takes out the import of the
-  address check, and set A adds `classHasBegun` to the import on the next line. Both are kept.
+Joined by hand: in `TeacherWorkspace.jsx` #974 takes out the import of the address check and set A adds `classHasBegun` on the next line;
+both are kept. In `securityRules.test.mjs` LATE-ANSWERS-ON-RESULTS and #974 each add an import at the same place; both are kept.
 
-Ledger 0 for each on the one before; lint 0. The full suite with both on is running.
+Every added and removed line outside the switch ledger is the pull request's own. Ledger 0 for each on the one before; lint 0.
+`securityRules.test.mjs` on the emulator with both on: 79 of 79. Test names removed: #961 none, 3 added; #974 2, both rewritten under new
+names, 8 added in all. On the `main` before this order (`c8c7f3daa0b0`) the trees were `1e9a32b66e26` and `21cb00fd8a00`; the full platform
+suite is running on that last one.
 
 Nothing here is merged or released.
