@@ -15,6 +15,7 @@ Measured 24 December, 06:20 UTC, with the measure CI uses (gzip 9). Main is `df5
 | Question bench (Q397) | 699,958 | 6,689 | 815,079 | 5,928 |
 | Skill cards (Q405) | 699,962 | 6,685 | 815,065 | 5,942 |
 | "Your school", its switch off (Q406) | 699,962 | 6,685 | 815,065 | 5,942 |
+| Row 459 (no yes yet) | 699,980 | 6,667 | 815,501 | 5,506 |
 
 - The limit is the baseline in `scripts/first-load-baseline.json` plus 8,192: 709,627 for student Home and 828,676 for teacher Home. The standards' patch lowers the baseline, so from its line on the limits are 706,647 and 821,007. Going over the baseline is allowed; CI fails only above the limit.
 - The last three patches add nothing as written. The downloaded size still moves by a few bytes, because the names of the built files change.

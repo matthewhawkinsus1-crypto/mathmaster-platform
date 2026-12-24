@@ -1,39 +1,22 @@
-From 4fa8766dfed05172402e605c2994f36a50a86e96 Mon Sep 17 00:00:00 2001
-From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 11:26:43 +0000
-Subject: [PATCH] Home is calm the morning after a lesson, when the class has
- nothing to open (polish walk row 459)
-
-Yesterday's live records are not drawn as today's, and a student with nothing to open is not called late. Both teacher views. Waits for the owner's yes.
-
-Claude-Session: https://claude.ai/code/session_01CM3eFiUxqAocezD8fXqejJ
----
- .../notes/morning-after-a-lesson.md           |  13 +++
- .../switch-ledger/src/TeacherHome.jsx.json    |   5 +
- .../teacher/LiveClassMonitor.jsx.json         |   6 +
- .../teacher/next/NewTeacherHome.jsx.json      |   7 ++
- .../teacher/nextView/homeModel.js.json        |   6 +
- .../src/platform/teacher/nothingOpen.js.json  |   3 +
- src/TeacherHome.jsx                           |   7 +-
- src/components/teacher/LiveClassMonitor.jsx   |  12 +-
- .../teacher/next/NewTeacherHome.jsx           |  20 +++-
- src/platform/teacher/nextView/homeModel.js    |   8 +-
- src/platform/teacher/nothingOpen.js           |  30 +++++
- .../teacherWorkflow/morningAfterJourneys.mjs  | 108 ++++++++++++++++++
- tests/platform/nothingOpen.test.mjs           |  59 ++++++++++
- 13 files changed, 270 insertions(+), 14 deletions(-)
- create mode 100644 docs/plans/switch-ledger/notes/morning-after-a-lesson.md
- create mode 100644 docs/plans/switch-ledger/src/TeacherHome.jsx.json
- create mode 100644 docs/plans/switch-ledger/src/components/teacher/next/NewTeacherHome.jsx.json
- create mode 100644 docs/plans/switch-ledger/src/platform/teacher/nextView/homeModel.js.json
- create mode 100644 docs/plans/switch-ledger/src/platform/teacher/nothingOpen.js.json
- create mode 100644 src/platform/teacher/nothingOpen.js
- create mode 100644 tests/browser/teacherWorkflow/morningAfterJourneys.mjs
- create mode 100644 tests/platform/nothingOpen.test.mjs
-
+diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
+index aa3c86ba33396ea0d5ef0c8ce737785689682d90..73a4ae39c27a78390688238ee2bae8f997fb8f3b 100644
+--- a/.github/workflows/student-teacher-journeys.yml
++++ b/.github/workflows/student-teacher-journeys.yml
+@@ -854,6 +854,11 @@ jobs:
+           PLAYWRIGHT_MODULE: playwright
+           VIEWPORTS: "1366x768,390x844"
+         run: node tests/browser/teacherWorkflow/innerScreenBackJourneys.mjs
++      - name: The morning after a lesson, nobody is late for it
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++        run: node tests/browser/teacherWorkflow/morningAfterJourneys.mjs
+       - name: The Google Classroom page counts its steps in order
+         if: ${{ !cancelled() }}
+         env:
 diff --git a/docs/plans/switch-ledger/notes/morning-after-a-lesson.md b/docs/plans/switch-ledger/notes/morning-after-a-lesson.md
 new file mode 100644
-index 000000000..5311355e7
+index 0000000000000000000000000000000000000000..5311355e7701db5497038420e776e1552dcc1224
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/morning-after-a-lesson.md
 @@ -0,0 +1,13 @@
@@ -51,21 +34,31 @@ index 000000000..5311355e7
 +
 +Held by `tests/browser/teacherWorkflow/morningAfterJourneys.mjs` and `tests/platform/nothingOpen.test.mjs`.
 diff --git a/docs/plans/switch-ledger/src/TeacherHome.jsx.json b/docs/plans/switch-ledger/src/TeacherHome.jsx.json
-new file mode 100644
-index 000000000..b43490e16
---- /dev/null
+index c4056281d8cd87f47bae8e0d2586b88a3a55320a..d031758a554bfad0160e6ecb4abec0e7cf534966 100644
+--- a/docs/plans/switch-ledger/src/TeacherHome.jsx.json
 +++ b/docs/plans/switch-ledger/src/TeacherHome.jsx.json
-@@ -0,0 +1,5 @@
-+[
+@@ -1,12 +1,15 @@
+ [
+ {"key":"205b59fcf03ee441","at":"+267","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach, and is told to ask the administrator instead of being sent to a screen they do not have. For everyone, Home says so when its controls are for the class in session and not the class chosen."},
+ {"key":"342049233d3ad822","at":"+22","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
 +{"key":"4abba58f5af0d94c","at":"+151,2","box":"a","what":"NEEDS THE OWNER'S YES: the morning after a lesson, with nothing for the class to open, Home shows no earlier day's record and calls nobody late, in both teacher views (notes/morning-after-a-lesson.md)"},
+ {"key":"5b086bb1232092b2","at":"+64","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
+ {"key":"70036a9a5df464ba","at":"+51,2","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+ {"key":"7a8895c52754a505","at":"+421","box":"c","what":"One more name exported; nothing drawn changes"},
 +{"key":"7d211a8529373ec4","at":"+155,2","box":"a","what":"NEEDS THE OWNER'S YES: the morning after a lesson, with nothing for the class to open, Home shows no earlier day's record and calls nobody late, in both teacher views (notes/morning-after-a-lesson.md)"},
+ {"key":"85413384599b9fde","at":"+112,4","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach, and is told to ask the administrator instead of being sent to a screen they do not have. For everyone, Home says so when its controls are for the class in session and not the class chosen."},
+ {"key":"86e77c238a30e99b","at":"+14","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
+ {"key":"a996b1883086f270","at":"+251,6","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
+ {"key":"aef6c0b28e278197","at":"+312","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+-{"key":"dc122304b383077a","at":"+36","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."}
++{"key":"dc122304b383077a","at":"+36","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
 +{"key":"ea4465bca5d7e020","at":"+3","box":"a","what":"NEEDS THE OWNER'S YES: the morning after a lesson, with nothing for the class to open, Home shows no earlier day's record and calls nobody late, in both teacher views (notes/morning-after-a-lesson.md)"}
-+]
+ ]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/LiveClassMonitor.jsx.json b/docs/plans/switch-ledger/src/components/teacher/LiveClassMonitor.jsx.json
-index 5dab8658d..e24194d99 100644
+index c261503b00efa2c93311d939855260d462847482..ffd7f25871b089946d6321a9b40aa729a261bc22 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/LiveClassMonitor.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/LiveClassMonitor.jsx.json
-@@ -1,4 +1,10 @@
+@@ -1,5 +1,11 @@
  [
 +{"key":"111fc4b2da24b982","at":"+1185","box":"a","what":"NEEDS THE OWNER'S YES: the morning after a lesson, with nothing for the class to open, Home shows no earlier day's record and calls nobody late, in both teacher views (notes/morning-after-a-lesson.md)"},
 +{"key":"366f7f20a767daa4","at":"+966","box":"a","what":"NEEDS THE OWNER'S YES: the morning after a lesson, with nothing for the class to open, Home shows no earlier day's record and calls nobody late, in both teacher views (notes/morning-after-a-lesson.md)"},
@@ -74,36 +67,66 @@ index 5dab8658d..e24194d99 100644
 +{"key":"8e271ed8a321a37c","at":"+791,2","box":"a","what":"NEEDS THE OWNER'S YES: the morning after a lesson, with nothing for the class to open, Home shows no earlier day's record and calls nobody late, in both teacher views (notes/morning-after-a-lesson.md)"},
  {"key":"8f21e9c6b1796d39","at":"+51","box":"d","what":"The live monitor asks for Spotlight requests only for students whose own row holds the class id, so one student placed by period alone no longer stops a group of eight (SPOTLIGHT-CLASS-GROUP). Tests: liveSpotlight.test.mjs, spotlightClassGroup.test.mjs."},
 +{"key":"b1b2867ba4012653","at":"+969","box":"a","what":"NEEDS THE OWNER'S YES: the morning after a lesson, with nothing for the class to open, Home shows no earlier day's record and calls nobody late, in both teacher views (notes/morning-after-a-lesson.md)"},
- {"key":"bace551b06650263","at":"+660","box":"d","what":"The live monitor asks for Spotlight requests only for students whose own row holds the class id, so one student placed by period alone no longer stops a group of eight (SPOTLIGHT-CLASS-GROUP). Tests: liveSpotlight.test.mjs, spotlightClassGroup.test.mjs."}
+ {"key":"bace551b06650263","at":"+660","box":"d","what":"The live monitor asks for Spotlight requests only for students whose own row holds the class id, so one student placed by period alone no longer stops a group of eight (SPOTLIGHT-CLASS-GROUP). Tests: liveSpotlight.test.mjs, spotlightClassGroup.test.mjs."},
+ {"key":"f65331e95341afd3","at":"+1257","box":"c","what":"Hands the attendance panel the same button style"}
  ]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/next/NewTeacherHome.jsx.json b/docs/plans/switch-ledger/src/components/teacher/next/NewTeacherHome.jsx.json
-new file mode 100644
-index 000000000..383649c2c
---- /dev/null
+index 030813278464ffd3a389e8d16282fbae763c327e..4ba3dcd30c856477dbf3a67492e7641c81854b32 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/next/NewTeacherHome.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/next/NewTeacherHome.jsx.json
-@@ -0,0 +1,7 @@
-+[
+@@ -1,9 +1,11 @@
+ [
 +{"key":"04562f27f8a89c84","at":"+75","box":"a","what":"NEEDS THE OWNER'S YES: the morning after a lesson, with nothing for the class to open, Home shows no earlier day's record and calls nobody late, in both teacher views (notes/morning-after-a-lesson.md)"},
+ {"key":"1f52dc29aeba56ee","at":"+100,5","box":"a","what":"In the new view the Live room, alert list and questions panel arrive when first drawn; offline the Live room says it is waiting"},
+ {"key":"28ef73876f391819","at":"+120,2","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. The classic list of who needs a check, under its line on Home"},
+ {"key":"2dcd4e07c7df5389","at":"+321","box":"a","what":"The new view only: Home before a class, or its bell times, exist"},
+ {"key":"320606c761935be9","at":"+306,14","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. The classic list of who needs a check, under its line on Home"},
+ {"key":"320b5d7dd8802cb5","at":"+258","box":"d","what":"A fix: \"+ Points\" in the new teacher view (off until a teacher presses \"Try the new teacher view\") names the student instead of \"Name unavailable\". Tests: newViewAwardNames.test.mjs, studentNameJourneys.mjs N5"},
 +{"key":"360721d31bc56fc7","at":"+33,2","box":"a","what":"NEEDS THE OWNER'S YES: the morning after a lesson, with nothing for the class to open, Home shows no earlier day's record and calls nobody late, in both teacher views (notes/morning-after-a-lesson.md)"},
+ {"key":"3bd69cacb70c11f9","at":"+332","box":"a","what":"The new view only: Home before a class, or its bell times, exist"},
+ {"key":"427885c43ce686d1","at":"+214","box":"a","what":"The new view only: Home before a class, or its bell times, exist"},
+ {"key":"5e59b066fd60d10f","at":"+61,3","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. The classic list of who needs a check, under its line on Home; and every class, for the not-on-a-roster row only"},
+@@ -15,10 +17,13 @@
+ {"key":"a3a95d8c1aa7a21e","at":"+111,2","box":"a","what":"The new view only: Home says it does not know the held Recoveries"},
+ {"key":"b86e57c5a31b41af","at":"+23","box":"a","what":"In the new view the Live room, alert list and questions panel arrive when first drawn; offline the Live room says it is waiting"},
+ {"key":"b9c9e91801546e4e","at":"+187,10","box":"a","what":"The new view only: Home before a class, or its bell times, exist"},
 +{"key":"ba8b72e43604e712","at":"+88,2","box":"a","what":"NEEDS THE OWNER'S YES: the morning after a lesson, with nothing for the class to open, Home shows no earlier day's record and calls nobody late, in both teacher views (notes/morning-after-a-lesson.md)"},
+ {"key":"c26d87e45afd9e72","at":"+218,20","box":"a","what":"The new view only: Home before a class, or its bell times, exist"},
 +{"key":"d1c249a656a86e86","at":"+77,9","box":"a","what":"NEEDS THE OWNER'S YES: the morning after a lesson, with nothing for the class to open, Home shows no earlier day's record and calls nobody late, in both teacher views (notes/morning-after-a-lesson.md)"},
-+{"key":"d5319e133bd4280e","at":"+56","box":"a","what":"NEEDS THE OWNER'S YES: the morning after a lesson, with nothing for the class to open, Home shows no earlier day's record and calls nobody late, in both teacher views (notes/morning-after-a-lesson.md)"}
-+]
+ {"key":"dacf0e3aa7f8e9b2","at":"+341","box":"a","what":"In the new view the Live room, alert list and questions panel arrive when first drawn; offline the Live room says it is waiting"},
+ {"key":"dcd89d20a5cff050","at":"+93,2","box":"a","what":"NEEDS THE OWNER'S YES. New view only, Home: draws the not-on-a-roster row, and its button. Whether a student is on no roster is told by every class of the school, so a period shared with a colleague counts; every other row still reads only the teacher's own classes"},
+ {"key":"df5f3c5587690247","at":"+20,0","box":"a","what":"In the new view the Live room, alert list and questions panel arrive when first drawn; offline the Live room says it is waiting"},
++{"key":"e448c3470de4e2ce","at":"+64","box":"a","what":"NEEDS THE OWNER'S YES: the morning after a lesson, with nothing for the class to open, Home shows no earlier day's record and calls nobody late, in both teacher views (notes/morning-after-a-lesson.md)"},
+ {"key":"ea87e0cb1434e17b","at":"+334","box":"a","what":"The new view only: Home before a class, or its bell times, exist"},
+ {"key":"eb4fb4697fee6bb9","at":"+161,4","box":"a","what":"The new view only: Home before a class, or its bell times, exist"},
+ {"key":"ef8dd04d4b5d27af","at":"+34,2","box":"a","what":"In the new view the Live room, alert list and questions panel arrive when first drawn; offline the Live room says it is waiting"}
 diff --git a/docs/plans/switch-ledger/src/platform/teacher/nextView/homeModel.js.json b/docs/plans/switch-ledger/src/platform/teacher/nextView/homeModel.js.json
-new file mode 100644
-index 000000000..491bcb8e3
---- /dev/null
+index 410c98d3aa6eb8f7f2de740bc5db76afa958fc99..e775e256cf008add98cb18a0ce570d70fbe183a3 100644
+--- a/docs/plans/switch-ledger/src/platform/teacher/nextView/homeModel.js.json
 +++ b/docs/plans/switch-ledger/src/platform/teacher/nextView/homeModel.js.json
-@@ -0,0 +1,6 @@
-+[
+@@ -4,9 +4,12 @@
+ {"key":"10fef65f88194e79","at":"+371","box":"a","what":"The new view only: the not-started box counts every row with that label; the Grading card claims only what Home read"},
+ {"key":"18b381ff0999ca07","at":"+160","box":"a","what":"NEEDS THE OWNER'S YES. New view only, Home, Needs you: a row naming students who are on no class roster"},
+ {"key":"18ffc92f0a169add","at":"+372","box":"a","what":"The new view only: a teacher with no class is not a student to check on; classes with no bell times are found; the Run class card says when no class is on today's bells"},
 +{"key":"32e9e3eb23e919dd","at":"+25","box":"a","what":"NEEDS THE OWNER'S YES: the morning after a lesson, with nothing for the class to open, Home shows no earlier day's record and calls nobody late, in both teacher views (notes/morning-after-a-lesson.md)"},
+ {"key":"41d7c00574264132","at":"+317,2","box":"a","what":"The new view only: the not-started box counts every row with that label; the Grading card claims only what Home read"},
 +{"key":"4a747ab96add5354","at":"+99","box":"a","what":"NEEDS THE OWNER'S YES: the morning after a lesson, with nothing for the class to open, Home shows no earlier day's record and calls nobody late, in both teacher views (notes/morning-after-a-lesson.md)"},
+ {"key":"4d1e449f91232932","at":"+171,4","box":"a","what":"The new view only: a teacher with no class is not a student to check on; classes with no bell times are found; the Run class card says when no class is on today's bells"},
+ {"key":"4f2dafdfe35ab9c9","at":"+180","box":"c","what":"The same rows from the same rule"},
 +{"key":"52f652383980080a","at":"+89","box":"a","what":"NEEDS THE OWNER'S YES: the morning after a lesson, with nothing for the class to open, Home shows no earlier day's record and calls nobody late, in both teacher views (notes/morning-after-a-lesson.md)"},
-+{"key":"f7c97bd91d087a71","at":"+107,2","box":"a","what":"NEEDS THE OWNER'S YES: the morning after a lesson, with nothing for the class to open, Home shows no earlier day's record and calls nobody late, in both teacher views (notes/morning-after-a-lesson.md)"}
-+]
+ {"key":"610d6df1d6eb7922","at":"+153","box":"a","what":"NEEDS THE OWNER'S YES. New view only, Home, Needs you: a row naming students who are on no class roster"},
+ {"key":"6e31916ca47ec1c1","at":"+153","box":"a","what":"The new view only: the not-started box counts every row with that label; the Grading card claims only what Home read"},
+ {"key":"879344b56c03b1ca","at":"+25,4","box":"c","what":"The same rows from the same rule"},
+@@ -19,5 +22,6 @@
+ {"key":"c2110b4d43c8d96d","at":"+225,2","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. The count is of students, not alerts"},
+ {"key":"df2c180ccb108e2a","at":"+185","box":"a","what":"NEEDS THE OWNER'S YES. New view only, Home, Needs you: a row naming students who are on no class roster. Whether a student is on no roster is told by every class of the school, so a period shared with a colleague counts; every other row still reads only the teacher's own classes"},
+ {"key":"f0da89bec218cc70","at":"+29,0","box":"c","what":"The same rows from the same rule"},
++{"key":"f7c97bd91d087a71","at":"+107,2","box":"a","what":"NEEDS THE OWNER'S YES: the morning after a lesson, with nothing for the class to open, Home shows no earlier day's record and calls nobody late, in both teacher views (notes/morning-after-a-lesson.md)"},
+ {"key":"fe92cc86127eaea5","at":"+365","box":"a","what":"The new view only: the not-started box counts every row with that label; the Grading card claims only what Home read"}
+ ]
 diff --git a/docs/plans/switch-ledger/src/platform/teacher/nothingOpen.js.json b/docs/plans/switch-ledger/src/platform/teacher/nothingOpen.js.json
 new file mode 100644
-index 000000000..52934110c
+index 0000000000000000000000000000000000000000..52934110ceaa532ddd8adfa34f7477e5266756a4
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/teacher/nothingOpen.js.json
 @@ -0,0 +1,3 @@
@@ -111,7 +134,7 @@ index 000000000..52934110c
 +{"key":"358e0d966d254259","at":"+1,30 (added)","box":"a","what":"NEEDS THE OWNER'S YES: the morning after a lesson, with nothing for the class to open, Home shows no earlier day's record and calls nobody late, in both teacher views (notes/morning-after-a-lesson.md)"}
 +]
 diff --git a/src/TeacherHome.jsx b/src/TeacherHome.jsx
-index 73c6a439d..0627f0fdf 100644
+index 2321929bf798d6372a7345f156e42c94b7cbcc96..49814e241fc42b84cdaf6d8c4435831ef9bf60a7 100644
 --- a/src/TeacherHome.jsx
 +++ b/src/TeacherHome.jsx
 @@ -1,5 +1,6 @@
@@ -121,7 +144,7 @@ index 73c6a439d..0627f0fdf 100644
  import {
    CLASS_PERIODS,
    assignmentIsForStudent,
-@@ -147,10 +148,12 @@ export default function TeacherHome({ allStudents = [], studentIdentityIndex = n
+@@ -154,10 +155,12 @@ export default function TeacherHome({ allStudents = [], studentIdentityIndex = n
    // presence document still appears, as "Not started".
    // Memoized so the identity lookups below (studentIdentityIndexFor caches one
    // index per roster array) are not rebuilt on renders that changed nothing.
@@ -137,7 +160,7 @@ index 73c6a439d..0627f0fdf 100644
    const supportRoster = useMemo(() => (hasClassInSession
      ? studentsInClass({
 diff --git a/src/components/teacher/LiveClassMonitor.jsx b/src/components/teacher/LiveClassMonitor.jsx
-index 58a862f8c..5652dd456 100644
+index 41e2f63cf661ff37d392548f73a8ec31f7e9272a..b0bbfed01c2cc570a560aa88a269e420f99a27f2 100644
 --- a/src/components/teacher/LiveClassMonitor.jsx
 +++ b/src/components/teacher/LiveClassMonitor.jsx
 @@ -39,6 +39,7 @@ import {
@@ -190,28 +213,28 @@ index 58a862f8c..5652dd456 100644
          ].map(([id, label]) => (
            <button key={id} ref={(node) => { tabRefs.current[id] = node; }} id={liveClassTabId(id)} type="button" role="tab" aria-selected={mode === id} aria-controls={LIVE_CLASS_PANEL_ID} tabIndex={mode === id ? 0 : -1} onClick={() => switchMode(id)} style={{ ...controlStyle, cursor: 'pointer', fontWeight: 900, background: mode === id ? 'var(--mm-primary-soft)' : 'var(--mm-surface)', borderColor: mode === id ? '#1a73e8' : 'var(--mm-border)', color: mode === id ? 'var(--mm-primary-text)' : 'var(--mm-text)' }}>{label}</button>
 diff --git a/src/components/teacher/next/NewTeacherHome.jsx b/src/components/teacher/next/NewTeacherHome.jsx
-index dbf268a49..5a1076527 100644
+index 2121e40d955bc4addd3739a120c19a52436418cb..aa895f36edfee8a916da71d803ede50cfef5e281 100644
 --- a/src/components/teacher/next/NewTeacherHome.jsx
 +++ b/src/components/teacher/next/NewTeacherHome.jsx
-@@ -30,6 +30,8 @@ import { STUDENT_NAME_UNAVAILABLE, formatStudentName } from '../../../platform/s
+@@ -27,6 +27,8 @@ import { STUDENT_NAME_UNAVAILABLE, formatStudentName } from '../../../platform/s
  import {
-   ROOM_FILTER, buildHomeDay, buildHomeJobs, buildHomeRoom, buildNeedsYou, classInSession, gradingWaiting, needsYouEmptyLine, roomRowsFor,
+   ROOM_FILTER, attentionRows, buildHomeDay, buildHomeJobs, buildHomeRoom, buildNeedsYou, classInSession, classesWithoutBells, gradingWaiting, needsYouEmptyLine, roomRowsFor,
  } from '../../../platform/teacher/nextView/homeModel.js';
 +import { liveToday, startOfDay } from '../../../platform/teacher/nothingOpen.js';
 +import { walkthroughAssignmentsForClass } from '../../../platform/assignments/assignmentAvailability.js';
  import { teamsHomeSummary } from '../../../platform/teacher/nextView/teamsHomeModel.js';
  import { DISTRICT_WORDS } from '../../../platform/teacher/nextView/districtWords.js';
  import { districtSwitchOn, isTestClass } from '../../../platform/teacher/nextView/teacherPlaces.js';
-@@ -51,7 +53,7 @@ const NEEDS_YOU_SHOWN = 5;
+@@ -59,7 +61,7 @@ const StudentQuestionsPanel = drawnPanel(() => classicHome().then((module) => ({
  export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork }) {
    const {
-     allStudents = [], assignments = [], classes = [], classSchedule, nowValue = Date.now(), presenceById = {},
--    needsAttention = [], needsAttentionAcademicCoverage = false, studentSupportEvents = [], activeClassId = null, teacherEmail = '', liveFocus = null,
-+    needsAttention = [], needsAttentionAcademicCoverage = false, studentSupportEvents = [], activeClassId = null, teacherEmail = '', liveFocus = null, gradingPeriodSettings = null,
-     onOpenStudent, onOpenAssignment, onSelectClass,
+     allStudents = [], assignments = [], classes = [], allClasses = classes, classSchedule, nowValue = Date.now(), presenceById = {},
+-    needsAttention = [], needsAttentionAcademicCoverage = false, studentSupportEvents = [], activeClassId = null, teacherEmail = '', isRootAdmin = false, liveFocus = null,
++    needsAttention = [], needsAttentionAcademicCoverage = false, studentSupportEvents = [], activeClassId = null, teacherEmail = '', isRootAdmin = false, liveFocus = null, gradingPeriodSettings = null,
+     onOpenStudent, onOpenAssignment, onSelectClass, onOpenAdministration, onOpenWeeklyPath, needsAttentionCompletionCoverage,
      onToggleWarmup, onToggleSectionAccess, onUnlockDOL, onGrantDOLAttempt, onDolControl,
      warmupControlBusyKey, sectionAccessBusyKey, dolUnlockBusyKey, dolAttemptGrantBusyKey, dolControlBusyKey,
-@@ -70,13 +72,21 @@ export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork
+@@ -78,13 +80,21 @@ export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork
      [classes, allStudents, classSchedule, nowValue],
    );
    const current = classInSession(day, activeClassId);
@@ -238,18 +261,18 @@ index dbf268a49..5a1076527 100644
    // What waits is read with its own queries, answered by the server (useWaitingRead.js): every open
    // integrity review and every family follow-up owed, of any age. The live support history is laid over it.
 diff --git a/src/platform/teacher/nextView/homeModel.js b/src/platform/teacher/nextView/homeModel.js
-index d49c46dcb..536cbaa82 100644
+index 3b7c09d107d3b6832390ec4b2120d2d8c0e22d4d..08f6021ee1e0babf8f6517ff2f0cf6b009f41b12 100644
 --- a/src/platform/teacher/nextView/homeModel.js
 +++ b/src/platform/teacher/nextView/homeModel.js
 @@ -22,6 +22,7 @@ import { LIVE_FLAGS, LIVE_SEVERITY, summarizeLiveClass } from '../../../livePres
  import { getPeriodWindow } from '../../../assignmentLifecycle.js';
- import { studentsInClass } from '../../../../functions/shared/classModel.mjs';
+ import { studentsInClass, unplaceableStudents } from '../../../../functions/shared/classModel.mjs';
  import { attendanceByStudentForDay, attendanceIsAbsent } from '../liveAttendance.js';
 +import { calmWhenNothingOpen } from '../nothingOpen.js';
- import { openIntegrityReviewList } from '../openIntegrityReviewList.js';
- import { openFollowUps, waitingWord } from './waitingModel.js';
- import { districtSwitchOn, isTestClass } from './teacherPlaces.js';
-@@ -85,7 +86,7 @@ export const ROOM_FILTER = Object.freeze({ NEEDS_YOU: 'needsYou', WORKING: 'work
+ // The two halves of openIntegrityReviewList.js: that file is the classic Home's, which this Home does not fetch.
+ import { openIntegrityReviews } from '../../../../functions/shared/integrityReviewHolds.mjs';
+ import { integrityReviewRows } from '../studentSupportSignals.js';
+@@ -93,7 +94,7 @@ export const ROOM_FILTER = Object.freeze({ NEEDS_YOU: 'needsYou', WORKING: 'work
   * presence document), as the classic Live Class is given them.
   */
  export const buildHomeRoom = ({
@@ -258,7 +281,7 @@ index d49c46dcb..536cbaa82 100644
  } = {}) => {
    if (!classEntry) return null;
    const now = ms(nowValue);
-@@ -95,7 +96,7 @@ export const buildHomeRoom = ({
+@@ -103,7 +104,7 @@ export const buildHomeRoom = ({
    });
    const absentIds = new Set(roster.filter((student) => attendanceIsAbsent(attendance?.[student.id])).map((student) => student.id));
    const present = roster.filter((student) => !absentIds.has(student.id));
@@ -267,7 +290,7 @@ index d49c46dcb..536cbaa82 100644
    const inGrace = now - classEntry.startMs < NOT_STARTED_GRACE_MS;
  
    const rows = summary.rows.map((row) => {
-@@ -103,7 +104,8 @@ export const buildHomeRoom = ({
+@@ -111,7 +112,8 @@ export const buildHomeRoom = ({
      const asked = row.flags.includes(LIVE_FLAGS.HELP_REQUESTED);
      const stuck = row.flags.includes(LIVE_FLAGS.STUCK);
      const needsYou = asked || stuck || (row.severity === LIVE_SEVERITY.ALERT && !(notStarted && inGrace));
@@ -279,7 +302,7 @@ index d49c46dcb..536cbaa82 100644
        name: row.name,
 diff --git a/src/platform/teacher/nothingOpen.js b/src/platform/teacher/nothingOpen.js
 new file mode 100644
-index 000000000..a8a9f5471
+index 0000000000000000000000000000000000000000..a8a9f54719c5ed61223fa14938936319376ab21c
 --- /dev/null
 +++ b/src/platform/teacher/nothingOpen.js
 @@ -0,0 +1,30 @@
@@ -315,10 +338,10 @@ index 000000000..a8a9f5471
 +};
 diff --git a/tests/browser/teacherWorkflow/morningAfterJourneys.mjs b/tests/browser/teacherWorkflow/morningAfterJourneys.mjs
 new file mode 100644
-index 000000000..d9825f086
+index 0000000000000000000000000000000000000000..f646c2449c4354e9c5dd0e0d392edaec07afe39e
 --- /dev/null
 +++ b/tests/browser/teacherWorkflow/morningAfterJourneys.mjs
-@@ -0,0 +1,108 @@
+@@ -0,0 +1,111 @@
 +// THE MORNING AFTER A LESSON (polish walk row 459).
 +//
 +//   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &
@@ -372,13 +395,14 @@ index 000000000..d9825f086
 +};
 +
 +for (const [width, height] of [[1366, 768], [390, 844]]) {
-+  for (const view of ['usual', 'new']) {
-+    const label = `${width > 640 ? 'laptop' : 'phone'}, ${view} view`;
++  for (const [view, began] of [['usual', 20], ['usual', 0], ['new', 20]]) {
++    // Twenty minutes in, and as class begins, when "Not started" is no alarm yet.
++    const label = `${width > 640 ? 'laptop' : 'phone'}, ${view} view${began ? '' : ', as class begins'}`;
 +    const context = await newSchoolContext(browser, { viewport: { width, height }, deviceScaleFactor: SHOTS ? 2 : 1 });
 +    if (view === 'new') await context.addInitScript(() => localStorage.setItem('mathmaster:newTeacherView:harness-teacher-uid', 'on'));
 +    const page = await context.newPage();
 +    page.on('pageerror', (error) => failures.push(`${label}: page error ${error.message}`));
-+    await page.goto(`${PAGE}?reset=1&presenceBeat=manual`, { waitUntil: 'domcontentloaded', timeout: 180_000 });
++    await page.goto(`${PAGE}?reset=1&presenceBeat=manual&p3StartMin=${began}`, { waitUntil: 'domcontentloaded', timeout: 180_000 });
 +    const room = page.locator(view === 'new' ? '.tn-now__room' : '#home-live-class');
 +    await room.waitFor({ timeout: 60_000 });
 +    await page.waitForFunction(() => Boolean(window.__mmHarnessStore?.get?.('assignments/a-today')));
@@ -404,7 +428,7 @@ index 000000000..d9825f086
 +    }
 +    if (SHOTS) {
 +      await room.scrollIntoViewIfNeeded();
-+      await page.screenshot({ path: path.join(SHOTS, `morning-${view}-${width}.png`) });
++      await page.screenshot({ path: path.join(SHOTS, `morning-${view}${began ? '' : '-class-begins'}-${width}.png`) });
 +    }
 +    if (view === 'new') {
 +      await room.locator('.tn-count').filter({ hasText: 'all here' }).click();
@@ -412,6 +436,7 @@ index 000000000..d9825f086
 +      check((all.match(/No assignment open/g) || []).length === 8 && !/Disconnected|Not started/.test(all), `${label}: "all here" lists the eight`, all.slice(0, 300));
 +    }
 +
++    if (!began) { await context.close(); continue; }
 +    await page.evaluate(openALesson);
 +    await page.waitForTimeout(1500);
 +    if (view === 'usual') {
@@ -419,7 +444,8 @@ index 000000000..d9825f086
 +      check(/8 need a look/.test(said) && (said.match(/Has not started/g) || []).length === 8, `${label}: a lesson opens, and a student who has not started is somebody to see`, said.slice(0, 300));
 +      check(!/Disconnected/.test(said), `${label}: yesterday's record is still not today's`, said.slice(0, 300));
 +    } else {
-+      check(await count('need you') + await count('not started') === 8, `${label}: a lesson opens, and the eight have not started`, flat(await room.innerText()).slice(0, 300));
++      // Home counts a student who has not started in both boxes, once the first minutes are over.
++      check(await count('need you') === 8 && await count('not started') === 8, `${label}: a lesson opens, and the eight have not started`, flat(await room.innerText()).slice(0, 300));
 +    }
 +    await context.close();
 +  }
@@ -429,7 +455,7 @@ index 000000000..d9825f086
 +console.log('\nThe morning after a lesson, Home is calm until there is a lesson to open.');
 diff --git a/tests/platform/nothingOpen.test.mjs b/tests/platform/nothingOpen.test.mjs
 new file mode 100644
-index 000000000..84863ba44
+index 0000000000000000000000000000000000000000..84863ba44c4b11eb85e4ecbc82412271f843670a
 --- /dev/null
 +++ b/tests/platform/nothingOpen.test.mjs
 @@ -0,0 +1,59 @@
@@ -492,8 +518,16 @@ index 000000000..84863ba44
 +  assert.deepEqual(roomRowsFor(calm, ROOM_FILTER.ALL).map((row) => [row.status, row.tone]), [['No assignment open', 'ok'], ['No assignment open', 'ok']]);
 +  assert.equal(room(false).counts.needsYou, 2, 'with a lesson open, twenty minutes in, both need the teacher');
 +});
-
-base-commit: c9734b4b6bbe8f636b7e0d7e190248f4752cd60f
--- 
-2.43.0
-
+diff --git a/tests/platform/pass3BrowserDriversInCi.test.mjs b/tests/platform/pass3BrowserDriversInCi.test.mjs
+index 08cdf910028b871549d61f391bde827b93f52938..73673fede933a60c4de9548fcc958484aa65757f 100644
+--- a/tests/platform/pass3BrowserDriversInCi.test.mjs
++++ b/tests/platform/pass3BrowserDriversInCi.test.mjs
+@@ -98,6 +98,8 @@ const DRIVERS = [
+   ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/classroomStepsJourneys']],
+   // NV14: Back and a reload inside Recovery, Corrections and a Test review.
+   ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/innerScreenBackJourneys']],
++  // Home called every student late for a lesson that had closed the day before.
++  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/morningAfterJourneys']],
+   // A saved scratchpad drawing is there when it is opened again (polish walk row 494).
+   ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['scratchpadKept']],
+   // The calculator's number keys, read where they are on the screen, in every mode.

@@ -1,5 +1,13 @@
 # ROW-459: Home, the morning after a lesson
 
+> **Cut again, 24 December, on main `df50a21a8`**, after "Your school" (tree `8acaf4d3a5475b568b7af8ad0085c5ab4b741376`). Sha256 `8adb03727faff1e1879ec20166c925946eb8624b6e4c5b34facbf7f68b9ce24d`, tree `446f56012c30de4a7ab9868d72376f776cbb68c1`. Still waits for the owner's yes.
+>
+> - Neither LEFT-THE-LESSON nor POLISH-48 is on main, so this is the cut without them. `JOIN-1` and `JOIN-2` are for the older main and no longer apply.
+> - The program change is the same. The browser check is now a CI step, and also looks as class begins. Once a lesson opens it asks for 8 in "need you" and 8 in "not started", which is how main now counts.
+> - `morningAfterJourneys.mjs` 40 of 40; without the change, 32 findings. `walkthroughJourneys.mjs` 34 of 34. 349 related tests pass. Ledger 0, lint 0.
+> - **First load, downloaded: student Home +18 bytes, teacher Home +436** (5,506 left). The owner has not been asked about these bytes.
+> - Full platform suite: not run on this cut. The tables below are the earlier cut's.
+
 Polish walk row 459. Waits for the owner's yes. No server change.
 
 **For the owner:** when a class has nothing open, a teacher's Home no longer shows yesterday's lesson on the students' tiles or says that the students "need a look".

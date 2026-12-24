@@ -1,5 +1,7 @@
 # ROW-459 joined with LEFT-THE-LESSON and POLISH-48
 
+> **Out of date, 24 December.** For an older main. Use `ROW-459-morning-after-a-lesson.patch`, cut again on `df50a21a8`; join again if LEFT-THE-LESSON or POLISH-48 lands first.
+
 Three patches change the same student card on a teacher's Home, so none of the later two applies after the first. These files join them. Each still waits for its own yes from the owner. No server change.
 
 | Order | File | sha256 | Tree after it |

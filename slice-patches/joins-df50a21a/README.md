@@ -48,5 +48,6 @@ In this order. Each applies on the one above it.
 | `QUESTION-BENCH-LESSONS.patch` | `1f6d5ddff440` | `b388bb251ddf` |
 | `EXAM-SKILL-CARDS-FIT.patch` | `3bcfaccea165` | `8c389b0c27b5` |
 | `YOUR-SCHOOL-FIRST-SLICE.patch` | `e98172c08aa8` | `8acaf4d3a547` |
+| `ROW-459-morning-after-a-lesson.patch` (waits for the owner's yes) | `8adb03727faf` | `446f56012c30` |
 
-On the last tree: every ledger 0, lint 0, 507 related tests pass. The Question bench walk, the "Your school" walk, the College and Career check and row 494's scratchpad check pass. With "Your school" off, the build is byte for byte the one before it.
+On the "Your school" tree: every ledger 0, lint 0, 507 related tests pass. The Question bench walk, the "Your school" walk, the College and Career check and row 494's scratchpad check pass. With "Your school" off, the build is byte for byte the one before it.
