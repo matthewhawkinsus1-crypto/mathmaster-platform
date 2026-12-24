@@ -31,7 +31,7 @@ Pictures: `slice-patches/TEST-IN-CLASS-TILES-shots/`, before and after, usual an
 | Student Home | +16 (699,953 to 699,969); 0 with the file names taken out |
 | Sign-in | +2; 0 with the file names taken out |
 
-**This is more than the "about 242" the owner was told.** That figure came from the first sketch. The new view now shows the line whenever the Test is open, not only when nobody needs the teacher, and the usual view has a gap under it. Four ways of writing it were measured; this is within 2 bytes of the smallest.
+**This is more than the "about 242" the owner was told.** That figure came from the first sketch. The new view now shows the line whenever the Test is open, not only when nobody needs the teacher, and the usual view has a gap under it. Four ways of writing it were measured. This is the smallest of them, plus 2 bytes for that gap (file names taken out).
 
 ## Checks
 
