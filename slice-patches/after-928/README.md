@@ -4,17 +4,21 @@
 
 | File | sha256 | Tree after it |
 |---|---|---|
-| `1-THE-TWELVE.patch` | `020ef78f1da6cd29e9087c79240f441f7b85338215e54d46ac3e2f0905080ea5` | `8ca65835cfde0de072ea16fe231af63afdffb820` |
-| `2-THE-LATER-SET.patch` | `fce171b7d88e13fab12e6523240620740cfe899f6710c9014043f3c86109e895` | `e0d8ccae1541e112878fb86dfb5995cb15218709` |
-| `3-PATH-CLAIMS-NO-RECENT-WORK.patch` | `c5d4696841850e4a9ad9ca2e6fe2c471ad0b5f11ba54164bbb2b79062c70d936` | `70a8f47d4f72032abf7391db3737cced350b1ec7` |
-| `4-NOT-REACHED-IS-NOT-REVIEW.patch` | `4172ae4c73cdac02e5fbe33e8990c94a7bbeb6dcbdd70bc79479e5f01cdd15b0` | `0007d11f4a0c1805b34aecf19ef1da42d87a1811` |
+| `1-THE-TWELVE.patch` | `229047360e35b840845a25d9a1005de5e58034a390113dfbe215f7324bb3b623` | `809a06c17773fc062455d0e6302bfa05b7343a43` |
+| `2-THE-LATER-SET.patch` | `fce171b7d88e13fab12e6523240620740cfe899f6710c9014043f3c86109e895` | `7fabe6356599d13ef3c24da34d193f7250a2e58a` |
+| `3-PATH-CLAIMS-NO-RECENT-WORK.patch` | `c5d4696841850e4a9ad9ca2e6fe2c471ad0b5f11ba54164bbb2b79062c70d936` | `a3c62af4cfc32ac5fdbebfedcb9e3a915ef0b97f` |
+| `4-NOT-REACHED-IS-NOT-REVIEW.patch` | `4172ae4c73cdac02e5fbe33e8990c94a7bbeb6dcbdd70bc79479e5f01cdd15b0` | `9d182d49fe1edf5884f454735495f15be7abe61e` |
 
-They come from `main-df50a21a8/`, which audit nine took. The five joins described there are kept. Files 3 and 4 land only with the owner's own yes to their merge.
+They come from `main-df50a21a8/`, which audit nine took. The five joins described there are kept. Files 3 and 4 have the owner's yes to merge (Q458), after files 1 and 2, on a clean full run and green checks.
 
 **Second cut, 24 December.** Two browser checks failed on the first cut (trees `fb5f0b723512`, `e8e6afb80daa`, `cc5045b7f85a`). One line changed in each check, and nothing in the product:
 
 - **`publishedComesFirstJourneys.mjs`, file 1:** it looked for the Google Classroom words of #960, which main does not have yet. It now looks for main's words. The join with #960 changes both.
 - **`gradebookTableJourneys.mjs`, file 2:** it read every `th` as a column head, and #928 makes each student's name a row heading. It now reads the heads of the table (`thead th`), which are the same ones as before.
+
+**Third cut of file 1, 24 December.** One line in `demoPathNamedJourneys.mjs`: #928 keeps the old screen up until the new one arrives, and the check pressed "Students" in the side menu instead of in the demo. Files 2 to 7 are the same bytes as in the cut before; only the trees after them move, by that one line.
+
+**Audit nine, 24 December.** All 71 changed teacher browser checks ran on the first cut's last tree. The four that did not pass are the three mended ones and `assignmentChromeJourneys.mjs`, which passes with its second server. Files 3 to 7: TAKE. Files 1 and 2: nothing else owed but a clean full run.
 
 ## File 4: a skill the class has not reached
 
@@ -25,7 +29,7 @@ The owner's words (Q451): "Extra practice" takes the place of the label "Review"
 - A week already given keeps its labels; a student sees the new one from their next week.
 - Not changed: a check on an old skill that the server cannot confirm is due still becomes "Review". That is a skill the student knows.
 
-**First load:** 87 bytes more for students and for teachers before compression. As downloaded: student Home 9 more, teacher Home 20 fewer, sign-in 4 more. This waits for the owner's yes by number.
+**First load:** 87 bytes more for students and for teachers before compression. As downloaded: student Home 9 more, teacher Home 20 fewer, sign-in 4 more. The owner said yes (Q458), and yes to merging files 3 and 4 together after the two sets.
 
 ![The week and the practice, before and after](../pictures/not-reached-is-not-review.jpg)
 

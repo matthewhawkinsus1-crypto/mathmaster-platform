@@ -1428,7 +1428,7 @@ index fe0a20b55..114084e1f 100644
    ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/innerScreenBackJourneys']],
    // The calculator's number keys, read where they are on the screen, in every mode.
 
-From 93414a1a670852f2098b659529e637e4d6db9fe1 Mon Sep 17 00:00:00 2001
+From fc1de73e3cd0df23057d147ddf20f7fd21ffc9e7 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 10:16:47 +0000
 Subject: [PATCH 02/13] Polish batch six
@@ -1898,7 +1898,7 @@ index 000000000..7bcdd98f3
 +console.log('\nEvery tab the page names is there.');
 diff --git a/tests/browser/teacherWorkflow/demoPathNamedJourneys.mjs b/tests/browser/teacherWorkflow/demoPathNamedJourneys.mjs
 new file mode 100644
-index 000000000..2903aaa08
+index 000000000..79f147a8e
 --- /dev/null
 +++ b/tests/browser/teacherWorkflow/demoPathNamedJourneys.mjs
 @@ -0,0 +1,71 @@
@@ -1946,7 +1946,7 @@ index 000000000..2903aaa08
 +await page.goto(`${PAGE}?reset=1`, { waitUntil: 'domcontentloaded', timeout: 180000 });
 +await page.getByText('IN SESSION NOW').waitFor({ timeout: 60000 });
 +await open(page, /Demo Experience/);
-+await page.getByRole('button', { name: 'Students', exact: true }).last().click();
++await page.getByRole('navigation', { name: 'Demo teacher account sections' }).getByRole('button', { name: 'Students', exact: true }).click();
 +await page.getByRole('button', { name: /View as/ }).first().click();
 +await page.getByRole('navigation', { name: 'Demo student sections' }).getByRole('button', { name: 'My Math Path' }).click();
 +const skill = (await page.getByText('CURRENT PATH').locator('xpath=following-sibling::h3').innerText()).trim();
@@ -2197,7 +2197,7 @@ index 4164dff20..e958fc9bd 100644
    assert.match(demoSource, /DEMO TEACHER ACCOUNT/);
    assert.doesNotMatch(demoSource, /pathSessionService|submitPathResponse|startMyMathPathSession/);
 
-From 3fcb2e431676eb7887fe99118c1dd44dba5cdbd6 Mon Sep 17 00:00:00 2001
+From 7aa645882cd765f31e985fe7b203b14ce7070d1a Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 10:16:47 +0000
 Subject: [PATCH 03/13] Polish batch seven
@@ -2888,7 +2888,7 @@ index 3d63ca95b..3070f1204 100644
    ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/innerScreenBackJourneys']],
    // The calculator's number keys, read where they are on the screen, in every mode.
 
-From dbabe9f3697e70e02b622f7dfead115257c1abf1 Mon Sep 17 00:00:00 2001
+From cbf40ff6dcd8593acf43912440b16fc8a4764a17 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 20:08:47 +0000
 Subject: [PATCH 04/13] Polish batch eight
@@ -4275,7 +4275,7 @@ index 000000000..318eb7d47
 +  assert.match(app, /onWeeklyGoals=\{setWeeklyGoalsByClass\}/);
 +});
 
-From 34a193127920898f98c78f35d4c2ac3dc0dab98d Mon Sep 17 00:00:00 2001
+From 43e331a618e6f39336a5168979ee098c11afd504 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 10:16:47 +0000
 Subject: [PATCH 05/13] Polish batch nine
@@ -5022,7 +5022,7 @@ index 1e5471730..d27489104 100644
    ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/innerScreenBackJourneys']],
    // The calculator's number keys, read where they are on the screen, in every mode.
 
-From d0c92e212e13a3b10d70311070429f25dbe5afd9 Mon Sep 17 00:00:00 2001
+From a1a52065f453422e6b807c4d6872d1c3736b454d Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 22:46:01 +0000
 Subject: [PATCH 06/13] Edit Setup says the title once
@@ -5282,7 +5282,7 @@ index 000000000..8aaed0c03
 +  assert.match(review, /\{draft\.title \|\| 'Untitled assignment'\}\{sourceLabel \? ` · \$\{sourceLabel\}` : ''\}/);
 +});
 
-From 60b333cc94f3e5cabca0ccf157931f6dfbe4ba9f Mon Sep 17 00:00:00 2001
+From b4bc15322978081d3d36cdb490a4245c7a55b257 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 00:47:06 +0000
 Subject: [PATCH 07/13] A student's Math Path is headed with their name in
@@ -5437,7 +5437,7 @@ index d7a84107e..a3c6e2a31 100644
    ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/classPageFollowsTheBarJourneys']],
    // "No students match that search" on an empty roster nobody had searched.
 
-From 58ecaa34a8518c6ff333c5c41b853a71a3b5dd9c Mon Sep 17 00:00:00 2001
+From aa7a8596f3cf7befff668da43b50142fff51f408 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 10:16:47 +0000
 Subject: [PATCH 08/13] Polish batch ten
@@ -6390,7 +6390,7 @@ index a3c6e2a31..e9bd8abe4 100644
    ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/innerScreenBackJourneys']],
    // The calculator's number keys, read where they are on the screen, in every mode.
 
-From dc5548a894d5a60be23c68639aaccfa0f57c0c6f Mon Sep 17 00:00:00 2001
+From a634b7eb8bf9c3e7c528bc22c02a9deb76d46264 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 20:10:13 +0000
 Subject: [PATCH 09/13] Polish batch eleven
@@ -7231,7 +7231,7 @@ index e9bd8abe4..d8da663d9 100644
    ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/innerScreenBackJourneys']],
    // The calculator's number keys, read where they are on the screen, in every mode.
 
-From e47f410eeda4850015c79a1064bda07374032dfc Mon Sep 17 00:00:00 2001
+From 20c2d6dafe5c9acf7f9b09d41df20d2f020210a4 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 10:16:47 +0000
 Subject: [PATCH 10/13] Polish batch twelve
@@ -8353,7 +8353,7 @@ index 000000000..44086a3ed
 +  assert.equal(edges, assignment.sections.length - 1, 'one edge between each two sections');
 +});
 
-From c12314d110c2d38a50d9932573f3553e9caa4d2a Mon Sep 17 00:00:00 2001
+From 468f8570b3d2098ae1eb16de8fb446f4cdcf4ef6 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 22:46:04 +0000
 Subject: [PATCH 11/13] Home asks for a class only when there is one to choose
@@ -8525,7 +8525,7 @@ index bae1e8bf2..982a6acf6 100644
    ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/innerScreenBackJourneys']],
    // The calculator's number keys, read where they are on the screen, in every mode.
 
-From 4d2e44664b9cb335458676564849eb0fba1dd17d Mon Sep 17 00:00:00 2001
+From 09f8c8cfaaf9503ec0130e77ff32b65336bc3168 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 22:46:07 +0000
 Subject: [PATCH 12/13] A space in the notice about a student on no roster
@@ -8596,7 +8596,7 @@ index 2a3efe1bc..030788ad2 100644
      const [, record] = JSON.parse(localStorage.getItem('mm-teacher-workflow-harness-db-v1')).find(([key, data]) => /^grades\/[^/]+$/.test(key) && data.classId === null && data.classPeriod === 'Period 3');
      return record.displayName || [record.firstName, record.lastName].join(' ');
 
-From 96cc37e11515c1a903af5ca52f14a455aa04277a Mon Sep 17 00:00:00 2001
+From bc7d8fa3dd162a854b3f1fa2fc8b234795d033a6 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 06:01:45 +0000
 Subject: [PATCH 13/13] Ledger: the twelve joined on the main of the day
