@@ -23,8 +23,8 @@ The check it saw go red once is on this lane's record as a known weak point: a r
 
 **The two teacher views (the lanes lead's rule of 01:16 UTC, 24 December).** Which view this lane's patches were checked in:
 
-- **As the patches land, switched off, a teacher sees nothing of them in either view.** The built site is main's byte for byte. That was shown on `5083a3cd6` with 1 to 9E; it is queued on `498674247c56`, where the new view is, with 1 to 9F.
-- **With the switch on, the classic view only so far.** A teacher then meets Gate Rider in the Math Tools Lab, in a lesson's preview and check before assigning, and in View Student Work. The Math Tools Lab in both views, at 1366 by 768 and 390 by 844, is queued. The other places are owed in the new view before the switch-on patch is called ready.
+- **As the patches land, switched off, a teacher sees nothing of them in either view.** The built site is main's byte for byte. Shown on `498674247c56`, where the new view is, with 1 to 9F (789 files).
+- **With the switch on:** A teacher then meets Gate Rider in the Math Tools Lab, in a lesson's preview and check before assigning, and in View Student Work. The Math Tools Lab is now checked in both (below). The other places are owed in the new view before the switch-on patch is called ready.
 
 **The full suites with 9E, on main `5083a3cd6`, tree `704226a16817…` (01:23 UTC, 24 December):** platform 22,546 tests, 22,544 pass, 0 fail, 2 skipped; tools 2,062 of 2,062.
 
@@ -38,7 +38,18 @@ The check it saw go red once is on this lane's record as a known weak point: a r
 > - The join then needs cutting again.
 > gateRider.mjs with gateRiderApp.mjs on the whole stack here: 329 checks, 0 failed.
 
-**Patch 9F is made and not yet delivered:** its keyboard check has not run in a browser. It is queued, with a copy that has the fix taken out and must go red. The node tests near it pass, 120 of 120.
+**Patch 9F is delivered (24 December).** Its keyboard check passes, 18 of 18, and 4 fail with the plain button put back. Hashes, trees and bytes are at the top of the README. Switched off, main `498674247c56` byte for byte (789 files). Switched on it adds 41 bytes to each Home's first load.
+
+**A Work View for Gate Rider: recommended, and it is one line.** Compared in the real app on `498674247c56`, switch on, as a student in class, at 1366 by 768, 390 by 844 and 844 by 390:
+
+- The question already offers "Open Work View" on a Chromebook and on a phone held sideways, and it opens the whole tool well. So the inventory's reason, that a second, enlarged copy has not been certified, is not what a student meets.
+- With a Work View of the tool's own, the one difference is Submit in the side rail. On a phone held sideways that is worth having: the tool's own Submit is below the edge there. ([now](build-gate-rider-walk/work-view-now-phone-sideways.png), [with its own](build-gate-rider-walk/work-view-own-phone-sideways.png))
+- On a Chromebook, before the page is scrolled, 55% of the picture shows and Submit is below the edge; in Work View all of both shows. ([now](build-gate-rider-walk/work-view-now-chromebook.png), [with its own](build-gate-rider-walk/work-view-own-chromebook.png))
+- On a phone held upright the two are the same, picture for picture. ([picture](build-gate-rider-walk/work-view-phone-same-both-ways.png))
+- The ride and its result stayed in view in every case.
+- Then the test that takes "exempt" to mean ungraded needs no change. Owed first: the eight-device Work View certification with the switch on, not run yet.
+
+**The Math Tools Lab in both teacher views, switch on, main `498674247c56`:** the tool works and reads the same in both. At 1366 by 768 only its width differs. At 390 by 844 its buttons are 32 pixels high in the new view and 44 in the classic: the new view's own rule for narrow screens sets every button there, so this is likely true of every tool, though only this one was measured. ([new](build-gate-rider-walk/lab-new-teacher-view-phone.png), [classic](build-gate-rider-walk/lab-classic-phone.png)) Not checked yet in the new view: a lesson's preview, the check before assigning, and View Student Work.
 
 **Patch 9E is cut (24 December), after 9D, for audit one to read:** the button says "Check my work" where a press costs no try. sha256 `04a4e9177dfbf72deeb1de0e766b64bbee5efc095396b6d5a59a3b4b4c0c149c`; the join is cut again with it, `cf422226580a050152ee64cb00513965a33c38cd32a3207fa3ccfef3fa162c3f`; whole stack `704226a16817230cd4db7e0d5430a29332016c04` on main `5083a3cd6`. Switched off, the built site is main's byte for byte (785 files); first load unchanged by it. 120 of 120 nearby tests; the new test is red without the change. Details at the top of the README. Its browser job is queued behind the last list.
 

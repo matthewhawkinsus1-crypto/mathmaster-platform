@@ -1,4 +1,12 @@
-# Gate Rider: thirteen patches
+# Gate Rider: fourteen patches
+
+**What to take on main `498674247c56` (24 December), in this order:** `1-SWITCH-on-474dd9eef`, `2-GRADING-on-c31cb695c`, **`3-TOOL-on-498674247`** (new cut: one ledger record joined with #926's), `4-CI-on-474dd9eef`, 6, 7, 8, 9A, 9B, 9C, 9D, 9E, **9F** (new), EXIT-TICKET-TIMING-ENDS (`06b166a7…`), 5, and **`GATE-RIDER-JOIN-RECORDS-with-9F.patch`** last if they land as one pull request. Trees: 9E `44b414c99643e3aa6596ce6e4c84fb9564ca37ec`; 9F `70645efa4a5bb4b7ae01c0be6000afd2be8fb333`; EXIT-TICKET-TIMING-ENDS `04cf2ba9bded967db1fdd513cbbb5425188feeb4`; 5 `b4d709142ec30490346ff1f85e6f7fd28d20fc2d`; with the join `8809f3e8b876fb43b96af90d54099f1b20db9dd2`. The rest are in the status file. Ledger 0 after each, 1 on the whole without the join, 0 with it.
+
+- **9F, "Start over" keeps the focus** (asked by audit one). sha256 `0b46f66a8e07ec46d41b2a2e8ff4e8a7b802503479b65fc60833e52105b3993a`; cut on main `5083a3cd6` after 9E, tree there `c73a64952a782f17b8f6ac136a7a10e2d4aac157`; the same file applies on `498674247c56`. It uses the shared `FocusSafeButton`, dims `aria-disabled` as well, and adds a part to the KEYS check in `gateRiderApp.mjs`. Server functions: none.
+- **The join with 9F:** sha256 `f3bf1bc6d45176dfebba3fa48d45f2d202685a58a56f8bfcbf7d129c1f42ede4`. It takes the place of the join with 9E. Two records differ from that one: `GateRider.jsx` and `gateRider.css`.
+- **The keyboard check:** 18 checks, 0 failed, in the real app at 1366 by 768 and 390 by 844. With the plain button put back, 4 of the 18 fail: at both sizes the focus is on nothing and the button does not say it is unavailable. No request left the machine.
+- **Switched off, 1 to 9F build main `498674247c56` byte for byte (789 files).** Switched on, first load by content: +11 bytes at sign-in, +254 student home, +262 teacher home. **9F is 41 of those on each Home**, because the shared button becomes a file more tools name; without it, +11, +213 and +221. The budget check passes both ways.
+- **Still running on `498674247c56`:** the emulator, tools, plain and platform suites, then five browser jobs.
 
 **New, 24 December: `GATE-RIDER-9E-BUTTON-WORDS.patch`, after 9D, and a new cut of the join.** Not yet read by audit one. Where a press costs no try the button now says "Check my work", as other tools do; it said "Submit". Where a press costs a try nothing changes.
 
