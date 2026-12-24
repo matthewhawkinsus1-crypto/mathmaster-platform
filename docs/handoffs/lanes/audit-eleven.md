@@ -10,6 +10,7 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 
 | Patch | sha256 | Base | Tree | Verdict |
 | --- | --- | --- | --- | --- |
+| ROW-480, third cut: an ACT number is one name (screens lane) | `a542000a2e82b534ca32f6278d082dd5980a6390eb889ecc37e44336da4594b9` | landing tree with ROW-405, `312020a39693`; also main `5083a3cd6aac` giving `db5082594d52` | `6c0a1e1b14d8` (matches) | **TAKE when the lane's full suite on this tree is clean, and with the owner's yes** (box a, visible with no switch: the example words, and "F 502" alone no longer finds AF 502). I could not break the number rule: 987 searches, 0 wrong. First load: 0 bytes once hash names are normalised (fifty-fifth round) |
 | ROW-405 and STANDARDS-TEXT: the lane's whole runs (received 22:37 UTC) | `927103a74336…`; `2a5a1e97e9d6…` | as their rows below | ROW-405 lands as `312020a39693` on #954's mended join | **TAKE, both** (each with the owner's yes as its own row says). The screens lane's runs, not mine: ROW-405 on `94cf1346fc16` 22,697 tests, 22,695 pass, 0 fail, 2 skipped; STANDARDS-TEXT on `466d6e333acb` 22,494 tests, 22,492 pass, 0 fail, 2 skipped, so a whole clean run of that tree now exists. ROW-405's run is on the base before #954's tests-only mend; the tree that lands differs in three test files |
 | 05-I, the way on is whole (question frame lane; polish walk row N72) | `6fe081a065a1d10c1210544136be8de63497b5b1709c57299499b759734b1aef` | places set on main `6cfea1a5890e`, tree `cd1c5df68695` (a withdrawn base); also applies on the current places end `e07de29714c8`, giving `97e3548bc606` | `bc3a42675ff5` (matches) | **TAKE**, to be cut on the base that lands. One CSS rule behind the switch; switched-off build identical, 0 bytes on the first load; fault red in a browser (fifty-fourth round). Full suite is the lane's, on `bc3a42675ff5` |
 | ROW-405, cut on the three joins (screens lane) | `927103a743360516b0967160e371cd441d9db4abc7035279aad45322112d6b67` | `6ef1fced69ab` (main after #954, with #934, #960, #962 joined) | `f787b9ade55b` (matches) | **TAKE when the lane's full suite on this tree is clean.** Code and tests line for line the cut I passed (`aeb621c6f082`); only the record and its note changed, to carry the owner's yes (Q327, as the integrator reports it; I have not seen it myself). First load as built: sign-in +7, student Home +7, teacher Home +8 gzip bytes (fifty-third round) |
@@ -3475,6 +3476,66 @@ whole browser check (284 of 284) is also its own; I ran only this patch's 12.
 **Not checked:** Enter and Tab on the wrapped button (a style-only change; the lane's keyboard checks are in the
 284 I did not run); dark theme; 200% zoom; the full suite; anything on the current base beyond apply and ledger.
 
+## Fifty-fifth round, 24 December: ROW-480 again, an ACT number is one name
+
+Screens lane, `slice-patches/ROW-480-college-and-career-search.patch` at `463b7cf00`,
+sha256 `a542000a2e82b534ca32f6278d082dd5980a6390eb889ecc37e44336da4594b9`. It replaces the cut I passed
+(`920cfd332ab6`, twenty-eighth round). Ten files.
+
+**What changed since my TAKE.** (1) `matchesAssessmentReferenceSearch`: one or two letters and three digits now
+have to be in the skill as one whole name. Before, in Algebra II, "ACT F 502" found a skill carrying F 602 and
+AF 502. (2) The line under the box gives "A 601" as its example, which every course has. (3) The browser check
+`ccmrPlanHub.mjs` now runs in CI. (4) A new test.
+
+| Check | Result |
+| --- | --- |
+| On `312020a39693` (rebuilt by me: three joins and ROW-405 on #954's mended join) | tree `6c0a1e1b14d8`, as stated |
+| On main `5083a3cd6aac` | tree `db5082594d52`, as stated |
+| Ledger; lint | exit 0; exit 0 |
+| Workflow (the standing step) | `student-runtime-browser-gates.yml` parses; 10 jobs to 10, none lost, none with fewer steps, 105 steps to 106 |
+| The patch's two test files | 42 of 42 |
+| Every platform and tools test naming College and Career, the CI areas or the references file | 2,234 run, 2,233 pass, 1 fail: `testsAffected.test.mjs`, "a real sample was checked (0)". It fails the same on the base in my copy, which holds no merged pull requests to sample. My copy, not the patch |
+| First load, base then patch | as built 137,105 / 707,542 / 822,571 to 137,099 / 707,543 / 822,583; hash names normalised 135,484 / 696,792 / 808,092 on both: **0 bytes** |
+
+**Faults put back, one at a time.**
+
+| Fault | Result |
+| --- | --- |
+| The number rule's line taken out | red: "an ACT number finds the skills that carry that number, and no others" |
+| "(like F 502)" back under the box | red: the examples test (Algebra I only has it) |
+| The CI step's `run` line taken out of the workflow | red: the CI list test, 1 of 39 |
+| The old long example words back in the box | red in the browser check at 390: "the example words are cut off: 691px in 282px" |
+
+**Trying to break the number rule,** as the lane asked.
+
+- Every ACT number that exists in the five courses, 141 of them, each in seven spellings ("F 502", "F502",
+  "ACT F 502", "F 502 ACT", "f 502", "F-502", "F.502"): 987 searches, each finds exactly the skills that carry
+  that number. **0 wrong.**
+- Searches that look like letters and three digits but are not an ACT number ("to 100", "of 180", "in 360",
+  "x 100", "MK 101", "percent of 100", and more): they find nothing, and found nothing before. The only
+  three-digit numbers anywhere in the searched text are ACT numbers, so there is nothing for such a search to lose.
+- I took every short word and every three-digit number from each skill's own text and searched the pair: 417
+  pairs matched before and do not now ("of 601", "or 501", "to 702"). Every one was the old wrong match: a
+  common word and another standard's number. None is a search a person would mean.
+- Three letters before the digits ("ACT 502", "SAT 400") are not read as a number, so the rule leaves them alone.
+
+I did not find a search that breaks it. The limit is plain: if a later course's text ever carries a three-digit
+number that is not an ACT number, a two-word search ending in it would have to stand side by side. Not a fault
+today.
+
+**The change the owner should know by name:** on main today "F 502" alone in Algebra I finds 5 skills; with this
+it finds 1, the one that carries F 502. That is the fix, and it is visible with no switch (box a in the ledger).
+
+**In a browser, by me** (CI's fonts, keyboard only: Tab to the box, type, at 1366 by 768 and at 390 wide).
+The lane's `ccmrPlanHub.mjs`: exit 0, no findings. Mine: the box is reached by Tab alone (11 presses); focus
+stays in it while typing; "ASVAB MK" 29 skills, "equations" 40, "A 601" 5, "ACT A 601" 5, "F 502" 1,
+"ACT F 502" 1, "AF 502" 4, "zzzz" 0, the same at both sizes; nothing scrolls sideways at 1366.
+
+**TAKE when the lane's full suite on `6c0a1e1b14d8` is clean, with the owner's yes.**
+
+**Not checked:** the full suite (the lane's is running); dark theme; a screen reader's reading of the count line;
+the real app outside the harness page; anything on a touch screen.
+
 ## A standing step from 23 December: workflow files must parse and keep their jobs
 
 From the integrator, after a step name with a colon and a space reached a landing file unseen (invalid YAML: the
@@ -3500,6 +3561,8 @@ recent ones that touch a workflow:
 every rule of the workflow format); whether a new step runs and passes in CI.
 
 ## Polish notes
+
+- College and Career at 390 wide: the page is 1px wider than the screen (391 in 390). The browser check lets it pass. (Fifty-fifth round.)
 
 - New view, a closed last question at 1366 by 768: "Continue to your results" is on the screen twice at once, in the side column and in the gold milestone card. (Seen in the fifty-fourth round.)
 - Same screen: the "Question complete" chip sits half under the lesson strip at the top of the work.
