@@ -2,6 +2,23 @@
 
 Branch `claude/lane-demo-evidence-screens`, from `main` `5f52032a5c5c`. Newest first.
 
+## 24 December 2026, 09:11 UTC: Grade Export, two forms; land one, never both
+
+The lanes lead, 09:10 UTC: the sentence goes to the owner as **O64**, with a recommendation of yes. The button is already covered by Q347, so it has a form of its own.
+
+| | Button alone: `ACTION-CENTER-GRADE-EXPORT-BUTTON` | Button and sentence: `ACTION-CENTER-GRADE-EXPORT-NAME` |
+| --- | --- | --- |
+| Owner's yes | **Q347** | Waits for O64 |
+| Words | "Open Grade Export". The sentence still says "Grade Transfer" | Both say "Grade Export" |
+| sha256 | `2e5c0ced9c7e695cc730d94591d24071dd91ace0c0b39a0d9f6e69aa0c0140bf` | `6e6012fd32a1`, unchanged |
+| Tree after, on `df50a21a8c9c` | `e40d9f324e4296c9b3b11cfe12c300723d6aef36` | `1c89f2b4378e` |
+| Server functions | None | None |
+| Audit three | Not read yet | CONFIRMED |
+
+**Ran for the button alone:** ledger exit 0 and its own test 14 of 14; its test 1 of 1, red without the change; the platform tests that read the Action Center, 249 of 249; lint, build and first-load check exit 0; first load 0 at sign-in, student Home and teacher Home; one file of the build differs, the Action Center. **Not run:** the full suite, the browser jobs, and a look on screen. The new view has no Action Center, so it shows in the classic view only.
+
+If the button lands first and the answer to O64 is yes, the sentence is cut again on top.
+
 ## 24 December 2026, 09:08 UTC: running on `df50a21a8c9c`, rig `ea9fbd901`
 
 The lanes lead asked at 09:09 UTC for whatever has not run on this `main`. Two runs, one after the other. **Neither has finished.**
