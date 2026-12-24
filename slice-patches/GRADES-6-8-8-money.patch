@@ -1,7 +1,7 @@
 From 05230b4df22fe5bd4053a20bacfb65b69673493e Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 02:00:27 +0000
-Subject: [PATCH 1/5] Grades 6 to 8: 60 questions for the 12 money standards
+Subject: [PATCH 1/6] Grades 6 to 8: 60 questions for the 12 money standards
  that had none, all inactive
 
 Claude-Session: https://claude.ai/code/session_01CM3eFj3vE7rDoVgUEDVawA
@@ -8939,7 +8939,7 @@ index 000000000..5019bea54
 From b8db5aac15c4c3fb431e96c9892fce2f0cb67c03 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 02:04:41 +0000
-Subject: [PATCH 2/5] Money questions: each explanation ends in its own answer
+Subject: [PATCH 2/6] Money questions: each explanation ends in its own answer
 
 Claude-Session: https://claude.ai/code/session_01CM3eFj3vE7rDoVgUEDVawA
 ---
@@ -9006,7 +9006,7 @@ index 5019bea54..c8ac89cba 100644
 From 3425af5fbea7ce10b61d9477cc9359ac5c18da66 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 02:11:58 +0000
-Subject: [PATCH 3/5] Money questions: the best account is the cheapest one the
+Subject: [PATCH 3/6] Money questions: the best account is the cheapest one the
  balance allows, with its fees
 
 Claude-Session: https://claude.ai/code/session_01CM3eFj3vE7rDoVgUEDVawA
@@ -9586,7 +9586,7 @@ index c8ac89cba..e8a632dd3 100644
 From b6ff03ec6b7e3d718f742ff12d02aa7a9c680093 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 02:12:50 +0000
-Subject: [PATCH 4/5] Money questions: a shorter label, so the bank table fits
+Subject: [PATCH 4/6] Money questions: a shorter label, so the bank table fits
  a phone
 
 Claude-Session: https://claude.ai/code/session_01CM3eFj3vE7rDoVgUEDVawA
@@ -9726,7 +9726,7 @@ index 8ca73cb68..2c79c9386 100644
 From f6f8a63b15679a4bec2095a9a3ca3dbca830ee37 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 02:14:45 +0000
-Subject: [PATCH 5/5] Money questions: one fair answer for a check, plainer
+Subject: [PATCH 5/6] Money questions: one fair answer for a check, plainer
  words, and wages by the month
 
 Claude-Session: https://claude.ai/code/session_01CM3eFj3vE7rDoVgUEDVawA
@@ -10089,6 +10089,532 @@ index e8a632dd3..d8ed9e5be 100644
    '8_12F_cost-of-late-payments': (q) => { const [times, fee, interest] = said(q); return number(times * fee + interest, times * fee, fee + interest); },
    '8_12F_emergency-savings': (q) => { const [cost, each, months] = said(q); return number(cost - each * months, each * months, cost - each); },
    '8_12F_save-first-or-borrow': (q) => { const [price, pay, months] = said(q); return number(pay * months - price, pay * months); },
+-- 
+2.43.0
+
+
+From 998449ef30c030311934830fbf747e2a258cc13f Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 02:38:26 +0000
+Subject: [PATCH 6/6] Money questions: facts worded as the law has them, and
+ none without a source
+
+Claude-Session: https://claude.ai/code/session_01CM3eFj3vE7rDoVgUEDVawA
+---
+ drafts/money/grade6.json                   | 149 ++++++++++++---------
+ drafts/money/grade7.json                   |   2 +-
+ drafts/money/grade8.json                   |  10 +-
+ tests/platform/pathMoneyQuestions.test.mjs |  17 ++-
+ 4 files changed, 104 insertions(+), 74 deletions(-)
+
+diff --git a/drafts/money/grade6.json b/drafts/money/grade6.json
+index 8656724c1..cfd4b5c83 100644
+--- a/drafts/money/grade6.json
++++ b/drafts/money/grade6.json
+@@ -2311,7 +2311,7 @@
+         "source": "MathMaster generative Path authoring",
+         "kit": 3
+       },
+-      "prompt": "The loans you have now. Is this in a credit report?",
++      "prompt": "The loans you have now. Is this the kind of thing a credit report shows?",
+       "choices": [
+         {
+           "id": "yes",
+@@ -2331,10 +2331,10 @@
+         }
+       ],
+       "solutionReview": {
+-        "headline": "A credit report lists your loans.",
++        "headline": "A credit report can list your loans.",
+         "reasoning": [
+           "A credit report is a record of what you borrow and how you pay.",
+-          "It shows each loan and how much is still owed."
++          "It can show each loan and how much is still owed."
+         ],
+         "answerSummary": "Yes"
+       },
+@@ -2346,7 +2346,7 @@
+       ],
+       "variants": [
+         {
+-          "prompt": "The loans you have now. Is this in a credit report?",
++          "prompt": "The loans you have now. Is this the kind of thing a credit report shows?",
+           "responseFields": [
+             {
+               "id": "answer",
+@@ -2356,16 +2356,16 @@
+             }
+           ],
+           "solutionReview": {
+-            "headline": "A credit report lists your loans.",
++            "headline": "A credit report can list your loans.",
+             "reasoning": [
+               "A credit report is a record of what you borrow and how you pay.",
+-              "It shows each loan and how much is still owed."
++              "It can show each loan and how much is still owed."
+             ],
+             "answerSummary": "Yes"
+           }
+         },
+         {
+-          "prompt": "Whether you paid your credit card on time. Is this in a credit report?",
++          "prompt": "Whether you paid your credit card on time. Is this the kind of thing a credit report shows?",
+           "responseFields": [
+             {
+               "id": "answer",
+@@ -2378,13 +2378,13 @@
+             "headline": "A credit report shows your payment history.",
+             "reasoning": [
+               "A credit report is a record of what you borrow and how you pay.",
+-              "It shows on-time and late payments."
++              "It can show on-time and late payments."
+             ],
+             "answerSummary": "Yes"
+           }
+         },
+         {
+-          "prompt": "Your grades in school. Is this in a credit report?",
++          "prompt": "How much money is in your savings account. Is this the kind of thing a credit report shows?",
+           "responseFields": [
+             {
+               "id": "answer",
+@@ -2394,16 +2394,16 @@
+             }
+           ],
+           "solutionReview": {
+-            "headline": "A credit report is about borrowing.",
++            "headline": "A credit report is about what you owe.",
+             "reasoning": [
+               "A credit report is a record of what you borrow and how you pay.",
+-              "Grades are not about loans or bills."
++              "Savings are money you have, not money you owe."
+             ],
+             "answerSummary": "No"
+           }
+         },
+         {
+-          "prompt": "Your name and address. Is this in a credit report?",
++          "prompt": "Your name and address. Is this the kind of thing a credit report shows?",
+           "responseFields": [
+             {
+               "id": "answer",
+@@ -2416,13 +2416,13 @@
+             "headline": "A credit report has to show who it is about.",
+             "reasoning": [
+               "A credit report is a record of what you borrow and how you pay.",
+-              "It lists your name and where you live or have lived."
++              "It can list your name and where you live or have lived."
+             ],
+             "answerSummary": "Yes"
+           }
+         },
+         {
+-          "prompt": "How much money you earn at work. Is this in a credit report?",
++          "prompt": "How much money you earn at work. Is this the kind of thing a credit report shows?",
+           "responseFields": [
+             {
+               "id": "answer",
+@@ -2432,16 +2432,16 @@
+             }
+           ],
+           "solutionReview": {
+-            "headline": "A credit report does not show your income.",
++            "headline": "A credit report is not a record of your income.",
+             "reasoning": [
+               "A credit report is a record of what you borrow and how you pay.",
+-              "A lender has to ask you for that."
++              "A lender can ask you for that."
+             ],
+             "answerSummary": "No"
+           }
+         },
+         {
+-          "prompt": "An unpaid bill that was sent to a debt collector. Is this in a credit report?",
++          "prompt": "An unpaid bill that was sent to a debt collector. Is this the kind of thing a credit report shows?",
+           "responseFields": [
+             {
+               "id": "answer",
+@@ -2451,7 +2451,7 @@
+             }
+           ],
+           "solutionReview": {
+-            "headline": "Debts in collection are in the report.",
++            "headline": "Debts in collection can be in the report.",
+             "reasoning": [
+               "A credit report is a record of what you borrow and how you pay.",
+               "They show that a bill was not paid."
+@@ -2460,7 +2460,7 @@
+           }
+         },
+         {
+-          "prompt": "The credit limit on your credit card. Is this in a credit report?",
++          "prompt": "The credit limit on your credit card. Is this the kind of thing a credit report shows?",
+           "responseFields": [
+             {
+               "id": "answer",
+@@ -2470,16 +2470,16 @@
+             }
+           ],
+           "solutionReview": {
+-            "headline": "A credit report lists your credit cards.",
++            "headline": "A credit report can list your credit cards.",
+             "reasoning": [
+               "A credit report is a record of what you borrow and how you pay.",
+-              "It shows the limit and the balance of each one."
++              "It can show the limit and the balance of each one."
+             ],
+             "answerSummary": "Yes"
+           }
+         },
+         {
+-          "prompt": "A bankruptcy. Is this in a credit report?",
++          "prompt": "A bankruptcy. Is this the kind of thing a credit report shows?",
+           "responseFields": [
+             {
+               "id": "answer",
+@@ -2498,26 +2498,7 @@
+           }
+         },
+         {
+-          "prompt": "How many friends you have online. Is this in a credit report?",
+-          "responseFields": [
+-            {
+-              "id": "answer",
+-              "label": "In a credit report?",
+-              "inputProfile": "choice",
+-              "expected": "no"
+-            }
+-          ],
+-          "solutionReview": {
+-            "headline": "A credit report is about borrowing.",
+-            "reasoning": [
+-              "A credit report is a record of what you borrow and how you pay.",
+-              "Friends are not about loans or bills."
+-            ],
+-            "answerSummary": "No"
+-          }
+-        },
+-        {
+-          "prompt": "The date you opened a credit card. Is this in a credit report?",
++          "prompt": "The date you opened a credit card. Is this the kind of thing a credit report shows?",
+           "responseFields": [
+             {
+               "id": "answer",
+@@ -2527,16 +2508,16 @@
+             }
+           ],
+           "solutionReview": {
+-            "headline": "A credit report lists your credit cards.",
++            "headline": "A credit report can list your credit cards.",
+             "reasoning": [
+               "A credit report is a record of what you borrow and how you pay.",
+-              "It shows when each one was opened."
++              "It can show when each one was opened."
+             ],
+             "answerSummary": "Yes"
+           }
+         },
+         {
+-          "prompt": "What you ate for lunch. Is this in a credit report?",
++          "prompt": "What you bought for lunch. Is this the kind of thing a credit report shows?",
+           "responseFields": [
+             {
+               "id": "answer",
+@@ -2546,10 +2527,10 @@
+             }
+           ],
+           "solutionReview": {
+-            "headline": "A credit report does not list what you buy.",
++            "headline": "A credit report does not list each thing you buy.",
+             "reasoning": [
+               "A credit report is a record of what you borrow and how you pay.",
+-              "It shows what you owe, not each thing you bought."
++              "It shows what you owe, not what you bought."
+             ],
+             "answerSummary": "No"
+           }
+@@ -2577,7 +2558,7 @@
+         "source": "MathMaster generative Path authoring",
+         "kit": 3
+       },
+-      "prompt": "A loan payment was missed in ${{y}}$. Up to what year can it stay on a credit report?",
++      "prompt": "A loan payment was missed in ${{y}}$, then paid. Up to what year can it stay on a credit report?",
+       "responseFields": [
+         {
+           "id": "answer",
+@@ -2589,7 +2570,7 @@
+       "solutionReview": {
+         "headline": "A missed payment can stay for about seven years.",
+         "reasoning": [
+-          "After that, a credit report should not show it.",
++          "After that, most credit reports may not show it.",
+           "${{y}}+7={{e}}$."
+         ],
+         "answerSummary": "${{e}}$"
+@@ -2614,11 +2595,11 @@
+       },
+       "variants": [
+         {
+-          "prompt": "A loan payment was missed in ${{y}}$. Up to what year can it stay on a credit report?",
++          "prompt": "A loan payment was missed in ${{y}}$, then paid. Up to what year can it stay on a credit report?",
+           "solutionReview": {
+             "headline": "A missed payment can stay for about seven years.",
+             "reasoning": [
+-              "After that, a credit report should not show it.",
++              "After that, most credit reports may not show it.",
+               "${{y}}+7={{e}}$."
+             ],
+             "answerSummary": "${{e}}$"
+@@ -2637,11 +2618,11 @@
+           }
+         },
+         {
+-          "prompt": "A credit card bill was not paid in ${{y}}$. Up to what year can it stay on a credit report?",
++          "prompt": "A credit card payment was missed in ${{y}}$. It was paid later. Up to what year can it stay on a credit report?",
+           "solutionReview": {
+-            "headline": "An unpaid bill can stay for about seven years.",
++            "headline": "A missed payment can stay for about seven years.",
+             "reasoning": [
+-              "After that, a credit report should not show it.",
++              "After that, most credit reports may not show it.",
+               "${{y}}+7={{e}}$."
+             ],
+             "answerSummary": "${{e}}$"
+@@ -2787,7 +2768,7 @@
+         "source": "MathMaster generative Path authoring",
+         "kit": 3
+       },
+-      "prompt": "A loan payment was missed in ${{y}}$. It is now ${{n}}$. For up to how many more years can it stay on a credit report?",
++      "prompt": "A loan payment was missed in ${{y}}$, then paid. It is now ${{n}}$. For up to how many more years can it stay on a credit report?",
+       "responseFields": [
+         {
+           "id": "answer",
+@@ -2830,7 +2811,7 @@
+       },
+       "variants": [
+         {
+-          "prompt": "A loan payment was missed in ${{y}}$. It is now ${{n}}$. For up to how many more years can it stay on a credit report?",
++          "prompt": "A loan payment was missed in ${{y}}$, then paid. It is now ${{n}}$. For up to how many more years can it stay on a credit report?",
+           "solutionReview": {
+             "headline": "A missed payment can stay for about seven years.",
+             "reasoning": [
+@@ -2910,7 +2891,7 @@
+         "source": "MathMaster generative Path authoring",
+         "kit": 3
+       },
+-      "prompt": "It is ${{n}}$. Which one should no longer be on a credit report?",
++      "prompt": "It is ${{n}}$. By law, which one must be off most credit reports by now?",
+       "stimulus": {
+         "kind": "table",
+         "table": {
+@@ -3330,7 +3311,7 @@
+           }
+         },
+         {
+-          "prompt": "A card company uses it to choose a credit limit. Who is using the credit report?",
++          "prompt": "A card company reads it before it says yes to a new card. Who is using the credit report?",
+           "responseFields": [
+             {
+               "id": "answer",
+@@ -3340,7 +3321,7 @@
+             }
+           ],
+           "solutionReview": {
+-            "headline": "A lender decides how much to lend.",
++            "headline": "A lender decides whether to lend.",
+             "reasoning": [
+               "A lender gives the loan. A borrower pays it back.",
+               "The report shows how much risk there is."
+@@ -4156,8 +4137,8 @@
+           "label": "It shows what lenders will see, so mistakes can be fixed first."
+         },
+         {
+-          "id": "grades",
+-          "label": "It shows how well the person did in school."
++          "id": "pays",
++          "label": "It pays the loan back for the person."
+         },
+         {
+           "id": "promise",
+@@ -4377,7 +4358,25 @@
+               "It is a gift, so it is usually not paid back."
+             ],
+             "answerSummary": "Grant"
+-          }
++          },
++          "choices": [
++            {
++              "id": "savings",
++              "label": "Savings"
++            },
++            {
++              "id": "grant",
++              "label": "Grant"
++            },
++            {
++              "id": "loan",
++              "label": "Student loan"
++            },
++            {
++              "id": "work",
++              "label": "Work-study"
++            }
++          ]
+         },
+         {
+           "prompt": "You have a part-time job through your college aid. Which way to pay for college is this?",
+@@ -4491,7 +4490,25 @@
+               "It is a gift, so it is usually not paid back."
+             ],
+             "answerSummary": "Grant"
+-          }
++          },
++          "choices": [
++            {
++              "id": "savings",
++              "label": "Savings"
++            },
++            {
++              "id": "grant",
++              "label": "Grant"
++            },
++            {
++              "id": "loan",
++              "label": "Student loan"
++            },
++            {
++              "id": "work",
++              "label": "Work-study"
++            }
++          ]
+         },
+         {
+           "prompt": "You get money because you play a sport well. You do not pay it back. Which way to pay for college is this?",
+@@ -4588,13 +4605,13 @@
+       "solutionReview": {
+         "headline": "Only borrowed money has to be paid back.",
+         "reasoning": [
+-          "Gifts, savings and pay from a job are not owed.",
++          "Gifts are usually not paid back. Savings and pay from a job are your own.",
+           "The loan is ${{l}}$ dollars."
+         ],
+         "answerSummary": "${{l}}$ dollars"
+       },
+       "attemptFeedback": [
+-        "Gifts and pay from a job do not have to be paid back."
++        "Gifts are usually not paid back. Pay from a job is yours to keep."
+       ],
+       "supportHints": [
+         "Which of these is borrowed?"
+@@ -4715,7 +4732,7 @@
+         }
+       ],
+       "solutionReview": {
+-        "headline": "Grants and scholarships are gifts.",
++        "headline": "Grants and scholarships are gifts. They are usually not paid back.",
+         "reasoning": [
+           "A loan is paid back, and work-study is earned.",
+           "${{g}}+{{s}}={{t}}$."
+diff --git a/drafts/money/grade7.json b/drafts/money/grade7.json
+index c6799299d..797a7219a 100644
+--- a/drafts/money/grade7.json
++++ b/drafts/money/grade7.json
+@@ -1843,7 +1843,7 @@
+         "source": "MathMaster generative Path authoring",
+         "kit": 3
+       },
+-      "prompt": "The basic needs of a family cost ${{B}}$ dollars a month. One adult works ${{h}}$ hours a week for $4$ weeks. What hourly wage does the family need?",
++      "prompt": "The basic needs of a family cost ${{B}}$ dollars a month. One adult works ${{h}}$ hours a week, $4$ weeks a month. What hourly wage does the family need?",
+       "responseFields": [
+         {
+           "id": "answer",
+diff --git a/drafts/money/grade8.json b/drafts/money/grade8.json
+index 67db0931e..d699a3827 100644
+--- a/drafts/money/grade8.json
++++ b/drafts/money/grade8.json
+@@ -623,11 +623,11 @@
+       "choices": [
+         {
+           "id": "cash",
+-          "label": "There is no interest. But if you lose it, it is gone."
++          "label": "There is no interest. But if you lose it, you may not get it back."
+         },
+         {
+           "id": "check",
+-          "label": "You can mail it to pay a bill. But many stores will not take one."
++          "label": "You can mail it to pay a bill. But you have to fill one out each time."
+         },
+         {
+           "id": "debit",
+@@ -652,7 +652,7 @@
+           "Ask when the money leaves you, and what could go wrong.",
+           "This statement is about paying in cash."
+         ],
+-        "answerSummary": "There is no interest. But if you lose it, it is gone."
++        "answerSummary": "There is no interest. But if you lose it, you may not get it back."
+       },
+       "attemptFeedback": [
+         "Each statement is true of one way to pay. Is it this one?"
+@@ -686,7 +686,7 @@
+               "Ask when the money leaves you, and what could go wrong.",
+               "This statement is about paying in cash."
+             ],
+-            "answerSummary": "There is no interest. But if you lose it, it is gone."
++            "answerSummary": "There is no interest. But if you lose it, you may not get it back."
+           }
+         },
+         {
+@@ -705,7 +705,7 @@
+               "Ask when the money leaves you, and what could go wrong.",
+               "This statement is about paying by check."
+             ],
+-            "answerSummary": "You can mail it to pay a bill. But many stores will not take one."
++            "answerSummary": "You can mail it to pay a bill. But you have to fill one out each time."
+           }
+         },
+         {
+diff --git a/tests/platform/pathMoneyQuestions.test.mjs b/tests/platform/pathMoneyQuestions.test.mjs
+index d8ed9e5be..69c732eb7 100644
+--- a/tests/platform/pathMoneyQuestions.test.mjs
++++ b/tests/platform/pathMoneyQuestions.test.mjs
+@@ -28,7 +28,7 @@ const pair = (q, label, choiceId, numberId, amount) => {
+ const SORT = {
+   '6_14B_which-card': { 'Debit card': [/comes out of your checking account right away/, /take out your own money/, /limited mostly by your own bank balance/], 'Credit card': [/borrow the money and pay it back later/, /owe interest/, /bill comes each month/, /has a credit limit/, /build a credit history/, /adds to what you owe/], 'Both cards': [/without cash/, /stolen/] },
+   '6_14D_helps-or-hurts': { 'It helps': [/on time each month/, /only what you can pay back/, /no late payments/, /before each due date/, /small part of your credit limit/, /fix a mistake/], 'It hurts': [/forget a loan payment/, /stop paying a loan/, /debt collector/, /up to the limit on every card/, /only some of your loan payments/] },
+-  '6_14E_in-the-report': { Yes: [/loans you have now/, /paid your credit card on time/, /name and address/, /sent to a debt collector/, /credit limit on your credit card/, /^A bankruptcy/, /date you opened a credit card/], No: [/grades in school/, /earn at work/, /friends you have online/, /ate for lunch/] },
++  '6_14E_in-the-report': { Yes: [/loans you have now/, /paid your credit card on time/, /name and address/, /sent to a debt collector/, /credit limit on your credit card/, /^A bankruptcy/, /date you opened a credit card/], No: [/in your savings account/, /earn at work/, /bought for lunch/] },
+   '6_14F_who-uses-it': { 'A lender': [/^A bank reads it/, /^A card company/, /^A car dealer/, /^A bank uses it/, /^A credit union/], 'A borrower': [/looks for mistakes/, /ask for a lower interest rate/, /someone else took out/, /all the debts still to pay/, /late payments are gone/] },
+   '6_14G_which-way-to-pay': { 'Student loan': [/pay it back with interest/, /After college you make payments/], Savings: [/account each month for years before college/, /summer jobs/], Scholarship: [/for your art/, /high grades/, /play a sport well/], Grant: [/family needs help/, /low incomes/], 'Work-study': [/part-time job through your college aid/, /library as part of your aid/] },
+   '7_13B_name-the-part': { Income: [/gets a paycheck/, /paid for mowing/], 'Planned savings': [/account for retirement/, /in case the car breaks/, /each month for college/], Taxes: [/government keeps/], 'Fixed expense': [/same amount every month/, /same each month/], 'Variable expense': [/changes from month to month/, /movies in the summer/, /more in some months/] },
+@@ -103,7 +103,7 @@ const CASES = {
+   '8_12E_cost-of-paying-later': (q) => { const [cash, pay, months] = said(q); assert.ok(pay * months > cash); return number(pay * months - cash, pay * months, cash - pay); },
+   '8_12E_cash-discount-or-rewards': (q) => { const [off, back, price] = said(q); assert.notEqual(off, back); return pair(q, off > back ? 'Cash' : 'Credit card', 'method', 'gap', (price * Math.abs(off - back)) / 100); },
+   '8_12E_overdraft': (q) => { const [had, paid, fee] = said(q); assert.ok(paid > had); return number(had - paid - fee, had - paid, had - paid + fee); },
+-  '8_12E_good-and-bad': (q) => pick(q, /in cash/.test(q.prompt) ? 'There is no interest. But if you lose it, it is gone.' : /by check/.test(q.prompt) ? 'You can mail it to pay a bill. But many stores will not take one.' : /debit/.test(q.prompt) ? 'The money leaves your account right away. But it has to be there first.' : 'You can pay later. But you may owe interest.'),
++  '8_12E_good-and-bad': (q) => pick(q, /in cash/.test(q.prompt) ? 'There is no interest. But if you lose it, you may not get it back.' : /by check/.test(q.prompt) ? 'You can mail it to pay a bill. But you have to fill one out each time.' : /debit/.test(q.prompt) ? 'The money leaves your account right away. But it has to be there first.' : 'You can pay later. But you may owe interest.'),
+   '8_12F_cost-of-late-payments': (q) => { const [times, fee, interest] = said(q); return number(times * fee + interest, times * fee, fee + interest); },
+   '8_12F_emergency-savings': (q) => { const [cost, each, months] = said(q); return number(cost - each * months, each * months, cost - each); },
+   '8_12F_save-first-or-borrow': (q) => { const [price, pay, months] = said(q); return number(pay * months - price, pay * months); },
+@@ -138,6 +138,19 @@ for (const question of QUESTIONS) {
+   test(`${name}: each version's explanation ends in its own answer`, () => { holdExplained(question); });
+ }
+ 
++test('a grant given for need is never set beside a scholarship, which can be for need too', () => {
++  const { variants, choices } = QUESTIONS.find((entry) => short(entry) === '6_14G_which-way-to-pay');
++  for (const { prompt, choices: own = choices } of variants) assert.equal(own.some(({ label }) => label === 'Scholarship'), !/family needs help|low incomes/.test(prompt), prompt);
++});
++
++test('a missed payment is asked about only when it was paid, since an unpaid debt has a later clock', () => {
++  for (const name of ['late-payment-year', 'years-left']) {
++    const asked = QUESTIONS.find((entry) => short(entry) === `6_14E_${name}`).variants.map(({ prompt }) => prompt).filter((prompt) => !/bankruptcy/.test(prompt));
++    assert.ok(asked.length);
++    for (const prompt of asked) assert.match(prompt, /missed.*(then|was) paid/);
++  }
++});
++
+ test('every statement in a sorting question is asked, and has one right option', () => {
+   for (const [name, options] of Object.entries(SORT)) {
+     const question = QUESTIONS.find((entry) => short(entry) === name);
 -- 
 2.43.0
 

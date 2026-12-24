@@ -3,8 +3,8 @@
 60 questions for the 12 money standards that had none: five each for 6.14A, B, D, E, F, G, H, 7.13B, C, D and 8.12E, F. Written from the state standard alone (Q363). **Switched off:** each is marked inactive, which the server skips, and no bank holds one. Drafts and one test; no app or server code.
 
 - **Base:** patch 7 as recut (`d31e239a7015`). Lands after it: the test uses patch 6's shared checks.
-- **Head:** `f6f8a63b1567`; **tree:** `9b2522e9be0d`. `git am` on the base gives the same tree.
-- **sha256:** `5acdfd42939fb0751e85e137de66625cfc0d075510ba452bd3d87b544742c591`.
+- **Head:** `998449ef30c0`; **tree:** `2e7858f10164`. `git am` on the base gives the same tree.
+- **sha256:** `733cf3021dbf70267198918243a0d1cca947ae5b900320d908ea394c4b83aa2e`.
 
 ## The questions
 
@@ -31,11 +31,22 @@ Each standard has five, stepping from recall to a harder problem. 45 of the 60 h
 - Two sentences reworded (6.14H, 7.13B).
 - **Left as it is:** amounts are written both 1400 and 27,000. The app's math text cannot draw a comma in a number.
 
+## Recut after the legal research lane's fact check (24 December)
+
+That lane read the law and found no plainly false fact, but asked for safer wording (its page 26, commit `55e49d933`). Changed:
+
+- **6.14E:** a missed payment is now always one that was then paid. An unpaid debt has a later clock. "By law, which one must be off most credit reports by now?" replaces "should no longer be on". Statements with no source (grades, friends) are gone; the "no" statements are now income, savings and lunch.
+- **6.14F:** a card company reads the report before it says yes to a new card, not to choose a limit.
+- **6.14G:** the two statements about need no longer offer Scholarship. Gifts are "usually" not paid back.
+- **8.12E:** the check's bad side is now filling one out each time.
+
+Two new tests hold the first and third.
+
 ## What ran
 
 - **Answers:** 30 draws of each (60 for sorting), worked out separately from what the student sees and marked by the My Math Path grader, with wrong answers too.
 - **Words:** short plain sentences, every sum true, and each explanation ends in its own keyed answer.
-- **Planted faults:** 35, all caught.
+- **Planted faults:** 38, all caught.
 - **On screen:** all 60 at 390 wide. That caught two faults the test had missed: "27 {,} 000" for 27,000, and tables too wide for a phone. Both are fixed and the test now holds them. Nine also at 1366, eight at 320 in dark mode with 150% text; there the wide tables scroll sideways. Not tried with a real screen reader.
 - **Lint** and the **switch ledger:** pass. No built file changes, so no build was run.
 - **Full platform suite:** queued after patches 6 and 7; added here when it ends.
