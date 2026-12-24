@@ -4,8 +4,8 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
+| SAVE-CONTACT-ONCE, second cut `e0ddd0c62c34…`, on `96734c77e0d3` | **CONFIRMED: TAKE**, once the lane's platform suite and CI's browser jobs are in. The only cut to use |
 | SUPPORT-CARDS-ONE-PRESS `f280d896f381…`, on MARK-CONTACTED-ONCE, `96734c77e0d3` | **TAKE**, once the lane's platform suite and CI's browser jobs are in. In a pull request of its own, after MARK-CONTACTED-ONCE has merged |
-| SAVE-CONTACT-ONCE `76b731996c83…`, on `96734c77e0d3` | **TAKE WITH CHANGES**, one, tried. As cut, a contact for **another** family, saved while the first is still on its way, is lost without a word |
 | REVIEW-ASKS-FIRST `a156648b6d44…` and APPROVED-TEN-TOGETHER `8580a06b29d2…`, cut again on `96734c77e0d3` | **CONFIRMED: TAKE**, each, once the lane's platform suite and CI's browser jobs are in. They replace `213087a69938` and `f0f5f3fb4e6b` |
 | Everything standing, tried on the newest main `96734c77e0d3` (#928) | All apply with the same hash, but **three need a new cut**: REVIEW-ASKS-FIRST, APPROVED-TEN-TOGETHER (one clash, the same) and row 10 (records only) |
 | MARK-CONTACTED-ONCE `3ca14b47114b…`, on `df50a21a8c9c`: a fault on main | **TAKE**, once the lane's platform suite and CI's browser jobs are in. No word or look changes |
@@ -137,6 +137,19 @@ Seen in local builds with made-up data, at 1366x768, drawn in Inter. Newest firs
 | The same screen, after one scroll | Slices of the page show between the top bar, the question bar and the pinned task: half of "Transformations Lab" and half of the "Open Work View" button | yes | student | not known | the same |
 | Transformations Lab after a wrong Submit (one-question test page, not the app) | Two messages under each other say the same thing: "Not yet", then "Not quite" in a red box | no | student | `src/tools/transformations/TransformationsLab.jsx`, `feedbackBlock`; the red box's file is not known | one made-up match question |
 | Transformations Lab, Grab the Graph on, as the question opens | The names "vertex" and "arm" sit on the axis numbers and the target line | no | student | `src/tools/transformations/grab/GrabTheGraph.jsx`, `place` in `handle` (on the lane's branch) | the same |
+
+## SAVE-CONTACT-ONCE, second cut: my change is in (24 December)
+
+**Covers.** Branch `claude/lane-polish-top-twenty` at `1adf15b2e`, `first-hour/save-contact-once.patch`, sha256 `e0ddd0c62c34f58f935eb2b82d3374864cd3f426dc05b20eb42731f8af330a24`. Base main `96734c77e0d3`. My tree is the lane's, `cfe4e892f3ca`; ledger clean.
+
+**Verdict: CONFIRMED, take it**, once the lane's platform suite and CI's browser jobs are in. It replaces `76b731996c83`.
+
+- **Read as a difference:** the code differs by my three lines and a comment. The new test holds the case I found, and one more: the first answer does not let the second contact be saved again.
+- **My own case again:** a second family's contact, saved while the first has no answer, is saved. Three presses for one family still save one.
+- **Broken on purpose:** no guard, the first cut's guard, the first answer letting go of the second, and a guard never let go. Each red.
+- **In the browser,** classic view, 1366 by 768, my sealed rig, no real host tried: a double click on Save contact leaves one contact. **First load:** no file's content changes.
+
+**Not run by me:** the whole platform suite, CI's browser jobs, and the form in a browser with the connection cut.
 
 ## Two double clicks on main: the support cards, and "Save contact" (24 December)
 
