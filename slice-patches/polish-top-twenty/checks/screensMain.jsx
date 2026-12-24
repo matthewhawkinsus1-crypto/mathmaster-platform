@@ -12,6 +12,8 @@ import StudentLearningProfileView from '/src/components/teacher/StudentLearningP
 
 const NAMES = ['Logic Ranger 75', 'Nimble Comet 74', 'Cosmic Fox 34', 'Nova Dragon 38', 'Sigma Solver 31', 'Algebra Orbit 33', 'Silver Rocket 36', 'Happy Penguin 12'];
 const params = new URLSearchParams(window.location.search);
+// ?view=new: the page as the new teacher view marks it, with that view's stylesheet.
+if (params.get('view') === 'new') { document.documentElement.dataset.teacherView = 'new'; await import('/src/components/teacher/next/teacherNext.css'); }
 if (params.get('long')) NAMES[0] = 'Logic Ranger With A Very Long Playing Name 75';
 const tiedWith = Number(params.get('tied') || 0);
 const place = Number(params.get('place') || 1);
