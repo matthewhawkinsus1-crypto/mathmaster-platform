@@ -714,6 +714,19 @@ By the owner's direction of 24 December (`docs/handoffs/priority-list.md` on `cl
 
 None of them is wrong marking, lost work or a privacy fault. The nearest is INTERVAL-KEEPS-BOTH-ENDS: a student reads "0, ∞)" where the lesson says "[0, ∞)". The marking is right; the maths shown is not.
 
+### The firm base, `0ebb7031917e` (tree `62ee00308b54`): the one cheap check (15:08 UTC, 24 December)
+
+Main `0949942742b6` with polish set A on top. Applied alone, one at a time; nothing cut, no suite, no browser. **Row 414 is in it** (LABEL-BESIDE-ITS-BOX, the same change this lane joined, with its note and its browser check), so set one no longer waits for it. Set A also cures two faults in the notes below: the empty box where a lesson gives no formula, and the big "Next Question" card.
+
+| | Patches |
+| --- | --- |
+| Same sha256, ledger 0, order test 14 of 14, own platform tests pass where it has any | ROW-246, INTERVAL, ROW-235, ROW-109, ROW-266, ROW-210, PHONE-TASK-FRACTION, F57, BLANK-POWER, HISTORY; and of the four left: ROW-168, ROW-55, HINT-LINES |
+| Needs a new cut, only for ledger records: code, note and tests still apply | ROW-368, PATH-MENU, ROW-180, FOCUS, WORDS-START, REWARDS; and of the four left: GRADES-BOXES-APART |
+| Needs a new cut, code or test lines moved | ROW-24 (`src/LiteralGrader.jsx`), ROW-23 (`src/platform/interaction/closedQuestionEnter.js` and two test files), ROW-212 (`src/platform/path/weeklyPathChoice.js`, one line) |
+| Lands on PATH-MENU, so it is cut after it | ROW-416-PATH-TABS-ONE-ROW: code applies on top; ledger records need joining |
+
+None of these changes is already in the firm base.
+
 ## Polish notes
 
 | where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
