@@ -295,6 +295,20 @@ From `claude/lane-student-view-question-frame` at `8adeb4599`, sha256 `c968b6b2d
 - **Built files that differ:** `checkpointShape`, `PathSessionPlayer`, the test cycles model, and the manifest. Nothing a student is graded on changes.
 - **Not covered, as the lane says:** a step finished in Step Algebra on those screens still moves the cursor to the box.
 
+### The accessibility groups on the new main after set A, `3641bbfb520f`
+
+The integrator put #992 and LATE-ANSWERS-ON-RESULTS (`11ef2f871f7b`) in after #991. I built that main from its parts; #992, the late answers patch and set A gave the stated trees. My two cuts for `c8c7f3daa0b0`:
+
+| Patch | On `3641bbfb520f` | Tree | Verdict |
+| --- | --- | --- | --- |
+| Group 2, `a5d3027cc1f9` | applies unchanged | `fdbfc6a8c428` | **TAKE** stands |
+| Group 3, `112062bee0e0`, on group 2 | **needs a join by hand** | `a0546c52dff4` with my join | **TAKE** once the lane cuts it to that tree |
+
+- **What clashes:** two switch ledger records and no code, `StudentAssignmentResult.jsx.json` and `StudentGradeCenter.jsx.json` under `docs/plans/switch-ledger/src/components/student/`. Keep every entry of both sides, in key order: 14 and 16 entries. `git apply --3way` joins the second by itself.
+- **The join loses nothing:** outside the ledger all 839 changed lines of group 3 are the same, and so is every changed line of the late answers patch in `src` and `functions`.
+- **Run on the joined tree:** 57 of 57 accessibility cases; `reviewMyWork` and `studentResultUpNext`, which hold the late answer scenes, pass; 1,271 related tests, 0 fail; ledger 0; lint 0; the same 97 jobs. No full suite, as the integrator asked.
+- **Test names removed** (the new count): group 2, 0 of 25,196; group 3, 0, with 5 added. No test file is deleted. Counted by the text of each `test(` and `it(` line under `tests/`.
+
 ### Accessibility groups 2 and 3 for main after polish set A
 
 From `claude/lane-accessibility-fixes`, for the main whose tree is `c8c7f3daa0b0`. That main does not exist yet. I built it from its parts (main `8397800f1`, #990, #991, #955, #960, #962, set A) and got the same tree.
