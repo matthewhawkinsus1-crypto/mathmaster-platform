@@ -8,6 +8,46 @@ Branch `claude/lane-ll-audit-demo-school`, from `main` `e9327740c`. Newest verdi
 
 ## Verdicts
 
+### 24 December 2026, 02:32 UTC: `HELD-DEMO-TEST-CYCLE`, the likeness figures, and my last nine browser jobs. Read this one
+
+**`HELD-DEMO-TEST-CYCLE` `388ff1bab33843f51d4f5344e4c1e6cd596dcfabfa9faeda7d58fd08a7719b32`: TAKE WITH CHANGE, two.** On `1c0b277a54dd`: tree `ef42f66d74a8c563d1a50c0ce503f41bdb16a1fc`, the same as the lane's. It stays HELD, and it has to be cut again after the three lessons leave: it takes its shell from the Remainder lesson.
+
+1. **The Test scores do not know the students.** Quinn Ibarra's family got a good-news call on 14 December as the best of the class (97% of the lessons' questions right). The Test, released a week before, shows Quinn at 50% with no Correction begun. Wren Quade, 94% in lessons, has 50% too. Scores go by place in the class: against the lessons' marks the correlation is 0.29. Change: give the rates of `RIGHT` out in the order of the students' planned lesson work, with one or two surprises and never in the top quarter. New test, on more than one date: whoever the good-news contact is about passed the Test.
+2. **Nothing holds "one thing at a time" for the Test.** I took the course Test out of `spansOf` and every test stayed green, because the check reads that same list. On the made records nothing overlaps today (four dates, 32 sittings each). New test, from the records: between a sitting's start and its hand-in the student has no answer to anything else.
+
+**Advice, not a condition:** the new test file takes 296 s on a quiet machine, 134 s of it for every day the school can open and 101 s for two more whole schools. One of those two would do.
+
+**The likeness check** (`likeness.mjs`; now a `{{number to be drawn}}` counts as a number, "a" counts as a word, and a formula neither counts nor breaks a run). The 12, and the three Review questions: **none to write again.**
+
+| Question | Words in common, of its own | Of both together | Longest run | Same structure |
+| --- | --- | --- | --- | --- |
+| `demo_test_trinomials_1` | 50% | 18% | 3 | no |
+| `demo_test_trinomials_2` | 50% | 31% | 2 | no |
+| `demo_test_trinomials_3` | 33% | 22% | 1 | no |
+| `demo_test_squares_1` | 40% | 17% | 1 | no |
+| `demo_test_squares_2` | 33% | 15% | 1 | no |
+| `demo_test_squares_3` | 28% | 20% | 2 | no |
+| `demo_test_roots_1` | 33% | 15% | 1 | no |
+| `demo_test_roots_2` | 29% | 14% | 1 | no |
+| `demo_test_roots_3` | 33% | 15% | 1 | no |
+| `demo_test_radicals_1` | 67% | 20% | 1 | no |
+| `demo_test_radicals_2` | 60% | 15% | 2 | no |
+| `demo_test_radicals_3` | 60% | 15% | 2 | no |
+| `demo-test-review-1`, `-2`, `-3` | 43%, 42%, 43% | 23%, 24%, 18% | 3, 4, 3 | no |
+
+**The seven conditions on the design:** met, but for the two above. The lane's three points: the worked solution of a finished Corrections question is the product's own rule, and the test allows it there only; `plannedAbsences` is read by a test only; the two lines in `demoSchoolPracticeTests.test.mjs` leave out the course Test and keep every number.
+
+| Ran on `ef42f66d74a8` | Result |
+| --- | --- |
+| Every demo test file | 107 of 107 |
+| 64 screens, both views, in the rig, CI's font | exit 0 |
+| By hand, 1366x768: Tests, To review, Gradebook, Class grid, Mastery, Contact, Attendance, Plan; classic Secure Exams; Oakley's Home, Test, Corrections, Tests, Grades | true but for change 1; no condition named, no error, no sideways scroll |
+| Ten faults of mine (`plant-faults-4.py`) | 9 red; the one of change 2 survives |
+
+**Not run:** the full suite, CI's browser jobs, and pressing "Release retest results" through its last question on the page (the lane's test makes that call).
+
+**My nine browser jobs on `a6f45dbcc82e` (the preview's own tree, main `5083a3cd6aac`), CI's fonts:** 5 pass (`browser-accessibility-new-teacher-view`, `teacher-new-view`, `pass3-student-journeys`, `work-view-matrix`, `work-view-opener-cover`). The 4 forced-colours jobs are red on the self-test's `math-fixed-colour` only, as on `main` alone on this machine; the certification itself is exit 0 in all four.
+
 ### 24 December 2026, 01:20 UTC: three lessons leave the made-up school; the check is ready, nothing is changed yet
 
 The owner's order, by the lanes lead, 01:21 UTC: "Solving Linear Equations", "Remainder & Factor Theorems" and the 3×3 systems lesson are not shown in the made-up school or the demo video. **So the demo set as it stands is not to land before the demo lane's changed patches; the verdicts below hold for what each patch does, not for its lessons.**
@@ -26,7 +66,7 @@ The owner's order, by the lanes lead, 01:21 UTC: "Solving Linear Equations", "Re
 
 **Not run on this `main`:** `ledger:switches` (the 14 records are joined by a rule of thumb, so its answer would mean nothing), the suites, any browser job. By the lanes lead's word of 01:10 UTC the teacher-side jobs and the two final suites wait for the integrator's new preview head.
 
-### 24 December 2026, 00:28 UTC: `DEMO-PEOPLE` cut again, and which browser jobs run again. Read this one
+### 24 December 2026, 00:28 UTC: `DEMO-PEOPLE` cut again, and which browser jobs run again
 
 **`DEMO-PEOPLE` `390c7b9e71342ef63e4151aa0f4b630869703ff9d8b32c61f4591d45a2ed6308`: TAKE.** Compared line by line with the old cut: my two changes and a test, nothing else.
 

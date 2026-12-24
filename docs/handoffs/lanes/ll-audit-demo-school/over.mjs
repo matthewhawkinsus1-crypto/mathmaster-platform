@@ -1,0 +1,5 @@
+process.env.TZ='America/Chicago';const r=process.argv[2]+'/tests/browser/teacherWorkflow/demoWork/';const {makePreviewSchool}=await import(r+'school.mjs');const ms=v=>typeof v==='object'?v?.__ts:typeof v==='string'?Date.parse(v):v;
+for(const d of process.argv.slice(3)){const {school}=await makePreviewSchool({now:Date.parse(d)});const E=Object.entries(school);let n=0,s=0;const bad=[];
+for(const [k,x] of E){if(!/^examSessions\/[^/]+$/.test(k)||x.examType!=='courseTest'||!x.submittedAt)continue;s++;const a=ms(x.startedAt),b=ms(x.submittedAt);
+ for(const [p,e] of E){let t=null;if(p.startsWith(`grades/${x.studentId}/evidenceEvents/`)&&!JSON.stringify(e).includes(x.assignmentId||'Dt4mF9'))t=Number(e.occurredAt);else if(/^(examSessions|pathSessions)\/[^/]+$/.test(p)&&p!==k&&e.studentId===x.studentId&&e.startedAt)t=ms(e.startedAt);if(t&&t>=a&&t<=b)bad.push(x.studentId+' '+new Date(t).toLocaleString('sv')+' '+p.split('/')[0]+'/'+(p.split('/')[2]||''))}}
+console.log(d,'sat',s,'overlaps',bad.length,bad.slice(0,4).join(' ; '))}
