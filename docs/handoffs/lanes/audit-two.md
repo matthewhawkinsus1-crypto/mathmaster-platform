@@ -4,6 +4,7 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
+| WEEKLY-PATH-NO-EMPTY-CHOICE-after-437 `cc3e8a2cb0be…`, records only, on `60a4f37aa616` over WEEKLY-PATH-SETTINGS | **CONFIRMED** |
 | APPROVED-THREE-AS-ONE-LEDGER-RECORDS `614efdaff001…`, records only | **CONFIRMED** |
 | STORED-RECORDS-FIT `bc9d194df5cf…`, tests only | **TAKE** |
 | FUNCTION-CARDS-IN-THE-LAB `79fd49b388d3…`, on COMBINED-APPROVED-NINE | **TAKE**, with the nine's own jobs. The lead has ruled that the owner's yes to row 84 covers it |
@@ -115,6 +116,32 @@ Seen in local builds with made-up data, at 1366x768, drawn in Inter. Newest firs
 | The same screen, after one scroll | Slices of the page show between the top bar, the question bar and the pinned task: half of "Transformations Lab" and half of the "Open Work View" button | yes | student | not known | the same |
 | Transformations Lab after a wrong Submit (one-question test page, not the app) | Two messages under each other say the same thing: "Not yet", then "Not quite" in a red box | no | student | `src/tools/transformations/TransformationsLab.jsx`, `feedbackBlock`; the red box's file is not known | one made-up match question |
 | Transformations Lab, Grab the Graph on, as the question opens | The names "vertex" and "arm" sit on the axis numbers and the target line | no | student | `src/tools/transformations/grab/GrabTheGraph.jsx`, `place` in `handle` (on the lane's branch) | the same |
+
+## A correction: Curriculum Pacing's skill picks do not reach a student. And row 417's second form: CONFIRMED
+
+### The correction
+
+In the verdict on WEEKLY-PATH-NO-EMPTY-CHOICE I wrote that "what does work is Curriculum Pacing, where a teacher can recommend, prioritise or hide a skill". **That was wrong.** The controls are there and are saved, but a student's app never reads them. The goal-setting lane found it. I had looked at the teacher's screen and at the planner, and not followed the setting to the student.
+
+**Shown on the real screens,** made-up school, main `60a4f37aa616`, 1366 by 768, outside calls blocked and none tried. I hid A2.5A and A2.8A for every class, then opened a student's My Math Path:
+
+| | The student's four weekly sessions |
+| --- | --- |
+| Nothing hidden | Transformations of exponential and logarithmic graphs; Choosing the right model; Parent functions; Writing systems of equations |
+| Both skills hidden, main as it is | **the same four** |
+| The same, with the student's app made to read the setting (a trial of mine, thrown away) | Exponential and logarithmic models; Regression models; Parent functions; Writing systems of equations |
+
+The last line shows the hidden skills were stored rightly, so the second line is main's fault and not my test's.
+
+- **Why:** only a teacher's sign-in reads those settings (`src/App.jsx`, `fetchPathSettings`). By the same code, a class's pacing position set by hand does not reach a student either; I did not try that one on a screen.
+- **The screen says otherwise.** Curriculum Pacing tells the teacher "what you set here is what they will be offered".
+- **So no words should point a teacher there yet.** The patch itself does not, and its sentence stays true: MathMaster picks the sessions.
+
+### The second form
+
+**Covers:** `claude/lane-goal-setting-build`, `slice-patches/weekly-path-settings/WEEKLY-PATH-NO-EMPTY-CHOICE-after-437.patch`, sha256 `cc3e8a2cb0be0e73595c018b82cb02b5ee44e9cb346ce67026497ad044a9759d`. On `60a4f37aa616`, WEEKLY-PATH-SETTINGS-STAY-WITH-THEIR-CLASS `55ed974b8c05…` gives `fc0df94e6c4a`, and this on it `3b41dbabdc31`, both the lane's. Ledger 0 at each step and for the two together.
+
+Its code, test and note are the same, line for line, as `838bdd7160d9…`; only the ledger record is joined. 385 nearby tests pass, `switchLedger.test.mjs` among them. The owner's yes is asked for as before.
 
 ## The joining record for the approved three: CONFIRMED. And the ledger test on every patch here
 
@@ -315,7 +342,7 @@ Same file, tree `039f6e7a1e0f`. I opened Weekly Path in the new teacher view too
 
 **For the owner.** Two things, in plain words:
 1. May "You select every session" leave the list, with the sentence above for a class that already chose it?
-2. "Your picks first, then MathMaster" stays on the list, and choosing it changes nothing: no code reads it. What does work is Curriculum Pacing, where a teacher can recommend, prioritise or hide a skill. Should this choice go too, or its words point there? This patch does not make it worse, so it does not hold the patch.
+2. "Your picks first, then MathMaster" stays on the list, and choosing it changes nothing: no code reads it. Should this choice go too? **(Corrected 24 December: I first wrote here that Curriculum Pacing's skill picks work and that the words could point there. They do not reach a student; see the correction near the top.)** This patch does not make it worse, so it does not hold the patch.
 
 **Tests.** Its 3 tests pass. I broke the screen four ways, and each goes red: the stored choice hidden as well; the choice still offered; the old line under it; the setting rewritten when the screen opens. 400 nearby tests pass, 0 fail. The 17 plain checks exit 0. First load by content: 0 bytes on all three pages. No existing check is edited.
 
