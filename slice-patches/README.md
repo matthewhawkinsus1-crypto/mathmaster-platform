@@ -153,3 +153,20 @@ On no switch, and students see it: **it needs the owner's yes.** Audit eight's f
 sha256 `3da15be29404462a847781d474580decd6b89deda3b9d0778b5052c638838f2f`. On #961 (ec3dded0d): merge main 96734c77e, take theirs for
 `docs/plans/switch-ledger/src/components/student/PathResponseFields.jsx.json`, apply this. Merge tree `25a9a45af7ffaab91240f020e5034355202ba1bd`, ledger 0.
 After #954 and then #988 the same join applies: merge tree `ca5020634f9dfc137cbb02a68cb9411bf23c5b37`.
+
+## After polish set A: main tree `3641bbfb520fb8cff0e87d966d0197e6cc8bc3b7` (24 December)
+
+Rebuilt here from main `8397800f1` in the integrator's order; every tree on the way is the integrator's. Every patch applies unchanged. No patch here removes a test name.
+**One join is new: #961 needs `JOIN-961-after-set-A.patch`**, sha256 `3f6d1ae80fafff56f448d088c5f539c09140c52086285f2450dd251d651bd2c1`, not `JOIN-961-PathResponseFields.patch`.
+Polish set A adds seven records to the same ledger page (`PathResponseFields.jsx.json`); the new join keeps all 11. The steps are the same.
+
+| In this order | Tree after it |
+| --- | --- |
+| #978 (`0bbef6a25`), merges clean | `11173a8b963783ef012f377c98d034dc2a7e4e00` |
+| `SECURE-ONE-SLIP-2` | `64a376c3fc49ee3773d19932e3ab0774c42e636a` |
+| #961 (`ec3dded0d`) with the new join | `93f2d66565e76c025c817b5901e878de870438bb` |
+| `CORRECTIONS-STEP-CHECK` | `d282db3e6de678e8487c74cf80395cddb0e5e94e` |
+| `TOOLS-CLEAR-OF-FRACTION` | `e172e54333c4b8df48266cd0a3fa048c80c367ff` |
+
+Straight on set A: `TOOLS-CLEAR-OF-FRACTION` `6d64593a4e858790f1be693f2b3de191fb26b50c`; #961 `5b6a1d800cb9b56fc955e30304a5a6af8cf6b639`, then `CORRECTIONS-STEP-CHECK`
+`e621283be33ac68dd1512b42eebc40e4727c8e87`. Ledger 0 at each step, lint 0 at the end. No full suite here. The slice 5 patches are not in this check: they go on the view's own landing set.
