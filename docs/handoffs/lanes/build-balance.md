@@ -123,6 +123,10 @@ Trees after 1 to 4: `d7621cafb33d1cdcf7b9dd76e20ee8b49bd7e985`, `e227f75416a3308
 
 **The lead's ruling (24 December, 12:14 UTC):** the plan for this main is right; for browser jobs here run question-editor, pass3-student-screens-2 and teacher-new-view, one at a time; send the outcome of the three-and-three rerun first.
 
+**Audit one on patch 3 `49b9ace370bc`** (24 December, 12:41 UTC): CONFIRMED, tree `f9e3b0ade19a`; 1 to 4 end at `f0a0d78d1de6`. Only the two ledger records differ, and no row of main's is lost. "TAKE when your full browser list is in." #954's code in those two files does not touch this lane's; 1,328 of 1,328 near tests on the whole stack.
+
+**It also found that, switched off, the built app is no longer byte for byte main's on `45f9341d7e24`.** With patch 3 the bundler writes two shared imports (`NumberFormsLine`, `useFieldUndoHistory`) in the other order in `ComplexPlaneLab` and `ExponentialLogBridge`; 444 files differ, the rest only in the names they point to. The same on every build, the same sizes, first load 0 bytes; audit one calls it harmless. **Open here:** the standing rule is byte for byte, so this lane looks for a way to keep main's order, and does not count it as met on this main. On `df50a21a8c9c` it was met, all 793 files.
+
 **The lead's rule (24 December, 11:18 UTC):** the same as at the last move; also say so if a patch touches a file #954 changed. This lane's does: the two files above.
 
 ### A fifteenth time: `96734c77e0d3` (#928)
