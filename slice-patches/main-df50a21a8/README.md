@@ -31,6 +31,8 @@ In the workflow file, one step of another pull request ("A question opens on its
 | Full platform run on 1 and on 2 | Running |
 | The 66 journey checks the two sets add or change, on tree 2 | Running |
 
+**First load, as downloaded, against main:** the twelve add 453 bytes to teacher Home (Q358 allows 469). The later set takes off 2 more than it adds there; file 18 is 124 of it (Q430 allows 244). Both sets together: teacher Home 451 more, student Home 167 fewer, sign-in 10 more. The 10 at sign-in have no yes by number that this lane knows of.
+
 No emulator suite was run by this lane.
 
 ![My Math Path, before and after](../pictures/path-claims-no-recent-work.jpg)
