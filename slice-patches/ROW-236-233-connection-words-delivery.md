@@ -57,3 +57,7 @@ ROW-232 and `TEST-SCRATCHPAD-KEEPS-DRAWING`: one ledger record each. `BELL-OFFLI
 - For the owner to know: the classwork line now shows only when the connection is lost. Other reporting failures no longer show a line.
 - A server that crashes without a proper answer looks the same as no connection, so the student is told to check the connection.
 - Dark mode, a screen reader, a real server.
+
+## Full suite, 24 December 08:19 UTC
+
+Clean on row 480's tree `475cbe368ab9`: 22,932 tests, 22,930 pass, 0 fail, 2 skipped. This is the one run for the standards' wording, rows 236/233 and row 480 together, on main `df50a21a8` with #955, #960 and #962 joined. It replaces any line above that says the run is still to come. **When #928, #954 and #988 land, main is another tree: these patches need cutting again and another run.**

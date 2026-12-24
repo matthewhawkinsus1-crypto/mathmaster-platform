@@ -13,7 +13,7 @@ Branch `claude/lane-student-view-screens`, from `main` `c874fbe1d87f`. Everythin
 
 ## Polish walk rows (23 December, from the integrator)
 
-**24 December, 08:00 UTC:** the full suite is clean on #955, #960 and #962 together (22,912 pass, 0 fail, 2 skipped), and the three joins are on the pull requests. The Test tiles (Q456) are built on top of row 459: `slice-patches/TEST-IN-CLASS-TILES-delivery.md`. The suite on row 480's tree is running.
+**24 December, 08:00 UTC:** the full suite is clean on #955, #960 and #962 together (22,912 pass, 0 fail, 2 skipped), and the three joins are on the pull requests. The Test tiles (Q456) are built on top of row 459: `slice-patches/TEST-IN-CLASS-TILES-delivery.md`. The full suite on row 480's tree `475cbe368ab9` is clean (22,930 pass, 0 fail, 2 skipped); it is the run for the standards' wording, rows 236/233 and row 480 together. Next on the machine: `7af5218d1f9b`, the three joins after #928, #954 and #988 (`slice-patches/joins-91a552ff/README.md`).
 
 **24 December, 06:20 UTC:** main is `df50a21a8`. #955, #960 and #962 are joined to it, and row 405, the standards' wording, rows 236/233 and 480, the Question bench, the skill cards and "Your school" are cut again on top. The current shas and trees are in [joins-df50a21a](../../../slice-patches/joins-df50a21a/README.md); shas in the table below are the earlier cuts'. The full suites are running, one at a time. Row 459 is cut again too, and waits for the owner's yes.
 

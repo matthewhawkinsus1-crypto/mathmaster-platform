@@ -16,7 +16,7 @@ index 73a4ae39c27a78390688238ee2bae8f997fb8f3b..dd90f2a10b4c82a9fd3c46d69c6d9b72
          env:
 diff --git a/docs/plans/switch-ledger/notes/test-in-class-tiles.md b/docs/plans/switch-ledger/notes/test-in-class-tiles.md
 new file mode 100644
-index 0000000000000000000000000000000000000000..36c00735da30131f88da74e53a433a460814492c
+index 0000000000000000000000000000000000000000..35b42260e841077dc2bce23fef6c91315aa6110e
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/test-in-class-tiles.md
 @@ -0,0 +1,13 @@
@@ -28,29 +28,30 @@ index 0000000000000000000000000000000000000000..36c00735da30131f88da74e53a433a46
 +
 +**What changes, in both views:** during the Test's own class time, a student Home hears nothing from reads "Not in a lesson": plain, no advice, not counted. One line above says "<Test name> is open. Home cannot see who is testing. Open the Test to see each student." It is the same with a lesson open too.
 +
-+**What does not:** a raised hand still counts, and a student in a lesson shows their lesson. Where the teacher set no class time, or "always open", and on the Test's other days (Review, Corrections, Retest), Home is as it was. Nothing stored changes and nothing new is read.
++**What does not:** a raised hand still counts, and a student in a lesson shows their lesson. Where the teacher set no class time, or "always open", or typed times that run over more than one day, and on the Test's other days (Review, Corrections, Retest), Home is as it was. Nothing stored changes and nothing new is read.
 +
 +**How it knows the time:** `testOpenLine` in `liveAttendance.js`, from the Test's day and the bell schedule Home already has. `tests/platform/testInClassTiles.test.mjs` holds it equal to `functions/shared/testCycleAvailability.mjs`.
 +
 +Held also by `tests/browser/teacherWorkflow/testInClassJourneys.mjs`.
 diff --git a/docs/plans/switch-ledger/src/components/teacher/LiveClassMonitor.jsx.json b/docs/plans/switch-ledger/src/components/teacher/LiveClassMonitor.jsx.json
-index 0583e5a737201d73d4ead79064cc9af0680389d7..3c8b0745b19c5744ff07ac442e8dc9a6b667886f 100644
+index 0583e5a737201d73d4ead79064cc9af0680389d7..5f93a1fb4ec0cd77907d6c19d3535bb67da3241b 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/LiveClassMonitor.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/LiveClassMonitor.jsx.json
-@@ -1,8 +1,13 @@
+@@ -1,9 +1,14 @@
  [
 +{"key":"0d60e0265ac5e730","at":"+793,3","box":"a","what":"NEEDS THE OWNER'S YES to merge (built on Q456, 24 December): while a class sits a Test in its class time, teacher Home calls nobody late and one line says why, in both views (notes/test-in-class-tiles.md)"},
  {"key":"111fc4b2da24b982","at":"+1185","box":"a","what":"NEEDS THE OWNER'S YES: the morning after a lesson, with nothing for the class to open, Home shows no earlier day's record and calls nobody late, in both teacher views (notes/morning-after-a-lesson.md)"},
 +{"key":"1dc8e27dc7e59337","at":"+296","box":"a","what":"NEEDS THE OWNER'S YES to merge (built on Q456, 24 December): while a class sits a Test in its class time, teacher Home calls nobody late and one line says why, in both views (notes/test-in-class-tiles.md)"},
-+{"key":"25895e434101853f","at":"+1184,2","box":"a","what":"NEEDS THE OWNER'S YES to merge (built on Q456, 24 December): while a class sits a Test in its class time, teacher Home calls nobody late and one line says why, in both views (notes/test-in-class-tiles.md)"},
  {"key":"366f7f20a767daa4","at":"+966","box":"a","what":"NEEDS THE OWNER'S YES: the morning after a lesson, with nothing for the class to open, Home shows no earlier day's record and calls nobody late, in both teacher views (notes/morning-after-a-lesson.md)"},
  {"key":"5032d54482619e44","at":"+211,2","box":"a","what":"NEEDS THE OWNER'S YES: the morning after a lesson, with nothing for the class to open, Home shows no earlier day's record and calls nobody late, in both teacher views (notes/morning-after-a-lesson.md)"},
 +{"key":"6418ddd70d4e928a","at":"+40","box":"a","what":"NEEDS THE OWNER'S YES to merge (built on Q456, 24 December): while a class sits a Test in its class time, teacher Home calls nobody late and one line says why, in both views (notes/test-in-class-tiles.md)"},
  {"key":"8f21e9c6b1796d39","at":"+51","box":"d","what":"The live monitor asks for Spotlight requests only for students whose own row holds the class id, so one student placed by period alone no longer stops a group of eight (SPOTLIGHT-CLASS-GROUP). Tests: liveSpotlight.test.mjs, spotlightClassGroup.test.mjs."},
 +{"key":"9db34a0767689684","at":"+25","box":"a","what":"NEEDS THE OWNER'S YES to merge (built on Q456, 24 December): while a class sits a Test in its class time, teacher Home calls nobody late and one line says why, in both views (notes/test-in-class-tiles.md)"},
  {"key":"b1b2867ba4012653","at":"+969","box":"a","what":"NEEDS THE OWNER'S YES: the morning after a lesson, with nothing for the class to open, Home shows no earlier day's record and calls nobody late, in both teacher views (notes/morning-after-a-lesson.md)"},
++{"key":"b69ee5a39e4e5b8d","at":"+1184,2","box":"a","what":"NEEDS THE OWNER'S YES to merge (built on Q456, 24 December): while a class sits a Test in its class time, teacher Home calls nobody late and one line says why, in both views (notes/test-in-class-tiles.md)"},
  {"key":"b8ebf6ed746e50a8","at":"+32","box":"a","what":"NEEDS THE OWNER'S YES: the morning after a lesson, with nothing for the class to open, Home shows no earlier day's record and calls nobody late, in both teacher views (notes/morning-after-a-lesson.md)"},
  {"key":"bace551b06650263","at":"+660","box":"d","what":"The live monitor asks for Spotlight requests only for students whose own row holds the class id, so one student placed by period alone no longer stops a group of eight (SPOTLIGHT-CLASS-GROUP). Tests: liveSpotlight.test.mjs, spotlightClassGroup.test.mjs."},
+ {"key":"d4e99076ac726b34","at":"+791,2","box":"a","what":"NEEDS THE OWNER'S YES: the morning after a lesson, with nothing for the class to open, Home shows no earlier day's record and calls nobody late, in both teacher views (notes/morning-after-a-lesson.md)"},
 diff --git a/docs/plans/switch-ledger/src/components/teacher/next/NewTeacherHome.jsx.json b/docs/plans/switch-ledger/src/components/teacher/next/NewTeacherHome.jsx.json
 index a4ab96e3c9ed525ce9765f05f2f8354b59c9b892..46953f277a69aa8a7bd765bba156b5e584d524f9 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/next/NewTeacherHome.jsx.json
@@ -74,7 +75,7 @@ index a4ab96e3c9ed525ce9765f05f2f8354b59c9b892..46953f277a69aa8a7bd765bba156b5e5
  {"key":"6c0900521a343b61","at":"+300","box":"a","what":"NEEDS THE OWNER'S YES. New view only, Home: draws the not-on-a-roster row, and its button"},
  {"key":"718e158c66699602","at":"+28","box":"a","what":"The new view only: Home before a class, or its bell times, exist"},
 diff --git a/docs/plans/switch-ledger/src/platform/teacher/liveAttendance.js.json b/docs/plans/switch-ledger/src/platform/teacher/liveAttendance.js.json
-index f656f36842d77a0f4536aa1d0a24628278063e1b..944313e06a7463cb6fc73a5d9a55d8b0236a4476 100644
+index f656f36842d77a0f4536aa1d0a24628278063e1b..e20ca0658b2b869df95e6334ba8f45ebfc0ce2bb 100644
 --- a/docs/plans/switch-ledger/src/platform/teacher/liveAttendance.js.json
 +++ b/docs/plans/switch-ledger/src/platform/teacher/liveAttendance.js.json
 @@ -1,4 +1,7 @@
@@ -83,11 +84,11 @@ index f656f36842d77a0f4536aa1d0a24628278063e1b..944313e06a7463cb6fc73a5d9a55d8b0
  {"key":"5be1b4528339b5ea","at":"+2","box":"a","what":"NEEDS THE OWNER'S YES: the morning after a lesson, with nothing for the class to open, Home shows no earlier day's record and calls nobody late, in both teacher views (notes/morning-after-a-lesson.md)"},
 -{"key":"663b29157aacaca7","at":"+140,33","box":"a","what":"NEEDS THE OWNER'S YES: the morning after a lesson, with nothing for the class to open, Home shows no earlier day's record and calls nobody late, in both teacher views (notes/morning-after-a-lesson.md)"}
 +{"key":"663b29157aacaca7","at":"+140,33","box":"a","what":"NEEDS THE OWNER'S YES: the morning after a lesson, with nothing for the class to open, Home shows no earlier day's record and calls nobody late, in both teacher views (notes/morning-after-a-lesson.md)"},
-+{"key":"a0ea6ad2413a40a3","at":"+173,17","box":"a","what":"NEEDS THE OWNER'S YES to merge (built on Q456, 24 December): while a class sits a Test in its class time, teacher Home calls nobody late and one line says why, in both views (notes/test-in-class-tiles.md)"},
++{"key":"a59361fbe5c67c1e","at":"+173,20","box":"a","what":"NEEDS THE OWNER'S YES to merge (built on Q456, 24 December): while a class sits a Test in its class time, teacher Home calls nobody late and one line says why, in both views (notes/test-in-class-tiles.md)"},
 +{"key":"b6d9ad2b261d8dbf","at":"+169","box":"a","what":"NEEDS THE OWNER'S YES to merge (built on Q456, 24 December): while a class sits a Test in its class time, teacher Home calls nobody late and one line says why, in both views (notes/test-in-class-tiles.md)"}
  ]
 diff --git a/src/components/teacher/LiveClassMonitor.jsx b/src/components/teacher/LiveClassMonitor.jsx
-index 45551f52bbab0c73a50424cf5e401e0b80441228..5e0690e6cc5ca602ec4a46fda6573b71e82d657f 100644
+index 45551f52bbab0c73a50424cf5e401e0b80441228..bfd25ff0d31c99c23839aaad209ea0738c33a3ed 100644
 --- a/src/components/teacher/LiveClassMonitor.jsx
 +++ b/src/components/teacher/LiveClassMonitor.jsx
 @@ -22,6 +22,7 @@ import { smallButtonStyle } from './liveMonitorStyles.js';
@@ -131,7 +132,7 @@ index 45551f52bbab0c73a50424cf5e401e0b80441228..5e0690e6cc5ca602ec4a46fda6573b71
          </span>
        </div>
  
-+      {testLine && <p style={{ marginBottom: 12 }}>{testLine}</p>}
++      {testLine && <p className="tw-notice" style={{ marginBottom: 12 }}>{testLine}</p>}
 +
        {/* One Tab stop, the selected tab; the panel below is what the tabs control. */}
        <div role="tablist" aria-label="Live monitoring mode" onKeyDown={moveBetweenModes} style={{ display: 'flex', gap: 7, flexWrap: 'wrap', marginBottom: 12 }}>
@@ -173,10 +174,10 @@ index 5d1bd4022d0c8e878d5af760b9d78addc35d951a..328c2dc7d9853b146557bc0c6ca2f6fb
              <p className="tn-empty">
                {filter === ROOM_FILTER.NEEDS_YOU
 diff --git a/src/platform/teacher/liveAttendance.js b/src/platform/teacher/liveAttendance.js
-index 4773947aff2ec4458cf85bc3d701981c1672ba54..a5f5c3bd40505edd60886a957519b2b201b4ac26 100644
+index 4773947aff2ec4458cf85bc3d701981c1672ba54..80b77f58ba1c2dfa06971cfedc4ede9e487aa70b 100644
 --- a/src/platform/teacher/liveAttendance.js
 +++ b/src/platform/teacher/liveAttendance.js
-@@ -161,12 +161,29 @@ export const startOfDay = (nowValue) => new Date(nowValue).setHours(0, 0, 0, 0);
+@@ -161,12 +161,32 @@ export const startOfDay = (nowValue) => new Date(nowValue).setHours(0, 0, 0, 0);
  export const liveToday = (live, dayStartMs) => (live && (toMillis(live.updatedAt) ?? dayStartMs) >= dayStartMs ? live : null);
  
  /** `summary` is summarizeLiveClass's answer (livePresence.js); returned as it came unless nothing is open. */
@@ -201,19 +202,22 @@ index 4773947aff2ec4458cf85bc3d701981c1672ba54..a5f5c3bd40505edd60886a957519b2b2
 + * It says again, in short, what functions/shared/testCycleAvailability.mjs decides (that file
 + * costs both Homes' first load over 1 KB); testInClassTiles.test.mjs holds the two equal. A past
 + * day the teacher counted by hand (`held`) is not read here: it is not now.
++ *
++ * One difference, on purpose: times the teacher typed count only when they open and close on one
++ * day. The server allows 21 days, and every lesson in them would read as if nobody were late.
 + */
 +export const testOpenLine = (assignments, classId, period, now) => assignments.filter(({ assessmentPolicy, testAvailability: set }) => (
 +  assessmentPolicy?.mode === 'testCycle' && set?.policy !== 'alwaysOpen'
-+  && set?.classWindows?.[classId]?.some((day) => (day.mode === 'custom'
-+    ? day.opensAt <= now && now < day.closesAt
-+    : period && day.dateKey === localAttendanceDateKey(now) && period.start <= now && now < Math.max(period.end, day.closesAtOverride || 0)))
++  && Array.from(set?.classWindows?.[classId] || []).some((day) => (day?.mode === 'custom'
++    ? day.opensAt <= now && now < day.closesAt && localAttendanceDateKey(day.opensAt) === localAttendanceDateKey(day.closesAt)
++    : period && day?.dateKey === localAttendanceDateKey(now) && period.start <= now && now < Math.max(period.end, day.closesAtOverride || 0)))
 +)).map(({ title }) => `${title} is open. Home cannot see who is testing. Open the Test to see each student.`)[0];
 diff --git a/tests/browser/teacherWorkflow/testInClassJourneys.mjs b/tests/browser/teacherWorkflow/testInClassJourneys.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..3f4d523729f9ae693591244980bcd1909cfada91
+index 0000000000000000000000000000000000000000..d65c86d19758ac854a909ac869b1d356d878cf39
 --- /dev/null
 +++ b/tests/browser/teacherWorkflow/testInClassJourneys.mjs
-@@ -0,0 +1,105 @@
+@@ -0,0 +1,106 @@
 +// HOME WHILE A CLASS SITS A TEST.
 +//
 +//   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &
@@ -259,7 +263,7 @@ index 0000000000000000000000000000000000000000..3f4d523729f9ae693591244980bcd190
 +  store.set('assignments/a-today', { ...lesson, ...open });
 +  const date = new Date(now + (availability.day || 0) * DAY);
 +  const pad = (value) => String(value).padStart(2, '0');
-+  const window_ = { id: 'd', mode: 'classPeriod', dateKey: `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}` };
++  const window_ = availability.days ? { id: 'c', mode: 'custom', opensAt: now - availability.days * DAY, closesAt: now + availability.days * DAY } : { id: 'd', mode: 'classPeriod', dateKey: `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}` };
 +  store.set('assignments/a-test', {
 +    ...lesson, ...open, id: 'a-test', title: 'Unit 3 Test', assessmentPolicy: { mode: 'testCycle', passingScore: 70 },
 +    testAvailability: availability.set === false ? null : { policy: 'classTime', classWindows: Object.fromEntries(lesson.assignedClassIds.map((id) => [id, [window_]])) },
@@ -273,6 +277,7 @@ index 0000000000000000000000000000000000000000..3f4d523729f9ae693591244980bcd190
 +const CASES = [
 +  ['class time', { availability: {} }, true],
 +  ['no class time set', { availability: { set: false } }, false],
++  ['open for four days', { availability: { days: 2 } }, false],
 +  ['the day after the Test', { availability: { day: -1 } }, false],
 +];
 +
@@ -334,10 +339,10 @@ index 73673fede933a60c4de9548fcc958484aa65757f..3c4fdbd05db41817b52d9e83ee929bc7
    // The calculator's number keys, read where they are on the screen, in every mode.
 diff --git a/tests/platform/testInClassTiles.test.mjs b/tests/platform/testInClassTiles.test.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..88f9445aceebb1455e9dda5946893dd17fec8fe7
+index 0000000000000000000000000000000000000000..784646e79a07129838952e6b9eac8a56635dc3d7
 --- /dev/null
 +++ b/tests/platform/testInClassTiles.test.mjs
-@@ -0,0 +1,119 @@
+@@ -0,0 +1,131 @@
 +// Home while a class sits a Test (src/platform/teacher/liveAttendance.js testOpenLine, calmWhenNothingOpen).
 +// A student in a Test sends Home no live record, so Home called every one of them late.
 +import test from 'node:test';
@@ -374,6 +379,10 @@ index 0000000000000000000000000000000000000000..88f9445aceebb1455e9dda5946893dd1
 +  assert.equal(found(testWith([day()]), null), undefined, 'the class does not meet');
 +  assert.equal(found(testWith([day()]), PERIOD, NOW, 'c4'), undefined, 'another class\'s Test day');
 +  assert.equal(found(testWith([])), undefined, 'no time set');
++  const DAY = 24 * HOUR;
++  [[2 * DAY, 2 * DAY], [2 * DAY, HOUR], [HOUR, 2 * DAY]].forEach(([before, after]) => (
++    assert.equal(found(testWith([{ mode: 'custom', opensAt: NOW - before, closesAt: NOW + after }])), undefined, 'typed times over several days: every lesson in them would read calm')));
++  assert.equal(found(testWith([{ mode: 'custom', opensAt: NOW + HOUR, closesAt: NOW + 2 * HOUR }])), undefined, 'typed times later today');
 +  assert.equal(found({ id: 't1', assessmentPolicy: { mode: 'testCycle' } }), undefined, 'never touched');
 +  assert.equal(found(testWith([day()], { policy: 'alwaysOpen' })), undefined, 'open at any time');
 +  assert.equal(found({ ...testWith([day()]), assessmentPolicy: { mode: 'practice' } }), undefined, 'not a Test');
@@ -387,7 +396,13 @@ index 0000000000000000000000000000000000000000..88f9445aceebb1455e9dda5946893dd1
 +  modifiedSchedules: { '2026-12-10': bells(5, [['08:00', '08:40'], ['08:50', '09:30'], ['09:40', '10:20'], ['10:30', '11:10']]) },
 +};
 +
-+test('it answers as the server\'s Test timetable does', () => {
++test('a damaged saved time is passed over, as the server passes over it', () => {
++  assert.equal(found(testWith([null, undefined, 'x', 7, {}, day()])), LINE);
++  [null, 'Period 3', 7, {}, { 0: day() }, [null]].forEach((windows) => assert.equal(found(testWith(windows)), undefined, JSON.stringify(windows)));
++  assert.equal(testOpenLine([{ ...testWith([]), testAvailability: { classWindows: null } }], 'c3', PERIOD, NOW), undefined);
++});
++
++test('it answers as the server\'s Test timetable does, but for typed times over several days', () => {
 +  let seed = 456;
 +  const random = () => {
 +    seed = (seed + 0x6d2b79f5) | 0;
@@ -395,7 +410,7 @@ index 0000000000000000000000000000000000000000..88f9445aceebb1455e9dda5946893dd1
 +    mixed = (mixed + Math.imul(mixed ^ (mixed >>> 7), 61 | mixed)) ^ mixed;
 +    return ((mixed ^ (mixed >>> 14)) >>> 0) / 4294967296;
 +  };
-+  const met = { open: 0, byBell: 0, byBellClosed: 0, extended: 0 };
++  const met = { open: 0, byBell: 0, byBellClosed: 0, extended: 0, overDays: 0 };
 +  for (let index = 0; index < 20000; index += 1) {
 +    const midnight = new Date(2026, 11, 7 + Math.floor(random() * 5)).getTime();
 +    const classPeriod = `Period ${1 + Math.floor(random() * 8)}`;
@@ -406,8 +421,8 @@ index 0000000000000000000000000000000000000000..88f9445aceebb1455e9dda5946893dd1
 +      : midnight + (7 + random() * 9.5) * HOUR);
 +    const windows = Array.from({ length: Math.floor(random() * 3) }, (_, at) => {
 +      if (random() < 0.3) {
-+        const opensAt = now + (random() - 0.5) * 2 * HOUR;
-+        return { id: `c${at}`, mode: 'custom', opensAt, closesAt: opensAt + 1 + random() * 2 * HOUR };
++        const opensAt = Math.round(now + (random() - 0.5) * 2 * HOUR);
++        return { id: `c${at}`, mode: 'custom', opensAt, closesAt: Math.round(opensAt + 1 + random() * (random() < 0.2 ? 60 : 2) * HOUR) };
 +      }
 +      return {
 +        id: `d${at}`, mode: 'classPeriod', dateKey: localAttendanceDateKey(midnight + 12 * HOUR + (random() < 0.7 ? 0 : Math.floor(random() * 3) - 1) * 24 * HOUR),
@@ -417,6 +432,8 @@ index 0000000000000000000000000000000000000000..88f9445aceebb1455e9dda5946893dd1
 +    });
 +    const assignment = testWith(windows, { policy: random() < 0.1 ? 'alwaysOpen' : 'classTime' });
 +    const availability = assignment.testAvailability;
++    const overDays = windows.some((window) => window.mode === 'custom' && localAttendanceDateKey(window.opensAt) !== localAttendanceDateKey(window.closesAt));
++    if (overDays) { met.overDays += 1; continue; }
 +    const server = resolveTestWindowStatus({
 +      availability, now, classWindows: resolveClassWindows({ availability, classId: 'c3', classPeriod, schedule: BELLS }),
 +    }).state === 'open';
