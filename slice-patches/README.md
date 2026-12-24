@@ -70,16 +70,16 @@ The full list is in the lane page. The main ones:
 
 # Commercial guides: one patch, for audit nine
 
-**This is the third cut sent to audit nine.** Its verdict on the second (sha256 `5f588e40…`, on `main` `e9327740ce0d`) was TAKE, and the full suite passed on it. This cut is on a newer `main` and writes in the owner's "yes to all fourteen" of 24 December: the company contact address in the leader guide's last line, and the longer classmates sentence on the family page in both languages. The test changed with them. It needs audit nine's eye again. Its verdict on the first (sha256 `41e15537…`) was TAKE WITH CHANGES, six owed. All six are in this cut; the lane page lists them under "Changed after audit nine".
+**This is the fourth cut sent to audit nine.** Its verdict on the third (sha256 `b5305d80…`) was TAKE WITH CHANGES, three small things owed: two stale lines on the lane page, and the test holding only half the Spanish classmates sentence. All three are in this cut, and nothing else; the difference is `slice-patches/COMMERCIAL-GUIDES-third-to-fourth.diff`. What follows describes the third cut's changes: Its verdict on the second (sha256 `5f588e40…`, on `main` `e9327740ce0d`) was TAKE, and the full suite passed on it. This cut is on a newer `main` and writes in the owner's "yes to all fourteen" of 24 December: the company contact address in the leader guide's last line, and the longer classmates sentence on the family page in both languages. The test changed with them. It needs audit nine's eye again. Its verdict on the first (sha256 `41e15537…`) was TAKE WITH CHANGES, six owed. All six are in this cut; the lane page lists them under "Changed after audit nine".
 
 **Every page in it is a DRAFT for the owner.** Documents, five pictures, a list of claims and one test. No product code, no switch, nothing a person using the product sees. Read `docs/handoffs/lanes/commercial-guides.md` first.
 
 | | |
 | --- | --- |
 | File | `slice-patches/COMMERCIAL-GUIDES.patch` |
-| sha256 | `b5305d808488ca3daba0ca99ed1825a990b365b3b8711c5a81b2e1e19aa99325` |
-| Base | `main` at `bf7f15a47688230b217a00db45e7f9be768ee94c` |
-| Tree after | `72fdebaf2433ef06ce690f27468d5e77b68ab16b` |
+| sha256 | `8876375055fe827a6b35e2cb1ce70ef1da9b74309fb3acb5c6b8080112dc4464` |
+| Base | `main` at `498674247c569b94e9da6727ccc016f237c7aba6` |
+| Tree after | `a9e2ba5dd6a104569e5b50ed68f23f7c80cb3ca2` |
 | Apply | `git am slice-patches/COMMERCIAL-GUIDES.patch` on the base. Done here in a clean worktree: it gave that tree |
 
 **What it adds (13 files, all new):** under `docs/commercial/`: `state-rubric-map.md`, `leader-guide.md`, `family-guide.md`, `family-guide.es.md`, `guides-sentences-for-the-owner.md`, `guides-claims.json` and five pictures; `docs/handoffs/lanes/commercial-guides.md`; `tests/platform/commercialGuidesClaims.test.mjs`. It changes no existing file.
@@ -90,7 +90,7 @@ It does not include `docs/handoffs/lanes/rubric-guides-check.md`, which is on th
 
 | Check | Result |
 | --- | --- |
-| Platform tests (`npm run test:platform`) | 22,521 run, 22,519 pass, 0 fail, 2 skipped. Exit 0. Run from the start on the tree above, with the full history present |
+| Platform tests (`npm run test:platform`) | **Running on this cut when this was written.** The third cut gave 22,521 run, 22,519 pass, 0 fail, 2 skipped on its own base. The new test passes on the tree above, 14 of 14 |
 | The two skipped | The same two emulator-only tests as before; this patch does not touch them |
 | New tests in that count | 14, all in `commercialGuidesClaims.test.mjs` |
 | Lint | Exit 0; nothing reported in the new test |

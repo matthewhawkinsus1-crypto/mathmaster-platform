@@ -256,7 +256,8 @@ test('the family pages promise nothing that is switched off, and nothing the own
   for (const claim of guides['family-guide.md']) assert.equal(claim.mark, 'on main', `${claim.id} is not on main`);
   // The sentence about classmates is the longer one the owner chose: never the short half alone.
   assert.ok(plain(visitorPart(read(`${DIR}family-guide.md`))).includes('Other students cannot open your child\'s grades. In a class game, classmates may see a score on the shared screen; the teacher chooses whether game names or real names are shown.'));
-  assert.ok(read(SPANISH).includes('En un juego de clase, los compañeros pueden ver un puntaje en la pantalla compartida'));
+  assert.ok(plain(visitorPart(read(SPANISH))).includes('Otros estudiantes no pueden abrir las calificaciones de su hijo o hija. En un juego de clase, los compañeros pueden ver un puntaje en la pantalla compartida; el maestro elige si se muestran nombres de juego o nombres reales.'),
+    'the Spanish page holds the whole classmates sentence, as the English one does');
 });
 
 test('every picture a guide shows is in the repository', () => {

@@ -1,6 +1,6 @@
-From 1f90b2d2fa79e84d917b4d4a6d7401f221ddc453 Mon Sep 17 00:00:00 2001
+From 435dbb6c6061a54a3c5fda1a40665fc9f6df2f74 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Thu, 24 Dec 2026 01:15:00 +0000
+Date: Thu, 24 Dec 2026 02:20:00 +0000
 Subject: [PATCH] Commercial guides, drafts for the owner, with the check that
  each claim matches the product
 
@@ -20,8 +20,8 @@ https://claude.ai/code/session_01CM3eFnvutz4BZUNfM3cj6E
  .../leader-guide/5-student-grades.png         | Bin 0 -> 144061 bytes
  docs/commercial/state-rubric-map.md           | 166 ++++
  docs/handoffs/lanes/commercial-guides.md      | 103 +++
- .../platform/commercialGuidesClaims.test.mjs  | 272 ++++++
- 13 files changed, 1630 insertions(+)
+ .../platform/commercialGuidesClaims.test.mjs  | 273 +++++++
+ 13 files changed, 1631 insertions(+)
  create mode 100644 docs/commercial/family-guide.es.md
  create mode 100644 docs/commercial/family-guide.md
  create mode 100644 docs/commercial/guides-claims.json
@@ -32210,7 +32210,7 @@ index 000000000..db0a94e4f
 +- The legal research says not to print a T-TESS dimension number in the product or in sales material (R4's lane page). This page names dimensions, which is why it is not sales material.
 diff --git a/docs/handoffs/lanes/commercial-guides.md b/docs/handoffs/lanes/commercial-guides.md
 new file mode 100644
-index 000000000..422261016
+index 000000000..dc8f946eb
 --- /dev/null
 +++ b/docs/handoffs/lanes/commercial-guides.md
 @@ -0,0 +1,103 @@
@@ -32227,7 +32227,7 @@ index 000000000..422261016
 +- The district hands out the family guide.
 +- A Spanish family guide follows.
 +- Words changed after the legal research lane's check (`claude/lane-legal-research` at `d4deb1ba4`, page 18): the goal-setting sentence, "MathMaster does not rate teachers", the gradebook sentence in the family guide, and one administrator account for the whole platform, not one per district. The owner accepted the first three as written ("Yes to group 11,12.", reported by the integrator).
-+- From question group 13: the family guide says "MathMaster does not sell student information" and no more. The sentence about classmates is out until the owner chooses its words. Nothing says a former teacher has no access.
++- From question group 13: the family guide says "MathMaster does not sell student information" and no more. The sentence about classmates was left out then; the owner chose the longer one on 24 December and it is in (see below). Nothing says a former teacher has no access.
 +- This set goes forward. The earlier set under `docs/guides/` on `claude/lane-rubric-guides` does not; `docs/handoffs/lanes/rubric-guides-check.md` on this branch is the check of it.
 +
 +## What was written
@@ -32287,7 +32287,7 @@ index 000000000..422261016
 +- **Every claim's words were found by a script** in the named file, on this branch and on `main` at `bf7f15a47688`. The proof tables' line numbers are that `main`'s.
 +- **The pictures.** The demo school was run on this machine only. Its files are on `claude/district-platform-phase2` at `f5ce6a633`. `main`'s `src/` and `functions/` at `870b3d781` were put under them, with one module the demo's set-up needs (`src/platform/algebra/committedWorkSteps.js`, which `main` lacks). Chromium, 1366 by 768, at double resolution. The browser's clock was set to a school morning so the class times read as a school day. Each picture was looked at.
 +- **No picture shows a real person, school or district.** The names are the demo school's invented ones.
-+- **No email address, phone number or street address** is in any of the files (searched).
++- **The only contact detail in any of the files** is the company contact address, once, in the leader guide's last line (the owner's yes of 24 December). No person's address, no phone number and no street address (searched; the check holds it).
 +- **Lint** (`npm run lint`): exit 0, nothing reported in the new test.
 +- **The platform suite** was run on `main` with the patch applied. The counts are in `slice-patches/README.md`, beside the patch's sha256, because this page is inside the patch.
 +
@@ -32319,10 +32319,10 @@ index 000000000..422261016
 +- A leader has nowhere to start. There is no page in the product that says what a principal can and cannot see.
 diff --git a/tests/platform/commercialGuidesClaims.test.mjs b/tests/platform/commercialGuidesClaims.test.mjs
 new file mode 100644
-index 000000000..ff0d0c8cc
+index 000000000..0557e5109
 --- /dev/null
 +++ b/tests/platform/commercialGuidesClaims.test.mjs
-@@ -0,0 +1,272 @@
+@@ -0,0 +1,273 @@
 +// THE COMMERCIAL GUIDES SAY ONLY WHAT THE PRODUCT SHOWS
 +// (docs/commercial/state-rubric-map.md, leader-guide.md, family-guide.md and
 +// its Spanish draft; docs/handoffs/lanes/commercial-guides.md).
@@ -32581,7 +32581,8 @@ index 000000000..ff0d0c8cc
 +  for (const claim of guides['family-guide.md']) assert.equal(claim.mark, 'on main', `${claim.id} is not on main`);
 +  // The sentence about classmates is the longer one the owner chose: never the short half alone.
 +  assert.ok(plain(visitorPart(read(`${DIR}family-guide.md`))).includes('Other students cannot open your child\'s grades. In a class game, classmates may see a score on the shared screen; the teacher chooses whether game names or real names are shown.'));
-+  assert.ok(read(SPANISH).includes('En un juego de clase, los compañeros pueden ver un puntaje en la pantalla compartida'));
++  assert.ok(plain(visitorPart(read(SPANISH))).includes('Otros estudiantes no pueden abrir las calificaciones de su hijo o hija. En un juego de clase, los compañeros pueden ver un puntaje en la pantalla compartida; el maestro elige si se muestran nombres de juego o nombres reales.'),
++    'the Spanish page holds the whole classmates sentence, as the English one does');
 +});
 +
 +test('every picture a guide shows is in the repository', () => {

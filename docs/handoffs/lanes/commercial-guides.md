@@ -11,7 +11,7 @@ Branch `claude/lane-public-pages`, 23 December 2026. Asked for by the integrator
 - The district hands out the family guide.
 - A Spanish family guide follows.
 - Words changed after the legal research lane's check (`claude/lane-legal-research` at `d4deb1ba4`, page 18): the goal-setting sentence, "MathMaster does not rate teachers", the gradebook sentence in the family guide, and one administrator account for the whole platform, not one per district. The owner accepted the first three as written ("Yes to group 11,12.", reported by the integrator).
-- From question group 13: the family guide says "MathMaster does not sell student information" and no more. The sentence about classmates is out until the owner chooses its words. Nothing says a former teacher has no access.
+- From question group 13: the family guide says "MathMaster does not sell student information" and no more. The sentence about classmates was left out then; the owner chose the longer one on 24 December and it is in (see below). Nothing says a former teacher has no access.
 - This set goes forward. The earlier set under `docs/guides/` on `claude/lane-rubric-guides` does not; `docs/handoffs/lanes/rubric-guides-check.md` on this branch is the check of it.
 
 ## What was written
@@ -71,7 +71,7 @@ The fourteen items are listed in `docs/commercial/guides-sentences-for-the-owner
 - **Every claim's words were found by a script** in the named file, on this branch and on `main` at `bf7f15a47688`. The proof tables' line numbers are that `main`'s.
 - **The pictures.** The demo school was run on this machine only. Its files are on `claude/district-platform-phase2` at `f5ce6a633`. `main`'s `src/` and `functions/` at `870b3d781` were put under them, with one module the demo's set-up needs (`src/platform/algebra/committedWorkSteps.js`, which `main` lacks). Chromium, 1366 by 768, at double resolution. The browser's clock was set to a school morning so the class times read as a school day. Each picture was looked at.
 - **No picture shows a real person, school or district.** The names are the demo school's invented ones.
-- **No email address, phone number or street address** is in any of the files (searched).
+- **The only contact detail in any of the files** is the company contact address, once, in the leader guide's last line (the owner's yes of 24 December). No person's address, no phone number and no street address (searched; the check holds it).
 - **Lint** (`npm run lint`): exit 0, nothing reported in the new test.
 - **The platform suite** was run on `main` with the patch applied. The counts are in `slice-patches/README.md`, beside the patch's sha256, because this page is inside the patch.
 
