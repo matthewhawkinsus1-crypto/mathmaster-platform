@@ -188,6 +188,8 @@ P20 and P21 were also seen to be gone on the preview (no "Content V1", no large 
 
 | where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
 | --- | --- | --- | --- | --- | --- |
+| P75. Attendance marks, on the firm base (set A), by keyboard | **Read, not driven.** Set A keeps the keyboard on the mark button while a mark saves (Attendance History and the live room). Before, the button was switched off and lost the keyboard, so a held Enter marked once. Now Enter held down can record the same mark again each time the last one has saved. | yes, if so | teacher |  |  |
+| P74. Late answers, after any decision (new with #991) | The page jumps up to the message above the list, by mouse too: on the new view 756 px at 1366 and 1,527 at 390 for row 11 of 12. The next student's row is out of sight. | yes | teacher, administrator |  |  |
 | P73. Live Challenge at 200% text | Podium on a 1366 projector: "Clever Pa…", and "Play Again" sits on top of second place. Student's results on a phone: "Clev…", "Nim…". The console during a round on a phone runs off the right side, 457 px in 390. WCAG 1.4.4, 1.4.10. Older than #956; see also F46. | yes | teacher, student, visitor | src/components/liveChallenge/LiveChallengeArenaProjector.jsx | Live Challenge on the local emulator with the real server functions, made-up class |
 | P72. The same standings, the "Practice Pass" label | Hard to read: 2.38:1 in the dark theme, 4.11:1 in the light one. 4.5:1 is needed. WCAG 1.4.3. Older than #956. | yes | teacher | src/components/liveChallenge/ChallengeShellParts.jsx:32 | Live Challenge on the local emulator with the real server functions, made-up class |
 | P71. Live Challenge, the teacher's console on a phone, Final standings | **The winners have no names.** The "Practice Pass" label takes the whole space: the name is 0 px wide at 360 and 390, and 5 px at 412. At 600 and wider it shows. Older than #956. | yes | teacher, visitor | src/components/liveChallenge/LiveChallengeTeacher.jsx | Live Challenge on the local emulator with the real server functions, made-up class |
@@ -200,7 +202,7 @@ P20 and P21 were also seen to be gone on the preview (no "Content V1", no large 
 | P64. The same list, looks | At 390 on classic Home the list touches the card under it, with no gap. At 1366 the two buttons are stacked with a ragged edge, in both views. Each row is one run of text with three full dates. New with #958. | yes | teacher, visitor | src/components/teacher/LateAnswersPanel.jsx | teacher test harness, made-up class |
 | P63. The same list, heard or listed | Every row's buttons have the same two names, "Count them" and "Do not count", with no student. "This cannot be undone here." is shown and never spoken. "Count them" asks nothing and does not say whether it can be taken back. WCAG 2.4.6, 4.1.3. New with #958. | no | teacher | src/components/teacher/LateAnswersPanel.jsx:97-107 | teacher test harness, made-up class |
 | P62. The same list, by keyboard | The keyboard falls off the page after Cancel, while "Saving…" shows, after a save that failed, and after every decision. The next Tab went back to a button in the list each time it was pressed. WCAG 2.4.3. New with #958. | no | teacher | src/components/teacher/LateAnswersPanel.jsx:97-107 | teacher test harness, made-up class |
-| P61. Classic Home, and Grading, To review: "Answers that arrived after the close", "Do not count" | **A double press makes the final decision.** The first press swaps in "This cannot be undone here. / Yes, do not count / Cancel" and the keyboard is already on "Yes, do not count". Enter twice, or held down: the answers are discarded, both views, 1366 and 390. A double click does the same where the new button comes up under the pointer, which depends on the length of the row's words and on the part of the button pressed (corrected 07:42 UTC; audit three saw it in both views). WCAG 3.3.4. New with #958. | yes | teacher | src/components/teacher/LateAnswersPanel.jsx:97 | teacher test harness, made-up class; the decision itself was a stand-in |
+| P61 (**fixed on main by #991**, part 41). Classic Home, and Grading, To review: "Answers that arrived after the close", "Do not count" | **A double press makes the final decision.** The first press swaps in "This cannot be undone here. / Yes, do not count / Cancel" and the keyboard is already on "Yes, do not count". Enter twice, or held down: the answers are discarded, both views, 1366 and 390. A double click does the same where the new button comes up under the pointer, which depends on the length of the row's words and on the part of the button pressed (corrected 07:42 UTC; audit three saw it in both views). WCAG 3.3.4. New with #958. | yes | teacher | src/components/teacher/LateAnswersPanel.jsx:97 | teacher test harness, made-up class; the decision itself was a stand-in |
 | P60. Attendance History, or Home, Live Classroom, Attendance: mark a student | A message covers the attendance buttons of students further down. It is 420 px wide and about 99 px tall at the bottom right (at 390: 366 by 96 at the top), and stays 5 seconds. **Marks made one after another stack:** four in three seconds cover half or more of the buttons of all five students in view at 1366, so the teacher must wait or close them one by one ([picture](review-accessibility/f63-four-marks-in-a-row.png)). At 820 one message covers nothing; four do | yes | teacher | `src/ui/Toast.jsx:23`, `src/ui/uiKit.css:15`; not fixed, every screen uses it (F63) | the repository's plain test school, main `480698680928` |
 | P57. New teacher view, Families, Points & passes, "Add a reward" | The new form opens already showing a red error, "Give the reward a name.", before anything is typed, and the button that was pressed slides out of sight below (F61). Held patch: `ADD-A-REWARD-NOT-IN-ERROR.patch`. | yes | teacher, visitor | src/components/rewards/ClassRewardCatalogEditor.jsx:248 | the made-up demo school, the preview's own build |
 | P58. New teacher view, Class, Attendance, the first mark of the day | "Attendance correction saved. The prior mark stays in the record; any earned extension was reconciled." There was no prior mark: the student was "Not marked". It comes up for every student marked. Held patch, waiting for the owner's words: `ATTENDANCE-FIRST-MARK-WORDS.patch`. | yes | teacher, visitor | src/app/teacher/controls/attendanceExtensionControls.js:253-256 | the made-up demo school, the preview's own build |
@@ -2017,6 +2019,44 @@ Asked for by the lanes lead, 12:28 UTC. **HELD; its checks pass (13:11 UTC); aud
 | REWARD-SUGGESTION, after N78 | `dd5e2f537103` |
 | LIVE-ATTENDANCE / ATTENDANCE-HISTORY, each alone | `bea8d7525ef9` / `040bbcb09252` |
 | The draft of 226 | applies |
+
+# Part 41: the calculator that lost a Test on a small phone; the late answers panel after #991 (24 December, 15:24 UTC)
+
+## Typing on a small phone held sideways (line 1b: ready for audit three)
+
+**What happens on main:** in a Test on a phone held sideways (667 by 375, 640 by 360, 568 by 320), a line typed in the graphing calculator puts the app's error page in place of the question, the timer and Submit. The same if the line is typed upright and the phone is then turned. The toolbar and the keypad leave the graph no height, and drawing on a graph without height throws. In a lesson the same fault takes the calculator away, and leaves the page, on a lower screen (667 by 280, 568 by 232). The saved answers and the running Test are not harmed: the student can go back in without the teacher.
+
+**The fix:** `slice-patches/GRAPHING-CALCULATOR-NO-ROOM.patch`, sha256 `684b6edb9c72`, on main `0949942742b6` (tree `73829b1849c9`). Only `GraphingCalculatorPanel.jsx` changes in the app: nothing is drawn while the graph has no size, and the lines are drawn when it has one again. No word on the screen changes. Held sideways there is still no room for the graph itself (P66, apart).
+
+- **Its own browser check** (`graphingCalculatorNoRoom.mjs`, nine phone sizes, a Test and a lesson): 72 of 72. No workflow runs it yet.
+- **CI's own Test walk** (`secureExamNavigation.mjs`) gets one step more; no step it had is changed. On main's own panel that step fails 3 checks; with the fix 40 of 40 in that journey. #961 changes the same file, so expect a join.
+- **A platform test**, 5 tests, runs in CI.
+- **Five breaks of the fix:** the browser check catches four. The fifth, taking out the look at the graph's size at the moment of drawing, is caught only by the platform test: the panel's own state covers the same case a step earlier.
+- **The first form of this fix turned four of main's checks red**, because they hold the shape of the drawing code. The patch was changed and the checks were not.
+- **CI's browser jobs with a driver that opens the graphing calculator, 2 of 2 pass:** `pass3-secure-screens` (4 commands) and `student-runtime-2` (8 commands). Rig `ea9fbd901`, no alarm.
+- **Also:** 506 related platform tests, lint, the colour audit, the ledger and its order test pass. First load by content: 0 bytes. The whole platform suite and the emulator suites were not run on it. The jobs ran on tree `44cb2dee0d55`; since then one sentence of the note changed.
+
+## Late answers on main `0949942742b6`, driven in both views (15:22 UTC)
+
+#991 changed this panel. **`LATE-ANSWERS-DOUBLE-PRESS` (`6677932225af`) and `LATE-ANSWERS-KEYBOARD-AND-NAMES` (`633e6ffa8271`) are VOID.** Twelve rows, 1366 and 390 wide, rig `ea9fbd901`, no alarm:
+
+| Looked at | Both views |
+|---|---|
+| "Do not count", double click, double tap, Enter twice | **Fixed by #991.** Nothing is decided |
+| "Count them", double click, double tap | **Right.** Only that row is decided |
+| The names of the buttons (P63) | **Still there.** 24 buttons, 2 names |
+| The page after a decision (P74, new with #991) | **It jumps up to the message**, by mouse too. Row 11 decided: new view 756 px to the top at 1366, 1,527 at 390; classic 838 and 1,731. The next row is then out of sight, and the next Tab is the first row's "Count them" |
+
+## The firm base (`0ebb7031917e`, tree `62ee00308b54`): the cheap check only
+
+| Patch | There |
+|---|---|
+| **The crash fix** | same sha256, `ab909673689c` |
+| 469 / N78 / REWARD-SUGGESTION after N78 / row 510's first | same sha256, `ce4493b3488e` / `c69cff4bcb5e` / `e421dc5c0938` / `f621ab6609a9` |
+| 377, TEKS-COURSE, TEKS-PLACE, their joins; the three Discipline patches | the code applies and their own tests pass; **the ledger records need a new cut** |
+| 521, and its join with 469 | **needs a new cut:** the first lines of the two attendance panels moved |
+| LIVE-ATTENDANCE, ATTENDANCE-HISTORY | **not to be cut again:** set A already keeps the keyboard on the mark buttons. One part is not in it (P75) |
+| Row 510's second | clashes, as before; left |
 
 # Comparison, all parts
 
