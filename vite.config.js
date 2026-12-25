@@ -3,6 +3,7 @@ import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { preloadOnlyWhatIsMissing } from './scripts/lib/modulePreload.mjs'
+import { printedOnItsOwn } from './scripts/lib/printedOnItsOwn.mjs'
 import { TEACHER_GUIDES } from './src/platform/teacher/guides/teacherGuidesSwitch.js'
 import { YOUR_SCHOOL } from './src/platform/admin/yourSchoolSwitch.js'
 import { MOVING_EXPLANATIONS } from './functions/shared/learningDesignSwitches.mjs'
@@ -44,7 +45,7 @@ export default defineConfig(() => {
   // student's first load that told the browser nothing.
   const preload = preloadOnlyWhatIsMissing()
   return {
-    plugins: [react(), preload.plugin],
+    plugins: [printedOnItsOwn(), react(), preload.plugin],
     // THE BROWSER CARRIES ITS DISTRICT: its one switch, as a constant the build
     // folds (src/platform/district/browserCarriesDistrict.js). Off, as shipped,
     // every one of the 22 writes builds to exactly today's code: not one
