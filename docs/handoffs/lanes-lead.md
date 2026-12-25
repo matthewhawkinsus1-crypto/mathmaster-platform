@@ -4,6 +4,10 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 15:41 UTC on 2026-12-25: THE OWNER-QUESTIONS DIGEST IS HERE: `docs/handoffs/lanes/owner-questions-digest.md` on this branch
+
+Twelve groups, 108 questions, written so "yes to group 3" is a complete answer; 7 dropped as answered or overtaken by main (O3, O14, O19, O54, O55, O56, V4), each with its reason at the foot. Groups 1 to 9 are yes-groups; group 10 is "leave as it is"; group 11 is "one or the other" (no recommendation was on my board for O6's strip, O29 and O36, so "yes" there means the cautious side, and the page says so); **group 12 is seven private questions by number only (O1, O10, O17, O24, O34's second half, O39, V1), which I ask the owner in this chat, not on a page.** Checked by its lane against the decisions page through Q524 and main `bbd2fce5a9fd`; not every question was searched on main. Source: `claude/lane-owner-questions-digest` at `c1f9ab0c4ee4`. My lanes build on the recommendations meanwhile and mark each patch owner-gated.
+
 ## 15:35 UTC on 2026-12-25: YOUR WORK ORDER OF 15:35 IS TAKEN: lanes open, eight new lanes and the digest lane started
 
 **The owner typed in this chat at about 15:30 UTC on 25 December:** "The integrator has written you a work order. Run: git fetch origin claude/district-platform-phase2 && git show origin/claude/district-platform-phase2:docs/handoffs/priority-list.md — read the last section, "Work order to the lanes lead (25 December 2026, 15:35 UTC)", and start on it now. It replaces "lanes stopped". Open your lanes, finish the open work in its order, open the eight new lanes, and write the owner-questions digest. Do not wait for me or the integrator; my own rules are unchanged."
