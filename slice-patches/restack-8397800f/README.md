@@ -1,4 +1,4 @@
-# The thirteen on main `8397800f19fe` (#988; 24 December): THE CHAIN TO USE
+# The thirteen on main `8397800f19fe` (#988; 24 December): SUPERSEDED by `../restack-bbd2fce5/`
 
 Main tree `e27e20318380`. When this was written its own CI (run 51591620183) had only started.
 

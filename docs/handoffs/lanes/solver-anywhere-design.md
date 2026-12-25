@@ -11,6 +11,18 @@ Deliverable: `docs/plans/2026-12-20-solver-on-any-question-design.md` and static
 
 **The lead's question: the third skipped test in my platform runs.** It is `tests/platform/kGrading_classroomRegradePlan.test.mjs:507`, "the stored shapes and the old verdicts are the pre-K code's own". It is skipped with "commit 4dc216e is not in this clone": it checks its fixtures against that old commit (`PRE_K_COMMIT`, `tests/platform/helpers/classroomRegradeFixtures.mjs:34`), and this container's clone is shallow (`git rev-parse --is-shallow-repository` is `true`; `git cat-file -t 4dc216e` fails). It is the environment, not the slice: the same three skips appear in every one of my runs (3a, 3b and slice 4). The other two are `real callable transaction: approved grade, canonical export, receipt, reversal and denial agree` and `real callable uses canonical Challenge credit without attempts and preserves a fully waived missing grade`, which are presumably the two your runs also skip.
 
+## NOW, 25 Dec, 16:30 UTC: the stop is lifted; three pieces, all on main `bbd2fce5a9fd`
+
+| Piece | File, sha256, tree | The owner | Audit | Checks |
+|---|---|---|---|---|
+| **1. The letter pair** (wrong marking) | `slice-patches/letter-alone/`: `7dcef7d59c60`, `3da6e44c72ec`; `7dd52be29e40`, `fc48cf5e9e0d` | yes, O9 first half, 16:02 | with audit two | running, `$S/ci/chain19.sh` |
+| **2. "Start over" asks in our own dialog** (polish row 433, first half) | `slice-patches/START-OVER-ASKS-IN-OUR-DIALOG.patch`, `cb576d66bba3`, `ecf11ae55aea` | yes, group 15, 16:23, to the buttons "Start over" and "Keep my work"; **built with "Cancel", as the app's own question has it: that one word waits for him** | to be sent once seen in the browser | unit 2 of 2, four breakages each red; browser queued, `chain20.sh` |
+| **3. The solver as a support, fourteen patches**, every switch off | `slice-patches/restack-bbd2fce5/` (README, `ROWS.txt`), thirteen `a63fa0735c63`, with the setting's lock `3299c8e3ab1c`, in one step `a48706f90970` | yes, O38, 15:59; O9 second half, 16:02 | with audit three | queued, `chain21.sh` |
+
+- **End tree of all three:** `3f9fba6f727a` (`$S/n8a`), ledger 0. `polish-screens` runs there.
+- **READY needs** the audit's word, `polish-screens` on the end tree and the counts. **None is READY yet.**
+- Row 687 of the walk page is already fixed on this main (read, `src/LiteralGrader.jsx`); told to the lead.
+
 ## STOPPED BY THE LEAD, 24 Dec, 14:45 UTC (the owner's rules 5 and 7, as the lead gives them)
 
 **The solver on any question is new work behind a switch: its runs are stopped, no new cut, nothing queued.** The letter pair's full set waits for the integrator's answer, through the lead. Nothing runs in the container.
