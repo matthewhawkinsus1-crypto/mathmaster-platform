@@ -10,6 +10,7 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 
 | Patch | sha256 | Base | Tree | Verdict |
 | --- | --- | --- | --- | --- |
+| Live Challenge files 1 to 13 on the second joined set (lane at `ce17d5f62`) | 1 `444f871377a6`, 2 `a4b09980c6a6`, 3 `998af891bf09`, 4 `a079afd795d2`, 5 `b5ebaea716a2`, 6 `33479f0c04c0`, 7 `f1ceb84a925d`, 8 `208655baea42`, 9 `67c334803c71`, 10 `1c4b4ef28e46`, 11 `eb9889927008`, 12 `d02e7c593435`, 13 `470cb1043755` | the second set's head `92c7fee40ce2` (tree `4332f4695177`) | every tree as the lane's table; end `75f9d7295739` | **TAKEs stand for 1 to 7, 10, 11 and 12; 13 (tags with a name, "of the 4 who answered"): TAKE.** Only one test in file 2 differs from the cuts I held. Ledger 0 after each file and over all. Lint 0. Gzip first load, files 1 to 12 together: student Home +94, teacher Home +378, sign-in 0; file 13 adds 0. The base itself is NOT YET by my hundred-and-fifteenth round, for a fault that is not this lane's (hundred-and-seventeenth round) |
 | New student view, the landing set cut again (places lane at `30b5ff738`): 31 patches, groups 2 to 9 | every sha256 as the lane's README; new: 67 `2199082be251…`, 68 `e6dd6acc9d1a…`, `950-join.diff` `13f01749aa8b…` | main `c87620a6588f` | every tree as the README: group 2 to 4 `cc4a79aa62f9`, 5 `63292a93cef4`, 6 `5234a010926b`, 7 `2c7e64fac0d5`, 8 `93855fded529`, 9 `ecb54cbe2cd4` | **Groups 2 to 4: TAKE stands** (46 and 47 audit eight's). **67: TAKE. 68: TAKE, with a note: no check goes red if its rule comes back.** Groups 5 and 7 to 9: same lines as I took. Switched-off build identical to main (813 files) after group 4 and after group 9. Ledger 0 group by group, not from main after group 5 (hundred-and-sixteenth round) |
 | The second joined set of 25 December, `claude/pr-second-set-25-december`: what the joining could have broken (asked by the integrator) | head `92c7fee40ce2` | #1013's head `6a770f227557` | `4332f4695177` (read here) | **NOT YET: one fault from the joining.** Seven tests in four of set C's worksheet test files are red on the joined tree and green on set C alone (38 of 38). Blank-submit's patch 5 removes two lesson files from `teacher-import-jsons/` (their replacements are in `tests/fixtures/lessons/`), and set C's tests count sheets and questions from that folder: 165 sheets where 171 are asked, 89 questions where 91. The rest of the joining is right (hundred-and-fifteenth round) |
 | Live Challenge files 1 to 11, cut again on the joined set #1013 (lane at `1933d88c6`) | 1 `7dc263f78600`, 2 `ce8f91b43834`, 3 `e286f002d503`, 4 `bd206db7a8ac`, 5 `6d7ae94a9c50`, 6 `bed82470cf30`, 7 `2239ba5fce17`, 8 `8592c907c3c4`, 9 `a009bd7576cc`, 10 `2dd4cf3eae57`, 11 `16772bc555aa` | #1013's head `3ddc815015ae`, tree `5093e2820604` | every tree as the lane's table; end `a0b5b002868f` | **TAKEs stand for files 1 to 7, 10 and 11; both hand joins are right.** Outside the ledger records, no added or taken line differs from the cuts I took. Ledger 0 after each file, and 0 from #1013's head over all. Lint 0. 3,394 of 3,395 tests in 298 files; the one red is the history test that is red on main in my copy (hundred-and-fourteenth round) |
@@ -7497,6 +7498,48 @@ growth came back there.
 
 **Not checked:** lint; the other browser checks on this main, the question's among them (the frame's 128
 checks pass); the platform tests after each group (the lane: 387 of 387 on the end tree); a full suite.
+
+## Hundred-and-seventeenth round, 25 December: Live Challenge files 1 to 13 on the second joined set
+
+Live Challenge lane at `ce17d5f62`, `slice-patches/ready/`, files 1 to 13 applied with `git am` on the second
+set's head `92c7fee40ce2`. All thirteen checksums and trees are in the lane's README table as I found them;
+end tree `75f9d7295739`. Ledger against the file before: 0 for each; from the base over all: 0. Lint 0 on
+the end tree. The lane says the owner has said yes to all (Q552 to Q554); I did not look those up.
+
+**The lines.** Outside the ledger records, files 1, 3 to 7, 10, 11 and 12 add and take the lines I held.
+File 2 differs in one test, `liveChallengeCarefulClock.test.mjs`: it now calls `drawLiveChallengeQuestion`
+with that function's own arguments (`{ roomId, roundIndex, questionId }`), where the earlier cut guessed a
+seed string. No program line differs.
+
+**The four things the lane asked.**
+
+1. **The careful clock and set E's draw.** There is one draw, `drawLiveChallengeQuestion`.
+   `buildLiveChallengePublicQuestion` puts the drawn version in `solutionSink.issued`, and the round's
+   opening times the round from that. For a second-chance round the draw repeats the original round's
+   version, so the clock is timed by the version repeated. The rehearsed round reads the same field.
+2. **The blank refusal on the student screen.** `reopenUnanswered` clears the waiting answer and says
+   "Nothing was entered"; it sets neither "answered" flag, so the lane's "recorded" and "Round complete for
+   you" lines do not show after a refusal, with a clock or without.
+3. **`vite.config.js`.** Files 2 and 8 remove no line of the base's.
+4. **File 12's four set-up sentences.** Each record is box a and names row 348 and that the sentence's other
+   half is the fair-guessing switch's, off as shipped. That is true to the lines: the words change with the
+   switch off.
+
+**File 13, rows 76 and 381, new to me.** Three program files. The class screen's tag says the skill's name
+("Solving linear equations") and "Level 3" in place of a code and a bare number; a standard with no short
+name says "Standard 6.2A". A long name may wrap. A student's round result says "of the 4 who answered";
+the count is of those who made an attempt (`participated: attempts > 0`), so the words are true. One caller.
+Tests: 35 of 35 with the clock test; with file 13's two model files put back, 3 red. No test title removed.
+A visible change with no switch. **TAKE.**
+
+**First loads, gzip, names evened out, built here.** Base: sign-in 135,855, student Home 654,660, teacher
+Home 768,666. After file 12: 135,854 / 654,754 / 769,044, so files 1 to 12 together add 94 to student Home
+and 378 to teacher Home. After file 13: the same, so file 13 adds 0. Within baseline. The lane's table is
+per file and in bytes before compression; I did not measure file by file.
+
+**Not checked:** files 8 and 9 (not mine); a browser on this base, file 13's class screen among them; the
+emulator; a full suite. The base is NOT YET by my round above, for seven worksheet tests that are not this
+lane's.
 
 ## A standing step from 23 December: workflow files must parse and keep their jobs
 
