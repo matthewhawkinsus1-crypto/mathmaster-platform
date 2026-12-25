@@ -59,3 +59,15 @@ by the new one.
 `studentAssignmentOverrides` and `teacherExtension` delete by ids containing
 `:` + their prefix. A random id here has no colon, so they cannot collide this
 way; the new test allows that form and forbids the bare one.
+
+## Audit four: TAKE, nothing owed
+
+It confirmed the 26 ids and reproduced the collision (1 of 24 fails before, 24 of 24 after).
+
+Two things to know, neither changed in the patch:
+- In my forced runs and audit four's, the test that failed was the file's first
+  ("moved to another class", a TypeError), not its last as in CI. Same cause:
+  the class is gone; which test meets it depends on when the other file's
+  cleanup runs.
+- A limit of the new test, found by audit four: it does not catch the loose
+  filter written as a template, `.id.includes(\`${P}\`)`. No file does that today.
