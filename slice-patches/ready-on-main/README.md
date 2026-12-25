@@ -13,8 +13,10 @@ The lesson answer check wrote an end such as 11/3 as 3.6667. The marking rightly
 - **Reproduced first:** 674 of 2,000 made-up one-sided inequalities were refused. So were 283 of 600 with two ends or an absolute value, and 306 of 600 absolute value **equations**. The equations are a second fault of the same kind, in how a candidate is named. After the mend: none of 7,400.
 - **The other five files:** `lessonHalfPlanes`, `lessonPolynomials`, `lessonSecondWay`, `lessonBoxes` and `lessonRadicals` do not round this way. They needed no change. About 5,000 made-up questions through the systems, half planes, roots and polynomial divisions gave no wrong refusal. `lessonBoxes` was read, not run over made-up questions.
 - **Tests:** 563 made-up questions, and one that a key of 3.6667 is still refused. Putting back the low end, the high end or the candidate, one at a time, turns a test red. Putting back the rounded inequality in words does not, because the marking takes a rounded one there.
-- Switch ledger from `main` in one step: exit 0. Lint 0. Build 0. The document and ledger tests: 2,345 of 2,345. The CI job `polish-screens`: running now. Lint, build, the document tests and `polish-screens` ran on the commit before the base (`3ddc815015ae`); the base differs from it by one line of one emulator test. The ledger and the answer check tests ran on the end tree itself.
-- **The owner's yes: to be asked by number. Audit ten: reading.**
+- Switch ledger from `main` in one step: exit 0. Lint 0. Build 0. The document and ledger tests: 2,345 of 2,345. The CI job `polish-screens`: 58 of 58. Lint, build, the document tests and `polish-screens` ran on the commit before the base (`3ddc815015ae`); the base differs from it by one line of one emulator test. The ledger and the answer check tests ran on the end tree itself.
+- **The owner's yes: to be asked by number. Audit ten: TAKE.**
+- Best placed inside #1013, where nothing more is owed. As its own pull request after #1013 it needs 4 ledger records first.
+- Still to do, and there before this patch: `|x - 2| <= 0` (answer x = 2) is reported as unusable. No wrong question gets through by it.
 
 ## Set 1: secure Test questions stay out of practice and live games
 
