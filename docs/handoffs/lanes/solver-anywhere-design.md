@@ -11,6 +11,12 @@ Deliverable: `docs/plans/2026-12-20-solver-on-any-question-design.md` and static
 
 **The lead's question: the third skipped test in my platform runs.** It is `tests/platform/kGrading_classroomRegradePlan.test.mjs:507`, "the stored shapes and the old verdicts are the pre-K code's own". It is skipped with "commit 4dc216e is not in this clone": it checks its fixtures against that old commit (`PRE_K_COMMIT`, `tests/platform/helpers/classroomRegradeFixtures.mjs:34`), and this container's clone is shallow (`git rev-parse --is-shallow-repository` is `true`; `git cat-file -t 4dc216e` fails). It is the environment, not the slice: the same three skips appear in every one of my runs (3a, 3b and slice 4). The other two are `real callable transaction: approved grade, canonical export, receipt, reversal and denial agree` and `real callable uses canonical Challenge credit without attempts and preserves a fully waived missing grade`, which are presumably the two your runs also skip.
 
+## CLAIM, 25 Dec, 23:37 UTC: polish rows 103 and 102, step-by-step algebra
+
+- **CLAIM: row 103,** the work panel changes width between moves on absolute-value and inequality steps, so the buttons slide; **and row 102, where the message of a refused step opens** (under the tool bar, a few words showing). File: `src/StepByStepAlgebraCore.jsx`, on top of Start over, which changes the same file. To be seen on screen in the new view first, then built.
+- **Not claimed: the words of row 102** ("That split is not equivalent to the original absolute-value relation. ..."). They are in `functions/shared/toolMath/algebra-relations/algebraRelationFoundation.mjs`, which the server's marking loads, so they are asked for first.
+- Rows 696, 708, 742 and N105 have patches or claims in other lanes since the walk page was gathered at 22:01.
+
 ## BASE NOW, 25 Dec, 22:38 UTC: `1d0c8fcc1c88` (#1015, the third joined set), by the lead's word
 
 - **The lost-work fix is in it.** #1014 has merged; main is `e079f93ece87`.
@@ -20,7 +26,9 @@ Deliverable: `docs/plans/2026-12-20-solver-on-any-question-design.md` and static
   - **It does not apply after the goal lane's 437, 417 and no-count patches:** one ledger record, `MyMathPathApp.jsx.json`; no line of code. Whoever lands second joins it.
   - **What audit two saw besides:** when nothing can be read, Practice History says "Answers 0, Correct 0%". The student screens lane's approved row 479 (`HISTORY-NO-ANSWERS-YET`) takes away the 0% and the empty-list line there; "Answers 0" and "Independent 0" stay. **Next, small, on top of that patch once it has landed:** leave the three tiles out while the history is unread. It is not cut now because it would clash with theirs.
   - The weekly card in My Progress already says its read failed and draws no streak then (read, not run).
-- **End tree of all:** `85d747ba09a5`. Queue `$S/ci/chain26.sh`, log `chain26.progress` (begun again 22:55, after row 711's check was mended: three browser jobs, near tests, tool job, first load, ten emulator suites). Trees: `$S/r2` (end), `$S/r0` (base), `$S/r1` (711), `$S/qN` (the fourteen on `a76f6c2ec6d0`, in use until `rig-14` ends).
+- **End tree of all:** `85d747ba09a5`. Queue `$S/ci/chain26.sh`, log `chain26.progress` (begun again 22:55, after row 711's check was mended: three browser jobs, near tests, tool job, first load, ten emulator suites). **Browser jobs there: asked 3, ran 3, all pass, 79 scripts, no alarm (23:34);** `noDatabaseTextJourneys` is one of them. Trees: `$S/r2` (end), `$S/r0` (base), `$S/r1` (711), `$S/qN` (the fourteen on `a76f6c2ec6d0`, in use until `rig-14` ends).
+
+- **#1015's head moved to `07714767a9ef`** (tree `8ef84cfa0259`; seen 23:34): two browser checks, no app file. Every file applies as it is, ledger 0 at every step. Trees: the fourteen `08c0b5b7d0b1`, in one step `60558bc3d02b`, Start over `9a676198ffec`, row 711 `93801630afe7`.
 
 ## CLAIM, 25 Dec, 22:20 UTC: polish row 711, "0 of 48 skills mastered" under "Can't reach MathMaster right now"
 
