@@ -30,6 +30,25 @@ Raised only; none of these holds a patch unless its row says so.
 | Grades → Details, each question's card | "Question 1 · freeResponse · Grade ×1" | The program's own name for a kind of question | Every teacher who opens Details |
 | Lesson review, closed with Escape after Save | The keyboard is left on nothing and starts from the top of the page. Same before and after patch W | The place is lost | A teacher who works by keyboard |
 
+## The fix for #995, `9bc34d67ea82`: TAKE
+
+One commit on #995's head `95a8dae798bf`; tree after it `1a21e25d386c`. Tests and one workflow only; nothing under `src` or `functions`.
+
+**No real fault is hidden.** On the main that #995 starts from, a weekly card for a skill with no published practice showed a Start, and the press was always refused by the same check. Set A takes that button away and says the practice is being prepared. The school in the test harness publishes no practice, so the check found no Start at all. The week with nothing published is still read, by `weeklyPathReadySkills`, and a test fails if that check leaves CI.
+
+**Owed:** nothing.
+
+**Ran:**
+- `myMathPathLandmarks`: 8 failures before the patch, clean after, four runs of four.
+- The My Math Path screen: axe, contrast in light and dark, forced colors, large text, target size, covered focus. The accessible-names check and the dark theme's whole application part. All clean, no baseline touched.
+- The workflow: every step of the old job is in one of the two new ones, unchanged; every other job is the same.
+- The 20 steps that had not passed in the canceled job: all pass here. With the times of that run added, `app-urls` needs about 17 minutes of its 25, and `polish-screens` about 17 of its 30.
+- 667 related tests, lint 0, ledger 0, no test name removed. Four planted faults, all red.
+
+**Not run:** the full suite. The minutes mix that run's times with this machine's, so CI's own may differ.
+
+**A note, not owed:** if the list of published practice cannot be read (a dropped connection), every card says "Practice for this skill is being prepared. Your teacher can see when it is ready." Before set A the press gave an answer just as wrong. The next visit reads the list again.
+
 ## A teacher's lesson and another teacher's class: a third patch on those two, `f39481f65022`, TAKE
 
 Tree after all three `44c6d926546a`. Two of the three changes owed below are made and hold. The third waits for the owner's answer; the detail is by message.
