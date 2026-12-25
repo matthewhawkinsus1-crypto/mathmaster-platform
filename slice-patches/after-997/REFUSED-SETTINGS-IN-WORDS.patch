@@ -1,4 +1,4 @@
-From f1c8b16850fb850de4455605cc600acfd5415e93 Mon Sep 17 00:00:00 2001
+From ffbedf1a61204bd250f5da223986e72cb48bf27f Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 16:19:55 +0000
 Subject: [PATCH] A setting or a mark that is refused says so in words, not the
@@ -23,9 +23,10 @@ Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
  .../teacher/controls/pathPacingControls.js    |  3 +-
  .../browser/teacherWorkflow/fakeFirestore.js  | 15 +++-
  .../refusedControlsInWordsJourneys.mjs        | 23 +++++-
+ tests/platform/feedbackReleaseHold.test.mjs   |  8 +-
  tests/platform/refusedInWords.test.mjs        | 11 +++
  .../platform/refusedLifecycleInWords.test.mjs | 82 +++++++++++++++++++
- 17 files changed, 185 insertions(+), 18 deletions(-)
+ 18 files changed, 190 insertions(+), 21 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/refused-settings-in-words.md
  create mode 100644 docs/plans/switch-ledger/src/app/teacher/controls/assignmentDeleteControls.js.json
  create mode 100644 docs/plans/switch-ledger/src/app/teacher/controls/classSettingsControls.js.json
@@ -389,6 +390,46 @@ index f1b9b8b8d..87c283596 100644
      await go(/Assignments/);
      await page.locator('[data-assignment-card] input[aria-label^="Select "]').first().check();
      await page.evaluate((raw) => window.__mmHarnessStore.failNextBatchCommit(raw, 'permission-denied'), RAW);
+diff --git a/tests/platform/feedbackReleaseHold.test.mjs b/tests/platform/feedbackReleaseHold.test.mjs
+index e13c91e91..4eebc0550 100644
+--- a/tests/platform/feedbackReleaseHold.test.mjs
++++ b/tests/platform/feedbackReleaseHold.test.mjs
+@@ -7,6 +7,7 @@
+ import test from 'node:test';
+ import assert from 'node:assert/strict';
+ import { readFileSync } from 'node:fs';
++import { refusedInWords } from '../../src/app/teacher/refusedInWords.js';
+ import { register } from 'node:module';
+ import {
+   describeFeedbackRelease,
+@@ -183,8 +184,8 @@ test('App asks before releasing, with the still-working list, from what the teac
+     const written = [];
+     const asked = [];
+     const told = [];
+-    const build = new Function('assignmentUsesTeacherReleasePolicy', 'assignmentFeedbackWasReleased', 'doc', 'updateDoc', 'db', `${executableSource(dolControls).replace(/^import [^;]*;$/gm, '').replace(/^export /m, '')}\nreturn createDolClassControls;`)(
+-      () => true, () => false, (_db, ...path) => path.join('/'), async (path, patch) => { written.push({ path, patch }); }, {},
++    const build = new Function('assignmentUsesTeacherReleasePolicy', 'assignmentFeedbackWasReleased', 'doc', 'updateDoc', 'db', 'refusedInWords', `${executableSource(dolControls).replace(/^import [^;]*;$/gm, '').replace(/^export /m, '')}\nreturn createDolClassControls;`)(
++      () => true, () => false, (_db, ...path) => path.join('/'), async (path, patch) => { written.push({ path, patch }); }, {}, refusedInWords,
+     );
+     const given = {
+       confirmAction: async (question) => { asked.push(question); return proceeds; },
+@@ -196,7 +197,7 @@ test('App asks before releasing, with the still-working list, from what the teac
+           return release;
+         },
+       }),
+-      toastError: (title) => told.push(title),
++      toastError: (title, message) => told.push([title, message]),
+       user: { email: 'teacher@example.org' }, classes, allStudents: [student('Al', 'p1', '1', { 1: done })],
+       allClasses: [...classes, { classId: 'p5-other-teacher', name: 'Algebra I — Period 5' }],
+     };
+@@ -204,6 +205,7 @@ test('App asks before releasing, with the still-working list, from what the teac
+     await build(...parameters.map((name) => given[name] ?? (() => {})))[0](quiz({ assignedClassIds: ['p1', 'p5-other-teacher'] }));
+     if (!loads) {
+       assert.deepEqual([asked.length, written.length, told.length], [0, 0, 1], 'the check did not load: nothing is released, and the teacher is told');
++      assert.deepEqual(told[0], ['Could not release assessment feedback', refusedInWords(new Error('offline'))], 'in words');
+       continue;
+     }
+     assert.equal(asked.length, 1);
 diff --git a/tests/platform/refusedInWords.test.mjs b/tests/platform/refusedInWords.test.mjs
 index bb67e9055..53acf1720 100644
 --- a/tests/platform/refusedInWords.test.mjs
