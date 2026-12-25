@@ -1,0 +1,346 @@
+diff --git a/docs/plans/switch-ledger/notes/recovery-fits-a-phone.md b/docs/plans/switch-ledger/notes/recovery-fits-a-phone.md
+new file mode 100644
+index 000000000..3f18695c5
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/recovery-fits-a-phone.md
+@@ -0,0 +1,14 @@
++# A Recovery fits a phone, and its result page says no more than is true
++
++From a walk of Recovery in the new student view (25 December 2026) and a polish row of 23 December.
++
++- **On a phone held upright,** "Save answer" and Submit stood below the screen, under a tall empty gap, and in the new student view behind the menu. The question's frame was a whole screen tall, as in a lesson, with the title and the closing time above it. In a Recovery it is now as tall as its question. At 390 by 844 the question, "Save answer" and Submit are on one screen.
++- **Pressing an answer box** opens its number keys under it. When that runs past the foot of the screen, the question comes up to the top, so the task, the answer, the keys and "Save answer" are seen together. Nothing moves when it already fits.
++- Both hold in today's view and in the new one. A laptop, a phone on its side, Work View and a lesson are unchanged.
++- **After Submit** the result replaces the questions on the same screen; it is now seen from its top, not from where the page had been scrolled.
++- **The title** started away from the line under it. Both start at the left.
++- **New student view, on a phone:** "Second chances" still said "You have one here." after the Recovery was finished. It says so only while one can still be taken. **OWNER-GATED, not answered yet:** the words go away there; no new words.
++- The styles are in `MathToolMobileLayout.css`, which every question loads: a file of their own added 9 bytes to both Home pages.
++- Box (a), visible changes with no switch, no new words.
++- **Not here:** a page or a Recovery that opens part-way down (the worksheet lane's row N38).
++- Tests: `tests/platform/recoveryPhoneFit.test.mjs`; "phoneFits" in `tests/browser/teacherWorkflow/recoveryDraftCrossDeviceJourneys.mjs`.
+diff --git a/docs/plans/switch-ledger/src/components/student/MathToolMobileLayout.css.json b/docs/plans/switch-ledger/src/components/student/MathToolMobileLayout.css.json
+index fc7de7a6b..74d87ea7c 100644
+--- a/docs/plans/switch-ledger/src/components/student/MathToolMobileLayout.css.json
++++ b/docs/plans/switch-ledger/src/components/student/MathToolMobileLayout.css.json
+@@ -1,5 +1,6 @@
+ [
+ {"key":"33ce9a0c2dffc005","at":"+1112,8","box":"a","what":"PROPOSED, needs the owner's yes: on a phone the Language tools sit 6 px below a task that has mathematics in it, not hard against its fraction (notes/tools-clear-of-a-fraction.md)"},
+ {"key":"8b3f544a8f512be2","at":"+505,8","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
++{"key":"ab421b95eb24a4fc","at":"+1157,26","box":"a","what":"visible change, no new words: a Recovery question fits a phone, and its title starts at the left; OWNER-GATED in one part only, not answered yet: 'You have one here.' is no longer said after a finished Recovery (tests/platform/recoveryPhoneFit.test.mjs)"},
+ {"key":"d459e2e2e964d3af","at":"+931,4","box":"a","what":"NEEDS THE OWNER'S YES. G3: a main heading for a screen reader where the header is not drawn (WCAG 1.3.1, 2.4.6)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/student/SectionRecoveryRunner.jsx.json b/docs/plans/switch-ledger/src/components/student/SectionRecoveryRunner.jsx.json
+index 9766c9bd8..74c7f6bfb 100644
+--- a/docs/plans/switch-ledger/src/components/student/SectionRecoveryRunner.jsx.json
++++ b/docs/plans/switch-ledger/src/components/student/SectionRecoveryRunner.jsx.json
+@@ -1,11 +1,14 @@
+ [
+ {"key":"0286b354807bbe26","at":"+717,4","box":"a","what":"owner's yes to O80 in the lanes lead's chat, 25 December, 16:00 UTC, group 4: in a Recovery turned in as a whole, a finished answer the student did not save is handed in, as it stands on the screen; no new words, no marking change (tests/platform/recoveryUnsavedAnswer.test.mjs)"},
++{"key":"0ba2ea68383a981a","at":"+1060,10","box":"a","what":"visible change, no new words: a Recovery question fits a phone, and its title starts at the left; OWNER-GATED in one part only, not answered yet: 'You have one here.' is no longer said after a finished Recovery (tests/platform/recoveryPhoneFit.test.mjs)"},
+ {"key":"157881a47d9aba7c","at":"+219,3","box":"a","what":"A Recovery question has one Submit (polish walk row 238); waits for the owner's yes; notes/recovery-one-submit.md"},
++{"key":"18083511dc24579a","at":"+67","box":"a","what":"visible change, no new words: a Recovery question fits a phone, and its title starts at the left; OWNER-GATED in one part only, not answered yet: 'You have one here.' is no longer said after a finished Recovery (tests/platform/recoveryPhoneFit.test.mjs)"},
+ {"key":"27e8f5b569995594","at":"+43","box":"c","what":"the import"},
+ {"key":"2f7d3b74a131c2ed","at":"+688","box":"a","what":"owner's yes to O80 in the lanes lead's chat, 25 December, 16:00 UTC, group 4: in a Recovery turned in as a whole, a finished answer the student did not save is saved when they leave the question or submit, instead of being stored as unanswered; no new words, no marking change (tests/platform/recoveryUnsavedAnswer.test.mjs)"},
+ {"key":"2fd3b5a49a96ac30","at":"+763","box":"a","what":"visible wording. The owner's yes Q347 (row 420) covers one sentence, \"A Recovery counts up to 90%.\" The same sentence with another number, 85% for a Warm-Up: the owner's yes to O2, 25 December, 16:00 UTC, group 4, in the lanes lead's chat. No score changes (tests/platform/recoveryLimitSaid.test.mjs)"},
+ {"key":"3d3c4cf389dcf92f","at":"+592,17","box":"a","what":"Q196: the page knows when time ends; the owner's yes to the words: O78, 25 December, 16:00 UTC, group 4, in the lanes lead's chat"},
+ {"key":"4a145e58ce48d6c7","at":"+900","box":"a","what":"owner's yes to Q319, 23 December: a saved scratchpad drawing is there when it is opened again in My Math Path, Corrections and Recovery (notes/scratchpad-kept.md). Tests: scratchpadKept.test.mjs, scratchpadKept.mjs"},
++{"key":"4e213e867e927c98","at":"+1086","box":"a","what":"visible change, no new words: a Recovery question fits a phone, and its title starts at the left; OWNER-GATED in one part only, not answered yet: 'You have one here.' is no longer said after a finished Recovery (tests/platform/recoveryPhoneFit.test.mjs)"},
+ {"key":"5278056f8de5d82b","at":"+267,2","box":"a","what":"owner's yes to Q319, 23 December: a saved scratchpad drawing is there when it is opened again in My Math Path, Corrections and Recovery (notes/scratchpad-kept.md). Tests: scratchpadKept.test.mjs, scratchpadKept.mjs"},
+ {"key":"663b96c66e97aba0","at":"+219,3","box":"a","what":"owner's yes to Q319, 23 December: a saved scratchpad drawing is there when it is opened again in My Math Path, Corrections and Recovery (notes/scratchpad-kept.md). Tests: scratchpadKept.test.mjs, scratchpadKept.mjs"},
+ {"key":"675f6e92b1303802","at":"+691","box":"a","what":"owner's yes to O80 in the lanes lead's chat, 25 December, 16:00 UTC, group 4: in a Recovery turned in as a whole, a finished answer the student did not save is saved when they leave the question or submit, instead of being stored as unanswered; no new words, no marking change (tests/platform/recoveryUnsavedAnswer.test.mjs)"},
+@@ -14,11 +17,14 @@
+ {"key":"766816d0dbfae0d5","at":"+593","box":"a","what":"owner's yes to Q319, 23 December: a saved scratchpad drawing is there when it is opened again in My Math Path, Corrections and Recovery (notes/scratchpad-kept.md). Tests: scratchpadKept.test.mjs, scratchpadKept.mjs"},
+ {"key":"8b409e8d6de2f007","at":"+54,5","box":"c","what":"imports the words and the five minutes"},
+ {"key":"9b2df41a0c0ebc43","at":"+640,2","box":"a","what":"Q196: the page knows when time ends, and when the server has had its minutes"},
++{"key":"b55bd9a0607bfad2","at":"+1027,15","box":"a","what":"visible change, no new words: a Recovery question fits a phone, and its title starts at the left; OWNER-GATED in one part only, not answered yet: 'You have one here.' is no longer said after a finished Recovery (tests/platform/recoveryPhoneFit.test.mjs)"},
+ {"key":"bbe580922d163755","at":"+59","box":"c","what":"the import"},
+ {"key":"bed5bc988b0b38a0","at":"+226,3","box":"a","what":"owner's yes to O80 in the lanes lead's chat, 25 December, 16:00 UTC, group 4: in a Recovery turned in as a whole, a finished answer the student did not save is handed in, as it stands on the screen; no new words, no marking change (tests/platform/recoveryUnsavedAnswer.test.mjs)"},
+ {"key":"c8eb42acfbfa8168","at":"+812,17","box":"a","what":"Q196: time up replaces the questions, only for a Recovery the server turns in (tests/platform/sectionRecoveryTurnIn.test.mjs); the owner's yes to the words: O78, 25 December, 16:00 UTC, group 4, in the lanes lead's chat"},
+ {"key":"ce34ecb01712c22c","at":"+951,2","box":"a","what":"owner's yes to O80 in the lanes lead's chat, 25 December, 16:00 UTC, group 4: in a Recovery turned in as a whole, a finished answer the student did not save is handed in, as it stands on the screen; no new words, no marking change (tests/platform/recoveryUnsavedAnswer.test.mjs)"},
++{"key":"d096bca28f36a609","at":"+1073","box":"a","what":"visible change, no new words: a Recovery question fits a phone, and its title starts at the left; OWNER-GATED in one part only, not answered yet: 'You have one here.' is no longer said after a finished Recovery (tests/platform/recoveryPhoneFit.test.mjs)"},
+ {"key":"d72ec0fa64b66d64","at":"+283","box":"a","what":"A Recovery question has one Submit (polish walk row 238); waits for the owner's yes; notes/recovery-one-submit.md"},
++{"key":"d95c0b503acef8e6","at":"+190","box":"a","what":"visible change, no new words: a Recovery question fits a phone, and its title starts at the left; OWNER-GATED in one part only, not answered yet: 'You have one here.' is no longer said after a finished Recovery (tests/platform/recoveryPhoneFit.test.mjs)"},
+ {"key":"d985968495a59504","at":"+274,2","box":"a","what":"owner's yes to O80 in the lanes lead's chat, 25 December, 16:00 UTC, group 4: in a Recovery turned in as a whole, a finished answer the student did not save is handed in, as it stands on the screen; no new words, no marking change (tests/platform/recoveryUnsavedAnswer.test.mjs)"},
+ {"key":"db54eedd8c00bd5d","at":"+905,16","box":"a","what":"Q196: the screen shows the closing time, on the row of the question count so the Submit button stays in sight on a laptop (tests/platform/sectionRecoveryTurnIn.test.mjs); the owner's yes to the words: O78, 25 December, 16:00 UTC, group 4, in the lanes lead's chat"},
+ {"key":"e23494c9d58e2774","at":"+705","box":"a","what":"owner's yes to O80 in the lanes lead's chat, 25 December, 16:00 UTC, group 4: in a Recovery turned in as a whole, a finished answer the student did not save is saved when they leave the question or submit, instead of being stored as unanswered; no new words, no marking change (tests/platform/recoveryUnsavedAnswer.test.mjs)"},
+diff --git a/docs/plans/switch-ledger/src/components/student/next/StudentNextAssignment.jsx.json b/docs/plans/switch-ledger/src/components/student/next/StudentNextAssignment.jsx.json
+index 7ed66f974..12dadd002 100644
+--- a/docs/plans/switch-ledger/src/components/student/next/StudentNextAssignment.jsx.json
++++ b/docs/plans/switch-ledger/src/components/student/next/StudentNextAssignment.jsx.json
+@@ -3,7 +3,9 @@
+ {"key":"75caebde4087e106","at":"+222,3","box":"a","what":"The results pages, the review of answers and Grades say when a late answer waits, and the review asks before the solutions (Q471, Q472)"},
+ {"key":"9590aa76e32ac44f","at":"+10,2","box":"a","what":"The results pages, the review of answers and Grades say when a late answer waits, and the review asks before the solutions (Q471, Q472)"},
+ {"key":"a6ecb4fb6ed4b2ae","at":"+93","box":"a","what":"The results pages, the review of answers and Grades say when a late answer waits, and the review asks before the solutions (Q471, Q472)"},
++{"key":"af55f683fd5d1e51","at":"+279","box":"a","what":"visible change, no new words: a Recovery question fits a phone, and its title starts at the left; OWNER-GATED in one part only, not answered yet: 'You have one here.' is no longer said after a finished Recovery (tests/platform/recoveryPhoneFit.test.mjs)"},
+ {"key":"bbb3b4f04a6ae8f7","at":"+227","box":"a","what":"The results pages, the review of answers and Grades say when a late answer waits, and the review asks before the solutions (Q471, Q472)"},
++{"key":"dca3b9e115d76e40","at":"+124,3","box":"a","what":"visible change, no new words: a Recovery question fits a phone, and its title starts at the left; OWNER-GATED in one part only, not answered yet: 'You have one here.' is no longer said after a finished Recovery (tests/platform/recoveryPhoneFit.test.mjs)"},
+ {"key":"f79463f41de53f2c","at":"+197","box":"a","what":"The results pages, the review of answers and Grades say when a late answer waits, and the review asks before the solutions (Q471, Q472)"},
+ {"key":"f7e8a5553df02486","at":"+69","box":"a","what":"The results pages, the review of answers and Grades say when a late answer waits, and the review asks before the solutions (Q471, Q472)"}
+ ]
+diff --git a/src/components/student/MathToolMobileLayout.css b/src/components/student/MathToolMobileLayout.css
+index ef458c855..9298cd96b 100644
+--- a/src/components/student/MathToolMobileLayout.css
++++ b/src/components/student/MathToolMobileLayout.css
+@@ -1154,3 +1154,29 @@
+ .mathmaster-question-support-fold .mathmaster-support-tray-name {
+   display: none;
+ }
++
++/*
++ * A Recovery question on a phone held upright.
++ *
++ * In a lesson the question's frame is the whole screen, so its bar (Save
++ * answer) stands at the foot of it. In a Recovery the title, the closing time
++ * and the question numbers stand above the frame, and the new student view's
++ * menu below it: a frame a whole screen tall put the bar, and Submit after it,
++ * out of sight under an empty gap. Here the frame is as tall as its question,
++ * and never taller than what the pinned bars leave (less 32px: brought to the
++ * top, it stops that far below them).
++ *
++ * Not while the number keys are up or Work View is open: both measure the
++ * whole screen.
++ */
++@media (max-width: 768px) {
++  [data-recovery-runner] .mathmaster-question-container.mathmaster-mobile-interaction-root.mode-portrait:not(.numeric-keypad-open):not(.solver-workspace-active) {
++    height: auto;
++    max-height: calc(var(--mm-visual-viewport-height, 100dvh) - var(--mm-student-identity-stack-offset, 0px) - var(--sv-bar-height, 0px) - 32px);
++  }
++
++  /* The work is given its own height first; it scrolls only when the frame has none left. */
++  [data-recovery-runner] .mathmaster-question-container.mathmaster-mobile-interaction-root.mode-portrait:not(.numeric-keypad-open):not(.solver-workspace-active) .math-tool-workspace {
++    flex-basis: auto;
++  }
++}
+diff --git a/src/components/student/SectionRecoveryRunner.jsx b/src/components/student/SectionRecoveryRunner.jsx
+index 0048b53f4..742bc24f1 100644
+--- a/src/components/student/SectionRecoveryRunner.jsx
++++ b/src/components/student/SectionRecoveryRunner.jsx
+@@ -64,6 +64,7 @@ import { readRecoveryStepRecords, readRecoveryUnavailable } from '../../platform
+ import { createUnsavedAnswers } from '../../platform/recovery/unsavedRecoveryAnswers.js';
+ import { recordClientDiagnostic } from '../../platform/runtime/clientDiagnostics.js';
+ import useRecoveryAnswerDrafts from './useRecoveryAnswerDrafts.js';
++import { scrollMotion } from '../../motionPreference.js';
+ import { RECOVERY_PRACTICE_ANSWERS, RECOVERY_PRACTICE_ONE_ANSWER, recoveryAttemptLimit } from '../../platform/recovery/recoveryPracticeAttempts.js';
+ import { recoveryMeterRule, recoveryPracticeOutcomeMessage } from '../../platform/recovery/recoveryPracticeCopy.js';
+ import { RECOVERY_HINT_COST_SENTENCE } from '../../platform/supports/hints/hintCopy.js';
+@@ -186,7 +187,7 @@ const actionButton = (primary, disabled = false) => ({
+ 
+ function RecoveryHeader({ label, subtitle, onExit }) {
+   return (
+-    <header style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
++    <header style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', textAlign: 'left' }}>
+       <div>
+         <h1 style={{ margin: 0, fontSize: 'calc(22 * var(--mm-px))', color: 'var(--mm-text-strong)' }}>{label}</h1>
+         {subtitle && <p style={{ margin: '4px 0 0', fontSize: 'calc(14 * var(--mm-px))', color: 'var(--mm-text-muted)' }}>{subtitle}</p>}
+@@ -1023,6 +1024,21 @@ function AssessmentRunner({ assignment, entry, studentId, studentProfile, onExit
+   );
+ }
+ 
++/*
++ * On a phone, pressing an answer box opens its number keys under it, and the
++ * question grows past the foot of the screen. The question then comes up to
++ * the top, so the task, the answer and the keys are seen together, as in a
++ * lesson. Nothing moves when it already fits.
++ */
++const bringQuestionUp = (event) => {
++  const frame = event.target.closest?.('math-field, input, textarea, button')?.closest('.mathmaster-multipart-fields')?.closest('.mathmaster-mobile-interaction-root.mode-portrait');
++  if (!frame) return;
++  window.setTimeout(() => {
++    const menu = document.querySelector('.sv-bar')?.getBoundingClientRect().height || 0;
++    if (frame.isConnected && frame.getBoundingClientRect().bottom > window.innerHeight - menu) frame.scrollIntoView({ block: 'start', behavior: scrollMotion() });
++  }, 300); // once the keys are drawn
++};
++
+ export default function SectionRecoveryRunner({
+   mode = 'practice',
+   assignment,
+@@ -1041,10 +1057,20 @@ export default function SectionRecoveryRunner({
+   // scroll-padding: Tab must not park a control under the bar (S5, job H).
+   const hostRef = useRef(null);
+   useActionBarFocusReveal(hostRef);
++  // Turned in: the questions give way to the result on this same screen, which
++  // the student sees from its top. (A Recovery that opens is the page's own.)
++  const state = mode === 'assessment' ? entry?.state : null;
++  const shownState = useRef(state);
++  useEffect(() => {
++    if (shownState.current === state) return;
++    const wasOpen = shownState.current === 'inProgress';
++    shownState.current = state;
++    if (wasOpen) window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
++  }, [state]);
+   if (!assignment?.id || !entry) return null;
+   if (mode === 'assessment') {
+     return (
+-      <div ref={hostRef} data-recovery-host="assessment" style={{ display: 'contents' }}>
++      <div ref={hostRef} data-recovery-host="assessment" onClickCapture={bringQuestionUp} onPointerUpCapture={bringQuestionUp} style={{ display: 'contents' }}>
+       <AssessmentRunner
+         assignment={assignment}
+         entry={entry}
+@@ -1057,7 +1083,7 @@ export default function SectionRecoveryRunner({
+     );
+   }
+   return (
+-    <div ref={hostRef} data-recovery-host="practice" style={{ display: 'contents' }}>
++    <div ref={hostRef} data-recovery-host="practice" onClickCapture={bringQuestionUp} onPointerUpCapture={bringQuestionUp} style={{ display: 'contents' }}>
+     <PracticeRunner
+       assignment={assignment}
+       entry={entry}
+diff --git a/src/components/student/next/StudentNextAssignment.jsx b/src/components/student/next/StudentNextAssignment.jsx
+index 6b6b43c75..73a26d274 100644
+--- a/src/components/student/next/StudentNextAssignment.jsx
++++ b/src/components/student/next/StudentNextAssignment.jsx
+@@ -121,6 +121,9 @@ export default function StudentNextAssignment({
+   const latePassFor = latePass.passesHeld > 0 && latePass.windows.length === 0 && latePass.candidates.some((item) => item.assignmentId === entry.assignmentId);
+   const canTryAgain = entry.practiceAvailable && step.kind !== RESULT_STEP.EXCUSED && !closedByTeacher;
+ 
++  // One still to be taken: a finished one stays on the page, as a result.
++  const openRecovery = (recoveryPanel?.props?.summary || []).some((row) => ['locked', 'unlocked', 'inProgress'].includes(row.state));
++
+   // Only a lesson with a Warm-Up or an exit ticket can have a Recovery.
+   const canRecoverLater = !frozen && step.kind !== RESULT_STEP.EXCUSED && rows.some((row) => row.role === 'warmup' || row.role === 'dol');
+ 
+@@ -273,7 +276,7 @@ export default function StudentNextAssignment({
+         <div className="svn-card svn-card--flush">
+           <PhoneFold title="My answers and solutions" open={openParts.answers === true} onToggle={() => toggle('answers')}>{answers}</PhoneFold>
+           <PhoneFold title={changes.length ? `What changed · ${changes.length}` : 'What changed'} open={openParts.changes === true} onToggle={() => toggle('changes')}><ChangesList changes={changes} /></PhoneFold>
+-          {hasChances && <PhoneFold title="Second chances" sub={recoveryPanel || latePassFor ? 'You have one here.' : null} open={openParts.chances === true} onToggle={() => toggle('chances')} headingRef={chancesRef}>{chances}</PhoneFold>}
++          {hasChances && <PhoneFold title="Second chances" sub={openRecovery || latePassFor ? 'You have one here.' : null} open={openParts.chances === true} onToggle={() => toggle('chances')} headingRef={chancesRef}>{chances}</PhoneFold>}
+           {tools.length > 0 && <PhoneFold title="More" sub={[tools.some((tool) => tool.key === 'pdf') && 'Export PDF', tools.some((tool) => tool.key === 'skill') && PRACTICE_SKILL_LABEL].filter(Boolean).join(' · ')} open={openParts.more === true} onToggle={() => toggle('more')}><div className="svn-buttons">{tools}</div></PhoneFold>}
+         </div>
+         {hasPrimary && <div className="svn-dock"><button type="button" className="svn-button svn-button--primary svn-button--big" onClick={start}>{continueLabel}</button></div>}
+diff --git a/tests/browser/teacherWorkflow/recoveryDraftCrossDeviceJourneys.mjs b/tests/browser/teacherWorkflow/recoveryDraftCrossDeviceJourneys.mjs
+index 4896f7832..31b1cfc37 100644
+--- a/tests/browser/teacherWorkflow/recoveryDraftCrossDeviceJourneys.mjs
++++ b/tests/browser/teacherWorkflow/recoveryDraftCrossDeviceJourneys.mjs
+@@ -41,6 +41,8 @@
+ //   unsavedElsewhere  Q1 and Q2 stand on 99 here while the right answer is
+ //            saved on another Chromebook. Going on to the next question,
+ //            closing the lid again and Submit all leave the newer one alone.
++//   phoneFits  on a phone the question, "Save answer" and Submit are on one
++//            screen; pressing the answer box brings its number keys into view.
+ //
+ // At every viewport nothing scrolls sideways and the page raises no errors.
+ // Exit code 1 on any failure. Screenshots in
+@@ -554,12 +556,68 @@ const journeys = {
+     check(where, after?.rawScore === 100, 'the answers saved last are the ones marked: Recovery score 100', `${after?.rawScore} ${items.map((item) => after?.results?.[item.itemId]?.status).join()}`);
+     await closeDevice(device);
+   },
++
++  // A phone held upright. The same at every size it is given.
++  async phoneFits() {
++    const viewport = { width: 390, height: 844 };
++    const device = await openDevice('phoneFits 390x844', { viewport });
++    const { where, page } = device;
++    const runner = await openRunner(page);
++    await runner.locator('.mathmaster-multipart-fields').waitFor({ timeout: 30000 });
++    await page.waitForTimeout(1200);
++    const places = () => page.evaluate(() => {
++      const of = (selector) => { const box = document.querySelector(selector)?.getBoundingClientRect(); return box ? { top: Math.round(box.top), bottom: Math.round(box.bottom) } : null; };
++      return {
++        answer: of('.mathmaster-multipart-fields math-field, .mathmaster-multipart-fields input'),
++        save: of('.mathmaster-bar-submit'),
++        frame: of('.mathmaster-mobile-interaction-root'),
++        submit: (() => { const box = [...document.querySelectorAll('button')].find((button) => /^Submit Exit ticket Recovery/.test(button.innerText))?.getBoundingClientRect(); return box ? { top: Math.round(box.top), bottom: Math.round(box.bottom) } : null; })(),
++        screen: window.innerHeight,
++      };
++    });
++    const said = (at) => JSON.stringify(at);
++    await page.evaluate(() => window.scrollTo(0, 0));
++    const opened = await places();
++    check(where, opened.answer.bottom <= opened.save.top, 'the answer box stands clear above "Save answer"', said(opened));
++    check(where, opened.submit.bottom <= opened.screen, 'answer, "Save answer" and Submit are on one screen, not scrolled', said(opened));
++    check(where, opened.save.top - opened.answer.bottom < 90, 'no empty gap between the answer and its button', said(opened));
++    await shot(page, 'phoneFits-open');
++    await runner.locator('.mathmaster-multipart-fields').locator('math-field, input[type="text"]').first().click();
++    await page.waitForTimeout(1500);
++    const typing = await places();
++    check(where, typing.frame.top >= 0 && typing.frame.bottom <= typing.screen, 'with the number keys open, the task, the answer, the keys and "Save answer" are on the screen', said(typing));
++    await shot(page, 'phoneFits-keys');
++    await noSidewaysScroll(where, page);
++    // A question taller than the screen: the work scrolls inside its frame, the button stays.
++    const tall = await page.addStyleTag({ content: '.mathmaster-multipart-fields { padding-bottom: 1200px }' });
++    await page.evaluate(() => document.querySelector('.mathmaster-mobile-interaction-root').scrollIntoView({ block: 'start' }));
++    await page.waitForTimeout(400);
++    const long = await places();
++    check(where, long.frame.bottom <= long.screen && long.frame.top >= 0, 'a question taller than the screen keeps "Save answer" on it', said(long));
++    await tall.evaluate((style) => style.remove());
++    // Every question answered (so no window asks about blanks), and a short screen, so the result is taller than it.
++    const db = await harnessDb(page);
++    const { items } = recoveryRecord(db).plan;
++    for (const item of items) {
++      await itemButton(runner, item.itemId).click();
++      await answerQuestion(page, runner, recoveryFieldAnswers(assignmentFrom(db), item));
++      await waitForState(runner, item.itemId, 'saved');
++    }
++    await page.setViewportSize({ width: 390, height: 300 });
++    await runner.getByRole('button', { name: /^Submit Exit ticket Recovery/ }).click();
++    const complete = page.locator('[data-recovery-runner="complete"]');
++    await complete.waitFor({ timeout: 30000 });
++    await page.waitForTimeout(500);
++    const title = await complete.getByRole('heading', { level: 1 }).evaluate((heading) => Math.round(heading.getBoundingClientRect().top));
++    check(where, title > 30 && title < 120, 'turned in from a scrolled page, the result is seen from its title', `${title}px`);
++    await closeDevice(device);
++  },
+ };
+ 
+ const started = Date.now();
+ for (const viewport of VIEWPORTS) {
+   for (const [name, run] of Object.entries(journeys)) {
+-    if (!wanted(name)) continue;
++    if (!wanted(name) || (name === 'phoneFits' && viewport !== VIEWPORTS[0])) continue;
+     const where = `${name} ${viewport.width}x${viewport.height}`;
+     const t0 = Date.now();
+     try {
+diff --git a/tests/platform/recoveryPhoneFit.test.mjs b/tests/platform/recoveryPhoneFit.test.mjs
+new file mode 100644
+index 000000000..aac2425e4
+--- /dev/null
++++ b/tests/platform/recoveryPhoneFit.test.mjs
+@@ -0,0 +1,47 @@
++// A RECOVERY ON A PHONE HELD UPRIGHT, AND WHAT ITS RESULT PAGE SAYS AFTER.
++//
++// "Save answer" and Submit stood under an empty gap, below the screen or
++// behind the new student view's menu. On the real screen:
++// recoveryDraftCrossDeviceJourneys.mjs, "phoneFits".
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { executableSource, region } from './helpers/sourceContract.mjs';
++import { RECOVERY_STATE } from '../../functions/shared/sectionRecoveryEligibility.mjs';
++
++const read = (path) => readFileSync(new URL(`../../src/components/student/${path}`, import.meta.url), 'utf8');
++
++test('the question\'s frame is as tall as its question, never taller than the pinned bars leave, and only in a Recovery', () => {
++  const whole = read('MathToolMobileLayout.css');
++  const css = whole.slice(whole.indexOf('* A Recovery question on a phone held upright.') - 4).replace(/\/\*[\s\S]*?\*\//g, '');
++  const rules = [...css.matchAll(/^ {2}(\S.*) \{$/gm)].map((match) => match[1]);
++  assert.equal(rules.length, 2);
++  rules.forEach((rule) => {
++    assert.match(rule, /^\[data-recovery-runner\] \.mathmaster-question-container\.mathmaster-mobile-interaction-root\.mode-portrait/);
++    assert.match(rule, /:not\(\.numeric-keypad-open\):not\(\.solver-workspace-active\)/, 'the docked keys and Work View measure the whole screen');
++  });
++  assert.match(css, /height: auto;/);
++  assert.match(css, /max-height: calc\(var\(--mm-visual-viewport-height, 100dvh\) - var\(--mm-student-identity-stack-offset, 0px\) - var\(--sv-bar-height, 0px\) - 32px\)/);
++  assert.match(css, /\.math-tool-workspace \{\s*flex-basis: auto;/, 'the answer keeps its height: without this the frame closes over it');
++  assert.doesNotMatch(read('SectionRecoveryRunner.jsx'), /\.css'/, 'a file of its own would be listed in the first load');
++});
++
++test('"You have one here." is said of a Recovery still to be taken, never of a finished, held or closed one', () => {
++  const page = executableSource(read('next/StudentNextAssignment.jsx'));
++  const listed = page.match(/const openRecovery = \(recoveryPanel\?\.props\?\.summary \|\| \[\]\)\.some\(\(row\) => \[([^\]]+)\]\.includes\(row\.state\)\)/)[1].match(/\w+/g);
++  assert.deepEqual(listed.sort(), [RECOVERY_STATE.LOCKED, RECOVERY_STATE.UNLOCKED, RECOVERY_STATE.IN_PROGRESS].sort());
++  assert.match(page, /sub=\{openRecovery \|\| latePassFor \? 'You have one here\.' : null\}/);
++  const app = readFileSync(new URL('../../src/App.jsx', import.meta.url), 'utf8');
++  assert.match(region(app, 'recoveryPanel={', '/>'), /<SectionRecoveryPanel\s+summary=\{studentRecoverySummary\}/, 'the page reads the panel\'s own list');
++});
++
++test('the Recovery\'s title and the line under it start at the same edge', () => {
++  assert.match(region(executableSource(read('SectionRecoveryRunner.jsx')), 'function RecoveryHeader', '</header>'), /<header style=\{\{[^}]*textAlign: 'left' \}\}>/);
++});
++
++test('turned in, the result is seen from its top; Practice stays where it is when it unlocks', () => {
++  const runner = region(executableSource(read('SectionRecoveryRunner.jsx')), 'export default function SectionRecoveryRunner', 'if (!assignment?.id');
++  assert.match(runner, /const state = mode === 'assessment' \? entry\?\.state : null;/);
++  assert.match(runner, /const wasOpen = shownState\.current === 'inProgress';[\s\S]*if \(wasOpen\) window\.scrollTo\(\{ top: 0, left: 0, behavior: 'auto' \}\);/);
++  assert.equal(RECOVERY_STATE.IN_PROGRESS, 'inProgress');
++});

@@ -2,6 +2,17 @@
 
 Newest first. Branch `claude/lane-recovery-turn-in-build`. Each entry names its own base.
 
+## 2026-12-25, 21:44 UTC: a Recovery fits a phone, second form
+
+`on-1014-28507a816/OWNER-GATED-recovery-fits-a-phone-SECOND-AFTER-O80-AND-TEST-ONLY.patch`, sha256 `1016e0c6dc613565234e5ec2dcf5165db10491fcdcd7bf180bd8fe017586ddb4`, tree `343163553ad0`, same base and order as below. **The first form, `356378979c50`, is void** (`void/`).
+
+- **First load: nothing added now.** The first form added 9 bytes to both Home pages: a style file of its own is listed there by name. The rules are now in `MathToolMobileLayout.css`, which every question loads. No first-load file's content changes.
+- **A question taller than the screen** put "Save answer" 29 pixels under the new view's menu. The frame is now that much shorter. Seen with a number box stretched to 1,200 pixels, not with a real graph.
+- **After Submit** the result is seen from its title (handed to this cut by the worksheet lane, whose frame fix does not reach it).
+- The first form also held a scratch script of mine by mistake (`zzWalkHold.mjs`); it is out.
+- "phoneFits" measures all of it, and goes red for each rule taken out.
+- **Being proved:** related tests and three browser jobs.
+
 ## 2026-12-25, 21:22 UTC: a Recovery fits a phone (built, being proved); the walk of Recovery in the new student view
 
 **The walk** (tree `2bd896380c79`, O80 on `92c7fee40ce2`; 1366 by 657 and 390 by 844; the script signs in with the new view on, goes Grades, See results, Continue, answers, leaves by Back, returns, submits): it works end to end. No wrong mark, no lost work. A held Recovery with a replacement question takes an answer never saved by hand: 38 of 38. So nothing of O80 is untried on a screen now. `polish-screens` on that tree: passed.
