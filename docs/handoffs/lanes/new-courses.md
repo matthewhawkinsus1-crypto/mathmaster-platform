@@ -39,7 +39,7 @@ Branch: `claude/lane-new-courses-geometry-precalc-calculus`, base main `d542afea
 
 **25 December: the six grading patches are on main (#1004).**
 
-**CLAIM, 25 December: rows 665 and 609 cut again on main `bbd2fce5a9fd`.** Rows 663/664 are on main; these two are not. Files: `src/TexasStandardsDashboard.jsx`, `src/platform/mastery/serverMasteryRecord.js`, the CI step for row 665's browser check, their tests and ledger rows. Checked first: no open pull request holds either row, and neither lane has a cut on this main. **Built:** `slice-patches/MASTERY-PAGE-ON-MAIN`; all 55 checks of `polish-screens` pass; with audit eleven.
+**CLAIM, 25 December: rows 665 and 609 cut again on main `bbd2fce5a9fd`.** Rows 663/664 are on main; these two are not. Files: `src/TexasStandardsDashboard.jsx`, `src/platform/mastery/serverMasteryRecord.js`, the CI step for row 665's browser check, their tests and ledger rows. Checked first: no open pull request holds either row, and neither lane has a cut on this main. **Built:** `slice-patches/MASTERY-PAGE-ON-MAIN`; all 55 checks of `polish-screens` pass; audit eleven: TAKE; ready message sent to the lead on 25 December.
 
 **CLAIM, kept from 24 December: an unfinished answer uses no try.** It starts when the four empty-answer patches are on main.
 
