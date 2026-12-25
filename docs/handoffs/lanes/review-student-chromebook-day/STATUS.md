@@ -1,7 +1,21 @@
 # Status: the Chromebook-day review lane
 
-As of 2026-12-25 18:27 UTC. Findings: `../review-student-chromebook-day.md` (29). Patches are files under `slice-patches/`,
+As of 2026-12-25 20:06 UTC. Findings: `../review-student-chromebook-day.md` (29). Patches are files under `slice-patches/`,
 applied nowhere. Audit three: own numbers `8e74bf19423f` **TAKE**; the late-answer slices **CONFIRMED** as cut on `480698680928` (`on-0d0883f2/` differs by ledger rows and one note paragraph).
+
+## On the second joined set, 25 December 2026
+
+The base is `92c7fee40ce2` (branch `claude/pr-second-set-25-december`, tree `4332f4695177`). It already holds `PATH-KEEPS-TYPED-ANSWER` (O40) and `WARMUP-CLOSED-WORDS` (Q217). The other four are cut on it in `slice-patches/on-92c7fee4/`. Ledger 0 for each.
+
+| Patch | sha256 | Tree | Where it stands |
+|---|---|---|---|
+| `TEST-TIME-WARNING-WORDS` | `64c64d0125f1` | `3990990668e4` | Row 24 of set F; the owner's yes to merge, Q555 |
+| `RETRY-A-FAILED-TEST-SAVE` (WORKFLOW) | `3602d60439c0` | `85f429f3fd7c` | Row 24 of set F, Q555. New: its step in CI's `pass3-secure-screens`. The step is running on this base |
+| `HELD-OWN-NUMBERS-KEEP-THE-ANSWER` | `e417af21a5ac` | `c4121534e570` | Released. Its remaining student commands are queued on this base |
+| `BELL-OFFLINE-ANSWER-WORDS` | `66811fd51aaf` | `38377eee3b6b` | Held: one matter with the owner |
+
+- **Row 24 together:** tree `5e1287bd4a7d`. With own numbers: `7a9bda76b45b`. Ledger 0 for both.
+- **On `3ddc815015ae`, own numbers, Test time and the retry together** (tree `82996ccf6e5f`): 65 of 65 CI browser commands passed (polish-screens 58, pass3-secure-screens 4, three others), then 4 of 4 more (restored-draft-focus 2, step-algebra-operand 2). Audit three confirmed all three there.
 
 ## On the head of pull request #1013, 25 December 2026
 
