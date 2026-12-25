@@ -1,9 +1,6 @@
 # Lane: blank submit
 
-**Two of these patches change what a student sees with every switch as shipped, so each needs the
-owner's own yes before it merges: Submit is closed until something is entered
-(BLANK-SUBMIT-SPENDS-NO-TRY), and five tools say different words after a miss
-(TOOL-FEEDBACK-SAYS-WHAT-IS-TRUE). Neither has one yet.**
+**The owner said yes to the two empty-answer patches a student sees (Q522).** They are in the second pull request below.
 
 **LATE-ANSWER-MOVES and HOME-SAYS-LATE-ANSWERS-WAIT are pull request #991.** The owner said yes to its merge (Q479, Q484).
 
