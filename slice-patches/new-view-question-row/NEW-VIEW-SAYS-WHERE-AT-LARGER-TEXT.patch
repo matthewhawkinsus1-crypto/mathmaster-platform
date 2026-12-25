@@ -1,0 +1,115 @@
+diff --git a/docs/plans/switch-ledger/notes/new-view-question-row.md b/docs/plans/switch-ledger/notes/new-view-question-row.md
+index 33532d9f7498ffb5328530de74389303314e6261..589515d128c6fa610d4808872f8c6b8da9f7429e 100644
+--- a/docs/plans/switch-ledger/notes/new-view-question-row.md
++++ b/docs/plans/switch-ledger/notes/new-view-question-row.md
+@@ -9,3 +9,5 @@ Box **b**: a stylesheet loaded only by the new student view, whose switch (`NEW_
+ **No new words.** A phone and a wide laptop look as they did.
+ 
+ Held by `tests/browser/newStudentViewBarText.mjs`, which CI runs, and `tests/platform/newStudentViewFrameStyles.test.mjs`. Both fail without the change.
++
++**With the browser's own text at 150% or 200%** (lane: worksheets, on top of the change above): the new view counts its layout in ems, so a tablet, or a phone on its side, has the phone layout there, and App.css's row for a phone (768px and less, held upright) does not reach it. "Classwork, Question 3 of 4" was still under Previous, and at 200% "Show progress" ran off the screen. That row is now the tablet's. A phone held upright keeps its own row: the new rules are weaker than App.css's for it, and `newStudentViewFrameStyles.test.mjs` holds that. The browser check measures both text sizes, and fails without the change.
+diff --git a/docs/plans/switch-ledger/src/components/student/next/studentNext.css.json b/docs/plans/switch-ledger/src/components/student/next/studentNext.css.json
+index 50473153b3af02089be6dda7383642cfe82904a2..0fbaaf54e65f8d75f70630dffd61185d20e38d34 100644
+--- a/docs/plans/switch-ledger/src/components/student/next/studentNext.css.json
++++ b/docs/plans/switch-ledger/src/components/student/next/studentNext.css.json
+@@ -1,3 +1,4 @@
+ [
+-{"key":"16f139ea479fb54b","at":"+39,17","box":"b","what":"only the new student view loads this sheet, and its switch is off: where a student is on a question is not under Previous (notes/new-view-question-row.md)"}
++{"key":"16f139ea479fb54b","at":"+39,17","box":"b","what":"only the new student view loads this sheet, and its switch is off: where a student is on a question is not under Previous (notes/new-view-question-row.md)"},
++{"key":"244bdd131d6d8c1f","at":"+56,14","box":"b","what":"only the new student view loads this sheet, and its switch is off: with larger browser text the row between a phone and a tablet is the tablet's (notes/new-view-question-row.md)"}
+ ]
+diff --git a/src/components/student/next/studentNext.css b/src/components/student/next/studentNext.css
+index 09a364019766890b9c8786832a3ab6382dd0e7c1..b79d0ca15ddb2f83d8d59681b8c27234a90e41c4 100644
+--- a/src/components/student/next/studentNext.css
++++ b/src/components/student/next/studentNext.css
+@@ -53,6 +53,20 @@ html[data-student-view='new'][data-student-layout='tablet'] .mathmaster-collapse
+   position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+ }
+ 
++/* The browser's own larger text gives a tablet held upright, or a phone on its side, the phone layout (it is counted in
++   ems). App.css's row for a phone is for 768px and less, held upright: between the two, the tablet's row. Each :where()
++   counts for nothing, so these are stronger than App.css's plain row and weaker than its phone's: a phone keeps its own. */
++html[data-student-view='new']:where([data-student-layout='phone']) :where(.mathmaster-assignment-unified-nav).is-collapsed .mathmaster-assignment-unified-top { flex-wrap: wrap; }
++html[data-student-view='new']:where([data-student-layout='phone']) :where(.mathmaster-assignment-unified-nav).is-collapsed .mathmaster-collapsed-current-location {
++  position: relative; flex: 99 1 min-content; min-width: min-content; flex-direction: column; align-items: flex-start; gap: 0; text-align: left;
++}
++html[data-student-view='new']:where([data-student-layout='phone']) :where(.mathmaster-assignment-unified-nav).is-collapsed .mathmaster-focus-inline-controls { flex: 1 1 270px; width: auto; min-width: min-content; max-width: 420px; }
++html[data-student-view='new']:where([data-student-layout='phone']) :where(.mathmaster-assignment-unified-nav).is-collapsed .mathmaster-focus-inline-controls button { white-space: nowrap; }
++html[data-student-view='new']:where([data-student-layout='phone']) :where(.mathmaster-assignment-unified-nav).is-collapsed .mathmaster-location-short { display: inline; white-space: nowrap; }
++html[data-student-view='new']:where([data-student-layout='phone']) :where(.mathmaster-assignment-unified-nav).is-collapsed .mathmaster-location-long {
++  position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
++}
++
+ /* The one empty place above the top bar, for a pass that stays on screen on every page (the design check, section 4). */
+ .sv-pinned { grid-column: 2; grid-row: 1; min-width: 0; }
+ .sv-pinned:empty { display: none; }
+diff --git a/tests/browser/newStudentViewBarText.mjs b/tests/browser/newStudentViewBarText.mjs
+index ecd710b61e973651c7bc6f6a8f1feae578db0dd1..fb8852f1dcd2a4fabe98cba4f16e91504343dca0 100644
+--- a/tests/browser/newStudentViewBarText.mjs
++++ b/tests/browser/newStudentViewBarText.mjs
+@@ -162,15 +162,25 @@ const readWhere = () => {
+   const last = beside.at(-1).getBoundingClientRect();
+   return { words, heard, spills: last.right > window.innerWidth + 0.5, sideways: document.documentElement.scrollWidth > window.innerWidth };
+ };
+-for (const [who, studentId] of [['default', '910001'], ['large-text', '910005']]) for (const [width, height] of [[769, 1024], [820, 1180], [912, 1368], [1023, 768], [1024, 768], [1180, 820], [1366, 768]]) {
++// At the browser's own larger text a tablet, and a phone on its side, has the new view's phone layout and not
++// App.css's row for a phone (768px and less, held upright): the row between the two.
++const WHERE_SIZES = [
++  ...[[769, 1024], [820, 1180], [912, 1368], [1023, 768], [1024, 768], [1180, 820], [1366, 768]].map((size) => [1, ...size]),
++  [1.5, 820, 1180], [1.5, 844, 390], [2, 769, 1024], [2, 1023, 768], [2, 1180, 820],
++];
++for (const [who, studentId] of [['default', '910001'], ['large-text', '910005']]) for (const [scale, width, height] of WHERE_SIZES) {
+   const context = await newSchoolContext(browser, { viewport: { width, height }, colorScheme: 'light', reducedMotion: 'reduce', deviceScaleFactor: SHOTS ? 2 : 1 });
+   await context.route('**/*', (route) => (/^(https?|wss?):\/\/(localhost|127\.0\.0\.1)[:/]|^(data|blob):/.test(route.request().url()) ? route.continue() : route.abort()));
+   const page = await context.newPage();
++  if (scale !== 1) {
++    const cdp = await context.newCDPSession(page);
++    await cdp.send('Page.setFontSizes', { fontSizes: { standard: 16 * scale, fixed: Math.round(13 * scale) } });
++  }
+   const query = `as=student&studentId=${studentId}&studentView=new&questions=room`;
+   await page.goto(`${ORIGIN}/?reset=1&${query}`, { waitUntil: 'load', timeout: 180000 });
+   await page.waitForSelector('[data-student-frame-places] .sv-place', { timeout: 90000 });
+   for (const [section, number, named] of [['warmup', 1, 'Warm-Up'], ['classwork', 3, 'Classwork'], ['classwork', 3, 'Exit ticket (DOL)']]) {
+-    const name = `${who} ${width}x${height}, ${named} ${number}`;
++    const name = `${who} at ${scale * 100}%, ${width}x${height}, ${named} ${number}`;
+     await page.goto(`${ORIGIN}/assignments/a-today/${section}/${number}?${query}`, { waitUntil: 'load' });
+     await page.waitForSelector('.mathmaster-collapsed-current-location', { timeout: 60000 }).catch(() => {});
+     await page.evaluate(() => document.fonts.ready);
+@@ -189,7 +199,7 @@ for (const [who, studentId] of [['default', '910001'], ['large-text', '910005']]
+       if (!where.heard.startsWith(`${named} Question ${number} of `)) problems.push(`a screen reader hears "${where.heard}"`);
+       if (where.spills || where.sideways) problems.push('the row is wider than the screen');
+     }
+-    if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `where-${who}-${width}-${named.replace(/\W+/g, '-')}.png`), clip: { x: 0, y: 0, width, height: 260 } });
++    if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `where-${who}-${scale * 100}-${width}-${named.replace(/\W+/g, '-')}.png`), clip: { x: 0, y: 0, width, height: 260 } });
+     console.log(`${problems.length ? '✗' : '✓'} where a student is, ${name}${problems.length ? `: ${problems.join('; ')}` : ''}`);
+     if (problems.length) failures.push(`${name}: ${problems.join('; ')}`);
+   }
+diff --git a/tests/platform/newStudentViewFrameStyles.test.mjs b/tests/platform/newStudentViewFrameStyles.test.mjs
+index 813221822c900ccd6891e92f8c44384cad8eb8d4..051c7578a6524d3fd2ee4a01c75663fd1126dfdf 100644
+--- a/tests/platform/newStudentViewFrameStyles.test.mjs
++++ b/tests/platform/newStudentViewFrameStyles.test.mjs
+@@ -116,3 +116,24 @@ test('the row that says where a student is keeps its words whole: they do not sh
+   assert.ok(long['clip-path'], 'out of sight');
+   for (const name of ['display', 'visibility']) assert.equal(long[name], undefined, `not taken from a screen reader: ${name}`);
+ });
++
++test('with larger browser text the row between a phone and a tablet is the tablet\'s, and a phone keeps its own', () => {
++  // Measured in a browser: newStudentViewBarText.mjs. An id counts 100, a class or an attribute 10, a name 1; :where() nothing.
++  const strength = (selector) => {
++    const bare = selector.replace(/:where\([^)]*\)/g, '');
++    return 10 * (bare.match(/\.[\w-]+|\[[^\]]*\]/g) ?? []).length + (bare.replace(/\[[^\]]*\]/g, '').match(/(?:^|\s)[a-z]+/g) ?? []).length;
++  };
++  const app = parseCss(readFileSync(new URL('../../src/App.css', import.meta.url), 'utf8'));
++  const row = (selector) => /\.mathmaster-assignment-unified-nav\.is-collapsed /.test(selector);
++  const strengths = (part, phone) => app.filter((rule) => rule.atRules.some((atRule) => /max-width: 768px\) and \(orientation: portrait/.test(atRule)) === phone && (phone || !rule.atRules.length))
++    .flatMap((rule) => rule.selectors).filter((selector) => row(selector) && selector.endsWith(part)).map(strength);
++  const between = "html[data-student-view='new']:where([data-student-layout='phone']) :where(.mathmaster-assignment-unified-nav).is-collapsed ";
++  for (const part of ['.mathmaster-assignment-unified-top', '.mathmaster-collapsed-current-location', '.mathmaster-focus-inline-controls', '.mathmaster-focus-inline-controls button']) {
++    assert.ok(selectors.includes(between + part), part);
++    const [plain, phone] = [strengths(part, false), strengths(part, true)];
++    assert.ok(plain.length && phone.length, part);
++    assert.ok(strength(between + part) > Math.max(...plain), `${part}: over the plain row`);
++    assert.ok(strength(between + part) < Math.min(...phone), `${part}: under a phone's own`);
++  }
++  assert.ok(!selectors.some((selector) => selector.startsWith("html[data-student-view='new'][data-student-layout='phone'] .mathmaster-")), 'nothing stronger than a phone\'s own row');
++});
