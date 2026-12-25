@@ -6,6 +6,7 @@ import { braceScriptGroups, latexEllipsis, latexFunctionNames, resolveMathDispla
 import { stackDivisions } from '../../../functions/shared/stackDivisions.mjs';
 import { PRINT_OUTPUT_MODES, worksheetFileName } from './assignmentWorksheetPdfModel.js';
 import { graphsAcross, renderWorksheetVisual } from './assignmentWorksheetVisuals.js';
+import { breakLongWords, formulaPieces, pictureCodeAsWords, wordPieces } from './worksheetLongContent.js';
 import { answerLinePieces, worksInDecimals } from './answerLineWords.js';
 import { flowQuestionsOntoPages, fontsArrived } from './worksheetPageFlow.js';
 
@@ -25,8 +26,47 @@ const el = (tag, styles = {}, text = null) => {
   return node;
 };
 
+const LONG_TEXT = 900;
+
+// A formula wider than its line goes on to the next at its own signs, and any
+// piece still too wide is drawn smaller. Called once the card is on its page.
+const fitFormulas = (content) => {
+  content.querySelectorAll('[data-formula]').forEach((span) => {
+    const formula = latexFunctionNames(braceScriptGroups(span.dataset.formula, 'latex'));
+    delete span.dataset.formula;
+    const room = span.parentElement.clientWidth;
+    const width = (node) => node.getBoundingClientRect().width;
+    const shrink = (node) => {
+      if (width(node) > room) node.style.fontSize = `${Math.floor((parseFloat(getComputedStyle(node).fontSize) * 100 * (room - 6)) / width(node)) / 100}px`;
+    };
+    if (!room || width(span) <= room) return;
+    const pieces = formulaPieces(formula);
+    if (pieces.length > 1) {
+      const line = el('span');
+      pieces.forEach((piece) => {
+        const part = el('span', { display: 'inline-block', margin: '0 2px', fontSize: span.style.fontSize, verticalAlign: 'middle' });
+        part.innerHTML = convertLatexToMarkup(piece);
+        line.appendChild(part);
+      });
+      span.replaceWith(line);
+      [...line.children].forEach(shrink);
+    } else shrink(span);
+  });
+};
+
+// Where what is on the page ends, its formulas set to its width and its tall answer lines given their air first.
+const footOf = (content) => {
+  fitFormulas(content);
+  airTallLines(content);
+  return content.getBoundingClientRect().bottom;
+};
+
 const appendRichText = (parent, value, { size = 15, weight = 400 } = {}) => {
   const line = el('div', { fontSize: `${size}px`, fontWeight: String(weight), lineHeight: '1.45', whiteSpace: 'pre-wrap' });
+  const text = pictureCodeAsWords(value);
+  // Words that may take a page: in pieces, so that they can part between two.
+  const long = text.length > LONG_TEXT;
+  if (long) line.dataset.flowLead = '0';
   const appendMath = (latex) => {
     const span = el('span', {
       display: 'inline-block',
@@ -36,9 +76,10 @@ const appendRichText = (parent, value, { size = 15, weight = 400 } = {}) => {
     });
     // "x^(\frac{1}{3})" is a power: in LaTeX its bracket is braces (MathDisplay does the same).
     span.innerHTML = convertLatexToMarkup(latexFunctionNames(braceScriptGroups(latex, 'latex')));
+    span.dataset.formula = latex;
     line.appendChild(span);
   };
-  splitMathSegments(String(value ?? '')).forEach((segment) => {
+  splitMathSegments(text).forEach((segment) => {
     if (!isMathSegment(segment)) {
       // A raw mathematical fraction can appear in plain prose the author
       // never wrapped in $…$ ("Simplify 2/3."). Stack it here too — this is
@@ -47,7 +88,8 @@ const appendRichText = (parent, value, { size = 15, weight = 400 } = {}) => {
       splitProseFractionRuns(segment).forEach((run) => {
         // "x¹²/x²": its raised digits are one exponent each, or it prints as x^1^2.
         if (run.isFraction) appendMath(unicodeSuperscriptsToMathMarkup(run.text, 'latex'));
-        else line.appendChild(document.createTextNode(run.text));
+        else if (long) wordPieces(run.text).forEach((piece) => line.appendChild(el('span', {}, breakLongWords(piece))));
+        else line.appendChild(document.createTextNode(breakLongWords(run.text)));
       });
       return;
     }
@@ -61,6 +103,7 @@ const appendRichText = (parent, value, { size = 15, weight = 400 } = {}) => {
     // A sign typed as a key types it: ">=" for ≥.
     const formula = math.value.replace(/<=/g, '\\le ').replace(/>=/g, '\\ge ');
     span.innerHTML = convertLatexToMarkup(latexFunctionNames(braceScriptGroups(formula, 'latex')));
+    span.dataset.formula = formula;
     line.appendChild(span);
   });
   parent.appendChild(line);
@@ -96,15 +139,10 @@ const airTallLines = (content) => {
   rows.forEach(({ row }, index) => { if (tall[index]) row.style.padding = '2px 0'; });
 };
 
-// Where what is on the page ends, its tall answer lines given their air first.
-const footOf = (content) => {
-  airTallLines(content);
-  return content.getBoundingClientRect().bottom;
-};
-
 const choiceList = (list, several = false) => {
   const short = list.every((choice) => String(choice.text).length <= 34);
   const choices = el('div', { display: 'grid', gap: '7px 16px', marginTop: '9px', gridTemplateColumns: short && list.length > 1 ? 'repeat(2, minmax(0, 1fr))' : 'minmax(0, 1fr)' });
+  choices.dataset.flowLead = '0';
   list.forEach((choice) => {
     const row = el('div', { display: 'flex', gap: '8px', alignItems: 'flex-start', fontSize: '14px' });
     row.appendChild(el('div', {
@@ -206,6 +244,8 @@ const partNode = (part) => {
   const node = el('div', { marginTop: '11px', display: 'flex', gap: '8px', alignItems: 'baseline', ...(part.indent ? { paddingLeft: '22px' } : {}) });
   if (part.mark) node.appendChild(el('div', { flex: '0 0 20px', fontSize: '14px', fontWeight: '800', lineHeight: '1.45', color: '#174ea6' }, part.mark));
   const body = el('div', { flex: '1 1 auto', minWidth: '0' });
+  // Taller than a page, it parts between its choices, its letter and words on both.
+  if (part.choices?.length) { node.dataset.flowLead = part.mark ? '1' : '0'; body.dataset.flowLead = part.graph ? '2' : '1'; }
   const ask = el('div', { display: 'flex', flexWrap: 'wrap', alignItems: 'flex-end', gap: '4px 10px' });
   if (part.graph) body.appendChild(renderWorksheetVisual({ kind: 'graph', graph: part.graph }));
   if (part.label) {
@@ -338,9 +378,7 @@ const questionNode = (question, outputMode = PRINT_OUTPUT_MODES.STUDENT) => {
 
   if (question.directions) appendRichText(card, question.directions, { size: 12, weight: 650 });
   if (question.scenario) {
-    const scenario = el('div', { margin: '7px 0 9px', padding: '9px 11px', background: '#f8f9fa', borderLeft: '4px solid #9aa0a6', borderRadius: '0 6px 6px 0' });
-    appendRichText(scenario, question.scenario, { size: 13, weight: 400 });
-    card.appendChild(scenario);
+    Object.assign(appendRichText(card, question.scenario, { size: 13, weight: 400 }).style, { margin: '7px 0 9px', padding: '9px 11px', background: '#f8f9fa', borderLeft: '4px solid #9aa0a6', borderRadius: '0 6px 6px 0' });
   }
   appendRichText(card, question.prompt || 'Complete this question.', { size: 16, weight: 650 });
 

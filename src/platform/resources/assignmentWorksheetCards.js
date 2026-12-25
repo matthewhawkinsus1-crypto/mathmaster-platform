@@ -126,7 +126,8 @@ const inOrder = (list, ids = []) => ids.map((id) => list.find((entry) => entry.i
 
 const responseFormats = (question) => {
   const model = readResponseFormatsQuestion(question, { allowKeyless: true });
-  if (model.errors.length) return [];
+  // As the screen says it (ResponseFormats.jsx).
+  if (model.errors.length) return [{ label: words('This question could not be read. Tell your teacher.'), told: true }];
   const order = responseFormatsDisplayOrder(model, String(question.questionInstanceId || question.questionId || question.id || question.prompt || ''));
   if (model.mode === 'multiselect') return [{ label: words(`Select ${countWord(model.selectCount)} answers.`), choices: lettered(inOrder(model.options, order.options).map(({ label }) => label), words), several: true }];
   if (model.mode === 'matchTable') return [{ grid: { header: words(model.rowHeader), columns: model.columns.map(({ label }) => words(label)), rows: model.rows.map(({ label }) => words(label)) } }];

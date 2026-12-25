@@ -112,6 +112,24 @@ test('a question that fits a page is never cut, and a heading says when it is co
   ]);
 });
 
+test('a piece of a piece is cut when one of them is still too tall, its headings on every page', async () => {
+  const rows = (count) => new Piece('rows', 0, { lead: 0, children: Array.from({ length: count }, (_, row) => new Piece(`row ${row}`, 20)) });
+  const table = () => block('frame', 0, { lead: 0, children: [new Piece('table', 0, { lead: 1, children: [new Piece('headings', 10), rows(20)] })] });
+  const pages = await layOut([{ label: 'Practice', questions: [{ number: 1, blocks: () => [block('words', 20), table(), block('room', 30)] }] }], 200);
+  pages.forEach((page) => assert.ok(page.height <= 200));
+  const out = printed(pages);
+  assert.deepEqual(out.filter((name) => name !== 'headings'), ['words', ...Array.from({ length: 20 }, (_, row) => `row ${row}`), 'room']);
+  pages.forEach((page) => assert.equal(page.leaves().filter((name) => name === 'headings').length, page.leaves().some((name) => name.startsWith('row')) ? 1 : 0));
+  // The words are not alone on their page: the table starts under them.
+  assert.ok(pages[0].leaves().includes('row 0'), pages[0].leaves().join());
+});
+
+test('a piece that no cut makes short enough is put back whole, and a notice says so', async () => {
+  const deep = () => block('frame', 0, { lead: 0, children: [new Piece('table', 0, { lead: 1, children: [new Piece('headings', 10), new Piece('one tall row', 900), new Piece('a short row', 10)] })] });
+  const pages = await layOut([{ label: 'Practice', questions: [{ number: 1, blocks: () => [block('words', 20), deep()] }, { number: 2, blocks: () => [block('next', 20)] }] }], 200);
+  assert.deepEqual(printed(pages), ['words', 'notice 1', 'next']);
+});
+
 test('a question that cannot be drawn or fitted leaves a notice, and the rest of the sheet prints', async () => {
   const good = (number) => ({ number, blocks: () => [block(`q${number}`, 40)] });
   const pages = await layOut([{ label: 'Practice', questions: [

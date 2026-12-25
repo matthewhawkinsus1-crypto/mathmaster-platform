@@ -17,41 +17,48 @@
 const leadOf = (block) => (block.dataset?.flowLead === undefined ? null : Number(block.dataset.flowLead));
 
 /**
+ * Cut `block` where it says it may be: what does not fit goes, in order, into
+ * a second block put in `rest` before `next`. Where only one piece is left and
+ * is still too tall (a table's row group, one part's choices), it is cut in
+ * its turn. False, with nothing moved, when no cut is enough.
+ */
+const cutBlock = async (block, rest, next, overflows) => {
+  const lead = leadOf(block);
+  if (lead === null || block.children.length <= lead) return false;
+  const more = block.cloneNode(false);
+  for (let index = 0; index < lead; index += 1) more.appendChild(block.children[index].cloneNode(true));
+  rest.insertBefore(more, next);
+  while (block.children.length > lead + 1) {
+    more.insertBefore(block.lastElementChild, more.children[lead] ?? null);
+    if (!(await overflows())) return true;
+  }
+  if (await cutBlock(block.lastElementChild, more, more.children[lead] ?? null, overflows)) return true;
+  while (more.children.length > lead) block.appendChild(more.children[lead]);
+  more.remove();
+  return false;
+};
+
+/**
  * Move what does not fit off the end of `card` into `rest`, in order. False
  * when even the first piece of the first block is too tall, with nothing lost.
  */
 const carryOver = async (card, rest, overflows) => {
   const after = rest.children.length;
   const putBack = () => { while (rest.children.length > after) card.appendChild(rest.children[after]); };
-  // The last block, cut where it says it may be. False, with nothing moved, when even one piece of it is too tall.
-  const cutLast = async () => {
-    const block = card.lastElementChild;
-    const lead = leadOf(block);
-    if (lead === null) return false;
-    const more = block.cloneNode(false);
-    for (let index = 0; index < lead; index += 1) more.appendChild(block.children[index].cloneNode(true));
-    rest.insertBefore(more, rest.children[after] ?? null);
-    while (block.children.length > lead + 1) {
-      more.insertBefore(block.lastElementChild, more.children[lead] ?? null);
-      if (!(await overflows())) return true;
-    }
-    while (more.children.length > lead) block.appendChild(more.children[lead]);
-    more.remove();
-    return false;
-  };
   // The first child is the question's own number and title.
   while (card.children.length > 2) {
     const moved = card.lastElementChild;
     rest.insertBefore(moved, rest.children[after] ?? null);
     if (await overflows()) continue;
-    // A graph with the parts asked about it (`data-flow-start`) starts under the question's words if a piece of it fits.
-    if (moved.dataset?.flowStart) {
+    // Not the question's words alone on a page: a table or a list under them, or its graph with the parts asked about it
+    // (`data-flow-start`), starts here if a piece of it fits.
+    if ((card.children.length === 2 || moved.dataset?.flowStart) && leadOf(moved) !== null) {
       card.appendChild(moved);
-      if (!(await cutLast())) rest.insertBefore(moved, rest.children[after] ?? null);
+      if (!(await cutBlock(moved, rest, rest.children[after] ?? null, overflows))) rest.insertBefore(moved, rest.children[after] ?? null);
     }
     return true;
   }
-  if (await cutLast()) return true;
+  if (await cutBlock(card.lastElementChild, rest, rest.children[after] ?? null, overflows)) return true;
   putBack();
   return false;
 };

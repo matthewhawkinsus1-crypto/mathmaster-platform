@@ -394,7 +394,7 @@ export const printableVisualsFromResolvedQuestion = (question = {}, { includeAns
   if (isObject(question.figure)) visuals.push({ kind: 'figure', figure: question.figure });
 
   const table = safeTable(question.table);
-  if (table) visuals.push({ kind: 'table', table });
+  if (table) visuals.push({ kind: 'table', table, ...(clean(question.tableCaption) ? { caption: clean(question.tableCaption) } : {}) });
   // The named matrices a question shows (a Matrix Lab question, or any
   // question carrying `matrices`), drawn with their brackets and labels.
   const matrixItems = readDisplayMatrices(question);

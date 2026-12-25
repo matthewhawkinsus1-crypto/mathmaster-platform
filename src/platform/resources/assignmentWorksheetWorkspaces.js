@@ -15,6 +15,7 @@ import { resolveSystemsWorkspaceMode } from '../../../functions/shared/toolMath/
 import { evaluateParentFunction, evaluateTransformedFunction, resolveTransformationsQuestion, studentTransformationSpec } from '../../../functions/shared/toolMath/transformations/transformationsMath.mjs';
 import { graphWorkspaceModelFor } from '../../../functions/shared/toolMath/graphWorkspace/graphWorkspaceModel.mjs';
 import { readComposedQuestion } from '../../../functions/shared/toolMath/workflow/questionWorkflow.mjs';
+import { picturesNotPrinted } from './worksheetLongContent.js';
 import { systemAxisNames } from '../../tools/systemsWorkspace/systemAxisNames.js';
 
 const NUMBER_THE_AXES = 'Number the axes yourself.';
@@ -104,5 +105,6 @@ const PLACES = {
 /** The planes, lines and graphs a question's screen gives, as the sheet's visuals; `[]` for a kind the sheet already draws. */
 export const printedWorkspaces = (question = {}) => {
   const place = PLACES[question?.type || question?.toolId];
-  return typeof place === 'function' ? place(question) : [];
+  const pictures = picturesNotPrinted(question);
+  return [...(pictures.length ? [{ kind: 'picture', lines: pictures }] : []), ...(typeof place === 'function' ? place(question) : [])];
 };

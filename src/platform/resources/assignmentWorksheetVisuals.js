@@ -12,6 +12,7 @@ import { placeCurveLabels, sampleFunctionRuns } from '../graph/curveLabels.js';
 import { niceStep } from '../graph/graphScaleService.js';
 import { placePointLabels } from '../../tools/shared/planePointLabels.js';
 import { continuationFunctionEndpoints, readVerticalLines, restrictedFunctionEndpoints, verticalLineEndpoints } from '../graph/staticGraphEnds.js';
+import { cellWords, tableSetting } from './worksheetLongContent.js';
 import { SHADE_OPACITY, shadingPolygon, shadingRegions } from '../graph/halfPlaneShading.js';
 
 // A dashed line on paper (N38): the screen's 10 6, at the printed plot's scale.
@@ -356,37 +357,63 @@ const graphVisual = (visual = {}, { blank = false, compact = false } = {}) => {
   addSvg(svg, 'text', { x: axisY + 7, y: pad - 8, 'font-size': 10, 'font-weight': 700, fill: '#3c4043' }, visual.axisNames?.y ?? 'y');
   wrap.appendChild(svg);
   if (titles.x) wrap.appendChild(titleNode(`${titles.x} →`, 'right'));
+  if (graph.caption) wrap.appendChild(make('div', { fontSize: '12px', textAlign: 'center' }, String(graph.caption)));
   return wrap;
 };
+
+// The room inside a question's card (assignmentWorksheetPdf.js), its table's border taken off.
+const CARD_WIDTH = 680;
 
 const tableVisual = (visual = {}) => {
   const table = visual.table || {};
   const columns = Array.isArray(table.columns) ? table.columns : [];
   const rows = Array.isArray(table.rows) ? table.rows : [];
+  const cellOf = (row, column, index) => {
+    const value = Array.isArray(row) ? row[index] : row?.[column.key];
+    return value == null ? '' : String(value);
+  };
+  const cells = [columns.map((column) => String(column.label || column.key)), ...rows.map((row) => columns.map((column, index) => cellOf(row, column, index)))];
+  const { size, tables } = tableSetting(cells, CARD_WIDTH);
+  const drawn = tables.map((each) => tableOf(cells, each, size));
+  if (drawn.length === 1 && !visual.caption) return drawn[0];
+  // More columns than the page is wide: one table under another, the first column on each.
+  const all = make('div');
+  all.dataset.flowLead = visual.caption ? '1' : '0';
+  if (visual.caption) all.appendChild(make('div', { marginTop: '11px', textAlign: 'center', fontSize: '13px', fontWeight: '600' }, visual.caption));
+  drawn.forEach((each) => all.appendChild(each));
+  return all;
+};
+
+// A table too tall for its page parts between two rows, its headings on both pages.
+const tableOf = ([headings, ...rows], { columns, widths }, size) => {
   const wrap = make('div', { marginTop: '11px', overflow: 'hidden', border: '1px solid #c7cdd4', borderRadius: '7px' });
-  const node = make('table', { borderCollapse: 'collapse', width: '100%', tableLayout: 'fixed', fontSize: '12px' });
+  wrap.dataset.flowLead = '0';
+  const node = make('table', { borderCollapse: 'collapse', width: '100%', tableLayout: 'fixed', fontSize: '12px', ...(size < 12 ? { fontSize: `${size}px` } : {}) });
+  node.dataset.flowLead = '1';
+  const widthOf = (index) => (widths ? { width: `${widths[index]}%` } : {});
   const head = document.createElement('thead');
   const headRow = document.createElement('tr');
-  columns.forEach((column) => {
+  columns.forEach((column, index) => {
     const th = make('th', {
-      padding: '7px 6px', borderBottom: '1px solid #c7cdd4', borderRight: '1px solid #e2e6ea',
+      ...widthOf(index), padding: '7px 6px', borderBottom: '1px solid #c7cdd4', borderRight: '1px solid #e2e6ea',
       background: '#f3f6fa', textAlign: 'center', fontWeight: '800',
-    }, column.label || column.key);
+    }, cellWords(headings[column]));
     headRow.appendChild(th);
   });
   head.appendChild(headRow);
   node.appendChild(head);
 
   const body = document.createElement('tbody');
+  body.dataset.flowLead = '0';
   rows.forEach((row) => {
     const tr = document.createElement('tr');
-    columns.forEach((column, index) => {
-      const value = Array.isArray(row) ? row[index] : row?.[column.key];
+    columns.forEach((column) => {
+      const value = row[column];
       const td = make('td', {
         minHeight: '32px', height: '32px', padding: '6px', textAlign: 'center',
         borderBottom: '1px solid #e2e6ea', borderRight: '1px solid #e2e6ea',
-        fontWeight: value === '' || value == null ? '400' : '600',
-      }, value === '' || value == null ? '' : String(value));
+        fontWeight: value === '' ? '400' : '600',
+      }, cellWords(value));
       tr.appendChild(td);
     });
     body.appendChild(tr);
@@ -394,6 +421,18 @@ const tableVisual = (visual = {}) => {
   node.appendChild(body);
   wrap.appendChild(node);
   return wrap;
+};
+
+// "−2/3" in a matrix is a stacked fraction, as on the screen: its sign, its top and its bottom.
+const stackedParts = (text) => /^(−?)\s*(\d+)\s*\/\s*(\d+)$/.exec(text)?.slice(1) ?? null;
+const stackedFraction = ([sign, top, bottom]) => {
+  const whole = make('span', { display: 'inline-flex', alignItems: 'center', gap: '2px' });
+  if (sign) whole.appendChild(make('span', {}, sign));
+  const stack = make('span', { display: 'inline-flex', flexDirection: 'column', textAlign: 'center', lineHeight: '1.2' });
+  stack.appendChild(make('span', { borderBottom: '1px solid #202124', padding: '0 2px' }, top));
+  stack.appendChild(make('span', { padding: '0 2px' }, bottom));
+  whole.appendChild(stack);
+  return whole;
 };
 
 // Named matrices on paper: [A] = [ … ] with brackets, row and column labels,
@@ -405,32 +444,53 @@ const matrixNode = (matrix = {}) => {
   const hasRowLabels = Array.isArray(matrix.rowLabels) && matrix.rowLabels.length === rows.length;
   const hasColLabels = Array.isArray(matrix.colLabels) && matrix.colLabels.length === width;
   const wrap = make('div', { display: 'inline-flex', alignItems: 'center', gap: '6px' });
-  if (matrix.name) wrap.appendChild(make('span', { fontStyle: 'italic', fontFamily: 'Georgia, serif', fontWeight: '700', fontSize: '14px' }, `${matrix.name} =`));
+  if (matrix.name) wrap.appendChild(make('span', { whiteSpace: 'nowrap', fontStyle: 'italic', fontFamily: 'Georgia, serif', fontWeight: '700', fontSize: '14px' }, `${matrix.name} =`));
+  if (matrix.rowTitle && hasRowLabels) wrap.appendChild(make('span', { fontSize: '10px', fontWeight: '700' }, matrix.rowTitle));
   const node = make('table', { borderCollapse: 'separate', borderSpacing: '0', fontSize: '12px' });
   if (hasColLabels) {
+    if (matrix.colTitle) {
+      const over = make('tr');
+      if (hasRowLabels) over.appendChild(make('td'));
+      over.appendChild(make('td'));
+      const title = make('th', { fontSize: '10px', fontWeight: '700' }, matrix.colTitle);
+      title.colSpan = width;
+      over.appendChild(title);
+      node.appendChild(over);
+    }
     const head = make('tr');
     if (hasRowLabels) head.appendChild(make('td'));
+    head.appendChild(make('td'));
     matrix.colLabels.forEach((label) => head.appendChild(make('th', { padding: '2px 7px', fontSize: '10px', color: '#174ea6', fontWeight: '800' }, String(label))));
     node.appendChild(head);
   }
+  // A square bracket beside every row, open toward the numbers.
+  const bracket = (side) => {
+    const line = '2px solid #202124';
+    const cell = make('td', { width: '5px', padding: '0', borderTop: line, borderBottom: line, [`border${side}`]: line });
+    cell.rowSpan = rows.length;
+    return cell;
+  };
   rows.forEach((row, i) => {
     const tr = make('tr');
     if (hasRowLabels) tr.appendChild(make('th', { padding: '2px 6px', fontSize: '10px', color: '#174ea6', fontWeight: '800', textAlign: 'right' }, String(matrix.rowLabels[i])));
-    (Array.isArray(row) ? row : []).forEach((cell, j) => {
-      const first = j === 0;
-      const last = j === row.length - 1;
-      tr.appendChild(make('td', {
+    if (i === 0) tr.appendChild(bracket('Left'));
+    (Array.isArray(row) ? row : []).forEach((cell) => {
+      const text = String(cell ?? '').replace(/-/g, '−');
+      const value = make('td', {
         padding: '3px 8px', textAlign: 'center', fontWeight: '600',
-        borderLeft: first ? '2px solid #202124' : 'none',
-        borderRight: last ? '2px solid #202124' : 'none',
-        borderTop: i === 0 ? '2px solid #202124' : 'none',
-        borderBottom: i === rows.length - 1 ? '2px solid #202124' : 'none',
-      }, String(cell ?? '').replace(/-/g, '−')));
+      }, stackedParts(text) ? null : text);
+      if (stackedParts(text)) value.appendChild(stackedFraction(stackedParts(text)));
+      tr.appendChild(value);
     });
+    if (i === 0) tr.appendChild(bracket('Right'));
     node.appendChild(tr);
   });
   wrap.appendChild(node);
-  return wrap;
+  if (!matrix.caption) return wrap;
+  const named = make('div', { textAlign: 'center' });
+  named.appendChild(wrap);
+  named.appendChild(make('div', { marginTop: '4px', fontSize: '11px' }, matrix.caption));
+  return named;
 };
 
 const matricesVisual = (visual = {}) => {
@@ -439,6 +499,13 @@ const matricesVisual = (visual = {}) => {
     if (item?.kind === 'matrix') wrap.appendChild(matrixNode(item.matrix));
     else if (item?.kind === 'symbol') wrap.appendChild(make('span', { fontSize: '18px', fontWeight: '800' }, String(item.text)));
   });
+  return wrap;
+};
+
+// Neither the screen nor the sheet holds a picture: the sheet says there is one.
+const pictureVisual = (visual = {}) => {
+  const wrap = make('div', { marginTop: '11px', padding: '10px 12px', border: '1.5px dashed currentColor', borderRadius: '8px', fontSize: '13px', fontWeight: '600' });
+  (visual.lines || []).forEach((line) => wrap.appendChild(make('div', {}, line)));
   return wrap;
 };
 
@@ -595,6 +662,7 @@ export const renderWorksheetVisual = (visual = {}) => {
   if (visual.kind === 'mapping') return mappingVisual(visual);
   if (visual.kind === 'graphChoices') return graphChoicesVisual(visual);
   if (visual.kind === 'matrices') return matricesVisual(visual);
+  if (visual.kind === 'picture') return pictureVisual(visual);
   return null;
 };
 
@@ -607,4 +675,5 @@ export const SUPPORTED_WORKSHEET_VISUAL_KINDS = Object.freeze([
   'mapping',
   'graphChoices',
   'matrices',
+  'picture',
 ]);
