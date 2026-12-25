@@ -2,45 +2,43 @@
 
 Lane of the lanes lead. Branch `claude/lane-walk-new-student-view`. Audit: the student polish audit. Rules: `lane-rules.md` and `brief-2026-12-25.md` on `claude/lanes-lead`.
 
-## Now (25 December 2026, 18:30 UTC): seven fixes, cut again on the head of #1013. NOT READY YET
+## Now (25 December 2026, 20:05 UTC): cut again on the SECOND JOINED SET. NOT READY YET
 
-- **Base:** the head of pull request #1013, `3ddc815015ae15e78e2d525cc786ba8148faa0cb`, tree `5093e2820604`, by the lanes lead's order of 18:26. Not main's tip.
-- **#1013's head has moved since, to `6a770f227557`** (seen 19:31 UTC). One line of one file differs, a made-up address in `tests/integration/myPathJourney/secureTestQuestions.test.mjs`. None of these patches changes that file. All ten apply there as they are: the seven give tree `85a7bce2aa5d`, with 10, 11 and 12 `9b62f1bc5abe`.
-- **All seven together:** tree `299b4841e9ba842141c50a2a6da47164f73e1011`. They touch different files and apply in any order, but for one: patch 9 needs patch 6 first. Server functions touched: none.
+- **Base:** `92c7fee40ce24baabbc5dcf44386c213a37c425c`, tree `4332f4695177`, the head of `claude/pr-second-set-25-december`, by the lanes lead's order of 20:00.
+- **The seven together:** tree `fbe36d0a78279d549faa37cd0b7b8faf7cb4b498`. **With 10, 11 and 12:** tree `e46bd309c822`. They apply in any order, but for one: patch 9 needs patch 6 first. Server functions touched: none.
 - **Folder:** `slice-patches/student-walk/`.
 
 | Patch | Full sha256 | Tree, alone | Owner |
 | --- | --- | --- | --- |
-| `1-PHONE-ROW-SAYS-WHEN-DUE` | `09fecf1f5c236291ab8f00a47899cc3214640f844e0b799539844e01f327c73b` | `c9430d2545fd` | switch off: nothing changes today |
-| `2-CRUMB-SAYS-THIS-ASSIGNMENT` | `1d3ac150d3b2944ab21f85cad7f90ee885e23f9153c7ce6c95bf5c78ea5220ce` | `f6e6e3e33cbd` | switch off: nothing changes today |
-| `4-TEST-REVIEW-GO-ON-ONE-LINE` | `8cfdbe3d084f304b7ba23df796076c7bffc2985d32070a671eecdd42c20a384c` | `dd45612e19c7` | yes, S12 |
-| `5-LIVE-ROUND-NO-POINTS-NO-PLACE` | `cacc4c27eff6203ddf3c0dd6701d37590fb84da792eb9d95634924656825cea6` | `b06355100997` | yes, S13; does less than the line |
-| `6-MARKS-STAY-WITH-THE-FORMULA` | `cc13d114968f675d9dd64f1a08d4fa8091ce4009f5d9730729828447a57b7745` | `3baf79266348` | yes, S14; does less than the line |
-| `7-SCRATCHPAD-SHOWS-THE-QUESTION` | `ab80a1260384e0b913eab4ee88fe91ac8f36cbacb1f0087c8725a4f19caec246` | `c00b29236712` | yes, S15; does less than the line |
-| `9-MARKS-STAY-IN-THE-QUESTION-ON-6` | `c18077c2cdea4aa0c5365436d0680dacae167bc287f5547b6cf1905940133932` | `3d7e563bdc46`, on 6 | yes, S14, with 6 |
+| `1-PHONE-ROW-SAYS-WHEN-DUE` | `8426320594946a6dabb97beca89c9006e28131bfff7835626c0f9e65f37b04e0` | `344b3b3a891e` | switch off: nothing changes today |
+| `2-CRUMB-SAYS-THIS-ASSIGNMENT` | `1d3ac150d3b2944ab21f85cad7f90ee885e23f9153c7ce6c95bf5c78ea5220ce` | `55bc62e71ea4` | switch off: nothing changes today |
+| `4-TEST-REVIEW-GO-ON-ONE-LINE` | `8cfdbe3d084f304b7ba23df796076c7bffc2985d32070a671eecdd42c20a384c` | `690c281ce426` | yes, S12 |
+| `5-LIVE-ROUND-NO-POINTS-NO-PLACE` | `cacc4c27eff6203ddf3c0dd6701d37590fb84da792eb9d95634924656825cea6` | `5877976eaa95` | yes, S13; does less than the line |
+| `6-MARKS-STAY-WITH-THE-FORMULA` | `cc13d114968f675d9dd64f1a08d4fa8091ce4009f5d9730729828447a57b7745` | `588d5a05563f` | yes, S14; does less than the line |
+| `7-SCRATCHPAD-SHOWS-THE-QUESTION` | `ab80a1260384e0b913eab4ee88fe91ac8f36cbacb1f0087c8725a4f19caec246` | `3617e98b5571` | yes, S15; does less than the line |
+| `9-MARKS-STAY-IN-THE-QUESTION-ON-6` | `c18077c2cdea4aa0c5365436d0680dacae167bc287f5547b6cf1905940133932` | `381414f343dc`, on 6 | yes, S14, with 6 |
 
 The owner's yes is to group 14, 16:23 UTC. **Where a patch does less than its line** (ruled inside the yes by the lanes lead, 16:26): 5 still says the place in Grand Prix and the rush games, where the place is the score; 6 and 9 do not reach printed worksheets; 7 leaves what ends another way ("Points:" on a graph, for one).
 
-**Only patch 5's hash is new:** its ledger record joins #1005's for the same file. No line of its code or tests changed. The other six are byte for byte what the audit took.
+**Only patch 1 changed in this cut.** The blank-submit lane's late answers are in this base and change the same comment and function. Joined by hand: one comment, which now says both things, and the ledger records. Its code and tests are those the audit took. The other six are byte for byte the same.
+
+**Ran on this tree:** ledger exit 0 in one step, 8 files, 23 hunks; the patches' own tests, `switchLedger.test.mjs` and `promptLineBreaks.test.mjs`, 64 of 64. **Running or owed, so nothing is ready:** the platform tests that read a changed file; all 17 CI jobs, `pass3-live-challenge-shell` first and alone; the first load on this base; the audit's word on this base.
 
 ## Three more, from the second part of the walk. Each waits for the owner's yes
 
-| Patch | Full sha256 | Tree, alone on the same base |
-| --- | --- | --- |
-| `10-EXIT-TICKET-NOT-ALL-1` | `ec9cc858a5540576a2ef8843fe5b965c4ba81f5ebc241af5dcfe25c0227523fe` | `4885dc0c79f8` |
-| `11-ENDPOINT-EXAMPLE-FITS` | `ea26427f58e07a8b3d628536a1e2770d330def65a8e190b8130b366d63a5fce2` | `00e155d64a6b` |
-| `12-KEYPAD-LABELS-WHOLE` | `3a795f7d8e92d61c2b7f43266d8dca56eba00dd23f790ddffae83e205500e642` | `78293b55f8bf` |
+| Patch | Full sha256 | Tree, alone | Owner's question |
+| --- | --- | --- | --- |
+| `10-EXIT-TICKET-NOT-ALL-1` | `ec9cc858a5540576a2ef8843fe5b965c4ba81f5ebc241af5dcfe25c0227523fe` | `94d571f3d515` | N44, asked |
+| `11-ENDPOINT-EXAMPLE-FITS` | `1359e0b5453a46521d9cbb2f374d8fe08cdbeb568878a93b8d32d2fdfcc7ca4c` | `201c9a2e2cba` | N45, asked |
+| `12-KEYPAD-LABELS-WHOLE` | `6aed2accd15f1a6ddc99e3c1ed73bf4863fd4c98891d6bfaed41a7f4bb9e31d8` | `690f064e027b` | N46, asked |
 
-With the seven: tree `6b44dbf71bdf`. Ledger exit 0 for each.
+**The student polish audit, 25 December, 19:40 UTC, on the base before this one: TAKE for 10 and 11 once the owner says yes.** It asked for one line in 11's note: the example is whole on phones 390 and 360 pixels wide, and about 11 pixels are still cut at 320. The line is in. On this base 10 is byte for byte the same; in 11 only the ledger records were joined.
 
-**The student polish audit, 25 December, 19:40 UTC: TAKE for 10 and 11 once the owner says yes,** with the seven at `ec9db60f166d`, 1,051 of 1,051 nearby tests. It asked for one line in 11's note: the example is whole on phones 390 and 360 pixels wide, and about 11 pixels are still cut at 320. The line is in, so 11's hash is new; its code and tests are byte for byte what the audit took. **Patch 12 is not audited yet.**
+**Patch 12 is cut again.** The first cut (`3a795f7d8e92`, and `0a1fcdd020c5` for after row 261) turned two of main's tests red: `inverseFunctionEquationAnswer.test.mjs` and `pxFontSizeRatchet.test.mjs`. Do not take either. This cut leaves the pinned line alone and writes the text size the way the second test reads it; both pass unedited. Not audited yet.
 
-**Patch 12 meets the student screens lane's row 261** (`14-ROW-261-PHONE-DIGIT-PAD`, `fc69cdbfaf5e`, waiting for the owner): the same style block of `MathInput.jsx`. The lines join as they are; only the ledger file does not. So there are two cuts, and one of them is used:
+**Patch 12 and the student screens lane's row 261** (waiting for the owner) change the same style block of `MathInput.jsx`. Only their ledger rows collide: whichever goes second keeps both sides' rows in key order.
 
-- without row 261: `12-KEYPAD-LABELS-WHOLE`, above;
-- after row 261: `12-KEYPAD-LABELS-WHOLE-ON-ROW-261`, sha256 `0a1fcdd020c5947b7b8e6a3f85f27bce6dfdeebd354c41af6590be47eae4c549`, tree `d519db0030d1` on #1013's head with row 261. The product and test lines are the same. Ledger exit 0; both patches' own tests and every keypad test, 111 of 111. Not opened in a browser together.
-
-Patch 12: its own test, `switchLedger.test.mjs` and every keypad test, 108 of 108; first load unchanged. The other nearby platform tests of the three are still running. First load by content with patch 10: sign-in 0, student Home and teacher Home 2 bytes fewer. Patch 11's file is not in the first load. **Patch 11 changes one expectation of main's:** `tests/platform/intervalNumberLineAdaptiveV6.test.mjs` asked for "Exact endpoint, e.g. -13/8" and asks for "Endpoint, e.g. -13/8". Main's own copy, run on the patch, is red at that one test and passes the other seven. Pictures, before and after: [10](walk-new-student-view/13-exit-ticket-one.jpg), [11](walk-new-student-view/14-endpoint-example.jpg), [12](walk-new-student-view/15-keypad-labels.jpg) (before above, after below, larger text on).
+Nearby platform tests on the base before this one: patch 10, 2,986 of 2,986; patch 11, 3,087 of 3,087. First load by content with patch 10: sign-in 0, student Home and teacher Home 2 bytes fewer. Patch 11's file is not in the first load. **Patch 11 changes one expectation of main's:** `tests/platform/intervalNumberLineAdaptiveV6.test.mjs` asked for "Exact endpoint, e.g. -13/8" and asks for "Endpoint, e.g. -13/8". Main's own copy, run on the patch, is red at that one test and passes the other seven. Pictures, before and after: [10](walk-new-student-view/13-exit-ticket-one.jpg), [11](walk-new-student-view/14-endpoint-example.jpg), [12](walk-new-student-view/15-keypad-labels.jpg) (before above, after below, larger text on).
 
 **WITHDRAWN: 3 and 8.**
 
@@ -49,17 +47,17 @@ Patch 12: its own test, `switchLedger.test.mjs` and every keypad test, 108 of 10
 
 **Pictures, before and after**, from `bbd2fce5a`, in CI's fonts, made-up students only: [1](walk-new-student-view/1-phone-row-due.jpg), [2](walk-new-student-view/2-crumb.jpg), [4](walk-new-student-view/4-review-go.jpg), 5 [before](walk-new-student-view/5-live-before.jpg) and [after](walk-new-student-view/5-live-after.jpg), [6](walk-new-student-view/6-marks.jpg), [7](walk-new-student-view/11-scratchpad.jpg). In picture 2 the two sides are two different made-up assignments. In pictures 6 and 7 the "before" is the preview build, where these parts are drawn by the same code as main's.
 
-**Ran on this base, all seven together:** ledger exit 0 in one step, 23 hunks, none without a box; `switchLedger.test.mjs` and the patches' own platform tests, 76 of 76; `oxlint` 0; first load by content: sign-in 0, student Home 9 bytes fewer, teacher Home 9 bytes fewer.
+**Ran on #1013's head `3ddc815015ae`, all seven together (`299b4841e9ba`). Evidence for that base only:** ledger exit 0 in one step, 23 hunks, none without a box; `switchLedger.test.mjs` and the patches' own platform tests, 76 of 76; `oxlint` 0; first load by content: sign-in 0, student Home 9 bytes fewer, teacher Home 9 bytes fewer.
 
-**`polish-screens` on this tree: PASS (read at 19:00 UTC), 58 of 58 commands exit 0.**
+**`polish-screens` on that tree: PASS (read at 19:00 UTC), 58 of 58 commands exit 0.**
 
-**The platform tests that read a changed file, on this tree, with #1013's new server package installed: 3,501 of 3,501.** The first run, without that package, had six reds, all in the built-in AI's tests. All six pass with it.
+**The platform tests that read a changed file, on that tree, with #1013's new server package installed: 3,501 of 3,501.** The first run, without that package, had six reds, all in the built-in AI's tests. All six pass with it.
 
-**One red, 19:22 UTC: `pass3-live-challenge-shell`, scenario `phone-round` only.** "No slow-connection line while offline" for two players, then "End Round Now" was not found within 8 seconds. The run's other scenarios passed. Patch 5 changes this screen's results card, not the connection line. This lane was running two builds on the same machine at that minute (load 37, memory full). That is suspected as the cause and not proved: the whole job runs again with nothing beside it, and both results are kept here.
+**One red, 19:22 UTC: `pass3-live-challenge-shell`, scenario `phone-round` only.** "No slow-connection line while offline" for two players, then "End Round Now" was not found within 8 seconds. The run's other scenarios passed. Patch 5 changes this screen's results card, not the connection line. This lane was running two builds on the same machine at that minute (load 37, memory full). That is suspected as the cause and not proved: the whole job runs again on the new base with nothing beside it, and both results are kept here.
 
-**Not finished here, so nothing is ready:** the CI jobs that open the changed screens: asked 17; at 19:29 UTC finished 4, passed 3, failed 1.
+**Of the 17 CI jobs there,** `polish-screens`, `live-challenge-option-b`, `pass3-test-cycle-rich-tools` and `student-runtime` passed, and `pass3-live-challenge-shell` failed. The rest were stopped when the base changed.
 
-**The audit's word on this base (student polish audit, 25 December, 18:37 UTC, by message): its TAKE stands for all seven,** patch 5 as `cacc4c27eff6` among them. It gets the same tree, ledger 0, and 1,344 of 1,344 platform tests that name a changed file.
+**The audit's word on that base (student polish audit, 25 December, 18:37 UTC, by message): its TAKE stands for all seven,** patch 5 as `cacc4c27eff6` among them. It gets the same tree, ledger 0, and 1,344 of 1,344 platform tests that name a changed file.
 
 **Ran on main `ec2d0ec5700a`, all eight with patch 8 (`0cf5fe98b98c`). Evidence for that base only:**
 
@@ -69,8 +67,6 @@ Patch 12: its own test, `switchLedger.test.mjs` and every keypad test, 108 of 10
 - Patch 5 with ROW-109 first: `pass3-live-challenge-shell` PASS. With main's own unedited `liveChallengeShellQa.mjs`: red at one place and nowhere else, "the results do not say 'You placed 4th of 4'".
 
 **One expectation of main's own check is changed, in patch 5.** `tests/browser/liveChallengeShellQa.mjs`, the line that works out the sentence each results card must say. Old: the model's place sentence. New: the model's sentence, told whether the round earned nothing. It still asks for that exact sentence.
-
-**May meet another patch:** patch 1 and the blank-submit lane's `LATE-ANSWERS-ON-LISTS` both change `nextChipFor` in `studentNextWork.js`. Theirs goes first; this lane cuts again.
 
 ## The shared rig on #1013's head
 
