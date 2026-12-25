@@ -1,0 +1,365 @@
+From 34b48a214a361472e04b814d40e6c35d988f67ea Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 18:28:13 +0000
+Subject: [PATCH 4/5] Two labels of one Path question name their letters
+ (PATH-BANK-DOMAIN-RANGE-LABELS-NAME-THE-LETTER)
+
+Set E, row 17 b. Lane: answer-checker survey. O43; Q544.
+Rebuilt on this base: the bank's release identity. Joined: ledger records of the
+Algebra I bank and of the release identity, both sides kept.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PQnqR4hmJ3yyHDLQYC
+---
+ .../algebra1_pathQuestionBank_seed.json.json  |  4 +-
+ .../notes/path-bank-domain-range-labels.md    | 15 ++++
+ .../pathReleaseManifest.generated.js.json     |  4 +-
+ drafts/algebra1.json                          |  6 +-
+ drafts/fidelity-v2/algebra1/A.2A.json         |  6 +-
+ .../release/coursePathReleaseV2.manifest.json | 16 ++---
+ .../algebra1_pathQuestionBank_seed.json       |  6 +-
+ .../algebra1_pathQuestionBank_seed.json       |  6 +-
+ .../path/pathReleaseManifest.generated.js     |  6 +-
+ tests/platform/bankLettersOnKeypad.test.mjs   | 70 +++++++++++++++++++
+ 10 files changed, 114 insertions(+), 25 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/path-bank-domain-range-labels.md
+ create mode 100644 tests/platform/bankLettersOnKeypad.test.mjs
+
+diff --git a/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/algebra1_pathQuestionBank_seed.json.json b/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/algebra1_pathQuestionBank_seed.json.json
+index bdabdfc3b211090916cfea5b68110296406165b9..cacd81ad65c74bed951c6208a7c913b4bb4775fc 100644
+--- a/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/algebra1_pathQuestionBank_seed.json.json
++++ b/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/algebra1_pathQuestionBank_seed.json.json
+@@ -24,7 +24,7 @@
+ {"key":"0ab6f688d8e82009","at":"+17297,3","box":"d","what":"mm_A_7B_v2_missing-root-from-sum: the same equation named f(x) or y is right too."},
+ {"key":"0be55b5055dabd52","at":"+8260","box":"d","what":"mm_A_3D_v2_graph-solid-below: a fix from the content review: numbers written the way a textbook writes them; wording a student can read. No grader changes."},
+ {"key":"0c19babe7c11fc2b","at":"+13722,4","box":"b","what":"CONTENT-FIXES-PATH: PR-13, two factoring keys corrected and three generators that no longer draw 0; familyVersion raised"},
+-{"key":"0c73cac4b46d8121","at":"+12659","box":"d","what":"a fix from the content review. No grader changes."},
++{"key":"0c73cac4b46d8121","at":"+88","box":"d","what":"WAITS FOR THE OWNER'S YES BY NUMBER. A fix; the lanes lead asked for the build, 2026-12-22: the labels of mm_A_2A_v2_context-domain-range (4th version) name t and V, the letters its domain and range are keyed in, so the keypad offers them; familyVersion 7. No key or prompt changes. The same line in another family (then +12659), recorded before this set: a fix from the content review. No grader changes."},
+ {"key":"0c86011cb79d68ed","at":"+20708,5","box":"d","what":"CONTENT-FIXES-18: a growth or decay factor as a fraction, or to two decimal places, is an accepted answer. No grader changes."},
+ {"key":"0cb1d63b199d395e","at":"+22914","box":"d","what":"mm_A_10A_v2_reverse-missing-polynomial: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
+ {"key":"0d4a252a0ebcf045","at":"+9207","box":"d","what":"mm_A_3F_v2_workspace-solve: a fix from the content review: explanations that solve the question. No grader changes."},
+@@ -206,6 +206,7 @@
+ {"key":"2f4a219b695e0865","at":"+12347","box":"d","what":"mm_A_4C_v2_linear-regression-noisy: a fix from the content review: explanations that solve the question. No grader changes."},
+ {"key":"3033b126e65ad6a0","at":"+8798","box":"d","what":"mm_A_3E_v2_context-shift: a fix from the content review: wording a student can read. No grader changes."},
+ {"key":"30c4f58f405bdd62","at":"+29182","box":"d","what":"mm_A_12C_v2_error-term-number-as-value: a fix from the content review: wording a student can read. No grader changes."},
++{"key":"3173004f085c3c1d","at":"+427","box":"d","what":"WAITS FOR THE OWNER'S YES BY NUMBER. A fix; the lanes lead asked for the build, 2026-12-22: the labels of mm_A_2A_v2_context-domain-range (4th version) name t and V, the letters its domain and range are keyed in, so the keypad offers them; familyVersion 7. No key or prompt changes."},
+ {"key":"31b14a23bbddf36b","at":"+13600","box":"d","what":"mm_A_5B_v2_error-negative-division: a fix from the content review: numbers written the way a textbook writes them; wording a student can read. No grader changes."},
+ {"key":"31cd115fedb2c3e1","at":"+21121","box":"d","what":"mm_A_9D_v2_construct-growth: a fix from the content review: numbers written the way a textbook writes them; wording a student can read. No grader changes."},
+ {"key":"31cd115fedb2c3e1#2","at":"+21243","box":"d","what":"mm_A_9D_v2_construct-decay: a fix from the content review: numbers written the way a textbook writes them; wording a student can read. No grader changes."},
+@@ -263,6 +264,7 @@
+ {"key":"473e9336d0c6b73b","at":"+21970,5","box":"d","what":"mm_A_9E_v2_exponential-regression-growth: a fix from the content review: explanations that solve the question. No grader changes."},
+ {"key":"473e9336d0c6b73b#2","at":"+22233,5","box":"d","what":"mm_A_9E_v2_exponential-regression-decay: a fix from the content review: explanations that solve the question. No grader changes."},
+ {"key":"473e9336d0c6b73b#3","at":"+22494,5","box":"d","what":"mm_A_9E_v2_exponential-regression-error-linear: a fix from the content review: explanations that solve the question. No grader changes."},
++{"key":"47af291a472d7e16","at":"+436","box":"d","what":"WAITS FOR THE OWNER'S YES BY NUMBER. A fix; the lanes lead asked for the build, 2026-12-22: the labels of mm_A_2A_v2_context-domain-range (4th version) name t and V, the letters its domain and range are keyed in, so the keypad offers them; familyVersion 7. No key or prompt changes."},
+ {"key":"485767c60650a764","at":"+24012,2","box":"d","what":"mm_A_10C_v2_reverse-quotient-structure: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
+ {"key":"493fb0136eee88e3","at":"+18245","box":"d","what":"mm_A_8A_v2_solve-square-root-property: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
+ {"key":"4a9c973c472e2095","at":"+30269","box":"d","what":"mm_A_12E_v2_factor-target-variable: a box, option or hint used a letter the question never names; it now uses the numbers."},
+diff --git a/docs/plans/switch-ledger/notes/path-bank-domain-range-labels.md b/docs/plans/switch-ledger/notes/path-bank-domain-range-labels.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..afc219a6bb2b59e389666148da8ede7d62f01aef
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/path-bank-domain-range-labels.md
+@@ -0,0 +1,15 @@
++# Path bank: the boxes of PATH-BANK-DOMAIN-RANGE-LABELS-NAME-THE-LETTER
++
++**Waits for the owner's yes, by number.** The decisions page has none for this patch. The lanes lead asked for the build; that approves nothing.
++
++Two labels in one version of one question. Every hunk under `functions/seeds/` is box **(d), a fix**; the release identity in `src/platform/path/pathReleaseManifest.generated.js` is box **(c)**.
++
++**What was wrong.** `mm_A_2A_v2_context-domain-range`, 4th of 4 versions (DOK 3): a tank fills for some minutes, "Let t be time in minutes and V be the amount of water". The domain is keyed in t and the range in V. The labels were "Reasonable domain" and "Reasonable range", with no letter, so the keypad built for the two boxes offered only x and y. The family's other versions say "Reasonable domain of h" and "Range of C".
++
++**What changes.** The labels are "Reasonable domain of t" and "Reasonable range of V". `familyVersion` goes from 6 to 7, so an old copy can be told from a new one. No prompt, key or solution changes, and the marking is the same.
++
++**How it was found.** `tests/platform/secureInequalityKeypadLetters.test.mjs` reads the version each family issues when no level is named, which was always the easiest. The Live Challenge patch makes it meet the harder ones. That test is not touched. `tests/platform/bankLettersOnKeypad.test.mjs` now reads all 7,313 versions in the banks and secure tests: only these two boxes had the gap.
++
++**Not confirmed on a phone screen.** The tests check the keys the keypad is built from. A computer keyboard was never affected.
++
++**Release.** `npm run deploy:path-admin`, then **Publish certified course Path release**. Items already issued keep their old labels.
+diff --git a/docs/plans/switch-ledger/src/platform/path/pathReleaseManifest.generated.js.json b/docs/plans/switch-ledger/src/platform/path/pathReleaseManifest.generated.js.json
+index c183c4d76754001a0e9e34c632eb6b4434b71cd9..411009b2c871095a2dfcd61bfbb421a025e1db5d 100644
+--- a/docs/plans/switch-ledger/src/platform/path/pathReleaseManifest.generated.js.json
++++ b/docs/plans/switch-ledger/src/platform/path/pathReleaseManifest.generated.js.json
+@@ -1,10 +1,12 @@
+ [
+ {"key":"132e196e983ffe3b","at":"+13,2","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."},
++{"key":"29c44cbbde41e465","at":"+20","box":"c","what":"The browser Path release identity, regenerated by npm run release:path:build because the bank content changed (release id, content hash and build time only). No behaviour change beyond naming the new release."},
+ {"key":"6a199215bde18b65","at":"+13,2","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."},
+ {"key":"7ac035b988fc7bfb","at":"+20","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."},
+ {"key":"880b2d37cc601531","at":"+20","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."},
+ {"key":"932b93260ba6c92b","at":"+13,2","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."},
+ {"key":"b033d2d3372ce2ba","at":"+20","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."},
+ {"key":"d2319d0df476b9e8","at":"+20","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."},
+-{"key":"e252cfab07642178","at":"+13,2","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."}
++{"key":"e252cfab07642178","at":"+13,2","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."},
++{"key":"e81a0c4a86cc9899","at":"+13,2","box":"c","what":"The browser Path release identity, regenerated by npm run release:path:build because the bank content changed (release id, content hash and build time only). No behaviour change beyond naming the new release."}
+ ]
+diff --git a/drafts/algebra1.json b/drafts/algebra1.json
+index 2be248ce43c3da16856180aa97e39b4548cdda56..19b77065665bd523fdab878c1a88c3e9cbdd402c 100644
+--- a/drafts/algebra1.json
++++ b/drafts/algebra1.json
+@@ -81,7 +81,7 @@
+       ],
+       "courseId": "algebra1",
+       "familyId": "mathmaster:A.2A:v2-context-domain-range",
+-      "familyVersion": 6,
++      "familyVersion": 7,
+       "questionType": "response",
+       "activityRole": "practice",
+       "difficultyBand": 3,
+@@ -420,7 +420,7 @@
+             },
+             {
+               "id": "domain",
+-              "label": "Reasonable domain",
++              "label": "Reasonable domain of t",
+               "inputProfile": "inequality",
+               "expected": "0<=t and t<={{maxT}}",
+               "accepted": [
+@@ -429,7 +429,7 @@
+             },
+             {
+               "id": "range",
+-              "label": "Reasonable range",
++              "label": "Reasonable range of V",
+               "inputProfile": "inequality",
+               "expected": "{{start}}<=V and V<={{maxV}}",
+               "accepted": [
+diff --git a/drafts/fidelity-v2/algebra1/A.2A.json b/drafts/fidelity-v2/algebra1/A.2A.json
+index 9624bfbe2ce4783090cb22c9fa95b2832f85bead..1380fb9b2e42ead702b96717396d120b109768ba 100644
+--- a/drafts/fidelity-v2/algebra1/A.2A.json
++++ b/drafts/fidelity-v2/algebra1/A.2A.json
+@@ -84,7 +84,7 @@
+       ],
+       "courseId": "algebra1",
+       "familyId": "mathmaster:A.2A:v2-context-domain-range",
+-      "familyVersion": 6,
++      "familyVersion": 7,
+       "questionType": "response",
+       "activityRole": "practice",
+       "difficultyBand": 3,
+@@ -423,7 +423,7 @@
+             },
+             {
+               "id": "domain",
+-              "label": "Reasonable domain",
++              "label": "Reasonable domain of t",
+               "inputProfile": "inequality",
+               "expected": "0<=t and t<={{maxT}}",
+               "accepted": [
+@@ -432,7 +432,7 @@
+             },
+             {
+               "id": "range",
+-              "label": "Reasonable range",
++              "label": "Reasonable range of V",
+               "inputProfile": "inequality",
+               "expected": "{{start}}<=V and V<={{maxV}}",
+               "accepted": [
+diff --git a/functions-path-admin/release/coursePathReleaseV2.manifest.json b/functions-path-admin/release/coursePathReleaseV2.manifest.json
+index c033c8eadb7c45909721f1787e15af28277f2a96..3183af1fdc134f2174039e1c60e7159e3ad043bd 100644
+--- a/functions-path-admin/release/coursePathReleaseV2.manifest.json
++++ b/functions-path-admin/release/coursePathReleaseV2.manifest.json
+@@ -2,8 +2,8 @@
+   "schemaVersion": 1,
+   "compilerSchemaVersion": 2,
+   "releaseLine": "course",
+-  "releaseId": "course-path-v2-dab758e3c4fe0fbd",
+-  "contentHash": "dab758e3c4fe0fbdfb079d8ee294324ad1f1907c1a7f86e5b828f5e4bfe6dd9c",
++  "releaseId": "course-path-v2-b71b40ac8b5d2ab3",
++  "contentHash": "b71b40ac8b5d2ab376d4ead054433a98ff803e13752c5525b3e0e33155b38e33",
+   "questionCount": 1161,
+   "courses": [
+     "grade6",
+@@ -42,8 +42,8 @@
+     {
+       "courseId": "algebra1",
+       "file": "algebra1_pathQuestionBank_seed.json",
+-      "sha256": "78aed0a9514c0bef339d5c7cb48a255a14a0d6e42f1775e58bcfd43a66ded55b",
+-      "bytes": 964713
++      "sha256": "b8a38f7494965fb01e924e3d85847fd508e539ba27e84e869fd3ff9bcb7591af",
++      "bytes": 964723
+     },
+     {
+       "courseId": "algebra2",
+@@ -2199,7 +2199,7 @@
+       "id": "mm_A_2A_v2_context-domain-range",
+       "familyId": "mathmaster:A.2A:v2-context-domain-range",
+       "courseId": "algebra1",
+-      "contentHash": "cd828f79f7bbf4f0956399b241e969009374659816d76863f48cc4490fd870b9",
++      "contentHash": "433d556a54c76d457693b43921d5095a6ca5b4d6e5948d22f11c79b9cf8dc070",
+       "samples": 12
+     },
+     {
+@@ -8182,10 +8182,10 @@
+     }
+   ],
+   "build": {
+-    "builtAt": "2026-12-24T14:39:54.714Z",
++    "builtAt": "2026-12-25T18:27:02.116Z",
+     "builtBy": "scripts/build-course-path-release-v2.mjs",
+-    "gitCommit": "8ea1d9c51c8a7954fef64c6f39f80fc4eb3f1d46",
++    "gitCommit": "3ddc815015ae15e78e2d525cc786ba8148faa0cb",
+     "nodeVersion": "v22.24.0",
+-    "certificationMs": 1158
++    "certificationMs": 1757
+   }
+ }
+diff --git a/functions/seeds/pathQuestionBank/algebra1_pathQuestionBank_seed.json b/functions/seeds/pathQuestionBank/algebra1_pathQuestionBank_seed.json
+index c69f6d9248ea7e3b55d9951f20f0dae3b3495e1a..415d78fc48b11418929ea93e6ef77fe76d0d0043 100644
+--- a/functions/seeds/pathQuestionBank/algebra1_pathQuestionBank_seed.json
++++ b/functions/seeds/pathQuestionBank/algebra1_pathQuestionBank_seed.json
+@@ -85,7 +85,7 @@
+       ],
+       "courseId": "algebra1",
+       "familyId": "mathmaster:A.2A:v2-context-domain-range",
+-      "familyVersion": 6,
++      "familyVersion": 7,
+       "questionType": "response",
+       "activityRole": "practice",
+       "difficultyBand": 3,
+@@ -424,7 +424,7 @@
+             },
+             {
+               "id": "domain",
+-              "label": "Reasonable domain",
++              "label": "Reasonable domain of t",
+               "inputProfile": "inequality",
+               "expected": "0<=t and t<={{maxT}}",
+               "accepted": [
+@@ -433,7 +433,7 @@
+             },
+             {
+               "id": "range",
+-              "label": "Reasonable range",
++              "label": "Reasonable range of V",
+               "inputProfile": "inequality",
+               "expected": "{{start}}<=V and V<={{maxV}}",
+               "accepted": [
+diff --git a/seed/pathQuestionBank/algebra1_pathQuestionBank_seed.json b/seed/pathQuestionBank/algebra1_pathQuestionBank_seed.json
+index c69f6d9248ea7e3b55d9951f20f0dae3b3495e1a..415d78fc48b11418929ea93e6ef77fe76d0d0043 100644
+--- a/seed/pathQuestionBank/algebra1_pathQuestionBank_seed.json
++++ b/seed/pathQuestionBank/algebra1_pathQuestionBank_seed.json
+@@ -85,7 +85,7 @@
+       ],
+       "courseId": "algebra1",
+       "familyId": "mathmaster:A.2A:v2-context-domain-range",
+-      "familyVersion": 6,
++      "familyVersion": 7,
+       "questionType": "response",
+       "activityRole": "practice",
+       "difficultyBand": 3,
+@@ -424,7 +424,7 @@
+             },
+             {
+               "id": "domain",
+-              "label": "Reasonable domain",
++              "label": "Reasonable domain of t",
+               "inputProfile": "inequality",
+               "expected": "0<=t and t<={{maxT}}",
+               "accepted": [
+@@ -433,7 +433,7 @@
+             },
+             {
+               "id": "range",
+-              "label": "Reasonable range",
++              "label": "Reasonable range of V",
+               "inputProfile": "inequality",
+               "expected": "{{start}}<=V and V<={{maxV}}",
+               "accepted": [
+diff --git a/src/platform/path/pathReleaseManifest.generated.js b/src/platform/path/pathReleaseManifest.generated.js
+index db750aaaba11820dbd945237917104d49ce55239..60ba6533f1be94ebef7d0e9f25c2edc6aa4629c7 100644
+--- a/src/platform/path/pathReleaseManifest.generated.js
++++ b/src/platform/path/pathReleaseManifest.generated.js
+@@ -10,14 +10,14 @@
+ // rather than silently publishing against stale assumptions.
+ 
+ export const DEPLOYED_COURSE_PATH_RELEASE = Object.freeze({
+-  releaseId: "course-path-v2-dab758e3c4fe0fbd",
+-  contentHash: "dab758e3c4fe0fbdfb079d8ee294324ad1f1907c1a7f86e5b828f5e4bfe6dd9c",
++  releaseId: "course-path-v2-b71b40ac8b5d2ab3",
++  contentHash: "b71b40ac8b5d2ab376d4ead054433a98ff803e13752c5525b3e0e33155b38e33",
+   schemaVersion: 1,
+   compilerSchemaVersion: 2,
+   questionCount: 1161,
+   courses: Object.freeze(["grade6","grade7","grade8","algebra1","algebra2"]),
+   courseCounts: Object.freeze({"grade6":237,"grade7":212,"grade8":227,"algebra1":245,"algebra2":240}),
+-  builtAt: "2026-12-24T14:39:54.714Z",
++  builtAt: "2026-12-25T18:27:02.116Z",
+ });
+ 
+ export default DEPLOYED_COURSE_PATH_RELEASE;
+diff --git a/tests/platform/bankLettersOnKeypad.test.mjs b/tests/platform/bankLettersOnKeypad.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..d6d09da8d748b1c8a0c67200bd77baa82eff7281
+--- /dev/null
++++ b/tests/platform/bankLettersOnKeypad.test.mjs
+@@ -0,0 +1,70 @@
++/*
++ * EVERY VERSION OF EVERY QUESTION: a box whose answer needs a letter offers it.
++ *
++ * secureInequalityKeypadLetters.test.mjs asks this of the version each family
++ * issues when no level is named, which was always the easiest one. A family's
++ * harder versions were never looked at, and one of them asked for a domain in t
++ * and a range in V beside a keypad with x and y only: its labels, "Reasonable
++ * domain" and "Reasonable range", named no letter. Every version is read here.
++ *
++ * The keypad is the one the secure answer field builds (secureAnswerEntry.js).
++ * This is a check of its keys, not of a phone screen.
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { createRequire } from 'node:module';
++import { readFileSync, readdirSync } from 'node:fs';
++import { SECURE_PROFILE_KEYS, secureAnswerEntryFor } from '../../src/platform/assessment/secureAnswerEntry.js';
++import { normalizeInteractionInputProfile } from '../../src/platform/interaction/interactionContract.js';
++import { effectivePathVariants } from '../../functions/shared/pathQuestionGeneration.mjs';
++
++const mathPath = createRequire(import.meta.url)('../../functions/lib/mathPath.js');
++const documentsIn = (folder) => {
++  const at = new URL(`../../functions/seeds/${folder}/`, import.meta.url);
++  return readdirSync(at).filter((name) => name.endsWith('.json')).flatMap((name) => JSON.parse(readFileSync(new URL(name, at), 'utf8')).documents || []);
++};
++const shared = new Set(SECURE_PROFILE_KEYS.inequality.map((key) => key.label));
++// Words a key may hold, the same list as secureInequalityKeypadLetters.test.mjs.
++const WORDS = /\\[A-Za-z]+|\b(?:and|or|pi|inf|oo|abs|sqrt|cbrt|root|log|ln|sin|cos|tan|exp)\b/gi;
++/** The single letters a key is written in. */
++const lettersOf = (key) => [...new Set(String(key ?? '').replace(WORDS, ' ').match(/[A-Za-z]/g) || [])];
++
++test('every typed inequality box of every version offers each letter its answer needs', async () => {
++  const missing = new Set();
++  const read = { versions: 0, boxes: 0 };
++  for (const question of [...documentsIn('pathQuestionBank'), ...documentsIn('secureAssessments')].filter((entry) => entry.active !== false)) {
++    for (const { template, variantIndex } of effectivePathVariants(question)) {
++      read.versions += 1;
++      if (!(template.responseFields || []).some((field) => normalizeInteractionInputProfile(field.inputProfile) === 'inequality')) continue;
++      for (let draw = 0; draw < 3; draw += 1) {
++        const { question: issued, reason } = await mathPath.instantiateQuestion({ ...template, variants: undefined }, `letters-${draw}`);
++        assert.ok(issued, `${question.id} version ${variantIndex}: ${reason}`);
++        const sent = mathPath.buildSanitizedQuestion(issued, { questionInstanceId: 'q' });
++        sent.responseFields.forEach((field, index) => {
++          if (normalizeInteractionInputProfile(field.inputProfile) !== 'inequality') return;
++          if (field.choices?.length || (sent.responseFields.length === 1 && sent.choices.length)) return;
++          read.boxes += 1;
++          const keys = secureAnswerEntryFor(field, { prompt: sent.prompt }).keys.map((key) => key.label).filter((label) => !shared.has(label));
++          lettersOf(issued.responseFields[index].expected).filter((letter) => !keys.includes(letter))
++            .forEach((letter) => missing.add(`${question.id} version ${variantIndex} ${field.id}: ${letter} (keys ${keys.join(', ')})`));
++        });
++      }
++    }
++  }
++  assert.deepEqual([...missing], []);
++  assert.ok(read.versions >= 7313 && read.boxes >= 267, JSON.stringify(read));
++});
++
++test('the tank question names t and V on the two boxes that need them, and marks them as before', async () => {
++  const question = documentsIn('pathQuestionBank').find((entry) => entry.id === 'mm_A_2A_v2_context-domain-range');
++  const { template } = effectivePathVariants(question)[3];
++  const { question: issued } = await mathPath.instantiateQuestion({ ...template, variants: undefined }, 'tank');
++  const [domain, range] = ['domain', 'range'].map((id) => issued.responseFields.find((field) => field.id === id));
++  assert.deepEqual([domain.label, range.label], ['Reasonable domain of t', 'Reasonable range of V']);
++  const { privateGrading } = await mathPath.buildIssuePlan(issued);
++  const right = Object.fromEntries(privateGrading.fields.map((field) => [field.id, field.expected]));
++  assert.equal((await mathPath.gradeResponse(privateGrading, { responses: right })).isCorrect, true);
++  for (const [id, wrong] of [['domain', domain.expected.replaceAll('t', 'x')], ['range', range.expected.replaceAll('V', 'y')]]) {
++    assert.equal((await mathPath.gradeResponse(privateGrading, { responses: { ...right, [id]: wrong } })).isCorrect, false, `${id} in another letter`);
++  }
++});

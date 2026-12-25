@@ -1,0 +1,687 @@
+From 3dfd576e88cd5a9df889434fd820c460b631b2b9 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 18:28:13 +0000
+Subject: [PATCH 5/5] Live Challenge rounds vary in level
+ (LIVE-CHALLENGE-LEVEL-NOT-ASKED)
+
+Set E, row 17 c. Lane: answer-checker survey. O53; Q544. Needs row 17 b.
+No round and no dry run may be open at the deploy.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PQnqR4hmJ3yyHDLQYC
+---
+ .../functions/liveChallengeFunctions.js.json  |   6 +
+ .../shared/liveChallengeDraw.mjs.json         |   3 +
+ .../shared/pathQuestionGeneration.mjs.json    |   4 +
+ .../functions/testCycleFunctions.js.json      |   1 +
+ .../notes/live-challenge-level-not-asked.md   | 113 +++++++++++
+ functions/liveChallengeFunctions.js           |  32 +++-
+ functions/shared/liveChallengeDraw.mjs        |  38 ++++
+ functions/shared/pathQuestionGeneration.mjs   |   2 +
+ functions/testCycleFunctions.js               |   7 +-
+ .../liveChallengeVersionDraw.test.mjs         | 176 ++++++++++++++++++
+ .../liveChallengeVersionDraw.test.mjs         | 129 +++++++++++++
+ tests/platform/pathBankSeed.test.mjs          |   7 +-
+ 12 files changed, 507 insertions(+), 11 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/functions/shared/liveChallengeDraw.mjs.json
+ create mode 100644 docs/plans/switch-ledger/functions/shared/pathQuestionGeneration.mjs.json
+ create mode 100644 docs/plans/switch-ledger/notes/live-challenge-level-not-asked.md
+ create mode 100644 functions/shared/liveChallengeDraw.mjs
+ create mode 100644 tests/integration/liveChallengeVersionDraw.test.mjs
+ create mode 100644 tests/platform/liveChallengeVersionDraw.test.mjs
+
+diff --git a/docs/plans/switch-ledger/functions/liveChallengeFunctions.js.json b/docs/plans/switch-ledger/functions/liveChallengeFunctions.js.json
+index 62b7badc0378018227e140eb00ebc4daccae971d..17dc0c8214b10f910cf9d2f50ebbb97cfc6013a2 100644
+--- a/docs/plans/switch-ledger/functions/liveChallengeFunctions.js.json
++++ b/docs/plans/switch-ledger/functions/liveChallengeFunctions.js.json
+@@ -1,7 +1,13 @@
+ [
++{"key":"0d0f174dda08c423","at":"+3809","box":"d","what":"WAITS FOR THE OWNER'S YES BY NUMBER. A fix; the integrator asked for the cut, 2026-12-22: opening a round, its progress, its grading and the dry run all draw through drawLiveChallengeQuestion, so they always hold the same answerable version. A Second Chance round draws the version of the round it replays, with numbers of its own."},
++{"key":"2b601052459c6a5f","at":"+4095","box":"d","what":"WAITS FOR THE OWNER'S YES BY NUMBER. A fix; the integrator asked for the cut, 2026-12-22: opening a round, its progress, its grading and the dry run all draw through drawLiveChallengeQuestion, so they always hold the same answerable version. A Second Chance round draws the version of the round it replays, with numbers of its own."},
++{"key":"3232f2698bd9add5","at":"+690","box":"d","what":"WAITS FOR THE OWNER'S YES BY NUMBER. A fix; the integrator asked for the cut, 2026-12-22: opening a round, its progress, its grading and the dry run all draw through drawLiveChallengeQuestion, so they always hold the same answerable version. A Second Chance round draws the version of the round it replays, with numbers of its own."},
+ {"key":"40f24a9b025e4cde","at":"+15","box":"d","what":"Secure Test questions stay out of practice and live games"},
+ {"key":"43fc3f264e2e3114","at":"+3790,2","box":"d","what":"Secure Test questions stay out of practice and live games"},
++{"key":"46f3e7a3d0b26878","at":"+667,17","box":"d","what":"WAITS FOR THE OWNER'S YES BY NUMBER. A fix; the integrator asked for the cut, 2026-12-22: opening a round, its progress, its grading and the dry run all draw through drawLiveChallengeQuestion, so they always hold the same answerable version. A Second Chance round draws the version of the round it replays, with numbers of its own."},
++{"key":"629a35277dafef42","at":"+1462","box":"d","what":"WAITS FOR THE OWNER'S YES BY NUMBER. A fix; the integrator asked for the cut, 2026-12-22: opening a round, its progress, its grading and the dry run all draw through drawLiveChallengeQuestion, so they always hold the same answerable version. A Second Chance round draws the version of the round it replays, with numbers of its own."},
+ {"key":"6a4d4d9b6298b038","at":"+3006","box":"a","what":"a Live Challenge's host is given the real names of students they teach now; the others stay by game name (tests/integration/studentMovedTest.test.mjs)"},
++{"key":"8794bdd16f8850b9","at":"+1650,3","box":"d","what":"WAITS FOR THE OWNER'S YES BY NUMBER. A fix; the integrator asked for the cut, 2026-12-22: opening a round, its progress, its grading and the dry run all draw through drawLiveChallengeQuestion, so they always hold the same answerable version. A Second Chance round draws the version of the round it replays, with numbers of its own."},
+ {"key":"8d704f216ac69c5d","at":"+668,2","box":"d","what":"Secure Test questions stay out of practice and live games"},
+ {"key":"8f559ed3e248e997","at":"+211","box":"d","what":"Secure Test questions stay out of practice and live games"},
+ {"key":"abc661dcad652c18","at":"+2988,5","box":"a","what":"a Live Challenge's host is given the real names of students they teach now; the others stay by game name (tests/integration/studentMovedTest.test.mjs)"},
+diff --git a/docs/plans/switch-ledger/functions/shared/liveChallengeDraw.mjs.json b/docs/plans/switch-ledger/functions/shared/liveChallengeDraw.mjs.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..edd6069d8ae0dd17105ab3e2ddaf906f09037a6a
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/liveChallengeDraw.mjs.json
+@@ -0,0 +1,3 @@
++[
++{"key":"8398de5ff3ebad90","at":"+1,38 (added)","box":"d","what":"WAITS FOR THE OWNER'S YES BY NUMBER. A fix; the integrator asked for the cut, 2026-12-22: a version a live round cannot present is left out before the seed chooses, and a Second Chance round keeps the version its original round drew."}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/pathQuestionGeneration.mjs.json b/docs/plans/switch-ledger/functions/shared/pathQuestionGeneration.mjs.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..9933b262e5e1ee397a24675fc268596dba9e5490
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/pathQuestionGeneration.mjs.json
+@@ -0,0 +1,4 @@
++[
++{"key":"31495f20ef6b454c","at":"+598","box":"a","what":"WAITS FOR THE OWNER'S YES BY NUMBER (Live Challenge): a caller that names no level gets the version the seed chooses, as the generator says, not the easiest one every time. 52 families can now give a DOK 3 version, whose round runs at least 90 seconds. Callers that name a level draw what they drew before."},
++{"key":"8d79a26b64938bc2","at":"+600","box":"a","what":"WAITS FOR THE OWNER'S YES BY NUMBER (Live Challenge): a caller that names no level gets the version the seed chooses, as the generator says, not the easiest one every time. 52 families can now give a DOK 3 version, whose round runs at least 90 seconds. Callers that name a level draw what they drew before."}
++]
+diff --git a/docs/plans/switch-ledger/functions/testCycleFunctions.js.json b/docs/plans/switch-ledger/functions/testCycleFunctions.js.json
+index 6db499dd9ee39f7762613763961715417d9da619..0484227de10203d12b7ec30be03d6c8f95976863 100644
+--- a/docs/plans/switch-ledger/functions/testCycleFunctions.js.json
++++ b/docs/plans/switch-ledger/functions/testCycleFunctions.js.json
+@@ -51,6 +51,7 @@
+ {"key":"9cdb9517a107e421","at":"+4920","box":"a","what":"class-wide operations: counts of everyone, names only of this teacher's students (tests/integration/studentMovedTest.test.mjs)"},
+ {"key":"a0a5af45d84c30c2","at":"+3753","box":"a","what":"the Test's table and its answers release show a teacher the students they have now; others are counted, not named (tests/integration/studentMovedTest.test.mjs, secureExamNavigation.test.mjs)"},
+ {"key":"a8db65d449000c71","at":"+4914","box":"a","what":"class-wide operations: counts of everyone, names only of this teacher's students (tests/integration/studentMovedTest.test.mjs)"},
++{"key":"a8fa489e3c77fb6d","at":"+642,6","box":"c","what":"The exam simulation names the lowest level, so it issues exactly the version it issued before no level stopped meaning level 0."},
+ {"key":"ad32bda09d9aae17","at":"+5819,2","box":"a","what":"a class-wide action leaves a student who has another teacher now as they are, and does not name them (tests/integration/studentMovedTest.test.mjs)"},
+ {"key":"ae5b0b7504f0e889","at":"+2043,17","box":"a","what":"one student's Test is opened and changed by the teacher they have now, for that student only, or by the Test's teacher for a student who is theirs (tests/integration/studentMovedTest.test.mjs)"},
+ {"key":"aedca23239934c78","at":"+2039,3","box":"a","what":"one student's Test is opened and changed by the teacher they have now, for that student only, or by the Test's teacher for a student who is theirs (tests/integration/studentMovedTest.test.mjs)"},
+diff --git a/docs/plans/switch-ledger/notes/live-challenge-level-not-asked.md b/docs/plans/switch-ledger/notes/live-challenge-level-not-asked.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..94c4a32725fb26d3032168e15c42bbb5c3c3a5d3
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/live-challenge-level-not-asked.md
+@@ -0,0 +1,113 @@
++# Live Challenge: the boxes of LIVE-CHALLENGE-LEVEL-NOT-ASKED
++
++**Waits for the owner's yes, by number.** The decisions page has none for this patch. The integrator asked for the cut; that approves nothing.
++
++## What was wrong
++
++A question family holds several versions, from easier to harder. Live Challenge asks for a question without naming a level, and the generator read "no level" as level 0. So every round issued the easiest version, in all 141 Algebra families that have versions. The intended behaviour was already written in the generator: "No adaptive target means legacy deterministic-random variant selection."
++
++## What changes, and its box
++
++| File | Change | Box |
++| --- | --- | --- |
++| `functions/shared/pathQuestionGeneration.mjs` | No level now means no level: the round's seed chooses the version | **(a)**, for the owner's yes by number |
++| `functions/shared/liveChallengeDraw.mjs` (new), `functions/liveChallengeFunctions.js` | A version that a round cannot present is left out before the seed chooses. Opening a round, progress, grading and the dry run share one draw. A Second Chance round keeps the version of the round it replays | **(d)**, a fix |
++| `functions/testCycleFunctions.js` | The exam simulation names the lowest level, so it issues what it always has | **(c)** |
++
++## For the owner: what people will see
++
++- Rounds now vary. The same question family can give an easier or a harder version from one game to the next.
++- **52 families that were always a DOK 1 or 2 question can now give a DOK 3 one.** No family gives DOK 4.
++- **A teacher who picks short rounds can now meet DOK 3 questions and longer rounds. Today they do not.** Today a DOK 3 family is kept out of a game whose rounds are too short for it. That check looks at the family, before any version is drawn. With this patch a DOK 1 or 2 family that turns up a DOK 3 version is not kept out: its round is lengthened to at least 90 seconds.
++- **Second Chance still asks the question the class missed.** It comes back as the same version, with new numbers, as it does today.
++- My Math Path, course Tests, Corrections and the exam simulation do not change.
++
++## Second Chance rounds
++
++A Second Chance round is the same question with a new round number, and the round number is part of the seed. On main that gave new numbers in the same version, because the version was always the easiest. When the seed chooses the version too, the replay could change version: the audit found 3,010 of 5,640 replays did, 1,474 of them to a harder one.
++
++So a replay takes its **version** from its original round's seed and its **numbers** from its own, as on main. `secondChanceOf` already records the original round; nothing new is stored. The rule is in `drawLiveChallengeQuestion`, so opening, progress and submission all follow it.
++
++- **Tests:** `tests/integration/liveChallengeVersionDraw.test.mjs` plays 42 replays through the real calls: the round opens on the original's version and marks that version's answer right. `tests/platform/liveChallengeVersionDraw.test.mjs` covers every family in the bank that has versions.
++- **A replay can come back unchanged.** In 5,640 replays, 40 for each of the 141 families, 738 had the same wording as their original round, because some versions have one fixed wording. In 276 of those the whole question was the same: every part of the drawn question, the order of its options included. The audit compared the wording only, with other seeds, and counted 732.
++- **Emulator tests: 232, all pass.** 184 in the 20 files named `liveChallenge*.test.mjs`; 23 in `challengeDryRun` (15) and `challengeSampling` (8); 24 in the three `graphFeatureRush*` files; 1 in `solverRaceStoredPlan`. The audit's 207 is the first two groups, the 22 files with "challenge" in the name.
++- **Mutations, all red:** the opening forgets the original round; the submission forgets it; both use their own seed; the replay repeats the original's numbers.
++
++## How this meets the Live Challenge game design
++
++Read: `docs/plans/2026-12-22-live-challenge-game-design.md` on `claude/lane-live-challenge-game-design`, at `52cbbb24f`. That branch held documents only; the clock and guessing repairs were not there to read.
++
++| This patch | What the design does to it |
++| --- | --- |
++| A DOK 3 round runs at least 90 seconds | **It replaces the reason.** Today that floor is what lengthens a round. With LC-2 the clock is twice an item's careful seconds, so a harder version gets its time from its own length. Until that repair is switched on, the 90 seconds stand |
++| The seed chooses the version | Nothing changes it |
++| The four draws share `drawLiveChallengeQuestion` | Nothing changes it. A repair that needs the drawn question should call it too, never draw by itself |
++
++**What the clock repair must know because of this patch: the clock has to be read from the version drawn, not from the family.** On main the two agree more often, because the easiest version is always the one drawn. With this patch, in 57 of the 141 families that have versions the DOK of the version drawn can differ from the family's own: harder than a DOK 1 or 2 family in 52, easier than a DOK 3 family in 5.
++
++- **When a round opens** (`prepareLiveChallengeRoundOpening`), the drawn question is there to read.
++- **When a game is created** (`loadChallengeCandidates`), only the family is there: no version is drawn until the round opens. A rule that leaves a family out for its length should ask it of the versions that can be drawn.
++
++**The lines do not overlap.** In `functions/liveChallengeFunctions.js` this patch adds `drawLiveChallengeQuestion` just before `buildLiveChallengePublicQuestion` and changes one line in each of the four places that draw. The clock is worked out in `loadChallengeCandidates` and `prepareLiveChallengeRoundOpening`, and in `functions/shared/liveChallenge.mjs` and `liveChallengeDifficulty.mjs`. This patch touches none of those.
++
++## Two questions left out of rounds, for the lesson rulings
++
++These versions have proper choices, but their wording makes the readiness rule look for choices it does not find. A student would have read "This question cannot be answered safely in Live Challenge". They are left out of rounds. Neither the wording nor the rule is changed here.
++
++- `mm_A_9B_v2_recover-start`, 3rd of 4 versions: "…and select the correct interpretation."
++- `mm_A2_4H_v2_downward-opening-strict-between`, 2nd of 2 versions: "…to choose the correct sign interval…"
++
++## One existing test is edited: `tests/platform/pathBankSeed.test.mjs`
++
++"The correct option is not always in the same place" draws each bank question with no level. On main that was always the easiest version. Now the seed picks, and for 2 of the 2,276 choice questions (`mm_A_4B_v2_headline-error`, `mm_A_4B_v2_improve-evidence`) it picks a version where **each box has its own options**.
++
++Old lines:
++
++```js
++const expected = String(question.responseFields?.[0]?.expected ?? '');
++const position = (question.choices || []).findIndex((choice) => String(choice?.id) === expected);
++```
++
++New lines:
++
++```js
++const field = question.responseFields?.[0];
++const expected = String(field?.expected ?? '');
++// A version may give each box its own options; those are the ones it shows.
++const options = field?.choices?.length ? field.choices : question.choices || [];
++const position = options.findIndex((choice) => String(choice?.id) === expected);
++```
++
++- **Why the old lines read the wrong list.** Such a version still inherits the family's shared options, which its boxes do not use. The key belongs to the box's own options, so the old lines did not find it. The question is right.
++- **What stays.** Every assertion: the question can be drawn, the key is among the options, and no position holds more than 40% of the keys. The 2,274 questions with shared options are read exactly as before.
++- **Two mutations, both red:** the key removed from a box's own options ("expected answer is not one of its generated options"), and the shared options no longer shuffled, key first ("100% of choice items share one answer position").
++- **What this test does not check.** Where the right option stands in a box with its own list of options. The server mixes that order (`functions/shared/boxOptionOrder.mjs`), and this patch does not change it.
++
++## Release step: no round or dry run open at the deploy
++
++A room does not store which version it drew. The server draws again from the seed when it grades. **A round shown before the deploy and answered after it could be graded against a different version.** So deploy only when nothing is open. A game still in its lobby is safe: it has shown no question.
++
++The operator runs this just before the deploy. It only reads. Run it in the `functions` folder, signed in to Google Cloud as for a deploy, with the project's id in place of `PROJECT_ID`:
++
++```sh
++node -e '
++const admin = require("firebase-admin");
++admin.initializeApp({ projectId: process.argv[1] });
++const millis = (value) => (value && value.toMillis ? value.toMillis() : 0);
++(async () => {
++  const db = admin.firestore();
++  const recent = Date.now() - 3 * 60 * 60 * 1000;
++  const rooms = await db.collection("liveChallengeRooms").where("status", "==", "running").select("teacherEmail", "currentRound", "updatedAt").get();
++  const dryRuns = await db.collection("liveChallengeDryRuns").where("updatedAt", ">=", admin.firestore.Timestamp.fromMillis(recent)).select("teacherEmail", "updatedAt").get();
++  rooms.forEach((doc) => console.log("ROUND OPEN", doc.id, doc.get("teacherEmail"), "round", Number(doc.get("currentRound")) + 1, "last change", new Date(millis(doc.get("updatedAt"))).toISOString()));
++  dryRuns.forEach((doc) => console.log("DRY RUN", doc.id, doc.get("teacherEmail"), "last change", new Date(millis(doc.get("updatedAt"))).toISOString()));
++  console.log(rooms.size + dryRuns.size === 0 ? "CLEAR: nothing open, deploy now" : "WAIT: " + rooms.size + " running game(s), " + dryRuns.size + " dry run(s) changed in the last 3 hours");
++})();
++' PROJECT_ID
++```
++
++**It prints teachers' email addresses on the operator's screen,** so the operator knows whom to ask. Do not paste its output into a chat, a ticket or a pull request.
++
++`CLEAR` means go. A dry run leaves the list when the teacher closes it, or three hours after its last change. A running game whose last change is days old was abandoned, and no one can still answer it; the operator decides.
++
++Storing the drawn version in the room would remove this step. That is a later change, for the integrator to schedule.
+diff --git a/functions/liveChallengeFunctions.js b/functions/liveChallengeFunctions.js
+index 9a834654c04f2fbd0fab31e20af24b75dae3c605..a227228fc7bbb344a6c992026eb3904d428d6070 100644
+--- a/functions/liveChallengeFunctions.js
++++ b/functions/liveChallengeFunctions.js
+@@ -667,15 +667,30 @@ function liveChallengeQuestionPlanner(mode) {
+   return planner;
+ }
+ 
+-async function buildLiveChallengePublicQuestion(db, { roomId, roundIndex, questionId, authoredQuestion = null, solutionSink = null }) {
++/**
++ * The one draw behind a round: opening it, its progress, its grading and the
++ * teacher's dry run all come through here, so they always hold the same version.
++ * A second-chance round asks its original round's version again, with new
++ * numbers of its own (liveChallengeDraw.mjs replayDrawable).
++ */
++async function drawLiveChallengeQuestion(authored, { roomId, roundIndex, questionId, secondChanceOf = null }) {
++  const { liveChallengeDrawable, replayDrawable } = await import("./shared/liveChallengeDraw.mjs");
++  const seedKey = (round) => `challenge|${roomId}|${round}|${questionId}`;
++  let drawable = liveChallengeDrawable(authored);
++  if (!drawable) return { question: null, parameters: null, reason: "No version of this question can be answered in a live round." };
++  const original = secondChanceOf?.[String(roundIndex)];
++  if (original != null) drawable = replayDrawable(drawable, await mathPath.instantiateQuestion(drawable, seedKey(original)));
++  return mathPath.instantiateQuestion(drawable, seedKey(roundIndex));
++}
++
++async function buildLiveChallengePublicQuestion(db, { roomId, roundIndex, questionId, authoredQuestion = null, secondChanceOf = null, solutionSink = null }) {
+   const authored = authoredQuestion || await readChallengeBankQuestion(db, questionId);
+   if (!authored) throw new HttpsError("failed-precondition", "A Live Challenge question is no longer in the secure bank.");
+   // A bank record may be a generator template. Live Challenge must instantiate
+   // it on the server exactly as My Math Path does; grading reconstructs the
+   // same draw from this deterministic seed, so the browser never chooses the
+   // numbers or receives the answer-bearing generator parameters.
+-  const seedKey = `challenge|${roomId}|${roundIndex}|${questionId}`;
+-  const instantiated = await mathPath.instantiateQuestion(authored, seedKey);
++  const instantiated = await drawLiveChallengeQuestion(authored, { roomId, roundIndex, questionId, secondChanceOf });
+   if (!instantiated.question) throw new HttpsError("failed-precondition", "A Live Challenge question could not be generated.");
+   const issued = { ...instantiated.question, activityRole: "practice" };
+   const plan = await mathPath.buildIssuePlan(issued);
+@@ -1453,7 +1468,7 @@ exports.gradeChallengeDryRunResponse = onCall(withCallerDistrict("gradeChallenge
+   const authoredQuestion = dryRun.roundQuestions?.[roundIndex] || null;
+   const authored = authoredQuestion || await readChallengeBankQuestion(db, questionId);
+   if (!authored) throw new HttpsError("failed-precondition", "That question is no longer in the secure bank.");
+-  const instantiated = await mathPath.instantiateQuestion(authored, `challenge|${ref.id}|${roundIndex}|${questionId}`);
++  const instantiated = await drawLiveChallengeQuestion(authored, { roomId: ref.id, roundIndex, questionId });
+   if (!instantiated.question) throw new HttpsError("failed-precondition", "That question could not be regenerated.");
+   const plan = await mathPath.buildIssuePlan(instantiated.question);
+   if (!plan.issuable) throw new HttpsError("failed-precondition", "That question can no longer be securely graded.");
+@@ -1641,7 +1656,9 @@ async function prepareLiveChallengeRoundOpening(db, { roomId, room, privateState
+   if (!questionId) throw new HttpsError("failed-precondition", "That Live Challenge round has no question.");
+   const authoredQuestion = privateState.roundQuestions?.[roundIndex] || null;
+   const solutionSink = {};
+-  const currentQuestion = await buildLiveChallengePublicQuestion(db, { roomId, roundIndex, questionId, authoredQuestion, solutionSink });
++  const currentQuestion = await buildLiveChallengePublicQuestion(db, {
++    roomId, roundIndex, questionId, authoredQuestion, secondChanceOf: privateState.secondChanceOf, solutionSink,
++  });
+   // A multi-step (DOK 3+) question never runs under DOK3_MIN_ROUND_SECONDS in
+   // a timed round, whatever the adjustment gave (liveChallengeDifficulty.mjs).
+   const { difficulty } = await liveChallengeEngine();
+@@ -3835,7 +3852,7 @@ exports.reportLiveChallengeProgress = onCall(withCallerDistrict("reportLiveChall
+     const privateAuthored = privateState.roundQuestions?.[roundIndex] || null;
+     const authored = privateAuthored || (questionId ? await readChallengeBankQuestion(db, questionId) : null);
+     if (authored) {
+-      const instantiated = await mathPath.instantiateQuestion(authored, `challenge|${roomId}|${roundIndex}|${questionId}`);
++      const instantiated = await drawLiveChallengeQuestion(authored, { roomId, roundIndex, questionId, secondChanceOf: privateState.secondChanceOf });
+       const plan = instantiated.question ? await mathPath.buildIssuePlan(instantiated.question) : null;
+       if (plan?.issuable && plan.privateGrading?.pathToolId === "stepAlgebra") {
+         const grading = await mathPath.gradePathToolResponse(plan.privateGrading, { raw: rawProgress });
+@@ -4123,8 +4140,7 @@ exports.submitLiveChallengeResponse = onCall(withCallerDistrict("submitLiveChall
+   const privateAuthored = privateState.roundQuestions?.[submittedRound] || null;
+   const authored = privateAuthored || (questionId ? await readChallengeBankQuestion(db, questionId) : null);
+   if (!authored) throw new HttpsError("failed-precondition", LIVE_CHALLENGE_QUESTION_UNAVAILABLE);
+-  const seedKey = `challenge|${roomId}|${submittedRound}|${questionId}`;
+-  const instantiated = await mathPath.instantiateQuestion(authored, seedKey);
++  const instantiated = await drawLiveChallengeQuestion(authored, { roomId, roundIndex: submittedRound, questionId, secondChanceOf: privateState.secondChanceOf });
+   if (!instantiated.question) throw new HttpsError("failed-precondition", LIVE_CHALLENGE_QUESTION_UNAVAILABLE);
+   const plan = await mathPath.buildIssuePlan(instantiated.question);
+   if (!plan.issuable) throw new HttpsError("failed-precondition", LIVE_CHALLENGE_QUESTION_UNAVAILABLE);
+diff --git a/functions/shared/liveChallengeDraw.mjs b/functions/shared/liveChallengeDraw.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..a0a751e7c30506365ca47f395d377816a83962b6
+--- /dev/null
++++ b/functions/shared/liveChallengeDraw.mjs
+@@ -0,0 +1,38 @@
++/*
++ * WHICH VERSIONS OF A QUESTION A LIVE ROUND MAY DRAW.
++ *
++ * The bank's candidates are checked by their base question, but a family with
++ * versions issues one of the versions, and a version can be one a round cannot
++ * present (liveChallenge.mjs liveChallengeResponseReadiness): the student would
++ * read "This question cannot be answered safely in Live Challenge".
++ *
++ * So those versions are left out BEFORE the round's seed chooses. The choice
++ * depends only on the question and the seed, never on a retry, so opening a
++ * round, reading its progress and grading its answer all draw the same version.
++ * A family with nothing to leave out is returned as it is, and draws exactly
++ * what it drew before.
++ *
++ * A SECOND-CHANCE ROUND ASKS THE SAME QUESTION AGAIN. It has a round number, and
++ * so a seed, of its own. Left to that seed it could come back as another
++ * version, sometimes a harder one, when the class was told it would see again
++ * what it missed. So its version is the one its original round drew, and only
++ * its numbers come from its own seed.
++ */
++
++import { effectivePathVariants, hasPathVariants } from './pathQuestionGeneration.mjs';
++import { liveChallengeEligible } from './liveChallenge.mjs';
++
++/** The question with only the versions a live round can present; null when it has none. */
++export const liveChallengeDrawable = (question) => {
++  if (!hasPathVariants(question)) return question;
++  const versions = effectivePathVariants(question);
++  const answerable = versions.filter((entry) => liveChallengeEligible(entry.template));
++  if (answerable.length === versions.length) return question;
++  return answerable.length ? { ...question, variants: answerable.map((entry) => entry.variant) } : null;
++};
++
++/** The question with only the version its original round drew. `originalDraw` is that round's draw of this same question. */
++export const replayDrawable = (question, originalDraw) => {
++  const version = effectivePathVariants(question).find((entry) => entry.variant && entry.variantIndex === originalDraw?.parameters?.__variantIndex);
++  return version ? { ...question, variants: [version.variant] } : question;
++};
+diff --git a/functions/shared/pathQuestionGeneration.mjs b/functions/shared/pathQuestionGeneration.mjs
+index daeb8f8e598c9fea196e9e123d671d6096080809..b419382b38d2a0ebd88897cc51155d4aafebe1ae 100644
+--- a/functions/shared/pathQuestionGeneration.mjs
++++ b/functions/shared/pathQuestionGeneration.mjs
+@@ -595,7 +595,9 @@ export const hasPathGenerator = (question) => Boolean(
+   || (Array.isArray(question?.variants) && question.variants.some((variant) => hasDirectPathGenerator(variant)))
+ );
+ 
++// Null is "no preference", which Number(null) would read as level 0.
+ const finitePreference = (value) => {
++  if (value == null) return null;
+   const numeric = Number(value);
+   return Number.isFinite(numeric) ? numeric : null;
+ };
+diff --git a/functions/testCycleFunctions.js b/functions/testCycleFunctions.js
+index 5c72fca6d43af717927e1044185a20101107784c..73a819f0ef15080521037027dcb7b8524b382799 100644
+--- a/functions/testCycleFunctions.js
++++ b/functions/testCycleFunctions.js
+@@ -660,7 +660,12 @@ async function buildSimulationExamItem({ examSessionId, session, position, runti
+   if (!candidates.length) throw new HttpsError("failed-precondition", `No unused secure ${session.examType} exam items are available.`);
+   const authored = secureExamNavigation.seededOrder(`${examSessionId}|${position}`, candidates, (question) => question?.id)[0];
+   const questionInstanceId = mathPath.runtimeId("examq");
+-  const instantiated = await mathPath.instantiateQuestion(authored, `${examSessionId}|${questionInstanceId}`);
++  // The lowest level, named: a simulation keeps issuing each family's easiest
++  // version, as it always has (a call with no level now means a random version).
++  const instantiated = await mathPath.instantiateQuestion(authored, `${examSessionId}|${questionInstanceId}`, {
++    preferredDok: 0,
++    preferredDifficultyBand: 0,
++  });
+   if (!instantiated.question) throw new HttpsError("failed-precondition", "This secure exam item could not be generated.");
+   const issuedQuestion = instantiated.question;
+   const issuePlan = await mathPath.buildIssuePlan(issuedQuestion);
+diff --git a/tests/integration/liveChallengeVersionDraw.test.mjs b/tests/integration/liveChallengeVersionDraw.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..74a759e041f2fbc38617feb9579f387d7abc3000
+--- /dev/null
++++ b/tests/integration/liveChallengeVersionDraw.test.mjs
+@@ -0,0 +1,176 @@
++// WHICH VERSION OF A QUESTION A LIVE ROUND ISSUES, through the four callables
++// that draw it, against a real Firestore. Run through `npm run test:challenge-finish`.
++//
++// A question family holds several versions. Live Challenge asks for no level, and
++// the generator read "no level" as level 0, so every round issued the easiest
++// version. Now the round's seed chooses. The draw is made four times: when a
++// round opens, when a teacher answers a dry run, when a student's work in
++// progress is read, and when their answer is graded. All four must land on the
++// version that was shown, and never on one a round cannot present.
++//
++// A second-chance round is the same question at a new round number, so with a
++// seed of its own. It must come back as the version its original round showed,
++// with new numbers, when it opens and when it is graded.
++//
++// The shown version is found here without the server's rule: the family is
++// issued once for each of its versions with the round's own seed, and the prompt
++// the callable returned says which one it was.
++
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { createRequire } from 'node:module';
++import { randomUUID } from 'node:crypto';
++import { readFileSync } from 'node:fs';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++
++const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
++const require = createRequire(import.meta.url);
++assert.ok(process.env.FIRESTORE_EMULATOR_HOST, 'Run through npm run test:challenge-finish.');
++
++const functionsIndex = require(path.join(repo, 'functions/index.js'));
++const admin = require(path.join(repo, 'functions/node_modules/firebase-admin'));
++const mathPath = require(path.join(repo, 'functions/lib/mathPath.js'));
++const { SOLVER_RACE_CATALOG } = await import(path.join(repo, 'functions/shared/solverRace.mjs'));
++const db = admin.firestore();
++
++const TEACHER = 'version-draw-teacher@example.com';
++const STUDENT = 'version-draw-student';
++const STANDARD = 'VERSIONDRAW1';
++const GAMES = 14;
++const teacher = (data) => ({ auth: { uid: `${TEACHER}-uid`, token: { role: 'teacher', email: TEACHER, email_verified: true } }, data, rawRequest: { headers: {} } });
++const student = (data) => ({ auth: { uid: `${STUDENT}-uid`, token: { role: 'student', studentId: STUDENT, email: `${STUDENT}@example.com`, email_verified: true } }, data, rawRequest: { headers: {} } });
++
++const bank = (course) => JSON.parse(readFileSync(path.join(repo, `functions/seeds/pathQuestionBank/${course}_pathQuestionBank_seed.json`), 'utf8')).documents;
++// A table's rows as the bank's release stores them (lib/pathContentCompiler.js): Firestore takes no array in an array.
++const stored = (value) => JSON.parse(JSON.stringify(value), (key, entry) => (key === 'rows' && Array.isArray(entry) ? entry.map((row) => (Array.isArray(row) ? { cells: row } : row)) : entry));
++const own = (question) => ({ ...stored(question), id: `version-draw-${question.id}`, courseId: 'algebra1', alignmentKeys: [`texas:${STANDARD}`] });
++const race = (id) => SOLVER_RACE_CATALOG.find((entry) => entry.id === `solverRace_linearEquation_${id}`);
++const { prompt, ...solver } = race('two_step');
++// No bank family has versions on the algebra workspace, the one tool whose work
++// in progress is graded, so the progress call gets a family made for this file.
++const SOLVER = own({
++  ...solver, prompt, id: 'solver', familyId: 'solver', dok: 1, difficultyBand: 1,
++  variants: ['two_step', 'negative_coefficient', 'both_sides', 'signed_both_sides'].map((id, index) => {
++    const { equation, equationLatex, expectedFinalRelation, operationTags, complexityTags } = race(id);
++    return { equation, equationLatex, expectedFinalRelation, operationTags, complexityTags, prompt: `${prompt} (${id})`, dok: 1 + (index > 1 ? 1 : 0), difficultyBand: 1 + index };
++  }),
++});
++const FAMILIES = [
++  own(bank('algebra1').find((entry) => entry.id === 'mm_A_9B_v2_recover-start')),
++  own(bank('algebra2').find((entry) => entry.id === 'mm_A2_4H_v2_downward-opening-strict-between')),
++  own(bank('algebra1').find((entry) => entry.id === 'mm_A_10E_v2_reverse-factor-from-root-structure')),
++  SOLVER,
++];
++/** The versions a round cannot present, by their place in the family. */
++const UNANSWERABLE = { [FAMILIES[0].id]: 2, [FAMILIES[1].id]: 1 };
++const lowestOf = (family) => family.variants.map((variant, index) => [variant.difficultyBand ?? family.difficultyBand, variant.dok ?? family.dok, index]).sort((a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2])[0][2];
++
++const writes = db.batch();
++FAMILIES.forEach((family) => writes.set(db.collection('pathQuestionBank').doc(family.id), family));
++await writes.commit();
++
++/** Every version of the family as this round's seed would fill it. */
++const versionsFor = async (family, seedKey) => Promise.all(family.variants.map(async (variant) => (await mathPath.instantiateQuestion({ ...family, variants: [variant] }, seedKey)).question));
++const answerTo = async (question) => {
++  const { privateGrading } = await mathPath.buildIssuePlan(question);
++  return question.expectedFinalRelation
++    ? { raw: { finalRelation: question.expectedFinalRelation } }
++    : { responses: Object.fromEntries(privateGrading.fields.map((field) => [field.id, field.expected])) };
++};
++
++const rounds = [];
++for (let game = 0; game < GAMES; game += 1) {
++  const created = await functionsIndex.createChallengeDryRun.run(teacher({ courseId: 'algebra1', standardCode: STANDARD, roundCount: FAMILIES.length, timingMode: 'pace' }));
++  const { questionIds } = (await db.collection('liveChallengeDryRuns').doc(created.dryRunId).get()).data();
++  for (const [roundIndex, questionId] of questionIds.entries()) {
++    const family = FAMILIES.find((entry) => entry.id === questionId);
++    const versions = await versionsFor(family, `challenge|${created.dryRunId}|${roundIndex}|${questionId}`);
++    const shown = created.rounds[roundIndex].question.prompt;
++    rounds.push({ dryRunId: created.dryRunId, questionIds, roundIndex, family, shown, version: versions.findIndex((entry) => entry.prompt === shown), versions });
++  }
++}
++
++/** The same rounds as a real game: a room with the dry run's id has the same seeds. */
++const openRoom = async ({ dryRunId, questionIds, roundIndex, family }) => {
++  await db.collection('liveChallengeRooms').doc(dryRunId).set({
++    schemaVersion: 2, teacherEmail: TEACHER, status: 'running', currentRound: roundIndex, roundCount: questionIds.length, roundSeconds: 60,
++    ...(family === SOLVER ? { challengeMode: 'solverRace' } : {}),
++    roundVersion: 1, roundToken: 'token',
++    roundStartedAt: admin.firestore.Timestamp.fromMillis(Date.now() - 1000), roundEndsAt: admin.firestore.Timestamp.fromMillis(Date.now() + 600_000),
++  });
++  await db.collection('liveChallengePrivate').doc(dryRunId).set({ schemaVersion: 2, roomId: dryRunId, teacherEmail: TEACHER, scheduledRoundCount: questionIds.length, questionIds, secondChanceOf: {} });
++  await db.collection('liveChallengePrivate').doc(dryRunId).collection('players').doc(STUDENT).set({ studentId: STUDENT, playerKey: 'pk', alias: 'Otter', joined: true, score: 0, correctCount: 0, roundsAnswered: 0, streak: 0, answeredRound: -1 });
++  await db.collection('liveChallengeInvites').doc(STUDENT).set({ roomId: dryRunId, playerKey: 'pk', alias: 'Otter', status: 'running', teacherEmail: TEACHER });
++  return { roomId: dryRunId, roundIndex, roundVersion: 1, roundToken: 'token' };
++};
++
++test('opening a round: the seed chooses the version, not always the easiest, and never one a round cannot present', () => {
++  assert.equal(rounds.length, GAMES * FAMILIES.length);
++  for (const family of FAMILIES) {
++    const drawn = rounds.filter((round) => round.family === family).map((round) => round.version);
++    assert.ok(drawn.every((version) => version >= 0), `${family.id}: every round shows one of the family's versions`);
++    assert.ok(!drawn.includes(UNANSWERABLE[family.id]), `${family.id}: ${drawn} includes the version no round can present`);
++    const answerable = family.variants.length - (family.id in UNANSWERABLE ? 1 : 0);
++    if (answerable > 1) assert.ok(drawn.some((version) => version !== lowestOf(family)), `${family.id}: ${GAMES} rounds, always the easiest version`);
++  }
++});
++
++test('a teacher\'s dry run is graded against the version it showed', async () => {
++  for (const round of rounds) {
++    const graded = await functionsIndex.gradeChallengeDryRunResponse.run(teacher({ dryRunId: round.dryRunId, roundIndex: round.roundIndex, responsePayload: await answerTo(round.versions[round.version]) }));
++    assert.equal(graded.isCorrect, true, `${round.family.id} version ${round.version}: ${round.shown}`);
++  }
++});
++
++test('a student\'s work in progress is read against the version the round showed', async () => {
++  for (const round of rounds.filter((entry) => entry.family === SOLVER)) {
++    const identity = await openRoom(round);
++    const wrong = round.versions[(round.version + 1) % round.versions.length];
++    const other = await functionsIndex.reportLiveChallengeProgress.run(student({ ...identity, responsePayload: await answerTo(wrong) }));
++    assert.equal(other.recorded, true);
++    assert.notEqual(other.milestoneAccepted, true, 'another version\'s answer earns nothing');
++    const report = await functionsIndex.reportLiveChallengeProgress.run(student({ ...identity, responsePayload: await answerTo(round.versions[round.version]) }));
++    assert.equal(report.milestoneAccepted, true, `version ${round.version}: ${round.shown}`);
++  }
++});
++
++test('a student\'s answer is graded against the version the round showed', async () => {
++  for (const round of rounds) {
++    const identity = await openRoom(round);
++    const graded = await functionsIndex.submitLiveChallengeResponse.run(student({ ...identity, submissionId: randomUUID(), responsePayload: await answerTo(round.versions[round.version]), humanElapsedMs: 5_000, connectionQuality: 'synchronized' }));
++    assert.equal(graded.isCorrect, true, `${round.family.id} version ${round.version}: ${round.shown}`);
++  }
++});
++
++test('a second-chance round has the version of the round it replays, with numbers of its own, opened and graded', async () => {
++  const scheduled = FAMILIES.length;
++  let elsewhere = 0;
++  let renumbered = 0;
++  for (const round of rounds.filter((entry) => entry.family !== SOLVER)) {
++    const { dryRunId: roomId, questionIds, roundIndex, family } = round;
++    // The last scheduled round is over, and the student missed only this one.
++    await openRoom({ ...round, roundIndex: scheduled - 1 });
++    const privateRef = db.collection('liveChallengePrivate').doc(roomId);
++    await privateRef.collection('players').doc(STUDENT).set({ answeredRound: scheduled - 1, roundsAnswered: scheduled, answeredRounds: questionIds.map((id, index) => index), missedRounds: [roundIndex] }, { merge: true });
++    await functionsIndex.advanceLiveChallenge.run(teacher({ roomId }));
++    assert.deepEqual((await privateRef.get()).data().secondChanceOf, { [scheduled]: roundIndex });
++
++    const roomRef = db.collection('liveChallengeRooms').doc(roomId);
++    const room = (await roomRef.get()).data();
++    assert.equal(room.currentRound, scheduled);
++    const replaySeed = `challenge|${roomId}|${scheduled}|${family.id}`;
++    const versions = await versionsFor(family, replaySeed);
++    const expected = versions[round.version];
++    assert.equal(room.currentQuestion.prompt, expected.prompt, `${family.id}: round ${roundIndex + 1} showed version ${round.version}`);
++    if (expected.prompt !== round.shown) renumbered += 1;
++    if ((await mathPath.instantiateQuestion(family, replaySeed)).question.prompt !== expected.prompt) elsewhere += 1;
++
++    await roomRef.set({ startsAt: admin.firestore.Timestamp.fromMillis(Date.now() - 1000), roundStartedAt: admin.firestore.Timestamp.fromMillis(Date.now() - 1000) }, { merge: true });
++    const graded = await functionsIndex.submitLiveChallengeResponse.run(student({ roomId, roundIndex: scheduled, roundVersion: room.roundVersion, roundToken: room.roundToken, submissionId: randomUUID(), responsePayload: await answerTo(expected), humanElapsedMs: 5_000, connectionQuality: 'synchronized' }));
++    assert.equal(graded.secondChance, true);
++    assert.equal(graded.isCorrect, true, `${family.id} version ${round.version}, replayed: ${expected.prompt}`);
++  }
++  assert.ok(renumbered > 0, 'a replay has numbers of its own');
++  assert.ok(elsewhere > 5, `only ${elsewhere} replays would have changed version by their own seed: this test proves nothing`);
++});
+diff --git a/tests/platform/liveChallengeVersionDraw.test.mjs b/tests/platform/liveChallengeVersionDraw.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..9d0f9ad46f5aedc81df00296f2ca0f33aafc03c0
+--- /dev/null
++++ b/tests/platform/liveChallengeVersionDraw.test.mjs
+@@ -0,0 +1,129 @@
++/*
++ * NO LEVEL ASKED FOR IS NOT LEVEL 0.
++ *
++ * mathPath.instantiateQuestion sends null when a caller names no level, and the
++ * generator read null as the number 0, so a family with versions always issued
++ * its easiest one. Live Challenge is the caller that names none. What it should
++ * do was already written down: "No adaptive target means legacy
++ * deterministic-random variant selection" (pathQuestionGeneration.mjs).
++ *
++ * Held here: the seed chooses when no level is asked for; a caller that names a
++ * level (My Math Path, the course Test) draws exactly what it drew before; the
++ * exam simulation names the lowest level, so it keeps issuing what it always
++ * has; and no version a live round cannot present is ever drawn. The four Live
++ * Challenge calls run against a real Firestore in
++ * tests/integration/liveChallengeVersionDraw.test.mjs.
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { createHash } from 'node:crypto';
++import { createRequire } from 'node:module';
++import { readFileSync, readdirSync } from 'node:fs';
++import { effectivePathVariants, hasPathVariants } from '../../functions/shared/pathQuestionGeneration.mjs';
++import { liveChallengeEligible } from '../../functions/shared/liveChallenge.mjs';
++import { liveChallengeDrawable, replayDrawable } from '../../functions/shared/liveChallengeDraw.mjs';
++
++const require = createRequire(import.meta.url);
++const mathPath = require('../../functions/lib/mathPath.js');
++const { resolveAdaptiveRigor } = require('../../functions/lib/rigorPolicy.js');
++const source = (file) => readFileSync(new URL(`../../functions/${file}`, import.meta.url), 'utf8');
++const folder = new URL('../../functions/seeds/pathQuestionBank/', import.meta.url);
++const bank = readdirSync(folder).flatMap((file) => JSON.parse(readFileSync(new URL(file, folder), 'utf8')).documents || []).filter((question) => question.active !== false);
++
++const family = {
++  id: 'level-family', prompt: 'x', dok: 2, difficultyBand: 3,
++  generator: { version: 1, parameters: { a: { type: 'int', min: 1, max: 9 } } },
++  responseFields: [{ id: 'answer', inputProfile: 'number', expected: '{{a}}' }],
++  variants: [[1, 1], [2, 2], [2, 2], [2, 3], [3, 4]].map(([dok, difficultyBand], index) => ({ dok, difficultyBand, prompt: `Version ${index}: {{a}}` })),
++};
++const versionOf = async (question, seed, options) => Number(/Version (\d)/.exec((await mathPath.instantiateQuestion(question, seed, options)).question.prompt)[1]);
++const seeds = Array.from({ length: 80 }, (_, index) => `level-${index}`);
++
++test('with no level the seed chooses among all versions, and the same seed chooses the same one', async () => {
++  const drawn = await Promise.all(seeds.map((seed) => versionOf(family, seed)));
++  assert.deepEqual([...new Set(drawn)].sort(), [0, 1, 2, 3, 4]);
++  assert.deepEqual(await Promise.all(seeds.map((seed) => versionOf(family, seed))), drawn);
++  assert.deepEqual(await Promise.all(seeds.map((seed) => versionOf(family, seed, { preferredDok: null, preferredDifficultyBand: null }))), drawn);
++});
++
++test('with a level, every draw is the one it was before the change', async () => {
++  const draws = [];
++  for (const preferredDok of [0, 1, 2, 3]) {
++    for (const preferredDifficultyBand of [0, 1, 2, 3, 4, 5]) {
++      for (const seed of seeds.slice(0, 25)) draws.push(await mathPath.instantiateQuestion(family, seed, { preferredDok, preferredDifficultyBand }));
++    }
++  }
++  // Taken on main d542afea7, before the change.
++  assert.equal(createHash('sha256').update(JSON.stringify(draws)).digest('hex'), '81b5b815a5dc0b1b946b5387150c5eff211bd41858a3184ad9a00ada763a1ad8');
++});
++
++test('My Math Path always names a level', () => {
++  for (const courseLevel of ['standard', 'honors', undefined]) {
++    for (const profile of [undefined, {}, { mastery: { status: 'Mastered' } }, { mastery: { status: 'Developing' } }, { mastery: { status: 'Needs Attention', estimate: 20 } }]) {
++      const rigor = resolveAdaptiveRigor({ courseLevel, profile });
++      assert.ok(rigor.preferredDok >= 1 && rigor.preferredDifficultyBand >= 1, JSON.stringify(rigor));
++    }
++  }
++  assert.match(source('mathPathFunctions.js'), /instantiateQuestion\([\s\S]{0,400}preferredDok,\s+preferredDifficultyBand,/);
++});
++
++test('the exam simulation names the lowest level, and issues what it always has', async () => {
++  assert.match(source('testCycleFunctions.js'), /instantiateQuestion\(authored, `\$\{examSessionId\}\|\$\{questionInstanceId\}`, \{\s+preferredDok: 0,\s+preferredDifficultyBand: 0,\s+\}\)/);
++  for (const seed of seeds) assert.equal(await versionOf(family, seed, { preferredDok: 0, preferredDifficultyBand: 0 }), 0);
++});
++
++test('every Live Challenge call draws through the one function', () => {
++  const live = source('liveChallengeFunctions.js');
++  const [draw] = /async function drawLiveChallengeQuestion\([\s\S]*?\n\}\n/.exec(live);
++  assert.equal(live.replace(draw, '').includes('mathPath.instantiateQuestion('), false, 'only drawLiveChallengeQuestion draws');
++  assert.equal(live.match(/= await drawLiveChallengeQuestion\(/g).length, 4, 'opening, dry-run grading, progress, submission');
++});
++
++test('a second-chance round keeps the version of its original round and draws its own numbers', async () => {
++  let other = 0;
++  for (const question of bank.filter((entry) => hasPathVariants(entry) && liveChallengeEligible(entry))) {
++    const drawable = liveChallengeDrawable(question);
++    for (let game = 0; game < 6; game += 1) {
++      const original = await mathPath.instantiateQuestion(drawable, `challenge|replay-${game}|0|${question.id}`);
++      const seed = `challenge|replay-${game}|8|${question.id}`;
++      const pinned = replayDrawable(drawable, original);
++      const version = drawable.variants[original.parameters.__variantIndex];
++      assert.deepEqual(pinned.variants, [version], question.id);
++      // Exactly that version as the replay's own seed fills it, whichever way it is asked for.
++      const { question: replay } = await mathPath.instantiateQuestion(pinned, seed);
++      const { variants: unused, ...base } = question;
++      assert.deepEqual(replay, (await mathPath.instantiateQuestion({ ...base, ...version }, seed)).question, question.id);
++      if ((await mathPath.instantiateQuestion(drawable, seed)).parameters.__variantIndex !== original.parameters.__variantIndex) other += 1;
++    }
++  }
++  assert.ok(other > 100, `${other} replays would have changed version by their own seed`);
++  assert.equal(replayDrawable(family, { parameters: null }), family);
++  const single = { id: 'one', prompt: 'x' };
++  assert.equal(replayDrawable(single, { parameters: null }), single);
++});
++
++test('no family in the bank can put a question in a round that a student cannot answer', async () => {
++  const left = {};
++  let families = 0;
++  for (const question of bank.filter((entry) => hasPathVariants(entry) && liveChallengeEligible(entry))) {
++    families += 1;
++    const drawable = liveChallengeDrawable(question);
++    const removed = effectivePathVariants(question).filter((entry) => !liveChallengeEligible(entry.template)).map((entry) => entry.variantIndex);
++    if (removed.length) left[question.id] = removed;
++    else assert.equal(drawable, question, `${question.id}: nothing to leave out, nothing changed`);
++    for (let index = 0; index < 20; index += 1) {
++      const { question: issued, reason } = await mathPath.instantiateQuestion(drawable, `challenge|sweep-${index}|0|${question.id}`);
++      assert.ok(issued, `${question.id}: ${reason}`);
++      assert.ok(liveChallengeEligible(issued), `${question.id}: "${issued.prompt}" cannot be answered safely in a round`);
++    }
++  }
++  assert.ok(families >= 141, `${families} families`);
++  // Both ask for a choice in words the readiness rule reads as choices that are missing.
++  assert.deepEqual(left, { 'mm_A_9B_v2_recover-start': [2], 'mm_A2_4H_v2_downward-opening-strict-between': [1] });
++});
++
++test('a family with no version a round can present is refused, not drawn', () => {
++  const unusable = { ...family, prompt: 'Select the correct answer.', variants: family.variants.map((variant) => ({ ...variant, prompt: 'Select the correct answer.' })) };
++  assert.equal(liveChallengeEligible(unusable), false);
++  assert.equal(liveChallengeDrawable(unusable), null);
++});
+diff --git a/tests/platform/pathBankSeed.test.mjs b/tests/platform/pathBankSeed.test.mjs
+index 53d93be1935470240a609c875d23584b07d3d85a..fcb364a7f0bb44878c51002af2f856f8859b137c 100644
+--- a/tests/platform/pathBankSeed.test.mjs
++++ b/tests/platform/pathBankSeed.test.mjs
+@@ -188,8 +188,11 @@ test('the correct option is not always in the same place', async () => {
+     const instantiated = await mathPath.instantiateQuestion(entry, `choice-position|${entry.id}`);
+     const question = instantiated.question;
+     assert.ok(question, `${entry.id} could not be instantiated for choice-position audit`);
+-    const expected = String(question.responseFields?.[0]?.expected ?? '');
+-    const position = (question.choices || []).findIndex((choice) => String(choice?.id) === expected);
++    const field = question.responseFields?.[0];
++    const expected = String(field?.expected ?? '');
++    // A version may give each box its own options; those are the ones it shows.
++    const options = field?.choices?.length ? field.choices : question.choices || [];
++    const position = options.findIndex((choice) => String(choice?.id) === expected);
+     assert.ok(position >= 0, `${entry.id}'s expected answer is not one of its generated options`);
+     counts.set(position, (counts.get(position) || 0) + 1);
+     total += 1;

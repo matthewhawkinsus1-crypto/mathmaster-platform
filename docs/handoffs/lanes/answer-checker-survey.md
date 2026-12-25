@@ -101,6 +101,10 @@ Where they are: Algebra I bank 103, Algebra II bank 209, the district DOL 2 test
 
 ## Latest, newest first (UTC from the clock)
 
+- **2026-12-25 18:29 UTC: set E (rows 14 and 17) is joined; its runs are under way.** Base: the head of pull request #1013, commit `3ddc815015ae15e78e2d525cc786ba8148faa0cb`, tree `5093e28206047e2742d3009e7e3ef227715c7182`. End tree: `1375e8140c4853663d3818f6e05fa6ba7c011545`. The owner's merge question: Q544, yes. Five files under `slice-patches/set-e/`, with a README. No line of code, bank or test changed in the joining. Ledger 0 in one step; no test lost. My brief lets me push to this branch only, so the series is here as files and not on `claude/lanes-set-e`.
+  - Under way on the end tree: 446 platform and tool test files (all that change, all that name a changed file, all that scan the source), the tool job and plain checks, first load, 11 emulator suites, 6 browser jobs with `polish-screens`.
+  - **Regression (O10) is not in set E and not in Q544.** On the old base, tree `6a07e8f1c1cb`: 1,342 tests of the files that read the bank, 0 fail; tools 2,063; plain checks clean; `polish-screens` and `secured-tool-browser-contract` pass. Its last two browser jobs were stopped by my time limit and are not run: that base is dead. It has to be cut again on set E.
+
 - **2026-12-25 17:41 UTC: READY ON MAIN: similar-problem, labels and Live Challenge, after the secure Test pair, in this order.** Each has the owner's yes and audit two's TAKE on tree `5749415b0323` (16:28). All in `slice-patches/`.
 
     | | File | sha256 | Owner | Tree on main `ec2d0ec5700a`, each on the rows above |
