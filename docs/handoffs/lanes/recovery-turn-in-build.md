@@ -2,6 +2,27 @@
 
 Newest first. Branch `claude/lane-recovery-turn-in-build`. Each entry names its own base.
 
+## 2026-12-25, 15:53 UTC: the rest of what this lane held is on today's main: three more patches
+
+Base: main `bbd2fce5a9fd`. All in `slice-patches/held/`, all owner-gated (words), all sent to audit one. **Not READY yet:** the proving runs are going.
+
+| Patch | sha256 | Tree | The owner's question |
+|---|---|---|---|
+| Cut 10 (polish row 369): `OWNER-GATED-cut-10-assignment-page-working-now-ON-bbd2fce5a.patch` | `5b36523844b6bb04f8c74dc2d02f1db251f3cfa79ab33402d31ecfa09d9707a5` | `e500a4da1bdd` | May the assignment's panel say "Checking who is working now…" until it knows? |
+| Gradebook words, cuts 2, 4 and 5 as one: `OWNER-GATED-GRADEBOOK-WORDS-cuts-2-4-5-ONE-PULL-REQUEST-ON-bbd2fce5a.patch` | `7a4d494c2446ed0b73e8c5c56f30b1ce4d1c69d9d41581c672d02b9fe68c6f17` | `bfc3414fa166` | May a student's Details show their own answers after a Recovery, a closed lesson say "Closed", and each part of the lesson have a heading? |
+| **New:** Recovery in plain words (polish rows 114, and 91 for its Recovery sentence): `OWNER-GATED-RECOVERY-PLAIN-WORDS-ON-bbd2fce5a.patch` | `72b82d986ec05a4b8fbebaa0e44e76b80cda118f59160f067ef4b4003d1f97b1` | `4fe9a94e8505` | May "Question Family" read "MathMaster makes fresh versions of this question"? |
+| The same, for after the Recovery set and cut 6: `OWNER-GATED-RECOVERY-PLAIN-WORDS-ON-TOP-OF-THE-RECOVERY-SET-AND-CUT-6-ON-bbd2fce5a.patch` | `d8b99a1858d2d218a2d28a0653298a5b79b1c91d896b353bab8d01616dbf8080` | `27c4b7529075` | the same |
+
+- The first three go on main in any order, alone or together (together: tree `999c3a003117`). The first two also go on top of the Recovery set as they are. Everything this lane holds, joined: tree `db0d04d03815`; ledger from main in one step 0, order test and all 13 changed test files 144 of 144.
+- **What changed in the gradebook cuts since the last form:** joined on main's new table, and the mark for a waiting Recovery says "Grade Export", as the menu does.
+- **The new cut.** A teacher reviewing a lesson read "none of its 2 questions reference a generator-backed Question Family". Now: "MathMaster cannot make fresh versions of any of its 2 questions, so students will not be offered a Recovery." Four Recovery notes said "Grade Transfer"; they say "Grade Export". Four old tests expect the new words, none is loosened. It takes in the old cuts 8 and 11. Each changed file put back turns its test red.
+- **Server words:** `previewRecoveryContentUpgrade` and `commitRecoveryContentUpgrade` keep the old words until they are released. Nothing breaks if they are not.
+- **Withdrawn:** cut 8B. On main a closed lesson no longer lists its questions, so there is nothing left for it to change.
+- **Known limit, in the gradebook note:** a student's own extension loads after the lesson, so for a moment (or for as long as that record cannot be read) their row can say "Closed" though they can still work. The grade is not affected.
+- **Checked first:** no open pull request touches the assignment panel, the gradebook table, the readiness words or the Recovery notes.
+
+**The Recovery set (entry below):** its platform tests on the end tree `b281b74f0e86` are in: 258 files, 3,211 of 3,211. Emulators, first load and browser jobs are still running.
+
 ## 2026-12-25, 15:43 UTC: the work order of 25 December: O80 is built; O78, O79 and cut 6 are on today's main
 
 Base: main `bbd2fce5a9fd` (tree `6af0a9685736`). All in `slice-patches/held/`, all owner-gated, all with audit one. **Not READY yet:** the proving runs on the end tree have just started.
