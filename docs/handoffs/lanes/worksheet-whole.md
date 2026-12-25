@@ -31,7 +31,7 @@ Left as they are: "use technology", "the matrix calculator" and "run linear regr
 
 ## 2026-12-25, 16:05 UTC: 2, 2B and 3 on `main` `bbd2fce5a9fd`
 
-1 is on `main` already. 2 and 2B are the same files; **3 is cut again (R2), ledger records only.** Hashes and trees are at the top of `slice-patches/README.md`. Ledger 0 for each on its parent, and 0 from `main` over the set with the new one-record join (1 without it); the ledger-order test passes after each. On the tree after 3, every platform test that reads these files or scans the source: 264 files, 2,598 tests, 0 fail, 0 skipped. **Not ready yet:** the audit's word on the new cut, and CI's browser jobs, which are running.
+1 is on `main` already. 2 and 2B are the same files; **3 is cut again (R2), ledger records only.** Hashes and trees are at the top of `slice-patches/README.md`. Ledger 0 for each on its parent, and 0 from `main` over the set with the new one-record join (1 without it); the ledger-order test passes after each. On the tree after 3, every platform test that reads these files or scans the source: 264 files, 2,598 tests, 0 fail, 0 skipped. **CI's browser jobs on the tree after 3** (`aee0cde3f1db`, rig `308fa23a5`, alarm proved, CI's fonts): 6 asked, 6 ran, 6 passed: `teacher`, `teacher-drafts`, `question-editor`, `honors-ccmr`, `polish-screens`, `teacher-new-view`. The lead lists 2, 2B, 3 and the join as READY ON MAIN.
 
 ## 2026-12-24, 15:15 UTC: the firm base, checked for 1, 2, 2B and 3
 
