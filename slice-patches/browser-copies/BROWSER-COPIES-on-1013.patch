@@ -1,0 +1,1003 @@
+From 97d863448b175c7957c6919102d518f1b5a494c7 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 16:49:07 +0000
+Subject: [PATCH] What a teacher's browser keeps is deleted when it should go
+
+The records this browser keeps for a teacher are deleted as they sign out, and
+on Home once the server's own list no longer has a student it had. Never while
+any account's work is unsent or another tab is open: then it is owed and done
+later. A student's browser is as it was. The new module loads after Home.
+npm run test:stored-copy-browser:emulator holds it to the real library in a
+real browser.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFkJmUHu2kvjR8HPnSv
+---
+ .../src/app/teacher/TeacherWorkspace.jsx.json |   5 +
+ .../src/app/teacher/storedCopy.js.json        |   3 +
+ .../app/teacher/teacherPanelPrefetch.js.json  |   2 +
+ package.json                                  |   1 +
+ src/app/teacher/TeacherWorkspace.jsx          |  16 +-
+ src/app/teacher/storedCopy.js                 | 211 +++++++++++++
+ src/app/teacher/teacherPanelPrefetch.js       |  31 +-
+ tests/browser/realRules/storedCopyJourney.mjs | 248 +++++++++++++++
+ tests/platform/appShellSplit.test.mjs         |   5 +-
+ tests/platform/firstLoadTeacherHome.test.mjs  |   2 +-
+ tests/platform/storedCopy.test.mjs            | 283 ++++++++++++++++++
+ 11 files changed, 799 insertions(+), 8 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/src/app/teacher/storedCopy.js.json
+ create mode 100644 src/app/teacher/storedCopy.js
+ create mode 100644 tests/browser/realRules/storedCopyJourney.mjs
+ create mode 100644 tests/platform/storedCopy.test.mjs
+
+diff --git a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
+index 52a79d491..c407f01cc 100644
+--- a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
++++ b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
+@@ -28,6 +28,8 @@
+ {"key":"5294f7a9a0865d0e","at":"+985","box":"c","what":"The same view, read from the object already made: no behaviour change"},
+ {"key":"551221c0d99c8853","at":"+530,2","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+ {"key":"55c7165acadf2aa0","at":"+705","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
++{"key":"5a6b1ebc24cba36d","at":"+605","box":"d","what":"Administration's Log Out goes through the same sign-out"},
++{"key":"5eb5a17ce8cc5f92","at":"+1061","box":"d","what":"the new view's Log Out goes through the same sign-out"},
+ {"key":"638b9e51686ca8e3","at":"+325","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
+ {"key":"6a427b12627a6a48","at":"+53","box":"a","what":"\"Open full student record\", for the owner's yes (notes/open-full-student-record.md)"},
+ {"key":"6bf87ec9c7f971cd","at":"+1319,2","box":"a","what":"\"Open full student record\", for the owner's yes (notes/open-full-student-record.md)"},
+@@ -47,6 +49,7 @@
+ {"key":"8774abfeae0f1872","at":"+656","box":"a","what":"NEEDS THE OWNER'S YES. F23: a class chosen while a screen opens is that screen's class, not the one's before it"},
+ {"key":"8a4a5a8c5cba2aad","at":"+704","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
+ {"key":"8b8a6db8efe9577e","at":"+1090,2","box":"a","what":"A teacher with no class is told who can give one (lesson review, student page); a refused save of a lesson says so; a class unticked and ticked again keeps its place"},
++{"key":"8d63ed0fbeaed80b","at":"+318,8","box":"d","what":"a teacher's sign-out, and a student who has left, delete the records this browser keeps for them (storedCopy.js), but never over anything typed on this visit to Home; a student's browser is as it was"},
+ {"key":"9069a360d57176ff","at":"+1346","box":"a","what":"NEEDS THE OWNER'S YES. Tells Attendance the new view is on (null with it off, which draws the classic screen)"},
+ {"key":"9069a360d57176ff#2","at":"+1349","box":"a","what":"NEEDS THE OWNER'S YES. Hands Assignments and the Library the new view's values (null with it off), the shared filter among them"},
+ {"key":"90a80cb9550372b9","at":"+836","box":"a","what":"NEEDS THE OWNER'S YES. F23: every way to a screen from the navigation goes through the transition (WCAG 2.4.3)"},
+@@ -60,6 +63,7 @@
+ {"key":"a05f964162f03a67","at":"+375,2","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+ {"key":"a213bdcc3cbd03cd","at":"+919","box":"a","what":"\"Open full student record\", for the owner's yes (notes/open-full-student-record.md)"},
+ {"key":"a24946a3a57f3e0d","at":"+469,0","box":"a","what":"owner's yes to Q315, 23 December: Assignment Review no longer stores exit ticket timing off when nobody chose it (notes/exit-ticket-timing-never-set.md). Tests: exitTicketTimingNeverSet.test.mjs, exitTicketTimingNeverSet.mjs"},
++{"key":"a2abe7296e738a2c","at":"+1091","box":"d","what":"the classic header's Log Out goes through the same sign-out"},
+ {"key":"a630878cd6cb7316","at":"+1020","box":"a","what":"NEEDS THE OWNER'S YES. F23: the end of the wrapped change"},
+ {"key":"a6597a97949e3be3","at":"+1147,3","box":"a","what":"A teacher's screens keep the whole school's answer on a shared period, so a student with no class record is still named as on no roster; the review keeps a lesson's first class first"},
+ {"key":"a71d49343542a32d","at":"+914","box":"a","what":"\"Open full student record\", for the owner's yes (notes/open-full-student-record.md)"},
+@@ -76,6 +80,7 @@
+ {"key":"c965fc614a7a385a","at":"+1316","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
+ {"key":"cb399cdfc53882ae","at":"+761","box":"a","what":"THE OWNER'S YES IS Q487. F23: a class chosen on one of the new view's screens while another opens is that screen's class (WCAG 2.4.3)"},
+ {"key":"d053333662628607","at":"+1448","box":"a","what":"NEEDS THE OWNER'S YES. F23: a class chosen while a screen opens is that screen's class, not the one's before it"},
++{"key":"d0851537425d5396","at":"+44","box":"d","what":"takes the sign-out, the visit to Home and the check of who has left from the module that loads them after Home"},
+ {"key":"d16db3467a9d678a","at":"+706","box":"a","what":"NEEDS THE OWNER'S YES. Hands the new view's Home every class, for its not-on-a-roster row only; the classic Home does not read it"},
+ {"key":"d500c09d1f9293be","at":"+1378","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
+ {"key":"d500c09d1f9293be#2","at":"+1596","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
+diff --git a/docs/plans/switch-ledger/src/app/teacher/storedCopy.js.json b/docs/plans/switch-ledger/src/app/teacher/storedCopy.js.json
+new file mode 100644
+index 000000000..1fc59f530
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/app/teacher/storedCopy.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"2e66fe720e0a9449","at":"+1,211 (added)","box":"d","what":"the records this browser keeps for a teacher are deleted when they sign out or a student leaves them; never while any account's work is unsent or another tab is open"}
++]
+diff --git a/docs/plans/switch-ledger/src/app/teacher/teacherPanelPrefetch.js.json b/docs/plans/switch-ledger/src/app/teacher/teacherPanelPrefetch.js.json
+index 0354a81d7..99c6b7a7b 100644
+--- a/docs/plans/switch-ledger/src/app/teacher/teacherPanelPrefetch.js.json
++++ b/docs/plans/switch-ledger/src/app/teacher/teacherPanelPrefetch.js.json
+@@ -1,4 +1,6 @@
+ [
++{"key":"1a01aab4a45396d2","at":"+26","box":"d","what":"takes onDemandCode, to load storedCopy.js after Home"},
++{"key":"1ad96c222386f856","at":"+39,29","box":"d","what":"loads storedCopy.js after Home, or as the teacher signs out; a sign-out waits at most 1.5 s for it, and then the delete is owed; Home's check is told what was typed there"},
+ {"key":"4a82a79a7976aecb","at":"+28","box":"a","what":"Live tiles and the inspector show maths as maths; owner Q347 (notes/live-tile-math.md)"},
+ {"key":"87dd7a9d39eb3a86","at":"+35","box":"a","what":"Live tiles and the inspector show maths as maths; owner Q347 (notes/live-tile-math.md)"},
+ {"key":"9907f1140138b68b","at":"+28","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
+diff --git a/package.json b/package.json
+index bc64f99a9..e6489aa7b 100644
+--- a/package.json
++++ b/package.json
+@@ -85,6 +85,7 @@
+     "test:account-merge:emulator": "firebase emulators:exec --only firestore,auth --project demo-account-merge --config tests/integration/studentAccountMerge/firebase.json \"node --import ./tests/integration/support/emulatorTransactions.mjs --test --test-concurrency=1 tests/integration/studentAccountMerge/*.test.mjs\"",
+     "test:two-district-rehearsal:emulator": "firebase emulators:exec --only firestore,auth,storage --project demo-two-district-rehearsal --config tests/integration/twoDistrictRehearsal/firebase.json \"node --import ./tests/integration/support/emulatorTransactions.mjs --test --test-concurrency=1 tests/integration/twoDistrictRehearsal/twoDistrictRehearsal.rehearsal.mjs\"",
+     "test:real-rules-browser:emulator": "firebase emulators:exec --only firestore,auth --project demo-real-rules-browser \"node tests/browser/realRules/studentLessonJourney.mjs\"",
++    "test:stored-copy-browser:emulator": "firebase emulators:exec --only firestore,auth --project demo-real-rules-browser \"node tests/browser/realRules/storedCopyJourney.mjs\"",
+     "test:callable-boundaries:emulator": "firebase emulators:exec --only firestore,auth --project demo-callable-boundaries --config tests/integration/callableBoundaries/firebase.json \"node --import ./tests/integration/support/emulatorTransactions.mjs --test --test-concurrency=1 tests/integration/callableBoundaries/*.test.mjs\"",
+     "test:callable-isolation:emulator": "firebase emulators:exec --only firestore,auth --project demo-callable-isolation --config tests/integration/callableIsolation/firebase.json \"node --import ./tests/integration/support/emulatorTransactions.mjs --test --test-concurrency=1 tests/integration/callableIsolation/*.test.mjs\"",
+     "test:persistence-v3": "node --test tests/platform/persistenceV3.test.mjs",
+diff --git a/src/app/teacher/TeacherWorkspace.jsx b/src/app/teacher/TeacherWorkspace.jsx
+index 0ec4d8530..4484deced 100644
+--- a/src/app/teacher/TeacherWorkspace.jsx
++++ b/src/app/teacher/TeacherWorkspace.jsx
+@@ -43,7 +43,7 @@ import { AssignmentAiHealth, AssignmentContentUpgradeModal, AssignmentGradeOverr
+ import { AssignmentHub, ClassroomSyncReview, NewViewScreens, StudentProfileDrawer, SupportEvidenceReportView, TeacherQuickSearch, TeacherRail, TeacherTopBar, administrationView, assignmentsView, gradebookView } from './teacherPanels.js';
+ import AnsweredNotices, { answerNotices } from './AnsweredNotices.jsx';
+ import { useOnDemandCode } from './onDemandCode.js';
+-import { prefetchTeacherPanels } from './teacherPanelPrefetch.js';
++import { followStoredCopy, logOutAndDelete, prefetchTeacherPanels, visitHome } from './teacherPanelPrefetch.js';
+ import { teacherTabOn } from '../../platform/district/districtProfile.js';
+ import useNewTeacherView, { handOffsInto, keepsScope } from './useNewTeacherView.js';
+ import { useScreenOpening } from './useScreenOpening.js';
+@@ -317,6 +317,14 @@ export default function TeacherWorkspace({
+   // the authoring code, while the browser is idle once the workspace has drawn.
+   useEffect(() => prefetchTeacherPanels(), []);
+   useEffect(() => prefetchAuthoringKit(), []);
++  // The records this browser keeps go with the sign-out, and with a student who leaves (./storedCopy.js).
++  const logOut = () => logOutAndDelete(handleLogout);
++  const signedInUid = auth.session?.uid || user.uid || '';
++  const onHome = teacherWorkspaceMode === 'teacher' && teacherTab === 'home';
++  // Not with the list's mode, which changes while Home is open.
++  useEffect(() => (onHome ? visitHome() : undefined), [onHome]);
++  const homeAtRest = onHome && teacherStudentDataMode === 'summary';
++  useEffect(() => (homeAtRest ? followStoredCopy({ uid: signedInUid, ids: allStudents.map((student) => student.id) }) : undefined), [homeAtRest, signedInUid, allStudents]);
+   // The gradebook's JSX (./gradebookTabView.jsx), asked for as Grades opens
+   // when the idle prefetch has not brought it yet. Code that cannot load
+   // reaches AppErrorBoundary, as a teacher screen's chunk does.
+@@ -598,7 +606,7 @@ export default function TeacherWorkspace({
+       adminTab,
+       fetchAssignments,
+       fetchTeacherRosterSummaries,
+-      handleLogout,
++      handleLogout: logOut,
+       refreshTeacherRosterAfterNameChange,
+       setAdminTab,
+       setAllStudents,
+@@ -1061,7 +1069,7 @@ export default function TeacherWorkspace({
+               user={user}
+               onClassicView={() => newView.setOn(false)}
+               onAdministration={rootAdminUiEligible ? () => setTeacherWorkspaceMode('administration') : null}
+-              onLogout={handleLogout}
++              onLogout={logOut}
+             />
+         )}
+         {/* Wraps on a phone: the title and the Find / workspace / Log Out actions
+@@ -1091,7 +1099,7 @@ export default function TeacherWorkspace({
+             {rootAdminUiEligible && <div role="group" aria-label="Root administrator workspace" style={{ display: 'inline-flex', padding: 3, borderRadius: 9, background: 'var(--mm-surface-control)', border: '1px solid var(--mm-border)' }}><button type="button" aria-pressed="true" style={{ padding: '6px 10px', border: 0, borderRadius: 6, background: 'var(--mm-primary-soft)', color: 'var(--mm-primary-text)', fontWeight: 900 }}>Teacher View</button><button type="button" aria-pressed="false" onClick={() => setTeacherWorkspaceMode('administration')} style={{ padding: '6px 10px', border: 0, borderRadius: 6, background: 'transparent', color: 'var(--mm-text)', cursor: 'pointer', fontWeight: 900 }}>Administration</button></div>}
+             {/* The switch to the new teacher view: this teacher's own choice, off until pressed. */}
+             <button type="button" onClick={() => newView.setOn(true)} style={{ padding: '8px 13px', background: 'var(--mm-surface)', color: 'var(--mm-primary-text)', border: '1px solid var(--mm-border)', borderRadius: 8, cursor: 'pointer', fontWeight: 700 }}>Try the new teacher view</button>
+-            <button onClick={handleLogout} style={{ padding: '8px 16px', background: 'var(--mm-surface)', color: 'var(--mm-danger)', border: '1px solid #d93025', borderRadius: '8px', cursor: 'pointer', fontWeight: 'bold' }}>Log Out</button>
++            <button onClick={logOut} style={{ padding: '8px 16px', background: 'var(--mm-surface)', color: 'var(--mm-danger)', border: '1px solid #d93025', borderRadius: '8px', cursor: 'pointer', fontWeight: 'bold' }}>Log Out</button>
+           </div>
+         </header>
+         )}
+diff --git a/src/app/teacher/storedCopy.js b/src/app/teacher/storedCopy.js
+new file mode 100644
+index 000000000..cbf662894
+--- /dev/null
++++ b/src/app/teacher/storedCopy.js
+@@ -0,0 +1,211 @@
++/*
++ * THE RECORDS THIS BROWSER KEEPS FOR A TEACHER, DELETED WHEN THEY SHOULD GO.
++ *
++ * Firestore keeps what a teacher's screens have read in this browser
++ * (firebase.js: it carries a class through a Wi-Fi drop). It stayed after they
++ * signed out, and after a student had left them. Now it is deleted:
++ *
++ *   - as the teacher signs out (logOut);
++ *   - on Home, once the server's own student list no longer has a student it
++ *     had (followRoster), or when an earlier delete was owed.
++ *
++ * Deleting closes Firestore for the life of the page, so the page loads again.
++ *
++ * NEVER WHILE THERE IS WORK NOT SENT YET, ANYONE'S. The store is one for the
++ * whole browser: on a shared computer it can hold a student's answers written
++ * offline. And never under another open tab, which would lose Firestore with
++ * it: a tab this sign-out signed out too loads its sign-in page again and is
++ * out of the way; any other stays. Then nothing is deleted and it is owed:
++ * tried again on the next Home, or the next sign-out.
++ *
++ * The store is read and deleted through the browser's own IndexedDB, by the
++ * names Firestore gives it: its own functions for this would be added to
++ * everyone's first load, and see one account's unsent work only. Firestore
++ * closes itself when its database is deleted, as it does when another tab
++ * deletes it. tests/browser/realRules/storedCopyJourney.mjs holds all of it to the real
++ * library in a real browser.
++ *
++ * Loaded after Home has drawn (./teacherPanelPrefetch.js), never before it.
++ */
++import { app, auth } from '../../firebase';
++import { teacherAdmin } from '../../auth/authService.js';
++
++export const MARK_KEY = 'mathmaster.storedCopy.v1';
++const LEAVING_KEY = 'mathmaster.storedCopy.leaving.v1';
++const TRIED_KEY = 'mathmaster.storedCopy.tried.v1';
++export const SEND_WAIT_MS = 3000;
++const DELETE_WAIT_MS = 3000;
++export const TABS_WAIT_MS = 4000;
++const LOOK_WAIT_MS = 1000;
++export const TRY_AGAIN_MS = 10 * 60 * 1000;
++// A tab writes that it is there every 4 seconds; a hidden one may be held to once a minute.
++export const TAB_IS_OPEN_MS = 2 * 60 * 1000;
++
++const wait = (ms) => new Promise((resolve) => { setTimeout(resolve, ms); });
++const inTime = (promise, ms) => Promise.race([promise, wait(ms).then(() => { throw new Error('The browser did not answer about its stored records.'); })]);
++const asked = (request) => new Promise((resolve, reject) => {
++  request.onsuccess = () => resolve(request.result);
++  request.onerror = () => reject(request.error);
++});
++
++/** Firestore's store in this browser: what is unsent in it, which tabs use it, and how to delete it. */
++export const browserStore = (win = window) => {
++  const prefix = `firestore/${app.name}/${app.options.projectId}/`;
++  const name = `${prefix}main`;
++  return {
++    /** `{ unsent, tabs }`, or null when nothing is kept here. */
++    look: (nowMs = Date.now()) => inTime((async () => {
++      const request = win.indexedDB.open(name);
++      // Not there: opening it would make an empty one.
++      request.onupgradeneeded = () => request.transaction.abort();
++      const database = await asked(request).catch((error) => { if (error?.name === 'AbortError') return null; throw error; });
++      if (!database) return null;
++      try {
++        const from = database.transaction(['mutations', 'clientMetadata'], 'readonly');
++        const [unsent, clients] = await Promise.all([
++          asked(from.objectStore('mutations').count()),
++          asked(from.objectStore('clientMetadata').getAll()),
++        ]);
++        const tabs = clients.filter(({ clientId, updateTimeMs }) => nowMs - updateTimeMs < TAB_IS_OPEN_MS
++          && win.localStorage.getItem(`firestore_zombie_${prefix}_${clientId}`) === null).length;
++        return { unsent, tabs };
++      } finally {
++        database.close();
++      }
++    })(), LOOK_WAIT_MS),
++    remove: () => asked(win.indexedDB.deleteDatabase(name)),
++  };
++};
++
++const readMark = (storage) => {
++  try {
++    const mark = JSON.parse(storage.getItem(MARK_KEY));
++    return mark && Array.isArray(mark.ids) ? mark : null;
++  } catch {
++    return null;
++  }
++};
++
++/** With everything it touches passed in, so node tests drive it. */
++export const createStoredCopy = ({
++  store, storage, session, reload, online = () => true, serverRoster, atRest = () => true, now = Date.now, pause = wait,
++}) => {
++  const look = () => store.look(now());
++  const forget = () => { try { storage.removeItem(MARK_KEY); } catch { /* storage blocked: none was kept */ } };
++  const keep = (mark) => { try { storage.setItem(MARK_KEY, JSON.stringify(mark)); } catch { /* storage blocked: nothing is owed or remembered */ } };
++  const owe = () => keep({ uid: readMark(storage)?.uid || '', ids: [], due: true });
++
++  // Writes on their way are given a moment to arrive.
++  const letWritesGo = async () => {
++    for (const end = now() + SEND_WAIT_MS; now() < end && online();) {
++      // eslint-disable-next-line no-await-in-loop
++      if (!(await look())?.unsent) return;
++      // eslint-disable-next-line no-await-in-loop
++      await pause(100);
++    }
++  };
++
++  // Tabs signed out with this one are told, and leave (see the end of this file).
++  const letTabsGo = async () => {
++    if (!((await look())?.tabs > 1)) return;
++    storage.setItem(LEAVING_KEY, String(now()));
++    for (const end = now() + TABS_WAIT_MS; now() < end;) {
++      // eslint-disable-next-line no-await-in-loop
++      await pause(200);
++      // eslint-disable-next-line no-await-in-loop
++      if (!((await look())?.tabs > 1)) return;
++    }
++  };
++
++  /** 'deleted', 'nothing' (none kept), 'owed' (not tried), or 'stuck': tried, and perhaps not done, but Firestore has closed. */
++  const remove = async () => {
++    const found = await look();
++    if (!found) return 'nothing';
++    if (found.unsent || found.tabs > 1) return 'owed';
++    return Promise.race([store.remove().then(() => 'deleted', () => 'stuck'), pause(DELETE_WAIT_MS).then(() => 'stuck')]);
++  };
++
++  return {
++    /** Sign out, then delete what was kept. Signing out never waits on, or fails with, the delete. */
++    logOut: async (signOut) => {
++      await letWritesGo().catch(() => {});
++      await signOut();
++      const result = await letTabsGo().then(remove).catch(() => 'owed');
++      if (result === 'deleted' || result === 'nothing') forget();
++      else owe();
++      // Firestore closed with its store: the next sign-in needs a new page.
++      if (result === 'deleted' || result === 'stuck') reload();
++    },
++
++    /** The students this teacher has now, by the list Home drew from. */
++    followRoster: async ({ uid, ids }) => {
++      if (!uid) return;
++      const had = readMark(storage);
++      if (!had) { keep({ uid, ids }); return; }
++      let current = ids;
++      let due = had.due || had.uid !== uid;
++      if (!due && had.ids.some((id) => !ids.includes(id))) {
++        // The page's list can be short for other reasons: only the server's own says a student has gone.
++        const listed = await serverRoster();
++        if (!Array.isArray(listed)) return;
++        current = listed;
++        due = had.ids.some((id) => !listed.includes(id));
++      }
++      keep({ uid, ids: current, ...(due ? { due } : {}) });
++      if (!due || !atRest()) return;
++      // Once, not again and again, should a delete not take.
++      if (now() - Number(session.getItem(TRIED_KEY) || 0) < TRY_AGAIN_MS) return;
++      await letWritesGo();
++      if (!atRest()) return;
++      const result = await remove();
++      if (result === 'owed') return;
++      session.setItem(TRIED_KEY, String(now()));
++      if (result !== 'stuck') keep({ uid, ids: current });
++      if (result !== 'nothing') reload();
++    },
++  };
++};
++
++// Loading the page again loses what is open on it: never with a dialog up or a box in use, nor (visitHome) with anything typed on this visit to Home.
++const quiet = () => !document.querySelector('[role="dialog"], [role="alertdialog"], dialog[open]')
++  && !document.activeElement?.matches?.('input, textarea, select, [contenteditable], math-field');
++
++const inThisBrowser = (stillHome = () => true) => createStoredCopy({
++  store: browserStore(),
++  storage: window.localStorage,
++  session: window.sessionStorage,
++  reload: () => window.location.reload(),
++  online: () => navigator.onLine !== false,
++  atRest: () => stillHome() && quiet(),
++  serverRoster: async () => (await teacherAdmin.listSignInAccess())?.students?.map?.((student) => String(student?.studentId || student?.id || '').trim()).filter(Boolean),
++});
++
++export const logOut = (signOut) => {
++  let copy;
++  // Storage blocked: signed out all the same.
++  try { copy = inThisBrowser(); } catch { return signOut(); }
++  return copy.logOut(signOut);
++};
++
++/** Called while Home is on screen; `stillHome` says so, and that nothing was typed there. Never throws. */
++export const followRoster = async (roster, stillHome) => {
++  try {
++    await inThisBrowser(stillHome).followRoster(roster);
++  } catch (error) {
++    console.warn('Could not check the records kept in this browser:', error);
++  }
++};
++
++if (typeof window !== 'undefined') {
++  // Another tab signed out and is deleting what is kept. A tab whose own
++  // sign-in ended with it goes back to a sign-in page, which opens no
++  // Firestore; one still signed in stays as it is.
++  window.addEventListener('storage', async (event) => {
++    if (event.key !== LEAVING_KEY || !event.newValue) return;
++    for (let waited = 0; waited < TABS_WAIT_MS; waited += 100) {
++      if (!auth.currentUser) { window.location.reload(); return; }
++      // eslint-disable-next-line no-await-in-loop
++      await wait(100);
++    }
++  });
++}
+diff --git a/src/app/teacher/teacherPanelPrefetch.js b/src/app/teacher/teacherPanelPrefetch.js
+index e0e28036f..dd4710251 100644
+--- a/src/app/teacher/teacherPanelPrefetch.js
++++ b/src/app/teacher/teacherPanelPrefetch.js
+@@ -23,7 +23,7 @@
+  * stays in the chunk it shares with App.
+  */
+ import { createIdlePrefetch } from '../student/studentScreenPrefetch.js';
+-import { whenOnline } from './onDemandCode.js';
++import { onDemandCode, whenOnline } from './onDemandCode.js';
+ import {
+   AssignmentHub, ClassPointsAwardDialog, ClassPointsHistoryPanel, ClassroomSyncReview, LateAnswersPanel, LiveAttendancePanel, PromptLine, QuestionSignalNotes, StudentPersistenceRecoveryPanel,
+   StudentProfileDrawer, StudentSpotlightView, SupportEvidenceReportView, TeacherQuickSearch, WorkedExamplesBySkill, WorthAConversationTile, assignmentsView,
+@@ -36,6 +36,35 @@ export const TEACHER_PANEL_PREFETCH = Object.freeze([
+   StudentPersistenceRecoveryPanel, WorthAConversationTile, LiveAttendancePanel, ClassPointsAwardDialog, ClassPointsHistoryPanel, QuestionSignalNotes, WorkedExamplesBySkill,
+ ]);
+ 
++// What this browser keeps of the teacher's records, deleted when it should go (./storedCopy.js).
++const storedCopy = onDemandCode(() => import('./storedCopy.js'));
++export const LOG_OUT_WAIT_MS = 1500;
++/** Sign out, then delete them. Code that is late or cannot arrive never holds up the sign-out: the delete is owed, to the next Home. */
++export const logOutAndDelete = (signOut, code = storedCopy) => Promise.race([
++  code.load(), new Promise((_, late) => { setTimeout(late, LOG_OUT_WAIT_MS); }),
++]).then((copy) => copy.logOut(signOut), () => {
++  try { localStorage.setItem('mathmaster.storedCopy.v1', '{"ids":[],"due":true}'); } catch { /* storage blocked: nothing can be owed */ }
++  return signOut();
++});
++let typed = false;
++/** A visit to Home, from its first moment: anything typed on it is not to be lost to a new page. Returns the end of the visit. */
++export const visitHome = (doc = document) => {
++  const onInput = () => { typed = true; };
++  typed = false;
++  doc.addEventListener('input', onInput, true);
++  return () => doc.removeEventListener('input', onInput, true);
++};
++export const HOME_AT_REST_MS = 4000;
++/** Once Home has stood for a moment: has a student left this teacher? Returns a cancel for the effect that asked. */
++export const followStoredCopy = (roster, win = browserWindow()) => {
++  let home = true;
++  let cancelLoad = () => {};
++  const timer = win.setTimeout(() => {
++    cancelLoad = whenOnline(win, () => storedCopy.load().then((copy) => (home ? copy.followRoster(roster, () => home && !typed) : null), () => {}));
++  }, HOME_AT_REST_MS);
++  return () => { home = false; win.clearTimeout(timer); cancelLoad(); };
++};
++
+ const prefetchOnce = createIdlePrefetch();
+ const browserWindow = () => (typeof window !== 'undefined' ? window : null);
+ /** Ask for Find now and the rest when the browser is next idle; returns a cancel for the effect that asked. */
+diff --git a/tests/browser/realRules/storedCopyJourney.mjs b/tests/browser/realRules/storedCopyJourney.mjs
+new file mode 100644
+index 000000000..8b8c60f95
+--- /dev/null
++++ b/tests/browser/realRules/storedCopyJourney.mjs
+@@ -0,0 +1,248 @@
++// WHAT A BROWSER KEEPS OF A TEACHER'S RECORDS GOES WITH THE SIGN-OUT, AND WITH A STUDENT WHO LEAVES.
++//
++//   npm run test:stored-copy-browser:emulator
++//
++// The real app, the real Firestore library and its real store in a real browser (realRulesSchool.mjs), because
++// src/app/teacher/storedCopy.js reads and deletes that store by the names the library gives it: a new version of
++// the library that named them otherwise would fail here and nowhere else.
++//
++//   1. A teacher signs in, opens Grades, signs out: nothing is kept, and signing in again works.
++//   2. A student is moved to another teacher: on the next opening Home deletes what was kept, once, and the student
++//      is not in what is read again.
++//   3. Two tabs: signing out in one takes the other with it, and nothing is kept.
++//      A tab with a sign-in of its own is left alone (4); the last to sign out leaves nothing.
++//   5. Another account's unsent work is in the store: signing out keeps it. Once it has gone, the next Home deletes.
++//   6. A student signs out: their browser keeps what it kept before.
++//   7. The code that deletes never arrives: signed out in a moment all the same, and the next Home deletes.
++//   8. Something typed on Home, and its box left: Home does not load again over it. The next visit to Home does.
++//
++// Exit code 1 on any finding.
++import { TEACHER_EMAIL } from '../teacherWorkflow/fixture.js';
++import { PIN, newSchoolPage, openRealRulesSchool, signInStudent } from './realRulesSchool.mjs';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const PASSWORD = 'harness-only';
++const MOVED = '910002';
++const STUDENT = '910003';
++const COLLEAGUE = 'second.teacher@harness.example';
++
++const ONLY = process.env.STORED_COPY_ONLY || '';
++const failures = [];
++const check = (ok, label, detail = '') => {
++  console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${ok || !detail ? '' : ` — ${detail}`}`);
++  if (!ok) failures.push(label);
++};
++
++const school = await openRealRulesSchool({ pinStudents: [STUDENT] });
++const launch = { args: ['--no-sandbox'] };
++if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
++const browser = await chromium.launch(launch);
++
++/** What the browser keeps, read without the app: every stored record's path, or null when there is no store. */
++const kept = (page) => page.evaluate(async () => {
++  const entry = (await indexedDB.databases()).find(({ name }) => /^firestore\/.*\/main$/.test(name));
++  if (!entry) return null;
++  const db = await new Promise((resolve, reject) => { const r = indexedDB.open(entry.name); r.onupgradeneeded = () => r.transaction.abort(); r.onsuccess = () => resolve(r.result); r.onerror = () => (r.error?.name === 'AbortError' ? resolve(null) : reject(r.error)); });
++  if (!db) return null; // deleted as this asked: opening it must not make an empty one
++  try {
++    const all = await new Promise((resolve, reject) => { const r = db.transaction('remoteDocumentsV14').objectStore('remoteDocumentsV14').getAll(); r.onsuccess = () => resolve(r.result); r.onerror = () => reject(r.error); });
++    return all.filter((record) => record.document).map((record) => [...record.prefixPath, record.collectionGroup, record.documentId].join('/'));
++  } finally { db.close(); }
++});
++const mark = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('mathmaster.storedCopy.v1')));
++const until = async (read, ok, ms = 20_000) => {
++  const end = Date.now() + ms;
++  let last;
++  while (Date.now() < end) {
++    last = await read().catch(() => undefined);
++    if (last !== undefined && ok(last)) return last;
++    await new Promise((resolve) => { setTimeout(resolve, 200); });
++  }
++  return last;
++};
++const loadsOf = (page) => { const seen = { count: 0 }; page.on('load', () => { seen.count += 1; }); return seen; };
++const atSignIn = (page) => page.getByPlaceholder('e.g. S1042').first().or(page.locator('.mm-login__submit').first()).or(page.getByText('Use email and password instead')).first().waitFor({ timeout: 60_000 });
++const home = (page) => page.getByRole('button', { name: /^Log Out$/i }).first().waitFor({ timeout: 120_000 });
++const signInTeacher = async (page, { remember = false } = {}) => {
++  await page.goto(`${school.origin}/`, { timeout: 180_000 });
++  await page.getByRole('button', { name: "I'm a teacher" }).click({ timeout: 180_000 });
++  await page.getByRole('button', { name: 'Use email and password instead' }).click();
++  await page.getByPlaceholder('you@school.org').fill(TEACHER_EMAIL);
++  await page.locator('input[name="password"]').fill(PASSWORD);
++  if (remember) await page.getByRole('checkbox').first().check();
++  await page.locator('.mm-login__submit').first().click();
++  await home(page);
++};
++const openGrades = async (page) => {
++  await page.getByRole('button', { name: /^(Grades|Gradebook)/ }).first().click();
++  return until(() => kept(page), (paths) => paths?.some((path) => path.startsWith(`grades/${MOVED}`)));
++};
++const goHome = (page) => page.getByRole('button', { name: /^(Home|Today)/ }).first().click();
++const logOut = (page) => page.getByRole('button', { name: /^Log Out$/i }).first().click();
++const gone = (paths) => paths === null || paths.length === 0;
++
++try {
++  await school.adminAuth.createUser({ uid: 'harness-teacher-uid', email: TEACHER_EMAIL, emailVerified: true, password: PASSWORD });
++  const during = async (name, run) => {
++    if (ONLY && !ONLY.includes(name[0])) return;
++    console.log(`\n== ${name}`);
++    await school.seed();
++    await school.db.doc(`teacherDirectory/${TEACHER_EMAIL}`).set({ email: TEACHER_EMAIL, active: true });
++    const { context, page } = await newSchoolPage(browser);
++    try { await run(page, context); } catch (error) { if (process.env.REAL_RULES_SHOTS) await Promise.all(context.pages().map((each, index) => each.screenshot({ path: `${process.env.REAL_RULES_SHOTS}/${name.slice(0, 1)}-${index}.png` }).catch(() => {}))); console.log(page.realRules.refusals.slice(0, 4), page.realRules.pageErrors.slice(0, 4)); check(false, `${name}: ran to its end`, String(error?.message || error).slice(0, 400)); } finally { await context.close(); }
++  };
++
++  await during('1. signing out', async (page) => {
++    await signInTeacher(page);
++    check((await openGrades(page))?.some((path) => path.startsWith(`grades/${MOVED}`)), 'the browser keeps a student\'s record after Grades is opened');
++    const loads = loadsOf(page);
++    await logOut(page);
++    const left = await until(() => kept(page), (paths) => gone(paths) && loads.count > 0);
++    check(gone(left), 'after signing out nothing is kept', `${left?.length} records`);
++    await atSignIn(page);
++    check(loads.count === 1, 'the sign-in page loaded once', `${loads.count}`);
++    check(await mark(page) === null, 'nothing is owed, and no student id is remembered');
++    await signInTeacher(page);
++    check(true, 'signing in again works');
++  });
++
++  await during('2. a student moves to another teacher', async (page) => {
++    await signInTeacher(page);
++    await openGrades(page);
++    await goHome(page);
++    const had = await until(() => mark(page), (value) => value?.ids?.includes(MOVED));
++    check(had?.ids?.includes(MOVED) && !had.due, 'Home remembers the students it had');
++    await school.db.doc(`grades/${MOVED}`).update({ assignedTeacherEmail: COLLEAGUE, classId: 'c-colleague-p3', classPeriod: 'Period 3' });
++    const loads = loadsOf(page);
++    await page.reload();
++    await home(page);
++    await until(async () => loads.count, (count) => count >= 2, 30_000);
++    check(loads.count === 2, 'the next opening loads the page again, once', `${loads.count}`);
++    await home(page);
++    const now = await mark(page);
++    check(now && !now.ids.includes(MOVED) && !now.due, 'the student is no longer remembered, and nothing is owed', JSON.stringify(now)?.slice(0, 200));
++    await page.getByRole('button', { name: /^(Grades|Gradebook)/ }).first().click();
++    const again = await until(() => kept(page), (paths) => paths?.some((path) => path.startsWith('grades/')));
++    check(again?.some((path) => path.startsWith('grades/')) && !again.some((path) => path.split('/').includes(MOVED)), 'what is read again has the others and not that student', String(again?.filter((path) => path.includes(MOVED))));
++    await goHome(page);
++    await page.waitForTimeout(7000);
++    check(loads.count === 2, 'and it does not load again', `${loads.count}`);
++  });
++
++  await during('3. two tabs', async (page, context) => {
++    // Kept signed in, and each tab opened so: one sign-in for both. (Loaded again before the second opens: a tab
++    // opened beside the one that typed the sign-in is refused its account here, with or without storedCopy.js.)
++    await signInTeacher(page, { remember: true });
++    await page.reload();
++    await home(page);
++    await openGrades(page);
++    const other = await context.newPage();
++    await other.goto(`${school.origin}/`, { timeout: 180_000 });
++    await home(other);
++    await other.waitForTimeout(8000); // the other tab's own copy of the module has loaded
++    await logOut(page);
++    const left = await until(() => kept(page), gone);
++    check(gone(left), 'after signing out in one, nothing is kept', `${left?.length} records`);
++    await atSignIn(other);
++    check(true, 'the other tab is at the sign-in page');
++  });
++
++  await during('4. two tabs, each signed in for itself', async (page, context) => {
++    await signInTeacher(page);
++    await openGrades(page);
++    const other = await context.newPage();
++    await signInTeacher(other);
++    await other.waitForTimeout(8000);
++    const loads = loadsOf(other);
++    await logOut(page);
++    await atSignIn(page);
++    await page.waitForTimeout(6000);
++    check((await kept(other))?.length > 0 && loads.count === 0, 'signing out in one leaves the other as it was');
++    check((await openGrades(other))?.length > 0, 'the other still reads');
++    await logOut(other);
++    const left = await until(() => kept(other), gone);
++    check(gone(left), 'signing out in the last one leaves nothing', `${left?.length} records`);
++  });
++
++  await during('5. unsent work of another account', async (page) => {
++    await signInTeacher(page);
++    await openGrades(page);
++    const unsent = (add) => page.evaluate(async (put) => {
++      const { name } = (await indexedDB.databases()).find((entry) => /^firestore\/.*\/main$/.test(entry.name));
++      const db = await new Promise((resolve) => { const r = indexedDB.open(name); r.onsuccess = () => resolve(r.result); });
++      const change = db.transaction('mutations', 'readwrite');
++      if (put) change.objectStore('mutations').add({ userId: 'student:somebody', batchId: 987654, localWriteTimeMs: Date.now(), baseMutations: [], mutations: [] });
++      else change.objectStore('mutations').clear();
++      await new Promise((resolve) => { change.oncomplete = resolve; });
++      db.close();
++    }, add);
++    await unsent(true);
++    await logOut(page);
++    await atSignIn(page);
++    await page.waitForTimeout(2000);
++    check((await kept(page))?.length > 0, 'signing out keeps the store');
++    check((await mark(page))?.due === true && (await mark(page)).ids.length === 0, 'the delete is owed, with no student id kept');
++    await unsent(false);
++    const loads = loadsOf(page);
++    await signInTeacher(page);
++    await until(async () => loads.count, (count) => count >= 2, 30_000);
++    await home(page);
++    check(!(await mark(page))?.due, 'once it has gone, the next Home deletes');
++  });
++
++  await during('6. a student signs out', async (page) => {
++    await signInStudent(page, { studentId: STUDENT, pin: PIN });
++    await until(() => kept(page), (paths) => paths?.length > 0);
++    const loads = loadsOf(page);
++    await page.getByText('Log Out').first().click();
++    await atSignIn(page);
++    await page.waitForTimeout(2000);
++    check((await kept(page))?.length > 0 && loads.count === 0 && await mark(page) === null, 'nothing about a student\'s browser changes');
++  });
++
++  await during('7. the code that deletes never arrives', async (page) => {
++    await page.route('**/teacher/storedCopy.js*', () => {}); // asked for, never answered
++    await signInTeacher(page);
++    await openGrades(page);
++    const from = Date.now();
++    await logOut(page);
++    await atSignIn(page);
++    check(Date.now() - from < 5000, 'signed out in a moment', `${Date.now() - from} ms`);
++    check((await kept(page))?.length > 0 && (await mark(page))?.due === true, 'what is kept is still there, and owed');
++    await page.unroute('**/teacher/storedCopy.js*');
++    await page.reload();
++    const loads = loadsOf(page);
++    await signInTeacher(page);
++    await until(async () => loads.count, (count) => count >= 2, 30_000);
++    await home(page);
++    check(loads.count === 2 && !(await mark(page))?.due, 'the next Home deletes', `${loads.count} loads`);
++  });
++
++  await during('8. something typed on Home', async (page) => {
++    await signInTeacher(page);
++    await openGrades(page);
++    await page.evaluate(() => localStorage.setItem('mathmaster.storedCopy.v1', '{"ids":[],"due":true}'));
++    const loads = loadsOf(page);
++    await goHome(page);
++    await page.waitForTimeout(1500); // Home is open, and its check has not come yet
++    // In a box of the page's own making, so that this does not hang on what Home shows today; then left.
++    await page.evaluate(() => { const box = document.createElement('textarea'); box.id = 'typed-here'; document.body.append(box); });
++    await page.locator('#typed-here').pressSequentially('An answer');
++    await page.evaluate(() => document.activeElement.blur());
++    await page.waitForTimeout(12_000);
++    check(loads.count === 0 && await page.locator('#typed-here').inputValue() === 'An answer', 'what was typed is still there', `${loads.count} loads`);
++    check((await mark(page))?.due === true, 'the delete is still owed');
++    await page.getByRole('button', { name: /^(Grades|Gradebook)/ }).first().click();
++    await goHome(page);
++    await until(async () => loads.count, (count) => count >= 1, 30_000);
++    await home(page);
++    check(loads.count === 1 && !(await mark(page))?.due, 'the next visit to Home deletes', `${loads.count} loads`);
++  });
++} catch (error) {
++  check(false, 'the journey ran to its end', String(error?.stack || error));
++} finally {
++  await browser.close();
++  await school.close();
++}
++console.log(failures.length ? `\n${failures.length} finding(s):\n${failures.map((line) => `  - ${line}`).join('\n')}` : '\nWhat is kept goes when it should, and stays when it must.');
++process.exit(failures.length ? 1 : 0);
+diff --git a/tests/platform/appShellSplit.test.mjs b/tests/platform/appShellSplit.test.mjs
+index 36dfd11bb..793839116 100644
+--- a/tests/platform/appShellSplit.test.mjs
++++ b/tests/platform/appShellSplit.test.mjs
+@@ -236,7 +236,8 @@ test('the teacher workspace is App\'s teacher branch, given every input it reads
+   // (app/teacher/useTeamsSyncBridge.js, the same shape), and the TEAMS
+   // email bridge (app/teacher/useTeamsNoticeBridge.js, the same shape: added
+   // in #701 so a send TEAMS confirmed is reported from any screen). The modules its JSX moved into (teacherWorkspaceSource) are
+-  // render functions and call none.
++  // render functions and call none. The third and fourth effects are Home's check of the
++  // records this browser keeps (app/teacher/storedCopy.js, tests/platform/storedCopy.test.mjs).
+   const hooks = [...teacherWorkspaceCode.matchAll(/\b(use(?:[A-Z]\w*)?)\(/g)].map((match) => match[1]);
+   // And the new teacher view's switch (app/teacher/useNewTeacherView.js: this
+   // teacher's own choice, read from the device, no state of App's).
+@@ -244,7 +245,7 @@ test('the teacher workspace is App\'s teacher branch, given every input it reads
+   // connector code, off the first load), which the workspace draws on every screen.
+   // And a screen's opening (app/teacher/useScreenOpening.js: whether the code of a screen chosen in the
+   // navigation is still on its way, no state of App's), so the navigation stays while it loads.
+-  assert.deepEqual(hooks.sort(), ['use', 'use', 'useEffect', 'useEffect', 'useNewTeacherView', 'useOnDemandCode', 'useOnDemandCode', 'useScreenOpening', 'useState'], 'no other hook in the workspace');
++  assert.deepEqual(hooks.sort(), ['use', 'use', 'useEffect', 'useEffect', 'useEffect', 'useEffect', 'useNewTeacherView', 'useOnDemandCode', 'useOnDemandCode', 'useScreenOpening', 'useState'], 'no other hook in the workspace');
+   assert.match(teacherWorkspaceCode, /const assignmentsTab = teacherTab === 'assignments' \? \(assignmentsView\.loaded\(\) \|\| use\(assignmentsView\.load\(\)\)\) : null;/);
+   assert.match(teacherWorkspaceCode, /const gradebook = useOnDemandCode\(gradebookView, teacherTab === 'grades'\);/);
+   assert.match(teacherWorkspaceCode, /const administration = useOnDemandCode\(administrationView, rootAdminUiEligible\);/);
+diff --git a/tests/platform/firstLoadTeacherHome.test.mjs b/tests/platform/firstLoadTeacherHome.test.mjs
+index ba4baebb8..763205f5f 100644
+--- a/tests/platform/firstLoadTeacherHome.test.mjs
++++ b/tests/platform/firstLoadTeacherHome.test.mjs
+@@ -652,7 +652,7 @@ test('the questions panel asks before its early returns and holds only where its
+ test('the workspace fetches the closed panels and Home\'s math while the browser is idle, once it has drawn', async () => {
+   const workspace = executableSource(teacherWorkspaceSource());
+   assert.match(workspace, /useEffect\(\(\) => prefetchTeacherPanels\(\), \[\]\);\s*useEffect\(\(\) => prefetchAuthoringKit\(\), \[\]\);/, 'asked before the authoring code, which is larger');
+-  assert.match(workspace, /^import \{ prefetchTeacherPanels \} from '\.\/teacherPanelPrefetch\.js';$/m);
++  assert.match(workspace, /^import \{ followStoredCopy, logOutAndDelete, prefetchTeacherPanels, visitHome \} from '\.\/teacherPanelPrefetch\.js';$/m);
+   // Every member of teacherPanels.js, and nothing else, but the root
+   // administrator's screen: the workspace asks for that as it draws, and only
+   // for the one account that can open it, so no other teacher downloads it.
+diff --git a/tests/platform/storedCopy.test.mjs b/tests/platform/storedCopy.test.mjs
+new file mode 100644
+index 000000000..af3a380d9
+--- /dev/null
++++ b/tests/platform/storedCopy.test.mjs
+@@ -0,0 +1,283 @@
++// WHAT A TEACHER'S BROWSER KEEPS, AND WHEN IT IS DELETED (src/app/teacher/storedCopy.js).
++//
++// The deciding, with a made-up store and server. That the real store is read and deleted as this says is
++// tests/browser/realRules/storedCopyJourney.mjs (npm run test:stored-copy-browser:emulator).
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import path from 'node:path';
++import test, { after, before } from 'node:test';
++import { startAppModuleLoader } from './helpers/appModuleLoader.mjs';
++import { repo, firstLoadGraph, teacherFirstLoadGraph } from './helpers/firstLoadGraph.mjs';
++
++let loader;
++let copy;
++let prefetch;
++before(async () => {
++  loader = await startAppModuleLoader();
++  copy = await loader.ssrLoadModule('/src/app/teacher/storedCopy.js');
++  prefetch = await loader.ssrLoadModule('/src/app/teacher/teacherPanelPrefetch.js');
++  (await loader.ssrLoadModule('/src/firebase.js')).app.options ||= { projectId: 'made-up' };
++});
++after(() => loader?.close());
++
++const storageOf = (start = {}) => {
++  const map = new Map(Object.entries(start));
++  return { getItem: (key) => map.get(key) ?? null, setItem: (key, value) => map.set(key, String(value)), removeItem: (key) => map.delete(key), map };
++};
++// `looks`: what each look at the store finds, the last again and again.
++const setUp = ({ looks = [{ unsent: 0, tabs: 1 }], mark = null, server = [], atRest = true, online = true, removeFails = false } = {}) => {
++  const did = [];
++  let nowMs = 1_000_000_000;
++  let at = 0;
++  const storage = storageOf(mark ? { [copy.MARK_KEY]: JSON.stringify(mark) } : {});
++  const made = copy.createStoredCopy({
++    store: {
++      look: async () => { const found = looks[Math.min(at, looks.length - 1)]; at += 1; if (found instanceof Error) throw found; return found; },
++      remove: async () => { did.push('delete'); if (removeFails) throw new Error('refused'); },
++    },
++    storage,
++    session: storageOf(),
++    reload: () => did.push('reload'),
++    online: () => online,
++    serverRoster: async () => { did.push('ask the server'); return server; },
++    atRest: () => (typeof atRest === 'function' ? atRest() : atRest),
++    now: () => nowMs,
++    pause: async (ms) => { nowMs += ms; if (ms === 3000) await new Promise(() => {}); },
++  });
++  return { ...made, did, mark: () => JSON.parse(storage.getItem(copy.MARK_KEY)), later: (ms) => { nowMs += ms; }, signOut: async () => { did.push('sign out'); } };
++};
++const HAD = { uid: 't1', ids: ['a', 'b'] };
++
++test('signing out deletes what is kept, after the sign-out, and loads the page again', async () => {
++  const it = setUp({ mark: HAD });
++  await it.logOut(it.signOut);
++  assert.deepEqual(it.did, ['sign out', 'delete', 'reload']);
++  assert.equal(it.mark(), null);
++});
++
++test('writes on their way are waited for, before the sign-out', async () => {
++  const it = setUp({ looks: [{ unsent: 2, tabs: 1 }, { unsent: 1, tabs: 1 }, { unsent: 0, tabs: 1 }] });
++  await it.logOut(it.signOut);
++  assert.deepEqual(it.did, ['sign out', 'delete', 'reload']);
++});
++
++for (const [name, setting] of [
++  ['work not sent yet, whoever\'s', { looks: [{ unsent: 1, tabs: 1 }] }],
++  ['work not sent yet, offline', { looks: [{ unsent: 1, tabs: 1 }], online: false }],
++  ['a tab still open', { looks: [{ unsent: 0, tabs: 2 }] }],
++  ['a store that cannot be read', { looks: [new Error('blocked')] }],
++]) {
++  test(`signing out with ${name}: signed out all the same, nothing lost, and it is owed without a student's id`, async () => {
++    const it = setUp({ ...setting, mark: HAD });
++    await it.logOut(it.signOut);
++    assert.deepEqual(it.did, ['sign out']);
++    assert.deepEqual(it.mark(), { uid: 't1', ids: [], due: true });
++  });
++}
++
++test('a delete the browser refuses is owed, and the page still loads again: Firestore has closed', async () => {
++  const it = setUp({ mark: HAD, removeFails: true });
++  await it.logOut(it.signOut);
++  assert.deepEqual(it.did, ['sign out', 'delete', 'reload']);
++  assert.deepEqual(it.mark(), { uid: 't1', ids: [], due: true });
++});
++
++test('a tab that leaves with the sign-out is waited for', async () => {
++  const two = { unsent: 0, tabs: 2 };
++  const it = setUp({ looks: [two, two, two, { unsent: 0, tabs: 1 }] });
++  await it.logOut(it.signOut);
++  assert.deepEqual(it.did, ['sign out', 'delete', 'reload']);
++});
++
++test('a sign-out that fails is the caller\'s to hear of, and deletes nothing', async () => {
++  const it = setUp();
++  await assert.rejects(it.logOut(async () => { throw new Error('no'); }), /no/);
++  assert.deepEqual(it.did, []);
++});
++
++test('Home remembers who it had, and a student who joins changes nothing else', async () => {
++  const first = setUp();
++  await first.followRoster({ uid: 't1', ids: ['a'] });
++  assert.deepEqual([first.mark(), first.did], [{ uid: 't1', ids: ['a'] }, []]);
++  const joined = setUp({ mark: HAD });
++  await joined.followRoster({ uid: 't1', ids: ['a', 'b', 'c'] });
++  assert.deepEqual([joined.mark(), joined.did], [{ uid: 't1', ids: ['a', 'b', 'c'] }, []]);
++});
++
++test('a student who left, by the server\'s own list: deleted, and the page loads again', async () => {
++  const it = setUp({ mark: HAD, server: ['a'] });
++  await it.followRoster({ uid: 't1', ids: ['a'] });
++  assert.deepEqual(it.did, ['ask the server', 'delete', 'reload']);
++  assert.deepEqual(it.mark(), { uid: 't1', ids: ['a'] });
++});
++
++test('the last student left: an empty list from the server counts', async () => {
++  const it = setUp({ mark: HAD, server: [] });
++  await it.followRoster({ uid: 't1', ids: [] });
++  assert.deepEqual(it.did, ['ask the server', 'delete', 'reload']);
++});
++
++test('a list short only on the page, or a server that does not answer with one: nothing is deleted', async () => {
++  const short = setUp({ mark: HAD, server: ['a', 'b'] });
++  await short.followRoster({ uid: 't1', ids: [] });
++  assert.deepEqual([short.did, short.mark()], [['ask the server'], HAD]);
++  const none = setUp({ mark: HAD, server: null });
++  await none.followRoster({ uid: 't1', ids: [] });
++  assert.deepEqual([none.did, none.mark()], [['ask the server'], HAD]);
++});
++
++test('another teacher on this browser, or a delete owed: deleted without asking the server', async () => {
++  for (const mark of [{ uid: 't2', ids: ['z'] }, { uid: 't1', ids: [], due: true }]) {
++    const it = setUp({ mark });
++    await it.followRoster({ uid: 't1', ids: ['a'] });
++    assert.deepEqual([it.did, it.mark()], [['delete', 'reload'], { uid: 't1', ids: ['a'] }]);
++  }
++});
++
++test('never while the teacher is busy, there is unsent work, or another tab is open: owed, and done on a later Home', async () => {
++  for (const setting of [{ atRest: false }, { looks: [{ unsent: 1, tabs: 1 }] }, { looks: [{ unsent: 0, tabs: 2 }] }]) {
++    const it = setUp({ ...setting, mark: HAD, server: ['a'] });
++    await it.followRoster({ uid: 't1', ids: ['a'] });
++    assert.deepEqual([it.did, it.mark()], [['ask the server'], { uid: 't1', ids: ['a'], due: true }]);
++  }
++  const asked = [true, false];
++  const began = setUp({ mark: HAD, server: ['a'], atRest: () => asked.shift() ?? false });
++  await began.followRoster({ uid: 't1', ids: ['a'] });
++  assert.deepEqual(began.did, ['ask the server'], 'begun typing while the writes went');
++});
++
++test('the page is not loaded again and again should the delete not take', async () => {
++  const it = setUp({ mark: { uid: 't2', ids: [] } });
++  await it.followRoster({ uid: 't1', ids: ['a'] });
++  await it.followRoster({ uid: 't2', ids: ['a'] });
++  assert.deepEqual(it.did, ['delete', 'reload']);
++  it.later(copy.TRY_AGAIN_MS + 1);
++  await it.followRoster({ uid: 't2', ids: ['a'] });
++  assert.deepEqual(it.did, ['delete', 'reload', 'delete', 'reload']);
++});
++
++// The functions the screens call, with a made-up browser around them: one store, nothing unsent, this tab alone in it.
++const inBrowser = async (run, { blocked = false, mark = { ids: [], due: true } } = {}) => {
++  const did = [];
++  const storage = storageOf(mark ? { [copy.MARK_KEY]: JSON.stringify(mark) } : {});
++  const answer = (result, before) => { const request = {}; queueMicrotask(() => { before?.(); request.result = result; request.onsuccess(); }); return request; };
++  const listeners = new Set();
++  const page = { dialog: false, active: null };
++  const document = {
++    querySelector: (what) => (page.dialog && what.includes('dialog') ? {} : null),
++    get activeElement() { return page.active; },
++    addEventListener: (type, heard) => { if (type === 'input') listeners.add(heard); },
++    removeEventListener: (type, heard) => listeners.delete(heard),
++  };
++  const window = {
++    indexedDB: {
++      open: () => answer({ transaction: () => ({ objectStore: () => ({ count: () => answer(0), getAll: () => answer([]) }) }), close: () => {} }),
++      deleteDatabase: () => answer(undefined, () => did.push('delete')),
++    },
++    get localStorage() { if (blocked) throw new Error('blocked'); return storage; },
++    sessionStorage: storageOf(),
++    location: { reload: () => did.push('reload') },
++  };
++  const names = { window, document, localStorage: storage, navigator: { onLine: true } };
++  const was = Object.keys(names).map((name) => [name, Object.getOwnPropertyDescriptor(globalThis, name)]);
++  Object.entries(names).forEach(([name, value]) => Object.defineProperty(globalThis, name, { value, configurable: true, writable: true }));
++  try {
++    await run({ did, page, document, type: () => listeners.forEach((heard) => heard()), signOut: async () => { did.push('sign out'); }, mark: () => JSON.parse(storage.getItem(copy.MARK_KEY)) });
++  } finally {
++    was.forEach(([name, value]) => (value ? Object.defineProperty(globalThis, name, value) : delete globalThis[name]));
++  }
++};
++const ROSTER = { uid: 't1', ids: ['a'] };
++// Home's check when its moment has come, on the visit `visit` makes.
++const checkedOn = (visit) => inBrowser(async (browser) => {
++  let due;
++  const win = { navigator: { onLine: true }, setTimeout: (run) => { due = run; return 1; }, clearTimeout: () => {} };
++  const leave = prefetch.visitHome(browser.document);
++  await visit(browser, () => prefetch.followStoredCopy(ROSTER, win));
++  due();
++  await new Promise((resolve) => { setTimeout(resolve, 50); });
++  leave();
++  visit.did = browser.did;
++}).then(() => visit.did);
++
++test('the sign-out the buttons call: once, then the delete; and with storage blocked, once', async () => {
++  await inBrowser(async ({ did, signOut }) => { await copy.logOut(signOut); assert.deepEqual(did, ['sign out', 'delete', 'reload']); });
++  await inBrowser(async ({ did, signOut }) => { await copy.logOut(signOut); assert.deepEqual(did, ['sign out']); }, { blocked: true });
++});
++
++test('code that cannot load, or is late: signed out within the limit, once, and the delete is owed with no student\'s id', async (t) => {
++  await inBrowser(async ({ did, signOut, mark }) => {
++    await prefetch.logOutAndDelete(signOut, { load: async () => { throw new Error('gone'); } });
++    assert.deepEqual([did, mark()], [['sign out'], { ids: [], due: true }]);
++  }, { mark: HAD });
++  await inBrowser(async ({ did, signOut, mark }) => {
++    t.mock.timers.enable({ apis: ['setTimeout'] });
++    let arrive;
++    prefetch.logOutAndDelete(signOut, { load: () => new Promise((resolve) => { arrive = resolve; }) });
++    t.mock.timers.tick(prefetch.LOG_OUT_WAIT_MS - 1);
++    await new Promise(setImmediate);
++    assert.deepEqual(did, []);
++    t.mock.timers.tick(1);
++    await new Promise(setImmediate);
++    assert.deepEqual([did, mark()], [['sign out'], { ids: [], due: true }]);
++    // Somebody else may be signed in by the time it arrives.
++    arrive({ logOut: () => did.push('signed out again') });
++    await new Promise(setImmediate);
++    assert.deepEqual(did, ['sign out']);
++    t.mock.timers.reset();
++  }, { mark: HAD });
++  assert.ok(prefetch.LOG_OUT_WAIT_MS <= 2000);
++});
++
++test('a store that is slow to answer never holds the sign-out past its limit', async () => {
++  let nowMs = 0;
++  const did = [];
++  const slow = copy.createStoredCopy({
++    store: { look: async () => { nowMs += 900; return { unsent: 1, tabs: 1 }; }, remove: async () => did.push('delete') },
++    storage: storageOf(), session: storageOf(), reload: () => {}, now: () => nowMs, pause: async (ms) => { nowMs += ms; },
++  });
++  await slow.logOut(async () => did.push(nowMs));
++  assert.equal(did.length, 1);
++  assert.ok(did[0] <= copy.SEND_WAIT_MS + 1000, `${did[0]} ms`);
++});
++
++test('Home\'s check, a delete owed: the page loads again, but never over a dialog, a box in use, or anything typed on this visit', async () => {
++  assert.deepEqual(await checkedOn((browser, follow) => { follow(); }), ['delete', 'reload']);
++  assert.deepEqual(await checkedOn((browser, follow) => { browser.page.dialog = true; follow(); }), []);
++  assert.deepEqual(await checkedOn((browser, follow) => { browser.page.active = { matches: () => true }; follow(); }), []);
++  // Typed before the check was asked for, the box left since; and the check asked for again, as the student list changes.
++  assert.deepEqual(await checkedOn((browser, follow) => { browser.type(); follow(); }), []);
++  assert.deepEqual(await checkedOn((browser, follow) => { const again = follow(); browser.type(); again(); follow(); }), []);
++  // The next visit starts afresh, and typing on another screen is not Home's.
++  assert.deepEqual(await checkedOn((browser, follow) => { browser.type(); prefetch.visitHome(browser.document); follow(); }), ['delete', 'reload']);
++  assert.deepEqual(await checkedOn((browser, follow) => { prefetch.visitHome(browser.document)(); follow(); }), ['delete', 'reload']);
++});
++
++test('the workspace asks on Home only, from the moment it opens', () => {
++  const workspace = readFileSync(path.join(repo, 'src/app/teacher/TeacherWorkspace.jsx'), 'utf8');
++  assert.match(workspace, /const onHome = teacherWorkspaceMode === 'teacher' && teacherTab === 'home';\n/);
++  assert.match(workspace, /useEffect\(\(\) => \(onHome \? visitHome\(\) : undefined\), \[onHome\]\);\s*const homeAtRest = onHome && teacherStudentDataMode === 'summary';\s*useEffect\(\(\) => \(homeAtRest \? followStoredCopy\(\{ uid: signedInUid, ids: allStudents\.map\(\(student\) => student\.id\) \}\) : undefined\), \[homeAtRest, signedInUid, allStudents\]\);/);
++});
++
++test('Home is followed only once it has stood for a moment', () => {
++  const timers = [];
++  const cleared = [];
++  const win = { navigator: { onLine: true }, setTimeout: (run, ms) => { timers.push(ms); return 7; }, clearTimeout: (id) => cleared.push(id) };
++  prefetch.followStoredCopy({ uid: 't1', ids: [] }, win)();
++  assert.deepEqual([timers, cleared], [[prefetch.HOME_AT_REST_MS], [7]]);
++});
++
++test('it is in nobody\'s first load, and only a teacher\'s sign-out goes through it', () => {
++  const file = path.join(repo, 'src/app/teacher/storedCopy.js');
++  assert.ok(!firstLoadGraph().has(file));
++  assert.ok(!teacherFirstLoadGraph().has(file));
++  const read = (name) => readFileSync(path.join(repo, name), 'utf8');
++  assert.doesNotMatch(read('src/App.jsx'), /storedCopy|logOutAndDelete/);
++  const workspace = read('src/app/teacher/TeacherWorkspace.jsx');
++  assert.match(workspace, /const logOut = \(\) => logOutAndDelete\(handleLogout\);/);
++  // Every way out of the workspace: the classic header, the new view's bar and Administration.
++  assert.equal(workspace.match(/\blogOut\b/g).length, 4);
++  assert.equal(workspace.match(/\bhandleLogout\b/g).length, 3, 'taken as a prop, wrapped, and named for Administration');
++  // The library's own functions for this would join everyone's first load.
++  assert.doesNotMatch(read('src/app/teacher/storedCopy.js'), /from 'firebase\//);
++});
+-- 
+2.43.0
+
