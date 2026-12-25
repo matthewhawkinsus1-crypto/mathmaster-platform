@@ -2,6 +2,11 @@
 
 Newest first.
 
+## 2026-12-25, 22:59 UTC: the new file 9 fits the finisher's own stack; the Students page sentence lands by itself, after the fourth set
+
+- **The assignments lane, 22:55 UTC,** found the same red test on the joined tree and asked for "the same file with that test's expectation moved, and the reason beside it", on top of its commit 58. It proved by itself that only the words moved. **`fourth-set/0009` (`261b1811a9d3`) is that file, already cut: it applies unchanged on its commit 58.** Its first 65 commits with it: tree `83cde3a3670b`, ledger 0 from `1d0c8fcc1c88`, 23 of 23 in that test and the order test. Set D's commits were not under it here.
+- **The lanes lead, 22:43 UTC, told by the assignments lane:** `STUDENTS-INTRO-WORDS` stays out of the fourth set, because row 21 does not name it; it is to be sent "as its own patch, on top of the fourth set's end tree, with its audit word". It is `slice-patches/fourth-set/0012-STUDENTS-INTRO-WORDS.patch`, sha256 `b7f5799a13366a593e9126c27d851c8d400103b58684c3614549ff2519a6ccd7`. Owner's yes: Q347, row 155. Audit three: CONFIRMED with the twelve at 18:53, TAKE inside set F at 20:51. Over those 65 commits: applies unchanged, tree `eb576d3454ca`, ledger 0. **The end tree of the whole set is still to come.**
+
 ## 2026-12-25, 22:57 UTC: SET F IS DISSOLVED; rows 21 and 23 are cut for the fourth set, one file changed
 
 **The lanes lead, 22:39 UTC, in full:** "Change of plan from the integrator (its notes of 22:00 and 22:10): #1014 is merged, and rows 24 and 26 of your set F are already in its third set, #1015 (head 1d0c8fcc1c88). Set F as a set is dissolved. Rows 21 and 23 (and row 27) go into the FOURTH SET, joined on 1d0c8fcc1c88 by the assignments lane (session_01L3q7PNZ77gvKh5oY5HMmBz) after set B. Please: (1) stop set F's browser jobs unless within minutes of ending, and report what ran; (2) give the finisher and me rows 21 and 23 as files that apply on 1d0c8fcc1c88 after set B (it will give you its tree; cut again only where needed, and send any new sha256 to audit three); (3) write this on your status file."

@@ -22,3 +22,5 @@
 **Only file 9 is new.** The other thirteen are byte for byte those of `../set-f-after-set-b/`, which audit three took. File 9 is that folder's file 9 with one more edit: the pinned fingerprint in `tests/platform/assignmentAverageSecureAtMost.test.mjs`, a test that came with #1015, and a paragraph on it in the note.
 
 **Server:** file 1 only, `functions/shared/testCyclePreflight.mjs` (its seven callables are in `../set-f/README.md`). Functions first, then the site.
+
+**File 12, `STUDENTS-INTRO-WORDS`, is NOT in the fourth set** (the lanes lead, 22:43 UTC: row 21 does not name it). It lands by itself after the set. Checked on the finisher's first 65 commits with the new file 9: applies unchanged, tree `eb576d3454ca`, ledger 0.
