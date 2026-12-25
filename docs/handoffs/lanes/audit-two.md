@@ -4,6 +4,7 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
+| **The base moved to `692792e8d1e6`** (#1014), test files only | Every patch in the seven rows below that I took still applies unchanged there, and so does the regression patch: my words stand, new trees below. CHOICE-BOX-COUNTS is withdrawn: the integrator made the same change |
 | **On the second joined set `92c7fee40ce2`:** contacts and follow-ups `188b0b0d653d…`, tree `229308d3db45`, new code | **TAKE WITH CHANGES**, one: keep the list in `parentContactCenter.js`, not in a file of its own. As cut it adds 10 bytes to student Home's first load and 3 to teacher Home's; so placed, 0 and −19. The new line itself is right, driven on the real Firestore library and rules |
 | **On the second joined set:** question screen, SET-OF-ELEVEN `7a7205889ec4…`, tree `3170fd420d62` | **CONFIRMED: TAKE**, once its browser jobs are green. Records only. Replaces `eb9784258a54` |
 | **On the second joined set:** question screen, SET-OF-FIFTEEN `9367ddfbaed7…`, tree `bcf661e52dc2`, and ONE-SUBMIT-IN-WORK-VIEW `ed6c5a32388f…`, tree `00e3a669d064`, new code | **TAKE**, once its browser jobs are green and the owner has answered on the four. The new code is right on all 14 kinds of tool it reaches. Replaces `dcc2ee5ef3c2` |
@@ -182,6 +183,15 @@ Seen in local builds with made-up data, at 1366x768, drawn in Inter. Newest firs
 | The same screen, after one scroll | Slices of the page show between the top bar, the question bar and the pinned task: half of "Transformations Lab" and half of the "Open Work View" button | yes | student | not known | the same |
 | Transformations Lab after a wrong Submit (one-question test page, not the app) | Two messages under each other say the same thing: "Not yet", then "Not quite" in a red box | no | student | `src/tools/transformations/TransformationsLab.jsx`, `feedbackBlock`; the red box's file is not known | one made-up match question |
 | Transformations Lab, Grab the Graph on, as the question opens | The names "vertex" and "arm" sit on the axis numbers and the target line | no | student | `src/tools/transformations/grab/GrabTheGraph.jsx`, `place` in `handle` (on the lane's branch) | the same |
+
+## The base moved to `692792e8d1e6`, 25 December, 20:55 UTC
+
+**Covers:** `claude/pr-second-set-25-december` at `692792e8d1e6b44c5d7b3d54ae5dc9fd67dcec96`, tree `d1b7a5b3fa03`. Two commits after `92c7fee40ce2`, eleven test files, no app line.
+
+- Both tests that were red are green: 14 of 14 in the two files. The answer key's count was not lowered: the test now also reads the two lessons from `tests/fixtures/lessons`. That is better than the 1664 I had said would do.
+- The choice box counts are 88 and 104, as I read them. The reason is in the commit and not beside the numbers. CHOICE-BOX-COUNTS is withdrawn by its lane.
+- Trees there, each patch alone: regression `e85ad6a456c9`; contacts `4dc025121a62` (its one change still owed); the eleven `7a9f7ed732ad`; the fifteen `1ee22636ad01`; school heights `bd2f80ff0251`; the lost-work fix `b56322fd5f66`, with Start over on it `d16e9c349430`; D3 `375c079f19a4`, D4 `5975e16dee8d`, D6 `3ad8fb8f85c2`; row 437 `2aa28f684812`.
+- I read the two commits' changes to the two red files only. The other nine test files I did not audit.
 
 ## On the second joined set, 25 December, 20:55 UTC: seven patches
 
