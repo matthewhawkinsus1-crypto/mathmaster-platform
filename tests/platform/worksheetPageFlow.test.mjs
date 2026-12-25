@@ -9,7 +9,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { flowQuestionsOntoPages, fontsArrived, squeezedRoom } from '../../src/platform/resources/worksheetPageFlow.js';
+import { flowQuestionsOntoPages, fontsArrived, squeezedRoom, whereTheyAre } from '../../src/platform/resources/worksheetPageFlow.js';
 import { executableSource } from './helpers/sourceContract.mjs';
 
 class Piece {
@@ -220,4 +220,21 @@ test('a page waits for its fonts, and for each family\'s regular weight, which t
   // The drawing code needs a browser: it waits after the paint that asks for a card's fonts, before measuring it, and no more once one is too late.
   const drawing = executableSource(readFileSync(new URL('../../src/platform/resources/assignmentWorksheetPdf.js', import.meta.url), 'utf8'));
   assert.match(drawing, /overflows: async \(\) => \{\s*await waitForPaint\(\);\s*if \(waitForFonts\) waitForFonts = await fontsArrived\(document\.fonts\);\s*return /);
+});
+
+test('a piece without what an earlier piece showed says which page that is on', () => {
+  const on = (name, ...pages) => ({ name, pages });
+  assert.equal(whereTheyAre([on('graph', 5)]), 'Its graph is on page 5.');
+  assert.equal(whereTheyAre([on('graphs', 5)]), 'Its graphs are on page 5.');
+  assert.equal(whereTheyAre([on('cards', 5)]), 'Its cards are on page 5.');
+  assert.equal(whereTheyAre([on('graph', 7), on('table', 7)]), 'Its graph and table are on page 7.');
+  assert.equal(whereTheyAre([on('graph', 5), on('table', 6)]), 'Its graph is on page 5, and its table is on page 6.');
+  // Two of a kind are both told, on one page or two.
+  assert.equal(whereTheyAre([on('graph', 5), on('graph', 5)]), 'Its graphs are on page 5.');
+  assert.equal(whereTheyAre([on('graph', 24), on('graph', 21)]), 'Its graphs are on pages 21 and 24.');
+  // One that runs over several pages.
+  assert.equal(whereTheyAre([on('table', 64, 65, 66, 67, 68, 69)]), 'Its table is on pages 64 to 69.');
+  assert.equal(whereTheyAre([on('table', 64, 65)]), 'Its table is on pages 64 and 65.');
+  assert.equal(whereTheyAre([on('table', 3, 4, 7)]), 'Its table is on pages 3, 4 and 7.');
+  assert.equal(whereTheyAre([]), '');
 });

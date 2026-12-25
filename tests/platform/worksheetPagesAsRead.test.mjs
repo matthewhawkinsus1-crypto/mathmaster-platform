@@ -177,6 +177,61 @@ test('on all 171 sheets every page that holds a piece of such a question holds i
   assert.ok(further > 50, `${further} further pages`);
 });
 
+// What a picture or a table looks like, whatever it is called.
+const drawing = (node) => [node, ...all(node)].map((one) => `${one.localName} ${one.attributes.map(({ name, value }) => (/^data-/.test(name) ? '' : `${name}=${value}`)).join(' ')} ${one.html ?? ''}`).join('\n') + words(node);
+
+test('a long question with two graphs, or a table over many pages, says where each of them is on every page without it', async () => {
+  const model = await modelOf([]);
+  const graph = (top) => ({ functions: [], xMin: -5, xMax: 5, yMin: -5, yMax: top });
+  const parts = (from, count) => Array.from({ length: count }, (_, index) => ({ mark: `${from + index}.`, label: { text: `Part ${from + index}` }, choices: ['A', 'B', 'C', 'D'].map((label) => ({ label, text: `A choice of its own that takes the whole of a line, letter ${label}` })) }));
+  const read = async (question) => (await print({ ...model, sections: [{ label: 'Practice', questions: [{ number: 1, type: 'multiAnswer', prompt: 'About it.', ...question }] }] }))
+    .map((page) => { const [card] = cardsOf(page); return { plots: all(card).filter(isPlot).length, rows: all(card).filter(({ localName }) => localName === 'tr').length, says: /Its .*?\d\./.exec(words(card.children[0]))?.[0] ?? '' }; });
+
+  // Its own graph above, and a second to draw on in the middle of its parts.
+  const two = await read({ visuals: [{ kind: 'graph', graph: graph(5) }], parts: [...parts(1, 12), { mark: '13.', label: { text: 'Draw it' }, graph: graph(9), told: true }, ...parts(14, 12)] });
+  const second = two.findIndex(({ plots }, index) => index && plots) + 1;
+  assert.ok(second > 2 && two.length > second, `${two.length} pages, the second graph on ${second}`);
+  two.forEach(({ says }, index) => assert.equal(says, index === 0 ? '' : index < second ? 'Its graph is on page 1.' : `Its graphs are on pages 1 and ${second}.`, `page ${index + 1}`));
+
+  const rows = Array.from({ length: 90 }, (_, index) => ({ x: String(index), y: String(index * 2) }));
+  const long = await read({ visuals: [{ kind: 'table', table: { columns: [{ key: 'x', label: 'x' }, { key: 'y', label: 'y' }], rows } }], parts: parts(1, 12) });
+  const last = long.findLastIndex(({ rows: count }) => count) + 1;
+  assert.ok(last > 2 && long.length > last, `${long.length} pages, the table to ${last}`);
+  long.forEach(({ says }, index) => assert.equal(says, index < last ? '' : `Its table is on pages 1 to ${last}.`, `page ${index + 1}`));
+});
+
+test('on all 171 sheets a question that goes on without its graph, cards or table says the page they are on', async () => {
+  const isShown = (node) => isPlot(node) || node.localName === 'table';
+  const shows = (card) => all(card).some(isShown);
+  let said = 0;
+  const things = new Set();
+  for (const { name, model } of await everySheet()) {
+    const pages = await print(model);
+    let first = 0;
+    let had = false;
+    pages.forEach((page, index) => cardsOf(page).forEach((card) => {
+      const title = words(card.children[0]);
+      if (!/continued/.test(title)) { first = index; had = shows(card); return; }
+      const named = [...title.matchAll(/ on pages? ([\d, andto]+)/g)].flatMap(([, list]) => list.match(/\d+/g)).map(Number);
+      if (had && !shows(card)) assert.ok(named.length, `${name}, page ${index + 1}: ${title}`);
+      for (const [thing] of title.slice(title.lastIndexOf('Its ')).matchAll(/graphs?|cards|table|mapping diagram(?= )/g)) if (named.length) things.add(thing);
+      // Not what is drawn here too, the same picture, as a graph that comes again with the parts is.
+      const here = new Set(all(card).filter(isShown).map(drawing));
+      if (named.length) assert.ok(named.some((number) => cardsOf(pages[number - 1]).flatMap((one) => all(one)).filter(isShown).some((node) => !here.has(drawing(node))) || / cards /.test(title)), `${name}, page ${index + 1}: ${title}`);
+      named.forEach((number) => {
+        said += 1;
+        assert.ok(number > first && number <= index, `${name}, page ${index + 1}: ${title}`);
+        const there = cardsOf(pages[number - 1]).at(-1);
+        assert.equal(words(there.children[0]).match(/^\d+/)[0], title.match(/^\d+/)[0], `${name}, page ${index + 1}: ${title}`);
+        assert.ok(shows(there) || / cards /.test(title), `${name}, page ${index + 1}: ${title}`);
+      });
+      had = had || shows(card);
+    }));
+  }
+  assert.ok(said > 20, `${said} said`);
+  ['graph', 'graphs', 'cards', 'table', 'mapping diagram'].forEach((thing) => assert.ok(things.has(thing), thing));
+});
+
 test('small graphs share a row', async () => {
   const model = await modelOf([]);
   const graph = { functions: [{ type: 'linear', m: 1, b: 0 }], xMin: -5, xMax: 5, yMin: -5, yMax: 5 };

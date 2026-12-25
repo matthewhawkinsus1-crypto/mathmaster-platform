@@ -27,6 +27,28 @@ export const squeezedRoom = ({ height, least, gap = 12, over }) => {
   return least === 0 && height + gap >= over ? 0 : null;
 };
 
+const inWords = (list) => (list.length > 1 ? `${list.slice(0, -1).join(', ')} and ${list.at(-1)}` : String(list[0]));
+const inPages = (pages) => {
+  const row = pages.length > 2 && pages.every((page, index) => page === pages[0] + index);
+  return `page${pages.length > 1 ? 's' : ''} ${row ? `${pages[0]} to ${pages.at(-1)}` : inWords(pages)}`;
+};
+const groupedBy = (list, keyOf) => list.reduce((groups, one) => groups.set(keyOf(one), [...(groups.get(keyOf(one)) || []), one]), new Map());
+/**
+ * "Its graph and table are on page 5.", for a piece of a question that goes on without them. `things`: each one that is not
+ * on the piece, `{ name, pages }`. Two of a name are both told: "Its graphs are on pages 21 and 24." '' for nothing.
+ */
+export const whereTheyAre = (things) => {
+  const told = [...groupedBy(things, ({ name }) => name.replace(/^graphs$/, 'graph'))].map(([name, all]) => ({
+    words: !/s$/.test(name) && (all.length > 1 || all[0].name === 'graphs') ? `${name}s` : name,
+    pages: inPages([...new Set(all.flatMap(({ pages }) => pages))].sort((a, b) => a - b)),
+  }));
+  const by = [...groupedBy(told, ({ pages }) => pages)].map(([pages, all]) => {
+    const words = all.map((one) => one.words);
+    return `${inWords(words)} ${words.length > 1 || /s$/.test(words[0]) ? 'are' : 'is'} on ${pages}`;
+  });
+  return by.length ? `Its ${by.join(', and its ')}.` : '';
+};
+
 // The room a question leaves for its work, empty on paper (`data-room`).
 const isRoom = (block) => block.dataset?.room !== undefined;
 const leadOf = (block) => (block.dataset?.flowLead === undefined ? null : Number(block.dataset.flowLead));
@@ -43,11 +65,13 @@ const cutBlock = async (block, rest, next, overflows) => {
   const more = block.cloneNode(false);
   for (let index = 0; index < lead; index += 1) more.appendChild(block.children[index].cloneNode(true));
   rest.insertBefore(more, next);
+  // A picture, table or set of cards (`data-shows`) that is cut is on both pages, and whole on neither.
+  const cut = () => { if (block.dataset.shows) { block.dataset.part = 'true'; more.dataset.part = 'true'; } return true; };
   while (block.children.length > lead + 1) {
     more.insertBefore(block.lastElementChild, more.children[lead] ?? null);
-    if (!(await overflows())) return true;
+    if (!(await overflows())) return cut();
   }
-  if (await cutBlock(block.lastElementChild, more, more.children[lead] ?? null, overflows)) return true;
+  if (await cutBlock(block.lastElementChild, more, more.children[lead] ?? null, overflows)) return cut();
   while (more.children.length > lead) block.appendChild(more.children[lead]);
   more.remove();
   return false;
@@ -85,9 +109,10 @@ const carryOver = async (card, rest, overflows) => {
  * `card(question)`, `continuedCard(question)`, `notice(question)`, `heading(text)`  new nodes
  * `content()` the page being filled; `newPage()` starts the next
  * `overflows()` whether the page being filled is over its foot
+ * `goesOn(card, rest)` a question goes on: `card` stays on this page as it is, `rest` starts the next
  * `squeeze(card)` makes the card's empty room smaller if that brings it onto the page, and says whether it did
  */
-export const flowQuestionsOntoPages = async ({ sections, card, continuedCard, notice, heading, content, newPage, overflows, squeeze = () => false }) => {
+export const flowQuestionsOntoPages = async ({ sections, card, continuedCard, notice, heading, content, newPage, overflows, goesOn = () => {}, squeeze = () => false }) => {
   for (const section of sections) {
     let begun = false;
     let title = heading(section.label);
@@ -118,6 +143,7 @@ export const flowQuestionsOntoPages = async ({ sections, card, continuedCard, no
         if (cards > 1) { unplace(current); turnPage(); ownPage = true; place(current); continue; }
         const rest = node && continuedCard(question);
         if (rest && await carryOver(node, rest, overflows)) {
+          goesOn(node, rest);
           turnPage();
           ownPage = true;
           node = place(rest);

@@ -5,10 +5,10 @@ import { isMathSegment, splitMathSegments, normalizePlainMathTypography, splitPr
 import { braceScriptGroups, latexEllipsis, latexFunctionNames, resolveMathDisplayFormat, unicodeSubscriptsToMathMarkup, unicodeSuperscriptsToMathMarkup } from '../../mathDisplayFormat.js';
 import { stackDivisions } from '../../../functions/shared/stackDivisions.mjs';
 import { PRINT_OUTPUT_MODES, worksheetFileName } from './assignmentWorksheetPdfModel.js';
-import { graphsAcross, renderWorksheetVisual } from './assignmentWorksheetVisuals.js';
+import { graphsAcross, renderWorksheetVisual as drawVisual } from './assignmentWorksheetVisuals.js';
 import { breakLongWords, formulaPieces, pictureCodeAsWords, wordPieces } from './worksheetLongContent.js';
 import { answerLinePieces, worksInDecimals } from './answerLineWords.js';
-import { flowQuestionsOntoPages, fontsArrived, squeezedRoom } from './worksheetPageFlow.js';
+import { flowQuestionsOntoPages, fontsArrived, squeezedRoom, whereTheyAre } from './worksheetPageFlow.js';
 
 const PAGE_WIDTH = 816;
 const PAGE_HEIGHT = 1056;
@@ -66,6 +66,15 @@ const footOf = (content) => {
 
 // How far down its page a question may come. Read off the foot itself, so moving or restyling the foot moves this with it.
 const lowestLine = ({ page, footer }) => page.getBoundingClientRect().top + PAGE_HEIGHT - FOOT_MARGIN - footer.getBoundingClientRect().height - ABOVE_FOOT;
+
+// What a question is asked about, by the name a reader gives it (`data-shows`): said on a further page that does not have it.
+let shownSoFar = 0;
+const shown = (node, name) => {
+  if (node) Object.assign(node.dataset, { shows: name, shown: String(shownSoFar += 1) });
+  return node;
+};
+const NAMES = { graph: 'graph', blankGraph: 'graph', graphChoices: 'graphs', numberLine: 'number line', mapping: 'mapping diagram', table: 'table', matrices: 'matrices', figure: 'picture', picture: 'picture' };
+const renderWorksheetVisual = (visual) => shown(drawVisual(visual), NAMES[visual?.kind] || 'picture');
 
 const appendRichText = (parent, value, { size = 15, weight = 400 } = {}) => {
   const line = el('div', { fontSize: `${size}px`, fontWeight: String(weight), lineHeight: '1.45', whiteSpace: 'pre-wrap' });
@@ -178,7 +187,7 @@ const cardsNode = (cards) => {
     if (card.graph) node.appendChild(renderWorksheetVisual({ kind: 'graph', compact: true, graph: card.graph }));
     grid.appendChild(node);
   });
-  return grid;
+  return shown(grid, 'cards');
 };
 
 const tableNode = (rows, { first = 'auto', head = false, height = 'auto' } = {}) => {
@@ -199,7 +208,7 @@ const tableNode = (rows, { first = 'auto', head = false, height = 'auto' } = {})
 const gridNode = ({ header, columns, rows }) => {
   const table = tableNode([[header, ...columns], ...rows.map((row) => [row, ...columns.map(() => ({ mark: true }))])], { first: '52%', head: true });
   table.style.width = '100%';
-  return table;
+  return shown(table, 'table');
 };
 
 const tilesNode = (tiles) => {
@@ -233,7 +242,7 @@ const sentenceNode = (segments) => {
 const writtenTableNode = (rows, { sideways = false, wide = false } = {}) => {
   const table = tableNode(rows, { head: !sideways, height: rows.some((row) => row.some((cell) => cell.text === '')) ? '30px' : 'auto' });
   if (wide) table.style.width = '100%';
-  return table;
+  return shown(table, 'table');
 };
 const mappingNode = (pairs, { names: [domainLabel, rangeLabel] }) => renderWorksheetVisual({ kind: 'mapping', pairs, saysPairs: false, domainLabel, rangeLabel });
 const matricesNode = (items) => renderWorksheetVisual({ kind: 'matrices', items });
@@ -342,6 +351,26 @@ const continuedCard = (question) => {
   const reminder = reminderOf(question.prompt);
   if (reminder) Object.assign(appendRichText(card.lastElementChild.lastElementChild, reminder, { size: 11, weight: 400 }).style, { display: 'inline', marginLeft: '8px', textTransform: 'none', letterSpacing: 'normal' });
   return card;
+};
+
+// "Its graph is on page 5.", under the title of a piece that goes on without it. Each picture has a number (`data-shown`) that
+// a copy or a cut keeps, so two graphs of one question are two. One that is on both pages is in the first block of `rest`, and
+// stays there however `rest` is cut in its turn; so what `rest` goes without is known before it is on its page.
+const thingsIn = (card) => [...card.querySelectorAll('[data-shows]')].filter((one) => !one.parentElement.closest('[data-shows]')).map(({ dataset }) => dataset);
+const tellWhereThingsAre = (pageNumber) => {
+  // What the pieces before each one showed: number to `{ name, pages }`.
+  const before = new Map();
+  return (card, rest) => {
+    const left = new Map(before.get(card));
+    thingsIn(card).forEach(({ shown: number, shows: name, part }) => {
+      // One that is cut is on all its pages. One drawn again is looked for on the nearest.
+      left.set(number, { name, pages: part ? [...(left.get(number)?.pages || []), pageNumber()] : [pageNumber()] });
+    });
+    before.set(rest, left);
+    const here = new Set(thingsIn(rest).map(({ shown: number }) => number));
+    const words = whereTheyAre([...left].filter(([number]) => !here.has(number)).map(([, thing]) => thing));
+    if (words) rest.firstElementChild.lastElementChild.appendChild(el('div', { fontSize: '13px', fontWeight: '700', color: rest.style.color, textTransform: 'none', letterSpacing: 'normal', marginTop: '3px' }, words));
+  };
 };
 
 // In place of a question that could not be drawn or fitted (worksheetPageFlow.js).
@@ -583,6 +612,7 @@ const buildPages = async (model) => {
       heading: (text) => el('h2', { fontSize: '17px', color: '#174ea6', margin: '10px 0 9px', lineHeight: '1.2' }, text),
       content: () => current.content,
       newPage,
+      goesOn: tellWhereThingsAre(() => pages.length),
       squeeze: (card) => squeezeRoom(card, footOf(current.content) - lowestLine(current)),
       overflows: async () => {
         await waitForPaint();
