@@ -1,47 +1,47 @@
-From 54efacff3642645d765162a80fa84869ef483b92 Mon Sep 17 00:00:00 2001
+From 91f8f375e9fb145fc63cbdf6c1cd0487e4e501d3 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Fri, 25 Dec 2026 15:39:03 +0000
+Date: Fri, 25 Dec 2026 23:48:02 +0000
 Subject: [PATCH] Work View has one Submit
 
 Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
 ---
- .../notes/one-submit-in-work-view.md          | 31 +++++++
- .../common/EnlargeableFigure.jsx.json         |  9 +-
- .../components/common/WorkViewShell.css.json  |  1 +
- .../interaction/answerEntryUx.js.json         |  4 +
- .../src/tools/graphing2/Graphing2.jsx.json    |  1 +
- .../tools/shared/ToolRuntimeContext.jsx.json  |  2 +
- .../src/tools/shared/toolCheckMirror.js.json  |  5 +-
- .../stepAlgebra2/RewriteLinearForm.jsx.json   |  3 +
- .../tools/stepAlgebra2/StepAlgebra2.jsx.json  |  3 +
- .../AlgebraicSystemMode.jsx.json              |  3 +-
- .../EliminationReductionMode.jsx.json         |  3 +
- .../EquationByEquationMode.jsx.json           |  3 +
- .../SubstitutionReductionMode.jsx.json        |  3 +
- .../SystemsWorkspace.jsx.json                 |  3 +
- .../ThreePlaneWorkspace.jsx.json              |  3 +
- .../TransformationsLab.jsx.json               |  2 +
- src/components/common/EnlargeableFigure.jsx   | 27 +++---
- src/components/common/WorkViewShell.css       | 20 +++++
- src/platform/interaction/answerEntryUx.js     | 11 ++-
- src/tools/graphing2/Graphing2.jsx             |  2 +-
- src/tools/shared/ToolRuntimeContext.jsx       |  8 +-
- src/tools/shared/toolCheckMirror.js           |  7 +-
- src/tools/stepAlgebra2/RewriteLinearForm.jsx  |  2 +-
- src/tools/stepAlgebra2/StepAlgebra2.jsx       |  2 +-
- .../systemsWorkspace/AlgebraicSystemMode.jsx  |  2 +-
- .../EliminationReductionMode.jsx              |  2 +-
- .../EquationByEquationMode.jsx                |  2 +-
- .../SubstitutionReductionMode.jsx             |  2 +-
- .../systemsWorkspace/SystemsWorkspace.jsx     |  5 +-
- .../systemsWorkspace/ThreePlaneWorkspace.jsx  |  2 +-
- .../transformations/TransformationsLab.jsx    |  4 +-
- .../assignmentChromeJourneys.mjs              | 87 ++++++++++++++++++-
- tests/platform/enterContract.test.mjs         | 19 ++++
- .../questionEngineUniversalWorkView.test.mjs  |  3 +-
- tests/platform/submitAndFinish.test.mjs       | 15 ++++
- .../platform/systemsWorkspace3x3Mode.test.mjs |  3 +-
- 36 files changed, 270 insertions(+), 34 deletions(-)
+ .../notes/one-submit-in-work-view.md          |  33 +++++
+ .../common/EnlargeableFigure.jsx.json         |   9 +-
+ .../components/common/WorkViewShell.css.json  |   1 +
+ .../interaction/answerEntryUx.js.json         |   4 +
+ .../src/tools/graphing2/Graphing2.jsx.json    |   1 +
+ .../tools/shared/ToolRuntimeContext.jsx.json  |   2 +
+ .../src/tools/shared/toolCheckMirror.js.json  |   5 +-
+ .../stepAlgebra2/RewriteLinearForm.jsx.json   |   3 +
+ .../tools/stepAlgebra2/StepAlgebra2.jsx.json  |   3 +
+ .../AlgebraicSystemMode.jsx.json              |   3 +-
+ .../EliminationReductionMode.jsx.json         |   3 +
+ .../EquationByEquationMode.jsx.json           |   3 +
+ .../SubstitutionReductionMode.jsx.json        |   3 +
+ .../SystemsWorkspace.jsx.json                 |   3 +
+ .../ThreePlaneWorkspace.jsx.json              |   3 +
+ .../TransformationsLab.jsx.json               |   2 +
+ src/components/common/EnlargeableFigure.jsx   |  27 ++--
+ src/components/common/WorkViewShell.css       |  20 +++
+ src/platform/interaction/answerEntryUx.js     |  11 +-
+ src/tools/graphing2/Graphing2.jsx             |   2 +-
+ src/tools/shared/ToolRuntimeContext.jsx       |   8 +-
+ src/tools/shared/toolCheckMirror.js           |   7 +-
+ src/tools/stepAlgebra2/RewriteLinearForm.jsx  |   2 +-
+ src/tools/stepAlgebra2/StepAlgebra2.jsx       |   2 +-
+ .../systemsWorkspace/AlgebraicSystemMode.jsx  |   2 +-
+ .../EliminationReductionMode.jsx              |   2 +-
+ .../EquationByEquationMode.jsx                |   2 +-
+ .../SubstitutionReductionMode.jsx             |   2 +-
+ .../systemsWorkspace/SystemsWorkspace.jsx     |   5 +-
+ .../systemsWorkspace/ThreePlaneWorkspace.jsx  |   2 +-
+ .../transformations/TransformationsLab.jsx    |   4 +-
+ .../assignmentChromeJourneys.mjs              | 119 +++++++++++++++++-
+ tests/platform/enterContract.test.mjs         |  19 +++
+ .../questionEngineUniversalWorkView.test.mjs  |   3 +-
+ tests/platform/submitAndFinish.test.mjs       |  15 +++
+ .../platform/systemsWorkspace3x3Mode.test.mjs |   3 +-
+ 36 files changed, 304 insertions(+), 34 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/one-submit-in-work-view.md
  create mode 100644 docs/plans/switch-ledger/src/platform/interaction/answerEntryUx.js.json
  create mode 100644 docs/plans/switch-ledger/src/tools/stepAlgebra2/RewriteLinearForm.jsx.json
@@ -53,10 +53,10 @@ Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
 
 diff --git a/docs/plans/switch-ledger/notes/one-submit-in-work-view.md b/docs/plans/switch-ledger/notes/one-submit-in-work-view.md
 new file mode 100644
-index 0000000000..ffda694500
+index 0000000000..cace9711e9
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/one-submit-in-work-view.md
-@@ -0,0 +1,31 @@
+@@ -0,0 +1,33 @@
 +# Work View has one Submit (lane: polish fixes, question screen; polish walk row 346)
 +
 +Box **a**, a visible change with no switch. The owner's yes: Q6, group 15, in the lanes lead's chat, 25 December 2026, 16:23 UTC.
@@ -65,7 +65,7 @@ index 0000000000..ffda694500
 +
 +**What changes:** a tool that puts its Submit in the side list shows that one, always in view, and its own steps aside while Work View is open. Enter in an answer box goes to the side list's: one Enter submits where the box is the only answer, as before, and otherwise brings Submit into focus.
 +
-+**The side list's Submit now always says so.** On six kinds (transformations, function builder, sequences, function features, equation steps and three planes) it read "Check graph" or "Check this model" on a press that uses a try, while the tool's own button read "Submit" with the cost. Hiding the tool's own would have hidden the cost. Both now carry the same words (`EnlargeableFigure.jsx`). A nested check that uses no try keeps its own word.
++**The side list's Submit now always says so.** On six kinds (transformations, function builder, sequences, function features, equation steps and three planes) it read "Check graph", "Check this model", "Check comparison", "Check domain and range", "Check solution", "Check my answer" and others of the same sort on a press that uses a try, while the tool's own button read "Submit" with the cost. Hiding the tool's own would have hidden the cost. Both now carry the same words (`EnlargeableFigure.jsx`). A nested check that uses no try keeps its own word.
 +
 +**The tool's own button is unseen, not taken away.** For most tools the side list's button works by finding the tool's own on the screen and pressing it (`toolCheckMirror.js`). Taken off the page, the side list's would go, or do nothing. The check presses it. It is one pixel, too: out of the layout, a full-width button took the width of a wider parent and lay past the edge of the window on five kinds of tool, by up to 564 pixels on a Chromebook. Nothing showed, but CI's Stage 4 certification was red, and the earlier cuts of this patch are void.
 +
@@ -78,6 +78,8 @@ index 0000000000..ffda694500
 +Also held by `enterContract.test.mjs` and `submitAndFinish.test.mjs`.
 +
 +**With nothing entered yet (cut again on 25 December, beside GREYED-SUBMIT-IS-REACHABLE).** A tool's own Submit is then closed, still reached by Tab, and a press is answered aloud. In Work View that button steps aside, and on the kinds whose side list writes its own Submit the one left was skipped by Tab and silent. The other kinds copy the tool's own button, and since the base turns that copy off as well, it too was skipped and silent. Both now do what the tool's own does, through the same few lines (`useClosedWhileBlank` in `src/tools/shared/ToolRuntimeContext.jsx`). No try is spent, as before.
++
++**Waiting, with nothing entered.** On a kind that writes its own Submit in the side list, the button is then marked not available and passed over by Tab, but not switched off. A press says "Nothing is entered yet", uses no try and records nothing: `oneSubmitInWorkView` presses it on the Transformations written answer.
 +
 +**Expectations edited, old and new. "Main's copy" is main's own check run against this patch, by audit two.**
 +
@@ -592,7 +594,7 @@ index 9146d57806..930dce9b43 100644
          </> : null}
  
 diff --git a/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs b/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
-index 43b9c8c303..040cb049d2 100644
+index 43b9c8c303..98c3b1e949 100644
 --- a/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
 @@ -63,6 +63,7 @@
@@ -603,7 +605,7 @@ index 43b9c8c303..040cb049d2 100644
  import { newSchoolContext } from './schoolClock.mjs';
  
  const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
-@@ -260,6 +261,83 @@ if (wanted('graphFits')) {
+@@ -260,6 +261,115 @@ if (wanted('graphFits')) {
    await context.close();
  }
  
@@ -631,7 +633,7 @@ index 43b9c8c303..040cb049d2 100644
 +  let pressed = 0;
 +  for (const { type, name = '', spec = null } of kinds) {
 +    const tool = `${type}${name ? ` (${name})` : ''}`;
-+    const { context, page } = await openLesson(CHROMEBOOK, { params: { p3StartMin: '40' }, prepareArgs: { type, spec: spec || null, example: QUESTION_TYPE_CATALOG[type]?.example || null }, prepare: async ({ lesson, student, type: kind, spec: own, example }) => {
++    const { context, page } = await openLesson(CHROMEBOOK, { params: { p3StartMin: '40', ...(name === 'identify' ? { server: '1' } : {}) }, prepareArgs: { type, spec: spec || null, example: QUESTION_TYPE_CATALOG[type]?.example || null }, prepare: async ({ lesson, student, type: kind, spec: own, example }) => {
 +      // The sample question the Math Tools Lab opens this tool with.
 +      const { SAMPLE_SPECS } = await import('/src/dev/MathToolsLab.jsx');
 +      const store = window.__mmHarnessStore;
@@ -663,6 +665,36 @@ index 43b9c8c303..040cb049d2 100644
 +    const words = () => page.evaluate(() => document.body.innerText.replace(/\s+/g, ' '));
 +    await page.getByRole('button', { name: /Open Work View/ }).first().click();
 +    await page.waitForTimeout(700);
++    // Waiting (the work area shut) with nothing entered: this written answer's Submit is marked not available, not switched
++    // off, so a press still reaches it. It must say why, use no try and record nothing. `kept` is read again after the real
++    // press below, which must change it, so a reading that sees nothing is caught.
++    const kept = () => page.evaluate(({ student, lesson }) => {
++      // What reached the made-up server (without ?server=1 a Submit stays queued on the device), and the record it keeps.
++      const sent = (window.__mmHarnessServer?.deliveries || []).filter((entry) => ['stepSubmission', 'ordinarySubmission'].includes(entry.envelope?.kind)).length;
++      return JSON.stringify({ sent, record: window.__mmHarnessStore.get(`grades/${student}`)?.gradesByAssignment?.[lesson] ?? null });
++    }, { student: STUDENT, lesson: LESSON });
++    const heard = () => page.evaluate(() => [...document.querySelectorAll('[data-mm-blank-status]')].map((region) => region.textContent).join(' ').trim());
++    const waited = name === 'identify' ? await kept() : null;
++    if (waited) {
++      const shut = (on) => page.evaluate((value) => { document.querySelector('.mathmaster-tool-shell').closest('[data-work-view-area]').inert = value; }, on);
++      await shut(true);
++      await page.waitForTimeout(500);
++      const quiet = await heard();
++      await page.locator('.mathmaster-work-view-actions [data-action-emphasis="primary"]').first().click({ force: true }); // it is marked not available, so an ordinary press waits for ever
++      await page.waitForTimeout(4000); // as long as the real press below is given
++      const [now, says] = [await kept(), await heard()];
++      check(!quiet && /Nothing is entered yet/.test(says), `${tool}, waiting, nothing entered: a press says "Nothing is entered yet"`, JSON.stringify({ quiet, says }));
++      check(now === waited, `${tool}, waiting, nothing entered: a press records nothing`, JSON.stringify({ waited, now }));
++      await shut(false);
++      await page.waitForTimeout(500);
++      // All of it answered: the button still counts every try, and this press does record.
++      const boxes = page.locator('.mathmaster-work-view-host[data-open="true"] .mathmaster-tool-shell').locator('input:visible, select:visible');
++      for (const box of await boxes.all()) await (await box.evaluate((element) => element.tagName === 'SELECT') ? box.selectOption({ index: 1 }) : box.fill('3'));
++      await page.waitForTimeout(600);
++      const cost = await page.locator('.mathmaster-work-view-actions [data-action-emphasis="primary"]').first().innerText();
++      check(/uses 1 of 3 tries/.test(cost), `${tool}: after that press all three tries are left`, cost);
++      open.live = true;
++    }
 +    if (!open.live) {
 +      const box = page.locator('.mathmaster-work-view-host[data-open="true"] input:visible, .mathmaster-work-view-host[data-open="true"] select:visible').first();
 +      if (await box.count()) {
@@ -678,6 +710,8 @@ index 43b9c8c303..040cb049d2 100644
 +      const now = await words();
 +      pressed += 1;
 +      check(now !== was, `${tool}: pressed in the side list, it does something`, `the page still says ${now.slice(0, 80)}`);
++      if (waited) await page.waitForTimeout(4000);
++      if (waited) check((await kept()) !== waited, `${tool}: with an answer entered the same button does record`, JSON.stringify({ waited, now: (await kept()).slice(0, 200) }));
 +    }
 +    await context.close();
 +  }
@@ -687,7 +721,7 @@ index 43b9c8c303..040cb049d2 100644
  /* ------------------------------------------------------------ phoneRow */
  if (wanted('phoneRow')) {
    const { context, page } = await openLesson(PHONE);
-@@ -809,7 +887,14 @@ if (wanted('comparisonInView')) {
+@@ -809,7 +919,14 @@ if (wanted('comparisonInView')) {
    await setHeight(page, 768);
    await page.getByRole('button', { name: /Open Work View/ }).first().click();
    await page.waitForTimeout(700);
