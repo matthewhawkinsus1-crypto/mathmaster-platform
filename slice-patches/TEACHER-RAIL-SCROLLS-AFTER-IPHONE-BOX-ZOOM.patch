@@ -8,7 +8,7 @@ index 000000000..568640836
 +
 +The rail is as tall as the window and stays put. At 844x390 its last places, Plan and Setup, were cut off and nothing scrolled to them. It now scrolls by itself. Box (d): where the eight places fit, nothing changes.
 diff --git a/docs/plans/switch-ledger/src/components/teacher/next/teacherNext.css.json b/docs/plans/switch-ledger/src/components/teacher/next/teacherNext.css.json
-index ae7f49863..9bf44b22c 100644
+index fb42d4984..cdb19ffa0 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/next/teacherNext.css.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/next/teacherNext.css.json
 @@ -1,11 +1,14 @@
@@ -21,13 +21,13 @@ index ae7f49863..9bf44b22c 100644
 +{"key":"6e1f960bae8b15cd","at":"+57","box":"d","what":"a fix: the rail scrolls where its eight places are taller than the window (a phone held sideways, large text), and is as tall as what Safari shows. Where they fit, nothing changes"},
  {"key":"70aa0f523ee26043","at":"+302,159","box":"a","what":"The new view only, and only where the system asks for less motion: Opening shows at once"},
  {"key":"805c2d1a37aee137","at":"+15,3","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. On an upright iPad every screen starts at the top, and the tabs are all in sight up to 1240px"},
- {"key":"ace1d410c8e287ba","at":"+472,13","box":"d","what":"a fix, on an iPhone, or an iPad window as narrow as one (only Safari there knows -webkit-touch-callout): the new teacher view's boxes are 16px, so a tap does not zoom the page. No other device's boxes change"},
+ {"key":"9b7a6181357459a8","at":"+472,10","box":"d","what":"a fix, on an iPhone only, by the device's own name: the new teacher view's boxes are 16px there, so a tap does not zoom the page. No other device's boxes change, an iPad's included"},
  {"key":"cc4735338bb2c4ec","at":"+272","box":"a","what":"The new view only: whole grid headings, the note on Home, the Opening line, and no menus on paper"},
 +{"key":"d040e447c0bc5d9b","at":"+216","box":"d","what":"a fix: the rail scrolls where its eight places are taller than the window (a phone held sideways, large text), and is as tall as what Safari shows. Where they fit, nothing changes"},
  {"key":"d6e54342a0c1e82c","at":"+123","box":"a","what":"NEEDS THE OWNER'S YES. New view only (tn- class): the build line in the account menu"}
  ]
 diff --git a/src/components/teacher/next/teacherNext.css b/src/components/teacher/next/teacherNext.css
-index 16a7996cf..c82ba9ce4 100644
+index dd3b9e099..fe4d80569 100644
 --- a/src/components/teacher/next/teacherNext.css
 +++ b/src/components/teacher/next/teacherNext.css
 @@ -47,11 +47,14 @@ html[data-teacher-view='new'] { scroll-padding-top: 80px; }
