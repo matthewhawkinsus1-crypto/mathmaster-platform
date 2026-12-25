@@ -90,6 +90,7 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | WRITE-IT-AS-A-ROOT `4417748bb759…`, on main `c9734b4b6bbe` | **TAKE**, the lane's full run on tree `ae21f48092f3`, which I built myself from the files I audited, is clean: 22,350 tests, 0 fail. Its emulator suites are clean too: **final**. A warning for teachers before publishing; no mark changes. The look of it is for the screen audit |
 | PR-1-FIX-RECORD `24b1162daedc…`, for pull request 941 (`4242f0328`) | **TAKE**. The test's new recording is right |
 | PR-4-TAGS `d2e6c769c2d0…`, PR-5-TEST-PREP `3b344eb0a0f7…`, PR-7-HINTS `63d197397cf1…`, cut again | **TAKE** for what is new in them, the recording, final: the lane's runs on tree `d319e6020` are clean, 22,622 tests, 0 fail, and 1,654 in its other suites, the emulator ones included. I built the same tree from the nine files |
+| Place 7, second part, on main `bbd2fce5a9fd`. **A:** the eight small-values patches and their two follow-ups. **B:** BLANK-SUBMIT `7afba651e75f…`, GREYED-SUBMIT `14ba8be29d31…` | **TAKE**, both. The lane reports the owner's yes (Q522 to Q524). Functions with or before Hosting |
 | Place 7: HOME-WITHOUT-GRADERS, the five graders, ROW-BRIDGE, and ROW-SEQUENCE cut again as `29e80218547e…`, on main `d2dd8fd1da66` | **TAKE**, all eight as one pull request |
 | PR-8-9-13-TOGETHER `bc418f835de5…`, on the firm base, tree `49c62cde347c` | **TAKE**, final: PR-8, PR-9 and PR-13. The lane's full run is clean: 23,278 tests, 0 fail, 2 skipped. Replaces the separate cuts. Publishing the question banks is a separate yes from the owner |
 | PR-8-NUMBERS-AND-BOXES, cut again `542569f43db1…`, on PR-1 to PR-7 and tool-sample 14 | **TAKE**, final: the lane's full run on tree `e33dc0bee` is clean, 22,698 tests, 0 fail. I built it. One line of one test differs from `478eb597102b…`: it reads the example where patch 14 puts it |
@@ -1303,6 +1304,14 @@ It mends the fault it is for: `-f(x)` is wrong for `f(-x)`, and `4f(x)` for `f(4
 - **4** is a new file. Apart from one ledger record, every line is the third cut's. Ledger 0 from main, lint 0, 1,201 of 1,201 grading tests pass.
 - **4 and 5 on one key:** 25,000 random keys with fractions, each letter in either case, seven answers each, checked by putting in numbers. No unequal answer became right. For `A/a+1`, `a/A+1` is wrong and `1+\frac{A}{a}` right, in lessons and in My Math Path. The few equal answers lost (229 of about 90,000) swap the case inside a fraction that cancels to 1. Not owed.
 - **Not run by me:** the full suite on either, the build, the emulator. My clean full run on 4 was on its third cut, without 5.
+
+## Place 7, second part, on main `bbd2fce5a9fd` (25 December): TAKE A, TAKE B
+
+- **Trees match:** A ends at `358db69c33f2`; B at `d813449e90a5`, then `5fa479adbb59`. Nine of A's ten files are the ones I took. The other three are cut again (`274a3bea1e6c…`, `7afba651e75f…`, `14ba8be29d31…`), and no line outside the ledger records differs from the cuts I took. Ledger 0 for A from main and for B from A. Test names removed 0.
+- **Empty answers beside the new small-value marking.** B calls work empty only when it is not right, and A makes fewer things right, so I tried that seam. 56,000 random answers in seven tools and 47,733 radical equations, marked with A alone and with A and B: no mark moves, and no answer is called empty. A typed 0 is an answer in every tool.
+- **A match graph left as it opened** is called empty when it is not the target, even 0.005 away, and uses no try. Main marks that same graph wrong too, so A does not change it.
+- **Empty answers beside #961's step box:** they share no file. Work in the step box alone does not count as an answer, before or after.
+- **Browser, on the end tree:** the empty-answer check, the step box check and the secure Test check all pass. Lint 0, 1,287 of 1,287 nearby tests. **Not run by me:** the full suite and the emulators.
 
 ## Place 7 on main `d2dd8fd1da66` (25 December): TAKE
 
