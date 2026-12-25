@@ -4,7 +4,7 @@
 
 ## The newest base: the integrator's second joined set, `92c7fee40ce2` (tree `4332f4695177`), told 20:00 UTC on 25 December
 
-#1013 is merged. **Five of the six apply unchanged; only L is cut again,** for the ledger record of `QuestionEngine.jsx`. Ledger 0 at each step and over the six, own tests and `switchLedger` 76 of 76.
+#1013 is merged. **L is cut again** for the ledger record of `QuestionEngine.jsx`, and the sixth for the fault below; the other four apply unchanged. Ledger 0 at each step and over the six, own tests and `switchLedger` 76 of 76.
 
 | # | Patch | sha256 | Tree after it |
 | --- | --- | --- | --- |
@@ -13,7 +13,9 @@
 | 3 | `BELL-SCHEDULE-PHONE-ON-bbd2fce5a` | `bf81076676f3`, unchanged | `0f9dfc3754e8` |
 | 4 | L, `VERDICT-IN-THE-LAST-TRY-LINE-ON-92c7fee40-AFTER-A`, **cut again** | `1d0622f4e983e0a4dc3dd23f7b45063490656b93428bf75425fd98675e06541b` | `2fe5d3e233b7` |
 | 5 | Bar, `BAR-CLEAR-OF-THE-LAST-TRY-LINE-AFTER-B` | `039301c24a2d`, unchanged | `911573151c83d1d75809f2199537b62dfe8d2be4` |
-| 6 | `NEW-VIEW-SAYS-WHERE-ON-A-QUESTION` | `85e273ffdf0b`, unchanged | **`544b0e45f5d44192814b2bda5bfe013df0826d06`** |
+| 6 | `NEW-VIEW-SAYS-WHERE-ON-A-QUESTION-2`, **cut again 21:00 UTC** | `dc63cf64e4c1620a5949deabe45821cccb1c21caf8a56e8d9aa00319efd646b7` | **`2d617bdf478ed25d37459c69a59a01088760731f`** |
+
+**A fault of mine, found by the worksheet lane at 20:59 UTC:** the sixth patch as `85e273ffdf0b` turns `touchSurvivesScreenshots.test.mjs` red, because one screenshot in its browser check did not use the helper that keeps touch. **That file must not land.** The new cut uses the helper; two lines differ, both in the browser check, and no product line. My list of near tests had missed a test that scans all of `tests/browser`, so the whole platform suite runs on this tree before anything is called ready.
 
 The question screen changed on this base (an answer with nothing entered is not a try). The ten browser jobs under way on `e0787f437bfe` finish there; then `polish-screens` and the nearest question-screen jobs run once here.
 
@@ -869,7 +871,7 @@ Walked on main `e9327740c`, today's teacher view, at 390 by 844 and 360 by 740: 
 
 | where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
 | --- | --- | --- | --- | --- | --- |
-| New student view, an open question, 820 by 1180 with the browser's own text at 150% (found by the audit) | "Classwork, Question 3 of 4" still runs under the Previous button, as it does without the sixth patch. The new view is then in its phone layout, which that patch leaves alone, and the phone rules in `App.css` stop at 768 pixels | yes | student | `studentNext.css`, `App.css` | the plain test school |
+| New student view, an open question, 820 by 1180 with the browser's own text at 150% (found by the audit) | "Classwork, Question 3 of 4" still runs under the Previous button, as it does without the sixth patch. The new view is then in its phone layout, which that patch leaves alone, and the phone rules in `App.css` stop at 768 pixels. **Cured by the worksheet lane's `NEW-VIEW-SAYS-WHERE-AT-LARGER-TEXT`,** which goes on top | yes | student | `studentNext.css`, `App.css` | the plain test school |
 | New student view, an open question, a tablet held upright, or a small laptop with larger text | "Classwork, Question 3 of 4" at the top is under the Previous button. **Cured by `NEW-VIEW-SAYS-WHERE-ON-A-QUESTION`** | yes | student, visitor | `studentNext.css` | the plain test school |
 | Class & Bell Schedule, on a phone: the bell times | Start and end times are off the right edge. **Cured by `BELL-SCHEDULE-PHONE`, held** | yes | teacher | `ClassScheduleSettings.jsx:32` | the plain test school |
 | Class & Bell Schedule, on a phone: Course & rigor by class | Each class's course level is off the right edge | yes | teacher | `ClassCourseSettings.jsx:16` (held by the polish top twenty lane) | the plain test school |

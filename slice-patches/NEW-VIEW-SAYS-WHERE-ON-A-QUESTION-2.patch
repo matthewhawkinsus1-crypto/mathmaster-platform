@@ -1,0 +1,169 @@
+From b192f55224d672f542ab498f95c6beb1a063e3ab Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 18:28:06 +0000
+Subject: [PATCH] The new student view says where a student is on a question
+
+"Classwork, Question 3 of 4" ran under Previous beside the side menu, on a
+tablet held upright, and on a small laptop for a student with larger text.
+Only the new student view's own stylesheet changes, and its switch is off.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNbVUnWVwL3FwMPm7U
+---
+ .../notes/new-view-question-row.md            | 11 ++++
+ .../student/next/studentNext.css.json         |  3 ++
+ src/components/student/next/studentNext.css   | 17 ++++++
+ tests/browser/newStudentViewBarText.mjs       | 54 +++++++++++++++++++
+ .../newStudentViewFrameStyles.test.mjs        | 12 +++++
+ 5 files changed, 97 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/notes/new-view-question-row.md
+ create mode 100644 docs/plans/switch-ledger/src/components/student/next/studentNext.css.json
+
+diff --git a/docs/plans/switch-ledger/notes/new-view-question-row.md b/docs/plans/switch-ledger/notes/new-view-question-row.md
+new file mode 100644
+index 000000000..33532d9f7
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/new-view-question-row.md
+@@ -0,0 +1,11 @@
++# The new student view says where a student is on a question (lane: polish row 167)
++
++Box **b**: a stylesheet loaded only by the new student view, whose switch (`NEW_STUDENT_VIEW`) is off. Nothing changes for any school today.
++
++**What was wrong:** on a question, "Classwork, Question 3 of 4" ran under the Previous button. The menu at the side takes 96 pixels that the row's own sizes did not count. Seen from 769 to 912 wide, and to 1024 for a student with larger text.
++
++**What changes there:** the words are never narrower than one of them, the question list gives up its spare width first, and what still does not fit goes to a second line. On a tablet they read "Classwork" and "Q3 of 4", as on a phone; a screen reader is still told "Question 3 of 4".
++
++**No new words.** A phone and a wide laptop look as they did.
++
++Held by `tests/browser/newStudentViewBarText.mjs`, which CI runs, and `tests/platform/newStudentViewFrameStyles.test.mjs`. Both fail without the change.
+diff --git a/docs/plans/switch-ledger/src/components/student/next/studentNext.css.json b/docs/plans/switch-ledger/src/components/student/next/studentNext.css.json
+new file mode 100644
+index 000000000..50473153b
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/student/next/studentNext.css.json
+@@ -0,0 +1,3 @@
++[
++{"key":"16f139ea479fb54b","at":"+39,17","box":"b","what":"only the new student view loads this sheet, and its switch is off: where a student is on a question is not under Previous (notes/new-view-question-row.md)"}
++]
+diff --git a/src/components/student/next/studentNext.css b/src/components/student/next/studentNext.css
+index 123f6836c..09a364019 100644
+--- a/src/components/student/next/studentNext.css
++++ b/src/components/student/next/studentNext.css
+@@ -36,6 +36,23 @@ html[data-student-view='new'][data-student-layout='phone'] {
+   --sv-top: 52px; scroll-padding-bottom: calc(var(--sv-bar-height, calc(var(--sv-bar) + env(safe-area-inset-bottom))) + 12px);
+ }
+ 
++/* On a question, the row that says where a student is ("Classwork, Question 3 of 4"). The rail takes 96px of the width
++   App.css measures that row by, and its words ran under Previous: on a tablet held upright "Class" was all that showed.
++   Here the words are never narrower than one of them, the question list gives up its spare width first, and what still
++   does not fit goes to a second line. */
++html[data-student-view='new']:not([data-student-layout='phone']) .mathmaster-assignment-unified-nav.is-collapsed .mathmaster-assignment-unified-top { flex-wrap: wrap; }
++html[data-student-view='new']:not([data-student-layout='phone']) .mathmaster-assignment-unified-nav.is-collapsed .mathmaster-collapsed-current-location { flex: 99 1 min-content; min-width: min-content; max-width: max-content; }
++html[data-student-view='new']:not([data-student-layout='phone']) .mathmaster-assignment-unified-nav.is-collapsed .mathmaster-focus-inline-controls { flex: 1 1 270px; width: auto; min-width: min-content; max-width: 420px; }
++html[data-student-view='new']:not([data-student-layout='phone']) .mathmaster-assignment-unified-nav.is-collapsed .mathmaster-focus-inline-controls button { white-space: nowrap; }
++/* On a tablet they are stacked and short, "Q3 of 4", as on a phone. A screen reader is told the long ones: the short are hidden from it. */
++html[data-student-view='new'][data-student-layout='tablet'] .mathmaster-assignment-unified-nav.is-collapsed .mathmaster-collapsed-current-location {
++  position: relative; flex-direction: column; align-items: flex-start; gap: 0; line-height: 1.25; text-align: left;
++}
++html[data-student-view='new'][data-student-layout='tablet'] .mathmaster-collapsed-current-location .mathmaster-location-short { display: inline; white-space: nowrap; }
++html[data-student-view='new'][data-student-layout='tablet'] .mathmaster-collapsed-current-location .mathmaster-location-long {
++  position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
++}
++
+ /* The one empty place above the top bar, for a pass that stays on screen on every page (the design check, section 4). */
+ .sv-pinned { grid-column: 2; grid-row: 1; min-width: 0; }
+ .sv-pinned:empty { display: none; }
+diff --git a/tests/browser/newStudentViewBarText.mjs b/tests/browser/newStudentViewBarText.mjs
+index 41423ef4c..0e170ca52 100644
+--- a/tests/browser/newStudentViewBarText.mjs
++++ b/tests/browser/newStudentViewBarText.mjs
+@@ -29,6 +29,7 @@ import { spawn } from 'node:child_process';
+ import { mkdirSync } from 'node:fs';
+ import path from 'node:path';
+ import { fileURLToPath } from 'node:url';
++import { screenshotKeepingTouch } from './support/touchEmulation.mjs';
+ import { newSchoolContext } from './teacherWorkflow/schoolClock.mjs';
+ 
+ const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+@@ -143,6 +144,59 @@ for (const [who, studentId, scales] of STUDENTS) for (const [width, height] of P
+   await context.close();
+ }
+ 
++// WHERE A STUDENT IS, ON A QUESTION: "Classwork" and "Q3 of 4" are whole, on the screen, and under no button beside
++// them. The menu at the side left them 37px on a tablet held upright, and they ran under Previous; on a small
++// laptop too, for a student with larger text. The screen reader's
++// words are the long ones, at every width.
++const readWhere = () => {
++  const place = document.querySelector('.mathmaster-assignment-unified-nav.is-collapsed .mathmaster-collapsed-current-location');
++  if (!place) return null;
++  const beside = [...place.parentElement.children].filter((part) => part !== place).flatMap((part) => (part.matches('button') ? [part] : [...part.querySelectorAll('button, select')])).filter((part) => part.getClientRects().length);
++  const words = [...place.children].filter((part) => { const box = part.getBoundingClientRect(); return box.width > 2 && box.height > 2; }).map((part) => {
++    const range = document.createRange();
++    range.selectNodeContents(part);
++    const box = range.getBoundingClientRect();
++    const under = beside.find((other) => { const o = other.getBoundingClientRect(); return box.left < o.right - 0.5 && o.left < box.right - 0.5 && box.top < o.bottom - 0.5 && o.top < box.bottom - 0.5; });
++    return { says: part.textContent, under: under ? under.getAttribute('aria-label') || under.textContent.trim() : '', off: box.left < 0 || box.right > window.innerWidth };
++  });
++  const heard = [...place.children].filter((part) => part.getAttribute('aria-hidden') !== 'true' && getComputedStyle(part).display !== 'none').map((part) => part.textContent).join(' ');
++  const last = beside.at(-1).getBoundingClientRect();
++  return { words, heard, spills: last.right > window.innerWidth + 0.5, sideways: document.documentElement.scrollWidth > window.innerWidth };
++};
++for (const [who, studentId] of [['default', '910001'], ['large-text', '910005']]) for (const [width, height] of [[769, 1024], [820, 1180], [912, 1368], [1023, 768], [1024, 768], [1180, 820], [1366, 768]]) {
++  const context = await newSchoolContext(browser, { viewport: { width, height }, colorScheme: 'light', reducedMotion: 'reduce', deviceScaleFactor: SHOTS ? 2 : 1 });
++  await context.route('**/*', (route) => (/^(https?|wss?):\/\/(localhost|127\.0\.0\.1)[:/]|^(data|blob):/.test(route.request().url()) ? route.continue() : route.abort()));
++  const page = await context.newPage();
++  const query = `as=student&studentId=${studentId}&studentView=new&questions=room`;
++  await page.goto(`${ORIGIN}/?reset=1&${query}`, { waitUntil: 'load', timeout: 180000 });
++  await page.waitForSelector('[data-student-frame-places] .sv-place', { timeout: 90000 });
++  for (const [section, number, named] of [['warmup', 1, 'Warm-Up'], ['classwork', 3, 'Classwork'], ['classwork', 3, 'Exit ticket (DOL)']]) {
++    const name = `${who} ${width}x${height}, ${named} ${number}`;
++    await page.goto(`${ORIGIN}/assignments/a-today/${section}/${number}?${query}`, { waitUntil: 'load' });
++    await page.waitForSelector('.mathmaster-collapsed-current-location', { timeout: 60000 }).catch(() => {});
++    await page.evaluate(() => document.fonts.ready);
++    await page.waitForTimeout(700);
++    // The longest name a section has, in the same row: the exit ticket itself is locked in this lesson.
++    if (named.startsWith('Exit')) await page.evaluate((words) => { document.querySelector('.mathmaster-collapsed-current-location strong').textContent = words; }, named);
++    const where = await page.evaluate(readWhere);
++    const problems = [];
++    if (!where) problems.push('the row is not there');
++    else {
++      if (where.words.length < 2) problems.push(`it shows only ${where.words.map((word) => word.says).join(', ') || 'nothing'}`);
++      for (const word of where.words) {
++        if (word.under) problems.push(`"${word.says}" is under "${word.under}"`);
++        if (word.off) problems.push(`"${word.says}" is off the screen`);
++      }
++      if (!where.heard.startsWith(`${named} Question ${number} of `)) problems.push(`a screen reader hears "${where.heard}"`);
++      if (where.spills || where.sideways) problems.push('the row is wider than the screen');
++    }
++    if (SHOTS) await screenshotKeepingTouch(page, { path: path.join(SHOTS, `where-${who}-${width}-${named.replace(/\W+/g, '-')}.png`), clip: { x: 0, y: 0, width, height: 260 } });
++    console.log(`${problems.length ? '✗' : '✓'} where a student is, ${name}${problems.length ? `: ${problems.join('; ')}` : ''}`);
++    if (problems.length) failures.push(`${name}: ${problems.join('; ')}`);
++  }
++  await context.close();
++}
++
+ await browser.close();
+ if (failures.length) {
+   console.error(`\n${failures.length} failure(s):\n${failures.map((f) => `  ${f}`).join('\n')}`);
+diff --git a/tests/platform/newStudentViewFrameStyles.test.mjs b/tests/platform/newStudentViewFrameStyles.test.mjs
+index a719cea6f..813221822 100644
+--- a/tests/platform/newStudentViewFrameStyles.test.mjs
++++ b/tests/platform/newStudentViewFrameStyles.test.mjs
+@@ -104,3 +104,15 @@ test('the phone\'s bottom bar follows its content, and the page\'s bottom paddin
+   assert.match(chrome, /new ResizeObserver\(write\)/);
+   assert.match(chrome, /root\.style\.setProperty\(STUDENT_BAR_HEIGHT, `\$\{Math\.ceil\(bar\.getBoundingClientRect\(\)\.height\)\}px`\)/);
+ });
++
++test('the row that says where a student is keeps its words whole: they do not shrink past a word, and the row wraps', () => {
++  // "Classwork, Question 3 of 4" ran under Previous beside the rail. Measured in a browser: newStudentViewBarText.mjs.
++  const row = "html[data-student-view='new']:not([data-student-layout='phone']) .mathmaster-assignment-unified-nav.is-collapsed ";
++  const of = (selector) => Object.assign({}, ...rules.filter((rule) => rule.selectors.includes(selector)).map((rule) => rule.declarations));
++  assert.equal(of(`${row}.mathmaster-assignment-unified-top`)['flex-wrap']?.value, 'wrap');
++  for (const part of ['.mathmaster-collapsed-current-location', '.mathmaster-focus-inline-controls']) assert.equal(of(`${row}${part}`)['min-width']?.value, 'min-content', part);
++  // On a tablet the short words are drawn, and are hidden from a screen reader: the long ones stay for it.
++  const long = of("html[data-student-view='new'][data-student-layout='tablet'] .mathmaster-collapsed-current-location .mathmaster-location-long");
++  assert.ok(long['clip-path'], 'out of sight');
++  for (const name of ['display', 'visibility']) assert.equal(long[name], undefined, `not taken from a screen reader: ${name}`);
++});
+-- 
+2.43.0
+
