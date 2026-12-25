@@ -2210,7 +2210,12 @@ Each has ledger 0 from main, the order test and every Discipline platform test. 
 
 "Log as sent" on Conduct (found by audit three, by reading) was not reached: no draft waited in that made-up day.
 
-**The fix, one for all:** `slice-patches/ONE-HOLD-IS-ONE-PRESS-TEACHER.patch`, sha256 `4a7b37ad0655019e9f19f8844ea65f43a99bd112cb55d6a12dda11a1a777f5e8`, on main `ec2d0ec5700a`, tree `0cb04e700d17`. One guard over the whole teacher workspace: a held Enter is one press, two presses are two. Administration is not covered. A platform test, and a journey `heldEnter` in a driver CI runs. Ledger 0, 1,120 related platform tests, lint. Its browser checks have not run yet; it adds a line to the teacher's first load, to be measured.
+**The fix, one for all:** `slice-patches/ONE-HOLD-IS-ONE-PRESS-TEACHER.patch`, sha256 `3ce4f99cabd5`, on the head of #1013 (`6a770f227557`), tree `e2b6c833addf`; it applies on Set A (`ab7ce67e4397`). A held Enter is one press on every button and fold of the teacher's screens, both views, and in the "Are you sure?" box; two presses are two. Administration is not covered.
+
+- **It adds nothing to the first load:** 0 bytes on all three pages.
+- **Driven, rig `308fa23a5` with its repair for #1013, no alarm:** the ten buttons above that change or ask something save or ask once, held for 12 repeats and for 13, and end where one press ends. The journey `heldEnter`, 1366 and 390, light and dark: 4 of 4; without the guard 0 of 4.
+- **Three forms before this one are VOID.** `4a7b37ad0655` missed the "Are you sure?" box (audit three). The next, never pushed, sat in a file drawn only once Find is opened: **it stopped nothing, and the platform test passed all the same**; only the browser showed it. `3f89da27816e`, never pushed, worked, cost 93 bytes and broke two of main's checks, which were not edited.
+- **Checks:** 1,493 related platform tests, ledger, order test, lint. The CI jobs were starting when this was written.
 
 # Part 43: SET A, faults (Q540), joined by this lane (25 December)
 
