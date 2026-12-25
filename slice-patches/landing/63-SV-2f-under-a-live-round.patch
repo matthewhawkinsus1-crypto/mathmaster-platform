@@ -1,9 +1,9 @@
 diff --git a/docs/plans/switch-ledger/src/App.jsx.json b/docs/plans/switch-ledger/src/App.jsx.json
-index 49e76b138..3da58c9bd 100644
+index 41cf67676..6d49d77af 100644
 --- a/docs/plans/switch-ledger/src/App.jsx.json
 +++ b/docs/plans/switch-ledger/src/App.jsx.json
-@@ -23,5 +23,5 @@
- {"key":"de44c224b5fc7806","at":"+3788","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+@@ -29,5 +29,5 @@
+ {"key":"e22752fd9b2b9a03","at":"+3072","box":"a","what":"NEEDS THE OWNER'S YES. F23: the same empty tracker on every draw for a teacher, so a waiting screen is not redrawn without end; a student's is as it was"},
  {"key":"e5694fa1e5a9e35a","at":"+4750,3","box":"c","what":"the skill \"Practice this skill\" opens is worked out by the result page, from the same assignment, question and section: the same button for the same assignments"},
  {"key":"ef5694ccd1915d4f","at":"+4438","box":"b","what":"one folded prop spread on today's screen: with NEW_STUDENT_VIEW off it folds to `...null` and is dropped"},
 -{"key":"f15398deab834932","at":"+4512","box":"b","what":"Changed by SV-2d-hand-over-the-way-out, inside what is boxed as: Slice 2c: one folded spread on the Grades element, what its new screen in this place needs. Off, the spread is of null and the build drops it: two exact builds are identical (diff -r). tests/platform/newStudentViewFold.test.mjs"}

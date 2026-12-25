@@ -1,21 +1,21 @@
 diff --git a/docs/plans/switch-ledger/src/App.jsx.json b/docs/plans/switch-ledger/src/App.jsx.json
-index 78e1bc69e..28a41ed1a 100644
+index be0c8cf24..28e0da0f7 100644
 --- a/docs/plans/switch-ledger/src/App.jsx.json
 +++ b/docs/plans/switch-ledger/src/App.jsx.json
-@@ -4,7 +4,7 @@
- {"key":"157730773868c83e","at":"+4777","box":"b","what":"one folded prop spread on today's screen: with NEW_STUDENT_VIEW off it folds to `...null` and is dropped"},
+@@ -5,7 +5,7 @@
  {"key":"217e9b18a14d6247","at":"+1167","box":"a","what":"Home says a Recovery once (polish walk row 237); waits for the owner's yes; notes/recovery-counted-once.md"},
  {"key":"244973b6d2af11bf","at":"+373","box":"a","what":"The timed-section pop-ups close on arrival, for the owner's yes (notes/timed-notices-close.md)"},
+ {"key":"2f5ddbac59c54696","at":"+4226","box":"a","what":"For Grading, To review only: App hands the workspace the students' extensions and excusals it already follows. Nothing is drawn from it in Classic"},
 -{"key":"35436ef0adde268d","at":"+4657","box":"b","what":"Changed by SV-4-3-home-on-demand, inside what is boxed as: one folded prop spread on today's screen: with NEW_STUDENT_VIEW off it folds to `...null` and is dropped"},
 +{"key":"35436ef0adde268d","at":"+4657","box":"b","what":"Changed by SV-6-3-first-load-check, inside what is boxed as: one folded prop spread on today's screen: with NEW_STUDENT_VIEW off it folds to `...null` and is dropped"},
+ {"key":"3796afaa05f5a88f","at":"+4747","box":"a","what":"The results pages, the review of answers and Grades say when a late answer waits, and the review asks before the solutions (Q471, Q472)"},
  {"key":"3a2e1f6491a06a31","at":"+3405","box":"a","what":"The timed-section pop-ups close on arrival, for the owner's yes (notes/timed-notices-close.md)"},
  {"key":"3ade5f269504c4f9","at":"+296","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
- {"key":"4aa1d1a8c62d3a64","at":"+3386","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
 diff --git a/docs/plans/switch-ledger/src/app/lazyScreens.js.json b/docs/plans/switch-ledger/src/app/lazyScreens.js.json
-index e50192f78..a662fd2ff 100644
+index a9a1ecd08..ac538c419 100644
 --- a/docs/plans/switch-ledger/src/app/lazyScreens.js.json
 +++ b/docs/plans/switch-ledger/src/app/lazyScreens.js.json
-@@ -7,10 +7,10 @@
+@@ -7,11 +7,11 @@
  {"key":"5f5b9bc11348d5a2","at":"+71,3","box":"b","what":"Slice 6: the Test Cycle drawn in the new look's box. The fold's off side is today's line, word for word (two exact builds, diff -r). tests/platform/newStudentViewPlaces.test.mjs"},
  {"key":"85e05b19d3d56896","at":"+142,4","box":"b","what":"mounts slice 3's screens in folded statements: with NEW_STUDENT_VIEW off they, and this import, are dropped"},
  {"key":"8698de4e94f9daf3","at":"+163,3","box":"b","what":"Slice 6: My Rewards drawn in the new look's box. The fold's off side is today's line, word for word (two exact builds, diff -r). tests/platform/newStudentViewPlaces.test.mjs"},
@@ -26,6 +26,7 @@ index e50192f78..a662fd2ff 100644
  {"key":"ba105c73702c8d63","at":"+159","box":"b","what":"Changed by SV-2b-join-hide, inside what is boxed as: mounts the new view's screens (slices 2b and 3) in folded statements: with NEW_STUDENT_VIEW off they, and this import, are dropped"},
 -{"key":"cd643cdca20dea01","at":"+154","box":"b","what":"Changed by SV-4-3-home-on-demand, inside what is boxed as: mounts the new view's screens in folded statements: with NEW_STUDENT_VIEW off they, and this import, are dropped"},
 +{"key":"cd643cdca20dea01","at":"+154","box":"b","what":"Changed by SV-6-3-first-load-check, inside what is boxed as: mounts the new view's screens in folded statements: with NEW_STUDENT_VIEW off they, and this import, are dropped"},
+ {"key":"d90c81d4f1502281","at":"+240,2","box":"b","what":"Administration's Your school page, behind YOUR_SCHOOL (off, folded out of the build; notes/your-school.md). Owner's yes to build it: Q343"},
  {"key":"f3c9c7928ebfe772","at":"+13","box":"b","what":"mounts slice 3's screens in folded statements: with NEW_STUDENT_VIEW off they, and this import, are dropped"},
 -{"key":"fe2fdc1d11161e84","at":"+174,9","box":"b","what":"Changed by SV-4-3-home-on-demand, inside what is boxed as: mounts the new view's screens in folded statements: with NEW_STUDENT_VIEW off they, and this import, are dropped"}
 +{"key":"fe2fdc1d11161e84","at":"+174,9","box":"b","what":"Changed by SV-6-3-first-load-check, inside what is boxed as: mounts the new view's screens in folded statements: with NEW_STUDENT_VIEW off they, and this import, are dropped"}

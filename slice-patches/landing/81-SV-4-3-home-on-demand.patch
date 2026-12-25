@@ -15,23 +15,24 @@ index 32a7e8ad4..ec20b4b55 100644
 +With the switch off there is no such alias, `StudentDashboardView.jsx` is
 +main's file again, and the build is main's by `diff -r`. No new read.
 diff --git a/docs/plans/switch-ledger/src/App.jsx.json b/docs/plans/switch-ledger/src/App.jsx.json
-index 1b87c1477..78e1bc69e 100644
+index 6ed070c77..be0c8cf24 100644
 --- a/docs/plans/switch-ledger/src/App.jsx.json
 +++ b/docs/plans/switch-ledger/src/App.jsx.json
-@@ -4,6 +4,7 @@
- {"key":"157730773868c83e","at":"+4777","box":"b","what":"one folded prop spread on today's screen: with NEW_STUDENT_VIEW off it folds to `...null` and is dropped"},
+@@ -5,6 +5,7 @@
  {"key":"217e9b18a14d6247","at":"+1167","box":"a","what":"Home says a Recovery once (polish walk row 237); waits for the owner's yes; notes/recovery-counted-once.md"},
  {"key":"244973b6d2af11bf","at":"+373","box":"a","what":"The timed-section pop-ups close on arrival, for the owner's yes (notes/timed-notices-close.md)"},
+ {"key":"2f5ddbac59c54696","at":"+4226","box":"a","what":"For Grading, To review only: App hands the workspace the students' extensions and excusals it already follows. Nothing is drawn from it in Classic"},
 +{"key":"35436ef0adde268d","at":"+4657","box":"b","what":"Changed by SV-4-3-home-on-demand, inside what is boxed as: one folded prop spread on today's screen: with NEW_STUDENT_VIEW off it folds to `...null` and is dropped"},
+ {"key":"3796afaa05f5a88f","at":"+4747","box":"a","what":"The results pages, the review of answers and Grades say when a late answer waits, and the review asks before the solutions (Q471, Q472)"},
  {"key":"3a2e1f6491a06a31","at":"+3405","box":"a","what":"The timed-section pop-ups close on arrival, for the owner's yes (notes/timed-notices-close.md)"},
  {"key":"3ade5f269504c4f9","at":"+296","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
- {"key":"4aa1d1a8c62d3a64","at":"+3386","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
-@@ -20,8 +21,11 @@
+@@ -25,9 +26,12 @@
  {"key":"b170b01f9d27a1d3","at":"+3451","box":"a","what":"A Recovery question has one Submit (polish walk row 238); waits for the owner's yes; notes/recovery-one-submit.md"},
  {"key":"bd51eafcee792cdc","at":"+3949","box":"a","what":"The Warm-Up band no longer covers the navigator, for the owner's yes (notes/warmup-band-covers-nothing.md)"},
  {"key":"c83d6538ee37fafa","at":"+1345,2","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
 +{"key":"ca36c1985beea4c9","at":"+2304,2","box":"b","what":"one folded constant: with NEW_STUDENT_VIEW off it is null, read by nothing, and is dropped"},
  {"key":"de44c224b5fc7806","at":"+3788","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+ {"key":"e22752fd9b2b9a03","at":"+3072","box":"a","what":"NEEDS THE OWNER'S YES. F23: the same empty tracker on every draw for a teacher, so a waiting screen is not redrawn without end; a student's is as it was"},
  {"key":"e5694fa1e5a9e35a","at":"+4750,3","box":"c","what":"the skill \"Practice this skill\" opens is worked out by the result page, from the same assignment, question and section: the same button for the same assignments"},
  {"key":"ef5694ccd1915d4f","at":"+4438","box":"b","what":"one folded prop spread on today's screen: with NEW_STUDENT_VIEW off it folds to `...null` and is dropped"},
 -{"key":"f15398deab834932","at":"+4512","box":"b","what":"Changed by SV-2g-full-screen-refused, inside what is boxed as: Slice 2c: one folded spread on the Grades element, what its new screen in this place needs. Off, the spread is of null and the build drops it: two exact builds are identical (diff -r). tests/platform/newStudentViewFold.test.mjs"}
@@ -40,18 +41,19 @@ index 1b87c1477..78e1bc69e 100644
 +{"key":"f9ce3a59404f11e3","at":"+2333,2","box":"b","what":"one folded statement: with NEW_STUDENT_VIEW off sign-in waits for nothing new and it is dropped"}
  ]
 diff --git a/docs/plans/switch-ledger/src/app/lazyScreens.js.json b/docs/plans/switch-ledger/src/app/lazyScreens.js.json
-index 272b22fa7..e50192f78 100644
+index a75c9d2df..a9a1ecd08 100644
 --- a/docs/plans/switch-ledger/src/app/lazyScreens.js.json
 +++ b/docs/plans/switch-ledger/src/app/lazyScreens.js.json
-@@ -7,6 +7,10 @@
+@@ -7,7 +7,11 @@
  {"key":"5f5b9bc11348d5a2","at":"+71,3","box":"b","what":"Slice 6: the Test Cycle drawn in the new look's box. The fold's off side is today's line, word for word (two exact builds, diff -r). tests/platform/newStudentViewPlaces.test.mjs"},
  {"key":"85e05b19d3d56896","at":"+142,4","box":"b","what":"mounts slice 3's screens in folded statements: with NEW_STUDENT_VIEW off they, and this import, are dropped"},
  {"key":"8698de4e94f9daf3","at":"+163,3","box":"b","what":"Slice 6: My Rewards drawn in the new look's box. The fold's off side is today's line, word for word (two exact builds, diff -r). tests/platform/newStudentViewPlaces.test.mjs"},
 +{"key":"a3aaa2a98bdbdc70","at":"+150,2","box":"b","what":"Changed by SV-4-3-home-on-demand, inside what is boxed as: mounts the new view's screens in folded statements: with NEW_STUDENT_VIEW off they, and this import, are dropped"},
 +{"key":"a4851b461a9354c8","at":"+13","box":"b","what":"Changed by SV-4-3-home-on-demand, inside what is boxed as: mounts the new view's screens in folded statements: with NEW_STUDENT_VIEW off they, and this import, are dropped"},
  {"key":"ba105c73702c8d63","at":"+159","box":"b","what":"Changed by SV-2b-join-hide, inside what is boxed as: mounts the new view's screens (slices 2b and 3) in folded statements: with NEW_STUDENT_VIEW off they, and this import, are dropped"},
--{"key":"f3c9c7928ebfe772","at":"+13","box":"b","what":"mounts slice 3's screens in folded statements: with NEW_STUDENT_VIEW off they, and this import, are dropped"}
 +{"key":"cd643cdca20dea01","at":"+154","box":"b","what":"Changed by SV-4-3-home-on-demand, inside what is boxed as: mounts the new view's screens in folded statements: with NEW_STUDENT_VIEW off they, and this import, are dropped"},
+ {"key":"d90c81d4f1502281","at":"+240,2","box":"b","what":"Administration's Your school page, behind YOUR_SCHOOL (off, folded out of the build; notes/your-school.md). Owner's yes to build it: Q343"},
+-{"key":"f3c9c7928ebfe772","at":"+13","box":"b","what":"mounts slice 3's screens in folded statements: with NEW_STUDENT_VIEW off they, and this import, are dropped"}
 +{"key":"f3c9c7928ebfe772","at":"+13","box":"b","what":"mounts slice 3's screens in folded statements: with NEW_STUDENT_VIEW off they, and this import, are dropped"},
 +{"key":"fe2fdc1d11161e84","at":"+174,9","box":"b","what":"Changed by SV-4-3-home-on-demand, inside what is boxed as: mounts the new view's screens in folded statements: with NEW_STUDENT_VIEW off they, and this import, are dropped"}
  ]
@@ -162,10 +164,10 @@ index 000000000..25a685780
 +  replacement: fileURLToPath(new URL('../../src/app/student/next/studentHomeOnDemand.js', import.meta.url)),
 +});
 diff --git a/src/App.jsx b/src/App.jsx
-index f1599b599..8477e607c 100644
+index 37fc12173..2d1d9c980 100644
 --- a/src/App.jsx
 +++ b/src/App.jsx
-@@ -2306,6 +2306,8 @@ function App() {
+@@ -2310,6 +2310,8 @@ function App() {
            throw new Error('Your signed-in account does not have a MathMaster student ID.');
          }
          const studentId = session.studentId;
@@ -174,7 +176,7 @@ index f1599b599..8477e607c 100644
          holdSignInTarget(doc(db, 'grades', studentId));
          const studentSnapshot = await getDoc(doc(db, 'grades', studentId));
          markStartupStage('record');
-@@ -2333,6 +2335,8 @@ function App() {
+@@ -2337,6 +2339,8 @@ function App() {
            // A secure Test this student was added to on their own.
            individualAssignmentIds: individuallyAssignedTestCycleIds(studentData.testCycleGrades),
          });
@@ -183,7 +185,7 @@ index f1599b599..8477e607c 100644
          if (cancelled) return;
          const studentProfile = normalizeStudentProfile(studentData.profile || studentData);
          studentClassAssignmentsRef.current = fetchedAssignments
-@@ -4645,11 +4649,12 @@ function App() {
+@@ -4651,11 +4655,12 @@ function App() {
            student: studentRecord,
            assignments: studentPathAssignments,
            courseId: studentCourseId,
@@ -200,7 +202,7 @@ index f1599b599..8477e607c 100644
        </>,
      );
 diff --git a/src/app/lazyScreens.js b/src/app/lazyScreens.js
-index cc78e23e3..76873031d 100644
+index 4e720b1a8..fe949871c 100644
 --- a/src/app/lazyScreens.js
 +++ b/src/app/lazyScreens.js
 @@ -10,7 +10,7 @@ import ScreenErrorBoundary from '../components/common/ScreenErrorBoundary.jsx';
@@ -1016,10 +1018,10 @@ index 000000000..cbbd38607
 +  assert.equal(studentViewMayOpen({ search: '', storage: { length: 1, key: () => { throw new Error('blocked'); } } }), false);
 +});
 diff --git a/vite.config.js b/vite.config.js
-index 16c5e9072..6ee37958c 100644
+index 63274fbab..7f2a3d7a5 100644
 --- a/vite.config.js
 +++ b/vite.config.js
-@@ -9,6 +9,7 @@ import { CLASSWORK_NOTES } from './functions/shared/learningDesignSwitches.mjs'
+@@ -10,6 +10,7 @@ import { CLASSWORK_NOTES } from './functions/shared/learningDesignSwitches.mjs'
  import { BROWSER_CARRIES_DISTRICT, QUERIES_ASK_BY_DISTRICT } from './src/platform/district/browserCarriesDistrict.js'
  import { COURSE_CALCULATOR_RULE } from './src/platform/policies/courseCalculatorSwitch.js'
  import { NEW_STUDENT_VIEW } from './src/platform/student/newStudentViewSwitch.js'
@@ -1027,7 +1029,7 @@ index 16c5e9072..6ee37958c 100644
  import { CALCULATOR_TECHNIQUES } from './functions/shared/learningDesignSwitches.mjs'
  
  /*
-@@ -87,6 +88,8 @@ export default defineConfig(() => {
+@@ -90,6 +91,8 @@ export default defineConfig(() => {
        // tests/platform/firstLoadRe2jsAlias.test.mjs).
        alias: [
          { find: /^re2js$/, replacement: fileURLToPath(new URL('./src/platform/runtime/re2jsNotBundled.js', import.meta.url)) },

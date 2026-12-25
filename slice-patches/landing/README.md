@@ -1,90 +1,80 @@
 # The landing set, in pull-request-sized groups
 
-**Groups 2 to 4 are cut on the integrator's firm base** (tree `62ee00308b54`, commit `0ebb7031917e` on `claude/lane-blank-submit`: `main` `094994274` + #994, #955, #960, #962 and polish set A). Place 10 in the landing order of `docs/handoffs/priority-list.md`. Plain `git apply --index`, in this order.
+Cut on **`main` `bbd2fce5a9fd`** (tree `6af0a9685736`), 25 December. Plain `git apply --index`, in this order, one group per pull request. The switch `NEW_STUDENT_VIEW` stays off.
 
-**Groups 5 to 9 are NOT cut on it.** Their files are the cut of 23 December (on tree `015254d46c12`, never landed) and so are their trees below. Tried on `main` `6bb850097`, applying only: every change outside the ledger's records applies, but for one hunk of `tests/platform/secureResultsWiring.test.mjs` in file 72. They are cut again when groups 2 to 4 are in.
-
-- **STATUS, groups 2 to 4 on the firm base, files 21 to 47: every check run so far passes; audit eight takes 46 and 47.** Ledger 0, switched-off build identical to the base's (805 files), lint 0; the platform tests these groups change, with the ledger's own, 110 of 110. Browser checks: BarText 12, Frame 100, Question 287 of 287, SecureTest 193, all pass.
-  **Owed before they are opened:** the full suite, when the integrator asks for it by name.
-  **A known clash:** the accessibility groups (place 6) land first and touch `tests/browser/newStudentViewBarText.mjs` and the ledger records of `assignmentWorkspaceView.jsx` and `StudentDashboardView.jsx` (audit eight). So this set is cut again on the real `main` when its turn nears; the full suite is worth running only on that cut.
-- **46 and 47 are new.** 46 is the question-frame lane's fix for a fault these checks found on the firm base: on a phone, by keyboard, focus was lost after the calculator closed, because #969 has the calculator note where focus is while the Tools sheet is still closing. 47 is its `05-I` with the ledger record cut for this place. Groups 5 to 9 need their ledger records for `StudentQuestionFrame.jsx` and `studentQuestion.css` cut again.
-- **Against the cut before:** 22, 31, 41, 42 and 44 changed, in the ledger's records only; 21, 23, 32, 43 and 45 are the same files. `950-join.diff` changed.
-- **The cut before, on tree `015254d46c12`:** every check passed on every group, the browser checks after each one. The full suite passed on #954's join before that: 22,809 tests, 22,807 pass, 0 fail, 2 skipped. Audit eleven confirmed it.
-- **File 71 changed: one line of `newStudentViewPlaces.mjs`.** #954 renames Recovery's per-question button from "Submit ..." to "Save answer". The driver looked for the old name, so 6 Places checks failed on the end tree. It now looks for exactly "Save answer". Nothing under `src/` changed. Group 7 is the first with this driver, so groups 2 to 6 are not affected.
-- **Groups 2 to 4 are now ONE pull request.** Alone, group 2 fails CI (#950) and so would group 3: with the switch on, a phone loses its way to Tests, because the new Home takes away the old menu and the frame's More button came only with group 4. With the switch off nothing was wrong. #950 can keep its three commits: merge this `main` into it; git stops at two record files, `App.jsx.json` and `components/student/StudentDashboardView.jsx.json` in `docs/plans/switch-ledger/src/`. Take `main`'s for both (`git checkout <main> -- <files>`), then `git apply --index 950-join.diff` (sha256 `da742a82110803a1104a37da510acc4cfb99fb9273c101c47548985eba57b7bd`), and commit. The tree is then the one after `23` below. Then add 31 to 47.
-- **How it was missed:** the browser checks had been run on the end tree only, not after each group. They now run after every group.
-- **Outside the ledger's records every patch but `71` (one driver line, above) is, line for line, the one its audit took** (compared by script). "As read" means the very file.
-- **"Records cut again":** only `docs/plans/switch-ledger/src/` differs. Each group's records are cut against the group before it, because the ledger
-  compares a pull request with the `main` it goes on. Every hunk is in box (b). A hunk that got a new record says "Changed by <patch>, inside what is boxed as: <the words as read>".
-- **`84` is cut again** because #936 changed the same Live Challenge file's records.
-- **Land the groups in order, one by one, and check the next one again if `main` moved.** Over several groups at once the ledger exits 1. If the switch list or `vite.config.js`'s imports clash, run `slice-patches/make-room.mjs`.
-- **Group 9:** `92-SV-4-5` is the one test audit eleven asked for on `SV-4-4`. Both were taken, nothing owed.
-- **The switch must not go on without group 9:** "Practice this skill" on the new assignment page opens no skill until then. With the switch off it makes no difference.
+- **STATUS: CHECKS RUNNING, DO NOT OPEN YET.** After every group: ledger 0, switched-off build identical to `main`'s (812 files), lint 0. The platform tests the set changes, on the end tree: 380 of 380.
+- **Groups 2 to 4 are ONE pull request, and can use #950.** Merge `main` into it; git stops at two record files, `App.jsx.json` and `components/student/StudentDashboardView.jsx.json` in `docs/plans/switch-ledger/src/`. Take `main`'s for both (`git checkout <main> -- <files>`), then `git apply --index 950-join.diff` (sha256 `2ac88a0d413843b1814e56ee488435b6d9f94e85d56fdf4731056abc2ba0228d`), and commit. The tree is then the one after `23` below. Then add 31 to 47. Rehearsed. (Alone, group 2 fails CI: with the switch on, a phone loses its way to Tests until group 4.)
+- **Outside the ledger's records every patch is, line for line, the one its audit took** (compared by script). `72` and `91` sit next to one import line `main` has added; `main`'s line is kept.
+- **Audits:** eleven took the set of 23 December; eight took `46` and `47`. This cut's records have not been read.
+- **The records** (`docs/plans/switch-ledger/src/`) are cut for each group against the group before it, because the ledger compares a pull request with the `main` it goes on. Every hunk is in box (b).
+- **If #1005 (accessibility groups 2 and 3) lands first**, `22` and `41` need a small join (`StudentDashboardView.jsx`, `newStudentViewBarText.mjs`), and `81` too. The set is cut again then.
+- **Land the groups in order, and check the next one again if `main` moved.** If the switch list or `vite.config.js`'s imports clash, run `slice-patches/make-room.mjs`.
+- **The switch must not go on without group 9:** "Practice this skill" on the new assignment page opens no skill until then.
 
 | Group | What | Patches | Size | Tree after |
 | --- | --- | --- | --- | --- |
-| 2 to 4 | Home, the question frame, the frame and one full screen | 12 | 75 files, 4994 added, 123 removed | `9d543f05f0468ae87388816f566abf01c66de467` |
-| 5 | Late Pass copy, Grades, "Hide grade" | 3 | 47 files, 1971 added, 34 removed | `e545313f92cc43b495e93c7c01999cc120d6884e` |
-| 6 | Late Passes, the way out, live rounds, a refused full screen | 6 | 36 files, 901 added, 66 removed | `5226d3ef273149ae89e59c138a6f25ace53c3561` |
-| 7 | My Path, Recovery, Test Cycle, Tests, Rewards | 2 | 40 files, 1420 added, 33 removed | `d1e239a20ce635a8becbb900a27f56f5a7dbbe51` |
-| 8 | Home on demand, the first-load check, Live Challenge | 4 | 35 files, 805 added, 56 removed | `6f45fec5c880528ea398feb6299c079bbbd4d6e7` |
-| 9 | The new Home under the first-load limit | 2 | 44 files, 839 added, 228 removed | `ad1b1a37d7c2c9f2379756d15505dd4d6f4b9644` |
+| 2 to 4 | Home, the question frame, the frame and one full screen | 12 | 75 files, 4994 added, 123 removed | `0167a8ddaa443d60744324270fee5440c44f6d87` |
+| 5 | Late Pass copy, Grades, "Hide grade" | 3 | 47 files, 1970 added, 33 removed | `34dc3377b5d567963404d4b79b42a2572f008dd3` |
+| 6 | Late Passes, the way out, live rounds, a refused full screen | 6 | 36 files, 901 added, 66 removed | `6b4d9e8188af0393616ccb9e968de24fff373106` |
+| 7 | My Path, Recovery, Test Cycle, Tests, Rewards | 2 | 40 files, 1418 added, 33 removed | `83dd311273981930dc5673f4c8c3f7a75afeaed2` |
+| 8 | Home on demand, the first-load check, Live Challenge | 4 | 35 files, 805 added, 56 removed | `b3d3ba8f23a0bb899a00204e04f588b391c2d61d` |
+| 9 | The new Home under the first-load limit | 2 | 44 files, 838 added, 227 removed | `2c84e4139fcfbfe5bee9c23fcfffb46354158fc2` |
 
 ## Group 2 to 4: Home, the question frame, the frame and one full screen
 
-| File | sha256 | Compared with the patch as read | Tree after |
-| --- | --- | --- | --- |
-| `21-SV-4-1-screen.patch` | `4e5f9d59864e617a47446a6d660ff8eebe73caca25a44871e075a1d35059e8ee` | records cut again; as read: `615ba8089487` | `c907016b622e` |
-| `22-SV-4-2-mount-after-TV-1.patch` | `9043a024ebe0cfab9d7f9bb89f83f593e25f9656e3eba9fabad8cb592e6c2e49` | records cut again; as read: `075df44363b0` | `e0be42bfc344` |
-| `23-SV-4-2b-estimate.patch` | `75b478d554e780ac8842830de9e0bcd28068c9d8239305a44d6832eec6e5253d` | records cut again; as read: `13806370ef96` | `662eefc8c30c` |
-| `31-05-A-on-SV-4.patch` | `c22b490cffdaae50c48223ce5cc0a0e53a12dac0e50e92bd6b6d5f3ecc7ff3a9` | records cut again; as read: `44420841e744` | `405d3889555e` |
-| `32-05-C-on-SV-4.patch` | `2e3f04b298668592761fb03effa0b7ed3b63c72308bc6dd15f02ac5f4ecec068` | records cut again; as read: `45e53d65a418` | `0c29cd4ba832` |
-| `41-SV-1c-on-05-C.patch` | `a10bef6612316a12e2577ae10238a5a9e6b71387d59ab8848713ea68d9e83ded` | records cut again; as read: `0213e3480fe8` | `4e83b481a026` |
-| `42-05-D-one-full-screen.patch` | `a8bcd4d6f97bfb3d1b4d103a21b689b315e6382f457f783bbf722dbf7467302c` | records cut again; as read: `66bbe350fa56` | `252d3cf41ee9` |
-| `43-05-E-short-window.patch` | `2d21db48c91f66f86b2026ea96d86cab51187ce2e00a69a59f19e36a0f01d6a8` | records cut again; as read: `880a2bc75603` | `42d82d9cceac` |
-| `44-05-F-follow-ups.patch` | `80f0834d0914cdb7950136e5336a15a38f8ab9340be937cc3c458f0e6457c7f4` | records cut again; as read: `13363c8f0505` | `386148b5af7e` |
-| `45-05-H-three-owed-checks.patch` | `c94c8abb8010e841357d4c882fa405984a3605e7388a59084d01ec5604250a0f` | records cut again; as read: `9c54ef192b22` | `1a39e4fe77a2` |
-| `46-TOOLS-SHEET-CLOSES-FIRST.patch` | `76288d78a549dddeb6154d271701d8f1112f68f9efbdab0eac352a2a1c436e45` | as sent by the question-frame lane | `56df60d1bf38` |
-| `47-05-I-way-on-is-whole.patch` | `082d27eb3ba8f7f695adcd43685c723cbe38ad432b4ceb07413dc3c64a673645` | as sent by the question-frame lane | `9d543f05f046` |
+| File | sha256 | Tree after |
+| --- | --- | --- |
+| `21-SV-4-1-screen.patch` | `4e5f9d59864e617a47446a6d660ff8eebe73caca25a44871e075a1d35059e8ee` | `2396c821c40e` |
+| `22-SV-4-2-mount-after-TV-1.patch` | `6c94ab730b77dac1c27c9512669933aa008d7a5f83814eeffd2c85b14c4d407b` | `c18dc4d75afe` |
+| `23-SV-4-2b-estimate.patch` | `3cc70f849f5066549715666de88a22e63d65686e46aa577da1aaad73de143012` | `e9b35a8cf6eb` |
+| `31-05-A-on-SV-4.patch` | `d8d5a854be8a6dc7d53a30461db657f76aa658167ac3d708b4fa63834980c481` | `da7e370ecb97` |
+| `32-05-C-on-SV-4.patch` | `5078f76fe28a14e0d5f7a73c9112fad1530fe21b57b02414a2ef982ae9c94006` | `9311b29b7aa5` |
+| `41-SV-1c-on-05-C.patch` | `ef7a63142f2a5047dd8314f249d50f625112f6e70794c52593e0058a2d0d35c3` | `d9d7d2f88f4a` |
+| `42-05-D-one-full-screen.patch` | `a78d54a4e6bd6da81db4225839617dddd451bed47885c822e71718029eb44021` | `50116141e78e` |
+| `43-05-E-short-window.patch` | `3c5e5e5fc04998843fd191307b3580068631eb38f4725702015cc04dcf83f1f7` | `82b8dca06aca` |
+| `44-05-F-follow-ups.patch` | `8e54207872fd7242e7399edbdcf985e6072187da1c83b509f12eb280a30d1643` | `4ff3e8ef4e39` |
+| `45-05-H-three-owed-checks.patch` | `e15f1ba100c5e90ff6044b40a677742ee72db90b88aaf0419913404a1b312a09` | `c00cf44492a6` |
+| `46-TOOLS-SHEET-CLOSES-FIRST.patch` | `76288d78a549dddeb6154d271701d8f1112f68f9efbdab0eac352a2a1c436e45` | `daa1357579b5` |
+| `47-05-I-way-on-is-whole.patch` | `082d27eb3ba8f7f695adcd43685c723cbe38ad432b4ceb07413dc3c64a673645` | `0167a8ddaa44` |
 
 ## Group 5: Late Pass copy, Grades, "Hide grade"
 
-| File | sha256 | Compared with the patch as read | Tree after |
-| --- | --- | --- | --- |
-| `51-SV-2a-late-pass-for-the-new-view.patch` | `8ee4b5e7bc0c4a796e835cc058e9013e9c03f77f09f101b4924b13ac81ef30ce` | as read | `9b14dd3b0c6d` |
-| `52-SV-2b-grades.patch` | `3f3d46279b122f2017141e765ed878ad0f5d1c8593958043c6b5c65fba80f069` | records cut again; as read: `30e81351cde7` | `8026db6e8a1f` |
-| `53-SV-2b-join-hide.patch` | `19e7744d0e443b6bd6b9e26965662c27bec65f21493148fe6f8169237b0aacef` | records cut again; as read: `96080992f76f` | `e545313f92cc` |
+| File | sha256 | Tree after |
+| --- | --- | --- |
+| `51-SV-2a-late-pass-for-the-new-view.patch` | `8ee4b5e7bc0c4a796e835cc058e9013e9c03f77f09f101b4924b13ac81ef30ce` | `4c808a755131` |
+| `52-SV-2b-grades.patch` | `cad535fc5355976ab1698abd8b3750a99399033a1ad778af05c92056936fe1c6` | `df6c20601b1a` |
+| `53-SV-2b-join-hide.patch` | `b52735e2c91615393da22b5df510b959b581b6ba44336b89c38a9e998dacc0c8` | `34dc3377b5d5` |
 
 ## Group 6: Late Passes, the way out, live rounds, a refused full screen
 
-| File | sha256 | Compared with the patch as read | Tree after |
-| --- | --- | --- | --- |
-| `61-SV-2c-late-passes.patch` | `683bfb19f1936dcfb56db47c44ddcb8298c3ec81879dafe57639698b7955fe09` | records cut again; as read: `6278b01a8856` | `14ed40595104` |
-| `62-SV-2d-hand-over-the-way-out.patch` | `9b33babe9c2078ff853f8640db04b99d8fcee5191cb3ec81e961506d9964f3ca` | records cut again; as read: `57c25ea6fe0c` | `386ff6d9403a` |
-| `63-SV-2f-under-a-live-round.patch` | `305922f5b9cf6729ee10a32cd82687d30402abfb424012289945eef60e5ef410` | records cut again; as read: `cada5dadb33e` | `14f72d3acfa2` |
-| `64-T-2-frame-tests.patch` | `9dbb6231e53c7b2f672b8bec9e033b44fbf0503b7deb17caae649e4fc51fcef9` | records cut again; as read: `3f7b3f71cfcf` | `995130a5f4d9` |
-| `65-T-3-grades-tests.patch` | `109c501ca6517595e5f8653c68bda85ca442aef870ead32e776fe14428e8d293` | records cut again; as read: `86133f85b36a` | `8de28694079a` |
-| `66-SV-2g-full-screen-refused.patch` | `e3fb3b74417848377e0d9a203bf862854fc4def7e4d1c25902049ede01a70a08` | records cut again; as read: `46c7829e636c` | `5226d3ef2731` |
+| File | sha256 | Tree after |
+| --- | --- | --- |
+| `61-SV-2c-late-passes.patch` | `5cf7918d864f2f7d48992223ae1f9e69300da73e0878ccc4aa4754245c561250` | `5aedeea0d714` |
+| `62-SV-2d-hand-over-the-way-out.patch` | `0ef7dd79e0bac2dc1897435bd53f4288491ba5401736ff60a5368c4a7318e8fe` | `a05fb35f3854` |
+| `63-SV-2f-under-a-live-round.patch` | `8fc2b2096992ce2c4dd2c72aeee4dd4bd97863a85ea7e70b3643530c45e2e2de` | `778f896c6201` |
+| `64-T-2-frame-tests.patch` | `5ecc7a2bc18d3fe302cb8aec0b3ebf48498e9f431808eb4a7ec13ccde8818cce` | `6a736df0ce64` |
+| `65-T-3-grades-tests.patch` | `725a1792e22cce7d8ae917b3f2bd32d932413a340a9335fcaa8f7fd1354dbe94` | `2169304fa188` |
+| `66-SV-2g-full-screen-refused.patch` | `bb8a9b936d08deb9adb4b6fc21c5469b672203fef36a4249ef291bfcca36caa2` | `6b4d9e8188af` |
 
 ## Group 7: My Path, Recovery, Test Cycle, Tests, Rewards
 
-| File | sha256 | Compared with the patch as read | Tree after |
-| --- | --- | --- | --- |
-| `71-SV-6-1-places.patch` | `44bf929bdb6cc202d0356971fd4bb32976fc79838d20d28c0689ca5342b7defd` | one line of the browser driver changed (see STATUS); as read: `defc8865f570` | `35014f574518` |
-| `72-SV-6-2-mount.patch` | `980a37ab3a5d5b97767c6c8e2aa3723e67d2b8a26dce4a00657b02f8f5852685` | records cut again; as read: `85b03843a54b` | `d1e239a20ce6` |
+| File | sha256 | Tree after |
+| --- | --- | --- |
+| `71-SV-6-1-places.patch` | `44bf929bdb6cc202d0356971fd4bb32976fc79838d20d28c0689ca5342b7defd` | `97f97e834ea7` |
+| `72-SV-6-2-mount.patch` | `4daaa3f46ae0d680e8443b42e519d3b6ee08ebb9c24da24c905256fca9dd7d58` | `83dd31127398` |
 
 ## Group 8: Home on demand, the first-load check, Live Challenge
 
-| File | sha256 | Compared with the patch as read | Tree after |
-| --- | --- | --- | --- |
-| `81-SV-4-3-home-on-demand.patch` | `cfc0a8e72c924540905cc542b9659cbc63fa857dc2b4930d0fe078a6cf9d8ee4` | records cut again; as read: `ccafdc25c2e3` | `a0d7232ecde2` |
-| `82-SV-6-3-first-load-check.patch` | `ee39602dafe76ff49c8a02b5c159e70c28d0735eafdee476c16f68ff186ef302` | records cut again; as read: `43f63a1d5932` | `c1addee6f93e` |
-| `83-SV-6-4-live-challenge.patch` | `f9c51003fa644c9530bdda5ea9ceb1760043b2feda77f95ebd48be8793d23810` | records cut again; as read: `92277c8d04e1` | `4956325affeb` |
-| `84-SV-6-5-live-challenge-mount.patch` | `2f28d1d328fad89c654005cf8667b74d725aa001e6bbb6f54d693d76fc628bfd` | records cut again; as read: `f7cf36d7711c` | `6f45fec5c880` |
+| File | sha256 | Tree after |
+| --- | --- | --- |
+| `81-SV-4-3-home-on-demand.patch` | `aa9960a0fc418e81d7f8cf54dda9a1cee0e77cefe8465501ef4228bea1a7252d` | `c4cf5f7df6e3` |
+| `82-SV-6-3-first-load-check.patch` | `6a2bf433a62f35a60ed2a20add43955a831a6d31fbe6cca897fc5fc32288a2a5` | `b0ea0efe3b0c` |
+| `83-SV-6-4-live-challenge.patch` | `f42a56a33139ff65235f62dfb0cf175629428991bbaae9841500f82b6345c0dc` | `4bd945df8408` |
+| `84-SV-6-5-live-challenge-mount.patch` | `c817820b76938965c04e5e3d4f85b2cad47ddecbf6e238dda42f8e92eef090c6` | `b3d3ba8f23a0` |
 
 ## Group 9: The new Home under the first-load limit
 
-| File | sha256 | Compared with the patch as read | Tree after |
-| --- | --- | --- | --- |
-| `91-SV-4-4-first-load.patch` | `510a5d7958b8b883f0de9bffd530ef0097aacdad804a8c639f15b145ee1f7df6` | records cut again; as read: `1bff40b81537` | `32d1d1ba4d69` |
-| `92-SV-4-5-never-mounted-again.patch` | `23a800ab2fca3dca0b32dac41e3e588053edd205197723be11c315d4edd548c2` | as read | `ad1b1a37d7c2` |
+| File | sha256 | Tree after |
+| --- | --- | --- |
+| `91-SV-4-4-first-load.patch` | `d73138d2bfae7388e79c99f07a861d9f93b9017365734bd5a4077b700683b961` | `3498d4c41b09` |
+| `92-SV-4-5-never-mounted-again.patch` | `23a800ab2fca3dca0b32dac41e3e588053edd205197723be11c315d4edd548c2` | `2c84e4139fcf` |

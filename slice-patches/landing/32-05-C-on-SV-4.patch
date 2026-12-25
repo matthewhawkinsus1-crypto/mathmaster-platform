@@ -1,5 +1,5 @@
 diff --git a/docs/plans/switch-ledger/src/app/lazyScreens.js.json b/docs/plans/switch-ledger/src/app/lazyScreens.js.json
-index abf94e6b2..ab51733d6 100644
+index a08e0e1ca..97c56fb01 100644
 --- a/docs/plans/switch-ledger/src/app/lazyScreens.js.json
 +++ b/docs/plans/switch-ledger/src/app/lazyScreens.js.json
 @@ -1,6 +1,6 @@
@@ -8,8 +8,8 @@ index abf94e6b2..ab51733d6 100644
 -{"key":"285c4cd36de58a89","at":"+161,3","box":"b","what":"Changed by 05-A-on-SV-4, inside what is boxed as: mounts the new view's screens in folded statements: with NEW_STUDENT_VIEW off they, and this import, are dropped"},
 +{"key":"285c4cd36de58a89","at":"+161,3","box":"b","what":"Changed by 05-C-on-SV-4, inside what is boxed as: mounts the new view's screens in folded statements: with NEW_STUDENT_VIEW off they, and this import, are dropped"},
  {"key":"85e05b19d3d56896","at":"+142,4","box":"b","what":"mounts slice 3's screens in folded statements: with NEW_STUDENT_VIEW off they, and this import, are dropped"},
+ {"key":"d90c81d4f1502281","at":"+240,2","box":"b","what":"Administration's Your school page, behind YOUR_SCHOOL (off, folded out of the build; notes/your-school.md). Owner's yes to build it: Q343"},
  {"key":"f3c9c7928ebfe772","at":"+13","box":"b","what":"mounts slice 3's screens in folded statements: with NEW_STUDENT_VIEW off they, and this import, are dropped"}
- ]
 diff --git a/docs/plans/switch-ledger/src/app/student/next/StudentFrameChrome.js.json b/docs/plans/switch-ledger/src/app/student/next/StudentFrameChrome.js.json
 index a2480dbde..8f183c3f4 100644
 --- a/docs/plans/switch-ledger/src/app/student/next/StudentFrameChrome.js.json

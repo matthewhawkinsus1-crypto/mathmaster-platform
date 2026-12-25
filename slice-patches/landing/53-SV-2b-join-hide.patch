@@ -13,15 +13,16 @@ index 0b2ec8636..32a7e8ad4 100644
 +`studentGradeHidden.js`, and Home on a phone has a "Hide" button beside the
 +grade. No hunk is in a shared file, and there is no new read.
 diff --git a/docs/plans/switch-ledger/src/app/lazyScreens.js.json b/docs/plans/switch-ledger/src/app/lazyScreens.js.json
-index 662b913b2..01afeb839 100644
+index 4659417ce..a5a73ad0c 100644
 --- a/docs/plans/switch-ledger/src/app/lazyScreens.js.json
 +++ b/docs/plans/switch-ledger/src/app/lazyScreens.js.json
-@@ -2,6 +2,6 @@
+@@ -2,7 +2,7 @@
  {"key":"1b4e1c2b7c9e185a","at":"+156,6","box":"b","what":"mounts slice 3's screens in folded statements: with NEW_STUDENT_VIEW off they, and this import, are dropped"},
  {"key":"285c4cd36de58a89","at":"+161,3","box":"b","what":"Changed by 05-H-three-owed-checks, inside what is boxed as: mounts the new view's screens in folded statements: with NEW_STUDENT_VIEW off they, and this import, are dropped"},
  {"key":"85e05b19d3d56896","at":"+142,4","box":"b","what":"mounts slice 3's screens in folded statements: with NEW_STUDENT_VIEW off they, and this import, are dropped"},
 -{"key":"ba105c73702c8d63","at":"+159","box":"b","what":"Changed by SV-2b-grades, inside what is boxed as: mounts the new view's screens (slices 2b and 3) in folded statements: with NEW_STUDENT_VIEW off they, and this import, are dropped"},
 +{"key":"ba105c73702c8d63","at":"+159","box":"b","what":"Changed by SV-2b-join-hide, inside what is boxed as: mounts the new view's screens (slices 2b and 3) in folded statements: with NEW_STUDENT_VIEW off they, and this import, are dropped"},
+ {"key":"d90c81d4f1502281","at":"+240,2","box":"b","what":"Administration's Your school page, behind YOUR_SCHOOL (off, folded out of the build; notes/your-school.md). Owner's yes to build it: Q343"},
  {"key":"f3c9c7928ebfe772","at":"+13","box":"b","what":"mounts slice 3's screens in folded statements: with NEW_STUDENT_VIEW off they, and this import, are dropped"}
  ]
 diff --git a/docs/plans/switch-ledger/src/app/student/next/StudentFrameChrome.js.json b/docs/plans/switch-ledger/src/app/student/next/StudentFrameChrome.js.json
@@ -86,15 +87,20 @@ index b0334b088..8804a669e 100644
  {"key":"f11ab77a64038969","at":"+225","box":"b","what":"Slice 1c: the frame's drawn parts gain the More button and sheet, the live chip, the points, the full-screen button and one shared Log Out that still asks first. A later file, imported only by the chrome; off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameParts.test.mjs, tests/browser/newStudentViewFrame.mjs"},
  {"key":"f311fe421db593d4","at":"+73","box":"b","what":"Slice 1c: the frame's drawn parts gain the More button and sheet, the live chip, the points, the full-screen button and one shared Log Out that still asks first. A later file, imported only by the chrome; off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameParts.test.mjs, tests/browser/newStudentViewFrame.mjs"}
 diff --git a/docs/plans/switch-ledger/src/components/student/next/StudentNextAssignment.jsx.json b/docs/plans/switch-ledger/src/components/student/next/StudentNextAssignment.jsx.json
-index 7b2f30445..96f428a08 100644
+index 7ed66f974..31784c54b 100644
 --- a/docs/plans/switch-ledger/src/components/student/next/StudentNextAssignment.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/student/next/StudentNextAssignment.jsx.json
-@@ -1,3 +1,5 @@
+@@ -1,9 +1,11 @@
  [
--{"key":"4e0c636bfe0bddad","at":"+1,322 (added)","box":"b","what":"a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"}
 +{"key":"429c921ca0b110ea","at":"+5","box":"b","what":"Changed by SV-2b-join-hide, inside what is boxed as: a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"},
-+{"key":"4e0c636bfe0bddad","at":"+1,322 (added)","box":"b","what":"a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"},
-+{"key":"becc7df53a1f60d0","at":"+73","box":"b","what":"Changed by SV-2b-join-hide, inside what is boxed as: a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"}
+ {"key":"4e0c636bfe0bddad","at":"+1,322 (added)","box":"b","what":"a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"},
+ {"key":"75caebde4087e106","at":"+222,3","box":"a","what":"The results pages, the review of answers and Grades say when a late answer waits, and the review asks before the solutions (Q471, Q472)"},
+ {"key":"9590aa76e32ac44f","at":"+10,2","box":"a","what":"The results pages, the review of answers and Grades say when a late answer waits, and the review asks before the solutions (Q471, Q472)"},
+ {"key":"a6ecb4fb6ed4b2ae","at":"+93","box":"a","what":"The results pages, the review of answers and Grades say when a late answer waits, and the review asks before the solutions (Q471, Q472)"},
+ {"key":"bbb3b4f04a6ae8f7","at":"+227","box":"a","what":"The results pages, the review of answers and Grades say when a late answer waits, and the review asks before the solutions (Q471, Q472)"},
++{"key":"becc7df53a1f60d0","at":"+73","box":"b","what":"Changed by SV-2b-join-hide, inside what is boxed as: a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"},
+ {"key":"f79463f41de53f2c","at":"+197","box":"a","what":"The results pages, the review of answers and Grades say when a late answer waits, and the review asks before the solutions (Q471, Q472)"},
+ {"key":"f7e8a5553df02486","at":"+69","box":"a","what":"The results pages, the review of answers and Grades say when a late answer waits, and the review asks before the solutions (Q471, Q472)"}
  ]
 diff --git a/docs/plans/switch-ledger/src/components/student/next/StudentNextAssignments.jsx.json b/docs/plans/switch-ledger/src/components/student/next/StudentNextAssignments.jsx.json
 index a7bc64074..aaf22ba14 100644
@@ -132,7 +138,7 @@ index ea090ecca..c5bb32328 100644
  {"key":"857e395788f039b9","at":"+1,155 (added)","box":"b","what":"a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"},
  {"key":"ef36d510af1d63f4","at":"+123,27","box":"b","what":"Changed by 05-H-three-owed-checks, inside what is boxed as: a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"}
 diff --git a/src/components/student/next/StudentNextAssignment.jsx b/src/components/student/next/StudentNextAssignment.jsx
-index 684f76cd8..ccc987af4 100644
+index 6b6b43c75..1a782505b 100644
 --- a/src/components/student/next/StudentNextAssignment.jsx
 +++ b/src/components/student/next/StudentNextAssignment.jsx
 @@ -2,6 +2,7 @@ import { useEffect, useId, useMemo, useRef, useState } from 'react';
@@ -143,7 +149,7 @@ index 684f76cd8..ccc987af4 100644
  import {
    gradeIsHeld, nextContinueLabel, nextGradeCell, nextHeaderChips, nextHeaderDates, nextSectionRows, omittedIndicesOf,
  } from '../../../platform/student/nextView/studentNextWork.js';
-@@ -69,7 +70,7 @@ export default function StudentNextAssignment({
+@@ -71,7 +72,7 @@ export default function StudentNextAssignment({
    const phone = useStudentFrameLayout() === STUDENT_LAYOUT.PHONE;
    const [mountedAt] = useState(() => Date.now());
    const at = nowValue ?? mountedAt;

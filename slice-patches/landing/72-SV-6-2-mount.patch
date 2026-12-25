@@ -1,8 +1,8 @@
 diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
-index 9bfc24c95..41104c4f9 100644
+index d5e387576..ba9933681 100644
 --- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
 +++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
-@@ -159,7 +159,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
+@@ -160,7 +160,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
  | `BROWSER_CARRIES_DISTRICT` | `src/platform/district/browserCarriesDistrict.js` (the build defines `globalThis.__BROWSER_CARRIES_DISTRICT__` from it, `vite.config.js`) | off | add `district`, from the signed-in person's own token claim, to the browser's 22 creates and whole saves of the 17 collections (design section 3), and make the async ones wait for the token first | `browserCarriesDistrict.test.mjs` ("the switch is off as shipped", "off, each site writes exactly today's record"); `browserCarriesDistrictRules.test.mjs`; off, the first load is the same files at the same raw sizes as without the switch (slice N, measured with `npm run budget:exact`) |
  | `QUERIES_ASK_BY_DISTRICT` | `src/platform/district/browserCarriesDistrict.js` (the build defines `globalThis.__QUERIES_ASK_BY_DISTRICT__` from it, `vite.config.js`) | off | add `where('district', '==', …)`, from the signed-in person's own token claim, to the browser's seven role-wide lists (`districtListQueries.mjs` rows 1-5, 7 and 8), and make session hydration wait for the token first | `queriesAskByDistrict.test.mjs` (platform: "the switch is off as shipped", each off branch is today's query; rules: off, today's query is refused under the draft rules, on, it lists only the caller's district); off, the first load is the same files at the same raw sizes as without the switch (slice N, measured with `npm run budget:exact`) |
  | `COURSE_CALCULATOR_RULE` | `src/platform/policies/courseCalculatorSwitch.js` (the build defines `globalThis.__COURSE_CALCULATOR_RULE__` from it, `vite.config.js`) | on | a student in a Grade 6 or Grade 7 class gets no calculator on assignments, My Math Path, practice and course tests and STAAR mode, whatever a teacher, assignment, question or exam preset says, unless the student has a calculator accommodation (a computation item also needs `calculator-override-computation`); keyed to the class's course (no class: the legacy period course on record; none: no rule); browser only, no server function (the owner, 2026-12-17: "ships switched on"; surfaces changed and unchanged are listed in `docs/plans/switch-ledger/notes/challenge-solver-faults-nocalc.md`) | `courseCalculatorRule.test.mjs` (both states of the switch, every surface, grades 6, 7, 8 and no course, with and without an accommodation); off, the rule's step does not run, but the context and the `course` argument stay, so the build is not byte for byte today's (first load measured with `npm run check:first-load`: +0.4 KB gzip) |
@@ -12,7 +12,7 @@ index 9bfc24c95..41104c4f9 100644
  | `LATE_PASS_FINISH` | `functions/shared/latePass.mjs` (LP2, "I'm done with this Late Pass"; owner 2026-12-18, "Build finishLatePass") | off | let a student end their own open Late Pass window early: the callable `finishLatePass` ends it in one transaction (the use, the override, the shared copy, the history line) and queues the Google Classroom return; My Rewards draws "End my Late Pass" with the owner's confirm step | `latePassFinish.test.mjs` ("the switch is off as shipped", "off: the store refuses before it reads anything, and writes nothing", "off: the callable refuses every caller before anything is read"); off, My Rewards draws no button |
  | `CALCULATOR_TECHNIQUES` | `functions/shared/learningDesignSwitches.mjs` (calculator technique trainings, design `docs/plans/2026-12-17-staar-calculator-technique-trainings.md`; the build defines `globalThis.__CALCULATOR_TECHNIQUES__` from it, `vite.config.js`) | off | register the `calculatorTechnique` tool (G1, solve by graphing each side, graded by stages from the calculator's state and named actions), keep G9's evidence (test the answer choices: a count of choices tried) beside `calculatorUsed` in an attempt, and answer `listClassTechniqueStages` | `calculatorTechniqueSwitch.test.mjs` (the build's value is the constant; registered nowhere; a technique item cannot be validated, and ingestion holds one for the teacher), `calculatorTechniqueGraderOff.test.mjs`, `calculatorTechniqueAnswerChoicesOff.test.mjs` (the stored attempt byte for byte as before), `calculatorTechniqueClassStages.test.mjs` (the function refuses before it reads); the build's every file is `main`'s (`slice-patches/README.md` on `claude/lane-calculator-techniques`) |
 diff --git a/docs/plans/switch-ledger/src/app/lazyScreens.js.json b/docs/plans/switch-ledger/src/app/lazyScreens.js.json
-index 01afeb839..272b22fa7 100644
+index a5a73ad0c..a75c9d2df 100644
 --- a/docs/plans/switch-ledger/src/app/lazyScreens.js.json
 +++ b/docs/plans/switch-ledger/src/app/lazyScreens.js.json
 @@ -1,7 +1,12 @@
@@ -26,8 +26,8 @@ index 01afeb839..272b22fa7 100644
  {"key":"85e05b19d3d56896","at":"+142,4","box":"b","what":"mounts slice 3's screens in folded statements: with NEW_STUDENT_VIEW off they, and this import, are dropped"},
 +{"key":"8698de4e94f9daf3","at":"+163,3","box":"b","what":"Slice 6: My Rewards drawn in the new look's box. The fold's off side is today's line, word for word (two exact builds, diff -r). tests/platform/newStudentViewPlaces.test.mjs"},
  {"key":"ba105c73702c8d63","at":"+159","box":"b","what":"Changed by SV-2b-join-hide, inside what is boxed as: mounts the new view's screens (slices 2b and 3) in folded statements: with NEW_STUDENT_VIEW off they, and this import, are dropped"},
+ {"key":"d90c81d4f1502281","at":"+240,2","box":"b","what":"Administration's Your school page, behind YOUR_SCHOOL (off, folded out of the build; notes/your-school.md). Owner's yes to build it: Q343"},
  {"key":"f3c9c7928ebfe772","at":"+13","box":"b","what":"mounts slice 3's screens in folded statements: with NEW_STUDENT_VIEW off they, and this import, are dropped"}
- ]
 diff --git a/docs/plans/switch-ledger/src/components/assessment/SecureExamReview.jsx.json b/docs/plans/switch-ledger/src/components/assessment/SecureExamReview.jsx.json
 new file mode 100644
 index 000000000..302790d4e
@@ -42,22 +42,31 @@ index 000000000..302790d4e
 +{"key":"a5d1e4bd68938252","at":"+303","box":"b","what":"Slice 6: a folded spread on today's Back button, for the top bar's Up to press (two exact builds, diff -r). tests/platform/newStudentViewPlaces.test.mjs"}
 +]
 diff --git a/docs/plans/switch-ledger/src/components/student/PathSessionPlayer.jsx.json b/docs/plans/switch-ledger/src/components/student/PathSessionPlayer.jsx.json
-new file mode 100644
-index 000000000..b7618c696
---- /dev/null
+index 4ea042a4a..61545bfb5 100644
+--- a/docs/plans/switch-ledger/src/components/student/PathSessionPlayer.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/student/PathSessionPlayer.jsx.json
-@@ -0,0 +1,4 @@
-+[
+@@ -2,11 +2,13 @@
+ {"key":"1b38eacd933e5d46","at":"+700","box":"a","what":"A skill the class has not reached is Extra practice, not Review, the owner's words, Q451 (notes/not-reached-is-not-review.md)"},
+ {"key":"221ae7a133e9c651","at":"+110","box":"a","what":"A skill the class has not reached is Extra practice, not Review, the owner's words, Q451 (notes/not-reached-is-not-review.md)"},
+ {"key":"50d1094e0dfd9a7c","at":"+354,7","box":"a","what":"A wrong choice on My Math Path has no tick, for the owner's yes (notes/path-marked-choice.md)"},
 +{"key":"5ff008473e890be2","at":"+167","box":"b","what":"Slice 6: a folded spread on today's Back button, for the top bar's Up to press (two exact builds, diff -r). tests/platform/newStudentViewPlaces.test.mjs"},
-+{"key":"e271c0502420dc30","at":"+551,9","box":"b","what":"Slice 6: a folded spread on the question's box, for the question frame to lay it out; its own ref is kept (two exact builds, diff -r). tests/platform/newStudentViewPlaces.test.mjs"}
-+]
+ {"key":"6a84a06819185bdf","at":"+1,2","box":"a","what":"owner's yes to Q339, 23 December: both Homes fetch the standards' wording after they draw; nothing visible changes (notes/standards-text-after-first-paint.md)"},
+ {"key":"75f06a8324bba73b","at":"+568","box":"a","what":"A skill the class has not reached is Extra practice, not Review, the owner's words, Q451 (notes/not-reached-is-not-review.md)"},
+ {"key":"939604f25220e38b","at":"+328","box":"a","what":"A skill the class has not reached is Extra practice, not Review, the owner's words, Q451 (notes/not-reached-is-not-review.md)"},
+ {"key":"988adedf91e97250","at":"+750","box":"a","what":"A wrong choice on My Math Path has no tick, for the owner's yes (notes/path-marked-choice.md)"},
+ {"key":"ababd8299398401d","at":"+140","box":"a","what":"A skill the class has not reached is Extra practice, not Review, the owner's words, Q451 (notes/not-reached-is-not-review.md)"},
+ {"key":"cb5d933ea08403cb","at":"+88,2","box":"a","what":"The demo school names the skill, for the owner's yes (notes/demo-path-named.md)"},
++{"key":"e271c0502420dc30","at":"+551,9","box":"b","what":"Slice 6: a folded spread on the question's box, for the question frame to lay it out; its own ref is kept (two exact builds, diff -r). tests/platform/newStudentViewPlaces.test.mjs"},
+ {"key":"fa9e92b42166098f","at":"+640,7","box":"a","what":"A wrong choice on My Math Path has no tick, for the owner's yes (notes/path-marked-choice.md)"}
+ ]
 diff --git a/docs/plans/switch-ledger/src/components/student/SectionRecoveryRunner.jsx.json b/docs/plans/switch-ledger/src/components/student/SectionRecoveryRunner.jsx.json
-index 9d44375a8..3e42b9ab0 100644
+index a3c46beba..80c83ee49 100644
 --- a/docs/plans/switch-ledger/src/components/student/SectionRecoveryRunner.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/student/SectionRecoveryRunner.jsx.json
-@@ -1,6 +1,9 @@
- [
- {"key":"157881a47d9aba7c","at":"+219,3","box":"a","what":"A Recovery question has one Submit (polish walk row 238); waits for the owner's yes; notes/recovery-one-submit.md"},
+@@ -4,7 +4,10 @@
+ {"key":"5278056f8de5d82b","at":"+267,2","box":"a","what":"owner's yes to Q319, 23 December: a saved scratchpad drawing is there when it is opened again in My Math Path, Corrections and Recovery (notes/scratchpad-kept.md). Tests: scratchpadKept.test.mjs, scratchpadKept.mjs"},
+ {"key":"663b96c66e97aba0","at":"+219,3","box":"a","what":"owner's yes to Q319, 23 December: a saved scratchpad drawing is there when it is opened again in My Math Path, Corrections and Recovery (notes/scratchpad-kept.md). Tests: scratchpadKept.test.mjs, scratchpadKept.mjs"},
+ {"key":"766816d0dbfae0d5","at":"+593","box":"a","what":"owner's yes to Q319, 23 December: a saved scratchpad drawing is there when it is opened again in My Math Path, Corrections and Recovery (notes/scratchpad-kept.md). Tests: scratchpadKept.test.mjs, scratchpadKept.mjs"},
 +{"key":"771942ef6a43e58c","at":"+498","box":"b","what":"Slice 6: a folded spread on the question's box, for the question frame to lay it out (two exact builds, diff -r). tests/platform/newStudentViewPlaces.test.mjs"},
 +{"key":"b9e284c3032d892b","at":"+188","box":"b","what":"Slice 6: a folded spread on today's Back button, for the top bar's Up to press (two exact builds, diff -r). tests/platform/newStudentViewPlaces.test.mjs"},
  {"key":"d72ec0fa64b66d64","at":"+283","box":"a","what":"A Recovery question has one Submit (polish walk row 238); waits for the owner's yes; notes/recovery-one-submit.md"},
@@ -91,10 +100,10 @@ index 000000000..b6ac70eed
 +{"key":"afb7eb52dc1020f3","at":"+287","box":"b","what":"Slice 6: a folded spread on today's way out, for the top bar's Up to press (two exact builds, diff -r). tests/platform/newStudentViewPlaces.test.mjs"}
 +]
 diff --git a/docs/plans/switch-ledger/src/components/student/WeeklyPathGoalPanel.jsx.json b/docs/plans/switch-ledger/src/components/student/WeeklyPathGoalPanel.jsx.json
-index 2e01127fe..abc82633c 100644
+index 5a29ae8a6..374c7b5d6 100644
 --- a/docs/plans/switch-ledger/src/components/student/WeeklyPathGoalPanel.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/student/WeeklyPathGoalPanel.jsx.json
-@@ -5,6 +5,7 @@
+@@ -7,6 +7,7 @@
  {"key":"4a31a4100f883124","at":"+409","box":"a","what":"NEEDS THE OWNER'S YES. A teacher reading a student's week is told about the student, not spoken to as the student, and is not offered the student's swap. Seen in both teacher views. The student's own box is drawn exactly as before."},
  {"key":"62d69da93e395f13","at":"+406","box":"a","what":"NEEDS THE OWNER'S YES. A teacher reading a student's week is told about the student, not spoken to as the student, and is not offered the student's swap. Seen in both teacher views. The student's own box is drawn exactly as before."},
  {"key":"71727bcde13f01c7","at":"+389","box":"a","what":"NEEDS THE OWNER'S YES. A teacher reading a student's week is told about the student, not spoken to as the student, and is not offered the student's swap. Seen in both teacher views. The student's own box is drawn exactly as before."},
@@ -103,7 +112,7 @@ index 2e01127fe..abc82633c 100644
  {"key":"79d6e6cff8523b62","at":"+494,3","box":"a","what":"NEEDS THE OWNER'S YES. A teacher reading a student's week is told about the student, not spoken to as the student, and is not offered the student's swap. Seen in both teacher views. The student's own box is drawn exactly as before."},
  {"key":"7bd17ab3881795d8","at":"+447","box":"a","what":"NEEDS THE OWNER'S YES. A teacher reading a student's week is told about the student, not spoken to as the student, and is not offered the student's swap. Seen in both teacher views. The student's own box is drawn exactly as before."},
 diff --git a/src/app/lazyScreens.js b/src/app/lazyScreens.js
-index 702d50906..cc78e23e3 100644
+index 5591017c5..4e720b1a8 100644
 --- a/src/app/lazyScreens.js
 +++ b/src/app/lazyScreens.js
 @@ -11,6 +11,7 @@ import { CHUNK_RETRY, retryableChunk } from '../platform/runtime/retryableChunk.
@@ -202,10 +211,10 @@ index 855c81ddd..83121f0df 100644
  
          {estimate && <PracticeEstimate report={estimate} />}
 diff --git a/src/components/student/PathSessionPlayer.jsx b/src/components/student/PathSessionPlayer.jsx
-index b6b59bb1a..ef3a629da 100644
+index 594a7729d..3d2e2c946 100644
 --- a/src/components/student/PathSessionPlayer.jsx
 +++ b/src/components/student/PathSessionPlayer.jsx
-@@ -164,6 +164,7 @@ function SessionHeader({ session, questionInstance, attemptsLeft, attemptsAllowe
+@@ -168,6 +168,7 @@ function SessionHeader({ session, questionInstance, attemptsLeft, attemptsAllowe
          <div style={{ marginBottom: 8 }}>
            <button
              type="button"
@@ -213,7 +222,7 @@ index b6b59bb1a..ef3a629da 100644
              onClick={onExit}
              style={{
                appearance: 'none', WebkitAppearance: 'none', fontFamily: 'inherit',
-@@ -547,7 +548,15 @@ export const PathSessionPlayer = ({
+@@ -559,7 +560,15 @@ export const PathSessionPlayer = ({
    const canonical = secureQuestion || questionInstance.canonicalQuestion || null;
    if (canonical) {
      return (
@@ -231,7 +240,7 @@ index b6b59bb1a..ef3a629da 100644
            session={session}
            questionInstance={questionInstance}
 diff --git a/src/components/student/SectionRecoveryRunner.jsx b/src/components/student/SectionRecoveryRunner.jsx
-index 5f432ced6..539c57227 100644
+index 443ca3c8b..3a798023a 100644
 --- a/src/components/student/SectionRecoveryRunner.jsx
 +++ b/src/components/student/SectionRecoveryRunner.jsx
 @@ -185,7 +185,7 @@ function RecoveryHeader({ label, subtitle, onExit }) {
@@ -243,7 +252,7 @@ index 5f432ced6..539c57227 100644
      </header>
    );
  }
-@@ -499,7 +499,7 @@ function PracticeRunner({ assignment, entry, studentId, studentProfile, teacherQ
+@@ -502,7 +502,7 @@ function PracticeRunner({ assignment, entry, studentId, studentProfile, teacherQ
      ? { ...stepRecord, status: outcome.isCorrect ? 'correct' : 'expired', attemptCount: maximumAttempts }
      : stepRecord;
    return (
@@ -252,7 +261,7 @@ index 5f432ced6..539c57227 100644
        <RecoveryHeader label={`${entry.label} practice`} subtitle={`Show what you know. ${RECOVERY_PRACTICE_ONE_ANSWER} Each fresh question counts once.`} onExit={onExit} />
        <div style={{ ...panelStyle, display: 'grid', gap: 8 }}>
          <RecoveryMasteryMeter percent={entry.masteryPercent} />
-@@ -821,7 +821,16 @@ function AssessmentRunner({ assignment, entry, studentId, studentProfile, onExit
+@@ -825,7 +825,16 @@ function AssessmentRunner({ assignment, entry, studentId, studentProfile, onExit
    const currentSubmitted = submittedIds.has(current.itemId);
    const currentUnavailable = Boolean(unavailable[current.itemId]) && !responses[current.itemId];
    return (
@@ -333,10 +342,10 @@ index 4576ddedc..c9407ea06 100644
          </button>
          {reviewTest}
 diff --git a/src/components/student/WeeklyPathGoalPanel.jsx b/src/components/student/WeeklyPathGoalPanel.jsx
-index 5d59fceb1..db73a2537 100644
+index d18320f0e..81f17b58f 100644
 --- a/src/components/student/WeeklyPathGoalPanel.jsx
 +++ b/src/components/student/WeeklyPathGoalPanel.jsx
-@@ -115,7 +115,7 @@ export function WeeklyGradeCard({ summary, compact = false }) {
+@@ -116,7 +116,7 @@ export function WeeklyGradeCard({ summary, compact = false }) {
          {summary.label}
        </span>
        <strong style={{ fontSize: compact ? 'calc(20 * var(--mm-px))' : 'calc(24 * var(--mm-px))', lineHeight: 1.1, color: good ? 'var(--mm-success-text)' : 'var(--mm-text-strong)' }}>
@@ -346,7 +355,7 @@ index 5d59fceb1..db73a2537 100644
        </strong>
        {summary.nextStep && (
 diff --git a/tests/platform/appShellSplit.test.mjs b/tests/platform/appShellSplit.test.mjs
-index d72eedc6c..5e7bfff34 100644
+index 36dfd11bb..e7c5d7773 100644
 --- a/tests/platform/appShellSplit.test.mjs
 +++ b/tests/platform/appShellSplit.test.mjs
 @@ -13,6 +13,7 @@ import assert from 'node:assert/strict';
@@ -377,10 +386,10 @@ index d72eedc6c..5e7bfff34 100644
  });
  
 diff --git a/tests/platform/firstLoadStudentScreens.test.mjs b/tests/platform/firstLoadStudentScreens.test.mjs
-index fa658306d..239eac580 100644
+index 02a1e250e..391658f1d 100644
 --- a/tests/platform/firstLoadStudentScreens.test.mjs
 +++ b/tests/platform/firstLoadStudentScreens.test.mjs
-@@ -21,6 +21,7 @@ import { existsSync, readFileSync } from 'node:fs';
+@@ -22,6 +22,7 @@ import { existsSync, readFileSync } from 'node:fs';
  import path from 'node:path';
  import { chainTo, firstLoadGraph, repo } from './helpers/firstLoadGraph.mjs';
  import { importsComponent } from './helpers/componentImport.mjs';
@@ -388,7 +397,7 @@ index fa658306d..239eac580 100644
  
  const graph = firstLoadGraph();
  const SCREENS = {
-@@ -67,7 +68,7 @@ for (const [file, why] of [
+@@ -68,7 +69,7 @@ for (const [file, why] of [
  }
  
  test('App takes each screen from lazyScreens.js, as a student screen of its own module', () => {
@@ -463,18 +472,18 @@ index 8b020744b..be2f0123f 100644
    // The summary is decided by the student's Recovery kit, which loads after
    // Home (app/student/studentRecoveryKit.js): the same buildStudentRecoverySummary.
 diff --git a/tests/platform/secureResultsWiring.test.mjs b/tests/platform/secureResultsWiring.test.mjs
-index df9c22307..e86078e01 100644
+index 591dfdfc1..c38dbd155 100644
 --- a/tests/platform/secureResultsWiring.test.mjs
 +++ b/tests/platform/secureResultsWiring.test.mjs
-@@ -11,6 +11,7 @@ import {
- } from '../../src/platform/student/testCycleDiscovery.js';
+@@ -12,6 +12,7 @@ import {
  import { TEST_CYCLE_STAGE as S } from '../../src/platform/assessment/testCycle.js';
  import { componentSource, executableSource, region } from './helpers/sourceContract.mjs';
+ import { stillTestingList } from '../../src/components/teacher/stillTestingList.js';
 +import { screenAsShipped } from './helpers/newStudentScreens.mjs';
  
  /*
   * RESULTS THAT TEACH, ON THE SCREENS THAT SHOW THEM.
-@@ -21,7 +22,7 @@ import { componentSource, executableSource, region } from './helpers/sourceContr
+@@ -22,7 +23,7 @@ import { stillTestingList } from '../../src/components/teacher/stillTestingList.
   * does the work, and the card's decisions are tested directly as helpers.
   */
  

@@ -1,8 +1,8 @@
 diff --git a/.github/workflows/student-runtime-browser-gates.yml b/.github/workflows/student-runtime-browser-gates.yml
-index 4ec78c60b..d7868aaaf 100644
+index 52e1c51cf..049d73e15 100644
 --- a/.github/workflows/student-runtime-browser-gates.yml
 +++ b/.github/workflows/student-runtime-browser-gates.yml
-@@ -669,6 +669,11 @@ jobs:
+@@ -677,6 +677,11 @@ jobs:
          env:
            PLAYWRIGHT_MODULE: playwright
          run: node tests/browser/newStudentViewSecureTest.mjs
@@ -4236,7 +4236,7 @@ index 000000000..0a8c626e5
 +  or grade passes through the frame. The tools are the question's own buttons,
 +  so the calculator rules decide as they do today.
 diff --git a/docs/plans/switch-ledger/src/app/lazyScreens.js.json b/docs/plans/switch-ledger/src/app/lazyScreens.js.json
-index aff01083f..abf94e6b2 100644
+index b9d233f7e..a08e0e1ca 100644
 --- a/docs/plans/switch-ledger/src/app/lazyScreens.js.json
 +++ b/docs/plans/switch-ledger/src/app/lazyScreens.js.json
 @@ -1,6 +1,6 @@
@@ -4245,10 +4245,10 @@ index aff01083f..abf94e6b2 100644
 -{"key":"285c4cd36de58a89","at":"+161,3","box":"b","what":"Changed by SV-4-2b-estimate, inside what is boxed as: mounts the new view's screens in folded statements: with NEW_STUDENT_VIEW off they, and this import, are dropped"},
 +{"key":"285c4cd36de58a89","at":"+161,3","box":"b","what":"Changed by 05-A-on-SV-4, inside what is boxed as: mounts the new view's screens in folded statements: with NEW_STUDENT_VIEW off they, and this import, are dropped"},
  {"key":"85e05b19d3d56896","at":"+142,4","box":"b","what":"mounts slice 3's screens in folded statements: with NEW_STUDENT_VIEW off they, and this import, are dropped"},
+ {"key":"d90c81d4f1502281","at":"+240,2","box":"b","what":"Administration's Your school page, behind YOUR_SCHOOL (off, folded out of the build; notes/your-school.md). Owner's yes to build it: Q343"},
  {"key":"f3c9c7928ebfe772","at":"+13","box":"b","what":"mounts slice 3's screens in folded statements: with NEW_STUDENT_VIEW off they, and this import, are dropped"}
- ]
 diff --git a/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json b/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
-index 39500fecb..1a02356ee 100644
+index e2d8bab2e..ec235f3e1 100644
 --- a/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
 +++ b/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
 @@ -1,5 +1,7 @@
@@ -4257,8 +4257,8 @@ index 39500fecb..1a02356ee 100644
  {"key":"233415955119fd27","at":"+190","box":"a","what":"NEEDS THE OWNER'S YES: a Warm-Up or exit ticket that closed unanswered is not counted as done and claims no saved response (notes/closed-unanswered.md)"},
 +{"key":"37b23e06f32a82f5","at":"+1434,17","box":"b","what":"Slice 5, the question frame: the two imports and one folded branch in the ordinary question's stage, `globalThis.__NEW_STUDENT_VIEW__ && !preview && !staarSectionShown && studentViewOptedIn(user?.id)`, drawn before the teacher's answers and the question. NEW_STUDENT_VIEW is false: the branch folds to the answers alone and both imports drop (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs; staarShell.test.mjs and askMyTeacherAnswersBack.test.mjs pass unchanged"},
  {"key":"56f596ede5940363","at":"+1615","box":"a","what":"A closed section’s answer box looks closed (polish walk row 322); waits for the owner's yes; notes/closed-section-looks-closed.md"},
+ {"key":"6ae53f2b5d4ab0b6","at":"+1634","box":"a","what":"owner's yes to Q342, 23 December: plain words instead of a code word when the connection drops (notes/connection-lost-words.md)"},
  {"key":"74f9cd94d46b85b5","at":"+898,0","box":"a","what":"The Warm-Up band no longer covers the navigator, for the owner's yes (notes/warmup-band-covers-nothing.md)"},
- {"key":"79c91b604a8ad396","at":"+78","box":"a","what":"The Warm-Up band no longer covers the navigator, for the owner's yes (notes/warmup-band-covers-nothing.md)"},
 diff --git a/docs/plans/switch-ledger/src/app/student/next/StudentQuestionFrame.jsx.json b/docs/plans/switch-ledger/src/app/student/next/StudentQuestionFrame.jsx.json
 new file mode 100644
 index 000000000..b6652786b
@@ -4380,7 +4380,7 @@ index dc9ec18cf..30553550d 100644
  {"key":"d03b4006757a864e","at":"+1,48 (added)","box":"b","what":"a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"}
  ]
 diff --git a/scripts/lib/ciAreas.mjs b/scripts/lib/ciAreas.mjs
-index 11787a28b..8d8cf8484 100644
+index 0861b457f..9c5f381ab 100644
 --- a/scripts/lib/ciAreas.mjs
 +++ b/scripts/lib/ciAreas.mjs
 @@ -320,6 +320,9 @@ export const CI_AREAS = {
@@ -4394,7 +4394,7 @@ index 11787a28b..8d8cf8484 100644
      'functions/shared/**',
      'tests/browser/mathEntryContract*',
 diff --git a/src/app/student/assignmentWorkspaceView.jsx b/src/app/student/assignmentWorkspaceView.jsx
-index a752fde78..1a47ca916 100644
+index c6b58af3a..2005cd5d3 100644
 --- a/src/app/student/assignmentWorkspaceView.jsx
 +++ b/src/app/student/assignmentWorkspaceView.jsx
 @@ -54,6 +54,8 @@ import { loadedStudentRecoveryKit } from './studentRecoveryKitLoader.js';
@@ -5957,10 +5957,10 @@ index 126bc2f86..1537e079c 100644
  // `&inspector=1`: today's lesson answered and graded, for the Response
  // Inspector (inspectorFixture.js). Loaded only then: it pulls in every grader.
 diff --git a/tests/browser/teacherWorkflow/fixture.js b/tests/browser/teacherWorkflow/fixture.js
-index ecf8feab9..9f2664007 100644
+index 3fe3693d6..339a40c89 100644
 --- a/tests/browser/teacherWorkflow/fixture.js
 +++ b/tests/browser/teacherWorkflow/fixture.js
-@@ -245,7 +245,7 @@ export const DISTRICT_ID_CORRECTION = Object.freeze({
+@@ -246,7 +246,7 @@ export const DISTRICT_ID_CORRECTION = Object.freeze({
  // `compiledSections`: the lesson compiled by lessonFixtures.js, which the page
  // loads (fakeFirestore.js) only for `?questions=matrices`, `=dividing` or
  // `=radicals` (and by studentRuntimeLesson.js for `=runtime`, textRoomLesson.js
@@ -5969,7 +5969,7 @@ index ecf8feab9..9f2664007 100644
  export const buildTeacherWorkflowFixture = ({ now = Date.now(), Timestamp, params = null, compiledSections = null } = {}) => {
    const questionSet = params?.get?.('questions');
    const sectionsFor = questionSet === 'real' ? realLessonSections
-@@ -254,6 +254,8 @@ export const buildTeacherWorkflowFixture = ({ now = Date.now(), Timestamp, param
+@@ -255,6 +255,8 @@ export const buildTeacherWorkflowFixture = ({ now = Date.now(), Timestamp, param
      : questionSet === 'lmr' ? lmrLessonSections
        : questionSet === 'systems' ? systemsLessonSections
          : ['matrices', 'dividing', 'radicals', 'runtime', 'room'].includes(questionSet) && compiledSections ? compiledSections

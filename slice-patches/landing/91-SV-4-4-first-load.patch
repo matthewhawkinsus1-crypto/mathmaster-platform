@@ -27,7 +27,7 @@ index ec20b4b55..07153d447 100644
 +`tests/platform/firstLoadStudentScreens.test.mjs`). No new read: Home still
 +asks once for its own Late Pass uses, and shares the one TEAMS answer.
 diff --git a/docs/plans/switch-ledger/src/app/lazyScreens.js.json b/docs/plans/switch-ledger/src/app/lazyScreens.js.json
-index a4d527639..3c3b03597 100644
+index 39f23eeb8..2710923e4 100644
 --- a/docs/plans/switch-ledger/src/app/lazyScreens.js.json
 +++ b/docs/plans/switch-ledger/src/app/lazyScreens.js.json
 @@ -2,6 +2,7 @@
@@ -38,11 +38,12 @@ index a4d527639..3c3b03597 100644
  {"key":"285c4cd36de58a89","at":"+161,3","box":"b","what":"Changed by 05-H-three-owed-checks, inside what is boxed as: mounts the new view's screens in folded statements: with NEW_STUDENT_VIEW off they, and this import, are dropped"},
  {"key":"3e8f5568a6ab0a47","at":"+77,3","box":"b","what":"Slice 6: Recovery drawn in the new look's box. The fold's off side is today's line, word for word (two exact builds, diff -r). tests/platform/newStudentViewPlaces.test.mjs"},
  {"key":"5f5b9bc11348d5a2","at":"+71,3","box":"b","what":"Slice 6: the Test Cycle drawn in the new look's box. The fold's off side is today's line, word for word (two exact builds, diff -r). tests/platform/newStudentViewPlaces.test.mjs"},
-@@ -11,6 +12,8 @@
+@@ -11,7 +12,9 @@
  {"key":"a4851b461a9354c8","at":"+13","box":"b","what":"Changed by SV-6-5-live-challenge-mount, inside what is boxed as: mounts the new view's screens in folded statements: with NEW_STUDENT_VIEW off they, and this import, are dropped"},
  {"key":"ba105c73702c8d63","at":"+159","box":"b","what":"Changed by SV-2b-join-hide, inside what is boxed as: mounts the new view's screens (slices 2b and 3) in folded statements: with NEW_STUDENT_VIEW off they, and this import, are dropped"},
  {"key":"cd643cdca20dea01","at":"+156","box":"b","what":"Changed by SV-6-5-live-challenge-mount, inside what is boxed as: mounts the new view's screens in folded statements: with NEW_STUDENT_VIEW off they, and this import, are dropped"},
 +{"key":"d6b833dc98debfac","at":"+15","box":"b","what":"Changed by SV-4-4-first-load, inside what is boxed as: the assignment page's extra code, asked for in a fold whose off side is today's line: with NEW_STUDENT_VIEW off this, and its import, are dropped"},
+ {"key":"d90c81d4f1502281","at":"+240,2","box":"b","what":"Administration's Your school page, behind YOUR_SCHOOL (off, folded out of the build; notes/your-school.md). Owner's yes to build it: Q343"},
 +{"key":"e2e229b8c5a0ac7e","at":"+170,3","box":"b","what":"Changed by SV-4-4-first-load, inside what is boxed as: the assignment page's extra code, asked for in a fold whose off side is today's line: with NEW_STUDENT_VIEW off this, and its import, are dropped"},
  {"key":"efe5883ae3d17d0f","at":"+67,3","box":"b","what":"Slice 6: a Live Challenge drawn in the new look's box, which hands its way out to the top bar. The fold's off side is today's line, word for word (two exact builds, diff -r). tests/platform/newStudentViewPlaces.test.mjs"},
  {"key":"f3c9c7928ebfe772","at":"+13","box":"b","what":"mounts slice 3's screens in folded statements: with NEW_STUDENT_VIEW off they, and this import, are dropped"},
@@ -85,20 +86,25 @@ index 000000000..fc85d3136
 +{"key":"d14f6dcb32ca8e74","at":"+22,3","box":"b","what":"one folded statement and the import it uses: with NEW_STUDENT_VIEW off both are dropped"}
 +]
 diff --git a/docs/plans/switch-ledger/src/components/student/next/StudentNextAssignment.jsx.json b/docs/plans/switch-ledger/src/components/student/next/StudentNextAssignment.jsx.json
-index 96f428a08..74bb822f1 100644
+index 31784c54b..f00df60f1 100644
 --- a/docs/plans/switch-ledger/src/components/student/next/StudentNextAssignment.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/student/next/StudentNextAssignment.jsx.json
-@@ -1,5 +1,10 @@
+@@ -1,11 +1,16 @@
  [
 +{"key":"2c4c425e31fcb9ad","at":"+183,2","box":"b","what":"Changed by SV-4-4-first-load, inside what is boxed as: a file only the new student view loads; with NEW_STUDENT_VIEW off no import of it is left in the build"},
  {"key":"429c921ca0b110ea","at":"+5","box":"b","what":"Changed by SV-2b-join-hide, inside what is boxed as: a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"},
  {"key":"4e0c636bfe0bddad","at":"+1,322 (added)","box":"b","what":"a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"},
--{"key":"becc7df53a1f60d0","at":"+73","box":"b","what":"Changed by SV-2b-join-hide, inside what is boxed as: a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"}
 +{"key":"4f9ccd2ac12e7604","at":"+6,3","box":"b","what":"Changed by SV-4-4-first-load, inside what is boxed as: a file only the new student view loads; with NEW_STUDENT_VIEW off no import of it is left in the build"},
 +{"key":"5fff2f462e10ae83","at":"+76","box":"b","what":"Changed by SV-4-4-first-load, inside what is boxed as: a file only the new student view loads; with NEW_STUDENT_VIEW off no import of it is left in the build"},
+ {"key":"75caebde4087e106","at":"+222,3","box":"a","what":"The results pages, the review of answers and Grades say when a late answer waits, and the review asks before the solutions (Q471, Q472)"},
+ {"key":"9590aa76e32ac44f","at":"+10,2","box":"a","what":"The results pages, the review of answers and Grades say when a late answer waits, and the review asks before the solutions (Q471, Q472)"},
+ {"key":"a6ecb4fb6ed4b2ae","at":"+93","box":"a","what":"The results pages, the review of answers and Grades say when a late answer waits, and the review asks before the solutions (Q471, Q472)"},
 +{"key":"adeb2bda04eec268","at":"+18,2","box":"b","what":"Changed by SV-4-4-first-load, inside what is boxed as: a file only the new student view loads; with NEW_STUDENT_VIEW off no import of it is left in the build"},
-+{"key":"becc7df53a1f60d0","at":"+73","box":"b","what":"Changed by SV-2b-join-hide, inside what is boxed as: a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"},
-+{"key":"f52c12062c97ad7d","at":"+66","box":"b","what":"Changed by SV-4-4-first-load, inside what is boxed as: a file only the new student view loads; with NEW_STUDENT_VIEW off no import of it is left in the build"}
+ {"key":"bbb3b4f04a6ae8f7","at":"+227","box":"a","what":"The results pages, the review of answers and Grades say when a late answer waits, and the review asks before the solutions (Q471, Q472)"},
+ {"key":"becc7df53a1f60d0","at":"+73","box":"b","what":"Changed by SV-2b-join-hide, inside what is boxed as: a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"},
++{"key":"f52c12062c97ad7d","at":"+66","box":"b","what":"Changed by SV-4-4-first-load, inside what is boxed as: a file only the new student view loads; with NEW_STUDENT_VIEW off no import of it is left in the build"},
+ {"key":"f79463f41de53f2c","at":"+197","box":"a","what":"The results pages, the review of answers and Grades say when a late answer waits, and the review asks before the solutions (Q471, Q472)"},
+ {"key":"f7e8a5553df02486","at":"+69","box":"a","what":"The results pages, the review of answers and Grades say when a late answer waits, and the review asks before the solutions (Q471, Q472)"}
  ]
 diff --git a/docs/plans/switch-ledger/src/components/student/next/StudentNextAssignments.jsx.json b/docs/plans/switch-ledger/src/components/student/next/StudentNextAssignments.jsx.json
 index aaf22ba14..9a2a35f81 100644
@@ -257,7 +263,7 @@ index 25a685780..c4149a317 100644
 +/** Every swap a build with the switch on makes. */
 +export const NEW_STUDENT_VIEW_ON_DEMAND = Object.freeze([STUDENT_HOME_ON_DEMAND, ASSIGNMENT_WORKSPACE_ON_DEMAND, RECOVERY_PANEL_ON_DEMAND]);
 diff --git a/src/app/lazyScreens.js b/src/app/lazyScreens.js
-index 99eba124b..b5a6c67a6 100644
+index f0daffb7a..d67e12ba7 100644
 --- a/src/app/lazyScreens.js
 +++ b/src/app/lazyScreens.js
 @@ -12,6 +12,7 @@ import { STUDENT_DESTINATION } from '../platform/student/navigationModel.js';
@@ -403,7 +409,7 @@ index 965899fd6..046e0686c 100644
        questionEnginePrefetchedRef.current = true;
        import('../../QuestionEngineGate.jsx').catch(() => { /* the real open retries */ });
 diff --git a/src/components/student/next/StudentNextAssignment.jsx b/src/components/student/next/StudentNextAssignment.jsx
-index ccc987af4..a7e5546b7 100644
+index 1a782505b..9b85be909 100644
 --- a/src/components/student/next/StudentNextAssignment.jsx
 +++ b/src/components/student/next/StudentNextAssignment.jsx
 @@ -3,9 +3,9 @@ import { questionAddressFor, studentQuestionEntries } from '../../../app/routes/
@@ -418,8 +424,8 @@ index ccc987af4..a7e5546b7 100644
 +import { gradeIsHeld, nextGradeCell } from '../../../platform/student/nextView/studentNextWork.js';
  import { OPEN_NOTICE, describeOpenNotice } from '../../../platform/student/studentOpenGate.js';
  import { PRACTICE_SKILL_LABEL, RESULT_STEP, describeResultNextStep, resultTryAgainLabel } from '../../../platform/student/studentResultNextStep.js';
- import { LATE_PASS_OFFER } from '../../../platform/rewards/latePassCandidates.js';
-@@ -15,7 +15,8 @@ import TestCycleGradeBreakdown from '../TestCycleGradeBreakdown.jsx';
+ import { WAITING_FOR_TEACHER, lateAnswerWords } from '../../../platform/student/lateAnswerWords.js';
+@@ -17,7 +17,8 @@ import TestCycleGradeBreakdown from '../TestCycleGradeBreakdown.jsx';
  import WorkloadReceipt from '../WorkloadReceipt.jsx';
  import StudentNextAnswerHistory from './StudentNextAnswerHistory.jsx';
  import useStudentNextLatePass from './useStudentNextLatePass.js';
@@ -429,7 +435,7 @@ index ccc987af4..a7e5546b7 100644
  
  /*
   * ONE ASSIGNMENT, IN THE NEW STUDENT VIEW (design screens 03 and p03; the
-@@ -62,7 +63,7 @@ function PhoneFold({ title, sub = null, open, onToggle, children, headingRef = n
+@@ -64,7 +65,7 @@ function PhoneFold({ title, sub = null, open, onToggle, children, headingRef = n
  }
  
  export default function StudentNextAssignment({
@@ -437,8 +443,8 @@ index ccc987af4..a7e5546b7 100644
 +  entry, sectionLabel = null, supportPresentation = {}, onReviewWork = null, onPractice = null, practiceSkillFor = null, onPracticeSkill = null,
    notice = null, changes = [], extensionWords = null, onViewAllGrades = null, onViewAllAssignments = null, onBackToHome = null,
    onExportPdf = null, recoveryPanel = null, todayEntry = null, onContinue = null, upNext = null, onUpNext = null,
-   reviewPanel = null, nowValue = undefined, next = null,
-@@ -72,6 +73,7 @@ export default function StudentNextAssignment({
+   reviewPanel = null, nowValue = undefined, next = null, studentId = null, watchLateAnswers = undefined,
+@@ -74,6 +75,7 @@ export default function StudentNextAssignment({
    const at = nowValue ?? mountedAt;
    const [hidden] = useGradesHidden(next?.student?.id);
    const frozen = entry?.frozen === true;
@@ -446,7 +452,7 @@ index ccc987af4..a7e5546b7 100644
    // Only closed work can use a Late Pass, so only closed work asks about one.
    const latePass = useStudentNextLatePass(frozen ? next : null, at);
    const [spending, setSpending] = useState(null);
-@@ -178,8 +180,8 @@ export default function StudentNextAssignment({
+@@ -181,8 +183,8 @@ export default function StudentNextAssignment({
          {exporting ? 'Getting the PDF…' : 'Export PDF'}
        </button>
      ),
@@ -1141,7 +1147,7 @@ index 2e1860b5f..cf5b2e4eb 100644
    cacheDir: `${base.cacheDir}-new-student-view`,
  };
 diff --git a/tests/platform/appShellSplit.test.mjs b/tests/platform/appShellSplit.test.mjs
-index 5e7bfff34..071a807d2 100644
+index e7c5d7773..b4682b348 100644
 --- a/tests/platform/appShellSplit.test.mjs
 +++ b/tests/platform/appShellSplit.test.mjs
 @@ -115,6 +115,8 @@ test('every screen in lazyScreens.js is a lazy import, so none joins the first l
@@ -1175,7 +1181,7 @@ index 9c177d0de..5a077afc2 100644
      .map((match) => path.resolve(path.join(repo, 'src/app'), match[1]));
    assert.ok(onDemand.length >= 4, 'the student screens loaded on demand are found');
 diff --git a/tests/platform/helpers/firstLoadGraph.mjs b/tests/platform/helpers/firstLoadGraph.mjs
-index bccb92a6b..c22f6141c 100644
+index af204ac9e..263082764 100644
 --- a/tests/platform/helpers/firstLoadGraph.mjs
 +++ b/tests/platform/helpers/firstLoadGraph.mjs
 @@ -17,16 +17,23 @@
@@ -1671,10 +1677,10 @@ index 43d33432a..443c3e2ec 100644
  const week = buildScreens();
  const candidatesFor = (input = {}) => latePassCandidates({ assignments: ASSIGNMENTS, classId: CLASS_ID, classPeriod: 'Period 1', nowValue: NOW, studentId: STUDENT_ID, ...input });
 diff --git a/vite.config.js b/vite.config.js
-index 6ee37958c..2e82a3cf4 100644
+index 7f2a3d7a5..e9878b0d8 100644
 --- a/vite.config.js
 +++ b/vite.config.js
-@@ -9,7 +9,7 @@ import { CLASSWORK_NOTES } from './functions/shared/learningDesignSwitches.mjs'
+@@ -10,7 +10,7 @@ import { CLASSWORK_NOTES } from './functions/shared/learningDesignSwitches.mjs'
  import { BROWSER_CARRIES_DISTRICT, QUERIES_ASK_BY_DISTRICT } from './src/platform/district/browserCarriesDistrict.js'
  import { COURSE_CALCULATOR_RULE } from './src/platform/policies/courseCalculatorSwitch.js'
  import { NEW_STUDENT_VIEW } from './src/platform/student/newStudentViewSwitch.js'
@@ -1683,7 +1689,7 @@ index 6ee37958c..2e82a3cf4 100644
  import { CALCULATOR_TECHNIQUES } from './functions/shared/learningDesignSwitches.mjs'
  
  /*
-@@ -89,7 +89,7 @@ export default defineConfig(() => {
+@@ -92,7 +92,7 @@ export default defineConfig(() => {
        alias: [
          { find: /^re2js$/, replacement: fileURLToPath(new URL('./src/platform/runtime/re2jsNotBundled.js', import.meta.url)) },
          // With the new student view on, today's Home is not in the first load. Off, there is no such alias.

@@ -6,9 +6,9 @@ Tests, and My Rewards. The patches are the delivery. The rest of this branch is 
 
 Everything is behind `NEW_STUDENT_VIEW`, off. Nothing here is deployed and nothing reads or writes production data.
 
-## State, 24 December
+## State, 25 December
 
-**Groups 2 to 4 are complete on the firm base: files 21 to 47, tree `9d543f05f046`.** The question-frame lane's calculator focus fix (46) and its `05-I` (47) are in; ledger, switched-off build, lint and all four student-view browser checks pass. Audit eight takes 46 and 47 (24 December). **Waiting for:** place 10 in the landing order. **A known clash:** the accessibility groups (place 6) land first and touch `tests/browser/newStudentViewBarText.mjs` and the ledger records of `assignmentWorkspaceView.jsx` and `StudentDashboardView.jsx` (audit eight). So this set is cut again on the real `main` when its turn nears; the full suite is worth running only on that cut. No full suite until the lead asks for it by name.
+**Groups 2 to 9 are cut on `main` `bbd2fce5a9fd`,** in `slice-patches/landing/`; its `README.md` has the files, trees and **current status**. Groups 2 to 4 (files 21 to 47) are one pull request. If #1005 lands first, they are cut again.
 
 **Focus hidden behind the "Your task" card in the new view (raised by the Plane Space lane): already fixed in groups 2 to 4,** by file 31's rule, with file 41 taking the old 72 px padding out. Checked with Plane Space's eight patches on tree `1a39e4fe77a2`, both kinds of question, Tab and Shift+Tab: nothing focused is fully hidden at 1366 x 768, 1024 x 600 or 390 wide. With 72 px put back at the two larger sizes, 26 stops are. Not checked: other tools at their tallest, dark, larger text, controls only partly covered. On the firm base without these groups the fault is still there.
 
