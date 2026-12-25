@@ -90,6 +90,8 @@ export default function NeedsAttentionQueue({
   // student's complete assignment history. False means academic-history
   // findings are intentionally not loaded on this surface.
   academicCoverage = true,
+  // What is known of the chosen class's learning path, in words (needsAttention.js weeklyPathLine).
+  weeklyLine = '',
 }) {
   const [kind, setKind] = useState(null);
   const [urgency, setUrgency] = useState(null);
@@ -114,8 +116,7 @@ export default function NeedsAttentionQueue({
         <p style={{ margin: '6px 0 0', color: 'var(--mm-text-muted)', fontSize: 'calc(13.5 * var(--mm-px))' }}>
           {academicCoverage
             ? <>No prerequisite gaps, reasoning gaps, slipping retention{completionCoverage ? ' or overdue path work' : ''} above the reporting threshold.</>
-            : `No alerts right now. ${NOT_CHECKED_ON_HOME}`}
-          {!completionCoverage && ' Choose a class above to include this week’s learning-path completion.'}
+            : `No alerts right now. ${NOT_CHECKED_ON_HOME} ${weeklyLine}`}
         </p>
       </section>
     );
@@ -153,9 +154,7 @@ export default function NeedsAttentionQueue({
       <header style={{ padding: '15px 18px 12px', borderBottom: '1px solid var(--mm-border-soft)' }}>
         {(!completionCoverage || !academicCoverage) && (
           <p style={{ margin: '0 0 10px', padding: '8px 10px', borderRadius: 8, background: 'var(--mm-surface-control)', color: 'var(--mm-text)', fontSize: 'calc(12.5 * var(--mm-px))' }}>
-            {!academicCoverage
-              ? NOT_CHECKED_ON_HOME
-              : 'Showing academic and system items only. Choose a class above to include this week\'s learning-path completion.'}
+            {`${academicCoverage ? '' : NOT_CHECKED_ON_HOME} ${completionCoverage ? '' : weeklyLine}`.trim()}
           </p>
         )}
         <div style={{ display: 'flex', alignItems: 'baseline', gap: 10, flexWrap: 'wrap' }}>

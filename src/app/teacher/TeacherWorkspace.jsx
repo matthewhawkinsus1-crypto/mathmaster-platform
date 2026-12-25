@@ -15,6 +15,7 @@
  * the Assignments list take from ./teacherAuthoringKit.js (./authoringKitLoader
  * .js) instead of importing them, so they are not downloaded before Home.
  */
+import { weeklyPathLine } from '../../platform/teacher/needsAttention.js';
 import { Suspense, use, useEffect, useState } from 'react';
 // Shared with App so the sheets form their own chunk that links before App.css.
 import '../shell/leadingStyles.js';
@@ -717,6 +718,11 @@ export default function TeacherWorkspace({
       onSelectPeriod={handleGoToClassFromHome}
       needsAttention={needsAttentionQueue}
       needsAttentionCompletionCoverage={Boolean(activeClass.classId) && weeklyPathProgressLoadedFor === activeClass.classId}
+      needsAttentionWeeklyLine={weeklyPathLine({
+        hasClasses: classes.length > 0, classChosen: Boolean(activeClass.classId), now,
+        weekKey: weeklyPathWeekKey,
+        loaded: weeklyPathProgressLoadedFor === activeClass.classId, loading: weeklyPathProgressLoading,
+      })}
       needsAttentionAcademicCoverage={teacherStudentDataMode === 'full'}
       learningProfilesByStudentId={teacherLearningProfiles}
       activeClassId={activeClass.classId}
