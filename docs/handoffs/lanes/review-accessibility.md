@@ -2150,7 +2150,7 @@ Each at five spots on the button, both views, 1366 and 390.
 | Patch | sha256 | Tree on `bbd2fce5a9fd` | State |
 |---|---|---|---|
 | GRAPHING-CALCULATOR-NO-ROOM | `11b07af5167e` | `fa2197099a18` | audit three: TAKE here, 15:50 UTC; **READY 16:20 UTC:** jobs 3 of 3 pass (`polish-screens` 54 commands, `pass3-secure-screens` 4, `student-runtime-2` 8), own check 129 of 129, rig `ea9fbd901`, no alarm |
-| GRAPHING-CALCULATOR-LINE-IN-SIGHT, on top (P66) | `58f5c0f75980` | `6db98c03d49a` | owner's yes in the lanes lead's chat, 25 December, 16:00 UTC, group 4 (O81); audit three: TAKE here; its jobs are running |
+| GRAPHING-CALCULATOR-LINE-IN-SIGHT, on top (P66) | `58f5c0f75980` | `6db98c03d49a` | owner's yes in the lanes lead's chat, 25 December, 16:00 UTC, group 4 (O81); audit three: TAKE here. **READY 17:00 UTC:** jobs 3 of 3 pass (`polish-screens` 54 commands, `pass3-secure-screens` 4, `student-runtime-2` 8), own check 129 of 129, first load 0 bytes, rig `ea9fbd901`, no alarm |
 
 Ledger over the two in one step 0; 699 and 701 related platform tests pass; lint and colours pass.
 
@@ -2180,6 +2180,19 @@ Each has ledger 0 from main, the order test and every Discipline platform test. 
 **On main, one held key writes one violation for each repeat** (shown on the emulators on an earlier main: five records from one press; the code on `bbd2fce5a9fd` still has no guard, by reading). Two of a kind in five school days puts a student on the principal's report.
 
 **No longer needed:** LIVE-ATTENDANCE-KEEPS-PLACE and ATTENDANCE-HISTORY-KEEPS-PLACE (set A and its guard do it).
+
+**Main moved to `ec2d0ec5700a` at about 17:00 UTC (#1006, five files, none that these patches change).** Every file applies there unchanged; ledger, order test and own tests pass:
+
+| Set | Tree on `ec2d0ec5700a` |
+|---|---|
+| GRAPHING-CALCULATOR-NO-ROOM | `00b2f89b8939` |
+| and GRAPHING-CALCULATOR-LINE-IN-SIGHT on top | `5a0af3fe1b58` |
+| 01 to 07 | `38ecebcee78b` |
+| DISCIPLINE-1-HELD-KEY-ONCE | `53da636e044c` |
+| DISCIPLINE 1 to 3 | `491649bdc009` |
+| all twelve files together | `095d9c01f8d2` |
+
+**The held key on the Discipline Tracker, driven on main** (17:00 UTC, main `bbd2fce5a9fd`, new view, Class, Conduct, 1366 wide, made-up class): Enter held on "Tardy" for 3 seconds, the key sent 37 times, wrote **37 violations** for one student, each marked "Sends after class" ([main](review-accessibility/discipline-held-key/main-new-view.png)). With DISCIPLINE-1: the key sent 72 times, **1 violation**; two separate presses after it, 2 ([with the guard](review-accessibility/discipline-held-key/guard-new-view.png)). Rig `ea9fbd901`, no alarm.
 
 # Comparison, all parts
 
