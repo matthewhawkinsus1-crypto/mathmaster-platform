@@ -2,6 +2,15 @@
 
 Branch `claude/lane-coordinator-reports-design`, from `main` at `3c11bfcef`. Reports to the lanes lead. Newest first.
 
+## 25 December 2026, 19:12 UTC: EV-1 passed its audit; the test it owed is in
+
+**Audit three:**
+
+> on 3ddc815015ae: EV-1 ae343c1e5988 TAKE, switched off; EV-1-VITE 5d5eb1b8d04c and EV-1C ef0ad3d73684 CONFIRMED. All trees yours, ledger 0; off, 813 built files and none different; lessonWorkProfile.mjs passes in both views with the switch on.
+> Owed at your next cut, before the switch is ever turned on: with deriveDomainReadiness(mastery) put back for `domains` in StudentsRoster.jsx, every test stays green. In lessonWorkLeavesPathAlone.test.mjs open the student's Progress tab with the switch off and on, as pathTabOf does with 'progress' in place of 'path', and assert that the section starting "Domain readiness" differs. Tried: green on your patch, red on that break. CR-1 and CR-1-VITE: trees 115fd5f2487f and 2889f00ae003 are right.
+
+**Done at once, because EV-1's own runs had not started:** the Progress tab is opened with the switch off and on. Off it says "Nothing to show here yet."; on it shows a level. Red on the audit's break. **EV-1 is now** sha256 `38937b6fd0b466bdc3893a721d54b7d721c0398cf5a70fced9618dc799e455e3`, tree `8ffd64220bbd`; only that test file differs from what the audit read. EV-1-VITE and EV-1C keep their bytes; trees after them `fa3755ae5ffe` and `21b6b0615900`. The queued runs take this cut.
+
 ## 25 December 2026, 19:06 UTC: audit one's word; `READINESS-FITS-A-MIDDLE-SCHOOL` mended
 
 **The lanes lead:**

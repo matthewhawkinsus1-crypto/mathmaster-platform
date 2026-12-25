@@ -766,10 +766,10 @@ index 000000000..2369a5fc4
 +});
 diff --git a/tests/platform/lessonWorkLeavesPathAlone.test.mjs b/tests/platform/lessonWorkLeavesPathAlone.test.mjs
 new file mode 100644
-index 000000000..f8184933d
+index 000000000..6e2d6580b
 --- /dev/null
 +++ b/tests/platform/lessonWorkLeavesPathAlone.test.mjs
-@@ -0,0 +1,152 @@
+@@ -0,0 +1,156 @@
 +// MY MATH PATH AND THE SKILL WHEEL DO NOT CHANGE (the owner's EV3, 23 December 2026).
 +//
 +// A teacher's levels may count today's lessons; what a student gets may not be built from that count. The server's record
@@ -899,19 +899,23 @@ index 000000000..f8184933d
 +    const posture = findElement(screen.output, (element) => element.type === 'p' && text(element).startsWith('Current adaptive posture: '));
 +    return [list, text(overview.props.children[1]), text(posture).split('. ')[0]];
 +  };
-+  // What stands on the Path tab around the Path itself, for the student who got everything right.
-+  const pathTabOf = async (on) => {
++  // What one tab of the student's page says, for the student who got everything right: around the Path itself, or Progress.
++  const tabOf = async (on, tab, heading) => {
 +    if (on) globalThis[SWITCH] = true; else delete globalThis[SWITCH];
 +    const screen = mount(Roster, props);
 +    const row = findElement(screen.output, (element) => element.type === 'tr' && text(element).includes('9001'));
 +    findElement(row, (element) => element.type === 'button' && text(element) === 'Open').props.onClick();
-+    findElement(screen.output, (element) => typeof element.type === 'function' && element.type.name === 'StudentDetailTabs').props.onSelect('path');
-+    return text(findElement(screen.output, (element) => element.type === 'section' && text(element).startsWith('My Math Path')));
++    findElement(screen.output, (element) => typeof element.type === 'function' && element.type.name === 'StudentDetailTabs').props.onSelect(tab);
++    return text(findElement(screen.output, (element) => element.type === 'section' && text(element).startsWith(heading)));
 +  };
 +  const off = await wordsOn(false);
 +  assert.deepEqual(off, ['—', 'Establishing baseline', 'Current adaptive posture: Establishing baseline']);
 +  assert.deepEqual(await wordsOn(true), ['Establishing baseline', ...off.slice(1)]);
-+  assert.equal(await pathTabOf(true), await pathTabOf(false), 'no note there rests on the counted lessons');
++  assert.equal(await tabOf(true, 'path', 'My Math Path'), await tabOf(false, 'path', 'My Math Path'), 'no note there rests on the counted lessons');
++  const progress = [await tabOf(false, 'progress', 'Domain readiness'), await tabOf(true, 'progress', 'Domain readiness')];
++  assert.match(progress[0], /Nothing to show here yet\./);
++  assert.doesNotMatch(progress[1], /Nothing to show here yet\./, 'the Progress tab, beside it, does count the lessons');
++  assert.match(progress[1], /Advanced · \d+%/);
 +});
 +
 +test('the plan on that page is built from the levels it was always built from', () => {
