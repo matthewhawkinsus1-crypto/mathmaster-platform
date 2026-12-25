@@ -1,4 +1,4 @@
-From 2cf3aca6cea3d9e1f3e8029cee1a0fbdafaf07ab Mon Sep 17 00:00:00 2001
+From 52b45ddd2831b58305ca618b7157a8077f57d30c Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 18:24:03 +0000
 Subject: [PATCH 1/6] The case review knows Plane Space by name
@@ -40,7 +40,7 @@ index 70556fe1059ad2b0f031b7d243416eacb9ff476d..675d4923834f7d954b385e78c215946c
 2.43.0
 
 
-From cd68d0a7b4267378e1781b7c6be719b9dffe9f0a Mon Sep 17 00:00:00 2001
+From 9cd66961b79baa63575791d5e46314abf6e1aa3a Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 18:24:07 +0000
 Subject: [PATCH 2/6] Switch ledger: The case review knows Plane Space by name
@@ -64,7 +64,7 @@ index 4d1136b486773f15d7e73c9505e1f14759cc2ad1..1a9b9c24080cda39fda8f4fb60e087a4
 2.43.0
 
 
-From 7119b0d43f402a2f134ca25333a35d00c7e321de Mon Sep 17 00:00:00 2001
+From aa2cc8f19af91eacfc8c3cdc6fe808f258867217 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 18:23:19 +0000
 Subject: [PATCH 3/6] The review before assigning speaks of the lesson in front
@@ -441,10 +441,10 @@ index fbde40f39f7eb76bb6b6818bed13cd7ceb0fa71f..c59b67d0117e3583a62a9041acd8ea14
      }
  
 diff --git a/tests/platform/afterLastMiss.test.mjs b/tests/platform/afterLastMiss.test.mjs
-index a5bbc093a32ae2dbf0ce8b37e77fd3b97400392c..f66fe764c958cff71287d69541951dcf19a6d538 100644
+index 3e696b16de026424fcc03bf6539a570e2b139cb6..d470fb48e879ba65c1d335783295c54e9a9ab5dc 100644
 --- a/tests/platform/afterLastMiss.test.mjs
 +++ b/tests/platform/afterLastMiss.test.mjs
-@@ -366,7 +366,8 @@ test('HELP-11: Pre-Flight warns — never blocks — on answer-only worked solut
+@@ -368,7 +368,8 @@ test('HELP-11: Pre-Flight warns — never blocks — on answer-only worked solut
    assert.deepEqual(audit.answerOnly, [1]);
    assert.deepEqual(audit.noCommonError, [1]);
    assert.match(audit.warnings[0], /^Question 1 shows only the answer after the last try/);
@@ -454,7 +454,7 @@ index a5bbc093a32ae2dbf0ce8b37e77fd3b97400392c..f66fe764c958cff71287d69541951dcf
    // A Question Family slot is judged by a version a student is shown: a tool
    // template gets the tool's worked steps; a multi-answer template gets only
    // what it authors.
-@@ -440,9 +441,9 @@ test('HELP-11: Pre-Flight warns — never blocks — on answer-only worked solut
+@@ -442,9 +443,9 @@ test('HELP-11: Pre-Flight warns — never blocks — on answer-only worked solut
    const { buildAssignmentV5PreflightModel } = await import('../../src/platform/preflight/assignmentV5PreflightModel.js');
    const source = JSON.parse(read('teacher-import-jsons/algebra1-module2-topic2/L3_Slopes_of_Perpendicular_Lines_and_Horizontal_Vertical_Lines.json'));
    const model = buildAssignmentV5PreflightModel(compileAuthoringIntentV5(source).package);
@@ -496,7 +496,7 @@ index c1e1d533be9783e7e674040e781b58c350838355..eb0ec64263bb875ef2d62284a8802d85
    // The gate's own line is drawn apart only beside things still to fix, so it is never said twice.
    assert.match(modal, /\{answerFormGate\.message && readiness\.total > 0 && \(/);
 diff --git a/tests/platform/questionEditorPreflightFindings.test.mjs b/tests/platform/questionEditorPreflightFindings.test.mjs
-index 35e1f12c332d1ab5e4df5773cf6f600606758c60..1d3a9ce7b105e238796ba873b3e8a3123c8c91de 100644
+index 690d0ea71b74b24c9041fa859625443d42d7af2b..bb68391336d42fdfb500225ad59527328b52df3b 100644
 --- a/tests/platform/questionEditorPreflightFindings.test.mjs
 +++ b/tests/platform/questionEditorPreflightFindings.test.mjs
 @@ -53,7 +53,8 @@ const NAMED = /^Question (\d+)\b/;
@@ -719,7 +719,7 @@ index c34702d04a1c1eb81a1bc5fff94f98078f224f9c..0662893082b24ae61de7913412cd4954
 2.43.0
 
 
-From 9b69b18acf851c2b2ee65309833eeb71408778d7 Mon Sep 17 00:00:00 2001
+From 486efbd10628c2924d0b31d36a9e5360e13177b5 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 18:23:22 +0000
 Subject: [PATCH 4/6] Switch ledger: The review before assigning speaks of the
@@ -879,7 +879,7 @@ index 0000000000000000000000000000000000000000..bdb660f04c582fe67a46853466fa1f64
 2.43.0
 
 
-From e2bc06bc467f68258db00d2480c11285ecf627eb Mon Sep 17 00:00:00 2001
+From f5ba70ccc7e5c9138b79b48142ddd52869bae86b Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 10:21:17 +0000
 Subject: [PATCH 5/6] HELD: opening a lesson from the Library opens that lesson
@@ -1233,7 +1233,7 @@ index 455779c50149b1475c986f11cba8ada574f813f5..2a27a2dd98243423ba610f04846ecec2
 2.43.0
 
 
-From f72092ae90d0724f10c263d0031614c3dd512d57 Mon Sep 17 00:00:00 2001
+From 4d4c04135c2dca712651c4d064e0009aa8267a72 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 01:02:33 +0000
 Subject: [PATCH 6/6] Switch ledger: HELD: opening a lesson from the Library

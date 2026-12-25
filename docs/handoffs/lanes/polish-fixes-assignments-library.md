@@ -2,6 +2,10 @@
 
 Newest first.
 
+## 2026-12-25, 20:01 UTC: the three pieces after set B, on the new end tree
+
+`AFTER-SET-B-THREE.patch`: sha256 `875cbdf8eceb843069f2aa0d2cd175e58c78f5f496405e49c05e5264464c1f98`, on set B's `e52967820af1`, end tree `78cddc19b93b16cdca769636e3152a3b148fd30d`, ledger 0. The same lines as `1c6b14c4c409`, which audit three confirmed. The base's `functions/` libraries did not change again.
+
 ## 2026-12-25, 19:59 UTC: SET B on the integrator's second joined set
 
 **The lead, 20:00 UTC, in short:** the integrator names a new base for set B: `claude/pr-second-set-25-december`, commit `92c7fee40ce2` (tree `4332f4695177`), which holds main and sets A, C and E. Let the browser jobs on the old end tree finish; put the 50 on the new base; near tests and `polish-screens` there. The 4 bytes of first load are not covered by an answer the lead knows of, and are asked of the owner now.
