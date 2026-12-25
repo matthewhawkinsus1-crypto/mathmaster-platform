@@ -2,6 +2,24 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## 25 December 2026, 21:27 UTC: the new views' fifth patch, heard: TAKE WITH CHANGES, then the owner's yes
+
+**Covers:** `5-NEW-VIEWS-STUDENT-HEARD`, `claude/lane-keyboard-names-new-views`, sha256 `2d291370400e50fe2f83d6a480f8c9fa862b0ef4cc8ebef574253796c78e48c3`, on the lane's four on `92c7fee40ce2`. My tree is the lane's, `222ae8825554`. Ledger 0 on its own parent; order test 14 of 14. All five also apply on pull request #1014's head as it is now, `28507a8162`.
+
+I drove it at 1366 by 768, by keyboard, in today's view and the new one: a Test opened from its Test Cycle card, a practice test resumed, and one started. For the lane's three questions:
+
+1. **The start screen's focus: right in all three.** The keyboard is on the test's name each time, and the page has not moved.
+2. **Two mains on one page: yes, from a Test's card, in both views.** The card stands inside the page's own main area, so the start screen's new `main` is a second one inside it. On main today that screen has one. (The question screen has had two there since before this patch; that is not this patch's, but it is worth a row.)
+3. **The spoken number: right.** It changes only once the server has given the question, it always matches the number in the header, it is said once for each move, and it is empty on the review page. If a question fails to open, the number stays where the student is; that last I read and did not drive.
+
+**The change.** In `src/components/assessment/SecureExamContainer.jsx`: add `insideMain = false,` to the component's props; beside `startPaused` add `const Landmark = insideMain ? 'div' : 'main';`; and draw the start screen with `<Landmark ref={focusHeadingOnArrival} …>` … `</Landmark>` in place of `main`. In `src/components/student/TestCycleCard.jsx`: pass `insideMain` to `SecureExamContainer`. **What I tried:** with it there is one main in all six cases and the focus is unchanged (driven while the prop still had its first name, the only difference); 790 of 790 tests in every platform file that names these screens. (The name `mainLandmark` will not do: a test of main's keeps `mainLandmark={false}` for three teacher screens.) Please add a step that opens a Test from its card and asks for one main.
+
+**Also run by me:** the lane's three new steps pass, with the rest of that file. First load +0 bytes on all three pages.
+
+**For the owner, both student views, no switch:** "When a student opens a test, may the keyboard go to the test's name, and may a screen reader say 'Question 2 of 4' each time the question changes?"
+
+**Not run by me:** `pass3-secure-screens` and the lane's other jobs, and a real screen reader.
+
 ## 25 December 2026, 21:01 UTC: the Test-in-class check reads the opened cards: TAKE
 
 **Covers:** `TEST-IN-CLASS-READS-THE-OPENED-CARDS`, `claude/lane-review-student-chromebook-day` at `4b0b74140`, `slice-patches/on-692792e8/`, sha256 `ae545f715cfc7cb13beb95e65f5551425ac09fb41e862225f7fe1356c7c592d9`, on pull request #1014's head `692792e8d1e6`. My tree is the lane's, `be7ee58ef2f8`. Ledger 0. Tests only: seven lines added to `tests/browser/teacherWorkflow/testInClassJourneys.mjs`.
