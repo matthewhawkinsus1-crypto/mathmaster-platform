@@ -11,7 +11,7 @@ import declaration from '../declarations/complexPlaneLab.mjs';
 import { bindToolGrader } from '../toolGraderDefinition.mjs';
 import { gradedResult, ungradedResult } from '../gradingResult.mjs';
 import { exactEntryEquals } from '../../toolMath/shared/exactEntry.mjs';
-import { nearlyEqual } from '../../toolMath/shared/toolMath.mjs';
+import { decimalTolerance, nearlyEqual } from '../../toolMath/shared/toolMath.mjs';
 import {
   complexAdd,
   complexConjugateValue,
@@ -29,9 +29,9 @@ import {
 const entry = (value) => (value === null || value === undefined ? '' : String(value));
 const filled = (value) => entry(value).trim() !== '';
 // A blank box never matches. A decimal is read with Number(), within the
-// tolerance; a fraction or a root is right when it equals the key.
+// tolerance, or a twentieth of the value where that is less; a fraction or a root is right when it equals the key.
 const matchesNumber = (answer, expected, tolerance = 0.01) => filled(answer)
-  && (nearlyEqual(entry(answer), expected, tolerance) || exactEntryEquals(answer, expected));
+  && (nearlyEqual(entry(answer), expected, decimalTolerance(expected, tolerance)) || exactEntryEquals(answer, expected));
 
 const part = (id, label, answer, isCorrect) => ({ id, label, isComplete: filled(answer), isCorrect, response: entry(answer) });
 
