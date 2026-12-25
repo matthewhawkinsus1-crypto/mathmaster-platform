@@ -294,13 +294,17 @@ const graphWorkspace = () => {
   return wrap;
 };
 
-// Room for the work. `least`: how small a full page may make it.
-const linedWorkspace = (height = 118, { least = null } = {}) => {
+// Room for the work, with lines to write on. (html2canvas draws no repeating
+// gradient, so each line is a line.) `least`: how small a full page may make it.
+const LINE_GAP = 28;
+const linedWorkspace = (height = 118, { lines = Math.ceil(height / LINE_GAP), least = null } = {}) => {
   const box = el('div', {
     height: `${height}px`, marginTop: '12px', ...LINED, borderRadius: '8px', boxSizing: 'border-box',
-    backgroundImage: 'repeating-linear-gradient(to bottom, transparent 0, transparent 27px, #e2e6ea 28px)',
-    backgroundColor: '#fff',
+    backgroundColor: '#fff', position: 'relative', overflow: 'hidden',
   });
+  for (let line = 1; line < lines; line += 1) {
+    box.appendChild(el('div', { position: 'absolute', left: '10px', right: '10px', top: `${line * LINE_GAP - 1}px`, height: '1px', background: 'currentColor', opacity: '0.14' }));
+  }
   if (least !== null) box.dataset.room = String(least);
   return box;
 };
@@ -474,7 +478,7 @@ const questionNode = (question, outputMode = PRINT_OUTPUT_MODES.STUDENT) => {
   const roomInColumn = Boolean(asked?.graph && roomForWork && asked.parts.length <= FEW_PARTS);
   // On a teacher's copy the answer is one more thing that stays with the graph.
   const withAnswer = asked && !roomInColumn ? askedNode(asked, null) : card;
-  if (asked) card.appendChild(roomInColumn ? askedNode(asked, linedWorkspace(0)) : withAnswer);
+  if (asked) card.appendChild(roomInColumn ? askedNode(asked, linedWorkspace(0, { lines: 40 })) : withAnswer);
   else visuals.forEach((visual) => {
     const node = renderWorksheetVisual(visual);
     if (!node) return;
@@ -483,7 +487,7 @@ const questionNode = (question, outputMode = PRINT_OUTPUT_MODES.STUDENT) => {
     const beside = el('div', { display: 'flex', gap: '14px', alignItems: 'stretch' });
     // The plane's own empty margin is closed up a little, or the second card misses the page by a line.
     Object.assign(node.style, { flex: '0 0 430px', margin: visual.bounds?.xAxisLabel || visual.bounds?.xAxisUnit ? '4px 0 6px' : '4px 0 -18px' });
-    const work = linedWorkspace(0);
+    const work = linedWorkspace(0, { lines: 40 });
     Object.assign(work.style, { flex: '1 1 auto', height: 'auto', margin: '30px 0 4px' });
     beside.append(node, work);
     card.appendChild(beside);

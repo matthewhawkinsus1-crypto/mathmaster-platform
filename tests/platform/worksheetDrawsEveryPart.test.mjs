@@ -119,3 +119,20 @@ test('a question that opens with its situation prints it once', async () => {
   const { texts } = await printer.print({ ...model, sections: [{ label: 'Practice', questions: [{ ...twice[0], scenario: 'A made-up story.' }] }] });
   assert.ok(texts.includes('A made-up story.'));
 });
+
+test('the room for the work has lines to write on, 28 apart', async () => {
+  const model = await modelOf(inParts.slice(0, 1), PRINT_OUTPUT_MODES.STUDENT);
+  const roomOf = async (question) => {
+    const { nodes } = await printer.print({ ...model, sections: [{ label: 'Practice', questions: [question] }] });
+    return nodes.filter(({ style }) => style?.overflow === 'hidden' && style.position === 'relative' && style.borderRadius === '8px').at(-1);
+  };
+  const tops = (box) => box.children.map(({ style }) => Number.parseInt(style.top, 10));
+  assert.deepEqual(tops(await roomOf(model.sections[0].questions[0])), [27, 55]);
+  assert.deepEqual(tops(await roomOf({ number: 1, type: 'stepAlgebra', prompt: 'Solve.' })), [27, 55, 83, 111, 139]);
+  // Beside a plane the room is as tall as the plane, so its lines go on past it and are cut off.
+  const beside = await roomOf({ number: 1, type: 'systemsWorkspace', prompt: 'Graph.', visuals: [{ kind: 'blankGraph', givesRoom: true, bounds: { xMin: -5, xMax: 5, yMin: -5, yMax: 5 } }] });
+  assert.ok(tops(beside).at(-1) > 1000);
+  // So is the room under the few parts asked about a graph.
+  const under = await roomOf({ number: 1, type: 'functionGraph', prompt: 'Read it.', visuals: [{ kind: 'graph', graph: { functions: [], xMin: -5, xMax: 5, yMin: -5, yMax: 5 } }], parts: [{ label: { text: 'State the domain.' } }] });
+  assert.ok(tops(under).at(-1) > 1000);
+});
