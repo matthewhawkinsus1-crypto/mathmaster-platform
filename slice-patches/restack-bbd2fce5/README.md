@@ -18,7 +18,7 @@ The other seven (0, 1, 2, 3A, 5A, 5E, 5F) are the same files as in `../restack-8
 
 ## With the lane's other patches
 
-The letter pair and `../START-OVER-ASKS-IN-OUR-DIALOG.patch` apply on top: tree `3f9fba6f727a`, ledger 0 at each step, with a join in `StepByStepAlgebraCore.jsx.json`.
+The letter pair and `../START-OVER-ASKS-IN-OUR-DIALOG.patch` apply on top: tree `3f48fbbe15e9`, ledger 0 at each step, with a join in `StepByStepAlgebraCore.jsx.json`.
 
 ## What runs
 
