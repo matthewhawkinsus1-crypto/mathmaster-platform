@@ -6,7 +6,7 @@ Branch `claude/lane-walk-coordinator-admin`. A walk of `main` as an instructiona
 
 `ADMINISTRATION-SAYS-WHAT-HAPPENED` `11afe234df54`, on the joined tree `fb86c61acadd`: 8 jobs asked, 8 ran, 8 passed, `polish-screens` among them; 101 commands, none failed. **Still not READY:** audit one's reading of this cut, and the owner's C10.
 
-All eight patches, in landing order, apply one after the other on `a76f6c2ec6d0077456cf62fa17ce3e9b77d5cd36`, where the second joined set stands now: tree `3fb3dc9f0b75`, switch ledger over the eight in one step exit 0. No test and no browser job has run on that tree.
+All eight patches, in landing order, apply one after the other on `a76f6c2ec6d0077456cf62fa17ce3e9b77d5cd36`, where the second joined set stands now: tree `3fb3dc9f0b75`, switch ledger over the eight in one step exit 0, `switchLedger.test.mjs` 14 of 14. (My first push of this entry gave that exit 0 before I had it: the run had stopped for a missing package. It was run again, and it is 0.) No other test and no browser job has run on that tree.
 
 The owner's C1 to C10 are in his batch 3, not answered.
 
