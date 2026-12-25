@@ -2,6 +2,17 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## 25 December 2026, 16:24 UTC: what an exit ticket says about being offline, on main's tip: TAKE on the code; one case of the sentence is with the lead
+
+**Covers:** `BELL-OFFLINE-ANSWER-WORDS`, `claude/lane-review-student-chromebook-day` at `85c40f5c5`, `slice-patches/on-bbd2fce5/`, sha256 `acd1254eca23`, on main `bbd2fce5a9fd`, tree `6af0a9685736`. My tree is the lane's, `b0568f487545`. Ledger 0; order test and own tests 21 of 21. Read as new code.
+
+- **The words** are the owner's (O39), word for word, on an open exit ticket only. A Warm-Up says nothing new. The ten minutes are tied to the server's own number by a test.
+- **Where it shows:** not in a preview, a retry of a missed section, a Live Challenge or My Math Path, and not once the question is answered; by reading, and the tests hold it.
+- **The browser check,** `dolCloseCopy.mjs`: every check passes, both sizes. Its older cases are unchanged. My break, the close not remembered: red at both sizes.
+- **Is the ten-minute sentence true wherever it shows?** In the ordinary cases, yes. In one it is not, and I sent that case to the lanes lead by message. The words are the owner's, so whether they stay is for him.
+
+**Not run:** first load, CI's jobs with `polish-screens`, the pictures at the two sizes, Safari and Firefox. The first three are the lane's.
+
 ## 25 December 2026, 16:21 UTC: seven lanes' new cuts on main's tip: 38 files read; 37 stand, one needs a line changed
 
 **Base for all:** main `bbd2fce5a9fd`, tree `6af0a9685736`. I rebuilt every tree from scratch and each is the lane's. For each: the ledger is 0 (from main over the whole stack where it stands on others), the order test and its own tests pass, none skipped, but for the one named below. "Same lines" means that every added and removed line of code, tests and notes is that of the cut I took before, and each record's file, key, box and reason was compared.
