@@ -6733,6 +6733,14 @@ A pull request of the first nine would be red. The row belongs in the Test tiles
 **Not checked:** the six walks on this base (the lane reports they pass); builds and bytes on this base; a
 full suite.
 
+## Teacher Home 01 to 08 on main `2c5031b6bc70`, 25 December
+
+Teacher view lane, `slice-patches/teacher-home-truth/after-set-a/`. The eight files are the ones I took, by
+checksum (06 is `81cfef75a4809d8a…`). Applied in order on main `2c5031b6bc70` (tree `a1bfe0eb6799`), the
+trees are `8da419c8f86b`, `174d81fb6d74`, `794fe1313400`, `ea033bbf3670`, `dfbce7de59b4`, `b51c4bdd2223`,
+`741aba1f0fdd`, `0e3b30ac59f6`, as the lane states. Ledger 0 after each. **Same patches, trees confirmed;
+the TAKE stands.** Nothing else was run again.
+
 ## A standing step from 23 December: workflow files must parse and keep their jobs
 
 From the integrator, after a step name with a colon and a space reached a landing file unseen (invalid YAML: the
