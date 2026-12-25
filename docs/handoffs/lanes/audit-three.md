@@ -2,6 +2,16 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## 25 December 2026, 16:51 UTC: the keyboard's place, cut again on main: TAKE, and a correction of mine
+
+**Covers:** `1-NEW-VIEWS-KEEP-KEYBOARD-PLACE`, `claude/lane-keyboard-names-new-views` at `36da2336c`, sha256 `a9c2b21f47ee68da85a6a57f4990fa00a68f21e45d6918066e6bf42d6f7c01fa`, on main `ec2d0ec5700a`. My tree is the lane's, `875906782664`; with files 2, 3 and 4, unchanged, `f6b9c89b9039`. Ledger 0 for it and over the four in one step; order test and own tests 30 of 30.
+
+- **Both faults are mended,** with my change as I wrote it and a comment. Each has a test now: a button that says something else after the save sends the keyboard to its row, and someone who pressed elsewhere is not brought back.
+- **My mistake.** At 16:40 UTC I wrote that no browser case opens the student's view. One was in the patch I read: four keyboard steps at the end of `tests/browser/newStudentViewBarText.mjs`, which CI runs. I missed it. I have now run that file: all four pass, and the rest of it does.
+- Six of the lane's browser cases for the four patches, run again: 6 of 6.
+
+**The other three stand as I wrote:** 2 once the owner accepts 52 bytes, 3 TAKE, 4 once the owner says yes; 4 lands with 1. **Not run by me:** CI's nine jobs, which the lane has running; Safari and Firefox; a screen reader.
+
 ## 25 December 2026, 16:47 UTC: Case review's waiting words, and the solver's fourteen, on main: both TAKE
 
 ### 1. `CASE-REVIEW-WAITING-WORDS`: TAKE (O50)
