@@ -2,6 +2,27 @@
 
 Newest first.
 
+## 2026-12-25, 17:53 UTC: the fourteen wait for one audit word; the review page has been seen in a browser
+
+**`APPROVED-FOURTEEN-TOGETHER.patch`** (`1407cd49327b`, main `ec2d0ec5700a`, end tree `50573e0dfdea`): **5 of 5 browser jobs pass** on the end tree (5 asked, 5 ran): `polish-screens`, `teacher`, `teacher-new-view`, `teacher-case-review`, `question-editor`; no alarm. **Only audit one's word on O69, O70 and O71 is missing;** asked twice, and the lead is asked to name another audit if it is busy.
+
+**`HELD-REVIEW-SAYS-WHAT-THE-LESSON-HAS.patch`, opened in a browser.** Plan, Assignments, Create and Assign, a lesson file; in both teacher views, at 1366 by 768 and on a phone (390 by 844), once with a quiz and once with a full lesson, beside main. The practice school with made-up people.
+
+| | Main | With the patch |
+| --- | --- | --- |
+| A quiz: boxes for Warm-Up timing, DOL timing, Practice date | all three | none |
+| A full lesson: the same boxes | all three | all three |
+| No planned times | green, "0:00 / 20:00" | plain, "not set" |
+| "Different versions, same difficulty" at 1366, four sections | room for 225 pixels, needs 234: cut | room for 318 |
+| The line beside "Save to Library" | "...are what MathMaster will publish." | "Ready to save to your Library. No class gets it until you assign it." |
+| Program words on the page | three or four kinds | none |
+
+![Before](../../../slice-patches/assignments-library/pictures/review-before-delivery.jpg)
+![After](../../../slice-patches/assignments-library/pictures/review-after-delivery.jpg)
+![A quiz, after](../../../slice-patches/assignments-library/pictures/review-after-quiz-check.jpg)
+
+**Running on its tree `47597ab5b941`:** the tests that read its files and every test that reads the whole source; first load; six browser jobs, `polish-screens` and `honors-ccmr` among them. An earlier wide run had 7 reds of 3,334, all in four files that pinned the old words or code shape; those four pass now.
+
 ## 2026-12-25, 17:02 UTC: the fourteen on main's new tip; the next piece is cut
 
 **Main moved to `ec2d0ec5700a`** (#1006, My Math Path only). `APPROVED-FOURTEEN-TOGETHER.patch` (`1407cd49327b`) applies there unchanged: end tree `50573e0dfdea0bd54d48ef5f7f8d0652c3bf3767`, ledger 0 in one step.
