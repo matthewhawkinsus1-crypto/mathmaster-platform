@@ -1,0 +1,127 @@
+From 79dd0a50a3b599f9d5f56f95fcf2e3166e391ab1 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 07:51:21 +0000
+Subject: [PATCH 17/49] An unfinished upload's Repair Center shows no codes
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
+---
+ .../notes/repair-center-plain-words.md        | 11 ++++++
+ .../IncompleteAssignmentRepairCenter.jsx      | 13 ++++---
+ .../platform/repairCenterPlainWords.test.mjs  | 39 +++++++++++++++++++
+ 3 files changed, 57 insertions(+), 6 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/repair-center-plain-words.md
+ create mode 100644 tests/platform/repairCenterPlainWords.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/repair-center-plain-words.md b/docs/plans/switch-ledger/notes/repair-center-plain-words.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..30a0be85e624971fca05ce6aa59f0df6b73631db
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/repair-center-plain-words.md
+@@ -0,0 +1,11 @@
++# An unfinished upload's Repair Center shows no codes (lane: polish fixes, assignments and Library)
++
++Box **a**: no switch. Words a teacher sees when an uploaded assignment has something to fix.
++
++**Was:** "Stable ID: q2 · status: needsRepair"; "Quality blocker · runtimeContract.94528b95 · runtimeContract"; "MathMaster verifies the immutable questionId, shows the before/after changes, reruns Preflight, and only then enables Apply."; "a parseable V5 draft can still be opened".
++
++**Now:** "Needs repair", "Worth a look" or "Nothing to fix"; "Quality blocker" and the sentence that says what is wrong; "MathMaster checks a pasted AI reply first and shows you what it would change. Nothing is saved until you press Apply staged repair."; "The problems below prevent Library publication, but you can still open this assignment in Student Preview / Review to see exactly what students would see while you repair it."
++
++**What does not change:** the checks, the kinds of finding, and "Copy platform bug handoff", which still carries the code for support.
++
++Held by `tests/platform/repairCenterPlainWords.test.mjs`.
+diff --git a/src/components/teacher/IncompleteAssignmentRepairCenter.jsx b/src/components/teacher/IncompleteAssignmentRepairCenter.jsx
+index 6a1291e5b81d803ec023bd604a0c271c5a455ecc..70765eb1b09b587c31590138f99e26f4f045f18a 100644
+--- a/src/components/teacher/IncompleteAssignmentRepairCenter.jsx
++++ b/src/components/teacher/IncompleteAssignmentRepairCenter.jsx
+@@ -69,6 +69,9 @@ const brief = (value) => {
+   return String(text ?? 'null').length > 220 ? `${String(text).slice(0, 217)}…` : String(text ?? 'null');
+ };
+ 
++// A question's state, in words.
++const STATUS_WORDS = { passed: 'Nothing to fix', needsRepair: 'Needs repair', warning: 'Worth a look' };
++
+ const allQuestionIds = (model) => [...new Set(list(model?.questions).map((row) => clean(row?.questionId)).filter(Boolean))];
+ 
+ export default function IncompleteAssignmentRepairCenter({
+@@ -470,11 +473,11 @@ export default function IncompleteAssignmentRepairCenter({
+       </div>
+ 
+       <p style={{ margin: '10px 0', color: 'var(--mm-text)', fontSize: 'calc(12.5 * var(--mm-px))', lineHeight: 1.5 }}>
+-        Fix one question or a selected batch without replacing the assignment. Pasted AI output is staged first; MathMaster verifies the immutable questionId, shows the before/after changes, reruns Preflight, and only then enables Apply.
++        Fix one question, or several together, without replacing the assignment. MathMaster checks a pasted AI reply first and shows you what it would change. Nothing is saved until you press Apply staged repair.
+       </p>
+ 
+       <div style={{ marginTop: 10, padding: 10, borderRadius: 9, background: 'var(--mm-primary-soft)', color: 'var(--mm-primary-text)', fontSize: 'calc(12.5 * var(--mm-px))', lineHeight: 1.45 }}>
+-        <strong>Student preview available.</strong> The blocking issues below prevent Library publication, but a parseable V5 draft can still be opened in Student Preview / Review so you can inspect exactly what students would see while you repair it.
++        <strong>Student preview available.</strong> The problems below prevent Library publication, but you can still open this assignment in Student Preview / Review to see exactly what students would see while you repair it.
+       </div>
+ 
+       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginTop: 12, padding: 10, borderRadius: 9, background: 'var(--mm-surface)', border: '1px solid var(--mm-tint-border)' }}>
+@@ -498,7 +501,7 @@ export default function IncompleteAssignmentRepairCenter({
+                 <input type="checkbox" checked={selected} disabled={!clean(row.questionId)} onChange={() => toggleSelected(row.questionId)} aria-label={`Select question ${row.questionNumber} for batch repair`} />
+                 <button type="button" onClick={() => setFocusedQuestionId(row.questionId)} style={{ flex: 1, textAlign: 'left', border: 0, background: 'transparent', padding: 0, cursor: 'pointer' }}>
+                   <strong>Question {row.questionNumber} · {row.sectionTitle || row.sectionRole || row.sectionId}</strong>
+-                  <div style={{ marginTop: 2, color: 'var(--mm-text-muted)', fontSize: 'calc(11 * var(--mm-px))' }}>Stable ID: <code>{row.questionId}</code> · status: {row.status}</div>
++                  <div style={{ marginTop: 2, color: 'var(--mm-text-muted)', fontSize: 'calc(11 * var(--mm-px))' }}>{STATUS_WORDS[row.status]}</div>
+                   <div style={{ marginTop: 5, color: 'var(--mm-text)', fontSize: 'calc(12.5 * var(--mm-px))' }}>{clean(row.question?.prompt || row.question?.scenario || row.question?.title).replace(/\s+/g, ' ').slice(0, 220) || 'Question content'}</div>
+                 </button>
+               </div>
+@@ -517,9 +520,7 @@ export default function IncompleteAssignmentRepairCenter({
+                           : 'Warning';
+                     return (
+                       <div key={`${finding.code || 'finding'}-${index}`} style={{ padding: 7, borderRadius: 7, background: overridden ? 'var(--mm-surface-control)' : platform ? 'var(--mm-primary-subtle)' : 'var(--mm-error-subtle)', color: overridden ? 'var(--mm-text-muted)' : platform ? 'var(--mm-primary-text)' : 'var(--mm-error-text)', fontSize: 'calc(11.5 * var(--mm-px))', lineHeight: 1.45 }}>
+-                        <strong>{triageLabel} · {finding.code || 'diagnostic'}</strong>
+-                        {finding.source ? ` · ${finding.source}` : ''}
+-                        {finding.fieldPath ? ` · ${finding.fieldPath}` : ''}
++                        <strong>{triageLabel}</strong>
+                         <div>{finding.requirement || finding.message}</div>
+ 
+                         {overridden && <div style={{ marginTop: 4, fontStyle: 'italic' }}>Override saved by the teacher; this is not blocking publication.</div>}
+diff --git a/tests/platform/repairCenterPlainWords.test.mjs b/tests/platform/repairCenterPlainWords.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..7e81c56690abee2d028eabdb0d85a26b4ab6be3f
+--- /dev/null
++++ b/tests/platform/repairCenterPlainWords.test.mjs
+@@ -0,0 +1,39 @@
++/*
++ * AN UNFINISHED UPLOAD'S REPAIR CENTER SHOWS NO CODES.
++ *
++ * A question to repair was headed "Stable ID: q2 · status: needsRepair" and
++ * "Quality blocker · runtimeContract.94528b95 · runtimeContract", under a
++ * paragraph about an "immutable questionId" and a "parseable V5 draft".
++ */
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import { storedAssignmentToV5 } from '../../src/platform/contract/storedAssignmentV5.js';
++import { RERENDERING_SHIM, findElement, startRerenderingLoader } from './helpers/rerenderingComponent.mjs';
++
++let loader;
++let mount;
++let Screen;
++before(async () => {
++  loader = await startRerenderingLoader();
++  Screen = (await loader.ssrLoadModule('/src/components/teacher/IncompleteAssignmentRepairCenter.jsx')).default;
++  ({ mount } = await loader.ssrLoadModule(RERENDERING_SHIM));
++});
++after(() => loader?.close());
++
++const textOf = (node) => {
++  if (node == null || typeof node === 'boolean') return '';
++  if (Array.isArray(node)) return node.map(textOf).join('');
++  return typeof node === 'object' ? textOf(node.props?.children) : String(node);
++};
++
++const solve = (questionId, prompt, extra = {}) => ({ questionId, type: 'multiAnswer', prompt, answerFields: [{ id: 'x', label: 'x', answer: '3', inputProfile: 'number' }], solution: 'Divide both sides.', primaryTEKS: 'A.5A', dok: 1, ...extra });
++const ASSIGNMENT = storedAssignmentToV5({ id: 'lesson', schemaVersion: 5, title: 'Quiz', courseId: 'algebra1', sections: [{ id: 'quiz', role: 'quiz', title: 'Quiz', questions: [solve('m3l1-a', 'Solve 2x = 6.'), solve('m3l1-b', 'Solve 3x = 9.', { type: 'noSuchTool' })] }] });
++
++test('each question says its state in words, and each finding says what is wrong, with no code', () => {
++  const view = mount(Screen, { draft: { id: 'draft', assignmentRevision: 1, authoringDraft: { canonicalJson: JSON.stringify(ASSIGNMENT) }, teacherReviewContext: { flags: [] } }, onSaved() {}, onClose() {} });
++  const card = (number) => textOf(findElement(view.output, (node) => node.type === 'article' && new RegExp(`^Question ${number} ·`).test(textOf(node))));
++  assert.match(card(2), /^Question 2 · Quiz(Needs repair)Solve 3x = 9\./);
++  assert.match(card(2), /(Quality|Technical) blockerQuestion 2 uses unsupported type noSuchTool/, 'the kind of finding, then its own sentence');
++  const page = textOf(view.output);
++  assert.doesNotMatch(page, /Stable ID|status:|needsRepair|runtimeContract|m3l1-|immutable|parseable|V5|Preflight/);
++});
+-- 
+2.43.0
+

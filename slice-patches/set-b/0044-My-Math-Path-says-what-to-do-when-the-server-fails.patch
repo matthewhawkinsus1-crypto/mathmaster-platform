@@ -1,0 +1,167 @@
+From dd89ebccc6f8042e6cbea4b72880326fe30c4bf3 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 05:40:13 +0000
+Subject: [PATCH 44/49] My Math Path says what to do when the server fails
+
+Polish walk row 235. Waits for the owner's yes.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNrjX5RPPPVm3uWqWv
+---
+ .../notes/student-screens-path-could-not.md     | 17 +++++++++++++++++
+ .../src/services/pathSessionService.js.json     |  4 ++++
+ src/services/pathSessionService.js              |  7 +++----
+ tests/browser/pathSessionEnd.mjs                | 11 ++++++++++-
+ tests/browser/pathSessionEndMain.jsx            |  9 +++++++--
+ tests/platform/studentWeeklyPath.test.mjs       | 13 +++++++++++++
+ 6 files changed, 54 insertions(+), 7 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/student-screens-path-could-not.md
+ create mode 100644 docs/plans/switch-ledger/src/services/pathSessionService.js.json
+
+diff --git a/docs/plans/switch-ledger/notes/student-screens-path-could-not.md b/docs/plans/switch-ledger/notes/student-screens-path-could-not.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..81e4feac1b089f591020c5500a23c2a71f83bde6
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/student-screens-path-could-not.md
+@@ -0,0 +1,17 @@
++# My Math Path says what to do when the server fails (lane: polish student screens, walk row 235)
++
++Box **a**, a visible change with no switch. **Waits for the owner's yes.**
++
++**Where:** My Math Path, when the server fails to start a session, give a question or check an answer.
++
++| Today | Proposed |
++| --- | --- |
++| The secure My Math Path service could not check this response. Diagnostic ID: path-4821. Return to My Math Path or try again; an administrator can use the diagnostic ID in Path content coverage. | My Math Path could not check this response. Try again in a moment. If it keeps happening, tell your teacher this number: path-4821. |
++
++With no number from the server, the last words are "tell your teacher."
++
++**What does not change:** when it is said, "Trying again cannot count your answer twice." after it, the buttons, and the number itself, which an administrator can still look up.
++
++`normalizePathCallableError` is now exported, for its test only.
++
++Held by `tests/platform/studentWeeklyPath.test.mjs` and `tests/browser/pathSessionEnd.mjs` (`couldNotStart`).
+diff --git a/docs/plans/switch-ledger/src/services/pathSessionService.js.json b/docs/plans/switch-ledger/src/services/pathSessionService.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..ba34bd2b68926a024cec2439c25aef229d4f8f97
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/services/pathSessionService.js.json
+@@ -0,0 +1,4 @@
++[
++{"key":"273686312c2daa00","at":"+73","box":"a","what":"NEEDS THE OWNER'S YES: what to do and a number to pass on, not what an administrator can use (notes/student-screens-path-could-not.md)"},
++{"key":"b384618bd94fb637","at":"+83,2","box":"a","what":"NEEDS THE OWNER'S YES: what to do and a number to pass on, not what an administrator can use (notes/student-screens-path-could-not.md)"}
++]
+diff --git a/src/services/pathSessionService.js b/src/services/pathSessionService.js
+index 0b9c368ac52906397008ec6ef0aaeba730175127..d9cb13f8ed068f394166a85da1ec99c14e3a5d21 100644
+--- a/src/services/pathSessionService.js
++++ b/src/services/pathSessionService.js
+@@ -70,7 +70,7 @@ const pathOperationLabel = Object.freeze({
+   getMyPathSessionRecap: 'load the review of this session',
+ });
+ 
+-const normalizePathCallableError = (caught, operation) => {
++export const normalizePathCallableError = (caught, operation) => {
+   if (caught?.isConfigurationError) return caught;
+   const code = String(caught?.code || '').replace(/^functions\//, '');
+   const details = callableDetails(caught);
+@@ -80,9 +80,8 @@ const normalizePathCallableError = (caught, operation) => {
+   let message = String(caught?.message || '').replace(/^Firebase:\s*/i, '').trim();
+ 
+   if (code === 'internal') {
+-    message = `The secure My Math Path service could not ${action}.`;
+-    if (diagnosticId) message += ` Diagnostic ID: ${diagnosticId}.`;
+-    message += ' Return to My Math Path or try again; an administrator can use the diagnostic ID in Path content coverage.';
++    // A student reads this: what to do, and the number to pass on, with no word of who looks it up or where.
++    message = `My Math Path could not ${action}. Try again in a moment. If it keeps happening, tell your teacher${diagnosticId ? ` this number: ${diagnosticId}` : ''}.`;
+   } else if (!message) {
+     message = `My Math Path could not ${action}.`;
+   }
+diff --git a/tests/browser/pathSessionEnd.mjs b/tests/browser/pathSessionEnd.mjs
+index 57b905713e3b8d4180ca94d5e7ee847d1cbdfff4..3e670020d9c9797fb3793e5094a68e969eae7e3d 100644
+--- a/tests/browser/pathSessionEnd.mjs
++++ b/tests/browser/pathSessionEnd.mjs
+@@ -69,6 +69,14 @@ const SCENES = [
+     mustNotContain: STALE,
+     mustReach: ['Try loading the review again', 'Back to My Math Path'],
+   },
++  {
++    // Polish walk, row 235: a student was told what "an administrator can use".
++    name: 'couldNotStart',
++    mustContain: ['My Math Path could not start this practice session. Try again in a moment. If it keeps happening, tell your teacher this number: path-4821.'],
++    mustNotContain: ['administrator', 'iagnostic', 'content coverage', 'secure'],
++    mustReach: ['Back to My Math Path'],
++    logsTheFailure: true,
++  },
+   { name: 'skillsPending', mustContain: ['Skills that moved', 'Updating your skills…'] },
+   { name: 'skillsDelayed', mustContain: ['Skills that moved', 'still on their way'] },
+ ];
+@@ -170,7 +178,8 @@ for (const viewport of VIEWPORTS) {
+     const problems = [];
+     if (seen.crashed) problems.push(`threw while rendering: ${seen.crashText}`);
+     if (pageErrors.length) problems.push(`uncaught error: ${pageErrors.join(' | ')}`);
+-    for (const error of consoleErrors) {
++    // A failure the scene stages is logged for support, and only that.
++    for (const error of consoleErrors.filter((said) => !(scene.logsTheFailure && /^My Math Path session failed to load/.test(said)))) {
+       if (/ERR_FAILED|net::|Failed to fetch|FirebaseError|WebChannel|transport errored/i.test(error)) continue;
+       // Reported below with its URL by the response listener.
+       if (/^Failed to load resource: the server responded with a status of \d+/.test(error)) continue;
+diff --git a/tests/browser/pathSessionEndMain.jsx b/tests/browser/pathSessionEndMain.jsx
+index 12cba19b25f66bf4ff640ce2c4e9ec416200f332..e157d5bd4250be6ded91f709f8e85ea50264df63 100644
+--- a/tests/browser/pathSessionEndMain.jsx
++++ b/tests/browser/pathSessionEndMain.jsx
+@@ -18,6 +18,7 @@ import MyMathPathProductionContainer from '../../src/components/student/MyMathPa
+ import MyMathPathSkillsMoved from '../../src/components/student/MyMathPathSkillsMoved.jsx';
+ import { buildPathRecapEntry, buildPathSessionRecap } from '../../functions/shared/pathSessionRecap.mjs';
+ import { describeWeeklySessionEnd } from '../../src/platform/path/pathSessionEnd.js';
++import { normalizePathCallableError } from '../../src/services/pathSessionService.js';
+ import { SKILLS_MOVED_STATE } from '../../src/platform/mastery/sessionSkillMovement.js';
+ 
+ const WEEK = '2026-10-05';
+@@ -145,8 +146,10 @@ const profile = (estimate, status) => ({ mastery: { estimate, status } });
+ const BEFORE = { 'A.5A': profile(62, 'Developing'), '8.8C': profile(80, 'Secure'), 'A.4B': profile(45, 'Needs Attention') };
+ const AFTER = { 'A.5A': profile(71, 'Secure'), '8.8C': profile(76, 'Secure'), 'A.4B': profile(45, 'Needs Attention') };
+ 
+-const runtimeFor = ({ finished, recapEntries = entries, recapError = false }) => ({
+-  startOrResumePathSession: async () => ({ success: true, session: finished }),
++// The server failed, as the callable's own error says it (functions/mathPathFunctions.js): the service's words for it.
++const serverFailed = (operation) => normalizePathCallableError(Object.assign(new Error('internal'), { code: 'functions/internal', details: { diagnosticId: 'path-4821' } }), operation);
++const runtimeFor = ({ finished, recapEntries = entries, recapError = false, startFails = false }) => ({
++  startOrResumePathSession: async () => { if (startFails) throw serverFailed('startMyMathPathSession'); return { success: true, session: finished }; },
+   fetchNextSanitizedQuestion: async () => { throw new Error('The harness session is already finished.'); },
+   submitStudentResponse: async () => { throw new Error('The harness session is already finished.'); },
+   fetchPathSessionRecap: async ({ sessionId }) => {
+@@ -164,6 +167,8 @@ const SCENES = {
+   practiceAllCorrect: () => ({ finished: session({ coursePassLevel: 2, summary: { completedQuestions: 1, correctQuestions: 1, independentSuccesses: 1 } }), recapEntries: [entries[3]], noMoves: true }),
+   // The review could not load: the screen says so and offers a retry.
+   recapError: () => ({ finished: session({ coursePassLevel: 1 }), recapError: true }),
++  // The server could not start the session.
++  couldNotStart: () => ({ finished: session(), startFails: true }),
+ };
+ 
+ function ContainerScene({ name }) {
+diff --git a/tests/platform/studentWeeklyPath.test.mjs b/tests/platform/studentWeeklyPath.test.mjs
+index 81a1c9e6eaf5f81c1d04c20f71238bb831f41fc9..565b99411ef499b2b50a2e893b68936856549593 100644
+--- a/tests/platform/studentWeeklyPath.test.mjs
++++ b/tests/platform/studentWeeklyPath.test.mjs
+@@ -440,6 +440,19 @@ test('a Path call that fails is Path work too: the server may have done it', asy
+   assert.equal(done(home.last()), 1, 'asked again: the answer was recorded although the call failed');
+ });
+ 
++// Polish walk, row 235: a student was told what "an administrator can use".
++test('when the server fails, the student is told what to do and the number to pass on', async () => {
++  const failing = async (details) => {
++    resetFirestoreClient();
++    Object.assign(firestoreClient.answers, { submitPathResponse: () => { throw Object.assign(new Error('internal'), { code: 'functions/internal', details }); } });
++    return submitStudentResponse({ sessionId: 'p1', questionInstanceId: 'q1', responsePayload: {} }).then(() => null, (error) => error);
++  };
++  const numbered = await failing({ diagnosticId: 'path-4821' });
++  assert.equal(numbered.message, 'My Math Path could not check this response. Try again in a moment. If it keeps happening, tell your teacher this number: path-4821.');
++  assert.equal(numbered.diagnosticId, 'path-4821');
++  assert.equal((await failing(undefined)).message, 'My Math Path could not check this response. Try again in a moment. If it keeps happening, tell your teacher.');
++});
++
+ test('reads of the Path that change nothing are not Path work', async () => {
+   const service = executableSource(readFileSync(new URL('../../src/services/pathSessionService.js', import.meta.url), 'utf8'));
+   assert.match(service, /const PATH_WORK = new Set\(\['startMyMathPathSession', 'issueNextQuestion', 'submitPathResponse'\]\);/);
+-- 
+2.43.0
+

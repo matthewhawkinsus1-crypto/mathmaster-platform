@@ -1,0 +1,64 @@
+From b0393c6747edbd7c486cfc266130436c4bf6e675 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 16:25:57 +0000
+Subject: [PATCH 38/49] Ledger: Case review does not call a lesson Missing
+ while its late answers wait
+
+Claude-Session: https://claude.ai/code/session_01L3q7PPa99SVXNGavpporeK
+---
+ .../functions/shared/caseReviewEvidence.mjs.json             | 5 +++++
+ .../src/components/teacher/caseReview/CaseGradesTab.jsx.json | 3 +++
+ .../src/platform/caseReview/completionAnalysis.js.json       | 5 +++++
+ .../src/platform/caseReview/studentCaseReview.js.json        | 5 ++++-
+ 4 files changed, 17 insertions(+), 1 deletion(-)
+ create mode 100644 docs/plans/switch-ledger/functions/shared/caseReviewEvidence.mjs.json
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/caseReview/CaseGradesTab.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/caseReview/completionAnalysis.js.json
+
+diff --git a/docs/plans/switch-ledger/functions/shared/caseReviewEvidence.mjs.json b/docs/plans/switch-ledger/functions/shared/caseReviewEvidence.mjs.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..c9e631a49554b0a7963ffd1fc14da844f499f2ef
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/caseReviewEvidence.mjs.json
+@@ -0,0 +1,5 @@
++[
++{"key":"25400d33685ca27b","at":"+186","box":"a","what":"Case review does not call a lesson Missing while its late answers wait; the owner's yes O50, 25 December 2026 (notes/case-review-waiting-words.md)"},
++{"key":"5286fac6ae697748","at":"+198,5","box":"a","what":"Case review does not call a lesson Missing while its late answers wait; the owner's yes O50, 25 December 2026 (notes/case-review-waiting-words.md)"},
++{"key":"e321e8404a0e826b","at":"+191","box":"a","what":"Case review does not call a lesson Missing while its late answers wait; the owner's yes O50, 25 December 2026 (notes/case-review-waiting-words.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/caseReview/CaseGradesTab.jsx.json b/docs/plans/switch-ledger/src/components/teacher/caseReview/CaseGradesTab.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..bc14b7116d3a17348a34478854aefb7aeaf25cda
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/caseReview/CaseGradesTab.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"50ea47a4764fa4d7","at":"+13","box":"a","what":"Case review does not call a lesson Missing while its late answers wait; the owner's yes O50, 25 December 2026 (notes/case-review-waiting-words.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/caseReview/completionAnalysis.js.json b/docs/plans/switch-ledger/src/platform/caseReview/completionAnalysis.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..842baee8002a54b045cf052d1ded341d229e9017
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/caseReview/completionAnalysis.js.json
+@@ -0,0 +1,5 @@
++[
++{"key":"05eb86a42f4ebd6a","at":"+248","box":"a","what":"Case review does not call a lesson Missing while its late answers wait; the owner's yes O50, 25 December 2026 (notes/case-review-waiting-words.md)"},
++{"key":"2cb63e07770e5a6e","at":"+228","box":"a","what":"Case review does not call a lesson Missing while its late answers wait; the owner's yes O50, 25 December 2026 (notes/case-review-waiting-words.md)"},
++{"key":"593197a017782e18","at":"+97,2","box":"a","what":"Case review does not call a lesson Missing while its late answers wait; the owner's yes O50, 25 December 2026 (notes/case-review-waiting-words.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/caseReview/studentCaseReview.js.json b/docs/plans/switch-ledger/src/platform/caseReview/studentCaseReview.js.json
+index d78945bc876cb13b2c613a2c5d8c3492a3c16c82..51dd8362a1c7c11cccfb57f2d397f05ba5fd1500 100644
+--- a/docs/plans/switch-ledger/src/platform/caseReview/studentCaseReview.js.json
++++ b/docs/plans/switch-ledger/src/platform/caseReview/studentCaseReview.js.json
+@@ -1,4 +1,7 @@
+ [
++{"key":"0f147800758c803d","at":"+33","box":"a","what":"Case review does not call a lesson Missing while its late answers wait; the owner's yes O50, 25 December 2026 (notes/case-review-waiting-words.md)"},
++{"key":"17f2aae8d96d7e71","at":"+261,2","box":"a","what":"Case review does not call a lesson Missing while its late answers wait; the owner's yes O50, 25 December 2026 (notes/case-review-waiting-words.md)"},
+ {"key":"53bd8327816cb735","at":"+488","box":"a","what":"The case timeline leaves a lesson out until it opens; the owner's ask, Q462 (notes/case-timeline-waits-for-the-day.md)"},
+-{"key":"65f804e9000f6498","at":"+69","box":"a","what":"The case review says the official gradebook; owner Q481 (notes/case-review-names-no-gradebook.md)"}
++{"key":"65f804e9000f6498","at":"+69","box":"a","what":"The case review says the official gradebook; owner Q481 (notes/case-review-names-no-gradebook.md)"},
++{"key":"df8b88f2dcb560c6","at":"+284","box":"a","what":"Case review does not call a lesson Missing while its late answers wait; the owner's yes O50, 25 December 2026 (notes/case-review-waiting-words.md)"}
+ ]
+-- 
+2.43.0
+

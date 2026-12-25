@@ -1,0 +1,146 @@
+From a06beeec10e8f1056ea657aa0d8dd5143e1fbd32 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 04:21:10 +0000
+Subject: [PATCH 42/49] Radical Workshop: two factors stay on one line on a
+ phone
+
+Polish walk row 246. Waits for the owner's yes.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNrjX5RPPPVm3uWqWv
+---
+ .../notes/student-screens-radical-factors.md  | 17 +++++++++++++
+ .../radicalWorkshop/RadicalWorkshop.jsx.json  |  7 ++++++
+ src/tools/radicalWorkshop/RadicalWorkshop.jsx | 25 ++++++++++++-------
+ tests/browser/radicalWorkshop.mjs             |  7 ++++++
+ 4 files changed, 47 insertions(+), 9 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/student-screens-radical-factors.md
+ create mode 100644 docs/plans/switch-ledger/src/tools/radicalWorkshop/RadicalWorkshop.jsx.json
+
+diff --git a/docs/plans/switch-ledger/notes/student-screens-radical-factors.md b/docs/plans/switch-ledger/notes/student-screens-radical-factors.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..a57fd5c213de32f023a56277010ea1ec435b8ce8
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/student-screens-radical-factors.md
+@@ -0,0 +1,17 @@
++# Radical Workshop: two factors stay on one line on a phone (lane: polish student screens, walk row 246)
++
++Box **a**, a visible change with no switch. **Waits for the owner's yes.**
++
++**Where:** Radical Workshop on a phone, "Factor the radicand" and "Take the root".
++
++| Today | Proposed |
++| --- | --- |
++| The first box and the dot end one line; the second box, or the root sign with its box, starts the next | Both boxes, with the dot or the root sign between them, on one line under "72x⁵y² =" |
++
++No words change.
++
++**What does not change:** a laptop, the size a finger needs (44 px), what the boxes are called, and the grading.
++
++**Not reproduced on this main:** the other half of the row, the task written as code. A phone draws it as mathematics.
++
++Held by `tests/browser/radicalWorkshop.mjs` (`phone`).
+diff --git a/docs/plans/switch-ledger/src/tools/radicalWorkshop/RadicalWorkshop.jsx.json b/docs/plans/switch-ledger/src/tools/radicalWorkshop/RadicalWorkshop.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..59c4cde9978ed1b9f0206969315b2b926d6a686a
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/tools/radicalWorkshop/RadicalWorkshop.jsx.json
+@@ -0,0 +1,7 @@
++[
++{"key":"402886d3acb31a82","at":"+130","box":"a","what":"NEEDS THE OWNER'S YES: two factors stay on one line on a phone (notes/student-screens-radical-factors.md)"},
++{"key":"5b9a9bc0a87b0574","at":"+275,5","box":"a","what":"NEEDS THE OWNER'S YES: two factors stay on one line on a phone (notes/student-screens-radical-factors.md)"},
++{"key":"8b0f5902418ecf24","at":"+287,6","box":"a","what":"NEEDS THE OWNER'S YES: two factors stay on one line on a phone (notes/student-screens-radical-factors.md)"},
++{"key":"a4404831304ef080","at":"+122","box":"a","what":"NEEDS THE OWNER'S YES: two factors stay on one line on a phone (notes/student-screens-radical-factors.md)"},
++{"key":"e9dafa7ba082e60c","at":"+69,3","box":"a","what":"NEEDS THE OWNER'S YES: two factors stay on one line on a phone (notes/student-screens-radical-factors.md)"}
++]
+diff --git a/src/tools/radicalWorkshop/RadicalWorkshop.jsx b/src/tools/radicalWorkshop/RadicalWorkshop.jsx
+index e0faf99077c83b93139e1b0e418c2621df1fc6d2..6916f9924acb70d2996c652db8b3a8159b842b2a 100644
+--- a/src/tools/radicalWorkshop/RadicalWorkshop.jsx
++++ b/src/tools/radicalWorkshop/RadicalWorkshop.jsx
+@@ -66,6 +66,9 @@ const slotStyle = {
+ };
+ const smallSlotStyle = { ...slotStyle, width: '3.2em', padding: '8px 4px', textAlign: 'center' };
+ const rowStyle = { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, rowGap: 10 };
++// Two factors are one thing to read: they stay on one line, and go to the next
++// line together where the row is narrow (a phone), their boxes giving way a little.
++const productStyle = { display: 'flex', alignItems: 'center', gap: 8, minWidth: 0, maxWidth: '100%' };
+ const symbolStyle = { fontSize: 'calc(24 * var(--mm-px))', fontWeight: 700, lineHeight: 1 };
+ const noteStyle = { margin: '8px 0 0', color: 'var(--mm-text-muted)', fontSize: 'calc(14 * var(--mm-px))', lineHeight: 1.45 };
+ const primaryStyle = (enabled) => ({
+@@ -116,7 +119,7 @@ function RootSign({ index, children, indexSlot = null }) {
+     <span aria-hidden="true" style={{ fontSize: 'calc(14 * var(--mm-px))', fontWeight: 800, alignSelf: 'flex-start', marginRight: -6 }}>{index}</span>
+   ));
+   return (
+-    <span style={{ display: 'inline-flex', alignItems: 'stretch' }}>
++    <span style={{ display: 'inline-flex', alignItems: 'stretch', minWidth: 0 }}>
+       {shownIndex ? <span style={{ display: 'inline-flex', alignItems: 'flex-start', marginRight: 2 }}>{shownIndex}</span> : null}
+       {/* The hook takes the radicand's height: positioned in a box the row stretches, so its own viewBox never sizes the row. */}
+       <span aria-hidden="true" style={{ position: 'relative', width: 18, flex: '0 0 18px' }}>
+@@ -124,7 +127,7 @@ function RootSign({ index, children, indexSlot = null }) {
+           <path d="M1 62 L6 56 L12 98 L20 0" fill="none" stroke="currentColor" strokeWidth="2.2" vectorEffect="non-scaling-stroke" strokeLinejoin="round" />
+         </svg>
+       </span>
+-      <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, borderTop: '2.2px solid var(--mm-text)', padding: '6px 4px 2px' }}>{children}</span>
++      <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, minWidth: 0, borderTop: '2.2px solid var(--mm-text)', padding: '6px 4px 2px' }}>{children}</span>
+     </span>
+   );
+ }
+@@ -269,9 +272,11 @@ function Simplify({ questionData, model, onAction }) {
+         <Panel title={`Step 1 · Factor the radicand`}>
+           <div style={rowStyle} role="group" aria-label={`Factor ${spokenMathValue(radicandLatex)}`}>
+             <MathText>{`$${radicandLatex} =$`}</MathText>
+-            <Slot label={labels.perfect} value={perfect} onChange={edit(setPerfect)} />
+-            <span aria-hidden="true" style={symbolStyle}>·</span>
+-            <Slot label={labels.leftover} value={leftover} onChange={edit(setLeftover)} />
++            <span style={productStyle}>
++              <Slot label={labels.perfect} value={perfect} onChange={edit(setPerfect)} />
++              <span aria-hidden="true" style={symbolStyle}>·</span>
++              <Slot label={labels.leftover} value={leftover} onChange={edit(setLeftover)} />
++            </span>
+           </div>
+           <p style={noteStyle}>{`First box: the largest perfect ${word} that divides the radicand. Second box: the rest.`}</p>
+         </Panel>
+@@ -279,10 +284,12 @@ function Simplify({ questionData, model, onAction }) {
+       <Panel title={model.factorStep ? 'Step 2 · Take the root' : 'Simplify'}>
+         <div style={rowStyle} role="group" aria-label={`The simplified ${word} root`}>
+           <MathText>{`$${model.givenLatex} =$`}</MathText>
+-          <Slot label={labels.outside} value={outside} onChange={edit(setOutside)} />
+-          <RootSign index={model.index}>
+-            <Slot label={labels.inside} value={inside} onChange={edit(setInside)} />
+-          </RootSign>
++          <span style={productStyle}>
++            <Slot label={labels.outside} value={outside} onChange={edit(setOutside)} />
++            <RootSign index={model.index}>
++              <Slot label={labels.inside} value={inside} onChange={edit(setInside)} />
++            </RootSign>
++          </span>
+         </div>
+         <p style={noteStyle}>{`Type 1 inside if nothing is left under the root.${hasVariable ? ' Write an exponent with ^ (x^3) and absolute value with bars (|y|).' : ''}`}</p>
+         {preview ? <p aria-live="off" style={{ ...noteStyle, color: 'var(--mm-text)' }}>Your answer reads: <MathText>{`$${preview}$`}</MathText></p> : null}
+diff --git a/tests/browser/radicalWorkshop.mjs b/tests/browser/radicalWorkshop.mjs
+index 076a75f4b93d2c15c8f304119cbd9b5ffee8e4de..4d58bd0170aaa3cc96491c5713ead956165e5e4b 100644
+--- a/tests/browser/radicalWorkshop.mjs
++++ b/tests/browser/radicalWorkshop.mjs
+@@ -25,6 +25,7 @@
+ //   blocker    a slot the workshop cannot read keeps Submit off, says why, and spends no try
+ //   keyboard   slots are named and Tab walks them in reading order; Enter moves on, then submits
+ //   phone      at 390×844 every item fits with no sideways scroll, every slot is a 44-px target,
++//              two factors stay on one line,
+ //              and a cube root is solved there
+ //   resume     typed slots and the chosen layout survive a reload
+ //   dol        on the exit ticket no verdict and no fix list is shown, and the try is spent
+@@ -263,6 +264,12 @@ const journeys = {
+         .filter((input) => { const box = input.getBoundingClientRect(); return box.right > window.innerWidth + 1 || box.left < -1; })
+         .map((input) => input.getAttribute('aria-label')));
+       check(outside.length === 0, `${id}: every slot is on screen (${outside.join(', ') || 'all'})`);
++      // Polish walk, row 246: two factors are one thing to read, so the second box is beside the first, never under it.
++      const brokenPairs = await s.page.evaluate(() => [['Largest perfect', 'What is left over'], ['Outside the root', 'Inside the root']].filter(([first, second]) => {
++        const boxes = [first, second].map((name) => document.querySelector(`input[aria-label^="${name}"]`)?.getBoundingClientRect());
++        return boxes.every(Boolean) && Math.abs((boxes[0].top + boxes[0].bottom) - (boxes[1].top + boxes[1].bottom)) > 24;
++      }).map((pair) => pair.join(' · ')));
++      check(brokenPairs.length === 0, `${id}: factors that are multiplied stay on one line${brokenPairs.length ? ` (${brokenPairs.join(', ')})` : ''}`);
+       await shot(s.page, `phone-${id}`);
+     }
+     await s.go('rw-cw-3');
+-- 
+2.43.0
+

@@ -1,0 +1,212 @@
+From f165d424bbe73c81478c5e0088ec737efb35e9f7 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 06:08:11 +0000
+Subject: [PATCH 21/49] The Repair Center's import refuses a reply that would
+ move a question
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
+---
+ .../notes/repair-import-keeps-section.md      | 15 ++++
+ .../questionReplacementPlacement.js           | 12 ++-
+ .../preflight/questionRepairImport.js         | 24 ++++++
+ .../repairImportKeepsSection.test.mjs         | 85 +++++++++++++++++++
+ 4 files changed, 132 insertions(+), 4 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/repair-import-keeps-section.md
+ create mode 100644 tests/platform/repairImportKeepsSection.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/repair-import-keeps-section.md b/docs/plans/switch-ledger/notes/repair-import-keeps-section.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..2f38c8788da827231c3830fd68061d731c44a069
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/repair-import-keeps-section.md
+@@ -0,0 +1,15 @@
++# The Repair Center's import refuses a reply that would move a question (lane: polish fixes, assignments and Library)
++
++Box **a**, a visible change with no switch. **Waits for the owner's yes.** Goes on top of [pasted-question-keeps-its-section.md](pasted-question-keeps-its-section.md), and uses its words.
++
++**What was wrong:** an AI's reply brought into the Repair Center could mark a Quiz question "practice". It was taken: the question stayed in the Quiz and followed Practice's rules, so a student is offered a hint, may get up to three tries, and sees the answer at once.
++
++**What changes:** such a reply, or one that names another section of the lesson, is refused, with the question's number: "Question 2: This replacement would take the question out of its section, Quiz. Nothing was changed. Ask the AI to keep the question in the same section, then paste its answer again." One such question refuses the whole reply, as any unsafe one does. The same check serves the three screens that bring in such a reply: the question editor's Repair Center, the teacher's review of a lesson, and the repair of an upload that is not finished.
++
++A reply cannot mark a question as an exit ticket either, which would have had it timed as one; the mark stays as the question had it.
++
++A question that was already marked this way can be put right: a reply, or an earlier version from its history, that names its own section's role is taken.
++
++**What does not:** a reply that keeps the section or leaves it out is staged exactly as before.
++
++Held by `tests/platform/repairImportKeepsSection.test.mjs`.
+diff --git a/src/platform/assignments/questionReplacementPlacement.js b/src/platform/assignments/questionReplacementPlacement.js
+index d663fdf59b23925dcc83cb82ba7726d1bb265482..5edbd8ac0f9509bb575758a8e5e488495dfff9f7 100644
+--- a/src/platform/assignments/questionReplacementPlacement.js
++++ b/src/platform/assignments/questionReplacementPlacement.js
+@@ -31,13 +31,17 @@ const leavesItsSection = (existing, replacement, questions, sectionRole) => {
+ };
+ 
+ /**
+- * The replacement, in the place of the question it replaces. Throws, in a teacher's words, when it names another.
++ * Throws, in a teacher's words, when the replacement names another role, or another section of this lesson.
+  * `sectionRole`: the role of the section the question is stored in.
+  */
++export const refuseQuestionMove = (existing = {}, replacement = {}, questions = [], sectionRole = '') => {
++  if (!leavesItsSection(existing, replacement, questions, sectionRole)) return;
++  throw new Error(`This replacement would take the question out of its section, ${clean(existing.sectionTitle) || 'where it is now'}. Nothing was changed. Ask the AI to keep the question in the same section, then paste its answer again.`);
++};
++
++/** The replacement, in the place of the question it replaces; refused when it names another. */
+ export const keepQuestionPlacement = (existing = {}, replacement = {}, questions = [], sectionRole = '') => {
+-  if (leavesItsSection(existing, replacement, questions, sectionRole)) {
+-    throw new Error(`This replacement would take the question out of its section, ${clean(existing.sectionTitle) || 'where it is now'}. Nothing was changed. Ask the AI to keep the question in the same section, then paste its answer again.`);
+-  }
++  refuseQuestionMove(existing, replacement, questions, sectionRole);
+   const placed = { ...replacement };
+   for (const field of PLACEMENT_FIELDS) {
+     if (Object.hasOwn(existing, field)) placed[field] = existing[field];
+diff --git a/src/platform/preflight/questionRepairImport.js b/src/platform/preflight/questionRepairImport.js
+index b25c3b0749ad2948c07df10accdbf5eeb6f15778..9d99b56108bbca16fef37a93bbad00d3cc93f1d9 100644
+--- a/src/platform/preflight/questionRepairImport.js
++++ b/src/platform/preflight/questionRepairImport.js
+@@ -3,6 +3,7 @@ import { preservePlatformOwnedFields } from '../contract/platformOwnedFields.js'
+ import { applyQuestionBatchRepairReplacements } from '../contract/questionBatchRepairPacket.js';
+ import { buildAssignmentV5PreflightModel } from './assignmentV5PreflightModel.js';
+ import { ensurePreflightAnswerForms } from '../grading/gradingContract.js';
++import { refuseQuestionMove } from '../assignments/questionReplacementPlacement.js';
+ import { teacherFlagNeedsReview } from './assignmentAuthoringState.js';
+ import {
+   markTeacherFlagPotentiallyAddressed,
+@@ -81,6 +82,24 @@ const requireReplacementIdentity = (replacementQuestion, questionId) => {
+   }
+ };
+ 
++// A repair changes what a question asks, never where it counts. A reply that
++// marked a Quiz question "practice" was taken: the question stayed in the Quiz
++// and followed Practice's rules. The question is named by its number, because
++// one reply can carry many.
++const placeOf = ({ section, sectionId, question }) => ({
++  activityRole: question?.activityRole || section?.role,
++  sectionId,
++  sectionTitle: section?.title,
++});
++const requireSameSection = (assignmentV5, row, replacementQuestion) => {
++  const rows = questionRows(assignmentV5);
++  try {
++    refuseQuestionMove(placeOf(row), replacementQuestion, rows.map(placeOf), row.section?.role);
++  } catch (error) {
++    throw new Error(`Question ${rows.findIndex((entry) => entry.questionId === row.questionId) + 1}: ${error.message}`);
++  }
++};
++
+ const diagnosticKey = (diagnostic) => [
+   text(diagnostic?.severity),
+   text(diagnostic?.source),
+@@ -269,12 +288,17 @@ const stageSingle = ({
+   const base = requireRevisionMatch({ baseRevision, currentRevision });
+   const row = rowForQuestionId(assignmentV5, questionId);
+   requireReplacementIdentity(replacementQuestion, row.questionId);
++  requireSameSection(assignmentV5, row, replacementQuestion);
+ 
+   // MathMaster-owned fields are never authored by a repair reply, and the
+   // repair prompts explicitly forbid returning them. Restoring them from the
+   // live question before the diff means an omitted `teacherExcluded` reads as
+   // what it is — untouched — instead of as a teacher decision being reversed.
+   const replacementSnapshot = preservePlatformOwnedFields(row.question, cloneJson(replacementQuestion));
++  // Nor does a reply mark a question as an exit ticket: the timer times every
++  // question so marked, in any section.
++  if (Object.hasOwn(row.question, 'isDOL')) replacementSnapshot.isDOL = row.question.isDOL;
++  else delete replacementSnapshot.isDOL;
+   const candidateAssignmentV5 = applyQuestionBatchRepairReplacements(assignmentV5, {
+     replacements: [{ questionId: row.questionId, question: replacementSnapshot }],
+   });
+diff --git a/tests/platform/repairImportKeepsSection.test.mjs b/tests/platform/repairImportKeepsSection.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..c428e9771a06a7088913ffea6e2712fec8897a28
+--- /dev/null
++++ b/tests/platform/repairImportKeepsSection.test.mjs
+@@ -0,0 +1,85 @@
++/*
++ * THE REPAIR CENTER'S IMPORT REFUSES A REPLY THAT WOULD MOVE A QUESTION.
++ *
++ * A reply that marked a Quiz question "practice" was taken: the question stayed
++ * in the Quiz and followed Practice's rules (a hint, up to three tries, the
++ * answer shown at once). The question editor's own paste refuses the same reply
++ * in the same words (questionReplacementPlacement.test.mjs).
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++
++import { prepareQuestionRevisionRestore } from '../../src/platform/preflight/assignmentRepairHistory.js';
++import { stageBatchQuestionRepairImport, stageSingleQuestionRepairImport } from '../../src/platform/preflight/questionRepairImport.js';
++
++const REFUSED = 'Question 2: This replacement would take the question out of its section, Quiz. Nothing was changed. Ask the AI to keep the question in the same section, then paste its answer again.';
++const solve = (questionId, prompt, extra = {}) => ({ questionId, type: 'multiAnswer', prompt, answerFields: [{ id: 'x', label: 'x', answer: '3', inputProfile: 'number' }], solution: 'Divide both sides.', primaryTEKS: 'A.5A', dok: 1, ...extra });
++const LESSON = {
++  schemaVersion: 5, assignment: { title: 'Lines', courseId: 'algebra1' },
++  sections: [
++    { id: 'practice-a', role: 'practice', title: 'Practice', questions: [solve('p1', 'Solve 2x = 6.')] },
++    { id: 'quiz-a', role: 'quiz', title: 'Quiz', questions: [solve('q1', 'Solve 3x = 9.'), solve('q2', 'Solve 4x = 12.', { activityRole: 'quiz', sectionId: 'quiz-a', sectionTitle: 'Quiz' })] },
++  ],
++};
++const single = (questionId, extra) => stageSingleQuestionRepairImport({ assignmentV5: LESSON, questionId, replacementQuestion: solve(questionId, 'Solve 5x = 15.', extra), baseRevision: 1, currentRevision: 1 });
++const batch = (entries) => stageBatchQuestionRepairImport({
++  assignmentV5: LESSON, baseRevision: 1, currentRevision: 1,
++  parsedResponse: { replacements: entries.map(([questionId, extra]) => ({ questionId, question: solve(questionId, 'Solve 5x = 15.', extra) })) },
++});
++
++test('a reply that names another role, or another section of the lesson, is refused, and the question is named', () => {
++  for (const moved of [{ activityRole: 'practice' }, { sectionId: 'practice-a' }]) {
++    assert.throws(() => single('q1', moved), { message: REFUSED }, JSON.stringify(moved));
++  }
++  assert.throws(() => single('q2', { activityRole: 'practice' }), { message: REFUSED.replace('Question 2', 'Question 3') });
++});
++
++test('one such reply refuses the whole batch, as any unsafe one does', () => {
++  assert.throws(() => batch([['p1', {}], ['q1', { activityRole: 'practice' }]]), { message: REFUSED });
++});
++
++test('a reply that keeps the section, leaves it out, or makes up a section id is staged as before', () => {
++  for (const extra of [{}, { activityRole: 'Quiz' }, { activityRole: 'quiz', sectionId: 'quiz-a' }, { sectionId: 'section-from-the-ai' }]) {
++    const staged = single('q1', extra);
++    assert.equal(staged.canCommit, true, JSON.stringify(extra));
++    assert.deepEqual(staged.replacementQuestion, solve('q1', 'Solve 5x = 15.', extra), 'nothing is added to the reply or taken from it');
++  }
++  assert.equal(batch([['p1', {}], ['q1', {}], ['q2', {}]]).canCommit, true);
++});
++
++test('a reply cannot mark a question as an exit ticket, nor take the mark away', () => {
++  assert.equal('isDOL' in single('q1', { isDOL: true }).replacementQuestion, false);
++  assert.equal(batch([['p1', { isDOL: true }]]).candidateAssignmentV5.sections[0].questions[0].isDOL, undefined);
++  const marked = structuredClone(LESSON);
++  marked.sections[1].questions[0].isDOL = true;
++  const staged = stageSingleQuestionRepairImport({ assignmentV5: marked, questionId: 'q1', replacementQuestion: solve('q1', 'Solve 5x = 15.'), baseRevision: 1, currentRevision: 1 });
++  assert.equal(staged.replacementQuestion.isDOL, true);
++});
++
++// A Quiz question that an earlier reply marked "practice", as main took it.
++const damaged = () => {
++  const lesson = structuredClone(LESSON);
++  lesson.sections[1].questions[0].activityRole = 'practice';
++  return lesson;
++};
++const onDamaged = (extra) => stageSingleQuestionRepairImport({ assignmentV5: damaged(), questionId: 'q1', replacementQuestion: solve('q1', 'Solve 5x = 15.', extra), baseRevision: 1, currentRevision: 1 });
++
++test('a question already marked with another section\'s role is put right by a reply that names its own', () => {
++  const staged = onDamaged({ activityRole: 'Quiz' });
++  assert.equal(staged.canCommit, true);
++  assert.equal(staged.candidateAssignmentV5.sections[1].questions[0].activityRole, 'Quiz');
++  assert.equal(onDamaged({}).canCommit, true, 'one that names no role is still taken');
++  assert.equal(onDamaged({ activityRole: 'practice' }).canCommit, true, 'one that repeats the mark it has moves nothing');
++  assert.throws(() => onDamaged({ activityRole: 'warmup' }), { message: REFUSED });
++  assert.throws(() => onDamaged({ activityRole: 'quiz', sectionId: 'practice-a' }), { message: REFUSED }, 'its own role, but another section');
++});
++
++test('a version from its history, from before the damage, can be restored', () => {
++  const { restoredQuestion, questionId } = prepareQuestionRevisionRestore({
++    assignmentV5: damaged(), questionId: 'q1', currentRevision: 2,
++    historyEntry: { fromRevision: 1, toRevision: 2, questions: [{ questionId: 'q1', beforeQuestion: solve('q1', 'Solve 3x = 9.', { activityRole: 'quiz' }), afterQuestion: damaged().sections[1].questions[0] }] },
++  });
++  const staged = stageSingleQuestionRepairImport({ assignmentV5: damaged(), questionId, replacementQuestion: restoredQuestion, baseRevision: 2, currentRevision: 2 });
++  assert.equal(staged.canCommit, true);
++  assert.equal(staged.candidateAssignmentV5.sections[1].questions[0].activityRole, 'quiz');
++});
+-- 
+2.43.0
+

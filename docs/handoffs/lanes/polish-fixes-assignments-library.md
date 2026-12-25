@@ -2,6 +2,15 @@
 
 Newest first.
 
+## 2026-12-25, 18:32 UTC: SET B is joined; its runs are going
+
+The evidence lane mended 18a for this base (`ff2571ef8708`): against the audited cut one import line now keeps both names; nothing else in code changed. It is with audit three.
+
+**`slice-patches/set-b/`, 49 commits, one file each,** on `3ddc815015ae`; end tree `499860969644e9ee0d5f70812866ccd335f521ac`, built again from the files. What each commit is, and what the release needs, is in the folder's README. **Ledger 0 in one step; lint exit 0; no test file is taken out and none has fewer tests; no rule and no index.**
+
+- **Running on the end tree:** 580 test files (every one a part changes, every one that names a changed file, every one that reads the whole source or asks something of every tool); first load; then eleven browser jobs.
+- **An early run on a part-joined tree had 5 reds, all in `anthropicProvider.test.mjs`. Not the set's:** the base adds a library to `functions/package.json` that was not installed in this container, and the base alone fails the same way. With the base's own list installed, 13 of 13 pass on the end tree. **Any lane that cuts on #1013 needs that install.**
+
 ## 2026-12-25, 18:27 UTC: SET B, screens and words: this lane is its finisher
 
 **The integrator, 18:35 UTC, and the lead, in short:** every new cut goes on the head of #1013, `3ddc815015ae` (tree `5093e2820604`), until it has merged. The twenty ready rows land as five joined sets. **This lane finishes set B: rows 19 (the fourteen), 20, 18 with its part c, 7 with a workflow line for its browser check, and 8, in that order; audit one reads the whole.** A finisher changes no code line of another lane's patch: ledger records are joined, a code clash goes to the lane that owns the patch. **The owner said yes to merging set B** (Q541, decisions page, about 18:40 UTC) once its audit and checks are green.

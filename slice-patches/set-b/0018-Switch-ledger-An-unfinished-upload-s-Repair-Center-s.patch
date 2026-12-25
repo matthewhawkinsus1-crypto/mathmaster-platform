@@ -1,0 +1,35 @@
+From b23fedd87ff8eea37af4a598f09e598cc1fc2ffb Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 07:51:22 +0000
+Subject: [PATCH 18/49] Switch ledger: An unfinished upload's Repair Center
+ shows no codes
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
+---
+ .../teacher/IncompleteAssignmentRepairCenter.jsx.json        | 5 +++++
+ 1 file changed, 5 insertions(+)
+
+diff --git a/docs/plans/switch-ledger/src/components/teacher/IncompleteAssignmentRepairCenter.jsx.json b/docs/plans/switch-ledger/src/components/teacher/IncompleteAssignmentRepairCenter.jsx.json
+index 0d90ac3fad95c1efa17cfb086375cbda4d1a85e1..61c9f79d1125e95ffc8083679a97597ab1043780 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/IncompleteAssignmentRepairCenter.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/IncompleteAssignmentRepairCenter.jsx.json
+@@ -1,11 +1,16 @@
+ [
+ {"key":"040209453ebe67cd","at":"+678","box":"a","what":"The Repair Centers name a question by its number and say what a reply changes in a teacher's words, for the owner's yes (notes/repair-says-what-changed.md)"},
++{"key":"1536e29e6a3e7d26","at":"+471","box":"a","what":"Plain words in place of codes on the repair page, for the owner's yes (notes/repair-center-plain-words.md)"},
+ {"key":"2fb7e09a3fcb75d3","at":"+9,3","box":"a","what":"The Repair Centers name a question by its number and say what a reply changes in a teacher's words, for the owner's yes (notes/repair-says-what-changed.md)"},
++{"key":"39a8b66bc0ccad2c","at":"+499","box":"a","what":"Plain words in place of codes on the repair page, for the owner's yes (notes/repair-center-plain-words.md)"},
+ {"key":"47a2ec487994fdae","at":"+368","box":"a","what":"The browser's own error is replaced by a plain sentence, for the owner's yes (notes/clipboard-refused-in-words.md)"},
+ {"key":"588c46adde411607","at":"+98","box":"d","what":"DATA-MODEL-IS-NAMED (owner decision Q238): Pre-Flight stops a new assignment, or a question being added or changed, when a data question is marked by a model family its author did not name; anything else already saved gets a warning. Always on, for authors only; marking is unchanged and nothing stored is marked again. Tests: tests/platform/dataModelIsNamed.test.mjs."},
++{"key":"5ce6a7ae2431b131","at":"+68,3","box":"a","what":"Plain words in place of codes on the repair page, for the owner's yes (notes/repair-center-plain-words.md)"},
+ {"key":"5d9db780aa10fa5d","at":"+701","box":"a","what":"The Repair Centers name a question by its number and say what a reply changes in a teacher's words, for the owner's yes (notes/repair-says-what-changed.md)"},
+ {"key":"68b1585404e4ff25","at":"+242","box":"a","what":"The browser's own error is replaced by a plain sentence, for the owner's yes (notes/clipboard-refused-in-words.md)"},
++{"key":"729f53674ce4cf1e","at":"+518","box":"a","what":"Plain words in place of codes on the repair page, for the owner's yes (notes/repair-center-plain-words.md)"},
+ {"key":"c6d6e7ed9b47087c","at":"+454,3","box":"a","what":"The Repair Centers name a question by its number and say what a reply changes in a teacher's words, for the owner's yes (notes/repair-says-what-changed.md)"},
++{"key":"cfba9c9fdd4048f0","at":"+475","box":"a","what":"Plain words in place of codes on the repair page, for the owner's yes (notes/repair-center-plain-words.md)"},
+ {"key":"e836acb41f85b184","at":"+66","box":"a","what":"The Repair Centers name a question by its number and say what a reply changes in a teacher's words, for the owner's yes (notes/repair-says-what-changed.md)"},
+ {"key":"ea0cde69ac7d75d3","at":"+221","box":"a","what":"The browser's own error is replaced by a plain sentence, for the owner's yes (notes/clipboard-refused-in-words.md)"},
+ {"key":"ef03d1c78b3170b2","at":"+3","box":"a","what":"The browser's own error is replaced by a plain sentence, for the owner's yes (notes/clipboard-refused-in-words.md)"}
+-- 
+2.43.0
+

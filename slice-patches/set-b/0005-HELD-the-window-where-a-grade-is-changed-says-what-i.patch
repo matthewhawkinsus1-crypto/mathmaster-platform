@@ -1,0 +1,93 @@
+From d991667c5d21d852a7105024138a08a544a2b64d Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 11:36:12 +0000
+Subject: [PATCH 05/49] HELD: the window where a grade is changed says what it
+ compares
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
+---
+ .../notes/inspector-says-what-it-compares.md  | 11 ++++++
+ .../teacher/StudentResponseInspector.jsx      |  2 +-
+ .../inspectorSaysWhatItCompares.test.mjs      | 39 +++++++++++++++++++
+ 3 files changed, 51 insertions(+), 1 deletion(-)
+ create mode 100644 docs/plans/switch-ledger/notes/inspector-says-what-it-compares.md
+ create mode 100644 tests/platform/inspectorSaysWhatItCompares.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/inspector-says-what-it-compares.md b/docs/plans/switch-ledger/notes/inspector-says-what-it-compares.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..ad471690fcb3682e09bd27a067e2ed402af9e142
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/inspector-says-what-it-compares.md
+@@ -0,0 +1,11 @@
++# The window where a grade is changed says what it compares (lane: polish fixes, assignments and Library)
++
++Box **a**: no switch. **HELD: it waits for the owner's yes.** Row 16 of the coordinator's first hour. Gradebook, a student, Inspect Response / Override Grade.
++
++**Was:** "Saved Workspace is the latest server-backed graded-session workspace. Submitted Snapshot is immutable when available. Legacy values are historical grader-recorded fields and are not claimed as exact snapshots."
++
++**Now:** "Saved Workspace is the work MathMaster last saved for this student on this question. It can be newer or older than what was marked. Submitted Snapshot is the answer as it was turned in, and it does not change. An older answer may have no such copy. If anything was recorded when it was marked, you see that; it may not be exactly what the student wrote."
++
++**What does not change:** the table, its column names, any grade, and every button. No grading code is touched.
++
++Held by `tests/platform/inspectorSaysWhatItCompares.test.mjs`.
+diff --git a/src/components/teacher/StudentResponseInspector.jsx b/src/components/teacher/StudentResponseInspector.jsx
+index a6a0b67db0c01d43f8342b33bbabaeb517251a7e..15d6f2e4a3bd98138b15d7943e3a4c709fd5aa7a 100644
+--- a/src/components/teacher/StudentResponseInspector.jsx
++++ b/src/components/teacher/StudentResponseInspector.jsx
+@@ -44,7 +44,7 @@ export default function StudentResponseInspector({ studentId, assignmentId, ques
+       {error && <p role="alert" style={{ color: 'var(--mm-error-text)', fontWeight: 700 }}>{error}</p>}
+       {busy && !model ? <p role="status">Loading response evidence…</p> : model && <>
+         <section aria-labelledby="inspector-summary"><h3 id="inspector-summary">Response Summary</h3><p><strong>{inspectedStudentName}</strong>{inspectedStudentName === STUDENT_NAME_UNAVAILABLE && inspectedStudentId ? <span style={{ color: 'var(--mm-text-muted)' }}> · {studentIdLabel(inspectedStudentId)}</span> : null} · {model.assignment.title} ({show(model.assignment.id)})</p><p>{model.section.title} · {model.section.role} · Question {show(model.question.id)} · Attempt {show(model.attemptNumber)}</p><p><MathText>{model.question.prompt}</MathText></p><p><strong>Automatic result:</strong> {model.automaticResult?.isCorrect ? 'Correct' : 'Incorrect'} / {model.automaticScore}%{model.override ? <> · <strong>Teacher-assigned result:</strong> {statusLabel(model.effectiveStatus.status)} / {model.assignedScore}% · Override active</> : null}</p></section>
+-        <section aria-labelledby="inspector-fields"><h3 id="inspector-fields">Field Comparison</h3><p style={{ color: 'var(--mm-text-muted)' }}>Saved Workspace is the latest server-backed graded-session workspace. Submitted Snapshot is immutable when available. Legacy values are historical grader-recorded fields and are not claimed as exact snapshots.</p>
++        <section aria-labelledby="inspector-fields"><h3 id="inspector-fields">Field Comparison</h3><p style={{ color: 'var(--mm-text-muted)' }}>Saved Workspace is the work MathMaster last saved for this student on this question. It can be newer or older than what was marked. Submitted Snapshot is the answer as it was turned in, and it does not change. An older answer may have no such copy. If anything was recorded when it was marked, you see that; it may not be exactly what the student wrote.</p>
+           <ResponseInspectorFieldView model={model} />
+           <p><strong>Workspace timing:</strong> {model.states.workspace?.available ? `${model.states.workspace.relationToSubmission} relative to submission · variant ${model.states.workspace.variantIndex} · saved ${when(model.timestamps.workspaceSavedAt)}` : model.states.workspace?.reason || 'Unavailable'}</p>
+         </section>
+diff --git a/tests/platform/inspectorSaysWhatItCompares.test.mjs b/tests/platform/inspectorSaysWhatItCompares.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..e793cb4e2282c763eff73748af56f4181684a47d
+--- /dev/null
++++ b/tests/platform/inspectorSaysWhatItCompares.test.mjs
+@@ -0,0 +1,39 @@
++/*
++ * THE WINDOW WHERE A GRADE IS CHANGED SAYS, IN A TEACHER'S WORDS, WHAT ITS
++ * COLUMNS HOLD: "Saved Workspace", "Submitted Snapshot", and what stands in
++ * for a snapshot on an answer from before they were kept.
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { legacyRecordedResponse, resolveGradedWorkspace } from '../../functions/shared/responseInspector.mjs';
++
++const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
++const section = /<section aria-labelledby="inspector-fields">([\s\S]*?)<ResponseInspectorFieldView/.exec(read('src/components/teacher/StudentResponseInspector.jsx'))[1];
++
++test('the lines over the comparison hold no word only a programmer knows', () => {
++  assert.doesNotMatch(section, /server-backed|graded-session|immutable|legacy|grader-recorded|fields and/i);
++});
++
++test('they name the two columns as the table does, and say what may differ', () => {
++  const table = read('src/components/teacher/ResponseInspectorFieldView.jsx');
++  for (const column of ['Saved Workspace', 'Submitted Snapshot']) {
++    assert.ok(section.includes(`${column} is `), column);
++    assert.ok(table.includes(column), `${column} is a column of the table`);
++  }
++});
++
++test('saved work can be newer or older than what was marked, as they say', () => {
++  assert.match(section, /It can be newer or older than what was marked\./);
++  const key = ['a', 'b', 'c', 'd', 'student', 'f', 'g', 'h', 'i', 'question'].join(':');
++  const relation = (savedAt) => resolveGradedWorkspace({
++    document: { entries: [{ key, questionIndex: 0, variantIndex: 0, savedAt, valueJson: '"5"' }] }, questionIndex: 0, submittedAt: 1000,
++  }).relationToSubmission;
++  assert.deepEqual([relation(2000), relation(500)], ['newer', 'older']);
++});
++
++test('an older answer is promised only what may be there: some have nothing recorded', () => {
++  assert.match(section, /An older answer may have no such copy\. If anything was recorded when it was marked, you see that; it may not be exactly what the student wrote\./);
++  assert.equal(legacyRecordedResponse({ partGrades: [{ id: 'x', isCorrect: false }] }), null, 'nothing recorded, nothing shown');
++  assert.equal(legacyRecordedResponse({ partGrades: [{ id: 'x', response: '5' }] }).fields[0].value, '5');
++});
+-- 
+2.43.0
+

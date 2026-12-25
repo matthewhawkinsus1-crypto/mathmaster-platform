@@ -1,0 +1,209 @@
+From bbb1d62aa083db2550dd959ab9a7d1c68ed0dc55 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 06:41:22 +0000
+Subject: [PATCH 46/49] Tab while a question loads: the student stays where
+ they are
+
+F57 of the accessibility review. Waits for the owner's yes.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNrjX5RPPPVm3uWqWv
+---
+ .../student-screens-tab-while-loading.md      | 11 +++++
+ .../deferredFocusAuthority.js.json            |  4 ++
+ .../interaction/deferredFocusAuthority.js     | 24 +++++++++-
+ .../restoredDraftFocusRaceJourneys.mjs        | 46 ++++++++++++++++++-
+ .../platform/deferredFocusAuthority.test.mjs  | 25 ++++++++++
+ 5 files changed, 108 insertions(+), 2 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/student-screens-tab-while-loading.md
+ create mode 100644 docs/plans/switch-ledger/src/platform/interaction/deferredFocusAuthority.js.json
+
+diff --git a/docs/plans/switch-ledger/notes/student-screens-tab-while-loading.md b/docs/plans/switch-ledger/notes/student-screens-tab-while-loading.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..f317f721e2ef064ab69571602df2c33a9d78d5d6
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/student-screens-tab-while-loading.md
+@@ -0,0 +1,11 @@
++# A student who tabs while a question loads stays where they are (lane: polish student screens; F57 of the accessibility review)
++
++Box **a**: a fix students feel, with no switch. **Waits for the owner's yes.** Nothing looks different and no words change.
++
++**Where:** any lesson, while it says "Loading this question…". The buttons round it already work.
++
++**Today:** a student who has tabbed onto one of them, say "Choose a question", has the cursor pulled into the answer box when the question arrives, and the next key goes into the answer. **Proposed:** they stay on the control they reached.
++
++**What does not change:** with no key pressed the cursor goes into the question as today, and so it does after Next, by mouse or by Enter.
++
++Held by `tests/platform/deferredFocusAuthority.test.mjs` and `tests/browser/teacherWorkflow/restoredDraftFocusRaceJourneys.mjs` (`ONLY=loading`).
+diff --git a/docs/plans/switch-ledger/src/platform/interaction/deferredFocusAuthority.js.json b/docs/plans/switch-ledger/src/platform/interaction/deferredFocusAuthority.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..47954afe9f7f8089f81ecf6124021040b7cfc766
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/interaction/deferredFocusAuthority.js.json
+@@ -0,0 +1,4 @@
++[
++{"key":"fa8be564647c35ab","at":"+195","box":"a","what":"NEEDS THE OWNER'S YES: a student who tabs onto a control while the question loads keeps it; the cursor is not pulled into the answer"},
++{"key":"faa6ce4e8a301c13","at":"+85,22","box":"a","what":"NEEDS THE OWNER'S YES: a student who tabs onto a control while the question loads keeps it; the cursor is not pulled into the answer"}
++]
+diff --git a/src/platform/interaction/deferredFocusAuthority.js b/src/platform/interaction/deferredFocusAuthority.js
+index 2c36f6f5daeff354fc57c47fcf6d5b5e0400ead6..e0711d54137895f33638a9232728ca5098ecf76b 100644
+--- a/src/platform/interaction/deferredFocusAuthority.js
++++ b/src/platform/interaction/deferredFocusAuthority.js
+@@ -82,6 +82,28 @@ export const isExplicitStudentInteraction = (event, documentObject = typeof docu
+   return !isPageBackground(target, documentObject);
+ };
+ 
++/*
++ * A STUDENT WHO TABS WHILE THE QUESTION LOADS KEEPS THE CONTROL THEY REACHED.
++ *
++ * The page's own controls ("Choose a question", "Back to Home") are there a
++ * second or so before the question is. A student who had tabbed onto one had
++ * focus pulled into the answer box when the question came, and the next key
++ * went into the answer. An authority starts too late to have heard that Tab,
++ * so it looks at where focus is: on a control, shown as reached by keyboard,
++ * and the last thing the student did, as far as this module heard, was Tab.
++ * Next pressed with Enter leaves focus on a control too; there the last key is
++ * Enter, and the cursor still goes into the new question.
++ */
++const CONTROLS = 'a[href], button, input, select, textarea, summary, [role="button"]';
++let lastAction = null;
++export const noteStudentAction = (event) => {
++  if (event?.isTrusted === true && !MODIFIER_KEYS.has(event.key)) lastAction = event.key || event.type;
++};
++if (typeof document !== 'undefined') INTERACTION_EVENTS.forEach((type) => document.addEventListener?.(type, noteStudentAction, { capture: true, passive: true }));
++
++const tabbedOntoControl = (documentObject) => (lastAction === null || lastAction === 'Tab')
++  && Boolean(deepActiveElement(documentObject)?.matches?.(`:is(${CONTROLS}):focus-visible`));
++
+ // Monotonic across every authority on the page: a generation number is never
+ // reused, so a ticket can never be mistaken for one from a later mount.
+ let generations = 0;
+@@ -170,7 +192,7 @@ export function createDeferredFocusAuthority({
+       if (active) return;
+       generations += 1;
+       generation = generations;
+-      interactions = 0;
++      interactions = tabbedOntoControl(documentObject) ? 1 : 0;
+       latestByChannel.clear();
+       active = true;
+       listen(true);
+diff --git a/tests/browser/teacherWorkflow/restoredDraftFocusRaceJourneys.mjs b/tests/browser/teacherWorkflow/restoredDraftFocusRaceJourneys.mjs
+index 794b625a2a7fb1be942a3f7d19dd12e66cbd38f4..2ced7b93e043a91ee5f795d6e99b43ade090680e 100644
+--- a/tests/browser/teacherWorkflow/restoredDraftFocusRaceJourneys.mjs
++++ b/tests/browser/teacherWorkflow/restoredDraftFocusRaceJourneys.mjs
+@@ -48,6 +48,10 @@
+ //               restore's focus is held: nothing from the old question fires
+ //   workview    the student opens Work View while the restore's focus is held:
+ //               the cursor is not put back behind/under it
++//   loading     (no restore) a student tabs onto one of the page's own controls
++//               while the question's code is still on its way: they stay there.
++//               With no key pressed, and after Next by Enter or by mouse, the
++//               cursor still goes into the question
+ //   repeat      REPEAT rounds at normal speed and THROTTLED_REPEAT at 4x CPU
+ //               throttling (Chromebook), each round three races on one page:
+ //               no gate (click B the moment A gets the cursor), the restore's
+@@ -159,7 +163,7 @@ function installFocusRaceGate() {
+ 
+ /* ------------------------------------------------------------- devices */
+ 
+-const openDevice = async (label, { server = null, device = 'chromebook', params = {} } = {}) => {
++const openDevice = async (label, { server = null, device = 'chromebook', params = {}, before = null } = {}) => {
+   const context = await newSchoolContext(browser, { ...DEVICES[device] });
+   await context.addInitScript(installFocusRaceGate);
+   if (server) {
+@@ -170,6 +174,7 @@ const openDevice = async (label, { server = null, device = 'chromebook', params
+     }, [DB_KEY, server]);
+   }
+   const page = await context.newPage();
++  await before?.(page);
+   page.on('pageerror', (error) => failures.push(`${label}: page error ${error.message}`));
+   page.on('console', (message) => {
+     if (message.type() !== 'error' && message.type() !== 'warning') return;
+@@ -279,6 +284,45 @@ const newerServerCopy = (page, slope, aheadMs = 60000) => page.evaluate(([doc, k
+   window.dispatchEvent(new Event('online'));
+ }, [DOC, LINE_KEY, slope, aheadMs]);
+ 
++/* ============================================================ loading */
++
++if (wanted('loading')) {
++  for (const tabs of [true, false]) {
++    const tag = tabs ? 'loading, Tab pressed' : 'loading, nothing pressed';
++    let arrive;
++    const onItsWay = new Promise((resolve) => { arrive = resolve; });
++    // "Loading this question…", with the page's own controls round it, waits for this code: hold it from the start.
++    const { context, page } = await openDevice(tag, {
++      before: (opened) => opened.route(/\/generation\/familyDelivery\.js/, async (route) => { await onItsWay; await route.continue(); }),
++    });
++    await page.getByRole('button', { name: /^(Continue|Resume Question|Start)/ }).first().press('Enter');
++    await page.getByText('Loading this question…').waitFor({ timeout: 60000 });
++    check(!(await page.locator('.mathmaster-question-stage math-field').count()), `${tag}: the question is not drawn yet`);
++    let reached = await focusedBox(page);
++    for (let step = 0; tabs && step < 8 && !/^(button|a|select)/.test(reached); step += 1) {
++      await page.keyboard.press('Tab');
++      reached = await focusedBox(page);
++    }
++    if (tabs) check(/^(button|a|select)/.test(reached), `${tag}: the student is on a control of the page`, reached);
++    arrive();
++    await page.locator('.mathmaster-question-stage math-field').first().waitFor({ timeout: 60000 });
++    await page.waitForTimeout(700);
++    const after = await focusedBox(page);
++    check(tabs ? after === reached : after === 0, `${tag}: ${tabs ? 'they are still there' : 'the cursor goes into the question'}`, String(after));
++    if (!tabs) {
++      const next = () => page.getByRole('button', { name: 'Next question' }).first();
++      for (const [way, go] of [['Tab, then Next with Enter', async () => { await page.keyboard.press('Tab'); await next().press('Enter'); }], ['Next with the mouse', () => next().click()]]) {
++        const before = await stageText(page);
++        await go();
++        await waitFor(page, async () => (await stageText(page)) !== before);
++        await page.waitForTimeout(700);
++        check((await focusedBox(page)) === 0, `${tag}: ${way}: the cursor goes into the next question`, String(await focusedBox(page)));
++      }
++    }
++    await context.close();
++  }
++}
++
+ /* ===================================================== device A works */
+ 
+ const A = await openDevice('A');
+diff --git a/tests/platform/deferredFocusAuthority.test.mjs b/tests/platform/deferredFocusAuthority.test.mjs
+index 99dfe044724c924575be0eb7c8a1acd2195c3dd9..3d411acb4dde70d85ee674989830f72f07d6073a 100644
+--- a/tests/platform/deferredFocusAuthority.test.mjs
++++ b/tests/platform/deferredFocusAuthority.test.mjs
+@@ -14,6 +14,7 @@ import assert from 'node:assert/strict';
+ import {
+   createDeferredFocusAuthority,
+   isExplicitStudentInteraction,
++  noteStudentAction,
+ } from '../../src/platform/interaction/deferredFocusAuthority.js';
+ import { answerControlAcceptsFocus } from '../../src/platform/interaction/answerEntryUx.js';
+ 
+@@ -280,3 +281,27 @@ test('a late focus lands only where a student could put it: not a locked box, no
+   assert.equal(answerControlAcceptsFocus(open, { querySelectorAll: () => [{ contains: () => true }] }), true, 'inside the open Work View is fine');
+   assert.equal(answerControlAcceptsFocus(null, null), false);
+ });
++
++// F57: the page's controls are there before the question is.
++test('a student who tabbed onto a control while the question loaded stays there; any other way there, the cursor still goes in', () => {
++  const opens = (lastKey, control) => {
++    if (lastKey) noteStudentAction(lastKey.type ? { isTrusted: true, ...lastKey } : { type: 'keydown', isTrusted: true, key: lastKey });
++    const page = makePage();
++    if (control) page.documentObject.activeElement = { ...element('chooser'), matches: (selector) => { assert.match(selector, /button.*select.*:focus-visible$/); return control.byKeyboard; } };
++    const ran = [];
++    started(page).request(() => ran.push('opening'));
++    page.runFrames();
++    return ran.length === 1;
++  };
++  const reached = { byKeyboard: true };
++  assert.equal(opens(null, reached), false, 'no key heard yet: this code came with the question, after the Tab');
++  assert.equal(opens('Tab', reached), false, 'Tab onto "Choose a question", then the question arrives');
++  assert.equal(opens('Tab', { byKeyboard: false }), true, 'focus left on a control by a mouse press is not where they tabbed');
++  assert.equal(opens('Tab', null), true, 'focus nowhere: the cursor goes into the question');
++  assert.equal(opens('Enter', reached), true, 'Next pressed with Enter asks for the next question');
++  assert.equal(opens('Tab', reached), false);
++  noteStudentAction({ type: 'keydown', isTrusted: true, key: 'Shift' });
++  noteStudentAction({ type: 'keydown', isTrusted: false, key: 'Enter' });
++  assert.equal(opens(null, reached), false, 'Shift alone, and a key no student pressed, change nothing');
++  assert.equal(opens({ type: 'pointerdown' }, reached), true, 'a press came after the Tab');
++});
+-- 
+2.43.0
+

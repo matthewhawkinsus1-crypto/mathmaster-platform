@@ -1,0 +1,88 @@
+From 8c87b2413159e0ee678829d20b741e788965e0ed Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 09:09:14 +0000
+Subject: [PATCH 33/49] The Action Center's button to Grade Export has the
+ page's name
+
+Claude-Session: https://claude.ai/code/session_01L3q7PPa99SVXNGavpporeK
+---
+ .../action-center-grade-export-button.md      | 15 ++++++++++
+ .../teacher/TeacherActionCenter.jsx           |  2 +-
+ .../actionCenterGradeExportButton.test.mjs    | 30 +++++++++++++++++++
+ 3 files changed, 46 insertions(+), 1 deletion(-)
+ create mode 100644 docs/plans/switch-ledger/notes/action-center-grade-export-button.md
+ create mode 100644 tests/platform/actionCenterGradeExportButton.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/action-center-grade-export-button.md b/docs/plans/switch-ledger/notes/action-center-grade-export-button.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..f99fda31ebc688fcd60c7e0eecb543572a7f193a
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/action-center-grade-export-button.md
+@@ -0,0 +1,15 @@
++# The Action Center's button to Grade Export has the page's name (lane: demo evidence screens)
++
++Box **a**, a visible change with no switch. The owner's yes: **Q347**, which names this button.
++
++**In one sentence:** the Action Center's button said "Open Grade Transfer", which is not the name of that page or its menu item; it now says "Open Grade Export", as both do.
++
++**This is the button alone.** The sentence above it still says "Finalized grades are ready in Grade Transfer." until the owner answers for it (O64). `ACTION-CENTER-GRADE-EXPORT-NAME` changes both: **land one of the two patches, never both.** If this one lands first and the answer is yes, the sentence is cut again on top.
++
++| Today | With this patch |
++| --- | --- |
++| Open Grade Transfer | Open Grade Export |
++
++**Not changed:** which rows show, where the button goes, and other places that say "Grade Transfer".
++
++Held by `tests/platform/actionCenterGradeExportButton.test.mjs`.
+diff --git a/src/components/teacher/TeacherActionCenter.jsx b/src/components/teacher/TeacherActionCenter.jsx
+index f56100dbd14d576f3ccd0af4b42ae8a7fe59c211..98ddfb53b6708d9b6dd8cb10d15d4fa9acb750cb 100644
+--- a/src/components/teacher/TeacherActionCenter.jsx
++++ b/src/components/teacher/TeacherActionCenter.jsx
+@@ -17,7 +17,7 @@ const kindLabels = {
+ // Where each row's own workflow is.
+ const workflowLabel = (item) => {
+   if (item.sourceType === 'discipline') return 'Open Discipline Tracker';
+-  if (item.kind === TEACHER_ACTION_KIND.GRADE_UPLOAD) return 'Open Grade Transfer';
++  if (item.kind === TEACHER_ACTION_KIND.GRADE_UPLOAD) return 'Open Grade Export';
+   if (item.kind === TEACHER_ACTION_KIND.RETURN_FROM_ABSENCE || item.kind === TEACHER_ACTION_KIND.EXTENSION_RECONCILIATION) return 'Open Attendance';
+   if (item.kind === TEACHER_ACTION_KIND.RETEST_RECOVERY) return 'Open retest workflow';
+   return 'Open Parent Contacts';
+diff --git a/tests/platform/actionCenterGradeExportButton.test.mjs b/tests/platform/actionCenterGradeExportButton.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..2af69f65a9d86b24b202405c8415e7d3ad376735
+--- /dev/null
++++ b/tests/platform/actionCenterGradeExportButton.test.mjs
+@@ -0,0 +1,30 @@
++// THE ACTION CENTER'S BUTTON TO GRADE EXPORT HAS THE NAME ON THE MENU.
++//
++// It said "Open Grade Transfer". The page and its menu item are named Grade Export.
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { TRANSFER_STATE } from '../../src/platform/gradeTransfer/gradeTransferModel.js';
++import { buildTeacherActionItems } from '../../src/platform/teacher/teacherActionCenter.js';
++import { RERENDERING_SHIM, startRerenderingLoader } from './helpers/rerenderingComponent.mjs';
++
++let loader;
++let mount;
++let ActionCenter;
++before(async () => {
++  loader = await startRerenderingLoader();
++  ({ mount } = await loader.ssrLoadModule(RERENDERING_SHIM));
++  ActionCenter = (await loader.ssrLoadModule('/src/components/teacher/TeacherActionCenter.jsx')).default;
++});
++after(async () => { await loader?.close(); });
++
++const words = (node) => (Array.isArray(node) ? node.map(words).join(' ') : node && typeof node === 'object' ? words(node.props?.children) : typeof node === 'string' || typeof node === 'number' ? String(node) : '');
++
++test('the button uses the name on the menu', () => {
++  const [, menuName] = readFileSync(new URL('../../src/TeacherSidebar.jsx', import.meta.url), 'utf8').match(/gradeTransfer: '([^']+)'/);
++  const classes = [{ classId: 'c1', name: 'Made-up class' }];
++  const items = buildTeacherActionItems({ classes, gradeTransferUnits: [{ key: 'c1__a', classId: 'c1', assignmentId: 'a', state: TRANSFER_STATE.READY_TO_EXPORT }] });
++  const text = words(mount(ActionCenter, { projectedItems: items, classes }).output);
++  assert.ok(text.includes(`Open ${menuName}`), text);
++  assert.doesNotMatch(text, /Open Grade Transfer/);
++});
+-- 
+2.43.0
+

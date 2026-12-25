@@ -1,0 +1,92 @@
+From 5a2589b7f42bd6e6d17f1b32aa3bc640ed5f2585 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 15:38:36 +0000
+Subject: [PATCH 48/49] Rewards: a button that waits can be read
+
+Cut again on main bbd2fce5a9fd; its ledger records joined with main's.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNrjX5RPPPVm3uWqWv
+---
+ .../student-screens-rewards-waiting-button.md | 11 ++++++++++
+ .../src/components/rewards/rewards.css.json   |  3 ++-
+ src/components/rewards/rewards.css            |  2 +-
+ .../teacherWorkflow/findWorkJourneys.mjs      | 20 +++++++++++++++++++
+ 4 files changed, 34 insertions(+), 2 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/student-screens-rewards-waiting-button.md
+
+diff --git a/docs/plans/switch-ledger/notes/student-screens-rewards-waiting-button.md b/docs/plans/switch-ledger/notes/student-screens-rewards-waiting-button.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..ab8c888625c3320f38bee60166970113f559f6f8
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/student-screens-rewards-waiting-button.md
+@@ -0,0 +1,11 @@
++# My Rewards: a button that waits can be read (lane: polish student screens, second walk)
++
++Box **a**, a visible change with no switch. **Waits for the owner's yes.**
++
++**Where:** My Rewards, "Trade 100 points for a pass" before the student has 100 points, and every other button of the rewards screens while it waits. A teacher's rewards screens use the same buttons.
++
++**Today:** white on purple, faded to half: pale purple. **Proposed:** dark grey on pale grey, as the other waiting buttons.
++
++**What does not change:** a button that can be pressed; when each one can be; the words.
++
++Held by `tests/browser/teacherWorkflow/findWorkJourneys.mjs` (`ONLY=waitingReward`).
+diff --git a/docs/plans/switch-ledger/src/components/rewards/rewards.css.json b/docs/plans/switch-ledger/src/components/rewards/rewards.css.json
+index 3dd6fd4e3fdc61e37af6e258431ef5efbe76ea89..acfcf586f4784eaa7da2503099cac15636e07847 100644
+--- a/docs/plans/switch-ledger/src/components/rewards/rewards.css.json
++++ b/docs/plans/switch-ledger/src/components/rewards/rewards.css.json
+@@ -2,5 +2,6 @@
+ {"key":"0768b632ea50316a","at":"+43,0","box":"a","what":"A worksheet or a screen printed from the dark theme has dark ink on white, for the owner's yes (notes/print-from-dark-theme.md)"},
+ {"key":"6c4c1ff68a2809b0","at":"+89,2","box":"a","what":"The rewards card sets its own words' color, for the owner's yes (notes/game-over-prize-line.md)"},
+ {"key":"744517363786d3dd","at":"+28,4","box":"a","what":"A worksheet or a screen printed from the dark theme has dark ink on white, for the owner's yes (notes/print-from-dark-theme.md)"},
+-{"key":"e5b68091d47f0fb3","at":"+50,0","box":"a","what":"A worksheet or a screen printed from the dark theme has dark ink on white, for the owner's yes (notes/print-from-dark-theme.md)"}
++{"key":"e5b68091d47f0fb3","at":"+50,0","box":"a","what":"A worksheet or a screen printed from the dark theme has dark ink on white, for the owner's yes (notes/print-from-dark-theme.md)"},
++{"key":"ed30b062e440a895","at":"+133","box":"a","what":"NEEDS THE OWNER'S YES: a waiting button is dark grey on pale grey (notes/student-screens-rewards-waiting-button.md)"}
+ ]
+diff --git a/src/components/rewards/rewards.css b/src/components/rewards/rewards.css
+index 15148a20c8c7bfab2a6df296410c22c1947e7588..b26dc6054d30f4530eedafea81b4f910caf5a87b 100644
+--- a/src/components/rewards/rewards.css
++++ b/src/components/rewards/rewards.css
+@@ -115,7 +115,7 @@
+ .rw-button--quiet { background: transparent; border-color: var(--mm-border, #d7dde7); color: var(--mm-text, #3f4652); }
+ .rw-button--danger { background: var(--rw-bad); border-color: var(--rw-bad); color: var(--rw-on-bad); }
+ .rw-button--small { min-height: 44px; padding: 8px 12px; font-size: calc(13 * var(--mm-px)); }
+-.rw-button:disabled { cursor: not-allowed; opacity: 0.55; }
++.rw-button:disabled { cursor: not-allowed; border-color: transparent; background: var(--rw-muted-soft); color: var(--mm-text-muted); }
+ .rw-button:focus-visible, .rw-choice:focus-within, .rw-disclosure > summary:focus-visible, .rw-input:focus-visible {
+   outline: 3px solid var(--mm-focus, #1a73e8); outline-offset: 2px;
+ }
+diff --git a/tests/browser/teacherWorkflow/findWorkJourneys.mjs b/tests/browser/teacherWorkflow/findWorkJourneys.mjs
+index d118f4f9dadd3ac7db3d49ad378bfe82ecb2b7f8..20498955f94d9e2d81ef012c2ced95d6d3625951 100644
+--- a/tests/browser/teacherWorkflow/findWorkJourneys.mjs
++++ b/tests/browser/teacherWorkflow/findWorkJourneys.mjs
+@@ -270,6 +270,26 @@ if (wanted('contrast')) {
+   }
+ }
+ 
++/* ------------------------------------------------------- waitingReward */
++if (wanted('waitingReward')) {
++  for (const colorScheme of ['light', 'dark']) {
++    const { context, page } = await openHome(CHROMEBOOK, { colorScheme });
++    await page.getByRole('link', { name: 'My Rewards', exact: true }).first().click();
++    const trade = page.getByRole('button', { name: 'Trade 100 points for a pass' });
++    await trade.waitFor({ timeout: 60000 });
++    // axe passes over a disabled button; a student still has to read what it is waiting to do.
++    const seen = await trade.evaluate((button) => {
++      const style = getComputedStyle(button);
++      const channels = (color) => color.match(/[\d.]+/g).slice(0, 3).map((value) => { const c = Number(value) / 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; });
++      const light = (color) => { const [red, green, blue] = channels(color); return 0.2126 * red + 0.7152 * green + 0.0722 * blue; };
++      const [low, high] = [light(style.color), light(style.backgroundColor)].sort((a, b) => a - b);
++      return { disabled: button.disabled, faded: Number(style.opacity) < 1, ratio: (high + 0.05) / (low + 0.05) };
++    });
++    check(seen.disabled && !seen.faded && seen.ratio >= 4.5, `My Rewards, ${colorScheme}: a button that waits can be read`, `${seen.ratio.toFixed(2)}:1${seen.faded ? ', then faded' : ''}`);
++    await context.close();
++  }
++}
++
+ /* --------------------------------------------------------- screenshots */
+ if (SHOTS) {
+   const SIZES = [
+-- 
+2.43.0
+

@@ -1,0 +1,31 @@
+From 1968d572467e3786fc65790a8cdaa5acc044b39b Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 18:31:16 +0000
+Subject: [PATCH 49/49] CI runs the check that a Learning Profile fits a phone
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
+---
+ .github/workflows/student-teacher-journeys.yml | 7 +++++++
+ 1 file changed, 7 insertions(+)
+
+diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
+index bb76e97c6afbb6147813f1e1f5c6541446854194..730310cfa11c9ebb1fc576232c9870cbc9f1c360 100644
+--- a/.github/workflows/student-teacher-journeys.yml
++++ b/.github/workflows/student-teacher-journeys.yml
+@@ -1133,6 +1133,13 @@ jobs:
+         env:
+           PLAYWRIGHT_MODULE: playwright
+         run: node tests/browser/teacherWorkflow/teacherOfflineNoticeJourneys.mjs
++      # Polish row 508. The harness that is already up.
++      - name: A student's Learning Profile fits a phone
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++          TEACHER_HARNESS_ORIGIN: "http://127.0.0.1:5188"
++        run: node tests/browser/learningProfileFitsPhone.mjs
+ 
+   # Its own runner: the teacher job is near its time limit. A few minutes:
+   # every student screen reloaded, on a Chromebook and a phone.
+-- 
+2.43.0
+

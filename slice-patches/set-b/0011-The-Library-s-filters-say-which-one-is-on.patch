@@ -1,0 +1,154 @@
+From 0d57975b8ba479e516bc5abf660b5fb826374c78 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 06:00:28 +0000
+Subject: [PATCH 11/49] The Library's filters say which one is on
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
+---
+ .../notes/library-filters-said.md             | 11 +++
+ src/AssignmentLibraryBase.jsx                 | 22 +++---
+ tests/platform/libraryFiltersSaid.test.mjs    | 67 +++++++++++++++++++
+ 3 files changed, 92 insertions(+), 8 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/library-filters-said.md
+ create mode 100644 tests/platform/libraryFiltersSaid.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/library-filters-said.md b/docs/plans/switch-ledger/notes/library-filters-said.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..865e8ad7a7c68ef4973e4d53a1c5d6fe0536bd37
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/library-filters-said.md
+@@ -0,0 +1,11 @@
++# The Library's filters say which one is on (lane: polish fixes, assignments and Library)
++
++Box **a**: no switch. Nothing looks different; what a screen reader hears does. Findings F55 and P55 of the accessibility review.
++
++**What was wrong:** the chosen filter (Today, Upcoming, …) was told by colour alone, nothing was said when the list changed, and a folder with none inside had a button "·" that did nothing and had no other name.
++
++**What changes:** each filter says whether it is on. The number of lessons ("7 lessons") is said when a filter, a folder or the search changes the list. The "·" is a mark, not a button, so the Tab key passes it.
++
++**What does not:** the look, the filters themselves, a folder that has folders inside.
++
++Held by `tests/platform/libraryFiltersSaid.test.mjs`.
+diff --git a/src/AssignmentLibraryBase.jsx b/src/AssignmentLibraryBase.jsx
+index 0b6a8bbd99de5e66650adc34e45b4b1328d0f576..11d5eb6976926fc8553308651e81fc8029d05182 100644
+--- a/src/AssignmentLibraryBase.jsx
++++ b/src/AssignmentLibraryBase.jsx
+@@ -76,14 +76,17 @@ function FolderRow({
+           border: isDragOver ? '2px dashed #188038' : '2px solid transparent',
+         }}
+       >
+-        <button
+-          type="button"
+-          onClick={() => children.length && onToggleExpanded(path)}
+-          aria-label={children.length ? `${expanded ? 'Collapse' : 'Expand'} ${getFolderLabel(path)}` : undefined}
+-          style={{ width: 22, minHeight: 24, border: 0, background: 'transparent', color: 'var(--mm-text-muted)', cursor: children.length ? 'pointer' : 'default', padding: 0 }}
+-        >
+-          {children.length ? (expanded ? '⌄' : '›') : '·'}
+-        </button>
++        {/* A folder with none inside has nothing to open: a mark, not a button. */}
++        {children.length ? (
++          <button
++            type="button"
++            onClick={() => onToggleExpanded(path)}
++            aria-label={`${expanded ? 'Collapse' : 'Expand'} ${getFolderLabel(path)}`}
++            style={{ width: 22, minHeight: 24, border: 0, background: 'transparent', color: 'var(--mm-text-muted)', cursor: 'pointer', padding: 0 }}
++          >
++            {expanded ? '⌄' : '›'}
++          </button>
++        ) : <span aria-hidden="true" style={{ width: 22, minHeight: 24, display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--mm-text-muted)', fontFamily: 'Arial', fontSize: 'calc(13.3333 * var(--mm-px))', lineHeight: 'normal' }}>·</span>}
+         <button
+           type="button"
+           onClick={() => onSelect(path)}
+@@ -306,6 +309,7 @@ export default function AssignmentLibrary({
+           <button
+             type="button"
+             key={view.id}
++            aria-pressed={smartView === view.id}
+             onClick={() => setSmartView((current) => (current === view.id ? '' : view.id))}
+             style={{
+               padding: '7px 12px',
+@@ -368,6 +372,8 @@ export default function AssignmentLibrary({
+         </div>}
+ 
+         <div style={{ flex: '1 1 320px', minWidth: '260px' }}>
++          {/* The new length, said when a filter, a folder or the search changes the list. */}
++          <span className="mm-sr-only" role="status">{filteredAssignments.length === 1 ? '1 lesson' : `${filteredAssignments.length} lessons`}</span>
+           {filteredAssignments.length === 0 && <p style={{ color: 'var(--mm-text-subtle)' }}>No assignments match this filter.</p>}
+           {filteredAssignments.map((assignment) => {
+             const lifecycle = getAssignmentLifecycle(assignment, nowValue);
+diff --git a/tests/platform/libraryFiltersSaid.test.mjs b/tests/platform/libraryFiltersSaid.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..a2f0dfca5dfaecbec835a75a96c27036b7b81efb
+--- /dev/null
++++ b/tests/platform/libraryFiltersSaid.test.mjs
+@@ -0,0 +1,67 @@
++/*
++ * THE LIBRARY SAYS WHICH FILTER IS ON, AND HOW MANY LESSONS IT LEAVES.
++ *
++ * The chosen filter was told by colour alone, nothing was said when the list
++ * changed, and a folder with none inside had a button "·" that did nothing.
++ */
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++
++import { SMART_VIEWS } from '../../src/assignmentSmartViews.js';
++import { RERENDERING_SHIM, findElement, startRerenderingLoader } from './helpers/rerenderingComponent.mjs';
++
++let loader;
++let Library;
++let mount;
++before(async () => {
++  loader = await startRerenderingLoader();
++  Library = (await loader.ssrLoadModule('/src/AssignmentLibraryBase.jsx')).default;
++  ({ mount } = await loader.ssrLoadModule(RERENDERING_SHIM));
++});
++after(() => loader?.close());
++
++const textOf = (node) => (Array.isArray(node) ? node.map(textOf).join('') : node == null || typeof node === 'boolean' ? '' : typeof node === 'object' ? textOf(node.props?.children) : String(node));
++const open = () => mount(Library, {
++  assignments: [{ id: 'a1', title: 'One', folder: 'Algebra I', schemaVersion: 5 }, { id: 'a2', title: 'Two', folder: '', schemaVersion: 5, archived: true }, { id: 'a3', title: 'Three', folder: '', schemaVersion: 5 }],
++  folderPaths: ['Algebra I', 'Algebra I/Module 1', 'Algebra II'], onNavigateToAssignments() {}, onAssignAssignment() {}, onMoveAssignment() {}, onCreateFolder() {}, onRenameFolder() {}, onDeleteFolder() {},
++  nowValue: Date.parse('2026-12-23T15:00:00.000Z'),
++});
++const button = (view, label) => findElement(view.output, (node) => node.type === 'button' && textOf(node) === label);
++const pressed = (view) => SMART_VIEWS.map(({ label }) => button(view, label).props['aria-pressed']);
++const said = (view) => { const status = findElement(view.output, (node) => node.props?.role === 'status'); assert.equal(status.props.className, 'mm-sr-only'); return textOf(status); };
++
++test('a filter says whether it is on, to a screen reader too', () => {
++  const view = open();
++  assert.deepEqual(pressed(view), SMART_VIEWS.map(() => false));
++  const last = SMART_VIEWS.at(-1);
++  button(view, last.label).props.onClick();
++  assert.deepEqual(pressed(view), SMART_VIEWS.map(({ id }) => id === last.id));
++  button(view, last.label).props.onClick();
++  assert.deepEqual(pressed(view), SMART_VIEWS.map(() => false));
++});
++
++test('the number of lessons is said again when a filter, a folder or the search changes the list', () => {
++  const view = open();
++  const shown = () => Number(textOf(findElement(view.output, (node) => node.type === 'button' && /^View \d+ in Assignments/.test(textOf(node)))).match(/\d+/)[0]);
++  const words = () => (shown() === 1 ? '1 lesson' : `${shown()} lessons`);
++  const heard = [said(view)];
++  assert.equal(said(view), words());
++  button(view, 'Archived').props.onClick();
++  heard.push(said(view)); assert.equal(said(view), words());
++  button(view, 'Archived').props.onClick();
++  findElement(view.output, (node) => node.type === 'input').props.onChange({ target: { value: 'nothing has this name' } });
++  heard.push(said(view));
++  assert.equal(heard[1], '1 lesson');
++  assert.equal(heard[2], '0 lessons');
++  assert.notEqual(heard[0], heard[1]);
++});
++
++test('only a folder with folders inside has a button to open it; the other has a mark no one can press or hear', () => {
++  const view = open();
++  const Row = findElement(view.output, (node) => typeof node.type === 'function' && node.props.path === 'Algebra II').type;
++  const row = (path) => mount(Row, { ...findElement(view.output, (node) => node.type === Row).props, path }).output;
++  assert.equal(findElement(row('Algebra I'), (node) => node.type === 'button').props['aria-label'], 'Expand Algebra I');
++  assert.equal(button({ output: row('Algebra II') }, '·'), null);
++  const mark = findElement(row('Algebra II'), (node) => node.type === 'span' && textOf(node) === '·');
++  assert.equal(mark.props['aria-hidden'], 'true');
++});
+-- 
+2.43.0
+
