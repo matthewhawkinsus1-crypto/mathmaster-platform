@@ -30,6 +30,18 @@ Raised only; none of these holds a patch unless its row says so.
 | Grades → Details, each question's card | "Question 1 · freeResponse · Grade ×1" | The program's own name for a kind of question | Every teacher who opens Details |
 | Lesson review, closed with Escape after Save | The keyboard is left on nothing and starts from the top of the page. Same before and after patch W | The place is lost | A teacher who works by keyboard |
 
+## Three from polish fixes on main `bbd2fce5a9fd`: math signs, unanswered questions, refused settings
+
+Applied in order; the trees match, end tree `f5561e73f324`. Each waits for the owner's own yes.
+
+| Patch | Verdict | Owed |
+| --- | --- | --- |
+| MATH-SIGNS-IN-WORDS `9a93e21a2e31` | **TAKE WITH ONE CHANGE** | `\%` still shows as code: 20 of 3,583 bank prompts read "Write 45\% as a decimal." on a Live tile (203 showed code on main). One more replacement makes it 0. Correct the count in the note |
+| MASTERY-LEAVES-OUT-UNANSWERED `d2a62e52a7bf` | **TAKE** | Nothing. The sentence is true of both numbers in the matrix |
+| REFUSED-SETTINGS-IN-WORDS `dc4b0c4b2fa2` | **TAKE WITH ONE CHANGE** | Archiving several assignments at once still shows the raw error text, and the new test does not see it |
+
+**Ran:** the ledger from main over the three in one step, 0; lint, build, first load, four plain checks, 0; 610 related unit tests; the three browser journeys twice each; nine faults of mine, seven caught (a wrong φ and a wrong ⟨ are not). **Not run:** the full suite, the emulator suites, polish-screens (the lane's own run is still to end).
+
 ## Two accessibility patches cut again for main `d2dd8fd1da66`: TAKE both
 
 `claude/lane-accessibility-fixes` at `5b96b62412aa`, `slice-patches/after-group-3/`, on groups 2 and 3 as cut there (tree `abac1df446a6`, which I get too; audit eight reads those two groups).
