@@ -1,5 +1,13 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
+## 25 Dec, 22:57 UTC: may the one-Submit patch land by itself? It stands alone; part of what it shows is not answered
+
+- **The lanes lead, 22:54 UTC, in short:** the survey lane measured on `1d0c8fcc1c88` that 13 of 20 side-list buttons in Work View say "Check …" while the press uses a try, and that with `ONE-SUBMIT-IN-WORK-VIEW` `7f7c1913cb9e` all 20 match the tool's own button. Is it answered, does it stand alone, and what are its audit's word and its jobs?
+- **(1) It is one of the four that wait, for part of what it shows.** Q6 (group 15, yes at 16:23 UTC, 25 December) covers "Work View shows one Submit". It did not say that the one that stays reads "Submit" with the try it uses, where the side list says "Check graph" today. That was sent to the lead at 16:45 as a further question, and is in batch 3, not answered. The fault the survey lane measured is cured by exactly that part. The other three that wait: row 85 (Q1), row 88 (Q2) and `CORRECT-KEEPS-THE-WORK` (Q9), each for its further question.
+- **(2) It stands alone on `1d0c8fcc1c88`:** tree `9f6f1fb79b8d`, ledger 0, order test 14 of 14, own 60 of 60, with its own browser case. With the eleven one ledger record clashes, `WorkViewShell.css.json`, in either order. **`ONE-SUBMIT-AFTER-THE-ELEVEN` `f90223a59a04`** goes on top of the eleven: tree `927d3321fad1`, ledger 0 in one step from the base, own 144 of 144. Its product, test and note lines are those of `7f7c1913cb9e`.
+- **(3) Audit two:** CONFIRMED `7f7c1913cb9e` on `28507a816231`, TAKE once the jobs are green and the owner has answered; it ran `oneSubmitInWorkView` whole on the fifteen, green on 13 kinds, first load 0. It has not read `ONE-SUBMIT-AFTER-THE-ELEVEN`. **Jobs:** the journeys, its own case in them, are green on every held patch together (`28507a816231`, 20 steps of 20). No browser job has run on it alone. `pass3-student-screens-2`, the Work View matrix and the opener cover, on every held patch, and its wider unit files are queued.
+- **After it:** with the eleven and this landed, three files are left of the fifteen, for rows 85 and 88 and the finished work; the fifteen is then retired.
+
 ## 25 Dec, 22:45 UTC: audit two confirms the three cuts on `1d0c8fcc1c88`
 
 - **Audit two, 22:45 UTC, in full:** "Audit two: ffce9dddcbb5, 6b4cad6aa25c and 65a0b4bef456 on 1d0c8fcc1c88: CONFIRMED, all three, records only. The eleven is TAKE once polish-screens is green on 5df24bbbb7d5."
