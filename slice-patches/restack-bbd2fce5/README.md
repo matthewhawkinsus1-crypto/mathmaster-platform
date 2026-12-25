@@ -1,6 +1,6 @@
 # The solver as a support on main `bbd2fce5a9fd` (25 December): THE CHAIN TO USE, fourteen patches
 
-Main tree `6af0a9685736`. **The owner's yes** (lanes lead's chat, 25 December): O38, the thirteen may go in with every switch off (15:59 UTC); O9, second half, the setting locked once students have work (16:02 UTC). The yes to merge is asked by number. Hashes and trees: `ROWS.txt`, in landing order. Ledger exit 0 at every step; with the alternative records, exit 0 over the whole set in one step from main. Order test 14 of 14 on every new cut.
+Main tree `6af0a9685736`. **The owner's yes** (lanes lead's chat, 25 December): O38, the thirteen may go in with every switch off (15:59 UTC); O9, second half, the setting locked once students have work (16:02 UTC). The yes to merge is asked by number. **Audit three: TAKE on all fourteen, 25 December, 16:47 UTC** (3B and 1B CONFIRMED, 6 TAKE, every tree the same, first load 0). Hashes and trees: `ROWS.txt`, in landing order. Ledger exit 0 at every step; with the alternative records, exit 0 over the whole set in one step from main. Order test 14 of 14 on every new cut.
 
 ## 3B, on its own, because it is in the grading code
 
