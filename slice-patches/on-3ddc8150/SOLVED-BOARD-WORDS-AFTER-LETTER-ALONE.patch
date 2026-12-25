@@ -1,0 +1,406 @@
+From 4739cbf5149d22d1d111ddea3f5dd334c5b9232f Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 02:09:13 +0000
+Subject: [PATCH] Step Algebra's words over a finished board: what the other
+ side still holds, and a form is not called isolated
+
+Claude-Session: https://claude.ai/code/session_01L3q7PRTjz8iYnwYJzSFWut
+---
+ .../switch-ledger/notes/solved-board-words.md |   9 +
+ .../src/StepByStepAlgebraCore.jsx.json        |   5 +
+ .../platform/algebra/solvedBoardWords.js.json |   3 +
+ src/StepByStepAlgebraCore.jsx                 |  10 +-
+ src/platform/algebra/solvedBoardWords.js      |  36 +++
+ tests/platform/solvedBoardWords.test.mjs      | 243 ++++++++++++++++++
+ 6 files changed, 303 insertions(+), 3 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/solved-board-words.md
+ create mode 100644 docs/plans/switch-ledger/src/platform/algebra/solvedBoardWords.js.json
+ create mode 100644 src/platform/algebra/solvedBoardWords.js
+ create mode 100644 tests/platform/solvedBoardWords.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/solved-board-words.md b/docs/plans/switch-ledger/notes/solved-board-words.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..7f6287f214389d7be9c9da1a54980149dbcf2f18
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/solved-board-words.md
+@@ -0,0 +1,9 @@
++# Step Algebra's words over a finished board (lane `claude/lane-solver-anywhere-design`)
++
++Polish walk row 354, on top of the letter-alone rule (`letter-alone-finishes.md`). **Words only, box (a): live for every student on merge, behind no switch.**
++
++The sentence for a finished board now says what the other side still holds: w = −9 − 16 can still be simplified, and w = −25 cannot. 2x + 3y = 6, whose target is a form, is no longer called "isolated". A board that stops short of the letter alone has the engine's own words (`finalFormIssueMessage`).
++
++`src/StepByStepAlgebraCore.jsx` changes in five places: one import, the two lines for a closed question (below), and the sentence after a balanced move with verdicts withheld, and with verdicts shown. The tests ask each marker for itself: a lesson's, and a race's own.
++
++**A closed question is not told that its letter is "not alone yet".** Work finished before the rule may stand at 3w − 2w = −25; opened again, its board says what it says today (`unlessClosed`, `StepByStepAlgebraCore.jsx`). Held by a test that draws the real board.
+diff --git a/docs/plans/switch-ledger/src/StepByStepAlgebraCore.jsx.json b/docs/plans/switch-ledger/src/StepByStepAlgebraCore.jsx.json
+index 6de7e2ca1c0955eb1181d0979148312b39271c87..587a965b7e4bf16cc00085e845814fb1a668136b 100644
+--- a/docs/plans/switch-ledger/src/StepByStepAlgebraCore.jsx.json
++++ b/docs/plans/switch-ledger/src/StepByStepAlgebraCore.jsx.json
+@@ -2,9 +2,14 @@
+ {"key":"2172b456099a01e7","at":"+1152,0","box":"a","what":"STEP-CREDIT-FOR-PROGRESS: a correct step that gets no closer to a solution earns no step credit; waits for the owner's yes"},
+ {"key":"2e63ef630f2a672b","at":"+2744","box":"a","what":"NEEDS THE OWNER'S YES. Q183: the heading of the work takes the keyboard when a worked example closes and there is nothing to type in"},
+ {"key":"34d9da2321128897","at":"+2737","box":"a","what":"NEEDS THE OWNER'S YES. Q183: the heading of the work takes the keyboard when a worked example closes and there is nothing to type in"},
++{"key":"6384ca34ab8f54d9","at":"+2367","box":"a","what":"the owner's Q254 (like terms not combined is not solved) and the words over a finished board, joined: a finished board has the letter alone, says so, and says what the other side still holds; solvedBoardWords.test.mjs and letterAloneFinishes.test.mjs (these lines: a closed question is not told its letter is not alone yet)"},
+ {"key":"701356b92c3269ce","at":"+1349,8","box":"a","what":"STEP-CREDIT-FOR-PROGRESS: a correct step that gets no closer to a solution earns no step credit; waits for the owner's yes"},
++{"key":"70ad5e9e36de34eb","at":"+1264","box":"a","what":"the owner's Q254 (like terms not combined is not solved) and the words over a finished board, joined: a finished board has the letter alone, says so, and says what the other side still holds; solvedBoardWords.test.mjs and letterAloneFinishes.test.mjs"},
++{"key":"70d0b3cc1011e4be","at":"+1254","box":"a","what":"the owner's Q254 (like terms not combined is not solved) and the words over a finished board, joined: a finished board has the letter alone, says so, and says what the other side still holds; solvedBoardWords.test.mjs and letterAloneFinishes.test.mjs"},
+ {"key":"7987ac1369518d2f","at":"+3160,2","box":"a","what":"The equation tool says how to cross out, and an unused balance line is not drawn (polish walk row 454); waits for the owner's yes; notes/cancel-words-and-the-beam.md"},
++{"key":"8caf94d69fc613b7","at":"+128,3","box":"a","what":"the owner's Q254 (like terms not combined is not solved) and the words over a finished board, joined: a finished board has the letter alone, says so, and says what the other side still holds; solvedBoardWords.test.mjs and letterAloneFinishes.test.mjs (these lines: a closed question is not told its letter is not alone yet)"},
+ {"key":"a3d72d2a2df36b06","at":"+1156,5","box":"a","what":"STEP-CREDIT-FOR-PROGRESS: a correct step that gets no closer to a solution earns no step credit; waits for the owner's yes"},
++{"key":"b95874b9ccc638ec","at":"+45","box":"a","what":"the owner's Q254 (like terms not combined is not solved) and the words over a finished board, joined: a finished board has the letter alone, says so, and says what the other side still holds; solvedBoardWords.test.mjs and letterAloneFinishes.test.mjs"},
+ {"key":"c8d57e177c81ff1e","at":"+67","box":"a","what":"STEP-CREDIT-FOR-PROGRESS: a correct step that gets no closer to a solution earns no step credit; waits for the owner's yes"},
+ {"key":"ceb6ff7a83e2cdae","at":"+1357,0","box":"a","what":"STEP-CREDIT-FOR-PROGRESS: a correct step that gets no closer to a solution earns no step credit; waits for the owner's yes"},
+ {"key":"f2f08526aa8f605c","at":"+1151","box":"a","what":"STEP-CREDIT-FOR-PROGRESS: a correct step that gets no closer to a solution earns no step credit; waits for the owner's yes"}
+diff --git a/docs/plans/switch-ledger/src/platform/algebra/solvedBoardWords.js.json b/docs/plans/switch-ledger/src/platform/algebra/solvedBoardWords.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..45a66e959cf64d09f9b43bb4d5a393f657adb0a9
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/algebra/solvedBoardWords.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"216124ef9eb4efa3","at":"+1,36 (added)","box":"a","what":"the owner's Q254 (like terms not combined is not solved) and the words over a finished board, joined: a finished board has the letter alone, says so, and says what the other side still holds; solvedBoardWords.test.mjs and letterAloneFinishes.test.mjs"}
++]
+diff --git a/src/StepByStepAlgebraCore.jsx b/src/StepByStepAlgebraCore.jsx
+index 9215b311e4683b1056cffbbf9633491b4d7299bb..06af2636cc03b2661eb195fccee1a56652e6754c 100644
+--- a/src/StepByStepAlgebraCore.jsx
++++ b/src/StepByStepAlgebraCore.jsx
+@@ -42,6 +42,7 @@ import { clientParserSteps, takeStepsWhenIdle, wholeIdlePeriod } from './platfor
+ import { equationLatexOrText, expressionLatexOrText } from './platform/math/typedMathLatex.js';
+ import { typedSideReadable, unreadableSidesMessage } from './platform/algebra/typedSide.js';
+ import { simplificationSlipMessage } from './platform/algebra/simplificationSlipMessage.js';
++import { solvedBoardWords } from './platform/algebra/solvedBoardWords.js';
+ import {
+   chooseSimplifyPart,
+   openSimplify,
+@@ -124,6 +125,9 @@ const CANCEL_KEYS = 'Tab to one and press Enter';
+ // Simplify's parts while Simplify is closed: none are shown.
+ const NO_SIMPLIFY_PARTS = Object.freeze([]);
+ 
++// Never "not alone yet" over a closed question: it may have been finished before that rule, and nothing more can be done on it.
++const unlessClosed = (issue, closed) => (closed && issue?.kind === 'notAlone' ? null : issue);
++
+ // A record that holds the student's saved equation (both sides).
+ const recordHoldsEquation = (record) => {
+   const saved = record?.algebraState?.equation;
+@@ -1255,7 +1259,7 @@ export default function StepByStepAlgebra({
+         setMessage({
+           tone: 'neutral',
+           text: nextSolved
+-            ? 'The variable is isolated. Record your answer when you are ready.'
++            ? solvedBoardWords(nextEquation, { verdictsShown: false })
+             : nextFinalFormIssue
+               ? finalFormIssueMessage(nextFinalFormIssue)
+               : 'Move applied. Continue from the equation shown.',
+@@ -1265,7 +1269,7 @@ export default function StepByStepAlgebra({
+       setMessage({
+         tone: nextSolved ? 'success' : nextFinalFormIssue ? 'growth' : move.productive ? 'success' : 'growth',
+         text: nextSolved
+-          ? (equation.objective?.requireSimplifiedFinalForm ? 'The requested variable is isolated in simplified final form.' : 'The requested variable is isolated. The equation is solved; further simplification is optional.')
++          ? solvedBoardWords(nextEquation)
+           : nextFinalFormIssue
+             ? finalFormIssueMessage(nextFinalFormIssue)
+             : resolution === 'keep'
+@@ -2360,7 +2364,7 @@ export default function StepByStepAlgebra({
+   }, [publishHints, strategicHint]);
+   // An isolated variable whose side is not yet the final form this step
+   // requires (finalFormIssue): what the board says in place of the idle rail.
+-  const finalFormProblem = useMemo(() => (equation?.left && equation?.right ? finalFormIssue(equation) : null), [equation]);
++  const finalFormProblem = useMemo(() => (equation?.left && equation?.right ? unlessClosed(finalFormIssue(equation), disabled) : null), [equation, disabled]);
+   // Placed after the last hook, so hook order stays identical whether or not
+   // the blueprint parsed, and before anything below reads the equation. A
+   // student can't repair the JSON, so this states what happened and points at
+diff --git a/src/platform/algebra/solvedBoardWords.js b/src/platform/algebra/solvedBoardWords.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..017ce1d7890c9056498bec413f72dd2e4e240b12
+--- /dev/null
++++ b/src/platform/algebra/solvedBoardWords.js
+@@ -0,0 +1,36 @@
++/*
++ * WHAT STEP ALGEBRA SAYS OF A FINISHED BOARD, TRUE TO WHAT IS ON IT.
++ *
++ * An equation solved for a letter is finished when the letter stands alone as
++ * written (isSolvedEquation), so "isolated" is true here. What the other side
++ * still holds is said too: w = −9 − 16 is finished, and can still be
++ * simplified. These words decide nothing, and never say that finished work is
++ * wrong or that more is owed. A board that is not finished has its own words
++ * (finalFormIssueMessage: "w is not alone yet").
++ *
++ * With verdicts withheld (a DOL, a test) the words never say "solved".
++ */
++import { expressionIsSimplified } from '../../algebraAstEngine.js';
++
++const letterOf = (equation) => String(equation?.objective?.variable || equation?.variable || 'x');
++const isLetterAlone = (side, letter) => String(side ?? '').replace(/[\s()]/g, '') === letter;
++// One written number, brackets aside: −25, 0.5, (−25)/(4). 5(3) and −9 − 16 are not.
++const ONE_NUMBER = /^[\s(]*-?[\s(]*(?:\d+(?:\.\d+)?|\.\d+)[\s)]*(\/[\s(]*\d+[\s)]*)?$/;
++const isPlainNumber = (side) => {
++  const read = ONE_NUMBER.exec(String(side ?? ''));
++  return Boolean(read) && (!read[1] || expressionIsSimplified(side));
++};
++const isArithmetic = (side) => !/[A-Za-z\\]/.test(String(side ?? ''));
++
++/** The words for a committed equation the engine calls solved. */
++export const solvedBoardWords = (equation, { verdictsShown = true } = {}) => {
++  // 2x + 3y = 6 is finished with no letter alone: its target is a form.
++  if (equation?.objective?.kind === 'linearStandardForm') return 'The equation is now in the target form.';
++  if (!verdictsShown) return 'The variable is isolated. Record your answer when you are ready.';
++  if (equation?.objective?.requireSimplifiedFinalForm) return 'The requested variable is isolated in simplified final form.';
++  const other = isLetterAlone(equation?.left, letterOf(equation)) ? 'right' : 'left';
++  if (isPlainNumber(equation?.[other])) return 'The requested variable is isolated. The equation is solved.';
++  return isArithmetic(equation?.[other])
++    ? `The requested variable is isolated. The equation is solved. You can still simplify the ${other} side, but it is optional.`
++    : 'The requested variable is isolated. The equation is solved; further simplification is optional.';
++};
+diff --git a/tests/platform/solvedBoardWords.test.mjs b/tests/platform/solvedBoardWords.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..e108536deb16a28c6e24f55a7213f3869b058d6b
+--- /dev/null
++++ b/tests/platform/solvedBoardWords.test.mjs
+@@ -0,0 +1,243 @@
++// STEP ALGEBRA SAYS "ISOLATED" ONLY WHERE THE LETTER STANDS ALONE.
++//
++// The owner's rule (Q254, 23 December 2026): an equation with like terms not combined is not solved. Held here:
++//   - over every built-in lesson question that opens this board, and every kind of Solver Race equation, kept as written:
++//     a finished board has the letter alone and the words match it;
++//   - the 20 questions whose board stops short are named: it is not finished, not marked right, and told what is left;
++//   - verdicts withheld, the words never say "solved";
++//   - a closed question, finished before the rule, is not told that its letter is "not alone yet".
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync, readdirSync, statSync } from 'node:fs';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++import React from 'react';
++import { renderToStaticMarkup } from 'react-dom/server';
++import { createServer } from 'vite';
++import { solvedBoardWords } from '../../src/platform/algebra/solvedBoardWords.js';
++import { finalFormIssue, finalFormIssueMessage, getLinearForm, isSolvedEquation, parseEquationInput, splitAdditiveTerms } from '../../src/algebraAstEngine.js';
++import { makePendingMove } from '../../src/algebraDraftState.js';
++import { resolveEquationAfterKeepingMove } from '../../src/algebraSupportLevels.js';
++import { equationLatexOrText, gradeEquationObjective } from '../../functions/shared/serverGrading/stepAlgebraEquationVerdict.mjs';
++import { usesRelationWorkspace } from '../../functions/shared/serverGrading/stepAlgebraRouting.mjs';
++import { resolveFamilyPreviewInstance } from '../../functions/shared/questionFamilyInstance.mjs';
++import { SOLVER_RACE_CATALOG, generateSolverRaceQuestion } from '../../functions/shared/solverRace.mjs';
++import { EQUATION_FAMILIES, issuedScreenQuestion, serverGrade } from './helpers/solverRaceBoards.mjs';
++import { executableSource } from './helpers/sourceContract.mjs';
++
++const ROOT = fileURLToPath(new URL('../../', import.meta.url));
++const read = (file) => readFileSync(path.join(ROOT, file), 'utf8');
++
++const NOT_ALONE = Object.freeze([
++  'Algebra1_Thanksgiving_Packet.json tg-u6-q1',
++  'Algebra1_Thanksgiving_Packet.json tg-u6-q2',
++  'Algebra1_Thanksgiving_Packet.json tg-u6-q3',
++  'Algebra1_Thanksgiving_Packet.json tg-u6-q5',
++  'Algebra1_Thanksgiving_Packet.json tg-u6-q7',
++  'Algebra1_Thanksgiving_Packet_Honors.json tg-u6-q1',
++  'Algebra1_Thanksgiving_Packet_Honors.json tg-u6-q2',
++  'Algebra1_Thanksgiving_Packet_Honors.json tg-u6-q3',
++  'Algebra1_Thanksgiving_Packet_Honors.json tg-u6-q5',
++  'Algebra1_Thanksgiving_Packet_Honors.json tg-u6-q7',
++  'T1_L1_Solving_Linear_Equations.json m3l1-cw-3',
++  'T1_L1_Solving_Linear_Equations.json m3l1-cw-4',
++  'T1_L1_Solving_Linear_Equations.json m3l1-cw-7',
++  'T1_L1_Solving_Linear_Equations.json m3l1-pr-1',
++  'T1_L1_Solving_Linear_Equations.json m3l1-pr-3',
++  'T1_L1_Solving_Linear_Equations.json m3l1-pr-4',
++  'T1_L1_Solving_Linear_Equations.json m3l1-wu-1',
++  'T1_L1_Solving_Linear_Equations_Honors.json m3l1h-cw-3',
++  'T1_L1_Solving_Linear_Equations_Honors.json m3l1h-cw-4',
++  'T1_L1_Solving_Linear_Equations_Honors.json m3l1h-wu-2',
++]);
++
++const jsonFiles = (dir) => readdirSync(dir).flatMap((name) => {
++  const full = path.join(dir, name);
++  if (statSync(full).isDirectory()) return jsonFiles(full);
++  return name.endsWith('.json') ? [full] : [];
++});
++const isStepAlgebra = (node) => ['stepAlgebra', 'algebra'].includes(node.type) || node.toolId === 'stepAlgebra'
++  || (Array.isArray(node.studentActions) && node.studentActions.includes('solveStepByStep'));
++
++/** [name, versions]: each built-in Step Algebra question, and six versions of one a family deals. */
++const lessonQuestions = () => {
++  const found = [];
++  for (const file of jsonFiles(path.join(ROOT, 'teacher-import-jsons'))) {
++    const visit = (node) => {
++      if (Array.isArray(node)) { node.forEach(visit); return; }
++      if (!node || typeof node !== 'object') return;
++      if (isStepAlgebra(node)) {
++        const versions = node.questionFamily
++          ? Array.from({ length: 6 }, (_, index) => resolveFamilyPreviewInstance(node, { index })?.question).filter(Boolean)
++          : [node];
++        found.push([`${path.basename(file)} ${node.questionId || node.id}`, versions]);
++      }
++      Object.values(node).forEach(visit);
++    };
++    visit(JSON.parse(readFileSync(file, 'utf8')));
++  }
++  return found;
++};
++
++/**
++ * The last board (one for each ending) of a student who moves the letter's terms to `side`, the numbers off it, then divides, keeping every step
++ * as written. A letter left negative is divided out both ways: by −3 at once, and by 3 and then × −1 (`signLast`).
++ */
++const boardsKeptAsWritten = (start, side, signLast = false) => {
++  const letter = start.objective?.variable || start.variable || 'x';
++  const other = side === 'left' ? 'right' : 'left';
++  const holds = (term) => new RegExp(`(^|[^A-Za-z])${letter}([^A-Za-z]|$)`).test(term.magnitudeText);
++  const ends = [];
++  let last = null;
++  let equation = start;
++  for (let step = 0; step < 8 && !isSolvedEquation(equation); step += 1) {
++    const term = splitAdditiveTerms(equation[other]).find(holds) || splitAdditiveTerms(equation[side]).find((entry) => !holds(entry));
++    let move = null;
++    if (term) {
++      if (term.magnitudeText.trim() === '0') break;
++      move = { operation: term.sign < 0 ? 'add' : 'subtract', operand: term.magnitudeText };
++    } else {
++      const coefficient = getLinearForm(equation[side], letter)?.coefficient;
++      if (!coefficient || coefficient === 1) break;
++      if (coefficient < 0 && !signLast) ends.push(...boardsKeptAsWritten(equation, side, true));
++      if (signLast && coefficient === -1) move = { operation: 'multiply', operand: '-1' };
++      else move = { operation: 'divide', operand: String(signLast ? Math.abs(coefficient) : coefficient) };
++    }
++    const pending = makePendingMove({ equation, ...move });
++    const next = resolveEquationAfterKeepingMove(pending, pending.requiredCancellationSides);
++    if (!next || (next.left === equation.left && next.right === equation.right)) break;
++    equation = next;
++    last = equation;
++  }
++  return last ? [last, ...ends] : ends;
++};
++/** The last board of each way through (the letter's terms to the left, or to the right), finished or not. */
++const lastBoards = (question) => {
++  try {
++    if (usesRelationWorkspace(question)) return [];
++    const start = parseEquationInput(question);
++    if (!start?.left || !start?.right || (start.objective?.kind || 'isolate') !== 'isolate') return [];
++  } catch { return []; }
++  return ['left', 'right'].flatMap((side) => {
++    try { return boardsKeptAsWritten(parseEquationInput(question), side); } catch { return []; } // a formula this route cannot read
++  });
++};
++
++/** Read off the board itself, apart from the words' own code: is a side the bare letter? */
++const letterStandsAlone = (equation) => {
++  const letter = equation.objective?.variable || equation.variable || 'x';
++  return [equation.left, equation.right].some((side) => side.replaceAll('(', '').replaceAll(')', '').trim() === letter);
++};
++/** True when the board is finished and its words are true; false when it stops short of the letter alone, which it is told; null for a way that ends elsewhere. */
++const wordsMatch = (equation, name, markedRight) => {
++  const board = `${name}: ${equation.left} = ${equation.right}`;
++  if (!isSolvedEquation(equation)) {
++    const issue = finalFormIssue(equation);
++    if (issue?.kind !== 'notAlone') return null;
++    assert.equal(letterStandsAlone(equation), false, board);
++    assert.equal(markedRight(equation), false, `${board}: like terms not combined is not solved`);
++    assert.doesNotMatch(finalFormIssueMessage(issue), /isolated|solved/, board);
++    return false;
++  }
++  const shown = solvedBoardWords(equation);
++  assert.equal(letterStandsAlone(equation), true, board);
++  assert.equal(markedRight(equation), true, `${board}: marked right`);
++  assert.match(shown, /\bis isolated\b/, board);
++  // "Solved" with arithmetic left on the board always says what is left.
++  const arithmeticLeft = [equation.left, equation.right].some((side) => !/[A-Za-z]/.test(side) && /\d\s*[-+*/(]|\)\s*[-+*/(]/.test(side) && !/^[\s()-]*\d+[\s)]*\/[\s(]*\d+[\s)]*$/.test(side));
++  if (arithmeticLeft) assert.match(shown, /simplif/, board);
++  assert.doesNotMatch(shown, /not (yet )?(solved|finished|done|correct)|wrong|must|have to|need to/i, `${board}: finished work told it is not`);
++  assert.doesNotMatch(solvedBoardWords(equation, { verdictsShown: false }), /solved|correct|right answer|optional/i, `${board}: a verdict while verdicts are withheld`);
++  return true;
++};
++
++/** The lesson's marker, and the race's own (they are not the same grader). */
++const lessonMarks = (question) => ({ left, right }) => {
++  const { part } = gradeEquationObjective(question, { equation: { left, right } });
++  return part.isComplete && part.isCorrect;
++};
++const raceMarks = (question) => ({ left, right }) => serverGrade(question, { finalEquation: equationLatexOrText({ left, right }) }).isCorrect === true;
++
++test('every built-in lesson question kept as written: a finished board has the letter alone and says so, and the 20 that stop short are not finished and are told what is left', () => {
++  const stopsShort = new Set();
++  let finished = 0;
++  for (const [name, versions] of lessonQuestions()) {
++    for (const question of versions) {
++      for (const equation of lastBoards(question)) {
++        const match = wordsMatch(equation, name, lessonMarks(question));
++        if (match) finished += 1;
++        if (match === false) stopsShort.add(name);
++      }
++    }
++  }
++  assert.ok(finished >= 39, `${finished} finished boards`);
++  assert.deepEqual([...stopsShort].sort(), [...NOT_ALONE]);
++});
++
++test('Solver Race, marked by the race: the same, for every kind of equation', () => {
++  const stopsShort = {};
++  for (const structure of SOLVER_RACE_CATALOG.filter((entry) => EQUATION_FAMILIES.includes(entry.challengeFamily))) {
++    for (let seed = 0; seed < 12; seed += 1) {
++      const question = generateSolverRaceQuestion(structure, `words-${seed}`);
++      for (const equation of lastBoards(issuedScreenQuestion(question))) {
++        if (wordsMatch(equation, structure.id, raceMarks(question)) === false) stopsShort[structure.id] = (stopsShort[structure.id] || 0) + 1;
++      }
++    }
++  }
++  for (const id of ['solverRace_linearEquation_both_sides', 'solverRace_linearEquation_signed_both_sides']) assert.ok(stopsShort[id] > 0, `${id}: the case is reached`);
++});
++
++test('the words, one by one', () => {
++  const say = (left, right, extra = {}, options) => solvedBoardWords({ left, right, variable: 'w', objective: { kind: 'isolate', variable: 'w', ...extra } }, options);
++  assert.equal(say('w', '(- 16) - (9)'), 'The requested variable is isolated. The equation is solved. You can still simplify the right side, but it is optional.');
++  assert.equal(say('5(3)', '(w)'), 'The requested variable is isolated. The equation is solved. You can still simplify the left side, but it is optional.');
++  assert.equal(say('w', '6/4'), 'The requested variable is isolated. The equation is solved. You can still simplify the right side, but it is optional.');
++  for (const done of ['-25', '(-25)', '0.5', '-(25/4)', '(5)/(2)']) assert.equal(say('w', done), 'The requested variable is isolated. The equation is solved.', done);
++  assert.equal(say('w', '(y - b)/m'), 'The requested variable is isolated. The equation is solved; further simplification is optional.', 'a formula: as before');
++  assert.equal(say('w', '-25', { requireSimplifiedFinalForm: true }), 'The requested variable is isolated in simplified final form.');
++  assert.equal(say('w', '-9 - 16', {}, { verdictsShown: false }), 'The variable is isolated. Record your answer when you are ready.');
++  for (const verdictsShown of [true, false]) {
++    assert.equal(solvedBoardWords({ left: '2 x + 3 y', right: '6', variable: 'x', objective: { kind: 'linearStandardForm', variables: ['x', 'y'] } }, { verdictsShown }), 'The equation is now in the target form.', 'no letter is isolated in 2x + 3y = 6');
++  }
++});
++
++test('the board says these words in both places a move is answered, only when the engine calls the equation solved; the file marks nothing', () => {
++  const board = executableSource(read('src/StepByStepAlgebraCore.jsx'));
++  assert.match(board, /text: nextSolved\s*\? solvedBoardWords\(nextEquation, \{ verdictsShown: false \}\)/);
++  assert.match(board, /text: nextSolved\s*\? solvedBoardWords\(nextEquation\)/);
++  assert.match(board, /text: equationIsSolved\(nextEquation\)\s*\? `\$\{result\.step\.description\}\. The equation is now in the target form\.`/);
++  assert.doesNotMatch(board, /variable is isolated/, 'no other sentence says it');
++  const words = executableSource(read('src/platform/algebra/solvedBoardWords.js'));
++  assert.deepEqual(words.match(/^import .*$/gm), ["import { expressionIsSimplified } from '../../algebraAstEngine.js';"]);
++  const importers = [];
++  const walk = (dir) => readdirSync(path.join(ROOT, dir)).forEach((name) => {
++    if (name === 'node_modules') return;
++    const file = `${dir}/${name}`;
++    if (statSync(path.join(ROOT, file)).isDirectory()) walk(file);
++    else if (/\.(m?js|jsx)$/.test(name) && /['"][^'"]*\/solvedBoardWords\.js['"]/.test(read(file))) importers.push(file);
++  });
++  walk('src');
++  walk('functions');
++  assert.deepEqual(importers, ['src/StepByStepAlgebraCore.jsx'], 'nothing that grades reads it');
++});
++
++test('a closed question whose saved board stops at 3w − 2w is told nothing new; an open one is told what is left', async () => {
++  const server = await createServer({ root: ROOT, server: { middlewareMode: true }, appType: 'custom', logLevel: 'silent' });
++  try {
++    const { default: Board } = await server.ssrLoadModule('/src/StepByStepAlgebraCore.jsx');
++    const question = { type: 'stepAlgebra', prompt: 'Solve for w.', equation: '3w + 9 = 2w - 16', solveFor: 'w' };
++    const draw = (left, disabled) => renderToStaticMarkup(React.createElement(Board, {
++      question, onStateChange() {}, showPrompt: false, disabled,
++      questionRecord: { status: disabled ? 'correct' : 'attempted', algebraState: { equation: { ...parseEquationInput(question), left, right: '-25' } } },
++    }));
++    const open = draw('-(2 w) + (3 w)', false);
++    assert.match(open, /data-final-form-issue="notAlone"[^>]*>w is not alone yet: the left side is −2w \+ 3w\. Use Simplify to finish that side\.</);
++    const closed = draw('-(2 w) + (3 w)', true);
++    assert.doesNotMatch(closed, /not alone yet|data-final-form-issue/);
++    // What a closed board says in that place is what it says for any finished one: main's own line.
++    const idle = (html) => html.match(/<div class="algebra-operation-idle-hint[^>]*>[^<]*/g);
++    assert.deepEqual(idle(closed), idle(draw('w', true)));
++  } finally {
++    await server.close();
++  }
++});
+-- 
+2.43.0
+

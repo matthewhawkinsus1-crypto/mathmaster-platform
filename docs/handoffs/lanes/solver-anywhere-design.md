@@ -11,6 +11,12 @@ Deliverable: `docs/plans/2026-12-20-solver-on-any-question-design.md` and static
 
 **The lead's question: the third skipped test in my platform runs.** It is `tests/platform/kGrading_classroomRegradePlan.test.mjs:507`, "the stored shapes and the old verdicts are the pre-K code's own". It is skipped with "commit 4dc216e is not in this clone": it checks its fixtures against that old commit (`PRE_K_COMMIT`, `tests/platform/helpers/classroomRegradeFixtures.mjs:34`), and this container's clone is shallow (`git rev-parse --is-shallow-repository` is `true`; `git cat-file -t 4dc216e` fails). It is the environment, not the slice: the same three skips appear in every one of my runs (3a, 3b and slice 4). The other two are `real callable transaction: approved grade, canonical export, receipt, reversal and denial agree` and `real callable uses canonical Challenge credit without attempts and preserves a fully waived missing grade`, which are presumably the two your runs also skip.
 
+## NEW BASE, 25 Dec, 18:25 UTC: `3ddc815015ae` (#1013), by the lead's word, until it merges
+
+- The letter pair is row 14 of joined set E (finisher: the survey lane; audit two). On the new base: `slice-patches/on-3ddc8150/`; the second file is a new cut, `134aee050bd2`, one ledger record joined. The lost-work fix `47461b52ad77` and Start over `210c6bc80c3b` too, the same way. No code, test or note line changed.
+- The fourteen: being cut on it. 3A clashes in code there.
+- The runs under way on `bbd2fce5a9fd` go on.
+
 ## NOW, 25 Dec, 16:30 UTC: the stop is lifted; three pieces, all on main `bbd2fce5a9fd`
 
 | Piece | File, sha256, tree | The owner | Audit | Checks |
