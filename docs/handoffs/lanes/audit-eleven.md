@@ -10,6 +10,7 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 
 | Patch | sha256 | Base | Tree | Verdict |
 | --- | --- | --- | --- | --- |
+| Pull request #1013, the approved set of 25 December: what the joining could have broken (asked by the integrator) | head `3ddc815015ae`; REFUSED-SETTINGS in it is `850aa27aa2a3…` | main `6542e086487e` | `5093e2820604` (read here) | **TAKE for the joining.** Thirteen merge commits; four were joined by hand, in 16 files: 11 ledger files and 5 others. No ledger record lost or invented. The five others keep every line of both sides; two lines are written new, each the plain sum of both sides. The three tests still need the administrator: 24 pass, and 22 fail if the made-up address is not the administrator. Audit nine has answered on REFUSED-SETTINGS: TAKE. No removed export is still imported. 4,083 and 939 tests the set does not change: 0 fail. Lint 0, ledger 0, build 0 (hundred-and-thirteenth round) |
 | LATER-ROW-348-TIES: time never breaks a tie in the Rush games and Graph the Line (Live Challenge lane, at `698230b8f`) | `e99e0bd707c9…` | the lane's files 1 to 10 on main `ec2d0ec5700a`, then file 11 (`e9864b271cbb…`, one test), tree `0be1a52e6ba0` | `43f565385094` (matches) | **TAKE once the owner says yes (the lane's question 4); it lands only after file 2.** One ranking measure is dropped; one caller ranks a round, at its close, so no closed round is ranked again. Tied students share a place and its points, as before. No other words in the program say speed decides. The old rule put back: 2 tests red. Ledger 0 from file 11, lint 0. Live only with a functions release (hundred-and-twelfth round) |
 | Places lane's landing set, new student view groups 2 to 9, 29 patches, `slice-patches/landing/` at `a4b7a9b41`; and `950-join.diff` `2ac88a0d4138…` | as the lane's README; all 29 checksums match | main `ec2d0ec5700a` | group ends `69857d6a945e`, `cd71da43a4bb`, `1613481cf9b6`, `2ca932ae01d4`, `006607c6bfbb`, `d9a7e397f470`; all 29 trees match | **Groups 2 to 4: TAKE** (46 and 47 on audit eight's word). **Groups 5 to 8: the trees and records are confirmed and the lines are the ones I took; file 71's new driver lines TAKE. Group 9: trees and records confirmed; I held no copy of 91 and 92 to compare.** Switch off, the build is identical to main's, 812 files, after group 4 and after group 9. Ledger 0 for every group against the one before. The #950 join gives `9a4d1f84d2a5` (hundred-and-eleventh round) |
 | ROW-641-NOT-STARTED-ONE-LINE, second cut (grades 6 to 8 lane, at `21f277109`) | `585b6dc61e6e05f8…` | main `ec2d0ec5700a` | `02dbd91abc9f` (matches) | **TAKE; the owner's Q504, and his yes to the bytes: teacher Home +596, student Home +11, sign-in 0 (my measure; the lane's is +593 and +10).** My change is made: the rule is in a teacher file. The press-height check now asks for 44 px. The Home badge check that failed in the lane's run fails four at a time on main's own code here too, 12 of 12, and passes alone: load, not this patch. Ledger 0, lint 0 |
@@ -7300,6 +7301,67 @@ a larger tie is cut by the alphabet; worth a look now that ties are more common.
 
 **Not checked:** a browser; the emulator tests (the lane reports 129 pass); bytes (the set-up sentences are
 shorter); a full suite.
+
+## Hundred-and-thirteenth round, 25 December: pull request #1013, the joining
+
+The integrator asked for a read of what the joining could have broken, not of the parts. #1013, branch
+`claude/pr-approved-set-25-december`, head `3ddc815015ae`, tree `5093e2820604`, on main `6542e086487e`:
+80 commits, 13 of them merges. Lint 0. Ledger from main 0. The build passes, first load within baseline.
+
+### 1. Every merge commit
+
+For each of the 13 I made the same merge again with no hand and compared the committed merge with it. Nine
+are exactly the automatic merge. Four differ, only in the files where git stopped:
+
+| Merge | Files joined by hand |
+| --- | --- |
+| `ab2f25eca8`, #1003 with #1006 into #1005 | 3 ledger files; `StudentLearningPath.jsx`; `WeeklyPathGoalPanel.jsx` |
+| `5207283d40`, #1009 into #1005 | 1 ledger file (`App.css.json`) |
+| `17cfaff82d`, main into the administration branch | 5 ledger files; `TeacherWorkspace.jsx`; `tests/platform/helpers/rerenderingComponent.mjs`; `tests/rules/securityRules.test.mjs` |
+| `eeb81e3b2a`, administrator files 2 and 3 | 2 ledger files |
+
+So not only ledger records: three program files and two test files were joined by hand, inside two of the
+parts.
+
+- **Ledger files, all 11:** every record of both sides is in the join, and no record is in the join that
+  neither side had.
+- **`StudentLearningPath.jsx`, `TeacherWorkspace.jsx`, `securityRules.test.mjs`:** every line either side
+  added is there, and no line is there that neither side has.
+- **`WeeklyPathGoalPanel.jsx`:** one line is written new. One side wrapped the line in `StudentReads`; the
+  other added `data-clutter` to it. The join has the wrapped line with `data-clutter`.
+- **`rerenderingComponent.mjs`:** one side gave the loader `standIns`, the other `plugins`. The join takes
+  both, `({ standIns = [], plugins = [] } = {})`, and uses both.
+
+The three polish rows I audited (655, 659, 669) are in the set with the same program and test lines as the
+cuts I took.
+
+### 2. The last commit
+
+Three tests (`classJoinedAt`, `pastClasses`, `signInOff`) take `ROOT_ADMIN_EMAIL` from
+`tests/support/standInAdministrator.mjs`; `rolePolicy.mjs` no longer has it. Each uses the address to make
+the server call as the administrator. 24 of 24 pass. With the stand-in changed so that the made-up address
+is not the administrator, 22 of the 24 fail. They still prove what they proved.
+
+### 3. REFUSED-SETTINGS
+
+Audit nine has answered on its own page: `850aa27aa2a3`, TAKE, nothing owed; "Only that test differs, and it
+now checks more." The commit in the set has the same lines as the lane's file. I read the changed test: it
+passes the new helper in, and one assertion is added; none is taken away.
+
+### 4. Clashes git does not show
+
+- **Exports.** One export is removed by the set and not put back, `ROOT_ADMIN_EMAIL`. Every file that still
+  imports that name, 67 of them, takes it from the stand-in. None takes it from `rolePolicy`.
+- **Files two parts share:** 11 program files. The platform test files the set does NOT change that name
+  any of them: 378 files, **4,083 tests, 4,083 pass.**
+- **Tests that ask something of every tool,** not changed by the set and not in the run above: 69 files,
+  **939 tests, 939 pass.** The set changes no Plane Space file.
+
+**TAKE for the joining.**
+
+**Not checked:** the parts themselves, beyond the three rows named; the commits that are not merges against
+their lanes' files, but for those three and REFUSED-SETTINGS; the 6 integration and 7 rules test files that
+name a shared file (they need the emulator); a browser; a full suite.
 
 ## A standing step from 23 December: workflow files must parse and keep their jobs
 
