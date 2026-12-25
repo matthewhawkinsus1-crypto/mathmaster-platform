@@ -4,6 +4,24 @@ The audit lane for the student polish patches. It builds nothing and fixes nothi
 
 ## Verdicts
 
+### 25 Dec 18:11 UTC: student screens' set three, read on `ec2d0ec5700a` and on main's newest `6542e0864871`
+
+Branch `claude/lane-polish-student-screens`, commit `5c21917338a2`, `slice-patches/student-screens/set-three-ec2d0ec5/`, in number order. The same files go on both.
+
+| | sha256 | Tree on `ec2d0ec5700a` | Tree on `6542e0864871` | Word |
+| --- | --- | --- | --- | --- |
+| 01 S6-PRACTICE-IN-RECOVERY | `49955366a1a4` | `2cd08ba66f47` | `accf038aafad` | **TAKE** (yes: group 14, S6) |
+| 02 N96-SECTION-NAMES-WHOLE | `e4e4fb2c4c4a` | `3d1769bced0a` | `90cd77fec2af` | **TAKE** (switch off) |
+| 03 ROW-286-NO-GRAPH-PRAISED | `20400fba0d10` | `f088a5145a9c` | `2217088669fe` | **TAKE once the owner says yes** |
+
+All three also need `polish-screens` green on the end tree they land with.
+
+- **01:** the four edited expectations change "practise" to "practice" and nothing else. No other place on main says "practise other skills".
+- **03:** a question that asks for a graph keeps its words letter for letter. No mark changes: only the message is chosen differently.
+- **Ran on `2217088669fe`:** ledger from main 0; order and own tests 45 of 45; the platform tests that name a changed file 1,340 of 1,340. Sealed rig `ea9fbd901`: `feedbackTeaches.mjs` 158 checks and `newStudentViewScreens.mjs` 49, both exit 0. With main's product code they are red at exactly the four Number Line checks, and at the section names at 1024 wide and at 200% text.
+- **Not run by me:** `polish-screens`, any full suite.
+- **Note:** `newStudentViewScreens.mjs` is in no CI job, so nothing in CI guards 02.
+
 ### 25 Dec 17:35 UTC: Safari lane, four of the six are ready, on main `ec2d0ec5700a`: TAKE
 
 SAFARI-ROW-PRESS, IPHONE-BOX-ZOOM, the rail patch in its form after it (`2cb4ce1c83a0`), ATTENDANCE-NO-DAY-TO-COME; hashes in the table below. **The four by themselves: end tree `e94e7f76dbcb`.** The lane's jobs ran on the six (`fc25d0f2b513`), not on this tree; the two patches left out touch none of the four's files.
