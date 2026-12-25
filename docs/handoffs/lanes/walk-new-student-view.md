@@ -2,59 +2,45 @@
 
 Lane of the lanes lead. Branch `claude/lane-walk-new-student-view`. Audit: the student polish audit. Rules: `lane-rules.md` and `brief-2026-12-25.md` on `claude/lanes-lead`.
 
-## Now (25 December 2026, 17:17 UTC): eight fixes cut and taken by the audit. NOT READY YET: 16 CI jobs still run
+## Now (25 December 2026, 18:30 UTC): seven fixes, cut again on the head of #1013. NOT READY YET
 
-**Patch 3 is WITHDRAWN.** The student screens lane's ROW-266 (`claude/lane-polish-student-screens`, `slice-patches/student-screens/on-bbd2fce5/05-ROW-266-TEST-NOT-TAKEN.patch`, sha256 `74e09b6e5537…`) is the same change to the same line, audited, and adds nothing to the first load. This lane found the fault again and missed that it was held. The others keep their numbers and hashes. Patches 1, 2, 4, 5, 6 and 7 were each seen to apply on top of ROW-266; 8 touches none of its files.
-
-- **Base:** main `ec2d0ec5700ad47fd8972fba3ffc81d9eded20b2` (moved at 16:26; the walk and the pictures are from `bbd2fce5a`, and #1006 changes no file of these). They touch different files and apply alone or together, in any order, but for one: patch 9 needs patch 6 first.
-- **All eight together:** tree `0cf5fe98b98c388c35e8593c82526e3775a76409`. With the student screens lane's ROW-109 (`713566990a65`) first, as the lanes lead orders: `0be3629ca74d54629613cb2b90c240a9d45ea51b`. ROW-109 and patch 5 share no file, so patch 5 needed no new cut. Without patch 8: `84e1650806028ab7d6e30934acf316209add9645`. Server functions touched: none.
+- **Base:** the head of pull request #1013, `3ddc815015ae15e78e2d525cc786ba8148faa0cb`, tree `5093e2820604`, by the lanes lead's order of 18:26. Not main's tip.
+- **All seven together:** tree `299b4841e9ba842141c50a2a6da47164f73e1011`. They touch different files and apply in any order, but for one: patch 9 needs patch 6 first. Server functions touched: none.
 - **Folder:** `slice-patches/student-walk/`.
 
 | Patch | Full sha256 | Tree, alone | Owner |
 | --- | --- | --- | --- |
-| `1-PHONE-ROW-SAYS-WHEN-DUE` | `09fecf1f5c236291ab8f00a47899cc3214640f844e0b799539844e01f327c73b` | `022157c521f8` | switch off: nothing changes today |
-| `2-CRUMB-SAYS-THIS-ASSIGNMENT` | `1d3ac150d3b2944ab21f85cad7f90ee885e23f9153c7ce6c95bf5c78ea5220ce` | `66fd675e9478` | switch off: nothing changes today |
-| `4-TEST-REVIEW-GO-ON-ONE-LINE` | `8cfdbe3d084f304b7ba23df796076c7bffc2985d32070a671eecdd42c20a384c` | `b98b24bb93b8` | owner's yes, 16:23 UTC, group 14, S12: the patch is exactly the line |
-| `5-LIVE-ROUND-NO-POINTS-NO-PLACE` | `fae6647e4a5741b7beeb40906dbc401cfbea2a35bbd3972bdb7046b5be32803a` | `5c27a9aaa103` | owner's yes, 16:23 UTC, group 14, S13; does less than the line (below), ruled inside the yes by the lanes lead, 16:26 |
-| `6-MARKS-STAY-WITH-THE-FORMULA` | `cc13d114968f675d9dd64f1a08d4fa8091ce4009f5d9730729828447a57b7745` | `8c8235494cc3` | owner's yes, 16:23 UTC, group 14, S14; does less than the line (below), ruled inside the yes by the lanes lead, 16:26 |
-| `7-SCRATCHPAD-SHOWS-THE-QUESTION` | `ab80a1260384e0b913eab4ee88fe91ac8f36cbacb1f0087c8725a4f19caec246` | `8c626dc5b538` | owner's yes, 16:23 UTC, group 14, S15; does less than the line (below), ruled inside the yes by the lanes lead, 16:26 |
-| `8-SIDE-MENU-AT-LARGER-TEXT` | `d53a713f7e4e2615f51f48a2cf75fa87c86a8e31993342c47fe47343b7328db1` | `2649b8697294` | switch off: nothing changes today |
-| `9-MARKS-STAY-IN-THE-QUESTION-ON-6` | `c18077c2cdea4aa0c5365436d0680dacae167bc287f5547b6cf1905940133932` | `cef528616039`, on 6 | goes with 6, S14 |
+| `1-PHONE-ROW-SAYS-WHEN-DUE` | `09fecf1f5c236291ab8f00a47899cc3214640f844e0b799539844e01f327c73b` | `c9430d2545fd` | switch off: nothing changes today |
+| `2-CRUMB-SAYS-THIS-ASSIGNMENT` | `1d3ac150d3b2944ab21f85cad7f90ee885e23f9153c7ce6c95bf5c78ea5220ce` | `f6e6e3e33cbd` | switch off: nothing changes today |
+| `4-TEST-REVIEW-GO-ON-ONE-LINE` | `8cfdbe3d084f304b7ba23df796076c7bffc2985d32070a671eecdd42c20a384c` | `dd45612e19c7` | yes, S12 |
+| `5-LIVE-ROUND-NO-POINTS-NO-PLACE` | `cacc4c27eff6203ddf3c0dd6701d37590fb84da792eb9d95634924656825cea6` | `b06355100997` | yes, S13; does less than the line |
+| `6-MARKS-STAY-WITH-THE-FORMULA` | `cc13d114968f675d9dd64f1a08d4fa8091ce4009f5d9730729828447a57b7745` | `3baf79266348` | yes, S14; does less than the line |
+| `7-SCRATCHPAD-SHOWS-THE-QUESTION` | `ab80a1260384e0b913eab4ee88fe91ac8f36cbacb1f0087c8725a4f19caec246` | `c00b29236712` | yes, S15; does less than the line |
+| `9-MARKS-STAY-IN-THE-QUESTION-ON-6` | `c18077c2cdea4aa0c5365436d0680dacae167bc287f5547b6cf1905940133932` | `3d7e563bdc46`, on 6 | yes, S14, with 6 |
 
-**Where a patch does less than the line the owner said yes to:**
+The owner's yes is to group 14, 16:23 UTC. **Where a patch does less than its line** (ruled inside the yes by the lanes lead, 16:26): 5 still says the place in Grand Prix and the rush games, where the place is the score; 6 and 9 do not reach printed worksheets; 7 leaves what ends another way ("Points:" on a graph, for one).
 
-- **S13, patch 5.** "No points this round." and no place, but not in Grand Prix and the rush games, where the place is the score and is still said.
-- **S14, patches 6 and 9.** "On every screen": with 9, sentences and the question's own text have it. Printed worksheets are drawn by other code and do not.
-- **S15, patch 7.** "Response:", "Responses:" and "Matches:" come off the card. A few tools end another way ("Points:" on a graph, for one) and still show it, as today.
+**Only patch 5's hash is new:** its ledger record joins #1005's for the same file. No line of its code or tests changed. The other six are byte for byte what the audit took.
 
-**The audit's word (student polish audit, its page at `ddffd8474`): TAKE for all eight, at the hashes above, end tree `0cf5fe98b98c`.** It also ran the 1,344 platform tests that name a changed file on that tree: all pass.
+**WITHDRAWN: 3 and 8.**
 
-**Pictures, before and after**, in CI's fonts, made-up students only: [1](walk-new-student-view/1-phone-row-due.jpg), [2](walk-new-student-view/2-crumb.jpg), [4](walk-new-student-view/4-review-go.jpg), 5 [before](walk-new-student-view/5-live-before.jpg) and [after](walk-new-student-view/5-live-after.jpg), [6](walk-new-student-view/6-marks.jpg), [7](walk-new-student-view/11-scratchpad.jpg), [8](walk-new-student-view/12-side-menu-larger-text.jpg). In picture 2 the two sides are two different made-up assignments; in pictures 6 and 7 the "before" is the preview build, where these parts are drawn by the same code as main's.
+- **3** is the student screens lane's ROW-266.
+- **8, the side menu at larger text.** #1005, in this base, enlarges the whole page for that student, and the new view's own rules enlarge it again. Measured on this base: "Assignments" is still cut at all three sizes; with the one doubled rule taken out it fits at all three. The student view frame lane's `SV-2e-larger-text-once` takes out that rule, so it is the cure. **Until SV-2e lands, the menu is cut for that student once the switch is on.** Offered to that lane: this lane's laptop measurement for `newStudentViewBarText.mjs`, in this branch's history at `539f67659`.
 
-**Ran:**
+**Pictures, before and after**, from `bbd2fce5a`, in CI's fonts, made-up students only: [1](walk-new-student-view/1-phone-row-due.jpg), [2](walk-new-student-view/2-crumb.jpg), [4](walk-new-student-view/4-review-go.jpg), 5 [before](walk-new-student-view/5-live-before.jpg) and [after](walk-new-student-view/5-live-after.jpg), [6](walk-new-student-view/6-marks.jpg), [7](walk-new-student-view/11-scratchpad.jpg). In picture 2 the two sides are two different made-up assignments. In pictures 6 and 7 the "before" is the preview build, where these parts are drawn by the same code as main's.
 
-- Each patch's own test fails on main's code and passes with the fix.
-- The 345 platform test files that read a changed file or scan the source: 3,736 of 3,736, on patches 1 to 6 with the withdrawn 3. For patch 7, every platform test that names the scratchpad or a grader's details: 856 of 856. For patch 8, every platform test that names the new view's components: 50 of 50, and its browser check: with the change all sizes pass; without it, red at the laptop's three sizes for a student with larger text and nowhere else.
-- For patch 9's new cut, on all eight and main `ec2d0ec5700a`: the 76 platform test files that name `QuestionPrompt`, `MathText` or the ledger notes, 830 of 830.
-- Switch ledger from main over the whole set: exit 0, 24 hunks, none without a box. `switchLedger.test.mjs`: 14 of 14.
-- `oxlint`: no error. `npm run build`: passes. First-load budget: within baseline.
-- First load by content, against main: sign-in 0, student Home 7 bytes fewer, teacher Home 7 bytes fewer (on all eight).
+**Ran on this base, all seven together:** ledger exit 0 in one step, 23 hunks, none without a box; `switchLedger.test.mjs` and the patches' own platform tests, 76 of 76; `oxlint` 0; first load by content: sign-in 0, student Home 9 bytes fewer, teacher Home 9 bytes fewer.
 
-**A red, found and cured before anything rested on it:** the first cut of patch 9 (`ee4eebf09b50`) turned one of main's own platform tests red (`promptLineBreaks.test.mjs`, 804 of 805): it had rewritten the line of source that test looks for. The new cut keeps that line; the test passes unedited.
+**Not finished here, so nothing is ready:** `polish-screens` and the 16 CI jobs that open the changed screens (asked 17, finished 0), the platform tests that read a changed file, and the audit's word on this base.
 
-**CI's browser jobs, in CI's fonts, rig `308fa23a5`, no alarm:**
+**Ran on main `ec2d0ec5700a`, all eight with patch 8 (`0cf5fe98b98c`). Evidence for that base only:**
 
-| Job | Tree | Result |
-| --- | --- | --- |
-| `polish-screens` | all eight, `0cf5fe98b98c` | PASS, 54 of 54 commands exit 0 |
-| `pass3-live-challenge-shell` | ROW-109, then all eight, `0be3629ca74d` | PASS, no findings |
-| the same, with main's own unedited `liveChallengeShellQa.mjs` | the same but for that file, `0a780f15a5f5` | red at one place and nowhere else, as it must be: "shell-qa-p3-s02: the results do not say 'You placed 4th of 4'" (1 finding) |
+- The student polish audit (`ddffd8474`): TAKE for all eight, and 1,344 of 1,344 platform tests.
+- `polish-screens`: PASS, 54 of 54 commands.
+- Of the 16 other jobs, 6 finished and passed; the rest were stopped when the base changed.
+- Patch 5 with ROW-109 first: `pass3-live-challenge-shell` PASS. With main's own unedited `liveChallengeShellQa.mjs`: red at one place and nowhere else, "the results do not say 'You placed 4th of 4'".
 
-**Not finished, so nothing is ready:** 16 CI jobs that open the changed screens, on all eight: asked 16, finished 0. The full platform suite is not run, by the brief.
-
-**One expectation of main's own check is changed, in patch 5.** `tests/browser/liveChallengeShellQa.mjs`, the line that works out the sentence each results card must say. Old: the model's place sentence. New: the model's sentence, told whether the round earned nothing. It still asks for that exact sentence. Main's own copy against the patched app is red at that one place and nowhere else (below).
-
-**A check of main's is widened, in patch 8:** `tests/browser/newStudentViewBarText.mjs` measured the phone's bottom bar and now measures the laptop's side menu too. Nothing it asked before is dropped.
+**One expectation of main's own check is changed, in patch 5.** `tests/browser/liveChallengeShellQa.mjs`, the line that works out the sentence each results card must say. Old: the model's place sentence. New: the model's sentence, told whether the round earned nothing. It still asks for that exact sentence.
 
 **May meet another patch:** patch 1 and the blank-submit lane's `LATE-ANSWERS-ON-LISTS` both change `nextChipFor` in `studentNextWork.js`. Theirs goes first; this lane cuts again.
 
@@ -96,6 +82,6 @@ Lane of the lanes lead. Branch `claude/lane-walk-new-student-view`. Audit: the s
 | Warm-Up, last question right, phone | "When time ends, your latest completed answers are turned in" stays under "Question complete" | no | student | `assignmentWorkspaceView.jsx:1643` | Warm-Up |
 | Live Challenge, worked solution after a round | Mathematics typed, not set: "x+2 and x-2", "(2)(-2)=-4"; and an answer of three parts gives only the third, "Constant term -4." | yes | student, teacher | the question bank | A.7B |
 | My Math Path, first page (NOT this lane's to fix while #1003 and #1006 are open) | All four weekly sessions say "Practice for this skill is being prepared", yet the page says "0 / 100" and "Finish 4 more sessions to earn at least 80." Below, "Pick any of these" stands over tiles that all say "Coming soon". [Picture](walk-new-student-view/10-path-coming-soon.jpg). The stand-ins hold no practice questions, so check it on real ones first | yes | student | | Devon Hale |
-| New student view, laptop, a student with larger text | "Assignments" in the side menu is cut at the edge of the window and runs past the menu. [Picture](walk-new-student-view/12-side-menu-larger-text.jpg). **Fixed, patch 8** | yes | student | `studentNext.css`, `.sv-place` | Kai Price |
+| New student view, laptop, a student with larger text | "Assignments" in the side menu is cut at the edge of the window and runs past the menu. [Picture](walk-new-student-view/12-side-menu-larger-text.jpg). **Held:** SV-2e, student view frame lane (patch 8 withdrawn) | yes | student | `studentNext.css`, `.sv-place` | Kai Price |
 | Any question, a student with larger text | Sizes do not agree: the hint card and "Start question over" are very large, the task and the answer's label stay small. **Left:** open pull request #1005 changes how larger text is sized | yes | student | | Kai Price, Solving for a Variable |
 | Question tools, More | It opens to one button, "Start question over", laid over the other tools | no | student | | Classwork 3 |

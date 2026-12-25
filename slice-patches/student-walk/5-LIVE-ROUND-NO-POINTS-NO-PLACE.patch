@@ -14,16 +14,18 @@ index 000000000..ab46b1cd5
 +
 +**Held by:** `tests/platform/liveChallengeNoPointsRound.test.mjs`, `tests/platform/liveChallengeStandingsModel.test.mjs`; it fails on `main`.
 diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/ChallengeStudentShell.jsx.json b/docs/plans/switch-ledger/src/components/liveChallenge/ChallengeStudentShell.jsx.json
-new file mode 100644
-index 000000000..2968e85fa
---- /dev/null
+index 548735686..7ef4d027f 100644
+--- a/docs/plans/switch-ledger/src/components/liveChallenge/ChallengeStudentShell.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/liveChallenge/ChallengeStudentShell.jsx.json
-@@ -0,0 +1,5 @@
-+[
+@@ -1,4 +1,7 @@
+ [
+ {"key":"3dd4dbc0e5e71484","at":"+274","box":"a","what":"NEEDS THE OWNER'S YES. F24: \"Challenge complete\" is a heading and takes focus if it was lost (WCAG 2.4.3)"},
+-{"key":"5b583d572af95b63","at":"+223,10","box":"a","what":"NEEDS THE OWNER'S YES. F24: takeLostFocus: only when focus is nowhere"}
++{"key":"5b583d572af95b63","at":"+223,10","box":"a","what":"NEEDS THE OWNER'S YES. F24: takeLostFocus: only when focus is nowhere"},
 +{"key":"b71565c87406c53a","at":"+161","box":"a","what":"NEEDS THE OWNER'S YES: \"No points this round.\" in place of \"You placed 1st of 1\" after an answer that earned nothing (notes/walk-live-round-no-points.md)"},
 +{"key":"c8a586bfc74c7a19","at":"+175","box":"a","what":"NEEDS THE OWNER'S YES: \"No points this round.\" in place of \"You placed 1st of 1\" after an answer that earned nothing (notes/walk-live-round-no-points.md)"},
 +{"key":"def27e61b14143b1","at":"+3","box":"a","what":"NEEDS THE OWNER'S YES: \"No points this round.\" in place of \"You placed 1st of 1\" after an answer that earned nothing (notes/walk-live-round-no-points.md)"}
-+]
+ ]
 diff --git a/docs/plans/switch-ledger/src/platform/liveChallenge/challengeStandingsModel.js.json b/docs/plans/switch-ledger/src/platform/liveChallenge/challengeStandingsModel.js.json
 new file mode 100644
 index 000000000..035afa4d4
@@ -35,7 +37,7 @@ index 000000000..035afa4d4
 +{"key":"d32abca16851c402","at":"+404,8","box":"a","what":"NEEDS THE OWNER'S YES: \"No points this round.\" in place of \"You placed 1st of 1\" after an answer that earned nothing (notes/walk-live-round-no-points.md)"}
 +]
 diff --git a/src/components/liveChallenge/ChallengeStudentShell.jsx b/src/components/liveChallenge/ChallengeStudentShell.jsx
-index d6e731f67..768bed4e8 100644
+index 504e2129f..f55acc139 100644
 --- a/src/components/liveChallenge/ChallengeStudentShell.jsx
 +++ b/src/components/liveChallenge/ChallengeStudentShell.jsx
 @@ -1,6 +1,6 @@
