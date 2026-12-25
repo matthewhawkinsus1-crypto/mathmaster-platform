@@ -172,6 +172,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
 | `YEAR_AVERAGE_ROUNDED` | `functions/shared/teamsLongGame.mjs` | off | (on `main` too, unchanged) | the same value as `main` |
 | `FAMILY_MESSAGE_CREATOR_READY` | `src/platform/teacher/nextView/familiesModel.js` | off | (on `main` too, unchanged) | the same value as `main` |
 | `MY_TEAMS_GRADES_WIRED` | `src/services/myTeamsGradesService.js` | on | (on `main` too, unchanged) | the same value as `main` |
+| `LESSON_LINK_CHECK` | `src/platform/preflight/lessonLinksPreflight.js` (the built-in AI audit of 2026-12-22, risk 4) | off | in Pre-Flight, list every web address that came with a lesson, and hold a new lesson until the teacher keeps or removes each one (`docs/plans/switch-ledger/notes/lesson-links.md`) | `lessonLinksPreflight.test.mjs` ("the switch is off as shipped"); off, no lesson is read for addresses and no panel is drawn |
 | `DISTRICT_FEATURES.gradebookSync` | `functions/shared/districtFeatures.mjs` (today's district: `districtProfileData.mjs`) | on | (a district feature: off for a district without it) | on for today's district, so every gate passes: `districtFeatureGate.test.mjs` |
 | `DISTRICT_FEATURES.studentGradebookView` | same | on | same | `districtFeatureGate.test.mjs`, `myTeamsGradesClient.test.mjs` |
 | `DISTRICT_FEATURES.attendanceMirror` | same | on | same | `districtFeatureGate.test.mjs` |

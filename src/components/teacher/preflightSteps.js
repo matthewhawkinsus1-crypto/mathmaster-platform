@@ -143,6 +143,9 @@ export const collectReviewBlockers = ({
   // assignment already uses it ('' when it is free). Create refuses a reused
   // key, so Review says so here instead of at the last button (TT10).
   duplicateAssignmentKey = '',
+  // Web links in the lesson that nobody has kept or removed yet, as one
+  // sentence ('' when there are none: lessonLinksPreflight.js).
+  lessonLinks = '',
 } = {}) => {
   // A `= {}` default only fires for undefined, so an explicit null draft — the
   // shape a half-initialised modal actually passes — would throw on `.title`.
@@ -206,6 +209,8 @@ export const collectReviewBlockers = ({
       blockers.push(blocker('delivery', 'The DOL window must open between 1 and 30 minutes before the period ends.', 'dolWindow'));
     }
   }
+
+  if (lessonLinks) blockers.push(blocker('check', lessonLinks));
 
   return blockers;
 };

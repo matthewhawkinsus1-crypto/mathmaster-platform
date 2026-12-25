@@ -76,6 +76,8 @@ import RecoveryReadinessPanel from './RecoveryReadinessPanel.jsx';
 import ClassworkExampleCoveragePanel from './ClassworkExampleCoveragePanel.jsx';
 import NewAssignmentRulesPanel from './NewAssignmentRulesPanel.jsx';
 import { newAssignmentRulesApply } from '../../platform/preflight/newAssignmentRulesPreflight.js';
+import { LESSON_LINK_CHECK, collectLessonLinks, lessonLinksBlocker, linksToReview, removeLessonLink } from '../../platform/preflight/lessonLinksPreflight.js';
+import LessonLinksPanel from './LessonLinksPanel.jsx';
 import { classworkExampleCoverage } from '../../platform/supports/workedExample/classworkCoverage.js';
 import { RECOVERY_REPAIR_INSTRUCTION } from '../../platform/recovery/recoveryReadinessCopy.js';
 import SectionBalanceRigorAudit from './SectionBalanceRigorAudit.jsx';
@@ -395,6 +397,27 @@ export const LessonPreflightModal = ({
     [reviewedAssignmentV5, preflightClassSize, newAssignmentRules],
   );
   const effectiveAssignmentV5 = preflightModel.assignmentV5;
+  // WEB LINKS NOBODY HAS LOOKED AT (lessonLinksPreflight.js; off as shipped). A new lesson is asked about every link; an
+  // existing one only about a link that was not in it when this review opened (an AI's notes can bring one).
+  const [keptLinks, setKeptLinks] = useState([]);
+  const knownLinks = useMemo(
+    () => (LESSON_LINK_CHECK && !newAssignmentRules ? collectLessonLinks(assignmentV5).map(({ url }) => url) : []),
+    [assignmentV5, newAssignmentRules],
+  );
+  const openLinks = useMemo(
+    () => (LESSON_LINK_CHECK ? linksToReview(effectiveAssignmentV5, { known: knownLinks, kept: keptLinks, honorsQuestion: honorsEnrichmentQuestion }) : []),
+    [effectiveAssignmentV5, knownLinks, keptLinks, honorsEnrichmentQuestion],
+  );
+  // Both layers, as applyPublishingRepairCandidate does: the draft is laid over the working assignment.
+  const removeLinkFromLesson = (url) => {
+    const without = (current) => ({
+      ...current,
+      ...(current?.classroomIntegration ? { classroomIntegration: removeLessonLink(current.classroomIntegration, url) } : {}),
+      ...(current?.outputProfiles?.lessonNotesPdf ? { outputProfiles: { ...current.outputProfiles, lessonNotesPdf: removeLessonLink(current.outputProfiles.lessonNotesPdf, url) } } : {}),
+    });
+    setWorkingAssignmentV5(without);
+    setDraft(without);
+  };
   // WORKED EXAMPLES (WE-B): how many Classwork questions an example covers,
   // judged on the runtime view students are given. Information for the Check
   // step only, never a readiness finding; each question's built-in check is
@@ -716,7 +739,7 @@ export const LessonPreflightModal = ({
     openedReview.current = { draft, source: workingAssignmentV5, honorsReport, validationErrors };
   }
   const readiness = useMemo(() => {
-    const blockers = collectReviewBlockers({ draft, classPeriods, honorsSelected, honorsReport: readinessHonorsReport, honorsCcmr: honorsCcmrState, duplicateAssignmentKey });
+    const blockers = collectReviewBlockers({ draft, classPeriods, honorsSelected, honorsReport: readinessHonorsReport, honorsCcmr: honorsCcmrState, duplicateAssignmentKey, lessonLinks: lessonLinksBlocker(openLinks) });
     if (!isUpdateMode) return summarizePreflightReadiness({ blockers, validationErrors, bundleIsValid: preflightModel.isValid });
     const opened = openedReview.current;
     const newErrors = newlyIntroducedPreflightErrors(opened.validationErrors, validationErrors);
@@ -724,7 +747,7 @@ export const LessonPreflightModal = ({
       blockers: blockersFromThisReview({ blockers, opened, now: { draft, honorsReport: readinessHonorsReport } }),
       validationErrors: newErrors,
     });
-  }, [isUpdateMode, draft, classPeriods, honorsSelected, readinessHonorsReport, honorsCcmrState, duplicateAssignmentKey, validationErrors, preflightModel.isValid]);
+  }, [isUpdateMode, draft, classPeriods, honorsSelected, readinessHonorsReport, honorsCcmrState, duplicateAssignmentKey, openLinks, validationErrors, preflightModel.isValid]);
 
   // The student preview shows either version, from the same object Create
   // publishes for it: the reviewed assignment, or the final Honors one.
@@ -2181,6 +2204,8 @@ export const LessonPreflightModal = ({
       {/* Advice on the lesson itself: after what a teacher must choose (title, dates, classes), before the preview. */}
       <RepresentationAudit questions={previewQuestions} warnings={authoringWarnings} headingLevel={isNarrow ? 3 : 4} />
       <SectionBalanceRigorAudit assignmentV5={effectiveAssignmentV5} />
+
+      <LessonLinksPanel links={openLinks} onKeep={(url) => setKeptLinks((kept) => [...kept, url])} onRemove={removeLinkFromLesson} onRemoveHonorsQuestion={() => { setHonorsEnrichmentQuestion(null); setHonorsAiMessage(''); }} headingLevel={isNarrow ? 3 : 4} />
 
       {teks && (
         <details data-lesson-teks="true" style={{ marginBottom: 18, padding: 14, border: '1px solid var(--mm-border)', borderRadius: 10, background: 'var(--mm-surface)', color: 'var(--mm-text)' }}>
