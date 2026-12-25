@@ -4,6 +4,9 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
+| **On main:** top twenty, ALL-contacts-and-follow-ups `c3a7d2238201…` (O62, O63, O65, O76, O82 and four faults), tree `d14c2689fb9a` | **TAKE**, once the lane's jobs are green on that tree. It replaces every contact, follow-up and Gradebook cut before it. **What a teacher sees beyond the owner's lines is listed below** |
+| **On main:** survey lane, PATH-BANK-REGRESSION-TOLERANCE `535ffcd67190…`, and its records join `34180721fdf1…` | **TAKE**, once the lane's jobs are green; the owner's yes is O10. The join only if it shares a pull request with the labels. Replaces `050909196cae` |
+| **On main:** question screen, QUESTION-SCREEN-SET-OF-FIFTEEN `72f8933fe1d6…`, tree `ce5ba0015f40` | **CONFIRMED: every part is as taken.** My TAKE on the set follows its browser run, which is going now |
 | **On main:** the LETTER pair, `7dcef7d59c60…` then `7dd52be29e40…`, tree `fc48cf5e9e0d` | **CONFIRMED: TAKE**, once the lane's jobs and emulator suites are in. The owner's yes to the rule is O9, 25 December |
 | **On main:** survey lane, similar problem `5b9519c8546e…`, labels `cbe85810d648…`, Live Challenge `9a361e8b0cd4…`, with the secure Test pair, tree `5749415b0323` | **CONFIRMED: TAKE**, once the lane's jobs are green on that tree. Live Challenge is still deployed only with no round open |
 | **On main:** question screen, rows 148, 229 (`c781892be483…`), 491 (`ffab5fb68a09…`), 84 (`79fd49b388d3…`) and EXAMPLE-ABOVE-IS-HEARD (`31bc8abf5349…`), one set, tree `69ceb41488c1` | **CONFIRMED: TAKE**, the whole set, once the lane's browser jobs are green on that tree. The owner's yes to all five is on record |
@@ -160,6 +163,46 @@ Seen in local builds with made-up data, at 1366x768, drawn in Inter. Newest firs
 | The same screen, after one scroll | Slices of the page show between the top bar, the question bar and the pinned task: half of "Transformations Lab" and half of the "Open Work View" button | yes | student | not known | the same |
 | Transformations Lab after a wrong Submit (one-question test page, not the app) | Two messages under each other say the same thing: "Not yet", then "Not quite" in a red box | no | student | `src/tools/transformations/TransformationsLab.jsx`, `feedbackBlock`; the red box's file is not known | one made-up match question |
 | Transformations Lab, Grab the Graph on, as the question opens | The names "vertex" and "arm" sit on the axis numbers and the target line | no | student | `src/tools/transformations/grab/GrabTheGraph.jsx`, `place` in `handle` (on the lane's branch) | the same |
+
+## ALL-contacts-and-follow-ups, one set on main: TAKE
+
+**Covers:** branch `claude/lane-polish-top-twenty` at `026e78ddd`, `slice-patches/polish-top-twenty/first-hour/on-main/ALL-contacts-and-follow-ups.patch`, sha256 `c3a7d22382012aaeed99ce7ffa76aa89a9aacd5a79c8cfa52dccd09657985034`. On main `bbd2fce5a9fd`, tree `6af0a9685736`. My tree `d14c2689fb9a`, the lane's. It also applies unchanged on `ec2d0ec5700a` (tree `6854689f3e71`, ledger 0 there too).
+
+- **It is the sum of its parts.** I applied the six patches one after another without their records: outside the records the two trees differ in one line of each of five notes, which now names the owner's yes to build. The records name O62, O63, O65, O76 and O82 truly, and say the yes to merge is still asked.
+- **Ledger 0** from main in one step. Its tests with the order test and my three cases: 75 of 75.
+- **The new code: a contact put back in the form keeps its follow-up.** I tried to make it close one it should not. Another student chosen after the put-back: not closed. A second contact after the first is saved: not closed. A contact that had no follow-up: none is made. A follow-up opened afterwards: that one, not the old. It can close one only if the teacher puts the contact back, wipes it, and writes about something else for the same student in that same form, which is also so today for a form opened from a follow-up. I leave that. Five breaks of mine, each red.
+- **The rest, read whole:** the form forgets its follow-up when the teacher leaves the screen; the support log now saves the field that closes it; the Gradebook remembers the lesson for each class, by id only, until the page is loaded again. The two shortened lines in `TeacherWorkspace.jsx` behave as before: the function they call does what they left out.
+- **In a browser** at 1366 by 768, outside addresses refused, made-up school, both views, seven checks: contact closes its follow-up, two double-click checks, refused elsewhere (18), the next family's record, the slow answer, and rows 6, 10 and 13. **0 wrong in all.**
+
+**What a teacher sees that the owner's lines did not say:**
+
+1. O76: with no connection the form is empty at once, though nothing has reached the server yet.
+2. O76 and O82: beside the form, "The contact for (name) was not saved…", with what was written and "Remove this message", or with "Put it back in the form".
+3. O65: a teacher who leaves the screen without saving finds the form empty on return.
+4. O63: "This device is offline. The list shows when it is back online."
+5. O62: pressing Grades while on it, or choosing "Choose an assignment…", leaves the lesson as it is. Today both go to the lesson the Gradebook picks.
+6. O65: a contact saved for a student other than the one the form was opened for no longer writes "Parent follow-up completed" in that other student's history. This was untrue before.
+
+None of these is wrong, and 2 and 6 are plainly better. The lead says which need the owner's word.
+
+**One small thing left, not a condition.** On a slow connection, a teacher saves the contact for one follow-up, goes to the Action Center and opens a second before the first is answered. The first answer then clears what the form was opened for, whichever it is, so the second follow-up stays owed after its contact is saved, as it does today. `TeacherWorkspace.jsx`, after the support record: clear it only if it is still the one that was saved. Read in the code, not driven.
+
+Not run: the lane's jobs, first load on this cut, the platform suite.
+
+## The regression patch and the question screen's set of fifteen, on main
+
+**PATH-BANK-REGRESSION-TOLERANCE. Covers:** `claude/lane-answer-checker-survey` at `1f5b5dda7`, sha256 `535ffcd671907fe7b6347dae0dfc7cde594a5b9af1793a5cc9c46d5169c622be`, on main `bbd2fce5a9fd` with the similar-problem and labels patches: tree `7f2948beefeb`, the lane's. The join `34180721fdf14729412f8fa81a9a37960aabccd99f052d2c3e60dc1df9c7c216`, last of seven: tree `6a07e8f1c1cb`, the lane's; ledger 0 from main.
+
+- The settings in all four copies of the bank, and both tests, are the lines I took. Only the release's own name, checksums, file size and build time are new, and the repository's own check says they match the content.
+- The box is now (a) and names O10, which is right: it marks more strictly. The sentence I asked to have put right, that it closes a gap a student could meet, now says that it does not, and why.
+- Tests on the last tree with the order test: 0 fail. All seven also apply on `ec2d0ec5700a`.
+- **Verdict: TAKE.** Not run: my sweep again (no setting or marking line it reads has moved), the lane's jobs.
+
+**QUESTION-SCREEN-SET-OF-FIFTEEN. Covers:** `claude/lane-polish-fixes-question-screen` at `3c5fbf393`, sha256 `72f8933fe1d6…`, on main `ec2d0ec5700a`. My tree `ce5ba0015f40`, the lane's. Ledger 0 in one step.
+
+- I applied its fourteen files one after another without their records. The result is the set, except for one file that does not go on by itself after the others (COMPLEX-PLANE-POWERS-NOTATION, a neighbour in the browser check); its app lines in the set are its own, by checksum.
+- In the nine files cut again, no line of code or test differs from the cuts I confirmed this afternoon. STEP-SOLVER-KEEPS-THE-KEYBOARD, which audit three read, differs from the cut it confirmed (`ff49441b65a4`) in one sentence of its note.
+- The three places where a student reads more than the owner's line said are in the entry on the lane's cuts, below. The lane's page says each shows exactly its line; for those three I do not agree.
 
 ## The LETTER pair and the survey lane's five on main: CONFIRMED
 
