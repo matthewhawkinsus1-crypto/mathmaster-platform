@@ -3680,7 +3680,7 @@ function QuestionEngineBody({
           it instead (`outcomeInTool`, PQ-022): one place, one announcement.
           A closed question says it once, in the closed card below (RUN-6). */}
       {feedback && !feedback.blocked && showOutcomeFeedback && !outcomeInTool && !isExpired && (
-        <div role="status" {...(isCorrect && sectionComplete ? {} : ATTEMPT_RESULT_FOCUS)} style={{ margin: '25px auto 0', padding: '15px', maxWidth: '700px', borderRadius: '8px', backgroundColor: feedback.isCorrect ? 'var(--mm-success-bg)' : 'var(--mm-error-bg)', color: feedback.isCorrect ? 'var(--mm-success-text)' : 'var(--mm-danger)', fontSize: 'calc(16 * var(--mm-px))', fontWeight: 'bold' }}>
+        <div role="status" {...(isCorrect && sectionComplete ? {} : ATTEMPT_RESULT_FOCUS)} style={{ margin: '25px auto 0', padding: '15px', maxWidth: '700px', borderRadius: '8px', backgroundColor: feedback.isCorrect ? 'var(--mm-success-bg)' : 'var(--mm-error-bg)', color: feedback.isCorrect ? 'var(--mm-success-text)' : 'var(--mm-error-text)', fontSize: 'calc(16 * var(--mm-px))', fontWeight: 'bold' }}>
           {/* After a miss the most specific sentence comes first (browser
               check of the Thanksgiving packets, 2026-11-21): the miss's own
               message, then the generic "Not quite. You can try again…". */}

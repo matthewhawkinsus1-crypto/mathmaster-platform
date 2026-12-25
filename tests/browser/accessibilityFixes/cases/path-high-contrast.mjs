@@ -28,4 +28,11 @@ export default [
       return [Object.values(found).every((letters) => letters.length === 4 && letters[0][1] >= 4.5), say(found)];
     },
   },
+  {
+    id: 'F38', wcag: '1.4.3', says: 'with "High contrast", every word on the question is 7:1 or more',
+    run: async (kit) => {
+      const found = await both(kit, '?support=highContrast');
+      return [Object.values(found).every((words) => words.length >= 8 && words[0][1] >= 7), say(found)];
+    },
+  },
 ];

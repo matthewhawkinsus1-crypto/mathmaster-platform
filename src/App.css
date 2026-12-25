@@ -1114,6 +1114,10 @@
     display: none !important;
   }
 
+  .mathmaster-assignment-name-heard {
+    display: block;
+  }
+
   .mathmaster-assignment-screen .mathmaster-narrow-support-tools {
     display: block;
   }
@@ -1988,6 +1992,12 @@ body:has(.staar-shell) .mathmaster-warmup-banner.is-in-assignment {
 
   .mathmaster-assignment-screen .mathmaster-assignment-status-panel {
     display: grid;
+  }
+
+  /* "More" whole: on a laptop at 200% the section tabs beside it cut it to "M…" (WCAG 1.4.4). They wrap; it is one
+     short word. */
+  .mathmaster-assignment-screen .mathmaster-assignment-status-chip.is-more {
+    flex: 0 0 auto;
   }
 }
 

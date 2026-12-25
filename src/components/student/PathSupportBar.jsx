@@ -47,9 +47,14 @@ export const supportPresentationStyle = (active = []) => {
     style.lineHeight = 1.7;
   }
   if (on.has(SUPPORT.HIGH_CONTRAST)) {
-    style.background = '#000';
-    style.color = '#fff';
-    style.borderColor = '#fff';
+    // The theme's strongest words and edges, as the assignment's high contrast
+    // has. The card used to be black with white words while the boxes inside
+    // it stayed the theme's own, so the letters on the choices were white on
+    // white (WCAG 1.4.3). Set on the names those boxes read, each one follows.
+    style.background = 'var(--mm-surface)';
+    style.color = 'var(--mm-text-strong)';
+    style.borderColor = 'var(--mm-text-strong)';
+    for (const name of ['--mm-text', '--mm-text-muted', '--mm-border', '--mm-tint-border', '--mm-primary-border', '--mm-control-border']) style[name] = 'var(--mm-text-strong)';
   }
   return style;
 };

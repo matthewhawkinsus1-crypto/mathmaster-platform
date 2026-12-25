@@ -51,6 +51,7 @@ import {
 } from '../../platform/liveChallenge/warmupChallengeLink.js';
 import { NO_RECORDS } from './noRecords.js';
 import { loadedStudentRecoveryKit } from './studentRecoveryKitLoader.js';
+import QuestionChooser from './QuestionChooser.jsx';
 import { db } from '../../firebase.js';
 import { notePlatformLinkOpened } from '../../platform/signals/signalPageNotes.js';
 import { districtSetting } from '../../platform/district/districtSettings.js';
@@ -1013,6 +1014,8 @@ export function createAssignmentWorkspaceView(
             </section>
           )}
 
+          {/* The header is not drawn on a phone or in a short window (a laptop at 200%): there, a screen reader is given its name by this. */}
+          <h1 className="mathmaster-assignment-name-heard mm-visually-hidden">{assignment.title}</h1>
           <header className="mathmaster-assignment-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'var(--mm-surface)', padding: '18px 24px', borderRadius: '12px', boxShadow: '0 2px 10px rgba(0,0,0,0.05)', marginBottom: '22px', gap: '20px', flexWrap: 'wrap' }}>
             <div style={{ textAlign: 'left', flex: '1 1 390px' }}>
               <div style={{ display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap', marginBottom: 5 }}>
@@ -1166,18 +1169,14 @@ export function createAssignmentWorkspaceView(
                   </div>
                   <div className="mathmaster-unified-question-controls mathmaster-focus-inline-controls">
                     <button type="button" onClick={() => previousQuestionEntry && changeQuestion(previousQuestionEntry.index)} disabled={!previousQuestionEntry} aria-label="Previous question">‹ <span>Previous</span></button>
-                    <select
-                      aria-label="Choose a question"
-                      value={currentQuestionIndex}
-                      onChange={(event) => chooseNavigatorOption(event.target.value)}
-                    >
+                    <QuestionChooser aria-label="Choose a question" value={currentQuestionIndex} onChange={(event) => chooseNavigatorOption(event.target.value)}>
                       {visibleQuestionEntries.map((entry) => (
                         <option key={entry.index} value={entry.index} disabled={!entryIsAvailable(entry)} data-locked={entryIsAvailable(entry) ? undefined : 'true'}>{compactSectionLabel(entry)} Q{entry.sectionPosition + 1}{entryIsAvailable(entry) ? '' : ` · ${sectionAccessFor(entry).short}`}</option>
                       ))}
                       {navigatorDoors.map((found) => (
                         <option key={`door-${found.opportunity.section}`} value={`door:${found.opportunity.section}`} data-section-door={found.door.kind}>{found.door.optionLabel}</option>
                       ))}
-                    </select>
+                    </QuestionChooser>
                     <button type="button" className="mathmaster-unified-next" onClick={() => nextQuestionEntry && changeQuestion(nextQuestionEntry.index)} disabled={!nextQuestionEntry} aria-label="Next question"><span>Next</span> ›</button>
                   </div>
                 </>
@@ -1278,18 +1277,14 @@ export function createAssignmentWorkspaceView(
 
               <div className="mathmaster-unified-question-controls">
                 <button type="button" onClick={() => previousQuestionEntry && changeQuestion(previousQuestionEntry.index)} disabled={!previousQuestionEntry} aria-label="Previous question">‹ <span>Previous</span></button>
-                <select
-                  aria-label="Choose a question"
-                  value={currentQuestionIndex}
-                  onChange={(event) => chooseNavigatorOption(event.target.value)}
-                >
+                <QuestionChooser aria-label="Choose a question" value={currentQuestionIndex} onChange={(event) => chooseNavigatorOption(event.target.value)}>
                   {visibleQuestionEntries.map((entry) => (
                     <option key={entry.index} value={entry.index} disabled={!entryIsAvailable(entry)} data-locked={entryIsAvailable(entry) ? undefined : 'true'}>{compactSectionLabel(entry)} Q{entry.sectionPosition + 1}{entryIsAvailable(entry) ? '' : ` · ${sectionAccessFor(entry).short}`}</option>
                   ))}
                   {navigatorDoors.map((found) => (
                     <option key={`door-${found.opportunity.section}`} value={`door:${found.opportunity.section}`} data-section-door={found.door.kind}>{found.door.optionLabel}</option>
                   ))}
-                </select>
+                </QuestionChooser>
                 <button type="button" className="mathmaster-unified-next" onClick={() => nextQuestionEntry && changeQuestion(nextQuestionEntry.index)} disabled={!nextQuestionEntry} aria-label="Next question"><span>Next</span> ›</button>
               </div>
             </div>

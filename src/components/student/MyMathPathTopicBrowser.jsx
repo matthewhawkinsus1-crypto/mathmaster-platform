@@ -50,7 +50,8 @@ function TopicSkill({ skill, grouping, onChooseSkill, disabled }) {
     <li data-topic-skill={skill.skillId} data-path-state={skill.pathState} style={{ listStyle: 'none', padding: '12px 14px', borderTop: '1px solid var(--mm-border-soft)' }}>
       <div style={{ display: 'flex', gap: 12, alignItems: 'flex-start', flexWrap: 'wrap' }}>
         <div style={{ flex: '1 1 240px', minWidth: 0 }}>
-          <div style={{ fontSize: 'calc(15 * var(--mm-px))', fontWeight: 850, color: 'var(--mm-text-strong)', lineHeight: 1.35 }}>{skill.title}</div>
+          {/* A heading under its topic's (level 3), so a screen reader can go from skill to skill (WCAG 1.3.1). */}
+          <h4 style={{ margin: 0, fontSize: 'calc(15 * var(--mm-px))', fontWeight: 850, color: 'var(--mm-text-strong)', lineHeight: 1.35 }}>{skill.title}</h4>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 6 }}>
             {/* Two different facts, two chips: how the evidence stands (the
                 shared mastery rule's word) and whether the Path is open. */}

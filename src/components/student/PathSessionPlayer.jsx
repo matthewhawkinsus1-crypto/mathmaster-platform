@@ -786,7 +786,9 @@ export const PathSessionPlayer = ({
             ref={feedbackRef}
             tabIndex={-1}
             aria-live="polite"
-            style={{ marginTop: 16, padding: '12px 14px', borderRadius: 9, fontSize: 'calc(14.5 * var(--mm-px))', lineHeight: 1.6, ...feedbackTone }}
+            // Room for "Check my answer", which sticks to the bottom of the window over this: 48px of button, 10 below it
+            // and 18 above. Without it the button hid the result of the try it asked for.
+            style={{ marginTop: 16, scrollMarginBottom: 76, padding: '12px 14px', borderRadius: 9, fontSize: 'calc(14.5 * var(--mm-px))', lineHeight: 1.6, ...feedbackTone }}
           >
             <MathText>
               {lastFeedback?.message

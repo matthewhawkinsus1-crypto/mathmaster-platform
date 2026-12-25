@@ -476,6 +476,11 @@ export default function StaarShell({
     const button = shell?.querySelector('.staar-tool[data-staar-tool="calculator"]:not([disabled])') || shell?.querySelector('[data-staar-tool="toolsMenu"]');
     button?.focus({ preventScroll: true });
   };
+  // The reference sheet closes the same way.
+  const focusReferencesButton = () => {
+    const shell = shellRef.current;
+    (shell?.querySelector('.staar-tool[data-staar-tool="references"]') || shell?.querySelector('[data-staar-tool="toolsMenu"]'))?.focus({ preventScroll: true });
+  };
   const toolButton = (tool) => (
     <button
       key={tool.id}
@@ -683,7 +688,7 @@ export default function StaarShell({
         />
       ) : null}
       {panel === 'references' ? (
-        <FloatingPanel title="References" label={STAAR_ALGEBRA1_REFERENCE_SHEET.title} phone={phone} onClose={() => setPanel(null)}>
+        <FloatingPanel title="References" label={STAAR_ALGEBRA1_REFERENCE_SHEET.title} phone={phone} onClose={() => { focusReferencesButton(); setPanel(null); }}>
           <h3 className="staar-sheet-title">{STAAR_ALGEBRA1_REFERENCE_SHEET.title}</h3>
           <ReferenceSheetContent sheet={STAAR_ALGEBRA1_REFERENCE_SHEET} />
         </FloatingPanel>

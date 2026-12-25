@@ -920,6 +920,10 @@
     display: none !important;
   }
 
+  .mathmaster-assignment-name-heard {
+    display: block;
+  }
+
   .mathmaster-assignment-screen .mathmaster-narrow-support-tools {
     display: block;
   }

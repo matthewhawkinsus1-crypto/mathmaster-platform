@@ -227,6 +227,14 @@ const bannerStyle = (tone) => ({
 // The finished and pause screens' titles wrap on a phone: sized like the
 // start screen's, with a line height of their own (the root's is a fixed
 // pixel value, and two lines of a large title overlapped under it).
+// The button that ended the test (or the question the clock closed) is gone with it: the keyboard goes to the heading
+// that says so.
+const focusHeadingOnArrival = (screen) => {
+  const heading = screen?.querySelector('h1');
+  if (!heading) return;
+  heading.tabIndex = -1;
+  heading.focus({ preventScroll: true });
+};
 const screenTitle = { marginTop: 0, fontSize: 'clamp(calc(24 * var(--mm-px)), calc(6vw * var(--mm-text-scale, 1)), calc(32 * var(--mm-px)))', lineHeight: 1.2 };
 // On the dark pause screen the title takes the screen's own white: a bare <h1>
 // takes the page's heading colour (index.css), which in the light theme is
@@ -1121,7 +1129,7 @@ export const SecureExamContainer = ({
     const summary = finishedSummary(session, { courseTest });
     const showResults = summary.canSeeResults && typeof onOpenResults === 'function';
     return (
-      <div style={{ minHeight: '70vh', display: 'grid', placeItems: 'center', padding: '20px 16px', boxSizing: 'border-box' }}>
+      <div ref={focusHeadingOnArrival} style={{ minHeight: '70vh', display: 'grid', placeItems: 'center', padding: '20px 16px', boxSizing: 'border-box' }}>
         <section role="status" data-secure-finished={session.status} style={{ width: 'min(560px,100%)', textAlign: 'center', padding: 'clamp(20px, 5vw, 30px)', borderRadius: 14, background: 'var(--mm-success-bg)', color: 'var(--mm-success-text)', boxSizing: 'border-box' }}>
           <h1 style={screenTitle}>{summary.title}</h1>
           <p style={{ lineHeight: 1.55 }}>{summary.message}</p>
