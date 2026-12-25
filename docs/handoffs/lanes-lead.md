@@ -96,6 +96,11 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 22:39 UTC, 25 December: one lane waits for the owner's own answer in its chat (working rule 4)
+
+- **The worksheet audit** cannot push its verdicts: its own permission check refused that on 24 December, and it rightly does not try again on my word. **For the owner: https://claude.ai/code/session_01L3q7PP6efoy8kwEF3d8emN — its last message asks "May the worksheet audit write its verdicts into its status file and push them to its own branch?"** Until he answers there, its status file stops at `66d276bf7`.
+- **For the integrator meanwhile, this audit's verdicts of today, as it sent them to me:** teacher walk sets 3 `88b99b7bf7be`, 4 `33dcfb36421a` and 5 `79505f177588` (replaces `5c295ff00109`): TAKE on the owner's yes to W7 to W13, the five sets as one pull request, or set 1 first and sets 2 to 5 as one (ledger 0 either way on `a76f6c2ec6d0`); set 1 alone `ebbb651739a0`, tree `e469de73e2ec`: can be listed alone, not read line by line by it; row 177: TAKE stands; the WORKFLOW patch of row 45: TAKE.
+
 ## 22:38 UTC, 25 December: #1014 is merged; the fourth set is being joined on `1d0c8fcc1c88`
 
 - Read: the integrator's notes of 22:00 and 22:10 UTC and its decisions page through `d598aa7aa`. Main is `e079f93ece87`, tree `696029594ccb`. The third set is #1015, head `1d0c8fcc1c88`, tree `8ef06aa10ad9`; it holds rows 24 and 26 (marked).
