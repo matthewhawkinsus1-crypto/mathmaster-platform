@@ -2035,6 +2035,14 @@ function QuestionEngineBody({
     }
   };
 
+  // Each of the three below asks first, in the app's own dialog, which stays when the student leaves this question: answered
+  // then, it would clear work they are no longer looking at. So each asks again whether this question's work is the one on the
+  // page (My Math Path puts the next question in this same screen), and starting over whether it is still open.
+  const draftOnPageRef = useRef(null);
+  useEffect(() => { draftOnPageRef.current = draftKey; return () => { draftOnPageRef.current = null; }; }, [draftKey]);
+  const mayStartOverRef = useRef(false);
+  mayStartOverRef.current = !(locked || resettingQuestion || submitting || requesting);
+
   const handleRequestNewQuestion = async () => {
     if (!resolvedActivityPolicy?.allowReplacement || !onRequestNewQuestion || requesting) return;
     if (replacementWarning) {
@@ -2044,6 +2052,7 @@ function QuestionEngineBody({
         confirmLabel: 'New problem',
       });
       if (!proceed) return;
+      if (draftOnPageRef.current !== draftKey) return;
     }
     setRequesting(true);
     setReplacementNotice('');
@@ -2093,6 +2102,7 @@ function QuestionEngineBody({
       confirmLabel: 'Start fresh',
     });
     if (!proceed) return;
+    if (draftOnPageRef.current !== draftKey) return;
     quarantineQuestionDraftFamily(draftKey, { reason: 'question-module-error' });
     forgetToolDrafts(draftKey);
     setAnswerState(EMPTY_ANSWER_STATE);
@@ -2114,6 +2124,7 @@ function QuestionEngineBody({
       confirmLabel: START_OVER,
     });
     if (!proceed) return;
+    if (draftOnPageRef.current !== draftKey || !mayStartOverRef.current) return;
 
     setResettingQuestion(true);
     try {
