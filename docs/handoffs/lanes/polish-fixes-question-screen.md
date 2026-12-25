@@ -1,5 +1,11 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
+## 25 Dec, 20:32 UTC: the eleven's first job is clean on the new base; a favour for the chance-failures lane is next in the queue
+
+- **`polish-screens` on the eleven, on `92c7fee40ce2`:** 60 steps of 60 exit 0. The journeys are under way.
+- **Asked by the lanes lead, 20:30 UTC:** when the machine is free, run `newStudentViewSecureTest.mjs` once or twice on the bare base with the chance-failures lane's test patch (`secure-test-views-read-after-the-notice-has-gone.patch`, sha256 `093d2450c456`, checked; it changes three test files and nothing else), and send its red lines to that lane and the lead. Queued straight after the eleven's jobs. Nothing of this lane's changes.
+- **After that:** the journeys, `pass3-student-screens-2`, the Work View matrix and opener cover on every held patch together, tree `8d38bfda6ee7` (the fifteen, the headings, the step solvers' words: ledger 0, own 170 of 170), with pictures; then all the unit files the one-Submit change reaches, to the end.
+
 ## 25 Dec, 20:17 UTC: everything is on the integrator's second joined set; the one-Submit patch met new code there
 
 - **From the lanes lead, 20:00 UTC, in short:** #1013 merged at 19:55 UTC (main `c87620a6588f`, the tree of `6a770f227557`). The base for everything not yet delivered is `92c7fee40ce2`, tree `4332f4695177` (branch `claude/pr-second-set-25-december`: main, sets A, C and E, and more). Finish the job that is running, check that open patches apply there, cut again only those that do not. `npm ci` in `functions/` again.
