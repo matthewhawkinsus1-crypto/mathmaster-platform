@@ -4,6 +4,7 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
+| **On main:** chance failures, private-controls-says-what-a-page-that-never-opened-showed `566ca184d98d…`, tests only, tree `db7450367d05` | **TAKE.** It does not cure the chance failure and says so: it makes the next one readable. Nothing is retried or loosened |
 | **On main `ec2d0ec5700a`:** question screen, SET-OF-FIFTEEN, second cut `154b03351d92…`, tree `11ef363d140e`, and ONE-SUBMIT-IN-WORK-VIEW `4db7ac52c47f…` | **TAKE**, once the lane's browser jobs are green on that tree **and the owner has answered on the four that show more than their lines** |
 | **On main `ec2d0ec5700a`:** question screen, SET-OF-ELEVEN `e5b1e6dcc462…`, tree `801abf25f984` | **TAKE**, once the lane's browser jobs are green on that tree. All eleven have the owner's yes, and none shows more than its line |
 | **On main:** question screen, SET-OF-FIFTEEN, first cut `72f8933fe1d6…`, and ONE-SUBMIT-IN-WORK-VIEW `2703a335369f…` and `c2b3e6382b1d…` | **NOT YET.** One of main's own browser checks goes red. My CONFIRMED on `c2b3e6382b1d` is withdrawn. Replaced by `154b03351d92` and `4db7ac52c47f` |
@@ -167,6 +168,18 @@ Seen in local builds with made-up data, at 1366x768, drawn in Inter. Newest firs
 | The same screen, after one scroll | Slices of the page show between the top bar, the question bar and the pinned task: half of "Transformations Lab" and half of the "Open Work View" button | yes | student | not known | the same |
 | Transformations Lab after a wrong Submit (one-question test page, not the app) | Two messages under each other say the same thing: "Not yet", then "Not quite" in a red box | no | student | `src/tools/transformations/TransformationsLab.jsx`, `feedbackBlock`; the red box's file is not known | one made-up match question |
 | Transformations Lab, Grab the Graph on, as the question opens | The names "vertex" and "arm" sit on the axis numbers and the target line | no | student | `src/tools/transformations/grab/GrabTheGraph.jsx`, `place` in `handle` (on the lane's branch) | the same |
+
+## A private-controls page that never opens says what it showed: TAKE
+
+**Covers:** branch `claude/lane-chance-failures` at `48e8fe1d1`, `slice-patches/private-controls-says-what-a-page-that-never-opened-showed.patch`, sha256 `566ca184d98d9dd68473d8e20934309de7131f63a67a9c6ca6433bd832f3d4ce`, on main `bbd2fce5a9fd`. My tree `db7450367d05`, the lane's; `153397d58feb` on `ec2d0ec5700a`. Ledger 0. Tests only: two new files and four lines of one journey.
+
+- **It loosens nothing.** Each of the two waits is made once, by Playwright, with the limit it had (120 and 90 seconds), and still fails. Only the words of the failure change. No list of known failures, no second try.
+- **It finds no cause, and says so.** The one red on main, on 24 December, stays open.
+- **The whole journey with the patch,** which the lane had not run: every part, both modes, at 1366 by 768 and 390 by 844, outside addresses refused: 436 checks, 0 findings.
+- **A fault planted by me:** the app's main file never finishes. Red, and the line reads: on screen "Loading your MathMaster workspace…"; start reached: signed in, claims, session student. That tells a hung start from a file that never came, which is what it is for. I also tried to plant a page that falls over as it draws; my plant did not take, so that case rests on the lane's own test.
+- Its five tests, with those that name this journey: 43 of 43.
+
+Not run: the job's other two sizes.
 
 ## The question screen's set of fifteen, second cut: TAKE, once the owner has answered on four
 
