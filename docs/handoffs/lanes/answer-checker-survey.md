@@ -101,6 +101,12 @@ Where they are: Algebra I bank 103, Algebra II bank 209, the district DOL 2 test
 
 ## Latest, newest first (UTC from the clock)
 
+- **2026-12-25 16:27 UTC: O10 is answered, yes (16:22, the lanes lead's board), and the regression patch is cut again.** The old cut, `05090919…`, is not to be taken.
+  - `slice-patches/PATH-BANK-REGRESSION-TOLERANCE.on-bbd2fce5a.patch`, `535ffcd671907fe7b6347dae0dfc7cde594a5b9af1793a5cc9c46d5169c622be`. It goes after similar-problem and the labels. On those two alone: tree `7f2948beefeb`, ledger from its parent 0.
+  - **What differs from the old cut:** its four bank records are box (a), with O10; one paragraph and one table heading of its note, which said the patch closes a gap, are put right; the release identity is rebuilt. Every setting is the audited one.
+  - **If it goes in one pull request with the labels,** add `slice-patches/PATH-BANK-REGRESSION-LEDGER-JOIN.with-labels-on-bbd2fce5a.patch`, `34180721fdf14729412f8fa81a9a37960aabccd99f052d2c3e60dc1df9c7c216`, last. Records only: the bank's release identity changes twice, and one step shows it once. Ledger from main over the whole set 0, tree with the pair and Live Challenge `6a07e8f1c1cb85dfb4bec6a7bce66dda7647ffe5`. **In separate pull requests, leave the join out.**
+  - Order test and near tests 94 of 94. Still to come: audit two's word, and its run (the tests that read the bank, plain checks, four browser jobs), which waits for the run under way.
+
 - **2026-12-25 16:15 UTC: READY ON MAIN: the secure Test pair, in one pull request.** Base main `bbd2fce5a9fd5a16d15ecfcb3fb7b024e7cf42f9` (its own CI is queued). End tree `3d30855edb6726222feb9dd4fe64f223f7aba38f`.
   - `slice-patches/SECURE-TEST-FACTORED-FORM-ACCEPTED.patch` `ddd53469213270466bf09906bbabb8481cb795f3d6fb38364f12f5f6654f0a63`, then `slice-patches/SECURE-TEST-FACTOR-BOX-KEY.after-959.patch` `619a18daa34b6c5bdb8dc1a159d4c050ac4fd81ba1dfef1060f20a301752355f`. Both unchanged.
   - The owner's yes: Q152 and Q204. Audit two: CONFIRMED, TAKE for both on this base (15:57), once these jobs are green. They are.

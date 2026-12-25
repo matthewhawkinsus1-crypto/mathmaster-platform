@@ -1,6 +1,6 @@
 # Answer-checker survey: slice patches
 
-**25 December: the newest state is at the top of `docs/handoffs/lanes/answer-checker-survey.md`.** The owner has said yes to labels (O43), Live Challenge (O53) and similar-problem (O37); the secure Test pair is ready on main `bbd2fce5a9fd`. Where the table below says these wait for his yes, it is overtaken.
+**25 December: the newest state is at the top of `docs/handoffs/lanes/answer-checker-survey.md`.** The owner has said yes to labels (O43), Live Challenge (O53) and similar-problem (O37); the secure Test pair is ready on main `bbd2fce5a9fd`. Where the table below says these wait for his yes, it is overtaken. So has regression (O10): its new cut is `PATH-BANK-REGRESSION-TOLERANCE.on-bbd2fce5a.patch`, not yet read by the audit.
 
 ## The queue now, on main `df50a21a8c9c`, 24 December
 
