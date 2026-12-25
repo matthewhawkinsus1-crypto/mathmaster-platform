@@ -2,6 +2,16 @@
 
 Branch `claude/lane-walk-coordinator-admin`. A walk of `main` as an instructional coordinator and as a school administrator from another district, at 1366 x 768 and 390 x 844. Audit: audit one.
 
+## 25 December 2026, 16:06 UTC: a seventh patch, not yet seen on a screen
+
+`slice-patches/STUDENT-RECORDS-IN-WORDS.patch`, sha256 `7acdeef33bf18582f3f487ee02312eda22a77760cbbda47cf40dc5a8fbb2bb7c`, on `main` `bbd2fce5a9fd5a16d15ecfcb3fb7b024e7cf42f9`, tree after `0a85d5d39d37`. OWNER-GATED, waiting for the audit. Rows 569, 593, 613 and part of 651, from the evidence lane's unfixed list.
+
+- **Ran:** its own 4 tests pass. With `main`'s versions of the changed screens, 3 of the 4 fail; the fourth tests the new file alone. 617 platform tests that name a changed file pass, its own included. Switch ledger alone from `main` exit 0; `switchLedger.test.mjs` 14 of 14; lint exit 0.
+- **Not run:** any browser. The jobs now running are on the first six only.
+- **Landing order:** its code and tests apply after the teacher data lane's `TEACHER-SCREEN-WORDS`, and after `STUDENT-ASSIGNMENTS-OPENS`. Its ledger records do not; they are cut again if either lands first.
+
+7. **A student's records: may they say "Attendance", "Dec 16, 2026" and "Not finished" where they say "liveAttendance", "2026-12-16" and, on a closed lesson, "In progress"?** I recommend yes.
+
 ## 25 December 2026, 16:03 UTC: three cut again; this table replaces the two below
 
 All six on `main` `bbd2fce5a9fd5a16d15ecfcb3fb7b024e7cf42f9`, all OWNER-GATED, none ready: the audit has not read them and the browser jobs are running.
