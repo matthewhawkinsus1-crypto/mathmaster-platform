@@ -77,7 +77,7 @@ Every place and tab: 32 teacher screens at each size; all 12 of the student's at
 
 ### Buttons pressed, Chromium, 1366x768, all six patches in
 
-38 screens of both new views, one button of each kind a screen, up to 22: 405 tried, 335 pressed. No page error, no broken screen, nothing scrolls sideways. Of the other 70, 38 are the hidden "Skip to main content" link, which is for the keyboard, and 32 had moved when my script looked again (students' names, Library folders, the Path Simulator's choices): not pressed. The same with Safari's habit of not focusing a pressed button is running; 390x844 follows.
+38 screens of both new views, one button of each kind a screen, up to 22: 405 tried, 335 pressed. No page error, no broken screen, nothing scrolls sideways. Of the other 70, 38 are the hidden "Skip to main content" link, which is for the keyboard, and 32 had moved when my script looked again (students' names, Library folders, the Path Simulator's choices): not pressed. With Safari's habit of not focusing a pressed button copied, 404 tried: no page error and no broken screen there either. 40 presses read differently in the two passes, most because a screen was still loading or had moved. Seven of those were pressed again in both ways with a longer wait: the results are the same line for line, though one of the seven ("Open grades") was found in neither and one ("Marking periods") did not leave Setup in either. The other 33 were not looked at one by one. 390x844 is running.
 
 ## Questions for the owner
 
