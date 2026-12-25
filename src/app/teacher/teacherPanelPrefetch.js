@@ -23,7 +23,7 @@
  * stays in the chunk it shares with App.
  */
 import { createIdlePrefetch } from '../student/studentScreenPrefetch.js';
-import { whenOnline } from './onDemandCode.js';
+import { onDemandCode, whenOnline } from './onDemandCode.js';
 import {
   AssignmentHub, ClassPointsAwardDialog, ClassPointsHistoryPanel, ClassroomSyncReview, LateAnswersPanel, LiveAttendancePanel, PromptLine, QuestionSignalNotes, StudentPersistenceRecoveryPanel,
   StudentProfileDrawer, StudentSpotlightView, SupportEvidenceReportView, TeacherQuickSearch, WorkedExamplesBySkill, WorthAConversationTile, assignmentsView,
@@ -35,6 +35,35 @@ export const TEACHER_PANEL_PREFETCH = Object.freeze([
   PromptLine, LateAnswersPanel, AssignmentHub, StudentProfileDrawer, TeacherQuickSearch, promptMath, gradebookView, assignmentsView, SupportEvidenceReportView, ClassroomSyncReview, StudentSpotlightView,
   StudentPersistenceRecoveryPanel, WorthAConversationTile, LiveAttendancePanel, ClassPointsAwardDialog, ClassPointsHistoryPanel, QuestionSignalNotes, WorkedExamplesBySkill,
 ]);
+
+// What this browser keeps of the teacher's records, deleted when it should go (./storedCopy.js).
+const storedCopy = onDemandCode(() => import('./storedCopy.js'));
+export const LOG_OUT_WAIT_MS = 1500;
+/** Sign out, then delete them. Code that is late or cannot arrive never holds up the sign-out: the delete is owed, to the next Home. */
+export const logOutAndDelete = (signOut, code = storedCopy) => Promise.race([
+  code.load(), new Promise((_, late) => { setTimeout(late, LOG_OUT_WAIT_MS); }),
+]).then((copy) => copy.logOut(signOut), () => {
+  try { localStorage.setItem('mathmaster.storedCopy.v1', '{"ids":[],"due":true}'); } catch { /* storage blocked: nothing can be owed */ }
+  return signOut();
+});
+let typed = false;
+/** A visit to Home, from its first moment: anything typed on it is not to be lost to a new page. Returns the end of the visit. */
+export const visitHome = (doc = document) => {
+  const onInput = () => { typed = true; };
+  typed = false;
+  doc.addEventListener('input', onInput, true);
+  return () => doc.removeEventListener('input', onInput, true);
+};
+export const HOME_AT_REST_MS = 4000;
+/** Once Home has stood for a moment: has a student left this teacher? Returns a cancel for the effect that asked. */
+export const followStoredCopy = (roster, win = browserWindow()) => {
+  let home = true;
+  let cancelLoad = () => {};
+  const timer = win.setTimeout(() => {
+    cancelLoad = whenOnline(win, () => storedCopy.load().then((copy) => (home ? copy.followRoster(roster, () => home && !typed) : null), () => {}));
+  }, HOME_AT_REST_MS);
+  return () => { home = false; win.clearTimeout(timer); cancelLoad(); };
+};
 
 const prefetchOnce = createIdlePrefetch();
 const browserWindow = () => (typeof window !== 'undefined' ? window : null);

@@ -1,4 +1,6 @@
 [
+{"key":"1a01aab4a45396d2","at":"+26","box":"d","what":"takes onDemandCode, to load storedCopy.js after Home"},
+{"key":"1ad96c222386f856","at":"+39,29","box":"d","what":"loads storedCopy.js after Home, or as the teacher signs out; a sign-out waits at most 1.5 s for it, and then the delete is owed; Home's check is told what was typed there"},
 {"key":"4a82a79a7976aecb","at":"+28","box":"a","what":"Live tiles and the inspector show maths as maths; owner Q347 (notes/live-tile-math.md)"},
 {"key":"87dd7a9d39eb3a86","at":"+35","box":"a","what":"Live tiles and the inspector show maths as maths; owner Q347 (notes/live-tile-math.md)"},
 {"key":"9907f1140138b68b","at":"+28","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},

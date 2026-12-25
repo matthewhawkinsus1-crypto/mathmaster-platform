@@ -236,7 +236,8 @@ test('the teacher workspace is App\'s teacher branch, given every input it reads
   // (app/teacher/useTeamsSyncBridge.js, the same shape), and the TEAMS
   // email bridge (app/teacher/useTeamsNoticeBridge.js, the same shape: added
   // in #701 so a send TEAMS confirmed is reported from any screen). The modules its JSX moved into (teacherWorkspaceSource) are
-  // render functions and call none.
+  // render functions and call none. The third and fourth effects are Home's check of the
+  // records this browser keeps (app/teacher/storedCopy.js, tests/platform/storedCopy.test.mjs).
   const hooks = [...teacherWorkspaceCode.matchAll(/\b(use(?:[A-Z]\w*)?)\(/g)].map((match) => match[1]);
   // And the new teacher view's switch (app/teacher/useNewTeacherView.js: this
   // teacher's own choice, read from the device, no state of App's).
@@ -244,7 +245,7 @@ test('the teacher workspace is App\'s teacher branch, given every input it reads
   // connector code, off the first load), which the workspace draws on every screen.
   // And a screen's opening (app/teacher/useScreenOpening.js: whether the code of a screen chosen in the
   // navigation is still on its way, no state of App's), so the navigation stays while it loads.
-  assert.deepEqual(hooks.sort(), ['use', 'use', 'useEffect', 'useEffect', 'useNewTeacherView', 'useOnDemandCode', 'useOnDemandCode', 'useScreenOpening', 'useState'], 'no other hook in the workspace');
+  assert.deepEqual(hooks.sort(), ['use', 'use', 'useEffect', 'useEffect', 'useEffect', 'useEffect', 'useNewTeacherView', 'useOnDemandCode', 'useOnDemandCode', 'useScreenOpening', 'useState'], 'no other hook in the workspace');
   assert.match(teacherWorkspaceCode, /const assignmentsTab = teacherTab === 'assignments' \? \(assignmentsView\.loaded\(\) \|\| use\(assignmentsView\.load\(\)\)\) : null;/);
   assert.match(teacherWorkspaceCode, /const gradebook = useOnDemandCode\(gradebookView, teacherTab === 'grades'\);/);
   assert.match(teacherWorkspaceCode, /const administration = useOnDemandCode\(administrationView, rootAdminUiEligible\);/);

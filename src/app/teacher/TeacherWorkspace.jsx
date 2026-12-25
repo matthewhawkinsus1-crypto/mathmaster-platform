@@ -43,7 +43,7 @@ import { AssignmentAiHealth, AssignmentContentUpgradeModal, AssignmentGradeOverr
 import { AssignmentHub, ClassroomSyncReview, NewViewScreens, StudentProfileDrawer, SupportEvidenceReportView, TeacherQuickSearch, TeacherRail, TeacherTopBar, administrationView, assignmentsView, gradebookView } from './teacherPanels.js';
 import AnsweredNotices, { answerNotices } from './AnsweredNotices.jsx';
 import { useOnDemandCode } from './onDemandCode.js';
-import { prefetchTeacherPanels } from './teacherPanelPrefetch.js';
+import { followStoredCopy, logOutAndDelete, prefetchTeacherPanels, visitHome } from './teacherPanelPrefetch.js';
 import { teacherTabOn } from '../../platform/district/districtProfile.js';
 import useNewTeacherView, { handOffsInto, keepsScope } from './useNewTeacherView.js';
 import { useScreenOpening } from './useScreenOpening.js';
@@ -317,6 +317,14 @@ export default function TeacherWorkspace({
   // the authoring code, while the browser is idle once the workspace has drawn.
   useEffect(() => prefetchTeacherPanels(), []);
   useEffect(() => prefetchAuthoringKit(), []);
+  // The records this browser keeps go with the sign-out, and with a student who leaves (./storedCopy.js).
+  const logOut = () => logOutAndDelete(handleLogout);
+  const signedInUid = auth.session?.uid || user.uid || '';
+  const onHome = teacherWorkspaceMode === 'teacher' && teacherTab === 'home';
+  // Not with the list's mode, which changes while Home is open.
+  useEffect(() => (onHome ? visitHome() : undefined), [onHome]);
+  const homeAtRest = onHome && teacherStudentDataMode === 'summary';
+  useEffect(() => (homeAtRest ? followStoredCopy({ uid: signedInUid, ids: allStudents.map((student) => student.id) }) : undefined), [homeAtRest, signedInUid, allStudents]);
   // The gradebook's JSX (./gradebookTabView.jsx), asked for as Grades opens
   // when the idle prefetch has not brought it yet. Code that cannot load
   // reaches AppErrorBoundary, as a teacher screen's chunk does.
@@ -598,7 +606,7 @@ export default function TeacherWorkspace({
       adminTab,
       fetchAssignments,
       fetchTeacherRosterSummaries,
-      handleLogout,
+      handleLogout: logOut,
       refreshTeacherRosterAfterNameChange,
       setAdminTab,
       setAllStudents,
@@ -1061,7 +1069,7 @@ export default function TeacherWorkspace({
               user={user}
               onClassicView={() => newView.setOn(false)}
               onAdministration={rootAdminUiEligible ? () => setTeacherWorkspaceMode('administration') : null}
-              onLogout={handleLogout}
+              onLogout={logOut}
             />
         )}
         {/* Wraps on a phone: the title and the Find / workspace / Log Out actions
@@ -1091,7 +1099,7 @@ export default function TeacherWorkspace({
             {rootAdminUiEligible && <div role="group" aria-label="Root administrator workspace" style={{ display: 'inline-flex', padding: 3, borderRadius: 9, background: 'var(--mm-surface-control)', border: '1px solid var(--mm-border)' }}><button type="button" aria-pressed="true" style={{ padding: '6px 10px', border: 0, borderRadius: 6, background: 'var(--mm-primary-soft)', color: 'var(--mm-primary-text)', fontWeight: 900 }}>Teacher View</button><button type="button" aria-pressed="false" onClick={() => setTeacherWorkspaceMode('administration')} style={{ padding: '6px 10px', border: 0, borderRadius: 6, background: 'transparent', color: 'var(--mm-text)', cursor: 'pointer', fontWeight: 900 }}>Administration</button></div>}
             {/* The switch to the new teacher view: this teacher's own choice, off until pressed. */}
             <button type="button" onClick={() => newView.setOn(true)} style={{ padding: '8px 13px', background: 'var(--mm-surface)', color: 'var(--mm-primary-text)', border: '1px solid var(--mm-border)', borderRadius: 8, cursor: 'pointer', fontWeight: 700 }}>Try the new teacher view</button>
-            <button onClick={handleLogout} style={{ padding: '8px 16px', background: 'var(--mm-surface)', color: 'var(--mm-danger)', border: '1px solid #d93025', borderRadius: '8px', cursor: 'pointer', fontWeight: 'bold' }}>Log Out</button>
+            <button onClick={logOut} style={{ padding: '8px 16px', background: 'var(--mm-surface)', color: 'var(--mm-danger)', border: '1px solid #d93025', borderRadius: '8px', cursor: 'pointer', fontWeight: 'bold' }}>Log Out</button>
           </div>
         </header>
         )}

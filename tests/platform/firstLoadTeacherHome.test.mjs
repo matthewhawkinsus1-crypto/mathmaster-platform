@@ -652,7 +652,7 @@ test('the questions panel asks before its early returns and holds only where its
 test('the workspace fetches the closed panels and Home\'s math while the browser is idle, once it has drawn', async () => {
   const workspace = executableSource(teacherWorkspaceSource());
   assert.match(workspace, /useEffect\(\(\) => prefetchTeacherPanels\(\), \[\]\);\s*useEffect\(\(\) => prefetchAuthoringKit\(\), \[\]\);/, 'asked before the authoring code, which is larger');
-  assert.match(workspace, /^import \{ prefetchTeacherPanels \} from '\.\/teacherPanelPrefetch\.js';$/m);
+  assert.match(workspace, /^import \{ followStoredCopy, logOutAndDelete, prefetchTeacherPanels, visitHome \} from '\.\/teacherPanelPrefetch\.js';$/m);
   // Every member of teacherPanels.js, and nothing else, but the root
   // administrator's screen: the workspace asks for that as it draws, and only
   // for the one account that can open it, so no other teacher downloads it.
