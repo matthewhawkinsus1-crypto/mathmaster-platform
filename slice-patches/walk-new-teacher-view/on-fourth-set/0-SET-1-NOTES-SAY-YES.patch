@@ -1,0 +1,24 @@
+diff --git a/docs/plans/switch-ledger/notes/walk-reads-from-the-left.md b/docs/plans/switch-ledger/notes/walk-reads-from-the-left.md
+index 2d8ec6f84920de9d91764769877a378147279f1f..7325c88962dda9b7293c4f4f1506b59f42e4ab92 100644
+--- a/docs/plans/switch-ledger/notes/walk-reads-from-the-left.md
++++ b/docs/plans/switch-ledger/notes/walk-reads-from-the-left.md
+@@ -1,6 +1,6 @@
+ # Every screen of the new teacher view reads from the left (polish walk row 64)
+ 
+-Box **a**, for the owner's yes: a visible change, in the new teacher view only. No words change.
++Box **a**: a visible change, to which the owner said yes on 25 December 2026 (question W1), in the new teacher view only. No words change.
+ 
+ Live Challenge, Google Classroom, Math Tools, Schedule and the Gradebook before a class is chosen centred their titles and paragraphs; every other screen starts at the left. One rule replaces the two that did this for the Gradebook's table, Tests and Mastery.
+ 
+diff --git a/docs/plans/switch-ledger/notes/walk-words-that-lead-somewhere.md b/docs/plans/switch-ledger/notes/walk-words-that-lead-somewhere.md
+index 45e6d35a247d8133fa37e4a309a47626d38d4383..63b36fb27dbb281f8b370bffd449db3d1939a986 100644
+--- a/docs/plans/switch-ledger/notes/walk-words-that-lead-somewhere.md
++++ b/docs/plans/switch-ledger/notes/walk-words-that-lead-somewhere.md
+@@ -1,6 +1,6 @@
+ # Three lines that led a teacher nowhere (polish walk rows N14, N94, 448)
+ 
+-Box **a**, for the owner's yes: words change.
++Box **a**: words change, to which the owner said yes on 25 December 2026 (question W2).
+ 
+ - TEAMS, a class with no TEAMS section: four of the six tabs asked for the section and had no box for it. Each now says "This screen fills in once the class has its TEAMS section." with a button, "Add it on the Sync tab". The Sync tab and the classic card are as they were.
+ - The Gradebook's class choice: "The class you pick stays chosen as you move to other pages." It named pages the new view does not have. The classic view, which shares the line, says it too.

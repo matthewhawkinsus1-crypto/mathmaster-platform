@@ -1,0 +1,72 @@
+diff --git a/docs/plans/switch-ledger/notes/walk-student-account-tab.md b/docs/plans/switch-ledger/notes/walk-student-account-tab.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..601533fba289a47f0b024b48afd9ba526aae2618
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/walk-student-account-tab.md
+@@ -0,0 +1,5 @@
++# A student's Account tab opens the page that sets the PIN
++
++Box **a**, for the owner's yes: words change, in both views. The tab was one sentence that named "Student Access", with nothing to press. It says "A student's PIN and Google sign-in are set on the Accounts page.", with a button "Open Accounts". In the classic view both say "Student Access", that page's name there.
++
++Held by the `account` journey in `tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs`, for the new view.
+diff --git a/docs/plans/switch-ledger/src/components/teacher/StudentsRoster.jsx.json b/docs/plans/switch-ledger/src/components/teacher/StudentsRoster.jsx.json
+index d2532a20558df067a0a747ed62209d769de5e3ce..5cadab1fb1774ec76140e7fb53b2b75108f8001a 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/StudentsRoster.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/StudentsRoster.jsx.json
+@@ -12,10 +12,12 @@
+ {"key":"a0654d26262acc75","at":"+328","box":"a","what":"A teacher's view of a student's Math Path greets them first name first, for the owner's yes (notes/path-greets-by-name.md)"},
+ {"key":"a4d47b2f69da2f2b","at":"+190,20","box":"a","what":"\"Open full student record\", for the owner's yes (notes/open-full-student-record.md)"},
+ {"key":"b5a9035ec2061615","at":"+344","box":"a","what":"PROPOSED, Q349: Students, a student, Assignments marks a lesson whose Practice was excused by a Practice Pass, as the student drawer does. One question to the server for the class, when that tab opens"},
++{"key":"b7f1b7e0954180a7","at":"+366","box":"a","what":"For the owner's yes: a student's Account tab has a button to the page that sets the PIN (notes/walk-student-account-tab.md)"},
+ {"key":"c62de3463f6afeaf","at":"+353","box":"a","what":"The Students list says \"Establishing baseline\" once a row, for the owner's yes (notes/students-list-reads-clear.md)"},
+ {"key":"e0a556fe6b95cc33","at":"+236,2","box":"a","what":"The Students list says \"Establishing baseline\" once a row, for the owner's yes (notes/students-list-reads-clear.md)"},
+ {"key":"e1f9326b9978379a","at":"+360","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: the link on the Path tab opens the Path Simulator"},
+ {"key":"e2a40c8f8b67801d","at":"+191,2","box":"a","what":"PROPOSED, Q349: Students, a student, Assignments marks a lesson whose Practice was excused by a Practice Pass, as the student drawer does. One question to the server for the class, when that tab opens"},
++{"key":"ee864119a37cb1ca","at":"+301,2","box":"a","what":"For the owner's yes: a student's Account tab has a button to the page that sets the PIN (notes/walk-student-account-tab.md)"},
+ {"key":"faa3241be4bdd4e4","at":"+133,4","box":"a","what":"\"Open full student record\", for the owner's yes (notes/open-full-student-record.md)"},
+ {"key":"fb1608cdccbe5e8a","at":"+13","box":"b","what":"HELD_RESULTS_WAIT (off as shipped): the import for it"}
+ ]
+diff --git a/src/components/teacher/StudentsRoster.jsx b/src/components/teacher/StudentsRoster.jsx
+index f2c183262c790bc431ce363295d95dc3c40990f2..121fc5e749e777d60b67d5206e6f041fb673e6fa 100644
+--- a/src/components/teacher/StudentsRoster.jsx
++++ b/src/components/teacher/StudentsRoster.jsx
+@@ -298,6 +298,8 @@ export default function StudentsRoster({
+         classPeriod: selected.classPeriod,
+       }),
+     });
++    // The page's name in the view that is on.
++    const accountsPage = typeof document !== 'undefined' && document.documentElement.dataset.teacherView === 'new' ? 'Accounts' : 'Student Access';
+     return (
+       <div style={{ textAlign: 'left' }}>
+         <button type="button" onClick={() => setSelectedId(null)} style={{ border: 0, background: 'transparent', color: 'var(--mm-primary)', fontWeight: 900, padding: 0, cursor: 'pointer' }}>← All students</button>
+@@ -361,7 +363,7 @@ export default function StudentsRoster({
+ 
+         {detailTab === 'supports' && <section style={{ padding: 18, border: '1px solid var(--mm-border)', borderRadius: 10 }}><SupportProfileEditor student={selected} teacherEmail={teacherEmail} onSaved={onSupportProfileSaved} /></section>}
+ 
+-        {detailTab === 'account' && <section style={{ padding: 18, border: '1px solid var(--mm-border)', borderRadius: 10 }}><h3 style={{ marginTop: 0 }}>Account</h3><p style={{ color: 'var(--mm-text-muted)' }}>Student PIN and Google-link support is available from Student Access.</p>{isRootAdmin && <div style={{ marginTop: 18, padding: 14, border: '1px solid var(--mm-error-border-soft)', borderRadius: 9, background: 'var(--mm-error-bg)' }}><strong style={{ color: 'var(--mm-error-text)' }}>Danger Zone</strong><p style={{ color: 'var(--mm-text-muted)' }}>Permanent account and data erasure requires the protected Administration workspace and typed confirmation.</p><button type="button" onClick={onOpenAdministration} style={{ padding: '9px 13px', border: 0, borderRadius: 7, background: '#b3261e', color: '#fff', fontWeight: 900 }}>Open Administration</button></div>}</section>}
++        {detailTab === 'account' && <section style={{ padding: 18, border: '1px solid var(--mm-border)', borderRadius: 10 }}><h3 style={{ marginTop: 0 }}>Account</h3><p style={{ color: 'var(--mm-text-muted)' }}>A student&apos;s PIN and Google sign-in are set on the {accountsPage} page.</p>{onSelectTab && <button type="button" className="tw-btn tw-btn--sm" onClick={() => onSelectTab('access')}>Open {accountsPage}</button>}{isRootAdmin && <div style={{ marginTop: 18, padding: 14, border: '1px solid var(--mm-error-border-soft)', borderRadius: 9, background: 'var(--mm-error-bg)' }}><strong style={{ color: 'var(--mm-error-text)' }}>Danger Zone</strong><p style={{ color: 'var(--mm-text-muted)' }}>Permanent account and data erasure requires the protected Administration workspace and typed confirmation.</p><button type="button" onClick={onOpenAdministration} style={{ padding: '9px 13px', border: 0, borderRadius: 7, background: '#b3261e', color: '#fff', fontWeight: 900 }}>Open Administration</button></div>}</section>}
+         </div>
+       </div>
+     );
+diff --git a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
+index 3cc98b4c75941edb2d7082b1ca0f3e9c2c233438..b6acd13025363133d0a0c21273e7b6a0b2b3f332 100644
+--- a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
++++ b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
+@@ -214,6 +214,17 @@ const JOURNEYS = [
+     await box.scrollIntoViewIfNeeded();
+     await done('lesson-card');
+   }],
++  ['account', 'a student\'s Account tab opens the page that sets the PIN', async (page, done) => {
++    await place(page, 'students');
++    await page.locator('.mm-dashboard-content table tbody tr').first().getByRole('button', { name: /^Open/ }).click();
++    await page.getByRole('tab', { name: 'Account', exact: true }).click();
++    const open = page.getByRole('button', { name: 'Open Accounts', exact: true });
++    await open.waitFor({ timeout: WAIT });
++    if (/Student Access/.test(await page.locator('.mm-dashboard-content').innerText())) throw new Error('it names a page this view does not have');
++    await done('account');
++    await open.click();
++    await page.locator('.tn-tabs [aria-current="page"]', { hasText: 'Accounts' }).waitFor({ timeout: WAIT });
++  }],
+   ['slides', 'on a phone a table that goes on past its edge is shaded there, until its end is reached', async (page, done) => {
+     // How dark the last pixels before a box's right edge are, beside the middle of the box, on a line with no words.
+     const edge = async (box) => {

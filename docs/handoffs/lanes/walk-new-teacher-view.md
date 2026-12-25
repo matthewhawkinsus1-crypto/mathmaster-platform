@@ -2,6 +2,26 @@
 
 Branch `claude/lane-walk-new-teacher-view`. A visitor walk of the NEW teacher view, made-up demo school only. Newest entry on top.
 
+## 2026-12-25 23:00 UTC: sets 2 to 6 are cut on the fourth set
+
+Base: the end tree of the fourth set, `1b5c06bf98b357fd32366fe046db5f6afef8f5aa` (`claude/lane-polish-fixes-assignments-library` at `487e4253f727`, 82 commits on `1d0c8fcc1c88`). Set 1 is its commit 0031. Files are in `slice-patches/walk-new-teacher-view/on-fourth-set/`. **They replace every older cut.**
+
+| Patch | Tree after it | Waits for | sha256 |
+| --- | --- | --- | --- |
+| `SET-2.patch` | `20927a356861` | W3, W4, W5, W6 | `9a7cc73f3dbd7fa69e272c17a81ff08e6a5b80d064e3c5515788280dbb4fb4fe` |
+| `SET-3-AFTER-SET-2.patch` | `02f1ebff3561` | W7, W8 | `6d1f07c1ca6e872429901aa03e9077d2051e82cf0160bf167b166676733b4a58` |
+| `SET-4-AFTER-SETS-2-AND-3.patch` | `236ee1478e13` | W9, W10, W11 | `9f21a21414b75eec669012740cf46e5ce7e6f90bcfc7ea19a3c777550f6f27ab` |
+| `SET-5-AFTER-SETS-2-TO-4.patch` | `f471ede403de` | W12, W13 | `0983cc6b61519b79fb7b3d0958106ff177d88b1d92bd4fcb63a1fde7e0862e0c` |
+| `SET-6-AFTER-SETS-2-TO-5.patch` | `a6adaf3e2c67` | W14, W15 | `881af193eeff3dad99e9c4b742c8138e03106aae466a41b1ece8bee52e733c22` |
+| `SETS-2-TO-5.patch` | `f471ede403de` | W3 to W13 | `8d89ff1811f8afda80d9391f3526be4acce3abfb5aaeca30177367427ee2d444` |
+| `SETS-2-TO-6.patch` | `a6adaf3e2c67` | W3 to W15 | `a1a39920769885948d7489692176f80fbfe423a1d0013eb6a990245f412e6da9` |
+
+- **What joined:** ledger rows only; no line of code by hand. The cut on `1d0c8fcc1c88` had one join in code, in patch 14, and it stands.
+- **New in set 2:** `0-SET-1-NOTES-SAY-YES.patch`, two notes pages that now say the owner said yes to W1 and W2. No code.
+- **Ledger, one step each from that tree:** sets 2 to 5 exit 0, sets 2 to 6 exit 0, set 2 alone exit 0.
+- **Edited existing check, one in all:** `tests/platform/assignmentLibrary.test.mjs`, line 191, in patch 10, for W9.
+- **Not run on this tree yet:** any test or browser job.
+
 ## 2026-12-25 22:53 UTC: set 1 is in the fourth set already
 
 - **Commit 0031 of the fourth set is set 1, whole** (`claude/lane-polish-fixes-assignments-library`, `slice-patches/fourth-set/`). Code and tests are the same line for line; only the wording of two notes and their ledger rows differs. So `SET-1.patch` is not to be landed by itself, and the strip of tabs is not built twice.
