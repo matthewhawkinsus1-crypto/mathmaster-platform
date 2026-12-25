@@ -101,6 +101,11 @@ Where they are: Algebra I bank 103, Algebra II bank 209, the district DOL 2 test
 
 ## Latest, newest first (UTC from the clock)
 
+- **2026-12-25 18:34 UTC: regression (O10) is cut on set E's end tree,** `1375e8140c48`. The cut on `bbd2fce5a9fd`, `535ffcd6…`, is not to be used on this base.
+  - `slice-patches/PATH-BANK-REGRESSION-TOLERANCE.on-set-e.patch`, `96072995fd575cb27d236c19d86b44bb3c8d5d0926a35886020135a9eac3e5e7`, tree `de75536b477413dca43de255b492cccd6c2dfd71`, ledger from set E 0. The settings lines are those audit two took; the release identity is rebuilt. No row of the base's or of set E's is lost.
+  - Only if it shares a pull request with set E, add last: `slice-patches/PATH-BANK-REGRESSION-LEDGER-JOIN.with-set-e.patch`, `ce020079230cb5790af4c1fa5e69f48d3636708d14d8ac79eeaa723c1cb7063c`, tree `648a2abff21d0fe3f6617b4e147b9507e8ad7f9e`, ledger 0 in one step from the base.
+  - Order test and near tests 80 of 80. Its run starts when set E's browser jobs end. It needs its own merge question to the owner: Q544 does not name it.
+
 - **2026-12-25 18:29 UTC: set E (rows 14 and 17) is joined; its runs are under way.** Base: the head of pull request #1013, commit `3ddc815015ae15e78e2d525cc786ba8148faa0cb`, tree `5093e28206047e2742d3009e7e3ef227715c7182`. End tree: `1375e8140c4853663d3818f6e05fa6ba7c011545`. The owner's merge question: Q544, yes. Five files under `slice-patches/set-e/`, with a README. No line of code, bank or test changed in the joining. Ledger 0 in one step; no test lost. My brief lets me push to this branch only, so the series is here as files and not on `claude/lanes-set-e`.
   - Under way on the end tree: 446 platform and tool test files (all that change, all that name a changed file, all that scan the source), the tool job and plain checks, first load, 11 emulator suites, 6 browser jobs with `polish-screens`.
   - **Regression (O10) is not in set E and not in Q544.** On the old base, tree `6a07e8f1c1cb`: 1,342 tests of the files that read the bank, 0 fail; tools 2,063; plain checks clean; `polish-screens` and `secured-tool-browser-contract` pass. Its last two browser jobs were stopped by my time limit and are not run: that base is dead. It has to be cut again on set E.
