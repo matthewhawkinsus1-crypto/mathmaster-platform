@@ -19,6 +19,10 @@ today's students see, and the owner said yes to it.
 - **The server knows the administrator by a fingerprint, and the documents no longer name the address:** files 2 and 3 in `slice-patches/administrator-address/`, cut again on 24 December for the firm base; one full run for the two, results on that page. For audit seven to read. They follow #974. Not merged.
 - **Test addresses to example.com: audited, take.** `slice-patches/administrator-address/` (55 files, tests and two certification scripts only).
 - **Larger text grows once in the new view (SV-2e): in the landing set,** file 67 in `slice-patches/landing/` on the places lane's branch, the same lines as this lane's patch. With audit eleven, as a pair with 05-G. It must be on `main` before the new view is turned on.
+- **25 December, SV-2h: the new Grades says when late answers wait for the teacher.** `slice-patches/SV-2h-late-answers-on-grades.patch`, sha256 `c96c8f1c17de1e10ea9c6ed85bcb0da03ea49c74d27d322a6a08f1a5c65567c2`, on landing file 92 (tree `f3b77b7868c7`, places lane 20ead4e02): tree `50727c59072ee32195d1ffdf9d2a1d3c97249abe`. With audit eleven.
+  Closed work with nothing recorded says "Waiting for your teacher" on its row; the open grade says how many wait. Today's words, no new ones. A new test draws both Grades from the same data and holds them to the same words; six planted faults, six caught.
+  Ledger 0, lint 0, browser checks 139 of 139 (50 are new). Switch off: the build is byte-identical to the one under it. Switch on: Home's first load 4 bytes more as written, 36 as downloaded. No full run. Six tests of the AI provider fail in this container with and without it.
+- **A fault in a test on `main`: `tests/platform/lateAnswersOnResults.test.mjs` starts the real Firebase library,** and its Home asks the live project for the My Math Path index. The request carries no sign-in and is refused, so nothing is read. It needs a stand-in for Firebase; #977's guard is there to stop this. Not this lane's file.
 
 ## First, on `main` 4d3a1e29f, before every other slice
 
