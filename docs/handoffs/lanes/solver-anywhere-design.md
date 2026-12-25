@@ -23,7 +23,7 @@ Deliverable: `docs/plans/2026-12-20-solver-on-any-question-design.md` and static
 
 - **CLAIM: row 711,** My Math Path when the student's record cannot be read. Files: `src/components/student/MyMathPathApp.jsx`, `StudentLearningPath.jsx`, and the Mastery Overview and Progress tabs if they say the same. Shared by both student views and by the teacher's read-only view. The polish fixes lane's `PRACTICE-NOT-CHECKED` changes other lines of the first file; this is built to sit beside it.
 - **Looked at first and left: row 713** (typed mathematics in worked solutions). The cause is the text in the question bank, not the screen: by a rough count, 89 of 364 Algebra I and 171 of 332 Algebra II worked solutions have a line of mathematics typed as plain letters, and up to 75 and 116 many-part questions have an answer line that gives fewer parts than were asked. The answer-checker survey lane has patches waiting on those files, and the bank must be published again. It is a content piece for one lane, in batches.
-- **Also asked by the lead, 22:20:** `app-urls` (with `testInClassJourneys`) and `polish-screens` with the fourteen on `a76f6c2ec6d0`, tree `5507d0f83f22`: running since 22:19, `$S/ci/rig-14.log`.
+- **Also asked by the lead, 22:20:** `app-urls` (with `testInClassJourneys`) and `polish-screens` with the fourteen on `a76f6c2ec6d0`, tree `5507d0f83f22`: **asked 2, ran 2, both pass (22:47), 78 scripts, no alarm.** `polish-screens` took 28 min 37 s; CI stops it at 30.
 
 ## BASE NOW, 25 Dec, 20:00 UTC: `92c7fee40ce2` (the second joined set), by the lead's word
 
