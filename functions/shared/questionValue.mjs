@@ -55,6 +55,7 @@
  * Pure and light: no Firestore, no clock, no mathjs.
  */
 
+import { PLACE_A_POINT } from './placePointSwitch.mjs';
 import { GRADING_MANIFEST, resolveGradingSurfaceId, COMPOSED_WORKFLOW_SURFACE } from './serverGrading/gradingManifest.mjs';
 import { GRADING_AUTHORITY } from './serverGrading/gradingAuthority.mjs';
 import { resolveToolMode } from './serverGrading/toolGraderDefinition.mjs';
@@ -673,6 +674,7 @@ const SURFACE_WORK = Object.freeze({
   graphing2: () => construct('Graph the line'),
   stepAlgebra2: (question, mode) => (mode === 'linearIntercepts' ? respond('Intercept', 2) : construct('Rewrite step by step')),
   intervalNumberLine: (question) => {
+    if ((globalThis.__PLACE_A_POINT__ ?? PLACE_A_POINT) && question?.mode === 'placePoint') return construct('Point placed', Math.max(1, list(question?.points).length));
     const ask = list(question?.ask).length ? question.ask : ['graph', 'interval'];
     return [
       ...(ask.includes('graph') ? construct('Number line graph') : []),

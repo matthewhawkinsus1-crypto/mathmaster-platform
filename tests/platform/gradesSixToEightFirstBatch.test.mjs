@@ -267,6 +267,12 @@ test('a graph drawn from a story: no hint and no direction states the line', asy
     assert.match(words({ mode: 'slopeIntercept', line: { m: 2, b: 3 } }), /Graph y = 2x \+ 3\./);
     assert.match(snapNote({ mode: 'slopeIntercept' }, 1), /whole numbers/);
     assert.match(snapNote({ mode: 'slopeIntercept' }, 0.5), /nearest 0\.5/);
+    // Where the method is withheld (a DOL, a test) it says only that points snap, and the tool passes that on. The note is
+    // folded away until it is opened, so the call is read from the source.
+    for (const step of [1, 0.5]) assert.equal(snapNote({ mode: 'slopeIntercept' }, step, { methodWithheld: true }), 'Points snap to the grid as you place them.');
+    const tool = readFileSync(new URL('src/tools/graphing2/Graphing2.jsx', root), 'utf8').split('export default function Graphing2')[1];
+    assert.match(tool, /const methodWithheld = useMethodWithheld\(\);/);
+    assert.match(tool, /\bsnapNote\(questionData, snapStep, \{ methodWithheld \}\)/);
     assert.match(hintsForMode('slopeIntercept', { m: 2, b: 3 }, {}).join(' '), /run of 1 and a rise of 2/);
   } finally { await server.close(); }
 });

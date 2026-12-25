@@ -11,6 +11,7 @@ import { BROWSER_CARRIES_DISTRICT, QUERIES_ASK_BY_DISTRICT } from './src/platfor
 import { COURSE_CALCULATOR_RULE } from './src/platform/policies/courseCalculatorSwitch.js'
 import { NEW_STUDENT_VIEW } from './src/platform/student/newStudentViewSwitch.js'
 import { PATH_DATA_DISPLAYS } from './functions/shared/dataDisplaySwitch.mjs'
+import { PLACE_A_POINT } from './functions/shared/placePointSwitch.mjs'
 import { CALCULATOR_TECHNIQUES } from './functions/shared/learningDesignSwitches.mjs'
 import { PLANE_SPACE } from './functions/shared/learningDesignSwitches.mjs'
 
@@ -65,6 +66,8 @@ export default defineConfig(() => {
       'globalThis.__YOUR_SCHOOL__': JSON.stringify(YOUR_SCHOOL),
       // A plot drawn as question material (functions/shared/dataDisplaySwitch.mjs).
       'globalThis.__PATH_DATA_DISPLAYS__': JSON.stringify(PATH_DATA_DISPLAYS),
+      // Points placed on a number line (functions/shared/placePointSwitch.mjs).
+      'globalThis.__PLACE_A_POINT__': JSON.stringify(PLACE_A_POINT),
       // Calculator technique items (functions/shared/learningDesignSwitches.mjs), OFF
       // as shipped: the tool and every technique branch fold out of the build.
       'globalThis.__CALCULATOR_TECHNIQUES__': JSON.stringify(CALCULATOR_TECHNIQUES),

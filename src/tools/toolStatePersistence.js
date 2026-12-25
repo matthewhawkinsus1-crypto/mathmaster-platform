@@ -125,12 +125,19 @@ export const TOOL_STATE_PERSISTENCE = Object.freeze({
   // Nothing here is answerable: it renders an attempt that has already been
   // graded. A draft would have nothing to hold.
   solutionReview2: entry(['solutionReview2/SolutionReview2.jsx'], {}, 'read-only'),
-  intervalNumberLine: entry(['intervalNumberLine/IntervalNumberLine.jsx'], {
+  // The build writes the switch in, so while it is off (functions/shared/placePointSwitch.mjs)
+  // these two files' lines are not built. Under Node the contract test reads them always.
+  intervalNumberLine: entry(['intervalNumberLine/IntervalNumberLine.jsx', ...(globalThis.__PLACE_A_POINT__ === false ? [] : ['intervalNumberLine/NumberLineByMode.jsx', 'intervalNumberLine/PlacePointLine.jsx'])], {
     viewport: 'The camera. Presentation — panning must never look like an edit.',
     endpointError: 'Why a typed endpoint was rejected. Error text.',
     dragging: 'Which endpoint the finger is currently on. Gone at pointer-up.',
     lineCursor: 'The keyboard placement marker on the focused line, the keyboard twin of the pointer position. Gone on blur; placing records the endpoint.',
     endpointAnnouncement: 'The polite screen-reader read-out of the last keyboard edit. Speech, not work.',
+    ...(globalThis.__PLACE_A_POINT__ === false ? {} : {
+      chosen: 'Which named point the next placement is for. Selection; the placed points are draft-backed.',
+      marker: 'Where the placement marker stands before Enter puts the point there. A cursor, not a point.',
+      spoken: 'The polite read-out of the last move or placement. Speech, not work.',
+    }),
   }),
   relationMapping: entry(['relationMapping/RelationMapping.jsx'], {
     hoverPoint: 'The cursor preview on the plane.',

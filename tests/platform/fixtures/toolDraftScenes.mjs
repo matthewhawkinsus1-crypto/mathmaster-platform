@@ -90,6 +90,8 @@ export const TOOL_DRAFT_SWITCHED_SCENES = Object.freeze([
   { id: 'planeSpace-build', switchOn: 'PLANE_SPACE', type: 'planeSpace', mode: 'build', goal: 'onePoint', startPlanes: { A: [0, 0, 1, -3], B: [0, 0, 1, 0], C: [0, 0, 1, 3] } },
   // Plane Space, Turn the planes: its list of moves.
   { id: 'planeSpace-turn', switchOn: 'PLANE_SPACE', type: 'planeSpace', mode: 'turn', system: { A: [2, 3, -1, 9], B: [3, -2, 2, -3], C: [1, 4, 3, 6] } },
+  // Number Line and Intervals' place-a-point mode (PLACE_A_POINT, functions/shared/placePointSwitch.mjs): the points put on the line.
+  { id: 'intervalNumberLine-placePoint', switchOn: 'PLACE_A_POINT', type: 'intervalNumberLine', mode: 'placePoint', prompt: 'Place point A at $-3\\frac{3}{4}$ and point B at $1.75$.', min: -4, max: 4, labelStep: 1, snapStep: 0.25, pointTolerance: 0, points: [{ label: 'A' }, { label: 'B' }] },
 ].map((question) => Object.freeze(question)));
 
 /*

@@ -24,6 +24,8 @@
  */
 import declaration from '../declarations/intervalNumberLine.mjs';
 import { bindToolGrader } from '../toolGraderBinding.mjs';
+import { PLACE_A_POINT } from '../../placePointSwitch.mjs';
+import { gradePlacedPoints, placePointKey } from '../../toolMath/intervalNumberLine/placePoint.mjs';
 import { gradedResult, ungradedResult } from '../gradingResult.mjs';
 import {
   inequalityTextMatches,
@@ -86,6 +88,16 @@ const numberLine = (question, work) => {
   return gradedResult({ parts });
 };
 
-export default bindToolGrader(declaration, 'intervalNumberLine', {
+/*
+ * Placing points: one part for each point asked for, right within the stated
+ * tolerance of its value and exact without one (placePoint.mjs).
+ */
+const placePoint = (question, work) => gradedResult({
+  parts: gradePlacedPoints(placePointKey(question), work).map(({ label, at, isCorrect }) => ({
+    id: `point-${label}`, label: `Point ${label}`, isComplete: at !== null, isCorrect, response: at === null ? '' : String(at),
+  })),
+});
+
+export default bindToolGrader(declaration, 'intervalNumberLine', (globalThis.__PLACE_A_POINT__ ?? PLACE_A_POINT) ? { numberLine, placePoint } : {
   numberLine,
 });

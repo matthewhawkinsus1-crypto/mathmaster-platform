@@ -40,6 +40,7 @@ const PROBES = Symbol.for('mathmaster.toolDraftRender');
 const SWITCH_DEFINES = Object.freeze({
   CALCULATOR_TECHNIQUES: 'globalThis.__CALCULATOR_TECHNIQUES__',
   PLANE_SPACE: 'globalThis.__PLANE_SPACE__',
+  PLACE_A_POINT: 'globalThis.__PLACE_A_POINT__',
 });
 const HOOK_FILE = '/src/tools/shared/usePersistentToolState.js';
 const WORK_FILE = '/src/tools/shared/useReportToolWork.js';

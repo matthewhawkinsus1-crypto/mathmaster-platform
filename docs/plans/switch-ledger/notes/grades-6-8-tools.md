@@ -7,3 +7,7 @@
 # GRADES-6-8-DATA-DISPLAYS: the boxes
 
 - **All of it: box (b), behind `PATH_DATA_DISPLAYS`, which is false.** `functions/lib/mathPath.js` refuses a question that carries a display while it is off, and serves every other question as before. In the browser the switch is written in at build time (`vite.config.js`), so the drawing file is not built at all. `tests/platform/pathDataDisplays.test.mjs` checks both sides. The 21 questions wait in `drafts/data-displays/`.
+
+# GRADES-6-8-PLACE-A-POINT: the boxes
+
+- **All of it: box (b), behind `PLACE_A_POINT`, which is false.** The mode is not declared, has no contract and no grader while it is off, so a question that asks for it is refused; the interval modes are graded as before. In the browser the switch is written in at build time (`vite.config.js`), so the new screen is not built at all. `tests/platform/placePointSwitchedOff.test.mjs` and `placePointOnTheLine.test.mjs` check both sides. The six questions wait in `drafts/place-a-point/`.
