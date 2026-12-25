@@ -314,7 +314,9 @@ Set A, files 5 to 11, the held screen line and the live tile maths are on main (
 3. **Row 241, REFUSED-SETTINGS-IN-WORDS, built, audited, ready.** Owner-gated. The files are in `src/app/teacher/controls/`; no open pull request has them, and the top twenty lane's held patch for contacts does not touch them.
 4. **BELL-SCHEDULE-SAYS-NOT-SAVED, built, audited, ready.** A refused "Save A/B Schedule" said nothing, so the new times looked saved. Owner-gated, its title included.
 5. **A save that waits for the internet says so (Q531, words approved), built, with audit nine: `after-997/NOT-SENT-YET.patch`.** On `after-997`, whose lines it shares. One line each in `src/App.jsx` for three controls: #1005 has that file, but not those lines.
-6. **My Math Path, when the check of what is published fails (Q532, words approved), next.** It waits for #1003, which rewrites the line the weekly card says this on.
+6. **My Math Path, when the check of what is published fails (Q532, sentence approved), built, with audit nine: `after-997/PRACTICE-NOT-CHECKED.patch`.** On #1003, which rewrites the line the weekly card says this on.
 ## For the owner
 
-Nothing open. Q530, Q531 and Q532 were answered on 25 December. The merges of the last two are each a later yes.
+Q530, Q531 and Q532 were answered on 25 December. The merges of the last two are each a later yes. One new question, for the same yes as Q532's merge:
+
+- **The label "Not checked".** On My Math Path's map each skill has a short label. When MathMaster could not check which practice is ready, it said "Coming soon", which is untrue then. I recommend "Not checked". It is built that way.

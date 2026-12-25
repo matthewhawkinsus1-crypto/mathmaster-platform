@@ -41,3 +41,15 @@ On main `6542e086487e` plus the four above, whose lines it shares: it does not a
 - Ledger from main over the five in one step: 0. Lint 0, theme colors pass, build and first-load budget pass.
 - `refusedControlsInWordsJourneys.mjs` clean; its new check fails on the old code.
 - Not run on it yet: the whole unit suite and `polish-screens`.
+
+## PRACTICE-NOT-CHECKED.patch (Q532), a sixth file, its merge a separate yes
+
+On the head of #1003, `4aef67535806`, whose lines it changes. It needs #1003, not the five above.
+
+- sha256 `6f2b3abb8fefa30b2baf70b884527ca1c89cefa4cd878fb014e86138e138ac19`, tree on that head `39766ec746af69dce7d29716d37aef8d23f76a83`. On main `6542e086487e` merged with #1003, plus the five above: `6e00f116080acaf0ae2b70ed3335415b57442f20`. It will be measured again on main when #1003 is merged.
+- A student sees, only when the check of what is published fails: "We could not check which practice is ready. Open this page again." instead of "Practice for this skill is being prepared". Picture: `slice-patches/pictures/practice-not-checked.jpg` (before, after).
+- **Not approved yet:** the label "Not checked" on the map, where a failed check said "Coming soon".
+- First load, gzip, over the others: sign-in -5 bytes, student Home +8, teacher Home +2.
+- With #1005 one line conflicts, in `WeeklyPathGoalPanel.jsx`: keep #1005's `data-clutter` and this file's sentence.
+- Ledger 0. Lint 0, theme colors pass, build and first-load budget pass, 701 related tests pass. `weeklyPathReadySkills.mjs` clean; its three new checks fail on the old code, on a laptop and a phone.
+- Running: the whole unit suite and `polish-screens` on `6e00f116080a`, all six together.
