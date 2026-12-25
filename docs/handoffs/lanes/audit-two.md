@@ -4,6 +4,9 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
+| Chance failures, D3, the TEAMS Unlink journey, `ab985cbd55e3…`, tests only | **TAKE.** Nothing is loosened. What it waits for is a small fault of the app's, below: real, but no person's hand is quick enough at any speed I tried |
+| Chance failures, D4, the practice "Check" press, `0a33402f8d96…`, tests only | **TAKE WITH CHANGES** (one, tried): it must go red if presses are missed more than once in a run. As sent it lets a real fault of the app through |
+| **On #1013's head:** solver lane, QUESTION-DIALOG-AFTER-LEAVING `47461b52ad77…`, START-OVER `210c6bc80c3b…`, and the board words `134aee050bd2…` | **CONFIRMED**, records only. The first: **TAKE**. The second: TAKE, once first load is in and the owner has settled the button's word. The third is set E's second part |
 | **SET E, marks (Q544),** read as a whole on #1013's head `3ddc815015ae`: five files, end tree `1375e8140c48` | **TAKE**, once the lane's counts are in: its test files, eleven emulator suites and browser jobs on the end tree. The joining changed records only. Two conditions at the release, below |
 | **On #1013's head `3ddc815015ae`:** contacts and follow-ups `c01f18eaad5c…`; question screen, SET-OF-ELEVEN `eb9784258a54…` and SET-OF-FIFTEEN `dcc2ee5ef3c2…` | **CONFIRMED**, all three, records only. Contacts: **TAKE**, once its jobs are green on this tree. The eleven: **wait** for the red the lane reports in a secure Test check. The fifteen: also for the owner's word on four |
 | **On main, on top of QUESTION-DIALOG-AFTER-LEAVING:** START-OVER-ASKS-IN-OUR-DIALOG, third cut `d3ab1ebb1f1f…`, tree `6fe82666e6c0` | **CONFIRMED: TAKE**, once the owner has said "Keep my work" (his yes so far) or "Cancel" (as built), and the lane's jobs are green. The only cut to use |
@@ -173,6 +176,48 @@ Seen in local builds with made-up data, at 1366x768, drawn in Inter. Newest firs
 | The same screen, after one scroll | Slices of the page show between the top bar, the question bar and the pinned task: half of "Transformations Lab" and half of the "Open Work View" button | yes | student | not known | the same |
 | Transformations Lab after a wrong Submit (one-question test page, not the app) | Two messages under each other say the same thing: "Not yet", then "Not quite" in a red box | no | student | `src/tools/transformations/TransformationsLab.jsx`, `feedbackBlock`; the red box's file is not known | one made-up match question |
 | Transformations Lab, Grab the Graph on, as the question opens | The names "vertex" and "arm" sit on the axis numbers and the target line | no | student | `src/tools/transformations/grab/GrabTheGraph.jsx`, `place` in `handle` (on the lane's branch) | the same |
+
+## D3 and D4, two tests that fail by chance
+
+**Covers:** branch `claude/lane-chance-failures` at `1ae27c619`, on main `6542e086487e`. Tests only. D3: `slice-patches/teams-unlink-journey-waits-for-focus-to-settle.patch`, sha256 `ab985cbd55e3320d8c574831e1424906efe5cabc1f705fe92f09f560f3987541`, tree `0e209e636731`; on #1013's head `e540428f893d`. D4: `slice-patches/practice-check-press-that-missed-is-made-again.patch`, sha256 `0a33402f8d966c891d2e9ddebbb9fe4549ebb5942b116a52a99bfd05d3138f02`, tree `4e4e69f6a5aa`; on #1013's head `592e62917f83`. Both trees on main are the lane's.
+
+### D3: TAKE
+
+- **Nothing is loosened.** The test lets two frames pass. No check, limit or step is taken away. The whole journey, laptop and phone, twice: green. With the app made to unlink the second time without asking: red.
+- **Is it the app's fault too? Yes, in the code; no, for a person.** When a question closes, `src/ui/Toast.jsx`, `closeConfirm`, gives focus back on the next frame without looking whether the person has gone somewhere else meanwhile. I closed the question with one click and clicked into the box with a second, five times at each gap:
+
+| Processor | Second click 30 ms later | 80 ms | 150, 250, 400 ms |
+| --- | --- | --- | --- |
+| As it is | kept 5 of 5 | 5 of 5 | 5 of 5 each |
+| Slowed 6 times | **taken back 3 of 5** | 5 of 5 | 5 of 5 each |
+| Slowed 20 times | **taken back 5 of 5** | **taken back 5 of 5** | 5 of 5 each |
+
+A hand needs more than 150 ms between two places. In this box the letter still arrived, because its label gives the focus once more. So: a small fault, not urgent. The mend is one condition, give focus back only if nothing else has it. I tried it, `if (!document.activeElement || document.activeElement === document.body) previous.focus()`: kept 15 of 15 with the processor slowed 20 times. It touches every question the app asks, so it would need the keyboard checks run on it.
+
+### D4: TAKE WITH CHANGES
+
+What it does is sound as far as it goes: a press is made again only if the button heard nothing, and a button that hears the press and marks nothing still goes red (I planted that: red). **But it lets one real fault through.** I made the app's own button move away under the first press, every time, so that a student would lose that press on every question:
+
+| Driver | Result |
+| --- | --- |
+| Main's | red, 16 checks |
+| D4 as sent | **exit 0, 328 pass**, with "14 presses missed" only in the log |
+| D4 with my change, no fault | exit 0, 329 pass, 0 missed |
+| D4 with my change, the moving button | **red**: "14 missed" |
+
+**The change, `tests/browser/afterLastMiss.mjs`:** count the misses at the four places, `missedPresses += -1 + await pressThatLands(…)`, with `let missedPresses = 0;` at the top; and before the browser is closed, `check(missedPresses <= 1, 'the Check button does not move away from a press (one by chance is let pass)', …)`. The lane saw one miss in a hundred presses with the processor slowed. One in a run is let pass; a button that moves is not. The unit test that counts the four calls stays right.
+
+## The solver lane's three on #1013's head: CONFIRMED
+
+**Covers:** branch `claude/lane-solver-anywhere-design` at `64bfd2f49`, `slice-patches/on-3ddc8150/`, on commit `3ddc815015ae`. Trees are the lane's.
+
+| Patch | sha256 | Tree |
+| --- | --- | --- |
+| QUESTION-DIALOG-AFTER-LEAVING | `47461b52ad77b1efb3d3b27304979fdb3da2f307c9db8b705919390240e5874e` | `bbd87df794dc` |
+| START-OVER-ASKS-IN-OUR-DIALOG, on it | `210c6bc80c3b1e45f5f2df110e8ec0c1c2dbe9e46e5a5d0c1c620fbd7c97f0c7` | `070b2793a632` |
+| SOLVED-BOARD-WORDS, after `7dcef7d59c60…` | `134aee050bd2e55ca0af15e9f401132df17b19996d15cad23125f2178d1e4b39` | `801161c6f225`, the tree set E has after its second part |
+
+No line of code, test or note differs from the cuts I took, and every record keeps its key, box and reason. Ledger 0 on each, and over the first two in one step. Their tests with the order test: 19 of 19. The base changes `QuestionEngine.jsx` too, in what the bar shows; not in the three questions this mends. The lane gives its counts and jobs on the older main as all green; I did not run them.
 
 ## Set E, marks, read as a whole: TAKE
 
