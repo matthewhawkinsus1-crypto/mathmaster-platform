@@ -4,6 +4,31 @@ The audit lane for the student polish patches. It builds nothing and fixes nothi
 
 ## Verdicts
 
+### 25 Dec 19:40 UTC: the student screens lane whole, and two new from the student walk, on `3ddc815015ae`
+
+Every patch here also needs its lane's browser jobs green on its end tree, `polish-screens` among them. #1013's head has moved to `6a770f227557` by one test line; both sets go on there too (`4919f94b5196` and `a902968584ea`; the walk's `fcd1624896af`).
+
+#### Student screens, `fc5a49bceaee`, `slice-patches/student-screens/on-1013/`
+
+Order: the eight READY and S6, N96 (the same files as before, tree `e5b00751a1b6`), then approved 01 to 10, end tree `008adc131e30`; then 11 to 14, end tree `092a42d59728`.
+
+- **Approved 01 to 10: TAKE,** as one series.
+  - **01, 02, 03, 05, 07, 09:** code, tests, notes, ledger keys, boxes and reasons are those I read.
+  - **04 ROW-109:** the same new words, now set once, for the screen and for the line that is read out.
+  - **06 ROW-23:** the same line taken out; its test's list is the base's.
+  - **08 ROW-416:** the same code. Two ledger records became one, so its own step fails the ledger while the whole set passes: 07 and 08 have to land together.
+  - **10 ROW-212, `a9a1d0946517`** (the first cut, `f3a492d3d4af`, is dead: my run too had it red at two tests): the same words, and #1003's own sentences. The three edited expectations change "practise" to "practice" and nothing else. No sentence a student reads on the end tree says "practise" but those its note names; a few teachers' screens still do.
+- **11 WORDS-START, 12 ROW-210, 13 ROW-286:** as I read them; TAKE once the owner has said yes to what each waits for.
+- **14 ROW-261, the phone keypad as a number pad: TAKE once the owner says yes, WITH ONE LINE ADDED** to its note and to his question: **on a phone, the keypad of a number box and of an interval box is one row taller (222px in place of 170).** The other five I measured are the same height. At 390, 360 and 320 wide no key lies on another; a phone held sideways is unchanged. `mathKeypadToolbar.mjs`, which its lane had not run: green with it, red on the base only at the new check.
+
+#### Student walk, `8c6fe614e`
+
+- **10-EXIT-TICKET-NOT-ALL-1, `ec9cc858a554`,** tree `4885dc0c79f8`: **TAKE once the owner says yes.**
+- **11-ENDPOINT-EXAMPLE-FITS, `ef00e3b6f737`,** tree `f543e4d174c6`: **TAKE once the owner says yes.** Measured in the page: the example is whole at 390 and 360 wide. **At 320 it is still cut, by about 11px,** so the note should say which phones it fits. Its edited expectation asks for the new words as the box's example, which is stricter than before.
+- With the seven: `ec9db60f166d`.
+
+**Ran:** ledger from the base 0 over the approved, over all, and over the walk's nine. Student screens: 9,526 platform tests that name a changed file, 9,524 pass; the two reds are the ones 10's new cut mends, and with it that file is 7 of 7; no product line moved between the two cuts. Student walk: 1,051 of 1,051 near 10 and 11. Rig `308fa23a5` with the cure, "proved" each time. **Not run by me:** `polish-screens`, any full suite, first load.
+
 ### 25 Dec 19:18 UTC: row 167's five recut on `3ddc815015ae`, and one new patch: TAKE
 
 `claude/lane-polish-row-167-action-center-phone` at `51753dbac4`, `slice-patches/`.
