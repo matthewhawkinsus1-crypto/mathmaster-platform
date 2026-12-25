@@ -4,6 +4,15 @@ The audit lane for the student polish patches. It builds nothing and fixes nothi
 
 ## Verdicts
 
+### 25 Dec 15:35 UTC: do they still go on main `bbd2fce5a9fd`? (apply only)
+
+Whether each patch applies alone, and whether main already holds its lines. No ledger, order test, own test or browser job was run here. The lists of 24 Dec below hold on this main, with two changes:
+
+- **ROW-368 now clashes in a test file too** (`tests/browser/showTheStep.mjs`), not by its record alone.
+- **ROW-212 clashes in more ledger records.**
+
+The same 18 apply unchanged. The label patch is in main. No other patch here is. A new cut of row 167 A, L or C is read against the green "Correct" for a right answer the student comes back to.
+
 ### 24 Dec 15:11 UTC: the cheap check on the firm base `0ebb70319` (tree `62ee00308b54`)
 
 Each patch alone on the base: does it apply, the ledger against the base, the order test, the patch's own node tests. Not run: any suite, emulator set, browser job, or any chain of patches on this base. No earlier verdict changes, and the owner's yes is still needed wherever it was.
