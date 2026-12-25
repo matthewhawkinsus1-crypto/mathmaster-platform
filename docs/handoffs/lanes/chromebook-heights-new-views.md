@@ -2,6 +2,27 @@
 
 Lane `chromebook-heights-new-views`, branch `claude/lane-chromebook-heights-new-views`. Newest entry on top.
 
+## 25 December 2026, 18:51 UTC: Live Challenge as a player, one fault, one patch
+
+| | |
+| --- | --- |
+| Patch | `slice-patches/LIVE-CHALLENGE-LOCK-IN-SIGHT.patch`, sha256 `2206bc0e6ad0a3d993cdc7e586180c87aec390f1337e11738a95f324494eebb6`, **OWNER-GATED** (question 2) |
+| Base | #1013's head `3ddc815015ae15e78e2d525cc786ba8148faa0cb`, on its own: it shares no file with this lane's other patch |
+| Tree after | `7bd7a4fe695572743e7ca4ad6b5559ac2026c3fa` |
+| Audit's word | none yet |
+| First load, by content | 0 on all three pages |
+| Switch ledger | exit 0, 1 hunk, box (a) |
+
+Five screens of a player (round open, answered, two results, the finish) were measured at the five heights on the real server in emulators. Nothing was out of reach, but in a round the button that sends the answer was below the window (note 6). The change is spacing only, in the challenge's stylesheet; the button's own line is left to ROW-180 and ROW-210.
+
+It fits a question of one or two lines at 560 (the button's foot is at 527 and 555). A longer question scrolls, as today: a first try kept the button at the foot of the window and it lay over a choice's words, so that was taken out.
+
+**What ran.** Without the fix the driver's three new checks are red at 633, 600 and 560. With the spacing of this cut they were measured with the round's own question, one of two lines and one of four: green. 290 near platform tests pass on this cut; 2,864 in 245 files passed on the try before it, which differs in this one block of styles. New `tests/platform/liveChallengeLockInSight.test.mjs`: 3 of 3. **Queued on this exact cut:** `live-challenge-option-b/browser`, `polish-screens`, `pass3-live-challenge-shell`.
+
+**On NEW-VIEWS-SCHOOL-HEIGHTS, #1013's base:** `tests/tools` 2,161 of 2,161 and CI's sixteen plain checks pass. Its four browser jobs are running.
+
+**All 15 of CI's browser jobs passed on the earlier cut of NEW-VIEWS-SCHOOL-HEIGHTS** (`defc0d4e1638`, main `ec2d0ec5700a`), 0 failed.
+
 ## 25 December 2026, 18:33 UTC: cut again on pull request #1013's head
 
 | | |
@@ -67,6 +88,8 @@ Lane `chromebook-heights-new-views`, branch `claude/lane-chromebook-heights-new-
 
 1. On a short Chromebook screen, may the calculator stay below the name bar with slightly shorter keys so its last row shows whole, and may the Print window and the Path Simulator's controls scroll so every button can be reached? Nothing changes on a taller screen except that the calculator can no longer be dragged under the name bar. **Recommended: yes.**
 
+2. In a Live Challenge round on a short Chromebook screen, may the choices sit a little closer together so "Lock In Answer" is in sight without scrolling? **Recommended: yes.**
+
 ## Polish notes
 
 | Where: screen and how to reach it | What a visitor sees | Embarrassing in a demo | Who sees it | File and line, if known | Made-up data used |
@@ -76,7 +99,8 @@ Lane `chromebook-heights-new-views`, branch `claude/lane-chromebook-heights-new-
 | **3.** New student view with "Larger text", every screen (row N35 of the walk) | "Assignments" runs off both sides of the rail and loses its first letter. Left to `8-SIDE-MENU-AT-LARGER-TEXT`, the same repair | yes | student | `studentNext.css:147` | student 910005 |
 | **4.** New teacher view, Setup, Path Simulator, Start as fresh student, every height ([picture](chromebook-heights-new-views/shots/04-path-simulator-560.jpg)) | "Teacher controls" is pinned and about three windows tall: its lower half shows only at the very end of the page. **Fixed in this cut** | yes | teacher | `src/components/teacher/PathSimulator.jsx:645` | the simulator's own learner |
 | **5.** Plan, Assignments, More actions, Print / Answer Key, 600 and 560 tall, both teacher views ([picture](chromebook-heights-new-views/shots/05-print-window-560.jpg)) | Cancel and Export are off the bottom. At 560 nothing can bring them into sight. **Fixed in this cut** | yes | teacher | `src/components/teacher/TeacherAssignmentPdfDialog.jsx:53` | Systems lesson 2 |
+| **6.** Live Challenge as a player, a multiple-choice round, 600 and 560 tall ([picture](chromebook-heights-new-views/shots/06-live-challenge-lock-in-560.jpg)) | "Lock In Answer" is below the window while a 20-second clock runs (cut at 600). The placement half of walk row 82. **Fixed in LIVE-CHALLENGE-LOCK-IN-SIGHT** | yes | student | `src/components/liveChallenge/challengeShellCss.js` | the driver's made-up class of five |
 | STAAR view, a question just opened, 768 to 633 tall | The "Language tools" row is half under the task card until the page is scrolled. Not fixed: the STAAR view is not one of the new views | no | student | not looked for | STAAR lesson, Practice Q4 |
 | New student view, all six supports, a question | The tool row wraps to three lines and takes the room. Not ours: gone with pull request #1005 applied (measured) | yes | student | | student 910005 |
 
-**Not looked at:** the secure Test (lane `secure-test-squeeze`), the graphing calculator's room (accessibility lane), My Math Path's own screens (#1003 and #1006 open), Live Challenge as a player (next), and the TEAMS tabs of a class that is linked to TEAMS: the made-up school's classes are not linked there.
+**Not looked at:** the secure Test (lane `secure-test-squeeze`), the graphing calculator's room (accessibility lane), My Math Path's own screens (#1003 and #1006 open), and the TEAMS tabs of a class that is linked to TEAMS: the made-up school's classes are not linked there.
