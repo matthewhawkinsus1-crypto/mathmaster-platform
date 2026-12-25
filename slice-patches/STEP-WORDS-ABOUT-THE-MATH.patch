@@ -1,25 +1,27 @@
-From d8d3f54080d88e3ad17bcb995d0f20dbec9c3ab7 Mon Sep 17 00:00:00 2001
+From 033515d747d32f51a86f902438fd1119ba1ec9ed Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Fri, 25 Dec 2026 19:03:10 +0000
+Date: Fri, 25 Dec 2026 23:21:55 +0000
 Subject: [PATCH 1/2] The step solvers' lines are about the equation, not the
  software
 
 Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
 ---
- .../notes/step-words-about-the-math.md        | 15 ++++++++++++++
- src/MultiRelationAlgebraCore.jsx              |  8 ++++----
+ .../notes/step-words-about-the-math.md        | 22 +++++++++++++++++++
+ src/MultiRelationAlgebraCore.jsx              |  8 +++----
  src/StepByStepAlgebraCore.jsx                 |  2 +-
- .../stepWordsAreAboutTheMath.test.mjs         | 20 +++++++++++++++++++
- 4 files changed, 40 insertions(+), 5 deletions(-)
+ .../platform/multiRelationFoundation.test.mjs |  3 ++-
+ .../multiRelationVisualPolishV5.test.mjs      |  4 ++--
+ .../stepWordsAreAboutTheMath.test.mjs         | 20 +++++++++++++++++
+ 6 files changed, 51 insertions(+), 8 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/step-words-about-the-math.md
  create mode 100644 tests/platform/stepWordsAreAboutTheMath.test.mjs
 
 diff --git a/docs/plans/switch-ledger/notes/step-words-about-the-math.md b/docs/plans/switch-ledger/notes/step-words-about-the-math.md
 new file mode 100644
-index 0000000000..9c3fb1a493
+index 0000000000..d2aa201eb0
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/step-words-about-the-math.md
-@@ -0,0 +1,15 @@
+@@ -0,0 +1,22 @@
 +# The step solvers' lines are about the equation, not the software (lane: polish fixes, question screen; polish walk rows 69 and 101)
 +
 +Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
@@ -33,6 +35,13 @@ index 0000000000..9c3fb1a493
 +| Dividing, on two or more branches | "Division recorded on every selected side across 2 branches. The quotients are intentionally unsimplified." | "Every side of 2 branches is divided. Use Simplify when you are ready." |
 +
 +**What does not change:** the steps, what is accepted, marking, tries, what is saved, any other line of either board.
++
++**Two checks edited, because the words are the change.** The base's own copies are red with this patch at these lines.
++
++| Check | Old | New |
++| --- | --- | --- |
++| `multiRelationVisualPolishV5.test.mjs:49-50` | "The quotient is intentionally unsimplified" and "use Simplify when you want to reduce it" | "Every side is divided. Use Simplify when you are ready." |
++| `multiRelationFoundation.test.mjs:371` | "Balanced operation committed on ${branchCount} branches at the same time" | "You did the same thing to every side of ${branchCount} branches. Use Simplify when you are ready." |
 +
 +Held by `stepWordsAreAboutTheMath.test.mjs`. Not looked at in a browser by this file: words only, in the places they stand today.
 diff --git a/src/MultiRelationAlgebraCore.jsx b/src/MultiRelationAlgebraCore.jsx
@@ -56,10 +65,10 @@ index addc386285..d54da0ce60 100644
        }
  
 diff --git a/src/StepByStepAlgebraCore.jsx b/src/StepByStepAlgebraCore.jsx
-index 06af2636cc..5739570050 100644
+index 0543d16a2d..46727a4918 100644
 --- a/src/StepByStepAlgebraCore.jsx
 +++ b/src/StepByStepAlgebraCore.jsx
-@@ -3289,7 +3289,7 @@ export default function StepByStepAlgebra({
+@@ -3304,7 +3304,7 @@ export default function StepByStepAlgebra({
          // work that looks finished. Name what is left (said once: the line
          // under the board may already be saying it).
          ? (message?.text === finalFormProblemText ? null : <div className="algebra-operation-idle-hint algebra-final-form-issue" role="status" data-final-form-issue={finalFormProblem.kind}>{finalFormProblemText}</div>)
@@ -68,6 +77,31 @@ index 06af2636cc..5739570050 100644
  
        {pendingMove && pendingMove.simplificationTargets?.length > 0
          && pendingMove.requiredCancellationSides.every((side) => crossedSides.includes(side)) && (
+diff --git a/tests/platform/multiRelationFoundation.test.mjs b/tests/platform/multiRelationFoundation.test.mjs
+index 35407b3eb9..8684c263c8 100644
+--- a/tests/platform/multiRelationFoundation.test.mjs
++++ b/tests/platform/multiRelationFoundation.test.mjs
+@@ -368,5 +368,6 @@ test('split branches can stage placements simultaneously before one commit', ()
+   assert.doesNotMatch(src, /placementMode=\{activeBranch === branchIndex && placementMode\}/);
+   assert.match(src, /applyBalancedOperationToBranches/);
+   assert.match(src, /multi-branch-relation-step/);
+-  assert.match(src, /Balanced operation committed on \$\{branchCount\} branches at the same time/);
++  // The words are the change (polish walk, row 69): it still says how many branches took the step.
++  assert.match(src, /You did the same thing to every side of \$\{branchCount\} branches\. Use Simplify when you are ready\./);
+ });
+diff --git a/tests/platform/multiRelationVisualPolishV5.test.mjs b/tests/platform/multiRelationVisualPolishV5.test.mjs
+index 5a67b95beb..cb7354518f 100644
+--- a/tests/platform/multiRelationVisualPolishV5.test.mjs
++++ b/tests/platform/multiRelationVisualPolishV5.test.mjs
+@@ -46,6 +46,6 @@ test('Other operation buttons inherit the matched semantic theme colors', () =>
+ test('division completion messaging preserves student-controlled simplification', () => {
+   const src = multiRelationSource();
+ 
+-  assert.match(src, /The quotient is intentionally unsimplified/);
+-  assert.match(src, /use Simplify when you want to reduce it/);
++  // The words are the change (polish walk, row 69): it still says simplifying is left to the student.
++  assert.match(src, /Every side is divided\. Use Simplify when you are ready\./);
+ });
 diff --git a/tests/platform/stepWordsAreAboutTheMath.test.mjs b/tests/platform/stepWordsAreAboutTheMath.test.mjs
 new file mode 100644
 index 0000000000..caf3e3f655
@@ -98,9 +132,9 @@ index 0000000000..caf3e3f655
 2.43.0
 
 
-From 37ff12fd32402e5e68e1aa729a07a8e92f10c15f Mon Sep 17 00:00:00 2001
+From 108c53e719279f04fd4f913a0cb72782e9e4d937 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Fri, 25 Dec 2026 19:03:14 +0000
+Date: Fri, 25 Dec 2026 23:22:01 +0000
 Subject: [PATCH 2/2] Ledger: the step solvers' lines are about the equation,
  box a
 
@@ -123,14 +157,14 @@ index 94fcd6099f..22d90ef2c8 100644
  {"key":"c5f4a1841346fbfc","at":"+1119,0","box":"a","what":"STEP-CREDIT-FOR-PROGRESS: a correct step that gets no closer to a solution earns no step credit; waits for the owner's yes"}
  ]
 diff --git a/docs/plans/switch-ledger/src/StepByStepAlgebraCore.jsx.json b/docs/plans/switch-ledger/src/StepByStepAlgebraCore.jsx.json
-index 587a965b7e..9af6c9ad42 100644
+index d219b1411e..e1a8f2331c 100644
 --- a/docs/plans/switch-ledger/src/StepByStepAlgebraCore.jsx.json
 +++ b/docs/plans/switch-ledger/src/StepByStepAlgebraCore.jsx.json
-@@ -10,6 +10,7 @@
- {"key":"8caf94d69fc613b7","at":"+128,3","box":"a","what":"the owner's Q254 (like terms not combined is not solved) and the words over a finished board, joined: a finished board has the letter alone, says so, and says what the other side still holds; solvedBoardWords.test.mjs and letterAloneFinishes.test.mjs (these lines: a closed question is not told its letter is not alone yet)"},
+@@ -14,6 +14,7 @@
+ {"key":"9938c53b9bce1141","at":"+1701","box":"a","what":"After a move that leaves terms to cancel, focus goes to the equation (the owner's yes, Q8) (notes/step-solver-keeps-the-keyboard.md)"},
  {"key":"a3d72d2a2df36b06","at":"+1156,5","box":"a","what":"STEP-CREDIT-FOR-PROGRESS: a correct step that gets no closer to a solution earns no step credit; waits for the owner's yes"},
  {"key":"b95874b9ccc638ec","at":"+45","box":"a","what":"the owner's Q254 (like terms not combined is not solved) and the words over a finished board, joined: a finished board has the letter alone, says so, and says what the other side still holds; solvedBoardWords.test.mjs and letterAloneFinishes.test.mjs"},
-+{"key":"c3b4140c7d15d46b","at":"+3288","box":"a","what":"The step solvers' lines are about the equation, not the software (waits for the owner's yes) (notes/step-words-about-the-math.md)"},
++{"key":"c3b4140c7d15d46b","at":"+3307","box":"a","what":"The step solvers' lines are about the equation, not the software (waits for the owner's yes) (notes/step-words-about-the-math.md)"},
  {"key":"c8d57e177c81ff1e","at":"+67","box":"a","what":"STEP-CREDIT-FOR-PROGRESS: a correct step that gets no closer to a solution earns no step credit; waits for the owner's yes"},
  {"key":"ceb6ff7a83e2cdae","at":"+1357,0","box":"a","what":"STEP-CREDIT-FOR-PROGRESS: a correct step that gets no closer to a solution earns no step credit; waits for the owner's yes"},
  {"key":"f2f08526aa8f605c","at":"+1151","box":"a","what":"STEP-CREDIT-FOR-PROGRESS: a correct step that gets no closer to a solution earns no step credit; waits for the owner's yes"}

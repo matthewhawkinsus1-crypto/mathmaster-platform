@@ -1,5 +1,25 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
+## 25 Dec, 23:23 UTC: the two word patches are cut again with audit two's repairs; their long runs are owed
+
+- **Audit two, 23:10 UTC: TAKE WITH CHANGES, both.** In full on its page (`docs/handoffs/lanes/audit-two.md` on `claude/lane-audit-two`, "Two sets of student words"). In short: two of main's browser checks and two of main's unit tests hold the old words and are red with the patches; Answer Formats lost four tags in a teacher's Math Tools though the note said Math Tools does not change.
+- **The lanes lead, 23:12 UTC, in full:** "audit two's word in case it has not reached you: both are TAKE WITH CHANGES, and both turn existing checks red that your notes did not name. (1) QUESTION-HEADING-NOT-TOOL-NAME 57be727a2641: red in tests/browser/radicalWorkshop.mjs and algebraicSystems3x3.mjs (CI jobs); three changes, exact repairs on audit two's page, tried green and not looser. It also takes the four tags off Answer Formats in a teacher's Math Tools ("Multiselect" and three more) though your note says Math Tools is unchanged: either keep those tags or say it plainly in the note and in the owner's line for N1. (2) STEP-WORDS-ABOUT-THE-MATH 6588776577e6: red in multiRelationVisualPolishV5.test.mjs and multiRelationFoundation.test.mjs; one change. Cut both again with the repairs, in the landing order eleven, ONE-SUBMIT-AFTER-THE-ELEVEN, then these (each applying after the one before), and run the WHOLE platform suite and the browser jobs that hold the tools you touch before you send them: a red found by the audit and not by the lane is a run you owed. Send the new sha256s to audit two and me."
+- **The new cuts, on `1d0c8fcc1c88` after the eleven and `ONE-SUBMIT-AFTER-THE-ELEVEN` (tree `927d3321fad1`), in this order. NOT READY: the long runs below have not been made.**
+
+  | Patch | sha256 | Tree after it |
+  | --- | --- | --- |
+  | `QUESTION-HEADING-NOT-TOOL-NAME` | `27c62ab7c68372e4f53f69cbbfa09f19cb5048567e40e219f1d9951aa8e017c9` | `8313ca19591e` |
+  | `STEP-WORDS-ABOUT-THE-MATH` | `f292cf9d60fc306f1e1455a4c375da7d6c6faa08c55107cd99a1b43e25f2e302` | `df4fe3cca81b` |
+
+- **What changed from the last cuts:** audit two's four repairs, as it wrote them. The four Answer Formats tags are **kept in Math Tools** and go only inside a student's question, so the owner's line for N1 stays true as written. Both notes now name all six edited checks, old words and new.
+- **What ran:** 718 of 718 unit tests in the 42 files that name the shell, the formats or the two browser checks (after the heading patch); the two repaired unit tests 36 of 38 before the repair and, with the patch's own, 40 of 40 after; the heading test red with each of two changes taken out; ledger 0 on each and on the whole set, ledger test 14 of 14.
+- **Not run yet:** the whole platform and tools suites, the 19 browser jobs that open these tools, first load. They start when the queue that is running now ends.
+
+### `ONE-SUBMIT-AFTER-THE-ELEVEN`: is Submit off while a question is closed or waiting?
+
+- **Read on tree `927d3321fad1`, a made-up student's Classwork question, Work View open, 1366 by 768:** 11 of 12 as wanted. Closed by the teacher: no Submit on any of the three kinds. Waiting (the work area shut, forced by the script, not by a real second tab): on two kinds Submit is off and Tab passes it.
+- **The twelfth, the Transformations written answer:** while waiting with nothing entered, Tab passes the button, but it is marked "not available" for a screen reader where the others are fully off. By the code a press only says "Nothing is entered yet"; I did not press it in that state. I leave the patch as it is and raise it here.
+
 ## 25 Dec, 23:15 UTC: what the side-list button says today and with the one-Submit patch, kind by kind
 
 - **How it was read:** a made-up student's Classwork question, Work View open, 1366 by 768, rig `ea9fbd901`, no outside address reached. 32 questions asked, 32 read, first on `1d0c8fcc1c88`, then with the eleven and `ONE-SUBMIT-AFTER-THE-ELEVEN` (tree `927d3321fad1`); each with nothing entered and again with one thing entered.

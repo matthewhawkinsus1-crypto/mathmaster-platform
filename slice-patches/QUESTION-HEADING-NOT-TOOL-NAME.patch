@@ -1,12 +1,12 @@
-From 1af7393b4b8e42a8b05b19616a3380eb78ce75c4 Mon Sep 17 00:00:00 2001
+From e7983dabc0b381dc0dac86c23c15cf4671ce84a8 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Fri, 25 Dec 2026 16:21:55 +0000
+Date: Fri, 25 Dec 2026 23:21:25 +0000
 Subject: [PATCH 1/2] A question is headed "Your work" or "Your answer", not
  with our tool's name
 
 Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
 ---
- .../notes/question-heading-not-tool-name.md   | 15 +++++
+ .../notes/question-heading-not-tool-name.md   | 22 +++++++
  src/FractionGrader.jsx                        |  2 +-
  src/GraphLine.jsx                             |  2 +-
  src/GraphScenarioMatch.jsx                    |  2 +-
@@ -16,34 +16,43 @@ Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
  src/SystemGrader.jsx                          |  2 +-
  src/TableGrader.jsx                           |  2 +-
  .../ConstraintFunctionBuilder.jsx             |  2 +-
- src/tools/responseFormats/ResponseFormats.jsx | 10 ++--
- src/tools/shared/ToolShell.jsx                | 26 ++++++++-
+ src/tools/responseFormats/ResponseFormats.jsx |  2 +-
+ src/tools/shared/ToolShell.jsx                | 29 +++++++++-
+ tests/browser/algebraicSystems3x3.mjs         | 13 ++---
+ tests/browser/radicalWorkshop.mjs             |  3 +-
  .../assignmentChromeJourneys.mjs              | 39 ++++++++++++-
  .../graphScenarioVisualMatchBoard.test.mjs    |  3 +-
- .../questionHeadingNotToolName.test.mjs       | 55 +++++++++++++++++++
- 15 files changed, 149 insertions(+), 17 deletions(-)
+ .../questionHeadingNotToolName.test.mjs       | 58 +++++++++++++++++++
+ 17 files changed, 165 insertions(+), 22 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/question-heading-not-tool-name.md
  create mode 100644 tests/platform/questionHeadingNotToolName.test.mjs
 
 diff --git a/docs/plans/switch-ledger/notes/question-heading-not-tool-name.md b/docs/plans/switch-ledger/notes/question-heading-not-tool-name.md
 new file mode 100644
-index 0000000000..61b92cb334
+index 0000000000..3cfd4ea6e1
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/question-heading-not-tool-name.md
-@@ -0,0 +1,15 @@
+@@ -0,0 +1,22 @@
 +# A question is headed "Your work" or "Your answer", not with our tool's name (lane: polish fixes, question screen; polish walk rows 65, 68 and 123)
 +
 +Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
 +
 +**What was wrong:** the heading over a student's work was the name of our tool or of a question format: "Polynomial Workshop", "Systems Workspace", "Literal Equations", with a tag such as "Algebra II · Factoring" or "Multiselect". None of it says what to do.
 +
-+**What changes, inside a question:** a tool's name becomes "Your work", an older answer box's heading becomes "Your answer", and the tag goes with the name. The four response formats keep their headings ("Select the answers") and lose the tag.
++**What changes, inside a question:** a tool's name becomes "Your work", an older answer box's heading becomes "Your answer", and the tag goes with the name. The four response formats keep their headings ("Select the answers") and lose the tag there only; in Math Tools they keep it.
 +
 +**What does not:** a heading that says the task ("Find the Missing Term") and its tag; "Many correct answers" on the function builder; "Complete Each Part"; a teacher's Math Tools, where a tool keeps its name and tag. Marking, tries, what is saved. The fold "About this tool" is remembered as before.
 +
 +**Left of row 65:** the tag "GUIDED NOTES · CLASSWORK" on a STAAR review.
 +
-+**Two checks moved, because the words are the change:** `graphScenarioVisualMatchBoard.test.mjs` ("Visual Match Board" is now "Your work"), and `noEmptyFormula` in `tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs`, which finds the answer box by its heading ("Literal Equations" is now "Your answer").
++**Four checks edited, because the words are the change.** "Main's copy" is the base's own check run against this patch.
++
++| Check | Old | New | Main's copy |
++| --- | --- | --- | --- |
++| `graphScenarioVisualMatchBoard.test.mjs` | "Visual Match Board" | "Your work" | red at that line only (audit two) |
++| `noEmptyFormula` in `tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs` | finds the answer box by the heading "Literal Equations" | by "Your answer" | not run |
++| `tests/browser/radicalWorkshop.mjs:98` | waits for the words "Radical Workshop" | waits for the tool's heading, "Your work" | red there; the base alone is green (audit two) |
++| `tests/browser/algebraicSystems3x3.mjs:387` | counts the tag "Algebraic Systems (3×3 Substitution / Elimination)" | counts the heading "3×3 substitution steps", which only that workspace draws | red there; the base alone is green (audit two) |
 +
 +Held by `questionHeadingNotToolName.test.mjs`, which also catches a new tool whose heading is a name, and by `plainHeading` in `tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs`.
 diff --git a/src/FractionGrader.jsx b/src/FractionGrader.jsx
@@ -164,38 +173,23 @@ index c50edf6ccb..f3bc753a2e 100644
          question={questionData}
          task="Choose a family and adjust its parameters until the graph satisfies every constraint. Then submit your constructed model."
 diff --git a/src/tools/responseFormats/ResponseFormats.jsx b/src/tools/responseFormats/ResponseFormats.jsx
-index 1b8d946ad8..472e83f5dd 100644
+index 1b8d946ad8..5740277e8a 100644
 --- a/src/tools/responseFormats/ResponseFormats.jsx
 +++ b/src/tools/responseFormats/ResponseFormats.jsx
-@@ -56,10 +56,10 @@ const usePairMap = (pairs) => useMemo(() => choicePairsLookup(pairs), [pairs]);
- const spokenMathLabel = (text) => String(text ?? '').replace(/\$([^$]+)\$/g, (_, latex) => spokenMathValue(latex)).replace(/\s+/g, ' ').trim();
- 
- const SHELL = {
--  multiselect: { title: 'Select the answers', subtitle: 'Choose every correct answer: exactly as many as the question asks for.', badge: 'Multiselect' },
--  inlineChoice: { title: 'Complete the statement', subtitle: 'Choose the correct answer from each drop-down menu.', badge: 'Drop-down' },
--  tileBoxes: { title: 'Move the answers', subtitle: 'Move a tile into each box: drag it, or tap the tile and then tap the box.', badge: 'Drag and drop' },
--  matchTable: { title: 'Complete the table', subtitle: 'Select the correct answer in each row.', badge: 'Table' },
-+  multiselect: { title: 'Select the answers', subtitle: 'Choose every correct answer: exactly as many as the question asks for.' },
-+  inlineChoice: { title: 'Complete the statement', subtitle: 'Choose the correct answer from each drop-down menu.' },
-+  tileBoxes: { title: 'Move the answers', subtitle: 'Move a tile into each box: drag it, or tap the tile and then tap the box.' },
-+  matchTable: { title: 'Complete the table', subtitle: 'Select the correct answer in each row.' },
- };
- 
- export default function ResponseFormats({ questionData = {}, onAction, presentation = null }) {
 @@ -75,7 +75,7 @@ export default function ResponseFormats({ questionData = {}, onAction, presentat
    else if (model.mode === 'matchTable') body = <MatchTable questionData={questionData} model={model} onAction={onAction} look={look} />;
    else body = <Multiselect questionData={questionData} model={model} onAction={onAction} look={look} />;
    return (
 -    <ToolShell title={shell.title} subtitle={shell.subtitle} badge={shell.badge}>
-+    <ToolShell title={shell.title} subtitle={shell.subtitle}>
++    <ToolShell title={shell.title} subtitle={shell.subtitle} badge={shell.badge} badgeForStudents={false}>
        <div className={`mm-rf mm-rf--${look}`} data-response-format={model.mode} data-presentation-look={look}>
          {body}
        </div>
 diff --git a/src/tools/shared/ToolShell.jsx b/src/tools/shared/ToolShell.jsx
-index 26e8761354..05a0d4e347 100644
+index 26e8761354..274ea104a4 100644
 --- a/src/tools/shared/ToolShell.jsx
 +++ b/src/tools/shared/ToolShell.jsx
-@@ -89,7 +89,31 @@ const WORKSPACE_WIDTHS = { standard: 'min(100%, 1180px)', wide: 'min(100%, 1480p
+@@ -89,7 +89,34 @@ const WORKSPACE_WIDTHS = { standard: 'min(100%, 1180px)', wide: 'min(100%, 1480p
   */
  const ToolShellContext = createContext(null);
  
@@ -206,7 +200,9 @@ index 26e8761354..05a0d4e347 100644
 + * so inside a question the heading is "Your work". A heading that says the
 + * task ("Find the Missing Term") stays, and so does its tag. A tool name's tag
 + * is a course or the tool's mode ("Algebra II · Factoring"), so it goes with
-+ * the name, unless the tool says it is about the answer (`badgeForStudents`). A
++ * the name, unless the tool says it is about the answer (`badgeForStudents`).
++ * `badgeForStudents={false}`: the heading says the task but its tag names a
++ * question format ("Multiselect"), so only the tag goes. A
 + * teacher choosing a tool in Math Tools needs both: there, nothing changes.
 + */
 +const TOOL_NAMES = new Set([
@@ -217,22 +213,61 @@ index 26e8761354..05a0d4e347 100644
 +  'Systems Workspace', 'Transformations Lab',
 +]);
 +
-+export default function ToolShell({ badgeForStudents = false, ...shell }) {
++export default function ToolShell({ badgeForStudents, ...shell }) {
 +  const inQuestion = Boolean(useAnswerFocusPolicy()); // only a question provides one
-+  if (!inQuestion || !TOOL_NAMES.has(shell.title)) return <ToolShellFrame {...shell} />;
++  const named = TOOL_NAMES.has(shell.title);
++  if (!inQuestion || (!named && badgeForStudents !== false)) return <ToolShellFrame {...shell} />;
 +  // The fold "About this tool" is remembered under the tool's own name, as before.
-+  return <ToolShellFrame {...shell} shellKey={shell.shellKey || contentKey(`${shell.title}|${shell.subtitle}`)} title="Your work" badge={badgeForStudents ? shell.badge : null} />;
++  return <ToolShellFrame {...shell} shellKey={shell.shellKey || contentKey(`${shell.title}|${shell.subtitle}`)} title={named ? 'Your work' : shell.title} badge={badgeForStudents ? shell.badge : null} />;
 +}
 +
 +function ToolShellFrame({ title, subtitle, badge, children, footer, shellKey = null, widthProfile = 'standard', workspaceWidth = WORKSPACE_WIDTHS[widthProfile] || WORKSPACE_WIDTHS.standard, focusOnOpen = true }) {
    useRenderPerformance('ToolShell');
    const shellRef = useRef(null);
    const focusPolicy = useAnswerFocusPolicy();
+diff --git a/tests/browser/algebraicSystems3x3.mjs b/tests/browser/algebraicSystems3x3.mjs
+index e43c033737..dcabc22a2d 100644
+--- a/tests/browser/algebraicSystems3x3.mjs
++++ b/tests/browser/algebraicSystems3x3.mjs
+@@ -378,14 +378,11 @@ const runFull3x3 = async (context, scope) => {
+   await page.locator('.mathmaster-reduction-workflow').first().waitFor({ timeout: 20000 });
+ 
+   const ok = await step(page, journey, 'initial view', async () => {
+-    // #359 added elimination as a real 3×3 path, so the badge now names both
+-    // methods the workspace can offer (matching the 2×2 badge's own wording),
+-    // even though THIS fixture is authored method:"substitution" and never
+-    // shows an Elimination control — asserted separately below.
+-    // The tool header's own badge. Work View's Help drawer (TOOL-3) repeats
+-    // the badge in its closed "About this tool" section.
+-    observed.badge = await page.locator('.mathmaster-tool-shell-badge', { hasText: 'Algebraic Systems (3×3 Substitution / Elimination)' }).count();
+-    expect(journey, observed.badge === 1, 'the 3×3 question did not route to the 3×3 substitution workspace');
++    // The heading only the 3×3 substitution workspace draws. This used to count the header's tag,
++    // which goes with the tool's name in a student's question (polish walk, row 65). The fixture is
++    // authored method:"substitution" and never shows an Elimination control (asserted separately below).
++    observed.steps = await page.locator('.mathmaster-reduction-workflow h3', { hasText: '3×3 substitution steps' }).count();
++    expect(journey, observed.steps === 1, 'the 3×3 question did not route to the 3×3 substitution workspace');
+     observed.originals = await page.locator('.mathmaster-reduction-reference [data-equation-id]').count();
+     expect(journey, observed.originals === 3, `expected three original equations in the reference column, saw ${observed.originals}`);
+     expect(journey, !(await page.locator('button', { hasText: 'Elimination' }).count()), 'elimination was offered on a 3×3 system');
+diff --git a/tests/browser/radicalWorkshop.mjs b/tests/browser/radicalWorkshop.mjs
+index 076a75f4b9..1e4d3fe3c4 100644
+--- a/tests/browser/radicalWorkshop.mjs
++++ b/tests/browser/radicalWorkshop.mjs
+@@ -95,7 +95,8 @@ const session = async (viewport, { support = '', run = journey } = {}) => {
+   const go = async (id) => {
+     await page.evaluate((questionId) => window.__radicalWorkshop.go(questionId), id);
+     await page.waitForSelector(`[data-question-id="${id}"]`);
+-    await page.getByText('Radical Workshop', { exact: true }).first().waitFor({ timeout: 30000 });
++    // The tool's name no longer heads a student's question (polish walk, row 123): the heading that does is waited for.
++    await page.locator('.mathmaster-tool-shell-header').getByRole('heading', { name: 'Your work', exact: true }).waitFor({ timeout: 30000 });
+     await page.waitForTimeout(400);
+   };
+   const tool = () => page.locator('.mathmaster-tool-shell, [data-question-id]').first();
 diff --git a/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs b/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
-index ed739854ed..16d98ae2a2 100644
+index 040cb049d2..e22b825101 100644
 --- a/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
-@@ -305,7 +305,7 @@ if (wanted('noEmptyFormula')) {
+@@ -407,7 +407,7 @@ if (wanted('noEmptyFormula')) {
        await setHeight(page, height);
        // Every box between the heading and the answer that has a background of its own: its words, if any.
        const boxes = await page.evaluate(() => {
@@ -241,7 +276,7 @@ index ed739854ed..16d98ae2a2 100644
          return [...heading.parentElement.children]
            .filter((element) => element !== heading && !element.querySelector('math-field') && element.getBoundingClientRect().height > 8 && getComputedStyle(element).backgroundColor !== 'rgba(0, 0, 0, 0)')
            .map((element) => element.textContent.trim());
-@@ -726,6 +726,43 @@ if (wanted('statusChip')) {
+@@ -999,6 +999,43 @@ if (wanted('statusChip')) {
    await desktop.context.close();
  }
  
@@ -301,10 +336,10 @@ index f53473d542..fb31f0c973 100644
    assert.match(source, /graph-scenario-connector-layer/);
 diff --git a/tests/platform/questionHeadingNotToolName.test.mjs b/tests/platform/questionHeadingNotToolName.test.mjs
 new file mode 100644
-index 0000000000..e6085e7980
+index 0000000000..56d7e11842
 --- /dev/null
 +++ b/tests/platform/questionHeadingNotToolName.test.mjs
-@@ -0,0 +1,55 @@
+@@ -0,0 +1,58 @@
 +// Polish walk, rows 65, 68 and 123: inside a student's question the heading is not the name of our tool, and no tag beside
 +// it names a course or a question format. In Math Tools, where a teacher chooses a tool, its name and tag stay.
 +import test from 'node:test';
@@ -333,6 +368,9 @@ index 0000000000..e6085e7980
 +    assert.deepEqual(draw(workshop, false), { heading: 'Polynomial Workshop', tag: 'Algebra II · Factoring' });
 +    // A heading that says the task is kept, and a tag that says something about the answer.
 +    assert.deepEqual(draw({ title: 'Find the Missing Term', badge: 'Sequence pattern' }, true), { heading: 'Find the Missing Term', tag: 'Sequence pattern' });
++    // A question format's tag goes from a student's question and stays in Math Tools.
++    const formats = { title: 'Select the answers', badge: 'Multiselect', badgeForStudents: false };
++    assert.deepEqual([draw(formats, true), draw(formats, false)], [{ heading: 'Select the answers', tag: null }, { heading: 'Select the answers', tag: 'Multiselect' }]);
 +    assert.deepEqual(draw({ title: 'Constraint-Based Function Builder', badge: 'Many correct answers', badgeForStudents: true }, true), { heading: 'Your work', tag: 'Many correct answers' });
 +  } finally {
 +    await server.close();
@@ -358,32 +396,32 @@ index 0000000000..e6085e7980
 +  for (const file of ['LiteralGrader', 'FractionGrader', 'SystemGrader', 'TableGrader']) assert.match(read(`src/${file}.jsx`), /<h2[^>]*>Your answer<\/h2>/, file);
 +  assert.match(read('src/OrderedPairGrader.jsx'), /label = 'Your answer'/);
 +  for (const file of ['NumberLine', 'GraphLine', 'GraphScenarioMatch']) assert.match(read(`src/${file}.jsx`), /<h2[^>]*>Your work<\/h2>/, file);
-+  assert.doesNotMatch(read('src/tools/responseFormats/ResponseFormats.jsx'), /badge/);
++  assert.match(read('src/tools/responseFormats/ResponseFormats.jsx'), /badge=\{shell\.badge\} badgeForStudents=\{false\}>/);
 +});
 -- 
 2.43.0
 
 
-From 94a4079b0e11baee485acea8b495670649fa2ac7 Mon Sep 17 00:00:00 2001
+From cb6c310c39ba2922e8e6f369717662eb9823f6fb Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Fri, 25 Dec 2026 16:22:13 +0000
+Date: Fri, 25 Dec 2026 23:21:30 +0000
 Subject: [PATCH 2/2] Ledger: a question is headed "Your work" or "Your
  answer", box a
 
 Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
 ---
- docs/plans/switch-ledger/src/FractionGrader.jsx.json          | 3 +++
- docs/plans/switch-ledger/src/GraphLine.jsx.json               | 3 +++
- docs/plans/switch-ledger/src/GraphScenarioMatch.jsx.json      | 3 +++
- docs/plans/switch-ledger/src/LiteralGrader.jsx.json           | 3 ++-
- docs/plans/switch-ledger/src/NumberLine.jsx.json              | 3 +++
- docs/plans/switch-ledger/src/OrderedPairGrader.jsx.json       | 3 +++
- docs/plans/switch-ledger/src/SystemGrader.jsx.json            | 3 +++
- docs/plans/switch-ledger/src/TableGrader.jsx.json             | 3 +++
- .../ConstraintFunctionBuilder.jsx.json                        | 1 +
- .../src/tools/responseFormats/ResponseFormats.jsx.json        | 4 +++-
- docs/plans/switch-ledger/src/tools/shared/ToolShell.jsx.json  | 3 +++
- 11 files changed, 30 insertions(+), 2 deletions(-)
+ docs/plans/switch-ledger/src/FractionGrader.jsx.json           | 3 +++
+ docs/plans/switch-ledger/src/GraphLine.jsx.json                | 3 +++
+ docs/plans/switch-ledger/src/GraphScenarioMatch.jsx.json       | 3 +++
+ docs/plans/switch-ledger/src/LiteralGrader.jsx.json            | 3 ++-
+ docs/plans/switch-ledger/src/NumberLine.jsx.json               | 3 +++
+ docs/plans/switch-ledger/src/OrderedPairGrader.jsx.json        | 3 +++
+ docs/plans/switch-ledger/src/SystemGrader.jsx.json             | 3 +++
+ docs/plans/switch-ledger/src/TableGrader.jsx.json              | 3 +++
+ .../ConstraintFunctionBuilder.jsx.json                         | 1 +
+ .../src/tools/responseFormats/ResponseFormats.jsx.json         | 1 +
+ docs/plans/switch-ledger/src/tools/shared/ToolShell.jsx.json   | 3 +++
+ 11 files changed, 28 insertions(+), 1 deletion(-)
  create mode 100644 docs/plans/switch-ledger/src/FractionGrader.jsx.json
  create mode 100644 docs/plans/switch-ledger/src/GraphLine.jsx.json
  create mode 100644 docs/plans/switch-ledger/src/GraphScenarioMatch.jsx.json
@@ -479,26 +517,24 @@ index 9c983a8283..22add8d8c0 100644
  {"key":"4ee4e88cf4ef8091","at":"+228","box":"a","what":"GREYED-SUBMIT-IS-REACHABLE, on BLANK-SUBMIT-SPENDS-NO-TRY (docs/plans/switch-ledger/notes/greyed-submit-is-reachable.md): with nothing entered Submit is closed, can be reached by Tab and says why"}
  ]
 diff --git a/docs/plans/switch-ledger/src/tools/responseFormats/ResponseFormats.jsx.json b/docs/plans/switch-ledger/src/tools/responseFormats/ResponseFormats.jsx.json
-index 5d879c351c..b75543dc43 100644
+index 5d879c351c..84e7463c56 100644
 --- a/docs/plans/switch-ledger/src/tools/responseFormats/ResponseFormats.jsx.json
 +++ b/docs/plans/switch-ledger/src/tools/responseFormats/ResponseFormats.jsx.json
-@@ -1,5 +1,7 @@
+@@ -1,5 +1,6 @@
  [
  {"key":"043fe742867d8e76","at":"+9","box":"a","what":"GREYED-SUBMIT-IS-REACHABLE, on BLANK-SUBMIT-SPENDS-NO-TRY (docs/plans/switch-ledger/notes/greyed-submit-is-reachable.md): with nothing entered Submit is closed, can be reached by Tab and says why"},
-+{"key":"22464e0a451f1092","at":"+78","box":"a","what":"A question is headed Your work or Your answer, not with our tool's name (waits for the owner's yes) (notes/question-heading-not-tool-name.md)"},
  {"key":"8f8a8d2f772f9611","at":"+142","box":"a","what":"GREYED-SUBMIT-IS-REACHABLE, on BLANK-SUBMIT-SPENDS-NO-TRY (docs/plans/switch-ledger/notes/greyed-submit-is-reachable.md): with nothing entered Submit is closed, can be reached by Tab and says why"},
--{"key":"e2b485e9f7bb2f85","at":"+140","box":"a","what":"GREYED-SUBMIT-IS-REACHABLE, on BLANK-SUBMIT-SPENDS-NO-TRY (docs/plans/switch-ledger/notes/greyed-submit-is-reachable.md): with nothing entered Submit is closed, can be reached by Tab and says why"}
-+{"key":"e2b485e9f7bb2f85","at":"+140","box":"a","what":"GREYED-SUBMIT-IS-REACHABLE, on BLANK-SUBMIT-SPENDS-NO-TRY (docs/plans/switch-ledger/notes/greyed-submit-is-reachable.md): with nothing entered Submit is closed, can be reached by Tab and says why"},
-+{"key":"f3d9fe4a836486e1","at":"+59,4","box":"a","what":"A question is headed Your work or Your answer, not with our tool's name (waits for the owner's yes) (notes/question-heading-not-tool-name.md)"}
++{"key":"a421deab3779dc23","at":"+78","box":"a","what":"A question is headed Your work or Your answer, not with our tool's name (waits for the owner's yes) (notes/question-heading-not-tool-name.md)"},
+ {"key":"e2b485e9f7bb2f85","at":"+140","box":"a","what":"GREYED-SUBMIT-IS-REACHABLE, on BLANK-SUBMIT-SPENDS-NO-TRY (docs/plans/switch-ledger/notes/greyed-submit-is-reachable.md): with nothing entered Submit is closed, can be reached by Tab and says why"}
  ]
 diff --git a/docs/plans/switch-ledger/src/tools/shared/ToolShell.jsx.json b/docs/plans/switch-ledger/src/tools/shared/ToolShell.jsx.json
 new file mode 100644
-index 0000000000..bfbb8fa30f
+index 0000000000..e3b7ed9c47
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/tools/shared/ToolShell.jsx.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"a465e7bbf38c5e2c","at":"+92,25","box":"a","what":"A question is headed Your work or Your answer, not with our tool's name (waits for the owner's yes) (notes/question-heading-not-tool-name.md)"}
++{"key":"e55827cc59d09c16","at":"+92,28","box":"a","what":"A question is headed Your work or Your answer, not with our tool's name (waits for the owner's yes) (notes/question-heading-not-tool-name.md)"}
 +]
 -- 
 2.43.0
