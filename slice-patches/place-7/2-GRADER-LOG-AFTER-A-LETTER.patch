@@ -1,0 +1,86 @@
+From 55f506a91cdffd115a8096076c880f3e0c54087d Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 01:30:22 +0000
+Subject: [PATCH 1/2] xlog(x) holds a logarithm, not a function g: log(x)*x is
+ right for it again
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ functions/shared/functionNotation.mjs                 |  4 ++--
+ tests/platform/functionNotationIsNotAProduct.test.mjs | 10 ++++++++++
+ 2 files changed, 12 insertions(+), 2 deletions(-)
+
+diff --git a/functions/shared/functionNotation.mjs b/functions/shared/functionNotation.mjs
+index b94373edb..fb9507c77 100644
+--- a/functions/shared/functionNotation.mjs
++++ b/functions/shared/functionNotation.mjs
+@@ -11,8 +11,8 @@
+ import { sameValue } from './answerEquivalence.mjs';
+ import { sameEquivalentExpression } from './equivalentExpression.mjs';
+ 
+-// Read whole: the g in log(x) is no function's name.
+-const NAME = '(?<![a-zA-Z])(?:(?:arc)?(?:sin|cos|tan|csc|sec|cot)|log|ln|exp|sqrt|cbrt|root|abs|pi)(?![a-zA-Z])';
++// Read whole: the g in log(x) is no function's name, and in xlog(x) it is not either.
++const NAME = '(?<![a-zA-Z])(?:(?:arc)?(?:sin|cos|tan|csc|sec|cot)|log|ln|exp|sqrt|cbrt|root|abs|pi)(?![a-zA-Z])|[Ll][Oo][Gg](?=\\s*\\()';
+ const SPARE_LETTERS = [...'kmnpqrswzbcdjvyalu'];
+ 
+ const plain = (value) => String(value ?? '')
+diff --git a/tests/platform/functionNotationIsNotAProduct.test.mjs b/tests/platform/functionNotationIsNotAProduct.test.mjs
+index 7809d0afe..75291da30 100644
+--- a/tests/platform/functionNotationIsNotAProduct.test.mjs
++++ b/tests/platform/functionNotationIsNotAProduct.test.mjs
+@@ -117,3 +117,13 @@ test('a function named by a capital is still one when the key uses its small let
+     assert.ok((await rightIn(key, typed)).includes('equivalentExpression'), `${typed} for ${key}`);
+   }
+ });
++
++test('the g in xlog(x) is the end of a logarithm, not a function g', async () => {
++  for (const [key, typed] of [
++    ['xlog(x)', 'log(x)*x'], ['xlog(x)', 'x\\log(x)'], ['xlog(x)', 'x\\log\\left(x\\right)'], ['xlog(x)', 'x log(x)'], ['xlog(x)+1', '1+x\\log(x)'],
++    ['nlog(2)', 'n\\log(2)'], ['2xlog(5)', '2x\\log(5)'], ['y=xlog(2)', 'y=x\\log(2)'], ['xlog(x)f(x)', 'f(x)*xlog(x)'], ['tlog(x)g(x)', 'tLog(x)g(x)'], ['ylog(3t)+g(x)', 'ylOg(3t)+g(x)'], ['tlog(x)g(x)', 'tLOG(x)g(x)'], ['xf(x)log(x)', 'x\\log(x)f(x)'],
++  ]) assert.equal((await verdicts(key, typed)).plain, true, `${typed} for ${key}`);
++  for (const [key, typed] of [['xlog(x)', 'log(x)'], ['xlog(x)', 'xlog(2x)'], ['xlog(x)', 'x+\\log(x)'], ['xlog(x)f(-x)', '-xlog(x)f(x)'], ['xg(-x)', '-xg(x)'], ['dog(-x)', '-dog(x)']]) {
++    assert.equal((await verdicts(key, typed)).plain, false, `${typed} for ${key}`);
++  }
++});
+
+base-commit: 0f0703e55c35a8e5a8b3ee8f76033a1dd8e65b15
+-- 
+2.43.0
+
+
+From 18f5bf53bc560f8f6c555de522f8427099df3795 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 01:30:24 +0000
+Subject: [PATCH 2/2] Switch ledger: a logarithm after a letter
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ .../switch-ledger/functions/shared/functionNotation.mjs.json | 1 +
+ docs/plans/switch-ledger/notes/grader-log-after-a-letter.md  | 5 +++++
+ 2 files changed, 6 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/notes/grader-log-after-a-letter.md
+
+diff --git a/docs/plans/switch-ledger/functions/shared/functionNotation.mjs.json b/docs/plans/switch-ledger/functions/shared/functionNotation.mjs.json
+index 3c515d1e5..bc4c168c1 100644
+--- a/docs/plans/switch-ledger/functions/shared/functionNotation.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/functionNotation.mjs.json
+@@ -1,3 +1,4 @@
+ [
++{"key":"19125f064d653240","at":"+14,2","box":"d","what":"xlog(x) holds a logarithm, not a function g: a right answer the grader has refused since 82d797931"},
+ {"key":"1f2ae25045b8d19b","at":"+1,120 (added)","box":"d","what":"a function's value is not the letter times the bracket"}
+ ]
+diff --git a/docs/plans/switch-ledger/notes/grader-log-after-a-letter.md b/docs/plans/switch-ledger/notes/grader-log-after-a-letter.md
+new file mode 100644
+index 000000000..a7e5cf334
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/grader-log-after-a-letter.md
+@@ -0,0 +1,5 @@
++# GRADER-LOG-AFTER-A-LETTER: the box
++
++One hunk, in `functions/shared/functionNotation.mjs`, box **(d), a fix**, with no switch. For a key written `xlog(x)`, the check that a function's value is not a product took the g of `log` for a function g, so `log(x)*x` and `x\log(x)` were marked wrong. Marks move one way, from wrong to right. No stored work is regraded.
++
++It lands with GRADER-READER-KNOWS-FUNCTIONS or not at all: alone, it would mark `-ylog(x)` right for `ylog(-x)`, which main refuses today only because of this fault.
+-- 
+2.43.0
+

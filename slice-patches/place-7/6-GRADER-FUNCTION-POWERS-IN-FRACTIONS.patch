@@ -1,0 +1,190 @@
+From de0a30cd481eab74402dce7d24d24feb1fc0fefb Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 06:29:06 +0000
+Subject: [PATCH 1/4] A power of a function beside a letter is read in the
+ simplified-fraction box: cln(3)^3 is right for itself
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ .../shared/rationalExpressionEquivalence.mjs  |  9 +++--
+ .../platform/rationalFunctionPowers.test.mjs  | 35 +++++++++++++++++++
+ 2 files changed, 42 insertions(+), 2 deletions(-)
+ create mode 100644 tests/platform/rationalFunctionPowers.test.mjs
+
+diff --git a/functions/shared/rationalExpressionEquivalence.mjs b/functions/shared/rationalExpressionEquivalence.mjs
+index 4b591b0c4..2880e434f 100644
+--- a/functions/shared/rationalExpressionEquivalence.mjs
++++ b/functions/shared/rationalExpressionEquivalence.mjs
+@@ -9,6 +9,7 @@
+ import { agreesOnFunctionValues } from './functionNotation.mjs';
+ import {
+   normalizeAlgebraicText,
++  parseMonomial,
+   parsePolynomial,
+   polynomialDegree,
+   samePolynomial,
+@@ -65,6 +66,10 @@ const isZeroPolynomial = (poly, tolerance) => {
+   return Boolean(poly && zero && samePolynomial(poly, zero, tolerance));
+ };
+ 
++/** The highest power of letters in one term. A function (`ln(3)`, one name to the reader) is no letter. */
++const letterDegree = (poly) => Math.max(0, ...[...poly.keys()].map((key) => (
++  [...parseMonomial(key)].reduce((total, [name, power]) => total + (name[0] === '{' ? 0 : power), 0))));
++
+ /**
+  * Compare two reduced rational expressions by polynomial cross-products.
+  *
+@@ -73,7 +78,7 @@ const isZeroPolynomial = (poly, tolerance) => {
+  * - numerator and denominator on each side must be readable polynomials;
+  * - expected and submitted numerator degrees must match;
+  * - expected and submitted denominator degrees must match;
+- * - degree above 6 is refused;
++ * - degree above 6 is refused, counted in letters: cln(3)^3 is of degree 1;
+  * - extra canceling polynomial factors are therefore rejected.
+  */
+ const sameRationalExpressionAsProducts = (left, right, tolerance = 1e-6) => {
+@@ -97,7 +102,7 @@ const sameRationalExpressionAsProducts = (left, right, tolerance = 1e-6) => {
+     polynomialDegree(bn),
+     polynomialDegree(bd),
+   ];
+-  if (degrees.some((degree) => degree > 6)) return false;
++  if ([an, ad, bn, bd].some((poly) => letterDegree(poly) > 6)) return false;
+   if (degrees[0] !== degrees[2] || degrees[1] !== degrees[3]) return false;
+ 
+   const leftCross = parsePolynomial(`(${a.numerator})*(${b.denominator})`);
+diff --git a/tests/platform/rationalFunctionPowers.test.mjs b/tests/platform/rationalFunctionPowers.test.mjs
+new file mode 100644
+index 000000000..857a707e0
+--- /dev/null
++++ b/tests/platform/rationalFunctionPowers.test.mjs
+@@ -0,0 +1,35 @@
++// A key with a power of a function in the simplified-fraction reader (`equivalence:
++// 'rationalExpression'`). A function counted as two letters in the reader's limit of six, so
++// `cln(3)^3` was refused even typed as the key (audit ten, December 2026).
++import { test } from 'node:test';
++import assert from 'node:assert/strict';
++import { sameRationalExpression } from '../../functions/shared/rationalExpressionEquivalence.mjs';
++
++const same = (typed, key) => sameRationalExpression(typed, key);
++
++test('every key is right for itself, with a letter in front, at every power', () => {
++  const wrong = [];
++  for (const name of ['sin', 'cos', 'tan', 'csc', 'sec', 'cot', 'ln', 'log', 'exp', 'abs']) { // no square root: this reader has never read one
++    for (const inner of ['2', '3', 'x', '2x']) for (const power of [1, 2, 3, 4, 8]) {
++      const f = `${name}(${inner})^${power}`;
++      for (const key of [`c${f}`, `${f}X`, `(c${f})/(x+1)`, `(x+1)/(c${f})`, `c${f}+1`]) if (!same(key, key)) wrong.push(key);
++      if (!same(`c*${f}`, `c${f}`)) wrong.push(`c*${f}`);
++    }
++  }
++  assert.deepEqual(wrong, []);
++});
++
++test('another power, function or letter is still wrong', () => {
++  for (const [typed, key] of [
++    ['cln(3)^3', 'cln(3)^4'], ['cln(3)^4', 'cln(3)^3'], ['cln(x)^3', 'cln(x^3)'], ['cln(2)^3', 'cln(3)^3'], ['clog(3)^3', 'cln(3)^3'],
++    ['c^2ln(3)^3', 'cln(3)^3'], ['2cln(3)^3', 'cln(3)^3'], ['3cln(x)', 'cln(x)^3'],
++    // An extra factor that cancels is an extra hole, as it always was.
++    ['(c*x*ln(3)^3)/(x)', 'cln(3)^3'],
++  ]) assert.equal(same(typed, key), false, `${typed} for ${key}`);
++});
++
++test('the limit of six letters is where it was', () => {
++  assert.equal(same('x^6', 'x^6'), true);
++  assert.equal(same('x^7', 'x^7'), false);
++  assert.equal(same('x^7ln(3)', 'x^7ln(3)'), false);
++});
+
+base-commit: 2b11ae26293a26a3d1cbe372b4e8fc8be33e16b0
+-- 
+2.43.0
+
+
+From c1bc1de45b0aa7c3a6ed8ac747b00f8de98c1979 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 06:29:28 +0000
+Subject: [PATCH 2/4] Switch ledger: the limit counts letters
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ .../functions/shared/rationalExpressionEquivalence.mjs.json | 6 +++++-
+ 1 file changed, 5 insertions(+), 1 deletion(-)
+
+diff --git a/docs/plans/switch-ledger/functions/shared/rationalExpressionEquivalence.mjs.json b/docs/plans/switch-ledger/functions/shared/rationalExpressionEquivalence.mjs.json
+index 57c79a2ff..97fa7c325 100644
+--- a/docs/plans/switch-ledger/functions/shared/rationalExpressionEquivalence.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/rationalExpressionEquivalence.mjs.json
+@@ -1,6 +1,10 @@
+ [
++{"key":"1fce0aef3c2eee4f","at":"+81","box":"d","what":"a power of a function beside a letter is read: the limit of six counts letters"},
+ {"key":"290e7c1af1d36300","at":"+79","box":"d","what":"a function's value is not the letter times the bracket"},
+ {"key":"4183459e2eca6df1","at":"+15","box":"d","what":"a fraction in a sum is read in the usual order of operations"},
+ {"key":"83f1ecf78a02201b","at":"+9","box":"d","what":"a function's value is not the letter times the bracket"},
+-{"key":"e6c9e4a5d2c1234b","at":"+108,4","box":"d","what":"a function's value is not the letter times the bracket"}
++{"key":"a8748273d96cc9e2","at":"+105","box":"d","what":"a power of a function beside a letter is read: the limit of six counts letters"},
++{"key":"ac24886c23e14aae","at":"+12","box":"d","what":"a power of a function beside a letter is read: the limit of six counts letters"},
++{"key":"e6c9e4a5d2c1234b","at":"+108,4","box":"d","what":"a function's value is not the letter times the bracket"},
++{"key":"f16349ce30f9f578","at":"+69,4","box":"d","what":"a power of a function beside a letter is read: the limit of six counts letters"}
+ ]
+-- 
+2.43.0
+
+
+From 9feef6e6ead6b99d7c4cf3c2912ce887c10b19fa Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 07:23:13 +0000
+Subject: [PATCH 3/4] Test: the second reading of a power keeps the question's
+ own rules
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ tests/platform/powerNumbers.test.mjs | 11 +++++++++++
+ 1 file changed, 11 insertions(+)
+
+diff --git a/tests/platform/powerNumbers.test.mjs b/tests/platform/powerNumbers.test.mjs
+index 4cebaed1b..fb18ce1eb 100644
+--- a/tests/platform/powerNumbers.test.mjs
++++ b/tests/platform/powerNumbers.test.mjs
+@@ -77,3 +77,14 @@ test('what is rewritten, and what is left as it came', () => {
+   assert.equal(numbersOfPowers('(0.1234567891)^t'), '(0.1234567891)^t', 'too long to trust');
+   assert.equal(numbersOfPowers(undefined), '');
+ });
++
++test('the question\'s own rules still hold on the second reading', async () => {
++  const { sameValue } = await import('../../functions/shared/answerEquivalence.mjs');
++  const kept = { typed: true, sidesAsKeyed: true };
++  assert.equal(sameValue('y=.5^t', 'y=(0.5)^t', 1e-6, kept), true);
++  assert.equal(sameValue('.5^t=y', 'y=(0.5)^t', 1e-6, { typed: true }), true);
++  assert.equal(sameValue('.5^t=y', 'y=(0.5)^t', 1e-6, kept), false, 'a field that keeps the key\'s sides');
++  const swapped = ['15\\ge|(.5)^t|', '|(0.5)^t|\\le15', 1e-6];
++  assert.equal(sameValue(...swapped, { typed: true }), true);
++  assert.equal(sameValue(...swapped, { typed: true, swappedAbsoluteInequality: true }), false);
++});
+-- 
+2.43.0
+
+
+From 7adc5840f528b09d993761fdd9f43b57b4e501ff Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 13:47:33 +0000
+Subject: [PATCH 4/4] Test: the limit of six letters holds below the fraction
+ line too
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ tests/platform/rationalFunctionPowers.test.mjs | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/tests/platform/rationalFunctionPowers.test.mjs b/tests/platform/rationalFunctionPowers.test.mjs
+index 857a707e0..6c8eba6c9 100644
+--- a/tests/platform/rationalFunctionPowers.test.mjs
++++ b/tests/platform/rationalFunctionPowers.test.mjs
+@@ -32,4 +32,6 @@ test('the limit of six letters is where it was', () => {
+   assert.equal(same('x^6', 'x^6'), true);
+   assert.equal(same('x^7', 'x^7'), false);
+   assert.equal(same('x^7ln(3)', 'x^7ln(3)'), false);
++  assert.equal(same('(1)/(x^6)', '(1)/(x^6)'), true);
++  assert.equal(same('(1)/(x^7)', '(1)/(x^7)'), false, 'below the line too');
+ });
+-- 
+2.43.0
+

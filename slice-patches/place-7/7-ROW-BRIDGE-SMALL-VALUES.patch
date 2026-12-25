@@ -1,0 +1,502 @@
+diff --git a/docs/plans/switch-ledger/functions/shared/serverGrading/tools/exponentialLogBridge.mjs.json b/docs/plans/switch-ledger/functions/shared/serverGrading/tools/exponentialLogBridge.mjs.json
+index a367a120e3debbe338b019223cf2a19d987a653a..d74fd274186c10f54757ae24f939316d686646d9 100644
+--- a/docs/plans/switch-ledger/functions/shared/serverGrading/tools/exponentialLogBridge.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/serverGrading/tools/exponentialLogBridge.mjs.json
+@@ -1,6 +1,17 @@
+ [
+ {"key":"0bc8591ad2be66c2","at":"+48","box":"d","what":"EXACT-FORM-IS-RIGHT: a fraction or a root equal to the key is marked right in the complex plane lab and the exponential and logarithm bridge; it was marked wrong. Always on, for new work only: no stored mark changes. A decimal keeps its tolerance. Tests: tests/tools/exactFormIsRight.test.mjs."},
++{"key":"233faca3108d907b","at":"+151","box":"d","what":"a decimal is right within 0.01 or a twentieth of the value, whichever is less: 0 was right for 5^-3; exponentialLogBridgeSmallValues.test.mjs"},
++{"key":"449b439739b2e358","at":"+43,3","box":"d","what":"a decimal is right within 0.01 or a twentieth of the value, whichever is less: 0 was right for 5^-3; exponentialLogBridgeSmallValues.test.mjs"},
+ {"key":"474fc6001736dd25","at":"+11,4","box":"d","what":"EXACT-FORM-IS-RIGHT: a fraction or a root equal to the key is marked right in the complex plane lab and the exponential and logarithm bridge; it was marked wrong. Always on, for new work only: no stored mark changes. A decimal keeps its tolerance. Tests: tests/tools/exactFormIsRight.test.mjs."},
++{"key":"ac12f595f295ab0d","at":"+48","box":"d","what":"a decimal is right within 0.01 or a twentieth of the value, whichever is less: 0 was right for 5^-3; exponentialLogBridgeSmallValues.test.mjs"},
+ {"key":"ade6a0246d2f7828","at":"+42,2","box":"d","what":"EXACT-FORM-IS-RIGHT: a fraction or a root equal to the key is marked right in the complex plane lab and the exponential and logarithm bridge; it was marked wrong. Always on, for new work only: no stored mark changes. A decimal keeps its tolerance. Tests: tests/tools/exactFormIsRight.test.mjs."},
+-{"key":"ddb6712c909c1924","at":"+22","box":"d","what":"EXACT-FORM-IS-RIGHT: a fraction or a root equal to the key is marked right in the complex plane lab and the exponential and logarithm bridge; it was marked wrong. Always on, for new work only: no stored mark changes. A decimal keeps its tolerance. Tests: tests/tools/exactFormIsRight.test.mjs."}
++{"key":"b38d782d24a5d59e","at":"+24","box":"d","what":"a decimal is right within 0.01 or a twentieth of the value, whichever is less: 0 was right for 5^-3; exponentialLogBridgeSmallValues.test.mjs"},
++{"key":"b5b2262119464770","at":"+130","box":"d","what":"a decimal is right within 0.01 or a twentieth of the value, whichever is less: 0 was right for 5^-3; exponentialLogBridgeSmallValues.test.mjs"},
++{"key":"b76e9bc63cbce18e","at":"+11,2","box":"d","what":"a decimal is right within 0.01 or a twentieth of the value, whichever is less: 0 was right for 5^-3; exponentialLogBridgeSmallValues.test.mjs"},
++{"key":"bda0cbeb76c8653f","at":"+155,2","box":"d","what":"a decimal is right within 0.01 or a twentieth of the value, whichever is less: 0 was right for 5^-3; exponentialLogBridgeSmallValues.test.mjs"},
++{"key":"dbb0a0d112d8f6ac","at":"+85","box":"d","what":"a decimal is right within 0.01 or a twentieth of the value, whichever is less: 0 was right for 5^-3; exponentialLogBridgeSmallValues.test.mjs"},
++{"key":"ddb6712c909c1924","at":"+22","box":"d","what":"EXACT-FORM-IS-RIGHT: a fraction or a root equal to the key is marked right in the complex plane lab and the exponential and logarithm bridge; it was marked wrong. Always on, for new work only: no stored mark changes. A decimal keeps its tolerance. Tests: tests/tools/exactFormIsRight.test.mjs."},
++{"key":"e2c61f59b2287607","at":"+115","box":"d","what":"a decimal is right within 0.01 or a twentieth of the value, whichever is less: 0 was right for 5^-3; exponentialLogBridgeSmallValues.test.mjs"},
++{"key":"e609383f93cf1dc2","at":"+52","box":"d","what":"a decimal is right within 0.01 or a twentieth of the value, whichever is less: 0 was right for 5^-3; exponentialLogBridgeSmallValues.test.mjs"},
++{"key":"f501083aa0facb8d","at":"+153","box":"d","what":"a decimal is right within 0.01 or a twentieth of the value, whichever is less: 0 was right for 5^-3; exponentialLogBridgeSmallValues.test.mjs"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/toolMath/shared/toolMath.mjs.json b/docs/plans/switch-ledger/functions/shared/toolMath/shared/toolMath.mjs.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..f3cdde3fa56eb09f99aadbe50c45b95b60566d6a
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/toolMath/shared/toolMath.mjs.json
+@@ -0,0 +1,3 @@
++[
++{"key":"1578f13726ccc544","at":"+220,24","box":"d","what":"a decimal is right within 0.01 or a twentieth of the value, whichever is less, and exactly a twentieth off is right: 0 was right for 5^-3; exponentialLogBridgeSmallValues.test.mjs"}
++]
+diff --git a/docs/plans/switch-ledger/notes/bridge-small-values.md b/docs/plans/switch-ledger/notes/bridge-small-values.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..0116b71487d13be31601ec6f8d3af0d76d36673e
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/bridge-small-values.md
+@@ -0,0 +1,11 @@
++# The exponential and log bridge: a small value is not matched by 0
++
++A decimal was right within 0.01 of the value, however small the value. For 5^-3 (0.008) both 0 and 0.01 were right.
++
++A decimal is now right within 0.01 or a twentieth of the value, whichever is less. Exactly a twentieth off is right (0.07 for 1/15). Nothing changes from 0.2 up. An answer that is zero still takes 0.
++
++The bridge printed its numbers to four places, so 2^-14 showed as 0.0001 and 10^-6 as 0. A student who copied the screen would have become wrong. Numbers under 0.1 are now printed to four significant figures.
++
++An answer rounded to one digit can turn from right to wrong: 0.02 for 1/64. Two digits or more stay right.
++
++Nothing stored is marked again. Marking changes in the browser and on the server: this needs a Functions deploy, with or before Hosting.
+diff --git a/docs/plans/switch-ledger/src/tools/exponentialLog/ExponentialLogBridge.jsx.json b/docs/plans/switch-ledger/src/tools/exponentialLog/ExponentialLogBridge.jsx.json
+index 584996a00565cecdc9c7b22604663146ecc1e3a2..9468ea61f719eb4db10176d10109608778e3eef4 100644
+--- a/docs/plans/switch-ledger/src/tools/exponentialLog/ExponentialLogBridge.jsx.json
++++ b/docs/plans/switch-ledger/src/tools/exponentialLog/ExponentialLogBridge.jsx.json
+@@ -1,5 +1,7 @@
+ [
++{"key":"264684ea42c566fd","at":"+24,3","box":"a","what":"the bridge prints a number under 0.1 to four significant figures, so 2^-14 is not 0.0001 and 10^-6 is not 0"},
+ {"key":"91a92f3cb34de2fe","at":"+9","box":"d","what":"EXACT-FORM-IS-RIGHT (owner decision Q243): the student is told the forms the box takes: \"Write a decimal, a fraction or a square root.\" No mark changes here. Tests: tests/tools/exactFormIsRight.test.mjs."},
++{"key":"af8be50934ec66a3","at":"+5","box":"a","what":"the bridge prints a number under 0.1 to four significant figures, so 2^-14 is not 0.0001 and 10^-6 is not 0"},
+ {"key":"ce8f35164acb120e","at":"+93","box":"d","what":"EXACT-FORM-IS-RIGHT (owner decision Q243): the student is told the forms the box takes: \"Write a decimal, a fraction or a square root.\" No mark changes here. Tests: tests/tools/exactFormIsRight.test.mjs."},
+ {"key":"ce8f35164acb120e#2","at":"+129","box":"d","what":"EXACT-FORM-IS-RIGHT (owner decision Q243): the student is told the forms the box takes: \"Write a decimal, a fraction or a square root.\" No mark changes here. Tests: tests/tools/exactFormIsRight.test.mjs."},
+ {"key":"ce8f35164acb120e#3","at":"+165","box":"d","what":"EXACT-FORM-IS-RIGHT (owner decision Q243): the student is told the forms the box takes: \"Write a decimal, a fraction or a square root.\" No mark changes here. Tests: tests/tools/exactFormIsRight.test.mjs."},
+diff --git a/docs/plans/switch-ledger/src/tools/shared/reviews/exponentialLogBridgeReview.js.json b/docs/plans/switch-ledger/src/tools/shared/reviews/exponentialLogBridgeReview.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..10f3a03fb8b5aeea09ac6882f1a8930fc17dfb09
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/tools/shared/reviews/exponentialLogBridgeReview.js.json
+@@ -0,0 +1,13 @@
++[
++{"key":"12a4d479ec55d42f","at":"+135","box":"d","what":"the worked solution states a small value to four significant figures and says how close a decimal must be"},
++{"key":"148880b12c2a9267","at":"+570","box":"d","what":"the worked solution states a small value to four significant figures and says how close a decimal must be"},
++{"key":"324f6e3bb7910f80","at":"+490","box":"d","what":"the worked solution states a small value to four significant figures and says how close a decimal must be"},
++{"key":"3eae5807e57864ca","at":"+103,2","box":"d","what":"the worked solution states a small value to four significant figures and says how close a decimal must be"},
++{"key":"422d809d96c339b0","at":"+81,2","box":"d","what":"the worked solution states a small value to four significant figures and says how close a decimal must be"},
++{"key":"7b9ad54f1c5f55c9","at":"+123,0","box":"d","what":"the worked solution states a small value to four significant figures and says how close a decimal must be"},
++{"key":"8a0c546e21168aa5","at":"+77","box":"d","what":"the worked solution states a small value to four significant figures and says how close a decimal must be"},
++{"key":"975fca38557a03a2","at":"+106","box":"d","what":"the worked solution states a small value to four significant figures and says how close a decimal must be"},
++{"key":"a88ceb10cdbf35cd","at":"+137","box":"d","what":"the worked solution states a small value to four significant figures and says how close a decimal must be"},
++{"key":"bde50d846448cd15","at":"+486","box":"d","what":"the worked solution states a small value to four significant figures and says how close a decimal must be"},
++{"key":"fdee0e13564a3c9a","at":"+45","box":"d","what":"the worked solution states a small value to four significant figures and says how close a decimal must be"}
++]
+diff --git a/functions/shared/serverGrading/tools/exponentialLogBridge.mjs b/functions/shared/serverGrading/tools/exponentialLogBridge.mjs
+index 01902a79d09b0c098b0ada05c97a24779fef8457..082cf506a5379681b786d889875eb20dae56238e 100644
+--- a/functions/shared/serverGrading/tools/exponentialLogBridge.mjs
++++ b/functions/shared/serverGrading/tools/exponentialLogBridge.mjs
+@@ -8,7 +8,8 @@
+  * 2^(2x − 1) = 16; solveLogarithmic log₃(2x + 1) = 2 — base 3, not 2;
+  * inverse and composition on f(x) = 2^x with x = 2 and x = 1, and y = f(x + 1)
+  * unless `y` or `inverseSeedX` is authored), the same exponential/log
+- * mathematics (exponentialLogMath.mjs), the same 0.01 tolerance on a decimal,
++ * mathematics (exponentialLogMath.mjs), the same 0.01 tolerance on a decimal
++ * (a twentieth of the value where that is less: 0 was right for 5^-3),
+  * and the same score — the share of checks that are right. A decimal is read
+  * with Number(); a fraction or a root is right when it equals the key
+  * (toolMath/shared/exactEntry.mjs). The bridge used to mark both wrong.
+@@ -20,7 +21,7 @@ import declaration from '../declarations/exponentialLogBridge.mjs';
+ import { bindToolGrader } from '../toolGraderDefinition.mjs';
+ import { gradedResult, ungradedResult } from '../gradingResult.mjs';
+ import { exactEntryEquals } from '../../toolMath/shared/exactEntry.mjs';
+-import { nearlyEqual } from '../../toolMath/shared/toolMath.mjs';
++import { decimalTolerance, nearlyEqual } from '../../toolMath/shared/toolMath.mjs';
+ import {
+   composeForwardAfterInverse,
+   composeInverseAfterForward,
+@@ -39,13 +40,16 @@ const TOLERANCE = 0.01;
+ const entry = (value) => (typeof value === 'string' || typeof value === 'number' ? String(value) : '');
+ const filled = (value) => entry(value).trim() !== '';
+ 
++// For a key that is known exactly (a power, a number the question gives): only zero itself is zero.
++const exactly = (value) => decimalTolerance(value, TOLERANCE, 0);
++
+ // A blank box never matches. A decimal is read with Number() inside
+ // nearlyEqual, an exact form by exactEntryEquals.
+-const numberPart = (id, label, value, expected) => ({
++const numberPart = (id, label, value, expected, tolerance = decimalTolerance(expected, TOLERANCE)) => ({
+   id,
+   label,
+   isComplete: filled(value),
+-  isCorrect: filled(value) && (nearlyEqual(entry(value), expected, TOLERANCE) || exactEntryEquals(value, expected)),
++  isCorrect: filled(value) && (nearlyEqual(entry(value), expected, tolerance) || exactEntryEquals(value, expected)),
+   response: entry(value),
+ });
+ 
+@@ -78,7 +82,7 @@ const equivalentForms = (question, work) => withKey(
+   (values) => gradedResult({
+     parts: [
+       numberPart('logarithm', 'Logarithmic form', work.logAnswer, values.exponent),
+-      numberPart('power', 'Exponential form', work.expAnswer, values.value),
++      numberPart('power', 'Exponential form', work.expAnswer, values.value, exactly(values.value)),
+     ],
+   }),
+ );
+@@ -108,7 +112,7 @@ const solveLogarithmic = (question, work) => withKey(
+   }),
+   (solution) => gradedResult({
+     parts: [
+-      numberPart('argument', 'Required argument value', work.argumentAnswer, solution.argumentValue),
++      numberPart('argument', 'Required argument value', work.argumentAnswer, solution.argumentValue, exactly(solution.argumentValue)),
+       numberPart('x', 'x', work.xAnswer, solution.x),
+     ],
+   }),
+@@ -123,7 +127,7 @@ const inverse = (question, work) => withKey(
+     return gradedResult({
+       parts: [
+         // f⁻¹(f(x₀)) is the original input x₀.
+-        numberPart('inverse-value', 'Inverse value', work.inverseAnswer, sampleX),
++        numberPart('inverse-value', 'Inverse value', work.inverseAnswer, sampleX, exactly(sampleX)),
+         numberPart('asymptote', 'Inverse vertical asymptote', work.asymptote, features.logarithmVerticalAsymptote),
+         {
+           id: 'domain-side',
+@@ -144,12 +148,12 @@ const composition = (question, work) => withKey(
+     const defaultY = transformedExponentialValue(spec, Number(question.inverseSeedX ?? x + 1));
+     const y = Number(question.y ?? defaultY);
+     // A y outside the logarithm's domain composes to NaN: no box matches it.
+-    return { expectedX: composeInverseAfterForward(spec, x), expectedY: composeForwardAfterInverse(spec, y) };
++    return { x, y, expectedX: composeInverseAfterForward(spec, x), expectedY: composeForwardAfterInverse(spec, y) };
+   },
+-  ({ expectedX, expectedY }) => gradedResult({
++  ({ x, y, expectedX, expectedY }) => gradedResult({
+     parts: [
+-      numberPart('inverse-after-forward', 'f⁻¹(f(x))', work.inverseAfterForward, expectedX),
+-      numberPart('forward-after-inverse', 'f(f⁻¹(y))', work.forwardAfterInverse, expectedY),
++      numberPart('inverse-after-forward', 'f⁻¹(f(x))', work.inverseAfterForward, expectedX, exactly(x)),
++      numberPart('forward-after-inverse', 'f(f⁻¹(y))', work.forwardAfterInverse, expectedY, decimalTolerance(y, TOLERANCE, 1e-12)),
+     ],
+   }),
+ );
+diff --git a/functions/shared/toolMath/shared/toolMath.mjs b/functions/shared/toolMath/shared/toolMath.mjs
+index 41cf5239793d45ff0d9e086e8b86742a8abc6e81..51e269bc9dbe8a77e749f1c42afc5a4fd49e8e85 100644
+--- a/functions/shared/toolMath/shared/toolMath.mjs
++++ b/functions/shared/toolMath/shared/toolMath.mjs
+@@ -217,4 +217,28 @@ export const matchesNumericAnswer = (value, expected, tolerance = 0.01) => {
+   return Math.abs(parsed - Number(expected)) <= tolerance;
+ };
+ 
++/*
++ * How far a typed decimal may be from a value: `ceiling`, or a twentieth of the
++ * value when that is less. A fixed 0.01 is wider than 5^-3 itself (0.008), so 0
++ * passed for it. An answer that IS zero keeps the ceiling, and so does what a
++ * logarithm and a subtraction leave where zero is meant (1e-13). A value that is
++ * known exactly, such as a power, passes zeroBelow = 0. The last factor is for
++ * the machine's rounding: 0.07 for 1/15 is exactly a twentieth off, and right.
++ */
++export const decimalTolerance = (expected, ceiling = 0.01, zeroBelow = 1e-9) => {
++  const size = Math.abs(Number(expected));
++  return size === 0 || size < zeroBelow ? ceiling : Math.min(ceiling, (size / 20) * (1 + 1e-9));
++};
++
++/*
++ * A number as a screen prints it: four places, or four significant figures when
++ * it is under 0.1. Four places would print 2^-14 as 0.0001 and 10^-6 as 0, and a
++ * student who copies the screen must be right under decimalTolerance.
++ */
++export const roundForScreen = (value) => {
++  const number = Number(value);
++  const size = Math.abs(number);
++  return size < 0.1 && size >= 1e-12 ? Number(number.toPrecision(4)) : round(number, 4);
++};
++
+ export const isBlankAnswer = (value) => parseNumericAnswer(value) == null;
+diff --git a/src/tools/exponentialLog/ExponentialLogBridge.jsx b/src/tools/exponentialLog/ExponentialLogBridge.jsx
+index 27a8b95a96b01d59f4fea497664e925b101cdb9f..e5e29b3517a067f2744559eefc7fa18ca9084172 100644
+--- a/src/tools/exponentialLog/ExponentialLogBridge.jsx
++++ b/src/tools/exponentialLog/ExponentialLogBridge.jsx
+@@ -2,7 +2,7 @@ import React, { useMemo } from 'react';
+ import usePersistentToolState from '../shared/usePersistentToolState.js';
+ import ToolShell, { Panel, ToolGrid, ResultPill, TaskCard, HintPanel } from '../shared/ToolShell';
+ import CoordinatePlane from '../shared/CoordinatePlane';
+-import { round } from '../shared/toolMath';
++import { roundForScreen } from '../shared/toolMath';
+ import useToolSubmission from '../shared/useToolSubmission';
+ import useReportToolWork from '../shared/useReportToolWork.js';
+ import useFieldUndoHistory from '../shared/useFieldUndoHistory.js';
+@@ -21,7 +21,9 @@ import { SubmitText } from '../shared/ToolRuntimeContext';
+ 
+ const inputStyle = { width: '100%', padding: 9, border: '1px solid var(--mm-tint-border)', borderRadius: 8, boxSizing: 'border-box' };
+ const actionStyle = { marginTop: 14, padding: '10px 16px', border: 0, borderRadius: 8, background: '#1a73e8', color: '#fff', fontWeight: 800, cursor: 'pointer' };
+-const displayNumber = (value) => Number.isFinite(Number(value)) ? round(value, 4) : 'undefined';
++// 0.0000001, not the 1e-7 the language writes.
++const plainDigits = (number) => Math.abs(number) < 1e-6 && number !== 0 ? number.toFixed(18).replace(/0+$/, '') : number;
++const displayNumber = (value) => Number.isFinite(Number(value)) ? plainDigits(roundForScreen(value)) : 'undefined';
+ 
+ const expSpecFromQuestion = (questionData = {}) => normalizeExponentialSpec(questionData.function || questionData.exponential || {
+   a: questionData.a ?? 1,
+diff --git a/src/tools/shared/reviews/exponentialLogBridgeReview.js b/src/tools/shared/reviews/exponentialLogBridgeReview.js
+index 3f23603dbf54f0c13cd57df498d149e3ea0480dd..a170785aa1fc7503deb7248908db627ae48f0746 100644
+--- a/src/tools/shared/reviews/exponentialLogBridgeReview.js
++++ b/src/tools/shared/reviews/exponentialLogBridgeReview.js
+@@ -42,7 +42,7 @@
+  */
+ import exponentialLogGrader from '../../../../functions/shared/serverGrading/tools/exponentialLogBridge.mjs';
+ import { gradeWorkWithGrader } from '../../../../functions/shared/serverGrading/toolWorkGrading.mjs';
+-import { round } from '../../../../functions/shared/toolMath/shared/toolMath.mjs';
++import { roundForScreen } from '../../../../functions/shared/toolMath/shared/toolMath.mjs';
+ import {
+   equivalentExpLogValues,
+   inverseLogValue,
+@@ -74,11 +74,12 @@ const plainNumber = (value) => {
+  * ({ typed }) — the bridge's boxes are read with Number(), so a fraction is
+  * typed as its decimal:
+  *   decimal   2.5     exact in at most 4 places
+- *   fraction  7/3     exact; typed 2.3333 (1/216 too: 6⁻³)
++ *   fraction  7/3     exact; typed 2.3333 (1/216 too: 6⁻³, typed 0.00463)
+  *   approx    4.3219  rounded to 4 places, or to 4 significant figures
+  *                     below 0.1 (0.003162): either way within 0.05% of the
+  *                     value, so a logarithm of it is within 0.0005/ln(b) of
+- *                     the exponent; the grader allows 0.01
++ *                     the exponent; the grader allows 0.01, or a
++ *                     twentieth of the value where that is less
+  *
+  * "Exact" is to floating-point error — 16 ulps, or 1e-14 near 0 so that a
+  * difference that cancels (log₁₀(1000) − 3) is 0. Past 10⁶ only a whole
+@@ -99,8 +100,10 @@ const shown = (value, { nonzero = false } = {}) => {
+   if (short === 0 && (nonzero || !near(0))) return null;
+   const whole = Math.abs(value) < 1e6 ? short : Math.round(value);
+   if (near(whole)) return { value: whole, tex: plainNumber(whole), typed: plainNumber(whole), exact: true, kind: 'decimal' };
++  const roundedText = plainNumber(Math.abs(value) < 0.1 ? Number(value.toPrecision(4)) : short);
++  if (roundedText === null) return null;
+   const fraction = (numerator, denominator) => ({
+-    value, tex: `${numerator < 0 ? '-' : ''}\\frac{${Math.abs(numerator)}}{${denominator}}`, typed: shortText, exact: true, kind: 'fraction',
++    value, tex: `${numerator < 0 ? '-' : ''}\\frac{${Math.abs(numerator)}}{${denominator}}`, typed: roundedText, exact: true, kind: 'fraction',
+   });
+   // Past 1000 a fraction is not an easier read, and a large value has many
+   // fractions within rounding error of it (10^5.5 is not 113525768/359).
+@@ -118,8 +121,6 @@ const shown = (value, { nonzero = false } = {}) => {
+       if (Math.abs(bottom / divisor) <= 1e6) return fraction(Math.sign(bottom) * (top / divisor), Math.abs(bottom) / divisor);
+     }
+   }
+-  const roundedText = plainNumber(Math.abs(value) < 0.1 ? Number(value.toPrecision(4)) : short);
+-  if (roundedText === null) return null;
+   return { value, tex: roundedText, typed: roundedText, exact: false, kind: 'approx' };
+ };
+ 
+@@ -131,9 +132,9 @@ const authored = (raw) => {
+   return text === null ? null : { value, tex: text, typed: text, exact: true, kind: 'decimal' };
+ };
+ 
+-// A number as the bridge prints it in a label (displayNumber: 4 places).
++// A number as the bridge prints it in a label (displayNumber).
+ const screenNumber = (value) => {
+-  const text = plainNumber(round(value, 4));
++  const text = plainNumber(roundForScreen(value));
+   return text === null ? null : text.replace(/^-/, MINUS);
+ };
+ 
+@@ -482,11 +483,11 @@ const buildComposition = (question) => {
+   if (!input || !Number.isFinite(yValue)) return null;
+   const forward = evaluateForward(fn, input);
+   if (!forward) return null;
+-  // The screen shows y to 4 places; when y is not exactly that, the review
++  // The screen shows y rounded (roundForScreen); when y is not exactly that, the review
+   // starts from the value the student sees.
+   const exactY = shown(yValue);
+   const fromScreen = !(exactY && exactY.kind === 'decimal');
+-  const start = fromScreen ? authored(round(yValue, 4)) : exactY;
++  const start = fromScreen ? authored(roundForScreen(yValue)) : exactY;
+   const startLabel = screenNumber(yValue);
+   // The screen writes x as given in f⁻¹(f(x)).
+   const xLabel = input.tex.replace(/^-/, MINUS);
+@@ -566,7 +567,7 @@ export const buildExponentialLogBridgeReview = (question) => {
+       items: review.items,
+       steps: review.steps,
+       why: review.why,
+-      note: rounded ? 'The answer boxes take decimals, not fractions, and a decimal within 0.01 of the exact value is marked correct.' : null,
++      note: rounded ? 'A decimal within 0.01 of the exact value is marked correct. For a small value, such as 0.008, it must be closer.' : null,
+     };
+   } catch {
+     return null;
+diff --git a/tests/tools/exponentialLogBridgeSharedGrading.test.mjs b/tests/tools/exponentialLogBridgeSharedGrading.test.mjs
+index 149f9015eba637e0414ab478c2f3142aafd59e4b..1124bf5c7dca3a1176a98fb326dba8ec96862af5 100644
+--- a/tests/tools/exponentialLogBridgeSharedGrading.test.mjs
++++ b/tests/tools/exponentialLogBridgeSharedGrading.test.mjs
+@@ -137,8 +137,9 @@ test('the inline verdict code is gone from the component', () => {
+ /* the old inline Check, as a parity oracle                            */
+ /* ------------------------------------------------------------------ */
+ 
+-// Verbatim from ExponentialLogBridge.jsx before the shared grader.
+-const matchesNumber = (answer, expected, tolerance = 0.01) => `${answer}`.trim() !== '' && nearlyEqual(answer, expected, tolerance);
++// From ExponentialLogBridge.jsx before the shared grader, but for its fixed 0.01: 0 was right for 5^-3 (0.008).
++const matchesNumber = (answer, expected, tolerance = 0.01) => `${answer}`.trim() !== ''
++  && nearlyEqual(answer, expected, Math.abs(expected) < 1e-9 ? tolerance : Math.min(tolerance, Math.abs(expected) / 20));
+ const expSpec = (question) => normalizeExponentialSpec(question.function || question.exponential || {
+   a: question.a ?? 1, base: question.base ?? 2, h: question.h ?? 0, k: question.k ?? 0,
+ });
+@@ -183,7 +184,7 @@ test('equivalentForms: both notations, half credit each, blanks incomplete, defa
+   const correct = assertLegacyParity(question, { logAnswer: '-2', expAnswer: '0.04' }, 'correct');
+   assert.equal(correct.isCorrect, true);
+   assert.deepEqual(partIds(correct), ['logarithm', 'power']);
+-  assert.equal(assertLegacyParity(question, { logAnswer: ' -2 ', expAnswer: '.045' }, 'tolerance').isCorrect, true, 'within 0.01');
++  assert.equal(assertLegacyParity(question, { logAnswer: ' -2 ', expAnswer: '.041' }, 'tolerance').isCorrect, true, 'within a twentieth of 0.04');
+   const half = assertLegacyParity(question, { logAnswer: '2', expAnswer: '0.04' }, 'half');
+   assert.deepEqual(failedIds(half), ['logarithm']);
+   assert.equal(half.score, 0.5);
+@@ -362,10 +363,10 @@ test('correct work fails against a question whose key was altered', () => {
+ /* ------------------------------------------------------------------ */
+ 
+ test('the 0.01 tolerance is a ceiling: 0.015 off is wrong, as it was on screen', () => {
+-  // 5⁻² = 0.04. 0.0499 is inside 0.01; 0.055 is 0.015 off and must fail.
+-  const question = q({ base: 5, exponent: -2 });
+-  assert.equal(assertLegacyParity(question, { logAnswer: '-2', expAnswer: '0.0499' }, 'inside').isCorrect, true);
+-  const outside = assertLegacyParity(question, { logAnswer: '-2', expAnswer: '0.055' }, 'outside');
++  // 2⁻¹ = 0.5. 0.5099 is inside 0.01; 0.515 is 0.015 off and must fail.
++  const question = q({ base: 2, exponent: -1 });
++  assert.equal(assertLegacyParity(question, { logAnswer: '-1', expAnswer: '0.5099' }, 'inside').isCorrect, true);
++  const outside = assertLegacyParity(question, { logAnswer: '-1', expAnswer: '0.515' }, 'outside');
+   assert.deepEqual(failedIds(outside), ['power']);
+   // log₃(81) = 4 → x = 1.5; 1.515 is 0.015 off.
+   const solve = q({ mode: 'solveExponential', equation: { base: 3, m: 2, c: 1, rhs: 81 } });
+diff --git a/tests/tools/exponentialLogBridgeSmallValues.test.mjs b/tests/tools/exponentialLogBridgeSmallValues.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..8554a201afe22abcec1b823aaee0529049ff58c5
+--- /dev/null
++++ b/tests/tools/exponentialLogBridgeSmallValues.test.mjs
+@@ -0,0 +1,149 @@
++// The bridge allowed 0.01 either way however small the value, so 0 was right for 5^-3.
++import assert from 'node:assert/strict';
++import test from 'node:test';
++import { tmpdir } from 'node:os';
++import { join } from 'node:path';
++import React from 'react';
++import { renderToStaticMarkup } from 'react-dom/server';
++import { createServer } from 'vite';
++import exponentialLogGrader from '../../functions/shared/serverGrading/tools/exponentialLogBridge.mjs';
++import { gradeWorkWithGrader } from '../../functions/shared/serverGrading/toolWorkGrading.mjs';
++import { decimalTolerance, nearlyEqual, roundForScreen } from '../../functions/shared/toolMath/shared/toolMath.mjs';
++
++const marksOf = (question, work) => Object.fromEntries(gradeWorkWithGrader({ grader: exponentialLogGrader, question: { type: 'exponentialLogBridge', ...question }, work }).parts.map((part) => [part.id, part.isCorrect]));
++const mark = (question, work) => gradeWorkWithGrader({ grader: exponentialLogGrader, question: { type: 'exponentialLogBridge', ...question }, work }).isCorrect;
++const power = (base, exponent, typed) => mark({ mode: 'equivalentForms', base, exponent }, { logAnswer: String(exponent), expAnswer: typed });
++
++const POWERS = [
++  [5, -3, ['0.008', '0.0080', '.0081', '1/125'], ['0', '0.0', '0.001', '-0.001', '0.01', '0.018']],
++  [10, -3, ['0.001', '1/1000'], ['0', '0.01', '-0.005', '0.002']],
++  [2, -7, ['0.0078125', '0.0078', '0.008', '1/128'], ['0', '0.01', '0.017']],
++  [3, -4, ['0.0123', '0.012', '1/81'], ['0', '0.01', '0.02']],
++  [2, -4, ['0.0625', '0.063', '0.06', '1/16'], ['0', '0.055', '0.07']],
++  [2, -3, ['0.125', '0.13', '0.12', '1/8'], ['0', '0.1', '0.115']],
++  [4, -1, ['0.25', '0.259', '0.241', '1/4'], ['0', '0.23', '0.27']],
++  [2, 3, ['8', '8.009', '7.991'], ['0', '8.02', '7.98']],
++  [10, -10, ['0.0000000001'], ['0', '0.000001']],
++  [10, -16, ['0.0000000000000001', '1e-16'], ['0', '0.01']],
++];
++
++test('a small power is right only near its own size, and never as 0', () => {
++  for (const [base, exponent, right, wrong] of POWERS) {
++    for (const typed of right) assert.equal(power(base, exponent, typed), true, `${base}^${exponent} typed ${typed}`);
++    for (const typed of wrong) assert.equal(power(base, exponent, typed), false, `${base}^${exponent} typed ${typed}`);
++  }
++});
++
++test('an answer that is zero still takes 0, and what was allowed near it', () => {
++  // log base 5 of 1 is 0; 2^x = 1 gives x = 0.
++  for (const typed of ['0', '0.0', '-0', '0.005']) {
++    assert.equal(mark({ mode: 'equivalentForms', base: 5, exponent: 0 }, { logAnswer: typed, expAnswer: '1' }), true, typed);
++    assert.equal(mark({ mode: 'solveExponential', equation: { base: 2, m: 1, c: 0, rhs: 1 } }, { xAnswer: typed, exponentAnswer: '0' }), true, typed);
++  }
++  assert.equal(mark({ mode: 'equivalentForms', base: 5, exponent: 0 }, { logAnswer: '0.02', expAnswer: '1' }), false);
++});
++
++test('the other views read a small value the same way', () => {
++  // log base 2 of x = -7: the argument is 2^-7.
++  const small = { mode: 'solveLogarithmic', equation: { base: 2, m: 1, c: 0, result: -7 } };
++  assert.equal(mark(small, { argumentAnswer: '0.0078', xAnswer: '0.0078' }), true);
++  assert.equal(mark(small, { argumentAnswer: '0', xAnswer: '0' }), false);
++  const composed = { mode: 'composition', function: { a: 1, base: 2, h: 0, k: 0 }, x: 1, y: 0.005 };
++  assert.equal(mark(composed, { inverseAfterForward: '1', forwardAfterInverse: '0.005' }), true);
++  assert.equal(mark(composed, { inverseAfterForward: '1', forwardAfterInverse: '0' }), false);
++});
++
++test('the allowance never grows, is the old one from 0.2 up, and is below the value itself', () => {
++  for (const value of [1e-8, 0.001, 0.008, 0.05, 0.19, 0.2, 0.5, 3, -0.008, -4]) {
++    const allowed = decimalTolerance(value);
++    assert.ok(allowed > 0 && allowed <= 0.01 && allowed < Math.abs(value), String(value));
++    if (Math.abs(value) >= 0.2) assert.equal(allowed, 0.01, String(value));
++  }
++  assert.equal(decimalTolerance(0), 0.01);
++  assert.equal(decimalTolerance(4e-13), 0.01, 'what subtraction leaves where zero is meant');
++  assert.ok(decimalTolerance(1e-16, 0.01, 0) < 1e-16, 'a value known exactly');
++  // f(x) = -3 * 6^(x - 3) - 5 at x = 0: composing back leaves 1e-13, not 0.
++  const back = { mode: 'composition', function: { a: -3, base: 6, h: 3, k: -5 }, x: 0 };
++  assert.equal(mark(back, { inverseAfterForward: '0', forwardAfterInverse: '-5.0833' }), true);
++});
++
++test('a decimal exactly a twentieth off is right, whatever the machine makes of the subtraction', () => {
++  const found = { under: 0, over: 0 };
++  for (let bottom = 6; bottom <= 1050; bottom += 1) {
++    for (let top = 1; top * 5 < bottom; top += 1) {
++      for (const [places, side] of [1, 2, 3].flatMap((count) => [[count, 'under'], [count, 'over']])) {
++        const digits = Math.round((top / bottom) * (side === 'under' ? 0.95 : 1.05) * 10 ** places);
++        // |digits/10^places - top/bottom| against (top/bottom)/20, in whole numbers.
++        const off = (digits * bottom - top * 10 ** places) * (side === 'under' ? -20 : 20);
++        const limit = top * 10 ** places;
++        if (off !== limit) continue;
++        found[side] += 1;
++        const value = top / bottom;
++        const typed = (digits / 10 ** places).toFixed(places);
++        assert.equal(nearlyEqual(typed, value, decimalTolerance(value)), true, `${typed} for ${top}/${bottom}`);
++        assert.equal(nearlyEqual(`-${typed}`, -value, decimalTolerance(-value)), true, `-${typed} for -${top}/${bottom}`);
++      }
++    }
++  }
++  assert.ok(found.under > 300 && found.over > 300, JSON.stringify(found));
++  // Through the tool's own grader: 15^-1, and y = -1/15. The next decimal out is refused.
++  const negative = { mode: 'composition', function: { a: -1, base: 2, h: 0, k: 0 }, x: 1, y: -1 / 15 };
++  for (const [typed, right] of [['0.07', true], ['0.0701', false], ['0.0633', false], ['0.0634', true]]) {
++    assert.equal(power(15, -1, typed), right, typed);
++    assert.equal(marksOf(negative, { inverseAfterForward: '1', forwardAfterInverse: `-${typed}` })['forward-after-inverse'], right, `-${typed}`);
++  }
++  for (const [typed, right] of [['0.05', true], ['0.0499', false]]) assert.equal(power(19, -1, typed), right, `${typed} for 1/19`);
++});
++
++test('a number copied from the screen is always right, and no nonzero number is printed as 0', () => {
++  assert.equal(roundForScreen(2 ** -14), 0.00006104);
++  assert.equal(roundForScreen(0.00055), 0.00055);
++  assert.equal(roundForScreen(10 ** -6), 0.000001);
++  assert.equal(roundForScreen(4e-16), 0);
++  for (const value of [0.123456, 0.5, 7 / 3, -12.34567]) assert.equal(roundForScreen(value), Math.round(value * 1e4) / 1e4, 'four places from 0.1 up, as before');
++  for (const base of [0.3, 2, 3, 5, 7, 10]) {
++    for (let exponent = -11; exponent <= 4; exponent += 1) {
++      const value = base ** exponent;
++      assert.notEqual(roundForScreen(value), 0);
++      assert.equal(power(base, exponent, String(roundForScreen(value))), true, `${base}^${exponent}`);
++      const composed = { mode: 'composition', function: { a: 1, base: 2, h: 0, k: 0 }, x: 1, y: value };
++      assert.equal(mark(composed, { inverseAfterForward: '1', forwardAfterInverse: String(roundForScreen(value)) }), true, `y = ${value}`);
++    }
++  }
++});
++
++test('a key the question fixes exactly is never matched by 0, and a zero left by arithmetic still is', () => {
++  // log base 10 of x = -10: the argument is 1e-10, under what a computed key may call zero.
++  const argument = { mode: 'solveLogarithmic', equation: { base: 10, m: 1, c: 0, result: -10 } };
++  assert.deepEqual(marksOf(argument, { argumentAnswer: '0', xAnswer: '5' }), { argument: false, x: false });
++  assert.equal(marksOf(argument, { argumentAnswer: '0.0000000001', xAnswer: '5' }).argument, true);
++  const f = { a: 1, base: 2, h: 0, k: 0 };
++  assert.equal(marksOf({ mode: 'inverse', function: f, x: 1e-10 }, { inverseAnswer: '0', asymptote: '0', domainSide: 'greater' })['inverse-value'], false);
++  assert.equal(marksOf({ mode: 'composition', function: f, x: 1e-10, y: 1 }, { inverseAfterForward: '0', forwardAfterInverse: '1' })['inverse-after-forward'], false);
++  // y = 3 * 1.1^2 - 3.63 is meant as 0; the machine leaves 9e-16.
++  const zero = { mode: 'composition', function: { a: 3, base: 1.1, h: 0, k: -3.63 }, x: 1 };
++  assert.notEqual(3 * 1.1 ** 2 - 3.63, 0);
++  assert.equal(marksOf(zero, { inverseAfterForward: '1', forwardAfterInverse: '0' })['forward-after-inverse'], true);
++});
++
++test('the tool itself prints these numbers, in plain digits, and marks a copied one right', async () => {
++  const server = await createServer({
++    root: process.cwd(), configFile: false, appType: 'custom', logLevel: 'error',
++    cacheDir: join(tmpdir(), 'mathmaster-vite-ssr'), server: { middlewareMode: true, hmr: false, ws: false },
++  });
++  try {
++    const { default: Bridge } = await server.ssrLoadModule('/src/tools/exponentialLog/ExponentialLogBridge.jsx');
++    const text = (question) => renderToStaticMarkup(React.createElement(Bridge, { questionData: { type: 'exponentialLogBridge', ...question } }))
++      .replace(/<sup>([^<]*)<\/sup>/g, '^$1').replace(/<[^>]*>/g, '');
++    for (const [base, exponent, printed] of [[3, -7, '0.0004572'], [2, -14, '0.00006104'], [10, -7, '0.0000001'], [5, -3, '0.008'], [2, -3, '0.125'], [3, -1, '0.3333'], [2, 3, '8']]) {
++      const page = text({ mode: 'equivalentForms', base, exponent });
++      const shown = page.match(/\^-?\d+ = ([\d.e-]+)/)?.[1].replace(/\.$/, '');
++      assert.equal(shown, printed, `${base}^${exponent}`);
++      assert.equal(power(base, exponent, shown), true, `${base}^${exponent} copied from the screen`);
++    }
++    const page = text({ mode: 'composition', function: { a: 1, base: 2, h: 0, k: 0 }, x: 1, y: 0.00055 });
++    assert.ok(page.includes('y = 0.00055'), page.slice(0, 400));
++  } finally {
++    await server.close();
++  }
++});

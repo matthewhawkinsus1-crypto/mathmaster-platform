@@ -1,0 +1,335 @@
+From 9b8254435585e770eab61299b16b085b682de9b0 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 03:14:08 +0000
+Subject: [PATCH 1/4] Grader: (.5)^t, (50/100)^t and (1/2)^t are right for the
+ key (0.5)^t
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ functions/shared/answerEquivalence.mjs |  6 ++
+ functions/shared/powerNumbers.mjs      | 72 ++++++++++++++++++++++++
+ tests/platform/powerNumbers.test.mjs   | 77 ++++++++++++++++++++++++++
+ 3 files changed, 155 insertions(+)
+ create mode 100644 functions/shared/powerNumbers.mjs
+ create mode 100644 tests/platform/powerNumbers.test.mjs
+
+diff --git a/functions/shared/answerEquivalence.mjs b/functions/shared/answerEquivalence.mjs
+index f93bc15c1..4ff1fcd6d 100644
+--- a/functions/shared/answerEquivalence.mjs
++++ b/functions/shared/answerEquivalence.mjs
+@@ -6,6 +6,7 @@
+ // same student response should receive the same verdict everywhere MathMaster
+ // grades it.
+ 
++import { numbersOfPowers } from './powerNumbers.mjs';
+ import { agreesOnFunctionValues } from './functionNotation.mjs';
+ import {
+   expandLatexShorthand,
+@@ -2454,6 +2455,11 @@ const sameValueAsProducts = (typedValue, right, tolerance = 1e-6, { thousandsSep
+   if (sameStandardFormMultiple(left, right, { sidesAsKeyed })) return true;
+   if (sameCompoundInequality(left, right, tolerance)) return true;
+   if (typed && sameFunctionNames(left, right, { sidesAsKeyed })) return true;
++  // `(.5)^t`, `(50/100)^t` and `(1/2)^t` for `(0.5)^t` (powerNumbers.mjs).
++  const leftNumbers = numbersOfPowers(left);
++  const rightNumbers = numbersOfPowers(right);
++  if ((leftNumbers !== String(left ?? '') || rightNumbers !== String(right ?? ''))
++    && sameValue(leftNumbers, rightNumbers, tolerance, { thousandsSeparators, exactNumber, arithmetic, anyLineForm, sidesAsKeyed, typed, orderedPair, swappedAbsoluteInequality })) return true;
+   // A field that keeps the key's sides (GR17) stops here.
+   if (sidesAsKeyed) return false;
+   // Q30b: an absolute-value inequality with its sides swapped and its
+diff --git a/functions/shared/powerNumbers.mjs b/functions/shared/powerNumbers.mjs
+new file mode 100644
+index 000000000..fcc3fc89f
+--- /dev/null
++++ b/functions/shared/powerNumbers.mjs
+@@ -0,0 +1,72 @@
++/*
++ * ONE NUMBER, HOWEVER IT IS WRITTEN, IN AN ANSWER WITH A POWER (polish row 573).
++ *
++ * `(.5)^t`, `(50/100)^t` and `(1/2)^t` were refused for the key `(0.5)^t`: no
++ * reader works out a power with a letter in it, so its numbers were compared
++ * as text. Three rewrites, each naming the same number, made on both sides:
++ *
++ *   - a decimal without its spare zeros and with its leading one: `.50` is 0.5;
++ *   - the opposite of one letter as a power, `e^(-t)`, as the editor's `e^{-t}`;
++ *   - a base that is one number, raised to a power with a letter in it, as a
++ *     fraction in lowest terms: (0.5)^t, 0.5^t and (2/4)^t are (1/2)^t.
++ *
++ * Nothing else moves. `(1+0.05)^t` is a sum and is not worked out, `(0.33)^t`
++ * is not (1/3)^t, and `-0.5^t` is still the opposite of 0.5^t. A text with no
++ * power is returned as it came, so `Lesson 1.10` is never `Lesson 1.1`.
++ */
++const NUMBER = '\\d+(?:\\.\\d+)?';
++const QUOTIENT = `(${NUMBER})\\s*\\/\\s*(${NUMBER})|\\\\[dt]?frac\\s*(?:\\{\\s*(${NUMBER})\\s*\\}\\s*\\{\\s*(${NUMBER})\\s*\\}|(\\d)\\s*(\\d))`;
++const BASE = new RegExp(`(?:(?:\\\\left)?\\(\\s*(-?)\\s*(?:${QUOTIENT}|(${NUMBER}))\\s*(?:\\\\right)?\\)|(?<![\\w.)}\\]])(\\d+\\.\\d+))(?=\\s*\\^)`, 'g');
++const COMMAND = /\\[A-Za-z]+/g;
++const MAX_DIGITS = 9;
++
++/** Whether the power that starts at `text[at]`, its `^`, holds a letter. */
++const powerHoldsLetter = (text, at) => {
++  const power = text.slice(at).replace(/^\s*\^\s*/, '');
++  if (!/^[({]|^\\left\(/.test(power)) return /^[A-Za-z]/.test(power);
++  let depth = 0;
++  for (let index = 0; index < power.length; index += 1) {
++    if ('({'.includes(power[index])) depth += 1;
++    else if (')}'.includes(power[index])) {
++      depth -= 1;
++      if (depth === 0) return /[A-Za-z]/.test(power.slice(0, index).replace(COMMAND, ''));
++    }
++  }
++  return false;
++};
++
++/** `value` as a whole number over a power of ten, or null when it is too long to trust. */
++const overTen = (value) => {
++  const [whole, places = ''] = value.split('.');
++  return whole.length + places.length > MAX_DIGITS ? null : [Number(whole + places), 10 ** places.length];
++};
++const greatestDivisor = (a, b) => (b ? greatestDivisor(b, a % b) : a);
++
++const asLowestFraction = (sign, top, bottom) => {
++  const [over, under] = [overTen(top), overTen(bottom)];
++  if (!over || !under || !under[0]) return null;
++  const [numerator, denominator] = [over[0] * under[1], over[1] * under[0]];
++  const shared = greatestDivisor(numerator, denominator);
++  // (-2)^n is not -2^n, and the readers drop the brackets round -2: it stays a fraction.
++  return denominator === shared && !sign ? `(${numerator / shared})` : `(${sign}\\frac{${numerator / shared}}{${denominator / shared}})`;
++};
++
++/** An answer with a power: its decimals in their shortest spelling, and `^(-t)` as `^{-t}`. */
++const decimalsOfPowers = (value) => {
++  const text = String(value ?? '');
++  if (!text.includes('^')) return text;
++  return text
++    .replace(/(?<![\d.])\.(?=\d)/g, '0.')
++    .replace(/(?<![\d.])(\d+)\.(\d+)(?![\d.])/g, (match, whole, places) => {
++      const kept = places.replace(/0+$/, '');
++      return kept ? `${whole}.${kept}` : whole;
++    })
++    .replace(/\^\s*(?:\\left)?\(\s*-\s*([A-Za-z])\s*(?:\\right)?\)/g, '^{-$1}');
++};
++
++/** The same, and each number raised to a power with a letter in it as a fraction in lowest terms. */
++export const numbersOfPowers = (value) => decimalsOfPowers(value)
++  .replace(BASE, (match, sign, a, b, c, d, e, f, single, bare, at, all) => {
++    if (!powerHoldsLetter(all, at + match.length)) return match;
++    return asLowestFraction(sign || '', a ?? c ?? e ?? single ?? bare, b ?? d ?? f ?? '1') ?? match;
++  });
+diff --git a/tests/platform/powerNumbers.test.mjs b/tests/platform/powerNumbers.test.mjs
+new file mode 100644
+index 000000000..3925548f2
+--- /dev/null
++++ b/tests/platform/powerNumbers.test.mjs
+@@ -0,0 +1,77 @@
++// One number, however it is written, in an answer with a power (polish row 573):
++// `(.5)^t` was refused for `(0.5)^t`. Read through the assignment grader, the
++// server's grader and My Math Path's server function.
++import { test } from 'node:test';
++import assert from 'node:assert/strict';
++import { createRequire } from 'node:module';
++
++import { gradeQuestionResponse } from '../../functions/shared/serverGrading/questionResponseGrading.mjs';
++import { gradeServerResponse } from '../../functions/shared/serverGrading/serverResponseGrading.mjs';
++import { numbersOfPowers } from '../../functions/shared/powerNumbers.mjs';
++
++const { gradeResponse } = createRequire(import.meta.url)('../../functions/lib/mathPath.js');
++
++const verdict = async (key, typed, type = 'expression') => {
++  const question = { type: 'multiAnswer', prompt: 'p', answerFields: [{ id: 'a', label: 'a', type, answer: key, acceptedAnswers: [key] }] };
++  const response = { kind: 'fields', type: 'multiAnswer', value: '', fields: [{ id: 'a', value: typed, isComplete: true }] };
++  const browser = gradeQuestionResponse({ question, response });
++  const server = gradeServerResponse({ question, response });
++  const path = await gradeResponse({ fields: [{ id: 'a', type, inputProfile: type, expected: key, accepted: [key] }] }, { responses: { a: typed } });
++  assert.equal(browser.graded, true);
++  assert.deepEqual([server.isCorrect, path.isCorrect], [browser.isCorrect, browser.isCorrect], `${typed} for ${key}: every surface agrees`);
++  return browser.isCorrect;
++};
++const all = async (expected, rows) => { for (const [key, ...typed] of rows) for (const answer of typed) assert.equal(await verdict(key, answer), expected, `${answer} for ${key}`); };
++
++test('a base written another way is the same number', async () => {
++  await all(true, [
++    ['(0.5)^t', '(.5)^t', '.5^t', '0.5^t', '(0.50)^t', '(50/100)^t', '(1/2)^t', '\\left(\\frac{1}{2}\\right)^{t}', '\\left(\\frac12\\right)^t', '\\left(.5\\right)^{t}'],
++    ['80(0.5)^t', '80(.5)^t', '80*.5^t', '80(1/2)^t', '80\\cdot0.5^{t}', '80\\left(\\frac{1}{2}\\right)^{t}'],
++    ['y=80(0.5)^t', 'y=80(.5)^t', 'y=80\\left(\\frac{1}{2}\\right)^t'],
++    ['(1/2)^t', '(0.5)^t', '.5^t', '(2/4)^t'],
++    ['1.5^n', '(3/2)^n', '(6/4)^n', '1.50^n'],
++    ['2^t', '(4/2)^t', '(2.0)^t'],
++    ['(-0.5)^n', '(-.5)^n', '(-1/2)^n'],
++    ['(-2)^n', '(-4/2)^n'],
++    ['(0.5)^(t/2)', '(.5)^{\\frac{t}{2}}', '(1/2)^(t/2)'],
++    ['5+80(0.5)^t', '80(.5)^t+5'],
++  ]);
++});
++
++test('a decimal in the power, or beside it, and the opposite of a letter', async () => {
++  await all(true, [
++    ['e^(0.5t)', 'e^(.5t)', 'e^{.50t}'],
++    ['x^0.5', 'x^.5', 'x^{.5}'],
++    ['0.5e^t', '.5e^t', '0.50e^{t}'],
++    ['e^(-t)', 'e^{-t}'],
++    ['3e^(-x)+1', '3e^{-x}+1', '1+3e^{-x}'],
++    ['2^{-n}', '2^(-n)', '2^\\left(-n\\right)'],
++  ]);
++});
++
++test('another number, letter, sign or form is still refused', async () => {
++  await all(false, [
++    ['(0.5)^t', '(.05)^t', '(5)^t', '(2/1)^t', '(0.5)^x', '(5/10)t', '(1/5)^t', '-(.5)^t', '(-.5)^t', '(.5)^{-t}', '(.5)^{2t}'],
++    ['(1/3)^t', '(0.33)^t', '(0.333333)^t'],
++    ['(-0.5)^n', '-.5^n', '-(1/2)^n', '(0.5)^n'],
++    ['(-4/2)^n', '-2^n', '2^n'],
++    ['80(0.5)^t', '40^t', '80^t(.5)', '(80/2)^t'],
++    ['(1.05)^t', '(1+.05)^t'],
++    ['e^(-t)', 'e^t', 'e^{-x}', '-e^t'],
++    ['x^0.5', 'x^5', 'x^.05'],
++  ]);
++});
++
++test('what is rewritten, and what is left as it came', () => {
++  for (const text of ['Lesson 1.10', '.5x+2', '(1/2)', '3.0', '', '1.10']) assert.equal(numbersOfPowers(text), text);
++  assert.equal(numbersOfPowers('x^.50+2.0'), 'x^0.5+2');
++  assert.equal(numbersOfPowers('100^t+10.05'), '100^t+10.05');
++  assert.equal(numbersOfPowers('(-2/4)^n'), '(-\\frac{1}{2})^n');
++  assert.equal(numbersOfPowers('(0.5)^2x'), '(0.5)^2x', 'a number power is worked out by the readers');
++  assert.equal(numbersOfPowers('(0.5)^{\\frac{1}{2}}'), '(0.5)^{\\frac{1}{2}}', 'a command is no letter');
++  assert.equal(numbersOfPowers('0.5^t'), '(\\frac{1}{2})^t');
++  assert.equal(numbersOfPowers(numbersOfPowers('(50/100)^t')), numbersOfPowers('(1/2)^t'));
++  assert.equal(numbersOfPowers('(1/0)^t'), '(1/0)^t');
++  assert.equal(numbersOfPowers('(0.1234567891)^t'), '(0.1234567891)^t', 'too long to trust');
++  assert.equal(numbersOfPowers(undefined), '');
++});
+
+base-commit: 7c08ce51979555bdb67ce28b2f0ef18a24ca99da
+-- 
+2.43.0
+
+
+From 8c8ce155fec27bb56ca6eb4f9ce46e2a45a921d7 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 03:17:24 +0000
+Subject: [PATCH 2/4] Switch ledger: one number in an answer with a power
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ .../switch-ledger/functions/shared/answerEquivalence.mjs.json | 4 +++-
+ .../switch-ledger/functions/shared/powerNumbers.mjs.json      | 3 +++
+ .../switch-ledger/notes/grader-power-base-is-one-number.md    | 3 +++
+ 3 files changed, 9 insertions(+), 1 deletion(-)
+ create mode 100644 docs/plans/switch-ledger/functions/shared/powerNumbers.mjs.json
+ create mode 100644 docs/plans/switch-ledger/notes/grader-power-base-is-one-number.md
+
+diff --git a/docs/plans/switch-ledger/functions/shared/answerEquivalence.mjs.json b/docs/plans/switch-ledger/functions/shared/answerEquivalence.mjs.json
+index 1ba753c32..0bb6b8015 100644
+--- a/docs/plans/switch-ledger/functions/shared/answerEquivalence.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/answerEquivalence.mjs.json
+@@ -6,6 +6,7 @@
+ {"key":"2c423cf526f8330c","at":"+569,2","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"},
+ {"key":"43a722ee7ef41937","at":"+25","box":"d","what":"an equal inverse function is right however it is written"},
+ {"key":"4b12e64c8de11f7a","at":"+1639","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"},
++{"key":"4b52a31e6ce12556","at":"+2455,5","box":"d","what":"a number in an answer with a power is the same number however it is written, so (.5)^t, (50/100)^t and (1/2)^t are right for the key (0.5)^t (GRADER-POWER-BASE-IS-ONE-NUMBER): a right answer the grader marked wrong"},
+ {"key":"917dcae65b0ff22a","at":"+19","box":"d","what":"the import for the call: a typed answer (never an option) refused by every comparison above is read once more with its functions' names as one spelling: a right answer the grader marked wrong (GRADER-FUNCTION-NAME-FORMS); it can only turn a refusal into a right; functionNameForms.test.mjs"},
+ {"key":"a086881266fd07a6","at":"+2354,16","box":"d","what":"the call: a typed answer (never an option) refused by every comparison above is read once more with its functions' names as one spelling: a right answer the grader marked wrong (GRADER-FUNCTION-NAME-FORMS); it can only turn a refusal into a right; functionNameForms.test.mjs"},
+ {"key":"a08e34a12bf19d66","at":"+1514,6","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"},
+@@ -14,5 +15,6 @@
+ {"key":"c7f1328e5d2bccb6","at":"+1470","box":"d","what":"a function's value is not the letter times the bracket"},
+ {"key":"cff95ebb86afc91e","at":"+19","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"},
+ {"key":"d865f7b631f232a6","at":"+927,5","box":"d","what":"an equal inverse function is right however it is written"},
+-{"key":"e6036330dfda608f","at":"+2475,7","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"}
++{"key":"e6036330dfda608f","at":"+2475,7","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"},
++{"key":"e8b186a4ac1dcdc4","at":"+9","box":"d","what":"a number in an answer with a power is the same number however it is written, so (.5)^t, (50/100)^t and (1/2)^t are right for the key (0.5)^t (GRADER-POWER-BASE-IS-ONE-NUMBER): a right answer the grader marked wrong"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/powerNumbers.mjs.json b/docs/plans/switch-ledger/functions/shared/powerNumbers.mjs.json
+new file mode 100644
+index 000000000..54608565c
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/powerNumbers.mjs.json
+@@ -0,0 +1,3 @@
++[
++{"key":"b3e7fcffb285a9f7","at":"+1,72 (added)","box":"d","what":"a number in an answer with a power is the same number however it is written, so (.5)^t, (50/100)^t and (1/2)^t are right for the key (0.5)^t (GRADER-POWER-BASE-IS-ONE-NUMBER): a right answer the grader marked wrong"}
++]
+diff --git a/docs/plans/switch-ledger/notes/grader-power-base-is-one-number.md b/docs/plans/switch-ledger/notes/grader-power-base-is-one-number.md
+new file mode 100644
+index 000000000..2ad6d932f
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/grader-power-base-is-one-number.md
+@@ -0,0 +1,3 @@
++# One number in an answer with a power (polish row 573)
++
++No switch: a right answer the grader marked wrong. `(.5)^t`, `(50/100)^t` and `(1/2)^t` are right for the key `(0.5)^t`, and `e^{-t}` for the key `e^(-t)`. `functions/shared/powerNumbers.mjs` says what is rewritten; the comparison is read once more with it only after every other comparison has refused the answer, so no right answer can turn wrong.
+-- 
+2.43.0
+
+
+From dff12c9b5b7090186eb1772feb772825a59a309e Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 05:20:24 +0000
+Subject: [PATCH 3/4] Grader: e^(-t)/2 keeps the reading it is drawn with
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ functions/shared/powerNumbers.mjs    | 5 +++--
+ tests/platform/powerNumbers.test.mjs | 2 ++
+ 2 files changed, 5 insertions(+), 2 deletions(-)
+
+diff --git a/functions/shared/powerNumbers.mjs b/functions/shared/powerNumbers.mjs
+index fcc3fc89f..35c56cc2e 100644
+--- a/functions/shared/powerNumbers.mjs
++++ b/functions/shared/powerNumbers.mjs
+@@ -6,7 +6,8 @@
+  * as text. Three rewrites, each naming the same number, made on both sides:
+  *
+  *   - a decimal without its spare zeros and with its leading one: `.50` is 0.5;
+- *   - the opposite of one letter as a power, `e^(-t)`, as the editor's `e^{-t}`;
++ *   - the opposite of one letter as a power, `e^(-t)`, as the editor's `e^{-t}`,
++ *     unless a `/` follows: `e^(-t)/2` keeps the reading it is drawn with (GR04);
+  *   - a base that is one number, raised to a power with a letter in it, as a
+  *     fraction in lowest terms: (0.5)^t, 0.5^t and (2/4)^t are (1/2)^t.
+  *
+@@ -61,7 +62,7 @@ const decimalsOfPowers = (value) => {
+       const kept = places.replace(/0+$/, '');
+       return kept ? `${whole}.${kept}` : whole;
+     })
+-    .replace(/\^\s*(?:\\left)?\(\s*-\s*([A-Za-z])\s*(?:\\right)?\)/g, '^{-$1}');
++    .replace(/\^\s*(?:\\left)?\(\s*-\s*([A-Za-z])\s*(?:\\right)?\)(?!\s*\/)/g, '^{-$1}');
+ };
+ 
+ /** The same, and each number raised to a power with a letter in it as a fraction in lowest terms. */
+diff --git a/tests/platform/powerNumbers.test.mjs b/tests/platform/powerNumbers.test.mjs
+index 3925548f2..4cebaed1b 100644
+--- a/tests/platform/powerNumbers.test.mjs
++++ b/tests/platform/powerNumbers.test.mjs
+@@ -58,6 +58,8 @@ test('another number, letter, sign or form is still refused', async () => {
+     ['80(0.5)^t', '40^t', '80^t(.5)', '(80/2)^t'],
+     ['(1.05)^t', '(1+.05)^t'],
+     ['e^(-t)', 'e^t', 'e^{-x}', '-e^t'],
++    // The owner kept the drawn reading, e to the -t/2 (GR04).
++    ['e^(-t)/2', 'e^{-t}/2'], ['e^{-t}/2', 'e^(-t)/2', 'e^\\left(-t\\right) /2'],
+     ['x^0.5', 'x^5', 'x^.05'],
+   ]);
+ });
+-- 
+2.43.0
+
+
+From a6e9835859adf743ba193fff4eb65d7b556d29a9 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 05:22:44 +0000
+Subject: [PATCH 4/4] Switch ledger: e^(-t)/2 keeps its reading
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ docs/plans/switch-ledger/functions/shared/powerNumbers.mjs.json | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/docs/plans/switch-ledger/functions/shared/powerNumbers.mjs.json b/docs/plans/switch-ledger/functions/shared/powerNumbers.mjs.json
+index 54608565c..8808057d2 100644
+--- a/docs/plans/switch-ledger/functions/shared/powerNumbers.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/powerNumbers.mjs.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"b3e7fcffb285a9f7","at":"+1,72 (added)","box":"d","what":"a number in an answer with a power is the same number however it is written, so (.5)^t, (50/100)^t and (1/2)^t are right for the key (0.5)^t (GRADER-POWER-BASE-IS-ONE-NUMBER): a right answer the grader marked wrong"}
++{"key":"dc7e79d1d31a3c88","at":"+1,73 (added)","box":"d","what":"a number in an answer with a power is the same number however it is written, so (.5)^t, (50/100)^t and (1/2)^t are right for the key (0.5)^t (GRADER-POWER-BASE-IS-ONE-NUMBER): a right answer the grader marked wrong"}
+ ]
+-- 
+2.43.0
+
