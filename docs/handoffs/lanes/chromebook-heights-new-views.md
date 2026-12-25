@@ -2,6 +2,19 @@
 
 Lane `chromebook-heights-new-views`, branch `claude/lane-chromebook-heights-new-views`. Newest entry on top.
 
+## 25 December 2026, 21:11 UTC: everything is in but the owner's answers
+
+The three files and their sha256 are those of the entry below. They apply unchanged on the second set's newer head `28507a81623173748716a248d06902c7a150eeb3`, in the same order: trees `8d6a78f8e679`, `6c43be53a014`, `d6dc3208d876`.
+
+| | NEW-VIEWS-SCHOOL-HEIGHTS and its CI step | LIVE-CHALLENGE-LOCK-IN-SIGHT |
+| --- | --- | --- |
+| Audit two | TAKE, both (on `8007ad2559e0` and `e6f8ed5dc936`, the same code lines) | TAKE on `c18df4f7d70e` |
+| CI's browser jobs | 4 of 4 on its #1013 cut | 4 of 4 on `6a770f227557` |
+| All three together on `92c7fee40ce2`, tree `b21533792a38` | `polish-screens`, `pass3-student-screens-2` with the new check in it, `teacher-new-view`, `live-challenge-option-b/browser`: 4 of 4, 0 failed | the same run |
+| Owner | N20, not answered | question 2, not answered |
+
+Not run on `28507a816231`: the browser jobs (it differs from `92c7fee40ce2` in two source files of the math tools, neither one these patches change). There the ledger is 0 and 101 near platform tests pass.
+
 ## 25 December 2026, 20:04 UTC: all three patches on the second joined set
 
 Base: `claude/pr-second-set-25-december`, `92c7fee40ce24baabbc5dcf44386c213a37c425c`, tree `4332f4695177`, as the lanes lead asked at 20:00. In this order:
