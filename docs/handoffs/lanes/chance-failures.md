@@ -14,10 +14,20 @@ Lane of the lanes lead. Branch `claude/lane-chance-failures`. Audit: audit two. 
 | D4 `practice-check-press-that-missed-is-made-again-2.patch` | `bc55ca198373…` | Applies unchanged, tree `a839935f57ce` | TAKE |
 | D5 `secure-test-views-read-after-the-notice-has-gone.patch` | `093d2450c456…` | Cut on it, tree `cee8aa85559b` | Not read yet |
 | D6 `work-view-turn-finding-names-what-changed.patch` | `d20ac2f2205d…` | Applies unchanged, tree `b81b5a247d99` | Not read yet |
+| D7 `rush-finish-that-ended-no-game-says-what-was-heard.patch` | `58072d77b664…` | Cut on the set's later tip `692792e8d1e6`, tree `020b554c0766` | Not read yet |
 
-D3, D4 and D6 together: tree `cb9a0891d1aed8b7ac32c6f20fe3a116deb162b4`; lint and ledger 0. **CI's jobs on that tree, 20:29 to 21:00, all green:** `pass3-student-screens-2`, `district-id`, `polish-screens`, `certify/android-landscape`. **D3 and D4 are READY.** D5 and D6 wait for audit two; D5 also for its own whole job, which is running. The near tests are in: 3,637 pass, 0 fail.
+D3, D4 and D6 together: tree `cb9a0891d1aed8b7ac32c6f20fe3a116deb162b4`; lint and ledger 0. **CI's jobs on that tree, 20:29 to 21:00, all green:** `pass3-student-screens-2`, `district-id`, `polish-screens`, `certify/android-landscape`. **D3 and D4 are READY.** D5's whole job, `pass3-student-screens-2`, is green too (tree `951466137431`, D3 to D6 together, 192 of 192 checks in its own step). D5, D6 and D7 wait for audit two. The near tests are in: 3,637 pass, 0 fail.
 
 On the base before (`3ddc815015ae`) with D1 to D4: 3,591 near tests pass, 0 fail (D4's first cut); `district-id`, `private-controls` and `polish-screens` green (D4's first cut); `pass3-student-screens-2` green with the first cut and with the second.
+
+### D7, 25 December 2026, 21:35: a rush "Finish" press that ended no game says what the page heard (tests only)
+
+- **Patch:** `slice-patches/rush-finish-that-ended-no-game-says-what-was-heard.patch`, sha256 `58072d77b6649e1a3b822a4843399d13194649895a1c0295b8e9a2980a2affa3`. Base: `692792e8d1e6` (the second set's tip at 21:27). Tree after: `020b554c076605299d563be63d0d924dceaf5e9a`.
+- **Files:** `tests/browser/support/pressStory.mjs` (new), `tests/browser/graphFeatureRushGame.mjs`, `tests/platform/pressStory.test.mjs` (new).
+- **THIS DOES NOT FIND THE CAUSE** of the red on main on 18 December (`pass3-graph-feature-rush`, "Finish & Show Final Standings did not finish the game"; 1 of 115 runs). Its report shows one "advance" call fewer than a passing run and no refused call, so the press sent nothing. Not reproduced: 0 of 20 presses, the CPU slowed up to 20 times.
+- **What it does:** that finding also says what the last press landed on, whether the button was disabled then and is now, any alert on the screen, and the server's last calls. It only listens. Presses, waits and checks are unchanged.
+- **Proof in a real browser** (one scenario, `kinds-on-phones`): as it is, exit 0; the button made to do nothing, exit 1, saying the button heard the press. After that run the pages' routine clock checks were taken out of the list of calls; that change has a unit test, not a browser run.
+- **What ran:** five unit tests, five planted breaks each red; the platform tests that name the driver; lint and ledger 0. **Not run:** the whole rush job with the patch. **Owner:** Q288.
 
 ### D5, 25 December 2026, 20:30: both student views of a secure Test are read once the passing notice has gone (tests only)
 
@@ -34,7 +44,7 @@ On the base before (`3ddc815015ae`) with D1 to D4: 3,591 near tests pass, 0 fail
 | With the patch, different saved words in one view (planted) | 1 | 4 |
 | With the patch, a notice that never goes (planted) | 1 | 4 |
 
-- **What ran:** with the patch and nothing forced, 6 of 6 runs green; three unit tests, four planted breaks each red; lint and ledger 0. **Not run yet:** its whole CI job, `pass3-student-screens-2`. **Owner:** Q288.
+- **What ran:** with the patch and nothing forced, 6 of 6 runs green; three unit tests, four planted breaks each red; lint and ledger 0. Its whole CI job, `pass3-student-screens-2`, is green. **Owner:** Q288.
 
 ### D6, 25 December 2026, 20:05: a Work View whose work changed when the screen turned says what changed (tests only)
 
@@ -114,7 +124,7 @@ On the base before (`3ddc815015ae`) with D1 to D4: 3,591 near tests pass, 0 fail
 | The same, "as many integrity events as today" | 0 of 115 | 0 of 18 whole runs, 6 of them with nothing beside them. The question screen lane: about half its runs | Not known which event is extra: the check kept only a number | D5 names it; the cause stays open |
 | `workViewCertification.mjs`, android-landscape, `dataModelingLab` | 1 of 115 (23 December) | 0 of 64, in three kinds of trial | Not found | D6 names what changed next time; the cause stays open |
 | `afterLastMiss.mjs`, `phone factorings: wrong answers are marked ✗` | 0 of 115 (seen once by the rig's lane) | 1 of 100 presses with the CPU slowed | The page moved during the press, so the button never heard it | D4 |
-| `graphFeatureRushGame.mjs`, "Finish & Show Final Standings did not finish the game" | 1 of 115 (18 December) | 0 of 20 presses, the CPU slowed up to 20 times | Not found. That run's report shows the server never got the command, so the press did nothing. It may be a missed press, as in D4: not shown | Open |
+| `graphFeatureRushGame.mjs`, "Finish & Show Final Standings did not finish the game" | 1 of 115 (18 December) | 0 of 20 presses, the CPU slowed up to 20 times | Not found. That run's report shows the server never got the command, so the press did nothing. It may be a missed press, as in D4: not shown | D7 makes the next one readable; the cause stays open |
 | `secureExamNavigation.mjs`, "the record keeps the points beside the answers" | 0 of 115 | | The answer box took the cursor while the test typed | Mended on main by #961 |
 | `testCycleLifecycleQa.mjs`, "Try a fresh question" | 1 of 115 (24 December) | green 2 of 2 | The page takes the button away by itself | Mended on main by #1000 |
 | "Graph the Line at class scale" | 1 of 115, and 6 pull request runs | | | Held by #953, open |

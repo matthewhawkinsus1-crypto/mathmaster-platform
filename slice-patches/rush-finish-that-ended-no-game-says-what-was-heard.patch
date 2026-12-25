@@ -1,0 +1,179 @@
+diff --git a/tests/browser/graphFeatureRushGame.mjs b/tests/browser/graphFeatureRushGame.mjs
+index 465bc39af..44a5d52e6 100644
+--- a/tests/browser/graphFeatureRushGame.mjs
++++ b/tests/browser/graphFeatureRushGame.mjs
+@@ -45,6 +45,7 @@ import { fileURLToPath } from 'node:url';
+ import { roundBarAtNarrowWidths, roundBarProblems } from './support/roundBarFit.mjs';
+ import { explainLateBatches } from './support/lateRushBatches.mjs';
+ import { createRefusalLog } from './support/refusalLog.mjs';
++import { notePresses, pressStory } from './support/pressStory.mjs';
+ 
+ const require = createRequire(import.meta.url);
+ const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
+@@ -267,6 +268,7 @@ const openPage = async ({ device = 'chromebook', url, init = null, colorScheme =
+   });
+   if (init) await context.addInitScript(init.fn, init.arg);
+   const page = await context.newPage();
++  await notePresses(page);
+   const errors = [];
+   // What the page logged that is not counted as an error (a warning, or a known
+   // transport message), kept so a stuck screen's report can show it.
+@@ -821,7 +823,7 @@ await run('two-player-grand-prix', async () => {
+   await teacher.page.getByRole('button', { name: 'Finish & Show Final Standings' }).click();
+   const until = Date.now() + 20_000;
+   while (Date.now() < until && (await roomOf(roomId)).status !== 'finished') await wait(400);
+-  check(S, (await roomOf(roomId)).status === 'finished', 'the game did not finish');
++  check(S, (await roomOf(roomId)).status === 'finished', `the game did not finish: ${await pressStory(teacher.page, bridgeCalls)}`);
+   for (const student of [a, b]) check(S, await waitForText(student, 'Challenge complete', 15_000), `${student.studentId}: no final standings`);
+   check(S, /championship points · \d+ graphs/.test(await textOf(a)), 'A: the final summary does not read in championship points and graphs');
+   // Rewards through the shared Rewards choice: 1st place holds a Practice Pass.
+@@ -986,7 +988,7 @@ await run('class-of-twelve', async () => {
+   // in correct-count-devices): a game left open stays the teacher's active
+   // room, and the next scenario's teacher page reopened it instead of "Create
+   // a challenge" (once in 2 runs on a loaded machine).
+-  check(S, await finishedBy(roomId), 'Finish & Show Final Standings did not finish the game');
++  check(S, await finishedBy(roomId), `Finish & Show Final Standings did not finish the game: ${await pressStory(teacher.page, bridgeCalls)}`);
+   for (const handle of [teacher, ...students]) checkConsole(S, handle);
+   await Promise.all([teacher, ...students].map((handle) => handle.context.close()));
+ });
+@@ -1053,7 +1055,7 @@ await run('tap-latency', async () => {
+   check(S, at(0.95) < 150, `tap feedback p95 ${at(0.95)}ms on a 4× slower CPU`);
+   await waitForRoundClosed(roomId, 0, 15_000);
+   await teacher.page.getByRole('button', { name: 'Finish & Show Final Standings' }).click();
+-  check(S, await finishedBy(roomId), 'Finish & Show Final Standings did not finish the game');
++  check(S, await finishedBy(roomId), `Finish & Show Final Standings did not finish the game: ${await pressStory(teacher.page, bridgeCalls)}`);
+   await Promise.all([teacher, student].map((handle) => handle.context.close()));
+ });
+ 
+@@ -1196,7 +1198,7 @@ await run('inequality-phones', async () => {
+   }));
+   await waitForRoundClosed(roomId, 0, 60_000);
+   await teacher.page.getByRole('button', { name: 'Finish & Show Final Standings' }).click();
+-  check(S, await finishedBy(roomId), 'Finish & Show Final Standings did not finish the game');
++  check(S, await finishedBy(roomId), `Finish & Show Final Standings did not finish the game: ${await pressStory(teacher.page, bridgeCalls)}`);
+   for (const handle of [teacher, ...phones]) checkConsole(S, handle);
+   await Promise.all([teacher, ...phones].map((handle) => handle.context.close()));
+ });
+@@ -1233,7 +1235,7 @@ await run('kinds-on-phones', async () => {
+   }));
+   await waitForRoundClosed(roomId, 0, 60_000);
+   await teacher.page.getByRole('button', { name: 'Finish & Show Final Standings' }).click();
+-  check(S, await finishedBy(roomId), 'Finish & Show Final Standings did not finish the game');
++  check(S, await finishedBy(roomId), `Finish & Show Final Standings did not finish the game: ${await pressStory(teacher.page, bridgeCalls)}`);
+   for (const handle of [teacher, ...phones]) checkConsole(S, handle);
+   await Promise.all([teacher, ...phones].map((handle) => handle.context.close()));
+ });
+diff --git a/tests/browser/support/pressStory.mjs b/tests/browser/support/pressStory.mjs
+new file mode 100644
+index 000000000..3a528cf75
+--- /dev/null
++++ b/tests/browser/support/pressStory.mjs
+@@ -0,0 +1,42 @@
++/**
++ * What a page heard of the last presses made on it, for a press that did
++ * nothing (graphFeatureRushGame.mjs, "Finish & Show Final Standings").
++ *
++ * On 18 December 2026 a press of Finish on main ended no game: the server had
++ * no call for it, and the run kept neither what the pointer came down on, nor
++ * whether the button was enabled, nor what the teacher's screen said. So it
++ * cannot be told whether the press missed the button, the button ignored it, or
++ * the call failed in the page. This keeps those. It only listens: it changes no
++ * press, no wait and no check.
++ */
++const KEPT = 12;
++// Every page asks this every few seconds: it would fill the list and say nothing.
++const ROUTINE_CALL = 'calibrateLiveChallengeClock';
++
++/** Before the page is opened: note each part of a press, on what, and when. */
++export const notePresses = (page) => page.addInitScript((kept) => {
++  window.__presses = [];
++  const nameOf = (target) => {
++    const button = target?.closest?.('button');
++    if (!button) return target?.localName || 'nothing';
++    return `"${(button.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 40)}"${button.disabled ? ' (disabled)' : ''}`;
++  };
++  for (const type of ['pointerdown', 'pointerup', 'click']) {
++    document.addEventListener(type, (event) => {
++      window.__presses.push({ type, on: nameOf(event.target), at: performance.now() });
++      if (window.__presses.length > kept) window.__presses.shift();
++    }, true);
++  }
++}, KEPT);
++
++/** After a press did nothing: the last presses, the buttons now, any alert, and the calls the server had last (the pages' clock checks left out). */
++export const pressStory = async (page, calls = []) => {
++  const seen = await page.evaluate(() => ({
++    presses: (window.__presses || []).map((entry) => `${entry.type} on ${entry.on}, ${Math.round(performance.now() - entry.at)} ms ago`),
++    buttons: [...document.querySelectorAll('[data-mm-primary-action]')].map((node) => `"${node.textContent.trim()}"${node.disabled ? ' (disabled)' : ''}`),
++    alerts: [...document.querySelectorAll('[role="alert"]')].map((node) => node.innerText.trim()).filter(Boolean),
++  })).catch((error) => ({ unreadable: String(error?.message || error).split('\n')[0] }));
++  if (seen.unreadable) return `the page could not be read (${seen.unreadable})`;
++  const list = (items) => items.join('; ') || 'none';
++  return `the last of the page's presses: ${list(seen.presses.slice(-3))} | its main button now: ${list(seen.buttons)} | alerts: ${list(seen.alerts)} | the server's last calls: ${list(calls.filter((call) => call.name !== ROUTINE_CALL).slice(-4).map((call) => `${call.name} ${call.ok ? 'ok' : `refused (${call.code || 'no code'})`}`))}`;
++};
+diff --git a/tests/platform/pressStory.test.mjs b/tests/platform/pressStory.test.mjs
+new file mode 100644
+index 000000000..f576f45c7
+--- /dev/null
++++ b/tests/platform/pressStory.test.mjs
+@@ -0,0 +1,60 @@
++// A press of Finish in the rush driver that ends no game says what the page
++// heard of it (tests/browser/support/pressStory.mjs). The checks are unchanged.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { notePresses, pressStory } from '../browser/support/pressStory.mjs';
++
++const inPage = async (run) => {
++  const kept = { window: globalThis.window, document: globalThis.document };
++  globalThis.window = {};
++  globalThis.document = Object.assign(new EventTarget(), { querySelectorAll: (selector) => (selector === '[role="alert"]' ? document.alerts : document.main), alerts: [], main: [] });
++  try { return await run({ addInitScript: async (fn, arg) => fn(arg), evaluate: async (fn) => fn() }); } finally { Object.assign(globalThis, kept); }
++};
++const press = (type, target) => { const event = new Event(type); Object.defineProperty(event, 'target', { value: target }); document.dispatchEvent(event); };
++const button = (textContent, disabled = false) => { const node = { localName: 'button', textContent, disabled }; node.closest = () => node; return node; };
++const div = { localName: 'div', closest: () => null };
++
++test('it tells a press the button heard from one that missed it, and a button that was disabled', async () => {
++  await inPage(async (page) => {
++    await notePresses(page);
++    const finish = button(' Finish & Show  Final Standings ');
++    press('pointerdown', finish); press('pointerup', div); press('click', div);
++    document.main = [button('Finish & Show Final Standings', true)];
++    document.alerts = [{ innerText: 'Live Challenge action failed.' }, { innerText: ' ' }];
++    const told = await pressStory(page, [{ name: 'joinLiveChallenge', ok: true }, { name: 'closeLiveChallengeRound', ok: true }, { name: 'publishLiveChallengeStandings', ok: false, code: 'aborted' }, ...Array.from({ length: 6 }, () => ({ name: 'calibrateLiveChallengeClock', ok: true }))]);
++    assert.match(told, /^the last of the page's presses: pointerdown on "Finish & Show Final Standings", \d+ ms ago; pointerup on div, \d+ ms ago; click on div, \d+ ms ago \| /);
++    assert.match(told, /its main button now: "Finish & Show Final Standings" \(disabled\) \| alerts: Live Challenge action failed\. \| /);
++    assert.match(told, /the server's last calls: joinLiveChallenge ok; closeLiveChallengeRound ok; publishLiveChallengeStandings refused \(aborted\)$/);
++  });
++});
++
++test('a press made on a button that was disabled then is told so, whatever the button is now', async () => {
++  await inPage(async (page) => {
++    await notePresses(page);
++    press('pointerdown', button('Finish & Show Final Standings', true));
++    document.main = [button('Finish & Show Final Standings')];
++    assert.match(await pressStory(page), /presses: pointerdown on "Finish & Show Final Standings" \(disabled\), \d+ ms ago \| its main button now: "Finish & Show Final Standings" \|/);
++  });
++});
++
++test('nothing heard is said, and only the last presses are kept', async () => {
++  await inPage(async (page) => {
++    await notePresses(page);
++    assert.match(await pressStory(page), /presses: none \| its main button now: none \| alerts: none \| the server's last calls: none$/);
++    for (let n = 0; n < 40; n += 1) press('click', button(`B${n}`));
++    assert.equal(window.__presses.length, 12);
++    assert.match(await pressStory(page), /click on "B39", \d+ ms ago \|/);
++  });
++});
++
++test('a page that cannot be read says so', async () => {
++  assert.equal(await pressStory({ evaluate: async () => { throw new Error('Target closed\nmore'); } }), 'the page could not be read (Target closed)');
++});
++
++test('the rush driver listens from the opening of every page, and tells it at each Finish that ended no game', () => {
++  const driver = readFileSync(new URL('../browser/graphFeatureRushGame.mjs', import.meta.url), 'utf8');
++  assert.match(driver, /const page = await context\.newPage\(\);\n {2}await notePresses\(page\);/);
++  assert.equal(driver.match(/check\(S, await finishedBy\(roomId\), `Finish & Show Final Standings did not finish the game: \$\{await pressStory\(teacher\.page, bridgeCalls\)\}`\);/g)?.length, 4);
++  assert.doesNotMatch(driver, /did not finish the game'\)/);
++});
