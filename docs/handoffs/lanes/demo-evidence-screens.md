@@ -2,6 +2,17 @@
 
 Branch `claude/lane-demo-evidence-screens`, from `main` `5f52032a5c5c`. Newest first.
 
+## NEW BASE (25 December 2026, 20:01 UTC): the second joined set, `92c7fee40ce2`; every file applies unchanged
+
+Pull request 1013 merged; `main` is `c87620a6588f`. The base for what is not delivered is `claude/pr-second-set-25-december`, `92c7fee40ce24baabbc5dcf44386c213a37c425c`, tree `4332f4695177`. It changes no file that mine change. Each file below has the same sha256 there, ledger exit 0, order test 14 of 14, own tests green. No browser job was run on it.
+
+| File | Tree there |
+| --- | --- |
+| Row 18: `ff2571ef8708`, `f72d06e5f022`, `1cc54879a805`, in order | `99cac050756b`, `6d83c74c226f`, `05fedc2c3031` |
+| `CASE-REVIEW-SUPPORT-LINE` `47bddc72e3cb`, on row 18 | `5535baad2306` |
+| `TEKS-FILES-TEXT-COLUMNS` `4c6ae39ee4dd`, alone | `3b23746b2c85` |
+| `SET-2-OWNER-GATED-AFTER-ROW-18` `ef332599a6cd`, on row 18 and the support line; not to land in this form | `a084f36d15f4` |
+
 ## READY, TO BE CUT AGAIN WHEN SET B LANDS: `TEKS-FILES-TEXT-COLUMNS` (25 December 2026, 19:50 UTC)
 
 `slice-patches/TEKS-FILES-TEXT-COLUMNS.patch`, sha256 `4c6ae39ee4dd7d36c89da5ec531274f314294262f2a0dcd1926e291865fec30f`, alone on pull request 1013: tree `14e435798384` on `3ddc815015ae`, `a46e779fb26c` on `6a770f227557`. The file's text columns are written safely. Audit three: **TAKE**. Browser jobs, on `3ddc815015ae`: 2 asked, 2 ran, 2 passed: `polish-screens` (58 commands) and `teacher-new-view` (3), no alarm. `teacher-new-view` presses Export Items in the real browser, saves the file and finds as many lines as the screen shows. The other two files are read by the platform test only. (The first form of this line said no browser check presses them; that was wrong.) Ledger exit 0; first load 0; no server function. It lands alone, after set B, and is cut again there for one ledger record.
