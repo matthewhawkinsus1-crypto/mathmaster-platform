@@ -1661,7 +1661,7 @@ export default function TeacherWorkspace({
               learningProfilesByStudentId={teacherLearningProfiles}
               courseLevelByStudentId={courseLevelByStudentId}
               onOpenStudent={setProfileDrawerStudentId}
-              className={classesById[activeClass.classId]?.name || 'this class'}
+              activeClassId={activeClass.classId}
             />
           )}
 

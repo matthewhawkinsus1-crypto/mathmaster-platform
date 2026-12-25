@@ -1714,6 +1714,11 @@ jobs:
         env:
           PLAYWRIGHT_MODULE: playwright
         run: node tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
+      - name: The standards page lists the chosen class's lessons, and shows its standards whole
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+        run: node tests/browser/teacherWorkflow/standardsPageJourneys.mjs
       - name: A district with every optional feature off, every tab
         if: ${{ !cancelled() }}
         env:
