@@ -2,6 +2,18 @@
 
 Branch `claude/lane-safari-firefox-new-views`. Made-up demo school only, sealed rig (`claude/lane-safari-firefox-walk` @ 308fa23a5), CI's fonts. Newest first.
 
+## 2026-12-25, 21:37 UTC: SECOND PASS, a student with supports turned on. Under way
+
+Base `28507a816231`, the second joined set. Rig `308fa23a5` with the audited cure, "proved". The new student view, made-up student Oakley Garza, 1366x768 and 390x844, CI's fonts. The student walk lane's Test and Live Challenge are not repeated.
+
+**BREAK-IT-DOWN-IN-SIGHT, OWNER-GATED (question 3), not audited, not ready.** `slice-patches/supports-walk/BREAK-IT-DOWN-IN-SIGHT.patch`, sha256 `71355b85b17a2ed1d10f3cc9e2999dc8cf21c826dd2bd44b547d37d643883d18`, tree `8443ac35b402`. One selector in `src/components/student/MathToolMobileLayout.css`, one test. Ledger 0; `switchLedger.test.mjs` 14 of 14; `taskCardRoom.test.mjs` 4 of 4, and red on the base without the change.
+
+- **The fault:** on a phone, "Break it down" draws its numbered steps open, at the end of the task card, and the card is a quarter of the screen. In sight at 390x844: 0 of 2 steps, and 0 of 3. With the patch: 2 of 2, and 3 of 3.
+- **What it costs:** that student's answer starts lower, by 62 pixels in the plain case and 278 in the worst seen (larger text, a question in stages). "Hide steps" gives the room back. No other student's screen changes.
+- Picture, before and after in pairs, then the plain case of the staged question: `safari-firefox-new-views/pictures/break-it-down-before-after.png`.
+
+**Looked at and sound so far, every support on at once and four mixes:** Home, Assignments, an assignment's page, eight questions, Vocabulary, Read a part, the hint card, the Scratchpad on graph paper, the calculator, a wrong answer, a similar problem worked out. No page error, nothing scrolls sideways.
+
 ## 2026-12-25, 21:29 UTC: THE LAST TWO ARE READY
 
 **READY on `claude/pr-second-set-25-december` at `28507a816231`** (it moved from `92c7fee40ce2`; both apply unchanged, same files in `slice-patches/on-second-set/`). Audit: TAKE. Nobody has seen either in a real Safari or Firefox.
@@ -156,6 +168,8 @@ Every place and tab: 32 teacher screens at each size; all 12 of the student's at
 1. **Answered: yes (O86, 25 December, 16:09 UTC, in the lanes lead's chat; recorded on its page).** On an iPhone, may the boxes and menus in the new teacher view have slightly larger text (16px instead of 13 or 14), so the page stops zooming in when one is tapped? No other device changes. My recommendation: yes.
 2. **Answered: yes (O87, 25 December, 16:12 UTC, in the lanes lead's chat; recorded on its page).** In Attendance, if a teacher picks a day after today, may the page show "This day has not come yet." and no students to mark? Today it saves the mark under that day. My recommendation: yes.
 
+3. **Open.** On a phone, a student whose plan has "Break it down" does not see the steps: they are under the edge of the task card. May the card grow to show them, until the student presses "Hide steps"? That student's answer then starts lower on the screen. My recommendation: yes.
+
 ## Polish notes
 
 | where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
@@ -166,3 +180,5 @@ Every place and tab: 32 teacher screens at each size; all 12 of the student's at
 | New teacher view, a phone held sideways (844x390), every browser | The side menu is cut off after Students. Plan and Setup cannot be reached, and nothing scrolls to them. `safari-firefox-new-views/pictures/phone-sideways-rail-cut-off.png` | yes | teacher, administrator, visitor | `teacherNext.css:45` to `:52`. Cured by TEACHER-RAIL-SCROLLS | main's made-up school |
 | New teacher view, Class, Attendance: type a later day in the day box, or pick one on an iPhone, whose picker is documented to allow it | The class is shown for that day and a mark is saved under it: here a student is Absent on Friday 18 December, on the 16th. Typed, it happens in every browser. `safari-firefox-new-views/pictures/attendance-marked-for-a-day-to-come.png` | no | teacher | `src/components/teacher/next/ClassAttendance.jsx:187`. Cured by ATTENDANCE-NO-DAY-TO-COME. Conduct also opens a later day, but records only for today | main's made-up school, Algebra II, Period 3 |
 | Dragging on a calculator, the readiness wheel or a graph outside a question, in Safari | The words around it may be selected in blue. Read in the code, not seen. Graphs inside a student's question are already guarded | no | student, teacher | `CoordinatePlane.jsx:1005`, `GraphingCalculatorPanel.jsx:1264`, `CalculatorPanel.jsx:605`, `ResponsiveMathCanvas.jsx:19`, `CCMRReadinessWheel.jsx:89`. Cured by SAFARI-DRAG-SELECTS-NO-WORDS | none needed |
+| Any question on a phone, a student with "Break it down" in the plan | The steps are not there to see: only "Hide steps", or nothing, shows at the edge of the task card. `safari-firefox-new-views/pictures/break-it-down-before-after.png` | yes | student | `MathToolMobileLayout.css:291`, `supportTools/SupportToolsTray.jsx:203`. Cured by BREAK-IT-DOWN-IN-SIGHT, on the owner's yes | Room for the work, Classwork 1 and 4 |
+| A question in stages on a laptop, a student with larger text | The last stage's name is cut at its end, "4. State the rang". The row scrolls; nothing says so | no | student | not looked up | same, Classwork 4 |
