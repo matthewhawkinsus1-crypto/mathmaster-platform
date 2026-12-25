@@ -295,6 +295,18 @@ From `claude/lane-student-view-question-frame` at `8adeb4599`, sha256 `c968b6b2d
 - **Built files that differ:** `checkpointShape`, `PathSessionPlayer`, the test cycles model, and the manifest. Nothing a student is graded on changes.
 - **Not covered, as the lane says:** a step finished in Step Algebra on those screens still moves the cursor to the box.
 
+### #1005's F3 again: the cure that holds on CI's own Chrome
+
+Bundle `00ce09d5d1b0`, commit `9021f5f255f5`, tree `873c357fd4b3`, on the join `e519719ca7ba`. **TAKE.**
+
+- **My TAKE on the first cure (`dd1330cc29cf`) was wrong.** I had only an imitation of CI's Chrome, and it was wrong about `scrollIntoView`. On the real one (Chrome for Testing 140.0.7339.16) that cure changes nothing: "Not yet. Try again." is still 78% hidden at 633 high.
+- **The new cure measures.** After the same focus, if the "Check my answer" button covers the result, the window scrolls by just that much. It never pushes the top of the result off the screen.
+- **On the real 140,** six window sizes with a short, a middling and a very long result, 18 places: only the two covered ones change, 22% and 89% seen to 100%. The four not wholly seen are results taller than the room there is, as before. The Chromium of this machine gives the same 18 lines.
+- **All 65 accessibility cases pass on the real 140.** F3 passes on both. With the first cure put back, F3 is red on both, so the new imitation in the test is right.
+- **Also run:** 1,063 related platform tests in 112 files, 0 fail; `showTheStep` on both; ledger from main `ec2d0ec5700a` in one step 0; lint 0.
+- **Not run:** `polish-screens`, the build, the full suite (the lane has them running).
+- **From now on** a check of where something lands on the screen is run on CI's Chrome too, not only on this machine's.
+
 ### `SECURE-ONE-SLIP-TEST`, for #978 (question frame lane)
 
 sha256 `f86399c50070`. #978 (`0bbef6a25`) merged with main `ec2d0ec5700a`: tree `1f8016102b5e`; with this, `802b647c421d`; with `SECURE-ONE-SLIP-2` (`0fedc7699972`), `e7bb9f158f44`. **TAKE.**
@@ -319,7 +331,7 @@ Bundle `99c7011f65a9`, commit `e519719ca7ba`, tree `78e30907634a`; it holds #100
 
 ### The CI fix for #1005 (`PLACE-6-CI-FIX`, accessibility lane)
 
-sha256 `dd1330cc29cf`, on #1005's head `99e1cc2f1e27`: tree `1e240998fee4`; merged with main `bbd2fce5a` (with #961): tree `82836429c21b`, no conflict. **TAKE.** The first cut, `deb80628f8d8`, is **not** to be taken: it turned `chromebookLayout.test.mjs` red here, as it did for the lane.
+sha256 `dd1330cc29cf`, on #1005's head `99e1cc2f1e27`: tree `1e240998fee4`; merged with main `bbd2fce5a` (with #961): tree `82836429c21b`, no conflict. **TAKE, withdrawn for F3 the same day:** this cure does nothing on CI's own Chrome; see "#1005's F3 again" above. The other two parts stand. The first cut, `deb80628f8d8`, is **not** to be taken: it turned `chromebookLayout.test.mjs` red here, as it did for the lane.
 
 - **I missed the first fault.** I had passed F3 on the Chromium of this machine, which is newer than CI's. In CI's, focus does not scroll to words that are already in the window, even with the button over them, so at 633 high 78% of "Not yet. Try again." stayed hidden. A browser check here is one browser version only.
 - **The cure:** after the same focus, `scrollIntoView` to the nearest edge. I measured where the result lands at six window sizes, with a short, a middling and a very long result, under both rules: 36 places. Only two change, and they are the two where the button lay over the words: 22% seen becomes 100%, and 89% becomes 100%.
