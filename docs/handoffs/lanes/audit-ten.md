@@ -90,6 +90,7 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | WRITE-IT-AS-A-ROOT `4417748bb759…`, on main `c9734b4b6bbe` | **TAKE**, the lane's full run on tree `ae21f48092f3`, which I built myself from the files I audited, is clean: 22,350 tests, 0 fail. Its emulator suites are clean too: **final**. A warning for teachers before publishing; no mark changes. The look of it is for the screen audit |
 | PR-1-FIX-RECORD `24b1162daedc…`, for pull request 941 (`4242f0328`) | **TAKE**. The test's new recording is right |
 | PR-4-TAGS `d2e6c769c2d0…`, PR-5-TEST-PREP `3b344eb0a0f7…`, PR-7-HINTS `63d197397cf1…`, cut again | **TAKE** for what is new in them, the recording, final: the lane's runs on tree `d319e6020` are clean, 22,622 tests, 0 fail, and 1,654 in its other suites, the emulator ones included. I built the same tree from the nine files |
+| EXACT-ENDS `9f9ef8081877…` (built-in AI lane), on #1013 `6a770f227557` | **TAKE**. Inside #1013 nothing is owed; as its own pull request after #1013, its ledger records are written again |
 | Grades 6 to 8 on the place 7 series (`grades-6-8-series/` at `dd6ef7524`), patches 2 to 8 | **TAKE**, joins right, end tree `b6e4326dda71`. As a pull request after the nine: ready on my side. In one pull request with the nine: one ledger record owed. Patch 1 (row 641) is not my reading |
 | Grades 6 to 8, recut on main `6542e0864`: GRADES-6-8-1, 2, 3, 5, 6, 7, 8 | **TAKE**, all seven (keys, bank and server). If it lands beside the place 7 series, the second to land owes the join below |
 | Place 7 as one series of nine, on `3ddc815015ae` (#1013): patches 1, 2, 7, 8, 9 | **TAKE**, all five. Patch 1 recut as `dc9577adc316…` with the two owed lines in; end tree `e4590f66af88` |
@@ -1309,6 +1310,19 @@ It mends the fault it is for: `-f(x)` is wrong for `f(-x)`, and `4f(x)` for `f(4
 - **4** is a new file. Apart from one ledger record, every line is the third cut's. Ledger 0 from main, lint 0, 1,201 of 1,201 grading tests pass.
 - **4 and 5 on one key:** 25,000 random keys with fractions, each letter in either case, seven answers each, checked by putting in numbers. No unequal answer became right. For `A/a+1`, `a/A+1` is wrong and `1+\frac{A}{a}` right, in lessons and in My Math Path. The few equal answers lost (229 of about 90,000) swap the case inside a fraction that cancels to 1. Not owed.
 - **Not run by me:** the full suite on either, the build, the emulator. My clean full run on 4 was on its third cut, without 5.
+
+## EXACT-ENDS (sha256 `9f9ef8081877…`, 25 December): TAKE
+
+Tree `50d2cb61c73f`, as stated. The answer check of an AI-written lesson wrote an end of 11/3 as 3.6667, and the marking rightly refused it. No page or function loads this file yet, no provider is called, and no grading for students changes.
+
+- **Good questions, old check against new, 16,503 random:** every one is now checked; 9,308 of them were refused before. For the 11,503 inequalities without an absolute value the answer is the one I worked out in whole-number fractions.
+- **Absolute values, 6,240 more** (=, <, ≥): every answer is mine, exactly.
+- **Can anything wrong now be checked? No case found.** 6,000 number-line questions, each with its right key and 11 others. Refused every time: rounded to 2, 4 or 6 places, one step off, wrong sign, upside down, nearly the fraction, wrong circle, wrong way. A key within about a billionth of the fraction is taken (12 places always, 8 places sometimes). That is the same number to the marking, and the old check took it too when only the graph was asked.
+- **The candidate:** the name `gradeRelationWorkspace` expects, in every absolute value equation I made.
+- **Faults:** 3 red (candidate as before, a single piece written as the empty set, loose fractions). As the lane says, the rounded inequality in words stays green, because the marking takes it.
+- **Ledger:** 0 from main. From #1013 it is 1, because there the file is new and has one record; a separate pull request after #1013 owes a record for each of 4 hunks.
+- **Ran:** 654 of 654 nearby tests, lint 0, no test name removed, 2 added. Goes on with the place 7 and grades 6 to 8 series without a clash. **Not run by me:** the full suite, `polish-screens`, the build.
+- **Not from this patch:** `|x - 2| <= 0` (one answer, x = 2) is called unusable, before and after. It errs on the safe side: a good question is set aside, no bad one gets through.
 
 ## Grades 6 to 8 on the place 7 series (25 December): TAKE for patches 2 to 8, joins only
 
