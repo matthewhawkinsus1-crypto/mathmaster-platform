@@ -345,9 +345,11 @@ const arithmetic = (words) => {
  * or "−1 < x < 5". Too much is better than too little here: a claim that is not the solution only means that a person reads it.
  */
 const claimsIn = (words, unknowns) => {
-  const line = plainRelation(words.replace(/\$/g, ' ')).replace(/[·×]|\\(?:cdot|times)(?![a-z])/g, '*').replace(/\\d?frac\s*\{([^{}]*)\}\s*\{([^{}]*)\}/g, '($1)/($2)').replace(/\b([a-z])\s+(?:is equal to|equals|is)\s+(?=[-(\d.])/gi, '$1 = ')
+  const line = plainRelation(words.replace(/\$/g, ' ')).replace(/[·×]|\\(?:cdot|times)(?![a-z])/g, '*').replace(/\\d?frac\s*\{([^{}]*)\}\s*\{([^{}]*)\}/g, '($1)/($2)').replace(/\b([a-z])\s+(?:is equal to|equals|is|(?:must|should|has to|will) (?:be|equal)|(?:comes|works) out (?:to|as)|turns out to be)\s+(?=[-(\d.])/gi, '$1 = ')
     .replace(/\b(?:answer|solution|value)(?:\s+(?:is|must be|should be|equals|comes to)|\s*[:=])\s*(?=[-(\d.])/gi, `; ${unknowns.length === 1 ? unknowns[0] : '?'} = `);
-  return [...line.matchAll(/(^|.)\s*(?<![\w)])([a-z])\s*(<=|>=|=|<|>)((?:\s*[-+*/^().\d=])+)(?![a-z])/gi)]
+  // "x = 2 or 5" says both.
+  const both = line.replace(/\b([a-z]) = (-?[\d./]+),? (or|and) (?=-?[\d./]+(?!\s*[-+*/^=(a-z\d]))/gi, '$1 = $2 $3 $1 = ');
+  return [...both.matchAll(/(^|.)\s*(?<![\w)])([a-z])\s*(<=|>=|=|<|>)((?:\s*[-+*/^().\d=])+)(?![a-z])/gi)]
     .filter(([, before, name]) => !/[-+*/^×÷·=<>]/.test(before) && unknowns.includes(name.toLowerCase()))
     .flatMap(([, , name, sign, rest]) => rest.replace(/[\s.(]+$/, '').split('=').map(arithmetic).filter((value) => value !== null).map((value) => ({ name: name.toLowerCase(), sign, value })));
 };
@@ -359,29 +361,45 @@ const saysHowMany = (words) => {
   return none === all ? null : none ? 'none' : 'infinite';
 };
 /**
- * A guided step called "Worked example" works a problem of its own, and its answer is that problem's. Its first equation says
- * which problem: one that the question's solution does not fit. Any other step is about this question, and is read.
+ * A guided step called "Worked example" may work a problem of its own. It counts as one only when it opens with the whole problem
+ * ("Solve 3x = 15. …", "Graph x < 3. …"), and then that problem is solved here and the step is held against it. Any other step
+ * is about this question: "Subtract 3: 2x = 10, so x = 5" is a wrong step, whatever it is called.
  */
-const isOwnExample = ({ title = '', instruction = '' }, unknowns, fitsTheQuestion, toGraph) => {
-  if (!/\bexample\b/i.test(title)) return false;
-  const { relations } = readWords(instruction, unknowns);
-  const claimed = (relation) => unknowns.some((unknown) => isClaim(relation, unknown) && arithmetic(relation.split(SIGN).find((side) => side.trim() !== unknown)) !== null);
-  // "Graph x < 3": the inequality to graph looks like an answer, and is the problem.
-  const problem = toGraph ? relations[0] : relations.find((relation) => !claimed(relation));
-  return problem !== undefined && fitsTheQuestion(problem) === false;
+const EXAMPLE_OPENS = /^\s*(?:solve|graph)\b(?: the (?:system|equation|inequality))?:?\s*(.*?)(?:[.:](?=\s|$)|$)/i;
+const factsOfExample = ({ instruction = '' }, unknowns) => {
+  const opening = EXAMPLE_OPENS.exec(instruction)?.[1];
+  if (!opening) return null;
+  const { relations } = readWords(opening, unknowns);
+  if (unknowns.length === 1) {
+    const { unknown, pieces } = relations.length === 1 ? solveRelation(relations[0]) : {};
+    return pieces ? { unknowns: [unknown], ...factsOfSet(unknown, pieces) } : null;
+  }
+  const solved = solveLinearSystem(relations);
+  return solved.kind ? { unknowns: solved.unknowns, ...factsOfSystem(solved) } : null;
 };
-const otherPartsProblem = (question, unknowns, { isRightValue, kind, fitsTheQuestion }, answer) => {
+/** What a line of work says that is not so, in words for the teacher; or null. */
+const wrongLine = (lines, unknowns, { isRightValue, kind }) => {
+  const claim = lines.flatMap((words) => claimsIn(words, unknowns)).find(({ name, sign, value }) => !isRightValue(name, value, sign));
+  if (claim) return `says ${claim.name} ${claim.sign} ${typedNumber(claim.value)}. That is not the solution, so please read it.`;
+  const count = lines.find((words) => ![null, kind].includes(saysHowMany(words)));
+  return count ? `says "${count}". Please read it.` : null;
+};
+const otherPartsProblem = (question, unknowns, facts, answer) => {
   const unread = Object.keys(question).filter((key) => !READ_OR_HARMLESS.has(key) && !isEmpty(question[key]));
   if (unread.length) return LOOK(`MathMaster solved this. The question also has "${unread[0]}", which MathMaster does not read here. Please read it.`, answer);
   if (OTHER_WORDS.some((key) => textsIn(question[key]).some((words) => { const read = readWords(words, unknowns); return !read.plainWords || read.relations.length; }))) return LOOK(READ_THE_WORDS, answer);
   const { commonError: _aWrongValueOnPurpose, answerSummary: _read, finalAnswer: _readToo, ...review } = question.solutionReview || {};
   const { steps, ...otherNotes } = question.guidedNotes || {};
-  const guided = [...list(steps), ...list(question.guidedSteps)].filter((step) => !isOwnExample(step || {}, unknowns, fitsTheQuestion, question.type === 'intervalNumberLine'));
-  const lines = textsIn([question.hints, question.attemptFeedback, otherNotes, guided, review]);
-  const claim = lines.flatMap((words) => claimsIn(words, unknowns)).find(({ name, sign, value }) => !isRightValue(name, value, sign));
-  if (claim) return LOOK(`A hint or a worked step says ${claim.name} ${claim.sign} ${typedNumber(claim.value)}. That is not the solution, so please read it.`, answer);
-  const count = lines.find((words) => ![null, kind].includes(saysHowMany(words)));
-  return count ? LOOK(`A hint or a worked step says "${count}". Please read it.`, answer) : null;
+  const guided = [...list(steps), ...list(question.guidedSteps)];
+  const examples = guided.filter((step) => /\bexample\b/i.test(step?.title || ''));
+  for (const step of examples) {
+    const example = factsOfExample(step, unknowns);
+    const wrong = wrongLine(textsIn(step), example?.unknowns || unknowns, example || facts);
+    if (wrong) return LOOK(example ? `A worked example ${wrong}` : `A worked example ${wrong.split('. ')[0]}. MathMaster could not tell which problem it solves, so please read it.`, answer);
+  }
+  const lines = textsIn([question.hints, question.attemptFeedback, otherNotes, guided.filter((step) => !examples.includes(step)), review]);
+  const wrong = wrongLine(lines, unknowns, facts);
+  return wrong ? LOOK(`A hint or a worked step ${wrong}`, answer) : null;
 };
 const near = (one, other) => Math.abs(one - other) <= 1e-9 * Math.max(1, Math.abs(one));
 /** Is what a hint says one of the solutions, or one side of the interval? For an interval, "x = 3" is a value to try, not an answer. */
@@ -390,19 +408,14 @@ const inSet = (pieces) => (_, value, sign) => {
   const [end, closed] = sign[0] === '<' ? ['max', 'maxClosed'] : ['min', 'minClosed'];
   return pieces.some((piece) => piece[end] !== null && near(piece[end], value) && piece[closed] === (sign.length === 2));
 };
-/** What the other parts are held against, for one unknown and for a system. fitsTheQuestion: true, false, or null for one it cannot read. */
+/** What the other parts are held against, for one unknown and for a system. */
 const factsOfSet = (unknown, pieces) => ({
   isRightValue: inSet(pieces),
   kind: !pieces.length ? 'none' : pieces[0].min === null && pieces[0].max === null ? 'infinite' : 'some',
-  fitsTheQuestion: (relation) => { const one = solveRelation(relation); return one.unknown === unknown ? sameSolutionSet(one.pieces, pieces) : null; },
 });
-const factsOfSystem = ({ unknowns, kind, solution = {} }, equations) => ({
+const factsOfSystem = ({ kind, solution = {} }) => ({
   isRightValue: (name, value, sign) => sign === '=' && name in solution && near(solution[name], value),
   kind,
-  fitsTheQuestion: (relation) => {
-    if (kind !== 'one') return equations.some((equation) => sameEquations([relation], [equation], unknowns));
-    try { const [left, right] = plain(relation).split('=').map((side) => evaluate(side, { ...solution })); return near(left, right); } catch { return null; }
-  },
 });
 const justTheValue = (value) => [{ min: value, max: value, minClosed: true, maxClosed: true }];
 
@@ -430,7 +443,7 @@ const solveAlgebraicSystem = (question) => {
   const { unknowns, solution, kind } = solved;
   const answer = kind === 'one' ? unknowns.map((name) => `${name} = ${typedNumber(solution[name])}`).join(', ') : { none: 'no solution', infinite: 'infinitely many solutions' }[kind];
   const problem = writtenAnswerProblem(question, compareSystem(solved), answer) || systemWordsProblem(question.prompt, equations, unknowns, answer)
-    || otherPartsProblem(question, unknowns, factsOfSystem(solved, equations), answer);
+    || otherPartsProblem(question, unknowns, factsOfSystem(solved), answer);
   if (problem) return problem;
   const mark = (right, wrong) => solveAndMark({ question, toolId: 'systemsWorkspace', answer, right, wrong });
   if (kind !== 'one') {
@@ -470,7 +483,7 @@ const solveGraphedSystem = (question) => {
   const problem = writtenAnswerProblem(question, compareSystem(solved), answer)
     || labelsProblem(question.equationLabels, lines, answer)
     || systemWordsProblem(question.prompt, lines, ['x', 'y'], answer, [...ASKS_TO_SOLVE, ...ASKS_TO_GRAPH])
-    || otherPartsProblem(question, ['x', 'y'], factsOfSystem(solved, lines), answer);
+    || otherPartsProblem(question, ['x', 'y'], factsOfSystem(solved), answer);
   if (problem) return problem;
   if (solved.kind !== 'one') {
     const classify = (classification) => ({ ...drawn, classification });

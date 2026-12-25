@@ -169,10 +169,10 @@ test('what else the question carries is read, or named', () => {
 
 test('a hint that names a wrong answer is found, in whatever words it says it', () => {
   const holds = (rest) => solve('2x + 3 = 7', 'Solve 2x + 3 = 7.', rest);
-  for (const hint of ['The answer is 5.', 'x is 5', 'x equals 5', 'x = 10/2 = 5', 'x = 5 (check it)', 'x = 5 because 10 ÷ 2 is 5', 'X = 5', 'The solution is x = 5.', 'x = 3 + 3', 'x = 2 · 3', '$x = \\frac{10}{2}$', 'Answer: 5']) {
+  for (const hint of ['The answer is 5.', 'x is 5', 'x equals 5', 'x = 10/2 = 5', 'x = 5 (check it)', 'x = 5 because 10 ÷ 2 is 5', 'X = 5', 'The solution is x = 5.', 'x = 3 + 3', 'x = 2 · 3', 'x must be 5', 'x has to be 5', 'x comes out to 5', 'x = 2 or 5', 'x = 2 and 5', '$x = \\frac{10}{2}$', 'Answer: 5']) {
     says(holds({ hints: [hint] }), 'needsYourLook', 'x = 2', /A hint or a worked step says x = (5|6)\. That is not the solution/);
   }
-  for (const hint of ['The answer is 2.', 'x is 2', 'x = 4/2 = 2', 'x = 2 (check it)', 'X = 2', 'x is multiplied by 2, so divide.', 'x is alone when you divide.', '$x = \\frac{4}{2}$', 'x = 2 · 1']) says(holds({ hints: [hint] }), 'checked', 'x = 2');
+  for (const hint of ['The answer is 2.', 'x is 2', 'x = 4/2 = 2', 'x = 2 (check it)', 'X = 2', 'x is multiplied by 2, so divide.', 'x is alone when you divide.', '$x = \\frac{4}{2}$', 'x = 2 · 1', 'x must be 2', 'x = 2 or 5 − 3']) says(holds({ hints: [hint] }), 'checked', 'x = 2');
   // How many solutions there are is an answer too. A line that teaches the cases is not.
   for (const hint of ['There is no solution.', 'So 3 = 5 is false, which means no solution.', 'It has infinitely many solutions.', 'Every value of x works.']) says(holds({ hints: [hint] }), 'needsYourLook', 'x = 2', /Please read it/);
   const cases = 'A false statement (like 3 = 8) means no solution; a true one (like 6 = 6) means infinitely many solutions.';
@@ -188,19 +188,30 @@ test('guided steps are read like hints; a worked example with a problem of its o
   says(holds(step('Divide', 'So x = 5.')), 'needsYourLook', 'x = 2', /says x = 5/);
   says(holds(step('Divide', '2x = 4, so x = 2.')), 'checked');
   says(solve('2x + 3 = 7', 'Solve 2x + 3 = 7.', { guidedSteps: ['So x = 5.'] }), 'needsYourLook', 'x = 2', /says x = 5/);
-  says(holds(step('Worked example', '3x − 1 = 14: add 1 to get 3x = 15, so x = 5.')), 'checked');
-  // Called an example, and it works this question, or no problem at all; or it works its own under another name.
-  says(holds(step('Worked example', '2x + 3 = 7: subtract 3 to get 2x = 10, so x = 5.')), 'needsYourLook', 'x = 2', /says x = 5/);
-  says(holds(step('Worked example', 'So x = 5.')), 'needsYourLook', 'x = 2', /says x = 5/);
-  says(holds(step('Divide', '3x = 15, so x = 5.')), 'needsYourLook', 'x = 2', /says x = 5/);
+  // An example that opens with its whole problem is held against that problem.
+  const example = (instruction) => holds(step('Worked example', instruction));
+  says(example('Solve 3x − 1 = 14. Add 1: 3x = 15, so x = 5.'), 'checked');
+  says(example('Solve the equation: 3y = 12. Divide by 3: y = 4.'), 'checked');
+  says(example('Solve 3x = 9. x = 4.'), 'needsYourLook', 'x = 2', /^A worked example says x = 4\. That is not the solution/);
+  says(example('Solve 3y = 12. So y = 5.'), 'needsYourLook', 'x = 2', /^A worked example says y = 5/);
+  says(example('Solve 3x = 9. There is no solution.'), 'needsYourLook', 'x = 2', /^A worked example says "/);
+  says(example('Solve x + 1 = x + 3. 1 = 3 is false, so there is no solution.'), 'checked');
+  says(example('Solve 2x + 3 = 7. Subtract 3: 2x = 10, so x = 5.'), 'needsYourLook', 'x = 2', /says x = 5/);
+  // Any other step called an example may be a wrong step of this question.
+  for (const wrong of ['Subtract 3: 2x = 10. Divide: x = 5.', 'So x = 5.', '2x = 10: divide by 2 to get x = 5.', 'Solve it: x = 5.', 'Subtract 3. Now solve 2x = 10. So x = 5.']) says(example(wrong), 'needsYourLook', 'x = 2', /^A worked example says x = 5\. MathMaster could not tell which problem it solves/);
+  says(example('Subtract 3: 2x = 4. Divide: x = 2.'), 'checked');
+  says(holds(step('Divide', 'Solve 3x = 15. x = 5.')), 'needsYourLook', 'x = 2', /^A hint or a worked step says x = 5/);
   const pair = (instruction) => algebraic(['x + y = 5', 'x - y = 1'], { guidedNotes: { steps: [step('Worked example', instruction)] } });
-  says(pair('Solve x + y = 9 and x − y = 5. Add: 2x = 14, so x = 7.'), 'checked');
+  says(pair('Solve x + y = 9 and x − y = 5 by elimination. Add: 2x = 14, so x = 7.'), 'checked');
+  says(pair('Solve x + y = 9 and x − y = 5 by elimination. Add: 2x = 14, so x = 8.'), 'needsYourLook', undefined, /^A worked example says x = 8/);
   says(pair('Solve x + y = 5 and x − y = 1. Add: 2x = 14, so x = 7.'), 'needsYourLook', undefined, /says x = 7/);
   const none = (instruction) => algebraic(['x + y = 2', 'x + y = 5'], { guidedNotes: { steps: [step('Worked example', instruction)] } });
   says(none('Solve x + y = 3 and x − y = 1. Add: 2x = 4, so x = 2.'), 'checked', 'no solution');
   says(none('Solve x + y = 2 and x + y = 5. So x = 2.'), 'needsYourLook', 'no solution', /says x = 2/);
   const line = (instruction) => ({ type: 'intervalNumberLine', ask: ['graph'], prompt: 'Graph x ≥ −2.', intervals: [{ min: -2, max: null, minClosed: true, maxClosed: false }], guidedNotes: { steps: [step('Worked example', instruction)] } });
   says(line('Graph x < 3. Open circle at 3.'), 'checked', 'x ≥ -2');
+  says(line('Graph x ≤ −1 or x > 4 and write it in interval notation. x > 4: open circle at 4.'), 'checked', 'x ≥ -2');
+  says(line('Graph x < 3. So x > 3.'), 'needsYourLook', 'x ≥ -2', /^A worked example says x > 3/);
   says(line('Graph x ≥ −2. So x > −2.'), 'needsYourLook', 'x ≥ -2', /says x > -2/);
 });
 
