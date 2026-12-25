@@ -4,16 +4,19 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
+| **On the second joined set `92c7fee40ce2`:** contacts and follow-ups `188b0b0d653d…`, tree `229308d3db45`, new code | **TAKE WITH CHANGES**, one: keep the list in `parentContactCenter.js`, not in a file of its own. As cut it adds 10 bytes to student Home's first load and 3 to teacher Home's; so placed, 0 and −19. The new line itself is right, driven on the real Firestore library and rules |
+| **On the second joined set:** question screen, SET-OF-ELEVEN `7a7205889ec4…`, tree `3170fd420d62` | **CONFIRMED: TAKE**, once its browser jobs are green. Records only. Replaces `eb9784258a54` |
+| **On the second joined set:** question screen, SET-OF-FIFTEEN `9367ddfbaed7…`, tree `bcf661e52dc2`, and ONE-SUBMIT-IN-WORK-VIEW `ed6c5a32388f…`, tree `00e3a669d064`, new code | **TAKE**, once its browser jobs are green and the owner has answered on the four. The new code is right on all 14 kinds of tool it reaches. Replaces `dcc2ee5ef3c2` |
+| **On the second joined set:** survey lane, CHOICE-BOX-COUNTS `1538e344a162…`, tree `aade9c09eedd`, tests only | **TAKE WITH CHANGES**, one: the reason beside each new number. The numbers are right |
+| **On the second joined set:** NEW-VIEWS-SCHOOL-HEIGHTS `b95dcbfd36c4…`, tree `025d53ee8709`, then its CI step `e9df9fe90e84…`, tree `579768049188` | **CONFIRMED: TAKE**, once the owner says yes and the lane's jobs are green; the CI step with the integrator's word. LIVE-CHALLENGE-LOCK-IN-SIGHT (`c18df4f7d70e…`) is the cut I read before: still **NOT YET** |
+| **On the second joined set:** solver lane, QUESTION-DIALOG-AFTER-LEAVING `4b63d36e7130…`, tree `6871fea43afd`; START-OVER `0affa8e6c125…` on top, tree `7a76f722cdcb` | **CONFIRMED**, records only. The first: **TAKE**. The second: TAKE, once the owner has settled the button's word |
+| **On the second joined set:** chance failures, D6, work-view-turn-finding-names-what-changed `d20ac2f2205d…`, tests only, tree `b81b5a247d99` | **TAKE.** It finds no cause and says so. What fails is what failed before; the finding now says what changed. D3 and D4 apply unchanged: still TAKE; all three together `cb9a0891d1ae` |
 | **On the second joined set `92c7fee40ce2`:** survey lane, PATH-BANK-REGRESSION-TOLERANCE `f08f0574a3c7…`, tree `4315e3f118bc` | **CONFIRMED: TAKE**, once the lane's run is green. The owner's yes to build is O10. Needs no join file. Replaces `535ffcd67190` and `34180721fdf1` |
 | **Two platform tests red on the second joined set alone:** `choiceBoxKeysAreOptions` and `answerKeyAnswersEveryQuestion` | **The content is right; the pinned counts are old.** 85 to 88, 99 to 104, and 1729 to 1664, each with its reason beside it. With those three numbers both files pass whole |
-| **On #1013's head:** NEW-VIEWS-SCHOOL-HEIGHTS, third cut `8007ad2559e0…`, and its CI step `e6f8ed5dc936…` | **CONFIRMED: TAKE**, once the owner says yes (one question) and the lane's jobs are green; the CI step with the integrator's word. The only cuts to use |
 | **On #1013's head:** LIVE-CHALLENGE-LOCK-IN-SIGHT `2206bc0e6ad0…` | **NOT YET.** It helps, but in the app itself the button is still cut at 560 under a question of one line: the lane measured on a page without the student's name bar |
 | **On #1013's head:** chance failures, D4, second cut `bc55ca198373…`, tree `f849ea97352e`, tests only | **TAKE.** My change is in, in a better shape: the second missed press in a run stops it red at once. Replaces `0a33402f8d96` |
-| **On #1013's head:** question screen, SET-OF-ELEVEN `eb9784258a54…`, tree `4030d2a2fabd` | **TAKE**, once its browser jobs are green on that tree, one step apart: `newStudentViewSecureTest.mjs` is red on the base alone too, and not by this set |
 | Chance failures, D3, the TEAMS Unlink journey, `ab985cbd55e3…`, tests only | **TAKE.** Nothing is loosened. What it waits for is a small fault of the app's, below: real, but no person's hand is quick enough at any speed I tried |
-| **On #1013's head:** solver lane, QUESTION-DIALOG-AFTER-LEAVING `47461b52ad77…`, START-OVER `210c6bc80c3b…`, and the board words `134aee050bd2…` | **CONFIRMED**, records only. The first: **TAKE**. The second: TAKE, once first load is in and the owner has settled the button's word. The third is set E's second part |
 | **SET E, marks (Q544),** read as a whole on #1013's head `3ddc815015ae`: five files, end tree `1375e8140c48` | **TAKE**, once the lane's counts are in: its test files, eleven emulator suites and browser jobs on the end tree. The joining changed records only. Two conditions at the release, below |
-| **On #1013's head `3ddc815015ae`:** contacts and follow-ups `c01f18eaad5c…`; question screen, SET-OF-ELEVEN `eb9784258a54…` and SET-OF-FIFTEEN `dcc2ee5ef3c2…` | **CONFIRMED**, all three, records only. Contacts: **TAKE**, once its jobs are green on this tree. The eleven: **wait** for the red the lane reports in a secure Test check. The fifteen: also for the owner's word on four |
 | **On main, on top of QUESTION-DIALOG-AFTER-LEAVING:** START-OVER-ASKS-IN-OUR-DIALOG, third cut `d3ab1ebb1f1f…`, tree `6fe82666e6c0` | **CONFIRMED: TAKE**, once the owner has said "Keep my work" (his yes so far) or "Cancel" (as built), and the lane's jobs are green. The only cut to use |
 | **On main:** solver lane, QUESTION-DIALOG-AFTER-LEAVING `7cfd30dd199f…`, tree `7e3fa8cbcdd9`: lost work on main | **TAKE**, once the lane's test counts, first load and browser jobs are in. It mends the fault in the row below; no word or look changes |
 | **A fault on main, driven:** "Start this question over?" (`src/QuestionEngine.jsx`) | A student who leaves the question while it asks, and then presses Start over on the dialog that stays, comes back to a cleared question. Both student views |
@@ -179,6 +182,63 @@ Seen in local builds with made-up data, at 1366x768, drawn in Inter. Newest firs
 | The same screen, after one scroll | Slices of the page show between the top bar, the question bar and the pinned task: half of "Transformations Lab" and half of the "Open Work View" button | yes | student | not known | the same |
 | Transformations Lab after a wrong Submit (one-question test page, not the app) | Two messages under each other say the same thing: "Not yet", then "Not quite" in a red box | no | student | `src/tools/transformations/TransformationsLab.jsx`, `feedbackBlock`; the red box's file is not known | one made-up match question |
 | Transformations Lab, Grab the Graph on, as the question opens | The names "vertex" and "arm" sit on the axis numbers and the target line | no | student | `src/tools/transformations/grab/GrabTheGraph.jsx`, `place` in `handle` (on the lane's branch) | the same |
+
+## On the second joined set, 25 December, 20:55 UTC: seven patches
+
+Base for all: `92c7fee40ce24baabbc5dcf44386c213a37c425c`, tree `4332f4695177`. Every tree below is mine and is the lane's. Ledger 0 in one step on each. Every browser run was in my sealed network, which first showed that it refuses three real Firebase addresses; nothing reached a real host.
+
+### Contacts and follow-ups, with new code: TAKE WITH CHANGES
+
+**Covers:** `claude/lane-polish-top-twenty` at `0daf360e3`, `1-contacts-and-follow-ups.patch`, sha256 `188b0b0d653d90d9470ef9565e846fa7a58a0082e06e3d642a33271ccd0ff95c`, tree `229308d3db45`. Replaces `c01f18eaad5c`.
+
+**What is new.** The base brings `src/app/teacher/storedCopy.js`: when a student has left a teacher, Home deletes what the browser keeps and loads the page again. That lost the words of a contact the server had refused, just after the notice said they were kept. Now Home waits while such words are kept. Every other code and test line is the one I took.
+
+**The moment the lane asked about: is the contact kept before Home looks?** Yes.
+- In Chromium, 3,000 rounds of a write leaving the browser's store while another connection asks about it as Home does, half with the page busy: Home was never told "sent" before the page knew of the refusal.
+- Then the real thing: the real Firestore library, the repository's own rules, the emulators started as the repository's own command starts them. A teacher saves a contact with no connection, the student is moved to another teacher, a delete is owed, the teacher goes Home and the connection comes back. Seven runs, the connection returning between 1 and 7 seconds after Home opens. **With the lane's line: 7 of 7** keep the page and the words, and once the message is removed the next Home deletes. **Without it: 7 of 7** load the page again and lose the words. The fault was real and the line cures it.
+- I set "a delete is owed" by hand in those runs: in the same open page, Home's list did not drop the moved student in 20 seconds.
+- The base's own journey, `npm run test:stored-copy-browser:emulator`, which the lane had not run: all eight parts pass.
+- My five faults, each red: the line taken out; the list always said to be empty; always said to be full; the second look after the wait taken out; the check not joined to the page.
+
+**The one change.** As cut, the list is a small file used by two parts loaded later, so it becomes a file of its own and its name goes into first-load files. By content, names held still: sign-in 0, **student Home +10, teacher Home +3**. Without the new line: 0, 0, −20. Move the whole of `src/platform/teacher/unsavedContacts.js` to the end of `src/platform/teacher/parentContactCenter.js`, delete the first file, and point the imports at `src/app/teacher/storedCopy.js:32` and `src/components/teacher/ParentContactCenter.jsx:14` there. I built it: **0, 0, −19**, and the 95 test files that name contacts, the stored copy or the first load pass (1,171, 0 fail). Its ledger record moves with it. If the lane keeps the file, the 13 bytes are the owner's to allow.
+
+**Small, not a condition.** A contact is safe from the moment it is handed to Firestore, not from the press: while the code that saves it is still arriving, nothing is unsent. Home looks 4 seconds after it opens, so this takes a very slow connection and a student leaving in the same moments.
+
+Its second patch, rows 34 to 36 (`a9a4302e2e0c…`), goes on after it to `71dd50ca5136`, ledger 0, near tests pass. That is all I did with it.
+
+### The question screen: the eleven CONFIRMED, the fifteen TAKE once the owner has answered
+
+**Covers:** `claude/lane-polish-fixes-question-screen`: SET-OF-ELEVEN sha256 `7a7205889ec48f6fa05d3674ec21b657f69943b16a43df0a1b8d5feaa6f96b36`, tree `3170fd420d62`; ONE-SUBMIT-IN-WORK-VIEW `ed6c5a32388f95b0ad61ffec7ca1da849d8d15fb5e4873c357ebd64e4aadc9ab`, tree `00e3a669d064`; SET-OF-FIFTEEN `9367ddfbaed73039eb091bfa0c0760631b350980dae7c0c8c2bdd91ebd2b7ec8`, tree `bcf661e52dc2`.
+
+- **The eleven:** no line of code, test or note differs from the cut I took. 33 records before and after, the same reasons. Own tests 98, 0 fail.
+- **The new code in the fifteen.** The base closes a tool's Submit while nothing is entered: Tab still reaches it and a press is answered aloud. In Work View the lane hides that button, and the one left in the side list was skipped by Tab and silent. It now does the same as the tool's own.
+- **In the browser,** 1366 by 768, the lesson page as a student, one question of each kind, Work View open. The lane's own journey passes on the whole set, both heights. It does not try the new part, so I did: on **all 14 kinds** whose side list says "Submit — enter an answer first", Tab reaches it in 5 to 13 presses, Enter is answered "Nothing is entered yet. Enter an answer first.", and it stays closed. Typing a number opened it on the four kinds where one number is an answer. With the lane's lines undone, on every kind the run reached before my time limit, Tab never reached it in 160 presses and nothing was said.
+- The hand-merged lines in Graphing, Systems and Transformations keep the base's closed Submit and add only the mark for Work View.
+- The closed button in the side list is now grey on pale grey at full strength, as the tool's own is, where it was pale blue. The owner's line did not name this. It is the look he has already on the tool's own button.
+- My three faults in the new lines: each red in `submitAndFinish.test.mjs`. First load by content: 0, 0, 0.
+- The Data Modeling Lab and the Modeling Lab keep a Submit that Tab skips while it is closed. That is the base's, and not this patch's.
+- **Verdict:** as in the table. The four the owner is asked about are rows 85, 88, 346 and the finished work.
+
+### The choice box counts: TAKE WITH CHANGES
+
+**Covers:** `claude/lane-answer-checker-survey` at `48fd04be2`, sha256 `1538e344a162370e00fd43a379e3cfb7e20fbb316259599e6e1fae3e10e956cd`, tree `aade9c09eedd`. Two numbers, 85 to 88 and 99 to 104; I read all eight new boxes (next section) and both are right. But a pinned number moves only with its reason beside it, and none is there; the note above them still says "on main with #959". In `tests/platform/choiceBoxKeysAreOptions.test.mjs`:
+- line 47: "on main with #959, and since where a line says so."
+- the grade 6 line ends `88, // was 85: three boxes in the first batch of new grade 6 to 8 questions`
+- the grade 8 line ends `104, // was 99: five in the same batch`
+
+Tried: 3 of 3 pass. The other red count, in `answerKeyAnswersEveryQuestion.test.mjs`, is not in this patch and still needs a cut.
+
+### School heights, solver, chance failures
+
+**School heights. Covers:** `claude/lane-chromebook-heights-new-views` at `6a121bfd8`, `b95dcbfd36c46a1ffe88f32a2909b8afd5441e92719f2fd7c659f5a00afe1ced` and the CI step `e9df9fe90e849ce7ed195147845c0fe1424ba6828ae440422f69e7c43897d67a`. No code or test line differs in either; 19 records before and after. Own tests 18, 0 fail.
+
+**Solver. Covers:** `claude/lane-solver-anywhere-design` at `02ed92549`, `4b63d36e7130b3271554abd62cc3d6e9537022259ae94e81bb1948cab8c21d7b` and `0affa8e6c1253a58d0e2099212b41347654b28de9a3e8fcaae45fe244a1af96d`. No line of code, test or note differs; 4 records each, before and after. Own tests 19, 0 fail.
+
+**D6. Covers:** `claude/lane-chance-failures` at `32c07cfb8`, `d20ac2f2205d80f6f0988f55dc9103a5722f9db4a3bb85e1c0482aef1ffa6257`. The condition that makes the certification fail is untouched; only the words of its finding grow. Nothing is retried, waited for or let through. Two faults of mine, the condition loosened and the wording broken, are red. Own tests 4 of 4; with D3 and D4, 23, 0 fail.
+
+**Rows 437 and 417 (goal lane).** On this base 437 (`60d4868a6cd9`) applies unchanged, tree `607b572ed873`. 417 (`201bfb1fadaf`) does not: one ledger record clashes, `WeeklyPathControls.jsx.json`. It needs a cut.
+
+**Not run, for all of these:** the lanes' browser jobs, the whole platform suite, a real screen reader.
 
 ## The regression patch on the second joined set, and the two tests red there
 
