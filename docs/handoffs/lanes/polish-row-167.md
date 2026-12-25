@@ -2,6 +2,21 @@
 
 **The owner said yes to four rows here on 24 December, 00:37 UTC (Q347):** 167, 446 for the Bell Schedule, 475, and 476 as option A. I read it in `docs/commercial/owner-decisions.md` at `24cc8422e` and on the page answered, `docs/commercial/owner-polish-eight-groups.md` at `dd806fbbd`, with the long list it links to. **It is a yes to merge once checks are clean. It is not a release.** The integrator merges.
 
+## The newest base: the integrator's second joined set, `92c7fee40ce2` (tree `4332f4695177`), told 20:00 UTC on 25 December
+
+#1013 is merged. **Five of the six apply unchanged; only L is cut again,** for the ledger record of `QuestionEngine.jsx`. Ledger 0 at each step and over the six, own tests and `switchLedger` 76 of 76.
+
+| # | Patch | sha256 | Tree after it |
+| --- | --- | --- | --- |
+| 1 | A, `VERDICT-READABLE-IN-DARK-ON-3ddc81501` | `04ab6a6cefc5`, unchanged | `cdb6395e3dd6` |
+| 2 | B, `VERDICT-IN-SIGHT-ON-A-PHONE` | `185975bf8859`, unchanged | `096b872eeb94` |
+| 3 | `BELL-SCHEDULE-PHONE-ON-bbd2fce5a` | `bf81076676f3`, unchanged | `0f9dfc3754e8` |
+| 4 | L, `VERDICT-IN-THE-LAST-TRY-LINE-ON-92c7fee40-AFTER-A`, **cut again** | `1d0622f4e983e0a4dc3dd23f7b45063490656b93428bf75425fd98675e06541b` | `2fe5d3e233b7` |
+| 5 | Bar, `BAR-CLEAR-OF-THE-LAST-TRY-LINE-AFTER-B` | `039301c24a2d`, unchanged | `911573151c83d1d75809f2199537b62dfe8d2be4` |
+| 6 | `NEW-VIEW-SAYS-WHERE-ON-A-QUESTION` | `85e273ffdf0b`, unchanged | **`544b0e45f5d44192814b2bda5bfe013df0826d06`** |
+
+The question screen changed on this base (an answer with nothing entered is not a try). The ten browser jobs under way on `e0787f437bfe` finish there; then `polish-screens` and the nearest question-screen jobs run once here.
+
 ## The cuts for the head of pull request #1013, `3ddc815015ae` (tree `5093e2820604`), 25 December, 18:26 UTC
 
 By the lanes lead's order this is the base until #1013 merges. **Six patches, in this order;** ledger 0 at each step and over the six:
