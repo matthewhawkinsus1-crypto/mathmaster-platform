@@ -1,0 +1,29 @@
+diff --git a/.github/workflows/student-runtime-browser-gates.yml b/.github/workflows/student-runtime-browser-gates.yml
+index 52e1c51cf43d8fb02c1c5d806bd734237462672a..efac8d9c57e7ba9b5301b2fa6eb43ae48e855cef 100644
+--- a/.github/workflows/student-runtime-browser-gates.yml
++++ b/.github/workflows/student-runtime-browser-gates.yml
+@@ -677,6 +677,11 @@ jobs:
+         env:
+           PLAYWRIGHT_MODULE: playwright
+         run: node tests/browser/newStudentViewSecureTest.mjs
++      - name: Both new views on a school Chromebook, 560 to 768 tall
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++        run: node tests/browser/newViewsSchoolHeights.mjs
+ 
+   # The secure screens (results, navigation, access parity, the tools' Tab
+   # round) against stubbed services. secureResults and secureExamNavigation
+diff --git a/scripts/lib/ciAreas.mjs b/scripts/lib/ciAreas.mjs
+index 7fb8579a1317638c1697d7f15ba9d101a89abd26..eeb17056feff4ce673d81979536bb136460f6322 100644
+--- a/scripts/lib/ciAreas.mjs
++++ b/scripts/lib/ciAreas.mjs
+@@ -319,6 +319,8 @@ export const CI_AREAS = {
+     'tests/browser/teacherWorkflow/innerScreensFixture.js',
+     // Its Assignments list and assignment page (slice 3), on the same harness.
+     'tests/browser/newStudentViewScreens.mjs',
++    // Both new views at a school Chromebook's heights, on the same harness.
++    'tests/browser/newViewsSchoolHeights.mjs',
+     'tests/browser/teacherWorkflow/newStudentView.vite.config.mjs',
+     'functions/shared/**',
+     'tests/browser/mathEntryContract*',
