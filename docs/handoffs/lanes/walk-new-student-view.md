@@ -44,7 +44,7 @@ With the seven: tree `ec9db60f166d`. Ledger exit 0 for each. First load by conte
 
 **The platform tests that read a changed file, on this tree, with #1013's new server package installed: 3,501 of 3,501.** The first run, without that package, had six reds, all in the built-in AI's tests. All six pass with it.
 
-**Not finished here, so nothing is ready:** the 16 other CI jobs that open the changed screens (asked 17 in all; at 19:20 UTC finished 3, passed 3).
+**Not finished here, so nothing is ready:** the 16 other CI jobs that open the changed screens (asked 17 in all; at 19:16 UTC finished 2, passed 2, with `polish-screens` 3 of 17).
 
 **The audit's word on this base (student polish audit, 25 December, 18:37 UTC, by message): its TAKE stands for all seven,** patch 5 as `cacc4c27eff6` among them. It gets the same tree, ledger 0, and 1,344 of 1,344 platform tests that name a changed file.
 
