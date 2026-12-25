@@ -2,6 +2,25 @@
 
 Branch `claude/lane-coordinator-reports-design`, from `main` at `3c11bfcef`. Reports to the lanes lead. Newest first.
 
+## 25 December 2026: the second-school walk, first round; `SECOND-SCHOOL-TRUE-WORDS`, OWNER-GATED
+
+Walked in the new teacher view on `main` `ec2d0ec5700a`, signed in as the administrator of the made-up middle school, behind the rig (`308fa23a5`), at 1366 by 768: Students, a student's panel and page (all seven tabs), Mastery with Student Matrix, Demand & Complexity, CCMR Readiness, Item Analysis and TEKS Registry, Readiness, and Demo Experience. On a phone, 390 by 844, the pages opened and were kept as pictures; **I have not studied those pictures, and TEKS Pathway did not open in my script.** The faults are the first rows of the Polish notes below.
+
+**The patch,** `slice-patches/SECOND-SCHOOL-TRUE-WORDS.patch`, on `main` `6542e086487e`: sha256 `27c63387b5addc70807c522fd69ee3008105d0fb4d862a8165fdebf73e978d78`, tree `612c157222b9866a949e51431f54ad02e042e72b`. No switch.
+
+- **What it cures:** notes 1 to 5 below. What each line read and reads is in the patch's ledger note, box (a).
+- **What it does not change:** which skills are offered, their order, their level, any record. A test holds the order.
+- **Ran:** 9 new tests, and 13 of the fix's parts taken out one at a time, each red; 2,447 platform tests that read these screens and the Path, 0 fail; ledger exit 0 and its order test; lint. First load: sign-in 0, Student Home and Teacher Home 3 compressed bytes fewer each. To pay for its lines it leaves out five fields of the engine's rows that nothing reads.
+- **Running:** 11 of CI's browser jobs, `polish-screens` among them.
+- **The server** carries a copy of the planner. Its answers do not change, so nothing needs deploying for this.
+- **Left as it is, and not quite right:** the small label beside such a skill still says "Current learning".
+- **It meets my READY pair** in one ledger file only, `StudentLearningProfileView.jsx.json`.
+
+**For the owner, two questions:**
+
+1. For a class with no calendar, no pacing and no work, may MathMaster stop saying what the class is doing and what level a student is steady at? In the patch's own words. I recommend yes.
+2. In a school with only Grades 6 to 8, may Readiness leave out the SAT, ACT and TSIA2 cards? I recommend yes. Not built yet.
+
 ## 25 December 2026, 17:44 UTC: CR-1's browser jobs pass; the EV-1 draft holds
 
 - **CR-1 with CR-1-VITE, switched on, on `bbd2fce5a9fd`, rig `308fa23a5`:** 7 jobs asked, 7 ran, 7 pass, no alarm: `polish-screens`, `teacher-large-text` 1 to 3, `teacher-a11y-sweep` 1 to 3. Its own check, 90 of 90. First load switched on, 0 bytes; switched off, no byte of the site changes. It waits for audit three's word on the recut, and for the owner: no yes to show it has been asked.
@@ -1050,6 +1069,13 @@ Raised only, nothing fixed. The rows about the new teacher view were seen on 23 
 
 | where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
 | --- | --- | --- | --- | --- | --- |
+| 1. Second school: a student's page, My Math Path | "Your class is working on this now.", for a class with no lesson and no pacing. Grades 6 to 8 have no calendar, so the skill is only the first in course order. [Before and after](../../../slice-patches/pictures/second-school-4-path.jpg). **Fixed in `SECOND-SCHOOL-TRUE-WORDS`** | yes | student, teacher, administrator, visitor | `src/platform/path/recommendationEngine.js:333` | a made-up middle school, three students |
+| 2. Second school: a student's Learning Profile | "It is part of what the class is learning now." and "the level the student is steady at now", for a student who has answered nothing. [Before and after](../../../slice-patches/pictures/second-school-1-profile.jpg). **Fixed, the same patch** | yes | teacher, administrator, visitor | `src/components/teacher/StudentLearningProfileView.jsx:84` and `:105` | the same |
+| 3. Second school: Mastery, Demand & Complexity | "No DOK 1 or 2 or 3 evidence at all... an assignment-design finding", for a class that has not started. [Before and after](../../../slice-patches/pictures/second-school-2-demand.jpg). **Fixed, the same patch** | yes | teacher, administrator, visitor | `src/platform/teacher/cognitiveDemand.js:141` | the same |
+| 4. Second school: Mastery, All classes, Grade 7 chosen | A Grade 8 student's card says "Period 4 · Grade 7". [Before and after](../../../slice-patches/pictures/second-school-3-mastery.jpg). **Fixed, the same patch** | yes | teacher, administrator, visitor | `src/TexasStandardsDashboard.jsx:477` | the same |
+| 5. Demo Experience, inside a demo student | "DEMO MODE — Synthetic account. Production records will not be changed." **Fixed, the same patch** | yes | teacher, visitor | `src/components/demo/DemoExperience.jsx:256` | the demo's own |
+| 6. Second school: Readiness | Three of five cards are SAT, ACT and TSIA2, for a school of Grades 6 to 8. [Picture](../../../slice-patches/pictures/second-school-5-readiness.jpg). A question for the owner | yes | teacher, administrator, visitor | `src/components/analytics/DistrictAnalyticsView.jsx` | the same |
+| 7. Second school: one student has finished a lesson, 100% | Every page still says "Establishing Baseline", "0 of 12" and "Insufficient". The cause EV-1 cures, behind its switch | yes | teacher, administrator, visitor | `src/masteryEngine.js`, `collectStudentEvidence` | the same, with one lesson |
 | Students, a student with counted work, Learning Profile, on a phone (390 wide, both views); seen with row 508 in, on 24 December | In the Depth of Knowledge table "DOK" and its number stand on two lines | no | teacher | `StudentLearningProfileView.jsx`, `DokTable`; a one-line held patch is being tested | yes |
 | Students, press a student's name: the panel (new view: the student's page) | The cards' text is centered while the lists under it read from the left, and in the Depth of Knowledge table the first column is centered under a left-hand heading. It looks unfinished | a little | teacher | `StudentProfileDrawer.jsx`, text alignment not set on the panel (likely, not traced) | the test school's student 910001, at 1366 by 768 and 390 by 844, on `498674247c56` |
 | Students, a student's Learning Profile | "across 1 standards" | a little | teacher | `StudentLearningProfileView.jsx`, the hint under Course mastery | the same student |

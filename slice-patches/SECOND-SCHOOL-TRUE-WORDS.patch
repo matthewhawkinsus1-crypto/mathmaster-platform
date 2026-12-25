@@ -1,0 +1,365 @@
+diff --git a/docs/plans/switch-ledger/notes/second-school-true-words.md b/docs/plans/switch-ledger/notes/second-school-true-words.md
+new file mode 100644
+index 000000000..bb491bc1e
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/second-school-true-words.md
+@@ -0,0 +1,18 @@
++# A second school is told nothing that is not so
++
++**Box a**, for the owner's yes: words a teacher or a student reads. No switch. Found on a walk as a made-up middle school: Grades 6 to 8, three students, no calendar, no pacing, nothing answered.
++
++| Where | It read | It reads |
++| --- | --- | --- |
++| My Math Path, a skill chosen only by course order (no calendar, no pacing set, and no lesson of the class carries it) | "Your class is working on this now." | "This is a good option right now.", a sentence the Path already has |
++| A student's Learning Profile, why such a skill was planned | "It is part of what the class is learning now." | "Chosen in course order, because this class has no pacing to follow yet." |
++| The same, the level, for a student with no steady level yet | "the level the student is steady at now" | "the middle level, until there is enough work to go by" |
++| Mastery, Demand & Complexity, nothing answered | "No DOK 1 or 2 or 3 evidence at all. This class has not been asked for that kind of thinking... an assignment-design finding" | "Nothing is counted here yet. This page has no answered questions to read for this class, so it says nothing about what the class can do." |
++| Mastery, the card of a Grade 8 student while Grade 7 is chosen | "Period 4 · Grade 7" | "Period 4 · Grade 8", the student's own course |
++| Demo Experience, inside a demo student | "DEMO MODE — Synthetic account. Production records will not be changed." | "Demo: this student is made up. No real record is changed." |
++
++**What does not change:** which skills are offered, their order, their level, and every record. Five fields of the engine's rows that nothing reads (`prerequisiteReadiness`, `curriculumWindow`, `accelerationDistance`, `scaffoldingSuggested`, `relatedSkills`) are left out, so that the first load does not grow. Where a calendar, a pacing set by the teacher or a lesson says where the class is, the Path says so as before. A course with the current district's calendar (Algebra I and II) is not touched.
++
++The server carries a copy of the planner. Its answers are the same with this change, so nothing has to be deployed for it.
++
++Held by `tests/platform/secondSchoolTrueWords.test.mjs`.
+diff --git a/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json b/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
+index c5877f081..2c42c33b9 100644
+--- a/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
++++ b/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
+@@ -18,6 +18,7 @@
+ {"key":"995cc06426bd4cf1","at":"+19","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
+ {"key":"99a0207f7c1f56f6","at":"+234","box":"a","what":"TEKS & Mastery opens on the course of the class it shows, for the owner's yes (notes/teks-opens-on-class-course.md)"},
+ {"key":"a73d8188e83127e7","at":"+337","box":"c","what":"An attribute only the new view's styles read; nothing is drawn differently in Classic"},
++{"key":"c2d64bed90afd64f","at":"+477","box":"a","what":"for the owner's yes: a second school is told nothing that is not so (notes/second-school-true-words.md)"},
+ {"key":"c50c88b95e91020e","at":"+508","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
+ {"key":"c68f9a30ff8a65ac","at":"+137","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
+ {"key":"c7cfdabd511960d3","at":"+184,2","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
+diff --git a/docs/plans/switch-ledger/src/components/demo/DemoExperience.jsx.json b/docs/plans/switch-ledger/src/components/demo/DemoExperience.jsx.json
+index 2e69c5443..8c666b0d1 100644
+--- a/docs/plans/switch-ledger/src/components/demo/DemoExperience.jsx.json
++++ b/docs/plans/switch-ledger/src/components/demo/DemoExperience.jsx.json
+@@ -7,6 +7,7 @@
+ {"key":"c112cf7d47716e1f","at":"+135","box":"a","what":"The demo school names the skill, for the owner's yes (notes/demo-path-named.md)"},
+ {"key":"d5ce8a51924c71cc","at":"+164","box":"a","what":"The demo school names the skill, for the owner's yes (notes/demo-path-named.md)"},
+ {"key":"efa3536fe3cf53be","at":"+81","box":"a","what":"NEEDS THE OWNER'S YES: Demo Experience in plain words (row 143)"},
++{"key":"f6cb939bba4d8296","at":"+256","box":"a","what":"for the owner's yes: a second school is told nothing that is not so (notes/second-school-true-words.md)"},
+ {"key":"fe82b00fad7391e1","at":"+270","box":"a","what":"NEEDS THE OWNER'S YES: Demo Experience in plain words (row 143)"},
+ {"key":"fe8e6d66f79b4d75","at":"+263","box":"a","what":"NEEDS THE OWNER'S YES: Demo Experience in plain words (row 143)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/StudentLearningProfileView.jsx.json b/docs/plans/switch-ledger/src/components/teacher/StudentLearningProfileView.jsx.json
+index 59f58f378..86e9edd78 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/StudentLearningProfileView.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/StudentLearningProfileView.jsx.json
+@@ -1,8 +1,13 @@
+ [
+ {"key":"015cf093b4fe87e0","at":"+123","box":"a","what":"NEEDS THE OWNER'S YES: This week, said to the teacher (row 321)"},
++{"key":"39ebe0bea9f281af","at":"+109","box":"a","what":"for the owner's yes: a second school is told nothing that is not so (notes/second-school-true-words.md)"},
+ {"key":"3f610fdc575cd388","at":"+201,0","box":"a","what":"The Foundation gaps tile is taken off, since nothing works the number out; the owner's ask, Q460 (notes/foundation-gaps-not-shown.md)"},
++{"key":"4257b59526c00895","at":"+125","box":"a","what":"for the owner's yes: a second school is told nothing that is not so (notes/second-school-true-words.md)"},
+ {"key":"44910f724ff7735e","at":"+81,27","box":"a","what":"Why MathMaster chose a session, said to the teacher (row 321), with no claim of recent work a student has not done, the owner's words, Q442 (notes/review-claims-no-recent-work.md)"},
++{"key":"4cb6f1003dcf976f","at":"+92,2","box":"a","what":"for the owner's yes: a second school is told nothing that is not so (notes/second-school-true-words.md)"},
+ {"key":"4fb52e8fcf8127ed","at":"+206,4","box":"d","what":"A fix: the list on the Learning Profile and the student drawer is planned now, and says so instead of 'This week' (for the owner's yes)."},
+ {"key":"5bb3f04a96451811","at":"+120","box":"a","what":"NEEDS THE OWNER'S YES: This week, said to the teacher (row 321)"},
+-{"key":"804a3ff5434f4a81","at":"+204","box":"d","what":"A fix: the list on the Learning Profile and the student drawer is planned now, and says so instead of 'This week' (for the owner's yes)."}
++{"key":"804a3ff5434f4a81","at":"+204","box":"d","what":"A fix: the list on the Learning Profile and the student drawer is planned now, and says so instead of 'This week' (for the owner's yes)."},
++{"key":"beb91225b9d98a62","at":"+234","box":"a","what":"for the owner's yes: a second school is told nothing that is not so (notes/second-school-true-words.md)"},
++{"key":"f9f9e016a0e01be3","at":"+122","box":"a","what":"for the owner's yes: a second school is told nothing that is not so (notes/second-school-true-words.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/path/recommendationEngine.js.json b/docs/plans/switch-ledger/src/platform/path/recommendationEngine.js.json
+index 2b051683b..0ac81c653 100644
+--- a/docs/plans/switch-ledger/src/platform/path/recommendationEngine.js.json
++++ b/docs/plans/switch-ledger/src/platform/path/recommendationEngine.js.json
+@@ -1,3 +1,10 @@
+ [
+-{"key":"825bce7d5dda892a","at":"+405,2","box":"a","what":"owner's yes to Q339, 23 December: both Homes fetch the standards' wording after they draw; nothing visible changes (notes/standards-text-after-first-paint.md)"}
++{"key":"4e8d7b2556900c9f","at":"+418,0","box":"a","what":"for the owner's yes: a second school is told nothing that is not so (notes/second-school-true-words.md)"},
++{"key":"55ac6d2ec888fd5a","at":"+203,0","box":"a","what":"for the owner's yes: a second school is told nothing that is not so (notes/second-school-true-words.md)"},
++{"key":"72f45f0c2a254f5f","at":"+332,5","box":"a","what":"for the owner's yes: a second school is told nothing that is not so (notes/second-school-true-words.md)"},
++{"key":"825bce7d5dda892a","at":"+405,2","box":"a","what":"owner's yes to Q339, 23 December: both Homes fetch the standards' wording after they draw; nothing visible changes (notes/standards-text-after-first-paint.md)"},
++{"key":"872955abbbdda9e4","at":"+417,0","box":"a","what":"for the owner's yes: a second school is told nothing that is not so (notes/second-school-true-words.md)"},
++{"key":"ac9c5a0fd03367d6","at":"+420","box":"a","what":"for the owner's yes: a second school is told nothing that is not so (notes/second-school-true-words.md)"},
++{"key":"e08fa5edadf17997","at":"+434,0","box":"a","what":"for the owner's yes: a second school is told nothing that is not so (notes/second-school-true-words.md)"},
++{"key":"e401ad8f99ca2334","at":"+429,0","box":"a","what":"for the owner's yes: a second school is told nothing that is not so (notes/second-school-true-words.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/path/weeklyPathPlan.js.json b/docs/plans/switch-ledger/src/platform/path/weeklyPathPlan.js.json
+new file mode 100644
+index 000000000..af089ccdb
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/path/weeklyPathPlan.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"f77110b7e3c0d592","at":"+259,2","box":"a","what":"for the owner's yes: a second school is told nothing that is not so (notes/second-school-true-words.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/teacher/cognitiveDemand.js.json b/docs/plans/switch-ledger/src/platform/teacher/cognitiveDemand.js.json
+new file mode 100644
+index 000000000..7989692be
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/teacher/cognitiveDemand.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"27cb58471e9dbe4c","at":"+141,9","box":"a","what":"for the owner's yes: a second school is told nothing that is not so (notes/second-school-true-words.md)"}
++]
+diff --git a/src/TexasStandardsDashboard.jsx b/src/TexasStandardsDashboard.jsx
+index 536d38f58..2eec76abd 100644
+--- a/src/TexasStandardsDashboard.jsx
++++ b/src/TexasStandardsDashboard.jsx
+@@ -474,7 +474,7 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments
+             {selectedStudent ? (
+               <>
+                 <h3 style={{ margin: 0 }}>{formatStudentName(selectedStudent)}</h3>
+-                <div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))', margin: '4px 0 10px' }}>{studentIdLabel(selectedStudent)} · {selectedStudent.classPeriod || 'Unassigned'} · {selectedCourse?.label}</div>
++                <div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))', margin: '4px 0 10px' }}>{studentIdLabel(selectedStudent)} · {selectedStudent.classPeriod || 'Unassigned'} · {/* The student's own course: with All classes chosen, the page can be on another. */ getTexasCourse(classes.find((entry) => entry.classId === selectedStudent.classId)?.course)?.label || selectedCourse?.label}</div>
+                 <PerformanceBadge performance={selectedCourseProfile?.overall?.performance} />
+                 <div style={{ marginTop: '11px', display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', overflowWrap: 'anywhere', gap: '7px', fontSize: 'calc(12 * var(--mm-px))' }}>
+                   <div><strong>{pct(selectedCourseProfile?.overall?.score)}</strong><br />weighted score</div>
+diff --git a/src/components/demo/DemoExperience.jsx b/src/components/demo/DemoExperience.jsx
+index 0efb4cf96..c8ece3881 100644
+--- a/src/components/demo/DemoExperience.jsx
++++ b/src/components/demo/DemoExperience.jsx
+@@ -253,7 +253,7 @@ export default function DemoExperience() {
+   const returnToTeacher = () => { setStudentId(null); setStudentInitialAssignment(null); setStudentInitialTab('today'); };
+   const reset = () => { const next = resetDemoSeed(); setDemoState(next); returnToTeacher(); setPresentationStep(null); };
+ 
+-  if (student) return <div style={{ textAlign: 'left' }}><div role="status" style={{ marginBottom: 18, padding: '11px 14px', border: '2px solid #7627a6', borderRadius: 10, background: 'var(--mm-accent-subtle)', color: 'var(--mm-accent-text)', fontWeight: 900 }}>DEMO MODE — Synthetic account. Production records will not be changed.</div><DemoStudentView key={`${student.id}-${studentInitialAssignment || studentInitialTab}`} student={student} classInfo={classById[student.classId]} assignments={demoState.assignments} onBack={returnToTeacher} onAssignmentUpdate={updateStudentAssignment} onPathUpdate={updateStudentPath} initialAssignmentId={studentInitialAssignment} initialTab={studentInitialTab} /></div>;
++  if (student) return <div style={{ textAlign: 'left' }}><div role="status" style={{ marginBottom: 18, padding: '11px 14px', border: '2px solid #7627a6', borderRadius: 10, background: 'var(--mm-accent-subtle)', color: 'var(--mm-accent-text)', fontWeight: 900 }}>Demo: this student is made up. No real record is changed.</div><DemoStudentView key={`${student.id}-${studentInitialAssignment || studentInitialTab}`} student={student} classInfo={classById[student.classId]} assignments={demoState.assignments} onBack={returnToTeacher} onAssignmentUpdate={updateStudentAssignment} onPathUpdate={updateStudentPath} initialAssignmentId={studentInitialAssignment} initialTab={studentInitialTab} /></div>;
+ 
+   const activeAssignments = demoState.assignments.filter((assignment) => !getAssignmentLifecycle(assignment, Date.now()).isClosed);
+   const seededResults = demoState.students.reduce((count, entry) => count + Object.values(entry.assignments || {}).filter((state) => state.score != null).length, 0);
+diff --git a/src/components/teacher/StudentLearningProfileView.jsx b/src/components/teacher/StudentLearningProfileView.jsx
+index 3a0eaad1d..e168bfca9 100644
+--- a/src/components/teacher/StudentLearningProfileView.jsx
++++ b/src/components/teacher/StudentLearningProfileView.jsx
+@@ -89,7 +89,8 @@ const WHY_THIS_SKILL = Object.freeze({
+ });
+ // The transfer reasons are weeklyTransferFramework.js TRANSFER_FRAMEWORK_REASON's, written out: importing it
+ // here split that file into a chunk of its own in every first load.
+-const whyThisSkill = (session) => {
++const whyThisSkill = (session, inCourseOrder) => {
++  if (session.purpose === 'currentLearning' && inCourseOrder) return 'Chosen in course order, because this class has no pacing to follow yet.';
+   if (session.purpose !== 'transfer') return WHY_THIS_SKILL[session.purpose] || session.studentExplanation;
+   if (session.transferFrameworkReason === 'testSoon') return 'A test is coming up, so this practice uses its format.';
+   if (['studentGoal', 'goalWithGap'].includes(session.transferFrameworkReason)) return 'The student is preparing for a test, so this practice uses its format.';
+@@ -105,7 +106,7 @@ const WHY_THIS_LEVEL = Object.freeze({
+   core_expectation_at_stable_band: 'the level the student is steady at now',
+ });
+ 
+-function SessionRow({ session }) {
++function SessionRow({ session, inCourseOrder, noSteadyLevel }) {
+   return (
+     <li style={{ padding: '11px 0', borderTop: '1px solid var(--mm-border-soft)', listStyle: 'none' }}>
+       <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', alignItems: 'baseline' }}>
+@@ -118,10 +119,10 @@ function SessionRow({ session }) {
+         </div>
+       </div>
+       {/* Why MathMaster chose it — the sentence the teacher will be asked about. */}
+-      <div style={{ ...MUTED, marginTop: 4 }}>{whyThisSkill(session)}</div>
++      <div style={{ ...MUTED, marginTop: 4 }}>{whyThisSkill(session, inCourseOrder)}</div>
+       {session.targetReason && (
+         <div style={{ ...MUTED, marginTop: 2, fontStyle: 'italic' }}>
+-          Difficulty and depth: {WHY_THIS_LEVEL[session.targetReason] || String(session.targetReason).replace(/_/g, ' ')}
++          Difficulty and depth: {noSteadyLevel && session.targetReason === 'core_expectation_at_stable_band' ? 'the middle level, until there is enough work to go by' : WHY_THIS_LEVEL[session.targetReason] || String(session.targetReason).replace(/_/g, ' ')}
+         </div>
+       )}
+     </li>
+@@ -230,7 +231,7 @@ export default function StudentLearningProfileView({
+             What MathMaster would choose now. The sessions this student was given this week can be different.
+           </p>
+           <ul style={{ margin: 0, padding: 0 }}>
+-            {sessions.map((session) => <SessionRow key={`${session.skillId}-${session.slot || session.purpose}`} session={session} />)}
++            {sessions.map((session) => <SessionRow key={`${session.skillId}-${session.slot || session.purpose}`} session={session} inCourseOrder={plan.courseOrder?.includes(session.skillId)} noSteadyLevel={!profile.difficultyProfile?.stableBand} />)}
+           </ul>
+         </div>
+       )}
+diff --git a/src/platform/path/recommendationEngine.js b/src/platform/path/recommendationEngine.js
+index 9f03ddc02..176de5783 100644
+--- a/src/platform/path/recommendationEngine.js
++++ b/src/platform/path/recommendationEngine.js
+@@ -201,7 +201,6 @@ export const evaluatePrerequisites = (skill, masteryBySkill) => {
+     const state = gatingStateFor(masteryBySkill, entry.skillId);
+     return state && state.mastery < entry.minimumMastery;
+   }).map((entry) => entry.skillId);
+-
+   const relatedSkills = reinforcement.map((entry) => entry.skillId);
+ 
+   // What this skill builds on that the student has already MASTERED, by the
+@@ -330,8 +329,11 @@ export const getStudentPathOptions = ({
+     if (teacherPriority) reasons.push(REASON.TEACHER_PRIORITY);
+     if (timingInfo.isProvisional && !timingInfo.unmapped) reasons.push(REASON.PROVISIONAL_PACING);
+ 
+-    if (timing === TIMING.CURRENT) reasons.push(REASON.ALIGNED_CURRENT);
+-    if (timing === TIMING.REVIEW) reasons.push(REASON.REVIEW_WINDOW);
++    // With no calendar and no pacing set, the timing is only course order: it ranks, but it is no reason to tell anyone
++    // what the class is doing. A skill one of the class's lessons carries still is.
++    const courseOrder = settings.automatic && timingInfo.isProvisional && !assignmentSet.has(skill.skillId);
++    if (timing === TIMING.CURRENT && !courseOrder) reasons.push(REASON.ALIGNED_CURRENT);
++    if (timing === TIMING.REVIEW && !courseOrder) reasons.push(REASON.REVIEW_WINDOW);
+     if (timing === TIMING.AHEAD) reasons.push(REASON.WITHIN_ACCELERATION);
+     if (timing === TIMING.FUTURE) reasons.push(REASON.BEYOND_ACCELERATION);
+ 
+@@ -413,10 +415,9 @@ export const getStudentPathOptions = ({
+       evidenceCount: state?.attempts ?? 0,
+       masteryStatus: state?.status ?? null,
+       masteredPrerequisites: prereq.masteredPrerequisites,
+-      prerequisiteReadiness: prereq.readiness,
+       curriculumTiming: timing,
+-      curriculumWindow: timingInfo.window,
+       pacingIsProvisional: timingInfo.isProvisional,
++      courseOrder,
+       // Real-calendar extras, absent under the provisional provider.
+       calendarTiming: timingInfo.calendarTiming || null,
+       recommendationMode: timingInfo.recommendationMode || 'normal',
+@@ -426,14 +427,11 @@ export const getStudentPathOptions = ({
+       calendarDaysUntilReinforcement: timingInfo.calendarDaysUntilReinforcement ?? 0,
+       unscheduled: Boolean(timingInfo.unscheduled),
+       curriculumTitle: timingInfo.window?.title || null,
+-      accelerationDistance: Math.max(0, timingInfo.distance),
+       teacherPriority,
+       unmetPrerequisites: [...prereq.severeGaps, ...prereq.unmetPrerequisites],
+       // Soft gaps travel separately so a screen can offer help without a screen
+       // elsewhere reading them as a reason to close the skill.
+       supportingSkillGaps: prereq.supportiveShortfall,
+-      scaffoldingSuggested: prereq.scaffoldingSuggested,
+-      relatedSkills: prereq.relatedSkills,
+       // The remediation target: the weakest required prerequisite, so a caller
+       // never has to guess where to send the student.
+       remediationTarget: prereq.severeGaps[0] || prereq.unmetPrerequisites[0] || null,
+diff --git a/src/platform/path/weeklyPathPlan.js b/src/platform/path/weeklyPathPlan.js
+index 5ade76898..cd745a262 100644
+--- a/src/platform/path/weeklyPathPlan.js
++++ b/src/platform/path/weeklyPathPlan.js
+@@ -256,6 +256,8 @@ export const buildWeeklyPathPlan = ({
+     // Both engines' views, so a teacher screen can show "the curriculum said
+     // this, the student's history said that" rather than one merged number.
+     engineRowCount: rows.length,
++    // Chosen by course order alone (no calendar, no pacing set, no lesson of the class): a screen says so.
++    courseOrder: rows.filter((row) => row.courseOrder).map((row) => row.skillId),
+     instructionalContext: { currentInstructionSkills, prerequisiteOfCurrent, openAssignmentSkills },
+   };
+ };
+diff --git a/src/platform/teacher/cognitiveDemand.js b/src/platform/teacher/cognitiveDemand.js
+index fb159f5ec..900d3fba6 100644
+--- a/src/platform/teacher/cognitiveDemand.js
++++ b/src/platform/teacher/cognitiveDemand.js
+@@ -138,7 +138,15 @@ export const demandFindings = ({ demand = [], difficulty = [] } = {}) => {
+   // cannot be weak at reasoning it has not been asked for, and no amount of
+   // staring at accuracy figures reveals an absence.
+   const neverAsked = demand.filter((cell) => cell.attempts === 0);
+-  if (neverAsked.length) {
++  // Nothing answered at all is not a gap in the lessons: a class may simply not have started.
++  if (neverAsked.length === demand.length && difficulty.every((cell) => cell.attempts === 0)) {
++    findings.push({
++      kind: 'coverage',
++      headline: 'Nothing is counted here yet',
++      detail: 'This page has no answered questions to read for this class, so it says nothing about what the class can do.',
++      confidence: CONFIDENCE.NONE,
++    });
++  } else if (neverAsked.length) {
+     findings.push({
+       kind: 'coverage',
+       headline: `No DOK ${neverAsked.map((cell) => cell.dok).join(' or ')} evidence at all`,
+diff --git a/tests/platform/secondSchoolTrueWords.test.mjs b/tests/platform/secondSchoolTrueWords.test.mjs
+new file mode 100644
+index 000000000..b5d6bbd24
+--- /dev/null
++++ b/tests/platform/secondSchoolTrueWords.test.mjs
+@@ -0,0 +1,100 @@
++// A SCHOOL WITH NO CALENDAR, NO PACING AND NO WORK YET IS TOLD NOTHING THAT IS NOT SO.
++//
++// Grades 6 to 8 have no calendar. With no pacing set either, the Path takes a class's skills in course order. That is a
++// fair way to choose, and no news about the class: "Your class is working on this now" was said of a class that had never
++// been given a lesson. The same school read "the level the student is steady at" about students who had answered nothing.
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import React from 'react';
++import { renderToStaticMarkup } from 'react-dom/server';
++import { buildStudentPathOptions } from '../../src/platform/path/studentPathOptions.js';
++import { explainForStudent, explainRecommendationEvidence } from '../../src/platform/path/recommendationEngine.js';
++import { buildWeeklyPathPlan } from '../../src/platform/path/weeklyPathPlan.js';
++import { buildStudentLearningProfile } from '../../src/platform/profile/studentLearningProfile.js';
++import { demandFindings } from '../../src/platform/teacher/cognitiveDemand.js';
++
++const NOW = Date.parse('2026-12-16T18:00:00.000Z');
++const student = { id: 's1', gradesByAssignment: {} };
++const lessonOn = (code) => ({ id: 'a1', title: 'First lesson', questions: [{ questionId: 'q1', alignments: [{ framework: 'teks', role: 'primary', code }] }] });
++const options = ({ courseId = 'grade7', pacing = null, assignments = [] } = {}) => buildStudentPathOptions({ student, courseId, pacing, assignments, nowValue: NOW });
++const said = (built) => Object.values(built).filter(Array.isArray).flat().filter((row) => row?.skillId)
++  .map((row) => ({ code: row.skillId, words: [explainForStudent(row), ...explainRecommendationEvidence(row, null, { unitTitle: null }).map((item) => item.text)].join(' ') }));
++const ABOUT_THE_CLASS = /Your class (is working on this now|has already covered this|covered this earlier)/;
++
++test('no calendar and no pacing: skills are offered, and nothing is said about what the class is doing', () => {
++  const rows = said(options());
++  assert.ok(rows.length > 10, 'the Path still offers skills');
++  assert.deepEqual(rows.filter(({ words }) => ABOUT_THE_CLASS.test(words)), []);
++  assert.ok(rows.some(({ words }) => words.startsWith('This is a good option right now.')));
++});
++
++test('a lesson far into the course does not make everything before it "covered"', () => {
++  const built = options({ assignments: [lessonOn('7.13A')] });
++  const earlier = Object.values(built).filter(Array.isArray).flat().filter((row) => row?.curriculumTiming === 'review');
++  assert.ok(earlier.length > 0, 'skills before the lesson are offered');
++  assert.deepEqual(said(built).filter(({ code, words }) => code !== 'teks:7.13A' && ABOUT_THE_CLASS.test(words)), []);
++});
++
++test('it is still said where it is known: pacing the teacher set, a skill in a lesson, a course with a calendar', () => {
++  const working = (built) => said(built).filter(({ words }) => /Your class is working on this now/.test(words));
++  assert.ok(working(options({ pacing: { currentWindow: 2 } })).length > 0, 'pacing set by the teacher');
++  assert.deepEqual(working(options({ assignments: [lessonOn('7.2')] })).map(({ code }) => code), ['teks:7.2'], 'only the skill the lesson carries');
++  assert.ok(said(options({ courseId: 'algebra1' })).some(({ words }) => ABOUT_THE_CLASS.test(words)), 'a course whose calendar gives the dates');
++});
++
++test('the order of the skills does not change: only the words do', () => {
++  const order = (built) => ['recommended', 'current', 'available'].map((bucket) => (built[bucket] || []).map((row) => [row.skillId, row.score, row.curriculumTiming]));
++  assert.deepEqual(order(options()), order(options({ pacing: { currentWindow: 1 } })));
++});
++
++let server;
++let View;
++before(async () => {
++  const { createServer } = await import('vite');
++  server = await createServer({ configFile: false, server: { middlewareMode: true, hmr: false, watch: null }, appType: 'custom', logLevel: 'silent', optimizeDeps: { noDiscovery: true, include: [] }, esbuild: { jsx: 'automatic' } });
++  View = (await server.ssrLoadModule('/src/components/teacher/StudentLearningProfileView.jsx')).default;
++});
++after(() => server?.close());
++
++const profileWith = (difficultyProfile) => ({ ...buildStudentLearningProfile({ studentId: 's1', courseId: 'grade7', evidenceEvents: [], masteryProfilesByTeks: {} }), ...(difficultyProfile ? { difficultyProfile } : {}) });
++const page = ({ pacing = null, assignments = [], profile = profileWith() } = {}) => renderToStaticMarkup(React.createElement(View, {
++  studentName: 'Iris Fenwick', profile, plan: buildWeeklyPathPlan({ options: options({ pacing, assignments }), courseId: 'grade7', profile, now: NOW }),
++})).replace(/<!-- -->/g, '');
++
++test('the teacher reads why a skill and a level were chosen, and neither claims what nobody knows', () => {
++  const html = page();
++  assert.match(html, /Chosen in course order, because this class has no pacing to follow yet\./);
++  assert.match(html, /Difficulty and depth: the middle level, until there is enough work to go by/);
++  assert.doesNotMatch(html, /what the class is learning now|steady at now/);
++});
++
++test('with pacing set and a steady level, the teacher reads what was always there', () => {
++  const html = page({ pacing: { currentWindow: 1 }, profile: profileWith({ stableBand: 3, workingBand: 3 }) });
++  assert.match(html, /It is part of what the class is learning now\./);
++  assert.match(html, /Difficulty and depth: the level the student is steady at now/);
++  assert.doesNotMatch(html, /course order|until there is enough work/);
++});
++
++test('beside a skill in course order, a skill of the class\'s own lesson keeps its reason', () => {
++  const html = page({ assignments: [lessonOn('7.2')] });
++  assert.match(html, /It is part of what the class is learning now\./);
++  assert.match(html, /Chosen in course order/);
++});
++
++const cells = (attempts) => attempts.map((count, index) => ({ dok: index + 1, band: index + 1, attempts: count, students: count ? 1 : 0, accuracy: count ? 1 : null, confidence: count ? 'thin' : 'none' }));
++test('Demand & Complexity: a class with nothing answered is not told its lessons lack thinking', () => {
++  const headlines = (demand, difficulty) => demandFindings({ demand: cells(demand), difficulty: cells(difficulty) }).map((finding) => finding.headline);
++  assert.ok(headlines([0, 0, 0], [0, 0, 0, 0]).includes('Nothing is counted here yet'));
++  assert.ok(!headlines([0, 0, 0], [0, 0, 0, 0]).some((line) => /evidence at all/.test(line)));
++  assert.ok(headlines([4, 0, 0], [4, 0, 0, 0]).includes('No DOK 2 or 3 evidence at all'), 'a real gap is still named');
++  assert.ok(headlines([4, 0, 0], [0, 0, 0, 0]).includes('No DOK 2 or 3 evidence at all'), 'also when no question has a difficulty');
++});
++
++test('Mastery names the student\'s own course; the demo student is said to be made up, in plain words', () => {
++  const read = (file) => readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8');
++  assert.match(read('src/TexasStandardsDashboard.jsx'), /getTexasCourse\(classes\.find\(\(entry\) => entry\.classId === selectedStudent\.classId\)\?\.course\)\?\.label \|\| selectedCourse\?\.label/);
++  const demo = read('src/components/demo/DemoExperience.jsx');
++  assert.match(demo, /Demo: this student is made up\. No real record is changed\./);
++  assert.doesNotMatch(demo, /Synthetic account|Production records/);
++});

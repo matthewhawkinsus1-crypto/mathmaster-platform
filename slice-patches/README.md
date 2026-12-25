@@ -13,6 +13,7 @@ Apply with `git apply --index`, in the order given. **Each row that applies: swi
 | `CR-1` | `9ed141a306b76f12ab9ecbdab2611b5b5056de9262944ca4108d3435003ca8f8` | `fc071650befb5a6b7c2e8186b339c6b25ae02998` | Switch off. Recut: the same four changes in `DemoExperience.jsx`, on lines `main` has reworded; its ledger file joined with `main`'s |
 | `CR-1-VITE`, on `CR-1` | `537bb239039e464ac9f08bf50d0ae5bede83a4d6e21cedf7206a6cc6a64f2f4f` | `1a02cd0cec37179f8e870c08b5bda61784f11bbf` | Recut: the same lines, moved |
 | All four: `CR-1`, `CR-1-VITE`, row 508, `DOK-NUMBER` | | `0be64874c115e946ee51bcb97691714a64102767` | 41 platform tests pass |
+| `SECOND-SCHOOL-TRUE-WORDS`, alone on `main` `6542e086487e` | `27c63387b5addc70807c522fd69ee3008105d0fb4d862a8165fdebf73e978d78` | `612c157222b9866a949e51431f54ad02e042e72b` | OWNER-GATED, with audit one. No switch. Details on the status page |
 | `EV-1`, `EV-1-VITE`, `EV-1C` | below | | **Do not use.** They need a new cut, made after #1003 lands: it changes `StudentsRoster.jsx` too |
 
 **The owner's question, O35:** "On a phone, may a student's Learning Profile fit the screen, with DOK and its number on one line?" **Yes, 25 December, 16:00 UTC.**
