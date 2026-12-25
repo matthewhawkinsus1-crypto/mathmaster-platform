@@ -2,6 +2,13 @@
 
 Written by the rostering-designs audit lane. Newest first. Times are UTC, when each verdict was sent to the lanes lead. Private items are left out; the lanes lead has them.
 
+## 2026-12-25 18:06 UTC: teacher-view walk, set 3: NOT YET, one small thing
+
+slice-patches/walk-new-teacher-view/set-3/WHOLE-SET-AFTER-SETS-1-AND-2.patch, sha256 f6c531e91b6e5e3c093c1b7444472c6c5240ec12ddc08331244cd607b8c29a16. Rebuilt by me on sets 1 and 2: tree 3c0567d12aa3 on ec2d0ec5700a, as the lane gives it, and 377d7ea6a8a7 on main 6542e086487e (#1007). Ledger 0 as one change from main.
+
+- **Not yet:** the question editor's new button style gives every button its own text color. So the ↑ and ↓ that cannot be pressed look the same as ones that can. On main they are pale. Every lesson that students have begun has all its arrows shut, so this is the usual case. Cure: a paler look when the button is disabled, and a line in the journey that asks for it.
+- **The rest is right:** the shade at the edge of a table that goes on, the bell times that fit a phone, and the editor read from the left. Its three journeys pass 12 of 12, light and dark, both sizes. Without the set, the shade and the bell times fail on a phone. 480 of 480 near tests, 17 of 17 plain checks.
+
 ## 2026-12-25 17:56 UTC: ON MAIN bbd2fce5a9fd AND ec2d0ec5700a: three walk lanes, Recovery, Assignments and Gate Rider read
 
 Every tree below was rebuilt by me. Each patch and each set gives ledger 0 from main in one step, unless said. Browser runs were sealed: no request left the machine. "The yes" is the owner's, as the lanes lead's page records it; I have not seen it myself.
