@@ -16,8 +16,8 @@ Deliverable: `docs/plans/2026-12-20-solver-on-any-question-design.md` and static
 - **The letter pair is in it** (set E). #1013 has merged; main is `c87620a6588f`.
 - **The lost-work fix `4b63d36e7130`** (tree `6871fea43afd`) and **Start over `0affa8e6c125`** on it (`7a76f722cdcb`): `slice-patches/on-92c7fee4/`, one ledger record joined in each.
 - **The fourteen:** `slice-patches/restack-92c7fee4/` (tree `42984b78bea9`, in one step `cfb77dd834e8`). Three of our own tests went red on the new questions and the two lessons removed; the README there says what each now expects and why. **Audit three, 20:26: patches 1, 4 and 1B TAKE, the rest CONFIRMED,** 306 of 306 tests; no patch waits for an audit. Owed at patch 1's next cut: its test comment "Algebra I and grade 8 are unchanged" is not true, since grade 8 without the accommodation also goes from 2 to 3. No reason to cut for it.
-- **Runs:** `$S/ci/chain25.sh`, log `chain25.progress`; end tree `1facf3f5ec5f`; trees `$S/q6`, `$S/qE`, `$S/qM`. Browser jobs first. At 20:27: `step-algebra-operand` passed; `polish-screens` and `pass3-student-journeys` running.
-- **Next:** when `polish-screens` is green and audit two has confirmed the two files of `on-92c7fee4/`, tell the lead both; then the fourteen when the whole queue is done.
+- **Runs:** `$S/ci/chain25.sh`, log `chain25.progress`; end tree `1facf3f5ec5f`; trees `$S/q6`, `$S/qE`, `$S/qM`. **Browser jobs on the end tree: asked 3, ran 3, all pass, no alarm** (`step-algebra-operand` 20:16, `polish-screens` 20:38, `pass3-student-journeys` 20:47). The platform tests, tool job, first load and ten emulator suites run now.
+- **Next:** `polish-screens` is green; when audit two has confirmed the two files of `on-92c7fee4/`, tell the lead both; then the fourteen when the whole queue is done.
 
 ## NEW BASE, 25 Dec, 18:25 UTC: `3ddc815015ae` (#1013), by the lead's word, until it merges
 
