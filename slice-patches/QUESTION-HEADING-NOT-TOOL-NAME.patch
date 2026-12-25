@@ -1,0 +1,502 @@
+From e6a95a3f5cace3dd945beb9a5c2ea274de3fd93a Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 16:21:55 +0000
+Subject: [PATCH 1/2] A question is headed "Your work" or "Your answer", not
+ with our tool's name
+
+Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
+---
+ .../notes/question-heading-not-tool-name.md   | 15 +++++
+ src/FractionGrader.jsx                        |  2 +-
+ src/GraphLine.jsx                             |  2 +-
+ src/GraphScenarioMatch.jsx                    |  2 +-
+ src/LiteralGrader.jsx                         |  2 +-
+ src/NumberLine.jsx                            |  2 +-
+ src/OrderedPairGrader.jsx                     |  2 +-
+ src/SystemGrader.jsx                          |  2 +-
+ src/TableGrader.jsx                           |  2 +-
+ .../ConstraintFunctionBuilder.jsx             |  2 +-
+ src/tools/responseFormats/ResponseFormats.jsx | 10 ++--
+ src/tools/shared/ToolShell.jsx                | 26 ++++++++-
+ .../assignmentChromeJourneys.mjs              | 39 ++++++++++++-
+ .../graphScenarioVisualMatchBoard.test.mjs    |  3 +-
+ .../questionHeadingNotToolName.test.mjs       | 55 +++++++++++++++++++
+ 15 files changed, 149 insertions(+), 17 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/question-heading-not-tool-name.md
+ create mode 100644 tests/platform/questionHeadingNotToolName.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/question-heading-not-tool-name.md b/docs/plans/switch-ledger/notes/question-heading-not-tool-name.md
+new file mode 100644
+index 000000000..61b92cb33
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/question-heading-not-tool-name.md
+@@ -0,0 +1,15 @@
++# A question is headed "Your work" or "Your answer", not with our tool's name (lane: polish fixes, question screen; polish walk rows 65, 68 and 123)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
++
++**What was wrong:** the heading over a student's work was the name of our tool or of a question format: "Polynomial Workshop", "Systems Workspace", "Literal Equations", with a tag such as "Algebra II · Factoring" or "Multiselect". None of it says what to do.
++
++**What changes, inside a question:** a tool's name becomes "Your work", an older answer box's heading becomes "Your answer", and the tag goes with the name. The four response formats keep their headings ("Select the answers") and lose the tag.
++
++**What does not:** a heading that says the task ("Find the Missing Term") and its tag; "Many correct answers" on the function builder; "Complete Each Part"; a teacher's Math Tools, where a tool keeps its name and tag. Marking, tries, what is saved. The fold "About this tool" is remembered as before.
++
++**Left of row 65:** the tag "GUIDED NOTES · CLASSWORK" on a STAAR review.
++
++**Two checks moved, because the words are the change:** `graphScenarioVisualMatchBoard.test.mjs` ("Visual Match Board" is now "Your work"), and `noEmptyFormula` in `tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs`, which finds the answer box by its heading ("Literal Equations" is now "Your answer").
++
++Held by `questionHeadingNotToolName.test.mjs`, which also catches a new tool whose heading is a name, and by `plainHeading` in `tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs`.
+diff --git a/src/FractionGrader.jsx b/src/FractionGrader.jsx
+index 855b3e8a8..a36bd4ff9 100644
+--- a/src/FractionGrader.jsx
++++ b/src/FractionGrader.jsx
+@@ -45,7 +45,7 @@ export default function FractionGrader({ question, onStateChange, onUndoStateCha
+ 
+   return (
+     <div>
+-      <h2 className="mathmaster-grader-heading" style={{ color: 'var(--mm-text-strong)', marginTop: 0 }}>Fractions</h2>
++      <h2 className="mathmaster-grader-heading" style={{ color: 'var(--mm-text-strong)', marginTop: 0 }}>Your answer</h2>
+       {display.prompt && <QuestionPrompt>{display.prompt}</QuestionPrompt>}
+       {display.expressionLatex && (
+         <div style={{ margin: '34px auto', fontSize: 'calc(30 * var(--mm-px))', fontWeight: 'bold', color: 'var(--mm-primary)', width: 'fit-content', maxWidth: '100%' }}>
+diff --git a/src/GraphLine.jsx b/src/GraphLine.jsx
+index b3c8626ff..71e3ce193 100644
+--- a/src/GraphLine.jsx
++++ b/src/GraphLine.jsx
+@@ -55,7 +55,7 @@ export default function GraphLine({ question, onStateChange, onUndoStateChange,
+   const grade = (id) => feedback?.partGrades?.find((part) => part.id === id);
+   return (
+     <div>
+-      <h2 style={{ color: 'var(--mm-text-strong)', marginTop: 0 }}>Graphing Lines</h2>
++      <h2 style={{ color: 'var(--mm-text-strong)', marginTop: 0 }}>Your work</h2>
+       <QuestionPrompt>{prompt || 'Identify the slope $m$ and the y-intercept $b$.'}</QuestionPrompt>
+       {showEquation && displayedEquation && <div style={{ fontSize: 'calc(27 * var(--mm-px))', fontWeight: 'bold', margin: '26px auto', color: 'var(--mm-primary)', background: 'var(--mm-surface-sunken)', padding: '18px 24px', borderRadius: '10px', width: 'fit-content', maxWidth: '100%', boxSizing: 'border-box' }}><MathDisplay value={displayedEquation} format={equationLatex ? 'latex' : 'ascii-math'} ariaLabel={generatedEquation ? `Equation ${generatedEquation}` : null} /></div>}
+       <QuestionVisual question={question} includeGraph={false} />
+diff --git a/src/GraphScenarioMatch.jsx b/src/GraphScenarioMatch.jsx
+index c2ccc8b6c..3c3d68afc 100644
+--- a/src/GraphScenarioMatch.jsx
++++ b/src/GraphScenarioMatch.jsx
+@@ -239,7 +239,7 @@ export default function GraphScenarioMatch({ question, onStateChange, onUndoStat
+     <div className="graph-scenario-match-tool">
+       <div className="graph-scenario-match-heading-row">
+         <div>
+-          <h2>Visual Match Board</h2>
++          <h2>Your work</h2>
+           <p className="graph-scenario-match-subtitle">Keep the graphs and stories side by side while you compare them.</p>
+         </div>
+         <div className="graph-scenario-match-progress" aria-live="polite">
+diff --git a/src/LiteralGrader.jsx b/src/LiteralGrader.jsx
+index b707dc479..609ee7606 100644
+--- a/src/LiteralGrader.jsx
++++ b/src/LiteralGrader.jsx
+@@ -43,7 +43,7 @@ export default function LiteralGrader({ question, onStateChange, onUndoStateChan
+ 
+   return (
+     <div>
+-      <h2 className="mathmaster-grader-heading" style={{ color: 'var(--mm-text-strong)', marginTop: 0 }}>Literal Equations</h2>
++      <h2 className="mathmaster-grader-heading" style={{ color: 'var(--mm-text-strong)', marginTop: 0 }}>Your answer</h2>
+       <QuestionPrompt>{prompt || (displayedSolveFor ? `Given the formula below, solve for $${displayedSolveFor}$.` : 'Given the formula below, rearrange it as the question asks.')}</QuestionPrompt>
+       {/* Only a question with a formula of its own: with none, this drew an empty pale square. */}
+       {displayedFormula ? (
+diff --git a/src/NumberLine.jsx b/src/NumberLine.jsx
+index a08aaab9a..724c1edf2 100644
+--- a/src/NumberLine.jsx
++++ b/src/NumberLine.jsx
+@@ -48,7 +48,7 @@ export default function NumberLine({ question, onStateChange, onUndoStateChange,
+   const english = named.lang ? 'en' : undefined;
+   return (
+     <div>
+-      <h2 style={{ color: 'var(--mm-text-strong)', marginTop: 0 }}>Number Line</h2>
++      <h2 style={{ color: 'var(--mm-text-strong)', marginTop: 0 }}>Your work</h2>
+       <QuestionPrompt>{prompt || 'Select the correct point on the number line.'}</QuestionPrompt>
+       <div style={{ fontSize: 'calc(24 * var(--mm-px))', fontWeight: 'bold', margin: '20px 0', color: 'var(--mm-primary)' }}>Target: <MathDisplay value={String(target)} inline /></div>
+       <QuestionVisual question={question} />
+diff --git a/src/OrderedPairGrader.jsx b/src/OrderedPairGrader.jsx
+index 7a7055f75..4debf2eb3 100644
+--- a/src/OrderedPairGrader.jsx
++++ b/src/OrderedPairGrader.jsx
+@@ -9,7 +9,7 @@ import { typedEntryNotice } from '../functions/shared/typedEntryGuard.mjs';
+ import TypedEntryNotice from './components/common/TypedEntryNotice.jsx';
+ 
+ export default function OrderedPairGrader({ question, onStateChange, onUndoStateChange, feedback, draftKey }) {
+-  const { prompt, answer, solution, label = 'Ordered Pair' } = question;
++  const { prompt, answer, solution, label = 'Your answer' } = question;
+   const [studentAnswer, setStudentAnswer] = useLocalDraftState(draftKey ? `${draftKey}:ordered-pair` : null, '');
+   // Correctness comes from the shared grading contract so every caller of it —
+   // this screen, the deadline finalizer, the tests — marks alike. Its
+diff --git a/src/SystemGrader.jsx b/src/SystemGrader.jsx
+index 701e6c073..a6883316f 100644
+--- a/src/SystemGrader.jsx
++++ b/src/SystemGrader.jsx
+@@ -51,7 +51,7 @@ export default function SystemGrader({ question, onStateChange, onUndoStateChang
+ 
+   return (
+     <div>
+-      <h2 className="mathmaster-grader-heading" style={{ color: 'var(--mm-text-strong)', marginTop: 0 }}>Systems of Equations</h2>
++      <h2 className="mathmaster-grader-heading" style={{ color: 'var(--mm-text-strong)', marginTop: 0 }}>Your answer</h2>
+       <QuestionPrompt>{prompt || 'Solve the system and enter the solution as an ordered pair $(x, y)$.'}</QuestionPrompt>
+       <EnlargeableFigure label="System of equations workspace" style={{ width: '100%' }} capabilities={{
+         equationInput: { label: 'Both equations and solution entry', studentState: true },
+diff --git a/src/TableGrader.jsx b/src/TableGrader.jsx
+index 3c224478b..f2fa87d9b 100644
+--- a/src/TableGrader.jsx
++++ b/src/TableGrader.jsx
+@@ -93,7 +93,7 @@ export default function TableGrader({ question, onStateChange, onUndoStateChange
+ 
+   return (
+     <div>
+-      {!compact && <h2 className="mathmaster-grader-heading" style={{ color: 'var(--mm-text-strong)', marginTop: 0 }}>Function Table</h2>}
++      {!compact && <h2 className="mathmaster-grader-heading" style={{ color: 'var(--mm-text-strong)', marginTop: 0 }}>Your answer</h2>}
+       {(prompt || !compact) && (
+         <QuestionPrompt>{prompt || 'Complete all missing values in the table.'}</QuestionPrompt>
+       )}
+diff --git a/src/tools/constraintFunctionBuilder/ConstraintFunctionBuilder.jsx b/src/tools/constraintFunctionBuilder/ConstraintFunctionBuilder.jsx
+index fe8e83495..65ebb354f 100644
+--- a/src/tools/constraintFunctionBuilder/ConstraintFunctionBuilder.jsx
++++ b/src/tools/constraintFunctionBuilder/ConstraintFunctionBuilder.jsx
+@@ -151,7 +151,7 @@ export default function ConstraintFunctionBuilder({ questionData = {}, onAction
+   };
+ 
+   return (
+-    <ToolShell title="Constraint-Based Function Builder" subtitle="There is not one secret equation. Build any relation that satisfies every stated characteristic." badge="Many correct answers">
++    <ToolShell title="Constraint-Based Function Builder" subtitle="There is not one secret equation. Build any relation that satisfies every stated characteristic." badge="Many correct answers" badgeForStudents>
+       <TaskCard
+         question={questionData}
+         task="Choose a family and adjust its parameters until the graph satisfies every constraint. Then submit your constructed model."
+diff --git a/src/tools/responseFormats/ResponseFormats.jsx b/src/tools/responseFormats/ResponseFormats.jsx
+index 81c083554..4b39fc43d 100644
+--- a/src/tools/responseFormats/ResponseFormats.jsx
++++ b/src/tools/responseFormats/ResponseFormats.jsx
+@@ -56,10 +56,10 @@ const usePairMap = (pairs) => useMemo(() => choicePairsLookup(pairs), [pairs]);
+ const spokenMathLabel = (text) => String(text ?? '').replace(/\$([^$]+)\$/g, (_, latex) => spokenMathValue(latex)).replace(/\s+/g, ' ').trim();
+ 
+ const SHELL = {
+-  multiselect: { title: 'Select the answers', subtitle: 'Choose every correct answer: exactly as many as the question asks for.', badge: 'Multiselect' },
+-  inlineChoice: { title: 'Complete the statement', subtitle: 'Choose the correct answer from each drop-down menu.', badge: 'Drop-down' },
+-  tileBoxes: { title: 'Move the answers', subtitle: 'Move a tile into each box: drag it, or tap the tile and then tap the box.', badge: 'Drag and drop' },
+-  matchTable: { title: 'Complete the table', subtitle: 'Select the correct answer in each row.', badge: 'Table' },
++  multiselect: { title: 'Select the answers', subtitle: 'Choose every correct answer: exactly as many as the question asks for.' },
++  inlineChoice: { title: 'Complete the statement', subtitle: 'Choose the correct answer from each drop-down menu.' },
++  tileBoxes: { title: 'Move the answers', subtitle: 'Move a tile into each box: drag it, or tap the tile and then tap the box.' },
++  matchTable: { title: 'Complete the table', subtitle: 'Select the correct answer in each row.' },
+ };
+ 
+ export default function ResponseFormats({ questionData = {}, onAction, presentation = null }) {
+@@ -75,7 +75,7 @@ export default function ResponseFormats({ questionData = {}, onAction, presentat
+   else if (model.mode === 'matchTable') body = <MatchTable questionData={questionData} model={model} onAction={onAction} look={look} />;
+   else body = <Multiselect questionData={questionData} model={model} onAction={onAction} look={look} />;
+   return (
+-    <ToolShell title={shell.title} subtitle={shell.subtitle} badge={shell.badge}>
++    <ToolShell title={shell.title} subtitle={shell.subtitle}>
+       <div className={`mm-rf mm-rf--${look}`} data-response-format={model.mode} data-presentation-look={look}>
+         {body}
+       </div>
+diff --git a/src/tools/shared/ToolShell.jsx b/src/tools/shared/ToolShell.jsx
+index 26e876135..05a0d4e34 100644
+--- a/src/tools/shared/ToolShell.jsx
++++ b/src/tools/shared/ToolShell.jsx
+@@ -89,7 +89,31 @@ const WORKSPACE_WIDTHS = { standard: 'min(100%, 1180px)', wide: 'min(100%, 1480p
+  */
+ const ToolShellContext = createContext(null);
+ 
+-export default function ToolShell({ title, subtitle, badge, children, footer, shellKey = null, widthProfile = 'standard', workspaceWidth = WORKSPACE_WIDTHS[widthProfile] || WORKSPACE_WIDTHS.standard, focusOnOpen = true }) {
++/*
++ * A QUESTION IS NOT HEADED WITH THE NAME OF OUR TOOL (polish walk, rows 65,
++ * 68 and 123). "Polynomial Workshop" tells a student nothing about what to do,
++ * so inside a question the heading is "Your work". A heading that says the
++ * task ("Find the Missing Term") stays, and so does its tag. A tool name's tag
++ * is a course or the tool's mode ("Algebra II · Factoring"), so it goes with
++ * the name, unless the tool says it is about the answer (`badgeForStudents`). A
++ * teacher choosing a tool in Math Tools needs both: there, nothing changes.
++ */
++const TOOL_NAMES = new Set([
++  'Calculator technique', 'Complex Plane Lab', 'Constraint-Based Function Builder', 'Controlled Sort', 'Data Modeling Lab',
++  'Exponential ↔ Log Bridge', 'Expression Meaning', 'Function Operations Workbench', 'Graphing', 'Inverse & Composition Lab',
++  'Linear Table Workbench', 'Matrix Lab', 'Multiple representations', 'Open Sort Board', 'Parabola Geometry Lab',
++  'Polynomial Workshop', 'Radical Workshop', 'Regression Calculator', 'Representation Bridge', 'Sign & Solution Analyzer',
++  'Systems Workspace', 'Transformations Lab',
++]);
++
++export default function ToolShell({ badgeForStudents = false, ...shell }) {
++  const inQuestion = Boolean(useAnswerFocusPolicy()); // only a question provides one
++  if (!inQuestion || !TOOL_NAMES.has(shell.title)) return <ToolShellFrame {...shell} />;
++  // The fold "About this tool" is remembered under the tool's own name, as before.
++  return <ToolShellFrame {...shell} shellKey={shell.shellKey || contentKey(`${shell.title}|${shell.subtitle}`)} title="Your work" badge={badgeForStudents ? shell.badge : null} />;
++}
++
++function ToolShellFrame({ title, subtitle, badge, children, footer, shellKey = null, widthProfile = 'standard', workspaceWidth = WORKSPACE_WIDTHS[widthProfile] || WORKSPACE_WIDTHS.standard, focusOnOpen = true }) {
+   useRenderPerformance('ToolShell');
+   const shellRef = useRef(null);
+   const focusPolicy = useAnswerFocusPolicy();
+diff --git a/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs b/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
+index ed739854e..16d98ae2a 100644
+--- a/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
++++ b/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
+@@ -305,7 +305,7 @@ if (wanted('noEmptyFormula')) {
+       await setHeight(page, height);
+       // Every box between the heading and the answer that has a background of its own: its words, if any.
+       const boxes = await page.evaluate(() => {
+-        const heading = [...document.querySelectorAll('.mathmaster-question-stage h2')].find((element) => element.textContent === 'Literal Equations');
++        const heading = [...document.querySelectorAll('.mathmaster-question-stage h2')].find((element) => element.textContent === 'Your answer');
+         return [...heading.parentElement.children]
+           .filter((element) => element !== heading && !element.querySelector('math-field') && element.getBoundingClientRect().height > 8 && getComputedStyle(element).backgroundColor !== 'rgba(0, 0, 0, 0)')
+           .map((element) => element.textContent.trim());
+@@ -726,6 +726,43 @@ if (wanted('statusChip')) {
+   await desktop.context.close();
+ }
+ 
++/* ----------------------------------------------------- plainHeading */
++// plainHeading: a student's question is headed "Your work" or "Your answer", not with the name of our tool or a format's;
++// a heading that says the task stays. In a teacher's Math Tools the tool keeps its name.
++if (wanted('plainHeading')) {
++  const names = /Workshop|Workspace|Workbench|\bLab\b|Bridge|Analyzer|Literal Equations|Algebra II ·|Multiselect/;
++  for (const [question, expected] of [
++    [{ type: 'complexPlaneLab', mode: 'powers', z: { re: 1, im: 1 }, exponent: 2 }, 'Your work'],
++    [{ type: 'functionOperationsLab', mode: 'operations', f: { type: 'linear', a: 2, b: 1 }, g: { type: 'linear', a: -1, b: 4 }, x: 2 }, 'Your work'],
++    [{ type: 'systemsWorkspace', mode: 'matrix', matrix: { a11: 2, a12: 1, b1: 7, a21: 1, a22: -1, b2: -1 } }, 'Your work'],
++    [{ type: 'literal', prompt: 'Solve A = lw for w.', solveFor: 'w', formula: 'A = l*w', acceptedAnswers: ['A/l'] }, 'Your answer'],
++  ]) {
++    const { context, page } = await openOnly(question);
++    for (const height of CHROMEBOOK_HEIGHTS) {
++      await setHeight(page, height);
++      const headings = await page.locator('.mathmaster-question-stage h2, .mathmaster-tool-shell-badge').evaluateAll((all) => all.filter((one) => one.getClientRects().length).map((one) => one.textContent.trim()));
++      check(headings.includes(expected) && !headings.some((one) => names.test(one)), `1366×${height}: ${question.type} is headed "${expected}"`, JSON.stringify(headings));
++    }
++    if (process.env.SCREENSHOTS) await page.screenshot({ path: `${process.env.SCREENSHOTS}/heading-${question.type}.png` });
++    await context.close();
++  }
++  const context = await newSchoolContext(browser, { viewport: CHROMEBOOK.viewport });
++  const page = await context.newPage();
++  const place = `${ORIGIN}/tests/browser/teacherWorkflow/index.html?reset=1&parity=1&p3Over=1`;
++  await page.goto(place, { timeout: 180000 });
++  await page.evaluate(() => window.localStorage.setItem('mathmaster:newTeacherView:harness-teacher-uid', 'on'));
++  await page.goto(place, { timeout: 180000 });
++  await page.locator('nav[aria-label="Teacher places"] button[data-place="setup"]').first().click({ timeout: 180000 });
++  await page.locator('.tn-tabs').getByRole('button', { name: 'Math Tools', exact: true }).click();
++  const tool = page.locator('.mm-tools-lab-list button', { hasText: /^Function Operations/ }).first();
++  await tool.waitFor({ state: 'attached', timeout: 60000 });
++  await tool.evaluate((button) => button.click());
++  const heading = page.locator('.mm-tools-lab-tool .mathmaster-tool-shell-header h2').first();
++  await heading.waitFor({ timeout: 60000 });
++  check((await heading.textContent()).trim() === 'Function Operations Workbench', 'a teacher in Math Tools still reads the tool\'s name', await heading.textContent());
++  await context.close();
++}
++
+ /* ------------------------------------------------------ labTeksLine */
+ // labTeksLine: a student's modeling lab says nothing of a standard it has none of, and still names one it has.
+ if (wanted('labTeksLine')) {
+diff --git a/tests/platform/graphScenarioVisualMatchBoard.test.mjs b/tests/platform/graphScenarioVisualMatchBoard.test.mjs
+index f53473d54..fb31f0c97 100644
+--- a/tests/platform/graphScenarioVisualMatchBoard.test.mjs
++++ b/tests/platform/graphScenarioVisualMatchBoard.test.mjs
+@@ -11,7 +11,8 @@ const source = fs.readFileSync(new URL('../../src/GraphScenarioMatch.jsx', impor
+ const css = fs.readFileSync(new URL('../../src/GraphScenarioMatch.css', import.meta.url), 'utf8');
+ 
+ test('graph/scenario matching is a visual click-to-connect board instead of dropdown matching', () => {
+-  assert.match(source, /Visual Match Board/);
++  // Moved from "Visual Match Board": a student's question is not headed with the name of our tool (polish walk, row 123).
++  assert.match(source, /<h2>Your work<\/h2>/);
+   assert.match(source, /Select a graph/);
+   assert.match(source, /selectScenario/);
+   assert.match(source, /graph-scenario-connector-layer/);
+diff --git a/tests/platform/questionHeadingNotToolName.test.mjs b/tests/platform/questionHeadingNotToolName.test.mjs
+new file mode 100644
+index 000000000..e6085e798
+--- /dev/null
++++ b/tests/platform/questionHeadingNotToolName.test.mjs
+@@ -0,0 +1,55 @@
++// Polish walk, rows 65, 68 and 123: inside a student's question the heading is not the name of our tool, and no tag beside
++// it names a course or a question format. In Math Tools, where a teacher chooses a tool, its name and tag stay.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync, readdirSync } from 'node:fs';
++import React from 'react';
++import { renderToStaticMarkup } from 'react-dom/server';
++import { createServer } from 'vite';
++
++const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
++const shell = read('src/tools/shared/ToolShell.jsx');
++const names = new Set([...shell.match(/const TOOL_NAMES = new Set\(\[([\s\S]*?)\]\)/)[1].matchAll(/'([^']+)'/g)].map((m) => m[1]));
++
++test('a question draws "Your work" for a tool name, and Math Tools draws the name', async () => {
++  const server = await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'silent' });
++  try {
++    const { default: ToolShell } = await server.ssrLoadModule('/src/tools/shared/ToolShell.jsx');
++    const { AnswerFocusPolicyProvider } = await server.ssrLoadModule('/src/platform/interaction/answerFocusPolicy.js');
++    const draw = (props, asked) => {
++      const tool = React.createElement(ToolShell, props, 'work');
++      const html = renderToStaticMarkup(asked ? React.createElement(AnswerFocusPolicyProvider, { allowed: false }, tool) : tool);
++      return { heading: html.match(/<h2[^>]*>([^<]*)<\/h2>/)[1], tag: html.match(/mathmaster-tool-shell-badge"[^>]*>([^<]*)</)?.[1] ?? null };
++    };
++    const workshop = { title: 'Polynomial Workshop', subtitle: 'Factor.', badge: 'Algebra II · Factoring' };
++    assert.deepEqual(draw(workshop, true), { heading: 'Your work', tag: null });
++    assert.deepEqual(draw(workshop, false), { heading: 'Polynomial Workshop', tag: 'Algebra II · Factoring' });
++    // A heading that says the task is kept, and a tag that says something about the answer.
++    assert.deepEqual(draw({ title: 'Find the Missing Term', badge: 'Sequence pattern' }, true), { heading: 'Find the Missing Term', tag: 'Sequence pattern' });
++    assert.deepEqual(draw({ title: 'Constraint-Based Function Builder', badge: 'Many correct answers', badgeForStudents: true }, true), { heading: 'Your work', tag: 'Many correct answers' });
++  } finally {
++    await server.close();
++  }
++});
++
++test('every tool heading that is a name and not a task is on the list', () => {
++  // A new tool called "… Lab" is caught here, before a student reads it.
++  const looksLikeAName = /\b(Lab|Workshop|Workspace|Workbench|Bridge|Analyzer|Builder|Board|Calculator|technique)$/;
++  const titles = [];
++  for (const file of readdirSync(new URL('../../src/tools', import.meta.url), { recursive: true })) {
++    if (!file.endsWith('.jsx') || file.startsWith('shared')) continue;
++    const code = read(`src/tools/${file}`);
++    for (const m of code.matchAll(/(?:<ToolShell\s+title=|^\s+title=|\btitle: )(?:"([^"\n]+)"|'([^'\n]+)')/gm)) titles.push(m[1] || m[2]);
++    for (const m of code.matchAll(/title=\{controlled \? '([^']+)' : '([^']+)'\}/g)) titles.push(m[1], m[2]);
++  }
++  const found = titles.filter((title) => looksLikeAName.test(title));
++  assert.ok(found.length >= 20, `the tools' titles were read (${found.length})`);
++  assert.deepEqual([...new Set(found.filter((title) => !names.has(title)))], []);
++});
++
++test('the older answer boxes and the response formats name no tool or format', () => {
++  for (const file of ['LiteralGrader', 'FractionGrader', 'SystemGrader', 'TableGrader']) assert.match(read(`src/${file}.jsx`), /<h2[^>]*>Your answer<\/h2>/, file);
++  assert.match(read('src/OrderedPairGrader.jsx'), /label = 'Your answer'/);
++  for (const file of ['NumberLine', 'GraphLine', 'GraphScenarioMatch']) assert.match(read(`src/${file}.jsx`), /<h2[^>]*>Your work<\/h2>/, file);
++  assert.doesNotMatch(read('src/tools/responseFormats/ResponseFormats.jsx'), /badge/);
++});
+-- 
+2.43.0
+
+
+From aac04fc550d80a8c139cbfc95e6e7d01a24a06da Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 16:22:13 +0000
+Subject: [PATCH 2/2] Ledger: a question is headed "Your work" or "Your
+ answer", box a
+
+Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
+---
+ docs/plans/switch-ledger/src/FractionGrader.jsx.json          | 3 +++
+ docs/plans/switch-ledger/src/GraphLine.jsx.json               | 3 +++
+ docs/plans/switch-ledger/src/GraphScenarioMatch.jsx.json      | 3 +++
+ docs/plans/switch-ledger/src/LiteralGrader.jsx.json           | 3 ++-
+ docs/plans/switch-ledger/src/NumberLine.jsx.json              | 3 +++
+ docs/plans/switch-ledger/src/OrderedPairGrader.jsx.json       | 3 +++
+ docs/plans/switch-ledger/src/SystemGrader.jsx.json            | 3 +++
+ docs/plans/switch-ledger/src/TableGrader.jsx.json             | 3 +++
+ .../ConstraintFunctionBuilder.jsx.json                        | 3 +++
+ .../src/tools/responseFormats/ResponseFormats.jsx.json        | 4 ++++
+ docs/plans/switch-ledger/src/tools/shared/ToolShell.jsx.json  | 3 +++
+ 11 files changed, 33 insertions(+), 1 deletion(-)
+ create mode 100644 docs/plans/switch-ledger/src/FractionGrader.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/GraphLine.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/GraphScenarioMatch.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/NumberLine.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/OrderedPairGrader.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/SystemGrader.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/TableGrader.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/tools/constraintFunctionBuilder/ConstraintFunctionBuilder.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/tools/responseFormats/ResponseFormats.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/tools/shared/ToolShell.jsx.json
+
+diff --git a/docs/plans/switch-ledger/src/FractionGrader.jsx.json b/docs/plans/switch-ledger/src/FractionGrader.jsx.json
+new file mode 100644
+index 000000000..948851be7
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/FractionGrader.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"0efeadf93a507c8c","at":"+48","box":"a","what":"A question is headed Your work or Your answer, not with our tool's name (waits for the owner's yes) (notes/question-heading-not-tool-name.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/GraphLine.jsx.json b/docs/plans/switch-ledger/src/GraphLine.jsx.json
+new file mode 100644
+index 000000000..8181213d6
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/GraphLine.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"1b3cd887faf089c5","at":"+58","box":"a","what":"A question is headed Your work or Your answer, not with our tool's name (waits for the owner's yes) (notes/question-heading-not-tool-name.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/GraphScenarioMatch.jsx.json b/docs/plans/switch-ledger/src/GraphScenarioMatch.jsx.json
+new file mode 100644
+index 000000000..6ff9a8ebc
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/GraphScenarioMatch.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"4b225575d97578b4","at":"+242","box":"a","what":"A question is headed Your work or Your answer, not with our tool's name (waits for the owner's yes) (notes/question-heading-not-tool-name.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/LiteralGrader.jsx.json b/docs/plans/switch-ledger/src/LiteralGrader.jsx.json
+index a517a9550..a8d2f1fcf 100644
+--- a/docs/plans/switch-ledger/src/LiteralGrader.jsx.json
++++ b/docs/plans/switch-ledger/src/LiteralGrader.jsx.json
+@@ -1,4 +1,5 @@
+ [
+ {"key":"31b2a2303d27e911","at":"+48,6","box":"a","what":"The formula box is drawn only when the question has a formula (waits for the owner's yes) (notes/no-empty-formula-box.md)"},
+-{"key":"4f4c9c2fc44a321d","at":"+58,5","box":"a","what":"On an equation question the variable stands beside its answer box, for the owner's yes (notes/label-beside-its-box.md)"}
++{"key":"4f4c9c2fc44a321d","at":"+58,5","box":"a","what":"On an equation question the variable stands beside its answer box, for the owner's yes (notes/label-beside-its-box.md)"},
++{"key":"e5190fbc454965a5","at":"+46","box":"a","what":"A question is headed Your work or Your answer, not with our tool's name (waits for the owner's yes) (notes/question-heading-not-tool-name.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/NumberLine.jsx.json b/docs/plans/switch-ledger/src/NumberLine.jsx.json
+new file mode 100644
+index 000000000..8a938b805
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/NumberLine.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"9d43d3662ae47463","at":"+51","box":"a","what":"A question is headed Your work or Your answer, not with our tool's name (waits for the owner's yes) (notes/question-heading-not-tool-name.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/OrderedPairGrader.jsx.json b/docs/plans/switch-ledger/src/OrderedPairGrader.jsx.json
+new file mode 100644
+index 000000000..4949090db
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/OrderedPairGrader.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"03883defae492f01","at":"+12","box":"a","what":"A question is headed Your work or Your answer, not with our tool's name (waits for the owner's yes) (notes/question-heading-not-tool-name.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/SystemGrader.jsx.json b/docs/plans/switch-ledger/src/SystemGrader.jsx.json
+new file mode 100644
+index 000000000..be3e4fa90
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/SystemGrader.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"a4bcbdebcc570c8c","at":"+54","box":"a","what":"A question is headed Your work or Your answer, not with our tool's name (waits for the owner's yes) (notes/question-heading-not-tool-name.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/TableGrader.jsx.json b/docs/plans/switch-ledger/src/TableGrader.jsx.json
+new file mode 100644
+index 000000000..5b34b8de0
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/TableGrader.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"489d5f878322120f","at":"+96","box":"a","what":"A question is headed Your work or Your answer, not with our tool's name (waits for the owner's yes) (notes/question-heading-not-tool-name.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/tools/constraintFunctionBuilder/ConstraintFunctionBuilder.jsx.json b/docs/plans/switch-ledger/src/tools/constraintFunctionBuilder/ConstraintFunctionBuilder.jsx.json
+new file mode 100644
+index 000000000..7cc18ee75
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/tools/constraintFunctionBuilder/ConstraintFunctionBuilder.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"17648a5fdcee97ec","at":"+154","box":"a","what":"A question is headed Your work or Your answer, not with our tool's name (waits for the owner's yes) (notes/question-heading-not-tool-name.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/tools/responseFormats/ResponseFormats.jsx.json b/docs/plans/switch-ledger/src/tools/responseFormats/ResponseFormats.jsx.json
+new file mode 100644
+index 000000000..a8166d9ee
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/tools/responseFormats/ResponseFormats.jsx.json
+@@ -0,0 +1,4 @@
++[
++{"key":"22464e0a451f1092","at":"+78","box":"a","what":"A question is headed Your work or Your answer, not with our tool's name (waits for the owner's yes) (notes/question-heading-not-tool-name.md)"},
++{"key":"f3d9fe4a836486e1","at":"+59,4","box":"a","what":"A question is headed Your work or Your answer, not with our tool's name (waits for the owner's yes) (notes/question-heading-not-tool-name.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/tools/shared/ToolShell.jsx.json b/docs/plans/switch-ledger/src/tools/shared/ToolShell.jsx.json
+new file mode 100644
+index 000000000..bfbb8fa30
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/tools/shared/ToolShell.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"a465e7bbf38c5e2c","at":"+92,25","box":"a","what":"A question is headed Your work or Your answer, not with our tool's name (waits for the owner's yes) (notes/question-heading-not-tool-name.md)"}
++]
+-- 
+2.43.0
+

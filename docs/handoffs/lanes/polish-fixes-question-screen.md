@@ -1,5 +1,13 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
+## 25 Dec, 16:22 UTC: claimed and built, not delivered: a question is not headed with our tool's name (rows 65, 68, 123)
+
+- **`QUESTION-HEADING-NOT-TOOL-NAME` `02552e6cdcd2`, tree `613ea56990ed`, on main `bbd2fce5a9fd`. OWNER-GATED:** "Inside a student's question, may the heading say 'Your work' or 'Your answer' and not the name of our tool, such as 'Polynomial Workshop'?" **Recommendation:** yes.
+- **Checked first:** the walk page marks the three rows NOBODY and "both views"; no claim on the lead's board. The claim went to the lead before the build.
+- **Ran:** 1,281 unit tests in the files that read what it changes, 0 fail; the new test is red with each of three parts taken out; lint 0; ledger 0.
+- **Two checks moved, named here as the rule asks:** `graphScenarioVisualMatchBoard.test.mjs`, "Visual Match Board" to "Your work"; `noEmptyFormula` in `assignmentChromeJourneys.mjs`, which finds the box by its heading, "Literal Equations" to "Your answer". The words are the change itself.
+- **Not run yet:** its browser case `plainHeading`, any CI job, first load by content, pictures. **Left of row 65:** the tag "GUIDED NOTES · CLASSWORK" on a STAAR review.
+
 ## 25 Dec, 16:13 UTC: the owner's yes for the function cards (O75) and the example heard (O72)
 
 - **From the lanes lead, 16:11 UTC, in short:** the owner answered the questions digest between 15:59 and 16:10 (`docs/handoffs/lanes-lead.md` on `claude/lanes-lead`, "OWNER'S ANSWERS"). A yes there is a yes to build and to the words as the digest gave them; the merge is still asked by number. A patch on an answered number goes to READY once its cut, its audit's word and its jobs are in; if it shows anything the digest's line did not say, it is still owner-gated. A lane that finishes takes the next row: a walk's fault nobody holds, then the next open row of the polish walk page that shows on a new view; a CLAIM line first.
