@@ -2,6 +2,65 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## 25 December 2026, 16:21 UTC: seven lanes' new cuts on main's tip: 32 files read, 31 good, one needs a line changed
+
+**Base for all:** main `bbd2fce5a9fd`, tree `6af0a9685736`. I rebuilt every tree from scratch and each is the lane's. For each: the ledger is 0 (from main over the whole stack where it stands on others), the order test and its own tests pass, none skipped, but for the one named below. "Same lines" means that every added and removed line of code, tests and notes is that of the cut I took before, and each record's file, key, box and reason was compared.
+
+**TAKE here means the reading is done. Every one still owes its lane's CI jobs, `polish-screens` among them, before READY; a red there takes the word back.** The owner's answers are read from the lanes lead's board of 25 December.
+
+| Lane | Patch | sha256 | Tree | Verdict |
+| --- | --- | --- | --- | --- |
+| Assignments, Library | `EDITOR-TWO-TOGETHER` | `bd043224ca1d` | `cf808f73e534` | CONFIRMED. Same file; main's new placing of copies is beside it, not under it |
+| | `APPROVED-TWELVE-TOGETHER`, my parts (O45, O46, O47, O48) | `55fc493961ec` | `e3088c49256b` | **TAKE WITH ONE CHANGE**, below |
+| | `HELD-EXIT-TICKET-TIMING-ENDS-UPGRADE` | `3b402f3b7b23` | `d0f459ab1768` | CONFIRMED, same lines; waits for the owner |
+| | `EDITOR-NAMES-GRADE-EXPORT`, alone | `7b90a06f3607` | `06a59f0344fc`, not rebuilt alone | same lines; read inside `59e435ee13c6` |
+| Teacher data | `TEST-CHECKS-TEN-LINES` | `019aaf965bc1` | `4e683c4cb3ef` | TAKE (Q389, O28) |
+| | `02-WHAT-SET-A-LEAVES` | `a14ac3cb552d` | `b2c5e220806a` | CONFIRMED, same lines |
+| | `FAILURE-NOTICES-NOT-READ` | `e481299af518` | `234805a6102e` | TAKE: one heading joined with main's level |
+| | `CASE-REVIEW-WORDS` | `c8f761397e6e` | `43c998c8cf20` | CONFIRMED, same lines |
+| | `STUDENT-ASSIGNMENTS-OPENS` | `7812a5ab86c8` | `66af1985389a` | CONFIRMED, same file |
+| | `TEACHER-SCREEN-WORDS` | `e12b1feb7d96` | `b8472268f972` | TAKE |
+| | `NOT-ENOUGH-WORK-YET-WORDS` | `2af1ef53893b` | `fcf7bafbf8b9` | TAKE (O25 for its few bytes, which I did not measure) |
+| | `GRADE-EXPORT-REASON-WORDS` | `76bd91238ce4` | `48ac32c77641` | CONFIRMED, same lines; waits for the owner |
+| | `03-HOME-CARD-OWN-RETESTS` | `85a25395d651` | `bc4909c2c10c` | TAKE once the owner says yes |
+| | `TEST-CHECKS-HEADINGS` | `c57a3d9723f3` | `bdb8ed575f0c` | TAKE (Q356 item 8, O28) |
+| Evidence screens | `SET-1-ROW-37-AND-EXPORT-BUTTON` | `23cc225cf6d8` | `3f0146d1bc2e` | CONFIRMED: the lines of the two I took, no more |
+| | `SET-1B-ACTION-CENTER-SENTENCE` | `f72d06e5f022` | `03e5af589e9e` | TAKE (O64) |
+| | `SET-2-OWNER-GATED-ON-SET-1` | `9abf23668c93` | `1c9f719ec405` | TAKE once the owner says yes to each of its six |
+| First hour | `new-view-keeps-shared-button-look` | `806312391fd9` | `8390af6a3df3` | TAKE |
+| | `export-says-late-answers-wait` | `fd78087eea1c` | `31abe9f4a196` | CONFIRMED, same file (O77) |
+| Chromebook day | `PATH-KEEPS-TYPED-ANSWER` | `36ea9a13352c` | `4732aa167305` | CONFIRMED, same lines (O40) |
+| | `WARMUP-CLOSED-WORDS` | `20f4c3c8146d` | `985f0070dc1e` | TAKE: the note alone changed, and is true |
+| | `TEST-TIME-WARNING-WORDS` | `5ab63357e475` | `960678ffabf4` | CONFIRMED, same file |
+| | `HELD-OWN-NUMBERS-KEEP-THE-ANSWER` | `83834d71dd97` | `6c273fac0c60` | CONFIRMED, same lines; not driven again |
+| Accessibility | the four: `01` `fae199d92c6a`, `02` `2c47b79b1801`, `03` `5e02d0244cac`, `04` `a02ac66b017f` | | `5b55bb420995` | CONFIRMED, same lines (Q347, Q356) |
+| | on them, `05` `1d1a5d8eac69`, `06` `bce39120ecd1`, `07` `e56f2f25f2a6` | | `7833f41a34b6` | CONFIRMED, same lines |
+| | `DISCIPLINE-1-HELD-KEY-ONCE` | `eed0dcc1eab3` | `92f24f65eacf` | CONFIRMED, same lines, now first and alone (O85) |
+| | `DISCIPLINE-2` `73f316c9848d`, `-3` `69faf1616c31` | | `dddcde097c95` | CONFIRMED, same lines; wait for the owner |
+| Coordinator reports | `CR-1` `9ed141a306b7`, `CR-1-VITE` `537bb239039e` | | `1a02cd0cec37` | CONFIRMED: the four changes joined to main's new demo words |
+| Top twenty | `rows-34-35-36-projector-and-medal` | `4ac9b3a63a10` | `44076152fb9c` | CONFIRMED: the lines of the two I took, no more |
+| | `graded-means-finished` `ed79b8c9c809`, `reset-pin-looks-off` `6a3e619d6f07` | | `1cb6f747ef5d`, `3f7679cc0b4e` | CONFIRMED, same lines; wait for the owner |
+
+**Stacks that must land whole:** `04` on `01`, `DISCIPLINE-3` on `2`, and `TEST-CHECKS-HEADINGS` on `02-WHAT-SET-A-LEAVES`. Measured on its own parent each leaves the ledger at 1, because one change now holds both patches' words; from main it is 0.
+
+### The one change: `APPROVED-TWELVE-TOGETHER`
+
+Its own test `tests/platform/clipboardRefusedInWords.test.mjs` fails on this main: it presses "Copy Safe Repair Pack Prompt", and main calls that button "Copy repair request for AI" now (row 342). At line 60, `'Copy Safe Repair Pack Prompt'` becomes `'Copy repair request for AI'`. Tried: 7 of 7. The app's code is right and needs nothing. First load of the whole file: 0 bytes, no file changed.
+
+### Read as new code
+
+- **`TEST-CHECKS-TEN-LINES`.** "Question pattern" is truer than "kind of question". Line 1 tests that a part has at least as many patterns as questions; line 6 that it has one more, or one that makes new versions; line 7 that each pattern named in the plan can be graded. Each line says no more.
+- **`TEACHER-SCREEN-WORDS`.** Against the six patches I took, only joins differ, and the two long lines change by the same words. **Its edited browser checks:** the new copies pass (`standardsPageJourneys`, `inspectorSaysWhoGradedJourneys`, `responseInspectorJourneys`); main's own copies are red at the changed words. A kind shown by its code turns two of them and the platform test red; a wrong count turns the third red. The two accessibility sweeps I did not run.
+- **`NOT-ENOUGH-WORK-YET-WORDS`.** Its edited check passes; main's copy is red at the words. With main's guard taken out, so that Home speaks of a student it has not read, the edited check is red at 4 places.
+- **`new-view-keeps-shared-button-look`.** Driven at 1366 and 390, light and dark, before and after: the chosen Mastery tab is marked, sizes stay the same, nothing scrolls sideways. The harness shows no student in a Test, so I did not see Submit.
+- **`03-HOME-CARD-OWN-RETESTS`.** Home's card uses the rule To review has. Any other error is still told. The question: "May Home's Grading card count your own retests when another teacher's Test is refused?"
+- **`SET-2`, CCMR.** Until its reader has loaded the view says "Loading…" and no figure: driven with a slow load. Driven with a refused load, the page shows the app's own "MathMaster was just updated… Load the new version"; no test holds that. **TEKS counts:** the join is right; the test's one looser line still reads the same percent, since no other is on the screen there. My six breaks: five red, the sixth is the refused load.
+- **Two patches will meet:** `SET-2`'s `teksCountsSubmittedWork.test.mjs` presses "Full JSON", which `TEACHER-SCREEN-WORDS` renames "Export everything". Whichever lands second changes that word in the test.
+
+**First load by content, measured by me:** 0 bytes and no file changed on all three pages for the Twelve, the evidence sets, CR-1 with its build lines (the whole site is byte for byte main's), and PATH-KEEPS. The ten lines, what set A leaves and the headings together: student Home −12, teacher Home −1,895. The accessibility seven: teacher Home −8. The rest is the lanes' word.
+
+**Not run by me:** CI's jobs, the whole suite, Safari and Firefox.
+
 ## 25 December 2026, 15:49 UTC: the graphing calculator's two patches, on main's tip: the crash fix TAKE; the line in sight TAKE once the owner says yes (O81)
 
 **Covers:** `claude/lane-review-accessibility` at `cbdb190bfe`, on main `bbd2fce5a9fd`, tree `6af0a9685736`. My trees are the lane's.
