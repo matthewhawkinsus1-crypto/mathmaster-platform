@@ -1,5 +1,10 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
+## 25 Dec, 16:23 UTC: row 492 waits for row 226
+
+- **The lanes lead, 16:13 UTC, in full:** "Row 492: the accessibility lane's row 226 is the owner's (O31, yes at 16:00) and lands on top of your 491; then you cut 492 down to what 226 leaves out, and that remainder is a new owner question (your line 11), which I ask him now with your other ten. Tell the accessibility lane's branch state you cut against in the patch note."
+- So `STAAR-EVERY-WORD-COLOURS` and its join are not to be landed as they stand; they are cut down once row 226 is cut on `STAAR-ANSWER-BOX-COLOURS` `ffab5fb68a09`.
+
 ## 25 Dec, 16:22 UTC: claimed and built, not delivered: a question is not headed with our tool's name (rows 65, 68, 123)
 
 - **`QUESTION-HEADING-NOT-TOOL-NAME` `02552e6cdcd2`, tree `613ea56990ed`, on main `bbd2fce5a9fd`. OWNER-GATED:** "Inside a student's question, may the heading say 'Your work' or 'Your answer' and not the name of our tool, such as 'Polynomial Workshop'?" **Recommendation:** yes.
