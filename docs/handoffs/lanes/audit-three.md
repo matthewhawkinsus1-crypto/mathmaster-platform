@@ -2,6 +2,31 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## 25 December 2026, 18:31 UTC: keyboard patches 2 and 3, cut again: TAKE both, patch 2 once the owner accepts 18 bytes
+
+**Covers:** `claude/lane-keyboard-names-new-views` at `e7b60e148`, on main `6542e086487e`. My trees are the lane's:
+
+| Patch | sha256 | Tree | Verdict |
+|---|---|---|---|
+| 1 | `a9c2b21f47ee` (same file as before) | `2cf034e2bc26` | CONFIRMED |
+| 2 | `f973c54f1b60` | `017e6caa9b77` | TAKE once the owner accepts +18 bytes on teacher Home |
+| 3 | `08329494546a` | `09d0519ac251` | TAKE |
+| 4 | `fc70c9baa0ea` (same file as before) | `171480838596` | CONFIRMED, still once the owner says yes |
+
+My earlier words on `f1c3a3239776` and `cc392a1d52b8` are void with those cuts. I had read them without running main's own journeys, which is where they failed.
+
+- **What changed.** Patch 2: the buttons on Home's lesson card keep main's names, and a group round each row says which section of which lesson. Patch 3: Find's box is a plain search box again. Nothing else but words in ledger records and the case.
+- **No check of main's was edited: confirmed.** The four patches change one test file main already has, `tests/browser/newStudentViewBarText.mjs` (patch 1). It gains a new part at the end and a longer closing sentence; no old line of a check is touched.
+- **Main's own journeys, run by me on the end tree:** refused controls 14 of 14, laptop and phone; new teacher view 27 of 27 at 1366 by 768, light; the accessibility certification of teacher Home and of Find, empty and with results, at both sizes: 0 violations.
+- **The lane's seven browser cases:** 7 of 7. Own tests pass, none skipped. Ledger 0 for the whole set in one step. Patch 4 shows 1 on its own parent, because it rewrites lines patch 1 adds: the two land together.
+- **I broke it five ways; four went red.** The fifth did not: Find's box always pointing at the first result while the arrows move on. The code is right; the case is too weak to say so.
+- **For the next cut** (not a reason to wait): in `tests/browser/accessibilityFixes/cases/new-views-find.mjs`, `chosen` should look for the result that is both pointed at and marked as chosen:
+  `document.querySelector(\`#\${document.activeElement.getAttribute('aria-activedescendant')}[aria-selected="true"]\`)?.innerText` in place of `document.getElementById(…)?.innerText`. I tried it: green on the patch, red on that break.
+- **First load by content:** sign-in and student Home +0, teacher Home +18 bytes, all from patch 2.
+- **On the new base, `3ddc815015ae`:** 1, 3 and 4 apply as they are; patch 2 clashes in its ledger records only as far as git reported, and needs a new cut.
+
+**Not run by me:** the rest of CI's nine jobs, the new teacher view at phone size and in dark, a real screen reader, Safari and Firefox.
+
 ## 25 December 2026, 18:21 UTC: Review before assigning speaks of the lesson in front of it: TAKE once the owner says yes
 
 **Covers:** `HELD-REVIEW-SAYS-WHAT-THE-LESSON-HAS`, `claude/lane-polish-fixes-assignments-library`, `slice-patches/assignments-library/`, sha256 `dd83d6dd57b9fbe74ff94fa929768360ce186d241be757498b3b4129beee7f4d`, on main `ec2d0ec5700a` (polish walk rows 60, 61, 62, 73, 117). My tree is the lane's, `47597ab5b941`. Ledger 0; order test and own tests 84 of 84, none skipped. It also applies cleanly on main as it is now, `6542e086487e` (tree `8b551479c9ef`); I ran nothing on that tree.
