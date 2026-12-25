@@ -2159,12 +2159,12 @@ index 752de14c9..2b8cc3af5 100644
   * is shown as not read, and is never saved over (app/teacher/unreadSetting.js).
   */
 diff --git a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
-index d22f20447..346210a67 100644
+index 07e3afc22..696b8e238 100644
 --- a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
 @@ -479,6 +479,74 @@ const JOURNEYS = [
-     await chooser.selectOption(first);
-     if (await due.inputValue() !== String(changed.dueDayOfWeek)) throw new Error('the first class\'s own goal is not shown again');
+     if (await page.getByRole('button', { name: /^Save/ }).count()) throw new Error('with no connection, a setting that was not read can be saved');
+     if (await stored() !== kept) throw new Error('a setting changed with no connection');
    }],
 +  ['savesRefused', 'A save that was refused says so in plain words, and the screen shows what is stored', async (page, done) => {
 +    const faults = (set) => page.evaluate((lists) => window.__mmHarnessStore.faults.set(lists), set);

@@ -347,17 +347,17 @@ index 000000000..df05a2c9b
 +{"key":"4410ffe8d4ed8873","at":"+1,51 (added)","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/WeeklyPathControls.jsx.json b/docs/plans/switch-ledger/src/components/teacher/WeeklyPathControls.jsx.json
-index 15b5e7669..42143c271 100644
+index 95878c089..dcfa2aaae 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/WeeklyPathControls.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/WeeklyPathControls.jsx.json
-@@ -6,6 +6,9 @@
- {"key":"8947b2f7c09012a6","at":"+84","box":"a","what":"NEEDS THE OWNER'S YES: Weekly Path shows and saves the chosen class's own goal (notes/weekly-goal-of-its-class.md)"},
+@@ -8,6 +8,9 @@
+ {"key":"8a466d6694970dd4","at":"+172,3","box":"a","what":"Q388 (row 417): the empty Weekly Path choice is removed (\"You cannot pick the sessions here yet. For now, MathMaster picks them for this class.\") (tests/platform/weeklyPathNoEmptyChoice.test.mjs)"},
  {"key":"8b9884083a3fa35c","at":"+58","box":"a","what":"The words Sessions per week no longer press the first button, for the owner's yes (notes/sessions-per-week-named.md)"},
- {"key":"a6db8bc52e90dc94","at":"+80,0","box":"a","what":"NEEDS THE OWNER'S YES: Weekly Path shows and saves the chosen class's own goal (notes/weekly-goal-of-its-class.md)"},
+ {"key":"a6db8bc52e90dc94","at":"+80,0","box":"d","what":"a fix, Q347 (row 437): each class keeps its own Weekly Path settings; a class already overwritten is not repaired (tests/platform/weeklyPathSettingsStayWithTheirClass.test.mjs)"},
 +{"key":"a9d6af37ac6778a8","at":"+8","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
- {"key":"b1c0782c3fcf71b0","at":"+91,0","box":"a","what":"NEEDS THE OWNER'S YES: Weekly Path shows and saves the chosen class's own goal (notes/weekly-goal-of-its-class.md)"},
+ {"key":"b1c0782c3fcf71b0","at":"+91,0","box":"d","what":"a fix, Q347 (row 437): each class keeps its own Weekly Path settings; a class already overwritten is not repaired (tests/platform/weeklyPathSettingsStayWithTheirClass.test.mjs)"},
 +{"key":"d484d59b6c1796c7","at":"+80,2","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
-+{"key":"dac748ebea0dcf99","at":"+263","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
++{"key":"dac748ebea0dcf99","at":"+267","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
  {"key":"f20dad21878fa5ab","at":"+140","box":"a","what":"The words Sessions per week no longer press the first button, for the owner's yes (notes/sessions-per-week-named.md)"}
  ]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/next/ClassAttendance.jsx.json b/docs/plans/switch-ledger/src/components/teacher/next/ClassAttendance.jsx.json
@@ -1299,7 +1299,7 @@ index 000000000..c96401544
 +  );
 +}
 diff --git a/src/components/teacher/WeeklyPathControls.jsx b/src/components/teacher/WeeklyPathControls.jsx
-index 11855789b..4e645d470 100644
+index 0c084e55d..e087b7677 100644
 --- a/src/components/teacher/WeeklyPathControls.jsx
 +++ b/src/components/teacher/WeeklyPathControls.jsx
 @@ -5,6 +5,7 @@ import {
@@ -1319,7 +1319,7 @@ index 11855789b..4e645d470 100644
    now = Date.now(),
  }) {
    const activeClass = classes.find((entry) => entry.classId === selectedClassId) || classes[0] || null;
-@@ -257,7 +260,7 @@ export default function WeeklyPathControls({
+@@ -261,7 +264,7 @@ export default function WeeklyPathControls({
  
          {!rows.length ? (
            <p style={note}>No students in this class yet.</p>
@@ -1586,10 +1586,10 @@ index 7367f9ac8..681ee53ce 100644
        if (typeof onError === 'function') onError(error);
      },
 diff --git a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
-index 83c8299d6..d22f20447 100644
+index 0eefcd5c3..07e3afc22 100644
 --- a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
-@@ -387,6 +387,38 @@ const JOURNEYS = [
+@@ -414,6 +414,38 @@ const JOURNEYS = [
      await page.getByRole('button', { name: 'Today', exact: true }).waitFor({ timeout: WAIT });
      await page.locator('.tn-att__row[data-mark="absent"]').waitFor({ timeout: WAIT });
    }],
@@ -1629,8 +1629,8 @@ index 83c8299d6..d22f20447 100644
      const stored = () => page.evaluate(() => ['courseProfiles', 'classSchedule', 'weeklyPathGoals'].map((id) => JSON.stringify(window.__mmHarnessStore.get(`settings/${id}`) || null)).join());
      await page.evaluate(() => window.__mmHarnessStore.set('settings/courseProfiles', { profiles: { 'Period 5': { course: 'algebra1', courseLevel: 'honors' } } }));
 @@ -447,6 +479,38 @@ const JOURNEYS = [
-     await chooser.selectOption(first);
-     if (await due.inputValue() !== String(changed.dueDayOfWeek)) throw new Error('the first class\'s own goal is not shown again');
+     if (await page.getByRole('button', { name: /^Save/ }).count()) throw new Error('with no connection, a setting that was not read can be saved');
+     if (await stored() !== kept) throw new Error('a setting changed with no connection');
    }],
 +  ['reviewUnread', 'To review and Home say what could not be read, and Try again asks for all of it', async (page, done) => {
 +    await place(page, 'students');
