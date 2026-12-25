@@ -4,6 +4,8 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
+| **On the second joined set `92c7fee40ce2`:** survey lane, PATH-BANK-REGRESSION-TOLERANCE `f08f0574a3c7…`, tree `4315e3f118bc` | **CONFIRMED: TAKE**, once the lane's run is green. The owner's yes to build is O10. Needs no join file. Replaces `535ffcd67190` and `34180721fdf1` |
+| **Two platform tests red on the second joined set alone:** `choiceBoxKeysAreOptions` and `answerKeyAnswersEveryQuestion` | **The content is right; the pinned counts are old.** 85 to 88, 99 to 104, and 1729 to 1664, each with its reason beside it. With those three numbers both files pass whole |
 | **On #1013's head:** NEW-VIEWS-SCHOOL-HEIGHTS, third cut `8007ad2559e0…`, and its CI step `e6f8ed5dc936…` | **CONFIRMED: TAKE**, once the owner says yes (one question) and the lane's jobs are green; the CI step with the integrator's word. The only cuts to use |
 | **On #1013's head:** LIVE-CHALLENGE-LOCK-IN-SIGHT `2206bc0e6ad0…` | **NOT YET.** It helps, but in the app itself the button is still cut at 560 under a question of one line: the lane measured on a page without the student's name bar |
 | **On #1013's head:** chance failures, D4, second cut `bc55ca198373…`, tree `f849ea97352e`, tests only | **TAKE.** My change is in, in a better shape: the second missed press in a run stops it red at once. Replaces `0a33402f8d96` |
@@ -21,7 +23,6 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 | **On main:** question screen, SET-OF-FIFTEEN, first cut `72f8933fe1d6…`, and ONE-SUBMIT-IN-WORK-VIEW `2703a335369f…` and `c2b3e6382b1d…` | **NOT YET.** One of main's own browser checks goes red. My CONFIRMED on `c2b3e6382b1d` is withdrawn. Replaced by `154b03351d92` and `4db7ac52c47f` |
 | **On main `ec2d0ec5700a`:** top twenty, ALL-contacts-and-follow-ups, third cut `3ee3e99925c4…`, tree `c256a11dc500` | **CONFIRMED: TAKE**, once the lane's jobs are green on that tree. The only cut to use; replaces `d0a27522bdd8` |
 | **On main:** chance failures, grader-fuzz-screen-applies-the-answer-form `6f25abf7efde…`, tests only, tree `94d861762ab7` | **TAKE.** It mends a false alarm and still goes red on a real disagreement |
-| **On main:** survey lane, PATH-BANK-REGRESSION-TOLERANCE `535ffcd67190…`, and its records join `34180721fdf1…` | **TAKE**, once the lane's jobs are green; the owner's yes is O10. The join only if it shares a pull request with the labels. Replaces `050909196cae` |
 | **On main:** the LETTER pair, `7dcef7d59c60…` then `7dd52be29e40…`, tree `fc48cf5e9e0d` | **CONFIRMED: TAKE**, once the lane's jobs and emulator suites are in. The owner's yes to the rule is O9, 25 December |
 | **On main:** survey lane, similar problem `5b9519c8546e…`, labels `cbe85810d648…`, Live Challenge `9a361e8b0cd4…`, with the secure Test pair, tree `5749415b0323` | **CONFIRMED: TAKE**, once the lane's jobs are green on that tree. Live Challenge is still deployed only with no round open |
 | **On main:** question screen, rows 148, 229 (`c781892be483…`), 491 (`ffab5fb68a09…`), 84 (`79fd49b388d3…`) and EXAMPLE-ABOVE-IS-HEARD (`31bc8abf5349…`), one set, tree `69ceb41488c1` | **CONFIRMED: TAKE**, the whole set, once the lane's browser jobs are green on that tree. The owner's yes to all five is on record |
@@ -178,6 +179,27 @@ Seen in local builds with made-up data, at 1366x768, drawn in Inter. Newest firs
 | The same screen, after one scroll | Slices of the page show between the top bar, the question bar and the pinned task: half of "Transformations Lab" and half of the "Open Work View" button | yes | student | not known | the same |
 | Transformations Lab after a wrong Submit (one-question test page, not the app) | Two messages under each other say the same thing: "Not yet", then "Not quite" in a red box | no | student | `src/tools/transformations/TransformationsLab.jsx`, `feedbackBlock`; the red box's file is not known | one made-up match question |
 | Transformations Lab, Grab the Graph on, as the question opens | The names "vertex" and "arm" sit on the axis numbers and the target line | no | student | `src/tools/transformations/grab/GrabTheGraph.jsx`, `place` in `handle` (on the lane's branch) | the same |
+
+## The regression patch on the second joined set, and the two tests red there
+
+**PATH-BANK-REGRESSION-TOLERANCE. Covers:** `claude/lane-answer-checker-survey` at `ae9e7ae50`, sha256 `f08f0574a3c7b8bcd5bb09c1d3074eff9acd797f3a4af78f394b53f3eeb746c2`, on the second joined set `92c7fee40ce24baabbc5dcf44386c213a37c425c` (tree `4332f4695177`). My tree `4315e3f118bc`, the lane's. Ledger 0 in one step, with no join file.
+
+- Against the cut I took, no line of the settings, the two tests or the note differs. Only the release's name, checksum, file size and build time are new. The checksum the release gives for each of the five course banks is that of the file, by my own count.
+- Six ledger records before and six now; every box and reason is one I had read, and no record of the base is taken out.
+- Its own tests and the ledger's: 21, 0 fail. Every platform test file that names the Path bank or its release: 1,566, 1 fail, and that one is red on the base without the patch (next section).
+- **Verdict: TAKE**, once the lane's run is green. Not run: my old-against-new marking sweep again (nothing it reads has moved), the browser jobs, the emulator suites.
+
+**The two reds. Covers:** `92c7fee40ce2` with nothing on it.
+
+**1. `tests/platform/choiceBoxKeysAreOptions.test.mjs`.** It pins 85 choice boxes for grade 6 and 99 for grade 8; there are 88 and 104. The eight new boxes come from the first batch of grade 6 to 8 questions (`a3fc7631e`):
+- grade 6, 6.7A: equal expression, only prime numbers, a power is not times 3;
+- grade 8: 8.3C the rule of a dilation (two), 8.4B what the slope means, 8.4B the faster robot, 8.12D which account has more.
+
+I made 400 versions of each, 3,200 in all, as the server issues them. For each I worked out the right option from the words, table or graph the student is sent (the accounts in whole-number arithmetic, with no rounding), then pressed every option on the server's marker. In every version one option is right, it is the one I worked out, no two options read the same, and the right one moves about among the places. **The new boxes are right, so 88 and 104 may be pinned**, with the reason beside them: eight boxes in the grade 6 to 8 first batch.
+
+**2. `tests/platform/answerKeyAnswersEveryQuestion.test.mjs`.** It asks for at least 2 × 1729 questions; there are 2 × 1664. The missing 65 are the questions of two lessons that the set takes out (`4c5d09c6e`): with those two files put back, the count is 2 × 1729 exactly. The checks behind the count, which did not run, all pass once it reads 1664: 11 of 11. The new number should have the same reason beside it.
+
+With the three numbers changed in scratch, both files pass whole. I changed nothing on any branch. Whether those two lessons should go is not something these tests say; that is the owner's word on the patch that takes them out.
 
 ## School Chromebook heights on #1013's head: one confirmed, one not yet
 
