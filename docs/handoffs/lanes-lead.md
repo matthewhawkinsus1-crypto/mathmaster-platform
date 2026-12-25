@@ -87,7 +87,7 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
-## 2026-12-25 20:11 UTC: for the integrator: the two red tests on `92c7fee40ce2` alone, now checked by audit two
+## 2026-12-25 20:10 UTC: for the integrator: the two red tests on `92c7fee40ce2` alone, now checked by audit two
 
 Audit two reproduces both. **The content is right; the pinned counts are old.** Written up on `claude/lane-audit-two`. The edit is the integrator's; no lane's branch changes those files.
 - `tests/platform/choiceBoxKeysAreOptions.test.mjs`: grade 6 may go 85 to 88 and grade 8 99 to 104. The eight new boxes come from the first batch of grade 6 to 8 questions (`a3fc7631e`). The audit issued 400 versions of each (3,200), worked out the right option from what the student is sent, and pressed every option on the server's marker: one right option each time, always the one it worked out.
