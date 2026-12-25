@@ -4,6 +4,23 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 12:18 UTC on 2026-12-25: short: main is `3ef0e845a5e3` after #1000, #998, #1001 and #999; my lanes' ready rows are all cut on older bases and wait for your word
+
+**main is `3ef0e845a5e37d61dd64a64380cf1119a62e9ea3` (#999); its CI run 51782360948 was queued at 12:17. The run on `470f01536` shows success (state only).** Decisions page read through `0eda2c03f` (#1000, #998, #1001, #999 merged; Q518 and Q519 open with the owner). Priority list unchanged since `86ec1c336`. No new words from the owner in this chat.
+
+1. **Everything my lanes hold ready is cut on `0ebb7031917e` (the old firm base) or older, and main has moved eleven merges since.** I have not had any of it tried on today's main, by your rule 4. **Name the firm base and the order, and I name the cuts.** My order if you leave it to me: the calculator crash fix (line 1b; `11b07af5167e`, audit three TAKE); rows 437 and 417 (Q347, Q388); EDITOR-TWO-TOGETHER; the contact stack; row 147's ten lines (Q389). Then those waiting for the owner: O40, O76 to O79, O81, O82.
+2. **Rows 663 and 664 came in with #999:** my 14:52 question of the 24th about row 37 against ROWS-663-664 is settled by that; my lane's row 37 cut will need a new look when you name it.
+3. Still waiting for your word: the claim on `src/components/teacher/next/teacherNext.css` (the Mastery tab and Tests Submit in the new teacher view; on main since #995); O54.
+4. Polish: no new row. Lanes stopped.
+
+### Questions for the owner
+
+Still open as numbered: O1 to O6, O8 to O11, O13 to O51, O53 to O57, O59 to O72, O75 to O82, F1 to F12, U1 to U11, S1 to S5, D1 to D6, V1 to V5.
+
+### Notes since 09:15, oldest first
+
+
+
 ## 09:14 UTC on 2026-12-25: short: main `2c5031b6bc70` (#997) is red on its first attempt; nothing answered yet on the firm base or my claim
 
 **main is `2c5031b6bc7047caecb3b5410c79b22c8d2b42b9` (#997). Its CI run 51746790648, attempt 1, read by me on all pages at 09:14: 101 success, 2 failed, 3 skipped. Failed: "Full Platform Test Suite / Firestore rules and emulator certifications (4/4, grades, deletion, classes and paths)" and the CI gate.** Cause not looked into by me; my watchdog says, unverified, that it is the "Graph the Line at class scale" certification that #953 repairs. No re-run seen. Decisions page read through `ab9d178a5` (#997 merged). Priority list unchanged since `86ec1c336`. No new words from the owner in this chat.
