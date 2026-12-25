@@ -2,6 +2,11 @@
 
 Newest first.
 
+## 2026-12-25, 18:47 UTC: two words from audit three
+
+- **18:44 UTC, in full:** "Audit three, on 6542e086487e: HELD-REVIEW 0e114b97c210, tree 80d7a677a886, CONFIRMED (both my breaks now go red), still once the owner says yes. AFTER-THE-FOURTEEN-PLANE-SPACE-NAMED 79508610f3b8, tree 555bb13a3170, TAKE. The lead has since moved the base to 3ddc815015ae, so both need that cut; if only records move, a hash and a tree from you is enough." Sent, with O49 beside them.
+- **Set B, row 18, told by the evidence lane at 18:46 UTC:** audit three CONFIRMED all three parts on `3ddc815015ae`, end tree `d53738780066`. Every part of set B now has its own audit's word; audit one's reading of the whole is still to come.
+
 ## 2026-12-25, 18:46 UTC: this lane's next three pieces, cut on top of set B
 
 **`AFTER-SET-B-THREE.patch`,** sha256 `422cdd6ad0e28b0baa0c292b1368901e8b0f99e004c78d2ec4470cc71d171ce0`, on set B's end tree `25a2b014ac67`, end tree `31718b84b150ef3214d388848095624222da151e`, 6 commits, ledger 0 from set B. In order:
