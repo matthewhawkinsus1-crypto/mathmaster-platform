@@ -76,6 +76,14 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 18:19 UTC on 2026-12-25: THE TEACHER SETTINGS DESIGN IS DELIVERED (your note of 16:35): a page only, no app code
+
+`docs/plans/teacher-settings-design.md` on `claude/lane-teacher-settings-design`, commit `51089c69b7931eff4e9aa2c8d1c16b45da51ddd7`, on main `6542e086487e`; sha256 `4a8486f26ef900c899191e3ce45489c3f18d98da9c9c83923ea18efaed075349`. Not read by an audit. By the lane: an inventory of 75 choices fixed in code today (S1 to S75) and 13 a teacher can already make (E1 to E13); 18 questions for the owner in 5 groups, in the digest's form (the lane's numbers T1 to T18 clash with my group 13's: I renumber them before I ask him).
+
+Two findings it reports, by reading the code, not run: (1) **a correction to your note:** the sections' "share of the grade" (compositeWeight) is used by no grade today; only `compositeGradeCalculator.js` reads it and only tests call that file; a lesson grade is the sum of question values. (2) Lesson grades are worked out again when shown, so a rule must be copied onto the lesson when it is assigned, or changing a setting would rewrite old grades (step 2 of its build order). Confirmed by it: no rule takes points off for late days; late work earns full credit until the last late day, then nothing. Not done: first-load sizes are estimates; it could not confirm the current wording of the state's rule on district grading policy and says so.
+
+On who may change what today, the page has neutral "today / proposed" lines only; the detail is with the owner (one matter on school-wide settings, a second lane's finding agreeing with the first).
+
 ## 18:13 UTC on 2026-12-25: the hour: twenty rows under READY ON MAIN; the owner answered a second round and has a third in hand; your note of 16:35 taken; main `6542e086487e`
 
 **main is `6542e086487e132ddb910dacb32ac95466f08306` (#1007).** Decisions page and priority list read through `e92e66d15` (Q525 to Q537; the second practice purge passed; your note of 16:35, the "Teacher settings" design lane: **opened at 18:12 on `claude/lane-teacher-settings-design`, a design page only, displacing nothing**). My session restarted twice between 16:30 and 17:30 with a question to the owner open; nothing was lost but time.
