@@ -17,7 +17,7 @@ By the integrator's order. In `slice-patches/on-1013/`. The cuts one folder up a
 
 If the zoom patch lands before the rail patch, use `TEACHER-RAIL-SCROLLS-AFTER-IPHONE-BOX-ZOOM.patch` (`b1bf03565b5f68ca25e553982c563e55ad6ee7213a6f71f675d7e3a22034e749`). All six together: tree `a76dcb98a92a`.
 
-**Ran on that tree:** ledger from the base over the set, exit 0; lint, exit 0; eleven test files nearest the change, 121 of 121; first load by content, 0, 0 and 0. **Running:** the platform test files that read a changed file, and 15 of CI's browser jobs, `polish-screens` among them.
+**Ran on that tree:** ledger from the base over the set, exit 0; lint, exit 0; eleven test files nearest the change, 121 of 121; first load by content, 0, 0 and 0. The 483 platform test files that read a changed file or the whole source: 4,798 tests, 4,798 pass. **Running:** 15 of CI's browser jobs, `polish-screens` among them.
 
 **The first four are row 11 of set A** (finisher: the accessibility lane). **The student-polish audit has read all six on this base: TAKE** (25 December, 18:33 UTC, by message). **The last two are not READY:** their jobs are running. The jobs that were running for them on `main` were stopped with this change of base; of those nine, `pass3-live-challenge-shell`, `student-runtime-4` and `teacher` had passed on `fc25d0f2b513`. `PastedRosterDialog.jsx` is still left to #885.
 
