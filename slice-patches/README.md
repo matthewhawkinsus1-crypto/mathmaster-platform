@@ -211,7 +211,7 @@ In this order, all in #978:
 
 On main already: #961 with `CORRECTIONS-STEP-CHECK`. In #1005: `TOOLS-CLEAR-OF-FRACTION`.
 
-## 48: the strip's status is whole, and larger text is checked (25 December; full runs on, then audit eight again)
+## 48: the strip's status is whole, and larger text is checked (25 December; at audit eight again)
 
 `48-05-J-strip-status-whole.patch`, sha256 `03c02fbcd403706e4136346a9ee8b63eae692b6fcdc9d81fa2ae61427b163577`, straight after the places lane's file 68
 (their set at `211d1858c`, main `c87620a6588f`, tree `a2f216469837`); tree `ae5b6218933cbbf6c7af195729f5ddb254871ad2`. New student view only, behind NEW_STUDENT_VIEW.
@@ -221,4 +221,5 @@ On main already: #961 with `CORRECTIONS-STEP-CHECK`. In #1005: `TOOLS-CLEAR-OF-F
   "Exit full screen" out of the window. Now the row takes a second line there, the due time at its left, the button at its right.
   For larger text at 1200 and 1280 an ordinary status takes the second line too: 88 px high in place of 64, and the section's name is no longer squeezed.
 - Checks: a tool's button is 1.2 times the size for that student, once; the status whole; a long status in full screen. Each is red without its line.
+- `newStudentViewQuestion` 298 of 298, `newStudentViewFrame` 128; switched off, the build is main c87620a6588f's byte for byte (813 files). No full suite.
 - Ledger from 68 0, lint 0. The rest of the places lane's set applies on top (tree `c25d808c8cab`).
