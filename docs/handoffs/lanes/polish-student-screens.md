@@ -791,7 +791,9 @@ Folder `slice-patches/student-screens/rehearsed/`. Each is cut again on main's t
 - **#1003 and #1005 clash with each other** in `StudentLearningPath.jsx` and `WeeklyPathGoalPanel.jsx`: whichever lands second needs a join.
 - One "practise" is left for the Recovery lane: the sentence "this assignment's own Practice questions practise other skills".
 
-### Set three, claimed 17:43 UTC, 25 December: on main `ec2d0ec5700a`. NOT READY YET: with the audit, CI's jobs running
+### Set three, claimed 17:43 UTC, 25 December: on main `ec2d0ec5700a`. 01 AND 02 READY (18:29 UTC); 03 waits for the owner
+
+The audit: TAKE on 01 and 02; TAKE on 03 once the owner says yes. `polish-screens` on `3d1769bced0a` (01 and 02): 1 asked, 1 ran, 1 passed, 54 commands. On main `6542e0864871` (#1007) all three apply with the same sha256 (trees `accf038aafad`, `90cd77fec2af`, `2217088669fe`, ledger 0), and so do the eight READY patches (end tree `30cb710b501f`); no browser job was run again there.
 
 Folder `slice-patches/student-screens/set-three-ec2d0ec5/`, applied in number order.
 
