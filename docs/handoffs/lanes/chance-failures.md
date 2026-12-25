@@ -4,6 +4,16 @@ Lane of the lanes lead. Branch `claude/lane-chance-failures`. Audit: audit two. 
 
 ## Deliveries
 
+### D2, 25 December 2026, 16:59: a private-controls page that never opens says what it showed (tests only)
+
+- **Patch:** `slice-patches/private-controls-says-what-a-page-that-never-opened-showed.patch`, sha256 `566ca184d98d9dd68473d8e20934309de7131f63a67a9c6ca6433bd832f3d4ce`. Base: main `bbd2fce5a9fd5a16d15ecfcb3fb7b024e7cf42f9`. Tree after: `db7450367d0531ce25a39070d42029790ab79e03`.
+- **Files:** `tests/browser/teacherWorkflow/openingWatch.mjs` (new), `tests/browser/teacherWorkflow/privateControlsJourneys.mjs`, `tests/platform/openingWatch.test.mjs` (new). No product file, no workflow.
+- **THIS DOES NOT FIND THE CAUSE.** The failure of 24 December (`P2 retired 820`, 120 s without "Log Out") did not come back here: 240 openings with that journey's own settings and one whole run of the job, none stuck. It is one red in 115 runs of main. The run kept nothing but the timeout, so it cannot be told whether a sign-in hung, which a student could meet, or the test's own server never sent a file.
+- **What it does:** when the page does not open, the failure's line also says the words on the screen, how far the app's own start got (`mm:startup-stages`), and which files failed, were refused or never came. The waits and their limits are the same. Nothing is tried again and nothing is forgiven.
+- **Proof in a real browser** (scratch copy, one journey, through the rig): `App.jsx` cut off, red, and the line names it as failed; `App.jsx` never answered, red, and the line names it as never answered; nothing lost, green, 19 checks.
+- **What ran:** its five tests; five breaks planted, each red; the platform and tools tests that name the teacher harness, 861 pass, 0 fail; `npm run lint`; `npm run ledger:switches`. **Not run:** the whole private-controls job with the patch, and the full platform suite.
+- **Audit two:** not read yet. **Owner:** Q288, as D1.
+
 ### D1, 25 December 2026, 16:13: the nightly grader fuzz asks the screen's own rule (tests only)
 
 - **Patch:** `slice-patches/grader-fuzz-screen-applies-the-answer-form.patch`, sha256 `6f25abf7efdec35ac83a17e0c1f40529dd3606b0008d52ce96327747ba73da01`. Base: main `bbd2fce5a9fd5a16d15ecfcb3fb7b024e7cf42f9`. Tree after: `94d861762ab728ca9b85f55817bd6efc49dc6ae6`.
@@ -26,11 +36,11 @@ Lane of the lanes lead. Branch `claude/lane-chance-failures`. Audit: audit two. 
 | Test | CI on main | Here | Why | State |
 |---|---|---|---|---|
 | Grader Fuzz Nightly | 4 of the last 10 scheduled runs (16 to 24 December) | the five findings of 22 to 24 December: red 5 of 5 when replayed | The tool's copy of the student screen left out the rule for a box that asks for a form (a fraction, a complex number in standard form). Real screens hold such an entry back and mark it as the server does. Not a grading fault. It is red on nights whose seed draws such an entry | Delivered (D1), waits for audit two |
-| `teamsRemovalJourneys.mjs`, phone, step T1 | 0 of 115 (red twice on pull requests, 24 December) | being measured | The app gives focus back to "Save sections" one frame after a question closes. The test empties the box in that same moment, so its Delete key goes to the button and the box keeps its text | Patch being proved |
-| `privateControlsJourneys.mjs`, `P2 retired 820` ("the teacher walk that timed out after 828 checks" is this same run) | 1 of 115 (24 December) | being measured | The student's page never showed "Log Out" in 120 s on its first opening. The test keeps nothing that says what the page showed | Being looked into |
-| `newStudentViewSecureTest.mjs`, "as many integrity events as today" | 0 of 115 | being measured | | Being looked into |
-| `workViewCertification.mjs`, android-landscape, `dataModelingLab` | 1 of 115 (23 December) | being measured | | Being looked into |
-| `afterLastMiss.mjs`, `phone factorings: wrong answers are marked ✗` | 0 of 115 (seen once by the rig's lane) | being measured | The test reads the marks a fixed 400 ms after the press | Being measured |
+| `teamsRemovalJourneys.mjs`, phone, step T1 | 0 of 115 (red twice on pull requests, 24 December) | being measured | Not proved. The likely cause: the app gives focus back to "Save sections" one frame after a question closes, as the test empties the box. Ten tries that only delayed the focus did not fail | A sharper trial is running |
+| `privateControlsJourneys.mjs`, `P2 retired 820` ("the teacher walk that timed out after 828 checks" is this same run) | 1 of 115 (24 December) | 0 of 240 openings; the whole job green 1 of 1 | Not found. The page never showed "Log Out" in 120 s on its first opening, and the test kept nothing that says what it showed | D2 makes the next one readable; the cause stays open |
+| `newStudentViewSecureTest.mjs`, "as many integrity events as today" | 0 of 115 | 0 of 24 pairs: no event on either side in 48 plays | Not found yet | Being repeated with the CPU slowed |
+| `workViewCertification.mjs`, android-landscape, `dataModelingLab` | 1 of 115 (23 December) | 0 of 24 | Not found yet | Being looked into |
+| `afterLastMiss.mjs`, `phone factorings: wrong answers are marked ✗` | 0 of 115 (seen once by the rig's lane) | 1 of 40 with the CPU slowed | The press missed: the page moved between the mouse going down and coming up, so the click fell beside the button. When it lands, the marks come in 4 to 150 ms | Repair being tried |
 | `graphFeatureRushGame.mjs`, "Finish & Show Final Standings did not finish the game" | 1 of 115 (18 December) | not run yet | | To be run |
 | `secureExamNavigation.mjs`, "the record keeps the points beside the answers" | 0 of 115 | | The answer box took the cursor while the test typed | Mended on main by #961 |
 | `testCycleLifecycleQa.mjs`, "Try a fresh question" | 1 of 115 (24 December) | round 1: green | The page takes the button away by itself | Mended on main by #1000 |

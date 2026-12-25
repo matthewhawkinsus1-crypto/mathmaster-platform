@@ -1,0 +1,190 @@
+diff --git a/tests/browser/teacherWorkflow/openingWatch.mjs b/tests/browser/teacherWorkflow/openingWatch.mjs
+new file mode 100644
+index 000000000..0a11e1fd3
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/openingWatch.mjs
+@@ -0,0 +1,73 @@
++/*
++ * A PAGE THAT NEVER OPENED SAYS WHAT IT SHOWED (privateControlsJourneys.mjs).
++ *
++ * On 24 December 2026 one student page never showed "Log Out"
++ * in 120 s, and all the run kept was "Timeout 120000ms exceeded".
++ * That does not tell a sign-in that hung (a fault a student would meet) from a
++ * file the dev server never sent (a fault of the run).
++ *
++ * watchOpening(page), called before the page is opened, notes page errors,
++ * console errors, requests that failed, were refused or were never answered,
++ * and reloads. Its `waitFor(locator, options)` waits exactly as Playwright
++ * does, with the same limit; only when that wait fails is the error's first
++ * line given the notes, the words on the screen and the last stage the app
++ * says its start reached (src/platform/runtime/startupStages.js). Nothing is
++ * tried again and no failure is forgiven.
++ */
++const oneLine = (value, limit) => {
++  const text = String(value ?? '').replace(/\s+/g, ' ').trim();
++  return text.length > limit ? `${text.slice(0, limit - 1)}…` : text;
++};
++const pathOf = (url) => { try { const parsed = new URL(url); return `${parsed.pathname}${parsed.search}`; } catch { return String(url); } };
++const some = (list, count = 4) => `${list.slice(0, count).join(', ')}${list.length > count ? ` and ${list.length - count} more` : ''}`;
++
++const READ_LIMIT_MS = 5000;
++
++export const watchOpening = (page) => {
++  const pageErrors = [];
++  const consoleErrors = [];
++  const failed = [];
++  const refused = [];
++  const waiting = new Set();
++  let navigations = 0;
++  page.on('pageerror', (error) => pageErrors.push(oneLine(error?.message ?? error, 160)));
++  page.on('console', (message) => { if (message.type() === 'error') consoleErrors.push(oneLine(message.text(), 160)); });
++  page.on('request', (request) => waiting.add(request));
++  page.on('requestfinished', (request) => waiting.delete(request));
++  page.on('requestfailed', (request) => { waiting.delete(request); failed.push(oneLine(`${pathOf(request.url())} (${request.failure()?.errorText || 'no reason'})`, 160)); });
++  page.on('response', (response) => { if (response.status() >= 400) refused.push(oneLine(`${pathOf(response.url())} (${response.status()})`, 160)); });
++  page.on('framenavigated', (frame) => { if (frame === page.mainFrame()) navigations += 1; });
++
++  const whatItShowed = async () => {
++    // A page whose script never stops would keep this question waiting too.
++    let timer;
++    const tooLong = new Promise((_, reject) => { timer = setTimeout(() => reject(new Error(`it did not answer in ${READ_LIMIT_MS / 1000} s`)), READ_LIMIT_MS); });
++    const read = await Promise.race([tooLong, page.evaluate(() => ({
++      words: document.body?.innerText || '',
++      stages: localStorage.getItem('mm:startup-stages') || '',
++    }))]).finally(() => clearTimeout(timer)).catch((error) => ({ words: '', stages: '', unreadable: oneLine(error?.message ?? error, 160) }));
++    const unanswered = [...waiting].map((request) => oneLine(pathOf(request.url()), 120));
++    return [
++      read.unreadable ? `the page could not be read (${read.unreadable})` : `on screen: "${oneLine(read.words, 240) || 'nothing'}"`,
++      `start reached: ${oneLine(read.stages, 300) || 'no stage'}`,
++      failed.length && `requests that failed: ${some(failed)}`,
++      refused.length && `requests refused: ${some(refused)}`,
++      unanswered.length && `requests never answered: ${some(unanswered)}`,
++      pageErrors.length && `page errors: ${some(pageErrors, 2)}`,
++      consoleErrors.length && `console errors: ${some(consoleErrors, 2)}`,
++      navigations > 1 && `the page loaded ${navigations} times`,
++    ].filter(Boolean).join('; ');
++  };
++
++  return {
++    whatItShowed,
++    waitFor: async (locator, options) => {
++      try {
++        await locator.waitFor(options);
++      } catch (error) {
++        const [headline, ...rest] = String(error?.message ?? error).split('\n');
++        throw new Error([`${headline} — ${await whatItShowed()}`, ...rest].join('\n'), { cause: error });
++      }
++    },
++  };
++};
+diff --git a/tests/browser/teacherWorkflow/privateControlsJourneys.mjs b/tests/browser/teacherWorkflow/privateControlsJourneys.mjs
+index 12636cb59..ac2ece20a 100644
+--- a/tests/browser/teacherWorkflow/privateControlsJourneys.mjs
++++ b/tests/browser/teacherWorkflow/privateControlsJourneys.mjs
+@@ -49,6 +49,7 @@ import path from 'node:path';
+ import { fileURLToPath } from 'node:url';
+ 
+ import { watchUnimplementedCallables } from './journeyChecks.mjs';
++import { watchOpening } from './openingWatch.mjs';
+ import { newSchoolContext } from './schoolClock.mjs';
+ import { screenshotKeepingTouch } from '../support/touchEmulation.mjs';
+ 
+@@ -206,8 +207,9 @@ const openStudent = async (context, mode, studentId, extra = '') => {
+   const errors = [];
+   page.on('pageerror', (error) => errors.push(error.message));
+   const unimplemented = watchUnimplementedCallables(page);
++  const opening = watchOpening(page);
+   await page.goto(`${PAGE}?reset=1&controls=${mode}&as=student&studentId=${studentId}${extra}`, { timeout: 180_000 });
+-  await page.getByText('Log Out').first().waitFor({ timeout: 120_000 });
++  await opening.waitFor(page.getByText('Log Out').first(), { timeout: 120_000 });
+   await settle(page, 2500);
+   return { page, errors, unimplemented };
+ };
+@@ -364,8 +366,9 @@ const openTeacher = async (context, mode, extra = '') => {
+   const errors = [];
+   page.on('pageerror', (error) => errors.push(error.message));
+   const unimplemented = watchUnimplementedCallables(page);
++  const opening = watchOpening(page);
+   await page.goto(`${PAGE}?reset=1&controls=${mode}${extra}`, { timeout: 180_000 });
+-  await page.getByRole('heading', { name: 'Live Class', exact: true }).waitFor({ timeout: 90_000 });
++  await opening.waitFor(page.getByRole('heading', { name: 'Live Class', exact: true }), { timeout: 90_000 });
+   await settle(page, 1500);
+   return { page, errors, unimplemented };
+ };
+diff --git a/tests/platform/openingWatch.test.mjs b/tests/platform/openingWatch.test.mjs
+new file mode 100644
+index 000000000..4c8823bb5
+--- /dev/null
++++ b/tests/platform/openingWatch.test.mjs
+@@ -0,0 +1,71 @@
++// A page of a teacher-harness journey that never opens says what it showed
++// (tests/browser/teacherWorkflow/openingWatch.mjs). The wait itself is
++// Playwright's, with the driver's own limit, and still fails.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { EventEmitter } from 'node:events';
++import { readFileSync } from 'node:fs';
++import { watchOpening } from '../browser/teacherWorkflow/openingWatch.mjs';
++
++const fakePage = ({ words = 'Opening MathMaster…', stages = '2026-12-24T17:43:18 page 40ms auth:signed-in 62ms', unreadable = null } = {}) => {
++  const page = new EventEmitter();
++  const main = {};
++  page.mainFrame = () => main;
++  page.evaluate = async () => { if (unreadable) throw new Error(unreadable); return { words, stages }; };
++  return page;
++};
++const request = (path, failure = null) => ({ url: () => `http://127.0.0.1:5188${path}`, failure: () => (failure ? { errorText: failure } : null) });
++const never = { waitFor: async (options) => { throw new Error(`locator.waitFor: Timeout ${options.timeout}ms exceeded.\nCall log:\n  - waiting for getByText('Log Out')`); } };
++
++test('a page that opens is waited for with the driver\'s own limit, and nothing is added', async () => {
++  const asked = [];
++  await watchOpening(fakePage()).waitFor({ waitFor: async (options) => { asked.push(options); } }, { timeout: 120_000 });
++  assert.deepEqual(asked, [{ timeout: 120_000 }], 'once, with its limit');
++});
++
++test('a page that never opens still fails, and its first line says what the page showed', async () => {
++  const page = fakePage();
++  const opening = watchOpening(page);
++  const [sent, lost, stuck] = [request('/src/main.jsx'), request('/src/App.jsx', 'net::ERR_CONNECTION_RESET'), request('/src/QuestionEngine.jsx')];
++  for (const entry of [sent, lost, stuck]) page.emit('request', entry);
++  page.emit('requestfinished', sent);
++  page.emit('requestfailed', lost);
++  page.emit('response', { status: () => 504, url: () => 'http://127.0.0.1:5188/node_modules/.vite/deps/x.js?v=1' });
++  page.emit('response', { status: () => 200, url: () => 'http://127.0.0.1:5188/src/main.jsx' });
++  page.emit('pageerror', new Error('Failed to fetch dynamically imported module'));
++  page.emit('framenavigated', page.mainFrame());
++  page.emit('framenavigated', page.mainFrame());
++  page.emit('framenavigated', {});
++  await assert.rejects(opening.waitFor(never, { timeout: 120_000 }), (error) => {
++    const [first, ...rest] = error.message.split('\n');
++    assert.match(first, /^locator\.waitFor: Timeout 120000ms exceeded\. — on screen: "Opening MathMaster…"; start reached: 2026-12-24T17:43:18 page 40ms auth:signed-in 62ms;/);
++    assert.match(first, /requests that failed: \/src\/App\.jsx \(net::ERR_CONNECTION_RESET\);/);
++    assert.match(first, /requests refused: \/node_modules\/\.vite\/deps\/x\.js\?v=1 \(504\);/);
++    assert.match(first, /requests never answered: \/src\/QuestionEngine\.jsx;/);
++    assert.match(first, /page errors: Failed to fetch dynamically imported module;/);
++    assert.match(first, /the page loaded 2 times$/);
++    assert.doesNotMatch(first, /main\.jsx/, 'a file that came is not named');
++    assert.match(rest.join('\n'), /waiting for getByText\('Log Out'\)/, 'Playwright\'s own log is kept');
++    return true;
++  });
++});
++
++test('a page that cannot be read says so instead of hiding the timeout', async () => {
++  await assert.rejects(watchOpening(fakePage({ unreadable: 'Target closed' })).waitFor(never, { timeout: 90_000 }), /Timeout 90000ms exceeded\. — the page could not be read \(Target closed\); start reached: no stage/);
++});
++
++test('a page too busy to answer does not hold the report up', async (t) => {
++  t.mock.timers.enable({ apis: ['setTimeout'] });
++  const page = fakePage();
++  page.evaluate = () => new Promise(() => {});
++  const failed = assert.rejects(watchOpening(page).waitFor(never, { timeout: 120_000 }), /Timeout 120000ms exceeded\. — the page could not be read \(it did not answer in 5 s\)/);
++  await new Promise((resolve) => { setImmediate(resolve); });
++  t.mock.timers.tick(5000);
++  await failed;
++});
++
++test('the private-controls journeys open every page this way, with the limits they had', () => {
++  const driver = readFileSync(new URL('../browser/teacherWorkflow/privateControlsJourneys.mjs', import.meta.url), 'utf8');
++  assert.match(driver, /const opening = watchOpening\(page\);\n {2}await page\.goto\(`\$\{PAGE\}\?reset=1&controls=\$\{mode\}&as=student[^\n]*\n {2}await opening\.waitFor\(page\.getByText\('Log Out'\)\.first\(\), \{ timeout: 120_000 \}\);/);
++  assert.match(driver, /const opening = watchOpening\(page\);\n {2}await page\.goto\(`\$\{PAGE\}\?reset=1&controls=\$\{mode\}\$\{extra\}`[^\n]*\n {2}await opening\.waitFor\(page\.getByRole\('heading', \{ name: 'Live Class', exact: true \}\), \{ timeout: 90_000 \}\);/);
++});
