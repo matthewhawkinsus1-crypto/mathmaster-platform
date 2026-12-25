@@ -2,6 +2,33 @@
 
 Newest first. Branch `claude/lane-recovery-turn-in-build`. Each entry names its own base.
 
+## 2026-12-25, 15:43 UTC: the work order of 25 December: O80 is built; O78, O79 and cut 6 are on today's main
+
+Base: main `bbd2fce5a9fd` (tree `6af0a9685736`). All in `slice-patches/held/`, all owner-gated, all with audit one. **Not READY yet:** the proving runs on the end tree have just started.
+
+| Patch | sha256 | Tree | The owner's question |
+|---|---|---|---|
+| Cut 1: `ONE-PULL-REQUEST-cut-1-with-1C-and-1D-ON-THE-FIRM-BASE-0ebb70319.patch`, unchanged | `a1166c4394ef26017ba2c3082853abbc423e2701709efd8eb82f90790f96ffda` | `83a1668d61ee` | O78: its nine sentences |
+| **O80, new:** `OWNER-GATED-O80-recovery-unsaved-answer-ON-bbd2fce5a.patch` | `692090992813663dccdd105ec91f1de5a9bf3f6798aa298c6401a39eb009b00a` | `48228a2af4ef` | May Submit hand in a finished answer that the student did not press "Save answer" on? |
+| O79: `OWNER-GATED-O79-recovery-review-heading-ON-bbd2fce5a.patch` | `7a508cf319f379ed4ef7952094a78bd366bc17abca77ed418f5fe1f9d4442553` | `68e0c9bc7d35` | O79: "Review all parts, then save your answer" |
+| Cut 6: `OWNER-GATED-O2-cut-6-recovery-limit-said-ON-bbd2fce5a.patch` | `c95299698af28919e69a509dda1be745cbe3e3a5c1411505c5a6a6ac9f282e78` | `e1ddbac93279` | O2: the Warm-Up's 85% |
+| **The set, one pull request:** cut 1, O80, O79: `OWNER-GATED-SET-O78-O80-O79-recovery-ONE-PULL-REQUEST-ON-bbd2fce5a.patch` | `a1a5732365e773999008bf2ac68458f81d1694f44b1836b7ce0e70e11e168495` | `33d0a21ade1a` | O78, O80 and O79 |
+| Cut 6 on the set: `OWNER-GATED-O2-cut-6-ON-TOP-OF-THE-RECOVERY-SET-ON-bbd2fce5a.patch` | `f06714a71e6c1aa57d7ce26be68aa4a9c5b806d2f79522bc39ef33d1ed3b5798` | `b281b74f0e86` | O2 |
+
+Ledger from main in one step: exit 0 for each alone, for the set, and for the end tree; the ledger-order test 0. Each alone applies to main; two alone do not stack (they meet in one ledger record), so take the set for more than one.
+
+### O80: a finished answer the student did not save is handed in
+
+- **Submit** waits 1.3 seconds for the last keystrokes to be reported, saves any finished answer still unsaved, then goes on as before. **Leaving a question,** or the page going out of sight, saves a finished answer too. No new words, no marking code, no server function.
+- An unfinished answer, or one finished and then emptied, is not handed in, and Submit warns about it as before. After the final submission date nothing is saved this way.
+- **One choice inside it:** if a student saved an answer and then changed it on the screen, the changed one is handed in once it is finished.
+- **Still lost:** when time ends with a finished answer never saved, on the question in front of the student (cut 1 turns in only what was saved before the close).
+- **Files:** `src/components/student/SectionRecoveryRunner.jsx`; new `src/platform/recovery/unsavedRecoveryAnswers.js`; `tests/platform/recoveryUnsavedAnswer.test.mjs`; `tests/browser/teacherWorkflow/recoveryDraftCrossDeviceJourneys.mjs`, a new journey "unsaved" and an option not to press save. No old expectation is changed.
+- **Seen in the real page** (demo-school test page, rig `4d671f00d`, 1366 and 390): the journey passes, 20 of 20 checks, Submit pressed the moment the third answer was finished. That was before the line about the close was added. Eight breaks of the code each turn a unit test red.
+- **Checked first:** no open pull request changes the Recovery page; the polish walk has no row for it.
+
+**Main already holds the teacher's half of cut 6** (`finishedRecoverySaysItsLimit.test.mjs`), but not the student's sentence, so cut 6 is still needed.
+
 ## 2026-12-24, 16:16 UTC: cut 1 and O79 are PROVED on the firm base; both wait only for answers
 
 Base `0ebb7031917e` (tree `62ee00308b54`). Each ran once; no red, no re-run. Rig `ea9fbd901`, alarm proved first, no alarm in any log.
