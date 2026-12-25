@@ -1,3 +1,6 @@
 [
-{"key":"2139162f372edaa6","at":"+1,252 (added)","box":"a","what":"The new view only: Attendance offers the classes on the page"}
+{"key":"2139162f372edaa6","at":"+1,252 (added)","box":"a","what":"The new view only: Attendance offers the classes on the page"},
+{"key":"762aa5a850fae791","at":"+193","box":"d","what":"a fix: a day after today, typed or given by an iPhone's picker past the box's own limit, shows no students to mark and says the day has not come. Today and past days are as before"},
+{"key":"b5314661eb436767","at":"+70","box":"d","what":"a fix: a day after today, typed or given by an iPhone's picker past the box's own limit, shows no students to mark and says the day has not come. Today and past days are as before"},
+{"key":"e297051ce6208df0","at":"+62,2","box":"d","what":"a fix: a day after today, typed or given by an iPhone's picker past the box's own limit, shows no students to mark and says the day has not come. Today and past days are as before"}
 ]
