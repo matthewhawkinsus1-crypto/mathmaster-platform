@@ -1,5 +1,18 @@
 # The coordinator's first hour: rows 10, 13 and 6
 
+## Take these: the contact stack on main `bbd2fce5a9fd` (25 December)
+
+Folder `on-main/`, tree of the base `6af0a9685736`. **They replace every earlier cut of these patches below,** those in `firm-base/` too. The added and removed code lines are those the audits read; only the switch ledger's records are new, written for each set in one step.
+
+| Order | Patch | sha256 | Tree | Owner |
+| --- | --- | --- | --- | --- |
+| 1 | `1-contact-stack.patch`: `mark-contacted-once`, `support-cards-one-press`, `save-contact-once`, `contact-form-keeps-the-next-words` in one | `1ba65e9eb8b92d9eff3c8b30fc491a828f48bc48d84330881157c2006aba46e5` | `5b991fc741a9bde8f2de9e81e28579c64d585fd4` | nothing of the owner's: no word changes |
+| 2 | `2-O76-contact-form-empties-at-the-press.patch`, on 1 | `2e9b7ce17b69f0add6bed0127d1f90ce95107b081032e8a7108c62d5aee98482` | `f470f1b38980c786b275ac72bce6aeab5a4ff85b` | **OWNER-GATED, O76** |
+| 3 | `3-O82-contact-refused-elsewhere.patch`, on 2 | `7b15ef197e51c83202c2b106d817d173e03afa1746685133be9599b5868d775f` | `77eca6dc3591f12a45d8a29a74c73891be344436` | **OWNER-GATED, O82** |
+
+Each: ledger exit 0 from the one it stands on, `switchLedger.test.mjs` 14 of 14. **Each is a pull request of its own, the next after the one before is on main:** two in one turn the ledger red, and then a joined record must be cut. On 3, the 699 platform tests that read these files pass. Browser and bytes: see the status page.
+
+
 Base: main `96734c77e0d3` (tree `445bad634391`, its own CI green). **All apply unchanged on main `45f9341d7e24`** (#954, its own CI green); trees there are in "On main `45f9341d7e24`". Rows are those of `docs/handoffs/lanes/coordinator-first-hour-walk/WALK.md`. Made-up people only. Browser results: rig `ea9fbd901`, proved sealed at each start, CI's fonts.
 
 | Order | Patch | sha256 | Tree, alone on main | Waits for |
