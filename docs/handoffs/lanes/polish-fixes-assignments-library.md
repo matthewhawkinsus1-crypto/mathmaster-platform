@@ -2,6 +2,13 @@
 
 Newest first.
 
+## 2026-12-25, 22:55 UTC: THE FOURTH SET: set D is in; one red that only the joining shows
+
+- **Set D, third form** (`claude/lane-build-gate-rider` at `77f8fe043ec3`, `slice-patches/set-d-third/`, 17 files) applies unchanged on the 65. **82 commits, tree `4bdbfb0cdd364783199b3adcdc9053a971b3ed07`,** the same tree that lane gives; ledger 0 in one step, lint 0. It is written into the folder when the red below is mended.
+- **RED:** `assignmentAverageSecureAtMost.test.mjs`, one test. It came with the third set and pins a digest of every sentence the mastery readers say. Commit 59 (row 21, "Not enough work yet" for "Establishing Baseline") moves it. The base is green, commit 58 is green, commit 59 is the first red. With only those five strings put back, the whole set of 82 is 9 of 9: nothing but the approved words moved. The teacher data lane, whose file it is, cuts it again with the expectation and its reason; its audit reads it.
+- **Release note for row 21, file 1:** `preflightTestCycleAssignment`, `preflightTestCycleCandidate`, `assignTestCycleSessions`, `attachTestCycleContract`, `runTestCycleBulkAction`, `publishAssignmentToClassrooms`, `publishAssignmentToClassroom`; functions first, then the site.
+- **Still running:** the early unit suite on the 65, to collect every red first.
+
 ## 2026-12-25, 22:42 UTC: THE FOURTH SET: 65 commits, one patch left out
 
 **The lead, 22:43 UTC, in short:** leave `STUDENTS-INTRO-WORDS` out: a set holds what was named and audited as named. The teacher data lane sends it to the lead by itself, on top of the fourth set. The phone check's move to `teacher-new-view`: agreed; the README says it.
