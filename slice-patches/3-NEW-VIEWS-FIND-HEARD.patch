@@ -76,10 +76,10 @@ index ca4c2018a..71f1055df 100644
                    onClick={() => choose(result)}
 diff --git a/tests/browser/accessibilityFixes/cases/new-views-find.mjs b/tests/browser/accessibilityFixes/cases/new-views-find.mjs
 new file mode 100644
-index 000000000..d42b091c2
+index 000000000..70e28f2a3
 --- /dev/null
 +++ b/tests/browser/accessibilityFixes/cases/new-views-find.mjs
-@@ -0,0 +1,21 @@
+@@ -0,0 +1,22 @@
 +/* Find: the keyboard stays in the box, so the box says which result is chosen, and how many there are is said. */
 +export default [{
 +  id: 'FIND-heard', wcag: '4.1.2', says: 'Find says how many results there are, which one the arrows are on, and that nothing matches',
@@ -90,7 +90,8 @@ index 000000000..d42b091c2
 +    await kit.listen(page);
 +    await page.keyboard.type('grade', { delay: 40 });
 +    await page.waitForTimeout(700);
-+    const chosen = () => page.evaluate(() => document.getElementById(document.activeElement.getAttribute('aria-activedescendant'))?.innerText.replace(/\s+/g, ' ') || 'nothing');
++    // The result the box points at, and only if it is the one drawn as chosen.
++    const chosen = () => page.evaluate(() => document.querySelector(`#${document.activeElement.getAttribute('aria-activedescendant')}[aria-selected="true"]`)?.innerText.replace(/\s+/g, ' ') || 'nothing');
 +    const first = await chosen();
 +    await page.keyboard.press('ArrowDown');
 +    const second = await chosen();
