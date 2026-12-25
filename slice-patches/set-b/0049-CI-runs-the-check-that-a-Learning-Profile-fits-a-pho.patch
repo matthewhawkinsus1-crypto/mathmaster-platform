@@ -1,12 +1,14 @@
-From 1968d572467e3786fc65790a8cdaa5acc044b39b Mon Sep 17 00:00:00 2001
+From d6ea7e3c760cf1935a7722b59880c780d40a6bb5 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Fri, 25 Dec 2026 18:31:16 +0000
-Subject: [PATCH 49/49] CI runs the check that a Learning Profile fits a phone
+Date: Fri, 25 Dec 2026 18:43:03 +0000
+Subject: [PATCH] CI runs the check that a Learning Profile fits a phone
 
 Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
 ---
- .github/workflows/student-teacher-journeys.yml | 7 +++++++
- 1 file changed, 7 insertions(+)
+ .github/workflows/student-teacher-journeys.yml  | 7 +++++++
+ scripts/lib/ciAreas.mjs                         | 2 ++
+ tests/platform/pass3BrowserDriversInCi.test.mjs | 2 ++
+ 3 files changed, 11 insertions(+)
 
 diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
 index bb76e97c6afbb6147813f1e1f5c6541446854194..730310cfa11c9ebb1fc576232c9870cbc9f1c360 100644
@@ -26,6 +28,32 @@ index bb76e97c6afbb6147813f1e1f5c6541446854194..730310cfa11c9ebb1fc576232c9870cb
  
    # Its own runner: the teacher job is near its time limit. A few minutes:
    # every student screen reloaded, on a Chromebook and a phone.
+diff --git a/scripts/lib/ciAreas.mjs b/scripts/lib/ciAreas.mjs
+index 9a44df905b552856482b49d5ed678c8eb8cde796..6c2c3c01268328c0339765c96f05acc5fadf8706 100644
+--- a/scripts/lib/ciAreas.mjs
++++ b/scripts/lib/ciAreas.mjs
+@@ -472,6 +472,8 @@ export const CI_AREAS = {
+     'tests/browser/familyPinContainment*',
+     // Polish row 665: its own page, served by the teacher harness (job polish-screens).
+     'tests/browser/matrixStudentPanel*',
++    // Polish row 508: a student's Learning Profile on a phone (job polish-screens).
++    'tests/browser/learningProfileFitsPhone*',
+     'tests/browser/feedbackTeaches*',
+     'tests/browser/workedExamplePlayer*',
+     // Every question of every lesson renders (its own job): the driver and its
+diff --git a/tests/platform/pass3BrowserDriversInCi.test.mjs b/tests/platform/pass3BrowserDriversInCi.test.mjs
+index 337fd553a78c943fa13aea45e365c3a28002f349..93094353ed1d12ee35e61f1b1515c3f4c4a32d68 100644
+--- a/tests/platform/pass3BrowserDriversInCi.test.mjs
++++ b/tests/platform/pass3BrowserDriversInCi.test.mjs
+@@ -108,6 +108,8 @@ const DRIVERS = [
+   ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/matrixTooFewQuestionsJourneys']],
+   // Polish walk: The pressed student's card stays beside a long Student Matrix (row 665).
+   ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['matrixStudentPanel']],
++  // Polish walk: A student's Learning Profile fits a phone (row 508).
++  ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['learningProfileFitsPhone']],
+   // Polish walk: Home before a teacher's first class.
+   ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/homeBeforeFirstClassJourneys']],
+   // Polish walk: The Math Tools list is never under the tool.
 -- 
 2.43.0
 

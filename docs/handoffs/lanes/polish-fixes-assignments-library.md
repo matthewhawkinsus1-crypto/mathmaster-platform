@@ -2,6 +2,14 @@
 
 Newest first.
 
+## 2026-12-25, 18:43 UTC: SET B, new end tree: my own last commit was short
+
+**End tree now `25a2b014ac67ef4a4a60b93b9a92328be65e5e71`** (was `499860969644`). Only commit 49, this lane's, changed. The workflow line for the Learning Profile check needs its line in `scripts/lib/ciAreas.mjs`, the list that says which pull requests run it, and its row in `pass3BrowserDriversInCi.test.mjs`. `ciDriversInTheirArea.test.mjs` caught it. Commits 1 to 48 are the same files.
+
+- Of the stopped run on the first tree, about 4,850 tests had passed and that one was red. **All runs start again on the new tree.**
+- **Red in this container, on the base too, not the set's:** `testsAffected.test.mjs`, one test, reads past pull requests, and the clone here has a shortened history.
+- **The evidence lane, 18:42 UTC, in short:** its new 18a changes one import line; its sentence still holds beside #1013's; 568 of 568 near tests; audit three's word on that cut has not come yet.
+
 ## 2026-12-25, 18:32 UTC: SET B is joined; its runs are going
 
 The evidence lane mended 18a for this base (`ff2571ef8708`): against the audited cut one import line now keeps both names; nothing else in code changed. It is with audit three.
