@@ -22,7 +22,7 @@
 import declaration from '../declarations/functionInvestigation2.mjs';
 import { bindToolGrader } from '../toolGraderDefinition.mjs';
 import { gradedResult } from '../gradingResult.mjs';
-import { nearlyEqual } from '../../toolMath/shared/toolMath.mjs';
+import { decimalTolerance, nearlyEqual } from '../../toolMath/shared/toolMath.mjs';
 import {
   behaviorForSpec,
   compareFunctionValues,
@@ -47,12 +47,13 @@ const chosen = (value) => typeof value === 'string' && value !== '';
 const investigatedSpec = (question) => normalizeInvestigationSpec({ type: 'rational', a: 2, h: 1, k: -2, ...question.function });
 
 // A typed coordinate or asymptote: read with Number(), as the tool's
-// type="number" inputs deliver it, within the tool's 0.01.
+// type="number" inputs deliver it, within the tool's 0.01, or a twentieth of
+// the value where that is less.
 const typedNumberPart = (id, label, value, expected) => ({
   id,
   label,
   isComplete: filled(value),
-  isCorrect: filled(value) && nearlyEqual(Number(entry(value)), expected, TOLERANCE),
+  isCorrect: filled(value) && nearlyEqual(Number(entry(value)), expected, decimalTolerance(expected, TOLERANCE)),
   response: entry(value),
 });
 
