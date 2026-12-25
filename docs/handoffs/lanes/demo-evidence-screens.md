@@ -4,7 +4,7 @@ Branch `claude/lane-demo-evidence-screens`, from `main` `5f52032a5c5c`. Newest f
 
 ## READY, TO BE CUT AGAIN WHEN SET B LANDS: `TEKS-FILES-TEXT-COLUMNS` (25 December 2026, 19:50 UTC)
 
-`slice-patches/TEKS-FILES-TEXT-COLUMNS.patch`, sha256 `4c6ae39ee4dd7d36c89da5ec531274f314294262f2a0dcd1926e291865fec30f`, alone on pull request 1013: tree `14e435798384` on `3ddc815015ae`, `a46e779fb26c` on `6a770f227557`. The file's text columns are written safely. Audit three: **TAKE**. Browser jobs, on `3ddc815015ae`: 2 asked, 2 ran, 2 passed: `polish-screens` (58 commands) and `teacher-new-view` (3), no alarm. No browser check of CI's presses these export buttons; the platform test reads what each file holds. Ledger exit 0; first load 0; no server function. It lands alone, after set B, and is cut again there for one ledger record.
+`slice-patches/TEKS-FILES-TEXT-COLUMNS.patch`, sha256 `4c6ae39ee4dd7d36c89da5ec531274f314294262f2a0dcd1926e291865fec30f`, alone on pull request 1013: tree `14e435798384` on `3ddc815015ae`, `a46e779fb26c` on `6a770f227557`. The file's text columns are written safely. Audit three: **TAKE**. Browser jobs, on `3ddc815015ae`: 2 asked, 2 ran, 2 passed: `polish-screens` (58 commands) and `teacher-new-view` (3), no alarm. `teacher-new-view` presses Export Items in the real browser, saves the file and finds as many lines as the screen shows. The other two files are read by the platform test only. (The first form of this line said no browser check presses them; that was wrong.) Ledger exit 0; first load 0; no server function. It lands alone, after set B, and is cut again there for one ledger record.
 
 ## READY, AFTER ROW 18: `CASE-REVIEW-SUPPORT-LINE` (25 December 2026, 19:27 UTC)
 
