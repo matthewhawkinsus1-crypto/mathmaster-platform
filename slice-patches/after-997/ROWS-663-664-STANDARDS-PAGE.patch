@@ -389,15 +389,13 @@ index 931cf1168c38e31747e98b02969737e5783b46ed..9aa49696573a39f67936aa3284e8f806
  
  // The new view at 200% text: the rail was 76px whatever the text size, and cut "Grading", "TEAMS", "Families" and
 diff --git a/tests/platform/pass3BrowserDriversInCi.test.mjs b/tests/platform/pass3BrowserDriversInCi.test.mjs
-index 5644dde1b4993d44238d878d15edb0448786f1ca..3cfd8f69c5a1ebd4d3199ff0e9501d02b2ecb069 100644
+index 5644dde1b4993d44238d878d15edb0448786f1ca..0b3d1f5dbda4ea2167a19996ffd31d7feea458a9 100644
 --- a/tests/platform/pass3BrowserDriversInCi.test.mjs
 +++ b/tests/platform/pass3BrowserDriversInCi.test.mjs
-@@ -232,6 +232,10 @@ const DRIVERS = [
+@@ -232,6 +232,8 @@ const DRIVERS = [
    ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/innerScreenBackJourneys']],
    // Home called every student late for a lesson that had closed the day before.
    ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/morningAfterJourneys']],
-+  // Home called a class sitting a Test late for a lesson.
-+  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/testInClassJourneys']],
 +  // The standards page listed every class's lessons for one chosen class, and cut its second standard in half.
 +  ['student-teacher-journeys.yml', 'teacher-new-view', 'teacher', ['teacherWorkflow/standardsPageJourneys']],
    // A saved scratchpad drawing is there when it is opened again (polish walk row 494).

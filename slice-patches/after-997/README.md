@@ -14,8 +14,8 @@ Base: main `2c5031b6bc7047caecb3b5410c79b22c8d2b42b9`, tree `a1bfe0eb6799` (25 D
 | `QUESTION-BENCH-LESSONS.patch` | `66bed292a4c756d1d5d8314b52002e5fa5b30e782761a82ae224081a270fdb8f` | `cfc77128cf27e90fea8caafd1e23bfd36c31994a` | recut |
 | `EXAM-SKILL-CARDS-FIT.patch` | `3bcfaccea1650dad07d6c8d65b0fa18624a1575127532584136d6ced415512e3` | `527c8023735080ee80908ee2e8e50482b4b021f5` | as cut |
 | `YOUR-SCHOOL-FIRST-SLICE.patch` | `9d0e68d012f7263710e753a72c5167490f2351b5c6232c5d626b02f806a73801` | `752423cdcff9491d144cc22a4f59c0c67c287b4a` | as cut |
-| `ROWS-663-664-STANDARDS-PAGE.patch` | `ab3217921bc57bc279f4861223c3239be101e330442d4b17b3337d6a3ce797ba` | `d93cc15ec2284490b169614bee3236e4a0ff5266` | recut |
-| `TEST-IN-CLASS-TILES.patch` | `c84db499a7b73f87cb4e15b2c195466219f75c0d94f1dbab396ec6daf471cba8` | `c0005b0172b5e2d0a08f135d80fa19aaf003c8e6` | recut |
+| `ROWS-663-664-STANDARDS-PAGE.patch` | `0acd1e11ab193393699cc93ab92d681668693e98a4baac57a187aa8715a30b8c` | `ce44c73464d94aba4d8ac37bed9bc2df48d068ee` | recut |
+| `TEST-IN-CLASS-TILES.patch` | `7ddcff9fab3b69e8f5e8ad118ee625fd129329d588c3f242eb5ccd54755b53b4` | `c0005b0172b5e2d0a08f135d80fa19aaf003c8e6` | recut |
 
 "As cut" is the same file, byte for byte, as in `after-set-a/`. In all ten, every line added or removed under `src` and `functions` is the line audit eleven read. No product file clashed.
 
@@ -23,13 +23,13 @@ Base: main `2c5031b6bc7047caecb3b5410c79b22c8d2b42b9`, tree `a1bfe0eb6799` (25 D
 
 - **Row 459:** main moved the CI steps beside its walk to the `app-urls` job; its step follows them. One ledger record keeps both sides.
 - **Question bench:** git merges it; only places moved.
-- **Rows 663 and 664:** it now goes in before Test tiles; one list of walks (`pass3BrowserDriversInCi.test.mjs`) keeps both sides.
+- **Rows 663 and 664:** it now goes in before Test tiles; its own row goes in the list of walks (`pass3BrowserDriversInCi.test.mjs`). The first cut also carried Test tiles' row there, and that test was red after nine patches; audit eleven found it, and the row is back with Test tiles.
 - **Test tiles:** its CI step follows row 459's; one ledger record and the list of walks keep both sides.
 
 ## Checks
 
 - Ledger 0 and lint 0 on each of the ten. Each file, applied to its base, gives its tree.
-- At the top (`c0005b0172b5`): 1,913 tests in 157 related files pass, 0 fail.
+- The related tests pass after every one of the ten, not only at the top: 1,886 after row 459, 1,906 after nine, 1,913 after ten (`c0005b0172b5`), 0 fail.
 - Walks pass: morningAfter 52, testInClass 72, leftTheLesson 12, standardsPage 20, liveTileMath 18, questionBench 64.
 - Test names lost: 0. One test in the standards' wording patch is rewritten under its own name, as audited before.
 - Teacher Home's first load, file names out: row 459 adds 268 bytes (the owner's limit is 282). Student Home: 4 bytes.
