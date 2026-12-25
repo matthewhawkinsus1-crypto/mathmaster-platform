@@ -23,7 +23,9 @@ Raised only; none of these holds a patch unless its row says so.
 
 ## OWN-LESSON-QUESTIONS and OWN-LESSON-EXAMPLES, in the place-7 series on #1013
 
-**`d04f6b792e33` then `1c33de5a58cb`: TAKE both, nothing owed.** The new cut adds the fix owed below and changes nothing else.
+**`d04f6b792e33` then `9d6ec33b4125`: TAKE both, nothing owed.** The second is cut again: four examples in `lessonPolynomials.test.mjs` have new numbers, and no other line differs. All four are right by hand; the file passes, 10 of 10. Tree after it `ceba0f273874`, as the lane says. Ledger and writing check are clean.
+
+The cut before it, `1c33de5a58cb`, was TAKE too. In the first, the new cut adds the fix owed below and changes nothing else.
 
 - **Trees match:** `a5ae8ea1eebf` after patches 1 to 4, then `d3e158d386b3`, then `55fe5cd4b609`. Patch 1 also changed; it is not mine to read.
 - **Ran on the new end tree:** 560 tests, 0 fail: every test file the two patches change, with the two that count lesson files. The 266-file run below was not repeated: one test file is all that changed in these two. Ledger and writing check are clean.
