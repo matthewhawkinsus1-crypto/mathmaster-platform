@@ -182,6 +182,8 @@ const ASKS_NO_MORE = phrase(
   'no solution', 'infinitely many solutions',
   'if no value(?: of (?:the variable|u))? makes the equation true', 'every value does', 'say so',
 );
+const AN_OUTCOME = /\b(?:no solution|infinitely many solutions|every value does)\b/;
+const NAMES_THE_CHOICE = /\b(?:decide|tell|if no value)\b/;
 const fits = (phrases, part) => phrases.some((one) => one.test(part));
 /** One part of a sentence: a phrase above, or two of them joined by "and", "then" or "or". */
 const isPlainPart = (part) => fits([...ASKS_NO_MORE, ...ASKS_TO_SOLVE, ...ASKS_TO_GRAPH], part)
@@ -213,6 +215,8 @@ const readWords = (prompt, unknowns) => {
     });
   } else if (words.includes('\\')) readable = false; // LaTeX with no dollar signs: cutting it up would misread it.
   else read = sentence(plainRelation(words));
+  // "No solution" is one of the outcomes to choose from, or it is an answer. Only a sentence that says which is plain.
+  if (read.toLowerCase().replace(/\s+/g, ' ').split(/[.!]/).some((one) => AN_OUTCOME.test(one) && !NAMES_THE_CHOICE.test(one))) readable = false;
   const parts = read.toLowerCase().split(/[.,;:!—–]/).map((part) => part.replace(/\s+/g, ' ').trim().replace(/^(?:and then|and|then|or) /, '')).filter(Boolean);
   return { relations, plainWords: readable && parts.every(isPlainPart), asks: (phrases) => parts.some((part) => part.split(/ and then | and /).some((one) => fits(phrases, one)) || fits(phrases, part)) };
 };
@@ -265,16 +269,24 @@ const NO_SOLUTION = /^no (?:real )?solutions?\.?$/i;
 const EVERY_VALUE = /^(?:all real numbers|infinitely many solutions?|every value(?: of [a-z])?)\.?$/i;
 /**
  * The answers one line gives. "−5 < x < 3, written (−5, 3)" and "x < 7, or (−∞, 7)" say it twice, and each is compared.
- * "x = 6 (x = −9 is extraneous)" says it once. A remark that is not one of these stays, and then the line is not read.
+ * "x = 6 (x = −9 is extraneous)" says it once, and says that −9 is no solution. Any other remark stays, and then the line is not read.
  */
+const NOT_A_SOLUTION = Symbol('said not to be a solution');
 const sayings = (said) => {
   if (typeof said === 'object') return [said];
-  const words = String(said).replace(/\$/g, '').trim().replace(/\s*\((?:and )?[a-z] = \S+ is extraneous\)$|\s*\(check it\)$/i, '').trim();
-  const twice = /^([^,]*[^,\s]),\s*(?:written|or)\s+([[(].*)$/i.exec(words);
-  return twice ? twice.slice(1) : [words];
+  const words = String(said).replace(/\$/g, '').trim();
+  const [, , extra] = /\s*\((?:and )?([a-z]) = (\S+) is extraneous\)$/i.exec(words) || [];
+  const rest = words.replace(/\s*\((?:and )?[a-z] = \S+ is extraneous\)$|\s*\(check it\)$/i, '').trim();
+  const twice = /^([^,]*[^,\s]),\s*(?:written|or)\s+([[(].*)$/i.exec(rest);
+  return [...(twice ? twice.slice(1) : [rest]), ...(extra ? [{ [NOT_A_SOLUTION]: extra }] : [])];
 };
 const isPoint = (piece) => piece.min !== null && piece.min === piece.max;
+const isInside = (pieces, value) => pieces.some(({ min, max }) => (min === null || value >= min - 1e-9) && (max === null || value <= max + 1e-9));
 const compareSet = (unknown, pieces) => (stated) => {
+  if (stated?.[NOT_A_SOLUTION] !== undefined) {
+    const value = readNumber(stated[NOT_A_SOLUTION].replace(/−/g, '-'));
+    return value === null ? null : verdictOf(!isInside(pieces, value));
+  }
   if (typeof stated === 'object') return null;
   let said = String(stated);
   if (pieces.every(isPoint)) said = said.replace(/\s+and\s+|,\s*(?=[a-z]\s*=)/gi, ' or '); // "x = 4 and x = −6" names two solutions.
@@ -316,23 +328,60 @@ const READ_OR_HARMLESS = new Set([
   'equation', 'equationLatex', 'leftExpression', 'rightExpression', 'inequalityText', 'solveFor', 'variable', 'variables', 'objective', 'algebraPrompts', 'relationWorkspace', 'equations', 'mode', 'method',
   'requireVerification', 'system', 'equationLabels', 'interaction', 'intervals', 'ask', 'graph', 'min', 'max', 'step', 'snapStep', 'autoViewport',
   // How the workspace helps, and where the question sits. None changes what is asked or what is right.
-  'scaffold', 'guidedNotes', 'example', 'workspaceDifficulty', 'microQuestions', 'allowModeToggle', 'askEfficiency', 'exactSolution', 'representSolution', 'purpose',
+  'scaffold', 'guidedNotes', 'guidedSteps', 'example', 'workspaceDifficulty', 'microQuestions', 'allowModeToggle', 'askEfficiency', 'exactSolution', 'representSolution', 'purpose',
   'standard', 'primaryStandard', 'alignments', 'activityRole', 'dok', 'difficultyBand', 'studentActions', 'questionId', 'questionWeight', 'questionWeightBasis', 'sectionId', 'sectionTitle',
   'familyId', 'familyVersion', 'familyInstance', 'questionFamily',
 ]);
 const isEmpty = (value) => value === undefined || value === null || value === false || value === '' || (typeof value === 'object' && !Object.keys(value).length);
 const textsIn = (value) => (typeof value === 'string' ? [value] : value && typeof value === 'object' ? Object.values(value).flatMap(textsIn) : []);
 
-/** "x = 5" or "x < 5" where a line of work ends in it; not "x + y = 5", "x = 3 + 3", "2x = 10" or "−1 < x < 5". */
-const claimsIn = (words, unknowns) => [...plainRelation(words.replace(/\$/g, ' ')).matchAll(/(^|.)\s*(?<![\w)])([a-z])\s*(<=|>=|=|<|>)\s*(-?\d+(?:\.\d+)?(?:\/\d+)?)(?=\s*(?:[.,;:!)]|$|\s(?:and|or|so|gives|checks|is)\b))/g)]
-  .filter(([, before, name]) => !/[-+*/^×÷·=<>]/.test(before) && unknowns.includes(name)).map(([, , name, sign, value]) => ({ name, sign, value }));
-const otherPartsProblem = (question, unknowns, isRightValue, answer) => {
+/** A number, or arithmetic that comes to one: 5, −3/4, 10/2. null for anything with a letter in it. */
+const arithmetic = (words) => {
+  if (!/^[-+*/^().\d\s]+$/.test(words) || !/\d/.test(words)) return null;
+  try { const value = evaluate(words); return Number.isFinite(value) ? value : null; } catch { return null; }
+};
+/**
+ * What a line of work says the unknown is: "x = 5", "x is 5", "x = 10/2 = 5", "x < 5", "the answer is 5". Not "x + y = 5", "2x = 10"
+ * or "−1 < x < 5". Too much is better than too little here: a claim that is not the solution only means that a person reads it.
+ */
+const claimsIn = (words, unknowns) => {
+  const line = plainRelation(words.replace(/\$/g, ' ')).replace(/[·×]|\\(?:cdot|times)(?![a-z])/g, '*').replace(/\\d?frac\s*\{([^{}]*)\}\s*\{([^{}]*)\}/g, '($1)/($2)').replace(/\b([a-z])\s+(?:is equal to|equals|is)\s+(?=[-(\d.])/gi, '$1 = ')
+    .replace(/\b(?:answer|solution|value)(?:\s+(?:is|must be|should be|equals|comes to)|\s*[:=])\s*(?=[-(\d.])/gi, `; ${unknowns.length === 1 ? unknowns[0] : '?'} = `);
+  return [...line.matchAll(/(^|.)\s*(?<![\w)])([a-z])\s*(<=|>=|=|<|>)((?:\s*[-+*/^().\d=])+)(?![a-z])/gi)]
+    .filter(([, before, name]) => !/[-+*/^×÷·=<>]/.test(before) && unknowns.includes(name.toLowerCase()))
+    .flatMap(([, , name, sign, rest]) => rest.replace(/[\s.(]+$/, '').split('=').map(arithmetic).filter((value) => value !== null).map((value) => ({ name: name.toLowerCase(), sign, value })));
+};
+/** "A false statement (like 3 = 8) means no solution" teaches the cases, as does a line that names both. It is no answer. */
+const saysHowMany = (words) => {
+  const line = words.replace(/\b(?:false|true)(?: statement| one)?(?: \([^)]*\))? means[^.;]*/gi, ' ');
+  const none = /\b(?:no (?:real )?solutions?|has no answer)\b/i.test(line);
+  const all = /\b(?:infinitely many solutions?|all real numbers|every (?:real )?(?:value|number)(?: of [a-z])? (?:works|is a solution))\b/i.test(line);
+  return none === all ? null : none ? 'none' : 'infinite';
+};
+/**
+ * A guided step called "Worked example" works a problem of its own, and its answer is that problem's. Its first equation says
+ * which problem: one that the question's solution does not fit. Any other step is about this question, and is read.
+ */
+const isOwnExample = ({ title = '', instruction = '' }, unknowns, fitsTheQuestion, toGraph) => {
+  if (!/\bexample\b/i.test(title)) return false;
+  const { relations } = readWords(instruction, unknowns);
+  const claimed = (relation) => unknowns.some((unknown) => isClaim(relation, unknown) && arithmetic(relation.split(SIGN).find((side) => side.trim() !== unknown)) !== null);
+  // "Graph x < 3": the inequality to graph looks like an answer, and is the problem.
+  const problem = toGraph ? relations[0] : relations.find((relation) => !claimed(relation));
+  return problem !== undefined && fitsTheQuestion(problem) === false;
+};
+const otherPartsProblem = (question, unknowns, { isRightValue, kind, fitsTheQuestion }, answer) => {
   const unread = Object.keys(question).filter((key) => !READ_OR_HARMLESS.has(key) && !isEmpty(question[key]));
   if (unread.length) return LOOK(`MathMaster solved this. The question also has "${unread[0]}", which MathMaster does not read here. Please read it.`, answer);
   if (OTHER_WORDS.some((key) => textsIn(question[key]).some((words) => { const read = readWords(words, unknowns); return !read.plainWords || read.relations.length; }))) return LOOK(READ_THE_WORDS, answer);
   const { commonError: _aWrongValueOnPurpose, answerSummary: _read, finalAnswer: _readToo, ...review } = question.solutionReview || {};
-  const claim = textsIn([question.hints, question.attemptFeedback, review]).flatMap((words) => claimsIn(words, unknowns)).find(({ name, sign, value }) => !isRightValue(name, readNumber(value), sign));
-  return claim ? LOOK(`A hint or a worked step says ${claim.name} ${claim.sign} ${claim.value}. That is not the solution, so please read it.`, answer) : null;
+  const { steps, ...otherNotes } = question.guidedNotes || {};
+  const guided = [...list(steps), ...list(question.guidedSteps)].filter((step) => !isOwnExample(step || {}, unknowns, fitsTheQuestion, question.type === 'intervalNumberLine'));
+  const lines = textsIn([question.hints, question.attemptFeedback, otherNotes, guided, review]);
+  const claim = lines.flatMap((words) => claimsIn(words, unknowns)).find(({ name, sign, value }) => !isRightValue(name, value, sign));
+  if (claim) return LOOK(`A hint or a worked step says ${claim.name} ${claim.sign} ${typedNumber(claim.value)}. That is not the solution, so please read it.`, answer);
+  const count = lines.find((words) => ![null, kind].includes(saysHowMany(words)));
+  return count ? LOOK(`A hint or a worked step says "${count}". Please read it.`, answer) : null;
 };
 const near = (one, other) => Math.abs(one - other) <= 1e-9 * Math.max(1, Math.abs(one));
 /** Is what a hint says one of the solutions, or one side of the interval? For an interval, "x = 3" is a value to try, not an answer. */
@@ -341,7 +390,20 @@ const inSet = (pieces) => (_, value, sign) => {
   const [end, closed] = sign[0] === '<' ? ['max', 'maxClosed'] : ['min', 'minClosed'];
   return pieces.some((piece) => piece[end] !== null && near(piece[end], value) && piece[closed] === (sign.length === 2));
 };
-const inSolution = ({ solution = {} }) => (name, value, sign) => sign === '=' && name in solution && near(solution[name], value);
+/** What the other parts are held against, for one unknown and for a system. fitsTheQuestion: true, false, or null for one it cannot read. */
+const factsOfSet = (unknown, pieces) => ({
+  isRightValue: inSet(pieces),
+  kind: !pieces.length ? 'none' : pieces[0].min === null && pieces[0].max === null ? 'infinite' : 'some',
+  fitsTheQuestion: (relation) => { const one = solveRelation(relation); return one.unknown === unknown ? sameSolutionSet(one.pieces, pieces) : null; },
+});
+const factsOfSystem = ({ unknowns, kind, solution = {} }, equations) => ({
+  isRightValue: (name, value, sign) => sign === '=' && name in solution && near(solution[name], value),
+  kind,
+  fitsTheQuestion: (relation) => {
+    if (kind !== 'one') return equations.some((equation) => sameEquations([relation], [equation], unknowns));
+    try { const [left, right] = plain(relation).split('=').map((side) => evaluate(side, { ...solution })); return near(left, right); } catch { return null; }
+  },
+});
 const justTheValue = (value) => [{ min: value, max: value, minClosed: true, maxClosed: true }];
 
 const solveEquationQuestion = (question) => {
@@ -355,7 +417,7 @@ const solveEquationQuestion = (question) => {
   const again = solveRelation(plain(question.equation || question.equationLatex));
   if (again.reason) return LOOK(`MathMaster could not solve it: ${again.reason}.`);
   const problem = writtenAnswerProblem(question, compareSet(solved.unknown, set), answer) || wordsProblem(question.prompt, solved.unknown, set, answer)
-    || otherPartsProblem(question, [solved.unknown], inSet(set), answer);
+    || otherPartsProblem(question, [solved.unknown], factsOfSet(solved.unknown, set), answer);
   if (problem) return problem;
   const work = (value) => ({ equation: { left: solved.unknown, right: typedNumber(value) }, promptAnswers: [] });
   return solveAndMark({ question, toolId: 'stepAlgebra', right: work(solved.value), wrong: work(solved.value + 1), answer });
@@ -368,7 +430,7 @@ const solveAlgebraicSystem = (question) => {
   const { unknowns, solution, kind } = solved;
   const answer = kind === 'one' ? unknowns.map((name) => `${name} = ${typedNumber(solution[name])}`).join(', ') : { none: 'no solution', infinite: 'infinitely many solutions' }[kind];
   const problem = writtenAnswerProblem(question, compareSystem(solved), answer) || systemWordsProblem(question.prompt, equations, unknowns, answer)
-    || otherPartsProblem(question, unknowns, inSolution(solved), answer);
+    || otherPartsProblem(question, unknowns, factsOfSystem(solved, equations), answer);
   if (problem) return problem;
   const mark = (right, wrong) => solveAndMark({ question, toolId: 'systemsWorkspace', answer, right, wrong });
   if (kind !== 'one') {
@@ -408,7 +470,7 @@ const solveGraphedSystem = (question) => {
   const problem = writtenAnswerProblem(question, compareSystem(solved), answer)
     || labelsProblem(question.equationLabels, lines, answer)
     || systemWordsProblem(question.prompt, lines, ['x', 'y'], answer, [...ASKS_TO_SOLVE, ...ASKS_TO_GRAPH])
-    || otherPartsProblem(question, ['x', 'y'], inSolution(solved), answer);
+    || otherPartsProblem(question, ['x', 'y'], factsOfSystem(solved, lines), answer);
   if (problem) return problem;
   if (solved.kind !== 'one') {
     const classify = (classification) => ({ ...drawn, classification });
@@ -462,7 +524,7 @@ const solveRelationQuestion = (question) => {
   if (reason) return LOOK(`MathMaster could not solve it: ${reason}.`);
   const answer = setText(unknown, pieces);
   const problem = writtenAnswerProblem(question, compareSet(unknown, pieces), answer) || wordsProblem(question.prompt, unknown, pieces, answer)
-    || otherPartsProblem(question, [unknown], inSet(pieces), answer);
+    || otherPartsProblem(question, [unknown], factsOfSet(unknown, pieces), answer);
   if (problem) return problem;
   const work = (set) => ({
     relation: finishedRelation(unknown, set),
@@ -482,7 +544,7 @@ const solveNumberLine = (question) => {
   if (!pieces.length || pieces.some(isPoint)) return LOOK('MathMaster cannot check a graph like this one yet. Please solve it yourself.', setText(unknown, pieces));
   const answer = setText(unknown, pieces);
   const problem = writtenAnswerProblem(question, compareSet(unknown, pieces), answer) || wordsProblem(question.prompt, unknown, pieces, answer, ASKS_TO_GRAPH)
-    || otherPartsProblem(question, [unknown], inSet(pieces), answer);
+    || otherPartsProblem(question, [unknown], factsOfSet(unknown, pieces), answer);
   if (problem) return problem;
   return solveAndMark({
     question, toolId: 'intervalNumberLine', answer,

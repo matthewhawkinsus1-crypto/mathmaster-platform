@@ -158,13 +158,61 @@ test('what else the question carries is read, or named', () => {
   // A hint or a worked step that ends in another value.
   for (const rest of [{ hints: ['Undo the adding.', 'So x = 5.'] }, { solutionReview: { steps: ['2x = 4', 'x = 5'] } }, { solutionReview: { reasoning: 'Divide by 2: $x = 5$.' } }, { attemptFeedback: ['x = 5 is right.'] }]) says(holds(rest), 'needsYourLook', 'x = 2', /says x = 5\. That is not the solution/);
   says(holds({ solutionReview: { finalAnswer: 'x = 5' } }), 'couldNotBeUsed', 'x = 2', /got a different one/);
-  says(holds({ hints: ['2x = 4, so x = 2.', 'Not x = 3 + 3.', '3 + x = 9'], solutionReview: { finalAnswer: 'x = 2', steps: ['2x + 3 = 7', '2x = 4', 'x = 2'], commonError: 'Adding 3: x = 5.' } }), 'checked');
+  says(holds({ hints: ['2x = 4, so x = 2.', '3 + x = 9'], solutionReview: { finalAnswer: 'x = 2', steps: ['2x + 3 = 7', '2x = 4', 'x = 2'], commonError: 'Adding 3: x = 5.' } }), 'checked');
   says(algebraic(['x + y = 5', 'x - y = 1'], { hints: ['Add: 2x = 6, so x = 3.', 'x + y = 5 gives y = 2.'] }), 'checked');
   says(algebraic(['x + y = 5', 'x - y = 1'], { hints: ['So y = 3.'] }), 'needsYourLook', undefined, /says y = 3/);
   // For an inequality a hint may try a value. The side it gives must be the solution's.
   const below = (hint) => ({ type: 'stepAlgebra', relationWorkspace: true, prompt: 'Solve.', equation: '2x + 3 < 9', hints: [hint] });
   says(below('Try x = 1. Then x < 3.'), 'checked', 'x < 3');
   for (const hint of ['So x > 3.', 'So x ≤ 3.', 'So x < 4.']) says(below(hint), 'needsYourLook', 'x < 3', /That is not the solution/);
+});
+
+test('a hint that names a wrong answer is found, in whatever words it says it', () => {
+  const holds = (rest) => solve('2x + 3 = 7', 'Solve 2x + 3 = 7.', rest);
+  for (const hint of ['The answer is 5.', 'x is 5', 'x equals 5', 'x = 10/2 = 5', 'x = 5 (check it)', 'x = 5 because 10 ÷ 2 is 5', 'X = 5', 'The solution is x = 5.', 'x = 3 + 3', 'x = 2 · 3', '$x = \\frac{10}{2}$', 'Answer: 5']) {
+    says(holds({ hints: [hint] }), 'needsYourLook', 'x = 2', /A hint or a worked step says x = (5|6)\. That is not the solution/);
+  }
+  for (const hint of ['The answer is 2.', 'x is 2', 'x = 4/2 = 2', 'x = 2 (check it)', 'X = 2', 'x is multiplied by 2, so divide.', 'x is alone when you divide.', '$x = \\frac{4}{2}$', 'x = 2 · 1']) says(holds({ hints: [hint] }), 'checked', 'x = 2');
+  // How many solutions there are is an answer too. A line that teaches the cases is not.
+  for (const hint of ['There is no solution.', 'So 3 = 5 is false, which means no solution.', 'It has infinitely many solutions.', 'Every value of x works.']) says(holds({ hints: [hint] }), 'needsYourLook', 'x = 2', /Please read it/);
+  const cases = 'A false statement (like 3 = 8) means no solution; a true one (like 6 = 6) means infinitely many solutions.';
+  says(holds({ hints: [cases, 'Parallel lines, no solution. The same line, infinitely many solutions.', 'A false statement means no solution.'] }), 'checked', 'x = 2');
+  says(solve('x + 1 = x + 2', 'Solve x + 1 = x + 2.', { relationWorkspace: true, hints: ['1 = 2 is false, so there is no solution.'] }), 'checked', 'no solution');
+  says(algebraic(['x + y = 2', 'x + y = 5'], { hints: ['There is no solution.'] }), 'checked', 'no solution');
+  says(algebraic(['x + y = 2', 'x + y = 5'], { hints: ['Infinitely many solutions.'] }), 'needsYourLook', 'no solution', /Please read it/);
+});
+
+test('guided steps are read like hints; a worked example with a problem of its own is not', () => {
+  const holds = (...steps) => solve('2x + 3 = 7', 'Solve 2x + 3 = 7.', { guidedNotes: { steps } });
+  const step = (title, instruction) => ({ title, instruction });
+  says(holds(step('Divide', 'So x = 5.')), 'needsYourLook', 'x = 2', /says x = 5/);
+  says(holds(step('Divide', '2x = 4, so x = 2.')), 'checked');
+  says(solve('2x + 3 = 7', 'Solve 2x + 3 = 7.', { guidedSteps: ['So x = 5.'] }), 'needsYourLook', 'x = 2', /says x = 5/);
+  says(holds(step('Worked example', '3x − 1 = 14: add 1 to get 3x = 15, so x = 5.')), 'checked');
+  // Called an example, and it works this question, or no problem at all; or it works its own under another name.
+  says(holds(step('Worked example', '2x + 3 = 7: subtract 3 to get 2x = 10, so x = 5.')), 'needsYourLook', 'x = 2', /says x = 5/);
+  says(holds(step('Worked example', 'So x = 5.')), 'needsYourLook', 'x = 2', /says x = 5/);
+  says(holds(step('Divide', '3x = 15, so x = 5.')), 'needsYourLook', 'x = 2', /says x = 5/);
+  const pair = (instruction) => algebraic(['x + y = 5', 'x - y = 1'], { guidedNotes: { steps: [step('Worked example', instruction)] } });
+  says(pair('Solve x + y = 9 and x − y = 5. Add: 2x = 14, so x = 7.'), 'checked');
+  says(pair('Solve x + y = 5 and x − y = 1. Add: 2x = 14, so x = 7.'), 'needsYourLook', undefined, /says x = 7/);
+  const none = (instruction) => algebraic(['x + y = 2', 'x + y = 5'], { guidedNotes: { steps: [step('Worked example', instruction)] } });
+  says(none('Solve x + y = 3 and x − y = 1. Add: 2x = 4, so x = 2.'), 'checked', 'no solution');
+  says(none('Solve x + y = 2 and x + y = 5. So x = 2.'), 'needsYourLook', 'no solution', /says x = 2/);
+  const line = (instruction) => ({ type: 'intervalNumberLine', ask: ['graph'], prompt: 'Graph x ≥ −2.', intervals: [{ min: -2, max: null, minClosed: true, maxClosed: false }], guidedNotes: { steps: [step('Worked example', instruction)] } });
+  says(line('Graph x < 3. Open circle at 3.'), 'checked', 'x ≥ -2');
+  says(line('Graph x ≥ −2. So x > −2.'), 'needsYourLook', 'x ≥ -2', /says x > -2/);
+});
+
+test('"no solution" in the words is an outcome to choose from, not an answer', () => {
+  for (const words of ['Solve 2x + 3 = 7. No solution.', 'Solve 2x + 3 = 7. Infinitely many solutions.', 'Solve 2x + 3 = 7. Every value does.']) says(solve('2x + 3 = 7', words), 'needsYourLook', 'x = 2', /read them/);
+  says(solve('2x + 3 = 7', 'Solve 2x + 3 = 7. If no value of x makes the equation true, or every value does, say so.'), 'checked', 'x = 2');
+});
+
+test('a value called extraneous must not be a solution', () => {
+  const holds = (answer) => solve('2x + 3 = 7', 'Solve 2x + 3 = 7.', { answer });
+  says(holds('x = 2 (x = 9 is extraneous)'), 'checked', 'x = 2');
+  says(holds('x = 2 (x = 2 is extraneous)'), 'couldNotBeUsed', 'x = 2', /got a different one/);
 });
 
 test('the label beside a line is that line\'s own equation', () => {
