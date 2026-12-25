@@ -1,5 +1,38 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
+## 25 Dec, 15:43 UTC: lanes are open again; everything is cut on main's tip `bbd2fce5a9fd`
+
+- **The lanes lead's work order of 15:40 UTC, 25 December, in short** (whole text: `docs/handoffs/lanes/lane-rules.md` on `claude/lanes-lead`): the base is main's tip when you cut; `0ebb7031917e` is dead. A claim no longer waits: check the open pull requests, the polish walk page and main, send one line, build. Work that needs the owner's word is built on the lane's recommendation and marked OWNER-GATED with a one-line question. READY needs: a cut on main's tip, the audit's word on that cut, CI's job `polish-screens` on the end tree with the jobs that open the changed screens, the ledger over the whole set in one step with its order test, own tests. No full suite for a recut that changes no product line. New views only.
+- **The base:** main `bbd2fce5a9fd5a16d15ecfcb3fb7b024e7cf42f9`, tree `6af0a9685736`. The seven patches of rows 337, 24 (part), 39, 84, 345 and 87 (part) are on it, line for line; those files and the old combined ones are taken off this branch (they are in its history).
+- **Approved, for READY:**
+
+  | Rows | File | sha256 | Tree | The owner's yes |
+  | --- | --- | --- | --- | --- |
+  | 491 | `STAAR-ANSWER-BOX-COLOURS` | `ffab5fb68a09`, unchanged | `d2635e797c5c` | Q356, item 4 |
+  | 148, 229 | `ROWS-148-229` | `c781892be483`, new | `fefa1d250f23` | Q347 |
+
+  Both, in either order: `7b04d7dddcfe`. Ledger 0 over the whole set in one step, order test 14 of 14, own 7 of 7. `polish-screens`, `pass3-student-journeys`, `browser-readability` and `pass3-student-screens` are running on that tree.
+- **OWNER-GATED, each on main's tip, ledger 0, order test 14 of 14, own tests pass:**
+
+  | File | sha256 | Tree | The question, and this lane's answer |
+  | --- | --- | --- | --- |
+  | `FUNCTION-CARDS-IN-THE-LAB` (O75) | `79fd49b388d3`, unchanged | `333fd4bfdd9a` | As O75 puts it. Yes |
+  | `EXAMPLE-ABOVE-IS-HEARD` (13) | `a39ed74e6f7b`, new | `2cbecfca13b0` | May a screen reader say the example line above an empty answer box? Nothing on the screen changes. Yes |
+  | `CORRECT-KEEPS-THE-WORK` | `a8eec73d5a9c`, new | `2095736f2afc` | After a correct answer, may the page stop at the finished graph instead of moving on past it? Yes |
+  | `STAAR-TASK-CARD-PINNED` (285) | `400f30c68ba3`, new | `50c70bfa8941` | In STAAR practice, may the task card sit right under the header, with no gap? Yes |
+  | `MAPPING-CIRCLES-IN-THE-OVAL` (295) | `a74125ceb097`, new | `0365d4b471ae` | May the mapping diagram's circles sit inside their oval? Yes |
+  | `CALCULATOR-POINT-HINT` (326) | `2040cb1e2ba9`, unchanged | `1c6876871df7` | May the calculator's hint stop saying "gray" when the points are another colour? Yes |
+  | `POINT-CARD-SAYS-X-ONCE` (88) | `283317e500f7`, new | `ba4426dcd98e` | May a card that already says "x = 2" not say it twice? Yes |
+  | `LOADING-THE-TOOL` (356) | `30db99c0dbfb`, new | `cba50c1458f5` | May a loading tool say "Loading the tool…" and not "Opening Work View…"? Yes |
+  | `BUILDER-OPENS-EMPTY` (85) | `f306e539e633`, new | `bcb823eae935` | May the function builder open on an empty plane, not a flat line called a quadratic? Yes |
+  | `ONE-SUBMIT-IN-WORK-VIEW` (346) | `c2b3e6382b1d`, new | `1387c8a9db19` | May Work View show one Submit, not two? Yes |
+  | `STEP-SOLVER-KEEPS-THE-KEYBOARD` (557) | `ff49441b65a4`, unchanged | `79808c98111d` | May the step solver keep the keyboard's place after a move? Yes |
+  | `COMPLEX-PLANE-POWERS-NOTATION` | `95bdc05fdf3d`, new | `a2dd487b765c` | May the Powers panel write z² and not z^2? Yes |
+  | `STAAR-EVERY-WORD-COLOURS` (492) with its join | `276e28709bc9`, `95c2e0793e27`, unchanged, on 491 | `c72575c2a948` | In the nine STAAR colour choices, may every word be readable? Yes |
+
+- **What changed in the new cuts:** no product line. Each patch's own journey now stands in its own place in `tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs`, and the helpers main already has are left out, so they go on in any order; where two share a source file (491 with 285; 229 with 346; 88 with 13) only the ledger record clashes, joined by key. In `ROWS-148-229` the two notes and their ledger words now name the owner's yes (Q347).
+- **Files shared with #1005, which lands soon:** `LOADING-THE-TOOL` (`QuestionEngine.jsx`), `EXAMPLE-ABOVE-IS-HEARD` (`MathInput.jsx`), `STEP-SOLVER-KEEPS-THE-KEYBOARD` (`StepByStepAlgebraCore.jsx`). They are tried again after it. Row 33's student half waits for it too: its teacher half's own lines are on main, and #1005 changes `App.css` and `index.css`.
+
 ## 24 Dec, 16:01 UTC: save usage; one digest an hour at most
 
 - **From the lanes lead, 16:01 UTC, in short:** the owner asks every lane to conserve usage. At most one message an hour to the lead, a digest of fifteen lines at most, about ten minutes before the hour; at once only for a fault, a question only the owner can answer, or work ready to merge with every check named. No "received", no progress notes. Nothing new without a claim; no full suite. The firm base stays `0ebb7031917e`. Main is `d459c897bad7` (#994): no check of patches on it unless asked by name. A stopped lane with nothing on lines 1 to 3 sends nothing until written to.

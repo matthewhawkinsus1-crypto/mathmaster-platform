@@ -1,21 +1,21 @@
-From 4524558e87a53f823c351c4e9b73022f64623f6e Mon Sep 17 00:00:00 2001
+From f17abd0aaa8acf8d19a103ae3f66155b6b67f919 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Thu, 24 Dec 2026 11:25:07 +0000
+Date: Fri, 25 Dec 2026 15:38:50 +0000
 Subject: [PATCH 1/2] The example above an empty answer box is heard
 
 Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
 ---
- .../notes/example-above-is-heard.md           | 18 ++++
+ .../notes/example-above-is-heard.md           | 18 ++++++
  src/InteractiveGraphWorkspace.jsx             | 10 ++-
  src/MathInput.jsx                             |  5 +-
- src/MultiAnswerGrader.jsx                     | 12 ++-
+ src/MultiAnswerGrader.jsx                     | 12 +++-
  src/platform/math/mathFieldDescription.js     |  3 +-
- tests/browser/studentAccessibleNames.mjs      | 16 ++--
- .../assignmentChromeJourneys.mjs              | 83 +++++++++++++++++++
- tests/platform/answerExampleHeard.test.mjs    | 61 ++++++++++++++
+ tests/browser/studentAccessibleNames.mjs      | 16 +++--
+ .../assignmentChromeJourneys.mjs              | 63 +++++++++++++++++++
+ tests/platform/answerExampleHeard.test.mjs    | 61 ++++++++++++++++++
  .../graphWorkspacePresentation.test.mjs       |  2 +
  tests/platform/mathFieldDescription.test.mjs  |  4 +-
- 10 files changed, 200 insertions(+), 14 deletions(-)
+ 10 files changed, 180 insertions(+), 14 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/example-above-is-heard.md
  create mode 100644 tests/platform/answerExampleHeard.test.mjs
 
@@ -86,7 +86,7 @@ index f003aa7ef..96e3e0110 100644
                  </div>;
                })}
 diff --git a/src/MathInput.jsx b/src/MathInput.jsx
-index 04e3d2386..b5c9a79f3 100644
+index d494cb1fe..797bc8ecc 100644
 --- a/src/MathInput.jsx
 +++ b/src/MathInput.jsx
 @@ -266,6 +266,9 @@ export default function MathInput({
@@ -226,38 +226,11 @@ index c8730a3b0..af85c2cbd 100644
  
  const runMathBoxes = async (page, viewport) => {
 diff --git a/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs b/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
-index bc49d6078..7eb7ce24d 100644
+index ed739854e..ed41fb14e 100644
 --- a/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
-@@ -129,6 +129,26 @@ const tapReaches = (page, selector) => page.evaluate((target) => {
-   const hit = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
-   return Boolean(hit && (hit === element || element.contains(hit)));
- }, selector);
-+// The lesson's Classwork is one question of the journey's own (merged over what a stored question carries), and nothing is answered yet.
-+const askOnly = ({ lesson, student, question }) => {
-+  const store = window.__mmHarnessStore;
-+  const sections = store.get(`assignments/${lesson}`).sections.map((section) => (section.role === 'classwork'
-+    ? { ...section, questions: [{ prompt: 'Complete the activity.', ...question, questionId: `${lesson}-only`, activityRole: 'classwork' }] }
-+    : section));
-+  store.update(`assignments/${lesson}`, { sections });
-+  const grades = store.get(`grades/${student}`) || {};
-+  store.update(`grades/${student}`, { gradesByAssignment: { ...(grades.gradesByAssignment || {}), [lesson]: {} } });
-+};
-+// One question in Classwork, the Warm-Up over, on a Chromebook.
-+const openOnly = (question) => openLesson(CHROMEBOOK, { params: { p3StartMin: '40' }, prepare: askOnly, prepareArgs: { question } });
-+// A Chromebook's window, and about what Chrome's and ChromeOS's bars leave of it.
-+const CHROMEBOOK_HEIGHTS = [768, 633];
-+const setHeight = async (page, height) => {
-+  await page.setViewportSize({ width: 1366, height });
-+  await page.evaluate(() => window.scrollTo(0, 0));
-+  await page.waitForTimeout(400);
-+};
-+
- const clearLesson = ({ lesson, student }) => {
-   const grades = window.__mmHarnessStore.get(`grades/${student}`) || {};
-   window.__mmHarnessStore.update(`grades/${student}`, { gradesByAssignment: { ...(grades.gradesByAssignment || {}), [lesson]: {} } });
-@@ -634,6 +654,69 @@ if (wanted('dolTimer')) {
-   }
+@@ -775,6 +775,69 @@ if (wanted('sections')) {
+   await context.close();
  }
  
 +/* ----------------------------------------------------- emptyAnswerBox */
@@ -323,9 +296,9 @@ index bc49d6078..7eb7ce24d 100644
 +  await graph.context.close();
 +}
 +
- /* --------------------------------------------------------- lobbyInvite */
- if (wanted('lobbyInvite')) {
-   // What the teacher's "Open lobby" writes for this student (as the
+ /* ------------------------------------------------------------ dolTimer */
+ if (wanted('dolTimer')) {
+   for (const device of [CHROMEBOOK, PHONE]) {
 diff --git a/tests/platform/answerExampleHeard.test.mjs b/tests/platform/answerExampleHeard.test.mjs
 new file mode 100644
 index 000000000..7430575ec
@@ -425,20 +398,19 @@ index 24b0a6b5d..5e73a48d0 100644
 2.43.0
 
 
-From db40fdf725dce86cd2acee6afefede5490642a69 Mon Sep 17 00:00:00 2001
+From ac5cfe6905b110f512da7810c1827c0f3ad95950 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Thu, 24 Dec 2026 11:25:10 +0000
+Date: Fri, 25 Dec 2026 15:38:50 +0000
 Subject: [PATCH 2/2] Ledger: The example above an empty answer box is heard,
  box a
 
 Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
 ---
  .../switch-ledger/src/InteractiveGraphWorkspace.jsx.json   | 7 ++++++-
- docs/plans/switch-ledger/src/MathInput.jsx.json            | 4 ++++
+ docs/plans/switch-ledger/src/MathInput.jsx.json            | 4 +++-
  docs/plans/switch-ledger/src/MultiAnswerGrader.jsx.json    | 5 +++++
  .../src/platform/math/mathFieldDescription.js.json         | 3 +++
- 4 files changed, 18 insertions(+), 1 deletion(-)
- create mode 100644 docs/plans/switch-ledger/src/MathInput.jsx.json
+ 4 files changed, 17 insertions(+), 2 deletions(-)
  create mode 100644 docs/plans/switch-ledger/src/platform/math/mathFieldDescription.js.json
 
 diff --git a/docs/plans/switch-ledger/src/InteractiveGraphWorkspace.jsx.json b/docs/plans/switch-ledger/src/InteractiveGraphWorkspace.jsx.json
@@ -457,15 +429,17 @@ index 52b34d6b0..2b365f1f8 100644
 +{"key":"e5adc9496091a6d2","at":"+365","box":"a","what":"The line above an empty answer box is its description, so a screen reader says the example (waits for the owner's yes) (notes/example-above-is-heard.md)"}
  ]
 diff --git a/docs/plans/switch-ledger/src/MathInput.jsx.json b/docs/plans/switch-ledger/src/MathInput.jsx.json
-new file mode 100644
-index 000000000..d08016bfc
---- /dev/null
+index 88956cc16..179fdcc2d 100644
+--- a/docs/plans/switch-ledger/src/MathInput.jsx.json
 +++ b/docs/plans/switch-ledger/src/MathInput.jsx.json
-@@ -0,0 +1,4 @@
-+[
+@@ -1,4 +1,6 @@
+ [
 +{"key":"cd69841dd59fb64e","at":"+516","box":"a","what":"The line above an empty answer box is its description, so a screen reader says the example (waits for the owner's yes) (notes/example-above-is-heard.md)"},
+ {"key":"d33951c0c57e1246","at":"+30","box":"a","what":"Waits for the owner: a box with the number keypad keeps the words typed in it (row 335)."},
+-{"key":"fafb936cfcef66fc","at":"+534,2","box":"a","what":"Waits for the owner: a box with the number keypad keeps the words typed in it (row 335)."}
++{"key":"fafb936cfcef66fc","at":"+534,2","box":"a","what":"Waits for the owner: a box with the number keypad keeps the words typed in it (row 335)."},
 +{"key":"fea1a7063e09fdbd","at":"+269,3","box":"a","what":"The line above an empty answer box is its description, so a screen reader says the example (waits for the owner's yes) (notes/example-above-is-heard.md)"}
-+]
+ ]
 diff --git a/docs/plans/switch-ledger/src/MultiAnswerGrader.jsx.json b/docs/plans/switch-ledger/src/MultiAnswerGrader.jsx.json
 index 25f058c0b..1af2be513 100644
 --- a/docs/plans/switch-ledger/src/MultiAnswerGrader.jsx.json

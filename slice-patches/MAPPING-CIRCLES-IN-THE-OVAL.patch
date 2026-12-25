@@ -1,15 +1,15 @@
-From 7957d64d1068bacfebcdc0714ac552295064c928 Mon Sep 17 00:00:00 2001
+From f21ae223606fe021377c2d2f36776439101cbe25 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 10:30:35 +0000
+Date: Fri, 25 Dec 2026 15:38:54 +0000
 Subject: [PATCH 1/2] Mapping diagram: the circles sit in the middle of the
  oval
 
 Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
 ---
- .../notes/mapping-circles-in-the-oval.md      | 11 ++++++
- src/tools/relationMapping/RelationMapping.jsx |  3 +-
- .../assignmentChromeJourneys.mjs              | 34 +++++++++++++++++++
- 3 files changed, 47 insertions(+), 1 deletion(-)
+ .../notes/mapping-circles-in-the-oval.md      | 11 ++++++++++
+ src/tools/relationMapping/RelationMapping.jsx |  3 ++-
+ .../assignmentChromeJourneys.mjs              | 22 +++++++++++++++++++
+ 3 files changed, 35 insertions(+), 1 deletion(-)
  create mode 100644 docs/plans/switch-ledger/notes/mapping-circles-in-the-oval.md
 
 diff --git a/docs/plans/switch-ledger/notes/mapping-circles-in-the-oval.md b/docs/plans/switch-ledger/notes/mapping-circles-in-the-oval.md
@@ -44,29 +44,10 @@ index 97fcd3b46..afeb4b8ee 100644
    const toggleArrow = (x, y) => {
      clearFeedback();
 diff --git a/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs b/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
-index 1996c4fa9..738137a6e 100644
+index ed739854e..0b633476f 100644
 --- a/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
-@@ -116,6 +116,18 @@ const tapReaches = (page, selector) => page.evaluate((target) => {
-   const hit = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
-   return Boolean(hit && (hit === element || element.contains(hit)));
- }, selector);
-+// The lesson's Classwork is one question of the journey's own (merged over what a stored question carries), and nothing is answered yet.
-+const askOnly = ({ lesson, student, question }) => {
-+  const store = window.__mmHarnessStore;
-+  const sections = store.get(`assignments/${lesson}`).sections.map((section) => (section.role === 'classwork'
-+    ? { ...section, questions: [{ prompt: 'Complete the activity.', ...question, questionId: `${lesson}-only`, activityRole: 'classwork' }] }
-+    : section));
-+  store.update(`assignments/${lesson}`, { sections });
-+  const grades = store.get(`grades/${student}`) || {};
-+  store.update(`grades/${student}`, { gradesByAssignment: { ...(grades.gradesByAssignment || {}), [lesson]: {} } });
-+};
-+// One question in Classwork, the Warm-Up over, on a Chromebook.
-+const openOnly = (question) => openLesson(CHROMEBOOK, { params: { p3StartMin: '40' }, prepare: askOnly, prepareArgs: { question } });
- const clearLesson = ({ lesson, student }) => {
-   const grades = window.__mmHarnessStore.get(`grades/${student}`) || {};
-   window.__mmHarnessStore.update(`grades/${student}`, { gradesByAssignment: { ...(grades.gradesByAssignment || {}), [lesson]: {} } });
-@@ -516,6 +528,28 @@ if (wanted('dolTimer')) {
+@@ -367,6 +367,28 @@ if (wanted('complexWords')) {
    }
  }
  
@@ -92,16 +73,16 @@ index 1996c4fa9..738137a6e 100644
 +  }
 +}
 +
- /* --------------------------------------------------------- lobbyInvite */
- if (wanted('lobbyInvite')) {
-   // What the teacher's "Open lobby" writes for this student (as the
+ /* ------------------------------------------------------------- tabClear */
+ if (wanted('tabClear')) {
+   const { context, page } = await openLesson(CHROMEBOOK, {
 -- 
 2.43.0
 
 
-From 305805e1a231010a4df4507c2999d689f509d808 Mon Sep 17 00:00:00 2001
+From d1d44a6dc602d4bd99595a49df55634588e1c07d Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 10:30:37 +0000
+Date: Fri, 25 Dec 2026 15:38:54 +0000
 Subject: [PATCH 2/2] Ledger: Mapping diagram: the circles sit in the middle of
  the oval, box a
 

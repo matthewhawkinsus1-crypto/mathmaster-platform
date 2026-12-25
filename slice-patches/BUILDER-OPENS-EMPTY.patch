@@ -1,14 +1,14 @@
-From d90f745d45439d0f34478660092dfe23155713f5 Mon Sep 17 00:00:00 2001
+From 12ac9d48f8e8d969e652bb15c2d8bf6ac600a1f6 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 10:30:51 +0000
+Date: Fri, 25 Dec 2026 15:39:01 +0000
 Subject: [PATCH 1/2] The function builder opens on an empty plane
 
 Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
 ---
- .../notes/builder-opens-empty.md              | 15 ++++++
- .../ConstraintFunctionBuilder.jsx             | 15 ++++--
- .../assignmentChromeJourneys.mjs              | 46 +++++++++++++++++++
- 3 files changed, 72 insertions(+), 4 deletions(-)
+ .../notes/builder-opens-empty.md              | 15 ++++++++
+ .../ConstraintFunctionBuilder.jsx             | 15 +++++---
+ .../assignmentChromeJourneys.mjs              | 34 +++++++++++++++++++
+ 3 files changed, 60 insertions(+), 4 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/builder-opens-empty.md
 
 diff --git a/docs/plans/switch-ledger/notes/builder-opens-empty.md b/docs/plans/switch-ledger/notes/builder-opens-empty.md
@@ -75,30 +75,11 @@ index fe8e83495..bcd0d58fa 100644
            {model.domainMode === UNANSWERED && model.family !== 'verticalLine' && <div style={{ marginTop: 7, fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-text-muted)' }}>Choose a graph type to draw your relation.</div>}
          </Panel>
 diff --git a/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs b/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
-index 1996c4fa9..1b57aea56 100644
+index ed739854e..4e500e751 100644
 --- a/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
-@@ -116,6 +116,18 @@ const tapReaches = (page, selector) => page.evaluate((target) => {
-   const hit = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
-   return Boolean(hit && (hit === element || element.contains(hit)));
- }, selector);
-+// The lesson's Classwork is one question of the journey's own (merged over what a stored question carries), and nothing is answered yet.
-+const askOnly = ({ lesson, student, question }) => {
-+  const store = window.__mmHarnessStore;
-+  const sections = store.get(`assignments/${lesson}`).sections.map((section) => (section.role === 'classwork'
-+    ? { ...section, questions: [{ prompt: 'Complete the activity.', ...question, questionId: `${lesson}-only`, activityRole: 'classwork' }] }
-+    : section));
-+  store.update(`assignments/${lesson}`, { sections });
-+  const grades = store.get(`grades/${student}`) || {};
-+  store.update(`grades/${student}`, { gradesByAssignment: { ...(grades.gradesByAssignment || {}), [lesson]: {} } });
-+};
-+// One question in Classwork, the Warm-Up over, on a Chromebook.
-+const openOnly = (question) => openLesson(CHROMEBOOK, { params: { p3StartMin: '40' }, prepare: askOnly, prepareArgs: { question } });
- const clearLesson = ({ lesson, student }) => {
-   const grades = window.__mmHarnessStore.get(`grades/${student}`) || {};
-   window.__mmHarnessStore.update(`grades/${student}`, { gradesByAssignment: { ...(grades.gradesByAssignment || {}), [lesson]: {} } });
-@@ -516,6 +528,40 @@ if (wanted('dolTimer')) {
-   }
+@@ -625,6 +625,40 @@ if (wanted('comparisonInView')) {
+   await context.close();
  }
  
 +/* ------------------------------------------------- builderOpensEmpty */
@@ -135,16 +116,16 @@ index 1996c4fa9..1b57aea56 100644
 +  await choose.context.close();
 +}
 +
- /* --------------------------------------------------------- lobbyInvite */
- if (wanted('lobbyInvite')) {
-   // What the teacher's "Open lobby" writes for this student (as the
+ /* ------------------------------------------------------ warmupWarnings */
+ if (wanted('warmupWarnings')) {
+   // Class started eight minutes ago: the Warm-Up closes in under two minutes.
 -- 
 2.43.0
 
 
-From bcea4a8e8060060193cc1e4e9d14f2c272a0991a Mon Sep 17 00:00:00 2001
+From 3263e5d3fdaed01e555d6fc27ef99b5d7e9fc32d Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 10:30:52 +0000
+Date: Fri, 25 Dec 2026 15:39:01 +0000
 Subject: [PATCH 2/2] Ledger: The function builder opens on an empty plane, box
  a
 

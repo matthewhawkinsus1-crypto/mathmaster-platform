@@ -1,16 +1,16 @@
-From 27a41883cd963c5123c7ae4500652f6e41d6069c Mon Sep 17 00:00:00 2001
+From 858a2b3e0d4d2202e09e646627458c27734a94bb Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 10:30:29 +0000
+Date: Fri, 25 Dec 2026 15:38:52 +0000
 Subject: [PATCH 1/2] After a correct answer the page stops at the tool's own
  Correct
 
 Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
 ---
- .../notes/correct-keeps-the-work.md           | 11 ++++
- src/platform/student/attemptResultsReveal.js  | 23 ++++++-
- .../assignmentChromeJourneys.mjs              | 61 +++++++++++++++++++
- .../attemptResultsInWorkArea.test.mjs         | 32 +++++++++-
- 4 files changed, 125 insertions(+), 2 deletions(-)
+ .../notes/correct-keeps-the-work.md           | 11 +++++
+ src/platform/student/attemptResultsReveal.js  | 23 ++++++++++-
+ .../assignmentChromeJourneys.mjs              | 41 +++++++++++++++++++
+ .../attemptResultsInWorkArea.test.mjs         | 32 ++++++++++++++-
+ 4 files changed, 105 insertions(+), 2 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/correct-keeps-the-work.md
 
 diff --git a/docs/plans/switch-ledger/notes/correct-keeps-the-work.md b/docs/plans/switch-ledger/notes/correct-keeps-the-work.md
@@ -78,38 +78,11 @@ index 2d9c2d0da..bf3da4c19 100644
    return true;
  };
 diff --git a/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs b/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
-index 1996c4fa9..c2128dfe3 100644
+index ed739854e..aecb3068b 100644
 --- a/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
-@@ -116,6 +116,26 @@ const tapReaches = (page, selector) => page.evaluate((target) => {
-   const hit = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
-   return Boolean(hit && (hit === element || element.contains(hit)));
- }, selector);
-+// The lesson's Classwork is one question of the journey's own (merged over what a stored question carries), and nothing is answered yet.
-+const askOnly = ({ lesson, student, question }) => {
-+  const store = window.__mmHarnessStore;
-+  const sections = store.get(`assignments/${lesson}`).sections.map((section) => (section.role === 'classwork'
-+    ? { ...section, questions: [{ prompt: 'Complete the activity.', ...question, questionId: `${lesson}-only`, activityRole: 'classwork' }] }
-+    : section));
-+  store.update(`assignments/${lesson}`, { sections });
-+  const grades = store.get(`grades/${student}`) || {};
-+  store.update(`grades/${student}`, { gradesByAssignment: { ...(grades.gradesByAssignment || {}), [lesson]: {} } });
-+};
-+// One question in Classwork, the Warm-Up over, on a Chromebook.
-+const openOnly = (question) => openLesson(CHROMEBOOK, { params: { p3StartMin: '40' }, prepare: askOnly, prepareArgs: { question } });
-+// A Chromebook's window, and about what Chrome's and ChromeOS's bars leave of it.
-+const CHROMEBOOK_HEIGHTS = [768, 633];
-+const setHeight = async (page, height) => {
-+  await page.setViewportSize({ width: 1366, height });
-+  await page.evaluate(() => window.scrollTo(0, 0));
-+  await page.waitForTimeout(400);
-+};
-+
- const clearLesson = ({ lesson, student }) => {
-   const grades = window.__mmHarnessStore.get(`grades/${student}`) || {};
-   window.__mmHarnessStore.update(`grades/${student}`, { gradesByAssignment: { ...(grades.gradesByAssignment || {}), [lesson]: {} } });
-@@ -516,6 +536,47 @@ if (wanted('dolTimer')) {
-   }
+@@ -676,6 +676,47 @@ if (wanted('labSubmitRail')) {
+   await context.close();
  }
  
 +/* --------------------------------------------------- correctKeepsWork */
@@ -153,11 +126,11 @@ index 1996c4fa9..c2128dfe3 100644
 +  }
 +}
 +
- /* --------------------------------------------------------- lobbyInvite */
- if (wanted('lobbyInvite')) {
-   // What the teacher's "Open lobby" writes for this student (as the
+ /* ---------------------------------------------------------- statusChip */
+ if (wanted('statusChip')) {
+   const late = await openLesson(PHONE, {
 diff --git a/tests/platform/attemptResultsInWorkArea.test.mjs b/tests/platform/attemptResultsInWorkArea.test.mjs
-index cf70b3220..0408d88b2 100644
+index 5dda1ee21..3009bebab 100644
 --- a/tests/platform/attemptResultsInWorkArea.test.mjs
 +++ b/tests/platform/attemptResultsInWorkArea.test.mjs
 @@ -22,7 +22,7 @@ import assert from 'node:assert/strict';
@@ -210,9 +183,9 @@ index cf70b3220..0408d88b2 100644
 2.43.0
 
 
-From 98c3dfa136ab429c0666027243edf16dcbf9adb7 Mon Sep 17 00:00:00 2001
+From 086d7057b42b692066a08ede9af549496385b8c0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 10:30:30 +0000
+Date: Fri, 25 Dec 2026 15:38:52 +0000
 Subject: [PATCH 2/2] Ledger: After a correct answer the page stops at the
  tool's own Correct, box a
 

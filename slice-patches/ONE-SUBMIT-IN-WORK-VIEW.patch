@@ -1,13 +1,13 @@
-From c74b3c70c11e5e3194d036ba005e8d358a5ae339 Mon Sep 17 00:00:00 2001
+From 8159c3c0fbf13e5c7becdeaa624101f07840b788 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Thu, 24 Dec 2026 06:03:27 +0000
+Date: Fri, 25 Dec 2026 15:39:03 +0000
 Subject: [PATCH] Work View has one Submit
 
 Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
 ---
  .../notes/one-submit-in-work-view.md          | 29 ++++++++
  .../common/EnlargeableFigure.jsx.json         |  6 ++
- .../components/common/WorkViewShell.css.json  |  3 +
+ .../components/common/WorkViewShell.css.json  |  3 +-
  .../interaction/answerEntryUx.js.json         |  4 ++
  .../src/tools/graphing2/Graphing2.jsx.json    |  3 +
  .../stepAlgebra2/RewriteLinearForm.jsx.json   |  3 +
@@ -32,15 +32,14 @@ Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
  .../systemsWorkspace/SystemsWorkspace.jsx     |  5 +-
  .../systemsWorkspace/ThreePlaneWorkspace.jsx  |  2 +-
  .../transformations/TransformationsLab.jsx    |  4 +-
- .../assignmentChromeJourneys.mjs              | 71 +++++++++++++++++++
+ .../assignmentChromeJourneys.mjs              | 69 +++++++++++++++++++
  tests/platform/enterContract.test.mjs         | 19 +++++
  .../questionEngineUniversalWorkView.test.mjs  |  3 +-
  tests/platform/submitAndFinish.test.mjs       |  3 +
  .../platform/systemsWorkspace3x3Mode.test.mjs |  3 +-
- 32 files changed, 221 insertions(+), 24 deletions(-)
+ 32 files changed, 218 insertions(+), 25 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/one-submit-in-work-view.md
  create mode 100644 docs/plans/switch-ledger/src/components/common/EnlargeableFigure.jsx.json
- create mode 100644 docs/plans/switch-ledger/src/components/common/WorkViewShell.css.json
  create mode 100644 docs/plans/switch-ledger/src/platform/interaction/answerEntryUx.js.json
  create mode 100644 docs/plans/switch-ledger/src/tools/graphing2/Graphing2.jsx.json
  create mode 100644 docs/plans/switch-ledger/src/tools/stepAlgebra2/RewriteLinearForm.jsx.json
@@ -99,14 +98,15 @@ index 000000000..36c595c2e
 +{"key":"f828d7a7a0c7ead4","at":"+200,8","box":"a","what":"Work View has one Submit (waits for the owner's yes) (notes/one-submit-in-work-view.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/components/common/WorkViewShell.css.json b/docs/plans/switch-ledger/src/components/common/WorkViewShell.css.json
-new file mode 100644
-index 000000000..91f709eff
---- /dev/null
+index 1d13a2103..853727ba4 100644
+--- a/docs/plans/switch-ledger/src/components/common/WorkViewShell.css.json
 +++ b/docs/plans/switch-ledger/src/components/common/WorkViewShell.css.json
-@@ -0,0 +1,3 @@
-+[
+@@ -1,3 +1,4 @@
+ [
+-{"key":"67666abd7a1d7d6e","at":"+1289,18","box":"a","what":"A question's own graph fits between the pinned bars on a laptop (waits for the owner's yes) (notes/question-graph-seen-whole.md)"}
++{"key":"67666abd7a1d7d6e","at":"+1289,18","box":"a","what":"A question's own graph fits between the pinned bars on a laptop (waits for the owner's yes) (notes/question-graph-seen-whole.md)"},
 +{"key":"bb0f079f789ad780","at":"+516,20","box":"a","what":"Work View has one Submit (waits for the owner's yes) (notes/one-submit-in-work-view.md)"}
-+]
+ ]
 diff --git a/docs/plans/switch-ledger/src/platform/interaction/answerEntryUx.js.json b/docs/plans/switch-ledger/src/platform/interaction/answerEntryUx.js.json
 new file mode 100644
 index 000000000..5d76e216b
@@ -256,7 +256,7 @@ index b51b6f823..7254d354b 100644
    // the rail — nothing there can be checked or changed, and a tool's live-looking
    // "Check" pressed nothing. The question's own (platform) actions stay as they
 diff --git a/src/components/common/WorkViewShell.css b/src/components/common/WorkViewShell.css
-index 1d7937705..e797118d2 100644
+index 7fd2e43b6..48abbfdaf 100644
 --- a/src/components/common/WorkViewShell.css
 +++ b/src/components/common/WorkViewShell.css
 @@ -513,6 +513,26 @@ html[data-work-view-open="true"] .mathmaster-question-container .mathmaster-desk
@@ -471,10 +471,10 @@ index 389d6b8c6..9ca112041 100644
          </> : null}
  
 diff --git a/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs b/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
-index bc49d6078..502721d10 100644
+index ed739854e..b03ecf63c 100644
 --- a/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
-@@ -62,6 +62,7 @@
+@@ -63,6 +63,7 @@
  //
  // ONLY=room,warmup runs some. Exit code 1 on any failure.
  
@@ -482,17 +482,8 @@ index bc49d6078..502721d10 100644
  import { newSchoolContext } from './schoolClock.mjs';
  
  const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
-@@ -129,6 +130,8 @@ const tapReaches = (page, selector) => page.evaluate((target) => {
-   const hit = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
-   return Boolean(hit && (hit === element || element.contains(hit)));
- }, selector);
-+// A Chromebook's window, and about what Chrome's and ChromeOS's bars leave of it.
-+const CHROMEBOOK_HEIGHTS = [768, 633];
- const clearLesson = ({ lesson, student }) => {
-   const grades = window.__mmHarnessStore.get(`grades/${student}`) || {};
-   window.__mmHarnessStore.update(`grades/${student}`, { gradesByAssignment: { ...(grades.gradesByAssignment || {}), [lesson]: {} } });
-@@ -634,6 +637,74 @@ if (wanted('dolTimer')) {
-   }
+@@ -236,6 +237,74 @@ if (wanted('graphFits')) {
+   await context.close();
  }
  
 +/* ----------------------------------------------- oneSubmitInWorkView */
@@ -563,9 +554,9 @@ index bc49d6078..502721d10 100644
 +  check(pressed >= 10, `Submit could be pressed as the question opens on ${pressed} kinds`);
 +}
 +
- /* --------------------------------------------------------- lobbyInvite */
- if (wanted('lobbyInvite')) {
-   // What the teacher's "Open lobby" writes for this student (as the
+ /* ------------------------------------------------------------ phoneRow */
+ if (wanted('phoneRow')) {
+   const { context, page } = await openLesson(PHONE);
 diff --git a/tests/platform/enterContract.test.mjs b/tests/platform/enterContract.test.mjs
 index 886c5ffeb..f3703922a 100644
 --- a/tests/platform/enterContract.test.mjs
@@ -611,7 +602,7 @@ index 42346154d..5cfe3d5df 100644
    assert.match(source, /shouldForceClose = forceClosed \|\| questionTerminal \|\| nestedWorkView/);
  });
 diff --git a/tests/platform/submitAndFinish.test.mjs b/tests/platform/submitAndFinish.test.mjs
-index da79e16aa..f8209ab7b 100644
+index d8b729c13..23e8e6ce4 100644
 --- a/tests/platform/submitAndFinish.test.mjs
 +++ b/tests/platform/submitAndFinish.test.mjs
 @@ -127,6 +127,9 @@ test('a registry tool\'s final action says Submit and its cost where it spends a

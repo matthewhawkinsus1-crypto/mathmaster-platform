@@ -1,5 +1,7 @@
 # Question screen polish: seven patches, audited
 
+**25 December 2026: the files here are cut on main `bbd2fce5a9fd`. What each is, its hash and its state are in the newest entry of `docs/handoffs/lanes/polish-fixes-question-screen.md`. Files named below that are not here are on main or were replaced.**
+
 **24 December, main `45f9341d7e24`:** `COMBINED-APPROVED-NINE`, `POINT-CARD-SAYS-X-ONCE` and `STEP-SOLVER-KEEPS-THE-KEYBOARD` are cut again there. `ANSWER-BOX-EMPTY-UNDER-EXAMPLE` (row 13) is gone: main has its visible half (EMPTY-BOX-IS-EMPTY, #954). What main lacks is `EXAMPLE-ABOVE-IS-HEARD`. The rows about it below are history.
 
 **On main `498674247c56` (24 December) the hashes to use are in the table at the top of [the status page](../docs/handoffs/lanes/polish-fixes-question-screen.md).** The file to land is `COMBINED-APPROVED-NINE`, whose platform suite is clean and whose CI jobs are still running. Two go on top of it: `STAAR-ANSWER-BOX-COLOURS-ON-THE-NINE` (row 491), then `FUNCTION-CARDS-IN-THE-LAB` (row 84, a mend for the new teacher view). In one pull request, `APPROVED-THREE-AS-ONE-LEDGER-RECORDS` goes last. `SOLID-TASK-BAND` is dropped, because main does it now. `COMBINED-NINETEEN` no longer applies. Hashes further down for the three STAAR colour patches, `LOADING-THE-TOOL` and `STAAR-TASK-CARD-PINNED` are for earlier mains.

@@ -1,4 +1,4 @@
-From a39479eb0101553bfeb87fc689dbfebefb4ce8d5 Mon Sep 17 00:00:00 2001
+From fa000c919e2b4675bbb648d00c462f129513c4d1 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 00:34:03 +0000
 Subject: [PATCH 1/2] =?UTF-8?q?Complex=20Plane's=20Powers=20panel=20writes?=
@@ -35,10 +35,10 @@ index 000000000..3a18380ef
 +
 +Held by `complexWords` in `tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs`, at 1366 by 768 and at an inner height of 633.
 diff --git a/src/tools/complexPlane/ComplexPlaneLab.jsx b/src/tools/complexPlane/ComplexPlaneLab.jsx
-index 462bb42b2..c74c6a1ef 100644
+index c45fe9afa..45ff661bb 100644
 --- a/src/tools/complexPlane/ComplexPlaneLab.jsx
 +++ b/src/tools/complexPlane/ComplexPlaneLab.jsx
-@@ -26,8 +26,8 @@ import {
+@@ -27,8 +27,8 @@ import {
  
  // As a student writes it: 3 + i, not 3 + 1i.
  const complexText = (value) => formatComplex(value).replace(/(^|[^\d.])1i$/, '$1i');
@@ -49,7 +49,7 @@ index 462bb42b2..c74c6a1ef 100644
  const COMPLEX_AXES = { x: 'Re', y: 'Im' };
  
  const inputStyle = { width: '100%', padding: 9, border: '1px solid var(--mm-tint-border)', borderRadius: 8, boxSizing: 'border-box' };
-@@ -212,8 +212,8 @@ function Powers({ questionData, feedback, submit, onAction }) {
+@@ -216,8 +216,8 @@ function Powers({ questionData, feedback, submit, onAction }) {
    return <ToolShell title="Complex Plane Lab" subtitle="Find integer powers of a complex number and watch how the size changes." badge="Algebra II · Powers">
      <TaskCard question={questionData} task='Compute the power and its magnitude.' steps={['Multiply z by itself the required number of times.', 'Replace i² with −1 each time it appears.', 'Then find the distance of the result from the origin.']} />
      <ToolGrid min={330}>
@@ -59,8 +59,8 @@ index 462bb42b2..c74c6a1ef 100644
 +      <Panel title={`Compute ${raised('z', exponent)}`}>
          <p style={{ fontSize: 'calc(20 * var(--mm-px))', fontWeight: 900 }}>z = {complexText(z)}</p>
          <p style={{ color: 'var(--mm-text-muted)' }}>For integer powers, multiply complex factors carefully. Magnitudes multiply too: |zⁿ| = |z|ⁿ.</p>
-         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}><label>Real part<input value={real} onChange={(event) => setReal(event.target.value)} style={inputStyle} /></label><label>Imaginary part<input value={imaginary} onChange={(event) => setImaginary(event.target.value)} style={inputStyle} /></label></div>
-@@ -243,8 +243,8 @@ function Rotation({ questionData, feedback, submit, onAction }) {
+         <NumberFormsLine />
+@@ -248,8 +248,8 @@ function Rotation({ questionData, feedback, submit, onAction }) {
    return <ToolShell title="Complex Plane Lab" subtitle="Explore what multiplying by powers of i does to a point." badge="Algebra II · Multiplication as Rotation">
      <TaskCard question={questionData} task='Multiply by the power of i, give the result, and name the net rotation.' steps={['Reduce the exponent on i modulo 4.', 'Apply that many 90° counterclockwise quarter-turns to the point.', 'Enter the new coordinates and pick the matching rotation.']} />
      <ToolGrid min={330}>
@@ -72,10 +72,10 @@ index 462bb42b2..c74c6a1ef 100644
          {/* The rule the item measures ("powers of i cycle every four turns") is not
              written on the work: the task card's steps carry the method, and are
 diff --git a/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs b/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
-index da3f20c24..cd147f6ed 100644
+index ed739854e..f14d1432e 100644
 --- a/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
-@@ -351,6 +351,31 @@ if (wanted('complexWords')) {
+@@ -365,6 +365,31 @@ if (wanted('complexWords')) {
      }
      await context.close();
    }
@@ -111,7 +111,7 @@ index da3f20c24..cd147f6ed 100644
 2.43.0
 
 
-From d3a94aca8d9748826a43899fc3ccbb316c8b9671 Mon Sep 17 00:00:00 2001
+From f07b258cb01a651bce2dc815df7397d1ae0b3091 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 00:34:04 +0000
 Subject: [PATCH 2/2] =?UTF-8?q?Ledger:=20Complex=20Plane's=20Powers=20pane?=
@@ -126,13 +126,13 @@ Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
  1 file changed, 3 insertions(+)
 
 diff --git a/docs/plans/switch-ledger/src/tools/complexPlane/ComplexPlaneLab.jsx.json b/docs/plans/switch-ledger/src/tools/complexPlane/ComplexPlaneLab.jsx.json
-index 8e671d617..0942da645 100644
+index 71def1d61..0675e20c0 100644
 --- a/docs/plans/switch-ledger/src/tools/complexPlane/ComplexPlaneLab.jsx.json
 +++ b/docs/plans/switch-ledger/src/tools/complexPlane/ComplexPlaneLab.jsx.json
-@@ -5,9 +5,12 @@
- {"key":"37740e0e3f508400","at":"+160","box":"a","what":"Complex Plane writes complex numbers and its axes as a textbook does (waits for the owner's yes) (notes/complex-plane-notation.md)"},
+@@ -12,9 +12,12 @@
  {"key":"42681118059d58d2","at":"+217","box":"a","what":"Complex Plane writes complex numbers and its axes as a textbook does (waits for the owner's yes) (notes/complex-plane-notation.md)"},
  {"key":"48dad525038cb57f","at":"+79","box":"a","what":"Complex Plane writes complex numbers and its axes as a textbook does (waits for the owner's yes) (notes/complex-plane-notation.md)"},
+ {"key":"6dfe91b43200f47b","at":"+8","box":"d","what":"EXACT-FORM-IS-RIGHT (owner decision Q243): the student is told the forms the box takes: \"Write a decimal, a fraction or a square root.\" No mark changes here. Tests: tests/tools/exactFormIsRight.test.mjs."},
 +{"key":"881ea1bf02da1f79","at":"+246,2","box":"a","what":"Complex Plane's Powers panel writes a raised number (waits for the owner's yes) (notes/complex-plane-powers-notation.md)"},
 +{"key":"8eb3c87c5b32d795","at":"+215,2","box":"a","what":"Complex Plane's Powers panel writes a raised number (waits for the owner's yes) (notes/complex-plane-powers-notation.md)"},
  {"key":"9711770c39459354","at":"+187","box":"a","what":"Complex Plane writes complex numbers and its axes as a textbook does (waits for the owner's yes) (notes/complex-plane-notation.md)"},

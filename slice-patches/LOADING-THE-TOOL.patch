@@ -1,28 +1,28 @@
-From f20fc279518b8539956a7f51ae87c118d326fcf1 Mon Sep 17 00:00:00 2001
+From ea750af2caa30bd455d4fe17d213d126dd9b2549 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 10:30:48 +0000
-Subject: [PATCH 1/2] =?UTF-8?q?A=20tool=20that=20is=20loading=20says=20"Lo?=
- =?UTF-8?q?ading=20the=20tool=E2=80=A6"?=
-MIME-Version: 1.0
-Content-Type: text/plain; charset=UTF-8
-Content-Transfer-Encoding: 8bit
+Date: Fri, 25 Dec 2026 15:38:59 +0000
+Subject: [PATCH 1/2] =?UTF-8?q?=3D=3FUTF-8=3Fq=3FA=3D20tool=3D20that=3D20i?=
+ =?UTF-8?q?s=3D20loading=3D20says=3D20"Lo=3F=3D=20=3D=3FUTF-8=3Fq=3Fading?=
+ =?UTF-8?q?=3D20the=3D20tool=3DE2=3D80=3DA6"=3F=3D=20MIME-Version:=201.0?=
+ =?UTF-8?q?=20Content-Type:=20text/plain;=20charset=3DUTF-8=20Content-Tran?=
+ =?UTF-8?q?sfer-Encoding:=208bit?=
 
 Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
 ---
- .../switch-ledger/notes/loading-the-tool.md   | 17 ++++++++++
+ .../switch-ledger/notes/loading-the-tool.md   | 17 ++++++++++++++
  src/QuestionEngine.jsx                        |  2 +-
  tests/browser/draftEditTime.mjs               |  2 +-
  tests/browser/draftPersistence.mjs            |  2 +-
- tests/browser/everyQuestionRenders.mjs        |  4 +--
+ tests/browser/everyQuestionRenders.mjs        |  4 ++--
  tests/browser/familyPinContainment.mjs        |  2 +-
- .../assignmentChromeJourneys.mjs              | 32 +++++++++++++++++++
- .../teacherWorkflow/warmupReopenJourneys.mjs  |  6 ++--
+ .../assignmentChromeJourneys.mjs              | 22 +++++++++++++++++++
+ .../teacherWorkflow/warmupReopenJourneys.mjs  |  6 ++---
  tests/browser/warmupReopenDraft.mjs           |  2 +-
- tests/browser/workViewMatrix.mjs              |  6 ++--
+ tests/browser/workViewMatrix.mjs              |  6 ++---
  tests/browser/workViewOpenerCover.mjs         |  2 +-
  tests/platform/phoneOpenerLane.test.mjs       |  2 +-
- .../platform/workViewMatrixFindings.test.mjs  |  6 ++--
- 13 files changed, 67 insertions(+), 18 deletions(-)
+ .../platform/workViewMatrixFindings.test.mjs  |  6 ++---
+ 13 files changed, 57 insertions(+), 18 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/loading-the-tool.md
 
 diff --git a/docs/plans/switch-ledger/notes/loading-the-tool.md b/docs/plans/switch-ledger/notes/loading-the-tool.md
@@ -49,10 +49,10 @@ index 000000000..277443c6f
 +
 +Held by `toolLoadingWords` in `tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs`.
 diff --git a/src/QuestionEngine.jsx b/src/QuestionEngine.jsx
-index 85fdf3d6e..036d93c55 100644
+index 13b301f3b..feb179252 100644
 --- a/src/QuestionEngine.jsx
 +++ b/src/QuestionEngine.jsx
-@@ -2824,7 +2824,7 @@ function QuestionEngineBody({
+@@ -2831,7 +2831,7 @@ function QuestionEngineBody({
                {/* Named, so the phone's room under the Work View button does not
                    open for this line and close again when the tool loads
                    (WorkViewShell.css). */}
@@ -123,27 +123,10 @@ index e162678e7..511ddec9d 100644
  };
  const uncaught = async (page) => (await api(page, (pins) => pins.errors())).filter((entry) => entry.source === 'react.uncaught' || entry.source === 'window.error');
 diff --git a/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs b/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
-index bc49d6078..bd7c7f7a6 100644
+index ed739854e..a8a2c5623 100644
 --- a/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
-@@ -129,6 +129,16 @@ const tapReaches = (page, selector) => page.evaluate((target) => {
-   const hit = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
-   return Boolean(hit && (hit === element || element.contains(hit)));
- }, selector);
-+// The lesson's Classwork is one question of the journey's own (merged over what a stored question carries), and nothing is answered yet.
-+const askOnly = ({ lesson, student, question }) => {
-+  const store = window.__mmHarnessStore;
-+  const sections = store.get(`assignments/${lesson}`).sections.map((section) => (section.role === 'classwork'
-+    ? { ...section, questions: [{ prompt: 'Complete the activity.', ...question, questionId: `${lesson}-only`, activityRole: 'classwork' }] }
-+    : section));
-+  store.update(`assignments/${lesson}`, { sections });
-+  const grades = store.get(`grades/${student}`) || {};
-+  store.update(`grades/${student}`, { gradesByAssignment: { ...(grades.gradesByAssignment || {}), [lesson]: {} } });
-+};
- const clearLesson = ({ lesson, student }) => {
-   const grades = window.__mmHarnessStore.get(`grades/${student}`) || {};
-   window.__mmHarnessStore.update(`grades/${student}`, { gradesByAssignment: { ...(grades.gradesByAssignment || {}), [lesson]: {} } });
-@@ -634,6 +644,28 @@ if (wanted('dolTimer')) {
+@@ -742,6 +742,28 @@ if (wanted('labTeksLine')) {
    }
  }
  
@@ -169,9 +152,9 @@ index bc49d6078..bd7c7f7a6 100644
 +  await context.close();
 +}
 +
- /* --------------------------------------------------------- lobbyInvite */
- if (wanted('lobbyInvite')) {
-   // What the teacher's "Open lobby" writes for this student (as the
+ /* ------------------------------------------------------------ sections */
+ if (wanted('sections')) {
+   const { context, page } = await openLesson(CHROMEBOOK, {
 diff --git a/tests/browser/teacherWorkflow/warmupReopenJourneys.mjs b/tests/browser/teacherWorkflow/warmupReopenJourneys.mjs
 index d203d652f..925d73433 100644
 --- a/tests/browser/teacherWorkflow/warmupReopenJourneys.mjs
@@ -301,14 +284,14 @@ index 525718d75..af1af265b 100644
 2.43.0
 
 
-From 205a733440f46114af1beeb795305a24fc99194a Mon Sep 17 00:00:00 2001
+From 3dba6f9fc53a76ab6a4498d1df314c9e40ea2e94 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 10:30:49 +0000
-Subject: [PATCH 2/2] =?UTF-8?q?Ledger:=20A=20tool=20that=20is=20loading=20?=
- =?UTF-8?q?says=20"Loading=20the=20tool=E2=80=A6",=20box=20a?=
-MIME-Version: 1.0
-Content-Type: text/plain; charset=UTF-8
-Content-Transfer-Encoding: 8bit
+Date: Fri, 25 Dec 2026 15:38:59 +0000
+Subject: [PATCH 2/2] =?UTF-8?q?=3D=3FUTF-8=3Fq=3FLedger:=3D20A=3D20tool=3D?=
+ =?UTF-8?q?20that=3D20is=3D20loading=3D20=3F=3D=20=3D=3FUTF-8=3Fq=3Fsays?=
+ =?UTF-8?q?=3D20"Loading=3D20the=3D20tool=3DE2=3D80=3DA6",=3D20box=3D20a?=
+ =?UTF-8?q?=3F=3D=20MIME-Version:=201.0=20Content-Type:=20text/plain;=20ch?=
+ =?UTF-8?q?arset=3DUTF-8=20Content-Transfer-Encoding:=208bit?=
 
 Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
 ---
@@ -316,13 +299,13 @@ Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
  1 file changed, 2 insertions(+), 1 deletion(-)
 
 diff --git a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
-index 948fe61c9..76782bd5d 100644
+index 5a669340a..89e8b2abd 100644
 --- a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
 +++ b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
-@@ -11,5 +11,6 @@
- {"key":"b22eb6ee5b5b6b38","at":"+3105,2","box":"a","what":"In a secure Test, \"Notes\" is called \"How to use this tool\", for the owner's yes (notes/test-tool-directions-named.md)"},
- {"key":"bb039a7c7dc03513","at":"+111,2","box":"a","what":"In a secure Test, \"Notes\" is called \"How to use this tool\", for the owner's yes (notes/test-tool-directions-named.md)"},
+@@ -27,5 +27,6 @@
+ {"key":"de49a2c828956378","at":"+4201,0","box":"a","what":"no tilted Correct over the student's answer, for the owner's yes (notes/no-stamp-over-answer.md)"},
  {"key":"deb73c30dca11db3","at":"+480,3","box":"a","what":"In a secure Test, \"Notes\" is called \"How to use this tool\", for the owner's yes (notes/test-tool-directions-named.md)"},
+ {"key":"e5a0a66d2eeb8d69","at":"+4248","box":"a","what":"One Next button on a closed question, for the owner's yes (notes/one-next-button.md)"},
 -{"key":"ef973cd8060e255b","at":"+344,2","box":"b","what":"CLASSWORK_NOTES (off as shipped): +  classworkNotes = null,"}
 +{"key":"ef973cd8060e255b","at":"+344,2","box":"b","what":"CLASSWORK_NOTES (off as shipped): +  classworkNotes = null,"},
 +{"key":"f1b86232884ce8e8","at":"+2822","box":"a","what":"A tool that is loading says \"Loading the tool…\" (waits for the owner's yes) (notes/loading-the-tool.md)"}
