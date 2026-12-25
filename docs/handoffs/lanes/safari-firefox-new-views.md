@@ -27,7 +27,7 @@ If IPHONE-BOX-ZOOM lands before the rail patch, use `TEACHER-RAIL-SCROLLS-AFTER-
 
 **READY, 25 December, 17:34 UTC, `main` still `ec2d0ec5700a`:** SAFARI-ROW-PRESS, IPHONE-BOX-ZOOM (O86), TEACHER-RAIL-SCROLLS, ATTENDANCE-NO-DAY-TO-COME (O87).
 
-**NOT READY YET:** SAFARI-KEEPS-THE-DOWNLOAD and SAFARI-DRAG-SELECTS-NO-WORDS. The four jobs do not open all of their screens. Running for them: `teacher-case-review`, `teacher`, `pass3-live-challenge-shell`, `student-representations`, `honors-ccmr`, `student-runtime-4`. Not asked for: the rest of CI's browser jobs and the emulator suites.
+**NOT READY YET:** SAFARI-KEEPS-THE-DOWNLOAD and SAFARI-DRAG-SELECTS-NO-WORDS. The four jobs do not open all of their screens. Running for them: `teacher-case-review`, `teacher`, `pass3-live-challenge-shell`, `student-representations`, `honors-ccmr`, `student-runtime-4`, then `student-runtime-2`, `student-runtime-3` and `pass3-secure-screens` (the calculators and graphs). Not asked for: the rest of CI's browser jobs and the emulator suites.
 
 ## 2026-12-25, 16:23 UTC: the audit's word; two patches cut again
 
@@ -74,6 +74,10 @@ Base of all: `main` `bbd2fce5a9fd5a16d15ecfcb3fb7b024e7cf42f9`. Each applies alo
 ### Walked so far, Chromium, 1366x768 and 390x844
 
 Every place and tab: 32 teacher screens at each size; all 12 of the student's at each size. No page error, nothing scrolls sideways. Opened, not worked in.
+
+### Buttons pressed, Chromium, 1366x768, all six patches in
+
+38 screens of both new views, one button of each kind a screen, up to 22: 405 tried, 335 pressed. No page error, no broken screen, nothing scrolls sideways. Of the other 70, 38 are the hidden "Skip to main content" link, which is for the keyboard, and 32 had moved when my script looked again (students' names, Library folders, the Path Simulator's choices): not pressed. The same with Safari's habit of not focusing a pressed button is running; 390x844 follows.
 
 ## Questions for the owner
 
