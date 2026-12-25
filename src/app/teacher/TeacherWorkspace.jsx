@@ -774,7 +774,7 @@ export default function TeacherWorkspace({
   // WHAT THE NEW VIEW'S SCREENS READ, by the workspace's own names (null with the switch off). Which
   // screen is drawn, and what each is given, is ./newViewScreens.jsx's, fetched with the switch.
   const nv = newView.on ? {
-    view: newView.viewOf(teacherTab), teacherTab, home: classicHome?.props, handOff, selectTeacherTab: openTeacherTab, setActiveClass, activeClass,
+    view: newView.viewOf(teacherTab), teacherTab, home: classicHome?.props, handOff, selectTeacherTab: openTeacherTab, setActiveClass: chooseClass, activeClass,
     classes, allStudents, assignments, user, now, studentsInActiveClass, gradingPeriodSettings, teacherStudentDataMode, teacherClassControls,
     gradebookHasPracticePass, setProfileDrawerStudentId, openAssignmentHub, beginEditAssignmentSetup, teacherActionItems,
     actionGradeScope, openActionWorkflow, studentSupportEvents, parentContacts, setParentContactSourceAction, completeParentFollowUp,
@@ -1597,7 +1597,7 @@ export default function TeacherWorkspace({
                 selectedClassStudents,
                 selectedGradebookClass,
                 selectedGradebookPeriod,
-                setActiveClass,
+                setActiveClass: chooseClass,
                 setClassroomSyncProposal,
                 setGradebookFilter,
                 setGradebookProgressFilter,
