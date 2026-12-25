@@ -1,0 +1,101 @@
+From 03dc14d17882cc4b68cad224bc26bee424e95209 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 18:56:41 +0000
+Subject: [PATCH 12/17] Gate Rider 9E: "Check my work" where a press costs no
+ try
+
+Owner's yes to landing it switched off: O88 (Q543). Row 16.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PQyoEHkHyTVvSRPPcQ
+---
+ docs/plans/switch-ledger/notes/gate-rider.md  |  2 +
+ .../src/tools/gateRider/GateRider.jsx.json    |  1 +
+ src/tools/gateRider/GateRider.jsx             |  2 +-
+ tests/platform/gateRiderButtonWords.test.mjs  | 43 +++++++++++++++++++
+ 4 files changed, 47 insertions(+), 1 deletion(-)
+ create mode 100644 tests/platform/gateRiderButtonWords.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/gate-rider.md b/docs/plans/switch-ledger/notes/gate-rider.md
+index 3a0d0d630..fda8b419e 100644
+--- a/docs/plans/switch-ledger/notes/gate-rider.md
++++ b/docs/plans/switch-ledger/notes/gate-rider.md
+@@ -27,3 +27,5 @@ On the server, the only line that runs while the switch is off is the hold in `s
+ **9C, room.** The layout follows the tool's own width and the student's text size, not the window's: beside an open reference sheet, on a phone on its side and with text at 200% no name is cut and every button can be pressed. With little width the result stands under the picture, over the controls; on a phone on its side it stands beside it. While the cart rides, the picture is brought clear of the lesson's bars (`rideRoom.js`), and stays there on a phone, where the lesson scrolls to whatever takes the focus. After any miss the page then moves on to all that the platform says. "Nothing has been moved yet. Slide a peg or change the stretch first." is the same sentence as before; it is now brought into view each time.
+ 
+ **9D, the method lines' own note.** It said the lines never name a finished track. For some questions they together name every peg, which with no height to meet is a full answer (audit one; accepted by the lanes lead, 23 December, because they are shown only once the question is closed for that student). The note and the test now say so. No code changes.
++
++**9E, the button's words.** Where a press costs no try (the Math Tools Lab, a teacher's preview, a stage of a composed question) the button now says "Check my work", as other tools do; it said "Submit". Where a press costs a try it says "Submit" and the cost, as before. `studentToolWords.test.mjs` holds every registry tool to this and went red with the switch on; `gateRiderButtonWords.test.mjs` holds this tool with the switch off as well.
+diff --git a/docs/plans/switch-ledger/src/tools/gateRider/GateRider.jsx.json b/docs/plans/switch-ledger/src/tools/gateRider/GateRider.jsx.json
+index 7b9f4067d..5cdcae108 100644
+--- a/docs/plans/switch-ledger/src/tools/gateRider/GateRider.jsx.json
++++ b/docs/plans/switch-ledger/src/tools/gateRider/GateRider.jsx.json
+@@ -15,6 +15,7 @@
+ {"key":"5238b7c58d837b52","at":"+125","box":"b","what":"The tool's own layout and scrolling. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
+ {"key":"53c33ea9c8aba3ef","at":"+241","box":"b","what":"Keeps the picture on screen while the cart rides and then moves the page on, in the tool's own file, reached only through the switched loader. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
+ {"key":"56ddb481b56a4d7b","at":"+152","box":"b","what":"The page goes on to the closed question's result, in the tool's own file, reached only through the switched loader. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
++{"key":"58a2b3af556580c9","at":"+358","box":"b","what":"The button says \"Check my work\" where a press costs no try, as every other tool does, in the tool's own file, reached only through the switched loader. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
+ {"key":"641d3d5bddc51a4a","at":"+173,2","box":"b","what":"The tool's own layout and scrolling. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
+ {"key":"6af841a1c8ccfe5f","at":"+342","box":"b","what":"The ride and when its result is seen, in the tool's own files, reached only through the switched loader. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
+ {"key":"6dd37d5028fcaa55","at":"+325","box":"b","what":"The ride and when its result is seen, in the tool's own files, reached only through the switched loader. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
+diff --git a/src/tools/gateRider/GateRider.jsx b/src/tools/gateRider/GateRider.jsx
+index c58051754..c166d5101 100644
+--- a/src/tools/gateRider/GateRider.jsx
++++ b/src/tools/gateRider/GateRider.jsx
+@@ -355,7 +355,7 @@ export default function GateRider({ questionData = {}, onAction }) {
+             />
+           </div>
+           <div className="gr-row">
+-            <button type="button" className="gr-submit" data-mm-enter-action="submit" data-gate-rider-submit="" disabled={locked} onClick={check}><SubmitText>Submit</SubmitText></button>
++            <button type="button" className="gr-submit" data-mm-enter-action="submit" data-gate-rider-submit="" disabled={locked} onClick={check}><SubmitText>Check my work</SubmitText></button>
+             <button type="button" data-gate-rider-reset="" disabled={locked || untouched} onClick={() => change(copyTrack(start))}>Start over</button>
+             <button type="button" data-gate-rider-sound="" aria-pressed={soundOn} onClick={() => setSoundOn((on) => !on)}>Sound: {soundOn ? 'on' : 'off'}</button>
+             {/* Not on a closed question: the platform locks the tool there, and the button would be dead. */}
+diff --git a/tests/platform/gateRiderButtonWords.test.mjs b/tests/platform/gateRiderButtonWords.test.mjs
+new file mode 100644
+index 000000000..1a057168f
+--- /dev/null
++++ b/tests/platform/gateRiderButtonWords.test.mjs
+@@ -0,0 +1,43 @@
++/*
++ * GATE RIDER'S BUTTON SAYS WHAT A PRESS COSTS (TOOL-4), WITH THE SWITCH ON.
++ *
++ * Where a press spends no try (the Math Tools Lab, a teacher's preview, a stage
++ * of a composed question) every tool's final button is a Check; where it spends
++ * one, it is "Submit" and the cost. studentToolWords.test.mjs holds every
++ * registry tool to that, but Gate Rider is in no registry while its switch is
++ * off, so it said "Submit" in both places and nothing noticed. This file holds
++ * the tool itself, whichever way the switch is set.
++ */
++import { after, test } from 'node:test';
++import assert from 'node:assert/strict';
++import React from 'react';
++
++import { closeEngine, loadEngine } from './helpers/actionBarRender.mjs';
++import { buttonsOf, render, withBrowser } from './helpers/studentToolRender.mjs';
++
++globalThis.__GATE_RIDER__ = true;
++after(closeEngine);
++
++const COST = 'uses 1 of 3 tries';
++
++/** The words on the tool's final button, rendered as its question mounts it. */
++const finalButton = async (submitCost) => {
++  const { server } = await loadEngine();
++  const { default: GateRider } = await server.ssrLoadModule('/src/tools/gateRider/GateRider.jsx');
++  const { gateRiderLabSample } = await server.ssrLoadModule('/src/tools/gateRider/gateRiderToolLoader.js');
++  const { ToolRuntimeProvider } = await server.ssrLoadModule('/src/tools/shared/ToolRuntimeContext.jsx');
++  const markup = await withBrowser(() => render(
++    React.createElement(ToolRuntimeProvider, { submitCost }, React.createElement(GateRider, { questionData: gateRiderLabSample(), onAction() {}, attemptRecord: null })),
++  ));
++  const final = buttonsOf(markup).filter((button) => button.finalAction);
++  assert.equal(final.length, 1, 'one final button');
++  return final[0].text;
++};
++
++test('where a press spends no try the button says "Check my work", as the other tools do', async () => {
++  assert.equal(await finalButton(null), 'Check my work');
++});
++
++test('where a press spends a try it says Submit and what it costs', async () => {
++  assert.equal(await finalButton(COST), `Submit — ${COST}`);
++});

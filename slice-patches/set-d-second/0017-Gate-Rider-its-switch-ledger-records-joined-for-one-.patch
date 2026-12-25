@@ -1,0 +1,140 @@
+From 14ea02946555a6b320894dc5974ff5aed57a74bc Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 21:13:13 +0000
+Subject: [PATCH 17/17] Gate Rider: its switch-ledger records joined for one
+ pull request
+
+Owner's yes to landing it switched off: O88 (Q543). Row 16.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PQyoEHkHyTVvSRPPcQ
+---
+ .../serverGrading/tools/gateRider.mjs.json    |  3 +-
+ .../gateRider/gateRiderMethod.mjs.json        |  3 +-
+ .../src/tools/gateRider/GateRider.jsx.json    | 52 +------------------
+ .../tools/gateRider/GateRiderPicture.jsx.json |  6 +--
+ .../src/tools/gateRider/gateRider.css.json    | 10 +---
+ .../tools/gateRider/gateRiderScene.js.json    |  6 +--
+ 6 files changed, 6 insertions(+), 74 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/functions/shared/serverGrading/tools/gateRider.mjs.json b/docs/plans/switch-ledger/functions/shared/serverGrading/tools/gateRider.mjs.json
+index 1c7c2c781..551c2d855 100644
+--- a/docs/plans/switch-ledger/functions/shared/serverGrading/tools/gateRider.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/serverGrading/tools/gateRider.mjs.json
+@@ -1,4 +1,3 @@
+ [
+-{"key":"7b99b195b1677dfe","at":"+1,68 (added)","box":"b","what":"New file: the tool's shared grader, built on first use, which only switched code asks for. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte its base's (notes/gate-rider.md)."},
+-{"key":"c6c8dd883fa59760","at":"+49","box":"b","what":"The label of the part that carries the track, read by the student on the closed card. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."}
++{"key":"9b9987d07f4631e1","at":"+1,68 (added)","box":"b","what":"New file: the tool's shared grader, built on first use, which only switched code asks for. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte its base's (notes/gate-rider.md)."}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/toolMath/gateRider/gateRiderMethod.mjs.json b/docs/plans/switch-ledger/functions/shared/toolMath/gateRider/gateRiderMethod.mjs.json
+index 17f3f4f84..d4e172788 100644
+--- a/docs/plans/switch-ledger/functions/shared/toolMath/gateRider/gateRiderMethod.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/toolMath/gateRider/gateRiderMethod.mjs.json
+@@ -1,4 +1,3 @@
+ [
+-{"key":"482087a45c876bcb","at":"+7,7","box":"b","what":"The method lines' note, called by nothing. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
+-{"key":"be79339a3dbe03e8","at":"+1,27 (added)","box":"b","what":"New file: one line of method for each fact of a Gate Rider question. Nothing calls it, so no build holds it (notes/gate-rider.md)."}
++{"key":"414707475da8effb","at":"+1,28 (added)","box":"b","what":"New file: one line of method for each fact of a Gate Rider question, called by nothing. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/tools/gateRider/GateRider.jsx.json b/docs/plans/switch-ledger/src/tools/gateRider/GateRider.jsx.json
+index d3372e4b4..bc78920cc 100644
+--- a/docs/plans/switch-ledger/src/tools/gateRider/GateRider.jsx.json
++++ b/docs/plans/switch-ledger/src/tools/gateRider/GateRider.jsx.json
+@@ -1,53 +1,3 @@
+ [
+-{"key":"00217434713af14f","at":"+360,2","box":"b","what":"\"Start over\" keeps the focus once it is pressed, in the tool's own files, reached only through the switched loader. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
+-{"key":"010d9d1707f1afea","at":"+225,3","box":"b","what":"The tool's own layout and scrolling. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
+-{"key":"04d9211de3cb90bf","at":"+231,7","box":"b","what":"The tool's own layout and scrolling. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
+-{"key":"0b2f0a2b20def308","at":"+310,2","box":"b","what":"No dead \"Skip the ride\" on a closed question, and no focus lost with it, in the tool's own file, reached only through the switched loader. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
+-{"key":"147cb2c4eff51712","at":"+143,8","box":"b","what":"The page goes on to the closed question's result, in the tool's own file, reached only through the switched loader. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
+-{"key":"14995d881742f754","at":"+111,8","box":"b","what":"The tool's own layout and scrolling. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
+-{"key":"22441ea53ba87522","at":"+180,2","box":"b","what":"The page goes on to the closed question's result, in the tool's own file, reached only through the switched loader. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
+-{"key":"31b360450fe82ffb","at":"+185","box":"b","what":"The tool's own layout and scrolling. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
+-{"key":"349ef65340d7a110","at":"+1","box":"b","what":"Keeps the picture on screen while the cart rides and then moves the page on, in the tool's own file, reached only through the switched loader. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
+-{"key":"4097cb5b27c226ed","at":"+61,2","box":"b","what":"Keeps the picture on screen while the cart rides and then moves the page on, in the tool's own file, reached only through the switched loader. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
+-{"key":"4564b26f68b2bf76","at":"+149,4","box":"b","what":"The tool's own layout and scrolling. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
+-{"key":"4a0da6af616e3863","at":"+313","box":"b","what":"Keeps the picture on screen while the cart rides and then moves the page on, in the tool's own file, reached only through the switched loader. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
+-{"key":"4b91d4af5550fe99","at":"+196","box":"b","what":"The tool's own layout and scrolling. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
+-{"key":"50f1325f4ac8bf02","at":"+171","box":"b","what":"The tool's own layout and scrolling. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
+-{"key":"5238b7c58d837b52","at":"+125","box":"b","what":"The tool's own layout and scrolling. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
+-{"key":"53c33ea9c8aba3ef","at":"+241","box":"b","what":"Keeps the picture on screen while the cart rides and then moves the page on, in the tool's own file, reached only through the switched loader. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
+-{"key":"56ddb481b56a4d7b","at":"+152","box":"b","what":"The page goes on to the closed question's result, in the tool's own file, reached only through the switched loader. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
+-{"key":"58a2b3af556580c9","at":"+358","box":"b","what":"The button says \"Check my work\" where a press costs no try, as every other tool does, in the tool's own file, reached only through the switched loader. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
+-{"key":"641d3d5bddc51a4a","at":"+173,2","box":"b","what":"The tool's own layout and scrolling. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
+-{"key":"6af841a1c8ccfe5f","at":"+342","box":"b","what":"The ride and when its result is seen, in the tool's own files, reached only through the switched loader. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
+-{"key":"6dd37d5028fcaa55","at":"+325","box":"b","what":"The ride and when its result is seen, in the tool's own files, reached only through the switched loader. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
+-{"key":"7215e24a5f8a35e0","at":"+183,7","box":"b","what":"The ride and when its result is seen, in the tool's own files, reached only through the switched loader. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
+-{"key":"8208f309e249af44","at":"+161","box":"b","what":"The tool's own layout and scrolling. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
+-{"key":"83b531b3ee1b220d","at":"+29","box":"b","what":"The tool's own layout and scrolling. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
+-{"key":"8e9594e8ec7d5b9f","at":"+240","box":"b","what":"The ride and when its result is seen, in the tool's own files, reached only through the switched loader. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
+-{"key":"912c9a13a197670a","at":"+187,8","box":"b","what":"The tool's own layout and scrolling. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
+-{"key":"973ae7307c4d8d28","at":"+365","box":"b","what":"The tool's own layout and scrolling. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
+-{"key":"9937cbfd6d87c458","at":"+105","box":"b","what":"The tool's own layout and scrolling. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
+-{"key":"9ad400e27f1395c0","at":"+185,2","box":"b","what":"The page goes on to the closed question's result, in the tool's own file, reached only through the switched loader. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
+-{"key":"9d38a08ef5fe3b34","at":"+223","box":"b","what":"The tool's own layout and scrolling. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
+-{"key":"a036d61502b39268","at":"+154,3","box":"b","what":"The page goes on to the closed question's result, in the tool's own file, reached only through the switched loader. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
+-{"key":"a8bbcfc93d206024","at":"+92","box":"b","what":"Keeps the picture on screen while the cart rides and then moves the page on, in the tool's own file, reached only through the switched loader. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
+-{"key":"b404f79fc5fd42e8","at":"+336,5","box":"b","what":"The ride and when its result is seen, in the tool's own files, reached only through the switched loader. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
+-{"key":"ba03272289479fcb","at":"+62,2","box":"b","what":"The ride and when its result is seen, in the tool's own files, reached only through the switched loader. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
+-{"key":"bd7792931fe29161","at":"+264,3","box":"b","what":"The tool's own layout and scrolling. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
+-{"key":"c38fab3979b37dde","at":"+158","box":"b","what":"The ride and when its result is seen, in the tool's own files, reached only through the switched loader. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
+-{"key":"c3d794229710cb09","at":"+1,269 (added)","box":"b","what":"New file of the tool itself, reached only through the switched loader or the switched registration. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
+-{"key":"c3fb19329e41fafe","at":"+9","box":"b","what":"\"Start over\" keeps the focus once it is pressed, in the tool's own files, reached only through the switched loader. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
+-{"key":"cbf59cb9efd8db63","at":"+288","box":"b","what":"The tool's own layout and scrolling. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
+-{"key":"d50e831297439a86","at":"+133,57","box":"b","what":"Keeps the picture on screen while the cart rides and then moves the page on, in the tool's own file, reached only through the switched loader. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
+-{"key":"d646e0328f100d2d","at":"+155,4","box":"b","what":"The tool's own layout and scrolling. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
+-{"key":"dd39688b1fd9e5db","at":"+261","box":"b","what":"The ride and when its result is seen, in the tool's own files, reached only through the switched loader. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
+-{"key":"de3d8da371de21e3","at":"+164,6","box":"b","what":"The tool's own layout and scrolling. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
+-{"key":"de6b4d5bb130e433","at":"+223,5","box":"b","what":"Keeps the picture on screen while the cart rides and then moves the page on, in the tool's own file, reached only through the switched loader. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
+-{"key":"e361208a814a9e0a","at":"+107","box":"b","what":"Keeps the picture on screen while the cart rides and then moves the page on, in the tool's own file, reached only through the switched loader. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
+-{"key":"f114d86c4d2acc63","at":"+222,0","box":"b","what":"No dead \"Skip the ride\" on a closed question, and no focus lost with it, in the tool's own file, reached only through the switched loader. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
+-{"key":"f288b95eddd2843f","at":"+198,2","box":"b","what":"The tool's own layout and scrolling. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
+-{"key":"f7c02e1a0a8413c2","at":"+385","box":"b","what":"The tool's own layout and scrolling. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
+-{"key":"f8981e6ebfb57c6d","at":"+204,2","box":"b","what":"The tool's own layout and scrolling. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
+-{"key":"ff4c5f6c6cd9b36e","at":"+224,2","box":"b","what":"No dead \"Skip the ride\" on a closed question, and no focus lost with it, in the tool's own file, reached only through the switched loader. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
+-{"key":"ff5ddb0039b942f5","at":"+237","box":"b","what":"The ride and when its result is seen, in the tool's own files, reached only through the switched loader. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."}
++{"key":"f91f01492bbc60f3","at":"+1,390 (added)","box":"b","what":"New file of the tool itself, reached only through the switched registration. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/tools/gateRider/GateRiderPicture.jsx.json b/docs/plans/switch-ledger/src/tools/gateRider/GateRiderPicture.jsx.json
+index a4e67f894..e1c8bf073 100644
+--- a/docs/plans/switch-ledger/src/tools/gateRider/GateRiderPicture.jsx.json
++++ b/docs/plans/switch-ledger/src/tools/gateRider/GateRiderPicture.jsx.json
+@@ -1,7 +1,3 @@
+ [
+-{"key":"144b5a0b57865495","at":"+164","box":"b","what":"The tool's own layout and scrolling. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
+-{"key":"35f34578102a2bf4","at":"+44,2","box":"b","what":"The ride and when its result is seen, in the tool's own files, reached only through the switched loader. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
+-{"key":"3daba69f9dbc8018","at":"+1,177 (added)","box":"b","what":"New file of the tool itself, reached only through the switched loader or the switched registration. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
+-{"key":"54f0603798819632","at":"+5","box":"b","what":"The ride and when its result is seen, in the tool's own files, reached only through the switched loader. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
+-{"key":"a6fbf7b628891d69","at":"+47,2","box":"b","what":"The ride and when its result is seen, in the tool's own files, reached only through the switched loader. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."}
++{"key":"b1664849963afa33","at":"+1,180 (added)","box":"b","what":"New file of the tool itself, reached only through the switched registration. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/tools/gateRider/gateRider.css.json b/docs/plans/switch-ledger/src/tools/gateRider/gateRider.css.json
+index 3b221c500..c2556c884 100644
+--- a/docs/plans/switch-ledger/src/tools/gateRider/gateRider.css.json
++++ b/docs/plans/switch-ledger/src/tools/gateRider/gateRider.css.json
+@@ -1,11 +1,3 @@
+ [
+-{"key":"0c0fbc157d388eab","at":"+1,144 (added)","box":"b","what":"New file of the tool itself, reached only through the switched loader or the switched registration. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
+-{"key":"597f5900a4e6a965","at":"+147,41","box":"b","what":"The tool's own layout and scrolling. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
+-{"key":"62cf7aeb284217c2","at":"+66","box":"b","what":"The tool's own layout and scrolling. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
+-{"key":"8104ef83a936c405","at":"+141,8","box":"b","what":"Keeps the picture on screen while the cart rides and then moves the page on, in the tool's own file, reached only through the switched loader. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
+-{"key":"87808b5d1e948167","at":"+104","box":"b","what":"The tool's own layout and scrolling. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
+-{"key":"88f4722dcb5b95bb","at":"+78,2","box":"b","what":"The ride and when its result is seen, in the tool's own files, reached only through the switched loader. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
+-{"key":"a4836085b46f941c","at":"+22","box":"b","what":"The tool's own layout and scrolling. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
+-{"key":"b2e2430acd789b33","at":"+134","box":"b","what":"\"Start over\" keeps the focus once it is pressed, in the tool's own files, reached only through the switched loader. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
+-{"key":"cc5ee82937332e39","at":"+145","box":"b","what":"The tool's own layout and scrolling. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."}
++{"key":"f4e9d63eca90f859","at":"+1,188 (added)","box":"b","what":"New file of the tool itself, reached only through the switched registration. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/tools/gateRider/gateRiderScene.js.json b/docs/plans/switch-ledger/src/tools/gateRider/gateRiderScene.js.json
+index 0636b5ec5..c69dcc18b 100644
+--- a/docs/plans/switch-ledger/src/tools/gateRider/gateRiderScene.js.json
++++ b/docs/plans/switch-ledger/src/tools/gateRider/gateRiderScene.js.json
+@@ -1,7 +1,3 @@
+ [
+-{"key":"3a4fadf0aed6e8ee","at":"+67,21","box":"b","what":"The ride and when its result is seen, in the tool's own files, reached only through the switched loader. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
+-{"key":"49582c2bbebf6958","at":"+11,2","box":"b","what":"The ride and when its result is seen, in the tool's own files, reached only through the switched loader. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
+-{"key":"a814142083f2b335","at":"+88,0","box":"b","what":"The ride and when its result is seen, in the tool's own files, reached only through the switched loader. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
+-{"key":"b6ee9ac5b109d8b0","at":"+91,31","box":"b","what":"The ride and when its result is seen, in the tool's own files, reached only through the switched loader. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
+-{"key":"c44a75404023f96b","at":"+1,80 (added)","box":"b","what":"New file of the tool itself, reached only through the switched loader or the switched registration. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."}
++{"key":"3d7cfa556eea4e2b","at":"+1,122 (added)","box":"b","what":"New file of the tool itself, reached only through the switched registration. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."}
+ ]

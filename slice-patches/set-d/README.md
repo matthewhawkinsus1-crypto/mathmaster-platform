@@ -1,5 +1,7 @@
 # Set D: Gate Rider, every switch off (Q543, row 16)
 
+**DOES NOT BUILD on the integrator's second joined set (#1014). Take `../set-d-second/` there. This folder is for #1013's head only.**
+
 One series of 16 commits, one file each (`git am slice-patches/set-d/*.patch`). It is here, on this lane's own branch, because this lane may push nowhere else; no branch `claude/lanes-set-d` was tried.
 
 - **Base:** the head of pull request #1013, `3ddc815015ae15e78e2d525cc786ba8148faa0cb`, tree `5093e28206047e2742d3009e7e3ef227715c7182`.

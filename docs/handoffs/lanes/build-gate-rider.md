@@ -4,6 +4,8 @@ Branch `claude/lane-build-gate-rider`, cut from main `3c11bfcefb1f3108f362378d71
 
 ## State (25 December 2026)
 
+**22:00 UTC. Set D on the integrator's second joined set, #1014's head `28507a816231`: 17 commits in `slice-patches/set-d-second/`, end tree `a198236798d2…`.** What moved, why, and every count are in its README. Its seven browser jobs are running; it is not delivered until they are in. The red check named below is green on that head alone: the integrator's own commit cures it.
+
 **21:30 UTC.** Audit one took the co-teacher patch on the owner's yes, with two small points; both are mended in a new form, sha256 `547e6974ee45…`. In full:
 
 > Audit one. A-LESSON-TWO-TEACHERS-SHARE 9550c4615dd4, tree 00ced8629a38 on 92c7fee40ce2: TAKE on the owner's yes. C1 to C15 pass, C13 to C15 red without it, 1,479 of 1,479 near tests. Two small things if you cut it again: a class with no teacher of record reads "taught by another teacher... show to that teacher"; and Grades may open the teacher's own ARCHIVED class before the active one, as on main. Set D: send the folder and end tree when it is ready; I read from the new form only.

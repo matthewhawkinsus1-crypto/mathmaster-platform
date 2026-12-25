@@ -1,0 +1,172 @@
+From ca8271ea5bad997b17dcbcdc5f33d993774ea4d9 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 18:56:41 +0000
+Subject: [PATCH 07/17] Gate Rider 8: the method, line by line
+
+Owner's yes to landing it switched off: O88 (Q543). Row 16.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PQyoEHkHyTVvSRPPcQ
+---
+ .../gateRider/gateRiderMethod.mjs.json        |  3 +
+ docs/plans/switch-ledger/notes/gate-rider.md  |  2 +
+ .../toolMath/gateRider/gateRiderMethod.mjs    | 27 ++++++
+ tests/tools/gateRiderMethod.test.mjs          | 96 +++++++++++++++++++
+ 4 files changed, 128 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/functions/shared/toolMath/gateRider/gateRiderMethod.mjs.json
+ create mode 100644 functions/shared/toolMath/gateRider/gateRiderMethod.mjs
+ create mode 100644 tests/tools/gateRiderMethod.test.mjs
+
+diff --git a/docs/plans/switch-ledger/functions/shared/toolMath/gateRider/gateRiderMethod.mjs.json b/docs/plans/switch-ledger/functions/shared/toolMath/gateRider/gateRiderMethod.mjs.json
+new file mode 100644
+index 000000000..9ab11c3dd
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/toolMath/gateRider/gateRiderMethod.mjs.json
+@@ -0,0 +1,3 @@
++[
++{"key":"be79339a3dbe03e8","at":"+1,27 (added)","box":"b","what":"New file: one line of method for each fact of a Gate Rider question. Nothing calls it, so no build holds it (notes/gate-rider.md)."}
++]
+diff --git a/docs/plans/switch-ledger/notes/gate-rider.md b/docs/plans/switch-ledger/notes/gate-rider.md
+index 774ad213e..1638cb915 100644
+--- a/docs/plans/switch-ledger/notes/gate-rider.md
++++ b/docs/plans/switch-ledger/notes/gate-rider.md
+@@ -17,3 +17,5 @@ On the server, the only line that runs while the switch is off is the hold in `s
+ **The label of the track.** The grader called its last part "The track the student built", and the closed card shows that label to the student. It is now "The track", as View Student Work already says. `tests/platform/gateRiderSpeaksToTheStudent.test.mjs`.
+ 
+ **"Skip the ride" on a closed question.** The platform locks the tool when a question closes, so the button was drawn there and could not be used. It is no longer drawn there. When the button goes away with the ride, a keyboard focus on it moves to the first peg. `tests/browser/gateRider.mjs`, section INVIEW.
++
++**The method lines.** `gateRiderMethod.mjs` writes one line for each fact, for a closed question. Nothing calls it yet, so no build holds it. `tests/tools/gateRiderMethod.test.mjs`.
+diff --git a/functions/shared/toolMath/gateRider/gateRiderMethod.mjs b/functions/shared/toolMath/gateRider/gateRiderMethod.mjs
+new file mode 100644
+index 000000000..2dab92aa5
+--- /dev/null
++++ b/functions/shared/toolMath/gateRider/gateRiderMethod.mjs
+@@ -0,0 +1,27 @@
++/*
++ * GATE RIDER: HOW TO USE EACH FACT. One line for each gate, for a question that
++ * has closed (docs/handoffs/lanes/build-gate-rider-worked-solution.md, piece 1).
++ *
++ * NOT CALLED YET. No screen draws these lines until the design is checked.
++ *
++ * It is the method and never an answer. A line is written from its own gate and
++ * nothing else: not the other gates, not the track the question opened on, not
++ * the student's work, and not the search that finds a right track
++ * (gateRiderSolve.mjs), which no file a student's screen loads may import. So
++ * the lines together say no more than the facts already on the screen, and none
++ * of them names a finished track.
++ *
++ * Pure.
++ */
++import { gatePlace, gateText, gatesOf, signed } from './gateRiderMath.mjs';
++
++const lineFor = (gate) => {
++  const at = signed(gate.at);
++  if (gate.type === 'factor') return `${gateText(gate)}, so the track is ${gatePlace(gate)}. Put a peg at ${at}.`;
++  if (gate.type === 'touch') return `${gateText(gate)}, so the track touches the ground at x = ${at} and turns back. Put two pegs at ${at}, and the third somewhere else.`;
++  if (gate.value === 0) return `${gateText(gate)}, so the track is on the ground at x = ${at}. Put a peg at ${at}.`;
++  return `${gateText(gate)}, so the track is ${gatePlace(gate)}. Change the stretch, or move a peg no other fact needs, until it is.`;
++};
++
++/** A line for each of the question's gates, left to right; [] when they cannot be read. */
++export const gateRiderMethodLines = (question) => (gatesOf(question) || []).map(lineFor);
+diff --git a/tests/tools/gateRiderMethod.test.mjs b/tests/tools/gateRiderMethod.test.mjs
+new file mode 100644
+index 000000000..b59afebbc
+--- /dev/null
++++ b/tests/tools/gateRiderMethod.test.mjs
+@@ -0,0 +1,96 @@
++/*
++ * GATE RIDER'S METHOD LINES SAY HOW, AND NEVER WHICH TRACK.
++ *
++ * The words are held whole. Then three things about them, over every gate a
++ * question may have and over whole questions: a line comes from its own gate
++ * alone; what it tells the student to do with a peg is true of every right
++ * track, by a count done here; and no line holds a right track, in words or in
++ * numbers the gate did not give.
++ */
++import { test } from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { gateRiderMethodLines } from '../../functions/shared/toolMath/gateRider/gateRiderMethod.mjs';
++import { expandedText, factoredText } from '../../functions/shared/toolMath/gateRider/gateRiderMath.mjs';
++import { tracksThatClear } from '../../functions/shared/toolMath/gateRider/gateRiderSolve.mjs';
++
++const factor = (at) => ({ type: 'factor', at });
++const touch = (at) => ({ type: 'touch', at });
++const remainder = (at, value) => ({ type: 'remainder', at, value });
++const lines = (...gates) => gateRiderMethodLines({ gates });
++
++const QUESTIONS = {
++  many: [factor(2), remainder(0, 4)],
++  one: [factor(-2), remainder(-1, 8), remainder(1, -12), factor(3)],
++  touching: [touch(2), remainder(-1, -9), remainder(1, 1)],
++  'three factors': [factor(-4), factor(1), factor(3), remainder(0, 12)],
++  five: [factor(-4), remainder(-2, 30), remainder(0, 12), factor(1), factor(3)],
++};
++
++test('each kind of fact, in words', () => {
++  assert.deepEqual(lines(factor(-3), touch(2), remainder(0, 4), remainder(1, -12), remainder(5, 0)), [
++    '(x + 3) is a factor, so the track is on the ground at x = −3. Put a peg at −3.',
++    'Dividing by x leaves remainder 4, so the track is at height 4 when x = 0. Change the stretch, or move a peg no other fact needs, until it is.',
++    'Dividing by (x − 1) leaves remainder −12, so the track is at height −12 when x = 1. Change the stretch, or move a peg no other fact needs, until it is.',
++    '(x − 2) is a factor exactly twice, so the track touches the ground at x = 2 and turns back. Put two pegs at 2, and the third somewhere else.',
++    'Dividing by (x − 5) leaves remainder 0, so the track is on the ground at x = 5. Put a peg at 5.',
++  ]);
++});
++
++test('gates that cannot be read give no lines, and never throw', () => {
++  for (const question of [undefined, null, {}, { gates: [] }, { gates: [factor(9)] }, { gates: [factor(1), factor(1)] }, { gates: 'x' }]) {
++    assert.deepEqual(gateRiderMethodLines(question), []);
++  }
++});
++
++test('a line comes from its own gate alone', () => {
++  for (const gates of Object.values(QUESTIONS)) {
++    const together = lines(...gates);
++    assert.equal(together.length, gates.length);
++    const apart = gates.slice().sort((a, b) => a.at - b.at).map((gate) => lines(gate)[0]);
++    assert.deepEqual(together, apart, 'the same words with the other gates and without');
++    const elsewhere = gateRiderMethodLines({ gates, startTrack: { roots: [5, 6, -6], halves: 7 }, track: { roots: [1, 2, 3], halves: 1 }, answer: 'x' });
++    assert.deepEqual(elsewhere, together, 'and whatever else the question carries');
++  }
++});
++
++test('every number in a line is one its gate gave', () => {
++  for (let at = -6; at <= 6; at += 1) {
++    for (const gate of [factor(at), touch(at), remainder(at, 0), remainder(at, 7), remainder(at, -31)]) {
++      const given = new Set([Math.abs(at), Math.abs(gate.value ?? 0), 0]);
++      const [line] = lines(gate);
++      for (const [number] of line.matchAll(/\d+/g)) assert.ok(given.has(Number(number)), `${number} in "${line}"`);
++    }
++  }
++});
++
++test('what it says to do with a peg is true of every right track', () => {
++  let checked = 0;
++  for (const [name, gates] of Object.entries(QUESTIONS)) {
++    const right = tracksThatClear(gates);
++    assert.ok(right.length >= 1, name);
++    for (const line of lines(...gates)) {
++      const asked = line.match(/Put (a peg|two pegs) at (−?\d+)/);
++      if (!asked) continue;
++      const at = Number(asked[2].replace('−', '-'));
++      for (const track of right) {
++        const there = track.roots.filter((root) => root === at).length;
++        assert.ok(asked[1] === 'two pegs' ? there === 2 : there >= 1, `${name}: ${line}`);
++        checked += 1;
++      }
++    }
++  }
++  assert.ok(checked >= 20, `${checked} checked`);
++});
++
++test('no line holds a right track, and the file cannot find one', () => {
++  for (const [name, gates] of Object.entries(QUESTIONS)) {
++    const words = lines(...gates).join(' ');
++    for (const track of tracksThatClear(gates)) {
++      assert.ok(!words.includes(factoredText(track)) && !words.includes(expandedText(track)), name);
++    }
++    assert.doesNotMatch(words, /p\(x\)|\bstretch (is|of|to)\b|\bstudent\b/i, name);
++  }
++  const imports = [...readFileSync(new URL('../../functions/shared/toolMath/gateRider/gateRiderMethod.mjs', import.meta.url), 'utf8').matchAll(/from\s+'([^']+)'/g)].map((match) => match[1]);
++  assert.deepEqual(imports, ['./gateRiderMath.mjs']);
++});
