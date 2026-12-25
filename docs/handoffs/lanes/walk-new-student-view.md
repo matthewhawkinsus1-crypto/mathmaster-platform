@@ -35,13 +35,14 @@ Lane of the lanes lead. Branch `claude/lane-walk-new-student-view`. Audit: the s
 
 - Each patch's own test fails on main's code and passes with the fix.
 - The 345 platform test files that read a changed file or scan the source: 3,736 of 3,736, on patches 1 to 6 with the withdrawn 3. For patch 7, every platform test that names the scratchpad or a grader's details: 856 of 856. For patch 8, every platform test that names the new view's components: 50 of 50, and its browser check: with the change all sizes pass; without it, red at the laptop's three sizes for a student with larger text and nowhere else.
+- For patch 9's new cut, on all eight and main `ec2d0ec5700a`: the 76 platform test files that name `QuestionPrompt`, `MathText` or the ledger notes, 830 of 830.
 - Switch ledger from main over the whole set: exit 0, 24 hunks, none without a box. `switchLedger.test.mjs`: 14 of 14.
 - `oxlint`: no error. `npm run build`: passes. First-load budget: within baseline.
 - First load by content, against main: sign-in 0, student Home 7 bytes fewer, teacher Home 7 bytes fewer (on all eight).
 
 **A red, found and cured before anything rested on it:** the first cut of patch 9 (`ee4eebf09b50`) turned one of main's own platform tests red (`promptLineBreaks.test.mjs`, 804 of 805): it had rewritten the line of source that test looks for. The new cut keeps that line; the test passes unedited.
 
-**Not finished, so nothing is ready:** CI's `polish-screens` (running on all eight, on the new main), 16 CI jobs that open the changed screens (queued on all eight), the platform tests that read patch 9's files (running), and the audit's word on patch 9's new cut and on 6's new hash. The full platform suite is not run, by the brief.
+**Not finished, so nothing is ready:** CI's `polish-screens` (running on all eight, on the new main), 16 CI jobs that open the changed screens (queued on all eight), and the audit's word on patch 9's new cut and on 6's new hash. The full platform suite is not run, by the brief.
 
 **One expectation of main's own check is changed, in patch 5.** `tests/browser/liveChallengeShellQa.mjs`, the line that works out the sentence each results card must say. Old: the model's place sentence. New: the model's sentence, told whether the round earned nothing. It still asks for that exact sentence. Main's own copy against the patched app is queued. It must be red at that one place.
 
