@@ -2,6 +2,11 @@
 
 Branch `claude/lane-walk-new-teacher-view`. A visitor walk of the NEW teacher view, made-up demo school only. Newest entry on top.
 
+## 2026-12-25 22:53 UTC: set 1 is in the fourth set already
+
+- **Commit 0031 of the fourth set is set 1, whole** (`claude/lane-polish-fixes-assignments-library`, `slice-patches/fourth-set/`). Code and tests are the same line for line; only the wording of two notes and their ledger rows differs. So `SET-1.patch` is not to be landed by itself, and the strip of tabs is not built twice.
+- **Sets 2 to 6 on that fourth set**, tried on its 65 commits (tree `4c94f3fe4252`): no code joined by hand, only ledger rows; ledger exit 0 after set 2 and after set 6. No file is delivered for it yet, because the fourth set is not finished. The files in `on-third-set/` stand until then.
+
 ## 2026-12-25 22:41 UTC: all six sets on the integrator's third set
 
 Base: `1d0c8fcc1c88495a7b2b5031a8b34150ae78fa4a` (#1015), as the lanes lead ordered at 22:38. Files are in `slice-patches/walk-new-teacher-view/on-third-set/`. **They replace every older cut.**
