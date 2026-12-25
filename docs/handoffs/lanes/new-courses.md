@@ -37,6 +37,12 @@ Branch: `claude/lane-new-courses-geometry-precalc-calculus`, base main `d542afea
 | `PRECALCULUS-F4-WAVES` | on PRECALCULUS-F5B with the privacy test's patch: sine and cosine graphs, on the screen and on paper; ten example questions | delivered; full run clean; audit ten: TAKE, nothing owed; audit eight: TAKE, nothing owed. What both raised is in PRECALCULUS-F4B-GRID-ON-A-PHONE |
 | `PRECALCULUS-F4B-GRID-ON-A-PHONE` | on PRECALCULUS-F4: the numbers on a wave's and a piecewise graph's grid are 12 px or more on a phone, and three lines nothing tested are tested | delivered; full run clean; audits eight and ten: TAKE on b8c6e0b7818a; the test both asked for is added in the present cut (2393a480533e), tests only; audits eight and ten: TAKE on it, nothing owed |
 
+**25 December: the six grading patches are on main (#1004).**
+
+**CLAIM, 25 December: rows 665 and 609 cut again on main `bbd2fce5a9fd`.** Rows 663/664 are on main; these two are not. Files: `src/TexasStandardsDashboard.jsx`, `src/platform/mastery/serverMasteryRecord.js`, the CI step for row 665's browser check, their tests and ledger rows. Checked first: no open pull request holds either row, and neither lane has a cut on this main. **Built:** `slice-patches/MASTERY-PAGE-ON-MAIN`; all 55 checks of `polish-screens` pass; with audit eleven.
+
+**CLAIM, kept from 24 December: an unfinished answer uses no try.** It starts when the four empty-answer patches are on main.
+
 **24 December, the owner's yes to merge all six grading patches (Q510)**, recorded on the spine's decisions page; the lead lands them in their turn.
 
 **24 December, ROW-609-MASTERY-RECORD-WORDS** (Q502: "With My Path and tests: 100% · Secure"): built on the firm base in `slice-patches/`, before its claim was answered. The lead said OK: audit eleven; no full run of its own, as it rides in one pull request with rows 663/664 and 665, last of the three. Audit eleven: TAKE, and the one ledger row it asked for in the join is in.
