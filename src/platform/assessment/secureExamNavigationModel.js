@@ -360,8 +360,9 @@ export function pausedStatusAfterRefusal(refusalStatus, currentStatus) {
  *   expired     the time is up: finish the test as timed out
  *   finished    the test was already submitted (a teacher may have done it)
  *   itemClosed  that question can no longer be saved
- *   network     offline, or the call timed out
- *   other       anything else, with its message
+ *   network     offline, or the call timed out. The SDK reports a call that
+ *               never reached the server as code "internal", message "internal"
+ *   other       anything else, with its message ('' when it is only a code word)
  *
  * A callable's `deadline-exceeded` is also what the SDK reports for a call
  * that simply took too long, so it means "time is up" only when the message
@@ -370,7 +371,9 @@ export function pausedStatusAfterRefusal(refusalStatus, currentStatus) {
 export function classifySecureExamError(error, { expiresAt = null, now = Date.now() } = {}) {
   const code = String(error?.code || '').replace(/^functions\//, '');
   const details = isObject(error?.details) ? error.details : {};
-  const message = String(error?.message || '').trim();
+  const sent = String(error?.message || '').trim();
+  // A code word ("internal", "INTERNAL") is not a sentence for a student.
+  const message = /^[a-z]+([-_][a-z]+)*$/i.test(sent) ? '' : sent;
   if (details.status === SESSION_STATUS.LOCKED_PROCTOR || details.status === SESSION_STATUS.LOCKED_INTEGRITY) {
     return { kind: 'locked', status: details.status, message };
   }
@@ -385,7 +388,7 @@ export function classifySecureExamError(error, { expiresAt = null, now = Date.no
   if (/exam is locked|locked exam/i.test(message)) return { kind: 'locked', status: null, message };
   if (/already (been )?submitted/i.test(message)) return { kind: 'finished', message };
   if (/no longer active/i.test(message)) return { kind: 'itemClosed', message };
-  if (code === 'unavailable' || code === 'deadline-exceeded' || /network|offline|failed to fetch/i.test(message)) {
+  if (sent === 'internal' || code === 'unavailable' || code === 'deadline-exceeded' || /network|offline|failed to fetch/i.test(sent)) {
     return { kind: 'network', message };
   }
   return { kind: 'other', message };

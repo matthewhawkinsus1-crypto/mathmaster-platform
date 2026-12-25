@@ -1,3 +1,5 @@
+// The standards' official wording, which this shows (platform/path/standardsText.js).
+import '../../texasStandards.js';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import CalculatorPanel from '../CalculatorPanel.jsx';
 import ProblemUnderstandingPanel from '../ProblemUnderstandingPanel.jsx';

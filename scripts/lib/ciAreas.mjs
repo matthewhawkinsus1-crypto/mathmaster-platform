@@ -410,6 +410,8 @@ export const CI_AREAS = {
     'tests/browser/pathProgressTruth*',
     'tests/browser/pathSessionEnd*',
     'tests/browser/myMathPathProgress*',
+    // College and Career: its plan, and the search box's own examples (polish walk row 480).
+    'tests/browser/ccmrPlanHub*',
     // A failing week freeze asked for once (MyMathPathApp, weeklyFreezeAttempts).
     'tests/browser/myPathFreezeFailure*',
     'tests/browser/studentGradesRaise*',

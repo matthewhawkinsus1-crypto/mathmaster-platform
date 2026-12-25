@@ -15,6 +15,8 @@
 // Recommended for You is built from — that is what makes it impossible for the
 // panel and the map to disagree about the same skill.
 
+// The standards' official wording, which this shows (platform/path/standardsText.js).
+import '../../texasStandards.js';
 import { STATUS, explainForStudent, explainRecommendationEvidence } from './recommendationEngine.js';
 import { describeSkill, teksCodeFromSkillId, teksSkillId } from './skillGraph.js';
 import { RETENTION_CHECK_ACTION_LABEL } from './pathSessionLaunch.js';

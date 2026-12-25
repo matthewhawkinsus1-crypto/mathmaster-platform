@@ -29,6 +29,7 @@ import { resolveWalkthroughSelection, walkthroughAssignmentsForClass } from '../
 import { classworkModel, describeClassworkPace } from '../../platform/teacher/classworkModel.js';
 import { tabKeyTarget } from '../../platform/interaction/tabListKeys.js';
 import {
+  calmWhenNothingOpen,
   LIVE_ATTENDANCE_MARK,
   attendanceByStudentForDay,
   attendanceIsAbsent,
@@ -207,7 +208,8 @@ function StudentTile({
   const nameRow = (
     <>
       <span style={{ fontWeight: 700, color: 'var(--mm-text-strong)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{row.name}</span>
-      <span style={{ fontSize: 'calc(12 * var(--mm-px))', fontWeight: 700, color: style.chip, whiteSpace: 'nowrap' }}>{row.headline}</span>
+      {/* With nothing to open, the line below says so; here it would only cut the name short. */}
+      {!row.nothingOpen && <span style={{ fontSize: 'calc(12 * var(--mm-px))', fontWeight: 700, color: style.chip, whiteSpace: 'nowrap' }}>{row.headline}</span>}
     </>
   );
   const nameRowStyle = { display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 8 };
@@ -232,7 +234,7 @@ function StudentTile({
           aria-label={`${tileLabel}: ${row.headline}`}
           // A button does not inherit the page's letter spacing or text rendering, so they are
           // named: the row reads exactly as it did before it was a button.
-          style={{ ...nameRowStyle, width: '100%', margin: 0, padding: 0, border: 0, background: 'none', font: 'inherit', letterSpacing: 'inherit', textRendering: 'inherit', color: 'inherit', textAlign: 'left', cursor: 'pointer' }}
+          style={{ ...nameRowStyle, minHeight: 25, width: '100%', margin: 0, padding: 0, border: 0, background: 'none', font: 'inherit', letterSpacing: 'inherit', textRendering: 'inherit', color: 'inherit', textAlign: 'left', cursor: 'pointer' }}
         >
           {nameRow}
         </button>
@@ -787,6 +789,8 @@ export default function LiveClassMonitor({
   }), [assignments, activeClassId, activeClassPeriodLabel, eligibilityMinute, gradingPeriodSettings]);
   const eligibleAssignmentIds = useMemo(() => new Set(eligibleAssignments.map((assignment) => String(assignment.id))), [eligibleAssignments]);
   const teachableAssignments = eligibleAssignments;
+  // The class has nothing it can open, so nobody in it is late (liveAttendance.js).
+  const nothingOpen = Boolean(activeClassId) && eligibleAssignments.length === 0;
 
   // Switching class starts the room over: no assignment, question position or
   // "checked" mark from the previous class may carry into this one. The
@@ -960,10 +964,10 @@ export default function LiveClassMonitor({
     });
   }, [walkthroughRoster, selectedAssignment, effectiveTeacherQuestionIndex, liveTeachingPaceReady, checkedStudentIds, effectiveAttendance, nowValue]);
 
-  const { rows, classStats, counts } = useMemo(() => summarizeLiveClass(monitoredRoster, {
+  const { rows, classStats, counts } = useMemo(() => calmWhenNothingOpen(summarizeLiveClass(monitoredRoster, {
     nowValue,
     assignmentId: displayAssignmentId === 'all' ? null : displayAssignmentId,
-  }), [monitoredRoster, nowValue, displayAssignmentId]);
+  }), nothingOpen), [monitoredRoster, nowValue, displayAssignmentId, nothingOpen]);
 
   const absentCount = Math.max(0, roster.length - monitoredRoster.length);
   const visibleRows = mode === 'attention' ? rows.filter((row) => row.severity !== LIVE_SEVERITY.OK) : rows;
@@ -1179,7 +1183,7 @@ export default function LiveClassMonitor({
       <div role="tablist" aria-label="Live monitoring mode" onKeyDown={moveBetweenModes} style={{ display: 'flex', gap: 7, flexWrap: 'wrap', marginBottom: 12 }}>
         {[
           ['room', 'Room'],
-          ['walkthrough', `Walkthrough${walkthrough.counts.needsCheck ? ` · ${walkthrough.counts.needsCheck}` : ''}`],
+          ['walkthrough', `Walkthrough${!nothingOpen && walkthrough.counts.needsCheck ? ` · ${walkthrough.counts.needsCheck}` : ''}`],
           ['attention', `Attention${counts.needsAttention ? ` · ${counts.needsAttention}` : ''}`],
         ].map(([id, label]) => (
           <button key={id} ref={(node) => { tabRefs.current[id] = node; }} id={liveClassTabId(id)} type="button" role="tab" aria-selected={mode === id} aria-controls={LIVE_CLASS_PANEL_ID} tabIndex={mode === id ? 0 : -1} onClick={() => switchMode(id)} style={{ ...controlStyle, cursor: 'pointer', fontWeight: 900, background: mode === id ? 'var(--mm-primary-soft)' : 'var(--mm-surface)', borderColor: mode === id ? '#1a73e8' : 'var(--mm-border)', color: mode === id ? 'var(--mm-primary-text)' : 'var(--mm-text)' }}>{label}</button>

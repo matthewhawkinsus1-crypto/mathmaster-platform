@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   ALGEBRA_I_REPORTING_CATEGORIES,
   TEXAS_MATH_ACTIVE_COURSES,
@@ -16,6 +16,7 @@ import {
   buildStandardsExportPayload,
 } from './masteryEngine.js';
 import { legacyPerformanceTone, toneChip } from './platform/profile/performanceTone.js';
+import { itemsForClass } from './platform/mastery/itemsForClass.js';
 import { compareStudentsByName, formatStudentName, studentIdLabel } from './platform/studentName.js';
 import {
   SERVER_RECORD_EXPORT_HEADERS, SERVER_RECORD_LABEL, SERVER_RECORD_NAME, SERVER_RECORD_NOTE, SERVER_RECORD_SOURCES,
@@ -134,7 +135,7 @@ const PathwayCard = ({ standard, label, emphasis = false, onSelect }) => {
   );
 };
 
-export default function TexasStandardsDashboard({ allStudents = [], assignments = [], classes = [], learningProfilesByStudentId = {}, courseLevelByStudentId = {}, onOpenStudent = null, className = 'this class', loadServerMastery = fetchTeacherServerMastery }) {
+export default function TexasStandardsDashboard({ allStudents = [], assignments = [], classes = [], learningProfilesByStudentId = {}, courseLevelByStudentId = {}, onOpenStudent = null, activeClassId = null, loadServerMastery = fetchTeacherServerMastery }) {
   // The server's mastery record (F4): its own source beside the assignment evidence, loaded once, here, in this lazy
   // screen. A read that fails leaves the dashboard as it was, and says so.
   const [serverDocuments, setServerDocuments] = useState([]);
@@ -171,6 +172,8 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments 
   );
   // This screen's own copy, with a v5 lesson's questions read from its sections (decision 69).
   const masteryAssignments = useMemo(() => teksDashboardAssignments(assignments), [assignments]);
+  // The class bar's class, or this screen's own list's. Item Analysis lists every lesson until one of them names a class.
+  const chosenClassId = activeClassId || (classId === 'All' ? null : classId);
   const profiles = useMemo(() => buildClassMasteryProfiles({ students, assignments: masteryAssignments }), [students, masteryAssignments]);
   const profileMap = useMemo(() => Object.fromEntries(profiles.map((profile) => [profile.studentId, profile])), [profiles]);
   const itemAnalytics = useMemo(() => buildItemAnalytics({ students, assignments: masteryAssignments }), [students, masteryAssignments]);
@@ -186,8 +189,8 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments 
   const selectedCourse = getTexasCourse(selectedCourseId) || TEXAS_MATH_ACTIVE_COURSES[0];
   const selectedRegistry = useMemo(() => getTexasStandardsForCourse(selectedCourseId), [selectedCourseId]);
   const courseItemAnalytics = useMemo(
-    () => itemAnalytics.filter((row) => row.courseIds?.includes(selectedCourseId)),
-    [itemAnalytics, selectedCourseId],
+    () => itemsForClass(itemAnalytics, masteryAssignments, chosenClassId).filter((row) => row.courseIds?.includes(selectedCourseId)),
+    [itemAnalytics, masteryAssignments, chosenClassId, selectedCourseId],
   );
   const taggedItems = courseItemAnalytics.filter((row) => row.primaryTeks.length && row.dok).length;
   const coverage = courseItemAnalytics.length ? Math.round(taggedItems / courseItemAnalytics.length * 100) : 0;
@@ -315,6 +318,7 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments 
   const exportFull = () => {
     const payload = {
       ...buildStandardsExportPayload({ students, assignments: masteryAssignments }),
+      itemAnalytics: itemsForClass(itemAnalytics, masteryAssignments, chosenClassId),
       // Its own section, never merged into the assignment evidence above (F4).
       mathMasterRecord: {
         label: SERVER_RECORD_LABEL,
@@ -324,6 +328,16 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments 
     };
     download('mathmaster_texas_math_mastery_export.json', JSON.stringify(payload, null, 2), 'application/json;charset=utf-8');
   };
+
+  // Is the matrix wider than its box just now? Then the words above it say that it slides.
+  const [matrixSlides, setMatrixSlides] = useState(false);
+  const matrixBox = useCallback((box) => {
+    if (!box) return undefined;
+    const watch = new ResizeObserver(() => setMatrixSlides(box.scrollWidth - box.clientWidth > 1));
+    watch.observe(box);
+    watch.observe(box.firstElementChild);
+    return () => watch.disconnect();
+  }, []);
 
   const viewButtons = [
     ['matrix', 'Student Matrix'],
@@ -403,8 +417,9 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments 
           <p data-mathmaster-record-note style={{ flex: '1 1 100%', margin: 0, color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))' }}>
             {SERVER_RECORD_NOTE}{serverRecordState === 'loading' ? ' Loading…' : ''}{serverRecordState === 'unavailable' ? ' It could not be loaded just now; the assignment evidence is shown alone.' : ''}
           </p>
-          <div role="region" aria-label="Student mastery matrix" tabIndex={0} style={{ flex: '1 1 200px', minWidth: 0, overflowX: 'auto', border: '1px solid var(--mm-border-soft)', borderRadius: '10px' }}>
-            <table style={{ borderCollapse: 'collapse', width: '100%', minWidth: `${650 + visibleCodes.length * 90}px`, fontSize: 'calc(12 * var(--mm-px))' }}>
+          {matrixSlides && <p style={{ flex: '1 1 100%', margin: 0, fontSize: 'calc(12 * var(--mm-px))' }}>Slide the table sideways to see every standard.</p>}
+          <div ref={matrixBox} role="region" aria-label="Student mastery matrix" tabIndex={0} style={{ flex: '1 1 200px', minWidth: 0, overflowX: 'auto', border: '1px solid var(--mm-border-soft)', borderRadius: '10px' }}>
+            <table style={{ borderCollapse: 'collapse', width: '100%', minWidth: `${300 + visibleCodes.length * 75}px`, fontSize: 'calc(12 * var(--mm-px))' }}>
               <thead>
                 <tr style={{ background: 'var(--mm-surface-sunken)' }}>
                   <th style={{ textAlign: 'left', padding: '10px' }}>Student</th>
@@ -455,7 +470,7 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments 
             </table>
           </div>
 
-          <aside style={{ flex: '0 1 370px', minWidth: 'min(100%, 280px)', boxSizing: 'border-box', padding: '14px', border: '1px solid var(--mm-tint-border)', borderRadius: '10px', background: 'var(--mm-surface)' }}>
+          <aside style={{ flex: '0 1 280px', minWidth: 'min(100%, 280px)', boxSizing: 'border-box', padding: '14px', border: '1px solid var(--mm-tint-border)', borderRadius: '10px', background: 'var(--mm-surface)' }}>
             {selectedStudent ? (
               <>
                 <h3 style={{ margin: 0 }}>{formatStudentName(selectedStudent)}</h3>
@@ -504,7 +519,7 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments 
         <CognitiveDemandView
           students={students}
           profilesByStudentId={learningProfilesByStudentId}
-          className={className}
+          className={classes.find((entry) => entry.classId === activeClassId)?.name || 'this class'}
         />
       )}
 

@@ -53,6 +53,8 @@ const DRIVERS = [
     // and each had failed since 10 to 13 October. What they show is worked out
     // in functions/shared, which this workflow's area reaches.
     'pathProgressTruth', 'pathSessionEnd', 'myMathPathProgress',
+    // College and Career's plan and search box (polish walk row 480), by hand only until then.
+    'ccmrPlanHub',
   ]],
   ['student-runtime-browser-gates.yml', 'pass3-secure-screens', 'self', ['secureResults', 'secureExamNavigation']],
   // CI10: the M2 T2 lessons' every question, laptop and phone, and their tries.
@@ -92,6 +94,8 @@ const DRIVERS = [
   ['student-teacher-journeys.yml', 'teacher-case-review', 'teacher', ['teacherWorkflow/caseReviewPrintJourneys']],
   // Create and Assign speaks to a teacher, first try included.
   ['student-teacher-journeys.yml', 'teacher-case-review', 'teacher', ['teacherWorkflow/createAndAssignWordsJourneys']],
+  // The Path Simulator's Question bench opens lessons, and no Test.
+  ['student-teacher-journeys.yml', 'teacher-case-review', 'teacher', ['teacherWorkflow/questionBenchJourneys']],
   // The Google Classroom page counts its steps in order.
   ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/classroomStepsJourneys']],
   // Polish walk: A content upgrade says it saved once.
@@ -226,6 +230,10 @@ const DRIVERS = [
   ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/liveTileMathJourneys']],
   // NV14: Back and a reload inside Recovery, Corrections and a Test review.
   ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/innerScreenBackJourneys']],
+  // Home called every student late for a lesson that had closed the day before.
+  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/morningAfterJourneys']],
+  // The standards page listed every class's lessons for one chosen class, and cut its second standard in half.
+  ['student-teacher-journeys.yml', 'teacher-new-view', 'teacher', ['teacherWorkflow/standardsPageJourneys']],
   // A saved scratchpad drawing is there when it is opened again (polish walk row 494).
   ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['scratchpadKept']],
   // The calculator's number keys, read where they are on the screen, in every mode.
@@ -352,7 +360,7 @@ test('a pull request that changes one of these drivers, or a page it opens, runs
     'afterLastMiss', 'day1Systems', 'day2Nonunique', 'assignmentMobile', 'studentHomeToday', 'studentGradesRaise',
     'studentResultUpNext', 'studentWhatChanged', 'gradeCenterMobile', 'secureResults', 'secureExamNavigation',
     'secureAccessParity', 'stepNotQueued', 'toolOutcomeReach', 'feedbackReasons2', 'toolChoiceGroups', 'mathBoxFocus',
-    'stepAlgebraFirstOperand', 'workflowStepEnter', 'pathProgressTruth', 'pathSessionEnd', 'myMathPathProgress'].forEach((driver) => {
+    'stepAlgebraFirstOperand', 'workflowStepEnter', 'pathProgressTruth', 'pathSessionEnd', 'myMathPathProgress', 'ccmrPlanHub'].forEach((driver) => {
     for (const file of [`tests/browser/${driver}.mjs`, `tests/browser/${driver}.html`]) {
       assert.ok(runsOnPullRequest(gates, file), `a change to ${file} runs the gates`);
     }
@@ -361,6 +369,7 @@ test('a pull request that changes one of these drivers, or a page it opens, runs
   // the grade so far and its label, which sessions count toward a week, the
   // weeks hit, and the session's review.
   ['tests/browser/pathProgressTruthMain.jsx', 'tests/browser/pathSessionEndMain.jsx', 'tests/browser/myMathPathProgressMain.jsx',
+    'tests/browser/ccmrPlanHubMain.jsx',
     'functions/shared/weeklyPathGrade.mjs', 'functions/shared/weeklyPathCompletion.mjs', 'functions/shared/weeklyPathHistory.mjs',
     'functions/shared/pathSessionRecap.mjs'].forEach((file) => {
     assert.ok(runsOnPullRequest(gates, file), `a change to ${file} runs the gates`);

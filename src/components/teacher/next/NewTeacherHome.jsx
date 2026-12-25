@@ -29,6 +29,8 @@ import {
   ROOM_FILTER, attentionRows, buildHomeDay, buildHomeJobs, buildHomeRoom, buildNeedsYou, classInSession, classesWithoutBells, gradingWaiting, needsYouEmptyLine, roomRowsFor,
 } from '../../../platform/teacher/nextView/homeModel.js';
 import { withLeftLessons } from '../../../platform/teacher/leftTheLesson.js';
+import { liveToday, startOfDay } from '../../../platform/teacher/liveAttendance.js';
+import { walkthroughAssignmentsForClass } from '../../../platform/assignments/assignmentAvailability.js';
 import { teamsHomeSummary } from '../../../platform/teacher/nextView/teamsHomeModel.js';
 import { DISTRICT_WORDS } from '../../../platform/teacher/nextView/districtWords.js';
 import { districtSwitchOn, isTestClass } from '../../../platform/teacher/nextView/teacherPlaces.js';
@@ -64,7 +66,7 @@ const StudentQuestionsPanel = drawnPanel(() => classicHome().then((module) => ({
 export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork }) {
   const {
     allStudents = [], assignments = [], classes = [], allClasses = classes, classSchedule, nowValue = Date.now(), presenceById = {},
-    needsAttention = [], needsAttentionAcademicCoverage = false, studentSupportEvents = [], studentSessionSummaries = [], activeClassId = null, teacherEmail = '', isRootAdmin = false, liveFocus = null,
+    needsAttention = [], needsAttentionAcademicCoverage = false, studentSupportEvents = [], studentSessionSummaries = [], activeClassId = null, teacherEmail = '', isRootAdmin = false, liveFocus = null, gradingPeriodSettings = null,
     onOpenStudent, onOpenAssignment, onSelectClass, onOpenAdministration, onOpenWeeklyPath, needsAttentionCompletionCoverage, needsAttentionWeeklyLine,
     onToggleWarmup, onToggleSectionAccess, onUnlockDOL, onGrantDOLAttempt, onDolControl,
     warmupControlBusyKey, sectionAccessBusyKey, dolUnlockBusyKey, dolAttemptGrantBusyKey, dolControlBusyKey,
@@ -83,13 +85,21 @@ export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork
     [classes, allStudents, classSchedule, nowValue],
   );
   const current = classInSession(day, activeClassId);
+  const dayStartMs = startOfDay(now);
   const monitored = useMemo(
-    () => withLeftLessons(allStudents.map((student) => ({ ...student, liveStatus: presenceById[student.id] || null })), studentSessionSummaries, current?.startMs),
-    [allStudents, presenceById, studentSessionSummaries, current?.startMs],
+    () => withLeftLessons(allStudents.map((student) => ({ ...student, liveStatus: liveToday(presenceById[student.id], dayStartMs) })), studentSessionSummaries, current?.startMs),
+    [allStudents, presenceById, dayStartMs, studentSessionSummaries, current?.startMs],
+  );
+  // The same list the live room offers; it changes on the minute (a release, a cutoff), not on every tick.
+  const currentClassId = current?.classId || null;
+  const minute = Math.floor(now.getTime() / 60_000);
+  const nothingOpen = useMemo(
+    () => Boolean(currentClassId) && walkthroughAssignmentsForClass({ assignments, classId: currentClassId, nowValue: minute * 60_000, gradingPeriodSettings }).length === 0,
+    [assignments, currentClassId, minute, gradingPeriodSettings],
   );
   const roomModel = useMemo(
-    () => buildHomeRoom({ students: monitored, classes, classEntry: current, supportEvents: studentSupportEvents, nowValue }),
-    [monitored, classes, current, studentSupportEvents, nowValue],
+    () => buildHomeRoom({ students: monitored, classes, classEntry: current, supportEvents: studentSupportEvents, nowValue, nothingOpen }),
+    [monitored, classes, current, studentSupportEvents, nowValue, nothingOpen],
   );
   // What waits is read with its own queries, answered by the server (useWaitingRead.js): every open
   // integrity review and every family follow-up owed, of any age. The live support history is laid over it.

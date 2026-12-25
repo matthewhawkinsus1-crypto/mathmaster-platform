@@ -1635,9 +1635,9 @@ export function createAssignmentWorkspaceView(
                   {studentDraftSaveProblem.text}
                 </p>
               )}
-              {!preview && studentReportingError && (
+              {!preview && /-(internal|unavailable|deadline-exceeded)$/.test(studentReportingError || '') && (
                 <p role="status" style={{ margin: '2px 4px 0', color: 'var(--mm-warning-text)', fontSize: 'calc(11 * var(--mm-px))' }}>
-                  Device reporting unavailable ({studentReportingError}); locally saved work is unchanged.
+                  MathMaster can’t be reached right now. Check your connection.
                 </p>
               )}
               {/* "When time ends" is a promise only an open window can keep. */}

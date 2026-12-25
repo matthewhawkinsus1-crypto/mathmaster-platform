@@ -257,6 +257,8 @@ name: Student and Teacher Journeys
 #                          layout the save line and the problem notice are
 #                          seen), askMyTeacherJourneys.mjs
 #                          (Ask my teacher answers back),
+#                          connectionLostLine.mjs (classwork says to check
+#                          the connection, with no code word);
 #                          practicePassSwitchJourneys.mjs (LC23: Review's
 #                          Practice Passes switch saved, reopened and changed,
 #                          desktop and phone; the review never scrolls
@@ -413,6 +415,21 @@ jobs:
         env:
           PLAYWRIGHT_MODULE: playwright
         run: node tests/browser/teacherWorkflow/createAndAssignWordsJourneys.mjs
+      - name: The Question bench opens today's lessons
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+        run: node tests/browser/teacherWorkflow/questionBenchJourneys.mjs
+      # Its switch is off in the app, so it has a server of its own with the switch on.
+      - name: Administration's "Your school", switched on, shows facts and counts and nobody
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+          TEACHER_HARNESS_ORIGIN: http://127.0.0.1:5293
+        run: |
+          npx vite --config tests/browser/teacherWorkflow/yourSchool.vite.config.mjs --host 127.0.0.1 --port 5293 --strictPort >/tmp/your-school-harness.log 2>&1 &
+          for i in {1..120}; do curl -fsS http://127.0.0.1:5293/tests/browser/teacherWorkflow/index.html >/dev/null && break; sleep 1; done
+          node tests/browser/teacherWorkflow/yourSchoolJourneys.mjs || { cat /tmp/your-school-harness.log; exit 1; }
       - name: Held Recovery — a question MathMaster could not grade
         if: ${{ !cancelled() }}
         env:
@@ -1133,6 +1150,11 @@ jobs:
         env:
           PLAYWRIGHT_MODULE: playwright
         run: node tests/browser/teacherWorkflow/refusedControlsInWordsJourneys.mjs
+      - name: The morning after a lesson, nobody is late for it
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+        run: node tests/browser/teacherWorkflow/morningAfterJourneys.mjs
       - name: Grades opens on a lesson the class has begun
         if: ${{ !cancelled() }}
         env:
@@ -1598,6 +1620,11 @@ jobs:
         env:
           PLAYWRIGHT_MODULE: playwright
         run: node tests/browser/teacherWorkflow/phoneSaveLineJourneys.mjs
+      - name: The line under a question when MathMaster cannot be reached
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+        run: node tests/browser/teacherWorkflow/connectionLostLine.mjs
       - name: Ask my teacher answers back, and a raised hand is seen
         if: ${{ !cancelled() }}
         env:
@@ -1687,6 +1714,11 @@ jobs:
         env:
           PLAYWRIGHT_MODULE: playwright
         run: node tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
+      - name: The standards page lists the chosen class's lessons, and shows its standards whole
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+        run: node tests/browser/teacherWorkflow/standardsPageJourneys.mjs
       - name: A district with every optional feature off, every tab
         if: ${{ !cancelled() }}
         env:

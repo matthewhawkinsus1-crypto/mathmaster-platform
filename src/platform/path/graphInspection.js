@@ -8,6 +8,8 @@
 // produce one is to patch the mastery map and re-run — which is cheap, because
 // the whole path stack is pure.
 
+// The standards' official wording, which this shows (platform/path/standardsText.js).
+import '../../texasStandards.js';
 import { describeSkill, getSkillGraph, hardPrerequisitesOf, resolveSkillAnywhere } from './skillGraph.js';
 import { STRENGTH, describeStrength } from './prerequisiteStrength.js';
 import { CONFIDENT_ATTEMPTS, SEVERE_GAP_MASTERY, STATUS, getStudentPathOptions } from './recommendationEngine.js';

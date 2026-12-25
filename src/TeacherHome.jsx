@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { withLeftLessons } from './platform/teacher/leftTheLesson.js';
 import { setRoomProjected as shareRoomProjected } from './platform/teacher/roomProjection.js';
+import { liveToday, startOfDay } from './platform/teacher/liveAttendance.js';
 import {
   CLASS_PERIODS,
   assignmentIsForStudent,
@@ -158,10 +159,12 @@ export default function TeacherHome({ allStudents = [], studentIdentityIndex = n
   // Memoized so the identity lookups below (studentIdentityIndexFor caches one
   // index per roster array) are not rebuilt on renders that changed nothing.
   const classStartMs = currentClass?.window ? currentClass.window.start.getTime() : null;
+  // A record left from an earlier day is not today's (platform/teacher/liveAttendance.js).
+  const dayStartMs = startOfDay(nowValue);
   const monitoredStudents = useMemo(() => withLeftLessons(allStudents.map((student) => ({
     ...student,
-    liveStatus: presenceById[student.id] || null,
-  })), studentSessionSummaries, classStartMs), [allStudents, presenceById, studentSessionSummaries, classStartMs]);
+    liveStatus: liveToday(presenceById[student.id], dayStartMs),
+  })), studentSessionSummaries, classStartMs), [allStudents, presenceById, dayStartMs, studentSessionSummaries, classStartMs]);
   const hasClassInSession = Boolean(currentClass);
   const supportRoster = useMemo(() => (hasClassInSession
     ? studentsInClass({

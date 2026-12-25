@@ -391,7 +391,8 @@ test('in the dark theme the Complex Plane Lab draws its blue and purple values l
 
 // On a phone the mastery matrix shared a grid row with the selected student's card, which kept its 280px: the matrix
 // was left about 2px wide, out of sight, with each of its ~28 names still a Tab stop. The two now wrap: side by side
-// where the matrix keeps 200px or more (every laptop, exactly as the grid laid them out), the card under it otherwise.
+// where the matrix keeps 200px or more, the card under it otherwise. The card was up to 370px, which cut the matrix's
+// second standard on a laptop (polish walk row 664); it is 280px. standardsPageJourneys.mjs measures both at five widths.
 test('the mastery matrix is never squeezed out of sight beside the student card', () => {
   const source = read('src/TexasStandardsDashboard.jsx');
   const matrix = openingTags(source, 'div').find(({ attributes }) => attributes.includes('aria-label="Student mastery matrix"'));
@@ -402,7 +403,7 @@ test('the mastery matrix is never squeezed out of sight beside the student card'
   assert.match(matrix.attributes, /flex: '1 1 200px', minWidth: 0/, 'the matrix takes what is left, and wraps rather than go under 200px');
   const card = openingTags(source, 'aside').find(({ start }) => start > matrix.start);
   assert.ok(card, 'the student card after it');
-  assert.match(card.attributes, /flex: '0 1 370px', minWidth: 'min\(100%, 280px\)', boxSizing: 'border-box'/, 'the card at 370px, as the grid gave it, never under 280px');
+  assert.match(card.attributes, /flex: '0 1 280px', minWidth: 'min\(100%, 280px\)', boxSizing: 'border-box'/, 'the card at 280px, never under it');
 });
 
 // The new view at 200% text: the rail was 76px whatever the text size, and cut "Grading", "TEAMS", "Families" and
