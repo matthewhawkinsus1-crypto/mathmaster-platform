@@ -12,34 +12,34 @@ index 000000000..9a5c10036
 +
 +What My Math Path gives a student does not change. Held by `tests/platform/masteryBandNeedsWork.test.mjs`.
 diff --git a/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json b/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
-index c5877f081..bdf2be5c1 100644
+index 0cedb2ca3..d5067c8c1 100644
 --- a/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
 +++ b/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
 @@ -1,5 +1,6 @@
  [
  {"key":"0624d14236e9323d","at":"+365","box":"a","what":"TEKS & Mastery wears the product's own buttons, for the owner's yes (notes/teks-screen-buttons.md)"},
-+{"key":"08fcb6ad2a2c33b0","at":"+429,4","box":"a","what":"Mastery shows a dash, not Band 3 and 0%, for a student with no work in the course; headings centered; for the owner's yes (notes/mastery-band-needs-work.md)"},
++{"key":"08fcb6ad2a2c33b0","at":"+431,4","box":"a","what":"Mastery shows a dash, not Band 3 and 0%, for a student with no work in the course; headings centered; the owner's yes, T7 (notes/mastery-band-needs-work.md)"},
  {"key":"098540bf7e84e752","at":"+26","box":"a","what":"TEKS & Mastery opens on the course of the class it shows, for the owner's yes (notes/teks-opens-on-class-course.md)"},
  {"key":"224d389a5adde336","at":"+324,10","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
  {"key":"24587d3bb1ed317e","at":"+369,7","box":"a","what":"TEKS & Mastery wears the product's own buttons, for the owner's yes (notes/teks-screen-buttons.md)"},
-@@ -14,10 +15,15 @@
+@@ -17,10 +18,15 @@
  {"key":"6f59c4a6d28dba36","at":"+348,4","box":"a","what":"TEKS & Mastery wears the product's own buttons, for the owner's yes (notes/teks-screen-buttons.md)"},
  {"key":"6f861e41e5f79bdc","at":"+1","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
  {"key":"7769dcea33095a71","at":"+344,3","box":"a","what":"The class grid and TEKS & Mastery say what a blank question does (polish walk row N69); waits for the owner's yes; notes/blank-questions-said.md"},
-+{"key":"815307dba410467a","at":"+52,4","box":"a","what":"Mastery shows a dash, not Band 3 and 0%, for a student with no work in the course; headings centered; for the owner's yes (notes/mastery-band-needs-work.md)"},
++{"key":"815307dba410467a","at":"+52,4","box":"a","what":"Mastery shows a dash, not Band 3 and 0%, for a student with no work in the course; headings centered; the owner's yes, T7 (notes/mastery-band-needs-work.md)"},
  {"key":"90ff439ee8e4d2fd","at":"+229","box":"a","what":"TEKS & Mastery opens on the course of the class it shows, for the owner's yes (notes/teks-opens-on-class-course.md)"},
-+{"key":"98c5ba5fdd9cb764","at":"+485","box":"a","what":"Mastery shows a dash, not Band 3 and 0%, for a student with no work in the course; headings centered; for the owner's yes (notes/mastery-band-needs-work.md)"},
++{"key":"98c5ba5fdd9cb764","at":"+490","box":"a","what":"Mastery shows a dash, not Band 3 and 0%, for a student with no work in the course; headings centered; the owner's yes, T7 (notes/mastery-band-needs-work.md)"},
  {"key":"995cc06426bd4cf1","at":"+19","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
  {"key":"99a0207f7c1f56f6","at":"+234","box":"a","what":"TEKS & Mastery opens on the course of the class it shows, for the owner's yes (notes/teks-opens-on-class-course.md)"},
-+{"key":"a3026127b4ad64bf","at":"+483","box":"a","what":"Mastery shows a dash, not Band 3 and 0%, for a student with no work in the course; headings centered; for the owner's yes (notes/mastery-band-needs-work.md)"},
++{"key":"a3026127b4ad64bf","at":"+488","box":"a","what":"Mastery shows a dash, not Band 3 and 0%, for a student with no work in the course; headings centered; the owner's yes, T7 (notes/mastery-band-needs-work.md)"},
  {"key":"a73d8188e83127e7","at":"+337","box":"c","what":"An attribute only the new view's styles read; nothing is drawn differently in Classic"},
-+{"key":"a8b21d6dac78ee02","at":"+454","box":"a","what":"Mastery shows a dash, not Band 3 and 0%, for a student with no work in the course; headings centered; for the owner's yes (notes/mastery-band-needs-work.md)"},
-+{"key":"afe3d23a5091b056","at":"+290","box":"a","what":"Mastery shows a dash, not Band 3 and 0%, for a student with no work in the course; headings centered; for the owner's yes (notes/mastery-band-needs-work.md)"},
++{"key":"a8b21d6dac78ee02","at":"+456","box":"a","what":"Mastery shows a dash, not Band 3 and 0%, for a student with no work in the course; headings centered; the owner's yes, T7 (notes/mastery-band-needs-work.md)"},
++{"key":"afe3d23a5091b056","at":"+291","box":"a","what":"Mastery shows a dash, not Band 3 and 0%, for a student with no work in the course; headings centered; the owner's yes, T7 (notes/mastery-band-needs-work.md)"},
+ {"key":"c019688245dd8127","at":"+446","box":"a","what":"The Mastery box says With My Path and tests in place of Record (row 609); the owner's yes is Q502; notes/mastery-record-words.md"},
  {"key":"c50c88b95e91020e","at":"+508","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
  {"key":"c68f9a30ff8a65ac","at":"+137","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
- {"key":"c7cfdabd511960d3","at":"+184,2","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
 diff --git a/src/TexasStandardsDashboard.jsx b/src/TexasStandardsDashboard.jsx
-index 536d38f58..97512afb9 100644
+index af7b1ca61..526496681 100644
 --- a/src/TexasStandardsDashboard.jsx
 +++ b/src/TexasStandardsDashboard.jsx
 @@ -49,6 +49,10 @@ const download = (filename, content, type = 'text/plain;charset=utf-8') => {
@@ -62,7 +62,7 @@ index 536d38f58..97512afb9 100644
          ...codes.map((code) => courseProfile?.teks?.[code]?.performance?.shortLabel || '—'),
          ...recordCodes.map((code) => serverRecordCellText(serverRecordFor(serverRecords, student.id, code)) || '—'),
        ]);
-@@ -423,10 +427,10 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments
+@@ -424,10 +428,10 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments
                <thead>
                  <tr style={{ background: 'var(--mm-surface-sunken)' }}>
                    <th style={{ textAlign: 'left', padding: '10px' }}>Student</th>
@@ -77,7 +77,7 @@ index 536d38f58..97512afb9 100644
                  </tr>
                </thead>
                <tbody>
-@@ -448,7 +452,7 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments
+@@ -449,7 +453,7 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments
                        })()}</td>
                        <td style={{ padding: '10px', textAlign: 'center' }}><PerformanceBadge performance={courseProfile?.overall?.performance} /></td>
                        <td style={{ padding: '10px', textAlign: 'center' }}>{courseProfile?.overall?.confidence || 'Low'}</td>
@@ -86,7 +86,7 @@ index 536d38f58..97512afb9 100644
                        {visibleCodes.map((code) => (
                          <td key={code} style={{ padding: '10px', textAlign: 'center' }}>
                            {courseProfile?.teks?.[code] ? courseProfile.teks[code].performance?.key === 'insufficient'
-@@ -477,9 +481,9 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments
+@@ -481,9 +485,9 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments
                  <div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))', margin: '4px 0 10px' }}>{studentIdLabel(selectedStudent)} · {selectedStudent.classPeriod || 'Unassigned'} · {selectedCourse?.label}</div>
                  <PerformanceBadge performance={selectedCourseProfile?.overall?.performance} />
                  <div style={{ marginTop: '11px', display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', overflowWrap: 'anywhere', gap: '7px', fontSize: 'calc(12 * var(--mm-px))' }}>

@@ -2,6 +2,33 @@
 
 Branch `claude/lane-walk-coordinator-admin`. A walk of `main` as an instructional coordinator and as a school administrator from another district, at 1366 x 768 and 390 x 844. Audit: audit one.
 
+## 25 December 2026, 18:29 UTC: the seven on the head of #1013
+
+Base, by the lanes lead's word: `3ddc815015ae15e78e2d525cc786ba8148faa0cb`, tree `5093e2820604`, read from pull request #1013 itself. None is READY.
+
+| Patch | sha256 | Tree after, alone | Since the last cut | Audit one |
+| --- | --- | --- | --- | --- |
+| `READINESS-BASELINE-SAID-ONCE` | `18c1416ed6c2a35498b715a5e73c3e827ec431614288aadfa8a7a63d763f8b82` | `58de39c178e2` | unchanged | TAKE |
+| `TEACHER-ACCOUNTS-FIRST` | `10546a471db6033736c35d6229727cde8ad33b7a46b4ff3b48e707b73890af0b` | `45bbe469e014` | unchanged | TAKE |
+| `REPORT-EMPTY-WORDS` | `6775a5d517e47f2706a81361324ffd72a4185b29e6c67aea008ff7bf8a981dd9` | `e43adeb1b964` | unchanged | TAKE |
+| `STUDENT-RECORDS-IN-WORDS` | `7acdeef33bf18582f3f487ee02312eda22a77760cbbda47cf40dc5a8fbb2bb7c` | `283895638cb8` | unchanged | TAKE |
+| `ADMINISTRATION-READS-LEFT` | `78b82f9ca593263643ce8ff1ba3bc578693ae61f92bdd912d3bbecf183ceece4` | `f9b2d87b0c2c` | **ledger records only** | TAKE, on the cut before |
+| `CASE-REVIEW-READS-CLEAR` | `23b35026aa0efe0cf06f2256b9b79a04ce36a9678ef2d5c102b4eaa616e07797` | `2a0a8193faa5` | **ledger records only**, since the 17:20 recut | second reading owed |
+| `MASTERY-BAND-NEEDS-WORK` | `5c8359549069fc38f763390fe8e45f43afe807a49087d4edfb117acf1a4e1b10` | `863f2a132ce7` | **ledger records only**, since the 17:20 recut | second reading owed |
+
+The seven together: tree `0ecbf0c6ab49`.
+
+| What ran on the seven together | Result |
+| --- | --- |
+| Switch ledger from that base, one step; `switchLedger.test.mjs` | exit 0; 14 of 14 |
+| Platform tests that name a changed screen or file (143 files) | 1,438 pass, 0 fail |
+| Each patch's own test, alone, with and without the fix | pass with, fail without. In `STUDENT-RECORDS-IN-WORDS` 3 of 4 fail; the fourth tests its new file alone |
+| `npm run lint`; `npm run audit:theme-colors` | exit 0; passed |
+| CI's `polish-screens`, `teacher-case-review`, `district-id`, `teacher-new-view` | **started** |
+| CI's teacher accessibility and large text jobs, on this tree | **not run yet**. All eight passed with the seven on `main` `ec2d0ec57` |
+
+On `main` `ec2d0ec57` the second run also passed `teacher-case-review`, the job my tab row had broken, and `district-id`. I stopped `polish-screens` after 20 commands with none failed, and `teacher-new-view`, when the base changed.
+
 ## 25 December 2026, 17:21 UTC: audit one's word; two cut again
 
 Audit one, by the lanes lead's message of 17:20 UTC: **TAKE on five** (`READINESS-BASELINE-SAID-ONCE`, `TEACHER-ACCOUNTS-FIRST`, `ADMINISTRATION-READS-LEFT`, `REPORT-EMPTY-WORDS`, `STUDENT-RECORDS-IN-WORDS`), **not yet on two**. Both are cut again on `main` `ec2d0ec5700ad47fd8972fba3ffc81d9eded20b2` and wait for its second reading.

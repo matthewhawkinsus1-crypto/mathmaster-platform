@@ -18,45 +18,45 @@ index 000000000..8d86b8f88
 +No grade, count or stored record changes. Held by `tests/platform/caseReviewReadsClear.test.mjs`.
 diff --git a/docs/plans/switch-ledger/src/components/teacher/caseReview/CaseDolTab.jsx.json b/docs/plans/switch-ledger/src/components/teacher/caseReview/CaseDolTab.jsx.json
 new file mode 100644
-index 000000000..dd1910c6e
+index 000000000..7d9c88d44
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/teacher/caseReview/CaseDolTab.jsx.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"72269b68a2829af7","at":"+49","box":"a","what":"Case review: a trend needs a week, dates in words, headings over their numbers; for the owner's yes (notes/case-review-reads-clear.md)"}
++{"key":"72269b68a2829af7","at":"+49","box":"a","what":"Case review: a trend needs a week, dates in words, headings over their numbers; the owner's yes, T5 (notes/case-review-reads-clear.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/caseReview/CasePrintView.jsx.json b/docs/plans/switch-ledger/src/components/teacher/caseReview/CasePrintView.jsx.json
-index cc407be61..e1db3624b 100644
+index cc407be61..cc002e635 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/caseReview/CasePrintView.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/caseReview/CasePrintView.jsx.json
 @@ -1,4 +1,6 @@
  [
  {"key":"164ebc9d603b051e","at":"+51","box":"a","what":"Every printed page of a case review has the title, the student and its number; for the owner's yes (notes/case-review-pages-say-whose.md)"},
-+{"key":"6ff90c04c5efa6d1","at":"+54","box":"a","what":"Case review: a trend needs a week, dates in words, headings over their numbers; for the owner's yes (notes/case-review-reads-clear.md)"},
-+{"key":"9c51d9b1072de6e1","at":"+5","box":"a","what":"Case review: a trend needs a week, dates in words, headings over their numbers; for the owner's yes (notes/case-review-reads-clear.md)"},
++{"key":"6ff90c04c5efa6d1","at":"+54","box":"a","what":"Case review: a trend needs a week, dates in words, headings over their numbers; the owner's yes, T5 (notes/case-review-reads-clear.md)"},
++{"key":"9c51d9b1072de6e1","at":"+5","box":"a","what":"Case review: a trend needs a week, dates in words, headings over their numbers; the owner's yes, T5 (notes/case-review-reads-clear.md)"},
  {"key":"b28fb0211cbff2e8","at":"+16","box":"a","what":"Every printed page of a case review has the title, the student and its number; for the owner's yes (notes/case-review-pages-say-whose.md)"}
  ]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/caseReview/CaseReviewParts.jsx.json b/docs/plans/switch-ledger/src/components/teacher/caseReview/CaseReviewParts.jsx.json
 new file mode 100644
-index 000000000..12646ce4b
+index 000000000..bcd22ebf5
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/teacher/caseReview/CaseReviewParts.jsx.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"da393a9410f93226","at":"+17,10","box":"a","what":"Case review: a trend needs a week, dates in words, headings over their numbers; for the owner's yes (notes/case-review-reads-clear.md)"}
++{"key":"da393a9410f93226","at":"+17,10","box":"a","what":"Case review: a trend needs a week, dates in words, headings over their numbers; the owner's yes, T5 (notes/case-review-reads-clear.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/caseReview/CaseSignalsTab.jsx.json b/docs/plans/switch-ledger/src/components/teacher/caseReview/CaseSignalsTab.jsx.json
 new file mode 100644
-index 000000000..72136b1d6
+index 000000000..13302f12a
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/teacher/caseReview/CaseSignalsTab.jsx.json
 @@ -0,0 +1,4 @@
 +[
-+{"key":"2ef8262fee35520b","at":"+154,12","box":"a","what":"Case review: a trend needs a week, dates in words, headings over their numbers; for the owner's yes (notes/case-review-reads-clear.md)"},
-+{"key":"81dad472d5e13ab1","at":"+31","box":"a","what":"Case review: a trend needs a week, dates in words, headings over their numbers; for the owner's yes (notes/case-review-reads-clear.md)"}
++{"key":"2ef8262fee35520b","at":"+154,12","box":"a","what":"Case review: a trend needs a week, dates in words, headings over their numbers; the owner's yes, T5 (notes/case-review-reads-clear.md)"},
++{"key":"81dad472d5e13ab1","at":"+31","box":"a","what":"Case review: a trend needs a week, dates in words, headings over their numbers; the owner's yes, T5 (notes/case-review-reads-clear.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/caseReview/StudentCaseReviewView.jsx.json b/docs/plans/switch-ledger/src/components/teacher/caseReview/StudentCaseReviewView.jsx.json
-index 9029862d2..1190a4a57 100644
+index 9029862d2..a9d8593b8 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/caseReview/StudentCaseReviewView.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/caseReview/StudentCaseReviewView.jsx.json
 @@ -2,5 +2,7 @@
@@ -65,48 +65,49 @@ index 9029862d2..1190a4a57 100644
  {"key":"6adfcfd5d54ab6f1","at":"+7","box":"a","what":"Every printed page of a case review has the title, the student and its number; for the owner's yes (notes/case-review-pages-say-whose.md)"},
 -{"key":"9fe36ca0785fb3ca","at":"+30","box":"a","what":"Every printed page of a case review has the title, the student and its number; for the owner's yes (notes/case-review-pages-say-whose.md)"}
 +{"key":"9fe36ca0785fb3ca","at":"+30","box":"a","what":"Every printed page of a case review has the title, the student and its number; for the owner's yes (notes/case-review-pages-say-whose.md)"},
-+{"key":"c388ef54eb914595","at":"+31","box":"a","what":"Case review: a trend needs a week, dates in words, headings over their numbers; for the owner's yes (notes/case-review-reads-clear.md)"},
-+{"key":"d0de8db7b10225ba","at":"+446","box":"a","what":"Case review: a trend needs a week, dates in words, headings over their numbers; for the owner's yes (notes/case-review-reads-clear.md)"}
++{"key":"c388ef54eb914595","at":"+31","box":"a","what":"Case review: a trend needs a week, dates in words, headings over their numbers; the owner's yes, T5 (notes/case-review-reads-clear.md)"},
++{"key":"d0de8db7b10225ba","at":"+437","box":"a","what":"Case review: a trend needs a week, dates in words, headings over their numbers; the owner's yes, T5 (notes/case-review-reads-clear.md)"}
  ]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/caseReview/caseReview.css.json b/docs/plans/switch-ledger/src/components/teacher/caseReview/caseReview.css.json
-index 5da88d6c8..5f5216b1d 100644
+index e1f93bd6e..379977f6a 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/caseReview/caseReview.css.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/caseReview/caseReview.css.json
-@@ -1,4 +1,5 @@
+@@ -1,5 +1,6 @@
  [
  {"key":"373c62e7b24408ed","at":"+213","box":"a","what":"Every printed page of a case review has the title, the student and its number; for the owner's yes (notes/case-review-pages-say-whose.md)"},
+ {"key":"54c5fa88de7adef0","at":"+46,2","box":"a","what":"A closed day on the case review Timeline says what happened on it, for the owner's yes (notes/timeline-closed-day-words.md)"},
 -{"key":"916f841d0c66c1dd","at":"+62,2","box":"a","what":"Batch twelve, for the owner's yes (notes/grades-table-fits.md)"}
 +{"key":"916f841d0c66c1dd","at":"+62,2","box":"a","what":"Batch twelve, for the owner's yes (notes/grades-table-fits.md)"},
-+{"key":"a64201e152eeb6d4","at":"+61","box":"a","what":"Case review: a trend needs a week, dates in words, headings over their numbers; for the owner's yes (notes/case-review-reads-clear.md)"}
++{"key":"a64201e152eeb6d4","at":"+63","box":"a","what":"Case review: a trend needs a week, dates in words, headings over their numbers; the owner's yes, T5 (notes/case-review-reads-clear.md)"}
  ]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/caseReview/tableCellLabels.js.json b/docs/plans/switch-ledger/src/components/teacher/caseReview/tableCellLabels.js.json
 new file mode 100644
-index 000000000..746b7ad05
+index 000000000..c7d764175
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/teacher/caseReview/tableCellLabels.js.json
 @@ -0,0 +1,4 @@
 +[
-+{"key":"ae60afeb4dd0df35","at":"+54","box":"a","what":"Case review: a trend needs a week, dates in words, headings over their numbers; for the owner's yes (notes/case-review-reads-clear.md)"},
-+{"key":"f52266a099b719c7","at":"+24,10","box":"a","what":"Case review: a trend needs a week, dates in words, headings over their numbers; for the owner's yes (notes/case-review-reads-clear.md)"}
++{"key":"ae60afeb4dd0df35","at":"+54","box":"a","what":"Case review: a trend needs a week, dates in words, headings over their numbers; the owner's yes, T5 (notes/case-review-reads-clear.md)"},
++{"key":"f52266a099b719c7","at":"+24,10","box":"a","what":"Case review: a trend needs a week, dates in words, headings over their numbers; the owner's yes, T5 (notes/case-review-reads-clear.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/caseReview/completionAnalysis.js.json b/docs/plans/switch-ledger/src/platform/caseReview/completionAnalysis.js.json
 new file mode 100644
-index 000000000..dd77cf717
+index 000000000..e59dd15b8
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/caseReview/completionAnalysis.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"e29362f59875b177","at":"+267,2","box":"a","what":"Case review: a trend needs a week, dates in words, headings over their numbers; for the owner's yes (notes/case-review-reads-clear.md)"}
++{"key":"e29362f59875b177","at":"+267,2","box":"a","what":"Case review: a trend needs a week, dates in words, headings over their numbers; the owner's yes, T5 (notes/case-review-reads-clear.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/caseReview/skillAnalysis.js.json b/docs/plans/switch-ledger/src/platform/caseReview/skillAnalysis.js.json
 new file mode 100644
-index 000000000..eaf110cce
+index 000000000..aa10bd903
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/caseReview/skillAnalysis.js.json
 @@ -0,0 +1,4 @@
 +[
-+{"key":"53af15052fd1aa6c","at":"+84,4","box":"a","what":"Case review: a trend needs a week, dates in words, headings over their numbers; for the owner's yes (notes/case-review-reads-clear.md)"},
-+{"key":"d846ac914e17a58a","at":"+44","box":"a","what":"Case review: a trend needs a week, dates in words, headings over their numbers; for the owner's yes (notes/case-review-reads-clear.md)"}
++{"key":"53af15052fd1aa6c","at":"+84,4","box":"a","what":"Case review: a trend needs a week, dates in words, headings over their numbers; the owner's yes, T5 (notes/case-review-reads-clear.md)"},
++{"key":"d846ac914e17a58a","at":"+44","box":"a","what":"Case review: a trend needs a week, dates in words, headings over their numbers; the owner's yes, T5 (notes/case-review-reads-clear.md)"}
 +]
 diff --git a/src/components/teacher/caseReview/CaseDolTab.jsx b/src/components/teacher/caseReview/CaseDolTab.jsx
 index fe306bf36..86a31794b 100644
@@ -223,10 +224,10 @@ index 09bec7efd..37b252c5a 100644
                {model && <div className="cr-header__meta">Built {when(model.generatedAtMs)} · a factual summary of MathMaster records — not a compliance determination and not a diagnosis.</div>}
              </div>
 diff --git a/src/components/teacher/caseReview/caseReview.css b/src/components/teacher/caseReview/caseReview.css
-index 5174f209b..94d35bd5f 100644
+index 018741b4e..bedf738ce 100644
 --- a/src/components/teacher/caseReview/caseReview.css
 +++ b/src/components/teacher/caseReview/caseReview.css
-@@ -58,7 +58,7 @@
+@@ -60,7 +60,7 @@ details[open] > summary .cr-day-words { display: none; }
  .cr-table { width: 100%; border-collapse: collapse; font-size: calc(12.5 * var(--mm-px)); }
  .cr-table th, .cr-table td { text-align: left; vertical-align: top; padding: 6px 8px; border-bottom: 1px solid var(--mm-divider, var(--mm-border)); }
  .cr-table th { font-size: calc(10.5 * var(--mm-px)); font-weight: 900; letter-spacing: 0.04em; text-transform: uppercase; color: var(--mm-text-muted); white-space: nowrap; }

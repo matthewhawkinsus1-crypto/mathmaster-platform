@@ -14,50 +14,51 @@ index 000000000..4e6e90573
 +
 +Held by `tests/platform/administrationReadsLeft.test.mjs`.
 diff --git a/docs/plans/switch-ledger/src/app/teacher/administrationView.jsx.json b/docs/plans/switch-ledger/src/app/teacher/administrationView.jsx.json
-index d09980ee3..5699387ae 100644
+index d09980ee3..89d934f93 100644
 --- a/docs/plans/switch-ledger/src/app/teacher/administrationView.jsx.json
 +++ b/docs/plans/switch-ledger/src/app/teacher/administrationView.jsx.json
 @@ -1,4 +1,5 @@
  [
-+{"key":"596741eab5139bab","at":"+80","box":"a","what":"Administration: heading at one left edge, addresses whole on a phone, coverage page in plain words; for the owner's yes (notes/administration-reads-left.md)"},
++{"key":"596741eab5139bab","at":"+80","box":"a","what":"Administration: heading at one left edge, addresses break after the @, coverage page in plain words; the owner's yes, T9 (notes/administration-reads-left.md)"},
  {"key":"5c5e83b96d4a15cd","at":"+105,6","box":"b","what":"Administration's Your school page, behind YOUR_SCHOOL (off, folded out of the build; notes/your-school.md). Owner's yes to build it: Q343"},
  {"key":"cd12d5bf8b130f5a","at":"+27","box":"b","what":"Administration's Your school page, behind YOUR_SCHOOL (off, folded out of the build; notes/your-school.md). Owner's yes to build it: Q343"}
  ]
 diff --git a/docs/plans/switch-ledger/src/components/admin/ClassesAdmin.jsx.json b/docs/plans/switch-ledger/src/components/admin/ClassesAdmin.jsx.json
-index fb238fc3b..8fb8f5faf 100644
+index fb238fc3b..2db6c0346 100644
 --- a/docs/plans/switch-ledger/src/components/admin/ClassesAdmin.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/admin/ClassesAdmin.jsx.json
 @@ -5,8 +5,10 @@
  {"key":"39414881003b9382","at":"+8","box":"a","what":"The administration checks name the right next step (polish walk row 472); waits for the owner's yes; notes/administration-checks-name-the-next-step.md"},
  {"key":"39d02beab859cbc5","at":"+1","box":"a","what":"An administration answer whose box is out of sight also comes in the corner notice, for the owner's yes (notes/admin-answer-in-sight.md)"},
  {"key":"49942c0d11732813","at":"+383","box":"a","what":"Classes & rosters names the right tab, for the owner's yes (notes/accounts-tab-named.md)"},
-+{"key":"572095bad829d908","at":"+30,2","box":"a","what":"Administration: heading at one left edge, addresses break after the @, coverage page in plain words; for the owner's yes (notes/administration-reads-left.md)"},
++{"key":"572095bad829d908","at":"+30,2","box":"a","what":"Administration: heading at one left edge, addresses break after the @, coverage page in plain words; the owner's yes, T9 (notes/administration-reads-left.md)"},
  {"key":"9e68a938c90bb53a","at":"+72,2","box":"a","what":"A second class of one name and period is asked about; half a period’s times are not saved (polish walk row 452); waits for the owner's yes; notes/class-twin-and-bell-times.md"},
  {"key":"a506d94738eb1bae","at":"+248","box":"a","what":"The administration checks name the right next step (polish walk row 472); waits for the owner's yes; notes/administration-checks-name-the-next-step.md"},
  {"key":"a57140446ded0c34","at":"+38,13","box":"a","what":"The administrator's answer is seen where they are, approved in batch eight; main does not load the notice here yet, so the join loads it (notes/admin-answer-in-sight.md)"},
-+{"key":"d34563e3b406ac78","at":"+438","box":"a","what":"Administration: heading at one left edge, addresses break after the @, coverage page in plain words; for the owner's yes (notes/administration-reads-left.md)"},
++{"key":"d34563e3b406ac78","at":"+438","box":"a","what":"Administration: heading at one left edge, addresses break after the @, coverage page in plain words; the owner's yes, T9 (notes/administration-reads-left.md)"},
  {"key":"f203c06c86b37078","at":"+147,2","box":"a","what":"An administration answer whose box is out of sight also comes in the corner notice, for the owner's yes (notes/admin-answer-in-sight.md)"}
  ]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/PathCoverageAudit.jsx.json b/docs/plans/switch-ledger/src/components/teacher/PathCoverageAudit.jsx.json
-index 66498b067..90e6b63d0 100644
+index 05e46feb9..0ebb52cfb 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/PathCoverageAudit.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/PathCoverageAudit.jsx.json
-@@ -3,7 +3,10 @@
- {"key":"134e9da1977928bd","at":"+369","box":"a","what":"NEEDS THE OWNER'S YES: What each kind of question offers, in an administrator's words (rows 152 and 160)"},
+@@ -5,8 +5,11 @@
  {"key":"147b5a71e36a5662","at":"+582","box":"a","what":"Path content coverage speaks an administrator’s words (polish walk row 426); waits for the owner's yes; notes/path-coverage-plain-words.md"},
+ {"key":"19e26bf049aae2e8","at":"+603,19","box":"d","what":"Secure Test questions stay out of practice and live games: the administrator can take old ones out of the practice bank"},
  {"key":"1d015b74067ec9d8","at":"+571","box":"a","what":"NEEDS THE OWNER'S YES: What each kind of question offers, in an administrator's words (rows 152 and 160)"},
-+{"key":"263dca5e85d14689","at":"+445,2","box":"a","what":"Administration: heading at one left edge, addresses whole on a phone, coverage page in plain words; for the owner's yes (notes/administration-reads-left.md)"},
-+{"key":"3141d4829e4a6612","at":"+463","box":"a","what":"Administration: heading at one left edge, addresses whole on a phone, coverage page in plain words; for the owner's yes (notes/administration-reads-left.md)"},
++{"key":"263dca5e85d14689","at":"+467,2","box":"a","what":"Administration: heading at one left edge, addresses break after the @, coverage page in plain words; the owner's yes, T9 (notes/administration-reads-left.md)"},
++{"key":"3141d4829e4a6612","at":"+485","box":"a","what":"Administration: heading at one left edge, addresses break after the @, coverage page in plain words; the owner's yes, T9 (notes/administration-reads-left.md)"},
  {"key":"321246d832ea819c","at":"+412","box":"a","what":"NEEDS THE OWNER'S YES: What each kind of question offers, in an administrator's words (rows 152 and 160)"},
-+{"key":"4b224079cf842398","at":"+458,2","box":"a","what":"Administration: heading at one left edge, addresses whole on a phone, coverage page in plain words; for the owner's yes (notes/administration-reads-left.md)"},
+ {"key":"440b723b4c4b62d3","at":"+79,6","box":"d","what":"Secure Test questions stay out of practice and live games: the administrator can take old ones out of the practice bank"},
++{"key":"4b224079cf842398","at":"+480,2","box":"a","what":"Administration: heading at one left edge, addresses break after the @, coverage page in plain words; the owner's yes, T9 (notes/administration-reads-left.md)"},
  {"key":"4d1aafdeddccfd7e","at":"+397","box":"a","what":"NEEDS THE OWNER'S YES: What each kind of question offers, in an administrator's words (rows 152 and 160)"},
  {"key":"5101d54aa0da7903","at":"+113,17","box":"a","what":"NEEDS THE OWNER'S YES: What each kind of question offers, in an administrator's words (rows 152 and 160)"},
  {"key":"603627ed43470186","at":"+392","box":"a","what":"NEEDS THE OWNER'S YES: What each kind of question offers, in an administrator's words (rows 152 and 160)"},
-@@ -14,5 +17,6 @@
- {"key":"cf4a9632d0b83a50","at":"+555,2","box":"a","what":"Path content coverage speaks an administrator’s words (polish walk row 426); waits for the owner's yes; notes/path-coverage-plain-words.md"},
+@@ -22,5 +25,6 @@
  {"key":"e864d2eb1b3b3108","at":"+401","box":"a","what":"NEEDS THE OWNER'S YES: What each kind of question offers, in an administrator's words (rows 152 and 160)"},
+ {"key":"f2b3d50db0fe330d","at":"+16,0","box":"a","what":"Administration is offered on the server's answer at sign-in, not by comparing an address in the browser; the server's own checks are unchanged (tests/platform/administratorFromServer.test.mjs)"},
  {"key":"fc314056e898b9c0","at":"+542,3","box":"a","what":"Path content coverage speaks an administrator’s words (polish walk row 426); waits for the owner's yes; notes/path-coverage-plain-words.md"},
-+{"key":"fdc8d81a5d3107ea","at":"+449,2","box":"a","what":"Administration: heading at one left edge, addresses whole on a phone, coverage page in plain words; for the owner's yes (notes/administration-reads-left.md)"},
++{"key":"fdc8d81a5d3107ea","at":"+471,2","box":"a","what":"Administration: heading at one left edge, addresses break after the @, coverage page in plain words; the owner's yes, T9 (notes/administration-reads-left.md)"},
  {"key":"fe51895252b754e4","at":"+371,2","box":"a","what":"NEEDS THE OWNER'S YES: What each kind of question offers, in an administrator's words (rows 152 and 160)"}
  ]
 diff --git a/src/app/teacher/administrationView.jsx b/src/app/teacher/administrationView.jsx
@@ -96,10 +97,10 @@ index e5f4369de..e5dbe2a47 100644
                    </div>
                    <div style={{ display: 'flex', gap: 7, flexWrap: 'wrap', alignItems: 'center' }}>
 diff --git a/src/components/teacher/PathCoverageAudit.jsx b/src/components/teacher/PathCoverageAudit.jsx
-index c5d5e2991..96f73b3e2 100644
+index 4a2e45c16..11cc8ada3 100644
 --- a/src/components/teacher/PathCoverageAudit.jsx
 +++ b/src/components/teacher/PathCoverageAudit.jsx
-@@ -442,13 +442,12 @@ export default function PathCoverageAudit({ courseIds = PATH_COVERAGE_COURSE_IDS
+@@ -464,13 +464,12 @@ export default function PathCoverageAudit({ courseIds = PATH_COVERAGE_COURSE_IDS
        <section style={{ ...card, background: 'var(--mm-surface-tint)' }}>
          <h3 aria-level={2} style={{ margin: 0 }}>What coverage means now</h3>
          <p style={{ margin: '7px 0 0', color: 'var(--mm-text)', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.6, maxWidth: 820 }}>
@@ -117,7 +118,7 @@ index c5d5e2991..96f73b3e2 100644
          </p>
        </section>
  
-@@ -456,12 +455,12 @@ export default function PathCoverageAudit({ courseIds = PATH_COVERAGE_COURSE_IDS
+@@ -478,12 +477,12 @@ export default function PathCoverageAudit({ courseIds = PATH_COVERAGE_COURSE_IDS
        <section style={{ ...card, background: !assessmentCoverageAudit.known ? 'var(--mm-warning-bg)' : assessmentCoverageAudit.rows.length ? 'var(--mm-warning-subtle)' : assessmentCoverageAudit.gaps?.length ? 'var(--mm-warning-bg)' : 'var(--mm-success-bg)' }}>
          <h3 aria-level={2} style={{ margin: 0 }}>Assessment publication coverage</h3>
          <p style={{ margin: '6px 0 10px', color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.55, maxWidth: 820 }}>
