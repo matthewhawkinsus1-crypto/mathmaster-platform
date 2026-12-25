@@ -15,6 +15,8 @@
 - **What ran:** 718 of 718 unit tests in the 42 files that name the shell, the formats or the two browser checks (after the heading patch); the two repaired unit tests 36 of 38 before the repair and, with the patch's own, 40 of 40 after; the heading test red with each of two changes taken out; ledger 0 on each and on the whole set, ledger test 14 of 14.
 - **Not run yet:** the whole platform and tools suites, the 19 browser jobs that open these tools, first load. They start when the queue that is running now ends.
 
+- **Audit two on `ONE-SUBMIT-AFTER-THE-ELEVEN`, sent 23:16 UTC, in full:** "ONE-SUBMIT-AFTER-THE-ELEVEN f90223a59a04, tree 927d3321fad1: CONFIRMED, TAKE once a browser job has run on that tree." Its six browser jobs are running on that tree now; the owner's answer is still needed.
+
 ### `ONE-SUBMIT-AFTER-THE-ELEVEN`: is Submit off while a question is closed or waiting?
 
 - **Read on tree `927d3321fad1`, a made-up student's Classwork question, Work View open, 1366 by 768:** 11 of 12 as wanted. Closed by the teacher: no Submit on any of the three kinds. Waiting (the work area shut, forced by the script, not by a real second tab): on two kinds Submit is off and Tab passes it.
