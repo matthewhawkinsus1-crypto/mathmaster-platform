@@ -2,6 +2,23 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## 25 December 2026, 20:13 UTC: the keyboard lane's four on the integrator's second set: CONFIRMED
+
+**Covers:** `claude/lane-keyboard-names-new-views`, applied in order on `92c7fee40ce2` (`claude/pr-second-set-25-december`, tree `4332f4695177`). Every tree is the lane's. Ledger 0 for the four in one step; own tests pass, none skipped.
+
+| Patch | sha256 | Tree | What differs from the cut I took |
+|---|---|---|---|
+| 1 | `e1c5cc10da1c` | `eab81abfa81a` | ledger records only |
+| 2 | `b51307dd9a93` | `cd1e036370e4` | ledger records only; still once the owner accepts +18 bytes on teacher Home |
+| 3 | `e2de1f7093a0` | `cbf3b5458a8d` | the same file |
+| 4 | `7f79afa95021` | `6a760ca4498a` | records, and its own browser case; still once the owner says yes; lands with 1 |
+
+- **The mended case, read as new: it is not looser.** It now names the row of tabs it reads, and asks for the same exact titles, 19 of them. **The longer wait hides nothing today:** I timed all 19, and the slowest title came in about a tenth of a second. The ten seconds are only for a busy machine.
+- **Two breaks of mine, both red:** one title for every tab of a place, and no title of its own at all.
+- **All seven of the lane's browser cases pass on this base,** run by me behind the block.
+
+**Not run by me:** first load on this base, and CI's nine jobs.
+
 ## 25 December 2026, 19:50 UTC: one hold of Enter is one press, cut again: TAKE; the accessibility lane's seven on the new base: CONFIRMED
 
 ### `ONE-HOLD-IS-ONE-PRESS-TEACHER`: TAKE
