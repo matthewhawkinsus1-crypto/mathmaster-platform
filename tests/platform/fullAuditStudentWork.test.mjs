@@ -41,10 +41,11 @@ const REPLY = {
 /** The audit with its answer imported; `ask` answers for the server (every test gives one: the real call never runs). */
 const reviewed = async (ask, props = {}) => {
   const asked = [];
-  const view = mount(Audit, {
+  const given = {
     assignmentV5: { sections: [{ questions: [{ questionId: 'q1' }] }] }, assignmentId: 'a1', baseRevision: 7, authorized: true,
     askForWork: (input) => { asked.push(input); return ask(input); }, ...props,
-  });
+  };
+  const view = mount(Audit, given);
   const press = (label) => findElement(view.output, (node) => node.type === 'button' && words(node).startsWith(label)).props.onClick();
   press('Full Assignment Audit');
   // It copies the audit package first.
@@ -54,7 +55,7 @@ const reviewed = async (ask, props = {}) => {
     .props.onChange({ target: { files: [{ text: async () => JSON.stringify(REPLY) }], value: 'x' } });
   await settle();
   assert.match(words(view.output), /1 audited/);
-  return { said: words(view.output), asked };
+  return { said: words(view.output), asked, saidOf: (assignmentId) => { view.update({ ...given, assignmentId }); return words(view.output); } };
 };
 
 test('the server says students have worked: the audit says so', async () => {
@@ -85,4 +86,10 @@ test('a page that already holds the grades is an answer: nothing is asked', asyn
   const { said, asked } = await reviewed(async () => { throw new Error('not needed'); }, { activityStatus: 'present' });
   assert.deepEqual(asked, []);
   assert.match(said, WORKED);
+});
+
+test('the answer is about its own lesson: another lesson in the same place gets the caution', async () => {
+  const { said, saidOf } = await reviewed(async () => ({ everyStudent: true, hasStudentWork: false }));
+  assert.doesNotMatch(said, UNKNOWN);
+  assert.match(saidOf('a2'), UNKNOWN);
 });

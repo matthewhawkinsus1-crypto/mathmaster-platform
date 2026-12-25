@@ -131,6 +131,7 @@ export default function NewViewScreens({ w, part = null, given = null }) {
         <ToReview
           homeProps={w.home}
           onOpenStudentWork={openStudentWork}
+          studentControls={w.teacherClassControls}
           actionItems={w.teacherActionItems}
           actionItemsLoading={w.actionGradeScope.loading === true}
           onOpenAction={w.openActionWorkflow}
