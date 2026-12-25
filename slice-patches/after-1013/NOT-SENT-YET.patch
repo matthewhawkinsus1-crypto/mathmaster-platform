@@ -1,0 +1,740 @@
+From c6942f103ad3d4b679131f29cef7d34ebadbb418 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 18:00:28 +0000
+Subject: [PATCH] A change that waits for the internet says that it is not sent
+ yet
+
+The words are the owner's (Q531). Box a: the merge waits for the owner's yes (docs/plans/switch-ledger/notes/not-sent-yet.md).
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
+---
+ .../plans/switch-ledger/notes/not-sent-yet.md | 15 ++++
+ docs/plans/switch-ledger/src/App.jsx.json     |  3 +
+ .../assignmentLibraryControls.js.json         | 10 +++
+ .../attendanceExtensionControls.js.json       |  9 ++-
+ .../controls/classSettingsControls.js.json    |  6 +-
+ .../teacher/controls/dolClassControls.js.json |  6 ++
+ .../controls/warmupSectionControls.js.json    |  3 +
+ .../src/app/teacher/sayIfNotSent.js.json      |  3 +
+ src/App.jsx                                   |  6 +-
+ .../controls/assignmentLibraryControls.js     | 19 ++---
+ .../controls/attendanceExtensionControls.js   | 15 ++--
+ .../teacher/controls/classSettingsControls.js |  7 +-
+ src/app/teacher/controls/dolClassControls.js  | 11 +--
+ .../teacher/controls/warmupSectionControls.js |  5 +-
+ src/app/teacher/sayIfNotSent.js               | 28 +++++++
+ .../browser/teacherWorkflow/fakeFirestore.js  | 15 +++-
+ .../refusedControlsInWordsJourneys.mjs        | 17 ++++-
+ tests/platform/abDayLateDesignation.test.mjs  |  2 +-
+ tests/platform/districtSettings.test.mjs      |  4 +-
+ tests/platform/feedbackReleaseHold.test.mjs   |  5 +-
+ .../newTeacherViewAttendance.test.mjs         |  2 +-
+ tests/platform/sayIfNotSent.test.mjs          | 75 +++++++++++++++++++
+ 22 files changed, 226 insertions(+), 40 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/not-sent-yet.md
+ create mode 100644 docs/plans/switch-ledger/src/app/teacher/sayIfNotSent.js.json
+ create mode 100644 src/app/teacher/sayIfNotSent.js
+ create mode 100644 tests/platform/sayIfNotSent.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/not-sent-yet.md b/docs/plans/switch-ledger/notes/not-sent-yet.md
+new file mode 100644
+index 000000000..8a69c5641
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/not-sent-yet.md
+@@ -0,0 +1,15 @@
++# A change that waits for the internet says so (lane: polish fixes)
++
++Box **a**, a visible change with no switch. The owner approved the words (Q531). The merge waits for the owner's own yes.
++
++**What was wrong:** with no internet, a change such as new bell times or closing Classwork neither saves nor fails. It waits on the teacher's computer and is sent when the connection returns. The screen said nothing, so the teacher could not tell.
++
++**What changes, for a teacher:** a pop-up says "Not sent yet. It will be sent when the internet is back. Keep this page open." It comes at once when the computer knows it is offline, and after eight seconds when the Wi-Fi is on but nothing gets through. For bell times it can come later than that, because the saved times are read first. It stays ten seconds, like the other notices. Several changes made together get one notice. When the change is sent, the usual "saved" message comes.
++
++**Where:** the Warm-Up, Classwork, Practice and DOL controls, "Release Feedback to Students", bell times, course settings, marking periods, folders, changing several lessons at once, attendance marks and support notes.
++
++**What does not:** what is saved and when, the message when a change is refused, and what a student sees.
++
++**Left as it is:** creating an assignment and editing its questions or dates, the weekly goal and pacing settings, the parent contact log, and Live Class's request to show a student's work. With no internet these still say nothing.
++
++Held by `tests/platform/sayIfNotSent.test.mjs` and `tests/browser/teacherWorkflow/refusedControlsInWordsJourneys.mjs`.
+diff --git a/docs/plans/switch-ledger/src/App.jsx.json b/docs/plans/switch-ledger/src/App.jsx.json
+index cd5e42611..d91c069d2 100644
+--- a/docs/plans/switch-ledger/src/App.jsx.json
++++ b/docs/plans/switch-ledger/src/App.jsx.json
+@@ -1,6 +1,9 @@
+ [
+ {"key":"02068fe1da291af7","at":"+4691","box":"c","what":"the skill \"Practice this skill\" opens is worked out by the result page, from the same assignment, question and section: the same button for the same assignments"},
++{"key":"070db4fba00097c2","at":"+3791","box":"a","what":"A change that waits for the internet says so; words Q531 (notes/not-sent-yet.md)"},
+ {"key":"079aeeb0f4783f6a","at":"+510,6","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
++{"key":"0955b734680359dd","at":"+3389","box":"a","what":"A change that waits for the internet says so; words Q531 (notes/not-sent-yet.md)"},
++{"key":"13d5da5f262bbe58","at":"+3779","box":"a","what":"A change that waits for the internet says so; words Q531 (notes/not-sent-yet.md)"},
+ {"key":"157730773868c83e","at":"+4777","box":"b","what":"one folded prop spread on today's screen: with NEW_STUDENT_VIEW off it folds to `...null` and is dropped"},
+ {"key":"217e9b18a14d6247","at":"+1167","box":"a","what":"Home says a Recovery once (polish walk row 237); waits for the owner's yes; notes/recovery-counted-once.md"},
+ {"key":"244973b6d2af11bf","at":"+373","box":"a","what":"The timed-section pop-ups close on arrival, for the owner's yes (notes/timed-notices-close.md)"},
+diff --git a/docs/plans/switch-ledger/src/app/teacher/controls/assignmentLibraryControls.js.json b/docs/plans/switch-ledger/src/app/teacher/controls/assignmentLibraryControls.js.json
+index 68c7be62c..3127e034f 100644
+--- a/docs/plans/switch-ledger/src/app/teacher/controls/assignmentLibraryControls.js.json
++++ b/docs/plans/switch-ledger/src/app/teacher/controls/assignmentLibraryControls.js.json
+@@ -1,10 +1,20 @@
+ [
++{"key":"00621e9f3c65f09f","at":"+15","box":"a","what":"A change that waits for the internet says so; words Q531 (notes/not-sent-yet.md)"},
++{"key":"05bff133a9e12acb","at":"+270","box":"a","what":"A change that waits for the internet says so; words Q531 (notes/not-sent-yet.md)"},
+ {"key":"0850beec72d927a2","at":"+218","box":"a","what":"A refused setting or mark says so in words (notes/refused-settings-in-words.md)"},
+ {"key":"191ff0c21561ad0e","at":"+16","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
++{"key":"4fd053e41d240cca","at":"+138","box":"a","what":"A change that waits for the internet says so; words Q531 (notes/not-sent-yet.md)"},
+ {"key":"56d20d0804d3793e","at":"+145","box":"a","what":"A refused control says so in words, not the database's, for the owner's yes (notes/refused-controls-in-words.md)"},
++{"key":"5d3c634eae29d6b5","at":"+61","box":"a","what":"A change that waits for the internet says so; words Q531 (notes/not-sent-yet.md)"},
+ {"key":"853d16b856dc507e","at":"+88","box":"a","what":"A refused setting or mark says so in words (notes/refused-settings-in-words.md)"},
++{"key":"8b651b1ea64dc967","at":"+18","box":"a","what":"A change that waits for the internet says so; words Q531 (notes/not-sent-yet.md)"},
++{"key":"a17d1d4f7e2c07a4","at":"+275","box":"a","what":"A change that waits for the internet says so; words Q531 (notes/not-sent-yet.md)"},
++{"key":"c4b95880b6a1cfd2","at":"+209","box":"a","what":"A change that waits for the internet says so; words Q531 (notes/not-sent-yet.md)"},
+ {"key":"c73c7caac06abed4","at":"+14","box":"a","what":"A refused control says so in words, not the database's, for the owner's yes (notes/refused-controls-in-words.md)"},
+ {"key":"c8c772f9d0d39894","at":"+107","box":"a","what":"A refused setting or mark says so in words (notes/refused-settings-in-words.md)"},
++{"key":"d5f696adeda69075","at":"+24","box":"a","what":"A change that waits for the internet says so; words Q531 (notes/not-sent-yet.md)"},
++{"key":"ddbcbef9143b5623","at":"+213","box":"a","what":"A change that waits for the internet says so; words Q531 (notes/not-sent-yet.md)"},
+ {"key":"e05f5a0979d12647","at":"+173","box":"a","what":"A refused setting or mark says so in words (notes/refused-settings-in-words.md)"},
++{"key":"e450513ed8a71d2f","at":"+41","box":"a","what":"A change that waits for the internet says so; words Q531 (notes/not-sent-yet.md)"},
+ {"key":"f2a500ef9fd0e20e","at":"+286","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/app/teacher/controls/attendanceExtensionControls.js.json b/docs/plans/switch-ledger/src/app/teacher/controls/attendanceExtensionControls.js.json
+index 3f8cc2290..06ed4ed9b 100644
+--- a/docs/plans/switch-ledger/src/app/teacher/controls/attendanceExtensionControls.js.json
++++ b/docs/plans/switch-ledger/src/app/teacher/controls/attendanceExtensionControls.js.json
+@@ -1,7 +1,14 @@
+ [
++{"key":"0240c0aabcdf2d36","at":"+136","box":"a","what":"A change that waits for the internet says so; words Q531 (notes/not-sent-yet.md)"},
++{"key":"0240c0aabcdf2d36#2","at":"+170","box":"a","what":"A change that waits for the internet says so; words Q531 (notes/not-sent-yet.md)"},
++{"key":"0240c0aabcdf2d36#3","at":"+210","box":"a","what":"A change that waits for the internet says so; words Q531 (notes/not-sent-yet.md)"},
++{"key":"14bf4f21397364a3","at":"+124","box":"a","what":"A change that waits for the internet says so; words Q531 (notes/not-sent-yet.md)"},
++{"key":"14bf4f21397364a3#2","at":"+158","box":"a","what":"A change that waits for the internet says so; words Q531 (notes/not-sent-yet.md)"},
+ {"key":"2f66bcf1dc345b53","at":"+60","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
++{"key":"312ffe2adf1c6ea1","at":"+20","box":"a","what":"A change that waits for the internet says so; words Q531 (notes/not-sent-yet.md)"},
++{"key":"7382cfa2b0c74604","at":"+206","box":"a","what":"A change that waits for the internet says so; words Q531 (notes/not-sent-yet.md)"},
+ {"key":"ae8c20fc4aace819","at":"+139","box":"a","what":"A refused setting or mark says so in words (notes/refused-settings-in-words.md)"},
+-{"key":"b68fcf95c95d6025","at":"+16","box":"a","what":"A refused setting or mark says so in words (notes/refused-settings-in-words.md)"},
++{"key":"b74e1ebf36eaef25","at":"+17","box":"a","what":"A change that waits for the internet says so; words Q531 (notes/not-sent-yet.md)"},
+ {"key":"cade702b2fd7d156","at":"+272","box":"a","what":"A refused setting or mark says so in words (notes/refused-settings-in-words.md)"},
+ {"key":"d40044bb9d15fbe4","at":"+189","box":"a","what":"A refused setting or mark says so in words (notes/refused-settings-in-words.md)"},
+ {"key":"d41efd079cbe8ffe","at":"+18","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."}
+diff --git a/docs/plans/switch-ledger/src/app/teacher/controls/classSettingsControls.js.json b/docs/plans/switch-ledger/src/app/teacher/controls/classSettingsControls.js.json
+index 823275219..b6c4f5403 100644
+--- a/docs/plans/switch-ledger/src/app/teacher/controls/classSettingsControls.js.json
++++ b/docs/plans/switch-ledger/src/app/teacher/controls/classSettingsControls.js.json
+@@ -1,6 +1,8 @@
+ [
+ {"key":"0123f1d957a0567f","at":"+86","box":"a","what":"A refused setting or mark says so in words (notes/refused-settings-in-words.md)"},
+-{"key":"21e751412202cffd","at":"+59,14","box":"a","what":"The bell schedule says when it did not save (notes/bell-schedule-says-not-saved.md)"},
+-{"key":"cebfa09a01d1d87b","at":"+13","box":"a","what":"A refused setting or mark says so in words (notes/refused-settings-in-words.md)"},
++{"key":"0302adfe9c4e5838","at":"+67","box":"a","what":"A change that waits for the internet says so; words Q531 (notes/not-sent-yet.md)"},
++{"key":"3d806f968cbc4b09","at":"+17","box":"a","what":"A change that waits for the internet says so; words Q531 (notes/not-sent-yet.md)"},
++{"key":"7aa61d45d640ba5a","at":"+14","box":"a","what":"A change that waits for the internet says so; words Q531 (notes/not-sent-yet.md)"},
++{"key":"a47eb7c62c025aa9","at":"+87","box":"a","what":"A change that waits for the internet says so; words Q531 (notes/not-sent-yet.md)"},
+ {"key":"e0bb4fcf563e996e","at":"+39","box":"a","what":"A refused setting or mark says so in words (notes/refused-settings-in-words.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/app/teacher/controls/dolClassControls.js.json b/docs/plans/switch-ledger/src/app/teacher/controls/dolClassControls.js.json
+index 04bee08c1..b54ce2f5c 100644
+--- a/docs/plans/switch-ledger/src/app/teacher/controls/dolClassControls.js.json
++++ b/docs/plans/switch-ledger/src/app/teacher/controls/dolClassControls.js.json
+@@ -1,11 +1,17 @@
+ [
++{"key":"04467210ee958456","at":"+56","box":"a","what":"A change that waits for the internet says so; words Q531 (notes/not-sent-yet.md)"},
++{"key":"1cd0701cd226b377","at":"+52","box":"a","what":"A change that waits for the internet says so; words Q531 (notes/not-sent-yet.md)"},
++{"key":"4bf10eae4de7c14e","at":"+380","box":"a","what":"A change that waits for the internet says so; words Q531 (notes/not-sent-yet.md)"},
+ {"key":"4d9f0be23db40f66","at":"+171","box":"a","what":"A refused control says so in words, not the database's, for the owner's yes (notes/refused-controls-in-words.md)"},
++{"key":"5ba36f8105bdcfe0","at":"+169","box":"a","what":"A change that waits for the internet says so; words Q531 (notes/not-sent-yet.md)"},
+ {"key":"61024bffd66e2fb7","at":"+32","box":"a","what":"The question before Release Feedback names another teacher's class on the lesson by its name, and never shows an id"},
+ {"key":"6dc1243ceb6ce421","at":"+30","box":"a","what":"A refused setting or mark says so in words (notes/refused-settings-in-words.md)"},
+ {"key":"792e0d6c5659d365","at":"+208","box":"a","what":"A refused control says so in words, not the database's, for the owner's yes (notes/refused-controls-in-words.md)"},
+ {"key":"792e0d6c5659d365#2","at":"+260","box":"a","what":"A refused control says so in words, not the database's, for the owner's yes (notes/refused-controls-in-words.md)"},
+ {"key":"80215995e0ae3cf0","at":"+17","box":"a","what":"The question before Release Feedback names another teacher's class on the lesson by its name, and never shows an id"},
+ {"key":"9c1a422cedaf4300","at":"+24,9","box":"a","what":"No change when it works: what Release Feedback asks first loads on the press instead of with every teacher's Home. If it cannot load, nothing is released and the teacher is told"},
++{"key":"d436ec5455156189","at":"+212","box":"a","what":"A change that waits for the internet says so; words Q531 (notes/not-sent-yet.md)"},
+ {"key":"db507a5cc80b4b06","at":"+376","box":"a","what":"A refused control says so in words, not the database's, for the owner's yes (notes/refused-controls-in-words.md)"},
++{"key":"ea816b9c6427bcf1","at":"+14","box":"a","what":"A change that waits for the internet says so; words Q531 (notes/not-sent-yet.md)"},
+ {"key":"fc17f9cf64253afc","at":"+13","box":"a","what":"A refused control says so in words, not the database's, for the owner's yes (notes/refused-controls-in-words.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/app/teacher/controls/warmupSectionControls.js.json b/docs/plans/switch-ledger/src/app/teacher/controls/warmupSectionControls.js.json
+index 3853b92e2..f4efeefc6 100644
+--- a/docs/plans/switch-ledger/src/app/teacher/controls/warmupSectionControls.js.json
++++ b/docs/plans/switch-ledger/src/app/teacher/controls/warmupSectionControls.js.json
+@@ -1,5 +1,8 @@
+ [
+ {"key":"081421d151e037d4","at":"+153","box":"a","what":"A refused control says so in words, not the database's, for the owner's yes (notes/refused-controls-in-words.md)"},
++{"key":"2e6cacf6d56b5a72","at":"+14","box":"a","what":"A change that waits for the internet says so; words Q531 (notes/not-sent-yet.md)"},
++{"key":"489e256b880e6761","at":"+137","box":"a","what":"A change that waits for the internet says so; words Q531 (notes/not-sent-yet.md)"},
+ {"key":"8f4e30d07d645efa","at":"+214","box":"a","what":"A refused control says so in words, not the database's, for the owner's yes (notes/refused-controls-in-words.md)"},
++{"key":"a2ac4d77770f1186","at":"+211","box":"a","what":"A change that waits for the internet says so; words Q531 (notes/not-sent-yet.md)"},
+ {"key":"ac3f0ff7bd27a206","at":"+13","box":"a","what":"A refused control says so in words, not the database's, for the owner's yes (notes/refused-controls-in-words.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/app/teacher/sayIfNotSent.js.json b/docs/plans/switch-ledger/src/app/teacher/sayIfNotSent.js.json
+new file mode 100644
+index 000000000..24e7a576b
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/app/teacher/sayIfNotSent.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"de2e2a81f09a6817","at":"+1,28 (added)","box":"a","what":"A change that waits for the internet says so; words Q531 (notes/not-sent-yet.md)"}
++]
+diff --git a/src/App.jsx b/src/App.jsx
+index 629882f51..f1ebc8845 100644
+--- a/src/App.jsx
++++ b/src/App.jsx
+@@ -3389,7 +3389,7 @@ function App() {
+   const [attendanceReviewBusyKey, setAttendanceReviewBusyKey] = useState(null);
+ 
+   const [handleKeepAttendanceExtension, handleApplyShorterAttendanceExtension, handleRecordStudentSupportEvent] = teacherKit ? teacherKit.createAttendanceExtensionControls(
+-    toastError, toastSuccess, user, allClasses, assignments, requireTeacherKit, classSchedule,
++    toastError, toastInfo, toastSuccess, user, allClasses, assignments, requireTeacherKit, classSchedule,
+     teacherStudentIdentityIndex, setAttendanceReviewBusyKey,
+   ) : NO_TEACHER_CONTROLS;
+ 
+@@ -3779,7 +3779,7 @@ function App() {
+     handleGoToClassFromHome, handleChangeClassPeriod, handleSupportProfileSaved, handleSaveClassSchedule,
+     handleUpdateCourseProfile, handleSaveCourseProfiles,
+   ] = teacherKit ? teacherKit.createClassSettingsControls(
+-    toastError, toastSuccess, setTeacherTab, classesRef, setActiveClass, setHomeNavigationPeriod, setAllStudents,
++    toastError, toastInfo, toastSuccess, setTeacherTab, classesRef, setActiveClass, setHomeNavigationPeriod, setAllStudents,
+     setTeacherRosterSummaries, classSchedule, setClassSchedule, courseProfiles, setCourseProfiles,
+     setCourseProfilesSaving, fetchTeacherRosterSummaries,
+   ) : NO_TEACHER_CONTROLS;
+@@ -3791,7 +3791,7 @@ function App() {
+     handleCreateGradingPeriod, handleSetCurrentGradingPeriod, handleSetGradingPeriodArchived,
+     handleMoveSelectedAssignmentsToGradingPeriod, handleLinkWarmupChallenge, beginEditAssignmentDates,
+   ] = teacherKit ? teacherKit.createAssignmentLibraryControls(
+-    confirmAction, toastError, toastSuccess, allClasses, assignments, setEditingAssignmentId, setEditingAssignmentDates,
++    confirmAction, toastError, toastInfo, toastSuccess, allClasses, assignments, setEditingAssignmentId, setEditingAssignmentDates,
+     assignmentFolderPaths, setAssignmentFolderPaths, gradingPeriodSettings, setGradingPeriodSettings,
+     setGradingPeriodBusy, selectedAssignmentIds, setSelectedAssignmentIds, setBulkBusy, fetchAssignments,
+   ) : NO_TEACHER_CONTROLS;
+diff --git a/src/app/teacher/controls/assignmentLibraryControls.js b/src/app/teacher/controls/assignmentLibraryControls.js
+index 3b28ab04f..5ec631f52 100644
+--- a/src/app/teacher/controls/assignmentLibraryControls.js
++++ b/src/app/teacher/controls/assignmentLibraryControls.js
+@@ -12,15 +12,16 @@ import { GRADING_PERIOD_SETTINGS_DOC, gradingPeriodAssignmentPatch, normalizeGra
+ import { defaultAssignmentDateInputs } from '../../../platform/assignments/assignmentDateDefaults.js';
+ import { writeSharedSetting } from '../../../platform/district/districtSettings.js';
+ import { refusedInWords } from '../refusedInWords.js';
++import { sayIfNotSent } from '../sayIfNotSent.js';
+ 
+ export function createAssignmentLibraryControls(
+-  confirmAction, toastError, toastSuccess, allClasses, assignments, setEditingAssignmentId, setEditingAssignmentDates,
++  confirmAction, toastError, toastInfo, toastSuccess, allClasses, assignments, setEditingAssignmentId, setEditingAssignmentDates,
+   assignmentFolderPaths, setAssignmentFolderPaths, gradingPeriodSettings, setGradingPeriodSettings,
+   setGradingPeriodBusy, selectedAssignmentIds, setSelectedAssignmentIds, setBulkBusy, fetchAssignments,
+ ) {
+   const saveAssignmentFolderPaths = async (paths) => {
+     const normalized = normalizeFolderPaths(paths);
+-    await writeSharedSetting(db, 'assignmentFolders', { paths: normalized });
++    await sayIfNotSent(toastInfo, writeSharedSetting(db, 'assignmentFolders', { paths: normalized }));
+     setAssignmentFolderPaths(normalized);
+     return normalized;
+   };
+@@ -37,7 +38,7 @@ export function createAssignmentLibraryControls(
+       affected.slice(startIndex, startIndex + chunkSize).forEach((assignment) => {
+         batch.update(doc(db, 'assignments', assignment.id), { folder: updateAssignmentFolder(assignment) });
+       });
+-      await batch.commit();
++      await sayIfNotSent(toastInfo, batch.commit());
+     }
+     await fetchAssignments();
+   };
+@@ -57,7 +58,7 @@ export function createAssignmentLibraryControls(
+   };
+ 
+   const handleMoveAssignmentToFolder = async (assignmentId, folderPath) => {
+-    await updateDoc(doc(db, 'assignments', assignmentId), { folder: folderPath ? normalizeFolderPath(folderPath) : null });
++    await sayIfNotSent(toastInfo, updateDoc(doc(db, 'assignments', assignmentId), { folder: folderPath ? normalizeFolderPath(folderPath) : null }));
+     await fetchAssignments();
+   };
+ 
+@@ -134,7 +135,7 @@ export function createAssignmentLibraryControls(
+         ids.slice(start, start + 400).forEach((assignmentId) => {
+           batch.update(doc(db, 'assignments', assignmentId), patch);
+         });
+-        await batch.commit();
++        await sayIfNotSent(toastInfo, batch.commit());
+       }
+       await fetchAssignments();
+       clearAssignmentSelection();
+@@ -205,11 +206,11 @@ export function createAssignmentLibraryControls(
+     const normalized = normalizeGradingPeriodSettings(next);
+     setGradingPeriodBusy(true);
+     try {
+-      await writeSharedSetting(db, GRADING_PERIOD_SETTINGS_DOC, {
++      await sayIfNotSent(toastInfo, writeSharedSetting(db, GRADING_PERIOD_SETTINGS_DOC, {
+         periods: normalized.periods,
+         currentPeriodId: normalized.currentPeriodId,
+         updatedAt: new Date().toISOString(),
+-      });
++      }));
+       setGradingPeriodSettings(normalized);
+       if (successMessage) toastSuccess(successMessage);
+       return normalized;
+@@ -266,12 +267,12 @@ export function createAssignmentLibraryControls(
+   // dates, the per-class closures — is untouched.
+   const handleLinkWarmupChallenge = async (assignmentId, options = {}) => {
+     if (!assignmentId) return;
+-    await updateDoc(doc(db, 'assignments', assignmentId), {
++    await sayIfNotSent(toastInfo, updateDoc(doc(db, 'assignments', assignmentId), {
+       'warmup.liveChallenge.enabled': true,
+       'warmup.liveChallenge.roundCount': Math.max(3, Math.min(20, Number(options.roundCount) || 5)),
+       'warmup.liveChallenge.roundSeconds': Math.max(15, Math.min(120, Number(options.roundSeconds) || 30)),
+       'warmup.liveChallenge.standardCode': String(options.standardCode || 'mixed'),
+-    });
++    }));
+   };
+ 
+   const beginEditAssignmentDates = (assignment) => {
+diff --git a/src/app/teacher/controls/attendanceExtensionControls.js b/src/app/teacher/controls/attendanceExtensionControls.js
+index a2499b1e4..192c32012 100644
+--- a/src/app/teacher/controls/attendanceExtensionControls.js
++++ b/src/app/teacher/controls/attendanceExtensionControls.js
+@@ -14,9 +14,10 @@ import { LIVE_ATTENDANCE_EVENT_KIND } from '../../../platform/teacher/liveAttend
+ import { ATTENDANCE_HISTORY_EVENT_KIND } from '../../../../functions/shared/attendanceDay.mjs';
+ import { applyStudentAttendanceExtension } from '../../../platform/attendance/extensionClient.js';
+ import { refusedInWords } from '../refusedInWords.js';
++import { sayIfNotSent } from '../sayIfNotSent.js';
+ 
+ export function createAttendanceExtensionControls(
+-  toastError, toastSuccess, user, allClasses, assignments, requireTeacherKit, classSchedule, teacherStudentIdentityIndex,
++  toastError, toastInfo, toastSuccess, user, allClasses, assignments, requireTeacherKit, classSchedule, teacherStudentIdentityIndex,
+   setAttendanceReviewBusyKey,
+ ) {
+   /*
+@@ -120,7 +121,7 @@ export function createAttendanceExtensionControls(
+     if (user?.role !== 'teacher' || !user.email) return;
+     setAttendanceReviewBusyKey(reviewKey);
+     try {
+-      await requireTeacherKit().recordStudentSupportEvent({
++      await sayIfNotSent(toastInfo, requireTeacherKit().recordStudentSupportEvent({
+         db, teacherEmail: user.email,
+         event: requireTeacherKit().buildAttendanceCorrectionReviewEvent({
+           studentId: student.id || student.studentId,
+@@ -132,7 +133,7 @@ export function createAttendanceExtensionControls(
+           assignmentId: assignment.id, assignmentTitle: assignment.title, classId, classPeriod,
+           existing: resolution.existing, proposed: resolution.proposed, resolution: 'kept', actorEmail: user.email,
+         }),
+-      });
++      }));
+       toastSuccess('Extension kept', 'The existing extension stays in place; the review is resolved.');
+     } catch (error) {
+       console.error(error);
+@@ -154,7 +155,7 @@ export function createAttendanceExtensionControls(
+     const studentId = student.id || student.studentId;
+     setAttendanceReviewBusyKey(reviewKey);
+     try {
+-      await requireTeacherKit().recordStudentSupportEvent({
++      await sayIfNotSent(toastInfo, requireTeacherKit().recordStudentSupportEvent({
+         db, teacherEmail: user.email,
+         event: requireTeacherKit().buildAttendanceCorrectionReviewEvent({
+           studentId,
+@@ -166,7 +167,7 @@ export function createAttendanceExtensionControls(
+           assignmentId: assignment.id, assignmentTitle: assignment.title, classId, classPeriod,
+           existing: resolution.existing, proposed: resolution.proposed, resolution: 'shortened', actorEmail: user.email,
+         }),
+-      });
++      }));
+       await applyStudentAttendanceExtension({
+         classId, studentId, assignmentId: assignment.id,
+         proposedLateDueAtMs: resolution.proposed.dueAt instanceof Date
+@@ -202,11 +203,11 @@ export function createAttendanceExtensionControls(
+     if (user?.role !== 'teacher' || !user.email) return null;
+     const isAttendanceEvent = ATTENDANCE_EVENT_KINDS.includes(event?.kind);
+     try {
+-      const record = await requireTeacherKit().recordStudentSupportEvent({
++      const record = await sayIfNotSent(toastInfo, requireTeacherKit().recordStudentSupportEvent({
+         db,
+         teacherEmail: user.email,
+         event,
+-      });
++      }));
+ 
+       if (isAttendanceEvent && !reconcile) return record;
+       if (isAttendanceEvent) {
+diff --git a/src/app/teacher/controls/classSettingsControls.js b/src/app/teacher/controls/classSettingsControls.js
+index d0336b830..444c64f8b 100644
+--- a/src/app/teacher/controls/classSettingsControls.js
++++ b/src/app/teacher/controls/classSettingsControls.js
+@@ -11,9 +11,10 @@ import { normalizeStudentProfile } from '../../../studentSupport';
+ import { normalizeCourseProfiles } from '../../../platform/rigor/courseProfiles.js';
+ import { sharedSettingRef, writeSharedSetting } from '../../../platform/district/districtSettings.js';
+ import { refusedInWords } from '../refusedInWords.js';
++import { sayIfNotSent } from '../sayIfNotSent.js';
+ 
+ export function createClassSettingsControls(
+-  toastError, toastSuccess, setTeacherTab, classesRef, setActiveClass, setHomeNavigationPeriod, setAllStudents,
++  toastError, toastInfo, toastSuccess, setTeacherTab, classesRef, setActiveClass, setHomeNavigationPeriod, setAllStudents,
+   setTeacherRosterSummaries, classSchedule, setClassSchedule, courseProfiles, setCourseProfiles,
+   setCourseProfilesSaving, fetchTeacherRosterSummaries,
+ ) {
+@@ -63,7 +64,7 @@ export function createClassSettingsControls(
+       // only after its class met is never read as missed.
+       const saved = await getDoc(scheduleRef);
+       const normalized = withDayTypeSetAt(saved.exists() ? saved.data() : null, normalizeSchedule(classSchedule), serverTimestamp());
+-      await setDoc(scheduleRef, normalized);
++      await sayIfNotSent(toastInfo, setDoc(scheduleRef, normalized));
+       setClassSchedule(normalized);
+       toastSuccess('A/B schedule saved', 'DOL windows now use the selected A/B day and any date-specific bell schedule.');
+     } catch (error) {
+@@ -83,7 +84,7 @@ export function createClassSettingsControls(
+     setCourseProfilesSaving(true);
+     try {
+       const normalized = normalizeCourseProfiles(courseProfiles, CLASS_PERIODS);
+-      await writeSharedSetting(db, 'courseProfiles', { profiles: normalized, updatedAt: new Date().toISOString() });
++      await sayIfNotSent(toastInfo, writeSharedSetting(db, 'courseProfiles', { profiles: normalized, updatedAt: new Date().toISOString() }));
+       setCourseProfiles(normalized);
+       toastSuccess('Course settings saved', 'Honors preflight now follows these class designations.');
+     } catch (error) {
+diff --git a/src/app/teacher/controls/dolClassControls.js b/src/app/teacher/controls/dolClassControls.js
+index cc9255ebe..350160de4 100644
+--- a/src/app/teacher/controls/dolClassControls.js
++++ b/src/app/teacher/controls/dolClassControls.js
+@@ -11,6 +11,7 @@ import { getDOLState, localDateKey } from '../../../assignmentLifecycle';
+ import { assignmentFeedbackWasReleased, assignmentUsesTeacherReleasePolicy } from '../../student/assignmentRuntimeHelpers.js';
+ import { formatStudentName } from '../../../platform/studentName';
+ import { refusedInWords } from '../refusedInWords.js';
++import { sayIfNotSent } from '../sayIfNotSent.js';
+ 
+ export function createDolClassControls(
+   confirmAction, toastError, toastInfo, toastSuccess, toastWarning, user, classes, activeClass, allStudents,
+@@ -48,11 +49,11 @@ export function createDolClassControls(
+     setFeedbackReleaseBusyId(assignment.id);
+     try {
+       const releasedAt = new Date().toISOString();
+-      await updateDoc(doc(db, 'assignments', assignment.id), {
++      await sayIfNotSent(toastInfo, updateDoc(doc(db, 'assignments', assignment.id), {
+         feedbackReleased: true,
+         feedbackReleasedAt: releasedAt,
+         updatedAt: releasedAt,
+-      });
++      }));
+       toastSuccess('Feedback released', `Students in ${assignment.title} can now see their results.`);
+     } catch (error) {
+       console.error(error);
+@@ -165,7 +166,7 @@ export function createDolClassControls(
+       });
+ 
+       // Only the class's DOL fields this opening changed; never a student's grant.
+-      await updateDoc(doc(db, 'assignments', assignment.id), { ...requireTeacherKit().classDolFieldPatch(assignment.dol, opening.dol, { deleteValue: deleteField() }), updatedAt: openedAt });
++      await sayIfNotSent(toastInfo, updateDoc(doc(db, 'assignments', assignment.id), { ...requireTeacherKit().classDolFieldPatch(assignment.dol, opening.dol, { deleteValue: deleteField() }), updatedAt: openedAt }));
+       if (recoveryNow) {
+         toastSuccess('DOL reopened', `${assignment.title} has a fresh ${durationMinutes}-minute recovery window for ${classLabel}. Existing work and attempt history were preserved.`);
+       } else if (canRestart) {
+@@ -208,7 +209,7 @@ export function createDolClassControls(
+         now: nowMs,
+       });
+       // The class grant only (`dol.attemptGrantsByClassId`, its audit entry).
+-      await updateDoc(doc(db, 'assignments', assignment.id), { ...requireTeacherKit().classDolFieldPatch(assignment.dol, dol, { deleteValue: deleteField() }), updatedAt: changedAt });
++      await sayIfNotSent(toastInfo, updateDoc(doc(db, 'assignments', assignment.id), { ...requireTeacherKit().classDolFieldPatch(assignment.dol, dol, { deleteValue: deleteField() }), updatedAt: changedAt }));
+       toastSuccess('Extra DOL attempt granted', `${classLabel} now has ${Math.min(20, currentBonus + 1)} teacher-granted extra DOL attempt${Math.min(20, currentBonus + 1) === 1 ? '' : 's'}.`);
+     } catch (error) {
+       console.error(error);
+@@ -376,7 +377,7 @@ export function createDolClassControls(
+     setDolControlBusyKey(busyKey);
+     try {
+       const { dol } = build();
+-      await updateDoc(doc(db, 'assignments', assignment.id), { ...requireTeacherKit().classDolFieldPatch(assignment.dol, dol, { deleteValue: deleteField() }), updatedAt: new Date().toISOString() });
++      await sayIfNotSent(toastInfo, updateDoc(doc(db, 'assignments', assignment.id), { ...requireTeacherKit().classDolFieldPatch(assignment.dol, dol, { deleteValue: deleteField() }), updatedAt: new Date().toISOString() }));
+       toastSuccess(success[0], success[1]);
+     } catch (error) {
+       console.error(error);
+diff --git a/src/app/teacher/controls/warmupSectionControls.js b/src/app/teacher/controls/warmupSectionControls.js
+index ce3762852..3abd301e4 100644
+--- a/src/app/teacher/controls/warmupSectionControls.js
++++ b/src/app/teacher/controls/warmupSectionControls.js
+@@ -11,6 +11,7 @@ import {
+   opensEarlyByPrerequisite,
+ } from '../../../assignmentLifecycle';
+ import { refusedInWords } from '../refusedInWords.js';
++import { sayIfNotSent } from '../sayIfNotSent.js';
+ 
+ export function createWarmupSectionControls(
+   confirmAction, toastError, toastInfo, toastSuccess, toastWarning, user, classSchedule, setWarmupControlBusyKey,
+@@ -133,7 +134,7 @@ export function createWarmupSectionControls(
+           },
+         };
+       }
+-      await updateDoc(doc(db, 'assignments', assignment.id), { warmup, updatedAt: changedAt });
++      await sayIfNotSent(toastInfo, updateDoc(doc(db, 'assignments', assignment.id), { warmup, updatedAt: changedAt }));
+ 
+       if (action === 'timer') {
+         toastSuccess(
+@@ -207,7 +208,7 @@ export function createWarmupSectionControls(
+       const entry = { state: nextState, changedAt, changedBy: user?.email || user?.id || 'teacher' };
+       config.overridesByClassId = { ...(config.overridesByClassId || {}), [classId]: entry };
+       sectionAccess[activityRole] = { ...config, defaultState: config.defaultState === 'closed' ? 'closed' : 'open' };
+-      await updateDoc(doc(db, 'assignments', assignment.id), { sectionAccess, updatedAt: changedAt });
++      await sayIfNotSent(toastInfo, updateDoc(doc(db, 'assignments', assignment.id), { sectionAccess, updatedAt: changedAt }));
+       toastSuccess(`${label} ${nextState}`, `${assignment.title} · ${classLabel}`);
+     } catch (error) {
+       console.error(error);
+diff --git a/src/app/teacher/sayIfNotSent.js b/src/app/teacher/sayIfNotSent.js
+new file mode 100644
+index 000000000..62fc82ea8
+--- /dev/null
++++ b/src/app/teacher/sayIfNotSent.js
+@@ -0,0 +1,28 @@
++/*
++ * With no internet a change written straight to the database neither saves nor
++ * fails: it waits on the device and is sent when the connection returns
++ * (src/firebase.js keeps a copy there). Until then the screen said nothing.
++ *
++ * Said at once when the browser knows it is offline; after a wait when it does
++ * not, as on a school's Wi-Fi that is up with nothing behind it. Said once for
++ * changes made together: a whole class's attendance is one notice.
++ */
++const WAIT_MS = 8000;
++const TOGETHER_MS = 10000;
++let saidAt = -Infinity;
++
++/** The write itself, unchanged: what it answers, and what it throws. */
++export const sayIfNotSent = async (toastInfo, write) => {
++  const say = () => {
++    if (Date.now() - saidAt < TOGETHER_MS) return;
++    saidAt = Date.now();
++    toastInfo('Not sent yet.', 'It will be sent when the internet is back. Keep this page open.');
++  };
++  const offline = typeof navigator !== 'undefined' && navigator.onLine === false;
++  const timer = setTimeout(say, offline ? 0 : WAIT_MS);
++  try {
++    return await write;
++  } finally {
++    clearTimeout(timer);
++  }
++};
+diff --git a/tests/browser/teacherWorkflow/fakeFirestore.js b/tests/browser/teacherWorkflow/fakeFirestore.js
+index cd3192760..61753fbf2 100644
+--- a/tests/browser/teacherWorkflow/fakeFirestore.js
++++ b/tests/browser/teacherWorkflow/fakeFirestore.js
+@@ -604,6 +604,15 @@ const updatePayload = (args) => (args[0] instanceof FieldPath || typeof args[0]
+   ]))
+   : args[0] || {});
+ 
++// harnessStore.holdWrites(true): with no internet a write neither lands nor fails; it waits, and is sent when the
++// connection returns, holdWrites(false).
++let sendHeld = null;
++let held = null;
++const holdWrites = (on) => {
++  if (on) { held = held || new Promise((resolve) => { sendHeld = resolve; }); return; }
++  held = null;
++  sendHeld?.();
++};
+ // harnessStore.refuseNextWrite('settings/'): the next setDoc or addDoc there is refused, as the rules refuse one.
+ let refuseWrite = '';
+ const refusedWrite = (path) => {
+@@ -612,16 +621,18 @@ const refusedWrite = (path) => {
+   throw Object.assign(new Error('Missing or insufficient permissions.'), { name: 'FirebaseError', code: 'permission-denied' });
+ };
+ export const setDoc = async (ref, data, options) => {
++  await held;
+   refusedWrite(ref.path);
+   recordClientWrite('set', ref.path, data); writeSet(ref, data, options); notify();
+ };
+ // harnessStore.refuseNextUpdate: the next updateDoc is refused, as the rules refuse one.
+ let refuseUpdate = false;
+ export const updateDoc = async (ref, ...args) => {
++  await held;
+   if (refuseUpdate) { refuseUpdate = false; throw Object.assign(new Error('Missing or insufficient permissions.'), { name: 'FirebaseError', code: 'permission-denied' }); }
+   recordClientWrite('update', ref.path, updatePayload(args)); writeUpdate(ref, args); notify();
+ };
+-export const addDoc = async (collectionRef, data) => { const ref = doc(collectionRef); refusedWrite(ref.path); recordClientWrite('add', ref.path, data); writeSet(ref, data); notify(); return ref; };
++export const addDoc = async (collectionRef, data) => { await held; const ref = doc(collectionRef); refusedWrite(ref.path); recordClientWrite('add', ref.path, data); writeSet(ref, data); notify(); return ref; };
+ export const deleteDoc = async (ref) => { recordClientWrite('delete', ref.path); remove(ref.path); notify(); };
+ 
+ // harnessStore.failNextBatchCommit: the next batch commit is rejected, as
+@@ -634,6 +645,7 @@ export const writeBatch = () => {
+     update: (ref, ...args) => { ops.push(() => { recordClientWrite('update', ref.path, updatePayload(args)); writeUpdate(ref, args); }); },
+     delete: (ref) => { ops.push(() => { recordClientWrite('delete', ref.path); remove(ref.path); }); },
+     commit: async () => {
++      await held;
+       if (failingBatchCommits.length) throw failingBatchCommits.shift();
+       ops.forEach((op) => op());
+       notify();
+@@ -699,6 +711,7 @@ export const harnessStore = {
+   },
+   resetStats: () => { Object.values(stats).forEach((map) => map.clear()); clientWrites.length = 0; },
+   refuseNextUpdate: () => { refuseUpdate = true; },
++  holdWrites,
+   refuseNextWrite: (path) => { refuseWrite = path; },
+   failNextBatchCommit: (message = 'The harness rejected this batch.', code = 'unavailable') => {
+     failingBatchCommits.push(Object.assign(new Error(message), { name: 'FirebaseError', code }));
+diff --git a/tests/browser/teacherWorkflow/refusedControlsInWordsJourneys.mjs b/tests/browser/teacherWorkflow/refusedControlsInWordsJourneys.mjs
+index 9d7805abf..a70ce767d 100644
+--- a/tests/browser/teacherWorkflow/refusedControlsInWordsJourneys.mjs
++++ b/tests/browser/teacherWorkflow/refusedControlsInWordsJourneys.mjs
+@@ -11,7 +11,8 @@
+ // "Missing or insufficient permissions." Here each control on Home, the
+ // feedback release in Grades, a bulk move in Assignments, the course settings and
+ // an attendance mark are each refused once:
+-// the pop-up has the app's own sentence. Then the control works.
++// the pop-up has the app's own sentence. Then the control works. With no
++// internet a change waits, and the page says that it is not sent yet.
+ //
+ // Exit code 1 on any finding.
+ import { mkdirSync } from 'node:fs';
+@@ -102,6 +103,20 @@ for (const [label, width, height] of [['laptop', 1366, 768], ['phone', 390, 844]
+     await page.locator('.mm-toast', { hasText: 'A/B schedule saved' }).waitFor({ timeout: 15000 }).catch(() => {});
+     check(await page.locator('.mm-toast', { hasText: 'A/B schedule saved' }).count() === 1, `${label}: the next try saves the bell schedule`);
+     await clear();
++    // With no internet the change is neither saved nor refused: it waits, and the page says so until it is sent.
++    const NOT_SENT = 'It will be sent when the internet is back. Keep this page open.';
++    const offline = async (on) => { await context.setOffline(on); await page.evaluate((value) => window.__mmHarnessStore.holdWrites(value), on); };
++    await offline(true);
++    await saveDays.click();
++    const waiting = page.locator('.mm-toast', { hasText: 'Not sent yet.' });
++    await waiting.waitFor({ timeout: 15000 }).catch(() => {});
++    check((await waiting.allInnerTexts()).join().includes(NOT_SENT), `${label}: with no internet the bell schedule says it is not sent yet`);
++    check(await page.locator('.mm-toast', { hasText: 'A/B schedule saved' }).count() === 0, `${label}: and does not say it is saved`);
++    if (SHOTS) { await page.waitForTimeout(600); await page.screenshot({ path: path.join(SHOTS, 'not-sent.png') }); }
++    await offline(false);
++    await page.locator('.mm-toast', { hasText: 'A/B schedule saved' }).waitFor({ timeout: 15000 }).catch(() => {});
++    check(await page.locator('.mm-toast', { hasText: 'A/B schedule saved' }).count() === 1, `${label}: when the internet is back it is saved, and says so`);
++    await clear();
+     await go(/Attendance History/);
+     const late = page.locator('main').getByRole('button', { name: 'Late', exact: true }).first();
+     await refuseWrite('');
+diff --git a/tests/platform/abDayLateDesignation.test.mjs b/tests/platform/abDayLateDesignation.test.mjs
+index 620f8f3d5..c612c698c 100644
+--- a/tests/platform/abDayLateDesignation.test.mjs
++++ b/tests/platform/abDayLateDesignation.test.mjs
+@@ -154,7 +154,7 @@ test('the save stamps changed dates with the server\'s clock, the picker shows t
+   const save = region(classSettings, 'const handleSaveClassSchedule = async () => {', '\n  };', 'the bell schedule save');
+   assert.match(save, /const saved = await getDoc\(scheduleRef\);/);
+   assert.match(save, /const normalized = withDayTypeSetAt\(saved\.exists\(\) \? saved\.data\(\) : null, normalizeSchedule\(classSchedule\), serverTimestamp\(\)\);/);
+-  assert.match(save, /await setDoc\(scheduleRef, normalized\);/);
++  assert.match(save, /await sayIfNotSent\(toastInfo, setDoc\(scheduleRef, normalized\)\);/);
+   assert.match(classSettings, /import \{[^}]*\bwithDayTypeSetAt\b[^}]*\} from '\.\.\/\.\.\/\.\.\/assignmentLifecycle';/);
+ 
+   const settings = executableSource(read('src/components/teacher/ClassScheduleSettings.jsx'));
+diff --git a/tests/platform/districtSettings.test.mjs b/tests/platform/districtSettings.test.mjs
+index 78ce88ff4..1888fb88a 100644
+--- a/tests/platform/districtSettings.test.mjs
++++ b/tests/platform/districtSettings.test.mjs
+@@ -189,8 +189,8 @@ test('it imports only Firestore\'s document helpers and the import-free path map
+ test('every browser file that reached a shared settings document reaches the same one through the accessor', () => {
+   const expected = {
+     'src/App.jsx': [/readSharedSetting\(db, 'classSchedule'\)/, /watchSharedSetting\(\s*db,\s*'classSchedule',/, /readSharedSetting\(db, 'courseProfiles'\)/, /readSharedSetting\(db, GRADING_PERIOD_SETTINGS_DOC\)/, /readSharedSetting\(db, 'assignmentFolders'\)/],
+-    'src/app/teacher/controls/classSettingsControls.js': [/const scheduleRef = sharedSettingRef\(db, 'classSchedule'\);[\s\S]*?await getDoc\(scheduleRef\);[\s\S]*?await setDoc\(scheduleRef, normalized\);/, /await writeSharedSetting\(db, 'courseProfiles', \{ profiles: normalized, updatedAt: new Date\(\)\.toISOString\(\) \}\);/],
+-    'src/app/teacher/controls/assignmentLibraryControls.js': [/await writeSharedSetting\(db, 'assignmentFolders', \{ paths: normalized \}\);/, /await writeSharedSetting\(db, GRADING_PERIOD_SETTINGS_DOC, \{/],
++    'src/app/teacher/controls/classSettingsControls.js': [/const scheduleRef = sharedSettingRef\(db, 'classSchedule'\);[\s\S]*?await getDoc\(scheduleRef\);[\s\S]*?await sayIfNotSent\(toastInfo, setDoc\(scheduleRef, normalized\)\);/, /await sayIfNotSent\(toastInfo, writeSharedSetting\(db, 'courseProfiles', \{ profiles: normalized, updatedAt: new Date\(\)\.toISOString\(\) \}\)\);/],
++    'src/app/teacher/controls/assignmentLibraryControls.js': [/await sayIfNotSent\(toastInfo, writeSharedSetting\(db, 'assignmentFolders', \{ paths: normalized \}\)\);/, /await sayIfNotSent\(toastInfo, writeSharedSetting\(db, GRADING_PERIOD_SETTINGS_DOC, \{/],
+     'src/components/teacher/next/PointsAndPasses.jsx': [/await readSharedSetting\(db, GRADING_PERIOD_SETTINGS_DOC\)/],
+     'src/platform/grades/responseDetailStore.js': [/splitSwitchOn\(\(await readSharedSetting\(db, 'serverGrading'\)\)\.data\(\)\)/],
+     'src/platform/path/pathStore.js': [/readSharedSetting\(db, PACING_DOC\)/, /writeSharedSetting\(db, PACING_DOC, \{/, /readSharedSetting\(db, WEEKLY_GOAL_DOC\)/, /writeSharedSetting\(db, WEEKLY_GOAL_DOC, \{/, /readSharedSetting\(db, OVERRIDES_DOC\)/, /writeSharedSetting\(db, OVERRIDES_DOC, \{/],
+diff --git a/tests/platform/feedbackReleaseHold.test.mjs b/tests/platform/feedbackReleaseHold.test.mjs
+index 4eebc0550..e835cbca6 100644
+--- a/tests/platform/feedbackReleaseHold.test.mjs
++++ b/tests/platform/feedbackReleaseHold.test.mjs
+@@ -8,6 +8,7 @@ import test from 'node:test';
+ import assert from 'node:assert/strict';
+ import { readFileSync } from 'node:fs';
+ import { refusedInWords } from '../../src/app/teacher/refusedInWords.js';
++import { sayIfNotSent } from '../../src/app/teacher/sayIfNotSent.js';
+ import { register } from 'node:module';
+ import {
+   describeFeedbackRelease,
+@@ -184,8 +185,8 @@ test('App asks before releasing, with the still-working list, from what the teac
+     const written = [];
+     const asked = [];
+     const told = [];
+-    const build = new Function('assignmentUsesTeacherReleasePolicy', 'assignmentFeedbackWasReleased', 'doc', 'updateDoc', 'db', 'refusedInWords', `${executableSource(dolControls).replace(/^import [^;]*;$/gm, '').replace(/^export /m, '')}\nreturn createDolClassControls;`)(
+-      () => true, () => false, (_db, ...path) => path.join('/'), async (path, patch) => { written.push({ path, patch }); }, {}, refusedInWords,
++    const build = new Function('assignmentUsesTeacherReleasePolicy', 'assignmentFeedbackWasReleased', 'doc', 'updateDoc', 'db', 'refusedInWords', 'sayIfNotSent', `${executableSource(dolControls).replace(/^import [^;]*;$/gm, '').replace(/^export /m, '')}\nreturn createDolClassControls;`)(
++      () => true, () => false, (_db, ...path) => path.join('/'), async (path, patch) => { written.push({ path, patch }); }, {}, refusedInWords, sayIfNotSent,
+     );
+     const given = {
+       confirmAction: async (question) => { asked.push(question); return proceeds; },
+diff --git a/tests/platform/newTeacherViewAttendance.test.mjs b/tests/platform/newTeacherViewAttendance.test.mjs
+index 3a615af69..b938077ff 100644
+--- a/tests/platform/newTeacherViewAttendance.test.mjs
++++ b/tests/platform/newTeacherViewAttendance.test.mjs
+@@ -189,7 +189,7 @@ test('"Shorten it" ends the extension on the day the corrected mark earns: the r
+     studentOverrides: { s1: { lateDueAt: existingCutoff.toISOString(), extension: { dateKey: '2026-12-11', meetingsGranted: 3 } } },
+   };
+   const [keep, shorten] = createAttendanceExtensionControls(
+-    (...words) => said.push(['error', ...words]), (...words) => said.push(['success', ...words]), { role: 'teacher', email: TEACHER }, CLASSES, [assignment],
++    (...words) => said.push(['error', ...words]), (...words) => said.push(['info', ...words]), (...words) => said.push(['success', ...words]), { role: 'teacher', email: TEACHER }, CLASSES, [assignment],
+     () => ({ buildAttendanceCorrectionReviewEvent, recordStudentSupportEvent: async ({ event }) => { order.push('review'); events.push(event); } }),
+     SCHEDULE, null, (key) => busy.push(key),
+   );
+diff --git a/tests/platform/sayIfNotSent.test.mjs b/tests/platform/sayIfNotSent.test.mjs
+new file mode 100644
+index 000000000..e234fc03e
+--- /dev/null
++++ b/tests/platform/sayIfNotSent.test.mjs
+@@ -0,0 +1,75 @@
++// A CHANGE THAT WAITS FOR THE INTERNET SAYS SO, AND ONE THAT IS SENT SAYS NOTHING MORE.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++
++const load = () => import(`../../src/app/teacher/sayIfNotSent.js?${Math.random()}`);
++const SAID = ['Not sent yet.', 'It will be sent when the internet is back. Keep this page open.'];
++const online = (t, value) => {
++  const before = Object.getOwnPropertyDescriptor(globalThis, 'navigator');
++  Object.defineProperty(globalThis, 'navigator', { configurable: true, value: { onLine: value } });
++  t.after(() => { if (before) Object.defineProperty(globalThis, 'navigator', before); else delete globalThis.navigator; });
++};
++const settle = () => new Promise((resolve) => { setImmediate(resolve); });
++
++test('offline: said at once, and the change still lands when the connection returns', async (t) => {
++  t.mock.timers.enable({ apis: ['setTimeout', 'Date'] });
++  online(t, false);
++  const { sayIfNotSent } = await load();
++  const said = [];
++  let send;
++  const saving = sayIfNotSent((...words) => said.push(words), new Promise((resolve) => { send = resolve; }));
++  t.mock.timers.tick(1);
++  assert.deepEqual(said, [SAID]);
++  send('saved');
++  assert.equal(await saving, 'saved');
++  t.mock.timers.tick(60000);
++  assert.equal(said.length, 1, 'once');
++});
++
++test('Wi-Fi with nothing behind it: said after eight seconds', async (t) => {
++  t.mock.timers.enable({ apis: ['setTimeout', 'Date'] });
++  online(t, true);
++  const { sayIfNotSent } = await load();
++  const said = [];
++  sayIfNotSent((...words) => said.push(words), new Promise(() => {}));
++  t.mock.timers.tick(7999);
++  assert.deepEqual(said, []);
++  t.mock.timers.tick(1);
++  assert.deepEqual(said, [SAID]);
++});
++
++test('a change that is sent, or refused, is never called waiting; the refusal goes on to the pop-up', async (t) => {
++  t.mock.timers.enable({ apis: ['setTimeout', 'Date'] });
++  online(t, true);
++  const { sayIfNotSent } = await load();
++  const said = [];
++  assert.equal(await sayIfNotSent((...words) => said.push(words), Promise.resolve(7)), 7);
++  await assert.rejects(sayIfNotSent((...words) => said.push(words), Promise.reject(new Error('no'))), /^Error: no$/);
++  await settle();
++  t.mock.timers.tick(60000);
++  assert.deepEqual(said, []);
++});
++
++test('a whole class marked at once is one notice; a change later on is another', async (t) => {
++  t.mock.timers.enable({ apis: ['setTimeout', 'Date'] });
++  online(t, false);
++  const { sayIfNotSent } = await load();
++  const said = [];
++  for (let student = 0; student < 30; student += 1) sayIfNotSent((...words) => said.push(words), new Promise(() => {}));
++  t.mock.timers.tick(1);
++  assert.equal(said.length, 1);
++  t.mock.timers.tick(10000);
++  sayIfNotSent((...words) => said.push(words), new Promise(() => {}));
++  t.mock.timers.tick(1);
++  assert.equal(said.length, 2);
++});
++
++test('every change a class, attendance or library control writes itself is watched', () => {
++  const EXPECTED = { assignmentLibrary: 6, attendanceExtension: 3, classSettings: 2, dolClass: 4, warmupSection: 2 };
++  for (const [name, count] of Object.entries(EXPECTED)) {
++    const text = readFileSync(new URL(`../../src/app/teacher/controls/${name}Controls.js`, import.meta.url), 'utf8');
++    assert.equal(text.match(/await sayIfNotSent\(toastInfo, /g)?.length, count, name);
++    assert.doesNotMatch(text, /await (?:updateDoc|setDoc|addDoc|writeSharedSetting|batch\.commit)\(/, `${name}: none is left out`);
++  }
++});

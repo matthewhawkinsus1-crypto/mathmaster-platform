@@ -31,6 +31,8 @@ Apply in this order with `git am`. Files 1 to 3 also apply to main by themselves
 
 **With row 37** (`MASTERY-MATRIX-SAYS-WEIGHTED`, another lane): it applies on top of patch 2 with `git am -3`, and the ledger stays at 0.
 
+**The two files below are replaced by `slice-patches/after-1013/`.** The four above are in #1013.
+
 ## NOT-SENT-YET.patch (Q531), a fifth file, its merge a separate yes
 
 On main `6542e086487e` plus the four above, whose lines it shares: it does not apply without them.
@@ -53,4 +55,4 @@ On the head of #1003, `4aef67535806`, whose lines it changes. It needs #1003, no
 - With #1005 one line conflicts, in `WeeklyPathGoalPanel.jsx`: keep #1005's `data-clutter` and this file's sentence.
 - Audit nine: TAKE, nothing owed, if the runs below end clean. **It lands only after #1003 has merged**, not inside it or beside it: both change one line, and the ledger fails until #1003 is on main.
 - Ledger 0. Lint 0, theme colors pass, build and first-load budget pass, 701 related tests pass. `weeklyPathReadySkills.mjs` clean; its three new checks fail on the old code, on a laptop and a phone.
-- Running: the whole unit suite and `polish-screens` on `9311a0bee370`, all six together.
+- Clean (25,693 unit tests, 0 fail; 54 of 54 screens): the whole unit suite and `polish-screens` on `9311a0bee370`, all six together.

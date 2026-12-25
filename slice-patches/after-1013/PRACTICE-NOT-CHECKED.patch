@@ -1,0 +1,493 @@
+From 76dfc5758e6bb1f578971a7581ef7a5db0f2d6fe Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 18:09:54 +0000
+Subject: [PATCH] My Math Path says when it could not check which practice is
+ ready
+
+The sentence is the owner's (Q532); the label "Not checked" is not approved yet. Box a: the merge waits for the owner's yes (docs/plans/switch-ledger/notes/practice-not-checked.md).
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
+---
+ .../notes/practice-not-checked.md             | 13 +++++++++++
+ .../src/components/student/CCMRHub.jsx.json   |  3 +++
+ .../components/student/MyMathPathApp.jsx.json | 10 +++++++++
+ .../student/WeeklyPathGoalPanel.jsx.json      |  2 ++
+ .../platform/path/pathCoverageService.js.json |  4 +++-
+ .../src/platform/path/pathMap.js.json         |  6 +++++
+ src/components/student/CCMRHub.jsx            |  6 +++--
+ src/components/student/MyMathPathApp.jsx      | 19 ++++++++++++----
+ .../student/WeeklyPathGoalPanel.jsx           |  4 ++--
+ src/platform/path/pathCoverageService.js      |  7 ++++++
+ src/platform/path/pathMap.js                  | 14 ++++++++----
+ .../browser/teacherWorkflow/fakeFirestore.js  |  2 ++
+ .../teacherWorkflow/weeklyPathReadySkills.mjs | 22 +++++++++++++++++--
+ tests/platform/pathMap.test.mjs               | 13 +++++++++++
+ tests/platform/sessionPathCoverage.test.mjs   | 16 ++++++++++++--
+ .../teacherReadsTheStudentsPath.test.mjs      |  7 ++++++
+ 16 files changed, 131 insertions(+), 17 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/practice-not-checked.md
+
+diff --git a/docs/plans/switch-ledger/notes/practice-not-checked.md b/docs/plans/switch-ledger/notes/practice-not-checked.md
+new file mode 100644
+index 000000000..ac3e98193
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/practice-not-checked.md
+@@ -0,0 +1,13 @@
++# My Math Path says when it could not check which practice is ready (lane: polish fixes)
++
++Box **a**, a visible change with no switch. The owner approved the sentence (Q532). The merge, and the two-word label below, wait for the owner's own yes.
++
++**What was wrong:** My Math Path first checks which practice is published. When that check failed, as with no internet, every skill said "Practice for this skill is being prepared" and "Coming soon". The practice was there; only the check had failed.
++
++**What changes, for a student, only when the check fails:** the weekly cards, the map and the list of all topics say "We could not check which practice is ready. Open this page again." The CCMR tab says the same instead of "None of the skills you are ready for are matched to these assessments yet." So does starting a skill from Home. A teacher looking at the student's Path reads the same sentence.
++
++**The label, not yet approved:** a skill on the map has a short label, "Coming soon". For a failed check that is untrue, so it now says "Not checked".
++
++**What does not:** nothing can be started until the check works, as before. Opening the page again checks again. When the check works, every sentence is as it was.
++
++Held by `tests/platform/pathMap.test.mjs`, `tests/platform/sessionPathCoverage.test.mjs`, `tests/platform/teacherReadsTheStudentsPath.test.mjs` and `tests/browser/teacherWorkflow/weeklyPathReadySkills.mjs`.
+diff --git a/docs/plans/switch-ledger/src/components/student/CCMRHub.jsx.json b/docs/plans/switch-ledger/src/components/student/CCMRHub.jsx.json
+index cb516eb0b..f9ddf2ff9 100644
+--- a/docs/plans/switch-ledger/src/components/student/CCMRHub.jsx.json
++++ b/docs/plans/switch-ledger/src/components/student/CCMRHub.jsx.json
+@@ -1,5 +1,8 @@
+ [
++{"key":"5d0772b499fb2c83","at":"+292,2","box":"a","what":"My Math Path says the check failed, not that practice is missing; sentence Q532, label not approved (notes/practice-not-checked.md)"},
+ {"key":"8f06729bd6af505b","at":"+402","box":"a","what":"owner's yes to Q347 and Q348, 24 December: College and Career's ACT number example is in every course, and a number finds only its own skills (notes/college-and-career-search.md)"},
++{"key":"de33513bf36af14b","at":"+423","box":"a","what":"My Math Path says the check failed, not that practice is missing; sentence Q532, label not approved (notes/practice-not-checked.md)"},
++{"key":"e599b8c9a86e3b96","at":"+2","box":"a","what":"My Math Path says the check failed, not that practice is missing; sentence Q532, label not approved (notes/practice-not-checked.md)"},
+ {"key":"e8b130d5ca608edd","at":"+201","box":"a","what":"owner's yes to Q405, 24 December: a skill card ends where its panel does; the Path Simulator's search examples fit a phone (notes/exam-skill-cards-fit.md)"},
+ {"key":"f5b425fc32d1c089","at":"+398","box":"a","what":"owner's yes to Q347 and Q348, 24 December: College and Career's search examples fit and find something (notes/college-and-career-search.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/student/MyMathPathApp.jsx.json b/docs/plans/switch-ledger/src/components/student/MyMathPathApp.jsx.json
+index d52f1c797..b5a4f792d 100644
+--- a/docs/plans/switch-ledger/src/components/student/MyMathPathApp.jsx.json
++++ b/docs/plans/switch-ledger/src/components/student/MyMathPathApp.jsx.json
+@@ -8,21 +8,31 @@
+ {"key":"24f184c81e679bf9","at":"+1064,15","box":"a","what":"A student app reads the class's sessions per week and the day the week starts, so the week is set as the teacher asked, for the owner's yes (notes/weekly-count-as-set.md)"},
+ {"key":"26eab9ead194d53f","at":"+384,2","box":"d","what":"A teacher's read-only My Math Path counts the week the student was given, from the answer it already asks for, and shows no count until that answer arrives; the student's own screen is unchanged."},
+ {"key":"271486a4aea65b22","at":"+865","box":"a","what":"NEEDS THE OWNER'S YES. The Path tab tells the week's box that a teacher is reading, and its free-choice line speaks about the student. Seen in both teacher views. The student's page is unchanged."},
++{"key":"344f2ad60839762f","at":"+679,4","box":"a","what":"My Math Path says the check failed, not that practice is missing; sentence Q532, label not approved (notes/practice-not-checked.md)"},
+ {"key":"36a4a1894ae8502d","at":"+149,2","box":"a","what":"A student app reads the class's sessions per week and the day the week starts, so the week is set as the teacher asked, for the owner's yes (notes/weekly-count-as-set.md)"},
+ {"key":"39c22164cdbbecb1","at":"+937","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: one line on the Path tab says only the student can start practice, with a link to the Path Simulator"},
+ {"key":"3eedbb9bd80f30cc","at":"+350","box":"a","what":"A student app reads the class's sessions per week and the day the week starts, so the week is set as the teacher asked, for the owner's yes (notes/weekly-count-as-set.md)"},
+ {"key":"3f8deeec2deac194","at":"+721","box":"a","what":"A skill the class has not reached is Extra practice, not Review, the owner's words, Q451 (notes/not-reached-is-not-review.md)"},
++{"key":"42f559b37a3cd97e","at":"+320","box":"a","what":"My Math Path says the check failed, not that practice is missing; sentence Q532, label not approved (notes/practice-not-checked.md)"},
+ {"key":"45dc151f5d7fcc55","at":"+1103","box":"a","what":"A student app reads the class's sessions per week and the day the week starts, so the week is set as the teacher asked, for the owner's yes (notes/weekly-count-as-set.md)"},
+ {"key":"490109aec71e9fd7","at":"+899","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: one line on the Path tab says only the student can start practice, with a link to the Path Simulator"},
++{"key":"5935e2896231d3c9","at":"+314,3","box":"a","what":"My Math Path says the check failed, not that practice is missing; sentence Q532, label not approved (notes/practice-not-checked.md)"},
+ {"key":"640dea30b7c8984b","at":"+417,10","box":"d","what":"A teacher's read-only My Math Path counts the week the student was given, from the answer it already asks for, and shows no count until that answer arrives; the student's own screen is unchanged."},
+ {"key":"69ee907f377a4284","at":"+163,2","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: one line on the Path tab says only the student can start practice, with a link to the Path Simulator"},
+ {"key":"6fbe81081b54cd05","at":"+488,3","box":"d","what":"A teacher's read-only My Math Path counts the week the student was given, from the answer it already asks for, and shows no count until that answer arrives; the student's own screen is unchanged."},
++{"key":"72104e8f0519bfca","at":"+329","box":"a","what":"My Math Path says the check failed, not that practice is missing; sentence Q532, label not approved (notes/practice-not-checked.md)"},
++{"key":"723cdfd6dd1c27ea","at":"+16","box":"a","what":"My Math Path says the check failed, not that practice is missing; sentence Q532, label not approved (notes/practice-not-checked.md)"},
++{"key":"85d8c09361ed23b0","at":"+557","box":"a","what":"My Math Path says the check failed, not that practice is missing; sentence Q532, label not approved (notes/practice-not-checked.md)"},
+ {"key":"8efce85dd2b13e2e","at":"+12","box":"a","what":"My Math Path shows no database text, for the owner's yes (notes/no-database-text.md)"},
+ {"key":"a3a9a7e5a419bf6d","at":"+477,4","box":"d","what":"A teacher's read-only My Math Path counts the week the student was given, from the answer it already asks for, and shows no count until that answer arrives; the student's own screen is unchanged."},
++{"key":"a7b86aef38bb6275","at":"+936","box":"a","what":"My Math Path says the check failed, not that practice is missing; sentence Q532, label not approved (notes/practice-not-checked.md)"},
++{"key":"aee9f1ea7fe51c73","at":"+554","box":"a","what":"My Math Path says the check failed, not that practice is missing; sentence Q532, label not approved (notes/practice-not-checked.md)"},
+ {"key":"b437b35cca57fa52","at":"+965,5","box":"a","what":"My Math Path shows no database text, for the owner's yes (notes/no-database-text.md)"},
+ {"key":"c42d90aa52cc3204","at":"+971,4","box":"a","what":"My Math Path shows no database text, for the owner's yes (notes/no-database-text.md)"},
+ {"key":"c50707f01f029f59","at":"+912","box":"d","what":"A teacher reading a student's My Math Path sees the student's name and the course, not the student's own greeting; also the lines that patch shares with the given-week fix. The student's page is unchanged."},
+ {"key":"cc0b649e4b22db33","at":"+514","box":"a","what":"A weekly session with no published practice says so and offers no Start, for the owner's yes (notes/weekly-path-ready-skills.md)"},
++{"key":"e872680a1a5517fb","at":"+24","box":"a","what":"My Math Path says the check failed, not that practice is missing; sentence Q532, label not approved (notes/practice-not-checked.md)"},
+ {"key":"ee339bf31a7264c2","at":"+943","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: one line on the Path tab says only the student can start practice, with a link to the Path Simulator"},
++{"key":"f150ea6871fb06bb","at":"+912","box":"a","what":"My Math Path says the check failed, not that practice is missing; sentence Q532, label not approved (notes/practice-not-checked.md)"},
+ {"key":"fc848b6fd65e6c1f","at":"+28,2","box":"a","what":"A student app reads the class's sessions per week and the day the week starts, so the week is set as the teacher asked, for the owner's yes (notes/weekly-count-as-set.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/student/WeeklyPathGoalPanel.jsx.json b/docs/plans/switch-ledger/src/components/student/WeeklyPathGoalPanel.jsx.json
+index 27eca30f1..f44a572b9 100644
+--- a/docs/plans/switch-ledger/src/components/student/WeeklyPathGoalPanel.jsx.json
++++ b/docs/plans/switch-ledger/src/components/student/WeeklyPathGoalPanel.jsx.json
+@@ -8,6 +8,7 @@
+ {"key":"3e5e58e665421cf3","at":"+280","box":"a","what":"A weekly session with no published practice says so and offers no Start, for the owner's yes (notes/weekly-path-ready-skills.md)"},
+ {"key":"4a31a4100f883124","at":"+409","box":"a","what":"NEEDS THE OWNER'S YES. A teacher reading a student's week is told about the student, not spoken to as the student, and is not offered the student's swap. Seen in both teacher views. The student's own box is drawn exactly as before."},
+ {"key":"62d69da93e395f13","at":"+406","box":"a","what":"NEEDS THE OWNER'S YES. A teacher reading a student's week is told about the student, not spoken to as the student, and is not offered the student's swap. Seen in both teacher views. The student's own box is drawn exactly as before."},
++{"key":"6db497e4c065fdc5","at":"+6","box":"a","what":"My Math Path says the check failed, not that practice is missing; sentence Q532, label not approved (notes/practice-not-checked.md)"},
+ {"key":"71727bcde13f01c7","at":"+389","box":"a","what":"NEEDS THE OWNER'S YES. A teacher reading a student's week is told about the student, not spoken to as the student, and is not offered the student's swap. Seen in both teacher views. The student's own box is drawn exactly as before."},
+ {"key":"75d310e192a2e9ed","at":"+361","box":"a","what":"NEEDS THE OWNER'S YES. A teacher reading a student's week is told about the student, not spoken to as the student, and is not offered the student's swap. Seen in both teacher views. The student's own box is drawn exactly as before."},
+ {"key":"79d6e6cff8523b62","at":"+494,3","box":"a","what":"NEEDS THE OWNER'S YES. A teacher reading a student's week is told about the student, not spoken to as the student, and is not offered the student's swap. Seen in both teacher views. The student's own box is drawn exactly as before."},
+@@ -21,6 +22,7 @@
+ {"key":"c121ef2942915f2f","at":"+449,8","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
+ {"key":"c7a7e59a92e7bee6","at":"+307","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: the week's sessions draw no Start; \"Next for the student\"; reasons, and \"practice is being prepared\", are labelled as what the student reads"},
+ {"key":"cc93beb8be42b1d0","at":"+451,3","box":"a","what":"NEEDS THE OWNER'S YES. A teacher reading a student's week is told about the student, not spoken to as the student, and is not offered the student's swap. Seen in both teacher views. The student's own box is drawn exactly as before."},
++{"key":"cd0844b0d182e25e","at":"+300","box":"a","what":"My Math Path says the check failed, not that practice is missing; sentence Q532, label not approved (notes/practice-not-checked.md)"},
+ {"key":"cf6c6fa252bb89d5","at":"+264","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: the week's sessions draw no Start; \"Next for the student\"; reasons are labelled as the student's"},
+ {"key":"d0ce288ea01b884f","at":"+140","box":"a","what":"NEEDS THE OWNER'S YES. A teacher reading a student's week is told about the student, not spoken to as the student, and is not offered the student's swap. Seen in both teacher views. The student's own box is drawn exactly as before."},
+ {"key":"d2de07e4925edef8","at":"+236,3","box":"a","what":"A weekly session with no published practice says so and offers no Start, for the owner's yes (notes/weekly-path-ready-skills.md)"},
+diff --git a/docs/plans/switch-ledger/src/platform/path/pathCoverageService.js.json b/docs/plans/switch-ledger/src/platform/path/pathCoverageService.js.json
+index 505489c53..fb59d9875 100644
+--- a/docs/plans/switch-ledger/src/platform/path/pathCoverageService.js.json
++++ b/docs/plans/switch-ledger/src/platform/path/pathCoverageService.js.json
+@@ -1,3 +1,5 @@
+ [
+-{"key":"f4212531cde3d720","at":"+120,9","box":"d","what":"Secure Test questions stay out of practice and live games: the administrator can take old ones out of the practice bank"}
++{"key":"041541b537796bc6","at":"+80","box":"a","what":"My Math Path says the check failed, not that practice is missing; sentence Q532, label not approved (notes/practice-not-checked.md)"},
++{"key":"b0dd91fac1e15d77","at":"+78","box":"a","what":"My Math Path says the check failed, not that practice is missing; sentence Q532, label not approved (notes/practice-not-checked.md)"},
++{"key":"dc627ac06026aefc","at":"+68,5","box":"a","what":"My Math Path says the check failed, not that practice is missing; sentence Q532, label not approved (notes/practice-not-checked.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/path/pathMap.js.json b/docs/plans/switch-ledger/src/platform/path/pathMap.js.json
+index e2d8b1602..3d83abca4 100644
+--- a/docs/plans/switch-ledger/src/platform/path/pathMap.js.json
++++ b/docs/plans/switch-ledger/src/platform/path/pathMap.js.json
+@@ -1,5 +1,11 @@
+ [
++{"key":"1fc70e7c78ec34e8","at":"+57","box":"a","what":"My Math Path says the check failed, not that practice is missing; sentence Q532, label not approved (notes/practice-not-checked.md)"},
++{"key":"39b1e92940c91154","at":"+212","box":"a","what":"My Math Path says the check failed, not that practice is missing; sentence Q532, label not approved (notes/practice-not-checked.md)"},
++{"key":"5b72dedcc82f3e30","at":"+29,2","box":"a","what":"My Math Path says the check failed, not that practice is missing; sentence Q532, label not approved (notes/practice-not-checked.md)"},
+ {"key":"9a83b1fb9037fdf0","at":"+204","box":"a","what":"A weekly session with no published practice says so and offers no Start, for the owner's yes (notes/weekly-path-ready-skills.md)"},
++{"key":"9b691ac3dc16b745","at":"+198,2","box":"a","what":"My Math Path says the check failed, not that practice is missing; sentence Q532, label not approved (notes/practice-not-checked.md)"},
+ {"key":"c76e61ffd827b693","at":"+18,2","box":"a","what":"owner's yes to Q339, 23 December: both Homes fetch the standards' wording after they draw; nothing visible changes (notes/standards-text-after-first-paint.md)"},
++{"key":"d88d0318f12edc37","at":"+210","box":"a","what":"My Math Path says the check failed, not that practice is missing; sentence Q532, label not approved (notes/practice-not-checked.md)"},
++{"key":"e43ae9f1b452855e","at":"+202,3","box":"a","what":"My Math Path says the check failed, not that practice is missing; sentence Q532, label not approved (notes/practice-not-checked.md)"},
+ {"key":"f35a5e37b1519f88","at":"+24,4","box":"a","what":"A weekly session with no published practice says so and offers no Start, for the owner's yes (notes/weekly-path-ready-skills.md)"}
+ ]
+diff --git a/src/components/student/CCMRHub.jsx b/src/components/student/CCMRHub.jsx
+index 0440c846b..a03986eb9 100644
+--- a/src/components/student/CCMRHub.jsx
++++ b/src/components/student/CCMRHub.jsx
+@@ -1,4 +1,5 @@
+ import { useEffect, useMemo, useState } from 'react';
++import { PRACTICE_NOT_CHECKED } from '../../platform/path/pathMap.js';
+ import {
+   ASSESSMENT_FRAMEWORKS, FRAMEWORK_LABELS, READINESS,
+   explainAssessmentRecommendation, getAssessmentRecommendations,
+@@ -288,6 +289,8 @@ export default function CCMRHub({
+   assessmentEvidence = {},
+   directIndex = null,
+   coverage = undefined,
++  // The check of what is published failed (MyMathPathApp).
++  notChecked = false,
+   goals = [],
+   // The student's saved CCMR plan (goals, test date) and where saving it
+   // stands. Both optional: without them the hub still lists and ranks.
+@@ -417,8 +420,7 @@ export default function CCMRHub({
+ 
+       {!offered.length ? (
+         <p style={{ padding: 16, borderRadius: 12, background: 'var(--mm-surface)', border: '1px solid var(--mm-border)', color: 'var(--mm-text-muted)', lineHeight: 1.6, margin: 0 }}>
+-          None of the skills you are ready for are matched to these assessments yet. This will fill in
+-          as your class moves through the year.
++          {notChecked ? PRACTICE_NOT_CHECKED : 'None of the skills you are ready for are matched to these assessments yet. This will fill in as your class moves through the year.'}
+         </p>
+       ) : (
+         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 190px), 1fr))', gap: 10, marginBottom: 18 }}>
+diff --git a/src/components/student/MyMathPathApp.jsx b/src/components/student/MyMathPathApp.jsx
+index 79d6b83f3..451528e4a 100644
+--- a/src/components/student/MyMathPathApp.jsx
++++ b/src/components/student/MyMathPathApp.jsx
+@@ -13,7 +13,7 @@ import { studentErrorSentence } from '../../platform/student/studentErrorWords.j
+ import { fetchMyMathPathSkillProgress, fetchPathSessionRecap } from '../../services/pathSessionService.js';
+ import { fetchStudentEvidenceEvents } from '../../platform/history/evidencePersistence.js';
+ import { toCanonicalKey, toDisplayCode } from '../../utils/teksUtils.js';
+-import { fetchSessionPathCoverage } from '../../platform/path/pathCoverageService.js';
++import { fetchSessionPathCoverage, sessionPathCoverageFailed } from '../../platform/path/pathCoverageService.js';
+ import {
+   frameworkCoverageKnown,
+   isFrameworkSkillLaunchable,
+@@ -21,7 +21,7 @@ import {
+ } from '../../../functions/shared/pathCoverage.mjs';
+ import { curateStudentPanel } from '../../platform/path/studentPanel.js';
+ import { teksCodeFromSkillId, teksSkillId } from '../../platform/path/skillGraph.js';
+-import { statusForSkill } from '../../platform/path/pathMap.js';
++import { PRACTICE_NOT_CHECKED, statusForSkill } from '../../platform/path/pathMap.js';
+ import { buildStudentLearningProfile } from '../../platform/profile/studentLearningProfile.js';
+ import { buildWeeklyPathPlan } from '../../platform/path/weeklyPathPlan.js';
+ import { createWeeklyFreezeAttempts } from '../../platform/path/weeklyFreezeAttempts.js';
+@@ -311,9 +311,13 @@ export const MyMathPathExperience = ({
+   // bank cannot issue. Read once a session per course (pathCoverageService.js).
+   const [coverage, setCoverage] = useState(() => coverageOverride || null);
+   const [coverageLoaded, setCoverageLoaded] = useState(() => Boolean(coverageOverride));
++  // The check itself failed: every skill stays closed, and the screen says that
++  // rather than that the practice is not there.
++  const [coverageFailed, setCoverageFailed] = useState(false);
+   useEffect(() => {
+     if (coverageOverride) {
+       setCoverage(coverageOverride);
++      setCoverageFailed(false);
+       setCoverageLoaded(true);
+       return undefined;
+     }
+@@ -322,6 +326,7 @@ export const MyMathPathExperience = ({
+     fetchSessionPathCoverage(courseId).then((index) => {
+       if (cancelled) return;
+       setCoverage(index);
++      setCoverageFailed(sessionPathCoverageFailed(courseId));
+       setCoverageLoaded(true);
+     });
+     return () => { cancelled = true; };
+@@ -546,9 +551,10 @@ export const MyMathPathExperience = ({
+       sessions: goal.sessions.map((session) => ({
+         ...session,
+         practiceReady: weeklyAlternativeLaunchable(session.teksCode || teksCodeFromSkillId(session.skillId), session.context),
++        practiceNotChecked: coverageFailed,
+       })),
+     };
+-  }, [weeklyGoal, weeklyChoices, weeklyInProgress, weeklyCompletions, coverageLoaded, weeklyAlternativeLaunchable]);
++  }, [weeklyGoal, weeklyChoices, weeklyInProgress, weeklyCompletions, coverageLoaded, coverageFailed, weeklyAlternativeLaunchable]);
+ 
+   // The session that just finished, so its end screen can offer the next
+   // weekly session (or say the week is done) from the week WITH it counted.
+@@ -670,6 +676,10 @@ export const MyMathPathExperience = ({
+       return;
+     }
+ 
++    if (coverageFailed) {
++      setCoverageNotice(PRACTICE_NOT_CHECKED);
++      return;
++    }
+     const skillName = studentLabelForTeks(teksCode) || 'That skill';
+     const requestedFramework = options.framework && options.framework !== 'course'
+       ? options.framework
+@@ -899,7 +909,7 @@ export const MyMathPathExperience = ({
+             // student clicks it. `startSession` still fails closed on top of
+             // this; a student should simply never reach that path.
+             isCovered={coverageLoaded
+-              ? (skillId) => isSkillLaunchable(coverage, teksCodeFromSkillId(skillId))
++              ? (skillId) => (coverageFailed ? null : isSkillLaunchable(coverage, teksCodeFromSkillId(skillId)))
+               : null}
+             freeChoiceLocked={weeklyFreeChoiceLocked}
+             freeChoiceMessage={weeklyFreeChoiceMessage}
+@@ -923,6 +933,7 @@ export const MyMathPathExperience = ({
+             assessmentEvidence={assessmentContext.assessmentEvidence}
+             directIndex={assessmentContext.directIndex}
+             coverage={coverage}
++            notChecked={coverageFailed}
+             goals={assessmentContext.goals}
+             plan={visibleCcmrPlan}
+             planStatus={ccmrPlanStatus}
+diff --git a/src/components/student/WeeklyPathGoalPanel.jsx b/src/components/student/WeeklyPathGoalPanel.jsx
+index 78f129000..1c629e02a 100644
+--- a/src/components/student/WeeklyPathGoalPanel.jsx
++++ b/src/components/student/WeeklyPathGoalPanel.jsx
+@@ -3,7 +3,7 @@ import { PURPOSE } from '../../platform/path/recommendationV2.js';
+ import { describeSlotChoice, weeklyGoalOffersSwap } from '../../platform/path/weeklyPathChoice.js';
+ import { FRAMEWORK_LABELS } from '../../platform/ccmr/assessmentCrosswalk.js';
+ import { describeWeeklyGradeForStudent, publishedWeeklyGoal } from '../../platform/path/weeklyPathGoal.js';
+-import { PRACTICE_BEING_PREPARED } from '../../platform/path/pathMap.js';
++import { PRACTICE_BEING_PREPARED, PRACTICE_NOT_CHECKED } from '../../platform/path/pathMap.js';
+ import { weeklyStartLabel } from '../../platform/path/pathSessionLaunch.js';
+ import StudentReads from './StudentReads.jsx';
+ 
+@@ -297,7 +297,7 @@ function SessionCard({ session, done, active = null, onStart, onChoose, disabled
+         </div>}
+ 
+         <StudentReads on={teacherView && (notReady || Boolean(session.studentExplanation))}>
+-          <div data-clutter={notReady ? undefined : 'hide'} style={MUTED}>{notReady ? PRACTICE_BEING_PREPARED : session.studentExplanation}</div>
++          <div data-clutter={notReady ? undefined : 'hide'} style={MUTED}>{notReady ? (session.practiceNotChecked ? PRACTICE_NOT_CHECKED : PRACTICE_BEING_PREPARED) : session.studentExplanation}</div>
+         </StudentReads>
+ 
+         {done ? (
+diff --git a/src/platform/path/pathCoverageService.js b/src/platform/path/pathCoverageService.js
+index b2621f6bd..b1ecf6846 100644
+--- a/src/platform/path/pathCoverageService.js
++++ b/src/platform/path/pathCoverageService.js
+@@ -65,12 +65,19 @@ export const fetchPathCoverage = async (courseId) => {
+  * next visit reads again.
+  */
+ const sessionCoverage = new Map();
++// The courses whose last read failed. Null closes every skill either way, but
++// "not published" and "could not check" are different sentences to a student.
++const failedChecks = new Set();
++
++export const sessionPathCoverageFailed = (courseId) => failedChecks.has(String(courseId));
+ 
+ export const fetchSessionPathCoverage = (courseId) => {
+   if (!courseId) return Promise.resolve(null);
+   const key = String(courseId);
+   if (!sessionCoverage.has(key)) {
++    failedChecks.delete(key);
+     const reading = readCoverageIndex(key).catch((error) => {
++      failedChecks.add(key);
+       if (sessionCoverage.get(key) === reading) sessionCoverage.delete(key);
+       return failClosed(error);
+     });
+diff --git a/src/platform/path/pathMap.js b/src/platform/path/pathMap.js
+index 45cc3dc29..51583ed5a 100644
+--- a/src/platform/path/pathMap.js
++++ b/src/platform/path/pathMap.js
+@@ -26,6 +26,8 @@ import { toDisplayCode } from '../../utils/teksUtils.js';
+ // The Path map's words for a skill with no published practice yet; the weekly
+ // cards say the same (WeeklyPathGoalPanel.jsx).
+ export const PRACTICE_BEING_PREPARED = 'Practice for this skill is being prepared. Your teacher can see when it is ready.';
++// And for when the check of what is published failed: nothing is known to be missing.
++export const PRACTICE_NOT_CHECKED = 'We could not check which practice is ready. Open this page again.';
+ 
+ export const PATH_MARK = Object.freeze({
+   [STATUS.REQUIRED]: { symbol: '★', label: 'Assigned', tone: '#a50e0e' },
+@@ -52,6 +54,7 @@ export const PATH_MARK = Object.freeze({
+ export const CONTENT_PENDING_MARK = Object.freeze({
+   symbol: '◌', label: 'Coming soon', tone: '#7a4f00',
+ });
++const NOT_CHECKED_LABEL = 'Not checked';
+ 
+ // A skill already mastered, offered again briefly because retention is due.
+ // Its own mark, because "do this again" after "you have mastered this" needs a
+@@ -192,18 +195,21 @@ const toPathNode = (row, extra = {}, { profile = null } = {}) => {
+  * Availability is a separate axis from where the student is in the course: a
+  * skill can be recommended, unlocked and still have nothing to practise. So it
+  * is applied after the pedagogy rather than mixed into it, and it can only ever
+- * close a door — it never opens one that prerequisites had locked.
++ * close a door — it never opens one that prerequisites had locked. `isCovered`
++ * answers null when the check itself failed: closed too, and said as that.
+  */
+ const withCoverage = (node, isCovered) => {
+-  if (typeof isCovered !== 'function' || isCovered(node.skillId)) return node;
++  if (typeof isCovered !== 'function') return node;
++  const covered = isCovered(node.skillId);
++  if (covered) return node;
+   return {
+     ...node,
+     selectable: false,
+     contentPending: true,
+     symbol: CONTENT_PENDING_MARK.symbol,
+-    statusLabel: CONTENT_PENDING_MARK.label,
++    statusLabel: covered === null ? NOT_CHECKED_LABEL : CONTENT_PENDING_MARK.label,
+     tone: CONTENT_PENDING_MARK.tone,
+-    reason: PRACTICE_BEING_PREPARED,
++    reason: covered === null ? PRACTICE_NOT_CHECKED : PRACTICE_BEING_PREPARED,
+     // Nothing to practise means nothing is being recommended, so no evidence
+     // for a recommendation either.
+     evidence: [],
+diff --git a/tests/browser/teacherWorkflow/fakeFirestore.js b/tests/browser/teacherWorkflow/fakeFirestore.js
+index 61753fbf2..c6bc2ddef 100644
+--- a/tests/browser/teacherWorkflow/fakeFirestore.js
++++ b/tests/browser/teacherWorkflow/fakeFirestore.js
+@@ -459,6 +459,8 @@ const isStudentControlsQuery = (target) => target?.type === 'query' && target.co
+ 
+ export const getDoc = async (ref) => {
+   traceCall('getDoc', ref.path);
++  // `?pathCoverageFails=1`: the check of which practice is published fails (weeklyPathReadySkills.mjs).
++  if (harnessParams.get('pathCoverageFails') && ref.path.startsWith('pathCoverage/')) throw Object.assign(new Error('Failed to get document because the client is offline.'), { code: 'unavailable' });
+   await draftNetwork(ref.path);
+   // `?weeklySettingsMs=N`: the class's weekly Path settings answer late (weeklyCountAsSetJourneys.mjs).
+   if (ref.path === 'settings/weeklyPathGoals') await new Promise((done) => { setTimeout(done, Number(harnessParams.get('weeklySettingsMs')) || 0); });
+diff --git a/tests/browser/teacherWorkflow/weeklyPathReadySkills.mjs b/tests/browser/teacherWorkflow/weeklyPathReadySkills.mjs
+index 78fa93216..6d724c139 100644
+--- a/tests/browser/teacherWorkflow/weeklyPathReadySkills.mjs
++++ b/tests/browser/teacherWorkflow/weeklyPathReadySkills.mjs
+@@ -6,6 +6,8 @@
+ //     and offers no Start and no "Recommended for you"
+ //   - every Start on the page opens a session, never the refusal
+ //   - with no practice published at all, no card claims to be next
++//   - when the check of what is published fails, the page says that, on every
++//     tab, never that the practice is missing
+ //
+ // On a laptop and a phone, in the real App. HOW TO RUN: as liveTileMath.mjs,
+ // with TEACHER_HARNESS_ORIGIN on the teacherWorkflow server.
+@@ -34,8 +36,8 @@ for (const [name, options] of [['laptop', { viewport: { width: 1366, height: 100
+   const context = await newSchoolContext(browser, { ...options, deviceScaleFactor: 2 });
+   await context.route('**/*', (route) => (/^https?:\/\/(localhost|127\.0\.0\.1)[:/]/.test(route.request().url()) || !/^https?:/.test(route.request().url()) ? route.continue() : route.abort()));
+   const page = await context.newPage();
+-  const openPath = async (coverage) => {
+-    await page.goto(`${ORIGIN}/tests/browser/teacherWorkflow/index.html?reset=1&as=student&studentId=910002`, { timeout: 180_000 });
++  const openPath = async (coverage, more = '') => {
++    await page.goto(`${ORIGIN}/tests/browser/teacherWorkflow/index.html?reset=1&as=student&studentId=910002${more}`, { timeout: 180_000 });
+     await page.getByText('Log Out').first().waitFor({ timeout: 180_000 });
+     if (coverage) {
+       // Home reads the index once a session, so the app is opened again on it.
+@@ -77,6 +79,22 @@ for (const [name, options] of [['laptop', { viewport: { width: 1366, height: 100
+   await openPath(null);
+   const none = await cards();
+   check(none.length === 4 && none.every((card) => card.text.includes(PREPARED) && card.start === 0 && !card.next), `${name}: with no practice published, no card claims to be next or offers a Start`);
++
++  // The check itself fails.
++  const NOT_CHECKED = 'We could not check which practice is ready. Open this page again.';
++  const said = () => page.locator('body').innerText();
++  await openPath(null, '&pathCoverageFails=1');
++  const unchecked = await cards();
++  check(unchecked.length === 4 && unchecked.every((card) => card.text.includes(NOT_CHECKED) && card.start === 0 && !card.next), `${name}: when the check fails every weekly card says so and offers no Start`);
++  check(!/being prepared|Coming soon/i.test(await said()), `${name}: and nothing on the page says the practice is missing`);
++  if (process.env.SCREENSHOTS) {
++    await page.getByText('Weekly session 1 of 4').first().evaluate((node) => window.scrollTo(0, node.getBoundingClientRect().top + window.scrollY - 330));
++    await page.waitForTimeout(300);
++    await page.screenshot({ path: `${process.env.SCREENSHOTS}/unchecked-${name}.png` });
++  }
++  await page.getByRole('button', { name: 'CCMR', exact: true }).or(page.getByRole('tab', { name: 'CCMR', exact: true })).first().evaluate((node) => node.click());
++  await page.waitForTimeout(1000);
++  check((await said()).includes(NOT_CHECKED) && !/None of the skills you are ready for/.test(await said()), `${name}: the CCMR tab says so too, not that no skill matches`);
+   await context.close();
+ }
+ await browser.close();
+diff --git a/tests/platform/pathMap.test.mjs b/tests/platform/pathMap.test.mjs
+index e36377c54..92dde8430 100644
+--- a/tests/platform/pathMap.test.mjs
++++ b/tests/platform/pathMap.test.mjs
+@@ -221,6 +221,19 @@ test('a skill with no practice content is visible, marked, and not a door', () =
+   });
+ });
+ 
++test('when the check of what is published failed, every door stays closed and the card says that, never that practice is missing', () => {
++  const map = buildPathMap(optionsFor(), { isCovered: () => null });
++  const nodes = [...map.focus, ...map.branches, ...map.comingUp, ...map.needsSupport, ...map.challenge];
++  assert.ok(nodes.length > 0);
++  nodes.forEach((node) => {
++    assert.equal(node.selectable, false, `${node.skillId} must not be clickable`);
++    assert.equal(node.contentPending, true);
++    assert.equal(node.statusLabel, 'Not checked');
++    assert.equal(node.reason, 'We could not check which practice is ready. Open this page again.');
++    assert.deepEqual(node.evidence, []);
++  });
++});
++
+ test('coverage can only close a door, never open one', () => {
+   // Everything covered: the map is exactly what the pedagogy said.
+   const covered = buildPathMap(optionsFor(), { isCovered: () => true });
+diff --git a/tests/platform/sessionPathCoverage.test.mjs b/tests/platform/sessionPathCoverage.test.mjs
+index 1a19e24de..5a307e3ef 100644
+--- a/tests/platform/sessionPathCoverage.test.mjs
++++ b/tests/platform/sessionPathCoverage.test.mjs
+@@ -22,7 +22,7 @@ import { firestoreClient, putDocument, resetFirestoreClient } from './helpers/fi
+ 
+ register('./helpers/firestoreClientIsolation.mjs', import.meta.url);
+ const coverageService = await import('../../src/platform/path/pathCoverageService.js');
+-const { fetchPathCoverage, fetchSessionPathCoverage, forgetSessionPathCoverage } = coverageService;
++const { fetchPathCoverage, fetchSessionPathCoverage, forgetSessionPathCoverage, sessionPathCoverageFailed } = coverageService;
+ 
+ const ALGEBRA_2 = 'pathCoverage/algebra2';
+ const ALGEBRA_1 = 'pathCoverage/algebra1';
+@@ -71,6 +71,18 @@ test('a failed read fails closed and is not kept: the next visit reads again', a
+   assert.equal(readsOf(ALGEBRA_2), 2, 'and keeps it');
+ });
+ 
++test('a failed read is told apart from an index never built, until the next read', async () => {
++  fresh();
++  firestoreClient.failReads = 1;
++  await quietly(() => fetchSessionPathCoverage('algebra2'));
++  assert.equal(sessionPathCoverageFailed('algebra2'), true);
++  assert.equal(sessionPathCoverageFailed('algebra1'), false, 'that course alone');
++  await fetchSessionPathCoverage('algebra2');
++  assert.equal(sessionPathCoverageFailed('algebra2'), false, 'read again, and found');
++  assert.equal(await fetchSessionPathCoverage('grade8'), null);
++  assert.equal(sessionPathCoverageFailed('grade8'), false, 'never built is not a failure');
++});
++
+ test('an index never built is null for the session; a new sign-in reads again', async () => {
+   fresh();
+   assert.equal(await fetchSessionPathCoverage('grade8'), null);
+@@ -112,7 +124,7 @@ test('Home\'s recommendations and My Math Path read the session\'s index', () =>
+   assert.match(recommended, /fetchSessionPathCoverage\(courseId\)\.then\(/);
+   assert.doesNotMatch(recommended, /fetchPathCoverage\(/);
+   const mathPath = source('src/components/student/MyMathPathApp.jsx');
+-  assert.match(mathPath, /import \{ fetchSessionPathCoverage \} from '\.\.\/\.\.\/platform\/path\/pathCoverageService\.js';/);
++  assert.match(mathPath, /import \{ fetchSessionPathCoverage, sessionPathCoverageFailed \} from '\.\.\/\.\.\/platform\/path\/pathCoverageService\.js';/);
+   assert.match(mathPath, /fetchSessionPathCoverage\(courseId\)\.then\(/);
+   assert.doesNotMatch(mathPath, /fetchPathCoverage\(/);
+ });
+diff --git a/tests/platform/teacherReadsTheStudentsPath.test.mjs b/tests/platform/teacherReadsTheStudentsPath.test.mjs
+index 20702d29a..631525d10 100644
+--- a/tests/platform/teacherReadsTheStudentsPath.test.mjs
++++ b/tests/platform/teacherReadsTheStudentsPath.test.mjs
+@@ -166,6 +166,13 @@ test('a session whose practice is being prepared: both are told so, neither is o
+     assert.equal(teacher.student.filter((part) => words(part) === `What the student reads ${PREPARED}`).length, 1);
+     assert.ok(!said(teacher.rest).includes(PREPARED), 'said nowhere else');
+   }
++  // The check itself failed: said as that, to both, and still no Start.
++  const NOT_CHECKED = 'We could not check which practice is ready. Open this page again.';
++  const unchecked = one({ practiceReady: false, practiceNotChecked: true });
++  assert.ok(words(html(c.Week, unchecked)).includes(NOT_CHECKED));
++  assert.ok(!words(html(c.Week, unchecked)).includes(PREPARED));
++  assert.deepEqual(buttons(html(c.Week, unchecked)).filter((label) => STARTS.test(label)), []);
++  assert.equal(parts(html(c.Week, { ...unchecked, teacherView: true })).student.filter((part) => words(part) === `What the student reads ${NOT_CHECKED}`).length, 1);
+   // Ready: the student is offered it.
+   assert.equal(buttons(html(c.Week, one({ practiceReady: true }))).filter((label) => STARTS.test(label)).length, 1);
+ });
