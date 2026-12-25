@@ -2,6 +2,13 @@
 
 Newest first.
 
+## 2026-12-25, 20:47 UTC: SET B on the new base: three reds, all the base's own, mended there already
+
+- **On `e52967820af1`: 6,393 of 6,396 tests, in 597 files.** The three reds count the app's built-in questions (`answerKeyAnswersEveryQuestion`, `choiceBoxKeysAreOptions`, `worksheetPrintsCards`). **The base `92c7fee40ce2` alone fails the same three:** its new lessons and the grade 6 and 8 questions changed the counts.
+- **The integrator's branch has mended them:** its head is now `692792e8d1e6` (tree `d1b7a5b3fa03`), two commits on, eleven test files, nothing else. **Set B's 50 files apply there unchanged: end tree `feaf0d2828da2d09e32976bdddbd82d45d4bd521`, ledger 0 in one step.** The three pass there, and so does every test file those two commits change.
+- **First load by content on the new base:** sign-in 0; student Home and teacher Home 3 to 4 bytes more, from the same two row 8 files as before.
+- **Running on `e52967820af1`:** six browser jobs. The newest head differs from it in tests only, so they count for it too.
+
 ## 2026-12-25, 20:25 UTC: SET B: 7 of 7 browser jobs pass on the end tree over #1013
 
 - **On `772cf6f344e3`, 7 asked, 7 ran, 7 pass, no alarm:** `teacher`, `teacher-case-review`, `question-editor`, `submit-and-finish`, `restored-draft-focus`, `polish-screens`, `teacher-new-view`. The Learning Profile's phone check ran inside `polish-screens`, for the first time in a CI job: exit 0, 103 seconds.
