@@ -58,3 +58,11 @@ Checked on the joined tree: ledger 0, lint 0, 2,184 related tests pass; walks mo
 ## The CI job `polish-screens` (25 December, 08:41 to 09:20 UTC)
 
 CI skipped it on #999, so its 54 walks were run here: 54 of 54 pass on the nine (`ce44c73464d9`), and 54 of 54 on Test tiles (`c0005b0172b5`), with its own two walks as well (morningAfter, testInClass). Not run: CI's other journey jobs.
+
+## #999 joined to main `470f01536` (25 December): the real join
+
+Main has teacher Home 01 to 08 and #1000 (three tests-only repairs, the "skipp" check among them); tree `5c33df1349b0`.
+
+- **`JOINED-999.bundle`** (sha256 starts `03a7ea8aa700`), ref `joined-999`: commit `18901e21044d91230209ae2d31d53b264a543e15`, tree `03b4897354a5cd07681229e4a08320d88ba8341f`. Parents: #999's head `0ea69e82bf52` and main `470f01536`. By hand: the one settings line in `NewTeacherHome.jsx`, both settings kept; two ledger records keep both sides. Every added or removed line under `src` and `functions` is #999's own.
+- **`TEST-IN-CLASS-TILES-ON-JOINED-999.patch`** (sha256 starts `5b1d8cd63025`): on top, tree `84ecd22acf8f`. The older file no longer applies, because its surroundings moved; the product lines are the same. Use this one.
+- Ledger 0 and lint 0 on the join, ledger 0 on Test tiles; 2,679 related tests pass on the join, 2,686 with Test tiles, 0 fail; no test name lost.
