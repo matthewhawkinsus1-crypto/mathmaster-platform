@@ -296,16 +296,23 @@ Main `df50a21a8` with the made-up school's files from the preview branch (`9e240
 
 ## READY ON MAIN
 
-Nothing yet. Four patches are with audit nine: `slice-patches/after-997/` (its README has the numbers), on main `bbd2fce5a9fd`.
+On main `ec2d0ec5700a`, in this order, from `slice-patches/after-997/` on this branch. `polish-screens` on the end tree: 54 of 54. The ledger from main over the four in one step: 0. Not run: the full suite and the emulator suites.
+
+| Path | sha256 | Tree after it | Owner's yes | Audit nine |
+| --- | --- | --- | --- | --- |
+| `MATH-SIGNS-IN-WORDS.patch` | `cda053e954509b65f9edbc23eadcf5d26da404f7e4824e8b9075a6e92ce617b2` | `bad27741dc2f5777b947a99e7f5ee9c39fc5c09e` | none yet | TAKE, nothing owed |
+| `MASTERY-LEAVES-OUT-UNANSWERED.patch` | `d2a62e52a7bf14bda81a7491ec36c61286f14dcc85b76493f94a9ba4de2040d4` | `1c600d52d0128c00422c6881552b85948c34bc68` | Q463 for the words; none yet to merge | TAKE, nothing owed |
+| `REFUSED-SETTINGS-IN-WORDS.patch` | `decac7f47f42edaddce28573933a43a72fb739909403cbd916488f8bb4433a48` | `e581d8e41a0e7646c572abaf0c721ba36f05fa64` | none yet | TAKE, nothing owed |
+| `BELL-SCHEDULE-SAYS-NOT-SAVED.patch` | `617be66eabcea59859aa001315daa8ca8525733d78fb2e69d89ef044cccfef03` | `a39be5b1bf30d6d6a315389c7663d74d24779357` | none yet, its title included | TAKE, nothing owed |
 
 ## Claims, 25 December 2026 (main `bbd2fce5a9fd`)
 
 Set A, files 5 to 11, the held screen line and the live tile maths are on main (#995, #997).
 
-1. **MATH-SIGNS-IN-WORDS, built, with audit nine.** Owner-gated.
-2. **Row 586, MASTERY-LEAVES-OUT-UNANSWERED, built, with audit nine.** The words are Q463's. It no longer waits for row 37: the two go together.
-3. **Row 241, REFUSED-SETTINGS-IN-WORDS, built, with audit nine.** Owner-gated. The files are in `src/app/teacher/controls/`; no open pull request has them, and the top twenty lane's held patch for contacts does not touch them.
-4. **BELL-SCHEDULE-SAYS-NOT-SAVED, built, with audit nine.** A refused "Save A/B Schedule" said nothing, so the new times looked saved. Owner-gated, its title included.
+1. **MATH-SIGNS-IN-WORDS, built, audited, ready.** Owner-gated.
+2. **Row 586, MASTERY-LEAVES-OUT-UNANSWERED, built, audited, ready.** The words are Q463's. It no longer waits for row 37: the two go together.
+3. **Row 241, REFUSED-SETTINGS-IN-WORDS, built, audited, ready.** Owner-gated. The files are in `src/app/teacher/controls/`; no open pull request has them, and the top twenty lane's held patch for contacts does not touch them.
+4. **BELL-SCHEDULE-SAYS-NOT-SAVED, built, audited, ready.** A refused "Save A/B Schedule" said nothing, so the new times looked saved. Owner-gated, its title included.
 5. **A save that waits for the internet should say so, next.** Found by audit nine. The app keeps a copy of the database on the device, so with no internet a bell schedule, a course setting, an attendance mark or a class control neither saves nor fails: the screen says nothing and the change is sent when the connection returns. The note of `REFUSED-CONTROLS-IN-WORDS`, already on main, says otherwise for the controls that write directly. The words are the owner's.
 6. **My Math Path, when the check of what is published fails, waits for #1003, #1005 and #1006,** which hold its files.
 
