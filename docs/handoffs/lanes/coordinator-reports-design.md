@@ -2,6 +2,16 @@
 
 Branch `claude/lane-coordinator-reports-design`, from `main` at `3c11bfcef`. Reports to the lanes lead. Newest first.
 
+## 25 December 2026, 19:00 UTC: `READINESS-FITS-A-MIDDLE-SCHOOL`, OWNER-GATED
+
+`slice-patches/READINESS-FITS-A-MIDDLE-SCHOOL.patch`, on `3ddc815015ae`: sha256 `c57d73adf9a040a05cfdd4a23d4b7724d97dee6d5184bfa87ccd11dd32c09421`, tree `17ca164965a4`. Cures note 6 of the second-school walk: where everyone shown is in Grade 6, 7 or 8, Readiness leaves out the SAT, ACT and TSIA2 cards and the line about exam scores. The cards stay for anyone in Algebra I or II, while no course is known, and where a student has work a card counts. No switch, no number changes.
+
+- **Ran:** 3 new tests, and 6 parts taken out one at a time, each red; 73 platform tests that read the page, 0 fail; ledger exit 0 and its order test; lint of its files.
+- **Queued,** with `SECOND-SCHOOL-TRUE-WORDS` under it: first load, the walk again at both sizes, and 4 CI browser jobs, `polish-screens` among them.
+- **It meets EV-1** in `DistrictAnalyticsView.jsx`, the same three cards. Whichever lands second is joined by hand, by me.
+
+**The rig and the base, from the lanes lead, 18:44:** on the new base `npm ci` is run in `functions/` first (done: the base adds a package), and the rig needs `RIG-MADE-UP-ADMINISTRATOR.patch`, sha256 `18a5faafce7c` (checked and applied to a rig of its own; runs under way keep the old one). "See "proved" as the last line every time before any page opens; if it is not there, open nothing and tell me."
+
 ## 25 December 2026, 18:40 UTC: the new base, `3ddc815015ae`; EV-1 is cut again
 
 **The lanes lead, from the integrator and the owner** (shortened):

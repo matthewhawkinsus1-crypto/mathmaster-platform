@@ -1,0 +1,145 @@
+diff --git a/docs/plans/switch-ledger/notes/readiness-fits-a-middle-school.md b/docs/plans/switch-ledger/notes/readiness-fits-a-middle-school.md
+new file mode 100644
+index 000000000..9f371b112
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/readiness-fits-a-middle-school.md
+@@ -0,0 +1,7 @@
++# Readiness fits a middle school
++
++**Box a**, for the owner's yes. No switch. Found on a walk as a made-up middle school.
++
++Where every student shown is in Grade 6, 7 or 8, Readiness (Class analytics in the classic view) leaves out the "SAT Math", "ACT Math" and "TSIA2 CRC on track" cards and the line under them about exam scores. They were three dashes for a school that gives none of those exams.
++
++**The cards stay** for a class or a school with anyone in Algebra I or II, while no student's course is known, and where a student has work an exam card counts. No number changes. Held by `tests/platform/readinessFitsAMiddleSchool.test.mjs`.
+diff --git a/docs/plans/switch-ledger/src/components/analytics/DistrictAnalyticsView.jsx.json b/docs/plans/switch-ledger/src/components/analytics/DistrictAnalyticsView.jsx.json
+index dbdb24bc4..1b3b7a16e 100644
+--- a/docs/plans/switch-ledger/src/components/analytics/DistrictAnalyticsView.jsx.json
++++ b/docs/plans/switch-ledger/src/components/analytics/DistrictAnalyticsView.jsx.json
+@@ -1,4 +1,7 @@
+ [
++{"key":"1a85167bb5065374","at":"+8","box":"a","what":"for the owner's yes: Readiness leaves out the exam cards for Grades 6 to 8 (notes/readiness-fits-a-middle-school.md)"},
+ {"key":"69904a8c0547ecbf","at":"+8,2","box":"a","what":"Two changes on one line, each approved by itself; the reasons are in the two notes"},
+-{"key":"6dcade4487c7024c","at":"+5","box":"a","what":"Analytics shows Algebra I strands only to a class with Algebra I in it, for the owner's yes (notes/analytics-fits-the-class.md)"}
++{"key":"6dcade4487c7024c","at":"+5","box":"a","what":"Analytics shows Algebra I strands only to a class with Algebra I in it, for the owner's yes (notes/analytics-fits-the-class.md)"},
++{"key":"9389ec100e9fe168","at":"+10","box":"a","what":"for the owner's yes: Readiness leaves out the exam cards for Grades 6 to 8 (notes/readiness-fits-a-middle-school.md)"},
++{"key":"fd2cdffc0c13651f","at":"+5","box":"a","what":"for the owner's yes: Readiness leaves out the exam cards for Grades 6 to 8 (notes/readiness-fits-a-middle-school.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/analytics/TeacherAnalyticsDashboard.jsx.json b/docs/plans/switch-ledger/src/components/analytics/TeacherAnalyticsDashboard.jsx.json
+index 687fbbb34..71ada6d05 100644
+--- a/docs/plans/switch-ledger/src/components/analytics/TeacherAnalyticsDashboard.jsx.json
++++ b/docs/plans/switch-ledger/src/components/analytics/TeacherAnalyticsDashboard.jsx.json
+@@ -1,5 +1,7 @@
+ [
++{"key":"3884fd6bffe05bea","at":"+75","box":"a","what":"for the owner's yes: Readiness leaves out the exam cards for Grades 6 to 8 (notes/readiness-fits-a-middle-school.md)"},
+ {"key":"39e231c7309aaa2c","at":"+59,6","box":"a","what":"Analytics shows Algebra I strands only to a class with Algebra I in it, for the owner's yes (notes/analytics-fits-the-class.md)"},
+ {"key":"b0b99f2f2dfd385f","at":"+71,2","box":"a","what":"Polish groups 1 to 4, joined with the lines the queue changed; the words and looks are each group's own (approved 23 December 2026)"},
++{"key":"dc01649ca671c9ed","at":"+64,3","box":"a","what":"for the owner's yes: Readiness leaves out the exam cards for Grades 6 to 8 (notes/readiness-fits-a-middle-school.md)"},
+ {"key":"e3248c526a0fbd84","at":"+66","box":"a","what":"The new view only (html[data-teacher-view]): the page is titled as its tab; the classic view keeps its title"}
+ ]
+diff --git a/src/components/analytics/DistrictAnalyticsView.jsx b/src/components/analytics/DistrictAnalyticsView.jsx
+index 74a77f8ff..ea966f4bf 100644
+--- a/src/components/analytics/DistrictAnalyticsView.jsx
++++ b/src/components/analytics/DistrictAnalyticsView.jsx
+@@ -2,11 +2,12 @@ import React from 'react';
+ 
+ const Card = ({ label, value, note }) => <article style={{ border: '1px solid var(--mm-border)', borderRadius: 12, padding: 17, background: 'var(--mm-surface)' }}><div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))', fontWeight: 800, textTransform: 'uppercase' }}>{label}</div><div style={{ fontSize: 'calc(30 * var(--mm-px))', fontWeight: 900, margin: '5px 0', color: 'var(--mm-primary-text)' }}>{value}</div>{note && <div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))' }}>{note}</div>}</article>;
+ 
+-export const DistrictAnalyticsView = ({ analytics, title = 'College & mastery readiness', algebraOne = true }) => {
++export const DistrictAnalyticsView = ({ analytics, title = 'College & mastery readiness', algebraOne = true, exams = true }) => {
+   if (!analytics) return null;
+   const readiness = analytics.collegeReadiness;
++  // The exam cards are for a high school course: Grades 6 to 8 alone have no SAT, ACT or TSIA2 to be on track for.
+   // The table is Algebra I's strands only: drawn where someone shown is in Algebra I or has done its work.
+-  return <section style={{ textAlign: 'left' }}><h2>{title}</h2><div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%, 170px),1fr))', gap: 12 }}><Card label="Students" value={analytics.totalStudents} /><Card label="SAT Math on track" value={readiness.digitalSAT.readyRate == null ? '—' : `${readiness.digitalSAT.readyRate}%`} note={`n=${readiness.digitalSAT.sampleSize} evidence-qualified`} /><Card label="ACT Math on track" value={readiness.act.readyRate == null ? '—' : `${readiness.act.readyRate}%`} note={`n=${readiness.act.sampleSize} evidence-qualified`} /><Card label="TSIA2 CRC on track" value={readiness.tsia2.readyRate == null ? '—' : `${readiness.tsia2.readyRate}%`} note={`n=${readiness.tsia2.sampleSize}; Diagnostic Level 6 is an alternate official pathway`} /><Card label="Students with supports" value={`${analytics.specialPrograms.supportedPercentage}%`} note={`${analytics.specialPrograms.supportedUniqueCount} unique ${analytics.specialPrograms.supportedUniqueCount === 1 ? 'student' : 'students'}`} /></div><p style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))', lineHeight: 1.5 }}>{readiness.note}</p>{algebraOne && <div role="region" aria-label="Estimated mastery by Algebra I strand" tabIndex={0} style={{ overflowX: 'auto' }}><table style={{ width: '100%', minWidth: 540, borderCollapse: 'collapse' }}><thead><tr><th style={{ textAlign: 'left', padding: 8 }}>Algebra I strand</th><th style={{ textAlign: 'left', padding: 8 }}>Estimated mastery</th><th style={{ textAlign: 'left', padding: 8 }}>Evidence points</th></tr></thead><tbody>{Object.entries(analytics.strandAverages).map(([id, strand]) => <tr key={id}><td style={{ padding: 8, borderTop: '1px solid var(--mm-border-soft)' }}>{strand.title}</td><td style={{ padding: 8, borderTop: '1px solid var(--mm-border-soft)' }}>{strand.estimate == null ? 'Not enough evidence' : `${strand.estimate}%`}</td><td style={{ padding: 8, borderTop: '1px solid var(--mm-border-soft)' }}>{strand.evidenceCount}</td></tr>)}</tbody></table></div>}</section>;
++  return <section style={{ textAlign: 'left' }}><h2>{title}</h2><div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%, 170px),1fr))', gap: 12 }}><Card label="Students" value={analytics.totalStudents} />{exams && <><Card label="SAT Math on track" value={readiness.digitalSAT.readyRate == null ? '—' : `${readiness.digitalSAT.readyRate}%`} note={`n=${readiness.digitalSAT.sampleSize} evidence-qualified`} /><Card label="ACT Math on track" value={readiness.act.readyRate == null ? '—' : `${readiness.act.readyRate}%`} note={`n=${readiness.act.sampleSize} evidence-qualified`} /><Card label="TSIA2 CRC on track" value={readiness.tsia2.readyRate == null ? '—' : `${readiness.tsia2.readyRate}%`} note={`n=${readiness.tsia2.sampleSize}; Diagnostic Level 6 is an alternate official pathway`} /></>}<Card label="Students with supports" value={`${analytics.specialPrograms.supportedPercentage}%`} note={`${analytics.specialPrograms.supportedUniqueCount} unique ${analytics.specialPrograms.supportedUniqueCount === 1 ? 'student' : 'students'}`} /></div>{exams && <p style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))', lineHeight: 1.5 }}>{readiness.note}</p>}{algebraOne && <div role="region" aria-label="Estimated mastery by Algebra I strand" tabIndex={0} style={{ overflowX: 'auto' }}><table style={{ width: '100%', minWidth: 540, borderCollapse: 'collapse' }}><thead><tr><th style={{ textAlign: 'left', padding: 8 }}>Algebra I strand</th><th style={{ textAlign: 'left', padding: 8 }}>Estimated mastery</th><th style={{ textAlign: 'left', padding: 8 }}>Evidence points</th></tr></thead><tbody>{Object.entries(analytics.strandAverages).map(([id, strand]) => <tr key={id}><td style={{ padding: 8, borderTop: '1px solid var(--mm-border-soft)' }}>{strand.title}</td><td style={{ padding: 8, borderTop: '1px solid var(--mm-border-soft)' }}>{strand.estimate == null ? 'Not enough evidence' : `${strand.estimate}%`}</td><td style={{ padding: 8, borderTop: '1px solid var(--mm-border-soft)' }}>{strand.evidenceCount}</td></tr>)}</tbody></table></div>}</section>;
+ };
+ 
+ export default DistrictAnalyticsView;
+diff --git a/src/components/analytics/TeacherAnalyticsDashboard.jsx b/src/components/analytics/TeacherAnalyticsDashboard.jsx
+index 49991d67e..726ec893a 100644
+--- a/src/components/analytics/TeacherAnalyticsDashboard.jsx
++++ b/src/components/analytics/TeacherAnalyticsDashboard.jsx
+@@ -61,6 +61,9 @@ export const TeacherAnalyticsDashboard = ({
+   // A class in another course that has done Algebra I work keeps the table: its numbers are real.
+   const algebraOne = !courses.length || courses.includes('algebra1')
+     || Object.values(analytics.strandAverages).some((strand) => strand.evidenceCount > 0);
++  // Likewise the SAT, ACT and TSIA2 cards: left out where everyone shown is in Grade 6, 7 or 8 and none has work they count.
++  const exams = !courses.length || courses.some((course) => !/^grade[678]$/.test(course))
++    || ['digitalSAT', 'act', 'tsia2'].some((exam) => analytics.collegeReadiness[exam].sampleSize > 0);
+ 
+   const groups = useMemo(
+     () => buildInstructionalGroups({ students, profilesByStudentId: learningProfilesByStudentId }),
+@@ -69,7 +72,7 @@ export const TeacherAnalyticsDashboard = ({
+ 
+   return (
+     <div style={{ textAlign: 'left' }}>
+-      <DistrictAnalyticsView analytics={analytics} title={typeof document !== 'undefined' && document.documentElement.dataset.teacherView === 'new' ? 'Readiness' : 'Class analytics & readiness'} algebraOne={algebraOne} />
++      <DistrictAnalyticsView analytics={analytics} title={typeof document !== 'undefined' && document.documentElement.dataset.teacherView === 'new' ? 'Readiness' : 'Class analytics & readiness'} algebraOne={algebraOne} exams={exams} />
+ 
+       <h2 style={{ marginTop: 30, marginBottom: 4 }}>Suggested instructional groups</h2>
+       <p style={{ color: 'var(--mm-text-muted)', marginTop: 0, maxWidth: '70ch' }}>
+diff --git a/tests/platform/readinessFitsAMiddleSchool.test.mjs b/tests/platform/readinessFitsAMiddleSchool.test.mjs
+new file mode 100644
+index 000000000..ed1d7f187
+--- /dev/null
++++ b/tests/platform/readinessFitsAMiddleSchool.test.mjs
+@@ -0,0 +1,59 @@
++// READINESS LEAVES OUT THE SAT, ACT AND TSIA2 CARDS WHERE EVERYONE SHOWN IS IN GRADE 6, 7 OR 8.
++//
++// A middle school with no high school course was shown three exam cards, each a dash, and a line about exam scores.
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import { RERENDERING_SHIM, findElement, startRerenderingLoader } from './helpers/rerenderingComponent.mjs';
++
++let loader;
++let mount;
++before(async () => {
++  loader = await startRerenderingLoader();
++  ({ mount } = await loader.ssrLoadModule(RERENDERING_SHIM));
++});
++after(async () => { await loader?.close(); });
++
++// Every element `match` accepts, in the order drawn; and the words an element draws itself.
++const all = (node, match, found = []) => {
++  if (Array.isArray(node)) node.forEach((child) => all(child, match, found));
++  else if (node && typeof node === 'object' && 'props' in node) {
++    if (match(node)) found.push(node);
++    all(node.props?.children, match, found);
++  }
++  return found;
++};
++const words = (node) => (Array.isArray(node) ? node.map(words).join('') : node && typeof node === 'object' ? words(node.props?.children) : typeof node === 'string' || typeof node === 'number' ? String(node) : '');
++
++const open = async (courses, masteryProfilesByStudentId = {}) => {
++  const Dashboard = (await loader.ssrLoadModule('/src/components/analytics/TeacherAnalyticsDashboard.jsx')).default;
++  const { DistrictAnalyticsView } = await loader.ssrLoadModule('/src/components/analytics/DistrictAnalyticsView.jsx');
++  const students = courses.map((_, index) => ({ id: `s${index}` }));
++  const { output } = mount(Dashboard, { students, masteryProfilesByStudentId, learningProfilesByStudentId: Object.fromEntries(courses.map((courseId, index) => [`s${index}`, courseId ? { courseId } : undefined])) });
++  const view = findElement(output, (element) => element.type === DistrictAnalyticsView);
++  return { output, drawn: DistrictAnalyticsView(view.props) };
++};
++const labels = (drawn) => all(drawn, (element) => element.props?.label).map((element) => element.props.label);
++const EXAMS = ['SAT Math on track', 'ACT Math on track', 'TSIA2 CRC on track'];
++const NOTE = /not official exam scores/;
++
++test('Grades 6 to 8 alone: the students and the supports, and nothing about an exam', async () => {
++  for (const courses of [['grade7'], ['grade6', 'grade7', 'grade8']]) {
++    const { drawn } = await open(courses);
++    assert.deepEqual(labels(drawn), ['Students', 'Students with supports'], JSON.stringify(courses));
++    assert.doesNotMatch(words(drawn), NOTE);
++  }
++});
++
++test('as before for a high school course, for a mix with one, and while no course is known', async () => {
++  for (const courses of [['algebra1'], ['algebra2'], ['grade8', 'algebra1'], [], [null]]) {
++    const { drawn } = await open(courses);
++    assert.deepEqual(labels(drawn), ['Students', ...EXAMS, 'Students with supports'], JSON.stringify(courses));
++    assert.match(words(drawn), NOTE);
++  }
++});
++
++test('a middle school class whose work an exam card does count keeps the cards', async () => {
++  const teks = Object.fromEntries(['A.2C', 'A.3B', 'A.3C', 'A.5A', 'A.5C', 'A.6A', 'A.7A', 'A.8A', 'A.9C', 'A.12A'].map((code) => [code, { mastery: { estimate: 80, confidence: 0.9, evidenceCount: 6 }, score: 80, courseId: 'algebra1' }]));
++  const { drawn } = await open(['grade8'], { s0: { teks } });
++  assert.deepEqual(labels(drawn).slice(1, 4), EXAMS);
++});
