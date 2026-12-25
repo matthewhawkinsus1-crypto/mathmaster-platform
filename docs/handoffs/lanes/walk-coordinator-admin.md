@@ -2,6 +2,24 @@
 
 Branch `claude/lane-walk-coordinator-admin`. A walk of `main` as an instructional coordinator and as a school administrator from another district, at 1366 x 768 and 390 x 844. Audit: audit one.
 
+## 25 December 2026, 16:26 UTC: the owner's yes; the seven on the new `main`
+
+The owner said yes to group 13 at 16:22 UTC on 25 December, in the lanes lead's chat ("Yes to group 13", a button). `main` moved to `ec2d0ec5700ad47fd8972fba3ffc81d9eded20b2`. All seven patch files apply there unchanged, so their hashes stand. The merge (#1006) touches none of their files.
+
+| Patch | Owner's line | sha256 begins | Tree after, alone on `ec2d0ec57` | Does it show more than that line says? |
+| --- | --- | --- | --- | --- |
+| `CASE-REVIEW-READS-CLEAR` | T5 | `8d1a5702df5f` | `b542b9663db6` | Yes: the same browser-counted minutes are called a legacy record on both tabs; "Supports tab" replaces a wrong name; with no work-pattern signal the limits wait closed; number headings stand over their numbers |
+| `READINESS-BASELINE-SAID-ONCE` | T6 | `18c1416ed6c2` | `941cc64cc6ec` | No |
+| `MASTERY-BAND-NEEDS-WORK` | T7 | `b73f583be1a5` | `ab06dea3a050` | Yes: headings over centered columns are centered; the downloaded matrix shows the dash too |
+| `TEACHER-ACCOUNTS-FIRST` | T8 | `10546a471db6` | `ab7732239198` | No |
+| `ADMINISTRATION-READS-LEFT` | T9 | `344940ed6970` | `c5b9530a4a66` | Yes: a teacher's address breaks after its "@" on a phone |
+| `REPORT-EMPTY-WORDS` | T10 | `6775a5d517e4` | `144e95d3c540` | Yes: one student reads as one ("1 student has met") |
+| `STUDENT-RECORDS-IN-WORDS` | T11 | `7acdeef33bf1` | `331e38394ab0` | Yes: "across 1 standard", and "week of Dec 14, 2026"; a source with no words is left out |
+
+The seven together: tree `eceb37ab2e5b`. Switch ledger from the new `main` in one step exit 0; `switchLedger.test.mjs` 14 of 14; lint exit 0. The near platform tests on this tree are running.
+
+**None is READY.** Still owed: the audit's word on each; `polish-screens` and the rest of the browser list (2 of 12 jobs passed so far, none failed, on the first six over `bbd2fce5a`); the seventh patch in a browser. Where the last column says yes, the lanes lead has been told the difference.
+
 ## 25 December 2026, 16:06 UTC: a seventh patch, not yet seen on a screen
 
 `slice-patches/STUDENT-RECORDS-IN-WORDS.patch`, sha256 `7acdeef33bf18582f3f487ee02312eda22a77760cbbda47cf40dc5a8fbb2bb7c`, on `main` `bbd2fce5a9fd5a16d15ecfcb3fb7b024e7cf42f9`, tree after `0a85d5d39d37`. OWNER-GATED, waiting for the audit. Rows 569, 593, 613 and part of 651, from the evidence lane's unfixed list.
