@@ -30,6 +30,22 @@ Raised only; none of these holds a patch unless its row says so.
 | Grades → Details, each question's card | "Question 1 · freeResponse · Grade ×1" | The program's own name for a kind of question | Every teacher who opens Details |
 | Lesson review, closed with Escape after Save | The keyboard is left on nothing and starts from the top of the page. Same before and after patch W | The place is lost | A teacher who works by keyboard |
 
+## Three from Live Challenge on the joined set, #1013: TAKE all three
+
+On #1013's `3ddc815015ae`. All eleven of the lane's files were rebuilt in order and every hash and tree matches; files 1 to 7 and 10 are audit eleven's.
+
+| File | sha256 | Tree after it | Verdict |
+| --- | --- | --- | --- |
+| 8, what counts as a harder question for Mastered | `8592c907c3c4` | `6d29868e53c4` | TAKE |
+| 9, held Quiz and Test results and the skill record | `a009bd7576cc` | `dbeddba7066b` | TAKE |
+| 11, both on, a test only | `16772bc555aa` | `a0b5b002868f` | TAKE |
+
+**Owed:** nothing. #1013 has since moved to `6a770f227557`, one line in one test; the files go on there unchanged and these verdicts stand there.
+
+**For the owner:** file 9, with its switch off, adds 125 bytes to a student's Home and 209 to a teacher's, as the lane measured. I know no clean way to nothing, and recommend yes.
+
+**Ran:** the ledger from #1013 after each of the three, 0; lint, build, first load, 0; 1,839 related unit tests; 8 rules tests; 26 emulator tests, and 17 more on #1013's newest head. **Not run:** the full suite, polish-screens and question-editor, which are the lane's to end.
+
 ## My Math Path says when it could not check which practice is ready, PRACTICE-NOT-CHECKED `6f2b3abb8fef`: TAKE
 
 From polish fixes, on #1003's head `4aef67535806`; tree after it `39766ec746af`. On main `6542e086487e` with #1003 merged and that lane's five others: `6e00f116080a`. I did not audit #1003 itself.
