@@ -4,7 +4,7 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
-| **On the second joined set `28507a816231`:** question screen, SET-OF-FIFTEEN `35d47925a1e7…`, tree `e9c13e6a8ef2`, and ONE-SUBMIT-IN-WORK-VIEW `23c42c90662f…`, tree `799963663d83` | **TAKE WITH CHANGES**, two, tests only; then once its jobs are green and the owner has answered on the four. The app's code is right. **The patch's own browser check is red on it:** exact repair below, tried green. Replaces `9367ddfbaed7` and `ed6c5a32388f` |
+| **On `28507a816231`:** question screen, SET-OF-FIFTEEN `83136ce69e2b…`, tree `2c1041b7286d`, and ONE-SUBMIT-IN-WORK-VIEW `7f7c1913cb9e…`, tree `b12f4cda2cb9` | **CONFIRMED: TAKE**, once its browser jobs are green and the owner has answered on the four. Both my changes are in. Replaces `35d47925a1e7` and `23c42c90662f` |
 | **On `28507a816231`:** question screen, SET-OF-ELEVEN `7a7205889ec4…`, the same file, tree `c3348112db7b` | **CONFIRMED: TAKE**, once its browser jobs are green there |
 | **On the second joined set `692792e8d1e6`:** contacts and follow-ups `acd0b7073d8a…`, tree `1cc36835faf1` | **CONFIRMED: TAKE**, once its jobs are green. My change is in, as I stated it. Replaces `188b0b0d653d` |
 | **On the second joined set `692792e8d1e6`:** LIVE-CHALLENGE-LOCK-IN-SIGHT, second cut `c18df4f7d70e…`, tree `e6e3a8f5eb00` | **TAKE**, once the owner says yes and the lane's jobs are green. Both things I asked for are done. Replaces `2206bc0e6ad0`. **At 20:55 I wrote "NOT YET, the cut I read before". That was wrong: it is a new cut, and I had not read it** |
@@ -220,6 +220,16 @@ Seen in local builds with made-up data, at 1366x768, drawn in Inter. Newest firs
 - The seven runs on the real Firestore library and rules, again on this tree: the words are kept in 7 of 7, 29 of 29 checks. Near tests 74, 0 fail; the stored copy's own, 23, 0 fail.
 - First load is the lane's figure here, 0, 0, −19; it is what I measured for the same placing on the base before.
 - **Not run:** the lane's jobs.
+
+### The set of fifteen with both changes in: CONFIRMED
+
+**Covers:** `claude/lane-polish-fixes-question-screen` at `5eceac968`, on `28507a816231`: SET-OF-FIFTEEN `83136ce69e2b48a4202111c86556d0ce0a4a8f23e0d8dae2b517e64a2bda114d`, tree `2c1041b7286d`; ONE-SUBMIT-IN-WORK-VIEW `7f7c1913cb9e97c2bfa88fdc98443cffcbf5986755a6140bf99daa8b63453560`, tree `b12f4cda2cb9`. My trees, the lane's. Ledger 0 on each.
+
+- Only the two test files moved, as I wrote them. No app line, note or record differs.
+- `oneSubmitInWorkView`, run whole on this tree in my sealed network: green, 13 kinds pressed. Near tests 173 and 74, 0 fail.
+- First load by content, measured here: 0, 0, 0.
+- **The eleven** (`7a7205889ec4`): the lane's five browser jobs are green on `92c7fee40ce2`. The base has since changed Work View's side list, which the set's own style lines share a screen with, so I ask for `polish-screens` on `28507a816231` itself. The other four need not be run again for my word.
+- **Not run:** the lane's other jobs.
 
 ## On the second joined set `28507a816231`, 25 December, 21:35 UTC
 
