@@ -1,0 +1,105 @@
+diff --git a/tests/integration/dolExtraTimeServer.test.mjs b/tests/integration/dolExtraTimeServer.test.mjs
+index 256510359..1d6604c66 100644
+--- a/tests/integration/dolExtraTimeServer.test.mjs
++++ b/tests/integration/dolExtraTimeServer.test.mjs
+@@ -38,6 +38,7 @@ import {
+ import { zonedDateKey } from '../../functions/shared/instructionalCalendar.mjs';
+ import { withinOneSchoolDay } from './support/schoolDay.mjs';
+ import { buildSupportProjection } from '../../functions/shared/supportProfileModel.mjs';
++import { idIsOurs } from './support/ownDocuments.mjs';
+ import {
+   STUDENT_ASSIGNMENT_OVERRIDES_COLLECTION,
+   studentAssignmentOverrideId,
+@@ -180,7 +181,8 @@ const teardown = async () => {
+     const snapshot = await db.collection(name).get();
+     // eslint-disable-next-line no-await-in-loop
+     await Promise.all(snapshot.docs
+-      .filter((doc) => doc.id.startsWith(P) || doc.id.includes(P) || String(doc.data()?.studentId || '').startsWith(P) || String(doc.data()?.assignmentId || '').startsWith(P))
++      // Its own ids only: the prefix at the start or after a separator, never inside another file's random id.
++      .filter((doc) => idIsOurs(P)(doc.id) || String(doc.data()?.studentId || '').startsWith(P) || String(doc.data()?.assignmentId || '').startsWith(P))
+       .map((doc) => doc.ref.delete()));
+   }
+   for (const student of Object.values(STUDENTS)) {
+diff --git a/tests/integration/support/ownDocuments.mjs b/tests/integration/support/ownDocuments.mjs
+new file mode 100644
+index 000000000..bcf57945f
+--- /dev/null
++++ b/tests/integration/support/ownDocuments.mjs
+@@ -0,0 +1,18 @@
++/**
++ * Which documents a test file may delete when it cleans a collection it shares.
++ *
++ * The integration files run side by side in one emulator database. A cleanup
++ * that deletes every document whose id merely CONTAINS its prefix also deletes
++ * another file's documents when their random id happens to hold those letters:
++ * `d7-` is inside `amc2c88ad7-class-a`, and that is how accessMoves lost its
++ * class on 25 December 2026 (one random id in 256 ends so).
++ *
++ * `idIsOurs(prefix)` gives a test for an id: the prefix at the very start, or
++ * straight after a separator (`15:d7-…`, `x__d7-…`), never in the middle of a
++ * word.
++ */
++export const idIsOurs = (prefix) => {
++  if (!/^[0-9a-z][0-9a-z-]*$/i.test(String(prefix || ''))) throw new RangeError(`not a prefix this can match safely: ${prefix}`);
++  const ours = new RegExp(`(^|[^0-9a-z])${prefix}`, 'i');
++  return (id) => ours.test(String(id));
++};
+diff --git a/tests/platform/integrationCleanupOwnDocuments.test.mjs b/tests/platform/integrationCleanupOwnDocuments.test.mjs
+new file mode 100644
+index 000000000..d043937da
+--- /dev/null
++++ b/tests/platform/integrationCleanupOwnDocuments.test.mjs
+@@ -0,0 +1,53 @@
++// A test file's cleanup of a shared collection deletes only its own documents
++// (tests/integration/support/ownDocuments.mjs).
++//
++// The integration files run side by side in one emulator database.
++// dolExtraTimeServer's cleanup deleted every class whose id CONTAINED `d7-`;
++// accessMoves' random id was `amc2c88ad7`, so its class `amc2c88ad7-class-a`
++// went, and its last test failed with "That class no longer exists".
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readdirSync, readFileSync } from 'node:fs';
++import { idIsOurs } from '../integration/support/ownDocuments.mjs';
++
++const ours = idIsOurs('d7-');
++
++test('the id that was deleted on 25 December 2026 is not ours, nor any random id that merely holds the letters', () => {
++  for (const id of ['amc2c88ad7-class-a', 'amc2c88ad7-class-b', 'pmd7-x', 'run0d7-', 'abcd7-def', '9d7-class', 'xD7-y']) assert.equal(ours(id), false, id);
++});
++
++test('every shape of id that file writes is still ours', () => {
++  // The shapes its cleanup met in a run, by collection.
++  for (const id of [
++    'd7-class-ended', 'd7-dol-open', 'd7-publication', 'D7-upper',
++    'd7-cp-d7-ended-extra-d7-dol-ended', 'd7-dol-reopen__d7-reopen-extra', 'd7-classroom__d7-cr-plain__final-deadline',
++    '15:d7-dol-ended:d7-ended-extra', 'x_d7-y', 'x/d7-y', 'x.d7-y',
++  ]) assert.equal(ours(id), true, id);
++});
++
++test('a prefix that could not be matched safely is refused', () => {
++  for (const prefix of ['', undefined, '.*', 'a|b', '(d7', '-d7']) assert.throws(() => idIsOurs(prefix), RangeError, String(prefix));
++  assert.equal(idIsOurs('pace')('pace-1'), true);
++});
++
++const folder = new URL('../integration/', import.meta.url);
++const files = readdirSync(folder).filter((name) => name.endsWith('.test.mjs'));
++
++test('dolExtraTimeServer cleans with it, and still clears every collection it cleared', () => {
++  const source = readFileSync(new URL('dolExtraTimeServer.test.mjs', folder), 'utf8');
++  assert.match(source, /\.filter\(\(doc\) => idIsOurs\(P\)\(doc\.id\) \|\| String\(doc\.data\(\)\?\.studentId \|\| ''\)\.startsWith\(P\) \|\| String\(doc\.data\(\)\?\.assignmentId \|\| ''\)\.startsWith\(P\)\)/);
++  assert.match(source, /^const P = 'd7-';$/m);
++  assert.match(source, /for \(const name of \['assignments', 'classes', 'studentResponseCheckpoints', 'studentSubmissionReceipts', 'classroomLinks', 'classroomRosterLinks', 'classroomGradeSyncs', 'classroomGradeCheckpointState', 'classroomSectionGradeCheckpointState', queue\.CLASSROOM_PUSH_QUEUE, STUDENT_ASSIGNMENT_OVERRIDES_COLLECTION\]\) \{/);
++  assert.equal((source.match(/await teardown\(\);/g) || []).length, 2, 'before and after, as it was');
++});
++
++test('no integration file deletes by an id that merely contains its prefix', () => {
++  assert.ok(files.length > 60, `${files.length} files read`);
++  const loose = [];
++  for (const name of files) {
++    const lines = readFileSync(new URL(name, folder), 'utf8').split('\n');
++    // `.id.includes(P)` with a bare name. `.id.includes(`:${P}`)`, with its separator, is exact enough and stays.
++    lines.forEach((line, index) => { if (/\.id\.includes\(\s*[A-Za-z_$][\w$]*\s*\)/.test(line)) loose.push(`${name}:${index + 1}`); });
++  }
++  assert.deepEqual(loose, []);
++});
