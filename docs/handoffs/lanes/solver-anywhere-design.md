@@ -16,7 +16,10 @@ Deliverable: `docs/plans/2026-12-20-solver-on-any-question-design.md` and static
 - **The lost-work fix is in it.** #1014 has merged; main is `e079f93ece87`.
 - **The fourteen:** `slice-patches/restack-1d0c8fcc/`, tree `342a6a70b987`, in one step `076f73e7622b`. Ten files the same; 3B, 4, 5C, 5D and the ALTERNATIVE records cut again, records and one import's place only. To audit three.
 - **Start over:** the same file, `0affa8e6c125` (`slice-patches/on-92c7fee4/`), tree there `153bb1e078f2`, ledger 0. Waits for the owner's word X1.
-- **Row 711:** `slice-patches/path-unread/`, `2ec3197a21fa`, tree `15393e91c13b` (it replaces `b652f1bdfbf7`: only its browser check changed). OWNER-GATED, with pictures. Page checks pass in both student views; without the patch each finds 8 faults. To audit three.
+- **Row 711:** `slice-patches/path-unread/`, `2ec3197a21fa`, tree `15393e91c13b` (it replaces `b652f1bdfbf7`: only its browser check changed). OWNER-GATED, with pictures. Page checks pass in both student views; without the patch each finds 8 faults. **Audit two, 23:20: TAKE, once the owner says yes and the jobs are in.**
+  - **It does not apply after the goal lane's 437, 417 and no-count patches:** one ledger record, `MyMathPathApp.jsx.json`; no line of code. Whoever lands second joins it.
+  - **What audit two saw besides:** when nothing can be read, Practice History says "Answers 0, Correct 0%". The student screens lane's approved row 479 (`HISTORY-NO-ANSWERS-YET`) takes away the 0% and the empty-list line there; "Answers 0" and "Independent 0" stay. **Next, small, on top of that patch once it has landed:** leave the three tiles out while the history is unread. It is not cut now because it would clash with theirs.
+  - The weekly card in My Progress already says its read failed and draws no streak then (read, not run).
 - **End tree of all:** `85d747ba09a5`. Queue `$S/ci/chain26.sh`, log `chain26.progress` (begun again 22:55, after row 711's check was mended: three browser jobs, near tests, tool job, first load, ten emulator suites). Trees: `$S/r2` (end), `$S/r0` (base), `$S/r1` (711), `$S/qN` (the fourteen on `a76f6c2ec6d0`, in use until `rig-14` ends).
 
 ## CLAIM, 25 Dec, 22:20 UTC: polish row 711, "0 of 48 skills mastered" under "Can't reach MathMaster right now"
