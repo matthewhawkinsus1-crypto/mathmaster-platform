@@ -2,6 +2,21 @@
 
 Branch `claude/lane-walk-coordinator-admin`. A walk of `main` as an instructional coordinator and as a school administrator from another district, at 1366 x 768 and 390 x 844. Audit: audit one.
 
+## 25 December 2026, 17:21 UTC: audit one's word; two cut again
+
+Audit one, by the lanes lead's message of 17:20 UTC: **TAKE on five** (`READINESS-BASELINE-SAID-ONCE`, `TEACHER-ACCOUNTS-FIRST`, `ADMINISTRATION-READS-LEFT`, `REPORT-EMPTY-WORDS`, `STUDENT-RECORDS-IN-WORDS`), **not yet on two**. Both are cut again on `main` `ec2d0ec5700ad47fd8972fba3ffc81d9eded20b2` and wait for its second reading.
+
+| Patch | sha256 | Tree after, alone | What went out |
+| --- | --- | --- | --- |
+| `CASE-REVIEW-READS-CLEAR.patch` | `246bd25d0d89e773a1024be32077badbed19e9f2f515f1368e75eef2fbe75e64` | `e3cfaf12a985` | The one sliding row of tabs on a phone. **Row 662 is open again** |
+| `MASTERY-BAND-NEEDS-WORK.patch` | `f46ab8cb082cfe4193c49e77b3f91c3e68b51a22a03d1f648d60e4ca49e0d894` | `54221bb687fa` | The chosen button, its record and its test. The first-hour lane's `shared-button-look` cures it for every screen (row 18) |
+
+- **The tab row was my mistake.** `main` wraps those tabs on purpose, and its own `caseReviewJourneys.mjs` holds it. My CI run went red there too: 34 findings, all of them the tab row at 390 x 844. The owner's yes to T5 included that row, so he should hear that it is not coming.
+- **The seven together:** tree `b54f78e19021`. Ledger in one step exit 0; `switchLedger.test.mjs` 14 of 14; lint and theme colors pass; 727 platform tests that name the two patches' files pass. Before the recut, 1,424 near tests passed on the seven.
+- **Own tests, with and without the fix:** Case review 4 pass, 4 fail; Mastery 1 pass, 1 fail.
+- **CI's browser jobs, first run,** on the first six over `bbd2fce5a`: 10 jobs passed, `teacher-case-review` failed as above, and I stopped `polish-screens` after 46 commands with none failed, because the tree had changed. **Second run, on the seven: started.** Only that one counts.
+- **`STUDENT-RECORDS-IN-WORDS` on a screen:** "Not finished · 25/29 answered · 70%" seen at both sizes. The attendance line, the week and "1 standard" were **not seen**; tests hold them.
+
 ## 25 December 2026, 16:26 UTC: the owner's yes; the seven on the new `main`
 
 The owner said yes to group 13 at 16:22 UTC on 25 December, in the lanes lead's chat ("Yes to group 13", a button). `main` moved to `ec2d0ec5700ad47fd8972fba3ffc81d9eded20b2`. All seven patch files apply there unchanged, so their hashes stand. The merge (#1006) touches none of their files.
@@ -139,7 +154,7 @@ No existing test or check was edited.
 | 4. Case review, Work-pattern signals, none recorded (row 658) | "(0) · Not conclusive", then six dense points. [Picture](walk-coordinator-admin/03-case-signals-before-after.jpg). **Fixed, the same patch** | no | teacher, visitor | `src/components/teacher/caseReview/CaseSignalsTab.jsx:31` | Morgan Garza |
 | 5. Case review, Skills beside Summary (row 589) | A trend from two days of one lesson, where Summary says two weeks are needed. [Picture](walk-coordinator-admin/07-case-skills-before-after.jpg). **Fixed, the same patch** | yes | teacher, visitor | `src/platform/caseReview/skillAnalysis.js:80` | Morgan Garza |
 | 6. Case review, Completion beside Summary (row 591) | The same 51 minutes are a "Direct platform record" on one tab and a "Legacy record with limitation" on the other. **Fixed, the same patch** | yes | teacher, visitor | `src/platform/caseReview/completionAnalysis.js:267` | Morgan Garza |
-| 7. Case review, on a phone (row 662) | Fourteen tabs in five rows push the evidence to the lower half. [Picture](walk-coordinator-admin/04-case-phone-before-after.jpg). **Fixed, the same patch** | yes | teacher, visitor | `src/components/teacher/caseReview/caseReview.css:39` | Morgan Garza |
+| 7. Case review, on a phone (row 662) | Fourteen tabs in five rows push the evidence to the lower half. [Picture](walk-coordinator-admin/04-case-phone-before-after.jpg). **Open: my fix was taken out, `main` wraps the tabs on purpose** | yes | teacher, visitor | `src/components/teacher/caseReview/caseReview.css:39` | Morgan Garza |
 | 8. Case review, heading and paper; and DOL vs instruction (rows 656, 657) | "2026-11-26 to 2026-12-16"; a tab called by a name it does not have. **Fixed, the same patch** | no | teacher, visitor | `src/components/teacher/caseReview/StudentCaseReviewView.jsx:437`; `CaseDolTab.jsx:49` | Morgan Garza |
 | 9. Administration, Accounts & sign-in (row 205) | Teacher accounts come after every student, about 10,000 pixels down; 27,399 pixels in all on a phone. [Picture](walk-coordinator-admin/06-accounts-before-after.jpg). **Order fixed in `TEACHER-ACCOUNTS-FIRST`.** The list is still as long; it has a search box | yes | administrator, visitor | `src/SignInAccess.jsx:596` | demo school, as root administrator |
 | 10. Administration, the dark heading | "ROOT ADMINISTRATOR" and the address are centered over a title that starts at the left | no | administrator, visitor | `src/app/teacher/administrationView.jsx:80` | the same. **Cut in `ADMINISTRATION-READS-LEFT`** |
@@ -150,4 +165,4 @@ No existing test or check was edited.
 | 15. Case review, Supports, a student with no support | "No support profile is recorded in MathMaster for this period." twice, one under the other. The file is in open pull request #1005, so it waits | no | teacher, visitor | `src/components/teacher/caseReview/CaseSupportTab.jsx` | Morgan Garza |
 | 16. Setup, Schedule | The page title and the bell schedule are centered over tables that start at the left; "Period 1" is centered under a heading at the left | no | teacher, administrator, visitor | not looked up | demo school |
 | 17. Grading, Readiness, the cards | "n=0 evidence-qualified" (row 154, held in part by another lane) | yes | teacher, administrator, visitor | `src/components/analytics/DistrictAnalyticsView.jsx` | demo school |
-| 18. New teacher view, Grading, Mastery | None of the six view buttons looks chosen, so nothing says which report is open. [Picture](walk-coordinator-admin/09-mastery-chosen-before-after.jpg). **Fixed in `MASTERY-BAND-NEEDS-WORK`** | yes | teacher, administrator, visitor | `src/components/teacher/next/teacherNext.css:439` | demo school |
+| 18. New teacher view, Grading, Mastery | None of the six view buttons looks chosen, so nothing says which report is open. [Picture](walk-coordinator-admin/09-mastery-chosen-before-after.jpg). **Left to the first-hour lane's `shared-button-look`** | yes | teacher, administrator, visitor | `src/components/teacher/next/teacherNext.css:439` | demo school |

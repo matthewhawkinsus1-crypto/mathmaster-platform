@@ -1,16 +1,14 @@
 diff --git a/docs/plans/switch-ledger/notes/mastery-band-needs-work.md b/docs/plans/switch-ledger/notes/mastery-band-needs-work.md
 new file mode 100644
-index 000000000..d9dedf9b2
+index 000000000..9a5c10036
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/mastery-band-needs-work.md
-@@ -0,0 +1,9 @@
+@@ -0,0 +1,7 @@
 +# Mastery gives no band without work (lane: walk-coordinator-admin)
 +
 +Box **a**, a visible change with no switch. Row 587 of the polish walk. For the owner's yes.
 +
 +A student with no work in the course read "Insufficient", "Band 3" and "0%". The 3 and the 0 are where the engine starts, not findings. The matrix, the student's card and the matrix file now show a dash for them. A student with any work in the course reads as before. The headings over the centered columns are centered too.
-+
-+**The chosen view looks chosen.** In the new teacher view, one rule paints every button on Mastery and Tests alike, so none of Student Matrix, Item Analysis and the other four looked chosen. The chosen one is blue again, as on every other screen.
 +
 +What My Math Path gives a student does not change. Held by `tests/platform/masteryBandNeedsWork.test.mjs`.
 diff --git a/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json b/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
@@ -40,18 +38,6 @@ index c5877f081..bdf2be5c1 100644
  {"key":"c50c88b95e91020e","at":"+508","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
  {"key":"c68f9a30ff8a65ac","at":"+137","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
  {"key":"c7cfdabd511960d3","at":"+184,2","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
-diff --git a/docs/plans/switch-ledger/src/components/teacher/next/teacherNext.css.json b/docs/plans/switch-ledger/src/components/teacher/next/teacherNext.css.json
-index 85965b3fd..3cbf16d27 100644
---- a/docs/plans/switch-ledger/src/components/teacher/next/teacherNext.css.json
-+++ b/docs/plans/switch-ledger/src/components/teacher/next/teacherNext.css.json
-@@ -4,6 +4,7 @@
- {"key":"1fa6ecd8310daad5","at":"+109,7","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. On an upright iPad every screen starts at the top, and the tabs are all in sight up to 1240px"},
- {"key":"269254bee724a936","at":"+19","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. On an upright iPad every screen starts at the top, and the tabs are all in sight up to 1240px"},
- {"key":"70aa0f523ee26043","at":"+302,159","box":"a","what":"The new view only, and only where the system asks for less motion: Opening shows at once"},
-+{"key":"76d1544cd0d720e8","at":"+440,2","box":"a","what":"Mastery in the new view: the chosen view button looks chosen; for the owner's yes (notes/mastery-band-needs-work.md)"},
- {"key":"805c2d1a37aee137","at":"+15,3","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. On an upright iPad every screen starts at the top, and the tabs are all in sight up to 1240px"},
- {"key":"cc4735338bb2c4ec","at":"+272","box":"a","what":"The new view only: whole grid headings, the note on Home, the Opening line, and no menus on paper"},
- {"key":"d6e54342a0c1e82c","at":"+123","box":"a","what":"NEEDS THE OWNER'S YES. New view only (tn- class): the build line in the account menu"}
 diff --git a/src/TexasStandardsDashboard.jsx b/src/TexasStandardsDashboard.jsx
 index 536d38f58..97512afb9 100644
 --- a/src/TexasStandardsDashboard.jsx
@@ -112,25 +98,12 @@ index 536d38f58..97512afb9 100644
                    <div><strong>{selectedCourseProfile?.overall?.itemCount || 0}</strong><br />grade-level items</div>
                  </div>
                  <h4 style={{ marginBottom: '7px' }}>{selectedCourse?.label} TEKS evidence</h4>
-diff --git a/src/components/teacher/next/teacherNext.css b/src/components/teacher/next/teacherNext.css
-index b3d84cba9..06a200eaf 100644
---- a/src/components/teacher/next/teacherNext.css
-+++ b/src/components/teacher/next/teacherNext.css
-@@ -437,6 +437,8 @@ html[data-teacher-view='new'] [aria-label='Gradebook scores by student'] td:nth-
- html[data-teacher-view='new'] [aria-label='Gradebook scores by student'] td:last-child button { padding: 6px 10px !important; }
- /* Tests and Mastery: a control the screen leaves bare looks like one of this view's own. */
- html[data-teacher-view='new'] [data-screen] button { border: 1px solid var(--mm-border); border-radius: 8px; padding: 6px 11px; background: var(--mm-surface); color: var(--mm-text); font: inherit; font-size: calc(12.5 * var(--mm-px)); font-weight: 700; line-height: 1.4; cursor: pointer; }
-+/* The rule above paints every button alike: the chosen view keeps the look of a chosen one (teacherWorkspace.css .tw-chip). */
-+html[data-teacher-view='new'] [data-screen] .tw-chip[aria-pressed='true'] { background: var(--mm-info-bg); color: var(--mm-info-text); border-color: var(--mm-info-border); }
- html[data-teacher-view='new'] [data-screen] select { border: 1px solid var(--mm-border); border-radius: 8px; padding: 6px 9px; background: var(--mm-surface); color: var(--mm-text); font: inherit; font-size: calc(13 * var(--mm-px)); }
- html[data-teacher-view='new'] [data-screen] input[type='number'] { border: 1px solid var(--mm-border); border-radius: 8px; padding: 6px 9px; background: var(--mm-surface); color: var(--mm-text); font: inherit; font-size: calc(13 * var(--mm-px)); }
- html[data-teacher-view='new'] [data-screen] section p { font-size: calc(13.5 * var(--mm-px)); }
 diff --git a/tests/platform/masteryBandNeedsWork.test.mjs b/tests/platform/masteryBandNeedsWork.test.mjs
 new file mode 100644
-index 000000000..597de5c76
+index 000000000..67b55d82d
 --- /dev/null
 +++ b/tests/platform/masteryBandNeedsWork.test.mjs
-@@ -0,0 +1,26 @@
+@@ -0,0 +1,18 @@
 +// MASTERY GIVES NO BAND WITHOUT WORK (docs/plans/switch-ledger/notes/mastery-band-needs-work.md).
 +// For .jsx, which node cannot import, the statement that does the work is read.
 +import test from 'node:test';
@@ -148,12 +121,4 @@ index 000000000..597de5c76
 +  assert.equal(hasCourseEvidence({ overall: { itemCount: 0 }, teks: { 'A.5A': {} } }), true);
 +  assert.equal(text.match(/bandText\((courseProfile|selectedCourseProfile)\)/g).length, 3, 'the matrix, the student\'s card and the file');
 +  assert.doesNotMatch(text.slice(text.indexOf('const PerformanceBadge')), /overall\?\.recommendedGeneratorBand \|\| 3/);
-+});
-+
-+test('Mastery in the new view: the chosen view button keeps the look of a chosen one, over the rule that paints every button alike', () => {
-+  assert.match(source('src/TexasStandardsDashboard.jsx'), /className="tw-chip" aria-pressed=\{view === key\}/);
-+  const css = source('src/components/teacher/next/teacherNext.css');
-+  const every = css.indexOf("html[data-teacher-view='new'] [data-screen] button {");
-+  const chosen = css.indexOf("html[data-teacher-view='new'] [data-screen] .tw-chip[aria-pressed='true'] { background: var(--mm-info-bg); color: var(--mm-info-text);");
-+  assert.ok(every > 0 && chosen > every);
 +});

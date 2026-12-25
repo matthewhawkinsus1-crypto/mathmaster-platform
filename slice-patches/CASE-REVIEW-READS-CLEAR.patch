@@ -1,12 +1,12 @@
 diff --git a/docs/plans/switch-ledger/notes/case-review-reads-clear.md b/docs/plans/switch-ledger/notes/case-review-reads-clear.md
 new file mode 100644
-index 000000000..2dbcad93b
+index 000000000..8d86b8f88
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/case-review-reads-clear.md
-@@ -0,0 +1,13 @@
+@@ -0,0 +1,12 @@
 +# Case review reads clear (lane: walk-coordinator-admin)
 +
-+Box **a**, a visible change with no switch. Rows 589, 591, 656, 657, 658 and 662 of the polish walk, and one new. For the owner's yes.
++Box **a**, a visible change with no switch. Rows 589, 591, 656, 657 and 658 of the polish walk, and one new. For the owner's yes.
 +
 +- **A trend needs a week.** Skills showed "75% → 91%" from two days of one lesson, while Summary said a trend needs two weeks. Skills now needs four dated questions, the first and last at least a week apart.
 +- **One name for the same minutes.** Minutes the student's browser counted said "Direct platform record" on Completion and "Legacy record with limitation" on Summary. Both now say the second.
@@ -14,103 +14,99 @@ index 000000000..2dbcad93b
 +- **The right tab name.** "Support evidence tab" is "Supports tab".
 +- **Nothing to weigh, less to read.** With no work-pattern signal, "(0) · Not conclusive" is gone and the six points on what the records cannot show wait closed. With a signal, nothing changes.
 +- **Number headings stand over their numbers.** They stood at the left of the column and the numbers at the right.
-+- **On an upright phone the fourteen tabs are one row that slides,** and the chosen one is brought into sight. They took five rows.
 +
 +No grade, count or stored record changes. Held by `tests/platform/caseReviewReadsClear.test.mjs`.
 diff --git a/docs/plans/switch-ledger/src/components/teacher/caseReview/CaseDolTab.jsx.json b/docs/plans/switch-ledger/src/components/teacher/caseReview/CaseDolTab.jsx.json
 new file mode 100644
-index 000000000..1688b341e
+index 000000000..dd1910c6e
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/teacher/caseReview/CaseDolTab.jsx.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"72269b68a2829af7","at":"+49","box":"a","what":"Case review: a trend needs a week, dates in words, headings over their numbers, tabs in one row on a phone; for the owner's yes (notes/case-review-reads-clear.md)"}
++{"key":"72269b68a2829af7","at":"+49","box":"a","what":"Case review: a trend needs a week, dates in words, headings over their numbers; for the owner's yes (notes/case-review-reads-clear.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/caseReview/CasePrintView.jsx.json b/docs/plans/switch-ledger/src/components/teacher/caseReview/CasePrintView.jsx.json
-index cc407be61..14c5cfe0e 100644
+index cc407be61..e1db3624b 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/caseReview/CasePrintView.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/caseReview/CasePrintView.jsx.json
 @@ -1,4 +1,6 @@
  [
  {"key":"164ebc9d603b051e","at":"+51","box":"a","what":"Every printed page of a case review has the title, the student and its number; for the owner's yes (notes/case-review-pages-say-whose.md)"},
-+{"key":"6ff90c04c5efa6d1","at":"+54","box":"a","what":"Case review: a trend needs a week, dates in words, headings over their numbers, tabs in one row on a phone; for the owner's yes (notes/case-review-reads-clear.md)"},
-+{"key":"9c51d9b1072de6e1","at":"+5","box":"a","what":"Case review: a trend needs a week, dates in words, headings over their numbers, tabs in one row on a phone; for the owner's yes (notes/case-review-reads-clear.md)"},
++{"key":"6ff90c04c5efa6d1","at":"+54","box":"a","what":"Case review: a trend needs a week, dates in words, headings over their numbers; for the owner's yes (notes/case-review-reads-clear.md)"},
++{"key":"9c51d9b1072de6e1","at":"+5","box":"a","what":"Case review: a trend needs a week, dates in words, headings over their numbers; for the owner's yes (notes/case-review-reads-clear.md)"},
  {"key":"b28fb0211cbff2e8","at":"+16","box":"a","what":"Every printed page of a case review has the title, the student and its number; for the owner's yes (notes/case-review-pages-say-whose.md)"}
  ]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/caseReview/CaseReviewParts.jsx.json b/docs/plans/switch-ledger/src/components/teacher/caseReview/CaseReviewParts.jsx.json
 new file mode 100644
-index 000000000..eab03d808
+index 000000000..12646ce4b
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/teacher/caseReview/CaseReviewParts.jsx.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"da393a9410f93226","at":"+17,10","box":"a","what":"Case review: a trend needs a week, dates in words, headings over their numbers, tabs in one row on a phone; for the owner's yes (notes/case-review-reads-clear.md)"}
++{"key":"da393a9410f93226","at":"+17,10","box":"a","what":"Case review: a trend needs a week, dates in words, headings over their numbers; for the owner's yes (notes/case-review-reads-clear.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/caseReview/CaseSignalsTab.jsx.json b/docs/plans/switch-ledger/src/components/teacher/caseReview/CaseSignalsTab.jsx.json
 new file mode 100644
-index 000000000..47ddfbed1
+index 000000000..72136b1d6
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/teacher/caseReview/CaseSignalsTab.jsx.json
 @@ -0,0 +1,4 @@
 +[
-+{"key":"2ef8262fee35520b","at":"+154,12","box":"a","what":"Case review: a trend needs a week, dates in words, headings over their numbers, tabs in one row on a phone; for the owner's yes (notes/case-review-reads-clear.md)"},
-+{"key":"81dad472d5e13ab1","at":"+31","box":"a","what":"Case review: a trend needs a week, dates in words, headings over their numbers, tabs in one row on a phone; for the owner's yes (notes/case-review-reads-clear.md)"}
++{"key":"2ef8262fee35520b","at":"+154,12","box":"a","what":"Case review: a trend needs a week, dates in words, headings over their numbers; for the owner's yes (notes/case-review-reads-clear.md)"},
++{"key":"81dad472d5e13ab1","at":"+31","box":"a","what":"Case review: a trend needs a week, dates in words, headings over their numbers; for the owner's yes (notes/case-review-reads-clear.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/caseReview/StudentCaseReviewView.jsx.json b/docs/plans/switch-ledger/src/components/teacher/caseReview/StudentCaseReviewView.jsx.json
-index 9029862d2..ad7b77293 100644
+index 9029862d2..1190a4a57 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/caseReview/StudentCaseReviewView.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/caseReview/StudentCaseReviewView.jsx.json
-@@ -2,5 +2,8 @@
+@@ -2,5 +2,7 @@
  {"key":"459e61f5bdaeb0aa","at":"+199","box":"a","what":"Every printed page of a case review has the title, the student and its number; for the owner's yes (notes/case-review-pages-say-whose.md)"},
  {"key":"653040a1d3e93328","at":"+188,4","box":"a","what":"Every printed page of a case review has the title, the student and its number; for the owner's yes (notes/case-review-pages-say-whose.md)"},
  {"key":"6adfcfd5d54ab6f1","at":"+7","box":"a","what":"Every printed page of a case review has the title, the student and its number; for the owner's yes (notes/case-review-pages-say-whose.md)"},
 -{"key":"9fe36ca0785fb3ca","at":"+30","box":"a","what":"Every printed page of a case review has the title, the student and its number; for the owner's yes (notes/case-review-pages-say-whose.md)"}
-+{"key":"777677db2be5e6ad","at":"+251,9","box":"a","what":"Case review: a trend needs a week, dates in words, headings over their numbers, tabs in one row on a phone; for the owner's yes (notes/case-review-reads-clear.md)"},
 +{"key":"9fe36ca0785fb3ca","at":"+30","box":"a","what":"Every printed page of a case review has the title, the student and its number; for the owner's yes (notes/case-review-pages-say-whose.md)"},
-+{"key":"c388ef54eb914595","at":"+31","box":"a","what":"Case review: a trend needs a week, dates in words, headings over their numbers, tabs in one row on a phone; for the owner's yes (notes/case-review-reads-clear.md)"},
-+{"key":"d0de8db7b10225ba","at":"+446","box":"a","what":"Case review: a trend needs a week, dates in words, headings over their numbers, tabs in one row on a phone; for the owner's yes (notes/case-review-reads-clear.md)"}
++{"key":"c388ef54eb914595","at":"+31","box":"a","what":"Case review: a trend needs a week, dates in words, headings over their numbers; for the owner's yes (notes/case-review-reads-clear.md)"},
++{"key":"d0de8db7b10225ba","at":"+446","box":"a","what":"Case review: a trend needs a week, dates in words, headings over their numbers; for the owner's yes (notes/case-review-reads-clear.md)"}
  ]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/caseReview/caseReview.css.json b/docs/plans/switch-ledger/src/components/teacher/caseReview/caseReview.css.json
-index 5da88d6c8..63236e2fc 100644
+index 5da88d6c8..5f5216b1d 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/caseReview/caseReview.css.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/caseReview/caseReview.css.json
-@@ -1,4 +1,7 @@
+@@ -1,4 +1,5 @@
  [
-+{"key":"06ed394c27532fc4","at":"+156,4","box":"a","what":"Case review: a trend needs a week, dates in words, headings over their numbers, tabs in one row on a phone; for the owner's yes (notes/case-review-reads-clear.md)"},
  {"key":"373c62e7b24408ed","at":"+213","box":"a","what":"Every printed page of a case review has the title, the student and its number; for the owner's yes (notes/case-review-pages-say-whose.md)"},
 -{"key":"916f841d0c66c1dd","at":"+62,2","box":"a","what":"Batch twelve, for the owner's yes (notes/grades-table-fits.md)"}
-+{"key":"64999e363adbf10f","at":"+28","box":"a","what":"Case review: a trend needs a week, dates in words, headings over their numbers, tabs in one row on a phone; for the owner's yes (notes/case-review-reads-clear.md)"},
 +{"key":"916f841d0c66c1dd","at":"+62,2","box":"a","what":"Batch twelve, for the owner's yes (notes/grades-table-fits.md)"},
-+{"key":"a64201e152eeb6d4","at":"+61","box":"a","what":"Case review: a trend needs a week, dates in words, headings over their numbers, tabs in one row on a phone; for the owner's yes (notes/case-review-reads-clear.md)"}
++{"key":"a64201e152eeb6d4","at":"+61","box":"a","what":"Case review: a trend needs a week, dates in words, headings over their numbers; for the owner's yes (notes/case-review-reads-clear.md)"}
  ]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/caseReview/tableCellLabels.js.json b/docs/plans/switch-ledger/src/components/teacher/caseReview/tableCellLabels.js.json
 new file mode 100644
-index 000000000..e82c29f6d
+index 000000000..746b7ad05
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/teacher/caseReview/tableCellLabels.js.json
 @@ -0,0 +1,4 @@
 +[
-+{"key":"ae60afeb4dd0df35","at":"+54","box":"a","what":"Case review: a trend needs a week, dates in words, headings over their numbers, tabs in one row on a phone; for the owner's yes (notes/case-review-reads-clear.md)"},
-+{"key":"f52266a099b719c7","at":"+24,10","box":"a","what":"Case review: a trend needs a week, dates in words, headings over their numbers, tabs in one row on a phone; for the owner's yes (notes/case-review-reads-clear.md)"}
++{"key":"ae60afeb4dd0df35","at":"+54","box":"a","what":"Case review: a trend needs a week, dates in words, headings over their numbers; for the owner's yes (notes/case-review-reads-clear.md)"},
++{"key":"f52266a099b719c7","at":"+24,10","box":"a","what":"Case review: a trend needs a week, dates in words, headings over their numbers; for the owner's yes (notes/case-review-reads-clear.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/caseReview/completionAnalysis.js.json b/docs/plans/switch-ledger/src/platform/caseReview/completionAnalysis.js.json
 new file mode 100644
-index 000000000..c841b2950
+index 000000000..dd77cf717
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/caseReview/completionAnalysis.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"e29362f59875b177","at":"+267,2","box":"a","what":"Case review: a trend needs a week, dates in words, headings over their numbers, tabs in one row on a phone; for the owner's yes (notes/case-review-reads-clear.md)"}
++{"key":"e29362f59875b177","at":"+267,2","box":"a","what":"Case review: a trend needs a week, dates in words, headings over their numbers; for the owner's yes (notes/case-review-reads-clear.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/caseReview/skillAnalysis.js.json b/docs/plans/switch-ledger/src/platform/caseReview/skillAnalysis.js.json
 new file mode 100644
-index 000000000..01db148ef
+index 000000000..eaf110cce
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/caseReview/skillAnalysis.js.json
 @@ -0,0 +1,4 @@
 +[
-+{"key":"53af15052fd1aa6c","at":"+84,4","box":"a","what":"Case review: a trend needs a week, dates in words, headings over their numbers, tabs in one row on a phone; for the owner's yes (notes/case-review-reads-clear.md)"},
-+{"key":"d846ac914e17a58a","at":"+44","box":"a","what":"Case review: a trend needs a week, dates in words, headings over their numbers, tabs in one row on a phone; for the owner's yes (notes/case-review-reads-clear.md)"}
++{"key":"53af15052fd1aa6c","at":"+84,4","box":"a","what":"Case review: a trend needs a week, dates in words, headings over their numbers; for the owner's yes (notes/case-review-reads-clear.md)"},
++{"key":"d846ac914e17a58a","at":"+44","box":"a","what":"Case review: a trend needs a week, dates in words, headings over their numbers; for the owner's yes (notes/case-review-reads-clear.md)"}
 +]
 diff --git a/src/components/teacher/caseReview/CaseDolTab.jsx b/src/components/teacher/caseReview/CaseDolTab.jsx
 index fe306bf36..86a31794b 100644
@@ -205,7 +201,7 @@ index 92503fc3b..c52684934 100644
    );
  }
 diff --git a/src/components/teacher/caseReview/StudentCaseReviewView.jsx b/src/components/teacher/caseReview/StudentCaseReviewView.jsx
-index 09bec7efd..1a762cce0 100644
+index 09bec7efd..37b252c5a 100644
 --- a/src/components/teacher/caseReview/StudentCaseReviewView.jsx
 +++ b/src/components/teacher/caseReview/StudentCaseReviewView.jsx
 @@ -28,7 +28,7 @@ import CaseGradebookTab from './CaseGradebookTab.jsx';
@@ -217,23 +213,7 @@ index 09bec7efd..1a762cce0 100644
  import { keepTableCellsLabelled } from './tableCellLabels.js';
  import { acceptStudentName, formatStudentName } from '../../../platform/studentName.js';
  import '../teacherWorkspace.css';
-@@ -248,6 +248,15 @@ export default function StudentCaseReviewView({
-   // tabs in view when a tab is chosen, and shows a drilled-into question
-   // rather than the header above it).
-   const locationKey = `${location.tab}|${location.drill.assignmentId || ''}|${Number.isInteger(location.drill.storageIndex) ? location.drill.storageIndex : ''}`;
-+  // On a phone the tabs are one sliding row (caseReview.css): the chosen one, and a part of its neighbour, in sight.
-+  useLayoutEffect(() => {
-+    const tab = document.getElementById(`cr-tab-${location.tab}`);
-+    const row = tab?.parentElement;
-+    if (!row || row.scrollWidth <= row.clientWidth) return;
-+    const left = tab.offsetLeft - row.offsetLeft;
-+    if (left < row.scrollLeft || left + tab.offsetWidth > row.scrollLeft + row.clientWidth) row.scrollLeft = left - 40;
-+  }, [location.tab, load.records]);
-+
-   useLayoutEffect(() => {
-     const scroller = scrollerOf(bodyRef.current, shellRef.current);
-     if (!scroller) return;
-@@ -434,7 +443,7 @@ export default function StudentCaseReviewView({
+@@ -434,7 +434,7 @@ export default function StudentCaseReviewView({
                <h1 id="case-review-title">Student Case Review — Academic Evidence</h1>
                <div className="cr-header__meta">
                  {resolvedStudentName} · ID {student.id} · {classRecord?.name || classRecord?.period || 'No class'}{course ? ` · ${course}` : ''}
@@ -243,18 +223,9 @@ index 09bec7efd..1a762cce0 100644
                {model && <div className="cr-header__meta">Built {when(model.generatedAtMs)} · a factual summary of MathMaster records — not a compliance determination and not a diagnosis.</div>}
              </div>
 diff --git a/src/components/teacher/caseReview/caseReview.css b/src/components/teacher/caseReview/caseReview.css
-index 5174f209b..71a9cf1d7 100644
+index 5174f209b..94d35bd5f 100644
 --- a/src/components/teacher/caseReview/caseReview.css
 +++ b/src/components/teacher/caseReview/caseReview.css
-@@ -25,7 +25,7 @@
- .cr-assignment-picker { max-height: 180px; overflow: auto; display: grid; gap: 4px; padding: 6px 8px; border: 1px solid var(--mm-border); border-radius: 8px; background: var(--mm-surface-raised, var(--mm-surface)); }
- .cr-assignment-picker label { display: flex; gap: 6px; align-items: center; font-size: calc(12.5 * var(--mm-px)); }
- 
--/* Every section stays in view: the tabs wrap rather than hide behind a scroll. */
-+/* Every section stays in view: the tabs wrap rather than hide behind a scroll (on a phone upright they are one row, below). */
- .cr-tabs { display: flex; flex-wrap: wrap; gap: 0 2px; padding: 0 12px; border-bottom: 1px solid var(--mm-divider, var(--mm-border)); }
- .cr-tab {
-   flex: 0 0 auto; padding: 8px 10px; border: 0; border-bottom: 3px solid transparent; background: transparent;
 @@ -58,7 +58,7 @@
  .cr-table { width: 100%; border-collapse: collapse; font-size: calc(12.5 * var(--mm-px)); }
  .cr-table th, .cr-table td { text-align: left; vertical-align: top; padding: 6px 8px; border-bottom: 1px solid var(--mm-divider, var(--mm-border)); }
@@ -264,17 +235,6 @@ index 5174f209b..71a9cf1d7 100644
  /* Thirteen columns: the three date headings may take two lines, so that the last column is not cut on a laptop. */
  .cr-table[data-case-grades] th:nth-child(n + 4):nth-child(-n + 6) { white-space: normal; }
  .cr-table td:first-child { min-width: 140px; }
-@@ -153,6 +153,10 @@
- @media (max-width: 600px) {
-   .cr-header h1 { font-size: calc(18 * var(--mm-px)); }
- 
-+  /* Fourteen wrapped tabs took five rows, half the screen, above every tab's evidence. One row that slides, as
-+     Administration's tabs do; StudentCaseReviewView brings the chosen one into sight. */
-+  .cr-tabs { flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; }
-+
-   .cr-controls .cr-field { flex: 1 1 140px; }
-   .cr-controls .tw-select, .cr-controls .tw-input { width: 100%; box-sizing: border-box; }
-   .cr-controls [data-case-assignment-filter], .cr-controls [data-case-build] { flex: 1 1 100%; }
 diff --git a/src/components/teacher/caseReview/tableCellLabels.js b/src/components/teacher/caseReview/tableCellLabels.js
 index b115dc178..df2e459fe 100644
 --- a/src/components/teacher/caseReview/tableCellLabels.js
@@ -347,10 +307,10 @@ index 738e29742..c64ba99da 100644
    const earlier = accuracyOf(dated.slice(0, half));
 diff --git a/tests/platform/caseReviewReadsClear.test.mjs b/tests/platform/caseReviewReadsClear.test.mjs
 new file mode 100644
-index 000000000..dcbef270e
+index 000000000..5cb6be92c
 --- /dev/null
 +++ b/tests/platform/caseReviewReadsClear.test.mjs
-@@ -0,0 +1,69 @@
+@@ -0,0 +1,63 @@
 +// CASE REVIEW READS CLEAR (docs/plans/switch-ledger/notes/case-review-reads-clear.md).
 +// For .jsx, which node cannot import, the statement that does the work is read.
 +import test from 'node:test';
@@ -413,10 +373,4 @@ index 000000000..dcbef270e
 +  const labels = [...source('src/components/teacher/caseReview/StudentCaseReviewView.jsx').matchAll(/\{ key: '\w+', label: '([^']+)' \}/g)].map(([, label]) => label);
 +  const named = /are on the ([\w ]+) tab\./.exec(source('src/components/teacher/caseReview/CaseDolTab.jsx'))[1];
 +  assert.ok(labels.includes(named), `"${named}" is not a tab`);
-+});
-+
-+test('Case review on a phone: its fourteen tabs are one row that slides, and the chosen one is brought into sight', () => {
-+  const css = source('src/components/teacher/caseReview/caseReview.css');
-+  assert.match(css.slice(css.lastIndexOf('@media (max-width: 600px) {')), /\.cr-tabs \{ flex-wrap: nowrap; overflow-x: auto;/);
-+  assert.match(source('src/components/teacher/caseReview/StudentCaseReviewView.jsx'), /row\.scrollLeft = left - 40;\n\s*\}, \[location\.tab, load\.records\]\);/);
 +});
