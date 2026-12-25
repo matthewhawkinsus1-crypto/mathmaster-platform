@@ -1,0 +1,186 @@
+diff --git a/docs/plans/switch-ledger/notes/add-a-reward-not-in-error.md b/docs/plans/switch-ledger/notes/add-a-reward-not-in-error.md
+new file mode 100644
+index 0000000000..f028fb8953
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/add-a-reward-not-in-error.md
+@@ -0,0 +1,11 @@
++# "Add a reward" does not open already in error (lane: accessibility review, F61 and P57)
++
++Box **d (a fix)**. No new words.
++
++**What was wrong:** pressing "Add a reward" opened an empty form with a red "Give the reward a name.", as if the teacher had made a mistake. The form opened above the button, the keyboard stayed on the button, and a screen reader was told nothing.
++
++**What changes:** the keyboard goes to the new reward's name, so the form comes into view and is read. The same sentence shows in the plain information colour, and the field is not marked wrong, until the teacher leaves the name empty; then it is red as before. Nothing moves on the page when the colour changes. A name that breaks a rule is still refused as it is typed, "Save rewards" still waits for a name, and an unfinished reward kept from an earlier visit still comes back in red.
++
++**Not in this patch:** pressing "Add" on a suggestion still loses the keyboard's place (part of F61).
++
++Held by `tests/platform/addARewardNotInError.test.mjs` (red without the change).
+diff --git a/docs/plans/switch-ledger/src/components/rewards/ClassRewardCatalogEditor.jsx.json b/docs/plans/switch-ledger/src/components/rewards/ClassRewardCatalogEditor.jsx.json
+index 7ba76bbb0d..9272397a07 100644
+--- a/docs/plans/switch-ledger/src/components/rewards/ClassRewardCatalogEditor.jsx.json
++++ b/docs/plans/switch-ledger/src/components/rewards/ClassRewardCatalogEditor.jsx.json
+@@ -1,3 +1,11 @@
+ [
+-{"key":"c4f2c240c36701f7","at":"+225","box":"a","what":"Q503, new teacher view only (classic is unchanged): no picture character on the heading or line; notes/new-view-names-and-buttons.md"}
++{"key":"008082c7c4acafcb","at":"+159","box":"d","what":"Add a reward does not open already in error, and its name takes the keyboard (accessibility review, F61 and P57); notes/add-a-reward-not-in-error.md"},
++{"key":"027251491db13d36","at":"+44","box":"d","what":"Add a reward does not open already in error, and its name takes the keyboard (accessibility review, F61 and P57); notes/add-a-reward-not-in-error.md"},
++{"key":"3b7eb75336c42e5f","at":"+192,5","box":"d","what":"Add a reward does not open already in error, and its name takes the keyboard (accessibility review, F61 and P57); notes/add-a-reward-not-in-error.md"},
++{"key":"6fac9e800f6899a9","at":"+46,2","box":"d","what":"Add a reward does not open already in error, and its name takes the keyboard (accessibility review, F61 and P57); notes/add-a-reward-not-in-error.md"},
++{"key":"8c7b1b02fe613c5d","at":"+66,2","box":"d","what":"Add a reward does not open already in error, and its name takes the keyboard (accessibility review, F61 and P57); notes/add-a-reward-not-in-error.md"},
++{"key":"c28f24c52eb709e7","at":"+116","box":"d","what":"Add a reward does not open already in error, and its name takes the keyboard (accessibility review, F61 and P57); notes/add-a-reward-not-in-error.md"},
++{"key":"c4f2c240c36701f7","at":"+225","box":"a","what":"Q503, new teacher view only (classic is unchanged): no picture character on the heading or line; notes/new-view-names-and-buttons.md"},
++{"key":"e6832b459d081677","at":"+50","box":"d","what":"Add a reward does not open already in error, and its name takes the keyboard (accessibility review, F61 and P57); notes/add-a-reward-not-in-error.md"},
++{"key":"f3ffae65c3f7d088","at":"+251","box":"d","what":"Add a reward does not open already in error, and its name takes the keyboard (accessibility review, F61 and P57); notes/add-a-reward-not-in-error.md"}
+ ]
+diff --git a/src/components/rewards/ClassRewardCatalogEditor.jsx b/src/components/rewards/ClassRewardCatalogEditor.jsx
+index d6e178b88d..141af819ad 100644
+--- a/src/components/rewards/ClassRewardCatalogEditor.jsx
++++ b/src/components/rewards/ClassRewardCatalogEditor.jsx
+@@ -41,11 +41,13 @@ import './rewards.css';
+ const LIMIT_OPTIONS = [0, ...Array.from({ length: MAX_WEEKLY_LIMIT }, (_, index) => index + 1)];
+ const limitText = (value) => (value === 0 ? 'No weekly limit' : value === 1 ? 'Once a week per student' : `${value} times a week per student`);
+ 
+-function ItemEditor({ item, index, onChange, onRemove, disabled }) {
++function ItemEditor({ item, index, onChange, onRemove, disabled, justAdded = false, onNameLeft }) {
+   const problem = draftItemProblem(item);
++  // A row just added has no name yet: that is what to do next, not a mistake, until the name is left empty.
++  const toDo = justAdded && !String(item.label || '').trim();
+   const fieldId = (name) => `class-reward-${item.itemId}-${name}`;
+   const problemId = `class-reward-${item.itemId}-problem`;
+-  const invalid = (field) => (problem && (problem.field === field || (!problem.field && field === 'label')) ? 'true' : undefined);
++  const invalid = (field) => (problem && !toDo && (problem.field === field || (!problem.field && field === 'label')) ? 'true' : undefined);
+   return (
+     // A full-width grid: .rw-row's space-between would otherwise shrink the
+     // column to its content and leave the fields narrow on a wide screen.
+@@ -61,6 +63,8 @@ function ItemEditor({ item, index, onChange, onRemove, disabled }) {
+             disabled={disabled}
+             aria-invalid={invalid('label')}
+             aria-describedby={problem ? problemId : undefined}
++            autoFocus={justAdded}
++            onBlur={onNameLeft}
+             onChange={(event) => onChange(index, { label: event.target.value })}
+             placeholder="Choose your seat for a day"
+           />
+@@ -109,7 +113,7 @@ function ItemEditor({ item, index, onChange, onRemove, disabled }) {
+         </div>
+       </div>
+       {/* Linked to the name field, not an alert: a blank new row is not news. */}
+-      {problem && <p id={problemId} className="rw-feedback rw-feedback--bad" style={{ margin: 0 }}>{problem.message}</p>}
++      {problem && <p id={problemId} className={`rw-feedback ${toDo ? 'rw-feedback--info' : 'rw-feedback--bad'}`} style={{ margin: 0 }}>{problem.message}</p>}
+       <div className="rw-actions" style={{ marginTop: 0 }}>
+         <label className="rw-choice" style={{ alignItems: 'center' }}>
+           <input
+@@ -152,6 +156,7 @@ function ClassCatalogEditorBody({ classId, className, ownerUid }) {
+   const [feedback, setFeedback] = useState(() => (kept ? { kind: 'info', text: 'Your unsaved changes to this list were kept. Save them, or reload the saved list.' } : null));
+   const [stale, setStale] = useState(false);
+   const [startersOpen, setStartersOpen] = useState(false);
++  const [justAddedId, setJustAddedId] = useState(null);
+   const inFlight = useRef(false);
+   const savedRevision = useRef(0);
+ 
+@@ -184,7 +189,11 @@ function ClassCatalogEditorBody({ classId, className, ownerUid }) {
+   const update = (next) => { setDraft(next); setDirty(true); setFeedback(null); };
+   const changeItem = (index, patch) => update(draft.map((item, position) => (position === index ? { ...item, ...patch } : item)));
+   const removeItem = (index) => update(draft.filter((_, position) => position !== index));
+-  const addItem = () => update([...draft, emptyCatalogItem(draft)]);
++  const addItem = () => {
++    const item = emptyCatalogItem(draft);
++    setJustAddedId(item.itemId);
++    update([...draft, item]);
++  };
+   const addStarter = (starter) => update([...draft, { ...starter, active: true }]);
+   const reload = () => {
+     setDraft(draftFromCatalog(catalog));
+@@ -239,7 +248,7 @@ function ClassCatalogEditorBody({ classId, className, ownerUid }) {
+           ) : (
+             <ul className="rw-list" aria-label="Your class rewards">
+               {draft.map((item, index) => (
+-                <ItemEditor key={item.itemId} item={item} index={index} onChange={changeItem} onRemove={removeItem} disabled={busy} />
++                <ItemEditor key={item.itemId} item={item} index={index} onChange={changeItem} onRemove={removeItem} disabled={busy} justAdded={item.itemId === justAddedId} onNameLeft={() => setJustAddedId(null)} />
+               ))}
+             </ul>
+           )}
+diff --git a/tests/platform/addARewardNotInError.test.mjs b/tests/platform/addARewardNotInError.test.mjs
+new file mode 100644
+index 0000000000..1e6ee6df39
+--- /dev/null
++++ b/tests/platform/addARewardNotInError.test.mjs
+@@ -0,0 +1,78 @@
++// "ADD A REWARD" DOES NOT OPEN ALREADY IN ERROR (accessibility review, F61 and P57; WCAG 3.3.1, 2.4.3).
++//
++// The new, empty form came with a red "Give the reward a name.", and the keyboard stayed on the button below it. The
++// name takes the keyboard now, and the sentence is what to do next until the name is left empty.
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import path from 'node:path';
++import { createServer } from 'vite';
++import { RERENDERING_SHIM, findElement } from './helpers/rerenderingComponent.mjs';
++
++let loader;
++let Editor;
++let mount;
++before(async () => {
++  globalThis.__rewardCatalog = { revision: 1, items: [] };
++  globalThis.window = { addEventListener() {}, removeEventListener() {} }; // unsaved changes ask before the page is left
++  loader = await createServer({
++    configFile: false, root: path.resolve(import.meta.dirname, '../..'), appType: 'custom', logLevel: 'silent',
++    server: { middlewareMode: true, hmr: false, watch: null }, optimizeDeps: { noDiscovery: true, include: [] }, esbuild: { jsx: 'automatic' },
++    resolve: { alias: [{ find: /^react(?:\/jsx-(?:dev-)?runtime)?$/, replacement: RERENDERING_SHIM }] },
++    // The saved list is stood in for; nothing here saves one.
++    plugins: [{ name: 'no-database', enforce: 'pre', load: (id) => (id.endsWith('/platform/rewards/useClassRewards.js') ? 'export const useClassRewardCatalog = () => ({ catalog: globalThis.__rewardCatalog, loaded: true, unavailable: false, save: async () => ({}) });' : null) }],
++  });
++  Editor = (await loader.ssrLoadModule('/src/components/rewards/ClassRewardCatalogEditor.jsx')).default;
++  ({ mount } = await loader.ssrLoadModule(RERENDERING_SHIM));
++});
++after(async () => { await loader?.close(); delete globalThis.__rewardCatalog; delete globalThis.window; });
++
++const every = (node, match, out = []) => {
++  if (Array.isArray(node)) node.forEach((child) => every(child, match, out));
++  else if (node && typeof node === 'object') { if (match(node)) out.push(node); every(node.props?.children, match, out); }
++  return out;
++};
++const open = () => {
++  const outer = mount(Editor, { classId: 'c1' }).output;
++  const view = mount(outer.type, outer.props);
++  const button = (label) => findElement(view.output, (element) => element.type === 'button' && element.props.children === label);
++  const rows = () => every(view.output, (element) => element.type?.name === 'ItemEditor').map((row) => {
++    const drawn = mount(row.type, row.props).output;
++    return {
++      name: findElement(drawn, (element) => element.type === 'input').props,
++      message: findElement(drawn, (element) => /-problem$/.test(element.props.id || ''))?.props,
++    };
++  });
++  return { rows, add: () => button('Add a reward').props.onClick(), save: () => button('Save rewards').props };
++};
++const type = (row, value) => row.name.onChange({ target: { value } });
++const red = (row) => /rw-feedback--bad/.test(row.message?.className || '') || row.name['aria-invalid'] === 'true';
++
++test('a new reward is not in error; its name takes the keyboard and says what to do', () => {
++  const page = open();
++  page.add();
++  const [row] = page.rows();
++  assert.equal(red(row), false);
++  assert.equal(row.message.children, 'Give the reward a name.', 'the reason Save waits is still there');
++  assert.equal(row.name['aria-describedby'], row.message.id);
++  assert.equal(row.name.autoFocus, true);
++  assert.equal(page.save().disabled, true);
++});
++
++test('left without a name, it is in error as before', () => {
++  const page = open();
++  page.add();
++  page.rows()[0].name.onBlur();
++  assert.equal(page.rows()[0].name['aria-invalid'], 'true');
++  assert.match(page.rows()[0].message.className, /rw-feedback--bad/);
++});
++
++test('a name that is refused is refused at once, and only the newest reward takes the keyboard', () => {
++  const page = open();
++  page.add();
++  type(page.rows()[0], 'Homework pass');
++  assert.equal(red(page.rows()[0]), true);
++  type(page.rows()[0], 'Choose the music');
++  assert.equal(page.rows()[0].message, undefined);
++  page.add();
++  assert.deepEqual(page.rows().map((row) => row.name.autoFocus), [false, true]);
++});

@@ -2219,7 +2219,21 @@ Each has ledger 0 from main, the order test and every Discipline platform test. 
 
 # Part 43: SET A, faults (Q540), joined by this lane (25 December)
 
-Delivered as 14 commits in `slice-patches/set-a/`, one file each; what it holds, what was shown and what was not run is in [its README](../../../slice-patches/set-a/README.md). Base: the head of #1013, `6a770f227557`. End tree `9a30a5d3f4f5`. Audit three has not read the whole yet.
+Delivered as 14 commits in `slice-patches/set-a/`, one file each; what it holds, what was shown and what was not run is in [its README](../../../slice-patches/set-a/README.md). Base: the head of #1013, `6a770f227557`. End tree `9a30a5d3f4f5`. **Audit three: TAKE as a whole, 19:44 UTC;** it also ran the emulator suites this lane had not (Recovery 34, rules 10, secure Test 17, district jobs 15), all pass.
+
+## This lane's seven, on the head of #1013 (`6a770f227557`), 25 December, 19:46 UTC
+
+`slice-patches/on-1013/`, one stack in number order; it replaces 01 to 07 in `on-main-bbd2fce5/`. Only ledger records moved: code and tests are the same by patch-id. End tree `f3f5c8f647ab`; ledger 0 after each; 424 related platform tests, order test, lint. All seven and ONE-HOLD-IS-ONE-PRESS-TEACHER apply together on Set A (`0b76e3b1b1d0`). DISCIPLINE 2 and 3 (`on-main-bbd2fce5/`) apply on Set A as they are. No browser job on this base yet.
+
+| File | sha256 |
+|---|---|
+| `01-ATTENDANCE-FIRST-MARK-WORDS` | `ea9999dbfab0` |
+| `02-ADD-A-REWARD-NOT-IN-ERROR` | `9a0652aaaea7` |
+| `03-TEKS-PATHWAY-WORDS` | `fd081a095e8c` |
+| `04-ATTENDANCE-MARKS-ONE-MESSAGE` | `0ff027725f74` |
+| `05-TEKS-COURSE-CHOSEN-SAID` | `7bd8f8e59aa0` |
+| `06-TEKS-PATHWAY-KEEPS-PLACE` | `26be613021e9` |
+| `07-REWARD-SUGGESTION-KEEPS-PLACE` | `1503d33237b3` |
 
 # Comparison, all parts
 
