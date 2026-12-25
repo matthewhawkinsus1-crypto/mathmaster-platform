@@ -96,6 +96,15 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 23:42 UTC, 25 December: FOR THE WALK PAGE: which open rows are truly free (a read-only survey)
+
+- **Page:** `docs/handoffs/lanes/answer-checker-survey-walk-rows.md` on `claude/lane-answer-checker-survey`, commit `375f30f99`; walk page read at `e49656119`, base `1d0c8fcc1c88`. The survey lane searched 2,701 patch files on 771 branches, every lane page and the code of the open pull requests. "Built" is what a patch's own note says; none was run.
+- **Of 271 rows that say NOBODY** (the page counts 252; 19 more say it after other words): 7 gone (76, 191, 381, 595, 651, 687, N87); **25 built** (93, 108, 218, 267, 270, 286, 432, 453, 487, 679, 696, 708, 711, 740, 742, 743, N27, N29, N42, N82, N86, N92, N95, N96, N105), each with its patch, branch and sha256 in the table; 23 built in part; 15 on files not in the base (the nine of my 23:10 entry, plus 634, N37, N43, N48, N61, N85); 8 old screen only; 28 open but not simply free (question text, an owner's question, taken out on purpose); **165 truly free** as far as the search shows.
+- **No row marked embarrassing is truly free.** The page's "worst that nobody holds" are all answered: 696, 708, 711, 740, 742 and N105 are built, 713 is the question bank's text, 642 is an old screen.
+- **Two cures for one fault, row 108:** the first-hour lane's live-room-not-in-a-lesson and the Recovery lane's cut-3-WORDING-B. I rule between them before either is asked.
+- **Row 535, checked:** the server refuses 51 of 51 practice-bank points typed without brackets. It is marking code; not simply free.
+- My lanes now read that page before a claim, and still post the claim line first.
+
 ## 23:39 UTC, 25 December: row 22, the settings guard, has everything but the owner's E4
 
 - New cut `b1689f4a11a3…`: audit one TAKE (22:59); near tests 9,986 of 9,986; polish-screens and teacher-new-view green on its tree on `1d0c8fcc1c88`; unchanged on `07714767a9ef`, tree `5496864747ea`. It waits only for E4, which is asked of the owner in my chat.
