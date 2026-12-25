@@ -1,8 +1,8 @@
 diff --git a/.github/workflows/student-runtime-browser-gates.yml b/.github/workflows/student-runtime-browser-gates.yml
-index 108f70cc0..13ef98225 100644
+index face0a4c2..a270a1147 100644
 --- a/.github/workflows/student-runtime-browser-gates.yml
 +++ b/.github/workflows/student-runtime-browser-gates.yml
-@@ -684,6 +684,11 @@ jobs:
+@@ -692,6 +692,11 @@ jobs:
          env:
            PLAYWRIGHT_MODULE: playwright
          run: node tests/browser/newStudentViewGrades.mjs
@@ -100,10 +100,10 @@ index 000000000..76abdf322
 +{"key":"88253c879b9c552a","at":"+1,85 (added)","box":"b","what":"Slice 6, a new file: what a place marks for the frame. Off, it is not in the build (two exact builds, diff -r). tests/platform/newStudentViewPlaces.test.mjs"}
 +]
 diff --git a/scripts/lib/ciAreas.mjs b/scripts/lib/ciAreas.mjs
-index 234851670..83ab1912f 100644
+index 895c182c7..1942acb8c 100644
 --- a/scripts/lib/ciAreas.mjs
 +++ b/scripts/lib/ciAreas.mjs
-@@ -322,6 +322,10 @@ export const CI_AREAS = {
+@@ -325,6 +325,10 @@ export const CI_AREAS = {
      'tests/browser/teacherWorkflow/questionFormatsLesson.js',
      'tests/browser/newStudentViewFrame.mjs',
      'tests/browser/newStudentViewGrades.mjs',
@@ -490,10 +490,10 @@ index 000000000..a25c77fb5
 +</html>
 diff --git a/tests/browser/newStudentViewPlaces.mjs b/tests/browser/newStudentViewPlaces.mjs
 new file mode 100644
-index 000000000..a07955d4c
+index 000000000..eb89748fd
 --- /dev/null
 +++ b/tests/browser/newStudentViewPlaces.mjs
-@@ -0,0 +1,553 @@
+@@ -0,0 +1,564 @@
 +/*
 + * MY PATH, RECOVERY, THE TEST CYCLE, TESTS AND REWARDS IN THE NEW STUDENT
 + * VIEW, IN A BROWSER (the student view build, slice 6).
@@ -559,6 +559,9 @@ index 000000000..a07955d4c
 +  const go = page.getByRole('button', { name: words }).first();
 +  const section = page.getByRole('button', { name: /^Second chances/ }).last();
 +  await go.or(section).first().waitFor({ timeout: 60000 });
++  // The page asks which late answers wait a moment after it opens, in both views. Left before that, one view had asked
++  // and the other had not, and the count of what each asks differed by chance.
++  await page.waitForFunction(() => window.__mmHarnessStore.stats().subscriptions.studentSubmissionReceipts, null, { timeout: 15000 });
 +  if (!(await go.isVisible())) await section.click();
 +  await go.click({ timeout: 15000 });
 +};
@@ -593,15 +596,23 @@ index 000000000..a07955d4c
 +  }
 +};
 +
-+// The harness's school has published no practice, so a session cannot start, and My Path says why above the list.
++// On a slow connection the week's Start buttons are there before My Path knows which practice is ready. Pressed then, a
++// session cannot start, and My Path says why above the list. The read of what is ready is held here, unanswered.
++const holdWhatIsReady = (page) => page.route(/teacherWorkflow\/fakeFirestore\.js/, async (route) => {
++  const response = await route.fetch();
++  const text = await response.text();
++  const body = text.replace(/traceCall\(['"]getDoc['"], ref\.path\);/, '$& if (ref.path.startsWith("pathCoverage/")) await new Promise(() => {});');
++  if (body === text) throw new Error('the harness reads a document another way now: hold pathCoverage there');
++  await route.fulfill({ response, body });
++});
 +const startAnswers = async () => {
-+  const { context, page } = await openPlace(PLACES[0], { size: PHONE });
++  const { context, page } = await openPlace(PLACES[0], { size: PHONE, before: holdWhatIsReady });
 +  const start = page.getByRole('button', { name: /^Start session [2-9] of/ }).last();
 +  await start.scrollIntoViewIfNeeded({ timeout: 15000 });
 +  await page.evaluate(() => window.scrollBy(0, 200));
 +  const from = await page.evaluate(() => scrollY);
 +  await start.click({ timeout: 15000 });
-+  const notice = page.locator('[data-student-place] [role="status"]').filter({ hasText: 'does not have enough' });
++  const notice = page.locator('[data-student-place] [role="status"]').filter({ hasText: 'still checking which course practice is ready' });
 +  await notice.waitFor({ timeout: 15000 });
 +  await page.waitForTimeout(500);
 +  const seen = await notice.evaluate((element) => {
