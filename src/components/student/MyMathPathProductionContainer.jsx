@@ -837,6 +837,7 @@ export const MyMathPathProductionContainer = ({
       <PathSessionPlayer
         weeklyLabel={weeklyLabel}
         mainLandmark={mainLandmark}
+        keepAnswers
         onExit={onReturnToDashboard}
         session={session}
         questionInstance={currentQuestion}
