@@ -4,7 +4,7 @@ A safeguard with two forms of one change (below), and six separate ones at the e
 
 **24 December: the owner said yes (Q347) to the four sheet patches (`FOUR-JOINED`) and to `TEST-SCRATCHPAD-KEEPS-DRAWING`.** The strip, patch 1 and form 2 are not in that yes and still wait. "Waits for the owner" further down is older than this line. The scratchpad patch was cut again for main `498674247c56`: `2d9bd007388237694c59904dfec9337bf4df6c4c67de59c5b521ca926cb6e68d`, tree `f046e0001557` alone on that main, `70b6eae2eb73` after the four. Only a ledger record differs from `3b2dc93ef8b0`, which the rest of this page describes. `TEST-SCRATCHPAD-KEEPS-DRAWING-AFTER-SHEETS` is dead. [The table](../docs/handoffs/lanes/secure-test-squeeze.md#the-owners-yes-of-24-december-q347-against-these-patches)
 
-**25 December: the scratchpad patch is cut again on `1d0c8fcc1c88`** (sha256 `2d6b9f928f42`, tree `b7c758aaaedc`), and **the strip is dead**: the owner keeps the sheet. The four sheets need a new cut there. The page linked below has the state.
+**25 December: the scratchpad patch is cut again on `1d0c8fcc1c88`** (sha256 `2d6b9f928f42`, tree `b7c758aaaedc`), and **the strip is dead**: the owner keeps the sheet. The four sheets are cut again on top of it (sha256 `5aec4bd0007f`, end tree `2ede606e2685`). The page linked below has the state.
 
 **On main `df50a21a8c9c`** the cuts of that day: both approved patches apply with the same sha256 (trees `326d85482d8f` scratchpad alone, `4331df03015b` the four, `599cd4c9ff89` both), and every run owed there is green. [Results](../docs/handoffs/lanes/secure-test-squeeze.md#the-owners-yes-of-24-december-q347-against-these-patches)
 

@@ -1,12 +1,12 @@
 diff --git a/docs/plans/switch-ledger/notes/assignment-reference-sheet-formulas-fit.md b/docs/plans/switch-ledger/notes/assignment-reference-sheet-formulas-fit.md
 new file mode 100644
-index 000000000..9becdb558
+index 0000000000..ec99afe27f
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/assignment-reference-sheet-formulas-fit.md
 @@ -0,0 +1,12 @@
 +# The reference sheet never cuts a formula at its edge (lane: secure Test squeeze)
 +
-+`src/components/assessment/AssignmentReferenceSheet.jsx`, box **d**. On top of the three sheet patches. It changes what students see, so it **waits for the owner's yes**. There is no switch: it acts at once.
++`src/components/assessment/AssignmentReferenceSheet.jsx`, box **d**. On top of the three sheet patches. It changes what students see, and the owner said yes to it (Q347, Q356; O6, 25 December). There is no switch: it acts at once.
 +
 +**What was wrong.** With large text a formula ran past the edge of its card and read as another formula: "a² + 2ab + b² = (a + b)", with the square gone. At 200% text:
 +
@@ -18,13 +18,13 @@ index 000000000..9becdb558
 +Tests: `tests/platform/referenceSheetShell.test.mjs` and the hand-run `tests/browser/assignmentReferenceSheetRoom.mjs`, at every shape of the sheet, at 100%, 150% and 200% text, and when the text or the screen changes while it is open.
 diff --git a/docs/plans/switch-ledger/notes/assignment-reference-sheet-phone.md b/docs/plans/switch-ledger/notes/assignment-reference-sheet-phone.md
 new file mode 100644
-index 000000000..4c9722b46
+index 0000000000..f669729226
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/assignment-reference-sheet-phone.md
 @@ -0,0 +1,13 @@
 +# On a phone the reference sheet leaves the question in sight (lane: secure Test squeeze)
 +
-+`src/components/assessment/AssignmentReferenceSheet.jsx`, box **d (a fix)**. On top of `assignment-reference-sheet-room.md`. It changes what students see, so it **waits for the owner's yes**. There is no switch: it acts at once.
++`src/components/assessment/AssignmentReferenceSheet.jsx`, box **d (a fix)**. On top of `assignment-reference-sheet-room.md`. It changes what students see, and the owner said yes to it (Q347, Q356; O6, 25 December). There is no switch: it acts at once.
 +
 +On an ordinary assignment on a phone (under 720 wide) the sheet took 88% of the screen, all of it below the page's header, so a student never saw a formula and their numbers together. It now takes the lower 42% of an upright phone, or the right half of one held sideways. The question gets the rest and scrolls there, with Submit in reach. One press on ✕ closes the sheet.
 +
@@ -37,10 +37,10 @@ index 000000000..4c9722b46
 +Tests: `tests/platform/referenceSheetShell.test.mjs` and the hand-run `tests/browser/assignmentReferenceSheetRoom.mjs` (before: 3 phone sizes red, and all 9 keypad cases red).
 diff --git a/docs/plans/switch-ledger/notes/assignment-reference-sheet-room.md b/docs/plans/switch-ledger/notes/assignment-reference-sheet-room.md
 new file mode 100644
-index 000000000..dfc3e10cb
+index 0000000000..d16039c2b5
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/assignment-reference-sheet-room.md
-@@ -0,0 +1,18 @@
+@@ -0,0 +1,22 @@
 +# The reference sheet sits beside an assignment's question on a small screen (lane: secure Test squeeze)
 +
 +One effect in `src/components/assessment/AssignmentReferenceSheet.jsx`, box **d (a fix)**.
@@ -56,12 +56,16 @@ index 000000000..dfc3e10cb
 +| 844 by 390 | 842, half under the sheet | 403, none under it |
 +| 820 by 1180, 1024, 1366 | beside the sheet | the same |
 +
-+It changes what students see. There is no switch: it acts at once. No secure Test uses this file.
++It changes what students see; the owner said yes to it (Q347; O6, 25 December). There is no switch: it acts at once. No secure Test uses this file.
 +
 +Tests: `tests/platform/referenceSheetShell.test.mjs` and the hand-run `tests/browser/assignmentReferenceSheetRoom.mjs` (3 of 6 before, 6 of 6 after).
++
++## The join with polish set A, on `1d0c8fcc1c88`
++
++One line of set A's meets this file: `flex: 'none',` as the first line of `CLOSE` (reference-close-fits.md). It is kept as it stands. These patches add lines above `const CLOSE`, two lines before it, so git could not place them by itself. No line of set A's and no line of these patches is changed.
 diff --git a/docs/plans/switch-ledger/notes/assignment-reference-sheet-work-view.md b/docs/plans/switch-ledger/notes/assignment-reference-sheet-work-view.md
 new file mode 100644
-index 000000000..3d5ed0a91
+index 0000000000..3d5ed0a91f
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/assignment-reference-sheet-work-view.md
 @@ -0,0 +1,16 @@
@@ -82,26 +86,27 @@ index 000000000..3d5ed0a91
 +
 +Tests: `tests/platform/referenceSheetShell.test.mjs` and the hand-run `tests/browser/assignmentReferenceSheetRoom.mjs`.
 diff --git a/docs/plans/switch-ledger/src/components/assessment/AssignmentReferenceSheet.jsx.json b/docs/plans/switch-ledger/src/components/assessment/AssignmentReferenceSheet.jsx.json
-new file mode 100644
-index 000000000..2d4322bca
---- /dev/null
+index cd1d541c62..1bf7656296 100644
+--- a/docs/plans/switch-ledger/src/components/assessment/AssignmentReferenceSheet.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/assessment/AssignmentReferenceSheet.jsx.json
-@@ -0,0 +1,13 @@
-+[
-+{"key":"0511556c5752a196","at":"+151","box":"d","what":"what a student sees, waits for the owner's yes: with large text a formula too wide for the reference sheet is drawn smaller, not cut (assignment-reference-sheet-formulas-fit)"},
-+{"key":"1116ea1719f573d8","at":"+28,10","box":"d","what":"what a student sees, waits for the owner's yes: an assignment's reference sheet sits beside the question and beside Work View, takes less than half a phone, and never cuts a formula (assignment-reference-sheet-room, -phone, -work-view, -formulas-fit)"},
-+{"key":"3b6d9df742793a83","at":"+197,9","box":"d","what":"what a student sees, waits for the owner's yes: an assignment's reference sheet sits beside the question and beside Work View, takes less than half a phone, and never cuts a formula (assignment-reference-sheet-room, -phone, -work-view, -formulas-fit)"},
-+{"key":"4aebbf764210ca14","at":"+244,7","box":"d","what":"what a student sees, waits for the owner's yes: an assignment's reference sheet sits beside the question and beside Work View, takes less than half a phone, and never cuts a formula (assignment-reference-sheet-room, -phone, -work-view, -formulas-fit)"},
-+{"key":"5a26a72cb0728a5f","at":"+145","box":"d","what":"what a student sees, waits for the owner's yes: on a phone an assignment's reference sheet leaves the question in sight and sits under the keypads (assignment-reference-sheet-phone)"},
-+{"key":"6b11572345e7af75","at":"+187,6","box":"d","what":"what a student sees, waits for the owner's yes: an assignment's reference sheet sits beside the question and beside Work View, takes less than half a phone, and never cuts a formula (assignment-reference-sheet-room, -phone, -work-view, -formulas-fit)"},
-+{"key":"719c9e5b8d676c2f","at":"+282,3","box":"d","what":"what a student sees, waits for the owner's yes: an assignment's reference sheet sits beside the question and beside Work View, takes less than half a phone, and never cuts a formula (assignment-reference-sheet-room, -phone, -work-view, -formulas-fit)"},
-+{"key":"bae1632354e2d971","at":"+1","box":"d","what":"what a student sees, waits for the owner's yes: on a phone an assignment's reference sheet leaves the question in sight and sits under the keypads (assignment-reference-sheet-phone)"},
-+{"key":"ca134569267ddbe5","at":"+44,84","box":"d","what":"what a student sees, waits for the owner's yes: an assignment's reference sheet sits beside the question and beside Work View, takes less than half a phone, and never cuts a formula (assignment-reference-sheet-room, -phone, -work-view, -formulas-fit)"},
-+{"key":"ccf088d8c34151ca","at":"+240","box":"d","what":"what a student sees, waits for the owner's yes: on a phone an assignment's reference sheet leaves the question in sight and sits under the keypads (assignment-reference-sheet-phone)"},
-+{"key":"cdb4b67bd24f6913","at":"+235,3","box":"d","what":"what a student sees, waits for the owner's yes: on a phone an assignment's reference sheet leaves the question in sight and sits under the keypads (assignment-reference-sheet-phone)"}
-+]
+@@ -1,3 +1,14 @@
+ [
+-{"key":"36a81a3c82e651d0","at":"+35","box":"a","what":"The reference sheet's Close fits its button, for the owner's yes (notes/reference-close-fits.md)"}
++{"key":"0511556c5752a196","at":"+152","box":"d","what":"what a student sees, the owner said yes (Q347, Q356, O6): an assignment's reference sheet sits beside the question and beside Work View, takes less than half a phone, and never cuts a formula (assignment-reference-sheet-room, -phone, -work-view, -formulas-fit)"},
++{"key":"1116ea1719f573d8","at":"+28,10","box":"d","what":"what a student sees, the owner said yes (Q347, Q356, O6): an assignment's reference sheet sits beside the question and beside Work View, takes less than half a phone, and never cuts a formula (assignment-reference-sheet-room, -phone, -work-view, -formulas-fit)"},
++{"key":"36a81a3c82e651d0","at":"+35","box":"a","what":"The reference sheet's Close fits its button, for the owner's yes (notes/reference-close-fits.md)"},
++{"key":"3b6d9df742793a83","at":"+198,9","box":"d","what":"what a student sees, the owner said yes (Q347, Q356, O6): an assignment's reference sheet sits beside the question and beside Work View, takes less than half a phone, and never cuts a formula (assignment-reference-sheet-room, -phone, -work-view, -formulas-fit)"},
++{"key":"4aebbf764210ca14","at":"+245,7","box":"d","what":"what a student sees, the owner said yes (Q347, Q356, O6): an assignment's reference sheet sits beside the question and beside Work View, takes less than half a phone, and never cuts a formula (assignment-reference-sheet-room, -phone, -work-view, -formulas-fit)"},
++{"key":"5a26a72cb0728a5f","at":"+195","box":"d","what":"what a student sees, the owner said yes (Q347, Q356, O6): an assignment's reference sheet sits beside the question and beside Work View, takes less than half a phone, and never cuts a formula (assignment-reference-sheet-room, -phone, -work-view, -formulas-fit)"},
++{"key":"6b11572345e7af75","at":"+188,6","box":"d","what":"what a student sees, the owner said yes (Q347, Q356, O6): an assignment's reference sheet sits beside the question and beside Work View, takes less than half a phone, and never cuts a formula (assignment-reference-sheet-room, -phone, -work-view, -formulas-fit)"},
++{"key":"719c9e5b8d676c2f","at":"+283,3","box":"d","what":"what a student sees, the owner said yes (Q347, Q356, O6): an assignment's reference sheet sits beside the question and beside Work View, takes less than half a phone, and never cuts a formula (assignment-reference-sheet-room, -phone, -work-view, -formulas-fit)"},
++{"key":"bae1632354e2d971","at":"+1","box":"d","what":"what a student sees, the owner said yes (Q347, Q356, O6): an assignment's reference sheet sits beside the question and beside Work View, takes less than half a phone, and never cuts a formula (assignment-reference-sheet-room, -phone, -work-view, -formulas-fit)"},
++{"key":"ca134569267ddbe5","at":"+44,84","box":"d","what":"what a student sees, the owner said yes (Q347, Q356, O6): an assignment's reference sheet sits beside the question and beside Work View, takes less than half a phone, and never cuts a formula (assignment-reference-sheet-room, -phone, -work-view, -formulas-fit)"},
++{"key":"ccf088d8c34151ca","at":"+292","box":"d","what":"what a student sees, the owner said yes (Q347, Q356, O6): an assignment's reference sheet sits beside the question and beside Work View, takes less than half a phone, and never cuts a formula (assignment-reference-sheet-room, -phone, -work-view, -formulas-fit)"},
++{"key":"cdb4b67bd24f6913","at":"+287,3","box":"d","what":"what a student sees, the owner said yes (Q347, Q356, O6): an assignment's reference sheet sits beside the question and beside Work View, takes less than half a phone, and never cuts a formula (assignment-reference-sheet-room, -phone, -work-view, -formulas-fit)"}
+ ]
 diff --git a/src/components/assessment/AssignmentReferenceSheet.jsx b/src/components/assessment/AssignmentReferenceSheet.jsx
-index f65bab7e3..54aaa4199 100644
+index 89dc1c5c80..72907595b4 100644
 --- a/src/components/assessment/AssignmentReferenceSheet.jsx
 +++ b/src/components/assessment/AssignmentReferenceSheet.jsx
 @@ -1,4 +1,4 @@
@@ -215,9 +220,9 @@ index f65bab7e3..54aaa4199 100644
 +};
 +
  const CLOSE = {
+   flex: 'none',
    minWidth: 44,
-   minHeight: 44,
-@@ -54,7 +148,7 @@ export function ReferenceSheetContent({ sheet }) {
+@@ -55,7 +149,7 @@ export function ReferenceSheetContent({ sheet }) {
              {section.items.map((item) => (
                <li key={item.id} data-reference-sheet-item={item.id} style={{ border: '1px solid var(--mm-border)', borderRadius: 10, padding: '8px 12px', background: 'var(--mm-surface)', minWidth: 0 }}>
                  {item.label ? <div style={{ fontSize: 'calc(12.5 * var(--mm-px))', fontWeight: 800, color: 'var(--mm-text-muted)' }}>{item.label}</div> : null}
@@ -226,7 +231,7 @@ index f65bab7e3..54aaa4199 100644
                  {item.note ? <div style={{ marginTop: 2, fontSize: 'calc(13 * var(--mm-px))', color: 'var(--mm-text-muted)' }}>{item.note}</div> : null}
                </li>
              ))}
-@@ -90,16 +184,25 @@ export default function AssignmentReferenceSheet({ sheet, open = false, onOpenCh
+@@ -91,16 +185,25 @@ export default function AssignmentReferenceSheet({ sheet, open = false, onOpenCh
    const onOpenChangeRef = useRef(onOpenChange);
    onOpenChangeRef.current = onOpenChange;
  
@@ -259,7 +264,7 @@ index f65bab7e3..54aaa4199 100644
  
    // Opening: take focus into the panel, say so to the other tool, and remember
    // what opened it. Closing: hand focus back there, unless another tool just
-@@ -138,8 +241,13 @@ export default function AssignmentReferenceSheet({ sheet, open = false, onOpenCh
+@@ -139,8 +242,13 @@ export default function AssignmentReferenceSheet({ sheet, open = false, onOpenCh
    if (!sheet || !open || typeof document === 'undefined') return null;
  
    const placement = narrow
@@ -275,7 +280,7 @@ index f65bab7e3..54aaa4199 100644
  
    // Portalled to the body: inside the question it would sit in that column's
    // stacking context, under Work View whatever its own layer says.
-@@ -171,13 +279,16 @@ export default function AssignmentReferenceSheet({ sheet, open = false, onOpenCh
+@@ -172,13 +280,16 @@ export default function AssignmentReferenceSheet({ sheet, open = false, onOpenCh
          ...placement,
        }}
      >
@@ -297,7 +302,7 @@ index f65bab7e3..54aaa4199 100644
        </header>
        <div style={{ padding: '12px 16px 20px' }}>
 diff --git a/tests/browser/assignmentGraphingCalculatorMain.jsx b/tests/browser/assignmentGraphingCalculatorMain.jsx
-index dc87d7a73..31a8c051a 100644
+index dc87d7a732..31a8c051a8 100644
 --- a/tests/browser/assignmentGraphingCalculatorMain.jsx
 +++ b/tests/browser/assignmentGraphingCalculatorMain.jsx
 @@ -5,6 +5,7 @@
@@ -337,7 +342,7 @@ index dc87d7a73..31a8c051a 100644
  
 diff --git a/tests/browser/assignmentReferenceSheetRoom.mjs b/tests/browser/assignmentReferenceSheetRoom.mjs
 new file mode 100644
-index 000000000..6f3b647f6
+index 0000000000..6f3b647f63
 --- /dev/null
 +++ b/tests/browser/assignmentReferenceSheetRoom.mjs
 @@ -0,0 +1,246 @@
@@ -588,7 +593,7 @@ index 000000000..6f3b647f6
 +await browser.close();
 +process.exit(misses ? 1 : 0);
 diff --git a/tests/platform/referenceSheetShell.test.mjs b/tests/platform/referenceSheetShell.test.mjs
-index 3bca1db92..ff25d6a26 100644
+index 3bca1db926..ff25d6a269 100644
 --- a/tests/platform/referenceSheetShell.test.mjs
 +++ b/tests/platform/referenceSheetShell.test.mjs
 @@ -219,3 +219,81 @@ test('the work bar offers the button only for a sheet the question has, and load
