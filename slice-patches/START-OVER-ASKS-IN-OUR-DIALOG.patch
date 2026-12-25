@@ -1,4 +1,4 @@
-From 7faf52d58d8fd0521317297fc2957806d124c665 Mon Sep 17 00:00:00 2001
+From 7ca260cca13e3237b9e5573c5bf6b47863c747ac Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 16:14:34 +0000
 Subject: [PATCH] Start over in step-by-step algebra asks in the app's own
@@ -6,12 +6,12 @@ Subject: [PATCH] Start over in step-by-step algebra asks in the app's own
 
 Claude-Session: https://claude.ai/code/session_01L3q7PRTjz8iYnwYJzSFWut
 ---
- .../notes/start-over-asks-in-our-dialog.md    | 13 +++
+ .../notes/start-over-asks-in-our-dialog.md    | 13 ++++
  .../src/StepByStepAlgebraCore.jsx.json        |  4 +
- src/StepByStepAlgebraCore.jsx                 | 78 ++++++++++--------
- .../stepAlgebraOperandDraftJourneys.mjs       | 79 +++++++++++++++++--
- .../stepAlgebraStartOverAsks.test.mjs         | 57 +++++++++++++
- 5 files changed, 194 insertions(+), 37 deletions(-)
+ src/StepByStepAlgebraCore.jsx                 | 78 +++++++++++--------
+ .../stepAlgebraOperandDraftJourneys.mjs       | 51 ++++++++++--
+ .../stepAlgebraStartOverAsks.test.mjs         | 57 ++++++++++++++
+ 5 files changed, 167 insertions(+), 36 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/start-over-asks-in-our-dialog.md
  create mode 100644 tests/platform/stepAlgebraStartOverAsks.test.mjs
 
@@ -158,89 +158,61 @@ index 8608c16b950c11611c767d12d9f4dc28bf524182..e2bad1c87d014e789d9c65a8cd126a32
  
    const attemptMove = async (operation, _originSide = 'left', placementBySideOverride = null) => {
 diff --git a/tests/browser/teacherWorkflow/stepAlgebraOperandDraftJourneys.mjs b/tests/browser/teacherWorkflow/stepAlgebraOperandDraftJourneys.mjs
-index e3965326fa10494eb97d38d133390b315ada1080..3e6b7ce787426a2a72499b7628d90491fa294c6c 100644
+index 25a57d3eefb1af234763b3418002a28ab1142694..9be93ec50e318ba74ddadc812219d41a92e897b7 100644
 --- a/tests/browser/teacherWorkflow/stepAlgebraOperandDraftJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/stepAlgebraOperandDraftJourneys.mjs
 @@ -4,7 +4,7 @@
  //   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &
  //   node tests/browser/teacherWorkflow/stepAlgebraOperandDraftJourneys.mjs
  //
--//   ONLY=fresh,cancelled,reload,stepped,phone   some journeys (names below)
-+//   ONLY=fresh,cancelled,reload,stepped,phone,startover   some journeys (names below)
+-//   ONLY=fresh,cancelled,reload,stepped,phone,leftasking   some journeys (names below)
++//   ONLY=fresh,cancelled,reload,stepped,phone,leftasking,startover   some journeys (names below)
  //   REPEAT=<n>       random races of each journey at each speed (default 2)
  //   THROTTLE=1,4,6   CPU throttling rates the races run at (default 1,4), set
  //                    once the question is on screen
-@@ -49,6 +49,12 @@
- //              which was typed for 3x − 5 = 10 — saved steps still win.
- //   phone      fresh, on a 390×844 phone: Divide and 3 tapped, the 3 on the
- //              math keypad.
-+//   startover  "Start over" on the board asks in the app's own dialog, not the
-+//              browser's (polish row 433): Escape keeps the work, Start over
-+//              clears it; answered after the student has left the question, it
-+//              clears nothing. Laptop and phone. In the new student view with
-+//              STUDENT_VIEW=new, on the harness that builds it
-+//              (newStudentView.vite.config.mjs); the page says which view it is.
+@@ -52,7 +52,10 @@
+ //   leftasking  "Start this question over?" is asked, the student leaves the
+ //              question by the browser's Forward, and presses "Start over" on
+ //              the dialog that stays: the saved step they left is still there.
+-//              Laptop and phone. In the new student view with
++//   startover   the board's own "Start over" asks in the app's own dialog, not
++//              the browser's (polish row 433): Escape keeps the work, Start
++//              over clears it; left while it asks, it clears nothing.
++//              Both: laptop and phone. In the new student view with
+ //              STUDENT_VIEW=new, on the harness that builds it
+ //              (newStudentView.vite.config.mjs); the page says which view it is.
  //
- // Exit code 1 on any failure.
- 
-@@ -58,7 +64,7 @@ const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/
+@@ -64,7 +67,7 @@ const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/
  
  const ORIGIN = process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188';
  const PAGE = `${ORIGIN}/tests/browser/teacherWorkflow/index.html`;
--const JOURNEYS = ['fresh', 'cancelled', 'reload', 'stepped', 'phone'];
-+const JOURNEYS = ['fresh', 'cancelled', 'reload', 'stepped', 'phone', 'startover'];
+-const JOURNEYS = ['fresh', 'cancelled', 'reload', 'stepped', 'phone', 'leftasking'];
++const JOURNEYS = ['fresh', 'cancelled', 'reload', 'stepped', 'phone', 'leftasking', 'startover'];
  const ONLY = process.env.ONLY ? process.env.ONLY.split(',') : null;
  const REPEAT = Number(process.env.REPEAT ?? 2);
  const THROTTLE = (process.env.THROTTLE || '1,4').split(',').map(Number).filter((rate) => rate >= 1);
-@@ -164,7 +170,7 @@ const readLanded = async (page, rate) => {
- 
- /* ------------------------------------------------------------- devices */
- 
--const openDevice = async ({ server = null, storageState = null, device = 'chromebook', rate = 1, hold = true } = {}) => {
-+const openDevice = async ({ server = null, storageState = null, device = 'chromebook', rate = 1, hold = true, view = '' } = {}) => {
-   const context = await newSchoolContext(browser, { ...DEVICES[device], ...(storageState ? { storageState } : {}) });
-   if (server) {
-     await context.addInitScript(([key, value]) => {
-@@ -177,7 +183,7 @@ const openDevice = async ({ server = null, storageState = null, device = 'chrome
-   await context.addInitScript(installOperandWatch);
-   const page = await context.newPage();
-   page.on('pageerror', (error) => failures.push(`page error: ${error.message}`));
--  await page.goto(`${QUESTION}?${AS_STUDENT}${hold ? '&draftReadHold=1' : ''}`, { timeout: 180_000 });
-+  await page.goto(`${QUESTION}?${AS_STUDENT}${hold ? '&draftReadHold=1' : ''}${view}`, { timeout: 180_000 });
-   await operationButton(page, 'Divide by').waitFor({ timeout: 180_000 });
-   // The race is run slowed: the student's presses, the read landing, the
-   // settle and any remount (the app's own first load is not).
-@@ -247,7 +253,7 @@ await pageA.locator('button.algebra-composer-cancel').click();
+@@ -253,7 +256,7 @@ await pageA.locator('button.algebra-composer-cancel').click();
  const cancelledA = await savedWhen(pageA, (saved) => saved && !saved.armedTile);
  check(cancelledA && !cancelledA.armedTile && cancelledA.operand === '', 'A: the cancelled operation reaches the server copy', JSON.stringify(cancelledA));
  SERVERS.cancelled = await serverDb(pageA);
--if (wanted('stepped')) {
-+if (wanted('stepped') || wanted('startover')) {
+-if (wanted('stepped') || wanted('leftasking')) {
++if (wanted('stepped') || wanted('leftasking') || wanted('startover')) {
    check(await addFive(pageA), 'A: Add 5 on both sides, the 5s crossed out, 10 + 5 simplified (3x = 15)');
    const steppedA = await savedWhen(pageA, (saved) => saved?.workSteps?.length === 1);
    check(steppedA?.workSteps?.length === 1, 'A: the step reaches the server copy', JSON.stringify(steppedA?.equation));
-@@ -349,8 +355,69 @@ const runJourney = async (journey) => {
-   }
+@@ -397,8 +400,46 @@ const leftAsking = async (device) => {
  };
+ if (wanted('leftasking')) for (const device of ['chromebook', 'phone']) await leftAsking(device);
  
-+/* ================================================ Start over, in our dialog */
++/* ================================================ the board's own Start over */
 +
-+const NEW_VIEW = process.env.STUDENT_VIEW === 'new';
 +const startOver = async (device) => {
-+  const label = `startover, ${NEW_VIEW ? 'new view' : 'today\'s view'}, ${device}`;
-+  const { context, page } = await openDevice({ server: SERVERS.stepped, device, hold: false, view: NEW_VIEW ? '&studentView=new' : '' });
-+  const drawn = await page.locator('html[data-student-view="new"]').count() > 0 && await page.locator('[data-student-frame-places]').count() > 0;
-+  check(drawn === NEW_VIEW, `${label}: that is the view on the screen`);
++  const { context, page, label, board, back, leave } = await onTheSavedStep('startover', device);
 +  const native = [];
 +  page.on('dialog', async (dialog) => { native.push(dialog.message()); await dialog.dismiss(); });
-+  const shows = async (equation) => {
-+    for (let tries = 0; tries < 40 && await equationShown(page) !== equation; tries += 1) await settle(page, 250);
-+    return await equationShown(page) === equation;
-+  };
-+  check(await shows('3x=15'), `${label}: the saved step is on the board (3x = 15)`);
-+  const button = page.locator('button.algebra-reset-work').first();
 +  const asked = page.getByRole('alertdialog', { name: 'Start this problem over?' });
-+  const press = async () => { await button.click(); await asked.waitFor({ timeout: 15_000 }).catch(() => {}); return asked.count(); };
++  const press = async () => { await board.click(); await asked.waitFor({ timeout: 15_000 }).catch(() => {}); return asked.count(); };
++  const answer = (name) => asked.getByRole('button', { name, exact: true }).click();
 +  check(await press() === 1 && native.length === 0, `${label}: it asks in the app's own dialog`, native.join(' | '));
 +  if (!await asked.count()) { await context.close(); return; }
 +  const text = (await asked.innerText()).replace(/\s+/g, ' ');
@@ -254,39 +226,25 @@ index e3965326fa10494eb97d38d133390b315ada1080..3e6b7ce787426a2a72499b7628d90491
 +  await asked.waitFor({ state: 'detached', timeout: 15_000 });
 +  await settle(page, 300);
 +  check(await equationShown(page) === '3x=15', `${label}: Escape keeps the work`);
-+  check(await button.evaluate((node) => node === document.activeElement), `${label}: and the keyboard is back on the button`);
-+  // Left while it asks, by the browser's own Forward (out by the page's arrow and Back first, so there is a Forward), then
-+  // Start over on the dialog that stayed. The saved step is still there.
-+  await page.locator('button.mathmaster-unified-nav-back:visible').first().click();
-+  await button.waitFor({ state: 'detached', timeout: 15_000 }).catch(() => {});
-+  await page.goBack();
-+  check(await button.waitFor({ timeout: 60_000 }).then(() => shows('3x=15'), () => false), `${label}: out of the question and in again, the step is there`);
++  check(await board.evaluate((node) => node === document.activeElement), `${label}: and the keyboard is back on the button`);
 +  await press();
-+  await page.goForward();
-+  await button.waitFor({ state: 'detached', timeout: 15_000 }).catch(() => {});
-+  check(await page.locator('button.algebra-reset-work').count() === 0, `${label}: the student leaves the question while it asks`);
-+  check(await asked.count() === 1, `${label}: the dialog is still there`);
-+  if (await asked.count()) await asked.getByRole('button', { name: 'Start over', exact: true }).click();
-+  await settle(page, 4000);
-+  const left = await savedDraft(page);
-+  check(left?.workSteps?.length === 1, `${label}: and nothing of the work they left is cleared`, JSON.stringify(left?.workSteps?.length));
-+  await page.goBack();
-+  check(await button.waitFor({ timeout: 60_000 }).then(() => shows('3x=15'), () => false), `${label}: back on the question, the step is there`);
++  check(await leave() && await asked.count() === 1, `${label}: the student leaves while it asks, and the dialog stays`);
++  await answer('Start over');
++  await settle(page, 2000);
++  check(await back(), `${label}: back on the question, the step is there`, await equationShown(page).catch(() => ''));
 +  await press();
-+  await asked.getByRole('button', { name: 'Start over', exact: true }).click();
-+  check(await shows('3x-5=10'), `${label}: Start over clears it (3x − 5 = 10)`, await equationShown(page));
++  await answer('Start over');
++  check(await shows(page, '3x-5=10'), `${label}: Start over clears it (3x − 5 = 10)`, await equationShown(page));
 +  const saved = await savedWhen(page, (draft) => !draft?.workSteps?.length);
 +  check(!saved?.workSteps?.length, `${label}: and the saved copy is cleared too`, JSON.stringify(saved?.workSteps));
 +  check(native.length === 0, `${label}: the browser's own box never opened`, native.join(' | '));
 +  await context.close();
 +};
-+if (wanted('startover')) {
-+  for (const device of ['chromebook', 'phone']) await startOver(device);
-+}
++if (wanted('startover')) for (const device of ['chromebook', 'phone']) await startOver(device);
 +
  for (const journey of JOURNEYS) {
--  if (!wanted(journey)) continue;
-+  if (journey === 'startover' || !wanted(journey)) continue;
+-  if (journey === 'leftasking' || !wanted(journey)) continue;
++  if (['leftasking', 'startover'].includes(journey) || !wanted(journey)) continue;
    await runJourney(journey);
  }
  
