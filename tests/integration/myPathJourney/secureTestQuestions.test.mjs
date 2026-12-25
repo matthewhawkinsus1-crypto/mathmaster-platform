@@ -15,9 +15,9 @@ import { db, emptyProject, fns, repo } from './journeyHarness.mjs';
 import { TEST_ON_HOLD } from '../../../functions/shared/heldSecureQuestions.mjs';
 import { certAssessmentPolicy, certAssignment } from '../../fixtures/testCycleCertificationFixture.mjs';
 import { publishedSecureFiles, withNewNumbers } from '../support/testGivenBeforeTheHold.mjs';
+import { ROOT_ADMIN_EMAIL } from '../../support/standInAdministrator.mjs';
 
 const require = createRequire(import.meta.url);
-const { ROOT_ADMIN_EMAIL } = require(path.join(repo, 'functions/lib/auth.js'));
 const { compilePathRecordForStorage } = require(path.join(repo, 'functions/lib/pathFirestoreShape.js'));
 
 const TEACHER = 'closed-teacher@example.com';
