@@ -132,7 +132,7 @@ await group('T1', async (context) => {
   });
   await step('T103', 'open a class by keyboard (Classes, then Algebra I Period 1)', page, async () => {
     await nav(page, 'Classes');
-    await byKeyboard(page, /^Algebra I — Period 1 Period 1/);
+    await byKeyboard(page, /^Algebra I — Period 1( Period 1)? ?12 students/);
     await see(page, /Today's lessons/);
   });
   await step('T104', 'class hub shows 12 students, lessons and roster', page, async () => {
