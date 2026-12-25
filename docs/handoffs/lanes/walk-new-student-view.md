@@ -27,7 +27,7 @@ Lane of the lanes lead. Branch `claude/lane-walk-new-student-view`. Audit: the s
 - **S14, patches 6 and 9.** "On every screen": with 9, sentences and the question's own text have it. Printed worksheets are drawn by other code and do not.
 - **S15, patch 7.** "Response:", "Responses:" and "Matches:" come off the card. A few tools end another way ("Points:" on a graph, for one) and still show it, as today.
 
-**The audit's word (student polish audit, its page at `c12f303bb`): TAKE for 1 and 2; TAKE for 4, 5, 6 and 7 once the owner says yes.** **TAKE for 8 and for 7's new hash; TAKE WITH CHANGE for 9's first cut** (its page at `0c16593aa`). The change it asked for is in the new cut `c18077c2cdea`, which it has not read yet. Patch 6's note was corrected too, so its hash is new; its code is not. Patch 7's note was corrected afterwards, as the audit asked, so its hash is new: no line of code or test changed. It takes "Response:", "Responses:" and "Matches:" off the Scratchpad's card; a tool whose details end another way ("Points:", for one) still shows them, as today.
+**The audit's word (student polish audit, its page at `ddffd8474`): TAKE for all eight, at the hashes above, end tree `0cf5fe98b98c`.** It also ran the 1,344 platform tests that name a changed file on that tree: all pass.
 
 **Pictures, before and after**, in CI's fonts, made-up students only: [1](walk-new-student-view/1-phone-row-due.jpg), [2](walk-new-student-view/2-crumb.jpg), [4](walk-new-student-view/4-review-go.jpg), 5 [before](walk-new-student-view/5-live-before.jpg) and [after](walk-new-student-view/5-live-after.jpg), [6](walk-new-student-view/6-marks.jpg), [7](walk-new-student-view/11-scratchpad.jpg), [8](walk-new-student-view/12-side-menu-larger-text.jpg). In picture 2 the two sides are two different made-up assignments; in pictures 6 and 7 the "before" is the preview build, where these parts are drawn by the same code as main's.
 
@@ -42,7 +42,7 @@ Lane of the lanes lead. Branch `claude/lane-walk-new-student-view`. Audit: the s
 
 **A red, found and cured before anything rested on it:** the first cut of patch 9 (`ee4eebf09b50`) turned one of main's own platform tests red (`promptLineBreaks.test.mjs`, 804 of 805): it had rewritten the line of source that test looks for. The new cut keeps that line; the test passes unedited.
 
-**Not finished, so nothing is ready:** CI's `polish-screens` (running on all eight, on the new main), 16 CI jobs that open the changed screens (queued on all eight), and the audit's word on patch 9's new cut and on 6's new hash. The full platform suite is not run, by the brief.
+**Not finished, so nothing is ready:** CI's `polish-screens` (running on all eight, on the new main), 16 CI jobs that open the changed screens (queued on all eight). The full platform suite is not run, by the brief.
 
 **One expectation of main's own check is changed, in patch 5.** `tests/browser/liveChallengeShellQa.mjs`, the line that works out the sentence each results card must say. Old: the model's place sentence. New: the model's sentence, told whether the round earned nothing. It still asks for that exact sentence. Main's own copy against the patched app is queued. It must be red at that one place.
 
