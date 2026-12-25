@@ -1,5 +1,9 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
+## 25 Dec, 17:19 UTC: audit two takes the new set of fifteen too, on two conditions
+
+- **Audit two, 17:19 UTC, in full:** "AUDIT TWO: SET-OF-FIFTEEN 154b03351d92 and ONE-SUBMIT 4db7ac52c47f: TAKE, once your browser jobs are green and the owner has answered on the four. The edited check passes on the fifteen and goes red with the comparison pushed 24 px down; main's own copy is red only at that place."
+
 ## 25 Dec, 17:04 UTC: audit two takes the set of eleven once its browser jobs are green; they go first
 
 - **Audit two, 17:03 UTC, in full:** "AUDIT TWO: SET-OF-ELEVEN e5b1e6dcc462, tree 801abf25f984: TAKE, once your browser jobs are green on it. Full journeys here: 260 of 260, exit 0. The new fifteen 154b03351d92 and ONE-SUBMIT 4db7ac52c47f rebuild to your trees and differ only by the edit and its note line; my run on that check, and a break of it, are next."
