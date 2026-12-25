@@ -2,6 +2,28 @@
 
 Branch `claude/lane-keyboard-names-new-views`. Audit: audit three. Newest entry on top.
 
+## 25 December 2026, 18:17 UTC: patches 2 and 3 cut again after CI's jobs turned red on them, all four on main `6542e086487e132ddb910dacb32ac95466f08306`. NOT READY YET: the browser jobs run again, the audit reads 2 and 3 again, tests/tools is owed
+
+| File in `slice-patches/` | sha256 | Tree after it | Audit three |
+| --- | --- | --- | --- |
+| `1-NEW-VIEWS-KEEP-KEYBOARD-PLACE.patch` | `a9c2b21f47ee68da85a6a57f4990fa00a68f21e45d6918066e6bf42d6f7c01fa` | `2cf034e2bc26` | TAKE, 16:51 UTC; same file |
+| `2-NEW-VIEWS-NAMES-SAY-WHO.patch` | `f973c54f1b60c0bba4ed1283cc5bebe77b022e0e4c47ab9a298dcab3463f5f97` | `017e6caa9b77` | its word was on `f1c3a3239776`, now VOID |
+| `3-NEW-VIEWS-FIND-HEARD.patch` | `08329494546aa4c19e798cc1bd4be2747458c16f9b7c851b9ee2c39900ee517d` | `09d0519ac251` | its word was on `cc392a1d52b8`, now VOID |
+| `4-NEW-TEACHER-VIEW-PAGE-TITLES.patch` | `fc70c9baa0ea46b2615b7242dbe2706147ad5c473c7d39b63f29d06c220a69e4` | `171480838596` | TAKE once the owner says yes; same file |
+
+**CI's jobs on the cut before (tree `f6b9c89b9039`, main `ec2d0ec5700a`), through the rig, 16:47 to 18:12 UTC, no alarm: 6 of 9 passed, 3 failed, and all three were these patches' fault.**
+
+| Job | Result | Why |
+| --- | --- | --- |
+| `polish-screens`, `teacher`, `private-controls`, `browser-accessibility-new-teacher-view`, `browser-accessibility-keyboard-and-names`, `pass3-student-screens-2` | pass | |
+| `teacher-new-view` (`newTeacherViewParityJourneys.mjs`) | FAIL, 4 steps | patch 2: main's check asks for buttons named exactly "Close Classwork", "+1 attempt", "Details" |
+| `app-urls` (`refusedControlsInWordsJourneys.mjs`) | FAIL | patch 2: the same, "Close" |
+| `browser-accessibility-ratchet` (`accessibilityCertification.mjs`) | FAIL, 2 scenes | patch 3: it finds Find's box as a search box, and the patch had made it a combo box |
+
+**What changed.** No check of main's was edited. Patch 2: the lesson controls keep their names, and stand in a group named "Warm-Up, Systems of Equations — Lesson 3"; "Details" is as on main. Patch 3: the box stays a search box and still says which result is chosen.
+
+**Ran on this cut:** `refusedControlsInWordsJourneys.mjs` passes; the three changed cases (lesson, TEAMS, Find) pass; 909 of 909 near platform tests; ledger 0; lint 0. **First load by content: sign-in 0, student Home 0, teacher Home +18 bytes** (it was +52), all in `ClassLessonControls`.
+
 ## 25 December 2026, 16:47 UTC: patch 1 with audit three's change, all four on main `ec2d0ec5700ad47fd8972fba3ffc81d9eded20b2`. NOT READY YET: the browser jobs, first load and tests/tools are owed
 
 | File in `slice-patches/` | sha256 | Tree after it | Audit three, 16:40 UTC |
@@ -16,8 +38,6 @@ Branch `claude/lane-keyboard-names-new-views`. Audit: audit three. Newest entry 
 - **The 11 cases in `accessibilityFixes.mjs`, sealed rig, on this tree's code: 11 of 11.** All 11 have now been seen red on main: ten on `bbd2fce5a`, the title case on `ec2d0ec57`.
 - **On the end tree:** 909 of 909 near platform tests, ledger order test among them; ledger 0; lint 0.
 - **Stopped, and counted for nothing:** two earlier browser runs, on trees `a5eb5c7bae29` and `ebd80d7159d6`, both replaced.
-
-# Earlier entries
 
 ## 25 December 2026, 16:22 UTC: four patches, cut on main `bbd2fce5a9fd5a16d15ecfcb3fb7b024e7cf42f9`, for the audit to read. NOT READY YET: the audit's word and the browser jobs are owed
 
@@ -54,7 +74,7 @@ Apply in this order. 1, 2 and 3 also apply alone; 4 needs 1 under it. No server 
 | KN2 | 2 (OWNER-GATED) | May a screen reader hear "Reset PIN for" with the student's name, "Send now for" with the class, and so on, where it now hears the same words many times? Nothing on the screen changes; it reaches both teacher views | Yes |
 | KN3 | 3 (OWNER-GATED) | May Find tell a screen reader how many results there are and which one is chosen? Nothing on the screen changes; both teacher views | Yes |
 | KN4 | 4 (OWNER-GATED) | In the new teacher view, may the browser tab say "Contact" and "Outlook", as the screen does, in place of "Parent Contacts" and "Grade Transfer"? | Yes |
-| KN5 | 2 (OWNER-GATED) | May teacher Home be 52 bytes larger to open (measured by audit three), so a screen reader says which lesson each button is for? | Yes |
+| KN5 | 2 (OWNER-GATED) | May teacher Home be 18 bytes larger to open, so a screen reader says which lesson each group of buttons is for? | Yes |
 
 ## Polish notes
 
@@ -69,7 +89,7 @@ Seen on the repository's test school with stand-in Firebase, sealed rig, 1366 by
 | K5. TEAMS, Sync (F48) | Four each of "Send now", "Save sections", "TEAMS section(s)", "Details and TEAMS sections", no class named. **Patch 2** | no | teacher | TeamsSyncClassCard.jsx | test school |
 | K6. Plan, Pacing | 49 each of "Open now", "Recommend", "Make priority", "Hide", no skill named. **Patch 2** | no | teacher | PacingControls.jsx | test school |
 | K7. Setup, Accounts (P56) | 28 "Reset PIN" and 4 "Create code", no student or class named. **Patch 2** | no | teacher | src/SignInAccess.jsx | test school |
-| K8. Home's lesson controls (F42); To review | "Close", "Open now", "Details", "+1 attempt" name no lesson; "Open work" and "Close review" name no student. **Patch 2** | no | teacher | ClassLessonControls.jsx, ToReview.jsx | test school |
+| K8. Home's lesson controls (F42); To review | "Close", "Open now", "Details", "+1 attempt" name no lesson; "Open work" and "Close review" name no student. **Patch 2** ("Details" is left: main's check asks for exactly that name) | no | teacher | ClassLessonControls.jsx, ToReview.jsx | test school |
 | K9. Class page, "View Grades"; an assignment's details, "Work" | The same name for every student. **Patch 2** | no | teacher | src/ClassesWorkspace.jsx, AssignmentHub.jsx | test school |
 | K10. Setup, Schedule, "Use A Day Today" | Which day is on is told by colour alone, and a change is silent. **Patch 2** | no | teacher | ClassScheduleSettings.jsx | test school |
 | K11. Live room, Attendance | "Present", "Late", "Absent" eight times, tied to no student. **Patch 2** | no | teacher | LiveAttendancePanel.jsx | test school |
