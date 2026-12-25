@@ -1,5 +1,14 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
+## 25 Dec, 16:13 UTC: the owner's yes for the function cards (O75) and the example heard (O72)
+
+- **From the lanes lead, 16:11 UTC, in short:** the owner answered the questions digest between 15:59 and 16:10 (`docs/handoffs/lanes-lead.md` on `claude/lanes-lead`, "OWNER'S ANSWERS"). A yes there is a yes to build and to the words as the digest gave them; the merge is still asked by number. A patch on an answered number goes to READY once its cut, its audit's word and its jobs are in; if it shows anything the digest's line did not say, it is still owner-gated. A lane that finishes takes the next row: a walk's fault nobody holds, then the next open row of the polish walk page that shows on a new view; a CLAIM line first.
+- **Yes, now approved work:** `FUNCTION-CARDS-IN-THE-LAB` `79fd49b388d3`, unchanged (O75, group 3, 16:00 UTC; the digest's line names the student's two columns). `EXAMPLE-ABOVE-IS-HEARD` (O72, group 4, 16:00 UTC), cut again only to name the yes in its note and ledger words: **`31bc8abf5349`**, tree `e647756886e1` (void `a39ed74e6f7b`).
+- **All five approved files together** on main `bbd2fce5a9fd` (491, 148 and 229, the cards, the example): tree `69ceb41488c1`, ledger 0 in one step, order test 14 of 14, own 32 of 32.
+- **Row 492 is still OWNER-GATED, though O31 was answered yes:** the digest's line says every part of the screen takes the student's two colours. It does not say that right and wrong are then told by words and marks and no longer by green and red, which this patch does. It also overlaps the accessibility lane's row 226, whose pictures O31 was about.
+- **Not in the digest, so still OWNER-GATED:** rows 85, 88, 285, 295, 326, 346, 356, 557, `CORRECT-KEEPS-THE-WORK` and the Powers panel's z². Sent to the lead as one-line questions.
+- **`polish-screens` on the approved tree (491, 148, 229: `7b04d7dddcfe`):** 55 steps of 55 exit 0. `pass3-student-journeys` is under way.
+
 ## 25 Dec, 15:43 UTC: lanes are open again; everything is cut on main's tip `bbd2fce5a9fd`
 
 - **The lanes lead's work order of 15:40 UTC, 25 December, in short** (whole text: `docs/handoffs/lanes/lane-rules.md` on `claude/lanes-lead`): the base is main's tip when you cut; `0ebb7031917e` is dead. A claim no longer waits: check the open pull requests, the polish walk page and main, send one line, build. Work that needs the owner's word is built on the lane's recommendation and marked OWNER-GATED with a one-line question. READY needs: a cut on main's tip, the audit's word on that cut, CI's job `polish-screens` on the end tree with the jobs that open the changed screens, the ledger over the whole set in one step with its order test, own tests. No full suite for a recut that changes no product line. New views only.
