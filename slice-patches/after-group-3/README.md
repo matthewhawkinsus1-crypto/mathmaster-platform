@@ -10,7 +10,21 @@
 
 **Against the cuts the audits took** (`5d256f4012ef`, `d6b134733968`, `19b14d0047ec`): no added or removed line outside the ledger differs. W differs in blob names only. The class choice: main changed the end of one line beside it in `TeacherWorkspace.jsx`; its two ledger records now name Q487. The Language tools patch is the question frame lane's: its one ledger record joins group 3's two in `MathToolMobileLayout.css.json`.
 
-The ledger, measured once from main over all five patches: exit 0. Everything below this line is the record of earlier cuts.
+**All five on, tree `296e466caef2`, 25 December:**
+
+| Check | Result |
+| --- | --- |
+| Ledger, once from main over the whole set; lint | exit 0 |
+| CI job `polish-screens` | 53 of 54. The red step, `noDatabaseTextJourneys.mjs`, passed when repeated, and fails at random on plain main too (1 of 14 there, 2 of 14 here) |
+| `accessibilityFixes.mjs` | 65 of 65 (audit eight's run too) |
+| The commands of CI's "Tool tests, audits, builds and lint" job, but `npm ci` | 21, each exit 0 |
+| `readAloudTranslate.mjs` | all pass |
+| The 617 platform test files that name a changed file | 6,276 pass, 0 fail |
+| First load against main, as written | sign-in +1,066, a student's Home +3,511, a teacher's Home +3,512 |
+| Full platform suite | not run on this tree (only when the lead asks) |
+| Audits | eight: TAKE on groups 2 and 3 and the Language tools; nine: TAKE on W and the class choice |
+
+Everything below this line is the record of earlier cuts.
 
 ## Earlier: a fix for group 1, group 1 on top of #926, and patch W
 

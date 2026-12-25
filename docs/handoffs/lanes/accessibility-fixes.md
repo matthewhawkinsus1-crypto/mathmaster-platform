@@ -5,13 +5,20 @@
 | Patches | State |
 | --- | --- |
 | Group 1 and its fix | **on main** since 24 December (#928, `96734c77e`) |
-| Groups 2 and 3, `slice-patches/groups/` | **ready to merge**: audit eight TAKE, the owner's yes Q476 |
-| "Assign to class" (W), `slice-patches/after-group-3/` | **ready to merge**: audit nine TAKE, the owner's yes Q476 |
-| A class chosen while a page opens, `slice-patches/after-group-3/` | **ready to merge**: audit nine TAKE, the owner's yes Q487 |
+| Groups 2 and 3, `slice-patches/groups/` | cut on main `d2dd8fd1da66`: audit eight TAKE, the owner's yes Q476 |
+| "Assign to class" (W), `slice-patches/after-group-3/` | cut on it: audit nine TAKE, the owner's yes Q476 |
+| A class chosen while a page opens, `slice-patches/after-group-3/` | cut on it: audit nine TAKE, the owner's yes Q487 |
+| Language tools clear of a fraction (the question frame lane's), `slice-patches/after-group-3/` | cut on it: audit eight TAKE, the owner's yes Q499 |
 | Larger text alone (M and N) | not needed: group 3 contains it |
 | Escape in a Test, `slice-patches/exam-escape-key-prototype/` | parked until the owner tries it on a Chromebook |
 
-All four are cut on the firm base `0ebb7031917e` (tree `62ee00308b54`), landing step 6, in the order above. All on: 65 of 65 accessibility cases.
+Landing step 6, in the order above, on main tree `84ecd22acf8f`; last tree `296e466caef2`.
+
+Raised, 25 December, not built:
+
+- `noDatabaseTextJourneys.mjs`, a step of CI's `polish-screens`, can fail at random on plain main: 1 of 14 runs there, 2 of 14 with these patches. My Math Path says "Mastery data is unavailable.", takes it away for about 20 ms while it reads the record a second time, and says it again. The check reads the page in that gap. It should wait for the sentence. A screen reader may hear the alert twice (WCAG 4.1.3, to be checked).
+- `TeacherWorkspace.jsx`: the Students list still chooses a class with `setActiveClass`, not `chooseClass`, so a class chosen there while another screen opens may not be that screen's class (audit nine). Not tried in a browser.
+
 Nothing else is being built here. When a cut lands on `main`, tell the polish walk lane and the screens lane about larger text (six size rules in `studentNextScreens.css` must go before that view's switch is on).
 
 M and N go in one release. R goes with M, O and Q, or after them.
