@@ -23,7 +23,12 @@ Raised only; none of these holds a patch unless its row says so.
 
 ## OWN-LESSON-QUESTIONS and OWN-LESSON-EXAMPLES, in the place-7 series on #1013
 
-**`ba22b3cf9f40`: TAKE WITH CHANGES. `1c33de5a58cb`: TAKE after it.**
+**`d04f6b792e33` then `1c33de5a58cb`: TAKE both, nothing owed.** The new cut adds the fix owed below and changes nothing else.
+
+- **Trees match:** `a5ae8ea1eebf` after patches 1 to 4, then `d3e158d386b3`, then `55fe5cd4b609`. Patch 1 also changed; it is not mine to read.
+- **Ran on the new end tree:** 560 tests, 0 fail: every test file the two patches change, with the two that count lesson files. The 266-file run below was not repeated: one test file is all that changed in these two. Ledger and writing check are clean.
+
+The first cut on this base, `ba22b3cf9f40`, was TAKE WITH CHANGES:
 
 - **Owed, in the first:** `tests/platform/lessonLinksPreflight.test.mjs` goes red. It is new with #1013 and asks for 57 files in `teacher-import-jsons`; the patch leaves 55. It passes on `3ddc815015ae` and on the series up to patch 4. With the sweep reading `tests/fixtures/lessons` too, it passes, 10 of 10, with the minimum unchanged.
 - **Trees match:** on `3ddc815015ae` with patches 1 to 4 (`71afa3dc37ac`), then `69415d47f116`, then `b14becd7c121`. The fix will change the last two.
