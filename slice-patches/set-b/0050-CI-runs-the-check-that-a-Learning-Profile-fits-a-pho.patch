@@ -1,7 +1,7 @@
-From d6ea7e3c760cf1935a7722b59880c780d40a6bb5 Mon Sep 17 00:00:00 2001
+From 30901c8523ff19f7801e7fcc10ae558322a25728 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 18:43:03 +0000
-Subject: [PATCH] CI runs the check that a Learning Profile fits a phone
+Subject: [PATCH 50/50] CI runs the check that a Learning Profile fits a phone
 
 Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
 ---

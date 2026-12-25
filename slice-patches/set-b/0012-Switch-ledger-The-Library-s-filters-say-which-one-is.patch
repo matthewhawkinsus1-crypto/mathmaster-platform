@@ -1,7 +1,7 @@
-From 8d5f892eb5f5f1d168c50463dbd44d4a01d7e395 Mon Sep 17 00:00:00 2001
+From d514389031bf77110d53fe861977f16497df8d9f Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 06:00:29 +0000
-Subject: [PATCH 12/49] Switch ledger: The Library's filters say which one is
+Subject: [PATCH 12/50] Switch ledger: The Library's filters say which one is
  on
 
 Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz

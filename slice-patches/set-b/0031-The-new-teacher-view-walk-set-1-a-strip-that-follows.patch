@@ -1,7 +1,7 @@
-From 176278e8f7840ddda0001f239dd62101045b5ef9 Mon Sep 17 00:00:00 2001
+From d913b10be70f2497b492ebb8c63c21d48f95a051 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Fri, 25 Dec 2026 18:31:13 +0000
-Subject: [PATCH 30/49] The new teacher view walk, set 1: a strip that follows,
+Date: Fri, 25 Dec 2026 18:59:32 +0000
+Subject: [PATCH 31/50] The new teacher view walk, set 1: a strip that follows,
  pages that start at the left, plain words
 
 Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
@@ -135,11 +135,11 @@ index 139aaa21ba1d6392eadc2757ca4e73fe96767cf8..e29383273a3824c876053fd74fc852b3
  {"key":"bb10cae5321757f1","at":"+114,2","box":"a","what":"NEEDS THE OWNER'S YES. New view only: the account menu says which build this browser runs"}
  ]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/next/teacherNext.css.json b/docs/plans/switch-ledger/src/components/teacher/next/teacherNext.css.json
-index 992c767e71744a8da366be3ad733368ede0ba692..f0f85ee50c654cca24aa816c21044f4c9454e5c5 100644
+index 9011ee4e8063e83340f9ccda95a7bbe7bfbefd39..58e59408c107fc20c9684574ab7a91f655be626b 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/next/teacherNext.css.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/next/teacherNext.css.json
-@@ -8,5 +8,6 @@
- {"key":"805c2d1a37aee137","at":"+15,3","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. On an upright iPad every screen starts at the top, and the tabs are all in sight up to 1240px"},
+@@ -9,5 +9,6 @@
+ {"key":"9374f0058bdc9021","at":"+438,5","box":"a","what":"New teacher view: on Tests and TEKS & Mastery, a button that wears the teacher screens' shared classes keeps their look, so the chosen Mastery tab is marked and Submit is drawn in the danger colour, as in the classic view"},
  {"key":"9e5eee662ae191a1","at":"+437","box":"a","what":"Q503, new teacher view only (classic is unchanged): old words and picture characters are hidden and the buttons are this view's own; notes/new-view-names-and-buttons.md"},
  {"key":"cc4735338bb2c4ec","at":"+272","box":"a","what":"The new view only: whole grid headings, the note on Home, the Opening line, and no menus on paper"},
 -{"key":"d6e54342a0c1e82c","at":"+123","box":"a","what":"NEEDS THE OWNER'S YES. New view only (tn- class): the build line in the account menu"}
@@ -276,7 +276,7 @@ index c723b5e1ff70940fa028dc6f78a409355a7637e3..4b46132e8b716dc68b087007f35b6e54
              <button
                key={entry.key}
 diff --git a/src/components/teacher/next/teacherNext.css b/src/components/teacher/next/teacherNext.css
-index 9027cc5f946a223f018a71ab85e16da88aef19d8..a4d6daac3574b51fd44e2490c028a82fe35d0e28 100644
+index fdaf33e3ce2d055ea7f3dab92919bc3e4698fe49..51b2f348f05ddb47de1f0fa63527fba20b665c49 100644
 --- a/src/components/teacher/next/teacherNext.css
 +++ b/src/components/teacher/next/teacherNext.css
 @@ -424,9 +424,8 @@ html[data-teacher-view='new'] article[data-lesson-group] > .tw-stack { gap: 0 !i

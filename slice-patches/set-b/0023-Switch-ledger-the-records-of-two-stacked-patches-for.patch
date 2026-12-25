@@ -1,7 +1,7 @@
-From 560fe8c3d5cf562b82f7f559c284cc6daf4220e6 Mon Sep 17 00:00:00 2001
+From d4eafe1233df72027d467ce35f7c5c24a61fac40 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 11:35:19 +0000
-Subject: [PATCH 23/49] Switch ledger: the records of two stacked patches, for
+Subject: [PATCH 23/50] Switch ledger: the records of two stacked patches, for
  one pull request
 
 Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz

@@ -1,7 +1,7 @@
-From ab6bf2858124c7e92bc0bdf2ac2ebceec42e07be Mon Sep 17 00:00:00 2001
+From 8d379511a9bd0ccc09da1050a21dae7b51f2fa04 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Fri, 25 Dec 2026 18:31:14 +0000
-Subject: [PATCH 40/49] The Learning Profile keeps DOK and its number on one
+Date: Fri, 25 Dec 2026 18:59:34 +0000
+Subject: [PATCH 41/50] The Learning Profile keeps DOK and its number on one
  line
 
 Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz

@@ -1,7 +1,7 @@
-From 0e938ab1467db9248d107019748352708876778a Mon Sep 17 00:00:00 2001
+From bdab9e7b9db942cf23765ff4ec9b963d52453655 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 06:08:10 +0000
-Subject: [PATCH 20/49] Switch ledger: A pasted AI replacement keeps the
+Subject: [PATCH 20/50] Switch ledger: A pasted AI replacement keeps the
  question in its section
 
 Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz

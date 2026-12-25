@@ -1,7 +1,7 @@
-From a4ce0d5a991b76bd50613958ea41374b6ab89397 Mon Sep 17 00:00:00 2001
+From c2b1f6d7e3459b5402aca1cd31e305e2373e5195 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 04:03:10 +0000
-Subject: [PATCH 24/49] Putting an exit ticket back says its timing is still
+Subject: [PATCH 24/50] Putting an exit ticket back says its timing is still
  off
 
 Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz

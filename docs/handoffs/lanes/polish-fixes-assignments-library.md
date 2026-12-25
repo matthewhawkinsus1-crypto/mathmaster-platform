@@ -2,6 +2,15 @@
 
 Newest first.
 
+## 2026-12-25, 19:00 UTC: SET B takes one more part; 50 commits, new end tree
+
+**The lead, 19:01 UTC, in short:** take the first-hour lane's button cure into set B just before row 20 (`new-view-keeps-shared-button-look-over-1013.patch`, `4ac2274ce442`). Audit three took its older cut and is asked to confirm this one.
+
+- **It joins with no clash,** as commit 30. Row 20 stays in its alone form (`f37751bd4462`): the two forms differ only in one ledger record. In the new teacher view the chosen Mastery tab looks chosen, and Submit on a student's test is not drawn like "+5 min" (the owner's T7, group 13).
+- **End tree `772cf6f344e3a51eda9a55cd46a1ad1697762138`** (was `25a2b014ac67`). The only difference is the cure's three files. Ledger 0 in one step, lint 0, built again from the files.
+- **All runs start again on it.** The stopped run had about 5,700 tests passed and none red.
+- **`AFTER-SET-B-THREE.patch`,** cut again on top: sha256 `1c6b14c4c409713244cda5cba72148a02ce1d07270c7e19d26df7445417fdbc7`, end tree `d4f0eaec4a72051e6fa228993f5f6750259bd744`, ledger 0. The same lines as `422cdd6ad0e2`.
+
 ## 2026-12-25, 18:47 UTC: two words from audit three
 
 - **18:44 UTC, in full:** "Audit three, on 6542e086487e: HELD-REVIEW 0e114b97c210, tree 80d7a677a886, CONFIRMED (both my breaks now go red), still once the owner says yes. AFTER-THE-FOURTEEN-PLANE-SPACE-NAMED 79508610f3b8, tree 555bb13a3170, TAKE. The lead has since moved the base to 3ddc815015ae, so both need that cut; if only records move, a hash and a tree from you is enough." Sent, with O49 beside them.

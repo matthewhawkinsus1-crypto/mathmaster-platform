@@ -1,4 +1,4 @@
-From ccd57e3e633a6be0403afc9e004c4a089b331cc8 Mon Sep 17 00:00:00 2001
+From 2cf3aca6cea3d9e1f3e8029cee1a0fbdafaf07ab Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 18:24:03 +0000
 Subject: [PATCH 1/6] The case review knows Plane Space by name
@@ -40,7 +40,7 @@ index 70556fe1059ad2b0f031b7d243416eacb9ff476d..675d4923834f7d954b385e78c215946c
 2.43.0
 
 
-From a79c3f6266dd166f6917cc6c9961877f3aedd3cf Mon Sep 17 00:00:00 2001
+From cd68d0a7b4267378e1781b7c6be719b9dffe9f0a Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 18:24:07 +0000
 Subject: [PATCH 2/6] Switch ledger: The case review knows Plane Space by name
@@ -64,7 +64,7 @@ index 4d1136b486773f15d7e73c9505e1f14759cc2ad1..1a9b9c24080cda39fda8f4fb60e087a4
 2.43.0
 
 
-From 25eaf5c98373e6c5818bf126fb479baa8f5dc8d3 Mon Sep 17 00:00:00 2001
+From 7119b0d43f402a2f134ca25333a35d00c7e321de Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 18:23:19 +0000
 Subject: [PATCH 3/6] The review before assigning speaks of the lesson in front
@@ -719,7 +719,7 @@ index c34702d04a1c1eb81a1bc5fff94f98078f224f9c..0662893082b24ae61de7913412cd4954
 2.43.0
 
 
-From 5665ad5d4bb70988cdd10b4e61518141648e331b Mon Sep 17 00:00:00 2001
+From 9b69b18acf851c2b2ee65309833eeb71408778d7 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 18:23:22 +0000
 Subject: [PATCH 4/6] Switch ledger: The review before assigning speaks of the
@@ -879,7 +879,7 @@ index 0000000000000000000000000000000000000000..bdb660f04c582fe67a46853466fa1f64
 2.43.0
 
 
-From 8e11d2c796534050436bf73f4276d229b872771a Mon Sep 17 00:00:00 2001
+From e2bc06bc467f68258db00d2480c11285ecf627eb Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 10:21:17 +0000
 Subject: [PATCH 5/6] HELD: opening a lesson from the Library opens that lesson
@@ -1233,7 +1233,7 @@ index 455779c50149b1475c986f11cba8ada574f813f5..2a27a2dd98243423ba610f04846ecec2
 2.43.0
 
 
-From 1839f92252b23366fca82d5c4519dde23d274113 Mon Sep 17 00:00:00 2001
+From f72092ae90d0724f10c263d0031614c3dd512d57 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 01:02:33 +0000
 Subject: [PATCH 6/6] Switch ledger: HELD: opening a lesson from the Library

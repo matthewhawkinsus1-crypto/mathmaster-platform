@@ -1,7 +1,7 @@
-From 5a2589b7f42bd6e6d17f1b32aa3bc640ed5f2585 Mon Sep 17 00:00:00 2001
+From f0f2c108a3d303af8e9c02a5033aa53751c96a1c Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 15:38:36 +0000
-Subject: [PATCH 48/49] Rewards: a button that waits can be read
+Subject: [PATCH 49/50] Rewards: a button that waits can be read
 
 Cut again on main bbd2fce5a9fd; its ledger records joined with main's.
 
