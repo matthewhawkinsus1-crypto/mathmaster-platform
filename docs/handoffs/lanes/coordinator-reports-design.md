@@ -2,7 +2,7 @@
 
 Branch `claude/lane-coordinator-reports-design`, from `main` at `3c11bfcef`. Reports to the lanes lead. Newest first.
 
-## 25 December 2026, 23:05 UTC: rows 742 and 743 are built; the base moved to `1d0c8fcc1c88`
+## 25 December 2026, 22:54 UTC: rows 742 and 743 are built; the base moved to `1d0c8fcc1c88`
 
 **The lanes lead, 22:25:**
 
@@ -30,7 +30,7 @@ Both screens are shown in the new teacher view (Setup, Demo; a student's page, S
 
 On this base the teacher's page already says "It is part of what the class is learning now." and "the level the student is steady at now". "This supports what you are learning right now" is said to the student only. "0 revisions · immutable" is row 743.
 
-**Running now, both patches together, tree `97d3ea990546`:** first load by content, then four CI browser jobs, `polish-screens`, `teacher`, `teacher-new-view` and `browser-accessibility-new-teacher-view`.
+**First load, both patches together,** by content with names held still: 0, 0 and 0 bytes. **Running now,** tree `97d3ea990546`: four CI browser jobs, `polish-screens`, `teacher`, `teacher-new-view` and `browser-accessibility-new-teacher-view`.
 
 ### The open patches on `1d0c8fcc1c88`
 

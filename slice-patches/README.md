@@ -2,7 +2,7 @@
 
 **HELD. Nothing here is on `main` or in a pull request.** Each needs the owner's yes by number.
 
-## As it stands, 25 December 2026, 23:05 UTC, on the base of the third joined set: `1d0c8fcc1c88` (tree `8ef06aa10ad9`)
+## As it stands, 25 December 2026, 22:54 UTC, on the base of the third joined set: `1d0c8fcc1c88` (tree `8ef06aa10ad9`)
 
 Apply with `git apply --index`, in the order given. Every row: switch ledger from the base in one step exit 0, and `switchLedger.test.mjs` passes, except where a row says only its tree was made. The base is on `claude/pr-third-set-25-december` (#1015). On the base before it, `92c7fee40ce2`, see this page at `4ce96e093`.
 
