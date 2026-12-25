@@ -9,8 +9,8 @@ const require = createRequire(import.meta.url);
 export const outbox = require('../../../functions/lib/familyMessageOutbox.js');
 
 export const at = (hhmm, day = '2026-11-30') => Date.parse(`${day}T${hhmm}:00-06:00`);
-export const TEACHER = 'teacher@desotoisd.org';
-export const OTHER = 'other@desotoisd.org';
+export const TEACHER = 'teacher@example.com';
+export const OTHER = 'other@example.com';
 export const serverTimestamp = () => 'SERVER_TIME';
 
 /*

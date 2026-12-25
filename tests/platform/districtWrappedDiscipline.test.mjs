@@ -36,7 +36,7 @@ const disciplineDb = () => documentDb({
   'grades/u-ada': { classId: 'c1', firstName: 'Ada', lastName: 'Lovelace', sisStudentId: '1500101' },
   'disciplineIncidents/i1': incident(),
   'disciplineIncidents/i2': incident({ type: 'dressCode', form: { state: 'pending' } }),
-  [`disciplineSettings/${TEACHER}`]: { teacherName: 'Mr. Hawkins', principalEmail: 'principal@desotoisd.org' },
+  [`disciplineSettings/${TEACHER}`]: { teacherName: 'Mr. Hawkins', principalEmail: 'principal@example.com' },
   'disciplineStatus/familyMessaging': { mode: 'on' },
 });
 
@@ -49,7 +49,7 @@ test('disciplineFunctions: the fourteen callables, wrapped, behave exactly as be
     ['loadStudentConductEvidence', { 'the student, today': { studentId: 'u-ada', fromDateKey: TODAY, toDateKey: TODAY }, 'nothing asked': {} }],
     ['getDisciplineSettings', { settings: {} }],
     ['recordPrincipalReportSent', { 'one student': { students: [{ studentId: 'u-ada', coveredThroughMs: NOW - 1000 }] }, 'no students': {} }],
-    ['saveDisciplineSettings', { 'a principal': { principalEmail: 'principal@desotoisd.org', teacherName: 'Mr. Hawkins' }, 'no principal': {} }],
+    ['saveDisciplineSettings', { 'a principal': { principalEmail: 'principal@example.com', teacherName: 'Mr. Hawkins' }, 'no principal': {} }],
     ['submitDisciplineFormsNow', { 'the class today': { classId: 'c1', dateKey: TODAY }, 'a bad date': { dateKey: 'Friday' } }],
     ['resolveDisciplineFormState', { resubmit: { action: 'resubmit', incidentIds: ['i1'] }, 'an unknown action': { action: 'explode', incidentIds: ['i1'] } }],
     ['queueFamilyMessages', { today: { classId: 'c1', dateKey: TODAY }, 'no date': { classId: 'c1' } }],

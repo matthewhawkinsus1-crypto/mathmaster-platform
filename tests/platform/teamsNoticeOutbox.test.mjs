@@ -284,10 +284,10 @@ test('a job waiting more than 3 days is cancelled, not sent late', async () => {
 test('only the teacher who queued it: another teacher\'s extension is given nothing and cannot report', async () => {
   const db = world();
   await queue(db, { studentIds: ['u-ada'], familyCount: 1 });
-  const other = await outbox.claimNextTeamsNotice({ db, teacherEmail: 'other@desotoisd.org', runnerId: 'ext-other', nowMs: at('09:05') });
+  const other = await outbox.claimNextTeamsNotice({ db, teacherEmail: 'other@example.com', runnerId: 'ext-other', nowMs: at('09:05') });
   assert.equal(other.job, null);
   const { job } = await extension(db).claim(at('09:05'));
-  await assert.rejects(outbox.reportTeamsNotice({ db, teacherEmail: 'other@desotoisd.org', jobId: job.jobId, attemptId: job.attemptId, outcome: 'failed', reason: 'x', nowMs: at('09:06'), serverTimestamp }), /Only the teacher who queued/);
+  await assert.rejects(outbox.reportTeamsNotice({ db, teacherEmail: 'other@example.com', jobId: job.jobId, attemptId: job.attemptId, outcome: 'failed', reason: 'x', nowMs: at('09:06'), serverTimestamp }), /Only the teacher who queued/);
 });
 
 test('teacher: It was sent writes a record for every approved student; Send again re-queues; cancel only before Send', async () => {

@@ -40,7 +40,7 @@ const SEED = Object.freeze({
   [`teacherDirectory/${TEACHER}`]: { email: TEACHER, active: true, uid: uidOf('teacher'), [DISTRICT_FIELD]: CURRENT },
   // A class nobody is in, and a teacher who is no longer active.
   'classes/c9': { name: 'Period 9', period: '9', teacherOfRecord: TEACHER, course: 'algebra1', [DISTRICT_FIELD]: CURRENT },
-  'teacherDirectory/gone@desotoisd.org': { email: 'gone@desotoisd.org', active: false, [DISTRICT_FIELD]: CURRENT },
+  'teacherDirectory/gone@example.com': { email: 'gone@example.com', active: false, [DISTRICT_FIELD]: CURRENT },
 });
 
 const ALL_OFF = { stampNewWrites: false, dualWriteDistrictSettings: false, issueDistrictClaim: false, requestDistrictFromAccount: false, claimRequired: false };
@@ -111,7 +111,7 @@ for (const name of Object.keys(CALLS)) {
       permanentlyDeleteStudent: [{ studentId: '1500102', confirmation: 'no' }, 'failed-precondition: Permanent deletion requires the exact confirmation DELETE 1500102.'],
       setClassStatus: [{ classId: 'c1', action: 'delete' }, 'failed-precondition: 2 students are still in this class. Move them to another class first, or archive this one instead — archiving keeps the record and the history.'],
       setTeacherAccess: [{ email: ROOT.token.email, active: false }, 'failed-precondition: The root administrator cannot be revoked or changed from the teacher access list.'],
-      setAssignmentRepairerAccess: [{ email: 'gone@desotoisd.org', enabled: true }, 'failed-precondition: Assignment Repairer access can only be changed for an active teacher.'],
+      setAssignmentRepairerAccess: [{ email: 'gone@example.com', enabled: true }, 'failed-precondition: Assignment Repairer access can only be changed for an active teacher.'],
     };
     const [data, words] = OWN[name];
     for (const switches of [ALL_OFF, R1_AND_R2, WITH_R5]) {

@@ -17,8 +17,11 @@ import { fileURLToPath } from 'node:url';
 const here = path.dirname(fileURLToPath(import.meta.url));
 export const RERENDERING_SHIM = path.join(here, 'rerenderingHookShim.mjs');
 
-// `plugins`: the test's own, e.g. one that answers a server call.
-export const startRerenderingLoader = async ({ plugins = [] } = {}) => {
+/**
+ * `standIns`: more Vite aliases, for a component whose services must not be the real ones.
+ * `plugins`: the test's own, e.g. one that answers a server call.
+ */
+export const startRerenderingLoader = async ({ standIns = [], plugins = [] } = {}) => {
   const { createServer } = await import('vite');
   return createServer({
     configFile: false,
@@ -31,6 +34,7 @@ export const startRerenderingLoader = async ({ plugins = [] } = {}) => {
     esbuild: { jsx: 'automatic' },
     resolve: {
       alias: [
+        ...standIns,
         { find: /^react(?:\/jsx-(?:dev-)?runtime)?$/, replacement: RERENDERING_SHIM },
         { find: /^react-dom(?:\/client)?$/, replacement: RERENDERING_SHIM },
         { find: /^.*mathliveRuntime\.js$/, replacement: path.join(here, 'emptyModule.mjs') },

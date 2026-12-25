@@ -54,7 +54,6 @@ import { latePassChoiceOf } from '../../platform/rewards/latePassAssignmentPolic
 import { resolveStudentCourseContext, studentsInClass } from '../../../functions/shared/classModel.mjs';
 import { SUPPORT_EVENT_KIND, SUPPORT_EVENT_STAGE } from '../../platform/teacher/studentSupportSignals.js';
 import { buildReturnCheckInEvent } from '../../platform/attendance/returnCheckIn.js';
-import { isRootAdminEmail } from '../../../functions/shared/rolePolicy.mjs';
 import { classGradeProgress, classHasBegun } from '../../platform/teacher/assignmentProgress.js';
 import { recordToOpenStore } from '../../platform/teacher/recordToOpen.js';
 // The gradebook's R, Held and LC marks, without the Recovery audit they come from.
@@ -324,10 +323,9 @@ export default function TeacherWorkspace({
   const gradebook = useOnDemandCode(gradebookView, teacherTab === 'grades');
   // This only controls discoverability. Privileged operations remain
   // callable-only and re-check the immutable root identity + claims on the
-  // server. The email fallback prevents a stale token from hiding Admin Mode
-  // from the one account that needs to fix/deploy it.
-  const rootAdminUiEligible = user.isRootAdmin === true
-    || isRootAdminEmail(user.email);
+  // server. The server says who it is at each sign-in (auth/administrator.js),
+  // so labels that are out of date do not hide Admin Mode from that account.
+  const rootAdminUiEligible = user.canAdminister === true;
   const isRootAdmin = user.isRootAdmin === true;
   // The administrator's screen (./administrationView.jsx), asked for as soon
   // as the workspace draws for the one account that can open it.
@@ -1194,6 +1192,7 @@ export default function TeacherWorkspace({
                 classes={classes}
                 courseProfiles={courseProfiles}
                 signedInEmail={user.email}
+                canAdminister={rootAdminUiEligible}
                 assignments={assignments}
                 onLinkWarmupChallenge={handleLinkWarmupChallenge}
               />
@@ -1688,6 +1687,7 @@ export default function TeacherWorkspace({
               // offers when adding a class or a student to a Test.
               classes={classes}
               teacherEmail={user.email || ''}
+              canAdminister={rootAdminUiEligible}
               classId={activeClass.classId || null}
               // The teacher's own Test Cycles, administered beside the
               // simulations they already run on this same secure runtime.

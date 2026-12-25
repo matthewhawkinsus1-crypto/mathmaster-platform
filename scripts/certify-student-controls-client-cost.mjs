@@ -84,7 +84,7 @@ const classSizes = argValue('--students', '30,60').split(',').map(Number).filter
 const rules = await readFile(path.join(here, '../firestore.rules'), 'utf8');
 
 const NOW = Date.now();
-const TEACHER = 'client.cost.teacher@desotoisd.org';
+const TEACHER = 'client.cost.teacher@example.com';
 const STRIP_CONFIRMATION = 'STRIP SHARED COPIES';
 const rootRequest = (data) => ({
   auth: { uid: 'client-cost-root', token: { role: 'teacher', admin: true, rootAdmin: true, email: ROOT_ADMIN_EMAIL, email_verified: true } },

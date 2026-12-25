@@ -16,9 +16,11 @@
 {"key":"a30154011dc270f3","at":"+3","box":"d","what":"Secure Test questions stay out of practice and live games: the administrator can take old ones out of the practice bank"},
 {"key":"a97fb23ac86fbb59","at":"+377,2","box":"a","what":"NEEDS THE OWNER'S YES: What each kind of question offers, in an administrator's words (rows 152 and 160)"},
 {"key":"b3c24357d8bc4d17","at":"+416","box":"a","what":"NEEDS THE OWNER'S YES: What each kind of question offers, in an administrator's words (rows 152 and 160)"},
+{"key":"b5eca26d04d3782e","at":"+108","box":"a","what":"Administration is offered on the server's answer at sign-in, not by comparing an address in the browser; the server's own checks are unchanged (tests/platform/administratorFromServer.test.mjs)"},
 {"key":"c8dd0ccc9f111ac6","at":"+432,2","box":"a","what":"NEEDS THE OWNER'S YES: What each kind of question offers, in an administrator's words (rows 152 and 160)"},
 {"key":"cf4a9632d0b83a50","at":"+555,2","box":"a","what":"Path content coverage speaks an administrator’s words (polish walk row 426); waits for the owner's yes; notes/path-coverage-plain-words.md"},
 {"key":"e864d2eb1b3b3108","at":"+401","box":"a","what":"NEEDS THE OWNER'S YES: What each kind of question offers, in an administrator's words (rows 152 and 160)"},
+{"key":"f2b3d50db0fe330d","at":"+16,0","box":"a","what":"Administration is offered on the server's answer at sign-in, not by comparing an address in the browser; the server's own checks are unchanged (tests/platform/administratorFromServer.test.mjs)"},
 {"key":"fc314056e898b9c0","at":"+542,3","box":"a","what":"Path content coverage speaks an administrator’s words (polish walk row 426); waits for the owner's yes; notes/path-coverage-plain-words.md"},
 {"key":"fe51895252b754e4","at":"+371,2","box":"a","what":"NEEDS THE OWNER'S YES: What each kind of question offers, in an administrator's words (rows 152 and 160)"}
 ]

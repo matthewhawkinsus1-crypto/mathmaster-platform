@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import {
   ADMIN_ONLY_OPERATIONS, authorizeAdminOperation, authorizeRootAdmin, canReadStudent, isRootAdmin,
-  isStudent, isTeacher, ownsStudentRecord,
+  isStudent, isTeacher, ownsStudentRecord, ROOT_ADMIN_EMAIL,
 } from '../../functions/shared/rolePolicy.mjs';
 import { parseAst } from 'vite';
 import { listDeployableFunctions } from '../../scripts/lib/functionsInventory.mjs';
@@ -14,7 +14,7 @@ import { executableSource } from './helpers/sourceContract.mjs';
 // easy half; the half that matters is proving nobody else can, including by
 // claiming to be someone they are not.
 
-const ROOT = 'matthew.hawkins@desotoisd.org';
+const ROOT = ROOT_ADMIN_EMAIL;
 const options = { rootAdminEmail: ROOT };
 
 // The entry files that declare callables of their own, outside the backend
@@ -43,14 +43,14 @@ const exportedCallables = (source) => {
 };
 
 const admin = { uid: 'u-admin', token: { role: 'teacher', admin: true, rootAdmin: true, email: ROOT } };
-const teacher = { uid: 'u-teacher', token: { role: 'teacher', email: 'smith@desotoisd.org' } };
-const otherTeacher = { uid: 'u-other', token: { role: 'teacher', email: 'jones@desotoisd.org' } };
+const teacher = { uid: 'u-teacher', token: { role: 'teacher', email: 'smith@example.com' } };
+const otherTeacher = { uid: 'u-other', token: { role: 'teacher', email: 'jones@example.com' } };
 const student = { uid: 'u-student', token: { role: 'student', studentId: 'S1' } };
 const anonymous = null;
 
 const CLASSES = [
-  { classId: 'c-1', teacherOfRecord: 'smith@desotoisd.org' },
-  { classId: 'c-2', teacherOfRecord: 'jones@desotoisd.org' },
+  { classId: 'c-1', teacherOfRecord: 'smith@example.com' },
+  { classId: 'c-2', teacherOfRecord: 'jones@example.com' },
 ];
 
 // --- Nobody but the administrator performs an administrative operation ----------
@@ -78,7 +78,7 @@ test('an operation nobody declared is refused rather than allowed by default', (
 
 test('a teacher cannot make themselves an administrator by carrying admin claims', () => {
   // Exactly the token a compromised or mis-granted account would present.
-  const forged = { uid: 'u-teacher', token: { role: 'teacher', admin: true, rootAdmin: true, email: 'smith@desotoisd.org' } };
+  const forged = { uid: 'u-teacher', token: { role: 'teacher', admin: true, rootAdmin: true, email: `smith@${ROOT.split('@')[1]}` } }; // even at the administrator's own domain
   assert.equal(isRootAdmin(forged, options), false, 'the claims agreed; the identity did not');
   assert.equal(authorizeAdminOperation(forged, { operation: 'createStudentAccount', ...options }).allowed, false);
 });
@@ -244,6 +244,6 @@ test('the callable scans find every shape a callable is written in', () => {
 test('email comparison does not care about spelling case or padding', () => {
   const shouty = { uid: 'u', token: { role: 'teacher', admin: true, rootAdmin: true, email: ` ${ROOT.toUpperCase()} ` } };
   assert.equal(isRootAdmin(shouty, options), true);
-  const upperTeacher = { uid: 'u', token: { role: 'teacher', email: 'SMITH@desotoisd.org' } };
+  const upperTeacher = { uid: 'u', token: { role: 'teacher', email: 'SMITH@example.com' } };
   assert.equal(canReadStudent(upperTeacher, { student: { studentId: 'S1', classId: 'c-1' }, classes: CLASSES, ...options }), true);
 });

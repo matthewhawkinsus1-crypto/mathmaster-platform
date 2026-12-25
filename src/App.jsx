@@ -316,10 +316,7 @@ import {
 } from './platform/rigor/courseProfiles.js';
 import SessionGate from './app/shell/SessionGate.jsx';
 import { useAuth } from './auth/AuthProvider.jsx';
-
-// The administrator identity comes from the same module the callables enforce,
-// so the browser can never believe in a different administrator than the server.
-import { isRootAdminEmail } from '../functions/shared/rolePolicy.mjs';
+import { offersAdministration } from './auth/administrator.js';
 import { useWorkspaceArrivalNotices } from './app/student/useWorkspaceArrivalNotices.js';
 import { useClassroomAnnouncement } from './app/student/useClassroomAnnouncement.js';
 import { useQuestionReveal } from './app/student/useQuestionReveal.js';
@@ -2306,6 +2303,7 @@ function App() {
             displayName: session.displayName,
             accessLevel: session.accessLevel,
             isRootAdmin: session.isRootAdmin === true,
+            canAdminister: offersAdministration(session),
           });
           setResumeAction(null);
           return;
@@ -3992,7 +3990,7 @@ function App() {
       setPathLaunchTeks,
     },
     teacher: {
-      canAdminister: user?.isRootAdmin === true || isRootAdminEmail(user?.email),
+      canAdminister: user?.canAdminister === true,
       startTeacherPreview,
       setTeacherWorkspaceMode,
       setAdminTab,

@@ -13,6 +13,7 @@ import {
   activeStudentSpotlightQuery,
   activeTeacherSpotlightQuery,
 } from '../../src/platform/liveSpotlightQueries.js';
+import { ROOT_ADMIN_EMAIL } from '../../functions/shared/rolePolicy.mjs';
 import { waitingReceiptsQuery } from '../../src/platform/student/myLateAnswersStore.js';
 
 // Authenticated requests, through the real Security Rules, in the Firestore
@@ -28,10 +29,10 @@ import { waitingReceiptsQuery } from '../../src/platform/student/myLateAnswersSt
 // will fail to connect, which is a real failure and not a skip.
 
 const PROJECT = 'mathmaster-rules-test';
-const ROOT_ADMIN = 'matthew.hawkins@desotoisd.org';
-const TEACHER_A = 'teacher.a@desotoisd.org';
-const TEACHER_B = 'teacher.b@desotoisd.org';
-const TEACHER_LEGACY = 'teacher.legacy@desotoisd.org';
+const ROOT_ADMIN = ROOT_ADMIN_EMAIL;
+const TEACHER_A = 'teacher.a@example.com';
+const TEACHER_B = 'teacher.b@example.com';
+const TEACHER_LEGACY = 'teacher.legacy@example.com';
 const CLASS_POINTS_ACCOUNT_A = classPointsAccountId('STUDENT_A', 'class-a');
 
 let env;
@@ -359,7 +360,7 @@ test('after a move, the new teacher reads the history and the old teacher does n
 
 test('a teacher who never taught the student and does not now is refused', async () => {
   await seedChildren([TEACHER_A]);
-  const teacherC = env.authenticatedContext('uid-c', { role: 'teacher', email: 'teacher.c@desotoisd.org' }).firestore();
+  const teacherC = env.authenticatedContext('uid-c', { role: 'teacher', email: 'teacher.c@example.com' }).firestore();
   for (const path of CHILD_PATHS) {
     await assertFails(getDoc(doc(teacherC, path)));
   }
@@ -1467,7 +1468,7 @@ test('no client can write, forge, or edit a Class Points transaction', async () 
   const forged = {
     schemaVersion: 1, studentId: 'STUDENT_A', classId: 'class-a', amount: 999,
     reasonCode: 'teacherBonus', reasonLabel: 'forged', sourceType: 'teacherAward',
-    issuedByUid: 'forged', issuedByEmail: 'nobody@desotoisd.org', requestId: 'forged',
+    issuedByUid: 'forged', issuedByEmail: 'nobody@example.com', requestId: 'forged',
     isReversal: false, reversalOf: null, authorizedTeacherEmails: [TEACHER_A],
   };
   await assertFails(setDoc(doc(studentA(), 'classPointTransactions/forged'), forged));

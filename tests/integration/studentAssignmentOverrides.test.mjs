@@ -83,8 +83,8 @@ const { ADMIN_AUDIT_COLLECTION } = require(path.join(repo, 'functions/lib/auth.j
 const { FieldValue } = require(path.join(repo, 'functions/node_modules/firebase-admin')).firestore;
 
 const P = 'sao-';
-const TEACHER_A = 'sao.teacher.a@desotoisd.org';
-const TEACHER_B = 'sao.teacher.b@desotoisd.org';
+const TEACHER_A = 'sao.teacher.a@example.com';
+const TEACHER_B = 'sao.teacher.b@example.com';
 const CLASS_A = `${P}class-a`;
 const CLASS_B = `${P}class-b`;
 const S1 = `${P}s1`; // gets an attendance extension

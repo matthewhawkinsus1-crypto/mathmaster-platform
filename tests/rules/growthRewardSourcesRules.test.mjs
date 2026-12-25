@@ -6,6 +6,7 @@ import { readFile } from 'node:fs/promises';
 import {
   deleteDoc, doc, getDoc, setDoc, updateDoc,
 } from 'firebase/firestore';
+import { ROOT_ADMIN_EMAIL } from '../../functions/shared/rolePolicy.mjs';
 
 // Every record a growth reward is paid from, through the real Security Rules
 // in the Firestore emulator (`npm run test:rules`).
@@ -29,7 +30,7 @@ import {
 // parallel against one emulator.
 
 const PROJECT = 'mathmaster-growth-sources-rules';
-const ROOT_ADMIN = 'matthew.hawkins@desotoisd.org';
+const ROOT_ADMIN = ROOT_ADMIN_EMAIL;
 const TEACHER_NOW = 'gs.teacher.now@example.org';
 const TEACHER_FORMER = 'gs.teacher.former@example.org';
 const STUDENT = 'GS_STUDENT';

@@ -277,5 +277,5 @@ test('the browser re-asks a teacher\'s role at every start, and on "link an acco
   // for the person depends on this: the app asks again for a sign-in that says teacher, and leaves on that answer.
   const source = executableSource(fs.readFileSync(path.join(repoRoot, 'src/auth/AuthProvider.jsx'), 'utf8'));
   const asked = region(source, "if (!claims.role || claims.role === 'teacher') {", 'if (!claims.role) {', 'the role resolution');
-  assert.match(asked, /const resolution = await resolveSignedInRole\(\);\s*if \(resolution\.needsLink\) \{[\s\S]*?status: 'linking',[\s\S]*?session: null,[\s\S]*?\}\);\s*return;\s*\}/);
+  assert.match(asked, /resolution = await resolveSignedInRole\(\);\s*if \(resolution\.needsLink\) \{[\s\S]*?status: 'linking',[\s\S]*?session: null,[\s\S]*?\}\);\s*return;\s*\}/);
 });

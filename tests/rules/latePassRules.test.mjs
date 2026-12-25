@@ -6,6 +6,7 @@ import { readFile } from 'node:fs/promises';
 import {
   collection, deleteDoc, doc, getDoc, getDocs, query, setDoc, updateDoc, where,
 } from 'firebase/firestore';
+import { ROOT_ADMIN_EMAIL } from '../../functions/shared/rolePolicy.mjs';
 
 // The Late Pass (docs/plans/2026-12-04-late-pass.md), through the real
 // Security Rules in the Firestore emulator (`npm run test:rules`):
@@ -18,7 +19,7 @@ import {
 // Synthetic identities only. Own projectId.
 
 const PROJECT = 'mathmaster-late-pass-rules';
-const ROOT_ADMIN = 'matthew.hawkins@desotoisd.org';
+const ROOT_ADMIN = ROOT_ADMIN_EMAIL;
 const TEACHER_A = 'lp.teacher.a@example.org';
 const TEACHER_B = 'lp.teacher.b@example.org';
 

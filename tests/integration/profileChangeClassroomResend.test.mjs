@@ -41,7 +41,7 @@ const { gradeSyncDocumentId, rosterLinkDocumentId } = requireFromFunctions('./li
 const sectionEntry = requireFromFunctions('./classroomSectionEntry.js');
 
 const P = 'profresend';
-const TEACHER = 'profresend.teacher@desotoisd.org';
+const TEACHER = 'profresend.teacher@example.com';
 const TEACHER_UID = `uid-${TEACHER}`;
 const CLASS = `${P}-class`;
 const STUDENT = `${P}-student`;

@@ -72,7 +72,7 @@ const incident = (id, overrides = {}) => {
   const occurredAtMs = overrides.occurredAtMs ?? at('08:05');
   return {
     classId: 'alg1-p1', classPeriod: 'Period 1', studentId: 'u-ada', type: 'tardy', detail: '',
-    occurredAtMs, dateKey: '2026-11-30', teacherOfRecord: 'teacher@desotoisd.org',
+    occurredAtMs, dateKey: '2026-11-30', teacherOfRecord: 'teacher@example.com',
     form: { state: 'pending', attempts: 0 }, ...overrides,
   };
 };
@@ -83,7 +83,7 @@ const world = (incidents) => fakeDb({
     'u-ben': { classId: 'alg1-p1', displayName: 'Ortiz, Ben', sisStudentId: '1500102' },
     'u-dee': { classId: 'alg1-p1', firstName: 'Dee', lastName: 'Park' },
   },
-  classes: { 'alg1-p1': { period: 'Period 1', teacherOfRecord: 'teacher@desotoisd.org' } },
+  classes: { 'alg1-p1': { period: 'Period 1', teacherOfRecord: 'teacher@example.com' } },
   settings: {
     classSchedule: {
       version: 2,
@@ -252,10 +252,10 @@ test('Send now for one class and one day leaves the rest alone', async () => {
     t1: incident('t1'),
     t2: incident('t2', { classId: 'alg1-p5', classPeriod: 'Period 5' }),
     t3: incident('t3', { dateKey: '2026-11-19', occurredAtMs: at('08:05', '2026-11-19') }),
-    t4: incident('t4', { teacherOfRecord: 'other@desotoisd.org' }),
+    t4: incident('t4', { teacherOfRecord: 'other@example.com' }),
   });
   const forms = fakeForms();
-  await run(db, forms, at('08:20'), { force: true, scope: { teacherEmail: 'teacher@desotoisd.org', classIds: ['alg1-p1'], dateKey: '2026-11-30' } });
+  await run(db, forms, at('08:20'), { force: true, scope: { teacherEmail: 'teacher@example.com', classIds: ['alg1-p1'], dateKey: '2026-11-30' } });
   assert.deepEqual(['t1', 't2', 't3', 't4'].map((id) => stateOf(db, id).state), ['submitted', 'pending', 'pending', 'pending']);
 });
 

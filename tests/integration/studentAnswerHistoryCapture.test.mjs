@@ -31,7 +31,7 @@ const { ROOT_ADMIN_EMAIL } = require(path.join(repo, 'functions/shared/rolePolic
 const PREFIX = 'answerhistory';
 const CLASS_ID = `${PREFIX}-class`;
 const ASSIGNMENT_ID = `${PREFIX}-assignment`;
-const TEACHER_EMAIL = 'answer.history.teacher@desotoisd.org';
+const TEACHER_EMAIL = 'answer.history.teacher@example.com';
 const STUDENT = `${PREFIX}-student`;
 const QUESTION = {
   questionId: `${PREFIX}-q0`, id: `${PREFIX}-q0`, type: 'literal', activityRole: 'classwork',

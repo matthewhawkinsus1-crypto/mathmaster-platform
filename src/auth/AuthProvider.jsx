@@ -46,7 +46,7 @@ const sessionDisplayName = (firebaseUser, claims) => {
   return firebaseUser.displayName || firebaseUser.email || 'MathMaster user';
 };
 
-function toSession(firebaseUser, claims) {
+function toSession(firebaseUser, claims, resolution) {
   return {
     uid: firebaseUser.uid,
     role: claims.role,
@@ -58,6 +58,7 @@ function toSession(firebaseUser, claims) {
     classPeriod: null,
     accessLevel: claims.rootAdmin === true ? 'rootAdmin' : claims.role,
     isRootAdmin: claims.rootAdmin === true && claims.admin === true,
+    serverSaysAdmin: resolution?.rootAdmin,
     assignmentRepairer: claims.assignmentRepairer === true,
   };
 }
@@ -119,6 +120,7 @@ export function AuthProvider({ children }) {
 
     try {
       let { claims } = await firebaseUser.getIdTokenResult();
+      let resolution;
       markStartupStage('claims');
 
       // Student custom tokens already carry their identity. Teachers are
@@ -126,7 +128,7 @@ export function AuthProvider({ children }) {
       // token can receive a newly deployed root-admin claim and revoked staff
       // access is never trusted merely because an older token says teacher.
       if (!claims.role || claims.role === 'teacher') {
-        const resolution = await resolveSignedInRole();
+        resolution = await resolveSignedInRole();
         if (resolution.needsLink) {
           markStartupStage('role', 'needs-link');
           setState({
@@ -159,7 +161,7 @@ export function AuthProvider({ children }) {
       writeLoginHints({ role: claims.role });
       markStartupStage('session', claims.role);
       sessionUidRef.current = firebaseUser.uid;
-      setState({ status: 'ready', session: toSession(firebaseUser, claims), linkRequest: null });
+      setState({ status: 'ready', session: toSession(firebaseUser, claims, resolution), linkRequest: null });
     } catch (caught) {
       console.error('Could not establish the MathMaster session:', caught);
       markStartupStage('session-failed', caught?.code);

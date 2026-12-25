@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 import { functionsBackendSource, topLevelDeclaration } from './helpers/functionsBackendSource.mjs';
@@ -11,29 +12,29 @@ const functionsSource = functionsBackendSource();
 const firestoreRules = readFileSync(new URL('../../firestore.rules', import.meta.url), 'utf8');
 const rolePolicy = await import('../../functions/shared/rolePolicy.mjs');
 
-test('root administrator identity is fixed to the requested DeSoto account', () => {
-  assert.equal(auth.ROOT_ADMIN_EMAIL, 'matthew.hawkins@desotoisd.org');
-  assert.equal(auth.isRootAdminEmail('Matthew.Hawkins@desotoisd.org'), true);
-  assert.equal(auth.isRootAdminEmail('teacher@desotoisd.org'), false);
+// The address is pinned by its fingerprint, so no test writes it out. Changing
+// the administrator changes this line on purpose:
+// sha256 of the address in lower case.
+const ROOT_ADMIN_FINGERPRINT = '3b2f4284410cb913feed4fe4cbc615b6958e4c8362fc1b9ae4c0bb3e3821fe52';
+
+test('the root administrator is one fixed account, in any letter case, and nobody else at its domain', () => {
+  assert.equal(createHash('sha256').update(auth.ROOT_ADMIN_EMAIL).digest('hex'), ROOT_ADMIN_FINGERPRINT);
+  const [name, domain] = auth.ROOT_ADMIN_EMAIL.split('@');
+  const capitalised = name.replace(/\b[a-z]/g, (letter) => letter.toUpperCase());
+  assert.notEqual(capitalised, name);
+  assert.equal(auth.isRootAdminEmail(`${capitalised}@${domain}`), true);
+  assert.equal(auth.isRootAdminEmail(`teacher@${domain}`), false);
 });
 
 // Three modules have to name the administrator, and two of them cannot import
 // the third: `functions/lib/auth.js` is CommonJS and needs the address while it
 // is still initialising, so it reads the .cjs mirror. If those two files ever
-// drift, the server and the browser would enforce different administrators —
-// the browser would offer Admin Mode to an account the callables refuse, which
-// is exactly the loop this test exists to prevent.
+// drift, two parts of the server would enforce different administrators.
 test('every declaration of the administrator identity agrees', () => {
   const cjs = require('../../functions/shared/rolePolicyIdentity.cjs');
   assert.equal(cjs.ROOT_ADMIN_EMAIL, rolePolicy.ROOT_ADMIN_EMAIL);
   assert.equal(auth.ROOT_ADMIN_EMAIL, rolePolicy.ROOT_ADMIN_EMAIL);
-  // ...and nobody re-declares it as a literal of their own.
-  const appSource = readFileSync(new URL('../../src/App.jsx', import.meta.url), 'utf8');
-  assert.equal(
-    appSource.includes(`'${rolePolicy.ROOT_ADMIN_EMAIL}'`),
-    false,
-    'src/App.jsx must import ROOT_ADMIN_EMAIL rather than hard-coding it',
-  );
+  // The browser holds no address at all (administratorFromServer.test.mjs).
 });
 
 test('a refused administrative call names the account it requires', () => {
@@ -59,7 +60,7 @@ test('the Path audit no longer tells the wrong account to refresh its token', ()
     auditSource.indexOf('export default function PathCoverageAudit'),
   );
   assert.equal(friendly.includes('Sign out and back in as Root Admin'), false);
-  assert.match(friendly, /ROOT_ADMIN_EMAIL/);
+  assert.match(friendly, /restricted to the MathMaster root administrator\. Sign in with that account/);
 });
 
 test('permanent student deletion requires an exact typed confirmation', () => {

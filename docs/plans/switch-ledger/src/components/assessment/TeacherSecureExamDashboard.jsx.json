@@ -1,8 +1,10 @@
 [
 {"key":"100615df90e7b33c","at":"+11","box":"a","what":"Secure Exams wears the product's own boxes and buttons, for the owner's yes (notes/secure-exams-buttons.md)"},
+{"key":"11d567bd08086670","at":"+20","box":"a","what":"Administration is offered on the server's answer at sign-in, not by comparing an address in the browser; the server's own checks are unchanged (tests/platform/administratorFromServer.test.mjs)"},
 {"key":"772c66eaf00a6af0","at":"+64","box":"a","what":"PROPOSED, needs the owner's yes (N51), Classic too: with a class chosen, the practice test's Student box lists and starts on that class's students. All classes is unchanged"},
 {"key":"b57b110899e1998e","at":"+8","box":"a","what":"PROPOSED, needs the owner's yes (N51), Classic too: with a class chosen, the practice test's Student box lists and starts on that class's students. All classes is unchanged"},
 {"key":"ba0ce675522ea3e4","at":"+79","box":"c","what":"An attribute only the new view's styles read; nothing is drawn differently in Classic"},
 {"key":"e51c9284bce45665","at":"+84","box":"a","what":"The new view only (html[data-teacher-view]): the page is titled as its tab; the classic view keeps its title"},
-{"key":"ed8820f2339f6cf2","at":"+41,5","box":"a","what":"PROPOSED, needs the owner's yes (N51), Classic too: with a class chosen, the practice test's Student box lists and starts on that class's students. All classes is unchanged"}
+{"key":"ed8820f2339f6cf2","at":"+41,5","box":"a","what":"PROPOSED, needs the owner's yes (N51), Classic too: with a class chosen, the practice test's Student box lists and starts on that class's students. All classes is unchanged"},
+{"key":"ffcccc63ef1e8cf1","at":"+88","box":"a","what":"Administration is offered on the server's answer at sign-in, not by comparing an address in the browser; the server's own checks are unchanged (tests/platform/administratorFromServer.test.mjs)"}
 ]

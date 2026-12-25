@@ -162,7 +162,7 @@ if (!await waitForHttp(`${ORIGIN}/`)) { console.error('Vite did not start.'); ki
 /* -------------------------------- fixture -------------------------------- */
 
 const PREFIX = 'richqa_';
-const TEACHER = 'richqa.teacher@desotoisd.org';
+const TEACHER = 'richqa.teacher@example.com';
 const CLASS_ID = 'richqa-class';
 // QA_TOOLS / QA_DEVICES / QA_THEMES (comma lists) narrow a run while debugging.
 const only = (all, variable) => {
