@@ -857,6 +857,33 @@ The answer box asks the step whether it may take the cursor. Yes as a part opens
 
 `pass3-student-screens-2` PASS, 19 commands. `browser-accessibility-keyboard-and-names`: 24 commands 0, and `calculatorKeyboard.mjs` red once, "1366x768: ArrowUp moves up". Run again alone, eight times on main and eight with the nine: 0 every time. The check waits a fixed 80 thousandths of a second after the key and the unit suite ran beside it, so timing is likely; not proved.
 
+## THE SIXTEEN NOW: on the third joined set `1d0c8fcc1c88`, 25 December, 22:52 UTC
+
+Pull request #1015's head, tree `8ef06aa10ad9`; it holds main `e079f93ece87`. **End tree `d4513af9d293`.** This table replaces every older one.
+
+| # | Patch | sha256 | Yes | Against the last audited cut |
+|---|---|---|---|---|
+| 1 | `new-view-keeps-shared-button-look-over-92c7fee40` | `052182002c60` | Not gated | Same file |
+| 2 | `export-says-late-answers-wait-3-over-0ebb70319` | `fd78087eea1c` | O77 | Same file |
+| 3 | `gradebook-with-no-lessons-over-1004` | `bb3c03f9e486` | O67 | Same file |
+| 4 | `case-skills-plain-words-2` | `61d8e3f971b5` | O68 | Same file |
+| 5 | `sign-in-no-firebase-text` | `21b79b2b11f3` | Q347 | Same file |
+| 6 | `sign-in-numeric-error-code` | `4f27de66ba39` | Q347 | Same file |
+| 7 | `teacher-form-after-failed-sign-in-over-1015` | `e0599dcfd750` | Q347 | New cut, ledger records only |
+| 8 | `slow-sign-in-way-on-over-925` | `81031426f5a4` | Q347 | Same file |
+| 9 | `password-reset-no-connection-over-1004` | `b63964745b5a` | Q347 | Same file |
+| 10 | `sign-in-storage-refused-over-1015` | `b922eaafcbb2` | Q347, Q356 | New cut, ledger records only |
+| 11 | `weekly-path-no-class-words-over-1004` | `6a351deb1af2` | Q222 | Same file |
+| 12 | `bell-times-not-in-use-over-1015` | `5be0a3b0ee79` | Q347 | New cut: the base now also says when a save waits for the internet; the same three lines sit beside it, and its test passes one more argument |
+| 13 | `new-view-no-class-says-why-BAR-over-1013` | `57e54b3a390c` | Q224 | Same file |
+| 14 | `open-administration-form-f-rest-over-1013` | `442a894b8557` | Q166, Q170 | Same file |
+| 15 | `student-record-opens-on-lessons-3-over-1015` | `7f54b6c6884a` | O66 | New cut, ledger records only |
+| 16 | `grades-caught-up-over-1013` | `3ac335cfe6ea` | Q347 | Same file |
+
+Ledger in one step 0, order test 0 after each, lint 0. **1,966 tests pass, 0 fail,** in the 176 platform files that name a changed file. First load by content: sign-in -793, student Home -811, teacher Home -752 bytes. No rule, index or function changes.
+
+**Browser jobs so far, each with the tree it ran on:** `teacher`, `teacher-case-review`, `pass3-student-journeys` on `5ad5b4fbde36`; `teacher-new-view`, `district-id` on `e082f8458d87`; `browser-accessibility-ratchet`, `browser-accessibility-new-teacher-view`, `pass3-student-screens-2`, `pass3-secure-screens` on `34b472fb3edb`: **9 of 9 pass.** Running on this end tree: `polish-screens`, `app-urls`.
+
 ## The sixteen on the second joined set `92c7fee40ce2`, 25 December, 20:08 UTC
 
 Base branch `claude/pr-second-set-25-december`, tree `4332f4695177`; it holds main `c87620a6588f` (#1013) and sets A, C and E. **End tree `e082f8458d87`.** Same order as the table below. Fifteen files apply unchanged. **Row 1 is cut again, ledger records only: `new-view-keeps-shared-button-look-over-92c7fee40` `052182002c60`,** tree alone `e3b78c262cf9`; every line outside `docs/` is the same by program.

@@ -1,0 +1,108 @@
+diff --git a/docs/plans/switch-ledger/notes/teacher-form-after-failed-sign-in.md b/docs/plans/switch-ledger/notes/teacher-form-after-failed-sign-in.md
+new file mode 100644
+index 000000000..350600ef8
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/teacher-form-after-failed-sign-in.md
+@@ -0,0 +1,13 @@
++# A teacher whose sign-in fails halfway comes back to the teacher's form (review of a new teacher's first hour, P41)
++
++**One hunk, box a. WAITS FOR THE OWNER'S YES.** No words change. No switch.
++
++**Before.** The password is accepted, then the server cannot be reached: the screen comes back as the student's, with Student ID and PIN boxes.
++
++**After.** It comes back as the teacher's. The email still has to be typed again.
++
++**What does not change.** A refused password remembers nothing. A teacher who uses Google is not covered; the Google button is the same on both forms.
++
++**First load, by content.** 9 compressed bytes (26 raw) more on sign-in, the student's Home and the teacher's Home.
++
++**Test.** `tests/platform/teacherFormAfterFailedSignIn.test.mjs`. Red without the change, and red if the role is remembered before the password is accepted.
+diff --git a/docs/plans/switch-ledger/src/auth/authService.js.json b/docs/plans/switch-ledger/src/auth/authService.js.json
+index 6a1b691db..f4909416d 100644
+--- a/docs/plans/switch-ledger/src/auth/authService.js.json
++++ b/docs/plans/switch-ledger/src/auth/authService.js.json
+@@ -3,5 +3,6 @@
+ {"key":"523a28ee671d7f7c","at":"+295,3","box":"d","what":"The browser's name for the new callable repairCollapsedQuestions (notes/question-repair-on-the-server.md)"},
+ {"key":"8bb523f3dc3c8868","at":"+34","box":"d","what":"The caller helper takes options, so one call can wait longer; every other call is as it was."},
+ {"key":"a21f8e30bff256fe","at":"+384","box":"d","what":"Sign-out and an account change clear what Live Challenge rounds kept on the device; clearTeamsProgressRecords does what it did. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
++{"key":"a7a839a908d3fbfe","at":"+183,3","box":"a","what":"NEEDS THE OWNER'S YES, not yet given: a teacher whose password was accepted and whose sign-in then fails comes back to the teacher's form, not the student's. No words change. Test: teacherFormAfterFailedSignIn.test.mjs"},
+ {"key":"e04b00da6f8b56cd","at":"+28","box":"d","what":"Sign-out and an account change clear what Live Challenge rounds kept on the device; clearTeamsProgressRecords does what it did. Test: tests/platform/liveChallengeSharedDevice.test.mjs."}
+ ]
+diff --git a/src/auth/authService.js b/src/auth/authService.js
+index a60a7c7c5..c1798b0c0 100644
+--- a/src/auth/authService.js
++++ b/src/auth/authService.js
+@@ -180,6 +180,9 @@ export async function consumeRedirectResult() {
+ export async function signInWithPassword({ email, password, remember = true }) {
+   await applyPersistence(remember);
+   const credential = await signInWithEmailAndPassword(auth, email.trim(), password);
++  // Now, not once the role is known: if that step fails, the sign-in screen
++  // comes back, and it must come back as the teacher's.
++  writeLoginHints({ role: 'teacher' });
+   return credential.user;
+ }
+ 
+diff --git a/tests/platform/teacherFormAfterFailedSignIn.test.mjs b/tests/platform/teacherFormAfterFailedSignIn.test.mjs
+new file mode 100644
+index 000000000..82b628397
+--- /dev/null
++++ b/tests/platform/teacherFormAfterFailedSignIn.test.mjs
+@@ -0,0 +1,58 @@
++/*
++ * A TEACHER WHOSE SIGN-IN FAILS HALFWAY COMES BACK TO THE TEACHER'S FORM (review of a new teacher's
++ * first hour, P41).
++ *
++ * The password was right, then the server could not be reached. The sign-in screen came back as the
++ * student's, with Student ID and PIN boxes: the last role was remembered only once everything had
++ * worked. Only a teacher signs in with a password, so it is remembered when the password is accepted.
++ * The real authService.js runs, with Firebase stood in.
++ */
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++import { createServer } from 'vite';
++
++const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
++const NAMES = ['browserLocalPersistence', 'browserSessionPersistence', 'getRedirectResult', 'sendPasswordResetEmail', 'signInWithCustomToken', 'signInWithPopup', 'signInWithRedirect', 'signOut'];
++const STANDINS = {
++  'firebase/auth': `${NAMES.map((name) => `export const ${name} = () => {};`).join('\n')}
++    export class GoogleAuthProvider {}
++    export const setPersistence = async () => {};
++    export const signInWithEmailAndPassword = (...given) => globalThis.passwordAnswer(...given);`,
++  'firebase/functions': 'export const httpsCallable = () => async () => ({ data: {} });',
++  firebaseApp: 'export const auth = {}; export const functions = {};',
++};
++let server = null;
++let service = null;
++const kept = new Map();
++before(async () => {
++  globalThis.window = { localStorage: { getItem: (key) => kept.get(key) ?? null, setItem: (key, value) => kept.set(key, String(value)), removeItem: (key) => kept.delete(key) } };
++  server = await createServer({
++    configFile: false, root, server: { middlewareMode: true, hmr: false, watch: null }, appType: 'custom', logLevel: 'silent',
++    optimizeDeps: { noDiscovery: true, include: [] }, ssr: { noExternal: [/^firebase/] },
++    plugins: [{
++      name: 'firebase-standins', enforce: 'pre',
++      resolveId: (id) => (STANDINS[id] ? `\0${id}` : /\/firebaseApp\.js$/.test(id) ? '\0firebaseApp' : null),
++      load: (id) => (id.startsWith('\0') ? STANDINS[id.slice(1)] : null),
++    }],
++  });
++  service = await server.ssrLoadModule('/src/auth/authService.js');
++});
++after(async () => { delete globalThis.window; delete globalThis.passwordAnswer; await server?.close(); });
++const signIn = () => service.signInWithPassword({ email: 'pat.newton@school.example', password: 'not-a-real-one' });
++
++test('the teacher\'s form is remembered as soon as the password is accepted', async () => {
++  kept.clear();
++  globalThis.passwordAnswer = async () => ({ user: { uid: 'u1' } });
++  assert.deepEqual(await signIn(), { uid: 'u1' });
++  assert.equal(service.readLoginHints().role, 'teacher');
++});
++
++test('a refused password changes nothing that was remembered', async () => {
++  kept.clear();
++  service.writeLoginHints({ role: 'student', studentId: '910001' });
++  globalThis.passwordAnswer = async () => { throw Object.assign(new Error('no'), { code: 'auth/invalid-credential' }); };
++  await assert.rejects(signIn);
++  assert.deepEqual(service.readLoginHints(), { role: 'student', studentId: '910001' });
++});

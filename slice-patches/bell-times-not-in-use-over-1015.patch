@@ -1,0 +1,145 @@
+diff --git a/docs/plans/switch-ledger/src/app/teacher/controls/classSettingsControls.js.json b/docs/plans/switch-ledger/src/app/teacher/controls/classSettingsControls.js.json
+index b6c4f5403..0a7633431 100644
+--- a/docs/plans/switch-ledger/src/app/teacher/controls/classSettingsControls.js.json
++++ b/docs/plans/switch-ledger/src/app/teacher/controls/classSettingsControls.js.json
+@@ -1,8 +1,10 @@
+ [
+ {"key":"0123f1d957a0567f","at":"+86","box":"a","what":"A refused setting or mark says so in words (notes/refused-settings-in-words.md)"},
+ {"key":"0302adfe9c4e5838","at":"+67","box":"a","what":"A change that waits for the internet says so; words Q531 (notes/not-sent-yet.md)"},
++{"key":"16e253411ed7e47c","at":"+70,3","box":"a","what":"Saving bell times for a period that is not ticked Meets on either day says the times are saved and not used. Owner's yes: Q347"},
+ {"key":"3d806f968cbc4b09","at":"+17","box":"a","what":"A change that waits for the internet says so; words Q531 (notes/not-sent-yet.md)"},
+ {"key":"7aa61d45d640ba5a","at":"+14","box":"a","what":"A change that waits for the internet says so; words Q531 (notes/not-sent-yet.md)"},
++{"key":"8243617563b34b00","at":"+60","box":"a","what":"Saving bell times for a period that is not ticked Meets on either day says the times are saved and not used. Owner's yes: Q347"},
+ {"key":"a47eb7c62c025aa9","at":"+87","box":"a","what":"A change that waits for the internet says so; words Q531 (notes/not-sent-yet.md)"},
+ {"key":"e0bb4fcf563e996e","at":"+39","box":"a","what":"A refused setting or mark says so in words (notes/refused-settings-in-words.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/teacher/bellTimesNotInUse.js.json b/docs/plans/switch-ledger/src/platform/teacher/bellTimesNotInUse.js.json
+new file mode 100644
+index 000000000..b93a1d8cd
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/teacher/bellTimesNotInUse.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"b6c71292c4719164","at":"+1,18 (added)","box":"a","what":"Saving bell times for a period that is not ticked Meets on either day says the times are saved and not used. Owner's yes: Q347"}
++]
+diff --git a/src/app/teacher/controls/classSettingsControls.js b/src/app/teacher/controls/classSettingsControls.js
+index 444c64f8b..d7e62ce8c 100644
+--- a/src/app/teacher/controls/classSettingsControls.js
++++ b/src/app/teacher/controls/classSettingsControls.js
+@@ -57,6 +57,7 @@ export function createClassSettingsControls(
+   };
+ 
+   const handleSaveClassSchedule = async () => {
++    const check = import('../../../platform/teacher/bellTimesNotInUse.js').catch(() => null);
+     try {
+       const scheduleRef = sharedSettingRef(db, 'classSchedule');
+       // TC01 (the owner, 2026-10-23): each date whose A/B day this save changes
+@@ -66,7 +67,9 @@ export function createClassSettingsControls(
+       const normalized = withDayTypeSetAt(saved.exists() ? saved.data() : null, normalizeSchedule(classSchedule), serverTimestamp());
+       await sayIfNotSent(toastInfo, setDoc(scheduleRef, normalized));
+       setClassSchedule(normalized);
+-      toastSuccess('A/B schedule saved', 'DOL windows now use the selected A/B day and any date-specific bell schedule.');
++      const notInUse = (await check)?.bellTimesNotInUse(normalized);
++      if (notInUse) toastError(...notInUse);
++      else toastSuccess('A/B schedule saved', 'DOL windows now use the selected A/B day and any date-specific bell schedule.');
+     } catch (error) {
+       console.error(error);
+       toastError('Could not save the A/B schedule', refusedInWords(error));
+diff --git a/src/platform/teacher/bellTimesNotInUse.js b/src/platform/teacher/bellTimesNotInUse.js
+new file mode 100644
+index 000000000..db2e5c199
+--- /dev/null
++++ b/src/platform/teacher/bellTimesNotInUse.js
+@@ -0,0 +1,18 @@
++/*
++ * BELL TIMES THAT ARE SAVED AND DO NOTHING.
++ *
++ * Times typed for a period that is ticked "Meets" on neither day: no Warm-Up
++ * opens, and Home says no class today. Loaded when Save is pressed
++ * (classSettingsControls.js), so a teacher's Home does not carry it.
++ */
++import { CLASS_PERIODS } from '../../assignmentLifecycle';
++
++/** The message's title and text, or null when every period with times meets somewhere. */
++export const bellTimesNotInUse = (schedule) => {
++  const days = Object.values(schedule?.daySchedules || {}).map((day) => day?.periods || {});
++  const unticked = CLASS_PERIODS.filter((period) => days.some((periods) => periods[period]?.start || periods[period]?.end)
++    && !days.some((periods) => periods[period]?.enabled));
++  return unticked.length
++    ? [`Saved, but "Meets" is not ticked for ${unticked.join(', ')}`, 'Those bell times are not used yet. Tick "Meets" on each day the class meets, then save again.']
++    : null;
++};
+diff --git a/tests/platform/bellScheduleSaveSaysWhatHappened.test.mjs b/tests/platform/bellScheduleSaveSaysWhatHappened.test.mjs
+new file mode 100644
+index 000000000..a161dc51c
+--- /dev/null
++++ b/tests/platform/bellScheduleSaveSaysWhatHappened.test.mjs
+@@ -0,0 +1,68 @@
++// SAVING THE BELL SCHEDULE SAYS WHAT HAPPENED.
++//
++// A teacher typed a period's start and end, left "Meets" empty and read "A/B
++// schedule saved": the times were stored with the period off, no Warm-Up opened
++// and Home said "0 classes today".
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { createServer } from 'vite';
++
++const STAND_INS = [
++  [/firebase\/firestore$/, `export const getDoc = async () => ({ exists: () => false }); export const serverTimestamp = () => 'server-clock';
++    export const setDoc = async (ref, value) => { if (globalThis.__bell.refuse) throw Object.assign(new Error('Missing or insufficient permissions.'), { name: 'FirebaseError', code: 'permission-denied' }); globalThis.__bell.written.push(value); };`],
++  [/\/firebase$/, 'export const db = {};'],
++  [/auth\/authService$/, 'export const teacherAdmin = {};'],
++  [/districtSettings\.js$/, 'export const sharedSettingRef = () => ({}); export const writeSharedSetting = async () => {};'],
++];
++
++test('saving the bell schedule: saved, saved but not in use, and not saved are told apart', async () => {
++  const server = await createServer({
++    server: { middlewareMode: true }, appType: 'custom', logLevel: 'silent', ssr: { noExternal: [/^firebase/] },
++    plugins: [{
++      name: 'stand-ins',
++      enforce: 'pre',
++      resolveId: (id, from) => (from?.includes('classSettingsControls') && STAND_INS.some(([name]) => name.test(id)) ? `\0stand-in:${STAND_INS.findIndex(([name]) => name.test(id))}` : null),
++      load: (id) => (id.startsWith('\0stand-in:') ? STAND_INS[Number(id.split(':')[1])][1] : null),
++    }],
++  });
++  const quiet = console.error;
++  try {
++    const { createClassSettingsControls } = await server.ssrLoadModule('/src/app/teacher/controls/classSettingsControls.js');
++    const save = async (a, b, { refuse = false } = {}) => {
++      const said = [];
++      const kept = [];
++      globalThis.__bell = { refuse, written: [] };
++      const nothing = () => {};
++      const schedule = { version: 2, daySchedules: { A: { periods: a }, B: { periods: b } } };
++      const controls = createClassSettingsControls(
++        (...words) => said.push(['error', ...words]), (...words) => said.push(['info', ...words]), (...words) => said.push(['success', ...words]),
++        nothing, { current: [] }, nothing, nothing, nothing, nothing, schedule, (value) => kept.push(value), {}, nothing, nothing, nothing,
++      );
++      await controls[3]();
++      return { said, kept, written: globalThis.__bell.written };
++    };
++    const at = (enabled) => ({ enabled, start: '10:24', end: '11:20' });
++
++    const forgotten = await save({ 'Period 3': at(false) }, { 'Period 3': at(false), 'Period 5': at(true) });
++    assert.deepEqual(forgotten.said, [['error', 'Saved, but "Meets" is not ticked for Period 3', 'Those bell times are not used yet. Tick "Meets" on each day the class meets, then save again.']]);
++    assert.equal(forgotten.written.length, 1, 'it is saved, as it says');
++    assert.equal(forgotten.kept.length, 1);
++    // Typed on one day only, or only a start: the same.
++    assert.match((await save({ 'Period 2': at(false), 'Period 3': { enabled: false, start: '10:24', end: '' } }, {})).said[0][1], /for Period 2, Period 3$/);
++
++    // Meets on one day, with times left on the other: nothing is wrong.
++    const saved = await save({ 'Period 3': at(true) }, { 'Period 3': at(false) });
++    assert.deepEqual(saved.said.map(([kind, title]) => [kind, title]), [['success', 'A/B schedule saved']]);
++    assert.equal((await save({}, {})).said[0][0], 'success', 'no times at all');
++
++    console.error = () => {};
++    const refused = await save({ 'Period 3': at(true) }, {}, { refuse: true });
++    assert.deepEqual(refused.said.map(([kind, title]) => [kind, title]), [['error', 'Could not save the A/B schedule']]);
++    assert.doesNotMatch(refused.said[0][2], /insufficient permissions/i, 'never the database\'s own');
++    assert.equal(refused.kept.length, 0);
++  } finally {
++    console.error = quiet;
++    delete globalThis.__bell;
++    await server.close();
++  }
++});
