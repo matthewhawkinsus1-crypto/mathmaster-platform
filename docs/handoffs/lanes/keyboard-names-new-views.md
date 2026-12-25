@@ -2,6 +2,23 @@
 
 Branch `claude/lane-keyboard-names-new-views`. Audit: audit three. Newest entry on top.
 
+## 25 December 2026, 16:47 UTC: patch 1 with audit three's change, all four on main `ec2d0ec5700ad47fd8972fba3ffc81d9eded20b2`. NOT READY YET: the browser jobs, first load and tests/tools are owed
+
+| File in `slice-patches/` | sha256 | Tree after it | Audit three, 16:40 UTC |
+| --- | --- | --- | --- |
+| `1-NEW-VIEWS-KEEP-KEYBOARD-PLACE.patch` | `a9c2b21f47ee68da85a6a57f4990fa00a68f21e45d6918066e6bf42d6f7c01fa` | `875906782664` | TAKE WITH CHANGES on `f886e72f55b6` (now void). The changes are made; **this cut waits for its word** |
+| `2-NEW-VIEWS-NAMES-SAY-WHO.patch` | `f1c3a3239776a4bef49fa9d41f8a15790dd67a5298d74feb2e6ba26c50057844` | `d5e7250b0147` | TAKE once the owner accepts 52 bytes on teacher Home |
+| `3-NEW-VIEWS-FIND-HEARD.patch` | `cc392a1d52b8f6af9aaebfbef4b729d50b13fa7d94971eb7545abc3d4dff7850` | `5fd133c619f1` | TAKE |
+| `4-NEW-TEACHER-VIEW-PAGE-TITLES.patch` | `fc70c9baa0ea46b2615b7242dbe2706147ad5c473c7d39b63f29d06c220a69e4` | `f6b9c89b9039` | TAKE once the owner says yes; lands with 1 |
+
+- **Audit three found two faults in patch 1, both real:** the keyboard went back to a button that had meanwhile become another job's, and it was taken back from someone who had pressed elsewhere. Its change is taken as written, with a test for each; each test is red without its line.
+- **The case in the student's view** the audit asked for was already in the patch, in `newStudentViewBarText.mjs`, but this lane had not run it. Now run in the sealed rig: 4 of 4 with the patches; on main 3 of the 4 fail (the fourth, that only one skip link is drawn, holds on both).
+- **The 11 cases in `accessibilityFixes.mjs`, sealed rig, on this tree's code: 11 of 11.** All 11 have now been seen red on main: ten on `bbd2fce5a`, the title case on `ec2d0ec57`.
+- **On the end tree:** 909 of 909 near platform tests, ledger order test among them; ledger 0; lint 0.
+- **Stopped, and counted for nothing:** two earlier browser runs, on trees `a5eb5c7bae29` and `ebd80d7159d6`, both replaced.
+
+# Earlier entries
+
 ## 25 December 2026, 16:22 UTC: four patches, cut on main `bbd2fce5a9fd5a16d15ecfcb3fb7b024e7cf42f9`, for the audit to read. NOT READY YET: the audit's word and the browser jobs are owed
 
 Apply in this order. 1, 2 and 3 also apply alone; 4 needs 1 under it. No server function is touched. #1005's and #1003's files are untouched.
@@ -37,6 +54,7 @@ Apply in this order. 1, 2 and 3 also apply alone; 4 needs 1 under it. No server 
 | KN2 | 2 (OWNER-GATED) | May a screen reader hear "Reset PIN for" with the student's name, "Send now for" with the class, and so on, where it now hears the same words many times? Nothing on the screen changes; it reaches both teacher views | Yes |
 | KN3 | 3 (OWNER-GATED) | May Find tell a screen reader how many results there are and which one is chosen? Nothing on the screen changes; both teacher views | Yes |
 | KN4 | 4 (OWNER-GATED) | In the new teacher view, may the browser tab say "Contact" and "Outlook", as the screen does, in place of "Parent Contacts" and "Grade Transfer"? | Yes |
+| KN5 | 2 (OWNER-GATED) | May teacher Home be 52 bytes larger to open (measured by audit three), so a screen reader says which lesson each button is for? | Yes |
 
 ## Polish notes
 

@@ -66,12 +66,12 @@ index 85965b3fd..ca32c9f59 100644
  {"key":"1fa6ecd8310daad5","at":"+109,7","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. On an upright iPad every screen starts at the top, and the tabs are all in sight up to 1240px"},
 diff --git a/docs/plans/switch-ledger/src/platform/interaction/keyboardPlace.js.json b/docs/plans/switch-ledger/src/platform/interaction/keyboardPlace.js.json
 new file mode 100644
-index 000000000..99afe4841
+index 000000000..37388d8ab
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/interaction/keyboardPlace.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"f83f12467b155098","at":"+1,182 (added)","box":"a","what":"NEEDS THE OWNER'S YES. New views only: a press that takes its own button away leaves the keyboard on what stands there now; the student's skip link comes before the places (rows N30, N81, N88)"}
++{"key":"cec125f7237269e5","at":"+1,192 (added)","box":"a","what":"NEEDS THE OWNER'S YES. New views only: a press that takes its own button away leaves the keyboard on what stands there now; the student's skip link comes before the places (rows N30, N81, N88)"}
 +]
 diff --git a/src/app/student/next/StudentFrameChrome.js b/src/app/student/next/StudentFrameChrome.js
 index bfc21b3c8..fe82d3a11 100644
@@ -166,10 +166,10 @@ index b3d84cba9..525197cf9 100644
  .tn-job__hint { font-size: calc(12.5 * var(--mm-px)); color: var(--mm-text-muted); line-height: 1.4; }
 diff --git a/src/platform/interaction/keyboardPlace.js b/src/platform/interaction/keyboardPlace.js
 new file mode 100644
-index 000000000..2fb2bb1bd
+index 000000000..3e163dc69
 --- /dev/null
 +++ b/src/platform/interaction/keyboardPlace.js
-@@ -0,0 +1,182 @@
+@@ -0,0 +1,192 @@
 +/*
 + * THE KEYBOARD KEEPS ITS PLACE IN THE TWO NEW VIEWS (WCAG 2.4.3, 2.4.7).
 + *
@@ -181,15 +181,17 @@ index 000000000..2fb2bb1bd
 + * One watcher for the whole view, started by its frame (the teacher's top bar, the student's chrome). When the control
 + * that had the keyboard is gone, and nothing else took the keyboard, it goes to:
 + *
-+ *   the same control        when it was only switched off, once it is back on
-+ *                           and no key is down (a held Enter must not press it again)
++ *   the same control        when it was only switched off, once it is back on,
++ *                           still says the same, and no key is down (a held
++ *                           Enter must not press it again)
 + *   what stands in its place   the row, card or section now drawn there: its
 + *                           heading if it has one, else the thing itself
 + *   the screen's heading    when the whole screen changed
 + *
 + * It never lands on another control, so a second press of the same key does
 + * nothing: on a list of decisions, the next row's button is another student's.
-+ * It never moves a keyboard that is already somewhere.
++ * It never moves a keyboard that is already somewhere, nor takes it back from
++ * someone who has pressed somewhere else since.
 + *
 + * Plain DOM, no React, so node tests can run it on a small stand-in document.
 + */
@@ -215,6 +217,10 @@ index 000000000..2fb2bb1bd
 +  }
 +  return trail;
 +};
++
++// What a control says it is for, as a screen reader is given it.
++const nameOf = (element) => [element.getAttribute?.('aria-label') || (element.matches('input, select, textarea, math-field') ? '' : element.textContent),
++  ...(element.getAttribute?.('aria-describedby') || '').split(' ').map((id) => (id && element.ownerDocument?.getElementById?.(id)?.textContent) || '')].join(' ').trim();
 +
 +const ROW = 'li, tr, [role="listitem"], [role="row"]';
 +const headingIn = (element) => [...(element?.querySelectorAll?.(HEADING) || [])].find(drawn) || null;
@@ -274,6 +280,7 @@ index 000000000..2fb2bb1bd
 +export const createKeyboardPlace = (doc) => {
 +  let last = null;
 +  let trail = [];
++  let called = '';
 +  let lostAt = null;
 +  let keyDown = false;
 +  let byKeyboard = false;
@@ -284,13 +291,15 @@ index 000000000..2fb2bb1bd
 +    if (nowhere()) return;
 +    last = doc.activeElement;
 +    trail = trailOf(last);
++    called = nameOf(last);
 +    lostAt = null;
 +    wasOff = false;
 +  };
 +  return {
 +    remember,
 +    onKey: (down) => { keyDown = down; if (down) { byKeyboard = true; remember(); } },
-+    onPointer: () => { byKeyboard = false; },
++    // A press somewhere else is a choice: the keyboard is not taken back from there.
++    onPointer: (target) => { byKeyboard = false; if (last && target && !last.contains(target)) forget(); },
 +    // The browser says so when a control loses the keyboard because it was switched off: a quick save is over before the next look.
 +    onLeave: (element) => { if (element === last && switchedOff(element)) wasOff = true; },
 +    look: (now) => {
@@ -304,7 +313,8 @@ index 000000000..2fb2bb1bd
 +        wasOff = true;
 +        if (switchedOff(last)) { if (now - lostAt > SWITCHED_OFF_WAIT_MS) forget(); return null; }
 +        if (keyDown) return null;
-+        const back = last;
++        // Back on, but it says something else now: another job, or another row's. The part of the page it is in, then.
++        const back = nameOf(last) === called ? last : landingFor(trailOf(last)).target || last.parentElement;
 +        // A finger's press gets no answer box back: focusing one opens the phone's keypad over the page.
 +        if (!byKeyboard && back.matches('input, textarea, math-field')) { forget(); return null; }
 +        put(back, { reveal: false });
@@ -333,7 +343,7 @@ index 000000000..2fb2bb1bd
 +  const onLeave = (event) => place.onLeave(event.target);
 +  const onDown = () => place.onKey(true);
 +  const onUp = () => place.onKey(false);
-+  const onPointer = () => place.onPointer();
++  const onPointer = (event) => place.onPointer(event.target);
 +  doc.addEventListener('focusin', onFocus, true);
 +  doc.addEventListener('focusout', onLeave, true);
 +  doc.addEventListener('keydown', onDown, true);
@@ -481,10 +491,10 @@ index 2e7a9acc8..ecc8cc628 100644
  process.exit(0);
 diff --git a/tests/platform/newViewsKeepKeyboardPlace.test.mjs b/tests/platform/newViewsKeepKeyboardPlace.test.mjs
 new file mode 100644
-index 000000000..2cbab9a51
+index 000000000..d60aa800f
 --- /dev/null
 +++ b/tests/platform/newViewsKeepKeyboardPlace.test.mjs
-@@ -0,0 +1,210 @@
+@@ -0,0 +1,239 @@
 +// The keyboard keeps its place in the two new views (src/platform/interaction/keyboardPlace.js), on a small stand-in
 +// document. The same in a real browser: tests/browser/accessibilityFixes/cases/new-views.mjs, newStudentViewBarText.mjs.
 +import test from 'node:test';
@@ -520,6 +530,8 @@ index 000000000..2cbab9a51
 +  contains(node) { return node === this || Boolean(node?.parentElement && this.contains(node.parentElement)); }
 +  querySelectorAll(selectors) { return this.children.flatMap((child) => [...(child.matches(selectors) ? [child] : []), ...child.querySelectorAll(selectors)]); }
 +  compareDocumentPosition(node) { const all = this.ownerDocument.body.querySelectorAll('div, h1, h2, h3, ul, li, button, p, section, main, input'); return all.indexOf(node) > all.indexOf(this) ? 4 : 2; }
++  get textContent() { return this.attrs.text || ''; }
++  getAttribute(name) { return this.attrs[name] ?? null; }
 +  hasAttribute(name) { return name in this.attrs; }
 +  setAttribute(name, value) { this.attrs[name] = value; }
 +  removeAttribute(name) { delete this.attrs[name]; }
@@ -639,6 +651,33 @@ index 000000000..2cbab9a51
 +  }
 +});
 +
++test('a button used again for something else after the save does not get the keyboard: another press would do the new job', () => {
++  for (const change of [(button) => { button.attrs.text = 'Delete all'; }, (button) => { button.attrs['aria-label'] = 'Count B'; }]) {
++    const view = list();
++    view.at('b-decide').attrs.text = 'Submit';
++    press(view, view.at('b-decide'));
++    switchOff(view, view.at('b-decide'));
++    view.place.look(0);
++    view.at('b-decide').disabled = false;
++    change(view.at('b-decide'));
++    view.place.look(150); view.place.look(300);
++    assert.equal(view.doc.activeElement.attrs.id, 'b', 'the row it is in');
++  }
++});
++
++test('someone who presses elsewhere while it saves is not brought back', () => {
++  for (const [where, back] of [['title', false], ['b-decide', true]]) {
++    const view = list();
++    press(view, view.at('b-decide'));
++    switchOff(view, view.at('b-decide'));
++    view.place.look(0);
++    view.place.onPointer(view.at(where));
++    view.at('b-decide').disabled = false;
++    view.place.look(150); view.place.look(300);
++    assert.equal(view.doc.activeElement === view.at('b-decide'), back, where);
++  }
++});
++
 +test('not while a key is still down: a held Enter must not press it again', () => {
 +  const view = list();
 +  press(view, view.at('b-decide'));
@@ -671,7 +710,7 @@ index 000000000..2cbab9a51
 +  const view = page((make) => make('main', { id: 'main' }, make('h2', {}), make('input', { id: 'box' })));
 +  view.at('box').focus();
 +  view.place.remember();
-+  view.place.onPointer();
++  view.place.onPointer(view.at('box'));
 +  switchOff(view, view.at('box'));
 +  view.place.look(0);
 +  view.at('box').disabled = false;
