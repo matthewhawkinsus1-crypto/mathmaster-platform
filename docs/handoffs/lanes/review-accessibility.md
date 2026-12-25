@@ -2248,7 +2248,44 @@ It holds main (with #1013), Set A and more. Every open patch of this lane applie
 | DISCIPLINE 2 and 3 (`on-main-bbd2fce5/`), OWNER-GATED | `56015b0abdf8` |
 | all of them | `e8f39e4407a2` |
 
-The browser jobs for the first two run once, on the tree with both.
+The browser jobs for the first two ran once, on the tree with both (`b545db4d40b7`), 25 December, 20:51 UTC: asked 6, ran 6, passed 6, 66 commands, no alarm (polish-screens 59, teacher-new-view 3, private-controls 1, browser-teacher-a11y-sweep 1 to 3, one each). `on-1013/` 01 to 07 are on the ready list, row 34. They apply unchanged on `a76f6c2ec6d0` too, tree `f0908798b0d9`.
+
+# Part 44: a held Enter on Submit used every try (25 December, 21:56 UTC)
+
+**A fault on main, lost tries, both student views.** The browser presses a button again at every repeat of a held Enter. A tool with its own Submit sent the same answer at each repeat: one long press on a relation mapping used all three tries and closed the question. The Submit in Work View's list did the same. And Enter held in the last answer box moved to Submit and then pressed it: on an exit ticket that used the student's only try.
+
+`slice-patches/HELD-ENTER-ONE-SUBMIT.patch`, sha256 `fc8fde11630680d9f4e8c4ee4ec957f5ee5bf4ad1b8e35a1e524c5b4373e92a3`, cut on `28507a816231`, tree `489dbbb4ea878f251d371ff0e42fc4be298299ee`. It applies unchanged on `a76f6c2ec6d0` (one test file further), tree `0ea3c6afc255`. **Not ready yet: the browser jobs are running and the audit has not read it.**
+
+A repeat of a held Enter never submits. Two separate presses are two; Space, mouse, touch and every other button are as they were. No word on the screen changes. No grading code, no change to the number of tries.
+
+Tries sent on `28507a816231`, each tool inside the real question engine on a page with no try limit, a hold being 15 repeats:
+
+| Tool | One press | Held on Submit, before | after | Held on Work View's Submit, before | after | Held in the last answer box, before | after |
+|---|---|---|---|---|---|---|---|
+| dataModelingLab | 1 | 16 | 1 | 16 | 1 | 15 | 0 |
+| inverseCompositionLab | 1 | 16 | 1 | 16 | 1 | 15 | 0 |
+| functionOperationsLab | 1 | 16 | 1 | 16 | 1 | 15 | 0 |
+| systemsWorkspace | 1 | 16 | 1 | 16 | 1 | 15 | 0 |
+| parabolaGeometryLab | 1 | 16 | 1 | 16 | 1 | 15 | 0 |
+| polynomialWorkshop | 1 | 16 | 1 | 16 | 1 | no typed box | no typed box |
+| sequenceExplorer | 1 | 16 | 1 | 16 | 1 | 15 | 0 |
+| complexPlaneLab | 1 | 16 | 1 | 16 | 1 | 15 | 0 |
+| exponentialLogBridge | 1 | 16 | 1 | 16 | 1 | 15 | 0 |
+| transformationsLab | 1 | 16 | 1 | 16 | 1 | no typed box | no typed box |
+| representationMatch | 1 | 16 | 1 | 16 | 1 | no typed box | no typed box |
+| functionInvestigation2 | 1 | 16 | 1 | 16 | 1 | no typed box | no typed box |
+| graphing2 | 1 | 16 | 1 | 16 | 1 | no typed box | no typed box |
+| intervalNumberLine | 1 | 16 | 1 | 16 | 1 | 15 | 0 |
+| relationMapping | 1 | 16 | 1 | 16 | 1 | 15 | 0 |
+| constraintFunctionBuilder | 1 | 16 | 1 | 16 | 1 | 15 | 0 |
+| matrixLab | 1 | 16 | 1 | 16 | 1 | 15 | 0 |
+| radicalWorkshop | 1 | 16 | 1 | 16 | 1 | 15 | 0 |
+
+**Not shown either way** (the script could not fill them in, so nothing was sent): regressionCalculator, signSolutionAnalyzer, stepAlgebra2, solutionReview2, openSortBoard, linearTableWorkbench, expressionMeaning, representationBridge, responseFormats. They hand their answer to the same code.
+
+The "after" runs were made on the same product files as this cut; only a browser test and a note changed since.
+
+What ran: 2,688 related platform tests pass (before the last change to the browser test and the note; the 130 that read those pass again on the cut). Ledger 0. Six deliberate breaks of the fix, each turns a platform test red. `tests/browser/afterLastMiss.mjs` has a new part, "held Enter", 6 checks: all pass with the fix, 5 fail without it. First load, student Home and teacher Home: 0 bytes, no file changed.
 
 # Comparison, all parts
 
