@@ -484,3 +484,13 @@ html[data-teacher-view='new'] .rw-button--secondary { border-color: var(--mm-bor
 
 /* Work not due yet: the score so far, not a grade to act on. */
 .tn-grid__cell[data-tone='open'] .tn-grid__score { color: var(--mm-text-muted); font-weight: 500; font-style: italic; }
+
+/* ------------------------------------------------------------ An iPhone: a tap on a box does not zoom the page */
+/* Safari on an iPhone zooms the page in when a box whose text is under 16px is tapped, and leaves it zoomed. The class
+   menu, on every screen, is 14px and most others are 13. The rail marks the page on an iPhone only (TeacherRail.jsx):
+   a width would also catch a narrow window on an iPad. */
+html[data-teacher-view='new'][data-iphone] select,
+html[data-teacher-view='new'][data-iphone] textarea,
+html[data-teacher-view='new'][data-iphone] input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='file']) {
+  font-size: calc(16 * var(--mm-px)) !important;
+}

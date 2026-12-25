@@ -42,6 +42,14 @@ export default function TeacherRail({ activeTab, activeView = null, onSelectTab,
     return () => { window.removeEventListener('keydown', close); window.removeEventListener('pointerdown', close); };
   }, []);
 
+  // The mark teacherNext.css gives an iPhone's boxes their size by. An iPad never calls itself an iPhone, at any width.
+  useEffect(() => {
+    if (!/\biPhone\b/.test(navigator.userAgent)) return undefined;
+    const { dataset } = document.documentElement;
+    dataset.iphone = '';
+    return () => { delete dataset.iphone; };
+  }, []);
+
   const button = (place, extraClass = '') => {
     const count = Number(counts[place.id]) || 0;
     return (
