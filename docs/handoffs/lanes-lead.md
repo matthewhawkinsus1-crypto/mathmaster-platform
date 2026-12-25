@@ -96,7 +96,7 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
-## 00:00 UTC, 26 December: the contacts set is listed (row 48); the fourth set's unit suite is through
+## 23:58 UTC, 25 December: the contacts set is listed (row 48); the fourth set's unit suite is through
 
 - **Row 48:** the top twenty lane's contacts set; audit two's TAKE; polish-screens green. The merge is not asked.
 - **Fourth set, on `1b5c06bf98b3`:** the whole unit suite: platform 24,836 tests, 24,833 pass, 2 skipped, 1 red; tools 2,201 of 2,201. The one red is `testsAffected.test.mjs`, "over past pull requests", which reads 80 past merges: the finisher's clone has a shortened history and the same test was red there on a bare older base. Audit one is asked to settle it with history. The 82 on `07714767a9ef` give `442ccc9a7ae16339287f13b2d4e6866b5c5bc235` by two lanes' builds; every browser job runs there, starting now. Emulator suites so far: 19 of 43 at one lane, 21 of 39 groups at audit one, none red.
