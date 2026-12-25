@@ -8,13 +8,26 @@
  * `request` is what lessonDraft.mjs buildLessonDraftRequest returns: fixed instructions, the lesson's redacted text,
  * a strict schema and an output cap. Every test of the draft runs with `standInGeneratorForTest`: nothing in a test
  * or a gate calls a provider, needs a key or touches the network. The default below is the one place the real provider
- * is reached, with today's provider and today's key (lib/assignmentAi.js, lib/config.js): this slice changes neither,
+ * is reached. `provider` "anthropic" (lib/aiProvider.js, off) sends it to lib/anthropicModel.js, whose answer also carries
+ * its own `costMicros`. Otherwise it is asked with today's provider and today's key (lib/assignmentAi.js, lib/config.js): this slice changes neither,
  * and the model name is server configuration (OPENAI_LESSON_DRAFT_MODEL, else the assignment model's), not code.
  */
 
 let generator = null;
 
-async function defaultGenerate({ request }) {
+async function generateOnAnthropic({ request }) {
+  const { requestAnthropic } = require("./anthropicModel");
+  const { readAnthropicApiKey } = require("./config");
+  const { LESSON_DRAFT_LIMITS } = await import("../shared/aiLessonImportPolicy.mjs");
+  const { text, usage, costMicros, model } = await requestAnthropic({
+    apiKey: readAnthropicApiKey(), system: request.instructions, user: request.user, schema: request.schema,
+    effort: "low", mode: "lessonDraft", maxOutputTokens: request.maxOutputTokens, timeoutMs: LESSON_DRAFT_LIMITS.providerTimeoutMs,
+  });
+  return { text, tokensIn: usage.inputTokens, tokensOut: usage.outputTokens, tokensCached: usage.cachedTokens, costMicros, model };
+}
+
+async function defaultGenerate({ request, provider }) {
+  if (provider === "anthropic") return generateOnAnthropic({ request });
   const assignmentAi = require("./assignmentAi");
   const { readOpenAiApiKey, readPublicEnv } = require("./config");
   const model = String(readPublicEnv("OPENAI_LESSON_DRAFT_MODEL", readPublicEnv("OPENAI_ASSIGNMENT_MODEL", assignmentAi.DEFAULT_ASSIGNMENT_MODEL)) || "").trim() || assignmentAi.DEFAULT_ASSIGNMENT_MODEL;

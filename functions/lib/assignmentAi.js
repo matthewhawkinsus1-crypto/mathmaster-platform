@@ -113,6 +113,20 @@ function supportsReasoningEffort(model) {
   return /^(gpt-5|o[1-4])/i.test(String(model || "").trim());
 }
 
+/** The two texts every request is made of, whichever company it goes to: MathMaster's instructions and the checked prompt. */
+function assignmentRequestText({ prompt, mode = "assignment" }) {
+  return {
+    prompt: cleanPrompt(prompt),
+    instructions: [
+      "You are MathMaster's internal assignment-authoring model.",
+      "Follow the supplied MathMaster contract exactly.",
+      responseMode(mode).instruction,
+      "Do not include Markdown fences, commentary, or alternative versions.",
+      "MathMaster will independently validate instructional scope, grading, interactions, supports, differentiation, PDF fidelity, and assessment fidelity before publication.",
+    ].join(" "),
+  };
+}
+
 function buildOpenAiAssignmentRequest({
   prompt,
   model = DEFAULT_ASSIGNMENT_MODEL,
@@ -120,7 +134,7 @@ function buildOpenAiAssignmentRequest({
   reasoningEffort = "medium",
   maxOutputTokens = MAX_OUTPUT_TOKENS,
 } = {}) {
-  const clean = cleanPrompt(prompt);
+  const { prompt: clean, instructions } = assignmentRequestText({ prompt, mode });
   const selectedModel = String(model || DEFAULT_ASSIGNMENT_MODEL).trim() || DEFAULT_ASSIGNMENT_MODEL;
   const selectedMode = responseMode(mode);
 
@@ -132,13 +146,7 @@ function buildOpenAiAssignmentRequest({
         content: [
           {
             type: "input_text",
-            text: [
-              "You are MathMaster's internal assignment-authoring model.",
-              "Follow the supplied MathMaster contract exactly.",
-              selectedMode.instruction,
-              "Do not include Markdown fences, commentary, or alternative versions.",
-              "MathMaster will independently validate instructional scope, grading, interactions, supports, differentiation, PDF fidelity, and assessment fidelity before publication.",
-            ].join(" "),
+            text: instructions,
           },
         ],
       },
@@ -483,15 +491,6 @@ async function callOpenAiAssignmentAuthor({
     );
   }
 
-  const parsed = parseFirstJsonObject(responseText);
-  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
-    throw new AssignmentAiError(
-      "internal",
-      "The AI returned malformed JSON. MathMaster did not accept it.",
-      { details: { ...diagnostics, responseCharacters: responseText.length } },
-    );
-  }
-
   const common = {
     model: String(payload.model || model || DEFAULT_ASSIGNMENT_MODEL),
     responseId: payload.id || null,
@@ -504,6 +503,22 @@ async function callOpenAiAssignmentAuthor({
       : null,
     diagnostics,
   };
+
+  return acceptAssignmentAnswer({ responseText, common, mode, prompt, ccmrEnrichment });
+}
+
+// What MathMaster accepts as an answer, whichever company's AI wrote it: one question, or one whole assignment with the
+// notes that were asked for. Anything else is refused and nothing is saved.
+function acceptAssignmentAnswer({ responseText, common, mode, prompt, ccmrEnrichment = false }) {
+  const { diagnostics } = common;
+  const parsed = parseFirstJsonObject(responseText);
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+    throw new AssignmentAiError(
+      "internal",
+      "The AI returned malformed JSON. MathMaster did not accept it.",
+      { details: { ...diagnostics, responseCharacters: responseText.length } },
+    );
+  }
 
   if (mode === "question") {
     const question = parsed.replacementQuestion && typeof parsed.replacementQuestion === "object" && !Array.isArray(parsed.replacementQuestion)
@@ -592,6 +607,8 @@ module.exports = {
   AI_KEY_REFUSED_MESSAGE,
   AI_NOT_SET_UP_MESSAGE,
   AssignmentAiError,
+  acceptAssignmentAnswer,
+  assignmentRequestText,
   DEFAULT_ASSIGNMENT_MODEL,
   DEFAULT_PROVIDER_TIMEOUT_MS,
   MAX_PROMPT_CHARS,
