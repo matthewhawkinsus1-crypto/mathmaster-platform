@@ -791,6 +791,22 @@ Folder `slice-patches/student-screens/rehearsed/`. Each is cut again on main's t
 - **#1003 and #1005 clash with each other** in `StudentLearningPath.jsx` and `WeeklyPathGoalPanel.jsx`: whichever lands second needs a join.
 - One "practise" is left for the Recovery lane: the sentence "this assignment's own Practice questions practise other skills".
 
+### Set three, claimed 17:43 UTC, 25 December: on main `ec2d0ec5700a`. NOT READY YET: with the audit, CI's jobs running
+
+Folder `slice-patches/student-screens/set-three-ec2d0ec5/`, applied in number order.
+
+| File | sha256 | Tree after it | Owner |
+| --- | --- | --- | --- |
+| 01 S6-PRACTICE-IN-RECOVERY | `49955366a1a4a367b3df58e86e1ce0231bdedcf4df2e2ce7970026a488de8fca` | `2cd08ba66f47` | group 14, S6 |
+| 02 N96-SECTION-NAMES-WHOLE | `e4e4fb2c4c4a4574abc5bba15b647601cc4c36863e5a23852faf08b23ee7b919` | `3d1769bced0a` | new student view, switch off: no question |
+| 03 ROW-286-NO-GRAPH-PRAISED | `20400fba0d105b988325651f0e1214b10374053a077ef54436063ec70b98a09e` | `f088a5145a9c` | OWNER-GATED: the words in its note |
+
+- Ledger from main over the set 0; order test 14 of 14; 1,317 of 1,317 platform and tools tests that name a changed file.
+- `newStudentViewScreens.mjs`: exit 0 with the patches; with main's product lines red at "small laptop" (all four names on two lines) and "laptop, 200% text" (Classwork, Exit ticket). It gains one size, 1024 by 768, and one measure; nothing in it is loosened. CI does not run this driver.
+- `feedbackTeaches.mjs`: exit 0 with the patches; with main's product lines red at the four new checks (laptop and phone, a miss and a right answer) and nowhere else.
+- **Tests edited (01):** four expected sentences, "practise other skills" to "practice other skills": `sectionRecoveryDoor.test.mjs` line 183; `studentRecoveryDiscovery.test.mjs` lines 267, 484, 495.
+- **Left, with the reason:** rows 256 (exit ticket part) and 531 share files with #1005; row 325 is in code every page loads first.
+
 ## Polish notes
 
 | where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
