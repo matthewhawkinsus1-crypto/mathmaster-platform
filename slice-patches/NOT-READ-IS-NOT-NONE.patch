@@ -1,0 +1,2030 @@
+diff --git a/docs/plans/switch-ledger/notes/not-read-is-not-none.md b/docs/plans/switch-ledger/notes/not-read-is-not-none.md
+new file mode 100644
+index 000000000..c03952514
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/not-read-is-not-none.md
+@@ -0,0 +1,13 @@
++# A list that was not read is not an empty list (lane: empty, loading and error states)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
++
++**What was wrong:** when a teacher's read was refused, slow, or had no connection, the screen spoke as if the answer were "none". The Gradebook said "0/6 ANSWERED" of every student, Mastery and Readiness "Insufficient" and 0, Weekly Path 0%, Files (CSV) listed lessons to review or to export; Class grid waited for ever. To review kept "Checking Recoveries…" for good and left a failed Retest read out. Home and the Class page said "8 not started" and "not active" when nobody's status could be read. Accounts said "0 students on the roster", Conduct "0 violations", Google Classroom "Not connected" and "No grades have been sent yet". Home's "Try again" did not ask for the Retests again.
++
++**What changes:** each says it is reading, or could not be read, with a way to ask again, and gives no number until it was read. "Send now" and the TEAMS extension wait for the students' grades as they already waited for the export history. A mark on Attendance that was not saved is said on the screen, and the reason typed for it stays.
++
++**What does not:** what a screen shows once its reads are answered; what is stored; no grading line; no read added while everything answers.
++
++Held by `tests/platform/emptyLoadingErrorStates.test.mjs` and two journeys of `newTeacherViewParityJourneys.mjs` (`gradesUnread`, `reviewUnread`), which refuse the reads through `tests/browser/teacherWorkflow/readFaults.js`.
++
++Edited check: `tests/platform/teamsSyncPanel.test.mjs` line 121 asked for `ready={stateLoaded}`; it now asks for `ready={stateLoaded && recordsRead}`, which is stricter.
+diff --git a/docs/plans/switch-ledger/src/ClassesWorkspace.jsx.json b/docs/plans/switch-ledger/src/ClassesWorkspace.jsx.json
+index f9da5394b..741d52bcc 100644
+--- a/docs/plans/switch-ledger/src/ClassesWorkspace.jsx.json
++++ b/docs/plans/switch-ledger/src/ClassesWorkspace.jsx.json
+@@ -1,9 +1,15 @@
+ [
++{"key":"2e506119389aa5d8","at":"+253","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
+ {"key":"2efa9edd83d4976c","at":"+38,7","box":"a","what":"Choosing a class in the bar shows that class, for the owner's yes (notes/class-page-follows-the-bar.md)"},
+ {"key":"457bb2020bfbc47d","at":"+33,2","box":"a","what":"PROPOSED, needs the owner's yes (N10), Classic too: a school with no classes is told so, and shown only the periods that have students in them, not eight empty ones"},
+ {"key":"4da8762ca37dce33","at":"+159","box":"a","what":"Home and the class page do not explain the program, for the owner's yes (notes/plain-home-words.md)"},
++{"key":"61123a1d9b113d5b","at":"+32","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
+ {"key":"63a2da1f9ed8550f","at":"+55","box":"a","what":"PROPOSED, needs the owner's yes (N10), Classic too: a school with no classes is told so, and shown only the periods that have students in them, not eight empty ones"},
+ {"key":"7462299851cb974a","at":"+120","box":"a","what":"A class card does not repeat its period, for the owner's yes (notes/classes-said-once.md)"},
++{"key":"81487233c0775ce1","at":"+13","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
++{"key":"9b0b6892d067802b","at":"+287","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
+ {"key":"a2fd941146af07dc","at":"+161","box":"a","what":"Home and the class page do not explain the program, for the owner's yes (notes/plain-home-words.md)"},
+-{"key":"b538de128ff802b5","at":"+67","box":"a","what":"A class card does not repeat its period, for the owner's yes (notes/classes-said-once.md)"}
++{"key":"b538de128ff802b5","at":"+67","box":"a","what":"A class card does not repeat its period, for the owner's yes (notes/classes-said-once.md)"},
++{"key":"c2e59ca4419658a0","at":"+185","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
++{"key":"e0e09a396e77c225","at":"+177","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/ClassroomManagerV2.jsx.json b/docs/plans/switch-ledger/src/ClassroomManagerV2.jsx.json
+index f312e46c6..8138925a8 100644
+--- a/docs/plans/switch-ledger/src/ClassroomManagerV2.jsx.json
++++ b/docs/plans/switch-ledger/src/ClassroomManagerV2.jsx.json
+@@ -1,8 +1,11 @@
+ [
+ {"key":"10656dbbf9c7014c","at":"+1198","box":"a","what":"The Google Classroom page counts its steps in order, for the owner's yes (notes/classroom-steps-in-order.md)"},
+ {"key":"14db6ad01333570c","at":"+981","box":"a","what":"The Google Classroom page counts its steps in order, for the owner's yes (notes/classroom-steps-in-order.md)"},
++{"key":"1d5c0c78d8a92e74","at":"+653","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
+ {"key":"202b6daf619de043","at":"+718","box":"a","what":"The Google Classroom page counts its steps in order, for the owner's yes (notes/classroom-steps-in-order.md)"},
+ {"key":"2a0785dfe2862780","at":"+1130","box":"a","what":"The Google Classroom page counts its steps in order, for the owner's yes (notes/classroom-steps-in-order.md)"},
++{"key":"31fd5b2ec774fe8e","at":"+166,3","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
++{"key":"40fdfe1f2836bf78","at":"+248,5","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
+ {"key":"51553083ff70487c","at":"+1140","box":"a","what":"The Google Classroom page counts its steps in order, for the owner's yes (notes/classroom-steps-in-order.md)"},
+ {"key":"5224bfdad72c3e81","at":"+1127,2","box":"a","what":"The Google Classroom page counts its steps in order, for the owner's yes (notes/classroom-steps-in-order.md)"},
+ {"key":"5459f9d6a5bcca22","at":"+1049","box":"a","what":"The Google Classroom page counts its steps in order, for the owner's yes (notes/classroom-steps-in-order.md)"},
+@@ -10,12 +13,18 @@
+ {"key":"68fa7969ce80d589","at":"+653","box":"a","what":"The Google Classroom page counts its steps in order, for the owner's yes (notes/classroom-steps-in-order.md)"},
+ {"key":"73b9c3b96a84b066","at":"+1154","box":"a","what":"The Google Classroom page counts its steps in order, for the owner's yes (notes/classroom-steps-in-order.md)"},
+ {"key":"7582c69ae1b0b13d","at":"+542","box":"a","what":"The Google Classroom page counts its steps in order, for the owner's yes (notes/classroom-steps-in-order.md)"},
++{"key":"76fdf3cd426a87e4","at":"+658","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
+ {"key":"87bd14ead62f2b7e","at":"+1267","box":"a","what":"The Google Classroom page counts its steps in order, for the owner's yes (notes/classroom-steps-in-order.md)"},
++{"key":"88129e863c966727","at":"+1207","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
++{"key":"8d62ce2a00c89fa0","at":"+47","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
+ {"key":"93d0e4e0f244f30c","at":"+639","box":"a","what":"Not connected starts where its heading starts, for the owner's yes (notes/status-under-its-heading.md)"},
+ {"key":"96d91fce60ec933c","at":"+408,2","box":"a","what":"The Google Classroom page counts its steps in order, for the owner's yes (notes/classroom-steps-in-order.md)"},
+ {"key":"a4960341f28d16e9","at":"+378","box":"a","what":"The Google Classroom page counts its steps in order, for the owner's yes (notes/classroom-steps-in-order.md)"},
+ {"key":"b77184d094f39fbd","at":"+630","box":"a","what":"The Google Classroom page counts its steps in order, for the owner's yes (notes/classroom-steps-in-order.md)"},
+ {"key":"b78b00d25e13f052","at":"+577","box":"a","what":"The Google Classroom page counts its steps in order, for the owner's yes (notes/classroom-steps-in-order.md)"},
++{"key":"bb61bdb67348c391","at":"+639,6","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
++{"key":"bc0602cf10ff3ad2","at":"+656","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
++{"key":"c9dcd2d551fea480","at":"+651","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
+ {"key":"cd361b2cab3e7460","at":"+241","box":"a","what":"The Google Classroom page counts its steps in order, for the owner's yes (notes/classroom-steps-in-order.md)"},
+ {"key":"cd693aef8250a90f","at":"+747","box":"a","what":"a made-up sample name, for the owner's yes (notes/sample-names.md)"},
+ {"key":"e7767bdc498f1de5","at":"+765","box":"a","what":"The Google Classroom page counts its steps in order, for the owner's yes (notes/classroom-steps-in-order.md)"}
+diff --git a/docs/plans/switch-ledger/src/SignInAccess.jsx.json b/docs/plans/switch-ledger/src/SignInAccess.jsx.json
+index 3d916d18d..026851b38 100644
+--- a/docs/plans/switch-ledger/src/SignInAccess.jsx.json
++++ b/docs/plans/switch-ledger/src/SignInAccess.jsx.json
+@@ -1,5 +1,6 @@
+ [
+ {"key":"0102822b025b2028","at":"+291","box":"a","what":"Administration says what it is for (polish walk row 424); waits for the owner's yes; notes/administration-says-what-it-is-for.md"},
++{"key":"0d0fd7b6774e2f2f","at":"+411","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
+ {"key":"164e5be934793a54","at":"+354,4","box":"a","what":"Student Access reads as a list, for the owner's yes (notes/student-access-reads-left.md)"},
+ {"key":"192a340aa3f90145","at":"+20","box":"d","what":"After a deletion the root administrator is told how many log entries still have the id in a text."},
+ {"key":"2779dfa281c83089","at":"+322","box":"a","what":"An administration answer whose box is out of sight also comes in the corner notice, for the owner's yes (notes/admin-answer-in-sight.md)"},
+@@ -9,6 +10,7 @@
+ {"key":"477bb28a2889dd44","at":"+1","box":"a","what":"An administration answer whose box is out of sight also comes in the corner notice, for the owner's yes (notes/admin-answer-in-sight.md)"},
+ {"key":"4f7e5de7384c1383","at":"+21","box":"a","what":"An administration answer whose box is out of sight also comes in the corner notice, for the owner's yes (notes/admin-answer-in-sight.md)"},
+ {"key":"51fcb76dfba61666","at":"+349","box":"a","what":"Student Access reads as a list, for the owner's yes (notes/student-access-reads-left.md)"},
++{"key":"586ccc8b6918ff36","at":"+147","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
+ {"key":"6f828e4a7a90df9c","at":"+419,2","box":"a","what":"An empty roster is not called a failed search, for the owner's yes (notes/no-search-no-match.md)"},
+ {"key":"7e0b3e01846f4bc6","at":"+99,13","box":"a","what":"An administration answer whose box is out of sight also comes in the corner notice, for the owner's yes (notes/admin-answer-in-sight.md)"},
+ {"key":"86810f083a417b6b","at":"+287","box":"a","what":"Student Access reads as a list, for the owner's yes (notes/student-access-reads-left.md)"},
+@@ -16,5 +18,7 @@
+ {"key":"af7996c1445ee2fb","at":"+454,2","box":"a","what":"Student Access reads as a list, for the owner's yes (notes/student-access-reads-left.md)"},
+ {"key":"c642712409059ffb","at":"+288","box":"a","what":"The new view only (html[data-teacher-view]): the page is titled as its tab; the classic view keeps its title"},
+ {"key":"e7253a25a6f437f4","at":"+406","box":"a","what":"Both views, every teacher: two sentences say grade exports, with no vendor's name. The owner's yes"},
+-{"key":"f21c74c94e190f51","at":"+210","box":"d","what":"After a deletion the root administrator is told how many log entries still have the id in a text."}
++{"key":"eee9fe4df2693cf3","at":"+360","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
++{"key":"f21c74c94e190f51","at":"+210","box":"d","what":"After a deletion the root administrator is told how many log entries still have the id in a text."},
++{"key":"f47e3d45492809fb","at":"+98,2","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
+index d5368c88e..75c1c5485 100644
+--- a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
++++ b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
+@@ -6,6 +6,7 @@
+ {"key":"0728aa446e0537da","at":"+467","box":"a","what":"owner's yes to Q315, 23 December: Assignment Review no longer stores exit ticket timing off when nobody chose it (notes/exit-ticket-timing-never-set.md). Tests: exitTicketTimingNeverSet.test.mjs, exitTicketTimingNeverSet.mjs"},
+ {"key":"0797bf14775218cd","at":"+1650","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
+ {"key":"0829fea1fec26e0a","at":"+785,4","box":"a","what":"A content upgrade says it saved once, for the owner's yes (notes/upgrade-says-it-once.md)"},
++{"key":"0a360caf37558649","at":"+1679","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
+ {"key":"0dd684ef5647ec6b","at":"+1601","box":"a","what":"NEEDS THE OWNER'S YES. Hands Assignments and the Library the new view's values (null with it off), the shared filter among them"},
+ {"key":"169479b2cb8adba8","at":"+408","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"246d1f69afdc2aae","at":"+647,4","box":"a","what":"NEEDS THE OWNER'S YES. F23: a tab change as a transition, so the old screen and the navigation stay while the new one loads (WCAG 2.4.3); it takes the class to open on, and the class bar tells it"},
+@@ -20,7 +21,10 @@
+ {"key":"39ade014fa5382c6","at":"+1006","box":"a","what":"NEEDS THE OWNER'S YES. F23: every way to a screen from the navigation goes through the transition (WCAG 2.4.3)"},
+ {"key":"3a2fe65de03a72eb","at":"+1170","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+ {"key":"3a691883d6f46644","at":"+541,2","box":"a","what":"Grades opens on a lesson the class has begun, for the owner's yes (notes/grades-opens-on-work.md)"},
++{"key":"3e31dd2dcafd38a9","at":"+1626","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
+ {"key":"4729c7a30106a569","at":"+1096,2","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
++{"key":"4bd2acda85901ffa","at":"+1219","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
++{"key":"4bd2acda85901ffa#2","at":"+1643","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
+ {"key":"4c5dc58995cd16f8","at":"+29","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+ {"key":"4ed5cb4978c3821f","at":"+35","box":"b","what":"Administration's Your school page, behind YOUR_SCHOOL (off, folded out of the build; notes/your-school.md). Owner's yes to build it: Q343"},
+ {"key":"508216c92457de3d","at":"+1127","box":"a","what":"NEEDS THE OWNER'S YES. F23: the status line: opening, then open (WCAG 4.1.3)"},
+@@ -28,6 +32,7 @@
+ {"key":"551221c0d99c8853","at":"+530,2","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+ {"key":"55c7165acadf2aa0","at":"+705","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+ {"key":"638b9e51686ca8e3","at":"+325","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
++{"key":"6851e6f0dc8bb168","at":"+1554","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
+ {"key":"6a427b12627a6a48","at":"+53","box":"a","what":"\"Open full student record\", for the owner's yes (notes/open-full-student-record.md)"},
+ {"key":"6bf87ec9c7f971cd","at":"+1319,2","box":"a","what":"\"Open full student record\", for the owner's yes (notes/open-full-student-record.md)"},
+ {"key":"6cb18033628fe9f8","at":"+18","box":"a","what":"PROPOSED, Q349: the box on Home says what was and was not checked of this week's learning path: no class chosen, still reading, could not be read, too early in the week, or no one behind"},
+@@ -48,6 +53,7 @@
+ {"key":"9069a360d57176ff#2","at":"+1349","box":"a","what":"NEEDS THE OWNER'S YES. Hands Assignments and the Library the new view's values (null with it off), the shared filter among them"},
+ {"key":"90a80cb9550372b9","at":"+836","box":"a","what":"NEEDS THE OWNER'S YES. F23: every way to a screen from the navigation goes through the transition (WCAG 2.4.3)"},
+ {"key":"91de7e1e6a670a03","at":"+907","box":"a","what":"A teacher with no class is told who can give one (lesson review, student page); a refused save of a lesson says so; a class unticked and ticked again keeps its place"},
++{"key":"93bfd7c44fe2a846","at":"+50","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
+ {"key":"940ac124cce1b35b","at":"+1252","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+ {"key":"9916619111849b2a","at":"+1046","box":"a","what":"NEEDS THE OWNER'S YES. F23: every way to a screen from the navigation goes through the transition (WCAG 2.4.3)"},
+ {"key":"9e11ac2f8057c9ef","at":"+739","box":"a","what":"NEEDS THE OWNER'S YES. F23: a class chosen while a screen opens is that screen's class, not the one's before it"},
+@@ -76,12 +82,15 @@
+ {"key":"d7a1c2d907bb3f24","at":"+721,5","box":"a","what":"Owner's yes Q349, Q491: the box on Home says what was and was not checked of this week's learning path: no class chosen, still reading, could not be read, too early in the week, or no one behind. A teacher with no class to choose is not asked to choose one"},
+ {"key":"dac028bf44b35d11","at":"+761","box":"a","what":"NEEDS THE OWNER'S YES. F23: every way to a screen from the navigation goes through the transition (WCAG 2.4.3)"},
+ {"key":"e40196165c06f3ea","at":"+306,2","box":"a","what":"NEEDS THE OWNER'S YES. F23: a tab change is a transition (WCAG 2.4.3); a class for the screen on its way"},
++{"key":"e454106554147181","at":"+1664","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
+ {"key":"e73b04259e33d048","at":"+498","box":"a","what":"Edit Setup says the title once, for the owner's yes (notes/setup-title-once.md)"},
+ {"key":"e7aedeacaa22a896","at":"+997","box":"a","what":"NEEDS THE OWNER'S YES. F23: the sidebar's change is wrapped; it takes the class to open on"},
+ {"key":"e7d62d926a78a2b9","at":"+1470","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
+ {"key":"e7d62d926a78a2b9#2","at":"+1475","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
+ {"key":"e7d62d926a78a2b9#3","at":"+1480","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
+ {"key":"e8e718e65c148c05","at":"+1530","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
++{"key":"ebb1ef5ef9edf55d","at":"+1675","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
++{"key":"ebb1ef5ef9edf55d#2","at":"+1684","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
+ {"key":"f06ccff05a104b51","at":"+455","box":"b","what":"CLASSWORK_NOTES (off as shipped): +        ...(globalThis.__CLASSWORK_NOTES__ && assignment.classworkNotes ? { classworkNotes: assignment.classworkNotes } : {}),"},
+ {"key":"f26f5bfdb7fd0046","at":"+1486","box":"a","what":"NEEDS THE OWNER'S YES. The classic Schedule stands aside for the new view's Class settings; nv is null in the classic view, which draws it always"},
+ {"key":"f7d278250a2963f2","at":"+1024","box":"c","what":"The same view, read from the object already made: no behaviour change"},
+diff --git a/docs/plans/switch-ledger/src/app/teacher/newViewScreens.jsx.json b/docs/plans/switch-ledger/src/app/teacher/newViewScreens.jsx.json
+index 6522f842b..108bdfbac 100644
+--- a/docs/plans/switch-ledger/src/app/teacher/newViewScreens.jsx.json
++++ b/docs/plans/switch-ledger/src/app/teacher/newViewScreens.jsx.json
+@@ -8,6 +8,8 @@
+ {"key":"8e0d224d292d79a4","at":"+96","box":"a","what":"NEEDS THE OWNER'S YES. New view only: draws Class, Attendance"},
+ {"key":"9b8291be5cdbad7e","at":"+23","box":"a","what":"NEEDS THE OWNER'S YES. New view only: draws Setup, Class settings"},
+ {"key":"9d25d52c8ebb9060","at":"+154,3","box":"a","what":"The new view only: the class grid is given the time"},
++{"key":"a837ec8e9be4546c","at":"+137","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
++{"key":"a837ec8e9be4546c#2","at":"+151","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
+ {"key":"a8e06923a9288940","at":"+112,2","box":"a","what":"NEEDS THE OWNER'S YES. New view only: draws the Assignments filter"},
+ {"key":"e22dfdc33dbbcfa2","at":"+118","box":"a","what":"The new view only: the class grid gets the classes to offer, and a screen still on its way says Opening after half a second"},
+ {"key":"e83cfef0132132ed","at":"+37","box":"a","what":"NEEDS THE OWNER'S YES. New view only: draws Setup, Class settings"},
+diff --git a/docs/plans/switch-ledger/src/app/teacher/useTeacherActionCenterData.js.json b/docs/plans/switch-ledger/src/app/teacher/useTeacherActionCenterData.js.json
+new file mode 100644
+index 000000000..ce5299c82
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/app/teacher/useTeacherActionCenterData.js.json
+@@ -0,0 +1,5 @@
++[
++{"key":"018dcc85847ec7a5","at":"+14","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
++{"key":"11355a713e0eee37","at":"+226,7","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
++{"key":"12a68cc9a12c8771","at":"+223","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/app/teacher/useTeacherPresence.js.json b/docs/plans/switch-ledger/src/app/teacher/useTeacherPresence.js.json
+new file mode 100644
+index 000000000..f7f992817
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/app/teacher/useTeacherPresence.js.json
+@@ -0,0 +1,8 @@
++[
++{"key":"1bcc5eb921ffa5aa","at":"+9","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
++{"key":"24186c7fc7a09da8","at":"+80","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
++{"key":"74092f29f4f684e4","at":"+65,2","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
++{"key":"9d70f9725396f008","at":"+58","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
++{"key":"e28842a3f654b80c","at":"+54,3","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
++{"key":"f42133006667cdef","at":"+68,8","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/app/teacher/useTeacherRosterData.js.json b/docs/plans/switch-ledger/src/app/teacher/useTeacherRosterData.js.json
+new file mode 100644
+index 000000000..4dd94a96d
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/app/teacher/useTeacherRosterData.js.json
+@@ -0,0 +1,10 @@
++[
++{"key":"3727b165016c78fe","at":"+114","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
++{"key":"3ef0c4720d956060","at":"+76,2","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
++{"key":"4bca58f98afb0b3d","at":"+97","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
++{"key":"83e7c02294918c75","at":"+42,2","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
++{"key":"9f7f67688ede3430","at":"+12","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
++{"key":"aa8c7239a5d6322c","at":"+108","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
++{"key":"d45523d11df2b87e","at":"+99,7","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
++{"key":"e3bec8a13bdf18e3","at":"+73","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/assessment/ProctorLiveMonitor.jsx.json b/docs/plans/switch-ledger/src/components/assessment/ProctorLiveMonitor.jsx.json
+index b3b9fd5fd..0e56f09a4 100644
+--- a/docs/plans/switch-ledger/src/components/assessment/ProctorLiveMonitor.jsx.json
++++ b/docs/plans/switch-ledger/src/components/assessment/ProctorLiveMonitor.jsx.json
+@@ -1,9 +1,14 @@
+ [
+ {"key":"0a61ce4edb4d27c6","at":"+54,2","box":"a","what":"The approved proctor monitor buttons, joined with #954's rules for which button shows"},
++{"key":"10f4774ad2efe74b","at":"+36,2","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
++{"key":"288acf9915ed1b94","at":"+7","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
+ {"key":"2a7bbe057c86b58d","at":"+54","box":"a","what":"owner's yes to Q280, 23 December: the proctor monitor's Submit asks first, naming the test and the student. What Submit does is unchanged. Tests: proctorSubmitAsks.test.mjs, proctorSubmitJourneys.mjs"},
++{"key":"4d68f3c2a993e5fb","at":"+42,2","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
++{"key":"4fca6d7c684d5577","at":"+50","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
+ {"key":"637a1634c869e35e","at":"+50,3","box":"a","what":"owner's yes to Q280, 23 December: the proctor monitor's Submit asks first, naming the test and the student. What Submit does is unchanged. Tests: proctorSubmitAsks.test.mjs, proctorSubmitJourneys.mjs"},
+ {"key":"856c7294c75e3d29","at":"+4","box":"a","what":"The proctor monitor offers only what the server accepts (polish walk row 509); waits for the owner's yes; notes/proctor-buttons.md"},
+ {"key":"99387aa2838ae46a","at":"+37","box":"a","what":"owner's yes to Q280, 23 December: the proctor monitor's Submit asks first, naming the test and the student. What Submit does is unchanged. Tests: proctorSubmitAsks.test.mjs, proctorSubmitJourneys.mjs"},
++{"key":"9ce6f0e760108d51","at":"+58","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
+ {"key":"a1036d70e48f5245","at":"+54","box":"a","what":"The proctor monitor offers only what the server accepts (polish walk row 509); waits for the owner's yes; notes/proctor-buttons.md"},
+ {"key":"e1d5f25941388816","at":"+5,2","box":"a","what":"owner's yes to Q280, 23 December: the proctor monitor's Submit asks first, naming the test and the student. What Submit does is unchanged. Tests: proctorSubmitAsks.test.mjs, proctorSubmitJourneys.mjs"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/DisciplineTracker.jsx.json b/docs/plans/switch-ledger/src/components/teacher/DisciplineTracker.jsx.json
+index 31bb9b7e7..cdf1e228b 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/DisciplineTracker.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/DisciplineTracker.jsx.json
+@@ -1,6 +1,16 @@
+ [
++{"key":"069634ec19352669","at":"+146,2","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
+ {"key":"19912889f5bff41d","at":"+394","box":"a","what":"The Discipline Tracker says the district's conduct form, for the owner's yes (notes/conduct-form-words.md)"},
++{"key":"31349a793ebff1cf","at":"+125,3","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
+ {"key":"46fa03d149b8d475","at":"+393","box":"a","what":"The new view only (html[data-teacher-view]): the page is titled as its tab; the classic view keeps its title"},
++{"key":"581cc9daebb52c24","at":"+157","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
++{"key":"5ad361344d8ef859","at":"+455,7","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
++{"key":"6261a8a79e071b83","at":"+138,3","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
++{"key":"691e5803b756a540","at":"+159,2","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
+ {"key":"91f923e3c65fd108","at":"+100,3","box":"a","what":"The new view only (html[data-teacher-view]): the page is titled as its tab; the classic view keeps its title"},
+-{"key":"ac329cbb262c69fc","at":"+388","box":"a","what":"The new view only (html[data-teacher-view]): the page is titled as its tab; the classic view keeps its title"}
++{"key":"9d7b33552d6e9c10","at":"+430","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
++{"key":"ac329cbb262c69fc","at":"+388","box":"a","what":"The new view only (html[data-teacher-view]): the page is titled as its tab; the classic view keeps its title"},
++{"key":"c8c9ca3a20d217fd","at":"+51","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
++{"key":"daf634b9d59916f2","at":"+619","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
++{"key":"dde4af97e8ada28c","at":"+526","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/GradeTransferCenter.jsx.json b/docs/plans/switch-ledger/src/components/teacher/GradeTransferCenter.jsx.json
+index cd02904f8..5af2f6461 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/GradeTransferCenter.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/GradeTransferCenter.jsx.json
+@@ -1,24 +1,37 @@
+ [
+ {"key":"044224bc783d3a75","at":"+497,2","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. Files (CSV) says which lessons the sync has; the loading line shows only on the tab that lists lessons"},
++{"key":"0d79e619764c4128","at":"+908","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
+ {"key":"1145d765bd9b4ec7","at":"+938","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. Files (CSV) says which lessons the sync has; the loading line shows only on the tab that lists lessons"},
+ {"key":"14764bcd63ca8dfd","at":"+85,2","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. Files (CSV) says which lessons the sync has; the loading line shows only on the tab that lists lessons"},
+ {"key":"1bef53433f2aae56","at":"+122","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. Files (CSV) says which lessons the sync has; the loading line shows only on the tab that lists lessons"},
+ {"key":"1d714957bab6d977","at":"+492","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. Files (CSV) says which lessons the sync has; the loading line shows only on the tab that lists lessons"},
+ {"key":"2576142b26791add","at":"+54,2","box":"a","what":"The new view's Files tab only: the rule for In TEAMS by the sync is asked of filesModel.js; nothing changes on screen"},
++{"key":"27bb12088374f1c6","at":"+353","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
++{"key":"2f3ec13cfbfc5fc0","at":"+957","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
++{"key":"31ddbb550b088cc0","at":"+433","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
+ {"key":"36b7f77803b23d36","at":"+118","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. Files (CSV) says which lessons the sync has; the loading line shows only on the tab that lists lessons"},
++{"key":"5274dde8f1d1ea95","at":"+341","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
+ {"key":"620f34572a271af2","at":"+882,2","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. Files (CSV) says which lessons the sync has; the loading line shows only on the tab that lists lessons"},
+ {"key":"6b940f1f4488f333","at":"+917","box":"a","what":"The new view only (view is null in the classic one): the same words on the TEAMS tabs"},
+ {"key":"6f2fb670335a3637","at":"+470,17","box":"a","what":"The new view's Files tab only: the rule for In TEAMS by the sync is asked of filesModel.js; nothing changes on screen"},
+ {"key":"71d8ad0f5597c977","at":"+998","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. Files (CSV) says which lessons the sync has; the loading line shows only on the tab that lists lessons"},
+ {"key":"75b316e6c64a2e7d","at":"+913","box":"a","what":"Grade Export says what its files are for (notes/grade-export-words.md); joined with the CSV wording"},
+ {"key":"7bc8c64255917048","at":"+500","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. Files (CSV) says which lessons the sync has; the loading line shows only on the tab that lists lessons"},
++{"key":"7bfc77b8e6800f0a","at":"+338","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
++{"key":"8408dc4c288ccb9d","at":"+327","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
+ {"key":"8aa2b6e7acc178c7","at":"+481","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. Files (CSV) says which lessons the sync has; the loading line shows only on the tab that lists lessons"},
++{"key":"95f44207935e95a5","at":"+215,2","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
+ {"key":"a15ec41e00c37f0e","at":"+918","box":"c","what":"Today's district has the sync: every view and every word is the same. A district without it opens on its grade files"},
+ {"key":"a3fd9ca132d04fd6","at":"+921","box":"a","what":"Grade Export says what its files are for (notes/grade-export-words.md); joined with the CSV wording"},
+ {"key":"bc7013c49cb982ac","at":"+237,2","box":"c","what":"Today's district has the sync: every view and every word is the same. A district without it opens on its grade files"},
++{"key":"cc1869bcdc754a89","at":"+967,2","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
++{"key":"d353864ab864c027","at":"+50","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
+ {"key":"dde460bc72361d3f","at":"+91,3","box":"c","what":"Today's district has the sync: every view and every word is the same. A district without it opens on its grade files"},
+ {"key":"dece60ba258d5d4b","at":"+494,2","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. Files (CSV) says which lessons the sync has; the loading line shows only on the tab that lists lessons"},
+ {"key":"deefaa09642f12e9","at":"+911","box":"c","what":"Today's district has the sync: every view and every word is the same. A district without it opens on its grade files"},
++{"key":"e9b11b11ccc3835f","at":"+964","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
++{"key":"ea4b72181952014e","at":"+988","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
+ {"key":"eee24e18b3722727","at":"+899,2","box":"a","what":"The new view only (view is null in the classic one): with no class, each TEAMS tab says so instead of staying empty"},
+-{"key":"f398c74d86c493bc","at":"+963","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. Files (CSV) says which lessons the sync has; the loading line shows only on the tab that lists lessons"}
++{"key":"f398c74d86c493bc","at":"+963","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. Files (CSV) says which lessons the sync has; the loading line shows only on the tab that lists lessons"},
++{"key":"fc2e503613ff10cf","at":"+901","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/ParentContactCenter.jsx.json b/docs/plans/switch-ledger/src/components/teacher/ParentContactCenter.jsx.json
+index 440bf6d76..b9db301f5 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/ParentContactCenter.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/ParentContactCenter.jsx.json
+@@ -1,8 +1,12 @@
+ [
+ {"key":"1babe835fa6e1f3e","at":"+157","box":"a","what":"Parent Contacts' form lines up, for the owner's yes (notes/parent-contacts-form.md)"},
++{"key":"2a8fe9fffa511e09","at":"+14","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
+ {"key":"6ac73071acc84356","at":"+163,7","box":"a","what":"Parent Contacts' form lines up, for the owner's yes (notes/parent-contacts-form.md)"},
++{"key":"79c8dd7129e235db","at":"+187","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
++{"key":"7c5562ac8c4121f2","at":"+40,3","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
+ {"key":"addb4353349c06a0","at":"+181","box":"a","what":"Parent Contacts' form lines up, for the owner's yes (notes/parent-contacts-form.md)"},
+ {"key":"b91a89787ad30e2b","at":"+142","box":"a","what":"Parent Contacts' form lines up, for the owner's yes (notes/parent-contacts-form.md)"},
+ {"key":"b91a89787ad30e2b#2","at":"+150","box":"a","what":"Parent Contacts' form lines up, for the owner's yes (notes/parent-contacts-form.md)"},
++{"key":"bb5c37d844436c8e","at":"+2","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
+ {"key":"f8fb4a0b5df6947c","at":"+27,3","box":"a","what":"Parent Contacts' form lines up, for the owner's yes (notes/parent-contacts-form.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/PresenceNote.jsx.json b/docs/plans/switch-ledger/src/components/teacher/PresenceNote.jsx.json
+new file mode 100644
+index 000000000..0ad264dd8
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/PresenceNote.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"5aa6efd1445fdb78","at":"+1,19 (added)","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/StudentRecordsGate.jsx.json b/docs/plans/switch-ledger/src/components/teacher/StudentRecordsGate.jsx.json
+new file mode 100644
+index 000000000..0a136ffa2
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/StudentRecordsGate.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"05a6185c603845ba","at":"+1,45 (added)","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/WeeklyPathControls.jsx.json b/docs/plans/switch-ledger/src/components/teacher/WeeklyPathControls.jsx.json
+index 669b53148..406a16844 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/WeeklyPathControls.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/WeeklyPathControls.jsx.json
+@@ -2,5 +2,8 @@
+ {"key":"63ca2f7349a74852","at":"+62","box":"a","what":"The words Sessions per week no longer press the first button, for the owner's yes (notes/sessions-per-week-named.md)"},
+ {"key":"7d8f97e84fc4c138","at":"+54,3","box":"a","what":"The words Sessions per week no longer press the first button, for the owner's yes (notes/sessions-per-week-named.md)"},
+ {"key":"8b9884083a3fa35c","at":"+58","box":"a","what":"The words Sessions per week no longer press the first button, for the owner's yes (notes/sessions-per-week-named.md)"},
++{"key":"a9d6af37ac6778a8","at":"+8","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
++{"key":"d484d59b6c1796c7","at":"+80,2","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
++{"key":"dac748ebea0dcf99","at":"+265","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
+ {"key":"f20dad21878fa5ab","at":"+140","box":"a","what":"The words Sessions per week no longer press the first button, for the owner's yes (notes/sessions-per-week-named.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/next/ClassAttendance.jsx.json b/docs/plans/switch-ledger/src/components/teacher/next/ClassAttendance.jsx.json
+index 3954cc472..6771e5564 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/next/ClassAttendance.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/next/ClassAttendance.jsx.json
+@@ -1,3 +1,4 @@
+ [
+-{"key":"2139162f372edaa6","at":"+1,252 (added)","box":"a","what":"The new view only: Attendance offers the classes on the page"}
++{"key":"2139162f372edaa6","at":"+1,252 (added)","box":"a","what":"The new view only: Attendance offers the classes on the page"},
++{"key":"f95ceed9ecd90957","at":"+105,2","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/next/GradebookGrid.jsx.json b/docs/plans/switch-ledger/src/components/teacher/next/GradebookGrid.jsx.json
+index 16d4fb9eb..33ecc0a9c 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/next/GradebookGrid.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/next/GradebookGrid.jsx.json
+@@ -1,7 +1,10 @@
+ [
+ {"key":"0b4249247467942d","at":"+80","box":"c","what":"Today's district reads the same words; one without the sync reads its own tab's name"},
+ {"key":"3da7bf12bd95e508","at":"+89","box":"a","what":"The new view only: work not due yet is the score so far, not below passing"},
++{"key":"5137ec35613898ef","at":"+93,2","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
+ {"key":"610b07cd6ebbe54e","at":"+18,2","box":"a","what":"The new view only: Class grid offers the classes on the page"},
++{"key":"6ab6f500c7295004","at":"+25","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
++{"key":"85e6bfa22e0ab223","at":"+20","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
+ {"key":"9dfe08d160d4bedc","at":"+63","box":"a","what":"The new view only: Class grid offers the classes on the page"},
+ {"key":"b0c883a944b68b0b","at":"+25","box":"a","what":"The new view only: work not due yet is the score so far, not below passing"},
+ {"key":"c9c3533a2e1328e6","at":"+49","box":"a","what":"The new view only: work not due yet is the score so far, not below passing"},
+diff --git a/docs/plans/switch-ledger/src/components/teacher/next/NewTeacherHome.jsx.json b/docs/plans/switch-ledger/src/components/teacher/next/NewTeacherHome.jsx.json
+index 60024a843..30e8ccb8b 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/next/NewTeacherHome.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/next/NewTeacherHome.jsx.json
+@@ -12,27 +12,35 @@
+ {"key":"320b5d7dd8802cb5","at":"+258","box":"d","what":"A fix: \"+ Points\" in the new teacher view (off until a teacher presses \"Try the new teacher view\") names the student instead of \"Name unavailable\". Tests: newViewAwardNames.test.mjs, studentNameJourneys.mjs N5"},
+ {"key":"34ab9b2aefba41ec","at":"+122","box":"a","what":"The new teacher view's Home has one row, and the Grading card a count, when late answers wait; needs the owner's yes"},
+ {"key":"3551a67540560592","at":"+306","box":"a","what":"NEEDS THE OWNER'S YES to merge (built on Q456, 24 December): while a class sits a Test in its class time, teacher Home calls nobody late and one line says why, in both views (notes/test-in-class-tiles.md)"},
++{"key":"3554093a87e165a1","at":"+194","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
+ {"key":"3bd69cacb70c11f9","at":"+332","box":"a","what":"The new view only: Home before a class, or its bell times, exist"},
+ {"key":"40fdeda4cfe96797","at":"+63","box":"a","what":"PROPOSED, Q349, seen in the new view: 'See who' on Home says what was not checked of this week's learning path"},
+ {"key":"427885c43ce686d1","at":"+214","box":"a","what":"The new view only: Home before a class, or its bell times, exist"},
+ {"key":"551607a41f8eb59d","at":"+355,2","box":"a","what":"The new teacher view's Home has one row, and the Grading card a count, when late answers wait; needs the owner's yes"},
+ {"key":"5ac1d921e5f4505b","at":"+95,2","box":"a","what":"NEEDS THE OWNER'S YES to merge (built on Q456, 24 December): while a class sits a Test in its class time, teacher Home calls nobody late and one line says why, in both views (notes/test-in-class-tiles.md)"},
+ {"key":"5e59b066fd60d10f","at":"+61,3","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. The classic list of who needs a check, under its line on Home; and every class, for the not-on-a-roster row only"},
++{"key":"60b32314226470fd","at":"+419","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
++{"key":"6640850f4bfb818d","at":"+134,3","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
+ {"key":"6c0900521a343b61","at":"+300","box":"a","what":"NEEDS THE OWNER'S YES. New view only, Home: draws the not-on-a-roster row, and its button"},
++{"key":"6dd7f35773bd6518","at":"+384","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
+ {"key":"70bbe7a257c3edbe","at":"+96,15","box":"a","what":"The new teacher view's Home has one row, and the Grading card a count, when late answers wait; needs the owner's yes"},
+ {"key":"718e158c66699602","at":"+28","box":"a","what":"The new view only: Home before a class, or its bell times, exist"},
+ {"key":"7761ff4518dcb214","at":"+50,9","box":"a","what":"In the new view the Live room, alert list and questions panel arrive when first drawn; offline the Live room says it is waiting"},
+ {"key":"7ec3eb4529c2b028","at":"+359","box":"a","what":"The list at the foot of Home has a name of its own; owner Q474 (notes/home-foot-list-has-its-own-name.md)"},
+ {"key":"8577a14a437b459b","at":"+33","box":"a","what":"A student who answered in this class and left the lesson reads No assignment open with the number answered, not Not started, for the owner's yes (notes/left-the-lesson.md)"},
++{"key":"8c4a223692b6e210","at":"+42","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
+ {"key":"93e47bfc18de2138","at":"+380,2","box":"a","what":"The new view only: Home before a class, or its bell times, exist"},
+ {"key":"9d6c3907444000aa","at":"+96,3","box":"a","what":"In the new view the Live room, alert list and questions panel arrive when first drawn; offline the Live room says it is waiting"},
+ {"key":"a3a95d8c1aa7a21e","at":"+111,2","box":"a","what":"The new view only: Home says it does not know the held Recoveries"},
++{"key":"ada939e455248929","at":"+318","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
+ {"key":"b8337566c35b5fe4","at":"+18,2","box":"a","what":"The new teacher view's Home has one row, and the Grading card a count, when late answers wait; needs the owner's yes"},
+ {"key":"b86e57c5a31b41af","at":"+23","box":"a","what":"In the new view the Live room, alert list and questions panel arrive when first drawn; offline the Live room says it is waiting"},
+ {"key":"b9c9e91801546e4e","at":"+187,10","box":"a","what":"The new view only: Home before a class, or its bell times, exist"},
+ {"key":"ba8b72e43604e712","at":"+88,2","box":"a","what":"NEEDS THE OWNER'S YES: the morning after a lesson, with nothing for the class to open, Home shows no earlier day's record and calls nobody late, in both teacher views (notes/morning-after-a-lesson.md)"},
++{"key":"bd8694cc6090f512","at":"+76","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
+ {"key":"c21db514d55f1cac","at":"+362","box":"a","what":"PROPOSED, Q349, seen in the new view: 'See who' on Home says what was not checked of this week's learning path"},
+ {"key":"c26d87e45afd9e72","at":"+218,20","box":"a","what":"The new view only: Home before a class, or its bell times, exist"},
++{"key":"d44d80ae32c0c8f2","at":"+358","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
+ {"key":"dac5edb6e548178f","at":"+63","box":"a","what":"A student who answered in this class and left the lesson reads No assignment open with the number answered, not Not started, for the owner's yes (notes/left-the-lesson.md)"},
+ {"key":"dacf0e3aa7f8e9b2","at":"+341","box":"a","what":"In the new view the Live room, alert list and questions panel arrive when first drawn; offline the Live room says it is waiting"},
+ {"key":"dcd89d20a5cff050","at":"+93,2","box":"a","what":"NEEDS THE OWNER'S YES. New view only, Home: draws the not-on-a-roster row, and its button. Whether a student is on no roster is told by every class of the school, so a period shared with a colleague counts; every other row still reads only the teacher's own classes"},
+diff --git a/docs/plans/switch-ledger/src/components/teacher/next/ToReview.jsx.json b/docs/plans/switch-ledger/src/components/teacher/next/ToReview.jsx.json
+index b0e512660..6f91c17ca 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/next/ToReview.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/next/ToReview.jsx.json
+@@ -3,22 +3,30 @@
+ {"key":"05fb36d4a8108165","at":"+38,3","box":"c","what":"Today's district reads the same words; one without the sync is not told about TEAMS"},
+ {"key":"0c40c5a2fffec060","at":"+46","box":"a","what":"The owner's yes to the words and the rule (Q376, Q377); the merge needs its own. New view only: a section \"Not finishing enough work\", drawn only when it has someone to name"},
+ {"key":"19adcd0e9d2cccf2","at":"+116,3","box":"a","what":"The owner's yes to the words and the rule (Q376, Q377); the merge needs its own. New view only: a section \"Not finishing enough work\", drawn only when it has someone to name"},
++{"key":"1c14c74b8ea31321","at":"+211","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
++{"key":"21ef3abfcc265c3e","at":"+34","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
++{"key":"278ee96f89bf8c7b","at":"+57","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
+ {"key":"2d83ea72ff503ced","at":"+17,4","box":"a","what":"NEEDS THE OWNER'S YES. New view only, Grading, To review: the productivity review reads the class's sessions when its fold is opened (it always said none), and completed actions are listed in a fold"},
+ {"key":"2f417d01fdade07b","at":"+123","box":"c","what":"Today's district reads the same words; one without the sync is not told about TEAMS"},
+ {"key":"39c7d6bffb7c1ff9","at":"+58","box":"a","what":"The owner's yes to the words and the rule (Q376, Q377); the merge needs its own. New view only: a section \"Not finishing enough work\", drawn only when it has someone to name"},
+ {"key":"4846ac249ec787ae","at":"+70,2","box":"a","what":"NEEDS THE OWNER'S YES. New view only, Grading, To review: the productivity review reads the class's sessions when its fold is opened (it always said none), and completed actions are listed in a fold"},
+ {"key":"49c3602bbb9c9df7","at":"+219","box":"c","what":"Today's district reads the same words; one without the sync is not told about TEAMS"},
+ {"key":"4d187fff26220ad8","at":"+12,2","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
++{"key":"4e9c25b29cb074be","at":"+50,2","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
+ {"key":"50bf50e2ee4da4d6","at":"+51,2","box":"a","what":"NEEDS THE OWNER'S YES. New view only, Grading, To review: the productivity review reads the class's sessions when its fold is opened (it always said none), and completed actions are listed in a fold"},
+ {"key":"5715cdc3e24fa09e","at":"+55","box":"a","what":"The owner's yes to the words and the rule (Q376, Q377); the merge needs its own. New view only: a section \"Not finishing enough work\", drawn only when it has someone to name"},
+ {"key":"5aaa85cd99fa89bc","at":"+28","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
+ {"key":"5cf5b722eafd0998","at":"+200,5","box":"a","what":"NEEDS THE OWNER'S YES. New view only, Grading, To review: the productivity review reads the class's sessions when its fold is opened (it always said none), and completed actions are listed in a fold"},
+ {"key":"60b845ce60a0b599","at":"+176","box":"a","what":"Q450: a late answer that waits goes with its student when they change class, and to the administrator when they are in none"},
++{"key":"614603f15d7d67d0","at":"+175","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
+ {"key":"6bc7f977139f0f80","at":"+46","box":"a","what":"NEEDS THE OWNER'S YES. New view only, Grading, To review: the productivity review reads the class's sessions when its fold is opened (it always said none), and completed actions are listed in a fold"},
+ {"key":"796aa4ecf807653b","at":"+137,2","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
+ {"key":"83a6abe4e394775b","at":"+198","box":"a","what":"NEEDS THE OWNER'S YES. New view only, Grading, To review: the productivity review reads the class's sessions when its fold is opened (it always said none), and completed actions are listed in a fold"},
++{"key":"88584df893c7dab5","at":"+64,2","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
+ {"key":"97299f6cd477f2ec","at":"+210","box":"a","what":"NEEDS THE OWNER'S YES. New view only, Grading, To review: the productivity review reads the class's sessions when its fold is opened (it always said none), and completed actions are listed in a fold"},
+ {"key":"99ed94a81fbe76fa","at":"+246","box":"a","what":"PROPOSED, needs the owner's yes: in Grading, To review, after recent sessions could not be read, Productivity Review says 'Not checked: recent sessions could not be read.' instead of saying no session meets the threshold"},
++{"key":"a1e5aa182c80cfaf","at":"+78,3","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
++{"key":"a5ebcf14161d9ec8","at":"+213,3","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
+ {"key":"a8697378b63a41d8","at":"+41,2","box":"a","what":"NEEDS THE OWNER'S YES. New view only, Grading, To review: the productivity review reads the class's sessions when its fold is opened (it always said none), and completed actions are listed in a fold"},
+ {"key":"aa49c3e492aeb027","at":"+222,23","box":"a","what":"The owner's yes to the words and the rule (Q376, Q377); the merge needs its own. New view only: a section \"Not finishing enough work\", drawn only when it has someone to name"},
+ {"key":"acd90ea18b3bdfb6","at":"+217","box":"a","what":"NEEDS THE OWNER'S YES. New view only, Grading, To review: the productivity review reads the class's sessions when its fold is opened (it always said none), and completed actions are listed in a fold"},
+@@ -27,9 +35,11 @@
+ {"key":"d4ecc8774097e5bf","at":"+65","box":"a","what":"The owner's yes to the words and the rule (Q376, Q377); the merge needs its own. New view only: a section \"Not finishing enough work\", drawn only when it has someone to name"},
+ {"key":"d7a541c5bbe9920a","at":"+23","box":"a","what":"NEEDS THE OWNER'S YES. New view only, Grading, To review: the productivity review reads the class's sessions when its fold is opened (it always said none), and completed actions are listed in a fold"},
+ {"key":"d8c70e6b1e13229b","at":"+20,3","box":"a","what":"The owner's yes to the words and the rule (Q376, Q377); the merge needs its own. New view only: a section \"Not finishing enough work\", drawn only when it has someone to name"},
++{"key":"ddb27a32314a28a5","at":"+198","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
+ {"key":"e1a6858b6a7a540e","at":"+150,20","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. To review lists Recoveries held for the teacher"},
+ {"key":"e5d5df27aa779bcb","at":"+83,4","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. To review lists Recoveries held for the teacher"},
+ {"key":"e6df722ef502770a","at":"+12,3","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. To review lists Recoveries held for the teacher"},
++{"key":"ecf1a1383701fb77","at":"+202","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
+ {"key":"f38ae5e87235da43","at":"+28,2","box":"c","what":"A comment only: it says what the screen reads, with the late answers and the held Recoveries both there. Nothing drawn changes"},
+ {"key":"fe6804330898cf5b","at":"+89,2","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/next/useRetestFollowUps.js.json b/docs/plans/switch-ledger/src/components/teacher/next/useRetestFollowUps.js.json
+new file mode 100644
+index 000000000..d360d22c1
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/next/useRetestFollowUps.js.json
+@@ -0,0 +1,6 @@
++[
++{"key":"1dfb2c9bfdd3375c","at":"+16,2","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
++{"key":"48c889da06dc35be","at":"+7","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
++{"key":"a5f86f2d939aa6f9","at":"+5","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
++{"key":"adb2a32003f33bd3","at":"+22","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/teacher/failedReads.js.json b/docs/plans/switch-ledger/src/platform/teacher/failedReads.js.json
+new file mode 100644
+index 000000000..05aa337e5
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/teacher/failedReads.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"704d76cb67f4f783","at":"+1,24 (added)","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/teacher/parentContactStore.js.json b/docs/plans/switch-ledger/src/platform/teacher/parentContactStore.js.json
+new file mode 100644
+index 000000000..325ab75ec
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/teacher/parentContactStore.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"65512acc0e9e7ac0","at":"+62,2","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/teacher/studentSupportStore.js.json b/docs/plans/switch-ledger/src/platform/teacher/studentSupportStore.js.json
+new file mode 100644
+index 000000000..a235597c0
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/teacher/studentSupportStore.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"eb3c5fe9d60e89ee","at":"+192,2","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"}
++]
+diff --git a/src/ClassesWorkspace.jsx b/src/ClassesWorkspace.jsx
+index 28b0c0967..33e622409 100644
+--- a/src/ClassesWorkspace.jsx
++++ b/src/ClassesWorkspace.jsx
+@@ -10,6 +10,7 @@ import { OFFLINE_AFTER_MS } from './livePresence';
+ import { compareStudentsByName, formatStudentName } from './platform/studentName';
+ import { studentsInClass } from '../functions/shared/classModel.mjs';
+ import ClassOverviewPanel from './components/teacher/ClassOverviewPanel.jsx';
++import PresenceNote, { usePresenceFailed } from './components/teacher/PresenceNote.jsx';
+ import ClassLessonControls from './components/teacher/ClassLessonControls.jsx';
+ import { projectClassLessons } from './platform/teacher/classLessonControls.js';
+ import { groupAssignmentList } from './platform/teacher/assignmentListGroups.js';
+@@ -28,6 +29,7 @@ export default function ClassesWorkspace({ classes = [], allStudents = [], assig
+   learningProfilesByStudentId = {}, masteryProfilesByStudentId = {}, evidenceByStudentId = {},
+   needsAttentionCount = 0, onOpenStudent = null,
+   onLoadDeliveredRigor = null, rigorLoading = false, academicDataLoaded = true }) {
++  const askPresenceAgain = usePresenceFailed();
+   const classOptions = classes.length
+     ? classes.filter((entry) => entry?.status !== 'archived').map((entry) => ({ ...entry, key: entry.classId }))
+     // No class records: only the periods students are in. An empty one is a class that does not exist.
+@@ -172,6 +174,7 @@ export default function ClassesWorkspace({ classes = [], allStudents = [], assig
+         </section>
+       )}
+ 
++      {askPresenceAgain && <PresenceNote again={askPresenceAgain} />}
+       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 160px), 1fr))', gap: '12px', marginBottom: '22px' }}>
+         <div style={{ padding: '14px', borderRadius: '10px', background: 'var(--mm-primary-soft)', color: 'var(--mm-primary-text)' }}>
+           <div style={{ fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900, textTransform: 'uppercase' }}>Students</div>
+@@ -179,7 +182,7 @@ export default function ClassesWorkspace({ classes = [], allStudents = [], assig
+         </div>
+         <div style={{ padding: '14px', borderRadius: '10px', background: 'var(--mm-success-bg)', color: 'var(--mm-success-text)' }}>
+           <div style={{ fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900, textTransform: 'uppercase' }}>Students active now</div>
+-          <div style={{ fontSize: 'calc(22 * var(--mm-px))', fontWeight: 900 }}>{activeStudentCount}</div>
++          <div style={{ fontSize: 'calc(22 * var(--mm-px))', fontWeight: 900 }}>{askPresenceAgain ? '—' : activeStudentCount}</div>
+         </div>
+         <div style={{ padding: '14px', borderRadius: '10px', background: 'var(--mm-warning-soft)', color: 'var(--mm-warning-text)' }}>
+           <div style={{ fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900, textTransform: 'uppercase' }}>Warm-Ups today</div>
+@@ -247,7 +250,7 @@ export default function ClassesWorkspace({ classes = [], allStudents = [], assig
+                         <div style={{ fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-text-muted)' }}>
+                           {academicDataLoaded
+                             ? `${startedCount(assignment)}/${periodStudents.length} started`
+-                            : lifecycle.isOpen ? `${activeOnAssignmentCount(assignment)}/${periodStudents.length} active now` : ''}
++                            : lifecycle.isOpen && !askPresenceAgain ? `${activeOnAssignmentCount(assignment)}/${periodStudents.length} active now` : ''}
+                         </div>
+                       )}
+                     </div>
+@@ -281,7 +284,7 @@ export default function ClassesWorkspace({ classes = [], allStudents = [], assig
+                 <div>
+                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                     <span style={{ fontWeight: 'bold' }}>{formatStudentName(student)}</span><span style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))' }}>ID {student.id}</span>
+-                    <span style={{ fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900, padding: '3px 7px', borderRadius: '999px', background: active ? 'var(--mm-success-bg)' : 'var(--mm-surface-control)', color: active ? 'var(--mm-success-text)' : 'var(--mm-text-muted)' }}>{active ? 'ACTIVE' : 'NOT ACTIVE'}</span>
++                    {!askPresenceAgain && <span style={{ fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900, padding: '3px 7px', borderRadius: '999px', background: active ? 'var(--mm-success-bg)' : 'var(--mm-surface-control)', color: active ? 'var(--mm-success-text)' : 'var(--mm-text-muted)' }}>{active ? 'ACTIVE' : 'NOT ACTIVE'}</span>}
+                     {student.profile?.inclusionStatus && <span style={{ fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900, padding: '3px 7px', borderRadius: '999px', background: 'var(--mm-accent-soft)', color: 'var(--mm-accent-text)' }}>INCLUSION</span>}
+                   </div>
+                   {active && <div style={{ marginTop: 4, fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-text-muted)' }}>{presence.assignmentTitle || 'Assignment'} · {String(presence.activityRole || 'activity').toUpperCase()} · Q{Number(presence.sectionQuestionIndex ?? presence.questionIndex ?? 0) + 1}</div>}
+diff --git a/src/ClassroomManagerV2.jsx b/src/ClassroomManagerV2.jsx
+index 60feb4018..8e25ff14d 100644
+--- a/src/ClassroomManagerV2.jsx
++++ b/src/ClassroomManagerV2.jsx
+@@ -44,6 +44,7 @@ import {
+ import { chooseTeacherTopicStyle, syncTeacherTopicStyle } from './platform/classroom/teacherTopicStyle.js';
+ import { takeClassroomSignInReturn } from './platform/classroom/classroomSignInReturn.js';
+ import { db } from './firebase.js';
++import { teacherErrorSentence } from './platform/teacher/teacherErrorWords.js';
+ import ClassroomSectionGradeSelector from './components/ClassroomSectionGradeSelector';
+ import ClassroomForceRepublishPreview from './components/ClassroomForceRepublishPreview';
+ import {
+@@ -162,6 +163,9 @@ export default function ClassroomManagerV2({
+   const [busy, setBusy] = useState(false);
+   const [status, setStatus] = useState('');
+   const [error, setError] = useState('');
++  // What is known of the two things this screen states as facts: 'loading', 'ready' or 'failed'.
++  const [known, setKnown] = useState({ connection: 'loading', grades: 'loading' });
++  const [unread, setUnread] = useState([]);
+ 
+   const classById = useMemo(
+     () => new Map(classes.map((record) => [classIdOf(record), record])),
+@@ -241,12 +245,11 @@ export default function ClassroomManagerV2({
+       ['Grades sent to Google Classroom', gradeResult],
+     ].filter(([, result]) => result.status === 'rejected');
+ 
+-    if (failures.length) {
+-      const details = failures
+-        .map(([label, result]) => `${label}: ${result.reason?.message || String(result.reason)}`)
+-        .join(' | ');
+-      setError(details);
+-    }
++    // One already read stays what it was: a later read that fails takes nothing back.
++    const now = (was, result) => (result.status === 'fulfilled' ? 'ready' : was === 'ready' ? was : 'failed');
++    setKnown((was) => ({ connection: now(was.connection, connectionResult), grades: now(was.grades, gradeResult) }));
++    failures.forEach(([label, result]) => console.warn(`${label} could not be read:`, result.reason));
++    setUnread(failures.length ? [...failures.map(([label]) => label), teacherErrorSentence(failures[0][1].reason)] : []);
+     return { failures: failures.length };
+   };
+ 
+@@ -633,20 +636,26 @@ export default function ClassroomManagerV2({
+ 
+       {status && <div style={{ padding: '10px 14px', borderRadius: 8, background: 'var(--mm-success-bg)', color: 'var(--mm-success-text)' }}>{status}</div>}
+       {error && <div style={{ padding: '10px 14px', borderRadius: 8, background: 'var(--mm-error-bg)', color: 'var(--mm-error-text)' }}>{error}</div>}
++      {unread.length > 0 && (
++        <div role="alert" style={{ padding: '10px 14px', borderRadius: 8, background: 'var(--mm-error-bg)', color: 'var(--mm-error-text)' }}>
++          Could not be read: {unread.slice(0, -1).join(', ')}. {unread.at(-1)}{' '}
++          <button type="button" style={secondary} disabled={busy} onClick={() => run(refreshManagerData)}>Try again</button>
++        </div>
++      )}
+ 
+       <section style={card}>
+         <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', alignItems: 'center' }}>
+           <div style={{ textAlign: 'left' }}>
+             <h3 style={sectionTitle}>1. Classroom connection</h3>
+             <div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))', marginTop: 4 }}>
+-              {connection.connected ? 'Connected' : 'Not connected'}
++              {known.connection === 'ready' ? <>{connection.connected ? 'Connected' : 'Not connected'}
+               {connection.connected && connection.googleAccountEmail ? ` as ${connection.googleAccountEmail}` : ''}
+-              {connection.needsReconnect ? ' · reconnect required for current permissions' : ''}
++              {connection.needsReconnect ? ' · reconnect required for current permissions' : ''}</> : known.connection === 'loading' ? 'Checking the connection…' : 'The connection could not be checked'}
+             </div>
+           </div>
+-          <span style={connection.connected && !connection.needsReconnect ? okPill : warnPill}>
++          {known.connection === 'ready' && <span style={connection.connected && !connection.needsReconnect ? okPill : warnPill}>
+             {connection.connected && !connection.needsReconnect ? 'READY' : 'ACTION NEEDED'}
+-          </span>
++          </span>}
+         </div>
+         {connection.missingScopes?.length > 0 && (
+           <p style={{ fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-warning-text)' }}>
+@@ -1195,7 +1204,7 @@ export default function ClassroomManagerV2({
+           </div>
+         )}
+         {gradeSyncs.length === 0 ? (
+-          <div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))' }}>No grades have been sent yet.</div>
++          <div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))' }}>{known.grades === 'loading' ? 'Checking the grades sent…' : known.grades === 'failed' ? 'The grades sent could not be read.' : 'No grades have been sent yet.'}</div>
+         ) : (
+           <div role="region" aria-label="Recent grade syncs to Google Classroom" tabIndex={0} style={{ overflowX: 'auto' }}>
+             <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 'calc(12 * var(--mm-px))' }}>
+diff --git a/src/SignInAccess.jsx b/src/SignInAccess.jsx
+index ecf5479cb..26d4f1d5b 100644
+--- a/src/SignInAccess.jsx
++++ b/src/SignInAccess.jsx
+@@ -95,6 +95,8 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
+   const [codes, setCodes] = useState([]);
+   const [auditEvents, setAuditEvents] = useState([]);
+   const [loading, setLoading] = useState(true);
++  // Whether the roster and codes were ever read: "0 students" is said only of a roster that was.
++  const [read, setRead] = useState(false);
+   const [error, setError] = useState(null);
+   const [status, setStatus] = useState(null);
+   // THE ANSWER IS SEEN WHERE THE PERSON IS. The box that says what happened is
+@@ -142,6 +144,7 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
+         authority: accessResult.authority || {},
+       });
+       setCodes(codeResult.codes || []);
++      setRead(true);
+       if (mode === 'admin' && accessResult.authority?.isRootAdmin === true) {
+         const audit = await teacherAdmin.listAdminAuditLog(40);
+         setAuditEvents(audit.events || []);
+@@ -354,6 +357,7 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
+           Google account. Codes belong to the real class, not just its bell period, so two classes that meet in the same period remain separate. Rotating a code never signs anyone out.
+         </p>
+ 
++        {!read && <p style={{ margin: 0, color: 'var(--mm-text-muted)', fontSize: 'calc(14 * var(--mm-px))' }}>{loading ? 'Loading your classes…' : 'Your classes and their codes could not be read. Press Refresh below to try again.'}</p>}
+         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 230px), 1fr))', gap: '12px' }}>
+           {activeClasses.map((classRecord) => {
+             const code = codeByClassId[classRecord.classId];
+@@ -404,7 +408,7 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
+         <p style={{ margin: '0 0 14px', color: 'var(--mm-text-muted)', fontSize: 'calc(14 * var(--mm-px))' }}>
+           {loading
+             ? 'Loading roster…'
+-            : `${access.students.length} student${access.students.length === 1 ? '' : 's'} on the roster · ${needingSetup} still to set a PIN`}
++            : !read ? 'The roster could not be read. Press Refresh to try again.' : `${access.students.length} student${access.students.length === 1 ? '' : 's'} on the roster · ${needingSetup} still to set a PIN`}
+         </p>
+ 
+         {!loading && namelessCount > 0 && (
+diff --git a/src/app/teacher/TeacherWorkspace.jsx b/src/app/teacher/TeacherWorkspace.jsx
+index a662b1a9d..c0bbd7a8f 100644
+--- a/src/app/teacher/TeacherWorkspace.jsx
++++ b/src/app/teacher/TeacherWorkspace.jsx
+@@ -47,6 +47,7 @@ import { prefetchTeacherPanels } from './teacherPanelPrefetch.js';
+ import { teacherTabOn } from '../../platform/district/districtProfile.js';
+ import useNewTeacherView, { handOffsInto, keepsScope } from './useNewTeacherView.js';
+ import { useScreenOpening } from './useScreenOpening.js';
++import StudentRecordsGate from '../../components/teacher/StudentRecordsGate.jsx';
+ import { compareStudentsByName, formatStudentName } from '../../platform/studentName';
+ import { isTestCycleAssignment } from '../../platform/assessment/testCycle.js';
+ import { practicePassesAllowed } from '../../platform/rewards/practicePassPolicy.js';
+@@ -1215,6 +1216,7 @@ export default function TeacherWorkspace({
+               learningProfilesByStudentId={teacherLearningProfiles}
+               progressLoading={weeklyPathProgressLoading}
+               progressTruncated={weeklyPathTruncated}
++              recordsMode={teacherStudentDataMode}
+               onChange={handleSaveWeeklyGoal}
+               onOpenStudent={setProfileDrawerStudentId}
+               saving={weeklyGoalBusy}
+@@ -1549,7 +1551,7 @@ export default function TeacherWorkspace({
+               {/* "Late Passes this marking period: 12 used, 9 finished in time." (plan phase 4) */}
+               {selectedGradebookClass?.classId && <LatePassClassLine classId={selectedGradebookClass.classId} />}
+ 
+-              {gradebook.module ? gradebook.module.renderGradebookTab({
++              <StudentRecordsGate mode={teacherStudentDataMode}>{gradebook.module ? gradebook.module.renderGradebookTab({
+                 AssignmentGradeOverrideControls,
+                 GradebookAssignmentBar,
+                 GradebookClassChooser,
+@@ -1621,7 +1623,7 @@ export default function TeacherWorkspace({
+                       : 'Opening the gradebook…'}
+                   </p>
+                 </div>
+-              )}
++              )}</StudentRecordsGate>
+             </div>
+           )}
+ 
+@@ -1638,6 +1640,7 @@ export default function TeacherWorkspace({
+               classes={classes}
+               assignments={assignments}
+               students={allStudents}
++              recordsMode={teacherStudentDataMode}
+               teacherUid={auth.session?.uid || user.uid || ''}
+               teacherEmail={user.email || ''}
+               isRootAdmin={isRootAdmin}
+@@ -1658,7 +1661,7 @@ export default function TeacherWorkspace({
+             />
+           )}
+           {teacherTab === 'standards' && (
+-            <TexasStandardsDashboard
++            <StudentRecordsGate mode={teacherStudentDataMode}><TexasStandardsDashboard
+               // Scoped by the class bar. A mastery picture averaged across
+               // five different classes is not a picture of anything a teacher
+               // can act on.
+@@ -1669,16 +1672,16 @@ export default function TeacherWorkspace({
+               courseLevelByStudentId={courseLevelByStudentId}
+               onOpenStudent={setProfileDrawerStudentId}
+               activeClassId={activeClass.classId}
+-            />
++            /></StudentRecordsGate>
+           )}
+ 
+           {teacherTab === 'analytics' && (
+-            <TeacherAnalyticsDashboard
++            <StudentRecordsGate mode={teacherStudentDataMode}><TeacherAnalyticsDashboard
+               students={teacherAnalyticsStudents}
+               masteryProfilesByStudentId={teacherMasteryProfilesByStudentId}
+               learningProfilesByStudentId={teacherLearningProfiles}
+               onOpenStudent={setProfileDrawerStudentId}
+-            />
++            /></StudentRecordsGate>
+           )}
+ 
+           {teacherTab === 'exams' && (
+diff --git a/src/app/teacher/newViewScreens.jsx b/src/app/teacher/newViewScreens.jsx
+index 9411cffbe..9aef15ee3 100644
+--- a/src/app/teacher/newViewScreens.jsx
++++ b/src/app/teacher/newViewScreens.jsx
+@@ -134,6 +134,7 @@ export default function NewViewScreens({ w, part = null, given = null }) {
+           studentControls={w.teacherClassControls}
+           actionItems={w.teacherActionItems}
+           actionItemsLoading={w.actionGradeScope.loading === true}
++          recordsMode={w.teacherStudentDataMode}
+           onOpenAction={w.openActionWorkflow}
+           onOpenTab={selectTeacherTab}
+         />
+@@ -147,6 +148,7 @@ export default function NewViewScreens({ w, part = null, given = null }) {
+           assignments={w.assignments}
+           gradingPeriodSettings={w.gradingPeriodSettings}
+           hasRecords={w.teacherStudentDataMode === 'full'}
++          recordsMode={w.teacherStudentDataMode}
+           hasPracticePass={w.gradebookHasPracticePass}
+           onOpenWork={(assignmentId, student) => handOff.openGradebookFor(activeClass.classId, assignmentId, student.id)}
+           onOpenAssignment={(assignmentId) => handOff.openGradebookFor(activeClass.classId, assignmentId)}
+diff --git a/src/app/teacher/useTeacherActionCenterData.js b/src/app/teacher/useTeacherActionCenterData.js
+index 766321323..45f5754a0 100644
+--- a/src/app/teacher/useTeacherActionCenterData.js
++++ b/src/app/teacher/useTeacherActionCenterData.js
+@@ -11,6 +11,7 @@ import { TEACHER_PARENT_CONTACT_STREAM_TABS, TEACHER_SESSION_SUMMARY_TABS, TEACH
+ import { isTestCycleAssignment } from '../../platform/assessment/testCycle.js';
+ import { localDateKeyOf } from '../../platform/attendance/classMeetings.js';
+ import { SCHOOL_NON_INSTRUCTIONAL_KEYS } from '../shell/schoolCalendarKeys.js';
++import { readFailed, readSettled } from '../../platform/teacher/failedReads.js';
+ import { loadTeacherGradeTransferState } from '../../platform/gradeTransfer/gradeTransferStore.js';
+ 
+ // Whose grade exports, for which classes: what the rows kept from the last
+@@ -219,12 +220,16 @@ export function useTeacherActionCenterData(
+     // once it has loaded.
+     if (teacherPreviewRuntimeActive || !teacherKit) return undefined;
+     let cancelled = false;
+-    Promise.all(assignments.filter(isTestCycleAssignment).map(async (assignment) => {
++    const ask = () => Promise.all(assignments.filter(isTestCycleAssignment).map(async (assignment) => {
+       const response = await teacherKit.listTeacherTestCycleRecords({ assignmentId: assignment.id });
+       return teacherKit.projectTestCycleTeacherActions({ records: response.rows || [], assignment });
+-    })).then((groups) => { if (!cancelled) setRetestRecoveryActions(groups.flat()); })
+-      .catch((error) => console.error('Action Center Test Cycle projection failed:', error));
+-    return () => { cancelled = true; };
++    })).then((groups) => { if (!cancelled) { readSettled('retests'); setRetestRecoveryActions(groups.flat()); } })
++      .catch((error) => {
++        console.error('Action Center Test Cycle projection failed:', error);
++        if (!cancelled) readFailed('retests', () => { readSettled('retests'); ask(); });
++      });
++    ask();
++    return () => { cancelled = true; readSettled('retests'); };
+   }, [user?.role, assignments, teacherWorkspaceMode, teacherPreviewRuntimeActive, teacherTab, teacherKit]);
+ 
+   useEffect(() => {
+diff --git a/src/app/teacher/useTeacherPresence.js b/src/app/teacher/useTeacherPresence.js
+index fe959fb48..f517259d5 100644
+--- a/src/app/teacher/useTeacherPresence.js
++++ b/src/app/teacher/useTeacherPresence.js
+@@ -6,6 +6,7 @@
+ import { useEffect, useMemo } from 'react';
+ import { doc, onSnapshot } from 'firebase/firestore';
+ import { db } from '../../firebase';
++import { readFailed, readSettled } from '../../platform/teacher/failedReads.js';
+ import { PRESENCE_FLUSH_MS, applyKeyedChanges, createKeyedUpdateBuffer } from '../../platform/performance/coalescedKeyedUpdates.js';
+ 
+ export function useTeacherPresence(user, teacherPreviewRuntimeActive, teacherTab, allStudents, setPresenceById) {
+@@ -50,21 +51,33 @@ export function useTeacherPresence(user, teacherPreviewRuntimeActive, teacherTab
+       flushMs: PRESENCE_FLUSH_MS,
+       onFlush: (changes) => setPresenceById((current) => applyKeyedChanges(current, changes)),
+     });
+-    const unsubs = rosterIds.map((studentId) => onSnapshot(
+-      doc(db, 'presence', studentId),
++    // Refused for every student: nobody's status is known, and the screens say so (platform/teacher/failedReads.js).
++    const refused = new Set();
++    const hear = (studentId) => [
+       (snapshot) => {
++        if (refused.delete(studentId)) readSettled('presence');
+         presenceBuffer.set(studentId, snapshot.exists() ? snapshot.data() : null);
+       },
+       (error) => {
+         // One stale/reassigned roster row should not take the rest of the live
+         // room down. The scoped roster refresh will remove it on the next load.
+         console.error(`Live class update failed for ${studentId}:`, error);
++        refused.add(studentId);
++        if (refused.size === rosterIds.length) readFailed('presence', askAgain);
+       },
+-    ));
++    ];
++    const unsubs = rosterIds.map((studentId) => onSnapshot(doc(db, 'presence', studentId), ...hear(studentId)));
++    const askAgain = () => {
++      readSettled('presence');
++      refused.clear();
++      // The refused listeners have ended by themselves.
++      unsubs.push(...rosterIds.map((studentId) => onSnapshot(doc(db, 'presence', studentId), ...hear(studentId))));
++    };
+ 
+     return () => {
+       presenceBuffer.cancel();
+       unsubs.forEach((unsubscribe) => unsubscribe());
++      readSettled('presence');
+     };
+   }, [user?.role, teacherPresenceScreen, presenceRosterKey, teacherPreviewRuntimeActive]);
+ }
+diff --git a/src/app/teacher/useTeacherRosterData.js b/src/app/teacher/useTeacherRosterData.js
+index 1fbd9dd73..00f2e62c7 100644
+--- a/src/app/teacher/useTeacherRosterData.js
++++ b/src/app/teacher/useTeacherRosterData.js
+@@ -9,6 +9,7 @@ import { db } from '../../firebase';
+ import { needsResponseDetail, subscribeResponseDetailRoster, withResponseDetail } from '../../platform/grades/responseDetailStore.js';
+ import { GENERATION_SEATS_VERSION, generationSeatPlanSignature, planGenerationSeatWrites } from '../../platform/generation/generationSeatReconciler.js';
+ import { TEACHER_FULL_STUDENT_DATA_TABS } from '../screenScopes.js';
++import { readFailed, readSettled } from '../../platform/teacher/failedReads.js';
+ 
+ export function useTeacherRosterData(
+   user, teacherPreviewRuntimeActive, teacherTab, teacherWorkspaceMode, teacherGraderRepairRanRef, assignments,
+@@ -38,7 +39,8 @@ export function useTeacherRosterData(
+     }
+ 
+     const viewer = { email: user.email || null, isRootAdmin: user.isRootAdmin === true };
+-    setTeacherStudentDataMode('loading-full');
++    // Read again while the grades are on the screen (the roster changed): those stay until the new ones are here.
++    setTeacherStudentDataMode((mode) => (mode === 'full' ? mode : 'loading-full'));
+     // Each record's detail (parts, steps, last response, support flags) is
+     // stored beside its student's grades document (gradeEntryStorage.mjs):
+     // every student whose records are stored that way is followed there too,
+@@ -68,9 +70,11 @@ export function useTeacherRosterData(
+       setAllStudents(studentData);
+       setTeacherStudentDataMode('full');
+     };
+-    const stopGrades = onSnapshot(
++    const listen = () => onSnapshot(
+       studentGradeSourceForViewer(viewer),
+       (snapshot) => {
++        // No connection, and none of it kept on this device: nothing was read yet, which is not "no students".
++        if (snapshot.metadata?.fromCache && snapshot.empty && teacherRosterSummaries.length) return;
+         latestStudents = collectStudentGradeSnapshot(snapshot);
+         const ids = latestStudents.map((student) => String(student.id)).sort();
+         const key = ids.join('|');
+@@ -90,15 +94,24 @@ export function useTeacherRosterData(
+       },
+       (error) => {
+         console.error('Could not watch live student grades:', error);
++        latestStudents = null;
+         setAllStudents(teacherRosterSummaries);
+-        setTeacherStudentDataMode('summary');
++        setTeacherStudentDataMode('failed');
++        readFailed('studentRecords', () => {
++          readSettled('studentRecords');
++          setTeacherStudentDataMode('loading-full');
++          stopGrades();
++          stopGrades = listen();
++        });
+       },
+     );
++    let stopGrades = listen();
+     return () => {
+       stopGrades();
+       stopDetailRoster();
+       if (detailTimer !== null) clearTimeout(detailTimer);
+       latestFullRecordsRef.current = null;
++      readSettled('studentRecords');
+     };
+   // NOT `assignments`: the repair below runs once and reads the ref. Listing
+   // the array tore this listener down on every write to ANY assignment —
+diff --git a/src/components/assessment/ProctorLiveMonitor.jsx b/src/components/assessment/ProctorLiveMonitor.jsx
+index 15a9eff65..55f585ee2 100644
+--- a/src/components/assessment/ProctorLiveMonitor.jsx
++++ b/src/components/assessment/ProctorLiveMonitor.jsx
+@@ -4,6 +4,7 @@ import { STUDENT_NAME_UNAVAILABLE, formatStudentLabel, resolveRosterStudentName
+ import { proctorSessionControls, proctorSessionStatus } from '../../platform/assessment/secureExamNavigationModel.js';
+ import { proctorSubmitQuestion } from '../../platform/assessment/proctorSubmitQuestion.js';
+ import { useToast } from '../../ui/Toast.jsx';
++import { teacherErrorSentence } from '../../platform/teacher/teacherErrorWords.js';
+ 
+ // The roster name, or "Name unavailable · ID x" so two nameless students stay
+ // distinguishable — never the bare id standing in for a name.
+@@ -32,19 +33,21 @@ const statusColor = (tone) => STATUS_TONE_COLOR[tone] || STATUS_TONE_COLOR.neutr
+ 
+ export const ProctorLiveMonitor = ({ examType = '', students = [] }) => {
+   const [sessions, setSessions] = useState([]);
++  // Whether the list was ever read: before that "no sessions" is not known, and must not be said.
++  const [read, setRead] = useState(false);
+   const [busyId, setBusyId] = useState('');
+   const [error, setError] = useState('');
+   const { confirm } = useToast();
+   const refresh = useCallback(async () => {
+-    try { const result = await listProctorExamSessions(examType ? { examType } : {}); setSessions(result.sessions || []); setError(''); }
+-    catch (refreshError) { setError(refreshError.message || 'Could not refresh proctor sessions.'); }
++    try { const result = await listProctorExamSessions(examType ? { examType } : {}); setSessions(result.sessions || []); setRead(true); setError(''); }
++    catch (refreshError) { console.warn('The tests in progress could not be read:', refreshError); setError(teacherErrorSentence(refreshError)); }
+   }, [examType]);
+ 
+   useEffect(() => { refresh(); const id = window.setInterval(refresh, 10000); return () => window.clearInterval(id); }, [refresh]);
+   const act = async (session, action, extra = {}) => {
+     setBusyId(session.examSessionId); setError('');
+     try { await proctorExamAction({ examSessionId: session.examSessionId, action, ...extra }); await refresh(); }
+-    catch (actionError) { setError(actionError.message || 'The proctor action failed.'); }
++    catch (actionError) { console.warn('The proctor action failed:', actionError); setError(teacherErrorSentence(actionError, 'The proctor action failed. Try again.')); }
+     finally { setBusyId(''); }
+   };
+   const submitAfterAsking = async (session) => {
+@@ -52,7 +55,7 @@ export const ProctorLiveMonitor = ({ examType = '', students = [] }) => {
+   };
+ 
+   // Submit ends the student's test, so it stands apart from Pause and +5 min, in the danger colour.
+-  return <section style={{ textAlign: 'left' }}><div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', alignItems: 'center' }}><div><h2 style={{ marginBottom: 4 }}>Live proctor monitor</h2><p style={{ margin: 0, color: 'var(--mm-text-muted)' }}>Controls require the signed-in teacher role; there is no browser-stored proctor PIN.</p></div><button type="button" onClick={refresh} className="tw-btn tw-btn--sm">Refresh</button></div>{error && <p role="alert" style={{ color: 'var(--mm-error-text)' }}>{error}</p>}<div role="region" aria-label="Live proctor monitor sessions" tabIndex={0} style={{ overflowX: 'auto', marginTop: 18 }}><table style={{ width: '100%', borderCollapse: 'collapse', minWidth: 760 }}><thead><tr>{['Student', 'Exam', 'Status', 'Progress', 'Integrity', 'Proctor actions'].map((label) => <th key={label} style={{ textAlign: 'left', padding: 9, borderBottom: '2px solid var(--mm-border)' }}>{label}</th>)}</tr></thead><tbody>{sessions.map((session) => { const terminal = ['submitted', 'force_submitted', 'time_expired'].includes(session.status); const { canUnlock, canPause, canAddTime } = proctorSessionControls(session); const shown = proctorSessionStatus(session.status); return <tr key={session.examSessionId}><td style={{ padding: 9, borderBottom: '1px solid var(--mm-border-soft)' }}>{rosterStudentLabel(session.studentId, students, session.studentName)}<div style={{ fontSize: 'calc(11 * var(--mm-px))', color: 'var(--mm-text-muted)' }}>{session.classPeriod}</div></td><td style={{ padding: 9, borderBottom: '1px solid var(--mm-border-soft)' }}>{session.title}</td><td style={{ padding: 9, borderBottom: '1px solid var(--mm-border-soft)', color: statusColor(shown.tone), fontWeight: 800 }} data-proctor-status={shown.status}>{shown.label}</td><td style={{ padding: 9, borderBottom: '1px solid var(--mm-border-soft)' }}>{session.answeredQuestions}/{session.requiredQuestions}</td><td style={{ padding: 9, borderBottom: '1px solid var(--mm-border-soft)' }}>{session.violationCount || 0}</td><td style={{ padding: 9, borderBottom: '1px solid var(--mm-border-soft)' }}><div style={{ display: 'flex', gap: 6, flexWrap: terminal ? 'wrap' : 'nowrap', whiteSpace: terminal ? 'normal' : 'nowrap' }}>{canUnlock && <button type="button" className="tw-btn tw-btn--sm" disabled={busyId === session.examSessionId} onClick={() => act(session, 'unlock')}>Unlock</button>}{canPause && <button type="button" className="tw-btn tw-btn--sm" disabled={busyId === session.examSessionId} onClick={() => act(session, 'lock')}>Pause</button>}{canAddTime && <button type="button" className="tw-btn tw-btn--sm" disabled={busyId === session.examSessionId} onClick={() => act(session, 'extendTime', { minutes: 5 })}>+5 min</button>}{!terminal && <button type="button" className="tw-btn tw-btn--sm tw-btn--danger" style={{ marginLeft: 18 }} disabled={busyId === session.examSessionId} onClick={() => submitAfterAsking(session)}>Submit</button>}{terminal && !session.feedbackReleased && <button type="button" className="tw-btn tw-btn--sm" disabled={busyId === session.examSessionId} onClick={() => act(session, 'releaseFeedback')}>{releaseLabel(session)}</button>}{session.feedbackReleased && <span style={{ color: 'var(--mm-success-text)', fontSize: 'calc(12 * var(--mm-px))', fontWeight: 800 }}>Released</span>}</div></td></tr>; })}{!sessions.length && <tr><td colSpan="6" style={{ padding: 24, textAlign: 'center', color: 'var(--mm-text-muted)' }}>No secure exam sessions yet.</td></tr>}</tbody></table></div></section>;
++  return <section style={{ textAlign: 'left' }}><div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', alignItems: 'center' }}><div><h2 style={{ marginBottom: 4 }}>Live proctor monitor</h2><p style={{ margin: 0, color: 'var(--mm-text-muted)' }}>Controls require the signed-in teacher role; there is no browser-stored proctor PIN.</p></div><button type="button" onClick={refresh} className="tw-btn tw-btn--sm">Refresh</button></div>{error && <p role="alert" style={{ color: 'var(--mm-error-text)' }}>{error}</p>}<div role="region" aria-label="Live proctor monitor sessions" tabIndex={0} style={{ overflowX: 'auto', marginTop: 18 }}><table style={{ width: '100%', borderCollapse: 'collapse', minWidth: 760 }}><thead><tr>{['Student', 'Exam', 'Status', 'Progress', 'Integrity', 'Proctor actions'].map((label) => <th key={label} style={{ textAlign: 'left', padding: 9, borderBottom: '2px solid var(--mm-border)' }}>{label}</th>)}</tr></thead><tbody>{sessions.map((session) => { const terminal = ['submitted', 'force_submitted', 'time_expired'].includes(session.status); const { canUnlock, canPause, canAddTime } = proctorSessionControls(session); const shown = proctorSessionStatus(session.status); return <tr key={session.examSessionId}><td style={{ padding: 9, borderBottom: '1px solid var(--mm-border-soft)' }}>{rosterStudentLabel(session.studentId, students, session.studentName)}<div style={{ fontSize: 'calc(11 * var(--mm-px))', color: 'var(--mm-text-muted)' }}>{session.classPeriod}</div></td><td style={{ padding: 9, borderBottom: '1px solid var(--mm-border-soft)' }}>{session.title}</td><td style={{ padding: 9, borderBottom: '1px solid var(--mm-border-soft)', color: statusColor(shown.tone), fontWeight: 800 }} data-proctor-status={shown.status}>{shown.label}</td><td style={{ padding: 9, borderBottom: '1px solid var(--mm-border-soft)' }}>{session.answeredQuestions}/{session.requiredQuestions}</td><td style={{ padding: 9, borderBottom: '1px solid var(--mm-border-soft)' }}>{session.violationCount || 0}</td><td style={{ padding: 9, borderBottom: '1px solid var(--mm-border-soft)' }}><div style={{ display: 'flex', gap: 6, flexWrap: terminal ? 'wrap' : 'nowrap', whiteSpace: terminal ? 'normal' : 'nowrap' }}>{canUnlock && <button type="button" className="tw-btn tw-btn--sm" disabled={busyId === session.examSessionId} onClick={() => act(session, 'unlock')}>Unlock</button>}{canPause && <button type="button" className="tw-btn tw-btn--sm" disabled={busyId === session.examSessionId} onClick={() => act(session, 'lock')}>Pause</button>}{canAddTime && <button type="button" className="tw-btn tw-btn--sm" disabled={busyId === session.examSessionId} onClick={() => act(session, 'extendTime', { minutes: 5 })}>+5 min</button>}{!terminal && <button type="button" className="tw-btn tw-btn--sm tw-btn--danger" style={{ marginLeft: 18 }} disabled={busyId === session.examSessionId} onClick={() => submitAfterAsking(session)}>Submit</button>}{terminal && !session.feedbackReleased && <button type="button" className="tw-btn tw-btn--sm" disabled={busyId === session.examSessionId} onClick={() => act(session, 'releaseFeedback')}>{releaseLabel(session)}</button>}{session.feedbackReleased && <span style={{ color: 'var(--mm-success-text)', fontSize: 'calc(12 * var(--mm-px))', fontWeight: 800 }}>Released</span>}</div></td></tr>; })}{!sessions.length && <tr><td colSpan="6" style={{ padding: 24, textAlign: 'center', color: 'var(--mm-text-muted)' }}>{read ? 'No secure exam sessions yet.' : error ? 'The tests in progress could not be read.' : 'Reading the tests in progress…'}</td></tr>}</tbody></table></div></section>;
+ };
+ 
+ export default ProctorLiveMonitor;
+diff --git a/src/components/teacher/DisciplineTracker.jsx b/src/components/teacher/DisciplineTracker.jsx
+index 716b90c6c..8552abb59 100644
+--- a/src/components/teacher/DisciplineTracker.jsx
++++ b/src/components/teacher/DisciplineTracker.jsx
+@@ -48,6 +48,7 @@ import {
+ import { authorizedGradeTransferClasses, gradeTransferRoster } from '../../platform/gradeTransfer/gradeTransferProjection.js';
+ import { authoritativeSisStudentId } from '../../platform/gradeTransfer/gradeTransferModel.js';
+ import { compareStudentsByName, formatStudentName, studentSearchText } from '../../platform/studentName.js';
++import { teacherErrorSentence } from '../../platform/teacher/teacherErrorWords.js';
+ import './teacherWorkspace.css';
+ import './disciplineTracker.css';
+ 
+@@ -121,7 +122,9 @@ export default function DisciplineTracker({
+   // messages, and nothing on this screen speaks of a form.
+   const [hasForm, setHasForm] = useState(true);
+   const [formTitle, setFormTitle] = useState('');
+-  const [loaded, setLoaded] = useState(false);
++  // The day whose list was read, and what went wrong reading it: a day not read has no counts to show.
++  const [readDay, setReadDay] = useState('');
++  const [readError, setReadError] = useState('');
+   const [search, setSearch] = useState('');
+   const [message, setMessage] = useState(null);
+   const [busy, setBusy] = useState(false);
+@@ -132,11 +135,16 @@ export default function DisciplineTracker({
+   const [switchDraft, setSwitchDraft] = useState(null);
+ 
+   const isToday = dateKey === today;
++  const loaded = readDay === dateKey;
++  const dayNow = useRef(dateKey);
++  dayNow.current = dateKey;
+   const windowStart = schoolDaysEndingOn(dateKey, REPEAT_RULE.totalSchoolDays)[0] || dateKey;
+ 
+   const load = async () => {
+     try {
+       const result = await listDisciplineIncidents({ fromDateKey: windowStart, toDateKey: dateKey });
++      if (dayNow.current !== dateKey) return;
++      setReadError('');
+       const listed = result.incidents || [];
+       const listedIds = new Set(listed.map((entry) => entry.id));
+       // A tap still saving is kept: a refresh must not drop it mid-save.
+@@ -146,9 +154,10 @@ export default function DisciplineTracker({
+       setFormTitle(result.hasDistrictForm === false ? '' : (result.districtFormTitle || 'district'));
+       setFamilyMessages(result.familyMessages || []);
+       setMessaging(result.familyMessaging || { mode: 'off', testDistrictIds: [] });
+-      setLoaded(true);
++      setReadDay(dateKey);
+     } catch (error) {
+-      setMessage({ tone: 'danger', text: `Violations could not load: ${error.message}` });
++      console.warn('The violations could not be read:', error);
++      if (dayNow.current === dateKey) setReadError(teacherErrorSentence(error));
+     }
+   };
+   useEffect(() => { load(); }, [dateKey]);
+@@ -418,7 +427,7 @@ export default function DisciplineTracker({
+       <div className="tw-row tw-small" data-discipline-summary>
+         <strong>{disciplineLongDay(dateKey)}</strong>
+         <span className="tw-muted">
+-          {summary.total} violation{summary.total === 1 ? '' : 's'}{hasForm && <> · {summary.sent} sent to the form · {summary.waiting} waiting</>}
++          {loaded ? <>{summary.total} violation{summary.total === 1 ? '' : 's'}{hasForm && <> · {summary.sent} sent to the form · {summary.waiting} waiting</>}</> : readError ? 'Not read' : 'Reading…'}
+           {summary.needsYou > 0 && <> · <strong style={{ color: 'var(--mm-warning-text)' }}>{summary.needsYou} need you</strong></>}
+         </span>
+         <span className="tw-spacer" />
+@@ -443,7 +452,13 @@ export default function DisciplineTracker({
+     )}
+     {/* One status, always in the page, so a screen reader announces the text put in it: a status mounted with its
+         text already in it is not announced by every one (a11y sweep 2026-11-28). Hidden while it has nothing to say. */}
+-    <div role="status" className={message || !loaded ? 'tw-notice' : 'tw-sr-only'} data-tone={message?.tone}>{message ? message.text : !loaded ? 'Loading…' : ''}</div>
++    <div role="status" className={message || (!loaded && !readError) ? 'tw-notice' : 'tw-sr-only'} data-tone={message?.tone}>{message ? message.text : !loaded && !readError ? 'Loading…' : ''}</div>
++    {readError && (
++      <div role="alert" className="tw-notice" data-tone="danger">
++        {loaded ? 'The newest violations could not be read, so this list may be out of date.' : 'This day\u2019s violations could not be read, so none are shown.'} {readError}{' '}
++        <button type="button" className="tw-btn tw-btn--sm" onClick={() => { setReadError(''); load(); }}>Try again</button>
++      </div>
++    )}
+ 
+     <div className="tw-stack" style={{ gap: 0 }} role="list" aria-label={`${classLabel} roster`}>
+       {visibleRoster.map((student) => {
+@@ -508,7 +523,7 @@ export default function DisciplineTracker({
+     <details className="tw-disclosure" data-discipline-families>
+       <summary>
+         Messages to families
+-        <span className="tw-small tw-muted" style={{ fontWeight: 600 }}>{drafts.length} for {classLabel} on {disciplineLongDay(dateKey)}</span>
++        <span className="tw-small tw-muted" style={{ fontWeight: 600 }}>{loaded ? `${drafts.length} for ${classLabel} on ${disciplineLongDay(dateKey)}` : 'after this day\u2019s violations are read'}</span>
+       </summary>
+       <div className="tw-disclosure__body tw-stack" style={{ gap: 12 }}>
+         <p className="tw-small tw-muted" style={{ margin: 0 }}>
+@@ -601,7 +616,7 @@ export default function DisciplineTracker({
+     <details className="tw-disclosure" data-discipline-principal>
+       <summary>
+         Principal report
+-        <span className="tw-small tw-muted" style={{ fontWeight: 600 }}>{report.offenders.length} repeat offender{report.offenders.length === 1 ? '' : 's'} (all your classes, last {REPEAT_RULE.totalSchoolDays} school days)</span>
++        <span className="tw-small tw-muted" style={{ fontWeight: 600 }}>{loaded ? `${report.offenders.length} repeat offender${report.offenders.length === 1 ? '' : 's'} (all your classes, last ${REPEAT_RULE.totalSchoolDays} school days)` : 'after this day\u2019s violations are read'}</span>
+       </summary>
+       <div className="tw-disclosure__body tw-stack" style={{ gap: 10 }}>
+         <p className="tw-small tw-muted" style={{ margin: 0 }}>
+diff --git a/src/components/teacher/GradeTransferCenter.jsx b/src/components/teacher/GradeTransferCenter.jsx
+index 7b561c7c4..6320899ec 100644
+--- a/src/components/teacher/GradeTransferCenter.jsx
++++ b/src/components/teacher/GradeTransferCenter.jsx
+@@ -47,6 +47,7 @@ import { resolveAssignmentGradingPeriod } from '../../platform/student/gradingPe
+ import { buildTeamsSyncTargets } from '../../platform/gradeTransfer/teamsSync.js';
+ import { studentIdsBySis, teamsMakeupOptions } from '../../platform/gradeTransfer/teamsGradebookCopyView.js';
+ import TeamsSyncPanel from './TeamsSyncPanel.jsx';
++import { StudentRecordsNote } from './StudentRecordsGate.jsx';
+ import { districtScreenOn } from '../../platform/district/districtProfile.js';
+ import { teamsPanelMount } from '../../platform/gradeTransfer/teamsSyncPanelModel.js';
+ import useActionBarFocusReveal from '../common/useActionBarFocusReveal.js';
+@@ -211,6 +212,8 @@ export default function GradeTransferCenter({
+   classes,
+   assignments,
+   students,
++  // The workspace's teacherStudentDataMode: until every student's grades are read there is no list, and nothing is sent.
++  recordsMode = 'full',
+   teacherUid,
+   teacherEmail,
+   isRootAdmin = false,
+@@ -321,7 +324,7 @@ export default function GradeTransferCenter({
+       .catch((error) => {
+         if (cancelled) return;
+         setHistoryFailed(true);
+-        setMessage({ tone: 'danger', text: `Export history could not load: ${error.message}. Nothing is exported until it does, so a file is never made without knowing what was sent before.` });
++        setMessage({ tone: 'danger', text: `Export history could not load: ${String(error.message || 'try again').replace(/\.+$/, '')}. Nothing is exported until it does, so a file is never made without knowing what was sent before.` });
+       });
+     return () => { cancelled = true; };
+   }, [authorizedClassIds]);
+@@ -332,9 +335,10 @@ export default function GradeTransferCenter({
+   // export history is in, so each line is drawn once, with its history.
+   // `currentList()` finishes it for the records as they are now: everything
+   // that makes a file asks for that list, never the one on screen.
++  const recordsRead = recordsMode === 'full';
+   const historyReady = stateLoaded || historyFailed;
+   const projectionInput = useMemo(
+-    () => (historyReady ? {
++    () => (recordsRead && historyReady ? {
+       classes,
+       assignments,
+       students: projectedStudents,
+@@ -346,6 +350,7 @@ export default function GradeTransferCenter({
+     } : null),
+     [
+       historyReady,
++      recordsRead,
+       classes,
+       assignments,
+       projectedStudents,
+@@ -425,7 +430,7 @@ export default function GradeTransferCenter({
+   const teamsSyncContext = useRef(null);
+   useEffect(() => {
+     teamsSyncContext.current = {
+-      ready: stateLoaded,
++      ready: stateLoaded && recordsRead,
+       authorizedClasses,
+       buildTargets: buildSyncTargets,
+     };
+@@ -893,14 +898,14 @@ export default function GradeTransferCenter({
+ 
+   const showsFiles = !view || view === 'files';
+   // The list is built in the background on every tab (the sync's tools are quick because of it); only a tab that lists it says so.
+-  const listLoading = showsFiles && !listBuilt;
++  const listLoading = showsFiles && recordsRead && !listBuilt;
+   // The TEAMS tab the sync cards were last shown on: where they are kept while Files (CSV) is open.
+   if (view && view !== 'files') lastTeamsFocus.current = view;
+   // Its link is for "this class": with no class there is none.
+   if (!authorizedClasses.length) onOpenFailureNotices = null;
+   const syncPanel = teamsPanelMount({ view, lastFocus: lastTeamsFocus.current });
+   const syncPanelElement = (
+-    <TeamsSyncPanel classes={syncClasses} buildTargets={buildSyncTargets} targetsFor={shownTargetsFor} labelFor={personLabel} studentIdFor={studentIdForSis} makeupOptionsFor={makeupOptionsFor} ready={stateLoaded} focus={syncPanel.focus} onOpenFocus={onOpenView} />
++    <TeamsSyncPanel classes={syncClasses} buildTargets={buildSyncTargets} targetsFor={shownTargetsFor} labelFor={personLabel} studentIdFor={studentIdForSis} makeupOptionsFor={makeupOptionsFor} ready={stateLoaded && recordsRead} focus={syncPanel.focus} onOpenFocus={onOpenView} />
+   );
+   return <section ref={screenRef} aria-labelledby="grade-transfer-heading" className="tw-stack" style={{ textAlign: 'left' }}>
+     {view && <div className="tn-home__head">
+@@ -949,16 +954,18 @@ export default function GradeTransferCenter({
+           </span>
+         )}
+       </div>
+-      <div className="tw-row" role="group" aria-label="Show">
++      {recordsRead && <div className="tw-row" role="group" aria-label="Show">
+         <button type="button" className="tw-chip" aria-pressed={statusFilter === 'all'} onClick={() => setStatusFilter('all')}>All <span className="tw-chip__count">{scopedIgnoringStatus.length}</span></button>
+         {statusGroups.map((group) => (
+           <button key={group.id} type="button" className="tw-chip" aria-pressed={statusFilter === group.id} onClick={() => setStatusFilter(group.id)}>
+             {group.label} <span className="tw-chip__count">{statusCounts[group.id] || 0}</span>
+           </button>
+         ))}
+-      </div>
++      </div>}
+     </div>}
+ 
++    {!recordsRead && <StudentRecordsNote mode={recordsMode} />}
++
+     {showsFiles && sisProblemList}
+ 
+     {showsFiles && districtIdList}
+@@ -978,7 +985,7 @@ export default function GradeTransferCenter({
+         text already in it is not announced by every one (a11y sweep 2026-11-28). Hidden while it has nothing to say. */}
+     <div role="status" className={message || !stateLoaded || listLoading ? 'tw-notice' : 'tw-sr-only'} data-tone={message?.tone}>{message ? message.text : !stateLoaded ? 'Loading export history…' : listLoading && !listBuilt ? 'Loading your classes\u2019 grades…' : ''}</div>
+ 
+-    {showsFiles && classGroups.length === 0 && stateLoaded && listBuilt && (
++    {showsFiles && classGroups.length === 0 && stateLoaded && recordsRead && listBuilt && (
+       <div className="tw-card tw-card--muted">
+         <strong>Nothing matches this scope.</strong>
+         <div className="tw-small tw-muted">Try “All marking periods”, another class, or clear the search.</div>
+diff --git a/src/components/teacher/ParentContactCenter.jsx b/src/components/teacher/ParentContactCenter.jsx
+index dd1aeb3a6..6dfb55890 100644
+--- a/src/components/teacher/ParentContactCenter.jsx
++++ b/src/components/teacher/ParentContactCenter.jsx
+@@ -1,5 +1,5 @@
+ import { districtScreenOn } from '../../platform/district/districtProfile.js';
+-import { Suspense, lazy, useEffect, useMemo, useState } from 'react';
++import { Suspense, lazy, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
+ import { studentNameForStorage } from '../../../functions/shared/studentIdentity.mjs';
+ import { overrideEntryFor, resolveStudentOverride } from '../../../functions/shared/studentAssignmentOverrides.mjs';
+ import {
+@@ -11,6 +11,7 @@ import {
+ import { resolveReturnCheckIns } from '../../platform/attendance/returnCheckIn.js';
+ import { loadClassPracticePassKeys } from '../../platform/rewards/rewardsClient.js';
+ import { localDateKeyOf } from '../../platform/attendance/classMeetings.js';
++import { parentContactsReadFailed, parentContactsStatus, subscribeParentContactsFailure } from '../../platform/teacher/parentContactsStatus.js';
+ 
+ // Failure notices through TEAMS: its own chunk, loaded when the teacher opens it.
+ const TeamsFailureNotices = lazy(() => import('./TeamsFailureNotices.jsx'));
+@@ -36,6 +37,9 @@ export default function ParentContactCenter({ students = [], classes = [], assig
+   const [briefText, setBriefText] = useState('');
+   // The contact waiting on the teacher's answer to "does this complete the follow-up?" (null: not asking).
+   const [asking, setAsking] = useState(null);
++  // "None recorded" is said only of a history that was read.
++  const readFailed = useSyncExternalStore(subscribeParentContactsFailure, parentContactsReadFailed, parentContactsReadFailed);
++  const historyRead = parentContactsStatus(contacts, { readFailed });
+   const groups = useMemo(() => groupContactsByStudent({ contacts, students }), [contacts, students]);
+   // Picker: named students by last name, then students with no name on file,
+   // each shown as "Name unavailable · ID x" so two of them are told apart.
+@@ -180,7 +184,7 @@ export default function ParentContactCenter({ students = [], classes = [], assig
+         <div style={{ display: 'flex', gap: 8, marginTop: 12 }}><button disabled={Boolean(asking)} style={{ ...button, background: '#1a73e8', color: '#fff' }}>Save contact</button><button type="button" style={button} onClick={buildBrief}>Generate progress brief</button></div>
+         <p style={{ color: 'var(--mm-text-muted)', marginBottom: 0 }}>To text or email a family now, with the student's plan, use <button type="button" className="tw-link" onClick={() => setView('message')}>Message a family</button>. It records the contact for you.</p>
+       </form>
+-      <div><h3 style={{ marginTop: 0 }}>History by student</h3>{!groups.length && <p>No contacts recorded yet.</p>}{groups.map((group) => <details key={group.studentId} open={group.studentId === studentId} style={{ borderBottom: '1px solid var(--mm-border-soft)', padding: 10 }}><summary><strong>{group.nameMissing ? formatStudentLabel(group.studentId) : group.studentName}</strong> · {group.contacts.length} contact{group.contacts.length === 1 ? '' : 's'}</summary>{group.contacts.map((entry) => <article key={entry.id || `${entry.occurredAt}:${entry.method}`} style={{ margin: '10px 0', paddingLeft: 12, borderLeft: '3px solid var(--mm-tint-border)' }}><strong>{new Date(entry.occurredAt).toLocaleString()} · {label(entry.method)} · {label(entry.category)}</strong><div>{entry.outcome}</div>{entry.notes && <div>{entry.notes}</div>}{entry.followUpDate && <div>Follow up: {entry.followUpDate} {entry.followUpCompleted ? '· Completed' : <button type="button" style={button} onClick={() => onCompleteFollowUp(entry)}>Mark complete</button>}</div>}</article>)}</details>)}</div>
++      <div><h3 style={{ marginTop: 0 }}>History by student</h3>{!groups.length && (historyRead === 'failed' ? <p role="alert">The contact history could not be read. Reload this page to try again.</p> : <p>{historyRead === 'loading' ? 'Reading the contact history…' : 'No contacts recorded yet.'}</p>)}{groups.map((group) => <details key={group.studentId} open={group.studentId === studentId} style={{ borderBottom: '1px solid var(--mm-border-soft)', padding: 10 }}><summary><strong>{group.nameMissing ? formatStudentLabel(group.studentId) : group.studentName}</strong> · {group.contacts.length} contact{group.contacts.length === 1 ? '' : 's'}</summary>{group.contacts.map((entry) => <article key={entry.id || `${entry.occurredAt}:${entry.method}`} style={{ margin: '10px 0', paddingLeft: 12, borderLeft: '3px solid var(--mm-tint-border)' }}><strong>{new Date(entry.occurredAt).toLocaleString()} · {label(entry.method)} · {label(entry.category)}</strong><div>{entry.outcome}</div>{entry.notes && <div>{entry.notes}</div>}{entry.followUpDate && <div>Follow up: {entry.followUpDate} {entry.followUpCompleted ? '· Completed' : <button type="button" style={button} onClick={() => onCompleteFollowUp(entry)}>Mark complete</button>}</div>}</article>)}</details>)}</div>
+     </div>
+     {briefText && <div style={{ marginTop: 20 }}><h3>Student Progress Brief</h3><p style={{ color: 'var(--mm-text-muted)' }}>Clear factual context for the teacher to review or copy into a drafting tool.</p><textarea readOnly value={briefText} aria-label="Student progress brief" style={{ width: '100%', minHeight: 260, padding: 12, boxSizing: 'border-box' }} /><button type="button" style={button} onClick={() => navigator.clipboard.writeText(briefText)}>Copy brief</button></div>}
+   </section>;
+diff --git a/src/components/teacher/PresenceNote.jsx b/src/components/teacher/PresenceNote.jsx
+new file mode 100644
+index 000000000..8277ae340
+--- /dev/null
++++ b/src/components/teacher/PresenceNote.jsx
+@@ -0,0 +1,19 @@
++/*
++ * WHO IS WORKING NOW COULD NOT BE READ. Refused, the students' presence is
++ * simply absent, and a screen that counts it said "8 not started" and "not
++ * active" of students at work (platform/teacher/failedReads.js 'presence').
++ */
++import { useSyncExternalStore } from 'react';
++import { failedRead, subscribeFailedReads } from '../../platform/teacher/failedReads.js';
++
++/** How to ask again who is working; null while it is read. */
++export const usePresenceFailed = () => useSyncExternalStore(subscribeFailedReads, () => failedRead('presence'), () => null);
++
++export default function PresenceNote({ again }) {
++  return (
++    <p role="alert" className="tw-notice" data-tone="danger">
++      Who is working right now could not be read.{' '}
++      <button type="button" className="tw-btn tw-btn--sm" onClick={() => again()}>Try again</button>
++    </p>
++  );
++}
+diff --git a/src/components/teacher/StudentRecordsGate.jsx b/src/components/teacher/StudentRecordsGate.jsx
+new file mode 100644
+index 000000000..b17c9cb23
+--- /dev/null
++++ b/src/components/teacher/StudentRecordsGate.jsx
+@@ -0,0 +1,45 @@
++/*
++ * A SCREEN MADE FROM EVERY STUDENT'S GRADES WAITS FOR THEM.
++ *
++ * Until the grades are read the workspace holds the roster only, and a screen
++ * drawn from it said something false of the whole class: "0/6 answered" on
++ * every row of the Gradebook, "Insufficient" for everyone in Mastery, 0% in
++ * Weekly Path. It said the same, and went on saying it, when the read was
++ * refused. So such a screen is drawn once the grades are here, and says until
++ * then that they are on their way, or that they could not be read.
++ *
++ * `mode`: the workspace's teacherStudentDataMode (app/teacher/useTeacherRosterData.js).
++ */
++import { useEffect, useState } from 'react';
++import { failedRead } from '../../platform/teacher/failedReads.js';
++
++export const STUDENT_RECORDS_SLOW_MS = 12_000;
++
++/** What is said in the screen's place: the grades are being read, slowly, with no connection, or could not be. */
++export function StudentRecordsNote({ mode }) {
++  const [slow, setSlow] = useState(false);
++  const failed = mode === 'failed';
++  useEffect(() => {
++    setSlow(false);
++    if (failed) return undefined;
++    const timer = setTimeout(() => setSlow(true), STUDENT_RECORDS_SLOW_MS);
++    return () => clearTimeout(timer);
++  }, [failed]);
++  if (failed) {
++    return (
++      <p role="alert" className="tw-notice" data-tone="danger">
++        Students&apos; grades could not be read, so they are not shown here.{' '}
++        <button type="button" className="tw-btn tw-btn--sm" onClick={() => failedRead('studentRecords')?.()}>Try again</button>
++      </p>
++    );
++  }
++  return (
++    <p role="status" className="tw-notice">
++      {window.navigator?.onLine === false ? 'This device is offline. Students\u2019 grades show here when it is back online.' : slow ? 'Still reading students\u2019 grades\u2026' : 'Reading students\u2019 grades\u2026'}
++    </p>
++  );
++}
++
++export default function StudentRecordsGate({ mode, children }) {
++  return mode === 'full' ? children : <StudentRecordsNote mode={mode} />;
++}
+diff --git a/src/components/teacher/WeeklyPathControls.jsx b/src/components/teacher/WeeklyPathControls.jsx
+index c5dcd03ff..61b549250 100644
+--- a/src/components/teacher/WeeklyPathControls.jsx
++++ b/src/components/teacher/WeeklyPathControls.jsx
+@@ -5,6 +5,7 @@ import {
+ } from '../../platform/path/weeklyPathGoal.js';
+ import StudentPerformanceBadge from '../common/StudentPerformanceBadge.jsx';
+ import StudentNameLink from '../common/StudentNameLink.jsx';
++import { StudentRecordsNote } from './StudentRecordsGate.jsx';
+ import { formatStudentName } from '../../platform/studentName.js';
+ 
+ // The teacher's weekly Path controls, and the class table beside them.
+@@ -76,6 +77,8 @@ export default function WeeklyPathControls({
+   saving = false,
+   progressLoading = false,
+   progressTruncated = false,
++  // The workspace's teacherStudentDataMode: no student's week is worked out before their grades are read.
++  recordsMode = 'full',
+   now = Date.now(),
+ }) {
+   const [dirty, setDirty] = useState(null);
+@@ -259,7 +262,7 @@ export default function WeeklyPathControls({
+ 
+         {!rows.length ? (
+           <p style={note}>No students in this class yet.</p>
+-        ) : (
++        ) : recordsMode !== 'full' ? <StudentRecordsNote mode={recordsMode} /> : (
+           <div role="region" aria-label="Weekly path goals by student" tabIndex={0} style={{ overflowX: 'auto' }}>
+             <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 'calc(13.5 * var(--mm-px))' }}>
+               <thead>
+diff --git a/src/components/teacher/next/ClassAttendance.jsx b/src/components/teacher/next/ClassAttendance.jsx
+index f4ed742dc..6a781c559 100644
+--- a/src/components/teacher/next/ClassAttendance.jsx
++++ b/src/components/teacher/next/ClassAttendance.jsx
+@@ -102,7 +102,8 @@ export default function ClassAttendance({
+     setBusy(key);
+     setFailed('');
+     try {
+-      await onRecordCorrection(event());
++      // The workspace's own handler does not throw: it answers null when nothing was saved.
++      if (await onRecordCorrection(event()) === null) throw new Error('The mark was refused.');
+       return true;
+     } catch (error) {
+       console.error('Could not save attendance:', error);
+diff --git a/src/components/teacher/next/GradebookGrid.jsx b/src/components/teacher/next/GradebookGrid.jsx
+index f104a4d9d..41ac38b9b 100644
+--- a/src/components/teacher/next/GradebookGrid.jsx
++++ b/src/components/teacher/next/GradebookGrid.jsx
+@@ -17,11 +17,12 @@ import { resolveAssignmentGradingPeriod } from '../../../platform/student/gradin
+ import { formatStudentName, compareStudentsByName } from '../../../platform/studentName.js';
+ import { districtSwitchOn, placeForTab } from '../../../platform/teacher/nextView/teacherPlaces.js';
+ import ChooseClass from './ChooseClass.jsx';
++import { StudentRecordsNote } from '../StudentRecordsGate.jsx';
+ import '../teacherWorkspace.css';
+ import './teacherNext.css';
+ 
+ export default function GradebookGrid({
+-  classRecord = null, students = [], assignments = [], gradingPeriodSettings = null, hasRecords = true,
++  classRecord = null, students = [], assignments = [], gradingPeriodSettings = null, hasRecords = true, recordsMode = hasRecords ? 'full' : 'loading-full',
+   hasPracticePass = () => false, onOpenWork, onOpenAssignment, onOpenStudent, onOpenTeams = null, nowMs = Date.now(), classes = [], onSelectClass = null,
+ }) {
+   const periods = (gradingPeriodSettings?.periods || []).filter((period) => period && !period.archived);
+@@ -89,8 +90,8 @@ export default function GradebookGrid({
+         <p>Each number is the grade the gradebook shows for that student and assignment. A grey number in italics is the score so far on work that is not due yet. Press a number to open the student&apos;s work, a heading to open the assignment, a name to open the student. Nothing here changes a grade. Arrow keys move between cells.</p>
+       </details>
+       <p className="tw-small">A question left blank counts as 0 in these grades. TEKS &amp; Mastery looks only at the questions a student answered.</p>
+-      {!grid.known && <p role="status" className="tn-empty">Getting this class&apos;s grades…</p>}
+-      {grid.known && size.cols === 0 && <p className="tn-empty">No assignments in this marking period for this class.</p>}
++      {!grid.known && <StudentRecordsNote mode={recordsMode} />}
++      {grid.known && size.cols === 0 && <p className="tn-empty">{periodId ? 'No assignments in this marking period for this class.' : 'No assignments for this class.'}</p>}
+       {grid.known && size.cols > 0 && size.rows === 0 && <p className="tn-empty">No students in this class.</p>}
+       {grid.known && size.cols > 0 && size.rows > 0 && (
+         <div className="tn-grid__scroll" role="region" aria-label={`${className || 'Class'} grades by student and assignment`} tabIndex={-1}>
+diff --git a/src/components/teacher/next/NewTeacherHome.jsx b/src/components/teacher/next/NewTeacherHome.jsx
+index cde39b489..5640d5c01 100644
+--- a/src/components/teacher/next/NewTeacherHome.jsx
++++ b/src/components/teacher/next/NewTeacherHome.jsx
+@@ -39,6 +39,7 @@ import { db } from '../../../firebase.js';
+ import { watchWaitingQuestions } from '../../../platform/teacher/nextView/waitingReads.js';
+ import useWaitingRead, { useServerRead } from './useWaitingRead.js';
+ import useWaitedTooLong from './useWaitedTooLong.js';
++import PresenceNote, { usePresenceFailed } from '../PresenceNote.jsx';
+ import { listLateAnswers } from '../../../services/persistenceRecoveryService.js';
+ import { lateAnswerStudentIds, lateWorkWaiting } from '../../../platform/teacher/lateAnswers.js';
+ import useRetestFollowUps from './useRetestFollowUps.js';
+@@ -72,6 +73,7 @@ export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork
+     warmupControlBusyKey, sectionAccessBusyKey, dolUnlockBusyKey, dolAttemptGrantBusyKey, dolControlBusyKey,
+   } = homeProps;
+   const now = nowValue instanceof Date ? nowValue : new Date(nowValue);
++  const askPresenceAgain = usePresenceFailed();
+   const [room, setRoom] = useState(Boolean(liveFocus?.nonce));
+   const [filter, setFilter] = useState(ROOM_FILTER.NEEDS_YOU);
+   const [showAllNeeds, setShowAllNeeds] = useState(false);
+@@ -129,7 +131,9 @@ export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork
+   // (a first answer from the device's cache is not one). The panel below holds the questions themselves: it
+   // is drawn from the first one that waits, or when they could not be read, and stays for the visit.
+   const [reported, setQuestions] = useState(null);
+-  useEffect(() => { setQuestions(null); return watchWaitingQuestions({ db, teacherEmail, onReport: setQuestions }); }, [teacherEmail]);
++  // The live list ended when it was refused: Try again opens it afresh.
++  const [questionsAsked, setQuestionsAsked] = useState(0);
++  useEffect(() => { setQuestions(null); return watchWaitingQuestions({ db, teacherEmail, onReport: setQuestions }); }, [teacherEmail, questionsAsked]);
+   const asking = reported?.count > 0 || reported?.status === 'failed';
+   const [panel, setPanel] = useState(false);
+   useEffect(() => { if (asking) setPanel(true); }, [asking]);
+@@ -187,6 +191,7 @@ export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork
+           </button>
+           <span className="tw-small tw-muted">Live room</span>
+         </div>
++        {askPresenceAgain && <PresenceNote again={askPresenceAgain} />}
+         <TeacherHome {...homeProps} />
+       </div>
+     );
+@@ -310,6 +315,7 @@ export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork
+           </div>
+ 
+           <div className="tn-now__room">
++          {askPresenceAgain ? <PresenceNote again={askPresenceAgain} /> : <>
+           <div className="tn-counts" role="group" aria-label="Show students">
+             {filters.map(([id, label, count, tone]) => (
+               <button key={id} type="button" className="tn-count" data-tone={tone} aria-pressed={filter === id} onClick={() => setFilter(id)}>
+@@ -349,6 +355,7 @@ export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork
+               })}
+             </ul>
+           )}
++          </>}
+           </div>
+           </div>
+         </section>
+@@ -374,7 +381,7 @@ export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork
+         {/* "Nothing" is said only when every source of this list was read whole; else what was checked (homeModel.js needsYouEmptyLine). */}
+         {emptyLine && <p className="tn-empty">{emptyLine}</p>}
+         {grading.status === 'loading' && <p role="status" className="tn-empty">{waiting.slow || waiting.questionsSlow || retests.slow || lateSlow ? 'Still loading…' : 'Checking what is waiting…'}</p>}
+-        {grading.status === 'failed' && <p role="alert" className="tn-empty">{[grading.reviewStatus === 'failed' ? 'Reviews and follow-ups' : '', grading.questionStatus === 'failed' ? 'Questions from students' : '', grading.retestStatus === 'failed' ? 'Retest follow-ups' : '', grading.lateStatus === 'failed' ? 'Late answers' : ''].filter(Boolean).join(' and ')} could not be read. <button type="button" className="tw-link" onClick={() => { waiting.reload(); setLateAsked((value) => value + 1); }}>Try again</button></p>}
++        {grading.status === 'failed' && <p role="alert" className="tn-empty">{[grading.reviewStatus === 'failed' ? 'Reviews and follow-ups' : '', grading.questionStatus === 'failed' ? 'Questions from students' : '', grading.retestStatus === 'failed' ? 'Retest follow-ups' : '', grading.lateStatus === 'failed' ? 'Late answers' : ''].filter(Boolean).join(' and ')} could not be read. <button type="button" className="tw-link" onClick={() => { waiting.reload(); setLateAsked((value) => value + 1); if (retests.status === 'failed') retests.reload(); if (reported?.status === 'failed') setQuestionsAsked((value) => value + 1); }}>Try again</button></p>}
+         <ul className="tn-needs__list">
+           {shownNeeds.map((row) => (
+             <li key={row.key} className="tn-needs__row">
+@@ -409,6 +416,7 @@ export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork
+         )}
+         {/* Questions students left outside class ("Ask my teacher"): folded, and only a count while a class is in session. */}
+         {panel && <StudentQuestionsPanel
++          key={questionsAsked}
+           withheld={Boolean(current)}
+           teacherEmail={teacherEmail}
+           students={allStudents}
+diff --git a/src/components/teacher/next/ToReview.jsx b/src/components/teacher/next/ToReview.jsx
+index 6f9649851..58b2d342c 100644
+--- a/src/components/teacher/next/ToReview.jsx
++++ b/src/components/teacher/next/ToReview.jsx
+@@ -31,7 +31,7 @@
+  * The late answers are asked of the server, as on the classic Home. Everything
+  * else is what Home reads (the same props).
+  */
+-import { useMemo, useState } from 'react';
++import { useMemo, useState, useSyncExternalStore } from 'react';
+ // Through the classic Home's module, as the new Home takes it (see NewTeacherHome.jsx).
+ import { StudentQuestionsPanel } from '../../../TeacherHome.jsx';
+ import StudentSupportDashboard from '../StudentSupportDashboard.jsx';
+@@ -47,18 +47,22 @@ import { dueWorkLine } from '../../../platform/teacher/nextView/unfinishedDueWor
+ import useClassSessionSummaries from './useClassSessionSummaries.js';
+ import useUnfinishedDueWork from './useUnfinishedDueWork.js';
+ import useWaitingRead from './useWaitingRead.js';
++import { StudentRecordsNote } from '../StudentRecordsGate.jsx';
++import { failedRead, subscribeFailedReads } from '../../../platform/teacher/failedReads.js';
+ import '../teacherWorkspace.css';
+ import './teacherNext.css';
+ 
+ const COMPLETED_SHOWN = 25;
+ 
+-export default function ToReview({ homeProps, studentControls = null, onOpenStudentWork, actionItems = [], actionItemsLoading = false, onOpenAction, onOpenTab }) {
++export default function ToReview({ homeProps, studentControls = null, onOpenStudentWork, actionItems = [], actionItemsLoading = false, recordsMode = 'full', onOpenAction, onOpenTab }) {
+   const {
+     allStudents = [], assignments = [], classes = [], classSchedule, nowValue = Date.now(), activeClassId = null,
+     studentSupportEvents = [], needsAttention = [], needsAttentionAcademicCoverage = false, learningProfilesByStudentId = {},
+     teacherEmail = '', isRootAdmin = false, onOpenStudent, onRecordStudentSupportEvent,
+   } = homeProps;
+   const [reported, setQuestions] = useState(null);
++  // The panel's live list ended when it was refused: Try again draws the panel afresh.
++  const [questionsAsked, setQuestionsAsked] = useState(0);
+   const [closing, setClosing] = useState('');
+   const [toolsOpen, setToolsOpen] = useState(false);
+   const [allCompleted, setAllCompleted] = useState(false);
+@@ -71,6 +75,9 @@ export default function ToReview({ homeProps, studentControls = null, onOpenStud
+   // (the read Home's count is made from: useWaitingRead.js); the live list is laid over it.
+   const source = useWaitingRead({ teacherEmail, liveEvents: studentSupportEvents, withQuestions: true });
+   const questions = source.questions(reported);
++  // The Retest and Recovery follow-ups are the workspace's read; null unless it failed.
++  const askRetestsAgain = useSyncExternalStore(subscribeFailedReads, () => failedRead('retests'), () => null);
++  const recordsFailed = recordsMode === 'failed';
+   const queue = useMemo(
+     () => integrityQueue({ supportEvents: source.events, students: allStudents, classes, classId: activeClassId }),
+     [source.events, allStudents, classes, activeClassId],
+@@ -165,7 +172,7 @@ export default function ToReview({ homeProps, studentControls = null, onOpenStud
+       {(held.length > 0 || actionItemsLoading) && (
+         <section aria-labelledby="tn-review-held" className="tn-needs">
+           <h3 id="tn-review-held" className="tn-needs__title">Held Recoveries {!actionItemsLoading && <span className="tw-muted">({held.length})</span>}</h3>
+-          {actionItemsLoading && <p role="status" className="tn-empty">Checking Recoveries…</p>}
++          {recordsFailed ? <StudentRecordsNote mode={recordsMode} /> : actionItemsLoading && <p role="status" className="tn-empty">Checking Recoveries…</p>}
+           {held.length > 0 && <p className="tw-small tw-muted" style={{ margin: 0 }}>The Recovery is done, but MathMaster could not grade a question in it. The first grade stands, and is not sent, until you decide.</p>}
+           <ul className="tn-needs__list">
+             {held.map((row) => (
+@@ -188,10 +195,11 @@ export default function ToReview({ homeProps, studentControls = null, onOpenStud
+         <h3 id="tn-review-questions" className="tn-needs__title">Questions from students</h3>
+         {/* The questions' own status: the reviews' is said in their own section above (finding 10). */}
+         {waiting.questionStatus === 'loading' && <p role="status" className="tn-empty">{source.questionsSlow ? 'Still loading…' : 'Checking questions…'}</p>}
+-        {waiting.questionStatus === 'failed' && <p role="alert" className="tn-empty">Questions could not be read. <button type="button" className="tw-link" onClick={source.reload}>Try again</button></p>}
++        {waiting.questionStatus === 'failed' && <p role="alert" className="tn-empty">Questions could not be read. <button type="button" className="tw-link" onClick={() => { source.reload(); if (reported?.status === 'failed') setQuestionsAsked((value) => value + 1); }}>Try again</button></p>}
+         {waiting.questionStatus === 'ready' && waiting.questions === 0 && <p className="tn-empty">No question is waiting.</p>}
+         <StudentQuestionsPanel
+           withheld={inSession}
++          key={questionsAsked}
+           teacherEmail={teacherEmail}
+           students={allStudents}
+           assignments={assignments}
+@@ -200,10 +208,11 @@ export default function ToReview({ homeProps, studentControls = null, onOpenStud
+         />
+       </section>
+ 
+-      {(actions.retests.length > 0 || actionItemsLoading) && (
++      {(actions.retests.length > 0 || askRetestsAgain || (actionItemsLoading && !recordsFailed)) && (
+         <section aria-labelledby="tn-review-retests" className="tn-needs">
+-          <h3 id="tn-review-retests" className="tn-needs__title">Retest and Recovery follow-ups <span className="tw-muted">({actions.retests.length})</span></h3>
+-          {actionItemsLoading && actions.retests.length === 0 && <p role="status" className="tn-empty">Checking follow-ups…</p>}
++          <h3 id="tn-review-retests" className="tn-needs__title">Retest and Recovery follow-ups {!askRetestsAgain && (actions.retests.length > 0 || !actionItemsLoading) && <span className="tw-muted">({actions.retests.length})</span>}</h3>
++          {askRetestsAgain && <p role="alert" className="tn-empty">Retest and Recovery follow-ups could not be read. <button type="button" className="tw-link" onClick={() => askRetestsAgain()}>Try again</button></p>}
++          {!askRetestsAgain && actionItemsLoading && actions.retests.length === 0 && <p role="status" className="tn-empty">Checking follow-ups…</p>}
+           <ul className="tn-needs__list">
+             {actions.retests.map((item) => (
+               <li key={item.id} className="tn-needs__row">
+diff --git a/src/components/teacher/next/useRetestFollowUps.js b/src/components/teacher/next/useRetestFollowUps.js
+index cead30280..f92689088 100644
+--- a/src/components/teacher/next/useRetestFollowUps.js
++++ b/src/components/teacher/next/useRetestFollowUps.js
+@@ -2,9 +2,9 @@
+  * The Retest and Recovery follow-ups, for Home's Grading card: read when Home
+  * opens (platform/teacher/nextView/retestRead.js) and counted by the rule To
+  * review lists them with (toReviewModel.js retestFollowUps).
+- * Returns { status: 'loading' | 'ready' | 'failed', count, slow }.
++ * Returns { status: 'loading' | 'ready' | 'failed', count, slow, reload }.
+  */
+-import { useMemo } from 'react';
++import { useMemo, useState } from 'react';
+ import { readRetestRecoveryActions } from '../../../platform/teacher/nextView/retestRead.js';
+ import { retestFollowUps } from '../../../platform/teacher/nextView/toReviewModel.js';
+ import { useServerRead } from './useWaitingRead.js';
+@@ -13,11 +13,13 @@ import useWaitedTooLong from './useWaitedTooLong.js';
+ export default function useRetestFollowUps({ assignments = [], students = [], classes = [], teacherEmail = '' } = {}) {
+   // Asked again only when the set of Test Cycles changes, not on every change to an assignment.
+   const cycleKey = useMemo(() => assignments.filter((assignment) => assignment?.id).map((assignment) => assignment.id).sort().join('|'), [assignments]);
+-  const read = useServerRead(async () => ({ actions: await readRetestRecoveryActions({ assignments }) }), [cycleKey, teacherEmail]);
++  const [asked, setAsked] = useState(0);
++  const read = useServerRead(async () => ({ actions: await readRetestRecoveryActions({ assignments }) }), [cycleKey, teacherEmail, asked]);
+   const slow = useWaitedTooLong(read.status);
+   return useMemo(() => ({
+     status: read.status,
+     slow,
++    reload: () => setAsked((value) => value + 1),
+     count: read.status === 'ready' ? retestFollowUps({ retestRecoveryActions: read.actions, students, classes }).length : null,
+   }), [read, slow, students, classes]);
+ }
+diff --git a/src/platform/teacher/failedReads.js b/src/platform/teacher/failedReads.js
+new file mode 100644
+index 000000000..b6de02b80
+--- /dev/null
++++ b/src/platform/teacher/failedReads.js
+@@ -0,0 +1,24 @@
++/*
++ * A WORKSPACE READ THAT FAILED, AND HOW TO ASK AGAIN.
++ *
++ * The workspace's live reads (app/teacher/use*Data.js) are made above the
++ * screens that show them. When one fails it leaves its own way to ask again
++ * here, by name, so the screen can say "could not be read" with a Try again
++ * that works. 'studentRecords': every student's grades. 'retests': the Retest
++ * and Recovery follow-ups. 'presence': who is working now, refused for every
++ * student.
++ */
++const failures = new Map();
++const listeners = new Set();
++const set = (name, again) => {
++  if ((failures.get(name) || null) === again) return;
++  if (again) failures.set(name, again); else failures.delete(name);
++  listeners.forEach((listener) => listener());
++};
++
++export const readFailed = (name, again) => set(name, again);
++/** The read was answered, is asked again, or is no longer wanted. */
++export const readSettled = (name) => set(name, null);
++/** How to ask again for a read that failed; null when it did not fail. */
++export const failedRead = (name) => failures.get(name) || null;
++export const subscribeFailedReads = (listener) => { listeners.add(listener); return () => listeners.delete(listener); };
+diff --git a/src/platform/teacher/parentContactStore.js b/src/platform/teacher/parentContactStore.js
+index d91760e08..f56fbfc27 100644
+--- a/src/platform/teacher/parentContactStore.js
++++ b/src/platform/teacher/parentContactStore.js
+@@ -59,6 +59,8 @@ export const subscribeParentContacts = ({ db, teacherEmail, onChange, onError }
+   noteParentContactsReadStarted();
+   return onSnapshot(query(collection(db, PARENT_CONTACT_COLLECTION), where('authorizedTeacherEmails', 'array-contains', email), orderBy('occurredAt', 'desc'), limit(PARENT_CONTACTS_LIMIT)),
+     (snapshot) => {
++      // No connection, and none of it kept on this device: nothing was read yet.
++      if (snapshot.empty && snapshot.metadata?.fromCache) return;
+       arrived = true;
+       onChange(markParentContactsRead(resolveContactEvents(snapshot.docs.map((entry) => ({ id: entry.id, ...entry.data() }))), { complete: snapshot.size < PARENT_CONTACTS_LIMIT }));
+     },
+diff --git a/src/platform/teacher/studentSupportStore.js b/src/platform/teacher/studentSupportStore.js
+index 7367f9ac8..681ee53ce 100644
+--- a/src/platform/teacher/studentSupportStore.js
++++ b/src/platform/teacher/studentSupportStore.js
+@@ -189,7 +189,8 @@ export const subscribeAttendanceForClassDate = ({
+ 
+   return onSnapshot(
+     q,
+-    (snapshot) => onChange(snapshot.docs.map((entry) => ({ id: entry.id, ...entry.data() }))),
++    // With no connection the first answer is this device's own copy. An empty one is not "nobody is marked": it is not read yet.
++    (snapshot) => (snapshot.empty && snapshot.metadata?.fromCache ? undefined : onChange(snapshot.docs.map((entry) => ({ id: entry.id, ...entry.data() })))),
+     (error) => {
+       if (typeof onError === 'function') onError(error);
+     },
+diff --git a/tests/browser/teacherWorkflow/fakeFirestore.js b/tests/browser/teacherWorkflow/fakeFirestore.js
+index 126bc2f86..103612aec 100644
+--- a/tests/browser/teacherWorkflow/fakeFirestore.js
++++ b/tests/browser/teacherWorkflow/fakeFirestore.js
+@@ -22,6 +22,7 @@
+  * on any write), which the endurance journey uses on purpose.
+  */
+ import { buildTeacherWorkflowFixture } from './fixture.js';
++import { faults, readAllowed, readFromEmptyCache, readHasFault, writeAllowed, writeHasFault } from './readFaults.js';
+ 
+ const STORAGE_KEY = 'mm-teacher-workflow-harness-db-v1';
+ 
+@@ -459,6 +460,7 @@ const isStudentControlsQuery = (target) => target?.type === 'query' && target.co
+ 
+ export const getDoc = async (ref) => {
+   traceCall('getDoc', ref.path);
++  await readAllowed(ref.path, { server: true });
+   await draftNetwork(ref.path);
+   // `?weeklySettingsMs=N`: the class's weekly Path settings answer late (weeklyCountAsSetJourneys.mjs).
+   if (ref.path === 'settings/weeklyPathGoals') await new Promise((done) => { setTimeout(done, Number(harnessParams.get('weeklySettingsMs')) || 0); });
+@@ -467,8 +469,10 @@ export const getDoc = async (ref) => {
+   else billDocuments(ref.path, [ref.path]);
+   return docSnapshot(ref.path);
+ };
+-export const getDocs = async (target) => {
++export const getDocs = async (target, { server = false } = {}) => {
+   traceCall('getDocs', targetPath(target));
++  await readAllowed(targetPath(target), { server });
++  if (readFromEmptyCache(targetPath(target))) return { ...querySnapshot([]), metadata: { fromCache: true, hasPendingWrites: false } };
+   const paths = queryPaths(target);
+   const result = querySnapshot(paths);
+   bump(stats.queries, targetPath(target));
+@@ -479,7 +483,7 @@ export const getDocs = async (target) => {
+ };
+ 
+ // The harness has no cache: every read is the server's (the new teacher view's waiting reads ask for that).
+-export const getDocsFromServer = (target) => getDocs(target);
++export const getDocsFromServer = (target) => getDocs(target, { server: true });
+ 
+ export const onSnapshot = (target, ...rest) => {
+   const handlers = rest.filter((entry) => typeof entry === 'function');
+@@ -548,7 +552,17 @@ export const onSnapshot = (target, ...rest) => {
+   bump(stats.subscriptions, targetPath(target));
+   if (!listener.sharesWith) bump(stats.targetsOpened, targetPath(target));
+   traceCall('onSnapshot', targetPath(target));
+-  setTimeout(() => listener.emit(), 0);
++  // Read faults (readFaults.js): a listener that is refused hears nothing after its error, as in Firestore.
++  const path = targetPath(target);
++  if (readFromEmptyCache(path)) {
++    const metadata = { fromCache: true, hasPendingWrites: false };
++    listener.emit = () => {};
++    setTimeout(() => { if (listeners.has(listener)) onNext?.(target.type === 'document' ? { ...docSnapshot('none/none'), id: target.id, ref: target, metadata } : { ...querySnapshot([]), metadata }); }, 0);
++  } else if (readHasFault(path)) {
++    const { emit } = listener;
++    listener.emit = () => {};
++    readAllowed(path).then(() => { listener.emit = emit; listener.emit(); }, (error) => { if (listeners.delete(listener)) onError?.(error); });
++  } else setTimeout(() => listener.emit(), 0);
+   return () => listeners.delete(listener);
+ };
+ 
+@@ -604,27 +618,30 @@ const updatePayload = (args) => (args[0] instanceof FieldPath || typeof args[0]
+   ]))
+   : args[0] || {});
+ 
+-export const setDoc = async (ref, data, options) => { recordClientWrite('set', ref.path, data); writeSet(ref, data, options); notify(); };
++export const setDoc = async (ref, data, options) => { await writeAllowed(ref.path); recordClientWrite('set', ref.path, data); writeSet(ref, data, options); notify(); };
+ // harnessStore.refuseNextUpdate: the next updateDoc is refused, as the rules refuse one.
+ let refuseUpdate = false;
+ export const updateDoc = async (ref, ...args) => {
++  await writeAllowed(ref.path);
+   if (refuseUpdate) { refuseUpdate = false; throw Object.assign(new Error('Missing or insufficient permissions.'), { name: 'FirebaseError', code: 'permission-denied' }); }
+   recordClientWrite('update', ref.path, updatePayload(args)); writeUpdate(ref, args); notify();
+ };
+-export const addDoc = async (collectionRef, data) => { const ref = doc(collectionRef); recordClientWrite('add', ref.path, data); writeSet(ref, data); notify(); return ref; };
+-export const deleteDoc = async (ref) => { recordClientWrite('delete', ref.path); remove(ref.path); notify(); };
++export const addDoc = async (collectionRef, data) => { const ref = doc(collectionRef); await writeAllowed(ref.path); recordClientWrite('add', ref.path, data); writeSet(ref, data); notify(); return ref; };
++export const deleteDoc = async (ref) => { await writeAllowed(ref.path); recordClientWrite('delete', ref.path); remove(ref.path); notify(); };
+ 
+ // harnessStore.failNextBatchCommit: the next batch commit is rejected, as
+ // Firestore rejects a whole batch — none of its writes land.
+ const failingBatchCommits = [];
+ export const writeBatch = () => {
+   const ops = [];
++  const paths = [];
+   return {
+-    set: (ref, data, options) => { ops.push(() => { recordClientWrite('set', ref.path, data); writeSet(ref, data, options); }); },
+-    update: (ref, ...args) => { ops.push(() => { recordClientWrite('update', ref.path, updatePayload(args)); writeUpdate(ref, args); }); },
+-    delete: (ref) => { ops.push(() => { recordClientWrite('delete', ref.path); remove(ref.path); }); },
++    set: (ref, data, options) => { paths.push(ref.path); ops.push(() => { recordClientWrite('set', ref.path, data); writeSet(ref, data, options); }); },
++    update: (ref, ...args) => { paths.push(ref.path); ops.push(() => { recordClientWrite('update', ref.path, updatePayload(args)); writeUpdate(ref, args); }); },
++    delete: (ref) => { paths.push(ref.path); ops.push(() => { recordClientWrite('delete', ref.path); remove(ref.path); }); },
+     commit: async () => {
+       if (failingBatchCommits.length) throw failingBatchCommits.shift();
++      for (const path of paths) await writeAllowed(path);
+       ops.forEach((op) => op());
+       notify();
+     },
+@@ -632,26 +649,32 @@ export const writeBatch = () => {
+ };
+ 
+ export const runTransaction = async (_db, fn) => {
++  // A write a fault is asked of waits for the end, where it is refused or held (readFaults.js).
++  const faulted = [];
++  const write = (ref, op) => { if (writeHasFault(ref.path)) faulted.push([ref.path, op]); else op(); return tx; };
+   const tx = {
+     get: async (ref) => {
+       traceCall('transaction.get', ref.path);
+       await draftNetwork(ref.path);
++      await readAllowed(ref.path, { server: true });
+       bump(stats.reads, ref.path);
+       bump(stats.transactionReads, ref.path);
+       billDocuments(ref.path, [ref.path]);
+       return docSnapshot(ref.path);
+     },
+-    set: (ref, data, options) => { recordClientWrite('set', ref.path, data); writeSet(ref, data, options); return tx; },
+-    update: (ref, ...args) => { recordClientWrite('update', ref.path, updatePayload(args)); writeUpdate(ref, args); return tx; },
+-    delete: (ref) => { recordClientWrite('delete', ref.path); remove(ref.path); return tx; },
++    set: (ref, data, options) => write(ref, () => { recordClientWrite('set', ref.path, data); writeSet(ref, data, options); }),
++    update: (ref, ...args) => write(ref, () => { recordClientWrite('update', ref.path, updatePayload(args)); writeUpdate(ref, args); }),
++    delete: (ref) => write(ref, () => { recordClientWrite('delete', ref.path); remove(ref.path); }),
+   };
+   const result = await fn(tx);
++  for (const [path, op] of faulted) { await writeAllowed(path); op(); }
+   notify();
+   return result;
+ };
+ 
+ /* Driver/debug surface for scripted scenarios. */
+ export const harnessStore = {
++  faults,
+   get: (path) => clone(store.get(path)),
+   set: (path, data) => { put(path, clone(data)); notify(); },
+   update: (path, patch) => { writeUpdate(new DocumentReference(path), [patch]); notify(); },
+diff --git a/tests/browser/teacherWorkflow/fakeFunctions.js b/tests/browser/teacherWorkflow/fakeFunctions.js
+index 1755f3143..cae8ede31 100644
+--- a/tests/browser/teacherWorkflow/fakeFunctions.js
++++ b/tests/browser/teacherWorkflow/fakeFunctions.js
+@@ -15,6 +15,7 @@
+ import { extensionReasonsByAssignment } from '../../../functions/shared/extensionReasons.mjs';
+ import { arrayRemove, deleteField, harnessStore, recordHarnessCallable, Timestamp } from './fakeFirestore.js';
+ import { TEACHER_EMAIL } from './fixture.js';
++import { callAllowed } from './readFaults.js';
+ import {
+   DisciplineInputError,
+   disciplineDateKey,
+@@ -1753,6 +1754,7 @@ export const httpsCallable = (_functions, name) => async (data) => {
+     recordHarnessCallable(name, null);
+     throw rejection('unavailable', 'The server could not be reached.');
+   }
++  await callAllowed(name);
+   const handler = handlers[name];
+   if (!handler) {
+     harness.unimplementedCalls.push(name);
+diff --git a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
+index 74084ef57..abff0e202 100644
+--- a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
++++ b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
+@@ -318,6 +318,70 @@ const JOURNEYS = [
+     await page.getByRole('button', { name: 'Today', exact: true }).waitFor({ timeout: WAIT });
+     await page.locator('.tn-att__row[data-mark="absent"]').waitFor({ timeout: WAIT });
+   }],
++  // A read that is refused (readFaults.js), then answered on Try again.
++  ['gradesUnread', 'The grades could not be read: no screen counts a student as having done nothing, and Try again brings them', async (page, done) => {
++    await place(page, 'students');
++    await chooseClass(page, 'c-alg2-p3');
++    await place(page, 'home');
++    await page.locator('.tn-home').waitFor({ timeout: WAIT });
++    await page.evaluate(() => window.__mmHarnessStore.faults.set({ refuseReads: ['grades'] }));
++    await place(page, 'grading');
++    const said = page.getByRole('alert').filter({ hasText: 'grades could not be read, so they are not shown here' });
++    for (const name of ['Gradebook', 'Class grid', 'Mastery', 'Readiness']) {
++      await tab(page, name);
++      await said.first().waitFor({ timeout: WAIT });
++      const words = await page.locator('main').innerText();
++      const wrong = /0\/\d+ answered|Insufficient|0 students|Getting this class|n=0/i.exec(words);
++      if (wrong) throw new Error(`${name} says "${wrong[0]}" of grades nobody read`);
++      if (name === 'Gradebook') await done('unread-gradebook');
++    }
++    await place(page, 'plan');
++    await tab(page, 'Weekly Path');
++    await said.first().waitFor({ timeout: WAIT });
++    if (await page.getByRole('region', { name: 'Weekly path goals by student' }).count()) throw new Error('Weekly Path grades the students');
++    await place(page, 'teams');
++    await tab(page, 'Files (CSV)');
++    await said.first().waitFor({ timeout: WAIT });
++    if (await page.getByText('Needs review', { exact: true }).count()) throw new Error('Files lists lessons from grades nobody read');
++    await place(page, 'grading');
++    await tab(page, 'Class grid');
++    await page.evaluate(() => window.__mmHarnessStore.faults.set({}));
++    await said.getByRole('button', { name: 'Try again' }).click();
++    await page.locator('.tn-grid__cell[data-tone="ok"], .tn-grid__cell[data-tone="low"]').first().waitFor({ timeout: WAIT });
++    await done('unread-grid-again');
++  }],
++  ['reviewUnread', 'To review and Home say what could not be read, and Try again asks for all of it', async (page, done) => {
++    await place(page, 'students');
++    await page.locator('.tn-home').waitFor({ state: 'detached', timeout: WAIT });
++    await page.evaluate(() => window.__mmHarnessStore.faults.set({ refuseReads: ['grades', 'studentSupportEvents', 'askTeacherQuestions', 'presence'] }));
++    await place(page, 'home');
++    const failed = page.locator('.tn-needs').getByRole('alert');
++    await failed.filter({ hasText: 'Questions from students could not be read' }).waitFor({ timeout: WAIT });
++    const room = page.locator('.tn-now__room');
++    if (await room.count()) {
++      await room.getByText('Who is working right now could not be read.').waitFor({ timeout: WAIT });
++      if (await room.locator('.tn-counts').count()) throw new Error('the students are counted, though nobody\'s status was read');
++    }
++    await done('unread-home');
++    await page.evaluate(() => window.__mmHarnessStore.faults.set({}));
++    await failed.getByRole('button', { name: 'Try again' }).click();
++    await failed.waitFor({ state: 'detached', timeout: WAIT });
++    if (await room.count()) {
++      await room.getByRole('button', { name: 'Try again' }).click();
++      await room.locator('.tn-counts').waitFor({ timeout: WAIT });
++    }
++    await place(page, 'students');
++    await page.locator('.tn-home').waitFor({ state: 'detached', timeout: WAIT });
++    await place(page, 'home');
++    await page.evaluate(() => window.__mmHarnessStore.faults.set({ refuseReads: ['grades'] }));
++    await place(page, 'grading');
++    await tab(page, 'To review');
++    const held = page.locator('section[aria-labelledby="tn-review-held"]');
++    await held.getByText(/could not be read/).waitFor({ timeout: WAIT });
++    if (await page.getByText(/^Checking (Recoveries|follow-ups)…$/).count()) throw new Error('still checking what was refused');
++    await done('unread-review');
++    // The strip and Period 3's room need the class in session.
++  }, BASE.replace('&p3Over=1', '')],
+   ['settings', 'Class settings: one list, and a row opens the screen that holds the setting', async (page, done) => {
+     await place(page, 'setup');
+     await tab(page, 'Class settings');
+diff --git a/tests/browser/teacherWorkflow/readFaults.js b/tests/browser/teacherWorkflow/readFaults.js
+new file mode 100644
+index 000000000..947b4570b
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/readFaults.js
+@@ -0,0 +1,61 @@
++/*
++ * A READ THAT IS SLOW, REFUSED, OR ANSWERED BY AN EMPTY CACHE; A WRITE THAT IS REFUSED OR NEVER ANSWERED.
++ *
++ * For the checks of what a screen says when something did not arrive (statesSaySoJourneys.mjs). Test only, and
++ * nothing happens unless the page's address or a driver asks for it. Each list names collections or documents by
++ * the start of their path ("grades", "settings/classSchedule"), or "*" for all of them; callables by their name:
++ *
++ *   ?holdReads=        the read, or the listener's first answer, waits until `faults.release()`
++ *   ?refuseReads=      refused as the rules refuse one (permission-denied)
++ *   ?cacheReads=       no connection: a listener and getDocs are answered by the device's cache, which holds
++ *                      nothing (`fromCache: true`), and a read asked of the server is refused (unavailable)
++ *   ?refuseWrites=     refused
++ *   ?holdWrites=       never answered, as Firestore's own are with no connection
++ *   ?holdCalls= and ?refuseCalls=     the same for callables
++ *
++ * `window.__mmHarnessStore.faults.set({ refuseReads: ['grades'] })` changes them on an open page: a listener
++ * already open keeps what it has. `set({})` clears them all.
++ */
++const LISTS = ['holdReads', 'refuseReads', 'cacheReads', 'holdWrites', 'refuseWrites', 'holdCalls', 'refuseCalls'];
++const params = typeof window === 'undefined' ? new URLSearchParams() : new URLSearchParams(window.location.search);
++const words = (value) => (Array.isArray(value) ? value : String(value || '').split(',')).map((entry) => entry.trim()).filter(Boolean);
++
++let lists = Object.fromEntries(LISTS.map((name) => [name, words(params.get(name))]));
++let waiting = [];
++const held = () => new Promise((resolve) => { waiting.push(resolve); });
++const named = (list, path) => lists[list].some((entry) => entry === '*' || path === entry || path.startsWith(`${entry}/`));
++const refusal = (code = 'permission-denied') => Object.assign(
++  new Error(code === 'unavailable' ? 'Failed to get documents from server. (harness)' : 'Missing or insufficient permissions.'),
++  { name: 'FirebaseError', code },
++);
++
++/** Whether the device's own, empty, cache answers a read of this path. */
++export const readFromEmptyCache = (path) => named('cacheReads', path);
++/** Resolves when a read of this path may be answered; throws when it is refused. */
++export const readAllowed = async (path, { server = false } = {}) => {
++  if (named('holdReads', path)) await held();
++  if (named('refuseReads', path)) throw refusal();
++  if (server && readFromEmptyCache(path)) throw refusal('unavailable');
++};
++/** Whether anything is asked of a read of this path (a listener stays synchronous when nothing is). */
++export const readHasFault = (path) => ['holdReads', 'refuseReads'].some((list) => named(list, path));
++export const writeHasFault = (path) => ['holdWrites', 'refuseWrites'].some((list) => named(list, path));
++export const writeAllowed = async (path) => {
++  if (named('holdWrites', path)) await held();
++  if (named('refuseWrites', path)) throw refusal();
++};
++export const callAllowed = async (name) => {
++  if (named('holdCalls', name)) await held();
++  if (named('refuseCalls', name)) throw Object.assign(refusal('unavailable'), { code: 'functions/unavailable', message: 'The server could not be reached.' });
++};
++export const faults = {
++  set: (next = {}) => { lists = Object.fromEntries(LISTS.map((name) => [name, words(next[name])])); },
++  // Everything held is let go, and nothing more is held.
++  release: () => {
++    lists = { ...lists, holdReads: [], holdWrites: [], holdCalls: [] };
++    const count = waiting.length;
++    waiting.forEach((go) => go());
++    waiting = [];
++    return count;
++  },
++};
+diff --git a/tests/platform/emptyLoadingErrorStates.test.mjs b/tests/platform/emptyLoadingErrorStates.test.mjs
+new file mode 100644
+index 000000000..48eaa0e3b
+--- /dev/null
++++ b/tests/platform/emptyLoadingErrorStates.test.mjs
+@@ -0,0 +1,132 @@
++// WHAT A SCREEN SAYS WHEN SOMETHING IS EMPTY, SLOW, OR COULD NOT BE READ.
++//
++// A read that failed, or has not answered, is not an empty answer: "0/6 answered" and
++// "0 students on the roster" are said only of what was read. The teacher's screens; the
++// student's: emptyLoadingErrorStatesStudent.test.mjs. The same on the real app:
++// newTeacherViewParityJourneys.mjs ('gradesUnread', 'reviewUnread').
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { startAppModuleLoader } from './helpers/appModuleLoader.mjs';
++import { RERENDERING_SHIM, findElement } from './helpers/rerenderingComponent.mjs';
++
++const text = (node) => (node === null || node === undefined || typeof node === 'boolean' ? '' : Array.isArray(node) ? node.map(text).join('') : typeof node === 'object' ? text(node.props?.children) : String(node));
++const button = (node, label) => findElement(node, (entry) => entry.type === 'button' && text(entry).trim() === label);
++const named = (node, name) => findElement(node, (entry) => typeof entry.type === 'function' && entry.type.name === name);
++const settle = async () => { for (let i = 0; i < 20; i += 1) await new Promise((resolve) => { setImmediate(resolve); }); };
++
++let loader;
++let mount;
++const load = (file) => loader.ssrLoadModule(file);
++test.before(async () => {
++  // The services as the deployed app has them, not the in-memory sandbox: with the Firebase SDK inert, each read fails.
++  process.env.VITE_MATHMASTER_EXECUTION_MODE = 'firebaseProduction';
++  loader = await startAppModuleLoader({ components: true });
++  ({ mount } = await load(RERENDERING_SHIM));
++  // Its picture library looks for a page as it loads when there is a window.
++  await load('/src/ClassroomManagerV2.jsx');
++  globalThis.window ||= globalThis;
++});
++test.after(() => loader.close());
++// The clock of the "still loading" line, run by hand.
++const withTimers = (t) => { t.mock.timers.enable({ apis: ['setTimeout', 'setInterval'] }); return (ms) => t.mock.timers.tick(ms); };
++
++test('a failed read says how to ask again, once, and is forgotten when it is answered', async () => {
++  const { failedRead, readFailed, readSettled, subscribeFailedReads } = await load('/src/platform/teacher/failedReads.js');
++  let heard = 0;
++  const stop = subscribeFailedReads(() => { heard += 1; });
++  const again = () => {};
++  readFailed('presence', again);
++  readFailed('presence', again);
++  assert.equal(heard, 1);
++  assert.equal(failedRead('presence'), again);
++  assert.equal(failedRead('retests'), null, 'one read\'s failure is not another\'s');
++  readSettled('presence');
++  assert.equal(failedRead('presence'), null);
++  assert.equal(heard, 2);
++  stop();
++  readFailed('presence', again);
++  assert.equal(heard, 2);
++  readSettled('presence');
++});
++
++test('a screen made from every student\'s grades is not drawn before they are read', async (t) => {
++  const { default: Gate, StudentRecordsNote } = await load('/src/components/teacher/StudentRecordsGate.jsx');
++  const { readFailed, readSettled } = await load('/src/platform/teacher/failedReads.js');
++  const screen = { type: 'section', props: { children: '0/6 answered' } };
++  for (const mode of ['summary', 'loading-full', 'failed']) assert.doesNotMatch(text(mount(Gate, { mode, children: screen }).output), /answered/, mode);
++  assert.match(text(mount(Gate, { mode: 'full', children: screen }).output), /answered/);
++
++  const tick = withTimers(t);
++  const slow = mount(StudentRecordsNote, { mode: 'loading-full' });
++  assert.equal(text(slow.output), 'Reading students’ grades…');
++  tick(12_000);
++  assert.equal(text(slow.output), 'Still reading students’ grades…', 'slow is not failed');
++  let asked = 0;
++  readFailed('studentRecords', () => { asked += 1; });
++  slow.update({ mode: 'failed' });
++  assert.match(text(slow.output), /could not be read, so they are not shown here/);
++  button(slow.output, 'Try again').props.onClick();
++  assert.equal(asked, 1);
++  readSettled('studentRecords');
++});
++
++test('Class grid and Weekly Path: no number of a student whose grades are not read; no period named where all are shown', async () => {
++  const Grid = (await load('/src/components/teacher/next/GradebookGrid.jsx')).default;
++  const props = { classRecord: { classId: 'c1', name: 'Algebra' }, students: [{ id: 's1', firstName: 'A', lastName: 'B' }], assignments: [], hasRecords: false };
++  assert.equal(named(mount(Grid, { ...props, recordsMode: 'failed' }).output, 'StudentRecordsNote').props.mode, 'failed');
++  assert.match(text(mount(Grid, { ...props, hasRecords: true }).output), /No assignments for this class\./);
++  assert.match(text(mount(Grid, { ...props, hasRecords: true, gradingPeriodSettings: { currentPeriodId: 'mp2', periods: [{ id: 'mp2' }] } }).output), /No assignments in this marking period/);
++
++  const Weekly = (await load('/src/components/teacher/WeeklyPathControls.jsx')).default;
++  const weekly = { classes: [{ classId: 'c1', name: 'Algebra', period: 'Period 1' }], selectedClassId: 'c1', studentsInClass: [{ id: 's1', name: 'A B' }] };
++  assert.equal(findElement(mount(Weekly, { ...weekly, recordsMode: 'failed' }).output, (node) => node.type === 'table'), null);
++  assert.ok(findElement(mount(Weekly, weekly).output, (node) => node.type === 'table'));
++});
++
++test('Attendance: a mark the workspace could not save is said, and the reason typed for it stays', async () => {
++  const ClassAttendance = (await load('/src/components/teacher/next/ClassAttendance.jsx')).default;
++  const rules = { meets: () => true, neighbours: () => ({ before: null, after: null }), returns: () => [], reviews: () => [], correction: () => ({}) };
++  let listener;
++  const view = mount(ClassAttendance, {
++    rulesFor: () => rules, db: {}, classes: [{ classId: 'c1', name: 'Algebra' }], allStudents: [{ id: 's1', firstName: 'Avery', lastName: 'Adler', classId: 'c1' }], teacherEmail: 't@school.example', nowValue: new Date(2026, 11, 9, 12).getTime(),
++    // As the workspace's own handler answers a refused save: null, with no error.
++    onRecordCorrection: async () => null, subscribe: (options) => { listener = options; return () => {}; }, nv: { activeClass: { classId: 'c1' }, setProfileDrawerStudentId: () => {} },
++  });
++  listener.onChange([]);
++  const reason = () => findElement(view.output, (node) => node.type === 'input' && node.props.maxLength === 500);
++  reason().props.onChange({ target: { value: 'Note from the office' } });
++  await button(view.output, 'Absent').props.onClick();
++  assert.match(text(view.output), /was not saved\. Check the connection and press it again/);
++  assert.equal(reason().props.value, 'Note from the office');
++});
++
++test('Tests, Accounts, Google Classroom and Conduct: nothing is counted or denied of a list that was not read', async (t) => {
++  withTimers(t);
++  t.mock.method(console, 'warn', () => {});
++  t.mock.method(console, 'error', () => {});
++  // The Firebase SDK is inert here, so each of these reads fails, as with no server.
++  const open = async (file, props, pick = (module) => module.default) => { const view = mount(pick(await load(file)), props); await settle(); return text(view.output); };
++  const accounts = await open('/src/SignInAccess.jsx', {});
++  assert.doesNotMatch(accounts, /0 students on the roster/);
++  assert.match(accounts, /The roster could not be read\. Press Refresh/);
++  assert.match(accounts, /Your classes and their codes could not be read/);
++  const classroom = await open('/src/ClassroomManagerV2.jsx', { assignments: [], students: [], classes: [] });
++  assert.match(classroom, /Could not be read: Connection status, Saved course mappings, Published assignments, Grades sent to Google Classroom\./);
++  assert.doesNotMatch(classroom, /Not connected|ACTION NEEDED|No grades have been sent yet|\|/);
++  const proctor = await open('/src/components/assessment/ProctorLiveMonitor.jsx', {});
++  assert.match(proctor, /The tests in progress could not be read\./);
++  assert.doesNotMatch(proctor, /No secure exam sessions yet/);
++  const conduct = await open('/src/components/teacher/DisciplineTracker.jsx', { classes: [{ classId: 'c1', name: 'Algebra', period: 'Period 1', teacherEmail: 't@school.example' }], students: [], contacts: [], teacherEmail: 't@school.example', isRootAdmin: true });
++  assert.match(conduct, /This day’s violations could not be read, so none are shown\./);
++  assert.doesNotMatch(conduct, /\b0 violations|\b0 repeat offenders|\b0 for /);
++});
++
++test('the contact history: none recorded, not read, and still being read are three sentences', async () => {
++  const Center = (await load('/src/components/teacher/ParentContactCenter.jsx')).default;
++  const status = await load('/src/platform/teacher/parentContactsStatus.js');
++  assert.match(text(mount(Center, { contacts: [] }).output), /Reading the contact history…/);
++  assert.match(text(mount(Center, { contacts: status.markParentContactsRead([]) }).output), /No contacts recorded yet\./);
++  status.noteParentContactsReadFailed();
++  assert.match(text(mount(Center, { contacts: [] }).output), /The contact history could not be read\./);
++  status.noteParentContactsReadStarted();
++});
+diff --git a/tests/platform/teamsSyncPanel.test.mjs b/tests/platform/teamsSyncPanel.test.mjs
+index 04144dbe1..37376a390 100644
+--- a/tests/platform/teamsSyncPanel.test.mjs
++++ b/tests/platform/teamsSyncPanel.test.mjs
+@@ -118,7 +118,7 @@ test('Grade Export shows the panel and builds targets exactly as an export of th
+   const rendered = region(source, '<TeamsSyncPanel', '/>', 'the panel element');
+   assert.match(rendered, /classes=\{syncClasses\}/);
+   assert.match(rendered, /buildTargets=\{buildSyncTargets\}/);
+-  assert.match(rendered, /ready=\{stateLoaded\}/, 'nothing is sent before the export history loads');
++  assert.match(rendered, /ready=\{stateLoaded && recordsRead\}/, 'nothing is sent before the export history loads, and the students\' grades are read');
+   const build = region(source, 'const buildSyncTargets = useCallback((classId) => buildTeamsSyncTargets({', '});', 'buildSyncTargets');
+   for (const input of ['students: projectedStudents', 'snapshots', 'practicePasses', 'resolveStudentFinalDeadline', 'teacherEmail', 'isRootAdmin']) {
+     assert.ok(build.includes(input), `targets use the export's ${input}`);
