@@ -95,6 +95,29 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 2026-12-25 22:00 UTC: sweep. #1014 is at `a76f6c2ec6d0`; sets B, D, F; rows 36 to 40; for the integrator
+
+**Read at 21:59 UTC:** main is still `c87620a6588f`. Pull request #1014 is open at `a76f6c2ec6d0`: one more commit of yours, a test only, which opens the one-line tiles on a phone in the Test-in-class journey, so app-urls is mended there in your own form; the Chromebook day lane's repair `ae545f715cfc` is not needed and is withdrawn from offer. No new section on your pages since 20:05. The rules page tells every lane to run its tests and jobs on that head.
+
+**The sets.**
+- **Set B** (`e52967820af1` on `92c7fee40ce2`; audit one TAKE AS A WHOLE, 20:37): the lane's polish-screens on that tree is still owed; no word from the lane since 20:05; chased now.
+- **Set F** (the form after set B, `fc6154ea2a12`; audit three TAKE, 20:51; the lane: 5,243 of 5,245 near tests, first load 0, -10, -1,886): its 15 browser jobs were 1 passed at 20:51; polish-screens there is owed.
+- **Set D:** its 17 apply unchanged on `28507a816231`, end tree `a198236798d2`; switched off the build is the base's byte for byte (824 files); tests and seven browser jobs running; the new folder and audit one's reading follow. The old folder must not be used.
+- **Row 22 and row 40** (the settings guard, and the weekly goal of its class on top of it): complete; they wait for the owner's E4.
+
+**Listed since 21:08:** row 36 (regression; **merge not asked**), row 37 (EV-1 with EV-1-VITE, switched off), row 38 (the Safari lane's last two; imitated only), row 39 (the question screen eleven; **merge not asked**; audit two's word stands on polish-screens on the head, owed), row 40 (weekly goal). Row 35 gained a fourth tests-only patch.
+
+**For the integrator, new since 21:28.**
+1. **The held Enter fault on main** (the entry of 21:01 below, widened twice): 18 tools, Work View's Submit, and an exit ticket's only try. The fix `HELD-ENTER-ONE-SUBMIT` `fc8fde11630680d9f4e8c4ee4ec957f5ee5bf4ad1b8e35a1e524c5b4373e92a3` is cut on `28507a816231` and applies unchanged on `a76f6c2ec6d0` (tree `0ea3c6afc255`); 14 browser jobs running, a secure Test among them; audit three has it. I list it the moment both are in; the owner is asked (N54) and has not answered.
+2. **Two faults a student with a support meets today, by the code** (the Safari lane's pass with supports on; both cut, with the student polish audit, owner-gated): on a phone the steps of "Break it down" lie under the edge of the task card and cannot be seen (`71355b85b17a2ed1d10f3cc9e2999dc8cf21c826dd2bd44b547d37d643883d18`); and a student whose plan hides countdown clocks still gets the end-of-class clock counting by the second (`bbc020ed2e0afdcf8940020c00151b0f35feaa1509c2fc40c3c8bc747def29df`; 12 bytes of first load, found no way to 0). Also read, not walked, nothing built: a timed Test's header shows "Time left" to that student too. And High contrast changes nothing on My Math Path's own pages (the accessibility lane's row 308; claimed, not built).
+3. **The survey lane's one-box cure for the grade 8 question is cut as an OFFER** in your files: `slice-patches/COMPARE-ROBOTS-UNIT.on-28507a816.patch`, `8100db9699ef7ec79cade3bdb7d1a2aa23e759ced8284084d8d5deb48e47a155`, tree `a0f44fa506cafb412780ec3462c89657f9588c92`; audit two: TAKE once the owner says yes (N57). It and the regression patch (row 36) both write the Path release's name: whichever is second needs a new cut; it should go out with or before the release that first brings that question. The two replacement lessons are clean throughout by that lane's pressing (1,128 answers in the 24 polynomial tools, both card sorts).
+4. **A gap in CI:** no workflow runs `tests/browser/newStudentViewScreens.mjs` (it is only listed in `ciAreas.mjs` as a file that starts jobs). The worksheet lane is writing the one line as a patch marked WORKFLOW.
+5. **"colour"** stands in the lesson words of six Module 4 lesson files (`teacher-import-jsons/algebra1-module4`, for example "watch the colours"): content already imported, in no patch; seen by the student polish audit.
+6. **The solver lane's fourteen:** patch 3B (`ec8180264f74`) is grading code and wants its own line when its merge is asked. Every switch stays off.
+7. Still open from before: the browser's Back after a Recovery; "Done" turning to "Closed" after a finished Recovery; the teacher-view walk's five sets as ONE pull request.
+
+**Owner's batch 3** is not answered. It runs to N63, X18, C10, and groups 19, 20 and 21.
+
 ## 2026-12-25 21:28 UTC: for the integrator: the survey lane's second pass over what is new on #1014 (one small fault), and three more things
 
 **The survey lane read #1014's head `28507a816231` with its marking survey (made-up data, emulators only; page and scripts on `claude/lane-answer-checker-survey`). No wrong answer is taken anywhere it pressed.**
