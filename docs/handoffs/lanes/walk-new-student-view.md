@@ -33,13 +33,16 @@ The other five, and 10, 11 and 12, apply here byte for byte.
 
 **Two platform tests were red on `92c7fee40ce2` alone, and pass on its head,** with no patch of this lane: `answerKeyAnswersEveryQuestion.test.mjs` (asks for 3,458 questions, there are 3,328) and `choiceBoxKeysAreOptions.test.mjs` (pins 85 and 99 choice boxes, there are 88 and 104). Told to the lanes lead.
 
-## Three more, from the second part of the walk. Each waits for the owner's yes
+## Four more. Each waits for the owner's yes
 
 | Patch | Full sha256 | Tree, alone | Owner's question |
 | --- | --- | --- | --- |
 | `10-EXIT-TICKET-NOT-ALL-1` | `0ed0667bb98da180009d35d7b05f0f406bee158d4cc29d5010b8a11343eae590` | `5bfd45ae7b32` | N44, asked |
 | `11-ENDPOINT-EXAMPLE-FITS` | `1359e0b5453a46521d9cbb2f374d8fe08cdbeb568878a93b8d32d2fdfcc7ca4c` | `02f4ae1eefad` | N45, asked |
 | `12-KEYPAD-LABELS-WHOLE` | `35532248eafe614384f6b7f5295b1d8902f8bd1fb2aaefea92abb3be3eb872ce` | `c59065c12c6d` | N46, asked |
+| `13-ALONE-IN-A-ROUND-ON-5` | `ce36b42b0e65e305f79a6c317f81096afb881eedda896051dd50ef1e7fd906be` | `ba283f070053`, on 5 | question 8 below |
+
+**Patch 13** goes on patch 5 (the same function). The third set's new words read "You placed 1st of the 1 who answered" to a player who alone answered. With it: "You were the only one to answer." Pull request #986 does not touch the sentence, nor does any lane's patch. Ledger exit 0; Live Challenge screen tests and `switchLedger.test.mjs`, 152 of 152. Not opened in a browser, not audited. All eleven: tree `41985af3ac7f`.
 
 **The student polish audit, 25 December, 19:40 UTC, on the base before this one: TAKE for 10 and 11 once the owner says yes.** It asked for one line in 11's note: the example is whole on phones 390 and 360 pixels wide, and about 11 pixels are still cut at 320. The line is in. On this base, in 11 only the ledger records were joined.
 
@@ -95,6 +98,7 @@ Nearby platform tests on the base before this one: patch 10, 2,986 of 2,986; pat
 5. **On a phone, the panel for an open exit ticket of one question says "Finish all 1 question before time runs out."** May it leave out the word "all"? And may the banner above the question, "Answer all 1 question before the timer reaches zero.", say "Answer 1 question before time runs out."? Recommended: yes. (Patch 10)
 6. **On a phone, the number line's endpoint box shows its example cut to "Exact endpoint, e.g. -13".** May it read "Endpoint, e.g. -13/8", which fits? Recommended: yes. (Patch 11)
 7. **On an answer box's keypad, "f⁻¹(x)" is cut for every student, and "logₐ" and "move out →" for a student with larger text.** May the long labels have slightly smaller letters, so that every key shows its whole label? No key moves, and the keypad stays as tall. Recommended: yes. (Patch 12)
+8. **In a Live Challenge, a player who alone answered a round reads "You placed 1st of the 1 who answered".** May it say "You were the only one to answer."? Points and standings stay. Recommended: yes. (Patch 13)
 
 ## How it was walked
 

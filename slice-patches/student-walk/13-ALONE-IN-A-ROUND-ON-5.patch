@@ -1,0 +1,78 @@
+diff --git a/docs/plans/switch-ledger/notes/walk-live-round-alone.md b/docs/plans/switch-ledger/notes/walk-live-round-alone.md
+new file mode 100644
+index 000000000..ba108944a
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/walk-live-round-alone.md
+@@ -0,0 +1,14 @@
++# A player who alone answered a Live Challenge round is not told a place (lane: walk of the new student view, patch 13)
++
++Box **a**, a visible change with no switch. **Waits for the owner's yes.** It goes on patch 5, "A Live Challenge round answered for no points is not dressed up as a place".
++
++**Where:** Live Challenge, a player's own card between rounds, when nobody else answered: a visitor who tries a game alone, or a class of one.
++
++| | Today | Proposed |
++| --- | --- | --- |
++| Right, and the only one who answered | You placed 1st of the 1 who answered | You were the only one to answer. |
++| Two or more answered | You placed 1st of the 2 who answered | the same |
++
++**What does not change:** the points, the "1st" beside them, the standings and the projector.
++
++Held by `tests/platform/liveChallengeStandingsModel.test.mjs` and `tests/platform/liveChallengeNoPointsRound.test.mjs`. The second is patch 5's own; its line for a right answer follows the new words.
+diff --git a/docs/plans/switch-ledger/src/platform/liveChallenge/challengeStandingsModel.js.json b/docs/plans/switch-ledger/src/platform/liveChallenge/challengeStandingsModel.js.json
+index 5fba47c72..2eeac912b 100644
+--- a/docs/plans/switch-ledger/src/platform/liveChallenge/challengeStandingsModel.js.json
++++ b/docs/plans/switch-ledger/src/platform/liveChallenge/challengeStandingsModel.js.json
+@@ -1,6 +1,6 @@
+ [
+-{"key":"004dafaf859a8578","at":"+414","box":"a","what":"NEEDS THE OWNER'S YES: \"No points this round.\" in place of \"You placed 1st of 1\" after an answer that earned nothing (notes/walk-live-round-no-points.md)"},
++{"key":"12b6a313ce5a8734","at":"+404,8","box":"a","what":"NEEDS THE OWNER'S YES for the line \"You were the only one to answer.\" (notes/walk-live-round-alone.md); the rest of the hunk is notes/walk-live-round-no-points.md"},
+ {"key":"20f370b252c4fcd9","at":"+404","box":"a","what":"Live Challenge rows 76 and 381: the class screen's tags have names, and a round's place says of how many who answered; note live-challenge-named-tags-and-who-answered.md"},
+-{"key":"78583a4f7df626a6","at":"+404,8","box":"a","what":"NEEDS THE OWNER'S YES: \"No points this round.\" in place of \"You placed 1st of 1\" after an answer that earned nothing (notes/walk-live-round-no-points.md)"},
++{"key":"73c11fb6738dc914","at":"+414,2","box":"a","what":"NEEDS THE OWNER'S YES for the line \"You were the only one to answer.\" (notes/walk-live-round-alone.md); the rest of the hunk is notes/walk-live-round-no-points.md"},
+ {"key":"a1a39d9f08881e0c","at":"+408","box":"a","what":"Live Challenge rows 76 and 381: the class screen's tags have names, and a round's place says of how many who answered; note live-challenge-named-tags-and-who-answered.md"}
+ ]
+diff --git a/src/platform/liveChallenge/challengeStandingsModel.js b/src/platform/liveChallenge/challengeStandingsModel.js
+index f335f5599..f6f25018d 100644
+--- a/src/platform/liveChallenge/challengeStandingsModel.js
++++ b/src/platform/liveChallenge/challengeStandingsModel.js
+@@ -407,11 +407,12 @@ export const roundMedalPlace = (view) => {
+  */
+ export const roundEarnedNothing = (view) => view?.rankedBy === 'points' && view.self?.participated === true && view.self.roundPoints === 0;
+ 
+-/** "You placed 4th of the 22 who answered" / "You tied for …" / "No points this round." / "No answer this round". The field is who answered, not who joined. */
++/** "You placed 4th of the 22 who answered" / "You tied for …" / "You were the only one to answer." / "No points this round." / "No answer this round". The field is who answered, not who joined. */
+ export const roundPlacementSentence = (row, fieldSize, { earnedNothing = false } = {}) => {
+   if (!row) return 'You will play from the next round.';
+   if (!row.participated || row.rank === null) return 'No answer this round.';
+   if (earnedNothing) return 'No points this round.';
++  if (Number(fieldSize) === 1) return 'You were the only one to answer.';
+   const of = Number(fieldSize) > 0 ? ` of the ${fieldSize} who answered` : '';
+   return row.tied ? `You tied for ${ordinal(row.rank)}${of}` : `You placed ${ordinal(row.rank)}${of}`;
+ };
+diff --git a/tests/platform/liveChallengeNoPointsRound.test.mjs b/tests/platform/liveChallengeNoPointsRound.test.mjs
+index 3081445d9..cf6546c51 100644
+--- a/tests/platform/liveChallengeNoPointsRound.test.mjs
++++ b/tests/platform/liveChallengeNoPointsRound.test.mjs
+@@ -27,7 +27,7 @@ test('the round results card of an answered round: no points, no place; points,
+     assert.match(nothing, /\+0/);
+     assert.doesNotMatch(nothing, /You placed|You tied|of 1 this round/);
+     const earned = said(900);
+-    assert.match(earned, /You placed 1st of the 1 who answered/);
++    assert.match(earned, /You were the only one to answer\./);
+     assert.match(earned, /of 1 this round/);
+     assert.doesNotMatch(earned, /No points this round/);
+   } finally {
+diff --git a/tests/platform/liveChallengeStandingsModel.test.mjs b/tests/platform/liveChallengeStandingsModel.test.mjs
+index 799e52d9d..5fae864e5 100644
+--- a/tests/platform/liveChallengeStandingsModel.test.mjs
++++ b/tests/platform/liveChallengeStandingsModel.test.mjs
+@@ -198,6 +198,9 @@ test('a per-response round lists what each player earned, so no place sits besid
+   const alone = roundResultsView({ summary: { ...summary, fieldSize: 1, standings: [{ playerKey: 'owl', alias: 'Owl', rank: 1, position: 0, tied: false, participated: true, roundPoints: 0, matchPointsAwarded: 0 }] }, selfKey: 'owl' });
+   assert.equal(roundEarnedNothing(alone), true);
+   assert.equal(roundPlacementSentence(alone.self, alone.fieldSize, { earnedNothing: roundEarnedNothing(alone) }), 'No points this round.');
++  // Alone with points: not "1st of the 1 who answered".
++  assert.equal(roundPlacementSentence({ ...alone.self, roundPoints: 900 }, alone.fieldSize), 'You were the only one to answer.');
++  assert.equal(roundPlacementSentence(view.rows[0], 2), 'You placed 1st of the 2 who answered');
+   assert.equal(roundEarnedNothing(view), false, 'a player with points keeps the place');
+   assert.equal(roundEarnedNothing(roundResultsView({ summary, selfKey: 'vertex' })), false, 'no answer is said as no answer');
+   assert.equal(roundEarnedNothing({ ...alone, rankedBy: 'place' }), false, 'where the place is the score, every place is said');
