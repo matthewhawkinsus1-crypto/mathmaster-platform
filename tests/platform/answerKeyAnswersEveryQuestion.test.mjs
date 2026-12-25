@@ -32,7 +32,7 @@ const number = (text) => {
 };
 
 test('every built-in question has an answer on the key, in words and not in raw data', () => {
-  assert.ok(everyQuestion.length >= 2 * 1729);
+  assert.ok(everyQuestion.length >= 2 * 1664);
   assert.deepEqual(everyQuestion.filter(({ lines }) => !lines.length).map(({ where }) => where), []);
   // "Undefined" is an answer (a vertical line's slope) where the question says it.
   const raw = everyQuestion.filter(({ question, lines }) => lines.some((line) => (

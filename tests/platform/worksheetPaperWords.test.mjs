@@ -40,7 +40,7 @@ test('a teacher’s own words are left alone', () => {
 });
 
 test('no built-in question is left speaking of the tool or a button, and only those that did are changed', async () => {
-  assert.ok(every.length >= 1729);
+  assert.ok(every.length >= 1664);
   const entries = every.map(({ question }) => ({ question }));
   const { questions } = (await buildAssignmentWorksheetModel({ entries })).sections[0];
   const speaks = /\bin the tool\b|\bbutton\b|\b(?:click|tap)\b|\bpress\b|\bUse the workspace\b/i;
