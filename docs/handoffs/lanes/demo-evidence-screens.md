@@ -32,7 +32,7 @@ Base `3ddc815015ae15e78e2d525cc786ba8148faa0cb`, tree `5093e2820604`. **Land in 
 
 **Ran on the end tree:** ledger exit 0 from row 18, and from row 18 with the support line; from 1013 in one step it exits 1, because commit 3 rewrites lines row 18 records, so **set 2 is its own pull request, after row 18 has landed**. Order test 14 of 14; 1,020 of 1,020 platform tests in the 106 near files (before the last, records-only commit); callable-boundaries 153 of 153; lint exit 0; first load 0 by content, for both. **Running:** CI's browser jobs, 5 on the approved four together, then 19 on the whole.
 
-**Void or replaced:** set 2's earlier forms and the single files of its parts, which are taken out of `slice-patches/` and stay in the branch's history. The all-six browser run on `ec2d0ec5700a` was stopped by me when the base changed; it had 2 or more passes and no failure, and does not count.
+**Void or replaced:** set 2's earlier forms and the single files of its parts, which are taken out of `slice-patches/` and stay in the branch's history. The all-six browser run on `ec2d0ec5700a` was stopped by me when the base changed; 3 of its 19 jobs had passed and none had failed; it does not count.
 
 ## FOR SET B, ROW 18 (25 December 2026, 18:30 UTC): one of the three files is cut again
 
