@@ -10,7 +10,7 @@ import assert from 'node:assert/strict';
 import { ExamIntegrityLogger } from '../../src/platform/assessment/examIntegrityLogger.js';
 
 /** A made-up browser window: `play` sends the recorded events at their times and gives the types that were counted. */
-const play = (moments, { start = 1_000_000 } = {}) => {
+const play = (moments, { start = 1_000_000, hidden = false, focused = true } = {}) => {
   const listeners = { document: {}, window: {} };
   const target = (name) => ({
     addEventListener: (type, handler) => { (listeners[name][type] ||= new Set()).add(handler); },
@@ -18,7 +18,7 @@ const play = (moments, { start = 1_000_000 } = {}) => {
   });
   const before = { document: globalThis.document, window: globalThis.window, now: Date.now };
   let now = start;
-  globalThis.document = Object.assign(target('document'), { hidden: false, fullscreenElement: {} });
+  globalThis.document = Object.assign(target('document'), { hidden, fullscreenElement: {}, hasFocus: () => focused });
   globalThis.window = target('window');
   Date.now = () => now;
   const counted = [];
@@ -27,13 +27,15 @@ const play = (moments, { start = 1_000_000 } = {}) => {
     logger.startListening();
     const send = (where, type, event = {}) => listeners[where][type]?.forEach((handler) => handler({ type, preventDefault() {}, ...event }));
     const does = {
-      blur: () => send('window', 'blur'),
-      focus: () => send('window', 'focus'),
+      blur: () => { focused = false; send('window', 'blur'); },
+      focus: () => { focused = true; send('window', 'focus'); },
       hidden: () => { document.hidden = true; send('document', 'visibilitychange'); },
       visible: () => { document.hidden = false; send('document', 'visibilitychange'); },
       fullOff: () => { document.fullscreenElement = null; send('document', 'fullscreenchange'); },
       fullOn: () => { document.fullscreenElement = {}; send('document', 'fullscreenchange'); },
       copy: () => send('document', 'keydown', { key: 'c', ctrlKey: true }),
+      copyFromMenu: () => send('document', 'copy'),
+      pasteFromMenu: () => send('document', 'paste'),
       menu: () => send('document', 'contextmenu', { defaultPrevented: false }),
     };
     for (const [at, what] of moments) { now = start + at; does[what](); }
@@ -81,4 +83,14 @@ test('copy, paste and right-click are counted by themselves, beside a slip too',
   assert.deepEqual(play([[0, 'copy'], [10, 'copy'], [20, 'menu']]), ['shortcut_attempt', 'shortcut_attempt', 'context_menu']);
   assert.equal(play([[0, 'blur'], [100, 'focus'], [200, 'copy']]).length, 2);
   assert.equal(play([[0, 'copy'], [100, 'blur']]).length, 2, 'a copy does not hide a leave');
+  assert.deepEqual(play([[0, 'blur'], [100, 'focus'], [200, 'copyFromMenu'], [210, 'pasteFromMenu']]), ['window_blur', 'copy_paste_attempt', 'copy_paste_attempt'], 'from a menu, close to a slip');
+});
+
+test('a Test the teacher resumes while the student is away: the way back is no slip', () => {
+  // The logger starts again on the resume (SecureExamContainer.jsx), with the student still in the other window or tab.
+  assert.equal(play([[3000, 'focus'], [3001, 'blur'], [3006, 'focus']], { focused: false }).length, 0, 'focus that flickers');
+  assert.equal(play([[3000, 'visible'], [3016, 'fullOff'], [3020, 'focus']], { hidden: true, focused: false }).length, 0, 'full screen told late');
+  assert.equal(play([[3000, 'focus'], [6000, 'blur']], { focused: false }).length, 1, 'leaving again after it counts');
+  assert.equal(play([[3000, 'hidden']], { focused: false }).length, 1, 'and so does a tab hidden before any return, as before');
+  assert.equal(play([[100, 'focus'], [200, 'blur']]).length, 1, 'a student who was in the window gets no grace');
 });

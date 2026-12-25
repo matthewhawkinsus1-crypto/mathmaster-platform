@@ -12,3 +12,9 @@ it already joined a hidden tab to a lost focus, but only in that order.
 
 What it lets through that was counted before: a student who comes back and leaves again within 750 ms is counted once.
 The record of a new tab now holds the first event only, usually `window_blur`. Nothing in the app reads the kind.
+
+## The follow-up: resumed while the student is away
+
+When a teacher resumes a paused Test while the student is in another window, the logger starts again with the student away and did
+not know it, so the flicker of focus on the way back counted, and at the limit paused the Test again. It now reads, as it starts,
+whether the student is away. The 750 ms rule is the same. It changes what a student sees; the owner's yes is Q447.

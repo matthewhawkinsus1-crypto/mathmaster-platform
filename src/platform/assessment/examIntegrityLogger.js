@@ -45,6 +45,8 @@ export class ExamIntegrityLogger {
   startListening() {
     if (this.isListening || typeof document === 'undefined') return;
     this.isListening = true;
+    // A teacher can resume the Test while the student is in another window: the way back from there is no new slip.
+    this.away = document.hidden || !document.hasFocus();
     document.addEventListener('visibilitychange', this.boundVisibility);
     window.addEventListener('blur', this.boundBlur);
     window.addEventListener('focus', this.boundReturn);
