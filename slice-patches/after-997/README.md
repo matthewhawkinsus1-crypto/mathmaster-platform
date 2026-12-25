@@ -54,3 +54,7 @@ Checked on the joined tree: ledger 0, lint 0, 2,184 related tests pass; walks mo
 - On plain main `2c5031b6b`, with none of these patches: every exam session given an id starting `9pisKiPPxlrZsNWgMv`: the same three fail (and a fourth, whose session has such an id only because all do). With `sKaPP` in its place: 9 of 9 pass.
 - Rate: about 1 in 447,000 for each random id of 20 letters and digits.
 - A fix, not made here: leave the values of the session ids out of the check, and keep every other word in it.
+
+## The CI job `polish-screens` (25 December, 08:41 to 09:20 UTC)
+
+CI skipped it on #999, so its 54 walks were run here: 54 of 54 pass on the nine (`ce44c73464d9`), and 54 of 54 on Test tiles (`c0005b0172b5`), with its own two walks as well (morningAfter, testInClass). Not run: CI's other journey jobs.
