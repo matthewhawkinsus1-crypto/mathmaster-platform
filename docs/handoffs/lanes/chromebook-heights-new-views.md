@@ -2,7 +2,24 @@
 
 Lane `chromebook-heights-new-views`, branch `claude/lane-chromebook-heights-new-views`. Newest entry on top.
 
-## 25 December 2026, 18:51 UTC: Live Challenge as a player, one fault, one patch
+## 25 December 2026, 19:53 UTC: Live Challenge cut again inside the app; the heights patch is confirmed
+
+**NEW-VIEWS-SCHOOL-HEIGHTS** (`8007ad2559e0`, tree `30a32f5e80c4` on `3ddc815015ae`): audit two says TAKE, and TAKE for the CI step `e6f8ed5dc936`. Its four owed jobs pass on that tree with the CI step on: `polish-screens`, `pass3-student-screens-2` (which runs the new check), `teacher-new-view`, `pass3-student-journeys`; 4 of 4, 0 failed. Both apply unchanged on #1013's newer head `6a770f227557` (one integration test line): trees `de49c810b406` and `ef21238f9eff`. **Left: the owner's answer (N20).**
+
+| | |
+| --- | --- |
+| Patch | `slice-patches/LIVE-CHALLENGE-LOCK-IN-SIGHT.patch`, sha256 `c18df4f7d70edd3132b6cdd54f70e856c8e1c7ce6fb26b1a7837d4d779ad51f6`, **OWNER-GATED** (question 2, new words) |
+| Base | #1013's head `6a770f227557ea267ca523c3c31ac6e0cc39773e` |
+| Tree after | `3cd68f470d9d209bdf6bf536a85cafd625f80305`; with the other two patches `fab19a118203ebc234d44be8fb1c257e637bc04f` |
+| Audit's word | none yet; audit two turned down `2206bc0e6ad0`, rightly |
+
+**What was wrong with the cut before.** It was measured on a test page without the student's name bar, 39 px tall. In the app the button still ended below a 560 window. The entry under this one, and picture 06, are of that test page.
+
+**Now, in the app** ([picture: today's view and the new view at 560](chromebook-heights-new-views/shots/07-live-challenge-in-the-app-560.jpg)): under a one-line question the button's foot is at 491 in today's view and 548 in the new view, where the top bar takes 57 px more. Two lines fit at 560 in today's view and at 600 in the new view. A longer question scrolls. The new view was measured by hand; the check in CI opens today's view.
+
+**What ran.** `tests/browser/liveChallengeChoiceKeyboard.mjs`, which opens the round in the app, now holds it at 633, 600 and 560 with one line to spare: green on this cut, red at 560 on the turned-down cut, red at all three on the base. 902 platform tests in the files that read a changed file pass; ledger exit 0, 1 hunk; lint 0; first load 0 bytes on all three pages. **Running:** `polish-screens`, `live-challenge-option-b/browser`, `pass3-live-challenge-shell`, `browser-accessibility-keyboard-and-names`.
+
+## 25 December 2026, 18:51 UTC: Live Challenge as a player, one fault, one patch (this cut is dead: see above)
 
 | | |
 | --- | --- |
@@ -88,7 +105,7 @@ It fits a question of one or two lines at 560 (the button's foot is at 527 and 5
 
 1. On a short Chromebook screen, may the calculator stay below the name bar with slightly shorter keys so its last row shows whole, and may the Print window and the Path Simulator's controls scroll so every button can be reached? Nothing changes on a taller screen except that the calculator can no longer be dragged under the name bar. **Recommended: yes.**
 
-2. In a Live Challenge round on a short Chromebook screen, may the choices sit a little closer together so "Lock In Answer" is in sight without scrolling? **Recommended: yes.**
+2. In a Live Challenge round on a short Chromebook screen, may the question and its choices sit closer together, so "Lock In Answer" is in sight without scrolling under a question of one line (two in most cases)? **Recommended: yes.**
 
 ## Polish notes
 
@@ -99,7 +116,7 @@ It fits a question of one or two lines at 560 (the button's foot is at 527 and 5
 | **3.** New student view with "Larger text", every screen (row N35 of the walk) | "Assignments" runs off both sides of the rail and loses its first letter. Left to `8-SIDE-MENU-AT-LARGER-TEXT`, the same repair | yes | student | `studentNext.css:147` | student 910005 |
 | **4.** New teacher view, Setup, Path Simulator, Start as fresh student, every height ([picture](chromebook-heights-new-views/shots/04-path-simulator-560.jpg)) | "Teacher controls" is pinned and about three windows tall: its lower half shows only at the very end of the page. **Fixed in this cut** | yes | teacher | `src/components/teacher/PathSimulator.jsx:645` | the simulator's own learner |
 | **5.** Plan, Assignments, More actions, Print / Answer Key, 600 and 560 tall, both teacher views ([picture](chromebook-heights-new-views/shots/05-print-window-560.jpg)) | Cancel and Export are off the bottom. At 560 nothing can bring them into sight. **Fixed in this cut** | yes | teacher | `src/components/teacher/TeacherAssignmentPdfDialog.jsx:53` | Systems lesson 2 |
-| **6.** Live Challenge as a player, a multiple-choice round, 600 and 560 tall ([picture](chromebook-heights-new-views/shots/06-live-challenge-lock-in-560.jpg); on the right a second line was added to the question by the test, to show the longest that fits) | "Lock In Answer" is below the window while a 20-second clock runs (cut at 600). The placement half of walk row 82. **Fixed in LIVE-CHALLENGE-LOCK-IN-SIGHT** | yes | student | `src/components/liveChallenge/challengeShellCss.js` | the driver's made-up class of five |
+| **6.** Live Challenge as a player, a multiple-choice round, 600 and 560 tall ([picture](chromebook-heights-new-views/shots/06-live-challenge-lock-in-560.jpg); on the right a second line was added to the question by the test, to show the longest that fits) | "Lock In Answer" is below the window while a 20-second clock runs: in the app wholly at 600 and 560, cut at 633. The placement half of walk row 82. **Fixed in LIVE-CHALLENGE-LOCK-IN-SIGHT** | yes | student | `src/components/liveChallenge/challengeShellCss.js` | the driver's made-up class of five |
 | STAAR view, a question just opened, 768 to 633 tall | The "Language tools" row is half under the task card until the page is scrolled. Not fixed: the STAAR view is not one of the new views | no | student | not looked for | STAAR lesson, Practice Q4 |
 | New student view, all six supports, a question | The tool row wraps to three lines and takes the room. Not ours: gone with pull request #1005 applied (measured) | yes | student | | student 910005 |
 

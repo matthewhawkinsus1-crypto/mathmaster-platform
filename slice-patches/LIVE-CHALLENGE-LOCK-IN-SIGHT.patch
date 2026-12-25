@@ -1,6 +1,6 @@
 diff --git a/docs/plans/switch-ledger/notes/live-challenge-lock-in-sight.md b/docs/plans/switch-ledger/notes/live-challenge-lock-in-sight.md
 new file mode 100644
-index 0000000000000000000000000000000000000000..4fce99465807a605dfb36f1ab54808851d8026d3
+index 0000000000000000000000000000000000000000..440300acd78d47cdf404b6ff41d2bec42220499b
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/live-challenge-lock-in-sight.md
 @@ -0,0 +1,9 @@
@@ -8,104 +8,106 @@ index 0000000000000000000000000000000000000000..4fce99465807a605dfb36f1ab5480885
 +
 +Box (a): a visible change, and it needs the owner's own yes.
 +
-+On a Chromebook window 1366 wide and 560 tall, "Lock In Answer" was wholly below the window while a round's clock ran, and at 600 it was cut. In a window 640 or less tall the round's spacing is tighter, so under a question of one or two lines the four choices and the button are in sight together. A longer question scrolls, as it did. Phones and taller windows see no change. Nothing scored, saved or sent changes.
++On a Chromebook window 1366 wide and 560 or 600 tall, with the student's name bar above the page, "Lock In Answer" was wholly below the window, and at 633 cut, while a round's clock ran. In a window 640 or less tall the round's spacing is now tighter, and the question starts beside its standard and kind instead of under them. In today's view a question of one or two lines then fits with its choices and the button at 560; in the new student view, whose top bar takes 57px more, one line fits at 560 and two at 600. A longer question scrolls, as it did. Phones and taller windows see no change. Nothing scored, saved or sent changes.
 +
 +- `src/components/liveChallenge/challengeShellCss.js`
 +
-+Held by `tests/browser/liveChallengeTeachingQa.mjs` and `tests/platform/liveChallengeLockInSight.test.mjs`.
++Held by `tests/browser/liveChallengeChoiceKeyboard.mjs` and `tests/platform/liveChallengeLockInSight.test.mjs`.
 diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/challengeShellCss.js.json b/docs/plans/switch-ledger/src/components/liveChallenge/challengeShellCss.js.json
-index 422b59b61a22814159833323f78348477992e701..b753ae449e6352a6186d30c15cdd7d9606c89533 100644
+index 422b59b61a22814159833323f78348477992e701..e07cfa631c8dcc511e86f5ee2c8254307523939c 100644
 --- a/docs/plans/switch-ledger/src/components/liveChallenge/challengeShellCss.js.json
 +++ b/docs/plans/switch-ledger/src/components/liveChallenge/challengeShellCss.js.json
 @@ -1,3 +1,4 @@
  [
-+{"key":"24d1a05b0e6a3e6b","at":"+36,14","box":"a","what":"NEEDS THE OWNER'S YES. A Live Challenge player on a screen 640px tall or less and 769px or wider: tighter spacing, so under a question of one or two lines Lock In Answer is in the window with the choices."},
- {"key":"3b74445200834e11","at":"+36,2","box":"a","what":"NEEDS THE OWNER'S YES. F11: the dot pulses three times and stops (WCAG 2.2.2)"}
+-{"key":"3b74445200834e11","at":"+36,2","box":"a","what":"NEEDS THE OWNER'S YES. F11: the dot pulses three times and stops (WCAG 2.2.2)"}
++{"key":"3b74445200834e11","at":"+36,2","box":"a","what":"NEEDS THE OWNER'S YES. F11: the dot pulses three times and stops (WCAG 2.2.2)"},
++{"key":"410fdc6b0a6f2894","at":"+36,21","box":"a","what":"NEEDS THE OWNER'S YES. A Live Challenge player on a wide screen 640px tall or less: tighter spacing, and the question starts beside its standard and kind, so Lock In Answer is in the window with the choices."}
  ]
 diff --git a/src/components/liveChallenge/challengeShellCss.js b/src/components/liveChallenge/challengeShellCss.js
-index ba6eb81d458c2ff23efb4ba692d7064fb584d476..8ef2899f0cf8a087befaca29241ef372b9547b0a 100644
+index ba6eb81d458c2ff23efb4ba692d7064fb584d476..279a6b787c6b2d256055a67285f7526ad99e765a 100644
 --- a/src/components/liveChallenge/challengeShellCss.js
 +++ b/src/components/liveChallenge/challengeShellCss.js
-@@ -33,6 +33,20 @@ export const SHELL_CSS = `
+@@ -33,6 +33,27 @@ export const SHELL_CSS = `
    }
  }
  .mm-shell-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
 +/* A round on a short school screen (1366 by 560 to 640): under a question of
 +   one or two lines, "Lock In Answer" stands in the window with the four
-+   choices. It was wholly below it at 560 and cut at 600, while a 20-second
-+   clock ran. The room comes out of the spacing. A longer question scrolls:
-+   pinned to the window's foot, the button lay over a choice's words. */
-+@media (min-width: 769px) and (max-height: 640px) {
-+  .mm-gp-arena-page { padding-top: 8px !important; }
-+  .mm-gp-arena-page section.mathmaster-question-container { padding: 12px 20px !important; }
-+  .mm-gp-arena-page section.mathmaster-question-container > h2 { margin: 2px 0 6px !important; line-height: 1.3 !important; }
++   choices, the student's name bar above the page included. It was wholly below
++   the window, while a 20-second clock ran. The room comes out of the spacing,
++   and the question starts beside its standard and kind, not under them. A
++   longer question scrolls: pinned to the window's foot, the button lay over a
++   choice's words. Not under 60em: "Reconnecting…" needs the header's margin. */
++@media (min-width: 60.0625em) and (max-height: 640px) {
++  .mm-gp-arena-page { padding-top: 6px !important; }
++  .mm-gp-arena-page header[data-mm-under-round] { margin-bottom: 8px !important; }
++  .mm-gp-arena-page div:has(> section > div > [role='timer']) { gap: 8px !important; }
++  .mm-gp-arena-page section:has(> div > [role='timer']) { gap: 6px !important; padding: 6px 17px !important; }
++  .mm-gp-arena-page section.mathmaster-question-container { padding: 10px 20px !important; }
++  .mm-gp-arena-page section.mathmaster-question-container > div:first-child { float: right; margin-left: 14px; }
++  .mm-gp-arena-page section.mathmaster-question-container > h2 { margin: 2px 0 4px !important; line-height: 1.3 !important; }
++  .mm-gp-arena-page section.mathmaster-question-container > h2 ~ div { clear: both; }
 +  .mm-gp-arena-page section.mathmaster-question-container legend { margin-bottom: 4px !important; }
-+  .mm-gp-arena-page section.mathmaster-question-container [role='radiogroup'] { gap: 6px !important; }
-+  .mm-gp-arena-page section.mathmaster-question-container [role='radio'] { min-height: 40px !important; padding-block: 6px !important; }
-+  .mm-gp-arena-page section.mathmaster-question-container > button { margin-top: 10px !important; }
++  .mm-gp-arena-page section.mathmaster-question-container [role='radiogroup'] { gap: 5px !important; }
++  .mm-gp-arena-page section.mathmaster-question-container [role='radio'] { min-height: 40px !important; padding-block: 5px !important; }
++  .mm-gp-arena-page section.mathmaster-question-container > button { margin-top: 8px !important; }
 +}
  /* Three beats and still: nothing on the page could stop it (WCAG 2.2.2). */
  .mm-shell-pulse { animation: mmShellPulse 1.4s ease-in-out 3; }
  @keyframes mmShellCountPop { from { transform: scale(.55); opacity: .2; } to { transform: scale(1); opacity: 1; } }
-diff --git a/tests/browser/liveChallengeTeachingQa.mjs b/tests/browser/liveChallengeTeachingQa.mjs
-index d9dc7db090bee4ed30d3fde59501fa43ed62bccb..8aae8de66da0c0d3b138748fc7dbc05a746a1b1a 100644
---- a/tests/browser/liveChallengeTeachingQa.mjs
-+++ b/tests/browser/liveChallengeTeachingQa.mjs
-@@ -20,6 +20,8 @@
- //   round      no board, no rank and no place under the question (both sizes);
- //              Ben's Read aloud speaks the prompt; Ben's own clock outlasts
- //              the class's and his late answer is accepted
-+//              and on a window 633, 600 and 560 px tall the choices and Lock In
-+//              Answer are in sight under a question of two lines or fewer
- //   results    round 1's solution is HELD (it is coming back as a Second
- //              Chance); round 3's results show a worked solution; the replay's
- //              results show round 1's solution
-@@ -309,6 +311,29 @@ const shot = async (handle, name, { fullPage = false } = {}) => {
-   await screenshotKeepingTouch(handle.page, { path: path.join(SHOTS, `${name}.png`), fullPage, animations: 'disabled' }).catch(() => {});
-   log(`  · shot ${name}.png`);
- };
-+// A Chromebook's page is often 560 to 640 tall. Then too, under a question of one or two lines, the four choices and
-+// the button that sends one are in the window ("Lock In Answer" was wholly below it at 560). The bank's draw differs
-+// from run to run: the lines a longer question has beyond two are taken off before the button is measured.
-+const lockButtonInSight = async (handle) => {
-+  for (const height of [633, 600, 560]) {
-+    await handle.page.setViewportSize({ width: 1366, height });
-+    await wait(150);
-+    const at = await handle.page.evaluate(() => {
-+      const button = [...document.querySelectorAll('button')].find((node) => node.textContent.trim() === 'Lock In Answer');
-+      const box = button?.getBoundingClientRect();
-+      const choices = [...document.querySelectorAll('[role="radio"]')].map((node) => node.getBoundingClientRect());
-+      const words = document.querySelector('section.mathmaster-question-container > h2');
-+      const longer = words ? Math.max(0, Math.round(words.getBoundingClientRect().height - 2 * parseFloat(getComputedStyle(words).lineHeight) - 6)) : 0;
-+      return box && {
-+        scrolled: window.scrollY, top: Math.round(box.top), bottom: Math.round(box.bottom), choices: choices.length, least: Math.min(...choices.map((one) => one.height)),
-+        longer, ok: window.scrollY === 0 && box.bottom - longer <= window.innerHeight && choices.length > 0 && choices.every((one) => one.height >= 40 && one.bottom <= box.top),
-+      };
-+    });
-+    if (height === 560) await shot(handle, 'S01-round-open-560');
-+    check(at?.ok, `a ${height} px tall window does not hold the choices and Lock In Answer: ${JSON.stringify(at)}`, `${height} px tall: the choices and Lock In Answer are in the window`);
-+  }
-+  await handle.page.setViewportSize({ width: 1366, height: 768 });
-+};
- const overflowX = (handle) => handle.page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
- const answerInBrowser = async (handle, roomId, { correct = true } = {}) => {
-   const room = await roomOf(roomId);
-@@ -367,6 +392,7 @@ try {
-   await roundShowsNoRank(ana, 'round 1, Ana (1366)');
-   await roundShowsNoRank(ben, 'round 1, Ben (390)');
-   await shot(ana, 'S01-round-open-1366');
-+  await lockButtonInSight(ana);
-   await shot(ben, 'S01-round-open-390');
-   // Read aloud: Ben's plan grants it; Ana's does not.
-   check(await ana.page.locator('[data-mm-read-aloud]').count() === 0, 'Ana (no text-to-speech on her plan) was offered Read aloud', 'Read aloud is not offered without the accommodation');
+diff --git a/tests/browser/liveChallengeChoiceKeyboard.mjs b/tests/browser/liveChallengeChoiceKeyboard.mjs
+index 7628f6e0b69253243e67db581f4f440a788fbee1..f8ec700b76567be55dc2e129ceeb73e2de59326d 100644
+--- a/tests/browser/liveChallengeChoiceKeyboard.mjs
++++ b/tests/browser/liveChallengeChoiceKeyboard.mjs
+@@ -15,7 +15,10 @@
+  *   - no arrow, Space or Enter on the group ever locks an answer in (no
+  *     pending submission is written, Lock In Answer stays enabled);
+  *   - after Lock In, the submitted response is choice 2's id;
+- *   - focus after Lock In is the "locked in" note, never <body>.
++ *   - focus after Lock In is the "locked in" note, never <body>;
++ *   - on a Chromebook window 633, 600 and 560 tall, the student's name bar on
++ *     the page, the choices and Lock In Answer are in the window, with room
++ *     for one more line of question (the button was wholly below it at 560).
+  *
+  *   TEACHER_HARNESS_PORT=5541 npx vite --config tests/browser/accessibilityAppHarness.vite.config.mjs &
+  *   TEACHER_HARNESS_ORIGIN=http://127.0.0.1:5541 node tests/browser/liveChallengeChoiceKeyboard.mjs
+@@ -110,6 +113,28 @@ for (const viewport of VIEWPORTS) {
+     check(vp, 'nothing is checked or pending at the start', state.checked.every((value) => value === 'false') && state.pendingKeys.length === 0, JSON.stringify(state));
+     check(vp, 'one tab stop, on the first option', state.tabIndexes.filter((value) => value === 0).length === 1 && state.tabIndexes[0] === 0, JSON.stringify(state.tabIndexes));
+ 
++    if (!viewport.isMobile) {
++      for (const height of [633, 600, 560]) {
++        await page.setViewportSize({ width: viewport.width, height });
++        await page.waitForTimeout(200);
++        const at = await page.evaluate(() => {
++          const box = (node) => node?.getBoundingClientRect();
++          const button = [...document.querySelectorAll('button')].find((node) => node.textContent.trim() === 'Lock In Answer');
++          const [nameBar, lock, words] = [box(document.querySelector('.mm-identity-bar')), box(button), document.querySelector('section.mathmaster-question-container > h2')];
++          const choices = [...document.querySelectorAll('[role="radio"]')].map(box);
++          const line = words ? parseFloat(getComputedStyle(words).lineHeight) : NaN;
++          return {
++            nameBar: Math.round(nameBar?.height || 0), lock: lock && [Math.round(lock.top), Math.round(lock.bottom)], line, least: Math.min(...choices.map((one) => one.height)),
++            ok: nameBar?.height > 20 && nameBar.bottom > 0 && window.scrollY === 0 && lock.bottom + line <= window.innerHeight
++              && choices.length > 2 && choices.every((one) => one.height >= 40 && one.bottom <= lock.top)
++              && button.contains(document.elementFromPoint(lock.left + lock.width / 2, lock.bottom - 3)),
++          };
++        });
++        check(vp, `${height} px tall: the choices and Lock In Answer are in the window, with a line to spare`, at.ok === true, JSON.stringify(at));
++      }
++      await page.setViewportSize({ width: viewport.width, height: viewport.height });
++    }
++
+     const radios = page.locator('[role="radiogroup"] [role="radio"]');
+     await radios.first().focus();
+     const last = state.ids.length - 1;
 diff --git a/tests/platform/liveChallengeLockInSight.test.mjs b/tests/platform/liveChallengeLockInSight.test.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..fe0b5ad886cabbf6a38bffd259f08932d4203d57
+index 0000000000000000000000000000000000000000..2b7d75affe290b827578b0f6f1527c5ced139fb8
 --- /dev/null
 +++ b/tests/platform/liveChallengeLockInSight.test.mjs
-@@ -0,0 +1,30 @@
+@@ -0,0 +1,33 @@
 +// A multiple-choice round on a short school screen: where things are drawn is measured in a browser
-+// (tests/browser/liveChallengeTeachingQa.mjs, "Lock In Answer are in the window"). This holds the two halves of it that
++// (tests/browser/liveChallengeChoiceKeyboard.mjs, in the app, under the student's name bar). This holds the two halves of it that
 +// can be held without one: the rules reach only a short, wide window, and the screen still has what they name.
 +import test from 'node:test';
 +import assert from 'node:assert/strict';
@@ -114,10 +116,10 @@ index 0000000000000000000000000000000000000000..fe0b5ad886cabbf6a38bffd259f08932
 +
 +const source = (file) => readFile(new URL(`../../src/components/liveChallenge/${file}`, import.meta.url), 'utf8');
 +const css = SHELL_CSS.replace(/\/\*[\s\S]*?\*\//g, '');
-+const short = /@media \(min-width: 769px\) and \(max-height: 640px\) \{([\s\S]*?)\n\}/.exec(css)?.[1] || '';
++const short = /@media \(min-width: 60\.0625em\) and \(max-height: 640px\) \{([\s\S]*?)\n\}/.exec(css)?.[1] || '';
 +
 +test('in a short window the choices sit closer but keep 40px, and the button is never pinned over one', () => {
-+  assert.match(short, /\[role='radiogroup'\] \{ gap: 6px/);
++  assert.match(short, /\[role='radiogroup'\] \{ gap: 5px/);
 +  assert.ok(Number(/\[role='radio'\] \{ min-height: (\d+)px/.exec(short)?.[1]) >= 40);
 +  assert.doesNotMatch(short, /position:/);
 +});
@@ -132,5 +134,8 @@ index 0000000000000000000000000000000000000000..fe0b5ad886cabbf6a38bffd259f08932
 +  assert.match(round, /^<section[\s\S]*\n {6}<button ref=\{lockButtonRef\}[\s\S]*Lock In Answer[\s\S]*\n {4}<\/section>/);
 +  assert.match(question, /role="radiogroup"/);
 +  assert.match(question, /role="radio"/);
-+  assert.match(await source('LiveChallengeStudent.jsx'), /className="mm-gp-arena-page"/);
++  const page = await source('LiveChallengeStudent.jsx');
++  assert.match(page, /className="mm-gp-arena-page"/);
++  assert.match(page, /<header data-mm-under-round=""/);
++  assert.match(page, /role="timer"/);
 +});
