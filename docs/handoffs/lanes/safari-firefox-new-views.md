@@ -2,6 +2,16 @@
 
 Branch `claude/lane-safari-firefox-new-views`. Made-up demo school only, sealed rig (`claude/lane-safari-firefox-walk` @ 308fa23a5), CI's fonts. Newest first.
 
+## 2026-12-25, 23:09 UTC: a red browser job on the third set, and it is the base's own
+
+`pass3-live-challenge-shell` FAILED here on all four patches together (tree `4cbec8781c62`): one finding, "classic: after a refresh the results no longer say "null"". Its other nine scenarios passed. **GitHub's own run on the base alone, `1d0c8fcc1c88`, fails with the same line**, so none of my patches causes it.
+
+- **The reason:** the base's `2b6b723d9` changed the results line from "You tied for 1st of 4" to "You tied for 1st of the 4 who answered". The walk still looks for the old words (`tests/browser/liveChallengeShellQa.mjs`, line 891), finds nothing, and so has nothing to compare after the refresh. The screen itself is right.
+- **One line, offered to whoever holds the set:** `slice-patches/on-third-set/LIVE-CHALLENGE-WALK-READS-THE-NEW-WORDS.patch`, sha256 `2ffbbc01e4661f1b181444de9d76a007c796fce096489fbac0fb61e0ab741a81`, tree alone on the base `7acb9d364353`. It asks for the whole new sentence, so the check is as strict as before. The job has NOT been run with it yet; it is queued on my four patches with this line (tree `633ecb67490f`).
+- **SAFARI-KEEPS-THE-DOWNLOAD is not READY on this base** until that run is read.
+
+**Near platform tests, all four on the third set (`4cbec8781c62`):** 5,332 tests, 5,332 pass, 0 fail, 0 skipped. `student-runtime` is running; `student` and `polish-screens` follow.
+
 ## 2026-12-25, 22:41 UTC: THE BASE IS THE THIRD SET, `1d0c8fcc1c88`; the four open patches there
 
 | Patch | File | sha256 | Tree, alone | State |

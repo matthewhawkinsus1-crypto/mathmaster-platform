@@ -1,0 +1,13 @@
+diff --git a/tests/browser/liveChallengeShellQa.mjs b/tests/browser/liveChallengeShellQa.mjs
+index cd5e20cee..3d7afbb5a 100644
+--- a/tests/browser/liveChallengeShellQa.mjs
++++ b/tests/browser/liveChallengeShellQa.mjs
+@@ -888,7 +888,7 @@ await run('classic', async (S) => {
+   await shot(teacher, 'A07-projector-results-movement');
+ 
+   // A STUDENT REFRESHES ON THE RESULTS: the same results.
+-  const before = (await textOf(s1)).match(/You (placed|tied for) \S+ of \d+/)?.[0] || null;
++  const before = (await textOf(s1)).match(/You (placed|tied for) \S+ of the \d+ who answered/)?.[0] || null;
+   await s1.page.reload({ waitUntil: 'domcontentloaded' });
+   check(S, await waitForStudentStage(s1, 'roundResults', 15_000), 'a refresh on the results lost the results');
+   check(S, before && await waitForText(s1, before, 8_000), `after a refresh the results no longer say "${before}"`);
