@@ -12,11 +12,11 @@ Lane of the lanes lead. Branch `claude/lane-chance-failures`. Audit: audit two. 
 | D2 private-controls stop report | `566ca184d98d…` | **Already in it, line for line** (`b2af4baed`) | TAKE |
 | D3 `teams-unlink-journey-waits-for-focus-to-settle.patch` | `ab985cbd55e3…` | Applies unchanged, tree `fd18a45a7bf7` | TAKE |
 | D4 `practice-check-press-that-missed-is-made-again-2.patch` | `bc55ca198373…` | Applies unchanged, tree `a839935f57ce` | TAKE |
-| D5 `secure-test-views-read-after-the-notice-has-gone.patch` | `093d2450c456…` | Cut on it, tree `cee8aa85559b` | Not read yet |
+| D5 `secure-test-views-read-after-the-notice-has-gone-2.patch` | `573448a2eeda…` | Cut on it, tree `07a3c9ac229c` | Second cut, not read yet |
 | D6 `work-view-turn-finding-names-what-changed.patch` | `d20ac2f2205d…` | Applies unchanged, tree `b81b5a247d99` | Not read yet |
 | D7 `rush-finish-that-ended-no-game-says-what-was-heard.patch` | `58072d77b664…` | Cut on the set's later tip `692792e8d1e6`, tree `020b554c0766` | Not read yet |
 
-D3, D4 and D6 together: tree `cb9a0891d1aed8b7ac32c6f20fe3a116deb162b4`; lint and ledger 0. **CI's jobs on that tree, 20:29 to 21:00, all green:** `pass3-student-screens-2`, `district-id`, `polish-screens`, `certify/android-landscape`. **D3 and D4 are READY.** D5's whole job, `pass3-student-screens-2`, is green too (tree `951466137431`, D3 to D6 together, 192 of 192 checks in its own step). D5, D6 and D7 wait for audit two. The near tests are in: 3,637 pass, 0 fail.
+D3, D4 and D6 together: tree `cb9a0891d1aed8b7ac32c6f20fe3a116deb162b4`; lint and ledger 0. **CI's jobs on that tree, 20:29 to 21:00, all green:** `pass3-student-screens-2`, `district-id`, `polish-screens`, `certify/android-landscape`. **D3 and D4 are READY.** D5's whole job, `pass3-student-screens-2`, is green with its FIRST cut (tree `951466137431`, D3 to D6 together, 192 of 192 checks in its own step). D5, D6 and D7 wait for audit two. The near tests are in: 3,637 pass, 0 fail.
 
 On the base before (`3ddc815015ae`) with D1 to D4: 3,591 near tests pass, 0 fail (D4's first cut); `district-id`, `private-controls` and `polish-screens` green (D4's first cut); `pass3-student-screens-2` green with the first cut and with the second.
 
@@ -29,22 +29,27 @@ On the base before (`3ddc815015ae`) with D1 to D4: 3,591 near tests pass, 0 fail
 - **Proof in a real browser** (one scenario, `kinds-on-phones`): as it is, exit 0; the button made to do nothing, exit 1, saying the button heard the press. After that run the pages' routine clock checks were taken out of the list of calls; that change has a unit test, not a browser run.
 - **What ran:** five unit tests, four planted breaks each red; with the platform tests that name the driver, 260 pass; lint and ledger 0. **Not run:** the whole rush job with the patch. **Owner:** Q288.
 
-### D5, 25 December 2026, 20:30: both student views of a secure Test are read once the passing notice has gone (tests only)
+### D5, second cut, 25 December 2026, 22:05: the two views of a secure Test are compared when what passes has passed (tests only)
 
-- **Patch:** `slice-patches/secure-test-views-read-after-the-notice-has-gone.patch`, sha256 `093d2450c456b2a2eb9d0bce7bc4ca022c5329962fade93ebaeefa08ddf1dd94`. Base: `92c7fee40ce24baabbc5dcf44386c213a37c425c`. Tree after: `cee8aa85559b6c3c6d8d1a3ba5c657a41f107037`.
+- **Patch:** `slice-patches/secure-test-views-read-after-the-notice-has-gone-2.patch`, sha256 `573448a2eedac23783d16feb41c56579d297374c1a0d6c788b14e236a00fc1c3`. Base: `92c7fee40ce24baabbc5dcf44386c213a37c425c`. Tree after: `07a3c9ac229cc623e158892bd8da3671311fa0ea`. On the second set's tip `692792e8d1e6`: applies unchanged, tree `8e22493b7995`. **It replaces the first cut** (`secure-test-views-read-after-the-notice-has-gone.patch`, `093d2450c456…`), which is not to be used.
 - **Files:** `tests/browser/newStudentViewSecureTest.mjs`, `tests/browser/support/leavingEvents.mjs` (new), `tests/platform/leavingEvents.test.mjs` (new).
-- **"The saved words are today's": MENDED.** After Back, the app says "Your test is still open. Use Submit test when you are finished. Your answers are saved as you type." for 10 s (`useStudentBrowserHistory.js:125`). The check read each view whenever it got there, so the notice could be up in one and gone in the other. Now each look first waits for it to go, 15 s at most. What is compared is the same, whole. That the notice comes at all is still a check of its own.
-- **"As many integrity events as today": NOT MENDED.** I could not make it fail: 0 of 18 whole runs of the two Tests, the last 6 with nothing beside them. The question screen lane has it red in about half its runs. The check kept only the number; a red now also lists, for each view, what the browser said about leaving and when. The first lane to see it red will know which event was extra.
-- **Proof in a real browser:**
+- **"The saved words are today's".** After Back, "Your test is still open. … Your answers are saved as you type." is up for 10 s (`useStudentBrowserHistory.js:125`). The check read each view whenever it got there. Now each look waits for the notice to go, 15 s at most. That the notice comes is still a check of its own.
+- **"As many integrity events as today".** Found by the question screen lane, which ran the first cut twice: the extra event is "full screen ended", 12 to 17 ms after the browser's last question about leaving. The check counted at once, so the event was in one view's count and not yet in the other's. Now a view is counted once its full screen has ended and the event is in; one that keeps full screen is counted after 5 s as it is.
+- **Why I never saw the second:** in this machine's browser full screen does not end after that question, in 48 of 48 plays traced. In theirs it does.
+- What is compared is unchanged for both.
+- **Proof in a real browser** (1366 wide, both kinds of Test):
 
-| Run, at 1366 | Exit | Red of 84 |
+| Run | Exit | Red |
 |---|---|---|
-| The base, the notice made to be up in the new view only | 1 | 4, with the words the question screen lane reported |
-| With the patch, the same | 0 | 0 |
-| With the patch, different saved words in one view (planted) | 1 | 4 |
-| With the patch, a notice that never goes (planted) | 1 | 4 |
+| The check as it was, the notice made to be up in one view | 1 | 4, the words the other lane reported |
+| First cut, the same | 0 | 0 |
+| Different saved words, or a notice that never goes (planted, first cut) | 1 | 4 each |
+| First cut, full screen made to end at different moments: today's view first, then the new view first | 1, 1 | 2 each, only the count taken at once, as the other lane saw |
+| Second cut, the same two | 0, 0 | 0 |
+| Second cut, one more event in one view (planted) | 1 | 4 |
 
-- **What ran:** with the patch and nothing forced, 6 of 6 runs green; three unit tests, four planted breaks each red; lint and ledger 0. Its whole CI job, `pass3-student-screens-2`, is green. **Owner:** Q288.
+- **What ran:** nothing forced, the second cut's wait at both sizes, 3 of 3 runs green; four unit tests, five planted breaks each red; lint and ledger 0. **Not run yet:** the second cut on a machine where full screen really ends (asked of the question screen lane), and its whole CI job. **Owner:** Q288.
+- **A question about the app, not shown and not a claim:** where the browser does end full screen, a student who types an address and then stays gets one integrity event for it. Real Chromebooks have not been tried.
 
 ### D6, 25 December 2026, 20:05: a Work View whose work changed when the screen turned says what changed (tests only)
 
@@ -121,7 +126,7 @@ On the base before (`3ddc815015ae`) with D1 to D4: 3,591 near tests pass, 0 fail
 | `teamsRemovalJourneys.mjs`, phone, step T1 | 0 of 115 (red twice on pull requests, 24 December) | red 4 of 4 when the moment is forced | The app gives focus back twice after a question closes; the second time took the test's Delete key | D3 |
 | `privateControlsJourneys.mjs`, `P2 retired 820` ("the teacher walk that timed out after 828 checks" is this same run) | 1 of 115 (24 December) | 0 of 240 openings; the whole job green 2 of 2 | Not found. The page never showed "Log Out" in 120 s on its first opening, and the test kept nothing that says what it showed | D2 makes the next one readable; the cause stays open |
 | `newStudentViewSecureTest.mjs`, "the saved words are today's" | 0 of 115 | 0 of 18 runs as it is; red when the notice is forced up in one view. The question screen lane: 3 of 6 runs on an older main | The notice "Your test is still open" is up for 10 s, and the check read each view whenever it got there | D5 |
-| The same, "as many integrity events as today" | 0 of 115 | 0 of 18 whole runs, 6 of them with nothing beside them. The question screen lane: about half its runs | Not known which event is extra: the check kept only a number | D5 names it; the cause stays open |
+| The same, "as many integrity events as today" | 0 of 115 | 0 of 18 whole runs: full screen never ends in this machine's browser. The question screen lane: 2 of 2 runs with D5's first cut | The browser ends full screen just after its question about leaving, and the check counted before that event was in | D5, second cut |
 | `workViewCertification.mjs`, android-landscape, `dataModelingLab` | 1 of 115 (23 December) | 0 of 64, in three kinds of trial | Not found | D6 names what changed next time; the cause stays open |
 | `afterLastMiss.mjs`, `phone factorings: wrong answers are marked ✗` | 0 of 115 (seen once by the rig's lane) | 1 of 100 presses with the CPU slowed | The page moved during the press, so the button never heard it | D4 |
 | `graphFeatureRushGame.mjs`, "Finish & Show Final Standings did not finish the game" | 1 of 115 (18 December) | 0 of 20 presses, the CPU slowed up to 20 times | Not found. That run's report shows the server never got the command, so the press did nothing. It may be a missed press, as in D4: not shown | D7 makes the next one readable; the cause stays open |
