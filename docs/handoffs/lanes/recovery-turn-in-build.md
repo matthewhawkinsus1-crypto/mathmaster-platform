@@ -2,6 +2,14 @@
 
 Newest first. Branch `claude/lane-recovery-turn-in-build`. Each entry names its own base.
 
+## 2026-12-25, 19:10 UTC: row 10 of set A, second form (made-up address corrected)
+
+`slice-patches/on-1013-3ddc81501/O78-O79-AND-O2-row-10-of-set-A-SECOND.patch`, sha256 `083612d6ed9f0ed36991c705d511049486ddb79ed4cbeda0d677802dcf0263f1`, base `3ddc815015ae`, tree after `d86d36df47df`. **Every earlier form of O78 is void.**
+
+- One line of one test file differs: `tests/integration/sectionRecoveryTurnIn.test.mjs`, a made-up address corrected. No product line.
+- Run again on it: the Recovery server tests, 39 of 39 on the emulators; ledger 0; 47 of 47 in the four platform files that read it.
+- `O80-ON-TOP-OF-row-10.patch` applies on it unchanged.
+
 ## 2026-12-25, 18:41 UTC: row 177 seen on screen; the rig mended for the new base
 
 - **Row 177, new cut:** `on-1013-3ddc81501/OWNER-GATED-sign-in-asks-first-ON-TOP-OF-reset-pin-looks-off.patch`, sha256 `374fd5320529c7d1e6712c71a9517c641338ac5c2679d009aa77850ea58b0324`, tree `bd1febe6b953`. The first form, `5cae516dc32b`, is void: its journey expected "Marisol Testerling" where the page writes "Testerling, Marisol". No product line changed.
