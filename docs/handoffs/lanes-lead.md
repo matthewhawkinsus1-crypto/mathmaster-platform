@@ -96,6 +96,15 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 23:45 UTC, 25 December: COLLISIONS found by a together tree: four files where audited patches of different lanes meet
+
+The Chromebook lane rebuilt the fourth set's end tree `1b5c06bf98b3` and put every audited student-side fix of the lanes on it, changing no patch. 38 of 43 files join (tree `8eea5d13fa451e2ff97fe07f4ec5f791196c6f13`, ledger 0 in one step from `1d0c8fcc1c88`; 11 of them by ledger records only, as expected). Four do not, and a fifth waits on one of them. None of the four is a listed row; each owning lane now cuts its file to land after the other side, and its audit reads the new cut:
+1. **Product code, teacher side:** `src/components/teacher/ClassScheduleSettings.jsx`, the period table's heading row: the row 167 lane's `BELL-SCHEDULE-PHONE` `bf81076676f3` against the teacher walk's set 1, which is in the fourth set. The bell schedule patch is cut again after the fourth set.
+2. **Test:** `tests/browser/liveChallengeChoiceKeyboard.mjs`: the heights lane's `LIVE-CHALLENGE-LOCK-IN-SIGHT` `c18df4f7d70e` against student screens 12 (row 30). By reading, both can stand; the heights lane cuts after row 30's ten.
+3. **Test:** `tests/browser/newStudentViewBarText.mjs`: the keyboard lane's patch 1 `e1c5cc10da1c` against row 167's sixth `dc63cf64e4c1` and the larger-text patch `eff158cdb04e`; keyboard 4 needs patch 1. The keyboard lane cuts 1 after those two.
+4. **CI list:** `scripts/lib/ciAreas.mjs`: the heights lane's CI step `e06c99ea34fd` against Gate Rider in the fourth set. The heights lane cuts after the fourth set.
+- Not yet shown: that the joined tree works. The lane builds it, runs polish-screens once with its minutes, and walks the new student view at 1366x768 and 390x844.
+
 ## 23:42 UTC, 25 December: the worksheet audit's verdicts, recorded here because it may not push its own page
 
 All on `1d0c8fcc1c88`, worksheet lane (`claude/lane-worksheet-whole`), new student view. **With the switch off the built site is identical: the audit built the base, each patch and all three together; 825 files each, 0 differ.** Not listed: polish-screens on their end tree is owed, and (1) waits for the owner.
