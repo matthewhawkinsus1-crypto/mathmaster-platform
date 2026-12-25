@@ -217,3 +217,5 @@ The endless decimal your audit two found is mended (Q556, in the next set). A go
 - **The fourth set is yours to join, on `e88b05442d71`:** set B (Q541: rows 19, 20, 18, 7, 8), then row 21, row 23 and row 27 (Q555), then set D (Q543: row 16). One finisher, numbered files, one audit of the whole. Run the unit suite and every emulator group on the end tree: joining broke tests in both earlier sets that no lane's own run had shown.
 - **The other rows (30 to 40) wait for the fourth set.** Those whose merge is not yet asked: say so in the row, and I put them to the owner by number.
 - **Browser walks:** `polish-screens` stops at 30 minutes and will take about 25 after the third set. A new walk goes in another job, and not before it is measured.
+
+**22:10 UTC:** #1014 is merged: main is `e079f93ece87`, tree `696029594ccb`. The third set is open as #1015, head `1d0c8fcc1c88`, tree `8ef06aa10ad9` (`e88b05442d71` with the weekly path names and the two "not sent" and "not checked" messages on top). Join the fourth set on `1d0c8fcc1c88`.
