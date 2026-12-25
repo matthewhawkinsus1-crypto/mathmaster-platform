@@ -19,10 +19,12 @@ import '../../src/theme/tokens.css';
 import StudentAssignmentsCenter from '../../src/components/student/StudentAssignmentsCenter.jsx';
 import StudentAssignmentResult from '../../src/components/student/StudentAssignmentResult.jsx';
 import StudentGradeCenter from '../../src/components/student/StudentGradeCenter.jsx';
-import { NOW, buildScreens } from '../platform/fixtures/studentTodayScreens.mjs';
+import { ASSIGNMENTS, NOW, buildScreens } from '../platform/fixtures/studentTodayScreens.mjs';
 import { describeOpenNotice } from '../../src/platform/student/studentOpenGate.js';
 
 const screens = buildScreens();
+// The week with one more closed assignment, nothing recorded on it.
+const lateWeek = buildScreens({ assignments: [...ASSIGNMENTS, { ...ASSIGNMENTS.find((item) => item.id === 'closed'), id: 'untouched', title: 'Rates of Change' }] });
 window.__mmCalls = [];
 const record = (type) => (...args) => {
   window.__mmCalls.push({ type, args: JSON.parse(JSON.stringify(args.map((value) => (
@@ -59,6 +61,20 @@ const SCENES = {
     <StudentAssignmentsCenter
       dashboard={screens.dashboard}
       gradeCenter={screens.gradeCenter}
+      onNavigate={record('navigate')}
+      onLogout={() => {}}
+      onContinue={record('continue')}
+      onOpenResult={record('openResult')}
+      onPractice={record('practice')}
+    />
+  ),
+  // Late answers wait for the teacher: nothing recorded, and a recorded grade.
+  centerLateAnswers: () => (
+    <StudentAssignmentsCenter
+      dashboard={lateWeek.dashboard}
+      gradeCenter={lateWeek.gradeCenter}
+      studentId="student"
+      watchLateAnswers={(_studentId, onCounts) => { onCounts({ untouched: 3, closed: 1 }); return () => {}; }}
       onNavigate={record('navigate')}
       onLogout={() => {}}
       onContinue={record('continue')}

@@ -4647,6 +4647,8 @@ function App() {
         recoveryOpportunities={studentRecoveryDiscovery}
         onOpenRecovery={openStudentRecovery}
         reopenedByAssignment={reopenedWork}
+        studentId={user.id}
+        teacherGrades={teacherGradeOverridesByAssignment}
         // A count under the next action: Assignments opens on that work.
         onOpenAttention={(attention) => { setAssignmentsAttention(attention); navigateStudent(STUDENT_DESTINATION.ASSIGNMENTS); }}
         recommended={{

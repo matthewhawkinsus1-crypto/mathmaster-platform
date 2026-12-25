@@ -15,7 +15,9 @@ import { installMinimalDom } from './helpers/minimalDom.mjs';
 import { ASSIGNMENTS, CLASS_ID, NOW as WEEK_NOW, STUDENT_ID } from './fixtures/studentTodayScreens.mjs';
 import { buildStudentGradeCenter } from '../../src/platform/student/studentGradeCenterModel.js';
 import { buildReviewMyWorkModel } from '../../src/platform/student/reviewMyWorkModel.js';
-import { LATE_ANSWER_CHOICE, lateAnswerWords, waitingByAssignment } from '../../src/platform/student/lateAnswerWords.js';
+import { LATE_ANSWER_CHOICE } from '../../src/platform/student/lateAnswerReviewWords.js';
+import { homeLateAnswerWords } from '../../src/platform/student/homeLateAnswers.js';
+import { lateAnswerWords, waitingByAssignment } from '../../src/platform/student/lateAnswerWords.js';
 
 const reviewMyWork = createRequire(import.meta.url)('../../functions/lib/reviewMyWork.js');
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
@@ -249,10 +251,11 @@ test('beside the review of their answers too, the page never says that the grade
   });
 });
 
-test('the app tells the results page and Grades which student is signed in', () => {
+test('the app tells every screen that says it which student is signed in', () => {
   const app = readFileSync(path.join(root, 'src/App.jsx'), 'utf8');
-  for (const screen of ['StudentAssignmentResult', 'StudentGradeCenter']) {
-    const drawn = app.split(`<${screen}\n`).slice(1).map((rest) => rest.slice(0, rest.indexOf('\n          />')));
+  for (const screen of ['StudentAssignmentResult', 'StudentGradeCenter', 'StudentDashboardView', 'StudentAssignmentsCenter']) {
+    // One screen's own props: to the first line that is only its close.
+    const drawn = app.split(`<${screen}\n`).slice(1).map((rest) => rest.split(/^ *\/>$/m)[0]);
     assert.ok(drawn.length > 0, screen);
     for (const props of drawn) assert.match(props, /^ +studentId=\{user\.id\}$/m, screen);
   }
@@ -313,5 +316,164 @@ test('the Late Pass question also says that the waiting answers can still count'
   });
   await mounted('ReviewMyWork', { assignment: { id: 'a1' }, load: load({}) }, async ({ container }) => {
     assert.equal(container.textContent.includes(STILL_COUNT), false);
+  });
+});
+
+/* ------------------------------------ Home and the two Assignments lists */
+
+const lists = async () => {
+  const { buildScreens } = await import('./fixtures/studentTodayScreens.mjs');
+  const { dashboard, gradeCenter: center, todayEntryOf } = buildScreens({
+    assignments: [...ASSIGNMENTS, { ...ASSIGNMENTS.find((item) => item.id === 'closed'), id: 'untouched', title: 'Rates of Change' }],
+  });
+  return { dashboard, center, untouched: todayEntryOf('untouched'), worked: todayEntryOf('closed') };
+};
+const holding = (container, attribute, id) => elements(container).find((element) => element.getAttribute?.(attribute) === id);
+const lateLoadedHome = () => React.act(async () => { await server.ssrLoadModule('/src/components/student/HomeLateAnswers.jsx'); await new Promise((done) => { setTimeout(done, 50); }); });
+// Home's closed group, opened once what loads after its first draw is there.
+const openHomeClosed = async (container) => {
+  await lateLoadedHome();
+  await React.act(async () => {
+    const group = elements(container).find((element) => element.getAttribute?.('aria-controls') === 'group-practice-body');
+    group[Object.keys(group).find((key) => key.startsWith('__reactProps$'))].onClick({});
+  });
+};
+const NOT_HERE = /Waiting for your teacher|arrived after this assignment closed/;
+
+test('fixture check: Home and the lists hold closed work, one untouched and one with answers', async () => {
+  const { untouched, worked } = await lists();
+  assert.deepEqual([untouched, worked].map((entry) => [entry.bucket, entry.questionsAttempted]), [['practice', 0], ['practice', 2]]);
+});
+
+test('Home says on the card that a late answer waits', async () => {
+  const { dashboard, untouched, worked } = await lists();
+  const counts = { [untouched.assignment.id]: 3, [worked.assignment.id]: 1 };
+  const props = { dashboard, student: { id: STUDENT_ID, classPeriod: '1' }, studentId: STUDENT_ID };
+  await mounted('StudentDashboardView', { ...props, watchLateAnswers: watchOf(counts) }, async ({ container }) => {
+    await openHomeClosed(container);
+    const card = holding(container, 'data-assignment-card', untouched.assignment.id);
+    assert.ok(card.textContent.includes('Waiting for your teacher') && card.textContent.includes(THREE), card.textContent);
+    assert.equal(card.getAttribute('data-card-status'), 'Waiting for your teacher');
+    // A grade that is recorded keeps its card as it was, with the sentence.
+    const kept = holding(container, 'data-assignment-card', worked.assignment.id);
+    assert.equal(kept.getAttribute('data-card-status'), 'Closed');
+    assert.ok(kept.textContent.includes('1 of your answers arrived after this assignment closed. Your teacher will decide if it counts.'), kept.textContent);
+  });
+  await mounted('StudentDashboardView', { ...props, watchLateAnswers: watchOf({}) }, async ({ container }) => {
+    await openHomeClosed(container);
+    assert.equal(holding(container, 'data-assignment-card', untouched.assignment.id).getAttribute('data-card-status'), 'Closed');
+    assert.doesNotMatch(container.textContent, NOT_HERE);
+  });
+});
+
+test("Home's card says nothing about late answers on excused work or a test", async () => {
+  const { untouched } = await lists();
+  const words = (entry) => homeLateAnswerWords({ groups: { practice: [entry] }, waiting: { untouched: 3 } }).untouched;
+  assert.equal(words(untouched).headline, 'Waiting for your teacher');
+  assert.equal(words({ ...untouched, lifecycle: { ...untouched.lifecycle, isPracticeOnly: false } }).headline, null, 'open again: its own label stays');
+  for (const entry of [{ ...untouched, excused: true }, { ...untouched, testCycle: { key: 'complete' } }]) assert.equal(words(entry), undefined);
+  assert.deepEqual(homeLateAnswerWords({ groups: null, waiting: {} }), {});
+});
+
+test('Home forgets the words when its last closed work opens again, and never keeps them for anyone else', async () => {
+  const { dashboard, untouched } = await lists();
+  const only = (entry) => ({ ...dashboard, groups: { practice: [entry] } });
+  const watch = (studentId, onCounts) => { if (studentId === STUDENT_ID) onCounts({ untouched: 3 }); return () => {}; };
+  const props = { dashboard: only(untouched), student: { id: STUDENT_ID }, studentId: STUDENT_ID, watchLateAnswers: watch };
+  const opened = { ...untouched, lifecycle: { ...untouched.lifecycle, isPracticeOnly: false } };
+  for (const next of [
+    { ...props, dashboard: only(opened) },
+    // The next student's listener has not answered; then nobody signed in.
+    { ...props, student: { id: 'the-next-student' }, studentId: 'the-next-student' },
+    { ...props, studentId: null },
+  ]) {
+    await mounted('StudentDashboardView', props, async ({ container, redraw }) => {
+      await openHomeClosed(container);
+      const card = () => holding(container, 'data-assignment-card', 'untouched');
+      assert.equal(card().getAttribute('data-card-status'), 'Waiting for your teacher');
+      await redraw(next);
+      assert.notEqual(card().getAttribute('data-card-status'), 'Waiting for your teacher');
+      assert.doesNotMatch(card().textContent, NOT_HERE);
+    });
+  }
+});
+
+test('when the teacher set the whole grade, Home keeps "Closed", as Grades keeps the grade', async () => {
+  const { dashboard, untouched } = await lists();
+  const teacherGradeOverridesByAssignment = { untouched: { __assignment: { active: true, score: 80 } } };
+  const graded = buildStudentGradeCenter({
+    assignments: [untouched.assignment], classId: CLASS_ID, classPeriod: 'Period 1', studentId: STUDENT_ID, nowValue: WEEK_NOW, tracker: {}, teacherGradeOverridesByAssignment,
+  }).entries[0];
+  assert.deepEqual([graded.displayGrade, lateAnswerWords(graded, 2).headline], [80, null]);
+  await mounted('StudentDashboardView', { dashboard, student: { id: STUDENT_ID }, studentId: STUDENT_ID, teacherGrades: teacherGradeOverridesByAssignment, watchLateAnswers: watchOf({ untouched: 2 }) }, async ({ container }) => {
+    await openHomeClosed(container);
+    const card = holding(container, 'data-assignment-card', 'untouched');
+    assert.equal(card.getAttribute('data-card-status'), 'Closed');
+    assert.ok(card.textContent.includes('2 of your answers arrived after this assignment closed.'), card.textContent);
+  });
+  const app = readFileSync(path.join(root, 'src/App.jsx'), 'utf8');
+  assert.match(app.split('<StudentDashboardView\n')[1].split(/^ *\/>$/m)[0], /^ +teacherGrades=\{teacherGradeOverridesByAssignment\}$/m, 'the app hands Home those grades');
+});
+
+test('Home listens only for a signed-in student with closed work', async () => {
+  const { dashboard } = await lists();
+  const groups = Object.fromEntries(Object.entries(dashboard.groups).map(([name, entries]) => [name, entries.filter((entry) => !entry.lifecycle?.isPracticeOnly)]));
+  for (const [props, expected] of [[{ dashboard }, []], [{ dashboard: { ...dashboard, groups }, studentId: STUDENT_ID }, []], [{ dashboard, studentId: STUDENT_ID }, [STUDENT_ID]]]) {
+    const seen = [];
+    await mounted('StudentDashboardView', { student: { id: STUDENT_ID }, ...props, watchLateAnswers: watchOf({}, seen) }, async () => {
+      await lateLoadedHome();
+      assert.deepEqual(seen, expected);
+    });
+  }
+});
+
+test("today's Assignments list says it on the row", async () => {
+  const { dashboard, center: gradeCenterModel, untouched, worked } = await lists();
+  const props = { dashboard, gradeCenter: gradeCenterModel, studentId: STUDENT_ID, onNavigate() {} };
+  const closedTab = async ({ container }) => React.act(async () => {
+    const tab = elements(container).find((element) => element.getAttribute?.('role') === 'tab' && element.textContent.includes('Closed'));
+    tab[Object.keys(tab).find((key) => key.startsWith('__reactProps$'))].onClick({});
+  });
+  await mounted('StudentAssignmentsCenter', { ...props, watchLateAnswers: watchOf({ [untouched.assignment.id]: 3, [worked.assignment.id]: 1 }) }, async (screen) => {
+    await closedTab(screen);
+    const row = holding(screen.container, 'data-assignment-row', untouched.assignment.id);
+    assert.ok(row.textContent.includes('Waiting for your teacher') && row.textContent.includes(THREE), row.textContent);
+    assert.doesNotMatch(row.textContent, /not counted/);
+    const kept = holding(screen.container, 'data-assignment-row', worked.assignment.id);
+    assert.equal(kept.textContent.includes('Waiting for your teacher'), false);
+    assert.ok(kept.textContent.includes('1 of your answers arrived'));
+  });
+  await mounted('StudentAssignmentsCenter', { ...props, watchLateAnswers: watchOf({}) }, async (screen) => {
+    await closedTab(screen);
+    assert.match(holding(screen.container, 'data-assignment-row', untouched.assignment.id).textContent, /Closed — not counted/);
+    assert.doesNotMatch(screen.container.textContent, NOT_HERE);
+  });
+});
+
+test("the new view's Assignments list says it in the row's chip, in place of Missing", async () => {
+  const { buildNextAssignments } = await import('../../src/platform/student/nextView/studentNextWork.js');
+  const { dashboard, center: gradeCenterModel, untouched, worked } = await lists();
+  const rowsWith = (waitingAnswers) => buildNextAssignments({ dashboard, gradeCenter: gradeCenterModel, nowValue: WEEK_NOW, periodId: 'all', tab: 'done', waitingAnswers })
+    .tabs.flatMap((tab) => tab.entries);
+  const chipsOf = (rows, entry) => { const row = rows.find((item) => item.assignmentId === entry.assignment.id); return [row.chip.text, row.phoneChip.text]; };
+  assert.deepEqual(chipsOf(rowsWith(undefined), untouched), ['Missing', 'Missing']);
+  const rows = rowsWith({ [untouched.assignment.id]: 3, [worked.assignment.id]: 1 });
+  assert.deepEqual(chipsOf(rows, untouched), ['Waiting for your teacher', 'Waiting for your teacher']);
+  assert.deepEqual(chipsOf(rows, worked), ['Closed', 'Closed']);
+  // The counts arrive after the list is drawn, with Done already open.
+  const seen = [];
+  let arrive;
+  const watch = (studentId, onCounts) => { seen.push(studentId); arrive = onCounts; return () => {}; };
+  // Props that stay the same objects between draws, as the app's do: only the counts change.
+  const steady = { recoveryByAssignment: {}, reopenedByAssignment: {}, supportPresentation: {} };
+  await mounted('next/StudentNextAssignments', { ...steady, dashboard, gradeCenter: gradeCenterModel, nowValue: WEEK_NOW, studentId: STUDENT_ID, watchLateAnswers: watch }, async ({ container }) => {
+    assert.deepEqual(seen, [STUDENT_ID]);
+    const done = elements(container).find((element) => element.getAttribute?.('role') === 'tab' && element.textContent.includes('Done'));
+    await React.act(async () => { done[Object.keys(done).find((key) => key.startsWith('__reactProps$'))].onClick({}); });
+    const row = () => holding(container, 'data-next-row', untouched.assignment.id).textContent;
+    assert.match(row(), /Missing/);
+    await React.act(async () => { arrive({ [untouched.assignment.id]: 3 }); });
+    assert.match(row(), /Waiting for your teacher/);
+    assert.doesNotMatch(row(), /Missing/);
   });
 });

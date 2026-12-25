@@ -39,6 +39,8 @@ import { scrollMotion } from '../../motionPreference.js';
 // not in the first load; code that cannot arrive draws nothing, and Home is
 // as it was.
 const WorkAtAGlance = lazy(() => import('./WorkAtAGlance.jsx').catch(() => ({ default: () => null })));
+// What the cards say while late answers wait for the teacher: the same way.
+const HomeLateAnswers = lazy(() => import('./HomeLateAnswers.jsx').catch(() => ({ default: () => null })));
 
 // The student's assignment dashboard, as a component.
 //
@@ -174,6 +176,13 @@ export default function StudentDashboardView({
   reopenedByAssignment = {},
   // A count in "at a glance" was pressed: opens Assignments on that work.
   onOpenAttention = null,
+  // The signed-in student, whose late answers may wait for their teacher
+  // (useMyLateAnswers). Absent in the Teacher Path Simulator.
+  // With it, the grades the teacher set, which end "nothing recorded".
+  // `watchLateAnswers` is for tests.
+  studentId = null,
+  teacherGrades = null,
+  watchLateAnswers = undefined,
 }) {
   const {
     visibleAssignments, resumeAssignment, resumeQuestionIndex, resumeQuestionAddress = null, resumeLifecycle,
@@ -181,6 +190,9 @@ export default function StudentDashboardView({
     activeDols = [], activeWarmups = [], groups,
   } = dashboard;
   const hideCountdowns = Boolean(supportPresentation.hideCountdowns);
+  // Only closed work can have an answer that waits.
+  const hasClosedWork = Object.values(groups || {}).some((entries) => entries.some((entry) => entry.lifecycle?.isPracticeOnly));
+  const [waitingWords, setWaitingWords] = useState(null);
   // The workspace's own numbering ("Classwork Question 2"), the same address
   // the question's URL carries — not its position in storage.
   const resumeQuestionLabel = questionAddressLabel(resumeQuestionAddress) || `Question ${(resumeQuestionIndex ?? 0) + 1}`;
@@ -322,6 +334,8 @@ export default function StudentDashboardView({
     const waiting = !finished && !actionable;
     const isRecovery = actionable && entry.action === 'recovery';
     const late = !finished && Boolean(lifecycle.isLate);
+    // Only for this student, and only while the part that keeps them current is here.
+    const lateAnswers = hasClosedWork && waitingWords?.studentId === studentId ? waitingWords.words[assignment.id] : null;
 
     const status = excused
       ? { border: 'var(--mm-border)', bg: 'var(--mm-surface-control)', color: 'var(--mm-text)', label: 'Excused' }
@@ -369,11 +383,11 @@ export default function StudentDashboardView({
     );
 
     return (
-      <article key={assignment.id} className="mm-assignment-card" data-assignment-card={assignment.id} data-card-status={status.label} style={{ background: 'var(--mm-surface)', padding: 'clamp(14px, 3vw, 21px) clamp(14px, 3vw, 24px)', borderRadius: '12px', boxShadow: '0 2px 10px rgba(0,0,0,0.05)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '14px', flexWrap: 'wrap', border: `2px solid ${status.border}` }}>
+      <article key={assignment.id} className="mm-assignment-card" data-assignment-card={assignment.id} data-card-status={lateAnswers?.headline || status.label} style={{ background: 'var(--mm-surface)', padding: 'clamp(14px, 3vw, 21px) clamp(14px, 3vw, 24px)', borderRadius: '12px', boxShadow: '0 2px 10px rgba(0,0,0,0.05)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '14px', flexWrap: 'wrap', border: `2px solid ${status.border}` }}>
         <div style={{ textAlign: 'left', flex: '1 1 320px', minWidth: 0 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', marginBottom: '4px' }}>
             <h3 style={{ margin: 0, color: 'var(--mm-text-strong)', overflowWrap: 'anywhere' }}>{assignment.title}</h3>
-            <span data-status-chip style={{ ...CHIP, textTransform: 'uppercase', background: status.bg, color: status.color }}>{status.label}</span>
+            <span data-status-chip style={{ ...CHIP, textTransform: 'uppercase', background: status.bg, color: status.color }}>{lateAnswers?.headline || status.label}</span>
           </div>
           <WorkloadReceipt receipt={entry.workloadReceipt} showGrade={showGrade && !feedbackHeld} />
           {sections.length > 0 && (
@@ -394,6 +408,7 @@ export default function StudentDashboardView({
             {!finished && <>{dates.dueLine}{dates.finalLine ? ` · ${dates.finalLine}` : ''}</>}
             {!finished && entry.dueTodayInProgress && <strong data-due-today="" style={{ color: 'var(--mm-text)' }}> · Due today</strong>}
             {finished && !excused && dates.dueLine}
+            {lateAnswers && <span data-late-answers="" style={{ display: 'block', color: 'var(--mm-text)' }}>{lateAnswers.sentence}</span>}
             {reopenedLine && <><br /><strong data-reopened-work style={{ color: 'var(--mm-success-text)' }}>{reopenedLine}.</strong></>}
             {late && !reopenedLine && <><br /><strong style={{ color: 'var(--mm-warning-text)' }}>Late work is still open for {formatRemainingTime(lifecycle.millisecondsRemaining)}.</strong></>}
             {dolOpensAt && !waitLine && <><br />{EXIT_TICKET} opens at {dolOpensAt}.</>}
@@ -530,6 +545,12 @@ export default function StudentDashboardView({
               {whatChangedUpdatesLabel(whatChangedUnseenCount)} <span aria-hidden="true">→</span>
             </button>
           </p>
+        )}
+
+        {studentId && hasClosedWork && (
+          <Suspense fallback={null}>
+            <HomeLateAnswers studentId={studentId} teacherGrades={teacherGrades} groups={groups} watch={watchLateAnswers} onWords={setWaitingWords} />
+          </Suspense>
         )}
 
         {/* What else is waiting, in one row: each count opens Assignments on

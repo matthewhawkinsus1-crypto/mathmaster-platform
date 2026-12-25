@@ -25,6 +25,7 @@ import { SECTION_STATE, describeSectionWait } from '../lessonSections.js';
 import { GRADE_STATUS } from '../studentGradeCenterModel.js';
 import { CLOSED_WORK, DUE_WORDS, SEE_RESULTS } from '../studentWords.js';
 import { formatWhenDate, formatWhenDateTime, formatWhenTime, toWhenDate } from '../studentWhen.js';
+import { WAITING_FOR_TEACHER, lateAnswerWords } from '../lateAnswerWords.js';
 import { LATE_PASS_OFFER } from '../../rewards/latePassCandidates.js';
 
 const list = (value) => (Array.isArray(value) ? value : []);
@@ -101,9 +102,10 @@ const chip = (kind, icon, text) => ({ kind, icon, text });
 
 /**
  * The one chip that matters most on a row. `dueInChip`: a phone row has no Due
- * column, so its plain "To do" says when it is due instead.
+ * column, so its plain "To do" says when it is due instead. `waiting`: how
+ * many late answers wait for the teacher.
  */
-export const nextChipFor = (row, { window = null, hideCountdowns = false, nowValue = Date.now(), dueInChip = false } = {}) => {
+export const nextChipFor = (row, { window = null, hideCountdowns = false, nowValue = Date.now(), dueInChip = false, waiting = 0 } = {}) => {
   const now = toWhenDate(nowValue) || new Date();
   if (row.excused) return chip('neutral', '—', 'Excused');
   if (window) return chip('pass', '⏰', `Late Pass · ${latePassLeftText(window, { hideCountdowns, nowValue })}`);
@@ -113,6 +115,7 @@ export const nextChipFor = (row, { window = null, hideCountdowns = false, nowVal
   const recovery = list(row.recovery)[0];
   if ((recovery || row.canRecover) && !row.canContinue) return chip('recovery', '↻', recoveryWords(recovery?.phase));
   if (isClosed(row)) {
+    if (lateAnswerWords(row.gradeEntry, waiting)?.headline) return chip('progress', '◷', WAITING_FOR_TEACHER);
     if (row.bucket === BUCKET.COMPLETED) return chip('done', '✓', 'Done');
     return Number(row.questionsAttempted) > 0 ? chip('neutral', '—', CLOSED_WORK.label) : chip('late', '✕', 'Missing');
   }
@@ -202,7 +205,7 @@ export const weeklyPathRow = (progress) => {
  * hands buildStudentAssignmentsCenter.
  */
 export const buildNextAssignments = ({
-  tab = NEXT_TAB.TO_DO, reopenable = [], windows = [], passesHeld = 0, weeklyPath = null, hideCountdowns = false, ...input
+  tab = NEXT_TAB.TO_DO, reopenable = [], windows = [], passesHeld = 0, weeklyPath = null, hideCountdowns = false, waitingAnswers = {}, ...input
 } = {}) => {
   const center = buildStudentAssignmentsCenter(input);
   const nowValue = input.nowValue ?? Date.now();
@@ -212,10 +215,11 @@ export const buildNextAssignments = ({
     const window = windowOf.get(row.assignmentId) || null;
     return { ...row, window, tabs: nextTabsFor(row, { reopenable: canReopen }) };
   };
+  const chipOf = (row, extra) => nextChipFor(row, { window: row.window, hideCountdowns, nowValue, waiting: waitingAnswers[row.assignmentId], ...extra });
   const drawn = (row, inTab) => ({
     ...row,
-    chip: nextChipFor(row, { window: row.window, hideCountdowns, nowValue }),
-    phoneChip: nextChipFor(row, { window: row.window, hideCountdowns, nowValue, dueInChip: true }),
+    chip: chipOf(row),
+    phoneChip: chipOf(row, { dueInChip: true }),
     dueText: nextDueText(row.dueAt, { nowValue }),
     doneText: !row.isTestCycle && Number(row.questionsTotal) > 0 ? `${row.questionsDone} of ${row.questionsTotal}` : '—',
     grade: nextGradeCell(row.gradeEntry),
