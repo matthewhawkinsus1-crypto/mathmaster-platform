@@ -286,7 +286,7 @@ index 00d106367..883e6b8bf 100644
  
  /* ------------------------------------------------------------ Columns (mock-up 04) */
 diff --git a/tests/browser/newStudentViewQuestion.mjs b/tests/browser/newStudentViewQuestion.mjs
-index 603a1461d..a43198719 100644
+index 97f49ebe9..29305065e 100644
 --- a/tests/browser/newStudentViewQuestion.mjs
 +++ b/tests/browser/newStudentViewQuestion.mjs
 @@ -427,6 +427,84 @@ const frame = () => [

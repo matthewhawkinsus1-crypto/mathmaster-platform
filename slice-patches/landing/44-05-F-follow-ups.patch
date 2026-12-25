@@ -147,7 +147,7 @@ index a7147074d..b53536b64 100644
  /* Under 500px the bars would leave the work a quarter of the window, so the places are one press away, behind the
     strip's way out, as on an upright phone. The other side of COLUMNS_QUERY's height (questionFrameModel.js). */
 diff --git a/tests/browser/newStudentViewQuestion.mjs b/tests/browser/newStudentViewQuestion.mjs
-index 1a122103a..71c19e161 100644
+index 88482d3d6..c9f165350 100644
 --- a/tests/browser/newStudentViewQuestion.mjs
 +++ b/tests/browser/newStudentViewQuestion.mjs
 @@ -505,6 +505,61 @@ const frame = () => [

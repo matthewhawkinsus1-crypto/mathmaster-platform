@@ -5247,10 +5247,10 @@ index 000000000..00d106367
 +}
 diff --git a/tests/browser/newStudentViewQuestion.mjs b/tests/browser/newStudentViewQuestion.mjs
 new file mode 100644
-index 000000000..395e4a3ac
+index 000000000..28231a328
 --- /dev/null
 +++ b/tests/browser/newStudentViewQuestion.mjs
-@@ -0,0 +1,690 @@
+@@ -0,0 +1,695 @@
 +/*
 + * THE NEW STUDENT VIEW'S QUESTION FRAME, BY KEYBOARD ALONE (the build's slice 5;
 + * src/app/student/next/StudentQuestionFrame.jsx).
@@ -5886,6 +5886,11 @@ index 000000000..395e4a3ac
 +      check(words.test(text), label, text);
 +    })),
 +    row('an example closed on work that takes no cursor', { where: 'classwork/8', prepare: (page) => page.addInitScript(() => { window.__mmKeepExample = true; }) }, async (page, label) => {
++      await page.keyboard.press('Escape'); await page.waitForTimeout(700);
++      check(!await opened(page, '[data-example-dialog]') && await page.evaluate(() => document.activeElement.matches('[data-work-heading]')), `${label}, gives focus to the work's own heading`, await active(page));
++    }),
++    row('an example closed on work with no cursor and no heading', { where: 'classwork/8', prepare: (page) => page.addInitScript(() => { window.__mmKeepExample = true; }) }, async (page, label) => {
++      await page.evaluate(() => document.querySelectorAll('[data-work-heading]').forEach((heading) => heading.removeAttribute('data-work-heading')));
 +      await page.keyboard.press('Escape'); await page.waitForTimeout(700);
 +      check(!await opened(page, '[data-example-dialog]') && await page.evaluate((selector) => document.activeElement.matches(selector), device === 'phone' ? '[data-question-tools]' : '[data-hint-control]'), `${label}, gives focus to ${device === 'phone' ? 'Tools' : 'Hint'}`, await active(page));
 +    }),

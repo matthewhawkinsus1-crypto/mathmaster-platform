@@ -1685,7 +1685,7 @@ index 000000000..7b5d683fe
 +console.log(`\n${checks} checks passed.`);
 +process.exit(0);
 diff --git a/tests/browser/newStudentViewQuestion.mjs b/tests/browser/newStudentViewQuestion.mjs
-index 395e4a3ac..603a1461d 100644
+index 28231a328..97f49ebe9 100644
 --- a/tests/browser/newStudentViewQuestion.mjs
 +++ b/tests/browser/newStudentViewQuestion.mjs
 @@ -446,7 +446,7 @@ const frame = () => [

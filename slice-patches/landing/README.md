@@ -11,18 +11,19 @@ Cut on **`main` `c87620a6588f`**, 25 December. Plain `git apply --index`, in thi
 - **Audits:** eleven took the set of 23 December; eight took `46` and `47`. Eleven also took groups 2 to 4 and file `71` as cut on `ec2d0ec5700a`, and matched every checksum and tree. This cut's records, `950-join.diff`, `67` and `68` have not been read.
 - **The records** (`docs/plans/switch-ledger/src/`) are cut for each group against the group before it, because the ledger compares a pull request with the `main` it goes on. Every hunk is in box (b).
 - **#1013 is on `main`** (it brought #1005). One hand join, in `41`: `newStudentViewBarText.mjs` keeps `main`'s root size for larger text and this set's five places. `22`, `52`, `61`, `72` and `81` sit beside new lines of `main`'s; their own lines are the same.
+- **`31`, one browser driver only, also differs from the audited file (not yet read by an audit).** `main` now gives focus to the work's own heading when an example closes on work that takes no cursor. `newStudentViewQuestion.mjs` expects that, and holds Hint and Tools, the older places, with the heading's mark taken off.
 - **New, not yet read by an audit: `67` and `68`**, the frame lane's `SV-2e` and the question lane's `05-G`, held until larger text grew at the page's root on `main`. Without them the new view's words grow twice for a student with larger text. The switch must not go on without them.
 - **Land the groups in order, and check the next one again if `main` moved.** If the switch list or `vite.config.js`'s imports clash, run `slice-patches/make-room.mjs`.
 - **The switch must not go on without group 9:** "Practice this skill" on the new assignment page opens no skill until then.
 
 | Group | What | Patches | Size | Tree after |
 | --- | --- | --- | --- | --- |
-| 2 to 4 | Home, the question frame, the frame and one full screen | 12 | 75 files, 4994 added, 123 removed | `cc4a79aa62f9e32e6afdf642924b95b0a0b84314` |
-| 5 | Late Pass copy, Grades, "Hide grade" | 3 | 47 files, 1970 added, 33 removed | `63292a93cef4bf3bcf7ac8e82862942bd7126c47` |
-| 6 | Late Passes, the way out, live rounds, a refused full screen, larger text once | 8 | 42 files, 976 added, 104 removed | `5234a010926b993122c0113bcdc5a6d97e5b170a` |
-| 7 | My Path, Recovery, Test Cycle, Tests, Rewards | 2 | 40 files, 1429 added, 33 removed | `2c7e64fac0d5ddb0bd4a4e6dbc87fa9d40d76e79` |
-| 8 | Home on demand, the first-load check, Live Challenge | 4 | 35 files, 805 added, 56 removed | `93855fded52901a86174924780469bd603d47b74` |
-| 9 | The new Home under the first-load limit | 2 | 44 files, 838 added, 227 removed | `ecb54cbe2cd48508e3182ceebfba2980ff633a3f` |
+| 2 to 4 | Home, the question frame, the frame and one full screen | 12 | 75 files, 4999 added, 123 removed | `7c1c4cad82794cd777072568aeaac5e06459ff22` |
+| 5 | Late Pass copy, Grades, "Hide grade" | 3 | 47 files, 1970 added, 33 removed | `53c989196f05563d466c95fac417d2fbb59243de` |
+| 6 | Late Passes, the way out, live rounds, a refused full screen, larger text once | 8 | 42 files, 976 added, 104 removed | `a2f21646983793fb36401b418f4ffbcfc2dab5c2` |
+| 7 | My Path, Recovery, Test Cycle, Tests, Rewards | 2 | 40 files, 1429 added, 33 removed | `e2ceac04a1f88565d7630661615c13e55d44a6ea` |
+| 8 | Home on demand, the first-load check, Live Challenge | 4 | 35 files, 805 added, 56 removed | `21d494666e6e446e742caec78b5d18bb5ed15b5c` |
+| 9 | The new Home under the first-load limit | 2 | 44 files, 838 added, 227 removed | `6895cfe801525313629d335bc0cfe0bad5cabfaf` |
 
 ## Group 2 to 4: Home, the question frame, the frame and one full screen
 
@@ -31,56 +32,56 @@ Cut on **`main` `c87620a6588f`**, 25 December. Plain `git apply --index`, in thi
 | `21-SV-4-1-screen.patch` | `4e5f9d59864e617a47446a6d660ff8eebe73caca25a44871e075a1d35059e8ee` | `dbc479d2c7a5` |
 | `22-SV-4-2-mount-after-TV-1.patch` | `4b0bbbf69d4f58cb1d975ab905115d6cdfd2fc4f6f99984f106c3c69dfa64a73` | `48564097ee59` |
 | `23-SV-4-2b-estimate.patch` | `3cc70f849f5066549715666de88a22e63d65686e46aa577da1aaad73de143012` | `3d5ea4b77049` |
-| `31-05-A-on-SV-4.patch` | `469835638cd52a9672f0eed75225aeeb50c465fe0b888333eb20648396b4436a` | `4e601c39a74f` |
-| `32-05-C-on-SV-4.patch` | `5078f76fe28a14e0d5f7a73c9112fad1530fe21b57b02414a2ef982ae9c94006` | `b488e30fb031` |
-| `41-SV-1c-on-05-C.patch` | `bf4a4f5096c6fe97267f7164808f5a4ec885cc3b8f428d346a01716724c181d0` | `a899b8b4aa21` |
-| `42-05-D-one-full-screen.patch` | `d08efb8136f4e213af753904467ccc7db00b55462718269dbb75ccce6fbf0982` | `7ae1e0752d80` |
-| `43-05-E-short-window.patch` | `3c5e5e5fc04998843fd191307b3580068631eb38f4725702015cc04dcf83f1f7` | `364ddfb18f63` |
-| `44-05-F-follow-ups.patch` | `12ab1175aa3086411985203f63555555b0ae6f0c8addd364134c2ad5f6f04525` | `75cf1a3acfb9` |
-| `45-05-H-three-owed-checks.patch` | `e15f1ba100c5e90ff6044b40a677742ee72db90b88aaf0419913404a1b312a09` | `ca1e9826bb74` |
-| `46-TOOLS-SHEET-CLOSES-FIRST.patch` | `76288d78a549dddeb6154d271701d8f1112f68f9efbdab0eac352a2a1c436e45` | `36553803e2b1` |
-| `47-05-I-way-on-is-whole.patch` | `082d27eb3ba8f7f695adcd43685c723cbe38ad432b4ceb07413dc3c64a673645` | `cc4a79aa62f9` |
+| `31-05-A-on-SV-4.patch` | `823a5f91d49772d3a18ed2f912eadf1279e368deb9923d27ba4e2af4e038efc1` | `b3b4b27a4c85` |
+| `32-05-C-on-SV-4.patch` | `5078f76fe28a14e0d5f7a73c9112fad1530fe21b57b02414a2ef982ae9c94006` | `26a779b9313d` |
+| `41-SV-1c-on-05-C.patch` | `c5a12a9c200219255cc3f431359f098030c06f3c10dbdc32efbe1f87ad0ef9d9` | `73b8a91a2469` |
+| `42-05-D-one-full-screen.patch` | `9513e823c88f04c30ee84604f26f6939b996c08089f62d038e9e9bb3eabd1cb1` | `b607320fa005` |
+| `43-05-E-short-window.patch` | `3c5e5e5fc04998843fd191307b3580068631eb38f4725702015cc04dcf83f1f7` | `e811416504a0` |
+| `44-05-F-follow-ups.patch` | `325317d6251093918fa027d2856ad0ec415b4520fc77aa5bb7be7aabda78aa33` | `3152159a671b` |
+| `45-05-H-three-owed-checks.patch` | `e15f1ba100c5e90ff6044b40a677742ee72db90b88aaf0419913404a1b312a09` | `c4d2f198b8ec` |
+| `46-TOOLS-SHEET-CLOSES-FIRST.patch` | `76288d78a549dddeb6154d271701d8f1112f68f9efbdab0eac352a2a1c436e45` | `6a8c1b804866` |
+| `47-05-I-way-on-is-whole.patch` | `082d27eb3ba8f7f695adcd43685c723cbe38ad432b4ceb07413dc3c64a673645` | `7c1c4cad8279` |
 
 ## Group 5: Late Pass copy, Grades, "Hide grade"
 
 | File | sha256 | Tree after |
 | --- | --- | --- |
-| `51-SV-2a-late-pass-for-the-new-view.patch` | `8ee4b5e7bc0c4a796e835cc058e9013e9c03f77f09f101b4924b13ac81ef30ce` | `790184c5135a` |
-| `52-SV-2b-grades.patch` | `3c926ee422417ce19bae2b62c0c6bbf9198736bd12f7467c4600d9d345e3fd33` | `0ccbdd045129` |
-| `53-SV-2b-join-hide.patch` | `b52735e2c91615393da22b5df510b959b581b6ba44336b89c38a9e998dacc0c8` | `63292a93cef4` |
+| `51-SV-2a-late-pass-for-the-new-view.patch` | `8ee4b5e7bc0c4a796e835cc058e9013e9c03f77f09f101b4924b13ac81ef30ce` | `24d34a74f68a` |
+| `52-SV-2b-grades.patch` | `3c926ee422417ce19bae2b62c0c6bbf9198736bd12f7467c4600d9d345e3fd33` | `9cc97e4ef471` |
+| `53-SV-2b-join-hide.patch` | `b52735e2c91615393da22b5df510b959b581b6ba44336b89c38a9e998dacc0c8` | `53c989196f05` |
 
 ## Group 6: Late Passes, the way out, live rounds, a refused full screen, larger text once
 
 | File | sha256 | Tree after |
 | --- | --- | --- |
-| `61-SV-2c-late-passes.patch` | `b7fce0709f3c02ef6adc762549c8404f8f0e9bb9967c587316daa6a4ded4b315` | `d2ad25181be7` |
-| `62-SV-2d-hand-over-the-way-out.patch` | `0ef7dd79e0bac2dc1897435bd53f4288491ba5401736ff60a5368c4a7318e8fe` | `dae46b063a63` |
-| `63-SV-2f-under-a-live-round.patch` | `8fc2b2096992ce2c4dd2c72aeee4dd4bd97863a85ea7e70b3643530c45e2e2de` | `8adf81916977` |
-| `64-T-2-frame-tests.patch` | `5ecc7a2bc18d3fe302cb8aec0b3ebf48498e9f431808eb4a7ec13ccde8818cce` | `0582b4483e43` |
-| `65-T-3-grades-tests.patch` | `725a1792e22cce7d8ae917b3f2bd32d932413a340a9335fcaa8f7fd1354dbe94` | `c0e5606d5a66` |
-| `66-SV-2g-full-screen-refused.patch` | `bb8a9b936d08deb9adb4b6fc21c5469b672203fef36a4249ef291bfcca36caa2` | `817f0e9f2b14` |
-| `67-SV-2e-larger-text-once.patch` | `2199082be251166ac3de91cbd6f82374d1b005659aa074def4d83159ad4fcc38` | `a557c6272316` |
-| `68-05-G-larger-text-once.patch` | `e6dd6acc9d1ac40b9b8e920df6d51b0658da69a96ca59fdde8f47f9361038abc` | `5234a010926b` |
+| `61-SV-2c-late-passes.patch` | `b7fce0709f3c02ef6adc762549c8404f8f0e9bb9967c587316daa6a4ded4b315` | `6d16d08fa087` |
+| `62-SV-2d-hand-over-the-way-out.patch` | `0ef7dd79e0bac2dc1897435bd53f4288491ba5401736ff60a5368c4a7318e8fe` | `e4c04057c0d7` |
+| `63-SV-2f-under-a-live-round.patch` | `8fc2b2096992ce2c4dd2c72aeee4dd4bd97863a85ea7e70b3643530c45e2e2de` | `2c75fc5c5822` |
+| `64-T-2-frame-tests.patch` | `5ecc7a2bc18d3fe302cb8aec0b3ebf48498e9f431808eb4a7ec13ccde8818cce` | `8e60f9387ac9` |
+| `65-T-3-grades-tests.patch` | `725a1792e22cce7d8ae917b3f2bd32d932413a340a9335fcaa8f7fd1354dbe94` | `3e10ec98657e` |
+| `66-SV-2g-full-screen-refused.patch` | `bb8a9b936d08deb9adb4b6fc21c5469b672203fef36a4249ef291bfcca36caa2` | `269941244135` |
+| `67-SV-2e-larger-text-once.patch` | `2199082be251166ac3de91cbd6f82374d1b005659aa074def4d83159ad4fcc38` | `d131755c81a3` |
+| `68-05-G-larger-text-once.patch` | `e6dd6acc9d1ac40b9b8e920df6d51b0658da69a96ca59fdde8f47f9361038abc` | `a2f216469837` |
 
 ## Group 7: My Path, Recovery, Test Cycle, Tests, Rewards
 
 | File | sha256 | Tree after |
 | --- | --- | --- |
-| `71-SV-6-1-places.patch` | `06c94b2bfd5182ef634fefea4df6894ed1746885c9c055f849c74503fe96d6cd` | `9f16148c8e20` |
-| `72-SV-6-2-mount.patch` | `d54de9c17e5fe54a59b7fe43c2bdfde252ca78aaa9b76d8acc3ac5672d9607fe` | `2c7e64fac0d5` |
+| `71-SV-6-1-places.patch` | `06c94b2bfd5182ef634fefea4df6894ed1746885c9c055f849c74503fe96d6cd` | `caa7c95d114d` |
+| `72-SV-6-2-mount.patch` | `d54de9c17e5fe54a59b7fe43c2bdfde252ca78aaa9b76d8acc3ac5672d9607fe` | `e2ceac04a1f8` |
 
 ## Group 8: Home on demand, the first-load check, Live Challenge
 
 | File | sha256 | Tree after |
 | --- | --- | --- |
-| `81-SV-4-3-home-on-demand.patch` | `7bd35ee10069b0b2183ae8769ee55d1440d0638a2a2d2cb3376e44b3898b65e9` | `65186c6767ea` |
-| `82-SV-6-3-first-load-check.patch` | `6a2bf433a62f35a60ed2a20add43955a831a6d31fbe6cca897fc5fc32288a2a5` | `e1fb91181b21` |
-| `83-SV-6-4-live-challenge.patch` | `f42a56a33139ff65235f62dfb0cf175629428991bbaae9841500f82b6345c0dc` | `a9c635f4f0a0` |
-| `84-SV-6-5-live-challenge-mount.patch` | `955a2988919a20b75539e2b1b402e82cc01f75394eb428dc5ef3baab94fcb90e` | `93855fded529` |
+| `81-SV-4-3-home-on-demand.patch` | `7bd35ee10069b0b2183ae8769ee55d1440d0638a2a2d2cb3376e44b3898b65e9` | `06cbe9a9f536` |
+| `82-SV-6-3-first-load-check.patch` | `6a2bf433a62f35a60ed2a20add43955a831a6d31fbe6cca897fc5fc32288a2a5` | `eb9a855050c6` |
+| `83-SV-6-4-live-challenge.patch` | `f42a56a33139ff65235f62dfb0cf175629428991bbaae9841500f82b6345c0dc` | `45ec31575ce2` |
+| `84-SV-6-5-live-challenge-mount.patch` | `955a2988919a20b75539e2b1b402e82cc01f75394eb428dc5ef3baab94fcb90e` | `21d494666e6e` |
 
 ## Group 9: The new Home under the first-load limit
 
 | File | sha256 | Tree after |
 | --- | --- | --- |
-| `91-SV-4-4-first-load.patch` | `c5dae72def57949d3cfda0dce33c2154c71a6e429571589f448fc887ba4d723f` | `9d018cb4fa8d` |
-| `92-SV-4-5-never-mounted-again.patch` | `23a800ab2fca3dca0b32dac41e3e588053edd205197723be11c315d4edd548c2` | `ecb54cbe2cd4` |
+| `91-SV-4-4-first-load.patch` | `c5dae72def57949d3cfda0dce33c2154c71a6e429571589f448fc887ba4d723f` | `7664353fe2bf` |
+| `92-SV-4-5-never-mounted-again.patch` | `23a800ab2fca3dca0b32dac41e3e588053edd205197723be11c315d4edd548c2` | `6895cfe80152` |
