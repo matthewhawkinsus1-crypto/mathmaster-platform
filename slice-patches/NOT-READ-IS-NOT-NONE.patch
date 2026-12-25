@@ -338,12 +338,12 @@ index 000000000..0ad264dd8
 +]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/StudentRecordsGate.jsx.json b/docs/plans/switch-ledger/src/components/teacher/StudentRecordsGate.jsx.json
 new file mode 100644
-index 000000000..0a136ffa2
+index 000000000..df05a2c9b
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/teacher/StudentRecordsGate.jsx.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"05a6185c603845ba","at":"+1,45 (added)","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"}
++{"key":"4410ffe8d4ed8873","at":"+1,51 (added)","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/WeeklyPathControls.jsx.json b/docs/plans/switch-ledger/src/components/teacher/WeeklyPathControls.jsx.json
 index 15b5e7669..42143c271 100644
@@ -1242,10 +1242,10 @@ index 000000000..8277ae340
 +}
 diff --git a/src/components/teacher/StudentRecordsGate.jsx b/src/components/teacher/StudentRecordsGate.jsx
 new file mode 100644
-index 000000000..b17c9cb23
+index 000000000..c96401544
 --- /dev/null
 +++ b/src/components/teacher/StudentRecordsGate.jsx
-@@ -0,0 +1,45 @@
+@@ -0,0 +1,51 @@
 +/*
 + * A SCREEN MADE FROM EVERY STUDENT'S GRADES WAITS FOR THEM.
 + *
@@ -1258,7 +1258,7 @@ index 000000000..b17c9cb23
 + *
 + * `mode`: the workspace's teacherStudentDataMode (app/teacher/useTeacherRosterData.js).
 + */
-+import { useEffect, useState } from 'react';
++import { Suspense, useEffect, useState } from 'react';
 +import { failedRead } from '../../platform/teacher/failedReads.js';
 +
 +export const STUDENT_RECORDS_SLOW_MS = 12_000;
@@ -1288,8 +1288,14 @@ index 000000000..b17c9cb23
 +  );
 +}
 +
++// The screen's own code may first be asked for when the grades arrive. The wait for it stays here: left to the
++// workspace's boundary it hid the whole page for a moment, and the keyboard's place in it was lost.
 +export default function StudentRecordsGate({ mode, children }) {
-+  return mode === 'full' ? children : <StudentRecordsNote mode={mode} />;
++  return (
++    <Suspense fallback={<StudentRecordsNote mode="loading-full" />}>
++      {mode === 'full' ? children : <StudentRecordsNote mode={mode} />}
++    </Suspense>
++  );
 +}
 diff --git a/src/components/teacher/WeeklyPathControls.jsx b/src/components/teacher/WeeklyPathControls.jsx
 index 11855789b..4e645d470 100644
@@ -1797,6 +1803,37 @@ index 000000000..48eaa0e3b
 +  status.noteParentContactsReadFailed();
 +  assert.match(text(mount(Center, { contacts: [] }).output), /The contact history could not be read\./);
 +  status.noteParentContactsReadStarted();
++});
+diff --git a/tests/platform/gradesWaitStaysInItsPlace.test.mjs b/tests/platform/gradesWaitStaysInItsPlace.test.mjs
+new file mode 100644
+index 000000000..867c20260
+--- /dev/null
++++ b/tests/platform/gradesWaitStaysInItsPlace.test.mjs
+@@ -0,0 +1,25 @@
++// THE GRADES ARRIVE BEFORE THE SCREEN'S OWN CODE DOES: ONLY THE SCREEN WAITS, NOT THE PAGE ROUND IT.
++//
++// Without a boundary of its own the wait for the gradebook's code hid the
++// whole page for a moment, and the keyboard's place in it was lost ("Open
++// Grades" on Your school: yourSchoolJourneys.mjs "and the focus is on it").
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { createElement as h, lazy } from 'react';
++import { renderToStaticMarkup } from 'react-dom/server';
++import { startAppModuleLoader } from './helpers/appModuleLoader.mjs';
++
++let loader;
++test.before(async () => { loader = await startAppModuleLoader(); });
++test.after(() => loader.close());
++
++test('a screen whose code is on its way waits inside the gate, and the page round it stays', async () => {
++  const { default: Gate } = await loader.ssrLoadModule('/src/components/teacher/StudentRecordsGate.jsx');
++  globalThis.window ||= globalThis;
++  const OnItsWay = lazy(() => new Promise(() => {}));
++  const page = renderToStaticMarkup(h('main', null, h('h2', null, 'Gradebook'), h(Gate, { mode: 'full' }, h(OnItsWay))));
++  assert.match(page, /<h2>Gradebook<\/h2>/);
++  assert.match(page, /role="status"/);
++  // With its code here, the screen itself.
++  assert.match(renderToStaticMarkup(h(Gate, { mode: 'full' }, h('p', null, 'The grades'))), /<p>The grades<\/p>/);
 +});
 diff --git a/tests/platform/teamsSyncPanel.test.mjs b/tests/platform/teamsSyncPanel.test.mjs
 index 04144dbe1..37376a390 100644
