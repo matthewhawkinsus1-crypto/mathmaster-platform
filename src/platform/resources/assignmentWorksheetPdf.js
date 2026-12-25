@@ -8,6 +8,7 @@ import { PRINT_OUTPUT_MODES, worksheetFileName } from './assignmentWorksheetPdfM
 import { graphsAcross, renderWorksheetVisual as drawVisual } from './assignmentWorksheetVisuals.js';
 import { breakLongWords, formulaPieces, pictureCodeAsWords, wordPieces } from './worksheetLongContent.js';
 import { answerLinePieces, withDrawnRoots, worksInDecimals } from './answerLineWords.js';
+import { askedOnPaper } from './worksheetPaperWords.js';
 import { flowQuestionsOntoPages, fontsArrived, squeezedRoom, whereTheyAre } from './worksheetPageFlow.js';
 
 const PAGE_WIDTH = 816;
@@ -609,7 +610,7 @@ const buildPages = async (model) => {
 
   try {
     await flowQuestionsOntoPages({
-      sections: (model.sections || []).map((section) => ({ label: section.label, questions: section.questions || [] })),
+      sections: (model.sections || []).map((section) => ({ label: section.label, questions: (section.questions || []).map(askedOnPaper) })),
       card: (question) => questionNode(question, model.outputMode),
       continuedCard,
       notice: noticeCard,

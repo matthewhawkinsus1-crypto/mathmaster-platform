@@ -44,6 +44,7 @@ const SHARED_AND_MEASURED = {
     './assignmentWorksheetVisuals.js',
     './worksheetLongContent.js',
     './worksheetPageFlow.js',
+    './worksheetPaperWords.js',
   ],
 };
 
