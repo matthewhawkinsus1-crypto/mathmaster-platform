@@ -9,6 +9,8 @@ One series of 17 commits, one file each (`git am slice-patches/set-d-third/*.pat
 - **Audit one took `../set-d-second/` as a whole** (22:21 UTC, 25 December). Its word on this folder is asked for.
 - **Owner's yes:** O88, 25 December: in, switched off.
 
+**The fourth set is final (assignments lane, 22:59 UTC, `487e4253f7`): tree `1b5c06bf98b3…`.** These 17 are its commits 66 to 82; their added and removed lines were compared, 17 of 17 the same.
+
 ## What ran on this base
 
 | What | Result |
@@ -16,7 +18,7 @@ One series of 17 commits, one file each (`git am slice-patches/set-d-third/*.pat
 | Switch ledger, whole set in one step | 0 on `1d0c8fcc1c88`; on the fourth set as above |
 | This tool's own tests, the blank-answer tests and `switchLedger.test.mjs`, on the end tree | 120 of 120 |
 | The same tests, `pass3BrowserDriversInCi` and `caseReviewQuestionKinds`, on the fourth set's end tree | 241 of 241 |
-| Near tests, 344 files, on a tree that differs from the fourth set's end tree in three CI files only | running; the count comes here |
+| Near tests, 344 files, on a tree that differs from the fourth set's end tree in three CI files only | 4,721 of 4,722. The one red is the fourth set's own meeting of an approved wording (its commit 59) with a digest the third set pinned; it is mended in the final set |
 | Built site, every switch off, against the base's | byte for byte the same, 825 files; first load +0, +0, +0 |
 | First load with this switch on, for the day it is asked | +0, +346, +358 bytes (sign-in, student Home, teacher Home); the budget check passes both ways |
 | Browser jobs | **not run on this base.** 7 of 7 passed on `28507a816231` with the same added and removed lines (`../set-d-second/README.md`); the fourth set's own run covers this one |
