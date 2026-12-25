@@ -30,7 +30,14 @@ The owner's yes is to group 14, 16:23 UTC. **Where a patch does less than its li
 | `11-ENDPOINT-EXAMPLE-FITS` | `ef00e3b6f737dc8431d701e151d9495a789f499efa71eb84e40e0486e85fc2f0` | `f543e4d174c6` |
 | `12-KEYPAD-LABELS-WHOLE` | `3a795f7d8e92d61c2b7f43266d8dca56eba00dd23f790ddffae83e205500e642` | `78293b55f8bf` |
 
-With the seven: tree `92943eb21a6f`. Ledger exit 0 for each. Patch 12: its own test, `switchLedger.test.mjs` and every keypad test, 108 of 108; first load unchanged. The other nearby platform tests of the three are still running. First load by content with patch 10: sign-in 0, student Home and teacher Home 2 bytes fewer. Patch 11's file is not in the first load. **Patch 11 changes one expectation of main's:** `tests/platform/intervalNumberLineAdaptiveV6.test.mjs` asked for "Exact endpoint, e.g. -13/8" and asks for "Endpoint, e.g. -13/8". Main's own copy, run on the patch, is red at that one test and passes the other seven. Pictures, before and after: [10](walk-new-student-view/13-exit-ticket-one.jpg), [11](walk-new-student-view/14-endpoint-example.jpg), [12](walk-new-student-view/15-keypad-labels.jpg) (before above, after below, larger text on).
+With the seven: tree `92943eb21a6f`. Ledger exit 0 for each.
+
+**Patch 12 meets the student screens lane's row 261** (`14-ROW-261-PHONE-DIGIT-PAD`, `fc69cdbfaf5e`, waiting for the owner): the same style block of `MathInput.jsx`. The lines join as they are; only the ledger file does not. So there are two cuts, and one of them is used:
+
+- without row 261: `12-KEYPAD-LABELS-WHOLE`, above;
+- after row 261: `12-KEYPAD-LABELS-WHOLE-ON-ROW-261`, sha256 `0a1fcdd020c5947b7b8e6a3f85f27bce6dfdeebd354c41af6590be47eae4c549`, tree `d519db0030d1` on #1013's head with row 261. The product and test lines are the same. Ledger exit 0; both patches' own tests and every keypad test, 111 of 111. Not opened in a browser together.
+
+Patch 12: its own test, `switchLedger.test.mjs` and every keypad test, 108 of 108; first load unchanged. The other nearby platform tests of the three are still running. First load by content with patch 10: sign-in 0, student Home and teacher Home 2 bytes fewer. Patch 11's file is not in the first load. **Patch 11 changes one expectation of main's:** `tests/platform/intervalNumberLineAdaptiveV6.test.mjs` asked for "Exact endpoint, e.g. -13/8" and asks for "Endpoint, e.g. -13/8". Main's own copy, run on the patch, is red at that one test and passes the other seven. Pictures, before and after: [10](walk-new-student-view/13-exit-ticket-one.jpg), [11](walk-new-student-view/14-endpoint-example.jpg), [12](walk-new-student-view/15-keypad-labels.jpg) (before above, after below, larger text on).
 
 **WITHDRAWN: 3 and 8.**
 
