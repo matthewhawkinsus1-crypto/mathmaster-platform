@@ -2,6 +2,37 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## 25 December 2026, 20:51 UTC: joined set F, read as a whole, both forms: TAKE
+
+**Covers:** `claude/lane-polish-fixes-teacher-data` at `a532cc981`, 17 files, applied by me with `git am` in order.
+
+| Form | On | My end tree, the lane's | Ledger in one step | Verdict |
+|---|---|---|---|---|
+| `slice-patches/set-f-after-set-b/`, **the one to land** | set B's 50 files, `e52967820af1`, which I built from its folder | `fc6154ea2a12e7a815026b68c31bf9df79d3372d` | 0 from set B, and 0 from `92c7fee40ce2` | **TAKE**, once set B has its own word |
+| `slice-patches/set-f/` | `92c7fee40ce2`, `4332f4695177` | `c5d8cfa666c82f4617c0413d8f36a37b364a794c` | 0 | **TAKE**, only if set B does not go first |
+
+**Is every line its source's? Yes, by script, for all 17 files in both forms:** each added and removed line of code, test and note, and each ledger record by file, key, box and reason. **In the four joined records nothing is lost and no reason is changed.**
+
+**Where set F meets set B:** the README names three source files. There are two more, a CI list (`scripts/lib/ciAreas.mjs`) and its test (`pass3BrowserDriversInCi.test.mjs`): each set adds its own line and both are there. In `StudentLearningProfileView.jsx` set B changes the layout and set F the words, side by side. I looked through all tests and scripts for a check that still asks for words set F takes away: none.
+
+**The three parts I had not read before:**
+
+- **13, "practice" in a Recovery:** one word in three places; the four expected sentences change with it, as strict as before. **For the lead: it is not the last "practise" on a student's screen.** My Math Path ("To open this skill, practise this first:", "Anything else you practise this week is extra."), the test card and the practice after a last miss still have it. No fault of this patch.
+- **14, a section's name on one line:** the new student view only.
+- **17, the question's dialog after leaving:** each of the three dialogs asks again whether its question is still the one on the page. I broke it three ways, all red.
+
+**Run by me on the form to land:**
+
+- Platform tests: 4,914 of 4,916 in 462 files, none skipped. **The two red ones are red on `92c7fee40ce2` alone,** which I checked: the count of built-in questions on the answer key, and the figures to match on worksheets. `choiceBoxKeysAreOptions` is red there too. All three are on the lead's list of nine, and all are the base's to mend.
+- **The secure Test's server suites** on the emulator, behind the block, since file 1 changes a server file: 130 of 130.
+- Browser: the Learning Profile on a phone (set B's check, with set F's words), levels on Home, the dialog after leaving, the new student view's screens, the standards page, and the Case review (40 runs): all pass. What the new CI step runs I ran earlier today on row 24's own tree: 53 checks, no findings.
+- The repository's lint 0. No test is skipped, and none is taken away.
+- First load by content, either form: sign-in +0, student Home 10 bytes less, teacher Home 1,886 less.
+
+**At release:** file 1's seven server functions first, then the site. No rule, no index. File 16 changes one workflow.
+
+**Not run by me:** the whole platform suite, the rest of CI's browser jobs, and any browser on the other form.
+
 ## 25 December 2026, 20:26 UTC: four lanes' cuts on the integrator's second set
 
 **Covers:** the cuts below, applied from scratch in each lane's own order on `92c7fee40ce2` (tree `4332f4695177`). Every tree is the lane's. Ledger 0 for each and for each stack; own tests pass, none skipped.
