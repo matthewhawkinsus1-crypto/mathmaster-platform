@@ -1,4 +1,4 @@
-From 5d3441fba0ee873f1211fcfcecc823ddbaa55ded Mon Sep 17 00:00:00 2001
+From db28877762bb8bb6c69ed2083f43cc85798cee76 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 06:47:53 +0000
 Subject: [PATCH 1/2] The mastery matrix says its percentages are weighted
@@ -33,11 +33,11 @@ index 0000000000..b5471aafb3
 +
 +Held by `tests/platform/masteryMatrixSaysWeighted.test.mjs`.
 diff --git a/src/TexasStandardsDashboard.jsx b/src/TexasStandardsDashboard.jsx
-index f7fcefb598..c26bf4a619 100644
+index 536d38f58b..cef596c086 100644
 --- a/src/TexasStandardsDashboard.jsx
 +++ b/src/TexasStandardsDashboard.jsx
-@@ -18,7 +18,7 @@ import {
- import { legacyPerformanceTone, toneChip } from './platform/profile/performanceTone.js';
+@@ -19,7 +19,7 @@ import { legacyPerformanceTone, toneChip } from './platform/profile/performanceT
+ import { itemsForClass } from './platform/mastery/itemsForClass.js';
  import { compareStudentsByName, formatStudentName, studentIdLabel } from './platform/studentName.js';
  import {
 -  SERVER_RECORD_EXPORT_HEADERS, SERVER_RECORD_LABEL, SERVER_RECORD_NAME, SERVER_RECORD_NOTE, SERVER_RECORD_SOURCES,
@@ -45,7 +45,7 @@ index f7fcefb598..c26bf4a619 100644
    serverRecordCellText, serverRecordCodes, serverRecordExportCells, serverRecordFor, serverRecordsByStudentId,
  } from './platform/mastery/serverMasteryRecord.js';
  import { fetchTeacherServerMastery } from './platform/mastery/teacherServerMasteryReads.js';
-@@ -391,6 +391,7 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments
+@@ -414,6 +414,7 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments
          // the matrix: as a grid, the card kept its 280px and the matrix was left about 2px wide on a phone, out of sight
          // with every name in it still a Tab stop (owner review 2026-12-10, item 6). Wide screens are as they were.
          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '14px', alignItems: 'flex-start' }}>
@@ -130,9 +130,9 @@ index 0000000000..33cf54c25e
 2.43.0
 
 
-From a1d475595e89aea7e7366e631842d7b2f6425cbb Mon Sep 17 00:00:00 2001
+From 4e00fa9e77872203f44fbab332522fc1ee340252 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Thu, 24 Dec 2026 11:20:29 +0000
+Date: Fri, 25 Dec 2026 15:37:07 +0000
 Subject: [PATCH 2/2] Ledger: The mastery matrix says its percentages are
  weighted
 
@@ -144,18 +144,25 @@ Claude-Session: https://claude.ai/code/session_01L3q7PPa99SVXNGavpporeK
  create mode 100644 docs/plans/switch-ledger/src/platform/mastery/serverMasteryRecord.js.json
 
 diff --git a/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json b/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
-index 0b772f325f..e165573fd9 100644
+index c5877f0814..a1c549c798 100644
 --- a/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
 +++ b/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
-@@ -1,6 +1,8 @@
+@@ -1,6 +1,7 @@
  [
-+{"key":"1ea215610cc2a02e","at":"+21","box":"a","what":"The mastery matrix says its percentages are weighted, for the owner's yes (notes/mastery-matrix-says-weighted.md)"},
- {"key":"4a7ef48ac63084bc","at":"+357,2","box":"a","what":"The new view only (html[data-teacher-view]): the page is titled as its tab; the classic view keeps its title"},
+ {"key":"0624d14236e9323d","at":"+365","box":"a","what":"TEKS & Mastery wears the product's own buttons, for the owner's yes (notes/teks-screen-buttons.md)"},
+ {"key":"098540bf7e84e752","at":"+26","box":"a","what":"TEKS & Mastery opens on the course of the class it shows, for the owner's yes (notes/teks-opens-on-class-course.md)"},
++{"key":"1ea215610cc2a02e","at":"+22","box":"a","what":"The mastery matrix says its percentages are weighted, for the owner's yes (notes/mastery-matrix-says-weighted.md)"},
+ {"key":"224d389a5adde336","at":"+324,10","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
+ {"key":"24587d3bb1ed317e","at":"+369,7","box":"a","what":"TEKS & Mastery wears the product's own buttons, for the owner's yes (notes/teks-screen-buttons.md)"},
+ {"key":"34d9f9197338c9c5","at":"+427,4","box":"a","what":"Too few questions reads as too few questions, for the owner's yes (notes/matrix-too-few.md)"},
+@@ -15,6 +16,7 @@
+ {"key":"6f861e41e5f79bdc","at":"+1","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
  {"key":"7769dcea33095a71","at":"+344,3","box":"a","what":"The class grid and TEKS & Mastery say what a blank question does (polish walk row N69); waits for the owner's yes; notes/blank-questions-said.md"},
-+{"key":"99296abf43def6c8","at":"+394","box":"a","what":"The mastery matrix says its percentages are weighted, for the owner's yes (notes/mastery-matrix-says-weighted.md)"},
+ {"key":"90ff439ee8e4d2fd","at":"+229","box":"a","what":"TEKS & Mastery opens on the course of the class it shows, for the owner's yes (notes/teks-opens-on-class-course.md)"},
++{"key":"99296abf43def6c8","at":"+417","box":"a","what":"The mastery matrix says its percentages are weighted, for the owner's yes (notes/mastery-matrix-says-weighted.md)"},
+ {"key":"995cc06426bd4cf1","at":"+19","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
+ {"key":"99a0207f7c1f56f6","at":"+234","box":"a","what":"TEKS & Mastery opens on the course of the class it shows, for the owner's yes (notes/teks-opens-on-class-course.md)"},
  {"key":"a73d8188e83127e7","at":"+337","box":"c","what":"An attribute only the new view's styles read; nothing is drawn differently in Classic"},
- {"key":"fb878989078cee49","at":"+354","box":"a","what":"The new view only (html[data-teacher-view]): the page is titled as its tab; the classic view keeps its title"}
- ]
 diff --git a/docs/plans/switch-ledger/src/platform/mastery/serverMasteryRecord.js.json b/docs/plans/switch-ledger/src/platform/mastery/serverMasteryRecord.js.json
 new file mode 100644
 index 0000000000..b486b6bfae

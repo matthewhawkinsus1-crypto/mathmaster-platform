@@ -2,6 +2,35 @@
 
 Branch `claude/lane-demo-evidence-screens`, from `main` `5f52032a5c5c`. Newest first.
 
+## 25 December 2026, 15:50 UTC: the lane works again; two joined sets cut on `main` `bbd2fce5a9fd`
+
+Every patch below is cut on `main`'s tip `bbd2fce5a9fd5a16d15ecfcb3fb7b024e7cf42f9`, tree `6af0a9685736`. No server function in either set.
+
+| Set | sha256 | Tree after | For the owner |
+| --- | --- | --- | --- |
+| `slice-patches/SET-1-ROW-37-AND-EXPORT-BUTTON.patch` | `23cc225cf6d870eb5a78a802fb8ed9f30ce4570b15c3ab8f465d185658ad4882` | `3f0146d1bc2e522aa8e436080ed956f24808859b` | His yes **Q347** covers both |
+| `slice-patches/SET-2-OWNER-GATED-ON-SET-1.patch`, on set 1 | `155d0ed43037924c0ddf036ab3f9afcdc88cea1ce4ba5517b1d1f24c74f7a0c4` | `686d53d37588ea0a531600d7e411f390ae0d3a28` | **OWNER-GATED**, seven questions below |
+
+**What ran.** Switch ledger from `main` over both sets in one step: exit 0; from each parent: exit 0. `switchLedger.test.mjs` 14 of 14. The 69 platform test files that read a changed file, on the end tree of set 2: 679 of 679. Lint, build and first-load check: exit 0 on both trees. First load by content, names held still: set 1 adds 0; set 2 adds 0 at sign-in and 2 compressed bytes to each Home (the exam-style reader). Browser jobs of CI, `polish-screens` among them: running, 12 for set 1 and 18 for set 2. **NOT READY until they end and the audit has read these cuts.**
+
+**What moved in the new cuts.** Records' positions only, except in one patch. `TEKS-COUNTS-SUBMITTED-WORK` was joined by hand with rows 663 and 664 in `src/TexasStandardsDashboard.jsx`; its own changed lines are the same. One line of its test changed: with few questions `main` now writes the reason before the percent, so the test looks for the percent anywhere in the cell (`/\d+%/`, was `/^\d+%/`). The test was red on 3 of its 8 without that; five planted faults on the new cut are all red.
+
+**Set 2, one question each.** My recommendation is yes to all.
+
+| Patch in it | The question | Alone on `main`: sha256, tree |
+| --- | --- | --- |
+| `CCMR-COUNTS-LESSON-EXAM-QUESTIONS` (row 610) | May CCMR Readiness count exam-style questions a class answered in its lessons? Today it says nobody has met one. | `31093a527ea4`, `6eec009f48e4` |
+| `TEKS-COUNTS-SUBMITTED-WORK` | May TEKS & Mastery leave out a question a student has only started? Today one right step reads as 33%. No grade changes. | `643634268d76`, `2974bd68d073` |
+| `CLASS-PAGE-COUNTS-ALL-SUPPORTS` | May the class page count every student with supports? | `e41bbe4c7f7a`, `03310c235a2b` |
+| `GRADE-EXPORT-ALREADY-EXPORTED` (row 440) | May Grade Export say how many of a class's exports went out before? | `7cf2f0cbfa3d`, `d7a24ffb897f` |
+| `HONORS-MIX-READS-SECTIONS` | May the Honors mix read the questions of today's lessons? | `aa73e0debb1b`, `a078e513dbea` |
+| `RECEIVED-COUNTS-QUESTIONS` | May the report on what a student received count questions, not tries? | `159c0c5172f4`, `b0e7bc3b79ca` |
+| The Action Center's sentence (O64) | May the sentence say "Grade Export" too, as the button will? | In the set only |
+
+Alone, set 1 is `MASTERY-MATRIX-SAYS-WEIGHTED` `5b44d01e8b9f`, tree `fb0524717076`, and `ACTION-CENTER-GRADE-EXPORT-BUTTON` `1a56bcb1044f`, tree `cf722d1806a7`. `ACTION-CENTER-GRADE-EXPORT-NAME` is removed: set 1's button and set 2's sentence replace it.
+
+**The Case Review five wait for pull request 1005,** which changes the same two files and is about to land: `CASE-REVIEW-ANSWERS-WAITING`, `-NOT-OPEN-YET`, `-UNFINISHED-COUNT`, `-SUPPORT-LINE` and the held draft. Tried on `main` joined with 1005: all need a new cut, `-SUPPORT-LINE` in code. They are cut once, after it lands.
+
 ## 24 December 2026, 15:07 UTC: the cheap check on the firm base
 
 Commit `0ebb7031917e`, tree `62ee00308b54`: `main` `0949942742b6` with polish set A on top. Not `main`, and not known green. Apply, ledger, the ledger's own test and own platform tests only. **Six of the fourteen apply with the same sha256; eight need a new cut, seven of them for records alone.** Nothing was cut. Set A already does none of the fourteen.

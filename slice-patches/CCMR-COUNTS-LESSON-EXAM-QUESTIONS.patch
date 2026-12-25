@@ -1,4 +1,4 @@
-From 3f39cd44b22bfdc24414f534df52109a542c17e9 Mon Sep 17 00:00:00 2001
+From b0b3ffaa6fd962dd48e0cc53b1b683dd2127f5fa Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 05:46:53 +0000
 Subject: [PATCH 1/2] CCMR Readiness counts the exam-style questions a class
@@ -50,10 +50,10 @@ index 0000000000..ab0b1ef89a
 +
 +Held by `tests/platform/ccmrCountsLessonExamQuestions.test.mjs`.
 diff --git a/src/TexasStandardsDashboard.jsx b/src/TexasStandardsDashboard.jsx
-index f7fcefb598..e9fc7ef695 100644
+index 536d38f58b..66fc30c734 100644
 --- a/src/TexasStandardsDashboard.jsx
 +++ b/src/TexasStandardsDashboard.jsx
-@@ -499,6 +499,7 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments
+@@ -526,6 +526,7 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments
        {view === 'ccmr' && (
          <CcmrDashboard
            students={students}
@@ -359,9 +359,9 @@ index 9780b1d2e6..d9d06262b8 100644
 2.43.0
 
 
-From f03870e1bfe2caf77990f677b2afa14918d0bfb6 Mon Sep 17 00:00:00 2001
+From 4401f567cc5b2accfa341462db737827bbbc7100 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Thu, 24 Dec 2026 11:20:55 +0000
+Date: Fri, 25 Dec 2026 15:37:25 +0000
 Subject: [PATCH 2/2] Ledger: CCMR Readiness counts exam-style questions
  answered in lessons
 
@@ -377,15 +377,17 @@ Claude-Session: https://claude.ai/code/session_01L3q7PPa99SVXNGavpporeK
  create mode 100644 docs/plans/switch-ledger/src/platform/teacher/ccmrReadiness.js.json
 
 diff --git a/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json b/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
-index 0b772f325f..0cc29e9d70 100644
+index c5877f0814..cf74a08f78 100644
 --- a/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
 +++ b/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
-@@ -1,4 +1,5 @@
+@@ -1,6 +1,7 @@
  [
-+{"key":"186f719f775fcc7c","at":"+502","box":"a","what":"CCMR Readiness counts exam-style questions answered in lessons, for the owner's yes (notes/ccmr-counts-lesson-exam-questions.md)"},
- {"key":"4a7ef48ac63084bc","at":"+357,2","box":"a","what":"The new view only (html[data-teacher-view]): the page is titled as its tab; the classic view keeps its title"},
- {"key":"7769dcea33095a71","at":"+344,3","box":"a","what":"The class grid and TEKS & Mastery say what a blank question does (polish walk row N69); waits for the owner's yes; notes/blank-questions-said.md"},
- {"key":"a73d8188e83127e7","at":"+337","box":"c","what":"An attribute only the new view's styles read; nothing is drawn differently in Classic"},
+ {"key":"0624d14236e9323d","at":"+365","box":"a","what":"TEKS & Mastery wears the product's own buttons, for the owner's yes (notes/teks-screen-buttons.md)"},
+ {"key":"098540bf7e84e752","at":"+26","box":"a","what":"TEKS & Mastery opens on the course of the class it shows, for the owner's yes (notes/teks-opens-on-class-course.md)"},
++{"key":"186f719f775fcc7c","at":"+529","box":"a","what":"CCMR Readiness counts exam-style questions answered in lessons, for the owner's yes (notes/ccmr-counts-lesson-exam-questions.md)"},
+ {"key":"224d389a5adde336","at":"+324,10","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
+ {"key":"24587d3bb1ed317e","at":"+369,7","box":"a","what":"TEKS & Mastery wears the product's own buttons, for the owner's yes (notes/teks-screen-buttons.md)"},
+ {"key":"34d9f9197338c9c5","at":"+427,4","box":"a","what":"Too few questions reads as too few questions, for the owner's yes (notes/matrix-too-few.md)"},
 diff --git a/docs/plans/switch-ledger/src/components/teacher/CcmrDashboard.jsx.json b/docs/plans/switch-ledger/src/components/teacher/CcmrDashboard.jsx.json
 new file mode 100644
 index 0000000000..e8dc3d28a9

@@ -1,4 +1,4 @@
-From 6629ebfd5a759e06b3264a81c89fc6e596766285 Mon Sep 17 00:00:00 2001
+From 3831198593656085de53b1801e7da3a0cf05dd1e Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 06:23:42 +0000
 Subject: [PATCH 1/2] Grade Export says how much of what it can export has been
@@ -13,7 +13,7 @@ Claude-Session: https://claude.ai/code/session_01L3q7PPa99SVXNGavpporeK
  create mode 100644 tests/platform/gradeExportAlreadyExported.test.mjs
 
 diff --git a/src/components/teacher/GradeTransferCenter.jsx b/src/components/teacher/GradeTransferCenter.jsx
-index fcf4ef6d72..20a0dd19c0 100644
+index 7b561c7c48..24ef10d8e6 100644
 --- a/src/components/teacher/GradeTransferCenter.jsx
 +++ b/src/components/teacher/GradeTransferCenter.jsx
 @@ -35,6 +35,7 @@ import {
@@ -34,10 +34,10 @@ index fcf4ef6d72..20a0dd19c0 100644
              <button type="button" className="tw-btn tw-btn--sm" disabled={!exportable.length || busy} onClick={() => selectAll(exportable)}>
                {exportable.length ? `Select all ${exportable.length} exportable` : 'Nothing ready to export'}
 diff --git a/src/platform/gradeTransfer/gradeTransferHistory.js b/src/platform/gradeTransfer/gradeTransferHistory.js
-index f6307e8811..8eeb4f12c8 100644
+index ae3aab4d11..c116f461c3 100644
 --- a/src/platform/gradeTransfer/gradeTransferHistory.js
 +++ b/src/platform/gradeTransfer/gradeTransferHistory.js
-@@ -352,3 +352,12 @@ export const buildExportPlan = ({ entries = [], snapshots = [], periodFor = null
+@@ -359,3 +359,12 @@ export const buildExportPlan = ({ entries = [], snapshots = [], periodFor = null
  export const pendingUploadIds = (summary) => (summary?.pendingUploads || [])
    .map((snapshot) => snapshot.transferId || snapshot.id)
    .filter(Boolean);
@@ -88,9 +88,9 @@ index 0000000000..a700959d49
 2.43.0
 
 
-From e7bb03867e3184a21e1a6c0ba32958e5040aeee8 Mon Sep 17 00:00:00 2001
+From 26a1ef2eb9f7051b5ebb0e7221bb5ea1a2f30e8f Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Thu, 24 Dec 2026 01:01:29 +0000
+Date: Fri, 25 Dec 2026 15:37:36 +0000
 Subject: [PATCH 2/2] Ledger: Grade Export says how much of what it can export
  went out already
 
@@ -98,10 +98,9 @@ Claude-Session: https://claude.ai/code/session_01L3q7PPa99SVXNGavpporeK
 ---
  .../notes/grade-export-already-exported.md          | 13 +++++++++++++
  .../components/teacher/GradeTransferCenter.jsx.json |  2 ++
- .../gradeTransfer/gradeTransferHistory.js.json      |  3 +++
- 3 files changed, 18 insertions(+)
+ .../gradeTransfer/gradeTransferHistory.js.json      |  1 +
+ 3 files changed, 16 insertions(+)
  create mode 100644 docs/plans/switch-ledger/notes/grade-export-already-exported.md
- create mode 100644 docs/plans/switch-ledger/src/platform/gradeTransfer/gradeTransferHistory.js.json
 
 diff --git a/docs/plans/switch-ledger/notes/grade-export-already-exported.md b/docs/plans/switch-ledger/notes/grade-export-already-exported.md
 new file mode 100644
@@ -123,7 +122,7 @@ index 0000000000..e17ef97429
 +
 +Held by `tests/platform/gradeExportAlreadyExported.test.mjs`.
 diff --git a/docs/plans/switch-ledger/src/components/teacher/GradeTransferCenter.jsx.json b/docs/plans/switch-ledger/src/components/teacher/GradeTransferCenter.jsx.json
-index eb6ea0cbf0..50f8fbf8a3 100644
+index cd02904f85..48668abe30 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/GradeTransferCenter.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/GradeTransferCenter.jsx.json
 @@ -6,6 +6,7 @@
@@ -134,23 +133,23 @@ index eb6ea0cbf0..50f8fbf8a3 100644
  {"key":"620f34572a271af2","at":"+882,2","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. Files (CSV) says which lessons the sync has; the loading line shows only on the tab that lists lessons"},
  {"key":"6b940f1f4488f333","at":"+917","box":"a","what":"The new view only (view is null in the classic one): the same words on the TEAMS tabs"},
  {"key":"6f2fb670335a3637","at":"+470,17","box":"a","what":"The new view's Files tab only: the rule for In TEAMS by the sync is asked of filesModel.js; nothing changes on screen"},
-@@ -13,6 +14,7 @@
- {"key":"7bc8c64255917048","at":"+500","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. Files (CSV) says which lessons the sync has; the loading line shows only on the tab that lists lessons"},
+@@ -15,6 +16,7 @@
  {"key":"8aa2b6e7acc178c7","at":"+481","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. Files (CSV) says which lessons the sync has; the loading line shows only on the tab that lists lessons"},
  {"key":"a15ec41e00c37f0e","at":"+918","box":"c","what":"Today's district has the sync: every view and every word is the same. A district without it opens on its grade files"},
+ {"key":"a3fd9ca132d04fd6","at":"+921","box":"a","what":"Grade Export says what its files are for (notes/grade-export-words.md); joined with the CSV wording"},
 +{"key":"b0bc4f0e63c95c8e","at":"+38","box":"a","what":"Grade Export says how much of what it can export went out already, for the owner's yes (notes/grade-export-already-exported.md)"},
  {"key":"bc7013c49cb982ac","at":"+237,2","box":"c","what":"Today's district has the sync: every view and every word is the same. A district without it opens on its grade files"},
  {"key":"dde460bc72361d3f","at":"+91,3","box":"c","what":"Today's district has the sync: every view and every word is the same. A district without it opens on its grade files"},
  {"key":"dece60ba258d5d4b","at":"+494,2","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. Files (CSV) says which lessons the sync has; the loading line shows only on the tab that lists lessons"},
 diff --git a/docs/plans/switch-ledger/src/platform/gradeTransfer/gradeTransferHistory.js.json b/docs/plans/switch-ledger/src/platform/gradeTransfer/gradeTransferHistory.js.json
-new file mode 100644
-index 0000000000..73c7e561f9
---- /dev/null
+index 7a6bf55ffd..fe2f78f1ed 100644
+--- a/docs/plans/switch-ledger/src/platform/gradeTransfer/gradeTransferHistory.js.json
 +++ b/docs/plans/switch-ledger/src/platform/gradeTransfer/gradeTransferHistory.js.json
-@@ -0,0 +1,3 @@
-+[
-+{"key":"2b4f6af3996b3cc1","at":"+355,9","box":"a","what":"Grade Export says how much of what it can export went out already, for the owner's yes (notes/grade-export-already-exported.md)"}
-+]
+@@ -1,3 +1,4 @@
+ [
++{"key":"2b4f6af3996b3cc1","at":"+362,9","box":"a","what":"Grade Export says how much of what it can export went out already, for the owner's yes (notes/grade-export-already-exported.md)"},
+ {"key":"841bf77085f168c2","at":"+249,8","box":"a","what":"A lesson with finalized grades is not told it has none, for the owner's yes (notes/needs-review-agrees.md)"}
+ ]
 -- 
 2.43.0
 

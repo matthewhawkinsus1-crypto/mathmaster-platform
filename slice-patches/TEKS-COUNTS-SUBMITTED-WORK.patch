@@ -1,4 +1,4 @@
-From bebec47a931f99b03843e33a8b13f469fecf3572 Mon Sep 17 00:00:00 2001
+From 0e9cc6596000bd68ca0b29ef638017e7e371dc3b Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 03:08:09 +0000
 Subject: [PATCH 1/2] TEKS & Mastery counts what a student submitted, not what
@@ -13,10 +13,10 @@ Claude-Session: https://claude.ai/code/session_01L3q7PPa99SVXNGavpporeK
 ---
  .../notes/teks-counts-submitted-work.md       |  13 ++
  src/TexasStandardsDashboard.jsx               |   9 +-
- src/platform/mastery/teksDashboardStudents.js |  33 +++++
+ src/platform/mastery/teksDashboardStudents.js |  33 ++++
  tests/platform/serverMasteryRecord.test.mjs   |   5 +-
- .../platform/teksCountsSubmittedWork.test.mjs | 140 ++++++++++++++++++
- 5 files changed, 196 insertions(+), 4 deletions(-)
+ .../platform/teksCountsSubmittedWork.test.mjs | 141 ++++++++++++++++++
+ 5 files changed, 197 insertions(+), 4 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/teks-counts-submitted-work.md
  create mode 100644 src/platform/mastery/teksDashboardStudents.js
  create mode 100644 tests/platform/teksCountsSubmittedWork.test.mjs
@@ -41,7 +41,7 @@ index 0000000000..51b70d9234
 +
 +Held by `tests/platform/teksCountsSubmittedWork.test.mjs`.
 diff --git a/src/TexasStandardsDashboard.jsx b/src/TexasStandardsDashboard.jsx
-index f7fcefb598..1d5c725ab5 100644
+index 536d38f58b..69bab7ed82 100644
 --- a/src/TexasStandardsDashboard.jsx
 +++ b/src/TexasStandardsDashboard.jsx
 @@ -15,6 +15,7 @@ import {
@@ -50,12 +50,12 @@ index f7fcefb598..1d5c725ab5 100644
  } from './masteryEngine.js';
 +import { teksDashboardStudents } from './platform/mastery/teksDashboardStudents.js';
  import { legacyPerformanceTone, toneChip } from './platform/profile/performanceTone.js';
+ import { itemsForClass } from './platform/mastery/itemsForClass.js';
  import { compareStudentsByName, formatStudentName, studentIdLabel } from './platform/studentName.js';
- import {
 @@ -174,9 +175,11 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments
-   );
-   // This screen's own copy, with a v5 lesson's questions read from its sections (decision 69).
    const masteryAssignments = useMemo(() => teksDashboardAssignments(assignments), [assignments]);
+   // The class bar's class, or this screen's own list's. Item Analysis lists every lesson until one of them names a class.
+   const chosenClassId = activeClassId || (classId === 'All' ? null : classId);
 -  const profiles = useMemo(() => buildClassMasteryProfiles({ students, assignments: masteryAssignments }), [students, masteryAssignments]);
 +  // And its own copy of the students, without questions only started.
 +  const masteryStudents = useMemo(() => teksDashboardStudents(students), [students]);
@@ -63,18 +63,18 @@ index f7fcefb598..1d5c725ab5 100644
    const profileMap = useMemo(() => Object.fromEntries(profiles.map((profile) => [profile.studentId, profile])), [profiles]);
 -  const itemAnalytics = useMemo(() => buildItemAnalytics({ students, assignments: masteryAssignments }), [students, masteryAssignments]);
 +  const itemAnalytics = useMemo(() => buildItemAnalytics({ students: masteryStudents, assignments: masteryAssignments }), [masteryStudents, masteryAssignments]);
-   const courseItemAnalytics = useMemo(
-     () => itemAnalytics.filter((row) => row.courseIds?.includes(selectedCourseId)),
-     [itemAnalytics, selectedCourseId],
-@@ -309,7 +312,7 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments
+   // Until the teacher picks a course, the course of the classes shown; another class chosen, that class's course.
+   const oneClass = classOptions.filter((entry) => entry.classId === classId);
+   const shownClasses = oneClass.length ? oneClass : classOptions;
+@@ -317,7 +320,7 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments
  
    const exportFull = () => {
      const payload = {
 -      ...buildStandardsExportPayload({ students, assignments: masteryAssignments }),
 +      ...buildStandardsExportPayload({ students: masteryStudents, assignments: masteryAssignments }),
+       itemAnalytics: itemsForClass(itemAnalytics, masteryAssignments, chosenClassId),
        // Its own section, never merged into the assignment evidence above (F4).
        mathMasterRecord: {
-         label: SERVER_RECORD_LABEL,
 diff --git a/src/platform/mastery/teksDashboardStudents.js b/src/platform/mastery/teksDashboardStudents.js
 new file mode 100644
 index 0000000000..fc3bc63b9d
@@ -132,10 +132,10 @@ index d8926a1e69..2e18283dfe 100644
    assert.match(readFileSync(new URL('../../src/app/lazyScreens.js', import.meta.url), 'utf8'), /export const TexasStandardsDashboard = lazy\(\(\) => import\('\.\.\/TexasStandardsDashboard\.jsx'\)\);/);
 diff --git a/tests/platform/teksCountsSubmittedWork.test.mjs b/tests/platform/teksCountsSubmittedWork.test.mjs
 new file mode 100644
-index 0000000000..74d8fd03e9
+index 0000000000..f5e85d8431
 --- /dev/null
 +++ b/tests/platform/teksCountsSubmittedWork.test.mjs
-@@ -0,0 +1,140 @@
+@@ -0,0 +1,141 @@
 +// TEKS & MASTERY COUNTS WHAT A STUDENT SUBMITTED, NOT WHAT THEY HAVE ONLY STARTED.
 +//
 +// A step-by-step question saves each step before Submit: "attempted", 0 tries, the steps' credit so far. The screen
@@ -191,7 +191,8 @@ index 0000000000..74d8fd03e9
 +const open = (...records) => {
 +  const allStudents = records.map((record, index) => (record?.gradesByAssignment ? record : student(`s${index}`, record)));
 +  const screen = mount(Dashboard, { classes: [], loadServerMastery: async () => [], assignments: [lesson], allStudents });
-+  const scores = table(screen, 'Student mastery matrix').map((row) => (row['A.5A'] ? row['A.5A'].match(/^\d+%/)?.[0] ?? '—' : null));
++  // With few questions the reason is written before the percent. No server record is given here, so the one percent is the lesson's.
++  const scores = table(screen, 'Student mastery matrix').map((row) => (row['A.5A'] ? row['A.5A'].match(/\d+%/)?.[0] ?? '—' : null));
 +  findElement(screen.output, (node) => node.type === 'button' && node.props.children === 'Item Analysis').props.onClick();
 +  const [item] = table(screen, 'Question item analysis');
 +  return { scores, item: [item.Responses, item.Eventual, item['Avg attempts']] };
@@ -280,9 +281,9 @@ index 0000000000..74d8fd03e9
 2.43.0
 
 
-From 770fcd3d5e003f4e0757d4dbd9b79e45c71fae86 Mon Sep 17 00:00:00 2001
+From 8c0205659de0743cf13e05f19b380d0ad766ce1e Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Thu, 24 Dec 2026 11:20:42 +0000
+Date: Fri, 25 Dec 2026 15:40:42 +0000
 Subject: [PATCH 2/2] Ledger: TEKS & Mastery counts what a student submitted
 
 Claude-Session: https://claude.ai/code/session_01L3q7PPa99SVXNGavpporeK
@@ -293,17 +294,25 @@ Claude-Session: https://claude.ai/code/session_01L3q7PPa99SVXNGavpporeK
  create mode 100644 docs/plans/switch-ledger/src/platform/mastery/teksDashboardStudents.js.json
 
 diff --git a/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json b/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
-index 0b772f325f..a10d7f7670 100644
+index c5877f0814..4fee38d612 100644
 --- a/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
 +++ b/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
-@@ -1,6 +1,10 @@
+@@ -1,8 +1,11 @@
  [
-+{"key":"0065f40c89c906bf","at":"+315","box":"a","what":"TEKS & Mastery counts submitted work, not work only started, for the owner's yes (notes/teks-counts-submitted-work.md)"},
++{"key":"0065f40c89c906bf","at":"+323","box":"a","what":"TEKS & Mastery counts submitted work, not work only started, for the owner's yes (notes/teks-counts-submitted-work.md)"},
+ {"key":"0624d14236e9323d","at":"+365","box":"a","what":"TEKS & Mastery wears the product's own buttons, for the owner's yes (notes/teks-screen-buttons.md)"},
+ {"key":"098540bf7e84e752","at":"+26","box":"a","what":"TEKS & Mastery opens on the course of the class it shows, for the owner's yes (notes/teks-opens-on-class-course.md)"},
+ {"key":"224d389a5adde336","at":"+324,10","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
+ {"key":"24587d3bb1ed317e","at":"+369,7","box":"a","what":"TEKS & Mastery wears the product's own buttons, for the owner's yes (notes/teks-screen-buttons.md)"},
 +{"key":"2e5a2cf0f706d31b","at":"+178,3","box":"a","what":"TEKS & Mastery counts submitted work, not work only started, for the owner's yes (notes/teks-counts-submitted-work.md)"},
 +{"key":"32aeb2248017258f","at":"+18","box":"a","what":"TEKS & Mastery counts submitted work, not work only started, for the owner's yes (notes/teks-counts-submitted-work.md)"},
+ {"key":"34d9f9197338c9c5","at":"+427,4","box":"a","what":"Too few questions reads as too few questions, for the owner's yes (notes/matrix-too-few.md)"},
+ {"key":"3649d1b910c0e618","at":"+405,3","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
  {"key":"4a7ef48ac63084bc","at":"+357,2","box":"a","what":"The new view only (html[data-teacher-view]): the page is titled as its tab; the classic view keeps its title"},
- {"key":"7769dcea33095a71","at":"+344,3","box":"a","what":"The class grid and TEKS & Mastery say what a blank question does (polish walk row N69); waits for the owner's yes; notes/blank-questions-said.md"},
- {"key":"a73d8188e83127e7","at":"+337","box":"c","what":"An attribute only the new view's styles read; nothing is drawn differently in Classic"},
+@@ -27,5 +30,6 @@
+ {"key":"ec2177a4a35850c9","at":"+455","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
+ {"key":"f187fa17a182b3a3","at":"+367","box":"a","what":"TEKS & Mastery wears the product's own buttons, for the owner's yes (notes/teks-screen-buttons.md)"},
+ {"key":"f57f6e0e9d08e98f","at":"+316","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
 +{"key":"f87746bd540fb405","at":"+182","box":"a","what":"TEKS & Mastery counts submitted work, not work only started, for the owner's yes (notes/teks-counts-submitted-work.md)"},
  {"key":"fb878989078cee49","at":"+354","box":"a","what":"The new view only (html[data-teacher-view]): the page is titled as its tab; the classic view keeps its title"}
  ]

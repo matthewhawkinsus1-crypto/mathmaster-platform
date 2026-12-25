@@ -1,4 +1,4 @@
-From a072e1e076f15b4b305704663480e83a2bce6c2b Mon Sep 17 00:00:00 2001
+From 3cf060fe60549a4cbf635bb65360c5c8a7292770 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 06:23:13 +0000
 Subject: [PATCH 1/2] The class page counts every student with supports
@@ -11,10 +11,10 @@ Claude-Session: https://claude.ai/code/session_01L3q7PPa99SVXNGavpporeK
  create mode 100644 tests/platform/classPageCountsAllSupports.test.mjs
 
 diff --git a/src/ClassesWorkspace.jsx b/src/ClassesWorkspace.jsx
-index 4a7d3ecfc..56e5f7036 100644
+index 28b0c09674..98c409bcdf 100644
 --- a/src/ClassesWorkspace.jsx
 +++ b/src/ClassesWorkspace.jsx
-@@ -91,7 +91,8 @@ export default function ClassesWorkspace({ classes = [], allStudents = [], assig
+@@ -100,7 +100,8 @@ export default function ClassesWorkspace({ classes = [], allStudents = [], assig
    // DOL belongs to TODAY — they used to count every lesson the class ever had.
    const classContext = { classId: selectedClass.classId || null, classPeriod: selectedPeriod };
    const classLessons = projectClassLessons({ assignments: periodAssignments, classContext, schedule: classSchedule, nowValue, roster: periodStudents });
@@ -24,7 +24,7 @@ index 4a7d3ecfc..56e5f7036 100644
    const scheduleWindow = getPeriodWindow(classSchedule, selectedPeriod, nowValue);
    const nowMs = nowValue instanceof Date ? nowValue.getTime() : Number(nowValue);
    const studentIsActive = (student) => {
-@@ -182,8 +183,8 @@ export default function ClassesWorkspace({ classes = [], allStudents = [], assig
+@@ -190,8 +191,8 @@ export default function ClassesWorkspace({ classes = [], allStudents = [], assig
            <div style={{ fontSize: 'calc(22 * var(--mm-px))', fontWeight: 900 }}>{classLessons.counts.dolsToday}</div>
          </div>
          <div style={{ padding: '14px', borderRadius: '10px', background: 'var(--mm-warning-bg)', color: 'var(--mm-warning-text)' }}>
@@ -37,7 +37,7 @@ index 4a7d3ecfc..56e5f7036 100644
  
 diff --git a/tests/platform/classPageCountsAllSupports.test.mjs b/tests/platform/classPageCountsAllSupports.test.mjs
 new file mode 100644
-index 000000000..e74826fbf
+index 0000000000..e74826fbf2
 --- /dev/null
 +++ b/tests/platform/classPageCountsAllSupports.test.mjs
 @@ -0,0 +1,46 @@
@@ -91,22 +91,21 @@ index 000000000..e74826fbf
 2.43.0
 
 
-From 2a5714d44b1d30c2d3908db783b94b155bae9490 Mon Sep 17 00:00:00 2001
+From e473012000ca8198f010ad47e33b8f51c74dcf02 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 06:24:44 +0000
+Date: Fri, 25 Dec 2026 15:37:31 +0000
 Subject: [PATCH 2/2] Ledger: The class page counts every student with supports
 
 Claude-Session: https://claude.ai/code/session_01L3q7PPa99SVXNGavpporeK
 ---
  .../notes/class-page-counts-all-supports.md         | 13 +++++++++++++
- .../switch-ledger/src/ClassesWorkspace.jsx.json     |  4 ++++
- 2 files changed, 17 insertions(+)
+ .../switch-ledger/src/ClassesWorkspace.jsx.json     |  4 +++-
+ 2 files changed, 16 insertions(+), 1 deletion(-)
  create mode 100644 docs/plans/switch-ledger/notes/class-page-counts-all-supports.md
- create mode 100644 docs/plans/switch-ledger/src/ClassesWorkspace.jsx.json
 
 diff --git a/docs/plans/switch-ledger/notes/class-page-counts-all-supports.md b/docs/plans/switch-ledger/notes/class-page-counts-all-supports.md
 new file mode 100644
-index 000000000..1dad9f441
+index 0000000000..1dad9f4419
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/class-page-counts-all-supports.md
 @@ -0,0 +1,13 @@
@@ -124,15 +123,22 @@ index 000000000..1dad9f441
 +
 +Held by `tests/platform/classPageCountsAllSupports.test.mjs`.
 diff --git a/docs/plans/switch-ledger/src/ClassesWorkspace.jsx.json b/docs/plans/switch-ledger/src/ClassesWorkspace.jsx.json
-new file mode 100644
-index 000000000..3c8b3d637
---- /dev/null
+index f9da5394ba..256e011558 100644
+--- a/docs/plans/switch-ledger/src/ClassesWorkspace.jsx.json
 +++ b/docs/plans/switch-ledger/src/ClassesWorkspace.jsx.json
-@@ -0,0 +1,4 @@
-+[
-+{"key":"24a157fb05cf578a","at":"+94,2","box":"a","what":"The class page counts every student with supports, for the owner's yes (notes/class-page-counts-all-supports.md)"},
-+{"key":"c4e5ae25ef245a85","at":"+186,2","box":"a","what":"The class page counts every student with supports, for the owner's yes (notes/class-page-counts-all-supports.md)"}
-+]
+@@ -1,9 +1,11 @@
+ [
++{"key":"24a157fb05cf578a","at":"+103,2","box":"a","what":"The class page counts every student with supports, for the owner's yes (notes/class-page-counts-all-supports.md)"},
+ {"key":"2efa9edd83d4976c","at":"+38,7","box":"a","what":"Choosing a class in the bar shows that class, for the owner's yes (notes/class-page-follows-the-bar.md)"},
+ {"key":"457bb2020bfbc47d","at":"+33,2","box":"a","what":"PROPOSED, needs the owner's yes (N10), Classic too: a school with no classes is told so, and shown only the periods that have students in them, not eight empty ones"},
+ {"key":"4da8762ca37dce33","at":"+159","box":"a","what":"Home and the class page do not explain the program, for the owner's yes (notes/plain-home-words.md)"},
+ {"key":"63a2da1f9ed8550f","at":"+55","box":"a","what":"PROPOSED, needs the owner's yes (N10), Classic too: a school with no classes is told so, and shown only the periods that have students in them, not eight empty ones"},
+ {"key":"7462299851cb974a","at":"+120","box":"a","what":"A class card does not repeat its period, for the owner's yes (notes/classes-said-once.md)"},
+ {"key":"a2fd941146af07dc","at":"+161","box":"a","what":"Home and the class page do not explain the program, for the owner's yes (notes/plain-home-words.md)"},
+-{"key":"b538de128ff802b5","at":"+67","box":"a","what":"A class card does not repeat its period, for the owner's yes (notes/classes-said-once.md)"}
++{"key":"b538de128ff802b5","at":"+67","box":"a","what":"A class card does not repeat its period, for the owner's yes (notes/classes-said-once.md)"},
++{"key":"c4e5ae25ef245a85","at":"+194,2","box":"a","what":"The class page counts every student with supports, for the owner's yes (notes/class-page-counts-all-supports.md)"}
+ ]
 -- 
 2.43.0
 

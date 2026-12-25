@@ -1,0 +1,1519 @@
+From 11e6afed2daa2cb2086bf9c372a3110f08213aa5 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 05:46:53 +0000
+Subject: [PATCH 01/14] CCMR Readiness counts the exam-style questions a class
+ answered in its lessons
+
+Nothing passed on which exam a question was written for, so the screen said nobody had met one.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PPa99SVXNGavpporeK
+---
+ .../ccmr-counts-lesson-exam-questions.md      |  23 +++
+ src/TexasStandardsDashboard.jsx               |   1 +
+ src/components/teacher/CcmrDashboard.jsx      |  11 +-
+ src/platform/mastery/examStyleTransfer.js     |  52 +++++++
+ src/platform/teacher/ccmrReadiness.js         |  10 +-
+ .../ccmrCountsLessonExamQuestions.test.mjs    | 146 ++++++++++++++++++
+ tests/platform/ccmrReadiness.test.mjs         |   2 +-
+ 7 files changed, 239 insertions(+), 6 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/ccmr-counts-lesson-exam-questions.md
+ create mode 100644 src/platform/mastery/examStyleTransfer.js
+ create mode 100644 tests/platform/ccmrCountsLessonExamQuestions.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/ccmr-counts-lesson-exam-questions.md b/docs/plans/switch-ledger/notes/ccmr-counts-lesson-exam-questions.md
+new file mode 100644
+index 0000000000..ab0b1ef89a
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/ccmr-counts-lesson-exam-questions.md
+@@ -0,0 +1,23 @@
++# CCMR Readiness counts the exam-style questions a class answered in its lessons (lane: demo evidence screens)
++
++**Best order: `EV-1`, `EV-1C`, then this.** `EV-1C`, with its switch on, fills the course column. If this lands first, the transfer and exam question columns fill, but the course column stays a dash, and a student with five or more exam-style answers still reads "Too little exam-style evidence", because there is nothing to compare them with.
++
++**Whichever lands second of this and `TEKS-COUNTS-SUBMITTED-WORK`:** both add `docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json`. Join the two lists, sorted by key. The product files merge.
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes, by number, to merge.
++
++**For the owner, in one sentence:** CCMR Readiness said no student had met an exam-style question even when they had answered some in class; it now counts them, and says plainly that practice tests and My Math Path are not counted there.
++
++**What was wrong:** nothing passed on which exam a question was written for, so the transfer column was a dash for everyone, always.
++
++**What changes:** on TEKS & Mastery, CCMR Readiness only, the transfer and exam question columns fill, and three sentences:
++
++| Today | Proposed |
++| --- | --- |
++| 1 student have met no exam-style question | 1 student has answered no exam-style question in a lesson. With one exam chosen from the menu: …no ACT-style question in a lesson |
++| Nothing on this screen says anything about their college readiness… | Practice tests and My Math Path are not counted here. Nothing on this screen says anything about their college readiness… |
++| This student has not met any exam-style question yet… | This student has not answered an exam-style question in a lesson yet… |
++
++**What does not:** the evidence row, the learning profile, a student's own plan and week, the SAT, ACT and TSIA2 cards on Analytics, every grade and every stored record. The course column still shows a dash until the teachers' screens count today's lessons (`EV-1C`).
++
++Held by `tests/platform/ccmrCountsLessonExamQuestions.test.mjs`.
+diff --git a/src/TexasStandardsDashboard.jsx b/src/TexasStandardsDashboard.jsx
+index cef596c086..f5c016ec8b 100644
+--- a/src/TexasStandardsDashboard.jsx
++++ b/src/TexasStandardsDashboard.jsx
+@@ -527,6 +527,7 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments
+       {view === 'ccmr' && (
+         <CcmrDashboard
+           students={students}
++          assignments={masteryAssignments}
+           profilesByStudentId={learningProfilesByStudentId}
+           courseLevelByStudentId={courseLevelByStudentId}
+           onOpenStudent={onOpenStudent}
+diff --git a/src/components/teacher/CcmrDashboard.jsx b/src/components/teacher/CcmrDashboard.jsx
+index 2e9092bda5..e739620992 100644
+--- a/src/components/teacher/CcmrDashboard.jsx
++++ b/src/components/teacher/CcmrDashboard.jsx
+@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
+ import {
+   CCMR_STATE, CCMR_STATE_LABEL, buildCcmrView,
+ } from '../../platform/teacher/ccmrReadiness.js';
++import { profilesWithExamStyleTransfer } from '../../platform/mastery/examStyleTransfer.js';
+ import StudentNameLink from '../common/StudentNameLink.jsx';
+ 
+ /*
+@@ -42,15 +43,21 @@ const pctOrDash = (value) => (value == null ? '—' : `${Math.round(value * 100)
+ 
+ export default function CcmrDashboard({
+   students = [],
++  assignments = [],
+   profilesByStudentId = {},
+   courseLevelByStudentId = {},
+   onOpenStudent = null,
+ }) {
+   const [framework, setFramework] = useState('');
+ 
++  // Which exam a question was written for is not on the profiles: worked out here, for this view only.
++  const profiles = useMemo(
++    () => profilesWithExamStyleTransfer({ students, assignments, profilesByStudentId }),
++    [students, assignments, profilesByStudentId],
++  );
+   const view = useMemo(() => buildCcmrView({
+-    students, profilesByStudentId, courseLevelByStudentId, framework: framework || null,
+-  }), [students, profilesByStudentId, courseLevelByStudentId, framework]);
++    students, profilesByStudentId: profiles, courseLevelByStudentId, framework: framework || null,
++  }), [students, profiles, courseLevelByStudentId, framework]);
+ 
+   return (
+     <section>
+diff --git a/src/platform/mastery/examStyleTransfer.js b/src/platform/mastery/examStyleTransfer.js
+new file mode 100644
+index 0000000000..a0f9fb2ae8
+--- /dev/null
++++ b/src/platform/mastery/examStyleTransfer.js
+@@ -0,0 +1,52 @@
++/*
++ * WHAT CCMR READINESS SHOWS AS TRANSFER: THE EXAM-STYLE QUESTIONS A CLASS ANSWERED IN ITS LESSONS.
++ *
++ * The evidence row a learning profile is built from does not say which exam a question was written for, so the
++ * profile's transfer figures are always empty, and the screen said a student had "met no exam-style question" whatever
++ * they had answered. This works the figures out for this one screen, from the same rows and the questions themselves.
++ *
++ * The row and the profile are left as they are on purpose: a student's own plan and week read them too.
++ *
++ * Which exam a question was written for is what its author declared; never a guess from the mathematics. The answer is
++ * the exam practice pages' own (ccmr/assessmentEvidence.js, resolveItemAssessmentContext), and the test holds the two
++ * together: that module is not imported because this screen's build would then add to what a student's page lists.
++ */
++import { collectStudentEvidence } from '../../masteryEngine.js';
++import { normalizeAssessmentContext, normalizeQuestionAlignments } from '../contract/alignments.js';
++import { evidenceRowsToEvents } from '../profile/legacyEvidenceAdapter.js';
++import { buildStudentLearningProfile } from '../profile/studentLearningProfile.js';
++
++// A name it does not know reads as 'course' there, so this is also the list of the exams there are.
++const examNamed = (framework) => {
++  const known = normalizeAssessmentContext({ framework }).framework;
++  return known === 'course' ? null : known;
++};
++export const examOfQuestion = (question) => examNamed(question?.assessmentContext?.framework)
++  || normalizeQuestionAlignments(question, { includeCrosswalks: false })
++    .filter((entry) => entry.evidenceMode === 'direct').map((entry) => examNamed(entry.framework)).find(Boolean)
++  || null;
++
++/** `assignments` carry their questions as a flat list (teksDashboardAssignments). */
++export const profilesWithExamStyleTransfer = ({ students = [], assignments = [], profilesByStudentId = {} } = {}) => {
++  // Only the exam-style questions, each with its exam, in the lessons that hold one.
++  const examByLesson = new Map();
++  const lessons = assignments.filter((assignment) => {
++    const exams = new Map((assignment?.questions || []).map((question, index) => [index, examOfQuestion(question)]).filter(([, exam]) => exam));
++    if (exams.size) examByLesson.set(assignment.id, exams);
++    return exams.size > 0;
++  });
++  if (!lessons.length) return profilesByStudentId;
++
++  const next = { ...profilesByStudentId };
++  students.forEach((student) => {
++    // A question on two standards has two rows and is one question here.
++    const answered = new Map();
++    collectStudentEvidence({ student, assignments: lessons }).forEach((row) => {
++      const exam = examByLesson.get(row.assignmentId)?.get(row.questionIndex);
++      const [event] = exam ? evidenceRowsToEvents([row]).events : [];
++      if (event) answered.set(`${row.assignmentId}|${row.questionIndex}`, { ...event, source: { ...event.source, assessmentFramework: exam } });
++    });
++    if (answered.size) next[student.id] = { ...next[student.id], ccmrTransfer: buildStudentLearningProfile({ evidenceEvents: [...answered.values()] }).ccmrTransfer };
++  });
++  return next;
++};
+diff --git a/src/platform/teacher/ccmrReadiness.js b/src/platform/teacher/ccmrReadiness.js
+index a02ff43664..7e924f5ecd 100644
+--- a/src/platform/teacher/ccmrReadiness.js
++++ b/src/platform/teacher/ccmrReadiness.js
+@@ -27,6 +27,10 @@ import { formatStudentName } from '../studentName.js';
+  * report it beside the evidence, and one test exists solely to keep it that way.
+  */
+ 
++// With one exam chosen, the sentences speak of that exam only: a student may have answered another's.
++const EXAM_NAME = Object.freeze({ digitalSAT: 'Digital SAT', act: 'ACT', tsia2: 'TSIA2', asvab: 'ASVAB' });
++const examKind = (framework) => (EXAM_NAME[framework] ? `${EXAM_NAME[framework]}-style` : 'exam-style');
++
+ const list = (value) => (Array.isArray(value) ? value : []);
+ 
+ export const CCMR_STATE = Object.freeze({
+@@ -103,7 +107,7 @@ export const ccmrForStudent = ({
+     return {
+       ...base,
+       state: CCMR_STATE.NO_EVIDENCE,
+-      detail: 'This student has not met any exam-style question yet, so nothing here can say whether their course knowledge transfers. Assign CCMR practice before drawing a conclusion.',
++      detail: `This student has not answered ${framework ? 'any' : 'an'} ${examKind(framework)} question in a lesson yet, so nothing here can say whether their course knowledge transfers. Assign CCMR practice before drawing a conclusion.`,
+     };
+   }
+ 
+@@ -203,8 +207,8 @@ export const buildCcmrView = ({
+   if (noEvidence.length) {
+     findings.push({
+       state: CCMR_STATE.NO_EVIDENCE,
+-      headline: `${noEvidence.length} student${noEvidence.length === 1 ? '' : 's'} have met no exam-style question`,
+-      detail: 'Nothing on this screen says anything about their college readiness, and no conclusion should be drawn from their absence from the lists above.',
++      headline: `${noEvidence.length} student${noEvidence.length === 1 ? ' has' : 's have'} answered no ${examKind(framework)} question in a lesson`,
++      detail: 'Practice tests and My Math Path are not counted here. Nothing on this screen says anything about their college readiness, and no conclusion should be drawn from their absence from the lists above.',
+       students: noEvidence,
+     });
+   }
+diff --git a/tests/platform/ccmrCountsLessonExamQuestions.test.mjs b/tests/platform/ccmrCountsLessonExamQuestions.test.mjs
+new file mode 100644
+index 0000000000..1aa245dee2
+--- /dev/null
++++ b/tests/platform/ccmrCountsLessonExamQuestions.test.mjs
+@@ -0,0 +1,146 @@
++// CCMR READINESS COUNTS THE EXAM-STYLE QUESTIONS A CLASS ANSWERED IN ITS LESSONS.
++//
++// The evidence row does not say which exam a question was written for, so the transfer column was always a dash and
++// every student was listed as having met no exam-style question. The figures are worked out for this view alone: a
++// student's own plan and week read the row and the profile, and those are as they were.
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import { recordQuestionAttempt, recordQuestionStep } from '../../src/attemptPolicy.js';
++import { collectStudentEvidence } from '../../src/masteryEngine.js';
++import { evidenceRowsToEvents } from '../../src/platform/profile/legacyEvidenceAdapter.js';
++import { buildTransferProfile } from '../../src/platform/profile/studentLearningProfile.js';
++import { getExamDomains } from '../../src/platform/assessment/examDomainRegistry.js';
++import { resolveItemAssessmentContext } from '../../src/platform/ccmr/assessmentEvidence.js';
++import { examOfQuestion, profilesWithExamStyleTransfer } from '../../src/platform/mastery/examStyleTransfer.js';
++import { buildCcmrView } from '../../src/platform/teacher/ccmrReadiness.js';
++import { RERENDERING_SHIM, findElement, startRerenderingLoader } from './helpers/rerenderingComponent.mjs';
++
++let loader;
++let mount;
++let Dashboard;
++let Ccmr;
++before(async () => {
++  loader = await startRerenderingLoader();
++  ({ mount } = await loader.ssrLoadModule(RERENDERING_SHIM));
++  Dashboard = (await loader.ssrLoadModule('/src/TexasStandardsDashboard.jsx')).default;
++  Ccmr = (await loader.ssrLoadModule('/src/components/teacher/CcmrDashboard.jsx')).default;
++});
++after(async () => { await loader?.close(); });
++
++const teks = (code) => ({ framework: 'teks', code, role: 'primary' });
++const course = (questionId) => ({ questionId, type: 'literal', prompt: 'Solve.', dok: 2, alignments: [teks('A.5A')] });
++const exam = (questionId, framework = 'digitalSAT', extra = {}) => ({ ...course(questionId), assessmentContext: { framework, examStyle: true }, ...extra });
++const right = { status: 'correct', totalAttempts: 1, attemptCount: 1 };
++const wrong = { status: 'expired', totalAttempts: 3, attemptCount: 3 };
++const sat = ['e1', 'e2', 'e3', 'e4', 'e5', 'e6'].map((id) => exam(id));
++const lesson = (questions, extra = {}) => ({ id: 'lesson', title: 'Lesson', schemaVersion: 5, sections: [{ id: 'cw', role: 'classwork', questions: questions.slice(0, 2) }, { id: 'pr', role: 'practice', questions: questions.slice(2) }], ...extra });
++const student = (id, records) => ({ id, firstName: 'Made', lastName: id, classId: 'c1', gradesByAssignment: { lesson: Object.fromEntries(records.map((record, index) => [index, record])) } });
++
++const words = (node) => (Array.isArray(node) ? node.map(words).join('') : node && typeof node === 'object' ? words(node.props?.children) : typeof node === 'string' || typeof node === 'number' ? String(node) : '');
++// The view as a teacher opens it: TEKS & Mastery, then CCMR Readiness.
++const open = (students, assignments, learningProfilesByStudentId = {}) => {
++  const screen = mount(Dashboard, { classes: [], loadServerMastery: async () => [], assignments, allStudents: students, learningProfilesByStudentId });
++  findElement(screen.output, (node) => node.type === 'button' && node.props.children === 'CCMR Readiness').props.onClick();
++  const given = findElement(screen.output, (node) => node.props.courseLevelByStudentId).props;
++  const view = mount(Ccmr, given);
++  const cells = Object.fromEntries([findElement(view.output, (node) => node.type === 'tbody').props.children].flat(2).map((row) => [row.key ?? row.props.children[0].props.children.props.studentId, row.props.children.map(words)]));
++  return { given, view, text: words(view.output), cells };
++};
++
++test('six SAT-style questions in a lesson read as six, with their share right', () => {
++  const { text, cells } = open([student('s1', [right, right, right, right, right, wrong])], [lesson(sat)], { s1: { courseMastery: 0.9 } });
++  assert.doesNotMatch(text, /no exam-style question/);
++  const [, , mastery, transfer, count] = cells.s1;
++  assert.deepEqual([mastery, transfer, count], ['90%', '83%', '6']);
++});
++
++test('a student with course questions only is still said to have answered none, and only that student', () => {
++  const mixed = [course('q1'), ...sat.slice(1)];
++  const { text } = open([student('s1', [right]), student('s2', [right, right, right])], [lesson(mixed)]);
++  assert.match(text, /1 student has answered no exam-style question in a lesson/);
++  assert.match(text, /Practice tests and My Math Path are not counted here/);
++});
++
++test('with one exam chosen from the menu, the sentences speak of that exam only', () => {
++  const { given, view } = open([student('s1', [right, right])], [lesson(sat)]);
++  const menu = () => findElement(view.output, (node) => node.type === 'select');
++  const choices = [menu().props.children].flat(2).map((option) => [option.props.value, words(option)]);
++  assert.deepEqual(choices.map(([value]) => value), ['', 'digitalSAT', 'act', 'tsia2', 'asvab']);
++  const profilesByStudentId = profilesWithExamStyleTransfer(given);
++  choices.forEach(([framework, name]) => {
++    menu().props.onChange({ target: { value: framework } });
++    const text = words(view.output);
++    const [row] = buildCcmrView({ students: given.students, profilesByStudentId, framework: framework || null }).rows;
++    if (!framework || framework === 'digitalSAT') {
++      assert.doesNotMatch(text, /answered no /, name);
++      assert.equal(row.transferAttempts, 2);
++    } else {
++      assert.ok(text.includes(`1 student has answered no ${name}-style question in a lesson`), name);
++      assert.match(row.detail, new RegExp(`has not answered any ${name}-style question in a lesson yet`));
++    }
++  });
++});
++
++// A step-by-step question saves each step before Submit, with no try yet. No screen patch is needed for this view: the
++// profile adapter takes no row without a try. Held here so that it stays so.
++test('an exam-style question a student has only started is not counted, and counts once submitted', () => {
++  const stepGrade = { earned: 1, possible: 1, productive: true, accepted: true, expectedTotalPoints: 3, equationBefore: 'a', equationAfter: 'b' };
++  const started = recordQuestionStep({ record: null, occurredAt: 1, maximumAttempts: 3, stepGrade }).record;
++  const submitted = recordQuestionAttempt({ record: started, isCorrect: false, occurredAt: 2 }).record;
++  assert.deepEqual([started.status, started.totalAttempts], ['attempted', 0]);
++  const { cells, text } = open([student('s1', [started]), student('s2', [submitted])], [lesson(sat)]);
++  assert.deepEqual([cells.s1[4], cells.s2[4], cells.s2[3]], ['—', '1', '0%']);
++  assert.match(text, /1 student has answered no exam-style question in a lesson/);
++});
++
++test('when the class on the screen changes, so do the figures', () => {
++  const { given, view } = open([student('s1', [right, right])], [lesson(sat)]);
++  assert.doesNotMatch(words(view.output), /answered no /);
++  view.update({ ...given, students: [student('s2', [])] });
++  assert.match(words(view.output), /1 student has answered no exam-style question/);
++  view.update({ ...given, students: [student('s3', [right, wrong])] });
++  assert.doesNotMatch(words(view.output), /answered no /);
++  assert.match(words(view.output), /50%/);
++});
++
++test('each exam is counted apart, a question on two standards once, and one not answered not at all', () => {
++  const questions = [exam('a', 'act'), exam('b', 'digitalSAT', { alignments: [teks('A.5A'), teks('A.3C')] }), exam('c')];
++  const { given } = open([student('s1', [right, wrong])], [lesson(questions)]);
++  assert.deepEqual(profilesWithExamStyleTransfer(given).s1.ccmrTransfer, {
++    act: { attempts: 1, proficiency: 1, provisional: true }, digitalSAT: { attempts: 1, proficiency: 0, provisional: true },
++  });
++});
++
++test('which exam a question is for is the same answer the exam practice pages give', () => {
++  const direct = (framework) => ({ framework, domainId: getExamDomains(framework)[0].id, role: 'primary', evidenceMode: 'direct' });
++  const cases = [
++    [course('q'), null], [undefined, null], [exam('q', 'nonsense'), null], [exam('q', 'course'), null],
++    ...['digitalSAT', 'act', 'tsia2', 'asvab'].flatMap((framework) => [
++      [exam('q', framework), framework],
++      [{ ...course('q'), alignments: [teks('A.5A'), direct(framework)] }, framework],
++      [{ ...course('q'), alignments: [teks('A.5A'), { ...direct(framework), evidenceMode: 'crosswalk' }] }, null],
++    ]),
++  ];
++  cases.forEach(([question, expected]) => {
++    assert.equal(examOfQuestion(question), expected, JSON.stringify(question));
++    assert.equal(resolveItemAssessmentContext(question).framework, expected, JSON.stringify(question));
++  });
++});
++
++test('with no exam-style question in any lesson, the profiles are handed on as they are', () => {
++  const profiles = { s1: { courseMastery: 0.5 } };
++  const flat = [{ id: 'lesson', questions: [course('q1')] }];
++  assert.equal(profilesWithExamStyleTransfer({ students: [student('s1', [right])], assignments: flat, profilesByStudentId: profiles }), profiles);
++});
++
++test('the row and the events a student\'s own plan is built from still carry no exam, and the profile given is not changed', () => {
++  const given = student('s1', [right, right]);
++  const flat = [{ id: 'lesson', questions: sat }];
++  const profiles = { s1: Object.freeze({ courseMastery: 0.5, ccmrTransfer: Object.freeze({}) }) };
++  profilesWithExamStyleTransfer({ students: [given], assignments: flat, profilesByStudentId: profiles });
++  const rows = collectStudentEvidence({ student: given, assignments: flat });
++  assert.equal(rows.length, 2);
++  assert.ok(rows.every((row) => !('assessmentFramework' in row)));
++  assert.deepEqual(buildTransferProfile(evidenceRowsToEvents(rows).events), {});
++  assert.deepEqual(profiles.s1.ccmrTransfer, {});
++});
+diff --git a/tests/platform/ccmrReadiness.test.mjs b/tests/platform/ccmrReadiness.test.mjs
+index 9780b1d2e6..d9d06262b8 100644
+--- a/tests/platform/ccmrReadiness.test.mjs
++++ b/tests/platform/ccmrReadiness.test.mjs
+@@ -46,7 +46,7 @@ test('Honors enrollment is never treated as evidence of anything', () => {
+ test('a strong Honors student with no exam-style evidence is reported as having none', () => {
+   const row = forStudent({ profile: profile({ mastery: 0.95, attempts: 0 }), courseLevel: 'honors' });
+   assert.equal(row.state, CCMR_STATE.NO_EVIDENCE);
+-  assert.match(row.detail, /has not met any exam-style question/);
++  assert.match(row.detail, /has not answered an exam-style question/);
+   assert.equal(row.transfer, null, 'not inferred from the course grade');
+ });
+ 
+-- 
+2.43.0
+
+
+From da69301484d12d13967ad7bb5adec78a9d21121b Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 15:41:02 +0000
+Subject: [PATCH 02/14] Ledger: CCMR Readiness counts exam-style questions
+ answered in lessons
+
+Claude-Session: https://claude.ai/code/session_01L3q7PPa99SVXNGavpporeK
+---
+ .../switch-ledger/src/TexasStandardsDashboard.jsx.json      | 1 +
+ .../src/components/teacher/CcmrDashboard.jsx.json           | 6 ++++++
+ .../src/platform/mastery/examStyleTransfer.js.json          | 3 +++
+ .../src/platform/teacher/ccmrReadiness.js.json              | 5 +++++
+ 4 files changed, 15 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/CcmrDashboard.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/mastery/examStyleTransfer.js.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/teacher/ccmrReadiness.js.json
+
+diff --git a/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json b/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
+index a1c549c798..35e84a35ce 100644
+--- a/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
++++ b/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
+@@ -1,6 +1,7 @@
+ [
+ {"key":"0624d14236e9323d","at":"+365","box":"a","what":"TEKS & Mastery wears the product's own buttons, for the owner's yes (notes/teks-screen-buttons.md)"},
+ {"key":"098540bf7e84e752","at":"+26","box":"a","what":"TEKS & Mastery opens on the course of the class it shows, for the owner's yes (notes/teks-opens-on-class-course.md)"},
++{"key":"186f719f775fcc7c","at":"+530","box":"a","what":"CCMR Readiness counts exam-style questions answered in lessons, for the owner's yes (notes/ccmr-counts-lesson-exam-questions.md)"},
+ {"key":"1ea215610cc2a02e","at":"+22","box":"a","what":"The mastery matrix says its percentages are weighted, for the owner's yes (notes/mastery-matrix-says-weighted.md)"},
+ {"key":"224d389a5adde336","at":"+324,10","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
+ {"key":"24587d3bb1ed317e","at":"+369,7","box":"a","what":"TEKS & Mastery wears the product's own buttons, for the owner's yes (notes/teks-screen-buttons.md)"},
+diff --git a/docs/plans/switch-ledger/src/components/teacher/CcmrDashboard.jsx.json b/docs/plans/switch-ledger/src/components/teacher/CcmrDashboard.jsx.json
+new file mode 100644
+index 0000000000..e8dc3d28a9
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/CcmrDashboard.jsx.json
+@@ -0,0 +1,6 @@
++[
++{"key":"40d903d5edd229e9","at":"+59,2","box":"a","what":"CCMR Readiness counts exam-style questions answered in lessons, for the owner's yes (notes/ccmr-counts-lesson-exam-questions.md)"},
++{"key":"87ee24b5fd1a6f31","at":"+5","box":"a","what":"CCMR Readiness counts exam-style questions answered in lessons, for the owner's yes (notes/ccmr-counts-lesson-exam-questions.md)"},
++{"key":"90db18dbafd56a9f","at":"+46","box":"a","what":"CCMR Readiness counts exam-style questions answered in lessons, for the owner's yes (notes/ccmr-counts-lesson-exam-questions.md)"},
++{"key":"b6a33829b7485d3c","at":"+53,5","box":"a","what":"CCMR Readiness counts exam-style questions answered in lessons, for the owner's yes (notes/ccmr-counts-lesson-exam-questions.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/mastery/examStyleTransfer.js.json b/docs/plans/switch-ledger/src/platform/mastery/examStyleTransfer.js.json
+new file mode 100644
+index 0000000000..1e0b8df0f7
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/mastery/examStyleTransfer.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"ce54c526ee19add1","at":"+1,52 (added)","box":"a","what":"CCMR Readiness counts exam-style questions answered in lessons, for the owner's yes (notes/ccmr-counts-lesson-exam-questions.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/teacher/ccmrReadiness.js.json b/docs/plans/switch-ledger/src/platform/teacher/ccmrReadiness.js.json
+new file mode 100644
+index 0000000000..5d7b5b7b1b
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/teacher/ccmrReadiness.js.json
+@@ -0,0 +1,5 @@
++[
++{"key":"829c3889a74bae3f","at":"+110","box":"a","what":"CCMR Readiness counts exam-style questions answered in lessons, for the owner's yes (notes/ccmr-counts-lesson-exam-questions.md)"},
++{"key":"c29622e1f288f395","at":"+30,4","box":"a","what":"CCMR Readiness counts exam-style questions answered in lessons, for the owner's yes (notes/ccmr-counts-lesson-exam-questions.md)"},
++{"key":"ea7cfab8a8256110","at":"+210,2","box":"a","what":"CCMR Readiness counts exam-style questions answered in lessons, for the owner's yes (notes/ccmr-counts-lesson-exam-questions.md)"}
++]
+-- 
+2.43.0
+
+
+From 035b2737a3248324019a21c041cae8903d282fc6 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 03:08:09 +0000
+Subject: [PATCH 03/14] TEKS & Mastery counts what a student submitted, not
+ what they have only started
+
+No grade changes; mastery and Item Analysis stop counting a question a student has only started.
+
+serverMasteryRecord.test.mjs pinned the old call's text. What it protects still holds and is what it checks now: the
+server's record never enters the assignment evidence.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PPa99SVXNGavpporeK
+---
+ .../notes/teks-counts-submitted-work.md       |  13 ++
+ src/TexasStandardsDashboard.jsx               |   9 +-
+ src/platform/mastery/teksDashboardStudents.js |  33 ++++
+ tests/platform/serverMasteryRecord.test.mjs   |   5 +-
+ .../platform/teksCountsSubmittedWork.test.mjs | 141 ++++++++++++++++++
+ 5 files changed, 197 insertions(+), 4 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/teks-counts-submitted-work.md
+ create mode 100644 src/platform/mastery/teksDashboardStudents.js
+ create mode 100644 tests/platform/teksCountsSubmittedWork.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/teks-counts-submitted-work.md b/docs/plans/switch-ledger/notes/teks-counts-submitted-work.md
+new file mode 100644
+index 0000000000..51b70d9234
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/teks-counts-submitted-work.md
+@@ -0,0 +1,13 @@
++# TEKS & Mastery counts what a student submitted, not what they have only started (lane: demo evidence screens)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes, by number, to merge.
++
++**For the owner, in one sentence:** no grade changes; mastery and Item Analysis stop counting a question a student has only started.
++
++**What was wrong:** a step-by-step question saves each step before Submit, with 0 tries. The screen counted it as an answer, so a student one right step in read 33% on the standard, and Item Analysis read a miss and less than one try.
++
++**What changes:** on TEKS & Mastery only, the Student Matrix, Item Analysis and the exports leave such a question out until it is submitted.
++
++**What does not:** `src/masteryEngine.js`, which also feeds a student's own plan and week; every grade; every stored record. Submitted work, finished work, older records without steps, and work a teacher has marked all count as before.
++
++Held by `tests/platform/teksCountsSubmittedWork.test.mjs`.
+diff --git a/src/TexasStandardsDashboard.jsx b/src/TexasStandardsDashboard.jsx
+index f5c016ec8b..5f2136bfb2 100644
+--- a/src/TexasStandardsDashboard.jsx
++++ b/src/TexasStandardsDashboard.jsx
+@@ -15,6 +15,7 @@ import {
+   buildItemAnalytics,
+   buildStandardsExportPayload,
+ } from './masteryEngine.js';
++import { teksDashboardStudents } from './platform/mastery/teksDashboardStudents.js';
+ import { legacyPerformanceTone, toneChip } from './platform/profile/performanceTone.js';
+ import { itemsForClass } from './platform/mastery/itemsForClass.js';
+ import { compareStudentsByName, formatStudentName, studentIdLabel } from './platform/studentName.js';
+@@ -174,9 +175,11 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments
+   const masteryAssignments = useMemo(() => teksDashboardAssignments(assignments), [assignments]);
+   // The class bar's class, or this screen's own list's. Item Analysis lists every lesson until one of them names a class.
+   const chosenClassId = activeClassId || (classId === 'All' ? null : classId);
+-  const profiles = useMemo(() => buildClassMasteryProfiles({ students, assignments: masteryAssignments }), [students, masteryAssignments]);
++  // And its own copy of the students, without questions only started.
++  const masteryStudents = useMemo(() => teksDashboardStudents(students), [students]);
++  const profiles = useMemo(() => buildClassMasteryProfiles({ students: masteryStudents, assignments: masteryAssignments }), [masteryStudents, masteryAssignments]);
+   const profileMap = useMemo(() => Object.fromEntries(profiles.map((profile) => [profile.studentId, profile])), [profiles]);
+-  const itemAnalytics = useMemo(() => buildItemAnalytics({ students, assignments: masteryAssignments }), [students, masteryAssignments]);
++  const itemAnalytics = useMemo(() => buildItemAnalytics({ students: masteryStudents, assignments: masteryAssignments }), [masteryStudents, masteryAssignments]);
+   // Until the teacher picks a course, the course of the classes shown; another class chosen, that class's course.
+   const oneClass = classOptions.filter((entry) => entry.classId === classId);
+   const shownClasses = oneClass.length ? oneClass : classOptions;
+@@ -317,7 +320,7 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments
+ 
+   const exportFull = () => {
+     const payload = {
+-      ...buildStandardsExportPayload({ students, assignments: masteryAssignments }),
++      ...buildStandardsExportPayload({ students: masteryStudents, assignments: masteryAssignments }),
+       itemAnalytics: itemsForClass(itemAnalytics, masteryAssignments, chosenClassId),
+       // Its own section, never merged into the assignment evidence above (F4).
+       mathMasterRecord: {
+diff --git a/src/platform/mastery/teksDashboardStudents.js b/src/platform/mastery/teksDashboardStudents.js
+new file mode 100644
+index 0000000000..fc3bc63b9d
+--- /dev/null
++++ b/src/platform/mastery/teksDashboardStudents.js
+@@ -0,0 +1,33 @@
++/*
++ * THE TEKS & MASTERY SCREEN'S OWN COPY OF THE STUDENTS: WORK ONLY STARTED IS NOT AN ANSWER.
++ *
++ * A step-by-step question saves each step before Submit, as "attempted" with 0 tries and the steps' credit so far.
++ * masteryEngine.js counts that record, so a student one right step in read 33% on the standard, and Item Analysis
++ * counted a miss and averaged less than one try. This leaves such a record out of what the screen counts.
++ *
++ * Only the screen's copy: the engine also feeds a student's own plan and week, which are as they were.
++ *
++ * Everything else counts as before: submitted work, a finished question whatever tries it holds, an older record that
++ * says "attempted" without steps, and work a teacher has marked (the mark is stored beside the record, not in it).
++ */
++import { normalizeQuestionRecord } from '../../attemptPolicy.js';
++
++const onlyStarted = (stored, teacherMark) => {
++  if (!stored || typeof stored !== 'object' || teacherMark?.active === true) return false;
++  const record = normalizeQuestionRecord(stored);
++  // A step leaves its own marks, one of which stays on a summary stored apart from its detail (gradeEntryStorage.mjs).
++  const hasSteps = record.stepGrades.length > 0 || record.stepCreditVersion > 0;
++  return record.status === 'attempted' && record.totalAttempts <= 0 && record.attemptCount <= 0 && hasSteps;
++};
++
++export const teksDashboardStudents = (students) => (Array.isArray(students) ? students : []).map((student) => {
++  const marks = student?.teacherGradeOverridesByAssignment || {};
++  let changed = false;
++  const gradesByAssignment = Object.fromEntries(Object.entries(student?.gradesByAssignment || {}).map(([assignmentId, tracker]) => {
++    const started = Object.keys(tracker || {}).filter((index) => onlyStarted(tracker[index], marks[assignmentId]?.[index]));
++    if (!started.length) return [assignmentId, tracker];
++    changed = true;
++    return [assignmentId, Object.fromEntries(Object.entries(tracker).filter(([index]) => !started.includes(index)))];
++  }));
++  return changed ? { ...student, gradesByAssignment } : student;
++});
+diff --git a/tests/platform/serverMasteryRecord.test.mjs b/tests/platform/serverMasteryRecord.test.mjs
+index d8926a1e69..2e18283dfe 100644
+--- a/tests/platform/serverMasteryRecord.test.mjs
++++ b/tests/platform/serverMasteryRecord.test.mjs
+@@ -56,7 +56,10 @@ test('the dashboard loads the record itself, with the rules\' own query, and sho
+   assert.match(dashboard, /mathMasterRecord: \{\s*label: SERVER_RECORD_LABEL,\s*sources: SERVER_RECORD_SOURCES,/);
+   // The assignment evidence is computed from the assignments alone: the record never enters buildClassMasteryProfiles.
+   // (Decision 69: the screen's own copy of them, with a v5 lesson's questions read from its sections.)
+-  assert.match(dashboard, /const profiles = useMemo\(\(\) => buildClassMasteryProfiles\(\{ students, assignments: masteryAssignments \}\), \[students, masteryAssignments\]\);/);
++  // The call takes the screen's own copies of the students and the lessons and nothing else, and each copy is made
++  // from the students or the lessons alone (work only started is left out of the students' copy).
++  assert.match(dashboard, /const profiles = useMemo\(\(\) => buildClassMasteryProfiles\(\{ students: masteryStudents, assignments: masteryAssignments \}\), \[masteryStudents, masteryAssignments\]\);/);
++  assert.match(dashboard, /const masteryStudents = useMemo\(\(\) => teksDashboardStudents\(students\), \[students\]\);/);
+   assert.match(dashboard, /const masteryAssignments = useMemo\(\(\) => teksDashboardAssignments\(assignments\), \[assignments\]\);/);
+   // The dashboard is a lazy screen, so the read is not on the first load.
+   assert.match(readFileSync(new URL('../../src/app/lazyScreens.js', import.meta.url), 'utf8'), /export const TexasStandardsDashboard = lazy\(\(\) => import\('\.\.\/TexasStandardsDashboard\.jsx'\)\);/);
+diff --git a/tests/platform/teksCountsSubmittedWork.test.mjs b/tests/platform/teksCountsSubmittedWork.test.mjs
+new file mode 100644
+index 0000000000..f5e85d8431
+--- /dev/null
++++ b/tests/platform/teksCountsSubmittedWork.test.mjs
+@@ -0,0 +1,141 @@
++// TEKS & MASTERY COUNTS WHAT A STUDENT SUBMITTED, NOT WHAT THEY HAVE ONLY STARTED.
++//
++// A step-by-step question saves each step before Submit: "attempted", 0 tries, the steps' credit so far. The screen
++// counted it, so a student one right step in, with no mistake made, read 33% on the standard, and Item Analysis said
++// half the class had missed the question in 0.5 tries.
++//
++// The records here are made by the policy that makes the stored ones (attemptPolicy.mjs), whole and as split for storage.
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import { recordQuestionAttempt, recordQuestionStep } from '../../functions/shared/attemptPolicy.mjs';
++import { splitQuestionRecord } from '../../functions/shared/gradeEntryStorage.mjs';
++import { teksDashboardStudents } from '../../src/platform/mastery/teksDashboardStudents.js';
++import { buildMasteryBySkillForStudent } from '../../src/platform/path/masteryAdapter.js';
++import { buildStudentPathOptions } from '../../src/platform/path/studentPathOptions.js';
++import { buildWeeklyPathPlan } from '../../src/platform/path/weeklyPathPlan.js';
++import { RERENDERING_SHIM, findElement, startRerenderingLoader } from './helpers/rerenderingComponent.mjs';
++
++let loader;
++let mount;
++let Dashboard;
++before(async () => {
++  loader = await startRerenderingLoader();
++  ({ mount } = await loader.ssrLoadModule(RERENDERING_SHIM));
++  Dashboard = (await loader.ssrLoadModule('/src/TexasStandardsDashboard.jsx')).default;
++});
++after(async () => { await loader?.close(); });
++
++const NOW = Date.parse('2026-12-16T17:00:00Z');
++const step = (record, number) => recordQuestionStep({
++  record, occurredAt: NOW, maximumAttempts: 3,
++  stepGrade: { earned: 1, possible: 1, productive: true, accepted: true, expectedTotalPoints: 3, equationBefore: `step ${number - 1}`, equationAfter: `step ${number}` },
++}).record;
++const oneStep = step(null, 1);
++const twoSteps = step(oneStep, 2);
++const submitted = recordQuestionAttempt({ record: twoSteps, isCorrect: true, occurredAt: NOW }).record;
++const missed = recordQuestionAttempt({ record: oneStep, isCorrect: false, occurredAt: NOW }).record;
++
++const question = { questionId: 'q1', type: 'stepAlgebra', prompt: 'Solve 3x + 6 = 21.', dok: 2, alignments: [{ framework: 'teks', code: 'A.5A', role: 'primary' }] };
++const lesson = { id: 'lesson', title: 'Two-Step Equations', schemaVersion: 5, assignedClassPeriods: ['Period 1'], sections: [{ id: 'cw', role: 'classwork', questions: [question] }] };
++const student = (id, record, extra = {}) => ({ id, firstName: 'Made', lastName: id, classId: 'c1', classPeriod: 'Period 1', gradesByAssignment: { lesson: { 0: record } }, ...extra });
++
++const all = (node, match, found = []) => {
++  if (Array.isArray(node)) node.forEach((child) => all(child, match, found));
++  else if (node && typeof node === 'object' && 'props' in node) { if (match(node)) found.push(node); all(node.props?.children, match, found); }
++  return found;
++};
++const words = (node) => (Array.isArray(node) ? node.map(words).join('') : node && typeof node === 'object' ? words(node.props?.children) : typeof node === 'string' || typeof node === 'number' ? String(node) : '');
++const table = (screen, label) => {
++  const [heads, ...rows] = all(findElement(screen.output, (node) => node.props['aria-label'] === label), (node) => node.type === 'tr');
++  const names = all(heads, (node) => node.type === 'th').map(words);
++  return rows.map((row) => Object.fromEntries(all(row, (node) => node.type === 'td').map((cell, index) => [names[index], words(cell)])));
++};
++const open = (...records) => {
++  const allStudents = records.map((record, index) => (record?.gradesByAssignment ? record : student(`s${index}`, record)));
++  const screen = mount(Dashboard, { classes: [], loadServerMastery: async () => [], assignments: [lesson], allStudents });
++  // With few questions the reason is written before the percent. No server record is given here, so the one percent is the lesson's.
++  const scores = table(screen, 'Student mastery matrix').map((row) => (row['A.5A'] ? row['A.5A'].match(/\d+%/)?.[0] ?? '—' : null));
++  findElement(screen.output, (node) => node.type === 'button' && node.props.children === 'Item Analysis').props.onClick();
++  const [item] = table(screen, 'Question item analysis');
++  return { scores, item: [item.Responses, item.Eventual, item['Avg attempts']] };
++};
++
++test('the stored shapes are the ones this is about', () => {
++  assert.deepEqual([oneStep, twoSteps, submitted].map((r) => [r.status, r.totalAttempts, r.bestPartialCredit]), [['attempted', 0, 33], ['attempted', 0, 67], ['correct', 1, 100]]);
++});
++
++test('a student one or two right steps in has no score yet, and 100% once it is submitted right', () => {
++  assert.deepEqual(open(submitted, oneStep), { scores: ['100%', '—'], item: ['1', '100%', '1'] });
++  assert.deepEqual(open(submitted, twoSteps), { scores: ['100%', '—'], item: ['1', '100%', '1'] });
++  assert.deepEqual(open(submitted, submitted), { scores: ['100%', '100%'], item: ['2', '100%', '1'] });
++});
++
++test('the same from a summary stored apart from its detail, also when the steps have earned nothing', () => {
++  const summary = (record) => splitQuestionRecord(record).summary;
++  const wrongStep = recordQuestionStep({ record: null, occurredAt: NOW, stepGrade: { earned: 0, possible: 1, productive: false, accepted: false, expectedTotalPoints: 3 } }).record;
++  assert.deepEqual(open(submitted, summary(oneStep)).scores, ['100%', '—']);
++  assert.deepEqual(open(submitted, summary(wrongStep)).scores, ['100%', '—']);
++  // Before steps left a version on the record, the steps themselves are the sign.
++  const { stepCreditVersion: _version, ...earlier } = oneStep;
++  assert.deepEqual(open(submitted, earlier).scores, ['100%', '—']);
++});
++
++test('the full export leaves it out too', async () => {
++  let saved = null;
++  const { createObjectURL, revokeObjectURL } = URL;
++  Object.assign(URL, { createObjectURL: (blob) => { saved = blob; return 'blob:made-up'; }, revokeObjectURL: () => {} });
++  globalThis.document = { createElement: () => ({ click() {}, remove() {} }), body: { appendChild() {} }, documentElement: { dataset: {} } };
++  try {
++    const screen = mount(Dashboard, { classes: [], loadServerMastery: async () => [], assignments: [lesson], allStudents: [student('s0', submitted), student('s1', oneStep)] });
++    findElement(screen.output, (node) => node.type === 'button' && node.props.children === 'Full JSON').props.onClick();
++  } finally {
++    Object.assign(URL, { createObjectURL, revokeObjectURL });
++    delete globalThis.document;
++  }
++  const file = JSON.parse(await saved.text());
++  assert.deepEqual(file.students.map((entry) => [entry.studentId, entry.evidence.length]), [['s0', 1], ['s1', 0]]);
++  assert.equal(file.itemAnalytics[0].responseCount, 1);
++});
++
++test('submitted work still counts, right or wrong, with its steps', () => {
++  assert.deepEqual(open(submitted, missed), { scores: ['100%', '33%'], item: ['2', '50%', '1'] });
++});
++
++test('work a teacher has marked still counts, though the student never submitted it', () => {
++  const marked = (active) => student('s1', oneStep, { teacherGradeOverridesByAssignment: { lesson: { 0: { active, score: 100, totalAttempts: 0, variantIndex: 0 } } } });
++  assert.deepEqual(open(submitted, marked(true)).item[0], '2');
++  assert.deepEqual(open(submitted, marked(false)).item[0], '1', 'a mark taken back is no mark');
++});
++
++test('finished work and older records with 0 tries still count', () => {
++  const kept = [
++    'correct', 'incorrect', 'attempted', // the oldest records are a word
++    { status: 'correct', attemptCount: 0, totalAttempts: 0 },
++    { status: 'expired', attemptCount: 0, totalAttempts: 0, partialCredit: 40, stepCreditVersion: 2 },
++    { status: 'attempted', partialCredit: 50 }, // no tries stored
++    { status: 'attempted', attemptCount: 0, totalAttempts: 0, partialCredit: 50 }, // no steps: not work only started
++  ];
++  kept.forEach((record) => {
++    const given = [student('s', record)];
++    assert.equal(teksDashboardStudents(given)[0], given[0], JSON.stringify(record));
++  });
++});
++
++test('the student\'s own plan and week are read as on main: from the stored record, started work included', () => {
++  // An older lesson's flat list, which the plan does read.
++  const older = { id: 'lesson', title: 'Older lesson', assignedClassPeriods: ['Period 1'], questions: [question] };
++  const given = student('s', oneStep);
++  const before = JSON.stringify(given);
++  const read = () => {
++    const options = buildStudentPathOptions({ student: given, assignments: [older], courseId: 'algebra1', nowValue: NOW });
++    return JSON.stringify(buildWeeklyPathPlan({ options, courseId: 'algebra1', now: NOW }));
++  };
++  const skills = buildMasteryBySkillForStudent({ student: given, assignments: [older] });
++  assert.equal(Math.round(Object.entries(skills).find(([id]) => id.endsWith('A.5A'))[1].mastery * 100), 33, 'the shared reader still counts it');
++  const plan = read();
++  const [copy] = teksDashboardStudents([given]);
++  assert.notEqual(copy, given);
++  assert.deepEqual(copy.gradesByAssignment.lesson, {});
++  assert.equal(JSON.stringify(given), before, 'the record the rest of the app reads is untouched');
++  assert.equal(read(), plan);
++});
+-- 
+2.43.0
+
+
+From a99211235ce734b35022dd1e9d7ed723fb12c4a9 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 15:41:10 +0000
+Subject: [PATCH 04/14] Ledger: TEKS & Mastery counts what a student submitted
+
+Claude-Session: https://claude.ai/code/session_01L3q7PPa99SVXNGavpporeK
+---
+ docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json | 4 ++++
+ .../src/platform/mastery/teksDashboardStudents.js.json        | 3 +++
+ 2 files changed, 7 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/src/platform/mastery/teksDashboardStudents.js.json
+
+diff --git a/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json b/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
+index 35e84a35ce..4db849aaed 100644
+--- a/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
++++ b/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
+@@ -1,10 +1,13 @@
+ [
++{"key":"0065f40c89c906bf","at":"+323","box":"a","what":"TEKS & Mastery counts submitted work, not work only started, for the owner's yes (notes/teks-counts-submitted-work.md)"},
+ {"key":"0624d14236e9323d","at":"+365","box":"a","what":"TEKS & Mastery wears the product's own buttons, for the owner's yes (notes/teks-screen-buttons.md)"},
+ {"key":"098540bf7e84e752","at":"+26","box":"a","what":"TEKS & Mastery opens on the course of the class it shows, for the owner's yes (notes/teks-opens-on-class-course.md)"},
+ {"key":"186f719f775fcc7c","at":"+530","box":"a","what":"CCMR Readiness counts exam-style questions answered in lessons, for the owner's yes (notes/ccmr-counts-lesson-exam-questions.md)"},
+ {"key":"1ea215610cc2a02e","at":"+22","box":"a","what":"The mastery matrix says its percentages are weighted, for the owner's yes (notes/mastery-matrix-says-weighted.md)"},
+ {"key":"224d389a5adde336","at":"+324,10","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
+ {"key":"24587d3bb1ed317e","at":"+369,7","box":"a","what":"TEKS & Mastery wears the product's own buttons, for the owner's yes (notes/teks-screen-buttons.md)"},
++{"key":"2e5a2cf0f706d31b","at":"+178,3","box":"a","what":"TEKS & Mastery counts submitted work, not work only started, for the owner's yes (notes/teks-counts-submitted-work.md)"},
++{"key":"32aeb2248017258f","at":"+18","box":"a","what":"TEKS & Mastery counts submitted work, not work only started, for the owner's yes (notes/teks-counts-submitted-work.md)"},
+ {"key":"34d9f9197338c9c5","at":"+427,4","box":"a","what":"Too few questions reads as too few questions, for the owner's yes (notes/matrix-too-few.md)"},
+ {"key":"3649d1b910c0e618","at":"+405,3","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
+ {"key":"4a7ef48ac63084bc","at":"+357,2","box":"a","what":"The new view only (html[data-teacher-view]): the page is titled as its tab; the classic view keeps its title"},
+@@ -30,5 +33,6 @@
+ {"key":"ec2177a4a35850c9","at":"+455","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
+ {"key":"f187fa17a182b3a3","at":"+367","box":"a","what":"TEKS & Mastery wears the product's own buttons, for the owner's yes (notes/teks-screen-buttons.md)"},
+ {"key":"f57f6e0e9d08e98f","at":"+316","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
++{"key":"f87746bd540fb405","at":"+182","box":"a","what":"TEKS & Mastery counts submitted work, not work only started, for the owner's yes (notes/teks-counts-submitted-work.md)"},
+ {"key":"fb878989078cee49","at":"+354","box":"a","what":"The new view only (html[data-teacher-view]): the page is titled as its tab; the classic view keeps its title"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/mastery/teksDashboardStudents.js.json b/docs/plans/switch-ledger/src/platform/mastery/teksDashboardStudents.js.json
+new file mode 100644
+index 0000000000..e18901c686
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/mastery/teksDashboardStudents.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"2d99accb5585a26d","at":"+1,33 (added)","box":"a","what":"TEKS & Mastery counts submitted work, not work only started, for the owner's yes (notes/teks-counts-submitted-work.md)"}
++]
+-- 
+2.43.0
+
+
+From 7aebfc9d1cb42a9567c8a2ab966574dd51fbd6b8 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 06:23:13 +0000
+Subject: [PATCH 05/14] The class page counts every student with supports
+
+Claude-Session: https://claude.ai/code/session_01L3q7PPa99SVXNGavpporeK
+---
+ src/ClassesWorkspace.jsx                      |  7 +--
+ .../classPageCountsAllSupports.test.mjs       | 46 +++++++++++++++++++
+ 2 files changed, 50 insertions(+), 3 deletions(-)
+ create mode 100644 tests/platform/classPageCountsAllSupports.test.mjs
+
+diff --git a/src/ClassesWorkspace.jsx b/src/ClassesWorkspace.jsx
+index 28b0c09674..98c409bcdf 100644
+--- a/src/ClassesWorkspace.jsx
++++ b/src/ClassesWorkspace.jsx
+@@ -100,7 +100,8 @@ export default function ClassesWorkspace({ classes = [], allStudents = [], assig
+   // DOL belongs to TODAY — they used to count every lesson the class ever had.
+   const classContext = { classId: selectedClass.classId || null, classPeriod: selectedPeriod };
+   const classLessons = projectClassLessons({ assignments: periodAssignments, classContext, schedule: classSchedule, nowValue, roster: periodStudents });
+-  const inclusionCount = periodStudents.filter((student) => student.profile?.inclusionStatus).length;
++  // Counted as Analytics and the Students list count them: a student with accommodations and no inclusion mark has supports too.
++  const supportedCount = periodStudents.filter(({ profile }) => profile?.inclusionStatus || profile?.accommodations?.length || profile?.modifications?.length).length;
+   const scheduleWindow = getPeriodWindow(classSchedule, selectedPeriod, nowValue);
+   const nowMs = nowValue instanceof Date ? nowValue.getTime() : Number(nowValue);
+   const studentIsActive = (student) => {
+@@ -190,8 +191,8 @@ export default function ClassesWorkspace({ classes = [], allStudents = [], assig
+           <div style={{ fontSize: 'calc(22 * var(--mm-px))', fontWeight: 900 }}>{classLessons.counts.dolsToday}</div>
+         </div>
+         <div style={{ padding: '14px', borderRadius: '10px', background: 'var(--mm-warning-bg)', color: 'var(--mm-warning-text)' }}>
+-          <div style={{ fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900, textTransform: 'uppercase' }}>Inclusion supports</div>
+-          <div style={{ fontSize: 'calc(22 * var(--mm-px))', fontWeight: 900 }}>{inclusionCount}</div>
++          <div style={{ fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900, textTransform: 'uppercase' }}>Students with supports</div>
++          <div style={{ fontSize: 'calc(22 * var(--mm-px))', fontWeight: 900 }}>{supportedCount}</div>
+         </div>
+       </div>
+ 
+diff --git a/tests/platform/classPageCountsAllSupports.test.mjs b/tests/platform/classPageCountsAllSupports.test.mjs
+new file mode 100644
+index 0000000000..e74826fbf2
+--- /dev/null
++++ b/tests/platform/classPageCountsAllSupports.test.mjs
+@@ -0,0 +1,46 @@
++// THE CLASS PAGE COUNTS EVERY STUDENT WITH SUPPORTS, AS ANALYTICS AND THE STUDENTS LIST DO.
++//
++// Its tile counted the inclusion mark alone, so a student with five accommodations and no mark was left out: 1 on the
++// class page and 2 on Analytics, for one class.
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import { USER_ROLES, calculateMultiStakeholderAnalytics } from '../../src/platform/analytics/multiStakeholderAnalytics.js';
++import { RERENDERING_SHIM, findElement, startRerenderingLoader } from './helpers/rerenderingComponent.mjs';
++
++let loader;
++let mount;
++let ClassPage;
++before(async () => {
++  loader = await startRerenderingLoader();
++  ({ mount } = await loader.ssrLoadModule(RERENDERING_SHIM));
++  ClassPage = (await loader.ssrLoadModule('/src/ClassesWorkspace.jsx')).default;
++});
++after(async () => { await loader?.close(); });
++
++const words = (node) => (Array.isArray(node) ? node.map(words).join('') : node && typeof node === 'object' ? words(node.props?.children) : typeof node === 'string' || typeof node === 'number' ? String(node) : '');
++const none = { inclusionStatus: false, accommodations: [], modifications: [] };
++const student = (id, profile, classId = 'c1') => ({ id, firstName: 'Made', lastName: id, classId, classPeriod: 'Period 3', profile });
++const classes = [{ classId: 'c1', name: 'Made-up class', period: 'Period 3', status: 'active' }, { classId: 'c2', name: 'Another', period: 'Period 5', status: 'active' }];
++const page = (allStudents) => mount(ClassPage, { classes, allStudents, assignments: [], classSchedule: {}, nowValue: Date.parse('2026-12-16T17:00:00Z'), initialClassId: 'c1', academicDataLoaded: false }).output;
++const tile = (allStudents) => {
++  const found = findElement(page(allStudents), (node) => node.type === 'div' && Array.isArray(node.props.children) && words(node.props.children[0]) === 'Students with supports');
++  return Number(words(found.props.children[1]));
++};
++
++test('one of each kind of support counts once, and a student with none does not', () => {
++  assert.equal(tile([student('a', none), student('b')]), 0);
++  for (const support of [{ inclusionStatus: true }, { accommodations: ['extra-time'] }, { modifications: ['reduce-complexity'] }, { inclusionStatus: true, accommodations: ['extra-time', 'calculator'], modifications: ['reduce-complexity'] }]) {
++    assert.equal(tile([student('a', none), student('b', { ...none, ...support })]), 1, JSON.stringify(support));
++  }
++});
++
++test('the class page and Analytics give one number for one class, and no other class is counted', () => {
++  const mine = [student('a', { ...none, inclusionStatus: true }), student('b', { ...none, accommodations: ['text-to-speech', 'extra-time'] }), student('c', none)];
++  const analytics = calculateMultiStakeholderAnalytics({ role: USER_ROLES.TEACHER, studentProfiles: mine });
++  assert.equal(analytics.specialPrograms.supportedUniqueCount, 2);
++  assert.equal(tile([...mine, student('d', { ...none, inclusionStatus: true }, 'c2')]), analytics.specialPrograms.supportedUniqueCount);
++});
++
++test('no student is marked in the list who was not marked before', () => {
++  assert.doesNotMatch(words(page([student('b', { ...none, accommodations: ['extra-time'] })])), /INCLUSION|SUPPORTS/);
++});
+-- 
+2.43.0
+
+
+From e17a814411bbcf0b6b8ae644e2b45ca7ca363201 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 15:41:17 +0000
+Subject: [PATCH 06/14] Ledger: The class page counts every student with
+ supports
+
+Claude-Session: https://claude.ai/code/session_01L3q7PPa99SVXNGavpporeK
+---
+ .../notes/class-page-counts-all-supports.md         | 13 +++++++++++++
+ .../switch-ledger/src/ClassesWorkspace.jsx.json     |  4 +++-
+ 2 files changed, 16 insertions(+), 1 deletion(-)
+ create mode 100644 docs/plans/switch-ledger/notes/class-page-counts-all-supports.md
+
+diff --git a/docs/plans/switch-ledger/notes/class-page-counts-all-supports.md b/docs/plans/switch-ledger/notes/class-page-counts-all-supports.md
+new file mode 100644
+index 0000000000..1dad9f4419
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/class-page-counts-all-supports.md
+@@ -0,0 +1,13 @@
++# The class page counts every student with supports (lane: demo evidence screens)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes, by number, to merge.
++
++**For the owner, in one sentence:** the class page counted only students with the inclusion mark, so it said 1 where Analytics said 2; it now counts everyone with an accommodation or a modification too.
++
++| Where | Today | Proposed |
++| --- | --- | --- |
++| Class page, the tile | Inclusion supports: 1 | Students with supports: 2 |
++
++**Not changed:** the class list, who is in it, how it is read, and the INCLUSION mark beside a name. **No name is marked that was not marked before:** this page can be on a projector.
++
++Held by `tests/platform/classPageCountsAllSupports.test.mjs`.
+diff --git a/docs/plans/switch-ledger/src/ClassesWorkspace.jsx.json b/docs/plans/switch-ledger/src/ClassesWorkspace.jsx.json
+index f9da5394ba..256e011558 100644
+--- a/docs/plans/switch-ledger/src/ClassesWorkspace.jsx.json
++++ b/docs/plans/switch-ledger/src/ClassesWorkspace.jsx.json
+@@ -1,9 +1,11 @@
+ [
++{"key":"24a157fb05cf578a","at":"+103,2","box":"a","what":"The class page counts every student with supports, for the owner's yes (notes/class-page-counts-all-supports.md)"},
+ {"key":"2efa9edd83d4976c","at":"+38,7","box":"a","what":"Choosing a class in the bar shows that class, for the owner's yes (notes/class-page-follows-the-bar.md)"},
+ {"key":"457bb2020bfbc47d","at":"+33,2","box":"a","what":"PROPOSED, needs the owner's yes (N10), Classic too: a school with no classes is told so, and shown only the periods that have students in them, not eight empty ones"},
+ {"key":"4da8762ca37dce33","at":"+159","box":"a","what":"Home and the class page do not explain the program, for the owner's yes (notes/plain-home-words.md)"},
+ {"key":"63a2da1f9ed8550f","at":"+55","box":"a","what":"PROPOSED, needs the owner's yes (N10), Classic too: a school with no classes is told so, and shown only the periods that have students in them, not eight empty ones"},
+ {"key":"7462299851cb974a","at":"+120","box":"a","what":"A class card does not repeat its period, for the owner's yes (notes/classes-said-once.md)"},
+ {"key":"a2fd941146af07dc","at":"+161","box":"a","what":"Home and the class page do not explain the program, for the owner's yes (notes/plain-home-words.md)"},
+-{"key":"b538de128ff802b5","at":"+67","box":"a","what":"A class card does not repeat its period, for the owner's yes (notes/classes-said-once.md)"}
++{"key":"b538de128ff802b5","at":"+67","box":"a","what":"A class card does not repeat its period, for the owner's yes (notes/classes-said-once.md)"},
++{"key":"c4e5ae25ef245a85","at":"+194,2","box":"a","what":"The class page counts every student with supports, for the owner's yes (notes/class-page-counts-all-supports.md)"}
+ ]
+-- 
+2.43.0
+
+
+From 570d418a4e0ffda02b5e6086df87e9b48fb17fdd Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 06:23:42 +0000
+Subject: [PATCH 07/14] Grade Export says how much of what it can export has
+ been exported
+
+Claude-Session: https://claude.ai/code/session_01L3q7PPa99SVXNGavpporeK
+---
+ .../teacher/GradeTransferCenter.jsx           |  3 +-
+ .../gradeTransfer/gradeTransferHistory.js     |  9 ++++++
+ .../gradeExportAlreadyExported.test.mjs       | 28 +++++++++++++++++++
+ 3 files changed, 39 insertions(+), 1 deletion(-)
+ create mode 100644 tests/platform/gradeExportAlreadyExported.test.mjs
+
+diff --git a/src/components/teacher/GradeTransferCenter.jsx b/src/components/teacher/GradeTransferCenter.jsx
+index 7b561c7c48..24ef10d8e6 100644
+--- a/src/components/teacher/GradeTransferCenter.jsx
++++ b/src/components/teacher/GradeTransferCenter.jsx
+@@ -35,6 +35,7 @@ import {
+ import { resolveStudentFinalDeadlineFromAssignment } from '../../platform/gradeTransfer/studentDeadlineResolver.js';
+ import { projectGradeTransferUnits } from '../../platform/gradeTransfer/gradeTransferProjection.js';
+ import {
++  alreadyExportedNote,
+   buildExportPlan,
+   buildSnapshotDownloadUnits,
+   describeUnitExport,
+@@ -991,7 +992,7 @@ export default function GradeTransferCenter({
+         <section key={group.classId} className="tw-class-group" aria-label={`${group.label} grade export`}>
+           <div className="tw-class-group__header">
+             <strong style={{ color: 'var(--mm-text-strong)' }}>{group.label}</strong>
+-            <span className="tw-small tw-muted">{group.units.length} assignment{group.units.length === 1 ? '' : 's'}</span>
++            <span className="tw-small tw-muted">{group.units.length} assignment{group.units.length === 1 ? '' : 's'}{alreadyExportedNote(exportable.map((unit) => summaries.get(unit.key)))}</span>
+             <span className="tw-spacer" />
+             <button type="button" className="tw-btn tw-btn--sm" disabled={!exportable.length || busy} onClick={() => selectAll(exportable)}>
+               {exportable.length ? `Select all ${exportable.length} exportable` : 'Nothing ready to export'}
+diff --git a/src/platform/gradeTransfer/gradeTransferHistory.js b/src/platform/gradeTransfer/gradeTransferHistory.js
+index ae3aab4d11..c116f461c3 100644
+--- a/src/platform/gradeTransfer/gradeTransferHistory.js
++++ b/src/platform/gradeTransfer/gradeTransferHistory.js
+@@ -359,3 +359,12 @@ export const buildExportPlan = ({ entries = [], snapshots = [], periodFor = null
+ export const pendingUploadIds = (summary) => (summary?.pendingUploads || [])
+   .map((snapshot) => snapshot.transferId || snapshot.id)
+   .filter(Boolean);
++
++/**
++ * What a class's line on Grade Export adds beside "Select all N exportable": how many of the N went out before with no
++ * grade changed since. Those are not under "To export", so the two numbers differ by exactly this many.
++ */
++export const alreadyExportedNote = (summaries = []) => {
++  const count = summaries.filter((summary) => [EXPORT_STATUS.EXPORTED, EXPORT_STATUS.UPLOADED].includes(summary?.status)).length;
++  return count ? ` · ${count} already exported, can be exported again` : '';
++};
+diff --git a/tests/platform/gradeExportAlreadyExported.test.mjs b/tests/platform/gradeExportAlreadyExported.test.mjs
+new file mode 100644
+index 0000000000..a700959d49
+--- /dev/null
++++ b/tests/platform/gradeExportAlreadyExported.test.mjs
+@@ -0,0 +1,28 @@
++// GRADE EXPORT SAYS WHY "SELECT ALL N EXPORTABLE" IS MORE THAN "TO EXPORT".
++//
++// A lesson exported before, with no grade changed since, can be exported again on purpose. The button counts it and the
++// "To export" filter does not, so a class read "To export 0" above "Select all 1 exportable".
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { EXPORT_STATUS, alreadyExportedNote } from '../../src/platform/gradeTransfer/gradeTransferHistory.js';
++import { executableSource } from './helpers/sourceContract.mjs';
++
++const of = (...statuses) => alreadyExportedNote(statuses.map((status) => ({ status })));
++
++test('only work that went out unchanged is counted', () => {
++  assert.equal(of(EXPORT_STATUS.UPLOADED), ' · 1 already exported, can be exported again');
++  assert.equal(of(EXPORT_STATUS.EXPORTED, EXPORT_STATUS.UPLOADED, EXPORT_STATUS.READY, EXPORT_STATUS.CHANGED), ' · 2 already exported, can be exported again');
++});
++
++test('nothing is added when the two numbers already agree', () => {
++  assert.equal(of(), '');
++  assert.equal(of(EXPORT_STATUS.READY, EXPORT_STATUS.CHANGED), '');
++  assert.equal(alreadyExportedNote([undefined]), '');
++});
++
++test('the class line counts the same lessons as its button, whose own words are unchanged', () => {
++  const screen = executableSource(readFileSync(new URL('../../src/components/teacher/GradeTransferCenter.jsx', import.meta.url), 'utf8'));
++  assert.match(screen, /\{alreadyExportedNote\(exportable\.map\(\(unit\) => summaries\.get\(unit\.key\)\)\)\}<\/span>/);
++  assert.match(screen, /`Select all \$\{exportable\.length\} exportable`/);
++});
+-- 
+2.43.0
+
+
+From c29630b8023d55d9011a6e684c26ac4546d6651a Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 15:41:24 +0000
+Subject: [PATCH 08/14] Ledger: Grade Export says how much of what it can
+ export went out already
+
+Claude-Session: https://claude.ai/code/session_01L3q7PPa99SVXNGavpporeK
+---
+ .../notes/grade-export-already-exported.md          | 13 +++++++++++++
+ .../components/teacher/GradeTransferCenter.jsx.json |  2 ++
+ .../gradeTransfer/gradeTransferHistory.js.json      |  1 +
+ 3 files changed, 16 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/notes/grade-export-already-exported.md
+
+diff --git a/docs/plans/switch-ledger/notes/grade-export-already-exported.md b/docs/plans/switch-ledger/notes/grade-export-already-exported.md
+new file mode 100644
+index 0000000000..e17ef97429
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/grade-export-already-exported.md
+@@ -0,0 +1,13 @@
++# Grade Export says how much of what it can export went out already (lane: demo evidence screens)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes, by number, to merge.
++
++**For the owner, in one sentence:** Grade Export read "To export 0" above "Select all 1 exportable"; the class's line now says that one was exported already and can be exported again.
++
++| Today | Proposed |
++| --- | --- |
++| 7 assignments | 7 assignments · 1 already exported, can be exported again |
++
++**Not changed:** the button and its words, what it selects, every grade, and every file.
++
++Held by `tests/platform/gradeExportAlreadyExported.test.mjs`.
+diff --git a/docs/plans/switch-ledger/src/components/teacher/GradeTransferCenter.jsx.json b/docs/plans/switch-ledger/src/components/teacher/GradeTransferCenter.jsx.json
+index cd02904f85..48668abe30 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/GradeTransferCenter.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/GradeTransferCenter.jsx.json
+@@ -6,6 +6,7 @@
+ {"key":"1d714957bab6d977","at":"+492","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. Files (CSV) says which lessons the sync has; the loading line shows only on the tab that lists lessons"},
+ {"key":"2576142b26791add","at":"+54,2","box":"a","what":"The new view's Files tab only: the rule for In TEAMS by the sync is asked of filesModel.js; nothing changes on screen"},
+ {"key":"36b7f77803b23d36","at":"+118","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. Files (CSV) says which lessons the sync has; the loading line shows only on the tab that lists lessons"},
++{"key":"531fce079af97963","at":"+995","box":"a","what":"Grade Export says how much of what it can export went out already, for the owner's yes (notes/grade-export-already-exported.md)"},
+ {"key":"620f34572a271af2","at":"+882,2","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. Files (CSV) says which lessons the sync has; the loading line shows only on the tab that lists lessons"},
+ {"key":"6b940f1f4488f333","at":"+917","box":"a","what":"The new view only (view is null in the classic one): the same words on the TEAMS tabs"},
+ {"key":"6f2fb670335a3637","at":"+470,17","box":"a","what":"The new view's Files tab only: the rule for In TEAMS by the sync is asked of filesModel.js; nothing changes on screen"},
+@@ -15,6 +16,7 @@
+ {"key":"8aa2b6e7acc178c7","at":"+481","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. Files (CSV) says which lessons the sync has; the loading line shows only on the tab that lists lessons"},
+ {"key":"a15ec41e00c37f0e","at":"+918","box":"c","what":"Today's district has the sync: every view and every word is the same. A district without it opens on its grade files"},
+ {"key":"a3fd9ca132d04fd6","at":"+921","box":"a","what":"Grade Export says what its files are for (notes/grade-export-words.md); joined with the CSV wording"},
++{"key":"b0bc4f0e63c95c8e","at":"+38","box":"a","what":"Grade Export says how much of what it can export went out already, for the owner's yes (notes/grade-export-already-exported.md)"},
+ {"key":"bc7013c49cb982ac","at":"+237,2","box":"c","what":"Today's district has the sync: every view and every word is the same. A district without it opens on its grade files"},
+ {"key":"dde460bc72361d3f","at":"+91,3","box":"c","what":"Today's district has the sync: every view and every word is the same. A district without it opens on its grade files"},
+ {"key":"dece60ba258d5d4b","at":"+494,2","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. Files (CSV) says which lessons the sync has; the loading line shows only on the tab that lists lessons"},
+diff --git a/docs/plans/switch-ledger/src/platform/gradeTransfer/gradeTransferHistory.js.json b/docs/plans/switch-ledger/src/platform/gradeTransfer/gradeTransferHistory.js.json
+index 7a6bf55ffd..fe2f78f1ed 100644
+--- a/docs/plans/switch-ledger/src/platform/gradeTransfer/gradeTransferHistory.js.json
++++ b/docs/plans/switch-ledger/src/platform/gradeTransfer/gradeTransferHistory.js.json
+@@ -1,3 +1,4 @@
+ [
++{"key":"2b4f6af3996b3cc1","at":"+362,9","box":"a","what":"Grade Export says how much of what it can export went out already, for the owner's yes (notes/grade-export-already-exported.md)"},
+ {"key":"841bf77085f168c2","at":"+249,8","box":"a","what":"A lesson with finalized grades is not told it has none, for the owner's yes (notes/needs-review-agrees.md)"}
+ ]
+-- 
+2.43.0
+
+
+From ec7b1444968074b0ef47f81719e8b4c44eae95d7 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 01:19:04 +0000
+Subject: [PATCH 09/14] An Honors class sees the mix of its recent lessons
+
+The mix was counted from an older list of questions that today's lessons do not carry.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PPa99SVXNGavpporeK
+---
+ .../notes/honors-mix-reads-sections.md        | 11 ++++
+ .../teacher/ClassCourseSettings.jsx           |  9 +++-
+ .../platform/honorsMixReadsSections.test.mjs  | 50 +++++++++++++++++++
+ 3 files changed, 69 insertions(+), 1 deletion(-)
+ create mode 100644 docs/plans/switch-ledger/notes/honors-mix-reads-sections.md
+ create mode 100644 tests/platform/honorsMixReadsSections.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/honors-mix-reads-sections.md b/docs/plans/switch-ledger/notes/honors-mix-reads-sections.md
+new file mode 100644
+index 0000000000..3e0cb2119e
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/honors-mix-reads-sections.md
+@@ -0,0 +1,11 @@
++# An Honors class sees the mix of its recent lessons (lane: demo evidence screens)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes, by number, to merge.
++
++**What was wrong:** in Class & Bell Schedule, "Course & rigor by class", the core, prerequisite and CCMR mix was counted from an older flat list that lessons published today do not carry. An Honors class saw the target and never its own mix.
++
++**What changes:** the mix is counted from the lessons' sections too, so the "Recent sequence" line appears.
++
++**What does not:** a Standard class, the target, how lessons are matched to a class, and any check of a lesson's rigor.
++
++Held by `tests/platform/honorsMixReadsSections.test.mjs`.
+diff --git a/src/components/teacher/ClassCourseSettings.jsx b/src/components/teacher/ClassCourseSettings.jsx
+index 49d3db70d0..a8cbb83c69 100644
+--- a/src/components/teacher/ClassCourseSettings.jsx
++++ b/src/components/teacher/ClassCourseSettings.jsx
+@@ -1,4 +1,11 @@
+ import { COURSE_OPTIONS, summarizeRigorSequence } from '../../platform/rigor/courseRigor.js';
++import { getStoredAssignmentQuestions } from '../../platform/contract/storedAssignmentV5.js';
++
++// A lesson published today keeps its questions in its sections; the mix below counts a flat list.
++const withItsQuestions = (assignment) => {
++  const questions = getStoredAssignmentQuestions(assignment);
++  return questions.length ? { ...assignment, questions } : assignment;
++};
+ 
+ export default function ClassCourseSettings({ classPeriods = [], courseProfiles = {}, assignments = [], onChange, onSave, saving = false }) {
+   return (
+@@ -18,7 +25,7 @@ export default function ClassCourseSettings({ classPeriods = [], courseProfiles
+           <tbody>
+             {classPeriods.map((period) => {
+               const profile = courseProfiles[period] || { course: 'algebra1', courseLevel: 'standard' };
+-              const sequence = profile.courseLevel === 'honors' ? summarizeRigorSequence(assignments, period) : null;
++              const sequence = profile.courseLevel === 'honors' ? summarizeRigorSequence(assignments.map(withItsQuestions), period) : null;
+               return (
+                 <tr key={period} style={{ borderBottom: '1px solid var(--mm-border-soft)' }}>
+                   <td style={{ padding: 10, fontWeight: 900 }}>{period}</td>
+diff --git a/tests/platform/honorsMixReadsSections.test.mjs b/tests/platform/honorsMixReadsSections.test.mjs
+new file mode 100644
+index 0000000000..e594d1de99
+--- /dev/null
++++ b/tests/platform/honorsMixReadsSections.test.mjs
+@@ -0,0 +1,50 @@
++// AN HONORS CLASS SEES THE MIX OF ITS RECENT LESSONS (Class & Bell Schedule, "Course & rigor by class").
++//
++// Lessons published today keep their questions in sections. The mix was counted from the older flat list, so an Honors
++// class with weeks of lessons was shown the target and never its own mix.
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import { RERENDERING_SHIM, startRerenderingLoader } from './helpers/rerenderingComponent.mjs';
++
++let loader;
++let mount;
++let Settings;
++before(async () => {
++  loader = await startRerenderingLoader();
++  ({ mount } = await loader.ssrLoadModule(RERENDERING_SHIM));
++  Settings = (await loader.ssrLoadModule('/src/components/teacher/ClassCourseSettings.jsx')).default;
++});
++after(async () => { await loader?.close(); });
++
++const words = (node) => (Array.isArray(node) ? node.map(words).join('') : node && typeof node === 'object' ? words(node.props?.children) : typeof node === 'string' || typeof node === 'number' ? String(node) : '');
++const core = (questionId, extra = {}) => ({ questionId, type: 'literal', prompt: 'Solve.', ...extra });
++const asked = [core('q1'), core('q2'), core('q3'), core('q4', { prerequisite: true })];
++const lesson = (id, period, questions, extra = {}) => ({
++  id, title: id, schemaVersion: 5, assignedClassPeriods: [period], dueAt: '2026-12-10T23:59:00.000Z',
++  sections: [{ id: 'cw', role: 'classwork', questions: questions.slice(0, 2) }, { id: 'pr', role: 'practice', questions: questions.slice(2) }], ...extra,
++});
++const flat = (id, period, questions) => ({ id, title: id, assignedClassPeriods: [period], dueAt: '2026-12-10T23:59:00.000Z', questions });
++const screen = (assignments, level = 'honors') => words(mount(Settings, {
++  classPeriods: ['Period 1'], courseProfiles: { 'Period 1': { course: 'algebra2', courseLevel: level } }, assignments,
++}).output);
++
++test('the mix counts the questions in a lesson\'s sections', () => {
++  assert.match(screen([lesson('today', 'Period 1', asked)]), /Recent sequence: 75% core · 25% prerequisite · 0% CCMR/);
++});
++
++test('an older lesson with a flat list still counts, and the two kinds count together', () => {
++  assert.match(screen([flat('older', 'Period 1', asked)]), /75% core · 25% prerequisite/);
++  const both = [flat('older', 'Period 1', [core('a', { prerequisite: true }), core('b', { prerequisite: true })]), lesson('today', 'Period 1', [core('c'), core('d')])];
++  assert.match(screen(both), /50% core · 50% prerequisite/);
++});
++
++test('only this class\'s lessons and only the questions still in them count', () => {
++  const elsewhere = lesson('elsewhere', 'Period 2', [core('x', { prerequisite: true }), core('y', { prerequisite: true })]);
++  const removed = lesson('today', 'Period 1', [core('q1'), core('q2', { prerequisite: true, teacherExcluded: true })]);
++  assert.match(screen([elsewhere, removed]), /100% core · 0% prerequisite/);
++});
++
++test('with no lesson, and in a Standard class, no mix is shown', () => {
++  assert.doesNotMatch(screen([]), /Recent sequence/);
++  assert.doesNotMatch(screen([lesson('today', 'Period 1', asked)], 'standard'), /Recent sequence/);
++});
+-- 
+2.43.0
+
+
+From 229559e0f16d3b84e92ef0a7ab085fc2b5101c2c Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 15:41:30 +0000
+Subject: [PATCH 10/14] Ledger: an Honors class sees the mix of its recent
+ lessons
+
+Claude-Session: https://claude.ai/code/session_01L3q7PPa99SVXNGavpporeK
+---
+ .../src/components/teacher/ClassCourseSettings.jsx.json       | 4 ++++
+ 1 file changed, 4 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/ClassCourseSettings.jsx.json
+
+diff --git a/docs/plans/switch-ledger/src/components/teacher/ClassCourseSettings.jsx.json b/docs/plans/switch-ledger/src/components/teacher/ClassCourseSettings.jsx.json
+new file mode 100644
+index 0000000000..293ea32f6d
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/ClassCourseSettings.jsx.json
+@@ -0,0 +1,4 @@
++[
++{"key":"3e9e3e7207582a72","at":"+28","box":"a","what":"an Honors class sees the mix of its recent lessons, for the owner's yes (notes/honors-mix-reads-sections.md)"},
++{"key":"b9393d22e0d4c87c","at":"+2,7","box":"a","what":"an Honors class sees the mix of its recent lessons, for the owner's yes (notes/honors-mix-reads-sections.md)"}
++]
+-- 
+2.43.0
+
+
+From 9336a54dd73c9bce4b338d90b23e24eeaa2d7c94 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 06:28:26 +0000
+Subject: [PATCH 11/14] What a student received counts questions, not tries
+
+Claude-Session: https://claude.ai/code/session_01L3q7PPa99SVXNGavpporeK
+---
+ .../notes/received-counts-questions.md        | 17 +++++++
+ src/components/teacher/AdaptationReport.jsx   | 22 ++++++---
+ .../platform/receivedCountsQuestions.test.mjs | 46 +++++++++++++++++++
+ 3 files changed, 78 insertions(+), 7 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/received-counts-questions.md
+ create mode 100644 tests/platform/receivedCountsQuestions.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/received-counts-questions.md b/docs/plans/switch-ledger/notes/received-counts-questions.md
+new file mode 100644
+index 0000000000..2138cf4a97
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/received-counts-questions.md
+@@ -0,0 +1,17 @@
++# What a student received counts questions, not tries (lane: demo evidence screens)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes, by number, to merge.
++
++**For the owner, in one sentence:** the page called every try a question, so 33 questions read as 39; it now says 33 questions, and 39 answers.
++
++| Today | Proposed |
++| --- | --- |
++| 39 questions delivered, none adapted — every one was exactly as assigned. | 33 questions delivered (39 answers), none adapted — every one was exactly as assigned. |
++| 3 of 39 deliveries were pitched differently from the assigned version… | 2 of 33 questions (39 answers) were pitched differently from the assigned version… |
++| (nothing says that only the newest 40 are read) | …(the newest 40 answers)… |
++
++The numbers in the first row are a made-up student's; those in the other two are examples.
++
++**Not changed:** the table, which still has a row for each answer, and what is read.
++
++Held by `tests/platform/receivedCountsQuestions.test.mjs`.
+diff --git a/src/components/teacher/AdaptationReport.jsx b/src/components/teacher/AdaptationReport.jsx
+index ca083d766b..77191449dd 100644
+--- a/src/components/teacher/AdaptationReport.jsx
++++ b/src/components/teacher/AdaptationReport.jsx
+@@ -28,7 +28,8 @@ const codeOf = (event) => {
+ };
+ 
+ /**
+- * One row per delivered question, newest first.
++ * One row per answer, newest first: a question tried twice is two rows. The
++ * sentence above the table counts QUESTIONS, and says how many answers it read.
+  *
+  * Unadapted deliveries are included rather than filtered out. A teacher
+  * checking "did this student get an easier version?" needs to see the answer
+@@ -41,11 +42,12 @@ export default function AdaptationReport({
+   studentName = null,
+   limit = 40,
+ }) {
+-  const rows = useMemo(() => {
++  const { rows, total } = useMemo(() => {
+     const source = Array.isArray(events) ? events : [];
+-    return source
++    const answers = source
+       .filter((event) => event?.source?.kind === 'assignment')
+-      .filter((event) => !assignmentId || event?.source?.assignmentId === assignmentId)
++      .filter((event) => !assignmentId || event?.source?.assignmentId === assignmentId);
++    const newest = answers
+       .slice()
+       .sort((a, b) => Number(b?.occurredAt || 0) - Number(a?.occurredAt || 0))
+       .slice(0, limit)
+@@ -55,6 +57,7 @@ export default function AdaptationReport({
+         const assignedDok = Number(snapshot.assignedDok ?? snapshot.dok);
+         return {
+           key: event.eventKey,
++          question: `${event.source?.assignmentId}|${event.source?.questionIndex ?? snapshot.questionId ?? event.eventKey}`,
+           code: codeOf(event),
+           assignedDok,
+           assignedBand,
+@@ -67,9 +70,14 @@ export default function AdaptationReport({
+           correct: Boolean(event.performance?.isCorrect),
+         };
+       });
++    return { rows: newest, total: answers.length };
+   }, [events, assignmentId, limit]);
+ 
+-  const adaptedCount = rows.filter((row) => row.adapted).length;
++  const questionsIn = (list) => new Set(list.map((row) => row.question)).size;
++  const questionCount = questionsIn(rows);
++  const adaptedCount = questionsIn(rows.filter((row) => row.adapted));
++  // Not "of N": the page loads a limited number of answers, so how many the student has in all is not known here.
++  const answersRead = total > rows.length ? `the newest ${rows.length} answers` : `${total} answer${total === 1 ? '' : 's'}`;
+ 
+   if (!rows.length) {
+     return (
+@@ -88,8 +96,8 @@ export default function AdaptationReport({
+       <h3 style={heading}>What {studentName || 'this student'} received</h3>
+       <p style={note}>
+         {adaptedCount === 0
+-          ? `${rows.length} question${rows.length === 1 ? '' : 's'} delivered, none adapted — every one was exactly as assigned.`
+-          : `${adaptedCount} of ${rows.length} deliveries were pitched differently from the assigned version. The standard was the same in every case.`}
++          ? `${questionCount} question${questionCount === 1 ? '' : 's'} delivered (${answersRead}), none adapted — every one was exactly as assigned.`
++          : `${adaptedCount} of ${questionCount} question${questionCount === 1 ? '' : 's'} (${answersRead}) ${adaptedCount === 1 ? 'was' : 'were'} pitched differently from the assigned version. The standard was the same in every case.`}
+       </p>
+ 
+       <div role="region" aria-label="Adapted deliveries by standard" tabIndex={0} style={{ overflowX: 'auto' }}>
+diff --git a/tests/platform/receivedCountsQuestions.test.mjs b/tests/platform/receivedCountsQuestions.test.mjs
+new file mode 100644
+index 0000000000..082759e0bc
+--- /dev/null
++++ b/tests/platform/receivedCountsQuestions.test.mjs
+@@ -0,0 +1,46 @@
++// "WHAT THIS STUDENT RECEIVED" COUNTS QUESTIONS, NOT TRIES.
++//
++// The sentence counted one row for each answer and called the rows questions, so a student who answered 33 questions
++// with six second tries read as "39 questions delivered", beside a list saying 29 and 4 were answered.
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import { RERENDERING_SHIM, startRerenderingLoader } from './helpers/rerenderingComponent.mjs';
++
++let loader;
++let mount;
++let Report;
++before(async () => {
++  loader = await startRerenderingLoader();
++  ({ mount } = await loader.ssrLoadModule(RERENDERING_SHIM));
++  Report = (await loader.ssrLoadModule('/src/components/teacher/AdaptationReport.jsx')).default;
++});
++after(async () => { await loader?.close(); });
++
++const words = (node) => (Array.isArray(node) ? node.map(words).join('') : node && typeof node === 'object' ? words(node.props?.children) : typeof node === 'string' || typeof node === 'number' ? String(node) : '');
++let made = 0;
++const answer = (assignmentId, questionIndex, extra = {}) => {
++  made += 1;
++  return {
++    eventKey: `e${made}`, occurredAt: made, source: { kind: 'assignment', assignmentId, questionIndex },
++    questionSnapshot: { questionId: `q${questionIndex}`, dok: 2, difficultyBand: 2, assignedDok: 2, assignedDifficultyBand: 2, ...extra }, performance: { isCorrect: true },
++  };
++};
++const read = (events, props = {}) => words(mount(Report, { events, ...props }).output);
++
++test('a second try is another answer, not another question', () => {
++  assert.match(read([answer('a', 0), answer('a', 1), answer('a', 1)]), /2 questions delivered \(3 answers\), none adapted/);
++});
++
++test('the same place in two assignments is two questions', () => {
++  assert.match(read([answer('a', 0), answer('b', 0)]), /2 questions delivered \(2 answers\)/);
++  assert.match(read([answer('a', 0)]), /1 question delivered \(1 answer\)/);
++});
++
++test('a question adapted on both tries is one adapted question', () => {
++  const adapted = { adapted: true, difficultyBand: 1 };
++  assert.match(read([answer('a', 0), answer('a', 1, adapted), answer('a', 1, adapted)]), /1 of 2 questions \(3 answers\) was pitched differently/);
++});
++
++test('when the table is cut short, the sentence says how much it read', () => {
++  assert.match(read([answer('a', 0), answer('a', 1), answer('a', 2)], { limit: 2 }), /2 questions delivered \(the newest 2 answers\), none adapted/);
++});
+-- 
+2.43.0
+
+
+From ff23c1206ec80950adf40076042c4298ca09e642 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 15:41:37 +0000
+Subject: [PATCH 12/14] Ledger: What a student received counts questions, not
+ tries
+
+Claude-Session: https://claude.ai/code/session_01L3q7PPa99SVXNGavpporeK
+---
+ .../src/components/teacher/AdaptationReport.jsx.json   | 10 ++++++++++
+ 1 file changed, 10 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/AdaptationReport.jsx.json
+
+diff --git a/docs/plans/switch-ledger/src/components/teacher/AdaptationReport.jsx.json b/docs/plans/switch-ledger/src/components/teacher/AdaptationReport.jsx.json
+new file mode 100644
+index 0000000000..36fa7439b9
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/AdaptationReport.jsx.json
+@@ -0,0 +1,10 @@
++[
++{"key":"124cd89a09e5e824","at":"+45","box":"a","what":"What a student received counts questions, not tries, for the owner's yes (notes/received-counts-questions.md)"},
++{"key":"137bacc80b64efe2","at":"+47","box":"a","what":"What a student received counts questions, not tries, for the owner's yes (notes/received-counts-questions.md)"},
++{"key":"1fdd966bc43bb72a","at":"+73","box":"a","what":"What a student received counts questions, not tries, for the owner's yes (notes/received-counts-questions.md)"},
++{"key":"5177ee9a47804d1e","at":"+99,2","box":"a","what":"What a student received counts questions, not tries, for the owner's yes (notes/received-counts-questions.md)"},
++{"key":"8c85b1f3c1c1fa51","at":"+60","box":"a","what":"What a student received counts questions, not tries, for the owner's yes (notes/received-counts-questions.md)"},
++{"key":"8d14cde1309f1f18","at":"+49,2","box":"a","what":"What a student received counts questions, not tries, for the owner's yes (notes/received-counts-questions.md)"},
++{"key":"9858579bc9985c98","at":"+76,5","box":"a","what":"What a student received counts questions, not tries, for the owner's yes (notes/received-counts-questions.md)"},
++{"key":"c076ee0d378aed49","at":"+31,2","box":"a","what":"What a student received counts questions, not tries, for the owner's yes (notes/received-counts-questions.md)"}
++]
+-- 
+2.43.0
+
+
+From 216fbd3a12f4be88930fd76805e9869b901ad3fb Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 15:42:02 +0000
+Subject: [PATCH 13/14] The Action Center's sentence calls Grade Export by its
+ name
+
+Claude-Session: https://claude.ai/code/session_01L3q7PPa99SVXNGavpporeK
+---
+ .../action-center-grade-export-button.md      |  2 +-
+ .../action-center-grade-export-sentence.md    | 11 +++++++
+ src/platform/teacher/teacherActionCenter.js   |  2 +-
+ .../actionCenterGradeExportName.test.mjs      | 31 +++++++++++++++++++
+ 4 files changed, 44 insertions(+), 2 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/action-center-grade-export-sentence.md
+ create mode 100644 tests/platform/actionCenterGradeExportName.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/action-center-grade-export-button.md b/docs/plans/switch-ledger/notes/action-center-grade-export-button.md
+index f99fda31eb..d1fed54e3a 100644
+--- a/docs/plans/switch-ledger/notes/action-center-grade-export-button.md
++++ b/docs/plans/switch-ledger/notes/action-center-grade-export-button.md
+@@ -4,7 +4,7 @@ Box **a**, a visible change with no switch. The owner's yes: **Q347**, which nam
+ 
+ **In one sentence:** the Action Center's button said "Open Grade Transfer", which is not the name of that page or its menu item; it now says "Open Grade Export", as both do.
+ 
+-**This is the button alone.** The sentence above it still says "Finalized grades are ready in Grade Transfer." until the owner answers for it (O64). `ACTION-CENTER-GRADE-EXPORT-NAME` changes both: **land one of the two patches, never both.** If this one lands first and the answer is yes, the sentence is cut again on top.
++**This is the button alone.** The sentence above it still says "Finalized grades are ready in Grade Transfer." until the owner answers for it (O64).
+ 
+ | Today | With this patch |
+ | --- | --- |
+diff --git a/docs/plans/switch-ledger/notes/action-center-grade-export-sentence.md b/docs/plans/switch-ledger/notes/action-center-grade-export-sentence.md
+new file mode 100644
+index 0000000000..52d4d7604b
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/action-center-grade-export-sentence.md
+@@ -0,0 +1,11 @@
++# The Action Center's sentence calls Grade Export by its name (lane: demo evidence screens)
++
++Box **a**, a visible change with no switch. **It waits for the owner's own yes (O64).** It goes on top of `action-center-grade-export-button.md`, whose yes named the button only.
++
++| Today | Proposed |
++| --- | --- |
++| Finalized grades are ready in Grade Transfer. | Finalized grades are ready in Grade Export. |
++
++**Not changed:** which rows show, where the button goes, and other places that say "Grade Transfer".
++
++Held by `tests/platform/actionCenterGradeExportName.test.mjs`.
+diff --git a/src/platform/teacher/teacherActionCenter.js b/src/platform/teacher/teacherActionCenter.js
+index f671e4ea6e..a44a4b7e17 100644
+--- a/src/platform/teacher/teacherActionCenter.js
++++ b/src/platform/teacher/teacherActionCenter.js
+@@ -185,7 +185,7 @@ export const buildTeacherActionItems = ({
+       studentId: null, studentName: '', classId: classIdOf(unit) || null,
+       classLabel: text(unit.classLabel || classById.get(classIdOf(unit))?.name || classIdOf(unit)), assignmentId: text(unit.assignmentId) || null,
+       title: unit.state === TRANSFER_STATE.EXPORTED ? 'Upload grade package' : 'Prepare grade export',
+-      summary: unit.state === TRANSFER_STATE.EXPORTED ? 'Exported package still needs upload acknowledgement.' : 'Finalized grades are ready in Grade Transfer.',
++      summary: unit.state === TRANSFER_STATE.EXPORTED ? 'Exported package still needs upload acknowledgement.' : 'Finalized grades are ready in Grade Export.',
+       priority: 'normal', createdAt: unit.createdAt || unit.ordinaryDeadline || null, dueAt: unit.ordinaryDeadline || null,
+       sourceType: 'gradeTransfer', sourceId: text(unit.key), status: 'open', availableActions: ['openGradeTransfer'] });
+   });
+diff --git a/tests/platform/actionCenterGradeExportName.test.mjs b/tests/platform/actionCenterGradeExportName.test.mjs
+new file mode 100644
+index 0000000000..38be5404eb
+--- /dev/null
++++ b/tests/platform/actionCenterGradeExportName.test.mjs
+@@ -0,0 +1,31 @@
++// THE ACTION CENTER CALLS GRADE EXPORT BY THE NAME ON ITS MENU.
++//
++// It said "Finalized grades are ready in Grade Transfer" and "Open Grade Transfer". The page and its menu item are named Grade Export.
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { TRANSFER_STATE } from '../../src/platform/gradeTransfer/gradeTransferModel.js';
++import { buildTeacherActionItems } from '../../src/platform/teacher/teacherActionCenter.js';
++import { RERENDERING_SHIM, startRerenderingLoader } from './helpers/rerenderingComponent.mjs';
++
++let loader;
++let mount;
++let ActionCenter;
++before(async () => {
++  loader = await startRerenderingLoader();
++  ({ mount } = await loader.ssrLoadModule(RERENDERING_SHIM));
++  ActionCenter = (await loader.ssrLoadModule('/src/components/teacher/TeacherActionCenter.jsx')).default;
++});
++after(async () => { await loader?.close(); });
++
++const words = (node) => (Array.isArray(node) ? node.map(words).join(' ') : node && typeof node === 'object' ? words(node.props?.children) : typeof node === 'string' || typeof node === 'number' ? String(node) : '');
++
++test('the row and its button use the name on the menu', () => {
++  const [, menuName] = readFileSync(new URL('../../src/TeacherSidebar.jsx', import.meta.url), 'utf8').match(/gradeTransfer: '([^']+)'/);
++  const classes = [{ classId: 'c1', name: 'Made-up class' }];
++  const items = buildTeacherActionItems({ classes, gradeTransferUnits: [{ key: 'c1__a', classId: 'c1', assignmentId: 'a', state: TRANSFER_STATE.READY_TO_EXPORT }] });
++  assert.equal(items[0].summary, `Finalized grades are ready in ${menuName}.`);
++  const text = words(mount(ActionCenter, { projectedItems: items, classes }).output);
++  assert.ok(text.includes(`Open ${menuName}`), text);
++  assert.doesNotMatch(text, /Grade Transfer/);
++});
+-- 
+2.43.0
+
+
+From d83863e826e74536810d1a8d05a3abd1f5d7650e Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 15:42:05 +0000
+Subject: [PATCH 14/14] Ledger: The Action Center's sentence calls Grade Export
+ by its name
+
+Claude-Session: https://claude.ai/code/session_01L3q7PPa99SVXNGavpporeK
+---
+ .../src/platform/teacher/teacherActionCenter.js.json           | 3 +++
+ 1 file changed, 3 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/src/platform/teacher/teacherActionCenter.js.json
+
+diff --git a/docs/plans/switch-ledger/src/platform/teacher/teacherActionCenter.js.json b/docs/plans/switch-ledger/src/platform/teacher/teacherActionCenter.js.json
+new file mode 100644
+index 0000000000..21d61d1ed8
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/teacher/teacherActionCenter.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"55619ac09bb8d2b7","at":"+188","box":"a","what":"The Action Center's sentence calls Grade Export by its name, for the owner's yes, O64 (notes/action-center-grade-export-sentence.md)"}
++]
+-- 
+2.43.0
+
