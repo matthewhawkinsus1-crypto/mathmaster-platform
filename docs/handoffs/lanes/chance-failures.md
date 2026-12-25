@@ -15,11 +15,11 @@ Lane of the lanes lead. Branch `claude/lane-chance-failures`. Audit: audit two. 
 | D5 `secure-test-views-read-after-the-notice-has-gone.patch` | `093d2450c456…` | Cut on it, tree `cee8aa85559b` | Not read yet |
 | D6 `work-view-turn-finding-names-what-changed.patch` | `d20ac2f2205d…` | Applies unchanged, tree `b81b5a247d99` | Not read yet |
 
-D3, D4 and D6 together: tree `cb9a0891d1aed8b7ac32c6f20fe3a116deb162b4`; lint and ledger 0. **Queued on it:** `pass3-student-screens-2`, `district-id`, `polish-screens`, `certify/android-landscape`. The near tests are in: 3,637 pass, 0 fail.
+D3, D4 and D6 together: tree `cb9a0891d1aed8b7ac32c6f20fe3a116deb162b4`; lint and ledger 0. **CI's jobs on that tree, 20:29 to 21:00, all green:** `pass3-student-screens-2`, `district-id`, `polish-screens`, `certify/android-landscape`. **D3 and D4 are READY.** D5 and D6 wait for audit two; D5 also for its own whole job, which is running. The near tests are in: 3,637 pass, 0 fail.
 
 On the base before (`3ddc815015ae`) with D1 to D4: 3,591 near tests pass, 0 fail (D4's first cut); `district-id`, `private-controls` and `polish-screens` green (D4's first cut); `pass3-student-screens-2` green with the first cut and with the second.
 
-### D5, 25 December 2026, 20:35: both student views of a secure Test are read once the passing notice has gone (tests only)
+### D5, 25 December 2026, 20:30: both student views of a secure Test are read once the passing notice has gone (tests only)
 
 - **Patch:** `slice-patches/secure-test-views-read-after-the-notice-has-gone.patch`, sha256 `093d2450c456b2a2eb9d0bce7bc4ca022c5329962fade93ebaeefa08ddf1dd94`. Base: `92c7fee40ce24baabbc5dcf44386c213a37c425c`. Tree after: `cee8aa85559b6c3c6d8d1a3ba5c657a41f107037`.
 - **Files:** `tests/browser/newStudentViewSecureTest.mjs`, `tests/browser/support/leavingEvents.mjs` (new), `tests/platform/leavingEvents.test.mjs` (new).
