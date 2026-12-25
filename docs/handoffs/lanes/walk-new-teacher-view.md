@@ -2,6 +2,22 @@
 
 Branch `claude/lane-walk-new-teacher-view`. A visitor walk of the NEW teacher view, made-up demo school only. Newest entry on top.
 
+## 2026-12-25 18:01 UTC: set 2 passed CI; set 3 is cut
+
+| What | sha256 |
+| --- | --- |
+| **Set 3, on top of sets 1 and 2:** `set-3/WHOLE-SET-AFTER-SETS-1-AND-2.patch`, tree `3c0567d12aa32e508ad4201b60a39b8d1cedd788` on `main` `ec2d0ec5700a` | `f6c531e91b6e5e3c093c1b7444472c6c5240ec12ddc08331244cd607b8c29a16` |
+| `8-TABLES-ON-A-PHONE.patch`, rows 7, 24 and 28, OWNER-GATED (W7) | `cdeaa382fa37cc4b33ac68cab64163193e00df94e04bdf9c1300c6d262da2d99` |
+| `9-QUESTION-EDITOR-LEFT.patch`, row 21, OWNER-GATED (W8) | `9ac5c004ef7cb4a0031d74c8df03a2467b4b7fafbc3eed1d3341a924e1b7ce86` |
+
+- **Set 2:** `polish-screens` and `teacher-new-view` pass on `main` `ec2d0ec5700a` with sets 1 and 2 (tree `bd5fefa3e9c3`), 57 of 57 commands, no alarm. That tree holds set 1 too. Set 2 waits for audit one and W3 to W6.
+- **Set 3 ran:** the 80 platform and tools test files that name a changed file, and the new ones: 800 tests, 0 fail. Ledger from `main` over the three sets: exit 0, 42 hunks; `switchLedger.test.mjs` 14 pass. Build 0, first-load within baseline. Its journeys `slides` and `editorLeft`, light and dark, at 1366 and 390, pass; without it `slides` fails on a phone and `editorLeft` at both sizes. (`slides` finds nothing to check at 1366, where these tables fit.) After those runs one selector was written another way and one constant moved; CI's run covers them.
+- **Found on the way, and mended in patch 9:** in the question editor, the red words on "Throw Out Safely" and, in the dark theme, the words on "Standards & Difficulty" and "Exclude" were too faint for the contrast rule (WCAG 1.4.3). They are so on `main` today.
+- **With other lanes:** the code of all three sets joins with `EDITOR-TWO-TOGETHER` in either order. The record files `teacherNext.css.json` and `AssignmentQuestionEditorBase.jsx.json` will need both sides' rows kept.
+- **Limit:** the shade is drawn behind a table's contents, so where a white box or a coloured heading reaches the edge it is covered there.
+
+**Running now:** the same two CI jobs on set 3. **Not run:** the other browser jobs the planner names, `tests/tools` as a whole, CI's plain checks. **Audit's word on sets 1, 2 and 3:** none yet.
+
 ## 2026-12-25 17:16 UTC: CI passed on the corrected set 1; the walk is finished; CI runs on set 2
 
 - **Set 1 (`f37751bd4462…`, tree `77e20b563e38`):** CI's `polish-screens` and `teacher-new-view` both pass, 57 of 57 commands, no alarm. It waits for audit one.
@@ -99,6 +115,8 @@ The lanes lead's order: the first-hour lane's `teacherNext.css` cure, then the a
 | W4 | On Schedule, may one sentence that stands in all eight rows be said once above the table, the "Meaning" column show only when a period is Honors (named "Honors sequence"), and today's special times say "Wednesday, December 16" instead of "2026-12-16"? And may Weekly Path's four choices stand in line? Both views. [Schedule](walk-new-teacher-view/set2-08-schedule-laptop.jpg), [Weekly Path](walk-new-teacher-view/set2-12-weekly-path.jpg) | Yes |
 | W5 | In Live Challenge's Question Library, may the file codes move under "If you write question files yourself", with plain words for a teacher in their place? Both views. [Picture](walk-new-teacher-view/set2-13-question-library.jpg) | Yes |
 | W6 | May a student's panel start at the left, and may Rename in the Path Simulator use a box on the page instead of the browser's own? Both views. [Panel](walk-new-teacher-view/set2-09-panel-after.jpg), [Rename](walk-new-teacher-view/set2-17-rename-after.jpg) | Yes |
+| W7 | On a phone, in the new teacher view, may a table that is wider than the screen be shaded at the side where it goes on, and may the bell times leave out the small clock so Start and End both fit? [Students](walk-new-teacher-view/set3-07-students-phone.jpg), [bell times](walk-new-teacher-view/set3-24-bell-times-phone.jpg) | Yes |
+| W8 | May the question editor start at the left, and may the buttons on each question have one shape, with words that can be read in the dark theme? Both views. [Picture](walk-new-teacher-view/set3-21-question-editor.jpg) | Yes |
 
 ## How it was walked
 
