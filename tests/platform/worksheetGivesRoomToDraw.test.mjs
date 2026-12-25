@@ -12,6 +12,7 @@ import { buildAssignmentWorksheetModel, printableQuestionFromResolved, PRINT_OUT
 import { printedWorkspaces } from '../../src/platform/resources/assignmentWorksheetWorkspaces.js';
 import { renderWorksheetVisual } from '../../src/platform/resources/assignmentWorksheetVisuals.js';
 import { evaluateTransformedFunction, resolveTransformationsQuestion, studentTransformationSpec, transformedSourcePoints } from '../../functions/shared/toolMath/transformations/transformationsMath.mjs';
+import { graphWorkspaceModelFor } from '../../functions/shared/toolMath/graphWorkspace/graphWorkspaceModel.mjs';
 import { resolveSystemsWorkspaceMode } from '../../functions/shared/toolMath/systemsWorkspace/systemsWorkspaceMode.mjs';
 import { everyQuestionIn } from './helpers/builtInWorksheetQuestions.mjs';
 
@@ -147,4 +148,73 @@ test('both exports go through it, and a window written in graphBounds is the one
   const [plane, room] = model.sections[0].questions.map((question) => question.visuals[0]);
   assert.equal(plane.bounds.xMax, 700);
   assert.equal(room.givesRoom, true);
+});
+
+test('a printed graph says what the screen\'s does: its ends, its lines\' names and its axes\' names', () => {
+  const seen = { closed: 0, open: 0, arrow: 0, named: 0, titled: 0 };
+  const withArrows = new Set();
+  everyQuestion.forEach(({ question, where }) => {
+    sheetOf(question).visuals.filter((visual) => visual.kind === 'graph').forEach((visual) => {
+      const { graph } = visual;
+      const functions = graph.functions || [];
+      const nodes = nodesOf(visual);
+      const texts = nodes.map((node) => String(node.textContent)).filter(Boolean);
+      const ends = nodes.map((node) => node.attributes['data-curve-end']).filter(Boolean);
+      const expected = functions.flatMap(({ domain }) => (domain ? ['min', 'max'].filter((side) => Number.isFinite(Number(domain[side] ?? Number.NaN)))
+        .map((side) => (domain[`${side}Closed`] === false || domain[`${side}Inclusive`] === false ? 'open' : 'closed')) : []));
+      const read = question.type === 'graphAnalysis' ? graphWorkspaceModelFor(question, { analysisMode: true }) : null;
+      if (read) {
+        // The graph to read is the screen's own: its window, its curve, and each of its ends.
+        assert.deepEqual(ends, read.endpointRequirements.map(({ marker }) => marker), `${where}: its ends`);
+        for (const edge of ['xMin', 'xMax', 'yMin', 'yMax']) assert.equal(graph[edge], read.viewWindow[edge], where);
+        assert.equal(nodes.filter((node) => node.tag === 'path').length, read.visiblePaths.length, where);
+      } else {
+        assert.deepEqual(ends.filter((end) => end !== 'arrow'), expected, `${where}: its dots`);
+        // A line with no end of its own goes on both ways, and says so at both.
+        if (functions.length && functions.every(({ type, domain, restrictedDomain }) => ['line', 'linear'].includes(type) && !domain && !restrictedDomain)) assert.equal(ends.filter((end) => end === 'arrow').length, 2 * functions.length + 2 * (graph.verticalLines?.length ?? 0), `${where}: its arrowheads`);
+      }
+      nodes.filter((node) => ['open', 'closed'].includes(node.attributes['data-curve-end'])).forEach(({ attributes }) => assert.equal(attributes.fill === '#fff', attributes['data-curve-end'] === 'open', where));
+      ends.forEach((end) => { seen[end] += 1; });
+      if (ends.includes('arrow')) withArrows.add(where);
+      functions.filter(({ label }) => label).forEach(({ label }) => { assert.ok(texts.includes(label), `${where}: ${label}`); seen.named += 1; });
+      (graph.points || []).filter((point) => point.label).forEach(({ label }) => assert.ok(texts.includes(String(label)), `${where}: ${label}`));
+      for (const axis of ['x', 'y']) {
+        const [name, unit] = [graph[`${axis}AxisLabel`], graph[`${axis}AxisUnit`]];
+        if (!name) continue;
+        assert.ok(texts.some((text) => text.includes(name) && (!unit || text.includes(`(${unit})`))), `${where}: ${name}`);
+        seen.titled += 1;
+      }
+    });
+  });
+  assert.ok(seen.closed >= 98 && seen.open >= 14 && seen.named >= 24 && seen.titled >= 112, JSON.stringify(seen));
+  assert.ok(withArrows.size >= 2 * 41, `${withArrows.size} graphs that go on past their window`);
+});
+
+test('an arrowhead stands where a curve leaves the window, turned the way it goes', () => {
+  const ends = (graph) => nodesOf({ kind: 'graph', graph: { xMin: -10, xMax: 10, yMin: -10, yMax: 10, lockViewport: true, ...graph } })
+    .filter((node) => node.attributes['data-curve-end'] === 'arrow').map(({ attributes }) => attributes.transform.match(/-?[\d.]+/g).map(Number));
+  const [[leftX, leftY, left], [rightX, rightY, right]] = ends({ functions: [{ type: 'line', m: 1, b: 0 }] });
+  assert.ok(leftX < rightX && leftY > rightY, 'down on the left, up on the right');
+  assert.ok(left > 90 && left < 180 && right < 0 && right > -90, `${left} and ${right}`);
+  // One that leaves by the top is marked there, not at the side it never reaches.
+  const [, [, top, up]] = ends({ functions: [{ type: 'quadratic', a: 1, h: 0, k: 0 }] });
+  assert.ok(top < rightY + 1 && up < -60, `${top}, ${up}`);
+  // A curve with both its ends has none.
+  assert.deepEqual(ends({ functions: [{ type: 'line', m: 1, b: 0, domain: { min: -2, max: 3 } }] }), []);
+});
+
+test('the line an exponential never meets is drawn, and not named', () => {
+  const graph = { xMin: -4, xMax: 6, yMin: -2, yMax: 10, lockViewport: true, functions: [{ type: 'exponential', a: 1, base: 2, h: 0, k: 0 }] };
+  const drawn = (more) => nodesOf({ kind: 'graph', graph: { ...graph, ...more } }).filter((node) => node.attributes['data-asymptote']);
+  assert.deepEqual(drawn().map(({ attributes }) => attributes['data-asymptote']), ['horizontal']);
+  assert.ok(!textsOf({ kind: 'graph', graph }).some((text) => /y\s*=/.test(text)));
+  assert.equal(drawn({ showAsymptotes: false }).length, 0);
+});
+
+test('what a question has the student name or number on an axis is not printed for them', () => {
+  const graph = { xMin: 0, xMax: 10, yMin: 0, yMax: 10, functions: [{ type: 'line', m: 1, b: 0 }], xAxisLabel: 'Hours', yAxisLabel: 'Miles' };
+  const texts = (axisDisplay) => textsOf({ kind: 'graph', graph: { ...graph, axisDisplay } });
+  assert.ok(texts(undefined).some((text) => /Hours/.test(text)) && texts(undefined).includes('5'));
+  assert.ok(!texts({ showAxisTitles: false }).some((text) => /Hours|Miles/.test(text)));
+  assert.deepEqual(texts({ showXTickLabels: false, showYTickLabels: false }).filter((text) => /\d/.test(text)), []);
 });

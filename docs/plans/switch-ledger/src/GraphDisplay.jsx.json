@@ -1,4 +1,6 @@
 [
+{"key":"5c31268964410eeb","at":"+114,0","box":"d","what":"Worksheet lane, patch 5B: a printed graph says what the screen's does: the ends of its curves, an arrowhead where one goes on past the window, the line it never meets, its lines' names and its axes' names. The screen's code for a curve's ends moves word for word to a file both read, and the screen draws the same. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
 {"key":"638823ee425d4367","at":"+596,2","box":"a","what":"A question's own graph fits between the pinned bars on a laptop (waits for the owner's yes) (notes/question-graph-seen-whole.md)"},
-{"key":"853d1a0b444f91a9","at":"+599","box":"a","what":"A question's own graph fits between the pinned bars on a laptop (waits for the owner's yes) (notes/question-graph-seen-whole.md)"}
+{"key":"853d1a0b444f91a9","at":"+599","box":"a","what":"A question's own graph fits between the pinned bars on a laptop (waits for the owner's yes) (notes/question-graph-seen-whole.md)"},
+{"key":"d115ae137e8012dd","at":"+11","box":"d","what":"Worksheet lane, patch 5B: a printed graph says what the screen's does: the ends of its curves, an arrowhead where one goes on past the window, the line it never meets, its lines' names and its axes' names. The screen's code for a curve's ends moves word for word to a file both read, and the screen draws the same. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."}
 ]

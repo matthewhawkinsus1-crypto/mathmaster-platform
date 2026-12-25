@@ -447,6 +447,13 @@ export const printableVisualsFromResolvedQuestion = (question = {}, { includeAns
   return visuals;
 };
 
+// The question's own pictures, then what its screen gives. A graph the screen draws by its own model (`given`) stands in for the sheet's reading of it.
+const visualsOf = (question, { includeAnswers, includeSolutions, workspacesOf }) => {
+  const given = workspacesOf(question).filter((visual) => !visual.givesRoom || !includeAnswers || includeSolutions);
+  const own = printableVisualsFromResolvedQuestion(question, { includeAnswers });
+  return [...(given.some((visual) => visual.given) ? own.filter(({ kind }) => kind !== 'graph') : own), ...given];
+};
+
 export const printableQuestionFromResolved = (question = {}, {
   sourceIndex = 0,
   number = 1,
@@ -468,7 +475,7 @@ export const printableQuestionFromResolved = (question = {}, {
   scenario: scenarioText(question),
   givens: structuredGivenLinesFromResolvedQuestion(question),
   choices: visibleChoices(question),
-  visuals: [...printableVisualsFromResolvedQuestion(question, { includeAnswers }), ...workspacesOf(question).filter((visual) => !visual.givesRoom || !includeAnswers || includeSolutions)],
+  visuals: visualsOf(question, { includeAnswers, includeSolutions, workspacesOf }),
   ...partsOf(question),
   workspace: clean(question.printWorkspace ?? question.workspaceHint ?? ''),
   ...(includeAnswers ? { answerLines: answerLinesFor(question) } : {}),

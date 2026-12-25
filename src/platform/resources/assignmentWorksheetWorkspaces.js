@@ -13,6 +13,7 @@
 import { inequalitySolutionRepresentationStages } from '../../../functions/shared/toolMath/algebra-relations/inequalityRepresentationPolicy.mjs';
 import { resolveSystemsWorkspaceMode } from '../../../functions/shared/toolMath/systemsWorkspace/systemsWorkspaceMode.mjs';
 import { evaluateParentFunction, evaluateTransformedFunction, resolveTransformationsQuestion, studentTransformationSpec } from '../../../functions/shared/toolMath/transformations/transformationsMath.mjs';
+import { graphWorkspaceModelFor } from '../../../functions/shared/toolMath/graphWorkspace/graphWorkspaceModel.mjs';
 import { systemAxisNames } from '../../tools/systemsWorkspace/systemAxisNames.js';
 
 const NUMBER_THE_AXES = 'Number the axes yourself.';
@@ -81,7 +82,15 @@ const transformationGraph = (question) => {
   return shown({ curves: [transformed(investigationSpec)] });
 };
 
+// The graph a graph-reading question gives, from the model its screen and its grader read: the window, the curve and how it ends.
+const graphToRead = (question) => {
+  const { pointOnly, viewWindow, visiblePaths, endpointRequirements } = graphWorkspaceModelFor(question, { analysisMode: true });
+  if (pointOnly || !visiblePaths.length) return [];
+  return [{ kind: 'graph', label: 'Graph', given: true, graph: { ...question.graph, ...viewWindow, functions: [], lockViewport: true, curves: visiblePaths.map((points) => ({ points })), ends: endpointRequirements } }];
+};
+
 const PLACES = {
+  graphAnalysis: graphToRead,
   systemsWorkspace: systemPlane,
   stepAlgebra: solutionLine,
   transformationsLab: transformationGraph,

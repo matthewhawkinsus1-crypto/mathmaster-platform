@@ -409,9 +409,10 @@ test('V5 uses the balance solver, faithful graph reading, and complete relation 
 });
 
 test('student-facing renderers contain the fidelity safeguards', async () => {
-  const [engine, graph, relation, workflow, mathInput, interactiveGraph, enlargeable, appCss] = await Promise.all([
+  const [engine, graph, graphEnds, relation, workflow, mathInput, interactiveGraph, enlargeable, appCss] = await Promise.all([
     readFile(new URL('../../src/QuestionEngine.jsx', import.meta.url), 'utf8'),
     readFile(new URL('../../src/GraphDisplay.jsx', import.meta.url), 'utf8'),
+    readFile(new URL('../../src/platform/graph/staticGraphEnds.js', import.meta.url), 'utf8'),
     readFile(new URL('../../src/tools/relationMapping/RelationMapping.jsx', import.meta.url), 'utf8'),
     readFile(new URL('../../src/platform/workflow/WorkflowRunner.jsx', import.meta.url), 'utf8'),
     readFile(new URL('../../src/MathInput.jsx', import.meta.url), 'utf8'),
@@ -422,10 +423,11 @@ test('student-facing renderers contain the fidelity safeguards', async () => {
 
   assert.doesNotMatch(engine, /import EquationGrader/);
   assert.match(engine, /Retired legacy answer-box solver/);
-  assert.match(graph, /restrictedFunctionEndpoints/);
-  assert.match(graph, /marker: boundary\.closed \? 'closed' : 'open'/);
-  assert.match(graph, /continuationFunctionEndpoints/);
-  assert.match(graph, /marker: 'arrow'/);
+  // The renderer asks for the ends of its curves; how each is marked is in a file the printed sheet reads too.
+  assert.match(graph, /\.\.\.restrictedFunctionEndpoints\(functions\)/);
+  assert.match(graphEnds, /marker: boundary\.closed \? 'closed' : 'open'/);
+  assert.match(graph, /\.\.\.continuationFunctionEndpoints\(functions, xMin, xMax, yMin, yMax\)/);
+  assert.match(graphEnds, /marker: 'arrow'/);
   // The coordinate guide before plotting, by pointer or by the arrow keys (A11Y-12).
   assert.match(relation, /Move the pointer over the grid, or focus it and use the arrow keys, to see the exact coordinate/);
   assert.match(relation, /allowTypedPlot \?/);

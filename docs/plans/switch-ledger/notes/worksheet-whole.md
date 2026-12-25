@@ -47,3 +47,7 @@ No server function is touched. Nothing loads these files until someone asks for 
 - Held by `tests/platform/worksheetGivesRoomToDraw.test.mjs`.
 - The build keeps the new code in the sheet's own files (patch P), so the first load does not move by a byte.
 - A match question prints the graph the student starts from. The new graph is drawn, dashed, only where the question's words speak of it.
+
+**Patch 5B, a graph says what the screen's does** (on top of patch 5). Every hunk is box (d) and **waits for the owner's yes**. `assignmentWorksheetVisuals.js` draws the closed and open dots where a curve stops, an author's name for a line (the screen's own placer) and the axes' names with their units; it leaves off what a question has the student name or number. Held by `tests/platform/worksheetGivesRoomToDraw.test.mjs`.
+
+A graph that goes on past its window has an arrowhead there, as on screen. The screen's code for the ends of a curve moves word for word from `src/GraphDisplay.jsx` to `src/platform/graph/staticGraphEnds.js`, and both draw from it. A graph-reading question takes its window, its curve and its ends from `graphWorkspaceModelFor`, the model its screen and its grader read. The line an exponential never meets is drawn. Two existing tests read the moved lines at their new address, every assertion kept: `assignmentToolFidelity.test.mjs` and `assignmentGraphAnalysisV5Repair.test.mjs`.

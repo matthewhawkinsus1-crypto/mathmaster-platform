@@ -2,12 +2,16 @@ import { layoutQuestionFigure } from '../figures/questionFigure.js';
 import { figureSvgMarkup } from '../figures/figureSvg.js';
 import {
   evaluateStaticGraphFunction,
+  graphAsymptoteLines,
+  STATIC_GRAPH_ASYMPTOTE_STYLE,
   fitStaticGraphViewport,
 } from '../../graphSpecUtils.js';
 import { readGraphPointCoordinates } from '../../graphPointUtils.js';
 import { normalizeIntervals } from '../../tools/intervalNumberLine/intervalMath.js';
+import { placeCurveLabels, sampleFunctionRuns } from '../graph/curveLabels.js';
 import { niceStep } from '../graph/graphScaleService.js';
 import { placePointLabels } from '../../tools/shared/planePointLabels.js';
+import { continuationFunctionEndpoints, readVerticalLines, restrictedFunctionEndpoints, verticalLineEndpoints } from '../graph/staticGraphEnds.js';
 import { SHADE_OPACITY, shadingPolygon, shadingRegions } from '../graph/halfPlaneShading.js';
 
 // A dashed line on paper (N38): the screen's 10 6, at the printed plot's scale.
@@ -95,6 +99,18 @@ const appendNote = (wrap, visual) => {
   if (visual.note) wrap.appendChild(make('div', { fontSize: '12px', textAlign: 'center' }, visual.note));
 };
 
+// "Total sales, f(b) (dollars)": an axis's name and its unit, as the screen writes them.
+const axisTitle = (label, unit) => [String(label ?? '').trim(), String(unit ?? '').trim()].filter(Boolean)
+  .map((part, index) => (index ? `(${part})` : part)).join(' ');
+
+// How a curve ends, by the screen's own rules: a dot where it stops, an arrowhead where it goes on past the window.
+const curveEnds = (graph, { xMin, xMax, yMin, yMax }) => {
+  if (graph.ends) return graph.ends;
+  if (graph.endpointRequirements?.length) return graph.endpointRequirements;
+  const lines = readVerticalLines(graph);
+  return [...restrictedFunctionEndpoints(graph.functions), ...continuationFunctionEndpoints(graph.functions, xMin, xMax, yMin, yMax), ...verticalLineEndpoints(lines, xMin, xMax, yMin, yMax)];
+};
+
 const graphVisual = (visual = {}, { blank = false, compact = false } = {}) => {
   const wrap = make('div', {
     marginTop: '11px',
@@ -116,6 +132,12 @@ const graphVisual = (visual = {}, { blank = false, compact = false } = {}) => {
   appendNote(wrap, visual);
 
   const source = blank ? { ...(visual.bounds || {}) } : (visual.graph || {});
+  // A question that has the student name or number an axis hides it on screen too.
+  const shows = (part) => source.axisDisplay?.[part] !== false;
+  const titles = shows('showAxisTitles') ? { x: axisTitle(source.xAxisLabel, source.xAxisUnit), y: axisTitle(source.yAxisLabel, source.yAxisUnit) } : {};
+  // Closed up to the plot, whose own margin is empty there.
+  const titleNode = (text, align) => make('div', { margin: align === 'left' ? '0 0 -14px' : '-16px 0 0',  fontSize: compact ? '10px' : '11.5px', fontWeight: '700', width: '100%', maxWidth: compact ? '280px' : '430px', textAlign: align }, text);
+  if (titles.y) wrap.appendChild(titleNode(`↑ ${titles.y}`, 'left'));
   // The printed plot's own proportions, so equal units stay equal (R-1).
   const graph = normalizeGraph(source, compact ? (280 - 60) / (210 - 60) : (430 - 76) / (300 - 76));
   let xMin = finite(graph.xMin, -10);
@@ -152,14 +174,14 @@ const graphVisual = (visual = {}, { blank = false, compact = false } = {}) => {
   addSvg(svg, 'line', { x1: pad, y1: axisX, x2: pad + plotW, y2: axisX, stroke: '#5f6368', 'stroke-width': 2 });
   addSvg(svg, 'line', { x1: axisY, y1: pad, x2: axisY, y2: pad + plotH, stroke: '#5f6368', 'stroke-width': 2 });
 
-  (visual.unnumbered ? [] : xTicks).forEach((tick) => {
+  (visual.unnumbered || !shows('showXTickLabels') ? [] : xTicks).forEach((tick) => {
     if (Math.abs(tick) < 1e-9) return;
     addSvg(svg, 'text', {
       x: xTo(tick), y: Math.min(height - 5, axisX + 16),
       'text-anchor': 'middle', 'font-size': compact ? 8 : 9, fill: '#5f6368',
     }, tick);
   });
-  (visual.unnumbered ? [] : yTicks).forEach((tick) => {
+  (visual.unnumbered || !shows('showYTickLabels') ? [] : yTicks).forEach((tick) => {
     if (Math.abs(tick) < 1e-9) return;
     addSvg(svg, 'text', {
       x: Math.max(8, axisY - 6), y: yTo(tick) + 3,
@@ -191,6 +213,15 @@ const graphVisual = (visual = {}, { blank = false, compact = false } = {}) => {
       });
     });
 
+    // The line a curve gets close to and never meets, drawn and not named, as on screen: on an axis it is clear of it by a white edge.
+    graphAsymptoteLines(graph).forEach(({ axis, value }) => {
+      const across = axis === 'horizontal';
+      if (across ? value < yMin || value > yMax : value < xMin || value > xMax) return;
+      const at = across ? { x1: pad, x2: pad + plotW, y1: yTo(value), y2: yTo(value) } : { x1: xTo(value), x2: xTo(value), y1: pad, y2: pad + plotH };
+      addSvg(svg, 'line', { ...at, stroke: STATIC_GRAPH_ASYMPTOTE_STYLE.haloStroke, 'stroke-width': 5 });
+      addSvg(svg, 'line', { ...at, stroke: STATIC_GRAPH_ASYMPTOTE_STYLE.stroke, 'stroke-width': 2.5, 'stroke-dasharray': PRINT_DASH, 'data-asymptote': axis });
+    });
+
     (graph.functions || []).forEach((spec) => {
       const sampleCount = compact ? 120 : 220;
       let path = '';
@@ -213,6 +244,43 @@ const graphVisual = (visual = {}, { blank = false, compact = false } = {}) => {
       }
       if (path) addSvg(svg, 'path', { d: path.trim(), fill: 'none', stroke: '#1a73e8', 'stroke-width': compact ? 2 : 2.5, 'stroke-dasharray': spec?.dashed === true ? PRINT_DASH : null, 'clip-path': plotClip ? `url(#${plotClip})` : null });
     });
+
+    // The ends, over the curves. A dot the author lists as a point is drawn with the points.
+    const ends = curveEnds(graph, { xMin, xMax, yMin, yMax })
+      .map(({ point, marker, vector = [1, 0] }) => ({ x: Number(point?.[0]), y: Number(point?.[1]), marker, vector }))
+      .filter(({ x, y }) => x >= xMin && x <= xMax && y >= yMin && y <= yMax);
+    ends.forEach(({ x, y, marker, vector }) => {
+      if (marker === 'open' || marker === 'closed') {
+        addSvg(svg, 'circle', { cx: xTo(x), cy: yTo(y), r: compact ? 3.5 : 4.5, fill: marker === 'closed' ? '#1a73e8' : '#fff', stroke: '#1a73e8', 'stroke-width': 2, 'data-curve-end': marker });
+        return;
+      }
+      // Turned the way the curve is going, as it is drawn.
+      const angle = (Math.atan2(yTo(y + Number(vector[1])) - yTo(y), xTo(x + Number(vector[0])) - xTo(x)) * 180) / Math.PI;
+      addSvg(svg, 'polygon', { points: compact ? '7,0 -3.5,-4.5 -3.5,4.5' : '9,0 -4.5,-6 -4.5,6', transform: `translate(${xTo(x).toFixed(2)} ${yTo(y).toFixed(2)}) rotate(${angle.toFixed(2)})`, fill: '#1a73e8', 'data-curve-end': 'arrow' });
+    });
+
+    // The author's name for each line, beside its own line, by the screen's own placer.
+    const curveName = (spec) => String(spec?.label ?? '').trim();
+    if ((graph.functions || []).some(curveName)) {
+      const textSize = compact ? 9 : 11;
+      const nameSpots = placeCurveLabels({
+        curves: [
+          ...graph.functions.map((spec) => ({ label: curveName(spec), paths: sampleFunctionRuns((x) => evaluateStaticGraphFunction(spec, x), { xMin, xMax, yMin, yMax, sx: xTo, sy: yTo }) })),
+          { label: '', paths: [[[pad, axisX], [pad + plotW, axisX]]] },
+          { label: '', paths: [[[axisY, pad], [axisY, pad + plotH]]] },
+        ],
+        dots: [...ends.map(({ x, y }) => ({ x: xTo(x), y: yTo(y), radius: 6 })), ...(graph.points || []).map((point) => readGraphPointCoordinates(point)).filter(Boolean).map(([x, y]) => ({ x: xTo(x), y: yTo(y), radius: 6 }))],
+        avoid: [
+          ...xTicks.map((tick) => ({ left: xTo(tick) - 9, right: xTo(tick) + 9, top: axisX + 7, bottom: axisX + 18 })),
+          ...yTicks.map((tick) => ({ left: axisY - 26, right: axisY - 4, top: yTo(tick) - 6, bottom: yTo(tick) + 5 })),
+        ],
+        bounds: { left: pad, right: pad + plotW, top: pad, bottom: pad + plotH },
+        textSize,
+      });
+      nameSpots.forEach((spot, index) => {
+        if (spot) addSvg(svg, 'text', { x: spot.x, y: spot.y, 'text-anchor': spot.anchor, 'font-size': textSize, 'font-weight': 700, fill: '#174ea6' }, curveName(graph.functions[index]));
+      });
+    }
 
     // A curve already sampled by its own tool's mathematics (assignmentWorksheetWorkspaces.js).
     (graph.curves || []).forEach((sampled) => {
@@ -287,6 +355,7 @@ const graphVisual = (visual = {}, { blank = false, compact = false } = {}) => {
   addSvg(svg, 'text', { x: width - pad + 9, y: axisX + 4, 'font-size': 10, 'font-weight': 700, fill: '#3c4043' }, visual.axisNames?.x ?? 'x');
   addSvg(svg, 'text', { x: axisY + 7, y: pad - 8, 'font-size': 10, 'font-weight': 700, fill: '#3c4043' }, visual.axisNames?.y ?? 'y');
   wrap.appendChild(svg);
+  if (titles.x) wrap.appendChild(titleNode(`${titles.x} →`, 'right'));
   return wrap;
 };
 
