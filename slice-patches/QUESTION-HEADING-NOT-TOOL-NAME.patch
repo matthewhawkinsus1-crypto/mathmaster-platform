@@ -1,4 +1,4 @@
-From e6a95a3f5cace3dd945beb9a5c2ea274de3fd93a Mon Sep 17 00:00:00 2001
+From 1af7393b4b8e42a8b05b19616a3380eb78ce75c4 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 16:21:55 +0000
 Subject: [PATCH 1/2] A question is headed "Your work" or "Your answer", not
@@ -27,7 +27,7 @@ Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
 
 diff --git a/docs/plans/switch-ledger/notes/question-heading-not-tool-name.md b/docs/plans/switch-ledger/notes/question-heading-not-tool-name.md
 new file mode 100644
-index 000000000..61b92cb33
+index 0000000000..61b92cb334
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/question-heading-not-tool-name.md
 @@ -0,0 +1,15 @@
@@ -47,7 +47,7 @@ index 000000000..61b92cb33
 +
 +Held by `questionHeadingNotToolName.test.mjs`, which also catches a new tool whose heading is a name, and by `plainHeading` in `tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs`.
 diff --git a/src/FractionGrader.jsx b/src/FractionGrader.jsx
-index 855b3e8a8..a36bd4ff9 100644
+index 855b3e8a89..a36bd4ff91 100644
 --- a/src/FractionGrader.jsx
 +++ b/src/FractionGrader.jsx
 @@ -45,7 +45,7 @@ export default function FractionGrader({ question, onStateChange, onUndoStateCha
@@ -60,7 +60,7 @@ index 855b3e8a8..a36bd4ff9 100644
        {display.expressionLatex && (
          <div style={{ margin: '34px auto', fontSize: 'calc(30 * var(--mm-px))', fontWeight: 'bold', color: 'var(--mm-primary)', width: 'fit-content', maxWidth: '100%' }}>
 diff --git a/src/GraphLine.jsx b/src/GraphLine.jsx
-index b3c8626ff..71e3ce193 100644
+index b3c8626ffb..71e3ce193f 100644
 --- a/src/GraphLine.jsx
 +++ b/src/GraphLine.jsx
 @@ -55,7 +55,7 @@ export default function GraphLine({ question, onStateChange, onUndoStateChange,
@@ -73,7 +73,7 @@ index b3c8626ff..71e3ce193 100644
        {showEquation && displayedEquation && <div style={{ fontSize: 'calc(27 * var(--mm-px))', fontWeight: 'bold', margin: '26px auto', color: 'var(--mm-primary)', background: 'var(--mm-surface-sunken)', padding: '18px 24px', borderRadius: '10px', width: 'fit-content', maxWidth: '100%', boxSizing: 'border-box' }}><MathDisplay value={displayedEquation} format={equationLatex ? 'latex' : 'ascii-math'} ariaLabel={generatedEquation ? `Equation ${generatedEquation}` : null} /></div>}
        <QuestionVisual question={question} includeGraph={false} />
 diff --git a/src/GraphScenarioMatch.jsx b/src/GraphScenarioMatch.jsx
-index c2ccc8b6c..3c3d68afc 100644
+index c2ccc8b6c6..3c3d68afcd 100644
 --- a/src/GraphScenarioMatch.jsx
 +++ b/src/GraphScenarioMatch.jsx
 @@ -239,7 +239,7 @@ export default function GraphScenarioMatch({ question, onStateChange, onUndoStat
@@ -86,7 +86,7 @@ index c2ccc8b6c..3c3d68afc 100644
          </div>
          <div className="graph-scenario-match-progress" aria-live="polite">
 diff --git a/src/LiteralGrader.jsx b/src/LiteralGrader.jsx
-index b707dc479..609ee7606 100644
+index b707dc4798..609ee76068 100644
 --- a/src/LiteralGrader.jsx
 +++ b/src/LiteralGrader.jsx
 @@ -43,7 +43,7 @@ export default function LiteralGrader({ question, onStateChange, onUndoStateChan
@@ -99,7 +99,7 @@ index b707dc479..609ee7606 100644
        {/* Only a question with a formula of its own: with none, this drew an empty pale square. */}
        {displayedFormula ? (
 diff --git a/src/NumberLine.jsx b/src/NumberLine.jsx
-index a08aaab9a..724c1edf2 100644
+index a08aaab9aa..724c1edf2c 100644
 --- a/src/NumberLine.jsx
 +++ b/src/NumberLine.jsx
 @@ -48,7 +48,7 @@ export default function NumberLine({ question, onStateChange, onUndoStateChange,
@@ -112,7 +112,7 @@ index a08aaab9a..724c1edf2 100644
        <div style={{ fontSize: 'calc(24 * var(--mm-px))', fontWeight: 'bold', margin: '20px 0', color: 'var(--mm-primary)' }}>Target: <MathDisplay value={String(target)} inline /></div>
        <QuestionVisual question={question} />
 diff --git a/src/OrderedPairGrader.jsx b/src/OrderedPairGrader.jsx
-index 7a7055f75..4debf2eb3 100644
+index 7a7055f75c..4debf2eb35 100644
 --- a/src/OrderedPairGrader.jsx
 +++ b/src/OrderedPairGrader.jsx
 @@ -9,7 +9,7 @@ import { typedEntryNotice } from '../functions/shared/typedEntryGuard.mjs';
@@ -125,7 +125,7 @@ index 7a7055f75..4debf2eb3 100644
    // Correctness comes from the shared grading contract so every caller of it —
    // this screen, the deadline finalizer, the tests — marks alike. Its
 diff --git a/src/SystemGrader.jsx b/src/SystemGrader.jsx
-index 701e6c073..a6883316f 100644
+index 701e6c0730..a6883316f2 100644
 --- a/src/SystemGrader.jsx
 +++ b/src/SystemGrader.jsx
 @@ -51,7 +51,7 @@ export default function SystemGrader({ question, onStateChange, onUndoStateChang
@@ -138,7 +138,7 @@ index 701e6c073..a6883316f 100644
        <EnlargeableFigure label="System of equations workspace" style={{ width: '100%' }} capabilities={{
          equationInput: { label: 'Both equations and solution entry', studentState: true },
 diff --git a/src/TableGrader.jsx b/src/TableGrader.jsx
-index 3c224478b..f2fa87d9b 100644
+index 3c224478bc..f2fa87d9b5 100644
 --- a/src/TableGrader.jsx
 +++ b/src/TableGrader.jsx
 @@ -93,7 +93,7 @@ export default function TableGrader({ question, onStateChange, onUndoStateChange
@@ -151,7 +151,7 @@ index 3c224478b..f2fa87d9b 100644
          <QuestionPrompt>{prompt || 'Complete all missing values in the table.'}</QuestionPrompt>
        )}
 diff --git a/src/tools/constraintFunctionBuilder/ConstraintFunctionBuilder.jsx b/src/tools/constraintFunctionBuilder/ConstraintFunctionBuilder.jsx
-index fe8e83495..65ebb354f 100644
+index c50edf6ccb..f3bc753a2e 100644
 --- a/src/tools/constraintFunctionBuilder/ConstraintFunctionBuilder.jsx
 +++ b/src/tools/constraintFunctionBuilder/ConstraintFunctionBuilder.jsx
 @@ -151,7 +151,7 @@ export default function ConstraintFunctionBuilder({ questionData = {}, onAction
@@ -164,7 +164,7 @@ index fe8e83495..65ebb354f 100644
          question={questionData}
          task="Choose a family and adjust its parameters until the graph satisfies every constraint. Then submit your constructed model."
 diff --git a/src/tools/responseFormats/ResponseFormats.jsx b/src/tools/responseFormats/ResponseFormats.jsx
-index 81c083554..4b39fc43d 100644
+index 1b8d946ad8..472e83f5dd 100644
 --- a/src/tools/responseFormats/ResponseFormats.jsx
 +++ b/src/tools/responseFormats/ResponseFormats.jsx
 @@ -56,10 +56,10 @@ const usePairMap = (pairs) => useMemo(() => choicePairsLookup(pairs), [pairs]);
@@ -192,7 +192,7 @@ index 81c083554..4b39fc43d 100644
          {body}
        </div>
 diff --git a/src/tools/shared/ToolShell.jsx b/src/tools/shared/ToolShell.jsx
-index 26e876135..05a0d4e34 100644
+index 26e8761354..05a0d4e347 100644
 --- a/src/tools/shared/ToolShell.jsx
 +++ b/src/tools/shared/ToolShell.jsx
 @@ -89,7 +89,31 @@ const WORKSPACE_WIDTHS = { standard: 'min(100%, 1180px)', wide: 'min(100%, 1480p
@@ -229,7 +229,7 @@ index 26e876135..05a0d4e34 100644
    const shellRef = useRef(null);
    const focusPolicy = useAnswerFocusPolicy();
 diff --git a/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs b/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
-index ed739854e..16d98ae2a 100644
+index ed739854ed..16d98ae2a2 100644
 --- a/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
 @@ -305,7 +305,7 @@ if (wanted('noEmptyFormula')) {
@@ -286,7 +286,7 @@ index ed739854e..16d98ae2a 100644
  // labTeksLine: a student's modeling lab says nothing of a standard it has none of, and still names one it has.
  if (wanted('labTeksLine')) {
 diff --git a/tests/platform/graphScenarioVisualMatchBoard.test.mjs b/tests/platform/graphScenarioVisualMatchBoard.test.mjs
-index f53473d54..fb31f0c97 100644
+index f53473d542..fb31f0c973 100644
 --- a/tests/platform/graphScenarioVisualMatchBoard.test.mjs
 +++ b/tests/platform/graphScenarioVisualMatchBoard.test.mjs
 @@ -11,7 +11,8 @@ const source = fs.readFileSync(new URL('../../src/GraphScenarioMatch.jsx', impor
@@ -301,7 +301,7 @@ index f53473d54..fb31f0c97 100644
    assert.match(source, /graph-scenario-connector-layer/);
 diff --git a/tests/platform/questionHeadingNotToolName.test.mjs b/tests/platform/questionHeadingNotToolName.test.mjs
 new file mode 100644
-index 000000000..e6085e798
+index 0000000000..e6085e7980
 --- /dev/null
 +++ b/tests/platform/questionHeadingNotToolName.test.mjs
 @@ -0,0 +1,55 @@
@@ -364,7 +364,7 @@ index 000000000..e6085e798
 2.43.0
 
 
-From aac04fc550d80a8c139cbfc95e6e7d01a24a06da Mon Sep 17 00:00:00 2001
+From 94a4079b0e11baee485acea8b495670649fa2ac7 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 16:22:13 +0000
 Subject: [PATCH 2/2] Ledger: a question is headed "Your work" or "Your
@@ -380,10 +380,10 @@ Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
  docs/plans/switch-ledger/src/OrderedPairGrader.jsx.json       | 3 +++
  docs/plans/switch-ledger/src/SystemGrader.jsx.json            | 3 +++
  docs/plans/switch-ledger/src/TableGrader.jsx.json             | 3 +++
- .../ConstraintFunctionBuilder.jsx.json                        | 3 +++
- .../src/tools/responseFormats/ResponseFormats.jsx.json        | 4 ++++
+ .../ConstraintFunctionBuilder.jsx.json                        | 1 +
+ .../src/tools/responseFormats/ResponseFormats.jsx.json        | 4 +++-
  docs/plans/switch-ledger/src/tools/shared/ToolShell.jsx.json  | 3 +++
- 11 files changed, 33 insertions(+), 1 deletion(-)
+ 11 files changed, 30 insertions(+), 2 deletions(-)
  create mode 100644 docs/plans/switch-ledger/src/FractionGrader.jsx.json
  create mode 100644 docs/plans/switch-ledger/src/GraphLine.jsx.json
  create mode 100644 docs/plans/switch-ledger/src/GraphScenarioMatch.jsx.json
@@ -391,13 +391,11 @@ Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
  create mode 100644 docs/plans/switch-ledger/src/OrderedPairGrader.jsx.json
  create mode 100644 docs/plans/switch-ledger/src/SystemGrader.jsx.json
  create mode 100644 docs/plans/switch-ledger/src/TableGrader.jsx.json
- create mode 100644 docs/plans/switch-ledger/src/tools/constraintFunctionBuilder/ConstraintFunctionBuilder.jsx.json
- create mode 100644 docs/plans/switch-ledger/src/tools/responseFormats/ResponseFormats.jsx.json
  create mode 100644 docs/plans/switch-ledger/src/tools/shared/ToolShell.jsx.json
 
 diff --git a/docs/plans/switch-ledger/src/FractionGrader.jsx.json b/docs/plans/switch-ledger/src/FractionGrader.jsx.json
 new file mode 100644
-index 000000000..948851be7
+index 0000000000..948851be7c
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/FractionGrader.jsx.json
 @@ -0,0 +1,3 @@
@@ -406,7 +404,7 @@ index 000000000..948851be7
 +]
 diff --git a/docs/plans/switch-ledger/src/GraphLine.jsx.json b/docs/plans/switch-ledger/src/GraphLine.jsx.json
 new file mode 100644
-index 000000000..8181213d6
+index 0000000000..8181213d61
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/GraphLine.jsx.json
 @@ -0,0 +1,3 @@
@@ -415,7 +413,7 @@ index 000000000..8181213d6
 +]
 diff --git a/docs/plans/switch-ledger/src/GraphScenarioMatch.jsx.json b/docs/plans/switch-ledger/src/GraphScenarioMatch.jsx.json
 new file mode 100644
-index 000000000..6ff9a8ebc
+index 0000000000..6ff9a8ebc9
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/GraphScenarioMatch.jsx.json
 @@ -0,0 +1,3 @@
@@ -423,7 +421,7 @@ index 000000000..6ff9a8ebc
 +{"key":"4b225575d97578b4","at":"+242","box":"a","what":"A question is headed Your work or Your answer, not with our tool's name (waits for the owner's yes) (notes/question-heading-not-tool-name.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/LiteralGrader.jsx.json b/docs/plans/switch-ledger/src/LiteralGrader.jsx.json
-index a517a9550..a8d2f1fcf 100644
+index a517a95503..a8d2f1fcfe 100644
 --- a/docs/plans/switch-ledger/src/LiteralGrader.jsx.json
 +++ b/docs/plans/switch-ledger/src/LiteralGrader.jsx.json
 @@ -1,4 +1,5 @@
@@ -435,7 +433,7 @@ index a517a9550..a8d2f1fcf 100644
  ]
 diff --git a/docs/plans/switch-ledger/src/NumberLine.jsx.json b/docs/plans/switch-ledger/src/NumberLine.jsx.json
 new file mode 100644
-index 000000000..8a938b805
+index 0000000000..8a938b805f
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/NumberLine.jsx.json
 @@ -0,0 +1,3 @@
@@ -444,7 +442,7 @@ index 000000000..8a938b805
 +]
 diff --git a/docs/plans/switch-ledger/src/OrderedPairGrader.jsx.json b/docs/plans/switch-ledger/src/OrderedPairGrader.jsx.json
 new file mode 100644
-index 000000000..4949090db
+index 0000000000..4949090dba
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/OrderedPairGrader.jsx.json
 @@ -0,0 +1,3 @@
@@ -453,7 +451,7 @@ index 000000000..4949090db
 +]
 diff --git a/docs/plans/switch-ledger/src/SystemGrader.jsx.json b/docs/plans/switch-ledger/src/SystemGrader.jsx.json
 new file mode 100644
-index 000000000..be3e4fa90
+index 0000000000..be3e4fa90c
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/SystemGrader.jsx.json
 @@ -0,0 +1,3 @@
@@ -462,7 +460,7 @@ index 000000000..be3e4fa90
 +]
 diff --git a/docs/plans/switch-ledger/src/TableGrader.jsx.json b/docs/plans/switch-ledger/src/TableGrader.jsx.json
 new file mode 100644
-index 000000000..5b34b8de0
+index 0000000000..5b34b8de0f
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/TableGrader.jsx.json
 @@ -0,0 +1,3 @@
@@ -470,27 +468,32 @@ index 000000000..5b34b8de0
 +{"key":"489d5f878322120f","at":"+96","box":"a","what":"A question is headed Your work or Your answer, not with our tool's name (waits for the owner's yes) (notes/question-heading-not-tool-name.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/tools/constraintFunctionBuilder/ConstraintFunctionBuilder.jsx.json b/docs/plans/switch-ledger/src/tools/constraintFunctionBuilder/ConstraintFunctionBuilder.jsx.json
-new file mode 100644
-index 000000000..7cc18ee75
---- /dev/null
+index 9c983a8283..22add8d8c0 100644
+--- a/docs/plans/switch-ledger/src/tools/constraintFunctionBuilder/ConstraintFunctionBuilder.jsx.json
 +++ b/docs/plans/switch-ledger/src/tools/constraintFunctionBuilder/ConstraintFunctionBuilder.jsx.json
-@@ -0,0 +1,3 @@
-+[
-+{"key":"17648a5fdcee97ec","at":"+154","box":"a","what":"A question is headed Your work or Your answer, not with our tool's name (waits for the owner's yes) (notes/question-heading-not-tool-name.md)"}
-+]
+@@ -1,5 +1,6 @@
+ [
+ {"key":"0dcf4715b401af87","at":"+214","box":"a","what":"GREYED-SUBMIT-IS-REACHABLE, on BLANK-SUBMIT-SPENDS-NO-TRY (docs/plans/switch-ledger/notes/greyed-submit-is-reachable.md): with nothing entered Submit is closed, can be reached by Tab and says why"},
+ {"key":"1266fdb743b67884","at":"+9","box":"a","what":"GREYED-SUBMIT-IS-REACHABLE, on BLANK-SUBMIT-SPENDS-NO-TRY (docs/plans/switch-ledger/notes/greyed-submit-is-reachable.md): with nothing entered Submit is closed, can be reached by Tab and says why"},
++{"key":"17648a5fdcee97ec","at":"+154","box":"a","what":"A question is headed Your work or Your answer, not with our tool's name (waits for the owner's yes) (notes/question-heading-not-tool-name.md)"},
+ {"key":"4ee4e88cf4ef8091","at":"+228","box":"a","what":"GREYED-SUBMIT-IS-REACHABLE, on BLANK-SUBMIT-SPENDS-NO-TRY (docs/plans/switch-ledger/notes/greyed-submit-is-reachable.md): with nothing entered Submit is closed, can be reached by Tab and says why"}
+ ]
 diff --git a/docs/plans/switch-ledger/src/tools/responseFormats/ResponseFormats.jsx.json b/docs/plans/switch-ledger/src/tools/responseFormats/ResponseFormats.jsx.json
-new file mode 100644
-index 000000000..a8166d9ee
---- /dev/null
+index 5d879c351c..b75543dc43 100644
+--- a/docs/plans/switch-ledger/src/tools/responseFormats/ResponseFormats.jsx.json
 +++ b/docs/plans/switch-ledger/src/tools/responseFormats/ResponseFormats.jsx.json
-@@ -0,0 +1,4 @@
-+[
+@@ -1,5 +1,7 @@
+ [
+ {"key":"043fe742867d8e76","at":"+9","box":"a","what":"GREYED-SUBMIT-IS-REACHABLE, on BLANK-SUBMIT-SPENDS-NO-TRY (docs/plans/switch-ledger/notes/greyed-submit-is-reachable.md): with nothing entered Submit is closed, can be reached by Tab and says why"},
 +{"key":"22464e0a451f1092","at":"+78","box":"a","what":"A question is headed Your work or Your answer, not with our tool's name (waits for the owner's yes) (notes/question-heading-not-tool-name.md)"},
+ {"key":"8f8a8d2f772f9611","at":"+142","box":"a","what":"GREYED-SUBMIT-IS-REACHABLE, on BLANK-SUBMIT-SPENDS-NO-TRY (docs/plans/switch-ledger/notes/greyed-submit-is-reachable.md): with nothing entered Submit is closed, can be reached by Tab and says why"},
+-{"key":"e2b485e9f7bb2f85","at":"+140","box":"a","what":"GREYED-SUBMIT-IS-REACHABLE, on BLANK-SUBMIT-SPENDS-NO-TRY (docs/plans/switch-ledger/notes/greyed-submit-is-reachable.md): with nothing entered Submit is closed, can be reached by Tab and says why"}
++{"key":"e2b485e9f7bb2f85","at":"+140","box":"a","what":"GREYED-SUBMIT-IS-REACHABLE, on BLANK-SUBMIT-SPENDS-NO-TRY (docs/plans/switch-ledger/notes/greyed-submit-is-reachable.md): with nothing entered Submit is closed, can be reached by Tab and says why"},
 +{"key":"f3d9fe4a836486e1","at":"+59,4","box":"a","what":"A question is headed Your work or Your answer, not with our tool's name (waits for the owner's yes) (notes/question-heading-not-tool-name.md)"}
-+]
+ ]
 diff --git a/docs/plans/switch-ledger/src/tools/shared/ToolShell.jsx.json b/docs/plans/switch-ledger/src/tools/shared/ToolShell.jsx.json
 new file mode 100644
-index 000000000..bfbb8fa30
+index 0000000000..bfbb8fa30f
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/tools/shared/ToolShell.jsx.json
 @@ -0,0 +1,3 @@

@@ -1,4 +1,4 @@
-From daa51d61bc1f25c3826e718ee4a8a1719f7b2962 Mon Sep 17 00:00:00 2001
+From 97aa253d54b432c28da5a958b359a1f15577c3e2 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 15:38:54 +0000
 Subject: [PATCH 1/2] Mapping diagram: the circles sit in the middle of the
@@ -14,7 +14,7 @@ Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
 
 diff --git a/docs/plans/switch-ledger/notes/mapping-circles-in-the-oval.md b/docs/plans/switch-ledger/notes/mapping-circles-in-the-oval.md
 new file mode 100644
-index 000000000..7c1ad94d0
+index 0000000000..7c1ad94d0d
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/mapping-circles-in-the-oval.md
 @@ -0,0 +1,11 @@
@@ -30,7 +30,7 @@ index 000000000..7c1ad94d0
 +
 +Held by `mappingCircles` in `tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs`.
 diff --git a/src/tools/relationMapping/RelationMapping.jsx b/src/tools/relationMapping/RelationMapping.jsx
-index 97fcd3b46..afeb4b8ee 100644
+index 33e8a648d3..3a8c2e4928 100644
 --- a/src/tools/relationMapping/RelationMapping.jsx
 +++ b/src/tools/relationMapping/RelationMapping.jsx
 @@ -296,7 +296,8 @@ export default function RelationMapping({ questionData = {}, onAction, coachingR
@@ -44,7 +44,7 @@ index 97fcd3b46..afeb4b8ee 100644
    const toggleArrow = (x, y) => {
      clearFeedback();
 diff --git a/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs b/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
-index ed739854e..0b633476f 100644
+index ed739854ed..0b633476ff 100644
 --- a/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
 @@ -367,6 +367,28 @@ if (wanted('complexWords')) {
@@ -80,7 +80,7 @@ index ed739854e..0b633476f 100644
 2.43.0
 
 
-From 6fa36145dce1149b4361ca326907916e9bffdc49 Mon Sep 17 00:00:00 2001
+From e4fe6a4a76127459c02f08286eb5a9eac5ca00cc Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 15:38:54 +0000
 Subject: [PATCH 2/2] Ledger: Mapping diagram: the circles sit in the middle of
@@ -88,19 +88,20 @@ Subject: [PATCH 2/2] Ledger: Mapping diagram: the circles sit in the middle of
 
 Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
 ---
- .../src/tools/relationMapping/RelationMapping.jsx.json         | 3 +++
- 1 file changed, 3 insertions(+)
- create mode 100644 docs/plans/switch-ledger/src/tools/relationMapping/RelationMapping.jsx.json
+ .../src/tools/relationMapping/RelationMapping.jsx.json         | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
 
 diff --git a/docs/plans/switch-ledger/src/tools/relationMapping/RelationMapping.jsx.json b/docs/plans/switch-ledger/src/tools/relationMapping/RelationMapping.jsx.json
-new file mode 100644
-index 000000000..cd1e83a6f
---- /dev/null
+index 7ae8ef96ef..7a744e180d 100644
+--- a/docs/plans/switch-ledger/src/tools/relationMapping/RelationMapping.jsx.json
 +++ b/docs/plans/switch-ledger/src/tools/relationMapping/RelationMapping.jsx.json
-@@ -0,0 +1,3 @@
-+[
+@@ -1,4 +1,5 @@
+ [
+ {"key":"3939038acf9f9029","at":"+641","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: Submit says it needs an answer first, and is closed until there is one"},
+-{"key":"69546d45d59af299","at":"+25","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: Submit says it needs an answer first, and is closed until there is one"}
++{"key":"69546d45d59af299","at":"+25","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: Submit says it needs an answer first, and is closed until there is one"},
 +{"key":"7446fea5c390a885","at":"+299,2","box":"a","what":"Mapping diagram: the circles sit in the middle of the oval (the owner's yes, Q4) (notes/mapping-circles-in-the-oval.md)"}
-+]
+ ]
 -- 
 2.43.0
 

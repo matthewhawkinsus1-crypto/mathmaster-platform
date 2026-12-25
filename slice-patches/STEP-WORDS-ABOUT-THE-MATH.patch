@@ -1,4 +1,4 @@
-From 8c2e60a60a82e8b4c4f1c9bb8410770d660a00d3 Mon Sep 17 00:00:00 2001
+From d8d3f54080d88e3ad17bcb995d0f20dbec9c3ab7 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 19:03:10 +0000
 Subject: [PATCH 1/2] The step solvers' lines are about the equation, not the
@@ -16,7 +16,7 @@ Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
 
 diff --git a/docs/plans/switch-ledger/notes/step-words-about-the-math.md b/docs/plans/switch-ledger/notes/step-words-about-the-math.md
 new file mode 100644
-index 000000000..9c3fb1a49
+index 0000000000..9c3fb1a493
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/step-words-about-the-math.md
 @@ -0,0 +1,15 @@
@@ -36,7 +36,7 @@ index 000000000..9c3fb1a49
 +
 +Held by `stepWordsAreAboutTheMath.test.mjs`. Not looked at in a browser by this file: words only, in the places they stand today.
 diff --git a/src/MultiRelationAlgebraCore.jsx b/src/MultiRelationAlgebraCore.jsx
-index addc38628..d54da0ce6 100644
+index addc386285..d54da0ce60 100644
 --- a/src/MultiRelationAlgebraCore.jsx
 +++ b/src/MultiRelationAlgebraCore.jsx
 @@ -1320,11 +1320,11 @@ export default function MultiRelationAlgebra({
@@ -56,10 +56,10 @@ index addc38628..d54da0ce6 100644
        }
  
 diff --git a/src/StepByStepAlgebraCore.jsx b/src/StepByStepAlgebraCore.jsx
-index 9215b311e..9e4f3c0d8 100644
+index 06af2636cc..5739570050 100644
 --- a/src/StepByStepAlgebraCore.jsx
 +++ b/src/StepByStepAlgebraCore.jsx
-@@ -3285,7 +3285,7 @@ export default function StepByStepAlgebra({
+@@ -3289,7 +3289,7 @@ export default function StepByStepAlgebra({
          // work that looks finished. Name what is left (said once: the line
          // under the board may already be saying it).
          ? (message?.text === finalFormProblemText ? null : <div className="algebra-operation-idle-hint algebra-final-form-issue" role="status" data-final-form-issue={finalFormProblem.kind}>{finalFormProblemText}</div>)
@@ -70,7 +70,7 @@ index 9215b311e..9e4f3c0d8 100644
          && pendingMove.requiredCancellationSides.every((side) => crossedSides.includes(side)) && (
 diff --git a/tests/platform/stepWordsAreAboutTheMath.test.mjs b/tests/platform/stepWordsAreAboutTheMath.test.mjs
 new file mode 100644
-index 000000000..caf3e3f65
+index 0000000000..caf3e3f655
 --- /dev/null
 +++ b/tests/platform/stepWordsAreAboutTheMath.test.mjs
 @@ -0,0 +1,20 @@
@@ -98,7 +98,7 @@ index 000000000..caf3e3f65
 2.43.0
 
 
-From 6a8b8bd5aab405e4b41fced2337de81e7b6aeba6 Mon Sep 17 00:00:00 2001
+From 37ff12fd32402e5e68e1aa729a07a8e92f10c15f Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 19:03:14 +0000
 Subject: [PATCH 2/2] Ledger: the step solvers' lines are about the equation,
@@ -111,7 +111,7 @@ Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
  2 files changed, 3 insertions(+)
 
 diff --git a/docs/plans/switch-ledger/src/MultiRelationAlgebraCore.jsx.json b/docs/plans/switch-ledger/src/MultiRelationAlgebraCore.jsx.json
-index 94fcd6099..22d90ef2c 100644
+index 94fcd6099f..22d90ef2c8 100644
 --- a/docs/plans/switch-ledger/src/MultiRelationAlgebraCore.jsx.json
 +++ b/docs/plans/switch-ledger/src/MultiRelationAlgebraCore.jsx.json
 @@ -1,5 +1,7 @@
@@ -123,13 +123,13 @@ index 94fcd6099..22d90ef2c 100644
  {"key":"c5f4a1841346fbfc","at":"+1119,0","box":"a","what":"STEP-CREDIT-FOR-PROGRESS: a correct step that gets no closer to a solution earns no step credit; waits for the owner's yes"}
  ]
 diff --git a/docs/plans/switch-ledger/src/StepByStepAlgebraCore.jsx.json b/docs/plans/switch-ledger/src/StepByStepAlgebraCore.jsx.json
-index 6de7e2ca1..2f88d2d38 100644
+index 587a965b7e..9af6c9ad42 100644
 --- a/docs/plans/switch-ledger/src/StepByStepAlgebraCore.jsx.json
 +++ b/docs/plans/switch-ledger/src/StepByStepAlgebraCore.jsx.json
-@@ -5,6 +5,7 @@
- {"key":"701356b92c3269ce","at":"+1349,8","box":"a","what":"STEP-CREDIT-FOR-PROGRESS: a correct step that gets no closer to a solution earns no step credit; waits for the owner's yes"},
- {"key":"7987ac1369518d2f","at":"+3160,2","box":"a","what":"The equation tool says how to cross out, and an unused balance line is not drawn (polish walk row 454); waits for the owner's yes; notes/cancel-words-and-the-beam.md"},
+@@ -10,6 +10,7 @@
+ {"key":"8caf94d69fc613b7","at":"+128,3","box":"a","what":"the owner's Q254 (like terms not combined is not solved) and the words over a finished board, joined: a finished board has the letter alone, says so, and says what the other side still holds; solvedBoardWords.test.mjs and letterAloneFinishes.test.mjs (these lines: a closed question is not told its letter is not alone yet)"},
  {"key":"a3d72d2a2df36b06","at":"+1156,5","box":"a","what":"STEP-CREDIT-FOR-PROGRESS: a correct step that gets no closer to a solution earns no step credit; waits for the owner's yes"},
+ {"key":"b95874b9ccc638ec","at":"+45","box":"a","what":"the owner's Q254 (like terms not combined is not solved) and the words over a finished board, joined: a finished board has the letter alone, says so, and says what the other side still holds; solvedBoardWords.test.mjs and letterAloneFinishes.test.mjs"},
 +{"key":"c3b4140c7d15d46b","at":"+3288","box":"a","what":"The step solvers' lines are about the equation, not the software (waits for the owner's yes) (notes/step-words-about-the-math.md)"},
  {"key":"c8d57e177c81ff1e","at":"+67","box":"a","what":"STEP-CREDIT-FOR-PROGRESS: a correct step that gets no closer to a solution earns no step credit; waits for the owner's yes"},
  {"key":"ceb6ff7a83e2cdae","at":"+1357,0","box":"a","what":"STEP-CREDIT-FOR-PROGRESS: a correct step that gets no closer to a solution earns no step credit; waits for the owner's yes"},

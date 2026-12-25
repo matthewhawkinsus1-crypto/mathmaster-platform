@@ -1,5 +1,26 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
+## 25 Dec, 20:17 UTC: everything is on the integrator's second joined set; the one-Submit patch met new code there
+
+- **From the lanes lead, 20:00 UTC, in short:** #1013 merged at 19:55 UTC (main `c87620a6588f`, the tree of `6a770f227557`). The base for everything not yet delivered is `92c7fee40ce2`, tree `4332f4695177` (branch `claude/pr-second-set-25-december`: main, sets A, C and E, and more). Finish the job that is running, check that open patches apply there, cut again only those that do not. `npm ci` in `functions/` again.
+- **Cut again on `92c7fee40ce2`, ledger 0, order test 14 of 14, own tests pass:**
+
+  | File | sha256 | Tree | What moved |
+  | --- | --- | --- | --- |
+  | **`QUESTION-SCREEN-SET-OF-ELEVEN`** | `7a7205889ec4` | `3170fd420d62` | ledger records only; void `eb9784258a54` |
+  | `QUESTION-SCREEN-SET-OF-FIFTEEN` | `9367ddfbaed7` | `bcf661e52dc2` | ledger records, and **code in `ONE-SUBMIT`**; void `dcc2ee5ef3c2` |
+  | `ONE-SUBMIT-IN-WORK-VIEW` | `ed6c5a32388f` | `00e3a669d064` | **code**, below; void `4db7ac52c47f` |
+  | `MAPPING-CIRCLES-IN-THE-OVAL` | `f36f6e3d6539` | `39ab2c9217b5` | ledger record |
+  | `BUILDER-OPENS-EMPTY` | `235d5d128b94` | `0b5546b75307` | ledger record |
+  | `STEP-SOLVER-KEEPS-THE-KEYBOARD` | `e24c6b5f9598` | `959be343ce10` | ledger record |
+  | `EXAMPLE-ABOVE-IS-HEARD` | `2204563d5dad` | `444d8f9ecebc` | ledger record |
+  | `QUESTION-HEADING-NOT-TOOL-NAME` | `57be727a2641` | `0be9246d92ef` | ledger records |
+  | `STEP-WORDS-ABOUT-THE-MATH` | `6588776577e6` | `bf72a6669369` | ledger record |
+
+  The other eight single files apply unchanged. Row 492's files and row 33's were not tried: each waits for another lane.
+- **`ONE-SUBMIT-IN-WORK-VIEW` is a new patch for its audit.** The base now closes a tool's Submit while nothing is entered: it reads "Submit — enter an answer first", Tab still reaches it, and a press is answered aloud. This patch hides that button in Work View, and on the kinds whose side list writes its own Submit the one left was skipped by Tab and silent. That would have taken the new behaviour away again. The side list's Submit now does the same, through the same lines (`useClosedWhileBlank` in `src/tools/shared/ToolRuntimeContext.jsx`, used in `EnlargeableFigure.jsx`). **Not proved yet:** no browser has run on it, and the run of all 175 unit test files that read these files was cut off by a time limit at 1,517 passed, none failed.
+- **Browser jobs on the eleven, on `3ddc815015ae`: 3 asked for that finished, 3 clean** (`polish-screens` 59 steps, `pass3-student-journeys` 20, `work-view-opener-cover` 3). The list was moved to the new base: `polish-screens`, the journeys, `student`, `teacher-drafts` and `student-runtime-3` run there now, then first load.
+
 ## 25 Dec, 19:29 UTC: #1013's head moved by one test file; every file here applies unchanged
 
 - **The head is `6a770f227557` now, tree `cb866d289f51`.** It adds one commit to `3ddc815015ae`: one line in `tests/integration/myPathJourney/secureTestQuestions.test.mjs`. The app is the same, so the browser jobs under way on `3ddc815015ae` carry over.

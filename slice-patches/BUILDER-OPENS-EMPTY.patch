@@ -1,4 +1,4 @@
-From 50cc88caf708b10673fc5c74cd52971c7739d992 Mon Sep 17 00:00:00 2001
+From a90c093ca898fc4bc4aea5db558f6f3494d9fb52 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 15:39:01 +0000
 Subject: [PATCH 1/2] The function builder opens on an empty plane
@@ -13,7 +13,7 @@ Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
 
 diff --git a/docs/plans/switch-ledger/notes/builder-opens-empty.md b/docs/plans/switch-ledger/notes/builder-opens-empty.md
 new file mode 100644
-index 000000000..1a6c27ff8
+index 0000000000..1a6c27ff8f
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/builder-opens-empty.md
 @@ -0,0 +1,15 @@
@@ -33,7 +33,7 @@ index 000000000..1a6c27ff8
 +
 +Held by `builderOpensEmpty` in `tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs`.
 diff --git a/src/tools/constraintFunctionBuilder/ConstraintFunctionBuilder.jsx b/src/tools/constraintFunctionBuilder/ConstraintFunctionBuilder.jsx
-index fe8e83495..bcd0d58fa 100644
+index c50edf6ccb..b475070d5d 100644
 --- a/src/tools/constraintFunctionBuilder/ConstraintFunctionBuilder.jsx
 +++ b/src/tools/constraintFunctionBuilder/ConstraintFunctionBuilder.jsx
 @@ -80,10 +80,17 @@ export default function ConstraintFunctionBuilder({ questionData = {}, onAction
@@ -75,7 +75,7 @@ index fe8e83495..bcd0d58fa 100644
            {model.domainMode === UNANSWERED && model.family !== 'verticalLine' && <div style={{ marginTop: 7, fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-text-muted)' }}>Choose a graph type to draw your relation.</div>}
          </Panel>
 diff --git a/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs b/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
-index ed739854e..4e500e751 100644
+index ed739854ed..4e500e7516 100644
 --- a/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
 @@ -625,6 +625,40 @@ if (wanted('comparisonInView')) {
@@ -123,7 +123,7 @@ index ed739854e..4e500e751 100644
 2.43.0
 
 
-From 68d55b06ae195dc503c366b6a27cb9bcd5bd894b Mon Sep 17 00:00:00 2001
+From 78c7dc0c21df20cfc2f373b7f6d43dfdc752edb9 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 15:39:01 +0000
 Subject: [PATCH 2/2] Ledger: The function builder opens on an empty plane, box
@@ -131,22 +131,24 @@ Subject: [PATCH 2/2] Ledger: The function builder opens on an empty plane, box
 
 Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
 ---
- .../ConstraintFunctionBuilder.jsx.json                      | 6 ++++++
- 1 file changed, 6 insertions(+)
- create mode 100644 docs/plans/switch-ledger/src/tools/constraintFunctionBuilder/ConstraintFunctionBuilder.jsx.json
+ .../ConstraintFunctionBuilder.jsx.json                      | 6 +++++-
+ 1 file changed, 5 insertions(+), 1 deletion(-)
 
 diff --git a/docs/plans/switch-ledger/src/tools/constraintFunctionBuilder/ConstraintFunctionBuilder.jsx.json b/docs/plans/switch-ledger/src/tools/constraintFunctionBuilder/ConstraintFunctionBuilder.jsx.json
-new file mode 100644
-index 000000000..5eeea7e9c
---- /dev/null
+index 9c983a8283..56a9dd7a02 100644
+--- a/docs/plans/switch-ledger/src/tools/constraintFunctionBuilder/ConstraintFunctionBuilder.jsx.json
 +++ b/docs/plans/switch-ledger/src/tools/constraintFunctionBuilder/ConstraintFunctionBuilder.jsx.json
-@@ -0,0 +1,6 @@
-+[
+@@ -1,5 +1,9 @@
+ [
+ {"key":"0dcf4715b401af87","at":"+214","box":"a","what":"GREYED-SUBMIT-IS-REACHABLE, on BLANK-SUBMIT-SPENDS-NO-TRY (docs/plans/switch-ledger/notes/greyed-submit-is-reachable.md): with nothing entered Submit is closed, can be reached by Tab and says why"},
+ {"key":"1266fdb743b67884","at":"+9","box":"a","what":"GREYED-SUBMIT-IS-REACHABLE, on BLANK-SUBMIT-SPENDS-NO-TRY (docs/plans/switch-ledger/notes/greyed-submit-is-reachable.md): with nothing entered Submit is closed, can be reached by Tab and says why"},
+-{"key":"4ee4e88cf4ef8091","at":"+228","box":"a","what":"GREYED-SUBMIT-IS-REACHABLE, on BLANK-SUBMIT-SPENDS-NO-TRY (docs/plans/switch-ledger/notes/greyed-submit-is-reachable.md): with nothing entered Submit is closed, can be reached by Tab and says why"}
 +{"key":"1cb14f6d7d1ac08f","at":"+196","box":"a","what":"The function builder opens on an empty plane (the owner's yes, Q1) (notes/builder-opens-empty.md)"},
++{"key":"4ee4e88cf4ef8091","at":"+228","box":"a","what":"GREYED-SUBMIT-IS-REACHABLE, on BLANK-SUBMIT-SPENDS-NO-TRY (docs/plans/switch-ledger/notes/greyed-submit-is-reachable.md): with nothing entered Submit is closed, can be reached by Tab and says why"},
 +{"key":"6f615f713fcb23c2","at":"+83,8","box":"a","what":"The function builder opens on an empty plane (the owner's yes, Q1) (notes/builder-opens-empty.md)"},
 +{"key":"898e1a22a74861dc","at":"+145","box":"a","what":"The function builder opens on an empty plane (the owner's yes, Q1) (notes/builder-opens-empty.md)"},
 +{"key":"f3fcd33fbec432ee","at":"+93","box":"a","what":"The function builder opens on an empty plane (the owner's yes, Q1) (notes/builder-opens-empty.md)"}
-+]
+ ]
 -- 
 2.43.0
 
