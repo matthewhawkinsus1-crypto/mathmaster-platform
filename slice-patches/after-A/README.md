@@ -120,3 +120,13 @@ These replace the trees given above for the same patches.
 # On main `e9ec364389f3` (with #996), 25 December 2026
 
 #995's head `f667a170d9c9` joins clean and gives `e3ddf4150d6f2ef180ac4bdb70e1ddb7e621f1bd`; no join commit is needed. Then, as cut: files 5 to 11 `53d2dc58d990f3d672158cf137dbc19ceb9c0021`, `HELD-SCREEN-IS-THE-SAME` `542d7157fa08b54acb88ffd8b3789740b626c0e8`, `LIVE-TILE-MATH` `11c0d34a48fce3376b58a4a092fe8dac42d45bad`. Ledger 0 at each step.
+
+# A-HELD-ENTER, a fault in set A (25 December 2026)
+
+Found by the polish walk on #995: Enter held for three seconds on "Late" saved about thirty attendance marks; on main, one. Set A keeps the keyboard on the button while its mark saves, so the held key pressed it again after every save.
+
+`slice-patches/after-962/A-HELD-ENTER.patch`, sha256 `2df652e0e404fc82f0824e850d86a6ae58d78660d818c0584100757a6932c015`, 1 commit on #995's head `502724be6c69`, gives `9b1c61229f94d9c6d11d2cca523ff2178030f7df`. A held Enter is one press; a new press is a new mark, as on main. `attendanceKeepsPlaceJourneys.mjs` holds Enter: 8 findings before, none after.
+
+Every `disabled` that set A changed to `aria-disabled`: the three buttons of `LiveAttendancePanel.jsx` and of `AttendanceHistoryPanel.jsx`. No other, and none in files 5 to 11 or `LIVE-TILE-MATH`.
+
+Then, as cut: files 5 to 11 `6b6ea6b49ff5d13d35e657bbcbc9687b75901079`, `HELD-SCREEN-IS-THE-SAME` `128cdb97bf2dc4c40652356d32f0e47a15da490b`, `LIVE-TILE-MATH` `a1bfe0eb67998ff3925920ee34680e04ca3bfc57`. Ledger 0. These replace the trees above.

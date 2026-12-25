@@ -1,0 +1,140 @@
+From e98f353a606dff692ab41ef805c8853844a79b11 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 04:57:34 +0000
+Subject: [PATCH] Set A: holding Enter on an attendance button saves one mark
+
+Since set A the button keeps the keyboard while its mark saves, so a held Enter pressed it again after every save:
+about thirty records in three seconds, one on main. A held Enter is now one press, in the live room and on
+Attendance History. A new press is a new mark, as before.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
+---
+ .../notes/attendance-keeps-place.md              |  2 +-
+ .../teacher/AttendanceHistoryPanel.jsx.json      |  3 ++-
+ .../teacher/LiveAttendancePanel.jsx.json         |  3 ++-
+ .../teacher/AttendanceHistoryPanel.jsx           |  4 ++++
+ src/components/teacher/LiveAttendancePanel.jsx   |  4 ++++
+ .../attendanceKeepsPlaceJourneys.mjs             | 16 +++++++++++++++-
+ 6 files changed, 28 insertions(+), 4 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/notes/attendance-keeps-place.md b/docs/plans/switch-ledger/notes/attendance-keeps-place.md
+index 2d1895079..f44f4e0e7 100644
+--- a/docs/plans/switch-ledger/notes/attendance-keeps-place.md
++++ b/docs/plans/switch-ledger/notes/attendance-keeps-place.md
+@@ -8,6 +8,6 @@ Box **a**, a visible change with no switch. It waits for the owner's own yes to
+ 
+ While a mark is saving in Attendance History, the buttons fade as they do in the live room; before, their words went gray.
+ 
+-**What does not:** a second press while a mark is saving still does nothing. What is saved is the same.
++**What does not:** a second press while a mark is saving still does nothing. Holding Enter down saves one mark, as it did before. What is saved is the same.
+ 
+ Held by `tests/browser/teacherWorkflow/attendanceKeepsPlaceJourneys.mjs`.
+diff --git a/docs/plans/switch-ledger/src/components/teacher/AttendanceHistoryPanel.jsx.json b/docs/plans/switch-ledger/src/components/teacher/AttendanceHistoryPanel.jsx.json
+index 52905ea2d..5b1e17126 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/AttendanceHistoryPanel.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/AttendanceHistoryPanel.jsx.json
+@@ -1,11 +1,12 @@
+ [
++{"key":"011223e5d29f6bf4","at":"+76,3","box":"a","what":"Marking attendance keeps your place; holding Enter is one press (notes/attendance-keeps-place.md)"},
++{"key":"016554d2ee5b58bd","at":"+311,4","box":"a","what":"Marking attendance keeps your place; holding Enter is one press (notes/attendance-keeps-place.md)"},
+ {"key":"75b7b6c9d652cbaa","at":"+76","box":"a","what":"NEEDS THE OWNER'S YES. Hands its place to the new view's Attendance when that view is on; with it off it draws the same screen from the same props"},
+ {"key":"a254ba3e31ff965c","at":"+333,44","box":"a","what":"NEEDS THE OWNER'S YES. Hands its place to the new view's Attendance when that view is on; with it off it draws the same screen from the same props"},
+ {"key":"a25eabc9188929e6","at":"+2","box":"a","what":"Both attendance lists use the order Students uses, for the owner's yes (notes/attendance-by-last-name.md)"},
+ {"key":"aa5dab45d3b16277","at":"+314","box":"a","what":"The keyboard stays on the mark just pressed, for the owner's yes (notes/attendance-keeps-place.md)"},
+ {"key":"c13f9bfa75e8860d","at":"+4,2","box":"a","what":"NEEDS THE OWNER'S YES. Hands its place to the new view's Attendance when that view is on; with it off it draws the same screen from the same props"},
+ {"key":"c1d630451726337f","at":"+1","box":"a","what":"NEEDS THE OWNER'S YES. Hands its place to the new view's Attendance when that view is on; with it off it draws the same screen from the same props"},
+-{"key":"d6c2eda49f7718c1","at":"+310,3","box":"a","what":"The keyboard stays on the mark just pressed, for the owner's yes (notes/attendance-keeps-place.md)"},
+ {"key":"f47283b6c73e83c4","at":"+15,4","box":"a","what":"NEEDS THE OWNER'S YES. Hands its place to the new view's Attendance when that view is on; with it off it draws the same screen from the same props"},
+ {"key":"fca3e0ae2e797650","at":"+163,2","box":"a","what":"Both attendance lists use the order Students uses, for the owner's yes (notes/attendance-by-last-name.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/LiveAttendancePanel.jsx.json b/docs/plans/switch-ledger/src/components/teacher/LiveAttendancePanel.jsx.json
+index 5138c15ae..71c282616 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/LiveAttendancePanel.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/LiveAttendancePanel.jsx.json
+@@ -4,6 +4,7 @@
+ {"key":"90325189e5979494","at":"+8,0","box":"c","what":"The same button style, handed in"},
+ {"key":"a36170fb067965de","at":"+28","box":"a","what":"Both attendance lists use the order Students uses, for the owner's yes (notes/attendance-by-last-name.md)"},
+ {"key":"a9fab86e607aff9f","at":"+7","box":"a","what":"Both attendance lists use the order Students uses, for the owner's yes (notes/attendance-by-last-name.md)"},
+-{"key":"d2b82b53776e1870","at":"+56,3","box":"a","what":"The keyboard stays on the mark just pressed, for the owner's yes (notes/attendance-keeps-place.md)"},
++{"key":"c3b0a0c23042e9a2","at":"+18,3","box":"a","what":"Marking attendance keeps your place; holding Enter is one press (notes/attendance-keeps-place.md)"},
++{"key":"dac792ce67b6f94b","at":"+58,4","box":"a","what":"Marking attendance keeps your place; holding Enter is one press (notes/attendance-keeps-place.md)"},
+ {"key":"f7c55a7ca62a813c","at":"+20","box":"a","what":"Both attendance lists use the order Students uses, for the owner's yes (notes/attendance-by-last-name.md)"}
+ ]
+diff --git a/src/components/teacher/AttendanceHistoryPanel.jsx b/src/components/teacher/AttendanceHistoryPanel.jsx
+index 5da47debc..aef03cb4d 100644
+--- a/src/components/teacher/AttendanceHistoryPanel.jsx
++++ b/src/components/teacher/AttendanceHistoryPanel.jsx
+@@ -73,6 +73,9 @@ function AuditTrail({ events }) {
+  * prior mark is never edited or deleted, only superseded (see
+  * src/platform/attendance/attendanceHistory.js).
+  */
++// The buttons keep the keyboard while a mark saves, and a held Enter presses again and again: one hold is one mark.
++const ignoreHeldEnter = (event) => { if (event.repeat && event.key === 'Enter') event.preventDefault(); };
++
+ function ClassicAttendanceHistory({
+   db = null,
+   classes = [],
+@@ -307,6 +310,7 @@ function ClassicAttendanceHistory({
+                       type="button"
+                       // Not `disabled`: that drops the keyboard's focus after every mark.
+                       aria-disabled={busyStudentId === id || undefined}
++                      onKeyDown={ignoreHeldEnter}
+                       onClick={() => { if (busyStudentId !== id) submitCorrection(student, option.value); }}
+                       aria-pressed={effective?.mark === option.value}
+                       style={{ ...smallButtonStyle, background: effective?.mark === option.value ? 'var(--mm-primary-soft)' : 'var(--mm-surface)', borderColor: effective?.mark === option.value ? '#1a73e8' : 'var(--mm-border)', opacity: busyStudentId === id ? 0.55 : 1 }}
+diff --git a/src/components/teacher/LiveAttendancePanel.jsx b/src/components/teacher/LiveAttendancePanel.jsx
+index 77ef712dc..ae56ce25a 100644
+--- a/src/components/teacher/LiveAttendancePanel.jsx
++++ b/src/components/teacher/LiveAttendancePanel.jsx
+@@ -15,6 +15,9 @@ const ATTENDANCE_LABEL = {
+   unexcused: 'Absent',
+ };
+ 
++// The buttons keep the keyboard while a mark saves, and a held Enter presses again and again: one hold is one mark.
++const ignoreHeldEnter = (event) => { if (event.repeat && event.key === 'Enter') event.preventDefault(); };
++
+ export default function AttendancePanel({ roster, attendanceByStudentId, onMark, busyStudentId = null, buttonStyle = null }) {
+   // Named students by last name, as on Students, then any with no name on file (by id). The id is
+   // always the secondary line here, never the name.
+@@ -54,6 +57,7 @@ export default function AttendancePanel({ roster, attendanceByStudentId, onMark,
+                     type="button"
+                     // Not `disabled`: that drops the keyboard's focus after every mark.
+                     aria-disabled={busy || undefined}
++                    onKeyDown={ignoreHeldEnter}
+                     onClick={() => { if (!busy) onMark(student, value); }}
+                     aria-pressed={mark === value || (value === LIVE_ATTENDANCE_MARK.ABSENT && attendanceIsAbsent(mark))}
+                     style={{ ...buttonStyle, padding: '4px 6px', background: mark === value || (value === LIVE_ATTENDANCE_MARK.ABSENT && attendanceIsAbsent(mark)) ? 'var(--mm-primary-soft)' : 'var(--mm-surface)', borderColor: mark === value || (value === LIVE_ATTENDANCE_MARK.ABSENT && attendanceIsAbsent(mark)) ? '#1a73e8' : 'var(--mm-border)', opacity: busy ? 0.55 : 1 }}
+diff --git a/tests/browser/teacherWorkflow/attendanceKeepsPlaceJourneys.mjs b/tests/browser/teacherWorkflow/attendanceKeepsPlaceJourneys.mjs
+index d4396018d..265861839 100644
+--- a/tests/browser/teacherWorkflow/attendanceKeepsPlaceJourneys.mjs
++++ b/tests/browser/teacherWorkflow/attendanceKeepsPlaceJourneys.mjs
+@@ -12,7 +12,7 @@
+ // its way to the next button.) Here, in the live room and on Attendance History: the mark is saved, the
+ // keyboard is still on the button pressed, and Tab goes on to the next one. And
+ // while a mark is saving, the student's buttons are faded and more presses save
+-// nothing more.
++// nothing more. Enter held down saves one mark, not one after another.
+ //
+ // Exit code 1 on any finding.
+ import { mkdirSync } from 'node:fs';
+@@ -81,6 +81,20 @@ for (const [label, width, height] of [['laptop', 1366, 900], ['phone', 390, 844]
+     await page.waitForTimeout(1500);
+     check(faded === '0.55', `${label}, ${place}: the buttons are faded while a mark is saving`, faded);
+     check(await events() === before + 1, `${label}, ${place}: three presses save one mark`, `${await events() - before} records`);
++    // Enter held for three seconds, as a key that sticks or a finger that rests: the keyboard sends it again and again.
++    const held = await events();
++    await late.focus();
++    for (let sent = 0; sent < 30; sent += 1) {
++      await page.keyboard.down('Enter');
++      await page.waitForTimeout(100);
++    }
++    await page.keyboard.up('Enter');
++    await page.waitForTimeout(1500);
++    check(await events() === held + 1, `${label}, ${place}: a held Enter saves one mark`, `${await events() - held} records`);
++    check(await where() === 'BUTTON Late', `${label}, ${place}: and the keyboard is still on the button`, await where());
++    await page.keyboard.press('Enter');
++    await page.waitForTimeout(1500);
++    check(await events() === held + 2, `${label}, ${place}: a new press is a new mark, as before`, `${await events() - held} records`);
+   }
+   await context.close();
+ }
