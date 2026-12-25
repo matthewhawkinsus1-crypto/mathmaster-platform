@@ -2,6 +2,100 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## 25 December 2026, 16:40 UTC: the keyboard lane's four, one with a change; four more lanes' files, on main's tip
+
+**Bases:** main `ec2d0ec5700a` unless said; it differs from `bbd2fce5a9fd` by #1006 alone, three files, none of these patches'. Every tree rebuilt; where the lane gave a tree on `bbd2fce5a9fd` I rebuilt or compared that too, and it is the lane's. Ledger from main 0, order test and own tests pass, none skipped, for each. **Each still owes its lane's CI jobs with `polish-screens`.**
+
+| Lane | Patch | sha256 | Tree | Verdict |
+| --- | --- | --- | --- | --- |
+| Keyboard and names, `221c8e955` | `1-NEW-VIEWS-KEEP-KEYBOARD-PLACE` | `f886e72f55b6` | `c936d9b9c957` | **TAKE WITH CHANGES**, below |
+| | `2-NEW-VIEWS-NAMES-SAY-WHO` | `f1c3a3239776` | `e1e80e4640b6` | TAKE once the owner accepts 52 bytes |
+| | `3-NEW-VIEWS-FIND-HEARD` | `cc392a1d52b8` | `aed878f6ac83` | TAKE |
+| | `4-NEW-TEACHER-VIEW-PAGE-TITLES` | `fc70c9baa0ea` | `14f1c23bbb52` | TAKE once the owner says yes; lands with 1 |
+| Assignments, Library | `APPROVED-FOURTEEN-TOGETHER` | `1407cd49327b` | `50573e0dfdea` | TAKE, my parts (O45 to O48, O3 as O64, T15): the parts I read, with my one word changed. It replaces the Twelve |
+| Teacher data | `PROCTOR-MONITOR-WORDS` | `92ca2c59c404` | `413162b7486d` | TAKE (T14): the sentence names three buttons that are there, and the five minutes only where they are offered |
+| First hour | the set of twelve, on `bbd2fce5a9fd` | its page's table | `2147b52cb4ba` | CONFIRMED: twelve files in order, order test after each; the four new cuts have the lines I or audit one read |
+| Evidence screens | `GRADEBOOK-SAYS-WHAT-IT-KNOWS` | `32159c3d3795` | `fec1f0668b29` | TAKE once the owner says yes |
+| Chromebook day | `RETRY-A-FAILED-TEST-SAVE` | `37ed2a01b8a6` | `9278eadd9ceb` | CONFIRMED (O24): no line of the app differs. The server keeps a device's verdict |
+
+### The keyboard's place: two things to mend
+
+The browser cases of the lane pass, 35 of 35 with the older ones. I put the watcher on a bare page of my own and tried 13 ways a press can go. Ten are right: a row removed leaves the keyboard on the next row and on no button, a screen that places its own is left alone, a held Enter presses once. Two are not, and both break what the file says of itself:
+
+1. **It can land on another job's button.** When a screen uses the same button again for something else after a save, the keyboard goes back to it. A second Enter then pressed "Count B" where A had been counted, and "Delete all" where "Submit" had been. I have not found a screen of ours that does this today; many of our lists reuse rows by place, so one may.
+2. **It takes the keyboard back from a person who chose to leave.** Press Save with the mouse, click on the page while it saves, and the keyboard is put on Save again.
+
+**The change, in `src/platform/interaction/keyboardPlace.js`, tried:**
+
+```diff
+@@ -44,6 +44,9 @@ export const trailOf = (element) => {
+   return trail;
+ };
+ 
++const nameOf = (element) => [element.getAttribute?.('aria-label') || (element.matches('input, select, textarea, math-field') ? '' : element.textContent),
++  ...(element.getAttribute?.('aria-describedby') || '').split(' ').map((id) => (id && element.ownerDocument?.getElementById?.(id)?.textContent) || '')].join(' ').trim();
++
+ const ROW = 'li, tr, [role="listitem"], [role="row"]';
+ const headingIn = (element) => [...(element?.querySelectorAll?.(HEADING) || [])].find(drawn) || null;
+ 
+@@ -102,6 +105,7 @@ const put = (element, { reveal }) => {
+ export const createKeyboardPlace = (doc) => {
+   let last = null;
+   let trail = [];
++  let called = '';
+   let lostAt = null;
+   let keyDown = false;
+   let byKeyboard = false;
+@@ -112,13 +116,15 @@ export const createKeyboardPlace = (doc) => {
+     if (nowhere()) return;
+     last = doc.activeElement;
+     trail = trailOf(last);
++    called = nameOf(last);
+     lostAt = null;
+     wasOff = false;
+   };
+   return {
+     remember,
+     onKey: (down) => { keyDown = down; if (down) { byKeyboard = true; remember(); } },
+-    onPointer: () => { byKeyboard = false; },
++    // A press somewhere else is a choice: the keyboard is not taken back from there.
++    onPointer: (target) => { byKeyboard = false; if (last && target && !last.contains(target)) forget(); },
+     // The browser says so when a control loses the keyboard because it was switched off: a quick save is over before the next look.
+     onLeave: (element) => { if (element === last && switchedOff(element)) wasOff = true; },
+     look: (now) => {
+@@ -132,7 +138,8 @@ export const createKeyboardPlace = (doc) => {
+         wasOff = true;
+         if (switchedOff(last)) { if (now - lostAt > SWITCHED_OFF_WAIT_MS) forget(); return null; }
+         if (keyDown) return null;
+-        const back = last;
++        // Back on, but it says something else now: another job, or another row's. The part of the page it is in, then.
++        const back = nameOf(last) === called ? last : landingFor(trailOf(last)).target || last.parentElement;
+         // A finger's press gets no answer box back: focusing one opens the phone's keypad over the page.
+         if (!byKeyboard && back.matches('input, textarea, math-field')) { forget(); return null; }
+         put(back, { reveal: false });
+@@ -161,7 +168,7 @@ export const startKeyboardPlace = (win = window) => {
+   const onLeave = (event) => place.onLeave(event.target);
+   const onDown = () => place.onKey(true);
+   const onUp = () => place.onKey(false);
+-  const onPointer = () => place.onPointer();
++  const onPointer = (event) => place.onPointer(event.target);
+   doc.addEventListener('focusin', onFocus, true);
+   doc.addEventListener('focusout', onLeave, true);
+   doc.addEventListener('keydown', onDown, true);
+```
+
+With it both are right, the lane's 20 platform tests and its three KEEP cases pass, and the late answers journey passes. A row reused with the very same words on its button is still not told apart; naming the student on the button, as patch 2 does, is what does that. **The new cut also needs** a test for each of the two, and **one browser case in the student's view**: patch 1 changes that view, its skip link too, and no case opens it. I did not drive it there.
+
+### Read as new code
+
+- **Names.** Every new name begins with the words on the button, so voice control still finds it. +52 bytes on teacher Home, by content (\`ClassLessonControls\`); 0 elsewhere. For the owner: "May teacher Home be 52 bytes larger to open, so a screen reader says which lesson each button is for?"
+- **Titles.** The browser tab reads the open tab's own name. For the owner: "In the new teacher view, may the browser tab carry the name of the screen that is open?"
+- **\`GRADEBOOK-SAYS-WHAT-IT-KNOWS\`.** The words are true as the code runs, but for one edge: a student whose history could not be read counts as looked at, so "MathMaster has a record … for fewer than two" can stand where the record was only unreadable. Main says "not enough history" there today, so it is no worse. First load 0.
+
+**First load by content, measured by me:** the Fourteen 0; the set of twelve, sign-in −805, student Home −820, teacher Home −751; the retry patch 0.
+
+**Not run by me:** CI's jobs, the whole suite, Safari and Firefox, a screen reader.
+
 ## 25 December 2026, 16:24 UTC: what an exit ticket says about being offline, on main's tip: TAKE on the code; one case of the sentence is with the lead
 
 **Covers:** `BELL-OFFLINE-ANSWER-WORDS`, `claude/lane-review-student-chromebook-day` at `85c40f5c5`, `slice-patches/on-bbd2fce5/`, sha256 `acd1254eca23`, on main `bbd2fce5a9fd`, tree `6af0a9685736`. My tree is the lane's, `b0568f487545`. Ledger 0; order test and own tests 21 of 21. Read as new code.
