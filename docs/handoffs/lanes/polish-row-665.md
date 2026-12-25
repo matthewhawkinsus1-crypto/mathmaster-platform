@@ -1,5 +1,7 @@
 # Polish row 665: the student's card stays beside the pressed name
 
+**Superseded on 25 December by the cut on main's tip: see `polish-rows-655-659-665-669.md`. What follows is the record of the three cuts on the firm base of 24 December and audit eleven's verdicts on them.**
+
 **Third cut on the firm base: audit eleven's ledger record, and the integrator's ask that CI runs the browser check. Audit eleven: TAKE, with the owner's yes. Not merged.**
 
 | | |

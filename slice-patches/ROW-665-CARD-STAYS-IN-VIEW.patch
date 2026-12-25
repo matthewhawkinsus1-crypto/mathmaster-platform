@@ -1,6 +1,6 @@
-From 8d358cb7fdd66133c65bec40989c46767eea9f98 Mon Sep 17 00:00:00 2001
+From bdf5ad323ba293e5f8d3c58ac6b0d2bf09b91ed9 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Thu, 24 Dec 2026 15:07:02 +0000
+Date: Fri, 25 Dec 2026 15:42:55 +0000
 Subject: [PATCH] The student's card stays beside the name pressed in the
  Student Matrix (polish row 665)
 
@@ -10,7 +10,7 @@ https://claude.ai/code/session_01CM3eFnvutz4BZUNfM3cj6E
 ---
  .../workflows/student-teacher-journeys.yml    |   7 ++
  .../notes/matrix-card-stays-in-view.md        |  11 ++
- .../src/TexasStandardsDashboard.jsx.json      |   1 +
+ .../src/TexasStandardsDashboard.jsx.json      |   3 +-
  scripts/lib/ciAreas.mjs                       |   2 +
  src/TexasStandardsDashboard.jsx               |   5 +-
  tests/browser/matrixStudentPanel.html         |   8 ++
@@ -18,7 +18,7 @@ https://claude.ai/code/session_01CM3eFnvutz4BZUNfM3cj6E
  tests/browser/matrixStudentPanelMain.jsx      |  39 ++++++
  .../matrixStudentPanelStaysInView.test.mjs    |  42 +++++++
  .../platform/pass3BrowserDriversInCi.test.mjs |   2 +
- 10 files changed, 227 insertions(+), 1 deletion(-)
+ 10 files changed, 228 insertions(+), 2 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/matrix-card-stays-in-view.md
  create mode 100644 tests/browser/matrixStudentPanel.html
  create mode 100644 tests/browser/matrixStudentPanel.mjs
@@ -26,10 +26,10 @@ https://claude.ai/code/session_01CM3eFnvutz4BZUNfM3cj6E
  create mode 100644 tests/platform/matrixStudentPanelStaysInView.test.mjs
 
 diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
-index 68418b83f..14d30e24c 100644
+index 1f4e2ea48..c7a5a8d9c 100644
 --- a/.github/workflows/student-teacher-journeys.yml
 +++ b/.github/workflows/student-teacher-journeys.yml
-@@ -867,6 +867,13 @@ jobs:
+@@ -862,6 +862,13 @@ jobs:
          env:
            PLAYWRIGHT_MODULE: playwright
          run: node tests/browser/teacherWorkflow/matrixTooFewQuestionsJourneys.mjs
@@ -61,41 +61,43 @@ index 000000000..6b2a60f9f
 +
 +**Held by:** `tests/platform/matrixStudentPanelStaysInView.test.mjs` and `tests/browser/matrixStudentPanel.mjs`.
 diff --git a/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json b/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
-index 7b966b852..4563a53ca 100644
+index c5877f081..9d247f169 100644
 --- a/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
 +++ b/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
-@@ -1,4 +1,5 @@
- [
-+{"key":"0568cb5a74812918","at":"+458,4","box":"a","what":"The pressed student's card stays on the screen beside a long Student Matrix, for the owner's yes (notes/matrix-card-stays-in-view.md)"},
- {"key":"0624d14236e9323d","at":"+365","box":"a","what":"TEKS & Mastery wears the product's own buttons, for the owner's yes (notes/teks-screen-buttons.md)"},
- {"key":"098540bf7e84e752","at":"+26","box":"a","what":"TEKS & Mastery opens on the course of the class it shows, for the owner's yes (notes/teks-opens-on-class-course.md)"},
- {"key":"24587d3bb1ed317e","at":"+369,7","box":"a","what":"TEKS & Mastery wears the product's own buttons, for the owner's yes (notes/teks-screen-buttons.md)"},
+@@ -27,5 +27,6 @@
+ {"key":"ec2177a4a35850c9","at":"+455","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
+ {"key":"f187fa17a182b3a3","at":"+367","box":"a","what":"TEKS & Mastery wears the product's own buttons, for the owner's yes (notes/teks-screen-buttons.md)"},
+ {"key":"f57f6e0e9d08e98f","at":"+316","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
+-{"key":"fb878989078cee49","at":"+354","box":"a","what":"The new view only (html[data-teacher-view]): the page is titled as its tab; the classic view keeps its title"}
++{"key":"fb878989078cee49","at":"+354","box":"a","what":"The new view only (html[data-teacher-view]): the page is titled as its tab; the classic view keeps its title"},
++{"key":"ff337f86f7928e8a","at":"+473,4","box":"a","what":"The pressed student's card stays on the screen beside a long Student Matrix, for the owner's yes (notes/matrix-card-stays-in-view.md)"}
+ ]
 diff --git a/scripts/lib/ciAreas.mjs b/scripts/lib/ciAreas.mjs
-index 1d1ff1c6c..799b40960 100644
+index 7fb8579a1..2eb06ffad 100644
 --- a/scripts/lib/ciAreas.mjs
 +++ b/scripts/lib/ciAreas.mjs
-@@ -468,6 +468,8 @@ export const CI_AREAS = {
+@@ -470,6 +470,8 @@ export const CI_AREAS = {
      'tests/browser/lmrProcess*',
      'tests/browser/warmupReopenDraft*',
      'tests/browser/familyPinContainment*',
-+    // Polish row 665: its own page, served by the teacher harness (job app-urls).
++    // Polish row 665: its own page, served by the teacher harness (job polish-screens).
 +    'tests/browser/matrixStudentPanel*',
      'tests/browser/feedbackTeaches*',
      'tests/browser/workedExamplePlayer*',
      // Every question of every lesson renders (its own job): the driver and its
 diff --git a/src/TexasStandardsDashboard.jsx b/src/TexasStandardsDashboard.jsx
-index de797a6ee..96e3c23ca 100644
+index 536d38f58..f47e91e1f 100644
 --- a/src/TexasStandardsDashboard.jsx
 +++ b/src/TexasStandardsDashboard.jsx
-@@ -455,7 +455,10 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments
+@@ -470,7 +470,10 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments
              </table>
            </div>
  
--          <aside style={{ flex: '0 1 370px', minWidth: 'min(100%, 280px)', boxSizing: 'border-box', padding: '14px', border: '1px solid var(--mm-tint-border)', borderRadius: '10px', background: 'var(--mm-surface)' }}>
+-          <aside style={{ flex: '0 1 280px', minWidth: 'min(100%, 280px)', boxSizing: 'border-box', padding: '14px', border: '1px solid var(--mm-tint-border)', borderRadius: '10px', background: 'var(--mm-surface)' }}>
 +          {/* The card stays on the screen beside whichever name is pressed: in a long class it sat beside the top
 +              of the list, screens above the name, and pressing a name seemed to do nothing. Taller than the
 +              screen, it scrolls inside itself. Under the matrix on a narrow screen it is where it was. */}
-+          <aside data-selected-student-card style={{ position: 'sticky', top: '12px', maxHeight: 'calc(100vh - 24px)', overflowY: 'auto', flex: '0 1 370px', minWidth: 'min(100%, 280px)', boxSizing: 'border-box', padding: '14px', border: '1px solid var(--mm-tint-border)', borderRadius: '10px', background: 'var(--mm-surface)' }}>
++          <aside data-selected-student-card style={{ position: 'sticky', top: '12px', maxHeight: 'calc(100vh - 24px)', overflowY: 'auto', flex: '0 1 280px', minWidth: 'min(100%, 280px)', boxSizing: 'border-box', padding: '14px', border: '1px solid var(--mm-tint-border)', borderRadius: '10px', background: 'var(--mm-surface)' }}>
              {selectedStudent ? (
                <>
                  <h3 style={{ margin: 0 }}>{formatStudentName(selectedStudent)}</h3>
@@ -324,17 +326,17 @@ index 000000000..f2941a0b2
 +  assert.doesNotMatch(source, /scrollIntoView|scrollTo\(/);
 +});
 diff --git a/tests/platform/pass3BrowserDriversInCi.test.mjs b/tests/platform/pass3BrowserDriversInCi.test.mjs
-index 7d7da0128..e4c374aa9 100644
+index 3cfd8f69c..39b60bb65 100644
 --- a/tests/platform/pass3BrowserDriversInCi.test.mjs
 +++ b/tests/platform/pass3BrowserDriversInCi.test.mjs
-@@ -101,6 +101,8 @@ const DRIVERS = [
-   ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/publishedComesFirstJourneys']],
+@@ -106,6 +106,8 @@ const DRIVERS = [
+   ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/publishedComesFirstJourneys']],
    // Polish walk: Too few questions reads as too few questions.
-   ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/matrixTooFewQuestionsJourneys']],
+   ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/matrixTooFewQuestionsJourneys']],
 +  // Polish walk: The pressed student's card stays beside a long Student Matrix (row 665).
-+  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['matrixStudentPanel']],
++  ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['matrixStudentPanel']],
    // Polish walk: Home before a teacher's first class.
-   ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/homeBeforeFirstClassJourneys']],
+   ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/homeBeforeFirstClassJourneys']],
    // Polish walk: The Math Tools list is never under the tool.
 -- 
 2.43.0

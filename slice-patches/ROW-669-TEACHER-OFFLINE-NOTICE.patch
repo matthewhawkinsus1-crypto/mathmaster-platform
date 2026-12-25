@@ -1,0 +1,392 @@
+From c44efacff91358a94c5f8f4fa73aee3cb0127afc Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 16:39:51 +0000
+Subject: [PATCH] When the teacher's own computer is offline, Home and Classes
+ say so (polish row 669)
+
+When the teacher's internet drops, the browser stops hearing from students and after a little over a minute each reads as not signed in or disconnected, with nothing to say whose connection it was. Home and Classes now carry one line while the browser reports it is offline, in both teacher views. No student's status is changed. The words wait for the owner's yes.
+
+https://claude.ai/code/session_01CM3eFnvutz4BZUNfM3cj6E
+---
+ .../workflows/student-teacher-journeys.yml    |  6 ++
+ .../notes/teacher-offline-notice.md           | 13 +++
+ .../src/ClassesWorkspace.jsx.json             |  3 +
+ .../switch-ledger/src/TeacherHome.jsx.json    |  2 +
+ .../teacher/TeacherOfflineNotice.jsx.json     |  3 +
+ .../teacher/next/NewTeacherHome.jsx.json      |  2 +
+ src/ClassesWorkspace.jsx                      |  3 +
+ src/TeacherHome.jsx                           |  2 +
+ .../teacher/TeacherOfflineNotice.jsx          | 30 +++++++
+ .../teacher/next/NewTeacherHome.jsx           |  2 +
+ .../teacherOfflineNoticeJourneys.mjs          | 87 +++++++++++++++++++
+ .../platform/pass3BrowserDriversInCi.test.mjs |  2 +
+ tests/platform/teacherOfflineNotice.test.mjs  | 47 ++++++++++
+ 13 files changed, 202 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/notes/teacher-offline-notice.md
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/TeacherOfflineNotice.jsx.json
+ create mode 100644 src/components/teacher/TeacherOfflineNotice.jsx
+ create mode 100644 tests/browser/teacherWorkflow/teacherOfflineNoticeJourneys.mjs
+ create mode 100644 tests/platform/teacherOfflineNotice.test.mjs
+
+diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
+index fe3334eee..e640dfc42 100644
+--- a/.github/workflows/student-teacher-journeys.yml
++++ b/.github/workflows/student-teacher-journeys.yml
+@@ -882,6 +882,12 @@ jobs:
+           PLAYWRIGHT_MODULE: playwright
+           AUDIT_ORIGIN: "http://127.0.0.1:5188"
+         run: node tests/browser/caseTimelineClosedDays.mjs
++      # Polish row 669.
++      - name: Offline, the teacher's screens say whose connection it is
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++        run: node tests/browser/teacherWorkflow/teacherOfflineNoticeJourneys.mjs
+       - name: Home before a teacher's first class
+         if: ${{ !cancelled() }}
+         env:
+diff --git a/docs/plans/switch-ledger/notes/teacher-offline-notice.md b/docs/plans/switch-ledger/notes/teacher-offline-notice.md
+new file mode 100644
+index 000000000..1117d74de
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/teacher-offline-notice.md
+@@ -0,0 +1,13 @@
++# The teacher's own computer is offline (polish row 669)
++
++**Files:** the new `src/components/teacher/TeacherOfflineNotice.jsx`, and one line each in `src/TeacherHome.jsx`, `src/components/teacher/next/NewTeacherHome.jsx` and (twice, one for each of its pages) `src/ClassesWorkspace.jsx`.
++
++**Box a: seen with every switch off, and waits for the owner's yes.** The words are new and are the owner's to approve.
++
++**Why there is no switch.** When the teacher's internet drops, every student ages to "not signed in" or "Disconnected" together and nothing says whose connection it was. That is a fault on screens teachers use today.
++
++**What changes with every switch off.** Only while the teacher's browser itself reports it is offline, one line at the top of Home and Classes: "This computer is offline. Who is here, and what each student is doing, may be out of date until the connection is back." It goes when the connection is back. Online, nothing is different.
++
++**What does not change.** No student's status. The rule that a student quiet for 75 seconds reads as disconnected is as it was, so offline the students still age out under the line. Stopping that was the wider fix first claimed; it reaches many screens and is left for the owner to ask for.
++
++**Held by:** `tests/platform/teacherOfflineNotice.test.mjs` and `tests/browser/teacherWorkflow/teacherOfflineNoticeJourneys.mjs`.
+diff --git a/docs/plans/switch-ledger/src/ClassesWorkspace.jsx.json b/docs/plans/switch-ledger/src/ClassesWorkspace.jsx.json
+index f9da5394b..b8b05dc8c 100644
+--- a/docs/plans/switch-ledger/src/ClassesWorkspace.jsx.json
++++ b/docs/plans/switch-ledger/src/ClassesWorkspace.jsx.json
+@@ -1,7 +1,10 @@
+ [
++{"key":"04ebe50d5b1af71c","at":"+16","box":"a","what":"Offline, the teacher's Home and Classes say this computer is offline, for the owner's yes (notes/teacher-offline-notice.md)"},
++{"key":"22a989ba2245fee7","at":"+128","box":"a","what":"Offline, the teacher's Home and Classes say this computer is offline, for the owner's yes (notes/teacher-offline-notice.md)"},
+ {"key":"2efa9edd83d4976c","at":"+38,7","box":"a","what":"Choosing a class in the bar shows that class, for the owner's yes (notes/class-page-follows-the-bar.md)"},
+ {"key":"457bb2020bfbc47d","at":"+33,2","box":"a","what":"PROPOSED, needs the owner's yes (N10), Classic too: a school with no classes is told so, and shown only the periods that have students in them, not eight empty ones"},
+ {"key":"4da8762ca37dce33","at":"+159","box":"a","what":"Home and the class page do not explain the program, for the owner's yes (notes/plain-home-words.md)"},
++{"key":"51df46e006bb46d4","at":"+62","box":"a","what":"Offline, the teacher's Home and Classes say this computer is offline, for the owner's yes (notes/teacher-offline-notice.md)"},
+ {"key":"63a2da1f9ed8550f","at":"+55","box":"a","what":"PROPOSED, needs the owner's yes (N10), Classic too: a school with no classes is told so, and shown only the periods that have students in them, not eight empty ones"},
+ {"key":"7462299851cb974a","at":"+120","box":"a","what":"A class card does not repeat its period, for the owner's yes (notes/classes-said-once.md)"},
+ {"key":"a2fd941146af07dc","at":"+161","box":"a","what":"Home and the class page do not explain the program, for the owner's yes (notes/plain-home-words.md)"},
+diff --git a/docs/plans/switch-ledger/src/TeacherHome.jsx.json b/docs/plans/switch-ledger/src/TeacherHome.jsx.json
+index 572be4cd6..409f38fe2 100644
+--- a/docs/plans/switch-ledger/src/TeacherHome.jsx.json
++++ b/docs/plans/switch-ledger/src/TeacherHome.jsx.json
+@@ -2,10 +2,12 @@
+ {"key":"03dff7ed595debbd","at":"+166,2","box":"a","what":"NEEDS THE OWNER'S YES: the morning after a lesson, with nothing for the class to open, Home shows no earlier day's record and calls nobody late, in both teacher views (notes/morning-after-a-lesson.md)"},
+ {"key":"106085f8b6d38ecd","at":"+191,2","box":"a","what":"Home asks for a class only when there is one, for the owner's yes (notes/no-class-to-choose.md)"},
+ {"key":"135512eb64c1085f","at":"+155","box":"a","what":"A student who answered in this class and left the lesson reads No assignment open with the number answered, not Not started, for the owner's yes (notes/left-the-lesson.md)"},
++{"key":"2038c7df09438754","at":"+214","box":"a","what":"Offline, the teacher's Home and Classes say this computer is offline, for the owner's yes (notes/teacher-offline-notice.md)"},
+ {"key":"205b59fcf03ee441","at":"+267","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach, and is told to ask the administrator instead of being sent to a screen they do not have. For everyone, Home says so when its controls are for the class in session and not the class chosen."},
+ {"key":"25a90a146dab0679","at":"+351","box":"a","what":"Home before a teacher's first class, for the owner's yes (notes/home-before-first-class.md)"},
+ {"key":"2bfe97eadd25e642","at":"+36","box":"a","what":"PROPOSED, Q349: the box on Home says what was and was not checked of this week's learning path: no class chosen, still reading, could not be read, too early in the week, or no one behind"},
+ {"key":"2ce6821a70083eb5","at":"+54","box":"a","what":"Home before a teacher's first class, for the owner's yes (notes/home-before-first-class.md)"},
++{"key":"2ff9ca902034fb5d","at":"+25","box":"a","what":"Offline, the teacher's Home and Classes say this computer is offline, for the owner's yes (notes/teacher-offline-notice.md)"},
+ {"key":"342049233d3ad822","at":"+22","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+ {"key":"46f896141d776f92","at":"+158,2","box":"a","what":"NEEDS THE OWNER'S YES: the morning after a lesson, with nothing for the class to open, Home shows no earlier day's record and calls nobody late, in both teacher views (notes/morning-after-a-lesson.md)"},
+ {"key":"53548e837cc9afaf","at":"+51,2","box":"a","what":"Home before a teacher's first class, for the owner's yes (notes/home-before-first-class.md)"},
+diff --git a/docs/plans/switch-ledger/src/components/teacher/TeacherOfflineNotice.jsx.json b/docs/plans/switch-ledger/src/components/teacher/TeacherOfflineNotice.jsx.json
+new file mode 100644
+index 000000000..b6ec39272
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/TeacherOfflineNotice.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"727fa0e2e3074966","at":"+1,30 (added)","box":"a","what":"Offline, the teacher's Home and Classes say this computer is offline, for the owner's yes (notes/teacher-offline-notice.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/next/NewTeacherHome.jsx.json b/docs/plans/switch-ledger/src/components/teacher/next/NewTeacherHome.jsx.json
+index 60024a843..1264f9f96 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/next/NewTeacherHome.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/next/NewTeacherHome.jsx.json
+@@ -29,6 +29,7 @@
+ {"key":"a3a95d8c1aa7a21e","at":"+111,2","box":"a","what":"The new view only: Home says it does not know the held Recoveries"},
+ {"key":"b8337566c35b5fe4","at":"+18,2","box":"a","what":"The new teacher view's Home has one row, and the Grading card a count, when late answers wait; needs the owner's yes"},
+ {"key":"b86e57c5a31b41af","at":"+23","box":"a","what":"In the new view the Live room, alert list and questions panel arrive when first drawn; offline the Live room says it is waiting"},
++{"key":"b8757223c3852392","at":"+218","box":"a","what":"Offline, the teacher's Home and Classes say this computer is offline, for the owner's yes (notes/teacher-offline-notice.md)"},
+ {"key":"b9c9e91801546e4e","at":"+187,10","box":"a","what":"The new view only: Home before a class, or its bell times, exist"},
+ {"key":"ba8b72e43604e712","at":"+88,2","box":"a","what":"NEEDS THE OWNER'S YES: the morning after a lesson, with nothing for the class to open, Home shows no earlier day's record and calls nobody late, in both teacher views (notes/morning-after-a-lesson.md)"},
+ {"key":"c21db514d55f1cac","at":"+362","box":"a","what":"PROPOSED, Q349, seen in the new view: 'See who' on Home says what was not checked of this week's learning path"},
+@@ -42,5 +43,6 @@
+ {"key":"eb4fb4697fee6bb9","at":"+161,4","box":"a","what":"The new view only: Home before a class, or its bell times, exist"},
+ {"key":"ef8dd04d4b5d27af","at":"+34,2","box":"a","what":"In the new view the Live room, alert list and questions panel arrive when first drawn; offline the Live room says it is waiting"},
+ {"key":"f466ffaab7f70b84","at":"+69","box":"a","what":"NEEDS THE OWNER'S YES: the morning after a lesson, with nothing for the class to open, Home shows no earlier day's record and calls nobody late, in both teacher views (notes/morning-after-a-lesson.md)"},
++{"key":"f8786e5413863459","at":"+45","box":"a","what":"Offline, the teacher's Home and Classes say this computer is offline, for the owner's yes (notes/teacher-offline-notice.md)"},
+ {"key":"ff74caba2ecf9523","at":"+90,9","box":"a","what":"NEEDS THE OWNER'S YES: the morning after a lesson, with nothing for the class to open, Home shows no earlier day's record and calls nobody late, in both teacher views (notes/morning-after-a-lesson.md)"}
+ ]
+diff --git a/src/ClassesWorkspace.jsx b/src/ClassesWorkspace.jsx
+index 28b0c0967..6f0e9ecfa 100644
+--- a/src/ClassesWorkspace.jsx
++++ b/src/ClassesWorkspace.jsx
+@@ -13,6 +13,7 @@ import ClassOverviewPanel from './components/teacher/ClassOverviewPanel.jsx';
+ import ClassLessonControls from './components/teacher/ClassLessonControls.jsx';
+ import { projectClassLessons } from './platform/teacher/classLessonControls.js';
+ import { groupAssignmentList } from './platform/teacher/assignmentListGroups.js';
++import TeacherOfflineNotice from './components/teacher/TeacherOfflineNotice.jsx';
+ import './components/teacher/teacherWorkspace.css';
+ 
+ const formatClock = (date) => date instanceof Date ? date.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }) : '';
+@@ -58,6 +59,7 @@ export default function ClassesWorkspace({ classes = [], allStudents = [], assig
+   if (!selectedClass) {
+     return (
+       <div style={{ textAlign: 'left' }}>
++        <TeacherOfflineNotice />
+         <h2 style={{ marginTop: 0 }}>Classes</h2>
+         {classOptions.length === 0 && <p><strong>No classes yet.</strong> Rosters, pacing, grades and weekly goals all belong to a class. Only an administrator can create one.</p>}
+         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 190px), 1fr))', gap: '14px' }}>
+@@ -123,6 +125,7 @@ export default function ClassesWorkspace({ classes = [], allStudents = [], assig
+ 
+   return (
+     <div style={{ textAlign: 'left' }}>
++      <TeacherOfflineNotice />
+       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px', marginBottom: '18px' }}>
+         <div>
+           <button type="button" onClick={() => chooseClass(null)} style={{ border: 'none', background: 'transparent', color: 'var(--mm-primary)', fontWeight: 'bold', cursor: 'pointer', padding: 0, marginBottom: '6px' }}>&larr; All Classes</button>
+diff --git a/src/TeacherHome.jsx b/src/TeacherHome.jsx
+index 3fd9f057a..0f07e1a4c 100644
+--- a/src/TeacherHome.jsx
++++ b/src/TeacherHome.jsx
+@@ -22,6 +22,7 @@ import { buildStudentIdentityIndex } from './platform/studentName.js';
+ import './components/teacher/teacherWorkspace.css';
+ import { scrollMotion } from './motionPreference.js';
+ import { NO_CLASS_OF_YOUR_OWN } from './platform/teacher/teacherScreenClasses.js';
++import TeacherOfflineNotice from './components/teacher/TeacherOfflineNotice.jsx';
+ 
+ const formatClock = (date) => date instanceof Date ? date.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }) : '';
+ 
+@@ -210,6 +211,7 @@ export default function TeacherHome({ allStudents = [], studentIdentityIndex = n
+ 
+   return (
+     <div style={{ textAlign: 'left' }}>
++      <TeacherOfflineNotice />
+       <div className="tw-row" style={{ justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 10 }}>
+         <h2 style={{ margin: 0 }}>{greetingFor(now)}</h2>
+         <span className="tw-muted" style={{ fontSize: 'calc(14 * var(--mm-px))' }}>
+diff --git a/src/components/teacher/TeacherOfflineNotice.jsx b/src/components/teacher/TeacherOfflineNotice.jsx
+new file mode 100644
+index 000000000..33b9ec4b9
+--- /dev/null
++++ b/src/components/teacher/TeacherOfflineNotice.jsx
+@@ -0,0 +1,30 @@
++/*
++ * THE TEACHER'S OWN COMPUTER IS OFFLINE, SAID ON THE SCREENS THAT SHOW WHO IS HERE.
++ *
++ * When the teacher's internet drops, the browser stops hearing from students.
++ * After a little over a minute every student reads as not signed in or
++ * disconnected, and nothing said the fault was on the teacher's side: a
++ * teacher saw a class walk out. This says so, on Home and on Classes, in the
++ * usual teacher view and the new one. It changes no student's status: it is
++ * one line above them, there only while the browser reports it is offline.
++ */
++import { useSyncExternalStore } from 'react';
++
++export const TEACHER_OFFLINE_WORDS = 'This computer is offline. Who is here, and what each student is doing, may be out of date until the connection is back.';
++
++const subscribe = (onChange) => {
++  window.addEventListener('online', onChange);
++  window.addEventListener('offline', onChange);
++  return () => {
++    window.removeEventListener('online', onChange);
++    window.removeEventListener('offline', onChange);
++  };
++};
++// A browser that cannot say counts as online: the line is never shown on a guess.
++const isOffline = () => typeof navigator !== 'undefined' && navigator.onLine === false;
++
++export default function TeacherOfflineNotice() {
++  const offline = useSyncExternalStore(subscribe, isOffline, () => false);
++  if (!offline) return null;
++  return <p className="tw-notice" data-tone="warning" data-teacher-offline role="status" style={{ margin: '0 0 12px' }}>{TEACHER_OFFLINE_WORDS}</p>;
++}
+diff --git a/src/components/teacher/next/NewTeacherHome.jsx b/src/components/teacher/next/NewTeacherHome.jsx
+index cde39b489..5eb744c59 100644
+--- a/src/components/teacher/next/NewTeacherHome.jsx
++++ b/src/components/teacher/next/NewTeacherHome.jsx
+@@ -42,6 +42,7 @@ import useWaitedTooLong from './useWaitedTooLong.js';
+ import { listLateAnswers } from '../../../services/persistenceRecoveryService.js';
+ import { lateAnswerStudentIds, lateWorkWaiting } from '../../../platform/teacher/lateAnswers.js';
+ import useRetestFollowUps from './useRetestFollowUps.js';
++import TeacherOfflineNotice from '../TeacherOfflineNotice.jsx';
+ import '../teacherWorkspace.css';
+ import './teacherNext.css';
+ 
+@@ -214,6 +215,7 @@ export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork
+ 
+   return (
+     <div className="tn-home">
++      <TeacherOfflineNotice />
+       <div className="tn-home__head">
+         <h2 className="tn-home__title">{greeting(now)}</h2>
+         <span className="tw-muted tw-small">{now.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })}</span>
+diff --git a/tests/browser/teacherWorkflow/teacherOfflineNoticeJourneys.mjs b/tests/browser/teacherWorkflow/teacherOfflineNoticeJourneys.mjs
+new file mode 100644
+index 000000000..c15c8e8da
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/teacherOfflineNoticeJourneys.mjs
+@@ -0,0 +1,87 @@
++// THE TEACHER'S OWN COMPUTER IS OFFLINE, AND THE SCREEN SAYS SO (polish row 669).
++//
++//   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &
++//   node tests/browser/teacherWorkflow/teacherOfflineNoticeJourneys.mjs
++//
++//   (TEACHER_HARNESS_ORIGIN, PLAYWRIGHT_MODULE, CHROMIUM_PATH as in journeys.mjs;
++//   SHOTS=<dir> keeps the pictures.)
++//
++// When the teacher's internet drops, students age to "not signed in" and
++// nothing said whose connection it was. Home and Classes (its list of classes;
++// the same line is on a class's own page) now carry one line
++// while the browser reports it is offline, and lose it when it is back. In
++// the usual teacher view and the new one, on a laptop and a phone. No
++// student's status is changed by it: this harness's stand-in presence does
++// not age, so the ageing itself is not shown here.
++//
++// Exit code 1 on any finding.
++import { mkdirSync } from 'node:fs';
++import path from 'node:path';
++import { newSchoolContext } from './schoolClock.mjs';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const PAGE = `${process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188'}/tests/browser/teacherWorkflow/index.html`;
++const SHOTS = process.env.SHOTS || '';
++if (SHOTS) mkdirSync(SHOTS, { recursive: true });
++const launch = { args: ['--no-sandbox'] };
++if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
++else if (!process.env.PLAYWRIGHT_MODULE) launch.executablePath = '/opt/pw-browsers/chromium';
++const browser = await chromium.launch(launch);
++const failures = [];
++const check = (ok, label, detail = '') => {
++  console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${detail && !ok ? `: ${detail}` : ''}`);
++  if (!ok) failures.push(label);
++};
++const WORDS = 'This computer is offline. Who is here, and what each student is doing, may be out of date until the connection is back.';
++// The screen without its running clocks ("9:56 left"), which move whether or not it is offline.
++const steady = (text) => text.replace(/\d{1,2}:\d{2}/g, '0:00').replace(/\s+/g, ' ').trim();
++const open = async (page, name) => {
++  // The menu has the item twice in the new view on a phone (the bar and the "More" sheet): press the one in sight.
++  const visible = async () => {
++    const items = page.locator('nav').getByRole('button', { name });
++    for (let index = 0; index < await items.count(); index += 1) if (await items.nth(index).isVisible()) return items.nth(index);
++    return null;
++  };
++  let item = await visible();
++  if (!item) { await page.locator('nav summary').filter({ hasText: 'More' }).click(); item = await visible(); }
++  await item.click();
++};
++
++for (const view of ['usual', 'new']) {
++  for (const [width, height] of [[1366, 768], [390, 844]]) {
++    const label = `${view} view, ${width > 640 ? 'laptop' : 'phone'}`;
++    const context = await newSchoolContext(browser, { viewport: { width, height } });
++    const page = await context.newPage();
++    page.on('pageerror', (error) => failures.push(`${label}: page error ${error.message}`));
++    await page.goto(`${PAGE}?reset=1`, { waitUntil: 'domcontentloaded', timeout: 180000 });
++    await page.getByText('IN SESSION NOW').waitFor({ timeout: 60000 });
++    if (view === 'new') {
++      await page.getByRole('button', { name: 'Try the new teacher view' }).click();
++      await page.waitForTimeout(1500);
++    }
++    const notice = page.locator('[data-teacher-offline]');
++    for (const screen of ['Home', view === 'new' ? 'Class' : 'Classes']) {
++      // Each screen is opened while online, so its code is loaded before the connection goes.
++      await open(page, new RegExp(`${screen}$`));
++      await page.waitForTimeout(1200);
++      check(await notice.count() === 0, `${label}, ${screen}: online, there is no line`);
++      const before = steady(await page.locator('main, #root').first().innerText());
++      await context.setOffline(true);
++      await notice.waitFor({ timeout: 5000 }).catch(() => {});
++      check(await notice.count() === 1 && await notice.isVisible(), `${label}, ${screen}: offline, the screen says so`);
++      check((await notice.innerText({ timeout: 1000 }).catch(() => '')) === WORDS, `${label}, ${screen}: in these words`, await notice.innerText({ timeout: 1000 }).catch(() => ''));
++      check(await notice.getAttribute('role', { timeout: 1000 }).catch(() => '') === 'status', `${label}, ${screen}: a screen reader hears it`);
++      const during = steady((await page.locator('main, #root').first().innerText()).replace(WORDS, ''));
++      check(during === before, `${label}, ${screen}: nothing else on the screen changed`);
++      check(!(await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1)), `${label}, ${screen}: the page does not scroll sideways`);
++      if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `offline-${label.replace(/[ ,]+/g, '-')}-${screen}.png`) });
++      await context.setOffline(false);
++      await notice.waitFor({ state: 'detached', timeout: 5000 }).catch(() => {});
++      check(await notice.count() === 0, `${label}, ${screen}: back online, the line goes`);
++    }
++    await context.close();
++  }
++}
++await browser.close();
++if (failures.length) { console.error(`\n${failures.length} finding(s):\n${failures.join('\n')}`); process.exit(1); }
++console.log('\nOffline, the teacher\'s presence screens say whose connection it is.');
+diff --git a/tests/platform/pass3BrowserDriversInCi.test.mjs b/tests/platform/pass3BrowserDriversInCi.test.mjs
+index a4f81a889..962d4dc62 100644
+--- a/tests/platform/pass3BrowserDriversInCi.test.mjs
++++ b/tests/platform/pass3BrowserDriversInCi.test.mjs
+@@ -112,6 +112,8 @@ const DRIVERS = [
+   ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/progressTabEmptyJourneys']],
+   // Polish walk: A closed day on the case review Timeline says what happened (row 659).
+   ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['caseTimelineClosedDays']],
++  // Polish walk: Offline, the teacher's screens say whose connection it is (row 669).
++  ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/teacherOfflineNoticeJourneys']],
+   // Polish walk: Home before a teacher's first class.
+   ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/homeBeforeFirstClassJourneys']],
+   // Polish walk: The Math Tools list is never under the tool.
+diff --git a/tests/platform/teacherOfflineNotice.test.mjs b/tests/platform/teacherOfflineNotice.test.mjs
+new file mode 100644
+index 000000000..8435c7999
+--- /dev/null
++++ b/tests/platform/teacherOfflineNotice.test.mjs
+@@ -0,0 +1,47 @@
++// THE TEACHER'S OWN COMPUTER IS OFFLINE, AND THE SCREENS THAT SHOW WHO IS HERE SAY SO (polish row 669).
++//
++// A student whose last heartbeat is older than OFFLINE_AFTER_MS reads as disconnected. When it is the TEACHER whose
++// internet dropped, every student ages out together and nothing said whose connection it was. One line now says so.
++// The line in a browser, offline and back, in both teacher views: tests/browser/teacherWorkflow/
++// teacherOfflineNoticeJourneys.mjs.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++
++const read = (file) => readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8');
++const notice = read('src/components/teacher/TeacherOfflineNotice.jsx');
++
++test('the line is on every screen that streams who is here: Home and Classes, usual view and new', () => {
++  // The screens the presence listeners are open on (useTeacherPresence.js).
++  assert.match(read('src/app/teacher/useTeacherPresence.js'), /\['home', 'classesWorkspace'\]\.includes\(teacherTab\)/, 'a third presence screen needs the line too');
++  // Classes has two pages, the list of classes and one class's own page: the line is on each.
++  for (const [file, pages] of [['src/TeacherHome.jsx', 1], ['src/ClassesWorkspace.jsx', 2], ['src/components/teacher/next/NewTeacherHome.jsx', 1]]) {
++    const source = read(file);
++    assert.equal((source.match(/<TeacherOfflineNotice \/>/g) || []).length, pages, `${file} shows it once on each of its pages`);
++    assert.equal((source.match(/^ {2,4}return \(\n/gm) || []).length >= pages, true, file);
++  }
++});
++
++test('it says whose connection it is, and promises nothing', () => {
++  const words = notice.match(/TEACHER_OFFLINE_WORDS = '([^']+)'/)[1];
++  assert.equal(words, 'This computer is offline. Who is here, and what each student is doing, may be out of date until the connection is back.');
++  assert.doesNotMatch(words, /saved|lost|will|sorry|error/i);
++});
++
++test('it is shown only while the browser itself reports it is offline, never on a guess', () => {
++  assert.match(notice, /navigator\.onLine === false/);
++  assert.match(notice, /useSyncExternalStore\(subscribe, isOffline, \(\) => false\)/, 'and not on the server or before the browser can say');
++  assert.match(notice, /addEventListener\('online', onChange\)/);
++  assert.match(notice, /addEventListener\('offline', onChange\)/);
++  assert.match(notice, /if \(!offline\) return null;/);
++});
++
++test('it is a status a screen reader hears, in the warning tone the teacher screens already use', () => {
++  assert.match(notice, /className="tw-notice" data-tone="warning" data-teacher-offline role="status"/);
++});
++
++test('it changes no student\'s status: the rule that ages a quiet student is as it was', () => {
++  const presence = read('src/livePresence.js');
++  assert.match(presence, /export const OFFLINE_AFTER_MS = 75000;/);
++  assert.doesNotMatch(presence, /navigator\.onLine|TeacherOfflineNotice/);
++});
+-- 
+2.43.0
+

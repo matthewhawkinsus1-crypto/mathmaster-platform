@@ -1,0 +1,350 @@
+From c045314f60d89c2b9357ab8f5800c2cec5fc7bf9 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 16:39:43 +0000
+Subject: [PATCH] A closed day on the case review Timeline says what happened
+ on it (polish row 659)
+
+Over twenty days every day on the Timeline is closed, and each bar said only the date and "1 event": a marking period read as a column of dates. A closed bar now carries the day's first event in its own words, and how many more there are. Which days are open is as it was, and an open day does not say it twice.
+
+https://claude.ai/code/session_01CM3eFnvutz4BZUNfM3cj6E
+---
+ .../workflows/student-teacher-journeys.yml    |  7 ++
+ .../notes/timeline-closed-day-words.md        | 11 +++
+ .../caseReview/CaseTimelineTab.jsx.json       |  4 ++
+ .../teacher/caseReview/caseReview.css.json    |  1 +
+ .../caseReview/timelineDayWords.js.json       |  3 +
+ scripts/lib/ciAreas.mjs                       |  2 +
+ .../teacher/caseReview/CaseTimelineTab.jsx    |  4 +-
+ .../teacher/caseReview/caseReview.css         |  2 +
+ .../teacher/caseReview/timelineDayWords.js    | 14 ++++
+ tests/browser/caseTimelineClosedDays.html     |  8 +++
+ tests/browser/caseTimelineClosedDays.mjs      | 67 +++++++++++++++++++
+ tests/browser/caseTimelineClosedDaysMain.jsx  | 30 +++++++++
+ tests/platform/caseTimelineDayWords.test.mjs  | 40 +++++++++++
+ .../platform/pass3BrowserDriversInCi.test.mjs |  2 +
+ 14 files changed, 194 insertions(+), 1 deletion(-)
+ create mode 100644 docs/plans/switch-ledger/notes/timeline-closed-day-words.md
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/caseReview/CaseTimelineTab.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/caseReview/timelineDayWords.js.json
+ create mode 100644 src/components/teacher/caseReview/timelineDayWords.js
+ create mode 100644 tests/browser/caseTimelineClosedDays.html
+ create mode 100644 tests/browser/caseTimelineClosedDays.mjs
+ create mode 100644 tests/browser/caseTimelineClosedDaysMain.jsx
+ create mode 100644 tests/platform/caseTimelineDayWords.test.mjs
+
+diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
+index 5126d3974..fe3334eee 100644
+--- a/.github/workflows/student-teacher-journeys.yml
++++ b/.github/workflows/student-teacher-journeys.yml
+@@ -875,6 +875,13 @@ jobs:
+         env:
+           PLAYWRIGHT_MODULE: playwright
+         run: node tests/browser/teacherWorkflow/progressTabEmptyJourneys.mjs
++      # Polish row 659.
++      - name: A closed day on the case review Timeline says what happened
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++          AUDIT_ORIGIN: "http://127.0.0.1:5188"
++        run: node tests/browser/caseTimelineClosedDays.mjs
+       - name: Home before a teacher's first class
+         if: ${{ !cancelled() }}
+         env:
+diff --git a/docs/plans/switch-ledger/notes/timeline-closed-day-words.md b/docs/plans/switch-ledger/notes/timeline-closed-day-words.md
+new file mode 100644
+index 000000000..893fdfa63
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/timeline-closed-day-words.md
+@@ -0,0 +1,11 @@
++# A closed day on the Timeline says what happened (polish row 659)
++
++**Files:** `src/components/teacher/caseReview/CaseTimelineTab.jsx` (the day's bar), `caseReview.css` (one rule), and the new `timelineDayWords.js`.
++
++**Box a: seen with every switch off, and waits for the owner's yes.**
++
++**Why there is no switch.** It is a reading fault on a screen teachers use today, in both teacher views: over twenty days every day is closed and a bar said only the date and "1 event".
++
++**What changes with every switch off.** On a closed day's bar, after the count: the day's first event in the words its own row already uses, and ", and N more" when there are more. An open day's bar is as it was. Which days are open, the filters, the events and their order are as they were. Nothing is worked out or read anew; the print view is not touched.
++
++**Held by:** `tests/platform/caseTimelineDayWords.test.mjs` and `tests/browser/caseTimelineClosedDays.mjs`.
+diff --git a/docs/plans/switch-ledger/src/components/teacher/caseReview/CaseTimelineTab.jsx.json b/docs/plans/switch-ledger/src/components/teacher/caseReview/CaseTimelineTab.jsx.json
+new file mode 100644
+index 000000000..f20987515
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/caseReview/CaseTimelineTab.jsx.json
+@@ -0,0 +1,4 @@
++[
++{"key":"8a8c594277d40604","at":"+3","box":"a","what":"A closed day on the case review Timeline says what happened on it, for the owner's yes (notes/timeline-closed-day-words.md)"},
++{"key":"9668d5e1a9b4062c","at":"+52,2","box":"a","what":"A closed day on the case review Timeline says what happened on it, for the owner's yes (notes/timeline-closed-day-words.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/caseReview/caseReview.css.json b/docs/plans/switch-ledger/src/components/teacher/caseReview/caseReview.css.json
+index 5da88d6c8..e1f93bd6e 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/caseReview/caseReview.css.json
++++ b/docs/plans/switch-ledger/src/components/teacher/caseReview/caseReview.css.json
+@@ -1,4 +1,5 @@
+ [
+ {"key":"373c62e7b24408ed","at":"+213","box":"a","what":"Every printed page of a case review has the title, the student and its number; for the owner's yes (notes/case-review-pages-say-whose.md)"},
++{"key":"54c5fa88de7adef0","at":"+46,2","box":"a","what":"A closed day on the case review Timeline says what happened on it, for the owner's yes (notes/timeline-closed-day-words.md)"},
+ {"key":"916f841d0c66c1dd","at":"+62,2","box":"a","what":"Batch twelve, for the owner's yes (notes/grades-table-fits.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/caseReview/timelineDayWords.js.json b/docs/plans/switch-ledger/src/components/teacher/caseReview/timelineDayWords.js.json
+new file mode 100644
+index 000000000..56348513e
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/caseReview/timelineDayWords.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"b0a25ceafdfd492e","at":"+1,14 (added)","box":"a","what":"A closed day on the case review Timeline says what happened on it, for the owner's yes (notes/timeline-closed-day-words.md)"}
++]
+diff --git a/scripts/lib/ciAreas.mjs b/scripts/lib/ciAreas.mjs
+index 2eb06ffad..998173612 100644
+--- a/scripts/lib/ciAreas.mjs
++++ b/scripts/lib/ciAreas.mjs
+@@ -472,6 +472,8 @@ export const CI_AREAS = {
+     'tests/browser/familyPinContainment*',
+     // Polish row 665: its own page, served by the teacher harness (job polish-screens).
+     'tests/browser/matrixStudentPanel*',
++    // Polish row 659: its own page, served by the teacher harness (job polish-screens).
++    'tests/browser/caseTimelineClosedDays*',
+     'tests/browser/feedbackTeaches*',
+     'tests/browser/workedExamplePlayer*',
+     // Every question of every lesson renders (its own job): the driver and its
+diff --git a/src/components/teacher/caseReview/CaseTimelineTab.jsx b/src/components/teacher/caseReview/CaseTimelineTab.jsx
+index 1e0d96a7f..c342a7860 100644
+--- a/src/components/teacher/caseReview/CaseTimelineTab.jsx
++++ b/src/components/teacher/caseReview/CaseTimelineTab.jsx
+@@ -1,5 +1,6 @@
+ import { useMemo, useState } from 'react';
+ import { EmptyNote, Prov, day, when } from './CaseReviewParts.jsx';
++import { dayInFewWords } from './timelineDayWords.js';
+ 
+ /*
+  * TIMELINE — meaningful recorded events, grouped by school day, newest last.
+@@ -48,7 +49,8 @@ export default function CaseTimelineTab({ model }) {
+       {model.timeline.truncated && <p className="cr-note">Only the most recent events are shown; the JSON export has them all.</p>}
+       {days.length ? days.map(([dateKey, dayEntries]) => (
+         <details key={`${dateKey}-${expandAll}`} className="tw-disclosure" open={expandAll || days.length <= OPEN_DAYS_LIMIT || undefined}>
+-          <summary>{day(dayEntries[0].atMs)} <span className="cr-note">· {dayEntries.length} event{dayEntries.length === 1 ? '' : 's'}</span></summary>
++          {/* A closed day says what happened on it: over a marking period fifty-nine bars read only a date and "1 event". */}
++          <summary>{day(dayEntries[0].atMs)} <span className="cr-note">· {dayEntries.length} event{dayEntries.length === 1 ? '' : 's'}</span><span className="cr-note cr-day-words">: {dayInFewWords(dayEntries)}</span></summary>
+           <div className="tw-disclosure__body">
+             <ul className="cr-facts">
+               {dayEntries.map((entry, index) => (
+diff --git a/src/components/teacher/caseReview/caseReview.css b/src/components/teacher/caseReview/caseReview.css
+index 5174f209b..018741b4e 100644
+--- a/src/components/teacher/caseReview/caseReview.css
++++ b/src/components/teacher/caseReview/caseReview.css
+@@ -43,6 +43,8 @@
+ .cr-section > h2 { margin: 0; font-size: calc(16 * var(--mm-px)); color: var(--mm-text-strong); }
+ .cr-section > h3 { margin: 4px 0 0; font-size: calc(14 * var(--mm-px)); color: var(--mm-text-strong); }
+ .cr-note { margin: 0; font-size: calc(12 * var(--mm-px)); color: var(--mm-text-muted); line-height: 1.45; }
++/* What happened on a day, on its closed bar only: open, the day's own list is right under it. */
++details[open] > summary .cr-day-words { display: none; }
+ .cr-lead { margin: 0; font-size: calc(14 * var(--mm-px)); line-height: 1.5; color: var(--mm-text-strong); }
+ .cr-body .tw-disclosure > summary { font-size: calc(14 * var(--mm-px)); }
+ .cr-body code { font-size: calc(11.5 * var(--mm-px)); padding: 0 5px; }
+diff --git a/src/components/teacher/caseReview/timelineDayWords.js b/src/components/teacher/caseReview/timelineDayWords.js
+new file mode 100644
+index 000000000..b3235dfef
+--- /dev/null
++++ b/src/components/teacher/caseReview/timelineDayWords.js
+@@ -0,0 +1,14 @@
++/*
++ * WHAT HAPPENED ON A DAY, IN A FEW WORDS, FOR ITS CLOSED BAR ON THE TIMELINE.
++ *
++ * Over twenty days the Timeline shows each day closed. A closed bar said only
++ * the date and "1 event", so a whole marking period read as a column of dates.
++ * It now names the day's first event, and how many more there are. The words
++ * are the event's own label, as its open row shows it: nothing is worked out.
++ */
++export const dayInFewWords = (dayEntries = []) => {
++  const labels = dayEntries.map((entry) => String(entry?.label || '').trim()).filter(Boolean);
++  if (!labels.length) return '';
++  const more = dayEntries.length - 1;
++  return more > 0 ? `${labels[0]}, and ${more} more` : labels[0];
++};
+diff --git a/tests/browser/caseTimelineClosedDays.html b/tests/browser/caseTimelineClosedDays.html
+new file mode 100644
+index 000000000..e681fff3f
+--- /dev/null
++++ b/tests/browser/caseTimelineClosedDays.html
+@@ -0,0 +1,8 @@
++<!doctype html>
++<html>
++  <head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /><title>Case review Timeline: a marking period of closed days</title></head>
++  <body>
++    <div id="root"></div>
++    <script type="module" src="/tests/browser/caseTimelineClosedDaysMain.jsx"></script>
++  </body>
++</html>
+diff --git a/tests/browser/caseTimelineClosedDays.mjs b/tests/browser/caseTimelineClosedDays.mjs
+new file mode 100644
+index 000000000..8a373a89e
+--- /dev/null
++++ b/tests/browser/caseTimelineClosedDays.mjs
+@@ -0,0 +1,67 @@
++// A CLOSED DAY ON THE CASE REVIEW TIMELINE SAYS WHAT HAPPENED ON IT (polish row 659), with a made-up marking period.
++//
++//   npx vite --host 127.0.0.1 --port 5198 --strictPort &
++//   AUDIT_ORIGIN=http://127.0.0.1:5198 node tests/browser/caseTimelineClosedDays.mjs
++//
++// Over twenty days the Timeline shows every day closed, and each bar said only the date and "1 event": a whole
++// marking period read as a column of dates. Checks, at 1366 by 768 and 390 by 844:
++// - with twenty-five days every day is closed, and each bar shows what happened: the one event in its own words,
++//   or the first and "and 2 more";
++// - opened, a day does not say it twice: the words on the bar go and the day's list shows;
++// - with five days every day is open, as before, and no bar repeats its list;
++// - a filter still narrows the days, and the bars say the filtered events;
++// - nothing scrolls the page sideways.
++// Screenshots: tests/browser/artifacts/caseTimelineClosedDays (ARTIFACTS_DIR to change).
++import { mkdirSync } from 'node:fs';
++import { createRequire } from 'node:module';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++
++const ORIGIN = process.env.AUDIT_ORIGIN || 'http://127.0.0.1:5198';
++const ARTIFACTS = process.env.ARTIFACTS_DIR || path.join(path.dirname(fileURLToPath(import.meta.url)), 'artifacts/caseTimelineClosedDays');
++mkdirSync(ARTIFACTS, { recursive: true });
++const { chromium } = process.env.PLAYWRIGHT_MODULE ? await import(process.env.PLAYWRIGHT_MODULE) : createRequire(import.meta.url)('playwright');
++const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
++const failures = [];
++let passed = 0;
++const check = (ok, message) => { if (ok) passed += 1; else failures.push(message); };
++
++// What a person sees on each day's bar: the text of its visible parts only.
++const bars = (page) => page.evaluate(() => [...document.querySelectorAll('details.tw-disclosure')].map((day) => ({
++  open: day.open,
++  bar: [...day.querySelector('summary').childNodes].filter((node) => node.nodeType === 3 || getComputedStyle(node).display !== 'none').map((node) => node.textContent).join(''),
++})));
++
++try {
++  for (const [label, viewport] of [['laptop', { width: 1366, height: 768 }], ['phone', { width: 390, height: 844 }]]) {
++    const page = await browser.newPage({ viewport });
++    await page.goto(`${ORIGIN}/tests/browser/caseTimelineClosedDays.html`);
++    await page.getByRole('heading', { name: /Timeline \(\d+ events on 25 days\)/ }).waitFor();
++    let days = await bars(page);
++    check(days.length === 25 && days.every((day) => !day.open), `${label}: twenty-five days, all closed (${days.length}, ${days.filter((day) => day.open).length} open)`);
++    check(days.every((day) => /event(s)?: \S/.test(day.bar)), `${label}: a closed bar says only a date and a count: "${days.find((day) => !/event(s)?: \S/.test(day.bar))?.bar}"`);
++    check(/· 1 event: Lesson 4\.2 Practice: 8 of 10$/.test(days[0].bar), `${label}: a day with one event says it ("${days[0].bar}")`);
++    check(/· 3 events: Lesson 4\.2 Practice: 8 of 10, and 2 more$/.test(days[2].bar), `${label}: a day with three says the first and how many more ("${days[2].bar}")`);
++    await page.screenshot({ path: path.join(ARTIFACTS, `${label}-closed.png`) });
++
++    await page.locator('details.tw-disclosure > summary').nth(2).click();
++    days = await bars(page);
++    check(days[2].open && /· 3 events$/.test(days[2].bar), `${label}: opened, the bar does not repeat the list ("${days[2].bar}")`);
++    check(await page.locator('details.tw-disclosure').nth(2).getByText('Family contacted by phone').isVisible(), `${label}: opened, the day's list shows`);
++
++    await page.getByRole('button', { name: 'Conduct & family contact' }).click();
++    days = await bars(page);
++    check(days.length > 0 && days.length < 25 && days.every((day) => /Family contacted by phone/.test(day.bar) || day.open), `${label}: filtered, the bars say the filtered events (${days.length} days, "${days[0]?.bar}")`);
++    check(!(await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1)), `${label}: the page scrolls sideways`);
++
++    await page.goto(`${ORIGIN}/tests/browser/caseTimelineClosedDays.html?days=5`);
++    await page.getByRole('heading', { name: /on 5 days\)/ }).waitFor();
++    days = await bars(page);
++    check(days.length === 5 && days.every((day) => day.open && /events?$/.test(day.bar)), `${label}: five days are all open and say nothing twice ("${days[0]?.bar}")`);
++    await page.close();
++  }
++} finally {
++  await browser.close();
++}
++if (failures.length) { console.error(`${passed} passed, ${failures.length} FAILED\n${failures.join('\n')}`); process.exit(1); }
++console.log(`ok: ${passed} checks passed; screenshots in ${ARTIFACTS}`);
+diff --git a/tests/browser/caseTimelineClosedDaysMain.jsx b/tests/browser/caseTimelineClosedDaysMain.jsx
+new file mode 100644
+index 000000000..97941cac7
+--- /dev/null
++++ b/tests/browser/caseTimelineClosedDaysMain.jsx
+@@ -0,0 +1,30 @@
++// The case review's Timeline with a made-up student's marking period: twenty-five school days (`?days=` to change),
++// so every day is closed. Rendered by caseTimelineClosedDays.mjs (polish row 659).
++import React from 'react';
++import { createRoot } from 'react-dom/client';
++import '../../src/index.css';
++import '../../src/components/teacher/teacherWorkspace.css';
++import '../../src/components/teacher/supportEvidence.css';
++import '../../src/components/teacher/caseReview/caseReview.css';
++import CaseTimelineTab from '../../src/components/teacher/caseReview/CaseTimelineTab.jsx';
++
++const count = Number(new URLSearchParams(window.location.search).get('days')) || 25;
++const START = Date.UTC(2027, 0, 11, 15, 0, 0);
++const LABELS = ['Lesson 4.2 Practice: 8 of 10', 'Warm-Up: 3 of 4', 'Family contacted by phone', 'Exit Ticket: 2 of 5'];
++const entries = [];
++for (let index = 0; index < count; index += 1) {
++  const atMs = START + index * 24 * 60 * 60 * 1000;
++  const dateKey = new Date(atMs).toISOString().slice(0, 10);
++  // Every third day has three events; the others have one.
++  const labels = index % 3 === 2 ? [LABELS[0], LABELS[2], LABELS[3]] : [LABELS[index % LABELS.length]];
++  labels.forEach((label, order) => entries.push({
++    atMs: atMs + order * 60000, dateKey, label, kind: 'work', provenance: 'recorded',
++    group: /Family/.test(label) ? 'conduct' : 'academic',
++  }));
++}
++
++createRoot(document.getElementById('root')).render(
++  <div className="tw" style={{ padding: 16, maxWidth: 900, margin: '0 auto' }}>
++    <CaseTimelineTab model={{ timeline: { total: entries.length, days: count, truncated: false, entries } }} />
++  </div>,
++);
+diff --git a/tests/platform/caseTimelineDayWords.test.mjs b/tests/platform/caseTimelineDayWords.test.mjs
+new file mode 100644
+index 000000000..eb44a5f29
+--- /dev/null
++++ b/tests/platform/caseTimelineDayWords.test.mjs
+@@ -0,0 +1,40 @@
++// A CLOSED DAY ON THE CASE REVIEW TIMELINE SAYS WHAT HAPPENED ON IT (polish row 659).
++//
++// Over twenty days every day is closed, and a closed bar said only the date and "1 event". The bar now carries the
++// day's first event in its own words, and how many more there are. Seen in a browser with twenty-five made-up days
++// by tests/browser/caseTimelineClosedDays.mjs.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { dayInFewWords } from '../../src/components/teacher/caseReview/timelineDayWords.js';
++
++const read = (file) => readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8');
++
++test('one event: the bar says that event, in the words its own row uses', () => {
++  assert.equal(dayInFewWords([{ label: 'Lesson 4.2 Practice: 8 of 10' }]), 'Lesson 4.2 Practice: 8 of 10');
++});
++
++test('more than one: the first event, and how many more', () => {
++  assert.equal(dayInFewWords([{ label: 'Lesson assigned' }, { label: 'Family contacted' }, { label: 'Warm-Up: 3 of 4' }]), 'Lesson assigned, and 2 more');
++  assert.equal(dayInFewWords([{ label: 'Lesson assigned' }, { label: 'Family contacted' }]), 'Lesson assigned, and 1 more');
++});
++
++test('the count is of the day\'s events, whether or not each has words', () => {
++  assert.equal(dayInFewWords([{ label: '' }, { label: 'Family contacted' }, {}]), 'Family contacted, and 2 more');
++});
++
++test('a day with no words adds nothing, and never "undefined"', () => {
++  assert.equal(dayInFewWords([{}, { label: '  ' }]), '');
++  assert.equal(dayInFewWords([]), '');
++  assert.equal(dayInFewWords(), '');
++});
++
++test('the Timeline puts those words on each day\'s bar, after the count', () => {
++  const tab = read('src/components/teacher/caseReview/CaseTimelineTab.jsx');
++  assert.match(tab, /event\{dayEntries\.length === 1 \? '' : 's'\}<\/span><span className="cr-note cr-day-words">: \{dayInFewWords\(dayEntries\)\}<\/span><\/summary>/);
++  assert.match(tab, /open=\{expandAll \|\| days\.length <= OPEN_DAYS_LIMIT \|\| undefined\}/, 'which days are open is as it was');
++});
++
++test('an open day does not say it twice: the words show on a closed bar only', () => {
++  assert.match(read('src/components/teacher/caseReview/caseReview.css'), /^details\[open\] > summary \.cr-day-words \{ display: none; \}$/m);
++});
+diff --git a/tests/platform/pass3BrowserDriversInCi.test.mjs b/tests/platform/pass3BrowserDriversInCi.test.mjs
+index 21683a0c5..a4f81a889 100644
+--- a/tests/platform/pass3BrowserDriversInCi.test.mjs
++++ b/tests/platform/pass3BrowserDriversInCi.test.mjs
+@@ -110,6 +110,8 @@ const DRIVERS = [
+   ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['matrixStudentPanel']],
+   // Polish walk: A student's empty Progress tab says what will appear (row 655).
+   ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/progressTabEmptyJourneys']],
++  // Polish walk: A closed day on the case review Timeline says what happened (row 659).
++  ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['caseTimelineClosedDays']],
+   // Polish walk: Home before a teacher's first class.
+   ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/homeBeforeFirstClassJourneys']],
+   // Polish walk: The Math Tools list is never under the tool.
+-- 
+2.43.0
+
