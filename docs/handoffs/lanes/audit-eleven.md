@@ -10,6 +10,7 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 
 | Patch | sha256 | Base | Tree | Verdict |
 | --- | --- | --- | --- | --- |
+| ROW-609-ON-MAIN, row 609 alone (new courses lane, at `253b82004`); MASTERY-PAGE-ON-MAIN is withdrawn and the public pages lane keeps row 665 | `434ef7a624d8…` | main `ec2d0ec5700a` | `732e37d1beb2` (matches); with ROW-665 (`cf6e4985e811…`) in either order `0b2e16927e4b` | **TAKE; the owner's Q502. The clash is settled.** Its program lines are those of the join I took, and with row 665 the two program files are the same blobs as before. Ledger 0 alone and with row 665; lint 0 |
 | Live Challenge lane's recut on main `ec2d0ec5700a`, `slice-patches/ready/` at `0db812610`: files 1 to 7 and 10 (8 and 9 are audit nine's) | `b749ee942c9e…`, `dcaccf312ef4…`, `1e69f9f0ecf7…`, `45e257297a42…`, `5108cb4612db…`, `740f555167d4…`, `38b0264d02bd…`, 10: `b990179b6d0a…` | main `ec2d0ec5700a` | `990b3adf1673`, `d0941243e12c`, `ef85328da2fb`, `46860fe21264`, `5a1bf001d262`, `05267f3bd6d6`, `18b751981060`; after 8, 9, 10: `76f605ac17ce` (all match) | **Files 1 to 7: the lane's comparison is right; my TAKEs stand, with the owner's yes where the lane's table names it. File 10: TAKE once the owner says yes to the words.** No program line differs from the cuts I took. Ledger from main in one step 0. Lint 0. One test title reworded, none lost. Five browser checks pass on the end tree (hundred-and-tenth round) |
 | Public pages lane's four, in order, at `d76bded13`: ROW-665-CARD-STAYS-IN-VIEW, ROW-655-PROGRESS-TAB-EMPTY, ROW-659-TIMELINE-CLOSED-DAY-WORDS, ROW-669-TEACHER-OFFLINE-NOTICE | `cf6e4985e811…`, `22eda15c77b9…`, `96d810c098fc…`, `9b7317f3a79a…` | main `bbd2fce5a9fd` as stated; also today's main `ec2d0ec5700a` | stated base: `e1955287b75b`, `3f28cbc8c574`, `31cdf6cadafe`, `f6da30b65cf8` (all match); today's main: `997656c72ac8`, `22f97f052ccb`, `af99ee6c318d`, `83fbbd252f98` | **665: TAKE, but it CLASHES with the new courses lane's MASTERY-PAGE-ON-MAIN, which carries the same fix; one of the two must be cut again after the other. 655: TAKE once the owner says yes to the words. 659: TAKE once the owner says yes. 669: TAKE WITH ONE CHANGE: the bytes are not stated; measured teacher Home +462, student Home +18.** Seven faults put back, seven red. Ledger 0, lint 0, test names removed 0 (hundred-and-ninth round) |
 | WEEKLY-PATH-NAMES-LAST-FIRST, polish row 651 (screens lane, at `50a23a5a6`); REPORT-PAGES-SAY-IT-PLAINLY was withdrawn by the lane before I read it | `c53d636779753045…` | main `ec2d0ec5700a` | `f7c1c8de1ba9` (matches) | **TAKE once the owner says yes** (the lane marks it owner-gated; I found no number for it). One program line: the weekly path grade rows write "Exampleton, Rowan". Screen only: the name is not in what goes to Classroom and nothing stored changes. The old order put back turns the test red. Bytes 0, 0, 0. Ledger 0, lint 0 (hundred-and-eighth round) |
@@ -7131,6 +7132,20 @@ question 3).
 **Not checked:** bytes on this base (before: file 6, +26 on the teacher's workspace; file 7, +211 and +29
 on teacher Home); files 8 and 9; faults put back again (done on the cuts I took); the emulator tests; the
 lane's own browser jobs, still running; a full suite.
+
+## Row 609 alone on main, 25 December
+
+The two lanes settled the clash of the hundred-and-ninth round: the public pages lane keeps row 665
+(`cf6e4985e811…`, unchanged), and the new courses lane withdrew `MASTERY-PAGE-ON-MAIN.patch`. My TAKE on that
+withdrawn file (hundred-and-sixth round) no longer applies to anything.
+
+`slice-patches/ROW-609-ON-MAIN.patch` at `253b82004`, `434ef7a624d8…`, on main `ec2d0ec5700a` gives
+`732e37d1beb2`, as stated. Seven files, two of program. Its program lines are, line for line, those of the
+row 609 join I took (ninety-fifth round). With row 665's patch, in either order and with a plain apply, the
+tree is `0b2e16927e4b`, and both program files are then the same blobs as in the withdrawn file. Ledger 0
+alone and for the two together. Lint 0. Its own test file passes. **TAKE; the owner's Q502.**
+
+**Not checked:** polish-screens (the lane reports 54 of 54); bytes on this base; a full suite.
 
 ## A standing step from 23 December: workflow files must parse and keep their jobs
 
