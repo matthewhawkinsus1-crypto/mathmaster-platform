@@ -2,6 +2,14 @@
 
 Branch `claude/lane-walk-new-teacher-view`. A visitor walk of the NEW teacher view, made-up demo school only. Newest entry on top.
 
+## 2026-12-25 23:22 UTC: near tests pass on the fourth set; one red command on set 1 alone, not explained yet
+
+- **Near platform tests on `a6adaf3e2c67`** (sets 2 to 6 on the fourth set), 572 files: 5,528 tests, 0 fail.
+- **CI on set 1 alone, `main`'s tree `2ebffaeaca03`:** `teacher-new-view` passes. **`polish-screens` FAILS, 1 command of its 59:** `noticesAboveFooterJourneys.mjs`, one check, at 1366 and 1024 wide ("why nothing was saved, and the buttons under it, are clear of a notice"). It found no notice on the screen at all: 0 where it wants at least one. The buttons were clear.
+  - **Likely, not proved:** the notice had timed out. I ran three other test runs on this machine at the same time, and the job took 2,529 s where it took 1,894 s before. The same command passed on `58aff8bf5d98`, which holds set 1 too. Set 1 touches neither that screen nor the notices.
+  - The run below runs it again, on the tree that will land.
+- **Running now, on `a6adaf3e2c67`, with nothing beside it:** `polish-screens`, `teacher-new-view`, `teams-family-emails`, `pass3-student-journeys`.
+
 ## 2026-12-25 23:00 UTC: sets 2 to 6 are cut on the fourth set
 
 Base: the end tree of the fourth set, `1b5c06bf98b357fd32366fe046db5f6afef8f5aa` (`claude/lane-polish-fixes-assignments-library` at `487e4253f727`, 82 commits on `1d0c8fcc1c88`). Set 1 is its commit 0031. Files are in `slice-patches/walk-new-teacher-view/on-fourth-set/`. **They replace every older cut.**
