@@ -8,14 +8,14 @@ Apply with `git apply --index`, in the order given. **Each row that applies: swi
 
 | Patch | sha256 | Tree after it | State |
 | --- | --- | --- | --- |
-| `LEARNING-PROFILE-FITS-A-PHONE` (row 508) | `361d9b948e39b307378ddf03ab71a982eb447f630114d0a89b2c809b2b0acfce` | `c037108f20e10aa3edec5b6276ee9a7bc5f752e6` | OWNER-GATED (O35). Recut, **the ledger record only**; the audit passed the same code as `22f8627507e3` |
-| `DOK-NUMBER-ON-ONE-LINE`, on row 508 | `33c8543595dd74d19ad82a85bf1bbae6cd99173a3adab1ed787a687e057647d9` | `42d3eac38db1b98860e7065fcb543ec11ef915a2` | OWNER-GATED (O35, the same question). Recut, **the ledger record only**; passed as `e4471fcd2c04` |
+| `LEARNING-PROFILE-FITS-A-PHONE` (row 508) | `361d9b948e39b307378ddf03ab71a982eb447f630114d0a89b2c809b2b0acfce` | `c037108f20e10aa3edec5b6276ee9a7bc5f752e6` | Owner's yes to O35 (build), 25 December 16:00 UTC, group 2. Audit one CONFIRMED this cut. Recut, **the ledger record only**; the audit passed the same code as `22f8627507e3` |
+| `DOK-NUMBER-ON-ONE-LINE`, on row 508 | `33c8543595dd74d19ad82a85bf1bbae6cd99173a3adab1ed787a687e057647d9` | `42d3eac38db1b98860e7065fcb543ec11ef915a2` | The same yes and the same verdict. Recut, **the ledger record only**; passed as `e4471fcd2c04` |
 | `CR-1` | `9ed141a306b76f12ab9ecbdab2611b5b5056de9262944ca4108d3435003ca8f8` | `fc071650befb5a6b7c2e8186b339c6b25ae02998` | Switch off. Recut: the same four changes in `DemoExperience.jsx`, on lines `main` has reworded; its ledger file joined with `main`'s |
 | `CR-1-VITE`, on `CR-1` | `537bb239039e464ac9f08bf50d0ae5bede83a4d6e21cedf7206a6cc6a64f2f4f` | `1a02cd0cec37179f8e870c08b5bda61784f11bbf` | Recut: the same lines, moved |
 | All four: `CR-1`, `CR-1-VITE`, row 508, `DOK-NUMBER` | | `0be64874c115e946ee51bcb97691714a64102767` | 41 platform tests pass |
 | `EV-1`, `EV-1-VITE`, `EV-1C` | below | | **Do not use.** They need a new cut, made after #1003 lands: it changes `StudentsRoster.jsx` too |
 
-**The owner's question, O35:** "On a phone, may a student's Learning Profile fit the screen, with DOK and its number on one line?" Recommended: yes.
+**The owner's question, O35:** "On a phone, may a student's Learning Profile fit the screen, with DOK and its number on one line?" **Yes, 25 December, 16:00 UTC.**
 
 The results of these cuts are on the [status page](../docs/handoffs/lanes/coordinator-reports-design.md). What follows was run on the earlier cuts, of the same product lines.
 

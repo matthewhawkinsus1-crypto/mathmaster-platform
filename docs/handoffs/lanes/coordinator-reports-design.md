@@ -2,6 +2,15 @@
 
 Branch `claude/lane-coordinator-reports-design`, from `main` at `3c11bfcef`. Reports to the lanes lead. Newest first.
 
+## 25 December 2026, 16:12 UTC: the owner's yes to O35 and to EV-1's words (O23)
+
+**From the lanes lead's page, "OWNER'S ANSWERS" (`docs/handoffs/lanes-lead.md` on `claude/lanes-lead`):** group 2, 16:00 UTC on 25 December, his words by button, "Yes to group 2 (Recommended)". It covers two of mine:
+
+- **O35**: "On a phone, a student's Learning Profile runs off the side. Should it fit the screen, with "DOK" and its number on one line?" **Yes.** So row 508 and `DOK-NUMBER-ON-ONE-LINE` are no longer owner-gated. They show nothing the question does not name.
+- **O23**: "When lesson work also counts toward a level (that switch is off today), may a student with no level read "Not enough work yet to show a level", with that student's own numbers and what is still needed?" **Yes.** These are the words in EV-1's prepared recut. O23's four smaller points are not answered yet. The switch stays off: turning it on is another question.
+
+**It is a yes to build.** The yes to merge is still asked by the integrator, by number. The lanes lead, 16:12: a patch on one of these numbers "goes to READY like approved work once its cut on main's tip, its audit's word and its jobs are in". And, from the integrator: a lane that finishes does not go idle; it takes, with a CLAIM line first, a fault another walk found and nobody holds, or the next open row of the polish walk page that shows on a new view.
+
 ## 25 December 2026, 15:45 UTC: both phone recuts CONFIRMED by audit one
 
 > both recuts on main bbd2fce5a9fd are CONFIRMED: 361d9b948e39 (c037108f20e1) and 33c8543595dd (42d3eac38db1). Only the record moved, no reason changed, main's changes to the profile do not meet yours. Your check here 188 of 188, nearest tests 361 of 361, ledger 0 in one step. TAKE on O35 when your 11 CI jobs are in.
