@@ -25,8 +25,8 @@ Base: `main` `e079f93ece87` (#1014, the integrator's second set). Files are in `
 
 - **15:** in Failure notices, the answer to "Save as my default" and to "Send through TEAMS" stands by the button (W14).
 - **16:** on Pacing, a skill that is pressed stays where it is (W15).
-- **Ran on `92c7fee40ce2`:** `teamsFailureNotices.mjs` 105 checks pass, and without the patch its four new ones fail at each size and theme they run in; `pacingHolds` passes, light and dark, 1366 and 390, and fails at both sizes without the patch. No existing check is edited; `teamsFailureNotices.mjs` gets new ones.
-- The script saw 31 places at both sizes, and four tabs of a student's page. Not seen by it: the tabs Assignments, My Math Path and Supports of a student's page, and what opens inside panels.
+- **Ran on `92c7fee40ce2`:** `teamsFailureNotices.mjs` 105 checks pass, and without the patch its two new checks fail in all four runs (two sizes, two themes); `pacingHolds` passes, light and dark, 1366 and 390, and fails at both sizes without the patch. No existing check is edited; `teamsFailureNotices.mjs` gets new ones.
+- The script saw 31 places at both sizes, and three tabs of a student's page. Not seen by it: the tabs Assignments, My Math Path and Supports of a student's page, and what opens inside panels.
 
 ## 2026-12-25 22:15 UTC: the audit's word is TAKE on sets 3, 4 and 5; one check in set 5 is stricter
 
