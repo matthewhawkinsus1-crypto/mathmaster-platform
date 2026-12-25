@@ -4,11 +4,12 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
+| **On the second joined set `28507a816231`:** question screen, SET-OF-FIFTEEN `35d47925a1e7…`, tree `e9c13e6a8ef2`, and ONE-SUBMIT-IN-WORK-VIEW `23c42c90662f…`, tree `799963663d83` | **TAKE WITH CHANGES**, two, tests only; then once its jobs are green and the owner has answered on the four. The app's code is right. **The patch's own browser check is red on it:** exact repair below, tried green. Replaces `9367ddfbaed7` and `ed6c5a32388f` |
+| **On `28507a816231`:** question screen, SET-OF-ELEVEN `7a7205889ec4…`, the same file, tree `c3348112db7b` | **CONFIRMED: TAKE**, once its browser jobs are green there |
 | **On the second joined set `692792e8d1e6`:** contacts and follow-ups `acd0b7073d8a…`, tree `1cc36835faf1` | **CONFIRMED: TAKE**, once its jobs are green. My change is in, as I stated it. Replaces `188b0b0d653d` |
 | **On the second joined set `692792e8d1e6`:** LIVE-CHALLENGE-LOCK-IN-SIGHT, second cut `c18df4f7d70e…`, tree `e6e3a8f5eb00` | **TAKE**, once the owner says yes and the lane's jobs are green. Both things I asked for are done. Replaces `2206bc0e6ad0`. **At 20:55 I wrote "NOT YET, the cut I read before". That was wrong: it is a new cut, and I had not read it** |
 | **The base moved to `692792e8d1e6`** (#1014), test files only | Every patch in the seven rows below that I took still applies unchanged there, and so does the regression patch: my words stand, new trees below. CHOICE-BOX-COUNTS is withdrawn: the integrator made the same change |
 | **On the second joined set:** question screen, SET-OF-ELEVEN `7a7205889ec4…`, tree `3170fd420d62` | **CONFIRMED: TAKE**, once its browser jobs are green. Records only. Replaces `eb9784258a54` |
-| **On the second joined set:** question screen, SET-OF-FIFTEEN `9367ddfbaed7…`, tree `bcf661e52dc2`, and ONE-SUBMIT-IN-WORK-VIEW `ed6c5a32388f…`, tree `00e3a669d064`, new code | **TAKE**, once its browser jobs are green and the owner has answered on the four. The new code is right on all 14 kinds of tool it reaches. Replaces `dcc2ee5ef3c2` |
 | **On the second joined set:** survey lane, CHOICE-BOX-COUNTS `1538e344a162…`, tree `aade9c09eedd`, tests only | **TAKE WITH CHANGES**, one: the reason beside each new number. The numbers are right |
 | **On the second joined set:** NEW-VIEWS-SCHOOL-HEIGHTS `b95dcbfd36c4…`, tree `025d53ee8709`, then its CI step `e9df9fe90e84…`, tree `579768049188` | **CONFIRMED: TAKE**, once the owner says yes and the lane's jobs are green; the CI step with the integrator's word. |
 | **On the second joined set:** solver lane, QUESTION-DIALOG-AFTER-LEAVING `4b63d36e7130…`, tree `6871fea43afd`; START-OVER `0affa8e6c125…` on top, tree `7a76f722cdcb` | **CONFIRMED**, records only. The first: **TAKE**. The second: TAKE, once the owner has settled the button's word |
@@ -219,6 +220,68 @@ Seen in local builds with made-up data, at 1366x768, drawn in Inter. Newest firs
 - The seven runs on the real Firestore library and rules, again on this tree: the words are kept in 7 of 7, 29 of 29 checks. Near tests 74, 0 fail; the stored copy's own, 23, 0 fail.
 - First load is the lane's figure here, 0, 0, −19; it is what I measured for the same placing on the base before.
 - **Not run:** the lane's jobs.
+
+## On the second joined set `28507a816231`, 25 December, 21:35 UTC
+
+**Covers:** `claude/pr-second-set-25-december` at `28507a816231`, two commits after `692792e8d1e6`: with nothing entered, the side list's copy of a tool's Submit in Work View is off. From `claude/lane-polish-fixes-question-screen` at `8f1430681`: SET-OF-FIFTEEN `35d47925a1e78cafaafafb7ff06b76bd23b328160fec84fdf663d2f954c5834e`, tree `e9c13e6a8ef2`; ONE-SUBMIT-IN-WORK-VIEW `23c42c90662fcbed2c737d86ac96bdff8bfb8f52e6057dee2246157a40942bc4`, tree `799963663d83`; SET-OF-ELEVEN `7a7205889ec48f6fa05d3674ec21b657f69943b16a43df0a1b8d5feaa6f96b36`, tree `c3348112db7b`. My trees, the lane's. Ledger 0 on each.
+
+### The fifteen: TAKE WITH CHANGES, two, tests only
+
+**The app is right.** New since the last cut: the kinds whose side list copies the tool's own button also keep that copy within reach of Tab, and it says why it is closed. Driven at 1366 by 768 as a student, Work View open, my sealed network, nothing reached a real host: on **all 30** questions where nothing-entered closes Submit, Tab reaches it, Enter is answered "Nothing is entered yet. Enter an answer first.", and it stays closed. With one thing entered it opens on 13. The two others, the Data Modeling Lab and the Modeling Lab, close their Submit for a reason of their own, and Tab skips it, as on the base.
+
+**1. The patch's own browser check, `oneSubmitInWorkView`, is red.** It ends "Submit could be pressed as the question opens on 0 kinds" and asks for 10. Before, 16 were open with nothing entered; now, rightly, none is. The number must not be lowered: then nobody would hold that the one Submit left still works. Enter one thing first, then press. In `tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs`:
+
+```diff
+@@ -313,10 +313,19 @@ if (wanted('oneSubmitInWorkView')) {
+     await page.waitForTimeout(700);
+     const after = await read(page);
+     check(after.own === before.own && after.side === 0, `${tool}: closed again, the tool has its own Submit as before`, JSON.stringify({ before, after }));
+-    if (open.live) {
+-      const words = () => page.evaluate(() => document.body.innerText.replace(/\s+/g, ' '));
+-      await page.getByRole('button', { name: /Open Work View/ }).first().click();
+-      await page.waitForTimeout(700);
++    // With nothing entered Submit is closed, so one thing is entered first, as a student would; then it is pressed.
++    const words = () => page.evaluate(() => document.body.innerText.replace(/\s+/g, ' '));
++    await page.getByRole('button', { name: /Open Work View/ }).first().click();
++    await page.waitForTimeout(700);
++    if (!open.live) {
++      const box = page.locator('.mathmaster-work-view-host[data-open="true"] input:visible, .mathmaster-work-view-host[data-open="true"] select:visible').first();
++      if (await box.count()) {
++        if (await box.evaluate((element) => element.tagName === 'SELECT')) await box.selectOption({ index: 1 });
++        else await box.fill('3').catch(() => {}); // a tick box or a slider takes no number
++      }
++      await page.waitForTimeout(600);
++    }
++    if ((await read(page)).live) {
+       const was = await words();
+       await page.locator('.mathmaster-work-view-actions [data-action-emphasis="primary"]').first().click();
+       await page.waitForTimeout(900);
+@@ -326,7 +335,7 @@ if (wanted('oneSubmitInWorkView')) {
+     }
+     await context.close();
+   }
+-  check(pressed >= 10, `Submit could be pressed as the question opens on ${pressed} kinds`);
++  check(pressed >= 10, `Submit could be pressed, with one thing entered, on ${pressed} kinds`);
+ }
+ 
+ /* ------------------------------------------------------------ phoneRow */
+```
+
+Tried on this tree: the whole check green, 13 kinds pressed.
+
+**2. One new line is held by no test.** `sameToolCheck` now compares `blank`. With that taken out, both test files stay green, and a question that locks while nothing is entered would not be noticed. In `tests/platform/submitAndFinish.test.mjs`, import `sameToolCheck` beside `readToolCheck`, and after the line ending "keeps its Submit off');" add:
+
+`assert.equal(sameToolCheck({ label: 'S', disabled: true, blank: true }, { label: 'S', disabled: true }), false, 'a question that locks while nothing is entered is seen');`
+
+Tried: green, and red with the comparison taken out.
+
+My three other faults in the new lines are red as the tests stand. Near tests of the set 173, of ONE-SUBMIT 74, 0 fail. The grey of the closed button is now the base's look for the tool's own button, as I wrote before.
+
+**The eleven:** the same file. Near tests 98, 0 fail.
+
+**The other patches I took, each alone on this base, all unchanged:** contacts `acd0b7073d8a` `8947a804c96d`; regression `af262df020de`; school heights `8d6a78f8e679`; Live Challenge `78c4e9e39d90`; the lost-work fix `e6a0d7bde56b`, with Start over `e94fa7b134c5`; D3 `2121c8167221`, D4 `8afcfea3a8c8`, D6 `f5c671d24254`; row 437 `be9bce48e06b`.
+
+**Not run:** first load on this cut, the lanes' jobs, a real screen reader.
 
 ## The base moved to `692792e8d1e6`, 25 December, 20:55 UTC
 
