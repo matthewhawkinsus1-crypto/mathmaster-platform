@@ -199,11 +199,6 @@ export default function StudentLearningProfileView({
           value={pct(profile.retentionStrength)}
           hint="of what was mastered and is still holding"
         />
-        <Stat
-          label="Foundation gaps"
-          value={profile.foundationGapDepth || 0}
-          hint={profile.foundationGapDepth ? 'prerequisite levels below the course' : 'none blocking current work'}
-        />
       </div>
 
       <div style={CARD}>

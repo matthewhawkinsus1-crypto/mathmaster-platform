@@ -11,7 +11,8 @@
 // three lines saying so. On a laptop and a phone: every two heads have a gap
 // between their words, no pill breaks, a student with nothing recorded has
 // one dash, and on a laptop "Details" is still within the table's frame.
-// The scores are read too: they are the same.
+// The scores are read too: they are the same. And a student's Details counts
+// the questions they were given, not their tries at them.
 //
 // Exit code 1 on any finding.
 import { mkdirSync } from 'node:fs';
@@ -66,6 +67,18 @@ for (const device of [{ name: 'laptop', width: 1366, height: 900 }, { name: 'pho
   if (device.name === 'laptop') check(read.inside, 'laptop: Details is within the table\'s frame');
   await frame.scrollIntoViewIfNeeded();
   if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `gradebook-${device.name}.png`) });
+
+  // Details: nine tries at six questions are six questions, as many as the cards under the line.
+  await pick.selectOption({ label: await pick.locator('option').filter({ hasText: 'Linear Functions — Review' }).first().innerText() });
+  await page.getByRole('button', { name: 'Check delivered rigor' }).click();
+  await page.getByText('Reading delivery history…').waitFor({ state: 'detached', timeout: 30000 });
+  await frame.getByRole('button', { name: 'Details for Garza, Oakley' }).click();
+  const given = page.getByText('What this student was given', { exact: true });
+  await given.waitFor({ timeout: 30000 });
+  const said = await given.locator('xpath=following-sibling::*[1]').innerText();
+  const cards = await page.getByText(/^Question \d+ · /).count();
+  check(cards > 0 && said === `The ${cards} questions answered so far were delivered exactly as authored.`, `${device.name}: a question tried more than once is counted once`, `"${said}" over ${cards} cards`);
+  if (SHOTS) { await given.scrollIntoViewIfNeeded(); await page.screenshot({ path: path.join(SHOTS, `given-${device.name}.png`) }); }
   await context.close();
 }
 await browser.close();

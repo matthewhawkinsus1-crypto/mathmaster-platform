@@ -24,6 +24,10 @@ import { RECOVERY_RECORDS_TRUNCATED } from './errorPatterns.js';
 
 export const TEMPLATES = Object.freeze({
   assignedCompleted: 'The student was assigned {assigned} MathMaster {activityWord} during the selected period and completed {completed}.',
+  // Added to the sentence above, so that open work is not read as work not done (Q461).
+  assignedStillOpen: 'The student was assigned {assigned} MathMaster {activityWord} during the selected period and completed {completed}. Of the {assigned} assigned, {open} {openVerb} still open.',
+  assignedNotOpenYet: 'The student was assigned {assigned} MathMaster {activityWord} during the selected period and completed {completed}. Of the {assigned} assigned, {soon} {soonVerb} not open yet.',
+  assignedOpenAndNotOpenYet: 'The student was assigned {assigned} MathMaster {activityWord} during the selected period and completed {completed}. Of the {assigned} assigned, {open} {openVerb} still open and {soon} {soonVerb} not open yet.',
   noAnswersPastFinal: 'MathMaster records no answers on {count} assigned {activityWord} whose final cutoff has passed.',
   incompleteOpen: '{count} assigned {activityWord} {verb} partly answered.',
   completedAfterDue: '{count} of the completed {activityWord} {verb} completed after the student\'s due date.',
@@ -83,8 +87,12 @@ export const buildNarrativeFacts = (model) => {
 
   // Completion.
   if (summary.assigned > 0) {
-    add('completion.assigned-completed', 'completion', 'assignedCompleted', {
-      assigned: summary.assigned, completed: summary.completed, activityWord: plural(summary.assigned, 'activity', 'activities'),
+    const values = { assigned: summary.assigned, completed: summary.completed, activityWord: plural(summary.assigned, 'activity', 'activities') };
+    const open = assignments.filter((entry) => ['not-started', 'in-progress'].includes(entry.status)).length;
+    const soon = assignments.filter((entry) => entry.status === 'scheduled').length;
+    const template = open ? (soon ? 'assignedOpenAndNotOpenYet' : 'assignedStillOpen') : (soon ? 'assignedNotOpenYet' : 'assignedCompleted');
+    add('completion.assigned-completed', 'completion', template, {
+      ...values, open, soon, openVerb: plural(open, 'is', 'are'), soonVerb: plural(soon, 'is', 'are'),
     }, CASE_PROVENANCE.DERIVED, [instanceSource, recordSource]);
   }
   if (summary.missing > 0) {

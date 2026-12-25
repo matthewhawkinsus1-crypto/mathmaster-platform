@@ -210,5 +210,5 @@
   .cr-print-root { font-size: 11.5px; } /* px-to-rem-ignore: paper, like the PDFs */
   .cr-print-root section { break-inside: auto; margin-bottom: 8px; }
   .cr-print-root tr { break-inside: avoid; }
-  .cr-print-root, .cr-print-root * { color: #000 !important; background: #fff !important; border-color: #999 !important; }
+  html:has(> body.cr-printing), .cr-print-root, .cr-print-root * { color: #000 !important; background: #fff !important; border-color: #999 !important; }
 }

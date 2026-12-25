@@ -194,6 +194,8 @@ const JOURNEYS = [
   }, BASE.replace(/\?.*/, '?reset=1&newcomer=none')],
   ['heldHome', 'With one Recovery held and nothing else waiting, Home says what it checked, not that nothing waits', async (page, done) => {
     await page.locator('[data-job="grading"]', { hasText: 'No review, question or retest waiting' }).waitFor({ timeout: WAIT });
+    // The foot list has a name of its own: "need you" counts the students in the class now on.
+    if (await page.locator('.tn-needs').getByRole('heading', { name: /^Waiting for you/ }).count() !== 1) throw new Error(`the foot list is called: ${await page.locator('.tn-needs h3').innerText()}`);
     await done('held-home');
   }, BASE.replace(/\?.*/, '?reset=1&recovery=p0&weeklyPath=ok&p3Over=1')],
   ['lateHome', 'Home says when late answers wait, and one press lists them all in To review; nothing of them when none wait', async (page, done) => {

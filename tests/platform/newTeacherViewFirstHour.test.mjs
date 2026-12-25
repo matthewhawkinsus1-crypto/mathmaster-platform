@@ -46,7 +46,7 @@ test('a teacher with no class is told so, once, and only a root administrator is
   const home = (props) => mount(NewTeacherHome, { homeProps: { classes: [], needsAttention: [alert], nowValue: new Date(2026, 11, 9, 12).getTime(), onOpenAdministration: () => opened.push('admin'), ...props }, onOpenTab: (...args) => opened.push(args) }).output;
   const plain = home({});
   assert.match(text(plain), /No classes yet.*Only an administrator can create one\./);
-  assert.doesNotMatch(text(plain), /No classes meet today|No more classes today|to check on|Something to check|Needs you/);
+  assert.doesNotMatch(text(plain), /No classes meet today|No more classes today|to check on|Something to check|Needs you|Waiting for you/);
   assert.equal(all(plain, (node) => node.type === 'button' && /Administration/.test(text(node))).length, 0);
   all(home({ isRootAdmin: true }), (node) => node.type === 'button' && /Open Administration/.test(text(node)))[0].props.onClick();
   assert.deepEqual(opened, ['admin']);
@@ -60,4 +60,6 @@ test('a teacher with no class is told so, once, and only a root administrator is
   const belled = home({ classes, needsAttention: [], classSchedule: { version: 2, daySchedules: { B: { periods: { 'Period 3': { enabled: true, start: '10:00', end: '11:00' } } } } } });
   assert.doesNotMatch(text(belled), /no bell times/, 'a class that does not meet today has bell times');
   assert.match(text(belled), /No classes meet today/);
+  // Not "Needs you": the students in the class now on who "need you" are another count, in the boxes above it.
+  assert.equal(text(all(belled, (node) => node.props?.id === 'tn-needs')[0]).trim(), 'Waiting for you');
 });

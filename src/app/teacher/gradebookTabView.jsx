@@ -22,7 +22,8 @@ import { normalizeQuestionRecord, getQuestionCredit } from '../../attemptPolicy'
 import { CLASS_PERIODS, questionIsIncluded, studentRequiredQuestions } from '../../assignmentLifecycle';
 import { getStoredAssignmentQuestions } from '../../platform/contract/storedAssignmentV5.js';
 import { normalizeQuestionWeight } from '../../platform/grading/questionWeights.js';
-import { splitGrade, splitGradesBySection, COMPARABILITY, describeDeliveredRigor, explainGrade } from '../../platform/teacher/gradeEvidence.js';
+import { splitGrade, splitGradesBySection, COMPARABILITY, explainGrade } from '../../platform/teacher/gradeEvidence.js';
+import { describeDeliveredRigor } from '../../platform/teacher/deliveredRigor.js';
 import { assignmentGradeOverrideFor, canonicalPresentedAssignmentGrade, projectedAssignmentTrackerFor } from '../../platform/grading/canonicalGradeProjection.js';
 import { assignmentFeedbackWasReleased, assignmentUsesTeacherReleasePolicy, formatTimeStamp } from '../student/assignmentRuntimeHelpers.js';
 import { QuestionSignalNotes, WorkedExamplesBySkill } from './teacherPanels.js';
