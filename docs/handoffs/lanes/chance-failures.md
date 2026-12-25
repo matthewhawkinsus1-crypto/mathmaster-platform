@@ -4,31 +4,37 @@ Lane of the lanes lead. Branch `claude/lane-chance-failures`. Audit: audit two. 
 
 ## Deliveries
 
-**THE BASE NOW: the head of #1013, `3ddc815015ae15e78e2d525cc786ba8148faa0cb`** (tree `5093e2820604`), as the lanes lead asked at 18:26. All four patches apply there byte for byte, so each sha256 below stands. Trees after, each alone: D1 `c8506e18736f`, D2 `d9a63ff63bdc`, D3 `e540428f893d`, D4 `592e62917f83`. All four together: `6597c9ea22bc4455321ed2c6749f405f1976f40a`. On the four together: `npm run lint` and `npm run ledger:switches`, exit 0.
+**THE BASE NOW: the head of #1013, `3ddc815015ae15e78e2d525cc786ba8148faa0cb`** (tree `5093e2820604`).
 
-**Still running on that tree:** the near platform and tools tests, and CI's jobs `district-id`, `pass3-student-screens-2`, `private-controls` and `polish-screens`. Not READY until they are in and audit two has read each patch.
+| Patch | sha256 | Tree after, alone | Audit two |
+|---|---|---|---|
+| D1 `grader-fuzz-screen-applies-the-answer-form.patch` | `6f25abf7efde…` | `c8506e18736f` | TAKE |
+| D2 `private-controls-says-what-a-page-that-never-opened-showed.patch` | `566ca184d98d…` | `d9a63ff63bdc` | TAKE |
+| D3 `teams-unlink-journey-waits-for-focus-to-settle.patch` | `ab985cbd55e3…` | `e540428f893d` | TAKE |
+| D4 `practice-check-press-that-missed-is-made-again-2.patch` | `bc55ca198373…` | `f849ea97352e` | Took the first cut with one change; this is that change, not read yet |
 
-Before that, on main `6542e086487e` with all four in (tree `eec57e25be84`): 3,567 near tests pass, 0 fail; lint and ledger 0. The base, tree and browser proof named in each entry below are those it was cut and tried on.
+All four together: tree `dd27fb70639c9ca872da8d3896a2e309c9c2009e`. On the four with D4's FIRST cut (tree `6597c9ea22bc`): 3,591 near tests pass, 0 fail; lint and ledger 0; `pass3-student-screens-2` and `district-id` green. **Still running there:** `private-controls`, `polish-screens`. **Still to run:** `pass3-student-screens-2` with D4's second cut.
 
-### D4, 25 December 2026, 18:10: a practice "Check" press that missed the button is made again (tests only)
+### D4, second cut, 25 December 2026, 19:05: the one practice "Check" press of a run that missed the button is made again (tests only)
 
-- **Patch:** `slice-patches/practice-check-press-that-missed-is-made-again.patch`, sha256 `0a33402f8d966c891d2e9ddebbb9fe4549ebb5942b116a52a99bfd05d3138f02`. Base: main `6542e086487e132ddb910dacb32ac95466f08306`. Tree after: `4e4e69f6a5aa68ff1eff451362d8267e7dbea1f0`.
+- **Patch:** `slice-patches/practice-check-press-that-missed-is-made-again-2.patch`, sha256 `bc55ca198373cd507696af470d6196a9e654181e0422579342cc503f135f7e72`. Base: `3ddc815015ae15e78e2d525cc786ba8148faa0cb`. Tree after: `f849ea97352eae1fad2d97e11d6d000fb12c888b`. **It replaces the first cut** (`practice-check-press-that-missed-is-made-again.patch`, `0a33402f8d96…`), which is not to be used.
 - **Files:** `tests/browser/support/pressThatLands.mjs` (new), `tests/browser/afterLastMiss.mjs`, `tests/platform/pressThatLands.test.mjs` (new).
 - **The failure:** `afterLastMiss.mjs`, "phone factorings: wrong answers are marked ✗", with nothing between the commas.
-- **Why:** not the 400 ms wait. The marks come 4 to 150 ms after a press that lands, even with the CPU slowed 16 times. The page had moved between the mouse going down and coming up, so the button heard nothing and no mark ever came.
+- **Why:** the page moved between the mouse going down and coming up, so the button heard nothing and no mark ever came. It is not the 400 ms wait: the marks come 4 to 150 ms after a press that lands.
 - **How often:** 1 of 100 mouse presses here, most of them with the CPU slowed. 0 of 115 on main's CI.
-- **The cure:** the driver asks the button whether it heard the press, and presses again only if it did not, three times at most. A press the button heard is never repeated. The checks of the marks are unchanged.
-- **Proof in a real browser** (whole driver, on main `bbd2fce5a`, through the rig):
+- **The cure:** the driver asks the button whether it heard the press. One press in a whole run may miss, and is made again; the second that misses, on any page, stops the run red. A press the button heard is never repeated. The checks of the marks are unchanged.
+- **What audit two found in the first cut:** it allowed misses at every press, so a button that moved away each time passed. The audit offered a count checked at the end; this stops at the second miss instead. The rule is the same.
+- **Proof in a real browser** (whole driver, on the base, through the rig):
 
 | Run | Exit | Checks |
 |---|---|---|
-| With the patch, as it is | 0 | 328 ok |
-| With the patch, the page made to move under the first press | 0 | 328 ok, 14 misses caught |
-| Main's plain press, the page made to move | 1 | 16 red |
-| With the patch, the button hears and marks nothing (planted fault) | 1 | red; one press missed by itself in this run and was caught |
+| As it is | 0 | 328 ok |
+| The page moves under one press of the run | 0 | 328 ok, the one miss said in the log |
+| The page moves under the first press on every page (the audit's fault) | 1 | stopped at the second miss |
+| The button hears and marks nothing | 1 | red |
 
-- **For the product, not a claim:** a tap on a phone is lost the same way if the page moves within the few milliseconds of the tap. Seen only on this test page and only when forced, so nothing is proposed.
-- **Audit two:** not read yet. **Owner:** Q288.
+- **What ran:** its five tests; four breaks planted, each red; 140 near tests pass; lint and ledger 0.
+- **Owner:** Q288.
 
 ### D3, 25 December 2026, 18:10: the TEAMS "Unlink" journey waits for focus to settle (tests only)
 
@@ -74,7 +80,8 @@ Before that, on main `6542e086487e` with all four in (tree `eec57e25be84`): 3,56
 | Grader Fuzz Nightly | 4 of the last 10 scheduled runs (16 to 24 December) | the five findings of 22 to 24 December: red 5 of 5 when replayed | The tool's copy of the student screen left out the rule for a box that asks for a form (a fraction, a complex number in standard form). Real screens hold such an entry back and mark it as the server does. Not a grading fault. It is red on nights whose seed draws such an entry | Delivered (D1), waits for audit two |
 | `teamsRemovalJourneys.mjs`, phone, step T1 | 0 of 115 (red twice on pull requests, 24 December) | red 4 of 4 when the moment is forced | The app gives focus back twice after a question closes; the second time took the test's Delete key | D3 |
 | `privateControlsJourneys.mjs`, `P2 retired 820` ("the teacher walk that timed out after 828 checks" is this same run) | 1 of 115 (24 December) | 0 of 240 openings; the whole job green 2 of 2 | Not found. The page never showed "Log Out" in 120 s on its first opening, and the test kept nothing that says what it showed | D2 makes the next one readable; the cause stays open |
-| `newStudentViewSecureTest.mjs`, "as many integrity events as today" | 0 of 115 | 0 of 48 pairs, half with the CPU slowed 6 times; whole job green 2 of 2 | Not found: no event on either side in 96 plays | Not reproduced |
+| `newStudentViewSecureTest.mjs`, "the saved words are today's" | 0 of 115 | being measured; the question screen lane has it red 3 of 6 runs on an older main | The notice "Your test is still open" is up for 10 s, and the check reads each view whenever it gets there | Claimed, 18:58; repair on trial |
+| The same, "as many integrity events as today" | 0 of 115 | 0 of 48 pairs, but my loop left out the later steps; whole job green 4 of 4 | Not known which event is extra: the check kept only a number | Claimed; the check will name it |
 | `workViewCertification.mjs`, android-landscape, `dataModelingLab` | 1 of 115 (23 December) | 0 of 24 | Not shown. The check looks once, 180 ms after turning the screen back, so I tried slow machines: main 0 of 25 red, the CPU slowed up to 20 times | A sharper trial is queued |
 | `afterLastMiss.mjs`, `phone factorings: wrong answers are marked ✗` | 0 of 115 (seen once by the rig's lane) | 1 of 100 presses with the CPU slowed | The page moved during the press, so the button never heard it | D4 |
 | `graphFeatureRushGame.mjs`, "Finish & Show Final Standings did not finish the game" | 1 of 115 (18 December) | 0 of 20 presses, the CPU slowed up to 20 times | Not found. That run's report shows the server never got the command, so the press did nothing. It may be a missed press, as in D4: not shown | Open |

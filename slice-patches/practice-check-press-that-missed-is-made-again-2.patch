@@ -1,0 +1,172 @@
+diff --git a/tests/browser/afterLastMiss.mjs b/tests/browser/afterLastMiss.mjs
+index b97a73fd8..fcd156fe2 100644
+--- a/tests/browser/afterLastMiss.mjs
++++ b/tests/browser/afterLastMiss.mjs
+@@ -40,6 +40,7 @@
+ import { mkdirSync } from 'node:fs';
+ import path from 'node:path';
+ import { fileURLToPath } from 'node:url';
++import { pressesOfARun } from './support/pressThatLands.mjs';
+ import { screenshotKeepingTouch } from './support/touchEmulation.mjs';
+ 
+ const ORIGIN = process.env.AUDIT_ORIGIN || 'http://127.0.0.1:5199';
+@@ -51,6 +52,8 @@ if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH
+ const browser = await chromium.launch(launch);
+ 
+ const failures = [];
++// One for the whole run: its second press that misses is a failure.
++const pressThatLands = pressesOfARun();
+ const check = (ok, label, detail = '') => {
+   console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${detail ? ` — ${detail}` : ''}`);
+   if (!ok) failures.push(label);
+@@ -148,7 +151,7 @@ for (const device of DEVICES) {
+ 
+     const expected = practice.parts.find((part) => part.checkable);
+     await setField(box, expected.expected.replace(/−/g, '-'));
+-    await section.getByRole('button', { name: 'Check my practice answer' }).click();
++    await pressThatLands(section.getByRole('button', { name: 'Check my practice answer' }));
+     await page.waitForTimeout(300);
+     const right = await section.locator('[data-practice-message]').textContent();
+     check(/That matches|Your checked answers match/.test(right), `${device.name}: the right practice answer matches`, right);
+@@ -200,7 +203,7 @@ for (const device of DEVICES) {
+           await page.waitForTimeout(300);
+           await page.keyboard.type(pick(checkable[index]), { delay: 8 });
+         }
+-        await section.getByRole('button', { name: 'Check my practice answer' }).click();
++        await pressThatLands(section.getByRole('button', { name: 'Check my practice answer' }));
+         await page.waitForTimeout(300);
+         return {
+           marks: await section.locator('[data-practice-part]').evaluateAll((nodes) => nodes.map((node) => node.getAttribute('data-practice-verdict'))),
+@@ -259,7 +262,7 @@ for (const device of DEVICES) {
+         await page.keyboard.type(pick(practice.parts[index]), { delay: 8 });
+       }
+       if (device.name === 'desktop') await page.keyboard.press('Enter');
+-      else await section.getByRole('button', { name: 'Check my practice answer' }).click();
++      else await pressThatLands(section.getByRole('button', { name: 'Check my practice answer' }));
+       await page.waitForTimeout(400);
+       return {
+         marks: await section.locator('[data-practice-part]').evaluateAll((nodes) => nodes.map((node) => node.getAttribute('data-practice-verdict'))),
+@@ -337,7 +340,7 @@ for (const device of DEVICES) {
+         await page.waitForTimeout(300);
+         await typeMath(page, pick(practice.parts[index]));
+       }
+-      await section.getByRole('button', { name: 'Check my practice answer' }).click();
++      await pressThatLands(section.getByRole('button', { name: 'Check my practice answer' }));
+       await page.waitForTimeout(400);
+       return {
+         marks: await section.locator('[data-practice-part]').evaluateAll((nodes) => nodes.map((node) => node.getAttribute('data-practice-verdict'))),
+diff --git a/tests/browser/support/pressThatLands.mjs b/tests/browser/support/pressThatLands.mjs
+new file mode 100644
+index 000000000..a7a25f7dc
+--- /dev/null
++++ b/tests/browser/support/pressThatLands.mjs
+@@ -0,0 +1,42 @@
++/**
++ * Press a button; make again the one press in a run that never reached it.
++ *
++ * A press is the pointer going down and coming up. If the page moves between
++ * the two, by a scroll or a line that grows, the pointer comes up on something
++ * else and the browser sends the click to the box around both. The button hears
++ * nothing. Playwright calls that a click done.
++ *
++ * On afterLastMiss.mjs's phone page "Check my practice answer" was pressed that
++ * way once in 100 tries, most with the CPU slowed: no mark came however long
++ * the driver waited, and it reported "wrong answers are marked ✗" as failed
++ * with nothing between the commas.
++ *
++ * ONE MISS IN A RUN, NOT ONE A PRESS. A button that moves from under every
++ * press is a fault a student would feel, and pressing again each time would
++ * hide it. So a run makes one presser, and the second press that misses, on any
++ * page of the run, is an error.
++ *
++ * What was heard is asked of the button itself. A press it heard is never
++ * repeated, whatever the page did with it: a button that hears the press and
++ * does nothing still fails the check after it.
++ */
++export const pressesOfARun = ({ missesAllowed = 1, log = console.log } = {}) => {
++  let missed = 0;
++  return async function pressThatLands(button) {
++    for (;;) {
++      const heard = await button.evaluateHandle((node) => {
++        const state = { heard: false };
++        node.addEventListener('click', () => { state.heard = true; }, { capture: true, once: true });
++        return state;
++      });
++      await button.click();
++      // The pointer's events have all been sent when click() returns.
++      const landed = await heard.evaluate((state) => state.heard);
++      await heard.dispose();
++      if (landed) return;
++      missed += 1;
++      if (missed > missesAllowed) throw new Error(`${missed} presses in this run did not reach the button they were made on: the page moves under it`);
++      log(`     a press did not reach the button (the page moved under it): made again, ${missed} of ${missesAllowed} allowed in a run`);
++    }
++  };
++};
+diff --git a/tests/platform/pressThatLands.test.mjs b/tests/platform/pressThatLands.test.mjs
+new file mode 100644
+index 000000000..dcf68e62c
+--- /dev/null
++++ b/tests/platform/pressThatLands.test.mjs
+@@ -0,0 +1,61 @@
++// A browser driver presses again only once in a run, and only when the button
++// never heard the press (tests/browser/support/pressThatLands.mjs).
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { pressesOfARun } from '../browser/support/pressThatLands.mjs';
++
++// A button whose presses land or miss as listed. The listener is the real one.
++const button = (lands) => {
++  const node = new EventTarget();
++  const left = [...lands];
++  const calls = { clicks: 0, disposed: 0 };
++  return {
++    calls,
++    evaluateHandle: async (fn) => { const state = fn(node); return { evaluate: async (read) => read(state), dispose: async () => { calls.disposed += 1; } }; },
++    click: async () => { calls.clicks += 1; const next = left.shift(); if (next instanceof Error) throw next; if (next) node.dispatchEvent(new Event('click')); },
++  };
++};
++const quiet = { log: () => {} };
++
++test('a press the button hears is pressed once, whatever the page does with it', async () => {
++  const check = button([true, true]);
++  await pressesOfARun(quiet)(check);
++  assert.equal(check.calls.clicks, 1);
++});
++
++test('the one press of a run that missed is made again, and says so', async () => {
++  const said = [];
++  const check = button([false, true, true]);
++  await pressesOfARun({ log: (line) => said.push(line) })(check);
++  assert.equal(check.calls.clicks, 2);
++  assert.equal(said.length, 1);
++  assert.match(said[0], /did not reach the button .* 1 of 1 allowed in a run/);
++});
++
++test('a second miss in the run is an error: on the same press, and on another button', async () => {
++  const same = button([false, false, true]);
++  await assert.rejects(pressesOfARun(quiet)(same), /2 presses in this run did not reach the button/);
++  assert.equal(same.calls.clicks, 2);
++  const press = pressesOfARun(quiet);
++  await press(button([false, true]));
++  await press(button([true]));
++  const later = button([false, true]);
++  await assert.rejects(press(later), /2 presses in this run did not reach the button/, 'a page that moves under every first press');
++  assert.equal(later.calls.clicks, 1);
++});
++
++test('a press Playwright could not make is thrown as it is, not tried again', async () => {
++  const check = button([new Error('locator.click: Timeout 8000ms exceeded.'), true]);
++  await assert.rejects(pressesOfARun(quiet)(check), /Timeout 8000ms exceeded/);
++  assert.equal(check.calls.clicks, 1);
++});
++
++test('afterLastMiss presses "Check my practice answer" this way, and its checks of the marks are unchanged', () => {
++  const driver = readFileSync(new URL('../browser/afterLastMiss.mjs', import.meta.url), 'utf8');
++  assert.equal(driver.match(/^const pressThatLands = pressesOfARun\(\);$/gm)?.length, 1, 'one for the run, with its one miss');
++  assert.equal(driver.match(/pressesOfARun\(/g)?.length, 1);
++  assert.equal(driver.match(/await pressThatLands\(section\.getByRole\('button', \{ name: 'Check my practice answer' \}\)\);/g)?.length, 4);
++  assert.doesNotMatch(driver, /'Check my practice answer' \}\)\.click\(/);
++  assert.match(driver, /check\(wrong\.marks\.every\(\(mark\) => mark === 'incorrect'\) && wrong\.message\.startsWith\('Not quite'\), `\$\{device\.name\} \$\{name\}: wrong answers are marked ✗`/);
++});
