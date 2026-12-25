@@ -1,5 +1,10 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
+## 25 Dec, 16:37 UTC: four browser jobs of four green on rows 491, 148 and 229; the set's ten have started
+
+- **On main `bbd2fce5a9fd` plus rows 491, 148 and 229, tree `7b04d7dddcfe`, rig `ea9fbd901`, alarm 58 of 58:** 4 jobs asked for, 4 ran, 86 steps, every one exit 0, no outside address reached: `polish-screens` (55 steps), `pass3-student-journeys` (20), `browser-readability` (5), `pass3-student-screens` (6).
+- **Started on the set of fifteen, main `ec2d0ec5700a`, tree `ce5ba0015f40`:** ten jobs (pass3-student-journeys, pass3-student-screens-2, keyboard-and-names, every-question-renders, work-view-matrix, work-view-opener-cover, polish-screens, student, teacher-drafts, student-runtime-3), then first load by content.
+
 ## 25 Dec, 16:32 UTC: the owner's yes to ten more; all fifteen approved items are one file on main `ec2d0ec5700a`
 
 - **From the lanes lead, 16:24 UTC:** the owner said yes to group 15 at 16:23 UTC, Q1 to Q11 being this lane's eleven, row 492 cut down to what row 226 leaves out. A patch that shows a person exactly its line is no longer owner-gated. **Each of the ten shows exactly its line.** The yes to merge is still asked by the integrator.
