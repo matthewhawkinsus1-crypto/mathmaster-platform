@@ -6799,6 +6799,14 @@ with it (ending `67e5c1086199`), as before.
 **Not checked:** the rest of the polish-screens job, which the lane is running on both trees; first-load
 bytes (two short program lines); a full suite.
 
+## Pull request #1001, Home 05 to 08, 25 December
+
+#998 (Home 01 to 04 with its fix) and #1000 (three test repairs) are merged: main is `f1a0bb05b862`, tree
+`e0576d927f56` (read here). #1001, head `033d698b4b11`, has tree `5c33df1349b0`. Against the tree I confirmed
+for Home 08 on the fixed #998, `b2094b5a4e67`, nine files differ, all under `tests/`, and each is identical
+to main's copy: they are #1000's. So #1001 is exactly Home 05 to 08 as I took them, on today's main. Its
+ledger measured from main: 0. **The TAKE stands for #1001.** Nothing else was run.
+
 ## A standing step from 23 December: workflow files must parse and keep their jobs
 
 From the integrator, after a step name with a colon and a space reached a landing file unseen (invalid YAML: the
