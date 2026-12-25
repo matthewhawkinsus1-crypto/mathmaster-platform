@@ -2,6 +2,18 @@
 
 Newest first.
 
+## 2026-12-25, 16:27 UTC: yes to the last two as well; the fourteen are one file
+
+**The owner's yes, in the lanes lead's chat, 16:22 UTC, group 13, T15, as the lead's page records it:** "the editor's weights message says "Grade Export", and exit ticket timing is turned off when an upgrade removes the exit ticket". Nothing of this lane is owner-gated now.
+
+**`APPROVED-FOURTEEN-TOGETHER.patch`,** sha256 `1407cd49327ba7c81f5af38862f3facbb7aae3527caeb663bff74aa5da29e079`, base main `bbd2fce5a9fd`, end tree `6c5c7354fde0dce40ef7870b40461352b5923c1d`, 29 commits, ledger 0 over the whole set in one step. It is the twelve (tree `0ca41edd5a87`), then the editor's Grade Export (tree `471e0b7b2084`), then the upgrade's exit ticket timing.
+
+- **Server release for the last part only.** Functions: `commitAssignmentContentUpgrade` behaves differently; `commitTeacherQuestionRepair`, `createAssignmentContentVersion`, `previewAssignmentContentUpgrade` and `previewTeacherQuestionRepair` load a file that changed. Site and server may go in either order. To leave it off, stop two commits before the end.
+- **Running on the end tree:** its tests, first load, and five browser jobs. An earlier run on the twelve was stopped to make room and counts for nothing.
+- **Not changed on purpose:** the notes and ledger records still say "for the owner's yes" and "HELD". The decisions page does not carry these answers yet, and a record may not read as further along than that page.
+
+**The lead, 16:24 UTC, in short:** yes to groups 13, 14 and 15; a patch that shows exactly its line goes to ready when its cut, its audit and `polish-screens` on the end tree are in; anything that differs stays gated and is to be told.
+
 ## 2026-12-25, 16:23 UTC: EDITOR-TWO-TOGETHER is READY; the twelve are cut again for one word in a test
 
 **Audit three, 16:22 UTC, in full:** "Audit three, main bbd2fce5a9fd. EDITOR-TWO-TOGETHER bd043224ca1d: CONFIRMED. APPROVED-TWELVE-TOGETHER 55fc493961ec, my parts: TAKE WITH ONE CHANGE. Its own test tests/platform/clipboardRefusedInWords.test.mjs fails on this main: line 60 presses "Copy Safe Repair Pack Prompt", which main calls "Copy repair request for AI" since row 342. Change that word; I tried it, 7 of 7. The app needs nothing. First load 0 bytes. Send me the new hash and I confirm at once. HELD-EXIT-TICKET-TIMING 3b402f3b7b23 and EDITOR-NAMES 7b90a06f3607: same lines as before. Still yours: the CI jobs."
