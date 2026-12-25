@@ -30,7 +30,7 @@ Both screens are shown in the new teacher view (Setup, Demo; a student's page, S
 
 On this base the teacher's page already says "It is part of what the class is learning now." and "the level the student is steady at now". "This supports what you are learning right now" is said to the student only. "0 revisions · immutable" is row 743.
 
-**First load, both patches together,** by content with names held still: 0, 0 and 0 bytes. **Running now,** tree `97d3ea990546`: four CI browser jobs, `polish-screens`, `teacher`, `teacher-new-view` and `browser-accessibility-new-teacher-view`.
+**First load, both patches together,** by content with names held still: 0, 0 and 0 bytes. **CI browser jobs, 23:25,** tree `97d3ea990546`, rig `308fa23a5` with the made-up administrator: 4 asked, 4 ran, 4 pass: `polish-screens`, `teacher`, `teacher-new-view`, `browser-accessibility-new-teacher-view`. Both new checks ran inside them. **Not run:** the emulator suites, the full platform suite, Safari, Firefox.
 
 ### The open patches on `1d0c8fcc1c88`
 
