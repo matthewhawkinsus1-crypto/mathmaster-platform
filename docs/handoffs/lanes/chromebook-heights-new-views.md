@@ -4,7 +4,7 @@ Lane `chromebook-heights-new-views`, branch `claude/lane-chromebook-heights-new-
 
 ## 25 December 2026, 22:06 UTC: both second-walk patches cut again, and a records-only file to go last
 
-Audit two said TAKE on both cuts of the entry below, with two remarks. This cut answers them, so it needs that audit's word again. After this lane's first three patches on `28507a81623173748716a248d06902c7a150eeb3`, in this order:
+Audit two said TAKE on both cuts of the entry below, with two remarks. This cut answers them, so it needed that audit's word again: **audit two, 22:12 UTC: CONFIRMED, all three files, on both heads.** After this lane's first three patches on `28507a81623173748716a248d06902c7a150eeb3`, in this order:
 
 | Patch | sha256 | Tree after |
 | --- | --- | --- |
@@ -184,6 +184,7 @@ It fits a question of one or two lines at 560 (the button's foot is at 527 and 5
 | **6.** Live Challenge as a player, a multiple-choice round, 600 and 560 tall ([picture](chromebook-heights-new-views/shots/06-live-challenge-lock-in-560.jpg); on the right a second line was added to the question by the test, to show the longest that fits) | "Lock In Answer" is below the window while a 20-second clock runs: in the app wholly at 600 and 560, cut at 633. The placement half of walk row 82. **Fixed in LIVE-CHALLENGE-LOCK-IN-SIGHT** | yes | student | `src/components/liveChallenge/challengeShellCss.js` | the driver's made-up class of five |
 | **7.** New student view with a Warm-Up open, Grades, Rewards or a question, every height: End, then Shift+Tab ([picture](chromebook-heights-new-views/shots/08-grade-under-the-warm-up-banner-600.jpg)) | The grade the keyboard is on has its name under the yellow banner. **Fixed in WARM-UP-BANNER-CLEARS-FOCUS** | no | student | `src/components/student/next/studentNext.css` | student 910005 |
 | **8.** A question with "Larger text", 633 and 600 tall: Tab past the answer box, then Shift+Tab to Open Work View ([picture, before and after](chromebook-heights-new-views/shots/09-open-work-view-after-the-box-600.jpg)) | The button the keyboard is on slides under the task card. **Fixed in LEFT-BOX-STAYS-PUT** | no | student | `src/platform/layout/pinchZoomReveal.js:83` | student 910005, `questions=real`, Classwork Q1 |
+| New student view with a Warm-Up open, Grades, a screen 1024 by 768 held sideways, larger text and the longest lesson title: Shift+Tab | The banner wraps to 141 px and covers about 27 px of the top of 9 stops. Found by audit two. Not fixed: no stop is hidden whole, and none is touched at 1366 | no | student | `src/components/student/next/studentNext.css`, the room of 88 | student 910005 |
 | STAAR view, a question just opened, 768 to 633 tall | The "Language tools" row is half under the task card until the page is scrolled. Not fixed: the STAAR view is not one of the new views | no | student | not looked for | STAAR lesson, Practice Q4 |
 | New student view, all six supports, a question | The tool row wraps to three lines and takes the room. Not ours: gone with pull request #1005 applied (measured) | yes | student | | student 910005 |
 
