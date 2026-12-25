@@ -21,6 +21,8 @@
 const { LessonImportError } = require("./lessonImportStore");
 const { readLessonPdfText, LessonPdfError } = require("./lessonPdfText");
 const { reserveAiSpend, settleAiSpend, readMonthlyBudgetMicros } = require("./aiSpend");
+const { AI_PROVIDERS, aiProviderFor } = require("./aiProvider");
+const { anthropicReserveMicros } = require("./anthropicModel");
 
 const COLLECTION = "aiLessonImports";
 const DRAFTABLE = ["created", "uploaded", "failed"];
@@ -102,7 +104,11 @@ async function draftFromImport({ db, stamp, files, generate, readPdf = readLesso
       return { page, text: cleaned.text };
     });
     const firstRequest = draft.buildLessonDraftRequest({ pages, course: record.course, kind: record.kind, note: record.note });
-    const reserveMicros = policy.estimateDraftReserveMicros({ inputChars: firstRequest.user.length });
+    // Which company answers, asked once: every round of one draft goes to the same one.
+    const provider = await aiProviderFor(db);
+    const reserveMicros = provider === AI_PROVIDERS.ANTHROPIC
+      ? anthropicReserveMicros({ characters: firstRequest.instructions.length + firstRequest.user.length + JSON.stringify(firstRequest.schema).length, maxOutputTokens: firstRequest.maxOutputTokens, requests: 1 + policy.LESSON_DRAFT_LIMITS.maxRepairRounds })
+      : policy.estimateDraftReserveMicros({ inputChars: firstRequest.user.length });
     // A budget the reservation cannot fit refuses here, before anything is sent. (Reading the budget first lets a district whose
     // document is malformed be refused as unavailable before the file is parsed twice.)
     await readMonthlyBudgetMicros(db, district);
@@ -115,12 +121,19 @@ async function draftFromImport({ db, stamp, files, generate, readPdf = readLesso
     for (let round = 0; round <= policy.LESSON_DRAFT_LIMITS.maxRepairRounds; round += 1) {
       rounds = round + 1;
       // eslint-disable-next-line no-await-in-loop
-      const answer = await generate({ request });
+      const answer = await generate({ request, provider }).catch((error) => {
+        // An answer that was cut off or refused was still paid for.
+        spent.calls += 1;
+        spent.tokensIn += Number(error?.details?.costMicros && error.details.inputTokens) || 0;
+        spent.tokensOut += Number(error?.details?.costMicros && error.details.outputTokens) || 0;
+        spent.costMicros += Number(error?.details?.costMicros) || 0;
+        throw error;
+      });
       spent.calls += 1;
       spent.tokensIn += Number(answer.tokensIn) || 0;
       spent.tokensOut += Number(answer.tokensOut) || 0;
       spent.tokensCached += Number(answer.tokensCached) || 0;
-      spent.costMicros += policy.costMicrosOf(answer);
+      spent.costMicros += answer.costMicros ?? policy.costMicrosOf(answer);
       spent.model = answer.model || spent.model;
       const read = draft.readModelDraft(answer.text, { pageCount: pdf.pageCount });
       if (!read.ok) {

@@ -1,3 +1,5 @@
 [
-{"key":"7c3718f0c000e36b","at":"+1,46 (added)","box":"c","what":"three metering helpers moved word for word to lib/assignmentAiMeter.js (assignmentAiMetering.test.mjs unchanged): +\"use strict\";"}
+{"key":"0d703e59c5947e72","at":"+27","box":"b","what":"every teacher AI request can go to Anthropic, behind two locks that are off (AI-13; notes/provider-move.md)"},
+{"key":"d0cef446d93f9d01","at":"+31,3","box":"b","what":"every teacher AI request can go to Anthropic, behind two locks that are off (AI-13; notes/provider-move.md)"},
+{"key":"f11094b4b6a68587","at":"+40","box":"b","what":"every teacher AI request can go to Anthropic, behind two locks that are off (AI-13; notes/provider-move.md)"}
 ]

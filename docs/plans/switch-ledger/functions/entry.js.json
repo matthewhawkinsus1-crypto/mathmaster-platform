@@ -1,10 +1,16 @@
 [
-{"key":"0b6ec545f670df02","at":"+288,6","box":"a","what":"the Honors builder is off, obeys the pause and the budget (AI-12; notes/honors-builder-off.md): +    if (spend) {"},
-{"key":"0f7a7aafc16820dc","at":"+183,10","box":"a","what":"the Honors builder is off, obeys the pause and the budget (AI-12; notes/honors-builder-off.md): +const { assertAiAllowed, reserveAiSpend } = require('./lib/aiSpend');"},
-{"key":"3b68df33c165fbb3","at":"+225","box":"a","what":"the Honors builder is off, obeys the pause and the budget (AI-12; notes/honors-builder-off.md): +  let spend = null;"},
+{"key":"1eb8042b73c58343","at":"+240,2","box":"b","what":"every teacher AI request can go to Anthropic, behind two locks that are off (AI-13; notes/provider-move.md)"},
+{"key":"2a4ba351d9735ba2","at":"+236","box":"b","what":"every teacher AI request can go to Anthropic, behind two locks that are off (AI-13; notes/provider-move.md)"},
+{"key":"2bc9a3c41dd55520","at":"+276","box":"b","what":"every teacher AI request can go to Anthropic, behind two locks that are off (AI-13; notes/provider-move.md)"},
+{"key":"2f297feaa04052e7","at":"+297","box":"b","what":"every teacher AI request can go to Anthropic, behind two locks that are off (AI-13; notes/provider-move.md)"},
+{"key":"35454ecc07129fa5","at":"+353","box":"a","what":"the Honors builder is off, obeys the pause and the budget (AI-12; notes/honors-builder-off.md); its Anthropic branch is behind two locks that are off (AI-13; notes/provider-move.md)"},
+{"key":"4662648f52acac13","at":"+186,2","box":"b","what":"every teacher AI request can go to Anthropic, behind two locks that are off (AI-13; notes/provider-move.md)"},
+{"key":"4a4047e2e7cac2d6","at":"+282","box":"a","what":"the Honors builder is off, obeys the pause and the budget (AI-12; notes/honors-builder-off.md); its Anthropic branch is behind two locks that are off (AI-13; notes/provider-move.md)"},
+{"key":"556e5c98a5427c60","at":"+299","box":"b","what":"every teacher AI request can go to Anthropic, behind two locks that are off (AI-13; notes/provider-move.md)"},
 {"key":"624a71cd1446b2c6","at":"+177","box":"a","what":"Where the built-in AI cannot run, a teacher reads who to ask, for the owner's yes (notes/ai-not-set-up-plain-words.md)"},
-{"key":"7b1a87947343f3fa","at":"+269,4","box":"a","what":"the Honors builder is off, obeys the pause and the budget (AI-12; notes/honors-builder-off.md): +    await settleAssignmentAiSpend({ db, stamp, spend, usage: honorsAiUsage(result.usage), model: result.model, outcome: 'ok' });"},
-{"key":"7c2ea208df14a0eb","at":"+228,10","box":"a","what":"the Honors builder is off, obeys the pause and the budget (AI-12; notes/honors-builder-off.md): +    await assertAiAllowed(db);"},
+{"key":"84cf98ca24b47a33","at":"+268,2","box":"a","what":"the Honors builder is off, obeys the pause and the budget (AI-12; notes/honors-builder-off.md); its Anthropic branch is behind two locks that are off (AI-13; notes/provider-move.md)"},
+{"key":"955115c9b864529a","at":"+355","box":"a","what":"the Honors builder is off, obeys the pause and the budget (AI-12; notes/honors-builder-off.md); its Anthropic branch is behind two locks that are off (AI-13; notes/provider-move.md)"},
 {"key":"9ae9fe9ae5e2233d","at":"+275","box":"a","what":"Where the built-in AI cannot run, a teacher reads who to ask, for the owner's yes (notes/ai-not-set-up-plain-words.md)"},
-{"key":"b63113f338e72081","at":"+297,3","box":"a","what":"the Honors builder is off, obeys the pause and the budget (AI-12; notes/honors-builder-off.md): +    } else if (error?.name === 'AiSpendError') {"}
+{"key":"b63113f338e72081","at":"+297,3","box":"a","what":"the Honors builder is off, obeys the pause and the budget (AI-12; notes/honors-builder-off.md): +    } else if (error?.name === 'AiSpendError') {"},
+{"key":"d5c2db5bf7f25941","at":"+228","box":"b","what":"every teacher AI request can go to Anthropic, behind two locks that are off (AI-13; notes/provider-move.md)"}
 ]
