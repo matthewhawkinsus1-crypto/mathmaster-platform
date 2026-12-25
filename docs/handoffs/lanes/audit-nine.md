@@ -76,7 +76,7 @@ I built that tree here and got the integrator's.
 | Patch | sha256 | Tree after it | Verdict |
 | --- | --- | --- | --- |
 | `A11Y-GROUP-1-FIX-NEW-VIEW-SCREENS` (F23, a class chosen while a page opens), cut again | `d6b134733968` | `7cb02b0717f6` | **TAKE.** The owner said yes (Q487) |
-| `LIVE-TILE-MATH`, a live tile shows maths as maths | `be740ea3d46d` | `1a9f8f31eb0c` | **TAKE, once a full run ends clean.** The owner said yes (Q347) |
+| `LIVE-TILE-MATH`, a live tile shows maths as maths | `be740ea3d46d` | `1a9f8f31eb0c` | **TAKE.** The full run this waited for ended clean, by the lane's report: exit 0; 23,280 tests, 23,278 pass, 0 fail, 2 skipped. The owner said yes (Q347) |
 
 - **F23:** every program and test line is as in `5a9ea08d3ae4`, below. One ledger record was joined, both sides kept.
 - **Live tile:** the three joins keep both sides. Its browser check passes 2 of 2 here. Three faults of mine each turn a test red, among them a tile line that no longer wraps. Lint, build, first load and four plain checks exit 0; no workflow job lost.
