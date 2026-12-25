@@ -6,6 +6,8 @@ Branch `claude/lane-safari-firefox-new-views`. Made-up demo school only, sealed 
 
 It moved from `28507a816231` by seven lines of one browser test. Same files, same sha256. Trees, each alone: SAFARI-KEEPS-THE-DOWNLOAD `4930c2dc7729`, SAFARI-DRAG-SELECTS-NO-WORDS `23fe1c92d303` (both READY, not in the set yet), BREAK-IT-DOWN-IN-SIGHT `ed538c70ebbd`, NO-COUNTDOWN-IS-KEPT `3ec51264aabc` (both owner-gated). Nothing was run again there.
 
+**The two supports patches together, on `28507a816231` (tree `3ca2172c10e0`):** the 347 platform test files that read a changed file or the whole source, 3,493 tests, 3,493 pass. **Browser jobs:** `student-runtime` passed with BREAK-IT-DOWN alone (`8443ac35b402`); `pass3-student-screens-2` and `polish-screens` run on that tree, then `polish-screens`, `student` and `student-runtime` on both together.
+
 ## 2026-12-25, 21:37 UTC: SECOND PASS, a student with supports turned on. Under way
 
 Base `28507a816231`, the second joined set. Rig `308fa23a5` with the audited cure, "proved". The new student view, made-up student Oakley Garza, 1366x768 and 390x844, CI's fonts. The student walk lane's Test and Live Challenge are not repeated.
