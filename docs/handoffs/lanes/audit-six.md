@@ -21,6 +21,16 @@ Raised only; none of these holds a patch unless its row says so.
 | Live Challenge, teacher's audio panel, two tabs open (after LIVE-CHALLENGE-SOUND) | The button says "Audio Ready" while this tab is silent | The other tab took the sound over, and nothing says so | A teacher with the game open in two tabs |
 | Live Challenge, Rush games and Graph the Line (after LIVE-CHALLENGE-SOUND) | No sound button during the round | A student has to wait for the round to end to turn sound off | Students in those games |
 
+## OWN-LESSON-QUESTIONS and OWN-LESSON-EXAMPLES, cut again for place 7
+
+**`bb55369ad31c` then `4bc2d2db1da8`: TAKE both, nothing owed.** The lane reports the owner's yes for both (Q528).
+
+- **Trees all match:** base `155c9526a419` (main `ec2d0ec5700a`, both place-7-second sets, 1-late-answers), then `4a1b7bc720f9`, then `1cff755c1c7b`.
+- **What differs from the cuts I took:** the first adds and removes the same lines. The second differs only in one switch-ledger file, where its records join the small-decimal ones. The ledger over both in one step is clean.
+- **Ran on the end tree:** 612 tests in the files they change and the ones beside them, 0 fail. The writing check is clean.
+- **Not run:** the full platform suite, the browser drivers and the CI job `polish-screens`.
+- **Test names:** 18 reworded and 1 added, as before. None lost.
+
 ## OWN-LESSON-EXAMPLES, after OWN-LESSON-QUESTIONS
 
 **`15dbd5c054fe`: TAKE, nothing owed.** Its merge needs the owner's own yes, with the first.
