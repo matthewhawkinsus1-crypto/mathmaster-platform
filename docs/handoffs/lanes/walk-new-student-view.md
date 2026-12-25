@@ -22,7 +22,7 @@ The owner's yes is to group 14, 16:23 UTC. **Where a patch does less than its li
 
 **Only patch 1 changed in this cut.** The blank-submit lane's late answers are in this base and change the same comment and function. Joined by hand: one comment, which now says both things, and the ledger records. Its code and tests are those the audit took. The other six are byte for byte the same.
 
-**Ran on this tree:** ledger exit 0 in one step, 8 files, 23 hunks; the patches' own tests, `switchLedger.test.mjs` and `promptLineBreaks.test.mjs`, 64 of 64. **Running or owed, so nothing is ready:** the platform tests that read a changed file; all 17 CI jobs, `pass3-live-challenge-shell` first and alone; the first load on this base; the audit's word on this base.
+**Ran on this tree:** ledger exit 0 in one step, 8 files, 23 hunks; the patches' own tests, `switchLedger.test.mjs` and `promptLineBreaks.test.mjs`, 64 of 64; the platform tests that read a changed file, 347 files, 3,745 of 3,747, and the two red are the base's own, named below. **Running or owed, so nothing is ready:** all 17 CI jobs, `pass3-live-challenge-shell` first and alone; the first load on this base; the audit's word on this base.
 
 **Two platform tests are red on this base alone,** with no patch of this lane: `answerKeyAnswersEveryQuestion.test.mjs` (asks for 3,458 questions, there are 3,328) and `choiceBoxKeysAreOptions.test.mjs` (pins 85 and 99 choice boxes, there are 88 and 104). Told to the lanes lead.
 
@@ -57,7 +57,7 @@ Nearby platform tests on the base before this one: patch 10, 2,986 of 2,986; pat
 
 **One red, 19:22 UTC: `pass3-live-challenge-shell`, scenario `phone-round` only.** "No slow-connection line while offline" for two players, then "End Round Now" was not found within 8 seconds. The run's other scenarios passed. Patch 5 changes this screen's results card, not the connection line. This lane was running two builds on the same machine at that minute (load 37, memory full). That is suspected as the cause and not proved: the whole job runs again on the new base with nothing beside it, and both results are kept here.
 
-**Of the 17 CI jobs there,** `polish-screens`, `live-challenge-option-b`, `pass3-test-cycle-rich-tools` and `student-runtime` passed, and `pass3-live-challenge-shell` failed. The rest were stopped when the base changed.
+**Of the 17 CI jobs there,** `polish-screens`, `live-challenge-option-b`, `pass3-test-cycle-rich-tools`, `student-runtime` and `student-runtime-2` passed, and `pass3-live-challenge-shell` failed. The rest were stopped when the base changed.
 
 **The audit's word on that base (student polish audit, 25 December, 18:37 UTC, by message): its TAKE stands for all seven,** patch 5 as `cacc4c27eff6` among them. It gets the same tree, ledger 0, and 1,344 of 1,344 platform tests that name a changed file.
 
