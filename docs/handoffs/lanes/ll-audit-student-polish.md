@@ -4,6 +4,12 @@ The audit lane for the student polish patches. It builds nothing and fixes nothi
 
 ## Verdicts
 
+### 25 Dec 20:04 UTC: row 167's six on the newest base `92c7fee40ce2`: TAKE
+
+L is `1d0622f4e983`: only its ledger record moved; code, tests, note, keys, boxes and reasons are as I read them. The other five are the same files. End tree `544b0e45f5d4`, confirmed at each step. **Ran:** ledger 0 at each step and over the six; order test, own tests and the font-size scan, 72 of 72. **By the lane's word:** first load adds nothing; four of its ten jobs on `e0787f437bfe` have passed, none red. **Owed:** the other six jobs, `polish-screens` among them if it is not yet in.
+
+**Student walk 12 is held by its lane,** and rightly: it also turns `pxFontSizeRatchet.test.mjs` red, which I missed for the second time, because my near tests are chosen by file name and that one reads every source file. From now on the tests that scan the whole source are in every near run of mine.
+
 ### 25 Dec 20:02 UTC: two keypad patches, and two new hashes, on `3ddc815015ae`
 
 - **Student screens 14, ROW-261 recut, `8317c03542f3`: TAKE once the owner says yes.** It replaces `fc69cdbfaf5e`, and the line I asked for about a taller keypad falls away: digits in three rows with 0, the point and the comma at their side. All 24 in order: `da33c2e79d29`. I measured it inside a question on four phones, five kinds of keypad, at ordinary and larger text: the same height as the base in all 40, no key on another, and 0 in sight even at 320x568. My own miss: I had measured the first cut outside a question, where the keypad does not scroll, so I did not see that 0 fell below the edge there.
