@@ -1,5 +1,10 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
+## 25 Dec, 22:44 UTC: the eleven stays on `1d0c8fcc1c88`; no recut at every move
+
+- **The lanes lead, 22:44 UTC, in full:** "From the lanes lead, 22:45 UTC. Row 39 now carries ffce9dddcbb5 and says audit two's confirmation and polish-screens on 5df24bbbb7d5 are owed; send both to me when in. Your question: the integrator's note of 22:00 says rows 30 to 40 wait for the fourth set (set B, rows 21, 23, 27, set D, being joined now on 1d0c8fcc1c88), and that it puts the unasked merges, yours among them, to the owner by number. So keep the eleven on 1d0c8fcc1c88. Do not recut at each move: when the fourth set is listed I give its end tree, and you tell me only whether the eleven applies on it unchanged; cut again only if it does not."
+- The messages of 22:41 from audit two and the lead, that the older cuts do not apply, crossed with the new cuts sent at 22:41 and are answered by them.
+
 ## 25 Dec, 22:44 UTC: every held patch together: the journeys job is clean; the headings and the step solvers' words go to audit
 
 - **`pass3-student-journeys` on every held patch together** (the fifteen, the headings, the step solvers' words; on `28507a816231`, tree `e4a7e1d834d2`): 1 job, 20 steps of 20 exit 0. It holds each patch's own case: among them `oneSubmitInWorkView` (Submit pressed on 13 kinds) and `plainHeading` (8 of 8: "Your work" on three tools, "Your answer" on one, at 768 and 633 high; a teacher in Math Tools still reads the tool's name).
