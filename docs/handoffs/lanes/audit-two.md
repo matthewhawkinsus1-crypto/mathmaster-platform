@@ -4,9 +4,9 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
+| **On main `ec2d0ec5700a`:** top twenty, ALL-contacts-and-follow-ups, third cut `3ee3e99925c4…`, tree `c256a11dc500` | **CONFIRMED: TAKE**, once the lane's jobs are green on that tree. The only cut to use; replaces `d0a27522bdd8` |
 | **On main `ec2d0ec5700a`:** NEW-VIEWS-SCHOOL-HEIGHTS, second cut `defc0d4e1638…`, tree `b97e65d9f73e` | **TAKE**, once the owner says yes (one question, below) and the lane's jobs are green. Its CI step `b47838eede86…` changes a workflow file: **TAKE**, with the integrator's word |
 | **On main:** chance failures, grader-fuzz-screen-applies-the-answer-form `6f25abf7efde…`, tests only, tree `94d861762ab7` | **TAKE.** It mends a false alarm and still goes red on a real disagreement |
-| **On main `ec2d0ec5700a`:** top twenty, ALL-contacts-and-follow-ups, second cut `d0a27522bdd8…`, tree `24bcb9e65426` | **CONFIRMED: TAKE**, once the lane's jobs are green on that tree. The only cut to use; replaces `c3a7d2238201` |
 | **On main:** survey lane, PATH-BANK-REGRESSION-TOLERANCE `535ffcd67190…`, and its records join `34180721fdf1…` | **TAKE**, once the lane's jobs are green; the owner's yes is O10. The join only if it shares a pull request with the labels. Replaces `050909196cae` |
 | **On main:** question screen, QUESTION-SCREEN-SET-OF-FIFTEEN `72f8933fe1d6…`, tree `ce5ba0015f40` | **CONFIRMED: every part is as taken.** My TAKE on the set follows its browser run, which is going now |
 | **On main:** the LETTER pair, `7dcef7d59c60…` then `7dd52be29e40…`, tree `fc48cf5e9e0d` | **CONFIRMED: TAKE**, once the lane's jobs and emulator suites are in. The owner's yes to the rule is O9, 25 December |
@@ -165,6 +165,16 @@ Seen in local builds with made-up data, at 1366x768, drawn in Inter. Newest firs
 | The same screen, after one scroll | Slices of the page show between the top bar, the question bar and the pinned task: half of "Transformations Lab" and half of the "Open Work View" button | yes | student | not known | the same |
 | Transformations Lab after a wrong Submit (one-question test page, not the app) | Two messages under each other say the same thing: "Not yet", then "Not quite" in a red box | no | student | `src/tools/transformations/TransformationsLab.jsx`, `feedbackBlock`; the red box's file is not known | one made-up match question |
 | Transformations Lab, Grab the Graph on, as the question opens | The names "vertex" and "arm" sit on the axis numbers and the target line | no | student | `src/tools/transformations/grab/GrabTheGraph.jsx`, `place` in `handle` (on the lane's branch) | the same |
+
+## ALL-contacts-and-follow-ups, third cut: CONFIRMED
+
+**Covers:** branch `claude/lane-polish-top-twenty` at `a9a5d1958`, the same file, sha256 `3ee3e99925c410ffc1b5accf696f6f1e1f16fdf499bc53bf091dcb5e9c075723`, on main `ec2d0ec5700a`. My tree `c256a11dc50098f458b21b90d93f934026c5bb0f`, the lane's.
+
+- **The same rule in another place,** to give back 5 bytes of teacher Home. The contact form, not the workspace, now ends what it was opened for: after a save that was taken, only for a contact that answers a follow-up, and only if that follow-up is still the one open. A save that fails ends nothing. The form is drawn in one place in the app, and that place gives it both the follow-up and the way to end it.
+- The test moved with it and is stronger: it draws the form in four cases. Clear whatever is open, or clear nothing: red each time.
+- No reason or box moved. Ledger 0. The set's tests with the order test and my three cases: 76 of 76.
+
+**Verdict: CONFIRMED, TAKE.** The lane measures first load at 0, 0, -13; I did not measure it. Not run: the lane's jobs. My browser checks of the first cut stand for the rest; the two that touch this line are run again next.
 
 ## The new views on a short school Chromebook: TAKE, once the owner says yes
 
