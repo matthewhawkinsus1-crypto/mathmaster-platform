@@ -4,7 +4,7 @@ Branch `claude/lane-empty-loading-error-states`. Audit: audit one. What every sc
 
 ## 25 December 2026, 17:24 UTC: the settings guard cut alone, to land first; four more on top of it. In their checks, NOT READY yet
 
-**All five were cut again in a new order; use only the hashes below.** The guard needs none of the others. It now also holds with no connection at sign-in: "no such setting" from a device's empty cache is not an answer (audit one's finding). In the other four, two near-test failures are cured: listeners asked again are released by their own effect (`listenerLifecycleGuard`), and a TEAMS sentence another check holds is `main`'s again (`teamsSyncRemovalBatch`).
+**All five were cut again in a new order; use only the hashes below.** The guard needs none of the others. It now also holds with no connection at sign-in (audit one's finding). In the other four, two near-test failures are cured: listeners asked again are released by their own effect (`listenerLifecycleGuard`), and a TEAMS sentence another check holds is `main`'s again (`teamsSyncRemovalBatch`).
 
 Base: `main` `ec2d0ec5700ad47fd8972fba3ffc81d9eded20b2`. They apply in this order.
 
