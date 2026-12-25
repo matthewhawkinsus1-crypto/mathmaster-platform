@@ -2,6 +2,32 @@
 
 Branch `claude/lane-walk-new-teacher-view`. A visitor walk of the NEW teacher view, made-up demo school only. Newest entry on top.
 
+## 2026-12-25 20:06 UTC: sets 3 and 4 are mended after the audit, all sets are cut on the new base, set 5 is new
+
+Base: `92c7fee40ce24baabbc5dcf44386c213a37c425c` (`claude/pr-second-set-25-december`), as the lanes lead ordered at 20:00. Files are in `slice-patches/walk-new-teacher-view/on-second-set/`. **The set 3 and set 4 files in `on-1013/` are void.**
+
+| Patch | Tree after it | What changed | sha256 |
+| --- | --- | --- | --- |
+| `SET-1.patch` | `913dc1642a6b` | same change; `teacherNext.css.json` joined, both sides kept | `ebbb651739a0e6d30c2c3351124d67ac4a2ffa4f27692fa046d3aed85baee3c5` |
+| `SET-2-AFTER-SET-1.patch` | `abffdf1c1ec5` | same file as on #1013 | `ec95d5bfa16c34408232908092679b1ebc681273f0f3154bb7b2ef334bb19422` |
+| `SET-3-AFTER-SETS-1-AND-2.patch` | `4095de2d571e` | **recut:** the `slides` check | `88b99b7bf7be4939b9829c08a89ee49ab4cd9029e12f49732b203a774b5d95a2` |
+| `SET-4-AFTER-SETS-1-TO-3.patch` | `70cf41ec4d8a` | **recut:** patch 12 | `33dcfb36421ae867b9b0ac20be0cd60aa8d726f0718eb1536260464d2f36d5b7` |
+| `SET-5-AFTER-SETS-1-TO-4.patch` | `58aff8bf5d98` | new | `5c295ff0010923a915bf0e47242994bcae081bd276819fc8d6cfd8f6c334be2c` |
+
+**The audit's two findings were right, and both are cured:**
+
+- **Set 3, patch 8:** my `slides` check took a picture in a way that turns touch off, and `touchSurvivesScreenshots.test.mjs` was red. It takes it through `screenshotKeepingTouch` now. That check is not edited. My list of near tests had missed it, because it reads the whole folder and names no file: I run the whole platform suite from now on.
+- **Set 4, patch 12:** on a phone 320 wide, or with large text, the moved row of Mastery's buttons went under the top bar. The bar is measured now, and the row stands below it. `masteryPart` asks for that at 320 wide and at 150% and 200% text. On the old patch it fails with the audit's own numbers: buttons at 116, bar down to 159.
+
+**Set 5, new** (rows 29 to 31, from the second pass):
+
+- **13, Math Tools:** on a phone, ten of the 27 tools seemed not to open: the page jumped to its top and the tool stood two screens lower. The tool you press is on the screen now.
+- **14:** buttons and boxes that were the browser's own have the app's look, in Review / Edit Setup, Failure notices and six more places.
+
+**The dark theme** is walked: all 32 tabs at both sizes, all classes, and at 1366 also with one class; and 25 panels and dialogs at both sizes. No words too faint for the contrast rule and no box left over from the light theme. What the rule found was only the hidden values of three sliders.
+
+**Ran on this base:** ledger after each of the five sets, exit 0. `masteryPart` and `slides`, light and dark, 1366 and 390: pass. `toolSeen` and `ownButtons`, light and dark, both sizes, pass on the #1013 cut; on the base alone `toolSeen` fails on the phone and `ownButtons` at both sizes. **Running now:** the whole platform suite on the end tree. **Not run yet:** any CI browser job on this base, the build.
+
 ## 2026-12-25 19:31 UTC: CI passed on all four sets; #1013's head moved and nothing had to change
 
 - **`polish-screens` and `teacher-new-view` pass on the end tree `1fe2f79f9cd5`** (all 12 patches on `3ddc815015ae`): 2 of 2 jobs, 61 of 61 commands exit 0.
@@ -184,6 +210,8 @@ The lanes lead's order: the first-hour lane's `teacherNext.css` cure, then the a
 | W9 | In Assignments, may a lesson's badge say Active, Late window, Scheduled or Closed instead of "ONTIME", may its date boxes look like the other boxes, and may the message after "Assign to class" be one line: "The lesson stays in the Library, to use again."? Both views. [Laptop](walk-new-teacher-view/set4-06-lesson-card-laptop.jpg), [phone](walk-new-teacher-view/set4-06-lesson-card-phone.jpg) | Yes |
 | W10 | On a student's Account tab, may it say "A student's PIN and Google sign-in are set on the Accounts page." with a button "Open Accounts"? In the classic view both name that view's page, Student Access. [Laptop](walk-new-teacher-view/set4-25-account-laptop.jpg), [phone](walk-new-teacher-view/set4-25-account-phone.jpg) | Yes |
 | W11 | On a phone, may the page move so that the part of Mastery you press is on the screen (new view), and may Save name and Cancel stand together (both views)? [Mastery](walk-new-teacher-view/set4-26-mastery-phone.jpg), [Edit name](walk-new-teacher-view/set4-27-edit-name-phone.jpg) | Yes |
+| W12 | In Math Tools on a phone, may the page move so that the tool you press is on the screen, with "Opening the tool…" while it loads? Both views. [Before and after](walk-new-teacher-view/set5-29-math-tool-before-after.jpg) | Yes |
+| W13 | May the plain grey browser buttons in Review / Edit Setup and six more places, and two boxes in Failure notices, have the app's own look? No words change. Both views. [Before and after](walk-new-teacher-view/set5-30-review-before-after.jpg) | Yes |
 
 ## How it was walked
 
@@ -224,5 +252,9 @@ The lanes lead's order: the first-hour lane's `teacherNext.css` cure, then the a
 | 26. Mastery, press TEKS Registry or another part, on a phone (390) | What was asked for opens below the screen, so little or nothing seems to happen. [Picture](walk-new-teacher-view/26-mastery-part-below-phone.jpg). Fixed in set 4 | yes | teacher, visitor | src/TexasStandardsDashboard.jsx | Algebra II, Period 3 |
 | 27. Setup, Accounts, Edit name, on a phone (390) | "Last name" shares its line with Save name, and Cancel drops alone below. [Picture](walk-new-teacher-view/27-edit-name-phone.jpg). Fixed in set 4 | no | teacher | src/SignInAccess.jsx | Kai Adler |
 | 28. Weekly Path, the table, on a phone (390) | Academic profile is cut, and the grade and engagement are out of sight. The same fault as row 7. [Picture](walk-new-teacher-view/28-weekly-path-phone.jpg). Fixed in set 3 | yes | teacher, visitor | src/App.css:388 (every table keeps 640 pixels) | Algebra II, Period 3 |
+| 29. Setup, Math Tools, press a tool, on a phone (390) | For ten of the 27 tools nothing seems to open: the page jumps to its top and the tool is two screens lower. [Before and after](walk-new-teacher-view/set5-29-math-tool-before-after.jpg). Fixed in set 5 | yes | teacher, visitor | src/dev/MathToolsLab.jsx | none needed |
+| 30. Assignments, Review / Edit Setup (1366, 390) | Cancel, Select all and Clear are grey browser buttons beside the app's own, and "Save Setup" takes two lines. The same kind in six more places, read in the code. [Before and after](walk-new-teacher-view/set5-30-review-before-after.jpg). Fixed in set 5 | yes | teacher, visitor | src/components/teacher/LessonPreflightModal.jsx:2868 | 3×3 Systems |
+| 31. Families, Failure notices, Message (1366, 390) | The Subject and Message boxes have the browser's own sunken edge. [Picture](walk-new-teacher-view/31-notice-boxes.jpg). Fixed in set 5 | no | teacher | src/components/teacher/teamsFailureNotices.css:29 | made-up class |
+| 32. Path Simulator, Rename, then New or Delete (read in the code) | The open "New name" form stays and would name another simulation. My own patch 7's fault. Fixed in set 5 | no | teacher | src/components/teacher/PathSimulator.jsx:661 | none needed |
 
 **Left to others:** page titles, picture characters, the repeated Failure notices button (teacher-view-standard lane, Q503); Mastery's six buttons (first-hour lane); the attendance messages (rows 469, 521); "Compact roster first" and "canonical student ID" (polish-fixes-teacher-data).

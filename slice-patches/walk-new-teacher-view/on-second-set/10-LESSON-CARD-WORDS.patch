@@ -1,0 +1,143 @@
+diff --git a/docs/plans/switch-ledger/notes/walk-lesson-card.md b/docs/plans/switch-ledger/notes/walk-lesson-card.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..6ec52143d5dbaf365d3a28a8bddc27ebcaeb749e
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/walk-lesson-card.md
+@@ -0,0 +1,9 @@
++# A lesson's card says where it stands in plain words
++
++Box **a**, for the owner's yes: words change, in both views.
++
++- The badge said "ONTIME". It says "ACTIVE", "LATE WINDOW" or "SCHEDULED", the words of the "Show" filter; "PRACTICE ONLY" stays. A Library copy, which no class has, is not called active: "NOT ASSIGNED" is enough.
++- The three date boxes of Dates & Classes have the edge every other box has.
++- Library, "Assign to class": the message under "Choose the class and dates" was four lines about what happens later, and on a phone it covered the tabs. It says "The lesson stays in the Library, to use again."
++
++Held by the `lessonCard` journey in `tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs`. The message is held by `tests/platform/assignmentLibrary.test.mjs`, whose last line asked for the old words and now asks for the new ones, whole.
+diff --git a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
+index c407f01ccab4845ac06a2fd6937a870e783ad4ff..ddf9cd2c63821c160d10f442ddf4870c98e6e959 100644
+--- a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
++++ b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
+@@ -14,6 +14,7 @@
+ {"key":"2c3c8409200ebfa4","at":"+1018","box":"a","what":"NEEDS THE OWNER'S YES. F23: a class chosen while a screen opens is that screen's class, not the one's before it"},
+ {"key":"30e3416f5c69df2b","at":"+504","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"31882b1d81e232b8","at":"+40","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
++{"key":"32133f0511e7ff81","at":"+534","box":"a","what":"For the owner's yes: a lesson's card says where it stands in plain words; date boxes like the others; a shorter message (notes/walk-lesson-card.md)"},
+ {"key":"3308c301df591cd9","at":"+377","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
+ {"key":"341a0cb4443885b8","at":"+1660","box":"a","what":"Both views, every teacher: the Math Tools Lab line names no other product. The owner's yes"},
+ {"key":"359d1cfb0230dbd5","at":"+1531","box":"a","what":"Grades opens on a lesson the class has begun, for the owner's yes (notes/grades-opens-on-work.md)"},
+diff --git a/docs/plans/switch-ledger/src/app/teacher/assignmentsTabView.jsx.json b/docs/plans/switch-ledger/src/app/teacher/assignmentsTabView.jsx.json
+index 04f6a65c566cd8e1ba53639f00c538462732d6f7..713abfd6ad39480b42eb7702a1db25c2c655b7cc 100644
+--- a/docs/plans/switch-ledger/src/app/teacher/assignmentsTabView.jsx.json
++++ b/docs/plans/switch-ledger/src/app/teacher/assignmentsTabView.jsx.json
+@@ -1,13 +1,16 @@
+ [
+ {"key":"02a90ae2f492204a","at":"+32","box":"a","what":"NEEDS THE OWNER'S YES. G6: the keyboard goes to an assignment's dates and classes when they open, and back by the lesson when they close (WCAG 2.4.3)"},
++{"key":"04854841a65a6967","at":"+346,3","box":"a","what":"For the owner's yes: a lesson's card says where it stands in plain words; date boxes like the others; a shorter message (notes/walk-lesson-card.md)"},
+ {"key":"0d67fd8462fcff4b","at":"+19","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+ {"key":"1145f569c042b182","at":"+283","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on: the shared filter, and plain words in place of internal badges. nv is null in the classic view, which draws the same card and filter line as before"},
+ {"key":"12b2eb47de9b9df4","at":"+132","box":"a","what":"NEEDS THE OWNER'S YES. G6: the keyboard goes to an assignment's dates and classes when they open, and back by the lesson, or to the list's heading when the lesson has left the list, when they close (WCAG 2.4.3)"},
+ {"key":"1d52887822f3a122","at":"+100,6","box":"a","what":"NEEDS THE OWNER'S YES, not yet given: a visible change. Library, Assign to class, with a class selected: the lesson being assigned stays in the Assignments list until its class and date boxes are closed, and is counted there; before, the list was empty. Test: tests/browser/teacherWorkflow/journeys.mjs, journey L"},
++{"key":"20e4c54263b5fdc0","at":"+38,5","box":"a","what":"For the owner's yes: a lesson's card says where it stands in plain words; date boxes like the others; a shorter message (notes/walk-lesson-card.md)"},
+ {"key":"2190ff2ff0ba34db","at":"+345","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+ {"key":"281ce392a9ab0105","at":"+52","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+ {"key":"2c7843a5c6d73a00","at":"+255","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on: the shared filter, and plain words in place of internal badges. nv is null in the classic view, which draws the same card and filter line as before"},
+ {"key":"4a8740e4ba0e4153","at":"+27","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on: the shared filter, and plain words in place of internal badges. nv is null in the classic view, which draws the same card and filter line as before"},
++{"key":"4cd2d87693f1035d","at":"+259,2","box":"a","what":"For the owner's yes: a lesson's card says where it stands in plain words; date boxes like the others; a shorter message (notes/walk-lesson-card.md)"},
+ {"key":"4edb3e874d94b588","at":"+239,3","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on: the shared filter, and plain words in place of internal badges. nv is null in the classic view, which draws the same card and filter line as before"},
+ {"key":"5596c889eb27a5d8","at":"+205,2","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+ {"key":"586a36377cbc7aed","at":"+180","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on: the shared filter, and plain words in place of internal badges. nv is null in the classic view, which draws the same card and filter line as before"},
+diff --git a/src/app/teacher/TeacherWorkspace.jsx b/src/app/teacher/TeacherWorkspace.jsx
+index 4484deced6cf53c35c7031b99dbc0ffffd86699e..e96bfefd9c9d4978b5ab93f4715532e08d903759 100644
+--- a/src/app/teacher/TeacherWorkspace.jsx
++++ b/src/app/teacher/TeacherWorkspace.jsx
+@@ -539,7 +539,7 @@ export default function TeacherWorkspace({
+     setTeacherTab('assignments');
+     answerNotices(toastInfo(
+       'Choose the class and dates',
+-      'This Library lesson will stay reusable. After you choose a class, Assignment Review will preserve the exact questions and publish the saved Google Classroom post, notes, resources, and grade-passback settings.',
++      'The lesson stays in the Library, to use again.',
+     ));
+   };
+ 
+diff --git a/src/app/teacher/assignmentsTabView.jsx b/src/app/teacher/assignmentsTabView.jsx
+index fcfecbbf6c902ac6e3f729789a3eb05d758fcd56..e05c9d59baef0f783ea1a9561f64b2142e90679c 100644
+--- a/src/app/teacher/assignmentsTabView.jsx
++++ b/src/app/teacher/assignmentsTabView.jsx
+@@ -35,6 +35,11 @@ import { datesFormFocus } from './datesFormFocus.js';
+ // Whether the district has a learning management system MathMaster publishes to (its lmsSync switch).
+ const DISTRICT_HAS_LMS = districtScreenOn('teacher.classroom');
+ 
++// Where a lesson stands, in the words of the "Show" filter above the list.
++const LIFECYCLE_BADGE = { onTime: 'ACTIVE', late: 'LATE WINDOW', scheduled: 'SCHEDULED', closed: 'CLOSED' };
++// A date box of the Dates and classes form, with the edge every other box has.
++const dateBox = { display: 'block', marginTop: '5px', padding: '8px 10px', border: '1px solid var(--mm-border)', borderRadius: '8px', background: 'var(--mm-surface)', color: 'var(--mm-text)', font: 'inherit', fontWeight: 400 };
++
+ export function renderAssignmentsTab(scope) {
+   const {
+     AssignmentIntake,
+@@ -251,7 +256,8 @@ export function renderAssignmentsTab(scope) {
+                           {!nv && <span style={{ padding: '4px 8px', borderRadius: '999px', fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900, background: 'var(--mm-primary-soft)', color: 'var(--mm-primary-text)' }}>{contentVersionLabel(assignment)}</span>}
+                           {hasContentUpgrade && <span style={{ padding: '4px 8px', borderRadius: '999px', fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900, background: 'var(--mm-warning-bg)', color: 'var(--mm-warning-text)' }}>{nv ? 'NEWER VERSION AVAILABLE' : `V${contentVersionOf(contentUpgradeTarget)} AVAILABLE`}</span>}
+                           {recoveryCanBeAdded && <button type="button" data-recovery-can-be-added={assignment.id} onClick={() => openAssignmentHub(assignment.id)} title="Open the assignment details to review and approve Recovery versions for its Warm-Up and DOL." style={{ padding: '4px 8px', borderRadius: '999px', fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900, background: 'var(--mm-info-bg)', color: 'var(--mm-info-text)', border: '1px solid var(--mm-info-border)', cursor: 'pointer' }}>RECOVERY CAN BE ADDED</button>}
+-                          <span style={{ padding: '4px 8px', borderRadius: '999px', fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900, background: lifecycle.isPracticeOnly ? 'var(--mm-surface-control)' : lifecycle.isLate ? 'var(--mm-warning-soft)' : 'var(--mm-success-bg)', color: lifecycle.isPracticeOnly ? 'var(--mm-text)' : lifecycle.isLate ? 'var(--mm-warning-text)' : 'var(--mm-success-text)' }}>{lifecycle.isPracticeOnly ? 'PRACTICE ONLY' : lifecycle.status.toUpperCase()}</span>
++                          {/* A Library copy is with no class, so it is not active: its own badge says so. */}
++                          {!isLibraryAssignment(assignment) && <span style={{ padding: '4px 8px', borderRadius: '999px', fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900, background: lifecycle.isPracticeOnly ? 'var(--mm-surface-control)' : lifecycle.isLate ? 'var(--mm-warning-soft)' : 'var(--mm-success-bg)', color: lifecycle.isPracticeOnly ? 'var(--mm-text)' : lifecycle.isLate ? 'var(--mm-warning-text)' : 'var(--mm-success-text)' }}>{lifecycle.isPracticeOnly ? 'PRACTICE ONLY' : LIFECYCLE_BADGE[lifecycle.status]}</span>}
+                           <span style={{ padding: '4px 8px', borderRadius: '999px', fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900, background: 'var(--mm-primary-soft)', color: 'var(--mm-primary-text)' }}>{assignmentType === 'notesClasswork' ? 'NOTES / CLASSWORK' : assignmentType.toUpperCase()}</span>
+                           {!nv && (hasSectionVersions ? <span style={{ padding: '4px 8px', borderRadius: '999px', fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900, background: 'var(--mm-accent-soft)', color: 'var(--mm-accent-text)' }}>SECTION VERSIONS</span> : assignmentVariantMode === 'shared' && <span style={{ padding: '4px 8px', borderRadius: '999px', fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900, background: 'var(--mm-success-bg)', color: 'var(--mm-success-text)' }}>SHARED VERSION</span>)}
+                           {assignment.archived && <span style={{ padding: '4px 8px', borderRadius: '999px', fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900, background: 'var(--mm-surface-control)', color: 'var(--mm-text-muted)' }}>ARCHIVED</span>}
+@@ -337,9 +343,9 @@ export function renderAssignmentsTab(scope) {
+                     )}
+                     {editingAssignmentId === assignment.id && (
+                       <div ref={datesFormFocus} role="group" aria-label={`Dates and classes: ${assignment.title}`} tabIndex={-1} style={{ marginTop: '15px', paddingTop: '15px', borderTop: '1px solid var(--mm-border)', display: 'flex', gap: '12px', flexWrap: 'wrap', alignItems: 'end' }}>
+-                        <label style={{ fontWeight: 'bold' }}>Regular due <input type="datetime-local" value={editingAssignmentDates.dueAt} onChange={(event) => setEditingAssignmentDates((current) => ({ ...current, dueAt: event.target.value }))} style={{ display: 'block', padding: '8px', marginTop: '5px' }} /></label>
+-                        <label style={{ fontWeight: 'bold' }}>Final late due <input type="datetime-local" value={editingAssignmentDates.lateDueAt} onChange={(event) => setEditingAssignmentDates((current) => ({ ...current, lateDueAt: event.target.value }))} style={{ display: 'block', padding: '8px', marginTop: '5px' }} /></label>
+-                        {hasDOL && <label style={{ fontWeight: 'bold' }}>DOL instructional date <input type="date" value={editingAssignmentDates.dolInstructionDate || ''} onChange={(event) => setEditingAssignmentDates((current) => ({ ...current, dolInstructionDate: event.target.value }))} style={{ display: 'block', padding: '8px', marginTop: '5px' }} /></label>}
++                        <label style={{ fontWeight: 'bold' }}>Regular due <input type="datetime-local" value={editingAssignmentDates.dueAt} onChange={(event) => setEditingAssignmentDates((current) => ({ ...current, dueAt: event.target.value }))} style={dateBox} /></label>
++                        <label style={{ fontWeight: 'bold' }}>Final late due <input type="datetime-local" value={editingAssignmentDates.lateDueAt} onChange={(event) => setEditingAssignmentDates((current) => ({ ...current, lateDueAt: event.target.value }))} style={dateBox} /></label>
++                        {hasDOL && <label style={{ fontWeight: 'bold' }}>DOL instructional date <input type="date" value={editingAssignmentDates.dolInstructionDate || ''} onChange={(event) => setEditingAssignmentDates((current) => ({ ...current, dolInstructionDate: event.target.value }))} style={dateBox} /></label>}
+                         <div style={{ flex: '1 1 100%', display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                           {classes.filter((entry) => entry?.status !== 'archived' && entry?.classId).map((classRecord) => {
+                             const selected = editingAssignmentDates.assignedClassIds?.includes(classRecord.classId);
+diff --git a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
+index 81aa421eda4b9867e72697418b530ec98a1503ce..1df0fa41e0b5b8b48b470c17da0f5230ec49136a 100644
+--- a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
++++ b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
+@@ -193,6 +193,27 @@ const JOURNEYS = [
+     if (paler.palest > paler.live * 0.7) throw new Error(`a shut arrow is as strong as a live button: ${JSON.stringify(paler)}`);
+     await done('editor-left');
+   }],
++  ['lessonCard', 'Assignments: a card says where its lesson stands in the filter\'s words, and the date boxes look like the others', async (page, done) => {
++    await place(page, 'plan');
++    await tab(page, 'Assignments');
++    const cards = page.locator('[data-assignment-card]');
++    await cards.first().waitFor({ timeout: WAIT });
++    await page.locator('.mm-dashboard-content details').evaluateAll((folds) => folds.slice(1).forEach((fold) => { fold.open = true; }));
++    const said = (await cards.allInnerTexts()).join('\n');
++    if (/ONTIME/.test(said)) throw new Error('a card says ONTIME');
++    if (!/\bACTIVE\b/.test(said)) throw new Error('no card says ACTIVE');
++    const library = cards.filter({ hasText: 'NOT ASSIGNED' });
++    if (!await library.count()) throw new Error('no Library copy was there to check');
++    if (/\bACTIVE\b/.test((await library.allInnerTexts()).join())) throw new Error('a lesson no class has is called active');
++    await page.getByRole('button', { name: /^More actions for / }).first().click();
++    await page.getByRole('menuitem', { name: 'Dates & Classes' }).click();
++    const box = page.getByLabel(/^Regular due/);
++    await box.waitFor({ timeout: WAIT });
++    const edge = await box.evaluate((node) => getComputedStyle(node).borderTopStyle);
++    if (edge !== 'solid') throw new Error(`the date box has the browser's own edge (${edge})`);
++    await box.scrollIntoViewIfNeeded();
++    await done('lesson-card');
++  }],
+   ['slides', 'on a phone a table that goes on past its edge is shaded there, until its end is reached', async (page, done) => {
+     // How dark the last pixels before a box's right edge are, beside the middle of the box, on a line with no words.
+     const edge = async (box) => {
+diff --git a/tests/platform/assignmentLibrary.test.mjs b/tests/platform/assignmentLibrary.test.mjs
+index 57e3c16732406713fb18c1849e017c267b7e1bbd..bed0393e829ba948ee05ab4c4c5399414c664d52 100644
+--- a/tests/platform/assignmentLibrary.test.mjs
++++ b/tests/platform/assignmentLibrary.test.mjs
+@@ -188,5 +188,5 @@ test('Library UI exposes a direct Assign to class action instead of forcing expo
+   assert.match(source, />\s*Assign to class\s*</);
+   assert.match(app, /onAssignAssignment=\{beginAssignLibraryAssignment\}/);
+   // The handler itself stays in App.
+-  assert.match(appAndTeacherWorkspaceSource(), /publish the saved Google Classroom post, notes, resources, and grade-passback settings/);
++  assert.match(appAndTeacherWorkspaceSource(), /'Choose the class and dates',\s*'The lesson stays in the Library, to use again\.'/);
+ });

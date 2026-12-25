@@ -1,0 +1,451 @@
+diff --git a/docs/plans/switch-ledger/notes/walk-lesson-card.md b/docs/plans/switch-ledger/notes/walk-lesson-card.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..6ec52143d5dbaf365d3a28a8bddc27ebcaeb749e
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/walk-lesson-card.md
+@@ -0,0 +1,9 @@
++# A lesson's card says where it stands in plain words
++
++Box **a**, for the owner's yes: words change, in both views.
++
++- The badge said "ONTIME". It says "ACTIVE", "LATE WINDOW" or "SCHEDULED", the words of the "Show" filter; "PRACTICE ONLY" stays. A Library copy, which no class has, is not called active: "NOT ASSIGNED" is enough.
++- The three date boxes of Dates & Classes have the edge every other box has.
++- Library, "Assign to class": the message under "Choose the class and dates" was four lines about what happens later, and on a phone it covered the tabs. It says "The lesson stays in the Library, to use again."
++
++Held by the `lessonCard` journey in `tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs`. The message is held by `tests/platform/assignmentLibrary.test.mjs`, whose last line asked for the old words and now asks for the new ones, whole.
+diff --git a/docs/plans/switch-ledger/notes/walk-mastery-and-names-on-a-phone.md b/docs/plans/switch-ledger/notes/walk-mastery-and-names-on-a-phone.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..3a43715a3b8d5c3ddfdd4a57a051ed4c01a9092b
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/walk-mastery-and-names-on-a-phone.md
+@@ -0,0 +1,9 @@
++# On a phone: the part of Mastery that was asked for is on the screen; Edit name stands in order
++
++Box **a**, for the owner's yes: visible changes. No words change.
++
++- **Mastery** (new teacher view only): its six buttons stand near the foot of a phone's screen, and what one opens is below it. With little room left under them, the page now moves so that the buttons are at its top. It jumps; nothing slides.
++- **Accounts, Edit name** (both views): "Save name" and "Cancel" stay side by side. On a phone the first shared a line with "Last name" and the second dropped alone below.
++
++Held by the `masteryPart` and `nameForm` journeys in `tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs`.
++The page move is `src/platform/layout/partOnScreen.js`, held by `tests/platform/partOnScreen.test.mjs`.
+diff --git a/docs/plans/switch-ledger/notes/walk-student-account-tab.md b/docs/plans/switch-ledger/notes/walk-student-account-tab.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..601533fba289a47f0b024b48afd9ba526aae2618
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/walk-student-account-tab.md
+@@ -0,0 +1,5 @@
++# A student's Account tab opens the page that sets the PIN
++
++Box **a**, for the owner's yes: words change, in both views. The tab was one sentence that named "Student Access", with nothing to press. It says "A student's PIN and Google sign-in are set on the Accounts page.", with a button "Open Accounts". In the classic view both say "Student Access", that page's name there.
++
++Held by the `account` journey in `tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs`, for the new view.
+diff --git a/docs/plans/switch-ledger/src/SignInAccess.jsx.json b/docs/plans/switch-ledger/src/SignInAccess.jsx.json
+index 3d916d18d17265553d1915d665dd498fa724f0de..fbb13513134a03e9b86a324879b0cebbd1de504e 100644
+--- a/docs/plans/switch-ledger/src/SignInAccess.jsx.json
++++ b/docs/plans/switch-ledger/src/SignInAccess.jsx.json
+@@ -16,5 +16,6 @@
+ {"key":"af7996c1445ee2fb","at":"+454,2","box":"a","what":"Student Access reads as a list, for the owner's yes (notes/student-access-reads-left.md)"},
+ {"key":"c642712409059ffb","at":"+288","box":"a","what":"The new view only (html[data-teacher-view]): the page is titled as its tab; the classic view keeps its title"},
+ {"key":"e7253a25a6f437f4","at":"+406","box":"a","what":"Both views, every teacher: two sentences say grade exports, with no vendor's name. The owner's yes"},
+-{"key":"f21c74c94e190f51","at":"+210","box":"d","what":"After a deletion the root administrator is told how many log entries still have the id in a text."}
++{"key":"f21c74c94e190f51","at":"+210","box":"d","what":"After a deletion the root administrator is told how many log entries still have the id in a text."},
++{"key":"fd8d790b42dfbf15","at":"+572,5","box":"a","what":"For the owner's yes: on a phone the part of Mastery asked for is on the screen; Edit name's buttons stand together (notes/walk-mastery-and-names-on-a-phone.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json b/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
+index 0cedb2ca36de2478dcf25f283e79927eaeb61215..d45fa64807df0b8fd27bef8ef3be632bdac616b9 100644
+--- a/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
++++ b/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
+@@ -1,4 +1,5 @@
+ [
++{"key":"04fc4483b14bf077","at":"+18","box":"a","what":"For the owner's yes: on a phone the part of Mastery asked for is on the screen; Edit name's buttons stand together (notes/walk-mastery-and-names-on-a-phone.md)"},
+ {"key":"0624d14236e9323d","at":"+365","box":"a","what":"TEKS & Mastery wears the product's own buttons, for the owner's yes (notes/teks-screen-buttons.md)"},
+ {"key":"098540bf7e84e752","at":"+26","box":"a","what":"TEKS & Mastery opens on the course of the class it shows, for the owner's yes (notes/teks-opens-on-class-course.md)"},
+ {"key":"224d389a5adde336","at":"+324,10","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
+@@ -12,6 +13,7 @@
+ {"key":"65b2bd94d9c214d5","at":"+345","box":"a","what":"Q503, new teacher view only (classic is unchanged): Mastery is titled as its tab; notes/new-view-names-and-buttons.md"},
+ {"key":"66845018766a8833","at":"+156,2","box":"a","what":"TEKS & Mastery opens on the course of the class it shows, for the owner's yes (notes/teks-opens-on-class-course.md)"},
+ {"key":"6718472ff69b01c6","at":"+178,2","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
++{"key":"688ccd043e9e1b30","at":"+335,8","box":"a","what":"For the owner's yes: on a phone the part of Mastery asked for is on the screen; Edit name's buttons stand together (notes/walk-mastery-and-names-on-a-phone.md)"},
+ {"key":"6a4dedb7e0a38418","at":"+158,0","box":"a","what":"TEKS & Mastery opens on the course of the class it shows, for the owner's yes (notes/teks-opens-on-class-course.md)"},
+ {"key":"6bfdbb17428e63f0","at":"+21","box":"a","what":"The Mastery box says With My Path and tests in place of Record (row 609); the owner's yes is Q502; notes/mastery-record-words.md"},
+ {"key":"6f59c4a6d28dba36","at":"+348,4","box":"a","what":"TEKS & Mastery wears the product's own buttons, for the owner's yes (notes/teks-screen-buttons.md)"},
+@@ -21,6 +23,7 @@
+ {"key":"995cc06426bd4cf1","at":"+19","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
+ {"key":"99a0207f7c1f56f6","at":"+234","box":"a","what":"TEKS & Mastery opens on the course of the class it shows, for the owner's yes (notes/teks-opens-on-class-course.md)"},
+ {"key":"a73d8188e83127e7","at":"+337","box":"c","what":"An attribute only the new view's styles read; nothing is drawn differently in Classic"},
++{"key":"af11511a2789901e","at":"+1","box":"a","what":"For the owner's yes: on a phone the part of Mastery asked for is on the screen; Edit name's buttons stand together (notes/walk-mastery-and-names-on-a-phone.md)"},
+ {"key":"c019688245dd8127","at":"+446","box":"a","what":"The Mastery box says With My Path and tests in place of Record (row 609); the owner's yes is Q502; notes/mastery-record-words.md"},
+ {"key":"c50c88b95e91020e","at":"+508","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
+ {"key":"c68f9a30ff8a65ac","at":"+137","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
+@@ -28,6 +31,7 @@
+ {"key":"d1f75982194fa5c1","at":"+168,2","box":"a","what":"TEKS & Mastery wears the product's own buttons, for the owner's yes (notes/teks-screen-buttons.md)"},
+ {"key":"e3f62f8b93dee77c","at":"+150","box":"a","what":"TEKS & Mastery wears the product's own buttons, for the owner's yes (notes/teks-screen-buttons.md)"},
+ {"key":"e5757e1696c45b1a","at":"+175,11","box":"a","what":"TEKS & Mastery opens on the course of the class it shows, for the owner's yes (notes/teks-opens-on-class-course.md)"},
++{"key":"ea74de06cf92fe64","at":"+393","box":"a","what":"For the owner's yes: on a phone the part of Mastery asked for is on the screen; Edit name's buttons stand together (notes/walk-mastery-and-names-on-a-phone.md)"},
+ {"key":"f187fa17a182b3a3","at":"+367","box":"a","what":"TEKS & Mastery wears the product's own buttons, for the owner's yes (notes/teks-screen-buttons.md)"},
+ {"key":"f57f6e0e9d08e98f","at":"+316","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
+ {"key":"fb878989078cee49","at":"+354","box":"a","what":"The new view only (html[data-teacher-view]): the page is titled as its tab; the classic view keeps its title"},
+diff --git a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
+index c407f01ccab4845ac06a2fd6937a870e783ad4ff..ddf9cd2c63821c160d10f442ddf4870c98e6e959 100644
+--- a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
++++ b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
+@@ -14,6 +14,7 @@
+ {"key":"2c3c8409200ebfa4","at":"+1018","box":"a","what":"NEEDS THE OWNER'S YES. F23: a class chosen while a screen opens is that screen's class, not the one's before it"},
+ {"key":"30e3416f5c69df2b","at":"+504","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"31882b1d81e232b8","at":"+40","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
++{"key":"32133f0511e7ff81","at":"+534","box":"a","what":"For the owner's yes: a lesson's card says where it stands in plain words; date boxes like the others; a shorter message (notes/walk-lesson-card.md)"},
+ {"key":"3308c301df591cd9","at":"+377","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
+ {"key":"341a0cb4443885b8","at":"+1660","box":"a","what":"Both views, every teacher: the Math Tools Lab line names no other product. The owner's yes"},
+ {"key":"359d1cfb0230dbd5","at":"+1531","box":"a","what":"Grades opens on a lesson the class has begun, for the owner's yes (notes/grades-opens-on-work.md)"},
+diff --git a/docs/plans/switch-ledger/src/app/teacher/assignmentsTabView.jsx.json b/docs/plans/switch-ledger/src/app/teacher/assignmentsTabView.jsx.json
+index 04f6a65c566cd8e1ba53639f00c538462732d6f7..713abfd6ad39480b42eb7702a1db25c2c655b7cc 100644
+--- a/docs/plans/switch-ledger/src/app/teacher/assignmentsTabView.jsx.json
++++ b/docs/plans/switch-ledger/src/app/teacher/assignmentsTabView.jsx.json
+@@ -1,13 +1,16 @@
+ [
+ {"key":"02a90ae2f492204a","at":"+32","box":"a","what":"NEEDS THE OWNER'S YES. G6: the keyboard goes to an assignment's dates and classes when they open, and back by the lesson when they close (WCAG 2.4.3)"},
++{"key":"04854841a65a6967","at":"+346,3","box":"a","what":"For the owner's yes: a lesson's card says where it stands in plain words; date boxes like the others; a shorter message (notes/walk-lesson-card.md)"},
+ {"key":"0d67fd8462fcff4b","at":"+19","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+ {"key":"1145f569c042b182","at":"+283","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on: the shared filter, and plain words in place of internal badges. nv is null in the classic view, which draws the same card and filter line as before"},
+ {"key":"12b2eb47de9b9df4","at":"+132","box":"a","what":"NEEDS THE OWNER'S YES. G6: the keyboard goes to an assignment's dates and classes when they open, and back by the lesson, or to the list's heading when the lesson has left the list, when they close (WCAG 2.4.3)"},
+ {"key":"1d52887822f3a122","at":"+100,6","box":"a","what":"NEEDS THE OWNER'S YES, not yet given: a visible change. Library, Assign to class, with a class selected: the lesson being assigned stays in the Assignments list until its class and date boxes are closed, and is counted there; before, the list was empty. Test: tests/browser/teacherWorkflow/journeys.mjs, journey L"},
++{"key":"20e4c54263b5fdc0","at":"+38,5","box":"a","what":"For the owner's yes: a lesson's card says where it stands in plain words; date boxes like the others; a shorter message (notes/walk-lesson-card.md)"},
+ {"key":"2190ff2ff0ba34db","at":"+345","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+ {"key":"281ce392a9ab0105","at":"+52","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+ {"key":"2c7843a5c6d73a00","at":"+255","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on: the shared filter, and plain words in place of internal badges. nv is null in the classic view, which draws the same card and filter line as before"},
+ {"key":"4a8740e4ba0e4153","at":"+27","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on: the shared filter, and plain words in place of internal badges. nv is null in the classic view, which draws the same card and filter line as before"},
++{"key":"4cd2d87693f1035d","at":"+259,2","box":"a","what":"For the owner's yes: a lesson's card says where it stands in plain words; date boxes like the others; a shorter message (notes/walk-lesson-card.md)"},
+ {"key":"4edb3e874d94b588","at":"+239,3","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on: the shared filter, and plain words in place of internal badges. nv is null in the classic view, which draws the same card and filter line as before"},
+ {"key":"5596c889eb27a5d8","at":"+205,2","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+ {"key":"586a36377cbc7aed","at":"+180","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on: the shared filter, and plain words in place of internal badges. nv is null in the classic view, which draws the same card and filter line as before"},
+diff --git a/docs/plans/switch-ledger/src/components/teacher/StudentsRoster.jsx.json b/docs/plans/switch-ledger/src/components/teacher/StudentsRoster.jsx.json
+index 0867c39984753408a080fe7dba7a1a057cbc010f..117328893cc73a41f7c1dc2e10dae109c20dad10 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/StudentsRoster.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/StudentsRoster.jsx.json
+@@ -11,9 +11,11 @@
+ {"key":"a0654d26262acc75","at":"+328","box":"a","what":"A teacher's view of a student's Math Path greets them first name first, for the owner's yes (notes/path-greets-by-name.md)"},
+ {"key":"a4d47b2f69da2f2b","at":"+190,20","box":"a","what":"\"Open full student record\", for the owner's yes (notes/open-full-student-record.md)"},
+ {"key":"b5a9035ec2061615","at":"+344","box":"a","what":"PROPOSED, Q349: Students, a student, Assignments marks a lesson whose Practice was excused by a Practice Pass, as the student drawer does. One question to the server for the class, when that tab opens"},
++{"key":"b7f1b7e0954180a7","at":"+366","box":"a","what":"For the owner's yes: a student's Account tab has a button to the page that sets the PIN (notes/walk-student-account-tab.md)"},
+ {"key":"c62de3463f6afeaf","at":"+353","box":"a","what":"The Students list says \"Establishing baseline\" once a row, for the owner's yes (notes/students-list-reads-clear.md)"},
+ {"key":"e0a556fe6b95cc33","at":"+236,2","box":"a","what":"The Students list says \"Establishing baseline\" once a row, for the owner's yes (notes/students-list-reads-clear.md)"},
+ {"key":"e1f9326b9978379a","at":"+360","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: the link on the Path tab opens the Path Simulator"},
+ {"key":"e2a40c8f8b67801d","at":"+191,2","box":"a","what":"PROPOSED, Q349: Students, a student, Assignments marks a lesson whose Practice was excused by a Practice Pass, as the student drawer does. One question to the server for the class, when that tab opens"},
++{"key":"ee864119a37cb1ca","at":"+301,2","box":"a","what":"For the owner's yes: a student's Account tab has a button to the page that sets the PIN (notes/walk-student-account-tab.md)"},
+ {"key":"faa3241be4bdd4e4","at":"+133,4","box":"a","what":"\"Open full student record\", for the owner's yes (notes/open-full-student-record.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/layout/partOnScreen.js.json b/docs/plans/switch-ledger/src/platform/layout/partOnScreen.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..4695e066f29de04093fee8a2c822e9921ca246f7
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/layout/partOnScreen.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"d8ee467455fcdb00","at":"+1,23 (added)","box":"a","what":"For the owner's yes: on a phone the part of Mastery asked for is on the screen; Edit name's buttons stand together (notes/walk-mastery-and-names-on-a-phone.md)"}
++]
+diff --git a/src/SignInAccess.jsx b/src/SignInAccess.jsx
+index ecf5479cb7ca40a18cbd5efd8e9f4d4213375a91..516f66346eaa082a490b9a060851fbed8f6c1f3e 100644
+--- a/src/SignInAccess.jsx
++++ b/src/SignInAccess.jsx
+@@ -569,8 +569,11 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
+                   >
+                     <label style={{ fontSize: 'calc(12 * var(--mm-px))', fontWeight: 900, color: 'var(--mm-text)', flex: '1 1 170px' }}>First name<input required autoFocus value={nameEditor.firstName} onChange={(event) => setNameEditor((current) => ({ ...current, firstName: event.target.value, error: '' }))} maxLength={80} autoComplete="off" style={{ ...inputStyle, display: 'block', width: '100%', boxSizing: 'border-box', marginTop: 4, minHeight: 36 }} /></label>
+                     <label style={{ fontSize: 'calc(12 * var(--mm-px))', fontWeight: 900, color: 'var(--mm-text)', flex: '1 1 170px' }}>Last name<input required value={nameEditor.lastName} onChange={(event) => setNameEditor((current) => ({ ...current, lastName: event.target.value, error: '' }))} maxLength={80} autoComplete="off" style={{ ...inputStyle, display: 'block', width: '100%', boxSizing: 'border-box', marginTop: 4, minHeight: 36 }} /></label>
+-                    <button type="submit" disabled={savingName} style={{ ...primaryButton, minHeight: 36, opacity: savingName ? 0.6 : 1 }}>{savingName ? 'Saving…' : 'Save name'}</button>
+-                    <button type="button" disabled={savingName} onClick={() => setNameEditor(null)} style={{ ...quietButton, minHeight: 36 }}>Cancel</button>
++                    {/* Together, so that on a phone they take a line of their own. */}
++                    <span style={{ display: 'flex', gap: 8, whiteSpace: 'nowrap' }}>
++                      <button type="submit" disabled={savingName} style={{ ...primaryButton, minHeight: 36, opacity: savingName ? 0.6 : 1 }}>{savingName ? 'Saving…' : 'Save name'}</button>
++                      <button type="button" disabled={savingName} onClick={() => setNameEditor(null)} style={{ ...quietButton, minHeight: 36 }}>Cancel</button>
++                    </span>
+                     {nameEditor.error && <p role="alert" style={{ flex: '1 1 100%', margin: 0, color: 'var(--mm-error-text)', fontSize: 'calc(13 * var(--mm-px))' }}>{nameEditor.error}</p>}
+                   </form>
+                 )}
+diff --git a/src/TexasStandardsDashboard.jsx b/src/TexasStandardsDashboard.jsx
+index af7b1ca61e78a011c32369ba940a6c3d7191ac96..f9fe77505a6a99b50ec843915a5aabc12c4a3707 100644
+--- a/src/TexasStandardsDashboard.jsx
++++ b/src/TexasStandardsDashboard.jsx
+@@ -1,4 +1,4 @@
+-import { useCallback, useEffect, useMemo, useState } from 'react';
++import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+ import {
+   ALGEBRA_I_REPORTING_CATEGORIES,
+   TEXAS_MATH_ACTIVE_COURSES,
+@@ -15,6 +15,7 @@ import {
+   buildItemAnalytics,
+   buildStandardsExportPayload,
+ } from './masteryEngine.js';
++import { keepPartOnScreen } from './platform/layout/partOnScreen.js';
+ import { legacyPerformanceTone, toneChip } from './platform/profile/performanceTone.js';
+ import { itemsForClass } from './platform/mastery/itemsForClass.js';
+ import { compareStudentsByName, formatStudentName, studentIdLabel } from './platform/studentName.js';
+@@ -331,6 +332,14 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments
+ 
+   // Is the matrix wider than its box just now? Then the words above it say that it slides.
+   const [matrixSlides, setMatrixSlides] = useState(false);
++  // New teacher view: the part just asked for is on the screen (partOnScreen.js). Not on the first drawing, only on a press.
++  const viewRow = useRef(null);
++  const shownView = useRef(view);
++  useEffect(() => {
++    if (shownView.current === view) return;
++    shownView.current = view;
++    if (typeof document !== 'undefined' && document.documentElement.dataset.teacherView === 'new') keepPartOnScreen(viewRow.current);
++  }, [view]);
+   const matrixBox = useCallback((box) => {
+     if (!box) return undefined;
+     const watch = new ResizeObserver(() => setMatrixSlides(box.scrollWidth - box.clientWidth > 1));
+@@ -381,7 +390,7 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments
+         </div>
+       </div>
+ 
+-      <div style={{ display: 'flex', gap: '7px', flexWrap: 'wrap', margin: '14px 0 10px' }}>
++      <div ref={viewRow} style={{ display: 'flex', gap: '7px', flexWrap: 'wrap', margin: '14px 0 10px' }}>
+         {/* A little smaller than other chips: all six stay on one line on a school laptop (1366 wide). */}
+         {viewButtons.map(([key, label]) => (
+           <button key={key} type="button" className="tw-chip" aria-pressed={view === key} onClick={() => setView(key)} style={{ padding: '0 9px', fontSize: 'calc(12 * var(--mm-px))' }}>{label}</button>
+diff --git a/src/app/teacher/TeacherWorkspace.jsx b/src/app/teacher/TeacherWorkspace.jsx
+index 4484deced6cf53c35c7031b99dbc0ffffd86699e..e96bfefd9c9d4978b5ab93f4715532e08d903759 100644
+--- a/src/app/teacher/TeacherWorkspace.jsx
++++ b/src/app/teacher/TeacherWorkspace.jsx
+@@ -539,7 +539,7 @@ export default function TeacherWorkspace({
+     setTeacherTab('assignments');
+     answerNotices(toastInfo(
+       'Choose the class and dates',
+-      'This Library lesson will stay reusable. After you choose a class, Assignment Review will preserve the exact questions and publish the saved Google Classroom post, notes, resources, and grade-passback settings.',
++      'The lesson stays in the Library, to use again.',
+     ));
+   };
+ 
+diff --git a/src/app/teacher/assignmentsTabView.jsx b/src/app/teacher/assignmentsTabView.jsx
+index fcfecbbf6c902ac6e3f729789a3eb05d758fcd56..e05c9d59baef0f783ea1a9561f64b2142e90679c 100644
+--- a/src/app/teacher/assignmentsTabView.jsx
++++ b/src/app/teacher/assignmentsTabView.jsx
+@@ -35,6 +35,11 @@ import { datesFormFocus } from './datesFormFocus.js';
+ // Whether the district has a learning management system MathMaster publishes to (its lmsSync switch).
+ const DISTRICT_HAS_LMS = districtScreenOn('teacher.classroom');
+ 
++// Where a lesson stands, in the words of the "Show" filter above the list.
++const LIFECYCLE_BADGE = { onTime: 'ACTIVE', late: 'LATE WINDOW', scheduled: 'SCHEDULED', closed: 'CLOSED' };
++// A date box of the Dates and classes form, with the edge every other box has.
++const dateBox = { display: 'block', marginTop: '5px', padding: '8px 10px', border: '1px solid var(--mm-border)', borderRadius: '8px', background: 'var(--mm-surface)', color: 'var(--mm-text)', font: 'inherit', fontWeight: 400 };
++
+ export function renderAssignmentsTab(scope) {
+   const {
+     AssignmentIntake,
+@@ -251,7 +256,8 @@ export function renderAssignmentsTab(scope) {
+                           {!nv && <span style={{ padding: '4px 8px', borderRadius: '999px', fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900, background: 'var(--mm-primary-soft)', color: 'var(--mm-primary-text)' }}>{contentVersionLabel(assignment)}</span>}
+                           {hasContentUpgrade && <span style={{ padding: '4px 8px', borderRadius: '999px', fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900, background: 'var(--mm-warning-bg)', color: 'var(--mm-warning-text)' }}>{nv ? 'NEWER VERSION AVAILABLE' : `V${contentVersionOf(contentUpgradeTarget)} AVAILABLE`}</span>}
+                           {recoveryCanBeAdded && <button type="button" data-recovery-can-be-added={assignment.id} onClick={() => openAssignmentHub(assignment.id)} title="Open the assignment details to review and approve Recovery versions for its Warm-Up and DOL." style={{ padding: '4px 8px', borderRadius: '999px', fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900, background: 'var(--mm-info-bg)', color: 'var(--mm-info-text)', border: '1px solid var(--mm-info-border)', cursor: 'pointer' }}>RECOVERY CAN BE ADDED</button>}
+-                          <span style={{ padding: '4px 8px', borderRadius: '999px', fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900, background: lifecycle.isPracticeOnly ? 'var(--mm-surface-control)' : lifecycle.isLate ? 'var(--mm-warning-soft)' : 'var(--mm-success-bg)', color: lifecycle.isPracticeOnly ? 'var(--mm-text)' : lifecycle.isLate ? 'var(--mm-warning-text)' : 'var(--mm-success-text)' }}>{lifecycle.isPracticeOnly ? 'PRACTICE ONLY' : lifecycle.status.toUpperCase()}</span>
++                          {/* A Library copy is with no class, so it is not active: its own badge says so. */}
++                          {!isLibraryAssignment(assignment) && <span style={{ padding: '4px 8px', borderRadius: '999px', fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900, background: lifecycle.isPracticeOnly ? 'var(--mm-surface-control)' : lifecycle.isLate ? 'var(--mm-warning-soft)' : 'var(--mm-success-bg)', color: lifecycle.isPracticeOnly ? 'var(--mm-text)' : lifecycle.isLate ? 'var(--mm-warning-text)' : 'var(--mm-success-text)' }}>{lifecycle.isPracticeOnly ? 'PRACTICE ONLY' : LIFECYCLE_BADGE[lifecycle.status]}</span>}
+                           <span style={{ padding: '4px 8px', borderRadius: '999px', fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900, background: 'var(--mm-primary-soft)', color: 'var(--mm-primary-text)' }}>{assignmentType === 'notesClasswork' ? 'NOTES / CLASSWORK' : assignmentType.toUpperCase()}</span>
+                           {!nv && (hasSectionVersions ? <span style={{ padding: '4px 8px', borderRadius: '999px', fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900, background: 'var(--mm-accent-soft)', color: 'var(--mm-accent-text)' }}>SECTION VERSIONS</span> : assignmentVariantMode === 'shared' && <span style={{ padding: '4px 8px', borderRadius: '999px', fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900, background: 'var(--mm-success-bg)', color: 'var(--mm-success-text)' }}>SHARED VERSION</span>)}
+                           {assignment.archived && <span style={{ padding: '4px 8px', borderRadius: '999px', fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900, background: 'var(--mm-surface-control)', color: 'var(--mm-text-muted)' }}>ARCHIVED</span>}
+@@ -337,9 +343,9 @@ export function renderAssignmentsTab(scope) {
+                     )}
+                     {editingAssignmentId === assignment.id && (
+                       <div ref={datesFormFocus} role="group" aria-label={`Dates and classes: ${assignment.title}`} tabIndex={-1} style={{ marginTop: '15px', paddingTop: '15px', borderTop: '1px solid var(--mm-border)', display: 'flex', gap: '12px', flexWrap: 'wrap', alignItems: 'end' }}>
+-                        <label style={{ fontWeight: 'bold' }}>Regular due <input type="datetime-local" value={editingAssignmentDates.dueAt} onChange={(event) => setEditingAssignmentDates((current) => ({ ...current, dueAt: event.target.value }))} style={{ display: 'block', padding: '8px', marginTop: '5px' }} /></label>
+-                        <label style={{ fontWeight: 'bold' }}>Final late due <input type="datetime-local" value={editingAssignmentDates.lateDueAt} onChange={(event) => setEditingAssignmentDates((current) => ({ ...current, lateDueAt: event.target.value }))} style={{ display: 'block', padding: '8px', marginTop: '5px' }} /></label>
+-                        {hasDOL && <label style={{ fontWeight: 'bold' }}>DOL instructional date <input type="date" value={editingAssignmentDates.dolInstructionDate || ''} onChange={(event) => setEditingAssignmentDates((current) => ({ ...current, dolInstructionDate: event.target.value }))} style={{ display: 'block', padding: '8px', marginTop: '5px' }} /></label>}
++                        <label style={{ fontWeight: 'bold' }}>Regular due <input type="datetime-local" value={editingAssignmentDates.dueAt} onChange={(event) => setEditingAssignmentDates((current) => ({ ...current, dueAt: event.target.value }))} style={dateBox} /></label>
++                        <label style={{ fontWeight: 'bold' }}>Final late due <input type="datetime-local" value={editingAssignmentDates.lateDueAt} onChange={(event) => setEditingAssignmentDates((current) => ({ ...current, lateDueAt: event.target.value }))} style={dateBox} /></label>
++                        {hasDOL && <label style={{ fontWeight: 'bold' }}>DOL instructional date <input type="date" value={editingAssignmentDates.dolInstructionDate || ''} onChange={(event) => setEditingAssignmentDates((current) => ({ ...current, dolInstructionDate: event.target.value }))} style={dateBox} /></label>}
+                         <div style={{ flex: '1 1 100%', display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                           {classes.filter((entry) => entry?.status !== 'archived' && entry?.classId).map((classRecord) => {
+                             const selected = editingAssignmentDates.assignedClassIds?.includes(classRecord.classId);
+diff --git a/src/components/teacher/StudentsRoster.jsx b/src/components/teacher/StudentsRoster.jsx
+index e3ace463f6309c6aacd4d307c21bdfbce7532f66..dc23a3686d8a9b58ac06f1e1ea4a1dd312a21746 100644
+--- a/src/components/teacher/StudentsRoster.jsx
++++ b/src/components/teacher/StudentsRoster.jsx
+@@ -298,6 +298,8 @@ export default function StudentsRoster({
+         classPeriod: selected.classPeriod,
+       }),
+     });
++    // The page's name in the view that is on.
++    const accountsPage = typeof document !== 'undefined' && document.documentElement.dataset.teacherView === 'new' ? 'Accounts' : 'Student Access';
+     return (
+       <div style={{ textAlign: 'left' }}>
+         <button type="button" onClick={() => setSelectedId(null)} style={{ border: 0, background: 'transparent', color: 'var(--mm-primary)', fontWeight: 900, padding: 0, cursor: 'pointer' }}>← All students</button>
+@@ -361,7 +363,7 @@ export default function StudentsRoster({
+ 
+         {detailTab === 'supports' && <section style={{ padding: 18, border: '1px solid var(--mm-border)', borderRadius: 10 }}><SupportProfileEditor student={selected} teacherEmail={teacherEmail} onSaved={onSupportProfileSaved} /></section>}
+ 
+-        {detailTab === 'account' && <section style={{ padding: 18, border: '1px solid var(--mm-border)', borderRadius: 10 }}><h3 style={{ marginTop: 0 }}>Account</h3><p style={{ color: 'var(--mm-text-muted)' }}>Student PIN and Google-link support is available from Student Access.</p>{isRootAdmin && <div style={{ marginTop: 18, padding: 14, border: '1px solid var(--mm-error-border-soft)', borderRadius: 9, background: 'var(--mm-error-bg)' }}><strong style={{ color: 'var(--mm-error-text)' }}>Danger Zone</strong><p style={{ color: 'var(--mm-text-muted)' }}>Permanent account and data erasure requires the protected Administration workspace and typed confirmation.</p><button type="button" onClick={onOpenAdministration} style={{ padding: '9px 13px', border: 0, borderRadius: 7, background: '#b3261e', color: '#fff', fontWeight: 900 }}>Open Administration</button></div>}</section>}
++        {detailTab === 'account' && <section style={{ padding: 18, border: '1px solid var(--mm-border)', borderRadius: 10 }}><h3 style={{ marginTop: 0 }}>Account</h3><p style={{ color: 'var(--mm-text-muted)' }}>A student&apos;s PIN and Google sign-in are set on the {accountsPage} page.</p>{onSelectTab && <button type="button" className="tw-btn tw-btn--sm" onClick={() => onSelectTab('access')}>Open {accountsPage}</button>}{isRootAdmin && <div style={{ marginTop: 18, padding: 14, border: '1px solid var(--mm-error-border-soft)', borderRadius: 9, background: 'var(--mm-error-bg)' }}><strong style={{ color: 'var(--mm-error-text)' }}>Danger Zone</strong><p style={{ color: 'var(--mm-text-muted)' }}>Permanent account and data erasure requires the protected Administration workspace and typed confirmation.</p><button type="button" onClick={onOpenAdministration} style={{ padding: '9px 13px', border: 0, borderRadius: 7, background: '#b3261e', color: '#fff', fontWeight: 900 }}>Open Administration</button></div>}</section>}
+         </div>
+       </div>
+     );
+diff --git a/src/platform/layout/partOnScreen.js b/src/platform/layout/partOnScreen.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..aae32d907b60e42784acda502cbfb31b2f9982de
+--- /dev/null
++++ b/src/platform/layout/partOnScreen.js
+@@ -0,0 +1,23 @@
++/*
++ * A row of buttons that change what stands under it. On a phone the row can be near the foot of the screen, and what
++ * a press opens is below it: nothing seems to happen. With little room left under the row, the page moves so that the
++ * row is at its top and the answer under it. With room, nothing moves. It jumps, so there is no motion to reduce.
++ */
++const ROOM = 240;
++const GAP = 8;
++
++// How far down the new teacher view's bar reaches. Read from the bar: on a narrow phone, or with large text, it takes
++// more lines than the page's own scroll-padding allows for, and what was moved to the top stood under it.
++const barFoot = (win) => win.document?.querySelector?.('.tn-top')?.getBoundingClientRect().bottom || 0;
++
++const moveToTop = (part, win) => {
++  part.scrollIntoView({ block: 'start' });
++  const covered = barFoot(win) + GAP - part.getBoundingClientRect().top;
++  if (covered > GAP) win.scrollBy(0, -covered);
++};
++
++export const keepPartOnScreen = (row, win = window) => {
++  if (!row || win.innerHeight - row.getBoundingClientRect().bottom >= ROOM) return false;
++  moveToTop(row, win);
++  return true;
++};
+diff --git a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
+index 81aa421eda4b9867e72697418b530ec98a1503ce..ad1a5cb5c6e2cbf20df7d07f5e3cc5ae8b78b2cd 100644
+--- a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
++++ b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
+@@ -193,6 +193,81 @@ const JOURNEYS = [
+     if (paler.palest > paler.live * 0.7) throw new Error(`a shut arrow is as strong as a live button: ${JSON.stringify(paler)}`);
+     await done('editor-left');
+   }],
++  ['lessonCard', 'Assignments: a card says where its lesson stands in the filter\'s words, and the date boxes look like the others', async (page, done) => {
++    await place(page, 'plan');
++    await tab(page, 'Assignments');
++    const cards = page.locator('[data-assignment-card]');
++    await cards.first().waitFor({ timeout: WAIT });
++    await page.locator('.mm-dashboard-content details').evaluateAll((folds) => folds.slice(1).forEach((fold) => { fold.open = true; }));
++    const said = (await cards.allInnerTexts()).join('\n');
++    if (/ONTIME/.test(said)) throw new Error('a card says ONTIME');
++    if (!/\bACTIVE\b/.test(said)) throw new Error('no card says ACTIVE');
++    const library = cards.filter({ hasText: 'NOT ASSIGNED' });
++    if (!await library.count()) throw new Error('no Library copy was there to check');
++    if (/\bACTIVE\b/.test((await library.allInnerTexts()).join())) throw new Error('a lesson no class has is called active');
++    await page.getByRole('button', { name: /^More actions for / }).first().click();
++    await page.getByRole('menuitem', { name: 'Dates & Classes' }).click();
++    const box = page.getByLabel(/^Regular due/);
++    await box.waitFor({ timeout: WAIT });
++    const edge = await box.evaluate((node) => getComputedStyle(node).borderTopStyle);
++    if (edge !== 'solid') throw new Error(`the date box has the browser's own edge (${edge})`);
++    await box.scrollIntoViewIfNeeded();
++    await done('lesson-card');
++  }],
++  ['account', 'a student\'s Account tab opens the page that sets the PIN', async (page, done) => {
++    await place(page, 'students');
++    await page.locator('.mm-dashboard-content table tbody tr').first().getByRole('button', { name: /^Open/ }).click();
++    await page.getByRole('tab', { name: 'Account', exact: true }).click();
++    const open = page.getByRole('button', { name: 'Open Accounts', exact: true });
++    await open.waitFor({ timeout: WAIT });
++    if (/Student Access/.test(await page.locator('.mm-dashboard-content').innerText())) throw new Error('it names a page this view does not have');
++    await done('account');
++    await open.click();
++    await page.locator('.tn-tabs [aria-current="page"]', { hasText: 'Accounts' }).waitFor({ timeout: WAIT });
++  }],
++  ['masteryPart', 'Mastery: the part that was asked for is on the screen', async (page, done) => {
++    await place(page, 'grading');
++    await tab(page, 'Mastery');
++    for (const [name, opens] of [['CCMR Readiness', 'Course knowledge and transfer'], ['Demand & Complexity', 'Cognitive demand and complexity']]) {
++      await page.evaluate(() => window.scrollTo(0, 0));
++      await page.locator('[data-screen="mastery"]').getByRole('button', { name, exact: true }).click();
++      const heading = page.getByRole('heading', { name: opens });
++      await heading.waitFor({ timeout: WAIT });
++      await page.waitForTimeout(300);
++      const at = await heading.boundingBox();
++      // Its heading, and at least some of what is under it, above the phone's bar of places.
++      const foot = page.viewportSize().height - (page.viewportSize().width < 600 ? 60 : 0);
++      if (at.y < 0 || at.y > foot - 100) throw new Error(`${name}: its heading is at ${Math.round(at.y)} of ${foot}`);
++    }
++    await done('mastery-part');
++    // The bar at the top takes more lines on a narrow phone and with large text: it never covers the buttons themselves.
++    const cdp = await page.context().newCDPSession(page);
++    const size = page.viewportSize();
++    for (const [width, scale] of [[320, 1], [size.width, 1.5], [size.width, 2]]) {
++      await page.setViewportSize({ width, height: size.height });
++      await cdp.send('Page.setFontSizes', { fontSizes: { standard: 16 * scale, fixed: Math.round(13 * scale) } });
++      for (const name of ['CCMR Readiness', 'Demand & Complexity']) {
++        await page.evaluate(() => window.scrollTo(0, 0));
++        await page.locator('[data-screen="mastery"]').getByRole('button', { name, exact: true }).click();
++        await page.waitForTimeout(300);
++        const bar = await page.locator('.tn-top').evaluate((node) => node.getBoundingClientRect().bottom);
++        const row = await page.locator('[data-screen="mastery"]').getByRole('button', { name: 'Student Matrix', exact: true }).evaluate((node) => node.getBoundingClientRect().top);
++        // Pressed from the top of the page, so the buttons are under the bar only if the page was moved too far.
++        if (row < bar) throw new Error(`${width} wide, text ${scale * 100}%, ${name}: the buttons start at ${Math.round(row)}, under a bar that ends at ${Math.round(bar)}`);
++      }
++    }
++  }],
++  ['nameForm', 'Accounts, Edit name: Save and Cancel stand side by side, and the two names are of one width', async (page, done) => {
++    await place(page, 'setup');
++    await tab(page, 'Accounts');
++    await page.getByRole('button', { name: /^Edit name for / }).first().click();
++    const form = page.getByRole('form', { name: /^Edit name for / });
++    await form.waitFor({ timeout: WAIT });
++    const [save, cancel, first, last] = await Promise.all([form.getByRole('button', { name: 'Save name' }), form.getByRole('button', { name: 'Cancel' }), form.getByLabel('First name'), form.getByLabel('Last name')].map((part) => part.boundingBox()));
++    if (Math.abs(save.y - cancel.y) > 2) throw new Error(`Save is at ${Math.round(save.y)} and Cancel at ${Math.round(cancel.y)}`);
++    if (Math.abs(first.width - last.width) > 2) throw new Error(`the names are ${Math.round(first.width)} and ${Math.round(last.width)} wide`);
++    await done('name-form');
++  }],
+   ['slides', 'on a phone a table that goes on past its edge is shaded there, until its end is reached', async (page, done) => {
+     // How dark the last pixels before a box's right edge are, beside the middle of the box, on a line with no words.
+     const edge = async (box) => {
+diff --git a/tests/platform/assignmentLibrary.test.mjs b/tests/platform/assignmentLibrary.test.mjs
+index 57e3c16732406713fb18c1849e017c267b7e1bbd..bed0393e829ba948ee05ab4c4c5399414c664d52 100644
+--- a/tests/platform/assignmentLibrary.test.mjs
++++ b/tests/platform/assignmentLibrary.test.mjs
+@@ -188,5 +188,5 @@ test('Library UI exposes a direct Assign to class action instead of forcing expo
+   assert.match(source, />\s*Assign to class\s*</);
+   assert.match(app, /onAssignAssignment=\{beginAssignLibraryAssignment\}/);
+   // The handler itself stays in App.
+-  assert.match(appAndTeacherWorkspaceSource(), /publish the saved Google Classroom post, notes, resources, and grade-passback settings/);
++  assert.match(appAndTeacherWorkspaceSource(), /'Choose the class and dates',\s*'The lesson stays in the Library, to use again\.'/);
+ });
+diff --git a/tests/platform/partOnScreen.test.mjs b/tests/platform/partOnScreen.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..f8de8e82a4ef7d062f51b4937061c06eaf7a290e
+--- /dev/null
++++ b/tests/platform/partOnScreen.test.mjs
+@@ -0,0 +1,40 @@
++/* What a press opens under a row of buttons is brought on to the screen, clear of the bar at the top, and nothing moves
++ * when it is there already (docs/handoffs/lanes/walk-new-teacher-view.md, row 26). */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { keepPartOnScreen } from '../../src/platform/layout/partOnScreen.js';
++
++// A page whose own scroll-padding is 116 pixels, and a bar that reaches down to `bar`.
++const page = ({ top, height = 100, bar = 0 }) => {
++  const asked = [];
++  const part = {
++    getBoundingClientRect: () => ({ top, bottom: top + height }),
++    scrollIntoView: (how) => { asked.push(how); top = 116; },
++  };
++  const win = {
++    innerHeight: 844,
++    document: { querySelector: (what) => (bar && what === '.tn-top' ? { getBoundingClientRect: () => ({ bottom: bar }) } : null) },
++    scrollBy: (_left, by) => { top -= by; },
++  };
++  return { part, win, asked, top: () => top };
++};
++
++test('with little room under the row, the page puts the row at its top, at once', () => {
++  const low = page({ top: 600, bar: 108 });
++  assert.equal(keepPartOnScreen(low.part, low.win), true);
++  assert.deepEqual(low.asked, [{ block: 'start' }], 'and no smooth motion is asked for');
++  assert.equal(low.top(), 116, 'the bar ends above it, so it stays where the page put it');
++});
++
++test('a bar of more lines than the page allows for does not cover the row', () => {
++  const low = page({ top: 600, bar: 159 });
++  keepPartOnScreen(low.part, low.win);
++  assert.equal(low.top(), 167);
++});
++
++test('with room under it, or no row, nothing moves', () => {
++  const high = page({ top: 300, bar: 108 });
++  assert.equal(keepPartOnScreen(high.part, high.win), false);
++  assert.deepEqual(high.asked, []);
++  assert.equal(keepPartOnScreen(null, high.win), false);
++});
