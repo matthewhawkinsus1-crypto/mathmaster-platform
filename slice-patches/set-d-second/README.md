@@ -3,7 +3,8 @@
 One series of 17 commits, one file each (`git am slice-patches/set-d-second/*.patch`). It takes the place of `../set-d/`, which does not build on this base.
 
 - **Base:** `28507a81623173748716a248d06902c7a150eeb3`, the head of `claude/pr-second-set-25-december` (#1014), tree `5510b7af0109bc653eae683e6c0126a1402ef6c9`.
-- **End tree:** `a198236798d2a1ed795e1e67c00616057187a3d5`.
+- **End tree:** `a198236798d2a1ed795e1e67c00616057187a3d5`. #1014's head has since moved to `a76f6c2ec6d0`, seven lines in one browser check: the same files apply, end tree `65e516dceda9…` (audit one's figure).
+- **Audit one: TAKE AS A WHOLE** (22:21 UTC, 25 December), ready with the browser jobs below.
 - **Owner's yes:** O88, 25 December, 16:22 UTC: in, switched off.
 
 ## What changed from the first folder, and why
@@ -32,7 +33,7 @@ The other commits add and take away the same lines as in the first folder. The t
 | Server tests on the emulator: this tool's, and the blank answer's | 9 of 9 |
 | Built site, every switch off, against the base's | byte for byte the same, 824 files; first load +0, +0, +0 |
 | First load with this switch on, for the day it is asked | +0, +344, +355 bytes (sign-in, student Home, teacher Home); the budget check passes both ways |
-| Browser jobs on the end tree | RUNNING |
+| Browser jobs on the end tree, rig `308fa23a5` | 7 asked for, 7 ran, 7 pass, no alarm: `polish-screens`, `teacher-new-view`, `pass3-student-screens`, `pass3-student-screens-2` (the tool's own page and the real app are in it), the Math Tools Lab's three accessibility jobs. CI will run more; those were not run |
 | Tests lost | none |
 
 - **At release:** no rules, no indexes; the function `ingestStudentSubmissions`, and the rest of `gradingFunctions.js`, which loads the same shared files. With the switch off none acts differently.

@@ -4,7 +4,11 @@ Branch `claude/lane-build-gate-rider`, cut from main `3c11bfcefb1f3108f362378d71
 
 ## State (25 December 2026)
 
-**22:00 UTC. Set D on the integrator's second joined set, #1014's head `28507a816231`: 17 commits in `slice-patches/set-d-second/`, end tree `a198236798d2…`.** What moved, why, and every count are in its README. Its seven browser jobs are running; it is not delivered until they are in. The red check named below is green on that head alone: the integrator's own commit cures it.
+**22:00 UTC. Set D on the integrator's second joined set, #1014's head `28507a816231`: 17 commits in `slice-patches/set-d-second/`, end tree `a198236798d2…`.** What moved, why, and every count are in its README. **READY (22:45 UTC): seven browser jobs asked for, 7 ran, 7 pass; audit one: TAKE AS A WHOLE.** In full:
+
+> Audit one to Gate Rider: set-d-second at 0f1d5b929d: TAKE AS A WHOLE; it becomes READY with your browser jobs on the end tree. Tree a198236798d2 on 28507a816231 rebuilt, ledger 0, 4,490 of 4,490 near tests, 17 of 17, built site byte for byte the same with the switch off. On #1014's new head a76f6c2ec6d0 the same 17 files give 65e516dceda9, ledger 0. A-LESSON-TWO-TEACHERS-SHARE 547e6974ee45, tree add3f47dd7eb on 92c7fee40ce2: TAKE on the yes; both of my points are mended. "with no teacher yet" is new wording the owner has not seen; I told the lead.
+
+Of the set: The red check named below is green on that head alone: the integrator's own commit cures it.
 
 **21:30 UTC.** Audit one took the co-teacher patch on the owner's yes, with two small points; both are mended in a new form, sha256 `547e6974ee45…`. In full:
 
