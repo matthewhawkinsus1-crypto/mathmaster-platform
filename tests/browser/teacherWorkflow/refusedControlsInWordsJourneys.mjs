@@ -91,6 +91,17 @@ for (const [label, width, height] of [['laptop', 1366, 768], ['phone', 390, 844]
     const setting = await refused('Could not save course settings', 'the course settings');
     if (SHOTS) { await setting.scrollIntoViewIfNeeded(); await page.screenshot({ path: path.join(SHOTS, 'refused-setting.png') }); }
     await clear();
+    // The bell times: refused, nothing at all was said.
+    await refuseWrite('settings/');
+    const saveDays = page.getByRole('button', { name: 'Save A/B Schedule', exact: true });
+    await saveDays.click();
+    const bells = await refused('Could not save the A/B schedule', 'the bell schedule');
+    if (SHOTS) { await bells.scrollIntoViewIfNeeded().catch(() => {}); await page.screenshot({ path: path.join(SHOTS, 'refused-bells.png') }); }
+    await clear();
+    await saveDays.click();
+    await page.locator('.mm-toast', { hasText: 'A/B schedule saved' }).waitFor({ timeout: 15000 }).catch(() => {});
+    check(await page.locator('.mm-toast', { hasText: 'A/B schedule saved' }).count() === 1, `${label}: the next try saves the bell schedule`);
+    await clear();
     await go(/Attendance History/);
     const late = page.locator('main').getByRole('button', { name: 'Late', exact: true }).first();
     await refuseWrite('');

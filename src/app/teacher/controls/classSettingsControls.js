@@ -56,15 +56,20 @@ export function createClassSettingsControls(
   };
 
   const handleSaveClassSchedule = async () => {
-    const scheduleRef = sharedSettingRef(db, 'classSchedule');
-    // TC01 (the owner, 2026-10-23): each date whose A/B day this save changes
-    // is stamped with the server's clock, so a Test day whose A/B day is set
-    // only after its class met is never read as missed.
-    const saved = await getDoc(scheduleRef);
-    const normalized = withDayTypeSetAt(saved.exists() ? saved.data() : null, normalizeSchedule(classSchedule), serverTimestamp());
-    await setDoc(scheduleRef, normalized);
-    setClassSchedule(normalized);
-    toastSuccess('A/B schedule saved', 'DOL windows now use the selected A/B day and any date-specific bell schedule.');
+    try {
+      const scheduleRef = sharedSettingRef(db, 'classSchedule');
+      // TC01 (the owner, 2026-10-23): each date whose A/B day this save changes
+      // is stamped with the server's clock, so a Test day whose A/B day is set
+      // only after its class met is never read as missed.
+      const saved = await getDoc(scheduleRef);
+      const normalized = withDayTypeSetAt(saved.exists() ? saved.data() : null, normalizeSchedule(classSchedule), serverTimestamp());
+      await setDoc(scheduleRef, normalized);
+      setClassSchedule(normalized);
+      toastSuccess('A/B schedule saved', 'DOL windows now use the selected A/B day and any date-specific bell schedule.');
+    } catch (error) {
+      console.error(error);
+      toastError('Could not save the A/B schedule', refusedInWords(error));
+    }
   };
 
   const handleUpdateCourseProfile = (period, patch) => {
