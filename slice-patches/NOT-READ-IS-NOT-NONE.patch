@@ -42,10 +42,10 @@ index b8b05dc8c..14889e714 100644
 +{"key":"e0e09a396e77c225","at":"+180","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"}
  ]
 diff --git a/docs/plans/switch-ledger/src/ClassroomManagerV2.jsx.json b/docs/plans/switch-ledger/src/ClassroomManagerV2.jsx.json
-index f312e46c6..8138925a8 100644
+index a84ac817f..81c206e74 100644
 --- a/docs/plans/switch-ledger/src/ClassroomManagerV2.jsx.json
 +++ b/docs/plans/switch-ledger/src/ClassroomManagerV2.jsx.json
-@@ -1,8 +1,11 @@
+@@ -1,9 +1,12 @@
  [
  {"key":"10656dbbf9c7014c","at":"+1198","box":"a","what":"The Google Classroom page counts its steps in order, for the owner's yes (notes/classroom-steps-in-order.md)"},
  {"key":"14db6ad01333570c","at":"+981","box":"a","what":"The Google Classroom page counts its steps in order, for the owner's yes (notes/classroom-steps-in-order.md)"},
@@ -53,11 +53,12 @@ index f312e46c6..8138925a8 100644
  {"key":"202b6daf619de043","at":"+718","box":"a","what":"The Google Classroom page counts its steps in order, for the owner's yes (notes/classroom-steps-in-order.md)"},
  {"key":"2a0785dfe2862780","at":"+1130","box":"a","what":"The Google Classroom page counts its steps in order, for the owner's yes (notes/classroom-steps-in-order.md)"},
 +{"key":"31fd5b2ec774fe8e","at":"+166,3","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
+ {"key":"3a41b3912002e563","at":"+303","box":"a","what":"NEEDS THE OWNER'S YES (new words): the manager's status line says the notes and the post are ready, not that AI prepared them (notes/who-wrote-the-lesson.md)"},
 +{"key":"40fdfe1f2836bf78","at":"+248,5","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
+ {"key":"4ca90308ab5194c3","at":"+524","box":"a","what":"No screen says who wrote a lesson; the owner's Q490 (notes/who-wrote-the-lesson.md)"},
  {"key":"51553083ff70487c","at":"+1140","box":"a","what":"The Google Classroom page counts its steps in order, for the owner's yes (notes/classroom-steps-in-order.md)"},
  {"key":"5224bfdad72c3e81","at":"+1127,2","box":"a","what":"The Google Classroom page counts its steps in order, for the owner's yes (notes/classroom-steps-in-order.md)"},
- {"key":"5459f9d6a5bcca22","at":"+1049","box":"a","what":"The Google Classroom page counts its steps in order, for the owner's yes (notes/classroom-steps-in-order.md)"},
-@@ -10,12 +13,18 @@
+@@ -12,12 +15,18 @@
  {"key":"68fa7969ce80d589","at":"+653","box":"a","what":"The Google Classroom page counts its steps in order, for the owner's yes (notes/classroom-steps-in-order.md)"},
  {"key":"73b9c3b96a84b066","at":"+1154","box":"a","what":"The Google Classroom page counts its steps in order, for the owner's yes (notes/classroom-steps-in-order.md)"},
  {"key":"7582c69ae1b0b13d","at":"+542","box":"a","what":"The Google Classroom page counts its steps in order, for the owner's yes (notes/classroom-steps-in-order.md)"},
@@ -75,7 +76,7 @@ index f312e46c6..8138925a8 100644
 +{"key":"c9dcd2d551fea480","at":"+651","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
  {"key":"cd361b2cab3e7460","at":"+241","box":"a","what":"The Google Classroom page counts its steps in order, for the owner's yes (notes/classroom-steps-in-order.md)"},
  {"key":"cd693aef8250a90f","at":"+747","box":"a","what":"a made-up sample name, for the owner's yes (notes/sample-names.md)"},
- {"key":"e7767bdc498f1de5","at":"+765","box":"a","what":"The Google Classroom page counts its steps in order, for the owner's yes (notes/classroom-steps-in-order.md)"}
+ {"key":"d11d5cfb531710b1","at":"+900","box":"a","what":"No screen says who wrote a lesson; the owner's Q490 (notes/who-wrote-the-lesson.md)"},
 diff --git a/docs/plans/switch-ledger/src/SignInAccess.jsx.json b/docs/plans/switch-ledger/src/SignInAccess.jsx.json
 index 3d916d18d..026851b38 100644
 --- a/docs/plans/switch-ledger/src/SignInAccess.jsx.json
@@ -105,39 +106,39 @@ index 3d916d18d..026851b38 100644
 +{"key":"f47e3d45492809fb","at":"+98,2","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"}
  ]
 diff --git a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
-index 280f3aa5d..230d92c2d 100644
+index 4fdea1b4a..8d914dff6 100644
 --- a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
 +++ b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
 @@ -6,6 +6,7 @@
  {"key":"0728aa446e0537da","at":"+467","box":"a","what":"owner's yes to Q315, 23 December: Assignment Review no longer stores exit ticket timing off when nobody chose it (notes/exit-ticket-timing-never-set.md). Tests: exitTicketTimingNeverSet.test.mjs, exitTicketTimingNeverSet.mjs"},
  {"key":"0797bf14775218cd","at":"+1650","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
  {"key":"0829fea1fec26e0a","at":"+785,4","box":"a","what":"A content upgrade says it saved once, for the owner's yes (notes/upgrade-says-it-once.md)"},
-+{"key":"0a360caf37558649","at":"+1687","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
++{"key":"0a360caf37558649","at":"+1688","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
  {"key":"0dd684ef5647ec6b","at":"+1601","box":"a","what":"NEEDS THE OWNER'S YES. Hands Assignments and the Library the new view's values (null with it off), the shared filter among them"},
  {"key":"169479b2cb8adba8","at":"+408","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
  {"key":"246d1f69afdc2aae","at":"+647,4","box":"a","what":"NEEDS THE OWNER'S YES. F23: a tab change as a transition, so the old screen and the navigation stay while the new one loads (WCAG 2.4.3); it takes the class to open on, and the class bar tells it"},
-@@ -22,9 +23,12 @@
- {"key":"3a2866ca13c40485#2","at":"+1244","box":"a","what":"NEEDS THE OWNER'S YES: the settings guard (notes/settings-not-saved-over.md)"},
+@@ -23,9 +24,12 @@
+ {"key":"3a2866ca13c40485#2","at":"+1245","box":"a","what":"NEEDS THE OWNER'S YES: the settings guard (notes/settings-not-saved-over.md)"},
  {"key":"3a2fe65de03a72eb","at":"+1170","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
  {"key":"3a691883d6f46644","at":"+541,2","box":"a","what":"Grades opens on a lesson the class has begun, for the owner's yes (notes/grades-opens-on-work.md)"},
-+{"key":"3e31dd2dcafd38a9","at":"+1634","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
++{"key":"3e31dd2dcafd38a9","at":"+1635","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
  {"key":"40834356a72ac9f7","at":"+1350","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: the link on the Path tab opens the Path Simulator"},
- {"key":"454e66f94cd20a5a","at":"+1549","box":"a","what":"NEEDS THE OWNER'S YES: the settings guard (notes/settings-not-saved-over.md)"},
+ {"key":"454e66f94cd20a5a","at":"+1550","box":"a","what":"NEEDS THE OWNER'S YES: the settings guard (notes/settings-not-saved-over.md)"},
  {"key":"4729c7a30106a569","at":"+1096,2","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
-+{"key":"4bd2acda85901ffa","at":"+1227","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
-+{"key":"4bd2acda85901ffa#2","at":"+1651","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
++{"key":"4bd2acda85901ffa","at":"+1228","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
++{"key":"4bd2acda85901ffa#2","at":"+1652","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
  {"key":"4c5dc58995cd16f8","at":"+29","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
  {"key":"4ed5cb4978c3821f","at":"+35","box":"b","what":"Administration's Your school page, behind YOUR_SCHOOL (off, folded out of the build; notes/your-school.md). Owner's yes to build it: Q343"},
  {"key":"508216c92457de3d","at":"+1127","box":"a","what":"NEEDS THE OWNER'S YES. F23: the status line: opening, then open (WCAG 4.1.3)"},
-@@ -35,6 +39,7 @@
+@@ -36,6 +40,7 @@
  {"key":"5a6b1ebc24cba36d","at":"+605","box":"d","what":"Administration's Log Out goes through the same sign-out"},
  {"key":"5eb5a17ce8cc5f92","at":"+1061","box":"d","what":"the new view's Log Out goes through the same sign-out"},
  {"key":"638b9e51686ca8e3","at":"+325","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
-+{"key":"6851e6f0dc8bb168","at":"+1562","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
++{"key":"6851e6f0dc8bb168","at":"+1563","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
  {"key":"6a427b12627a6a48","at":"+53","box":"a","what":"\"Open full student record\", for the owner's yes (notes/open-full-student-record.md)"},
  {"key":"6bf87ec9c7f971cd","at":"+1319,2","box":"a","what":"\"Open full student record\", for the owner's yes (notes/open-full-student-record.md)"},
  {"key":"6cb18033628fe9f8","at":"+18","box":"a","what":"PROPOSED, Q349: the box on Home says what was and was not checked of this week's learning path: no class chosen, still reading, could not be read, too early in the week, or no one behind"},
-@@ -52,7 +57,6 @@
+@@ -53,7 +58,6 @@
  {"key":"848a38301eed0a56","at":"+783","box":"a","what":"A content upgrade says it saved once, for the owner's yes (notes/upgrade-says-it-once.md)"},
  {"key":"851da03042c646f8","at":"+1003,2","box":"a","what":"NEEDS THE OWNER'S YES. F23: a class chosen while a screen opens is that screen's class, not the one's before it"},
  {"key":"8774abfeae0f1872","at":"+656","box":"a","what":"NEEDS THE OWNER'S YES. F23: a class chosen while a screen opens is that screen's class, not the one's before it"},
@@ -145,27 +146,27 @@ index 280f3aa5d..230d92c2d 100644
  {"key":"8a4a5a8c5cba2aad","at":"+704","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
  {"key":"8b8a6db8efe9577e","at":"+1090,2","box":"a","what":"A teacher with no class is told who can give one (lesson review, student page); a refused save of a lesson says so; a class unticked and ticked again keeps its place"},
  {"key":"8d63ed0fbeaed80b","at":"+318,8","box":"d","what":"a teacher's sign-out, and a student who has left, delete the records this browser keeps for them (storedCopy.js), but never over anything typed on this visit to Home; a student's browser is as it was"},
-@@ -81,6 +85,7 @@
+@@ -82,6 +86,7 @@
  {"key":"b5854f133b51cc50","at":"+1192","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
  {"key":"b93f15b82b369b22","at":"+52","box":"a","what":"Grades opens on a lesson the class has begun, for the owner's yes (notes/grades-opens-on-work.md)"},
  {"key":"b9ceec5c1ba29401","at":"+56,0","box":"a","what":"Administration is offered on the server's answer at sign-in, not by comparing an address in the browser; the server's own checks are unchanged (tests/platform/administratorFromServer.test.mjs)"},
 +{"key":"b9e769a3a19114bd","at":"+50,2","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
- {"key":"bc7ac57c4ce65d43","at":"+1542,2","box":"a","what":"NEEDS THE OWNER'S YES: the settings guard (notes/settings-not-saved-over.md)"},
+ {"key":"bc7ac57c4ce65d43","at":"+1543,2","box":"a","what":"NEEDS THE OWNER'S YES: the settings guard (notes/settings-not-saved-over.md)"},
  {"key":"bcfa67dcb2312714","at":"+1690","box":"a","what":"Administration is offered on the server's answer at sign-in, not by comparing an address in the browser; the server's own checks are unchanged (tests/platform/administratorFromServer.test.mjs)"},
  {"key":"be85bc3edd9cf4f4","at":"+611,2","box":"b","what":"Administration's Your school page, behind YOUR_SCHOOL (off, folded out of the build; notes/your-school.md). Owner's yes to build it: Q343"},
-@@ -96,12 +101,15 @@
+@@ -97,12 +102,15 @@
  {"key":"dac028bf44b35d11","at":"+761","box":"a","what":"NEEDS THE OWNER'S YES. F23: every way to a screen from the navigation goes through the transition (WCAG 2.4.3)"},
  {"key":"df6f5838a2fde08f","at":"+1195","box":"a","what":"Administration is offered on the server's answer at sign-in, not by comparing an address in the browser; the server's own checks are unchanged (tests/platform/administratorFromServer.test.mjs)"},
  {"key":"e40196165c06f3ea","at":"+306,2","box":"a","what":"NEEDS THE OWNER'S YES. F23: a tab change is a transition (WCAG 2.4.3); a class for the screen on its way"},
-+{"key":"e454106554147181","at":"+1672","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
++{"key":"e454106554147181","at":"+1673","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
  {"key":"e73b04259e33d048","at":"+498","box":"a","what":"Edit Setup says the title once, for the owner's yes (notes/setup-title-once.md)"},
  {"key":"e7aedeacaa22a896","at":"+997","box":"a","what":"NEEDS THE OWNER'S YES. F23: the sidebar's change is wrapped; it takes the class to open on"},
  {"key":"e7d62d926a78a2b9","at":"+1470","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
  {"key":"e7d62d926a78a2b9#2","at":"+1475","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
  {"key":"e7d62d926a78a2b9#3","at":"+1480","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
  {"key":"e8e718e65c148c05","at":"+1530","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
-+{"key":"ebb1ef5ef9edf55d","at":"+1683","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
-+{"key":"ebb1ef5ef9edf55d#2","at":"+1692","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
++{"key":"ebb1ef5ef9edf55d","at":"+1684","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
++{"key":"ebb1ef5ef9edf55d#2","at":"+1693","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
  {"key":"f06ccff05a104b51","at":"+455","box":"b","what":"CLASSWORK_NOTES (off as shipped): +        ...(globalThis.__CLASSWORK_NOTES__ && assignment.classworkNotes ? { classworkNotes: assignment.classworkNotes } : {}),"},
  {"key":"f26f5bfdb7fd0046","at":"+1486","box":"a","what":"NEEDS THE OWNER'S YES. The classic Schedule stands aside for the new view's Class settings; nv is null in the classic view, which draws it always"},
  {"key":"f7d278250a2963f2","at":"+1024","box":"c","what":"The same view, read from the object already made: no behaviour change"},
@@ -571,7 +572,7 @@ index 6f0e9ecfa..3bea46cae 100644
                    </div>
                    {active && <div style={{ marginTop: 4, fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-text-muted)' }}>{presence.assignmentTitle || 'Assignment'} · {String(presence.activityRole || 'activity').toUpperCase()} · Q{Number(presence.sectionQuestionIndex ?? presence.questionIndex ?? 0) + 1}</div>}
 diff --git a/src/ClassroomManagerV2.jsx b/src/ClassroomManagerV2.jsx
-index 60feb4018..8e25ff14d 100644
+index 8b85d6788..1d9ab1f7d 100644
 --- a/src/ClassroomManagerV2.jsx
 +++ b/src/ClassroomManagerV2.jsx
 @@ -44,6 +44,7 @@ import {
@@ -689,7 +690,7 @@ index ecf5479cb..26d4f1d5b 100644
  
          {!loading && namelessCount > 0 && (
 diff --git a/src/app/teacher/TeacherWorkspace.jsx b/src/app/teacher/TeacherWorkspace.jsx
-index 35f6c0892..22a29f65b 100644
+index 5c490b8bb..726c36087 100644
 --- a/src/app/teacher/TeacherWorkspace.jsx
 +++ b/src/app/teacher/TeacherWorkspace.jsx
 @@ -48,6 +48,7 @@ import { teacherTabOn } from '../../platform/district/districtProfile.js';
@@ -700,7 +701,7 @@ index 35f6c0892..22a29f65b 100644
  import { compareStudentsByName, formatStudentName } from '../../platform/studentName';
  import { isTestCycleAssignment } from '../../platform/assessment/testCycle.js';
  import { practicePassesAllowed } from '../../platform/rewards/practicePassPolicy.js';
-@@ -1223,6 +1224,7 @@ export default function TeacherWorkspace({
+@@ -1224,6 +1225,7 @@ export default function TeacherWorkspace({
                learningProfilesByStudentId={teacherLearningProfiles}
                progressLoading={weeklyPathProgressLoading}
                progressTruncated={weeklyPathTruncated}
@@ -708,7 +709,7 @@ index 35f6c0892..22a29f65b 100644
                onChange={handleSaveWeeklyGoal}
                onOpenStudent={setProfileDrawerStudentId}
                saving={weeklyGoalBusy}
-@@ -1557,7 +1559,7 @@ export default function TeacherWorkspace({
+@@ -1558,7 +1560,7 @@ export default function TeacherWorkspace({
                {/* "Late Passes this marking period: 12 used, 9 finished in time." (plan phase 4) */}
                {selectedGradebookClass?.classId && <LatePassClassLine classId={selectedGradebookClass.classId} />}
  
@@ -717,7 +718,7 @@ index 35f6c0892..22a29f65b 100644
                  AssignmentGradeOverrideControls,
                  GradebookAssignmentBar,
                  GradebookClassChooser,
-@@ -1629,7 +1631,7 @@ export default function TeacherWorkspace({
+@@ -1630,7 +1632,7 @@ export default function TeacherWorkspace({
                        : 'Opening the gradebook…'}
                    </p>
                  </div>
@@ -726,7 +727,7 @@ index 35f6c0892..22a29f65b 100644
              </div>
            )}
  
-@@ -1646,6 +1648,7 @@ export default function TeacherWorkspace({
+@@ -1647,6 +1649,7 @@ export default function TeacherWorkspace({
                classes={classes}
                assignments={assignments}
                students={allStudents}
@@ -734,7 +735,7 @@ index 35f6c0892..22a29f65b 100644
                teacherUid={auth.session?.uid || user.uid || ''}
                teacherEmail={user.email || ''}
                isRootAdmin={isRootAdmin}
-@@ -1666,7 +1669,7 @@ export default function TeacherWorkspace({
+@@ -1667,7 +1670,7 @@ export default function TeacherWorkspace({
              />
            )}
            {teacherTab === 'standards' && (
@@ -743,7 +744,7 @@ index 35f6c0892..22a29f65b 100644
                // Scoped by the class bar. A mastery picture averaged across
                // five different classes is not a picture of anything a teacher
                // can act on.
-@@ -1677,16 +1680,16 @@ export default function TeacherWorkspace({
+@@ -1678,16 +1681,16 @@ export default function TeacherWorkspace({
                courseLevelByStudentId={courseLevelByStudentId}
                onOpenStudent={setProfileDrawerStudentId}
                activeClassId={activeClass.classId}
@@ -1585,7 +1586,7 @@ index 7367f9ac8..681ee53ce 100644
        if (typeof onError === 'function') onError(error);
      },
 diff --git a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
-index 9cb2c44ca..f993841e1 100644
+index 83c8299d6..d22f20447 100644
 --- a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
 @@ -387,6 +387,38 @@ const JOURNEYS = [
