@@ -2,6 +2,10 @@
 
 Branch `claude/lane-walk-new-teacher-view`. A visitor walk of the NEW teacher view, made-up demo school only. Newest entry on top.
 
+## 2026-12-25 21:53 UTC: two more CI jobs and the build pass on all five sets
+
+On the end tree `58aff8bf5d98`: `pass3-student-journeys` and `teams-family-emails` pass (2 of 2 jobs). `npm run build` exit 0, first-load within baseline. **Not run:** the other browser jobs.
+
 ## 2026-12-25 21:20 UTC: CI's two jobs and the platform suite are done on all five sets
 
 On the end tree `58aff8bf5d98` (all 14 patches on `92c7fee40ce2`):
