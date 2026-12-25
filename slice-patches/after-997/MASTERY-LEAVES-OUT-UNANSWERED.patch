@@ -1,0 +1,116 @@
+From 817de58146e7d163ea4abd83521d8382c8967b87 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 15:53:10 +0000
+Subject: [PATCH] TEKS & Mastery says that questions a student has not answered
+ are left out
+
+Row 586; the words are the owner's (Q463). Box a: the merge waits for the owner's yes.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
+---
+ .../notes/mastery-leaves-out-unanswered.md    | 11 ++++++++
+ .../src/TexasStandardsDashboard.jsx.json      |  1 +
+ src/TexasStandardsDashboard.jsx               |  1 +
+ .../teacherWorkflow/standardsPageJourneys.mjs |  4 +++
+ .../masteryLeavesOutUnanswered.test.mjs       | 28 +++++++++++++++++++
+ 5 files changed, 45 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/notes/mastery-leaves-out-unanswered.md
+ create mode 100644 tests/platform/masteryLeavesOutUnanswered.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/mastery-leaves-out-unanswered.md b/docs/plans/switch-ledger/notes/mastery-leaves-out-unanswered.md
+new file mode 100644
+index 000000000..06c6eda38
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/mastery-leaves-out-unanswered.md
+@@ -0,0 +1,11 @@
++# TEKS & Mastery says that unanswered questions are left out (lane: polish fixes, row 586)
++
++Box **a**, a visible change with no switch. The owner approved the words (Q463); the merge waits for the owner's own yes.
++
++**What was wrong:** for one student, TEKS & Mastery said "Meets", 77%, and the Gradebook said 26% on the same lesson. The student had answered 9 of 29 questions. Nothing said why the two numbers differ.
++
++**What changes, for a teacher:** one gray line above the Student Matrix: "Questions a student has not answered are left out."
++
++**What does not:** every percentage, every level, the Gradebook, and what a student sees.
++
++Held by `tests/platform/masteryLeavesOutUnanswered.test.mjs`, which holds the sentence to what the program does, and `tests/browser/teacherWorkflow/standardsPageJourneys.mjs`.
+diff --git a/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json b/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
+index c5877f081..c4928b7ec 100644
+--- a/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
++++ b/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
+@@ -8,6 +8,7 @@
+ {"key":"4a7ef48ac63084bc","at":"+357,2","box":"a","what":"The new view only (html[data-teacher-view]): the page is titled as its tab; the classic view keeps its title"},
+ {"key":"4b93550456f4aeff","at":"+519,4","box":"a","what":"Item Analysis shows a dash where nobody has answered, for the owner's yes (notes/teks-item-analysis-no-false-zero.md)"},
+ {"key":"4cc603818c52a5cc","at":"+227,0","box":"a","what":"TEKS & Mastery opens on the course of the class it shows, for the owner's yes (notes/teks-opens-on-class-course.md)"},
++{"key":"5b4d1224001dd0a0","at":"+420","box":"a","what":"TEKS & Mastery says unanswered questions are left out; words Q463 (notes/mastery-leaves-out-unanswered.md)"},
+ {"key":"66845018766a8833","at":"+156,2","box":"a","what":"TEKS & Mastery opens on the course of the class it shows, for the owner's yes (notes/teks-opens-on-class-course.md)"},
+ {"key":"6718472ff69b01c6","at":"+178,2","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
+ {"key":"6a4dedb7e0a38418","at":"+158,0","box":"a","what":"TEKS & Mastery opens on the course of the class it shows, for the owner's yes (notes/teks-opens-on-class-course.md)"},
+diff --git a/src/TexasStandardsDashboard.jsx b/src/TexasStandardsDashboard.jsx
+index 536d38f58..41ce38d0e 100644
+--- a/src/TexasStandardsDashboard.jsx
++++ b/src/TexasStandardsDashboard.jsx
+@@ -417,6 +417,7 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments
+           <p data-mathmaster-record-note style={{ flex: '1 1 100%', margin: 0, color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))' }}>
+             {SERVER_RECORD_NOTE}{serverRecordState === 'loading' ? ' Loading…' : ''}{serverRecordState === 'unavailable' ? ' It could not be loaded just now; the assignment evidence is shown alone.' : ''}
+           </p>
++          <p style={{ flex: '1 1 100%', margin: 0, color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))' }}>Questions a student has not answered are left out.</p>
+           {matrixSlides && <p style={{ flex: '1 1 100%', margin: 0, fontSize: 'calc(12 * var(--mm-px))' }}>Slide the table sideways to see every standard.</p>}
+           <div ref={matrixBox} role="region" aria-label="Student mastery matrix" tabIndex={0} style={{ flex: '1 1 200px', minWidth: 0, overflowX: 'auto', border: '1px solid var(--mm-border-soft)', borderRadius: '10px' }}>
+             <table style={{ borderCollapse: 'collapse', width: '100%', minWidth: `${300 + visibleCodes.length * 75}px`, fontSize: 'calc(12 * var(--mm-px))' }}>
+diff --git a/tests/browser/teacherWorkflow/standardsPageJourneys.mjs b/tests/browser/teacherWorkflow/standardsPageJourneys.mjs
+index 6a1f0e31e..5cf15b499 100644
+--- a/tests/browser/teacherWorkflow/standardsPageJourneys.mjs
++++ b/tests/browser/teacherWorkflow/standardsPageJourneys.mjs
+@@ -60,6 +60,9 @@ const picture = async (name) => { if (SHOTS) await page.screenshot({ path: path.
+ check((await matrix.locator('th').count()) === 6, 'the class has two standards with results');
+ check((await cut()).length === 0, 'on a laptop both standards are whole', (await cut()).join(', '));
+ check(!await says(), 'and nothing says to slide a table that fits');
++// Row 586: 77% here and 26% in the Gradebook, on a lesson with 9 of 29 questions answered, and nothing said why.
++const LEFT_OUT = 'Questions a student has not answered are left out.';
++check(await screen.getByText(LEFT_OUT, { exact: true }).count() === 1, 'the page says that unanswered questions are left out');
+ await matrix.evaluate((box) => window.scrollTo(0, box.getBoundingClientRect().top + window.scrollY - 200));
+ await picture('matrix-1366');
+ await page.setViewportSize({ width: 1024, height: 768 });
+@@ -81,6 +84,7 @@ for (const width of [390, 520, 700, 900, 1366]) {
+ }
+ 
+ await screen.getByRole('button', { name: 'Item Analysis' }).click();
++check(await screen.getByText(LEFT_OUT, { exact: true }).count() === 0, 'and says it over the matrix alone');
+ const items = screen.getByRole('region', { name: 'Question item analysis' }).locator('tbody tr');
+ const lessons = () => items.evaluateAll((rows) => [...new Set(rows.map((row) => `${row.querySelector('strong').innerText}${row.children[6].innerText === '0' ? ' [0]' : ''}`))]);
+ const mine = await lessons();
+diff --git a/tests/platform/masteryLeavesOutUnanswered.test.mjs b/tests/platform/masteryLeavesOutUnanswered.test.mjs
+new file mode 100644
+index 000000000..5647ff544
+--- /dev/null
++++ b/tests/platform/masteryLeavesOutUnanswered.test.mjs
+@@ -0,0 +1,28 @@
++// "Questions a student has not answered are left out." The sentence stands above the mastery matrix, so it is held to
++// what the engine does: the same percentage with twenty unanswered questions beside the answered ones, or none.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { buildStudentMasteryProfile } from '../../src/masteryEngine.js';
++import { emptyQuestionRecord } from '../../functions/shared/attemptPolicy.mjs';
++
++const question = (id) => ({ questionId: id, type: 'literal', prompt: 'Solve.', dok: 2, activityRole: 'classwork', alignments: [{ framework: 'teks', code: 'A.5A', role: 'primary' }] });
++const answered = (correct) => ({ status: correct ? 'correct' : 'expired', totalAttempts: correct ? 1 : 3, attemptCount: correct ? 1 : 3, lastAttemptAt: Date.now() - 86400000 });
++const score = (asked, records) => {
++  const lesson = { id: 'a', title: 'A lesson', assignmentType: 'classwork', dueDate: '2026-01-01T12:00:00.000Z', questions: Array.from({ length: asked }, (_, index) => question(`q${index}`)) };
++  return buildStudentMasteryProfile({ student: { id: 's1', gradesByAssignment: { a: records } }, assignments: [lesson] }).teks['A.5A'];
++};
++
++test('questions a student has not answered do not change the percentage, on a lesson long due', () => {
++  const mine = { 0: answered(true), 1: answered(true), 2: answered(true), 3: answered(false) };
++  const alone = score(4, mine);
++  assert.ok(alone.score > 50 && alone.score < 100, `${alone.score}`);
++  assert.equal(score(24, mine).score, alone.score, 'no record for the other twenty');
++  const opened = Object.fromEntries(Array.from({ length: 20 }, (_, index) => [index + 4, emptyQuestionRecord()]));
++  assert.equal(score(24, { ...mine, ...opened }).score, alone.score, 'nor for one opened and left');
++});
++
++test('the sentence is on the page once', () => {
++  const page = readFileSync(new URL('../../src/TexasStandardsDashboard.jsx', import.meta.url), 'utf8');
++  assert.equal(page.split('Questions a student has not answered are left out.').length, 2);
++});

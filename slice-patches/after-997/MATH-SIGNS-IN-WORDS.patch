@@ -1,0 +1,220 @@
+From 6851f99128230830602af20bd5d53a494c5195b3 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 15:44:42 +0000
+Subject: [PATCH] Math signs read as signs on a Live tile and in the names a
+ screen reader reads
+
+Box a: waits for the owner's yes (docs/plans/switch-ledger/notes/math-signs-in-words.md).
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
+---
+ .../notes/math-signs-in-words.md              | 14 +++++
+ .../components/common/mathSegments.js.json    |  6 ++
+ .../src/platform/teacher/promptWords.js.json  |  1 +
+ src/components/common/mathSegments.js         | 26 +++++----
+ src/platform/teacher/promptWords.js           |  2 +-
+ .../teacherWorkflow/liveTileMathJourneys.mjs  | 10 ++++
+ tests/platform/mathSignsInWords.test.mjs      | 58 +++++++++++++++++++
+ 7 files changed, 105 insertions(+), 12 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/math-signs-in-words.md
+ create mode 100644 docs/plans/switch-ledger/src/components/common/mathSegments.js.json
+ create mode 100644 tests/platform/mathSignsInWords.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/math-signs-in-words.md b/docs/plans/switch-ledger/notes/math-signs-in-words.md
+new file mode 100644
+index 000000000..d9a26433e
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/math-signs-in-words.md
+@@ -0,0 +1,14 @@
++# Math signs read as signs, not code (lane: polish fixes)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
++
++**What was wrong:** some places cannot draw a formula and write it as words and signs: a student's tile in the Live room, and the names a screen reader reads for an answer choice, an answer box and a point on a graph. A few signs came out as code there. A tile said "Is x\ge0 true?" or "The angle is 40^\circ".
++
++**What changes:**
++- For a teacher, the tile says "Is x≥0 true?" and "The angle is 40°". Of the 10,283 question texts in our files, 199 showed code on a tile; now one does, a word cut in half at the end.
++- A table or a matrix does not fit on one line. The tile leaves it out and shows "…", as it already does for a formula that is too tall.
++- For a student who uses a screen reader, a choice such as x ≥ 0 is read as a sign, not as "backslash g e".
++
++**What does not:** formulas that are drawn, how an answer is marked, and every text that already read well.
++
++Held by `tests/platform/mathSignsInWords.test.mjs` and `tests/browser/teacherWorkflow/liveTileMathJourneys.mjs`.
+diff --git a/docs/plans/switch-ledger/src/components/common/mathSegments.js.json b/docs/plans/switch-ledger/src/components/common/mathSegments.js.json
+new file mode 100644
+index 000000000..d9aaca465
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/common/mathSegments.js.json
+@@ -0,0 +1,6 @@
++[
++{"key":"5a36ef89e1e6f875","at":"+535,2","box":"a","what":"Math signs read as signs, not code (notes/math-signs-in-words.md)"},
++{"key":"758e3dc34f30ecbf","at":"+541,0","box":"a","what":"Math signs read as signs, not code (notes/math-signs-in-words.md)"},
++{"key":"a88063ea63f10bd4","at":"+519,12","box":"a","what":"Math signs read as signs, not code (notes/math-signs-in-words.md)"},
++{"key":"e2f2ac535080eb81","at":"+548","box":"a","what":"Math signs read as signs, not code (notes/math-signs-in-words.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/teacher/promptWords.js.json b/docs/plans/switch-ledger/src/platform/teacher/promptWords.js.json
+index c006ca4ea..3effab70f 100644
+--- a/docs/plans/switch-ledger/src/platform/teacher/promptWords.js.json
++++ b/docs/plans/switch-ledger/src/platform/teacher/promptWords.js.json
+@@ -1,3 +1,4 @@
+ [
++{"key":"13efe9ff06d3d32b","at":"+30","box":"a","what":"Math signs read as signs, not code (notes/math-signs-in-words.md)"},
+ {"key":"df468da99c0a8f31","at":"+1,47 (added)","box":"a","what":"Live tiles and the inspector show maths as maths, for the owner's yes (notes/live-tile-math.md)"}
+ ]
+diff --git a/src/components/common/mathSegments.js b/src/components/common/mathSegments.js
+index 8f9ae86b4..d9358dc2d 100644
+--- a/src/components/common/mathSegments.js
++++ b/src/components/common/mathSegments.js
+@@ -516,32 +516,36 @@ const plainPower = (match, exponent) => {
+   return /^-?(?:\d+(?:\.\d+)?|[A-Za-z])$/.test(inner) ? `^${inner}` : `^(${inner})`;
+ };
+ 
++// The signs our questions write as LaTeX words. A word ends at the first character that is not a letter: `x\ge0`.
++const PLAIN_SIGNS = {
++  le: '≤', leq: '≤', ge: '≥', geq: '≥', ne: '≠', neq: '≠', approx: '≈', pm: '±', cdot: '×', times: '×', div: '÷',
++  infty: '∞', cup: '∪', cap: '∩', subset: '⊂', mid: '|', to: '→', circ: '∘', angle: '∠', square: '□',
++  pi: 'π', theta: 'θ', varphi: 'φ', Delta: 'Δ', ell: 'ℓ', ldots: '…', langle: '⟨', rangle: '⟩',
++};
++
++const plainSigns = (text) => text
++  .replace(/\^\s*(?:\\circ(?![A-Za-z])|\{\s*\\circ\s*\})/g, '°')
++  .replace(/([\w)])?\\(log|ln|sin|cos|tan)(?![A-Za-z])\s*([\w\\])?/g, (match, before, name, after = '') => `${before ? `${before} ` : ''}${name}${/^[^_]/.test(after) ? ' ' : ''}${after}`)
++  .replace(/\\([A-Za-z]+)/g, (match, name) => PLAIN_SIGNS[name] || match);
++
+ /**
+  * Authored text as plain characters, for places that cannot typeset.
+  */
+ export const toPlainMath = (value) => splitMathSegments(value)
+-  .map((segment) => (isMathSegment(segment) ? unwrapMathSegment(segment).value : segment))
++  // Each piece's signs before the pieces are joined: "$5^\circ$C" is 5°C, not a sign called "circC".
++  .map((segment) => plainSigns(isMathSegment(segment) ? unwrapMathSegment(segment).value : segment))
+   .join('')
+   // A system written as cases is its equations, one after another.
+   .replace(/\\begin\s*\{cases\}([\s\S]*?)\\end\s*\{cases\}/g, (match, rows) => rows.split(/\\\\/).map((row) => row.trim()).filter(Boolean).join('; '))
+   .replace(/\\[dt]?frac\s*\{([^{}]*)\}\s*\{([^{}]*)\}/g, '$1/$2')
+   .replace(/\\sqrt\s*\{([^{}]*)\}/g, '√($1)')
+-  .replace(/\\(?:le|leq)\b/g, '≤')
+-  .replace(/\\(?:ge|geq)\b/g, '≥')
+-  .replace(/\\(?:ne|neq)\b/g, '≠')
+-  .replace(/\\(?:cdot|times)\b/g, '×')
+-  .replace(/\\div\b/g, '÷')
+-  .replace(/\\infty\b/g, '∞')
+-  .replace(/\\cup\b/g, '∪')
+-  .replace(/\\cap\b/g, '∩')
+-  .replace(/\\pi\b/g, 'π')
+   .replace(/\\left|\\right/g, '')
+   .replace(/\\(?:text|mathrm|operatorname)\s*\{([^{}]*)\}/g, '$1')
+   .replace(/\^\{([^{}]*)\}/g, plainPower)
+   .replace(/\^2(?![\d.])/g, '²')
+   .replace(/\^3(?![\d.])/g, '³')
+   .replace(/\\(?:,|;|!|quad|qquad)/g, ' ')
+-  .replace(/[{}]/g, '')
++  .replace(/\\?[{}]/g, '')
+   .replace(/\s+/g, ' ')
+   .trim();
+ 
+diff --git a/src/platform/teacher/promptWords.js b/src/platform/teacher/promptWords.js
+index c9497672a..f9cbacfce 100644
+--- a/src/platform/teacher/promptWords.js
++++ b/src/platform/teacher/promptWords.js
+@@ -27,7 +27,7 @@ const oneLine = (formula) => {
+       });
+   }
+   // A formula one line cannot hold is left out, not shown as code.
+-  return /\\(?:[dt]?frac|sqrt)/.test(text) ? '…' : text;
++  return /\\[A-Za-z]/.test(toPlainMath(text)) ? '…' : text;
+ };
+ 
+ export const promptWords = (prompt, { limit = 0 } = {}) => {
+diff --git a/tests/browser/teacherWorkflow/liveTileMathJourneys.mjs b/tests/browser/teacherWorkflow/liveTileMathJourneys.mjs
+index 9d8319d7b..96d2de832 100644
+--- a/tests/browser/teacherWorkflow/liveTileMathJourneys.mjs
++++ b/tests/browser/teacherWorkflow/liveTileMathJourneys.mjs
+@@ -32,6 +32,7 @@ const check = (ok, label, detail = '') => {
+   if (!ok) failures.push(label);
+ };
+ const SHORT = 'Isaiah says $\\sqrt{20} = 10$. Is he right?';
++const SIGNS = 'The angle is $40^\\circ$. Is $x\\ge0$ true?';
+ // The device sends the first 80 characters (src/App.jsx), here half a formula.
+ const LONG = 'Two friends each bought the same notebooks and pens; together they paid $\\frac{3}{4}x + 12$ dollars.'.slice(0, 80);
+ 
+@@ -89,6 +90,15 @@ for (const device of [{ name: 'laptop', width: 1366, height: 768 }, { name: 'pho
+     await tile.evaluate((node) => node.scrollIntoView({ block: 'center' }));
+     await page.screenshot({ path: path.join(SHOTS, `live-room-${device.name}.png`) });
+   }
++  // A sign that touches a number, and a degree sign.
++  await page.evaluate(({ id, signs }) => window.__mmHarnessStore.update(`presence/${id}`, { questionLabel: signs }), { id: INSPECTOR_STUDENT_ID, signs: SIGNS });
++  await tile.getByText('The angle').waitFor({ timeout: 30000 });
++  const signs = await tile.innerText();
++  check(/The angle is 40°\. Is x≥0 true\?/.test(signs), `${device.name}: "\\ge0" and "^\\circ" read as signs`, signs);
++  if (SHOTS) {
++    await tile.evaluate((node) => node.scrollIntoView({ block: 'center' }));
++    await page.screenshot({ path: path.join(SHOTS, `signs-${device.name}.png`) });
++  }
+   await context.close();
+ }
+ await browser.close();
+diff --git a/tests/platform/mathSignsInWords.test.mjs b/tests/platform/mathSignsInWords.test.mjs
+new file mode 100644
+index 000000000..390b16d63
+--- /dev/null
++++ b/tests/platform/mathSignsInWords.test.mjs
+@@ -0,0 +1,58 @@
++// Mathematics written as words and signs, for places that cannot draw it: a Live tile, and the names a screen reader
++// reads for a choice, a field and a point. A sign that is not known there is read out as code: "x backslash ge 0".
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { toPlainMath } from '../../src/components/common/mathSegments.js';
++import { promptWords } from '../../src/platform/teacher/promptWords.js';
++import { choiceAccessibleLabel } from '../../src/platform/interaction/choiceOptions.js';
++
++const reads = (cases) => cases.forEach(([from, to]) => assert.equal(toPlainMath(from), to, from));
++
++test('a sign is a sign whatever stands next to it', () => reads([
++  ['$x\\ge0$', 'x≥0'],
++  ['$x \\ge 0$', 'x ≥ 0'],
++  ['$(x-2)(x+3)\\le0$', '(x-2)(x+3)≤0'],
++  ['$3\\times2.5$', '3×2.5'],
++  ['$\\dfrac{a}{b}\\cdot\\dfrac{b}{a}$', 'a/b×b/a'],
++  ['$\\pi3$', 'π3'],
++]));
++
++test('the signs our questions use are known', () => reads([
++  ['$40^\\circ$ and $5^{\\circ}$C', '40° and 5°C'],
++  ['$5^\\circ$C', '5°C'],
++  ['$(f\\circ g)(x)$', '(f∘ g)(x)'],
++  ['$1 \\text{ in}\\approx2.5 \\text{ cm}$', '1 in≈2.5 cm'],
++  ['$x=\\pm4$', 'x=±4'],
++  ['$(x,y)\\to(3x,3y)$', '(x,y)→(3x,3y)'],
++  ['$\\angle B$ and $\\theta$', '∠ B and θ'],
++  ['Line $\\ell$', 'Line ℓ'],
++  ['$\\Delta y/\\Delta x$', 'Δ y/Δ x'],
++  ['$1, 2, \\ldots$', '1, 2, …'],
++  ['$\\{y\\mid y>3\\}$', 'y| y>3'],
++]));
++
++test('log, ln, sin, cos and tan are words with room around them', () => reads([
++  ['$y=\\log(x-2)$', 'y=log(x-2)'],
++  ['$\\log_2(x)$', 'log_2(x)'],
++  ['$3\\log x$', '3 log x'],
++  ['$x=\\ln(5)/\\ln2$', 'x=ln(5)/ln 2'],
++  ['$\\cos\\theta$', 'cos θ'],
++]));
++
++test('what was right stays as it was', () => reads([
++  ['$\\frac{1}{2}$', '1/2'],
++  ['$\\left(x+1\\right)^2$', '(x+1)²'],
++  ['$20 grocery cards', '$20 grocery cards'],
++  ['$\\begin{cases}y=x\\\\y=2x\\end{cases}$', 'y=x; y=2x'],
++  ['$x^{-2/3}$', 'x^(-2/3)'],
++]));
++
++test('a choice is named by its signs', () => {
++  assert.equal(choiceAccessibleLabel('$x\\ge0$ and $y\\le-3$'), 'x≥0 and y≤-3');
++});
++
++test('a tile shows no code: a table or a matrix is left out, as a formula too tall for one line is', () => {
++  assert.equal(promptWords('Is $x\\ge0$ true at $40^\\circ$?'), 'Is x≥0 true at 40°?');
++  assert.equal(promptWords('Let $A=\\begin{pmatrix}1&2\\\\3&4\\end{pmatrix}$. What is $A$?'), 'Let …. What is A?');
++  assert.equal(promptWords('A sign we do not know, $a\\heartsuit b$, here'), 'A sign we do not know, …, here');
++});

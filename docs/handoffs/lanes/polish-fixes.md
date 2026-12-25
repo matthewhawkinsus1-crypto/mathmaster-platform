@@ -294,10 +294,22 @@ Main `df50a21a8` with the made-up school's files from the preview branch (`9e240
 
 **The same number, elsewhere.** The Path Simulator shows "Foundation gaps 0" too. The Action Center's "Prerequisite gaps are blocking grade-level work" and the small group for it can never appear. A student is never placed below the course because of a gap.
 
+## READY ON MAIN
+
+Nothing yet. Three patches are with audit nine: `slice-patches/after-997/` (its README has the numbers), on main `bbd2fce5a9fd`.
+
 ## Claims, 25 December 2026 (main `bbd2fce5a9fd`)
 
 Set A, files 5 to 11, the held screen line and the live tile maths are on main (#995, #997).
 
-1. **MATH-SIGNS-IN-WORDS, building.** A sign such as `\ge0`, `\circ` or `\log` still shows as code on a Live tile, and is read as code in the name of a choice, a field or a graph's point. Files: `src/components/common/mathSegments.js` (`toPlainMath`), `src/platform/teacher/promptWords.js`, their tests. Checked: the open pull requests (none has either file), the polish walk page (row 403 is another fault in the same file), the lanes lead's page (its row on the box that removes a question names the same helper; nobody has claimed it).
-2. **My Math Path, when the check of what is published fails, waits for #1003, #1005 and #1006,** which hold its files. For the owner: a student then reads "Practice for this skill is being prepared", which is not true. Recommended: "We could not check which practice is ready. Open this page again."
-3. **Row 586** (Q463, yes): looked at next.
+1. **MATH-SIGNS-IN-WORDS, built, with audit nine.** Owner-gated.
+2. **Row 586, MASTERY-LEAVES-OUT-UNANSWERED, built, with audit nine.** The words are Q463's. It no longer waits for row 37: the two go together.
+3. **Row 241, REFUSED-SETTINGS-IN-WORDS, built, with audit nine.** Owner-gated. The files are in `src/app/teacher/controls/`; no open pull request has them, and the top twenty lane's held patch for contacts does not touch them.
+4. **A refused "Save A/B Schedule" says nothing, next.** Read in the code, not yet seen: `handleSaveClassSchedule` (`classSettingsControls.js`) has no answer for a save that is refused, so the teacher believes the bell times were saved.
+5. **My Math Path, when the check of what is published fails, waits for #1003, #1005 and #1006,** which hold its files.
+
+## For the owner
+
+- May the three patches in `slice-patches/after-997/` merge? Recommended: yes.
+- When the A/B schedule does not save, the pop-up's title: "Could not save the A/B schedule". Recommended: yes. Under it, the sentence already approved.
+- When My Math Path cannot check which practice is ready, a student reads "Practice for this skill is being prepared", which is not true. Recommended: "We could not check which practice is ready. Open this page again."
