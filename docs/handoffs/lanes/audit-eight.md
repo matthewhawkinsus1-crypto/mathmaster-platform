@@ -295,6 +295,17 @@ From `claude/lane-student-view-question-frame` at `8adeb4599`, sha256 `c968b6b2d
 - **Built files that differ:** `checkpointShape`, `PathSessionPlayer`, the test cycles model, and the manifest. Nothing a student is graded on changes.
 - **Not covered, as the lane says:** a step finished in Step Algebra on those screens still moves the cursor to the box.
 
+### The CI fix for #1005 (`PLACE-6-CI-FIX`, accessibility lane)
+
+sha256 `dd1330cc29cf`, on #1005's head `99e1cc2f1e27`: tree `1e240998fee4`; merged with main `bbd2fce5a` (with #961): tree `82836429c21b`, no conflict. **TAKE.** The first cut, `deb80628f8d8`, is **not** to be taken: it turned `chromebookLayout.test.mjs` red here, as it did for the lane.
+
+- **I missed the first fault.** I had passed F3 on the Chromium of this machine, which is newer than CI's. In CI's, focus does not scroll to words that are already in the window, even with the button over them, so at 633 high 78% of "Not yet. Try again." stayed hidden. A browser check here is one browser version only.
+- **The cure:** after the same focus, `scrollIntoView` to the nearest edge. I measured where the result lands at six window sizes, with a short, a middling and a very long result, under both rules: 36 places. Only two change, and they are the two where the button lay over the words: 22% seen becomes 100%, and 89% becomes 100%.
+- **The answer box's edge:** the blue now has a name set where the box is drawn. High contrast still puts its own on the field inside.
+- **The list journey's student:** no check changed. The student used before has a decluttered screen, which has no number buttons.
+- **Run by me on the merged tree:** the accessibility cases, 65 of 65; `showTheStep`; 1,202 related tests, 0 fail; ledger 0 on both trees; lint 0; the same 98 jobs. On the first cut, whose files for these are the same: the dark mode certification passes and the list journey gives 77. The F3 case is red without the cure.
+- **Not run:** CI's own Chromium, and the full suite. CI on #1005 is the proof for the first.
+
 ### The accessibility set on main `d2dd8fd1da66`
 
 From `claude/lane-accessibility-fixes` at `5b96b62412aa`. All three **TAKE**s stand; these replace the earlier cuts.
