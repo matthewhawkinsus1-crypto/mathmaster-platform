@@ -2,6 +2,12 @@
 
 Branch `claude/lane-build-gate-rider`, cut from main `3c11bfcefb1f3108f362378d71496c258b475c64` (tree `ea6e56bc51e647ce90790fb5f3c47aa49bab9f8b`). Newest first. Nothing here is merged or deployed, and nothing is written to production data.
 
+## State (25 December 2026)
+
+**O33 is answered: yes** (owner's yes in the lanes lead's chat, 15:59 UTC, 25 December, group 1). The tool's note to the teacher names "Inspect Response / Override Grade". The held switch-on patch already has that sentence, word for word, so nothing is cut for it. O33 is not a yes to turning the switch on, nor to a merge. Group 1's heading also says a yes lets "the switched-off code in, still switched off"; O33's own line does not say so of this tool, so the lanes lead is asked which was meant.
+
+**The lane is still stopped** by the lanes lead's order of 15:40 UTC, 25 December ("STILL STOPPED: Balance, Gate Rider, solver, whole-bank, survey (line 4 and 5 work), unless you hold something for the new views"). No patch has been tried on a main after `8397800f19fe`, or on any base after `0ebb7031917e`, which the lead now calls dead.
+
 ## State (24 December 2026)
 
 **On the firm base, commit `0ebb7031917e` (tree `62ee00308b54…`, main `0949942742b6` with polish set A; checked 15:15 UTC, 24 December): every patch applies with the same sha256; no new cut.** EXIT-TICKET-TIMING-ENDS is already in it: every code and test line of `5cb8a864…` is there, so it is not laid again, and this stack no longer waits for it on this base. Order: 1, 2, 3, 4, 6, 7, 8, 9A to 9G, 5, the join. Trees: after 9G `2d2824bdf02ce1d66e979d6d15c12cd6cffda096`; the whole stack with the join `d87b699aadac3130e7129615453d36de1d16c8ce`; with the held patch `5140b170374793ae981b0813572b3af582ec7259`. Measured against that base the ledger is 0 after each patch, 1 on the whole without the join, 0 with it; order test 14 of 14 after each; 182 of 182 nearby tests, 295 of 295 with the held patch. One file is changed by both sides since `8397800f19fe`: `scripts/lib/ciAreas.mjs`; it applies cleanly. No suite, emulator or browser job was run there.

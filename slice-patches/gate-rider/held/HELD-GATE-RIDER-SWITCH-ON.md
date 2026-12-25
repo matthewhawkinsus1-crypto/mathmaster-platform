@@ -15,7 +15,7 @@
    - Recommendation: the fields may be on the device.
    - Reason: they are what the student is shown and asked to work with; the question stores no answer.
 2. **For the owner: turning the switch on.** One line, `functions/shared/gateRiderSwitch.mjs`, and its row in `docs/plans/2026-12-11-what-changes-with-every-switch-off.md`. The rest of the patch says "on", so without this line 13 tests go red: the patch lands whole or not at all.
-3. **For the owner: one sentence a teacher reads.** The tool's note ended "View Student Work shows the polynomial the student built", which is not true. It now ends "Inspect Response / Override Grade shows the polynomial the student built." (the lanes lead's proposal).
+3. **For the owner: one sentence a teacher reads.** **Answered: yes, O33** (owner's yes in the lanes lead's chat, 15:59 UTC, 25 December, group 1; the words in this patch are the ones asked about). The tool's note ended "View Student Work shows the polynomial the student built", which is not true. It now ends "Inspect Response / Override Grade shows the polynomial the student built." (the lanes lead's proposal).
 4. **For the owner, asked already:** with the switch on, first load grows by 11 bytes at sign-in, 256 on the student Home and 266 on the teacher Home. The budget check passes.
 
 The Work View rule that audit one ruled on is not changed: the tool now has a Work View of its own, so the check stands as it was.
