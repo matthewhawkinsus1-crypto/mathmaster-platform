@@ -19,6 +19,21 @@ Branch `claude/lane-worksheet-whole`, from `main` at `870b3d78159b`. Newest firs
 - Every new test was seen red without its change; one check that a planted fault got past was made stronger. Ledger 0 for each and for all together.
 - The records of the grade card meet `N96-SECTION-NAMES-WHOLE`, and those of "Can reopen" meet the walk lane's `1-PHONE-ROW-SAYS-WHEN-DUE`. No line of code collides.
 
+- **N82 is OWNER-GATED** (the lead, 22:49): it changes words. The line is with the lead.
+- The platform tests that read these files are running; no count yet.
+
+**On the fourth set** (tree `1b5c06bf98b3`, 82 commits on `1d0c8fcc1c88`; its commit 44 is the interval display, the same code and test lines as `b56985893d5c`):
+
+| Patch | There |
+| --- | --- |
+| 4D `382750f9`, then 22.R8 `c6e06b67` | same files; trees `8b8bebdb6cad`, `908c241d0095`, ledger 0. **They land only after the fourth set** |
+| 24.R2 `680fbd93` | same file, alone: `c74535fe6c38`. After 4D and 22 its note must be joined |
+| `NEW-VIEW-PAGE-OPENS-AT-ITS-TOP`, WORKFLOW, `WHY-THIS-STEP` | same files, each alone: `2eecd3b6c8ee`, `0ba27402bced`, `1fafcb07a95b` |
+| `CAN-REOPEN`, `HEADING-WEARS-OUR-RING` | same files, each alone: `d87bec8f6e44`, `494ad9040d67` |
+| `GRADE-CARD` | records joined with N96: `.ON-FOURTH-SET`, `c88e6fcc0a6baf76257588f47ecc82276ecede9498a67c011f3deb9a78de80a9`, tree `4737c306d08b` |
+
+The last three together: `ee9d3aba2584`, ledger 0.
+
 **`polish-screens`** on tree `5fc6d5d43ccb` (base `692792e8d1e6`, with this lane's patches for the student's screens): asked 1, ran 1, passed. The three jobs on tree `07ee6e7c5f5f` (base `1d0c8fcc1c88`) are running.
 
 ## 2026-12-25, 22:55 UTC: everything on the third set, `1d0c8fcc1c88` (pull request 1015)
