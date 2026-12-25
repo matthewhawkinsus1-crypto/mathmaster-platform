@@ -23,3 +23,5 @@ Row 48 (settling in) is built on Live Challenge rows 638 and 639, which are not 
 polish-screens on `01a6dd6993f2` (the three): 54 of 54. Audit eleven: TAKE on all three; TAKE on the page names once the owner has seen the pictures (its hundred-and-fifth round).
 
 The page names on top, polish-screens on `e30057c641a3`: 54 of 54, and the related tests pass. #1006 is on main (`ec2d0ec57`) at the head the #1003 join was made on, so that join stands; all four files here still apply.
+
+**Row 48 and row 641 (Q504, the grades 6 to 8 lane):** they apply together, but at phone size two of the browser checks then need a small change, because the card is behind the new line. It is ready, tests only: `slice-patches/ROW-641-JOIN-WITH-ROW-48.patch` on `claude/lane-grades-6-8-tools` (`203d413ad`). Whichever lands second takes it. Reported by that lane; to be read and run here when row 48 is cut again.
