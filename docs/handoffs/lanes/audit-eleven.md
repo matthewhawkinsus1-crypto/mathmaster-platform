@@ -10,6 +10,7 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 
 | Patch | sha256 | Base | Tree | Verdict |
 | --- | --- | --- | --- | --- |
+| ROWS-663-664 and TEST-IN-CLASS-TILES for main `2c5031b6bc70`, the row moved (screens lane, at `eb03e4353af4`) | `0acd1e11ab19…`, `7ddcff9fab3b…` | the eighth tree, `752423cdcff9` | `ce44c73464d9`, then `c0005b0172b5` (both match; the end tree is the one I matched before) | **TAKE; all ten now.** The CI-drivers test is 107 pass, 0 fail after nine and 108, 0 after ten. Ledger 0 each and over the first nine. The other eight files are unchanged. Replaces `ab3217921bc5` and `c84db499a7b7` |
 | Teacher Home 09-one-ledger-record, so 01 to 08 go in as one pull request (teacher view lane) | `d75b814551bcedbe…` | Home 08 on main `2c5031b6bc70` | `7530f9fa03d3` (matches) | **TAKE.** One ledger file, no program line: two records become one that says both. Measured from main over all nine the ledger exits 0; without it, 1 (one hunk with no record). Lint 0 |
 | Screens lane's ten for main `2c5031b6bc70` (tree `a1bfe0eb6799`), `slice-patches/after-997/` at `6a64e88d3`, new order | as the lane's README; four recut: `366f2f101755…` (row 459), `66bed292a4c7…` (question bench), `ab3217921bc5…` (rows 663/664), `c84db499a7b7…` (Test tiles) | main `2c5031b6bc70` | all ten match the README, ending `d93cc15ec228` after nine and `c0005b0172b5` after ten | **Eight TAKE as they stood. ROWS-663-664: NOT YET, one line.** Its recut adds the Test-tiles walk's row to `pass3BrowserDriversInCi.test.mjs`, but that walk's CI step arrives only with Test tiles, which lands later as its own pull request. After the first nine that test is red (107 pass, 1 fail). Move the row to the Test tiles patch. No program line differs from the cuts I read (hundredth round) |
 | LC-Q489-LEAVE-UNSAVED-LESSON, polish row 623 (Live Challenge lane, at `78fac2420`) | `9db2395e9a54f7009208be76f41d67576be6bc33857a215f7e2b8f40de35b5ab` | Q490's tree | `2d47dac0f2e4` (matches) | **TAKE.** The owner's Q489 words, letter for letter. Escape asks too, which the owner's answer does not name: for the owner to know. Five faults red; the walk passes at laptop and phone and has 4 findings without the fix. Teacher Home first load **+26 bytes**, for the owner by number. One workflow step added, no job lost. Test names removed: 0 (ninety-ninth round) |
@@ -6749,6 +6750,14 @@ the TAKE stands.** Nothing else was run again.
 lines, so from main they are one hunk, and their two records are replaced by one that names both and the
 owner's Q349, Q491 and Q508. The ledger measured from main: with 01 to 08 only, one hunk has no record; with
 09, exit 0. Lint 0. **TAKE; 01 to 09 can go in as one pull request.** I did not read Q349 or Q508 again.
+
+## The screens lane's row moved, 25 December
+
+Lane at `eb03e4353af4`. Rows 663/664 `0acd1e11ab19…` on the eighth tree gives `ce44c73464d9`; Test tiles
+`7ddcff9fab3b…` gives `c0005b0172b5`, the same end tree as in the hundredth round. Ledger 0 for each and over
+the first nine. `pass3BrowserDriversInCi.test.mjs`: after nine, 107 pass and 0 fail; after ten, 108 and 0.
+The other eight files are the same by checksum. **All ten TAKE on main `2c5031b6bc70`,** with the owner's
+yes where named before.
 
 ## A standing step from 23 December: workflow files must parse and keep their jobs
 
