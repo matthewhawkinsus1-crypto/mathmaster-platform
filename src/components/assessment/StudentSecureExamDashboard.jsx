@@ -5,7 +5,7 @@ import { listStudentSecureExamSessions } from '../../services/secureExamService.
 import { getStudentTestCycle } from '../../services/testCycleService.js';
 import { assignedTestCycleRow, sessionBringText, testCycleRowsKey, testCyclesWithoutSession } from '../../platform/student/assignedTestCyclesModel.js';
 import { formatDateTime } from '../../assignmentLifecycle.js';
-import { resultsTimingText, sessionWasReplaced, studentSessionStatus, timeAllowance, timeAllowanceText } from '../../platform/assessment/secureExamNavigationModel.js';
+import { pausedTestLine, pauseKind, resultsTimingText, sessionWasReplaced, studentSessionStatus, timeAllowance, timeAllowanceText } from '../../platform/assessment/secureExamNavigationModel.js';
 import { readOpenSecureExam, withOpenTestFirst, writeOpenSecureExam } from '../../platform/student/openSecureExamMemory.js';
 
 const terminalStatuses = new Set(['submitted', 'force_submitted', 'time_expired']);
@@ -200,6 +200,7 @@ export const StudentSecureExamDashboard = ({ studentProfile, studentId = null, o
                   const canReview = done && session.feedbackReleased === true && !sessionWasReplaced(session);
                   const status = studentSessionStatus(session);
                   const timing = resultsTimingText(session);
+                  const pause = done ? null : pauseKind(session.status, session.clockPaused === true);
                   // What to have for a course Test still ahead, as on its card (TC16).
                   const bring = isCourseTest(session) && !done ? sessionBringText(session) : null;
                   return (
@@ -211,6 +212,7 @@ export const StudentSecureExamDashboard = ({ studentProfile, studentId = null, o
                           <span>{session.requiredQuestions} questions · {timeAllowanceText(timeAllowance(session))}</span>
                         </div>
                         {bring && <div data-test-cycle-bring="" style={{ marginTop: 6, color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))' }}>{bring}</div>}
+                        {pause && <div data-secure-paused-line="" style={{ marginTop: 6, color: 'var(--mm-text)', fontSize: 'calc(13 * var(--mm-px))' }}>{pausedTestLine(pause)}</div>}
                         {timing && <div style={{ marginTop: 6, color: done ? 'var(--mm-warning-text)' : 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))' }}>{timing}</div>}
                       </div>
                       {/*
@@ -239,9 +241,9 @@ export const StudentSecureExamDashboard = ({ studentProfile, studentId = null, o
                           ref={session.examSessionId === reopenSession?.examSessionId ? reopenButtonRef : undefined}
                           disabled={done && !canReview}
                           onClick={() => canReview ? setReviewing(session) : openTest(session)}
-                          style={{ minHeight: 44, padding: '9px 15px', border: 0, borderRadius: 8, background: done && !canReview ? 'var(--mm-surface-control-strong)' : canReview ? 'var(--mm-accent)' : 'var(--mm-primary)', color: done && !canReview ? 'var(--mm-disabled-text)' : 'var(--mm-on-primary)', fontWeight: 900, cursor: done && !canReview ? 'not-allowed' : 'pointer' }}
+                          style={{ minHeight: 44, padding: '9px 15px', border: pause ? '1px solid var(--mm-border-strong)' : 0, borderRadius: 8, background: done && !canReview ? 'var(--mm-surface-control-strong)' : canReview ? 'var(--mm-accent)' : pause ? 'var(--mm-surface)' : 'var(--mm-primary)', color: done && !canReview ? 'var(--mm-disabled-text)' : pause ? 'var(--mm-text)' : 'var(--mm-on-primary)', fontWeight: 900, cursor: done && !canReview ? 'not-allowed' : 'pointer' }}
                         >
-                          {canReview ? 'See your results' : done ? 'Waiting for results' : session.status === 'not_started' ? 'Start' : 'Resume'}
+                          {canReview ? 'See your results' : done ? 'Waiting for results' : session.status === 'not_started' ? 'Start' : pause ? 'Open paused test' : 'Resume'}
                         </button>
                       )}
                     </article>

@@ -1473,6 +1473,19 @@ const dashboardJourney = async (context, device) => {
   check(/Not started/.test(notStartedRow) && /\(includes your extended time\)/.test(notStartedRow), label('a test not started yet states the student\'s extended time'), notStartedRow.replace(/\s+/g, ' '));
   await shot(page, device, 'list-01-statuses');
   await layout(page, label('statuses'));
+  // A test the teacher paused (polish walk row 520): nothing resumes, and the clock is stopped, so neither is said.
+  const pausedRow = page.locator('article[data-secure-session-status="locked_proctor"]');
+  const pausedWords = (await pausedRow.innerText()).replace(/\s+/g, ' ');
+  check(/Your teacher paused this test\. Your answers are saved\. You can go on when your teacher continues it\./.test(pausedWords) && !/Resume/.test(pausedWords), label('a paused test says when the student can go on, and does not offer Resume'), pausedWords);
+  check(/This test is paused\. Your answers are saved\. Raise your hand/.test(await page.locator('article[data-secure-session-status="locked_integrity"]').innerText()), label('a test paused for leaving the window says to raise a hand'));
+  await pausedRow.getByRole('button').click();
+  await page.waitForSelector('[data-secure-start-rules]');
+  const pausedStart = await bodyText(page);
+  check(/Your timer is stopped: about \d+ minutes? (is|are) left\. It starts again when your teacher continues the test\./.test(pausedStart) && !/kept running|Resume test/.test(pausedStart), label('the start screen of a paused test says the timer is stopped'), pausedStart.slice(0, 500));
+  await shot(page, device, 'list-02-paused-start');
+  await layout(page, label('paused start'));
+  await page.locator('[data-secure-start-rules] ~ button').click();
+  check(await page.waitForSelector('[data-secure-pause="teacher"]', { timeout: 20000 }).then(() => true).catch(() => false), label('opened, it waits on the pause'));
   check(errors.length === 0, label('no console errors'), errors.slice(0, 3).join(' | '));
   await page.close();
 };
