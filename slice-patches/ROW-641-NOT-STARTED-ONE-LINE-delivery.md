@@ -25,7 +25,9 @@
 
 - Switch ledger from main: 0. Lint: no error. Build: passes.
 - 749 related platform tests pass, 0 fail. The full suite was not run: none has been asked for by name.
-- Every one of the 55 checks in the `polish-screens` job passed here, on this tree.
+- `polish-screens`, 55 checks run four at a time on this tree: 54 passed, one failed. The one is `homeBadgeSaysOnlyWhatIsKnownJourneys.mjs`; run alone it passed 4 of 4. **An earlier push of this note said all 55 passed. That was wrong.**
+  - It fails on plain `main` too when the machine is busy, because it waits a fixed 2.5 seconds and then looks for the class.
+  - Four at a time, alternating with `main`: this patch failed 6 of 32 and `main` 0 of 32. With the code swapped between the two folders: this patch 1 of 32, `main` 1 of 32. So the extra failures stayed with the folder, not the patch. This patch did not change that check.
 - New check `notStartedIsOneLineJourneys.mjs`, in `polish-screens`: both views, phone and laptop, the keyboard, a card that stays open while the class moves, a raised hand, the large room tiles.
 - Ten faults planted: each turns a check red.
 - **First load, gzip, against this main with file names evened out: sign-in 0, student Home +10 bytes, teacher Home +593 bytes.** Within the budget. The student's 10 are the name of one new file in the list every page carries.
