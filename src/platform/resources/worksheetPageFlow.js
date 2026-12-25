@@ -93,3 +93,21 @@ export const flowQuestionsOntoPages = async ({ sections, card, continuedCard, no
     }
   }
 };
+
+/**
+ * Resolves true when no font is on its way, or false after `longestWait`
+ * milliseconds: a font that never comes stops no sheet.
+ *
+ * html2canvas stands each letter on the baseline of its family's regular
+ * weight. A sheet whose mathematics is bold never asked for that one, so the
+ * first PDF after a page opened drew "20m" with a low m, like a subscript, and
+ * the second drew it right. Each family in use is asked for in it here.
+ */
+export const fontsArrived = (fonts, longestWait = 8000) => {
+  if (!fonts?.ready) return Promise.resolve(true);
+  const regular = () => Promise.all([...new Set([...fonts].filter(({ status }) => status === 'loaded').map(({ family }) => family))].map((family) => fonts.load(`16px ${family}`)));
+  let timer;
+  const enough = new Promise((resolve) => { timer = setTimeout(resolve, longestWait, false); });
+  const all = Promise.resolve(fonts.ready).then(regular).then(() => true, () => true);
+  return Promise.race([all, enough]).finally(() => clearTimeout(timer));
+};

@@ -6,7 +6,7 @@ import { braceScriptGroups, latexEllipsis, latexFunctionNames, resolveMathDispla
 import { stackDivisions } from '../../../functions/shared/stackDivisions.mjs';
 import { PRINT_OUTPUT_MODES, worksheetFileName } from './assignmentWorksheetPdfModel.js';
 import { renderWorksheetVisual } from './assignmentWorksheetVisuals.js';
-import { flowQuestionsOntoPages } from './worksheetPageFlow.js';
+import { flowQuestionsOntoPages, fontsArrived } from './worksheetPageFlow.js';
 
 const PAGE_WIDTH = 816;
 const PAGE_HEIGHT = 1056;
@@ -307,6 +307,7 @@ const buildPages = async (model) => {
   host.appendChild(current.page);
   pages.push(current.page);
 
+  let waitForFonts = true;
   const newPage = () => {
     current = pageNode({ model, firstPage: false });
     host.appendChild(current.page);
@@ -324,6 +325,8 @@ const buildPages = async (model) => {
       newPage,
       overflows: async () => {
         await waitForPaint();
+        // Painting a card asks for its fonts; it is measured, and later drawn, once they are here.
+        if (waitForFonts) waitForFonts = await fontsArrived(document.fonts);
         return current.content.getBoundingClientRect().bottom > current.page.getBoundingClientRect().top + CONTENT_BOTTOM;
       },
     });

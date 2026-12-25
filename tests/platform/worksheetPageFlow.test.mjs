@@ -9,7 +9,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { flowQuestionsOntoPages } from '../../src/platform/resources/worksheetPageFlow.js';
+import { flowQuestionsOntoPages, fontsArrived } from '../../src/platform/resources/worksheetPageFlow.js';
 import { executableSource } from './helpers/sourceContract.mjs';
 
 class Piece {
@@ -126,4 +126,35 @@ test('the PDF lays its questions with this flow, and no question throws the shee
   const source = executableSource(readFileSync(new URL('../../src/platform/resources/assignmentWorksheetPdf.js', import.meta.url), 'utf8'));
   assert.match(source, /await flowQuestionsOntoPages\(\{/);
   assert.doesNotMatch(source, /taller than one printable page/);
+});
+
+test('a page waits for its fonts, and for each family\'s regular weight, which the drawing stands its letters on', async () => {
+  const asked = [];
+  let arrive;
+  const regular = [];
+  // Bold mathematics on the page: its regular weights are not asked for by anything on it.
+  const faces = [{ family: 'KaTeX_Math', weight: '700', status: 'loaded' }, { family: 'KaTeX_Main', weight: '700', status: 'loaded' }, { family: 'KaTeX_Main', weight: '400', status: 'unloaded' }, { family: 'KaTeX_Size4', weight: '400', status: 'unloaded' }];
+  const fonts = Object.assign([...faces], { ready: new Promise((resolve) => { arrive = resolve; }), load: (font) => { asked.push(font); return new Promise((resolve) => { regular.push(resolve); }); } });
+  let done = false;
+  const waiting = fontsArrived(fonts, 5000).then((answer) => { done = true; return answer; });
+  const soon = () => new Promise((resolve) => { setTimeout(resolve, 20); });
+  await soon();
+  assert.deepEqual([done, asked], [false, []], 'the fonts on their way first');
+  arrive();
+  await soon();
+  assert.deepEqual(asked, ['16px KaTeX_Math', '16px KaTeX_Main'], 'each family in use, once, and no other');
+  assert.equal(done, false, 'waits for them');
+  regular[0]();
+  await soon();
+  assert.equal(done, false, 'for every one of them');
+  regular[1]();
+  assert.equal(await waiting, true);
+  // One that never comes, or cannot, stops no sheet.
+  assert.equal(await fontsArrived(Object.assign([], { ready: new Promise(() => {}) }), 20), false);
+  assert.equal(await fontsArrived(Object.assign([], { ready: Promise.reject(new Error('no font')) })), true);
+  assert.equal(await fontsArrived(Object.assign([faces[0]], { ready: Promise.resolve(), load: () => Promise.reject(new Error('no font')) })), true);
+  assert.equal(await fontsArrived(undefined), true);
+  // The drawing code needs a browser: it waits after the paint that asks for a card's fonts, before measuring it, and no more once one is too late.
+  const drawing = executableSource(readFileSync(new URL('../../src/platform/resources/assignmentWorksheetPdf.js', import.meta.url), 'utf8'));
+  assert.match(drawing, /overflows: async \(\) => \{\s*await waitForPaint\(\);\s*if \(waitForFonts\) waitForFonts = await fontsArrived\(document\.fonts\);\s*return /);
 });
