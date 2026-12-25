@@ -1,0 +1,1309 @@
+From ccd57e3e633a6be0403afc9e004c4a089b331cc8 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 18:24:03 +0000
+Subject: [PATCH 1/6] The case review knows Plane Space by name
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
+---
+ src/components/teacher/caseReview/questionKind.js | 1 +
+ tests/platform/caseReviewQuestionKinds.test.mjs   | 4 ++--
+ 2 files changed, 3 insertions(+), 2 deletions(-)
+
+diff --git a/src/components/teacher/caseReview/questionKind.js b/src/components/teacher/caseReview/questionKind.js
+index bee2d67eb0949e2ff707103e7b26b13c8e24c2e5..fde97e783cf1727fbe0f7c1fec2a5f03f7e0fa61 100644
+--- a/src/components/teacher/caseReview/questionKind.js
++++ b/src/components/teacher/caseReview/questionKind.js
+@@ -43,6 +43,7 @@ const NAMES = Object.freeze({
+   openSortBoard: 'Sorting',
+   orderedPair: 'Ordered pair',
+   parabolaGeometryLab: 'Parabola geometry lab',
++  planeSpace: 'Plane space',
+   polynomialWorkshop: 'Polynomial workshop',
+   radicalWorkshop: 'Radical workshop',
+   regressionCalculator: 'Regression calculator',
+diff --git a/tests/platform/caseReviewQuestionKinds.test.mjs b/tests/platform/caseReviewQuestionKinds.test.mjs
+index 70556fe1059ad2b0f031b7d243416eacb9ff476d..675d4923834f7d954b385e78c215946ca26e2c76 100644
+--- a/tests/platform/caseReviewQuestionKinds.test.mjs
++++ b/tests/platform/caseReviewQuestionKinds.test.mjs
+@@ -12,8 +12,8 @@ import { TOOL_CATALOG_IDS } from '../../src/tools/toolCatalog.js';
+ import { caseQuestionsCsv, caseReviewJson } from '../../src/platform/caseReview/caseReviewExport.js';
+ import { questionKind } from '../../src/components/teacher/caseReview/questionKind.js';
+ 
+-// Kinds no list above names: one behind a switch, and older ones a stored question can still carry.
+-const ALSO = ['calculatorTechnique', 'freeResponse', 'multipleChoice', 'numeric', 'text', 'shortAnswer'];
++// Kinds no list above names: two behind a switch, and older ones a stored question can still carry.
++const ALSO = ['calculatorTechnique', 'planeSpace', 'freeResponse', 'multipleChoice', 'numeric', 'text', 'shortAnswer'];
+ const KINDS = [...new Set([...SUPPORTED_QUESTION_TYPES, ...Object.keys(QUESTION_TYPE_CATALOG), ...TOOL_CATALOG_IDS, ...ALSO])];
+ 
+ test('every kind the app can store has a name, and none is its code', () => {
+-- 
+2.43.0
+
+
+From a79c3f6266dd166f6917cc6c9961877f3aedd3cf Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 18:24:07 +0000
+Subject: [PATCH 2/6] Switch ledger: The case review knows Plane Space by name
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
+---
+ .../src/components/teacher/caseReview/questionKind.js.json     | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/docs/plans/switch-ledger/src/components/teacher/caseReview/questionKind.js.json b/docs/plans/switch-ledger/src/components/teacher/caseReview/questionKind.js.json
+index 4d1136b486773f15d7e73c9505e1f14759cc2ad1..1a9b9c24080cda39fda8f4fb60e087a43b78ad2e 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/caseReview/questionKind.js.json
++++ b/docs/plans/switch-ledger/src/components/teacher/caseReview/questionKind.js.json
+@@ -1,3 +1,4 @@
+ [
+-{"key":"2c703e0ca0b286fa","at":"+1,71 (added)","box":"a","what":"A question's kind in words, for the owner's yes (notes/case-review-question-kinds.md)"}
++{"key":"2c703e0ca0b286fa","at":"+1,71 (added)","box":"a","what":"A question's kind in words, for the owner's yes (notes/case-review-question-kinds.md)"},
++{"key":"c5cad80d911bf7bb","at":"+46","box":"a","what":"Plane Space's name in the case review, seen only once that tool is switched on (notes/case-review-question-kinds.md)"}
+ ]
+-- 
+2.43.0
+
+
+From 25eaf5c98373e6c5818bf126fb479baa8f5dc8d3 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 18:23:19 +0000
+Subject: [PATCH 3/6] The review before assigning speaks of the lesson in front
+ of it
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
+---
+ .../notes/review-says-what-the-lesson-has.md  |  23 +++
+ src/components/teacher/AdaptivePreview.jsx    |   7 +-
+ .../teacher/LessonPreflightModal.jsx          | 122 ++++++++-------
+ src/components/teacher/preflightSteps.js      |  14 ++
+ .../preflight/solutionReviewPreflight.js      |   4 +-
+ .../preflight/spanishVersionPreflight.js      |   6 +-
+ tests/platform/afterLastMiss.test.mjs         |   9 +-
+ tests/platform/answerFormLoading.test.mjs     |  10 +-
+ .../questionEditorPreflightFindings.test.mjs  |   9 +-
+ .../reviewSaysWhatTheLessonHas.test.mjs       | 144 ++++++++++++++++++
+ .../teacherSpanishHintsAndSolutions.test.mjs  |   9 +-
+ 11 files changed, 274 insertions(+), 83 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/review-says-what-the-lesson-has.md
+ create mode 100644 tests/platform/reviewSaysWhatTheLessonHas.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/review-says-what-the-lesson-has.md b/docs/plans/switch-ledger/notes/review-says-what-the-lesson-has.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..ea19887970fd98ab33c0549ac7a2e91e8614c4c7
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/review-says-what-the-lesson-has.md
+@@ -0,0 +1,23 @@
++# The review before assigning speaks of the lesson in front of it (lane: polish fixes, assignments and Library)
++
++Box **a**, a visible change with no switch, and new words. **Waits for the owner's yes.** Polish walk rows 60, 61, 62, 73 and 117.
++
++**What was wrong,** on the page every teacher passes to give a lesson:
++- A quiz was asked about a Warm-Up, a DOL and a Practice date it does not have.
++- A Classwork with no planned times was shown in green: "Classwork planned time: 0:00 / 20:00".
++- With no class chosen, the line beside "Save to Library" said "These reviewed choices are what MathMaster will publish."
++- Words from inside the program: "teacherRelease", "solutionReview.commonError", "the real adaptation engine", "review" in small letters.
++- The menu "Different versions, same difficulty" was cut on a laptop.
++
++**What changes:**
++- Warm-Up timing, DOL timing and the Practice date show only for a lesson that has that section.
++- With no planned times the box is plain: "Classwork planned time: not set. This lesson does not say how long each Classwork question should take. You can still assign it. In Walkthrough the timer then starts at 0:00, and you add time yourself." It is green only when a plan fits, and red, as before, when one is too long.
++- With no class chosen: "Ready to save to your Library. No class gets it until you assign it."
++- "students see right away how they did", "students see how they did as each question is finished" (a DOL), "students see how they did when you share the results" (a quiz or test).
++- "3 questions — 1, 2, 3 have no line that names the usual mistake. Every student who reads the worked solution would see it." The question editor shows the same notes.
++- The preview: "Three made-up students, and what each would be given."
++- The version menus are wider, so fewer stand in a row.
++
++**What does not:** what is checked, what stops Create, what is saved, and every line while the answer keys are still being checked. The Spanish note still says once where the lines go in a lesson file (`translations.es`), because nothing else tells whoever writes one.
++
++Held by `tests/platform/reviewSaysWhatTheLessonHas.test.mjs`, which draws the real page.
+diff --git a/src/components/teacher/AdaptivePreview.jsx b/src/components/teacher/AdaptivePreview.jsx
+index 61793ea23b86438f0a86c68b7a24adbf61d9eca1..35bad93be3be0bd005440318446e619d78e1c721 100644
+--- a/src/components/teacher/AdaptivePreview.jsx
++++ b/src/components/teacher/AdaptivePreview.jsx
+@@ -1,5 +1,6 @@
+ import { Fragment, useMemo, useState } from 'react';
+ import { buildAdaptivePreview } from '../../platform/assignments/adaptivePreview.js';
++import { V5_SECTION_TITLES } from '../../platform/contract/assignmentSchemaV5.js';
+ import MathText from '../common/MathText.jsx';
+ import './adaptivePreview.css';
+ 
+@@ -52,8 +53,8 @@ export default function AdaptivePreview({
+           {preview.summary.headline}
+         </p>
+         <p style={{ margin: '6px 0 0', fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-text-muted)', lineHeight: 1.5, maxWidth: '68ch' }}>
+-          Run through the real adaptation engine against three simulated students, not a demonstration.
+-          If this preview shows nothing changing, nothing will change for your class either.
++          Three made-up students, and what each would be given.
++          If nothing changes here, nothing will change for your class either.
+         </p>
+         <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap', marginTop: 11 }}>
+           {preview.students.map((student) => (
+@@ -88,7 +89,7 @@ export default function AdaptivePreview({
+                   <tr role="row" style={{ borderTop: '1px solid var(--mm-border-soft)', background: row.varies ? 'var(--mm-surface)' : 'var(--mm-surface)' }}>
+                     <td role="cell" style={{ padding: '9px 11px', maxWidth: 240 }}>
+                       <div style={{ fontWeight: 800 }}>
+-                        Q{row.index + 1} · {row.activityRole}
++                        Q{row.index + 1} · {V5_SECTION_TITLES[row.activityRole] || row.activityRole}
+                       </div>
+                       <div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(11.5 * var(--mm-px))', lineHeight: 1.4 }}>{row.example && 'For example: '}<MathText>{row.prompt || '—'}</MathText></div>
+                       <span style={{ display: 'inline-block', marginTop: 4, padding: '2px 7px', borderRadius: 999, background: tone.bg, color: tone.fg, border: `1px solid ${tone.border}`, fontSize: 'calc(10 * var(--mm-px))', fontWeight: 900 }}>
+diff --git a/src/components/teacher/LessonPreflightModal.jsx b/src/components/teacher/LessonPreflightModal.jsx
+index d70e4725d5f2050eafa9b3ad55c6efc1bebce56e..ee18f2baf3da35634b7a8305694efbc5a8051f3d 100644
+--- a/src/components/teacher/LessonPreflightModal.jsx
++++ b/src/components/teacher/LessonPreflightModal.jsx
+@@ -8,7 +8,7 @@ import {
+ } from '../../platform/authoring/lessonPublishingIntent.js';
+ import { defaultAssignmentDateInputs } from '../../platform/assignments/assignmentDateDefaults.js';
+ import { advisoryCountsText, advisoryTotalText, buildAssignmentV5PreflightModel } from '../../platform/preflight/assignmentV5PreflightModel.js';
+-import { asksForAnswerForms, preflightAnswerFormGate, preflightAnswerFormsLoaded, preflightReadyLine, settlePreflightAnswerForms } from '../../platform/grading/gradingContract.js';
++import { asksForAnswerForms, preflightAnswerFormGate, preflightAnswerFormsLoaded, settlePreflightAnswerForms } from '../../platform/grading/gradingContract.js';
+ import { preflightClassSizeFor } from '../../platform/preflight/questionPreflightFindings.js';
+ import { findAssignmentKeyConflict } from '../../assignmentDestinations.js';
+ import { applySafeToolContractRepairs } from '../../platform/contract/questionToolContract.js';
+@@ -83,7 +83,7 @@ import { RECOVERY_REPAIR_INSTRUCTION } from '../../platform/recovery/recoveryRea
+ import SectionBalanceRigorAudit from './SectionBalanceRigorAudit.jsx';
+ import {
+   PREFLIGHT_STEPS, blockersForStep, blockersFromThisReview, collectReviewBlockers,
+-  describePreflightAction, stepIndex, summarizePreflightReadiness,
++  describePreflightAction, feedbackWords, reviewReadyLine, stepIndex, summarizePreflightReadiness,
+ } from './preflightSteps';
+ import AdaptivePreview from './AdaptivePreview.jsx';
+ import { NO_TEKS, lessonTeks, questionTeksLine } from '../../platform/teacher/nextView/lessonTeksModel.js';
+@@ -218,8 +218,16 @@ const humanRole = (role) => ({
+   practice: 'Practice',
+   quiz: 'Quiz',
+   test: 'Test',
++  review: 'Review',
+ }[role] || role);
+ 
++// Green says a plan fits the class; with no plan there is nothing to say yes to.
++const pacingTone = ({ isWithinBudget, hasAuthoredTiming }) => {
++  if (!isWithinBudget) return { border: '1px solid var(--mm-error-border-soft)', background: 'var(--mm-error-bg)', color: 'var(--mm-error-text)' };
++  if (!hasAuthoredTiming) return { border: '1px solid var(--mm-border)', background: 'var(--mm-surface)', color: 'var(--mm-text)' };
++  return { border: '1px solid var(--mm-success-border)', background: 'var(--mm-success-subtle)', color: 'var(--mm-success-text)' };
++};
++
+ const CCMR_FRAMEWORK_LABELS = Object.freeze({ digitalSAT: 'Digital SAT', act: 'ACT', tsia2: 'TSIA2', asvab: 'ASVAB' });
+ const ccmrFrameworkLabel = (framework) => CCMR_FRAMEWORK_LABELS[framework] || framework || 'Audited CCMR';
+ // An audited item is a template ({{m}}, {{b|signed}}). The teacher reads one
+@@ -1763,19 +1771,17 @@ export const LessonPreflightModal = ({
+           style={{
+             padding: '12px 15px',
+             marginBottom: 14,
+-            border: `1px solid ${classworkPacing.isWithinBudget ? 'var(--mm-success-border)' : 'var(--mm-error-border-soft)'}`,
++            ...pacingTone(classworkPacing),
+             borderRadius: 10,
+-            background: classworkPacing.isWithinBudget ? 'var(--mm-success-subtle)' : 'var(--mm-error-bg)',
+-            color: classworkPacing.isWithinBudget ? 'var(--mm-success-text)' : 'var(--mm-error-text)',
+           }}
+         >
+-          <strong>Classwork planned time: {formatPlannedTime(classworkPacing.totalSeconds)} / 20:00</strong>
++          <strong>Classwork planned time: {classworkPacing.hasAuthoredTiming ? `${formatPlannedTime(classworkPacing.totalSeconds)} / 20:00` : 'not set'}</strong>
+           <div style={{ marginTop: 4, fontSize: 'calc(12 * var(--mm-px))', lineHeight: 1.45 }}>
+             {classworkPacing.hasAuthoredTiming
+               ? (classworkPacing.isWithinBudget
+                 ? `${formatPlannedTime(classworkPacing.remainingSeconds)} remains in the authored 20-minute Classwork budget. Live teacher extensions can go beyond this without changing the authored plan.`
+                 : 'Reduce the authored Classwork question times before publishing. Live extensions are separate and remain available during instruction.')
+-              : 'No Classwork question times are authored yet. This assignment is valid, but Walkthrough will have no planned pacing to preload.'}
++              : 'This lesson does not say how long each Classwork question should take. You can still assign it. In Walkthrough the timer then starts at 0:00, and you add time yourself.'}
+           </div>
+         </div>
+       )}
+@@ -1789,7 +1795,7 @@ export const LessonPreflightModal = ({
+           assigned and lets MathMaster move complexity and depth by one step, using what each student has
+           actually shown.
+         </p>
+-        <div style={{ display: 'grid', gridTemplateColumns: isNarrow ? '1fr' : 'repeat(auto-fit, minmax(min(100%, 220px), 1fr))', gap: 12 }}>
++        <div style={{ display: 'grid', gridTemplateColumns: isNarrow ? '1fr' : 'repeat(auto-fit, minmax(min(100%, 300px), 1fr))', gap: 12 }}>
+           {activityRoles.map((role) => {
+             // Assessment sections are offered the first two options only.
+             // Levelling a DOL or a quiz per student makes its grades
+@@ -1972,64 +1978,56 @@ export const LessonPreflightModal = ({
+         </p>
+       </fieldset>
+ 
++      {hasAuthoredWarmup && (
+       <fieldset style={fieldsetStyle}>
+         <legend style={legendStyle}>Warm-Up timing</legend>
+-        {hasAuthoredWarmup ? (
+-          <>
+-            <label style={{ ...labelStyle, minHeight: 44, display: 'flex', alignItems: 'center', gap: 8 }}><input type="checkbox" style={checkboxStyle} checked={draft.warmupEnabled !== false} onChange={(event) => setField('warmupEnabled', event.target.checked)} /> Use the class-period Warm-Up window for the authored Warm-Up section</label>
+-            {draft.warmupEnabled !== false && (
+-              <div style={{ display: 'grid', gridTemplateColumns: isNarrow ? '1fr' : 'repeat(auto-fit, minmax(min(100%, 210px), 1fr))', gap: 12, marginTop: 10 }}>
+-                <label style={labelStyle}>Warm-Up instructional date<input type="date" value={resolvedWarmupInstructionDate} onChange={(event) => setField('warmupInstructionDate', event.target.value)} style={inputStyle} /></label>
+-                <label style={labelStyle}>Open before class (minutes)<input type="number" min="0" max="30" value={draft.warmupMinutesBeforeStart ?? 7} onChange={(event) => setField('warmupMinutesBeforeStart', event.target.value)} style={inputStyle} /></label>
++          <label style={{ ...labelStyle, minHeight: 44, display: 'flex', alignItems: 'center', gap: 8 }}><input type="checkbox" style={checkboxStyle} checked={draft.warmupEnabled !== false} onChange={(event) => setField('warmupEnabled', event.target.checked)} /> Use the class-period Warm-Up window for the authored Warm-Up section</label>
++          {draft.warmupEnabled !== false && (
++            <div style={{ display: 'grid', gridTemplateColumns: isNarrow ? '1fr' : 'repeat(auto-fit, minmax(min(100%, 210px), 1fr))', gap: 12, marginTop: 10 }}>
++              <label style={labelStyle}>Warm-Up instructional date<input type="date" value={resolvedWarmupInstructionDate} onChange={(event) => setField('warmupInstructionDate', event.target.value)} style={inputStyle} /></label>
++              <label style={labelStyle}>Open before class (minutes)<input type="number" min="0" max="30" value={draft.warmupMinutesBeforeStart ?? 7} onChange={(event) => setField('warmupMinutesBeforeStart', event.target.value)} style={inputStyle} /></label>
++            </div>
++          )}
++          {draft.warmupEnabled !== false && <p style={{ margin: '10px 0 0', color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))', lineHeight: 1.5 }}>The Warm-Up opens {draft.warmupMinutesBeforeStart ?? 7} minutes before that class begins, only on its instructional date. You can close it early from the Live Class Hub; students keep their saved work but the section becomes read-only.</p>}
++          {draft.warmupEnabled !== false && draft.assignedClassPeriods.length > 0 && (
++            <details style={{ marginTop: 12, padding: '10px 12px', border: '1px solid var(--mm-border)', borderRadius: 8, background: 'var(--mm-surface)' }}>
++              <summary style={{ cursor: 'pointer', minHeight: 24, fontWeight: 900 }}>Different Warm-Up date for a specific class (optional)</summary>
++              <p style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))', lineHeight: 1.5 }}>Useful for A-Day/B-Day sections that receive this same bundled lesson on different dates. Leaving a class unchanged uses the default Warm-Up date above.</p>
++              <div style={{ display: 'grid', gridTemplateColumns: isNarrow ? '1fr' : 'repeat(auto-fit, minmax(min(100%, 180px), 1fr))', gap: 10 }}>
++                {draft.assignedClassPeriods.map((period) => (
++                  <label key={period} style={labelStyle}>{period}<input type="date" value={draft.warmupInstructionDatesByClassPeriod?.[period] || resolvedWarmupInstructionDate} onChange={(event) => setWarmupClassDate(period, event.target.value)} style={inputStyle} /></label>
++                ))}
+               </div>
+-            )}
+-            {draft.warmupEnabled !== false && <p style={{ margin: '10px 0 0', color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))', lineHeight: 1.5 }}>The Warm-Up opens {draft.warmupMinutesBeforeStart ?? 7} minutes before that class begins, only on its instructional date. You can close it early from the Live Class Hub; students keep their saved work but the section becomes read-only.</p>}
+-            {draft.warmupEnabled !== false && draft.assignedClassPeriods.length > 0 && (
+-              <details style={{ marginTop: 12, padding: '10px 12px', border: '1px solid var(--mm-border)', borderRadius: 8, background: 'var(--mm-surface)' }}>
+-                <summary style={{ cursor: 'pointer', minHeight: 24, fontWeight: 900 }}>Different Warm-Up date for a specific class (optional)</summary>
+-                <p style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))', lineHeight: 1.5 }}>Useful for A-Day/B-Day sections that receive this same bundled lesson on different dates. Leaving a class unchanged uses the default Warm-Up date above.</p>
+-                <div style={{ display: 'grid', gridTemplateColumns: isNarrow ? '1fr' : 'repeat(auto-fit, minmax(min(100%, 180px), 1fr))', gap: 10 }}>
+-                  {draft.assignedClassPeriods.map((period) => (
+-                    <label key={period} style={labelStyle}>{period}<input type="date" value={draft.warmupInstructionDatesByClassPeriod?.[period] || resolvedWarmupInstructionDate} onChange={(event) => setWarmupClassDate(period, event.target.value)} style={inputStyle} /></label>
+-                  ))}
+-                </div>
+-              </details>
+-            )}
+-          </>
+-        ) : (
+-          <p style={{ margin: 0, color: 'var(--mm-text-muted)', lineHeight: 1.5 }}>This assignment has no Warm-Up section, so no class-start Warm-Up window will be created.</p>
+-        )}
++            </details>
++          )}
+       </fieldset>
++      )}
+ 
++      {hasAuthoredDOL && (
+       <fieldset style={fieldsetStyle}>
+         <legend style={legendStyle}>DOL timing</legend>
+-        {hasAuthoredDOL ? (
+-          <>
+-            <label style={{ ...labelStyle, minHeight: 44, display: 'flex', alignItems: 'center', gap: 8 }}><input type="checkbox" style={checkboxStyle} checked={draft.dolEnabled === true} onChange={(event) => setField('dolEnabled', event.target.checked)} /> Use the class-period DOL window for the authored DOL section</label>
+-            {draft.dolEnabled && (
+-              <div style={{ display: 'grid', gridTemplateColumns: isNarrow ? '1fr' : 'repeat(auto-fit, minmax(min(100%, 210px), 1fr))', gap: 12, marginTop: 10 }}>
+-                <label style={labelStyle}>DOL instructional date<input type="date" value={resolvedDOLInstructionDate} onChange={(event) => setField('dolInstructionDate', event.target.value)} style={inputStyle} /></label>
+-                <label style={labelStyle}>DOL working time (minutes)<input type="number" min="1" max="20" value={draft.dolMinutesBeforeEnd || 10} onChange={(event) => setField('dolMinutesBeforeEnd', event.target.value)} style={inputStyle} /></label>
+-                <label style={labelStyle}>Close before the bell (minutes)<input type="number" min="0" max="15" value={draft.dolCloseMinutesBeforeEnd ?? 5} onChange={(event) => setField('dolCloseMinutesBeforeEnd', event.target.value)} style={inputStyle} /></label>
++          <label style={{ ...labelStyle, minHeight: 44, display: 'flex', alignItems: 'center', gap: 8 }}><input type="checkbox" style={checkboxStyle} checked={draft.dolEnabled === true} onChange={(event) => setField('dolEnabled', event.target.checked)} /> Use the class-period DOL window for the authored DOL section</label>
++          {draft.dolEnabled && (
++            <div style={{ display: 'grid', gridTemplateColumns: isNarrow ? '1fr' : 'repeat(auto-fit, minmax(min(100%, 210px), 1fr))', gap: 12, marginTop: 10 }}>
++              <label style={labelStyle}>DOL instructional date<input type="date" value={resolvedDOLInstructionDate} onChange={(event) => setField('dolInstructionDate', event.target.value)} style={inputStyle} /></label>
++              <label style={labelStyle}>DOL working time (minutes)<input type="number" min="1" max="20" value={draft.dolMinutesBeforeEnd || 10} onChange={(event) => setField('dolMinutesBeforeEnd', event.target.value)} style={inputStyle} /></label>
++              <label style={labelStyle}>Close before the bell (minutes)<input type="number" min="0" max="15" value={draft.dolCloseMinutesBeforeEnd ?? 5} onChange={(event) => setField('dolCloseMinutesBeforeEnd', event.target.value)} style={inputStyle} /></label>
++            </div>
++          )}
++          {draft.dolEnabled && <p style={{ margin: '10px 0 0', color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))', lineHeight: 1.5 }}>The DOL opens {dolOpensMinutesBeforeEnd} minutes before the bell, gives students {dolWorkMinutes} minutes to work, and closes {dolCloseMinutesBeforeEnd} minutes before class ends so technology can be returned. If you unlock it early from the live class controls, the same {dolWorkMinutes}-minute timer starts then but still cannot run into the final {dolCloseMinutesBeforeEnd}-minute pack-up window.</p>}
++          {draft.dolEnabled && draft.assignedClassPeriods.length > 0 && (
++            <details style={{ marginTop: 12, padding: '10px 12px', border: '1px solid var(--mm-border)', borderRadius: 8, background: 'var(--mm-surface)' }}>
++              <summary style={{ cursor: 'pointer', minHeight: 24, fontWeight: 900 }}>Different DOL date for a specific class (optional)</summary>
++              <p style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))', lineHeight: 1.5 }}>Use this when A-Day and B-Day sections receive the same bundled lesson on different calendar dates. Leaving a class unchanged uses the default DOL date above.</p>
++              <div style={{ display: 'grid', gridTemplateColumns: isNarrow ? '1fr' : 'repeat(auto-fit, minmax(min(100%, 180px), 1fr))', gap: 10 }}>
++                {draft.assignedClassPeriods.map((period) => (
++                  <label key={period} style={labelStyle}>{period}<input type="date" value={draft.dolInstructionDatesByClassPeriod?.[period] || resolvedDOLInstructionDate} onChange={(event) => setDOLClassDate(period, event.target.value)} style={inputStyle} /></label>
++                ))}
+               </div>
+-            )}
+-            {draft.dolEnabled && <p style={{ margin: '10px 0 0', color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))', lineHeight: 1.5 }}>The DOL opens {dolOpensMinutesBeforeEnd} minutes before the bell, gives students {dolWorkMinutes} minutes to work, and closes {dolCloseMinutesBeforeEnd} minutes before class ends so technology can be returned. If you unlock it early from the live class controls, the same {dolWorkMinutes}-minute timer starts then but still cannot run into the final {dolCloseMinutesBeforeEnd}-minute pack-up window.</p>}
+-            {draft.dolEnabled && draft.assignedClassPeriods.length > 0 && (
+-              <details style={{ marginTop: 12, padding: '10px 12px', border: '1px solid var(--mm-border)', borderRadius: 8, background: 'var(--mm-surface)' }}>
+-                <summary style={{ cursor: 'pointer', minHeight: 24, fontWeight: 900 }}>Different DOL date for a specific class (optional)</summary>
+-                <p style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))', lineHeight: 1.5 }}>Use this when A-Day and B-Day sections receive the same bundled lesson on different calendar dates. Leaving a class unchanged uses the default DOL date above.</p>
+-                <div style={{ display: 'grid', gridTemplateColumns: isNarrow ? '1fr' : 'repeat(auto-fit, minmax(min(100%, 180px), 1fr))', gap: 10 }}>
+-                  {draft.assignedClassPeriods.map((period) => (
+-                    <label key={period} style={labelStyle}>{period}<input type="date" value={draft.dolInstructionDatesByClassPeriod?.[period] || resolvedDOLInstructionDate} onChange={(event) => setDOLClassDate(period, event.target.value)} style={inputStyle} /></label>
+-                  ))}
+-                </div>
+-              </details>
+-            )}
+-          </>
+-        ) : (
+-          <p style={{ margin: 0, color: 'var(--mm-text-muted)', lineHeight: 1.5 }}>This assignment has no DOL section, so no timed DOL window will be created.</p>
+-        )}
++            </details>
++          )}
+       </fieldset>
++      )}
+ 
+       {hasLms && (
+       <fieldset style={fieldsetStyle}>
+@@ -2037,7 +2035,7 @@ export const LessonPreflightModal = ({
+         <p style={{ margin: '0 0 12px', color: 'var(--mm-text)', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.5 }}>
+           Each assignment section gets its own Google Classroom post and grade column. Titles start with the section name, followed by the assignment name, so student gradebooks stay easy to scan.
+         </p>
+-        <label style={labelStyle}>Separate Practice due date (optional)<input type="datetime-local" value={draft.homeworkDueAt || ''} onChange={(event) => setField('homeworkDueAt', event.target.value)} style={inputStyle} /></label>
++        {activityRoles.includes('practice') && <label style={labelStyle}>Separate Practice due date (optional)<input type="datetime-local" value={draft.homeworkDueAt || ''} onChange={(event) => setField('homeworkDueAt', event.target.value)} style={inputStyle} /></label>}
+         <div style={{ marginTop: 8, color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))', lineHeight: 1.5 }}>{publicationPlan.summary}</div>
+       </fieldset>
+       )}
+@@ -2072,7 +2070,7 @@ export const LessonPreflightModal = ({
+         <div style={{ background: 'var(--mm-surface)', padding: 10, borderRadius: 6, border: '1px solid var(--mm-border)', marginBottom: 14, fontSize: 'calc(12 * var(--mm-px))', lineHeight: 1.55 }}>
+           <strong style={{ color: 'var(--mm-primary)' }}>Enforced section policy</strong>
+           <div>Attempts: {attemptLimitLabel(currentPolicy.attempts)}</div>
+-          <div>Feedback: <code>{currentPolicy.feedback}</code></div>
++          <div>Feedback: {feedbackWords(currentPolicy.feedback)}</div>
+           <div>Hints: {currentPolicy.hintsAllowed ? 'Allowed' : 'Disabled'}</div>
+           <div>Remediation: {currentPolicy.remediationAllowed ? 'Allowed' : 'Disabled'}</div>
+           <div>Replacement: {currentPolicy.allowReplacement ? 'Allowed' : 'Disabled'}</div>
+@@ -2470,7 +2468,7 @@ export const LessonPreflightModal = ({
+         <div data-spanish-version-panel="true" style={{ marginBottom: 18, padding: 14, border: '1px solid var(--mm-info-border)', borderRadius: 10, background: 'var(--mm-info-bg)', color: 'var(--mm-text)' }}>
+           <strong style={{ color: 'var(--mm-info-text)' }}>Spanish for your hints and worked solutions</strong>
+           <p style={{ margin: '5px 0 9px', color: 'var(--mm-text-muted)', fontSize: 'calc(12.5 * var(--mm-px))', lineHeight: 1.5 }}>
+-            A student who reads in Spanish can press Translate beside a hint or a worked solution. MathMaster translates its own sentences, but only you can translate the ones you wrote: add them to the question as translations.es, with one line for each hint in the same order and a solutionReview with the same fields. A line that changes a number, letter or symbol is not used, and the student sees the English. In Spanish prose a lone y, o, a, e or u reads as a word, so write a variable like that inside $…$ (for example $y$). This does not stop you publishing.
++            A student who reads in Spanish can press Translate beside a hint or a worked solution. MathMaster translates its own sentences, but only you can translate the ones you wrote: one Spanish line for each hint, in the same order, and the same parts for a worked solution. If you or an AI tool write the lesson file, they go under translations.es. A line that changes a number, letter or symbol is not used, and the student sees the English. In Spanish prose a lone y, o, a, e or u reads as a word, so write a variable like that inside $…$ (for example $y$). This does not stop you publishing.
+           </p>
+           <details>
+             <summary style={{ cursor: 'pointer', minHeight: 24, fontSize: 'calc(12.5 * var(--mm-px))', fontWeight: 800 }}>{preflightModel.spanishVersions.warnings.length === 1 ? '1 note' : `${preflightModel.spanishVersions.warnings.length} notes`}</summary>
+@@ -2594,7 +2592,7 @@ export const LessonPreflightModal = ({
+           <div key={activity.id || activity.sectionId} style={{ padding: 11, border: '1px solid var(--mm-tint-border)', borderRadius: 8, background: 'var(--mm-surface)' }}>
+             <strong>{humanRole(activity.role)}</strong>
+             <div style={{ fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-text-muted)', lineHeight: 1.5 }}>
+-              {activity.isModelingLab ? `DOK ${activity.labDefinition?.dokLevel || 3} modeling lab` : `${activity.questions.length} question${activity.questions.length === 1 ? '' : 's'}`} · {attemptLimitLabel(activity.policy.attemptsAllowed)} attempt{activity.policy.attemptsAllowed === 1 ? '' : 's'} · {activity.policy.feedbackMode}
++              {activity.isModelingLab ? `DOK ${activity.labDefinition?.dokLevel || 3} modeling lab` : `${activity.questions.length} question${activity.questions.length === 1 ? '' : 's'}`} · {attemptLimitLabel(activity.policy.attemptsAllowed)} attempt{activity.policy.attemptsAllowed === 1 ? '' : 's'} · {feedbackWords(activity.policy.feedbackMode)}
+             </div>
+           </div>
+         ))}
+@@ -2850,7 +2848,7 @@ export const LessonPreflightModal = ({
+           {(!isNarrow || isLastStep || readiness.total > 0 || answerFormGate.blocked) && <span role={readiness.total === 0 && answerFormGate.blocked ? (answerFormGate.retry ? 'alert' : 'status') : undefined} style={{ fontSize: 'calc(12 * var(--mm-px))', color: readiness.total === 0 && !answerFormGate.retry ? 'var(--mm-text-muted)' : 'var(--mm-error-text)', textAlign: isNarrow ? 'center' : 'left' }}>
+             {readiness.total === 0
+               // While the form gate holds Create back, its line, never "Ready to create".
+-              ? preflightReadyLine({ isUpdateMode, gate: answerFormGate })
++              ? reviewReadyLine({ mode: action.mode, isUpdateMode, gate: answerFormGate })
+               : `${readiness.total} thing${readiness.total === 1 ? '' : 's'} still to fix${readiness.firstBlockedStep && readiness.firstBlockedStep !== activeStep ? ` — see step ${stepIndex(readiness.firstBlockedStep) + 1}` : ''}.`}
+             {readiness.total === 0 && answerFormGate.retry && (
+               <button type="button" onClick={retryAnswerForms} style={{ marginLeft: 8, minHeight: 44, padding: '6px 14px' }}>Retry</button>
+diff --git a/src/components/teacher/preflightSteps.js b/src/components/teacher/preflightSteps.js
+index 580bd93a474ad48b687650870f69612d8755f811..53ba6afa27ccdc8f74f28f9d0ee333f48063b90b 100644
+--- a/src/components/teacher/preflightSteps.js
++++ b/src/components/teacher/preflightSteps.js
+@@ -18,6 +18,7 @@
+ // actually taking, which is decided by whether any class is selected.
+ 
+ import { CREATION_MODE_LABELS, resolveCreationMode } from '../../assignmentDestinations.js';
++import { preflightReadyLine } from '../../platform/grading/gradingContract.js';
+ import { HONORS_CHECK_LABELS, HONORS_DEPTH_AREAS, HONORS_DEPTH_REQUIRED } from '../../platform/rigor/courseRigor.js';
+ 
+ export const PREFLIGHT_STEPS = Object.freeze([
+@@ -302,6 +303,19 @@ export const stepIndex = (stepId) => {
+  * blockers use. The label is the honest description of the action, so a teacher
+  * cannot press "Create & Assign" and get an unassigned library item.
+  */
++export const READY_FOR_LIBRARY = 'Ready to save to your Library. No class gets it until you assign it.';
++/** The footer's line when nothing is left to fix: what the button does. The form gate's own line always comes first. */
++export const reviewReadyLine = ({ mode, isUpdateMode = false, gate = {} } = {}) => (
++  mode === 'library' && !isUpdateMode && !gate.blocked ? READY_FOR_LIBRARY : preflightReadyLine({ isUpdateMode, gate })
++);
++
++/** When a section's students see how they did (activityPolicies.mjs `feedback`), in a teacher's words. */
++export const feedbackWords = (feedback) => ({
++  immediate: 'students see right away how they did',
++  afterAssignmentSubmit: 'students see how they did as each question is finished',
++  teacherRelease: 'students see how they did when you share the results',
++}[feedback] || '');
++
+ export const describePreflightAction = (draft) => {
+   const safeDraft = draft && typeof draft === 'object' && !Array.isArray(draft) ? draft : {};
+   const mode = resolveCreationMode({ assignedClassIds: safeDraft.assignedClassIds, assignedClassPeriods: safeDraft.assignedClassPeriods });
+diff --git a/src/platform/preflight/solutionReviewPreflight.js b/src/platform/preflight/solutionReviewPreflight.js
+index 27667ecac2f55ade415eedc6f7d7dc0dbd05ea0b..d493a1e1a1865e3084036d2254b2379a487eebfd 100644
+--- a/src/platform/preflight/solutionReviewPreflight.js
++++ b/src/platform/preflight/solutionReviewPreflight.js
+@@ -78,8 +78,8 @@ export const hasAuthoredCommonError = (question) => Boolean(clean(safely(() => b
+ // The two notes that cover many questions at once, written for any list of
+ // question numbers: Review shows each once for the whole assignment, and the
+ // Question Editor gives each question its own (questionPreflightFindings.js).
+-export const answerOnlyNote = (numbers = []) => `${numbers.length === 1 ? 'Question' : `${numbers.length} questions —`} ${numbersText(numbers)} ${numbers.length === 1 ? 'shows' : 'show'} only the answer after the last try, with no worked steps. Add solutionReview.reasoning (a few short steps) so a student who missed it can see how to get there.`;
+-export const noCommonErrorNote = (numbers = []) => `${numbers.length === 1 ? 'Question' : `${numbers.length} questions —`} ${numbersText(numbers)} ${numbers.length === 1 ? 'has' : 'have'} no solutionReview.commonError. One line naming the usual mistake is shown to every student who reads the worked solution.`;
++export const answerOnlyNote = (numbers = []) => `${numbers.length === 1 ? 'Question' : `${numbers.length} questions —`} ${numbersText(numbers)} ${numbers.length === 1 ? 'shows' : 'show'} only the answer after the last try, with no worked steps. Add a few short steps so a student who missed it can see how to get there.`;
++export const noCommonErrorNote = (numbers = []) => `${numbers.length === 1 ? 'Question' : `${numbers.length} questions —`} ${numbersText(numbers)} ${numbers.length === 1 ? 'has' : 'have'} no line that names the usual mistake. Every student who reads the worked solution would see it.`;
+ 
+ export const auditAssignmentSolutionReviews = (questions = [], { deliveredOnly = true } = {}) => {
+   const answerOnly = [];
+diff --git a/src/platform/preflight/spanishVersionPreflight.js b/src/platform/preflight/spanishVersionPreflight.js
+index fbde40f39f7eb76bb6b6818bed13cd7ceb0fa71f..c59b67d0117e3583a62a9041acd8ea14c39358f6 100644
+--- a/src/platform/preflight/spanishVersionPreflight.js
++++ b/src/platform/preflight/spanishVersionPreflight.js
+@@ -99,8 +99,8 @@ const reviewPartName = ({ path }) => {
+ // question numbers: Review shows each once for the whole assignment, and the
+ // Question Editor gives each question its own (questionPreflightFindings.js).
+ const questionsText = (numbers) => `${numbers.length === 1 ? 'Question' : `${numbers.length} questions —`} ${numbersText(numbers)}`;
+-export const hintsWithoutSpanishNote = (numbers = []) => `${questionsText(numbers)} ${numbers.length === 1 ? 'has' : 'have'} hints with no Spanish version, so a student who reads in Spanish sees them in English only. Add translations.es.hints: one Spanish line for each hint, in the same order, with every number, letter and symbol exactly as in the English.`;
+-export const solutionWithoutSpanishNote = (numbers = []) => `${questionsText(numbers)} ${numbers.length === 1 ? 'has' : 'have'} a worked solution with no Spanish version, so a student who reads in Spanish sees it in English only. Add translations.es.solutionReview with the same fields (headline, reasoning, answerSummary, commonError), with every number, letter and symbol exactly as in the English.`;
++export const hintsWithoutSpanishNote = (numbers = []) => `${questionsText(numbers)} ${numbers.length === 1 ? 'has' : 'have'} hints with no Spanish version, so a student who reads in Spanish sees them in English only. Add one Spanish line for each hint, in the same order, with every number, letter and symbol exactly as in the English.`;
++export const solutionWithoutSpanishNote = (numbers = []) => `${questionsText(numbers)} ${numbers.length === 1 ? 'has' : 'have'} a worked solution with no Spanish version, so a student who reads in Spanish sees it in English only. Add the same parts in Spanish (the headline, each step, the answer and the “Watch out” line), with every number, letter and symbol exactly as in the English.`;
+ 
+ export const auditAssignmentSpanishVersions = (questions = [], { deliveredOnly = true } = {}) => {
+   const hintsMissing = [];
+@@ -131,7 +131,7 @@ export const auditAssignmentSpanishVersions = (questions = [], { deliveredOnly =
+       });
+       if (anyMissing) hintsMissing.push(number);
+       if (lines.length > hints.length) {
+-        problems.push(`Question ${number}: translations.es.hints has ${lines.length} lines but the question has ${hints.length} hint${hints.length === 1 ? '' : 's'}; line ${hints.length + 1}${lines.length > hints.length + 1 ? ' onward is' : ' is'} never shown.`);
++        problems.push(`Question ${number}: there are ${lines.length} Spanish hint lines but the question has ${hints.length} hint${hints.length === 1 ? '' : 's'}; line ${hints.length + 1}${lines.length > hints.length + 1 ? ' onward is' : ' is'} never shown.`);
+       }
+     }
+ 
+diff --git a/tests/platform/afterLastMiss.test.mjs b/tests/platform/afterLastMiss.test.mjs
+index a5bbc093a32ae2dbf0ce8b37e77fd3b97400392c..f66fe764c958cff71287d69541951dcf19a6d538 100644
+--- a/tests/platform/afterLastMiss.test.mjs
++++ b/tests/platform/afterLastMiss.test.mjs
+@@ -366,7 +366,8 @@ test('HELP-11: Pre-Flight warns — never blocks — on answer-only worked solut
+   assert.deepEqual(audit.answerOnly, [1]);
+   assert.deepEqual(audit.noCommonError, [1]);
+   assert.match(audit.warnings[0], /^Question 1 shows only the answer after the last try/);
+-  assert.match(audit.warnings[1], /solutionReview\.commonError/);
++  // The note names the part by what it is; it said "solutionReview.commonError" to a teacher (polish walk row 60).
++  assert.match(audit.warnings[1], /^Question 1 has no line that names the usual mistake\./);
+   // A Question Family slot is judged by a version a student is shown: a tool
+   // template gets the tool's worked steps; a multi-answer template gets only
+   // what it authors.
+@@ -440,9 +441,9 @@ test('HELP-11: Pre-Flight warns — never blocks — on answer-only worked solut
+   const { buildAssignmentV5PreflightModel } = await import('../../src/platform/preflight/assignmentV5PreflightModel.js');
+   const source = JSON.parse(read('teacher-import-jsons/algebra1-module2-topic2/L3_Slopes_of_Perpendicular_Lines_and_Horizontal_Vertical_Lines.json'));
+   const model = buildAssignmentV5PreflightModel(compileAuthoringIntentV5(source).package);
+-  assert.ok(model.solutionReviews.warnings.some((warning) => /no solutionReview\.commonError/.test(warning)), 'the teacher is told');
+-  assert.ok(![...model.errors, ...model.warnings].some((message) => /solutionReview|only the answer after the last try/.test(message)), 'never an error or a readiness warning');
+-  assert.ok(!model.diagnostics.some((entry) => /solutionReview/.test(entry.message)));
++  assert.ok(model.solutionReviews.warnings.some((warning) => /no line that names the usual mistake/.test(warning)), 'the teacher is told'); // its words since polish walk row 60
++  assert.ok(![...model.errors, ...model.warnings].some((message) => /solutionReview|usual mistake|only the answer after the last try/.test(message)), 'never an error or a readiness warning');
++  assert.ok(!model.diagnostics.some((entry) => /solutionReview|usual mistake/.test(entry.message)));
+   assert.equal(model.authoringState, 'ready', 'the lesson stays ready');
+   const modal = code('src/components/teacher/LessonPreflightModal.jsx');
+   assert.match(modal, /\{preflightModel\.solutionReviews\.warnings\.map\(\(warning\) => <li key=\{warning\}>\{warning\}<\/li>\)\}/);
+diff --git a/tests/platform/answerFormLoading.test.mjs b/tests/platform/answerFormLoading.test.mjs
+index c1e1d533be9783e7e674040e781b58c350838355..eb0ec64263bb875ef2d62284a8802d8574dc7453 100644
+--- a/tests/platform/answerFormLoading.test.mjs
++++ b/tests/platform/answerFormLoading.test.mjs
+@@ -25,6 +25,7 @@ import { formatProblemForResponse } from '../../src/platform/interaction/answerS
+ import { pathEntryProblem, pathResponseComplete } from '../../src/platform/path/pathResponseEntry.js';
+ import { liveChallengeEntryProblem, liveChallengeResponseComplete } from '../../src/platform/liveChallenge/liveChallengeEntry.js';
+ import * as answerFormGrading from '../../functions/shared/answerFormGrading.mjs';
++import { READY_FOR_LIBRARY, reviewReadyLine } from '../../src/components/teacher/preflightSteps.js';
+ import {
+   PREFLIGHT_ANSWER_FORMS_CHECKING, PREFLIGHT_ANSWER_FORMS_FAILED, PREFLIGHT_READY_TO_CREATE, PREFLIGHT_READY_TO_SAVE,
+   asksForAnswerForms, loadPreflightAnswerForms, preflightAnswerFormGate, preflightAnswerFormsLoaded, preflightReadyLine,
+@@ -140,7 +141,14 @@ test('the footer\'s ready line never says "Ready to create" while the form gate
+     assert.equal(line(false, status, true), PREFLIGHT_READY_TO_SAVE, status);
+   }
+   const modal = fs.readFileSync(new URL('../../src/components/teacher/LessonPreflightModal.jsx', import.meta.url), 'utf8');
+-  assert.match(modal, /\{readiness\.total === 0\n\s+\/\/ [^\n]*\n\s+\? preflightReadyLine\(\{ isUpdateMode, gate: answerFormGate \}\)/);
++  // The screen asks reviewReadyLine, which says "Ready to save to your Library" when no class is chosen (polish walk row 73:
++  // the line said "publish" beside a button that saves). The gate's line still wins in every mode, and nothing else changes.
++  assert.match(modal, /\{readiness\.total === 0\n\s+\/\/ [^\n]*\n\s+\? reviewReadyLine\(\{ mode: action\.mode, isUpdateMode, gate: answerFormGate \}\)/);
++  for (const mode of ['library', 'assign']) for (const isUpdateMode of [false, true]) for (const status of ['loading', 'failed', 'ready']) for (const asks of [true, false]) {
++    const gate = preflightAnswerFormGate({ asks, status });
++    const library = mode === 'library' && !isUpdateMode && !gate.blocked;
++    assert.equal(reviewReadyLine({ mode, isUpdateMode, gate }), library ? READY_FOR_LIBRARY : preflightReadyLine({ isUpdateMode, gate }), `${mode} ${isUpdateMode} ${status} ${asks}`);
++  }
+   assert.match(modal, /\{readiness\.total === 0 && answerFormGate\.retry && \(\n\s+<button type="button" onClick=\{retryAnswerForms\}/);
+   // The gate's own line is drawn apart only beside things still to fix, so it is never said twice.
+   assert.match(modal, /\{answerFormGate\.message && readiness\.total > 0 && \(/);
+diff --git a/tests/platform/questionEditorPreflightFindings.test.mjs b/tests/platform/questionEditorPreflightFindings.test.mjs
+index 35e1f12c332d1ab5e4df5773cf6f600606758c60..1d3a9ce7b105e238796ba873b3e8a3123c8c91de 100644
+--- a/tests/platform/questionEditorPreflightFindings.test.mjs
++++ b/tests/platform/questionEditorPreflightFindings.test.mjs
+@@ -53,7 +53,8 @@ const NAMED = /^Question (\d+)\b/;
+ // Which list of question numbers each many-question note is written from.
+ const SPREAD = [
+   [/only the answer after the last try/, 'answerOnly'],
+-  [/no solutionReview\.commonError/, 'noCommonError'],
++  // The notes name a part by what it is, not by its name in the file (polish walk row 60).
++  [/no line that names the usual mistake/, 'noCommonError'],
+   [/hints with no Spanish version/, 'hintsMissing'],
+   [/worked solution with no Spanish version/, 'reviewMissing'],
+ ];
+@@ -182,7 +183,7 @@ test('a note that names no question, or a warning on no question, is the whole a
+       { severity: 'blocking', message: 'Question 1 cannot be saved.', questionId: 'q1', questionIndex: 0 },
+     ],
+     hintAnswers: { warnings: ['Question 1, hint 2 gives the answer.'] },
+-    spanishVersions: { warnings: ['2 questions — 1, 2 have hints with no Spanish version, so a student who reads in Spanish sees them in English only. Add translations.es.hints: one Spanish line for each hint, in the same order, with every number, letter and symbol exactly as in the English.', 'A note for no question.'], hintsMissing: [1, 2], reviewMissing: [] },
++    spanishVersions: { warnings: ['2 questions — 1, 2 have hints with no Spanish version, so a student who reads in Spanish sees them in English only. Add one Spanish line for each hint, in the same order, with every number, letter and symbol exactly as in the English.', 'A note for no question.'], hintsMissing: [1, 2], reviewMissing: [] },
+     // Review's question-version notes: one opening with its question, a
+     // Recovery note ending with it, one for the assignment, one naming two.
+     questionGeneration: { notes: [
+@@ -192,9 +193,9 @@ test('a note that names no question, or a warning on no question, is the whole a
+       '2 questions are graded on the student\'s device; the server records that result within its attempt limits but cannot re-mark it: Question 1 (a drawing); Question 2 (a drawing).',
+     ] },
+   });
+-  assert.deepEqual(found.byQuestionId.get('q1'), { warnings: [], notes: ['Question 1 (Warm-Up Q1) mixes one solution, no solution in equal shares as students are seated.', 'Question 1, hint 2 gives the answer.', 'Question 1 has hints with no Spanish version, so a student who reads in Spanish sees them in English only. Add translations.es.hints: one Spanish line for each hint, in the same order, with every number, letter and symbol exactly as in the English.'] });
++  assert.deepEqual(found.byQuestionId.get('q1'), { warnings: [], notes: ['Question 1 (Warm-Up Q1) mixes one solution, no solution in equal shares as students are seated.', 'Question 1, hint 2 gives the answer.', 'Question 1 has hints with no Spanish version, so a student who reads in Spanish sees them in English only. Add one Spanish line for each hint, in the same order, with every number, letter and symbol exactly as in the English.'] });
+   assert.deepEqual(found.byQuestionId.get('q2').warnings, ['Question 2 warns.'], 'a blocking error is not a warning');
+-  assert.deepEqual(found.byQuestionId.get('q2').notes, ['Warm-Up Recovery will skip one question: its family cannot make a fresh version (Question 2)', 'Question 2 has hints with no Spanish version, so a student who reads in Spanish sees them in English only. Add translations.es.hints: one Spanish line for each hint, in the same order, with every number, letter and symbol exactly as in the English.']);
++  assert.deepEqual(found.byQuestionId.get('q2').notes, ['Warm-Up Recovery will skip one question: its family cannot make a fresh version (Question 2)', 'Question 2 has hints with no Spanish version, so a student who reads in Spanish sees them in English only. Add one Spanish line for each hint, in the same order, with every number, letter and symbol exactly as in the English.']);
+   assert.deepEqual(found.assignment, { warnings: ['Every question is aligned to A.5A.'], notes: ['2 questions generate a different version for each student from a Question Family.', '2 questions are graded on the student\'s device; the server records that result within its attempt limits but cannot re-mark it: Question 1 (a drawing); Question 2 (a drawing).', 'A note for no question.'] });
+   assert.equal(found.warningCount, 2);
+   assert.equal(found.noteCount, 8);
+diff --git a/tests/platform/reviewSaysWhatTheLessonHas.test.mjs b/tests/platform/reviewSaysWhatTheLessonHas.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..cfebaf6e6f80f1eeb19744c2af07bfeeff10c967
+--- /dev/null
++++ b/tests/platform/reviewSaysWhatTheLessonHas.test.mjs
+@@ -0,0 +1,144 @@
++/*
++ * THE REVIEW BEFORE ASSIGNING SPEAKS OF THE LESSON IN FRONT OF IT (polish walk,
++ * rows 60, 61, 62, 73 and 117).
++ *
++ * A quiz was asked about a Warm-Up, a DOL and a Practice date it does not have.
++ * A lesson with no planned times was praised in green for "0:00 / 20:00". With
++ * no class chosen the page said it would publish, beside "Save to Library". And
++ * it used names from inside the program: teacherRelease, translations.es,
++ * solutionReview.commonError. The real screen is drawn here.
++ */
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++
++import { answerOnlyNote, noCommonErrorNote } from '../../src/platform/preflight/solutionReviewPreflight.js';
++import { hintsWithoutSpanishNote, solutionWithoutSpanishNote } from '../../src/platform/preflight/spanishVersionPreflight.js';
++import { feedbackWords } from '../../src/components/teacher/preflightSteps.js';
++import { ACTIVITY_POLICIES } from '../../functions/shared/activityPolicies.mjs';
++import { RERENDERING_SHIM, findElement, startRerenderingLoader } from './helpers/rerenderingComponent.mjs';
++
++let loader;
++let mount;
++let Review;
++let Preview;
++before(async () => {
++  const listens = { addEventListener() {}, removeEventListener() {} };
++  globalThis.window = { ...listens, innerWidth: 1366, innerHeight: 768, matchMedia: () => ({ matches: false, ...listens }), setTimeout, clearTimeout };
++  loader = await startRerenderingLoader();
++  Review = (await loader.ssrLoadModule('/src/components/teacher/LessonPreflightModal.jsx')).default;
++  Preview = (await loader.ssrLoadModule('/src/components/teacher/AdaptivePreview.jsx')).default;
++  ({ mount } = await loader.ssrLoadModule(RERENDERING_SHIM));
++});
++after(async () => {
++  delete globalThis.window;
++  await loader?.close();
++});
++
++const textOf = (node) => {
++  if (node == null || typeof node === 'boolean') return '';
++  if (Array.isArray(node)) return node.map(textOf).join('');
++  return typeof node === 'object' ? textOf(node.props?.children) : String(node);
++};
++const question = (questionId, extra = {}) => ({ questionId, type: 'multiAnswer', prompt: 'Solve 2x = 6.', answerFields: [{ id: 'x', label: 'x', answer: '3', inputProfile: 'number' }], solution: 'Divide.', primaryTEKS: 'A.5A', dok: 1, ...extra });
++const section = (role, extra) => ({ id: role, role, title: role, questions: [question(`${role}-1`, extra)] });
++const lesson = (...sections) => ({ schemaVersion: 5, assignment: { title: 'Lines', courseId: 'algebra1' }, sections });
++const DATES = { title: 'Lines', dueAt: '2027-01-20T15:00', lateDueAt: '2027-01-22T15:00' };
++const CLASS = { classId: 'c1', id: 'c1', name: 'Period 1', period: '1', courseId: 'algebra1', status: 'active' };
++
++const reviewProps = (assignmentV5, draft = {}) => ({
++  assignmentV5,
++  initialDraft: { ...DATES, ...draft },
++  classes: [CLASS],
++  classPeriods: ['1'],
++  hasLms: true,
++  onClose() {},
++  onConfirmPublish() {},
++});
++const review = (...given) => mount(Review, reviewProps(...given)).output;
++const legends = (output) => {
++  const found = [];
++  const walk = (node) => {
++    if (!node || typeof node !== 'object') return;
++    if (Array.isArray(node)) { node.forEach(walk); return; }
++    if (node.type === 'legend') found.push(textOf(node));
++    walk(node.props?.children);
++  };
++  walk(output);
++  return found;
++};
++const footer = (output) => textOf(findElement(output, (node) => node.type === 'footer'));
++
++test('a quiz is not asked about a Warm-Up, a DOL or a Practice date it does not have', () => {
++  const output = review(lesson(section('quiz')));
++  const asked = legends(output);
++  assert.ok(asked.includes('Calculator'), asked.join(', '));
++  assert.ok(!asked.includes('Warm-Up timing') && !asked.includes('DOL timing'), asked.join(', '));
++  assert.doesNotMatch(textOf(output), /has no Warm-Up section|has no DOL section|Separate Practice due date/);
++});
++
++test('a lesson that has them is asked about each, as before', () => {
++  const output = review(lesson(section('warmup'), section('classwork'), section('practice'), section('dol')));
++  const asked = legends(output);
++  assert.ok(asked.includes('Warm-Up timing') && asked.includes('DOL timing'), asked.join(', '));
++  const text = textOf(output);
++  assert.match(text, /Use the class-period Warm-Up window/);
++  assert.match(text, /Use the class-period DOL window/);
++  assert.match(text, /Separate Practice due date \(optional\)/);
++});
++
++const pacing = (output) => findElement(output, (node) => node.type === 'div' && ['status', 'alert'].includes(node.props?.role) && /^Classwork planned time/.test(textOf(node)));
++test('planned time is green only when there is a plan that fits', () => {
++  const none = pacing(review(lesson(section('classwork'))));
++  assert.match(textOf(none), /^Classwork planned time: not set/);
++  assert.doesNotMatch(textOf(none), /0:00 \/ 20:00/);
++  assert.equal(none.props.style.background, 'var(--mm-surface)');
++  const fits = pacing(review(lesson(section('classwork', { suggestedWorkSeconds: 300 }))));
++  assert.match(textOf(fits), /^Classwork planned time: 5:00 \/ 20:00/);
++  assert.equal(fits.props.style.background, 'var(--mm-success-subtle)');
++  const over = pacing(review(lesson(section('classwork', { suggestedWorkSeconds: 1201 }))));
++  assert.equal(over.props.style.background, 'var(--mm-error-bg)');
++});
++
++test('with no class chosen the page says what its button does: it saves to the Library', () => {
++  const library = footer(review(lesson(section('quiz'))));
++  assert.match(library, /Save to Library/);
++  assert.match(library, /Ready to save to your Library\. No class gets it until you assign it\./);
++  assert.doesNotMatch(library, /publish/);
++  const assign = footer(review(lesson(section('quiz')), { assignedClassIds: ['c1'], assignedClassPeriods: ['1'] }));
++  assert.match(assign, /Create & Assign/);
++  assert.match(assign, /Ready to create\. These reviewed choices are what MathMaster will publish\./);
++});
++
++test('every feedback rule a section can have is said in words, never by its name in the program', () => {
++  for (const policy of Object.values(ACTIVITY_POLICIES)) assert.match(feedbackWords(policy.feedback), /^students see /, policy.role);
++  assert.equal(feedbackWords(ACTIVITY_POLICIES.dol.feedback), 'students see how they did as each question is finished');
++  assert.equal(feedbackWords(ACTIVITY_POLICIES.practice.feedback), 'students see right away how they did');
++  const text = textOf(review(lesson(section('quiz'))));
++  assert.match(text, /1 question · 1 attempt · students see how they did when you share the results/);
++  assert.doesNotMatch(text, /teacherRelease/);
++});
++
++test('the student preview says when a section shows its results in the same words', () => {
++  const view = mount(Review, reviewProps(lesson(section('quiz'))));
++  findElement(view.output, (node) => node.type === 'button' && /Open the student preview/.test(textOf(node))).props.onClick();
++  const line = findElement(view.output, (node) => node.type === 'div' && /^Feedback: /.test(textOf(node)));
++  assert.equal(textOf(line), 'Feedback: students see how they did when you share the results');
++});
++
++test('the notes ask for a part of the question by what it is, not by its name in the file', () => {
++  for (const note of [answerOnlyNote, noCommonErrorNote, hintsWithoutSpanishNote, solutionWithoutSpanishNote]) {
++    for (const numbers of [[1], [1, 2]]) assert.doesNotMatch(note(numbers), /[a-z]\.[a-z]|[a-z][A-Z]/, note(numbers));
++  }
++  assert.equal(noCommonErrorNote([1, 2, 3]), '3 questions — 1, 2, 3 have no line that names the usual mistake. Every student who reads the worked solution would see it.');
++  const page = textOf(review(lesson(section('practice', { hints: ['Divide both sides by the same number.'] }))));
++  assert.doesNotMatch(page, /solutionReview/);
++  assert.equal(page.split('translations.es').length, 2, 'said once, for whoever writes the lesson file');
++});
++
++test('the preview of three students names the section and says what it is, without the engine', () => {
++  const assignment = lesson(section('review'));
++  const text = textOf(mount(Preview, { assignment, questions: [{ ...question('r1'), activityRole: 'review' }], courseId: 'algebra1', honors: false }).output);
++  assert.match(text, /Q1 · Review/);
++  assert.match(text, /Three made-up students, and what each would be given\./);
++  assert.doesNotMatch(text, /engine/);
++});
+diff --git a/tests/platform/teacherSpanishHintsAndSolutions.test.mjs b/tests/platform/teacherSpanishHintsAndSolutions.test.mjs
+index c34702d04a1c1eb81a1bc5fff94f98078f224f9c..0662893082b24ae61de7913412cd4954571374ed 100644
+--- a/tests/platform/teacherSpanishHintsAndSolutions.test.mjs
++++ b/tests/platform/teacherSpanishHintsAndSolutions.test.mjs
+@@ -454,9 +454,10 @@ test('Pre-Flight says which questions have hints or a worked solution with no Sp
+   assert.deepEqual(audit.reviewMissing, [1, 3]);
+   assert.equal(audit.warnings.length, 2, 'one message per kind, not one per question');
+   assert.match(audit.warnings[0], /^2 questions — 1, 3 have hints with no Spanish version/);
+-  assert.match(audit.warnings[0], /translations\.es\.hints: one Spanish line for each hint, in the same order/);
++  // What to add, by what it is; where it goes in a lesson file is said once, in the panel (polish walk row 60).
++  assert.match(audit.warnings[0], /Add one Spanish line for each hint, in the same order/);
+   assert.match(audit.warnings[1], /^2 questions — 1, 3 have a worked solution with no Spanish version/);
+-  assert.match(audit.warnings[1], /translations\.es\.solutionReview .*headline, reasoning, answerSummary, commonError/);
++  assert.match(audit.warnings[1], /Add the same parts in Spanish \(the headline, each step, the answer and the “Watch out” line\)/);
+   const single = auditAssignmentSpanishVersions([practiceQuestion()]);
+   assert.match(single.warnings[0], /^Question 1 has hints with no Spanish version/);
+ });
+@@ -540,7 +541,7 @@ test('a Spanish line that changes the mathematics, or has no hint to go with it,
+ 
+   const extra = practiceQuestion({ translations: { es: { ...SPANISH, hints: [...SPANISH.hints, 'Una pista de más.', 'Otra más.'] } } });
+   const extraAudit = auditAssignmentSpanishVersions([extra]);
+-  assert.deepEqual(extraAudit.warnings, ['Question 1: translations.es.hints has 4 lines but the question has 2 hints; line 3 onward is never shown.']);
++  assert.deepEqual(extraAudit.warnings, ['Question 1: there are 4 Spanish hint lines but the question has 2 hints; line 3 onward is never shown.']);
+ });
+ 
+ test('the Spanish note is advice: counted in the suggestions, never in what decides readiness', () => {
+@@ -582,7 +583,7 @@ test('Pre-Flight shows the notes in their own panel, with how to fix them', () =
+   const modal = read('src/components/teacher/LessonPreflightModal.jsx');
+   const panel = region(modal, 'preflightModel.spanishVersions?.warnings?.length > 0 && (', '      {preflightModel.questionValues?.rows?.length > 0', 'the Spanish panel');
+   assert.match(panel, /data-spanish-version-panel="true"/);
+-  assert.match(panel, /translations\.es, with one line for each hint in the same order and a solutionReview with the same fields/);
++  assert.match(panel, /one Spanish line for each hint, in the same order, and the same parts for a worked solution\. If you or an AI tool write the lesson file, they go under translations\.es\./);
+   assert.match(panel, /a lone y, o, a, e or u reads as a word, so write a variable like that inside \$…\$ \(for example \$y\$\)/);
+   assert.match(panel, /This does not stop you publishing\./);
+   assert.match(panel, /preflightModel\.spanishVersions\.warnings\.map\(\(warning\) => <li key=\{warning\}>\{warning\}<\/li>\)/);
+-- 
+2.43.0
+
+
+From 5665ad5d4bb70988cdd10b4e61518141648e331b Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 18:23:22 +0000
+Subject: [PATCH 4/6] Switch ledger: The review before assigning speaks of the
+ lesson in front of it
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
+---
+ .../teacher/AdaptivePreview.jsx.json          |  3 +++
+ .../teacher/LessonPreflightModal.jsx.json     | 22 +++++++++++++++++++
+ .../components/teacher/preflightSteps.js.json |  2 ++
+ .../preflight/solutionReviewPreflight.js.json |  3 +++
+ .../preflight/spanishVersionPreflight.js.json |  4 ++++
+ 5 files changed, 34 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/src/platform/preflight/solutionReviewPreflight.js.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/preflight/spanishVersionPreflight.js.json
+
+diff --git a/docs/plans/switch-ledger/src/components/teacher/AdaptivePreview.jsx.json b/docs/plans/switch-ledger/src/components/teacher/AdaptivePreview.jsx.json
+index 533128ddf5f97ef1af38ea9f1ce454af47934c15..e3cff4e9376d6cecdb7407f66d4e29bb6f14eece 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/AdaptivePreview.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/AdaptivePreview.jsx.json
+@@ -2,17 +2,20 @@
+ {"key":"1650ed4139983e3f","at":"+3","box":"a","what":"a question in review is read with its numbers in, for the owner's yes (notes/review-filled-example.md)"},
+ {"key":"189a80657190c92e","at":"+97","box":"a","what":"On a phone the review shows its whole table, and a live tile its whole lesson name (polish walk row 485); waits for the owner's yes; notes/review-on-a-phone.md"},
+ {"key":"24c767413460d38b","at":"+80","box":"a","what":"The review says when questions come in different versions, for the owner's yes (notes/different-versions-said.md)"},
++{"key":"2dc4482ecf99194a","at":"+3","box":"a","what":"The review asks only about sections the lesson has, and says things in a teacher's words, for the owner's yes (notes/review-says-what-the-lesson-has.md)"},
+ {"key":"3559c7e1bfa0f6dd","at":"+76","box":"a","what":"On a phone the review shows its whole table, and a live tile its whole lesson name (polish walk row 485); waits for the owner's yes; notes/review-on-a-phone.md"},
+ {"key":"392cf23b6f083f70","at":"+117","box":"a","what":"On a phone the review shows its whole table, and a live tile its whole lesson name (polish walk row 485); waits for the owner's yes; notes/review-on-a-phone.md"},
+ {"key":"3d564606218c2d69","at":"+93","box":"a","what":"The review says when questions come in different versions, for the owner's yes (notes/different-versions-said.md)"},
+ {"key":"461abedebcc6d710","at":"+74","box":"a","what":"On a phone the review shows its whole table, and a live tile its whole lesson name (polish walk row 485); waits for the owner's yes; notes/review-on-a-phone.md"},
+ {"key":"473796f10710934f","at":"+79","box":"a","what":"On a phone the review shows its whole table, and a live tile its whole lesson name (polish walk row 485); waits for the owner's yes; notes/review-on-a-phone.md"},
+ {"key":"508a601cd19ecbf6","at":"+119","box":"a","what":"NEEDS THE OWNER'S YES. F18: \"Why, question N\" (WCAG 2.4.6)"},
++{"key":"51d55e973bb19de3","at":"+56,2","box":"a","what":"The review asks only about sections the lesson has, and says things in a teacher's words, for the owner's yes (notes/review-says-what-the-lesson-has.md)"},
+ {"key":"533d5b74ca31d107","at":"+92","box":"a","what":"a question in review is read with its numbers in, for the owner's yes (notes/review-filled-example.md)"},
+ {"key":"699b2148201e362d","at":"+68,5","box":"a","what":"On a phone the review shows its whole table, and a live tile its whole lesson name (polish walk row 485); waits for the owner's yes; notes/review-on-a-phone.md"},
+ {"key":"82fbdd742392e9cc","at":"+103","box":"a","what":"On a phone the review shows its whole table, and a live tile its whole lesson name (polish walk row 485); waits for the owner's yes; notes/review-on-a-phone.md"},
+ {"key":"8c3f00e27f654b8f","at":"+105","box":"a","what":"On a phone the review shows its whole table, and a live tile its whole lesson name (polish walk row 485); waits for the owner's yes; notes/review-on-a-phone.md"},
+ {"key":"8d7fe93c76ae04d1","at":"+3","box":"a","what":"On a phone the review shows its whole table, and a live tile its whole lesson name (polish walk row 485); waits for the owner's yes; notes/review-on-a-phone.md"},
++{"key":"c473470cffb284dd","at":"+92","box":"a","what":"The review asks only about sections the lesson has, and says things in a teacher's words, for the owner's yes (notes/review-says-what-the-lesson-has.md)"},
+ {"key":"d23455d57486f0a9","at":"+87,2","box":"a","what":"On a phone the review shows its whole table, and a live tile its whole lesson name (polish walk row 485); waits for the owner's yes; notes/review-on-a-phone.md"},
+ {"key":"f9d64559cb61a271","at":"+129,2","box":"a","what":"On a phone the review shows its whole table, and a live tile its whole lesson name (polish walk row 485); waits for the owner's yes; notes/review-on-a-phone.md"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json b/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
+index f99442e758d221c5c0346e315b4dc8b1049debff..87b5a7ae8236a0cb3778793d535cf4026c80349e 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
+@@ -2,28 +2,45 @@
+ {"key":"066aa6cf1b178c03","at":"+78,2","box":"b","what":"web links in a lesson wait for the teacher, behind LESSON_LINK_CHECK, off (notes/lesson-links.md)"},
+ {"key":"067ad54b4ba590cd","at":"+2783,2","box":"a","what":"On a phone the review shows its whole table, and a live tile its whole lesson name (polish walk row 485); waits for the owner's yes; notes/review-on-a-phone.md"},
+ {"key":"0abb86c3d0447a05","at":"+2455","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
++{"key":"0b7293a473867b0d","at":"+1958","box":"a","what":"The review asks only about sections the lesson has, and says things in a teacher's words, for the owner's yes (notes/review-says-what-the-lesson-has.md)"},
++{"key":"0d6a71f631ac90fe","at":"+84","box":"a","what":"The review asks only about sections the lesson has, and says things in a teacher's words, for the owner's yes (notes/review-says-what-the-lesson-has.md)"},
++{"key":"0e355c214fb093f7","at":"+2570","box":"a","what":"The review asks only about sections the lesson has, and says things in a teacher's words, for the owner's yes (notes/review-says-what-the-lesson-has.md)"},
+ {"key":"1b066663b8a0645f","at":"+2038","box":"a","what":"The new teacher view only (html[data-teacher-view]): the lesson review lists each question's TEKS, read-only; the classic view draws as before"},
++{"key":"1d46303e4f6e2846","at":"+1981","box":"a","what":"The review asks only about sections the lesson has, and says things in a teacher's words, for the owner's yes (notes/review-says-what-the-lesson-has.md)"},
++{"key":"1d46303e4f6e2846#2","at":"+2007","box":"a","what":"The review asks only about sections the lesson has, and says things in a teacher's words, for the owner's yes (notes/review-says-what-the-lesson-has.md)"},
++{"key":"1d94ee0de2ba5bc2","at":"+1775","box":"a","what":"The review asks only about sections the lesson has, and says things in a teacher's words, for the owner's yes (notes/review-says-what-the-lesson-has.md)"},
+ {"key":"1e002c15f65fb516","at":"+865","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
++{"key":"1eab6e7aac0981ee","at":"+2004,2","box":"a","what":"The review asks only about sections the lesson has, and says things in a teacher's words, for the owner's yes (notes/review-says-what-the-lesson-has.md)"},
+ {"key":"1f0d5567bc507b44","at":"+100,2","box":"a","what":"A teacher's screens keep the whole school's answer on a shared period, so a student with no class record is still named as on no roster; the review keeps a lesson's first class first"},
++{"key":"21378f4c48e84729","at":"+1961,16","box":"a","what":"The review asks only about sections the lesson has, and says things in a teacher's words, for the owner's yes (notes/review-says-what-the-lesson-has.md)"},
+ {"key":"2276205b714ca510","at":"+2122,3","box":"a","what":"The review's title, dates and classes come before its advice, for the owner's yes (notes/review-asks-first.md)"},
++{"key":"23a8481e359bd32b","at":"+2826","box":"a","what":"The review asks only about sections the lesson has, and says things in a teacher's words, for the owner's yes (notes/review-says-what-the-lesson-has.md)"},
+ {"key":"24c86f7f7c825cc5","at":"+1635","box":"a","what":"the Honors build button gives way to words (AI-12; notes/honors-builder-off.md): -              {AI_BUILD_OFFERED && ("},
++{"key":"351d2e9886b3346d","at":"+1983","box":"a","what":"The review asks only about sections the lesson has, and says things in a teacher's words, for the owner's yes (notes/review-says-what-the-lesson-has.md)"},
+ {"key":"35905732354578b5","at":"+253","box":"a","what":"NEEDS THE OWNER'S YES. F15b: each problem has an id its box points to"},
+ {"key":"3752c7af000c21d3","at":"+2124,15","box":"a","what":"The new teacher view only (html[data-teacher-view]): the lesson review lists each question's TEKS, read-only; the classic view draws as before"},
+ {"key":"39112a225d7e474e","at":"+1988,2","box":"a","what":"The Section menu is tied to its word, for the owner's yes (notes/preview-section-named.md)"},
+ {"key":"3fba6a4d365c4c23","at":"+534,3","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+ {"key":"406abfcfe95e92df","at":"+940","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"4140f2ff675e3513","at":"+1395,7","box":"a","what":"Joined with the accessibility fixes of #928 on the same lines; the words and looks are each approved patch's own"},
++{"key":"47ae422f86616753","at":"+219","box":"a","what":"The review asks only about sections the lesson has, and says things in a teacher's words, for the owner's yes (notes/review-says-what-the-lesson-has.md)"},
+ {"key":"4aec79ea1f105a18","at":"+2778","box":"a","what":"A notice sits above a dialog's buttons, and above the reason a save was refused, for the owner's yes (notes/notices-above-the-buttons.md)"},
+ {"key":"4da4ade1fa26bfee","at":"+2475","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"52f0ecba86ed9246","at":"+724","box":"b","what":"web links in a lesson wait for the teacher, behind LESSON_LINK_CHECK, off (notes/lesson-links.md)"},
+ {"key":"54d141e383271356","at":"+1797","box":"a","what":"the visible name Tips, for the owner's yes (docs/plans/2026-12-22-guided-notes-design.md, question 9): -          <legend style={legendStyle}>Guided Notes by section</legend>"},
+ {"key":"5592a7db23f78766","at":"+240,7","box":"a","what":"NEEDS THE OWNER'S YES. F15b: the ids and the box's attributes (WCAG 3.3.1)"},
++{"key":"564bcfed6a0ae35f","at":"+222,7","box":"a","what":"The review asks only about sections the lesson has, and says things in a teacher's words, for the owner's yes (notes/review-says-what-the-lesson-has.md)"},
+ {"key":"589b9b7c9a25e6d3","at":"+1418,3","box":"a","what":"NEEDS THE OWNER'S YES. F15b: the three date boxes are marked"},
+ {"key":"60ed0c75195c149f","at":"+1804","box":"a","what":"the visible name Tips, for the owner's yes (docs/plans/2026-12-22-guided-notes-design.md, question 9): -                {humanRole(role)} Guided Notes"},
++{"key":"611546928fe43e5a","at":"+2446","box":"a","what":"The review asks only about sections the lesson has, and says things in a teacher's words, for the owner's yes (notes/review-says-what-the-lesson-has.md)"},
++{"key":"6331fe89ec19854f","at":"+2015","box":"a","what":"The review asks only about sections the lesson has, and says things in a teacher's words, for the owner's yes (notes/review-says-what-the-lesson-has.md)"},
++{"key":"63b1a60559318f29","at":"+11","box":"a","what":"The review asks only about sections the lesson has, and says things in a teacher's words, for the owner's yes (notes/review-says-what-the-lesson-has.md)"},
+ {"key":"64fe0ce0f3e2a7e9","at":"+2149,2","box":"b","what":"web links in a lesson wait for the teacher, behind LESSON_LINK_CHECK, off (notes/lesson-links.md)"},
+ {"key":"67ffa0fa18a154ce","at":"+1639,10","box":"a","what":"owner's yes to Q322, 23 December: Honors review says in plain words that there is no ready-made question (notes/honors-no-ready-made-question.md)"},
+ {"key":"6a113312d3e479ba","at":"+980","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"6c61154700d3920d","at":"+1641","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
++{"key":"6fd40d2ecbc5eabe","at":"+1761","box":"a","what":"The review asks only about sections the lesson has, and says things in a teacher's words, for the owner's yes (notes/review-says-what-the-lesson-has.md)"},
++{"key":"72926b87bb180627","at":"+2050","box":"a","what":"The review asks only about sections the lesson has, and says things in a teacher's words, for the owner's yes (notes/review-says-what-the-lesson-has.md)"},
+ {"key":"730723d3cf21bea6","at":"+261,3","box":"a","what":"A teacher with no class is told who can give one (lesson review, student page); a refused save of a lesson says so; a class unticked and ticked again keeps its place"},
+ {"key":"749422a9c4b8c64d","at":"+691,18","box":"d","what":"A review of an existing lesson is held only by what it changes; no new words. Tests: setupReviewStandingBlockers.test.mjs, setupGuardJourneys.mjs G5 and G6"},
+ {"key":"75233d852b5fa0af","at":"+1807","box":"a","what":"the visible name Tips, for the owner's yes (docs/plans/2026-12-22-guided-notes-design.md, question 9): -                  <option value=\"authoredOnly\">Only when meaningful notes are authored</option>"},
+@@ -32,14 +49,18 @@
+ {"key":"871d6cc4903f6fb8","at":"+1633","box":"a","what":"owner's yes to Q322, 23 December: Honors review says in plain words that there is no ready-made question (notes/honors-no-ready-made-question.md)"},
+ {"key":"8852182dd292f3c3","at":"+1799","box":"a","what":"the visible name Tips, for the owner's yes (docs/plans/2026-12-22-guided-notes-design.md, question 9): -            Guided Notes should teach the mathematics, not narrate the interface. Automatic uses authored notes when present and otherwise "},
+ {"key":"8f8832b8ebb15701","at":"+2783","box":"a","what":"A notice sits above a dialog's buttons, and above the reason a save was refused, for the owner's yes (notes/notices-above-the-buttons.md)"},
++{"key":"91196d586ed5af39","at":"+1978,2","box":"a","what":"The review asks only about sections the lesson has, and says things in a teacher's words, for the owner's yes (notes/review-says-what-the-lesson-has.md)"},
+ {"key":"937d3a2d77b50480","at":"+1454,0","box":"a","what":"Joined with the accessibility fixes of #928 on the same lines; the words and looks are each approved patch's own"},
+ {"key":"96b784186f02b5d5","at":"+1629,5","box":"a","what":"the Honors build button gives way to words (AI-12; notes/honors-builder-off.md): +            {AI_BUILD_OFFERED && !HONORS_AI_BUILD_OFFERED && ("},
+ {"key":"9bb387d10ba21388","at":"+45","box":"a","what":"the Honors build button gives way to words (AI-12; notes/honors-builder-off.md): +  HONORS_AI_BUILD_OFFERED,"},
+ {"key":"a6d79c5367c64625","at":"+782","box":"d","what":"DATA-MODEL-IS-NAMED (owner decision Q238): Pre-Flight stops a new assignment, or a question being added or changed, when a data question is marked by a model family its author did not name; anything else already saved gets a warning. Always on, for authors only; marking is unchanged and nothing stored is marked again. Tests: tests/platform/dataModelIsNamed.test.mjs."},
++{"key":"a9614e5c086c15bf","at":"+1751","box":"a","what":"The review asks only about sections the lesson has, and says things in a teacher's words, for the owner's yes (notes/review-says-what-the-lesson-has.md)"},
+ {"key":"ada17df3151b5b6b","at":"+2744,6","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"adcf4143a958e37e","at":"+1589","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+ {"key":"b0099c8827549b77","at":"+1654","box":"a","what":"owner's yes to Q322, 23 December: Honors review says in plain words that there is no ready-made question (notes/honors-no-ready-made-question.md)"},
+ {"key":"b06fa1e68a6e5536","at":"+1796,12","box":"b","what":"classwork notes, CLASSWORK_NOTES off: +      {globalThis.__CLASSWORK_NOTES__ && activityRoles.includes('classwork') ? ("},
++{"key":"b167e2eaae36f286","at":"+1752,0","box":"a","what":"The review asks only about sections the lesson has, and says things in a teacher's words, for the owner's yes (notes/review-says-what-the-lesson-has.md)"},
++{"key":"bddd1f9a3eacc65b","at":"+1755","box":"a","what":"The review asks only about sections the lesson has, and says things in a teacher's words, for the owner's yes (notes/review-says-what-the-lesson-has.md)"},
+ {"key":"be983e2394c5f506","at":"+1578","box":"a","what":"A class tick box does not repeat its period, for the owner's yes (notes/period-once-in-choices.md)"},
+ {"key":"bfec095e95371f03","at":"+735","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"c1c9e187ec1c3138","at":"+732","box":"b","what":"web links in a lesson wait for the teacher, behind LESSON_LINK_CHECK, off (notes/lesson-links.md)"},
+@@ -55,6 +76,7 @@
+ {"key":"ef59d03ad1ed1b77","at":"+85","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"f0f7f2eb837a4950","at":"+82","box":"d","what":"A review of an existing lesson is held only by what it changes; no new words. Tests: setupReviewStandingBlockers.test.mjs, setupGuardJourneys.mjs G5 and G6"},
+ {"key":"f632ef04e4bd2948","at":"+85","box":"a","what":"The new teacher view only (html[data-teacher-view]): the lesson review lists each question's TEKS, read-only; the classic view draws as before"},
++{"key":"f6334b451340afd0","at":"+1986,17","box":"a","what":"The review asks only about sections the lesson has, and says things in a teacher's words, for the owner's yes (notes/review-says-what-the-lesson-has.md)"},
+ {"key":"f87de6a45bde6665","at":"+394,3","box":"a","what":"The new teacher view only (html[data-teacher-view]): the lesson review lists each question's TEKS, read-only; the classic view draws as before"},
+ {"key":"fa5f446c16c9cb58","at":"+288","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/preflightSteps.js.json b/docs/plans/switch-ledger/src/components/teacher/preflightSteps.js.json
+index 9854e80a2f45471abf405a54c7a568896551b393..334fc40f0060ba9589e8cb649ee951887b409dd9 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/preflightSteps.js.json
++++ b/docs/plans/switch-ledger/src/components/teacher/preflightSteps.js.json
+@@ -1,4 +1,5 @@
+ [
++{"key":"129e990f8910eb3a","at":"+21","box":"a","what":"The review asks only about sections the lesson has, and says things in a teacher's words, for the owner's yes (notes/review-says-what-the-lesson-has.md)"},
+ {"key":"2332087c361daefa","at":"+175","box":"d","what":"A review of an existing lesson is held only by what it changes; no new words. Tests: setupReviewStandingBlockers.test.mjs, setupGuardJourneys.mjs G5 and G6"},
+ {"key":"332e538d5943f3ee","at":"+184","box":"d","what":"A review of an existing lesson is held only by what it changes; no new words. Tests: setupReviewStandingBlockers.test.mjs, setupGuardJourneys.mjs G5 and G6"},
+ {"key":"4ee6d18d4245d6b4","at":"+167","box":"d","what":"A review of an existing lesson is held only by what it changes; no new words. Tests: setupReviewStandingBlockers.test.mjs, setupGuardJourneys.mjs G5 and G6"},
+@@ -6,6 +7,7 @@
+ {"key":"52f3db23cba82c6a","at":"+211,2","box":"b","what":"web links in a lesson wait for the teacher, behind LESSON_LINK_CHECK, off (notes/lesson-links.md)"},
+ {"key":"530feb94fd6d5835","at":"+177","box":"a","what":"NEEDS THE OWNER'S YES. F15b: names the late due date"},
+ {"key":"59eef2c0ca3dba19","at":"+32","box":"d","what":"A review of an existing lesson is held only by what it changes; no new words. Tests: setupReviewStandingBlockers.test.mjs, setupGuardJourneys.mjs G5 and G6"},
++{"key":"6a3a481dfe489ee6","at":"+301,13","box":"a","what":"The review asks only about sections the lesson has, and says things in a teacher's words, for the owner's yes (notes/review-says-what-the-lesson-has.md)"},
+ {"key":"8d5feea264c02d3f","at":"+157","box":"d","what":"A review of an existing lesson is held only by what it changes; no new words. Tests: setupReviewStandingBlockers.test.mjs, setupGuardJourneys.mjs G5 and G6"},
+ {"key":"9277db4affff1562","at":"+159","box":"a","what":"NEEDS THE OWNER'S YES. F15b: names the title"},
+ {"key":"a36be91799c5c6de","at":"+204","box":"d","what":"A review of an existing lesson is held only by what it changes; no new words. Tests: setupReviewStandingBlockers.test.mjs, setupGuardJourneys.mjs G5 and G6"},
+diff --git a/docs/plans/switch-ledger/src/platform/preflight/solutionReviewPreflight.js.json b/docs/plans/switch-ledger/src/platform/preflight/solutionReviewPreflight.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..42ffa75db6bf54631eabede4e98e948d24a494cf
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/preflight/solutionReviewPreflight.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"d43ba485cf39dff3","at":"+81,2","box":"a","what":"The review asks only about sections the lesson has, and says things in a teacher's words, for the owner's yes (notes/review-says-what-the-lesson-has.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/preflight/spanishVersionPreflight.js.json b/docs/plans/switch-ledger/src/platform/preflight/spanishVersionPreflight.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..bdb660f04c582fe67a46853466fa1f6434bb5f58
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/preflight/spanishVersionPreflight.js.json
+@@ -0,0 +1,4 @@
++[
++{"key":"5f3d44637f7a96d3","at":"+102,2","box":"a","what":"The review asks only about sections the lesson has, and says things in a teacher's words, for the owner's yes (notes/review-says-what-the-lesson-has.md)"},
++{"key":"e272f7d0cfcf3f3d","at":"+134","box":"a","what":"The review asks only about sections the lesson has, and says things in a teacher's words, for the owner's yes (notes/review-says-what-the-lesson-has.md)"}
++]
+-- 
+2.43.0
+
+
+From 8e11d2c796534050436bf73f4276d229b872771a Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 10:21:17 +0000
+Subject: [PATCH 5/6] HELD: opening a lesson from the Library opens that lesson
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
+---
+ .../notes/library-opens-its-lesson.md         |  13 ++
+ src/AssignmentLibraryBase.jsx                 |   6 +-
+ src/app/teacher/assignmentsTabView.jsx        |  43 ++++-
+ tests/platform/libraryOpensItsLesson.test.mjs | 170 ++++++++++++++++++
+ .../teacherScreensAccessibility.test.mjs      |   3 +-
+ 5 files changed, 224 insertions(+), 11 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/library-opens-its-lesson.md
+ create mode 100644 tests/platform/libraryOpensItsLesson.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/library-opens-its-lesson.md b/docs/plans/switch-ledger/notes/library-opens-its-lesson.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..e6e15aaa20b2a699931a390db035177658801a6a
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/library-opens-its-lesson.md
+@@ -0,0 +1,13 @@
++# HELD: "Open <lesson> in Assignments" opens that lesson (lane: polish fixes, assignments and Library)
++
++Box **a**, a visible change with no switch, and new words. **HELD: a draft.** It waits for the owner's yes, because it changes what a click does. Findings P49 and F56 of the accessibility review.
++
++**What was wrong:** pressing a lesson in the Library opened the Assignments list at the top. A Library copy was out of sight in the closed group "Library copies", and the keyboard's focus fell to the page. The Library's "Repair Center" button did the same, and with an old search left in Assignments it opened an empty list.
++
++**What changes:** the lesson's group opens, its card comes into view and its title takes the focus. The group can be closed again. An old search is cleared. With a class chosen that does not have the lesson, it is shown beside that class's lessons, and the blue line above the list says "Opened from Library · not given to this class", with "Clear filter". It goes when the teacher clears it, chooses another class or searches.
++
++**In the new teacher view** the filter has its own two boxes, so the notice names only the class, and offers "Clear filter" only when the boxes do not. The Library's Repair Center button is answered there by the line "Repair Center: <lesson>, Open the questions", so the list is not moved past it.
++
++**What does not:** "View N in Assignments", a folder or filter chosen in the Library, the chosen class, and any class's own list. `TeacherWorkspace.jsx` is not touched.
++
++Held by `tests/platform/libraryOpensItsLesson.test.mjs`; `teacherScreensAccessibility.test.mjs` names the lesson's id now, with the reason beside it.
+diff --git a/src/AssignmentLibraryBase.jsx b/src/AssignmentLibraryBase.jsx
+index 150f85ed64d249fe20a95137ddbb7f820054e6c8..996445b3cd7b75d8ca477507508cf758d39c0a63 100644
+--- a/src/AssignmentLibraryBase.jsx
++++ b/src/AssignmentLibraryBase.jsx
+@@ -392,7 +392,7 @@ export default function AssignmentLibrary({
+                 draggable
+                 onDragStart={() => setDraggedAssignmentId(assignment.id)}
+                 onDragEnd={() => setDraggedAssignmentId(null)}
+-                onClick={() => onNavigateToAssignments({ folder: selectedFolder, smartView })}
++                onClick={() => onNavigateToAssignments({ folder: selectedFolder, smartView, assignmentId: assignment.id })}
+                 style={{
+                   display: 'flex',
+                   justifyContent: 'space-between',
+@@ -407,7 +407,7 @@ export default function AssignmentLibrary({
+                 }}
+               >
+                 <div style={{ flex: '1 1 auto', minWidth: 0 }}>
+-                  {/* The row answers a click (it opens Assignments on this folder); its title is the keyboard's way
++                  {/* The row answers a click (it opens Assignments on this lesson); its title is the keyboard's way
+                       to the same (TT27), as the buttons beside it stop the row's press and its drag. A button does
+                       not inherit the page's letter spacing or text rendering, so they are named: the title reads
+                       exactly as it did before it was a button. */}
+@@ -415,7 +415,7 @@ export default function AssignmentLibrary({
+                     <button
+                       type="button"
+                       aria-label={`Open ${assignment.title} in Assignments`}
+-                      onClick={(event) => { event.stopPropagation(); onNavigateToAssignments({ folder: selectedFolder, smartView }); }}
++                      onClick={(event) => { event.stopPropagation(); onNavigateToAssignments({ folder: selectedFolder, smartView, assignmentId: assignment.id }); }}
+                       onMouseDown={(event) => event.stopPropagation()}
+                       // At least 24 px tall (WCAG 2.5.8): on a phone it was 23 px, beside the folder's open actions (a11y sweep 2026-11-28).
+                       style={{ minHeight: 24, padding: 0, border: 0, background: 'transparent', color: 'inherit', font: 'inherit', letterSpacing: 'inherit', textRendering: 'inherit', textAlign: 'left', cursor: 'pointer' }}
+diff --git a/src/app/teacher/assignmentsTabView.jsx b/src/app/teacher/assignmentsTabView.jsx
+index fcfecbbf6c902ac6e3f729789a3eb05d758fcd56..f834a5797eb27ce0160f7b16a464346432874412 100644
+--- a/src/app/teacher/assignmentsTabView.jsx
++++ b/src/app/teacher/assignmentsTabView.jsx
+@@ -31,9 +31,13 @@ import { groupAssignmentList } from '../../platform/teacher/assignmentListGroups
+ import { EmptyState, SearchField } from '../../ui/primitives';
+ import { districtScreenOn } from '../../platform/district/districtProfile.js';
+ import { datesFormFocus } from './datesFormFocus.js';
++import { scrollMotion } from '../../motionPreference.js';
+ 
+ // Whether the district has a learning management system MathMaster publishes to (its lmsSync switch).
+ const DISTRICT_HAS_LMS = districtScreenOn('teacher.classroom');
++// The lessons the Library was asked to open and that have been shown, each with the class that was chosen then: a
++// request is answered once, so a group closed after it stays closed.
++const shownFromLibrary = new WeakMap();
+ 
+ export function renderAssignmentsTab(scope) {
+   const {
+@@ -107,7 +111,20 @@ export function renderAssignmentsTab(scope) {
+   // card. It stays on screen until its editor closes.
+   const lessonBeingAssigned = assignments.find((assignment) => assignment.id === editingAssignmentId
+     && isLibraryAssignment(assignment) && !visibleAssignmentIds.includes(assignment.id));
+-  const shownAssignments = lessonBeingAssigned ? [...visibleAssignments, lessonBeingAssigned] : visibleAssignments;
++  const listAssignments = lessonBeingAssigned ? [...visibleAssignments, lessonBeingAssigned] : visibleAssignments;
++  // THE LESSON THE LIBRARY WAS ASKED TO OPEN. The list may not have it: an old search hides it (cleared below, once),
++  // or it is not the chosen class's. Then it is shown beside that class's lessons, and the banner says so, until the
++  // teacher clears it or chooses another class.
++  // The new view answers the Library's Repair Center button itself, with a line at the top of this screen.
++  const askedId = nv && libraryNavigation?.requestedAction === 'repairCenter' ? undefined : libraryNavigation?.assignmentId;
++  const chosenClass = activeClass?.classId || '';
++  const showsExtra = askedId && !listAssignments.some(({ id }) => id === askedId)
++    && (!shownFromLibrary.has(libraryNavigation) || (chosenClass && !assignmentSearch.trim() && shownFromLibrary.get(libraryNavigation) === chosenClass));
++  const extraLesson = showsExtra ? assignments.find(({ id }) => id === askedId) : undefined;
++  const notThisClass = Boolean(extraLesson && chosenClass && !assignmentSearch);
++  // The new view shows the filter, and its Clear button, in its own two boxes.
++  const filterOn = Boolean(libraryNavigation?.folder || libraryNavigation?.smartView);
++  const shownAssignments = extraLesson ? [extraLesson, ...listAssignments] : listAssignments;
+   return (
+             <div>
+               {/*
+@@ -186,10 +203,10 @@ export function renderAssignmentsTab(scope) {
+                 </label>
+               )}
+ 
+-              {!nv && libraryNavigation && (libraryNavigation.folder || libraryNavigation.smartView) && (
++              {((filterOn && !nv) || notThisClass) && (
+                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px', flexWrap: 'wrap', padding: '10px 14px', marginBottom: '14px', background: 'var(--mm-primary-soft)', border: '1px solid var(--mm-primary-border)', borderRadius: '8px', color: 'var(--mm-primary-text)', fontWeight: 'bold', fontSize: 'calc(13 * var(--mm-px))' }}>
+-                  <span>Filtered from Library{libraryNavigation.folder ? ` · ${libraryNavigation.folder}` : ''}{libraryNavigation.smartView ? ` · ${SMART_VIEWS.find((view) => view.id === libraryNavigation.smartView)?.label || libraryNavigation.smartView}` : ''}</span>
+-                  <button type="button" onClick={() => setLibraryNavigation(null)} style={{ padding: '6px 10px', border: '1px solid #1a73e8', borderRadius: '6px', background: 'var(--mm-surface)', color: 'var(--mm-primary)', fontWeight: 'bold', cursor: 'pointer' }}>Clear filter</button>
++                  <span>{notThisClass ? 'Opened from Library · not given to this class' : 'Filtered from Library'}{!nv && libraryNavigation.folder ? ` · ${libraryNavigation.folder}` : ''}{!nv && libraryNavigation.smartView ? ` · ${SMART_VIEWS.find((view) => view.id === libraryNavigation.smartView)?.label || libraryNavigation.smartView}` : ''}</span>
++                  {!(filterOn && nv) && <button type="button" onClick={() => setLibraryNavigation(null)} style={{ padding: '6px 10px', border: '1px solid #1a73e8', borderRadius: '6px', background: 'var(--mm-surface)', color: 'var(--mm-primary)', fontWeight: 'bold', cursor: 'pointer' }}>Clear filter</button>}
+                 </div>
+               )}
+               {shownAssignments.length === 0 && (
+@@ -377,13 +394,24 @@ export function renderAssignmentsTab(scope) {
+                 nowValue: now,
+                 gradingPeriodSettings,
+                 flat: assignmentListIsFiltered,
+-                ...(lessonBeingAssigned && { assignments: shownAssignments }),
++                ...((lessonBeingAssigned || extraLesson) && { assignments: shownAssignments }),
+               });
+               return listGroups.map((group) => {
++                const holdsAskedLesson = !shownFromLibrary.has(libraryNavigation) && group.assignments.some(({ id }) => id === askedId);
++                const showAskedLesson = holdsAskedLesson ? (node) => {
++                  if (!node || shownFromLibrary.has(libraryNavigation)) return;
++                  // The old search goes first: the list is drawn anew without it, and the lesson is shown there.
++                  if (assignmentSearch) { setAssignmentSearch(''); return; }
++                  shownFromLibrary.set(libraryNavigation, chosenClass);
++                  const card = [...node.querySelectorAll('[data-assignment-card]')].find((element) => element.dataset.assignmentCard === askedId);
++                  card?.scrollIntoView?.({ behavior: scrollMotion(), block: 'start' });
++                  card?.querySelector('button')?.focus({ preventScroll: true });
++                  if (group.folded) setAssignmentGroupOpen((current) => ({ ...current, [group.id]: true }));
++                } : undefined;
+                 const holdsOpenEditor = group.assignments.some((assignment) => assignment.id === editingAssignmentId || assignment.id === movingFolderAssignmentId);
+                 if (!group.folded) {
+                   return (
+-                    <section key={group.id} aria-label={group.label} data-assignment-group={group.id} style={{ marginBottom: '8px' }}>
++                    <section key={group.id} ref={showAskedLesson} aria-label={group.label} data-assignment-group={group.id} style={{ marginBottom: '8px' }}>
+                       {listGroups.length > 1 && (
+                         <h3 style={{ margin: '4px 0 10px', fontSize: 'calc(15 * var(--mm-px))', textAlign: 'left' }}>
+                           {group.label} <span className="tw-pill">{group.assignments.length}</span>
+@@ -394,10 +422,11 @@ export function renderAssignmentsTab(scope) {
+                     </section>
+                   );
+                 }
+-                const open = holdsOpenEditor || (assignmentGroupOpen[group.id] ?? false);
++                const open = holdsAskedLesson || holdsOpenEditor || (assignmentGroupOpen[group.id] ?? false);
+                 return (
+                   <details
+                     key={group.id}
++                    ref={showAskedLesson}
+                     className="tw-disclosure"
+                     data-assignment-group={group.id}
+                     open={open}
+diff --git a/tests/platform/libraryOpensItsLesson.test.mjs b/tests/platform/libraryOpensItsLesson.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..770af7182e0b3651feaada1426cef7e98a47b2a5
+--- /dev/null
++++ b/tests/platform/libraryOpensItsLesson.test.mjs
+@@ -0,0 +1,170 @@
++/*
++ * "OPEN <LESSON> IN ASSIGNMENTS" OPENS THAT LESSON.
++ *
++ * The Library named the folder and not the lesson, and the Assignments screen
++ * read no lesson's id, though the Library's Repair Center sent one: a Library
++ * copy stayed inside the closed group "Library copies" and the focus fell to
++ * the page. The screen's own drawing runs here, on a stand-in for its page.
++ */
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++
++import { findElement, startRerenderingLoader } from './helpers/rerenderingComponent.mjs';
++
++let loader;
++let view;
++let kit;
++before(async () => {
++  loader = await startRerenderingLoader();
++  view = await loader.ssrLoadModule('/src/app/teacher/assignmentsTabView.jsx');
++  kit = { inspectLibraryContentRepair: () => ({ available: false }), recoveryPreparationAvailable: () => false };
++});
++after(() => loader?.close());
++
++const lesson = (id, extra = {}) => ({ id, title: `Lesson ${id}`, schemaVersion: 5, courseId: 'algebra1', sections: [], ...extra });
++const GIVEN = lesson('given', { assignedClassIds: ['c1'], dueAt: '2027-01-15T23:59:00.000Z' });
++const COPIES = [lesson('copy1'), lesson('copy2')];
++/**
++ * The screen, its folded groups and its search kept from draw to draw, and what was shown and focused.
++ * `listed`: the lessons the workspace gives it for this class and search.
++ */
++const screen = (libraryNavigation, { chosen = null, listed = [GIVEN, ...COPIES], search = '', nv = null } = {}) => {
++  const state = { groupsOpen: {}, search, chosen, navigation: libraryNavigation };
++  const seen = [];
++  const draw = () => view.renderAssignmentsTab({
++    AssignmentIntake: 'x-intake', activeClass: { classId: state.chosen }, allStudents: [], editingAssignmentId: state.editing || null, editingAssignmentDates: { dueAt: '', lateDueAt: '', classIds: [] }, assignmentFolderPaths: [], assignmentGroupOpen: state.groupsOpen,
++    assignmentListIsFiltered: Boolean(state.search), assignmentListKit: kit, assignments: [GIVEN, ...COPIES], assignmentSearch: state.search, libraryNavigation: state.navigation, now: Date.parse('2026-12-23T15:00:00.000Z'),
++    selectedAssignmentIds: new Set(), setAssignmentGroupOpen: (change) => { state.groupsOpen = change(state.groupsOpen); }, visibleAssignmentIds: [], visibleAssignments: state.search ? [] : listed,
++    setAssignmentSearch: (value) => { state.search = value; seen.push(`search "${value}"`); }, setLibraryNavigation: (value) => { state.navigation = value; },
++    classes: [], classesById: {}, gradingPeriodSettings: null, teacherStudentDataMode: 'summary', nv,
++  });
++  const cardsIn = (node, ids = []) => {
++    if (Array.isArray(node)) node.forEach((child) => cardsIn(child, ids));
++    else if (node?.props) { if (node.props['data-assignment-card']) ids.push(node.props['data-assignment-card']); cardsIn(node.props.children, ids); }
++    return ids;
++  };
++  const group = (id) => findElement(draw(), (node) => node.props?.['data-assignment-group'] === id);
++  // What React does with a group once it is on the page.
++  const attach = (element) => {
++    const cards = cardsIn(element).map((id) => ({
++      dataset: { assignmentCard: id }, scrollIntoView: () => seen.push(`shown ${id}`), querySelector: () => ({ focus: () => seen.push(`focus ${id}`) }),
++    }));
++    (element.ref ?? element.props.ref)?.({ querySelectorAll: () => cards });
++  };
++  const banner = () => findElement(draw(), (node) => node.type === 'button' && node.props.children === 'Clear filter');
++  return { group, attach, seen, cardsIn, state, banner, all: () => cardsIn(draw()), words: () => textOf(draw()) };
++};
++const textOf = (node) => (Array.isArray(node) ? node.map(textOf).join('') : node == null || typeof node === 'boolean' ? '' : typeof node === 'object' ? textOf(node.props?.children) : String(node));
++
++test('a Library copy: its group opens, its card is shown and takes the focus, once', () => {
++  const page = screen({ folder: '', smartView: '', assignmentId: 'copy2' });
++  const library = page.group('library');
++  assert.equal(library.props.open, true);
++  assert.deepEqual(page.cardsIn(library), ['copy1', 'copy2']);
++  page.attach(library);
++  assert.deepEqual(page.seen, ['shown copy2', 'focus copy2']);
++  // Drawn again: still open, and the focus is not taken a second time.
++  const again = page.group('library');
++  assert.equal(again.props.open, true);
++  page.attach(again);
++  assert.equal(page.seen.length, 2);
++  // The teacher closes the group: it stays closed.
++  again.props.onToggle({ currentTarget: { open: false } });
++  assert.equal(page.group('library').props.open, false);
++});
++
++test('a lesson given to a class: its card is shown and takes the focus, and the other groups stay as they are', () => {
++  const page = screen({ folder: '', smartView: '', assignmentId: 'given' });
++  assert.equal(page.group('library').props.open, false);
++  page.attach(page.group('current'));
++  assert.deepEqual(page.seen, ['shown given', 'focus given']);
++});
++
++test('no lesson named, or one that is not in the list: the screen opens as it did', () => {
++  for (const navigation of [null, { folder: '', smartView: '' }, { folder: '', smartView: '', assignmentId: 'gone' }]) {
++    const page = screen(navigation);
++    const library = page.group('library');
++    assert.equal(library.props.open, false);
++    page.attach(library);
++    assert.deepEqual(page.seen, []);
++  }
++});
++
++test('an old search is cleared first, and the lesson is shown in the list drawn without it', () => {
++  const page = screen({ folder: '', smartView: '', assignmentId: 'copy1' }, { search: 'zzz' });
++  page.attach(page.group('all'));
++  assert.deepEqual(page.seen, ['search ""']);
++  const library = page.group('library');
++  assert.equal(library.props.open, true);
++  page.attach(library);
++  assert.deepEqual(page.seen.slice(1), ['shown copy1', 'focus copy1']);
++  // A search typed afterwards is the teacher's own: the lesson is not kept in it.
++  page.state.search = 'zzz';
++  assert.deepEqual(page.all(), []);
++});
++
++test('with a class chosen that does not have it: shown beside that class\'s lessons, and the banner says so', () => {
++  const page = screen({ folder: '', smartView: '', assignmentId: 'copy2' }, { chosen: 'c1', listed: [GIVEN] });
++  const library = page.group('library');
++  assert.deepEqual(page.cardsIn(library), ['copy2'], 'the lesson asked for, and no other copy');
++  page.attach(library);
++  assert.deepEqual(page.seen, ['shown copy2', 'focus copy2']);
++  assert.deepEqual(page.all(), ['given', 'copy2'], 'it stays while the class does');
++  assert.match(page.words(), /Opened from Library · not given to this class/);
++  // Another class, or a search: only that class's own.
++  page.state.chosen = 'c2'; assert.deepEqual(page.all(), ['given']); assert.equal(page.banner(), null);
++  page.state.chosen = 'c1'; page.state.search = 'zzz'; assert.deepEqual(page.all(), []); assert.equal(page.banner(), null);
++  page.state.search = '';
++  page.banner().props.onClick();
++  assert.deepEqual(page.all(), ['given'], 'cleared');
++});
++
++test('a lesson the chosen class has: no banner, and nothing added', () => {
++  const page = screen({ folder: '', smartView: '', assignmentId: 'given' }, { chosen: 'c1', listed: [GIVEN] });
++  page.attach(page.group('current'));
++  assert.deepEqual(page.seen, ['shown given', 'focus given']);
++  assert.deepEqual(page.all(), ['given']);
++  assert.equal(page.banner(), null);
++});
++
++test('the lesson opened from the Library, then being assigned from its card, is drawn once', () => {
++  const page = screen({ folder: '', smartView: '', assignmentId: 'copy2' }, { chosen: 'c1', listed: [GIVEN] });
++  page.attach(page.group('library'));
++  page.state.editing = 'copy2';
++  assert.deepEqual(page.all(), ['given', 'copy2']);
++  // Another copy being assigned stays beside it.
++  page.state.editing = 'copy1';
++  assert.deepEqual(page.all().sort(), ['copy1', 'copy2', 'given']);
++});
++
++// The new teacher view shows the filter, with a Clear button, in its own two boxes at the top of the screen.
++test('the new view: the notice says the lesson is not this class\'s, and leaves the filter to the boxes that show it', () => {
++  const at = (navigation, nv) => screen(navigation, { chosen: 'c1', listed: [GIVEN], nv });
++  const plain = at({ folder: '', smartView: '', assignmentId: 'copy2' }, {});
++  assert.match(plain.words(), /Opened from Library · not given to this class/);
++  plain.banner().props.onClick();
++  assert.deepEqual(plain.all(), ['given'], 'cleared');
++
++  const filtered = at({ folder: 'Unit 1', smartView: '', assignmentId: 'copy2' }, {});
++  assert.match(filtered.words(), /Opened from Library · not given to this class/);
++  assert.doesNotMatch(filtered.words(), /Unit 1/);
++  assert.equal(filtered.banner(), null, 'one Clear filter, the boxes\' own');
++  // The classic view has no boxes: the notice names the folder and clears it.
++  const classic = at({ folder: 'Unit 1', smartView: '', assignmentId: 'copy2' }, null);
++  assert.match(classic.words(), /not given to this class · Unit 1/);
++  assert.ok(classic.banner());
++  // A filter alone: the classic view's line, and nothing here in the new view.
++  assert.match(at({ folder: 'Unit 1', smartView: '' }, null).words(), /Filtered from Library · Unit 1/);
++  assert.doesNotMatch(at({ folder: 'Unit 1', smartView: '' }, {}).words(), /Filtered from Library/);
++});
++
++test('the Repair Center button: the classic view shows the lesson; the new view keeps its own line in sight', () => {
++  const asked = () => ({ folder: '', smartView: '', assignmentId: 'copy2', requestedAction: 'repairCenter' });
++  const classic = screen(asked());
++  classic.attach(classic.group('library'));
++  assert.deepEqual(classic.seen, ['shown copy2', 'focus copy2']);
++  const page = screen(asked(), { nv: {} });
++  page.attach(page.group('library'));
++  assert.deepEqual(page.seen, []);
++  assert.equal(page.group('library').props.open, false);
++});
+diff --git a/tests/platform/teacherScreensAccessibility.test.mjs b/tests/platform/teacherScreensAccessibility.test.mjs
+index 455779c50149b1475c986f11cba8ada574f813f5..2a27a2dd98243423ba610f04846ecec2ee247b6f 100644
+--- a/tests/platform/teacherScreensAccessibility.test.mjs
++++ b/tests/platform/teacherScreensAccessibility.test.mjs
+@@ -113,7 +113,8 @@ test('pressing a row\'s button opens Assignments on the same folder and view as
+   assert.ok(button, 'the shallow render has the row\'s button');
+   let stopped = 0;
+   button.props.onClick({ stopPropagation: () => { stopped += 1; } });
+-  assert.deepEqual(opened, [{ folder: '', smartView: '' }], 'the same call the row\'s own click makes');
++  // The lesson is named since "Open <lesson> in Assignments" opens that lesson: with the folder alone it opened the list.
++  assert.deepEqual(opened, [{ folder: '', smartView: '', assignmentId: 'a2' }], 'the same call the row\'s own click makes');
+   assert.equal(stopped, 1, 'and the row, which answers the same click, is not asked twice');
+   const row = elementsOf(tree).find((element) => element.props?.draggable === true && typeof element.props.onClick === 'function');
+   assert.ok(row, 'the row still answers a click, for a pointer');
+-- 
+2.43.0
+
+
+From 1839f92252b23366fca82d5c4519dde23d274113 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 01:02:33 +0000
+Subject: [PATCH 6/6] Switch ledger: HELD: opening a lesson from the Library
+ opens that lesson
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
+---
+ .../switch-ledger/src/AssignmentLibraryBase.jsx.json |  5 ++++-
+ .../src/app/teacher/assignmentsTabView.jsx.json      | 12 +++++++++++-
+ 2 files changed, 15 insertions(+), 2 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/src/AssignmentLibraryBase.jsx.json b/docs/plans/switch-ledger/src/AssignmentLibraryBase.jsx.json
+index 13e4d4911934a94d9e53c195e3d693a0b0111f2e..907b5e148be1b1996e6fe614c130f872fb1c08a9 100644
+--- a/docs/plans/switch-ledger/src/AssignmentLibraryBase.jsx.json
++++ b/docs/plans/switch-ledger/src/AssignmentLibraryBase.jsx.json
+@@ -1,7 +1,9 @@
+ [
+ {"key":"0c9d546257d4f5a5","at":"+434","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on the Library shares the Assignments filter and drops internal badges; nv is null in the classic view, which is drawn as before"},
++{"key":"1d2f10fcbb487fb9","at":"+377","box":"a","what":"HELD. Opening a lesson from the Library opens its group in Assignments, brings its card into view and puts the focus on it"},
+ {"key":"2d5b02ccd7e6c539","at":"+17","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on the Library shares the Assignments filter and drops internal badges; nv is null in the classic view, which is drawn as before"},
+ {"key":"311700ae13d836d9","at":"+1","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on the Library shares the Assignments filter and drops internal badges; nv is null in the classic view, which is drawn as before"},
++{"key":"48248ae451d60b14","at":"+392","box":"a","what":"HELD. Opening a lesson from the Library opens its group in Assignments, brings its card into view and puts the focus on it"},
+ {"key":"59089effa6539e69","at":"+153,3","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on the Library shares the Assignments filter and drops internal badges; nv is null in the classic view, which is drawn as before"},
+ {"key":"6efd27634841fec0","at":"+303","box":"a","what":"The Library's filters say which is on and how many lessons are left, to a screen reader; a folder with none inside has no dead button"},
+ {"key":"8405ea9ad6454dd8","at":"+22,3","box":"a","what":"For the owner's yes: a line that led nowhere names what to do, or where a lesson stands (notes/walk-words-that-lead-somewhere.md)"},
+@@ -13,5 +15,6 @@
+ {"key":"cd397275125d6c01","at":"+157,4","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on the Library shares the Assignments filter and drops internal badges; nv is null in the classic view, which is drawn as before"},
+ {"key":"d2aec5cf048a5b8f","at":"+78,11","box":"a","what":"The Library's filters say which is on and how many lessons are left, to a screen reader; a folder with none inside has no dead button"},
+ {"key":"d491e603cbf4c0d0","at":"+366,2","box":"a","what":"The Library's filters say which is on and how many lessons are left, to a screen reader; a folder with none inside has no dead button"},
+-{"key":"f7322c1a9a5b5099","at":"+280,2","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on the Library shares the Assignments filter and drops internal badges; nv is null in the classic view, which is drawn as before"}
++{"key":"f7322c1a9a5b5099","at":"+280,2","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on the Library shares the Assignments filter and drops internal badges; nv is null in the classic view, which is drawn as before"},
++{"key":"fc57eeb8d74fe3d3","at":"+400","box":"a","what":"HELD. Opening a lesson from the Library opens its group in Assignments, brings its card into view and puts the focus on it"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/app/teacher/assignmentsTabView.jsx.json b/docs/plans/switch-ledger/src/app/teacher/assignmentsTabView.jsx.json
+index 04f6a65c566cd8e1ba53639f00c538462732d6f7..9d44012dabc3e3521d4949936699f0068af754fd 100644
+--- a/docs/plans/switch-ledger/src/app/teacher/assignmentsTabView.jsx.json
++++ b/docs/plans/switch-ledger/src/app/teacher/assignmentsTabView.jsx.json
+@@ -5,21 +5,31 @@
+ {"key":"12b2eb47de9b9df4","at":"+132","box":"a","what":"NEEDS THE OWNER'S YES. G6: the keyboard goes to an assignment's dates and classes when they open, and back by the lesson, or to the list's heading when the lesson has left the list, when they close (WCAG 2.4.3)"},
+ {"key":"1d52887822f3a122","at":"+100,6","box":"a","what":"NEEDS THE OWNER'S YES, not yet given: a visible change. Library, Assign to class, with a class selected: the lesson being assigned stays in the Assignments list until its class and date boxes are closed, and is counted there; before, the list was empty. Test: tests/browser/teacherWorkflow/journeys.mjs, journey L"},
+ {"key":"2190ff2ff0ba34db","at":"+345","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
++{"key":"27a96b8383070b8d","at":"+31","box":"a","what":"HELD. Opening a lesson from the Library opens its group in Assignments, brings its card into view and puts the focus on it"},
+ {"key":"281ce392a9ab0105","at":"+52","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+ {"key":"2c7843a5c6d73a00","at":"+255","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on: the shared filter, and plain words in place of internal badges. nv is null in the classic view, which draws the same card and filter line as before"},
+ {"key":"4a8740e4ba0e4153","at":"+27","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on: the shared filter, and plain words in place of internal badges. nv is null in the classic view, which draws the same card and filter line as before"},
+ {"key":"4edb3e874d94b588","at":"+239,3","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on: the shared filter, and plain words in place of internal badges. nv is null in the classic view, which draws the same card and filter line as before"},
+ {"key":"5596c889eb27a5d8","at":"+205,2","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+ {"key":"586a36377cbc7aed","at":"+180","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on: the shared filter, and plain words in place of internal badges. nv is null in the classic view, which draws the same card and filter line as before"},
++{"key":"72c32e50ca8a5ea6","at":"+382","box":"a","what":"HELD. Opening a lesson from the Library opens its group in Assignments, brings its card into view and puts the focus on it"},
+ {"key":"7757afd5a774cf46","at":"+329","box":"a","what":"NEEDS THE OWNER'S YES. G6: the keyboard goes to an assignment's dates and classes when they open, and back by the lesson when they close (WCAG 2.4.3)"},
+ {"key":"8ef23e9e3655817f","at":"+130","box":"a","what":"NEEDS THE OWNER'S YES, not yet given: a visible change. Library, Assign to class, with a class selected: the lesson being assigned stays in the Assignments list until its class and date boxes are closed, and is counted there; before, the list was empty. Test: tests/browser/teacherWorkflow/journeys.mjs, journey L"},
+ {"key":"940850bfe8c3c7c4","at":"+109","box":"a","what":"Create and Assign speaks to a teacher, for the owner's yes (notes/create-and-assign-plain-words.md)"},
+ {"key":"95c9b416ebd0bdb1","at":"+245","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on: the shared filter, and plain words in place of internal badges. nv is null in the classic view, which draws the same card and filter line as before"},
+ {"key":"a1e3f2a43b01f47d","at":"+337","box":"a","what":"A class tick box does not repeat its period, for the owner's yes (notes/period-once-in-choices.md)"},
++{"key":"a4344cf74dea7b12","at":"+410","box":"a","what":"HELD. Opening a lesson from the Library opens its group in Assignments, brings its card into view and puts the focus on it"},
+ {"key":"a60469f1b4a92ca3","at":"+339","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
++{"key":"ad9833f3e03c477f","at":"+385,11","box":"a","what":"HELD. Opening a lesson from the Library opens its group in Assignments, brings its card into view and puts the focus on it"},
++{"key":"b07ede8d6f40d9f4","at":"+399","box":"a","what":"HELD. Opening a lesson from the Library opens its group in Assignments, brings its card into view and puts the focus on it"},
++{"key":"bab643e1a2198eae","at":"+414","box":"a","what":"HELD. Opening a lesson from the Library opens its group in Assignments, brings its card into view and puts the focus on it"},
+ {"key":"c03d9008a4f2b142","at":"+72","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on: the shared filter, and plain words in place of internal badges. nv is null in the classic view, which draws the same card and filter line as before"},
+ {"key":"c344a58e7493e872","at":"+187","box":"a","what":"NEEDS THE OWNER'S YES, not yet given: a visible change. Library, Assign to class, with a class selected: the lesson being assigned stays in the Assignments list until its class and date boxes are closed, and is counted there; before, the list was empty. Test: tests/browser/teacherWorkflow/journeys.mjs, journey L"},
+ {"key":"c9291a8ba950f630","at":"+184","box":"a","what":"Q503, new teacher view only (classic is unchanged): \"Select all\" is plain, with the folded groups small beside it; notes/new-view-names-and-buttons.md"},
++{"key":"cce84f5378a51150","at":"+113,14","box":"a","what":"HELD. Opening a lesson from the Library opens its group in Assignments, brings its card into view and puts the focus on it; in the new view the Repair Center button's own line answers that button"},
+ {"key":"cfb2bb48978f4f02","at":"+368","box":"a","what":"NEEDS THE OWNER'S YES, not yet given: a visible change. Library, Assign to class, with a class selected: the lesson being assigned stays in the Assignments list until its class and date boxes are closed, and is counted there; before, the list was empty. Test: tests/browser/teacherWorkflow/journeys.mjs, journey L"},
+-{"key":"d860a607c523aada","at":"+138,3","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on: the shared filter, and plain words in place of internal badges. nv is null in the classic view, which draws the same card and filter line as before"}
++{"key":"d860a607c523aada","at":"+138,3","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on: the shared filter, and plain words in place of internal badges. nv is null in the classic view, which draws the same card and filter line as before"},
++{"key":"d99b9213ee301e30","at":"+35,3","box":"a","what":"HELD. Opening a lesson from the Library opens its group in Assignments, brings its card into view and puts the focus on it"},
++{"key":"dcbef09994021a5a","at":"+205","box":"a","what":"HELD. Opening a lesson from the Library opens its group in Assignments, brings its card into view and puts the focus on it; the new view shows this line only for a lesson that is not the class's"},
++{"key":"e003ecd0ccddcf22","at":"+207,2","box":"a","what":"HELD. Opening a lesson from the Library opens its group in Assignments, brings its card into view and puts the focus on it; the new view shows this line only for a lesson that is not the class's"}
+ ]
+-- 
+2.43.0
+

@@ -2,6 +2,18 @@
 
 Newest first.
 
+## 2026-12-25, 18:46 UTC: this lane's next three pieces, cut on top of set B
+
+**`AFTER-SET-B-THREE.patch`,** sha256 `422cdd6ad0e28b0baa0c292b1368901e8b0f99e004c78d2ec4470cc71d171ce0`, on set B's end tree `25a2b014ac67`, end tree `31718b84b150ef3214d388848095624222da151e`, 6 commits, ledger 0 from set B. In order:
+
+1. **Plane Space's name in the case review.** One line and its test. Seen only once that tool is switched on. No audit yet.
+2. **"Review before assigning" speaks of the lesson in front of it.** OWNER-GATED: the question is with the lead. Audit three took it in its earlier cut, once the owner says yes.
+3. **O49: a lesson pressed in the Library opens in Assignments at that lesson.** The owner's yes of 16:00 UTC, group 3. #1005 held it back; only one import line met it, and both names are kept. No audit of this cut yet. Its title still says HELD.
+
+Their own tests pass. **Not run yet:** the wide tests, first load and browser jobs; they start when set B's are done.
+
+**The lead, 18:44 UTC, in short:** on the new base run `npm ci` in `functions/` first; and the shared rig needs a mend to start there (`18a5faafce7c`, audited), which this lane has read and applied to its scratch copy before any browser job.
+
 ## 2026-12-25, 18:43 UTC: SET B, new end tree: my own last commit was short
 
 **End tree now `25a2b014ac67ef4a4a60b93b9a92328be65e5e71`** (was `499860969644`). Only commit 49, this lane's, changed. The workflow line for the Learning Profile check needs its line in `scripts/lib/ciAreas.mjs`, the list that says which pull requests run it, and its row in `pass3BrowserDriversInCi.test.mjs`. `ciDriversInTheirArea.test.mjs` caught it. Commits 1 to 48 are the same files.
