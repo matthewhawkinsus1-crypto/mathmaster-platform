@@ -1,0 +1,79 @@
+From 4e0bde7c441fc87fadbf0a478da56752f62fdecf Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 06:42:59 +0000
+Subject: [PATCH] Question repair: the record of a repair is the server's
+
+questionRepairs, the record repairCollapsedQuestions keeps on a lesson
+(who ran a repair, when, for how many students), is written by the
+server only. A save that carries the record unchanged is still an
+ordinary save. The owner's yes to Q439.
+tests/rules/questionRepairRecordRules.test.mjs
+
+https://claude.ai/code/session_01CM3eFjjsJQhWVUsvc1Jruc
+---
+ .../notes/question-repair-on-the-server.md          | 13 +++++++++++++
+ firestore.rules                                     |  6 ++++++
+ firestore.rules.district-draft                      |  6 ++++++
+ 3 files changed, 25 insertions(+)
+
+diff --git a/docs/plans/switch-ledger/notes/question-repair-on-the-server.md b/docs/plans/switch-ledger/notes/question-repair-on-the-server.md
+index 91970e684..9e211aedf 100644
+--- a/docs/plans/switch-ledger/notes/question-repair-on-the-server.md
++++ b/docs/plans/switch-ledger/notes/question-repair-on-the-server.md
+@@ -53,6 +53,19 @@ fresh attempts on the repaired question. Their other work is kept." With no
+ student: "No student in this lesson's classes had work on this assignment, so
+ no student record was changed."
+ 
++## The record is the server's in the rules too (the owner's Q439)
++
++A separate commit on top of the repair. `questionRepairs` joins the lesson
++fields no teacher's browser may change (`serverOwnedAssignmentFields`, in
++`firestore.rules` and the district draft): add to it, alter it or drop it, and
++the save is refused, for the lesson's own teachers too. A save that carries
++the record unchanged is an ordinary save. The root administrator's browser
++may change it, as it may every other field on that list. The rules are
++released by the owner's yes, as every rules change is; until then the callable
++works as it does without the line, and the record could be altered by a
++teacher who can edit the lesson. `tests/rules/questionRepairRecordRules.test.mjs`
++holds both files: with the line taken out of either, it fails.
++
+ ## What the check is worth
+ 
+ It is a check of shape, not of history. A teacher who may edit the lesson can
+diff --git a/firestore.rules b/firestore.rules
+index 312741d5a..93a0f88a7 100644
+--- a/firestore.rules
++++ b/firestore.rules
+@@ -2061,6 +2061,12 @@ service cloud.firestore {
+         // could otherwise drop or swap the content a student's Recovery pins
+         // were dealt from.
+         'recoveryContent',
++        // The record of a question repair: who ran it, when, and for how many
++        // students. Written only by repairCollapsedQuestions, which decides
++        // for itself what was repaired. A browser that could write it could
++        // name another teacher as the one who emptied students' records, or
++        // remove the entry that says it was done.
++        'questionRepairs',
+       ];
+     }
+ 
+diff --git a/firestore.rules.district-draft b/firestore.rules.district-draft
+index e81354412..ab947bc7a 100644
+--- a/firestore.rules.district-draft
++++ b/firestore.rules.district-draft
+@@ -2206,6 +2206,12 @@ service cloud.firestore {
+         // could otherwise drop or swap the content a student's Recovery pins
+         // were dealt from.
+         'recoveryContent',
++        // The record of a question repair: who ran it, when, and for how many
++        // students. Written only by repairCollapsedQuestions, which decides
++        // for itself what was repaired. A browser that could write it could
++        // name another teacher as the one who emptied students' records, or
++        // remove the entry that says it was done.
++        'questionRepairs',
+       ];
+     }
+ 
+-- 
+2.43.0
+

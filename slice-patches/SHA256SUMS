@@ -1,4 +1,4 @@
-e9f2259f90bd3bb01f2d35d7f89232a46d4ca68b37499c915cda1014280f9528  ./README.md
+3ee590fcddf0973c8a0a390325cc91c87e2bd608197c644c38a040026cb2c242  ./README.md
 461860fdd6615a242c22c35f3f41927fe31de275371b76f0fdac56f433ad90e1  ./assignment-read-scope/COUNT-READ-SCOPE-STUDENTS.patch
 1a27f6b8c6a477b8a343d10b3df395261fa7c97968fa7b0981fccdd46249c4dc  ./assignment-read-scope/READ-ASSIGNMENT-READ-SCOPE.patch
 a500bff95e4201d15c820127572cf6baba519c1b693d3a371d23d8a9ea49ab9a  ./assignment-read-scope/REAL-RULES-BROWSER-HARNESS.patch
@@ -32,6 +32,10 @@ c2f68d6564d3673a9f7ea707743bfc5148b3056185d2207b69b0b33a03a50492  ./pacing-calen
 dcbbf63a4719a030a09259c3fcb806b69f84adff34fd24d96aecb1734e0eb005  ./parked-sign-in-no-district-words/SIGN-IN-NO-DISTRICT-WORDS.patch
 f69e9c1ce6d2f3302c38d2d50254d96f1d4e40736a53b9dcd7b4e1233d43c9eb  ./parked-sign-in-no-district-words/first-load-bytes-of-the-withdrawn-browser-cuts.txt
 556f7337c43ac15b56f311765ed6f6e7bf7bffbc00dc4c02417e956f84075e99  ./parked-sign-in-no-district-words/mutations.txt
+83de5d214332f0e123f895a671ef85c3a663bea93a5b26346464249b434294e1  ./question-repair/question-repair-1.patch
+31a93247e0b658eda2e460d4aaeebb991453546dfa23dd5d1673c14f8d20c3dc  ./question-repair/question-repair-2.patch
+4c044e2fce9d78bd6a86d65b955dc341ab6d05c3d920607197a39fb868ee5629  ./question-repair/question-repair-3.patch
+1a0702b4e248ae483dff866ade43cb1f44f53eac0aeb17c1ab91bd8b1dd8eee6  ./question-repair/question-repair-4.patch
 b955f578d5befe7b0aa8cbfebbf79baddaa1889cf9c165005a8cdbf930b2fc32  ./r5-fault/result-on-main.txt
 8119dfc3ce74441d872eee46fcdd6baa28c0d3300966262f816b7439a30d6230  ./r5-fault/result-on-recut-base.txt
 87afa6907594ddafba368a6b6a1e814f877bd0652521f059bbbe65791b7f7a72  ./r5-fault/studentIdNotOnRosterUnderClaimRequired.test.mjs

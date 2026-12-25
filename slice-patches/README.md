@@ -1247,3 +1247,28 @@ Parked by the lead on 2026-12-22 (17:22 UTC): it lands after the district stack 
 - **Run:** its own test file 13/13; the unit files that name the sentence or a sign-in callable (31 files) green; ledger against `main` exit 0; 15 mutations red (`mutations.txt`, one more withdrawn).
 - **NOT RUN:** the full gate; any emulator suite (the two-district rehearsal holds the sentence on sign-in refusals at about 5 lines and is not yet re-pinned, so it is expected red as cut); the browser check on each sign-in screen and with an old bundle against the new server; the rebuild by `git am`.
 - **Known:** it does not apply cleanly on the stack (4 files conflict). The withdrawn browser-side cuts measured +122 and +85 first-load bytes (`first-load-bytes-of-the-withdrawn-browser-cuts.txt`: main, A, B).
+
+
+## Question repair (four patches on `main` `c87620a6588f`)
+
+Base: `main` `c87620a6588f` (the same tree as `6a770f227557`). Rebuild, in order: `git am --committer-date-is-author-date slice-patches/question-repair/question-repair-N.patch`. The owner's yes: Q387, Q448, Q415, Q439, Q550. Audit nine: TAKE on all four.
+
+| # | Patch | Commit on that base | Tree | sha256 of the patch |
+|---|---|---|---|---|
+| 1 | `question-repair-1.patch` | `f4641add26e3fa75ab6939313100031a11ade38b` | `f09e2a1e28aafbb4c76d82abd370b11a2b001264` | `83de5d214332f0e123f895a671ef85c3a663bea93a5b26346464249b434294e1` |
+| 2 | `question-repair-2.patch` | `0a728b6b4cc81e8e03b1d4a273a463e48e20beb5` | `1f97f665fa94d2bda5ff3b70013b871777764736` | `31a93247e0b658eda2e460d4aaeebb991453546dfa23dd5d1673c14f8d20c3dc` |
+| 3 | `question-repair-3.patch` | `394a14bd2283851bed6b9cc98a49def130496313` | `c570de1c4c6735c4fb7865e6e0d955cdcd2d7416` | `4c044e2fce9d78bd6a86d65b955dc341ab6d05c3d920607197a39fb868ee5629` |
+| 4 | `question-repair-4.patch` | `fd7fdac53e1af390e68deef4f16f7682d636a2c0` | `29415b99c132d464908f25e173f494727cab16b9` | `1a0702b4e248ae483dff866ade43cb1f44f53eac0aeb17c1ab91bd8b1dd8eee6` |
+
+What it is: one server step, `repairCollapsedQuestions`, repairs a question from its original for a teacher of the lesson; the Assignments list says under the lesson who repaired a question, when and for how many students. No switch. Release order: functions first, then the website. Note: `docs/plans/switch-ledger/notes/question-repair-on-the-server.md`.
+
+Checked on the end tree `29415b99c132`:
+
+- Both builds exit 0. Functions manifest: the base's 283 plus `repairCollapsedQuestions`, nothing else differs.
+- First load, measured exactly on the base and on the end tree: signIn 134.2 KB gzip in 19 files, studentHome 650.8 KB in 189 files, teacherHome 765.1 KB in 232 files on both; within baseline. The file lists are the same; one file differs only in the fingerprints of the names it imports (7,888 bytes on both).
+- Switch ledger from the base over the four in one step: exit 0. (The fourth alone against its parent exits 1: its records are made over the whole set.)
+- The 9 changed `tests/platform` files: 66 tests, 0 fail. `test:rules`: 489, 0 fail. Student deletion suite: 78, 0 fail. Callable isolation suite: 5, 0 fail. `tests/integration/repairCollapsedQuestions.test.mjs`: 17 of 17. The repair's browser journey: P1 to P6.
+- CI job `polish-screens`, its 58 steps run by hand on the end tree: 58 exit 0.
+- On the earlier base `bbd2fce5a9fd` the same four ended a full gate clean: 25,549 tests, 0 fail, 4 skipped; lint 750, the base's; emulator suites 38 of 38, 1,870 tests, 0 fail.
+
+Not run: the full platform suite and the 38 emulator suites on this base (only the files the set changes, as asked); lint on this base by me (audit nine ran lint, build and first load on it: 0); anything against a real project; the operator's way back outside the emulator.

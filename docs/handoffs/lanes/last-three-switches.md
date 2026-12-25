@@ -2,7 +2,9 @@ STATE (2026-12-25, after the integrator's rule that the base is `main`'s tip). S
 
 ## READY ON MAIN
 
-Nothing yet. (Sets reported by message are named to the integrator by message, not here.)
+**Question repair**, four patches, base `main` `c87620a6588f`. Path `slice-patches/question-repair/question-repair-1.patch` to `-4.patch`; commits, trees and sha256 in `slice-patches/README.md` (end commit `fd7fdac53e1a`, end tree `29415b99c132`). The owner's yes: Q387, Q448, Q415, Q439, Q550. Audit nine: TAKE.
+
+(Other sets are reported by message.)
 
 STATE (2026-12-25, 04:52 UTC by this machine's clock). Since the last line. **Audit four: TAKE on R5 (`c5a29b84fb1c`) and on R7 (`977917ee6754`), nothing owed.** The labelled journeys ran on R7's tip as audit four's own runs did (`slice-patches/r7-on-r5/journeys.txt`, last block). Neither can land as cut: R7's tip conflicts with today's `main` in 15 files. The lane holds until the integrator names a base; that cut gets its own full gate and audit four reads its joins.
 

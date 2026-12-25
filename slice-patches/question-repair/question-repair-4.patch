@@ -1,0 +1,343 @@
+From 7c67226c54bc2c9954f08f2300e90bc5de5d5b85 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 15:50:14 +0000
+Subject: [PATCH] Question repair: the Assignments list says who repaired a
+ question, when and for how many
+
+Either teacher of a shared lesson may run a question repair (Q415). The
+record of a run now carries the name on the repairer's sign-in (never
+an address), and the Assignments list says one line under the lesson
+for each run: "A question was repaired from the original on <when> by
+<name>. 3 students had work on this assignment and got fresh attempts
+on that question." A record with no name says "a teacher of this
+lesson". The owner's yes to Q550.
+
+https://claude.ai/code/session_01CM3eFjjsJQhWVUsvc1Jruc
+---
+ .../functions/authoringFunctions.js.json      |  4 +--
+ .../notes/question-repair-on-the-server.md    | 25 +++++++++++++--
+ .../app/teacher/assignmentsTabView.jsx.json   |  2 ++
+ .../repairedLessonStudents.js.json            |  2 +-
+ functions/authoringFunctions.js               |  4 +++
+ src/app/teacher/assignmentsTabView.jsx        |  5 +++
+ .../assignments/repairedLessonStudents.js     | 31 +++++++++++++++++++
+ .../browser/teacherWorkflow/fakeFunctions.js  |  2 +-
+ .../repairFromOriginalJourneys.mjs            | 10 +++++-
+ .../repairCollapsedQuestions.test.mjs         | 21 +++++++++++--
+ .../platform/repairedLessonStudents.test.mjs  | 30 ++++++++++++++++--
+ 11 files changed, 124 insertions(+), 12 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/functions/authoringFunctions.js.json b/docs/plans/switch-ledger/functions/authoringFunctions.js.json
+index b4002b02a..549e336fc 100644
+--- a/docs/plans/switch-ledger/functions/authoringFunctions.js.json
++++ b/docs/plans/switch-ledger/functions/authoringFunctions.js.json
+@@ -1,7 +1,6 @@
+ [
+ {"key":"07bfb56a8eed965c","at":"+1983,11","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server whether any student, whoever teaches them now, has work before it changes a lesson's rules, classes or questions, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, studentWorkAnywhere.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"0824247d52d5274a","at":"+1366","box":"a","what":"Where the built-in AI cannot run, a teacher reads who to ask, for the owner's yes (notes/ai-not-set-up-plain-words.md)"},
+-{"key":"0c1f6567df21e819","at":"+1821,230","box":"d","what":"New callable repairCollapsedQuestions: the repair of a question saved collapsed, decided and written by the server in one transaction, for a teacher of one of the lesson's classes or the root administrator; a copy of what it emptied kept under each student; refused for a Library record, a course Test, another district's source, and more than 450 records (notes/question-repair-on-the-server.md)"},
+ {"key":"0d75f0df287e5e42","at":"+329","box":"b","what":"every teacher AI request can go to Anthropic, behind two locks that are off (AI-13; notes/provider-move.md)"},
+ {"key":"2ac151c56e6604d1","at":"+428","box":"a","what":"SERVER-KEY-FORM-CHECK (Q51/Q52; the integrator's ruling, its lead page 2026-12-20 18:03 UTC, and the lanes lead's go): commitTeacherQuestionRepair, commitFullAssignmentRepair, createAssignmentContentVersion and seedPathQuestionBank refuse, before their first write, a NEW or CHANGED key written outside the form its box asks for, by the check Pre-Flight shares (functions/shared/answerFormKeyCheck.mjs); a stored key resent unchanged is never refused unless the box's setting itself is new or changed; a check that will not load refuses the call; a call with no answerForm answers, writes and reads as before. No switch: no guarded screen sends what it refuses. Tests: tests/platform/answerFormKeyCheck.test.mjs, tests/integration/callableBoundaries/answerFormKeyServer.test.mjs, answerFormKeyServerUnchanged.test.mjs."},
+ {"key":"2ac151c56e6604d1#2","at":"+1645","box":"a","what":"SERVER-KEY-FORM-CHECK (Q51/Q52; the integrator's ruling, its lead page 2026-12-20 18:03 UTC, and the lanes lead's go): commitTeacherQuestionRepair, commitFullAssignmentRepair, createAssignmentContentVersion and seedPathQuestionBank refuse, before their first write, a NEW or CHANGED key written outside the form its box asks for, by the check Pre-Flight shares (functions/shared/answerFormKeyCheck.mjs); a stored key resent unchanged is never refused unless the box's setting itself is new or changed; a check that will not load refuses the call; a call with no answerForm answers, writes and reads as before. No switch: no guarded screen sends what it refuses. Tests: tests/platform/answerFormKeyCheck.test.mjs, tests/integration/callableBoundaries/answerFormKeyServer.test.mjs, answerFormKeyServerUnchanged.test.mjs."},
+@@ -42,5 +41,6 @@
+ {"key":"ece5f7bb02172433","at":"+1915,10","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server whether any student, whoever teaches them now, has work before it changes a lesson's rules, classes or questions, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, studentWorkAnywhere.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"ed7cd48517eb8867","at":"+24,17","box":"a","what":"SERVER-KEY-FORM-CHECK (Q51/Q52; the integrator's ruling, its lead page 2026-12-20 18:03 UTC, and the lanes lead's go): commitTeacherQuestionRepair, commitFullAssignmentRepair, createAssignmentContentVersion and seedPathQuestionBank refuse, before their first write, a NEW or CHANGED key written outside the form its box asks for, by the check Pre-Flight shares (functions/shared/answerFormKeyCheck.mjs); a stored key resent unchanged is never refused unless the box's setting itself is new or changed; a check that will not load refuses the call; a call with no answerForm answers, writes and reads as before. No switch: no guarded screen sends what it refuses. Tests: tests/platform/answerFormKeyCheck.test.mjs, tests/integration/callableBoundaries/answerFormKeyServer.test.mjs, answerFormKeyServerUnchanged.test.mjs."},
+ {"key":"ef3e8db8d5dbd349","at":"+307,2","box":"b","what":"every teacher AI request can go to Anthropic, behind two locks that are off (AI-13; notes/provider-move.md)"},
+-{"key":"efd7cffba0401d2d","at":"+1827,2","box":"b","what":"every teacher AI request can go to Anthropic, behind two locks that are off (AI-13; notes/provider-move.md)"}
++{"key":"efd7cffba0401d2d","at":"+1827,2","box":"b","what":"every teacher AI request can go to Anthropic, behind two locks that are off (AI-13; notes/provider-move.md)"},
++{"key":"f5582f99fedefae9","at":"+1821,234","box":"d","what":"New callable repairCollapsedQuestions: the repair of a question saved collapsed, decided and written by the server in one transaction, for a teacher of the lesson (notes/question-repair-on-the-server.md); with Q415, the repairer's name on the record, never an address"}
+ ]
+diff --git a/docs/plans/switch-ledger/notes/question-repair-on-the-server.md b/docs/plans/switch-ledger/notes/question-repair-on-the-server.md
+index f14aeb04c..0e906168d 100644
+--- a/docs/plans/switch-ledger/notes/question-repair-on-the-server.md
++++ b/docs/plans/switch-ledger/notes/question-repair-on-the-server.md
+@@ -66,6 +66,26 @@ works as it does without the line, and the record could be altered by a
+ teacher who can edit the lesson. `tests/rules/questionRepairRecordRules.test.mjs`
+ holds both files: with the line taken out of either, it fails.
+ 
++## What the lesson's other teacher reads (the owner's Q415)
++
++The record on the lesson now carries the name on the repairer's sign-in
++(`byName`; never an address: a name that holds one is stored as none), beside
++the sign-in id. The Assignments list says it under the lesson, to every teacher
++who sees the lesson there: "A question was repaired from the original on
++Dec 20, 2026, 9:04 AM by Ms. Lee. 3 students had work on this assignment and
++got fresh attempts on that question." A record with no name says "a teacher of
++this lesson"; with no student, "No student had work on this assignment."
++(`questionRepairLines`, `src/platform/assignments/repairedLessonStudents.js`).
++The time is in the reader's own time zone. These are new words on a screen:
++owner-gated. The module is still loaded only with code asked for on demand.
++
++Three things the line does not know. A lesson created with a made-up record
++(see the known limits) would show that record's made-up name. After the way
++back is run, the line still says the students got fresh attempts: the record
++of the run is not changed by putting the copies back. And when the root
++administrator runs it from a sign-in with no name, "a teacher of this lesson"
++is not quite true.
++
+ ## What the check is worth
+ 
+ It is a check of shape, not of history. A teacher who may edit the lesson can
+@@ -133,8 +153,9 @@ newer functions: it makes its own two writes and never calls the new one.
+ - A student's record stored as a list is written back as a map by the same
+   numbers, every answer in it; a stored value that is no record at all is
+   left as it is and not counted.
+-- The record on the lesson can be read by anyone who can read the lesson. It
+-  holds a sign-in id, not a name or address.
++- The record on the lesson can be read by anyone who can read the lesson, a
++  student of it included. It holds a sign-in id and the repairer's name, never
++  an address.
+ - The in-place question keeps every other field of the lesson exactly as
+   stored. The browser's older path rewrote the whole lesson in its normal
+   form; this one changes only the repaired questions.
+diff --git a/docs/plans/switch-ledger/src/app/teacher/assignmentsTabView.jsx.json b/docs/plans/switch-ledger/src/app/teacher/assignmentsTabView.jsx.json
+index 04f6a65c5..965b8c520 100644
+--- a/docs/plans/switch-ledger/src/app/teacher/assignmentsTabView.jsx.json
++++ b/docs/plans/switch-ledger/src/app/teacher/assignmentsTabView.jsx.json
+@@ -21,5 +21,7 @@
+ {"key":"c344a58e7493e872","at":"+187","box":"a","what":"NEEDS THE OWNER'S YES, not yet given: a visible change. Library, Assign to class, with a class selected: the lesson being assigned stays in the Assignments list until its class and date boxes are closed, and is counted there; before, the list was empty. Test: tests/browser/teacherWorkflow/journeys.mjs, journey L"},
+ {"key":"c9291a8ba950f630","at":"+184","box":"a","what":"Q503, new teacher view only (classic is unchanged): \"Select all\" is plain, with the folded groups small beside it; notes/new-view-names-and-buttons.md"},
+ {"key":"cfb2bb48978f4f02","at":"+368","box":"a","what":"NEEDS THE OWNER'S YES, not yet given: a visible change. Library, Assign to class, with a class selected: the lesson being assigned stays in the Assignments list until its class and date boxes are closed, and is counted there; before, the list was empty. Test: tests/browser/teacherWorkflow/journeys.mjs, journey L"},
++{"key":"d381915e0a58ad66","at":"+267,4","box":"a","what":"Question repair, Q415: the Assignments list says who repaired a question, when and for how many, under the lesson. The owner's yes to Q550"},
++{"key":"d52ec1485d2dfa89","at":"+26","box":"d","what":"Question repair, Q415: the import of the line's words"},
+ {"key":"d860a607c523aada","at":"+138,3","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on: the shared filter, and plain words in place of internal badges. nv is null in the classic view, which draws the same card and filter line as before"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/assignments/repairedLessonStudents.js.json b/docs/plans/switch-ledger/src/platform/assignments/repairedLessonStudents.js.json
+index 9244766c1..f0df33025 100644
+--- a/docs/plans/switch-ledger/src/platform/assignments/repairedLessonStudents.js.json
++++ b/docs/plans/switch-ledger/src/platform/assignments/repairedLessonStudents.js.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"865af91fa6fb6b08","at":"+1,15 (added)","box":"d","what":"New module: the sentence the teacher is told after a repair, in the owner's words (Q387, Q448), from the server's count (notes/question-repair-on-the-server.md)"}
++{"key":"77fa5dbf6e7b7ac1","at":"+1,46 (added)","box":"a","what":"New module: the sentence the teacher is told after a repair, in the owner's words (Q387, Q448), from the server's count; and the line the lesson's other teacher reads (Q415, questionRepairLines). The owner's yes to Q550"}
+ ]
+diff --git a/functions/authoringFunctions.js b/functions/authoringFunctions.js
+index 9162109be..2df9a650f 100644
+--- a/functions/authoringFunctions.js
++++ b/functions/authoringFunctions.js
+@@ -1884,6 +1884,8 @@ exports.repairCollapsedQuestions = onCall(withCallerDistrict("repairCollapsedQue
+     throw new HttpsError("permission-denied", "A verified teacher email is required to repair a live assignment.");
+   }
+   const isRoot = Boolean(authLib.isRootAdminEmail(actorEmail));
++  const spokenName = String(request.auth?.token?.name || "").replace(/\s+/g, " ").trim().slice(0, 80);
++  const repairerName = spokenName && !spokenName.includes("@") ? spokenName : null;
+   const db = getFirestore();
+   const shared = await collapsedQuestionRepair();
+   const eventRef = db.collection("assignmentVersionEvents").doc();
+@@ -1984,6 +1986,8 @@ exports.repairCollapsedQuestions = onCall(withCallerDistrict("repairCollapsedQue
+           eventId: eventRef.id,
+           at: repairedAt,
+           byUid: request.auth.uid,
++          // The name on the sign-in, for the line the lesson's other teacher reads; never an address.
++          byName: repairerName,
+           sourceAssignmentId,
+           questionIds: repairedQuestionIds,
+           questionIndices: repairedQuestionIndices,
+diff --git a/src/app/teacher/assignmentsTabView.jsx b/src/app/teacher/assignmentsTabView.jsx
+index fcfecbbf6..6078b90d6 100644
+--- a/src/app/teacher/assignmentsTabView.jsx
++++ b/src/app/teacher/assignmentsTabView.jsx
+@@ -23,6 +23,7 @@ import { SMART_VIEWS } from '../../assignmentSmartViews';
+ import { isLibraryAssignment } from '../../assignmentDestinations';
+ import { getStoredAssignmentQuestions, getStoredAssignmentTypeProjection, getStoredAssignmentVariantMode, getStoredSectionVariantModes } from '../../platform/contract/storedAssignmentV5.js';
+ import { contentVersionOf, contentVersionLabel, latestCurrentLibraryRelease } from '../../platform/assignments/assignmentContentVersion.js';
++import { questionRepairLines } from '../../platform/assignments/repairedLessonStudents.js';
+ import { formatDueDate, formatLateDueDate } from '../student/assignmentRuntimeHelpers.js';
+ import { isTestCycleAssignment } from '../../platform/assessment/testCycle.js';
+ import NewViewPart from './newViewPart.jsx';
+@@ -264,6 +265,10 @@ export function renderAssignmentsTab(scope) {
+                         <div style={{ marginTop: '7px', color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.55 }}>{includedQuestionIndices.length} included question{includedQuestionIndices.length === 1 ? '' : 's'}{canonicalQuestions.length !== includedQuestionIndices.length ? ` · ${canonicalQuestions.length - includedQuestionIndices.length} excluded` : ''} · {isLibraryAssignment(assignment) ? 'Not assigned to a class' : `Classes: ${(assignment.assignedClassIds || []).map((classId) => classesById[classId]?.name || classesById[classId]?.period).filter(Boolean).join(', ') || (assignment.assignedClassPeriods || []).join(', ')}`}<br />{isLibraryAssignment(assignment) ? 'No due date yet' : `Due ${formatDueDate(assignment)} · Late close ${formatLateDueDate(assignment)}`} · {affectedStudents === null
+                           ? 'progress, grades and live activity in its details'
+                           : `${affectedStudents} student record${affectedStudents === 1 ? '' : 's'}`}{nv && contentVersionOf(assignment) > 1 && ` · version ${contentVersionOf(assignment)}`}{nv && hasSectionVersions && ' · different by class level'}</div>
++                        {/* Every teacher of the lesson reads who repaired a question, when and for how many (Q415). */}
++                        {questionRepairLines(assignment).map((line) => (
++                          <div key={line.key} data-question-repair-line={assignment.id} style={{ marginTop: '5px', color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.55, overflowWrap: 'anywhere' }}>{line.text}</div>
++                        ))}
+                       </div>
+                       <AssignmentCardMenu
+                         ariaLabel={`More actions for ${assignment.title}`}
+diff --git a/src/platform/assignments/repairedLessonStudents.js b/src/platform/assignments/repairedLessonStudents.js
+index 6bf52d679..38a1d0a92 100644
+--- a/src/platform/assignments/repairedLessonStudents.js
++++ b/src/platform/assignments/repairedLessonStudents.js
+@@ -13,3 +13,34 @@ export const freshAttemptsSentence = (students, questions = 1) => (
+     ? 'No student in this lesson’s classes had work on this assignment, so no student record was changed.'
+     : `${students} student${students === 1 ? '' : 's'} in this lesson’s classes had work on this assignment and ${students === 1 ? 'has' : 'have'} fresh attempts on the repaired question${questions === 1 ? '' : 's'}. Their other work is kept.`
+ );
++
++const whenOf = (at, locale) => {
++  const time = Date.parse(at);
++  if (!Number.isFinite(time)) return '';
++  return new Date(time).toLocaleString(locale, { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' });
++};
++
++/**
++ * What any teacher of a lesson reads about the question repairs made on it (the owner's Q415: who ran it, when and
++ * for how many students). One line for each run the lesson records (`questionRepairs`, written by the server only),
++ * the newest first. A record with no name on it says "a teacher of this lesson"; one with no readable time says no
++ * time. Nothing here names a student.
++ */
++export const questionRepairLines = (assignment, { locale } = {}) => {
++  const records = Array.isArray(assignment?.questionRepairs) ? assignment.questionRepairs : [];
++  return records
++    .filter((record) => record && typeof record === 'object' && typeof record.eventId === 'string' && record.eventId)
++    .map((record) => ({ record, time: Date.parse(record.at) }))
++    .sort((a, b) => (Number.isFinite(b.time) ? b.time : 0) - (Number.isFinite(a.time) ? a.time : 0))
++    .map(({ record }) => {
++      const questions = Array.isArray(record.questionIds) ? record.questionIds.length : 0;
++      const students = Number.isInteger(record.students) && record.students >= 0 ? record.students : null;
++      const name = typeof record.byName === 'string' && record.byName.trim() && !record.byName.includes('@') ? record.byName.trim() : 'a teacher of this lesson';
++      const when = whenOf(record.at, locale);
++      const what = `${questions > 1 ? `${questions} questions were` : 'A question was'} repaired from the original${when ? ` on ${when}` : ''} by ${name}.`;
++      const whom = students === null ? '' : students === 0
++        ? ' No student had work on this assignment.'
++        : ` ${students} student${students === 1 ? '' : 's'} had work on this assignment and got fresh attempts on ${questions > 1 ? 'those questions' : 'that question'}.`;
++      return { key: record.eventId, text: `${what}${whom}` };
++    });
++};
+diff --git a/tests/browser/teacherWorkflow/fakeFunctions.js b/tests/browser/teacherWorkflow/fakeFunctions.js
+index 193c71507..c6a4bb838 100644
+--- a/tests/browser/teacherWorkflow/fakeFunctions.js
++++ b/tests/browser/teacherWorkflow/fakeFunctions.js
+@@ -369,7 +369,7 @@ const handlers = {
+     harnessStore.update(`assignments/${data.assignmentId}`, {
+       sections: lessonWithRepairs(lesson, repairs),
+       assignmentRevision: Number(lesson.assignmentRevision || 1) + 1,
+-      questionRepairs: [...(lesson.questionRepairs || []), { eventId: `fake-${Date.now()}`, at: new Date().toISOString(), byUid: 'harness-teacher', sourceAssignmentId: data.sourceAssignmentId, questionIds: repairs.map((repair) => repair.questionId), questionIndices: indices, students: rows.length }],
++      questionRepairs: [...(lesson.questionRepairs || []), { eventId: `fake-${Date.now()}`, at: new Date().toISOString(), byUid: 'harness-teacher', byName: 'Ms. Harness', sourceAssignmentId: data.sourceAssignmentId, questionIds: repairs.map((repair) => repair.questionId), questionIndices: indices, students: rows.length }],
+     });
+     rows.forEach(({ key, row }) => {
+       const classwork = { ...row.classworkGradesByAssignment };
+diff --git a/tests/browser/teacherWorkflow/repairFromOriginalJourneys.mjs b/tests/browser/teacherWorkflow/repairFromOriginalJourneys.mjs
+index ecd2418cd..46d7dfed0 100644
+--- a/tests/browser/teacherWorkflow/repairFromOriginalJourneys.mjs
++++ b/tests/browser/teacherWorkflow/repairFromOriginalJourneys.mjs
+@@ -15,6 +15,7 @@
+ //       work on every other lesson
+ //   P4  a student of the lesson with no work on it is not written to
+ //   P5  the screen asks the server once, naming only the lesson and its source, and writes nothing itself
++//   P6  the lesson's row says who ran the repair, when and for how many students
+ //
+ // Exit code 1 on any finding. Screenshots in tests/browser/artifacts/repairFromOriginal/.
+ import { mkdirSync } from 'node:fs';
+@@ -137,10 +138,17 @@ expect('P4', after.untouchedNow === seeded.untouchedBefore, 'a student with no w
+ expect('P5', JSON.stringify(after.requests) === JSON.stringify([{ assignmentId: 'a-collapsed', sourceAssignmentId: 'a-original' }]), `the server was asked ${JSON.stringify(after.requests)}`);
+ expect('P5', after.screenWrites.length === 0, `the screen itself wrote ${JSON.stringify(after.screenWrites)}`);
+ 
++// P6 ----------------------------------------------------------------------
++// The lesson's row says who ran it, when and for how many, to whoever opens the list (the owner's Q415).
++const repairLine = await page.locator('[data-question-repair-line="a-collapsed"]').allInnerTexts();
++expect('P6', repairLine.length === 1 && /^A question was repaired from the original on .+ by Ms\. Harness\. 1 student had work on this assignment and got fresh attempts on that question\.$/.test(repairLine[0] || ''),
++  `the lesson's row says ${JSON.stringify(repairLine)}`);
++expect('P6', (await page.locator('[data-question-repair-line="a-original"]').count()) === 0, 'the original, never repaired, says a repair');
++
+ await browser.close();
+ if (findings.length) {
+   console.log(`${findings.length} finding(s):`);
+   for (const finding of findings) console.log(`  ${finding}`);
+   process.exit(1);
+ }
+-console.log('"Repair Corrupted Question from Original" clears the repaired question for the student who had work on it: P1 to P5 passed.');
++console.log('"Repair Corrupted Question from Original" clears the repaired question for the student who had work on it: P1 to P6 passed.');
+diff --git a/tests/integration/repairCollapsedQuestions.test.mjs b/tests/integration/repairCollapsedQuestions.test.mjs
+index 79993baa3..959d4d337 100644
+--- a/tests/integration/repairCollapsedQuestions.test.mjs
++++ b/tests/integration/repairCollapsedQuestions.test.mjs
+@@ -123,7 +123,9 @@ const refusedAndNothingWritten = async (world, request, code, pattern) => {
+ test('a shared lesson: the teacher of one class repairs it for every student of the lesson', async () => {
+   const world = await seed('shared');
+   const before = await stored(world);
+-  const result = await call(teacherRequest(data(world), T1));
++  const named = teacherRequest(data(world), T1);
++  named.auth.token.name = '  Ms.   Ada  Lee ';
++  const result = await call(named);
+   assert.deepEqual({ ...result, eventId: 'x' }, {
+     applied: true, assignmentId: world.lessonId, sourceAssignmentId: world.sourceId, eventId: 'x', assignmentRevision: 4, repairedQuestionIds: ['g1'], affectedStudentCount: 2,
+   });
+@@ -140,7 +142,7 @@ test('a shared lesson: the teacher of one class repairs it for every student of
+   // The record its other teacher can read: who (a sign-in id), when, how many. No address, no student.
+   assert.equal(after.lesson.questionRepairs.length, 1);
+   const record = after.lesson.questionRepairs[0];
+-  assert.deepEqual({ ...record, at: 'x' }, { eventId: result.eventId, at: 'x', byUid: `uid-${T1}`, sourceAssignmentId: world.sourceId, questionIds: ['g1'], questionIndices: [1], students: 2 });
++  assert.deepEqual({ ...record, at: 'x' }, { eventId: result.eventId, at: 'x', byUid: `uid-${T1}`, byName: 'Ms. Ada Lee', sourceAssignmentId: world.sourceId, questionIds: ['g1'], questionIndices: [1], students: 2 });
+   assert.ok(Date.parse(record.at) > 0);
+   assert.doesNotMatch(JSON.stringify(record), /cqr-shared-s-|[Ee]mail/);
+   assert.doesNotMatch(JSON.stringify({ ...record, byUid: '' }), /@/, 'no address (this harness makes a sign-in id from one; the record holds the id only)');
+@@ -185,6 +187,21 @@ test('a shared lesson: the teacher of one class repairs it for every student of
+   await refusedAndNothingWritten(world, teacherRequest(data(world), T2), 'failed-precondition', /No question of this assignment is the collapsed form/);
+ });
+ 
++test('the name on the record is the sign-in\'s name and never an address: no name, or an address given as a name, stores none', async () => {
++  const stored = async (name, given) => {
++    const world = await seed(name);
++    const request = teacherRequest(data(world), T1);
++    if (given !== undefined) request.auth.token.name = given;
++    await call(request);
++    return (await db.collection('assignments').doc(world.lessonId).get()).data().questionRepairs[0];
++  };
++  assert.equal((await stored('no-name')).byName, null);
++  const address = await stored('address-name', T1);
++  assert.equal(address.byName, null);
++  assert.doesNotMatch(JSON.stringify({ ...address, byUid: '' }), /@/);
++  assert.equal((await stored('long-name', 'A'.repeat(200))).byName.length, 80);
++});
++
+ test('the colleague may run it as well, and so may the root administrator', async () => {
+   const colleague = await seed('colleague');
+   assert.equal((await call(teacherRequest(data(colleague), T2))).affectedStudentCount, 2);
+diff --git a/tests/platform/repairedLessonStudents.test.mjs b/tests/platform/repairedLessonStudents.test.mjs
+index d1e555a80..b92ae7f87 100644
+--- a/tests/platform/repairedLessonStudents.test.mjs
++++ b/tests/platform/repairedLessonStudents.test.mjs
+@@ -4,7 +4,7 @@ import path from 'node:path';
+ import test from 'node:test';
+ import { fileURLToPath } from 'node:url';
+ 
+-import { freshAttemptsSentence } from '../../src/platform/assignments/repairedLessonStudents.js';
++import { freshAttemptsSentence, questionRepairLines } from '../../src/platform/assignments/repairedLessonStudents.js';
+ 
+ // "Repair Corrupted Question from Original" is the server's work (repairCollapsedQuestions, proved on the
+ // emulator by tests/integration/repairCollapsedQuestions.test.mjs). The screen keeps its own check, asks once,
+@@ -41,7 +41,7 @@ test('what the teacher is told: the server\'s count, in the owner\'s words', ()
+   for (const words of [freshAttemptsSentence(0), freshAttemptsSentence(2)]) assert.doesNotMatch(words, /Firestore|permission|undefined|NaN|\bnull\b/i);
+ });
+ 
+-test('the module is fetched with the lesson actions and by nothing a first load fetches', () => {
++test('the module is fetched with the lesson actions and the Assignments screen, both asked for on demand, and by nothing a first load fetches', () => {
+   const importers = [];
+   const walk = (dir) => readdirSync(dir, { withFileTypes: true }).forEach((entry) => {
+     const full = path.join(dir, entry.name);
+@@ -49,5 +49,29 @@ test('the module is fetched with the lesson actions and by nothing a first load
+     else if (/\.(js|jsx)$/.test(entry.name) && readFileSync(full, 'utf8').includes('repairedLessonStudents')) importers.push(path.relative(repo, full));
+   });
+   walk(path.join(repo, 'src'));
+-  assert.deepEqual(importers, ['src/app/teacher/workspaceAssignmentActions.js']);
++  assert.deepEqual(importers.sort(), ['src/app/teacher/assignmentsTabView.jsx', 'src/app/teacher/workspaceAssignmentActions.js']);
++  // The Assignments screen's JSX is itself code asked for on demand (src/app/teacher/teacherPanels.js).
++  assert.match(readFileSync(path.join(repo, 'src/app/teacher/teacherPanels.js'), 'utf8'), /assignmentsView = onDemandCode\(\(\) => import\('\.\/assignmentsTabView\.jsx'\)\)/);
++});
++
++test('the lesson\'s other teacher reads who ran a repair, when and for how many students (Q415)', () => {
++  const record = { eventId: 'e1', at: '2026-12-20T15:04:00.000Z', byUid: 'uid-1', byName: 'Ms. Lee', questionIds: ['g1'], questionIndices: [1], students: 3 };
++  const when = new Date('2026-12-20T15:04:00.000Z').toLocaleString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' });
++  const say = (lesson) => questionRepairLines(lesson, { locale: 'en-US' });
++  assert.deepEqual(say({ questionRepairs: [record] }), [{ key: 'e1', text: `A question was repaired from the original on ${when} by Ms. Lee. 3 students had work on this assignment and got fresh attempts on that question.` }]);
++  // One student, no student, two questions.
++  assert.match(say({ questionRepairs: [{ ...record, students: 1 }] })[0].text, /by Ms\. Lee\. 1 student had work on this assignment and got fresh attempts on that question\.$/);
++  assert.match(say({ questionRepairs: [{ ...record, students: 0 }] })[0].text, /by Ms\. Lee\. No student had work on this assignment\.$/);
++  assert.match(say({ questionRepairs: [{ ...record, questionIds: ['g1', 'g2'], students: 2 }] })[0].text, /^2 questions were repaired from the original on .+ by Ms\. Lee\. 2 students had work on this assignment and got fresh attempts on those questions\.$/);
++  // No name on the record, or an address where a name should be: never an address, never the sign-in id.
++  for (const byName of [undefined, null, '', '   ', 'lee@school.example']) {
++    const text = say({ questionRepairs: [{ ...record, byName }] })[0].text;
++    assert.match(text, / by a teacher of this lesson\. /);
++    assert.doesNotMatch(text, /@|uid-1/);
++  }
++  // A time that cannot be read says no time; a count that is no count says no count.
++  assert.equal(say({ questionRepairs: [{ ...record, at: 'soon', students: 'many' }] })[0].text, 'A question was repaired from the original by Ms. Lee.');
++  // The newest first; a lesson with none, or with something that is no record, says nothing.
++  assert.deepEqual(say({ questionRepairs: [record, { ...record, eventId: 'e2', at: '2026-12-21T15:04:00.000Z' }] }).map((line) => line.key), ['e2', 'e1']);
++  for (const lesson of [undefined, {}, { questionRepairs: 'yes' }, { questionRepairs: [null, 'x', { at: record.at }] }]) assert.deepEqual(say(lesson), []);
+ });
+-- 
+2.43.0
+
