@@ -174,8 +174,8 @@ const realRoot = (value, index) => {
 function workOut(node, values) { return WORK_OUT[node.kind](node, values); }
 
 const partsOf = (node) => [node.of, node.by, node.to].flat().filter((one) => one && typeof one === 'object');
-const everyNode = (node) => [node, ...partsOf(node).flatMap(everyNode)];
-const lettersIn = (node) => [...new Set(everyNode(node).filter(({ kind }) => kind === 'letter').map(({ name }) => name))].sort();
+export const everyNode = (node) => [node, ...partsOf(node).flatMap(everyNode)];
+export const lettersIn = (node) => [...new Set(everyNode(node).filter(({ kind }) => kind === 'letter').map(({ name }) => name))].sort();
 
 /** One expression: { tree, letters, at(values) }. null when any part of it could mean something else. */
 export const readMath = (source) => {
@@ -210,7 +210,7 @@ export const asTyped = ({ tree }) => typedTree(tree);
  * Whole numbers and fractions are compared exactly, as { n, d }: 3^20 is 3486784401 and nothing near it. Only a number with a real
  * root left in it is compared as a decimal, and then what is too near to call is not called.
  */
-const fraction = (n, d = 1n) => {
+export const fraction = (n, d = 1n) => {
   if (d === 0n) return NO_VALUE;
   const shared = greatestWhole(n, d) * (d < 0n ? -1n : 1n);
   return { n: n / shared, d: d / shared };
@@ -218,7 +218,7 @@ const fraction = (n, d = 1n) => {
 const greatestWhole = (one, other) => { let [a, b] = [one < 0n ? -one : one, other < 0n ? -other : other]; while (b) [a, b] = [b, a % b]; return a || 1n; };
 const NO_VALUE = Symbol('no value');
 const TOO_LONG = 4000;
-const fromText = (words) => { const [whole, part = ''] = words.split('.'); return fraction(BigInt(whole + part), 10n ** BigInt(part.length)); };
+export const fromText = (words) => { const [whole, part = ''] = words.split('.'); return fraction(BigInt(whole + part), 10n ** BigInt(part.length)); };
 /** The whole root of a whole number, or null. */
 const wholeRoot = (value, index) => {
   if (value < 0n) return index % 2 ? ((root) => root === null ? null : -root)(wholeRoot(-value, index)) : null;
@@ -297,6 +297,8 @@ const setsFor = (expressions, letters, positive) => {
   const sizes = expressions.flatMap(({ tree }) => everyNode(tree)).filter(({ kind, value }) => kind === 'number' && value).map(({ value }) => value);
   const largest = Math.max(1, ...sizes);
   const farthest = (1 + largest ** 2) / Math.min(1, ...sizes);
+  // The rows below zero mix the signs of four letters. A fifth would always have the sign of the first: √(a²f²) would pass as af.
+  if (letters.length > 4) return null;
   // Too far apart to say that every size has been tried.
   if (farthest > 1e12) return null;
   const [large, far] = [largest, farthest].map((one) => BigInt(Math.ceil(one)));
@@ -346,7 +348,7 @@ export const judge = (expression, answer, positive = []) => {
  */
 const mayChangeSign = (from, to) => {
   const isOpenSum = (node) => node.kind === 'sum' && lettersIn(node).length > 0;
-  const guards = (node) => node.kind === 'size' || (node.kind === 'root' && node.index % 2 === 0) || (node.kind === 'power' && node.to.kind === 'quotient');
+  const guards = (node) => node.kind === 'size' || (node.kind === 'root' && node.index % 2 === 0) || (node.kind === 'power' && !isWhole(bare(node.to)));
   const openSums = (node) => (guards(node) || (node.kind === 'power' && isWhole(node.to) && node.to.value % 2 === 0) ? [] : [...(isOpenSum(node) ? [node] : []), ...partsOf(node).flatMap(openSums)]);
   const squared = everyNode(from).some((node) => guards(node) && everyNode(node).some(isOpenSum));
   return squared && openSums(to).length > 0;

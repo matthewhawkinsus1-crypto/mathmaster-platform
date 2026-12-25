@@ -40,3 +40,24 @@
 **Box c.** Nothing loads these files yet, so no teacher or student sees a change.
 
 **The proof.** `tests/platform/lessonBoxes.test.mjs` and `lessonAnswerCheck.test.mjs`. 46 faults were put in one at a time and 45 turned a test red. The other is "the marking takes a wrong answer": no question found so far reaches it.
+
+## Part 9: the polynomial workshop
+
+**Why.** The workshop adds, subtracts, multiplies, divides and factors polynomials, and finds P(r). It has no answer key: it works from the numbers it holds, and the student reads a sentence. So the mistake to look for is a sentence and a tool that are about two different problems.
+
+**What it does.** `functions/shared/lessonPolynomials.mjs` works the problem out with its own arithmetic, in exact fractions. It shares no code with the marking. Then:
+
+- Every piece of mathematics in the sentence must be a part of the tool's problem, and every phrase must be on a short list. If the sentence asks for a value, a quotient or a factor that the tool has no box for, the teacher looks. So does a sentence that says what is not so, such as "this one has a remainder".
+- An answer written beside the question is compared. A hint or a worked step that gives another quotient, remainder or value goes to the teacher. A worked example with a problem of its own is held against that one.
+- The student's whole work is handed to the marking: every cell, line and row. Then the same work is handed over with one mistake in it.
+- "Factor x² + x + 1" is refused, because no two whole numbers do it.
+
+**What it found in the marking.** The tool's `division` view takes a list of numbers and skips a fraction in it. So 3/2 is marked wrong and 1.5 right. No question in our lesson files needs a fraction there. The check says so when a question does. The marking itself is not changed here.
+
+**Two narrow gaps in part 8, found by an audit and closed here.** With five letters, two of them were always tried with the same sign, so √(a²f²) could pass as af. Five letters now go to the teacher. A power of 0.5 now counts as a square root, as 1/2 did.
+
+**In our lesson files.** 44 of the 71 workshop questions are checked: 353 of 1,826 questions in all, up from 309. None is refused. One number or sign was changed at a time in the words, the tool or the written answer of those 44. That gave 1,351 wrong questions, and none stayed "checked".
+
+**Box c.** Nothing loads these files yet, so no teacher or student sees a change.
+
+**The proof.** `tests/platform/lessonPolynomials.test.mjs`, which also makes up 640 problems, and `lessonBoxes.test.mjs`. 47 faults were put in one at a time, and each turned a test red.

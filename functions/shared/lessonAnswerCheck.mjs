@@ -18,7 +18,7 @@
  *
  * Plays back: answer boxes, tables, ordered pairs, and systems and formulas with a typed answer. Solves (lessonSecondWay.mjs):
  * straight-line equations and inequalities in the step solver, with absolute values if there are any; systems of two or three
- * linear equations; an inequality to graph on a number line; one, two or three inequalities to graph in x and y; and equations with one root. Everything
+ * linear equations; the polynomial workshop (lessonPolynomials.mjs); an inequality to graph on a number line; one, two or three inequalities to graph in x and y; and equations with one root. Everything
  * else says plainly that it is not read yet.
  *
  * Nothing calls this yet. The result screen (AI_DRAFT_CHECKS) will. Pure: no network, no clock, and it changes no question.
@@ -28,6 +28,7 @@ import { latexToExpression } from './algebra/latexToExpression.mjs';
 import { evaluate } from './algebra/safeMath.mjs';
 import { asksForAForm, asksToFactor, asTyped, holdsAnEquation, isTheProblem, judge, knowsTheSentences, problemOf, readMath, saidPositive, saysBelowZero, shownAndNotAsked, turnsIt, unfinished, wrongEquality } from './lessonBoxes.mjs';
 import { halfPlane, holdsAt, pointsIn, regionOf, sameHalfPlane, wrongAbout } from './lessonHalfPlanes.mjs';
+import { workshopProblem, WORKSHOP_FIELDS } from './lessonPolynomials.mjs';
 import { linearSolutionOf, readNumber } from './lessonKeyChecks.mjs';
 import { isSupportedRadicalEquation } from './toolMath/algebra-relations/radicalEquationShape.mjs';
 import { readRadical, sameWritten, wrongInWork } from './lessonRadicals.mjs';
@@ -843,6 +844,19 @@ const solveNumberLine = (question) => {
   });
 };
 
+/** The polynomial workshop (lessonPolynomials.mjs). It holds no key: what must agree is the problem in the tool and the one in the words. */
+const solveWorkshop = (question) => {
+  const problem = workshopProblem(question);
+  if (!problem) return LOOK('MathMaster cannot check this kind of question yet. Please solve it yourself.');
+  if (problem.noAnswer) return REFUSED(problem.noAnswer);
+  const { answer, compare, wrongIn, right, wrong, caution } = problem;
+  const words = problem.wordsProblem(question.prompt);
+  return writtenAnswerProblem(question, compare, answer) || (words ? LOOK(`MathMaster worked out the problem in the tool. ${words}`, answer) : null)
+    || otherPartsProblem(question, [], { wrongIn, heldAgainst: 'problem in the tool' }, answer, WORKSHOP_FIELDS)
+    || (caution ? LOOK(caution, answer) : null)
+    || solveAndMark({ question, toolId: 'polynomialWorkshop', answer, right, wrong });
+};
+
 /* ------------------------------------------------- one question, and a lesson */
 
 /** How many versions of a question that differs for each student are built and checked. */
@@ -881,6 +895,7 @@ const check = (question) => {
   if (question.type === 'stepAlgebra' && resolveStepAlgebraMode(question) === 'equation') return solveEquationQuestion(question);
   if (question.type === 'stepAlgebra' && resolveStepAlgebraMode(question) === 'relation') return solveRelationQuestion(question);
   if (question.type === 'signSolutionAnalyzer' && question.mode === 'radicalSolve') return solveRadicalStages(question);
+  if (question.type === 'polynomialWorkshop') return solveWorkshop(question);
   if (question.type === 'intervalNumberLine') return solveNumberLine(question);
   if (question.type === 'systemsWorkspace' && question.mode === 'algebraic') return solveAlgebraicSystem(question);
   if (question.type === 'systemsWorkspace' && question.mode === 'linear') return solveGraphedSystem(question);

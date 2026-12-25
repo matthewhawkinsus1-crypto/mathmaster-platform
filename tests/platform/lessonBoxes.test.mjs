@@ -56,6 +56,13 @@ test('the same, the same above zero, close, different, or cannot say', () => {
   assert.equal(says('√((100x − 1)²)', '100x-1'), 'different');
   assert.equal(says('√((x − 100)²(x − 101)²)', '(x-100)(x-101)'), null);
   assert.equal(says('√((x − 100)²(x − 101)²)', '|(x-100)(x-101)|'), 'same');
+  // A half is a square root, written either way.
+  assert.equal(says('((x − 100)²(x − 101)²)^(0.5)', 'x^2-201x+10100'), null);
+  assert.equal(says('((x − 100)²(x − 101)²)^(1/2)', 'x^2-201x+10100'), null);
+  // With five letters, two of them would always be tried with the same sign.
+  assert.equal(says('√(a²b⁴c⁴d⁴f²)', 'ab^2c^2d^2f'), null);
+  assert.equal(says('√(a²b²c²d²f²)', 'af|bcd|'), null);
+  assert.equal(says('√(a²b⁴c⁴d²)', 'ab^2c^2d'), 'aboveZero');
   assert.equal(says('√((q³ + 5)⁴)', '(q^3+5)^2'), 'same');
   assert.equal(says('9999999x', '9999999x'), null);
   assert.equal(says('|x − 1| + |x − 3|', '|2x-4|'), 'different');
