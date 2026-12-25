@@ -60,6 +60,9 @@ const picture = async (name) => { if (SHOTS) await page.screenshot({ path: path.
 check((await matrix.locator('th').count()) === 6, 'the class has two standards with results');
 check((await cut()).length === 0, 'on a laptop both standards are whole', (await cut()).join(', '));
 check(!await says(), 'and nothing says to slide a table that fits');
+// Row 586: 77% here and 26% in the Gradebook, on a lesson with 9 of 29 questions answered, and nothing said why.
+const LEFT_OUT = 'Questions a student has not answered are left out.';
+check(await screen.getByText(LEFT_OUT, { exact: true }).count() === 1, 'the page says that unanswered questions are left out');
 await matrix.evaluate((box) => window.scrollTo(0, box.getBoundingClientRect().top + window.scrollY - 200));
 await picture('matrix-1366');
 await page.setViewportSize({ width: 1024, height: 768 });
@@ -81,6 +84,7 @@ for (const width of [390, 520, 700, 900, 1366]) {
 }
 
 await screen.getByRole('button', { name: 'Item Analysis' }).click();
+check(await screen.getByText(LEFT_OUT, { exact: true }).count() === 0, 'and says it over the matrix alone');
 const items = screen.getByRole('region', { name: 'Question item analysis' }).locator('tbody tr');
 const lessons = () => items.evaluateAll((rows) => [...new Set(rows.map((row) => `${row.querySelector('strong').innerText}${row.children[6].innerText === '0' ? ' [0]' : ''}`))]);
 const mine = await lessons();
