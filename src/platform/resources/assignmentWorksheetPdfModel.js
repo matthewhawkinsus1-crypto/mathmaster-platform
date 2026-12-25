@@ -453,6 +453,7 @@ export const printableQuestionFromResolved = (question = {}, {
   sectionLabel = 'Practice',
   includeAnswers = false,
   includeSolutions = false,
+  answerLinesFor = answerLinesFromResolvedQuestion,
 } = {}) => ({
   sourceIndex,
   number,
@@ -466,7 +467,7 @@ export const printableQuestionFromResolved = (question = {}, {
   choices: visibleChoices(question),
   visuals: printableVisualsFromResolvedQuestion(question, { includeAnswers }),
   workspace: clean(question.printWorkspace ?? question.workspaceHint ?? ''),
-  ...(includeAnswers ? { answerLines: answerLinesFromResolvedQuestion(question) } : {}),
+  ...(includeAnswers ? { answerLines: answerLinesFor(question) } : {}),
   ...(includeSolutions ? { solutionLines: solutionLinesFromResolvedQuestion(question) } : {}),
 });
 
@@ -475,6 +476,9 @@ export const buildAssignmentWorksheetModel = ({
   student = {},
   entries = [],
   outputMode = PRINT_OUTPUT_MODES.STUDENT,
+  // The teacher's export hands in assignmentAnswerKeyLines.js. It is not
+  // imported here, because the student's own worksheet export loads this file.
+  answerLinesFor,
 } = {}) => {
   const mode = Object.values(PRINT_OUTPUT_MODES).includes(outputMode) ? outputMode : PRINT_OUTPUT_MODES.STUDENT;
   const includeAnswers = mode !== PRINT_OUTPUT_MODES.STUDENT;
@@ -499,6 +503,7 @@ export const buildAssignmentWorksheetModel = ({
       sectionLabel: label,
       includeAnswers,
       includeSolutions,
+      answerLinesFor,
     }));
   });
 

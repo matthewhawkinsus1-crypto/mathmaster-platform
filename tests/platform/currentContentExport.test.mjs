@@ -29,8 +29,8 @@ test('portable export is clean current V5 and strips migration storage details',
   });
 });
 
-test('teacher worksheet contains replacement once in its original logical section', () => {
-  const model = buildTeacherAssignmentWorksheetModel({ assignment });
+test('teacher worksheet contains replacement once in its original logical section', async () => {
+  const model = await buildTeacherAssignmentWorksheetModel({ assignment });
   assert.deepEqual(model.sections.map((section) => section.role), ['warmup', 'classwork']);
   assert.deepEqual(model.sections[0].questions.map((item) => item.sourceIndex), [0, 3]);
   assert.equal(model.sections.flatMap((section) => section.questions).some((item) => item.sourceIndex === 1), false);
@@ -38,7 +38,7 @@ test('teacher worksheet contains replacement once in its original logical sectio
 
 // NV13: a printed worksheet goes to students, so its sections use the
 // students' names (D9): the exit ticket is spelled out, never a bare "DOL".
-test('the worksheet names its sections as students read them', () => {
+test('the worksheet names its sections as students read them', async () => {
   const withDol = {
     ...assignment,
     sections: [
@@ -46,6 +46,6 @@ test('the worksheet names its sections as students read them', () => {
       { id: 'dol', role: 'dol', title: 'DOL', questions: [question('d1', { activityRole: 'dol' })] },
     ],
   };
-  const model = buildTeacherAssignmentWorksheetModel({ assignment: withDol });
+  const model = await buildTeacherAssignmentWorksheetModel({ assignment: withDol });
   assert.deepEqual(model.sections.map((section) => section.label), ['Warm-Up', 'Classwork', 'Exit ticket (DOL)']);
 });

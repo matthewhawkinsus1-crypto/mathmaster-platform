@@ -6,3 +6,11 @@
 - Box (c), `teacherAssignmentWorksheetExport.js`: the part that resolves the questions is its own function, so the test reads what the sheet is made from. The sheet is the same.
 
 No server function is touched. Nothing loads these files until someone asks for a PDF or a Pre-Flight check.
+
+**Patch 2, the teacher's answer key** (on top of patch 1). Every hunk is box (d) and **waits for the owner's yes**.
+
+- `assignmentAnswerKeyLines.js` (new): the answers a teacher's key prints, taken from the platform's own closed-question reviews, and for a few kinds from the question's own grading.
+- `editorPreflightWorker.js` and `answerKeyRequest.js` (new): it runs in Pre-Flight's worker, bundled on its own, so no file of the first load changes. That worker answers the question editor exactly as before. If it cannot load or takes over two minutes, the export says so and makes no PDF.
+- `teacherAssignmentWorksheetExport.js`: `buildTeacherAssignmentWorksheetModel` waits for those answers; `teacherAssignmentWorksheetModel` is the builder without them.
+- `assignmentWorksheetPdfModel.js`: takes the builder as an argument, so the student's export, which loads that file, never loads the key.
+- Held by `tests/platform/answerKeyAnswersEveryQuestion.test.mjs`.
