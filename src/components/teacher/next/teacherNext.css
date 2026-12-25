@@ -47,11 +47,14 @@ html[data-teacher-view='new'] { scroll-padding-top: 80px; }
   /* 76px at the default text size, and wider as the text grows (--mm-px), so a label such as "Families" is not cut
      off at 200% (owner review 2026-12-10, item 8). */
   flex: 0 0 calc(76 * var(--mm-px)); width: calc(76 * var(--mm-px)); height: 100vh; box-sizing: border-box;
+  /* Held sideways, a phone is shorter than the eight places, and so is a small window at large text: the rail scrolls, or
+     its last places (Plan, Setup) could not be reached. dvh: what Safari shows, not what is under its own bars. */
+  height: 100dvh; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin;
   display: flex; flex-direction: column; align-items: stretch; gap: 2px; padding: 8px 6px;
   background: var(--mm-surface); border-right: 1px solid var(--mm-border-soft);
 }
 .tn-rail__mark {
-  width: 34px; height: 34px; margin: 2px auto 8px; border-radius: 10px; display: grid; place-items: center;
+  flex: 0 0 auto; width: 34px; height: 34px; margin: 2px auto 8px; border-radius: 10px; display: grid; place-items: center;
   background: var(--mm-primary); color: var(--mm-on-primary); font-weight: 900; font-size: calc(16 * var(--mm-px));
 }
 .tn-rail__item {
@@ -210,7 +213,7 @@ html[data-teacher-view='new'] { scroll-padding-top: 80px; }
   html[data-teacher-view='new'] .mm-dashboard-shell { display: block !important; }
   html[data-teacher-view='new'] .mm-dashboard-content { padding: 12px 12px 88px !important; }
   .tn-rail {
-    position: fixed; top: auto; bottom: 0; left: 0; right: 0; width: auto; height: auto; flex: none;
+    position: fixed; top: auto; bottom: 0; left: 0; right: 0; width: auto; height: auto; flex: none; overflow: visible;
     flex-direction: row; justify-content: space-around; gap: 0; padding: 4px 4px calc(4px + env(safe-area-inset-bottom));
     border-right: 0; border-top: 1px solid var(--mm-border-soft);
   }
