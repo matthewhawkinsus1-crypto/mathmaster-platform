@@ -28,12 +28,14 @@
 
 `PLACE-6-CI-FIX.patch`, sha256 `dd1330cc29cfa90198af1faf10c220eee593e6dead295453b334c58a87365062`, on #1005's head `99e1cc2f1e27` (tree `296e466caef2`): tree `1e240998fee4d03bc6a9f3cacd4112402e8a5e31`. Merged with main `bbd2fce5a` (with #961), no conflict: `82836429c21b7a0a83b7b8adefe2e0007b7d0add`. Ledger 0 on both.
 
+**On #1005 since 25 December, 15:44 UTC** (head `1cea3328f2d0`, the same tree). Audit eight: TAKE on `dd1330cc29cf`. The owner's yes is Q476's; nothing new is asked. On the tree merged with main `bbd2fce5a`: `polish-screens` 54 of 54, `accessibilityFixes.mjs` 65 of 65, `showTheStep.mjs`, the list journey (77) and `certify:dark-mode` pass, 1,207 related platform tests pass, ledger and lint 0. CI's own Chromium 140 was not run here: #1005's CI is the last proof of F3.
+
 | Red in CI | Whose | Cause and cure |
 | --- | --- | --- |
 | F3, 78% hidden at 633 | ours, patch C (group 2) | An older Chrome (CI has 140) does not scroll on focus when the words are in the window already, even with the button over them. The scroll is now asked for by itself, after the focus. The case also runs with that older rule imitated: without the cure it gives CI's own figures, 0, 0, 78, 0, 0 |
 | `certify:dark-mode`, `--mm-math-edge` undefined | ours, patch O (group 3) | The answer box's edge was a name with a fallback, set only with high contrast. The box now sets the name to the same blue. No colour changes |
 | `familyListReloadJourneys.mjs`, "spent" | ours, patch Q (group 3) | Its student, 910005, is marked for inclusion, so their screen is now decluttered and has no number buttons, as the owner chose (Q191). The journey takes 910004, who has no supports. No check is changed |
-| `noDatabaseTextJourneys.mjs` | not ours | fails at random on plain main, 1 of 14 |
+| `noDatabaseTextJourneys.mjs` | not ours | fails at random on plain main, 1 of 14; #1006 (the CI repair lane) cures it |
 
 Everything below this line is the record of earlier cuts.
 

@@ -12,11 +12,11 @@
 | Larger text alone (M and N) | not needed: group 3 contains it |
 | Escape in a Test, `slice-patches/exam-escape-key-prototype/` | parked until the owner tries it on a Chromebook |
 
-Landing step 6, in the order above, on main tree `84ecd22acf8f`; last tree `296e466caef2`.
+All of it is pull request #1005, with `PLACE-6-CI-FIX.patch` (three red CI jobs of ours; `slice-patches/after-group-3/README.md` says why). It merges with main `bbd2fce5a` without a conflict.
 
 Raised, 25 December, not built:
 
-- `noDatabaseTextJourneys.mjs`, a step of CI's `polish-screens`, can fail at random on plain main: 1 of 14 runs there, 2 of 14 with these patches. My Math Path says "Mastery data is unavailable.", takes it away for about 20 ms while it reads the record a second time, and says it again. The check reads the page in that gap. It should wait for the sentence. A screen reader may hear the alert twice (WCAG 4.1.3, to be checked).
+- `noDatabaseTextJourneys.mjs`, a step of CI's `polish-screens`, can fail at random on plain main: 1 of 14 runs there, 2 of 14 with these patches. My Math Path says "Mastery data is unavailable.", takes it away for about 20 ms while it reads the record a second time, and says it again. The check reads the page in that gap. #1006, the CI repair lane's, cures it. A screen reader may hear the alert twice (WCAG 4.1.3, to be checked).
 - `TeacherWorkspace.jsx`: the Students list still chooses a class with `setActiveClass`, not `chooseClass`, so a class chosen there while another screen opens may not be that screen's class (audit nine). Not tried in a browser.
 
 Nothing else is being built here. When a cut lands on `main`, tell the polish walk lane and the screens lane about larger text (six size rules in `studentNextScreens.css` must go before that view's switch is on).
