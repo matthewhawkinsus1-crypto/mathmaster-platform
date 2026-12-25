@@ -41,7 +41,7 @@ const pathSessionLock = require("./lib/pathSessionLock");
 const favourableMastery = require("./lib/favourableMastery");
 const weeklyPathSync = require("./lib/weeklyPathSync");
 const ccmrAssignmentBank = require("./lib/ccmrAssignmentBank");
-const { PRACTICE_BANK_WINDOW, isTestOnlyQuestion, practiceBankWindow } = require("./lib/testOnlyQuestions");
+const { PRACTICE_BANK_WINDOW, SECURE_TEST_QUESTIONS, collectionForQuestion, isTestOnlyQuestion, practiceBankWindow } = require("./lib/testOnlyQuestions");
 const {
   ASVAB_PATH_SEED_FILE,
   CLASS_COLLECTION,
@@ -280,10 +280,10 @@ async function processPathSeedImport({ db, actor, items, dryRun = false }) {
     } catch {
       throw new HttpsError("unavailable", answerFormKeyGate.ANSWER_FORM_CHECK_UNAVAILABLE);
     }
-    const ids = [...new Set(items.filter((item) => answerFormKeyGate.carriesAnswerFormSetting(item))
-      .map((item) => String(item?.id || "").trim()).filter(Boolean))];
-    if (ids.length) {
-      const snapshots = await db.getAll(...ids.map((id) => db.collection("pathQuestionBank").doc(id)));
+    const places = new Map(items.filter((item) => answerFormKeyGate.carriesAnswerFormSetting(item))
+      .map((item) => [String(item?.id || "").trim(), collectionForQuestion(item)]).filter(([id]) => id));
+    if (places.size) {
+      const snapshots = await db.getAll(...[...places].map(([id, name]) => db.collection(name).doc(id)));
       snapshots.forEach((snapshot) => { if (snapshot.exists) storedForAnswerForm.set(snapshot.id, { id: snapshot.id, ...snapshot.data() }); });
     }
   }
@@ -358,6 +358,7 @@ async function processPathSeedImport({ db, actor, items, dryRun = false }) {
     };
   }
   const stamp = await districtStampFor();
+  const secureTestCount = accepted.filter(isTestOnlyQuestion).length;
 
   if (!dryRun && accepted.length) {
     for (let index = 0; index < accepted.length; index += 400) {
@@ -369,7 +370,9 @@ async function processPathSeedImport({ db, actor, items, dryRun = false }) {
         // from an older question shape behind when a question changed type, so
         // a refresh could report success while Firestore still contained stale
         // tool/grading metadata. Replace the document instead.
-        batch.set(db.collection("pathQuestionBank").doc(recordId), stamp(db.collection("pathQuestionBank").doc(recordId), {
+        // A question for a secure Test goes to the Tests' own collection.
+        const place = db.collection(collectionForQuestion(record)).doc(recordId);
+        batch.set(place, stamp(place, {
           ...fields,
           seededAt: FieldValue.serverTimestamp(),
           seededBy: actor.uid,
@@ -382,6 +385,7 @@ async function processPathSeedImport({ db, actor, items, dryRun = false }) {
       accepted: accepted.length,
       rejected: 0,
       replacementWrites: true,
+      ...(secureTestCount ? { [SECURE_TEST_QUESTIONS]: secureTestCount } : {}),
     });
   }
 
@@ -978,6 +982,9 @@ exports.refreshReleasedCcmrPathBanks = onCall({ timeoutSeconds: 540, memory: "1G
  * the skill and the count, unless the request says so on purpose
  * (`confirmShortSkills: true`). Every withdrawal writes an administrator audit
  * entry: who, which question, and any skill it was confirmed to leave short.
+ *
+ * A secure Test's question is withdrawn wherever it is kept: a Test reads its
+ * own collection first, and the bank may still hold an older copy.
  */
 exports.withdrawQuestionFromPathBank = onCall(withCallerDistrict("withdrawQuestionFromPathBank", async (request) => {
   const actor = await requireRootAdmin(request);
@@ -985,8 +992,9 @@ exports.withdrawQuestionFromPathBank = onCall(withCallerDistrict("withdrawQuesti
   const bankId = String(request.data?.bankId || "").trim();
   if (!bankId) throw new HttpsError("invalid-argument", "bankId is required.");
 
-  const existingQuestion = await db.collection("pathQuestionBank").doc(bankId).get();
-  if (!existingQuestion.exists) {
+  const copies = (await Promise.all([SECURE_TEST_QUESTIONS, "pathQuestionBank"].map((name) => db.collection(name).doc(bankId).get()))).filter((snapshot) => snapshot.exists);
+  const [existingQuestion] = copies;
+  if (!existingQuestion) {
     throw new HttpsError("not-found", "The Path-bank question no longer exists.");
   }
   const framework = String(existingQuestion.data()?.assessmentContext?.framework || "").trim();
@@ -1031,7 +1039,9 @@ exports.withdrawQuestionFromPathBank = onCall(withCallerDistrict("withdrawQuesti
   const stamp = await districtStampFor(request.auth);
   // Deactivated rather than deleted: an evidence event already recorded against
   // it should still be able to name the question a student answered.
-  await db.collection("pathQuestionBank").doc(bankId).set(stamp("pathQuestionBank", { active: false, withdrawnAt: Date.now() }, { stored: existingQuestion }), { merge: true });
+  const batch = db.batch();
+  copies.forEach((copy) => batch.set(copy.ref, stamp(copy.ref, { active: false, withdrawnAt: Date.now() }, { stored: copy }), { merge: true }));
+  await batch.commit();
   await writeAdminAudit(db, actor, "path_bank_question_withdrawn", "pathQuestionBank", {
     bankId,
     leftShort,

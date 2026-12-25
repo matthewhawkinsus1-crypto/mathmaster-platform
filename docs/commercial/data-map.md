@@ -6,7 +6,7 @@ This page lists every collection (a kind of record) in the MathMaster database. 
 
 ## Summary
 
-- **171 collections** in all: **157 belong to a district** and **14 belong to the platform**.
+- **172 collections** in all: **157 belong to a district** and **15 belong to the platform**.
 - **110 of the district's collections hold a student's personal data.** By kind: a student's name or email in 26; a student identifier in 107; student work or activity in 34; grades, scores or points in 52; messages or free-text notes in 19.
 - **No platform collection holds a student's personal data.** A test fails if that stops being true.
 - A district's collections are what a district export contains and what a district deletion removes. The platform's are in neither. See [data-export-and-deletion.md](data-export-and-deletion.md).
@@ -182,7 +182,7 @@ This page lists every collection (a kind of record) in the MathMaster database. 
 
 The `settings` collection is mostly a district's: its documents `assignmentFolders`, `classPacing`, `classSchedule`, `courseProfiles`, `gradingPeriods`, `skillOverrides`, `weeklyPathGoals` are the district's own. Its document `aiKillSwitch`, `serverGrading` is the platform's and is in no district's export or deletion.
 
-## The platform's collections (14)
+## The platform's collections (15)
 
 The same for every district. Never part of a district's export or deletion.
 
@@ -202,6 +202,7 @@ The same for every district. Never part of a district's export or deletion.
 | `platformHealthDaily` | One day's crash and health counters for the whole deployment. | Crash and health counters for the whole deployment. | none | no person; counters may be broken down by question or question family depending on the reporting mode | Kept 30 days, then deleted automatically (prunePlatformHealth). |
 | `platformHealthReporters` | A per-day rate-limit record for one signed-in account that sent crash reports. | Who may report platform health. | none | pseudonymous: a one-way hash of the reporter's uid, which for a student embeds the student id | Kept 2 days, then deleted automatically (prunePlatformHealth). |
 | `platformMigrations` | The resumable state of one one-time data migration or sweep (cursor, counts, done flag). | Markers of one-time data migrations of the whole deployment. | none | administrator ids and emails of who ran, confirmed or retired a migration; a sweep’s cursor is one exam session’s id | The platform's own. Not part of any district's export or deletion. |
+| `secureTestQuestions` | One question written for a secure Test, with its answer key and grading metadata. No client reads it. | The secure Test questions: content, the same for every district, as the shared question bank is. | none | uid of the administrator who imported it | The platform's own. Not part of any district's export or deletion. |
 
 ## What is stored outside the database
 

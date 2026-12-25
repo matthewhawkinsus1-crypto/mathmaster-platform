@@ -10,6 +10,13 @@
  * bank by the ids its own blueprint names and does not come through here.
  */
 
+/**
+ * Where a secure Test's questions are kept. No client reads or writes it
+ * (firestore.rules). A Test asks here first and the bank second
+ * (resolveBlueprintFamilies), so a question imported here is the one it gives.
+ */
+const SECURE_TEST_QUESTIONS = "secureTestQuestions";
+
 /** Is this bank document authored for a secure Test? A document with no role is practice, as before. */
 const isTestOnlyQuestion = (question) => String(question?.activityRole ?? "").trim().toLowerCase() === "test";
 
@@ -41,4 +48,7 @@ async function practiceBankWindow(query, size) {
   }
 }
 
-module.exports = { PRACTICE_BANK_WINDOW, isTestOnlyQuestion, practiceBankWindow };
+/** The collection a question belongs in. */
+const collectionForQuestion = (question) => (isTestOnlyQuestion(question) ? SECURE_TEST_QUESTIONS : "pathQuestionBank");
+
+module.exports = { PRACTICE_BANK_WINDOW, SECURE_TEST_QUESTIONS, collectionForQuestion, isTestOnlyQuestion, practiceBankWindow };

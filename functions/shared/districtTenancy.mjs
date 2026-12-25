@@ -361,6 +361,7 @@ export const COLLECTIONS_NOT_STAMPED = Object.freeze({
   platformHealthDaily: 'platform',
   platformHealthReporters: 'platform',
   platformMigrations: 'platform',
+  secureTestQuestions: 'platform',
   // Documents with a fixed name, one for the whole deployment today. A field
   // cannot make one document mean two districts: each moves to a path of the
   // district's own (priorities item 21), and is not stamped where it is.

@@ -221,7 +221,7 @@ export const TENANCY_COLLECTIONS = Object.freeze({
   'districts/settings': 'districtRecord',
   'districts/status': 'districtRecord',
 
-  // platform (14)
+  // platform (15)
   adminControl: 'platform',
   classroomPushQueueState: 'platform',
   pathBankReleases: 'platform',
@@ -236,6 +236,7 @@ export const TENANCY_COLLECTIONS = Object.freeze({
   platformHealthDaily: 'platform',
   platformHealthReporters: 'platform',
   platformMigrations: 'platform',
+  secureTestQuestions: 'platform',
 });
 
 /** Why no district owns each platform collection (top-level names). */
@@ -252,6 +253,7 @@ export const PLATFORM_COLLECTION_REASONS = Object.freeze({
   platformHealthDaily: 'Crash and health counters for the whole deployment.',
   platformHealthReporters: 'Who may report platform health.',
   platformMigrations: 'Markers of one-time data migrations of the whole deployment.',
+  secureTestQuestions: 'The secure Test questions: content, the same for every district, as the shared question bank is.',
 });
 
 /** Which open question each undecided collection waits on. */

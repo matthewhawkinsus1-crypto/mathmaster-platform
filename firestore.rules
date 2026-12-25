@@ -2628,6 +2628,14 @@ service cloud.firestore {
       allow create, update, delete: if false;
     }
 
+    // SECURE TEST QUESTIONS, WITH THEIR ANSWERS. The server gives a student
+    // their own questions through the Test Cycle, and only the root
+    // administrator's import writes here (Admin SDK). No client reads or
+    // writes it: not a teacher, not the root administrator.
+    match /secureTestQuestions/{questionId} {
+      allow read, write: if false;
+    }
+
     // Which standards My Math Path can actually issue a question for. Read by
     // the student wheel so it never offers a dead end, and by the teacher
     // coverage audit. Written only by the server, which computes it with the

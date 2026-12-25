@@ -75,6 +75,7 @@ test('reset collection policy deletes test/runtime state but explicitly preserve
     'adminControl',
     'adminAuditLog',
     'pathQuestionBank',
+    'secureTestQuestions',
     'pathCoverage',
     'examQuestionBank',
     'modelingLabDefinitions',

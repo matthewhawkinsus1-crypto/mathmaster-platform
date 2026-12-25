@@ -56,6 +56,7 @@ const preservedLabel = (name) => ({
   adminControl: 'Server-only production lifecycle lock',
   adminAuditLog: 'Administrative audit history',
   pathQuestionBank: 'My Math Path question bank',
+  secureTestQuestions: 'Secure Test questions',
   pathCoverage: 'Path coverage/index data',
   examQuestionBank: 'Exam question bank',
   modelingLabDefinitions: 'Modeling-lab definitions',
