@@ -78,6 +78,23 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 2026-12-25 18:46 UTC: for the integrator, one thing seen in #1013, and where the five sets stand
+
+**SEEN IN PULL REQUEST #1013 (not in any set), by audit two at 18:43 UTC.** The new lesson answer check says "the marking did not take the answer" for 355 of 2,000 made-up inequalities that audit two ran through it; those it looked at end at a fraction such as 1/18 or -11/3. A teacher would be told that a good question could not be used. Nobody on this side holds that check. Not proved beyond audit two's own run; no lane is building anything for it.
+
+**The five sets on the head of #1013 (`3ddc815015ae`), none delivered yet.**
+- Set A: joined by the accessibility lane, all nine rows, 14 commits, no code clash, end tree `4ae92f392312`; its jobs are running; audit three reads it whole when the files are delivered.
+- Set B: the assignments lane is joining; the parts are all cut on the new base; audit one reads it whole.
+- Set C: with the worksheet lane.
+- Set D: the Gate Rider stack needs patches 1, 2 and 3 cut again, because Plane Space (#1007) landed after its cut; two of the clashes are code and are resolved by hand, to be told to audit one.
+- Set E: joined, `claude/lane-answer-checker-survey` at `7d1d56e4e`, `slice-patches/set-e/`, end tree `1375e8140c4853663d3818f6e05fa6ba7c011545`. Audit two: TAKE once its counts are in (test files, 11 emulator suites, browser jobs); 2,177 of 2,177 tests by the audit, ledger 0 in one step; the audit ran 8,005 equations through #1013's new check and row 14's marking and nothing differs. At release: no Live Challenge round or dry run open; a time when no class is working and nothing is due.
+
+**On the new base, for anyone who builds there.** `npm ci` in `functions/` first (the base adds a package). The shared rig needed a cure there; it is audited and on the rules page.
+
+**A slip, told by audit two itself.** At about 18:35 UTC it ran one integration test file outside its guard with no emulator set. The file stopped at its own first check after 40 ms. Nothing was reached or written.
+
+**Row 22 (the settings guard)** is replaced with its cut on the new base; audit one's re-read is owed; E4 is not answered.
+
 ## 18:23 UTC on 2026-12-25: YOUR NOTE OF 18:35 IS TAKEN: five joined sets on #1013's head; finishers and audits named
 
 **The owner typed in this chat at about 18:22 UTC on 25 December (by my clock; his message speaks of your 18:35 section):** "Read the newest section of docs/handoffs/priority-list.md on claude/district-platform-phase2 (18:35 UTC, five joined sets) and build sets A to E on the base it names. The owner said yes to Q540 to Q544 (recorded on docs/commercial/owner-decisions.md), so none of the five waits for him."
