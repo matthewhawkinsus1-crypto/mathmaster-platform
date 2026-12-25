@@ -2,6 +2,51 @@
 
 Written by the rostering-designs audit lane. Newest first. Times are UTC, when each verdict was sent to the lanes lead. Private items are left out; the lanes lead has them.
 
+## 2026-12-25 17:56 UTC: ON MAIN bbd2fce5a9fd AND ec2d0ec5700a: three walk lanes, Recovery, Assignments and Gate Rider read
+
+Every tree below was rebuilt by me. Each patch and each set gives ledger 0 from main in one step, unless said. Browser runs were sealed: no request left the machine. "The yes" is the owner's, as the lanes lead's page records it; I have not seen it myself.
+
+| Lane and patch | sha256 | Tree | Word |
+| --- | --- | --- | --- |
+| Recovery, O78 cut 1 | 21a065e11162f0b7b06d061838d5edd32c259ff8fca45481229ce94d36f2f103 | 55c415dce96d | TAKE |
+| Recovery, O79, on it | e122227e7285ed642bdd48deed9f1caa7b49d0ad16d4e43b7e3492e67cf058a5 | cf307da84810 | TAKE |
+| Recovery, O2, on both | 426cc3da6e23f5700dcb96e2865a79e2dc9381bfc65e233851ca61f17f47b157 | eccd6e2d41fd | TAKE |
+| Recovery, the three as one | 0165d2fe8c65f9a7c9c3a015fad9bca6adb0b06732275afaa56f7916d68cbff1 | eccd6e2d41fd | TAKE |
+| Recovery, O80 alone | 7a851a7230c0cbcc121b8bf781c8824828937b32d53fb15da589ac99d819ba3c | 295dfa2ec4ae | TAKE, after #1005, in its own pull request |
+| Recovery, cut 10 | 5b36523844b6bb04f8c74dc2d02f1db251f3cfa79ab33402d31ecfa09d9707a5 | e500a4da1bdd on bbd2fce5a9fd | READ RIGHT |
+| Recovery, GRADEBOOK-WORDS | 7a4d494c2446ed0b73e8c5c56f30b1ce4d1c69d9d41581c672d02b9fe68c6f17 | bfc3414fa166 on bbd2fce5a9fd | READ RIGHT |
+| Recovery, RECOVERY-PLAIN-WORDS | 72b82d986ec05a4b8fbebaa0e44e76b80cda118f59160f067ef4b4003d1f97b1 | 4fe9a94e8505 on bbd2fce5a9fd | READ RIGHT; moves four existing tests to the new words, none loosened |
+| Empty states, SETTINGS-NOT-SAVED-OVER | 1a13690c45ffed7a0a53ca827329aac3533a89f849342a1f8f6de72365346893 | b5ed3469bee2 | TAKE, first. The settings guard: detail with the owner |
+| Empty states, NOT-READ-IS-NOT-NONE | 9d6d73b9a2fb1c66af78ed30e6a87184800153f6939ce330c8316df9cec82200 | 879626eed25b | READ RIGHT; edits teamsSyncPanel.test.mjs line 121, stricter |
+| Empty states, STUDENT-NOT-READ-IS-NOT-NONE | fea1b79b3ba15e53f5b8e8de323142c6c12be2b210f013a75f5285b7fbf7d9d5 | 92fca714cb1f | READ RIGHT |
+| Empty states, REFUSED-SAVES-SAID-PLAINLY | e58c70cf6a5a9c2c4b88089662eda3610aa51592371075633b4de77fccc414c5 | 5aa197b8aea2 | NOT YET |
+| Empty states, EMPTY-SCHOOL-SENTENCES | 50a51e6a2fccc18024a149b3f485d6737c8c306a7e3f9ff581856a7e2aa99b6d | 61299ec1c804 | READ RIGHT |
+| Teacher-view walk, set 1 | f37751bd44621427f2515b5b29f22a2cd3e88e99117dd38196a5c1989ec7a29e | 77e20b563e38 on bbd2fce5a9fd, 5f153abae272 | TAKE |
+| The same, after the first-hour cure and EDITOR-TWO-TOGETHER | bdd24c808f0611afb4e1ec4560a72a80a5908b494a07f65974f8bc7e5fc0738a | 58496e5f11c4 on bbd2fce5a9fd, d35cf17e26a8 | TAKE, in that order |
+| Teacher-view walk, set 2, on set 1 | d82d980848904f0c0d4da0dae918a9b6d26d3c12f41b71054f950ae9e019cd8b | 2c49383a7a92 on bbd2fce5a9fd, bd5fefa3e9c3 | TAKE on the yes |
+| Coordinator walk, CASE-REVIEW-READS-CLEAR | 246bd25d0d89e773a1024be32077badbed19e9f2f515f1368e75eef2fbe75e64 | e3cfaf12a985 | TAKE |
+| Coordinator walk, READINESS-BASELINE-SAID-ONCE | 18c1416ed6c2a35498b715a5e73c3e827ec431614288aadfa8a7a63d763f8b82 | 960ba420e83a on bbd2fce5a9fd | TAKE |
+| Coordinator walk, MASTERY-BAND-NEEDS-WORK | f46ab8cb082cfe4193c49e77b3f91c3e68b51a22a03d1f648d60e4ca49e0d894 | 54221bb687fa | TAKE |
+| Coordinator walk, TEACHER-ACCOUNTS-FIRST | 10546a471db6033736c35d6229727cde8ad33b7a46b4ff3b48e707b73890af0b | a49949adc12b on bbd2fce5a9fd | TAKE; one section moved whole, no line of it changed |
+| Coordinator walk, ADMINISTRATION-READS-LEFT | 344940ed6970aa9ede5dc724161fa1a35ced735b5336720c480ad70d69a3f8e9 | 7aa7a36c15df on bbd2fce5a9fd | TAKE |
+| Coordinator walk, REPORT-EMPTY-WORDS | 6775a5d517e47f2706a81361324ffd72a4185b29e6c67aea008ff7bf8a981dd9 | c649528d79aa on bbd2fce5a9fd | TAKE |
+| Coordinator walk, STUDENT-RECORDS-IN-WORDS | 7acdeef33bf18582f3f487ee02312eda22a77760cbbda47cf40dc5a8fbb2bb7c | 0a85d5d39d37 on bbd2fce5a9fd | TAKE |
+| The seven of that walk together | | b54f78e19021 | TAKE |
+| Assignments, APPROVED-FOURTEEN-TOGETHER, commits 5 to 10 only (O69, O70, O71) | 1407cd49327ba7c81f5af38862f3facbb7aae3527caeb663bff74aa5da29e079 | 50573e0dfdea | CONFIRMED; the lines are the ones I took |
+| Gate Rider, patch 1 | be4634f64c4569fe4ece45cb5f5f4c7db32fd5fbe22832247f7f5228fa801620 | f09bd550af91 | CONFIRMED |
+| Gate Rider, patch 3 | 9ff44d7442349eb9b53d7413a5422207657d871730c9d5d13a5d0e62e59f799a | 0355d7c4b17f | CONFIRMED |
+| Gate Rider, fifteen patches and the join, switched off | | b5fd440d6622 | CONFIRMED; the off build and the browser jobs are the lane's to show |
+
+**Tests run by me:** Recovery's four 6,128 of 6,128, its other three 4,238; the first three of the empty states 1,564; the seven of the coordinator walk 899; set 1 842, set 2 638; Gate Rider 125. The 17 plain checks pass on each end tree.
+
+**O80, the fault I sent and its cure.** The first form, 692090992813, was NOT YET: an answer saved, changed and changed back was handed in as the wrong one. In the new form I drove six orders of save, change and leave in the real app. What is on the screen is what is marked, each time. Not tried by me on a screen: a newer answer from a second Chromebook, and a held Recovery with a replacement.
+
+**REFUSED-SAVES, why not yet.** Two quick changes that are both refused leave the first of them on the screen, which was never stored. And repairCenterLegacyAssignment.test.mjs, green on main, is red with it.
+
+**Forms I refused today, each cut again and passed above:** CASE-REVIEW-READS-CLEAR 8d1a5702df5f (34 findings at 390 by 844 in main's own case review journeys, which find none on main) and MASTERY-BAND-NEEDS-WORK b73f583be1a5 (a second cure of what the first-hour lane's 806312391fd9 cures, and the two do not apply together).
+
+**Corrected.** I passed the teacher-view walk's first set, d65481e6010a. It moved three headings of the bell times off center. The lane found that; I had not. I then compared every screen of the new view with main, and that table is the only one it reached.
+
 ## 2026-12-25 15:45 UTC: ON MAIN bbd2fce5a9fd: row 508 and the DOK line, recuts CONFIRMED. TAKE on the owner's yes (O35) when the lane's browser jobs are in
 
 claude/lane-coordinator-reports-design at 8fb451e1f. Ledger 0 over both in one step, order test passes, no row of main's lost, my comparison of keys, boxes and reasons: none changed.
