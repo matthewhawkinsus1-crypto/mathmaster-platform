@@ -1015,6 +1015,14 @@ export const COLLECTION_DATA_NOTES = Object.freeze({
     readFrom: 'functions/shared/studentAssignmentOverrideStore.mjs, functions/accountsFunctions.js, functions/testCycleFunctions.js',
     confirmed: true,
   },
+  secureTestQuestions: {
+    holds: 'One question written for a secure Test, with its answer key and grading metadata. No client reads it.',
+    keyedBy: 'question id',
+    studentData: [],
+    other: 'uid of the administrator who imported it',
+    readFrom: 'functions/functionsCommon.js, functions/mathPathFunctions.js, firestore.rules',
+    confirmed: true,
+  },
   presence: {
     holds: 'The live heartbeat of one student who is working now: name, class, current question, counts right and focus losses.',
     keyedBy: 'student id',

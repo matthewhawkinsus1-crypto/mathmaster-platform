@@ -118,6 +118,15 @@ export const diagnosePathSkill = async ({ targetAlignmentKey, assessmentFramewor
 };
 
 /**
+ * Secure Test questions still in the practice bank. With no count it only
+ * looks; with the count it gave, it removes them.
+ */
+export const removeTestQuestionsFromPathBank = async (removeCount = null) => {
+  const call = httpsCallable(functions, 'removeTestQuestionsFromPathBank');
+  return (await call(removeCount === null ? {} : { removeCount })).data || {};
+};
+
+/**
  * Import a seed package into the secure Path bank.
  *
  * Every item is validated server-side by the same `buildIssuePlan` the runtime

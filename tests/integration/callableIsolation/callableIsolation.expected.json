@@ -9168,6 +9168,7 @@
     "refreshBuiltInCoursePathBank": "Refreshes the platform's course banks (the root administrator); takes nothing.",
     "refreshReleasedAsvabPathBank": "Refreshes the platform's ASVAB bank (the root administrator); takes nothing.",
     "refreshReleasedCcmrPathBanks": "Refreshes the platform's SAT, ACT and TSIA2 banks (the root administrator); takes nothing.",
+    "removeTestQuestionsFromPathBank": "Takes the secure Tests' questions out of the platform's bank (the root administrator); takes a count only.",
     "repairAssignmentQuestionWithAI": "Takes a repair prompt only; returns a suggestion and names no record. Its AI call is refused by the harness.",
     "reportClientCrashes": "Counts crashes into the platform's health counters (closed-shape buckets); takes no record id.",
     "reportStudentDeviceQueue": "The caller's own device's queue of unsent work; takes a device id the caller names.",

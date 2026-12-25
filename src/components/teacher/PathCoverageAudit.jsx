@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import PathReleaseV2Panel from './PathReleaseV2Panel.jsx';
-import { diagnosePathSkill, fetchPathCoverage, fetchPathRuntimeStatus, initializeBundledPathBankStarter, PATH_COVERAGE_COURSE_IDS, rebuildPathCoverage, refreshBundledCoursePathBank, refreshReleasedAsvabPathBank, refreshReleasedCcmrPathBanks, seedPathQuestionBank } from '../../platform/path/pathCoverageService.js';
+import { diagnosePathSkill, fetchPathCoverage, fetchPathRuntimeStatus, initializeBundledPathBankStarter, PATH_COVERAGE_COURSE_IDS, rebuildPathCoverage, refreshBundledCoursePathBank, refreshReleasedAsvabPathBank, refreshReleasedCcmrPathBanks, removeTestQuestionsFromPathBank, seedPathQuestionBank } from '../../platform/path/pathCoverageService.js';
 import { clearTeacherPathBankSnapshotCache } from '../../platform/path/pathBankSimulationService.js';
 import {
   COVERAGE_STATE, COVERAGE_STATE_LABELS, summarizeCoverage,
@@ -66,6 +66,7 @@ const listOrDash = (values) => (values && values.length ? values.join(', ') : 'â
 
 const REJECTION_REASON_HELP = Object.freeze({
   missing_id: 'The document has no stable question ID.',
+  secure_test_question_not_marked: 'This is a secure Test question, but it is not marked as one (activityRole "test").',
   no_alignment_keys: 'The document is not aligned to a Path standard.',
   no_gradable_definition: 'The question has no server-gradeable expected answer.',
   no_server_grader_for_this_tool: 'The question names an interaction that the secure server does not know how to grade.',
@@ -75,6 +76,12 @@ const REJECTION_REASON_HELP = Object.freeze({
   validator_exception: 'The production validator threw while checking this document. Use the diagnostic ID to trace the server error.',
   firestore_shape: 'The compiled document is not legal Firestore data. The report names the exact property path to fix.',
 });
+
+const testQuestionsSentence = ({ found = 0, removed = 0 }) => {
+  const many = (count) => `${count} secure Test question${count === 1 ? '' : 's'}`;
+  if (removed) return `${many(removed)} removed from the practice bank.`;
+  return found ? `The practice bank holds ${many(found)}.` : 'The practice bank holds no secure Test questions.';
+};
 
 const humanizeReason = (reason) => {
   const key = String(reason || 'unknown');
@@ -136,6 +143,7 @@ export default function PathCoverageAudit({ courseIds = PATH_COVERAGE_COURSE_IDS
   const [onlyGaps, setOnlyGaps] = useState(false);
   const [seed, setSeed] = useState(null);
   const [seedPhase, setSeedPhase] = useState(null);
+  const [testQuestions, setTestQuestions] = useState(null);
   const [runtimeStatus, setRuntimeStatus] = useState(null);
   const [runtimeError, setRuntimeError] = useState(null);
   const [diagnosticTarget, setDiagnosticTarget] = useState('');
@@ -219,6 +227,21 @@ export default function PathCoverageAudit({ courseIds = PATH_COVERAGE_COURSE_IDS
     } catch (caught) {
       setError(friendlyPathError(caught, 'Could not initialize the starter Path bank.'));
       setSeedPhase(null);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  /** No count: look. The count shown: remove that many. */
+  const testQuestionsInBank = async (removeCount = null) => {
+    setBusy(true);
+    setError(null);
+    try {
+      setTestQuestions(await removeTestQuestionsFromPathBank(removeCount));
+      if (removeCount !== null) clearTeacherPathBankSnapshotCache();
+    } catch (caught) {
+      setTestQuestions(null);
+      setError(friendlyPathError(caught, 'Could not look for Test questions in the practice bank.'));
     } finally {
       setBusy(false);
     }
@@ -593,6 +616,25 @@ export default function PathCoverageAudit({ courseIds = PATH_COVERAGE_COURSE_IDS
           <button type="button" style={quiet} onClick={initializeStarter} disabled={busy || (runtimeStatus?.bankCount ?? 0) > 0}>
             {busy ? 'Workingâ€¦' : 'Initialize complete built-in bank'}
           </button>
+        </details>
+        <details style={{ marginBottom: 14 }}>
+          <summary style={{ cursor: 'pointer', fontWeight: 800, color: 'var(--mm-text)' }}>Secure Test questions in the practice bank</summary>
+          <p style={{ margin: '8px 0 10px', color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.55, maxWidth: 720 }}>
+            Secure Test questions now have a place of their own, which no browser can read. Older ones may still be in the practice bank.
+            Look first. Nothing is removed until you press the second button.
+          </p>
+          <button type="button" style={quiet} onClick={() => testQuestionsInBank()} disabled={busy}>Look for Test questions</button>
+          {testQuestions && (
+            <div role="status" style={{ marginTop: 10, fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.6 }}>
+              <div>{testQuestionsSentence(testQuestions)}</div>
+              {testQuestions.onlyHere?.length > 0 && <div>These stay, because the practice bank has the only copy: {testQuestions.onlyHere.join(', ')}. Import them first.</div>}
+            </div>
+          )}
+          {testQuestions?.removable > 0 && !testQuestions.removed && (
+            <button type="button" style={{ ...quiet, marginTop: 10 }} onClick={() => testQuestionsInBank(testQuestions.removable)} disabled={busy}>
+              Remove {testQuestions.removable} from the practice bank
+            </button>
+          )}
         </details>
         <details style={{ marginBottom: 10 }}>
           <summary style={{ cursor: 'pointer', fontWeight: 800, color: 'var(--mm-text)' }}>Import question files instead</summary>

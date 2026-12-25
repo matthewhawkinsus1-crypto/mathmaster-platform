@@ -26,6 +26,7 @@ const mathPath = require("./lib/mathPath");
 // Rich Tool items on every secure surface: the mode-aware public payload and
 // the one grading authority (see the file header).
 const secureItems = require("./lib/secureItems");
+const { SECURE_TEST_QUESTIONS } = require("./lib/testOnlyQuestions");
 // The Test Cycle rules are shared ESM; this is the CommonJS bridge to them.
 const testCycleLib = require("./lib/testCycle");
 const { recordsAgreeWithClassList } = require("./lib/testCycleOwner");
@@ -1042,7 +1043,8 @@ const publishedSecureSeeds = () => [
 /**
  * The approved, validated families a blueprint is allowed to draw on.
  *
- * The Firestore Path bank is authoritative; the bundled starter/course seeds
+ * A secure Test's own questions are read first (lib/testOnlyQuestions.js), then
+ * the Firestore Path bank; the bundled starter/course seeds
  * fill in anything a fresh install has not imported yet, which is the same
  * fallback the secure simulations already use. A family that is in neither is
  * simply absent, and preflight is what refuses to publish a blueprint whose
@@ -1052,12 +1054,13 @@ async function resolveBlueprintFamilies(db, familyIds) {
   const ids = [...new Set((Array.isArray(familyIds) ? familyIds : []).map((value) => String(value || "").trim()).filter(Boolean))];
   if (!ids.length) return [];
   const found = new Map();
-  for (let index = 0; index < ids.length; index += 100) {
-    const refs = ids.slice(index, index + 100).map((id) => db.collection("pathQuestionBank").doc(id));
+  for (let index = 0; index < ids.length; index += 50) {
+    const refs = [SECURE_TEST_QUESTIONS, "pathQuestionBank"]
+      .flatMap((name) => ids.slice(index, index + 50).map((id) => db.collection(name).doc(id)));
     // eslint-disable-next-line no-await-in-loop
     const snapshots = await db.getAll(...refs);
     snapshots.forEach((snapshot) => {
-      if (snapshot.exists) found.set(snapshot.id, { id: snapshot.id, ...snapshot.data() });
+      if (snapshot.exists && !found.has(snapshot.id)) found.set(snapshot.id, { id: snapshot.id, ...snapshot.data() });
     });
   }
   const missing = ids.filter((id) => !found.has(id));
@@ -1478,6 +1481,7 @@ module.exports = {
   liveChallengeRules,
   loadBuiltInCoursePathSeed,
   loadBuiltInStarterPathSeed,
+  publishedSecureSeeds,
   loadClasses,
   loadTestCycleAssignment,
   lookupJoinCode,

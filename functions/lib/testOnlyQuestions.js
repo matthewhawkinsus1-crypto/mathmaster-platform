@@ -1,5 +1,8 @@
 "use strict";
 
+const { isDeepStrictEqual } = require("node:util");
+const { compilePathRecordForStorage } = require("./pathFirestoreShape");
+
 /*
  * SECURE TEST QUESTIONS STAY OUT OF PRACTICE AND LIVE GAMES.
  *
@@ -9,6 +12,13 @@
  * first. The Test Cycle (issuing a Test, its retest, its Corrections) reads the
  * bank by the ids its own blueprint names and does not come through here.
  */
+
+/**
+ * Where a secure Test's questions are kept. No client reads or writes it
+ * (firestore.rules). A Test asks here first and the bank second
+ * (resolveBlueprintFamilies), so a question imported here is the one it gives.
+ */
+const SECURE_TEST_QUESTIONS = "secureTestQuestions";
 
 /** Is this bank document authored for a secure Test? A document with no role is practice, as before. */
 const isTestOnlyQuestion = (question) => String(question?.activityRole ?? "").trim().toLowerCase() === "test";
@@ -41,4 +51,21 @@ async function practiceBankWindow(query, size) {
   }
 }
 
-module.exports = { PRACTICE_BANK_WINDOW, isTestOnlyQuestion, practiceBankWindow };
+/** The collection a question belongs in. */
+const collectionForQuestion = (question) => (isTestOnlyQuestion(question) ? SECURE_TEST_QUESTIONS : "pathQuestionBank");
+
+/** What an import adds to a question. Everything else in a stored document is the question. */
+const ADDED_BY_IMPORT = Object.freeze(["seededAt", "seededBy"]);
+
+/**
+ * Is this stored document the bundled question, whole? Any difference (its
+ * marking, its hints, a withdrawal) means the bank has the only copy of it.
+ */
+const isBundledCopy = (stored, bundled) => {
+  const { document } = compilePathRecordForStorage(bundled);
+  if (!document) return false;
+  const content = ({ id: _id, ...fields }) => Object.fromEntries(Object.entries(fields).filter(([key]) => !ADDED_BY_IMPORT.includes(key)));
+  return isDeepStrictEqual(content(stored), content({ ...document, active: document.active !== false }));
+};
+
+module.exports = { PRACTICE_BANK_WINDOW, SECURE_TEST_QUESTIONS, collectionForQuestion, isBundledCopy, isTestOnlyQuestion, practiceBankWindow };

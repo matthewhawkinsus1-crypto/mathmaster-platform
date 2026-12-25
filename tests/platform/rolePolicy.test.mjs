@@ -218,8 +218,8 @@ test('every root-admin callable in the server is declared administrative', async
   // of the two codebases, so a callable that disappears from either scan, or
   // loses its gate, fails here as surely as one added without being listed.
   assert.deepEqual([...guarded, ...pathAdminCallables].sort(), [...ADMIN_ONLY_OPERATIONS].sort());
-  // 32 in functions/ and 4 in functions-path-admin (2026-12-12); 33 with setStudentDataCaptureSwitch (2026-12-19).
-  assert.equal(guarded.length, 33, `root-admin callables in functions/: ${guarded.join(', ')}`);
+  // 32 in functions/ and 4 in functions-path-admin (2026-12-12); 33 with setStudentDataCaptureSwitch (2026-12-19); 34 with removeTestQuestionsFromPathBank (2026-12-23).
+  assert.equal(guarded.length, 34, `root-admin callables in functions/: ${guarded.join(', ')}`);
   assert.equal(pathAdminCallables.length, 4, `callables in functions-path-admin: ${pathAdminCallables.join(', ')}`);
 });
 
