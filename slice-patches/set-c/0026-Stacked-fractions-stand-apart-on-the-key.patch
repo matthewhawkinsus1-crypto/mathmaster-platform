@@ -1,11 +1,11 @@
-From 66d0525604d6bc78c1070a6fd07b63b97ab4d9e5 Mon Sep 17 00:00:00 2001
+From dcfefe4d1e81e5c63fada4c9d0bb41da681e882f Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Fri, 25 Dec 2026 18:25:22 +0000
+Date: Fri, 25 Dec 2026 18:30:24 +0000
 Subject: [PATCH 26/29] Stacked fractions stand apart on the key
 
 An answer line drawn taller than its type has more air above and below.
 
-Owner's yes: O61.
+Owner's yes: Q542.
 
 Claude-Session: https://claude.ai/code/session_01L3q7PRCVi2hRowp5gUZZEt
 ---

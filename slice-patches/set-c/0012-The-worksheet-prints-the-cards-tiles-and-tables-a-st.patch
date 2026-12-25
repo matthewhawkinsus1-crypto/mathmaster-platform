@@ -1,12 +1,12 @@
-From 4bbc8c18123cb6e860b0b4ff55bce9b06e82383f Mon Sep 17 00:00:00 2001
+From 2140cceea4a26104b0669fc2286e01c7c07a9341 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Fri, 25 Dec 2026 18:25:20 +0000
+Date: Fri, 25 Dec 2026 18:30:22 +0000
 Subject: [PATCH 12/29] The worksheet prints the cards, tiles and tables a
  student fills in
 
 In the screen's order, and empty for a pencil.
 
-Owner's yes: O61.
+Owner's yes: Q542, O61.
 
 Claude-Session: https://claude.ai/code/session_01L3q7PRCVi2hRowp5gUZZEt
 ---

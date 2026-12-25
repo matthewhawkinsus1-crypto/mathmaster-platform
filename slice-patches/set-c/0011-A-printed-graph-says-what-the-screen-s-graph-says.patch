@@ -1,11 +1,11 @@
-From 3ef41e7cb5c5da73a5bfca2baabae448d4b331e5 Mon Sep 17 00:00:00 2001
+From 01b5186949e59b723e2f9999a9220e86ff095514 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Fri, 25 Dec 2026 18:25:20 +0000
+Date: Fri, 25 Dec 2026 18:30:22 +0000
 Subject: [PATCH 11/29] A printed graph says what the screen's graph says
 
 Open and closed ends, the lines' names, and the axes' names with units.
 
-Owner's yes: O61.
+Owner's yes: Q542.
 
 Claude-Session: https://claude.ai/code/session_01L3q7PRCVi2hRowp5gUZZEt
 ---

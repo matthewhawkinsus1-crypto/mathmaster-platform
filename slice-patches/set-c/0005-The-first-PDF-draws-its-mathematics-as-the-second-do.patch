@@ -1,11 +1,11 @@
-From 61ae7d60518d5aa21d5845559db3b87c06d67628 Mon Sep 17 00:00:00 2001
+From 1dcc94dfe604c7085baa4588141a37b71fed102b Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Fri, 25 Dec 2026 18:25:19 +0000
+Date: Fri, 25 Dec 2026 18:30:21 +0000
 Subject: [PATCH 05/29] The first PDF draws its mathematics as the second does
 
 A page waits for its fonts before it is measured and drawn.
 
-Owner's yes: O61.
+Owner's yes: Q542.
 
 Claude-Session: https://claude.ai/code/session_01L3q7PRCVi2hRowp5gUZZEt
 ---

@@ -1,12 +1,12 @@
-From 1c19219cb363f06939252f4409fa7b071a2b83c8 Mon Sep 17 00:00:00 2001
+From 742c068740f469d50231d980f836f405d81d586a Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Fri, 25 Dec 2026 18:25:19 +0000
+Date: Fri, 25 Dec 2026 18:30:21 +0000
 Subject: [PATCH 01/29] The answer key answers every question
 
 674 of the 1,729 built-in questions printed no answer in words. The key now
 says what the platform's own review of each question says.
 
-Owner's yes: Q347.
+Owner's yes: Q347, Q542.
 
 Claude-Session: https://claude.ai/code/session_01L3q7PRCVi2hRowp5gUZZEt
 ---

@@ -1,12 +1,12 @@
-From 6945421d6a00b6352de4b29d6e389c6536f4b4ef Mon Sep 17 00:00:00 2001
+From ad82e040902c419cf31179e34a08166d387dedd5 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Fri, 25 Dec 2026 18:25:20 +0000
+Date: Fri, 25 Dec 2026 18:30:22 +0000
 Subject: [PATCH 10/29] The worksheet gives the student somewhere to draw
 
 Where a question's screen has a plane, a number line or a graph, the sheet
 prints one.
 
-Owner's yes: O61.
+Owner's yes: Q542, O61.
 
 Claude-Session: https://claude.ai/code/session_01L3q7PRCVi2hRowp5gUZZEt
 ---

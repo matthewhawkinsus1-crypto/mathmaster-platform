@@ -1,11 +1,11 @@
-From a8c07776f5d9bfe9d2d89ae11d0b0d1f5e02de44 Mon Sep 17 00:00:00 2001
+From c67f9e0e10d3368c232285565a6755ca23897b8c Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Fri, 25 Dec 2026 18:25:22 +0000
+Date: Fri, 25 Dec 2026 18:30:24 +0000
 Subject: [PATCH 25/29] A root typed as text prints as a root
 
 "sqrt(x + 4)" under "Given" is drawn as the screen draws it.
 
-Owner's yes: O61.
+Owner's yes: Q542.
 
 Claude-Session: https://claude.ai/code/session_01L3q7PRCVi2hRowp5gUZZEt
 ---

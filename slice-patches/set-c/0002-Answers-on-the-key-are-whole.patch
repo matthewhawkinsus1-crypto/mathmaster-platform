@@ -1,11 +1,11 @@
-From 61584fd5bfd1c740fd9103d10cbb394f92fd5a85 Mon Sep 17 00:00:00 2001
+From 9f2ebfa9de8fc545de6acb44d24b0154251a4fca Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Fri, 25 Dec 2026 18:25:19 +0000
+Date: Fri, 25 Dec 2026 18:30:21 +0000
 Subject: [PATCH 02/29] Answers on the key are whole
 
 Where a question has several answers, the key gives each of them.
 
-Owner's yes: Q347.
+Owner's yes: Q347, Q542.
 
 Claude-Session: https://claude.ai/code/session_01L3q7PRCVi2hRowp5gUZZEt
 ---

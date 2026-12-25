@@ -1,13 +1,13 @@
-From 5e9e5a2e7ed4d77059efdea55c129b09f1ab32a6 Mon Sep 17 00:00:00 2001
+From bf3028347a745a7dfa0f931d211b2d5a8111a7d2 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Fri, 25 Dec 2026 18:25:19 +0000
+Date: Fri, 25 Dec 2026 18:30:21 +0000
 Subject: [PATCH 03/29] A long question goes over pages, and none stops the
  sheet
 
 A question taller than a page flows on to the next. One that cannot be drawn
 says so in its place, and the rest prints.
 
-Owner's yes: Q347.
+Owner's yes: Q347, Q542.
 
 Claude-Session: https://claude.ai/code/session_01L3q7PRCVi2hRowp5gUZZEt
 ---

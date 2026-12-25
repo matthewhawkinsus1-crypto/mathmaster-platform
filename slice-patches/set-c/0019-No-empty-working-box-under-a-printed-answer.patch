@@ -1,11 +1,11 @@
-From 436154b794ce54ce7f3b01a41a3933a83d2f5f15 Mon Sep 17 00:00:00 2001
+From 8b4b24cd1de89bf442cfd7129ebbb8ce1133bb5e Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Fri, 25 Dec 2026 18:25:21 +0000
+Date: Fri, 25 Dec 2026 18:30:23 +0000
 Subject: [PATCH 19/29] No empty working box under a printed answer
 
 A teacher's copy printed the answer and then a box to work it out in.
 
-Owner's yes: O61.
+Owner's yes: Q542.
 
 Claude-Session: https://claude.ai/code/session_01L3q7PRCVi2hRowp5gUZZEt
 ---

@@ -1,11 +1,11 @@
-From d143a1791fb7c02c484581a402d1e86a2191acb1 Mon Sep 17 00:00:00 2001
+From 39c7e754561de203566be34351eee31a04f5bd46 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Fri, 25 Dec 2026 18:25:21 +0000
+Date: Fri, 25 Dec 2026 18:30:23 +0000
 Subject: [PATCH 22/29] The key says the graph a question asks for
 
 "Then graph its solution": the key gave the inequality alone.
 
-Owner's yes: O61.
+Owner's yes: Q542.
 
 Claude-Session: https://claude.ai/code/session_01L3q7PRCVi2hRowp5gUZZEt
 ---

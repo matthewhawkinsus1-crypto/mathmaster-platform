@@ -1,12 +1,12 @@
-From e23f8328ed36edf37919189080f6e8748f284ecd Mon Sep 17 00:00:00 2001
+From 4af8dadd21b05787e6e381b983a4ef043850bb5b Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Fri, 25 Dec 2026 18:25:21 +0000
+Date: Fri, 25 Dec 2026 18:30:23 +0000
 Subject: [PATCH 20/29] A system graphed for the student is graphed on paper
 
 Its lines, both shaded sides and the marked point, read from the inequalities
 the question states.
 
-Owner's yes: O61.
+Owner's yes: Q542, O61.
 
 Claude-Session: https://claude.ai/code/session_01L3q7PRCVi2hRowp5gUZZEt
 ---

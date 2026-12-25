@@ -1,13 +1,13 @@
-From 6b1eb55411485d48735be582e81c3e43b1ef402d Mon Sep 17 00:00:00 2001
+From 56464f245c362b98f7d20ce1093557bbc23c760c Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Fri, 25 Dec 2026 18:25:21 +0000
+Date: Fri, 25 Dec 2026 18:30:23 +0000
 Subject: [PATCH 16/29] A teacher's own lesson stays on the paper, however long
  or wide
 
 Long words, long formulas and wide or tall tables part where they may, a
 picture is said to be missing, and captions print.
 
-Owner's yes: O61.
+Owner's yes: Q542.
 
 Claude-Session: https://claude.ai/code/session_01L3q7PRCVi2hRowp5gUZZEt
 ---

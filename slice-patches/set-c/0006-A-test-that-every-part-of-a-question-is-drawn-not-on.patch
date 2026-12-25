@@ -1,11 +1,13 @@
-From 7f07a71f55d7ffeff8f602112e360127182abbfe Mon Sep 17 00:00:00 2001
+From 9c88a7c6b345474469542d72b7bc83d92c535d20 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Fri, 25 Dec 2026 18:25:20 +0000
+Date: Fri, 25 Dec 2026 18:30:21 +0000
 Subject: [PATCH 06/29] A test that every part of a question is drawn, not only
  listed
 
 The worksheet's own drawing code runs and its pages are read back. A test
 only: nothing of the product changes.
+
+Owner's yes: Q542.
 
 Claude-Session: https://claude.ai/code/session_01L3q7PRCVi2hRowp5gUZZEt
 ---

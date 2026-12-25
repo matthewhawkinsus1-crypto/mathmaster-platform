@@ -1,12 +1,12 @@
-From bb47878cab62a6f5681f39e32eefe176e0db4272 Mon Sep 17 00:00:00 2001
+From 4077cfac91e7be6e8776e69488abbc4c11f12040 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Fri, 25 Dec 2026 18:25:20 +0000
+Date: Fri, 25 Dec 2026 18:30:22 +0000
 Subject: [PATCH 13/29] A question's parts stay with the graph they ask about
 
 The graph stands beside its parts and comes again on every page they reach,
 and a question that goes on to another page says how it begins.
 
-Owner's yes: O61.
+Owner's yes: Q542.
 
 Claude-Session: https://claude.ai/code/session_01L3q7PRCVi2hRowp5gUZZEt
 ---

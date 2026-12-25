@@ -1,11 +1,13 @@
-From 8917101bf41253d6ba644e024b41b96aa255664f Mon Sep 17 00:00:00 2001
+From 55677af913d0f745bb5cec2e730849f6e6fea765 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Fri, 25 Dec 2026 18:25:20 +0000
+Date: Fri, 25 Dec 2026 18:30:22 +0000
 Subject: [PATCH 08/29] The build can keep the printed sheet's code in files of
  its own
 
 Two lines of vite.config.js and a small plugin. Alone it changes nothing: the
 built site is the same. The worksheet commits after it use it.
+
+Owner's yes: Q542.
 
 Claude-Session: https://claude.ai/code/session_01L3q7PRCVi2hRowp5gUZZEt
 ---

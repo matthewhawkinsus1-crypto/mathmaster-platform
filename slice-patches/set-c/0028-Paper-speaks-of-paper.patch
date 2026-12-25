@@ -1,13 +1,13 @@
-From b2f55d4f89ffb66633d0bbfa490242186f0495e8 Mon Sep 17 00:00:00 2001
+From 1de3e6417079fcbaf8d833cd5a6ae20143dc7393 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Fri, 25 Dec 2026 18:25:22 +0000
+Date: Fri, 25 Dec 2026 18:30:24 +0000
 Subject: [PATCH 28/29] Paper speaks of paper
 
 Seven sentences told a student with a printed sheet to use a button, click a
 cell or write "in the tool". The sheet says them for paper, in 44 built-in
 questions. The lesson and the screen do not change.
 
-Owner's yes: O57.
+Owner's yes: Q542, O57.
 
 Claude-Session: https://claude.ai/code/session_01L3q7PRCVi2hRowp5gUZZEt
 ---

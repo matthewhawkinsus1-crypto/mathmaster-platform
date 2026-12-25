@@ -1,11 +1,11 @@
-From ec3b1e2cfbc039104d01f887278611f4eab41264 Mon Sep 17 00:00:00 2001
+From 28dd25fddeb756fbc7c911962ab73ab8179ba77e Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Fri, 25 Dec 2026 18:25:21 +0000
+Date: Fri, 25 Dec 2026 18:30:23 +0000
 Subject: [PATCH 17/29] The printed page: its foot and its breaks
 
 Measured in the PDF at Letter size.
 
-Owner's yes: O61.
+Owner's yes: Q542.
 
 Claude-Session: https://claude.ai/code/session_01L3q7PRCVi2hRowp5gUZZEt
 ---

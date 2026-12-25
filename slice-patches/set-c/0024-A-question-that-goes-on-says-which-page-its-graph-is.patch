@@ -1,12 +1,12 @@
-From bfe4eaaaf327efba156034ac95e2a39e0006227f Mon Sep 17 00:00:00 2001
+From d742d7cf44a0354b25ba3b9a7dc07b53b52abeac Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Fri, 25 Dec 2026 18:25:22 +0000
+Date: Fri, 25 Dec 2026 18:30:24 +0000
 Subject: [PATCH 24/29] A question that goes on says which page its graph is on
 
 Each further piece of a long question that stands without its graph, cards or
 table says where it is: "Its graph is on page 5."
 
-Owner's yes: O61.
+Owner's yes: Q542.
 
 Claude-Session: https://claude.ai/code/session_01L3q7PRCVi2hRowp5gUZZEt
 ---

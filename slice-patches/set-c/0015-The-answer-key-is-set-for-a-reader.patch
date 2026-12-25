@@ -1,11 +1,11 @@
-From e587f02b5365648898d20922b41c77f39a4c1438 Mon Sep 17 00:00:00 2001
+From 9d4be99553925485bc21192bcdccb05ba55648a8 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Fri, 25 Dec 2026 18:25:21 +0000
+Date: Fri, 25 Dec 2026 18:30:23 +0000
 Subject: [PATCH 15/29] The answer key is set for a reader
 
 Powers, roots, minus signs and punctuation; the answers are the same.
 
-Owner's yes: O61.
+Owner's yes: Q542.
 
 Claude-Session: https://claude.ai/code/session_01L3q7PRCVi2hRowp5gUZZEt
 ---
