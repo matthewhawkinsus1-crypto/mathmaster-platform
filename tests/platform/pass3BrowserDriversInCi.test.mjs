@@ -89,6 +89,7 @@ const DRIVERS = [
   ['student-teacher-journeys.yml', 'pass3-student-journeys', 'a11yApp', ['teacherWorkflow/askMyTeacherJourneys']],
   // The support evidence report, read from the PDF it prints.
   ['student-teacher-journeys.yml', 'teacher-case-review', 'teacher', ['teacherWorkflow/supportReportPrintJourneys']],
+  ['student-teacher-journeys.yml', 'teacher-case-review', 'teacher', ['teacherWorkflow/caseReviewPrintJourneys']],
   // Create and Assign speaks to a teacher, first try included.
   ['student-teacher-journeys.yml', 'teacher-case-review', 'teacher', ['teacherWorkflow/createAndAssignWordsJourneys']],
   // The Google Classroom page counts its steps in order.

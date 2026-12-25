@@ -403,6 +403,11 @@ jobs:
         env:
           PLAYWRIGHT_MODULE: playwright
         run: node tests/browser/teacherWorkflow/supportReportPrintJourneys.mjs
+      - name: Every printed page of a case review says whose it is
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+        run: node tests/browser/teacherWorkflow/caseReviewPrintJourneys.mjs
       - name: Create and Assign speaks to a teacher
         if: ${{ !cancelled() }}
         env:

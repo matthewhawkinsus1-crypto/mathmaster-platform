@@ -356,7 +356,7 @@ export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork
 
       {(hasClass || needsYou.length > 0) && <section aria-labelledby="tn-needs" className="tn-needs">
         <h3 id="tn-needs" className="tn-needs__title">
-          Needs you {needsYou.length > 0 && <span className="tw-muted">({needsYou.length})</span>}
+          Waiting for you {needsYou.length > 0 && <span className="tw-muted">({needsYou.length})</span>}
         </h3>
         {/* "Nothing" is said only when every source of this list was read whole; else what was checked (homeModel.js needsYouEmptyLine). */}
         {emptyLine && <p className="tn-empty">{emptyLine}</p>}

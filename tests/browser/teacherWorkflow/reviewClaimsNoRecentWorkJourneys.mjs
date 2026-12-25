@@ -77,6 +77,7 @@ for (const [label, width, height] of [['laptop', 1366, 900], ['phone', 390, 844]
   check(/Extra practice with a skill from the course\./.test(await reason.innerText()), `${label}: the teacher reads the same reason`, await reason.innerText());
   const told = await recentWork(page);
   check(!told, `${label}: nothing on the teacher's page speaks of recent work`, told);
+  check(!/foundation gaps/i.test(await page.locator('body').innerText()), `${label}: no count of foundation gaps, which nothing works out`);
   await shot(page, `teacher-${label}`);
   await context.close();
 }

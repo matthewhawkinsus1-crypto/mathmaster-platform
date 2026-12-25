@@ -66,7 +66,7 @@ export const TYPE_LABEL = Object.freeze({
   testCycle: 'Test Cycle (secure test)',
 });
 
-export const WEIGHT_POLICY_NOTE = 'Within an assignment MathMaster weights questions by their question weight. Each lesson section is a separate gradebook item; its category and weight are set in the gradebook (TEAMS), not in MathMaster.';
+export const WEIGHT_POLICY_NOTE = 'Within an assignment MathMaster weights questions by their question weight. Each lesson section is a separate gradebook item; its category and weight are set in the official gradebook, not in MathMaster.';
 
 /** Earlier half vs later half of a dated series; needs ≥ 4 points over ≥ 2 weeks. */
 export const trendOf = (points = [], { threshold = 10 } = {}) => {
@@ -485,6 +485,7 @@ export const buildStudentCaseReview = ({
   });
 
   const timeline = buildCaseTimeline({
+    nowMs: now,
     assignments: entries.map((entry) => ({
       row: entry.supportRow,
       questions: entry.questions,
