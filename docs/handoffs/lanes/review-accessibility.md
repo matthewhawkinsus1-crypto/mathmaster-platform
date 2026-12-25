@@ -2215,7 +2215,7 @@ Each has ledger 0 from main, the order test and every Discipline platform test. 
 - **It adds nothing to the first load:** 0 bytes on all three pages.
 - **Driven, rig `308fa23a5` with its repair for #1013, no alarm:** the ten buttons above that change or ask something save or ask once, held for 12 repeats and for 13, and end where one press ends. The journey `heldEnter`, 1366 and 390, light and dark: 4 of 4; without the guard 0 of 4.
 - **Three forms before this one are VOID.** `4a7b37ad0655` missed the "Are you sure?" box (audit three). The next, never pushed, sat in a file drawn only once Find is opened: **it stopped nothing, and the platform test passed all the same**; only the browser showed it. `3f89da27816e`, never pushed, worked, cost 93 bytes and broke two of main's checks, which were not edited.
-- **Checks:** 1,493 related platform tests, ledger, order test, lint. The CI jobs were starting when this was written.
+- **Checks:** 1,493 related platform tests, ledger, order test, lint. CI jobs on this tree, 6 of 6 pass, 65 commands, no alarm (20:18 UTC): `polish-screens`, `teacher-new-view`, `private-controls`, `browser-teacher-a11y-sweep` 1 to 3.
 - **Audit three: TAKE, 19:50 UTC,** driven in both views with the guard on and off.
 
 # Part 43: SET A, faults (Q540), joined by this lane (25 December)
