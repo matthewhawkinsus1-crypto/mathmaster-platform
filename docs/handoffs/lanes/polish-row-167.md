@@ -29,7 +29,7 @@ The browser runs below stay on their own trees, by the lead's note. The only cha
 | The platform tests those commits changed, and my own, `touchSurvivesScreenshots` among them | `b8bbcc271c84` | 180 of 180 |
 | Ten browser jobs, `polish-screens` among them | `e0787f437bfe`, on `3ddc815015ae` | 10 of 10 pass, no alarm |
 
-**My own checks on `b8bbcc271c84`, rig proved, no alarm:** `closedVerdictChip` 142 of 142; `bellSchedulePhone` passes in all 7 settings; `newStudentViewBarText` 54 of 54; `closedVerdictInSight` 148 of 148 in today's student view and 148 of 148 in the new one. **Then, still running at 22:40 UTC,** six browser jobs: `polish-screens`, `submit-and-finish`, `student`, `student-runtime-2`, `pass3-student-screens-2`, `keyboard-and-names`. The Submit rule on the question screen is new on this base. The full suite is not repeated.
+**My own checks on `b8bbcc271c84`, rig proved, no alarm:** `closedVerdictChip` 142 of 142; `bellSchedulePhone` passes in all 7 settings; `newStudentViewBarText` 54 of 54; `closedVerdictInSight` 148 of 148 in today's student view and 148 of 148 in the new one. **Then six browser jobs, 6 of 6 pass, no alarm (22:09 to 23:20 UTC):** `polish-screens`, `submit-and-finish`, `student`, `student-runtime-2`, `pass3-student-screens-2`, `keyboard-and-names`. `polish-screens` took 29 minutes here beside another job; CI stops it at 30. The full suite is not repeated.
 
 ## The base before it: the integrator's second joined set, `92c7fee40ce2` (tree `4332f4695177`), told 20:00 UTC on 25 December
 
