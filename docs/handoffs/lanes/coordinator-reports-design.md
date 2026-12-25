@@ -10,6 +10,8 @@ Branch `claude/lane-coordinator-reports-design`, from `main` at `3c11bfcef`. Rep
 
 **Everything applies with the same bytes except EV-1 and EV-1-VITE.** One row of its, in the list of switches, stood at the end of a table others add to. I moved the row up the table; no other line changed. EV-1 is now sha256 `d079324785a61379d00f1d6e863b165a72acbfb562f82386ea121d1d11894890`, tree `42b3c72718c4`. EV-1-VITE's three lines moved beside new neighbors in `vite.config.js`: sha256 `5732286ef3f6ef9c68ed6f69a6be4fa7f2abebd3e65f85068de1e5e38078489b`, tree `94c4a6ad2273`. (The commit before this one, `27ba4f747`, still held its old file, which does not apply.) All trees: `slice-patches/README.md`. 536 platform tests on EV-1's screens pass there; ledger exit 0 and the order test for every row.
 
+**Audit three, 20:26:** "on 92c7fee40ce2: EV-1 d079324785a6 and EV-1-VITE 5732286ef3f6 CONFIRMED, trees 42b3c72718c4 and 94c4a6ad2273; EV-1C, CR-1 and CR-1-VITE CONFIRMED with your trees. Ledger 0 on each."
+
 **Finished since the last entry:**
 
 - **`SECOND-SCHOOL-TRUE-WORDS`,** on `6542e086487e`, old rig `308fa23a5`: 11 CI jobs asked, 11 ran, 11 pass, no alarm, `polish-screens` among them.
