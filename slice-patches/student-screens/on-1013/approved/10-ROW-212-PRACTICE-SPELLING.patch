@@ -1,4 +1,4 @@
-From c0f14d388a0a4d73ff425d91935cb85181eeaf09 Mon Sep 17 00:00:00 2001
+From aba111e3adc2b89ae66930a220b47f85e84598db Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 18:36:00 +0000
 Subject: [PATCH] "Practice", not "practise", on student screens
@@ -60,8 +60,9 @@ Claude-Session: https://claude.ai/code/session_01L3q7PNrjX5RPPPVm3uWqWv
  tests/platform/pathSessionEndWiring.test.mjs     |  2 +-
  tests/platform/pathTopicBrowserWiring.test.mjs   |  4 ++--
  tests/platform/secureResultsWiring.test.mjs      |  2 +-
+ .../teacherReadsTheStudentsPath.test.mjs         |  6 +++---
  tests/platform/wheelRetentionMark.test.mjs       |  2 +-
- 54 files changed, 132 insertions(+), 65 deletions(-)
+ 55 files changed, 135 insertions(+), 68 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/student-screens-american-spelling.md
  create mode 100644 docs/plans/switch-ledger/src/components/assessment/SecureExamReview.jsx.json
  create mode 100644 docs/plans/switch-ledger/src/components/student/CCMRReadinessWheel.jsx.json
@@ -74,7 +75,7 @@ Claude-Session: https://claude.ai/code/session_01L3q7PNrjX5RPPPVm3uWqWv
 
 diff --git a/docs/plans/switch-ledger/notes/student-screens-american-spelling.md b/docs/plans/switch-ledger/notes/student-screens-american-spelling.md
 new file mode 100644
-index 000000000..3e87d47a3
+index 000000000..d5d75113c
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/student-screens-american-spelling.md
 @@ -0,0 +1,16 @@
@@ -91,9 +92,9 @@ index 000000000..3e87d47a3
 +
 +Spelling only: no other word, no rule and no number changes.
 +
-+**Left as they are, still in the British spelling:** Recovery's sentences (the Recovery lane has those files); one line in `functions/shared/weeklyPathGrade.mjs` ("Anything else you practise this week is extra."), which the server also uses; the skill name "Recognising linear data" (`functions/shared/pathSkillLabels.mjs`); and most teachers' screens. One line a teacher reads does change, because the students' tab draws it for them too: "Student can practice this".
++**Left as they are, still in the British spelling:** one line in `functions/shared/weeklyPathGrade.mjs` ("Anything else you practise this week is extra."), which the server also uses; the skill name "Recognising linear data" (`functions/shared/pathSkillLabels.mjs`); and most teachers' screens. Two lines a teacher reads do change, because the students' tab draws them too: "Student can practice this" and "Mastered already. The student can practice any of them again."
 +
-+Held by the tests and browser drivers that read these words: `pathMap`, `pathSessionEndWiring`, `secureResultsWiring`, `pathTopicBrowserWiring`, `myMathPathProgress`, `pathTopicBrowser`, `afterLastMiss`.
++Held by the tests and browser drivers that read these words: `pathMap`, `pathSessionEndWiring`, `secureResultsWiring`, `pathTopicBrowserWiring`, `teacherReadsTheStudentsPath`, `myMathPathProgress`, `pathTopicBrowser`, `afterLastMiss`.
 diff --git a/docs/plans/switch-ledger/src/components/assessment/SecureExamReview.jsx.json b/docs/plans/switch-ledger/src/components/assessment/SecureExamReview.jsx.json
 new file mode 100644
 index 000000000..54414f861
@@ -965,6 +966,31 @@ index 591dfdfc1..ff7fd0599 100644
    // A practice test, and only a practice test, gets the estimate.
    assert.match(reviewScreen, /const estimate = practiceTestScoreReport\(review\);/);
    assert.match(reviewScreen, /\{estimate && <PracticeEstimate report=\{estimate\} \/>\}/);
+diff --git a/tests/platform/teacherReadsTheStudentsPath.test.mjs b/tests/platform/teacherReadsTheStudentsPath.test.mjs
+index 20702d29a..02cb35528 100644
+--- a/tests/platform/teacherReadsTheStudentsPath.test.mjs
++++ b/tests/platform/teacherReadsTheStudentsPath.test.mjs
+@@ -122,7 +122,7 @@ test('a teacher is offered no Start on any tab, and the student keeps each one',
+     offered += buttons(html(component(), props())).filter((label) => STARTS.test(label)).length;
+   }
+   // The two that are easy to miss: the skill to strengthen first, and a check that is due.
+-  assert.ok(buttons(html(c.Topics, topicProps())).some((label) => /Practise /.test(label)));
++  assert.ok(buttons(html(c.Topics, topicProps())).some((label) => /Practice /.test(label)));
+   assert.ok(buttons(html(c.Check, { pendingProbes: [probe], onLaunchQuickCheck: nothing })).every((label) => STARTS.test(label)));
+   assert.ok(offered > 15, `the student is still offered ${offered}`);
+ });
+@@ -177,9 +177,9 @@ test('the headings and notes are the approved ones, and the student\'s are as th
+     [c.LearningPath, pathProps, 'Pick any of these. They stay open even when something else needs work first.', 'The student can pick any of these, even when something else needs work first.'],
+     [c.LearningPath, pathProps, 'Ahead of your class, and earned.', 'Ahead of the class, and earned.'],
+     [c.LearningPath, pathProps, 'You have already shown these. A couple of questions is enough to keep them counted.', 'The student has already shown these. A couple of questions is enough to keep them counted.'],
+-    [c.LearningPath, pathProps, 'Yours already. You can practise any of them again whenever you want to.', 'Mastered already. The student can practise any of them again.'],
++    [c.LearningPath, pathProps, 'Yours already. You can practice any of them again whenever you want to.', 'Mastered already. The student can practice any of them again.'],
+     [c.Week, weekProps, 'Do this next', 'Next for the student'],
+-    [c.Dashboard, dashboardProps, 'Choose any part of the wheel to practise. Your Path will suggest a focus once your class position is set.', 'Choose any part of the wheel to see its skills. A focus is suggested once the class position is set.'],
++    [c.Dashboard, dashboardProps, 'Choose any part of the wheel to practice. Your Path will suggest a focus once your class position is set.', 'Choose any part of the wheel to see its skills. A focus is suggested once the class position is set.'],
+     [c.Dashboard, dashboardProps, 'Topics on your wheel', 'Topics on the wheel'],
+     [c.Topics, topicProps, 'Every skill in your course', 'Every skill in the course'],
+     [c.Progress, () => ({}), "How your skills have grown, and the weeks you've hit.", "How the student's skills have grown, and the weeks they met their goal."],
 diff --git a/tests/platform/wheelRetentionMark.test.mjs b/tests/platform/wheelRetentionMark.test.mjs
 index 049360f02..a8ab452d2 100644
 --- a/tests/platform/wheelRetentionMark.test.mjs

@@ -824,16 +824,18 @@ Base by the lanes lead's note of 18:40 UTC: pull request #1013, commit `3ddc8150
 | 07-PATH-MENU-AT-THE-LEFT | `82a77afdff0e793caae3d42fe5a29430d760bff706935f18ad2911c7fa015aa1` | `2436740e301a` | Q347 |
 | 08-ROW-416-PATH-TABS-ONE-ROW | `1bcb14168a33dacc2b24c161f09a0aaef032755675cc32d1a6ab66ff3ce154f8` | `30d03eafd05d` | group 4, O59 |
 | 09-HISTORY-NO-ANSWERS-YET | `4850dd54b8a3dea85547b0154b9241d9ee46cf943919905168bcab84dee13406` | `d30569b2c024` | group 14, S9 |
-| 10-ROW-212-PRACTICE-SPELLING | `f3a492d3d4af4642e082aa6577180db1dc0e6d57954514d6ef3021d100709862` | `b87ba8ea9715` | group 14, S6 |
-| 11-WORDS-START-AT-THE-LEFT | `4d723cd3c82748f06bf84d5081cf78b6988d3c45cdd4ee66f503d66e704c8c69` | `22b9150d3a13` | group 14, S8, but for 18px of space |
-| 12-ROW-210-ROUND-NOT-DRAWN | `c687f43bd5c39967aacb82b7ade691bc8699bb48b3e915beaa008f2a65429eab` | `891dafbc97f5` | group 14, S4, but for the red label |
-| 13-ROW-286-NO-GRAPH-PRAISED | `20400fba0d105b988325651f0e1214b10374053a077ef54436063ec70b98a09e` | `c2fc090f6367` | OWNER-GATED |
-| 14-ROW-261-PHONE-DIGIT-PAD | `fc69cdbfaf5ec0667e2810860548a3b5591ba5f4682426af44623229ccf959ed` | `7dbaf65239a8` | OWNER-GATED |
+| 10-ROW-212-PRACTICE-SPELLING | `a9a1d0946517901aa1971ef6ec8ccd8c346c9baed01aa3f39e8580984c169804` | `008adc131e30` | group 14, S6 |
+| 11-WORDS-START-AT-THE-LEFT | `4d723cd3c82748f06bf84d5081cf78b6988d3c45cdd4ee66f503d66e704c8c69` | `063e2a9adc84` | group 14, S8, but for 18px of space |
+| 12-ROW-210-ROUND-NOT-DRAWN | `c687f43bd5c39967aacb82b7ade691bc8699bb48b3e915beaa008f2a65429eab` | `dfefdf70079d` | group 14, S4, but for the red label |
+| 13-ROW-286-NO-GRAPH-PRAISED | `20400fba0d105b988325651f0e1214b10374053a077ef54436063ec70b98a09e` | `9423ffa6b9ff` | OWNER-GATED |
+| 14-ROW-261-PHONE-DIGIT-PAD | `fc69cdbfaf5ec0667e2810860548a3b5591ba5f4682426af44623229ccf959ed` | `092a42d59728` | OWNER-GATED |
 
 - **Joined by hand:** 04 (the words are also what a screen reader is told now), 05 (its browser check only), 06 (one line of the Enter list, one test line), 10 (#1003's own sentences spelled the American way too). In 08 two ledger records became one. The rest: ledger records only.
 - **11, 12:** the owner said yes to S8 and S4; the lanes lead asks him about the one thing each does beyond its line. **13:** asked at 17:56 UTC.
 - **14, new, row 261:** on a phone held upright the keypad's digits run "7 8 9 4 5 6" on one row and "1 2 3 0" on the next. They become a number pad, three to a row, the other keys beside and under it. No key, name, size or order of keys changes. Question: "On a phone, may the number keys under an answer box stand as on a calculator: 7 8 9, 4 5 6, 1 2 3, 0? Yes or no." Pictures follow with its browser check.
-- Running: the platform tests that name a changed file; `polish-screens` and the jobs that open the changed screens on `b87ba8ea9715`.
+- **10 was cut a second time (19:10 UTC), and 11 to 14 now stand on it.** The first cut turned `teacherReadsTheStudentsPath.test.mjs`, which came with #1003, red in two places. It quotes three sentences with "practise". **Test edited:** lines 125, 180 and 182, that word only, to "practice". Nothing else moved but this patch's own note: the product lines are those of `b87ba8ea9715`.
+- 428 platform and tools test files that name a changed file, on the first cut of all twenty-four (`7dbaf65239a8`): 4,633 run, 4,631 passed, those 2 failed. On the second cut the file passes, 7 of 7; the other 427 were not run again.
+- Running: `polish-screens` and five jobs that open the changed screens, on `b87ba8ea9715` (the same product lines as `008adc131e30`).
 
 ## Polish notes
 
