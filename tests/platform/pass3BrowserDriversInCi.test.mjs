@@ -53,6 +53,8 @@ const DRIVERS = [
     // and each had failed since 10 to 13 October. What they show is worked out
     // in functions/shared, which this workflow's area reaches.
     'pathProgressTruth', 'pathSessionEnd', 'myMathPathProgress',
+    // College and Career's plan and search box (polish walk row 480), by hand only until then.
+    'ccmrPlanHub',
   ]],
   ['student-runtime-browser-gates.yml', 'pass3-secure-screens', 'self', ['secureResults', 'secureExamNavigation']],
   // CI10: the M2 T2 lessons' every question, laptop and phone, and their tries.
@@ -354,7 +356,7 @@ test('a pull request that changes one of these drivers, or a page it opens, runs
     'afterLastMiss', 'day1Systems', 'day2Nonunique', 'assignmentMobile', 'studentHomeToday', 'studentGradesRaise',
     'studentResultUpNext', 'studentWhatChanged', 'gradeCenterMobile', 'secureResults', 'secureExamNavigation',
     'secureAccessParity', 'stepNotQueued', 'toolOutcomeReach', 'feedbackReasons2', 'toolChoiceGroups', 'mathBoxFocus',
-    'stepAlgebraFirstOperand', 'workflowStepEnter', 'pathProgressTruth', 'pathSessionEnd', 'myMathPathProgress'].forEach((driver) => {
+    'stepAlgebraFirstOperand', 'workflowStepEnter', 'pathProgressTruth', 'pathSessionEnd', 'myMathPathProgress', 'ccmrPlanHub'].forEach((driver) => {
     for (const file of [`tests/browser/${driver}.mjs`, `tests/browser/${driver}.html`]) {
       assert.ok(runsOnPullRequest(gates, file), `a change to ${file} runs the gates`);
     }
@@ -363,6 +365,7 @@ test('a pull request that changes one of these drivers, or a page it opens, runs
   // the grade so far and its label, which sessions count toward a week, the
   // weeks hit, and the session's review.
   ['tests/browser/pathProgressTruthMain.jsx', 'tests/browser/pathSessionEndMain.jsx', 'tests/browser/myMathPathProgressMain.jsx',
+    'tests/browser/ccmrPlanHubMain.jsx',
     'functions/shared/weeklyPathGrade.mjs', 'functions/shared/weeklyPathCompletion.mjs', 'functions/shared/weeklyPathHistory.mjs',
     'functions/shared/pathSessionRecap.mjs'].forEach((file) => {
     assert.ok(runsOnPullRequest(gates, file), `a change to ${file} runs the gates`);
