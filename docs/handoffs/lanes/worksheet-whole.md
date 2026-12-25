@@ -2,6 +2,23 @@
 
 Branch `claude/lane-worksheet-whole`, from `main` at `870b3d78159b`. Newest first. Every patch here **waits for the owner's yes**.
 
+## 2026-12-26, 00:00 UTC: the lines of a printed sheet (walk row 505)
+
+`WORKSHEET-25-LINES-SET-WELL.OWNER-GATED.patch`, `55f7485bfe007b77ca949c5a3f955b485c523cbb9a708273852f13addde522c7`, tree `27fced8c155f` on `07714767a9ef` (the third set's new head), `d7ed269b4024` on the fourth set. **OWNER-GATED:** every printed sheet. No server function, no new words. Ledger 0.
+
+![Before and after](worksheet-whole/lines-set-well-before-after.png)
+
+- The title's letters stand as written; the instruction runs across the page; the mark after a formula stays with it; a paragraph does not end on one short word.
+- Every built-in lesson, three sheets each, laid out in a browser: 171 sheets. On the first cut, 3,069 pages became 3,065, nothing crosses a page's foot and nothing runs wide. Student sheets, with the site's own type: 3 lines started with a mark, now none; 10 lines of one short word are gone.
+- The final cut also keeps the air round a tall line on an answer key. The same pass on it, and the platform tests, are running.
+- After 4D and 22, only its ledger records must be joined.
+
+**N9: claim dropped, nothing pushed.** The empty-states lane's `REFUSED-SAVES-SAID-PLAINLY` covers it.
+
+**Trees on `07714767a9ef`:** CAN-REOPEN `50aa5a16988b`, GRADE-CARD `98a662438093`, HEADING `b83d523e28e7`, OPENS-AT-ITS-TOP `263ebf440c6e`, WORKFLOW `a4ad34f19c2e`, WHY-THIS-STEP `06010855bfce`, 24.R2 `c6231c6c495d`.
+
+**Runs:** CAN-REOPEN, 326 platform files, 3,366 tests, 0 fail. `pass3-student-screens` in its new form passed on tree `07ee6e7c5f5f` (base `1d0c8fcc1c88`), 1,376 s.
+
 ## 2026-12-25, 23:15 UTC: three rows of the new student view (N82, N42 with N115, N29)
 
 `slice-patches/new-view-assignments-say-it-once/`, each alone on `1d0c8fcc1c88`. All behind `NEW_STUDENT_VIEW`, which is off. Server functions touched: none. First two: tree `4391c3ad9ac7` in either order.

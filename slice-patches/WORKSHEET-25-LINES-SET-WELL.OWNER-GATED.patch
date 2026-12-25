@@ -1,0 +1,252 @@
+From 5931fd14584e2eaa424c84f4f785b5e3b654eeb9 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 23:51:57 +0000
+Subject: [PATCH] Printed sheets: a mark stays with its formula, and the title
+ is set as written
+
+On a printed worksheet the lesson's title had its letters pushed together, the
+instruction at the top was held to half the page, a line could start with the
+full stop of the formula before it, and a paragraph could end on one short
+word. No word, number or question changes.
+
+Polish walk row 505. It waits for the owner's yes.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PRCVi2hRowp5gUZZEt
+---
+ .../notes/worksheet-lines-set-well.md         | 11 +++++
+ .../resources/assignmentWorksheetPdf.js.json  |  8 ++++
+ .../resources/worksheetLongContent.js.json    |  3 +-
+ .../resources/assignmentWorksheetPdf.js       | 19 +++++----
+ .../resources/worksheetLongContent.js         | 18 ++++++++
+ tests/platform/worksheetLongContent.test.mjs  | 41 ++++++++++++++++++-
+ 6 files changed, 91 insertions(+), 9 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/worksheet-lines-set-well.md
+
+diff --git a/docs/plans/switch-ledger/notes/worksheet-lines-set-well.md b/docs/plans/switch-ledger/notes/worksheet-lines-set-well.md
+new file mode 100644
+index 0000000000..f3485cb99e
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/worksheet-lines-set-well.md
+@@ -0,0 +1,11 @@
++# The lines of a printed sheet (lane: worksheets; polish walk row 505)
++
++Box **a**: every printed worksheet, teacher copy and answer key, with no switch. **It waits for the owner's yes.**
++
++**What was wrong:** the lesson's title was set with its letters pushed together, as the site's own large headings are. "Show your work. Submit answers in MathMaster unless your teacher says otherwise." was held to half the page and took two lines. A line could start with the full stop of the formula before it, or hold only "k?".
++
++**What changes:** the title's letters stand as they are written, the instruction runs across the page, a mark stays with its formula, and a paragraph does not end on one short word. No word, number or question changes. A browser that does not know the last of these (`text-wrap: pretty`) prints as before.
++
++**Measured** on every built-in lesson, three sheets each, laid out in a browser: see the lane's page.
++
++Held by `tests/platform/worksheetLongContent.test.mjs`.
+diff --git a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdf.js.json b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdf.js.json
+index e564e7af99..e073217c64 100644
+--- a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdf.js.json
++++ b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdf.js.json
+@@ -1,5 +1,6 @@
+ [
+ {"key":"02c2066483f354af","at":"+497,3","box":"d","what":"Worksheet lane, its patches as one change: lines that more than one of them changed. What the printed sheet and the answer key say and how they look; each patch's own note says why."},
++{"key":"0679277437963803","at":"+578","box":"a","what":"Printed sheets and keys: no line starts with the mark that closed a formula, and none holds one short word; the title is set as written and the instruction runs across the page (walk row 505)"},
+ {"key":"126fc86eb983f92d","at":"+474,10","box":"d","what":"Worksheet lane, its patches as one change: lines that more than one of them changed. What the printed sheet and the answer key say and how they look; each patch's own note says why."},
+ {"key":"16d0efca5fd75e6b","at":"+33,47","box":"d","what":"Worksheet lane, its patches as one change: lines that more than one of them changed. What the printed sheet and the answer key say and how they look; each patch's own note says why."},
+ {"key":"176ae6a137fec7d1","at":"+94","box":"d","what":"Worksheet lane, patch 3: a question taller than a page flows onto the next, and no question stops the export. On main four built-in lessons cannot make a Teacher Copy and two of them no Answer Key. The student sheets of every built-in lesson keep every question whole on one page. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."},
+@@ -7,13 +8,17 @@
+ {"key":"1eee2362c4585e70","at":"+18,7","box":"d","what":"Worksheet lane, its patches as one change: lines that more than one of them changed. What the printed sheet and the answer key say and how they look; each patch's own note says why."},
+ {"key":"205c6ed78f7ce9f4","at":"+310","box":"d","what":"Worksheet lane, patch 6: a page waits for its fonts, and for the regular weight html2canvas stands letters on, so the first PDF's mathematics is not drawn low like a subscript. 8 seconds at most. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."},
+ {"key":"2612486154e1f6cd","at":"+100","box":"d","what":"Worksheet lane, patch 3: a question taller than a page flows onto the next, and no question stops the export. On main four built-in lessons cannot make a Teacher Copy and two of them no Answer Key. The student sheets of every built-in lesson keep every question whole on one page. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."},
++{"key":"26c20ab9c089bf7e","at":"+9","box":"a","what":"Printed sheets and keys: no line starts with the mark that closed a formula, and none holds one short word; the title is set as written and the instruction runs across the page (walk row 505)"},
+ {"key":"2dc53a3e03daa046","at":"+82,4","box":"d","what":"Worksheet lane, its patches as one change: lines that more than one of them changed. What the printed sheet and the answer key say and how they look; each patch's own note says why."},
+ {"key":"31c0b2c7dde1e65d","at":"+378","box":"d","what":"Worksheet lane, patch 7G: a question's parts stay with the graph, table or matrix they ask about, on every printed page. Paper only. Test: worksheetPagesAsRead.test.mjs."},
+ {"key":"37f7f5deb3c5b339","at":"+485,10","box":"d","what":"Worksheet lane, its patches as one change: lines that more than one of them changed. What the printed sheet and the answer key say and how they look; each patch's own note says why."},
+ {"key":"3d34a430c7cb6e7a","at":"+182","box":"d","what":"Worksheet lane, patch 3: a question taller than a page flows onto the next, and no question stops the export. On main four built-in lessons cannot make a Teacher Copy and two of them no Answer Key. The student sheets of every built-in lesson keep every question whole on one page. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."},
+ {"key":"46b7f14eed1e08a9","at":"+306,4","box":"d","what":"Worksheet lane, its patches as one change: lines that more than one of them changed. What the printed sheet and the answer key say and how they look; each patch's own note says why."},
+ {"key":"478d917ba9cca4bf","at":"+8,5","box":"d","what":"Worksheet lane, its patches as one change: lines that more than one of them changed. What the printed sheet and the answer key say and how they look; each patch's own note says why."},
++{"key":"5ab470f2800edd9f","at":"+41,3","box":"a","what":"Printed sheets and keys: no line starts with the mark that closed a formula, and none holds one short word; the title is set as written and the instruction runs across the page (walk row 505)"},
++{"key":"6222a55f1faf6e6a","at":"+129","box":"a","what":"Printed sheets and keys: no line starts with the mark that closed a formula, and none holds one short word; the title is set as written and the instruction runs across the page (walk row 505)"},
+ {"key":"6293ae561d316c18","at":"+624,5","box":"d","what":"Worksheet lane, its patches as one change: lines that more than one of them changed. What the printed sheet and the answer key say and how they look; each patch's own note says why."},
++{"key":"6c7870f2ac70f263","at":"+564","box":"a","what":"Printed sheets and keys: no line starts with the mark that closed a formula, and none holds one short word; the title is set as written and the instruction runs across the page (walk row 505)"},
+ {"key":"751a7dcc49cd8f5f","at":"+172","box":"d","what":"Worksheet lane, patch 3: a question taller than a page flows onto the next, and no question stops the export. On main four built-in lessons cannot make a Teacher Copy and two of them no Answer Key. The student sheets of every built-in lesson keep every question whole on one page. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."},
+ {"key":"780bd0e658022bd3","at":"+313,13","box":"d","what":"Worksheet lane, its patches as one change: lines that more than one of them changed. What the printed sheet and the answer key say and how they look; each patch's own note says why."},
+ {"key":"78e41b16d99b0e2b","at":"+383","box":"d","what":"Worksheet lane, patch 7G: a question's parts stay with the graph, table or matrix they ask about, on every printed page. Paper only. Test: worksheetPagesAsRead.test.mjs."},
+@@ -21,7 +26,10 @@
+ {"key":"7c45fa6cf6cb15fb","at":"+133","box":"d","what":"Worksheet lane, patch 3: a question taller than a page flows onto the next, and no question stops the export. On main four built-in lessons cannot make a Teacher Copy and two of them no Answer Key. The student sheets of every built-in lesson keep every question whole on one page. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."},
+ {"key":"7cc06ae72d1b684b","at":"+436,2","box":"d","what":"Worksheet lane, its patches as one change: lines that more than one of them changed. What the printed sheet and the answer key say and how they look; each patch's own note says why."},
+ {"key":"7debe7d45d50d251","at":"+144","box":"d","what":"Worksheet lane, patch 3: a question taller than a page flows onto the next, and no question stops the export. On main four built-in lessons cannot make a Teacher Copy and two of them no Answer Key. The student sheets of every built-in lesson keep every question whole on one page. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."},
++{"key":"847b699a8d2e7061","at":"+154","box":"a","what":"Printed sheets and keys: no line starts with the mark that closed a formula, and none holds one short word; the title is set as written and the instruction runs across the page (walk row 505)"},
++{"key":"85b9a1742a7b5f82","at":"+85","box":"a","what":"Printed sheets and keys: no line starts with the mark that closed a formula, and none holds one short word; the title is set as written and the instruction runs across the page (walk row 505)"},
+ {"key":"868415eba2a287c0","at":"+368","box":"d","what":"Worksheet lane, patch 7G: a question's parts stay with the graph, table or matrix they ask about, on every printed page. Paper only. Test: worksheetPagesAsRead.test.mjs."},
++{"key":"89a9a9e242c0ea7b","at":"+48,3","box":"a","what":"Printed sheets and keys: no line starts with the mark that closed a formula, and none holds one short word; the title is set as written and the instruction runs across the page (walk row 505)"},
+ {"key":"9313bb4a0558900d","at":"+542,3","box":"d","what":"Worksheet lane, its patches as one change: lines that more than one of them changed. What the printed sheet and the answer key say and how they look; each patch's own note says why."},
+ {"key":"a3ae0cc2b03158c1","at":"+339,96","box":"d","what":"Worksheet lane, its patches as one change: lines that more than one of them changed. What the printed sheet and the answer key say and how they look; each patch's own note says why."},
+ {"key":"ac2eb01ffef3e9b8","at":"+612,11","box":"d","what":"Worksheet lane, its patches as one change: lines that more than one of them changed. What the printed sheet and the answer key say and how they look; each patch's own note says why."},
+diff --git a/docs/plans/switch-ledger/src/platform/resources/worksheetLongContent.js.json b/docs/plans/switch-ledger/src/platform/resources/worksheetLongContent.js.json
+index af81c4e34c..1ed3eaffb0 100644
+--- a/docs/plans/switch-ledger/src/platform/resources/worksheetLongContent.js.json
++++ b/docs/plans/switch-ledger/src/platform/resources/worksheetLongContent.js.json
+@@ -1,3 +1,4 @@
+ [
+-{"key":"63410c125bc6e5a2","at":"+1,104 (added)","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."}
++{"key":"63410c125bc6e5a2","at":"+1,104 (added)","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
++{"key":"6387664d5bb1c29e","at":"+105,18","box":"a","what":"Printed sheets and keys: no line starts with the mark that closed a formula, and none holds one short word; the title is set as written and the instruction runs across the page (walk row 505)"}
+ ]
+diff --git a/src/platform/resources/assignmentWorksheetPdf.js b/src/platform/resources/assignmentWorksheetPdf.js
+index 0a82ebd8d9..cb9535a3e5 100644
+--- a/src/platform/resources/assignmentWorksheetPdf.js
++++ b/src/platform/resources/assignmentWorksheetPdf.js
+@@ -6,7 +6,7 @@ import { braceScriptGroups, latexEllipsis, latexFunctionNames, resolveMathDispla
+ import { stackDivisions } from '../../../functions/shared/stackDivisions.mjs';
+ import { PRINT_OUTPUT_MODES, worksheetFileName } from './assignmentWorksheetPdfModel.js';
+ import { graphsAcross, renderWorksheetVisual as drawVisual } from './assignmentWorksheetVisuals.js';
+-import { breakLongWords, formulaPieces, pictureCodeAsWords, wordPieces } from './worksheetLongContent.js';
++import { breakLongWords, formulaPieces, keepMarks, pictureCodeAsWords, wordPieces } from './worksheetLongContent.js';
+ import { answerLinePieces, withDrawnRoots, worksInDecimals } from './answerLineWords.js';
+ import { askedOnPaper } from './worksheetPaperWords.js';
+ import { flowQuestionsOntoPages, fontsArrived, squeezedRoom, whereTheyAre } from './worksheetPageFlow.js';
+@@ -38,12 +38,16 @@ const fitFormulas = (content) => {
+   content.querySelectorAll('[data-formula]').forEach((span) => {
+     const formula = latexFunctionNames(braceScriptGroups(span.dataset.formula, 'latex'));
+     delete span.dataset.formula;
+-    const room = span.parentElement.clientWidth;
++    // Held to the mark after it, a formula stands in a span, which has no width of its own to give.
++    const held = span.closest('[data-with-mark]');
++    const room = (held || span).parentElement.clientWidth;
+     const width = (node) => node.getBoundingClientRect().width;
+     const shrink = (node) => {
+       if (width(node) > room) node.style.fontSize = `${Math.floor((parseFloat(getComputedStyle(node).fontSize) * 100 * (room - 6)) / width(node)) / 100}px`;
+     };
+-    if (!room || width(span) <= room) return;
++    if (!room || width(held || span) <= room) return;
++    if (held) held.style.whiteSpace = 'inherit';
++    if (width(span) <= room) return;
+     const pieces = formulaPieces(formula);
+     if (pieces.length > 1) {
+       const line = el('span');
+@@ -78,7 +82,7 @@ const NAMES = { graph: 'graph', blankGraph: 'graph', graphChoices: 'graphs', num
+ const renderWorksheetVisual = (visual) => shown(drawVisual(visual), NAMES[visual?.kind] || 'picture');
+ 
+ const appendRichText = (parent, value, { size = 15, weight = 400 } = {}) => {
+-  const line = el('div', { fontSize: `${size}px`, fontWeight: String(weight), lineHeight: '1.45', whiteSpace: 'pre-wrap' });
++  const line = el('div', { fontSize: `${size}px`, fontWeight: String(weight), lineHeight: '1.45', whiteSpace: 'pre-wrap', textWrap: 'pretty' });
+   const text = withDrawnRoots(pictureCodeAsWords(value));
+   // Words that may take a page: in pieces, so that they can part between two.
+   const long = text.length > LONG_TEXT;
+@@ -122,6 +126,7 @@ const appendRichText = (parent, value, { size = 15, weight = 400 } = {}) => {
+     span.dataset.formula = formula;
+     line.appendChild(span);
+   });
++  keepMarks(line);
+   parent.appendChild(line);
+   return line;
+ };
+@@ -146,7 +151,7 @@ const airTallLines = (content) => {
+   const rows = [...content.querySelectorAll('[data-answer-line]')].map((row) => {
+     delete row.dataset.answerLine;
+     // MathLive's own element sets a line height too.
+-    return { row, formulas: [...row.children].flatMap((piece) => [...piece.children]).map((formula) => ({ formula, set: [formula, formula.firstElementChild].filter(Boolean) })) };
++    return { row, formulas: [...row.children].flatMap((piece) => [...piece.children]).map((node) => (node.dataset.withMark === undefined ? node : node.firstElementChild)).map((formula) => ({ formula, set: [formula, formula.firstElementChild].filter(Boolean) })) };
+   });
+   const each = (height) => rows.forEach(({ formulas }) => formulas.forEach(({ set }) => set.forEach((node) => { node.style.lineHeight = height; })));
+   each('0');
+@@ -556,7 +561,7 @@ const pageNode = ({ model, firstPage }) => {
+   const content = el('div', { width: `${CONTENT_WIDTH}px` });
+   if (firstPage) {
+     content.appendChild(el('div', { fontSize: '11px', fontWeight: '800', color: '#5f6368', letterSpacing: '.09em', textTransform: 'uppercase' }, `MathMaster ${model.documentLabel || 'Printable Assignment'}`));
+-    content.appendChild(el('h1', { fontSize: '26px', margin: '5px 0 8px', lineHeight: '1.15', color: 'inherit' }, model.title));
++    content.appendChild(el('h1', { fontSize: '26px', margin: '5px 0 8px', lineHeight: '1.15', letterSpacing: 'normal', color: 'inherit' }, model.title));
+     const meta = el('div', { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '4px 18px', fontSize: '12.5px', color: '#3c4043', paddingBottom: '12px', marginBottom: '14px', borderBottom: '2px solid #1a73e8' });
+     if (model.outputMode === PRINT_OUTPUT_MODES.STUDENT) {
+       meta.appendChild(el('div', {}, `Student: ${model.studentName || '____________________________'}`));
+@@ -570,7 +575,7 @@ const pageNode = ({ model, firstPage }) => {
+       meta.appendChild(el('div', {}, `Due: ${Number.isNaN(date.getTime()) ? String(model.dueAt) : date.toLocaleString()}`));
+     }
+     if (model.outputMode === PRINT_OUTPUT_MODES.STUDENT) {
+-      meta.appendChild(el('div', {}, 'Show your work. Submit answers in MathMaster unless your teacher says otherwise.'));
++      meta.appendChild(el('div', { gridColumn: '1 / -1' }, 'Show your work. Submit answers in MathMaster unless your teacher says otherwise.'));
+     }
+     content.appendChild(meta);
+   } else {
+diff --git a/src/platform/resources/worksheetLongContent.js b/src/platform/resources/worksheetLongContent.js
+index 058bad5376..d0c91da815 100644
+--- a/src/platform/resources/worksheetLongContent.js
++++ b/src/platform/resources/worksheetLongContent.js
+@@ -102,3 +102,21 @@ export const picturesNotPrinted = (question = {}) => {
+     ...(choices.length ? ['The choices have pictures that are not on this sheet'] : []),
+   ].map((line) => `${line}. Ask your teacher for ${line.startsWith('The') ? 'them' : 'it'}.`);
+ };
++
++/**
++ * The full stop, comma or colon that closes a formula stays on its line: a line may break after a formula, and some
++ * began with the mark. `line`: a paragraph as it is drawn, each formula a `[data-formula]` element.
++ */
++export const keepMarks = (line) => {
++  line.querySelectorAll('[data-formula]').forEach((formula) => {
++    const after = formula.nextSibling;
++    const marks = formula.style.display === 'block' || after?.dataset?.formula !== undefined ? '' : /^[.,;:!?)\]]*/.exec(after?.textContent || '')[0];
++    if (!marks) return;
++    const held = document.createElement('span');
++    held.style.whiteSpace = 'nowrap';
++    held.dataset.withMark = '';
++    after.textContent = after.textContent.slice(marks.length);
++    formula.replaceWith(held);
++    held.append(formula, marks);
++  });
++};
+diff --git a/tests/platform/worksheetLongContent.test.mjs b/tests/platform/worksheetLongContent.test.mjs
+index 87311d738a..c2c0d0daeb 100644
+--- a/tests/platform/worksheetLongContent.test.mjs
++++ b/tests/platform/worksheetLongContent.test.mjs
+@@ -8,7 +8,7 @@ import test from 'node:test';
+ import assert from 'node:assert/strict';
+ import { readFileSync } from 'node:fs';
+ import { fileURLToPath } from 'node:url';
+-import { breakLongWords, formulaPieces, pictureCodeAsWords, picturesNotPrinted, tableSetting, wordPieces } from '../../src/platform/resources/worksheetLongContent.js';
++import { breakLongWords, formulaPieces, keepMarks, pictureCodeAsWords, picturesNotPrinted, tableSetting, wordPieces } from '../../src/platform/resources/worksheetLongContent.js';
+ import { printableQuestionFromResolved } from '../../src/platform/resources/assignmentWorksheetPdfModel.js';
+ import { printedWorkspaces } from '../../src/platform/resources/assignmentWorksheetWorkspaces.js';
+ import { printedCards } from '../../src/platform/resources/assignmentWorksheetCards.js';
+@@ -68,6 +68,45 @@ test('a long formula parts at its own signs, never inside a bracket, a power or
+   assert.match(drawing, /const footOf = \(content\) => \{\s*fitFormulas\(content\);/);
+ });
+ 
++test('a mark that closes a formula stays on its line, said once; a formula shown on its own line is left', () => {
++  // A paragraph as the drawing makes it, without a browser: texts and formulas in order.
++  const paragraph = (...parts) => {
++    const line = { nodes: [] };
++    const next = (node) => line.nodes[line.nodes.indexOf(node) + 1] ?? null;
++    parts.forEach((part) => {
++      const node = typeof part === 'string' ? { textContent: part } : { textContent: part.formula, dataset: { formula: part.formula }, style: { display: part.display || 'inline-block' }, replaceWith(other) { line.nodes[line.nodes.indexOf(node)] = other; } };
++      Object.defineProperty(node, 'nextSibling', { get: () => next(node) });
++      line.nodes.push(node);
++    });
++    line.querySelectorAll = () => line.nodes.filter((node) => node.dataset?.formula !== undefined);
++    return line;
++  };
++  const kept = (...parts) => {
++    const before = globalThis.document;
++    globalThis.document = { createElement: () => ({ style: {}, dataset: {}, append(...inside) { this.inside = inside; } }) };
++    try {
++      const line = paragraph(...parts);
++      keepMarks(line);
++      return line.nodes.map((node) => (node.inside ? [node.style.whiteSpace, node.inside[0].dataset.formula, node.inside[1]] : node.textContent));
++    } finally { globalThis.document = before; }
++  };
++  assert.deepEqual(kept('Graph ', { formula: 'x+2y\\le 8' }, '. Then find its corners.'), ['Graph ', ['nowrap', 'x+2y\\le 8', '.'], ' Then find its corners.']);
++  assert.deepEqual(kept('(', { formula: 'm' }, '), ', { formula: 'b' }, '?'), ['(', ['nowrap', 'm', '),'], ' ', ['nowrap', 'b', '?'], '']);
++  assert.deepEqual(kept({ formula: 'x' }, ' and ', { formula: 'y' }), ['x', ' and ', 'y'], 'a word may go to the next line');
++  assert.deepEqual(kept({ formula: 'x', display: 'block' }, '. Then'), ['x', '. Then']);
++  assert.deepEqual(kept({ formula: 'x' }, { formula: '.5' }), ['x', '.5']);
++  // The drawing asks for it, and still measures a held formula against its own line and gives a tall one its air.
++  assert.match(drawing, /keepMarks\(line\);\s*parent\.appendChild\(line\)/);
++  assert.match(drawing, /const room = \(held \|\| span\)\.parentElement\.clientWidth/);
++  assert.match(drawing, /node\.dataset\.withMark === undefined \? node : node\.firstElementChild/);
++});
++
++test('the top of the sheet: a title set as written, the instruction across the page, and no last line of one short word', () => {
++  assert.match(drawing, /letterSpacing: 'normal', color: 'inherit' \}, model\.title\)/);
++  assert.match(drawing, /gridColumn: '1 \/ -1' \}, 'Show your work\./);
++  assert.match(drawing, /whiteSpace: 'pre-wrap', textWrap: 'pretty'/);
++});
++
+ const cellsOf = (columns, rows, text = (row, column) => String(row * column)) => [
+   Array.from({ length: columns }, (_, index) => `Week ${index + 1}`),
+   ...Array.from({ length: rows }, (_, row) => Array.from({ length: columns }, (_, index) => text(row, index))),
