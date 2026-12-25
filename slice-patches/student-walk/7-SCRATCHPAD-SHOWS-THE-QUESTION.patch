@@ -1,14 +1,16 @@
 diff --git a/docs/plans/switch-ledger/notes/walk-scratchpad-shows-the-question.md b/docs/plans/switch-ledger/notes/walk-scratchpad-shows-the-question.md
 new file mode 100644
-index 000000000..5279615d1
+index 000000000..a379da186
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/walk-scratchpad-shows-the-question.md
-@@ -0,0 +1,7 @@
+@@ -0,0 +1,9 @@
 +# The Scratchpad's card shows the question, not the answer boxes (polish walk row 247)
 +
 +Box **a**: a visible change with no switch. **It waits for the owner's yes** to merge.
 +
-+Where: any question, Scratchpad, the card "Current question". It read "… Find its slope and its y-intercept. Responses: Slope=, y-intercept=". The words from "Responses:" on, which repeat what has been typed so far, are left out. On a phone the card also stuck out past the right edge of the paper; it now stays on it. The drawing, and what is saved, do not change.
++Where: a question with answer boxes or a matching question, Scratchpad, the card "Current question". It read "… Find its slope and its y-intercept. Responses: Slope=, y-intercept=". The words from "Responses:" on, which repeat what has been typed so far, are left out. On a phone the card also stuck out past the right edge of the paper; it now stays on it. The drawing, and what is saved, do not change.
++
++**Not every tool is cured.** Only what follows "Response:", "Responses:" or "Matches:" is left out. A tool whose details end another way ("Points:" on a graph, for one) still shows them on the card, as today.
 +
 +**Held by:** `tests/platform/scratchpadShowsTheQuestion.test.mjs`; it fails on `main`.
 diff --git a/docs/plans/switch-ledger/src/ScratchpadOverlay.jsx.json b/docs/plans/switch-ledger/src/ScratchpadOverlay.jsx.json
