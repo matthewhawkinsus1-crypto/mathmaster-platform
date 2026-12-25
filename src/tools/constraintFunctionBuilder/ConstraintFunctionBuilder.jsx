@@ -6,7 +6,7 @@ import useMathUndoHistory, { questionUndoResetKey } from '../../platform/workVie
 import ToolShell, { Panel, ResultPill, TaskCard, HintPanel, ToolSplit, controlStep } from '../shared/ToolShell';
 import CoordinatePlane from '../shared/CoordinatePlane';
 import useToolSubmission from '../shared/useToolSubmission';
-import { useOwnHintLadder, useToolRuntimeContext, SubmitText } from '../shared/ToolRuntimeContext';
+import { useOwnHintLadder, useToolRuntimeContext, SubmitText, SubmitButton } from '../shared/ToolRuntimeContext';
 import useReportToolWork from '../shared/useReportToolWork.js';
 import { gradeToolCheck } from '../shared/sharedToolGrading.js';
 import constraintFunctionGrader from '../../../functions/shared/serverGrading/tools/constraintFunctionBuilder.mjs';
@@ -211,7 +211,7 @@ export default function ConstraintFunctionBuilder({ questionData = {}, onAction 
             ) : null}
           </div>
 
-          <button
+          <SubmitButton
             data-mm-enter-action="submit"
             type="button"
             onClick={check}
@@ -225,7 +225,7 @@ export default function ConstraintFunctionBuilder({ questionData = {}, onAction 
             }}
           >
             <SubmitText>Check this model</SubmitText>
-          </button>
+          </SubmitButton>
           {!hasEdited && (
             <div style={{ marginTop: 8, fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-text-muted)', textAlign: 'center' }}>
               Make at least one mathematical choice or parameter change before submitting.

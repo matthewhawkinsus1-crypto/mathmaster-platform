@@ -69,10 +69,12 @@ test('TOOL-13: every wrapped tool\'s Check carries a mark the mirror finds', () 
   assert.match(TOOL_CHECK_SELECTOR, /button\[data-work-view-check="true"\]/);
   // The three whose button had neither attribute (adding data-primary-answer-action would also change Enter).
   const read = (path) => executableSource(readFileSync(new URL(`../../src/tools/${path}`, import.meta.url), 'utf8'));
-  assert.match(read('openSortBoard/OpenSortBoard.jsx'), /<button type="button" data-work-view-check="true" onClick=\{check\}/);
+  assert.match(read('openSortBoard/OpenSortBoard.jsx'), /<SubmitButton type="button" data-work-view-check="true" onClick=\{check\}/);
   const match = read('representationMatch/RepresentationMatch.jsx');
-  assert.equal((match.match(/<button type="button" data-work-view-check="true" onClick=\{check\}/g) || []).length, 6);
-  assert.doesNotMatch(match, /<button type="button" onClick=\{check\}/);
+  assert.equal((match.match(/<(?:button|SubmitButton) type="button" data-work-view-check="true" onClick=\{check\}/g) || []).length, 6);
+  assert.doesNotMatch(match, /<(?:button|SubmitButton) type="button" onClick=\{check\}/);
+  // The shared button hands every attribute it is given to the real one.
+  assert.match(read('shared/ToolRuntimeContext.jsx'), /export const SubmitButton = \(\{ disabled = false, children, \.\.\.props \}\) => \{[^]*?<button \{\.\.\.props\} disabled=/);
   assert.match(read('representationBridge/LinearMultipleRepresentationsBoard.jsx'), /data-work-view-check="true"\s*onClick=\{handleSubmit\}/);
 });
 

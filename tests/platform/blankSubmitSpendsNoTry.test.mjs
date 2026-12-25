@@ -145,6 +145,43 @@ test('GENERATED: work recorded from real edits is never called blank while it ho
 });
 
 /*
+ * A keyboard student gets to the closed button and hears why. `disabled` would
+ * take it out of Tab's way and answer no press, so no tool may use it while
+ * nothing is entered, and every tool's button carries the shared closing
+ * (SubmitText, or useBlankSubmitRef on the button itself). With something
+ * entered, a tool that waits for complete work still waits. (Work View's side
+ * list repeats Submit; the tool's own button is in that view too.)
+ */
+const WAITS_FOR_COMPLETE_WORK = [
+  'constraintFunctionBuilder', 'dataModelingLab', 'expressionMeaning', 'graphing2', 'linearTableWorkbench',
+  'matrixLab', 'openSortBoard', 'radicalWorkshop', 'representationBridge', 'representationMatch',
+  'responseFormats', 'systemsWorkspace', 'transformationsLab',
+];
+const NO_SUBMIT_WHILE_UNTOUCHED = ['solutionReview2']; // it has none at all
+const BLANK_WORDS = 'Submit — enter an answer first';
+const buttonsSaying = (html, words) => [...html.matchAll(/<button\b[^>]*>(?:(?!<\/button>).)*<\/button>/gs)].map(([button]) => button).filter((button) => button.includes(words) && !button.includes('data-work-view-action='));
+const isDisabled = (button) => /^<button\b[^>]*\sdisabled=""/.test(button);
+test('GENERATED: with nothing entered, every tool\'s Submit can be reached by Tab and carries the shared closing', async () => {
+  const wrong = [];
+  const closed = new Set();
+  const waits = new Set();
+  for (const question of allScenes()) {
+    const blank = await renderer.open(question, { runtime: { blankSubmit: true, submitCost: 'uses 1 of 3 tries' } });
+    for (const button of buttonsSaying(blank.html, BLANK_WORDS)) {
+      closed.add(question.type);
+      if (isDisabled(button)) wrong.push(`${question.id}: disabled, so Tab skips it`);
+      if (!button.includes(`<span>${BLANK_WORDS}`) && question.type !== 'regressionCalculator') wrong.push(`${question.id}: without the shared closing`);
+    }
+    const entered = await renderer.open(question, { runtime: { submitCost: 'uses 1 of 3 tries' } });
+    if (buttonsSaying(entered.html, 'Submit — uses 1 of 3 tries').some(isDisabled)) waits.add(question.type);
+  }
+  assert.deepEqual(wrong, []);
+  assert.deepEqual([...waits].sort(), WAITS_FOR_COMPLETE_WORK, 'the tools that still wait once something is entered');
+  const silent = Object.keys(TOOL_GRADING_DECLARATIONS).filter((toolId) => !closed.has(toolId));
+  assert.deepEqual(silent, NO_SUBMIT_WHILE_UNTOUCHED, 'the tools that show no Submit on any untouched screen');
+});
+
+/*
  * One answer at a time: each top-level key of a real answer, set alone on the
  * untouched screen's work. The GRADER says whether that key held an answer (a
  * part it now reads as finished, or a higher mark), so a rule that ignores a

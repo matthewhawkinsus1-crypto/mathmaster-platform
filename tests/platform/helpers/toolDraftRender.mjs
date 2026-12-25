@@ -144,10 +144,11 @@ export async function openToolDraftRenderer({ cacheName = 'tool-drafts' } = {}) 
    * Open `question` on `record` (written to storage, as a reload reads it) or
    * on `raw` (handed to the cache as it is). `scopes` writes the records of
    * nested draft scopes beside it ({ scope: record }, as a 3×3 keeps its
-   * reduced 2×2's work). Every error React reports is collected; the render
+   * reduced 2×2's work). `runtime` is what the question frame tells the tool
+   * (ToolRuntimeProvider's props). Every error React reports is collected; the render
    * never rejects.
    */
-  const open = async (question, { record = null, raw = null, scopes = {} } = {}) => {
+  const open = async (question, { record = null, raw = null, scopes = {}, runtime = {} } = {}) => {
     opened += 1;
     const draftKey = `tool-draft-test-${opened}`;
     const key = `${draftKey}:work:tool`;
@@ -158,7 +159,7 @@ export async function openToolDraftRenderer({ cacheName = 'tool-drafts' } = {}) 
     const definition = toolRegistry.getToolDefinition(question.toolId || question.type);
     if (!definition) throw new Error(`toolDraftRender: ${question.id} opens ${question.toolId || question.type}, which is in no registry of its server`);
     const Tool = definition.component;
-    const element = React.createElement(ToolRuntimeProvider, { showImmediateFeedback: true },
+    const element = React.createElement(ToolRuntimeProvider, { showImmediateFeedback: true, ...runtime },
       React.createElement(ToolDraftScopeProvider, { draftKey },
         React.createElement(Tool, { questionData: question, onAction() {}, draftKey })));
     const previous = globalThis.window;

@@ -8,7 +8,7 @@ import useViewportWidth from '../../platform/mobile/useViewportWidth.js';
 import ToolShell, { Panel, ResultPill, TaskCard, HintPanel, ToolSplit } from '../shared/ToolShell';
 import CoordinatePlane from '../shared/CoordinatePlane';
 import useToolSubmission from '../shared/useToolSubmission';
-import { useHintsAllowed, useHostSubmitLabel, useMethodWithheld, useOwnHintLadder, useSubmitLabel, useToolRuntimeContext } from '../shared/ToolRuntimeContext';
+import { useHintsAllowed, useHostSubmitLabel, useMethodWithheld, useOwnHintLadder, useSubmitLabel, useToolRuntimeContext, SubmitButton, SubmitText } from '../shared/ToolRuntimeContext';
 import useReportToolWork from '../shared/useReportToolWork.js';
 import { gradeToolCheck } from '../shared/sharedToolGrading.js';
 import graphing2Grader, { readConstructionFeedback } from '../../../functions/shared/serverGrading/tools/graphing2.mjs';
@@ -527,9 +527,9 @@ export default function Graphing2({ questionData = {}, onAction }) {
           </dl>
 
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 16 }}>
-            <button type="button" onClick={check} disabled={constructionIncomplete} style={{ ...primaryButton, opacity: constructionIncomplete ? 0.5 : 1, cursor: constructionIncomplete ? 'not-allowed' : 'pointer' }}>
-              {checkLabel}
-            </button>
+            <SubmitButton type="button" onClick={check} disabled={constructionIncomplete} style={{ ...primaryButton, opacity: constructionIncomplete ? 0.5 : 1, cursor: constructionIncomplete ? 'not-allowed' : 'pointer' }}>
+              <SubmitText>{checkLabel}</SubmitText>
+            </SubmitButton>
             {/* "Undo last point" used to sit here. Universal Undo covers it
                 now: the platform control beside Submit takes the last plotted
                 point back, and unlike the local button it keeps working after a

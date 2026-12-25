@@ -22,7 +22,7 @@ import {
   studentTransformationSpec,
   transformedSourcePoints,
 } from './transformationsMath';
-import { SubmitText, useSubmitActionName } from '../shared/ToolRuntimeContext';
+import { SubmitButton, SubmitText, useSubmitActionName } from '../shared/ToolRuntimeContext';
 import FocusSafeButton from '../../components/common/FocusSafeButton.jsx';
 import { labGuidanceFor, labTaskFor, parameterKeysFor, parameterMissMessage } from './transformationsGuidance.js';
 import { START_OVER } from '../../platform/student/studentWords.js';
@@ -351,7 +351,7 @@ export default function TransformationsLab({ questionData = {}, onAction }) {
           <p>Read the transformed graph and recover its <strong>{parameterKeys.join(', ')}</strong> parameters.</p>
           {graph([x => evaluateTransformedFunction(investigationSpec, x)])}
           <div style={{ marginTop: 14 }}>{parameterFields(parameterValues, parameterSetters, parameterKeys)}</div>
-          <button type="button" onClick={check} disabled={identifyIncomplete} style={{ ...buttonStyle, marginTop: 12, opacity: identifyIncomplete ? 0.55 : 1 }}><SubmitText>Check parameters</SubmitText></button>
+          <SubmitButton type="button" onClick={check} disabled={identifyIncomplete} style={{ ...buttonStyle, marginTop: 12, opacity: identifyIncomplete ? 0.55 : 1 }}><SubmitText>Check parameters</SubmitText></SubmitButton>
           {identifyIncomplete ? <p style={{ marginBottom: 0, color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))' }}>Enter a number in every box to check.</p> : null}
         </> : null}
 
@@ -410,7 +410,7 @@ export default function TransformationsLab({ questionData = {}, onAction }) {
               in one press — so it stays. */}
           <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 12 }}>
             <FocusSafeButton onClick={clearPlottedPoints} enabled={plottedPoints.length > 0} style={{ ...buttonStyle, background: 'var(--mm-surface)', color: 'var(--mm-text-muted)', border: '1px solid var(--mm-border)' }}>{START_OVER}</FocusSafeButton>
-            <button data-mm-enter-action="submit" type="button" onClick={check} disabled={plotTransformIncomplete} style={{ ...buttonStyle, opacity: plotTransformIncomplete ? 0.55 : 1 }}><SubmitText>Check graph</SubmitText></button>
+            <SubmitButton data-mm-enter-action="submit" type="button" onClick={check} disabled={plotTransformIncomplete} style={{ ...buttonStyle, opacity: plotTransformIncomplete ? 0.55 : 1 }}><SubmitText>Check graph</SubmitText></SubmitButton>
           </div>
           <p style={{ marginBottom: 0, color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))' }}>{plottedPoints.length} of {expectedTransformedPoints.length} defining points plotted.</p>
         </> : null}

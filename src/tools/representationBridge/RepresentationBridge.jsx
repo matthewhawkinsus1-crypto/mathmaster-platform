@@ -3,7 +3,7 @@ import usePersistentToolState from '../shared/usePersistentToolState.js';
 import { draftNormalizer, draftShape as s } from '../shared/toolDraftShape.js';
 import ToolShell, { controlStep, Panel, ResultPill, TaskCard } from '../shared/ToolShell';
 import useToolSubmission from '../shared/useToolSubmission';
-import { useMethodWithheld, useToolRuntimeContext, SubmitText } from '../shared/ToolRuntimeContext';
+import { useMethodWithheld, useToolRuntimeContext, SubmitText, SubmitButton } from '../shared/ToolRuntimeContext';
 import useReportToolWork from '../shared/useReportToolWork.js';
 import { gradeToolCheck } from '../shared/sharedToolGrading.js';
 import representationBridgeGrader from '../../../functions/shared/serverGrading/tools/representationBridge.mjs';
@@ -778,7 +778,7 @@ function ClassicRepresentationBridge({ questionData = {}, onAction }) {
 
       <div style={{ marginTop: 18, display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
         <button type="button" onClick={startOver} style={{ ...button }}>Start over</button>
-        <button
+        <SubmitButton
           className="representation-bridge-submit"
           data-primary-answer-action="true"
           type="button"
@@ -787,7 +787,7 @@ function ClassicRepresentationBridge({ questionData = {}, onAction }) {
           style={{ ...button, background: readyToSubmit ? '#1a73e8' : '#dadce0', color: readyToSubmit ? '#fff' : 'var(--mm-text-muted)', border: 0 }}
         >
           <SubmitText>Check the bridge</SubmitText>
-        </button>
+        </SubmitButton>
         {feedback ? <ResultPill ok={feedback.isCorrect}>{feedback.isCorrect ? 'Every representation agrees' : 'Some representations need another look'}</ResultPill> : null}
       </div>
       {feedbackTiming === 'checkpoint' && !readyToSubmit ? (

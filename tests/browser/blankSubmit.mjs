@@ -12,7 +12,11 @@
  *   - with an answer in, Submit is open again and the try is counted: a
  *     student's by the server, a teacher's in the preview.
  *
- *   node tests/browser/blankSubmit.mjs [--shots=<dir>]
+ * Then, in today's view, one untouched question of each of the thirteen tools
+ * that grey their own Submit until the work is complete: Tab reaches it, a
+ * press is answered aloud, and nothing is recorded.
+ *
+ *   node tests/browser/blankSubmit.mjs [--shots=<dir>] [--only=<view/tool>]
  *
  * It starts its own harness (teacherWorkflow/newStudentView.vite.config.mjs:
  * the new view is opened only where the address asks for it) on port 5290 and
@@ -24,6 +28,10 @@ import { mkdirSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { newSchoolContext } from './teacherWorkflow/schoolClock.mjs';
+import { BLANK_OPENING_SCENES } from '../platform/fixtures/blankOpeningScenes.mjs';
+import { PATH_TOOL_QUESTIONS } from '../platform/fixtures/pathToolQuestions.mjs';
+import { REGISTRY_TOOL_QUESTIONS } from '../platform/fixtures/registryToolQuestions.mjs';
+import { TOOL_DRAFT_EXTRA_SCENES } from '../platform/fixtures/toolDraftScenes.mjs';
 
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const PORT = 5290;
@@ -74,6 +82,23 @@ const TOOLS = {
     answer: async (page, box, stage) => { await stage.getByRole('button', { name: 'No interval works' }).focus(); await page.keyboard.press('Space'); },
   },
 };
+const scene = (list, id) => { const { id: _id, questionId: _questionId, ...question } = list.find((entry) => entry.id === id); return { prompt: 'Work the question.', ...question }; };
+const GREYED_TOOLS = {
+  constraintFunctionBuilder: { type: 'constraintFunctionBuilder', prompt: 'Build a parabola.', allowedFamilies: ['quadratic', 'absolute', 'linear'], constraints: [{ id: 'family', kind: 'family', value: 'quadratic', label: 'A quadratic relation' }], graph: { xMin: -8, xMax: 8, yMin: -8, yMax: 8 } },
+  dataModelingLab: PATH_TOOL_QUESTIONS.dataModelingLab,
+  expressionMeaning: { type: 'expressionMeaning', prompt: 'Say what each part means.', expressions: [{ id: 'rate', expression: '15', unit: 'dollars per shirt', contextMeaning: 'price of each shirt', mathRole: 'slope' }], choiceBanks: { units: ['dollars per shirt', 'dollars'], contextMeanings: ['price of each shirt', 'shirts given away'], mathRoles: ['slope', 'y-intercept'] } },
+  graphing2: PATH_TOOL_QUESTIONS.graphing2,
+  linearTableWorkbench: scene(BLANK_OPENING_SCENES, 'linearTableWorkbench-constantRate'),
+  matrixLab: scene(TOOL_DRAFT_EXTRA_SCENES, 'matrixLab-operate'),
+  openSortBoard: scene(BLANK_OPENING_SCENES, 'openSortBoard-controlled'),
+  radicalWorkshop: scene(TOOL_DRAFT_EXTRA_SCENES, 'radicalWorkshop-toExponent'),
+  representationBridge: REGISTRY_TOOL_QUESTIONS.representationBridge,
+  representationMatch: scene(BLANK_OPENING_SCENES, 'representationMatch-graphMatch'),
+  responseFormats: scene(TOOL_DRAFT_EXTRA_SCENES, 'responseFormats-multiselect'),
+  systemsWorkspace: scene(BLANK_OPENING_SCENES, 'systemsWorkspace-matrix'),
+  transformationsLab: scene(TOOL_DRAFT_EXTRA_SCENES, 'transformationsLab-identify'),
+};
+Object.entries(GREYED_TOOLS).forEach(([tool, question]) => { TOOLS[tool] = { question, greyed: true }; });
 const failures = [];
 const check = (name, ok, detail = '') => {
   console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}${ok ? '' : ` — ${detail}`}`);
@@ -114,6 +139,7 @@ const run = async (viewName, toolName) => {
   const words = await submit.innerText();
   check(`${label}: an untouched Submit says why`, words.trim() === BLANK_LABEL, words);
   check(`${label}: it is announced as unavailable`, await submit.getAttribute('aria-disabled') === 'true');
+  check(`${label}: its words are at full strength`, await submit.evaluate((node) => getComputedStyle(node).opacity) === '1');
   if (SHOTS) { await submit.scrollIntoViewIfNeeded(); await page.screenshot({ path: path.join(SHOTS, `blank-submit-${viewName}-${toolName}.png`) }); }
 
   // Tab only: from the top of the page to the button.
@@ -166,7 +192,7 @@ async function openPreview(page) {
 
 const only = process.argv.find((entry) => entry.startsWith('--only='))?.slice(7);
 // Two pages at a time.
-const jobs = Object.keys(VIEWS).flatMap((view) => Object.keys(TOOLS).map((tool) => [view, tool])).filter(([view, tool]) => !only || `${view}/${tool}`.includes(only));
+const jobs = Object.keys(VIEWS).flatMap((view) => Object.keys(TOOLS).filter((tool) => view === 'today' || !TOOLS[tool].greyed).map((tool) => [view, tool])).filter(([view, tool]) => !only || `${view}/${tool}`.includes(only));
 const worker = async () => {
   for (let job = jobs.shift(); job; job = jobs.shift()) await run(...job).catch((error) => check(`${job.join(' / ')}: ran`, false, String(error.message).slice(0, 400)));
 };

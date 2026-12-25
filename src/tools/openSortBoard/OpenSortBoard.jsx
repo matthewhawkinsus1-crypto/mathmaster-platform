@@ -10,7 +10,7 @@ import useReportToolWork from '../shared/useReportToolWork.js';
 import openSortBoardGrader from '../../../functions/shared/serverGrading/tools/openSortBoard.mjs';
 import { controlledSortWrongItems, openSortMisfitItems, openSortProgress, openSortSettings, sortCardTable } from './openSortMath';
 import { readGraphPointCoordinates } from '../../graphPointUtils.js';
-import { SubmitText } from '../shared/ToolRuntimeContext';
+import { SubmitText, SubmitButton } from '../shared/ToolRuntimeContext';
 import useMathUndoHistory, { questionUndoResetKey } from '../../platform/workView/useMathUndoHistory.js';
 import FocusSafeButton from '../../components/common/FocusSafeButton.jsx';
 import MathText from '../../components/common/MathText.jsx';
@@ -514,7 +514,7 @@ export default function OpenSortBoard({ questionData = {}, onAction }) {
       )}
 
       <div style={{ marginTop: 18, display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
-        <button type="button" data-work-view-check="true" onClick={check} disabled={!ready} style={{ ...button, background: ready ? '#1a73e8' : '#dadce0', color: ready ? '#fff' : 'var(--mm-text-muted)', border: 0, minHeight: 46 }}><SubmitText>Check my sort</SubmitText></button>
+        <SubmitButton type="button" data-work-view-check="true" onClick={check} disabled={!ready} style={{ ...button, background: ready ? '#1a73e8' : '#dadce0', color: ready ? '#fff' : 'var(--mm-text-muted)', border: 0, minHeight: 46 }}><SubmitText>Check my sort</SubmitText></SubmitButton>
         {!ready && <span style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))' }}>{unassigned.length ? `Place ${unassigned.length} remaining card${unassigned.length === 1 ? '' : 's'}.` : !controlled && usedGroups.length < minGroups ? `Use at least ${minGroups} groups.` : !namesComplete ? 'Give each used group a short mathematical name.' : !rationaleComplete ? (controlled ? 'Finish the explanation for each category that has cards.' : 'Finish the explanation for each used group.') : 'Finish the sort.'}</span>}
         {feedback && <ResultPill ok={feedback.isCorrect} showFocus={!wrongShown.length} message={feedback.isCorrect ? null : (controlled ? controlledMissMessage(wrongShown.length) : openMissMessage(wrongShown.length))}>{feedback.isCorrect ? (controlled ? 'Correct classification' : 'Valid mathematical sort') : (controlled ? 'Some cards need to move' : 'Revise the grouping')}</ResultPill>}
       </div>

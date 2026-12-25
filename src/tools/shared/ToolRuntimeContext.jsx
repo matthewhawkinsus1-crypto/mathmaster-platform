@@ -215,11 +215,22 @@ export const useBlankSubmitRef = () => {
   }, [blankSubmit]);
   return ref;
 };
-export const SubmitText = ({ children }) => {
-  const label = useSubmitLabel(children);
+// `ownWords`: the button says something else first ("Use RREF technology
+// first"), and is still closed while nothing is entered.
+export const SubmitText = ({ children, ownWords = false }) => {
+  const submitText = useSubmitLabel(children);
+  const label = ownWords ? children : submitText;
   const { blankSubmit } = useContext(ToolRuntimeContext);
   const textRef = useBlankSubmitRef();
   return blankSubmit ? <span ref={textRef}>{label}</span> : label;
+};
+// The final button of a tool that greys it until its work is complete. With
+// nothing entered it is closed as every other tool's is, not `disabled`: a
+// disabled button is skipped by Tab and answers no press. Once something is
+// entered, the tool's own `disabled` holds again.
+export const SubmitButton = ({ disabled = false, children, ...props }) => {
+  const { blankSubmit } = useContext(ToolRuntimeContext);
+  return <button {...props} disabled={disabled && !blankSubmit}>{children}</button>;
 };
 
 /*
