@@ -4,7 +4,7 @@ Branch `claude/lane-build-gate-rider`, cut from main `3c11bfcefb1f3108f362378d71
 
 ## State (25 December 2026)
 
-**SET D is cut (19:15 UTC): Gate Rider, every switch off, 16 commits on #1013's head `3ddc815015ae`, in `slice-patches/set-d/`; end tree `dad674de5a94…`.** What was chosen by hand, every count and every sha256 are in its README. It is with audit one, which had confirmed the stack on main (row 16). Seven browser jobs are running on the end tree.
+**SET D is cut (19:15 UTC): Gate Rider, every switch off, 16 commits on #1013's head `3ddc815015ae`, in `slice-patches/set-d/`; end tree `dad674de5a94…`.** What was chosen by hand, every count and every sha256 are in its README. It is with audit one, which had confirmed the stack on main (row 16). **Seven browser jobs asked for, 7 ran, 7 pass (19:52 UTC).** On #1013's newer head `6a770f227557` the same files give end tree `9cb6216bdcc7…`; one line of one test differs.
 
 **The co-teacher walk (from 17:35 UTC), in the new teacher view, on main `ec2d0ec5700a`.** The real app on the emulators with the real rules and server functions, sealed (rig `308fa23a5`), signed in with an email address and a password; every tab at 1366 by 768 and 390 by 844, in CI's fonts. The made-up school had three teachers: one with four classes, a second with two classes who shares two lessons with the first, and a third with no class.
 

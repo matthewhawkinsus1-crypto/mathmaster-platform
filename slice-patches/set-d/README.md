@@ -3,6 +3,7 @@
 One series of 16 commits, one file each (`git am slice-patches/set-d/*.patch`). It is here, on this lane's own branch, because this lane may push nowhere else; no branch `claude/lanes-set-d` was tried.
 
 - **Base:** the head of pull request #1013, `3ddc815015ae15e78e2d525cc786ba8148faa0cb`, tree `5093e28206047e2742d3009e7e3ef227715c7182`.
+- **The head of #1013 has since moved to `6a770f227557ea267ca523c3c31ac6e0cc39773e`** (seen 19:52 UTC). It differs by one line of one integration test, `secureTestQuestions.test.mjs`. The same 16 files apply there, with the same sha256: **end tree `9cb6216bdcc76891f4c1950fb8775bab24ad49f5`**, ledger 0 in one step, the order test and this tool's tests pass. What is below ran on the tree of the head before it, which differs in that one line only.
 - **End tree:** `dad674de5a94afe949bf79b454494b1139164ced`, made again by applying the 16 files to that base.
 - **Owner's yes:** O88, 25 December, 16:22 UTC: in, switched off. Turning it on is a separate question, and that patch is not here.
 
@@ -26,7 +27,7 @@ In `submissionIngestion.mjs` only the imports met; the two holds, Plane Space's 
 | This tool's server tests, on the emulator | 6 of 6 |
 | Built site, every switch off, against the base's | byte for byte the same, 813 files; so first load +0, +0, +0 (sign-in, student Home, teacher Home) |
 | First load with this switch on, for the day it is asked | +10, +263, +274 bytes; the budget check passes both ways |
-| Browser jobs on the end tree | see the status page |
+| Browser jobs on the end tree, rig `308fa23a5` | 7 asked for, 7 ran, 7 pass, no alarm: `polish-screens` (58 commands), `teacher-new-view` (3), `pass3-student-screens` (5) and `-2` (21; the tool in the real app 341 checks, 0 failed), the Math Tools Lab's three accessibility jobs. The planner names more, because patch 4 changes a workflow file; those were not run |
 | Tests lost | none; no test file or test is taken out |
 
 - **At release:** no rules and no indexes. The function `ingestStudentSubmissions`; the shared files are also loaded by the rest of `gradingFunctions.js` and by `lib/classroomTrackerChange.js` and `lib/fullAssignmentRepair.js`. With the switch off none of them acts differently.
