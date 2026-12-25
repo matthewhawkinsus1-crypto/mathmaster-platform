@@ -4,8 +4,9 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
+| **On main `ec2d0ec5700a`:** question screen, SET-OF-FIFTEEN, second cut `154b03351d92…`, tree `11ef363d140e`, and ONE-SUBMIT-IN-WORK-VIEW `4db7ac52c47f…` | **TAKE**, once the lane's browser jobs are green on that tree **and the owner has answered on the four that show more than their lines** |
 | **On main `ec2d0ec5700a`:** question screen, SET-OF-ELEVEN `e5b1e6dcc462…`, tree `801abf25f984` | **TAKE**, once the lane's browser jobs are green on that tree. All eleven have the owner's yes, and none shows more than its line |
-| **On main:** question screen, SET-OF-FIFTEEN, first cut `72f8933fe1d6…`, and ONE-SUBMIT-IN-WORK-VIEW `2703a335369f…` and `c2b3e6382b1d…` | **NOT YET.** One of main's own browser checks goes red. My CONFIRMED on `c2b3e6382b1d` is withdrawn. New cuts are in: my run on them is going |
+| **On main:** question screen, SET-OF-FIFTEEN, first cut `72f8933fe1d6…`, and ONE-SUBMIT-IN-WORK-VIEW `2703a335369f…` and `c2b3e6382b1d…` | **NOT YET.** One of main's own browser checks goes red. My CONFIRMED on `c2b3e6382b1d` is withdrawn. Replaced by `154b03351d92` and `4db7ac52c47f` |
 | **On main `ec2d0ec5700a`:** top twenty, ALL-contacts-and-follow-ups, third cut `3ee3e99925c4…`, tree `c256a11dc500` | **CONFIRMED: TAKE**, once the lane's jobs are green on that tree. The only cut to use; replaces `d0a27522bdd8` |
 | **On main `ec2d0ec5700a`:** NEW-VIEWS-SCHOOL-HEIGHTS, second cut `defc0d4e1638…`, tree `b97e65d9f73e` | **TAKE**, once the owner says yes (one question, below) and the lane's jobs are green. Its CI step `b47838eede86…` changes a workflow file: **TAKE**, with the integrator's word |
 | **On main:** chance failures, grader-fuzz-screen-applies-the-answer-form `6f25abf7efde…`, tests only, tree `94d861762ab7` | **TAKE.** It mends a false alarm and still goes red on a real disagreement |
@@ -166,6 +167,27 @@ Seen in local builds with made-up data, at 1366x768, drawn in Inter. Newest firs
 | The same screen, after one scroll | Slices of the page show between the top bar, the question bar and the pinned task: half of "Transformations Lab" and half of the "Open Work View" button | yes | student | not known | the same |
 | Transformations Lab after a wrong Submit (one-question test page, not the app) | Two messages under each other say the same thing: "Not yet", then "Not quite" in a red box | no | student | `src/tools/transformations/TransformationsLab.jsx`, `feedbackBlock`; the red box's file is not known | one made-up match question |
 | Transformations Lab, Grab the Graph on, as the question opens | The names "vertex" and "arm" sit on the axis numbers and the target line | no | student | `src/tools/transformations/grab/GrabTheGraph.jsx`, `place` in `handle` (on the lane's branch) | the same |
+
+## The question screen's set of fifteen, second cut: TAKE, once the owner has answered on four
+
+**Covers:** branch `claude/lane-polish-fixes-question-screen` at `b6afd8d50`, `slice-patches/QUESTION-SCREEN-SET-OF-FIFTEEN.patch`, sha256 `154b03351d922aa8eec4f332b69941b95d56ea4b88cc677da018d3ed262ea2ba`, on main `ec2d0ec5700a`. My tree `11ef363d140e`, the lane's. Ledger 0 in one step. ONE-SUBMIT-IN-WORK-VIEW, sha256 `4db7ac52c47fea3a73ea670b88d204e92836118c246b10066a02a48d1bc5f659`: tree `84861a849c78`, the lane's.
+
+- It differs from the first cut by one check and that check's line in the note. No app line moved.
+- **The edit, read by the rule on editing a check.** `comparisonInView` in `assignmentChromeJourneys.mjs`. Old: the comparison's own Submit can be pressed in Work View. New: the comparison itself is within 4 pixels of the top of its column and can be pressed. It is named up front. The old one said nothing of where the comparison stands, though its words did; the new one does.
+
+| Run of that check, in the browser | Result |
+| --- | --- |
+| Main alone | passes |
+| Main's own copy, with ONE-SUBMIT alone | red, at that one place |
+| Main's own copy, with the first cut of the fifteen, the whole file | red, at that one place; 449 others pass |
+| The new check, on the fifteen | passes, with `oneSubmitInWorkView` |
+| The new check, with the comparison pushed 24 pixels down | **red** |
+
+I did not run the whole file again on this cut: the other 449 checks passed on the same app code.
+
+**Four of the fifteen show a student more than the owner's line said:** the three listed in the entry on the lane's cuts, and CORRECT-KEEPS-THE-WORK, where the line says "in a graph tool" and the patch does it in every tool that says "Correct" itself. The lane found that one. The set of eleven leaves the four out and need not wait.
+
+**Also run since:** the two contact checks on the third cut of ALL-contacts-and-follow-ups, `3ee3e99925c4…`: contact closes its follow-up, and refused elsewhere (18). 0 wrong, both views.
 
 ## The question screen's set of eleven: TAKE; the first set of fifteen: NOT YET
 
