@@ -2,6 +2,10 @@
 
 Branch `claude/lane-safari-firefox-new-views`. Made-up demo school only, sealed rig (`claude/lane-safari-firefox-walk` @ 308fa23a5), CI's fonts. Newest first.
 
+## 2026-12-25, 18:11 UTC: `main` is `6542e0864`; all six apply unchanged
+
+#1007 adds a tool, Plane Space, and touches none of my files. Same patch files, same sha256. Trees, each alone: SAFARI-ROW-PRESS `3338db89eec0`, SAFARI-KEEPS-THE-DOWNLOAD `72ea5bfb179e`, IPHONE-BOX-ZOOM `29fbf0cfb43c`, TEACHER-RAIL-SCROLLS `46a84b3799f5`, ATTENDANCE-NO-DAY-TO-COME `b7ffb39bcb01`, SAFARI-DRAG-SELECTS-NO-WORDS `abae1956b266`. All six: `83de69ba8a6f`. Ran there: the ledger over the set, exit 0; ten test files nearest the change, 77 of 77, the two that read every file under `src/` among them. Not run again there: the browser jobs, the 414 files, first load. The browser jobs under way finish on `fc25d0f2b513`; of the nine, `pass3-live-challenge-shell` and `student-runtime-4` have passed.
+
 ## 2026-12-25, 16:28 UTC: THE CUTS TO USE, on `main` `ec2d0ec5700a`
 
 This table replaces every hash and tree further down. All six together: tree `fc25d0f2b513`.
