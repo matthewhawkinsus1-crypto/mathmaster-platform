@@ -2,6 +2,25 @@
 
 Branch `claude/lane-coordinator-reports-design`, from `main` at `3c11bfcef`. Reports to the lanes lead. Newest first.
 
+## READY, switched off: EV-1 with EV-1-VITE (25 December 2026, 21:25 UTC)
+
+**They go after row 508 and `DOK`** (set B, row 7). No visitor sees a change while the switch is off. Turning it on is a separate question for the owner.
+
+| Patch in `slice-patches/` | sha256 | Tree on `92c7fee40ce2` | Tree on the base branch's newest commit, `28507a816231`, same bytes |
+|---|---|---|---|
+| `EV-1.patch` | `d079324785a61379d00f1d6e863b165a72acbfb562f82386ea121d1d11894890` | `42b3c72718c4` | `babe790c1542` |
+| `EV-1-VITE.patch`, on it, always together | `5732286ef3f6ef9c68ed6f69a6be4fa7f2abebd3e65f85068de1e5e38078489b` | `94c4a6ad2273` | `65fdcfe336b9` |
+
+- **Owner:** EV1 to EV4, accepted on 23 December, a yes to build; the words, O23, yes on 25 December, 16:00 UTC, group 2. **Audit three:** CONFIRMED, 20:26, switched off.
+- **Ran on `3ddc815015ae`, with EV-1C on top,** before two recuts that changed no product or test line: full platform suite, 23,792 tests, 23,790 pass, 0 fail, 2 skipped; 10 CI browser jobs with the switch on, 10 asked, 10 ran, 10 pass, no alarm, `polish-screens` among them, on rig `308fa23a5` with the made-up administrator; own check, both teacher views, 65 of 65; lint 0; switched off, no byte of the site differs from its base.
+- **On `92c7fee40ce2`:** 536 platform tests that read its screens pass. **On both bases:** ledger in one step exit 0, and its order test.
+- **First load:** off, 0. On: sign-in 0, Student Home +17 bytes, Teacher Home 17 fewer.
+- **Server functions to deploy:** none. **For the integrator:** a line in `.github/` for `tests/browser/lessonWorkProfile.mjs`, which needs its own server.
+- **Not run:** the emulator suites, `tests/tools`, Safari, Firefox.
+- **EV-1C is not in this.** It waits for the owner: may CCMR Readiness's course column count lessons too?
+
+**On `28507a816231` the rest applies with the same bytes too:** EV-1C `aa98f0beb8c6`; CR-1 with CR-1-VITE `7fe53a957d90`; both second-school patches together `aaf3014007ed`.
+
 ## 25 December 2026, 20:05 UTC: the base moved to `92c7fee40ce2`; EV-1 and EV-1-VITE are cut again
 
 **The lanes lead, 20:00** (shortened):
