@@ -4,6 +4,8 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
+| **On `a76f6c2ec6d0`:** survey lane, BLANK-SUBMIT-INEQUALITY-REWRITE `95e9757c70fc…`, tree `64515304585b` (`05f380424b0b` on `28507a816231`) | **TAKE**, once CI's own browser job is green. The rule is the one the owner said yes to (Q522). I found no real work it calls blank |
+| **On the regression patch:** survey lane, COMPARE-ROBOTS-UNIT, the form that follows it, `2efc2991dd0f…`, tree `922ee227687e` with both (`4946ec88ce99` on `28507a816231`) | **TAKE**, once the owner says yes (N57). **The two in one pull request are ledger 1:** a records-only file is owed first. Use this form after the regression; `8100db9699ef` only without it |
 | **On the lane's three patches:** school heights, WARM-UP-BANNER-CLEARS-FOCUS, second cut `ff81bd0b8241…`; LEFT-BOX-STAYS-PUT, second cut `34b7d8504221…`; HEIGHTS-RECORDS-LAST `2e3114020055…`. End tree `6639a19673b9` on `28507a816231`, `773b70548a06` on `a76f6c2ec6d0` | **CONFIRMED: TAKE**, once the lane's jobs are green; LEFT-BOX also once the owner says yes. The records file only if all five go in together: ledger 0 in one step. Replaces `ab85d17bb927` and `35c58b42586a` |
 | **On `28507a816231`:** chance failures, D5, second cut `573448a2eeda…`, tree `76f32bb37e2d`, tests only | **TAKE.** It mends both reds. It still goes red on an extra event and on a missing one, and its wait ends after 5 seconds. Replaces `093d2450c456` |
 | **On `28507a816231`:** chance failures, D7 `58072d77b664…`, tree `106044c4e502`, tests only | **TAKE.** It finds no cause and says so. (D5's first cut, read with it, is void) |
@@ -279,6 +281,33 @@ Seen in local builds with made-up data, at 1366x768, drawn in Inter. Newest firs
 - **The records file:** two ledger files, no code. All six in one step from the base: ledger 0. Its joined reasons keep both owner's questions as unanswered.
 - **In the browser,** on the tree with everything: the lane's journeys, 17 of 17. With our longest built-in title and larger text: nothing covered at 768 by 1024, 820 by 1180, 390 by 844, 320 by 640, on two phones held sideways, or at 1366 by 560. **One size is left:** at 1024 by 768 the banner wraps to 141 pixels and 9 of the places the keyboard stops are partly under it, by about 27 pixels. With the harness's own title nothing is covered there. Not a condition: no Chromebook of this school is that wide.
 - **Not run:** the lane's five jobs, which it has started again.
+
+## An untouched inequality rewrite spends no try; the robots' label after the regression
+
+### BLANK-SUBMIT-INEQUALITY-REWRITE: TAKE
+
+**Covers:** `claude/lane-answer-checker-survey` at `b17d53742`, sha256 `95e9757c70fca1de217804c639f4e099caa08464b232e468c72c20e88db69127`: tree `05f380424b0b` on `28507a816231`, the lane's; `64515304585b` on `a76f6c2ec6d0`. Ledger 0. First load by content: 0, 0, 0.
+
+**What it does.** The owner's rule is that Submit with nothing entered spends no try. Nineteen lesson questions slipped past it: they ask for an inequality to be rewritten first, so the work opens holding the printed inequality, and that was read as an answer. Now it is not, as long as it is still the printed one.
+
+**In the browser,** today's student view at 1366 by 768, my sealed network, nothing reached a real host. I put the lessons' own questions in the harness: 17 different ones (two more are copies with the same number), nine of them with numbers filled in by me.
+- On all 17: untouched, Submit says "enter an answer first", Tab reaches it, a press is answered and records nothing. After one step of the rewrite it is open.
+- **On the base,** the first of them: the same press is marked wrong and takes the first of three tries. The fault is real.
+- A number typed into the solver but not yet committed still leaves Submit closed. That is right: before, that press sent the untouched inequality and lost a try.
+- The driver CI uses, whole: all pass.
+
+**Real work it could call blank: none found.**
+- A boundary point, a shaded side, a region or a vertex entered with the rewrite untouched: an answer. The sides swapped, "<" made "≤", one more row, the two rows the other way round: an answer.
+- **Could a question be locked,** where the printed form is already right and nothing else is asked? Not among ours: all 19 also ask for the boundary, the line and the shading. One written later that asks only for a rewrite, and prints it with y already alone, could not be submitted. Not a condition.
+- An inequality authored as numbers is read as before.
+
+My four faults in the new lines are red. The 2,360 tests in the files that read the rule or the tool: 0 fail. The three new ledger reasons should name Q522, as their neighbours do; not a condition.
+
+**Not run:** CI's own job; the new view and the teacher's preview with these questions (the driver runs its own three there).
+
+### COMPARE-ROBOTS-UNIT after the regression: TAKE once the owner says yes
+
+**Covers:** the same commit, `2efc2991dd0f197cdcb2792fa5f09e17d7374ec99f41109500b9af8072925d1f`, after `f08f0574a3c7`: tree `4946ec88ce99` on `28507a816231`, the lane's; `922ee227687e` on `a76f6c2ec6d0`. The label, the test and the note are those I read in `8100db9699ef`; only the release's name, checksum and time differ. Ledger 0 on the regression; **1 for the two together in one step**, as the lane says itself. For one pull request a records-only file must follow. Near tests 22, 0 fail.
 
 ## Two more from the school heights lane: TAKE, both
 
