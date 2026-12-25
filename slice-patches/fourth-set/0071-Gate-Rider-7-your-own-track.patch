@@ -1,0 +1,264 @@
+From 291c897901fb0bbe50fe49b92ca59d8461dc07d5 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 20:04:44 +0000
+Subject: [PATCH 71/82] Gate Rider 7: your own track
+
+Owner's yes to landing it switched off: O88 (Q543). Row 16.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PQyoEHkHyTVvSRPPcQ
+---
+ .../serverGrading/tools/gateRider.mjs.json    |  3 +-
+ docs/plans/switch-ledger/notes/gate-rider.md  |  4 ++
+ .../src/tools/gateRider/GateRider.jsx.json    |  5 +-
+ .../shared/serverGrading/tools/gateRider.mjs  |  2 +-
+ src/tools/gateRider/GateRider.jsx             | 10 ++--
+ tests/browser/gateRider.mjs                   | 42 +++++++++++++-
+ tests/browser/gateRiderMain.jsx               |  2 +
+ .../gateRiderSpeaksToTheStudent.test.mjs      | 58 +++++++++++++++++++
+ 8 files changed, 114 insertions(+), 12 deletions(-)
+ create mode 100644 tests/platform/gateRiderSpeaksToTheStudent.test.mjs
+
+diff --git a/docs/plans/switch-ledger/functions/shared/serverGrading/tools/gateRider.mjs.json b/docs/plans/switch-ledger/functions/shared/serverGrading/tools/gateRider.mjs.json
+index d1280c469c509d7d00059c7239b5997e11d3b131..1c7c2c781dfda250d4d1b116823d5bf3d8ad94eb 100644
+--- a/docs/plans/switch-ledger/functions/shared/serverGrading/tools/gateRider.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/serverGrading/tools/gateRider.mjs.json
+@@ -1,3 +1,4 @@
+ [
+-{"key":"7b99b195b1677dfe","at":"+1,68 (added)","box":"b","what":"New file: the tool's shared grader, built on first use, which only switched code asks for. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte its base's (notes/gate-rider.md)."}
++{"key":"7b99b195b1677dfe","at":"+1,68 (added)","box":"b","what":"New file: the tool's shared grader, built on first use, which only switched code asks for. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte its base's (notes/gate-rider.md)."},
++{"key":"c6c8dd883fa59760","at":"+49","box":"b","what":"The label of the part that carries the track, read by the student on the closed card. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."}
+ ]
+diff --git a/docs/plans/switch-ledger/notes/gate-rider.md b/docs/plans/switch-ledger/notes/gate-rider.md
+index 8d8a1ee904640a995fb73eeeace28576f553097d..774ad213e1c2848c36c2fa871260817f8fa4793a 100644
+--- a/docs/plans/switch-ledger/notes/gate-rider.md
++++ b/docs/plans/switch-ledger/notes/gate-rider.md
+@@ -13,3 +13,7 @@ How "off changes nothing" was checked:
+ On the server, the only line that runs while the switch is off is the hold in `submissionIngestion.mjs`. No question of today's meets it, because the tool schema refuses the id while off.
+ 
+ **The ride stays in view, and then the page moves on.** When a verdict comes the page scrolls to its words, which took the top of the picture under the app's bars. The tool now lends those words a scroll margin that reaches up to the picture while a cart is on the track. Once the cart has stopped, the page scrolls to the closed card or the hint offered. It is all in the tool's own two files, so off is unchanged. `tests/browser/gateRider.mjs`, section INVIEW.
++
++**The label of the track.** The grader called its last part "The track the student built", and the closed card shows that label to the student. It is now "The track", as View Student Work already says. `tests/platform/gateRiderSpeaksToTheStudent.test.mjs`.
++
++**"Skip the ride" on a closed question.** The platform locks the tool when a question closes, so the button was drawn there and could not be used. It is no longer drawn there. When the button goes away with the ride, a keyboard focus on it moves to the first peg. `tests/browser/gateRider.mjs`, section INVIEW.
+diff --git a/docs/plans/switch-ledger/src/tools/gateRider/GateRider.jsx.json b/docs/plans/switch-ledger/src/tools/gateRider/GateRider.jsx.json
+index a0236933c5003dce5275e0104cc571d360e1f32c..fae1f2efe46b4394a546b8207cf2be2bbf63bf27 100644
+--- a/docs/plans/switch-ledger/src/tools/gateRider/GateRider.jsx.json
++++ b/docs/plans/switch-ledger/src/tools/gateRider/GateRider.jsx.json
+@@ -1,4 +1,5 @@
+ [
++{"key":"0b2f0a2b20def308","at":"+310,2","box":"b","what":"No dead \"Skip the ride\" on a closed question, and no focus lost with it, in the tool's own file, reached only through the switched loader. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
+ {"key":"349ef65340d7a110","at":"+1","box":"b","what":"Keeps the picture on screen while the cart rides and then moves the page on, in the tool's own file, reached only through the switched loader. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
+ {"key":"4097cb5b27c226ed","at":"+61,2","box":"b","what":"Keeps the picture on screen while the cart rides and then moves the page on, in the tool's own file, reached only through the switched loader. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
+ {"key":"4a0da6af616e3863","at":"+313","box":"b","what":"Keeps the picture on screen while the cart rides and then moves the page on, in the tool's own file, reached only through the switched loader. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
+@@ -7,5 +8,7 @@
+ {"key":"c3d794229710cb09","at":"+1,269 (added)","box":"b","what":"New file of the tool itself, reached only through the switched loader or the switched registration. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
+ {"key":"d50e831297439a86","at":"+133,57","box":"b","what":"Keeps the picture on screen while the cart rides and then moves the page on, in the tool's own file, reached only through the switched loader. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
+ {"key":"de6b4d5bb130e433","at":"+223,5","box":"b","what":"Keeps the picture on screen while the cart rides and then moves the page on, in the tool's own file, reached only through the switched loader. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
+-{"key":"e361208a814a9e0a","at":"+107","box":"b","what":"Keeps the picture on screen while the cart rides and then moves the page on, in the tool's own file, reached only through the switched loader. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."}
++{"key":"e361208a814a9e0a","at":"+107","box":"b","what":"Keeps the picture on screen while the cart rides and then moves the page on, in the tool's own file, reached only through the switched loader. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
++{"key":"f114d86c4d2acc63","at":"+222,0","box":"b","what":"No dead \"Skip the ride\" on a closed question, and no focus lost with it, in the tool's own file, reached only through the switched loader. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
++{"key":"ff4c5f6c6cd9b36e","at":"+224,2","box":"b","what":"No dead \"Skip the ride\" on a closed question, and no focus lost with it, in the tool's own file, reached only through the switched loader. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."}
+ ]
+diff --git a/functions/shared/serverGrading/tools/gateRider.mjs b/functions/shared/serverGrading/tools/gateRider.mjs
+index f951c148247b7556b1cccb56dc3850e545ed97d5..b8399eab8b1eb0df2e3702f2829a0635b30756ed 100644
+--- a/functions/shared/serverGrading/tools/gateRider.mjs
++++ b/functions/shared/serverGrading/tools/gateRider.mjs
+@@ -46,7 +46,7 @@ const gradeRide = (question, work) => {
+       })),
+       {
+         id: GATE_RIDER_TRACK_PART,
+-        label: 'The track the student built',
++        label: 'The track',
+         isComplete: built,
+         isCorrect: built,
+         graded: false,
+diff --git a/src/tools/gateRider/GateRider.jsx b/src/tools/gateRider/GateRider.jsx
+index b0894c2e6f97ee2b153b31dbf24af107c460aceb..15b29bf462da5ff4b457080e0d87fd2447aeacd4 100644
+--- a/src/tools/gateRider/GateRider.jsx
++++ b/src/tools/gateRider/GateRider.jsx
+@@ -220,12 +220,9 @@ export default function GateRider({ questionData = {}, onAction }) {
+     rides.current += 1;
+     setRide({ id: rides.current, stopAt: missed < 0 ? null : gates[missed].at, moving: !reducedMotion() });
+   };
+-  const skipRide = (event) => {
+-    // The button goes with the ride: a focus on it goes to the first peg, not to the top of the page.
+-    if (document.activeElement === event.currentTarget) toolRef.current?.querySelector('[role="spinbutton"]')?.focus({ preventScroll: true });
+-    endRide();
+-  };
+   const endRide = () => {
++    // "Skip the ride" goes with the ride, used or not: a focus on it goes to the first peg, not to the top of the page.
++    if (document.activeElement?.matches('[data-gate-rider-skip]')) toolRef.current?.querySelector('[role="spinbutton"]')?.focus({ preventScroll: true });
+     setRide((now) => (now ? { ...now, moving: false } : now));
+     play(ride?.stopAt === null ? 'clear' : 'stop');
+   };
+@@ -310,7 +307,8 @@ export default function GateRider({ questionData = {}, onAction }) {
+             <button type="button" className="gr-submit" data-mm-enter-action="submit" data-gate-rider-submit="" disabled={locked} onClick={check}><SubmitText>Submit</SubmitText></button>
+             <button type="button" data-gate-rider-reset="" disabled={locked || untouched} onClick={() => change(copyTrack(start))}>Start over</button>
+             <button type="button" data-gate-rider-sound="" aria-pressed={soundOn} onClick={() => setSoundOn((on) => !on)}>Sound: {soundOn ? 'on' : 'off'}</button>
+-            {ride?.moving ? <button type="button" data-gate-rider-skip="" onClick={skipRide}>Skip the ride</button> : null}
++            {/* Not on a closed question: the platform locks the tool there, and the button would be dead. */}
++            {ride?.moving && !locked ? <button type="button" data-gate-rider-skip="" onClick={endRide}>Skip the ride</button> : null}
+           </div>
+           <p className="gr-sr" role="status" aria-live="polite" data-gate-rider-said="">{said}</p>
+           <p className="gr-note" role="alert" data-gate-rider-note="">{note}</p>
+diff --git a/tests/browser/gateRider.mjs b/tests/browser/gateRider.mjs
+index 3f4b13e86d6fa514806e89431548bbf50ef9cf10..ad19c8a579613a74b9431ebb39fa7bbd8149a8ab 100644
+--- a/tests/browser/gateRider.mjs
++++ b/tests/browser/gateRider.mjs
+@@ -96,7 +96,15 @@ const spin = (page, id) => page.locator(`[data-gate-rider-stepper="${id}"] [role
+ const step = (page, id, way) => page.locator(`[data-gate-rider-stepper="${id}"] [data-step="${way}"]`);
+ const workBarUndo = (page) => page.locator('.mathmaster-desktop-action-bar button', { hasText: 'Undo' });
+ const submitButton = (page) => page.locator('[data-gate-rider-submit]');
+-const settled = (page) => page.locator('[data-gate-rider-skip]').waitFor({ state: 'detached', timeout: 8000 });
++/* The cart has stopped: two looks a moment apart find it in the same place. */
++const settled = (page) => page.waitForFunction(() => {
++  const at = document.querySelector('[data-gate-rider-cart]')?.getAttribute('transform') ?? '';
++  const now = performance.now();
++  if (window.__cartAt !== at) { window.__cartAt = at; window.__cartSince = now; }
++  return now - window.__cartSince > 250;
++}, null, { timeout: 8000, polling: 'raf' });
++/* Is it rolling? Seen from the cart, since a closed question has no "Skip the ride" to go by. */
++const rolling = async (page) => { const at = () => page.locator('[data-gate-rider-cart]').getAttribute('transform'); const before = await at(); await page.waitForTimeout(60); return before !== await at(); };
+ /** Scroll the tool up under the sticky navigator and task, as a student does to work on it. */
+ const bringUp = async (page) => {
+   await page.evaluate((selector) => {
+@@ -327,7 +335,8 @@ for (const outcome of outcomes) {
+     await page.waitForTimeout(600);
+     const riding = [];
+     for (let count = 0; count < 3; count += 1) { riding.push(await seen(page)); await page.waitForTimeout(200); }
+-    ok(await page.locator('[data-gate-rider-skip]').count() === 1, `${label}: the cart was still rolling at every look`);
++    ok(await rolling(page), `${label}: the cart was still rolling at every look`);
++    equal(await page.locator('[data-gate-rider-skip]').count(), outcome.name === 'right' || outcome.next === CARD ? 0 : 1, `${label}: "Skip the ride" is there only while the question is open`);
+     const focusBefore = await focused(page);
+     ok((await page.locator('.mathmaster-question-stage').innerText()).includes(outcome.words), `${label}: the platform says so`);
+     equal((await graded(page)).length, 1, `${label}: one try was sent`);
+@@ -372,7 +381,7 @@ for (const outcome of outcomes.slice(2)) {
+     await scroll(page, -1);
+     const { at } = await seen(page);
+     ok(before - at > 40, `${outcome.name}: scrolled by ${by}, from ${before} to ${at}`);
+-    ok(await page.locator('[data-gate-rider-skip]').count() === 1, `${outcome.name}: scrolled by ${by} while the cart was rolling`);
++    ok(await rolling(page), `${outcome.name}: scrolled by ${by} while the cart was rolling`);
+     await settled(page);
+     await page.waitForTimeout(900);
+     // A swipe coasts on a little after the finger is up, the way it was going: never down to what comes next.
+@@ -408,6 +417,33 @@ for (const [by, scroll, media] of scrolls) {
+   expect(/Peg 1/.test(await focused(page)), `skipped: the focus is on the first peg, not "${await focused(page)}"`);
+   await close();
+ }
++{
++  // The ride ends by itself with the focus on "Skip the ride": the focus stays in the tool.
++  const { page, close } = await open('item=many&shell=app&tried=1');
++  await send(page, outcomes[2], 'the tool brought up');
++  await page.waitForTimeout(300);
++  await page.locator('[data-gate-rider-skip]').focus();
++  await page.locator('[data-gate-rider-skip]').waitFor({ state: 'detached', timeout: 8000 });
++  expect(/Peg 1/.test(await focused(page)), `the ride ended on its own: the focus is on the first peg, not "${await focused(page)}"`);
++  await close();
++}
++for (const outcome of [outcomes[0], outcomes[3]]) {
++  // Submitted by keyboard, and closed: nothing dead is offered, and the focus is on what comes next.
++  const { page, close } = await open(`item=many&shell=app&next=1&tried=${outcome.tried}`);
++  await step(page, 'peg-1', 'up').click();
++  if (outcome.name === 'right') { await step(page, 'peg-3', 'down').click(); await step(page, 'peg-3', 'down').click(); }
++  await bringUp(page);
++  await submitButton(page).focus();
++  await page.keyboard.press('Enter');
++  await page.waitForTimeout(500);
++  expect(await page.locator(`${TOOL} button`, { hasText: /skip/i }).count() === 0, `${outcome.name}: no dead "Skip the ride"`);
++  const during = await focused(page);
++  expect(outcome.next === CARD ? /Closed question review/.test(during) : /^BUTTON .*Next/.test(during), `${outcome.name}, by keyboard: the focus is on what comes next, not "${during}"`);
++  await settled(page);
++  await page.waitForTimeout(900);
++  expect(await focused(page) === during, `${outcome.name}, by keyboard: and it stays there, not "${await focused(page)}"`);
++  await close();
++}
+ equal(wrong, [], 'the ride and the verdict stay in view, and then the page moves on');
+ }]);
+ 
+diff --git a/tests/browser/gateRiderMain.jsx b/tests/browser/gateRiderMain.jsx
+index 2bac1ff1b1adc85ade96a9097e8c3712d51af330..157c95220ea2b08efa2c6fa70f419b6a656b00c0 100644
+--- a/tests/browser/gateRiderMain.jsx
++++ b/tests/browser/gateRiderMain.jsx
+@@ -9,6 +9,7 @@
+ //   ?theme=dark       the dark theme
+ //   ?contrast=high    the high-contrast support
+ //   ?tried=<n>        tries already used, of three (default 0)
++//   ?next=1           there is a next question, so the bar offers Next once this one closes
+ //   ?shell=app        the assignment's own bars around the question, as
+ //                     src/app/student/assignmentWorkspaceView.jsx draws them,
+ //                     with the app's own style sheet
+@@ -62,6 +63,7 @@ function Engine() {
+     assignmentId="assignment-gate-rider"
+     draftKey={`gate-rider-${item}-${role}`}
+     assignmentCalculatorMode={null}
++    {...(params.get('next') ? { onNextQuestion: () => {}, nextQuestionLabel: 'Question 2' } : {})}
+     executionScope={params.get('view') === 'teacher' ? 'teacherPreview' : 'student'}
+     studentProfile={{}}
+     onGrade={async (isCorrect, details, parts, supportUsage) => {
+diff --git a/tests/platform/gateRiderSpeaksToTheStudent.test.mjs b/tests/platform/gateRiderSpeaksToTheStudent.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..a112439dd2117ea1ed7b00889f1c10270d3de9c0
+--- /dev/null
++++ b/tests/platform/gateRiderSpeaksToTheStudent.test.mjs
+@@ -0,0 +1,58 @@
++/*
++ * GATE RIDER SPEAKS TO THE STUDENT, NOT ABOUT ONE.
++ *
++ * After the last try the closed card lists the grader's parts under "Your
++ * answers", so a part's label is read by the student whose track it is. One
++ * said "The track the student built". Two checks: the words the grader gives
++ * back, and every word written in a file the student's screen draws from. The
++ * teacher's own note in the tool is the one place that may say "the student".
++ */
++import { test } from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync, readdirSync } from 'node:fs';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++
++globalThis.__GATE_RIDER__ = true;
++const { gateRiderGrader } = await import('../../functions/shared/serverGrading/tools/gateRider.mjs');
++const { gradeWorkWithGrader } = await import('../../functions/shared/serverGrading/toolWorkGrading.mjs');
++const { gateRiderWorkFacts } = await import('../../functions/shared/toolMath/gateRider/gateRiderView.mjs');
++
++const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
++const ABOUT = /\bstudent(s|'s|’s|&apos;s)?\b/i;
++
++/** The file without its comments. A `//` inside an address is not one. */
++const withoutComments = (code) => code.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1');
++
++test('no word the grader gives back speaks of "the student"', () => {
++  const question = {
++    type: 'gateRider', toolId: 'gateRider', startTrack: { roots: [-3, 1, 4], halves: 2 },
++    gates: [{ type: 'factor', at: -2 }, { type: 'touch', at: 2 }, { type: 'remainder', at: 0, value: 4 }],
++  };
++  for (const track of [{ roots: [-2, 2, 2], halves: 1 }, { roots: [-2, 1, 4], halves: 2 }, question.startTrack]) {
++    const { parts } = gradeWorkWithGrader({ grader: gateRiderGrader(), question, work: { track } });
++    assert.equal(parts.length, 4);
++    const facts = gateRiderWorkFacts(question, { track });
++    assert.ok(facts.length > 3);
++    for (const words of [...parts.flatMap((part) => [part.label, part.response]), ...facts.flatMap((fact) => [fact.label, fact.value])]) {
++      assert.doesNotMatch(String(words ?? ''), ABOUT);
++    }
++  }
++});
++
++test('no word written in a file the student\'s screen draws from does either, but for the teacher\'s note', () => {
++  const tool = readdirSync(path.join(repo, 'src/tools/gateRider')).filter((name) => /\.(js|jsx)$/.test(name)).map((name) => `src/tools/gateRider/${name}`);
++  // Not gateRiderSolve.mjs nor gateRiderPreflight.js: they speak to the teacher, and the tool never loads them.
++  const files = [...tool, 'functions/shared/toolMath/gateRider/gateRiderMath.mjs', 'functions/shared/toolMath/gateRider/gateRiderView.mjs', 'functions/shared/serverGrading/tools/gateRider.mjs', 'functions/shared/serverGrading/declarations/gateRider.mjs'];
++  assert.ok(tool.length >= 6, `${tool.length} files of the tool`);
++  for (const file of files) {
++    let code = withoutComments(readFileSync(path.join(repo, file), 'utf8'));
++    if (file.endsWith('/GateRider.jsx')) {
++      const note = code.match(/\{teacherView \? \(\s*<p className="gr-teacher"[\s\S]*?<\/p>\s*\) : null\}/);
++      assert.ok(note && ABOUT.test(note[0]), 'the teacher\'s note, shown only in the teacher\'s view');
++      code = code.replace(note[0], '');
++    }
++    const found = code.split('\n').filter((line) => ABOUT.test(line)).map((line) => line.trim());
++    assert.deepEqual(found, [], file);
++  }
++});
+-- 
+2.43.0
+

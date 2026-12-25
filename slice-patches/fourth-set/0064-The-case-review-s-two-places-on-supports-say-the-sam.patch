@@ -1,7 +1,7 @@
-From 3a5213ab706b89bc0eecc94bbbbddbd46215e62d Mon Sep 17 00:00:00 2001
+From 64ebf8b577834b33f197fe1c5883d35be0c96206 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 06:56:46 +0000
-Subject: [PATCH 64/65] The case review's two places on supports say the same
+Subject: [PATCH 64/82] The case review's two places on supports say the same
  thing
 
 Claude-Session: https://claude.ai/code/session_01L3q7PPa99SVXNGavpporeK

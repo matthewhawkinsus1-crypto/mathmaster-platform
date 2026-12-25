@@ -1,7 +1,7 @@
-From 52ee473c9c92bb131d26d1311ebc015eefcc49d6 Mon Sep 17 00:00:00 2001
+From ba9c1917836723cf5b4dfecb9dd68a58059b9531 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 15:38:24 +0000
-Subject: [PATCH 48/65] A power asked for with a question mark is raised
+Subject: [PATCH 48/82] A power asked for with a question mark is raised
 
 Cut again on main bbd2fce5a9fd; its ledger records joined with main's.
 

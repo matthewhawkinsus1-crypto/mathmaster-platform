@@ -2,6 +2,14 @@
 
 Newest first.
 
+## 2026-12-25, 22:59 UTC: THE FOURTH SET IS JOINED: 82 commits; everything runs on its end tree
+
+**`slice-patches/fourth-set/`, end tree `1b5c06bf98b357fd32366fe046db5f6afef8f5aa`** on `1d0c8fcc1c88`; ledger 0 in one step, lint 0, built again from the files. The README says what each commit is, what changed since its audit (50 and 59), and what the release needs.
+
+- **The red is mended by its own lane** (`261b1811a9d3`, commit 59): the pinned digest moves, with the reason beside it; no source line. The early run on the 65 was stopped at 8,157 passed with only that red.
+- **Running on the end tree, one after another:** the whole unit suite; the tools tests; all 39 emulator groups; first load against `1d0c8fcc1c88`; `polish-screens`; then 17 more browser jobs.
+- Audit one is asked to read the whole.
+
 ## 2026-12-25, 22:55 UTC: THE FOURTH SET: set D is in; one red that only the joining shows
 
 - **Set D, third form** (`claude/lane-build-gate-rider` at `77f8fe043ec3`, `slice-patches/set-d-third/`, 17 files) applies unchanged on the 65. **82 commits, tree `4bdbfb0cdd364783199b3adcdc9053a971b3ed07`,** the same tree that lane gives; ledger 0 in one step, lint 0. It is written into the folder when the red below is mended.

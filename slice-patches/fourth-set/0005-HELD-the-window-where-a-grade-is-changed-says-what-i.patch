@@ -1,7 +1,7 @@
-From 946899ff217a2a0d13e7622521dc6f96bb47eb23 Mon Sep 17 00:00:00 2001
+From 62fb6e15b21fbbd29e56b8e2f4c938a78415e715 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 11:36:12 +0000
-Subject: [PATCH 05/65] HELD: the window where a grade is changed says what it
+Subject: [PATCH 05/82] HELD: the window where a grade is changed says what it
  compares
 
 Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz

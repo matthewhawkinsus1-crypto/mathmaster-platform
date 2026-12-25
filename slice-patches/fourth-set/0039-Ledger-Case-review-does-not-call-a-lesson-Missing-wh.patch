@@ -1,7 +1,7 @@
-From 0e47479013ef10f5ddbc5540ffdfba31a6995a7a Mon Sep 17 00:00:00 2001
+From dbe8931bbaa40a407eaa664c09a1eee5d38e3f52 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 16:25:57 +0000
-Subject: [PATCH 39/65] Ledger: Case review does not call a lesson Missing
+Subject: [PATCH 39/82] Ledger: Case review does not call a lesson Missing
  while its late answers wait
 
 Claude-Session: https://claude.ai/code/session_01L3q7PPa99SVXNGavpporeK

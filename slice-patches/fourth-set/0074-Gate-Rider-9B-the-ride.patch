@@ -1,0 +1,447 @@
+From 80fa144db46efc0c8396c42a8945bce5f4e60f6f Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 18:56:41 +0000
+Subject: [PATCH 74/82] Gate Rider 9B: the ride
+
+Owner's yes to landing it switched off: O88 (Q543). Row 16.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PQyoEHkHyTVvSRPPcQ
+---
+ docs/plans/switch-ledger/notes/gate-rider.md  |  2 +
+ .../src/tools/gateRider/GateRider.jsx.json    | 11 +++-
+ .../tools/gateRider/GateRiderPicture.jsx.json |  5 +-
+ .../src/tools/gateRider/gateRider.css.json    |  3 +-
+ .../tools/gateRider/gateRiderScene.js.json    |  4 ++
+ src/tools/gateRider/GateRider.jsx             | 28 +++++---
+ src/tools/gateRider/GateRiderPicture.jsx      |  7 +-
+ src/tools/gateRider/gateRider.css             |  2 +
+ src/tools/gateRider/gateRiderScene.js         | 66 +++++++++++++++----
+ tests/browser/gateRiderApp.mjs                | 19 ++++--
+ tests/tools/gateRiderScene.test.mjs           | 61 ++++++++++++-----
+ 11 files changed, 162 insertions(+), 46 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/notes/gate-rider.md b/docs/plans/switch-ledger/notes/gate-rider.md
+index 6152f7b5d40d4d9c70b65027963c84a3f1b73163..2516929e632d59ac4413d67ec4b587261ce99afa 100644
+--- a/docs/plans/switch-ledger/notes/gate-rider.md
++++ b/docs/plans/switch-ledger/notes/gate-rider.md
+@@ -21,3 +21,5 @@ On the server, the only line that runs while the switch is off is the hold in `s
+ **The method lines.** `gateRiderMethod.mjs` writes one line for each fact, for a closed question. Nothing calls it yet, so no build holds it. `tests/tools/gateRiderMethod.test.mjs`.
+ 
+ **9A, two cases patch 6 got wrong in the real app.** After a third miss the tool is told of a miss that offers a hint, and a moment later of a question that has closed. With reduced motion the page went to the hint and stayed there. It now goes on to the closed card. After a right answer the lesson's bottom bar grows a second row over "Correct!", so the page now moves on to it as well. The in-view checks run in the real app: `tests/browser/gateRiderApp.mjs`.
++
++**9B, the ride.** The cart is now drawn only where the whole of it stands on the track inside the picture; it used to slide along the edge wherever the track was off it. The words "The cart stopped." and "Every gate cleared." are seen when it has stopped, not before, and the page rests a second on them before it moves on. A screen reader is told at once, as before.
+diff --git a/docs/plans/switch-ledger/src/tools/gateRider/GateRider.jsx.json b/docs/plans/switch-ledger/src/tools/gateRider/GateRider.jsx.json
+index 0e34db7899ed543f2e3e41434202a57b16d48f08..3a883008168eb95a8f7fa413fa6259ee664f72cb 100644
+--- a/docs/plans/switch-ledger/src/tools/gateRider/GateRider.jsx.json
++++ b/docs/plans/switch-ledger/src/tools/gateRider/GateRider.jsx.json
+@@ -7,13 +7,22 @@
+ {"key":"4a0da6af616e3863","at":"+313","box":"b","what":"Keeps the picture on screen while the cart rides and then moves the page on, in the tool's own file, reached only through the switched loader. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
+ {"key":"53c33ea9c8aba3ef","at":"+241","box":"b","what":"Keeps the picture on screen while the cart rides and then moves the page on, in the tool's own file, reached only through the switched loader. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
+ {"key":"56ddb481b56a4d7b","at":"+152","box":"b","what":"The page goes on to the closed question's result, in the tool's own file, reached only through the switched loader. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
++{"key":"6af841a1c8ccfe5f","at":"+342","box":"b","what":"The ride and when its result is seen, in the tool's own files, reached only through the switched loader. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
++{"key":"6dd37d5028fcaa55","at":"+325","box":"b","what":"The ride and when its result is seen, in the tool's own files, reached only through the switched loader. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
++{"key":"7215e24a5f8a35e0","at":"+183,7","box":"b","what":"The ride and when its result is seen, in the tool's own files, reached only through the switched loader. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
++{"key":"8e9594e8ec7d5b9f","at":"+240","box":"b","what":"The ride and when its result is seen, in the tool's own files, reached only through the switched loader. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
+ {"key":"9ad400e27f1395c0","at":"+185,2","box":"b","what":"The page goes on to the closed question's result, in the tool's own file, reached only through the switched loader. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
+ {"key":"a036d61502b39268","at":"+154,3","box":"b","what":"The page goes on to the closed question's result, in the tool's own file, reached only through the switched loader. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
+ {"key":"a8bbcfc93d206024","at":"+92","box":"b","what":"Keeps the picture on screen while the cart rides and then moves the page on, in the tool's own file, reached only through the switched loader. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
++{"key":"b404f79fc5fd42e8","at":"+336,5","box":"b","what":"The ride and when its result is seen, in the tool's own files, reached only through the switched loader. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
++{"key":"ba03272289479fcb","at":"+62,2","box":"b","what":"The ride and when its result is seen, in the tool's own files, reached only through the switched loader. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
++{"key":"c38fab3979b37dde","at":"+158","box":"b","what":"The ride and when its result is seen, in the tool's own files, reached only through the switched loader. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
+ {"key":"c3d794229710cb09","at":"+1,269 (added)","box":"b","what":"New file of the tool itself, reached only through the switched loader or the switched registration. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
+ {"key":"d50e831297439a86","at":"+133,57","box":"b","what":"Keeps the picture on screen while the cart rides and then moves the page on, in the tool's own file, reached only through the switched loader. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
++{"key":"dd39688b1fd9e5db","at":"+261","box":"b","what":"The ride and when its result is seen, in the tool's own files, reached only through the switched loader. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
+ {"key":"de6b4d5bb130e433","at":"+223,5","box":"b","what":"Keeps the picture on screen while the cart rides and then moves the page on, in the tool's own file, reached only through the switched loader. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
+ {"key":"e361208a814a9e0a","at":"+107","box":"b","what":"Keeps the picture on screen while the cart rides and then moves the page on, in the tool's own file, reached only through the switched loader. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
+ {"key":"f114d86c4d2acc63","at":"+222,0","box":"b","what":"No dead \"Skip the ride\" on a closed question, and no focus lost with it, in the tool's own file, reached only through the switched loader. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
+-{"key":"ff4c5f6c6cd9b36e","at":"+224,2","box":"b","what":"No dead \"Skip the ride\" on a closed question, and no focus lost with it, in the tool's own file, reached only through the switched loader. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."}
++{"key":"ff4c5f6c6cd9b36e","at":"+224,2","box":"b","what":"No dead \"Skip the ride\" on a closed question, and no focus lost with it, in the tool's own file, reached only through the switched loader. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
++{"key":"ff5ddb0039b942f5","at":"+237","box":"b","what":"The ride and when its result is seen, in the tool's own files, reached only through the switched loader. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/tools/gateRider/GateRiderPicture.jsx.json b/docs/plans/switch-ledger/src/tools/gateRider/GateRiderPicture.jsx.json
+index de4bf36656554970ba67b92c7de785cbfa58e05f..77fae990b3ec03d5ce35fada91876885c4253514 100644
+--- a/docs/plans/switch-ledger/src/tools/gateRider/GateRiderPicture.jsx.json
++++ b/docs/plans/switch-ledger/src/tools/gateRider/GateRiderPicture.jsx.json
+@@ -1,3 +1,6 @@
+ [
+-{"key":"3daba69f9dbc8018","at":"+1,177 (added)","box":"b","what":"New file of the tool itself, reached only through the switched loader or the switched registration. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."}
++{"key":"35f34578102a2bf4","at":"+44,2","box":"b","what":"The ride and when its result is seen, in the tool's own files, reached only through the switched loader. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
++{"key":"3daba69f9dbc8018","at":"+1,177 (added)","box":"b","what":"New file of the tool itself, reached only through the switched loader or the switched registration. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
++{"key":"54f0603798819632","at":"+5","box":"b","what":"The ride and when its result is seen, in the tool's own files, reached only through the switched loader. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
++{"key":"a6fbf7b628891d69","at":"+47,2","box":"b","what":"The ride and when its result is seen, in the tool's own files, reached only through the switched loader. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/tools/gateRider/gateRider.css.json b/docs/plans/switch-ledger/src/tools/gateRider/gateRider.css.json
+index ae8eb3ac4dfa9ed13aaded5d96e735809d1ef87e..15e1f58b223fdc915b550aeab338053b43517763 100644
+--- a/docs/plans/switch-ledger/src/tools/gateRider/gateRider.css.json
++++ b/docs/plans/switch-ledger/src/tools/gateRider/gateRider.css.json
+@@ -1,4 +1,5 @@
+ [
+ {"key":"0c0fbc157d388eab","at":"+1,144 (added)","box":"b","what":"New file of the tool itself, reached only through the switched loader or the switched registration. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
+-{"key":"8104ef83a936c405","at":"+141,8","box":"b","what":"Keeps the picture on screen while the cart rides and then moves the page on, in the tool's own file, reached only through the switched loader. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."}
++{"key":"8104ef83a936c405","at":"+141,8","box":"b","what":"Keeps the picture on screen while the cart rides and then moves the page on, in the tool's own file, reached only through the switched loader. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
++{"key":"88f4722dcb5b95bb","at":"+78,2","box":"b","what":"The ride and when its result is seen, in the tool's own files, reached only through the switched loader. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/tools/gateRider/gateRiderScene.js.json b/docs/plans/switch-ledger/src/tools/gateRider/gateRiderScene.js.json
+index 9697e062e8c20e0ef04ee8a6d2d5e3af2fe73cce..0636b5ec5e73a751708f8a0624e000638363bbbe 100644
+--- a/docs/plans/switch-ledger/src/tools/gateRider/gateRiderScene.js.json
++++ b/docs/plans/switch-ledger/src/tools/gateRider/gateRiderScene.js.json
+@@ -1,3 +1,7 @@
+ [
++{"key":"3a4fadf0aed6e8ee","at":"+67,21","box":"b","what":"The ride and when its result is seen, in the tool's own files, reached only through the switched loader. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
++{"key":"49582c2bbebf6958","at":"+11,2","box":"b","what":"The ride and when its result is seen, in the tool's own files, reached only through the switched loader. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
++{"key":"a814142083f2b335","at":"+88,0","box":"b","what":"The ride and when its result is seen, in the tool's own files, reached only through the switched loader. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
++{"key":"b6ee9ac5b109d8b0","at":"+91,31","box":"b","what":"The ride and when its result is seen, in the tool's own files, reached only through the switched loader. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
+ {"key":"c44a75404023f96b","at":"+1,80 (added)","box":"b","what":"New file of the tool itself, reached only through the switched loader or the switched registration. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."}
+ ]
+diff --git a/src/tools/gateRider/GateRider.jsx b/src/tools/gateRider/GateRider.jsx
+index b87fe2e58023ea124fb9a4bf833ce338a425eba0..4bd275d3a5fc851cb73eb52455f19f722d99efab 100644
+--- a/src/tools/gateRider/GateRider.jsx
++++ b/src/tools/gateRider/GateRider.jsx
+@@ -59,6 +59,8 @@ const STEPS = [
+   'Read how high the track is at each gate, then submit and watch the cart.',
+ ];
+ const SETTLE_MS = 2000;
++// How long the stopped cart and its result are left on screen before the page moves on.
++const REST_MS = 1000;
+ const SCROLL_KEYS = new Set(['PageUp', 'PageDown', 'Home', 'End', 'ArrowUp', 'ArrowDown']);
+ const reducedMotion = () => (
+   typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+@@ -153,6 +155,7 @@ export default function GateRider({ questionData = {}, onAction }) {
+   const scrolledSelf = useRef(false);
+   const arrived = ride !== null && !ride.moving;
+   const movedOn = ride?.movedOn ?? null;
++  const rode = ride?.rode === true;
+   const riding = ride !== null && movedOn === null;
+   useLayoutEffect(() => {
+     const tool = toolRef.current;
+@@ -177,8 +180,13 @@ export default function GateRider({ questionData = {}, onAction }) {
+     return () => { window.removeEventListener('wheel', own); window.removeEventListener('touchmove', own); window.removeEventListener('keydown', own); };
+   }, [rideId]);
+   useEffect(() => {
+-    if (arrived && (next === 'result' || movedOn === null) && next !== movedOn) setRide((now) => (now ? { ...now, movedOn: next } : now));
+-  }, [arrived, movedOn, next]);
++    if (!arrived || next === movedOn || (next !== 'result' && movedOn !== null)) return undefined;
++    const go = () => setRide((now) => (now ? { ...now, movedOn: next } : now));
++    // A ride that was watched rests first; one skipped, or never played, does not.
++    if (!rode || movedOn !== null) { go(); return undefined; }
++    const rest = setTimeout(go, REST_MS);
++    return () => clearTimeout(rest);
++  }, [arrived, movedOn, next, rode]);
+   // After the margins above are gone, so the page stops at the words themselves. The card is still
+   // growing when it first shows (its mathematics is set a moment later), so it is followed until it settles.
+   useEffect(() => {
+@@ -226,10 +234,10 @@ export default function GateRider({ questionData = {}, onAction }) {
+     rides.current += 1;
+     setRide({ id: rides.current, stopAt: missed < 0 ? null : gates[missed].at, moving: !reducedMotion() });
+   };
+-  const endRide = () => {
++  const endRide = (rodeToTheEnd = false) => {
+     // "Skip the ride" goes with the ride, used or not: a focus on it goes to the first peg, not to the top of the page.
+     if (document.activeElement?.matches('[data-gate-rider-skip]')) toolRef.current?.querySelector('[role="spinbutton"]')?.focus({ preventScroll: true });
+-    setRide((now) => (now ? { ...now, moving: false } : now));
++    setRide((now) => (now ? { ...now, moving: false, rode: rodeToTheEnd } : now));
+     play(ride?.stopAt === null ? 'clear' : 'stop');
+   };
+ 
+@@ -250,7 +258,7 @@ export default function GateRider({ questionData = {}, onAction }) {
+           onDrag={setDragTrack}
+           onDragEnd={change}
+           ride={dragTrack ? null : ride}
+-          onRideEnd={endRide}
++          onRideEnd={() => endRide(true)}
+           showHeights={showHeights}
+           label={label}
+         />
+@@ -314,7 +322,7 @@ export default function GateRider({ questionData = {}, onAction }) {
+             <button type="button" data-gate-rider-reset="" disabled={locked || untouched} onClick={() => change(copyTrack(start))}>Start over</button>
+             <button type="button" data-gate-rider-sound="" aria-pressed={soundOn} onClick={() => setSoundOn((on) => !on)}>Sound: {soundOn ? 'on' : 'off'}</button>
+             {/* Not on a closed question: the platform locks the tool there, and the button would be dead. */}
+-            {ride?.moving && !locked ? <button type="button" data-gate-rider-skip="" onClick={endRide}>Skip the ride</button> : null}
++            {ride?.moving && !locked ? <button type="button" data-gate-rider-skip="" onClick={() => endRide()}>Skip the ride</button> : null}
+           </div>
+           <p className="gr-sr" role="status" aria-live="polite" data-gate-rider-said="">{said}</p>
+           <p className="gr-note" role="alert" data-gate-rider-note="">{note}</p>
+@@ -325,9 +333,13 @@ export default function GateRider({ questionData = {}, onAction }) {
+             </p>
+           ) : null}
+         </div>
+-        {/* Under the picture, where the student is watching the cart, so a result moves nothing. */}
++        {/*
++          * Under the picture, where the student is watching the cart, so a result moves nothing. Its words are
++          * about the cart, so they are not seen until it has stopped. Their room is kept, and a screen reader,
++          * which has no cart to watch, is told at once.
++          */}
+         {feedback ? (
+-          <div className="gr-result" data-gate-rider-result="">
++          <div className="gr-result" data-gate-rider-result="" data-waiting={ride?.moving ? '' : undefined}>
+             <ResultPill ok={feedback.isCorrect}>{feedback.isCorrect ? 'Every gate cleared.' : 'The cart stopped.'}</ResultPill>
+             {firstMiss >= 0 ? <p className="gr-why" data-gate-rider-why="">{gateText(gates[firstMiss])}, so the track must be {gatePlace(gates[firstMiss])}.</p> : null}
+           </div>
+diff --git a/src/tools/gateRider/GateRiderPicture.jsx b/src/tools/gateRider/GateRiderPicture.jsx
+index d1470f795d11f1e26ea378bd73d10f4d0f51db2f..23e03359942267f6c3168bca54d66dc4d1db32c6 100644
+--- a/src/tools/gateRider/GateRiderPicture.jsx
++++ b/src/tools/gateRider/GateRiderPicture.jsx
+@@ -2,7 +2,7 @@ import React, { useEffect, useId, useMemo, useRef } from 'react';
+ import {
+   copyTrack, gateHeight, heightAt, heightText, sameTrack, signed,
+ } from '../../../functions/shared/toolMath/gateRider/gateRiderMath.mjs';
+-import { RIDE_MS, SCENE, cartAt, halvesThrough, pegRootAt, sceneScale, trackPath } from './gateRiderScene.js';
++import { RIDE_MS, SCENE, cartAt, halvesThrough, pegRootAt, rideOf, sceneScale, trackPath } from './gateRiderScene.js';
+ 
+ /*
+  * GATE RIDER: THE PICTURE. One SVG, no library. It holds no answer: the track
+@@ -41,8 +41,11 @@ export default function GateRiderPicture({ track, gates, marks = null, editable
+   useEffect(() => {
+     if (rideId === null) return undefined;
+     let frame = 0;
++    const whole = rideOf(live.current.track, scale);
++    const way = ride.stopAt === null ? whole : rideOf(live.current.track, scale, ride.stopAt);
+     const place = (elapsed) => {
+-      const at = cartAt(live.current.track, scale, elapsed, ride.stopAt);
++      const at = cartAt(way, elapsed, whole);
++      if (!at) return true;
+       cartRef.current?.setAttribute('transform', `translate(${at.px.toFixed(1)} ${at.py.toFixed(1)}) rotate(${at.angle.toFixed(1)})`);
+       return at.done;
+     };
+diff --git a/src/tools/gateRider/gateRider.css b/src/tools/gateRider/gateRider.css
+index 5700c66c5ca6f9c635e7887a18972752d9cc6303..7ac2e7936c8f905282af22c34dd132e92a7898d7 100644
+--- a/src/tools/gateRider/gateRider.css
++++ b/src/tools/gateRider/gateRider.css
+@@ -75,6 +75,8 @@
+ .mm-gate-rider .gr-result > :nth-child(n + 2) { grid-column: 2; grid-row: 1 / span 2; margin-top: 0 !important; }
+ .mm-gate-rider .gr-result > .gr-why { grid-column: 1; grid-row: 2; }
+ 
++.mm-gate-rider .gr-result[data-waiting]:not(:focus-within) { opacity: 0; pointer-events: none; }
++
+ .mm-gate-rider .gr-facts { list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 4px; }
+ .mm-gate-rider .gr-facts li {
+   display: flex;
+diff --git a/src/tools/gateRider/gateRiderScene.js b/src/tools/gateRider/gateRiderScene.js
+index 8b944b6b964fff93a1822c516d0104b3fa963f0a..fb998f46065ab92550f05bc1772b6404c46f306a 100644
+--- a/src/tools/gateRider/gateRiderScene.js
++++ b/src/tools/gateRider/gateRiderScene.js
+@@ -8,6 +8,8 @@ import { TRACK_LIMITS, gateHeight, heightAt } from '../../../functions/shared/to
+ 
+ export const SCENE = { width: 640, height: 384, left: 40, right: 12, top: 12, bottom: 26, far: 7 };
+ export const RIDE_MS = 3000;
++/** A cart that stops early is still on its way for this long, so that it can be watched. */
++export const LEAST_RIDE_MS = 1200;
+ 
+ /** How high the picture reaches: enough for every gate with room above it. The same both ways, so the ground is in the middle. */
+ export const sceneTop = (gates) => {
+@@ -62,19 +64,59 @@ export const steppedHalves = (halves, delta) => {
+   return Math.max(-TRACK_LIMITS.halves, Math.min(TRACK_LIMITS.halves, next === 0 ? next + Math.sign(delta) : next));
+ };
+ 
+-/** Where the cart is after `elapsed` ms of a ride that ends at `stopAt` (null: the far side). */
+-export const cartAt = (track, scale, elapsed, stopAt = null) => {
++/** The cart: 30 units long, 21 tall, its wheels' lowest point where it stands. */
++const CART = { half: 15, tall: 21 };
++
++/** Is a cart standing here, tilted this much, wholly inside the picture? */
++const fits = (px, py, radians) => [[-CART.half, 0], [CART.half, 0], [-CART.half, -CART.tall], [CART.half, -CART.tall]].every(([along, up]) => {
++  const x = px + along * Math.cos(radians) - up * Math.sin(radians);
++  const y = py + along * Math.sin(radians) + up * Math.cos(radians);
++  return x >= SCENE.left && x <= SCENE.width - SCENE.right && y >= SCENE.top && y <= SCENE.height - SCENE.bottom;
++});
++
++/*
++ * THE RIDE: every place the cart stands on the track, from the left as far as
++ * `stopAt` (null: the far side). Only places where the whole cart is inside the
++ * picture count, so it is never seen where there is no track. Where the track
++ * leaves the picture the cart leaves with it, and is next seen where the track
++ * comes back. A track that is out of the picture at the gate it missed stops
++ * the cart at the last place before it that can be seen; when there is none, at
++ * the nearest one after. Each place holds how far along the ride it is, in
++ * drawing units, so the cart keeps one speed on the flat and on a climb.
++ */
++export const rideOf = (track, scale, stopAt = null) => {
+   const end = stopAt === null ? SCENE.far : stopAt;
+-  const across = -SCENE.far + 2 * SCENE.far * Math.max(0, elapsed / RIDE_MS);
+-  const done = across >= end;
+-  const x = done ? end : across;
+-  // Off the top or bottom of the picture, the cart (24 units tall) waits at the edge, level.
+-  const onTrack = scale.sy(heightAt(track, x));
+-  const py = Math.max(SCENE.top + 24, Math.min(SCENE.height - SCENE.bottom - 2, onTrack));
+-  const off = py !== onTrack;
+-  const ahead = (heightAt(track, x + 0.02) - heightAt(track, x - 0.02)) / 0.04;
+   const perX = scale.sx(1) - scale.sx(0);
+   const perY = scale.sy(0) - scale.sy(1);
+-  const angle = off ? 0 : (-Math.atan2(ahead * perY, perX) * 180) / Math.PI;
+-  return { px: scale.sx(x), py, angle, x, done };
++  const placeAt = (x) => {
++    const slope = (heightAt(track, x + 0.005) - heightAt(track, x - 0.005)) / 0.01;
++    const radians = -Math.atan2(slope * perY, perX);
++    const px = scale.sx(x);
++    const py = scale.sy(heightAt(track, x));
++    return fits(px, py, radians) ? { x, px, py, angle: (radians * 180) / Math.PI } : null;
++  };
++  const fine = 200;
++  const places = [];
++  for (let step = -SCENE.far * fine; step <= SCENE.far * fine; step += 1) {
++    const x = step / fine;
++    if (x > end && places.length) break;
++    const place = placeAt(x);
++    if (!place) continue;
++    const last = places.at(-1);
++    const together = last && x - last.x < 1.5 / fine;
++    places.push({ ...place, along: (last?.along ?? 0) + (together ? Math.hypot(place.px - last.px, place.py - last.py) : 0) });
++    if (x > end) break;
++  }
++  return places;
++};
++
++/** Where the cart is after `elapsed` ms. A ride to the far side takes RIDE_MS; one that stops sooner, its share of that, and never less than LEAST_RIDE_MS. */
++export const cartAt = (ride, elapsed, whole = ride) => {
++  const last = ride.at(-1);
++  if (!last) return null;
++  const total = whole.at(-1)?.along || 1;
++  const takes = Math.max(LEAST_RIDE_MS, (last.along / total) * RIDE_MS);
++  if (elapsed >= takes) return { ...last, done: true };
++  const gone = (Math.max(0, elapsed) / takes) * last.along;
++  return { ...ride.find((place) => place.along >= gone), done: false };
+ };
+diff --git a/tests/browser/gateRiderApp.mjs b/tests/browser/gateRiderApp.mjs
+index e8c9030cb0dfda62c946b3411d891b6de8e7e375..a08f767e76bee7f13c9ed5ce83f510ba0bc79f5a 100644
+--- a/tests/browser/gateRiderApp.mjs
++++ b/tests/browser/gateRiderApp.mjs
+@@ -11,8 +11,9 @@
+  *
+  *   CLOSED    three misses on one question, then a right answer on another:
+  *             what comes next is all in view, with and without reduced motion
+- *   RIDING    the picture and the tool's result stay in view while the cart
+- *             rides; then the page moves on, and the focus does not
++ *   RIDING    the picture stays in view while the cart rides, and the result's
++ *             words wait for it to stop; then the page moves on, and the focus
++ *             does not
+  *   OWN       a student who scrolls by wheel, key or finger is left alone
+  *   KEYS      the focus is never lost with "Skip the ride", and a question
+  *             closed from the keyboard leaves it on what comes next
+@@ -102,7 +103,7 @@ const settled = async (page) => {
+   await page.waitForFunction(() => {
+     const now = [document.querySelector('[data-gate-rider-cart]')?.getAttribute('transform') ?? '', document.querySelector('[data-gate-rider-picture]')?.getBoundingClientRect().top].join();
+     if (window.__at !== now) { window.__at = now; window.__since = performance.now(); }
+-    return performance.now() - window.__since > 700;
++    return performance.now() - window.__since > 1400; // longer than the rest after a ride
+   }, null, { timeout: 12_000, polling: 'raf' });
+ };
+ /*
+@@ -115,6 +116,7 @@ const seen = (page, selector) => page.evaluate((wanted) => {
+   const element = document.querySelector(wanted);
+   const at = element?.getBoundingClientRect();
+   if (!at?.height) return { share: 0, there: Boolean(element) };
++  for (let around = element; around; around = around.parentElement) if (Number(getComputedStyle(around).opacity) < 0.1) return { share: 0, there: true };
+   const rows = 60;
+   let shown = 0;
+   for (let row = 0; row < rows; row += 1) {
+@@ -178,9 +180,16 @@ sections.push(['RIDING', async () => {
+       const during = [await seen(page, PICTURE), await seen(page, RESULT)];
+       const focus = await focused(page);
+       expect(await rolling(page), `${label}: looked at while the cart was rolling`);
+-      expect(during.every(({ share }) => share >= 97), `${label}: the picture and the result are in view during the ride (${during.map(({ share }) => share).join(' and ')}%)`);
++      expect(during[0].share >= 97, `${label}: the picture is in view during the ride (${during[0].share}%)`);
++      expect(during[1].there && during[1].share === 0, `${label}: the result's words are not seen while the cart rolls (${during[1].share}%)`);
++      expect(/The cart stopped|Every gate cleared/.test(await page.locator(RESULT).innerText()), `${label}: but a screen reader has them at once`);
+       expect(await page.locator('[data-gate-rider-skip]').count() === (before === 2 || section ? 0 : 1), `${label}: "Skip the ride" is there only while the question is open`);
+       await shot(page, `riding-${label.replace(/\W+/g, '-')}`);
++      await page.locator('[data-gate-rider-result]:not([data-waiting])').waitFor({ timeout: 6000 });
++      await page.waitForTimeout(250);
++      const stopped = [await seen(page, PICTURE), await seen(page, RESULT)];
++      expect(!await rolling(page) && stopped.every(({ share }) => share >= 97), `${label}: when it has stopped, the picture and the result are in view together (${stopped.map(({ share }) => share).join(' and ')}%)`);
++      await shot(page, `stopped-${label.replace(/\W+/g, '-')}`);
+       await settled(page);
+       if (before === 1) expect(await allSeen(page, HINT), `${label}: "Show a hint" is in view after the ride`);
+       expect(await focused(page) === focus, `${label}: the focus stays on "${focus}", not "${await focused(page)}"`);
+@@ -209,7 +218,7 @@ sections.push(['OWN', async () => {
+       const { page, close } = await openLesson(SIZES[0], { media: { hasTouch: true } });
+       await missesBefore(page, before);
+       await miss(page, before + 1);
+-      await page.waitForTimeout(550);
++      await page.waitForTimeout(450);
+       const start = await place(page);
+       await scroll(page);
+       const at = await place(page);
+diff --git a/tests/tools/gateRiderScene.test.mjs b/tests/tools/gateRiderScene.test.mjs
+index c83b0d41516cfdd8ec15f41f7c390c63271cb2fa..fe5ef32ae4c92e6b94dbde309abf63a667a0dd38 100644
+--- a/tests/tools/gateRiderScene.test.mjs
++++ b/tests/tools/gateRiderScene.test.mjs
+@@ -5,7 +5,7 @@
+  */
+ import { test } from 'node:test';
+ import assert from 'node:assert/strict';
+-import { RIDE_MS, SCENE, cartAt, halvesThrough, pegRootAt, sceneScale, sceneTop, steppedHalves, trackPath } from '../../src/tools/gateRider/gateRiderScene.js';
++import { LEAST_RIDE_MS, RIDE_MS, SCENE, cartAt, halvesThrough, pegRootAt, rideOf, sceneScale, sceneTop, steppedHalves, trackPath } from '../../src/tools/gateRider/gateRiderScene.js';
+ import { isTrack } from '../../functions/shared/toolMath/gateRider/gateRiderMath.mjs';
+ 
+ const gatesAt = (value) => [{ type: 'factor', at: 2 }, { type: 'remainder', at: 0, value }];
+@@ -51,23 +51,52 @@ test('the stretch steps over 0 both ways and stops at its ends', () => {
+   assert.equal(steppedHalves(3, 1), 4);
+ });
+ 
+-test('the cart crosses in 3 seconds, stops at the first gate missed, and stays in the picture', () => {
+-  const scale = sceneScale(gatesAt(12));
+-  assert.ok(RIDE_MS < 5000, 'movement that starts by itself ends within five seconds');
+-  assert.equal(cartAt(TRACK, scale, 0).x, -SCENE.far);
+-  assert.equal(cartAt(TRACK, scale, RIDE_MS - 1).done, false);
+-  assert.deepEqual([cartAt(TRACK, scale, RIDE_MS).done, cartAt(TRACK, scale, RIDE_MS).x], [true, SCENE.far]);
+-  const stopped = cartAt(TRACK, scale, RIDE_MS * 2, -1);
+-  assert.deepEqual([stopped.done, stopped.x], [true, -1]);
+-  assert.deepEqual([cartAt(TRACK, scale, RIDE_MS * 0.6, -1).done, cartAt(TRACK, scale, RIDE_MS * 0.6, -1).x], [true, -1], 'it is over when the cart stops, not when it would have crossed');
+-  assert.equal(stopped.py, scale.sy(8), 'on the track: p(-1) = 8');
+-  assert.equal(cartAt(TRACK, scale, RIDE_MS * 0.2, -1).done, false);
+-  for (const track of [TRACK, { roots: [-6, 6, 6], halves: -8 }]) {
+-    for (let elapsed = 0; elapsed <= RIDE_MS; elapsed += 50) {
+-      const { py } = cartAt(track, scale, elapsed);
+-      assert.ok(py - 21 >= SCENE.top && py <= SCENE.height - SCENE.bottom, `${elapsed}: ${py}`);
++// These two took the place of "crosses in 3 seconds, stops at the first gate missed, and stays in the picture":
++// that cart began at x = -7 and slid along the picture's edge wherever the track was off it.
++test('the cart is always on the track and wholly inside the picture', () => {
++  // Every track whose pegs are in order, at four stretches, to the far side and to every gate it could stop at.
++  const corners = ({ px, py, angle }) => { const a = (angle * Math.PI) / 180; return [[-15, 0], [15, 0], [-15, -21], [15, -21]].map(([u, v]) => [px + u * Math.cos(a) - v * Math.sin(a), py + u * Math.sin(a) + v * Math.cos(a)]); };
++  let rides = 0;
++  for (const value of [4, 12, 32]) {
++    const scale = sceneScale(gatesAt(value));
++    for (let a = -6; a <= 6; a += 2) for (let b = a; b <= 6; b += 2) for (let c = b; c <= 6; c += 2) for (const halves of [-8, -1, 2, 8]) {
++      const track = { roots: [a, b, c], halves };
++      for (const stopAt of [null, -6, -1, 3]) {
++        const ride = rideOf(track, scale, stopAt);
++        assert.ok(ride.length, `${[a, b, c, halves, stopAt]}: there is somewhere to stand`);
++        rides += 1;
++        for (let elapsed = 0; elapsed <= RIDE_MS; elapsed += 300) {
++          const at = cartAt(ride, elapsed);
++          assert.ok(Math.abs(at.py - scale.sy((halves / 2) * (at.x - a) * (at.x - b) * (at.x - c))) < 1e-6, 'on the track');
++          for (const [x, y] of corners(at)) assert.ok(x >= SCENE.left - 0.01 && x <= SCENE.width - SCENE.right + 0.01 && y >= SCENE.top - 0.01 && y <= SCENE.height - SCENE.bottom + 0.01, `${[a, b, c, halves, stopAt, elapsed]}: a corner at ${x}, ${y}`);
++        }
++      }
+     }
+   }
++  assert.ok(rides > 1000, `${rides} rides`);
++});
++
++test('a ride goes forward, stops where it should, and lasts no more than its time', () => {
++  assert.ok(RIDE_MS < 5000, 'movement that starts by itself ends within five seconds');
++  const scale = sceneScale(gatesAt(12));
++  const whole = rideOf(TRACK, scale);
++  const [first, last] = [cartAt(whole, 0), cartAt(whole, RIDE_MS)];
++  assert.ok(first.x < -2 && !first.done && last.x > 3 && last.done, 'across the picture, from before the first peg to past the last');
++  let before = -Infinity;
++  for (let elapsed = 0; elapsed <= RIDE_MS; elapsed += 40) { const { x } = cartAt(whole, elapsed); assert.ok(x >= before); before = x; }
++  // The gate it missed is on the picture (p(-1) = 8): it stops there, on the track, and sooner than a whole ride.
++  const stopped = rideOf(TRACK, scale, -1);
++  const at = cartAt(stopped, RIDE_MS * 2, whole);
++  assert.deepEqual([at.done, at.x, at.py], [true, -1, scale.sy(8)]);
++  assert.equal(cartAt(stopped, RIDE_MS * 0.9, whole).done, true, 'it is over when the cart stops');
++  assert.equal(cartAt(stopped, LEAST_RIDE_MS - 20, whole).done, false, 'and never too soon to be watched');
++  // The track is far off the picture at the gate it missed: the last place before it that can be seen.
++  const steep = { roots: [-2, 1, 4], halves: 8 };
++  const off = cartAt(rideOf(steep, scale, 0), RIDE_MS * 2);
++  assert.ok(off.x < 0 && off.x > -2.5, `${off.x}`);
++  // And with nothing to be seen before it, the first place after.
++  const late = cartAt(rideOf(steep, scale, -6), RIDE_MS * 2);
++  assert.ok(late.x > -6 && late.x < -1.5 && late.done, `${late.x}`);
+ });
+ 
+ test('the drawn track passes through its own pegs', () => {
+-- 
+2.43.0
+

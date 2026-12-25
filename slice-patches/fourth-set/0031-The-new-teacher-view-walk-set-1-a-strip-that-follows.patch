@@ -1,7 +1,7 @@
-From 21bca7f98df03a534616c369f2fa261c4cf0ed5b Mon Sep 17 00:00:00 2001
+From b0194b2bfd3f3d07031f9e7cb92dd7b141e427c4 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 18:59:32 +0000
-Subject: [PATCH 31/65] The new teacher view walk, set 1: a strip that follows,
+Subject: [PATCH 31/82] The new teacher view walk, set 1: a strip that follows,
  pages that start at the left, plain words
 
 Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz

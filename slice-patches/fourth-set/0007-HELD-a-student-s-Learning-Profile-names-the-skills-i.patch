@@ -1,7 +1,7 @@
-From afde746a400214f8ab15bcd8f1bb11097e1d350c Mon Sep 17 00:00:00 2001
+From aba41d685ef52c6096c5ffb88abc0544fba7724e Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 14:26:22 +0000
-Subject: [PATCH 07/65] HELD: a student's Learning Profile names the skills it
+Subject: [PATCH 07/82] HELD: a student's Learning Profile names the skills it
  lists
 
 Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz

@@ -1,7 +1,7 @@
-From 11e514427955169f03ddb09f81812ba7715c37e8 Mon Sep 17 00:00:00 2001
+From 320d8a2a32a6d92332fa3bd2f2f9269f05114499 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 20:24:08 +0000
-Subject: [PATCH 63/65] Set F, 14: N96-SECTION-NAMES-WHOLE
+Subject: [PATCH 63/82] Set F, 14: N96-SECTION-NAMES-WHOLE
 
 New student view: a section's name is not cut in two
 

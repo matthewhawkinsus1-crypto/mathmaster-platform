@@ -1,7 +1,7 @@
-From 865c8a2043eca3ae5b5bfc29221860f5d2f554b6 Mon Sep 17 00:00:00 2001
+From 478af966d013479ceb8bcc229e38ad41c6c40c4d Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 06:46:12 +0000
-Subject: [PATCH 44/65] An interval is drawn with both its ends
+Subject: [PATCH 44/82] An interval is drawn with both its ends
 
 Found by the worksheet audit. Its brackets are MathLive's own, so no choice stands out. Waits for the owner's yes.
 

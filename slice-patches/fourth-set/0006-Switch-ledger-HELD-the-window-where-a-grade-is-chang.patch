@@ -1,7 +1,7 @@
-From 849a6befc1493de88740e2943b3f446d22b227d2 Mon Sep 17 00:00:00 2001
+From cf023c85d874351ba8ec25c6eaacb9917e5e5d75 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 11:36:15 +0000
-Subject: [PATCH 06/65] Switch ledger: HELD: the window where a grade is
+Subject: [PATCH 06/82] Switch ledger: HELD: the window where a grade is
  changed says what it compares
 
 Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz

@@ -1,7 +1,7 @@
-From ca421d367108277da3178f8da0d8d0ff77b22321 Mon Sep 17 00:00:00 2001
+From 87f3cf887892335845469d69e032d61435f68092 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 06:47:53 +0000
-Subject: [PATCH 32/65] The mastery matrix says its percentages are weighted
+Subject: [PATCH 32/82] The mastery matrix says its percentages are weighted
 
 Claude-Session: https://claude.ai/code/session_01L3q7PPa99SVXNGavpporeK
 ---

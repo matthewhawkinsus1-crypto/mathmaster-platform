@@ -1,7 +1,7 @@
-From 86636d15d9bdda2d8461884f7c78bad86a85f023 Mon Sep 17 00:00:00 2001
+From de9cd1947da4da2bba7cd1f37424e681195f504a Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 20:22:28 +0000
-Subject: [PATCH 59/65] Set F, 09: NOT-ENOUGH-WORK-YET-WORDS
+Subject: [PATCH 59/82] Set F, 09: NOT-ENOUGH-WORK-YET-WORDS
 
 "Establishing Baseline" reads "Not enough work yet"
 
@@ -9,7 +9,7 @@ The lane's own file, sha256 56032660d91dcf2edc0ed0a18a695f5cd6954ddaf9dd3c35e6ef
 
 Claude-Session: https://claude.ai/code/session_01L3q7PPhQxCjQrp9ZKtRvn4
 ---
- .../notes/not-enough-work-yet-words.md        | 15 +++++++
+ .../notes/not-enough-work-yet-words.md        | 17 +++++++
  .../src/platform/path/weeklyPathGoal.js.json  |  3 ++
  .../profile/studentLearningProfile.js.json    |  4 ++
  .../src/platform/rigor/courseRigor.js.json    |  1 +
@@ -19,6 +19,7 @@ Claude-Session: https://claude.ai/code/session_01L3q7PPhQxCjQrp9ZKtRvn4
  src/platform/rigor/courseRigor.js             |  2 +-
  src/platform/teacher/instructionalGroups.js   |  2 +-
  .../homeBadgeSaysOnlyWhatIsKnownJourneys.mjs  |  5 ++-
+ .../assignmentAverageSecureAtMost.test.mjs    |  5 ++-
  tests/platform/classContext.test.mjs          |  5 ++-
  tests/platform/legacyEvidenceAdapter.test.mjs |  3 +-
  tests/platform/notEnoughWorkYetWords.test.mjs | 44 +++++++++++++++++++
@@ -27,7 +28,7 @@ Claude-Session: https://claude.ai/code/session_01L3q7PPhQxCjQrp9ZKtRvn4
  tests/platform/teacherHomePathLine.test.mjs   |  3 +-
  tests/platform/weeklyPathGoal.test.mjs        |  3 +-
  tests/platform/weeklyPathPlan.test.mjs        |  4 +-
- 18 files changed, 94 insertions(+), 15 deletions(-)
+ 19 files changed, 100 insertions(+), 16 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/not-enough-work-yet-words.md
  create mode 100644 docs/plans/switch-ledger/src/platform/path/weeklyPathGoal.js.json
  create mode 100644 docs/plans/switch-ledger/src/platform/profile/studentLearningProfile.js.json
@@ -36,10 +37,10 @@ Claude-Session: https://claude.ai/code/session_01L3q7PPhQxCjQrp9ZKtRvn4
 
 diff --git a/docs/plans/switch-ledger/notes/not-enough-work-yet-words.md b/docs/plans/switch-ledger/notes/not-enough-work-yet-words.md
 new file mode 100644
-index 0000000000000000000000000000000000000000..78a91bd1a1e0e43cf3bce80c67b3afb2591472ea
+index 0000000000000000000000000000000000000000..1a40346633286d40ca64b0ee8896f8d9a7952ae0
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/not-enough-work-yet-words.md
-@@ -0,0 +1,15 @@
+@@ -0,0 +1,17 @@
 +# "Establishing Baseline" reads "Not enough work yet" (lane: polish fixes, teacher data)
 +
 +Box **a**, a visible change of words with no switch. **It waits for the owner's yes**, by number, to merge.
@@ -55,6 +56,8 @@ index 0000000000000000000000000000000000000000..78a91bd1a1e0e43cf3bce80c67b3afb2
 +A student whose work was not read on that screen has no words there at all since #998 to #1001, so the badge's own line needs no change any more.
 +
 +**Two of main's checks name the words and change with them, each as strict as it was:** `tests/platform/teacherHomePathLine.test.mjs:132` looks for "Not enough work yet"; `tests/browser/teacherWorkflow/homeBadgeSaysOnlyWhatIsKnownJourneys.mjs:35` and `64`, which hold that Home never says it of a student it has not read, now look for the new words, and line 64 for the old ones too.
++
++**One pinned fingerprint moves with the words:** `tests/platform/assignmentAverageSecureAtMost.test.mjs`, the digest of what every reader says about 600 made-up students, from `85063411808c` to `d05b4b69c197`. Compared in full, the two outputs differ in 1,200 lines, each of them this label; with the old words put back they are the same bytes.
 diff --git a/docs/plans/switch-ledger/src/platform/path/weeklyPathGoal.js.json b/docs/plans/switch-ledger/src/platform/path/weeklyPathGoal.js.json
 new file mode 100644
 index 0000000000000000000000000000000000000000..71e3cdea19b3f88f9dcfc2bb9b1c1a78c73aa46f
@@ -174,6 +177,22 @@ index 0ce2bac01091215ffe4ccb74fb2165ff4ab3df50..894c10c74c20b22e3aa9b92e5a68b8e4
      check(levels.length > 0 && levels.every((row) => LEVEL.test(row)), `${name}, Students: every student still has a level`, JSON.stringify(levels.slice(0, 3)));
      await page.getByRole('button', { name: /Home$/ }).first().click();
      await page.waitForTimeout(2000);
+diff --git a/tests/platform/assignmentAverageSecureAtMost.test.mjs b/tests/platform/assignmentAverageSecureAtMost.test.mjs
+index 167b20f7546f4e6fcf470c8b2c83566fe60df451..f4281db92d54ce1fc62a91614959e85da6f37966 100644
+--- a/tests/platform/assignmentAverageSecureAtMost.test.mjs
++++ b/tests/platform/assignmentAverageSecureAtMost.test.mjs
+@@ -18,7 +18,10 @@ import { harderRightCount } from '../../functions/shared/masteryRule.mjs';
+ import { CODES, loadTwoRecordReaders, makeStudent, readersSay, twoRecordDigest, twoRecordStudents } from './fixtures/masteryTwoRecordStudents.mjs';
+ import { teksSkillId } from '../../src/platform/path/skillGraph.js';
+ 
+-const MAIN = '85063411808c352fe9db6a835a06c1b7c4644fb497ad922983d1865eb81eef58';
++// Made again when a profile's "Establishing Baseline" became "Not enough work yet" (the owner's yes, Q347, row 47, and
++// O25). Those words, in each student's performanceProjectionLabel and instructionalBandLabel, are all that differs:
++// with the old ones put back, what the readers say is byte for byte what it was (85063411808c...). No score or level moves.
++const MAIN = 'd05b4b69c197a0703b23ff8a48295ed07112d2ee0d7f392bce0750d4a7d08ad8';
+ const readers = await loadTwoRecordReaders((path) => import(`../../${path}`));
+ const STUDENTS = twoRecordStudents();
+ 
 diff --git a/tests/platform/classContext.test.mjs b/tests/platform/classContext.test.mjs
 index 303a7f25b07ef65468679652f7a0ae1539e3076c..c3b0cb5d64cd16fe59a9969fc8f3c2a7cfa1d60a 100644
 --- a/tests/platform/classContext.test.mjs

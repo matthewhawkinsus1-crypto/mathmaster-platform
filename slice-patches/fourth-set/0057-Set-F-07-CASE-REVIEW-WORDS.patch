@@ -1,7 +1,7 @@
-From 6d0736952bd02032194ae8d25899bd7d5c64f9c2 Mon Sep 17 00:00:00 2001
+From f17d215b33325f226fd14125e698cb64f8f3b229 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 20:21:48 +0000
-Subject: [PATCH 57/65] Set F, 07: CASE-REVIEW-WORDS
+Subject: [PATCH 57/82] Set F, 07: CASE-REVIEW-WORDS
 
 A case review names its sources without a programmer's number
 

@@ -1,0 +1,135 @@
+From d58d6635a48297fee384ce4c68a5ef16ec4e3b19 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 18:56:41 +0000
+Subject: [PATCH 78/82] Gate Rider 9F: Start over keeps the keyboard's place
+
+Owner's yes to landing it switched off: O88 (Q543). Row 16.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PQyoEHkHyTVvSRPPcQ
+---
+ docs/plans/switch-ledger/notes/gate-rider.md  |  2 ++
+ .../src/tools/gateRider/GateRider.jsx.json    |  2 ++
+ .../src/tools/gateRider/gateRider.css.json    |  1 +
+ src/tools/gateRider/GateRider.jsx             |  4 +++-
+ src/tools/gateRider/gateRider.css             |  2 +-
+ tests/browser/gateRiderApp.mjs                | 23 ++++++++++++++++++-
+ 6 files changed, 31 insertions(+), 3 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/notes/gate-rider.md b/docs/plans/switch-ledger/notes/gate-rider.md
+index fda8b419e375d51e6cae68ce413deab979e532e9..ceeff1be10709b560fd2f49b06642944a14f23e5 100644
+--- a/docs/plans/switch-ledger/notes/gate-rider.md
++++ b/docs/plans/switch-ledger/notes/gate-rider.md
+@@ -29,3 +29,5 @@ On the server, the only line that runs while the switch is off is the hold in `s
+ **9D, the method lines' own note.** It said the lines never name a finished track. For some questions they together name every peg, which with no height to meet is a full answer (audit one; accepted by the lanes lead, 23 December, because they are shown only once the question is closed for that student). The note and the test now say so. No code changes.
+ 
+ **9E, the button's words.** Where a press costs no try (the Math Tools Lab, a teacher's preview, a stage of a composed question) the button now says "Check my work", as other tools do; it said "Submit". Where a press costs a try it says "Submit" and the cost, as before. `studentToolWords.test.mjs` holds every registry tool to this and went red with the switch on; `gateRiderButtonWords.test.mjs` holds this tool with the switch off as well.
++
++**9F, "Start over" keeps the focus.** Pressed by key it had nothing left to do, so it was disabled and the focus fell to the page (audit one, 24 December). It is now the shared `FocusSafeButton`: unavailable, dimmed, and still where the focus is, so Tab goes on to Sound. The KEYS part of `gateRiderApp.mjs` holds it at 1366 by 768 and at 390 by 844.
+diff --git a/docs/plans/switch-ledger/src/tools/gateRider/GateRider.jsx.json b/docs/plans/switch-ledger/src/tools/gateRider/GateRider.jsx.json
+index 5cdcae108da72a9ffeeb16c989ba532baffdae41..d3372e4b4855dc712ce44344fdc5f41d6d9fd6b9 100644
+--- a/docs/plans/switch-ledger/src/tools/gateRider/GateRider.jsx.json
++++ b/docs/plans/switch-ledger/src/tools/gateRider/GateRider.jsx.json
+@@ -1,4 +1,5 @@
+ [
++{"key":"00217434713af14f","at":"+360,2","box":"b","what":"\"Start over\" keeps the focus once it is pressed, in the tool's own files, reached only through the switched loader. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
+ {"key":"010d9d1707f1afea","at":"+225,3","box":"b","what":"The tool's own layout and scrolling. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
+ {"key":"04d9211de3cb90bf","at":"+231,7","box":"b","what":"The tool's own layout and scrolling. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
+ {"key":"0b2f0a2b20def308","at":"+310,2","box":"b","what":"No dead \"Skip the ride\" on a closed question, and no focus lost with it, in the tool's own file, reached only through the switched loader. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
+@@ -35,6 +36,7 @@
+ {"key":"bd7792931fe29161","at":"+264,3","box":"b","what":"The tool's own layout and scrolling. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
+ {"key":"c38fab3979b37dde","at":"+158","box":"b","what":"The ride and when its result is seen, in the tool's own files, reached only through the switched loader. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
+ {"key":"c3d794229710cb09","at":"+1,269 (added)","box":"b","what":"New file of the tool itself, reached only through the switched loader or the switched registration. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
++{"key":"c3fb19329e41fafe","at":"+9","box":"b","what":"\"Start over\" keeps the focus once it is pressed, in the tool's own files, reached only through the switched loader. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
+ {"key":"cbf59cb9efd8db63","at":"+288","box":"b","what":"The tool's own layout and scrolling. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
+ {"key":"d50e831297439a86","at":"+133,57","box":"b","what":"Keeps the picture on screen while the cart rides and then moves the page on, in the tool's own file, reached only through the switched loader. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
+ {"key":"d646e0328f100d2d","at":"+155,4","box":"b","what":"The tool's own layout and scrolling. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
+diff --git a/docs/plans/switch-ledger/src/tools/gateRider/gateRider.css.json b/docs/plans/switch-ledger/src/tools/gateRider/gateRider.css.json
+index 3a4d8051a186dc460776a2dbaba27085583c2bfa..3b221c500e2270eddae7ee5ca5c60e8da4e8648f 100644
+--- a/docs/plans/switch-ledger/src/tools/gateRider/gateRider.css.json
++++ b/docs/plans/switch-ledger/src/tools/gateRider/gateRider.css.json
+@@ -6,5 +6,6 @@
+ {"key":"87808b5d1e948167","at":"+104","box":"b","what":"The tool's own layout and scrolling. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
+ {"key":"88f4722dcb5b95bb","at":"+78,2","box":"b","what":"The ride and when its result is seen, in the tool's own files, reached only through the switched loader. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
+ {"key":"a4836085b46f941c","at":"+22","box":"b","what":"The tool's own layout and scrolling. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
++{"key":"b2e2430acd789b33","at":"+134","box":"b","what":"\"Start over\" keeps the focus once it is pressed, in the tool's own files, reached only through the switched loader. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
+ {"key":"cc5ee82937332e39","at":"+145","box":"b","what":"The tool's own layout and scrolling. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."}
+ ]
+diff --git a/src/tools/gateRider/GateRider.jsx b/src/tools/gateRider/GateRider.jsx
+index c166d510167e07d01519b1afb953a77322b6c106..be9c145e7fe8d82a2501cb0c4db5ea6c1df0b0e8 100644
+--- a/src/tools/gateRider/GateRider.jsx
++++ b/src/tools/gateRider/GateRider.jsx
+@@ -6,6 +6,7 @@ import useToolSubmission from '../shared/useToolSubmission';
+ import useReportToolWork from '../shared/useReportToolWork.js';
+ import { gradeToolCheck } from '../shared/sharedToolGrading.js';
+ import { SubmitText, useTeacherView, useToolRuntimeContext } from '../shared/ToolRuntimeContext';
++import FocusSafeButton from '../../components/common/FocusSafeButton.jsx';
+ import { gateRiderGrader } from '../../../functions/shared/serverGrading/tools/gateRider.mjs';
+ import {
+   TRACK_LIMITS,
+@@ -356,7 +357,8 @@ export default function GateRider({ questionData = {}, onAction }) {
+           </div>
+           <div className="gr-row">
+             <button type="button" className="gr-submit" data-mm-enter-action="submit" data-gate-rider-submit="" disabled={locked} onClick={check}><SubmitText>Check my work</SubmitText></button>
+-            <button type="button" data-gate-rider-reset="" disabled={locked || untouched} onClick={() => change(copyTrack(start))}>Start over</button>
++            {/* It has nothing left to do once pressed, so it keeps the focus while it is unavailable. */}
++            <FocusSafeButton data-gate-rider-reset="" enabled={!locked && !untouched} onClick={() => change(copyTrack(start))}>Start over</FocusSafeButton>
+             <button type="button" data-gate-rider-sound="" aria-pressed={soundOn} onClick={() => setSoundOn((on) => !on)}>Sound: {soundOn ? 'on' : 'off'}</button>
+             {/* Not on a closed question: the platform locks the tool there, and the button would be dead. */}
+             {ride?.moving && !locked ? <button type="button" data-gate-rider-skip="" onClick={() => endRide()}>Skip the ride</button> : null}
+diff --git a/src/tools/gateRider/gateRider.css b/src/tools/gateRider/gateRider.css
+index f3ad407854ce196717a48abc209d4131d610d47d..44d76f42294b3f45576e0cd152c3407ebc707f70 100644
+--- a/src/tools/gateRider/gateRider.css
++++ b/src/tools/gateRider/gateRider.css
+@@ -131,7 +131,7 @@
+   font-weight: 700;
+   cursor: pointer;
+ }
+-.mm-gate-rider button:disabled { opacity: 0.45; cursor: not-allowed; }
++.mm-gate-rider button:disabled, .mm-gate-rider button[aria-disabled='true'] { opacity: 0.45; cursor: not-allowed; }
+ .mm-gate-rider button:focus-visible, .mm-gate-rider [role='spinbutton']:focus-visible { outline: 3px solid var(--mm-focus); outline-offset: 2px; }
+ .mm-gate-rider button[aria-pressed='true'] { background: var(--mm-primary-subtle); border-color: var(--mm-primary); }
+ .mm-gate-rider .gr-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+diff --git a/tests/browser/gateRiderApp.mjs b/tests/browser/gateRiderApp.mjs
+index e71181e8d9a0fec69a5b9cfce83caa640b7dbc52..0af19b8bd0eb6b8f505e74041ae87086aa702e35 100644
+--- a/tests/browser/gateRiderApp.mjs
++++ b/tests/browser/gateRiderApp.mjs
+@@ -19,7 +19,8 @@
+  *             size, with the reference sheet open and with text at 200%; and
+  *             Submit with nothing moved says so where the student can see it
+  *   KEYS      the focus is never lost with "Skip the ride", and a question
+- *             closed from the keyboard leaves it on what comes next
++ *             closed from the keyboard leaves it on what comes next; it stays on
++ *             "Start over" once that is pressed, and Tab goes on from there
+  */
+ import assert from 'node:assert/strict';
+ import { spawn } from 'node:child_process';
+@@ -365,6 +366,26 @@ sections.push(['KEYS', async () => {
+     expect(await focused(page) === during, `${name}, by keyboard: and it stays there, not "${await focused(page)}"`);
+     await close();
+   }
++  // "Start over" has nothing left to do once it is pressed. A disabled button keeps the focus for a moment before
++  // the page takes it, so this looks a little later: asked at once, it cannot go red.
++  for (const [name, device] of [['Chromebook', CHROMEBOOK], ['phone', [390, 844]]]) {
++    const { page, close } = await openLesson(device);
++    const opened = await page.locator('[data-gate-rider-track-now]').getAttribute('data-gate-rider-track-now');
++    const now = () => page.locator('[data-gate-rider-track-now]').getAttribute('data-gate-rider-track-now');
++    await step(page, 'peg-2', 'up');
++    expect(await now() !== opened, `${name}: a peg has moved`);
++    const reset = page.locator('[data-gate-rider-reset]');
++    await reset.focus();
++    await page.keyboard.press('Enter');
++    await page.waitForTimeout(400);
++    expect(await now() === opened, `${name}: Start over puts the track back`);
++    expect(await reset.evaluate((button) => button === document.activeElement), `${name}: the focus stays on Start over, not "${await focused(page)}"`);
++    expect(await reset.getAttribute('aria-disabled') === 'true', `${name}: which says it is unavailable`);
++    expect(await reset.evaluate((button) => Number(getComputedStyle(button).opacity)) < 1, `${name}: and looks it`);
++    await page.keyboard.press('Tab');
++    expect(/Sound/.test(await focused(page)), `${name}: Tab goes on to Sound, not "${await focused(page)}"`);
++    await close();
++  }
+ }]);
+ 
+ const only = (process.env.ONLY || '').split(',').filter(Boolean);
+-- 
+2.43.0
+

@@ -1,7 +1,7 @@
-From f92da81f3fa04380ca69160fab2c5be8ceb9879e Mon Sep 17 00:00:00 2001
+From ec760fa3710514e1d9d82eb78b580a89ec53a849 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 06:41:22 +0000
-Subject: [PATCH 47/65] Tab while a question loads: the student stays where
+Subject: [PATCH 47/82] Tab while a question loads: the student stays where
  they are
 
 F57 of the accessibility review. Waits for the owner's yes.

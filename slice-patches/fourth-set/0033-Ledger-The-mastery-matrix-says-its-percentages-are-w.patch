@@ -1,7 +1,7 @@
-From 22286720ab37eb963dedbac6088323922c70005a Mon Sep 17 00:00:00 2001
+From 40fa6ab6f2f028b9fe6b4337623f0471fb7a8bb4 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 18:26:43 +0000
-Subject: [PATCH 33/65] Ledger: The mastery matrix says its percentages are
+Subject: [PATCH 33/82] Ledger: The mastery matrix says its percentages are
  weighted
 
 Claude-Session: https://claude.ai/code/session_01L3q7PPa99SVXNGavpporeK

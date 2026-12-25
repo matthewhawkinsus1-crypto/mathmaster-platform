@@ -1,7 +1,7 @@
-From bc651e10036e39f3ef9b15854cc6111b86793329 Mon Sep 17 00:00:00 2001
+From 77a3f1811f2f8fdca586a447137167786b0beb0c Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 11:36:31 +0000
-Subject: [PATCH 10/65] Switch ledger: HELD: the case review names each kind of
+Subject: [PATCH 10/82] Switch ledger: HELD: the case review names each kind of
  question
 
 Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz

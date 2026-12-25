@@ -1,7 +1,7 @@
-From 6bb63435d2b3eb4e52bed35daaec229f0c35f0b7 Mon Sep 17 00:00:00 2001
+From 60c799aeaa99f0365fbc7e93984f8036743332b2 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 15:36:45 +0000
-Subject: [PATCH 42/65] The equation box says "Your answer", not the tool's
+Subject: [PATCH 42/82] The equation box says "Your answer", not the tool's
  name
 
 Cut again on main bbd2fce5a9fd; its ledger records joined with main's.
