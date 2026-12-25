@@ -2,6 +2,10 @@
 
 Nothing here is to be used: the files and trees are in `README.md`. What was found, run and measured on the way stays written down.
 
+## 25 December 2026 (UTC): 4 to 4D are cut again for `main` `ec2d0ec5700a`
+
+Set A brought a ledger file that all of them write, and the title's colour that 4E had. The files before are in this branch's history at `0f0163287`. The joins that counted patch 1 (1 to 4E, 15, 16, 21, 13) are replaced by 2 to 4E, 2 to 21 and 2 to 23.
+
 ## 25 December 2026 (UTC): 3 is cut again on `main` `bbd2fce5a9fd`
 
 Its ledger file for `assignmentWorksheetPdf.js` came to `main` with polish set A. Withdrawn: `WORKSHEET-3-PAGE-FLOW.patch` (`a9c934d1`), and the joins 1 to 2B and 1 to 3 (`b60855a5`), as 1 is on `main`.

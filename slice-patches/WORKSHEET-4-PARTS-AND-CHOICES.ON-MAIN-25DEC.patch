@@ -23,10 +23,10 @@ index 0000000000000000000000000000000000000000..06af2cbd70d1c2b454fbffdebaba3823
 +{"key":"9d74c1e3d7046a70","at":"+1,54 (added)","box":"d","what":"Worksheet lane, patch 4: a question answered in parts prints each part's label, and its choices in the screen's own order (965 built-in questions; 780 lost some of it). No answer, hint or rationale is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsWhole.test.mjs and worksheetPrintsNoAnswer.test.mjs."}
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdf.js.json b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdf.js.json
-index d2ec866bbbcbd0a0dfeb57bffb27f9cd6f42da3c..45ba85f591a70e5da9cd41027bd9afdaa4f1229f 100644
+index 570d559d8af9138c2a83b2ae3adfe70dbdc6d6db..4a8e2346506a282e820d7b7b1099075b5252c862 100644
 --- a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdf.js.json
 +++ b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdf.js.json
-@@ -1,13 +1,18 @@
+@@ -1,14 +1,19 @@
  [
  {"key":"176ae6a137fec7d1","at":"+94","box":"d","what":"Worksheet lane, patch 3: a question taller than a page flows onto the next, and no question stops the export. On main four built-in lessons cannot make a Teacher Copy and two of them no Answer Key. The student sheets of every built-in lesson keep every question whole on one page. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."},
  {"key":"2612486154e1f6cd","at":"+100","box":"d","what":"Worksheet lane, patch 3: a question taller than a page flows onto the next, and no question stops the export. On main four built-in lessons cannot make a Teacher Copy and two of them no Answer Key. The student sheets of every built-in lesson keep every question whole on one page. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."},
@@ -42,8 +42,9 @@ index d2ec866bbbcbd0a0dfeb57bffb27f9cd6f42da3c..45ba85f591a70e5da9cd41027bd9afda
  {"key":"93da4d3f8e75b8be","at":"+103,16","box":"d","what":"Worksheet lane, patch 3: a question taller than a page flows onto the next, and no question stops the export. On main four built-in lessons cannot make a Teacher Copy and two of them no Answer Key. The student sheets of every built-in lesson keep every question whole on one page. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."},
 +{"key":"bccf6369f18618bb","at":"+2","box":"d","what":"Worksheet lane, patch 4: a question answered in parts prints each part's label, and its choices in the screen's order (965 built-in questions; 780 lost some of it). No answer, hint or rationale is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsWhole.test.mjs and worksheetPrintsNoAnswer.test.mjs."},
  {"key":"df7dd9c337adb1cf","at":"+276,3","box":"d","what":"Worksheet lane, patch 3: a question taller than a page flows onto the next, and no question stops the export. On main four built-in lessons cannot make a Teacher Copy and two of them no Answer Key. The student sheets of every built-in lesson keep every question whole on one page. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."},
--{"key":"e43391c5e36ddf97","at":"+8","box":"d","what":"Worksheet lane, patch 3: a question taller than a page flows onto the next, and no question stops the export. On main four built-in lessons cannot make a Teacher Copy and two of them no Answer Key. The student sheets of every built-in lesson keep every question whole on one page. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."}
-+{"key":"e43391c5e36ddf97","at":"+8","box":"d","what":"Worksheet lane, patch 3: a question taller than a page flows onto the next, and no question stops the export. On main four built-in lessons cannot make a Teacher Copy and two of them no Answer Key. The student sheets of every built-in lesson keep every question whole on one page. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."},
+ {"key":"e43391c5e36ddf97","at":"+8","box":"d","what":"Worksheet lane, patch 3: a question taller than a page flows onto the next, and no question stops the export. On main four built-in lessons cannot make a Teacher Copy and two of them no Answer Key. The student sheets of every built-in lesson keep every question whole on one page. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."},
+-{"key":"f44605b486a3a1cb","at":"+192","box":"a","what":"A page printed from the dark theme is dark ink on white, for the owner's yes (notes/print-from-dark-theme.md)"}
++{"key":"f44605b486a3a1cb","at":"+192","box":"a","what":"A page printed from the dark theme is dark ink on white, for the owner's yes (notes/print-from-dark-theme.md)"},
 +{"key":"f4f7d04b5a2c9a2f","at":"+4,3","box":"d","what":"Worksheet lane, patch 4: a question answered in parts prints each part's label, and its choices in the screen's order (965 built-in questions; 780 lost some of it). No answer, hint or rationale is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsWhole.test.mjs and worksheetPrintsNoAnswer.test.mjs."}
  ]
 diff --git a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdfModel.js.json b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdfModel.js.json
@@ -147,7 +148,7 @@ index 0000000000000000000000000000000000000000..f9fe5e3134e0cbe873e16d90e3f44590
 +  return parts.length ? { parts } : {};
 +};
 diff --git a/src/platform/resources/assignmentWorksheetPdf.js b/src/platform/resources/assignmentWorksheetPdf.js
-index 14452f66b716822d575609c40da03bee8f34227d..6f0581956ef48ce7924245e7b7f491a77a9312cd 100644
+index a173df57d030a20a9d88305929b0fb2e0e10052a..caa42db2de860df058aeebc33ae824015fc08a4a 100644
 --- a/src/platform/resources/assignmentWorksheetPdf.js
 +++ b/src/platform/resources/assignmentWorksheetPdf.js
 @@ -1,8 +1,9 @@

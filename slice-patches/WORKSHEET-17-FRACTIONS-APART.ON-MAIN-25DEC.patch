@@ -1,5 +1,5 @@
 diff --git a/docs/plans/switch-ledger/notes/worksheet-whole.md b/docs/plans/switch-ledger/notes/worksheet-whole.md
-index 072ccc4fd4924eb4973326c615d71331c816f764..20aa342c30b16bf3d4ac75bb25f24c3ca85dc364 100644
+index d0576225e6fea88871873ab4d2b721ecafaa5c6b..1092873a6f78a8c45d054615fd05ff68b8f8230b 100644
 --- a/docs/plans/switch-ledger/notes/worksheet-whole.md
 +++ b/docs/plans/switch-ledger/notes/worksheet-whole.md
 @@ -98,3 +98,5 @@ A graph that goes on past its window has an arrowhead there, as on screen. The s
@@ -9,10 +9,10 @@ index 072ccc4fd4924eb4973326c615d71331c816f764..20aa342c30b16bf3d4ac75bb25f24c3c
 +
 +**Patch 17, air between stacked fractions** (on top of patch 16). The one hunk is box (d) and **waits for the owner's yes**. `assignmentWorksheetPdf.js`: an answer line drawn taller than its type, by a fraction or a root, has 4 px above and below, where it had 2, so 1/8 over 1/x⁹ no longer reads as one tall fraction. Held by `tests/platform/worksheetPagesAsRead.test.mjs`.
 diff --git a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdf.js.json b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdf.js.json
-index 94ae5c1775f775305c8e8587893f927f617554cb..6e738153b73a95d25b67dab0fad89d0eab21791c 100644
+index 135605053269fd8473ce60f63fe5fc4f6870d3eb..4e2555f2717d914acb63cffdfa1887b8f999daa9 100644
 --- a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdf.js.json
 +++ b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdf.js.json
-@@ -66,6 +66,7 @@
+@@ -65,6 +65,7 @@
  {"key":"8b65ffab16c30a1c","at":"+498,2","box":"d","what":"Worksheet lane, patch 14: no empty working box under a printed answer. Paper only. Test: worksheetPagesAsRead.test.mjs."},
  {"key":"93da4d3f8e75b8be","at":"+103,16","box":"d","what":"Worksheet lane, patch 3: a question taller than a page flows onto the next, and no question stops the export. On main four built-in lessons cannot make a Teacher Copy and two of them no Answer Key. The student sheets of every built-in lesson keep every question whole on one page. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."},
  {"key":"94392f8b393ec74d","at":"+356,20","box":"d","what":"Worksheet lane, patch 20: a piece of a question on a further page, without the graph, cards or table it asks about, says which page they are on. Waits for the owner's yes. Test: worksheetPagesAsRead.test.mjs."},
@@ -21,7 +21,7 @@ index 94ae5c1775f775305c8e8587893f927f617554cb..6e738153b73a95d25b67dab0fad89d0e
  {"key":"99748e113d718807","at":"+508","box":"d","what":"Worksheet lane, patch 11: the printed page's foot stands clear of the printer's edge, and a question ends above it. Paper only. Tests: worksheetPageFlow.test.mjs, worksheetPagesAsRead.test.mjs."},
  {"key":"9e39898c909e791f","at":"+295","box":"d","what":"Worksheet lane, patch 11: the printed page's foot stands clear of the printer's edge, and a question ends above it. Paper only. Tests: worksheetPageFlow.test.mjs, worksheetPagesAsRead.test.mjs."},
 diff --git a/src/platform/resources/assignmentWorksheetPdf.js b/src/platform/resources/assignmentWorksheetPdf.js
-index b545bd27038715936f9f4e54ecd86d3c04ff605c..0b935a805b0d6f6c7892db39d37a12b5436b7364 100644
+index 76f1f8a479315e6c447191f5a599e5f9b1572e1d..17366a95532ec6b0a00d1e4dc53030bc31112ebf 100644
 --- a/src/platform/resources/assignmentWorksheetPdf.js
 +++ b/src/platform/resources/assignmentWorksheetPdf.js
 @@ -151,7 +151,7 @@ const airTallLines = (content) => {

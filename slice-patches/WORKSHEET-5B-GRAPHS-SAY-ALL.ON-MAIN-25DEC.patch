@@ -1,5 +1,5 @@
 diff --git a/docs/plans/switch-ledger/notes/worksheet-whole.md b/docs/plans/switch-ledger/notes/worksheet-whole.md
-index 7a6d8341e2ef519259b09a8b3908b7d26fdefbc4..c99858f07949edcef34ff6fa698930c7e0156d40 100644
+index 8400a8f28bbe4212e31ab7cb482092563c057e93..3a0445eeeae95d3ca903f9330bb59690ee517e81 100644
 --- a/docs/plans/switch-ledger/notes/worksheet-whole.md
 +++ b/docs/plans/switch-ledger/notes/worksheet-whole.md
 @@ -47,3 +47,7 @@ No server function is touched. Nothing loads these files until someone asks for
@@ -11,15 +11,17 @@ index 7a6d8341e2ef519259b09a8b3908b7d26fdefbc4..c99858f07949edcef34ff6fa698930c7
 +
 +A graph that goes on past its window has an arrowhead there, as on screen. The screen's code for the ends of a curve moves word for word from `src/GraphDisplay.jsx` to `src/platform/graph/staticGraphEnds.js`, and both draw from it. A graph-reading question takes its window, its curve and its ends from `graphWorkspaceModelFor`, the model its screen and its grader read. The line an exponential never meets is drawn. Two existing tests read the moved lines at their new address, every assertion kept: `assignmentToolFidelity.test.mjs` and `assignmentGraphAnalysisV5Repair.test.mjs`.
 diff --git a/docs/plans/switch-ledger/src/GraphDisplay.jsx.json b/docs/plans/switch-ledger/src/GraphDisplay.jsx.json
-new file mode 100644
-index 0000000000000000000000000000000000000000..4071268434599f6323edc99649e4ac0a53624c1c
---- /dev/null
+index a61e7d1bfe4c67bccb805194d817c660a98e8bf8..8ba1dd7c9597b44b58fddb91d0f13659994b7bc4 100644
+--- a/docs/plans/switch-ledger/src/GraphDisplay.jsx.json
 +++ b/docs/plans/switch-ledger/src/GraphDisplay.jsx.json
-@@ -0,0 +1,4 @@
-+[
+@@ -1,4 +1,6 @@
+ [
 +{"key":"5c31268964410eeb","at":"+114,0","box":"d","what":"Worksheet lane, patch 5B: a printed graph says what the screen's does: the ends of its curves, an arrowhead where one goes on past the window, the line it never meets, its lines' names and its axes' names. The screen's code for a curve's ends moves word for word to a file both read, and the screen draws the same. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
+ {"key":"638823ee425d4367","at":"+596,2","box":"a","what":"A question's own graph fits between the pinned bars on a laptop (waits for the owner's yes) (notes/question-graph-seen-whole.md)"},
+-{"key":"853d1a0b444f91a9","at":"+599","box":"a","what":"A question's own graph fits between the pinned bars on a laptop (waits for the owner's yes) (notes/question-graph-seen-whole.md)"}
++{"key":"853d1a0b444f91a9","at":"+599","box":"a","what":"A question's own graph fits between the pinned bars on a laptop (waits for the owner's yes) (notes/question-graph-seen-whole.md)"},
 +{"key":"d115ae137e8012dd","at":"+11","box":"d","what":"Worksheet lane, patch 5B: a printed graph says what the screen's does: the ends of its curves, an arrowhead where one goes on past the window, the line it never meets, its lines' names and its axes' names. The screen's code for a curve's ends moves word for word to a file both read, and the screen draws the same. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."}
-+]
+ ]
 diff --git a/docs/plans/switch-ledger/src/platform/graph/staticGraphEnds.js.json b/docs/plans/switch-ledger/src/platform/graph/staticGraphEnds.js.json
 new file mode 100644
 index 0000000000000000000000000000000000000000..f93726254b8ba9dfd4b839108671c5be27790402
@@ -92,7 +94,7 @@ index 2c0fb27af60fe29ba13bb93a9bed6a7487496405..4f29193c13feb051f21511b420a6d98d
 +{"key":"ac923cea26760d2f","at":"+93","box":"d","what":"Worksheet lane, patch 5B: a printed graph says what the screen's does: the ends of its curves, an arrowhead where one goes on past the window, the line it never meets, its lines' names and its axes' names. The screen's code for a curve's ends moves word for word to a file both read, and the screen draws the same. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."}
  ]
 diff --git a/src/GraphDisplay.jsx b/src/GraphDisplay.jsx
-index 97c6209e9c2f4a497b5f34c0a21c9c0578a4812c..4a3a5a44d12e285d9d2527965600e32650f746e5 100644
+index 1c58f82644255c0bb71b080fd5a43e8fcada005d..b2791d3b85065e8f57778f553e46c7cedeabe8d8 100644
 --- a/src/GraphDisplay.jsx
 +++ b/src/GraphDisplay.jsx
 @@ -8,6 +8,7 @@ import { formatGraphEquationLatex } from './functionGraphUtils.js';

@@ -1,11 +1,11 @@
 diff --git a/docs/plans/switch-ledger/notes/worksheet-whole.md b/docs/plans/switch-ledger/notes/worksheet-whole.md
-index d44aa536745f4724b6b735a9f80c0dce6dbcfbef..3aa7bb0cca90f09a38a798c0ca54f143b45e6696 100644
+index 985deeacbe9f14770e6ed7c090ae20b86ff548e1..9c8860c502567fb5acefed2bec05a4b62d9a5524 100644
 --- a/docs/plans/switch-ledger/notes/worksheet-whole.md
 +++ b/docs/plans/switch-ledger/notes/worksheet-whole.md
 @@ -35,3 +35,5 @@ No server function is touched. Nothing loads these files until someone asks for
  **Patch 4T, a test for patch 4** (on top of patch 6). A test only, so no hunk needs a box. The audit took out the line that draws the parts and every test stayed green. `tests/platform/worksheetDrawsEveryPart.test.mjs` runs the drawing itself, on `tests/platform/helpers/printedPages.mjs`, and reads its pages.
  
- **Patch 4E, ink in every theme** (on top of patch 4T). Every hunk is box (d) and **waits for the owner's yes**. The sheet's title sets its own colour, where it took the theme's and printed near white in the dark theme; an exponent to find, "x^?", is raised. Held by `tests/platform/worksheetOnWhitePaper.test.mjs`.
+ **Patch 4E, an exponent to find is raised** (on top of patch 4T). Every hunk is box (d). "x^?" on the sheet has its "?" raised. That the title keeps its ink in every theme came to `main` with polish set A; the test here holds that too, for every element the site's stylesheet colours. Held by `tests/platform/worksheetOnWhitePaper.test.mjs`.
 +
 +**Patch P, the print code in files of its own** (on top of patch 4E). No hunk under `src/` or `functions/`. `scripts/lib/printedOnItsOwn.mjs` (new) and one line of `vite.config.js`, **the integrator's file: waits for the integrator's word, and the owner's yes**. Alone it leaves the built site the same, byte for byte. Held by `tests/platform/printedOnItsOwn.test.mjs`.
 diff --git a/scripts/lib/printedOnItsOwn.mjs b/scripts/lib/printedOnItsOwn.mjs
@@ -107,7 +107,7 @@ index 0000000000000000000000000000000000000000..2901ecb296d8daeebd776df52df41c67
 +  PRINT_LOADS.forEach(([file]) => assert.doesNotMatch(read(file.slice(1)), /\?printed/, file));
 +});
 diff --git a/vite.config.js b/vite.config.js
-index 16c5e9072d08999ea84a888eb1c00a0ac6609089..596f149d2c95393c59c95005e5f488c72b5467ac 100644
+index 63274fbab2da87b1cb87fc342c4f558b2eac8e4a..996853c8da032c3478c5d138f56839073c5a5c95 100644
 --- a/vite.config.js
 +++ b/vite.config.js
 @@ -3,6 +3,7 @@ import { fileURLToPath } from 'node:url'
@@ -116,9 +116,9 @@ index 16c5e9072d08999ea84a888eb1c00a0ac6609089..596f149d2c95393c59c95005e5f488c7
  import { preloadOnlyWhatIsMissing } from './scripts/lib/modulePreload.mjs'
 +import { printedOnItsOwn } from './scripts/lib/printedOnItsOwn.mjs'
  import { TEACHER_GUIDES } from './src/platform/teacher/guides/teacherGuidesSwitch.js'
+ import { YOUR_SCHOOL } from './src/platform/admin/yourSchoolSwitch.js'
  import { MOVING_EXPLANATIONS } from './functions/shared/learningDesignSwitches.mjs'
- import { CLASSWORK_NOTES } from './functions/shared/learningDesignSwitches.mjs'
-@@ -42,7 +43,7 @@ export default defineConfig(() => {
+@@ -43,7 +44,7 @@ export default defineConfig(() => {
    // student's first load that told the browser nothing.
    const preload = preloadOnlyWhatIsMissing()
    return {

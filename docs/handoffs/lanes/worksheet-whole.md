@@ -2,6 +2,25 @@
 
 Branch `claude/lane-worksheet-whole`, from `main` at `870b3d78159b`. Newest first. Every patch here **waits for the owner's yes**.
 
+## 2026-12-25, 16:35 UTC: the owner's yes to the rest; the whole order on `main` `ec2d0ec5700a`; 23, new
+
+The owner said yes in the lanes lead's chat at 16:02 UTC to group 6: O61, O8, O57, O60, O27. So every patch here has a yes to build, and the merge is asked by number.
+
+- **4 to 21, 17, 13 and 4D are cut again,** ledger records only, as polish set A brought a ledger file they all write. 4E no longer brings the title's colour: `main` has it. Every patch: ledger 0 on its parent, order test 0. Three new joins; from `main` over 2 to 23 in one step the ledger is 0. First load: 0 bytes by content on all three pages, `ec2d0ec5700a` against the tree after 23.
+- **23, paper speaks of paper (O57).** The seven sentences in the table further down, in 44 built-in questions, are said for paper on the sheet, the teacher copy and the key. The lesson and the screen do not change. Four tests, ten planted faults, all red. No other word of any built-in question changes.
+- **Not in that table, so left as they are and the owner's to decide:**
+
+| On paper today | How many | Proposed |
+| --- | --- | --- |
+| After you select one, the lab tells you which width and size that element counts. | 1 | Leave it out |
+| Now use the Systems Workspace. | 2 | Leave it out |
+| Use the inverse workspace to undo f(x) = … | 2 | Undo f(x) = … |
+| … explain each answer to yourself before you enter it. | 1 | … before you write it |
+| Use technology to decide …: enter the product G · H from the matrix calculator | 1 | Leave it as it is: a handheld calculator does this |
+
+- **4B, 4C and 22 wait** for the choice-shuffle pair on this `main`.
+- **Owed before READY:** the audit's word; CI's browser jobs on the end tree.
+
 ## 2026-12-25, 16:05 UTC: 2, 2B and 3 on `main` `bbd2fce5a9fd`
 
 1 is on `main` already. 2 and 2B are the same files; **3 is cut again (R2), ledger records only.** Hashes and trees are at the top of `slice-patches/README.md`. Ledger 0 for each on its parent, and 0 from `main` over the set with the new one-record join (1 without it); the ledger-order test passes after each. On the tree after 3, every platform test that reads these files or scans the source: 264 files, 2,598 tests, 0 fail, 0 skipped. **Not ready yet:** the audit's word on the new cut, and CI's browser jobs, which are running.

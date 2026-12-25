@@ -1,0 +1,160 @@
+diff --git a/docs/plans/switch-ledger/notes/worksheet-whole.md b/docs/plans/switch-ledger/notes/worksheet-whole.md
+index 9282a4d422c4ceeb48811a403dce76a30fc05dcf..0c95e255251502c8fa0ac174f44e4e18bb851b51 100644
+--- a/docs/plans/switch-ledger/notes/worksheet-whole.md
++++ b/docs/plans/switch-ledger/notes/worksheet-whole.md
+@@ -102,3 +102,5 @@ A graph that goes on past its window has an arrowhead there, as on screen. The s
+ **Patch 17, air between stacked fractions** (on top of patch 16). The one hunk is box (d) and **waits for the owner's yes**. `assignmentWorksheetPdf.js`: an answer line drawn taller than its type, by a fraction or a root, has 4 px above and below, where it had 2, so 1/8 over 1/x⁹ no longer reads as one tall fraction. Held by `tests/platform/worksheetPagesAsRead.test.mjs`.
+ 
+ **Patch 13, lines to write on** (on top of patch 14). A visible change, on its own so that the owner can take it or leave it. Every hunk is box (d) and **waits for the owner's yes**. The boxes for the work have writing lines; their code always asked for them, and the drawing library left them out. Held by `tests/platform/worksheetDrawsEveryPart.test.mjs`.
++
++**Patch 23, paper speaks of paper** (on top of patch 13). Every hunk is box (d), a fix with the owner's yes to build (O57, 25 December 2026). 44 built-in questions told the student, on paper, to use a button, click a cell or write "in the tool". `worksheetPaperWords.js` says those sentences for paper on every sheet; the lesson and the screen are not changed. Each rule is for one kind of question. Held by `tests/platform/worksheetPaperWords.test.mjs`, on every built-in question.
+diff --git a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdf.js.json b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdf.js.json
+index 0cbd8f46204f9d77175dc9aa4f4b21cf7447aa52..ecbb209921d0c571cc5e6280470217d2efab08c8 100644
+--- a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdf.js.json
++++ b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdf.js.json
+@@ -8,7 +8,9 @@
+ {"key":"08b76144b57b1f0c","at":"+247,2","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
+ {"key":"0923cc10aa6387e6","at":"+452","box":"d","what":"Worksheet lane, patch 14: no empty working box under a printed answer. Paper only. Test: worksheetPagesAsRead.test.mjs."},
+ {"key":"0970476cb2f5cd9c","at":"+291","box":"d","what":"Worksheet lane, patch 11: the printed page's foot stands clear of the printer's edge, and a question ends above it. Paper only. Tests: worksheetPageFlow.test.mjs, worksheetPagesAsRead.test.mjs."},
++{"key":"0d7d5d60cf8f335f","at":"+613","box":"d","what":"Worksheet lane, patch 23: the sheet says for paper the seven sentences that spoke of a button, a click or the tool. A fix: no switch; the owner's yes to build, O57. Test: tests/platform/worksheetPaperWords.test.mjs."},
+ {"key":"0da64941fc16de07","at":"+179","box":"d","what":"Worksheet lane, patch 8: a question answered step by step prints every step, in the screen's words and order: features of a graph, models, tables, a line in every form, relations, data, expressions, matrices (63 more built-in questions whole). A plane is printed only where a step asks for a graph. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsSteps.test.mjs."},
++{"key":"0db951d396394ff2","at":"+11","box":"d","what":"Worksheet lane, patch 23: the sheet says for paper the seven sentences that spoke of a button, a click or the tool. A fix: no switch; the owner's yes to build, O57. Test: tests/platform/worksheetPaperWords.test.mjs."},
+ {"key":"10a156ca7ca264bf","at":"+527","box":"d","what":"Worksheet lane, patch 9: the printed key in a reader's words, its figures named as on the sheet. Paper only. Test: answerLineWords.test.mjs."},
+ {"key":"1294167da8703e54","at":"+492,2","box":"d","what":"Worksheet lane, patch 11: the printed page's foot stands clear of the printer's edge, and a question ends above it. Paper only. Tests: worksheetPageFlow.test.mjs, worksheetPagesAsRead.test.mjs."},
+ {"key":"175bc740fae613d1","at":"+616","box":"d","what":"Worksheet lane, patch 20: a piece of a question on a further page, without the graph, cards or table it asks about, says which page they are on. Waits for the owner's yes. Test: worksheetPagesAsRead.test.mjs."},
+diff --git a/docs/plans/switch-ledger/src/platform/resources/worksheetPaperWords.js.json b/docs/plans/switch-ledger/src/platform/resources/worksheetPaperWords.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..94635806a39dddbaa2f98c6acbc5e765dc7ce568
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/resources/worksheetPaperWords.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"d262655a0be288ca","at":"+1,27 (added)","box":"d","what":"Worksheet lane, patch 23: the sheet says for paper the seven sentences that spoke of a button, a click or the tool. A fix: no switch; the owner's yes to build, O57. Test: tests/platform/worksheetPaperWords.test.mjs."}
++]
+diff --git a/src/platform/resources/assignmentWorksheetPdf.js b/src/platform/resources/assignmentWorksheetPdf.js
+index 8a2bb93dd8ee9401a8e68d12064c02636abced10..0a82ebd8d9ee865d2d6f3efdd8727a51029b63ae 100644
+--- a/src/platform/resources/assignmentWorksheetPdf.js
++++ b/src/platform/resources/assignmentWorksheetPdf.js
+@@ -8,6 +8,7 @@ import { PRINT_OUTPUT_MODES, worksheetFileName } from './assignmentWorksheetPdfM
+ import { graphsAcross, renderWorksheetVisual as drawVisual } from './assignmentWorksheetVisuals.js';
+ import { breakLongWords, formulaPieces, pictureCodeAsWords, wordPieces } from './worksheetLongContent.js';
+ import { answerLinePieces, withDrawnRoots, worksInDecimals } from './answerLineWords.js';
++import { askedOnPaper } from './worksheetPaperWords.js';
+ import { flowQuestionsOntoPages, fontsArrived, squeezedRoom, whereTheyAre } from './worksheetPageFlow.js';
+ 
+ const PAGE_WIDTH = 816;
+@@ -609,7 +610,7 @@ const buildPages = async (model) => {
+ 
+   try {
+     await flowQuestionsOntoPages({
+-      sections: (model.sections || []).map((section) => ({ label: section.label, questions: section.questions || [] })),
++      sections: (model.sections || []).map((section) => ({ label: section.label, questions: (section.questions || []).map(askedOnPaper) })),
+       card: (question) => questionNode(question, model.outputMode),
+       continuedCard,
+       notice: noticeCard,
+diff --git a/src/platform/resources/worksheetPaperWords.js b/src/platform/resources/worksheetPaperWords.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..2b32ab3e3a24a5bf2402892cadf7325de66f2a09
+--- /dev/null
++++ b/src/platform/resources/worksheetPaperWords.js
+@@ -0,0 +1,27 @@
++/*
++ * PAPER SPEAKS OF PAPER.
++ *
++ * Some questions tell the student to press a button, click a cell or write "in
++ * the tool". On the sheet the same question says what to do with a pencil. The
++ * lesson is not changed, and the screen says what it always did. Each rule is
++ * for one kind of question, so a "tool" in a story stays a tool.
++ */
++const RULES = {
++  functionCharacteristics: [[/\bor the All Real Numbers button where it applies/g, 'or write “all real numbers” where it applies']],
++  systemsWorkspace: [
++    [/\bEnter (?=[^.;:?!]* in the tool\b)/g, 'Write '],
++    [/ in the tool\b(?=[.,:;]| —| first\b| and\b| \()/g, ''],
++  ],
++  matrixLab: [
++    [/\bselect the cell of each named element \(click or tap it, or Tab to it and press Enter\)/g, 'circle each named element'],
++    [/\s*\bClick or tap a cell of the product, or Tab to it, to see which row and column it pairs\./g, ''],
++  ],
++  stepAlgebra: [[/\bUse the workspace to do the same thing to both sides\b/g, 'Do the same thing to both sides']],
++};
++
++/** A question of the sheet's, its words as paper says them. */
++export const askedOnPaper = (question = {}) => {
++  const rules = RULES[question.type];
++  if (!rules || typeof question.prompt !== 'string') return question;
++  return { ...question, prompt: rules.reduce((words, [screen, paper]) => words.replace(screen, paper), question.prompt).trim() };
++};
+diff --git a/tests/platform/worksheetPaperWords.test.mjs b/tests/platform/worksheetPaperWords.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..14e97832b295f7b8a65a803ef770914c75c8ec63
+--- /dev/null
++++ b/tests/platform/worksheetPaperWords.test.mjs
+@@ -0,0 +1,67 @@
++/*
++ * PAPER SPEAKS OF PAPER: over every question of every built-in lesson, the
++ * sheet does not ask for a button, a click or "the tool", and changes nothing
++ * else a question says.
++ */
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import { fileURLToPath } from 'node:url';
++import { buildAssignmentWorksheetModel, PRINT_OUTPUT_MODES } from '../../src/platform/resources/assignmentWorksheetPdfModel.js';
++import { askedOnPaper } from '../../src/platform/resources/worksheetPaperWords.js';
++import { everyQuestionIn } from './helpers/builtInWorksheetQuestions.mjs';
++import { openPrinter } from './helpers/printedPages.mjs';
++
++let printer;
++before(async () => { printer = await openPrinter(); });
++after(async () => { await printer?.close(); });
++
++const every = everyQuestionIn(fileURLToPath(new URL('../../teacher-import-jsons', import.meta.url)));
++const on = (type, prompt) => askedOnPaper({ type, prompt }).prompt;
++
++test('each sentence the owner read is said for paper', () => {
++  assert.equal(on('functionCharacteristics', 'State the domain. Use inequalities, or the All Real Numbers button where it applies.'), 'State the domain. Use inequalities, or write “all real numbers” where it applies.');
++  assert.equal(on('systemsWorkspace', 'Rewrite it with y alone in the tool first.'), 'Rewrite it with y alone first.');
++  assert.equal(on('systemsWorkspace', 'First rewrite it with y alone in the tool — watch what happens to the symbol — then graph it.'), 'First rewrite it with y alone — watch what happens to the symbol — then graph it.');
++  assert.equal(on('systemsWorkspace', 'Rewrite each inequality with y alone in the tool (notice the symbols), build both boundaries and shade.'), 'Rewrite each inequality with y alone (notice the symbols), build both boundaries and shade.');
++  assert.equal(on('systemsWorkspace', 'Enter the model in the tool — coefficients, symbol and the $50 — then build the boundary.'), 'Write the model — coefficients, symbol and the $50 — then build the boundary.');
++  assert.equal(on('systemsWorkspace', 'Enter the inequality in the tool: its coefficients, its symbol and the $10.'), 'Write the inequality: its coefficients, its symbol and the $10.');
++  assert.equal(on('systemsWorkspace', 'Write the inequality in the tool, then graph it.'), 'Write the inequality, then graph it.');
++  assert.equal(on('systemsWorkspace', 'Emma’s system is graphed for you in the tool, the way technology would graph it.'), 'Emma’s system is graphed for you, the way technology would graph it.');
++  assert.equal(on('matrixLab', 'Give the dimensions of A, then select the cell of each named element (click or tap it, or Tab to it and press Enter).'), 'Give the dimensions of A, then circle each named element.');
++  assert.equal(on('matrixLab', 'Find AB. Click or tap a cell of the product, or Tab to it, to see which row and column it pairs. Show your work.'), 'Find AB. Show your work.');
++  assert.equal(on('stepAlgebra', 'Use the workspace to do the same thing to both sides, one step at a time.'), 'Do the same thing to both sides, one step at a time.');
++});
++
++test('a teacher’s own words are left alone', () => {
++  ['Drills in the tool box cost $5 and saws $9. Graph the constraint.', 'Enter the park at gate A. Which tool in the tool shed is heavier?', 'Enter your name. The hammer in the tool belt weighs 2 lb.'].forEach((prompt) => assert.equal(on('systemsWorkspace', prompt), prompt));
++  assert.equal(on('multiAnswer', 'Which bolt in the tool, A or B, is longer?'), 'Which bolt in the tool, A or B, is longer?');
++  const bare = { type: 'systemsWorkspace' };
++  assert.equal(askedOnPaper(bare), bare);
++});
++
++test('no built-in question is left speaking of the tool or a button, and only those that did are changed', async () => {
++  assert.ok(every.length >= 1729);
++  const entries = every.map(({ question }) => ({ question }));
++  const { questions } = (await buildAssignmentWorksheetModel({ entries })).sections[0];
++  const speaks = /\bin the tool\b|\bbutton\b|\b(?:click|tap)\b|\bpress\b|\bUse the workspace\b/i;
++  const changed = questions.filter((question, index) => {
++    const { prompt, ...rest } = askedOnPaper(question);
++    assert.doesNotMatch(prompt, speaks, every[index].where);
++    const { prompt: before, ...same } = question;
++    assert.deepEqual(rest, same, every[index].where);
++    if (prompt !== before) assert.match(before, speaks, every[index].where);
++    // Nothing is lost with the words: each number still stands.
++    assert.deepEqual(prompt.match(/\d+(?:\.\d+)?/g), before.match(/\d+(?:\.\d+)?/g), every[index].where);
++    return prompt !== before;
++  });
++  assert.equal(changed.length, 2 * 44);
++});
++
++test('the finished page has the paper’s words, on the sheet, the teacher copy and the key', async () => {
++  for (const outputMode of Object.values(PRINT_OUTPUT_MODES)) {
++    const { nodes } = await printer.print({ title: 'A made-up lesson', outputMode, sections: [{ label: 'Practice', questions: [{ number: 1, type: 'systemsWorkspace', prompt: 'Enter the model in the tool and graph it.', answerLines: ['y = x'] }] }] });
++    const words = nodes.map(({ textContent }) => textContent).join(' ');
++    assert.match(words, /Write the model and graph it\./, outputMode);
++    assert.doesNotMatch(words, /in the tool/, outputMode);
++  }
++});

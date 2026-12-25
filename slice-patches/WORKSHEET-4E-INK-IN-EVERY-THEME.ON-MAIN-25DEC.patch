@@ -1,5 +1,5 @@
 diff --git a/docs/plans/switch-ledger/notes/worksheet-whole.md b/docs/plans/switch-ledger/notes/worksheet-whole.md
-index d1853ee7eb23bf1a782a23d5f650d2a7c4cc7274..d44aa536745f4724b6b735a9f80c0dce6dbcfbef 100644
+index d1853ee7eb23bf1a782a23d5f650d2a7c4cc7274..985deeacbe9f14770e6ed7c090ae20b86ff548e1 100644
 --- a/docs/plans/switch-ledger/notes/worksheet-whole.md
 +++ b/docs/plans/switch-ledger/notes/worksheet-whole.md
 @@ -33,3 +33,5 @@ No server function is touched. Nothing loads these files until someone asks for
@@ -7,27 +7,21 @@ index d1853ee7eb23bf1a782a23d5f650d2a7c4cc7274..d44aa536745f4724b6b735a9f80c0dce
  
  **Patch 4T, a test for patch 4** (on top of patch 6). A test only, so no hunk needs a box. The audit took out the line that draws the parts and every test stayed green. `tests/platform/worksheetDrawsEveryPart.test.mjs` runs the drawing itself, on `tests/platform/helpers/printedPages.mjs`, and reads its pages.
 +
-+**Patch 4E, ink in every theme** (on top of patch 4T). Every hunk is box (d) and **waits for the owner's yes**. The sheet's title sets its own colour, where it took the theme's and printed near white in the dark theme; an exponent to find, "x^?", is raised. Held by `tests/platform/worksheetOnWhitePaper.test.mjs`.
++**Patch 4E, an exponent to find is raised** (on top of patch 4T). Every hunk is box (d). "x^?" on the sheet has its "?" raised. That the title keeps its ink in every theme came to `main` with polish set A; the test here holds that too, for every element the site's stylesheet colours. Held by `tests/platform/worksheetOnWhitePaper.test.mjs`.
 diff --git a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdf.js.json b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdf.js.json
-index d912b4ed3abfd53f990ab0ba3713fb71e7f483c8..50cab1a7cb94cb071b1b113ea66e5157fdb6e087 100644
+index 127f1f83f350569e0a6911c9b94d3dbad15ad345..4d1d0dd82bbedeb3d5ba3a802c7326b0812c0ea0 100644
 --- a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdf.js.json
 +++ b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdf.js.json
-@@ -1,4 +1,5 @@
- [
-+{"key":"000633997ba41c59","at":"+266,2","box":"d","what":"Worksheet lane, patch 4E: the sheet's title sets its own colour, so it no longer prints near white in the dark theme, and an exponent to find, x^?, is raised. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetOnWhitePaper.test.mjs."},
- {"key":"176ae6a137fec7d1","at":"+94","box":"d","what":"Worksheet lane, patch 3: a question taller than a page flows onto the next, and no question stops the export. On main four built-in lessons cannot make a Teacher Copy and two of them no Answer Key. The student sheets of every built-in lesson keep every question whole on one page. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."},
- {"key":"205c6ed78f7ce9f4","at":"+310","box":"d","what":"Worksheet lane, patch 6: a page waits for its fonts, and for the regular weight html2canvas stands letters on, so the first PDF's mathematics is not drawn low like a subscript. 8 seconds at most. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."},
- {"key":"2612486154e1f6cd","at":"+100","box":"d","what":"Worksheet lane, patch 3: a question taller than a page flows onto the next, and no question stops the export. On main four built-in lessons cannot make a Teacher Copy and two of them no Answer Key. The student sheets of every built-in lesson keep every question whole on one page. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."},
-@@ -9,6 +10,7 @@
+@@ -9,6 +9,7 @@
  {"key":"46938551e2d25356","at":"+266,9","box":"d","what":"Worksheet lane, patch 3: a question taller than a page flows onto the next, and no question stops the export. On main four built-in lessons cannot make a Teacher Copy and two of them no Answer Key. The student sheets of every built-in lesson keep every question whole on one page. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."},
  {"key":"4e47c9d4cef9185f","at":"+88,2","box":"d","what":"Worksheet lane, patch 3: a question taller than a page flows onto the next, and no question stops the export. On main four built-in lessons cannot make a Teacher Copy and two of them no Answer Key. The student sheets of every built-in lesson keep every question whole on one page. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."},
  {"key":"751a7dcc49cd8f5f","at":"+172","box":"d","what":"Worksheet lane, patch 3: a question taller than a page flows onto the next, and no question stops the export. On main four built-in lessons cannot make a Teacher Copy and two of them no Answer Key. The student sheets of every built-in lesson keep every question whole on one page. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."},
-+{"key":"7606605daa99b9f1","at":"+68,2","box":"d","what":"Worksheet lane, patch 4E: the sheet's title sets its own colour, so it no longer prints near white in the dark theme, and an exponent to find, x^?, is raised. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetOnWhitePaper.test.mjs."},
++{"key":"7606605daa99b9f1","at":"+68,2","box":"d","what":"Worksheet lane, patch 4E: an exponent to find, x^?, is raised on the sheet. A fix: no switch; the owner's yes. Test: tests/platform/worksheetOnWhitePaper.test.mjs."},
  {"key":"7c45fa6cf6cb15fb","at":"+133","box":"d","what":"Worksheet lane, patch 3: a question taller than a page flows onto the next, and no question stops the export. On main four built-in lessons cannot make a Teacher Copy and two of them no Answer Key. The student sheets of every built-in lesson keep every question whole on one page. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."},
  {"key":"7debe7d45d50d251","at":"+144","box":"d","what":"Worksheet lane, patch 3: a question taller than a page flows onto the next, and no question stops the export. On main four built-in lessons cannot make a Teacher Copy and two of them no Answer Key. The student sheets of every built-in lesson keep every question whole on one page. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."},
  {"key":"93da4d3f8e75b8be","at":"+103,16","box":"d","what":"Worksheet lane, patch 3: a question taller than a page flows onto the next, and no question stops the export. On main four built-in lessons cannot make a Teacher Copy and two of them no Answer Key. The student sheets of every built-in lesson keep every question whole on one page. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."},
 diff --git a/src/platform/resources/assignmentWorksheetPdf.js b/src/platform/resources/assignmentWorksheetPdf.js
-index b7ded23556659fcabdc4495033fb7b45b90a8aff..8d7b3c09a337d2f772d4c22c9574689fe409ea71 100644
+index 7e7a4772d755914dd70ebebcc13eda47a666e33e..14b39ca6b083d59d066fa821dba1de7fcb21518b 100644
 --- a/src/platform/resources/assignmentWorksheetPdf.js
 +++ b/src/platform/resources/assignmentWorksheetPdf.js
 @@ -65,7 +65,8 @@ const appendRichText = (parent, value, { size = 15, weight = 400 } = {}) => {
@@ -40,16 +34,6 @@ index b7ded23556659fcabdc4495033fb7b45b90a8aff..8d7b3c09a337d2f772d4c22c9574689f
    const kind = resolveMathDisplayFormat(source, format);
    const markup = latexEllipsis(unicodeSuperscriptsToMathMarkup(unicodeSubscriptsToMathMarkup(source, kind), kind), kind);
    return appendRichText(parent, `$${kind === 'latex' ? markup : convertAsciiMathToLatex(markup)}$`, style);
-@@ -262,7 +263,8 @@ const pageNode = ({ model, firstPage }) => {
-   const content = el('div', { width: `${CONTENT_WIDTH}px` });
-   if (firstPage) {
-     content.appendChild(el('div', { fontSize: '11px', fontWeight: '800', color: '#5f6368', letterSpacing: '.09em', textTransform: 'uppercase' }, `MathMaster ${model.documentLabel || 'Printable Assignment'}`));
--    content.appendChild(el('h1', { fontSize: '26px', margin: '5px 0 8px', lineHeight: '1.15' }, model.title));
-+    // The page's own ink. The site's stylesheet gives a heading the theme's: near white in dark.
-+    content.appendChild(el('h1', { fontSize: '26px', color: 'inherit', margin: '5px 0 8px', lineHeight: '1.15' }, model.title));
-     const meta = el('div', { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '4px 18px', fontSize: '12.5px', color: '#3c4043', paddingBottom: '12px', marginBottom: '14px', borderBottom: '2px solid #1a73e8' });
-     if (model.outputMode === PRINT_OUTPUT_MODES.STUDENT) {
-       meta.appendChild(el('div', {}, `Student: ${model.studentName || '____________________________'}`));
 diff --git a/tests/platform/worksheetOnWhitePaper.test.mjs b/tests/platform/worksheetOnWhitePaper.test.mjs
 new file mode 100644
 index 0000000000000000000000000000000000000000..28dccfab37c83882eeef401a3b8d47845daa505f

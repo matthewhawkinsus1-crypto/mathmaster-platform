@@ -9,7 +9,7 @@ index 3bceea440c57126987145d9b072230d4e70bf799..d6ad30997ae155fc25f459882c73b45c
 +
 +**Patch 6, the first PDF's mathematics** (on top of patch 4). Every hunk is box (d) and **waits for the owner's yes**. The first PDF after a page opened drew every letter of its bold mathematics low, like a subscript ("20m" with a low m); the second drew it right. html2canvas stands letters on the regular weight of their family, and the page had not asked for it. `worksheetPageFlow.js` waits for it, 8 seconds at most; `assignmentWorksheetPdf.js` waits before it measures a page. Held by `tests/platform/worksheetPageFlow.test.mjs`.
 diff --git a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdf.js.json b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdf.js.json
-index 45ba85f591a70e5da9cd41027bd9afdaa4f1229f..d912b4ed3abfd53f990ab0ba3713fb71e7f483c8 100644
+index 4a8e2346506a282e820d7b7b1099075b5252c862..127f1f83f350569e0a6911c9b94d3dbad15ad345 100644
 --- a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdf.js.json
 +++ b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdf.js.json
 @@ -1,5 +1,6 @@
@@ -28,7 +28,7 @@ index 45ba85f591a70e5da9cd41027bd9afdaa4f1229f..d912b4ed3abfd53f990ab0ba3713fb71
 +{"key":"d9fae6b329e7a42c","at":"+328,2","box":"d","what":"Worksheet lane, patch 6: a page waits for its fonts, and for the regular weight html2canvas stands letters on, so the first PDF's mathematics is not drawn low like a subscript. 8 seconds at most. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."},
  {"key":"df7dd9c337adb1cf","at":"+276,3","box":"d","what":"Worksheet lane, patch 3: a question taller than a page flows onto the next, and no question stops the export. On main four built-in lessons cannot make a Teacher Copy and two of them no Answer Key. The student sheets of every built-in lesson keep every question whole on one page. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."},
  {"key":"e43391c5e36ddf97","at":"+8","box":"d","what":"Worksheet lane, patch 3: a question taller than a page flows onto the next, and no question stops the export. On main four built-in lessons cannot make a Teacher Copy and two of them no Answer Key. The student sheets of every built-in lesson keep every question whole on one page. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."},
- {"key":"f4f7d04b5a2c9a2f","at":"+4,3","box":"d","what":"Worksheet lane, patch 4: a question answered in parts prints each part's label, and its choices in the screen's order (965 built-in questions; 780 lost some of it). No answer, hint or rationale is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsWhole.test.mjs and worksheetPrintsNoAnswer.test.mjs."}
+ {"key":"f44605b486a3a1cb","at":"+192","box":"a","what":"A page printed from the dark theme is dark ink on white, for the owner's yes (notes/print-from-dark-theme.md)"},
 diff --git a/docs/plans/switch-ledger/src/platform/resources/worksheetPageFlow.js.json b/docs/plans/switch-ledger/src/platform/resources/worksheetPageFlow.js.json
 index c190ba4117fb27ed516e93aff7427e08e2a58834..1d50cc09d8e41390ea93fa719dec0afd24afa6dc 100644
 --- a/docs/plans/switch-ledger/src/platform/resources/worksheetPageFlow.js.json
@@ -39,7 +39,7 @@ index c190ba4117fb27ed516e93aff7427e08e2a58834..1d50cc09d8e41390ea93fa719dec0afd
  {"key":"5a48a8e2dc9df147","at":"+1,95 (added)","box":"d","what":"Worksheet lane, patch 3: a question taller than a page flows onto the next, and no question stops the export. On main four built-in lessons cannot make a Teacher Copy and two of them no Answer Key. The student sheets of every built-in lesson keep every question whole on one page. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."}
  ]
 diff --git a/src/platform/resources/assignmentWorksheetPdf.js b/src/platform/resources/assignmentWorksheetPdf.js
-index 6f0581956ef48ce7924245e7b7f491a77a9312cd..b7ded23556659fcabdc4495033fb7b45b90a8aff 100644
+index caa42db2de860df058aeebc33ae824015fc08a4a..7e7a4772d755914dd70ebebcc13eda47a666e33e 100644
 --- a/src/platform/resources/assignmentWorksheetPdf.js
 +++ b/src/platform/resources/assignmentWorksheetPdf.js
 @@ -6,7 +6,7 @@ import { braceScriptGroups, latexEllipsis, latexFunctionNames, resolveMathDispla
