@@ -26,6 +26,7 @@
 import { answerCandidatesForField, choiceFieldOptions, isChoiceAnswerField, matchesFieldAnswer } from './answerUtils.mjs';
 import { latexToExpression } from './algebra/latexToExpression.mjs';
 import { evaluate } from './algebra/safeMath.mjs';
+import { asksForAForm, asksToFactor, asTyped, holdsAnEquation, isTheProblem, judge, knowsTheSentences, problemOf, readMath, saidPositive, saysBelowZero, shownAndNotAsked, turnsIt, unfinished, wrongEquality } from './lessonBoxes.mjs';
 import { halfPlane, holdsAt, pointsIn, regionOf, sameHalfPlane, wrongAbout } from './lessonHalfPlanes.mjs';
 import { linearSolutionOf, readNumber } from './lessonKeyChecks.mjs';
 import { isSupportedRadicalEquation } from './toolMath/algebra-relations/radicalEquationShape.mjs';
@@ -121,7 +122,71 @@ const playBackBoxes = (question, boxes) => {
   if (several) return LOOK(`The marking takes more than one choice for "${several.label}": ${several.taken.join(', ')}.`, answer);
   const refused = boxes.flatMap((box) => box.keys.slice(1).filter((key) => !give({ ...first, [box.id]: key }).right));
   if (refused.length) return LOOK(`The marking does not take every answer it was told to take: ${refused.join(', ')}.`, answer);
-  return LOOK(LOOK_AT_THE_KEY, answer);
+  return workOutBoxes(question, boxes, answer, (box, value) => give({ ...first, [box.id]: value }).right);
+};
+
+/*
+ * A box that states its own problem ("√63 =", or one expression to simplify in the sentence) is worked out here, a second way.
+ * One wrong key is enough to refuse the question. It is checked only when every box is worked out and finished.
+ */
+const FIELD_READ_OR_HARMLESS = new Set(['id', 'label', 'type', 'options', 'choices', 'answer', 'acceptedAnswers', 'inputProfile', 'answerFormat', 'requiredSymbols', 'inputContract', 'gradingMode', 'optionRationales', 'answerForm',
+  'numericTolerance', 'numberRules', 'equivalence', 'followThrough', 'toolProfile', 'scoreWeight', 'partialCredit']);
+/** Read here, or labels that say where an exam question came from. */
+const READ_WITH_BOXES = ['answerFields', 'misconceptions', 'supportHints', 'directionSteps', 'calculatorPolicy', 'assessmentContext', 'assessedConstruct', 'taskType', 'representation', 'assessmentItemFormat',
+  'ccmrChallengeTier', 'ccmrFamilyRole', 'ccmrAuthenticLanguage', 'ccmrSource'];
+/** "expression" says how to type an answer. "as a power of 6" says what to write, and so does any other value not on this list. */
+const PLAIN_FORMATS = { answerFormat: ['expression', 'number'], gradingMode: ['simplestRadicalForm', 'factoredForm'], answerForm: ['simplifiedPolynomial'] };
+const workOutBoxes = (question, boxes, answer, takes) => {
+  if (question.type !== 'multiAnswer') return LOOK(LOOK_AT_THE_KEY, answer);
+  const known = knowsTheSentences(question.prompt);
+  const steps = textsIn([question.directionSteps, question.sectionTitle]).join(' ');
+  const problems = boxes.map((box) => {
+    const named = boxes.length === 1 ? '' : ` for "${box.label}"`;
+    const source = problemOf(box.label, question.prompt, boxes.length);
+    const expression = source && readMath(source);
+    if (!expression) return LOOK(LOOK_AT_THE_KEY, answer);
+    const positive = saidPositive(question.prompt, expression.letters);
+    for (const key of box.keys) {
+      const read = readMath(key);
+      const verdict = read && judge(expression, read, positive);
+      // "Square both sides: x + 7 =" is a step in solving an equation. What it equals is another side, not another way to write it.
+      if (verdict === 'different' && expression.letters.length && holdsAnEquation(question.prompt)) return LOOK(LOOK_AT_THE_KEY, answer);
+      // The box may want something made from the expression, or the letter may be below zero.
+      if (verdict === 'different' && (!known || (expression.letters.length && saysBelowZero(question.prompt)))) return LOOK(`The answer${named} is ${key}. MathMaster worked out ${source} and got something else. Please read what the question asks for.`, answer);
+      if (verdict === 'different') return REFUSED(`The answer${named} is ${key}. MathMaster worked out ${source} and got something else.`, answer);
+      if (!verdict) return LOOK(LOOK_AT_THE_KEY, answer);
+      if (verdict === 'close') return LOOK(`The answer${named} is ${key}, which is close to ${source} and not equal to it. Please check that it should be rounded.`, answer);
+      if (verdict === 'aboveZero') return LOOK(`The answer${named} is right only when the letters are above zero, and the question does not say that they are.`, answer);
+      if (!known || turnsIt(steps)) return LOOK(READ_THE_WORDS, answer);
+      if (isTheProblem(expression, read)) return LOOK(`The answer${named} is the problem written again. Please look at it.`, answer);
+      const left = unfinished(read, { factor: asksToFactor(question.prompt, expression), from: expression });
+      if (left) return LOOK(`The answer${named} is equal to ${source}, but it ${left}. Please look at it.`, answer);
+      if (asksForAForm([question.prompt, box.label, ...textsIn(question.directionSteps)].join(' '), read)) return LOOK(READ_THE_WORDS, answer);
+    }
+    const isEqual = (read) => judge(expression, read, positive) === 'same';
+    for (const choice of list(box.choices).filter((one) => !box.taken.includes(one))) {
+      const read = readMath(choice);
+      if (!read) return LOOK(`MathMaster could not read the choice${named} ${choice}. Please check that it is wrong.`, answer);
+      if (isEqual(read)) return LOOK(`Another choice${named} is equal to ${source} too: ${choice}. Please check that the words rule it out.`, answer);
+    }
+    const scolded = list(question.misconceptions).filter(({ field }) => !field || field === box.id).flatMap(({ match }) => [match].flat())
+      .find((said) => { const read = readMath(said); return read && isEqual(read) && !unfinished(read, { factor: asksToFactor(question.prompt, expression), from: expression }); });
+    if (scolded !== undefined) return LOOK(`The question calls ${scolded} a mistake${named}, and it is a right answer.`, answer);
+    if (!box.choices && [`2*(${box.keys[0]})+1`, `-(${box.keys[0]})-1`].some((wrong) => judge(expression, readMath(wrong)) === 'different' && takes(box, wrong))) return REFUSED('The marking takes a wrong answer.', answer);
+    if (!box.choices && unfinished(expression, { factor: asksToFactor(question.prompt, expression) }) && [source, asTyped(expression)].some((copied) => takes(box, copied))) return LOOK(`The marking takes ${source} itself as the answer${named}. A student can copy the problem and be marked right.`, answer);
+    return null;
+  }).filter(Boolean);
+  const problem = problems.find((row) => row.status === 'couldNotBeUsed') || problems[0];
+  if (problem) return problem;
+  const unread = multiAnswerFields(question).flatMap((field) => Object.keys(field).filter((key) => !FIELD_READ_OR_HARMLESS.has(key) && !isEmpty(field[key])));
+  if (unread.length) return LOOK(`MathMaster worked this out. A box also has "${unread[0]}", which MathMaster does not read here. Please read it.`, answer);
+  const format = multiAnswerFields(question).flatMap((field) => Object.entries(PLAIN_FORMATS).filter(([key, known]) => !isEmpty(field[key]) && !known.includes(field[key])).map(([key]) => field[key]))[0];
+  if (format) return LOOK(`MathMaster worked this out. A box also asks for "${textsIn([format]).join(' ')}". Please read it.`, answer);
+  const alone = shownAndNotAsked(question.prompt, boxes.map((box) => readMath(problemOf(box.label, question.prompt, boxes.length))));
+  if (alone) return LOOK(`MathMaster worked out every box. The sentence also shows ${alone}, and no box says that it is about it. Please read the sentence.`, answer);
+  const slip = textsIn([question.supportHints, question.directionSteps]).map(wrongEquality).find(Boolean);
+  if (slip) return LOOK(`A hint says ${slip}. MathMaster could not match that to the mathematics, so please read it.`, answer);
+  return otherPartsProblem(question, [], { wrongIn: wrongEquality, heldAgainst: 'mathematics' }, answer, READ_WITH_BOXES) || CHECKED(answer);
 };
 
 const playBackOne = (question) => {

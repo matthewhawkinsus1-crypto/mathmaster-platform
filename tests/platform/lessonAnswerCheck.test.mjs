@@ -357,6 +357,121 @@ test('what it cannot read says so: another kind of question, a version for each 
   says({ get type() { throw new Error('broken'); } }, 'needsYourLook', '', /could not check/);
 });
 
+/* Boxes that state their own problem (slice A5, part 8). */
+const box = (label, answer, rest = {}) => ({ id: `b${label.length}${String(answer).length}`, label, answer, inputProfile: 'expression', ...rest });
+const asks = (prompt, fields, rest = {}) => imported({ type: 'multiAnswer', studentActions: ['multipleResponses'], prompt, answerFields: fields.map((field, index) => ({ ...field, id: `part${index}` })), ...rest });
+
+test('boxes that state their own problem: worked out here, and checked only when every box is', () => {
+  says(asks('Simplify $\\sqrt{63}$ and $\\sqrt{12}$.', [box('√63 =', '3√7'), box('√12 =', '2√3')]), 'checked');
+  says(asks('Simplify $\\sqrt{63}$.', [box('Simplified', '3√7')]), 'checked');
+  says(asks('Factor completely: $4x^2 + 10x + 6$', [box('Completely factored form', '2(x+1)(2x+3)')]), 'checked');
+  says(asks('Simplify $\\sqrt{x^2 + 16x + 64}$. The variable $x$ can be any real number.', [box('Simplified', '|x+8|')]), 'checked');
+  // One box is not read: the question needs a look, and the box that is wrong still refuses it.
+  says(asks('Simplify $\\sqrt{63}$.', [box('√63 =', '3√7'), box('The factor you took out', '9')]), 'needsYourLook');
+  says(asks('Simplify $\\sqrt{63}$.', [box('The factor you took out', '9'), box('√63 =', '7√3')]), 'couldNotBeUsed', undefined, /worked out √63/);
+});
+
+test('boxes that state their own problem: a wrong key is refused, and says which box', () => {
+  says(asks('Simplify $\\sqrt{63}$ and $\\sqrt{12}$.', [box('√63 =', '3√7'), box('√12 =', '3√2')]), 'couldNotBeUsed', undefined, /"√12 =" is 3√2/);
+  says(asks('Evaluate $49^{-1/2}$.', [box('49^(−1/2) =', '-7')]), 'couldNotBeUsed');
+  says(asks('Factor $x^2 + 4x - 5$.', [box('x² + 4x − 5 =', '(x-5)(x+1)')]), 'couldNotBeUsed');
+  // The same until x is below −8.
+  says(asks('Simplify $\\sqrt{x^2 + 16x + 64}$. The variable $x$ can be any real number.', [box('Simplified', 'x+8')]), 'needsYourLook', undefined, /only when the letters are above zero/);
+});
+
+test('boxes that state their own problem: right only above zero needs the words to say so', () => {
+  const root = (words) => asks(`Simplify $\\sqrt{x^2y^2}$.${words}`, [box('√(x²y²) =', 'xy')]);
+  says(root(''), 'needsYourLook', undefined, /above zero/);
+  says(root(' Assume $x$ is positive.'), 'needsYourLook', undefined, /above zero/);
+  says(root(' Write the answer with positive exponents.'), 'needsYourLook', undefined, /above zero/);
+  says(root(' Assume $x$ and $y$ are positive.'), 'checked');
+  says(root(' Assume every variable is positive.'), 'checked');
+});
+
+test('boxes that state their own problem: equal and not finished needs a look', () => {
+  for (const [prompt, label, key] of [
+    ['Simplify $\\sqrt{72}$.', '√72 =', '3√8'], ['Simplify $\\frac{12}{8}$.', '12/8 =', '6/4'], ['Simplify $\\frac{1}{\\sqrt{3}}$.', '1/√3 =', '1/√3'],
+    ['Simplify $x^3 \\cdot x^{-5}$.', 'x³ · x⁻⁵ =', 'x^(-2)'], ['Multiply $(x+1)(x+2)$.', '(x + 1)(x + 2) =', 'x^2+x+2x+2'],
+    ['Factor completely: $2x^2 - 8$', '2x² − 8 =', '2(x^2-4)'], ['Factor completely: $2x^2 - 8$', '2x² − 8 =', '(2x-4)(x+2)'], ['Factor $x^4 - 16$ completely.', 'x⁴ − 16 =', '(x^2-4)(x^2+4)'],
+  ]) says(asks(prompt, [box(label, key)]), 'needsYourLook', undefined, /is equal to|written again/);
+});
+
+test('boxes that state their own problem: a rounded key, a decimal asked for and another right choice need a look', () => {
+  says(asks('Evaluate $\\sqrt{10}$.', [box('√10 =', '3.16')]), 'needsYourLook', undefined, /should be rounded/);
+  says(asks('Evaluate $2^{-2}$. Write a decimal.', [box('2⁻² =', '1/4')]), 'needsYourLook');
+  says(asks('For $x>0$, which expression is equivalent to $\\sqrt{12x^2}$?', [{ label: 'Choose the correct answer', type: 'choice', inputProfile: 'choice', options: ['$2x\\sqrt{3}$', '$x\\sqrt{12}$', '$4x\\sqrt{3}$'], answer: '$2x\\sqrt{3}$' }]), 'needsYourLook', undefined, /Another choice/);
+  says(asks('For $x>0$, which expression is equivalent to $\\sqrt{12x^2}$?', [{ label: 'Choose the correct answer', type: 'choice', inputProfile: 'choice', options: ['$2x\\sqrt{3}$', '$x\\sqrt{3}$', '$4x\\sqrt{3}$'], answer: '$2x\\sqrt{3}$' }]), 'checked');
+  says(asks('For $x>0$, which expression is equivalent to $\\sqrt{12x^2}$?', [{ label: 'Choose the correct answer', type: 'choice', inputProfile: 'choice', options: ['$2x\\sqrt{3}$', '±x', '$4x\\sqrt{3}$'], answer: '$2x\\sqrt{3}$' }]), 'needsYourLook', undefined, /could not read the choice/);
+});
+
+test('boxes that state their own problem: the sentence, the steps and the hints are held against them', () => {
+  says(asks('Evaluate $\\sqrt{64}$.', [box('√36 =', '6')]), 'needsYourLook', undefined, /also shows/);
+  says(asks('Evaluate √64.', [box('√36 =', '6')]), 'needsYourLook', undefined, /words may ask for something more/);
+  says(asks('Evaluate $\\sqrt{36}$.', [box('√36 =', '6')], { supportHints: ['√36 = 18, because 36 is 2 · 18.'] }), 'needsYourLook', undefined, /A hint says √36 = 18/);
+  says(asks('Evaluate $\\sqrt{36}$.', [box('√36 =', '6')], { supportHints: ['6 · 6 = 36'] }), 'checked');
+  // A step in solving an equation is another side, not another way to write the first.
+  says(asks('Solve $\\sqrt{x + 7} = \\sqrt{2x - 1}$.', [box('Square both sides: x + 7 =', '2x-1')]), 'needsYourLook');
+  says(asks('Simplify $\\sqrt{x + 7} = \\sqrt{2x - 1}$.', [box('x + 7 =', '2x-1')]), 'needsYourLook');
+});
+
+test('boxes that state their own problem: whole numbers and fractions are compared exactly', () => {
+  for (const [prompt, label, key] of [
+    ['Evaluate $3^{20}$.', '3^20 =', '3486784402'], ['Evaluate $2^{30}$.', '2^30 =', '1073741825'], ['Multiply: $99999 \\cdot 99999$', '99999 · 99999 =', '9999800002'],
+    ['Evaluate $10^{-10}$.', '10^(-10) =', '1/100000000000'], ['Evaluate $3 + 4$.', '3 + 4 =', '7.0000000001'], ['Evaluate $\\frac{7}{2}$.', '7/2 =', '3\\frac{1}{2}'], ['Evaluate $3\\frac{1}{2}$.', '3\\frac{1}{2} =', '3/2'],
+  ]) assert.notEqual(checkQuestionAnswer(asks(prompt, [box(label, key)])).status, 'checked', label);
+  says(asks('Evaluate $3^{20}$.', [box('3^20 =', '3486784401')]), 'checked');
+  says(asks('Evaluate $10^{-10}$.', [box('10^(-10) =', '1/10000000000')]), 'checked');
+  // Right keys that the test of a wrong one must not refuse: −(−1/2) − 1 is −1/2, and 2(−1) + 1 is −1.
+  for (const [prompt, label, key] of [['Evaluate $\\frac{-2}{4}$.', '−2/4 =', '-1/2'], ['Evaluate $\\frac{-2}{2}$.', '−2/2 =', '-1'], ['Evaluate $100^{10}$.', '100^10 =', '100000000000000000000']]) {
+    assert.notEqual(checkQuestionAnswer(asks(prompt, [box(label, key)])).status, 'couldNotBeUsed', label);
+  }
+});
+
+test('boxes that state their own problem: a letter far from zero, or below it', () => {
+  const any = ' The variable $x$ can be any real number.';
+  says(asks(`Simplify $\\sqrt{(x + 400)^2}$.${any}`, [box('√((x + 400)²) =', 'x+400')]), 'needsYourLook', undefined, /above zero/);
+  says(asks(`Simplify $\\sqrt{(x - 400)^2}$.${any}`, [box('√((x − 400)²) =', '400-x')]), 'couldNotBeUsed');
+  says(asks(`Simplify $\\sqrt{(x - 400)^2}$.${any}`, [box('√((x − 400)²) =', '|x-400|')]), 'checked');
+  says(asks('Simplify $\\sqrt{x^2y^2}$. Assume $x$ is negative and $y$ is positive.', [box('√(x²y²) =', 'xy')]), 'needsYourLook');
+  says(asks('Simplify $\\sqrt{x^2}$. Assume the product $x$ is not a positive number.', [box('√(x²) =', 'x')]), 'needsYourLook');
+  says(asks('Simplify $\\sqrt{9x^2 - 6x + 1}$. Assume $x$ is positive.', [box('Simplified', '3x-1')]), 'couldNotBeUsed');
+  // Right, and only a person can say so.
+  says(asks('For $x < 0$, simplify $\\sqrt{x^2}$.', [box('√(x²) =', '-x')]), 'needsYourLook', undefined, /got something else/);
+});
+
+test('boxes that state their own problem: the question must be one of the sentences it knows', () => {
+  for (const [prompt, label, key] of [
+    ['Write $x^2 + 4x - 5$ in vertex form.', 'x² + 4x − 5 =', 'x^2+4x-5'], ['Write the prime factorization of $12$.', '12 =', '12'], ['Find the remainder.', '17 ÷ 5 =', '17/5'],
+    ['Write $0.75$ as a fraction.', '0.75 =', '0.75'], ['Find the opposite of $5$.', '5 =', '5'], ['Find the opposite of $5$.', '5 =', '-5'], ['Evaluate $\\frac{3}{4}$.', 'Reciprocal: 3/4 =', '3/4'],
+    ['Simplify $2 + \\sqrt{3}$.', 'Conjugate: 2 + √3 =', '2-√3'], ['Simplify $\\sqrt{63}$, then double it.', '√63 =', '3√7'], ['Evaluate $5$.', '5 =', '5'], ['Evaluate $\\frac{17}{5}$.', '17 ÷ 5 =', '17/5'],
+  ]) says(asks(prompt, [box(label, key)]), 'needsYourLook');
+  says({ ...asks('Simplify $\\sqrt{12}$.', [box('√12 =', '2√3')]), directionSteps: ['Find the reciprocal.'] }, 'needsYourLook');
+});
+
+test('boxes that state their own problem: arithmetic left to do needs a look', () => {
+  for (const [prompt, label, key] of [
+    ['Evaluate $\\frac{1}{2} + \\frac{1}{3}$.', '1/2 + 1/3 =', '1/2+1/3'], ['Evaluate $\\frac{3}{4} + 1$.', '3/4 + 1 =', '1+3/4'], ['Simplify $\\frac{x}{2} + \\frac{x}{3}$.', 'x/2 + x/3 =', 'x/3+x/2'],
+    ['Evaluate $(\\frac{1}{2})(\\frac{1}{3})$.', '(1/2)(1/3) =', '(1/3)(1/2)'], ['Evaluate $2(-3)$.', '2(−3) =', '2(-3)'], ['Simplify $x - (-3)$.', 'x − (−3) =', 'x-(-3)'],
+  ]) says(asks(prompt, [box(label, key)]), 'needsYourLook');
+  says(asks('Evaluate $\\frac{1}{2} + \\frac{1}{3}$.', [box('1/2 + 1/3 =', '5/6')]), 'needsYourLook', undefined, /takes 1\/2 \+ 1\/3 itself/);
+});
+
+test('boxes that state their own problem: what else the question says about the answer', () => {
+  const plain = asks('Simplify $\\sqrt{12}$.', [box('Simplified', '2√3')]);
+  says(plain, 'checked');
+  says({ ...plain, misconceptions: [{ field: 'part0', match: ['√12'], message: 'Look again.' }] }, 'checked');
+  says({ ...plain, misconceptions: [{ field: 'part0', match: ['2√(3)'], message: 'Look again.' }] }, 'needsYourLook', undefined, /calls 2√\(3\) a mistake/);
+  says({ ...plain, misconceptions: [{ field: 'part0', match: ['3√2'], message: 'Look again.' }] }, 'checked');
+  says({ ...plain, answerFields: [{ ...plain.answerFields[0], mystery: 'x' }] }, 'needsYourLook', undefined, /"mystery"/);
+  says({ ...plain, answerFields: [{ ...plain.answerFields[0], answerFormat: 'as a power of 6' }] }, 'needsYourLook', undefined, /"as a power of 6"/);
+  says({ ...plain, answerFields: [{ ...plain.answerFields[0], placeholder: 'the negative root' }] }, 'needsYourLook', undefined, /"placeholder"/);
+  says({ ...plain, title: 'Opposites' }, 'needsYourLook', undefined, /"title"/);
+  says({ ...plain, sectionTitle: 'Opposites' }, 'needsYourLook', undefined, /words may ask for something more/);
+  says({ ...plain, instructions: 'Opposites' }, 'needsYourLook', undefined, /words may ask for something more/);
+  says(asks('Simplify $\\sqrt[3]{x^2}$. Write the answer as a radical.', [box('∛(x²) =', 'x^(2/3)')]), 'needsYourLook', undefined, /words may ask for something more/);
+  says(asks('Evaluate $10^0$.', [box('10⁰ =', '1')]), 'needsYourLook', undefined, /takes 10⁰ itself/);
+});
+
 test('a lesson: every question is listed, in order, and counted; and the lesson is not changed', () => {
   const lesson = [solve('3x + 6 = 21'), boxes({ id: 'a', label: 'Slope' }), { type: 'matrixLab' }].map((question, index) => ({ ...question, questionId: `q${index + 1}` }));
   const before = structuredClone(lesson);
@@ -380,7 +495,7 @@ test('the lesson files in the repository: no question is refused its own answer'
     refused.push(...rows.filter((row) => row.status === 'couldNotBeUsed').map((row) => `${file}, question ${row.number}: ${row.reason}`));
   }
   assert.deepEqual(refused, []);
-  assert.ok(checked > 40, `${checked} questions solved a second way`);
+  assert.ok(checked > 300, `${checked} questions solved a second way`);
 });
 
 test('a number is written the way a student types it', () => {
