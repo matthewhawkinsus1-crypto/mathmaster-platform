@@ -1,0 +1,163 @@
+diff --git a/docs/plans/switch-ledger/notes/weekly-path-settings-stay-with-their-class.md b/docs/plans/switch-ledger/notes/weekly-path-settings-stay-with-their-class.md
+new file mode 100644
+index 000000000..77de27521
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/weekly-path-settings-stay-with-their-class.md
+@@ -0,0 +1,14 @@
++# A class's Weekly Path settings stay with that class
++
++Lane `claude/lane-goal-setting-build`. One file, `src/components/teacher/WeeklyPathControls.jsx`.
++
++Every hunk is (d), a fix. The owner's yes is Q347 (row 437). The screen kept the last edit without its class. After a move to
++another class it showed the first class's settings, and the next click saved them all onto the second. Seen in the browser on
++the emulators. No district switch is read, and what is stored has the same shape. A class whose settings were already
++overwritten is not repaired: nothing recorded says which those are.
++
++The screen now keeps no copy of its own. It shows the chosen class's settings as the page above holds them, and that page takes
++an edit in at once. So if the page puts a refused save back, the screen follows it. The lines are those of
++WEEKLY-GOAL-OF-ITS-CLASS, of the lane for empty, loading and error states, which this takes the place of.
++
++Held by `tests/platform/weeklyPathSettingsStayWithTheirClass.test.mjs`. The page above is played there as the app's page behaves.
+diff --git a/docs/plans/switch-ledger/src/components/teacher/WeeklyPathControls.jsx.json b/docs/plans/switch-ledger/src/components/teacher/WeeklyPathControls.jsx.json
+index 669b53148..e0bae90f5 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/WeeklyPathControls.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/WeeklyPathControls.jsx.json
+@@ -1,6 +1,11 @@
+ [
++{"key":"0b9dee9dfc7489cf","at":"+86,2","box":"d","what":"a fix, Q347 (row 437): each class keeps its own Weekly Path settings; a class already overwritten is not repaired (tests/platform/weeklyPathSettingsStayWithTheirClass.test.mjs)"},
++{"key":"54d92d47861493bb","at":"+1","box":"d","what":"a fix, Q347 (row 437): each class keeps its own Weekly Path settings; a class already overwritten is not repaired (tests/platform/weeklyPathSettingsStayWithTheirClass.test.mjs)"},
+ {"key":"63ca2f7349a74852","at":"+62","box":"a","what":"The words Sessions per week no longer press the first button, for the owner's yes (notes/sessions-per-week-named.md)"},
+ {"key":"7d8f97e84fc4c138","at":"+54,3","box":"a","what":"The words Sessions per week no longer press the first button, for the owner's yes (notes/sessions-per-week-named.md)"},
++{"key":"8947b2f7c09012a6","at":"+84","box":"d","what":"a fix, Q347 (row 437): each class keeps its own Weekly Path settings; a class already overwritten is not repaired (tests/platform/weeklyPathSettingsStayWithTheirClass.test.mjs)"},
+ {"key":"8b9884083a3fa35c","at":"+58","box":"a","what":"The words Sessions per week no longer press the first button, for the owner's yes (notes/sessions-per-week-named.md)"},
++{"key":"a6db8bc52e90dc94","at":"+80,0","box":"d","what":"a fix, Q347 (row 437): each class keeps its own Weekly Path settings; a class already overwritten is not repaired (tests/platform/weeklyPathSettingsStayWithTheirClass.test.mjs)"},
++{"key":"b1c0782c3fcf71b0","at":"+91,0","box":"d","what":"a fix, Q347 (row 437): each class keeps its own Weekly Path settings; a class already overwritten is not repaired (tests/platform/weeklyPathSettingsStayWithTheirClass.test.mjs)"},
+ {"key":"f20dad21878fa5ab","at":"+140","box":"a","what":"The words Sessions per week no longer press the first button, for the owner's yes (notes/sessions-per-week-named.md)"}
+ ]
+diff --git a/src/components/teacher/WeeklyPathControls.jsx b/src/components/teacher/WeeklyPathControls.jsx
+index c5dcd03ff..11855789b 100644
+--- a/src/components/teacher/WeeklyPathControls.jsx
++++ b/src/components/teacher/WeeklyPathControls.jsx
+@@ -1,4 +1,4 @@
+-import React, { useMemo, useState } from 'react';
++import React, { useMemo } from 'react';
+ import {
+   CCMR_EXPECTATION, FRAMEWORK, SELECTION_MODE, SELECTION_MODE_LABEL, WEEKLY_GOAL,
+   buildTeacherWeeklyView, normalizeWeeklyGoalConfig,
+@@ -78,19 +78,17 @@ export default function WeeklyPathControls({
+   progressTruncated = false,
+   now = Date.now(),
+ }) {
+-  const [dirty, setDirty] = useState(null);
+-
+   const activeClass = classes.find((entry) => entry.classId === selectedClassId) || classes[0] || null;
+   const honors = String(activeClass?.courseLevel || '').toLowerCase() === 'honors';
+   const stored = goalsByClass?.[activeClass?.classId] || null;
++  // The chosen class's own goal, always.
+   const config = useMemo(
+-    () => normalizeWeeklyGoalConfig(dirty || stored || {}, { honors }),
+-    [dirty, stored, honors],
++    () => normalizeWeeklyGoalConfig(stored || {}, { honors }),
++    [stored, honors],
+   );
+ 
+   const update = (patch) => {
+     const next = normalizeWeeklyGoalConfig({ ...config, ...patch }, { honors });
+-    setDirty(next);
+     onChange?.(activeClass?.classId, next);
+   };
+ 
+diff --git a/tests/platform/weeklyPathSettingsStayWithTheirClass.test.mjs b/tests/platform/weeklyPathSettingsStayWithTheirClass.test.mjs
+new file mode 100644
+index 000000000..c246d1550
+--- /dev/null
++++ b/tests/platform/weeklyPathSettingsStayWithTheirClass.test.mjs
+@@ -0,0 +1,88 @@
++// A CLASS'S WEEKLY PATH SETTINGS STAY WITH THAT CLASS.
++//
++// The screen kept the last edit without saying which class it was for. A teacher who changed Period 2 and then moved to
++// Period 1 saw Period 2's settings there, and the next click saved all of them onto Period 1: its due day, its
++// readiness setting and its intervention mode were replaced. The real screen is drawn and moved between two classes.
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import { normalizeWeeklyGoalConfig } from '../../src/platform/path/weeklyPathGoal.js';
++import { RERENDERING_SHIM, findElement, startRerenderingLoader } from './helpers/rerenderingComponent.mjs';
++
++const ONE = { classId: 'class-1', name: 'Algebra I, Period 1', courseLevel: 'standard' };
++const TWO = { classId: 'class-2', name: 'Algebra I, Period 2', courseLevel: 'standard' };
++const STORED = {
++  'class-1': normalizeWeeklyGoalConfig({ sessions: 3, dueDayOfWeek: 5, ccmrExpectation: 'required' }),
++  'class-2': normalizeWeeklyGoalConfig({ sessions: 4 }),
++};
++let loader; let Controls; let mount;
++before(async () => {
++  loader = await startRerenderingLoader();
++  Controls = (await loader.ssrLoadModule('/src/components/teacher/WeeklyPathControls.jsx')).default;
++  ({ mount } = await loader.ssrLoadModule(RERENDERING_SHIM));
++});
++after(() => loader?.close());
++
++/** The screen on Period 2. The page above takes each edit in at once and hands it back, as the app's does; `kept` false: it does not. */
++const open = ({ kept = true } = {}) => {
++  const saves = [];
++  let props = { classes: [ONE, TWO], selectedClassId: 'class-2', goalsByClass: STORED, now: Date.parse('2027-01-20T16:00:00Z') };
++  let view;
++  props.onChange = (classId, config) => {
++    saves.push([classId, config]);
++    if (!kept) return;
++    props = { ...props, goalsByClass: { ...props.goalsByClass, [classId]: config } };
++    view.update(props);
++  };
++  view = mount(Controls, props);
++  const field = (label) => findElement(view.output, (node) => node.props?.label === label);
++  const choice = (label) => findElement(field(label), (node) => node.type === 'select');
++  const box = () => findElement(view.output, (node) => node.type === 'input' && node.props.type === 'checkbox');
++  const session = (count) => findElement(field('Sessions per week'), (node) => node.type === 'button' && node.props.children === count);
++  return {
++    saves, session, box, choice,
++    moveTo: (classId) => { props = { ...props, selectedClassId: classId }; view.update(props); },
++    shows: () => ({ sessions: [3, 4, 5, 6].find((count) => session(count).props['aria-pressed']), due: choice('Due day').props.value, ccmr: choice('College & career readiness').props.value, intervention: box().props.checked }),
++  };
++};
++const PERIOD_1 = { sessions: 3, due: 5, ccmr: 'required', intervention: false };
++
++test('after an edit in one class, the next class shows its own settings', () => {
++  const screen = open();
++  screen.box().props.onChange({ target: { checked: true } });
++  assert.equal(screen.shows().intervention, true, 'the edit shows at once in the class it was made for');
++  screen.moveTo('class-1');
++  assert.deepEqual(screen.shows(), PERIOD_1);
++});
++
++test('a click in the next class saves only that change, onto that class', () => {
++  const screen = open();
++  screen.box().props.onChange({ target: { checked: true } });
++  screen.moveTo('class-1');
++  screen.session(4).props.onClick();
++  assert.equal(screen.saves.length, 2);
++  assert.deepEqual(screen.saves[1], ['class-1', { ...STORED['class-1'], sessions: 4 }]);
++});
++
++test('an edit shows at once in its own class, and never in the other', () => {
++  const screen = open();
++  screen.session(6).props.onClick();
++  assert.equal(screen.shows().sessions, 6);
++  screen.moveTo('class-1');
++  assert.deepEqual(screen.shows(), PERIOD_1);
++  screen.moveTo('class-2');
++  assert.equal(screen.shows().sessions, 6);
++});
++
++test('two edits one after the other in the same class are both kept', () => {
++  const screen = open();
++  screen.session(6).props.onClick();
++  screen.box().props.onChange({ target: { checked: true } });
++  assert.deepEqual(screen.saves[1], ['class-2', { ...STORED['class-2'], sessions: 6, interventionMode: true }]);
++});
++
++test('an edit the page above does not keep does not stay on the screen: it shows what is stored', () => {
++  const screen = open({ kept: false });
++  screen.session(6).props.onClick();
++  assert.equal(screen.saves.length, 1);
++  assert.equal(screen.shows().sessions, 4);
++});

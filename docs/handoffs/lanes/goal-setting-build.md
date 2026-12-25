@@ -41,6 +41,24 @@ January restack to settle, with the lanes lead's word. Everything else is raised
 | New teacher view, Goals page. Needs goals on | The button says "Back to TEKS & Mastery"; the tab says "Mastery" | no | teacher | this lane's, E3 (`GoalEvidencePage.jsx:211`) | harness school |
 | My goal panel, first card. Needs goals on | "Set a goal" and "Not now" look the same, so the main action does not stand out; its buttons also use the browser's font | no | student, visitor | this lane's, E2 (`MyGoalPanel.jsx:196`) | harness school |
 
+## 2026-12-25 23:23 UTC: 437 cut once more with row 40's screen code, by the lanes lead's ruling; 417 on it
+
+This takes the place of the table in the section below. Base `1d0c8fcc1c88`. All four files are in `slice-patches/on-third-set/`; end tree `8591ad83533cea3da7040be2cd6a5bdf556c0057`; ledger over all four in one step exit 0.
+
+| | Row | File | sha256 | Tree in the series | Owner | Audit |
+|---|---|---|---|---|---|---|
+| 1 | 437 | `1-WEEKLY-PATH-SETTINGS-STAY-WITH-THEIR-CLASS.patch` | `e3b380449bdfb608ef9e83877cf763711df5a97d0cda65b0414515db0c5b4612` | `b92bfb42f5f110bff2f8d08af59357aa40d9e375` | Q347 | one: asked |
+| 2 | 417 | `2-WEEKLY-PATH-NO-EMPTY-CHOICE.patch` | `fe3984b095ae2a17a8e4fb157c90e4c599672410f196933d419f0eb95bbd9c53` | `fd2b3baebd15acc6d1479025abef6e257df174c3` | Q388 | one: asked |
+| 3 | "0 of 4" follow-up | `3-TEACHER-SEES-NO-COUNT-FOR-A-STUDENT-NOT-COUNTED.patch` | `92e732f06b3f2017073d6055bf68df03a7697227adb59c4bc59aa48d5a83ebf8` | `489dfcb0fca92a96a95ee9ee303b94ae0de677a1` | O44 | two: TAKE once its jobs are green |
+| 4 | 156, two sentences | `4-PACING-TWO-SHORT-SENTENCES.patch` | `fdff737600b1a8a1dd3bd53a1e130ba16abad6a2ce4a36ff45ef6a045512579d` | `8591ad83533cea3da7040be2cd6a5bdf556c0057` | **OWNER-GATED** | two: TAKE once the owner says yes |
+
+- **437.** The screen keeps no copy of the last edit; it shows the stored settings of the chosen class. Code to the line: WEEKLY-GOAL-OF-ITS-CLASS `3fc288f28262`, which is withdrawn. The app's page takes an edit in at once (`src/app/teacher/controls/pathPacingControls.js`, `handleSaveWeeklyGoal`), so an edit still shows at once.
+- **437's tests changed, so that they follow the real page.** `open()` hands the edit back as the app's page does; tests three and four use it that way. One new test: an edit the page does not keep does not stay. Red on the bare base (4 of 5 fail) and on 437's earlier code (that one alone).
+- **417's test changed for the same reason, found by a red here.** Its `open()` played a page that never handed the edit back. No expectation is changed. Without 417's code all three fail. No code line of 417 changed.
+- **On this base a refused save still stays on the screen,** under main's own message "The change is showing locally but did not reach the server." The refused-saves patch of the empty-states lane is what puts it back. SETTINGS-NOT-SAVED-OVER `b1689f4a11a3` applies on 437.
+- **Near tests:** 90 files, 915 of 915.
+- **Stopped by me:** the browser run on the earlier end tree `d03c17a21d79`, after about 15 minutes, because this cut changes the tree. It had no result. All jobs run again on the new one.
+
 ## 2026-12-25 23:09 UTC: four on the third joined set; checks running
 
 Base for all: commit `1d0c8fcc1c88495a7b2b5031a8b34150ae78fa4a`, tree `8ef06aa10ad97731cba1737b935c9daf599a1c87`. In this order; the end tree is `d03c17a21d7902702ebdd260490ef218b1d9410d`, ledger over all four in one step exit 0.
