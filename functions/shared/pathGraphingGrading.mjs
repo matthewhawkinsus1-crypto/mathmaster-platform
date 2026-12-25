@@ -178,6 +178,8 @@ export const sanitizeGraphingPublicQuestion = (question = {}) => {
       : {}),
     ...(finite(question.snapStep) ? { snapStep: Number(question.snapStep) } : {}),
     ...(question.context && typeof question.context === 'object' ? { context: question.context } : {}),
+    // The line comes from a story: the tool's hints then speak of the story and never state the slope.
+    ...(question.storyHints === true ? { storyHints: true } : {}),
   };
 
   if (mode === 'throughPoints') {

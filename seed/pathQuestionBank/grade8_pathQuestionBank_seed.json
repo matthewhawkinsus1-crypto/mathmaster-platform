@@ -2247,66 +2247,112 @@
       ],
       "courseId": "grade8",
       "familyId": "mathmaster:8.3C:gen-write-image-x",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
-      "difficultyBand": 1,
-      "dok": 1,
+      "difficultyBand": 2,
+      "dok": 2,
       "calculatorPolicy": "inherit",
       "assessedConstruct": "8.3C",
-      "taskType": "procedural",
+      "taskType": "representationTranslation",
       "representation": "symbolic",
       "authoring": {
         "source": "MathMaster generative Path authoring",
         "kit": 3
       },
-      "prompt": "Under $(x,y)\\to({{k}}x,{{k}}y)$, what is the image $x$-coordinate of $({{x}},{{y}})$?",
+      "prompt": "A figure is dilated from the origin. Its scale factor is {{k}}. Which rule gives the image of every point $(x,y)$? Use the rule on the point $({{x}},{{y}})$.",
+      "choices": [
+        {
+          "id": "both",
+          "label": "$(x,y)\\to({{k}}x,{{k}}y)$"
+        },
+        {
+          "id": "add",
+          "label": "$(x,y)\\to(x+{{k}},y+{{k}})$"
+        },
+        {
+          "id": "xOnly",
+          "label": "$(x,y)\\to({{k}}x,y)$"
+        },
+        {
+          "id": "yOnly",
+          "label": "$(x,y)\\to(x,{{k}}y)$"
+        }
+      ],
       "responseFields": [
         {
-          "id": "answer",
-          "label": "Answer",
+          "id": "rule",
+          "label": "Choose the rule",
+          "inputProfile": "choice",
+          "expected": "both"
+        },
+        {
+          "id": "imageX",
+          "label": "Image $x$-coordinate",
           "inputProfile": "number",
           "expected": "{{xk}}"
+        },
+        {
+          "id": "imageY",
+          "label": "Image $y$-coordinate",
+          "inputProfile": "number",
+          "expected": "{{yk}}"
         }
       ],
       "solutionReview": {
-        "headline": "The algebraic dilation rule multiplies both coordinates.",
+        "headline": "A dilation from the origin multiplies both coordinates.",
         "reasoning": [
-          "Use the first coordinate rule $x\\to{{k}}x$.",
-          "${{k}}({{x}})={{xk}}$."
+          "The scale factor is {{k}}, so the rule is $(x,y)\\to({{k}}x,{{k}}y)$.",
+          "The image $x$-coordinate is ${{k}}\\times{{x|paren}}={{xk}}$.",
+          "The image $y$-coordinate is ${{k}}\\times{{y|paren}}={{yk}}$."
         ],
-        "answerSummary": "{{xk}}"
+        "answerSummary": "$(x,y)\\to({{k}}x,{{k}}y)$, and the image is $({{xk}},{{yk}})$"
       },
       "attemptFeedback": [
-        "Recheck the relationship and your operation before trying again."
+        "A dilation changes size. Do you add or multiply to do that?",
+        "Use your rule on both coordinates, not just one."
       ],
       "supportHints": [
-        "Use the quantities and relationships shown; then check your result."
+        "Both coordinates change in the same way.",
+        "Put the point into your rule. Watch the signs."
       ],
       "generator": {
         "parameters": {
+          "k": {
+            "type": "int",
+            "min": 2,
+            "max": 6
+          },
           "x": {
             "type": "int",
-            "min": -10,
-            "max": 10,
+            "min": -9,
+            "max": 9,
             "exclude": [
-              0
+              0,
+              1,
+              -1
             ]
           },
           "y": {
             "type": "int",
-            "min": -10,
-            "max": 10
-          },
-          "k": {
-            "type": "int",
-            "min": 2,
-            "max": 8
+            "min": -9,
+            "max": 9,
+            "exclude": [
+              0,
+              1,
+              -1
+            ]
           }
         },
         "derived": {
-          "xk": "x*k"
-        }
+          "xk": "k*x",
+          "yk": "k*y"
+        },
+        "constraints": [
+          "x!=y",
+          "k*x!=x+k",
+          "k*y!=y+k"
+        ]
       }
     },
     {
@@ -2317,11 +2363,11 @@
       ],
       "courseId": "grade8",
       "familyId": "mathmaster:8.3C:gen-context-vertex",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
-      "difficultyBand": 2,
-      "dok": 1,
+      "difficultyBand": 3,
+      "dok": 2,
       "calculatorPolicy": "inherit",
       "assessedConstruct": "8.3C",
       "taskType": "application",
@@ -2330,53 +2376,96 @@
         "source": "MathMaster generative Path authoring",
         "kit": 3
       },
-      "prompt": "A design vertex $({{x}},{{y}})$ is enlarged from the origin by factor {{k}}. What is the image $y$-coordinate?",
+      "prompt": "A photo is made smaller by a dilation from the origin. The scale factor is $\\frac{{{n}}}{{{d}}}$. Which rule gives the image of every point $(x,y)$? One corner is at $({{x}},{{y}})$. Where is its image?",
+      "choices": [
+        {
+          "id": "both",
+          "label": "$(x,y)\\to(\\frac{{{n}}}{{{d}}}x,\\frac{{{n}}}{{{d}}}y)$"
+        },
+        {
+          "id": "subtract",
+          "label": "$(x,y)\\to(x-\\frac{{{n}}}{{{d}}},y-\\frac{{{n}}}{{{d}}})$"
+        },
+        {
+          "id": "flipped",
+          "label": "$(x,y)\\to(\\frac{{{d}}}{{{n}}}x,\\frac{{{d}}}{{{n}}}y)$"
+        },
+        {
+          "id": "xOnly",
+          "label": "$(x,y)\\to(\\frac{{{n}}}{{{d}}}x,y)$"
+        }
+      ],
       "responseFields": [
         {
-          "id": "answer",
-          "label": "Answer",
+          "id": "rule",
+          "label": "Choose the rule",
+          "inputProfile": "choice",
+          "expected": "both"
+        },
+        {
+          "id": "imageX",
+          "label": "Image $x$-coordinate",
+          "inputProfile": "number",
+          "expected": "{{xk}}"
+        },
+        {
+          "id": "imageY",
+          "label": "Image $y$-coordinate",
           "inputProfile": "number",
           "expected": "{{yk}}"
         }
       ],
       "solutionReview": {
-        "headline": "An origin-centered dilation scales both coordinate distances from the origin.",
+        "headline": "Multiply both coordinates by the fraction.",
         "reasoning": [
-          "The original $y$-coordinate is {{y}}.",
-          "Multiply by {{k}} to obtain {{yk}}."
+          "The scale factor is $\\frac{{{n}}}{{{d}}}$, so the rule is $(x,y)\\to(\\frac{{{n}}}{{{d}}}x,\\frac{{{n}}}{{{d}}}y)$.",
+          "For $x$: ${{x}}\\div{{d}}={{p}}$, and ${{p}}\\times{{n}}={{xk}}$.",
+          "For $y$: ${{y}}\\div{{d}}={{q}}$, and ${{q}}\\times{{n}}={{yk}}$."
         ],
-        "answerSummary": "{{yk}}"
+        "answerSummary": "$(x,y)\\to(\\frac{{{n}}}{{{d}}}x,\\frac{{{n}}}{{{d}}}y)$, and the image is $({{xk}},{{yk}})$"
       },
       "attemptFeedback": [
-        "Recheck the relationship and your operation before trying again."
+        "The photo gets smaller. Should the image be closer to the origin or farther away?",
+        "Use your rule on both coordinates, not just one."
       ],
       "supportHints": [
-        "Use the quantities and relationships shown; then check your result."
+        "Both coordinates change in the same way.",
+        "To multiply by a fraction, divide by the bottom number. Then multiply by the top number."
       ],
       "generator": {
         "parameters": {
-          "x": {
+          "n": {
             "type": "int",
-            "min": -8,
-            "max": 8
+            "min": 1,
+            "max": 4
           },
-          "y": {
-            "type": "int",
-            "min": -8,
-            "max": 8,
-            "exclude": [
-              0
-            ]
-          },
-          "k": {
+          "d": {
             "type": "int",
             "min": 2,
-            "max": 7
+            "max": 5
+          },
+          "p": {
+            "type": "int",
+            "min": 2,
+            "max": 9
+          },
+          "q": {
+            "type": "int",
+            "min": 2,
+            "max": 9
           }
         },
         "derived": {
-          "yk": "y*k"
-        }
+          "x": "d*p",
+          "y": "d*q",
+          "xk": "n*p",
+          "yk": "n*q"
+        },
+        "constraints": [
+          "n<d",
+          "gcd(n,d)==1",
+          "p!=q"
+        ]
       }
     },
     {
@@ -3343,6 +3432,345 @@
             "max": 15
           }
         }
+      }
+    },
+    {
+      "id": "mm_gen_8_8_4B_graph-unit-rate",
+      "active": true,
+      "alignmentKeys": [
+        "texas:8.4B"
+      ],
+      "courseId": "grade8",
+      "familyId": "mathmaster:8.4B:gen-graph-unit-rate",
+      "familyVersion": 1,
+      "questionType": "response",
+      "activityRole": "practice",
+      "difficultyBand": 3,
+      "dok": 2,
+      "calculatorPolicy": "inherit",
+      "assessedConstruct": "8.4B",
+      "taskType": "modeling",
+      "representation": "graph",
+      "authoring": {
+        "source": "MathMaster generative Path authoring",
+        "kit": 5
+      },
+      "type": "graphing2",
+      "mode": "slopeIntercept",
+      "storyHints": true,
+      "line": {
+        "m": "{{r}}",
+        "b": 0
+      },
+      "prompt": "A hose fills a pool at a constant rate. It adds {{n}} gallons in {{t}} minutes. Let $x$ be the minutes and $y$ be the gallons. Graph the line for $y$.",
+      "graphBounds": {
+        "xMin": 0,
+        "xMax": 6,
+        "yMin": 0,
+        "yMax": "{{yMax}}"
+      },
+      "solutionReview": {
+        "headline": "The slope of the line is the unit rate.",
+        "reasoning": [
+          "At 0 minutes there are 0 gallons, so $(0,0)$ is on the line.",
+          "The story gives a second point, $({{t}},{{n}})$.",
+          "The unit rate is ${{n}}\\div{{t}}={{r}}$ gallons each minute. That is the slope, so $y={{r}}x$."
+        ],
+        "answerSummary": "$y={{r}}x$"
+      },
+      "attemptFeedback": [
+        "Check your points. Does your line show the right gallons at the time in the story?"
+      ],
+      "supportHints": [
+        "The story gives you one point. Which number is the time?",
+        "How many gallons are there at 0 minutes?"
+      ],
+      "generator": {
+        "parameters": {
+          "h": {
+            "type": "int",
+            "min": 3,
+            "max": 15,
+            "step": 2
+          },
+          "u": {
+            "type": "int",
+            "min": 1,
+            "max": 3
+          }
+        },
+        "derived": {
+          "t": "2*u",
+          "r": "h/2",
+          "n": "h*u",
+          "yMax": "3*h"
+        }
+      }
+    },
+    {
+      "id": "mm_gen_8_8_4B_slope-means-rate",
+      "active": true,
+      "alignmentKeys": [
+        "texas:8.4B"
+      ],
+      "courseId": "grade8",
+      "familyId": "mathmaster:8.4B:gen-slope-means-rate",
+      "familyVersion": 1,
+      "questionType": "response",
+      "activityRole": "practice",
+      "difficultyBand": 2,
+      "dok": 2,
+      "calculatorPolicy": "inherit",
+      "assessedConstruct": "8.4B",
+      "taskType": "interpretation",
+      "representation": "graph",
+      "authoring": {
+        "source": "MathMaster generative Path authoring",
+        "kit": 5
+      },
+      "prompt": "The graph shows the cost of nuts by weight. What does the slope of the line tell you? What is the slope?",
+      "stimulus": {
+        "kind": "graph",
+        "title": "Cost of nuts",
+        "graph": {
+          "xMin": 0,
+          "xMax": 10,
+          "yMin": 0,
+          "yMax": "{{yMax}}",
+          "xTickStep": 1,
+          "yTickStep": "{{yTick}}",
+          "xAxisLabel": "Pounds",
+          "yAxisLabel": "Cost in dollars",
+          "ariaLabel": "A straight line from (0, 0) through the marked point ({{x}}, {{y}}). Across is pounds. Up is cost in dollars.",
+          "points": [
+            {
+              "x": "{{x}}",
+              "y": "{{y}}"
+            }
+          ],
+          "lines": [
+            {
+              "label": "Cost",
+              "boundaryStyle": "solid",
+              "points": [
+                {
+                  "x": 0,
+                  "y": 0
+                },
+                {
+                  "x": 10,
+                  "y": "{{yMax}}"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "choices": [
+        {
+          "id": "perPound",
+          "label": "The cost of 1 pound"
+        },
+        {
+          "id": "perDollar",
+          "label": "The pounds you get for 1 dollar"
+        },
+        {
+          "id": "start",
+          "label": "The cost of 0 pounds"
+        },
+        {
+          "id": "total",
+          "label": "The cost of all the nuts"
+        }
+      ],
+      "responseFields": [
+        {
+          "id": "meaning",
+          "label": "What the slope tells you",
+          "inputProfile": "choice",
+          "expected": "perPound"
+        },
+        {
+          "id": "slope",
+          "label": "Slope of the line",
+          "inputProfile": "number",
+          "expected": "{{k}}"
+        }
+      ],
+      "solutionReview": {
+        "headline": "The slope of a proportional graph is the unit rate.",
+        "reasoning": [
+          "The line goes through $(0,0)$ and $({{x}},{{y}})$.",
+          "The slope is ${{y}}\\div{{x}}={{k}}$.",
+          "Up is dollars and across is pounds, so each pound costs {{k}} dollars."
+        ],
+        "answerSummary": "The slope is {{k}}. Each pound costs {{k}} dollars."
+      },
+      "attemptFeedback": [
+        "Find a point where the line crosses two grid lines. Divide the dollars by the pounds.",
+        "Look at the labels on the two axes. What does each one count?"
+      ],
+      "supportHints": [
+        "Read the marked point on the line.",
+        "Slope is the change up divided by the change across."
+      ],
+      "generator": {
+        "parameters": {
+          "k": {
+            "type": "int",
+            "min": 2,
+            "max": 12
+          },
+          "x": {
+            "type": "int",
+            "min": 2,
+            "max": 8
+          }
+        },
+        "derived": {
+          "y": "k*x",
+          "yMax": "10*k",
+          "yTick": "k"
+        },
+        "constraints": [
+          "k!=x"
+        ]
+      }
+    },
+    {
+      "id": "mm_gen_8_8_4B_compare-graph-and-words",
+      "active": true,
+      "alignmentKeys": [
+        "texas:8.4B"
+      ],
+      "courseId": "grade8",
+      "familyId": "mathmaster:8.4B:gen-compare-graph-and-words",
+      "familyVersion": 1,
+      "questionType": "response",
+      "activityRole": "practice",
+      "difficultyBand": 4,
+      "dok": 2,
+      "calculatorPolicy": "inherit",
+      "assessedConstruct": "8.4B",
+      "taskType": "comparison",
+      "representation": "multipleRepresentation",
+      "authoring": {
+        "source": "MathMaster generative Path authoring",
+        "kit": 5
+      },
+      "prompt": "The graph shows how fast Robot 1 moves. Robot 2 moves {{nb}} feet in {{tb}} seconds at a constant rate. Which robot is faster? How many more feet does it move each second?",
+      "stimulus": {
+        "kind": "graph",
+        "title": "Robot 1",
+        "graph": {
+          "xMin": 0,
+          "xMax": 10,
+          "yMin": 0,
+          "yMax": "{{yMax}}",
+          "xTickStep": 1,
+          "yTickStep": "{{ka}}",
+          "xAxisLabel": "Seconds",
+          "yAxisLabel": "Feet",
+          "ariaLabel": "Robot 1. A straight line from (0, 0) through the marked point ({{x}}, {{y}}). Across is seconds. Up is feet.",
+          "points": [
+            {
+              "x": "{{x}}",
+              "y": "{{y}}"
+            }
+          ],
+          "lines": [
+            {
+              "label": "Robot 1",
+              "boundaryStyle": "solid",
+              "points": [
+                {
+                  "x": 0,
+                  "y": 0
+                },
+                {
+                  "x": 10,
+                  "y": "{{yMax}}"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "choices": [
+        {
+          "id": "greater",
+          "label": "Robot {{win}}"
+        },
+        {
+          "id": "other",
+          "label": "Robot {{loser}}"
+        }
+      ],
+      "responseFields": [
+        {
+          "id": "faster",
+          "label": "Faster robot",
+          "inputProfile": "choice",
+          "expected": "greater"
+        },
+        {
+          "id": "gap",
+          "label": "Feet more each second",
+          "inputProfile": "number",
+          "expected": "{{gap}}"
+        }
+      ],
+      "solutionReview": {
+        "headline": "Find both unit rates, then compare.",
+        "reasoning": [
+          "Robot 1 goes through $({{x}},{{y}})$. Its rate is ${{y}}\\div{{x}}={{ka}}$ feet each second.",
+          "Robot 2's rate is ${{nb}}\\div{{tb}}={{kb}}$ feet each second.",
+          "The rates differ by {{gap}} feet each second."
+        ],
+        "answerSummary": "The rates are {{ka}} and {{kb}} feet each second. They differ by {{gap}}."
+      },
+      "attemptFeedback": [
+        "Find the feet for one second for each robot. Then compare."
+      ],
+      "supportHints": [
+        "Use the marked point to find the rate of Robot 1.",
+        "Divide feet by seconds for each robot."
+      ],
+      "generator": {
+        "parameters": {
+          "ka": {
+            "type": "int",
+            "min": 2,
+            "max": 9
+          },
+          "kb": {
+            "type": "int",
+            "min": 2,
+            "max": 9
+          },
+          "x": {
+            "type": "int",
+            "min": 2,
+            "max": 8
+          },
+          "tb": {
+            "type": "int",
+            "min": 2,
+            "max": 8
+          }
+        },
+        "derived": {
+          "y": "ka*x",
+          "nb": "kb*tb",
+          "gap": "abs(ka-kb)",
+          "win": "1+(kb>ka)",
+          "yMax": "10*ka",
+          "loser": "3-win"
+        },
+        "constraints": [
+          "ka!=kb"
+        ]
       }
     },
     {
@@ -10558,41 +10986,53 @@
       ],
       "courseId": "grade8",
       "familyId": "mathmaster:8.8C:gen-break-even",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
-      "difficultyBand": 2,
-      "dok": 1,
+      "difficultyBand": 3,
+      "dok": 2,
       "calculatorPolicy": "inherit",
       "assessedConstruct": "8.8C",
-      "taskType": "application",
+      "taskType": "modeling",
       "representation": "context",
       "authoring": {
         "source": "MathMaster generative Path authoring",
         "kit": 3
       },
-      "prompt": "Plan A costs {{a0}} plus {{ar}} per use. Plan B costs {{b0}} plus {{br}} per use. After how many uses are costs equal?",
+      "prompt": "Plan A costs {{a0}} dollars plus {{ar}} dollars for each visit. Plan B costs {{b0}} dollars plus {{br}} dollars for each visit. After $n$ visits, both plans cost the same. Write an equation that tells this story. Use the letter $n$. Do not simplify it yet. Then find $n$.",
       "responseFields": [
         {
-          "id": "answer",
-          "label": "Answer",
+          "id": "equation",
+          "label": "Equation for the story",
+          "inputProfile": "equation",
+          "expected": "{{a0}}+{{ar}}n={{b0}}+{{br}}n",
+          "requiredSymbols": [
+            "n"
+          ]
+        },
+        {
+          "id": "value",
+          "label": "Value of $n$",
           "inputProfile": "number",
           "expected": "{{v}}"
         }
       ],
       "solutionReview": {
-        "headline": "Break-even occurs when the two cost expressions are equal.",
+        "headline": "Set the two costs equal, then solve.",
         "reasoning": [
-          "Set ${{ar}}x+{{a0}}={{br}}x+{{b0}}$.",
-          "Solving gives $x={{v}}$."
+          "Plan A costs ${{a0}}+{{ar}}n$. Plan B costs ${{b0}}+{{br}}n$. They are equal, so ${{a0}}+{{ar}}n={{b0}}+{{br}}n$.",
+          "Subtract ${{ar}}n$ and {{b0}} from both sides: ${{gap}}={{dr}}n$.",
+          "Divide both sides by {{dr}}: $n={{v}}$."
         ],
-        "answerSummary": "{{v}}"
+        "answerSummary": "${{a0}}+{{ar}}n={{b0}}+{{br}}n$, so $n={{v}}$"
       },
       "attemptFeedback": [
-        "Recheck the relationship and your operation before trying again."
+        "Write the cost of each plan by itself. Then set the two costs equal.",
+        "Put your value of $n$ into both plans. Do they cost the same?"
       ],
       "supportHints": [
-        "Use the quantities and relationships shown; then check your result."
+        "Write one expression for each plan.",
+        "To solve, move the terms with $n$ to one side."
       ],
       "generator": {
         "parameters": {
@@ -10618,8 +11058,13 @@
           }
         },
         "derived": {
+          "dr": "br-ar",
+          "gap": "(br-ar)*v",
           "a0": "b0+(br-ar)*v"
-        }
+        },
+        "constraints": [
+          "dr>1"
+        ]
       }
     },
     {
@@ -10734,6 +11179,95 @@
           "l2": "m1*(v-lead+2)+b1",
           "r2": "m2*(v-lead+2)+b2"
         }
+      }
+    },
+    {
+      "id": "mm_gen_8_8_8C_tank-story",
+      "active": true,
+      "alignmentKeys": [
+        "texas:8.8C"
+      ],
+      "courseId": "grade8",
+      "familyId": "mathmaster:8.8C:gen-tank-story",
+      "familyVersion": 1,
+      "questionType": "response",
+      "activityRole": "practice",
+      "difficultyBand": 4,
+      "dok": 2,
+      "calculatorPolicy": "inherit",
+      "assessedConstruct": "8.8C",
+      "taskType": "modeling",
+      "representation": "context",
+      "authoring": {
+        "source": "MathMaster generative Path authoring",
+        "kit": 3
+      },
+      "prompt": "Tank A has {{a0}} gallons and loses {{ar}} gallons each minute. Tank B has {{b0}} gallons and gains {{br}} gallons each minute. After $n$ minutes, both tanks hold the same amount. Write an equation that tells this story. Use the letter $n$. Do not simplify it yet. Then find $n$.",
+      "responseFields": [
+        {
+          "id": "equation",
+          "label": "Equation for the story",
+          "inputProfile": "equation",
+          "expected": "{{a0}}-{{ar}}n={{b0}}+{{br}}n",
+          "requiredSymbols": [
+            "n"
+          ]
+        },
+        {
+          "id": "value",
+          "label": "Value of $n$",
+          "inputProfile": "number",
+          "expected": "{{v}}"
+        }
+      ],
+      "solutionReview": {
+        "headline": "One amount goes down and the other goes up until they are equal.",
+        "reasoning": [
+          "Tank A holds ${{a0}}-{{ar}}n$. Tank B holds ${{b0}}+{{br}}n$. They are equal, so ${{a0}}-{{ar}}n={{b0}}+{{br}}n$.",
+          "Add ${{ar}}n$ and subtract {{b0}} on both sides: ${{gap}}={{sum}}n$.",
+          "Divide both sides by {{sum}}: $n={{v}}$."
+        ],
+        "answerSummary": "${{a0}}-{{ar}}n={{b0}}+{{br}}n$, so $n={{v}}$"
+      },
+      "attemptFeedback": [
+        "Write the amount in each tank by itself. Is it going up or down?",
+        "Put your value of $n$ into both tanks. Do they hold the same amount?"
+      ],
+      "supportHints": [
+        "Write one expression for each tank. Use minus for a loss.",
+        "To solve, move the terms with $n$ to one side."
+      ],
+      "generator": {
+        "parameters": {
+          "v": {
+            "type": "int",
+            "min": 3,
+            "max": 12
+          },
+          "ar": {
+            "type": "int",
+            "min": 2,
+            "max": 9
+          },
+          "br": {
+            "type": "int",
+            "min": 2,
+            "max": 9
+          },
+          "b0": {
+            "type": "int",
+            "min": 5,
+            "max": 30
+          }
+        },
+        "derived": {
+          "sum": "ar+br",
+          "gap": "(ar+br)*v",
+          "a0": "b0+(ar+br)*v"
+        },
+        "constraints": [
+          "ar!=br"
+        ]
       }
     },
     {
@@ -15569,6 +16103,277 @@
           "b1": "10000+100*r",
           "ct": "200*r+r*r"
         }
+      }
+    },
+    {
+      "id": "mm_gen_8_8_12D_both-kinds-many-years",
+      "active": true,
+      "alignmentKeys": [
+        "texas:8.12D"
+      ],
+      "courseId": "grade8",
+      "familyId": "mathmaster:8.12D:gen-both-kinds-many-years",
+      "familyVersion": 1,
+      "questionType": "response",
+      "activityRole": "practice",
+      "difficultyBand": 3,
+      "dok": 2,
+      "calculatorPolicy": "inherit",
+      "assessedConstruct": "8.12D",
+      "taskType": "comparison",
+      "representation": "context",
+      "authoring": {
+        "source": "MathMaster generative Path authoring",
+        "kit": 5
+      },
+      "prompt": "You save {{P}} dollars for {{t}} years at {{r}}% each year. Find the final balance with simple interest. Then find it with interest compounded once each year. Round only your last answer, to the nearest cent.",
+      "responseFields": [
+        {
+          "id": "simple",
+          "label": "Balance with simple interest (dollars)",
+          "inputProfile": "number",
+          "expected": "{{simple}}"
+        },
+        {
+          "id": "compound",
+          "label": "Balance with compound interest (dollars)",
+          "inputProfile": "number",
+          "expected": "{{comp}}"
+        }
+      ],
+      "solutionReview": {
+        "headline": "Simple interest adds the same amount each year. Compound interest multiplies.",
+        "reasoning": [
+          "Simple interest is ${{P}}\\times{{rd}}\\times{{t}}={{I}}$ dollars, so the balance is {{simple}} dollars.",
+          "With compound interest, multiply by {{g}} each year: ${{P}}\\times{{g}}^{{{t}}}$.",
+          "To the nearest cent, that is {{comp}} dollars."
+        ],
+        "answerSummary": "Simple: {{simple}} dollars. Compound: {{comp}} dollars."
+      },
+      "attemptFeedback": [
+        "Did you add the interest to the {{P}} dollars you started with?",
+        "For compound interest, multiply by the same number once for every year."
+      ],
+      "supportHints": [
+        "Simple interest is the same number of dollars every year.",
+        "Compound interest grows on the new balance each year."
+      ],
+      "generator": {
+        "parameters": {
+          "P": {
+            "type": "int",
+            "min": 500,
+            "max": 3000,
+            "step": 100
+          },
+          "r": {
+            "type": "int",
+            "min": 2,
+            "max": 8
+          },
+          "t": {
+            "type": "int",
+            "min": 5,
+            "max": 10
+          }
+        },
+        "derived": {
+          "rd": "round(r)/100",
+          "g": "round(100+r)/100",
+          "I": "round(P*r*t)/100",
+          "simple": "round(100*P+P*r*t)/100",
+          "comp": "round(P*(1+r/100)^t*100)/100"
+        },
+        "constraints": [
+          "round(comp*100)%10!=0"
+        ]
+      }
+    },
+    {
+      "id": "mm_gen_8_8_12D_gap-grows",
+      "active": true,
+      "alignmentKeys": [
+        "texas:8.12D"
+      ],
+      "courseId": "grade8",
+      "familyId": "mathmaster:8.12D:gen-gap-grows",
+      "familyVersion": 1,
+      "questionType": "response",
+      "activityRole": "practice",
+      "difficultyBand": 3,
+      "dok": 2,
+      "calculatorPolicy": "inherit",
+      "assessedConstruct": "8.12D",
+      "taskType": "interpretation",
+      "representation": "context",
+      "authoring": {
+        "source": "MathMaster generative Path authoring",
+        "kit": 5
+      },
+      "prompt": "Account A and Account B each start with {{P}} dollars. Both earn {{r}}% each year. Account A earns simple interest. Account B compounds once each year. How much more is in Account B after 1 year? After {{t}} years? Round only your last answer, to the nearest cent.",
+      "responseFields": [
+        {
+          "id": "first",
+          "label": "Difference after 1 year (dollars)",
+          "inputProfile": "number",
+          "expected": "0"
+        },
+        {
+          "id": "later",
+          "label": "Difference after {{t}} years (dollars)",
+          "inputProfile": "number",
+          "expected": "{{gap}}"
+        }
+      ],
+      "solutionReview": {
+        "headline": "The two accounts match after one year. Then the gap opens.",
+        "reasoning": [
+          "After 1 year both accounts earn ${{P}}\\times{{rd}}={{one}}$ dollars, so the difference is 0.",
+          "After {{t}} years, Account A has {{simple}} dollars and Account B has {{comp}} dollars.",
+          "The difference is {{gap}} dollars. Account B also earns interest on its interest."
+        ],
+        "answerSummary": "After 1 year: 0 dollars. After {{t}} years: {{gap}} dollars."
+      },
+      "attemptFeedback": [
+        "Work out both accounts for the first year. Has Account B earned interest on interest yet?",
+        "Find both balances first. Then subtract."
+      ],
+      "supportHints": [
+        "Find each balance after 1 year first.",
+        "For Account B, multiply by the same number once for every year."
+      ],
+      "generator": {
+        "parameters": {
+          "P": {
+            "type": "int",
+            "min": 500,
+            "max": 3000,
+            "step": 100
+          },
+          "r": {
+            "type": "int",
+            "min": 3,
+            "max": 8
+          },
+          "t": {
+            "type": "int",
+            "min": 5,
+            "max": 12
+          }
+        },
+        "derived": {
+          "rd": "round(r)/100",
+          "one": "round(P*r)/100",
+          "simple": "round(100*P+P*r*t)/100",
+          "comp": "round(P*(1+r/100)^t*100)/100",
+          "gap": "round(comp*100-simple*100)/100"
+        },
+        "constraints": [
+          "round(comp*100)%10!=0"
+        ]
+      }
+    },
+    {
+      "id": "mm_gen_8_8_12D_which-account-wins",
+      "active": true,
+      "alignmentKeys": [
+        "texas:8.12D"
+      ],
+      "courseId": "grade8",
+      "familyId": "mathmaster:8.12D:gen-which-account-wins",
+      "familyVersion": 1,
+      "questionType": "response",
+      "activityRole": "practice",
+      "difficultyBand": 4,
+      "dok": 2,
+      "calculatorPolicy": "inherit",
+      "assessedConstruct": "8.12D",
+      "taskType": "comparison",
+      "representation": "context",
+      "authoring": {
+        "source": "MathMaster generative Path authoring",
+        "kit": 5
+      },
+      "prompt": "You save {{P}} dollars for {{t}} years. Account 1 earns {{rs}}% simple interest each year. Account 2 earns {{rc}}% each year, compounded once each year. Which account has more at the end? How much more? Round only your last answer, to the nearest cent.",
+      "choices": [
+        {
+          "id": "greater",
+          "label": "Account {{win}}"
+        },
+        {
+          "id": "other",
+          "label": "Account {{loser}}"
+        }
+      ],
+      "responseFields": [
+        {
+          "id": "more",
+          "label": "Account with more money",
+          "inputProfile": "choice",
+          "expected": "greater"
+        },
+        {
+          "id": "gap",
+          "label": "How much more (dollars)",
+          "inputProfile": "number",
+          "expected": "{{gap}}"
+        }
+      ],
+      "solutionReview": {
+        "headline": "A higher simple rate can win early. Compounding catches up later.",
+        "reasoning": [
+          "Account 1 ends with ${{P}}+{{P}}\\times{{rsd}}\\times{{t}}={{simple}}$ dollars.",
+          "Account 2 ends with ${{P}}\\times{{g}}^{{{t}}}$, which is {{comp}} dollars to the nearest cent.",
+          "The two balances differ by {{gap}} dollars."
+        ],
+        "answerSummary": "Account 1: {{simple}} dollars. Account 2: {{comp}} dollars. The difference is {{gap}} dollars."
+      },
+      "attemptFeedback": [
+        "Do not choose by the rate alone. Find both final balances.",
+        "Check that you used {{t}} years for both accounts."
+      ],
+      "supportHints": [
+        "Find the final balance of each account first.",
+        "For Account 2, multiply by the same number once for every year."
+      ],
+      "generator": {
+        "parameters": {
+          "P": {
+            "type": "int",
+            "min": 500,
+            "max": 3000,
+            "step": 100
+          },
+          "rc": {
+            "type": "int",
+            "min": 3,
+            "max": 7
+          },
+          "add": {
+            "type": "int",
+            "min": 1,
+            "max": 2
+          },
+          "t": {
+            "type": "int",
+            "min": 5,
+            "max": 20
+          }
+        },
+        "derived": {
+          "rs": "rc+add",
+          "rsd": "round(rs)/100",
+          "g": "round(100+rc)/100",
+          "simple": "round(100*P+P*rs*t)/100",
+          "comp": "round(P*(1+rc/100)^t*100)/100",
+          "gap": "round(abs(comp*100-simple*100))/100",
+          "win": "1+(comp>simple)",
+          "loser": "3-win"
+        },
+        "constraints": [
+          "gap>5",
+          "round(comp*100)%10!=0"
+        ]
       }
     },
     {

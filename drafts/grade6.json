@@ -8124,6 +8124,137 @@
       }
     },
     {
+      "id": "mm_gen_6_6_6C_graph-times-rule",
+      "active": true,
+      "alignmentKeys": [
+        "texas:6.6C"
+      ],
+      "courseId": "grade6",
+      "familyId": "mathmaster:6.6C:gen-graph-times-rule",
+      "familyVersion": 1,
+      "questionType": "response",
+      "activityRole": "practice",
+      "difficultyBand": 2,
+      "dok": 2,
+      "calculatorPolicy": "inherit",
+      "assessedConstruct": "6.6C",
+      "taskType": "modeling",
+      "representation": "graph",
+      "authoring": {
+        "source": "MathMaster generative Path authoring",
+        "kit": 5
+      },
+      "type": "graphing2",
+      "mode": "slopeIntercept",
+      "storyHints": true,
+      "line": {
+        "m": "{{k}}",
+        "b": 0
+      },
+      "prompt": "A tank is empty. A pump adds {{k}} gallons of water each minute. Let $x$ be the minutes and $y$ be the gallons in the tank. Graph the line for $y$.",
+      "graphBounds": {
+        "xMin": 0,
+        "xMax": 5,
+        "yMin": 0,
+        "yMax": "{{yMax}}"
+      },
+      "solutionReview": {
+        "headline": "Each minute multiplies by the same number.",
+        "reasoning": [
+          "At 0 minutes the tank is empty, so $(0,0)$ is on the line.",
+          "Each minute adds {{k}} gallons, so $y={{k}}x$. At 1 minute the point is $(1,{{k}})$.",
+          "The line through these two points is the graph."
+        ],
+        "answerSummary": "$y={{k}}x$"
+      },
+      "attemptFeedback": [
+        "Check your first point. How much water is there at 0 minutes?",
+        "Check your second point. Multiply its minutes by the gallons added each minute."
+      ],
+      "supportHints": [
+        "Start with 0 minutes. How many gallons are there?",
+        "Pick another time. Find the gallons, then plot the point."
+      ],
+      "generator": {
+        "parameters": {
+          "k": {
+            "type": "int",
+            "min": 2,
+            "max": 12
+          }
+        },
+        "derived": {
+          "yMax": "5*k"
+        }
+      }
+    },
+    {
+      "id": "mm_gen_6_6_6C_graph-plus-rule",
+      "active": true,
+      "alignmentKeys": [
+        "texas:6.6C"
+      ],
+      "courseId": "grade6",
+      "familyId": "mathmaster:6.6C:gen-graph-plus-rule",
+      "familyVersion": 1,
+      "questionType": "response",
+      "activityRole": "practice",
+      "difficultyBand": 3,
+      "dok": 2,
+      "calculatorPolicy": "inherit",
+      "assessedConstruct": "6.6C",
+      "taskType": "modeling",
+      "representation": "graph",
+      "authoring": {
+        "source": "MathMaster generative Path authoring",
+        "kit": 5
+      },
+      "type": "graphing2",
+      "mode": "slopeIntercept",
+      "storyHints": true,
+      "line": {
+        "m": 1,
+        "b": "{{b}}"
+      },
+      "prompt": "A plant is {{b}} inches tall. It grows 1 inch each week. Let $x$ be the weeks and $y$ be the height in inches. Graph the line for $y$.",
+      "graphBounds": {
+        "xMin": 0,
+        "xMax": 10,
+        "yMin": 0,
+        "yMax": "{{yMax}}"
+      },
+      "solutionReview": {
+        "headline": "The start is added to the number of weeks.",
+        "reasoning": [
+          "At 0 weeks the plant is {{b}} inches tall, so $(0,{{b}})$ is on the line.",
+          "Each week adds 1 inch, so $y=x+{{b}}$. At 5 weeks the point is $(5,{{five}})$.",
+          "The line through these two points is the graph."
+        ],
+        "answerSummary": "$y=x+{{b}}$"
+      },
+      "attemptFeedback": [
+        "Check your first point. How tall is the plant at 0 weeks?",
+        "Check your second point. Add its weeks to the starting height."
+      ],
+      "supportHints": [
+        "Start with 0 weeks. How tall is the plant?",
+        "Pick another week. Find the height, then plot the point."
+      ],
+      "generator": {
+        "parameters": {
+          "b": {
+            "type": "int",
+            "min": 2,
+            "max": 15
+          }
+        },
+        "derived": {
+          "five": "b+5",
+          "yMax": "b+10"
+        }
+      }
+    },
+    {
       "id": "mm_gen_6_6_7A_order-exponents",
       "active": true,
       "alignmentKeys": [
@@ -8343,7 +8474,7 @@
       ],
       "courseId": "grade6",
       "familyId": "mathmaster:6.7A:gen-prime-factor-power",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -8351,49 +8482,58 @@
       "calculatorPolicy": "inherit",
       "assessedConstruct": "6.7A",
       "taskType": "representationTranslation",
-      "representation": "verbal",
+      "representation": "symbolic",
       "authoring": {
         "source": "MathMaster generative Path authoring",
         "kit": 2
       },
-      "prompt": "The prime factorization of a number is $2^{{a}}\\times3^{{b}}$. What is the value of the number?",
+      "prompt": "Write {{N}} as a product of prime factors. Use exponents. ${{N}}=2^p\\times3^q$. What numbers are $p$ and $q$?",
       "responseFields": [
         {
-          "id": "answer",
-          "label": "Answer",
+          "id": "p",
+          "label": "Value of $p$",
           "inputProfile": "number",
-          "expected": "{{ans}}"
+          "expected": "{{p}}"
+        },
+        {
+          "id": "q",
+          "label": "Value of $q$",
+          "inputProfile": "number",
+          "expected": "{{q}}"
         }
       ],
       "solutionReview": {
-        "headline": "Prime factorization is a product written with prime powers.",
+        "headline": "Divide by the smallest prime until only 1 is left.",
         "reasoning": [
-          "Evaluate each power, then multiply the results.",
-          "The two representations are equivalent only when they describe the same quantities and relationship."
+          "Divide {{N}} by 2 as many times as you can. It works {{p}} time{{p|plural}}, and {{three}} is left.",
+          "Divide {{three}} by 3 as many times as you can. It works {{q}} time{{q|plural}}, and 1 is left.",
+          "The exponents count the divisions, so ${{N}}=2^{{{p}}}\\times3^{{{q}}}$."
         ],
-        "answerSummary": "${{ans}}$"
+        "answerSummary": "$p={{p}}$ and $q={{q}}$"
       },
       "attemptFeedback": [
-        "Check the relationship in the question before trying again."
+        "Multiply your factors back together. Do you get the number you started with?"
       ],
       "supportHints": [
-        "Identify the quantities that are connected, then use that connection."
+        "Keep dividing by 2 until you cannot. Then divide by 3.",
+        "An exponent counts how many times a factor is used."
       ],
       "generator": {
         "parameters": {
-          "a": {
+          "p": {
             "type": "int",
             "min": 1,
             "max": 4
           },
-          "b": {
+          "q": {
             "type": "int",
             "min": 1,
             "max": 3
           }
         },
         "derived": {
-          "ans": "(2^a)*(3^b)"
+          "three": "3^q",
+          "N": "2^p*3^q"
         }
       }
     },
@@ -8405,57 +8545,317 @@
       ],
       "courseId": "grade6",
       "familyId": "mathmaster:6.7A:gen-equivalent-expression-value",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
-      "difficultyBand": 4,
+      "difficultyBand": 2,
       "dok": 2,
       "calculatorPolicy": "inherit",
       "assessedConstruct": "6.7A",
-      "taskType": "comparison",
-      "representation": "multipleRepresentation",
+      "taskType": "representationTranslation",
+      "representation": "symbolic",
       "authoring": {
         "source": "MathMaster generative Path authoring",
         "kit": 2
       },
-      "prompt": "Evaluate $({{a}}+{{b}})^2-{{a}}^2-2\\times{{a}}\\times{{b}}$.",
+      "prompt": "Which expression is equal to ${{a}}\\times{{a}}\\times{{a}}+{{b}}\\times{{b}}$?",
+      "choices": [
+        {
+          "id": "powers",
+          "label": "${{a}}^3+{{b}}^2$"
+        },
+        {
+          "id": "timesCount",
+          "label": "${{a}}\\times3+{{b}}\\times2$"
+        },
+        {
+          "id": "product",
+          "label": "${{a}}^3\\times{{b}}^2$"
+        },
+        {
+          "id": "swapped",
+          "label": "$3^{{{a}}}+2^{{{b}}}$"
+        }
+      ],
       "responseFields": [
         {
           "id": "answer",
-          "label": "Answer",
-          "inputProfile": "number",
-          "expected": "{{ans}}"
+          "label": "Choose the equal expression",
+          "inputProfile": "choice",
+          "expected": "powers"
         }
       ],
       "solutionReview": {
-        "headline": "Follow the operations exactly; structure can reveal simplification.",
+        "headline": "An exponent counts equal factors.",
         "reasoning": [
-          "Expand or calculate the square first.",
-          "The remaining value simplifies to ${{b}}^2={{ans}}$."
+          "{{a}} is used as a factor 3 times, so ${{a}}\\times{{a}}\\times{{a}}={{a}}^3$.",
+          "{{b}} is used as a factor 2 times, so ${{b}}\\times{{b}}={{b}}^2$.",
+          "The plus sign stays, so the sum is ${{a}}^3+{{b}}^2$."
         ],
-        "answerSummary": "${{ans}}$"
+        "answerSummary": "${{a}}^3+{{b}}^2$"
       },
       "attemptFeedback": [
-        "Check the relationship in the question before trying again."
+        "Count how many times each number is multiplied. Then look at the sign between the two parts."
       ],
       "supportHints": [
-        "Identify the quantities that are connected, then use that connection."
+        "Work on the two parts of the sum one at a time.",
+        "An exponent counts equal factors. It does not multiply by itself."
       ],
       "generator": {
         "parameters": {
           "a": {
             "type": "int",
-            "min": 1,
-            "max": 10
+            "min": 2,
+            "max": 9
           },
           "b": {
             "type": "int",
+            "min": 2,
+            "max": 12
+          }
+        },
+        "constraints": [
+          "a!=b",
+          "3*a+2*b!=a^3+b^2",
+          "a^3*b^2!=a^3+b^2",
+          "3^a+2^b!=a^3+b^2",
+          "(a+b)^5!=a^3+b^2"
+        ]
+      }
+    },
+    {
+      "id": "mm_gen_6_6_7A_prime-factors-only",
+      "active": true,
+      "alignmentKeys": [
+        "texas:6.7A"
+      ],
+      "courseId": "grade6",
+      "familyId": "mathmaster:6.7A:gen-prime-factors-only",
+      "familyVersion": 1,
+      "questionType": "response",
+      "activityRole": "practice",
+      "difficultyBand": 3,
+      "dok": 2,
+      "calculatorPolicy": "inherit",
+      "assessedConstruct": "6.7A",
+      "taskType": "comparison",
+      "representation": "table",
+      "authoring": {
+        "source": "MathMaster generative Path authoring",
+        "kit": 5
+      },
+      "prompt": "Each student wrote ${{N}}$ as a product. Which student used only prime numbers?",
+      "stimulus": {
+        "kind": "table",
+        "table": {
+          "headers": [
+            "Student",
+            "Product"
+          ],
+          "rows": [
+            {
+              "cells": [
+                "Student 1",
+                "${{p1}}{{e1|pow}}\\times{{q1}}\\times{{s1}}$"
+              ]
+            },
+            {
+              "cells": [
+                "Student 2",
+                "${{p2}}{{e2|pow}}\\times{{q2}}\\times{{s2}}$"
+              ]
+            },
+            {
+              "cells": [
+                "Student 3",
+                "${{p3}}{{e3|pow}}\\times{{q3}}\\times{{s3}}$"
+              ]
+            },
+            {
+              "cells": [
+                "Student 4",
+                "${{p4}}{{e4|pow}}\\times{{q4}}\\times{{s4}}$"
+              ]
+            }
+          ]
+        }
+      },
+      "choices": [
+        {
+          "id": "prime",
+          "label": "Student {{w}}"
+        },
+        {
+          "id": "four",
+          "label": "Student {{o1}}"
+        },
+        {
+          "id": "six",
+          "label": "Student {{o2}}"
+        },
+        {
+          "id": "big",
+          "label": "Student {{o3}}"
+        }
+      ],
+      "responseFields": [
+        {
+          "id": "answer",
+          "label": "Who used only prime numbers?",
+          "inputProfile": "choice",
+          "expected": "prime"
+        }
+      ],
+      "solutionReview": {
+        "headline": "Every number in the product must be prime.",
+        "reasoning": [
+          "A prime number has exactly two factors, 1 and itself.",
+          "2, 3 and {{r}} are prime. 4, 6 and {{tr}} are not prime.",
+          "So ${{N}}=2^2\\times3\\times{{r}}$ uses only prime numbers."
+        ],
+        "answerSummary": "Student {{w}}: ${{N}}=2^2\\times3\\times{{r}}$"
+      },
+      "attemptFeedback": [
+        "Look at each factor in your choice. Can any of them be split into smaller factors?"
+      ],
+      "supportHints": [
+        "Check the factors one at a time.",
+        "A prime number has only two factors: 1 and itself."
+      ],
+      "generator": {
+        "parameters": {
+          "r": {
+            "type": "choice",
+            "values": [
+              5,
+              7,
+              11,
+              13,
+              17,
+              19,
+              23,
+              29,
+              31,
+              37
+            ]
+          },
+          "w": {
+            "type": "int",
             "min": 1,
-            "max": 10
+            "max": 4
           }
         },
         "derived": {
-          "ans": "b^2"
+          "N": "12*r",
+          "tr": "3*r",
+          "o1": "(w+1-1)%4+1",
+          "o2": "(w+2-1)%4+1",
+          "o3": "(w+3-1)%4+1",
+          "k1": "(1-w+4)%4",
+          "k2": "(2-w+4)%4",
+          "k3": "(3-w+4)%4",
+          "k4": "(4-w+4)%4",
+          "p1": "2+2*(k1==1)",
+          "p2": "2+2*(k2==1)",
+          "p3": "2+2*(k3==1)",
+          "p4": "2+2*(k4==1)",
+          "e1": "1+(k1==0)",
+          "e2": "1+(k2==0)",
+          "e3": "1+(k3==0)",
+          "e4": "1+(k4==0)",
+          "q1": "3*(k1<=1)+6*(k1==2)+2*(k1==3)",
+          "q2": "3*(k2<=1)+6*(k2==2)+2*(k2==3)",
+          "q3": "3*(k3<=1)+6*(k3==2)+2*(k3==3)",
+          "q4": "3*(k4<=1)+6*(k4==2)+2*(k4==3)",
+          "s1": "r+2*r*(k1==3)",
+          "s2": "r+2*r*(k2==3)",
+          "s3": "r+2*r*(k3==3)",
+          "s4": "r+2*r*(k4==3)"
+        }
+      }
+    },
+    {
+      "id": "mm_gen_6_6_7A_power-is-not-times",
+      "active": true,
+      "alignmentKeys": [
+        "texas:6.7A"
+      ],
+      "courseId": "grade6",
+      "familyId": "mathmaster:6.7A:gen-power-is-not-times",
+      "familyVersion": 1,
+      "questionType": "response",
+      "activityRole": "practice",
+      "difficultyBand": 2,
+      "dok": 2,
+      "calculatorPolicy": "inherit",
+      "assessedConstruct": "6.7A",
+      "taskType": "errorAnalysis",
+      "representation": "symbolic",
+      "authoring": {
+        "source": "MathMaster generative Path authoring",
+        "kit": 5
+      },
+      "prompt": "A student says ${{a}}^3$ is equal to ${{a}}\\times3$. The student is wrong. Which expression is equal to ${{a}}^3$? What is its value?",
+      "choices": [
+        {
+          "id": "factors",
+          "label": "${{a}}\\times{{a}}\\times{{a}}$"
+        },
+        {
+          "id": "adds",
+          "label": "${{a}}+{{a}}+{{a}}$"
+        },
+        {
+          "id": "swapped",
+          "label": "$3^{{{a}}}$"
+        }
+      ],
+      "responseFields": [
+        {
+          "id": "expression",
+          "label": "Choose the equal expression",
+          "inputProfile": "choice",
+          "expected": "factors"
+        },
+        {
+          "id": "value",
+          "label": "Value of ${{a}}^3$",
+          "inputProfile": "number",
+          "expected": "{{cu}}"
+        }
+      ],
+      "solutionReview": {
+        "headline": "The exponent tells how many equal factors to multiply.",
+        "reasoning": [
+          "${{a}}^3$ means three factors of {{a}}: ${{a}}\\times{{a}}\\times{{a}}$.",
+          "${{a}}\\times{{a}}={{sq}}$, and ${{sq}}\\times{{a}}={{cu}}$.",
+          "${{a}}\\times3={{tr}}$ is the same as adding {{a}} three times."
+        ],
+        "answerSummary": "${{a}}\\times{{a}}\\times{{a}}={{cu}}$"
+      },
+      "attemptFeedback": [
+        "What does the small raised 3 tell you to do?",
+        "Multiply two of the factors first. Then multiply by the last one."
+      ],
+      "supportHints": [
+        "The exponent counts equal factors.",
+        "Find the first product, then multiply once more."
+      ],
+      "generator": {
+        "parameters": {
+          "a": {
+            "type": "int",
+            "min": 2,
+            "max": 12,
+            "exclude": [
+              3
+            ]
+          }
+        },
+        "derived": {
+          "sq": "a*a",
+          "cu": "a*a*a",
+          "tr": "a*3"
         }
       }
     },
@@ -11966,58 +12366,76 @@
       ],
       "courseId": "grade6",
       "familyId": "mathmaster:6.10A:gen-solve-addition",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 1,
-      "dok": 1,
+      "dok": 2,
       "calculatorPolicy": "inherit",
       "assessedConstruct": "6.10A",
-      "taskType": "procedural",
-      "representation": "symbolic",
+      "taskType": "modeling",
+      "representation": "context",
       "authoring": {
         "source": "MathMaster generative Path authoring",
         "kit": 2
       },
-      "prompt": "Solve $x+{{a}}={{b}}$.",
+      "prompt": "You have {{a}} stickers. A friend gives you $n$ more. Now you have {{b}} stickers. Write an equation that tells this story in order. Use the letter $n$. Do not solve it yet. Then find $n$.",
       "responseFields": [
         {
-          "id": "answer",
-          "label": "Answer",
+          "id": "equation",
+          "label": "Equation for the story",
+          "inputProfile": "equation",
+          "expected": "{{a}}+n={{b}}",
+          "requiredSymbols": [
+            "n"
+          ],
+          "accepted": [
+            "{{b}}-n={{a}}"
+          ]
+        },
+        {
+          "id": "value",
+          "label": "Value of $n$",
           "inputProfile": "number",
           "expected": "{{xv}}"
         }
       ],
       "solutionReview": {
-        "headline": "Undo addition with subtraction.",
+        "headline": "Write the story as an equation, then undo the addition.",
         "reasoning": [
-          "Subtract ${{a}}$ from both sides to get $x={{xv}}$.",
-          "Check the result by reversing the operation or substituting it back into the original expression."
+          "You start with {{a}} and add $n$. The total is {{b}}, so ${{a}}+n={{b}}$.",
+          "Subtract {{a}} from both sides: $n={{b}}-{{a}}={{xv}}$.",
+          "Check: ${{a}}+{{xv}}={{b}}$."
         ],
-        "answerSummary": "${{xv}}$"
+        "answerSummary": "${{a}}+n={{b}}$, so $n={{xv}}$"
       },
       "attemptFeedback": [
-        "Check the relationship in the question before trying again."
+        "Read the story again. What do you start with, what changes, and what is the total?",
+        "Put your value of $n$ back into the story. Does the total come out right?"
       ],
       "supportHints": [
-        "Identify the quantities that are connected, then use that connection."
+        "Write the start, then the change, then the total.",
+        "To find $n$, undo what was done to it."
       ],
       "generator": {
         "parameters": {
           "a": {
             "type": "int",
-            "min": 2,
-            "max": 20
+            "min": 12,
+            "max": 60
           },
           "xv": {
             "type": "int",
-            "min": -10,
-            "max": 30
+            "min": 5,
+            "max": 48
           }
         },
         "derived": {
-          "b": "xv+a"
-        }
+          "b": "a+xv"
+        },
+        "constraints": [
+          "a!=xv"
+        ]
       }
     },
     {
@@ -12028,58 +12446,76 @@
       ],
       "courseId": "grade6",
       "familyId": "mathmaster:6.10A:gen-solve-subtraction",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
-      "dok": 1,
+      "dok": 2,
       "calculatorPolicy": "inherit",
       "assessedConstruct": "6.10A",
-      "taskType": "application",
+      "taskType": "modeling",
       "representation": "context",
       "authoring": {
         "source": "MathMaster generative Path authoring",
         "kit": 2
       },
-      "prompt": "After {{a}} items are removed, {{b}} remain. Solve $x-{{a}}={{b}}$ to find the starting number of items.",
+      "prompt": "A shop has $n$ bikes. It sells {{a}} of them. Now {{b}} bikes are left. Write an equation that tells this story in order. Use the letter $n$. Do not solve it yet. Then find $n$.",
       "responseFields": [
         {
-          "id": "answer",
-          "label": "Answer",
+          "id": "equation",
+          "label": "Equation for the story",
+          "inputProfile": "equation",
+          "expected": "n-{{a}}={{b}}",
+          "requiredSymbols": [
+            "n"
+          ],
+          "accepted": [
+            "n-{{b}}={{a}}"
+          ]
+        },
+        {
+          "id": "value",
+          "label": "Value of $n$",
           "inputProfile": "number",
           "expected": "{{xv}}"
         }
       ],
       "solutionReview": {
-        "headline": "Undo subtraction with addition.",
+        "headline": "Write the story as an equation, then undo the subtraction.",
         "reasoning": [
-          "Add ${{a}}$ to both sides to get $x={{xv}}$.",
-          "Check the result by reversing the operation or substituting it back into the original expression."
+          "The shop starts with $n$ and loses {{a}}. It has {{b}} left, so $n-{{a}}={{b}}$.",
+          "Add {{a}} to both sides: $n={{b}}+{{a}}={{xv}}$.",
+          "Check: ${{xv}}-{{a}}={{b}}$."
         ],
-        "answerSummary": "${{xv}}$"
+        "answerSummary": "$n-{{a}}={{b}}$, so $n={{xv}}$"
       },
       "attemptFeedback": [
-        "Check the relationship in the question before trying again."
+        "Read the story again. Which number does the shop start with?",
+        "Put your value of $n$ back into the story. Is the right number left?"
       ],
       "supportHints": [
-        "Identify the quantities that are connected, then use that connection."
+        "Selling makes the number of bikes go down.",
+        "To find $n$, undo what was done to it."
       ],
       "generator": {
         "parameters": {
           "a": {
             "type": "int",
-            "min": 2,
-            "max": 20
+            "min": 6,
+            "max": 38
           },
-          "xv": {
+          "b": {
             "type": "int",
-            "min": -10,
-            "max": 30
+            "min": 7,
+            "max": 45
           }
         },
         "derived": {
-          "b": "xv-a"
-        }
+          "xv": "a+b"
+        },
+        "constraints": [
+          "a!=b"
+        ]
       }
     },
     {
@@ -12090,61 +12526,76 @@
       ],
       "courseId": "grade6",
       "familyId": "mathmaster:6.10A:gen-solve-multiplication",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
       "dok": 2,
       "calculatorPolicy": "inherit",
       "assessedConstruct": "6.10A",
-      "taskType": "procedural",
-      "representation": "symbolic",
+      "taskType": "modeling",
+      "representation": "context",
       "authoring": {
         "source": "MathMaster generative Path authoring",
         "kit": 2
       },
-      "prompt": "Solve ${{a}}x={{b}}$.",
+      "prompt": "Some friends buy a gift. {{a}} friends each pay $n$ dollars. Together they pay {{b}} dollars. Write an equation that tells this story in order. Use the letter $n$. Do not solve it yet. Then find $n$.",
       "responseFields": [
         {
-          "id": "answer",
-          "label": "Answer",
+          "id": "equation",
+          "label": "Equation for the story",
+          "inputProfile": "equation",
+          "expected": "{{a}}n={{b}}",
+          "requiredSymbols": [
+            "n"
+          ],
+          "accepted": [
+            "{{b}}/n={{a}}"
+          ]
+        },
+        {
+          "id": "value",
+          "label": "Value of $n$",
           "inputProfile": "number",
           "expected": "{{xv}}"
         }
       ],
       "solutionReview": {
-        "headline": "Undo multiplication with division.",
+        "headline": "Equal shares multiply to the total.",
         "reasoning": [
-          "Divide both sides by ${{a}}$: $x={{b}}/{{a}}={{xv}}$.",
-          "Check the result by reversing the operation or substituting it back into the original expression."
+          "{{a}} friends pay $n$ dollars each. Together they pay {{b}}, so ${{a}}n={{b}}$.",
+          "Divide both sides by {{a}}: $n={{b}}\\div{{a}}={{xv}}$.",
+          "Check: ${{a}}\\times{{xv}}={{b}}$."
         ],
-        "answerSummary": "${{xv}}$"
+        "answerSummary": "${{a}}n={{b}}$, so $n={{xv}}$"
       },
       "attemptFeedback": [
-        "Check the relationship in the question before trying again."
+        "How many friends pay? How much do they pay together?",
+        "Multiply your value of $n$ by the number of friends. Do you get the full amount?"
       ],
       "supportHints": [
-        "Identify the quantities that are connected, then use that connection."
+        "Every friend pays the same amount, $n$.",
+        "To find $n$, undo what was done to it."
       ],
       "generator": {
         "parameters": {
           "a": {
             "type": "int",
-            "min": 2,
-            "max": 12
+            "min": 3,
+            "max": 9
           },
           "xv": {
             "type": "int",
-            "min": -12,
-            "max": 20,
-            "exclude": [
-              0
-            ]
+            "min": 4,
+            "max": 15
           }
         },
         "derived": {
           "b": "a*xv"
-        }
+        },
+        "constraints": [
+          "a!=xv"
+        ]
       }
     },
     {

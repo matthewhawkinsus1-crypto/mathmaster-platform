@@ -1461,6 +1461,145 @@
       }
     },
     {
+      "id": "mm_gen_7_7_4A_graph-distance",
+      "active": true,
+      "alignmentKeys": [
+        "texas:7.4A"
+      ],
+      "courseId": "grade7",
+      "familyId": "mathmaster:7.4A:gen-graph-distance",
+      "familyVersion": 1,
+      "questionType": "response",
+      "activityRole": "practice",
+      "difficultyBand": 2,
+      "dok": 2,
+      "calculatorPolicy": "inherit",
+      "assessedConstruct": "7.4A",
+      "taskType": "modeling",
+      "representation": "graph",
+      "authoring": {
+        "source": "MathMaster generative Path authoring",
+        "kit": 5
+      },
+      "type": "graphing2",
+      "mode": "slopeIntercept",
+      "storyHints": true,
+      "line": {
+        "m": "{{r}}",
+        "b": 0
+      },
+      "prompt": "A boat travels {{r}} miles each hour. Let $x$ be the hours and $y$ be the distance in miles. Graph the line for $y$.",
+      "graphBounds": {
+        "xMin": 0,
+        "xMax": 5,
+        "yMin": 0,
+        "yMax": "{{yMax}}"
+      },
+      "solutionReview": {
+        "headline": "Distance is the rate times the time.",
+        "reasoning": [
+          "At 0 hours the distance is 0 miles, so $(0,0)$ is on the line.",
+          "Each hour adds {{r}} miles, so $y={{r}}x$. At 2 hours the point is $(2,{{two}})$.",
+          "The line through these two points is the graph."
+        ],
+        "answerSummary": "$y={{r}}x$"
+      },
+      "attemptFeedback": [
+        "Check your first point. How far has the boat gone at 0 hours?",
+        "Check your second point. Multiply its hours by the miles for each hour."
+      ],
+      "supportHints": [
+        "Distance equals rate times time.",
+        "Pick a number of hours. Find the miles, then plot the point."
+      ],
+      "generator": {
+        "parameters": {
+          "r": {
+            "type": "int",
+            "min": 2,
+            "max": 12
+          }
+        },
+        "derived": {
+          "two": "2*r",
+          "yMax": "5*r"
+        }
+      }
+    },
+    {
+      "id": "mm_gen_7_7_4A_graph-from-one-pair",
+      "active": true,
+      "alignmentKeys": [
+        "texas:7.4A"
+      ],
+      "courseId": "grade7",
+      "familyId": "mathmaster:7.4A:gen-graph-from-one-pair",
+      "familyVersion": 1,
+      "questionType": "response",
+      "activityRole": "practice",
+      "difficultyBand": 3,
+      "dok": 2,
+      "calculatorPolicy": "inherit",
+      "assessedConstruct": "7.4A",
+      "taskType": "modeling",
+      "representation": "graph",
+      "authoring": {
+        "source": "MathMaster generative Path authoring",
+        "kit": 5
+      },
+      "type": "graphing2",
+      "mode": "slopeIntercept",
+      "storyHints": true,
+      "line": {
+        "m": "{{r}}",
+        "b": 0
+      },
+      "prompt": "A printer works at a constant rate. It prints {{n}} pages in {{t}} minutes. Let $x$ be the minutes and $y$ be the pages. Graph the line for $y$.",
+      "graphBounds": {
+        "xMin": 0,
+        "xMax": 6,
+        "yMin": 0,
+        "yMax": "{{yMax}}"
+      },
+      "solutionReview": {
+        "headline": "Zero minutes gives zero pages, and the rate never changes.",
+        "reasoning": [
+          "At 0 minutes there are 0 pages, so $(0,0)$ is on the line.",
+          "The story gives a second point, $({{t}},{{n}})$.",
+          "The rate is ${{n}}\\div{{t}}={{r}}$ pages each minute, so $y={{r}}x$."
+        ],
+        "answerSummary": "$y={{r}}x$"
+      },
+      "attemptFeedback": [
+        "Check your points. Does your line show the right pages at the time in the story?"
+      ],
+      "supportHints": [
+        "The story gives you one point. Which number is the time?",
+        "How many pages are there at 0 minutes?"
+      ],
+      "generator": {
+        "parameters": {
+          "r": {
+            "type": "int",
+            "min": 2,
+            "max": 9
+          },
+          "t": {
+            "type": "int",
+            "min": 2,
+            "max": 6
+          }
+        },
+        "derived": {
+          "n": "r*t",
+          "yMax": "6*r"
+        },
+        "constraints": [
+          "r!=t"
+        ]
+      }
+    },
+    {
       "id": "mm_gen_7_7_4B_cost-per-item",
       "active": true,
       "alignmentKeys": [
@@ -7325,6 +7464,153 @@
       }
     },
     {
+      "id": "mm_gen_7_7_7_graph-start-and-rate",
+      "active": true,
+      "alignmentKeys": [
+        "texas:7.7"
+      ],
+      "courseId": "grade7",
+      "familyId": "mathmaster:7.7:gen-graph-start-and-rate",
+      "familyVersion": 1,
+      "questionType": "response",
+      "activityRole": "practice",
+      "difficultyBand": 3,
+      "dok": 2,
+      "calculatorPolicy": "inherit",
+      "assessedConstruct": "7.7",
+      "taskType": "modeling",
+      "representation": "graph",
+      "authoring": {
+        "source": "MathMaster generative Path authoring",
+        "kit": 5
+      },
+      "type": "graphing2",
+      "mode": "slopeIntercept",
+      "storyHints": true,
+      "line": {
+        "m": "{{m}}",
+        "b": "{{b}}"
+      },
+      "prompt": "A gym charges {{b}} dollars to join. Then it charges {{m}} dollars each month. Let $x$ be the months and $y$ be the total cost in dollars. Graph the line for $y$.",
+      "graphBounds": {
+        "xMin": 0,
+        "xMax": 5,
+        "yMin": 0,
+        "yMax": "{{yMax}}"
+      },
+      "solutionReview": {
+        "headline": "The joining cost is the start, and the monthly cost is the rate.",
+        "reasoning": [
+          "At 0 months the cost is {{b}} dollars, so $(0,{{b}})$ is on the line.",
+          "Each month adds {{m}} dollars, so $y={{m}}x+{{b}}$. At 2 months the point is $(2,{{two}})$.",
+          "The line through these two points is the graph."
+        ],
+        "answerSummary": "$y={{m}}x+{{b}}$"
+      },
+      "attemptFeedback": [
+        "Check your first point. What is the cost at 0 months?",
+        "Check your second point. Add the joining cost and the cost of the months."
+      ],
+      "supportHints": [
+        "Find the cost at 0 months first.",
+        "Pick another number of months. Find the total cost, then plot the point."
+      ],
+      "generator": {
+        "parameters": {
+          "m": {
+            "type": "int",
+            "min": 2,
+            "max": 9
+          },
+          "b": {
+            "type": "int",
+            "min": 3,
+            "max": 15
+          }
+        },
+        "derived": {
+          "two": "2*m+b",
+          "yMax": "5*m+b"
+        },
+        "constraints": [
+          "m!=b"
+        ]
+      }
+    },
+    {
+      "id": "mm_gen_7_7_7_graph-going-down",
+      "active": true,
+      "alignmentKeys": [
+        "texas:7.7"
+      ],
+      "courseId": "grade7",
+      "familyId": "mathmaster:7.7:gen-graph-going-down",
+      "familyVersion": 1,
+      "questionType": "response",
+      "activityRole": "practice",
+      "difficultyBand": 4,
+      "dok": 2,
+      "calculatorPolicy": "inherit",
+      "assessedConstruct": "7.7",
+      "taskType": "modeling",
+      "representation": "graph",
+      "authoring": {
+        "source": "MathMaster generative Path authoring",
+        "kit": 5
+      },
+      "type": "graphing2",
+      "mode": "slopeIntercept",
+      "storyHints": true,
+      "line": {
+        "m": "{{m}}",
+        "b": "{{b}}"
+      },
+      "prompt": "A tank holds {{b}} gallons of water. It loses {{d}} gallons each minute. Let $x$ be the minutes and $y$ be the gallons left. Graph the line for $y$.",
+      "graphBounds": {
+        "xMin": 0,
+        "xMax": "{{xMax}}",
+        "yMin": 0,
+        "yMax": "{{b}}"
+      },
+      "solutionReview": {
+        "headline": "The start is on the $y$-axis, and the rate is negative.",
+        "reasoning": [
+          "At 0 minutes the tank has {{b}} gallons, so $(0,{{b}})$ is on the line.",
+          "Each minute takes away {{d}} gallons, so $y=-{{d}}x+{{b}}$. At 2 minutes the point is $(2,{{two}})$.",
+          "The line through these two points goes down from left to right."
+        ],
+        "answerSummary": "$y=-{{d}}x+{{b}}$"
+      },
+      "attemptFeedback": [
+        "Check your first point. How much water is there at 0 minutes?",
+        "Check the way your line goes. Is the water going up or down?"
+      ],
+      "supportHints": [
+        "Find the gallons at 0 minutes first.",
+        "Pick another time. Take away the water that was lost."
+      ],
+      "generator": {
+        "parameters": {
+          "d": {
+            "type": "int",
+            "min": 2,
+            "max": 6
+          },
+          "e": {
+            "type": "int",
+            "min": 5,
+            "max": 8
+          }
+        },
+        "derived": {
+          "m": "-d",
+          "b": "d*e",
+          "two": "b-2*d",
+          "xMax": "e"
+        }
+      }
+    },
+    {
       "id": "mm_gen_7_7_8A_volume-ratio",
       "active": true,
       "alignmentKeys": [
@@ -10946,6 +11232,91 @@
       }
     },
     {
+      "id": "mm_gen_7_7_11A_ticket-coupon",
+      "active": true,
+      "alignmentKeys": [
+        "texas:7.11A"
+      ],
+      "courseId": "grade7",
+      "familyId": "mathmaster:7.11A:gen-ticket-coupon",
+      "familyVersion": 1,
+      "questionType": "response",
+      "activityRole": "practice",
+      "difficultyBand": 2,
+      "dok": 2,
+      "calculatorPolicy": "inherit",
+      "assessedConstruct": "7.11A",
+      "taskType": "modeling",
+      "representation": "context",
+      "authoring": {
+        "source": "MathMaster generative Path authoring",
+        "kit": 2
+      },
+      "prompt": "You buy {{m}} tickets. Each ticket costs $n$ dollars. A coupon takes {{b}} dollars off the total. You pay {{rhs}} dollars. Write an equation that tells this story in order. Use the letter $n$. Do not solve it yet. Then find $n$.",
+      "responseFields": [
+        {
+          "id": "equation",
+          "label": "Equation for the story",
+          "inputProfile": "equation",
+          "expected": "{{m}}n-{{b}}={{rhs}}",
+          "requiredSymbols": [
+            "n"
+          ]
+        },
+        {
+          "id": "value",
+          "label": "Value of $n$",
+          "inputProfile": "number",
+          "expected": "{{v}}"
+        }
+      ],
+      "solutionReview": {
+        "headline": "Multiply for the tickets, then subtract the coupon.",
+        "reasoning": [
+          "{{m}} tickets cost ${{m}}n$ dollars. The coupon takes off {{b}}, so ${{m}}n-{{b}}={{rhs}}$.",
+          "Add {{b}} to both sides: ${{m}}n={{total}}$.",
+          "Divide both sides by {{m}}: $n={{v}}$."
+        ],
+        "answerSummary": "${{m}}n-{{b}}={{rhs}}$, so $n={{v}}$"
+      },
+      "attemptFeedback": [
+        "Read the story again. What do the tickets cost before the coupon?",
+        "Put your value of $n$ back into the story. Do you pay the right amount?"
+      ],
+      "supportHints": [
+        "First write the cost of all the tickets.",
+        "To find $n$, undo the subtraction first."
+      ],
+      "generator": {
+        "parameters": {
+          "m": {
+            "type": "int",
+            "min": 2,
+            "max": 9
+          },
+          "b": {
+            "type": "int",
+            "min": 3,
+            "max": 15
+          },
+          "v": {
+            "type": "int",
+            "min": 5,
+            "max": 20
+          }
+        },
+        "derived": {
+          "total": "m*v",
+          "rhs": "m*v-b"
+        },
+        "constraints": [
+          "rhs>0",
+          "m!=b",
+          "v!=m"
+        ]
+      }
+    },
+    {
       "id": "mm_gen_7_7_11A_negative-constant",
       "active": true,
       "alignmentKeys": [
@@ -11007,6 +11378,92 @@
         "derived": {
           "rhs": "m*v+b"
         }
+      }
+    },
+    {
+      "id": "mm_gen_7_7_11A_temperature-rise",
+      "active": true,
+      "alignmentKeys": [
+        "texas:7.11A"
+      ],
+      "courseId": "grade7",
+      "familyId": "mathmaster:7.11A:gen-temperature-rise",
+      "familyVersion": 1,
+      "questionType": "response",
+      "activityRole": "practice",
+      "difficultyBand": 3,
+      "dok": 2,
+      "calculatorPolicy": "inherit",
+      "assessedConstruct": "7.11A",
+      "taskType": "modeling",
+      "representation": "context",
+      "authoring": {
+        "source": "MathMaster generative Path authoring",
+        "kit": 2
+      },
+      "prompt": "The temperature is $-{{c}}$ degrees. It rises $n$ degrees each hour. After {{m}} hours it is {{rhs}} degrees. Write an equation that tells this story in order. Use the letter $n$. Do not solve it yet. Then find $n$.",
+      "responseFields": [
+        {
+          "id": "equation",
+          "label": "Equation for the story",
+          "inputProfile": "equation",
+          "expected": "-{{c}}+{{m}}n={{rhs}}",
+          "requiredSymbols": [
+            "n"
+          ]
+        },
+        {
+          "id": "value",
+          "label": "Value of $n$",
+          "inputProfile": "number",
+          "expected": "{{v}}"
+        }
+      ],
+      "solutionReview": {
+        "headline": "Start below zero, then add the same rise each hour.",
+        "reasoning": [
+          "The start is $-{{c}}$. In {{m}} hours the rise is ${{m}}n$, so $-{{c}}+{{m}}n={{rhs}}$.",
+          "Add {{c}} to both sides: ${{m}}n={{total}}$.",
+          "Divide both sides by {{m}}: $n={{v}}$."
+        ],
+        "answerSummary": "$-{{c}}+{{m}}n={{rhs}}$, so $n={{v}}$"
+      },
+      "attemptFeedback": [
+        "Read the story again. What is the starting temperature? How much does it rise in all?",
+        "Put your value of $n$ back into the story. Is the last temperature right?"
+      ],
+      "supportHints": [
+        "Write the start first. Then add the rise for all the hours.",
+        "To find $n$, undo the starting number first."
+      ],
+      "generator": {
+        "parameters": {
+          "m": {
+            "type": "int",
+            "min": 2,
+            "max": 6
+          },
+          "c": {
+            "type": "int",
+            "min": 2,
+            "max": 15
+          },
+          "v": {
+            "type": "int",
+            "min": 2,
+            "max": 9
+          }
+        },
+        "derived": {
+          "total": "m*v",
+          "rhs": "m*v-c"
+        },
+        "constraints": [
+          "rhs>0",
+          "m!=c",
+          "v!=m",
+          "c!=v"
+        ]
       }
     },
     {
