@@ -63,6 +63,23 @@ They follow #974, and are moved again once that `main` is real. Each needs the o
 3. Five newer test files take the made-up administrator instead: `accessMoves`, `studentMovedTest`, `studentsTaughtNow`,
    `studentAccountMerge/periodMigrationMoves` and `callableBoundaries/lateArrivals`.
 
+## #974, file 2 and file 3 on `main` ec2d0ec5700a (25 December): use this, not the older cuts
+
+One bundle, `ON-MAIN-ec2d0ec57.bundle`, sha256 `0e133ef4813c3f3ac92133507b8c1767f32e1330698dc02545c58925887b04ee`. It needs `main` ec2d0ec5700a and #974's head `566f371263ce`:
+`git fetch origin main claude/pr-administration-by-server-answer`, then `git fetch slice-patches/administrator-address/ON-MAIN-ec2d0ec57.bundle 'refs/tags/adm-*:refs/tags/adm-*'`.
+
+| Tag | What | Commit | Tree |
+| --- | --- | --- | --- |
+| `adm-974` | #974's head with `main` merged in: push it to #974's branch | `17cfaff82d6fbf240475818fe876f4e916914d2e` | `00dabb13b18eaa7098c10e0588e814141011866a` |
+| `adm-2` | the server knows a fingerprint | `270655f8945344f5ce9b56efbd4a2af9d59854e8` | `7a6452c5eb02f606be436091ccc2cb3423d75fe2` |
+| `adm-3` | the documents | `a35459bcabff9142dfd5f036023e183ada6232fa` | `9e2ee655230e8c282f48c90d5e0416d05d322916` |
+
+- **Joined by hand, in #974 only:** two import lists (`TeacherWorkspace.jsx`, `securityRules.test.mjs`) and the test helper `rerenderingComponent.mjs`, which now takes both sides' options;
+  five ledger records. Files 2 and 3 went on with no conflict, and outside the ledger every added and removed line is the audited one.
+- **Checked:** ledger 0 from `main` for each and in one step over all three; lint 0. The full runs were on this lane's five waiting pieces together on `main` bbd2fce5a, which differs from the same five here only by #1006:
+  platform 23,509 tests, 23,507 passed, 0 failed, 2 skipped; `polish-screens` 54 of 54 steps; integration 754, rules 495, boundaries 152, isolation 5, deletion 78, account merge 15, and the two real-browser rules suites, 0 failed.
+- **Waits for:** the audit's word on these trees, and the owner's own yes to merge and to release each.
+
 ## #961 and its step check on `main` 2c5031b6bc70 (25 December): ready
 
 `main` 2c5031b6bc7047caecb3b5410c79b22c8d2b42b9, tree `a1bfe0eb67998ff3925920ee34680e04ca3bfc57`. Nothing was cut again; the steps for #961 are the ones below.

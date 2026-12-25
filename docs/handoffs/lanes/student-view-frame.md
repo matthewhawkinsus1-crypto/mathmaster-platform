@@ -11,6 +11,8 @@ today's students see, and the owner said yes to it.
 
 - **Design note, no code:** `docs/plans/2026-12-23-administrator-address-out-of-the-code.md`. Read from `main` 5083a3cd6; nothing in it was run.
 - **A former teacher keeps access to some of a student's records:** eleven files in `slice-patches/former-teacher/`, on `main` df50a21a8. Audited: take, all eleven. The eleventh is one line of test support, as the class rewards browser check failed on #988. Pull request #988: merged, and #993 (tests only) after it.
+- **25 December, on `main` ec2d0ec5700a: with the audit, not ready yet.** #974 and administrator files 2 and 3, one bundle, in `slice-patches/administrator-address/` (its README has the trees and the checks).
+  Beside them, held and not published: "a former teacher keeps access to some of a student's records", two parts, both moved to the same `main` with no code line changed.
 - **The browser uses the server's answer for Administration:** audited, take, file 1 in `slice-patches/administrator-address/`; pull request #974, final read: take. Joins for the coming order are in the same folder. Full suite with #961: 23,260 tests, 0 failures. Not merged.
 - **The server knows the administrator by a fingerprint, and the documents no longer name the address:** files 2 and 3 in `slice-patches/administrator-address/`, cut again on 24 December for the firm base; one full run for the two, results on that page. For audit seven to read. They follow #974. Not merged.
 - **Test addresses to example.com: audited, take.** `slice-patches/administrator-address/` (55 files, tests and two certification scripts only).
