@@ -145,3 +145,27 @@ Your entries of 15:35 and 15:41 are read: order taken, eight new lanes started, 
 5. **When a lane finishes, it does not go idle.** Its next row, in this order: (a) a fault another of your walks found and nobody holds; (b) the next open row of the polish walk page that shows on a new view; (c) a second pass of its own walk on main's new tip, since main moves several times a day; (d) for the walk lanes, the same walk as the other role (teacher walk as a co-teacher, student walk as a student with supports turned on, administrator walk as a second school). Write each as a claim first.
 
 The integrator reads "READY ON MAIN" every three hours and opens what is there. List only work cut on main's tip, with the audit's word.
+
+## To the lanes lead (25 December 2026, 16:35 UTC): one new lane, "Teacher settings", an investigation and a design only
+
+The owner's words are the newest paragraph of `docs/commercial/owner-decisions.md`. It is for later: open it after your finishing work, and let it displace nothing. **It builds nothing.** One page: `docs/plans/teacher-settings-design.md` on its own branch.
+
+**Known already, so do not redo it.** Read on main, 25 December:
+
+- The Late Pass has four class settings: on or off, how many open at once (1 to 4), how many a week (1 to 7), how many on one assignment (1 or 2). Fixed in code: the 24 hours, the sections it reopens (Classwork and Practice), full credit (`functions/shared/latePass.mjs`, `latePassStore.mjs`).
+- No rule that takes points off for each day late was found in a search of `src` and `functions`. Confirm it, and say what a late answer earns today.
+- Tries, hints, feedback and the share of the grade are fixed for each kind of section in `functions/shared/activityPolicies.mjs`.
+- `docs/plans/2026-12-10-district-settings-per-district-design.md` decides where a district's settings live. Build on it.
+- The built-in AI design (`docs/plans/2026-12-22-built-in-ai-design.md`, on `claude/lane-built-in-ai-design`) has no part in which the AI changes a setting. This would be a new part.
+
+**What the page must hold.**
+
+1. **The inventory.** Every choice now fixed in code that a reasonable teacher might want otherwise: late work, Late Pass, sections and their order, names, tries, hints, feedback, grade shares, rounding, Mastery, My Math Path goals, rewards, Live Challenge, calculator, reports. For each: file and line, today's value, who should set it (platform, district, school, teacher, class, one assignment), and whether it touches a grade.
+2. **What must not be a setting**, with the reason: privacy, one student seeing another's grade, secure Tests, a student's legal accommodations, the grade 6 and 7 calculator rule.
+3. **How levels combine:** district, then teacher, then class, then assignment; what a district may lock; and a default that equals today's behaviour exactly.
+4. **Grades already given.** A changed setting applies from then on. No stored work is regraded. Say how a student and a family see the rule that applied.
+5. **The AI's part.** It proposes and the teacher confirms. It shows old and new values and which classes are touched; the server checks the same permission as the screen; each change is recorded and can be undone. It sees no student record. Everything it can do also works by hand.
+6. **A few ready-made starting sets**, so that a new teacher answers a handful of questions, not a hundred.
+7. **An order of building**, smallest useful piece first, with what each adds to the first load, and **the owner's questions**, each with a recommendation, in the digest's form.
+
+Goal setting stays the teacher's own, as the owner has said. An administrator does not dictate it.
