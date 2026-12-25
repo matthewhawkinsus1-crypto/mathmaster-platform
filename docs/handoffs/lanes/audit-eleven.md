@@ -10,6 +10,7 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 
 | Patch | sha256 | Base | Tree | Verdict |
 | --- | --- | --- | --- | --- |
+| SV-2h: the new Grades says when late answers wait for the teacher (frame lane at `abeafd8335c0`) | `c96c8f1c17de…` | landing file 92 of the places cut `20ead4e02`, tree `f3b77b7868c7` (files 51 to 92 applied here; checksums and trees as the README) | `50727c59072e` (matches) | **TAKE.** Two program files of the new view, no new words, no CSS. The chip comes first only where nothing is recorded; the sentence shows in the open grade. Three faults planted, each red. Switched-off build identical to the tree before and to #1015's head (825 files). Ledger 0, lint 0. No test name removed (hundred-and-twenty-sixth round) |
 | #1015, two tests-only commits: `1d0c8fcc1c88..07714767a9ef` (asked by the integrator) | n/a | `1d0c8fcc1c88` | `8ef84cfa0259` (read here) | **TAKE; neither check is looser.** Two browser-test files, no program line. The Live Challenge check's pattern now asks for more words, not fewer. The accessibility sweep's `asks` marking is used once, on the lesson review; for it the sweep adds three checks and still demands that the dialog closes; every other dialog runs as before. Run here for the lesson review: 62 checks pass; with Escape made to close at once, two `escape-asks` findings (hundred-and-twenty-fifth round) |
 | New student view, groups 2 to 4 (files 21 to 47), cut again on the third set's head (places lane at `20ead4e02`) | every sha256 as the lane's README | `1d0c8fcc1c88` (#1015's head) | `5a133237ba62` after 47, and each tree as the README | **TAKE** (46 and 47 audit eight's). One program change since the cut I took: on the new Home a press anywhere on a laptop row opens that row's page, and a button in the row keeps its own press. The new test is red with the row press removed and red with the button check removed. The row check passes in a browser for Home and Assignments. Switched-off build identical to the base (825 files). Ledger 0, lint 0 (hundred-and-twenty-fourth round) |
 | #1015, the third set, three commits more: `e88b05442d71..1d0c8fcc1c88` (asked by the integrator) | WEEKLY-PATH-NAMES-LAST-FIRST `c53d63677975…` (mine); NOT-SENT-YET and PRACTICE-NOT-CHECKED are audit nine's | `e88b05442d71` | `8ef06aa10ad9` (read here) | **TAKE for the joining.** The weekly path commit has the lines I took. NOT-SENT-YET puts `toastInfo` into five control creators; each creator's parameters and its one call in `App.jsx` (and the one test that calls a creator) are in the same order. No record lost in the two joined ledger files. 545 unit test files, 5,743 of 5,743. Ledger 0, lint 0 (hundred-and-twenty-third round) |
@@ -7784,6 +7785,39 @@ Asked by the integrator: `1d0c8fcc1c88..07714767a9ef`, tree `8ef84cfa0259`. Two 
 
 **Not checked:** the sweep's other screens and the dark and forced-colours modes (the integrator: 62 of 62
 in all three); `liveChallengeShellQa` run; a full suite.
+
+## Hundred-and-twenty-sixth round, 25 December: SV-2h, late answers on the new Grades
+
+Frame lane at `abeafd8335c0`, `slice-patches/SV-2h-late-answers-on-grades.patch`, `c96c8f1c17de…`. Base:
+the places lane's landing set at `20ead4e02` on #1015's head `1d0c8fcc1c88`. I applied files 51 to 92 on
+the tree after 47 for this; every sha256 and tree is in the README as I found it, and the tree after 92 is
+`f3b77b7868c7`. After SV-2h: `50727c59072e`, as stated. Ledger against file 92: 0. Lint 0.
+
+**The change.** `StudentGradesNext.jsx` reads the student's own waiting late answers with the hook today's
+Grades uses (`useMyLateAnswers`) and the words today's screens use (`lateAnswerWords`).
+`studentGradesView.js`: the row's one chip says "Waiting for your teacher" first, and only where the
+words give a headline, which is where the work is closed and nothing is recorded. Then held, a Late Pass,
+a Recovery, as before. In the open grade the sentence is shown; where the headline shows, the line that
+would say why there is no grade is left out, so the two are not said together.
+
+**The three things the lane asked.**
+
+1. *The chip's order:* as stated. With the chip's line removed, 2 tests red.
+2. *On graded work the sentence shows only in the open grade:* yes; the list and table carry only the chip,
+   which graded work does not get. With the sentence removed, 1 red.
+3. *The test that draws both Grades from the same data:* read. With the two lines let to show together, 1
+   red. I planted three faults, not the lane's six.
+
+**Tests.** The two changed platform test files: 34 of 34. No test name removed.
+
+**Switched-off build,** built here: the tree after 92 and the tree after SV-2h are the same by content, 825
+files, 0 differing; so is #1015's head against the tree after SV-2h.
+
+**TAKE.**
+
+**Not checked:** the browser check `newStudentViewGrades` (the lane: 139 of 139); the switched-on build's
+bytes (the lane: +4 on Home); files 51 to 92 themselves on this base beyond their checksums and trees, which
+the places lane has not asked me to read; a full suite.
 
 ## A standing step from 23 December: workflow files must parse and keep their jobs
 
