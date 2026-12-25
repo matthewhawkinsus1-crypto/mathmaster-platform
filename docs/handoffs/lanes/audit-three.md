@@ -2,6 +2,26 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## 25 December 2026, 19:12 UTC: teachers' screens count lessons (EV-1), on the new base: TAKE, switched off
+
+**Covers:** `claude/lane-coordinator-reports-design` at `e7ff079d55`, `slice-patches/`, on `3ddc815015ae` after `LEARNING-PROFILE-FITS-A-PHONE` `361d9b948e39` and `DOK-NUMBER-ON-ONE-LINE` `33c8543595dd`, which I did not audit here. Every tree is the lane's. Ledger 0 for each and in one step; own tests pass, none skipped.
+
+| Patch | sha256 | Tree | Verdict |
+|---|---|---|---|
+| `EV-1` | `ae343c1e5988` | `b04b82270f39` | TAKE, switched off |
+| `EV-1-VITE` | `5d5eb1b8d04c` | `0e76b3464c3c` | CONFIRMED, same lines |
+| `EV-1C` | `ef0ad3d73684` | `0a59d3775d21` | CONFIRMED, same lines |
+| `CR-1`, `CR-1-VITE`, on the base alone | `9ed141a306b7`, `537bb239039e` | `115fd5f2487f`, `2889f00ae003` | the trees are right; the same files as before |
+
+- **Switched off, nothing is there.** Built with the three patches and without them, file names held still: 813 files, none different.
+- **The new code, switched on.** The Progress tab reads levels with lessons counted. The two notes on the My Math Path tab read the uncounted ones, as they must. In the list, "Math Path" says "Establishing baseline" only when Mastery beside it does show a level; otherwise the dash stays, as on main.
+- **The one changed expectation** (`lessonWorkLeavesPathAlone.test.mjs`, the list's word with the switch off is now a dash) is main's own change. The test is stricter than before: it also holds the notes on the Path tab.
+- **The layout test that was taken out** is not missed: row 508's patch does that work for everyone, and its own test holds it.
+- **I broke it three ways; two went red.** Not caught: the Progress tab going back to the uncounted levels. The code is right; nothing in the tests asks for it. **For the next cut, before the switch is ever turned on:** in the same test file, open that student's Progress tab with the switch off and on, as `pathTabOf` does for the Path tab, and ask that the section starting "Domain readiness" differs. I wrote it and tried it: 5 of 5 on the patch, red on that break.
+- **In a browser with the switch on,** both teacher views, five sizes, 1366 by 768 among them: every check of `lessonWorkProfile.mjs` passes.
+
+**Not run by me:** the CI jobs with the switch on, and the full suite.
+
 ## 25 December 2026, 19:06 UTC: the first-hour lane's sixteen, a file patch, and the Library three again
 
 ### The first-hour lane's set of sixteen: CONFIRMED, its two new parts TAKE
