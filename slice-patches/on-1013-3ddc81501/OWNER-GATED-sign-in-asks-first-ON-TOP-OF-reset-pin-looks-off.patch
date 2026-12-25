@@ -173,7 +173,7 @@ index fff97cf9c..a11a49f1f 100644
    // administrator, the typed words, and the student's row gone afterwards.
    // Only the row is erased here; what else a deletion takes is the server's own tests'.
 diff --git a/tests/browser/teacherWorkflow/studentNameJourneys.mjs b/tests/browser/teacherWorkflow/studentNameJourneys.mjs
-index a0e31a336..a2aaf057f 100644
+index a0e31a336..c5168a653 100644
 --- a/tests/browser/teacherWorkflow/studentNameJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/studentNameJourneys.mjs
 @@ -40,6 +40,8 @@
@@ -201,7 +201,7 @@ index a0e31a336..a2aaf057f 100644
 +
 +// N7 — a PIN that works and a Google account that is linked, each one slip away.
 +if (!ONLY || ONLY.includes('N7')) {
-+  const who = `${DISTRICT_ID_CORRECTION.firstName} ${DISTRICT_ID_CORRECTION.lastName}`;
++  const who = `${DISTRICT_ID_CORRECTION.lastName}, ${DISTRICT_ID_CORRECTION.firstName}`; // as the page's list names them
 +  const id = DISTRICT_ID_CORRECTION.accountId;
 +  for (const viewport of [{ width: 1366, height: 768 }, { width: 390, height: 844 }]) {
 +    const context = await newSchoolContext(browser, { viewport });
@@ -215,7 +215,7 @@ index a0e31a336..a2aaf057f 100644
 +      await sidebar(page, 'Student Access');
 +      const search = page.getByLabel('Search students');
 +      await search.waitFor({ timeout: 30000 });
-+      await search.fill(who);
++      await search.fill(DISTRICT_ID_CORRECTION.lastName);
 +      const calls = async (name) => (await harnessStats(page)).callables?.[name] || 0;
 +      for (const [button, keep, callable, title, gone] of [
 +        ['Reset PIN', 'Keep the PIN', 'resetStudentPasscode', /^Reset the PIN for /, async () => (await store(page))[`studentCredentials/${id}`]?.resetRequired === true],

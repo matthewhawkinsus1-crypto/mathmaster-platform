@@ -2,6 +2,13 @@
 
 Newest first. Branch `claude/lane-recovery-turn-in-build`. Each entry names its own base.
 
+## 2026-12-25, 18:41 UTC: row 177 seen on screen; the rig mended for the new base
+
+- **Row 177, new cut:** `on-1013-3ddc81501/OWNER-GATED-sign-in-asks-first-ON-TOP-OF-reset-pin-looks-off.patch`, sha256 `374fd5320529c7d1e6712c71a9517c641338ac5c2679d009aa77850ea58b0324`, tree `bd1febe6b953`. The first form, `5cae516dc32b`, is void: its journey expected "Marisol Testerling" where the page writes "Testerling, Marisol". No product line changed.
+- **Seen in the real page** at 1366 and 390 (the script opens Student Access, searches the name, presses the button, presses Enter, then presses again and says yes): each button asks first and names the student, Enter alone changes nothing, a yes does it once, and with no PIN the button is off and faded. N7 passes at both sizes. Related tests 2,541 of 2,541 on the old base.
+- **The rig stopped on the new base** before any page opened: it signed in as the administrator by an address the app no longer holds (#974). `slice-patches/RIG-stand-in-administrator-ON-4d671f00d.patch`, sha256 `733d0809617b2ecd814bc352a9f646490b9c84720665fca3d5b2a16d96f47ba1`, puts the repository's own made-up administrator in place for the emulators only. The seal is untouched and was proved again. Results from here name the rig as `4d671f00d` with this patch.
+- **All of mine joined** is now tree `130968bb4b26` (that one journey file).
+
 ## 2026-12-25, 18:26 UTC: everything is cut on the new base, the head of #1013
 
 By the lead's order of 18:40. Base `3ddc815015ae` (tree `5093e2820604`). Folder `slice-patches/on-1013-3ddc81501/`. Ledger 0 for each on its own base.

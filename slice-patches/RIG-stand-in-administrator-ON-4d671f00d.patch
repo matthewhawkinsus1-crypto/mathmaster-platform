@@ -1,0 +1,37 @@
+diff --git a/docs/handoffs/lanes/safari-firefox-walk/rig/inside.sh b/docs/handoffs/lanes/safari-firefox-walk/rig/inside.sh
+index 8683dbae1..49d670c24 100755
+--- a/docs/handoffs/lanes/safari-firefox-walk/rig/inside.sh
++++ b/docs/handoffs/lanes/safari-firefox-walk/rig/inside.sh
+@@ -8,4 +8,5 @@ also node "$RIG/proxy.cjs"; also node "$RIG/serve.mjs" "$RIG_WORK/app" 5410 inde
+ if [ -n "${PREVIEW:-}" ]; then ( cd "$RIG_SCHOOL_TREE" && echo "$BASHPID" >> "$RIG_WORK/pids" && PORT=5430 HOST=127.0.0.1 CLOUD_SHELL= exec node scripts/demo-school.mjs --new-student-view ) > "$RIG_WORK/logs/preview.log" 2>&1 & fi
+ if [ -n "${DRIVERS:-}" ]; then also node_modules/.bin/vite --config "$RIG/school.dev.config.mjs" > "$RIG_WORK/logs/vite-school.log" 2>&1; also node_modules/.bin/vite --config "$RIG/school2.dev.config.mjs" > "$RIG_WORK/logs/vite-school2.log" 2>&1; also node_modules/.bin/vite --config "$RIG/plain.vite.config.mjs" > "$RIG_WORK/logs/vite-plain.log" 2>&1; also node_modules/.bin/vite --config "$RIG/stubbed.vite.config.mjs" > "$RIG_WORK/logs/vite-stubbed.log" 2>&1; fi
+ export GOOGLE_CLOUD_PROJECT=demo-browser-walk FIREBASE_CLI_DISABLE_UPDATE_CHECK=1
++export RIG_TREE NODE_OPTIONS="$NODE_OPTIONS --require $RIG/standIn.cjs"
+ exec node node_modules/.bin/firebase emulators:start --only auth,firestore,functions --project demo-browser-walk --config firebase.local-rig.json
+diff --git a/docs/handoffs/lanes/safari-firefox-walk/rig/seed.mjs b/docs/handoffs/lanes/safari-firefox-walk/rig/seed.mjs
+index 9983430e5..1536f8e03 100644
+--- a/docs/handoffs/lanes/safari-firefox-walk/rig/seed.mjs
++++ b/docs/handoffs/lanes/safari-firefox-walk/rig/seed.mjs
+@@ -6,7 +6,7 @@ import { PROJECT, tree, work } from './where.mjs';
+ Object.assign(process.env, { GCLOUD_PROJECT: PROJECT, FIRESTORE_EMULATOR_HOST: '127.0.0.1:8382', FIREBASE_AUTH_EMULATOR_HOST: '127.0.0.1:9399' });
+ const need = createRequire(`${tree}/functions/package.json`); const admin = need('firebase-admin'); admin.initializeApp({ projectId: PROJECT });
+ for (const url of [`http://127.0.0.1:8382/emulator/v1/projects/${PROJECT}/databases/(default)/documents`, `http://127.0.0.1:9399/emulator/v1/projects/${PROJECT}/accounts`]) { const r = await fetch(url, { method: 'DELETE' }); if (!r.ok) throw new Error(`could not empty the emulator: ${r.status}`); }
+-const { ROOT_ADMIN_EMAIL } = need('./shared/rolePolicyIdentity.cjs'); const password = 'emulator-only-password'; const teacher = 'pat.sample@school.example';
++const { administrator: ROOT_ADMIN_EMAIL } = createRequire(import.meta.url)('./standIn.cjs'); const password = 'emulator-only-password'; const teacher = 'pat.sample@school.example';
+ const post = async (url, body, token) => (await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json', ...(token ? { authorization: `Bearer ${token}` } : {}) }, body: JSON.stringify(body) })).json();
+ const signIn = async (email) => (await post('http://127.0.0.1:9399/identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=demo', { email, password, returnSecureToken: true })).idToken;
+ const call = async (name, data, token) => { const { result, error } = await post(`http://127.0.0.1:5301/${PROJECT}/us-central1/${name}`, { data }, token); if (error) throw new Error(`${name}: ${error.message}`); return result; };
+diff --git a/docs/handoffs/lanes/safari-firefox-walk/rig/standIn.cjs b/docs/handoffs/lanes/safari-firefox-walk/rig/standIn.cjs
+new file mode 100644
+index 000000000..21527e41c
+--- /dev/null
++++ b/docs/handoffs/lanes/safari-firefox-walk/rig/standIn.cjs
+@@ -0,0 +1,8 @@
++// The administrator of the made-up school. Since #974 the app holds only a fingerprint of the real one, so nobody here
++// can sign in as them. As tests/support/standInAdministrator.mjs does, this puts a made-up address's fingerprint in its
++// place, in the emulators' own processes only (inside.sh). An older checkout still names an address: nothing is changed.
++const path = require('node:path'); const { createHash } = require('node:crypto');
++const STAND_IN = 'administrator@example.com'; const tree = process.env.RIG_TREE;
++const identity = tree ? require(path.join(tree, 'functions/shared/rolePolicyIdentity.cjs')) : {};
++if (identity.ROOT_ADMIN_FINGERPRINT) identity.ROOT_ADMIN_FINGERPRINT = createHash('sha256').update(STAND_IN).digest('hex');
++module.exports = { administrator: identity.ROOT_ADMIN_FINGERPRINT ? STAND_IN : identity.ROOT_ADMIN_EMAIL };
