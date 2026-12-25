@@ -8,11 +8,11 @@ Circle graphs, the last part of 7.6G. **Off as shipped**, behind the same switch
 
 ## Recut on 25 December: these facts replace the ones below
 
-- **Base:** patch 3 of this recut, tree `7d7557e42378`, on `main` `ec2d0ec5700a`.
-- **sha256:** `b07481e14701f2c9d222864bd49e45c817cf115333883e2e089742f3d3fcbe08`.
-- **End tree:** `4b2635e5afc44e13300071c1118a2bf9ea26f4f3`. `git am` on the base gives the same tree. 2 commits.
+- **Base:** patch 3 of this recut, tree `b266589f5ed1`, on `main` `6542e0864`.
+- **sha256:** `bf0ec32511e6454a7d16a08c323d8d7715a3fa2fd98da69386fa415d2228690f`.
+- **End tree:** `0d348dd3f4e97afc344172f1501f52b7325287c8`. `git am` on the base gives the same tree. 2 commits.
 - The questions are the same.
-- **Checked on the end of the whole set (patches 1, 2, 3, 5, 6, 7, 8):** 5,358 related tests pass, 0 fail (569 files). Lint, build and the first-load budget pass. The switch ledger, measured from `main`, exits 0 after every patch. The `polish-screens` job: 54 of its 54 checks pass on that end tree.
+- **Checked on the end of the whole set (patches 1, 2, 3, 5, 6, 7, 8):** 5,966 related tests pass, 0 fail (638 files). Lint, build and the first-load budget pass. The switch ledger, measured from `main`, exits 0 after every patch. The `polish-screens` job: 54 of its 54 checks pass on that end tree.
 - **Not run on the recut:** the full platform suite, and the screens by eye. The suite and screen results further down are from the first cut.
 
 ## What a student sees, once it is on

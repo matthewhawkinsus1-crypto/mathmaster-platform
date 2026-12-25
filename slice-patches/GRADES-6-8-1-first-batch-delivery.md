@@ -12,14 +12,14 @@ For audit ten. Questions, and the words the Graphing tool shows with seven of th
 
 ## Recut on 25 December: these facts replace the ones below
 
-- **Base:** `main` `ec2d0ec5700a`.
-- **sha256:** `6aeee6b57ca4febc86d9cffe60de17bf79885f762775c11b93220cacf11a343e`.
-- **End tree:** `d282c10ed199a953529674601701d5a0c6a73656`. `git am` on the base gives the same tree. 3 commits.
+- **Base:** `main` `6542e0864`.
+- **sha256:** `3ee36f27c280e5df19fe4e01db3065354cf61568918f666c657f652bb7dbc8c4`.
+- **End tree:** `c711f0ead5cd8cf3f085b75b2b638ba82edf1ba3`. `git am` on the base gives the same tree. 3 commits.
 - **8 rewritten and 17 new, not 9 and 16.** `main` has since repaired 8.8C `table-check` itself. Its repair stays. The tank story that took its place is now a new question, `mm_gen_8_8_8C_tank-story`, with the same words.
 - The course bank goes from 1,161 to 1,178 questions; the whole bank from 3,337 to 3,354. Publishing adds 17 and changes 8, and the public count becomes 1,178.
 - The release id goes from `course-path-v2-6e3353892414f158` to `course-path-v2-107dbd3f7846dc5a`. Nothing was published.
 - **PATH-BANK-KEYS is withdrawn**, so nothing has to land first.
-- **Checked on the end of the whole set (patches 1, 2, 3, 5, 6, 7, 8):** 5,358 related tests pass, 0 fail (569 files). Lint, build and the first-load budget pass. The switch ledger, measured from `main`, exits 0 after every patch. The `polish-screens` job: 54 of its 54 checks pass on that end tree.
+- **Checked on the end of the whole set (patches 1, 2, 3, 5, 6, 7, 8):** 5,966 related tests pass, 0 fail (638 files). Lint, build and the first-load budget pass. The switch ledger, measured from `main`, exits 0 after every patch. The `polish-screens` job: 54 of its 54 checks pass on that end tree.
 - **Not run on the recut:** the full platform suite, and the screens by eye. The suite and screen results further down are from the first cut.
 
 ## What it does

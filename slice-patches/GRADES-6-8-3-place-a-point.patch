@@ -1,4 +1,4 @@
-From 73c9c90dc0bbbd699da40a2dc1d1668e162f8366 Mon Sep 17 00:00:00 2001
+From 883ed19db14d81c8250bfeb6cae57e1a61b503cb Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 17:07:03 +0000
 Subject: [PATCH 1/2] Number Line and Intervals: a place-a-point mode, switched
@@ -42,18 +42,18 @@ Claude-Session: https://claude.ai/code/session_01CM3eFj3vE7rDoVgUEDVawA
  create mode 100644 tests/platform/placePointSwitchedOff.test.mjs
 
 diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
-index e0863b81c..b8b3d547e 100644
+index f16f378e6..bf3e9bc6d 100644
 --- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
 +++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
-@@ -167,6 +167,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
- | `MOVING_EXPLANATIONS` | `functions/shared/learningDesignSwitches.mjs` (moving explanations, design `docs/plans/2026-12-22-moving-mini-explanations-design.md`; the build defines `globalThis.__MOVING_EXPLANATIONS__` from it, `vite.config.js`) | off | act an example's step out in the example player: the terms of an equation move, and what a step adds to a graph arrives one part at a time, on Next, with a Play button; drawn from the replay's own data, no video, no sound, still under reduced motion | `movingExplanationsOff.test.mjs` ("the switch is off as shipped", "off, a replay carries nothing to move", "off, the player draws the still lines") |
- | `CLASSWORK_NOTES` | `functions/shared/learningDesignSwitches.mjs` (Classwork notes, design `docs/plans/2026-12-22-guided-notes-design.md`; the build defines `globalThis.__CLASSWORK_NOTES__` from it, `vite.config.js`) | off | let a teacher tick, in Pre-Flight, fill-in-the-word note cards for one assignment (`classworkNotes: { on, cards }`): an optional opening before the first Classwork question, never locked, never graded, no mastery, and the same cards behind the Notes button in Classwork and Practice, never on a DOL, quiz or test; what a student fills in is kept in their existing `studentWorkspaceDrafts`, no new collection, callable or rule | `classworkNotes.test.mjs` (the switch is off as shipped; off, nothing is offered, saved or drawn, whatever an assignment says) |
+@@ -169,6 +169,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
+ | `PLANE_SPACE` | `functions/shared/learningDesignSwitches.mjs` (Plane Space, "Build it" and "Turn the planes", `docs/plans/2026-12-22-tools-reimagined.md` concept 1, the owner's yes of 22 December 2026; the build defines `globalThis.__PLANE_SPACE__` from it, `vite.config.js`) | off | register the `planeSpace` tool for Algebra II (the student builds three planes, or turns a system's planes by row moves; the server works out how the planes meet, or replays the moves, in exact whole-number arithmetic; no stored answer) | `planeSpaceSwitch.test.mjs` (the build's value is the constant; registered nowhere; a Plane Space item cannot be validated, and ingestion holds one as `plane-space-off`; nothing an off build must drop runs at import); off, the built app is byte for byte the build without the tool (783 files, `diff -r` of two fixed-stamp builds, `docs/plans/switch-ledger/notes/build-plane-space.md`) |
+ | `PLANE_SPACE_FIT_FOR_GRADED_CHECKS` | `functions/shared/toolMath/planeSpace/planeSpaceMath.mjs` (the owner's Q226: Plane Space stays out of exit tickets and every other graded check with one try until its words for a screen reader have been judged fit for that; read by Pre-Flight, `src/platform/preflight/planeSpacePreflight.js`, and only when `PLANE_SPACE` is on) | off | let Pre-Flight pass a Plane Space item in a section with one try (an exit ticket, a quiz, a test, a warm-up or exit ticket that Section Recovery can bring back); the tool's declared `supportsAssessmentMode` is held equal to it | `planeSpaceTeacherSide.test.mjs` (off, Pre-Flight refuses the item in every one-try role, in every variant and under an unknown role word; the declared capability equals the constant; Pre-Flight does not import the capability file). With `PLANE_SPACE` off nothing reads it: `planeSpaceTeacherSideOff.test.mjs`, and the built app is main's file for file |
  | `PATH_DATA_DISPLAYS` | `functions/shared/dataDisplaySwitch.mjs` (the build defines `globalThis.__PATH_DATA_DISPLAYS__` from it, `vite.config.js`) | off | a My Math Path question may carry a drawn dot plot, box plot, histogram, bar graph or stem-and-leaf plot, once the server has checked its numbers; off, the server refuses such a question and no bank holds one | `pathDataDisplays.test.mjs` |
 +| `PLACE_A_POINT` | `functions/shared/placePointSwitch.mjs` (the build defines `globalThis.__PLACE_A_POINT__` from it, `vite.config.js`) | off | Number Line and Intervals takes a mode in which the student places named points on the line, and the server grades each one; off, the mode is refused and no bank question uses it | `placePointSwitchedOff.test.mjs`, `placePointOnTheLine.test.mjs` |
  | `SEAL_TEACHER_TOKENS` | `functions/lib/classroom.js` | off | seal teachers' Google tokens at rest | `teacherTokenSealing.test.mjs`: off, writes byte for byte as before and no key is asked for |
  | `FOLD_LOOK_ALIKE_CHARACTERS` | `functions/shared/answerEquivalence.mjs` | off | fold look-alike characters before grading (math-alphanumeric letters U+1D400–1D7FF and ℎ, full-width U+FF01–FF5E, ÷ and `\div` to /, primes and curly quotes, `\mathit`/`\mathsf`/`\mathcal` unwrapped), so a pasted 𝑥 or ｘ is marked as x; the browser instant check and the server flip together in one release (classroom faults CF4) | `lookAlikeFold.test.mjs` ("shipped off"): off, every verdict is today's; the sweep: no checked-in answer key changes verdict with it on |
  | `YEAR_AVERAGE_ROUNDED` | `functions/shared/teamsLongGame.mjs` | off | (on `main` too, unchanged) | the same value as `main` |
-@@ -196,6 +197,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
+@@ -198,6 +199,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
  | `firestore.rules` | `schools/{schoolId}`: no browser reads or writes (round 30) | (c) | A new collection, closed: `tests/rules/schoolsRules.test.mjs` |
  | `vite.config.js` | one `define` entry, `globalThis.__NEW_STUDENT_VIEW__` from `NEW_STUDENT_VIEW`, and its import (the student view build, slice 1a) | (b) | Off, the build is byte for byte `main`'s (`diff -r` of two exact builds); `newStudentViewFold.test.mjs` |
  | `vite.config.js` | one `define` entry, `globalThis.__PATH_DATA_DISPLAYS__` from `PATH_DATA_DISPLAYS`, and its import | (b) | Off, the build is byte for byte the one without it (two exact builds); `pathDataDisplays.test.mjs` |
@@ -695,7 +695,7 @@ index 000000000..e749dca99
 + */
 +export const PLACE_A_POINT = false;
 diff --git a/functions/shared/questionValue.mjs b/functions/shared/questionValue.mjs
-index fd2feaa6d..b7fada60e 100644
+index c45852683..1008f3e90 100644
 --- a/functions/shared/questionValue.mjs
 +++ b/functions/shared/questionValue.mjs
 @@ -55,6 +55,7 @@
@@ -706,7 +706,7 @@ index fd2feaa6d..b7fada60e 100644
  import { GRADING_MANIFEST, resolveGradingSurfaceId, COMPOSED_WORKFLOW_SURFACE } from './serverGrading/gradingManifest.mjs';
  import { GRADING_AUTHORITY } from './serverGrading/gradingAuthority.mjs';
  import { resolveToolMode } from './serverGrading/toolGraderDefinition.mjs';
-@@ -672,6 +673,7 @@ const SURFACE_WORK = Object.freeze({
+@@ -673,6 +674,7 @@ const SURFACE_WORK = Object.freeze({
    graphing2: () => construct('Graph the line'),
    stepAlgebra2: (question, mode) => (mode === 'linearIntercepts' ? respond('Intercept', 2) : construct('Rewrite step by step')),
    intervalNumberLine: (question) => {
@@ -1132,12 +1132,12 @@ index 000000000..e3d2fa49a
 +  );
 +}
 diff --git a/src/tools/toolRegistry.js b/src/tools/toolRegistry.js
-index f4ff74385..a0b8f52c7 100644
+index c3a6b626e..a6ae266e3 100644
 --- a/src/tools/toolRegistry.js
 +++ b/src/tools/toolRegistry.js
-@@ -43,6 +43,8 @@ const TOOL_LOADERS = {
-   // Calculator technique items: only with the switch on (functions/shared/learningDesignSwitches.mjs).
-   ...((globalThis.__CALCULATOR_TECHNIQUES__ ?? CALCULATOR_TECHNIQUES) ? calculatorTechniqueLoaders() : null),
+@@ -46,6 +46,8 @@ const TOOL_LOADERS = {
+   // Plane Space: only with its switch on (the same module).
+   ...((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) ? planeSpaceLoaders() : null),
  };
 +// "Place a point" too, with its switch on (functions/shared/placePointSwitch.mjs).
 +if (globalThis.__PLACE_A_POINT__) TOOL_LOADERS.intervalNumberLine = () => import('./intervalNumberLine/NumberLineByMode.jsx');
@@ -1145,10 +1145,10 @@ index f4ff74385..a0b8f52c7 100644
  const TOOL_COMPONENTS = Object.fromEntries(
    Object.entries(TOOL_LOADERS).map(([toolId, loader]) => [toolId, lazy(loader)]),
 diff --git a/src/tools/toolStatePersistence.js b/src/tools/toolStatePersistence.js
-index 0b2ee119e..961757c6b 100644
+index 639b63840..7913cc598 100644
 --- a/src/tools/toolStatePersistence.js
 +++ b/src/tools/toolStatePersistence.js
-@@ -124,12 +124,19 @@ export const TOOL_STATE_PERSISTENCE = Object.freeze({
+@@ -125,12 +125,19 @@ export const TOOL_STATE_PERSISTENCE = Object.freeze({
    // Nothing here is answerable: it renders an attempt that has already been
    // graded. A draft would have nothing to hold.
    solutionReview2: entry(['solutionReview2/SolutionReview2.jsx'], {}, 'read-only'),
@@ -1170,13 +1170,13 @@ index 0b2ee119e..961757c6b 100644
    relationMapping: entry(['relationMapping/RelationMapping.jsx'], {
      hoverPoint: 'The cursor preview on the plane.',
 diff --git a/tests/platform/fixtures/toolDraftScenes.mjs b/tests/platform/fixtures/toolDraftScenes.mjs
-index 3f03ef730..32b90671f 100644
+index 9ad640c19..a1fe4bc2d 100644
 --- a/tests/platform/fixtures/toolDraftScenes.mjs
 +++ b/tests/platform/fixtures/toolDraftScenes.mjs
-@@ -86,6 +86,8 @@ export const TOOL_DRAFT_EXTRA_SCENES = Object.freeze([
- export const TOOL_DRAFT_SWITCHED_SCENES = Object.freeze([
-   // The calculator technique item (CALCULATOR_TECHNIQUES, functions/shared/learningDesignSwitches.mjs): its answer box and its record.
-   { id: 'calculatorTechnique-solveByGraphing-learn', switchOn: 'CALCULATOR_TECHNIQUES', type: 'calculatorTechnique', calculatorTechnique: { id: 'solveByGraphingEachSide', mode: 'learn', equation: '0.4x + 15 = 55', units: 'GB' } },
+@@ -90,6 +90,8 @@ export const TOOL_DRAFT_SWITCHED_SCENES = Object.freeze([
+   { id: 'planeSpace-build', switchOn: 'PLANE_SPACE', type: 'planeSpace', mode: 'build', goal: 'onePoint', startPlanes: { A: [0, 0, 1, -3], B: [0, 0, 1, 0], C: [0, 0, 1, 3] } },
+   // Plane Space, Turn the planes: its list of moves.
+   { id: 'planeSpace-turn', switchOn: 'PLANE_SPACE', type: 'planeSpace', mode: 'turn', system: { A: [2, 3, -1, 9], B: [3, -2, 2, -3], C: [1, 4, 3, 6] } },
 +  // Number Line and Intervals' place-a-point mode (PLACE_A_POINT, functions/shared/placePointSwitch.mjs): the points put on the line.
 +  { id: 'intervalNumberLine-placePoint', switchOn: 'PLACE_A_POINT', type: 'intervalNumberLine', mode: 'placePoint', prompt: 'Place point A at $-3\\frac{3}{4}$ and point B at $1.75$.', min: -4, max: 4, labelStep: 1, snapStep: 0.25, pointTolerance: 0, points: [{ label: 'A' }, { label: 'B' }] },
  ].map((question) => Object.freeze(question)));
@@ -1220,13 +1220,13 @@ index 000000000..4e8702742
 +  },
 +});
 diff --git a/tests/platform/helpers/toolDraftRender.mjs b/tests/platform/helpers/toolDraftRender.mjs
-index a31c1be85..792920531 100644
+index 638178f9f..9f9dd2629 100644
 --- a/tests/platform/helpers/toolDraftRender.mjs
 +++ b/tests/platform/helpers/toolDraftRender.mjs
-@@ -37,6 +37,7 @@ const PROBES = Symbol.for('mathmaster.toolDraftRender');
- // Each build switch a switched scene may name, and what the build defines from it (vite.config.js).
+@@ -38,6 +38,7 @@ const PROBES = Symbol.for('mathmaster.toolDraftRender');
  const SWITCH_DEFINES = Object.freeze({
    CALCULATOR_TECHNIQUES: 'globalThis.__CALCULATOR_TECHNIQUES__',
+   PLANE_SPACE: 'globalThis.__PLANE_SPACE__',
 +  PLACE_A_POINT: 'globalThis.__PLACE_A_POINT__',
  });
  const HOOK_FILE = '/src/tools/shared/usePersistentToolState.js';
@@ -1528,7 +1528,7 @@ index 000000000..79b7010ea
 +  assert.doesNotMatch(read('src/tools/intervalNumberLine/IntervalNumberLine.jsx'), /placePoint|PlacePoint/i);
 +});
 diff --git a/vite.config.js b/vite.config.js
-index 88127e67b..954f2a7f9 100644
+index ac7014684..5d8e18d55 100644
 --- a/vite.config.js
 +++ b/vite.config.js
 @@ -11,6 +11,7 @@ import { BROWSER_CARRIES_DISTRICT, QUERIES_ASK_BY_DISTRICT } from './src/platfor
@@ -1537,9 +1537,9 @@ index 88127e67b..954f2a7f9 100644
  import { PATH_DATA_DISPLAYS } from './functions/shared/dataDisplaySwitch.mjs'
 +import { PLACE_A_POINT } from './functions/shared/placePointSwitch.mjs'
  import { CALCULATOR_TECHNIQUES } from './functions/shared/learningDesignSwitches.mjs'
+ import { PLANE_SPACE } from './functions/shared/learningDesignSwitches.mjs'
  
- /*
-@@ -64,6 +65,8 @@ export default defineConfig(() => {
+@@ -65,6 +66,8 @@ export default defineConfig(() => {
        'globalThis.__YOUR_SCHOOL__': JSON.stringify(YOUR_SCHOOL),
        // A plot drawn as question material (functions/shared/dataDisplaySwitch.mjs).
        'globalThis.__PATH_DATA_DISPLAYS__': JSON.stringify(PATH_DATA_DISPLAYS),
@@ -1552,9 +1552,9 @@ index 88127e67b..954f2a7f9 100644
 2.43.0
 
 
-From 25025a07aecc27a6beef0bcadc136858421720da Mon Sep 17 00:00:00 2001
+From 6a4c2ce85b0b581b669d83fa025a1597a3d93e9a Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Fri, 25 Dec 2026 17:07:10 +0000
+Date: Fri, 25 Dec 2026 18:05:11 +0000
 Subject: [PATCH 2/2] Switch ledger: place a point
 
 Claude-Session: https://claude.ai/code/session_01CM3eFj3vE7rDoVgUEDVawA
@@ -1562,27 +1562,24 @@ Claude-Session: https://claude.ai/code/session_01CM3eFj3vE7rDoVgUEDVawA
  .../functions/shared/pathQuestionQuality.mjs.json         | 3 ++-
  .../functions/shared/pathToolContracts.mjs.json           | 8 ++++++++
  .../functions/shared/placePointSwitch.mjs.json            | 3 +++
- .../switch-ledger/functions/shared/questionValue.mjs.json | 4 ++++
+ .../switch-ledger/functions/shared/questionValue.mjs.json | 2 ++
  .../declarations/intervalNumberLine.mjs.json              | 6 ++++++
  .../serverGrading/tools/intervalNumberLine.mjs.json       | 4 ++++
  .../toolMath/intervalNumberLine/placePoint.mjs.json       | 3 +++
  .../src/platform/assessment/secureToolWorkSummary.js.json | 3 +++
  .../tools/intervalNumberLine/NumberLineByMode.jsx.json    | 3 +++
  .../src/tools/intervalNumberLine/PlacePointLine.jsx.json  | 3 +++
- docs/plans/switch-ledger/src/tools/toolRegistry.js.json   | 3 +++
- .../switch-ledger/src/tools/toolStatePersistence.js.json  | 4 ++++
- 12 files changed, 46 insertions(+), 1 deletion(-)
+ docs/plans/switch-ledger/src/tools/toolRegistry.js.json   | 1 +
+ .../switch-ledger/src/tools/toolStatePersistence.js.json  | 2 ++
+ 12 files changed, 40 insertions(+), 1 deletion(-)
  create mode 100644 docs/plans/switch-ledger/functions/shared/pathToolContracts.mjs.json
  create mode 100644 docs/plans/switch-ledger/functions/shared/placePointSwitch.mjs.json
- create mode 100644 docs/plans/switch-ledger/functions/shared/questionValue.mjs.json
  create mode 100644 docs/plans/switch-ledger/functions/shared/serverGrading/declarations/intervalNumberLine.mjs.json
  create mode 100644 docs/plans/switch-ledger/functions/shared/serverGrading/tools/intervalNumberLine.mjs.json
  create mode 100644 docs/plans/switch-ledger/functions/shared/toolMath/intervalNumberLine/placePoint.mjs.json
  create mode 100644 docs/plans/switch-ledger/src/platform/assessment/secureToolWorkSummary.js.json
  create mode 100644 docs/plans/switch-ledger/src/tools/intervalNumberLine/NumberLineByMode.jsx.json
  create mode 100644 docs/plans/switch-ledger/src/tools/intervalNumberLine/PlacePointLine.jsx.json
- create mode 100644 docs/plans/switch-ledger/src/tools/toolRegistry.js.json
- create mode 100644 docs/plans/switch-ledger/src/tools/toolStatePersistence.js.json
 
 diff --git a/docs/plans/switch-ledger/functions/shared/pathQuestionQuality.mjs.json b/docs/plans/switch-ledger/functions/shared/pathQuestionQuality.mjs.json
 index 3dd186d9f..6441da57d 100644
@@ -1619,15 +1616,16 @@ index 000000000..5c321a53c
 +{"key":"570ca69eee26960f","at":"+1,15 (added)","box":"b","what":"Behind PLACE_A_POINT (functions/shared/placePointSwitch.mjs), false: Number Line and Intervals takes a place-a-point mode. Off, the server refuses the mode and the browser build has no new file and no new byte. No question in either bank uses it. Proof: tests/platform/placePointSwitchedOff.test.mjs and placePointOnTheLine.test.mjs."}
 +]
 diff --git a/docs/plans/switch-ledger/functions/shared/questionValue.mjs.json b/docs/plans/switch-ledger/functions/shared/questionValue.mjs.json
-new file mode 100644
-index 000000000..bd2d05b96
---- /dev/null
+index 9bcb36e48..42b30aef9 100644
+--- a/docs/plans/switch-ledger/functions/shared/questionValue.mjs.json
 +++ b/docs/plans/switch-ledger/functions/shared/questionValue.mjs.json
-@@ -0,0 +1,4 @@
-+[
-+{"key":"73082d61c150b5c5","at":"+676","box":"b","what":"Behind PLACE_A_POINT (functions/shared/placePointSwitch.mjs), false: Number Line and Intervals takes a place-a-point mode. Off, the server refuses the mode and the browser build has no new file and no new byte. No question in either bank uses it. Proof: tests/platform/placePointSwitchedOff.test.mjs and placePointOnTheLine.test.mjs."},
-+{"key":"bbeaf1ec885c964e","at":"+58","box":"b","what":"Behind PLACE_A_POINT (functions/shared/placePointSwitch.mjs), false: Number Line and Intervals takes a place-a-point mode. Off, the server refuses the mode and the browser build has no new file and no new byte. No question in either bank uses it. Proof: tests/platform/placePointSwitchedOff.test.mjs and placePointOnTheLine.test.mjs."}
-+]
+@@ -1,4 +1,6 @@
+ [
+ {"key":"3213767d2e1ddd54","at":"+727,2","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: +  ...((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) ? { planeSpace: (question, mode) => construct(mode === 'tur Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
++{"key":"73082d61c150b5c5","at":"+677","box":"b","what":"Behind PLACE_A_POINT (functions/shared/placePointSwitch.mjs), false: Number Line and Intervals takes a place-a-point mode. Off, the server refuses the mode and the browser build has no new file and no new byte. No question in either bank uses it. Proof: tests/platform/placePointSwitchedOff.test.mjs and placePointOnTheLine.test.mjs."},
++{"key":"bbeaf1ec885c964e","at":"+58","box":"b","what":"Behind PLACE_A_POINT (functions/shared/placePointSwitch.mjs), false: Number Line and Intervals takes a place-a-point mode. Off, the server refuses the mode and the browser build has no new file and no new byte. No question in either bank uses it. Proof: tests/platform/placePointSwitchedOff.test.mjs and placePointOnTheLine.test.mjs."},
+ {"key":"fb4b9aaa4a8784bb","at":"+72","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: +import { PLANE_SPACE } from './learningDesignSwitches.mjs'; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."}
+ ]
 diff --git a/docs/plans/switch-ledger/functions/shared/serverGrading/declarations/intervalNumberLine.mjs.json b/docs/plans/switch-ledger/functions/shared/serverGrading/declarations/intervalNumberLine.mjs.json
 new file mode 100644
 index 000000000..6d4e73717
@@ -1687,24 +1685,27 @@ index 000000000..d2a7959d1
 +{"key":"dc1852b115e80fad","at":"+1,190 (added)","box":"b","what":"Behind PLACE_A_POINT (functions/shared/placePointSwitch.mjs), false: Number Line and Intervals takes a place-a-point mode. Off, the server refuses the mode and the browser build has no new file and no new byte. No question in either bank uses it. Proof: tests/platform/placePointSwitchedOff.test.mjs and placePointOnTheLine.test.mjs."}
 +]
 diff --git a/docs/plans/switch-ledger/src/tools/toolRegistry.js.json b/docs/plans/switch-ledger/src/tools/toolRegistry.js.json
-new file mode 100644
-index 000000000..9983ff8cc
---- /dev/null
+index 47fa4137b..1563f995c 100644
+--- a/docs/plans/switch-ledger/src/tools/toolRegistry.js.json
 +++ b/docs/plans/switch-ledger/src/tools/toolRegistry.js.json
-@@ -0,0 +1,3 @@
-+[
-+{"key":"ac9939030e733fae","at":"+46,2","box":"b","what":"Behind PLACE_A_POINT (functions/shared/placePointSwitch.mjs), false: Number Line and Intervals takes a place-a-point mode. Off, the server refuses the mode and the browser build has no new file and no new byte. No question in either bank uses it. Proof: tests/platform/placePointSwitchedOff.test.mjs and placePointOnTheLine.test.mjs."}
-+]
+@@ -1,5 +1,6 @@
+ [
+ {"key":"063b089e56d2a33b","at":"+10","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: +import { planeSpaceLoaders } from './planeSpace/planeSpaceToolLoader.js'; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+ {"key":"63b9dc0eedcafa0a","at":"+8","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: -import { CALCULATOR_TECHNIQUES } from '../../functions/shared/learningDesignSwitches.mjs'; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
++{"key":"ac9939030e733fae","at":"+49,2","box":"b","what":"Behind PLACE_A_POINT (functions/shared/placePointSwitch.mjs), false: Number Line and Intervals takes a place-a-point mode. Off, the server refuses the mode and the browser build has no new file and no new byte. No question in either bank uses it. Proof: tests/platform/placePointSwitchedOff.test.mjs and placePointOnTheLine.test.mjs."},
+ {"key":"f7cae9f3a2fa4796","at":"+46,2","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: +  ...((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) ? planeSpaceLoaders() : null), Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."}
+ ]
 diff --git a/docs/plans/switch-ledger/src/tools/toolStatePersistence.js.json b/docs/plans/switch-ledger/src/tools/toolStatePersistence.js.json
-new file mode 100644
-index 000000000..a6c2db0c8
---- /dev/null
+index 3cae3ab12..91a134ef3 100644
+--- a/docs/plans/switch-ledger/src/tools/toolStatePersistence.js.json
 +++ b/docs/plans/switch-ledger/src/tools/toolStatePersistence.js.json
-@@ -0,0 +1,4 @@
-+[
-+{"key":"55a0c4522b67c2b3","at":"+135,5","box":"b","what":"Behind PLACE_A_POINT (functions/shared/placePointSwitch.mjs), false: Number Line and Intervals takes a place-a-point mode. Off, the server refuses the mode and the browser build has no new file and no new byte. No question in either bank uses it. Proof: tests/platform/placePointSwitchedOff.test.mjs and placePointOnTheLine.test.mjs."},
-+{"key":"8b9fdf4b798a259c","at":"+127,3","box":"b","what":"Behind PLACE_A_POINT (functions/shared/placePointSwitch.mjs), false: Number Line and Intervals takes a place-a-point mode. Off, the server refuses the mode and the browser build has no new file and no new byte. No question in either bank uses it. Proof: tests/platform/placePointSwitchedOff.test.mjs and placePointOnTheLine.test.mjs."}
-+]
+@@ -1,4 +1,6 @@
+ [
++{"key":"55a0c4522b67c2b3","at":"+136,5","box":"b","what":"Behind PLACE_A_POINT (functions/shared/placePointSwitch.mjs), false: Number Line and Intervals takes a place-a-point mode. Off, the server refuses the mode and the browser build has no new file and no new byte. No question in either bank uses it. Proof: tests/platform/placePointSwitchedOff.test.mjs and placePointOnTheLine.test.mjs."},
++{"key":"8b9fdf4b798a259c","at":"+128,3","box":"b","what":"Behind PLACE_A_POINT (functions/shared/placePointSwitch.mjs), false: Number Line and Intervals takes a place-a-point mode. Off, the server refuses the mode and the browser build has no new file and no new byte. No question in either bank uses it. Proof: tests/platform/placePointSwitchedOff.test.mjs and placePointOnTheLine.test.mjs."},
+ {"key":"9608bace02947c82","at":"+28,2","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: -import { CALCULATOR_TECHNIQUES } from '../../functions/shared/learningDesignSwitches.mjs'; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+ {"key":"9fd2a2d272ceab1a","at":"+206,2","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: +  ...((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) ? planeSpacePersistence(entry) : null), Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."}
+ ]
 -- 
 2.43.0
 

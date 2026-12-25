@@ -1,12 +1,12 @@
 # Lane: grades 6 to 8 tools
 
-> **Not on `main`.** Everything here is on `claude/lane-grades-6-8-tools`, cut on `main` `ec2d0ec5700a` (piece 5 is still on `d542afea7b2f`). Nothing has been merged, deployed or published.
+> **Not on `main`.** Everything here is on `claude/lane-grades-6-8-tools`, cut on `main` `6542e0864` (piece 5 is still on `d542afea7b2f`). Nothing has been merged, deployed or published.
 
 The owner's words: "Yes open the 6-8 tools lane." Build now, behind switches; deploy later.
 
 ## Where each piece stands
 
-**Recut on 25 December** on `main` `ec2d0ec5700a`: patches 1, 2, 3, 5, 6, 7 and 8, in that order. Audits eight and ten took the first cut and are checking what changed. Patch 1 needs only the owner's yes (Q29). The rest stay off or inactive. Patch 8 also needs a person's check of its facts before any question is switched on.
+**Recut on 25 December** on `main` `6542e0864`: patches 1, 2, 3, 5, 6, 7 and 8, in that order. Audits eight and ten took the first cut and are checking what changed. Patch 1 needs only the owner's yes (Q29). The rest stay off or inactive. Patch 8 also needs a person's check of its facts before any question is switched on.
 
 | | Piece | State | Patch and note |
 |---|---|---|---|
@@ -22,6 +22,8 @@ The owner's words: "Yes open the 6-8 tools lane." Build now, behind switches; de
 
 ## Polish row 641: the live room on a phone (built 25 December, with audit eleven)
 
+- **READY ON MAIN `6542e0864`, owner-gated on one point.** Audit eleven: TAKE.
+- **Question for the owner:** may the live room's page grow by 593 bytes for teachers and 10 for students, for the one-line view he approved in Q504? Recommendation: yes; it is well inside the budget.
 - **Claim:** row 641, `src/components/teacher/LiveClassMonitor.jsx`, `src/platform/teacher/onlyNotStarted.js`. Checked first: the open pull requests, the polish walk page and the priority list. Nobody else holds it.
 - **Owner's yes:** Q504. On a phone, a student whose only flag is "Not started" is one line, and a press opens the card.
 - **Measured:** the new view's Live room goes from 16.6 phone screens to 7.6.
@@ -138,3 +140,4 @@ Things I passed that fall short of a commercial product. I changed none of them.
 28. **At 200% text on a 320 or 360 screen, a wide letter can still touch the edge of a bar graph.** "Drama" (7.6G `fraction-of-total`) reaches slightly past the right edge, and "Comics" (`bar-total`) comes against the 0. The drawing counts every letter as 0.62 wide, and an "m" is wider. Audit eight saw it, in a wide font.
 29. **The money test meets no tie in its 30 draws of 6.14A `feature-match`.** The question's rule forbids ties, but loosening that rule would not turn the test red. Audit ten saw it.
 30. **6.14E `off-the-report` asks "By law, which one must be off most credit reports by now?"** It is the hardest sentence in the money set. The legal check needs that meaning, so a grade 6 teacher should read it before it is switched on. Audit eight raised it.
+31. **A browser check fails when the machine is busy.** `homeBadgeSaysOnlyWhatIsKnownJourneys.mjs` waits a fixed 2.5 seconds and then looks for the class. It fails on plain `main` as well. It should wait for the class to show.

@@ -11,11 +11,11 @@ For audit eight (screens) and audit ten (server). Behind `PATH_DATA_DISPLAYS`, w
 
 ## Recut on 25 December: these facts replace the ones below
 
-- **Base:** patch 1 of this recut, tree `d282c10ed199`, on `main` `ec2d0ec5700a`.
-- **sha256:** `8001ab4d5086a82e67c6d55545f07d03ed3751b1c7cc94ecb2b56f824041ae65`.
-- **End tree:** `c2d354ddf4630201f942b027af382aecb5fd7240`. `git am` on the base gives the same tree. 2 commits.
+- **Base:** patch 1 of this recut, tree `c711f0ead5cd`, on `main` `6542e0864`.
+- **sha256:** `42710ac1d5402af0012a09a6398146003bd229041dc697ab1da2de45935ae218`.
+- **End tree:** `b51a22d64a1d30eaccba9f7add580e3d8ce411df`. `git am` on the base gives the same tree. 2 commits.
 - `main` changed 7 of the questions these drafts replace, so those 7 drafts have a higher version. One sentence now reads "The mode is a poster."
-- **Checked on the end of the whole set (patches 1, 2, 3, 5, 6, 7, 8):** 5,358 related tests pass, 0 fail (569 files). Lint, build and the first-load budget pass. The switch ledger, measured from `main`, exits 0 after every patch. The `polish-screens` job: 54 of its 54 checks pass on that end tree.
+- **Checked on the end of the whole set (patches 1, 2, 3, 5, 6, 7, 8):** 5,966 related tests pass, 0 fail (638 files). Lint, build and the first-load budget pass. The switch ledger, measured from `main`, exits 0 after every patch. The `polish-screens` job: 54 of its 54 checks pass on that end tree.
 - **Not run on the recut:** the full platform suite, and the screens by eye. The suite and screen results further down are from the first cut.
 
 ## What it does
