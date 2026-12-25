@@ -843,7 +843,7 @@ Base by the lanes lead's note of 18:40 UTC: pull request #1013, commit `3ddc8150
 - 428 platform and tools test files that name a changed file, on the first cut of all twenty-four (`7dbaf65239a8`): 4,633 run, 4,631 passed, those 2 failed. On the second cut the file passes, 7 of 7; the other 427 were not run again.
 - Running: `polish-screens` and four jobs on all twenty-four, on the new head, `0259d51a73b3`.
 
-### On the second joined set, `92c7fee40ce2` (25 December, 20:15 UTC): all twenty-four apply, seven cut again for ledger records only
+### On the second joined set, `92c7fee40ce2` (25 December, 20:11 UTC): all twenty-four apply, seven cut again for ledger records only
 
 Base by the lanes lead's note of 20:00 UTC: `claude/pr-second-set-25-december`, commit `92c7fee40ce24baabbc5dcf44386c213a37c425c`, tree `4332f4695177`. #1013 has merged (main `c87620a6588f`). **Folder `slice-patches/student-screens/on-second-set/`, one numbering for the whole lane: `approved/` 01 to 20, then `waits-for-the-owner/` 21 to 24.** It takes the place of the older folders. 17 and 18 land together. In the seven cut again, code, note and test lines are the same as before.
 
@@ -874,7 +874,15 @@ Base by the lanes lead's note of 20:00 UTC: `claude/pr-second-set-25-december`, 
 | 23-ROW-286-NO-GRAPH-PRAISED.patch | `417cd606735000fb3bae350b04df4563d40236a5fef4b3555e346104a3847a7f` | cut again, ledger records | `f097baa2f1a5` |
 | 24-ROW-261-PHONE-DIGIT-PAD.patch | `8317c03542f311722ca6be4b60b84163fd8fb6c1a094be19004fb81695da42d8` | unchanged | `c761c81f606c` |
 
-Ledger from the base in one step: 0 after 20, 0 after 24; order test 14 of 14 at both. The platform tests that name a changed file are queued on this base.
+Ledger from the base in one step: 0 after 20, 0 after 24; order test 14 of 14 at both. The trees after 21 to 24 above are without 20b; with it they are `1e572b62bb9d`, `5cb81e072c30`, `a43c7a2c5b8c`, `df26f4efc37f`.
+
+**20b, new (S6): `20b-S6-NO-PRACTISE-LEFT.patch`, `e1e460a46b2b6c4d604f988b1687a50c5e14a411427b4d421512b11c466c58b5`, tree after it `f73353f216d7`.** Audit three saw "practise" on My Math Path, the test card and the practice after a last miss, on a base without 20: 20 puts all of those right. One line was left, "Every session is done. Anything else you practise this week is extra.", in `functions/shared/weeklyPathGrade.mjs`. It is a sentence only; no server function asks for it, so it needs no functions release of its own. A new test reads every sentence the student's screens and models hold and fails on "practise" or "colour". Test edited: `weeklyGoalSlotCount.test.mjs`, that word.
+
+- **On #1014's newest head, `692792e8d1e6`** (tests only since `92c7fee40ce2`): all apply, same sha256; approved with 20b `f200398b0e99`, all twenty-five `f5bf2b041e57`, ledger 0 in one step.
+- **Platform and tools tests that name a changed file or quote its words,** 517 files on `c761c81f606c`: 5,521 run, 5,520 passed, 1 failed: `worksheetPrintsCards.test.mjs`, which is red on `92c7fee40ce2` alone too, 2 of 2, and is mended on `692792e8d1e6`. For 20b: 372 of 372.
+- **First load, against `92c7fee40ce2`,** names held still, gzip: sign-in 0, student Home 77 bytes smaller, teacher Home 77 smaller; the same with the approved twenty-one and with all twenty-five.
+- **Browser, on `0259d51a73b3`** (all twenty-four on #1013's head): 5 asked, 5 ran, 5 passed, 118 commands, `polish-screens` among them; no alarm. `polish-screens` on `f200398b0e99` is running.
+- **The audit (20:02 UTC): TAKE on 24 (row 261) as `8317c03542f3`, once the owner says yes.**
 
 ## Polish notes
 

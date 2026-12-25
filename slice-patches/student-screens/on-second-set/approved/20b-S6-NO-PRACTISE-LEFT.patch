@@ -1,0 +1,161 @@
+From 68c94376465981b15a5f5873737004d2a6e35263 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 21:02:24 +0000
+Subject: [PATCH] The last "practise" a student reads, and a test that keeps it
+ so
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNrjX5RPPPVm3uWqWv
+---
+ .../functions/shared/weeklyPathGrade.mjs.json |  3 +
+ .../notes/student-screens-last-practise.md    | 13 +++
+ functions/shared/weeklyPathGrade.mjs          |  2 +-
+ .../studentWordsAmericanSpelling.test.mjs     | 80 +++++++++++++++++++
+ tests/platform/weeklyGoalSlotCount.test.mjs   |  2 +-
+ 5 files changed, 98 insertions(+), 2 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/functions/shared/weeklyPathGrade.mjs.json
+ create mode 100644 docs/plans/switch-ledger/notes/student-screens-last-practise.md
+ create mode 100644 tests/platform/studentWordsAmericanSpelling.test.mjs
+
+diff --git a/docs/plans/switch-ledger/functions/shared/weeklyPathGrade.mjs.json b/docs/plans/switch-ledger/functions/shared/weeklyPathGrade.mjs.json
+new file mode 100644
+index 000000000..c11dafbec
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/weeklyPathGrade.mjs.json
+@@ -0,0 +1,3 @@
++[
++{"key":"4c79d4ef495397fe","at":"+524","box":"a","what":"The week's line spells \"practice\" the American way (group 14, S6; notes/student-screens-last-practise.md)"}
++]
+diff --git a/docs/plans/switch-ledger/notes/student-screens-last-practise.md b/docs/plans/switch-ledger/notes/student-screens-last-practise.md
+new file mode 100644
+index 000000000..1d7a77c87
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/student-screens-last-practise.md
+@@ -0,0 +1,13 @@
++# The last "practise" a student reads, and a test that keeps it so (lane: polish student screens)
++
++Box **a**, a visible change with no switch. The owner's yes: group 14, S6, 25 December 2026.
++
++**Where:** My Math Path, the week's card, when every session is done.
++
++| Today | Proposed |
++| --- | --- |
++| Every session is done. Anything else you practise this week is extra. | Every session is done. Anything else you practice this week is extra. |
++
++**What does not change:** any number, any rule, and the week's grade. The sentence stands in `functions/shared/weeklyPathGrade.mjs`, which the server also loads; only the student's page asks for it, so it reaches students with the site alone.
++
++Held by `tests/platform/studentWordsAmericanSpelling.test.mjs`, which reads every sentence the student's screens hold, and `tests/platform/weeklyGoalSlotCount.test.mjs`.
+diff --git a/functions/shared/weeklyPathGrade.mjs b/functions/shared/weeklyPathGrade.mjs
+index 8cd4d7d73..22269399b 100644
+--- a/functions/shared/weeklyPathGrade.mjs
++++ b/functions/shared/weeklyPathGrade.mjs
+@@ -521,7 +521,7 @@ export const describeWeeklyGradeForStudent = ({
+   const nextStep = final
+     ? null
+     : complete
+-      ? 'Every session is done. Anything else you practise this week is extra.'
++      ? 'Every session is done. Anything else you practice this week is extra.'
+       : `Finish ${remaining} more session${remaining === 1 ? '' : 's'} to earn at least ${floor}.`;
+ 
+   const dueDay = weeklyDueDayName(goal);
+diff --git a/tests/platform/studentWordsAmericanSpelling.test.mjs b/tests/platform/studentWordsAmericanSpelling.test.mjs
+new file mode 100644
+index 000000000..35ecb941e
+--- /dev/null
++++ b/tests/platform/studentWordsAmericanSpelling.test.mjs
+@@ -0,0 +1,80 @@
++/*
++ * WHAT A STUDENT READS SPELLS "practice" AND "color" THE AMERICAN WAY (the
++ * owner's yes of 25 December 2026, group 14, S6). The words were put right
++ * file by file, twice, and one was found again each time; this reads every
++ * sentence the student's screens and their models hold.
++ *
++ * Only text is read: string literals, templates and JSX text, so a comment, a
++ * variable (`practised`) or a prop (`onPractise`) may be spelled either way.
++ * A string with no space that starts small is a key, not words.
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync, readdirSync } from 'node:fs';
++import { fileURLToPath } from 'node:url';
++import path from 'node:path';
++import { parseSync } from 'vite';
++
++const ROOT = fileURLToPath(new URL('../../', import.meta.url));
++const STUDENT_ROOTS = [
++  'src/app/student', 'src/components/assessment', 'src/components/calculator', 'src/components/common', 'src/components/labs',
++  'src/components/liveChallenge', 'src/components/question', 'src/components/rewards', 'src/components/staar', 'src/components/student',
++  'src/platform/ccmr', 'src/platform/liveChallenge', 'src/platform/mastery', 'src/platform/path', 'src/platform/recovery',
++  'src/platform/retention', 'src/platform/rewards', 'src/platform/student', 'src/platform/supports', 'src/tools',
++];
++// Outside those folders, and still read by a student: the week's own line on My Math Path.
++const STUDENT_FILES = ['src/QuestionEngine.jsx', 'functions/shared/weeklyPathGrade.mjs'];
++
++// Reasons written for whoever changes the tools; no screen shows them.
++const NOT_SHOWN = new Set(['src/tools/toolStatePersistence.js']);
++
++const BRITISH = /\b(?:practis(?:e|es|ed|ing)|colou?r(?:s|ed|ing)?)\b/gi;
++const isAmerican = (word) => /^(?:practic|color)/i.test(word);
++const isKey = (text) => !/\s/.test(text.trim()) && /^[^A-Z]/.test(text.trim());
++
++/** The British spellings in the text of one source file. */
++const britishIn = (file, source) => {
++  const { program, errors } = parseSync(file, source, { lang: 'jsx', sourceType: 'module' });
++  assert.equal(errors.length, 0, `${file} is read`);
++  const found = [];
++  const read = (text, alone) => {
++    if (typeof text !== 'string' || (alone && isKey(text))) return;
++    // A stylesheet kept in a string has comments of its own.
++    for (const [word] of text.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(BRITISH)) if (!isAmerican(word)) found.push(`${file}: "${text.trim().slice(0, 90)}"`);
++  };
++  const walk = (node) => {
++    if (!node || typeof node !== 'object') return;
++    if (Array.isArray(node)) { node.forEach(walk); return; }
++    if (node.type === 'Literal') read(node.value, true);
++    else if (node.type === 'JSXText') read(node.value, false);
++    else if (node.type === 'TemplateLiteral' && node.quasis) {
++      // A template is one text: "Practise ${name}" is words though its first piece has none beside it.
++      read(node.quasis.map((piece) => piece.value.cooked).join(' x '), node.quasis.length === 1);
++    }
++    for (const [key, value] of Object.entries(node)) if (key !== 'type' && value && typeof value === 'object') walk(value);
++  };
++  walk(program);
++  return found;
++};
++
++const filesUnder = (folder) => readdirSync(path.join(ROOT, folder), { recursive: true, withFileTypes: true })
++  .filter((entry) => entry.isFile() && /\.(?:js|jsx|mjs)$/.test(entry.name))
++  .map((entry) => path.relative(ROOT, path.join(entry.parentPath, entry.name)).split(path.sep).join('/'));
++
++test('the reader finds words, and leaves names and keys alone', () => {
++  const seen = (source) => britishIn('sample.jsx', source).length;
++  assert.equal(seen('const a = "Practise it here on new questions.";'), 1);
++  assert.equal(seen('const a = <p>Skills practised</p>;'), 1);
++  assert.equal(seen('const a = <button aria-label={`Practise ${name}`} />;'), 1);
++  assert.equal(seen('const a = <p title="What the colours mean" />;'), 1);
++  assert.equal(seen('const a = "Practising";'), 1, 'one word that starts large is words');
++  assert.equal(seen('/* practise */ const practised = { practised: 1, colour: "red" }; const key = "ready_not_practised"; const other = "practised"; f(onPractise);'), 0);
++  assert.equal(seen('const a = "Practice this in color.";'), 0);
++});
++
++test('nothing a student reads says "practise" or "colour"', () => {
++  const files = [...STUDENT_ROOTS.flatMap(filesUnder), ...STUDENT_FILES].filter((file) => !NOT_SHOWN.has(file));
++  assert.ok(files.length > 200, `${files.length} files are read`);
++  const found = files.flatMap((file) => britishIn(file, readFileSync(path.join(ROOT, file), 'utf8')));
++  assert.deepEqual(found, []);
++});
+diff --git a/tests/platform/weeklyGoalSlotCount.test.mjs b/tests/platform/weeklyGoalSlotCount.test.mjs
+index f4933c79f..51efb06da 100644
+--- a/tests/platform/weeklyGoalSlotCount.test.mjs
++++ b/tests/platform/weeklyGoalSlotCount.test.mjs
+@@ -169,7 +169,7 @@ test('a week already frozen with the larger count is read with the cap', () => {
+   const shown = describeWeeklyGradeForStudent({ goal, completions, now: goal.dueAt - DAY });
+   assert.equal(shown.required, 3);
+   assert.equal(shown.complete, true);
+-  assert.equal(shown.nextStep, 'Every session is done. Anything else you practise this week is extra.');
++  assert.equal(shown.nextStep, 'Every session is done. Anything else you practice this week is extra.');
+ 
+   const [row] = buildTeacherWeeklyView([{ studentId: 'S1', goal, completions }], { now: goal.dueAt - DAY });
+   assert.equal(row.goal, 3, 'the teacher table shows the count the grade used');
+-- 
+2.43.0
+
