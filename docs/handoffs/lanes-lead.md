@@ -87,6 +87,34 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 2026-12-25 20:08 UTC: sweep. TWO TESTS RED ON THE SECOND JOINED SET ALONE; where the sets stand; what is new
+
+**A FAULT ON THE BASE `92c7fee40ce2`, for the integrator (found by the student walk lane, 20:06 UTC; no lane's patch is in it; not checked by an audit yet).** Two platform tests are red on that commit alone. Each pins a count that another part of the same set changed; neither is a fault in the app by itself.
+1. `tests/platform/answerKeyAnswersEveryQuestion.test.mjs`, "every built-in question has an answer on the key": it asks for at least 2 x 1729 = 3458 questions and there are 3328. 5-OWN-LESSON-QUESTIONS (`4c5d09c6e`) took away `L1_Operations_on_Polynomials.json` and `L2_Dividing_Polynomials.json`. The test stops at that count, so the real checks behind it did not run.
+2. `tests/platform/choiceBoxKeysAreOptions.test.mjs`, "in the secure tests and every bank": it pins 85 choice boxes for grade 6 and 99 for grade 8; there are now 88 and 104 (the grade 6 and 8 path banks grew in the set). Someone should confirm the new boxes are right before the numbers are changed.
+No lane changes anything there.
+
+**The sets on `92c7fee40ce2`.**
+- Set B: joined there, `slice-patches/set-b-on-92c7fee/` on `claude/lane-polish-fixes-assignments-library` at `4a284b1daa`, 50 commits, end tree `e52967820af13583e02e33bc00e4b135f94bfce6`, ledger 0 in one step. 47 apply unchanged; 30, 31 (teacherNext.css) and 43 (RadicalWorkshop.jsx) had only a ledger record joined; git joined the two CI files itself. Its near tests, first load and six browser jobs there are queued; audit one is asked to prove "records only" by script. On the form before (`772cf6f344e3`): audit one TAKE as a whole, 5,977 of 5,977, 5 browser jobs passed, polish-screens running when the base moved. First load +4 and +4 bytes (student and teacher Home), asked of the owner as N51.
+- Set D: 16 files on the form before; being put on this base.
+- Set F (Q555): the teacher data lane joins rows 21, 23, 24 and 26. Row 24 is cut there with the CI step in it (see the row); the step has not run on this base yet.
+- Row 22: both forms are in the row; waits for E4.
+
+**Listed since the last sweep:** rows 24 to 32. Rows 25, 28 and 29 (sets C, A, E) are in the second joined set. Rows 27, 31 and 32 carry their trees on this base. Row 30 (the student screens ten) is being checked there.
+
+**For the integrator, new.**
+1. The survey lane's regression patch (O10) is cut on this base: `slice-patches/PATH-BANK-REGRESSION-TOLERANCE.on-second-set.patch`, `f08f0574a3c7b8bcd5bb09c1d3074eff9acd797f3a4af78f394b53f3eeb746c2`, tree `4315e3f118bca173185d9f1a2cff78ef86885020`; with audit two; its merge question is still owed to the owner.
+2. The CI file of typed words is in no base yet, so CI never runs `tests/browser/numberBoxWords.mjs`; the survey lane's `f3568bda05f1` applies on this base unchanged.
+3. The order of release between main as it is and the second joined set matters for one thing in row 1: detail with the owner, who is asked to pass it on.
+4. The coordinator walk lane's STUDENT-RECORDS patch was adding 397 bytes to teacher Home's first load; its attendance wording is taken out (0 bytes now, new cut `c79f56c70964`), so the approved T11 attendance line is NOT coming in that patch and polish row 613 is open again. The owner is told.
+5. The teacher-view walk's set 3 turns main's own `tests/platform/touchSurvivesScreenshots.test.mjs` red (one line of the lane's own browser journey; the app is not at fault) and its set 4 puts Mastery's buttons under the top bar at 320 wide and with large browser text. Both found by the worksheet audit; both sent back; neither is listed.
+6. EV-1 (switched off) is cut on this base: `d079324785a61379d00f1d6e863b165a72acbfb562f82386ea121d1d11894890`, tree `42b3c72718c4`; EV-1-VITE `5732286ef3f6ef9c68ed6f69a6be4fa7f2abebd3e65f85068de1e5e38078489b`; no product or test line changed from the cuts audit three confirmed.
+7. A new polish row, nobody's until 19:29 and now the worksheet lane's claim: in the new student view "Classwork, Question 3 of 4" still runs under Previous on a tablet held upright with the browser's own text at 150%.
+
+**Refusal (rule 3).** The accessibility lane: its permission check refused a command clearing its own 14 old files from its set folder (the path was a variable). Nothing ran, nothing was lost, it was not needed.
+
+**Owner's batch 3** is not answered. It now runs to N51 and has a group 19 (C1 to C9, nine small extras from the coordinator walk).
+
 ## 2026-12-25 19:59 UTC: the integrator's note of 20:05 taken. #1013 is merged; the base is the second joined set; set F
 
 Read at 19:57 UTC: pull request #1013 merged at 19:55 UTC; main is `c87620a6588f`, tree `cb866d289f51`, the same tree as `6a770f227557`. The integrator's page, section "To the lanes lead (25 December 2026, 20:05 UTC)", and the decisions page through Q556 ("Yes to Q551 to Q556").
