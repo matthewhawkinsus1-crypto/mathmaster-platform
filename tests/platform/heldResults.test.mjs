@@ -15,6 +15,7 @@ import { ACTIVITY_POLICIES } from '../../functions/shared/activityPolicies.mjs';
 import { deviceEntryForSkills, gradesForSkills, pageGradesForSkills } from '../../functions/shared/heldResults.mjs';
 import { getQuestionCredit, normalizeQuestionRecord, recordQuestionAttempt } from '../../functions/shared/attemptPolicy.mjs';
 import { teacherHistory } from '../../src/platform/history/teacherHistory.js';
+import { buildUnifiedMasteryProfiles } from '../../src/platform/mastery/unifiedMastery.js';
 
 const require = createRequire(import.meta.url);
 const { evidenceCollectionFor, questionIsHeld, resultsMayHaveBeenReleased } = require('../../functions/lib/heldResults.js');
@@ -167,4 +168,26 @@ test('every way a student\'s own page builds skills reads the grade record throu
     ['outcome.record', 'priorRecord'], // a step
     ['replacement', 'currentAssignmentGrades[currentQuestionIndex]'], // a new question
   ]);
+});
+
+test('with the harder-question rule on too, a held harder question is not in its count until the release', () => {
+  const question = (id, dok) => ({ questionId: id, type: 'algebra', dok, alignments: [{ framework: 'teks', code: 'A.5A', role: 'primary', evidenceLevel: 'assessed' }] });
+  // Fourteen easier questions right, a harder one tried and missed, and in the Quiz a harder one right.
+  const classwork = [...Array.from({ length: 14 }, (_, index) => question(`c${index}`, 2)), question('c14', 3)];
+  const quiz = [question('z0', 3)];
+  const held = {
+    id: 'a', schemaVersion: 5, sections: [{ role: 'classwork', questions: classwork }, { role: 'quiz', questions: quiz }],
+    questions: [...classwork.map((entry) => ({ ...entry, activityRole: 'classwork' })), ...quiz.map((entry) => ({ ...entry, activityRole: 'quiz' }))],
+  };
+  const answer = (isCorrect) => recordQuestionAttempt({ record: undefined, isCorrect, maximumAttempts: 5 }).record;
+  const grades = Object.fromEntries(held.questions.map((_, index) => [index, deviceEntryForSkills({ assignment: held, questionIndex: index, record: answer(index !== 14) })]));
+  const switches = ['__HELD_RESULTS_WAIT__', '__RECORD_RIGHT_BY_DOK__', '__MASTERED_NEEDS_HARDER_RIGHT__'];
+  const skill = (assignment) => buildUnifiedMasteryProfiles({ student: { id: 's', gradesByAssignment: { a: grades } }, assignments: [assignment] })['A.5A'];
+  switches.forEach((name) => { globalThis[name] = true; });
+  try {
+    const before = skill(held);
+    assert.deepEqual([before.accumulator.rightByDok, before.mastery.status], [{ 2: 14 }, 'Secure']);
+    const after = skill({ ...held, feedbackReleased: true });
+    assert.deepEqual([after.accumulator.rightByDok, after.mastery.status], [{ 2: 14, 3: 1 }, 'Mastered']);
+  } finally { switches.forEach((name) => { delete globalThis[name]; }); }
 });
