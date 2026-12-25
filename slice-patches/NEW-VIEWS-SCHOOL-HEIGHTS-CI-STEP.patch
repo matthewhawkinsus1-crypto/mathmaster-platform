@@ -1,29 +1,29 @@
 diff --git a/.github/workflows/student-runtime-browser-gates.yml b/.github/workflows/student-runtime-browser-gates.yml
-index 96a5b268d9300fab3d50724df38acf0fbb470f4e..ba84b7f83bfaac9c644bb99d7edd2b34524d98d9 100644
+index 96a5b268d9300fab3d50724df38acf0fbb470f4e..1e0be5329b322f09c6e82cbc8002c8a0b84d0f99 100644
 --- a/.github/workflows/student-runtime-browser-gates.yml
 +++ b/.github/workflows/student-runtime-browser-gates.yml
-@@ -546,6 +546,11 @@ jobs:
+@@ -540,6 +540,11 @@ jobs:
            PLAYWRIGHT_MODULE: playwright
            AUDIT_ORIGIN: "http://127.0.0.1:5199"
-         run: node tests/browser/day2NonuniqueJourneys.mjs
+         run: node tests/browser/day1SystemsJourney.mjs
 +      - name: Both new views on a school Chromebook, 560 to 768 tall
 +        if: ${{ !cancelled() }}
 +        env:
 +          PLAYWRIGHT_MODULE: playwright
 +        run: node tests/browser/newViewsSchoolHeights.mjs
- 
-   # Student pass 3's drivers, continued (see pass3-student-screens).
-   pass3-student-screens-2:
+       - name: "Day 2 non-unique 3×3 systems (#390, #392)"
+         if: ${{ !cancelled() }}
+         env:
 diff --git a/scripts/lib/ciAreas.mjs b/scripts/lib/ciAreas.mjs
-index dabf287f057b0d5176d827488e21049b165ef318..891046702f112e3606f44954c0df6cde62586c63 100644
+index dabf287f057b0d5176d827488e21049b165ef318..69aa9a14c2785f466169b207d370d67cce518b86 100644
 --- a/scripts/lib/ciAreas.mjs
 +++ b/scripts/lib/ciAreas.mjs
-@@ -320,6 +320,8 @@ export const CI_AREAS = {
-     'tests/browser/newStudentViewScreens.mjs',
+@@ -321,6 +321,8 @@ export const CI_AREAS = {
      // Submit on an untouched tool, both student views and the teacher's preview, on the same harness.
      'tests/browser/blankSubmit.mjs',
-+    // Both new views at a school Chromebook's heights, on the same harness.
-+    'tests/browser/newViewsSchoolHeights.mjs',
      'tests/browser/teacherWorkflow/newStudentView.vite.config.mjs',
++    // Both new views at a school Chromebook's heights, on the same harness (pass3-student-screens).
++    'tests/browser/newViewsSchoolHeights.mjs',
      'functions/shared/**',
      'tests/browser/mathEntryContract*',
+     // mathEntryContract grades typed radicals on these lessons' own keys,

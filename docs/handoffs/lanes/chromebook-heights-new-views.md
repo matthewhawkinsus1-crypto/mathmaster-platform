@@ -2,7 +2,20 @@
 
 Lane `chromebook-heights-new-views`, branch `claude/lane-chromebook-heights-new-views`. Newest entry on top.
 
-## 25 December 2026, 23:10 UTC: the CI step moves to a shorter job; five of five jobs pass
+## 25 December 2026, 23:09 UTC: the CI step fits beside the worksheet lane's, in either order
+
+`NEW-VIEWS-SCHOOL-HEIGHTS-CI-STEP` (WORKFLOW) is now sha256 `e06c99ea34fde785feba3f018cd72869d91e4bc003b97b24ee12777d8b233aba`; `a41064b233fc` is dead. That one clashed with the worksheet lane's `WORKFLOW-CI-RUNS-THE-NEW-VIEWS-SCREENS.patch` (`6bbeeda570dc`): both added at the end of `pass3-student-screens`. The step now stands before the Day 2 step, and its line in `ciAreas.mjs` one lower.
+
+On `1d0c8fcc1c88`, in the order of the entry below:
+
+| Without the worksheet lane's file | Tree after |
+| --- | --- |
+| heights, CI step, Live Challenge | `ac6fab2aebf6`, `16d557d99be0`, `674944e4c4c8` |
+| Warm-Up banner, left box, records last | `0817a5a60df1`, `2734532bb29b`, `53e9da1b75c091924f72a661db6c7ab2877ff585` |
+
+**With it, before all six or after all six: the same tree, `8ee28c2683989159624c0b9afecb40638e1c37ce`.** No step of the workflow is listed twice. There: ledger 0, 432 tests in the files that read the workflows or `ciAreas.mjs` pass. The job `pass3-student-screens` is queued on that tree, to measure its length with both.
+
+## 25 December 2026, 23:06 UTC: the CI step moves to a shorter job; five of five jobs pass
 
 **CI's browser jobs on `a76f6c2ec6d0` with all six files, tree `773b70548a06`: 5 of 5 pass.** `browser-focus-not-obscured`, `browser-accessibility-keyboard-and-names`, `student-runtime-4`, `pass3-student-screens-2` (with the new check in it), `polish-screens`.
 
