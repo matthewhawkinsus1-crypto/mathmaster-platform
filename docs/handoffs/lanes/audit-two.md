@@ -4,17 +4,17 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
+| **On the second joined set `692792e8d1e6`:** LIVE-CHALLENGE-LOCK-IN-SIGHT, second cut `c18df4f7d70e…`, tree `e6e3a8f5eb00` | **TAKE**, once the owner says yes and the lane's jobs are green. Both things I asked for are done. Replaces `2206bc0e6ad0`. **At 20:55 I wrote "NOT YET, the cut I read before". That was wrong: it is a new cut, and I had not read it** |
 | **The base moved to `692792e8d1e6`** (#1014), test files only | Every patch in the seven rows below that I took still applies unchanged there, and so does the regression patch: my words stand, new trees below. CHOICE-BOX-COUNTS is withdrawn: the integrator made the same change |
 | **On the second joined set `92c7fee40ce2`:** contacts and follow-ups `188b0b0d653d…`, tree `229308d3db45`, new code | **TAKE WITH CHANGES**, one: keep the list in `parentContactCenter.js`, not in a file of its own. As cut it adds 10 bytes to student Home's first load and 3 to teacher Home's; so placed, 0 and −19. The new line itself is right, driven on the real Firestore library and rules |
 | **On the second joined set:** question screen, SET-OF-ELEVEN `7a7205889ec4…`, tree `3170fd420d62` | **CONFIRMED: TAKE**, once its browser jobs are green. Records only. Replaces `eb9784258a54` |
 | **On the second joined set:** question screen, SET-OF-FIFTEEN `9367ddfbaed7…`, tree `bcf661e52dc2`, and ONE-SUBMIT-IN-WORK-VIEW `ed6c5a32388f…`, tree `00e3a669d064`, new code | **TAKE**, once its browser jobs are green and the owner has answered on the four. The new code is right on all 14 kinds of tool it reaches. Replaces `dcc2ee5ef3c2` |
 | **On the second joined set:** survey lane, CHOICE-BOX-COUNTS `1538e344a162…`, tree `aade9c09eedd`, tests only | **TAKE WITH CHANGES**, one: the reason beside each new number. The numbers are right |
-| **On the second joined set:** NEW-VIEWS-SCHOOL-HEIGHTS `b95dcbfd36c4…`, tree `025d53ee8709`, then its CI step `e9df9fe90e84…`, tree `579768049188` | **CONFIRMED: TAKE**, once the owner says yes and the lane's jobs are green; the CI step with the integrator's word. LIVE-CHALLENGE-LOCK-IN-SIGHT (`c18df4f7d70e…`) is the cut I read before: still **NOT YET** |
+| **On the second joined set:** NEW-VIEWS-SCHOOL-HEIGHTS `b95dcbfd36c4…`, tree `025d53ee8709`, then its CI step `e9df9fe90e84…`, tree `579768049188` | **CONFIRMED: TAKE**, once the owner says yes and the lane's jobs are green; the CI step with the integrator's word. |
 | **On the second joined set:** solver lane, QUESTION-DIALOG-AFTER-LEAVING `4b63d36e7130…`, tree `6871fea43afd`; START-OVER `0affa8e6c125…` on top, tree `7a76f722cdcb` | **CONFIRMED**, records only. The first: **TAKE**. The second: TAKE, once the owner has settled the button's word |
 | **On the second joined set:** chance failures, D6, work-view-turn-finding-names-what-changed `d20ac2f2205d…`, tests only, tree `b81b5a247d99` | **TAKE.** It finds no cause and says so. What fails is what failed before; the finding now says what changed. D3 and D4 apply unchanged: still TAKE; all three together `cb9a0891d1ae` |
 | **On the second joined set `92c7fee40ce2`:** survey lane, PATH-BANK-REGRESSION-TOLERANCE `f08f0574a3c7…`, tree `4315e3f118bc` | **CONFIRMED: TAKE**, once the lane's run is green. The owner's yes to build is O10. Needs no join file. Replaces `535ffcd67190` and `34180721fdf1` |
 | **Two platform tests red on the second joined set alone:** `choiceBoxKeysAreOptions` and `answerKeyAnswersEveryQuestion` | **The content is right; the pinned counts are old.** 85 to 88, 99 to 104, and 1729 to 1664, each with its reason beside it. With those three numbers both files pass whole |
-| **On #1013's head:** LIVE-CHALLENGE-LOCK-IN-SIGHT `2206bc0e6ad0…` | **NOT YET.** It helps, but in the app itself the button is still cut at 560 under a question of one line: the lane measured on a page without the student's name bar |
 | **On #1013's head:** chance failures, D4, second cut `bc55ca198373…`, tree `f849ea97352e`, tests only | **TAKE.** My change is in, in a better shape: the second missed press in a run stops it red at once. Replaces `0a33402f8d96` |
 | Chance failures, D3, the TEAMS Unlink journey, `ab985cbd55e3…`, tests only | **TAKE.** Nothing is loosened. What it waits for is a small fault of the app's, below: real, but no person's hand is quick enough at any speed I tried |
 | **SET E, marks (Q544),** read as a whole on #1013's head `3ddc815015ae`: five files, end tree `1375e8140c48` | **TAKE**, once the lane's counts are in: its test files, eleven emulator suites and browser jobs on the end tree. The joining changed records only. Two conditions at the release, below |
@@ -183,6 +183,33 @@ Seen in local builds with made-up data, at 1366x768, drawn in Inter. Newest firs
 | The same screen, after one scroll | Slices of the page show between the top bar, the question bar and the pinned task: half of "Transformations Lab" and half of the "Open Work View" button | yes | student | not known | the same |
 | Transformations Lab after a wrong Submit (one-question test page, not the app) | Two messages under each other say the same thing: "Not yet", then "Not quite" in a red box | no | student | `src/tools/transformations/TransformationsLab.jsx`, `feedbackBlock`; the red box's file is not known | one made-up match question |
 | Transformations Lab, Grab the Graph on, as the question opens | The names "vertex" and "arm" sit on the axis numbers and the target line | no | student | `src/tools/transformations/grab/GrabTheGraph.jsx`, `place` in `handle` (on the lane's branch) | the same |
+
+### LIVE-CHALLENGE-LOCK-IN-SIGHT, second cut: TAKE once the owner says yes
+
+**A mistake of mine, put right.** At 20:55 I gave this file "NOT YET" as the cut I had read before. The lane's page said it "applies unchanged", and I took that to mean the file was unchanged. I had not compared the two. The lead asked, and I have now read it.
+
+**Covers:** `claude/lane-chromebook-heights-new-views` at `6a121bfd8`, sha256 `c18df4f7d70edd3132b6cdd54f70e856c8e1c7ce6fb26b1a7837d4d779ad51f6`. On `692792e8d1e6`: tree `e6e3a8f5eb00`; ledger 0; its own tests and the ledger's 17, 0 fail. First load by content: 0, 0, 0.
+
+**In the browser,** 1366 wide, the app's own student screen with the name bar on it, a round open, my sealed network, nothing reached a real host. Where "Lock In Answer" ends, in pixels:
+
+| Question | Today's view | New view | New view on the base |
+| --- | --- | --- | --- |
+| one line | 489 | 546 | 717 |
+| one line with maths, as the check opens it | 491 | 548 | 717 |
+| one line with a fraction | 503 | 560 | 728 |
+| two lines at 768 tall; three when the window is short | 546 | 603 | 749 |
+| a typed answer | 449 | 506 | 629 |
+
+- So at 560 tall the button is in sight in today's view for all five, and in the new view for all but the longer question. On the base it is in sight for none of them there.
+- No choice is cut, none is under 40 pixels, none lies over another or over the button, and nothing scrolls sideways. At 768 nothing moves.
+- At text a quarter larger, today's view: a one-line question fits at 560.
+- The check now runs in the app, under the name bar, with a line to spare. Green on this cut at 633, 600 and 560; with the base's styles put back, red at all three. It opens today's view only. With the new line that puts the question beside its standard taken out it stays green: that line is not held by a check.
+
+**For the owner's question, one thing to know.** The words now sit in a column beside the standard and kind, so a question can take a line more than before. A question of two lines that becomes three ends 3 pixels below a 600 window in the new view, and its button is almost wholly below at 560. "One or two lines" is true of the lines as they then fall. Every question I tried still ends higher than on the base.
+
+**In plain words, for the owner:** in a Live Challenge on a short Chromebook window, may the spacing be tighter, and the question start beside its standard and kind, so that "Lock In Answer" is on the screen with the choices?
+
+**Not run:** the lane's four jobs, other browsers, a round sent to the emulators.
 
 ## The base moved to `692792e8d1e6`, 25 December, 20:55 UTC
 
