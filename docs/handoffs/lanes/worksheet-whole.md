@@ -9,6 +9,7 @@ Branch `claude/lane-worksheet-whole`, from `main` at `870b3d78159b`. Newest firs
 - **The fault is wider than the row:** a phone, a tablet and a laptop alike. Grades, Home and an assignment's page opened as far down as the page before had been left. The Recovery lane met it too: the result page after a press on Grades opened 157 to 259 px down, a Recovery 158 to 562. That lane leaves the scroll to this patch.
 - **The cure is in the view's own frame:** App writes one history entry for each page opened by a press, and the frame scrolls just after it. Scrolled before, Back would lose the student's place; the check caught that in the first try.
 - `newStudentViewScreens.mjs` whole: 70 of 70 on the first cut; six lines more since, for the timed Recovery, run by themselves, 12 of 12 for Recovery. Three sizes, and two for a Recovery; without the change every "opens at its top" is red, and Back is green. Ledger, order test and lint 0.
+- First load 0 bytes, and the whole built site is the same file for file with the switch off. 551 platform files that read these files, the browser checks or the source: 5,497 tests, 0 fail, on the cut before the timed Recovery was added to the browser check; the tests that read that check ran again, 66 of 66.
 - **For the lead:** no workflow runs `newStudentViewScreens.mjs`; it only stands in `ciAreas.mjs` as a file that starts jobs. A line beside `newStudentViewBarText.mjs` in `student-runtime-browser-gates.yml` would hold it. `.github/` is not this lane's.
 
 ## 2026-12-25, 21:08 UTC: second pass of the printed sheets on the second joined set
@@ -36,7 +37,7 @@ Every built-in lesson, three sheets each, laid out in a browser on `692792e8d1e6
 | `NEW-VIEW-SAYS-WHERE-AT-LARGER-TEXT.patch` | `8c8bc58c0f3fd6016731a87b9cdb107825091a649696f8b5dfb092131bc2438a` | `7ef0c3e979df` on `85b3896e3396` |
 | `JOIN-WITH-85e273ff.RECORDS-ONLY.patch`, for one pull request | `c9e0228dff5dd8bc6f2d6bc5b2f341d038f724059d01d3ba7335c979df5d7e5a` | `ff8fb58001cf` |
 
-Ledger 0 on its parent, and 0 over the two with the join; order test and lint 0; 328 platform files that read these files or the browser checks, 3,294 tests, 0 fail. `newStudentViewBarText.mjs` whole: 84 of 84 lines, and red without the change. Three planted faults red. `85e273ffdf0b` by itself leaves `touchSurvivesScreenshots.test.mjs` red, by one screenshot in its browser check; this patch mends that line. Running: `polish-screens` and `pass3-student-screens-2`.
+Ledger 0 on its parent, and 0 over the two with the join; order test and lint 0; 328 platform files that read these files or the browser checks, 3,294 tests, 0 fail. `newStudentViewBarText.mjs` whole: 84 of 84 lines, and red without the change. Three planted faults red. `85e273ffdf0b` by itself leaves `touchSurvivesScreenshots.test.mjs` red, by one screenshot in its browser check; this patch mends that line. `pass3-student-screens-2`, which runs it, passed in CI's own steps at 21:27; `polish-screens` is running.
 
 ![Before and after, a tablet held upright at 150% text](worksheet-whole/question-row-at-150-before-after.png)
 
