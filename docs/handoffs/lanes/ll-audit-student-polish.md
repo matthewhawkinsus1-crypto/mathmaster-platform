@@ -4,6 +4,17 @@ The audit lane for the student polish patches. It builds nothing and fixes nothi
 
 ## Verdicts
 
+### 25 Dec 18:37 UTC: the student walk's seven on the new base `3ddc815015ae`: the TAKE stands
+
+`claude/lane-walk-new-student-view` at `58cfce75967b`; the seven together `299b4841e9ba`.
+
+- **1, 2, 4, 6, 7, 9:** the same files I read on `ec2d0ec5700a`.
+- **5, `cacc4c27eff6`:** its ledger record joined with the base's; code, tests, note, keys, boxes and reasons are the same.
+- **8 is withdrawn by its lane:** it says that on this base larger text is applied twice in the new student view, and that the frame lane's SV-2e is the cure. That is the lane's measure, not mine.
+- **The base under them:** of the files the seven change, only `ChallengeStudentShell.jsx` is different here, in another part of the file (where the keyboard goes at the end of a game).
+
+**Ran:** ledger from the base over the seven 0; the 116 platform test files that name a changed file, 1,344 of 1,344. **Not run by me:** any browser on this base, `polish-screens`, any full suite. **Owed by the lane:** its 17 CI jobs on `299b4841e9ba`, `polish-screens` among them.
+
 ### 25 Dec 18:33 UTC: Safari lane's six on the new base `3ddc815015ae` (#1013's head): all TAKE
 
 `claude/lane-safari-firefox-new-views` at `a3d8476f4efe`, `slice-patches/on-1013/`; the six together `a76dcb98a92a`. These replace every earlier hash of the lane.
