@@ -18,7 +18,8 @@
  *
  * Plays back: answer boxes, tables, ordered pairs, and systems and formulas with a typed answer. Solves (lessonSecondWay.mjs):
  * straight-line equations and inequalities in the step solver, with absolute values if there are any; systems of two or three
- * linear equations; an inequality to graph on a number line; and one, two or three inequalities to graph in x and y. Everything else says plainly that it is not read yet.
+ * linear equations; an inequality to graph on a number line; one, two or three inequalities to graph in x and y; and equations with one root. Everything
+ * else says plainly that it is not read yet.
  *
  * Nothing calls this yet. The result screen (AI_DRAFT_CHECKS) will. Pure: no network, no clock, and it changes no question.
  */
@@ -27,6 +28,8 @@ import { latexToExpression } from './algebra/latexToExpression.mjs';
 import { evaluate } from './algebra/safeMath.mjs';
 import { halfPlane, holdsAt, pointsIn, regionOf, sameHalfPlane, wrongAbout } from './lessonHalfPlanes.mjs';
 import { linearSolutionOf, readNumber } from './lessonKeyChecks.mjs';
+import { isSupportedRadicalEquation } from './toolMath/algebra-relations/radicalEquationShape.mjs';
+import { readRadical, sameWritten, wrongInWork } from './lessonRadicals.mjs';
 import { plainRelation, sameEquations, sameSolutionSet, solveLinearSystem, solveRelation } from './lessonSecondWay.mjs';
 import { isFamilyBackedQuestion, resolveFamilyQuestionInstance } from './questionFamilyInstance.mjs';
 import { multiAnswerFields, tableEditableKeys } from './ordinaryResponseGrading.mjs';
@@ -58,7 +61,7 @@ export const typedNumber = (value) => {
   if (Math.abs(value) < 1e-9) return '0';
   for (let below = 1; below <= 1000; below += 1) {
     const above = Math.round(value * below);
-    if (Math.abs(value - above / below) <= 1e-9 * Math.max(1, Math.abs(value))) return below === 1 ? String(above) : `${above}/${below}`;
+    if (Math.abs(value - above / below) <= Math.max(1e-9, 1e-14 * Math.abs(value))) return below === 1 ? String(above) : `${above}/${below}`;
   }
   return String(value);
 };
@@ -188,11 +191,11 @@ const AN_OUTCOME = /\b(?:no solution|infinitely many solutions|every value does)
 const NAMES_THE_CHOICE = /\b(?:decide|tell|if no value)\b/;
 const fits = (phrases, part) => phrases.some((one) => one.test(part));
 /** One part of a sentence: a phrase above, or two of them joined by "and", "then" or "or". */
-const isPlainPart = (part) => fits([...ASKS_NO_MORE, ...ASKS_TO_SOLVE, ...ASKS_TO_GRAPH], part)
-  || [...part.matchAll(/ and then | and | then | or /g)].some(({ index, 0: joint }) => isPlainPart(part.slice(0, index)) && isPlainPart(part.slice(index + joint.length)));
+const isPlainPart = (part, more = []) => fits([...ASKS_NO_MORE, ...ASKS_TO_SOLVE, ...ASKS_TO_GRAPH, ...more], part)
+  || [...part.matchAll(/ and then | and | then | or /g)].some(({ index, 0: joint }) => isPlainPart(part.slice(0, index), more) && isPlainPart(part.slice(index + joint.length), more));
 
 /** The mathematics in the sentence, its parts, and whether every part is plain. */
-const readWords = (prompt, unknowns) => {
+const readWords = (prompt, unknowns, more = []) => {
   const relations = [];
   let readable = true;
   const mathematics = (piece) => {
@@ -220,7 +223,7 @@ const readWords = (prompt, unknowns) => {
   // "No solution" is one of the outcomes to choose from, or it is an answer. Only a sentence that says which is plain.
   if (read.toLowerCase().replace(/\s+/g, ' ').split(/[.!]/).some((one) => AN_OUTCOME.test(one) && !NAMES_THE_CHOICE.test(one))) readable = false;
   const parts = read.toLowerCase().split(/[.,;:!—–]/).map((part) => part.replace(/\s+/g, ' ').trim().replace(/^(?:and then|and|then|or) /, '')).filter(Boolean);
-  return { relations, parts: readable ? parts : ['?'], plainWords: readable && parts.every(isPlainPart), asks: (phrases) => parts.some((part) => part.split(/ and then | and /).some((one) => fits(phrases, one)) || fits(phrases, part)) };
+  return { relations, parts: readable ? parts : ['?'], plainWords: readable && parts.every((part) => isPlainPart(part, more)), asks: (phrases) => parts.some((part) => part.split(/ and then | and /).some((one) => fits(phrases, one)) || fits(phrases, part)) };
 };
 /** "x = 7" or "x > 0" by itself: what someone claims, or a limit. It is not the question to solve. */
 const isClaim = (relation, unknown) => {
@@ -372,19 +375,19 @@ const factsOfExample = ({ instruction = '' }, unknowns, ofRelations) => {
   const opening = EXAMPLE_OPENS.exec(instruction)?.[1];
   if (!opening) return null;
   const { relations } = readWords(opening, unknowns);
+  if (ofRelations) return ofRelations(relations);
   if (unknowns.length === 1) {
     const { unknown, pieces } = relations.length === 1 ? solveRelation(relations[0]) : {};
     return pieces ? { unknowns: [unknown], ...factsOfSet(unknown, pieces) } : null;
   }
-  if (ofRelations) return ofRelations(relations);
   const solved = solveLinearSystem(relations);
   return solved.kind ? { unknowns: solved.unknowns, ...factsOfSystem(solved) } : null;
 };
 /** What a line of work says that is not so, in words for the teacher; or null. */
-const wrongLine = (lines, unknowns, { isRightValue, kind, wrongIn }) => {
+const wrongLine = (lines, unknowns, { isRightValue, kind, wrongIn, heldAgainst = 'graph' }) => {
   if (wrongIn) {
     const wrong = lines.map(wrongIn).find(Boolean);
-    return wrong ? `says ${wrong}. MathMaster could not match that to the graph, so please read it.` : null;
+    return wrong ? `says ${wrong}. MathMaster could not match that to the ${heldAgainst}, so please read it.` : null;
   }
   const claim = lines.flatMap((words) => claimsIn(words, unknowns)).find(({ name, sign, value }) => !isRightValue(name, value, sign));
   if (claim) return `says ${claim.name} ${claim.sign} ${typedNumber(claim.value)}. That is not the solution, so please read it.`;
@@ -647,9 +650,103 @@ const setText = (unknown, pieces) => {
   }).join(' or ');
 };
 
+/*
+ * AN EQUATION WITH ONE ROOT, in the step solver or in the sign-and-solution tool. How the words tell the student to work must fit
+ * the equation too: "cube both sides" of a square root is wrong, and "check both candidates" needs two.
+ */
+const ORDINALS = { 4: 'fourth', 5: 'fifth', 6: 'sixth', 7: 'seventh', 8: 'eighth' };
+const radicalPhrases = ({ index, alone: [r], candidates }) => {
+  const root = `(?:radical|root|${index === 2 ? 'square root' : index === 3 ? 'cube root' : `${ORDINALS[index]} root`})`;
+  const raise = index === 2 ? 'square' : index === 3 ? 'cube' : `raise both sides to the ${ORDINALS[index]} power`;
+  const original = '(?: in the original equation)?';
+  return phrase(
+    `(?:isolate|get) (?:the ${root}|it)(?: alone)?(?: first)?`, index > 3 ? raise : `${raise}(?: both sides)?`, `check(?: (?:it|(?:every|each|your|the) (?:candidate|solution|answer)))?${original}`, 'watch what the isolated (?:square )?root equals',
+    ...(candidates.length === 2 ? [`check both(?: candidates| answers)?${original}`] : []),
+    ...(r ? ['solve the quadratic(?: by factoring)?', ...(candidates.length === 2 ? ['squaring gives a quadratic with two candidates'] : [])] : []),
+    ...(candidates.filter((value) => !Number.isInteger(value)).length === 1 ? ['one candidate is a fraction', 'the quadratic you get has a fraction as one candidate'] : []),
+  );
+};
+const NO_RADICAL = 'MathMaster could not solve it';
+
+/** What both tools share. `shown` is the equation the tool holds. The words must show the same one. */
+const solveRadical = (question, shown, readToo, mark) => {
+  if (shown.reason) return LOOK(`${NO_RADICAL}: ${shown.reason}.`);
+  const { unknown, candidates, solutions } = shown;
+  const [set, extra] = [solutions, candidates.filter((value) => !solutions.includes(value))].map((values) => values.flatMap(justTheValue));
+  const answer = `${setText(unknown, set)}${extra.length ? ` (${setText(unknown, extra)} ${extra.length > 1 ? 'are' : 'is'} extraneous)` : ''}`;
+  const { relations, plainWords, asks } = readWords(question.prompt, [unknown], radicalPhrases(shown));
+  const inWords = relations.map(readRadical);
+  // Another equation in the words, with another answer. One that cannot be read is left to the teacher.
+  if (inWords.length === 1 && inWords[0].candidates && (inWords[0].unknown !== unknown || !sameSolutionSet(inWords[0].solutions.flatMap(justTheValue), set))) return REFUSED(THE_WORDS_DISAGREE, answer);
+  const compare = (stated) => {
+    const said = stated?.[NOT_A_SOLUTION];
+    const value = said === undefined ? null : readNumber(said.replace(/−/g, '-'));
+    return value !== null && !extra.some((piece) => near(piece.min, value)) ? 'different' : compareSet(unknown, set)(stated);
+  };
+  const factsOf = (one) => ({ unknowns: [one.unknown], wrongIn: (words) => wrongInWork(words, one), heldAgainst: 'equation' });
+  const ofRelations = (its) => { const one = its.length === 1 ? readRadical(its[0]) : {}; return one.candidates ? factsOf(one) : null; };
+  const problem = writtenAnswerProblem(question, compare, answer)
+    || (plainWords && asks(ASKS_TO_SOLVE) && inWords.every((one) => one.candidates && sameWritten(one, shown)) ? null : LOOK(READ_THE_WORDS, answer))
+    || otherPartsProblem(question, [unknown], { ...factsOf(shown), ofRelations }, answer, readToo);
+  return problem || mark(answer);
+};
+
+const solveRadicalRelation = (question, source) => {
+  const read = readRadical(source);
+  return solveRadical(question, read, [], (answer) => {
+    // A root written as a power, or a sixth root, is marked as an ordinary equation: the tool never asks to check a candidate.
+    if (!isSupportedRadicalEquation(source, { variable: read.unknown })) return LOOK('MathMaster solved this. The step solver does not ask the student to check each candidate of an equation written this way, so please try it yourself.', answer);
+    const { unknown, candidates, solutions, sides } = read;
+    const isSolution = (value) => solutions.includes(value);
+    const work = ({ reached = candidates, said = solutions, turned = false, slip = 0 }) => ({
+      relation: finishedRelation(unknown, reached.flatMap(justTheValue)),
+      awaitingSymbolDecision: false,
+      candidateChecks: candidates.map((value, index) => ({ candidate: typedNumber(value), left: typedNumber(sides[index][0] + slip), right: typedNumber(sides[index][1]), choice: isSolution(value) !== turned ? 'valid' : 'extraneous' })),
+      solutionSet: { none: !said.length, values: said.map(typedNumber) },
+    });
+    return solveAndMark({
+      question, toolId: 'stepAlgebra', answer, right: work({}),
+      wrong: [work({ said: solutions.length ? [] : candidates }), work({ said: [Math.max(...candidates) + 1] }), work({ turned: true }), work({ slip: 1 }), work({ reached: candidates.map((value) => value + 1) }), ...(solutions.length && solutions.length < candidates.length ? [work({ said: candidates })] : [])],
+    });
+  });
+};
+
+/** The tool holds the equation as numbers. They are put into words here, so that one reading serves both. */
+const radicalOf = ({ variable, index = 2, coefficient = 1, radicand = {}, outside = 0, rhs = {} }) => {
+  const letter = /^[a-z]$/.test(variable) ? variable : 'x';
+  return `(${coefficient})*nthRoot((${radicand.m ?? 1})*${letter}+(${radicand.b ?? 0}),${index})+(${outside}) = (${rhs.m ?? 0})*${letter}+(${rhs.b ?? 0})`;
+};
+const solveRadicalStages = (question) => {
+  // With none of its own, the tool would show its sample.
+  if (!question.radicalEquation) return LOOK('MathMaster cannot check this kind of question yet. Please solve it yourself.');
+  const read = readRadical(radicalOf(question.radicalEquation));
+  return solveRadical(question, read, ['radicalEquation'], (answer) => {
+    const { unknown, index, alone: [r, s], candidates, solutions, sides } = read;
+    const side = r ? `(${typedNumber(r)})*${unknown}+(${typedNumber(s)})` : typedNumber(s);
+    const values = (some) => some.map(typedNumber).join(', ');
+    const right = {
+      isolated: side, raised: r ? `(${side})^2` : typedNumber(s ** index), candidates: values(candidates),
+      rows: candidates.map((value, at) => ({ left: typedNumber(sides[at][0]), right: typedNumber(sides[at][1]), decision: solutions.includes(value) ? 'solution' : 'extraneous' })),
+      finalAnswer: values(solutions), noRealSolution: !solutions.length,
+    };
+    const [first, ...others] = right.rows;
+    return solveAndMark({
+      question, toolId: 'signSolutionAnalyzer', answer, right,
+      wrong: [
+        { ...right, isolated: `${side}+1` }, { ...right, raised: `${right.raised}+1` }, { ...right, candidates: values(candidates.map((value) => value + 1)) },
+        { ...right, rows: [{ ...first, decision: first.decision === 'solution' ? 'extraneous' : 'solution' }, ...others] }, { ...right, rows: [{ ...first, left: `${first.left}+1` }, ...others] },
+        solutions.length ? { ...right, finalAnswer: '', noRealSolution: true } : { ...right, finalAnswer: right.candidates, noRealSolution: false },
+        { ...right, finalAnswer: values([Math.max(...candidates) + 1]), noRealSolution: false },
+      ],
+    });
+  });
+};
+
 const solveRelationQuestion = (question) => {
   if (list(question.algebraPrompts).length) return LOOK('It asks for more than the solution, and MathMaster cannot check the rest yet.');
-  const { unknown, pieces, equation, reason } = solveRelation(relationSourceFromQuestion(withPromptRelationSource(question)));
+  const source = relationSourceFromQuestion(withPromptRelationSource(question));
+  if (readRadical(source).candidates) return solveRadicalRelation(question, source);
+  const { unknown, pieces, equation, reason } = solveRelation(source);
   if (reason) return LOOK(`MathMaster could not solve it: ${reason}.`);
   const answer = setText(unknown, pieces);
   const problem = writtenAnswerProblem(question, compareSet(unknown, pieces), answer) || wordsProblem(question.prompt, unknown, pieces, answer)
@@ -718,6 +815,7 @@ const check = (question) => {
   if (['orderedPair', 'system', 'literal'].includes(question.type)) return playBackOne(question);
   if (question.type === 'stepAlgebra' && resolveStepAlgebraMode(question) === 'equation') return solveEquationQuestion(question);
   if (question.type === 'stepAlgebra' && resolveStepAlgebraMode(question) === 'relation') return solveRelationQuestion(question);
+  if (question.type === 'signSolutionAnalyzer' && question.mode === 'radicalSolve') return solveRadicalStages(question);
   if (question.type === 'intervalNumberLine') return solveNumberLine(question);
   if (question.type === 'systemsWorkspace' && question.mode === 'algebraic') return solveAlgebraicSystem(question);
   if (question.type === 'systemsWorkspace' && question.mode === 'linear') return solveGraphedSystem(question);

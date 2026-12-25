@@ -276,7 +276,9 @@ test('an inequality, and an absolute value, in the step solver', () => {
   says(relation('2|x + 1| - 3 = 7'), 'checked', 'x = -6 or x = 4');
   says(relation('|x| = -3'), 'checked', 'no solution');
   says(relation('3(x - 2) + 2 = x + 2(x - 2)'), 'checked', 'all real numbers');
-  says(relation('\\sqrt{x + 4} + 2 = x'), 'needsYourLook', '', /straight-line/);
+  // One root is solved (lessonRadicals.test.mjs). Two roots, or a square, are not read.
+  says(relation('\\sqrt{x + 4} + 2 = x'), 'checked', 'x = 5 (x = 0 is extraneous)');
+  for (const unread of ['\\sqrt{x + 4} + \\sqrt{x} = 4', 'x^2 = 9']) says(relation(unread), 'needsYourLook', '', /straight-line/);
   says(relation('x - 4 < 3', { prompt: 'Solve $x - 4 \\le 3$.' }), 'couldNotBeUsed', 'x < 7', /do not have the same answer/);
   says(relation('x - 4 < 3', { prompt: 'Solve x − 4 < 3. Then graph its solution.' }), 'checked');
   says(relation('x - 4 < 3', { answer: 'x < 8' }), 'couldNotBeUsed', 'x < 7', /got a different one/);

@@ -82,11 +82,11 @@ export const pointsIn = (words) => [...plainRelation(words).matchAll(POINT)].map
 const SIDE = String.raw`(?=[-+*/^().\s]*[\dxy])(?:[-+*/^().\d\s]|(?<![A-Za-z])[xy](?![A-Za-z])|(?<=\d)[xy](?![A-Za-z]))+`;
 const WORKS = String.raw`(?:works?\b|satisf(?:y|ies)\b|makes? (?:it|them|both|the inequality|each inequality|both inequalities) true)`;
 const TOKEN = new RegExp([
-  String.raw`(?<axis>\bcross(?:es)? [xy] = 0 at (?:${NUMBER}|¶))`, String.raw`(?<nth>\b(?:first|second|third)(?= (?:line|inequality|boundary)))`,
+  String.raw`(?<axis>\bcross(?:es)? [xy] = 0 at (?:${NUMBER}|¶)|\by-intercept is (?:at )?¶)`, String.raw`(?<nth>\b(?:first|second|third)(?= (?:line|inequality|boundary)))`,
   String.raw`(?<leftOut>\bline (?:is|are) (?:not (?:included|part of|a solution|in the)|left out)|\bpoints on the line are (?:not|left out))`, String.raw`(?<included>\bline (?:is|are) (?:also )?(?:included|part of|in the solution)|\bpoints on the line are (?:also )?(?:included|solutions))`,
   String.raw`(?<fails>\b(?:does not|doesn['’]t|do not|cannot) ${WORKS}|\bfails\b(?! the)|\bmakes? (?:it|the inequality) false)`, String.raw`(?<works>\b${WORKS}(?! (?:neither|only|one|the (?:first|second|third)|if)))`,
   String.raw`(?<relation>${SIDE}(?:<=|>=|=|<|>)${SIDE})`, '(?<symbol><=|>=|<|>)', String.raw`(?<style>\b(?:solid|dashed)\b)`, String.raw`(?<side>\b(?:above|below)\b|\bto (?:the|its) (?:left|right)\b|\bshaded? (?:left|right)\b|\b(?:left|right) (?:side|half)\b)`,
-  String.raw`(?<all>\b(?:both|all|every|each|two|three)\b)`, String.raw`(?<shade>\bshad\w*)`, String.raw`(?<unbounded>\bunbounded\b)`, String.raw`(?<bounded>\bbounded\b|\bclosed in\b)`,
+  String.raw`(?<all>\b(?:both|all|every|each|two|three)\b(?! points))`, String.raw`(?<shade>\bshad\w*)`, String.raw`(?<unbounded>\bunbounded\b)`, String.raw`(?<bounded>\bbounded\b|\bclosed in\b)`,
   String.raw`(?<none>\bno solutions?\b)`, String.raw`(?<meet>\bcorners?\b|\bmeets?\b|\bintersects?\b|\bcross(?:es)?(?= at))`, String.raw`(?<plot>\bplot\b|\bthrough\b)`, String.raw`(?<notSolution>\b(?:not (?:a solution|in the (?:overlap|region))))`,
   String.raw`(?<solution>\b(?:is|are) (?:a solution|in the (?:overlap|region))\b)`, String.raw`(?<outside>\b(?:without|away from|not (?:hold|contain|have)) ¶)`, String.raw`(?<holding>\b(?:with|containing|contains|holds?|holding|has|includes|including) ¶)`, '(?<point>¶)',
   String.raw`(?<slope>\bslope (?:is|of|=) ${NUMBER})`, String.raw`(?<intercept>\by-intercept (?:is|of|=) ${NUMBER})`,
@@ -183,7 +183,7 @@ export const wrongAbout = (words, planes, region, testPoint = null) => {
       }
       if (groups.axis) {
         whole = false;
-        const upright = found.includes('x = 0');
+        const upright = /x = 0|y-intercept/i.test(found);
         const at = found.endsWith('¶') ? points[nextPoint] : null;
         if (at) { nextPoint += 1; last = { point: at }; }
         const value = at ? null : evaluate(new RegExp(`${NUMBER}$`).exec(found)[0]);
