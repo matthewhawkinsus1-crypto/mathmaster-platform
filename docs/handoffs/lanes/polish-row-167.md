@@ -2,7 +2,21 @@
 
 **The owner said yes to four rows here on 24 December, 00:37 UTC (Q347):** 167, 446 for the Bell Schedule, 475, and 476 as option A. I read it in `docs/commercial/owner-decisions.md` at `24cc8422e` and on the page answered, `docs/commercial/owner-polish-eight-groups.md` at `dd806fbbd`, with the long list it links to. **It is a yes to merge once checks are clean. It is not a release.** The integrator merges.
 
-## The newest base: the integrator's second joined set, `92c7fee40ce2` (tree `4332f4695177`), told 20:00 UTC on 25 December
+## Where the six stand on the second joined set's newest head, `28507a816231` (tree `5510b7af0109`), 25 December, 21:50 UTC
+
+**All six apply unchanged,** the same files as in the table below; ledger 0 at each step. Trees in order: `1dc65cf9ca04`, `7ae121299537`, `4b6a0e9f596a`, `653776681e7a`, `8a72a07457f15b791d0757337bb3c594f788a639` (the five), **`b8bbcc271c84dc93bcaca4f1e42315bc81942b26` (the six).**
+
+| Check | Tree | Result |
+| --- | --- | --- |
+| The full platform suite, 2,668 files behind the guard | `2d617bdf478e`, on `92c7fee40ce2` | 24,465 run, 24,454 pass, **9 fail, all nine the base's own,** 2 skipped (they need a Firestore emulator) |
+| The six files those nine are in | `92c7fee40ce2` alone | the same nine fail, by name |
+| The same six files | `b8bbcc271c84` | 52 of 52: the integrator's four later commits mend the counts |
+| The platform tests those commits changed, and my own, `touchSurvivesScreenshots` among them | `b8bbcc271c84` | 180 of 180 |
+| Ten browser jobs, `polish-screens` among them | `e0787f437bfe`, on `3ddc815015ae` | 10 of 10 pass, no alarm |
+
+**Running on `b8bbcc271c84` since 21:50 UTC:** my own checks in both student views, then six browser jobs: `polish-screens`, `submit-and-finish`, `student`, `student-runtime-2`, `pass3-student-screens-2`, `keyboard-and-names`. The Submit rule on the question screen is new on this base. The full suite is not repeated.
+
+## The base before it: the integrator's second joined set, `92c7fee40ce2` (tree `4332f4695177`), told 20:00 UTC on 25 December
 
 #1013 is merged. **L is cut again** for the ledger record of `QuestionEngine.jsx`, and the sixth for the fault below; the other four apply unchanged. Ledger 0 at each step and over the six, own tests and `switchLedger` 76 of 76.
 
