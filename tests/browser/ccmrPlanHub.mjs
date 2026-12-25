@@ -18,6 +18,8 @@
 //   5. TAP TARGETS. Every control at least 44px each way; a checkbox counts
 //      as its whole label, which is what a thumb actually hits.
 //   6. WHITE SCREEN. Any thrown error, console error or blank render.
+//   7. THE SEARCH BOX. Its example words fit the box, and each finds something
+//      (polish walk row 480).
 //
 // NO PRODUCTION CONTACT: every non-localhost request is aborted at the browser.
 
@@ -192,6 +194,41 @@ for (const device of VIEWPORTS) {
   if (!/Math/.test(seen.text) || !/Back to course path/.test(seen.text)) opened.push('the pathway detail did not open');
   check(`${device.name}/student-pathway-open`, seen, {}, opened);
   await screenshotKeepingTouch(page, { path: `${process.env.SCREENSHOT_DIR || '/tmp'}/ccmr-${device.name}-pathway.png`, fullPage: true });
+
+  // THE SEARCH BOX (7).
+  await page.evaluate(() => window.__mmCcmrScene('teacherNoPlan'));
+  await page.waitForTimeout(150);
+  await page.evaluate(() => window.__mmCcmrScene('student'));
+  await page.waitForTimeout(300);
+  const searching = [];
+  const box = page.locator('#ccmr-standard-search');
+  const hint = await box.evaluate((input) => {
+    const style = getComputedStyle(input);
+    const pen = document.createElement('canvas').getContext('2d');
+    pen.font = style.font;
+    return { text: input.placeholder, needs: Math.ceil(pen.measureText(input.placeholder).width), room: Math.floor(input.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight)) };
+  });
+  if (hint.needs > hint.room) searching.push(`the example words are cut off: ${hint.needs}px in ${hint.room}px`);
+  await screenshotKeepingTouch(page, { path: `${process.env.SCREENSHOT_DIR || '/tmp'}/ccmr-${device.name}-search-empty.png` });
+  for (const example of hint.text.replace(/^Try /, '').split(/, or |, | or /)) {
+    await box.fill(example);
+    await page.waitForTimeout(150);
+    if (/\b0 matching course skills/.test((await measure(page)).text)) searching.push(`the example "${example}" finds nothing`);
+  }
+  // Each match keeps inside the panel the box is in.
+  const outside = await box.evaluate((input) => {
+    const panel = input.closest('section');
+    const style = getComputedStyle(panel);
+    const right = panel.getBoundingClientRect().right - parseFloat(style.borderRightWidth) - parseFloat(style.paddingRight);
+    const rows = [...panel.querySelectorAll('div')].filter((row) => row.style.minHeight === '60px');
+    return { rows: rows.length, most: Math.round(Math.max(0, ...rows.map((row) => row.getBoundingClientRect().right - right))) };
+  });
+  if (!outside.rows) searching.push('no match on screen to measure');
+  if (outside.most > 0) searching.push(`a match sticks out of its panel by ${outside.most}px`);
+  seen = await measure(page);
+  check(`${device.name}/student-search`, seen, {}, searching);
+  await box.scrollIntoViewIfNeeded();
+  await screenshotKeepingTouch(page, { path: `${process.env.SCREENSHOT_DIR || '/tmp'}/ccmr-${device.name}-search.png` });
 
   await context.close();
 }

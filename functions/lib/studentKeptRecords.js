@@ -31,7 +31,9 @@
  */
 
 const { STUDENT_DIRECT_COLLECTIONS } = require("./admin");
-const { eachDocument, rewrite } = require("./studentOwnWorkErasure");
+const { readOnce } = require("./dryRunWrites");
+const { severalAtOnce } = require("./severalAtOnce");
+const { eachDocument, rewriteForEach, AT_ONCE } = require("./studentOwnWorkErasure");
 
 const KEPT = Object.freeze({
   parentContactLogs: "parentContactLogs",
@@ -130,7 +132,7 @@ function holdsWhole(text, trace, { notAnAddress = false, others = [], numbers = 
 
 /** The roster's ids (lower case) that hold any of `ids`, beside `ids` themselves: Map of id to those. The roster is read once. */
 async function idsThatHold(db, ids) {
-  const roster = (await db.collection("grades").select().get()).docs.map((student) => student.id.toLowerCase());
+  const roster = (await readOnce("grades ids", () => db.collection("grades").select().get())).docs.map((student) => student.id.toLowerCase());
   return new Map(ids.map((id) => {
     const mine = String(id).toLowerCase();
     return [String(id), roster.filter((other) => other !== mine && other.includes(mine))];
@@ -243,6 +245,13 @@ function withoutTheirPerson(value, personal, placeholder, field = "") {
   return Object.keys(value).some((key) => next[key] !== value[key]) ? next : value;
 }
 
+/** An entry as text (lower case), made once: a dry run looks at the same entries for every student. */
+const texts = new WeakMap();
+const textOf = (document, data) => {
+  if (!texts.has(document)) texts.set(document, JSON.stringify(data).toLowerCase());
+  return texts.get(document);
+};
+
 /** Who did it, what, and when: never the student, though an administrator's address may hold the same word as an id. */
 const WHO_DID_WHAT = Object.freeze(["actorUid", "actorEmail", "action", "createdAt"]);
 
@@ -291,18 +300,22 @@ async function auditMentions({ db, students, deleteKept }) {
     const patchFor = (data, { studentId, receipt, personal = [], others = [], who = null }) => (deleteKept && isEmptied(data, String(studentId), others)
       ? null : entryWithout(data, { id: String(studentId), placeholder: `deleted-student:${receipt}`, others, personal, sharesSignIn: Boolean(who?.sharesSignIn) }));
     const data = document.data() || {};
-    const text = data.action === OWN_ENTRY ? "" : JSON.stringify(data);
+    const text = textOf(document, data);
+    const named = [];
     for (const student of students) {
-      const patch = patchFor(data, student);
+      // An entry without the id in it is not looked at further: most of the log, for each of a school's students.
+      const here = text.includes(String(student.studentId).toLowerCase());
+      const patch = here ? patchFor(data, student) : null;
       const theirs = patch !== null;
-      if (!(deleteKept && isEmptied(data, String(student.studentId), student.others)) && idInText({ ...data, ...patch }, String(student.studentId), student.others)) student.auditTexts += 1;
-      if (!deleteKept && (theirs || text.includes(`deleted-student:${student.receipt}`))) student.auditMentions += 1;
-      if (!theirs) continue;
-      // eslint-disable-next-line no-await-in-loop
-      if (await rewrite(db, document.ref, (latest) => patchFor(latest, student))) {
-        const label = `${KEPT.adminAuditLog}MentionsRemoved`;
-        student.deleted[label] = (student.deleted[label] || 0) + 1;
-      }
+      if (here && !(deleteKept && isEmptied(data, String(student.studentId), student.others)) && idInText({ ...data, ...patch }, String(student.studentId), student.others)) student.auditTexts += 1;
+      if (!deleteKept && (theirs || (data.action !== OWN_ENTRY && text.includes(`deleted-student:${student.receipt}`)))) student.auditMentions += 1;
+      if (theirs) named.push(student);
+    }
+    if (!named.length) return;
+    // One write for all of them.
+    for (const student of await rewriteForEach(db, document.ref, named, patchFor)) {
+      const label = `${KEPT.adminAuditLog}MentionsRemoved`;
+      student.deleted[label] = (student.deleted[label] || 0) + 1;
     }
   });
 }
@@ -380,17 +393,12 @@ async function deleteKeptRecords({ db, studentId, receipt, deleted = {}, others 
   }
   if (shared.length) deleted[`kept.${KEPT.studentAccountMerges}.redacted`] = shared.length;
   for (const name of [KEPT.parentContactLogs, KEPT.familyMessages, KEPT.disciplineIncidents, KEPT.studentAccountMerges]) {
-    for (const document of found[name]) {
-      // eslint-disable-next-line no-await-in-loop
-      await db.recursiveDelete(document.ref);
-    }
+    // eslint-disable-next-line no-await-in-loop
+    await severalAtOnce(found[name], AT_ONCE, (document) => db.recursiveDelete(document.ref));
     if (found[name].length) deleted[`kept.${name}`] = found[name].length;
   }
   const emptied = found[KEPT.adminAuditLog].filter((document) => isEmptied(document.data(), String(studentId), others));
-  for (const document of emptied) {
-    // eslint-disable-next-line no-await-in-loop
-    await document.ref.update({ target: `deleted-student:${receipt}`, details: { redactedForDeletion: receipt } });
-  }
+  await severalAtOnce(emptied, AT_ONCE, (document) => document.ref.update({ target: `deleted-student:${receipt}`, details: { redactedForDeletion: receipt } }));
   if (emptied.length) deleted[`kept.${KEPT.adminAuditLog}.redacted`] = emptied.length;
   return deleted;
 }

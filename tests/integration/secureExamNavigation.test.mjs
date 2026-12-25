@@ -215,8 +215,7 @@ test("a practice test is set only by the student's own teachers, and their exten
   // A teacher who does not teach the student cannot set them a practice test.
   const notTheirs = await refusal(fns.createSecureExamSession.run(teacherRequest({ studentId: EXTRA_TIME_STUDENT, examType: 'act', questionCount: 2 }, OTHER_TEACHER_EMAIL)));
   assert.equal(notTheirs?.code, 'permission-denied', 'only the student\'s own teacher sets them a practice test');
-  // One set before that rule (made here by the student's teacher, then recorded as OTHER_TEACHER's) is still
-  // proctored by the teacher who set it, without the student's accommodation.
+  // One recorded as OTHER_TEACHER's (set while they taught the student) is not theirs now that they do not.
   const byOther = await createSimulation(EXTRA_TIME_STUDENT, 'act', 2);
   await db.collection('examSessions').doc(byOther.examSessionId).update({ createdBy: `uid-${OTHER_TEACHER_EMAIL}` });
   await fns.startSecureExamSession.run(student(EXTRA_TIME_STUDENT, { examSessionId: byOther.examSessionId }));
@@ -226,24 +225,19 @@ test("a practice test is set only by the student's own teachers, and their exten
 
   const other = await fns.listProctorExamSessions.run(teacherRequest({}, OTHER_TEACHER_EMAIL));
   assert.equal(other.sessions.some((row) => row.examSessionId === theirs.examSessionId), false, "another teacher does not see this student's practice test");
-  const createdRow = other.sessions.find((row) => row.examSessionId === byOther.examSessionId);
-  assert.ok(createdRow, 'a teacher still sees a practice test they created');
-  assert.equal('extendedTimeMultiplier' in createdRow, false, "but not the student's accommodation");
-  assert.equal('baseTimeLimitSeconds' in createdRow, false);
+  assert.equal(other.sessions.some((row) => row.examSessionId === byOther.examSessionId), false, 'nor one recorded as set by them');
 
-  // Proctoring follows the same line. OTHER_TEACHER neither set `theirs` nor teaches its student.
-  for (const action of ['lock', 'extendTime', 'forceSubmit']) {
+  // Proctoring follows the same line, for both.
+  for (const { examSessionId } of [theirs, byOther]) {
+    for (const action of ['lock', 'extendTime', 'forceSubmit']) {
+      // eslint-disable-next-line no-await-in-loop
+      const denied = await refusal(fns.proctorExamAction.run(teacherRequest({ examSessionId, action, minutes: 5 }, OTHER_TEACHER_EMAIL)));
+      assert.equal(denied?.code, 'permission-denied', `another teacher cannot ${action} this student's practice test`);
+    }
     // eslint-disable-next-line no-await-in-loop
-    const denied = await refusal(fns.proctorExamAction.run(teacherRequest({ examSessionId: theirs.examSessionId, action, minutes: 5 }, OTHER_TEACHER_EMAIL)));
-    assert.equal(denied?.code, 'permission-denied', `another teacher cannot ${action} this student's practice test`);
+    assert.equal((await readSession(examSessionId)).status, 'in_progress', 'nothing changed');
   }
-  assert.equal((await readSession(theirs.examSessionId)).status, 'in_progress', 'nothing changed');
-  // The teacher who set `byOther` proctors it, and gets back the time a proctor needs, not the accommodation.
-  const locked = await fns.proctorExamAction.run(teacherRequest({ examSessionId: byOther.examSessionId, action: 'lock' }, OTHER_TEACHER_EMAIL));
-  assert.equal(locked.session.status, 'locked_proctor');
-  assert.equal('extendedTimeMultiplier' in locked.session, false, "the creator's proctor response carries no accommodation");
-  assert.equal('baseTimeLimitSeconds' in locked.session, false);
-  assert.ok(Number(locked.session.timeLimitSeconds) > 0 && Number(locked.session.expiresAt) > 0, 'the time limit and deadline stay');
+  await fns.proctorExamAction.run(teacherRequest({ examSessionId: byOther.examSessionId, action: 'lock' }));
   const unlocked = await fns.proctorExamAction.run(teacherRequest({ examSessionId: byOther.examSessionId, action: 'unlock' }));
   assert.equal(unlocked.session.extendedTimeMultiplier, 1.5, "the student's own teacher gets it");
 });
@@ -920,7 +914,7 @@ test('a draft sent after time is up is refused, and the test is graded on the la
   assert.equal(stored.responses[questionInstanceId].grading.isCorrect, true, 'the draft saved in time is the one graded');
 });
 
-test('a record holder past the 400 the teacher\'s table reads is still on the list a release confirms', async () => {
+test('a record holder past the 400 the teacher\'s table reads is still counted in what a release confirms, unnamed once they have moved', async () => {
   // Assigned to the roster P1 class; 400 records of students who finished,
   // and one more, out of the roster (they moved class), still testing.
   await db.collection('assignments').doc(CAP_ASSIGNMENT_ID).set({ ...navAssignment({ classIds: [ROSTER_P1] }), id: CAP_ASSIGNMENT_ID });
@@ -934,9 +928,10 @@ test('a record holder past the 400 the teacher\'s table reads is still on the li
   await batch.commit();
   const listing = await fns.listTeacherTestCycleRecords.run(teacherRequest({ assignmentId: CAP_ASSIGNMENT_ID }));
   assert.equal(listing.rows.some((row) => row.studentId === CAP_HOLDER), false, 'the table itself stops at 400 records');
-  assert.ok(listing.answersRelease.test.stillTestingIds.includes(CAP_HOLDER), 'but the student still testing is on the list');
+  assert.equal(listing.answersRelease.test.stillTestingMoved, 1, 'but the student still testing is counted');
+  assert.doesNotMatch(JSON.stringify(listing), new RegExp(CAP_HOLDER), 'and, with another teacher now, not named');
   // So the release the teacher confirms goes through, rather than refusing forever.
-  await fns.releaseTestCycleAnswers.run(teacherRequest({ assignmentId: CAP_ASSIGNMENT_ID, stage: 'test', confirmed: listing.answersRelease.test.confirmKeys }));
+  await fns.releaseTestCycleAnswers.run(teacherRequest({ assignmentId: CAP_ASSIGNMENT_ID, stage: 'test', confirmed: listing.answersRelease.test.confirmKeys, confirmedMoved: 1 }));
   assert.equal((await fns.listTeacherTestCycleRecords.run(teacherRequest({ assignmentId: CAP_ASSIGNMENT_ID }))).answersRelease.test.released, true);
 });
 

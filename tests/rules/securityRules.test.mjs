@@ -14,6 +14,7 @@ import {
   activeTeacherSpotlightQuery,
 } from '../../src/platform/liveSpotlightQueries.js';
 import { ROOT_ADMIN_EMAIL } from '../../functions/shared/rolePolicy.mjs';
+import { waitingReceiptsQuery } from '../../src/platform/student/myLateAnswersStore.js';
 
 // Authenticated requests, through the real Security Rules, in the Firestore
 // emulator.
@@ -339,13 +340,17 @@ test('a record with no access list is readable by the student\'s current teacher
   await assertSucceeds(getDoc(doc(admin(), 'grades/STUDENT_A/evidenceEvents/ev-legacy')));
 });
 
-test('after a move, the new teacher reads the history and the old teacher keeps theirs', async () => {
-  // What `reauthorizeContext` writes: origin untouched, access list carrying
-  // the teacher who was there plus the teacher who has them now.
-  await seedChildren([TEACHER_A, TEACHER_B]);
+test('after a move, the new teacher reads the history and the old teacher does not', async (t) => {
+  // What `reauthorizeContext` writes: origin untouched, the access list the
+  // teacher who has them now. The roster row moves with it.
+  await seedChildren([TEACHER_B]);
+  const enroll = (classId, assignedTeacherEmail) => env.withSecurityRulesDisabled((context) => (
+    setDoc(doc(context.firestore(), 'grades/STUDENT_A'), { classId, assignedTeacherEmail }, { merge: true })));
+  t.after(() => enroll('class-a', TEACHER_A));
+  await enroll('class-b', TEACHER_B);
   for (const path of CHILD_PATHS) {
     await assertSucceeds(getDoc(doc(teacherB(), path)));
-    await assertSucceeds(getDoc(doc(teacherA(), path)));
+    await assertFails(getDoc(doc(teacherA(), path)));
   }
   // And the record still says where the work actually happened.
   const record = await getDoc(doc(admin(), 'grades/STUDENT_A/evidenceEvents/ev-1'));
@@ -1146,6 +1151,16 @@ test('a submission receipt is readable by its own student and writable by nobody
   // Another student must not learn what this student has submitted.
   await assertFails(getDoc(doc(studentB(), 'studentSubmissionReceipts/STUDENT_A__action-1')));
   await assertFails(getDoc(doc(stranger(), 'studentSubmissionReceipts/STUDENT_A__action-1')));
+
+  // What the results page lists while late answers wait: its own student's, and nobody else's.
+  await env.withSecurityRulesDisabled(async (context) => {
+    for (const [student, disposition] of [['STUDENT_A', 'held-for-teacher'], ['STUDENT_B', 'held-for-teacher'], ['STUDENT_A', 'permanently-invalid']]) {
+      await setDoc(doc(context.firestore(), `studentSubmissionReceipts/${student}__${disposition}`), { studentId: student, assignmentId: 'A1', questionIndex: 1, disposition });
+    }
+  });
+  const mine = await assertSucceeds(getDocs(waitingReceiptsQuery(studentA(), 'STUDENT_A')));
+  assert.deepEqual(mine.docs.map((entry) => entry.id), ['STUDENT_A__held-for-teacher']);
+  await assertFails(getDocs(waitingReceiptsQuery(studentB(), 'STUDENT_A')));
 
   // A forged receipt would tell a device its work landed when it did not.
   await assertFails(setDoc(doc(studentA(), 'studentSubmissionReceipts/STUDENT_A__forged'), {

@@ -47,6 +47,7 @@ import { withClassTestDay } from '../../functions/shared/testCycleAvailability.m
 import { SCHOOL_TIME_ZONE } from '../../functions/shared/sectionDeadline.mjs';
 import { zonedDateKey } from '../../functions/shared/instructionalCalendar.mjs';
 import { shiftDateKey } from '../../src/platform/attendance/classMeetings.js';
+import { wordsSentToStudent } from './support/wordsSentToStudent.mjs';
 
 const PREFIX = 'tc15_';
 const CLASS_F = 'tc15-class-f';
@@ -165,7 +166,8 @@ const NAMES_IT = /fewer|reduc|accommodat|excus|support plan|skipp/i;
 // nothing about this one, so it is left out of the check.
 const sessionWords = (session) => {
   const { accommodationsConfirmed: _flag, ...rest } = session || {};
-  return JSON.stringify(rest);
+  // A session id is random letters and can spell one of the words by chance: its value is left out, nothing else.
+  return wordsSentToStudent(rest);
 };
 
 before(async () => {
@@ -264,7 +266,7 @@ test('set before sessions open: on the student\'s own record, with who and when 
 
   assert.deepEqual((await db.collection('assignments').doc(FEWER).get()).data(), assignmentBefore, 'the shared assignment is untouched');
   // What the student's own grade document carries says nothing about it.
-  assert.doesNotMatch(JSON.stringify((await readGradeDoc(id('R'))).testCycleGrades?.[FEWER] || {}), NAMES_IT);
+  assert.doesNotMatch(wordsSentToStudent((await readGradeDoc(id('R'))).testCycleGrades?.[FEWER] || {}), NAMES_IT);
 });
 
 test('their Test is the plan they would have had, minus the excused questions; the classmate\'s is the whole Test', async () => {
@@ -318,7 +320,7 @@ test('the student is told how many questions their Test has, and nothing that na
   assert.equal(reducedCard.stage, 'test');
   assert.equal(reducedCard.delivery.questionCount, 20);
   assert.deepEqual(reducedCard.testSkills.map((skill) => skill.questionCount), [4, 4, 4, 4, 4]);
-  assert.doesNotMatch(JSON.stringify(reducedCard), NAMES_IT);
+  assert.doesNotMatch(wordsSentToStudent(reducedCard), NAMES_IT);
 
   const wholeCard = await card(id('N'));
   assert.equal(wholeCard.delivery.questionCount, 25);
@@ -457,5 +459,5 @@ test('a Retest that stands in for a missed Test leaves out the same questions', 
   // Their card counts the Retest they will sit, skill by skill.
   const after = await card(id('M'), MISSED);
   assert.deepEqual(after.testSkills.map((skill) => skill.questionCount), [4, 4, 4, 4, 4]);
-  assert.doesNotMatch(JSON.stringify(after), NAMES_IT);
+  assert.doesNotMatch(wordsSentToStudent(after), NAMES_IT);
 });

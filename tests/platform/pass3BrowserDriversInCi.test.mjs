@@ -53,6 +53,8 @@ const DRIVERS = [
     // and each had failed since 10 to 13 October. What they show is worked out
     // in functions/shared, which this workflow's area reaches.
     'pathProgressTruth', 'pathSessionEnd', 'myMathPathProgress',
+    // College and Career's plan and search box (polish walk row 480), by hand only until then.
+    'ccmrPlanHub',
   ]],
   ['student-runtime-browser-gates.yml', 'pass3-secure-screens', 'self', ['secureResults', 'secureExamNavigation']],
   // CI10: the M2 T2 lessons' every question, laptop and phone, and their tries.
@@ -82,18 +84,160 @@ const DRIVERS = [
     'teacherWorkflow/draftSaveNoticeReloadJourneys', 'teacherWorkflow/phoneSaveLineJourneys',
     // LC23: the Practice Passes switch in the real Review, desktop and phone.
     'teacherWorkflow/practicePassSwitchJourneys',
+    'teacherWorkflow/setupTitleOnceJourneys',
     // The matrices lesson on a phone in the real App (PH10, PH03, P-4), run by hand only until student-keyboard-ci.
     'teacherWorkflow/matrixLabPhoneJourneys',
   ]],
   ['student-teacher-journeys.yml', 'pass3-student-journeys', 'a11yApp', ['teacherWorkflow/askMyTeacherJourneys']],
   // The support evidence report, read from the PDF it prints.
   ['student-teacher-journeys.yml', 'teacher-case-review', 'teacher', ['teacherWorkflow/supportReportPrintJourneys']],
+  ['student-teacher-journeys.yml', 'teacher-case-review', 'teacher', ['teacherWorkflow/caseReviewPrintJourneys']],
   // Create and Assign speaks to a teacher, first try included.
   ['student-teacher-journeys.yml', 'teacher-case-review', 'teacher', ['teacherWorkflow/createAndAssignWordsJourneys']],
+  // The Path Simulator's Question bench opens lessons, and no Test.
+  ['student-teacher-journeys.yml', 'teacher-case-review', 'teacher', ['teacherWorkflow/questionBenchJourneys']],
   // The Google Classroom page counts its steps in order.
-  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/classroomStepsJourneys']],
+  ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/classroomStepsJourneys']],
+  // Polish walk: A content upgrade says it saved once.
+  ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/contentUpgradeSaidOnceJourneys']],
+  // Polish walk: A notice never covers a dialog's buttons.
+  ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/noticesAboveFooterJourneys']],
+  // Polish walk: Published comes first after Create & Assign.
+  ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/publishedComesFirstJourneys']],
+  // Polish walk: Too few questions reads as too few questions.
+  ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/matrixTooFewQuestionsJourneys']],
+  // Polish walk: Home before a teacher's first class.
+  ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/homeBeforeFirstClassJourneys']],
+  // Polish walk: The Math Tools list is never under the tool.
+  ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/mathToolsListStaysPutJourneys']],
+  // The demo school names the skill.
+  ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/demoPathNamedJourneys']],
+  // The upgrade dialog shows questions, not the lesson file.
+  ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/upgradeNamesTheQuestionJourneys']],
+  // Classes & rosters names a tab that is there.
+  ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/accountsTabNamedJourneys']],
+  // In View as Student, Teacher review lay on Submit.
+  ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/teacherReviewClearsSubmitJourneys']],
+  // My Math Path told a new student how their recent work went.
+  ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/reviewClaimsNoRecentWorkJourneys']],
+  // A skill the class had not reached was called Review.
+  ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/notReachedIsNotReviewJourneys']],
+  // A refused My Math Path read is said in words.
+  ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/noDatabaseTextJourneys']],
+  // A finished Recovery says its limit
+  ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/recoverySaysTheCapJourneys']],
+  // A TEAMS tab is never a blank page
+  ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/teamsTabWithoutClassesJourneys']],
+  // A closed lesson's Recovery is not "Ready"
+  ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/closedRecoveryNotReadyJourneys']],
+  // Set to 5 or 6, no student could start the week.
+  ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/weeklyCountAsSetJourneys']],
+  // Home told the teacher to check the device of a student who had finished.
+  ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/leftTheLessonJourneys']],
+  // A refused Delete said why 2,500 pixels above the window.
+  ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/adminAnswerInSightJourneys']],
+  // Six solid colors that meant nothing.
+  ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/oneColourMenuJourneys']],
+  // 238 pixels stood between "y =" and its answer box.
+  ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/labelBesideItsBoxJourneys']],
+  // "31 finalized grades · No finalized grade could be produced yet".
+  ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/needsReviewAgreesJourneys']],
+  // A student's My Math Path, opened by a teacher, is headed with their name in reading order
+  ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/pathGreetsByNameJourneys']],
+  // The page read the chosen class only as it opened.
+  ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/classPageFollowsTheBarJourneys']],
+  // "No students match that search" on an empty roster nobody had searched.
+  ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/noSearchNoMatchJourneys']],
+  // Find looked for the "&" as a word.
+  ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/findWithAndJourneys']],
+  // Each mark dropped the keyboard's place.
+  ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/attendanceKeepsPlaceJourneys']],
+  // Two attendance lists went by first name, the rest of the product by last.
+  ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/attendanceByLastNameJourneys']],
+  // "Algebra II — Period 3", then "Period 3" again.
+  ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/classesSaidOnceJourneys']],
+  // A button that did nothing for a teacher.
+  ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/classMembershipIsTextJourneys']],
+  // The Mac shortcut was shown on a Chromebook.
+  ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/findKeyForThisComputerJourneys']],
+  // "Algebra II — Period 3 · Period 3"
+  ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/periodOnceInChoicesJourneys']],
+  // A press on the words saved 3 sessions.
+  ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/sessionsPerWeekNamedJourneys']],
+  // The times stayed on the other day.
+  ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/bellTimesFollowTheDayJourneys']],
+  // Award turned into Retry when nothing had been sent.
+  ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/awardButtonSaysAwardJourneys']],
+  // "Nothing from Ellis, Gray's attempts"
+  ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/conversationNamesTheStudentJourneys']],
+  // The status looked indented.
+  ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/statusUnderItsHeadingJourneys']],
+  // A menu with no name.
+  ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/previewSectionNamedJourneys']],
+  // Edit Questions: the arrows offer only a move that Save keeps.
+  ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/reorderWithinTheSectionJourneys']],
+  // Curriculum Pacing: the preview shows no score and no confidence level.
+  ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/pacingPreviewInWordsJourneys']],
+  // The new view, Families: Failure notices is titled once.
+  ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/failureNoticesTitledOnceJourneys']],
+  // Case review, Grades: the last column is not cut on a laptop.
+  ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/gradesTableFitsJourneys']],
+  // Combine accounts: from and to only when the district ID changes.
+  ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/combineSameNumberJourneys']],
+  // Teacher review: what staging says is under its button.
+  ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/repairAnswerBesideButtonJourneys']],
+  // Row 550: Home asks for a class only when there is one to choose
+  ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/noClassToChooseJourneys']],
+  // Polish walk, row 415: a closed question has one Next button, in the bar, and Enter still goes on.
+  ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/oneNextButtonJourneys']],
+  // Polish walk, row 498: on My Math Path a choice marked wrong shows a ✗, not the ✓ of a chosen one.
+  ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/pathMarkedChoiceJourneys']],
+  // Polish walk, row 477: Home and the live room do not load levels, so they no longer call every student Establishing Baseline.
+  ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/homeBadgeSaysOnlyWhatIsKnownJourneys']],
+  // Polish walk, row 482: the button that closes the reference sheet is as wide as its words.
+  ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/referenceCloseFitsJourneys']],
+  // Polish walk, row 442: one student counted reads student, not students.
+  ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/oneUniqueStudentJourneys']],
+  // Polish walk, row 462: Inspect Response shows a teacher's result and history only after a teacher changed the grade.
+  ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/inspectorSaysWhoGradedJourneys']],
+  // Polish walk, row 378: the Discipline Tracker names no district's own form.
+  ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/conductFormWordsJourneys']],
+  // Home and the class page do not explain the program.
+  ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/plainHomeWordsJourneys']],
+  // Polish walk, row 439: with nothing chosen, Grades opens on the first lesson that anyone in the class has begun.
+  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/gradesOpensOnWorkJourneys']],
+  // Polish walk, row 157: opening words at the left, no code in ordinary letters, a period once, and no repeat of the teacher's own email.
+  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/studentAccessReadsLeftJourneys']],
+  // Polish walk, row 378: Grade Export says its files are for the district's gradebook.
+  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/gradeExportWordsJourneys']],
+  // What prints from the dark theme is what prints from the light one: the worksheet PDF, pixel for pixel, and five screens' text and background colors.
+  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/printFromDarkTheme']],
+  // My Math Path's week: a skill with no published practice yet says so and offers no Start, and "Do this next" is one that can be started.
+  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/weeklyPathReadySkills']],
+  // At 100%, 150% and 200% text the projector's lobby shows its count and Start Challenge can be pressed.
+  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/projectorLobbyStartJourneys']],
+  // Review shows each question with its numbers in, and counts them one way.
+  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/reviewFilledExampleJourneys']],
+  // A teacher whose email is not added yet is not asked for a student ID.
+  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/teacherNotAddedJourneys']],
+  // The gradebook's table: heads apart, pills whole, one dash for nothing.
+  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/gradebookTableJourneys']],
+  // Where the built-in AI cannot run, a teacher reads who to ask.
+  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/aiNotSetUpJourneys']],
+  // The database's own sentence under "Could not close Classwork".
+  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/refusedControlsInWordsJourneys']],
+  // A live tile and the inspector show no code for maths.
+  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/liveTileMathJourneys']],
   // NV14: Back and a reload inside Recovery, Corrections and a Test review.
   ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/innerScreenBackJourneys']],
+  // Home called every student late for a lesson that had closed the day before.
+  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/morningAfterJourneys']],
+  // Home called a class sitting a Test late for a lesson.
+  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/testInClassJourneys']],
+  // The standards page listed every class's lessons for one chosen class, and cut its second standard in half.
+  ['student-teacher-journeys.yml', 'teacher-new-view', 'teacher', ['teacherWorkflow/standardsPageJourneys']],
+  // A saved scratchpad drawing is there when it is opened again (polish walk row 494).
+  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['scratchpadKept']],
   // The calculator's number keys, read where they are on the screen, in every mode.
   ['student-teacher-journeys.yml', 'pass3-student-journeys', 'teacher', ['teacherWorkflow/calculatorKeypadJourneys']],
   ['student-pass3-emulator-journeys.yml', 'pass3-test-cycle-rich-tools', 'self', ['testCycleRichToolQa']],
@@ -218,7 +362,7 @@ test('a pull request that changes one of these drivers, or a page it opens, runs
     'afterLastMiss', 'day1Systems', 'day2Nonunique', 'assignmentMobile', 'studentHomeToday', 'studentGradesRaise',
     'studentResultUpNext', 'studentWhatChanged', 'gradeCenterMobile', 'secureResults', 'secureExamNavigation',
     'secureAccessParity', 'stepNotQueued', 'toolOutcomeReach', 'feedbackReasons2', 'toolChoiceGroups', 'mathBoxFocus',
-    'stepAlgebraFirstOperand', 'workflowStepEnter', 'pathProgressTruth', 'pathSessionEnd', 'myMathPathProgress'].forEach((driver) => {
+    'stepAlgebraFirstOperand', 'workflowStepEnter', 'pathProgressTruth', 'pathSessionEnd', 'myMathPathProgress', 'ccmrPlanHub'].forEach((driver) => {
     for (const file of [`tests/browser/${driver}.mjs`, `tests/browser/${driver}.html`]) {
       assert.ok(runsOnPullRequest(gates, file), `a change to ${file} runs the gates`);
     }
@@ -227,6 +371,7 @@ test('a pull request that changes one of these drivers, or a page it opens, runs
   // the grade so far and its label, which sessions count toward a week, the
   // weeks hit, and the session's review.
   ['tests/browser/pathProgressTruthMain.jsx', 'tests/browser/pathSessionEndMain.jsx', 'tests/browser/myMathPathProgressMain.jsx',
+    'tests/browser/ccmrPlanHubMain.jsx',
     'functions/shared/weeklyPathGrade.mjs', 'functions/shared/weeklyPathCompletion.mjs', 'functions/shared/weeklyPathHistory.mjs',
     'functions/shared/pathSessionRecap.mjs'].forEach((file) => {
     assert.ok(runsOnPullRequest(gates, file), `a change to ${file} runs the gates`);

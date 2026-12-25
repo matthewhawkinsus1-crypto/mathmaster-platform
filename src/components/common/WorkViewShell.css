@@ -1286,3 +1286,21 @@ html[data-work-view-open="true"] .mathmaster-question-container .mathmaster-desk
   align-items: flex-start !important;
   padding-top: calc(var(--mm-work-view-opener-bottom, 52px) + 8px) !important;
 }
+
+/* A question's own graph is never taller than the room between the pinned task
+   card and the work bar, so a student can see the whole of it at once. The
+   bars are measured (App.css, stickyHeightRef); where nothing publishes them,
+   the fallbacks add up to the 240px every other plane leaves.
+
+   A laptop only. On a phone held sideways the same limit would draw the graph
+   150px tall, too small to read, so there it keeps its full size. And not in an
+   enlarged figure, whose surface has no pinned bars. */
+@media (min-width: 1025px) and (min-height: 501px) {
+  [data-mm-question-graph] {
+    --mm-question-graph-cap: max(220px, min(70dvh, calc(100dvh - var(--mm-sticky-task-top, 80px) - var(--mm-sticky-task-height, 84px) - var(--mm-action-bar-height, 64px) - 12px)));
+  }
+
+  .mathmaster-enlarged-figure [data-mm-question-graph] {
+    --mm-question-graph-cap: 100%;
+  }
+}

@@ -70,6 +70,8 @@
 //     (no Check my step, no Answer without this step); a reopened Test brings
 //     the step back; the released record keeps it beside the answer, and the
 //     score is the answers' alone. See every part at once opens the box at once;
+//   - with the connection gone, Start and Submit say so in plain words, never
+//     the bare code word "internal"; back online, Submit turns the test in;
 //   - no sideways scroll, and every control in these screens at least 44px.
 
 import { spawn } from 'node:child_process';
@@ -765,6 +767,33 @@ const toolGoneJourney = async (context, device) => {
   await openTool(page, 'graphingCalculator');
   let state = await toolState(page);
   check(state.panels.includes('graphingCalculator') && state.inert === Boolean(device.mobile), label('the calculator is open on the graphing item'), JSON.stringify(state));
+  // An Escape the page receives, on the calculator's own toolbar button or inside it, neither leaves nor pauses the
+  // Test. On the button it closes a phone's sheet; a laptop's drawer, beside the question, stays.
+  // NOT SHOWN HERE: in full screen the browser keeps a student's Escape for itself. It leaves full screen, which the
+  // Test counts, and the page never gets the key. This walk has no full screen, and its keys go straight to the page.
+  const testState = () => page.evaluate(async () => {
+    const session = await window.__secureHarness.session();
+    return JSON.stringify({ screen: document.querySelector('[data-secure-exam-status]')?.getAttribute('data-secure-exam-status'), server: session.status, violations: session.violationCount || 0, notice: Boolean(document.querySelector('[data-secure-integrity-warning]')), dialogs: document.querySelectorAll('[role="alertdialog"]').length, at: document.querySelector('[data-secure-navigator-toggle]')?.textContent });
+  });
+  const running = await testState();
+  check(/"screen":"in_progress","server":"in_progress","violations":0,"notice":false,"dialogs":0/.test(running), label('(set-up) the Test is running'), running);
+  const calculatorButton = page.locator('[data-secure-exam-header] [data-graphing-calculator-launcher]');
+  await calculatorButton.focus();
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(300);
+  state = await toolState(page);
+  check(state.panels.includes('graphingCalculator') === !device.mobile, label('Escape on the calculator\'s button closes a phone\'s sheet, and leaves a laptop\'s drawer'), JSON.stringify(state));
+  check(await testState() === running, label('Escape on the calculator\'s button: the Test runs on'), await testState());
+  if (device.mobile) await openTool(page, 'graphingCalculator');
+  await page.locator('[data-exam-tool-panel="graphingCalculator"] input').first().focus();
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(300);
+  state = await toolState(page);
+  check(!state.panels.length && await calculatorButton.evaluate((button) => button === document.activeElement), label('Escape inside the calculator closes it, focus back on its button'), JSON.stringify(state));
+  check(await testState() === running, label('Escape inside the calculator: the Test runs on'), await testState());
+  await page.keyboard.press('Escape');
+  check(await testState() === running, label('a second Escape: the Test runs on'), await testState());
+  await openTool(page, 'graphingCalculator');
   if (!device.mobile) {
     await next(page);
     await at(page, 2);
@@ -1049,9 +1078,10 @@ const backtrackJourney = async (context, device) => {
     check(await focusIn(page, '[data-secure-navigator]'), name, focusAfterResize);
   };
 
-  // A typed answer.
+  // A typed answer. Its box has no step, and takes the cursor as it opens.
   await next(page);
   await atQuestion(page, 'Question 2 of 3');
+  check(await page.waitForFunction(() => Boolean(document.activeElement?.closest('[data-secure-answer-editor]')), null, { timeout: 8000 }).then(() => true).catch(() => false), label('a question with one box to type in opens with the cursor in it'));
   await typedAnswer(page).fill('6');
   await waitSaved(page);
   await reviewAndBack('Question 2 of 3');
@@ -1292,6 +1322,12 @@ const stepJourney = async (context, device) => {
   await page.getByRole('button', { name: 'Start Test' }).click();
   await page.waitForSelector('[data-secure-navigator-toggle]');
   await theStep().waitFor({ timeout: 20000 });
+  // A step's own boxes: typed in key by key, as a student does, and read back,
+  // so a key that went elsewhere fails here and is not blamed on the record.
+  const entry = (name) => theStep().locator(`[data-step-entry="${name}"]`);
+  const typeEntry = async (value) => { await page.keyboard.press('ControlOrMeta+A'); await page.keyboard.type(value, { delay: 60 }); };
+  const riseAndRun = async () => `${await entry('rise').inputValue()}|${await entry('run').inputValue()}`;
+  const cursorIn = (selector) => page.evaluate((sel) => Boolean(document.activeElement?.closest(sel)), selector);
   check(await theStep().getAttribute('data-show-the-step') === 'pickPoints', label('the first part opens on its step'));
   check(await answerEditors() === 0, label('there is no answer box before the step'));
   check(await theStep().locator('[data-step-check], [data-step-skip]').count() === 0, label('no Check my step and no way round it on a secure Test'));
@@ -1304,6 +1340,25 @@ const stepJourney = async (context, device) => {
   await theStep().locator('svg[data-mm-plane]').focus();
   await pickFrom([0, 3]);
   await pickFrom([1, 2], [0, 3]);
+  // The step counts as done at the first digit of the run, and the answer box
+  // opens under it. It took the cursor, and the other digits.
+  await entry('rise').click();
+  await typeEntry('-12');
+  await page.keyboard.press('Tab');
+  await typeEntry('125');
+  check(await boxOpens(), label('the box opens while the run is being typed'));
+  await wait(300);
+  check(await riseAndRun() === '-12|125', label('a run of three digits stays in its own box'), await riseAndRun());
+  check(await typedAnswer(page).inputValue() === '', label('and none of it is in the answer'), await typedAnswer(page).inputValue());
+  check(await cursorIn('[data-step-entry="run"]'), label('the cursor stays where the student is typing'));
+  await typeEntry('');
+  await page.keyboard.press('Backspace');
+  await page.waitForFunction(() => document.querySelector('main [data-show-the-step]')?.getAttribute('data-step-open') === 'false', null, { timeout: 8000 });
+  await typeEntry('12');
+  await wait(300);
+  check(await riseAndRun() === '-12|12' && await typedAnswer(page).inputValue() === '', label('and a run of two, once the box has shut and opened again'), await riseAndRun());
+  await page.keyboard.press('Tab');
+  check(await cursorIn('[data-secure-answer-editor]'), label('Tab from the step goes to the answer box'));
   await theStep().locator('[data-step-entry="rise"]').fill('-1');
   await theStep().locator('[data-step-entry="run"]').fill('1');
   check(await boxOpens(), label('the box opens once the step is done'));
@@ -1315,8 +1370,12 @@ const stepJourney = async (context, device) => {
   await theStep().locator('svg[data-mm-plane]').focus();
   await press('Enter');
   await pickFrom([1, 1], [1, 2]);
-  await theStep().locator('[data-step-entry="rise"]').fill('-2');
-  await theStep().locator('[data-step-entry="run"]').fill('1');
+  // At once, while the answer box is opening again.
+  await entry('rise').click();
+  await typeEntry('-2');
+  await page.keyboard.press('Tab');
+  await typeEntry('1');
+  check(await riseAndRun() === '-2|1', label('the corrected rise and run are in their own boxes'), await riseAndRun());
   await judged('the step done right');
   // The parts, typed as the other journeys type a secure field.
   const fillPart = async (box, value) => {
@@ -1337,9 +1396,12 @@ const stepJourney = async (context, device) => {
   await theStep().locator('.algebra-embedded').waitFor({ timeout: 20000 });
   check(await answerEditors() === 0, label('no answer box before a move'));
   await judged('Step Algebra before a move');
+  // The box opens at the first move, with the rest of the solving still to do.
+  await page.evaluate(() => document.addEventListener('focusin', (event) => { if (event.target.closest?.('[data-secure-answer-editor]')) window.__answerTookCursor = true; }));
   await solveLinearInEquationWorkspace(page, theStep());
   check(await boxOpens(), label('the box opens once a move is made'));
   check(await stepStatus() === 'Step recorded. Now answer the part below.', label('the moves are recorded with no verdict'), await stepStatus());
+  check(await page.evaluate(() => window.__answerTookCursor !== true), label('the answer box never took the cursor from the moves'));
   await judged('Step Algebra after the moves');
   await typedAnswer(page).fill('-5');
   await waitSaved(page);
@@ -1357,6 +1419,7 @@ const stepJourney = async (context, device) => {
   await theStep().waitFor({ timeout: 20000 });
   const pointsAgain = (await theStep().locator('[data-step-points]').innerText()).trim();
   check(pointsAgain === 'Your points: (0, 3) and (1, 1).', label('a reopened Test brings the step back'), pointsAgain);
+  check(await riseAndRun() === '-2|1', label('with its corrected rise and run'), await riseAndRun());
   check(await boxOpens(), label('and the box with it'));
 
   // Submit: the record keeps each step beside its answer; the score is the answers'.
@@ -1428,6 +1491,50 @@ const stepJourney = async (context, device) => {
   await supportedPage.close();
 };
 
+/* ------------------------------ no connection ----------------------------- */
+
+// Polish walk row 236. The sandbox never loses its connection, so the service
+// module is served with one line added: while `__offline` is set, Start and
+// Submit fail as the Firebase SDK fails with no connection (code and message
+// "internal"; tests/platform/connectionLostWords.test.mjs reads it from the SDK).
+const offlineJourney = async (context, device) => {
+  await context.route(/\/src\/services\/secureExamService\.js/, async (route) => {
+    const response = await route.fetch();
+    const body = (await response.text()).replace(/(export const (?:startSecureExamSession|finalizeSecureExam) = async \(.*\) => \{)/g,
+      '$1 if (window.__offline) throw Object.assign(new Error("internal"), { code: "functions/internal" });');
+    await route.fulfill({ response, body });
+  });
+  const { page } = await openPage(context, 'course', device);
+  const label = (name) => `${device.id} offline ${name}`;
+  const offline = (value) => page.evaluate((next_) => { window.__offline = next_; }, value);
+  const alert = async () => {
+    await page.waitForFunction(() => /Check your connection|\binternal\b/.test(document.body.innerText), null, { timeout: 8000 }).catch(() => {});
+    return (await page.locator('[role="alert"]').allInnerTexts()).filter((text) => text.trim()).join(' | ').trim();
+  };
+  await page.waitForSelector('[data-secure-start-rules]');
+  await offline(true);
+  await page.getByRole('button', { name: 'Start Test' }).click();
+  let said = await alert();
+  check(said === 'Your test couldn\'t start. Check your connection, then try again.', label('Start says to check the connection'), said);
+  await offline(false);
+  await page.getByRole('button', { name: 'Start Test' }).click();
+  await page.waitForSelector('[data-secure-navigator-toggle]');
+  for (let step = 0; step < 12 && !(await page.locator('[data-secure-review="submit"]').count()); step += 1) {
+    await next(page);
+    await wait(500);
+  }
+  await offline(true);
+  await page.getByRole('button', { name: 'Submit test' }).click();
+  said = await alert();
+  check(said === 'Your test isn\'t turned in yet. Your saved answers are kept. Check your connection, then submit again.', label('Submit says the test is not turned in, and what to do'), said);
+  await shot(page, device, 'offline-01-submit');
+  await offline(false);
+  await page.getByRole('button', { name: 'Submit test' }).click();
+  await page.waitForSelector('[data-secure-finished]');
+  check(true, label('back online, Submit turns it in'));
+  await page.close();
+};
+
 /* ------------------------------ status list ------------------------------- */
 
 const dashboardJourney = async (context, device) => {
@@ -1446,6 +1553,19 @@ const dashboardJourney = async (context, device) => {
   check(/Not started/.test(notStartedRow) && /\(includes your extended time\)/.test(notStartedRow), label('a test not started yet states the student\'s extended time'), notStartedRow.replace(/\s+/g, ' '));
   await shot(page, device, 'list-01-statuses');
   await layout(page, label('statuses'));
+  // A test the teacher paused (polish walk row 520): nothing resumes, and the clock is stopped, so neither is said.
+  const pausedRow = page.locator('article[data-secure-session-status="locked_proctor"]');
+  const pausedWords = (await pausedRow.innerText()).replace(/\s+/g, ' ');
+  check(/Your teacher paused this test\. Your answers are saved\. You can go on when your teacher continues it\./.test(pausedWords) && !/Resume/.test(pausedWords), label('a paused test says when the student can go on, and does not offer Resume'), pausedWords);
+  check(/This test is paused\. Your answers are saved\. Raise your hand/.test(await page.locator('article[data-secure-session-status="locked_integrity"]').innerText()), label('a test paused for leaving the window says to raise a hand'));
+  await pausedRow.getByRole('button').click();
+  await page.waitForSelector('[data-secure-start-rules]');
+  const pausedStart = await bodyText(page);
+  check(/Your timer is stopped: about \d+ minutes? (is|are) left\. It starts again when your teacher continues the test\./.test(pausedStart) && !/kept running|Resume test/.test(pausedStart), label('the start screen of a paused test says the timer is stopped'), pausedStart.slice(0, 500));
+  await shot(page, device, 'list-02-paused-start');
+  await layout(page, label('paused start'));
+  await page.locator('[data-secure-start-rules] ~ button').click();
+  check(await page.waitForSelector('[data-secure-pause="teacher"]', { timeout: 20000 }).then(() => true).catch(() => false), label('opened, it waits on the pause'));
   check(errors.length === 0, label('no console errors'), errors.slice(0, 3).join(' | '));
   await page.close();
 };
@@ -1464,7 +1584,7 @@ for (const device of DEVICES) {
     return route.abort();
   });
   const only = (process.env.SECURE_NAV_JOURNEYS || '').split(',').map((name) => name.trim()).filter(Boolean);
-  const journeys = [practiceJourney, courseJourney, toolTriesJourney, supportsJourney, backtrackJourney, stepJourney, darkJourney, timeoutJourney, brokenItemJourney, toolThrowsJourney, toolGoneJourney, legacyJourney, dashboardJourney]
+  const journeys = [practiceJourney, courseJourney, toolTriesJourney, supportsJourney, backtrackJourney, stepJourney, darkJourney, timeoutJourney, brokenItemJourney, toolThrowsJourney, toolGoneJourney, legacyJourney, dashboardJourney, offlineJourney]
     .filter((journey) => !only.length || only.includes(journey.name.replace(/Journey$/, '')));
   for (const journey of journeys) {
     try {

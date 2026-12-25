@@ -1,0 +1,10 @@
+[
+{"key":"91a92f3cb34de2fe","at":"+9","box":"d","what":"EXACT-FORM-IS-RIGHT (owner decision Q243): the student is told the forms the box takes: \"Write a decimal, a fraction or a square root.\" No mark changes here. Tests: tests/tools/exactFormIsRight.test.mjs."},
+{"key":"b01c4756163ace75","at":"+5","box":"a","what":"the bridge prints a number under 0.1 to four significant figures, so 2^-14 is not 0.0001 and 10^-6 is not 0; it prints with the shared screenNumberText"},
+{"key":"ce8f35164acb120e","at":"+93","box":"d","what":"EXACT-FORM-IS-RIGHT (owner decision Q243): the student is told the forms the box takes: \"Write a decimal, a fraction or a square root.\" No mark changes here. Tests: tests/tools/exactFormIsRight.test.mjs."},
+{"key":"ce8f35164acb120e#2","at":"+129","box":"d","what":"EXACT-FORM-IS-RIGHT (owner decision Q243): the student is told the forms the box takes: \"Write a decimal, a fraction or a square root.\" No mark changes here. Tests: tests/tools/exactFormIsRight.test.mjs."},
+{"key":"ce8f35164acb120e#3","at":"+165","box":"d","what":"EXACT-FORM-IS-RIGHT (owner decision Q243): the student is told the forms the box takes: \"Write a decimal, a fraction or a square root.\" No mark changes here. Tests: tests/tools/exactFormIsRight.test.mjs."},
+{"key":"ce8f35164acb120e#4","at":"+196","box":"d","what":"EXACT-FORM-IS-RIGHT (owner decision Q243): the student is told the forms the box takes: \"Write a decimal, a fraction or a square root.\" No mark changes here. Tests: tests/tools/exactFormIsRight.test.mjs."},
+{"key":"ce8f35164acb120e#5","at":"+228","box":"d","what":"EXACT-FORM-IS-RIGHT (owner decision Q243): the student is told the forms the box takes: \"Write a decimal, a fraction or a square root.\" No mark changes here. Tests: tests/tools/exactFormIsRight.test.mjs."},
+{"key":"f4117c8eba972a95","at":"+24","box":"a","what":"the bridge prints a number under 0.1 to four significant figures, so 2^-14 is not 0.0001 and 10^-6 is not 0; it prints with the shared screenNumberText"}
+]

@@ -7,7 +7,7 @@ writes teacher-import-jsons/algebra2-honors-dol2/District_DOL2_Absolute_Value_an
 audited Digital SAT items are converted by the platform's own
 functions/lib/ccmrAssignmentBank.js, exactly as an Honors class would get them.
 
-Blueprint (DeSoto ISD, SY26-27, 20 items):
+Blueprint (district, SY26-27, 20 items):
   A2.2A 3 | A2.3A 2 | A2.3B 2 | A2.6C 3 | A2.6D 3 | A2.6E 3 | A2.6F 3
 Out of scope (struck on the blueprint): sqrt, 1/x, x^3, cbrt, b^x, log_b x,
 asymptotic behavior, linear-quadratic systems.
@@ -165,7 +165,7 @@ warmup = [
         'parentPoint': ['{{px}}', '{{py}}'],
         'graphBounds': {'xMin': -8, 'xMax': 8, 'yMin': -12, 'yMax': 12},
         'hints': [
-            'x’s lie: the change inside the bars moves x. Add h to the x-coordinate.',
+            'Inside the bars, the sign is the opposite: x + 2 means h = −2. Add h to the x-coordinate.',
             'y’s tell the truth: multiply the y-coordinate by a, then add k.',
         ],
         'scaffold': scaffold('Which part of g changes the x-coordinate of a point?',
@@ -595,7 +595,7 @@ classwork = [
             {'framework': 'teks', 'code': 'A2.3B', 'role': 'secondary'},
         ],
         'dok': 3, 'difficultyBand': 3,
-        'prompt': 'In a playoff game, the DeSoto Eagles made 34 shots for a total of 70 points: free throws (1 point each), two-point field goals (2 points each), and three-point field goals (3 points each). They made 6 more two-point field goals than free throws and three-pointers combined. Let x, y, and z be the numbers of free throws, two-point field goals, and three-point field goals. Write a matrix equation A · X = B for the situation, solve it with technology, and report how many of each shot they made.',
+        'prompt': 'In a playoff game, a basketball team made 34 shots for a total of 70 points: free throws (1 point each), two-point field goals (2 points each), and three-point field goals (3 points each). They made 6 more two-point field goals than free throws and three-pointers combined. Let x, y, and z be the numbers of free throws, two-point field goals, and three-point field goals. Write a matrix equation A · X = B for the situation, solve it with technology, and report how many of each shot they made.',
         'studentActions': ['solveMatrixEquation'],
         'equations': ['x + y + z = 34', 'x + 2y + 3z = 70', 'y = x + z + 6'],
         'showEquations': False,
@@ -768,7 +768,7 @@ practice = [
                 'Range on the interval: [{{mn}}, {{k}}].',
             ],
             'Maximum {{k}} at x = {{h}}; minimum {{mn}} at x = {{xmn}}; range [{{mn}}, {{k}}].',
-            'Assuming the minimum is at the left endpoint — compare both endpoints.',
+            'Taking one endpoint as the minimum without comparing: find f at both endpoints.',
         ),
         'questionFamily': fam(),
         'generator': gen(
@@ -962,11 +962,11 @@ practice = [
         'solutionReview': review(
             'Isolate, then let the sign of the other side decide.',
             [
-                'Subtract {{k}} and divide by {{a}}: |x {{mh|signed}}| = {{d}}.',
+                'Undo {{k|signed}}, then divide by {{a}}: |x {{mh|signed}}| = {{d}}.',
                 'An absolute value is a distance, so it is never negative: a negative right side means no solution.',
                 'A positive right side means two solutions, one on each side of {{h}} at that distance.',
             ],
-            'After isolating, |x {{mh|signed}}| = {{d}}; the sign of {{d}} decides the number of solutions.',
+            '|x {{mh|signed}}| = {{d}}: two solutions if {{d}} is positive, none if it is negative.',
             'Splitting |x {{mh|signed}}| equal to a negative number and reporting two “solutions” that do not check.',
         ),
         'questionFamily': fam(),
@@ -991,7 +991,7 @@ practice = [
         'solutionReview': review(
             'Isolate (reversing the symbol), then write a between statement.',
             [
-                'Subtract {{k}}: -{{a}}|x {{mh|signed}}| ≥ {{nad}}.',
+                'Undo {{k|signed}}: -{{a}}|x {{mh|signed}}| ≥ {{nad}}.',
                 'Divide by −{{a}} and reverse: |x {{mh|signed}}| ≤ {{d}}.',
                 'Between: -{{d}} ≤ x {{mh|signed}} ≤ {{d}}, so {{lo}} ≤ x ≤ {{hi}}.',
                 'Closed circles at {{lo}} and {{hi}}: [{{lo}}, {{hi}}].',
@@ -1021,7 +1021,7 @@ practice = [
         'solutionReview': review(
             'Isolate, then write an outside (OR) statement.',
             [
-                'Subtract {{k}}: |{{m}}x {{n|signed}}| > {{B}}.',
+                'Undo {{k|signed}}: |{{m}}x {{n|signed}}| > {{B}}.',
                 'Outside: {{m}}x {{n|signed}} < -{{B}} or {{m}}x {{n|signed}} > {{B}}.',
                 'Solve: x < {{lo}} or x > {{hi}}.',
                 'Open circles and arrows pointing outward: (-∞, {{lo}}) ∪ ({{hi}}, ∞).',
@@ -1595,7 +1595,7 @@ assignment = {
         'gradingPurpose': 'classwork',
         'essentialQuestion': 'How do I show that I can analyze and transform absolute value functions, write and solve absolute value equations and inequalities, and write and solve systems of three linear equations?',
         'teacherNotes': (
-            'Built from the DeSoto ISD Algebra II Honors DOL #2 blueprint (SY26-27, 20 items): A2.2A (3), A2.3A (2), A2.3B (2), '
+            'Built from the district’s Algebra II Honors DOL #2 blueprint (SY26-27, 20 items): A2.2A (3), A2.3A (2), A2.3B (2), '
             'A2.6C (3), A2.6D (3), A2.6E (3), A2.6F (3). Every standard appears in Classwork, Practice and the DOL. '
             'Struck from this DOL and therefore left out: √x, 1/x, x³, ∛x, bˣ and log_b(x) parent functions, asymptotic behavior, '
             'and linear-quadratic systems. Warm-Up and Classwork are shared for whole-class discussion; Practice and the DOL '
@@ -1639,7 +1639,7 @@ assignment = {
             {
                 'name': 'Algebra_II_Honors_DOL_2_Blueprint_SY26-27.docx.pdf',
                 'role': 'district assessment blueprint',
-                'notes': 'DeSoto ISD Algebra II Honors DOL #2 (Grade 9/10), DRAFT: 20 questions, types TBD. A2.2A 3 (15%), A2.3A 2 (10%), A2.3B 2 (10%), A2.6C 3 (15%), A2.6D 3 (15%), A2.6E 3 (15%), A2.6F 3 (15%).',
+                'notes': 'District Algebra II Honors DOL #2 (Grade 9/10), DRAFT: 20 questions, types TBD. A2.2A 3 (15%), A2.3A 2 (10%), A2.3B 2 (10%), A2.6C 3 (15%), A2.6D 3 (15%), A2.6E 3 (15%), A2.6F 3 (15%).',
             },
         ],
     },

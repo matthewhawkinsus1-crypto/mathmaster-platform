@@ -22,6 +22,8 @@
 // always terminates, which is the guardrail against a student circling inside
 // remediation forever.
 
+// A plan names its skills with their official wording, and the plan is stored.
+import './texasStandards.mjs';
 import {
   describeSkill,
   getDependentSkills,

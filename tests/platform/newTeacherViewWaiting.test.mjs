@@ -115,8 +115,8 @@ test('findings 1 and 7: Home counts the family follow-ups Families → Contact l
 
 test('findings 2 and 3: the Grading card opens To review, with something waiting or with nothing, and the tab is named "To review"', () => {
   const card = (needsYou) => buildHomeJobs({ day, needsYou, questions: NONE_ASKED }).find((job) => job.id === 'grading');
-  assert.deepEqual(card([]).target, { tab: 'actionCenter' });
-  assert.deepEqual(card([{ kind: NEEDS_YOU_KIND.INTEGRITY }]).target, { tab: 'actionCenter' });
+  assert.deepEqual(card([]).target, { tab: 'actionCenter', allClasses: true });
+  assert.deepEqual(card([{ kind: NEEDS_YOU_KIND.INTEGRITY }]).target, { tab: 'actionCenter', allClasses: true });
   assert.equal(tabLabel('actionCenter'), 'To review');
   assert.equal(placeForTab('actionCenter').id, 'grading', 'the card is Grading\'s, and so is the screen it opens');
   assert.equal(TEACHER_PLACES.flatMap((place) => place.tabs).some((entry) => entry.label === 'To do'), false);

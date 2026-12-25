@@ -17,11 +17,15 @@ import { fileURLToPath } from 'node:url';
 const here = path.dirname(fileURLToPath(import.meta.url));
 export const RERENDERING_SHIM = path.join(here, 'rerenderingHookShim.mjs');
 
-/** `standIns`: more Vite aliases, for a component whose services must not be the real ones. */
-export const startRerenderingLoader = async ({ standIns = [] } = {}) => {
+/**
+ * `standIns`: more Vite aliases, for a component whose services must not be the real ones.
+ * `plugins`: the test's own, e.g. one that answers a server call.
+ */
+export const startRerenderingLoader = async ({ standIns = [], plugins = [] } = {}) => {
   const { createServer } = await import('vite');
   return createServer({
     configFile: false,
+    plugins,
     root: path.resolve(here, '../../..'),
     server: { middlewareMode: true, hmr: false, watch: null },
     appType: 'custom',

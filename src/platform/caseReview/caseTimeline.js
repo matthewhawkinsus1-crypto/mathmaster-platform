@@ -106,13 +106,15 @@ export const buildCaseTimeline = ({
   extraEntries = [],
   fromMs = null,
   toMs = null,
+  nowMs = Infinity,
 } = {}) => {
   const within = (ms) => Number.isFinite(ms) && (fromMs === null || ms >= fromMs) && (toMs === null || ms <= toMs);
   const entries = [];
 
   list(assignments).forEach(({ row, questions = [], events = [], completion = null, gradeImpact = null }) => {
     const assignment = { assignmentId: row.assignmentId, title: clean(row.title) || 'Untitled assignment' };
-    if (Number.isFinite(row.releaseAtMs)) {
+    // A lesson that has not opened has not been released to anyone (Q462).
+    if (Number.isFinite(row.releaseAtMs) && row.releaseAtMs <= nowMs) {
       entries.push(entry({ atMs: row.releaseAtMs, kind: 'assigned', label: `${assignment.title} assigned`, detail: 'Released to the student\'s class', provenance: CASE_PROVENANCE.DIRECT, assignmentId: row.assignmentId }));
     }
     if (Number.isFinite(row.classDueAtMs)) {

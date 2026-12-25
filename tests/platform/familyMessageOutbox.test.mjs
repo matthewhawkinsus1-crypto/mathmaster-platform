@@ -72,6 +72,20 @@ test('claim → start → sent: one message, one Parent Contacts record, never h
   assert.equal(contactsIn(db).length, 1);
 });
 
+test('the student changed class after it was queued: the contact is their teacher now\'s to read, and still says who sent it', async () => {
+  const db = world();
+  await queue(db);
+  const ext = extension(db);
+  const { message } = await ext.claim(at('09:05'));
+  await ext.start(message, at('09:06'));
+  db.store.set('classes/moved-to', { teacherOfRecord: OTHER });
+  db.store.set('grades/u-ada', { ...db.store.get('grades/u-ada'), classId: 'moved-to', assignedTeacherEmail: OTHER });
+  await ext.report(message, 'sent', at('09:07'), { confirmation: { recipientCount: 1, channel: 'text' } });
+  const [contact] = contactsIn(db);
+  assert.deepEqual(contact.authorizedTeacherEmails, [OTHER]);
+  assert.equal(contact.createdByEmail, TEACHER);
+});
+
 test('a later violation is a follow-up message about only that one', async () => {
   const db = world();
   await queue(db);
@@ -216,8 +230,11 @@ test('test mode shows a teacher only the test district IDs of students on their 
   assert.deepEqual((await outbox.familyMessageStatus({ db, teacherEmail: OTHER, nowMs: at('09:00') })).testDistrictIds, ['1600999']);
   assert.deepEqual((await outbox.familyMessageStatus({ db, teacherEmail: 'nobody@example.com', nowMs: at('09:00') })).testDistrictIds, []);
   assert.deepEqual((await outbox.familyMessageStatus({ db, teacherEmail: TEACHER, nowMs: at('09:00'), isRootAdmin: true })).testDistrictIds, ['1500101', '1600999']);
-  // A student assigned to the teacher directly is on their roster too.
+  // A student in another teacher's class is that teacher's, whoever their row still names.
   db.store.set('grades/u-dee', { classId: 'geo-p2', assignedTeacherEmail: TEACHER, sisStudentId: '1600999' });
+  assert.deepEqual((await outbox.messagingSettingsForCaller({ db, teacherEmail: TEACHER })).testDistrictIds, ['1500101']);
+  // A student with no class, assigned to the teacher directly, is on their roster too.
+  db.store.set('grades/u-dee', { assignedTeacherEmail: TEACHER, sisStudentId: '1600999' });
   assert.deepEqual((await outbox.messagingSettingsForCaller({ db, teacherEmail: TEACHER })).testDistrictIds, ['1500101', '1600999']);
   // Outside test mode no test IDs are shown at all.
   db.store.set('disciplineStatus/familyMessaging', { mode: 'on', testDistrictIds: ['1500101'] });

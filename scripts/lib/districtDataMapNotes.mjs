@@ -31,6 +31,7 @@ export const STUDENT_DATA_KINDS = Object.freeze(['name', 'ids', 'work', 'grades'
 
 /** How long a collection's documents are kept, where the code says something other than "until the district's data is deleted". */
 export const RETENTION_NOTES = Object.freeze({
+  accessMoves: 'Deleted automatically once every record names the student\'s current teacher, usually within 15 minutes (finishAccessMoves).',
   askTeacherQuestions: 'Old questions are deleted automatically by a scheduled job (expireAskTeacherQuestions).',
   districts: 'Kept after the district\'s data is deleted: it is the platform\'s record that the district existed and that its contract ended.',
   'districts/settings': 'The policy settings are kept with the district\'s record; anything else here is deleted with the district\'s data.',
@@ -46,6 +47,14 @@ export const DEFAULT_DISTRICT_RETENTION = 'No automatic expiry. Kept until the d
 export const DEFAULT_PLATFORM_RETENTION = 'The platform\'s own. Not part of any district\'s export or deletion.';
 
 export const COLLECTION_DATA_NOTES = Object.freeze({
+  accessMoves: {
+    holds: 'A job, written when a student\'s teacher changes, to make their records readable by the new teacher only.',
+    keyedBy: 'student id',
+    studentData: ['ids'],
+    other: 'teacher email',
+    readFrom: 'functions/lib/accessMoves.js',
+    confirmed: true,
+  },
   activePathLocks: {
     holds: 'A lock that marks one student as having an open My Math Path practice session for one skill and one week slot or retention check, pointing at that session.',
     keyedBy: 'hash of student id + target skill + framework + week slot',
@@ -1215,11 +1224,11 @@ export const COLLECTION_DATA_NOTES = Object.freeze({
     confirmed: true,
   },
   studentSubmissionReceipts: {
-    holds: 'A receipt that one submitted action from a student\'s device was received and how it was handled.',
+    holds: 'A receipt that one submitted action from a student\'s device was received and how it was handled, with the answer itself when it arrived after the close and waits for the teacher, or the teacher did not count it.',
     keyedBy: 'studentId__actionId',
     studentData: ['ids', 'work'],
-    other: '',
-    readFrom: 'functions/gradingFunctions.js (ingestOneSubmission)',
+    other: 'class id; the email of the teacher who decided a late answer',
+    readFrom: 'functions/gradingFunctions.js (ingestOneSubmission, reviewLateAnswers)',
     confirmed: true,
   },
   studentSupportEvents: {

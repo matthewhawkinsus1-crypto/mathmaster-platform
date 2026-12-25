@@ -212,8 +212,8 @@ test('T2 L2: the band and the ticket-booth systems solve, by substitution in the
 test('T2 L2: "write the system" fields take any form of the relation, so the equation is graded and not its spelling', () => {
   const question = compiled('T2 L2', 'm3t2l2-cw-12');
   const key = Object.fromEntries(question.answerFields.map((field) => [field.id, String(field.answer)]));
-  assert.equal(gradeMultiAnswerResponse(question, { ...key, people: 'y = 449 - x', fees: '5y + 7x = 2768' }).isCorrect, true);
-  assert.equal(gradeMultiAnswerResponse(question, { ...key, fees: '5x + 7y = 2768' }).isCorrect, false, 'adults pay $7');
+  assert.equal(gradeMultiAnswerResponse(question, { ...key, people: 'y = 449 - x', fees: '5y + 7x = 2767' }).isCorrect, true);
+  assert.equal(gradeMultiAnswerResponse(question, { ...key, fees: '5x + 7y = 2767' }).isCorrect, false, 'adults pay $7');
 });
 
 /* ----------------------------------- every written equation, from itself */

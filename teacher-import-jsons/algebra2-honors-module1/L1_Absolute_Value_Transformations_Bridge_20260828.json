@@ -10,7 +10,7 @@
     "teacherNotes": "Instructional sequence intentionally begins with general transformation language in a graph-mapping progression, then narrows to absolute value. Reinforce the class rule “x’s lie; y’s tell the truth”: inside/x changes use opposite signs and reciprocal scale factors; outside/y changes act exactly as written. Require students to move defining points before connecting the transformed graph."
   },
   "lessonMetadata": {
-    "provider": "DeSoto ISD source lesson",
+    "provider": "District source lesson",
     "lesson": 1,
     "title": "Graphing Absolute Value Functions",
     "teks": [
@@ -932,7 +932,7 @@
             "domainId": "advancedMath"
           },
           "familyId": "mathmaster:sat:A2.2A:absolute-value-interval-maximum",
-          "familyVersion": 2,
+          "familyVersion": 3,
           "calculatorPolicy": "graphing",
           "assessedConstruct": "A2.2A",
           "taskType": "featureAnalysis",
@@ -952,7 +952,7 @@
             "domainId": "advancedMath",
             "documentId": "mm_sat_A2_2A_absolute-value-interval-maximum_v21",
             "familyId": "mathmaster:sat:A2.2A:absolute-value-interval-maximum",
-            "familyVersion": 2
+            "familyVersion": 3
           },
           "generator": {
             "parameters": {
@@ -989,9 +989,9 @@
           "solutionReview": {
             "headline": "Analyze the nonlinear function.",
             "reasoning": [
-              "For p(x)=|x| on a closed interval, compare the absolute values of the two endpoints."
+              "Compare the endpoints: |−{{a}}| = {{a}} and |{{b}}| = {{b}}."
             ],
-            "answerSummary": "The maximum is the larger of the two endpoint absolute values."
+            "answerSummary": "The maximum is {{ans}}."
           },
           "purpose": "independentPractice",
           "evidenceWeight": 0.75,

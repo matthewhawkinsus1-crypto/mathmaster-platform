@@ -237,6 +237,8 @@ export const ClassesAdmin = teacherPanel(() => import('../components/admin/Class
 export const PreproductionReset = teacherPanel(() => import('../components/admin/PreproductionReset.jsx'));
 export const AssignmentAiHealth = teacherPanel(() => import('../components/admin/AssignmentAiHealth.jsx'));
 export const PlatformHealth = teacherPanel(() => import('../components/admin/PlatformHealth.jsx'));
+// Administration's "Your school" (platform/admin/yourSchoolSwitch.js), beside Classes & rosters. Off, the statement and its import() fold away.
+if (globalThis.__YOUR_SCHOOL__) ClassesAdmin.YourSchool = teacherPanel(() => import('../components/admin/YourSchool.jsx'));
 export const PathCoverageAudit = teacherPanel(() => import('../components/teacher/PathCoverageAudit.jsx'));
 export const AttendanceHistoryPanel = teacherPanel(() => import('../components/teacher/AttendanceHistoryPanel.jsx'));
 export const ParentContactCenter = teacherPanel(() => import('../components/teacher/ParentContactCenter.jsx'));

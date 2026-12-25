@@ -11,7 +11,7 @@
  *
  * Pure.
  */
-import { serverGradingSupport as ordinaryServerGradingSupport } from '../ordinaryResponseGrading.mjs';
+import { serverGradingSupport as ordinaryServerGradingSupport } from '../ordinaryResponse.mjs';
 import { isFamilyBackedQuestion } from '../questionFamilySlot.mjs';
 import { GRADING_AUTHORITY } from './gradingAuthority.mjs';
 import { GRADING_MANIFEST, resolveGradingSurfaceId } from './gradingManifest.mjs';

@@ -12,7 +12,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.4C:v2-combined-symbolic-effects",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -21,7 +21,7 @@
       "difficultyBand": 3,
       "dok": 2,
       "taskType": "interpretation",
-      "prompt": "Compared with $y=\\sqrt{x}$, determine ALL major graph effects of $g(x)={{a}}\\sqrt{{{b}}(x-({{h}}))}{{k|signed}}$. Use the transformation model $a\\sqrt{b(x-h)}+k$.",
+      "prompt": "Compared with $y=\\sqrt{x}$, determine ALL major graph effects of $g(x)={{a}}\\sqrt{{{b}}{{h|xshift}}}{{k|term}}$. Use the transformation model $a\\sqrt{b(x-h)}+k$.",
       "responseFields": [
         {
           "id": "vertical-scale",
@@ -134,7 +134,8 @@
         },
         "derived": {
           "verticalScale": "abs(a)",
-          "horizontalScale": "1/abs(b)"
+          "horizontalScale": "1/abs(b)",
+          "neg_h": "-h"
         }
       },
       "variants": [
@@ -149,7 +150,7 @@
           "difficultyBand": 2,
           "taskType": "interpretation",
           "representation": "symbolic",
-          "prompt": "Compared with $y=\\sqrt{x}$, determine the basic effects of $g(x)={{a}}\\sqrt{x-({{h}})}{{k|signed}}$. Give the vertical scale, endpoint, and ray direction.",
+          "prompt": "Compared with $y=\\sqrt{x}$, determine the basic effects of $g(x)={{a}}\\sqrt{x{{neg_h|term}}}{{k|term}}$. Give the vertical scale, endpoint, and ray direction.",
           "responseFields": [
             {
               "id": "vertical-scale",
@@ -228,6 +229,9 @@
                 "min": -4,
                 "max": 4
               }
+            },
+            "derived": {
+              "neg_h": "-h"
             }
           }
         }
@@ -241,7 +245,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.4C:v2-point-map-horizontal-reflection",
-      "familyVersion": 3,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -250,7 +254,7 @@
       "difficultyBand": 4,
       "dok": 3,
       "taskType": "representationTranslation",
-      "prompt": "The parent points in the table lie on $y=\\sqrt{x}$. Map them through $g(x)={{a}}\\sqrt{{{b}}(x-({{h}}))}{{k|signed}}$, then determine the horizontal compression/reflection and vertical compression shown by the mapping.",
+      "prompt": "The parent points in the table lie on $y=\\sqrt{x}$. Map them through $g(x)={{a}}\\sqrt{{{b}}{{h|xshift}}}{{k|term}}$, then determine the horizontal compression/reflection and vertical compression shown by the mapping.",
       "stimulus": {
         "kind": "table",
         "title": "Parent-point mapping",
@@ -377,7 +381,7 @@
           "difficultyBand": 4,
           "taskType": "procedural",
           "representation": "table",
-          "prompt": "Map the parent points $(0,0)$, $(4,2)$, $(16,4)$, and $(36,6)$ on $y=\\sqrt{x}$ through $g(x)=0.5\\sqrt{-4(x-({{h}}))}{{k|signed}}$. Compute all four image points and state the horizontal/vertical scale effects.",
+          "prompt": "Map the parent points $(0,0)$, $(4,2)$, $(16,4)$, and $(36,6)$ on $y=\\sqrt{x}$ through $g(x)=0.5\\sqrt{-4{{h|xshift}}}{{k|term}}$. Compute all four image points and state the horizontal/vertical scale effects.",
           "stimulus": {
             "kind": "table",
             "title": "Parent points",
@@ -461,7 +465,7 @@
             }
           ],
           "solutionReview": {
-            "headline": "A harder point-map can stay routine while requiring more coordinate calculations.",
+            "headline": "Map each point one coordinate at a time.",
             "reasoning": [
               "The inside factor -4 maps parent x-values by dividing by -4 before translating by h.",
               "The outside factor 0.5 halves parent y-values before adding k.",
@@ -473,7 +477,7 @@
             "Apply the x-map and y-map separately to every parent point."
           ],
           "supportHints": [
-            "For this family, parent $(x,y)$ maps to $(h-x/4,\\;k+y/2)$."
+            "Each parent point $(x,y)$ maps to $(h-x/4,\\;k+y/2)$."
           ],
           "generator": {
             "parameters": {
@@ -508,7 +512,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.4C:v2-graph-horizontal-stretch",
-      "familyVersion": 3,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -517,7 +521,7 @@
       "difficultyBand": 4,
       "dok": 3,
       "taskType": "representationTranslation",
-      "prompt": "The graph compares the parent $y=\\sqrt{x}$ with $g(x)=2\\sqrt{0.25(x-({{h}}))}{{k|signed}}$. Determine how horizontal stretch, vertical stretch, and translation produce the transformed graph.",
+      "prompt": "The graph compares the parent $y=\\sqrt{x}$ with $g(x)=2\\sqrt{0.25{{h|xshift}}}{{k|term}}$. Determine how horizontal stretch, vertical stretch, and translation produce the transformed graph.",
       "stimulus": {
         "kind": "graph",
         "title": "Parent and transformed square-root graphs",
@@ -532,20 +536,72 @@
               "label": "Parent",
               "points": [
                 {
-                  "x": 0,
-                  "y": 0
+                  "x": "{{parx0}}",
+                  "y": "{{pary0}}"
                 },
                 {
-                  "x": 1,
-                  "y": 1
+                  "x": "{{parx1}}",
+                  "y": "{{pary1}}"
                 },
                 {
-                  "x": 4,
-                  "y": 2
+                  "x": "{{parx2}}",
+                  "y": "{{pary2}}"
                 },
                 {
-                  "x": 9,
-                  "y": 3
+                  "x": "{{parx3}}",
+                  "y": "{{pary3}}"
+                },
+                {
+                  "x": "{{parx4}}",
+                  "y": "{{pary4}}"
+                },
+                {
+                  "x": "{{parx5}}",
+                  "y": "{{pary5}}"
+                },
+                {
+                  "x": "{{parx6}}",
+                  "y": "{{pary6}}"
+                },
+                {
+                  "x": "{{parx7}}",
+                  "y": "{{pary7}}"
+                },
+                {
+                  "x": "{{parx8}}",
+                  "y": "{{pary8}}"
+                },
+                {
+                  "x": "{{parx9}}",
+                  "y": "{{pary9}}"
+                },
+                {
+                  "x": "{{parx10}}",
+                  "y": "{{pary10}}"
+                },
+                {
+                  "x": "{{parx11}}",
+                  "y": "{{pary11}}"
+                },
+                {
+                  "x": "{{parx12}}",
+                  "y": "{{pary12}}"
+                },
+                {
+                  "x": "{{parx13}}",
+                  "y": "{{pary13}}"
+                },
+                {
+                  "x": "{{parx14}}",
+                  "y": "{{pary14}}"
+                },
+                {
+                  "x": "{{parx15}}",
+                  "y": "{{pary15}}"
+                },
+                {
+                  "x": "{{parx16}}",
+                  "y": "{{pary16}}"
                 }
               ]
             },
@@ -553,16 +609,72 @@
               "label": "Transformed",
               "points": [
                 {
-                  "x": "{{h}}",
-                  "y": "{{k}}"
+                  "x": "{{trax0}}",
+                  "y": "{{tray0}}"
                 },
                 {
-                  "x": "{{x1}}",
-                  "y": "{{y1}}"
+                  "x": "{{trax1}}",
+                  "y": "{{tray1}}"
                 },
                 {
-                  "x": "{{x4}}",
-                  "y": "{{y4}}"
+                  "x": "{{trax2}}",
+                  "y": "{{tray2}}"
+                },
+                {
+                  "x": "{{trax3}}",
+                  "y": "{{tray3}}"
+                },
+                {
+                  "x": "{{trax4}}",
+                  "y": "{{tray4}}"
+                },
+                {
+                  "x": "{{trax5}}",
+                  "y": "{{tray5}}"
+                },
+                {
+                  "x": "{{trax6}}",
+                  "y": "{{tray6}}"
+                },
+                {
+                  "x": "{{trax7}}",
+                  "y": "{{tray7}}"
+                },
+                {
+                  "x": "{{trax8}}",
+                  "y": "{{tray8}}"
+                },
+                {
+                  "x": "{{trax9}}",
+                  "y": "{{tray9}}"
+                },
+                {
+                  "x": "{{trax10}}",
+                  "y": "{{tray10}}"
+                },
+                {
+                  "x": "{{trax11}}",
+                  "y": "{{tray11}}"
+                },
+                {
+                  "x": "{{trax12}}",
+                  "y": "{{tray12}}"
+                },
+                {
+                  "x": "{{trax13}}",
+                  "y": "{{tray13}}"
+                },
+                {
+                  "x": "{{trax14}}",
+                  "y": "{{tray14}}"
+                },
+                {
+                  "x": "{{trax15}}",
+                  "y": "{{tray15}}"
+                },
+                {
+                  "x": "{{trax16}}",
+                  "y": "{{tray16}}"
                 }
               ]
             }
@@ -620,7 +732,7 @@
             },
             {
               "id": "opposite",
-              "label": "Endpoint moves to $(-{{h}},-{{k}})$"
+              "label": "Endpoint moves to $({{nh}},{{nk}})$"
             }
           ],
           "expected": "hk"
@@ -658,8 +770,81 @@
           "x1": "h+4",
           "y1": "k+2",
           "x4": "h+16",
-          "y4": "k+4"
-        }
+          "y4": "k+4",
+          "nh": "-h",
+          "nk": "-k",
+          "parx0": "(0.0)*(0.0)",
+          "pary0": "(0.0)",
+          "parx1": "(0.25)*(0.25)",
+          "pary1": "(0.25)",
+          "parx2": "(0.5)*(0.5)",
+          "pary2": "(0.5)",
+          "parx3": "(0.75)*(0.75)",
+          "pary3": "(0.75)",
+          "parx4": "(1.0)*(1.0)",
+          "pary4": "(1.0)",
+          "parx5": "(1.25)*(1.25)",
+          "pary5": "(1.25)",
+          "parx6": "(1.5)*(1.5)",
+          "pary6": "(1.5)",
+          "parx7": "(1.75)*(1.75)",
+          "pary7": "(1.75)",
+          "parx8": "(2.0)*(2.0)",
+          "pary8": "(2.0)",
+          "parx9": "(2.25)*(2.25)",
+          "pary9": "(2.25)",
+          "parx10": "(2.5)*(2.5)",
+          "pary10": "(2.5)",
+          "parx11": "(2.75)*(2.75)",
+          "pary11": "(2.75)",
+          "parx12": "(3.0)*(3.0)",
+          "pary12": "(3.0)",
+          "parx13": "(3.25)*(3.25)",
+          "pary13": "(3.25)",
+          "parx14": "(3.5)*(3.5)",
+          "pary14": "(3.5)",
+          "parx15": "(3.75)*(3.75)",
+          "pary15": "(3.75)",
+          "parx16": "(4.0)*(4.0)",
+          "pary16": "(4.0)",
+          "trax0": "h+(0.0)*(0.0)",
+          "tray0": "k+(0.0)",
+          "trax1": "h+(0.25)*(0.25)",
+          "tray1": "k+(0.25)",
+          "trax2": "h+(0.5)*(0.5)",
+          "tray2": "k+(0.5)",
+          "trax3": "h+(0.75)*(0.75)",
+          "tray3": "k+(0.75)",
+          "trax4": "h+(1.0)*(1.0)",
+          "tray4": "k+(1.0)",
+          "trax5": "h+(1.25)*(1.25)",
+          "tray5": "k+(1.25)",
+          "trax6": "h+(1.5)*(1.5)",
+          "tray6": "k+(1.5)",
+          "trax7": "h+(1.75)*(1.75)",
+          "tray7": "k+(1.75)",
+          "trax8": "h+(2.0)*(2.0)",
+          "tray8": "k+(2.0)",
+          "trax9": "h+(2.25)*(2.25)",
+          "tray9": "k+(2.25)",
+          "trax10": "h+(2.5)*(2.5)",
+          "tray10": "k+(2.5)",
+          "trax11": "h+(2.75)*(2.75)",
+          "tray11": "k+(2.75)",
+          "trax12": "h+(3.0)*(3.0)",
+          "tray12": "k+(3.0)",
+          "trax13": "h+(3.25)*(3.25)",
+          "tray13": "k+(3.25)",
+          "trax14": "h+(3.5)*(3.5)",
+          "tray14": "k+(3.5)",
+          "trax15": "h+(3.75)*(3.75)",
+          "tray15": "k+(3.75)",
+          "trax16": "h+(4.0)*(4.0)",
+          "tray16": "k+(4.0)"
+        },
+        "constraints": [
+          "abs(h)+abs(k)>0"
+        ]
       }
     },
     {
@@ -670,7 +855,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.4C:v2-reverse-build-from-effects",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -822,7 +1007,7 @@
           "Horizontal compression 1/4 means |b|=4; horizontal reflection makes b=-4.",
           "The endpoint translation supplies h and k. Since b<0 the ray extends left; since a<0 outputs extend downward."
         ],
-        "answerSummary": "$y=-0.5\\sqrt{-4(x-({{h}}))}{{k|signed}}$, ray left and downward."
+        "answerSummary": "$y=-0.5\\sqrt{-4{{h|xshift}}}{{k|term}}$, ray left and downward."
       },
       "attemptFeedback": [
         "Horizontal scale 1/4 means the inside magnitude is 4, not 1/4."
@@ -856,7 +1041,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.4C:v2-horizontal-factor-error-analysis",
-      "familyVersion": 3,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -865,7 +1050,7 @@
       "difficultyBand": 4,
       "dok": 3,
       "taskType": "errorAnalysis",
-      "prompt": "A student analyzes $g(x)=3\\sqrt{-9(x-({{h}}))}{{k|signed}}$ and says: “The -9 causes a horizontal stretch by 9 and reflects across the x-axis.” Diagnose both errors and give the correct graph effects.",
+      "prompt": "A student analyzes $g(x)=3\\sqrt{-9{{h|xshift}}}{{k|term}}$ and says: “The -9 causes a horizontal stretch by 9 and reflects across the x-axis.” Diagnose both errors and give the correct graph effects.",
       "stimulus": {
         "kind": "steps",
         "title": "Student's transformation claim",
@@ -993,7 +1178,7 @@
           "difficultyBand": 3,
           "taskType": "errorAnalysis",
           "representation": "verbal",
-          "prompt": "A student analyzes $g(x)=\\sqrt{4(x-({{h}}))}{{k|signed}}$ and says, “The 4 causes a horizontal stretch by factor 4.” Diagnose the claim, give the correct horizontal scale, identify the endpoint, and use the parent point $(4,2)$ to verify the corrected mapping.",
+          "prompt": "A student analyzes $g(x)=\\sqrt{4{{h|xshift}}}{{k|term}}$ and says, “The 4 causes a horizontal stretch by factor 4.” Diagnose the claim, give the correct horizontal scale, identify the endpoint, and use the parent point $(4,2)$ to verify the corrected mapping.",
           "responseFields": [
             {
               "id": "diagnosis",
@@ -1062,6 +1247,17 @@
               "x4": "h+1",
               "y4": "k+2"
             }
+          },
+          "stimulus": {
+            "kind": "steps",
+            "title": "Student's transformation claim",
+            "steps": [
+              {
+                "id": "scale",
+                "label": "Claim",
+                "work": "Inside factor 4 → horizontal stretch by 4"
+              }
+            ]
           }
         }
       ]

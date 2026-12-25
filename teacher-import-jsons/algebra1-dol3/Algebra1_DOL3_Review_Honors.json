@@ -1475,7 +1475,7 @@
         {
           "questionId": "dol3-honors-q16",
           "familyId": "mathmaster:sat:A.12A:ccmr-challenge-parameter-repeated-input",
-          "familyVersion": 1,
+          "familyVersion": 2,
           "standard": "A.12A",
           "prompt": "The relation contains $({{x}},{{y}})$, $({{u}},{{v}})$, and $({{x}},k)$. What value of $k$ makes the relation a function?",
           "studentActions": [
@@ -1566,7 +1566,7 @@
             "Use the defining relationship in the prompt and verify the result in the original representation."
           ],
           "supportHints": [
-            "Translate the notation or condition into an equation or input-output statement before answering."
+            "Two of the pairs have the same input. What must be true of their outputs?"
           ],
           "ccmrSource": {
             "source": "auditedBank",
@@ -1575,7 +1575,7 @@
             "domainId": "algebra",
             "documentId": "mm_sat_A_12A_challenge_1_parameter-repeated-input_v21",
             "familyId": "mathmaster:sat:A.12A:ccmr-challenge-parameter-repeated-input",
-            "familyVersion": 1
+            "familyVersion": 2
           },
           "scaffold": {
             "prompt": "Let’s back up. Which two pairs in this relation share an input?",

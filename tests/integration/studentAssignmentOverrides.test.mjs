@@ -415,11 +415,17 @@ test('9. a forged payload cannot claim a later deadline, a reopen, an excusal, e
   assert.equal(legacy.disposition, 'permanently-invalid');
 });
 
-test('11. work captured before the class closed and delivered late still counts', async () => {
+test('11. work captured before the class closed and delivered late still counts, once the teacher says so', async () => {
   // Captured in the late window (between due and the class final), delivered now.
   const capturedAt = NOW - 1.5 * DAY;
   const [receipt] = await ingest(S2, [envelope({ actionId: `${P}s2-offline`, assignmentId: CLOSED, questionIndex: 1, value: 'x+5', capturedAt })]);
-  assert.equal(receipt.disposition, 'accepted', JSON.stringify(receipt));
+  assert.equal(receipt.disposition, 'held-for-teacher', JSON.stringify(receipt));
+  assert.equal((await readRecord(S2, CLOSED, 1)).status, undefined, 'nothing is recorded until the teacher decides');
+  const review = (data) => fns.reviewLateAnswers.run(teacherRequest({ classIds: [CLASS_A], ...data }, TEACHER_A));
+  const waiting = (await review({ action: 'list' })).answers;
+  assert.deepEqual(waiting.map((entry) => entry.studentId), [S2]);
+  const decided = await review({ action: 'decide', receiptIds: [waiting[0].receiptId], count: true });
+  assert.equal(decided.results?.[0]?.disposition, 'accepted', JSON.stringify(decided));
   assert.equal((await readRecord(S2, CLOSED, 1)).status, 'correct');
 });
 
@@ -1309,7 +1315,7 @@ test('a class move re-authorizes the record for the new teacher and keeps the or
   await fns.setStudentClass.run(rootRequest({ studentId: moved, classId: CLASS_A }));
   const record = await readOverride(moved, CLOSED);
   assert.equal(record.classId, CLASS_A);
-  assert.deepEqual([...record.authorizedTeacherEmails].sort(), [TEACHER_A, TEACHER_B].sort());
+  assert.deepEqual(record.authorizedTeacherEmails, [TEACHER_A], 'the teacher they have now, not the one they left');
   assert.equal(record.originTeacherEmail, TEACHER_B);
 });
 

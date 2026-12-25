@@ -350,7 +350,7 @@ export function renderAssignmentsTab(scope) {
                                     : [...(current.assignedClassIds || []), classRecord.classId];
                                   const periods = [...new Set(allClasses.filter((entry) => ids.includes(entry.classId)).map((entry) => entry.period).filter(Boolean))];
                                   return { ...current, assignedClassIds: ids, assignedClassPeriods: periods };
-                                })} /> {classRecord.name || classRecord.period}{classRecord.name && classRecord.name !== classRecord.period ? ` · ${classRecord.period}` : ''}
+                                })} /> {classRecord.name || classRecord.period}{classRecord.name && !classRecord.name.includes(classRecord.period) ? ` · ${classRecord.period}` : ''}
                               </label>
                             );
                           })}

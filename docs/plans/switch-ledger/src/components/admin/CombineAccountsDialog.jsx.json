@@ -1,4 +1,5 @@
 [
 {"key":"6b4ee18318ff7931","at":"+217","box":"a","what":"Q76 (the owner's condition): the dialog draws the sentence after the unfinished-answers warning and before the confirm, from the same plan (studentGoalsCombineNotice.test.mjs)"},
-{"key":"77bc1779c5d52af9","at":"+36,10","box":"a","what":"Q76 (the owner's condition): GoalWordsNotice, the sentence that the retired account's goal words are deleted and do not come back, drawn only when the dry run counts some; with none, as for every account today, nothing is drawn (studentGoalsCombineNotice.test.mjs); a lazy admin screen, 0 bytes on any first load"}
+{"key":"77bc1779c5d52af9","at":"+36,10","box":"a","what":"Q76 (the owner's condition): GoalWordsNotice, the sentence that the retired account's goal words are deleted and do not come back, drawn only when the dry run counts some; with none, as for every account today, nothing is drawn (studentGoalsCombineNotice.test.mjs); a lazy admin screen, 0 bytes on any first load"},
+{"key":"c8e5e5257b1752be","at":"+162","box":"a","what":"Batch twelve, for the owner's yes (notes/combine-same-number.md)"}
 ]

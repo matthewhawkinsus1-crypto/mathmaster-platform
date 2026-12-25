@@ -58,3 +58,18 @@ test('each check that opens a lesson question opens its student in the real less
     for (const reset of resets) assert.match(reset, /\$\{asStudent\}/, `${file}: ${reset}`);
   }
 });
+
+// A week's card offers its Start only for a skill with published practice, and the harness's school publishes none by
+// default. A check of My Math Path that reads that school reads four cards with no button.
+test('the checks that open My Math Path open it with its practice published, so its Start buttons are read', async () => {
+  const { buildTeacherWorkflowFixture } = await import('../browser/teacherWorkflow/fixture.js');
+  const { isSkillLaunchable } = await import('../../functions/shared/pathCoverageLookup.mjs');
+  const Timestamp = { fromMillis: (ms) => ({ toMillis: () => ms }), fromDate: (date) => date };
+  const school = (query) => buildTeacherWorkflowFixture({ now: Date.UTC(2026, 9, 14, 15), Timestamp, params: new URLSearchParams(query) })['pathCoverage/algebra2'];
+  assert.equal(school(''), undefined, 'none by default');
+  assert.equal(isSkillLaunchable(school('practice=published'), 'A2.8A'), true);
+  const certification = read('tests/browser/accessibilityCertification.mjs');
+  assert.match(region(certification, 'const openStudentAppWithPractice = async', '};', 'the Path\'s opener'), /&practice=published/);
+  assert.match(certification, /studentAppScreen\('my-math-path',[^\n]*open: openStudentAppWithPractice/);
+  assert.match(read('tests/browser/darkModeCertification.mjs'), /role === 'student' \? '&practice=published' : ''/);
+});

@@ -86,8 +86,8 @@ Mutation: moving storeLessonNotesPdf's check below the assignment read turns its
 - **The five worst.** The ranking is by writes, then by how many other places were touched, then by total reads. All eight findings read the same one place. previewAssignmentContentUpgrade reads two assignments (the assigned copy and the target release). The other seven read one, so places 2 to 5 below are a tie, broken alphabetically. The three left out of the five, tied with places 2 to 5: previewRecoveryContentUpgrade, previewTeacherQuestionRepair and previewTestCycleSecureItems.
 
 <!-- generated:touched-before-refusing:start -->
-173 driven callables; 722 refused calls, 559 of them refused for who the caller is (signed out, or the wrong role), 163 by relationship.
-Of the 559 refused for who the caller is: 557 touched nothing; 2 read only the caller's own record to decide; 0 read or wrote something else first. Writes before a refusal, anywhere: 0.
+174 driven callables; 726 refused calls, 562 of them refused for who the caller is (signed out, or the wrong role), 164 by relationship.
+Of the 562 refused for who the caller is: 560 touched nothing; 2 read only the caller's own record to decide; 0 read or wrote something else first. Writes before a refusal, anywhere: 0.
 
 ### The five worst (refused for who the caller is, touching something else first)
 
@@ -102,11 +102,11 @@ None.
 
 - get liveChallengeInvites/{caller}: 2 — ensureLiveChallengeFinalStandings (district B's student), ensureLiveChallengeFinalStandings (district A's student)
 
-### Refused by relationship (out of the proposal's scope): what was read to decide (158 refused calls)
+### Refused by relationship (out of the proposal's scope): what was read to decide (159 refused calls)
 
 | callable | refused to | reads/writes/Auth | touched |
 |---|---|---|---|
-| adjustTestCycleGrade | district B's teacher | 2/0/0 | get assignments/{id}, get classes/{id} |
+| adjustTestCycleGrade | district B's teacher | 6/0/0 | get assignments/{id}, get classes/{id}, get grades/{id}, get testCycleRecords/{id} |
 | advanceLiveChallenge | district B's teacher | 1/0/0 | get liveChallengeRooms/{id} |
 | advanceSectionRecovery | district B's student | 9/0/0 | get assignments/{id}, get classes/{id}, get grades/{caller}, get settings/classSchedule, get studentAssignmentOverrides/{id}, query grades/{caller}/evidenceEvents where source.assignmentId EQUAL {value}, query grades/{caller}/misconceptionEvidence where source.assignmentId EQUAL {value} |
 | allowLatePassAfterSolutions | district B's teacher | 4/0/0 | get classes/{id}, get grades/{id}, get grades/{id}/latePassSolutionUnlocks/{id}, get grades/{id}/reviewMyWorkOpens/{id} |
@@ -150,7 +150,7 @@ None.
 | getStudentSecureExamReview | district B's student | 1/0/0 | get examSessions/{id} |
 | getStudentTeamsGrades | district B's teacher | 1/0/0 | get classes/{id} |
 | getStudentTestCycle | district B's student | 3/0/0 | get assignments/{id}, get grades/{caller}, get testCycleRecords/{id} |
-| getTeacherTestCyclePlans | district B's teacher | 2/0/0 | get assignments/{id}, get classes/{id} |
+| getTeacherTestCyclePlans | district B's teacher | 6/0/0 | get assignments/{id}, get classes/{id}, get grades/{id}, get testCycleRecords/{id} |
 | getTeacherWeeklyPathCompletions | district B's teacher | 1/0/0 | get classes/{id} |
 | getTeamsSyncMirror | district B's teacher | 1/0/0 | get classes/{id} |
 | getTeamsSyncState | district B's teacher | 1/0/0 | get classes/{id} |
@@ -186,7 +186,7 @@ None.
 | previewRecoveryContentUpgrade | district B's teacher | 2/0/0 | get assignments/{id}, get classes/{id} |
 | previewTeacherQuestionRepair | district B's teacher | 2/0/0 | get assignments/{id}, get classes/{id} |
 | previewTestCycleSecureItems | district B's teacher | 2/0/0 | get assignments/{id}, get classes/{id} |
-| proctorExamAction | district B's teacher | 3/0/0 | get examSessions/{id}, get grades/{id}, query classes where teacherOfRecord EQUAL {caller} |
+| proctorExamAction | district B's teacher | 3/0/0 | get classes/{id}, get examSessions/{id}, get grades/{id} |
 | publishAssignmentToClassroom | district B's teacher | 2/0/0 | get assignments/{id}, get classroomCourseMappings/{id} |
 | publishAssignmentToClassroom | the administrator (district B) | 2/0/0 | get assignments/{id}, get classroomCourseMappings/{id} |
 | publishLiveChallengeStandings | district B's teacher | 1/0/0 | get liveChallengeRooms/{id} |
@@ -205,7 +205,7 @@ None.
 | releaseTestCycleResults | district B's teacher | 2/0/0 | get assignments/{id}, get classes/{id} |
 | reportLiveChallengeProgress | district B's student | 4/0/0 | get liveChallengeInvites/{caller}, get liveChallengePrivate/{id}, get liveChallengePrivate/{id}/players/{caller}, get liveChallengeRooms/{id} |
 | resetStudentPasscode | district B's teacher | 2/0/0 | get classes/{id}, get grades/{id} |
-| resolveClassRewardRequest | district B's teacher | 3/0/0 | get classRewardRequests/{id}, get classes/{id}, get grades/{id} |
+| resolveClassRewardRequest | district B's teacher | 5/0/0 | get classRewardRequests/{id}, get classes/{id}, get grades/{id} |
 | resolveDisciplineFormState | district B's teacher | 2/0/0 | get classes/{id}, get disciplineIncidents/{id} |
 | resolveFamilyMessage | district B's teacher | 1/0/0 | get familyMessages/{id} |
 | resolveFamilyMessage | the administrator (district B) | 1/0/0 | get familyMessages/{id} |
@@ -215,6 +215,7 @@ None.
 | resolveTeamsNotice | the administrator (district B) | 1/0/0 | get teamsNoticeJobs/{id} |
 | retryClassroomGradeSync | district B's teacher | 3/0/0 | get assignments/{id}, get classes/{id}, get classroomLinks/{id} |
 | reverseClassPointAward | district B's teacher | 5/0/0 | get classPointAccounts/{id}, get classPointTransactions/{id}, get classes/{id}, get grades/{id} |
+| reviewLateAnswers | district B's teacher | 1/0/0 | get classes/{id} |
 | reviewRetroactiveAccommodation | district B's teacher | 3/0/0 | get assignments/{id}, get classes/{id}, get grades/{id} |
 | revokeRewardGrant | district B's teacher | 3/0/0 | get classes/{id}, get grades/{id}, get rewardGrants/{id} |
 | runTestCycleBulkAction | district B's teacher | 2/0/0 | get assignments/{id}, get classes/{id} |
@@ -238,7 +239,7 @@ None.
 | setTeamsSyncRoute | district B's teacher | 1/0/0 | get classes/{id} |
 | setTeamsSyncSections | district B's teacher | 1/0/0 | get classes/{id} |
 | setTeamsSyncSelection | district B's teacher | 1/0/0 | get classes/{id} |
-| setTestCycleReducedItems | district B's teacher | 2/0/0 | get assignments/{id}, get classes/{id} |
+| setTestCycleReducedItems | district B's teacher | 6/0/0 | get assignments/{id}, get classes/{id}, get grades/{id}, get testCycleRecords/{id} |
 | setWeeklyPathClassroomSync | district B's teacher | 1/0/0 | get classes/{id} |
 | startLiveChallenge | district B's teacher | 1/0/0 | get liveChallengeRooms/{id} |
 | startSecureExamSession | district B's student | 1/0/0 | get examSessions/{id} |
@@ -251,7 +252,7 @@ None.
 | submitTestCycleCorrectionResponse | district B's student | 2/0/0 | get assignments/{id}, get testCycleCorrectionPlans/{id} |
 | swapChallengeDryRunRound | district B's teacher | 1/0/0 | get liveChallengeDryRuns/{id} |
 | sweepStudentResponseCheckpoints | district B's teacher | 1/0/0 | get classes/{id} |
-| teacherTestCycleAction | district B's teacher | 2/0/0 | get assignments/{id}, get classes/{id} |
+| teacherTestCycleAction | district B's teacher | 6/0/0 | get assignments/{id}, get classes/{id}, get grades/{id}, get testCycleRecords/{id} |
 | teamsNoticeOutbox | district B's teacher | 1/0/0 | get teamsNoticeJobs/{id} |
 | teamsNoticeOutbox | the administrator (district B) | 1/0/0 | get teamsNoticeJobs/{id} |
 | teamsSyncStep | district B's teacher | 1/0/0 | get classes/{id} |
@@ -384,6 +385,7 @@ Each cell: reads/writes/Auth calls before the refusal; blank where the caller wa
 | recordClosedPractice | student | 0/0/0* | 0/0/0* | 2/0/0 | 0/0/0* | 0/0/0* |  |
 | resolveHeldSectionRecovery | teacher | 0/0/0* | 7/0/0 | 0/0/0* |  |  | 0/0/0* |
 | resolveStudentPersistenceHold | teacher | 0/0/0* | 1/0/0 | 0/0/0* |  |  | 0/0/0* |
+| reviewLateAnswers | teacher | 0/0/0* | 1/0/0 | 0/0/0* |  |  | 0/0/0* |
 | reviewRetroactiveAccommodation | teacher | 0/0/0* | 3/0/0 | 0/0/0* |  |  | 0/0/0* |
 | setTeamsLongGameNotices | teacher | 0/0/0* | 1/0/0 | 0/0/0* |  |  | 0/0/0* |
 | setTeamsSyncCategory | teacher | 0/0/0* | 1/0/0 | 0/0/0* |  |  | 0/0/0* |
@@ -459,7 +461,7 @@ Each cell: reads/writes/Auth calls before the refusal; blank where the caller wa
 | getLatePassClassSummary | teacher | 0/0/0* | 2/0/0 | 0/0/0* |  |  | 0/0/0* |
 | getStudentRewards | teacher | 0/0/0* | 2/0/0 | 0/0/0* |  |  | 0/0/0* |
 | redeemPracticePass | student | 0/0/0* | 0/0/0* | 11/0/0 | 0/0/0* | 0/0/0* |  |
-| resolveClassRewardRequest | teacher | 0/0/0* | 3/0/0 | 0/0/0* |  |  | 0/0/0* |
+| resolveClassRewardRequest | teacher | 0/0/0* | 5/0/0 | 0/0/0* |  |  | 0/0/0* |
 | reverseClassPointAward | teacher | 0/0/0* | 5/0/0 | 0/0/0* |  |  | 0/0/0* |
 | revokeRewardGrant | teacher | 0/0/0* | 3/0/0 | 0/0/0* |  |  | 0/0/0* |
 | saveClassRewardCatalog | teacher | 0/0/0* | 2/0/0 | 0/0/0* |  |  | 0/0/0* |
@@ -472,14 +474,14 @@ Each cell: reads/writes/Auth calls before the refusal; blank where the caller wa
 
 | callable | for | signed out | district B's teacher | district B's student | the administrator (district B) | district A's teacher | district A's student |
 |---|---|---|---|---|---|---|---|
-| adjustTestCycleGrade | teacher | 0/0/0* | 2/0/0 | 0/0/0* |  |  | 0/0/0* |
+| adjustTestCycleGrade | teacher | 0/0/0* | 6/0/0 | 0/0/0* |  |  | 0/0/0* |
 | assignTestCycleSessions | teacher | 0/0/0* | 2/0/0 | 0/0/0* |  |  | 0/0/0* |
 | attachTestCycleContract | teacher | 0/0/0* | 2/0/0 | 0/0/0* |  |  | 0/0/0* |
 | createSecureExamSession | teacher | 0/0/0* | 2/0/0 | 0/0/0* |  |  | 0/0/0* |
 | finalizeSecureExam | student | 0/0/0* | 0/0/0* | 1/0/0 | 0/0/0* | 0/0/0* |  |
 | getStudentSecureExamReview | student | 0/0/0* | 0/0/0* | 1/0/0 | 0/0/0* | 0/0/0* |  |
 | getStudentTestCycle | student | 0/0/0* | 0/0/0* | 3/0/0 | 0/0/0* | 0/0/0* |  |
-| getTeacherTestCyclePlans | teacher | 0/0/0* | 2/0/0 | 0/0/0* |  |  | 0/0/0* |
+| getTeacherTestCyclePlans | teacher | 0/0/0* | 6/0/0 | 0/0/0* |  |  | 0/0/0* |
 | getTestCycleOperation | teacher | 0/0/0* | 2/0/0 | 0/0/0* |  |  | 0/0/0* |
 | gradeTestCyclePreviewItem | teacher | 0/0/0* | 2/0/0 | 0/0/0* | 2/0/0 |  | 0/0/0* |
 | issueSecureExamQuestion | student | 0/0/0* | 0/0/0* | 1/0/0 | 0/0/0* | 0/0/0* |  |
@@ -493,11 +495,11 @@ Each cell: reads/writes/Auth calls before the refusal; blank where the caller wa
 | releaseTestCycleResults | teacher | 0/0/0* | 2/0/0 | 0/0/0* |  |  | 0/0/0* |
 | runTestCycleBulkAction | teacher | 0/0/0* | 2/0/0 | 0/0/0* |  |  | 0/0/0* |
 | saveSecureExamDraft | student | 0/0/0* | 0/0/0* | 1/0/0 | 0/0/0* | 0/0/0* |  |
-| setTestCycleReducedItems | teacher | 0/0/0* | 2/0/0 | 0/0/0* |  |  | 0/0/0* |
+| setTestCycleReducedItems | teacher | 0/0/0* | 6/0/0 | 0/0/0* |  |  | 0/0/0* |
 | startSecureExamSession | student | 0/0/0* | 0/0/0* | 1/0/0 | 0/0/0* | 0/0/0* |  |
 | submitSecureExamResponse | student | 0/0/0* | 0/0/0* | 2/0/0 | 0/0/0* | 0/0/0* |  |
 | submitTestCycleCorrectionResponse | student | 0/0/0* | 0/0/0* | 2/0/0 | 0/0/0* | 0/0/0* |  |
-| teacherTestCycleAction | teacher | 0/0/0* | 2/0/0 | 0/0/0* |  |  | 0/0/0* |
+| teacherTestCycleAction | teacher | 0/0/0* | 6/0/0 | 0/0/0* |  |  | 0/0/0* |
 | updateTestCycleAudience | teacher | 0/0/0* | 2/0/0 | 0/0/0* |  |  | 0/0/0* |
 | updateTestCycleAvailability | teacher | 0/0/0* | 2/0/0 | 0/0/0* |  |  | 0/0/0* |
 | updateTestCyclePolicy | teacher | 0/0/0* | 2/0/0 | 0/0/0* |  |  | 0/0/0* |

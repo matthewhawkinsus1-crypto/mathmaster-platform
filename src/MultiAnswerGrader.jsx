@@ -122,6 +122,8 @@ const renderChoiceText = (value, { dimensions = false } = {}) => {
 
 // A choice field: one radio group (choiceGroup.js) — one tab stop, arrows
 // move and select, and the chosen option carries a ✓ as well as its colour.
+// Once graded, only the chosen option takes the mark's colour: an option the
+// student did not choose was not marked, right or wrong.
 function ChoiceFieldOptions({ label, options, value, grade, markId, onSelect, dimensions = false }) {
   const raws = options.map((option) => String(option));
   const optionProps = useChoiceGroup({ ids: raws, value, onSelect });
@@ -142,7 +144,7 @@ function ChoiceFieldOptions({ label, options, value, grade, markId, onSelect, di
               minHeight: '46px',
               padding: '10px 12px',
               borderRadius: '8px',
-              border: `2px solid ${selected ? '#1a73e8' : grade ? (grade.isCorrect ? '#188038' : '#d93025') : 'var(--mm-border)'}`,
+              border: `2px solid ${!selected ? 'var(--mm-border)' : grade ? (grade.isCorrect ? '#188038' : '#d93025') : '#1a73e8'}`,
               background: selected ? 'var(--mm-primary-soft)' : 'var(--mm-surface)',
               color: 'var(--mm-text-strong)',
               fontSize: 'calc(16 * var(--mm-px))',
@@ -345,8 +347,8 @@ function MultiAnswerGrader({ question, onStateChange, onUndoStateChange, feedbac
     // so is the whole fix: an x-intercept box and a zero box look
     // identical and reject each other's answers.
     const answerShape = describeAnswerFormat(field);
-    // The box keeps the example alone and the words sit above it, where
-    // they wrap ("for exampl…" was all a 127px box could show). An
+    // The words and the example sit above the box, where they wrap, and
+    // the box is empty: an example in it looked like a typed answer. An
     // inequality's example is in x and y when the prompt and the label
     // name both (answerFormatHints.js readsXAndY). A number box's example
     // is never one this box's grader would mark right (the 2026-11-06

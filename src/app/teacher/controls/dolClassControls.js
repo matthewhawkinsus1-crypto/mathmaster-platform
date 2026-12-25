@@ -10,6 +10,7 @@ import { resolveTeacherGrantedExtraAttempts } from '../../../attemptPolicy';
 import { getDOLState, localDateKey } from '../../../assignmentLifecycle';
 import { assignmentFeedbackWasReleased, assignmentUsesTeacherReleasePolicy } from '../../student/assignmentRuntimeHelpers.js';
 import { formatStudentName } from '../../../platform/studentName';
+import { refusedInWords } from '../refusedInWords.js';
 
 export function createDolClassControls(
   confirmAction, toastError, toastInfo, toastSuccess, toastWarning, user, classes, activeClass, allStudents,
@@ -21,8 +22,15 @@ export function createDolClassControls(
     // One release opens worked solutions in EVERY class this is assigned to:
     // name everyone who has not finished, by class, before it goes
     // (app/teacher/feedbackReleaseHold.js; coordinator QA M3). Only a teacher
-    // releases feedback, so all three come from the teacher kit.
-    const { describeFeedbackRelease, readReleaseControls, releaseHoldReport } = requireTeacherKit();
+    // releases feedback, so all three come from the teacher kit, two of them
+    // loaded on this press.
+    // Not loaded, nobody was named: nothing is released, and the teacher is told.
+    const { loadFeedbackRelease, readReleaseControls } = requireTeacherKit();
+    const hold = await loadFeedbackRelease().catch((error) => {
+      toastError('Could not release assessment feedback', error.message);
+    });
+    if (!hold) return;
+    const { describeFeedbackRelease, releaseHoldReport } = hold;
     // Every assigned class's extensions, not only the classes on screen.
     const privateRecords = await readReleaseControls({
       db, assignment, email: user?.email || '', isRootAdmin: user?.isRootAdmin === true,
@@ -48,7 +56,7 @@ export function createDolClassControls(
       toastSuccess('Feedback released', `Students in ${assignment.title} can now see their results.`);
     } catch (error) {
       console.error(error);
-      toastError('Could not release assessment feedback', error.message);
+      toastError('Could not release assessment feedback', refusedInWords(error));
     } finally {
       setFeedbackReleaseBusyId(null);
     }
@@ -167,7 +175,7 @@ export function createDolClassControls(
       }
     } catch (error) {
       console.error(error);
-      toastError('Could not open DOL', error.message);
+      toastError('Could not open DOL', refusedInWords(error));
     } finally {
       setDolUnlockBusyKey(null);
     }
@@ -204,7 +212,7 @@ export function createDolClassControls(
       toastSuccess('Extra DOL attempt granted', `${classLabel} now has ${Math.min(20, currentBonus + 1)} teacher-granted extra DOL attempt${Math.min(20, currentBonus + 1) === 1 ? '' : 's'}.`);
     } catch (error) {
       console.error(error);
-      toastError('Could not grant DOL attempt', error.message);
+      toastError('Could not grant DOL attempt', refusedInWords(error));
     } finally {
       setDolAttemptGrantBusyKey(null);
     }
@@ -256,7 +264,7 @@ export function createDolClassControls(
       }
     } catch (error) {
       console.error(error);
-      toastError('Could not grant DOL attempt', error.message);
+      toastError('Could not grant DOL attempt', refusedInWords(error));
     } finally {
       setDolAttemptGrantBusyKey(null);
     }
@@ -372,7 +380,7 @@ export function createDolClassControls(
       toastSuccess(success[0], success[1]);
     } catch (error) {
       console.error(error);
-      toastError('Could not change the DOL', error.message);
+      toastError('Could not change the DOL', refusedInWords(error));
     } finally {
       setDolControlBusyKey(null);
     }

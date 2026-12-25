@@ -47,7 +47,7 @@ const staticImports = (file) => {
   return [...code.matchAll(/(?:^|\n)\s*(?:import|export)\s+(?:[^'";]*?\s+from\s+)?['"]([^'"]+)['"]/g)].map((match) => match[1]);
 };
 
-const staticGraph = (entry, options = {}) => {
+export const staticGraph = (entry, options = {}) => {
   const parent = new Map([[entry, null]]);
   const queue = [entry];
   while (queue.length) {

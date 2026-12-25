@@ -56,6 +56,6 @@ test('standard Assignment V5 authoring contract routes live-history repairs to t
 test('live assignment editor exposes copy-prompt and import actions together', async () => {
   const source = assignmentQuestionEditorSource();
   assert.match(source, /buildSafeLiveRepairPackRequest/);
-  assert.match(source, /Copy Safe Repair Pack Prompt/);
-  assert.match(source, /Import Safe Repair Pack/);
+  assert.match(source, /Copy repair request for AI/);
+  assert.match(source, /'Upload the AI’s repair'/);
 });

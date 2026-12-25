@@ -219,7 +219,10 @@ test('a student who moved classes is still refunded to the class they paid from'
   const studentId = await seedStudent({ balance: 100 });
   const made = await redeem(studentId, { itemId: 'seat', requestId: 'moved' });
   await db.collection('grades').doc(studentId).update({ classId: OTHER_CLASS, assignedTeacherEmail: OTHER_TEACHER });
-  await resolve({ requestDocId: made.requestDocId, resolution: 'declined', reason: 'You moved to another class' });
+  const decline = { requestDocId: made.requestDocId, resolution: 'declined', reason: 'You moved to another class' };
+  await assert.rejects(resolve(decline), (error) => error.code === 'permission-denied', 'the teacher of the class they left');
+  assert.equal((await accountOf(studentId, CLASS_ID)).balance, 50, 'nothing refunded by the refused call');
+  await resolve(decline, OTHER_TEACHER);
   assert.equal((await accountOf(studentId, CLASS_ID)).balance, 100);
   assert.equal((await accountOf(studentId, OTHER_CLASS)).balance, 0);
 });

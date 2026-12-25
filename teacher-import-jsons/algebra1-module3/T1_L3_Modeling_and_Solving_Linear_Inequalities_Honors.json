@@ -484,7 +484,7 @@
           ],
           "dok": 2,
           "difficultyBand": 3,
-          "prompt": "Use the graph of f(b) = 3.75b + 25 to answer each question. Write an equation or an inequality for each answer.",
+          "prompt": "Use the graph of f(b) = 3.75b + 25 to answer each question. Write an inequality for the first two answers and a number for the third.",
           "graph": {
             "xMin": 0,
             "xMax": 600,
@@ -1922,7 +1922,7 @@
             "Only whole numbers make sense in the situation: check the whole number you choose in the original inequality."
           ],
           "scaffold": {
-            "prompt": "Let’s back up. A goal of “at least” an amount uses which symbol?",
+            "prompt": "Let’s back up. Which symbol means “at least”?",
             "options": [
               "≤",
               "≥"
@@ -2515,7 +2515,7 @@
             },
             {
               "id": "less",
-              "label": "The solution set of “the tablet has less charge than the phone”",
+              "label": "The solution set of “the tablet has less charge than the phone,” from the two expressions alone",
               "answer": "h > 10",
               "inputProfile": "inequality"
             },

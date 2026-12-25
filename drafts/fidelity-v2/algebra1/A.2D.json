@@ -11,7 +11,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.2D:v2-point-to-direct-variation",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -35,7 +35,7 @@
           "Use $k=y/x={{y}}/{{x}}={{k}}$.",
           "Substitute the constant of variation into $y=kx$."
         ],
-        "answerSummary": "$y={{k}}x$"
+        "answerSummary": "$y={{k|coef}}x$"
       },
       "attemptFeedback": [
         "Find the constant ratio $y/x$ before writing the equation."
@@ -72,7 +72,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.2D:v2-table-to-direct-variation",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -119,7 +119,7 @@
           "Each row gives $y/x={{k}}$.",
           "That constant ratio is the coefficient in $y=kx$."
         ],
-        "answerSummary": "$y={{k}}x$"
+        "answerSummary": "$y={{k|coef}}x$"
       },
       "attemptFeedback": [
         "Divide each output by its input and look for the constant ratio."
@@ -150,7 +150,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.2D:v2-context-model-and-solve",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -215,7 +215,7 @@
           "coverageKey": "adaptive-d3b3-direct-variation-model-consistency",
           "dok": 3,
           "difficultyBand": 3,
-          "prompt": "A machine is claimed to follow a direct variation. Let $x$ be minutes and $y$ be parts. It produces {{y1}} parts in {{x1}} minutes and {{y2}} parts in {{x2}} minutes. Determine whether both observations support the same constant of variation, write the model, and use it to predict the output after {{x3}} minutes.",
+          "prompt": "A machine is claimed to follow a direct variation. Let $x$ be minutes and $y$ be parts. It produces {{y1}} parts in {{x1}} minute{{x1|plural}} and {{y2}} parts in {{x2}} minutes. Determine whether both observations support the same constant of variation, write the model, and use it to predict the output after {{x3}} minutes.",
           "responseFields": [
             {
               "id": "k1",
@@ -321,7 +321,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.2D:v2-error-added-intercept",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -330,7 +330,7 @@
       "assessedConstruct": "A.2D",
       "taskType": "errorAnalysis",
       "representation": "verbal",
-      "prompt": "A direct variation contains the point $({{x}},{{y}})$. A student writes $y={{k}}x+{{b}}$. Correct the student's model by writing the direct-variation equation.",
+      "prompt": "A direct variation contains the point $({{x}},{{y}})$. A student writes $y={{k|coef}}x{{b|term}}$. Correct the student's model by writing the direct-variation equation.",
       "responseFields": [
         {
           "id": "equation",
@@ -345,7 +345,7 @@
           "The ratio $y/x$ gives $k={{k}}$.",
           "Direct variation must pass through $(0,0)$, so the added intercept {{b}} must be removed."
         ],
-        "answerSummary": "$y={{k}}x$"
+        "answerSummary": "$y={{k|coef}}x$"
       },
       "attemptFeedback": [
         "Check whether the student's equation passes through the origin."

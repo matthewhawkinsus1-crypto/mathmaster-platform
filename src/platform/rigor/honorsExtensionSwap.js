@@ -65,7 +65,7 @@ const unavailable = (code, teacherMessage) => ({ status: HONORS_RECIPE_STATUS.UN
 const reasonPhrase = (selection) => {
   switch (selection.code) {
     case HONORS_RECIPE_UNAVAILABLE.NO_VETTED_RECIPE:
-      return `no vetted recipe covers ${selection.anchorFamilyId || 'its core concept'} yet`;
+      return 'MathMaster has no ready-made Honors question for its concept yet';
     case HONORS_RECIPE_UNAVAILABLE.NO_ANCHOR:
       return 'MathMaster could not identify its core concept';
     case HONORS_RECIPE_UNAVAILABLE.COURSE_CONFLICT:
@@ -73,7 +73,7 @@ const reasonPhrase = (selection) => {
     case HONORS_RECIPE_UNAVAILABLE.COURSE_NOT_SUPPORTED:
       return 'the vetted recipe for its concept is written for a different course';
     case HONORS_RECIPE_UNAVAILABLE.AMBIGUOUS:
-      return 'more than one vetted recipe claims its concept and none is marked as the one to use';
+      return 'more than one ready-made question fits its concept, and none is marked as the one to use';
     default:
       return 'MathMaster could not confirm its course';
   }
@@ -120,7 +120,7 @@ export const honorsExtensionActionFor = ({
       available: true,
       legacy: true,
       label: 'Replace with Current Honors Extension',
-      explanation: `${legacyNote}Replace it with the current self-graded Honors extension for ${selection.anchorFamilyId}.`,
+      explanation: `${legacyNote}Replace it with the current self-graded Honors extension for this lesson’s concept.`,
     };
   }
   return {

@@ -12,7 +12,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.7G:v2-square-root-variable-power",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -54,7 +54,7 @@
       "solutionReview": {
         "headline": "Extract even powers from a square root.",
         "reasoning": [
-          "${{k2}}={{k}}^2 and x^{{exp}}=x^{{twoM}}x.",
+          "${{k2}}={{k}}^2$ and $x^{{{exp}}}=x^{{{twoM}}}\\cdot x$.",
           "Because x≥0, $\\sqrt{x^{{twoM}}}=x^{{m}}$.",
           "The equivalent form is ${{k}}x^{{m}}\\sqrt{x}$."
         ],
@@ -94,7 +94,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.7G:v2-radical-quotient-variable-powers",
-      "familyVersion": 3,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -103,7 +103,7 @@
       "representation": "multipleRepresentation",
       "dok": 2,
       "difficultyBand": 4,
-      "prompt": "Assume x>0. Rewrite and simplify $\\frac{\\sqrt{{{k2}}x^{{topExp}}}}{\\sqrt{x^{{bottomExp}}}}$ to an equivalent form with no radical remaining.",
+      "prompt": "Assume x>0. Rewrite and simplify $\\frac{\\sqrt{{{k2|coef}}x^{{{topExp}}}}}{\\sqrt{x^{{{bottomExp}}}}}$ to an equivalent form with no radical remaining.",
       "stimulus": {
         "kind": "steps",
         "title": "Equivalent-form route",
@@ -111,12 +111,12 @@
           {
             "id": "combine",
             "label": "Combine the quotient of square roots",
-            "work": "$\\sqrt{\\frac{{{k2}}x^{{topExp}}}{x^{{bottomExp}}}}$"
+            "work": "$\\sqrt{\\frac{{{k2|coef}}x^{{{topExp}}}}{x^{{{bottomExp}}}}}$"
           },
           {
             "id": "subtract",
             "label": "Subtract variable exponents inside",
-            "work": "$\\sqrt{{{k2}}x^{{difference}}}$"
+            "work": "$\\sqrt{{{k2|coef}}x^{{{difference}}}}$"
           }
         ]
       },
@@ -144,16 +144,16 @@
         "headline": "A quotient of radicals can be rewritten by simplifying the quotient inside.",
         "reasoning": [
           "Subtract the variable exponents: {{topExp}}-{{bottomExp}}={{difference}}.",
-          "The result inside the square root is ${{k2}}x^{{difference}}=({{k}}x^{{m}})^2$.",
-          "Since x>0, the simplified equivalent form is ${{k}}x^{{m}}$."
+          "The result inside the square root is ${{k2|coef}}x^{{{difference}}}=({{k|coef}}x^{{{m}}})^2$.",
+          "Since x>0, the simplified equivalent form is ${{k|coef}}x^{{{m}}}$."
         ],
-        "answerSummary": "${{k}}x^{{m}}$"
+        "answerSummary": "${{k|coef}}x^{{{m}}}$"
       },
       "attemptFeedback": [
         "After combining the radicals, simplify the variable quotient before taking the square root."
       ],
       "supportHints": [
-        "The generated exponent difference is even, so the radical should disappear completely."
+        "Subtract the exponents under one radical. Is the new exponent even?"
       ],
       "generator": {
         "parameters": {
@@ -188,7 +188,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.7G:v2-cube-root-variable-power",
-      "familyVersion": 3,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -197,7 +197,7 @@
       "representation": "table",
       "dok": 2,
       "difficultyBand": 3,
-      "prompt": "Rewrite $\\sqrt[3]{{{k3}}x^{{exp}}}$ in simplified cube-root form. No sign restriction on x is needed for an odd-index root.",
+      "prompt": "Rewrite $\\sqrt[3]{{{k3|coef}}x^{{{exp}}}}$ in simplified cube-root form. No sign restriction on x is needed for an odd-index root.",
       "stimulus": {
         "kind": "table",
         "title": "Exponent decomposition",
@@ -250,11 +250,11 @@
       "solutionReview": {
         "headline": "Odd roots extract complete groups of three without an absolute-value restriction.",
         "reasoning": [
-          "${{k3}} is the perfect cube {{k}}^3.",
+          "{{k3}} is the perfect cube ${{k}}^3$.",
           "x^{{exp}} contains x^{{threeM}}=(x^{{m}})^3 with x^{{r}} left inside.",
-          "The equivalent form is ${{k}}x^{{m}}\\sqrt[3]{x^{{r}}}$."
+          "The equivalent form is ${{k|coef}}x^{{{m}}}\\sqrt[3]{x^{{{r}}}}$."
         ],
-        "answerSummary": "${{k}}x^{{m}}\\sqrt[3]{x^{{r}}}$"
+        "answerSummary": "${{k|coef}}x^{{{m}}}\\sqrt[3]{x^{{{r}}}}$"
       },
       "attemptFeedback": [
         "For a cube root, extract variable powers in complete groups of three."
@@ -297,7 +297,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.7G:v2-rational-exponent-to-indexed-radical",
-      "familyVersion": 3,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -306,7 +306,7 @@
       "representation": "multipleRepresentation",
       "dok": 2,
       "difficultyBand": 3,
-      "prompt": "Assume x≥0. Rewrite $x^({{p}}/{{q}})$ as an equivalent simplified radical expression. Separate the whole-number power from the fractional part.",
+      "prompt": "Assume x≥0. Rewrite $x^{{{p}}/{{q}}}$ as an equivalent simplified radical expression. Separate the whole-number power from the fractional part.",
       "responseFields": [
         {
           "id": "whole-power",
@@ -338,16 +338,16 @@
         "reasoning": [
           "{{p}}/{{q}}={{m}}+{{r}}/{{q}}.",
           "The denominator {{q}} becomes the root index and the remainder {{r}} stays as the inside exponent.",
-          "So the expression becomes $x^{{m}}\\sqrt[{{q}}]{x^{{r}}}$."
+          "So the expression becomes $x^{{{m}}}\\sqrt[{{q}}]{x^{{{r}}}}$."
         ],
-        "answerSummary": "$x^{{m}}\\sqrt[{{q}}]{x^{{r}}}$"
+        "answerSummary": "$x^{{{m}}}\\sqrt[{{q}}]{x^{{{r}}}}$"
       },
       "attemptFeedback": [
         "Divide the numerator of the exponent by the denominator before writing the radical."
       ],
       "supportHints": [
         "Divide the numerator of the exponent by the denominator before writing the radical.",
-        "The generator keeps the remaining exponent and root index relatively prime, so the final indexed radical is fully simplified."
+        "Stop when the exponent inside and the root index share no factor."
       ],
       "generator": {
         "parameters": {

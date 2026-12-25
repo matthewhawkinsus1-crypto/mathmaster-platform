@@ -119,7 +119,8 @@ export default function FunctionOperationsLab({ questionData = {}, onAction }) {
         </div>
       </Panel>
 
-      <ToolGrid min={300}>
+      {/* Four cards sit two by two: three in a row left the fourth alone beside a blank. */}
+      <ToolGrid min={operations.length === 4 ? 400 : 300}>
         {operations.map((operation) => {
           const meta = OPERATION_META[operation];
           const title = operation === 'composition' ? compositionLabel : meta.title;
@@ -133,7 +134,7 @@ export default function FunctionOperationsLab({ questionData = {}, onAction }) {
                   onChange={(value) => setResponse(operation, value)}
                   toolProfile="expression"
                   maxWidth={540}
-                  placeholder="Enter an expression in x"
+                  placeholder="In terms of x"
                   ariaLabel={`${title} simplified expression`}
                 />
               </label>

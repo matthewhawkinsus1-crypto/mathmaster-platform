@@ -22,7 +22,7 @@ import {
   getTexasStandard,
   getTexasVerticalAlignment,
   normalizeTeksCode,
-} from './texasStandards.mjs';
+} from './texasStandardFacts.mjs';
 import {
   getVerticalStrength,
   getWithinCourseDependents,
@@ -73,7 +73,9 @@ export const buildSkillGraphForCourse = (courseId) => {
       return {
         skillId: teksSkillId(standard.code),
         courseId: standard.courseId,
-        title: standard.description,
+        // Read when asked, not copied: in a browser the graph is built before the
+        // standards' wording arrives (texasStandardFacts.mjs).
+        get title() { return standard.description; },
         domain: standard.strandLabel || null,
         classification: standard.classification,
         reportingCategory: standard.reportingCategory ?? null,
@@ -183,9 +185,9 @@ export const describeSkill = (skillId) => {
     skillId,
     code: standard.code,
     courseId: standard.courseId,
-    label: `${standard.code} — ${standard.description}`,
+    label: standard.description ? `${standard.code} — ${standard.description}` : standard.code,
     shortLabel: standard.code,
     studentLabel: studentLabelForTeks(standard.code),
-    description: standard.description,
+    description: standard.description || '',
   };
 };

@@ -1,4 +1,5 @@
 import { formatStudentName } from '../studentName.js';
+import { LIVE_FLAGS, LIVE_SEVERITY } from '../../livePresence.js';
 import { LIVE_ATTENDANCE_EVENT_KIND } from './liveAttendanceEventKind.js';
 
 export { LIVE_ATTENDANCE_EVENT_KIND };
@@ -137,3 +138,56 @@ export const buildLiveAttendanceEvent = ({
 };
 
 export default attendanceByStudentForDay;
+
+/*
+ * THE MORNING AFTER A LESSON.
+ *
+ * A live record is deleted when a student leaves the lesson, but not when a
+ * laptop is closed on it. So the next day Home drew yesterday's lesson on the
+ * tile, "Disconnected", and called every student somebody to go and see, while
+ * the same page said the class had no active assignments.
+ *
+ *   liveToday            a record last heard from before today is not today's
+ *   calmWhenNothingOpen  when the class has nothing it can open, a student with
+ *                        nothing open is not late: "No assignment open", no
+ *                        alarm, no advice about their device
+ *
+ * They live here because both Homes already fetch this file: a file of their own cost
+ * the first load more, and livePresence.js is on every student's page.
+ */
+/** Local midnight: the same number all day, so a memo keyed on it is not rebuilt by the clock. */
+export const startOfDay = (nowValue) => new Date(nowValue).setHours(0, 0, 0, 0);
+
+export const liveToday = (live, dayStartMs) => (live && (toMillis(live.updatedAt) ?? dayStartMs) >= dayStartMs ? live : null);
+
+/** `summary` is summarizeLiveClass's answer (livePresence.js); returned as it came unless nothing is open. */
+export const calmWhenNothingOpen = (summary, nothingOpen) => { // true, or 'test' while the class sits one
+  if (!nothingOpen) return summary;
+  // In a Test, one who worked and then left a lesson (leftTheLesson.js) may be testing too.
+  const idle = (row) => row.flags.includes(LIVE_FLAGS.NOT_STARTED) || (row.leftLesson && nothingOpen === 'test');
+  const rows = [
+    ...summary.rows.filter((row) => !idle(row)),
+    ...summary.rows.filter(idle).map((row) => ({ ...row, flags: [], severity: LIVE_SEVERITY.OK, headline: nothingOpen === 'test' ? 'Not in a lesson' : 'No assignment open', nothingOpen: true })),
+  ];
+  return { ...summary, rows, counts: { ...summary.counts, needsAttention: rows.filter((row) => row.severity === LIVE_SEVERITY.ALERT).length } };
+};
+
+/*
+ * WHILE THE CLASS SITS A TEST. A student in a Test sends no live record, so Home called every
+ * one of them late. When it is a Test's own class time now, this is the line Home says instead.
+ * `assignments` are those open to the class; `period` is its bell times today ({ start, end }, or
+ * null). Undefined when the teacher set no time, or "always open": Home cannot tell then.
+ *
+ * It says again, in short, what functions/shared/testCycleAvailability.mjs decides (that file
+ * costs both Homes' first load over 1 KB); testInClassTiles.test.mjs holds the two equal. A past
+ * day the teacher counted by hand (`held`) is not read here: it is not now.
+ *
+ * One difference, on purpose: times the teacher typed count only when they open and close on one
+ * day. The server allows 21 days, and every lesson in them would read as if nobody were late.
+ */
+export const testOpenLine = (assignments, classId, period, now) => assignments.filter(({ assessmentPolicy, testAvailability: set }) => (
+  assessmentPolicy?.mode === 'testCycle' && set?.policy !== 'alwaysOpen'
+  && Array.from(set?.classWindows?.[classId] || []).some((day) => (day?.mode === 'custom'
+    ? day.opensAt <= now && now < day.closesAt && localAttendanceDateKey(day.opensAt) === localAttendanceDateKey(day.closesAt)
+    : period && day?.dateKey === localAttendanceDateKey(now) && period.start <= now && now < Math.max(period.end, day.closesAtOverride || 0)))
+)).map(({ title }) => `${title} is open. Home cannot see who is testing. Open the Test to see each student.`)[0];

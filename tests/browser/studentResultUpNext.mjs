@@ -306,6 +306,17 @@ for (const viewport of VIEWPORTS) {
     expect(problems, !labels.some((label) => /Try .*again|Review My Work/.test(label)), `a paused lesson offers what would bounce: ${JSON.stringify(labels)}`);
   });
 
+  for (const [name, waits] of [['resultLateAnswers', true], ['resultLateAnswersGraded', false]]) {
+    await scene(name, async (problems) => {
+      const text = await textOf(page);
+      for (const words of ['3 of your answers arrived after this assignment closed. Your teacher will decide if they count.', 'Your grade can still change if your teacher counts them.']) {
+        if (!text.includes(words)) problems.push(`missing: ${words}`);
+      }
+      if (text.includes('Waiting for your teacher') !== waits) problems.push(`"Waiting for your teacher" ${waits ? 'missing' : 'shown beside a grade'}`);
+      if (/no recorded|can no longer change|not counted/i.test(text)) problems.push('says the grade is final, or that nothing was done');
+    });
+  }
+
   await scene('resultExcused', async (problems) => {
     expect(problems, !(await buttons(page)).some((label) => /Try .*again/.test(label)), 'excused work offered a retry');
     expect(problems, /excused/i.test(await textOf(page)), 'excused result does not say Excused');

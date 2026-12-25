@@ -42,7 +42,7 @@
  */
 import exponentialLogGrader from '../../../../functions/shared/serverGrading/tools/exponentialLogBridge.mjs';
 import { gradeWorkWithGrader } from '../../../../functions/shared/serverGrading/toolWorkGrading.mjs';
-import { round } from '../../../../functions/shared/toolMath/shared/toolMath.mjs';
+import { roundForScreen } from '../../../../functions/shared/toolMath/shared/toolMath.mjs';
 import {
   equivalentExpLogValues,
   inverseLogValue,
@@ -74,11 +74,12 @@ const plainNumber = (value) => {
  * ({ typed }) — the bridge's boxes are read with Number(), so a fraction is
  * typed as its decimal:
  *   decimal   2.5     exact in at most 4 places
- *   fraction  7/3     exact; typed 2.3333 (1/216 too: 6⁻³)
+ *   fraction  7/3     exact; typed 2.3333 (1/216 too: 6⁻³, typed 0.00463)
  *   approx    4.3219  rounded to 4 places, or to 4 significant figures
  *                     below 0.1 (0.003162): either way within 0.05% of the
  *                     value, so a logarithm of it is within 0.0005/ln(b) of
- *                     the exponent; the grader allows 0.01
+ *                     the exponent; the grader allows 0.01, or a
+ *                     twentieth of the value where that is less
  *
  * "Exact" is to floating-point error — 16 ulps, or 1e-14 near 0 so that a
  * difference that cancels (log₁₀(1000) − 3) is 0. Past 10⁶ only a whole
@@ -99,8 +100,10 @@ const shown = (value, { nonzero = false } = {}) => {
   if (short === 0 && (nonzero || !near(0))) return null;
   const whole = Math.abs(value) < 1e6 ? short : Math.round(value);
   if (near(whole)) return { value: whole, tex: plainNumber(whole), typed: plainNumber(whole), exact: true, kind: 'decimal' };
+  const roundedText = plainNumber(Math.abs(value) < 0.1 ? Number(value.toPrecision(4)) : short);
+  if (roundedText === null) return null;
   const fraction = (numerator, denominator) => ({
-    value, tex: `${numerator < 0 ? '-' : ''}\\frac{${Math.abs(numerator)}}{${denominator}}`, typed: shortText, exact: true, kind: 'fraction',
+    value, tex: `${numerator < 0 ? '-' : ''}\\frac{${Math.abs(numerator)}}{${denominator}}`, typed: roundedText, exact: true, kind: 'fraction',
   });
   // Past 1000 a fraction is not an easier read, and a large value has many
   // fractions within rounding error of it (10^5.5 is not 113525768/359).
@@ -118,8 +121,6 @@ const shown = (value, { nonzero = false } = {}) => {
       if (Math.abs(bottom / divisor) <= 1e6) return fraction(Math.sign(bottom) * (top / divisor), Math.abs(bottom) / divisor);
     }
   }
-  const roundedText = plainNumber(Math.abs(value) < 0.1 ? Number(value.toPrecision(4)) : short);
-  if (roundedText === null) return null;
   return { value, tex: roundedText, typed: roundedText, exact: false, kind: 'approx' };
 };
 
@@ -131,9 +132,9 @@ const authored = (raw) => {
   return text === null ? null : { value, tex: text, typed: text, exact: true, kind: 'decimal' };
 };
 
-// A number as the bridge prints it in a label (displayNumber: 4 places).
+// A number as the bridge prints it in a label (displayNumber).
 const screenNumber = (value) => {
-  const text = plainNumber(round(value, 4));
+  const text = plainNumber(roundForScreen(value));
   return text === null ? null : text.replace(/^-/, MINUS);
 };
 
@@ -482,11 +483,11 @@ const buildComposition = (question) => {
   if (!input || !Number.isFinite(yValue)) return null;
   const forward = evaluateForward(fn, input);
   if (!forward) return null;
-  // The screen shows y to 4 places; when y is not exactly that, the review
+  // The screen shows y rounded (roundForScreen); when y is not exactly that, the review
   // starts from the value the student sees.
   const exactY = shown(yValue);
   const fromScreen = !(exactY && exactY.kind === 'decimal');
-  const start = fromScreen ? authored(round(yValue, 4)) : exactY;
+  const start = fromScreen ? authored(roundForScreen(yValue)) : exactY;
   const startLabel = screenNumber(yValue);
   // The screen writes x as given in f⁻¹(f(x)).
   const xLabel = input.tex.replace(/^-/, MINUS);
@@ -566,7 +567,7 @@ export const buildExponentialLogBridgeReview = (question) => {
       items: review.items,
       steps: review.steps,
       why: review.why,
-      note: rounded ? 'The answer boxes take decimals, not fractions, and a decimal within 0.01 of the exact value is marked correct.' : null,
+      note: rounded ? 'A decimal within 0.01 of the exact value is marked correct. For a small value, such as 0.008, it must be closer.' : null,
     };
   } catch {
     return null;

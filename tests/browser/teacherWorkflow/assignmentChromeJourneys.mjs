@@ -53,7 +53,8 @@
 //               inside the lesson, away from Home: a Chromebook shows the
 //               invite banner, a phone's status chip says "Challenge lobby
 //               open"; either way "Enter Challenge Lobby" takes the student
-//               to the lobby (NAV-25). The game's screen reads snapshot
+//               to the lobby (NAV-25). When the game is over, the line that
+//               names its rewards can be read on its card. The game's screen reads snapshot
 //               metadata the plain harness does not fake, so this journey
 //               runs on the accessibility App harness (the same App and
 //               fixture, metadata filled in):
@@ -129,6 +130,26 @@ const tapReaches = (page, selector) => page.evaluate((target) => {
   const hit = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
   return Boolean(hit && (hit === element || element.contains(hit)));
 }, selector);
+// The lesson's Classwork is one question of the journey's own (merged over what a stored question carries), and nothing is answered yet.
+const askOnly = ({ lesson, student, question }) => {
+  const store = window.__mmHarnessStore;
+  const sections = store.get(`assignments/${lesson}`).sections.map((section) => (section.role === 'classwork'
+    ? { ...section, questions: [{ prompt: 'Complete the activity.', ...question, questionId: `${lesson}-only`, activityRole: 'classwork' }] }
+    : section));
+  store.update(`assignments/${lesson}`, { sections });
+  const grades = store.get(`grades/${student}`) || {};
+  store.update(`grades/${student}`, { gradesByAssignment: { ...(grades.gradesByAssignment || {}), [lesson]: {} } });
+};
+// One question in Classwork, the Warm-Up over, on a Chromebook.
+const openOnly = (question) => openLesson(CHROMEBOOK, { params: { p3StartMin: '40' }, prepare: askOnly, prepareArgs: { question } });
+// A Chromebook's window, and about what Chrome's and ChromeOS's bars leave of it.
+const CHROMEBOOK_HEIGHTS = [768, 633];
+const setHeight = async (page, height) => {
+  await page.setViewportSize({ width: 1366, height });
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.waitForTimeout(400);
+};
+
 const clearLesson = ({ lesson, student }) => {
   const grades = window.__mmHarnessStore.get(`grades/${student}`) || {};
   window.__mmHarnessStore.update(`grades/${student}`, { gradesByAssignment: { ...(grades.gradesByAssignment || {}), [lesson]: {} } });
@@ -178,6 +199,41 @@ if (wanted('room')) {
     }
     await context.close();
   }
+}
+
+/* --------------------------------------------------------- graphFits */
+// graphFits: a question's own graph can be seen whole at some place of the scroll, between the pinned task and the
+// work bar. An inline height switched the app's cap off, so at 633 a Graphing Lines graph was 85% there at best and
+// Interpret a Point's, under a two-line task, 71%. On a phone held sideways the graph keeps a size that can be read.
+if (wanted('graphFits')) {
+  const { QUESTION_TYPE_CATALOG } = await import('../../../src/platform/contract/questionTypeCatalog.js');
+  for (const type of ['graphing', 'graphStory', 'multiAnswer', 'contextInterpretation']) {
+    const { context, page } = await openOnly({ ...QUESTION_TYPE_CATALOG[type].example, type });
+    for (const height of CHROMEBOOK_HEIGHTS) {
+      await setHeight(page, height);
+      const graph = await page.evaluate(async () => {
+        const plane = document.querySelector('.mathmaster-question-stage svg.mathmaster-responsive-canvas[data-mm-plane]');
+        if (!plane) return null;
+        const tall = plane.getBoundingClientRect().height;
+        let shown = 0;
+        for (let y = 0; y < document.documentElement.scrollHeight; y += 12) {
+          window.scrollTo(0, y);
+          await new Promise((resolve) => { requestAnimationFrame(resolve); });
+          const box = plane.getBoundingClientRect();
+          const top = document.querySelector('.mathmaster-desktop-question-anchor').getBoundingClientRect().bottom;
+          const foot = document.querySelector('.mathmaster-desktop-action-bar').getBoundingClientRect().top;
+          shown = Math.max(shown, Math.min(box.bottom, foot) - Math.max(box.top, top));
+        }
+        return { tall: Math.round(tall), shown: Math.round(shown) };
+      });
+      check(graph && graph.tall >= 220 && graph.shown >= graph.tall * 0.97, `1366×${height}: the ${type} graph can be seen whole`, `${graph?.shown} of ${graph?.tall}px`);
+    }
+    await context.close();
+  }
+  const { context, page } = await openLesson({ viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true }, { params: { p3StartMin: '40' }, prepare: askOnly, prepareArgs: { question: { ...QUESTION_TYPE_CATALOG.graphing.example, type: 'graphing' } } });
+  const sideways = await page.evaluate(() => document.querySelector('.mathmaster-question-stage svg.mathmaster-responsive-canvas[data-mm-plane]')?.getBoundingClientRect().height || 0);
+  check(sideways >= 300, 'phone 844×390, held sideways: the graph keeps a size that can be read', `${Math.round(sideways)}px tall`);
+  await context.close();
 }
 
 /* ------------------------------------------------------------ phoneRow */
@@ -239,6 +295,28 @@ if (wanted('phoneRow')) {
   await context.close();
 }
 
+/* ---------------------------------------------------- noEmptyFormula */
+// noEmptyFormula: a question to solve with no formula of its own draws no empty box under its heading; one with a
+// formula still shows it.
+if (wanted('noEmptyFormula')) {
+  for (const [name, formula] of [['with no formula', undefined], ['with a formula', 'A = l*w']]) {
+    const { context, page } = await openOnly({ type: 'literal', prompt: 'Solve 5x − 5 = 20 for x.', solveFor: 'x', acceptedAnswers: ['5'], ...(formula ? { formula } : {}) });
+    for (const height of CHROMEBOOK_HEIGHTS) {
+      await setHeight(page, height);
+      // Every box between the heading and the answer that has a background of its own: its words, if any.
+      const boxes = await page.evaluate(() => {
+        const heading = [...document.querySelectorAll('.mathmaster-question-stage h2')].find((element) => element.textContent === 'Literal Equations');
+        return [...heading.parentElement.children]
+          .filter((element) => element !== heading && !element.querySelector('math-field') && element.getBoundingClientRect().height > 8 && getComputedStyle(element).backgroundColor !== 'rgba(0, 0, 0, 0)')
+          .map((element) => element.textContent.trim());
+      });
+      check(boxes.every(Boolean), `1366×${height}: no empty box, ${name}`, JSON.stringify(boxes));
+      if (formula) check(boxes.length === 1, `1366×${height}: the formula is shown, ${name}`, JSON.stringify(boxes));
+    }
+    await context.close();
+  }
+}
+
 /* ----------------------------------------------------------- focusView */
 /*
  * HOW STILL IS "IN PLACE": 3px. The navigator's toggle scrolls the page by
@@ -267,6 +345,24 @@ if (wanted('focusView')) {
     await page.waitForTimeout(600);
     const focused = await workTop(page);
     check(Math.abs(focused - before) <= WORK_IN_PLACE_PX, `${CHROMEBOOK.name} (${questions}): "Focus view" leaves the work in place`, `${before.toFixed(2)} → ${focused.toFixed(2)}`);
+    await context.close();
+  }
+}
+
+/* ------------------------------------------------------ complexWords */
+// complexWords: the Complex Plane writes i, i² and 3 + i as a student does, and names its axes Re and Im.
+if (wanted('complexWords')) {
+  for (const [turns, z, title, value] of [[1, { re: 3, im: 1 }, 'Multiply by i', '3 + i'], [2, { re: 2, im: -1 }, 'Multiply by i²', '2 − i'], [3, { re: 1, im: 11 }, 'Multiply by i³', '1 + 11i']]) {
+    const { context, page } = await openOnly({ type: 'complexPlaneLab', mode: 'rotation', z, quarterTurns: turns });
+    for (const height of CHROMEBOOK_HEIGHTS) {
+      await setHeight(page, height);
+      const work = page.locator('.mathmaster-tool-shell');
+      const words = (await work.innerText()).replace(/\s+/g, ' ');
+      check(await work.getByRole('heading', { name: title, exact: true }).count() === 1, `1366×${height}: the card says "${title}"`, words.slice(0, 160));
+      check(words.includes(`Starting point: ${value} `) && !/\^|(^|[^\d.])1i/.test(words), `1366×${height}: the number is written ${value}`, words.slice(0, 200));
+      const axes = await page.evaluate(() => [...document.querySelectorAll('.mathmaster-tool-shell svg.mathmaster-responsive-canvas text')].map((text) => text.textContent).filter((text) => /^[A-Za-z]+$/.test(text) && text !== 'z'));
+      check(axes.join() === 'Re,Im', `1366×${height}: the axes are Re and Im`, axes.join());
+    }
     await context.close();
   }
 }
@@ -330,6 +426,34 @@ if (wanted('tabClear')) {
   const hidden = inQuestion.filter((stop) => stop.sampled > 0 && stop.covered / stop.sampled >= 0.2);
   check(!hidden.length, `${CHROMEBOOK.name}: no stop of the question is under the sticky task card or the navigator, either way`, hidden.map((stop) => `${stop.key} ${stop.name} ${stop.covered}/${stop.sampled}`).join(' | '));
   await context.close();
+}
+
+/* --------------------------------------------------- operationBoxes */
+// operationBoxes: Function Operations' answer boxes show their whole sample words, and with four operations no card
+// is left alone in a row beside a blank.
+if (wanted('operationBoxes')) {
+  const functions = { f: { type: 'linear', a: 2, b: 1 }, g: { type: 'linear', a: -1, b: 4 }, x: 2 };
+  for (const operations of [undefined, ['sum', 'difference', 'product']]) {
+    const { context, page } = await openOnly({ type: 'functionOperationsLab', mode: 'operations', ...functions, ...(operations ? { operations } : {}) });
+    for (const height of CHROMEBOOK_HEIGHTS) {
+      await setHeight(page, height);
+      const seen = await page.evaluate(() => {
+        const pen = document.createElement('canvas').getContext('2d');
+        const boxes = [...document.querySelectorAll('.mathmaster-tool-grid math-field')].map((field) => {
+          const words = field.getAttribute('placeholder') || field.placeholder || '';
+          const sample = field.shadowRoot?.querySelector('[part="placeholder"], .ML__placeholder, .ML__content-placeholder');
+          const style = getComputedStyle(sample || field);
+          pen.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+          return { words: words.replace(/\\\\text\{|\}/g, ''), field: field.clientWidth - 24, needs: Math.round(pen.measureText(words.replace(/\\text\{|\}/g, '')).width) };
+        });
+        const tops = [...document.querySelectorAll('.mathmaster-tool-grid > *')].map((card) => Math.round(card.getBoundingClientRect().top));
+        return { boxes, rows: Object.values(tops.reduce((rows, top) => ({ ...rows, [top]: (rows[top] || 0) + 1 }), {})) };
+      });
+      check(seen.boxes.length >= 3 && seen.boxes.every((box) => box.words && box.needs <= box.field), `1366×${height}: every answer box shows all its sample words`, JSON.stringify(seen.boxes[0]));
+      check(new Set(seen.rows).size === 1, `1366×${height}: no card is alone in its row`, JSON.stringify(seen.rows));
+    }
+    await context.close();
+  }
 }
 
 /* -------------------------------------------------------------- warmup */
@@ -468,6 +592,39 @@ if (wanted('cleanEdges')) {
   await context.close();
 }
 
+/* ------------------------------------------------- comparisonInView */
+// comparisonInView: while a student plots two sequences, from the top of the work to its foot, the comparison's
+// Submit can be seen and clicked beside the graph. It had gone up behind the pinned task card.
+if (wanted('comparisonInView')) {
+  const { context, page } = await openOnly({ type: 'sequenceExplorer', mode: 'compare', studentActions: ['plotSequence'], left: { kind: 'arithmetic', first: 5, difference: 4 }, right: { kind: 'geometric', first: 1, ratio: 2 }, compareN: 7, leftLabel: 'Arithmetic A', rightLabel: 'Geometric B' });
+  const reached = () => page.evaluate(() => {
+    const submit = document.querySelector('.mathmaster-tool-shell [data-mm-enter-action="submit"]');
+    const box = submit.getBoundingClientRect();
+    const hit = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
+    return Boolean(hit && submit.contains(hit));
+  });
+  for (const height of CHROMEBOOK_HEIGHTS) {
+    await setHeight(page, height);
+    // From the graph's first row on: above it, the work has only just come into the window.
+    const places = await page.evaluate(() => {
+      const plane = document.querySelector('.mathmaster-tool-shell svg.mathmaster-responsive-canvas').getBoundingClientRect();
+      const foot = document.documentElement.scrollHeight - window.innerHeight;
+      const first = Math.min(foot, plane.top + window.scrollY - document.querySelector('.mathmaster-desktop-question-anchor').getBoundingClientRect().height - 110);
+      return [first, (first + foot) / 2, foot];
+    });
+    for (const [index, place] of places.entries()) {
+      await page.evaluate((y) => window.scrollTo(0, y), place);
+      await page.waitForTimeout(250);
+      check(await reached(), `1366×${height}: Submit is beside the plotting at ${['its first row', 'its middle', 'its foot'][index]}`, `scrolled ${Math.round(place)}px`);
+    }
+  }
+  await setHeight(page, 768);
+  await page.getByRole('button', { name: /Open Work View/ }).first().click();
+  await page.waitForTimeout(700);
+  check(await reached(), '1366×768: in Work View the comparison starts at the top of its column');
+  await context.close();
+}
+
 /* ------------------------------------------------------ warmupWarnings */
 if (wanted('warmupWarnings')) {
   // Class started eight minutes ago: the Warm-Up closes in under two minutes.
@@ -489,6 +646,33 @@ if (wanted('warmupWarnings')) {
     said = await page.evaluate(() => [...document.querySelectorAll('.mathmaster-assignment-unified-nav [data-section-time-left] [role="alert"]')].map((region) => region.textContent).join(' | '));
   }
   check(/(Less than )?2 minutes left on the Warm-Up\. When time ends, only completed answers are turned in/.test(said), `${PHONE.name}: with progress shown, the Warm-Up's warning is said`, said);
+  await context.close();
+}
+
+/* ---------------------------------------------------- labSubmitRail */
+// labSubmitRail: Work View's side list has the modeling lab's Submit, as it has every other tool's. It waits for the
+// same work as the lab's own button, and a press of it submits once.
+if (wanted('labSubmitRail')) {
+  const { QUESTION_TYPE_CATALOG } = await import('../../../src/platform/contract/questionTypeCatalog.js');
+  const { context, page } = await openOnly({ ...QUESTION_TYPE_CATALOG.modelingLab.example, type: 'modelingLab' });
+  await page.getByRole('button', { name: /Open Work View/ }).first().click();
+  await page.waitForTimeout(700);
+  const rail = page.locator('[data-work-view-action="submit-modeling-lab"]');
+  for (const height of CHROMEBOOK_HEIGHTS) {
+    await setHeight(page, height);
+    const box = await rail.boundingBox().catch(() => null);
+    check(box && box.y >= 0 && box.y + box.height <= height, `1366×${height}: Submit is in Work View's side list, on the screen`, JSON.stringify(box));
+  }
+  const waiting = async () => (await rail.count() ? rail.evaluate((button) => button.disabled || button.getAttribute('aria-disabled') === 'true') : null);
+  check(await waiting() === true, 'before a trial and a justification, Submit waits');
+  await page.getByRole('button', { name: /Record Trial/ }).click();
+  await page.getByPlaceholder(/Use your trial evidence/).fill('The growth factor matches the trial.');
+  await page.waitForTimeout(300);
+  check(await waiting() === false, 'with a trial and a justification, Submit is ready');
+  if (await rail.count()) await rail.click();
+  await page.waitForTimeout(1200);
+  const after = (await page.locator('.mathmaster-interactive-lab').innerText()).replace(/\s+/g, ' ');
+  check(/Submitting securely|not confirmed|Trying again cannot count it twice/i.test(after) || await page.locator('[data-lab-result]').count() > 0, 'its press submits the lab', after.slice(-160));
   await context.close();
 }
 
@@ -540,6 +724,22 @@ if (wanted('statusChip')) {
   });
   check(!(await desktop.page.locator('.mathmaster-assignment-status-chip').isVisible()), `${CHROMEBOOK.name}: no chip beside the banners`);
   await desktop.context.close();
+}
+
+/* ------------------------------------------------------ labTeksLine */
+// labTeksLine: a student's modeling lab says nothing of a standard it has none of, and still names one it has.
+if (wanted('labTeksLine')) {
+  const { QUESTION_TYPE_CATALOG } = await import('../../../src/platform/contract/questionTypeCatalog.js');
+  const { example } = QUESTION_TYPE_CATALOG.modelingLab;
+  for (const [teksAlignments, line] of [[[], ''], [['A.9C'], 'TEKS A.9C']]) {
+    const { context, page } = await openOnly({ ...example, type: 'modelingLab', labDefinition: { ...example.labDefinition, teksAlignments } });
+    for (const height of CHROMEBOOK_HEIGHTS) {
+      await setHeight(page, height);
+      const heading = (await page.locator('.mathmaster-interactive-lab-heading').innerText()).replace(/\s+/g, ' ').trim();
+      check(line ? heading.includes(line) : !/TEKS/.test(heading), `1366×${height}: the lab's first row ${line ? `names ${line}` : 'has no TEKS line'}`, heading);
+    }
+    await context.close();
+  }
 }
 
 /* ------------------------------------------------------------ sections */
@@ -679,6 +879,31 @@ if (wanted('lobbyInvite')) {
     check(await page.getByRole('button', { name: 'Back to your assignment' }).count() > 0, `${device.name}: the lobby's way out goes back to the assignment`);
   };
 
+  // The game over, as the server leaves the room: what it put up is said on
+  // the white rewards card, in words that can be read on it (4.5 to 1). They
+  // took the dark game page's near-white, so the prize line was invisible.
+  const readsThePrizes = async (page, device) => {
+    await page.evaluate(() => window.__mmHarnessStore.update('liveChallengeRooms/chrome-lobby-room', {
+      status: 'finished', phase: 'finished', currentRound: 1, finishedAt: Date.now(), rewardSummary: { placement: [], classPoints: true },
+    }));
+    const offer = page.locator('[data-rw-offer]');
+    const shown = await offer.waitFor({ timeout: 30000 }).then(() => true, () => false);
+    if (!check(shown, `${device.name}: the finished game says what its rewards were`)) return;
+    const contrast = await offer.evaluate((node) => {
+      const light = (color) => {
+        const [r, g, b] = color.match(/[\d.]+/g).map(Number).map((value) => value / 255).map((value) => (value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4));
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+      };
+      const pair = [getComputedStyle(node).color, getComputedStyle(node.closest('.rw-card')).backgroundColor].map(light).sort((a, b) => b - a);
+      return (pair[0] + 0.05) / (pair[1] + 0.05);
+    });
+    check(contrast >= 4.5, `${device.name}: the line that names the rewards can be read on its card`, `${contrast.toFixed(2)} to 1`);
+    if (process.env.SCREENSHOTS) {
+      await offer.evaluate((node) => node.scrollIntoView({ block: 'center' }));
+      await page.screenshot({ path: `${process.env.SCREENSHOTS}/game-over-${device === PHONE ? 'phone' : 'chromebook'}.png` });
+    }
+  };
+
   const desktop = await openLesson(CHROMEBOOK, { origin: LIVE_CHALLENGE_ORIGIN });
   check(!(await desktop.page.locator('[data-live-challenge-invite]').count()), `${CHROMEBOOK.name}: no lobby invite before the lobby opens`);
   await desktop.page.evaluate(openLobby, { student: STUDENT });
@@ -691,6 +916,7 @@ if (wanted('lobbyInvite')) {
   check(enterBox && enterBox.height >= 44, `${CHROMEBOOK.name}: "Enter Challenge Lobby" is at least 44px tall`, JSON.stringify(enterBox && Math.round(enterBox.height)));
   if (process.env.SCREENSHOTS) await desktop.page.screenshot({ path: `${process.env.SCREENSHOTS}/lobby-invite-chromebook.png` });
   if (enterBox) await entersLobby(desktop.page, CHROMEBOOK, enter);
+  if (enterBox) await readsThePrizes(desktop.page, CHROMEBOOK);
   await desktop.context.close();
 
   const phone = await openLesson(PHONE, { origin: LIVE_CHALLENGE_ORIGIN });
@@ -708,7 +934,10 @@ if (wanted('lobbyInvite')) {
   check(/Your teacher opened the Live Challenge lobby/.test(await panel.innerText().catch(() => '')), `${PHONE.name}: the chip opens the invite line`);
   if (process.env.SCREENSHOTS) await phone.page.screenshot({ path: `${process.env.SCREENSHOTS}/lobby-invite-phone.png` });
   const phoneEnter = panel.getByRole('button', { name: 'Enter Challenge Lobby' });
-  if (check(await phoneEnter.count() > 0, `${PHONE.name}: the invite line offers "Enter Challenge Lobby"`)) await entersLobby(phone.page, PHONE, phoneEnter);
+  if (check(await phoneEnter.count() > 0, `${PHONE.name}: the invite line offers "Enter Challenge Lobby"`)) {
+    await entersLobby(phone.page, PHONE, phoneEnter);
+    await readsThePrizes(phone.page, PHONE);
+  }
   await phone.context.close();
 }
 

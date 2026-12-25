@@ -106,7 +106,8 @@ test('permanent deletion erases only the selected student Spotlight records', ()
   const queried = new Set(admin.STUDENT_QUERY_COLLECTIONS);
   assert.equal(queried.has('liveSpotlightRequests'), true);
   assert.equal(queried.has('liveSpotlightFrames'), true);
-  const loopStart = functionsSource.indexOf('for (const collectionName of adminPolicy.STUDENT_QUERY_COLLECTIONS)');
+  const loopStart = functionsSource.indexOf('await clear(adminPolicy.STUDENT_QUERY_COLLECTIONS,');
+  assert.ok(loopStart > 0, 'the step that clears them by query is there');
   const loop = functionsSource.slice(loopStart, loopStart + 500);
   assert.match(loop, /where\("studentId", "==", studentId\)/);
   assert.match(loop, /recursiveDeleteQuery/);

@@ -10,7 +10,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.12D:v2-arithmetic-table-to-formula",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -64,7 +64,7 @@
         "reasoning": [
           "The first output is ${{a}}$, and each new term changes by ${{d}}$.",
           "From term 1 to term $n$ there are $n-1$ equal changes, so $f(n)={{a}} {{d|signed}}(n-1)$.",
-          "An equivalent simplified rule is $f(n)={{d}}n {{b|signed}}$."
+          "An equivalent simplified rule is $f(n)={{d|coef}}n {{b|term}}$."
         ],
         "answerSummary": "$f(n)={{a}} {{d|signed}}(n-1)$"
       },
@@ -354,7 +354,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.12D:v2-nonconsecutive-terms-to-formula",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -430,7 +430,7 @@
           "difficultyBand": 3,
           "taskType": "errorAnalysis",
           "representation": "table",
-          "prompt": "The arithmetic sequence has first term {{a}} and common difference {{d}}. A student writes $f(n)={{a}}+{{d}}n$. Diagnose why the rule misses the first term, write the correct explicit formula, and verify both f(1) and f(4).",
+          "prompt": "The arithmetic sequence has first term {{a}} and common difference {{d}}. A student writes $f(n)={{a}}{{d|signed}}n$. Diagnose why the rule misses the first term, write the correct explicit formula, and verify both f(1) and f(4).",
           "stimulus": {
             "kind": "table",
             "table": {
@@ -502,10 +502,10 @@
             "headline": "The n-1 structure counts how many recursive steps occur after the first term.",
             "reasoning": [
               "At term 1, no common-difference step has occurred.",
-              "So the explicit rule is ${{a}}+{{d}}(n-1)$.",
+              "So the explicit rule is ${{a}}{{d|signed}}(n-1)$.",
               "It gives f(1)={{a}} and f(4)={{t4}}, matching the table."
             ],
-            "answerSummary": "$f(n)={{a}}+{{d}}(n-1)$"
+            "answerSummary": "$f(n)={{a}}{{d|signed}}(n-1)$"
           },
           "attemptFeedback": [
             "Test any proposed explicit rule at n=1 before accepting it."
@@ -518,14 +518,19 @@
               "a": {
                 "type": "int",
                 "min": -8,
-                "max": 12
+                "max": 12,
+                "exclude": [
+                  0
+                ]
               },
               "d": {
                 "type": "int",
                 "min": -6,
                 "max": 6,
                 "exclude": [
-                  0
+                  -1,
+                  0,
+                  1
                 ]
               }
             },
@@ -543,7 +548,7 @@
           "difficultyBand": 4,
           "taskType": "reverseReasoning",
           "representation": "multipleRepresentation",
-          "prompt": "An arithmetic sequence has $f(4)={{t4}}$ and $f(9)={{t9}}$. A student claims the explicit rule is $f(n)={{t4}}+{{d}}(n-1)$ because {{t4}} is the first value shown. Reconstruct the sequence from the nonconsecutive terms, diagnose the mistake, write the correct explicit formula, and verify $f(9)$.",
+          "prompt": "An arithmetic sequence has $f(4)={{t4}}$ and $f(9)={{t9}}$. A student claims the explicit rule is $f(n)={{t4}}{{d|signed}}(n-1)$ because {{t4}} is the first value shown. Reconstruct the sequence from the nonconsecutive terms, diagnose the mistake, write the correct explicit formula, and verify $f(9)$.",
           "responseFields": [
             {
               "id": "difference",

@@ -13,6 +13,12 @@ const MAX_OUTPUT_TOKENS = 30000;
 // platform killing the whole invocation before any error can be recorded.
 const DEFAULT_PROVIDER_TIMEOUT_MS = 280000;
 
+// What a teacher reads when the AI cannot run. How to set a key is for the
+// administrator: `details.secret` names the key in the log, and the AI self-test says how
+// (src/components/admin/AssignmentAiHealth.jsx).
+const AI_NOT_SET_UP_MESSAGE = "MathMaster's built-in AI is not set up yet. Ask your MathMaster administrator to set it up.";
+const AI_KEY_REFUSED_MESSAGE = "MathMaster's built-in AI could not sign in to its provider and needs administrator attention.";
+
 class AssignmentAiError extends Error {
   constructor(code, message, { status = null, details = null } = {}) {
     super(message);
@@ -316,7 +322,7 @@ async function requestOpenAi({
   httpsImpl = https,
 } = {}) {
   if (!String(apiKey || "").trim()) {
-    throw new AssignmentAiError("failed-precondition", "MathMaster AI authoring is not configured yet.");
+    throw new AssignmentAiError("failed-precondition", AI_NOT_SET_UP_MESSAGE, { details: { secret: "OPENAI_API_KEY" } });
   }
 
   const serializedBody = JSON.stringify(requestBody);
@@ -384,8 +390,8 @@ async function requestOpenAi({
     if (response.status === 401 || response.status === 403) {
       throw new AssignmentAiError(
         "failed-precondition",
-        "MathMaster's AI service credential was rejected by OpenAI. The OPENAI_API_KEY secret needs administrator attention.",
-        { status: response.status, details },
+        AI_KEY_REFUSED_MESSAGE,
+        { status: response.status, details: { ...details, secret: "OPENAI_API_KEY" } },
       );
     }
     if (response.status === 404 || /does not exist|do not have access/i.test(message)) {
@@ -583,6 +589,8 @@ async function probeAssignmentAiProvider({
 }
 
 module.exports = {
+  AI_KEY_REFUSED_MESSAGE,
+  AI_NOT_SET_UP_MESSAGE,
   AssignmentAiError,
   DEFAULT_ASSIGNMENT_MODEL,
   DEFAULT_PROVIDER_TIMEOUT_MS,

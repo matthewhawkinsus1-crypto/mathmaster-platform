@@ -2499,7 +2499,7 @@
       },
       {
        "framework": "teks",
-       "code": "A2.6B",
+       "code": "A2.4F",
        "role": "secondary"
       }
      ],
@@ -4153,11 +4153,6 @@
        "framework": "teks",
        "code": "A2.7G",
        "role": "primary"
-      },
-      {
-       "framework": "teks",
-       "code": "A2.6B",
-       "role": "secondary"
       }
      ],
      "questionWeight": 2.75,
@@ -4180,14 +4175,14 @@
         "${{k}}x\\sqrt{{{m}}}$",
         "${{k2}}x\\sqrt{{{m}}}$",
         "${{k}}x^2\\sqrt{{{m}}}$",
-        "$x\\sqrt{{{radCoef}}}$"
+        "${{k}}x\\sqrt{{{radCoef}}}$"
        ],
        "answer": "${{k}}x\\sqrt{{{m}}}$",
        "optionRationales": {
         "${{k}}x\\sqrt{{{m}}}$": "Right: {{radCoef}}x² = ({{k}}x)² · {{m}}, and for x > 0 the square root of ({{k}}x)² is {{k}}x.",
         "${{k2}}x\\sqrt{{{m}}}$": "This puts {{k2}} itself outside the root. {{k2}} is the perfect-square factor; only its square root comes out.",
         "${{k}}x^2\\sqrt{{{m}}}$": "This leaves x² outside the root: for x > 0 the square root of x² is x.",
-        "$x\\sqrt{{{radCoef}}}$": "This takes only x out of the root. {{radCoef}} = {{k2}} · {{m}} has a perfect-square factor that comes out too."
+        "${{k}}x\\sqrt{{{radCoef}}}$": "This takes {{k}} out but leaves {{radCoef}} under the root. The {{k2}} it came from has to leave the root too."
        }
       }
      ],
@@ -4216,7 +4211,8 @@
        "k2!=-1",
        "radCoef!=0",
        "radCoef!=1",
-       "radCoef!=-1"
+       "radCoef!=-1",
+       "m!=8"
       ]
      },
      "scaffold": {
@@ -4238,7 +4234,7 @@
       "domainId": "advancedMath"
      },
      "familyId": "mathmaster:sat:A2.7G:variable-radical-square-factor",
-     "familyVersion": 2,
+     "familyVersion": 4,
      "assessedConstruct": "A2.7G",
      "taskType": "structuralRewrite",
      "representation": "symbolic",
@@ -4258,7 +4254,7 @@
       "domainId": "advancedMath",
       "documentId": "mm_sat_A2_7G_1_variable-radical-square-factor_v21",
       "familyId": "mathmaster:sat:A2.7G:variable-radical-square-factor",
-      "familyVersion": 2
+      "familyVersion": 4
      },
      "solutionReview": {
       "headline": "Take the square factors out of the root: {{k}}x√({{m}}).",
@@ -4266,7 +4262,7 @@
        "{{radCoef}}x^2={{k2}}· {{m}}· x^2, and {{k2}}x^2=({{k}}x)^2.",
        "For x>0: √({{radCoef}}x^2)=√(({{k}}x)^2)·√({{m}})={{k}}x√({{m}})."
       ],
-      "commonError": "Putting {{k2}} outside the root instead of its square root {{k}}, or leaving x^2 outside.",
+      "commonError": "Putting {{k2}} outside the root instead of its square root {{k}}, or taking {{k}} out and leaving {{radCoef}} under the root.",
       "answerSummary": "{{k}}x√({{m}})"
      },
      "attemptFeedback": [
@@ -4362,7 +4358,7 @@
       "domainId": "advancedMath"
      },
      "familyId": "mathmaster:sat:A2.7G:radical-product-variable",
-     "familyVersion": 2,
+     "familyVersion": 3,
      "assessedConstruct": "A2.7G",
      "taskType": "evaluateEquivalentForm",
      "representation": "symbolic",
@@ -4382,7 +4378,7 @@
       "domainId": "advancedMath",
       "documentId": "mm_sat_A2_7G_3_radical-product-variable_v21",
       "familyId": "mathmaster:sat:A2.7G:radical-product-variable",
-      "familyVersion": 2
+      "familyVersion": 3
      },
      "solutionReview": {
       "headline": "Combine the roots, simplify, then substitute: {{answer}}.",
@@ -4394,7 +4390,7 @@
       "answerSummary": "{{answer}}"
      },
      "attemptFeedback": [
-      "Use the algebraic structure of the expression and preserve equivalence."
+      "Multiply under one radical first. What is √x · √x?"
      ],
      "supportHints": [
       "How can you write the product of the two square roots as one square root? What is √(x²) for x ≥ 0?"
@@ -4756,11 +4752,6 @@
        "framework": "teks",
        "code": "A2.7G",
        "role": "primary"
-      },
-      {
-       "framework": "teks",
-       "code": "A2.6B",
-       "role": "secondary"
       }
      ],
      "questionWeight": 1.5,

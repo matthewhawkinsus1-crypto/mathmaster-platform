@@ -3,6 +3,7 @@ import { PURPOSE } from '../../platform/path/recommendationV2.js';
 import { describeSlotChoice, weeklyGoalOffersSwap } from '../../platform/path/weeklyPathChoice.js';
 import { FRAMEWORK_LABELS } from '../../platform/ccmr/assessmentCrosswalk.js';
 import { describeWeeklyGradeForStudent, publishedWeeklyGoal } from '../../platform/path/weeklyPathGoal.js';
+import { PRACTICE_BEING_PREPARED } from '../../platform/path/pathMap.js';
 import { weeklyStartLabel } from '../../platform/path/pathSessionLaunch.js';
 
 // The student's week is a commitment the platform can count, not a vague list
@@ -248,6 +249,9 @@ function SessionCard({ session, done, active = null, onStart, onChoose, disabled
   const tone = PURPOSE_TONE[session.purpose] || PURPOSE_TONE[PURPOSE.CURRENT_LEARNING];
   const choice = describeSlotChoice(session);
   const highlighted = isNext && !done;
+  // The secure bank cannot issue this skill yet (MyMathPathApp marks it once
+  // coverage has loaded): the card says so and offers no Start.
+  const notReady = !done && session.practiceReady === false;
   return (
     <li style={{ listStyle: 'none' }}>
       <div style={{
@@ -287,17 +291,17 @@ function SessionCard({ session, done, active = null, onStart, onChoose, disabled
           {session.studentLabel || session.teksCode}
         </div>
 
-        <div style={{ fontSize: 'calc(11.5 * var(--mm-px))', fontWeight: 800, color: choice.chose ? 'var(--mm-success-text)' : 'var(--mm-text-muted)' }}>
+        {!(notReady && !choice.chose) && <div style={{ fontSize: 'calc(11.5 * var(--mm-px))', fontWeight: 800, color: choice.chose ? 'var(--mm-success-text)' : 'var(--mm-text-muted)' }}>
           {choice.chose ? `${teacherView ? 'The student' : 'You'} chose this instead of ${choice.recommendedLabel}` : teacherView ? 'Recommended' : 'Recommended for you'}
-        </div>
+        </div>}
 
-        <div style={MUTED}>{session.studentExplanation}</div>
+        <div style={MUTED}>{notReady ? PRACTICE_BEING_PREPARED : session.studentExplanation}</div>
 
         {done ? (
           <div style={{ color: 'var(--mm-success-text)', fontSize: 'calc(12.5 * var(--mm-px))', fontWeight: 800 }}>
             This session counted toward {teacherView ? 'the' : 'your'} weekly target.
           </div>
-        ) : (
+        ) : notReady ? null : (
           <button
             type="button"
             onClick={() => onStart?.(session)}
@@ -370,7 +374,7 @@ export default function WeeklyPathGoalPanel({
   const completed = progress?.completed ?? done.size;
   const remaining = Math.max(0, required - completed);
   const complete = remaining === 0;
-  const next = goal.sessions.find((session) => !done.has(session.slot));
+  const next = goal.sessions.find((session) => !done.has(session.slot) && session.practiceReady !== false);
   // No weekly launch until the student's sessions for the week are known —
   // and no swap control either: whether a slot can still be swapped depends
   // on whether it is already open.

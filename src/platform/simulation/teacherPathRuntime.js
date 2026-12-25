@@ -25,6 +25,8 @@
 // in the instance itself (`pathToolId` present or not) so nobody has to guess
 // which kind of verdict they are looking at.
 
+// The standards' official wording, which this shows (platform/path/standardsText.js).
+import '../../texasStandards.js';
 import {
   buildPrivateToolGrading, buildPublicToolPayload, gradePathResponse,
 } from '../../../functions/shared/pathToolContracts.mjs';

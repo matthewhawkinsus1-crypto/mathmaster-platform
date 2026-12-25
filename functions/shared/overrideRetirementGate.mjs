@@ -100,6 +100,11 @@ const nextDateKey = (dateKey) => {
   return `${next.getUTCFullYear()}-${String(next.getUTCMonth() + 1).padStart(2, '0')}-${String(next.getUTCDate()).padStart(2, '0')}`;
 };
 
+// An administrator reads these sentences: a day and a time in the school's own zone, never a stored instant.
+const inWords = (ms, timeZone, options) => new Intl.DateTimeFormat('en-US', { timeZone, ...options }).format(new Date(ms)).replace(/\u202f/g, ' ');
+const dayInWords = (ms, timeZone) => inWords(ms, timeZone, { weekday: 'long', month: 'long', day: 'numeric' });
+const timeInWords = (ms, timeZone) => inWords(ms, timeZone, { month: 'long', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' });
+
 const midnightOf = (dateKey, timeZone) => {
   const match = String(dateKey || '').match(DATE_KEY);
   if (!match) return null;
@@ -222,11 +227,11 @@ export const evaluateRetirementReadiness = ({
     cutoverDetail = 'Record the client release as live (after Hosting is deployed) to start the school-day clock.';
   } else if (evidence.state === 'deployed') {
     cutoverOk = true;
-    cutoverDetail = `Hosting serves build ${evidence.gitSha || '(unnamed)'}, which reads students' private records; confirmed live ${new Date(confirmedAtMs).toISOString()}.`;
+    cutoverDetail = `Hosting serves build ${evidence.gitSha || '(unnamed)'}, which reads students' private records; confirmed live ${timeInWords(confirmedAtMs, timeZone)}.`;
   } else {
     cutoverOk = cutover?.hostingAttested === true;
     cutoverDetail = cutoverOk
-      ? `The server could not read the live build (${evidence.reason}); an administrator attested the deployment on ${new Date(confirmedAtMs).toISOString()}.`
+      ? `The server could not read the live build (${evidence.reason}); an administrator attested the deployment on ${timeInWords(confirmedAtMs, timeZone)}.`
       : `The server could not read the live build (${evidence.reason}); record the release again and attest the deployment.`;
   }
   gates.push({ id: RETIREMENT_GATE.CLIENT_CUTOVER_DEPLOYED, ok: cutoverOk, detail: cutoverDetail, evidence: evidence.state });
@@ -242,8 +247,8 @@ export const evaluateRetirementReadiness = ({
     detail: !schoolDay
       ? 'Starts when the client release is recorded as live.'
       : dayOk
-        ? `The first full weekday after the release went live (${schoolDay.dateKey}) is over. Confirm students used the new release that day — the server cannot see holidays.`
-        : `Waiting for ${schoolDay.dateKey} to end (${new Date(schoolDay.endMs).toISOString()}): the release must be live for one full school day before the shared copy can be retired.`,
+        ? `The first full weekday after the release went live (${dayInWords(schoolDay.startMs, timeZone)}) is over. Confirm students used the new release that day — the server cannot see holidays.`
+        : `Waiting for ${dayInWords(schoolDay.startMs, timeZone)} to end: the release must be live for one full school day before the shared copy can be retired.`,
   });
 
   // 3 / 4. A full backfill pass, completed, with zero failures.
@@ -256,7 +261,7 @@ export const evaluateRetirementReadiness = ({
       ? 'Run "Copy into private records" to the end: no full pass has completed yet.'
       : backfill.newerUnfinished
         ? 'A newer backfill pass was started and has not finished: run it to the end.'
-        : `A full pass finished ${new Date(finite(backfill.completed.completedAtMs) ?? 0).toISOString()} (${finite(backfill.completed.assignmentsScanned) ?? 0} assignments).`,
+        : `A full pass finished ${timeInWords(finite(backfill.completed.completedAtMs) ?? 0, timeZone)} (${finite(backfill.completed.assignmentsScanned) ?? 0} assignments).`,
   });
   const zeroFailures = completedOk && backfill.failureCount === 0;
   gates.push({
@@ -294,7 +299,7 @@ export const evaluateRetirementReadiness = ({
       ? 'Only after the shared copy is retired and stripped.'
       : cleanSinceMs === null
         ? 'Run the strip (or its dry run) until a full pass finds nothing left: the 30-day clock starts then.'
-        : `Clean since ${new Date(cleanSinceMs).toISOString()}; the legacy shared side may be ignored from ${new Date(cleanSinceMs + LEGACY_IGNORE_DAYS * DAY_MS).toISOString()} if no restore happens and no previous-release client is still served.`,
+        : `Clean since ${timeInWords(cleanSinceMs, timeZone)}; the legacy shared side may be ignored from ${timeInWords(cleanSinceMs + LEGACY_IGNORE_DAYS * DAY_MS, timeZone)} if no restore happens and no previous-release client is still served.`,
   };
 
   return {

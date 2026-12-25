@@ -198,7 +198,7 @@ function SkillRow({ item, onPractise, showFramework = false, readOnly = false })
   return (
     <div
       style={{
-        display: 'block', width: '100%', textAlign: 'left', minHeight: 60,
+        display: 'block', width: '100%', boxSizing: 'border-box', textAlign: 'left', minHeight: 60,
         padding: '12px 14px', borderRadius: 12, marginBottom: 8,
         border: `2px solid ${style.border}`, background: style.background,
       }}
@@ -395,11 +395,11 @@ export default function CCMRHub({
           type="search"
           value={search}
           onChange={(event) => setSearch(event.target.value)}
-          placeholder="Try ACT F 502, recursive sequence, SAT nonlinear functions, TSIA2 Algebraic Reasoning, or ASVAB MK"
+          placeholder="Try ASVAB MK or equations"
           style={{ width: '100%', minHeight: TAP, boxSizing: 'border-box', padding: '9px 11px', border: '1px solid var(--mm-border)', borderRadius: 9, font: 'inherit' }}
         />
         <p style={{ margin: '7px 0 0', color: 'var(--mm-text-muted)', fontSize: 'calc(11.5 * var(--mm-px))', lineHeight: 1.5 }}>
-          Type a skill, or the name the test itself uses: an ACT standard number (like F 502), a Digital SAT or TSIA2 skill name, or ASVAB AR or MK.
+          Type a skill, or the name the test itself uses: an ACT standard number (like A 601), a Digital SAT or TSIA2 skill name, or ASVAB AR or MK.
         </p>
       </div>
 

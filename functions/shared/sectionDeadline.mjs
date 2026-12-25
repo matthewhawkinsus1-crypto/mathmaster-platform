@@ -605,7 +605,9 @@ export const resolveAuthoritativeClose = ({
     }
     const timeMultiplier = dolExtendedTimeMultiplier(studentProfile, { nowValue, timeZone });
     const dol = resolveDolWindow({ assignment, window, classId, todayKey, timeMultiplier, capAtMs: finalCloseAtMs });
-    if (dol.endsAtMs) {
+    // Timing turned off: no window of its own, as the student's page says (getDOLState). Each teacher close, early
+    // opening and reopening turns it on (assessmentRecovery.js), so "off" is always the later choice.
+    if (dol.endsAtMs && assignment?.dol?.enabled !== false) {
       return {
         closesAtMs: dol.endsAtMs,
         reason: dol.teacherClosed ? 'teacher-dol-close' : dol.teacherRecovery ? 'teacher-dol-recovery-close' : 'dol-close',
