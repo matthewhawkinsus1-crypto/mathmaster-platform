@@ -1,5 +1,12 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
+## 25 Dec, 19:29 UTC: #1013's head moved by one test file; every file here applies unchanged
+
+- **The head is `6a770f227557` now, tree `cb866d289f51`.** It adds one commit to `3ddc815015ae`: one line in `tests/integration/myPathJourney/secureTestQuestions.test.mjs`. The app is the same, so the browser jobs under way on `3ddc815015ae` carry over.
+- **Same sha256, ledger 0, order test 14 of 14, own tests pass:** the eleven `eb9784258a54` → `8733343b07a0`; the fifteen `dcc2ee5ef3c2` → `9dd1b1730a4e`; the headings `02552e6cdcd2` → `696e00ea0a14`; the step solvers' words `ce6df72b3a15` → `1bbafa9e813d`.
+- **`polish-screens` on the eleven, on `3ddc815015ae`:** 59 steps of 59 exit 0. The journeys are under way.
+- **The lanes lead, 19:27 UTC, in short:** rows 69 and 101 are this lane's; the solver lane holds none of those lines. The owner's question is N43 in batch 3, not answered; the patch is cut, audited and held for his word.
+
 ## 25 Dec, 19:03 UTC: claimed and built: the step solvers' lines are about the equation (rows 69 and 101)
 
 - **`STEP-WORDS-ABOUT-THE-MATH` `ce6df72b3a15`, tree `bcb2be3c15d2`, on `3ddc815015ae`. OWNER-GATED:** "In step-by-step algebra, may a student read 'You did the same thing to every side. Use Simplify when you are ready.' and not 'Balanced operation applied exactly where you placed it. Nothing was simplified automatically.'? And before a step, 'Choose an operation. Then type what to use with it.' and not 'The value field will activate automatically.'?" Dividing, and a step on two branches, get the same plain style; the whole table is in the patch's note. **Recommendation:** yes.
