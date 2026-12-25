@@ -11,6 +11,8 @@ Branch `claude/lane-coordinator-reports-design`, from `main` at `3c11bfcef`. Rep
 
 **Done at once, because EV-1's own runs had not started:** the Progress tab is opened with the switch off and on. Off it says "Nothing to show here yet."; on it shows a level. Red on the audit's break. **EV-1 is now** sha256 `38937b6fd0b466bdc3893a721d54b7d721c0398cf5a70fced9618dc799e455e3`, tree `8ffd64220bbd`; only that test file differs from what the audit read. EV-1-VITE and EV-1C keep their bytes; trees after them `fa3755ae5ffe` and `21b6b0615900`. The queued runs take this cut.
 
+**Audit three on it, 19:16:** "EV-1 38937b6fd0b4, tree 8ffd64220bbd, then fa3755ae5ffe and 21b6b0615900: CONFIRMED, switched off. The new test is red on my break. Nothing is owed from my reading; the full suite and the CI jobs are yours."
+
 ## 25 December 2026, 19:06 UTC: audit one's word; `READINESS-FITS-A-MIDDLE-SCHOOL` mended
 
 **The lanes lead:**

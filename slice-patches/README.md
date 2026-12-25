@@ -10,7 +10,7 @@ Apply with `git apply --index`, in the order given. Every row: switch ledger fro
 | --- | --- | --- | --- |
 | `LEARNING-PROFILE-FITS-A-PHONE` (row 508) | `361d9b948e39b307378ddf03ab71a982eb447f630114d0a89b2c809b2b0acfce` | `f249682839227090383888958fd7210a07002824` | **READY**, set B, row 7. Same bytes as the audit confirmed |
 | `DOK-NUMBER-ON-ONE-LINE`, on row 508 | `33c8543595dd74d19ad82a85bf1bbae6cd99173a3adab1ed787a687e057647d9` | `a6b6edd28073af0fdf0682a99c4ac7ef7d1ebe45` | **READY**, the same |
-| `EV-1`, on those two | `38937b6fd0b466bdc3893a721d54b7d721c0398cf5a70fced9618dc799e455e3` | `8ffd64220bbdf235b2e5b92d4db4121bd07e31be` | Audit three: TAKE, switched off, as `ae343c1e5988`; since then only the test it asked for is added. Switch off. Words: the owner's yes to O23 |
+| `EV-1`, on those two | `38937b6fd0b466bdc3893a721d54b7d721c0398cf5a70fced9618dc799e455e3` | `8ffd64220bbdf235b2e5b92d4db4121bd07e31be` | Audit three: CONFIRMED, switched off. Its full suite and CI jobs are running. Words: the owner's yes to O23 |
 | `EV-1-VITE`, on `EV-1` | `5d5eb1b8d04c0858d5d56ac57f65ca03bc0ec118a4a068820f7bbf960178bbb0` | `fa3755ae5ffed5d75c0f34d009922c4b210df79a` | The same |
 | `EV-1C`, on both | `ef0ad3d73684e2f3e7eb59fac7c71f093712380a0de59ffd756f5b9d43d9b5c1` | `21b6b0615900c6f56d73836ee9cb6b743bd2718a` | The same. OWNER-GATED: CCMR Readiness's course column |
 | `CR-1`, alone | `9ed141a306b76f12ab9ecbdab2611b5b5056de9262944ca4108d3435003ca8f8` | `115fd5f2487ff59d106f89ea97576a2d8daa475d` | With audit three. Switch off |
