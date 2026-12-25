@@ -21,7 +21,7 @@
   | `CORRECT-KEEPS-THE-WORK` | `a8eec73d5a9c`, new | `2095736f2afc` | After a correct answer, may the page stop at the finished graph instead of moving on past it? Yes |
   | `STAAR-TASK-CARD-PINNED` (285) | `400f30c68ba3`, new | `50c70bfa8941` | In STAAR practice, may the task card sit right under the header, with no gap? Yes |
   | `MAPPING-CIRCLES-IN-THE-OVAL` (295) | `a74125ceb097`, new | `0365d4b471ae` | May the mapping diagram's circles sit inside their oval? Yes |
-  | `CALCULATOR-POINT-HINT` (326) | `2040cb1e2ba9`, unchanged | `1c6876871df7` | May the calculator's hint stop saying "gray" when the points are another colour? Yes |
+  | `CALCULATOR-POINT-HINT` (326) | `64ee038644ed`, new | `1d27f866b4ac` | May the calculator's hint stop saying "gray" when the points are another colour? Yes |
   | `POINT-CARD-SAYS-X-ONCE` (88) | `283317e500f7`, new | `ba4426dcd98e` | May a card that already says "x = 2" not say it twice? Yes |
   | `LOADING-THE-TOOL` (356) | `30db99c0dbfb`, new | `cba50c1458f5` | May a loading tool say "Loading the tool…" and not "Opening Work View…"? Yes |
   | `BUILDER-OPENS-EMPTY` (85) | `f306e539e633`, new | `bcb823eae935` | May the function builder open on an empty plane, not a flat line called a quadratic? Yes |
@@ -31,7 +31,7 @@
   | `STAAR-EVERY-WORD-COLOURS` (492) with its join | `276e28709bc9`, `95c2e0793e27`, unchanged, on 491 | `c72575c2a948` | In the nine STAAR colour choices, may every word be readable? Yes |
 
 - **What changed in the new cuts:** no product line. Each patch's own journey now stands in its own place in `tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs`, and the helpers main already has are left out, so they go on in any order; where two share a source file (491 with 285; 229 with 346; 88 with 13) only the ledger record clashes, joined by key. In `ROWS-148-229` the two notes and their ledger words now name the owner's yes (Q347).
-- **Files shared with #1005, which lands soon:** `LOADING-THE-TOOL` (`QuestionEngine.jsx`), `EXAMPLE-ABOVE-IS-HEARD` (`MathInput.jsx`), `STEP-SOLVER-KEEPS-THE-KEYBOARD` (`StepByStepAlgebraCore.jsx`). They are tried again after it. Row 33's student half waits for it too: its teacher half's own lines are on main, and #1005 changes `App.css` and `index.css`.
+- **Files shared with #1005, which lands soon:** `LOADING-THE-TOOL` (`QuestionEngine.jsx`), `EXAMPLE-ABOVE-IS-HEARD` (`MathInput.jsx`), `STEP-SOLVER-KEEPS-THE-KEYBOARD` (`StepByStepAlgebraCore.jsx`). They are tried again after it. Row 33: main still has the 1126 pixel column (`src/index.css`), so the half it waits for is not there. Corrected 25 Dec: this line first said it was.
 
 ## 24 Dec, 16:01 UTC: save usage; one digest an hour at most
 

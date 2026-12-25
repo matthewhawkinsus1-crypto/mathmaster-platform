@@ -1,6 +1,6 @@
-From 12f60fb5b379a94edfc156059d8b78a03928b9d5 Mon Sep 17 00:00:00 2001
+From 22dee64fd4ab8d362bece36f8e6d6b33d8662c8f Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 10:30:42 +0000
+Date: Fri, 25 Dec 2026 15:44:45 +0000
 Subject: [PATCH 1/2] The calculator says "Tap a point", not "a gray point"
 
 Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
@@ -51,10 +51,10 @@ index 1e82023e1..5c33bdcfb 100644
    return solutions === true
      ? `Line ${line} has no intercepts, turns or crossings on screen. Move or zoom to look somewhere else.`
 diff --git a/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs b/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
-index 1996c4fa9..39259d869 100644
+index ed739854e..2387a199b 100644
 --- a/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
-@@ -516,6 +516,30 @@ if (wanted('dolTimer')) {
+@@ -201,6 +201,30 @@ if (wanted('room')) {
    }
  }
  
@@ -82,9 +82,9 @@ index 1996c4fa9..39259d869 100644
 +  await context.close();
 +}
 +
- /* --------------------------------------------------------- lobbyInvite */
- if (wanted('lobbyInvite')) {
-   // What the teacher's "Open lobby" writes for this student (as the
+ /* --------------------------------------------------------- graphFits */
+ // graphFits: a question's own graph can be seen whole at some place of the scroll, between the pinned task and the
+ // work bar. An inline height switched the app's cap off, so at 633 a Graphing Lines graph was 85% there at best and
 diff --git a/tests/platform/graphingCalculatorPoints.test.mjs b/tests/platform/graphingCalculatorPoints.test.mjs
 index f9d6f9330..221e0e443 100644
 --- a/tests/platform/graphingCalculatorPoints.test.mjs
@@ -117,9 +117,9 @@ index beb5b23d0..d805f6332 100644
 2.43.0
 
 
-From 6518d717a569b811a02ad48dd8bf212386310562 Mon Sep 17 00:00:00 2001
+From 38fd4c1c5d9be518ba044314922756c41abf4877 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 10:30:43 +0000
+Date: Fri, 25 Dec 2026 15:44:45 +0000
 Subject: [PATCH 2/2] Ledger: The calculator says "Tap a point", not "a gray
  point", box a
 
