@@ -1,0 +1,133 @@
+From 06d6af3709a4b586370c338762af6220fee6ca71 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 23:03:54 +0000
+Subject: [PATCH] The new student view's grade card says why there is no number
+ once
+
+An assignment with nothing recorded had a large lone dash above the sentence
+that says so. A grade the teacher holds said it three times. The sentence now
+stands alone where it is the whole answer, and a held grade has its words and
+one sentence. No number, score or rule is touched. The new view's switch is
+off.
+
+Polish walk rows N42 and N115 (its results-page half).
+
+Claude-Session: https://claude.ai/code/session_01L3q7PRCVi2hRowp5gUZZEt
+---
+ .../notes/grade-card-says-it-once.md          | 11 ++++++++
+ .../next/StudentNextAssignment.jsx.json       |  6 +++-
+ .../student/next/StudentNextAssignment.jsx    |  7 +++--
+ tests/platform/studentNextScreens.test.mjs    | 28 +++++++++++++++++++
+ 4 files changed, 49 insertions(+), 3 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/grade-card-says-it-once.md
+
+diff --git a/docs/plans/switch-ledger/notes/grade-card-says-it-once.md b/docs/plans/switch-ledger/notes/grade-card-says-it-once.md
+new file mode 100644
+index 0000000000..6015eb48bd
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/grade-card-says-it-once.md
+@@ -0,0 +1,11 @@
++# The grade card says why there is no number once (lane: worksheets; polish walk rows N42 and N115)
++
++Box **b**: the new student view's page for one assignment only. `NEW_STUDENT_VIEW` is off, so nothing here is in today's build.
++
++**What was wrong:** work with nothing recorded had a large dash above "Not counted yet — nothing has been recorded for this assignment." A grade the teacher holds said "Held by your teacher", then a sentence, then "your teacher has not released this grade" under it.
++
++**What changes:** the sentence stands alone when it is the whole answer, and a held grade has its words and one sentence. A Recovery the teacher is reviewing keeps its own reason. With no number and no reason, the dash stays. No number, score or rule is touched.
++
++**Not here:** "Awaiting teacher release" before the first answer (the other half of N115) is in the assignment's own workspace, which students use today.
++
++Held by `tests/platform/studentNextScreens.test.mjs`.
+diff --git a/docs/plans/switch-ledger/src/components/student/next/StudentNextAssignment.jsx.json b/docs/plans/switch-ledger/src/components/student/next/StudentNextAssignment.jsx.json
+index 7ed66f9748..27d61c6418 100644
+--- a/docs/plans/switch-ledger/src/components/student/next/StudentNextAssignment.jsx.json
++++ b/docs/plans/switch-ledger/src/components/student/next/StudentNextAssignment.jsx.json
+@@ -1,9 +1,13 @@
+ [
++{"key":"16fd7c56fcff339d","at":"+10","box":"b","what":"reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build. The grade card says why there is no number once (walk rows N42, N115)"},
+ {"key":"4e0c636bfe0bddad","at":"+1,322 (added)","box":"b","what":"a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"},
+ {"key":"75caebde4087e106","at":"+222,3","box":"a","what":"The results pages, the review of answers and Grades say when a late answer waits, and the review asks before the solutions (Q471, Q472)"},
++{"key":"8596d893989ae0e8","at":"+116,2","box":"b","what":"reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build. The grade card says why there is no number once (walk rows N42, N115)"},
+ {"key":"9590aa76e32ac44f","at":"+10,2","box":"a","what":"The results pages, the review of answers and Grades say when a late answer waits, and the review asks before the solutions (Q471, Q472)"},
+ {"key":"a6ecb4fb6ed4b2ae","at":"+93","box":"a","what":"The results pages, the review of answers and Grades say when a late answer waits, and the review asks before the solutions (Q471, Q472)"},
++{"key":"a8e0358f65176b1c","at":"+230","box":"b","what":"reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build. The grade card says why there is no number once (walk rows N42, N115)"},
+ {"key":"bbb3b4f04a6ae8f7","at":"+227","box":"a","what":"The results pages, the review of answers and Grades say when a late answer waits, and the review asks before the solutions (Q471, Q472)"},
+ {"key":"f79463f41de53f2c","at":"+197","box":"a","what":"The results pages, the review of answers and Grades say when a late answer waits, and the review asks before the solutions (Q471, Q472)"},
+-{"key":"f7e8a5553df02486","at":"+69","box":"a","what":"The results pages, the review of answers and Grades say when a late answer waits, and the review asks before the solutions (Q471, Q472)"}
++{"key":"f7e8a5553df02486","at":"+69","box":"a","what":"The results pages, the review of answers and Grades say when a late answer waits, and the review asks before the solutions (Q471, Q472)"},
++{"key":"fcc2ff499ddf080b","at":"+226","box":"b","what":"reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build. The grade card says why there is no number once (walk rows N42, N115)"}
+ ]
+diff --git a/src/components/student/next/StudentNextAssignment.jsx b/src/components/student/next/StudentNextAssignment.jsx
+index 6b6b43c75d..bec03d7265 100644
+--- a/src/components/student/next/StudentNextAssignment.jsx
++++ b/src/components/student/next/StudentNextAssignment.jsx
+@@ -7,6 +7,7 @@ import {
+ } from '../../../platform/student/nextView/studentNextWork.js';
+ import { OPEN_NOTICE, describeOpenNotice } from '../../../platform/student/studentOpenGate.js';
+ import { PRACTICE_SKILL_LABEL, RESULT_STEP, describeResultNextStep, resultTryAgainLabel } from '../../../platform/student/studentResultNextStep.js';
++import { EXCLUSION_REASON } from '../../../platform/student/studentGradeCenterModel.js';
+ import { WAITING_FOR_TEACHER, lateAnswerWords } from '../../../platform/student/lateAnswerWords.js';
+ import useMyLateAnswers from '../../../platform/student/useMyLateAnswers.js';
+ import { LATE_PASS_OFFER } from '../../../platform/rewards/latePassCandidates.js';
+@@ -112,6 +113,8 @@ export default function StudentNextAssignment({
+   const dates = nextHeaderDates(entry, { nowValue: at });
+   const held = gradeIsHeld(entry);
+   const grade = nextGradeCell(entry);
++  // Why there is no number, once: the sentence under "Held by your teacher" already says the teacher has not released it.
++  const whyNot = !late?.headline && !(held && entry.exclusionReason === EXCLUSION_REASON.FEEDBACK_HELD) ? entry.exclusionText : null;
+   const receipt = describeClassroomReceipt({ receipt: entry.classroomReceipt, mathMasterGrade: entry.overall?.score });
+   const showsClassroom = receipt.present && receipt.grade !== null && receipt.studentVisible && !entry.feedbackHeld;
+   const canContinue = step.kind === RESULT_STEP.CONTINUE && !closedByTeacher;
+@@ -220,11 +223,11 @@ export default function StudentNextAssignment({
+     <section className="svn-card svn-gradecard" aria-labelledby={`${panelId}-grade`}>
+       <h2 id={`${panelId}-grade`} className="svn-eyebrow">{frozen ? 'Your grade · closed' : 'Grade so far'}</h2>
+       {late?.headline ? <p className="svn-big svn-big--words">{late.headline}</p>
+-        : <p className={held ? 'svn-big svn-big--words' : 'svn-big'}><NextGrade grade={grade} hidden={hidden} /></p>}
++        : !(grade.kind === 'none' && whyNot) && <p className={held ? 'svn-big svn-big--words' : 'svn-big'}><NextGrade grade={grade} hidden={hidden} /></p>}
+       {late && <p data-late-answers="">{late.sentence} {late.canChange}</p>}
+       {held && <p className="svn-muted">Your work is saved. The grade shows here when your teacher releases it. It is not a zero.</p>}
+       {!held && grade.kind === 'number' && !frozen && !entry.isTestCycle && entry.overall?.unanswered > 0 && <p className="svn-muted">Questions you have not answered yet count as 0 for now.</p>}
+-      {entry.exclusionText && !late?.headline && <p className="svn-muted">{entry.exclusionText}</p>}
++      {whyNot && <p className={grade.kind === 'none' ? undefined : 'svn-muted'}>{whyNot}</p>}
+       <WorkloadReceipt receipt={entry.workloadReceipt} showGrade={!hidden && !entry.feedbackHeld && entry.displayGrade !== null} />
+       {showsClassroom && !hidden && <p data-classroom-receipt>Google Classroom shows <strong>{receipt.grade}%</strong> · {receipt.isFinal ? 'final' : 'not final'}</p>}
+       {!entry.feedbackHeld && <TestCycleGradeBreakdown entry={entry} hidden={hidden} />}
+diff --git a/tests/platform/studentNextScreens.test.mjs b/tests/platform/studentNextScreens.test.mjs
+index d787ca1fd4..85554f22e2 100644
+--- a/tests/platform/studentNextScreens.test.mjs
++++ b/tests/platform/studentNextScreens.test.mjs
+@@ -163,6 +163,34 @@ test('while the teacher holds the grade no score is on the page, hidden or shown
+   }
+ });
+ 
++test('the grade card says why there is no number once: no lone dash, and no second "not released"', async () => {
++  const Page = await load('StudentNextAssignment');
++  const heldEntry = findGradeCenterEntry(buildStudentGradeCenter({
++    assignments: ASSIGNMENTS, classId: CLASS_ID, classPeriod: 'Period 1', studentId: STUDENT_ID, nowValue: NOW, tracker: TRACKER,
++    providers: { ...PROVIDERS, assignmentHasHeldTeacherFeedback: () => true },
++  }), 'actionable');
++  const card = (container) => find(container, (element) => element.localName === 'section' && String(element.getAttribute('class')).includes('svn-gradecard'))[0];
++  for (const phone of [false, true]) {
++    await mounted(async ({ container, draw }) => {
++      const says = async (id, extra = {}) => { await draw(React.createElement(Page, page(id, extra))); return card(container).textContent; };
++      assert.equal(week.gradeEntryOf('due-today').displayGrade, null, 'nothing is recorded for it');
++      assert.equal(await says('due-today'), 'Grade so farNot counted yet — nothing has been recorded for this assignment.See it in Grades →');
++      assert.match(await says('excused'), /Not counted — your teacher excused this assignment\./);
++      assert.doesNotMatch(await says('excused'), /far—/);
++      const held = await says('actionable', { entry: heldEntry });
++      assert.match(held, /Held by your teacherYour work is saved\. The grade shows here when your teacher releases it\./);
++      assert.doesNotMatch(held, /has not released/);
++      // A Recovery the teacher is reviewing has its own reason, which nothing else on the card says.
++      const reviewing = { ...heldEntry, feedbackHeld: false, exclusionReason: 'recoveryHeld', exclusionText: 'Not counted yet — your Recovery work is saved.' };
++      assert.match(await says('actionable', { entry: reviewing }), /your Recovery work is saved/);
++      // With a number, the number stays.
++      assert.match(await says('actionable'), new RegExp(`so far${week.gradeEntryOf('actionable').displayGrade}%`));
++      // No number and no reason given: the dash is all there is.
++      assert.match(await says('due-today', { entry: { ...week.gradeEntryOf('due-today'), exclusionReason: null, exclusionText: null } }), /so far—/);
++    }, { phone });
++  }
++});
++
+ test('while the teacher holds the grade, neither Classroom\'s number nor a test\'s own scores are shown', async () => {
+   const Page = await load('StudentNextAssignment');
+   const graded = week.gradeEntryOf('actionable');

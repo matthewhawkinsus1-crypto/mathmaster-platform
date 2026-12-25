@@ -2,6 +2,25 @@
 
 Branch `claude/lane-worksheet-whole`, from `main` at `870b3d78159b`. Newest first. Every patch here **waits for the owner's yes**.
 
+## 2026-12-25, 23:15 UTC: three rows of the new student view (N82, N42 with N115, N29)
+
+`slice-patches/new-view-assignments-say-it-once/`, each alone on `1d0c8fcc1c88`. All behind `NEW_STUDENT_VIEW`, which is off. Server functions touched: none. First two: tree `4391c3ad9ac7` in either order.
+
+| Patch | sha256 | Tree |
+| --- | --- | --- |
+| `CAN-REOPEN-NEEDS-A-PASS` (N82) | `582bdfe7555cb71887dd013ee1c783aba3b149a7add44f42f2633c18fcde0bcb` | `11f8363dc38b` |
+| `GRADE-CARD-SAYS-IT-ONCE` (N42, and N115's results page) | `5dbf8648affb936004c950fcc1f6628b161fd3e71bbc48d2eac51217789ec46a` | `88d1411aafd1` |
+| `HEADING-WEARS-OUR-RING` (N29) | `9b25433b51000e5994e36354b718aff4ccc271ac432643df632074d342b53ebc` | `411504c10731` |
+| the same, `.AFTER-THE-QUESTION-ROW` | `768a407a02ac692bc96f5e4a18ab4da87c71f31e8a7e8369c63bbba55bf53e2d` | on this lane's other five and the two above: `7baa293a5c59` |
+
+- **N82.** With no Late Pass held, "Can reopen" is empty and says "A Late Pass can reopen closed work. You do not have one right now. Your closed work is under Done." Each closed assignment is then in one tab with one button. With a pass held, nothing changes. **One result to know:** such a row now offers "Try again (no credit)", as other closed work does, where it said "See results"; its page still has both. ![Before and after](worksheet-whole/can-reopen-before-after.png)
+- **N42, N115.** The large dash goes where a sentence already gives the reason, and a held grade is said once and explained once. **Left:** "Awaiting teacher release" before the first answer is in the workspace students use today. ![Before and after](worksheet-whole/grade-card-before-after.png)
+- **N29.** The box is there only for a student using the keyboard; with a mouse none is drawn. It is kept, as a keyboard needs it, in the product's blue.
+- Every new test was seen red without its change; one check that a planted fault got past was made stronger. Ledger 0 for each and for all together.
+- The records of the grade card meet `N96-SECTION-NAMES-WHOLE`, and those of "Can reopen" meet the walk lane's `1-PHONE-ROW-SAYS-WHEN-DUE`. No line of code collides.
+
+**`polish-screens`** on tree `5fc6d5d43ccb` (base `692792e8d1e6`, with this lane's patches for the student's screens): asked 1, ran 1, passed. The three jobs on tree `07ee6e7c5f5f` (base `1d0c8fcc1c88`) are running.
+
 ## 2026-12-25, 22:55 UTC: everything on the third set, `1d0c8fcc1c88` (pull request 1015)
 
 | Patch | On `1d0c8fcc1c88` |

@@ -1,0 +1,224 @@
+From 7513455e2c9829ba9e1746a64b9d7f864c157dbd Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 22:57:34 +0000
+Subject: [PATCH] "Can reopen" holds work only while the student holds a Late
+ Pass
+
+In the new student view a student with no Late Pass saw "Can reopen 7" and,
+under it, "You do not have one right now". Most of the seven were under Done
+too, with a different button.
+
+With no pass held the tab is now empty and says why, and each closed
+assignment is under Done, once. With a pass held nothing changes. No deadline,
+grade or Late Pass rule is touched. The new view's switch is off.
+
+Polish walk row N82.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PRCVi2hRowp5gUZZEt
+---
+ .../notes/can-reopen-needs-a-pass.md          |  9 +++++++++
+ .../next/StudentNextAssignments.jsx.json      |  3 +++
+ .../student/nextView/studentNextWork.js.json  |  4 ++++
+ .../student/next/StudentNextAssignments.jsx   |  8 +++-----
+ .../student/nextView/studentNextWork.js       | 12 +++++++++---
+ tests/platform/studentNextScreens.test.mjs    | 19 +++++++++++++++++++
+ tests/platform/studentNextWork.test.mjs       | 17 +++++++++++++++--
+ 7 files changed, 62 insertions(+), 10 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/can-reopen-needs-a-pass.md
+
+diff --git a/docs/plans/switch-ledger/notes/can-reopen-needs-a-pass.md b/docs/plans/switch-ledger/notes/can-reopen-needs-a-pass.md
+new file mode 100644
+index 0000000000..ff27af1f6c
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/can-reopen-needs-a-pass.md
+@@ -0,0 +1,9 @@
++# "Can reopen" needs a Late Pass in hand (lane: worksheets; polish walk row N82)
++
++Box **b**: the new student view's Assignments list only. `NEW_STUDENT_VIEW` is off, so nothing here is in today's build.
++
++**What was wrong:** a student with no Late Pass saw "Can reopen 7" and, under it, "You do not have one right now". Most of the seven were also under Done, where the same lesson had a different button.
++
++**What changes:** with no pass held, the tab is empty and says why: "A Late Pass can reopen closed work. You do not have one right now. Your closed work is under Done." Each closed assignment is then in one tab, with one button. When a pass is held the tab is as it was. No deadline, grade or Late Pass rule is touched: the server still decides whether a pass can be used.
++
++Held by `tests/platform/studentNextWork.test.mjs` and `tests/platform/studentNextScreens.test.mjs`.
+diff --git a/docs/plans/switch-ledger/src/components/student/next/StudentNextAssignments.jsx.json b/docs/plans/switch-ledger/src/components/student/next/StudentNextAssignments.jsx.json
+index 8cdaa241f0..02cb283f98 100644
+--- a/docs/plans/switch-ledger/src/components/student/next/StudentNextAssignments.jsx.json
++++ b/docs/plans/switch-ledger/src/components/student/next/StudentNextAssignments.jsx.json
+@@ -2,8 +2,11 @@
+ {"key":"370f4518ec1c7278","at":"+1,164 (added)","box":"b","what":"a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"},
+ {"key":"4d1a343a4ff9500f","at":"+34","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"},
+ {"key":"6226f531cf87b9d2","at":"+32","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"},
++{"key":"9896924619b8474e","at":"+112","box":"b","what":"reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build. \"Can reopen\" holds closed work only while the student holds a Late Pass (walk row N82)"},
+ {"key":"b59c47167048e0b2","at":"+7","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"},
+ {"key":"b9fc811010f3451c","at":"+148","box":"b","what":"reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build. The row itself takes the press; no button is stretched over it"},
++{"key":"bbbb9d2551d38e70","at":"+117","box":"b","what":"reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build. \"Can reopen\" holds closed work only while the student holds a Late Pass (walk row N82)"},
+ {"key":"d09cc84bae674700","at":"+56,2","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"},
++{"key":"d33a094213a1b213","at":"+6","box":"b","what":"reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build. \"Can reopen\" holds closed work only while the student holds a Late Pass (walk row N82)"},
+ {"key":"eef9bcde09c6696d","at":"+140","box":"b","what":"reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build. The row itself takes the press; no button is stretched over it"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/student/nextView/studentNextWork.js.json b/docs/plans/switch-ledger/src/platform/student/nextView/studentNextWork.js.json
+index ae66e25dd6..5b5a941eb8 100644
+--- a/docs/plans/switch-ledger/src/platform/student/nextView/studentNextWork.js.json
++++ b/docs/plans/switch-ledger/src/platform/student/nextView/studentNextWork.js.json
+@@ -1,10 +1,14 @@
+ [
++{"key":"072f2a4ddb4d1a51","at":"+251","box":"b","what":"reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build. \"Can reopen\" holds closed work only while the student holds a Late Pass (walk row N82)"},
+ {"key":"096fecddb63da0ee","at":"+28","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"},
++{"key":"2b0cbaa129cc85d5","at":"+49,2","box":"b","what":"reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build. \"Can reopen\" holds closed work only while the student holds a Late Pass (walk row N82)"},
+ {"key":"43b390ddbce70226","at":"+118","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"},
+ {"key":"48c295acbac579e3","at":"+108","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"},
++{"key":"5129e3a35409617f","at":"+60,3","box":"b","what":"reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build. \"Can reopen\" holds closed work only while the student holds a Late Pass (walk row N82)"},
+ {"key":"5b917f8f0e1cdfc5","at":"+208","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"},
+ {"key":"920bca9ffa991cfd","at":"+218","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"},
+ {"key":"dca708a0e26bc6e3","at":"+1,338 (added)","box":"b","what":"a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"},
++{"key":"e0a86f7800df9a0a","at":"+215,3","box":"b","what":"reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build. \"Can reopen\" holds closed work only while the student holds a Late Pass (walk row N82)"},
+ {"key":"eb2e6d0670e358aa","at":"+105,2","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"},
+ {"key":"f7a68019d5bc8509","at":"+221,2","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"}
+ ]
+diff --git a/src/components/student/next/StudentNextAssignments.jsx b/src/components/student/next/StudentNextAssignments.jsx
+index 7349c885c8..d48400614d 100644
+--- a/src/components/student/next/StudentNextAssignments.jsx
++++ b/src/components/student/next/StudentNextAssignments.jsx
+@@ -3,7 +3,7 @@ import { readAssignmentsView, writeAssignmentsView } from '../../../platform/stu
+ import { ALL_PERIODS_ID } from '../../../platform/student/studentAssignmentsCenterModel.js';
+ import { STUDENT_DESTINATION } from '../../../platform/student/navigationModel.js';
+ import { STUDENT_LAYOUT, useStudentFrameLayout } from '../../../platform/student/nextView/studentFrameLayout.js';
+-import { NEXT_TAB, NEXT_TAB_EMPTY, NEXT_TAB_ORDER, buildNextAssignments } from '../../../platform/student/nextView/studentNextWork.js';
++import { NEXT_NO_PASS, NEXT_TAB, NEXT_TAB_EMPTY, NEXT_TAB_ORDER, buildNextAssignments } from '../../../platform/student/nextView/studentNextWork.js';
+ import useMyLateAnswers from '../../../platform/student/useMyLateAnswers.js';
+ import BuildStamp from '../BuildStamp.jsx';
+ import useStudentNextLatePass from './useStudentNextLatePass.js';
+@@ -109,14 +109,12 @@ export default function StudentNextAssignments({
+       )}
+       {!across && activeTab === NEXT_TAB.CAN_REOPEN && visibleEntries.length > 0 && (
+         <p className="svn-note">
+-          {latePass.passesHeld > 0
+-            ? `A Late Pass can reopen this work. You have ${latePass.passesHeld}.${latePass.windows.length ? ' Finish your open one first.' : ''}`
+-            : 'A Late Pass can reopen this work. You do not have one right now.'}
++          {`A Late Pass can reopen this work. You have ${latePass.passesHeld}.${latePass.windows.length ? ' Finish your open one first.' : ''}`}
+         </p>
+       )}
+       <section id={PANEL_ID} className="svn-card svn-card--flush" {...(across ? { 'aria-label': 'Assignments found' } : { role: 'tabpanel', 'aria-labelledby': `${PANEL_ID}-tab-${activeTab}` })}>
+         {visibleEntries.length === 0 ? (
+-          <p className="svn-empty">{isSearching ? 'No assignment has that name. Try part of the title.' : NEXT_TAB_EMPTY[activeTab]}</p>
++          <p className="svn-empty">{isSearching ? 'No assignment has that name. Try part of the title.' : activeTab === NEXT_TAB.CAN_REOPEN && view.needsPass ? NEXT_NO_PASS : NEXT_TAB_EMPTY[activeTab]}</p>
+         ) : phone ? (
+           <ul className="svn-list">
+             {visibleEntries.map((row) => (
+diff --git a/src/platform/student/nextView/studentNextWork.js b/src/platform/student/nextView/studentNextWork.js
+index 149cd44061..5b59bbf276 100644
+--- a/src/platform/student/nextView/studentNextWork.js
++++ b/src/platform/student/nextView/studentNextWork.js
+@@ -46,6 +46,8 @@ export const NEXT_TAB_EMPTY = Object.freeze({
+   [NEXT_TAB.CAN_REOPEN]: 'You have no closed work a Late Pass can reopen right now.',
+   [NEXT_TAB.DONE]: 'Nothing is finished yet.',
+ });
++/** "Can reopen" for a student who holds no Late Pass and has closed work one could reopen. */
++export const NEXT_NO_PASS = 'A Late Pass can reopen closed work. You do not have one right now. Your closed work is under Done.';
+ 
+ const isClosed = (row) => row.lifecycle?.isPracticeOnly === true && !row.isTestCycle;
+ 
+@@ -55,8 +57,9 @@ const isClosed = (row) => row.lifecycle?.isPracticeOnly === true && !row.isTestC
+  *   To do       unfinished work the student can do now, or that is late or due
+  *               today; and any work with a second chance open
+  *   Upcoming    unfinished, and nothing in it can be done yet
+- *   Can reopen  exactly what latePassCandidates lists
+- *   Done        finished, excused, or closed with no Late Pass possible
++ *   Can reopen  exactly what latePassCandidates lists, while the student holds
++ *               a Late Pass
++ *   Done        finished, excused, or closed with no Late Pass to use on it
+  *
+  * One tab each, with one exception: closed work the student finished stays in
+  * Done as well when a Late Pass could also reopen it, so finished work never
+@@ -209,7 +212,9 @@ export const buildNextAssignments = ({
+ } = {}) => {
+   const center = buildStudentAssignmentsCenter(input);
+   const nowValue = input.nowValue ?? Date.now();
+-  const canReopen = new Set(list(reopenable).map((entry) => entry.assignmentId));
++  // The tab promises what the student can do now: with no pass held it is empty, and says why (NEXT_NO_PASS).
++  const offered = new Set(list(reopenable).map((entry) => entry.assignmentId));
++  const canReopen = passesHeld > 0 ? offered : new Set();
+   const windowOf = new Map(list(windows).map((entry) => [entry.assignmentId, entry]));
+   const withTabs = (row) => {
+     const window = windowOf.get(row.assignmentId) || null;
+@@ -243,6 +248,7 @@ export const buildNextAssignments = ({
+     periodOptions: center.periodOptions,
+     activePeriodId: center.activePeriodId,
+     totalCount: center.totalCount,
++    needsPass: !(passesHeld > 0) && inPeriod.some((row) => offered.has(row.assignmentId) && row.tabs.includes(NEXT_TAB.DONE)),
+     isSearching: center.isSearching,
+     attention: center.activeAttention ? center.attentionOptions.find((option) => option.id === center.activeAttention) : null,
+     visibleEntries: across || tabs.find((entry) => entry.id === activeTab).entries,
+diff --git a/tests/platform/studentNextScreens.test.mjs b/tests/platform/studentNextScreens.test.mjs
+index d787ca1fd4..d14b6a6341 100644
+--- a/tests/platform/studentNextScreens.test.mjs
++++ b/tests/platform/studentNextScreens.test.mjs
+@@ -216,6 +216,25 @@ test('work the teacher paused or took down cannot be continued from its page', a
+   }
+ });
+ 
++test('a student with no Late Pass is not told their closed work can be reopened', async () => {
++  const List = await load('StudentNextAssignments');
++  await mounted(async ({ container, draw, press }) => {
++    const draws = (held) => draw(React.createElement(List, { dashboard: { ...week.dashboard, nowValue: NOW }, gradeCenter: week.gradeCenter, studentId: 'no pass', next: nextFor(held) }));
++    const tab = (name) => find(container, has('role', 'tab')).find((entry) => entry.textContent.startsWith(name));
++    const panel = () => find(container, has('role', 'tabpanel'))[0].textContent;
++    await draws(0);
++    assert.equal(tab('Can reopen').textContent, 'Can reopen 0');
++    assert.equal(tab('Done').textContent, 'Done 3');
++    await press(tab('Can reopen'));
++    assert.equal(panel(), 'A Late Pass can reopen closed work. You do not have one right now. Your closed work is under Done.');
++    // The day a pass is earned, the same tab holds the work and says how many passes there are.
++    await draws(2);
++    assert.equal(tab('Can reopen').textContent, 'Can reopen 1');
++    assert.match(container.textContent, /A Late Pass can reopen this work\. You have 2\./);
++    assert.match(panel(), /Use a Late Pass/);
++  });
++});
++
+ test('"Try again" on a row opens the no-credit practice, never the graded work', async () => {
+   const List = await load('StudentNextAssignments');
+   await mounted(async ({ container, draw, press }) => {
+diff --git a/tests/platform/studentNextWork.test.mjs b/tests/platform/studentNextWork.test.mjs
+index 43d33432af..a3297c1aca 100644
+--- a/tests/platform/studentNextWork.test.mjs
++++ b/tests/platform/studentNextWork.test.mjs
+@@ -20,7 +20,7 @@ import {
+ 
+ const week = buildScreens();
+ const candidatesFor = (input = {}) => latePassCandidates({ assignments: ASSIGNMENTS, classId: CLASS_ID, classPeriod: 'Period 1', nowValue: NOW, studentId: STUDENT_ID, ...input });
+-const listOf = (input = {}) => buildNextAssignments({ dashboard: week.dashboard, gradeCenter: week.gradeCenter, periodId: 'all', nowValue: NOW, reopenable: candidatesFor(), ...input });
++const listOf = (input = {}) => buildNextAssignments({ dashboard: week.dashboard, gradeCenter: week.gradeCenter, periodId: 'all', nowValue: NOW, reopenable: candidatesFor(), passesHeld: 1, ...input });
+ const idsIn = (view, tab) => view.tabs.find((entry) => entry.id === tab).entries.map((row) => row.assignmentId);
+ const rowOf = (view, id) => view.tabs.flatMap((entry) => entry.entries).find((row) => row.assignmentId === id);
+ 
+@@ -51,6 +51,19 @@ test('"Can reopen" is exactly what latePassCandidates lists; without a pass poss
+   assert.deepEqual(rowOf(after, 'closed').action, { kind: 'tryAgain', label: 'Try again (no credit)' });
+ });
+ 
++test('with no Late Pass held, "Can reopen" is empty and closed work is under Done, once', () => {
++  const view = listOf({ passesHeld: 0 });
++  assert.deepEqual(idsIn(view, NEXT_TAB.CAN_REOPEN), []);
++  assert.equal(view.tabs.flatMap((tab) => tab.entries).filter((row) => row.assignmentId === 'closed').length, 1);
++  assert.ok(idsIn(view, NEXT_TAB.DONE).includes('closed'));
++  assert.deepEqual(rowOf(view, 'closed').action, { kind: 'tryAgain', label: 'Try again (no credit)' });
++  // The empty tab says a pass is what is missing only when that is true, and only where Done shows the work.
++  assert.equal(view.needsPass, true);
++  assert.equal(listOf({ passesHeld: 1 }).needsPass, false);
++  assert.equal(listOf({ passesHeld: 0, reopenable: [] }).needsPass, false);
++  assert.equal(listOf({ passesHeld: 0, reopenable: [{ assignmentId: 'recovery' }] }).needsPass, false, 'work with a second chance is under To do, not Done');
++});
++
+ test('finished work a Late Pass could reopen stays under Done as well', () => {
+   const tracker = { ...TRACKER, closed: { ...TRACKER.closed, 2: { status: 'correct', attemptCount: 1, totalAttempts: 1 } } };
+   const screens = buildScreens({ tracker });
+@@ -61,7 +74,7 @@ test('finished work a Late Pass could reopen stays under Done as well', () => {
+ 
+ test('a Late Pass is offered only with one held and none open; with one open, its row says how long', () => {
+   assert.deepEqual(rowOf(listOf({ passesHeld: 1 }), 'closed').action, { kind: 'latePass', label: 'Use a Late Pass' });
+-  assert.equal(rowOf(listOf({ passesHeld: 0 }), 'closed').action.kind, 'results');
++  assert.equal(rowOf(listOf({ passesHeld: 0 }), 'closed').action.kind, 'tryAgain', 'none held: it is closed work like any other');
+   const windows = openLatePassWindows({ uses: [{ assignmentId: 'past-due', status: 'redeemed', windowEndsAt: inHours(17.5) }], assignments: ASSIGNMENTS, nowValue: NOW });
+   const open = listOf({ passesHeld: 1, windows });
+   assert.equal(rowOf(open, 'closed').action.kind, 'results', 'one window at a time');
