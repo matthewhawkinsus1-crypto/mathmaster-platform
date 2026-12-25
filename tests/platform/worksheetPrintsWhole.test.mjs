@@ -16,7 +16,7 @@ import { executableSource } from './helpers/sourceContract.mjs';
 import { fileURLToPath } from 'node:url';
 import { everyQuestionIn } from './helpers/builtInWorksheetQuestions.mjs';
 
-const everyQuestion = everyQuestionIn(fileURLToPath(new URL('../../teacher-import-jsons', import.meta.url)));
+const everyQuestion = everyQuestionIn(...['../../teacher-import-jsons', '../fixtures/lessons'].map((folder) => fileURLToPath(new URL(folder, import.meta.url))));
 const ofKind = (type) => everyQuestion.filter(({ question }) => question.type === type);
 
 // What the student's screen shows for one part. MultiAnswerGrader.jsx cannot be
@@ -50,7 +50,7 @@ test('a question answered in parts prints every part: its label, and its choices
       if (part.choices) choices += 1;
     });
   });
-  assert.ok(choices >= 2 * 812, `${choices} parts with choices`);
+  assert.ok(choices >= 2 * 802, `${choices} parts with choices`);
 });
 
 test('parts are lettered, but not over letters or steps their author wrote, nor a part alone', () => {

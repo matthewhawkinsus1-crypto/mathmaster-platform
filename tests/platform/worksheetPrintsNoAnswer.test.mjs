@@ -63,7 +63,7 @@ const withoutKey = (value, removed) => {
 
 test('every built-in lesson is read', () => {
   assert.ok(files.length >= 57, `${files.length} lesson files`);
-  assert.ok(everyQuestion.length >= 2 * 1664, `${everyQuestion.length} questions`);
+  assert.ok(everyQuestion.length >= 2 * 1729, `${everyQuestion.length} questions`);
 });
 
 // The screen settles the order of a sort's cards before anything is drawn. It

@@ -18,7 +18,7 @@ import { resolveSystemsWorkspaceMode } from '../../functions/shared/toolMath/sys
 import { choiceSeed, stableShuffleChoices } from '../../src/platform/interaction/choiceOptions.js';
 import { everyQuestionIn } from './helpers/builtInWorksheetQuestions.mjs';
 
-const everyQuestion = everyQuestionIn(fileURLToPath(new URL('../../teacher-import-jsons', import.meta.url)));
+const everyQuestion = everyQuestionIn(...['../../teacher-import-jsons', '../fixtures/lessons'].map((folder) => fileURLToPath(new URL(folder, import.meta.url))));
 const ofKind = (type) => everyQuestion.filter(({ question }) => question.type === type);
 const sheetOf = (question, options = {}) => printableQuestionFromResolved(question, { workspacesOf: printedWorkspaces, ...options });
 const pairOf = (point) => (Array.isArray(point) ? point.map(Number) : [Number(point.x), Number(point.y)]);

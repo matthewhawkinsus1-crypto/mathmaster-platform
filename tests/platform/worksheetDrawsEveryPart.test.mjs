@@ -14,7 +14,7 @@ import { buildAssignmentWorksheetModel, PRINT_OUTPUT_MODES } from '../../src/pla
 import { everyQuestionIn } from './helpers/builtInWorksheetQuestions.mjs';
 import { openPrinter } from './helpers/printedPages.mjs';
 
-const everyQuestion = everyQuestionIn(fileURLToPath(new URL('../../teacher-import-jsons', import.meta.url))).filter(({ where }) => where.endsWith('viewer-one'));
+const everyQuestion = everyQuestionIn(...['../../teacher-import-jsons', '../fixtures/lessons'].map((folder) => fileURLToPath(new URL(folder, import.meta.url)))).filter(({ where }) => where.endsWith('viewer-one'));
 const inParts = everyQuestion.filter(({ question }) => question.type === 'multiAnswer');
 let printer;
 before(async () => { printer = await openPrinter(); });

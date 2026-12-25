@@ -24,7 +24,7 @@ import { fileURLToPath } from 'node:url';
 import { everyQuestionIn } from './helpers/builtInWorksheetQuestions.mjs';
 import { executableSource } from './helpers/sourceContract.mjs';
 
-const everyQuestion = everyQuestionIn(fileURLToPath(new URL('../../teacher-import-jsons', import.meta.url))).map((entry) => ({ ...entry, lines: answerKeyLines(entry.question) }));
+const everyQuestion = everyQuestionIn(...['../../teacher-import-jsons', '../fixtures/lessons'].map((folder) => fileURLToPath(new URL(folder, import.meta.url)))).map((entry) => ({ ...entry, lines: answerKeyLines(entry.question) }));
 const ofKind = (type) => everyQuestion.filter(({ question }) => question.type === type);
 const number = (text) => {
   const match = /^([−-]?[\d.]+)(?:\/([\d.]+))?$/.exec(String(text).trim());
@@ -32,7 +32,7 @@ const number = (text) => {
 };
 
 test('every built-in question has an answer on the key, in words and not in raw data', () => {
-  assert.ok(everyQuestion.length >= 2 * 1664);
+  assert.ok(everyQuestion.length >= 2 * 1729);
   assert.deepEqual(everyQuestion.filter(({ lines }) => !lines.length).map(({ where }) => where), []);
   // "Undefined" is an answer (a vertical line's slope) where the question says it.
   const raw = everyQuestion.filter(({ question, lines }) => lines.some((line) => (

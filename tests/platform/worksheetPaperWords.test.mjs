@@ -15,7 +15,7 @@ let printer;
 before(async () => { printer = await openPrinter(); });
 after(async () => { await printer?.close(); });
 
-const every = everyQuestionIn(fileURLToPath(new URL('../../teacher-import-jsons', import.meta.url)));
+const every = everyQuestionIn(...['../../teacher-import-jsons', '../fixtures/lessons'].map((folder) => fileURLToPath(new URL(folder, import.meta.url))));
 const on = (type, prompt) => askedOnPaper({ type, prompt }).prompt;
 
 test('each sentence the owner read is said for paper', () => {
@@ -40,10 +40,11 @@ test('a teacher’s own words are left alone', () => {
 });
 
 test('no built-in question is left speaking of the tool or a button, and only those that did are changed', async () => {
-  assert.ok(every.length >= 1664);
+  assert.ok(every.length >= 1729);
   const entries = every.map(({ question }) => ({ question }));
   const { questions } = (await buildAssignmentWorksheetModel({ entries })).sections[0];
-  const speaks = /\bin the tool\b|\bbutton\b|\b(?:click|tap)\b|\bpress\b|\bUse the workspace\b/i;
+  // "The old press uses 7 milliliters of ink" is a printing press, not a button.
+  const speaks = /\bin the tool\b|\bbutton\b|\b(?:click|tap)\b|(?<!\b(?:old|new) )\bpress\b|\bUse the workspace\b/i;
   const changed = questions.filter((question, index) => {
     const { prompt, ...rest } = askedOnPaper(question);
     assert.doesNotMatch(prompt, speaks, every[index].where);

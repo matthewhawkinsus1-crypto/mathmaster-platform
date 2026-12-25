@@ -16,7 +16,7 @@ import { renderWorksheetVisual } from '../../src/platform/resources/assignmentWo
 import { everyQuestionIn } from './helpers/builtInWorksheetQuestions.mjs';
 import { executableSource } from './helpers/sourceContract.mjs';
 
-const everyQuestion = everyQuestionIn(fileURLToPath(new URL('../../teacher-import-jsons', import.meta.url)));
+const everyQuestion = everyQuestionIn(...['../../teacher-import-jsons', '../fixtures/lessons'].map((folder) => fileURLToPath(new URL(folder, import.meta.url))));
 const drawing = executableSource(readFileSync(new URL('../../src/platform/resources/assignmentWorksheetPdf.js', import.meta.url), 'utf8'));
 
 // What the drawing code puts on the page, without a browser: the nodes it makes, as plain records.

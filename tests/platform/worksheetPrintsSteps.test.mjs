@@ -17,7 +17,7 @@ import { readComposedQuestion } from '../../functions/shared/toolMath/workflow/q
 import { executableSource } from './helpers/sourceContract.mjs';
 import { everyQuestionIn } from './helpers/builtInWorksheetQuestions.mjs';
 
-const everyQuestion = everyQuestionIn(fileURLToPath(new URL('../../teacher-import-jsons', import.meta.url)));
+const everyQuestion = everyQuestionIn(...['../../teacher-import-jsons', '../fixtures/lessons'].map((folder) => fileURLToPath(new URL(folder, import.meta.url))));
 const ofKind = (...types) => everyQuestion.filter(({ question }) => types.includes(question.type));
 const sourceOf = (file) => executableSource(readFileSync(new URL(`../../src/${file}`, import.meta.url), 'utf8'));
 const partsOf = (question) => printedModels(question).parts;

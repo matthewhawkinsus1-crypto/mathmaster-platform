@@ -20,7 +20,7 @@ import { readResponseFormatsQuestion, responseFormatsDisplayOrder } from '../../
 import { executableSource } from './helpers/sourceContract.mjs';
 import { everyQuestionIn } from './helpers/builtInWorksheetQuestions.mjs';
 
-const everyQuestion = everyQuestionIn(fileURLToPath(new URL('../../teacher-import-jsons', import.meta.url)));
+const everyQuestion = everyQuestionIn(...['../../teacher-import-jsons', '../fixtures/lessons'].map((folder) => fileURLToPath(new URL(folder, import.meta.url))));
 const ofKind = (type) => everyQuestion.filter(({ question }) => question.type === type);
 const sourceOf = (file) => executableSource(readFileSync(new URL(`../../src/${file}`, import.meta.url), 'utf8'));
 const partsOf = (question) => printedCards(question).parts;
