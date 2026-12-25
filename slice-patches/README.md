@@ -15,8 +15,8 @@ Apply with `git apply --index`, in the order given. Every row: switch ledger fro
 | `EV-1C`, on both | `ef0ad3d73684e2f3e7eb59fac7c71f093712380a0de59ffd756f5b9d43d9b5c1` | `0a59d3775d21f4dca0e6d5096f14e057e3cdee9d` | The same. OWNER-GATED: CCMR Readiness's course column |
 | `CR-1`, alone | `9ed141a306b76f12ab9ecbdab2611b5b5056de9262944ca4108d3435003ca8f8` | `115fd5f2487ff59d106f89ea97576a2d8daa475d` | With audit three. Switch off |
 | `CR-1-VITE`, on `CR-1` | `537bb239039e464ac9f08bf50d0ae5bede83a4d6e21cedf7206a6cc6a64f2f4f` | `2889f00ae003df8d7edf70b84a5b1fe39a87d0f5` | The same |
-| `SECOND-SCHOOL-TRUE-WORDS`, alone | `dd827b9b89df384c4ae1db4270da5e578481bb0620d51295a5b913c62e923336` | `bfce9df386713006359f271f620ca09b2be73bae` | OWNER-GATED, with audit one. No switch. Recut from `27c63387b5ad`, one ledger record joined, no code line changed |
-| `READINESS-FITS-A-MIDDLE-SCHOOL`, alone | `c57d73adf9a040a05cfdd4a23d4b7724d97dee6d5184bfa87ccd11dd32c09421` | `17ca164965a4c3d2418e5270d9668aba820c666a` | OWNER-GATED, with audit one. No switch |
+| `SECOND-SCHOOL-TRUE-WORDS`, alone | `dd827b9b89df384c4ae1db4270da5e578481bb0620d51295a5b913c62e923336` | `bfce9df386713006359f271f620ca09b2be73bae` | OWNER-GATED (N31). Audit one: TAKE on the owner's yes. No switch. Recut from `27c63387b5ad`, one ledger record joined, no code line changed |
+| `READINESS-FITS-A-MIDDLE-SCHOOL`, alone | `2d924d54173b8d3aec229d4b82d66c6999e8c565ff5cd14667f4ce1b9a6d9bae` | `7d753be637a967b3e28d74553682197fa7bf39a9` | OWNER-GATED, with audit one. No switch |
 
 `EV-1-VITE` must land with `EV-1`, and `CR-1-VITE` with `CR-1`. `EV-1` goes on top of row 508, because row 508 now does for everyone the layout `EV-1` used to do behind its switch.
 

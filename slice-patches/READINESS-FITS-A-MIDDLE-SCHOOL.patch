@@ -1,6 +1,6 @@
 diff --git a/docs/plans/switch-ledger/notes/readiness-fits-a-middle-school.md b/docs/plans/switch-ledger/notes/readiness-fits-a-middle-school.md
 new file mode 100644
-index 000000000..9f371b112
+index 000000000..7c000d428
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/readiness-fits-a-middle-school.md
 @@ -0,0 +1,7 @@
@@ -10,7 +10,7 @@ index 000000000..9f371b112
 +
 +Where every student shown is in Grade 6, 7 or 8, Readiness (Class analytics in the classic view) leaves out the "SAT Math", "ACT Math" and "TSIA2 CRC on track" cards and the line under them about exam scores. They were three dashes for a school that gives none of those exams.
 +
-+**The cards stay** for a class or a school with anyone in Algebra I or II, while no student's course is known, and where a student has work an exam card counts. No number changes. Held by `tests/platform/readinessFitsAMiddleSchool.test.mjs`.
++**The cards stay** for a class or a school with anyone in Algebra I or II, while any student's course is not known, and where a student has work an exam card counts. No number changes. Held by `tests/platform/readinessFitsAMiddleSchool.test.mjs`.
 diff --git a/docs/plans/switch-ledger/src/components/analytics/DistrictAnalyticsView.jsx.json b/docs/plans/switch-ledger/src/components/analytics/DistrictAnalyticsView.jsx.json
 index dbdb24bc4..1b3b7a16e 100644
 --- a/docs/plans/switch-ledger/src/components/analytics/DistrictAnalyticsView.jsx.json
@@ -25,7 +25,7 @@ index dbdb24bc4..1b3b7a16e 100644
 +{"key":"fd2cdffc0c13651f","at":"+5","box":"a","what":"for the owner's yes: Readiness leaves out the exam cards for Grades 6 to 8 (notes/readiness-fits-a-middle-school.md)"}
  ]
 diff --git a/docs/plans/switch-ledger/src/components/analytics/TeacherAnalyticsDashboard.jsx.json b/docs/plans/switch-ledger/src/components/analytics/TeacherAnalyticsDashboard.jsx.json
-index 687fbbb34..71ada6d05 100644
+index 687fbbb34..faf9549ba 100644
 --- a/docs/plans/switch-ledger/src/components/analytics/TeacherAnalyticsDashboard.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/analytics/TeacherAnalyticsDashboard.jsx.json
 @@ -1,5 +1,7 @@
@@ -33,7 +33,7 @@ index 687fbbb34..71ada6d05 100644
 +{"key":"3884fd6bffe05bea","at":"+75","box":"a","what":"for the owner's yes: Readiness leaves out the exam cards for Grades 6 to 8 (notes/readiness-fits-a-middle-school.md)"},
  {"key":"39e231c7309aaa2c","at":"+59,6","box":"a","what":"Analytics shows Algebra I strands only to a class with Algebra I in it, for the owner's yes (notes/analytics-fits-the-class.md)"},
  {"key":"b0b99f2f2dfd385f","at":"+71,2","box":"a","what":"Polish groups 1 to 4, joined with the lines the queue changed; the words and looks are each group's own (approved 23 December 2026)"},
-+{"key":"dc01649ca671c9ed","at":"+64,3","box":"a","what":"for the owner's yes: Readiness leaves out the exam cards for Grades 6 to 8 (notes/readiness-fits-a-middle-school.md)"},
++{"key":"dd8a80e7ae86f62b","at":"+64,4","box":"a","what":"for the owner's yes: Readiness leaves out the exam cards for Grades 6 to 8 (notes/readiness-fits-a-middle-school.md)"},
  {"key":"e3248c526a0fbd84","at":"+66","box":"a","what":"The new view only (html[data-teacher-view]): the page is titled as its tab; the classic view keeps its title"}
  ]
 diff --git a/src/components/analytics/DistrictAnalyticsView.jsx b/src/components/analytics/DistrictAnalyticsView.jsx
@@ -56,20 +56,21 @@ index 74a77f8ff..ea966f4bf 100644
  
  export default DistrictAnalyticsView;
 diff --git a/src/components/analytics/TeacherAnalyticsDashboard.jsx b/src/components/analytics/TeacherAnalyticsDashboard.jsx
-index 49991d67e..726ec893a 100644
+index 49991d67e..c689d03fc 100644
 --- a/src/components/analytics/TeacherAnalyticsDashboard.jsx
 +++ b/src/components/analytics/TeacherAnalyticsDashboard.jsx
-@@ -61,6 +61,9 @@ export const TeacherAnalyticsDashboard = ({
+@@ -61,6 +61,10 @@ export const TeacherAnalyticsDashboard = ({
    // A class in another course that has done Algebra I work keeps the table: its numbers are real.
    const algebraOne = !courses.length || courses.includes('algebra1')
      || Object.values(analytics.strandAverages).some((strand) => strand.evidenceCount > 0);
 +  // Likewise the SAT, ACT and TSIA2 cards: left out where everyone shown is in Grade 6, 7 or 8 and none has work they count.
-+  const exams = !courses.length || courses.some((course) => !/^grade[678]$/.test(course))
++  // A student whose course is not known may be in Algebra I.
++  const exams = !students.length || students.some((student) => !/^grade[678]$/.test(learningProfilesByStudentId[student.id]?.courseId))
 +    || ['digitalSAT', 'act', 'tsia2'].some((exam) => analytics.collegeReadiness[exam].sampleSize > 0);
  
    const groups = useMemo(
      () => buildInstructionalGroups({ students, profilesByStudentId: learningProfilesByStudentId }),
-@@ -69,7 +72,7 @@ export const TeacherAnalyticsDashboard = ({
+@@ -69,7 +73,7 @@ export const TeacherAnalyticsDashboard = ({
  
    return (
      <div style={{ textAlign: 'left' }}>
@@ -80,7 +81,7 @@ index 49991d67e..726ec893a 100644
        <p style={{ color: 'var(--mm-text-muted)', marginTop: 0, maxWidth: '70ch' }}>
 diff --git a/tests/platform/readinessFitsAMiddleSchool.test.mjs b/tests/platform/readinessFitsAMiddleSchool.test.mjs
 new file mode 100644
-index 000000000..ed1d7f187
+index 000000000..bb83c933b
 --- /dev/null
 +++ b/tests/platform/readinessFitsAMiddleSchool.test.mjs
 @@ -0,0 +1,59 @@
@@ -130,8 +131,8 @@ index 000000000..ed1d7f187
 +  }
 +});
 +
-+test('as before for a high school course, for a mix with one, and while no course is known', async () => {
-+  for (const courses of [['algebra1'], ['algebra2'], ['grade8', 'algebra1'], [], [null]]) {
++test('as before for a high school course, for a mix with one, and while any student\'s course is not known', async () => {
++  for (const courses of [['algebra1'], ['algebra2'], ['grade8', 'algebra1'], [], [null], ['grade7', null], [null, 'grade7']]) {
 +    const { drawn } = await open(courses);
 +    assert.deepEqual(labels(drawn), ['Students', ...EXAMS, 'Students with supports'], JSON.stringify(courses));
 +    assert.match(words(drawn), NOTE);

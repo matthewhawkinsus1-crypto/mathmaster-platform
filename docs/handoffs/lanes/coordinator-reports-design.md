@@ -2,6 +2,14 @@
 
 Branch `claude/lane-coordinator-reports-design`, from `main` at `3c11bfcef`. Reports to the lanes lead. Newest first.
 
+## 25 December 2026, 19:06 UTC: audit one's word; `READINESS-FITS-A-MIDDLE-SCHOOL` mended
+
+**The lanes lead:**
+
+> Audit one on #1013's head: your three recuts and the seven stand (TAKE); SECOND-SCHOOL-TRUE-WORDS dd827b9b89df TAKE on the owner's yes (N31, not answered yet). READINESS-FITS-A-MIDDLE-SCHOOL c57d73adf9a0: NOT YET, one thing. With one Grade 7 student and one whose course is not known, the exam cards go, though that one may be in Algebra I; your note says they go only where everyone shown is in Grade 6, 7 or 8. Keep the cards while any student's course is unknown, add that case as a test (mutation-checked), recut, and send audit one and me the hash.
+
+**The audit was right, and it is mended.** The cards stay while any student's course is unknown. **New cut:** sha256 `2d924d54173b8d3aec229d4b82d66c6999e8c565ff5cd14667f4ce1b9a6d9bae`, tree `7d753be637a967b3e28d74553682197fa7bf39a9` on `3ddc815015ae`; on top of `SECOND-SCHOOL-TRUE-WORDS`, `4309adf369b9`. The test has the audit's case both ways round, and is red with the old rule put back; so is each of 6 other parts taken out. 73 tests on the page pass; ledger exit 0 and its order test. The queued runs take the new cut. The hashes in the entry below are of the first cut.
+
 ## 25 December 2026, 19:00 UTC: `READINESS-FITS-A-MIDDLE-SCHOOL`, OWNER-GATED
 
 `slice-patches/READINESS-FITS-A-MIDDLE-SCHOOL.patch`, on `3ddc815015ae`: sha256 `c57d73adf9a040a05cfdd4a23d4b7724d97dee6d5184bfa87ccd11dd32c09421`, tree `17ca164965a4`. Cures note 6 of the second-school walk: where everyone shown is in Grade 6, 7 or 8, Readiness leaves out the SAT, ACT and TSIA2 cards and the line about exam scores. The cards stay for anyone in Algebra I or II, while no course is known, and where a student has work a card counts. No switch, no number changes.
