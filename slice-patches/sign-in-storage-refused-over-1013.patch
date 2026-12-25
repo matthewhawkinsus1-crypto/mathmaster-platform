@@ -1,0 +1,332 @@
+diff --git a/docs/plans/switch-ledger/notes/sign-in-storage-refused.md b/docs/plans/switch-ledger/notes/sign-in-storage-refused.md
+new file mode 100644
+index 000000000..eddf5ad0a
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/sign-in-storage-refused.md
+@@ -0,0 +1,23 @@
++# A browser that refuses to store anything still signs people in (review of a new teacher's first hour, finding 61, second part)
++
++**All hunks box a. HELD: the sentence needs the owner's yes.** No switch. It lands after `sign-in-numeric-error-code`.
++
++**Who.** A browser set to block all site data: a managed Chromebook with `DefaultCookiesSetting` 2, a person who blocks all cookies, or an Android app's own browser that never turned storage on. Not private or incognito windows, where storage works.
++
++**Before.** The right ID and PIN, or the right password: the form stays as it was. Where only local storage is refused, "Something went wrong on this screen".
++
++**After.** They are in, for as long as the page is open. The sign-in screen says, in place of "Keep me signed in on this device": "This browser is not keeping you signed in. You will need to sign in again if you close or reload this tab." With `localStorage` alone refused a reload does keep the sign-in, so the sentence says a little too much there.
++
++**Only when `localStorage` is refused.** With `sessionStorage` alone refused, a sign-in can still be kept, so "Keep me signed in on this device" stays and nothing is said (found by the audit).
++
++**A secure Test** clears its draft copies by index now, as the rest of the app reads storage, so it finds them in the stand-in too.
++
++**How.** One small module, loaded first, puts a stand-in that lives in memory where `localStorage` or `sessionStorage` cannot be used. Firebase and Firestore then work as written: **`src/firebase.js` and `authService.js` do not change.**
++
++**What does not change.** Every other browser: nothing is replaced, and the choice "Keep me signed in" is there.
++
++**What it does not give.** Such a browser keeps no unsent work on the device, so work not yet saved is lost on a reload.
++
++**First load, by content.** 872 compressed bytes LESS on sign-in, 887 on the student's Home, 892 on the teacher's Home (on main `44403d0d1fe9`). The code itself is about 110 raw bytes more; with it, the bundler folds three small sign-in files into the main one, which compresses better. The repository's own exact measure said the same of the first cut: 133.7 to 132.8 KB. Another change to these files could undo that.
++
++**Test.** `tests/platform/storageRefusedSignIn.test.mjs`. Eight mutations red.
+diff --git a/docs/plans/switch-ledger/src/LoginScreen.jsx.json b/docs/plans/switch-ledger/src/LoginScreen.jsx.json
+index 8ea54e2a4..eb9c47ee9 100644
+--- a/docs/plans/switch-ledger/src/LoginScreen.jsx.json
++++ b/docs/plans/switch-ledger/src/LoginScreen.jsx.json
+@@ -3,6 +3,7 @@
+ {"key":"0e9d8ee59d40361e","at":"+371","box":"a","what":"NEEDS THE OWNER'S YES. F14: closing email sign-in returns focus to the link that opened it (WCAG 2.4.3)"},
+ {"key":"174713760bf2417d","at":"+77,12","box":"a","what":"NEEDS THE OWNER'S YES. F14: refs and the focus moves for email sign-in"},
+ {"key":"275da3b607d40abb","at":"+412,0","box":"a","what":"A teacher whose email is not added yet is told what to do, for the owner's yes (notes/teacher-not-added-yet.md)"},
++{"key":"278a6832cd526397","at":"+1","box":"a","what":"NEEDS THE OWNER'S YES to the words, not yet given: in a browser that refuses to store anything, sign-in works for as long as the page is open, and says \"This browser is not keeping you signed in. You will need to sign in again if you close or reload this tab.\" Nothing changes in any other browser. Test: storageRefusedSignIn.test.mjs"},
+ {"key":"2f509b53ccf71518","at":"+97","box":"a","what":"NEEDS THE OWNER'S YES. F4: each failed try is counted, so a second one brings the message into view again"},
+ {"key":"469c29a3628ce95e","at":"+22,2","box":"a","what":"NEEDS THE OWNER'S YES. F15a: the one sentence for two PINs that differ, named so the boxes can be tied to it"},
+ {"key":"7cb76acb57633b28","at":"+516","box":"a","what":"NEEDS THE OWNER'S YES. F4, F15a: the error alert has an id and a ref (WCAG 3.3.1)"},
+@@ -18,5 +19,6 @@
+ {"key":"c1dbc504a92b25aa","at":"+514","box":"a","what":"A teacher whose email is not added yet is told what to do, for the owner's yes (notes/teacher-not-added-yet.md)"},
+ {"key":"c22ee4353c44ccf0","at":"+128,6","box":"a","what":"NEEDS THE OWNER'S YES, not yet given: with no connection, \"Reset password\" says \"No connection. Check the network and try again.\" and no longer promises an email. Test: passwordResetNoConnection.test.mjs"},
+ {"key":"c490638810cf41a8","at":"+424","box":"a","what":"the visible name Tips, for the owner's yes (docs/plans/2026-12-22-guided-notes-design.md, question 9): -            Algebra practice, guided notes, interactive graphing and daily {exitTicketInSentence}s (DOL) — on whatever"},
++{"key":"e4b595297daf554a","at":"+142,3","box":"a","what":"NEEDS THE OWNER'S YES to the words, not yet given: in a browser that refuses to store anything, sign-in works for as long as the page is open, and says \"This browser is not keeping you signed in. You will need to sign in again if you close or reload this tab.\" Nothing changes in any other browser. Test: storageRefusedSignIn.test.mjs"},
+ {"key":"e768a1aa82d7a407","at":"+23,3","box":"a","what":"Joined with the accessibility fixes of #928 on the same lines; the words and looks are each approved patch's own"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/assessment/SecureExamContainer.jsx.json b/docs/plans/switch-ledger/src/components/assessment/SecureExamContainer.jsx.json
+index 0e042aa7d..0589da469 100644
+--- a/docs/plans/switch-ledger/src/components/assessment/SecureExamContainer.jsx.json
++++ b/docs/plans/switch-ledger/src/components/assessment/SecureExamContainer.jsx.json
+@@ -1,5 +1,6 @@
+ [
+ {"key":"1f9240cc70e92730","at":"+1092","box":"a","what":"NEEDS THE OWNER'S YES. F13: the \"Test submitted\" heading takes focus (WCAG 2.4.3)"},
++{"key":"2c7356e0168e3083","at":"+173,5","box":"d","what":"A finished secure Test clears its draft copies by index, as the rest of the app reads storage, so it finds them where a stand-in replaces a refused storage. Test: storageRefusedSignIn.test.mjs"},
+ {"key":"7afaa410b9eb9efe","at":"+198,3","box":"a","what":"owner's yes to Q342, 23 December: plain words instead of a code word when the connection drops (notes/connection-lost-words.md)"},
+ {"key":"99c9128250db3037","at":"+1096,2","box":"a","what":"owner's yes to Q322, 23 December: a paused test says it is paused and that its timer is stopped, and does not offer Resume (notes/paused-test-says-so.md)"},
+ {"key":"a03b97e85eac966e","at":"+722","box":"d","what":"a fix: a move in a secure Test waits for the answer on screen to be reported before it is saved and left (chromebook-day finding 22, secure-test-next-saves-what-is-shown)"},
+diff --git a/docs/plans/switch-ledger/src/main.jsx.json b/docs/plans/switch-ledger/src/main.jsx.json
+new file mode 100644
+index 000000000..0a10b990a
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/main.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"cbc146ca207bcba4","at":"+1","box":"a","what":"NEEDS THE OWNER'S YES to the words, not yet given: in a browser that refuses to store anything, sign-in works for as long as the page is open, and says \"This browser is not keeping you signed in. You will need to sign in again if you close or reload this tab.\" Nothing changes in any other browser. Test: storageRefusedSignIn.test.mjs"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/runtime/storageStandIn.js.json b/docs/plans/switch-ledger/src/platform/runtime/storageStandIn.js.json
+new file mode 100644
+index 000000000..e49e37854
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/runtime/storageStandIn.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"37e8a3c5346c335a","at":"+1,35 (added)","box":"a","what":"NEEDS THE OWNER'S YES to the words, not yet given: in a browser that refuses to store anything, sign-in works for as long as the page is open, and says \"This browser is not keeping you signed in. You will need to sign in again if you close or reload this tab.\" Nothing changes in any other browser. Test: storageRefusedSignIn.test.mjs"}
++]
+diff --git a/src/LoginScreen.jsx b/src/LoginScreen.jsx
+index 4e639202b..b040afd15 100644
+--- a/src/LoginScreen.jsx
++++ b/src/LoginScreen.jsx
+@@ -1,3 +1,4 @@
++import { signInNotKept } from './platform/runtime/storageStandIn.js';
+ import { useEffect, useRef, useState } from 'react';
+ import './LoginScreen.css';
+ import { useAuth } from './auth/AuthProvider';
+@@ -172,7 +173,9 @@ export default function LoginScreen({ launchAssignment }) {
+     await auth.linkAccount({ studentId: linkStudentId, classCode: linkClassCode }).catch(() => {});
+   };
+ 
+-  const rememberToggle = (
++  const rememberToggle = signInNotKept ? (
++    <p className="mm-login__help">This browser is not keeping you signed in. You will need to sign in again if you close or reload this tab.</p>
++  ) : (
+     <label className="mm-login__remember">
+       <input
+         type="checkbox"
+diff --git a/src/components/assessment/SecureExamContainer.jsx b/src/components/assessment/SecureExamContainer.jsx
+index 492a965f0..a925f25c8 100644
+--- a/src/components/assessment/SecureExamContainer.jsx
++++ b/src/components/assessment/SecureExamContainer.jsx
+@@ -170,9 +170,11 @@ const markLocalDraftSynced = (examSessionId, questionInstanceId, at) => {
+ };
+ const clearLocalDrafts = (examSessionId) => {
+   try {
+-    Object.keys(window.localStorage)
+-      .filter((key) => key.startsWith(`${LOCAL_DRAFT_PREFIX}${examSessionId}:`))
+-      .forEach((key) => window.localStorage.removeItem(key));
++    const storage = window.localStorage;
++    // By index: the stand-in for a refused storage (storageStandIn.js) has no key of its own to list.
++    Array.from({ length: storage.length }, (_, index) => storage.key(index))
++      .filter((key) => key?.startsWith(`${LOCAL_DRAFT_PREFIX}${examSessionId}:`))
++      .forEach((key) => storage.removeItem(key));
+   } catch { /* nothing to clear */ }
+   // Every Rich Tool construction of this session, too — stored and cached.
+   removeQuestionDraftFamily(sessionDraftFamily(examSessionId));
+diff --git a/src/main.jsx b/src/main.jsx
+index 3aeb2bc45..be3e3ec59 100644
+--- a/src/main.jsx
++++ b/src/main.jsx
+@@ -1,3 +1,4 @@
++import './platform/runtime/storageStandIn.js';
+ import { StrictMode, Suspense } from 'react';
+ import { createRoot } from 'react-dom/client';
+ import './index.css';
+diff --git a/src/platform/runtime/storageStandIn.js b/src/platform/runtime/storageStandIn.js
+new file mode 100644
+index 000000000..60f7c187f
+--- /dev/null
++++ b/src/platform/runtime/storageStandIn.js
+@@ -0,0 +1,35 @@
++/*
++ * A BROWSER THAT REFUSES TO STORE ANYTHING STILL SIGNS PEOPLE IN (review of a new teacher's first hour, finding 61).
++ *
++ * Set to block all site data (a school can set it by policy), a browser throws whenever localStorage or
++ * sessionStorage is read; an Android app's own browser may have neither. Firebase Auth then fails after the
++ * server has accepted the PIN, and Firestore stops the whole app. Here each one that cannot be used is stood in
++ * for by one that lasts as long as the page. Loaded first by main.jsx, before anything reads them. In every other
++ * browser it changes nothing.
++ */
++const inMemory = () => {
++  const kept = new Map();
++  return {
++    get length() { return kept.size; },
++    key: (index) => [...kept.keys()][index] ?? null,
++    getItem: (name) => kept.get(String(name)) ?? null,
++    setItem: (name, value) => { kept.set(String(name), String(value)); },
++    removeItem: (name) => { kept.delete(String(name)); },
++    clear: () => kept.clear(),
++  };
++};
++
++/**
++ * No sign-in can be kept, so the sign-in screen says so. Only localStorage decides: with sessionStorage alone
++ * refused, "Keep me signed in on this device" still keeps one, and must still be a choice on a shared computer.
++ */
++export let signInNotKept = false;
++
++for (const name of ['localStorage', 'sessionStorage']) {
++  try {
++    window[name].getItem('');
++  } catch {
++    Object.defineProperty(window, name, { configurable: true, value: inMemory() });
++    if (name === 'localStorage') signInNotKept = true;
++  }
++}
+diff --git a/tests/platform/passwordResetNoConnection.test.mjs b/tests/platform/passwordResetNoConnection.test.mjs
+index ed47d77db..c8b9b7a63 100644
+--- a/tests/platform/passwordResetNoConnection.test.mjs
++++ b/tests/platform/passwordResetNoConnection.test.mjs
+@@ -21,8 +21,11 @@ const STANDINS = {
+     export const readRememberDevice = () => false;
+     export const sendTeacherPasswordReset = (email) => globalThis.resetAnswer(email);`,
+ };
++// The sign-in screen loads storageStandIn.js, which reads the browser's storage at once.
++const KEPT = { getItem: () => null };
+ let server = null;
+ before(async () => {
++  globalThis.window = { localStorage: KEPT, sessionStorage: KEPT };
+   server = await createServer({
+     configFile: false, root, server: { middlewareMode: true, hmr: false, watch: null }, appType: 'custom', logLevel: 'silent',
+     optimizeDeps: { noDiscovery: true, include: [] }, esbuild: { jsx: 'automatic' },
+@@ -34,7 +37,7 @@ before(async () => {
+     }],
+   });
+ });
+-after(async () => { delete globalThis.resetAnswer; await server?.close(); });
++after(async () => { delete globalThis.resetAnswer; delete globalThis.window; await server?.close(); });
+ 
+ const words = (node) => (node == null || typeof node === 'boolean' ? '' : typeof node !== 'object' ? String(node)
+   : Array.isArray(node) ? node.map(words).join('') : words(node.props?.children));
+diff --git a/tests/platform/slowSignInWayOn.test.mjs b/tests/platform/slowSignInWayOn.test.mjs
+index a2556ba04..84fc46136 100644
+--- a/tests/platform/slowSignInWayOn.test.mjs
++++ b/tests/platform/slowSignInWayOn.test.mjs
+@@ -8,10 +8,13 @@ import test, { after, before, mock } from 'node:test';
+ import assert from 'node:assert/strict';
+ import { findElement, RERENDERING_SHIM, startRerenderingLoader } from './helpers/rerenderingComponent.mjs';
+ 
++// The sign-in screen loads storageStandIn.js, which reads the browser's storage at once.
++const KEPT = { getItem: () => null };
+ let loader = null;
+ let gate = null;
+ let mount = null;
+ before(async () => {
++  globalThis.window = { localStorage: KEPT, sessionStorage: KEPT };
+   loader = await startRerenderingLoader();
+   gate = await loader.ssrLoadModule('/src/app/shell/SessionGate.jsx');
+   ({ mount } = await loader.ssrLoadModule(RERENDERING_SHIM));
+diff --git a/tests/platform/storageRefusedSignIn.test.mjs b/tests/platform/storageRefusedSignIn.test.mjs
+new file mode 100644
+index 000000000..7a5d5dc37
+--- /dev/null
++++ b/tests/platform/storageRefusedSignIn.test.mjs
+@@ -0,0 +1,117 @@
++/*
++ * A BROWSER THAT REFUSES TO STORE ANYTHING STILL SIGNS PEOPLE IN (review of a new teacher's first hour, finding 61).
++ *
++ * storageStandIn.js is run here as such a browser runs it: localStorage and sessionStorage throw when read, or
++ * (an Android app's own browser) are null. The sign-in screen is mounted to read what it says.
++ */
++import test, { after } from 'node:test';
++import assert from 'node:assert/strict';
++import path from 'node:path';
++import { readFileSync } from 'node:fs';
++import { fileURLToPath } from 'node:url';
++import { createServer } from 'vite';
++import { findElement, RERENDERING_SHIM } from './helpers/rerenderingComponent.mjs';
++
++const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
++const FILE = '../../src/platform/runtime/storageStandIn.js';
++const refusing = () => { throw new DOMException('Access is denied for this document.', 'SecurityError'); };
++const working = () => { const kept = new Map(); return { getItem: (key) => kept.get(key) ?? null, setItem: (key, value) => kept.set(key, value) }; };
++let run = 0;
++const loadIn = async (window) => { globalThis.window = window; run += 1; return import(`${FILE}?run=${run}`); };
++after(() => { delete globalThis.window; });
++
++for (const [how, property] of [['throws when read', { get: refusing }], ['is null', { value: null }]]) {
++  test(`storage that ${how} is stood in for, as a real one behaves`, async () => {
++    const window = {};
++    for (const name of ['localStorage', 'sessionStorage']) Object.defineProperty(window, name, { configurable: true, ...property });
++    const { signInNotKept } = await loadIn(window);
++    assert.equal(signInNotKept, true);
++    for (const store of [window.localStorage, window.sessionStorage]) {
++      assert.equal(store.getItem('a'), null);
++      store.setItem('a', 1); store.setItem('b', 'two');
++      assert.deepEqual([store.getItem('a'), store.length, store.key(1), store.key(2)], ['1', 2, 'b', null]);
++      store.removeItem('a');
++      assert.equal(store.length, 1);
++      store.clear();
++      assert.equal(store.length, 0);
++    }
++    assert.notEqual(window.localStorage, window.sessionStorage);
++  });
++}
++
++test('with sessionStorage alone refused, a sign-in can still be kept, so the choice stays', async () => {
++  const local = working();
++  const window = { localStorage: local };
++  Object.defineProperty(window, 'sessionStorage', { configurable: true, get: refusing });
++  assert.equal((await loadIn(window)).signInNotKept, false);
++  assert.equal(window.localStorage, local);
++  window.sessionStorage.setItem('a', 'x');
++  assert.equal(window.sessionStorage.getItem('a'), 'x');
++});
++
++test('with localStorage alone refused, none can be kept, and it says so', async () => {
++  const session = working();
++  const window = { sessionStorage: session };
++  Object.defineProperty(window, 'localStorage', { configurable: true, get: refusing });
++  assert.equal((await loadIn(window)).signInNotKept, true);
++  assert.equal(window.sessionStorage, session);
++  assert.equal(window.localStorage.getItem('a'), null);
++});
++
++test('in every other browser nothing changes', async () => {
++  const [local, session] = [working(), working()];
++  const window = { localStorage: local, sessionStorage: session };
++  assert.equal((await loadIn(window)).signInNotKept, false);
++  assert.equal(window.localStorage, local);
++  assert.equal(window.sessionStorage, session);
++});
++
++test('a finished secure Test clears its own draft copies from the stand-in, and no others', async () => {
++  const window = {};
++  for (const name of ['localStorage', 'sessionStorage']) Object.defineProperty(window, name, { configurable: true, get: refusing });
++  await loadIn(window);
++  const kept = ['mm-secure-draft:exam-2:q1', 'mm-other'];
++  for (const key of ['mm-secure-draft:exam-1:q1', kept[0], 'mm-secure-draft:exam-1:q2', kept[1]]) window.localStorage.setItem(key, '{}');
++  const source = readFileSync(path.join(root, 'src/components/assessment/SecureExamContainer.jsx'), 'utf8');
++  const clear = source.slice(source.indexOf('const clearLocalDrafts = ('), source.indexOf('const SAVE_LABEL'));
++  assert.ok(clear.length > 100);
++  // eslint-disable-next-line no-new-func -- the function as the app has it, with its three helpers stood in for
++  new Function('window', 'LOCAL_DRAFT_PREFIX', 'removeQuestionDraftFamily', 'forgetToolDraftFamily', 'sessionDraftFamily', `${clear}; clearLocalDrafts('exam-1');`)(window, 'mm-secure-draft:', () => {}, () => {}, () => '');
++  assert.deepEqual([window.localStorage.key(0), window.localStorage.key(1), window.localStorage.length], [...kept, 2]);
++});
++
++test('the app loads it before anything that could read storage', () => {
++  const imports = readFileSync(path.join(root, 'src/main.jsx'), 'utf8').match(/^import .*$/gm);
++  assert.equal(imports[0], "import './platform/runtime/storageStandIn.js';");
++});
++
++test('the sign-in screen says so, in place of the choice it cannot keep', async (t) => {
++  let notKept = true;
++  const screen = async () => {
++    const server = await createServer({
++      configFile: false, root, server: { middlewareMode: true, hmr: false, watch: null }, appType: 'custom', logLevel: 'silent',
++      optimizeDeps: { noDiscovery: true, include: [] }, esbuild: { jsx: 'automatic' },
++      resolve: { alias: [{ find: /^react(?:\/jsx-(?:dev-)?runtime)?$/, replacement: RERENDERING_SHIM }] },
++      plugins: [{
++        name: 'standins', enforce: 'pre',
++        resolveId: (id) => (/\/auth\/AuthProvider$/.test(id) ? '\0provider' : /\/auth\/authService$/.test(id) ? '\0service' : /storageStandIn\.js$/.test(id) ? '\0storage' : null),
++        load: (id) => ({
++          '\0provider': 'export const useAuth = () => ({ status: "signedOut", error: null, busy: false, clearError() {} });',
++          '\0service': 'export const describeAuthError = String; export const isSetupRequired = () => false; export const readLoginHints = () => ({ role: "student", studentId: "" }); export const readRememberDevice = () => false; export const sendTeacherPasswordReset = async () => {};',
++          '\0storage': `export const signInNotKept = ${notKept};`,
++        }[id] ?? null),
++      }],
++    });
++    t.after(() => server.close());
++    const { default: LoginScreen } = await server.ssrLoadModule('/src/LoginScreen.jsx');
++    const { mount } = await server.ssrLoadModule(RERENDERING_SHIM);
++    const view = mount(LoginScreen, {});
++    return {
++      choice: Boolean(findElement(view.output, (node) => node.props.type === 'checkbox')),
++      sentence: Boolean(findElement(view.output, (node) => node.props.children === 'This browser is not keeping you signed in. You will need to sign in again if you close or reload this tab.')),
++    };
++  };
++  assert.deepEqual(await screen(), { choice: false, sentence: true });
++  notKept = false;
++  assert.deepEqual(await screen(), { choice: true, sentence: false });
++});

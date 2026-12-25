@@ -857,6 +857,37 @@ The answer box asks the step whether it may take the cursor. Yes as a part opens
 
 `pass3-student-screens-2` PASS, 19 commands. `browser-accessibility-keyboard-and-names`: 24 commands 0, and `calculatorKeyboard.mjs` red once, "1366x768: ArrowUp moves up". Run again alone, eight times on main and eight with the nine: 0 every time. The check waits a fixed 80 thousandths of a second after the key and the unit suite ran beside it, so timing is likely; not proved.
 
+## THE SET OF SIXTEEN on pull request #1013's head `3ddc815015ae`, 25 December, 19:00 UTC
+
+Base tree `5093e2820604`. End tree `5ad5b4fbde36`. Every approved patch of this lane but one, in this order.
+
+| # | Patch | sha256 | Yes | Against the last audited cut |
+|---|---|---|---|---|
+| 1 | `new-view-keeps-shared-button-look-over-1013` | `4ac2274ce442` | Not gated | New cut, code the same |
+| 2 | `export-says-late-answers-wait-3-over-0ebb70319` | `fd78087eea1c` | O77 | Same file |
+| 3 | `gradebook-with-no-lessons-over-1004` | `bb3c03f9e486` | O67 | Same file |
+| 4 | `case-skills-plain-words-2` | `61d8e3f971b5` | O68 | Same file |
+| 5 | `sign-in-no-firebase-text` | `21b79b2b11f3` | Q347 | Same file |
+| 6 | `sign-in-numeric-error-code` | `4f27de66ba39` | Q347 | Same file |
+| 7 | `teacher-form-after-failed-sign-in-over-966` | `7e5fa3c950f3` | Q347 | Same file |
+| 8 | `slow-sign-in-way-on-over-925` | `81031426f5a4` | Q347 | Same file |
+| 9 | `password-reset-no-connection-over-1004` | `b63964745b5a` | Q347 | Same file |
+| 10 | `sign-in-storage-refused-over-1013` | `cf503c3025df` | Q347, Q356 | New cut, ledger records only |
+| 11 | `weekly-path-no-class-words-over-1004` | `6a351deb1af2` | Q222 | Same file |
+| 12 | `bell-times-not-in-use-over-1013` | `39f093696fa2` | Q347 | **New, smaller:** #1013 already says when the save fails; only "Meets" is not ticked is left |
+| 13 | `new-view-no-class-says-why-BAR-over-1013` | `57e54b3a390c` | Q224 | New cut, ledger records only |
+| 14 | `open-administration-form-f-rest-over-1013` | `442a894b8557` | Q166, Q170 | **New, smaller:** set A already took the dead button off the student page, and its words stand |
+| 15 | `student-record-opens-on-lessons-3-over-1013` | `e369050a85f2` | O66 | New cut, code the same |
+| 16 | `grades-caught-up-over-1013` | `3ac335cfe6ea` | Q347 | New cut, code the same |
+
+Ledger over the whole set in one step 0; `switchLedger.test.mjs` 0 after each; lint 0. **1,924 tests pass, 0 fail,** in the 172 platform files that name a changed file. No test of main's is removed. First load by content, before the last correction to one test: sign-in -800, student Home -818, teacher Home -755 bytes. No rule, index or function changes. Browser jobs on this tree are owed.
+
+**The set of twelve on `bbd2fce5a9fd`** (tree `2147b52cb4ba`) has 9 of its 10 browser jobs done, 9 pass: `teacher`, `teacher-new-view`, `teacher-case-review`, `polish-screens`, `app-urls`, `browser-accessibility-ratchet`, `browser-accessibility-new-teacher-view`, `pass3-secure-screens`, `district-id`.
+
+**Not cut: O30, `assign-to-class-focus`.** #1013 holds the accessibility lane's own answer for the same form (`datesFormFocus.js`): from the Library the keyboard goes to the form, named by its lesson, and one Tab reaches "Regular due"; from a lesson's menu it stays on the menu's button. Its check pins both. O30 says typing starts in "Regular due". Both cannot hold.
+
+**A mistake caught here:** the first cut of `bell-times-not-in-use` failed its own test, and a second one held a line broken on purpose. Neither was pushed.
+
 ## On main `bbd2fce5a9fd` (#961), 25 December, 15:45 UTC: two pieces of the new work order
 
 **`new-view-keeps-shared-button-look` `806312391fd9`,** tree alone `8390af6a3df3`. New teacher view, a fault polish set A left on main: on TEKS & Mastery nothing marked which of the six views was open, and on Tests "Submit", which ends a student's test, was drawn like "+5 min" beside it.
