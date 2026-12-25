@@ -1,0 +1,642 @@
+{
+  "courseId": "grade7",
+  "documents": [
+    {
+      "id": "mm_gen_7_7_12C_overlap-interpretation",
+      "active": true,
+      "alignmentKeys": [
+        "texas:7.12C"
+      ],
+      "courseId": "grade7",
+      "familyId": "mathmaster:7.12C:gen-overlap-interpretation",
+      "familyVersion": 3,
+      "questionType": "response",
+      "activityRole": "practice",
+      "difficultyBand": 2,
+      "dok": 2,
+      "calculatorPolicy": "inherit",
+      "assessedConstruct": "7.12C",
+      "taskType": "interpretation",
+      "representation": "graph",
+      "authoring": {
+        "source": "MathMaster generative Path authoring",
+        "kit": 2
+      },
+      "prompt": "Some students in each town were picked at random. What do these samples suggest about all the students?",
+      "stimulus": {
+        "kind": "display",
+        "display": {
+          "kind": "boxPlot",
+          "axisLabel": "Minutes to get to school",
+          "min": 0,
+          "max": 60,
+          "step": 5,
+          "groups": [
+            {
+              "label": "Town 1",
+              "low": "{{alow}}",
+              "q1": "{{aq1}}",
+              "median": "{{amedian}}",
+              "q3": "{{aq3}}",
+              "high": "{{ahigh}}"
+            },
+            {
+              "label": "Town 2",
+              "low": "{{blow}}",
+              "q1": "{{bq1}}",
+              "median": "{{bmedian}}",
+              "q3": "{{bq3}}",
+              "high": "{{bhigh}}"
+            }
+          ]
+        }
+      },
+      "choices": [
+        {
+          "id": "greater",
+          "label": "A typical student in Town {{w}} takes longer."
+        },
+        {
+          "id": "less",
+          "label": "A typical student in Town {{o}} takes longer."
+        },
+        {
+          "id": "every",
+          "label": "Every student in Town {{w}} takes longer than every student in Town {{o}}."
+        },
+        {
+          "id": "nothing",
+          "label": "Samples can tell us nothing about the towns."
+        }
+      ],
+      "responseFields": [
+        {
+          "id": "answer",
+          "label": "What the samples suggest",
+          "inputProfile": "choice",
+          "expected": "greater"
+        }
+      ],
+      "solutionReview": {
+        "headline": "The medians tell us about a typical student.",
+        "reasoning": [
+          "Town 1 has a median of ${{amedian}}$. Town 2 has a median of ${{bmedian}}$.",
+          "The plots overlap, so some students in Town {{o}} still take longer."
+        ],
+        "answerSummary": "A typical student in Town {{w}} takes longer."
+      },
+      "attemptFeedback": [
+        "Compare the lines inside the boxes. Then see if the plots overlap."
+      ],
+      "supportHints": [
+        "Which town has the greater median? Is every time there greater?"
+      ],
+      "generator": {
+        "parameters": {
+          "al": {
+            "type": "int",
+            "min": 0,
+            "max": 6
+          },
+          "bl": {
+            "type": "int",
+            "min": 0,
+            "max": 6
+          },
+          "as1": {
+            "type": "int",
+            "min": 1,
+            "max": 2
+          },
+          "as2": {
+            "type": "int",
+            "min": 1,
+            "max": 2
+          },
+          "as3": {
+            "type": "int",
+            "min": 1,
+            "max": 2
+          },
+          "as4": {
+            "type": "int",
+            "min": 1,
+            "max": 2
+          },
+          "bs1": {
+            "type": "int",
+            "min": 1,
+            "max": 2
+          },
+          "bs2": {
+            "type": "int",
+            "min": 1,
+            "max": 2
+          },
+          "bs3": {
+            "type": "int",
+            "min": 1,
+            "max": 2
+          },
+          "bs4": {
+            "type": "int",
+            "min": 1,
+            "max": 2
+          }
+        },
+        "derived": {
+          "alow": "5*al",
+          "aq1": "alow+5*as1",
+          "amedian": "aq1+5*as2",
+          "aq3": "amedian+5*as3",
+          "ahigh": "aq3+5*as4",
+          "blow": "5*bl",
+          "bq1": "blow+5*bs1",
+          "bmedian": "bq1+5*bs2",
+          "bq3": "bmedian+5*bs3",
+          "bhigh": "bq3+5*bs4",
+          "gap": "abs(amedian-bmedian)",
+          "w": "1+(bmedian>amedian)",
+          "o": "3-w"
+        },
+        "constraints": [
+          "ahigh <= 60",
+          "bhigh <= 60",
+          "gap >= 10",
+          "min(ahigh,bhigh) >= max(alow,blow)+5"
+        ]
+      }
+    },
+    {
+      "id": "mm_gen_7_7_4C_point-k",
+      "active": true,
+      "alignmentKeys": [
+        "texas:7.4C"
+      ],
+      "courseId": "grade7",
+      "familyId": "mathmaster:7.4C:gen-point-k",
+      "familyVersion": 2,
+      "questionType": "response",
+      "activityRole": "practice",
+      "difficultyBand": 3,
+      "dok": 2,
+      "calculatorPolicy": "inherit",
+      "assessedConstruct": "7.4C",
+      "taskType": "representationTranslation",
+      "representation": "graph",
+      "authoring": {
+        "source": "MathMaster generative Path authoring",
+        "kit": 2
+      },
+      "prompt": "The graph shows a proportional relationship. What is the constant of proportionality?",
+      "stimulus": {
+        "kind": "graph",
+        "graph": {
+          "xMin": 0,
+          "xMax": 10,
+          "yMin": 0,
+          "yMax": "{{ym}}",
+          "xTickStep": 1,
+          "yTickStep": "{{yt}}",
+          "xAxisLabel": "x",
+          "yAxisLabel": "y",
+          "ariaLabel": "A straight line from (0, 0) to (10, {{ym}}). It goes through the marked point ({{x}}, {{y}}).",
+          "readCoordinates": true,
+          "points": [
+            {
+              "x": "{{x}}",
+              "y": "{{y}}"
+            }
+          ],
+          "lines": [
+            {
+              "label": "Line",
+              "boundaryStyle": "solid",
+              "points": [
+                {
+                  "x": 0,
+                  "y": 0
+                },
+                {
+                  "x": 10,
+                  "y": "{{ym}}"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "responseFields": [
+        {
+          "id": "answer",
+          "label": "Constant of proportionality",
+          "inputProfile": "number",
+          "expected": "{{k}}"
+        }
+      ],
+      "solutionReview": {
+        "headline": "The constant of proportionality is $y$ divided by $x$.",
+        "reasoning": [
+          "The marked point is at $({{x}}, {{y}})$.",
+          "$\\frac{ {{y}} }{ {{x}} }={{k}}$."
+        ],
+        "answerSummary": "${{k}}$"
+      },
+      "attemptFeedback": [
+        "Read both numbers of the marked point. Then divide $y$ by $x$."
+      ],
+      "supportHints": [
+        "Find the marked point. How much is $y$ for each $1$ of $x$?"
+      ],
+      "generator": {
+        "parameters": {
+          "k": {
+            "type": "int",
+            "min": 2,
+            "max": 15
+          },
+          "x": {
+            "type": "int",
+            "min": 2,
+            "max": 10
+          }
+        },
+        "derived": {
+          "y": "k*x",
+          "ym": "10*k",
+          "yt": "5*(1+(k>5)+2*(k>10))"
+        },
+        "constraints": [
+          "y%yt==0",
+          "x != k",
+          "ym%yt==0"
+        ]
+      }
+    },
+    {
+      "id": "mm_gen_7_7_4A_match-equation",
+      "active": true,
+      "alignmentKeys": [
+        "texas:7.4A"
+      ],
+      "courseId": "grade7",
+      "familyId": "mathmaster:7.4A:gen-match-equation",
+      "familyVersion": 3,
+      "questionType": "response",
+      "activityRole": "practice",
+      "difficultyBand": 3,
+      "dok": 2,
+      "calculatorPolicy": "inherit",
+      "assessedConstruct": "7.4A",
+      "taskType": "comparison",
+      "representation": "table",
+      "authoring": {
+        "source": "MathMaster generative Path authoring",
+        "kit": 2
+      },
+      "prompt": "Which equation fits every row of the table?",
+      "stimulus": {
+        "kind": "table",
+        "table": {
+          "headers": [
+            "$x$",
+            "$y$"
+          ],
+          "rows": [
+            {
+              "cells": [
+                "2",
+                "{{y2}}"
+              ]
+            },
+            {
+              "cells": [
+                "5",
+                "{{y5}}"
+              ]
+            },
+            {
+              "cells": [
+                "8",
+                "{{y8}}"
+              ]
+            }
+          ]
+        }
+      },
+      "choices": [
+        {
+          "id": "prop",
+          "label": "$y={{r}}x$"
+        },
+        {
+          "id": "add",
+          "label": "$y=x+{{ad}}$"
+        },
+        {
+          "id": "offset",
+          "label": "$y={{r1}}x+2$"
+        }
+      ],
+      "responseFields": [
+        {
+          "id": "answer",
+          "label": "Equation",
+          "inputProfile": "choice",
+          "expected": "prop"
+        }
+      ],
+      "solutionReview": {
+        "headline": "In every row, $y$ is the same number times $x$.",
+        "reasoning": [
+          "${{y2}}\\div2={{r}}$, ${{y5}}\\div5={{r}}$ and ${{y8}}\\div8={{r}}$.",
+          "The rate is ${{r}}$ for each $1$ of $x$."
+        ],
+        "answerSummary": "$y={{r}}x$"
+      },
+      "attemptFeedback": [
+        "Some equations fit the first row only. Try the other rows too."
+      ],
+      "supportHints": [
+        "Divide $y$ by $x$ in each row. What do you notice?"
+      ],
+      "generator": {
+        "parameters": {
+          "r": {
+            "type": "int",
+            "min": 3,
+            "max": 18
+          }
+        },
+        "derived": {
+          "y2": "2*r",
+          "y5": "5*r",
+          "y8": "8*r",
+          "ad": "2*r-2",
+          "r1": "r-1"
+        }
+      }
+    },
+    {
+      "id": "mm_gen_7_7_4C_ratio-must-hold-everywhere",
+      "active": true,
+      "alignmentKeys": [
+        "texas:7.4C"
+      ],
+      "courseId": "grade7",
+      "familyId": "mathmaster:7.4C:gen-ratio-must-hold-everywhere",
+      "familyVersion": 2,
+      "questionType": "multipleChoice",
+      "activityRole": "practice",
+      "difficultyBand": 3,
+      "dok": 3,
+      "calculatorPolicy": "inherit",
+      "assessedConstruct": "7.4C",
+      "taskType": "errorAnalysis",
+      "representation": "table",
+      "authoring": {
+        "source": "MathMaster generative Path authoring",
+        "kit": 4
+      },
+      "prompt": "A student used the first row and said the constant of proportionality is ${{k}}$. Is the student right?",
+      "stimulus": {
+        "kind": "table",
+        "table": {
+          "headers": [
+            "$x$",
+            "$y$"
+          ],
+          "rows": [
+            {
+              "cells": [
+                "{{x1}}",
+                "{{y1}}"
+              ]
+            },
+            {
+              "cells": [
+                "{{x2}}",
+                "{{y2}}"
+              ]
+            },
+            {
+              "cells": [
+                "{{x3}}",
+                "{{y3}}"
+              ]
+            }
+          ]
+        }
+      },
+      "choices": [
+        {
+          "id": "lastRow",
+          "label": "No. The last row does not fit, so there is no constant of proportionality."
+        },
+        {
+          "id": "allFit",
+          "label": "Yes. All three rows give ${{k}}$."
+        },
+        {
+          "id": "oneRow",
+          "label": "Yes. One row is enough to be sure."
+        },
+        {
+          "id": "useLast",
+          "label": "No. The constant comes from the last row only."
+        }
+      ],
+      "responseFields": [
+        {
+          "id": "answer",
+          "label": "Is the student right?",
+          "inputProfile": "choice",
+          "expected": "lastRow"
+        }
+      ],
+      "solutionReview": {
+        "headline": "Every row must give the same ratio. The last row does not.",
+        "reasoning": [
+          "${{y1}}\\div{{x1}}={{k}}$ and ${{y2}}\\div{{x2}}={{k}}$.",
+          "${{k}}\\times{{x3}}={{t}}$, but the last row has ${{y3}}$."
+        ],
+        "answerSummary": "No. The table is not proportional."
+      },
+      "attemptFeedback": [
+        "One row is not enough. Check the others."
+      ],
+      "supportHints": [
+        "Does ${{k}}$ times $x$ give $y$ in every row?"
+      ],
+      "generator": {
+        "parameters": {
+          "k": {
+            "type": "int",
+            "min": 2,
+            "max": 9
+          },
+          "x1": {
+            "type": "int",
+            "min": 2,
+            "max": 4
+          },
+          "x2": {
+            "type": "int",
+            "min": 5,
+            "max": 7
+          },
+          "x3": {
+            "type": "int",
+            "min": 8,
+            "max": 12
+          },
+          "off": {
+            "type": "choice",
+            "values": [
+              -3,
+              -2,
+              -1,
+              1,
+              2,
+              3
+            ]
+          }
+        },
+        "derived": {
+          "y1": "k*x1",
+          "y2": "k*x2",
+          "t": "k*x3",
+          "y3": "t+off"
+        }
+      }
+    },
+    {
+      "id": "mm_gen_7_7_4A_check-every-step",
+      "active": true,
+      "alignmentKeys": [
+        "texas:7.4A"
+      ],
+      "courseId": "grade7",
+      "familyId": "mathmaster:7.4A:gen-check-every-step",
+      "familyVersion": 2,
+      "questionType": "multipleChoice",
+      "activityRole": "practice",
+      "difficultyBand": 3,
+      "dok": 3,
+      "calculatorPolicy": "inherit",
+      "assessedConstruct": "7.4A",
+      "taskType": "errorAnalysis",
+      "representation": "table",
+      "authoring": {
+        "source": "MathMaster generative Path authoring",
+        "kit": 4
+      },
+      "prompt": "A student says that $y$ always goes up by ${{m}}$. Is the rate constant?",
+      "stimulus": {
+        "kind": "table",
+        "table": {
+          "headers": [
+            "$x$",
+            "$y$"
+          ],
+          "rows": [
+            {
+              "cells": [
+                "0",
+                "{{y0}}"
+              ]
+            },
+            {
+              "cells": [
+                "1",
+                "{{y1}}"
+              ]
+            },
+            {
+              "cells": [
+                "2",
+                "{{y2}}"
+              ]
+            },
+            {
+              "cells": [
+                "3",
+                "{{y3}}"
+              ]
+            }
+          ]
+        }
+      },
+      "choices": [
+        {
+          "id": "lastStep",
+          "label": "No. The last step adds ${{z}}$."
+        },
+        {
+          "id": "everyStep",
+          "label": "Yes. Every step adds ${{m}}$."
+        },
+        {
+          "id": "firstStep",
+          "label": "Yes. The first step sets the rate."
+        },
+        {
+          "id": "average",
+          "label": "No. But the rate is the average of the steps."
+        }
+      ],
+      "responseFields": [
+        {
+          "id": "answer",
+          "label": "Is the rate constant?",
+          "inputProfile": "choice",
+          "expected": "lastStep"
+        }
+      ],
+      "solutionReview": {
+        "headline": "The rate is constant only if every step is the same.",
+        "reasoning": [
+          "The first two steps add ${{m}}$.",
+          "The last step adds ${{z}}$, from ${{y2}}$ to ${{y3}}$."
+        ],
+        "answerSummary": "No. The last step is not ${{m}}$."
+      },
+      "attemptFeedback": [
+        "Check every step in the table, not only the first."
+      ],
+      "supportHints": [
+        "How much does $y$ go up each time $x$ goes up by $1$?"
+      ],
+      "generator": {
+        "parameters": {
+          "y0": {
+            "type": "int",
+            "min": -8,
+            "max": 12
+          },
+          "m": {
+            "type": "int",
+            "min": 3,
+            "max": 9
+          },
+          "bump": {
+            "type": "choice",
+            "values": [
+              -2,
+              -1,
+              1,
+              2,
+              3
+            ]
+          }
+        },
+        "derived": {
+          "y1": "y0+m",
+          "y2": "y1+m",
+          "z": "m+bump",
+          "y3": "y2+z"
+        }
+      }
+    }
+  ]
+}
