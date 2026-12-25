@@ -351,11 +351,13 @@ test('factorZero: an authored polynomial that is not a factor, with fractions, U
   // x + 2 at r = −5 is −3: the U+2212 minus is read.
   assert.equal(assertLegacyParity(q({ coefficients: [1, 2], candidateRoot: -5 }), { value: '−3', factorChoice: 'no' }, 'unicode').isCorrect, true);
   // "Is a factor" means P(r) is zero (|P(r)| < 1e-9), not merely close to it.
-  // x² − 5x + 6.005 at r = 2 is 0.005: "0" is within the 0.01 value tolerance,
-  // yet (x − 2) is not a factor; and at 0.5 the answer is "no" just the same.
+  // x² − 5x + 6.005 at r = 2 is 0.005, so (x − 2) is not a factor; and at 0.5
+  // the answer is "no" just the same. A DECISION, not drift: the old Check took
+  // "0" for 0.005; a small value is now right only within a twentieth of it.
   const nearZero = q({ coefficients: [1, -5, 6.005], candidateRoot: 2 });
-  assert.equal(assertLegacyParity(nearZero, { value: '0', factorChoice: 'no' }, 'near zero, no').isCorrect, true);
-  assert.deepEqual(failedIds(assertLegacyParity(nearZero, { value: '0', factorChoice: 'yes' }, 'near zero, yes')), ['factor']);
+  assert.equal(assertLegacyParity(nearZero, { value: '0.005', factorChoice: 'no' }, 'near zero, no').isCorrect, true);
+  assert.deepEqual(failedIds(grade(nearZero, { value: '0', factorChoice: 'no' })), ['value']);
+  assert.deepEqual(failedIds(assertLegacyParity(nearZero, { value: '0.005', factorChoice: 'yes' }, 'near zero, yes')), ['factor']);
   assert.deepEqual(failedIds(assertLegacyParity(q({ coefficients: [1, -5, 6.5], candidateRoot: 2 }), { value: '0.5', factorChoice: 'yes' }, 'half')), ['factor']);
   // String coefficients (a rebuilt family instance) read with Number().
   assert.equal(grade(q({ coefficients: ['1', '-5', '6'], candidateRoot: '3' }), { value: '0', factorChoice: 'yes' }).isCorrect, true);
