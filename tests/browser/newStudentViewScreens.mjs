@@ -130,6 +130,23 @@ const look = async (size) => {
   await view.context.close();
 };
 
+// A press on a laptop row opens that row, and the row's button covers nothing else. Safari gives "position: relative" on
+// a <tr> no box to stand in, so the same is asked with that taken away: one button once lay over the whole page there.
+const rowPress = async (safari) => {
+  const { page, context } = await open({ width: 1366, height: 768, query: '&teamsGrades=latePass' });
+  if (safari) await page.addStyleTag({ content: 'tr { position: static !important; }' });
+  const under = await page.evaluate(() => [...document.querySelectorAll('[data-student-next] :is([role="tab"], input, select, button)')].filter((element) => {
+    const box = element.getBoundingClientRect();
+    return !element.contains(document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2));
+  }).map((element) => element.id || element.getAttribute('aria-label')));
+  const as = safari ? ', rows placed as Safari does' : '';
+  check(`row: nothing lies over a tab, a field or a button${as}`, under.length === 0, under.join('; '));
+  await row(page, 'a-today').locator('th').click();
+  const opened = await page.locator('[data-student-next="assignment"] h1').textContent({ timeout: 9000 }).catch(() => 'another page');
+  check(`row: a press on the first title opens that assignment${as}`, /^Systems of Equations/.test(opened), opened);
+  await context.close();
+};
+
 const keyboard = async () => {
   const { page, context } = await open({ width: 1366, height: 768 });
   const focused = () => page.evaluate(() => document.activeElement?.getAttribute('aria-label') || document.activeElement?.textContent?.trim() || '');
@@ -174,7 +191,7 @@ const latePass = async () => {
 };
 
 // Three at a time: each page runs the whole app.
-const jobs = [...SIZES.map((size) => [size.name, () => look(size)]), ['keyboard', keyboard], ['late pass', latePass]];
+const jobs = [...SIZES.map((size) => [size.name, () => look(size)]), ['keyboard', keyboard], ['row', () => rowPress(false)], ['row, as Safari', () => rowPress(true)], ['late pass', latePass]];
 const worker = async () => {
   for (let job = jobs.shift(); job; job = jobs.shift()) {
     const [name, run] = job;

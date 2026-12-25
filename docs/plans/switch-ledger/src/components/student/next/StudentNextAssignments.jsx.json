@@ -1,3 +1,5 @@
 [
-{"key":"370f4518ec1c7278","at":"+1,164 (added)","box":"b","what":"a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"}
+{"key":"370f4518ec1c7278","at":"+1,164 (added)","box":"b","what":"a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"},
+{"key":"b9fc811010f3451c","at":"+148","box":"b","what":"reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build. The row itself takes the press; no button is stretched over it"},
+{"key":"eef9bcde09c6696d","at":"+140","box":"b","what":"reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build. The row itself takes the press; no button is stretched over it"}
 ]
