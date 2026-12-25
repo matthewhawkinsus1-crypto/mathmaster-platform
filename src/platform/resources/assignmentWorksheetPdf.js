@@ -6,6 +6,7 @@ import { braceScriptGroups, latexEllipsis, latexFunctionNames, resolveMathDispla
 import { stackDivisions } from '../../../functions/shared/stackDivisions.mjs';
 import { PRINT_OUTPUT_MODES, worksheetFileName } from './assignmentWorksheetPdfModel.js';
 import { graphsAcross, renderWorksheetVisual } from './assignmentWorksheetVisuals.js';
+import { answerLinePieces, worksInDecimals } from './answerLineWords.js';
 import { flowQuestionsOntoPages, fontsArrived } from './worksheetPageFlow.js';
 
 const PAGE_WIDTH = 816;
@@ -57,7 +58,9 @@ const appendRichText = (parent, value, { size = 15, weight = 400 } = {}) => {
       fontSize: math.inline ? `${size}px` : `${Math.max(size + 3, 18)}px`,
       verticalAlign: 'middle',
     });
-    span.innerHTML = convertLatexToMarkup(latexFunctionNames(braceScriptGroups(math.value, 'latex')));
+    // A sign typed as a key types it: ">=" for ≥.
+    const formula = math.value.replace(/<=/g, '\\le ').replace(/>=/g, '\\ge ');
+    span.innerHTML = convertLatexToMarkup(latexFunctionNames(braceScriptGroups(formula, 'latex')));
     line.appendChild(span);
   });
   parent.appendChild(line);
@@ -74,6 +77,29 @@ const appendPrinted = (parent, { text, format } = {}, style) => {
   const kind = resolveMathDisplayFormat(source, format);
   const markup = latexEllipsis(unicodeSuperscriptsToMathMarkup(unicodeSubscriptsToMathMarkup(source, kind), kind), kind);
   return appendRichText(parent, `$${kind === 'latex' ? markup : convertAsciiMathToLatex(markup)}$`, style);
+};
+
+// A root, a fraction or a power on a power reaches past its line and would touch the one above or below. The line's box
+// does not tell: a root's is as high as a plain line's. With no line height a formula is as high as it is drawn, so it
+// is measured so. A letter with a power is 1.12 of its type size at most, a root 1.21; a product of brackets can
+// measure that too, and has air it could do without. Called once the card is on its page and its fonts are here.
+const airTallLines = (content) => {
+  const rows = [...content.querySelectorAll('[data-answer-line]')].map((row) => {
+    delete row.dataset.answerLine;
+    // MathLive's own element sets a line height too.
+    return { row, formulas: [...row.children].flatMap((piece) => [...piece.children]).map((formula) => ({ formula, set: [formula, formula.firstElementChild].filter(Boolean) })) };
+  });
+  const each = (height) => rows.forEach(({ formulas }) => formulas.forEach(({ set }) => set.forEach((node) => { node.style.lineHeight = height; })));
+  each('0');
+  const tall = rows.map(({ formulas }) => formulas.some(({ formula }) => formula.getBoundingClientRect().height > 1.15 * parseFloat(formula.style.fontSize)));
+  each('');
+  rows.forEach(({ row }, index) => { if (tall[index]) row.style.padding = '2px 0'; });
+};
+
+// Where what is on the page ends, its tall answer lines given their air first.
+const footOf = (content) => {
+  airTallLines(content);
+  return content.getBoundingClientRect().bottom;
 };
 
 const choiceList = (list, several = false) => {
@@ -383,7 +409,13 @@ const questionNode = (question, outputMode = PRINT_OUTPUT_MODES.STUDENT) => {
     });
     answerBox.dataset.flowLead = '1';
     answerBox.appendChild(el('div', { fontWeight: '900', fontSize: '11px', textTransform: 'uppercase', letterSpacing: '.06em', marginBottom: '5px' }, 'Answer'));
-    answerLines.forEach((line) => appendRichText(answerBox, line, { size: 13, weight: 700 }));
+    const decimals = worksInDecimals({ ...question, answerLines });
+    answerLines.forEach((line) => {
+      const row = el('div', { fontSize: '13px', lineHeight: '1.45' });
+      row.dataset.answerLine = '1';
+      answerLinePieces(line, { decimals }).forEach((piece) => { appendPrinted(row, piece, { size: 13, weight: 700 }).style.display = 'inline'; });
+      answerBox.appendChild(row);
+    });
     withAnswer.appendChild(answerBox);
   }
   if (solutionLines.length) {
@@ -491,7 +523,7 @@ const buildPages = async (model) => {
         await waitForPaint();
         // Painting a card asks for its fonts; it is measured, and later drawn, once they are here.
         if (waitForFonts) waitForFonts = await fontsArrived(document.fonts);
-        return current.content.getBoundingClientRect().bottom > current.page.getBoundingClientRect().top + CONTENT_BOTTOM;
+        return footOf(current.content) > current.page.getBoundingClientRect().top + CONTENT_BOTTOM;
       },
     });
     pages.forEach((page, index) => {

@@ -274,7 +274,8 @@ export const structuredGivenLinesFromResolvedQuestion = (question = {}) => {
   // with no equation to solve. A generated equation is engine text with
   // explicit products, `(5/4) * x`; paper shows `(5/4)x`.
   const equation = clean(question.equation || question.equationLatex).replace(/\s*\*\s*(?=[A-Za-z(])/g, '');
-  if (equation) add(mathLine('Equation', equation));
+  // An inequality is called one; it was printed twice, once as an equation.
+  if (equation) add(mathLine(/[<>≤≥]|\\(?:l|g)(?:e|eq|t)(?![a-zA-Z])/.test(equation) ? 'Inequality' : 'Equation', equation));
   if (question.expression && question.expression !== question.equation) add(mathLine('Expression', question.expression));
   // A Matrix Lab modeling question hides its system (showEquations: false):
   // writing it from the words is the task, so the paper never prints it.

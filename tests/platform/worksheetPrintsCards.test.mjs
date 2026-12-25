@@ -97,6 +97,9 @@ test('the paper, the screen and the answer key mean the same figure by "Figure 2
       return (words.match(/\d+/g) || []).map((number) => [Number(number), category.id]);
     }));
     assert.equal(placed.size, cards.length, `${where}: the key places every figure`);
+    // And by the name printed over it: "Figure 1" is no "card 1".
+    const noun = cards[0].name.text.replace(/ \d+$/, '').toLowerCase();
+    answerKeyLines(question).filter((line) => stage.categories.some(({ label }) => line.startsWith(`${label}: `))).forEach((line) => assert.match(line, new RegExp(`: (?:no )?${noun}s?\\b`), where));
     cards.forEach((card, index) => {
       assert.ok(itemOf(card).some((item) => match[item.id] === placed.get(index + 1)), `${where}: ${card.name.text}`);
       if (!itemOf(card).includes(stage.items[index])) moved += 1;

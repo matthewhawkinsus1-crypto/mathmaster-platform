@@ -16,6 +16,7 @@
  * FOR A TEACHER'S COPY ONLY: teacherAssignmentWorksheetExport.js is its one
  * caller. The student's worksheet export never loads it.
  */
+import { figureNoun } from '../workflow/figureMatch.js';
 import { buildToolSolutionReviewModel } from '../../tools/shared/toolSolutionReview.js';
 import { withShuffledSortCards } from '../workflow/sortCardOrder.js';
 import { buildClosedQuestionReview } from '../supports/review/closedQuestionReview.js';
@@ -119,13 +120,14 @@ const cardName = (item, index) => {
   const words = clean(item.label ?? item.text ?? item.math ?? item.latex);
   return words ? `${index + 1} (${words})` : `${index + 1}`;
 };
-// Cards are named by their place on the student's screen, which shuffles them.
+// Named as on the student's screen, which shuffles them: "figures 1, 4", or "cards" where they are cards.
 const sortLines = (question) => list(withShuffledSortCards(question).workflow).filter((stage) => stage?.kind === 'figureMatch').flatMap((stage) => {
   const match = question.grading?.[stage.id]?.match;
   if (!match) return [];
+  const noun = figureNoun(stage).toLowerCase();
   return list(stage.categories).map((category) => {
     const cards = list(stage.items).flatMap((item, index) => (match[item.id] === category.id ? [cardName(item, index)] : []));
-    return `${clean(category.label ?? category.id)}: ${cards.length ? `${cards.length === 1 ? 'card' : 'cards'} ${cards.join(', ')}` : 'no card'}`;
+    return `${clean(category.label ?? category.id)}: ${cards.length ? `${cards.length === 1 ? noun : `${noun}s`} ${cards.join(', ')}` : `no ${noun}`}`;
   });
 });
 

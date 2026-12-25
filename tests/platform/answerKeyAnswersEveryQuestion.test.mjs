@@ -58,7 +58,7 @@ test('the printed sort, its cards numbered as on the screen, is marked right by 
     const placed = Object.fromEntries(stage.categories.flatMap((category) => {
       const line = lines.find((entry) => entry.startsWith(`${category.label}: `));
       assert.ok(line, `${where}: ${category.label}`);
-      const numbers = [...line.slice(category.label.length + 2).matchAll(/(?:^cards? |, )(\d+)(?= \(|,|$)/g)].map((match) => Number(match[1]));
+      const numbers = [...line.slice(category.label.length + 2).matchAll(/(?:^(?:card|figure)s? |, )(\d+)(?= \(|,|$)/g)].map((match) => Number(match[1]));
       return numbers.map((place) => [stage.items[place - 1].id, category.id]);
     }));
     assert.equal(Object.keys(placed).length, stage.items.length, `${where}: ${lines.join(' ; ')}`);

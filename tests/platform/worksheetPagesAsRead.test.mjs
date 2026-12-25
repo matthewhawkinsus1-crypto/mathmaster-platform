@@ -21,9 +21,16 @@ const undo = [];
 
 const isElement = (node) => node.nodeType === 1;
 const px = (value) => (/^\d+(\.\d+)?px$/.test(value ?? '') ? parseFloat(value) : null);
+const drawnEms = (html) => {
+  const struts = [...html.matchAll(/ML__strut(?:--bottom)?" style="height:([\d.]+)em/g)].map(([, height]) => Number(height));
+  assert.ok(struts.length, `MathLive no longer states how high it draws: ${html.slice(0, 120)}`);
+  return Math.max(...struts);
+};
 const heightOf = (node) => {
   if (!isElement(node)) return node.nodeValue?.trim() ? 20 : 0;
   if (node.dataset.worksheetFooter) return footHeight;
+  // With no line height a formula is as high as MathLive draws it, which its markup states in ems of the type size.
+  if (node.html && node.style.lineHeight === '0') return drawnEms(node.html) * parseFloat(node.style.fontSize);
   if (node.localName === 'svg') return Number(node.getAttribute('height'));
   if (px(node.style.height)) return px(node.style.height);
   const kids = node.childNodes.filter((kid) => !(isElement(kid) && kid.style.float === 'left'));
@@ -44,6 +51,14 @@ before(async () => {
   const give = (name, how) => { const old = Object.getOwnPropertyDescriptor(element, name); undo.push(() => (old ? Object.defineProperty(element, name, old) : delete element[name])); Object.defineProperty(element, name, { configurable: true, ...how }); };
   give('getBoundingClientRect', { value() { const height = heightOf(this); return { top: 0, left: 0, right: 0, width: 0, height, bottom: 50 + height }; } });
   give('offsetHeight', { get() { return heightOf(this); } });
+  // The stand-in page finds by tag name alone; the drawing also finds by "[data-…]".
+  const byTag = element.querySelectorAll;
+  give('querySelectorAll', { value(selector) {
+    const [, name] = /^\[data-([\w-]+)\]$/.exec(selector) ?? [];
+    if (!name) return byTag.call(this, selector);
+    const key = name.replace(/-(\w)/g, (_, letter) => letter.toUpperCase());
+    return all(this).filter((node) => node.dataset[key] !== undefined);
+  } });
   give('lastElementChild', { get() { return this.children.at(-1) ?? null; } });
   give('cloneNode', { value(deep) {
     const copy = this.ownerDocument.createElementNS(this.namespaceURI, this.localName);
@@ -168,4 +183,35 @@ test('small graphs share a row', async () => {
   const rowOf = async (count) => (await print({ ...model, sections: [{ label: 'Practice', questions: [{ number: 1, type: 'openSortBoard', prompt: 'Sort.', parts: [{ cards: cards(count) }] }] }] }))
     .flatMap((page) => all(page)).find(({ style }) => /^repeat\(/.test(style.gridTemplateColumns ?? '')).style.gridTemplateColumns;
   assert.deepEqual([await rowOf(3), await rowOf(4), await rowOf(6)], ['repeat(3, minmax(0, 1fr))', 'repeat(2, minmax(0, 1fr))', 'repeat(3, minmax(0, 1fr))']);
+});
+
+test('every line of an answer is as tall as its own type', async () => {
+  // A box's own type size is the page's, 16: a line set in it is taller than its words, and the keys took 117 pages more.
+  const model = await modelOf([], PRINT_OUTPUT_MODES.ANSWER_KEY);
+  const pages = await print({ ...model, sections: [{ label: 'Practice', questions: [{ number: 1, type: 'multiAnswer', prompt: 'Find x.', answerLines: ['x = 2', 'y = 3/4'] }] }] });
+  const rows = pages.flatMap((page) => all(page)).filter(({ children, style }) => style.lineHeight === '1.45' && children[0]?.style.display === 'inline');
+  assert.equal(rows.length, 2);
+  rows.forEach((row) => assert.equal(row.style.fontSize, row.children[0].style.fontSize));
+});
+
+test('an answer line drawn taller than its type has air, whatever makes it tall', async () => {
+  // Air round every line took 20 pages of the keys. Without it a root's bar touches the line above: √y over √(15a) read as y over 15a.
+  const tall = { fraction: '$\\frac{1}{8}$', root: '$4ab^2\\sqrt{15a}$', 'root of a number': '$\\sqrt{30}$', 'root of a fraction': '$\\sqrt{\\frac{1}{2}}$', 'power on a power': '$(x + 1)^{y^{2}}$', 'power that is a fraction': '$27^{\\frac{1}{3}}$', 'fraction typed with a slash': 'y = 3/4' };
+  const plain = { number: 'x = 2', power: '$x^2 - 4$', 'power of a tall letter': '$y^2 + b^3$', 'brackets and a power': '$3(4)^x$', words: 'yes and/or no', root: 'the root √2 in words' };
+  const model = await modelOf([], PRINT_OUTPUT_MODES.ANSWER_KEY);
+  const paddingOf = async (line) => {
+    const pages = await print({ ...model, sections: [{ label: 'Practice', questions: [{ number: 1, type: 'multiAnswer', prompt: 'Find x.', answerLines: [line] }] }] });
+    return pages.flatMap((page) => all(page)).find(({ children, style }) => style.lineHeight === '1.45' && children[0]?.style.display === 'inline').style.padding ?? '0';
+  };
+  for (const [kind, line] of Object.entries(tall)) assert.equal(await paddingOf(line), '2px 0', kind);
+  for (const [kind, line] of Object.entries(plain)) assert.equal(await paddingOf(line), '0', kind);
+});
+
+test('an inequality typed with ">=" is printed with its sign', async () => {
+  const model = await modelOf([]);
+  const pages = await print({ ...model, sections: [{ label: 'Practice', questions: [{ number: 1, type: 'literalEquation', prompt: 'Solve.', givens: ['Inequality: $3x + 2 >= 11$', 'Inequality: $-x <= 4$'] }] }] });
+  const given = pages.flatMap((page) => all(page)).map(({ html }) => html ?? '').join('');
+  assert.match(given, /≥/);
+  assert.match(given, /≤/);
+  assert.doesNotMatch(given, /&gt;|&lt;/);
 });

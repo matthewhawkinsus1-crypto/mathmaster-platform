@@ -98,6 +98,19 @@ const plain = (text) => String(text ?? '')
   .replace(/[−–]/g, '-').replace(/\\le(?:q)?(?![a-z])/g, '≤').replace(/\\ge(?:q)?(?![a-z])/g, '≥')
   .replace(/\\left|\\right/g, '').replace(/[\s$\\{}*]/g, '').toLowerCase();
 
+test('a "Given" box says each relation once, and calls an inequality one', () => {
+  let inequalities = 0;
+  everyQuestion.forEach(({ question, where }) => {
+    const givens = printableQuestionFromResolved(question).givens.map((line) => /^([A-Za-z]+(?: \d+)?): (.*)$/.exec(line)?.slice(1) || ['', line]);
+    assert.equal(new Set(givens.map(([, relation]) => plain(relation))).size, givens.length, `${where}: ${givens.join(' | ')}`);
+    givens.forEach(([name, relation]) => {
+      if (/^Equation$|^Inequality$/.test(name)) assert.equal(name === 'Inequality', /[<>≤≥]/.test(plain(relation)), `${where}: ${name}: ${relation}`);
+      if (name === 'Inequality') inequalities += 1;
+    });
+  });
+  assert.ok(inequalities >= 2 * 42, `${inequalities} inequalities`);
+});
+
 test('a "Given" line says only what the student is given', () => {
   const unsaid = [];
   everyQuestion.forEach(({ question, where }) => {
