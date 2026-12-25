@@ -10,6 +10,7 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 
 | Patch | sha256 | Base | Tree | Verdict |
 | --- | --- | --- | --- | --- |
+| Live Challenge files 1 to 11, cut again on the joined set #1013 (lane at `1933d88c6`) | 1 `7dc263f78600`, 2 `ce8f91b43834`, 3 `e286f002d503`, 4 `bd206db7a8ac`, 5 `6d7ae94a9c50`, 6 `bed82470cf30`, 7 `2239ba5fce17`, 8 `8592c907c3c4`, 9 `a009bd7576cc`, 10 `2dd4cf3eae57`, 11 `16772bc555aa` | #1013's head `3ddc815015ae`, tree `5093e2820604` | every tree as the lane's table; end `a0b5b002868f` | **TAKEs stand for files 1 to 7, 10 and 11; both hand joins are right.** Outside the ledger records, no added or taken line differs from the cuts I took. Ledger 0 after each file, and 0 from #1013's head over all. Lint 0. 3,394 of 3,395 tests in 298 files; the one red is the history test that is red on main in my copy (hundred-and-fourteenth round) |
 | Pull request #1013, the approved set of 25 December: what the joining could have broken (asked by the integrator) | head `3ddc815015ae`; REFUSED-SETTINGS in it is `850aa27aa2a3…` | main `6542e086487e` | `5093e2820604` (read here) | **TAKE for the joining.** Thirteen merge commits; four were joined by hand, in 16 files: 11 ledger files and 5 others. No ledger record lost or invented. The five others keep every line of both sides; two lines are written new, each the plain sum of both sides. The three tests still need the administrator: 24 pass, and 22 fail if the made-up address is not the administrator. Audit nine has answered on REFUSED-SETTINGS: TAKE. No removed export is still imported. 4,083 and 939 tests the set does not change: 0 fail. Lint 0, ledger 0, build 0 (hundred-and-thirteenth round) |
 | LATER-ROW-348-TIES: time never breaks a tie in the Rush games and Graph the Line (Live Challenge lane, at `698230b8f`) | `e99e0bd707c9…` | the lane's files 1 to 10 on main `ec2d0ec5700a`, then file 11 (`e9864b271cbb…`, one test), tree `0be1a52e6ba0` | `43f565385094` (matches) | **TAKE once the owner says yes (the lane's question 4); it lands only after file 2.** One ranking measure is dropped; one caller ranks a round, at its close, so no closed round is ranked again. Tied students share a place and its points, as before. No other words in the program say speed decides. The old rule put back: 2 tests red. Ledger 0 from file 11, lint 0. Live only with a functions release (hundred-and-twelfth round) |
 | Places lane's landing set, new student view groups 2 to 9, 29 patches, `slice-patches/landing/` at `a4b7a9b41`; and `950-join.diff` `2ac88a0d4138…` | as the lane's README; all 29 checksums match | main `ec2d0ec5700a` | group ends `69857d6a945e`, `cd71da43a4bb`, `1613481cf9b6`, `2ca932ae01d4`, `006607c6bfbb`, `d9a7e397f470`; all 29 trees match | **Groups 2 to 4: TAKE** (46 and 47 on audit eight's word). **Groups 5 to 8: the trees and records are confirmed and the lines are the ones I took; file 71's new driver lines TAKE. Group 9: trees and records confirmed; I held no copy of 91 and 92 to compare.** Switch off, the build is identical to main's, 812 files, after group 4 and after group 9. Ledger 0 for every group against the one before. The #950 join gives `9a4d1f84d2a5` (hundred-and-eleventh round) |
@@ -7362,6 +7363,39 @@ passes the new helper in, and one assertion is added; none is taken away.
 **Not checked:** the parts themselves, beyond the three rows named; the commits that are not merges against
 their lanes' files, but for those three and REFUSED-SETTINGS; the 6 integration and 7 rules test files that
 name a shared file (they need the emulator); a browser; a full suite.
+
+## Hundred-and-fourteenth round, 25 December: Live Challenge files 1 to 11 on the joined set
+
+Live Challenge lane at `1933d88c6`, `slice-patches/ready/`, applied in order with `git am` on #1013's head
+`3ddc815015ae` (tree `5093e2820604`). All eleven checksums and trees match the table in the lane's
+`slice-patches/README.md`; the end tree is `a0b5b002868f`. Ledger against the file before: 0 for each.
+Ledger from #1013's head over all eleven: 0. Lint 0 on the end tree.
+
+**The lines.** Outside the ledger records, files 1 to 8, 10 and 11 add and take exactly the lines of the
+cuts I held (1 to 7 and 10 took my TAKE on main; 11 is the one test file).
+
+**Hand join 1, file 2, `LiveChallengeStudent.jsx`.** #1005's `timeUpWords` line stands untouched between
+the lane's two lines ("recorded" and "Round complete for you"), which carry the No clock words. The spoken
+line says "10 seconds left" only when `urgent` is true, and `urgent` needs `endsAtMs > 0`; `expired` needs
+the same or a closed round. So a No clock round is never told "10 seconds left", and is told "Time is up"
+only when the teacher closes the round.
+
+**Hand join 2, `vite.config.js`, files 2 and 8.** Neither file removes a line of #1013's `vite.config.js`
+(file 2 adds 5, file 8 adds 4), and their hunks are the same lines as before. Every line that names
+`pass3BrowserDriversInCi` in #1013 is still there after file 11.
+
+**Tests.** The test files the series changes and every platform test that names Live Challenge, the graph
+games or `vite.config`: 298 files, 3,395 tests, 3,394 pass. The one red, "over past pull requests, the
+affected set includes every test changed alongside the code", is red on main in my copy too (no pull
+request history here).
+
+**Verdict.** My TAKEs for files 1 to 7 and 10 stand on this base, file 10 still once the owner says yes;
+file 11 TAKE. Both hand joins are right.
+
+**Not checked:** file 9's generated lists (the data map and the rules listings differ from the earlier cut,
+as they must on a new base; file 9 was not mine); a browser on this base; the first loads (the lane now
+gives file 6 as +57 bytes on teacher Home, not 26: I did not measure it, and that number is the owner's
+to approve); the two LATER files on this base; a full suite.
 
 ## A standing step from 23 December: workflow files must parse and keep their jobs
 
