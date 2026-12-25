@@ -4,6 +4,28 @@ The audit lane for the student polish patches. It builds nothing and fixes nothi
 
 ## Verdicts
 
+### 25 Dec 16:34 UTC: the student walk's patch 9, on main `bbd2fce5a9fd`: TAKE WITH CHANGE
+
+`9-MARKS-STAY-IN-THE-QUESTION-ON-6`, sha256 `ee4eebf09b50`, `claude/lane-walk-new-student-view` at `36d2d68cbd09`; on patch 6 `2d44b906d552`, all eight together `a6521ab67892`. The owner's yes is S14. 8 and the new hash of 7 were read in the entry below: TAKE.
+
+**The change.** The patch turns main's `tests/platform/promptLineBreaks.test.mjs` red ("QuestionPrompt breaks the line where the prose has one"; green on main): that test finds its place by the exact line `const fractionRuns = splitProseFractionRuns(segment);`. The app is right; the code can keep that line, so the test needs no edit. In `src/QuestionPrompt.jsx`:
+
+```
+      {segments.map((piece, index) => {
+        // The full stop, comma or colon after a formula is drawn with it, below: it is not written twice.
+        const segment = piece.slice(closingMarks(segments[index - 1], piece).length);
+```
+
+and `const fractionRuns = splitProseFractionRuns(segment);` as main has it. Tried: every test that names `QuestionPrompt` is green, 77 of 77, and 27,887 bank texts are drawn letter for letter as the lane's cut draws them.
+
+**The two points the lane asked about.**
+- *An author's line break right after a formula:* 23,608 texts, 6,000 of them with a break put right after a formula or its mark, drawn by main and by the patch. No word and no break differs.
+- *A secure Test's question:* it is drawn by this same component. Not opened in a Test by me.
+
+**On the page,** 1,500 bank sentences in the question card, sealed rig `ea9fbd901`: marks alone at the start of a line 5 to 0 at 358px wide, 19 to 0 at 300px. Nothing is wider than before.
+
+**Ran:** ledger from main over the eight 0; order and own tests 65 of 65; the 88 platform test files that name the question text or formula code: 964 of 965, the one red being the change above. **Not run by me:** `polish-screens`, a Test, any full suite.
+
 ### 25 Dec 16:28 UTC: row 167's set of five, on main `bbd2fce5a9fd`: TAKE
 
 A, B, Bell Schedule, L, then the bar patch AFTER-B (`039301c24a2d`, the same change as the bar patch `e8004ab9cb40` I passed: code, tests, note, keys, boxes and reasons). End tree `22d5d217f3b9`, confirmed. The owner's yes to O20 (the bar) and O21 (L, not C) is on the lanes lead's board; C is dropped. This replaces "L or C once the owner says yes" below. It still needs the lane's browser jobs green on this tree, `polish-screens` among them.
