@@ -13,8 +13,9 @@ Deliverable: `docs/plans/2026-12-20-solver-on-any-question-design.md` and static
 
 ## CLAIM, 25 Dec, 23:37 UTC: polish rows 103 and 102, step-by-step algebra
 
-- **CLAIM: row 103,** the work panel changes width between moves on absolute-value and inequality steps, so the buttons slide; **and row 102, where the message of a refused step opens** (under the tool bar, a few words showing). File: `src/StepByStepAlgebraCore.jsx`, on top of Start over, which changes the same file. To be seen on screen in the new view first, then built.
-- **Not claimed: the words of row 102** ("That split is not equivalent to the original absolute-value relation. ..."). They are in `functions/shared/toolMath/algebra-relations/algebraRelationFoundation.mjs`, which the server's marking loads, so they are asked for first.
+- **CLAIM: row 103,** the work panel changes width between moves on absolute-value and inequality steps, so the buttons slide; **and row 102, where the message of a refused step opens** (under the tool bar, a few words showing). File: `src/MultiRelationAlgebraCore.jsx` (first written here as `StepByStepAlgebraCore.jsx`, wrongly), cut on #1015's head. OWNER-GATED, by the lead's word of 23:37. To be seen on screen in the new view first, then built.
+- **Not claimed: the words of row 102** ("That split is not equivalent to the original absolute-value relation. ..."). They are in `functions/shared/toolMath/algebra-relations/algebraRelationFoundation.mjs`, which the server's marking loads, so they are asked for first. **With the lead, 23:38, for the owner:** old, "That split is not equivalent to the original absolute-value relation. Reconsider the bound and relation symbols before choosing your next step."; new, "Those two parts do not mean the same as the absolute value you started with. Check the numbers and the inequality signs in each part." Built only after his yes, as its own patch, offered to the integrator, with a test that no marking result moves.
+- **Seen in the code on the way, not claimed:** in this same panel "Start over" clears the work at one press, where the other algebra board asks first.
 - Rows 696, 708, 742 and N105 have patches or claims in other lanes since the walk page was gathered at 22:01.
 
 ## BASE NOW, 25 Dec, 22:38 UTC: `1d0c8fcc1c88` (#1015, the third joined set), by the lead's word
