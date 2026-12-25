@@ -1,6 +1,6 @@
-From 352411a649d0f978b13c781fccd3f07567c95718 Mon Sep 17 00:00:00 2001
+From 23b17844cc26fbbb8426d7de5ff388733e142058 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Fri, 25 Dec 2026 16:00:21 +0000
+Date: Fri, 25 Dec 2026 16:19:55 +0000
 Subject: [PATCH] A setting or a mark that is refused says so in words, not the
  database's
 
@@ -8,28 +8,33 @@ Row 241. Box a: waits for the owner's yes (docs/plans/switch-ledger/notes/refuse
 
 Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
 ---
- .../notes/refused-settings-in-words.md        | 13 +++++++++++
- .../controls/assignmentDeleteControls.js.json |  5 ++++
- .../assignmentLibraryControls.js.json         |  3 +++
- .../attendanceExtensionControls.js.json       |  4 ++++
- .../controls/classSettingsControls.js.json    |  5 ++++
+ .../notes/refused-settings-in-words.md        | 13 +++
+ .../controls/assignmentDeleteControls.js.json |  6 ++
+ .../assignmentLibraryControls.js.json         |  4 +
+ .../attendanceExtensionControls.js.json       |  4 +
+ .../controls/classSettingsControls.js.json    |  5 ++
  .../teacher/controls/dolClassControls.js.json |  2 +-
- .../controls/assignmentDeleteControls.js      |  5 ++--
- .../controls/assignmentLibraryControls.js     |  6 ++---
- .../controls/attendanceExtensionControls.js   |  7 +++---
- .../teacher/controls/classSettingsControls.js |  5 ++--
+ .../controls/pathPacingControls.js.json       |  4 +
+ .../controls/assignmentDeleteControls.js      |  7 +-
+ .../controls/assignmentLibraryControls.js     |  8 +-
+ .../controls/attendanceExtensionControls.js   |  7 +-
+ .../teacher/controls/classSettingsControls.js |  5 +-
  src/app/teacher/controls/dolClassControls.js  |  2 +-
- .../browser/teacherWorkflow/fakeFirestore.js  | 15 ++++++++++--
- .../refusedControlsInWordsJourneys.mjs        | 23 ++++++++++++++++++-
- tests/platform/refusedInWords.test.mjs        |  9 ++++++++
- 14 files changed, 89 insertions(+), 15 deletions(-)
+ .../teacher/controls/pathPacingControls.js    |  3 +-
+ .../browser/teacherWorkflow/fakeFirestore.js  | 15 +++-
+ .../refusedControlsInWordsJourneys.mjs        | 23 +++++-
+ tests/platform/refusedInWords.test.mjs        | 11 +++
+ .../platform/refusedLifecycleInWords.test.mjs | 82 +++++++++++++++++++
+ 17 files changed, 183 insertions(+), 18 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/refused-settings-in-words.md
  create mode 100644 docs/plans/switch-ledger/src/app/teacher/controls/assignmentDeleteControls.js.json
  create mode 100644 docs/plans/switch-ledger/src/app/teacher/controls/classSettingsControls.js.json
+ create mode 100644 docs/plans/switch-ledger/src/app/teacher/controls/pathPacingControls.js.json
+ create mode 100644 tests/platform/refusedLifecycleInWords.test.mjs
 
 diff --git a/docs/plans/switch-ledger/notes/refused-settings-in-words.md b/docs/plans/switch-ledger/notes/refused-settings-in-words.md
 new file mode 100644
-index 000000000..43a2da23d
+index 000000000..283b8f284
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/refused-settings-in-words.md
 @@ -0,0 +1,13 @@
@@ -39,29 +44,30 @@ index 000000000..43a2da23d
 +
 +**What was wrong:** when some changes did not save, the teacher's pop-up gave the database's own words. "Could not save the attendance record" had under it "Missing or insufficient permissions."
 +
-+**What changes:** it says "Something went wrong on our side. Try again in a moment." With no internet: "Can't reach MathMaster right now. Check the Wi-Fi and try again." This is for course settings, marking periods, attendance marks, support notes, attendance extensions, moving a student to another class, and archiving, pausing or deleting an assignment.
++**What changes:** it says "Something went wrong on our side. Try again in a moment." With no internet: "Can't reach MathMaster right now. Check the Wi-Fi and try again." This is for course settings, marking periods, attendance marks, support notes, attendance extensions, moving a student to another class, archiving, pausing or deleting an assignment, archiving several at once, and a Path recommendation for one student. When the delete window cannot check for student work, it says "Could not check this assignment for student work." and then the same sentence.
 +
 +**What does not:** the pop-up's title, when a change is refused, and any sentence MathMaster itself wrote about why.
 +
-+**Left as it is:** creating, copying and repairing an assignment, whose messages list what to fix and can be long; Google Classroom, which has its own sentences; and printed pages.
++**Left as it is:** creating, copying and repairing an assignment, whose messages list what to fix and can be long; Google Classroom, which has its own sentences; printed pages; and the list of students whose extra DOL attempt was refused.
 +
-+Held by `tests/browser/teacherWorkflow/refusedControlsInWordsJourneys.mjs` and `tests/platform/refusedInWords.test.mjs`.
++Held by `tests/browser/teacherWorkflow/refusedControlsInWordsJourneys.mjs`, `tests/platform/refusedLifecycleInWords.test.mjs` and `tests/platform/refusedInWords.test.mjs`.
 diff --git a/docs/plans/switch-ledger/src/app/teacher/controls/assignmentDeleteControls.js.json b/docs/plans/switch-ledger/src/app/teacher/controls/assignmentDeleteControls.js.json
 new file mode 100644
-index 000000000..c31ac2298
+index 000000000..737bbc84f
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/app/teacher/controls/assignmentDeleteControls.js.json
-@@ -0,0 +1,5 @@
+@@ -0,0 +1,6 @@
 +[
++{"key":"0a0ef7c5fb340952","at":"+26","box":"a","what":"A refused setting or mark says so in words (notes/refused-settings-in-words.md)"},
 +{"key":"4ac8164fce64bac4","at":"+84","box":"a","what":"A refused setting or mark says so in words (notes/refused-settings-in-words.md)"},
 +{"key":"f5d2937822c4672a","at":"+7","box":"a","what":"A refused setting or mark says so in words (notes/refused-settings-in-words.md)"},
 +{"key":"fc02a638db77e8f6","at":"+69","box":"a","what":"A refused setting or mark says so in words (notes/refused-settings-in-words.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/app/teacher/controls/assignmentLibraryControls.js.json b/docs/plans/switch-ledger/src/app/teacher/controls/assignmentLibraryControls.js.json
-index 977627b9d..594241e88 100644
+index 977627b9d..68c7be62c 100644
 --- a/docs/plans/switch-ledger/src/app/teacher/controls/assignmentLibraryControls.js.json
 +++ b/docs/plans/switch-ledger/src/app/teacher/controls/assignmentLibraryControls.js.json
-@@ -1,6 +1,9 @@
+@@ -1,6 +1,10 @@
  [
 +{"key":"0850beec72d927a2","at":"+218","box":"a","what":"A refused setting or mark says so in words (notes/refused-settings-in-words.md)"},
  {"key":"191ff0c21561ad0e","at":"+16","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
@@ -69,6 +75,7 @@ index 977627b9d..594241e88 100644
 +{"key":"853d16b856dc507e","at":"+88","box":"a","what":"A refused setting or mark says so in words (notes/refused-settings-in-words.md)"},
  {"key":"c73c7caac06abed4","at":"+14","box":"a","what":"A refused control says so in words, not the database's, for the owner's yes (notes/refused-controls-in-words.md)"},
 +{"key":"c8c772f9d0d39894","at":"+107","box":"a","what":"A refused setting or mark says so in words (notes/refused-settings-in-words.md)"},
++{"key":"e05f5a0979d12647","at":"+173","box":"a","what":"A refused setting or mark says so in words (notes/refused-settings-in-words.md)"},
  {"key":"f2a500ef9fd0e20e","at":"+286","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."}
  ]
 diff --git a/docs/plans/switch-ledger/src/app/teacher/controls/attendanceExtensionControls.js.json b/docs/plans/switch-ledger/src/app/teacher/controls/attendanceExtensionControls.js.json
@@ -108,8 +115,18 @@ index 5630d01f1..04bee08c1 100644
  {"key":"792e0d6c5659d365","at":"+208","box":"a","what":"A refused control says so in words, not the database's, for the owner's yes (notes/refused-controls-in-words.md)"},
  {"key":"792e0d6c5659d365#2","at":"+260","box":"a","what":"A refused control says so in words, not the database's, for the owner's yes (notes/refused-controls-in-words.md)"},
  {"key":"80215995e0ae3cf0","at":"+17","box":"a","what":"The question before Release Feedback names another teacher's class on the lesson by its name, and never shows an id"},
+diff --git a/docs/plans/switch-ledger/src/app/teacher/controls/pathPacingControls.js.json b/docs/plans/switch-ledger/src/app/teacher/controls/pathPacingControls.js.json
+new file mode 100644
+index 000000000..3489c934e
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/app/teacher/controls/pathPacingControls.js.json
+@@ -0,0 +1,4 @@
++[
++{"key":"216b3e4da7803bce","at":"+133","box":"a","what":"A refused setting or mark says so in words (notes/refused-settings-in-words.md)"},
++{"key":"c4d2cec77f62b3c1","at":"+9","box":"a","what":"A refused setting or mark says so in words (notes/refused-settings-in-words.md)"}
++]
 diff --git a/src/app/teacher/controls/assignmentDeleteControls.js b/src/app/teacher/controls/assignmentDeleteControls.js
-index 99cd40e69..c0e3574df 100644
+index 99cd40e69..ddd9cde41 100644
 --- a/src/app/teacher/controls/assignmentDeleteControls.js
 +++ b/src/app/teacher/controls/assignmentDeleteControls.js
 @@ -4,6 +4,7 @@
@@ -120,6 +137,15 @@ index 99cd40e69..c0e3574df 100644
  
  export function createAssignmentDeleteControls(
    toastSuccess, deleteDialog, setDeleteDialog, setDeleteEvidence, deleteClassroomAcknowledged,
+@@ -22,7 +23,7 @@ export function createAssignmentDeleteControls(
+     // own roster snapshot cannot, and guessing low here is how evidence goes.
+     getAssignmentEvidenceSummary({ assignmentId: assignment.id })
+       .then((summary) => setDeleteEvidence(summary))
+-      .catch((error) => setDeleteEvidence({ error: error.message || 'Could not check this assignment for student work.' }));
++      .catch((error) => setDeleteEvidence({ error: `Could not check this assignment for student work. ${refusedInWords(error)}` }));
+   };
+ 
+   const closeDeleteDialog = () => {
 @@ -65,7 +66,7 @@ export function createAssignmentDeleteControls(
        setDeleteError('');
      } catch (error) {
@@ -139,7 +165,7 @@ index 99cd40e69..c0e3574df 100644
        setIsDeleting(false);
      }
 diff --git a/src/app/teacher/controls/assignmentLibraryControls.js b/src/app/teacher/controls/assignmentLibraryControls.js
-index 1ee51478d..ee46602f9 100644
+index 1ee51478d..3b28ab04f 100644
 --- a/src/app/teacher/controls/assignmentLibraryControls.js
 +++ b/src/app/teacher/controls/assignmentLibraryControls.js
 @@ -85,7 +85,7 @@ export function createAssignmentLibraryControls(
@@ -160,6 +186,15 @@ index 1ee51478d..ee46602f9 100644
      }
    };
  
+@@ -170,7 +170,7 @@ export function createAssignmentLibraryControls(
+         // eslint-disable-next-line no-await-in-loop
+         await manageAssignmentLifecycle({ assignmentId, action: shouldArchive ? 'archive' : 'unarchive' });
+       } catch (error) {
+-        failures.push(`${assignments.find((item) => item.id === assignmentId)?.title || assignmentId}: ${error.message}`);
++        failures.push(`${assignments.find((item) => item.id === assignmentId)?.title || assignmentId}: ${refusedInWords(error)}`);
+       }
+     }
+     await fetchAssignments();
 @@ -215,7 +215,7 @@ export function createAssignmentLibraryControls(
        return normalized;
      } catch (error) {
@@ -251,6 +286,27 @@ index dab2b118d..cc9255ebe 100644
      });
      if (!hold) return;
      const { describeFeedbackRelease, releaseHoldReport } = hold;
+diff --git a/src/app/teacher/controls/pathPacingControls.js b/src/app/teacher/controls/pathPacingControls.js
+index 41e662828..bc9e3e48c 100644
+--- a/src/app/teacher/controls/pathPacingControls.js
++++ b/src/app/teacher/controls/pathPacingControls.js
+@@ -6,6 +6,7 @@
+ import { db } from '../../../firebase';
+ import { rosterStudentLabel, rosterStudentNameForStorage } from '../../../platform/teacher/teacherRosterSummary.js';
+ import { saveClassPacing, saveSkillOverrides, saveWeeklyGoalSettings, setStudentPathIntervention } from '../../../platform/path/pathStore.js';
++import { refusedInWords } from '../refusedInWords.js';
+ import { SUPPORT_EVENT_KIND, SUPPORT_EVENT_STAGE } from '../../../platform/teacher/supportEventKinds.js';
+ 
+ export function createPathPacingControls(
+@@ -129,7 +130,7 @@ export function createPathPacingControls(
+       console.error(error);
+       toastError(
+         clear ? 'Could not clear Path recommendation' : 'Could not update Path recommendation',
+-        error.message,
++        refusedInWords(error),
+       );
+       return null;
+     } finally {
 diff --git a/tests/browser/teacherWorkflow/fakeFirestore.js b/tests/browser/teacherWorkflow/fakeFirestore.js
 index 126bc2f86..cd3192760 100644
 --- a/tests/browser/teacherWorkflow/fakeFirestore.js
@@ -332,7 +388,7 @@ index f1b9b8b8d..87c283596 100644
      await page.locator('[data-assignment-card] input[aria-label^="Select "]').first().check();
      await page.evaluate((raw) => window.__mmHarnessStore.failNextBatchCommit(raw, 'permission-denied'), RAW);
 diff --git a/tests/platform/refusedInWords.test.mjs b/tests/platform/refusedInWords.test.mjs
-index bb67e9055..c6919f719 100644
+index bb67e9055..53acf1720 100644
 --- a/tests/platform/refusedInWords.test.mjs
 +++ b/tests/platform/refusedInWords.test.mjs
 @@ -1,5 +1,6 @@
@@ -342,15 +398,105 @@ index bb67e9055..c6919f719 100644
  import { refusedInWords } from '../../src/app/teacher/refusedInWords.js';
  import { TEACHER_ERROR_GENERIC, teacherErrorSentence } from '../../src/platform/teacher/teacherErrorWords.js';
  
-@@ -29,3 +30,11 @@ test('a server failure with no words of its own is not called a Wi-Fi problem',
+@@ -29,3 +30,13 @@ test('a server failure with no words of its own is not called a Wi-Fi problem',
    // Nothing at all to go by.
    assert.equal(refusedInWords(undefined), teacherErrorSentence(undefined));
  });
 +
-+test('no class, attendance, delete or library control shows the error\'s own text', () => {
-+  for (const name of ['assignmentDelete', 'assignmentLibrary', 'attendanceExtension', 'classSettings', 'dolClass', 'warmupSection']) {
++test('no class, attendance, delete, library or Path control shows the error\'s own text', () => {
++  for (const name of ['assignmentDelete', 'assignmentLibrary', 'attendanceExtension', 'classSettings', 'dolClass', 'pathPacing', 'warmupSection']) {
 +    const text = readFileSync(new URL(`../../src/app/teacher/controls/${name}Controls.js`, import.meta.url), 'utf8');
-+    assert.doesNotMatch(text, /(?:toastError|setDeleteError)\([^;]*rror\??\.message/, name);
++    // Anywhere in the file: a pop-up's list is put together lines before it shows. What is kept in a record is not shown.
++    const shown = text.replace('error: String(reconciliationError?.message || reconciliationError).slice(0, 300),', '');
++    assert.doesNotMatch(shown, /(?:error|reason|err)\b\??\.message/i, name);
 +    assert.match(text, /refusedInWords\(error\)/, name);
 +  }
++});
+diff --git a/tests/platform/refusedLifecycleInWords.test.mjs b/tests/platform/refusedLifecycleInWords.test.mjs
+new file mode 100644
+index 000000000..798f7ed34
+--- /dev/null
++++ b/tests/platform/refusedLifecycleInWords.test.mjs
+@@ -0,0 +1,82 @@
++// ARCHIVING SEVERAL AT ONCE, AND THE DELETE WINDOW'S CHECK, WHEN THE SERVER STOPS WITHOUT A WORD.
++//
++// The pop-up's list read "Lesson 5: internal". The controls run as written, loaded as the bundler loads them, with the
++// two server calls answering as a function that stops part way does. The made-up school refuses both before they are
++// sent (sandbox mode), so no browser check can hold this.
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++
++const here = path.dirname(fileURLToPath(import.meta.url));
++const recorder = path.join(here, 'helpers/recordingFirebase.mjs');
++const SAID = 'Something went wrong on our side. Try again in a moment.';
++const STOPPED = `const stop = () => async ({ assignmentId }) => {
++  if (assignmentId === 'fine') return { success: true };
++  throw Object.assign(new Error(assignmentId === 'told' ? 'Another teacher owns this lesson.' : 'internal'), { name: 'FirebaseError', code: assignmentId === 'told' ? 'functions/permission-denied' : 'functions/internal' });
++};
++export const manageAssignmentLifecycle = stop();
++export const getAssignmentEvidenceSummary = stop();`;
++
++let server;
++let library;
++let removal;
++before(async () => {
++  const { createServer } = await import('vite');
++  server = await createServer({
++    configFile: false,
++    root: path.resolve(here, '../..'),
++    server: { middlewareMode: true, hmr: false, watch: null },
++    appType: 'custom',
++    logLevel: 'silent',
++    optimizeDeps: { noDiscovery: true, include: [] },
++    plugins: [{
++      name: 'server-stops',
++      enforce: 'pre',
++      resolveId: (id) => (id.endsWith('assessmentLifecycleService.js') ? '\0server-stops' : null),
++      load: (id) => (id === '\0server-stops' ? STOPPED : null),
++    }],
++    resolve: {
++      alias: [
++        { find: /^firebase\/.*$/, replacement: recorder },
++        { find: /^.*\/firebase(?:App)?(?:\.js)?$/, replacement: recorder },
++      ],
++    },
++  });
++  library = await server.ssrLoadModule('/src/app/teacher/controls/assignmentLibraryControls.js');
++  removal = await server.ssrLoadModule('/src/app/teacher/controls/assignmentDeleteControls.js');
++});
++after(async () => { await server?.close(); });
++
++/** The factory's controls by name, called with `given` by name and a do-nothing for the rest. */
++const controls = (factory, given) => {
++  const source = factory.toString();
++  const names = source.slice(source.indexOf('(') + 1, source.indexOf(')')).split(',').map((name) => name.trim()).filter(Boolean);
++  const made = factory(...names.map((name) => given[name] ?? (() => {})));
++  if (!Array.isArray(made)) return made;
++  const returned = source.slice(source.lastIndexOf('return [') + 8, source.lastIndexOf(']')).split(',').map((name) => name.trim()).filter(Boolean);
++  return Object.fromEntries(returned.map((name, index) => [name, made[index]]));
++};
++
++test('archiving several names each lesson that was refused, in words', async () => {
++  const told = [];
++  const { handleBulkArchive } = controls(library.createAssignmentLibraryControls, {
++    confirmAction: async () => true,
++    toastError: (title, message) => told.push(title, message),
++    toastSuccess: (title) => told.push(title),
++    assignments: [{ id: 'stops', title: 'Lesson 5' }, { id: 'told', title: 'Lesson 6' }, { id: 'fine', title: 'Lesson 7' }],
++    selectedAssignmentIds: new Set(['stops', 'told', 'fine']),
++    fetchAssignments: async () => [],
++  });
++  await handleBulkArchive(true);
++  assert.deepEqual(told, ['2 could not be archived', `Lesson 5: ${SAID} · Lesson 6: Another teacher owns this lesson.`, 'Archived 1 assignment']);
++});
++
++test('the delete window says what it could not check, in words', async () => {
++  let evidence = null;
++  const made = controls(removal.createAssignmentDeleteControls, { setDeleteEvidence: (next) => { evidence = next; } });
++  const open = Object.values(made).find((control) => /setDeleteDialog\(assignment\)/.test(control.toString()));
++  open({ id: 'stops', title: 'Lesson 5' });
++  await new Promise((resolve) => { setTimeout(resolve, 20); });
++  assert.deepEqual(evidence, { error: `Could not check this assignment for student work. ${SAID}` });
 +});

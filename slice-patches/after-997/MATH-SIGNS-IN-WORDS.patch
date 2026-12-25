@@ -1,6 +1,6 @@
-From 6851f99128230830602af20bd5d53a494c5195b3 Mon Sep 17 00:00:00 2001
+From 64de4e0436bd8d0db6e65da4a39138eb33b35b05 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Fri, 25 Dec 2026 15:44:42 +0000
+Date: Fri, 25 Dec 2026 16:16:54 +0000
 Subject: [PATCH] Math signs read as signs on a Live tile and in the names a
  screen reader reads
 
@@ -11,18 +11,18 @@ Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
  .../notes/math-signs-in-words.md              | 14 +++++
  .../components/common/mathSegments.js.json    |  6 ++
  .../src/platform/teacher/promptWords.js.json  |  1 +
- src/components/common/mathSegments.js         | 26 +++++----
+ src/components/common/mathSegments.js         | 29 +++++----
  src/platform/teacher/promptWords.js           |  2 +-
- .../teacherWorkflow/liveTileMathJourneys.mjs  | 10 ++++
- tests/platform/mathSignsInWords.test.mjs      | 58 +++++++++++++++++++
- 7 files changed, 105 insertions(+), 12 deletions(-)
+ .../teacherWorkflow/liveTileMathJourneys.mjs  | 10 +++
+ tests/platform/mathSignsInWords.test.mjs      | 62 +++++++++++++++++++
+ 7 files changed, 111 insertions(+), 13 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/math-signs-in-words.md
  create mode 100644 docs/plans/switch-ledger/src/components/common/mathSegments.js.json
  create mode 100644 tests/platform/mathSignsInWords.test.mjs
 
 diff --git a/docs/plans/switch-ledger/notes/math-signs-in-words.md b/docs/plans/switch-ledger/notes/math-signs-in-words.md
 new file mode 100644
-index 000000000..d9a26433e
+index 000000000..537447345
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/math-signs-in-words.md
 @@ -0,0 +1,14 @@
@@ -33,24 +33,24 @@ index 000000000..d9a26433e
 +**What was wrong:** some places cannot draw a formula and write it as words and signs: a student's tile in the Live room, and the names a screen reader reads for an answer choice, an answer box and a point on a graph. A few signs came out as code there. A tile said "Is x\ge0 true?" or "The angle is 40^\circ".
 +
 +**What changes:**
-+- For a teacher, the tile says "Is x≥0 true?" and "The angle is 40°". Of the 10,283 question texts in our files, 199 showed code on a tile; now one does, a word cut in half at the end.
++- For a teacher, the tile says "Is x≥0 true?" and "The angle is 40°". Of the 10,283 question texts in our files, 227 showed code on a tile; now one does, a word cut in half at the end.
 +- A table or a matrix does not fit on one line. The tile leaves it out and shows "…", as it already does for a formula that is too tall.
 +- For a student who uses a screen reader, a choice such as x ≥ 0 is read as a sign, not as "backslash g e".
 +
-+**What does not:** formulas that are drawn, how an answer is marked, and every text that already read well.
++**What does not:** formulas that are drawn, how an answer is marked, and every text that already read well. A cube root or a fraction inside a fraction is still read as code in a few names (23 of 15,137).
 +
 +Held by `tests/platform/mathSignsInWords.test.mjs` and `tests/browser/teacherWorkflow/liveTileMathJourneys.mjs`.
 diff --git a/docs/plans/switch-ledger/src/components/common/mathSegments.js.json b/docs/plans/switch-ledger/src/components/common/mathSegments.js.json
 new file mode 100644
-index 000000000..d9aaca465
+index 000000000..ec2964536
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/common/mathSegments.js.json
 @@ -0,0 +1,6 @@
 +[
++{"key":"1a60c070aa1e4127","at":"+547,3","box":"a","what":"Math signs read as signs, not code (notes/math-signs-in-words.md)"},
 +{"key":"5a36ef89e1e6f875","at":"+535,2","box":"a","what":"Math signs read as signs, not code (notes/math-signs-in-words.md)"},
 +{"key":"758e3dc34f30ecbf","at":"+541,0","box":"a","what":"Math signs read as signs, not code (notes/math-signs-in-words.md)"},
-+{"key":"a88063ea63f10bd4","at":"+519,12","box":"a","what":"Math signs read as signs, not code (notes/math-signs-in-words.md)"},
-+{"key":"e2f2ac535080eb81","at":"+548","box":"a","what":"Math signs read as signs, not code (notes/math-signs-in-words.md)"}
++{"key":"a88063ea63f10bd4","at":"+519,12","box":"a","what":"Math signs read as signs, not code (notes/math-signs-in-words.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/teacher/promptWords.js.json b/docs/plans/switch-ledger/src/platform/teacher/promptWords.js.json
 index c006ca4ea..3effab70f 100644
@@ -62,10 +62,10 @@ index c006ca4ea..3effab70f 100644
  {"key":"df468da99c0a8f31","at":"+1,47 (added)","box":"a","what":"Live tiles and the inspector show maths as maths, for the owner's yes (notes/live-tile-math.md)"}
  ]
 diff --git a/src/components/common/mathSegments.js b/src/components/common/mathSegments.js
-index 8f9ae86b4..d9358dc2d 100644
+index 8f9ae86b4..d148f1211 100644
 --- a/src/components/common/mathSegments.js
 +++ b/src/components/common/mathSegments.js
-@@ -516,32 +516,36 @@ const plainPower = (match, exponent) => {
+@@ -516,32 +516,37 @@ const plainPower = (match, exponent) => {
    return /^-?(?:\d+(?:\.\d+)?|[A-Za-z])$/.test(inner) ? `^${inner}` : `^(${inner})`;
  };
  
@@ -107,8 +107,10 @@ index 8f9ae86b4..d9358dc2d 100644
    .replace(/\^\{([^{}]*)\}/g, plainPower)
    .replace(/\^2(?![\d.])/g, '²')
    .replace(/\^3(?![\d.])/g, '³')
-   .replace(/\\(?:,|;|!|quad|qquad)/g, ' ')
+-  .replace(/\\(?:,|;|!|quad|qquad)/g, ' ')
 -  .replace(/[{}]/g, '')
++  .replace(/\\(?:[,;! ]|quad|qquad)/g, ' ')
++  .replace(/\\([%$])/g, '$1')
 +  .replace(/\\?[{}]/g, '')
    .replace(/\s+/g, ' ')
    .trim();
@@ -156,10 +158,10 @@ index 9d8319d7b..96d2de832 100644
  await browser.close();
 diff --git a/tests/platform/mathSignsInWords.test.mjs b/tests/platform/mathSignsInWords.test.mjs
 new file mode 100644
-index 000000000..390b16d63
+index 000000000..0e07820c3
 --- /dev/null
 +++ b/tests/platform/mathSignsInWords.test.mjs
-@@ -0,0 +1,58 @@
+@@ -0,0 +1,62 @@
 +// Mathematics written as words and signs, for places that cannot draw it: a Live tile, and the names a screen reader
 +// reads for a choice, a field and a point. A sign that is not known there is read out as code: "x backslash ge 0".
 +import test from 'node:test';
@@ -188,6 +190,9 @@ index 000000000..390b16d63
 +  ['$(x,y)\\to(3x,3y)$', '(x,y)→(3x,3y)'],
 +  ['$\\angle B$ and $\\theta$', '∠ B and θ'],
 +  ['Line $\\ell$', 'Line ℓ'],
++  ['$\\varphi$ and $\\langle1,2\\rangle$', 'φ and ⟨1,2⟩'],
++  ['$45\\%$ of $\\$20$', '45% of $20'],
++  ['$x+1,\\ x+2$', 'x+1, x+2'],
 +  ['$\\Delta y/\\Delta x$', 'Δ y/Δ x'],
 +  ['$1, 2, \\ldots$', '1, 2, …'],
 +  ['$\\{y\\mid y>3\\}$', 'y| y>3'],
@@ -215,6 +220,7 @@ index 000000000..390b16d63
 +
 +test('a tile shows no code: a table or a matrix is left out, as a formula too tall for one line is', () => {
 +  assert.equal(promptWords('Is $x\\ge0$ true at $40^\\circ$?'), 'Is x≥0 true at 40°?');
++  assert.equal(promptWords('Write $45\\%$ of $\\$20$ as money.'), 'Write 45% of $20 as money.');
 +  assert.equal(promptWords('Let $A=\\begin{pmatrix}1&2\\\\3&4\\end{pmatrix}$. What is $A$?'), 'Let …. What is A?');
 +  assert.equal(promptWords('A sign we do not know, $a\\heartsuit b$, here'), 'A sign we do not know, …, here');
 +});
