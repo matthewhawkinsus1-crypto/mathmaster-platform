@@ -449,11 +449,12 @@ export const printableVisualsFromResolvedQuestion = (question = {}, { includeAns
   return visuals;
 };
 
-// The question's own pictures, then what its screen gives. A graph the screen draws by its own model (`given`) stands in for the sheet's reading of it.
+// The question's own pictures, then what its screen gives. A graph the screen draws or orders by its own rule (`given`) stands in for the sheet's reading of it.
 const visualsOf = (question, { includeAnswers, includeSolutions, workspacesOf }) => {
   const given = workspacesOf(question).filter((visual) => !visual.givesRoom || !includeAnswers || includeSolutions);
   const own = printableVisualsFromResolvedQuestion(question, { includeAnswers });
-  return [...(given.some((visual) => visual.given) ? own.filter(({ kind }) => kind !== 'graph') : own), ...given];
+  const replaced = new Set(given.filter((visual) => visual.given).map(({ kind }) => kind));
+  return [...own.filter(({ kind }) => !replaced.has(kind)), ...given];
 };
 
 export const printableQuestionFromResolved = (question = {}, {

@@ -7,6 +7,7 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { buildAssignmentWorksheetModel, printableQuestionFromResolved, PRINT_OUTPUT_MODES } from '../../src/platform/resources/assignmentWorksheetPdfModel.js';
 import { printedWorkspaces } from '../../src/platform/resources/assignmentWorksheetWorkspaces.js';
@@ -14,6 +15,7 @@ import { renderWorksheetVisual } from '../../src/platform/resources/assignmentWo
 import { evaluateTransformedFunction, resolveTransformationsQuestion, studentTransformationSpec, transformedSourcePoints } from '../../functions/shared/toolMath/transformations/transformationsMath.mjs';
 import { graphWorkspaceModelFor } from '../../functions/shared/toolMath/graphWorkspace/graphWorkspaceModel.mjs';
 import { resolveSystemsWorkspaceMode } from '../../functions/shared/toolMath/systemsWorkspace/systemsWorkspaceMode.mjs';
+import { choiceSeed, stableShuffleChoices } from '../../src/platform/interaction/choiceOptions.js';
 import { everyQuestionIn } from './helpers/builtInWorksheetQuestions.mjs';
 
 const everyQuestion = everyQuestionIn(fileURLToPath(new URL('../../teacher-import-jsons', import.meta.url)));
@@ -217,4 +219,29 @@ test('what a question has the student name or number on an axis is not printed f
   assert.ok(texts(undefined).some((text) => /Hours/.test(text)) && texts(undefined).includes('5'));
   assert.ok(!texts({ showAxisTitles: false }).some((text) => /Hours|Miles/.test(text)));
   assert.deepEqual(texts({ showXTickLabels: false, showYTickLabels: false }).filter((text) => /\d/.test(text)), []);
+});
+
+test('graphs to choose from stand in the screen\'s order, by the screen\'s names', () => {
+  // The screen's own lines (MultiAnswerGrader.jsx).
+  const screen = readFileSync(new URL('../../src/MultiAnswerGrader.jsx', import.meta.url), 'utf8');
+  assert.match(screen, /graphsInOrder = question\.candidateGraphsInOrder === true/);
+  assert.match(screen, /choiceSeed\(question\.questionId \|\| question\.prompt, 'candidate-graphs'\)/);
+  assert.ok(screen.includes('{candidate?.label || `Graph ${candidate?.id || String.fromCharCode(65 + index)}`}'));
+  const graphOf = (m) => ({ xMin: -5, xMax: 5, yMin: -5, yMax: 5, functions: [{ type: 'line', m, b: 0 }] });
+  const slopes = (visual) => visual.graphs.map(({ graph }) => graph.functions[0].m);
+  let moved = 0;
+  for (let question = 0; question < 12; question += 1) {
+    const candidateGraphs = [1, 2, 3, 4].map((m) => ({ graph: graphOf(m) }));
+    const asked = { type: 'multiAnswer', questionId: `made-up-${question}`, prompt: 'Which graph is it?', answerFields: [{ id: 'a', label: 'Graph', answer: 'B' }], candidateGraphs };
+    const visuals = sheetOf(asked).visuals.filter(({ kind }) => kind === 'graphChoices');
+    assert.equal(visuals.length, 1);
+    const onScreen = stableShuffleChoices(candidateGraphs, choiceSeed(asked.questionId, 'candidate-graphs')).map(({ graph }) => graph.functions[0].m);
+    assert.deepEqual(slopes(visuals[0]), onScreen);
+    assert.deepEqual(visuals[0].graphs.map(({ label }) => label), ['Graph A', 'Graph B', 'Graph C', 'Graph D']);
+    if (String(onScreen) !== '1,2,3,4') moved += 1;
+    // Graphs the words name in order stay as they are written.
+    assert.deepEqual(slopes(sheetOf({ ...asked, candidateGraphsInOrder: true }).visuals.find(({ kind }) => kind === 'graphChoices')), [1, 2, 3, 4]);
+    assert.deepEqual(sheetOf({ ...asked, candidateGraphs: candidateGraphs.map((each, index) => ({ ...each, id: `${index + 1}` })) }).visuals.at(-1).graphs.map(({ label }) => label).sort(), ['Graph 1', 'Graph 2', 'Graph 3', 'Graph 4']);
+  }
+  assert.ok(moved > 6, `${moved} moved`);
 });

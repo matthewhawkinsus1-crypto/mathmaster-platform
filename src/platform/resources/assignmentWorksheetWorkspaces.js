@@ -15,6 +15,7 @@ import { resolveSystemsWorkspaceMode } from '../../../functions/shared/toolMath/
 import { evaluateParentFunction, evaluateTransformedFunction, resolveTransformationsQuestion, studentTransformationSpec } from '../../../functions/shared/toolMath/transformations/transformationsMath.mjs';
 import { graphWorkspaceModelFor } from '../../../functions/shared/toolMath/graphWorkspace/graphWorkspaceModel.mjs';
 import { readComposedQuestion } from '../../../functions/shared/toolMath/workflow/questionWorkflow.mjs';
+import { choiceSeed, stableShuffleChoices } from '../interaction/choiceOptions.js';
 import { picturesNotPrinted } from './worksheetLongContent.js';
 import { systemAxisNames } from '../../tools/systemsWorkspace/systemAxisNames.js';
 
@@ -91,7 +92,16 @@ const graphToRead = (question) => {
   return [{ kind: 'graph', label: 'Graph', given: true, graph: { ...question.graph, ...viewWindow, functions: [], lockViewport: true, curves: visiblePaths.map((points) => ({ points })), ends: endpointRequirements } }];
 };
 
+// Graphs to choose among, in the order and by the names MultiAnswerGrader.jsx gives them: "Graph A" on paper is the screen's.
+const graphsToChooseFrom = (question) => {
+  const written = Array.isArray(question.candidateGraphs) ? question.candidateGraphs : [];
+  const order = question.candidateGraphsInOrder === true ? written : stableShuffleChoices(written, choiceSeed(question.questionId || question.prompt, 'candidate-graphs'));
+  const graphs = order.map((candidate, index) => ({ label: String(candidate?.label || `Graph ${candidate?.id || String.fromCharCode(65 + index)}`), graph: candidate?.graph })).filter(({ graph }) => graph && typeof graph === 'object');
+  return graphs.length ? [{ kind: 'graphChoices', graphs, given: true }] : [];
+};
+
 const PLACES = {
+  multiAnswer: graphsToChooseFrom,
   graphAnalysis: graphToRead,
   systemsWorkspace: systemPlane,
   stepAlgebra: solutionLine,

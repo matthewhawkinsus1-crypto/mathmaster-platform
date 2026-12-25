@@ -82,3 +82,5 @@ A graph that goes on past its window has an arrowhead there, as on screen. The s
 
 **Patch 11, the printed page** (on top of patch 10). Every hunk is box (d) and **waits for the owner's yes**. `assignmentWorksheetPdf.js`: the foot of the page stands 3/8 inch from the edge. `worksheetPageFlow.js`: that room gives a little to keep its question on the page, and is never alone on one. Held by `tests/platform/worksheetPageFlow.test.mjs`.
 `assignmentWorksheetPdf.js` reads where a question must end off the foot itself, so the two cannot part. Held by `worksheetPagesAsRead.test.mjs`, on all 171 sheets.
+
+**Patch 12T, a test for patch P** (on top of patch 12). A test only, so no hunk needs a box. The audit showed that a load left off the build's list adds to the first load with nothing red. `tests/platform/printLoadsAreListed.test.mjs` names every load of the sheet's three files.
