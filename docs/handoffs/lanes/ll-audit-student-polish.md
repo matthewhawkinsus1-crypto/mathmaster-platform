@@ -4,6 +4,14 @@ The audit lane for the student polish patches. It builds nothing and fixes nothi
 
 ## Verdicts
 
+### 25 Dec 17:35 UTC: Safari lane, four of the six are ready, on main `ec2d0ec5700a`: TAKE
+
+SAFARI-ROW-PRESS, IPHONE-BOX-ZOOM, the rail patch in its form after it (`2cb4ce1c83a0`), ATTENDANCE-NO-DAY-TO-COME; hashes in the table below. **The four by themselves: end tree `e94e7f76dbcb`.** The lane's jobs ran on the six (`fc25d0f2b513`), not on this tree; the two patches left out touch none of the four's files.
+
+- **By the lane's word, on the six:** CI browser jobs asked 4, ran 4, passed 4, `polish-screens` among them, 78 commands; near platform tests 4,160 of 4,160; first load nothing added.
+- **Ran by me on the four:** ledger from main 0; order and own tests 48 of 48.
+- **SAFARI-KEEPS-THE-DOWNLOAD and SAFARI-DRAG-SELECTS-NO-WORDS** stay TAKE and wait for the lane's jobs that open their screens.
+
 ### 25 Dec 17:17 UTC: student walk, two debts paid; the eight stay TAKE
 
 By the lane's word, on main `ec2d0ec5700a`; not run by me.
