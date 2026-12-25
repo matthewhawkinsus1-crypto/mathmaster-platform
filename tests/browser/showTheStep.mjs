@@ -451,6 +451,14 @@ for (const device of [DESKTOP, PHONE]) {
   await step(page).locator('svg[data-mm-plane]').focus();
   await pickFromOrigin(page, [0, 3]);
   await pickFromOrigin(page, [1, 2], [0, 3]);
+  // Typed key by key: the Path's box waits for Check my step, so no digit can go into it.
+  const entries = async () => (await Promise.all(['rise', 'run'].map((name) => step(page).locator(`[data-step-entry="${name}"]`).inputValue()))).join('|');
+  const cursorIn = (selector) => page.evaluate((sel) => Boolean(document.activeElement?.closest(sel)), selector);
+  await step(page).locator('[data-step-entry="rise"]').click();
+  await page.keyboard.type('-12', { delay: 60 });
+  await page.keyboard.press('Tab');
+  await page.keyboard.type('125', { delay: 60 });
+  check(await entries() === '-12|125' && !(await isOpen(page)), `${where}: a run of three digits stays in its own box, and the answer box waits for Check my step`, await entries());
   await step(page).locator('[data-step-entry="rise"]').fill('-1');
   await step(page).locator('[data-step-entry="run"]').fill('1');
   await step(page).locator('[data-step-check]').click();
@@ -465,6 +473,17 @@ for (const device of [DESKTOP, PHONE]) {
   check(/^Your points \(0, 3\) and \(1, 1\) are on the line, and your rise and run match them\./.test(await status(page)), `${where}: the engine accepts the step`, await status(page));
   const opened = await page.waitForFunction(() => document.querySelectorAll('[data-show-the-step-path] :is(math-field, input[type="text"]):not([data-show-the-step] *)').length === 2, null, { timeout: 5000 }).then(() => true).catch(() => false);
   check(opened, `${where}: and its box opens`);
+  check(await page.waitForFunction(() => Boolean(document.activeElement?.closest('math-field')) && !document.activeElement.closest('[data-show-the-step]'), null, { timeout: 5000 }).then(() => true).catch(() => false), `${where}: after Check my step the answer box takes the cursor`);
+  // A second digit shuts the box; taking it back is the accepted step again,
+  // and opens it. The student is still typing in the step.
+  await step(page).locator('[data-step-entry="run"]').click();
+  await page.keyboard.press('End');
+  await page.keyboard.type('2');
+  await page.waitForFunction(() => document.querySelector('[data-show-the-step]')?.getAttribute('data-step-open') === 'false', null, { timeout: 5000 });
+  await page.keyboard.press('Backspace');
+  await page.waitForFunction(() => document.querySelector('[data-show-the-step]')?.getAttribute('data-step-open') === 'true', null, { timeout: 5000 });
+  await page.waitForTimeout(400);
+  check(await cursorIn('[data-step-entry="run"]') && await entries() === '-2|1', `${where}: a digit typed and taken back leaves the cursor in the step`, await entries());
   await noSidewaysScroll(page, where);
   const typeInto = async (index, value) => {
     const box = page.locator('[data-show-the-step-path] math-field:not([data-show-the-step] *)').nth(index);
@@ -509,10 +528,48 @@ for (const device of [DESKTOP, PHONE]) {
   check(opened, `${where}: and the box opens`);
   await context.close();
 }
+// A part answered in words has its own box (WordField), with its own line that
+// says whether it takes the cursor: the same two answers as the math editor.
+for (const device of [DESKTOP, PHONE]) {
+  const { page, context } = await openPath(device, 'kind=pickPoints&box=words');
+  const where = `${device.name} path, an answer in words`;
+  const inWordBox = () => page.evaluate(() => document.activeElement?.id === 'path-field-slope');
+  await step(page).locator('svg[data-mm-plane]').focus();
+  await pickFromOrigin(page, [0, 3]);
+  await pickFromOrigin(page, [1, 1], [0, 3]);
+  await step(page).locator('[data-step-entry="rise"]').fill('-2');
+  await step(page).locator('[data-step-entry="run"]').fill('1');
+  await step(page).locator('[data-step-check]').click();
+  await page.locator('#path-field-slope').waitFor({ timeout: 5000 });
+  await page.waitForTimeout(400);
+  check(await inWordBox(), `${where}: after Check my step the word box takes the cursor`);
+  await step(page).locator('[data-step-entry="run"]').click();
+  await page.keyboard.press('End');
+  await page.keyboard.type('2');
+  await page.locator('#path-field-slope').waitFor({ state: 'detached', timeout: 5000 });
+  await page.keyboard.press('Backspace');
+  await page.locator('#path-field-slope').waitFor({ timeout: 5000 });
+  await page.waitForTimeout(400);
+  const run = step(page).locator('[data-step-entry="run"]');
+  check(await run.evaluate((node) => document.activeElement === node) && await run.inputValue() === '1', `${where}: a digit typed and taken back leaves the cursor in the step`, await page.evaluate(() => document.activeElement?.id || document.activeElement?.tagName));
+  await context.close();
+}
 {
   const { page, context } = await openPath(DESKTOP, 'kind=pickPoints&supports=everyPart');
   const where = 'desktop path, See every part at once';
   check(await pathBoxes(page) === 2 && /^This step is optional for you\./.test(await status(page)), `${where}: every box is open from the start`, await status(page));
+  // Its box is open beside the step, and does not ask for the cursor again.
+  await step(page).locator('svg[data-mm-plane]').focus();
+  await pickFromOrigin(page, [0, 3]);
+  await pickFromOrigin(page, [1, 2], [0, 3]);
+  await step(page).locator('[data-step-entry="rise"]').click();
+  await page.keyboard.type('-1', { delay: 60 });
+  await page.keyboard.press('Tab');
+  await page.keyboard.type('12', { delay: 60 });
+  check(await step(page).locator('[data-step-entry="run"]').inputValue() === '12', `${where}: a run of two digits stays in its own box`);
+  await step(page).getByRole('button', { name: 'Clear my points' }).click();
+  await page.waitForTimeout(400);
+  check(await page.evaluate(() => !document.activeElement?.closest('math-field')), `${where}: clearing the points does not send the cursor to the answer box`);
   await context.close();
 }
 
