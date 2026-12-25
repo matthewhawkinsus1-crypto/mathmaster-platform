@@ -2,6 +2,11 @@
 
 Branch `claude/lane-coordinator-reports-design`, from `main` at `3c11bfcef`. Reports to the lanes lead. Newest first.
 
+## 25 December 2026, 17:44 UTC: CR-1's browser jobs pass; the EV-1 draft holds
+
+- **CR-1 with CR-1-VITE, switched on, on `bbd2fce5a9fd`, rig `308fa23a5`:** 7 jobs asked, 7 ran, 7 pass, no alarm: `polish-screens`, `teacher-large-text` 1 to 3, `teacher-a11y-sweep` 1 to 3. Its own check, 90 of 90. First load switched on, 0 bytes; switched off, no byte of the site changes. It waits for audit three's word on the recut, and for the owner: no yes to show it has been asked.
+- **EV-1's draft (with #1003 merged in):** switched off, the built site is its base's, byte for byte; first load switched on, sign-in 0, Student Home +12 bytes, Teacher Home 22 fewer; its own browser check, both teacher views, 65 of 65; lint 0. Not a cut: it waits for #1003.
+
 ## 25 December 2026, 17:20 UTC: next piece, the administrator's walk as a second school
 
 **The lanes lead:**
