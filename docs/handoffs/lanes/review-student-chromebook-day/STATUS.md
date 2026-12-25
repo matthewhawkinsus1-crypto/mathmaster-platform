@@ -1,7 +1,26 @@
 # Status: the Chromebook-day review lane
 
-As of 2026-12-24 17:29 UTC. Findings: `../review-student-chromebook-day.md` (29). Patches are files under `slice-patches/`,
+As of 2026-12-25 16:32 UTC. Findings: `../review-student-chromebook-day.md` (29). Patches are files under `slice-patches/`,
 applied nowhere. Audit three: own numbers `8e74bf19423f` **TAKE**; the late-answer slices **CONFIRMED** as cut on `480698680928` (`on-0d0883f2/` differs by ledger rows and one note paragraph).
+
+## On main, 25 December 2026
+
+Cut on `bbd2fce5a9fd`, in `slice-patches/on-bbd2fce5/`. `main` is now `ec2d0ec5700a` (#1006), and every file applies there with the same sha256. Ledger 0 for each, on both. The older base `0ebb7031917e` below is dead.
+
+| Patch | sha256 | Tree on `bbd2fce5a9fd` | Tree on `ec2d0ec5700a` | Owner | Audit three | Where it stands |
+|---|---|---|---|---|---|---|
+| `HELD-OWN-NUMBERS-KEEP-THE-ANSWER` | `83834d71dd97` | `6c273fac0c60` | `f677b243e81d` | O84, yes | CONFIRMED | Released by the lead, goes first. Its browser jobs are queued |
+| `PATH-KEEPS-TYPED-ANSWER` | `36ea9a13352c` | `4732aa167305` | `59dce501f159` | O40, yes | CONFIRMED | **Ready** |
+| `WARMUP-CLOSED-WORDS` | `20f4c3c8146d` | `985f0070dc1e` | `90c90f33b495` | Q217, yes | TAKE | **Ready** |
+| `TEST-TIME-WARNING-WORDS` | `5ab63357e475` | `960678ffabf4` | `20a0c1749aa8` | Q215, yes | CONFIRMED | CI's job `pass3-secure-screens` is owed, queued |
+| `RETRY-A-FAILED-TEST-SAVE` | `37ed2a01b8a6` | `975b29e2c6df` | `9278eadd9ceb` | O24, yes | Reading | Its browser test and jobs are queued |
+| `BELL-OFFLINE-ANSWER-WORDS` | `acd1254eca23` | `b0568f487545` | `3e725ca22421` | O39, yes | TAKE on the code | Held: one matter with the owner |
+
+- **Path, Warm-Up and Test time together** (tree `9a20ed1034cd` on `bbd2fce5a9fd`): CI's browser commands, 74 asked for, 74 ran, 74 passed, nothing reached outside. By job: polish-screens 54, pass3-student-screens-2 5, app-urls 4, browser-accessibility-keyboard-and-names 3, student-runtime-4 2, student 2, student-runtime-3 1, student-teaching 1, teacher-drafts 1, pass3-student-journeys 1. Platform tests naming their files: 1,059 of 1,059. Not in CI, run by hand: `secureTimeWarning.mjs` and `secureTimeWarningAddedTime.mjs`, both clean.
+- **Own numbers, its own browser test:** `main` alone fails 6 of 21 checks; with the patch 21 of 21.
+- **Beside #1005** (`1cea3328f2d0`): Path, Warm-Up, own numbers, the retry and the bell words each conflict in one ledger file and in no code. Test time does not conflict.
+- **Each patch's own test goes red** with its product change taken out: Path, Warm-Up, Test time and the bell words, checked again on this cut.
+- Not done on this main: the full suite, and the first-load measure.
 
 **The firm base** is commit `0ebb7031917e` (tree `62ee00308b54`: `main` `0949942742b6` with polish set A). The cheap check there, 24 December, 15:07 UTC; nothing was cut, and no patch here is already inside it:
 
