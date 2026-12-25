@@ -1,0 +1,125 @@
+diff --git a/docs/plans/switch-ledger/notes/attendance-first-mark-words.md b/docs/plans/switch-ledger/notes/attendance-first-mark-words.md
+new file mode 100644
+index 0000000000..d371996e77
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/attendance-first-mark-words.md
+@@ -0,0 +1,19 @@
++# The first attendance mark of a day is not called a correction (lane: accessibility review, P58)
++
++Box **a**: words a teacher reads. **The owner's yes: Q347, row 469** (24 December 2026). Nothing recorded changes.
++
++**What was wrong:** a student's first mark of the day was answered with "Attendance correction saved. The prior mark stays in the record; any earned extension was reconciled." There was no prior mark.
++
++**What changes**
++
++| when | title | sentence |
++| --- | --- | --- |
++| a mark on Attendance History or the new Attendance page, with none before it that day | "Attendance recorded" (was "Attendance correction saved") | "Any earned extension was reconciled." |
++| the same, with a mark before it | "Attendance correction saved" (unchanged) | "The prior mark stays in the record; any earned extension was reconciled." (unchanged) |
++| a mark in Live Classroom | "Attendance recorded" (unchanged) | "Any earned extension was reconciled." (was the sentence about a prior mark, on every mark) |
++
++Both sentences are the words already used, cut to what is true. A Live Classroom mark carries no word of whether there was one before it, so it no longer claims one. When an extension would have been shortened the sentence is unchanged.
++
++**For the owner:** "reconciled" is an accountant's word. A plainer choice, not built: "Any deadline this changes was updated."
++
++Held by `tests/platform/attendanceFirstMarkWords.test.mjs` (red without the change).
+diff --git a/docs/plans/switch-ledger/src/app/teacher/controls/attendanceExtensionControls.js.json b/docs/plans/switch-ledger/src/app/teacher/controls/attendanceExtensionControls.js.json
+index 06ed4ed9b6..1b25ac5d5c 100644
+--- a/docs/plans/switch-ledger/src/app/teacher/controls/attendanceExtensionControls.js.json
++++ b/docs/plans/switch-ledger/src/app/teacher/controls/attendanceExtensionControls.js.json
+@@ -4,6 +4,7 @@
+ {"key":"0240c0aabcdf2d36#3","at":"+210","box":"a","what":"A change that waits for the internet says so; words Q531 (notes/not-sent-yet.md)"},
+ {"key":"14bf4f21397364a3","at":"+124","box":"a","what":"A change that waits for the internet says so; words Q531 (notes/not-sent-yet.md)"},
+ {"key":"14bf4f21397364a3#2","at":"+158","box":"a","what":"A change that waits for the internet says so; words Q531 (notes/not-sent-yet.md)"},
++{"key":"285ec4e018822bf7","at":"+255","box":"a","what":"The first attendance mark of a day is not called a correction (accessibility review, P58). Words only; the owner's yes: Q347, row 469; notes/attendance-first-mark-words.md"},
+ {"key":"2f66bcf1dc345b53","at":"+60","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+ {"key":"312ffe2adf1c6ea1","at":"+20","box":"a","what":"A change that waits for the internet says so; words Q531 (notes/not-sent-yet.md)"},
+ {"key":"7382cfa2b0c74604","at":"+206","box":"a","what":"A change that waits for the internet says so; words Q531 (notes/not-sent-yet.md)"},
+@@ -11,5 +12,6 @@
+ {"key":"b74e1ebf36eaef25","at":"+17","box":"a","what":"A change that waits for the internet says so; words Q531 (notes/not-sent-yet.md)"},
+ {"key":"cade702b2fd7d156","at":"+272","box":"a","what":"A refused setting or mark says so in words (notes/refused-settings-in-words.md)"},
+ {"key":"d40044bb9d15fbe4","at":"+189","box":"a","what":"A refused setting or mark says so in words (notes/refused-settings-in-words.md)"},
+-{"key":"d41efd079cbe8ffe","at":"+18","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."}
++{"key":"d41efd079cbe8ffe","at":"+18","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
++{"key":"dc024cb31fb3f5c1","at":"+258,4","box":"a","what":"The first attendance mark of a day is not called a correction (accessibility review, P58). Words only; the owner's yes: Q347, row 469; notes/attendance-first-mark-words.md"}
+ ]
+diff --git a/src/app/teacher/controls/attendanceExtensionControls.js b/src/app/teacher/controls/attendanceExtensionControls.js
+index 192c32012b..6594941955 100644
+--- a/src/app/teacher/controls/attendanceExtensionControls.js
++++ b/src/app/teacher/controls/attendanceExtensionControls.js
+@@ -252,10 +252,13 @@ export function createAttendanceExtensionControls(
+         }
+         if (!quiet || reviewCount > 0) {
+           toastSuccess(
+-            event.kind === ATTENDANCE_HISTORY_EVENT_KIND ? 'Attendance correction saved' : 'Attendance recorded',
++            event.evidence?.priorMark ? 'Attendance correction saved' : 'Attendance recorded',
+             reviewCount > 0
+               ? `${reviewCount} extension${reviewCount === 1 ? '' : 's'} would have shortened — review before changing.`
+-              : 'The prior mark stays in the record; any earned extension was reconciled.',
++              // A live mark does not say whether there was one before it, so it is not told of one.
++              : event.evidence?.priorMark
++                ? 'The prior mark stays in the record; any earned extension was reconciled.'
++                : 'Any earned extension was reconciled.',
+           );
+         }
+         return record;
+diff --git a/tests/platform/attendanceFirstMarkWords.test.mjs b/tests/platform/attendanceFirstMarkWords.test.mjs
+new file mode 100644
+index 0000000000..264018c5ce
+--- /dev/null
++++ b/tests/platform/attendanceFirstMarkWords.test.mjs
+@@ -0,0 +1,54 @@
++// THE FIRST ATTENDANCE MARK OF A DAY IS NOT CALLED A CORRECTION (accessibility review, P58).
++//
++// The first mark was answered with "Attendance correction saved. The prior mark stays in the record" when there was no
++// prior mark. The two builders below make the events the screens send, so what is read here is what a teacher reads.
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import path from 'node:path';
++import { createServer } from 'vite';
++
++let loader;
++let say;
++before(async () => {
++  loader = await createServer({
++    configFile: false, root: path.resolve(import.meta.dirname, '../..'), appType: 'custom', logLevel: 'silent',
++    server: { middlewareMode: true, hmr: false, watch: null }, optimizeDeps: { noDiscovery: true, include: [] },
++    // No database: the event is handed back as if saved.
++    plugins: [{ name: 'no-firebase', enforce: 'pre', load: (id) => (/\/src\/firebase(?:App)?\.js$/.test(id) ? 'export const db = {}; export const functions = {}; export const auth = {}; export const app = {}; export default {};' : null) }],
++  });
++  const load = (file) => loader.ssrLoadModule(file);
++  const { createAttendanceExtensionControls } = await load('/src/app/teacher/controls/attendanceExtensionControls.js');
++  const { buildAttendanceHistoryEvent } = await load('/src/platform/attendance/attendanceHistory.js');
++  const { buildLiveAttendanceEvent } = await load('/src/platform/teacher/liveAttendance.js');
++  const student = { id: 'u-ada', firstName: 'Ada', lastName: 'Rivera' };
++  const common = { student, classId: 'c1', classPeriod: 'Period 1', dateKey: '2026-11-30', nowValue: 1 };
++  say = async ({ live = false, priorMark = null, options }) => {
++    const said = [];
++    const saved = [];
++    const [, , record] = createAttendanceExtensionControls(
++      (...words) => said.push(['error', ...words]), (...words) => said.push(['info', ...words]), (...words) => said.push(words), { role: 'teacher', email: 'pat@school.example' },
++      [{ classId: 'c1', period: 'Period 1' }], [], () => ({ recordStudentSupportEvent: async ({ event }) => { saved.push(event); return { ...event, id: 'e1' }; } }), null, null, () => {},
++    );
++    const event = live ? buildLiveAttendanceEvent({ ...common, mark: 'late' }) : buildAttendanceHistoryEvent({ ...common, mark: 'late', priorMark });
++    await record(event, options);
++    assert.deepEqual(saved, [event], 'what is recorded is the event, as it was given');
++    return said;
++  };
++});
++after(async () => { await loader?.close(); });
++
++test('the first mark of the day is recorded, and no prior mark is spoken of', async () => {
++  assert.deepEqual(await say({}), [['Attendance recorded', 'Any earned extension was reconciled.']]);
++});
++
++test('a mark that replaces one is still called a correction, and the prior mark is still said to stay', async () => {
++  assert.deepEqual(await say({ priorMark: 'present' }), [['Attendance correction saved', 'The prior mark stays in the record; any earned extension was reconciled.']]);
++});
++
++test('a Live Classroom mark, which does not know of one, claims no prior mark', async () => {
++  assert.deepEqual(await say({ live: true }), [['Attendance recorded', 'Any earned extension was reconciled.']]);
++});
++
++test('a quiet record still says nothing', async () => {
++  assert.deepEqual(await say({ options: { quiet: true } }), []);
++});

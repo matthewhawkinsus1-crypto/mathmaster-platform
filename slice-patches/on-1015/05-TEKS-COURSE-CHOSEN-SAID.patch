@@ -1,0 +1,114 @@
+diff --git a/docs/plans/switch-ledger/notes/teks-course-chosen-said.md b/docs/plans/switch-ledger/notes/teks-course-chosen-said.md
+new file mode 100644
+index 0000000000..8e43cbfa3b
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/teks-course-chosen-said.md
+@@ -0,0 +1,9 @@
++# TEKS & Mastery says which course is chosen (lane: accessibility review, F55)
++
++Box **d (a fix)**. Nothing on the screen looks different.
++
++**What was wrong:** which course is chosen was told by colour alone, on the five course buttons and on the course cards of TEKS Pathway. A screen reader read five equal buttons, and pressing one said nothing.
++
++**What changes:** each of those buttons says whether it is pressed (`aria-pressed`). The six view buttons get the same from `teks-screen-buttons.md`, another lane's patch, and are not touched here.
++
++Held by `tests/platform/teksCourseChosenSaid.test.mjs` (red without the change).
+diff --git a/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json b/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
+index d38c812e98..a5fcb1d985 100644
+--- a/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
++++ b/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
+@@ -9,6 +9,7 @@
+ {"key":"24587d3bb1ed317e","at":"+369,7","box":"a","what":"TEKS & Mastery wears the product's own buttons, for the owner's yes (notes/teks-screen-buttons.md)"},
+ {"key":"34d9f9197338c9c5","at":"+427,4","box":"a","what":"Too few questions reads as too few questions, for the owner's yes (notes/matrix-too-few.md)"},
+ {"key":"3649d1b910c0e618","at":"+405,3","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
++{"key":"39989515052504c4","at":"+594","box":"d","what":"TEKS & Mastery says which course is chosen, not by colour alone (accessibility review, F55); notes/teks-course-chosen-said.md"},
+ {"key":"3c85ed8fe6d450e1","at":"+608,2","box":"a","what":"TEKS Pathway speaks a teacher's words (accessibility review, P53). The owner's yes: Q356, row 377; notes/teks-pathway-words.md"},
+ {"key":"46d784b59d6fa360","at":"+656","box":"a","what":"TEKS Pathway speaks a teacher's words (accessibility review, P53). The owner's yes: Q356, row 377; notes/teks-pathway-words.md"},
+ {"key":"4732640bb2f15967","at":"+585","box":"a","what":"TEKS Pathway speaks a teacher's words (accessibility review, P53). The owner's yes: Q356, row 377; notes/teks-pathway-words.md"},
+@@ -30,6 +31,7 @@
+ {"key":"99a0207f7c1f56f6","at":"+234","box":"a","what":"TEKS & Mastery opens on the course of the class it shows, for the owner's yes (notes/teks-opens-on-class-course.md)"},
+ {"key":"a73d8188e83127e7","at":"+337","box":"c","what":"An attribute only the new view's styles read; nothing is drawn differently in Classic"},
+ {"key":"ae84465dc6ddcbef","at":"+649","box":"a","what":"TEKS Pathway speaks a teacher's words (accessibility review, P53). The owner's yes: Q356, row 377; notes/teks-pathway-words.md"},
++{"key":"b48d2df90f91d82c","at":"+83","box":"d","what":"TEKS & Mastery says which course is chosen, not by colour alone (accessibility review, F55); notes/teks-course-chosen-said.md"},
+ {"key":"b7a7fb3c7bb1ad7e","at":"+633","box":"a","what":"TEKS Pathway speaks a teacher's words (accessibility review, P53). The owner's yes: Q356, row 377; notes/teks-pathway-words.md"},
+ {"key":"c019688245dd8127","at":"+446","box":"a","what":"The Mastery box says With My Path and tests in place of Record (row 609); the owner's yes is Q502; notes/mastery-record-words.md"},
+ {"key":"c264bf76906d6c15","at":"+647","box":"a","what":"TEKS Pathway speaks a teacher's words (accessibility review, P53). The owner's yes: Q356, row 377; notes/teks-pathway-words.md"},
+diff --git a/src/TexasStandardsDashboard.jsx b/src/TexasStandardsDashboard.jsx
+index 87b0b13b79..6a9bd7b32e 100644
+--- a/src/TexasStandardsDashboard.jsx
++++ b/src/TexasStandardsDashboard.jsx
+@@ -80,6 +80,7 @@ const CourseTabs = ({ selectedCourseId, onSelect }) => (
+         key={course.id}
+         type="button"
+         onClick={() => onSelect(course.id)}
++        aria-pressed={selectedCourseId === course.id}
+         style={{
+           border: selectedCourseId === course.id ? '2px solid #1a73e8' : '1px solid var(--mm-border)',
+           background: selectedCourseId === course.id ? 'var(--mm-primary-soft)' : 'var(--mm-surface)',
+@@ -590,6 +591,7 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments
+                     type="button"
+                     disabled={!getTexasStandardsForCourse(course.id).length}
+                     onClick={() => handleCourseSelect(course.id)}
++                    aria-pressed={selectedCourseId === course.id}
+                     style={{ minWidth: '112px', padding: '10px', borderRadius: '9px', border: selectedCourseId === course.id ? '2px solid #1a73e8' : '1px solid var(--mm-border)', background: selectedCourseId === course.id ? 'var(--mm-primary-soft)' : 'var(--mm-surface)', color: course.registryStatus === 'active' ? 'var(--mm-text-strong)' : 'var(--mm-text-subtle)', cursor: course.registryStatus === 'active' ? 'pointer' : 'default' }}
+                   >
+                     <strong>{course.label}</strong>
+diff --git a/tests/platform/teksCourseChosenSaid.test.mjs b/tests/platform/teksCourseChosenSaid.test.mjs
+new file mode 100644
+index 0000000000..1239a4054b
+--- /dev/null
++++ b/tests/platform/teksCourseChosenSaid.test.mjs
+@@ -0,0 +1,53 @@
++// TEKS & MASTERY SAYS WHICH COURSE IS CHOSEN, NOT BY COLOUR ALONE (accessibility review, F55; WCAG 4.1.2).
++//
++// The five course buttons, and the course cards of TEKS Pathway, showed the chosen course by colour only. Each says
++// whether it is pressed now, and exactly one does, before and after another is chosen.
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import { RERENDERING_SHIM, findElement, startRerenderingLoader } from './helpers/rerenderingComponent.mjs';
++
++let loader;
++let Dashboard;
++let mount;
++before(async () => {
++  loader = await startRerenderingLoader();
++  Dashboard = (await loader.ssrLoadModule('/src/TexasStandardsDashboard.jsx')).default;
++  ({ mount } = await loader.ssrLoadModule(RERENDERING_SHIM));
++});
++after(async () => { await loader?.close(); });
++
++const loadServerMastery = async () => [];
++
++/** Every button drawn, a component's own output included, that is for a course. */
++const everyButton = (node, out = []) => {
++  if (Array.isArray(node)) node.forEach((child) => everyButton(child, out));
++  else if (node && typeof node === 'object') {
++    if (node.type === 'button') out.push(node);
++    if (typeof node.type === 'function' && node.type.name === 'CourseTabs') everyButton(node.type(node.props), out);
++    everyButton(node.props?.children, out);
++  }
++  return out;
++};
++const words = (node) => (Array.isArray(node) ? node.map(words).join('') : typeof node === 'string' ? node : words(node?.props?.children ?? ''));
++const COURSE = /^(Grade [678]|Algebra I|Algebra II)(?=TEKS|Standards|$)/;
++const courseButtons = (view) => everyButton(view.output).map((button) => ({ button, name: words(button).match(COURSE)?.[1] })).filter((entry) => entry.name);
++const pressed = (view) => courseButtons(view).filter(({ button }) => button.props['aria-pressed'] === true).map(({ name }) => name);
++
++test('one course button is the pressed one, and it is the course on the screen', () => {
++  const view = mount(Dashboard, { loadServerMastery });
++  assert.equal(courseButtons(view).length, 5, 'the five course buttons are read');
++  for (const { button, name } of courseButtons(view)) assert.equal(typeof button.props['aria-pressed'], 'boolean', name);
++  assert.deepEqual(pressed(view), ['Algebra I']);
++  courseButtons(view).find(({ name }) => name === 'Grade 7').button.props.onClick();
++  assert.deepEqual(pressed(view), ['Grade 7']);
++});
++
++test('the course cards of TEKS Pathway say the same', () => {
++  const view = mount(Dashboard, { loadServerMastery });
++  findElement(view.output, (element) => element.type === 'button' && element.props.children === 'TEKS Pathway').props.onClick();
++  assert.equal(courseButtons(view).length, 10, 'five buttons and five cards');
++  courseButtons(view).at(-1).button.props.onClick();
++  const chosen = pressed(view);
++  assert.equal(chosen.length, 2);
++  assert.equal(chosen[0], chosen[1]);
++});

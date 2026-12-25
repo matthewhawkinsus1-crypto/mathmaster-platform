@@ -2287,6 +2287,19 @@ The "after" runs were made on the same product files as this cut; only a browser
 
 What ran: 2,688 related platform tests pass (before the last change to the browser test and the note; the 130 that read those pass again on the cut). Ledger 0. Six deliberate breaks of the fix, each turns a platform test red. `tests/browser/afterLastMiss.mjs` has a new part, "held Enter", 6 checks: all pass with the fix, 5 fail without it. First load, student Home and teacher Home: 0 bytes, no file changed.
 
+# The base of 25 December, 22:38 UTC: the third set (`1d0c8fcc1c88`, tree `8ef06aa10ad9`)
+
+Main is `e079f93ece87` (the second set merged). What this lane has open, tried on the third set:
+
+| Patch | On `1d0c8fcc1c88` | Tree there |
+|---|---|---|
+| HELD-ENTER-ONE-SUBMIT | cut again: `on-1015/`, sha256 `c03a0d89f754`. One ledger record joined; no code or test line changed. The file in `slice-patches/` (`fc8fde116306`) is the one for main | `cae9bed9c8aa` |
+| The seven, 01 to 07 | cut again: `on-1015/`. Only 01 (`cee768f6f631`) and 04 (`69ac51e81315`) changed: their records, and one argument in each one's own test, as the base gave the attendance handler one more. No product line changed. 02, 03, 05, 06, 07 are the same files | `784b55404871` |
+| ONE-HOLD-IS-ONE-PRESS-TEACHER | applies unchanged; waits for the owner (N33) | `0c2d7e109af2` |
+| DISCIPLINE 2 and 3 | apply unchanged; OWNER-GATED | `1f3d9e676508` |
+
+Each patch of the seven has ledger 0 in turn. Their own tests with the ledger's and the attendance screen's: 48 of 48.
+
 # Comparison, all parts
 
 ## Against the conformance report draft

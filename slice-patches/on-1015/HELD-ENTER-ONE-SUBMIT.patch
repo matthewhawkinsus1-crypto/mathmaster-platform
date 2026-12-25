@@ -1,0 +1,274 @@
+diff --git a/docs/plans/switch-ledger/notes/held-enter-one-submit.md b/docs/plans/switch-ledger/notes/held-enter-one-submit.md
+new file mode 100644
+index 0000000000..55eaeae819
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/held-enter-one-submit.md
+@@ -0,0 +1,11 @@
++# One hold of Enter on Submit is one try (lane: accessibility review)
++
++Box **d (a fix)**. No switch, no word on the screen changes. It covers the new student view and the classic one: the fault loses tries.
++
++**What was wrong:** the browser presses a button again at every repeat of a held Enter key. A tool with its own Submit (relation mapping, matrices, the complex plane and others) sent the same answer again at each repeat, so one long press used all three tries and closed the question. The Submit in Work View's list did the same. Held in an answer box, the first Enter moved to Submit and the repeats pressed it, although `answerEntryUx.js` asks for a second, deliberate Enter there. On an exit ticket, a quiz or any item with one try, that hold used the only try.
++
++**What changes:** a repeat of a held Enter never submits. The question's own Submit and a tool's Submit both ask `watchHeldEnter`.
++
++**What does not:** two separate presses are two. Space, the mouse and touch are as they were, and so is a held Enter on any other button of a question. A key-up lost to another window cannot close Submit. Marking and the number of tries are untouched.
++
++Held by `tests/platform/heldEnterIsOneSubmit.test.mjs` and the "held Enter" part of `tests/browser/afterLastMiss.mjs`, which CI runs.
+diff --git a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
+index 155e0e4899..376e42445c 100644
+--- a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
++++ b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
+@@ -3,23 +3,28 @@
+ {"key":"0795f0fe0c927f5f","at":"+208,4","box":"b","what":"Classwork notes: +const LazyClassworkNotes = globalThis.__CLASSWORK_NOTES__ ? lazy(() => import('./platform/notes/ClassworkNotes.jsx')"},
+ {"key":"0853b4e6eae8d2d0","at":"+3267,9","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
+ {"key":"0c8bf20423f336ca","at":"+2085","box":"d","what":"A question's dialog (start over, start fresh, new problem), answered after the student has left the question, clears nothing: it cleared the work they had left (notes/question-dialog-after-leaving.md)"},
++{"key":"1131d61737d5e6f4","at":"+3989","box":"d","what":"One hold of Enter on Submit uses one try, on every question; notes/held-enter-one-submit.md"},
+ {"key":"122a0c8a275b6482","at":"+4154","box":"a","what":"A closed section’s answer box looks closed (polish walk row 322); waits for the owner's yes; notes/closed-section-looks-closed.md"},
+ {"key":"19be1ece0cc775e4","at":"+4069","box":"a","what":"No stamp over a right answer, and \"Correct\" on coming back, approved by the owner (Q347, Q384; notes/no-stamp-over-answer.md)"},
+ {"key":"1df9e3ed4f1f5ddd","at":"+4238,3","box":"a","what":"One Next button on a closed question, for the owner's yes (notes/one-next-button.md)"},
+ {"key":"1e2ab30ab30a9b5a","at":"+3616,7","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
+ {"key":"2010b29b434996ec","at":"+1794","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: the gate: no answer, no Submit, no attempt"},
+ {"key":"255992a5eda70668","at":"+2035","box":"d","what":"A question's dialog (start over, start fresh, new problem), answered after the student has left the question, clears nothing: it cleared the work they had left (notes/question-dialog-after-leaving.md)"},
++{"key":"2e2247b0658377f5","at":"+696,3","box":"d","what":"One hold of Enter on Submit uses one try, on every question; notes/held-enter-one-submit.md"},
+ {"key":"348023e415fc6604","at":"+1698,4","box":"d","what":"Submit and Enter wait for the answer state to settle before they act (submit-grades-what-is-shown)"},
+ {"key":"34fc90a2a44ad789","at":"+3285","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
+ {"key":"3a579cbb8f77c759","at":"+3762,2","box":"a","what":"One Next button on a closed question, for the owner's yes (notes/one-next-button.md)"},
+ {"key":"3bbbbc5fa66d376c","at":"+3838,2","box":"a","what":"One Next button on a closed question, for the owner's yes (notes/one-next-button.md)"},
+ {"key":"3c0ec796a29a2c08","at":"+3329,2","box":"a","what":"In a secure Test, \"Notes\" is called \"How to use this tool\", for the owner's yes (notes/test-tool-directions-named.md)"},
++{"key":"3de6fe7a1d3abc74","at":"+154","box":"d","what":"One hold of Enter on Submit uses one try, on every question; notes/held-enter-one-submit.md"},
+ {"key":"40a13275460e37b4","at":"+1683,13","box":"d","what":"Why a submit waits, and its state (submit-grades-what-is-shown)"},
++{"key":"42ea43e949ab3e2a","at":"+1719,2","box":"d","what":"One hold of Enter on Submit uses one try, on every question; notes/held-enter-one-submit.md"},
+ {"key":"50c211cb09fd42aa","at":"+4378","box":"b","what":"Classwork notes: +          {classworkNotesCards}"},
+ {"key":"51e723aa2b8389a1","at":"+94,2","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: an empty answer spends no try, is marked nothing and never waits for a teacher"},
+ {"key":"56bd8245b0b18832","at":"+3401,21","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
+ {"key":"630cc6856796b625","at":"+3096,9","box":"b","what":"Classwork notes: -  const lessonNotesAvailable = (pinnedCards.length > 0 && !noBuiltInCards) || guidedNotesAvailable;"},
+ {"key":"71bce8114d84dac4","at":"+1020,2","box":"a","what":"No stamp over a right answer, and \"Correct\" on coming back, approved by the owner (Q347, Q384; notes/no-stamp-over-answer.md)"},
++{"key":"756f70f6b24f9d30","at":"+1872","box":"d","what":"One hold of Enter on Submit uses one try, on every question; notes/held-enter-one-submit.md"},
+ {"key":"77b521da8f488a05","at":"+1834","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: the gate: no answer, no Submit, no attempt"},
+ {"key":"7d7608bc180ae222","at":"+2797,2","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: the gate: no answer, no Submit, no attempt"},
+ {"key":"806aed80925c7bc3","at":"+131,2","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
+diff --git a/docs/plans/switch-ledger/src/platform/interaction/answerEntryUx.js.json b/docs/plans/switch-ledger/src/platform/interaction/answerEntryUx.js.json
+new file mode 100644
+index 0000000000..d07bb6dd70
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/interaction/answerEntryUx.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"066124898b7bdb79","at":"+227,25","box":"d","what":"One hold of Enter on Submit uses one try, on every question; notes/held-enter-one-submit.md"}
++]
+diff --git a/src/QuestionEngine.jsx b/src/QuestionEngine.jsx
+index 508b7bc888..d981cc1a3f 100644
+--- a/src/QuestionEngine.jsx
++++ b/src/QuestionEngine.jsx
+@@ -151,7 +151,7 @@ import {
+   resolveQuestionMaximumAttempts,
+ } from './attemptPolicy';
+ import { stableStringify } from './utils/idUtils';
+-import { ENTER_TO_CONTINUE_HINT, answerFocusPosition, countAnswerParts, focusFirstAnswerControl, focusForEnter, isTouchPrimaryPointer, nextEmptyAnswerField, resolveQuestionEnterIntent, restoreAnswerFocus, shouldAdvanceOnEnter, shouldFocusAnswerOnOpen } from './platform/interaction/answerEntryUx.js';
++import { ENTER_TO_CONTINUE_HINT, answerFocusPosition, countAnswerParts, focusFirstAnswerControl, focusForEnter, isTouchPrimaryPointer, nextEmptyAnswerField, resolveQuestionEnterIntent, restoreAnswerFocus, shouldAdvanceOnEnter, shouldFocusAnswerOnOpen, watchHeldEnter } from './platform/interaction/answerEntryUx.js';
+ import { AnswerFocusPolicyProvider, DeferredFocusProvider, useDeferredFocusAuthority } from './platform/interaction/answerFocusPolicy.js';
+ import { normalizeQuestionWeight } from './platform/grading/questionWeights.js';
+ import { resolveTaskContextPresentation } from './platform/workflow/taskContextPresentation.js';
+@@ -693,6 +693,9 @@ function QuestionEngineBody({
+   // Keyboard focus survives the Check lock (src/components/common/useFocusReturnAfterLock.js).
+   useFocusReturnAfterLock(submitting);
+   const submissionInFlightRef = useRef(false);
++  // One hold of Enter is one submit (watchHeldEnter): handleSubmit and a tool's
++  // own Submit both ask it.
++  const [heldEnter] = useState(watchHeldEnter);
+   const [requesting, setRequesting] = useState(false);
+   // The host could not queue a new-problem request (REPLACEMENT_NOT_QUEUED).
+   const [replacementNotice, setReplacementNotice] = useState('');
+@@ -1713,6 +1716,8 @@ function QuestionEngineBody({
+   const handleSubmit = async () => {
+     if (!answerState.isComplete || submitting || locked || pausedByAnotherTab) return;
+     if (!submitSettledRef.current) {
++      // Asked of the press only: what a first press started still arrives if a repeat falls on it.
++      if (heldEnter.repeating()) return;
+       window.setTimeout(() => setSubmitSettling((current) => current || { seen: null, still: 0, turns: 0 }), 0);
+       return;
+     }
+@@ -1864,7 +1869,7 @@ function QuestionEngineBody({
+       markCalculatorOpened();
+       return;
+     }
+-    if (type !== 'ATTEMPT_SUBMITTED' || submitting || locked || pausedByAnotherTab) return;
++    if (type !== 'ATTEMPT_SUBMITTED' || submitting || locked || pausedByAnotherTab || heldEnter.repeating()) return;
+     if (toolWorkHoldsNothing(payload?.response)) return;
+     if (serverGrading) {
+       // The registry tools already hand back the student's work in the shape
+@@ -3981,6 +3986,7 @@ function QuestionEngineBody({
+       onChangeCapture={markStudentInteraction}
+       onKeyDownCapture={(event) => {
+         markStudentInteraction();
++        heldEnter.see(event);
+         // THE ENTER CONTRACT (answerEntryUx.js), for the question as a whole.
+         // A field that owns its own Enter (a MathInput with onSubmit, a stage
+         // check) keeps it: this capture handler runs before theirs and must not
+diff --git a/src/platform/interaction/answerEntryUx.js b/src/platform/interaction/answerEntryUx.js
+index b195b63a38..6288d0d119 100644
+--- a/src/platform/interaction/answerEntryUx.js
++++ b/src/platform/interaction/answerEntryUx.js
+@@ -224,6 +224,31 @@ export const focusForEnter = (element) => {
+   return true;
+ };
+ 
++/**
++ * ONE HOLD OF ENTER IS ONE SUBMIT.
++ *
++ * A key held down repeats, and each repeat presses the button in focus again.
++ * On a tool's own Submit one long press spent all three tries; held in an
++ * answer box, the first Enter moved to Submit and its repeats pressed it,
++ * though the contract above asks for a second, deliberate Enter there.
++ *
++ * `see` is told of every keydown in the question. `repeating` is true only
++ * while a repeated Enter is being handled: the press it makes happens inside
++ * that same event, and the timer that clears it runs after. So a key let go in
++ * another window can never leave Submit closed to a click.
++ */
++export const watchHeldEnter = () => {
++  let held = false;
++  return {
++    see: (event) => {
++      if (!event?.repeat || event.key !== 'Enter') return;
++      held = true;
++      setTimeout(() => { held = false; }, 0);
++    },
++    repeating: () => held,
++  };
++};
++
+ export const ENTER_TO_CONTINUE_HINT = 'Shortcut: press Enter again to continue.';
+ 
+ /**
+diff --git a/tests/browser/afterLastMiss.mjs b/tests/browser/afterLastMiss.mjs
+index 06e2a0e60d..04ede2480d 100644
+--- a/tests/browser/afterLastMiss.mjs
++++ b/tests/browser/afterLastMiss.mjs
+@@ -592,6 +592,66 @@ for (const device of DEVICES) {
+   }
+ }
+ 
++/* ------- held Enter: one hold is one try, on a tool's own Submit, in Work View's list and from an answer box.
++   A relation mapping has its own Submit; one long press on it spent all three tries and closed the question. */
++{
++  const tries = (page) => page.evaluate(() => window.__mmGrades.length);
++  const hold = async (page) => {
++    await page.keyboard.down('Enter');
++    // Playwright marks a second `down` of a key that is still down as a repeat, as a held key is.
++    for (let repeat = 0; repeat < 12; repeat += 1) { await page.waitForTimeout(60); await page.keyboard.down('Enter'); }
++    await page.keyboard.up('Enter');
++    await page.waitForTimeout(500);
++  };
++  const ownSubmit = (page) => page.locator('button[data-mm-enter-action="submit"]:visible').first();
++  const railSubmit = (page) => page.locator('button:visible:not([data-mm-enter-action])', { hasText: /^Submit/ }).first();
++  const chosen = async () => {
++    const opened = await open(DEVICES[0], 'q=mapping&role=classwork');
++    const choice = opened.page.locator('button, [role="radio"], label', { hasText: 'output value repeats' }).first();
++    // To the middle: at the edge the pinned task card can cover it.
++    await choice.evaluate((element) => element.scrollIntoView({ block: 'center' }));
++    await choice.click();
++    await opened.page.waitForTimeout(250);
++    return opened;
++  };
++  {
++    const { page, context } = await chosen();
++    await ownSubmit(page).focus();
++    await hold(page);
++    check(await tries(page) === 1, 'held Enter on the tool\'s Submit: one hold uses one try', `${await tries(page)}`);
++    check(!(await page.locator('[data-closed-question-card]').count()), 'held Enter on the tool\'s Submit: the question stays open');
++    await page.keyboard.press('Enter');
++    await page.waitForTimeout(500);
++    check(await tries(page) === 2, 'held Enter on the tool\'s Submit: let go and pressed again, it submits', `${await tries(page)}`);
++    await context.close();
++  }
++  {
++    const { page, context } = await chosen();
++    // By key, as this student works: the page is scrolled, and the pinned task card lies over the button.
++    await page.getByRole('button', { name: /Open Work View/ }).first().focus();
++    await page.keyboard.press('Space');
++    await page.waitForTimeout(500);
++    await railSubmit(page).focus();
++    await hold(page);
++    check(await tries(page) === 1, 'held Enter on Work View\'s Submit: one hold uses one try', `${await tries(page)}`);
++    await context.close();
++  }
++  {
++    // An exit ticket gives one try: Enter in its last box moves to Submit, and only a second, separate Enter presses it.
++    const { page, context } = await open(DEVICES[0], 'q=inverse&role=dol');
++    const boxes = await workFields(page).count();
++    for (let index = 0; index < boxes; index += 1) await setField(workFields(page).nth(index), String(7 + index));
++    await page.waitForTimeout(250);
++    await workFields(page).last().evaluate((element) => element.focus());
++    await hold(page);
++    check(await tries(page) === 0, 'held Enter in an exit ticket\'s answer box: the only try is not used', `${await tries(page)}`);
++    await page.keyboard.press('Enter');
++    await page.waitForTimeout(800);
++    check(await tries(page) === 1, 'held Enter in an exit ticket\'s answer box: a second, separate Enter submits', `${await tries(page)}`);
++    await context.close();
++  }
++}
++
+ await browser.close();
+ if (failures.length) {
+   console.log(`\n${failures.length} FAILED`);
+diff --git a/tests/platform/heldEnterIsOneSubmit.test.mjs b/tests/platform/heldEnterIsOneSubmit.test.mjs
+new file mode 100644
+index 0000000000..f1bfd9dcf8
+--- /dev/null
++++ b/tests/platform/heldEnterIsOneSubmit.test.mjs
+@@ -0,0 +1,53 @@
++// One hold of Enter is one submit, in every question.
++//
++// A held key repeats, and each repeat presses the button in focus again. On a
++// tool's own Submit (relation mapping, matrices, complex plane and more) one
++// long press spent all three tries and closed the question; held in an answer
++// box, it moved to Submit and then pressed it. The driven half is in
++// tests/browser/afterLastMiss.mjs ("held Enter").
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import test from 'node:test';
++import { watchHeldEnter } from '../../src/platform/interaction/answerEntryUx.js';
++import { executableSource, region } from './helpers/sourceContract.mjs';
++
++const engine = executableSource(readFileSync(new URL('../../src/QuestionEngine.jsx', import.meta.url), 'utf8'));
++const later = () => new Promise((resolve) => { setTimeout(resolve, 5); });
++
++test('only a repeated Enter counts as held, and only while it is being handled', async () => {
++  const held = watchHeldEnter();
++  assert.equal(held.repeating(), false, 'before any key');
++  held.see({ key: 'Enter', repeat: false });
++  assert.equal(held.repeating(), false, 'the first press submits');
++  held.see({ key: ' ', repeat: true });
++  assert.equal(held.repeating(), false, 'another key held is not Enter');
++  held.see({ key: 'Enter', repeat: true });
++  assert.equal(held.repeating(), true, 'a repeat does not');
++  await later();
++  // No key-up is needed: it can be lost to another window, and a click must still submit.
++  assert.equal(held.repeating(), false, 'a click or a new press afterwards submits');
++});
++
++test('each question watches its own key', () => {
++  const [one, two] = [watchHeldEnter(), watchHeldEnter()];
++  one.see({ key: 'Enter', repeat: true });
++  assert.equal(two.repeating(), false);
++});
++
++test('the question tells the watch of every key before anything can act on it', () => {
++  const capture = region(engine, 'onKeyDownCapture={(event) => {', 'data-mm-enter-owner', 'the question\'s key handler');
++  assert.match(capture, /heldEnter\.see\(event\);/);
++  assert.match(engine, /const \[heldEnter\] = useState\(watchHeldEnter\);/, 'one watch for the life of the question');
++});
++
++test('the question\'s Submit and a tool\'s own Submit both refuse a repeat, before a try is used', () => {
++  const own = region(engine, 'const handleSubmit = async () => {', 'setUnchangedConfirmOpen(true)', 'the question\'s Submit');
++  const tool = region(engine, 'const handleMissingToolAction = async (', 'setSubmitting(true)', 'a tool\'s own Submit');
++  // The question's own Submit settles first and calls itself again. Only the press is refused: refused on the
++  // second call too, a repeat that fell on it would lose the submit the first press started.
++  assert.match(own, /if \(!submitSettledRef\.current\) \{\s*if \(heldEnter\.repeating\(\)\) return;/);
++  assert.equal(own.split('heldEnter.repeating()').length, 2, 'and nowhere else in it');
++  assert.match(tool, /if \([^\n]*\|\| heldEnter\.repeating\(\)\) return;/);
++  // A hint or the calculator opened from the tool is still recorded.
++  assert.ok(tool.indexOf("'HINT_USED'") < tool.indexOf('heldEnter.repeating()'));
++});

@@ -1,0 +1,453 @@
+diff --git a/docs/plans/switch-ledger/notes/attendance-marks-one-message.md b/docs/plans/switch-ledger/notes/attendance-marks-one-message.md
+new file mode 100644
+index 0000000000..f10e71f4c1
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/attendance-marks-one-message.md
+@@ -0,0 +1,15 @@
++# Saved attendance marks show one message at a time (lane: accessibility review, F63)
++
++Box **a**: what a teacher sees changes. The owner asked for this cut (Q356, item 12): apart from the "are you sure?" patches, no button behaves differently on any other screen, and nothing is added to the first load. Audit three wrote "take" on 24 December 2026.
++
++**What was wrong:** each mark put up a message for five seconds. Four marks in three seconds stacked four messages over the buttons of the students still to mark.
++
++**What changes**, on Attendance History, on the new view's Attendance and in the live room's attendance:
++
++- The message for a saved mark takes the place of the message for the last saved mark, and is up for its own whole time.
++- A mark that failed keeps its own message. So does every extension that would have shortened.
++- If the keyboard is on a message, that message stays, and the new one is added.
++
++**What does not change:** the words, what is recorded, and every message of every other screen. `src/ui/Toast.jsx` is not touched.
++
++Held by `tests/platform/attendanceMarksOneMessage.test.mjs` and journey P9 of `tests/browser/teacherWorkflow/privateControlsJourneys.mjs`, which CI runs.
+diff --git a/docs/plans/switch-ledger/src/app/teacher/controls/attendanceExtensionControls.js.json b/docs/plans/switch-ledger/src/app/teacher/controls/attendanceExtensionControls.js.json
+index 1b25ac5d5c..653addab4c 100644
+--- a/docs/plans/switch-ledger/src/app/teacher/controls/attendanceExtensionControls.js.json
++++ b/docs/plans/switch-ledger/src/app/teacher/controls/attendanceExtensionControls.js.json
+@@ -4,14 +4,14 @@
+ {"key":"0240c0aabcdf2d36#3","at":"+210","box":"a","what":"A change that waits for the internet says so; words Q531 (notes/not-sent-yet.md)"},
+ {"key":"14bf4f21397364a3","at":"+124","box":"a","what":"A change that waits for the internet says so; words Q531 (notes/not-sent-yet.md)"},
+ {"key":"14bf4f21397364a3#2","at":"+158","box":"a","what":"A change that waits for the internet says so; words Q531 (notes/not-sent-yet.md)"},
+-{"key":"285ec4e018822bf7","at":"+255","box":"a","what":"The first attendance mark of a day is not called a correction (accessibility review, P58). Words only; the owner's yes: Q347, row 469; notes/attendance-first-mark-words.md"},
++{"key":"2d91322f9979678f","at":"+253,7","box":"a","what":"Saved attendance marks show one message at a time (accessibility review, F63; the owner's Q356, item 12). Attendance screens only; notes/attendance-marks-one-message.md"},
+ {"key":"2f66bcf1dc345b53","at":"+60","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+ {"key":"312ffe2adf1c6ea1","at":"+20","box":"a","what":"A change that waits for the internet says so; words Q531 (notes/not-sent-yet.md)"},
++{"key":"49ded0fe8cabd55a","at":"+262,2","box":"a","what":"Saved attendance marks show one message at a time (accessibility review, F63; the owner's Q356, item 12). Attendance screens only; notes/attendance-marks-one-message.md"},
+ {"key":"7382cfa2b0c74604","at":"+206","box":"a","what":"A change that waits for the internet says so; words Q531 (notes/not-sent-yet.md)"},
+ {"key":"ae8c20fc4aace819","at":"+139","box":"a","what":"A refused setting or mark says so in words (notes/refused-settings-in-words.md)"},
+ {"key":"b74e1ebf36eaef25","at":"+17","box":"a","what":"A change that waits for the internet says so; words Q531 (notes/not-sent-yet.md)"},
+ {"key":"cade702b2fd7d156","at":"+272","box":"a","what":"A refused setting or mark says so in words (notes/refused-settings-in-words.md)"},
+ {"key":"d40044bb9d15fbe4","at":"+189","box":"a","what":"A refused setting or mark says so in words (notes/refused-settings-in-words.md)"},
+-{"key":"d41efd079cbe8ffe","at":"+18","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+-{"key":"dc024cb31fb3f5c1","at":"+258,4","box":"a","what":"The first attendance mark of a day is not called a correction (accessibility review, P58). Words only; the owner's yes: Q347, row 469; notes/attendance-first-mark-words.md"}
++{"key":"d41efd079cbe8ffe","at":"+18","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/AttendanceHistoryPanel.jsx.json b/docs/plans/switch-ledger/src/components/teacher/AttendanceHistoryPanel.jsx.json
+index 5b1e171267..b560ef5a76 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/AttendanceHistoryPanel.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/AttendanceHistoryPanel.jsx.json
+@@ -1,6 +1,11 @@
+ [
+ {"key":"011223e5d29f6bf4","at":"+76,3","box":"a","what":"Marking attendance keeps your place; holding Enter is one press (notes/attendance-keeps-place.md)"},
+ {"key":"016554d2ee5b58bd","at":"+311,4","box":"a","what":"Marking attendance keeps your place; holding Enter is one press (notes/attendance-keeps-place.md)"},
++{"key":"12e7aface41310d1","at":"+70,7","box":"a","what":"Saved attendance marks show one message at a time (accessibility review, F63; the owner's Q356, item 12). Attendance screens only; notes/attendance-marks-one-message.md"},
++{"key":"1899f02a9fb4932e","at":"+2","box":"a","what":"Saved attendance marks show one message at a time (accessibility review, F63; the owner's Q356, item 12). Attendance screens only; notes/attendance-marks-one-message.md"},
++{"key":"4329e523e7326fc7","at":"+14","box":"a","what":"Saved attendance marks show one message at a time (accessibility review, F63; the owner's Q356, item 12). Attendance screens only; notes/attendance-marks-one-message.md"},
++{"key":"62f9ae73a28266a1","at":"+211","box":"a","what":"Saved attendance marks show one message at a time (accessibility review, F63; the owner's Q356, item 12). Attendance screens only; notes/attendance-marks-one-message.md"},
++{"key":"6ffaddf059d30a74","at":"+382","box":"a","what":"Saved attendance marks show one message at a time (accessibility review, F63; the owner's Q356, item 12). Attendance screens only; notes/attendance-marks-one-message.md"},
+ {"key":"75b7b6c9d652cbaa","at":"+76","box":"a","what":"NEEDS THE OWNER'S YES. Hands its place to the new view's Attendance when that view is on; with it off it draws the same screen from the same props"},
+ {"key":"a254ba3e31ff965c","at":"+333,44","box":"a","what":"NEEDS THE OWNER'S YES. Hands its place to the new view's Attendance when that view is on; with it off it draws the same screen from the same props"},
+ {"key":"a25eabc9188929e6","at":"+2","box":"a","what":"Both attendance lists use the order Students uses, for the owner's yes (notes/attendance-by-last-name.md)"},
+diff --git a/docs/plans/switch-ledger/src/components/teacher/LiveAttendancePanel.jsx.json b/docs/plans/switch-ledger/src/components/teacher/LiveAttendancePanel.jsx.json
+index 71c2826165..d495b19716 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/LiveAttendancePanel.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/LiveAttendancePanel.jsx.json
+@@ -1,6 +1,8 @@
+ [
++{"key":"3a9e9c32e74cd612","at":"+24,5","box":"a","what":"Saved attendance marks show one message at a time (accessibility review, F63; the owner's Q356, item 12). Attendance screens only; notes/attendance-marks-one-message.md"},
+ {"key":"5decad77b9bfe72b","at":"+18","box":"c","what":"The same button style, handed in"},
+ {"key":"620d374e55d7840c","at":"+58","box":"c","what":"The same button style, handed in"},
++{"key":"6fb93899b773bc37","at":"+7,2","box":"a","what":"Saved attendance marks show one message at a time (accessibility review, F63; the owner's Q356, item 12). Attendance screens only; notes/attendance-marks-one-message.md"},
+ {"key":"90325189e5979494","at":"+8,0","box":"c","what":"The same button style, handed in"},
+ {"key":"a36170fb067965de","at":"+28","box":"a","what":"Both attendance lists use the order Students uses, for the owner's yes (notes/attendance-by-last-name.md)"},
+ {"key":"a9fab86e607aff9f","at":"+7","box":"a","what":"Both attendance lists use the order Students uses, for the owner's yes (notes/attendance-by-last-name.md)"},
+diff --git a/docs/plans/switch-ledger/src/platform/attendance/extensionReconciliation.js.json b/docs/plans/switch-ledger/src/platform/attendance/extensionReconciliation.js.json
+new file mode 100644
+index 0000000000..1577224701
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/attendance/extensionReconciliation.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"f8be70199820953b","at":"+298,27","box":"a","what":"Saved attendance marks show one message at a time (accessibility review, F63; the owner's Q356, item 12). Attendance screens only; notes/attendance-marks-one-message.md"}
++]
+diff --git a/src/app/teacher/controls/attendanceExtensionControls.js b/src/app/teacher/controls/attendanceExtensionControls.js
+index 6594941955..0913a0e766 100644
+--- a/src/app/teacher/controls/attendanceExtensionControls.js
++++ b/src/app/teacher/controls/attendanceExtensionControls.js
+@@ -250,15 +250,17 @@ export function createAttendanceExtensionControls(
+           );
+           return record;
+         }
++        // Already here: the reconciliation above came from this file.
++        const { markSavedTitle, sayMarkSaved } = await import('../../../platform/attendance/extensionReconciliation.js');
++        // Nothing to look at: one such message at a time. An extension to look at keeps its own.
++        if (!quiet && !reviewCount) {
++          sayMarkSaved(toastSuccess, event);
++          return record;
++        }
+         if (!quiet || reviewCount > 0) {
+           toastSuccess(
+-            event.evidence?.priorMark ? 'Attendance correction saved' : 'Attendance recorded',
+-            reviewCount > 0
+-              ? `${reviewCount} extension${reviewCount === 1 ? '' : 's'} would have shortened — review before changing.`
+-              // A live mark does not say whether there was one before it, so it is not told of one.
+-              : event.evidence?.priorMark
+-                ? 'The prior mark stays in the record; any earned extension was reconciled.'
+-                : 'Any earned extension was reconciled.',
++            markSavedTitle(event),
++            `${reviewCount} extension${reviewCount === 1 ? '' : 's'} would have shortened — review before changing.`,
+           );
+         }
+         return record;
+diff --git a/src/components/teacher/AttendanceHistoryPanel.jsx b/src/components/teacher/AttendanceHistoryPanel.jsx
+index aef03cb4d5..3beedc8b9a 100644
+--- a/src/components/teacher/AttendanceHistoryPanel.jsx
++++ b/src/components/teacher/AttendanceHistoryPanel.jsx
+@@ -1,4 +1,5 @@
+ import { Suspense, lazy, useEffect, useMemo, useState } from 'react';
++import { useToast } from '../../ui/Toast.jsx';
+ import { STUDENT_NAME_UNAVAILABLE, compareStudentsByName, formatStudentLabel, formatStudentName } from '../../platform/studentName';
+ import { studentsInClass } from '../../../functions/shared/classModel.mjs';
+ import { classifySchoolDay, localDateKeyOf, MEETING_STATUS, previousActualMeetingDateKey } from '../../platform/attendance/classMeetings.js';
+@@ -10,7 +11,7 @@ import {
+   effectiveAttendanceForStudentDay,
+ } from '../../platform/attendance/attendanceHistory.js';
+ import { subscribeAttendanceForClassDate } from '../../platform/teacher/studentSupportStore.js';
+-import { openAttendanceCorrectionReviewsForStudent } from '../../platform/attendance/extensionReconciliation.js';
++import { openAttendanceCorrectionReviewsForStudent, takeMarkMessagesDownWith } from '../../platform/attendance/extensionReconciliation.js';
+ 
+ // The new teacher view's screens, inside their error boundary, from the list they are always fetched from. Not through
+ // teacherPanels.js: importing that here added a line to the student's first load (the files this screen needs).
+@@ -66,6 +67,13 @@ function AuditTrail({ events }) {
+   );
+ }
+ 
++/** Around this screen's marks and the new view's: how the last saved mark's message is taken down when the next is saved. */
++function OneMarkMessage({ children = null }) {
++  const { dismissToast } = useToast();
++  useEffect(() => { takeMarkMessagesDownWith(dismissToast); }, [dismissToast]);
++  return <Suspense fallback={null}>{children}</Suspense>;
++}
++
+ /**
+  * Teacher-facing Attendance History: pick a class and an instructional date,
+  * see and correct every student's effective mark, and review the audit trail
+@@ -200,6 +208,7 @@ function ClassicAttendanceHistory({
+ 
+   return (
+     <section style={{ marginBottom: 24 }}>
++      <OneMarkMessage />
+       <h2 style={{ margin: '0 0 4px', fontSize: 'calc(18 * var(--mm-px))' }}>Attendance History</h2>
+       <p style={{ margin: '0 0 12px', color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))' }}>
+         Correct a past attendance mark for one class and date. The newest correction is what counts; every prior mark stays in the record below it.
+@@ -370,5 +379,5 @@ export const classAttendanceRules = ({ classRecord = null, classes = [], schedul
+ 
+ /** `nv`: what the new view's screens read (null in the classic view, which draws the screen above as it always was). */
+ export default function AttendanceHistoryPanel({ nv = null, ...props }) {
+-  return nv ? <Suspense fallback={null}><NewViewScreens w={nv} part="attendance" given={{ ...props, rulesFor: classAttendanceRules }} /></Suspense> : <ClassicAttendanceHistory {...props} />;
++  return nv ? <OneMarkMessage><NewViewScreens w={nv} part="attendance" given={{ ...props, rulesFor: classAttendanceRules }} /></OneMarkMessage> : <ClassicAttendanceHistory {...props} />;
+ }
+diff --git a/src/components/teacher/LiveAttendancePanel.jsx b/src/components/teacher/LiveAttendancePanel.jsx
+index ae56ce25a3..6cb7ef90a5 100644
+--- a/src/components/teacher/LiveAttendancePanel.jsx
++++ b/src/components/teacher/LiveAttendancePanel.jsx
+@@ -4,6 +4,8 @@
+  * arrives then, or before with the workspace's idle prefetch
+  * (app/teacher/teacherPanels.js, teacher's first load).
+  */
++import { useEffect } from 'react';
++import { useToast } from '../../ui/Toast.jsx';
+ import { STUDENT_NAME_UNAVAILABLE, compareStudentsByName, formatStudentName } from '../../platform/studentName';
+ import { LIVE_ATTENDANCE_MARK, attendanceIsAbsent, normalizeLiveAttendance } from '../../platform/teacher/liveAttendance.js';
+ 
+@@ -19,6 +21,11 @@ const ATTENDANCE_LABEL = {
+ const ignoreHeldEnter = (event) => { if (event.repeat && event.key === 'Enter') event.preventDefault(); };
+ 
+ export default function AttendancePanel({ roster, attendanceByStudentId, onMark, busyStudentId = null, buttonStyle = null }) {
++  // How the last saved mark's message is taken down when the next is saved. If the file cannot load, messages pile up.
++  const { dismissToast } = useToast();
++  useEffect(() => {
++    import('../../platform/attendance/extensionReconciliation.js').then((said) => said.takeMarkMessagesDownWith(dismissToast), () => {});
++  }, [dismissToast]);
+   // Named students by last name, as on Students, then any with no name on file (by id). The id is
+   // always the secondary line here, never the name.
+   const sorted = roster
+diff --git a/src/platform/attendance/extensionReconciliation.js b/src/platform/attendance/extensionReconciliation.js
+index 8b8b6a2022..52183999d0 100644
+--- a/src/platform/attendance/extensionReconciliation.js
++++ b/src/platform/attendance/extensionReconciliation.js
+@@ -295,4 +295,31 @@ export const openAttendanceCorrectionReviewsForStudent = ({
+     ))
+ );
+ 
++/*
++ * WHAT A TEACHER IS TOLD ONCE A MARK IS SAVED: ONE MESSAGE AT A TIME (accessibility review, F63).
++ *
++ * Marks made one after another each put up a message for five seconds, and the pile covered the buttons of the
++ * students still to mark. The message for a saved mark now takes the place of the last one. A mark that failed is not
++ * said here, and an extension that would shorten is never taken down: each keeps its own message.
++ *
++ * In this file because it is already fetched when a mark is saved, and only then: a file of its own, or these words
++ * where the mark is saved, would add to a first load (scripts/check-first-load-budget.mjs).
++ */
++let takeDown = () => {};
++let last = null;
++
++/** How a message is taken down, from the attendance screen that is open. */
++export const takeMarkMessagesDownWith = (dismiss) => { takeDown = dismiss; };
++
++/** A live mark does not say whether there was one before it, so it is not told of one. */
++export const markSavedTitle = (event) => (event.evidence?.priorMark ? 'Attendance correction saved' : 'Attendance recorded');
++
++export const sayMarkSaved = (toastSuccess, event) => {
++  // One the keyboard is on stays, so its place is not lost.
++  if (!globalThis.document?.activeElement?.closest?.('.mm-toast')) takeDown(last);
++  last = toastSuccess(markSavedTitle(event), event.evidence?.priorMark
++    ? 'The prior mark stays in the record; any earned extension was reconciled.'
++    : 'Any earned extension was reconciled.');
++};
++
+ export default resolveStudentExtension;
+diff --git a/tests/browser/teacherWorkflow/privateControlsJourneys.mjs b/tests/browser/teacherWorkflow/privateControlsJourneys.mjs
+index ac2ece20a1..d86452463d 100644
+--- a/tests/browser/teacherWorkflow/privateControlsJourneys.mjs
++++ b/tests/browser/teacherWorkflow/privateControlsJourneys.mjs
+@@ -36,6 +36,9 @@
+ //       saved in one request, the browser writes nothing itself, the private
+ //       record holds exactly that cutoff and no attendance stub, and the
+ //       line under the student now says the lesson is open for them.
++//   P9  attendance marks one after another leave one message up, not a pile over
++//       the students still to mark; each is said, and one the keyboard is on
++//       stays.
+ //   P5  the administrator's staged workflow: the stages, the backfill, the
+ //       cutover (attested), retirement refused until the gates pass and then
+ //       only typed and attested, the strip's dry run and — separately — the
+@@ -464,6 +467,53 @@ const dolJourney = async (mode, viewport) => {
+   await context.close();
+ };
+ 
++/* --------------------------------------------------------------- P9 */
++
++const attendanceMessageJourney = async (viewport) => {
++  const label = `P9 ${viewport.width}`;
++  const context = await deviceContext(viewport);
++  const { page, errors } = await openTeacher(context, 'retired');
++  await page.locator('nav[aria-label="Teacher dashboard navigation"] button[title="Attendance History"]').evaluate((button) => button.click());
++  const mark = (name) => page.getByRole('main').getByRole('button', { name, exact: true });
++  await mark('Late').first().waitFor({ timeout: 30_000 });
++  const saved = () => page.evaluate(() => window.__mmHarnessStore.paths('studentSupportEvents/').length);
++  const before = await saved();
++  // Each time the words are drawn: what a screen reader is told.
++  await page.evaluate(() => {
++    window.__mmSaid = 0;
++    new MutationObserver((records) => records.forEach((record) => record.addedNodes.forEach((node) => {
++      if (node.matches?.('.mm-toast')) window.__mmSaid += 1;
++    }))).observe(document.querySelector('.mm-toast-viewport'), { childList: true, subtree: true });
++  });
++  const messages = page.locator('.mm-toast');
++  let most = 0;
++  for (let at = 0; at < 4; at += 1) {
++    await mark(at % 2 ? 'Late' : 'Present').nth(at).focus();
++    await page.keyboard.press('Enter');
++    for (let wait = 0; wait < 40 && await saved() < before + at + 1; wait += 1) await settle(page, 50);
++    await settle(page, 300);
++    most = Math.max(most, await messages.count());
++  }
++  expect(label, (await saved()) === before + 4, `four marks saved (${await saved() - before})`);
++  expect(label, most === 1, `one message up at a time (${most})`);
++  expect(label, (await page.evaluate(() => window.__mmSaid)) === 4, `each was said (${await page.evaluate(() => window.__mmSaid)})`);
++  // A first mark and a correction say different things, and share the one message.
++  await mark('Late').nth(0).focus();
++  await page.keyboard.press('Enter');
++  for (let wait = 0; wait < 40 && await saved() < before + 5; wait += 1) await settle(page, 50);
++  await settle(page, 300);
++  expect(label, (await messages.count()) === 1 && /correction/.test(await text(messages.first())), `a correction takes the first mark's place (${await messages.count()} up)`);
++  // The keyboard on its close button, and one more mark saved meanwhile: it is not taken from under the keyboard.
++  await messages.last().getByRole('button').focus();
++  await mark('Present').nth(4).evaluate((button) => button.click());
++  for (let wait = 0; wait < 40 && await saved() < before + 6; wait += 1) await settle(page, 50);
++  await settle(page, 300);
++  expect(label, await page.evaluate(() => Boolean(document.activeElement?.matches('.mm-toast__close'))), 'the close button keeps the keyboard when another mark is saved');
++  expect(label, errors.length === 0, `no page errors (${errors.slice(0, 2).join(' | ')})`);
++  await page.screenshot({ path: path.join(ARTIFACTS, `p9-${viewport.width}.png`) });
++  await context.close();
++};
++
+ /* --------------------------------------------------------------- P6 */
+ 
+ const extraTimeJourney = async (mode, viewport) => {
+@@ -626,6 +676,7 @@ for (const viewport of VIEWPORTS) {
+     runs.push([`P6 ${mode} ${viewport.width}`, () => extraTimeJourney(mode, viewport)]);
+   }
+   runs.push([`P5 ${viewport.width}`, () => adminJourney(viewport)]);
++  runs.push([`P9 ${viewport.width}`, () => attendanceMessageJourney(viewport)]);
+ }
+ const only = process.env.ONLY ? new RegExp(process.env.ONLY) : null;
+ for (const [name, run] of runs) {
+diff --git a/tests/platform/attendanceMarksOneMessage.test.mjs b/tests/platform/attendanceMarksOneMessage.test.mjs
+new file mode 100644
+index 0000000000..a2a207d812
+--- /dev/null
++++ b/tests/platform/attendanceMarksOneMessage.test.mjs
+@@ -0,0 +1,152 @@
++// SAVED ATTENDANCE MARKS SHOW ONE MESSAGE AT A TIME (accessibility review, F63; platform/attendance/extensionReconciliation.js).
++//
++// Marks one after another piled their messages over the students still to mark. A saved mark's message now takes the
++// last one's place. A mark that failed, an extension that would shorten and every other screen's message are as before.
++import test, { after, afterEach, before, beforeEach } from 'node:test';
++import assert from 'node:assert/strict';
++import fs from 'node:fs';
++import path from 'node:path';
++import { createServer } from 'vite';
++import { RERENDERING_SHIM, findElement } from './helpers/rerenderingComponent.mjs';
++
++const root = path.resolve(import.meta.dirname, '../..');
++let loader;
++let mount;
++let Provider;
++let controls;
++let buildEvent;
++let takeDownWith;
++let view;
++before(async () => {
++  loader = await createServer({
++    configFile: false, root, appType: 'custom', logLevel: 'silent',
++    server: { middlewareMode: true, hmr: false, watch: null }, optimizeDeps: { noDiscovery: true, include: [] }, esbuild: { jsx: 'automatic' },
++    resolve: { alias: [{ find: /^react(?:\/jsx-(?:dev-)?runtime)?$/, replacement: RERENDERING_SHIM }] },
++    plugins: [{
++      name: 'stand-ins', enforce: 'pre',
++      load: (id) => {
++        if (/\/src\/firebase(?:App)?\.js$/.test(id)) return 'export const db = {}; export const functions = {}; export const auth = {}; export const app = {}; export default {};';
++        // How many extensions a mark would shorten is stood in for; what is said is the app's own.
++        if (!id.endsWith('/platform/attendance/extensionReconciliation.js')) return null;
++        const source = fs.readFileSync(id, 'utf8');
++        const stoodIn = source.replace('export const reconcileAssignmentExtensionsForCorrection = (', 'export const reconcileAssignmentExtensionsForCorrection = () => Array.from({ length: globalThis.__wouldShorten || 0 }, () => ({ assignment: {}, resolution: { reviewNeeded: true } }));\nexport const unused = (');
++        assert.notEqual(stoodIn, source);
++        return stoodIn;
++      },
++    }],
++  });
++  const load = (file) => loader.ssrLoadModule(file);
++  Provider = (await load('/src/ui/Toast.jsx')).ToastProvider;
++  ({ mount } = await load(RERENDERING_SHIM));
++  controls = (await load('/src/app/teacher/controls/attendanceExtensionControls.js')).createAttendanceExtensionControls;
++  buildEvent = (await load('/src/platform/attendance/attendanceHistory.js')).buildAttendanceHistoryEvent;
++  takeDownWith = (await load('/src/platform/attendance/extensionReconciliation.js')).takeMarkMessagesDownWith;
++  globalThis.window = { addEventListener() {}, removeEventListener() {} };
++});
++after(async () => { delete globalThis.window; delete globalThis.__wouldShorten; await loader?.close(); });
++beforeEach((t) => {
++  t.mock.timers.enable({ apis: ['setTimeout', 'Date'] });
++  view = mount(Provider, { children: null });
++  takeDownWith((id) => view.output.props.value.dismissToast(id));
++});
++afterEach(() => view.unmount());
++
++const shown = () => {
++  const all = [];
++  const walk = (node) => {
++    if (Array.isArray(node)) node.forEach(walk);
++    else if (node?.props?.toast) all.push(node.props.toast);
++    else if (node?.props) walk(node.props.children);
++  };
++  walk(findElement(view.output, (node) => node.props.className === 'mm-toast-viewport'));
++  return all.map(({ title, message }) => [title, message]);
++};
++const FIRST = ['Attendance recorded', 'Any earned extension was reconciled.'];
++const CORRECTION = ['Attendance correction saved', 'The prior mark stays in the record; any earned extension was reconciled.'];
++/** One mark, saved through the app's own handler and said through its own messages. */
++let saved = 0;
++const mark = (priorMark, { save = async ({ event }) => { saved += 1; return { ...event, id: `e${saved}` }; }, options } = {}) => {
++  const api = view.output.props.value;
++  const [, , record] = controls(
++    (...words) => api.toastError(...words), (...words) => api.toastInfo(...words), (...words) => api.toastSuccess(...words), { role: 'teacher', email: 'pat@school.example' },
++    [{ classId: 'c1', period: 'Period 1' }], [], () => ({ recordStudentSupportEvent: save }), null, null, () => {},
++  );
++  return record(buildEvent({ student: { id: 'u-ada', firstName: 'Ada', lastName: 'Rivera' }, classId: 'c1', classPeriod: 'Period 1', dateKey: '2026-11-30', nowValue: 1, mark: 'late', priorMark }), options);
++};
++
++test('marks one after another leave one message up, with the last one\'s words', async () => {
++  await mark(null);
++  assert.deepEqual(shown(), [FIRST]);
++  await mark(null);
++  assert.deepEqual(shown(), [FIRST]);
++  await mark('present');
++  assert.deepEqual(shown(), [CORRECTION]);
++  await mark(null);
++  assert.deepEqual(shown(), [FIRST]);
++});
++
++test('the message that takes the place is up for its own whole time', async (t) => {
++  await mark(null);
++  t.mock.timers.tick(4000);
++  await mark(null);
++  t.mock.timers.tick(4000);
++  assert.deepEqual(shown(), [FIRST]);
++  t.mock.timers.tick(1100);
++  assert.deepEqual(shown(), []);
++});
++
++test('a mark that failed keeps its own message, and so does the next that fails', async () => {
++  const fail = { save: async () => { throw new Error('No connection.'); } };
++  const { error } = console;
++  console.error = () => {};
++  try {
++    await mark(null);
++    await mark(null, fail);
++    await mark(null, fail);
++    await mark('present');
++  } finally { console.error = error; }
++  const failed = ['Could not save the attendance record', 'No connection.'];
++  assert.deepEqual(shown().sort(), [CORRECTION, failed, failed].sort());
++});
++
++test('two extensions that need a look are both said, and stay when the next marks are saved', async () => {
++  globalThis.__wouldShorten = 1;
++  await mark('present');
++  await mark('present');
++  globalThis.__wouldShorten = 0;
++  await mark(null);
++  await mark('present');
++  const review = ['Attendance correction saved', '1 extension would have shortened — review before changing.'];
++  assert.deepEqual(shown(), [review, review, CORRECTION]);
++});
++
++test('every other message is as it was: the same words twice are two messages, and a mark takes none of them down', async () => {
++  const { toastSuccess } = view.output.props.value;
++  toastSuccess('Saved', 'The list is saved.');
++  toastSuccess('Saved', 'The list is saved.');
++  await mark(null);
++  await mark(null);
++  assert.deepEqual(shown(), [['Saved', 'The list is saved.'], ['Saved', 'The list is saved.'], FIRST]);
++});
++
++test('a quiet record says nothing and takes nothing down', async () => {
++  await mark(null);
++  await mark('present', { options: { quiet: true } });
++  assert.deepEqual(shown(), [FIRST]);
++});
++
++test('a message the keyboard is on stays when another mark is saved', async () => {
++  await mark(null);
++  globalThis.document = { activeElement: { closest: (selector) => (selector === '.mm-toast' ? {} : null) } };
++  try { await mark('present'); } finally { delete globalThis.document; }
++  assert.deepEqual(shown(), [FIRST, CORRECTION]);
++});
++
++test('each attendance screen hands over the way to take a message down: today\'s, the new view\'s and the live one', () => {
++  const read = (file) => fs.readFileSync(path.join(root, `src/components/teacher/${file}.jsx`), 'utf8');
++  const history = read('AttendanceHistoryPanel');
++  assert.match(history, /<section style=\{\{ marginBottom: 24 \}\}>\s*<OneMarkMessage \/>/, 'the screen teachers use today');
++  assert.match(history, /return nv \? <OneMarkMessage><NewViewScreens /, 'the new view\'s');
++  assert.match(history, /useEffect\(\(\) => \{ takeMarkMessagesDownWith\(dismissToast\); \}/);
++  assert.match(read('LiveAttendancePanel'), /said\.takeMarkMessagesDownWith\(dismissToast\)/);
++});
