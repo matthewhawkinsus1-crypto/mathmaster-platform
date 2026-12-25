@@ -2,6 +2,30 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## 25 December 2026, 16:47 UTC: Case review's waiting words, and the solver's fourteen, on main: both TAKE
+
+### 1. `CASE-REVIEW-WAITING-WORDS`: TAKE (O50)
+
+**Covers:** `claude/lane-demo-evidence-screens` at `ebef07a930`, sha256 `1cc54879a805`, on main `ec2d0ec5700a`. My tree is the lane's, `14d3cc5ee4b5`. Ledger 0; order test and own tests 19 of 19. Read as new code.
+
+- While a closed lesson's answers wait for the teacher, its status reads "Answers waiting for a decision", not "Missing", and its unanswered questions "No answer counted": on the screen, in print and in the file.
+- **On the emulator, run by me:** a real late answer, held, then listed, then declined: Missing, then waiting, then Missing again. No answer leaves the server.
+- The server sends one more number for each lesson. A page without the server's change, and the server's change without the page, each read as today.
+- **What will still look odd, and the note says so:** Summary counts that lesson as "missing (no answers…)" beside it. That waits for the owner's word on the larger patch.
+- It needs a server release: `loadStudentCaseEvidence`.
+
+### 2. The solver as a support, fourteen patches: TAKE, switched off (O38; O9, second half)
+
+**Covers:** `claude/lane-solver-anywhere-design` at `f0f18f6bc`, `slice-patches/restack-bbd2fce5/`, the table in `ROWS.txt`, on main `bbd2fce5a9fd`. I rebuilt all fourteen in order: every tree is the lane's, the last `3299c8e3ab1c`; with the records for one pull request `a48706f90970`. Ledger 0 at each step and in one step; the order test and each patch's own tests pass, none skipped.
+
+- **3B, `c75de707fe19`, in the grading code: CONFIRMED.** Main gave the same function one more argument. Both are there now, by name, in both places; no other line of the patch differs from the one I took.
+- **1B, `454fc6742d81`: CONFIRMED.** One line more in its test: the scan also reads the file main moved five lines to.
+- **4, 5B, 5C and 5D: CONFIRMED,** the same lines. **0, 1, 2, 3A, 5A, 5E, 5F:** the same files.
+- **6, `552c7b67ef5f`, new: TAKE.** Once students have work the switch stands as the lesson is stored and cannot be pressed, with one sentence that says why and what to do. If the teacher moved it before that was known it goes back, and nothing else in the review does. My three breaks (it shows the teacher's move, it is not locked, it is never put back) are each red.
+- **First load by content:** 0 bytes, no file changed, on all three pages. The switch is off for every district.
+
+**Not run by me, and the lane has them queued:** the near tests, the tool job, the nine emulator suites that mark work, the browser jobs with `polish-screens`. 3B touches marking, so its emulator suites must be green before READY.
+
 ## 25 December 2026, 16:40 UTC: the keyboard lane's four, one with a change; four more lanes' files, on main's tip
 
 **Bases:** main `ec2d0ec5700a` unless said; it differs from `bbd2fce5a9fd` by #1006 alone, three files, none of these patches'. Every tree rebuilt; where the lane gave a tree on `bbd2fce5a9fd` I rebuilt or compared that too, and it is the lane's. Ledger from main 0, order test and own tests pass, none skipped, for each. **Each still owes its lane's CI jobs with `polish-screens`.**
