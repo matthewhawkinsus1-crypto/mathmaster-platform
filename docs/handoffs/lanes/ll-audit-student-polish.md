@@ -4,6 +4,36 @@ The audit lane for the student polish patches. It builds nothing and fixes nothi
 
 ## Verdicts
 
+### 25 Dec 23:50 UTC: the state on the third set, `07714767a9ef` (tree `8ef84cfa0259`)
+
+Every file below applies there unchanged; I built each tree myself, ledger 0 over each whole set. This entry replaces the rows of the one below it where they differ.
+
+| Lane, patches | Verdict | End tree there |
+| --- | --- | --- |
+| Row 167, the six: A `fd29aef5e669`, B, Bell, L `fbef39a8718f`, bar, sixth `dc63cf64e4c1` | TAKE. My TAKE of the older sixth, `85e273ffdf0b`, was wrong and is withdrawn: it turned `touchSurvivesScreenshots` red. The new cut passes it | `5740f3456ec5` |
+| Worksheet lane, the question row at larger browser text `eff158cdb04e`, then its join `c9e0228dff5d` | TAKE, in one step with the sixth | `4c3493de7a8b` |
+| Worksheet lane, a page opens at its top `98b28ce663ed` | TAKE | `263ebf440c6e` |
+| Student walk, the seven: 1 `842632059494`, 5 `bbdba141ac79`, the rest as before | TAKE | `2280bfe85550` |
+| Student walk 10 `0ed0667bb98d`, 11 `1359e0b5453a`, 12 `35532248eafe`, 13 `ce36b42b0e65` | TAKE once the owner says yes. 13 rewrites a record of 5: one step with it | `9812b07fbfe8` |
+| Student screens, 01 to 20b (`on-third-set/`) | TAKE | `6ace21531359` |
+| Student screens 21 to 24 | TAKE once the owner says yes | `3311c8a900c1` |
+| Safari: download `42eb71fdec0b`, drag `1e4860baa07a` | TAKE | with the next: `f9f08aadf535` |
+| Safari: no countdown at the end of class `bbc020ed2e0a` | TAKE once the owner says yes | the same |
+| Safari: Break it down in sight `71355b85b17a` | TAKE WITH CHANGE once the owner says yes (below) | not built: a new cut is owed |
+| Secure-test lane: the sheet's four, joined `5aec4bd0007f` | TAKE | `beec948d6de1`, after the scratchpad patch |
+
+**The question row at larger text.** 28 sizes for two students, with the patch and without: the label was under a button in 24 of 56, and is in none. A phone held upright is the same at every text size. Its cost: on a phone held sideways at 150% or 200% the row takes a second line, up to 57px.
+
+**A page opens at its top.** A list of 47 left at its end: every page opened by a press starts at 0 (without it, up to 3044px down). Back and Forward return to the pixel, also when Back is pressed at once. A half answered question keeps its answer through Back, Forward and Grades.
+
+**The one word in `weeklyPathGrade.mjs`** (20b): one word inside a sentence; no line a grade is computed from. Its tests before and after 1146 and 1148 (its own two are new), the emulator suite 53 and 53. Only the student's page makes the sentence, so the website alone shows it.
+
+**No countdown.** A student with that support reads "The bell is soon." and no clock is left on the screen; every other student reads and sees the same as before.
+
+**Break it down.** The fault is real and the cure works, but with the steps left open a student who typed lost the keypad: at 360 x 740, 18 of 25 keys in sight became 6. The change: while the keypad is open the card goes back to its quarter, half a second later. My first form of it had no delay and was wrong: the card shrank under the finger and the same tap typed a digit. With the delay the tap types nothing, in 20 of 20, and typing is as today or better. The cost for the owner's question: that student's answer box starts 71 to 162px lower, and on a phone about 667 high or less it can start out of sight.
+
+**Ran:** the platform suite's own files over everything I had passed, joined on `28507a816231`: 24,485 passed, none failed, 2 skipped. On `1d0c8fcc1c88`, the row 167, larger-text, walk, Safari and page-top patches joined: 4,872 of 4,872 source-wide and near tests. No code clash between lanes. **Not run:** Safari's own engine, a real phone, the fourth set, and the student-screens and sheet recuts under the full suite there (their code is what I ran before). The nine red tests of the older base are mended.
+
 ### 25 Dec 21:13 UTC: student walk on `92c7fee40ce2`
 
 | Patch | sha256 | Verdict |
