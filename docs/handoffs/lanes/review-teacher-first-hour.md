@@ -857,6 +857,20 @@ The answer box asks the step whether it may take the cursor. Yes as a part opens
 
 `pass3-student-screens-2` PASS, 19 commands. `browser-accessibility-keyboard-and-names`: 24 commands 0, and `calculatorKeyboard.mjs` red once, "1366x768: ArrowUp moves up". Run again alone, eight times on main and eight with the nine: 0 every time. The check waits a fixed 80 thousandths of a second after the key and the unit suite ran beside it, so timing is likely; not proved.
 
+## On main `bbd2fce5a9fd` (#961), 25 December, 15:45 UTC: two pieces of the new work order
+
+**`new-view-keeps-shared-button-look` `806312391fd9`,** tree alone `8390af6a3df3`. New teacher view, a fault polish set A left on main: on TEKS & Mastery nothing marked which of the six views was open, and on Tests "Submit", which ends a student's test, was drawn like "+5 min" beside it.
+
+- **Cause and cure:** three rules in `teacherNext.css` that dress bare controls also drew over the shared `tw-` classes. They now leave those alone, and are no stronger than before for the bare ones. No word changes. The usual view does not change.
+- **Found by** the teacher-data lane, whose browser check was used here. New view and usual view, 1366 and 390: **main alone fails 4 of 8, with the patch 0 of 8.**
+- **Pictures, 1366:** [Mastery on main](review-teacher-first-hour/look-mastery-main.png), [mended](review-teacher-first-hour/look-mastery-mended.png); [Tests on main](review-teacher-first-hour/look-tests-main.png), [mended](review-teacher-first-hour/look-tests-mended.png).
+- **Own tests:** 2; five breaks, red each time.
+- **Not owner-gated in this lane's reading:** it gives back the look the owner approved with set A.
+
+**`export-says-late-answers-wait-3-over-0ebb70319` `fd78087eea1c` (O77, OWNER-GATED)** applies on this main with the same sha256; tree alone `31abe9f4a196`.
+
+**Both together, in that order:** tree `d713b37b2aac`. Ledger over the set 0, `switchLedger.test.mjs` 0, first load by content 0 bytes on all three pages, 1,418 tests in the 106 platform files that read these screens pass. Four browser jobs are running. No full suite.
+
 ## The cheap check on the firm base `0ebb7031917e`, 15:14 UTC, 24 December
 
 Tree `62ee00308b54`: main `0949942742b6` with #994, #955, #960, #962 and polish set A. Nothing was cut; no suite or browser job was run. Trees are each patch alone.
