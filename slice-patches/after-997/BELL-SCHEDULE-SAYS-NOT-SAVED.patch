@@ -1,4 +1,4 @@
-From 3c4c6b04553766785392a498a59368646c32df8d Mon Sep 17 00:00:00 2001
+From 085b524911daf50ac9568ffbdd20cd5258680a38 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 16:06:25 +0000
 Subject: [PATCH] The bell schedule says when it did not save
@@ -7,26 +7,28 @@ Box a: waits for the owner's yes, the pop-up's title included (docs/plans/switch
 
 Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
 ---
- .../notes/bell-schedule-says-not-saved.md     | 11 +++++++++
+ .../notes/bell-schedule-says-not-saved.md     | 13 +++++++++++
  .../controls/classSettingsControls.js.json    |  1 +
  .../teacher/controls/classSettingsControls.js | 23 +++++++++++--------
  .../refusedControlsInWordsJourneys.mjs        | 11 +++++++++
- 4 files changed, 37 insertions(+), 9 deletions(-)
+ 4 files changed, 39 insertions(+), 9 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/bell-schedule-says-not-saved.md
 
 diff --git a/docs/plans/switch-ledger/notes/bell-schedule-says-not-saved.md b/docs/plans/switch-ledger/notes/bell-schedule-says-not-saved.md
 new file mode 100644
-index 000000000..7be521035
+index 000000000..dbcfa4b31
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/bell-schedule-says-not-saved.md
-@@ -0,0 +1,11 @@
+@@ -0,0 +1,13 @@
 +# The bell schedule says when it did not save (lane: polish fixes)
 +
 +Box **a**, a visible change with no switch. It waits for the owner's own yes to merge, and to the pop-up's title, which is new.
 +
-+**What was wrong:** a teacher pressed "Save A/B Schedule", the save was refused or the internet was down, and the screen said nothing. The new times stayed on the page, so they looked saved.
++**What was wrong:** a teacher pressed "Save A/B Schedule", the save was refused, and the screen said nothing. The new times stayed on the page, so they looked saved.
 +
-+**What changes:** a pop-up says "Could not save the A/B schedule", and under it "Something went wrong on our side. Try again in a moment." With no internet: "Can't reach MathMaster right now. Check the Wi-Fi and try again." The times stay on the page, so the teacher can press Save again.
++**What changes:** a pop-up says "Could not save the A/B schedule", and under it "Something went wrong on our side. Try again in a moment." The times stay on the page, so the teacher can press Save again.
++
++**Not mended here:** with no internet the save waits on the device and is sent when the connection returns, and the screen still says nothing until then.
 +
 +**What does not:** what is saved, who may save it, and the message when it does save.
 +

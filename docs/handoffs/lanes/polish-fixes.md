@@ -306,10 +306,12 @@ Set A, files 5 to 11, the held screen line and the live tile maths are on main (
 2. **Row 586, MASTERY-LEAVES-OUT-UNANSWERED, built, with audit nine.** The words are Q463's. It no longer waits for row 37: the two go together.
 3. **Row 241, REFUSED-SETTINGS-IN-WORDS, built, with audit nine.** Owner-gated. The files are in `src/app/teacher/controls/`; no open pull request has them, and the top twenty lane's held patch for contacts does not touch them.
 4. **BELL-SCHEDULE-SAYS-NOT-SAVED, built, with audit nine.** A refused "Save A/B Schedule" said nothing, so the new times looked saved. Owner-gated, its title included.
-5. **My Math Path, when the check of what is published fails, waits for #1003, #1005 and #1006,** which hold its files.
+5. **A save that waits for the internet should say so, next.** Found by audit nine. The app keeps a copy of the database on the device, so with no internet a bell schedule, a course setting, an attendance mark or a class control neither saves nor fails: the screen says nothing and the change is sent when the connection returns. The note of `REFUSED-CONTROLS-IN-WORDS`, already on main, says otherwise for the controls that write directly. The words are the owner's.
+6. **My Math Path, when the check of what is published fails, waits for #1003, #1005 and #1006,** which hold its files.
 
 ## For the owner
 
 - May the four patches in `slice-patches/after-997/` merge? Recommended: yes.
 - When the A/B schedule does not save, the pop-up's title: "Could not save the A/B schedule". Recommended: yes. Under it, the sentence already approved.
+- When a change waits for the internet, a teacher could read: "Not sent yet. It will be sent when the internet is back. Keep this page open." Recommended: yes.
 - When My Math Path cannot check which practice is ready, a student reads "Practice for this skill is being prepared", which is not true. Recommended: "We could not check which practice is ready. Open this page again."

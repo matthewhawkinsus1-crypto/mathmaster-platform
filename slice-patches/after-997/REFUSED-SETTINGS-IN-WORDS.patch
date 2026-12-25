@@ -1,4 +1,4 @@
-From 23b17844cc26fbbb8426d7de5ff388733e142058 Mon Sep 17 00:00:00 2001
+From f1c8b16850fb850de4455605cc600acfd5415e93 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 16:19:55 +0000
 Subject: [PATCH] A setting or a mark that is refused says so in words, not the
@@ -8,7 +8,7 @@ Row 241. Box a: waits for the owner's yes (docs/plans/switch-ledger/notes/refuse
 
 Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
 ---
- .../notes/refused-settings-in-words.md        | 13 +++
+ .../notes/refused-settings-in-words.md        | 15 ++++
  .../controls/assignmentDeleteControls.js.json |  6 ++
  .../assignmentLibraryControls.js.json         |  4 +
  .../attendanceExtensionControls.js.json       |  4 +
@@ -25,7 +25,7 @@ Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
  .../refusedControlsInWordsJourneys.mjs        | 23 +++++-
  tests/platform/refusedInWords.test.mjs        | 11 +++
  .../platform/refusedLifecycleInWords.test.mjs | 82 +++++++++++++++++++
- 17 files changed, 183 insertions(+), 18 deletions(-)
+ 17 files changed, 185 insertions(+), 18 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/refused-settings-in-words.md
  create mode 100644 docs/plans/switch-ledger/src/app/teacher/controls/assignmentDeleteControls.js.json
  create mode 100644 docs/plans/switch-ledger/src/app/teacher/controls/classSettingsControls.js.json
@@ -34,17 +34,19 @@ Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
 
 diff --git a/docs/plans/switch-ledger/notes/refused-settings-in-words.md b/docs/plans/switch-ledger/notes/refused-settings-in-words.md
 new file mode 100644
-index 000000000..283b8f284
+index 000000000..78f73eec6
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/refused-settings-in-words.md
-@@ -0,0 +1,13 @@
+@@ -0,0 +1,15 @@
 +# A setting or a mark that is refused says so in words (lane: polish fixes, row 241)
 +
 +Box **a**, a visible change with no switch. It waits for the owner's own yes to merge. The words are the ones the owner approved for the class controls (`refused-controls-in-words.md`).
 +
 +**What was wrong:** when some changes did not save, the teacher's pop-up gave the database's own words. "Could not save the attendance record" had under it "Missing or insufficient permissions."
 +
-+**What changes:** it says "Something went wrong on our side. Try again in a moment." With no internet: "Can't reach MathMaster right now. Check the Wi-Fi and try again." This is for course settings, marking periods, attendance marks, support notes, attendance extensions, moving a student to another class, archiving, pausing or deleting an assignment, archiving several at once, and a Path recommendation for one student. When the delete window cannot check for student work, it says "Could not check this assignment for student work." and then the same sentence.
++**What changes:** it says "Something went wrong on our side. Try again in a moment." This is for course settings, marking periods, attendance marks, support notes, attendance extensions, moving a student to another class, archiving, pausing or deleting an assignment, archiving several at once, and a Path recommendation for one student. When the delete window cannot check for student work, it says "Could not check this assignment for student work." and then the same sentence.
++
++**With no internet:** what goes through our server (archiving, pausing, deleting and its check, moving a student to another class, a Path recommendation) says "Can't reach MathMaster right now. Check the Wi-Fi and try again." Course settings, marking periods, attendance marks and extensions, and support notes still say nothing: they wait on the device and are sent when the connection returns, as before.
 +
 +**What does not:** the pop-up's title, when a change is refused, and any sentence MathMaster itself wrote about why.
 +

@@ -1,6 +1,6 @@
 # After #997: four patches on main `bbd2fce5a9fd`
 
-Second cut of files 1 and 3, after audit nine: a percent sign and an amount of money no longer show as code, and three more places (archiving several at once, the delete window's check, a Path recommendation) no longer show the raw error. Files 2 and 4 are byte for byte the first cut.
+Third cut, after audit nine. Second: a percent sign and an amount of money no longer show as code, and three more places (archiving several at once, the delete window's check, a Path recommendation) no longer show the raw error. Third: the notes of files 3 and 4 only, which now say what still happens with no internet. No code changed in the third.
 
 Apply in this order with `git am`. Files 1 to 3 also apply to main by themselves; file 4 goes on top of file 3. Each waits for the owner's own yes.
 
@@ -8,8 +8,8 @@ Apply in this order with `git am`. Files 1 to 3 also apply to main by themselves
 | --- | --- | --- | --- | --- |
 | 1 | `MATH-SIGNS-IN-WORDS.patch` | `cda053e954509b65f9edbc23eadcf5d26da404f7e4824e8b9075a6e92ce617b2` | `210f58e698e3c78c15e707400fdc95d334475187` | `../pictures/math-signs-in-words.jpg` |
 | 2 | `MASTERY-LEAVES-OUT-UNANSWERED.patch` | `d2a62e52a7bf14bda81a7491ec36c61286f14dcc85b76493f94a9ba4de2040d4` | `aa1a82d8a7b4f96ed19a8d3c85a1363d42979d27` | `../pictures/mastery-leaves-out-unanswered.jpg` |
-| 3 | `REFUSED-SETTINGS-IN-WORDS.patch` | `7adcd4fed4b2ef23973f6b4ff0550c7cc2c8bb4e800486de6971e640f5880351` | `649038428a0ea4d4d06e3ffb5622648dc8794299` | `../pictures/refused-settings-in-words.jpg` |
-| 4 | `BELL-SCHEDULE-SAYS-NOT-SAVED.patch` | `a8f547c1f62698ac4bfe3ea8a5a9babcd5cac8711b5aa954792d3c574ceafeda` | `5ae56da32b00b52806ef9ff93a6eecc027ed163c` | `../pictures/bell-schedule-says-not-saved.jpg` |
+| 3 | `REFUSED-SETTINGS-IN-WORDS.patch` | `decac7f47f42edaddce28573933a43a72fb739909403cbd916488f8bb4433a48` | `bf42fb78c7c47a41e2d989a89f366766a5cd5ae1` | `../pictures/refused-settings-in-words.jpg` |
+| 4 | `BELL-SCHEDULE-SAYS-NOT-SAVED.patch` | `617be66eabcea59859aa001315daa8ca8525733d78fb2e69d89ef044cccfef03` | `705dc1b5f7e5e30cf36498943ec1288ff3fd2a17` | `../pictures/bell-schedule-says-not-saved.jpg` |
 
 **What a person sees change**
 
@@ -24,7 +24,7 @@ Apply in this order with `git am`. Files 1 to 3 also apply to main by themselves
 - First load, gzip, the four together against main: sign-in 137,208 to 137,205; student Home 665,438 to 665,437; teacher Home 781,898 to 781,877. Within the budget.
 - Tests that name the files touched, on the end tree: 3,067, all pass. The browser checks fail on the old code for each patch. The made-up school refuses archiving before it is sent, so `refusedLifecycleInWords.test.mjs` holds that part by running the controls.
 - Patch 1 compared old and new over 142,294 texts in our files: 1,562 read differently, and every one of them showed code before.
-- The CI job `polish-screens` on the end tree: running.
+- The CI job `polish-screens`: running on tree `5ae56da32b00`, which differs from the end tree by those two notes only.
 - Not run here: the full suite and the emulator suites.
 
 **With row 37** (`MASTERY-MATRIX-SAYS-WEIGHTED`, another lane): it applies on top of patch 2 with `git am -3`, and the ledger stays at 0.
