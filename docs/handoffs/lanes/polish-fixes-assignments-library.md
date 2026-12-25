@@ -2,6 +2,12 @@
 
 Newest first.
 
+## 2026-12-25, 19:00 UTC: audit three takes this lane's next three pieces
+
+**In full, 19:00 UTC:** "Audit three. AFTER-SET-B-THREE 422cdd6ad0e2, tree 31718b84b150 on set B's 25a2b014ac67: TAKE, ledger 0, 112 of 112 tests; the review before assigning in it still needs the owner's yes. O49 beside datesFormFocus: two separate paths, as you read it, since beginAssignLibraryAssignment clears libraryNavigation first. Driven by keyboard in both teacher views at 1366x768: the lesson pressed has the keyboard on its name, and "Assign to class" lands in its dates form. Wide tests, first load and browser jobs remain yours."
+
+That is the cut before the button cure went into set B. The cut on the new end tree (`1c6b14c4c409`, tree `d4f0eaec4a72`) has the same lines and is sent for a hash and a tree.
+
 ## 2026-12-25, 19:00 UTC: SET B takes one more part; 50 commits, new end tree
 
 **The lead, 19:01 UTC, in short:** take the first-hour lane's button cure into set B just before row 20 (`new-view-keeps-shared-button-look-over-1013.patch`, `4ac2274ce442`). Audit three took its older cut and is asked to confirm this one.
