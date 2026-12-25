@@ -22,6 +22,7 @@ import { smallButtonStyle } from './liveMonitorStyles.js';
 import {
   assignmentIsForStudent,
   getDOLState,
+  getPeriodWindow,
   getWarmupState,
 } from '../../assignmentLifecycle.js';
 import { buildWalkthroughMonitor, WALKTHROUGH_STATUS } from '../../platform/teacher/walkthroughMonitor.js';
@@ -36,6 +37,7 @@ import {
   buildLiveAttendanceEvent,
   localAttendanceDateKey,
   normalizeLiveAttendance,
+  testOpenLine,
 } from '../../platform/teacher/liveAttendance.js';
 import { studentsInClass } from '../../../functions/shared/classModel.mjs';
 import { suggestMovesForClass } from '../../platform/teacher/liveCoaching.js';
@@ -292,7 +294,7 @@ function StudentTile({
           )}
         </>
       ) : (
-        <div style={{ fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-text-muted)' }}>{row.leftLesson ? [row.leftLesson.assignmentTitle, `${row.leftLesson.answered} answered`].filter(Boolean).join(' · ') : 'No assignment open'}</div>
+        <div style={{ fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-text-muted)' }}>{row.leftLesson ? [row.leftLesson.assignmentTitle, `${row.leftLesson.answered} answered`].filter(Boolean).join(' · ') : row.nothingOpen ? row.headline : 'No assignment open'}</div>
       )}
 
       {suggestion && (
@@ -789,8 +791,9 @@ export default function LiveClassMonitor({
   }), [assignments, activeClassId, activeClassPeriodLabel, eligibilityMinute, gradingPeriodSettings]);
   const eligibleAssignmentIds = useMemo(() => new Set(eligibleAssignments.map((assignment) => String(assignment.id))), [eligibleAssignments]);
   const teachableAssignments = eligibleAssignments;
-  // The class has nothing it can open, so nobody in it is late (liveAttendance.js).
-  const nothingOpen = Boolean(activeClassId) && eligibleAssignments.length === 0;
+  // The class has nothing it can open, or is sitting a Test, so nobody in it is late (liveAttendance.js).
+  const testLine = testOpenLine(eligibleAssignments, activeClassId, getPeriodWindow(classSchedule, activeClassPeriodLabel, nowValue), nowValue);
+  const nothingOpen = testLine ? 'test' : Boolean(activeClassId) && eligibleAssignments.length === 0;
 
   // Switching class starts the room over: no assignment, question position or
   // "checked" mark from the previous class may carry into this one. The
@@ -1178,6 +1181,8 @@ export default function LiveClassMonitor({
           {classStats.meanAccuracy !== null && ` · class average ${classStats.meanAccuracy}%`}
         </span>
       </div>
+
+      {testLine && <p className="tw-notice" style={{ marginBottom: 12 }}>{testLine}</p>}
 
       {/* One Tab stop, the selected tab; the panel below is what the tabs control. */}
       <div role="tablist" aria-label="Live monitoring mode" onKeyDown={moveBetweenModes} style={{ display: 'flex', gap: 7, flexWrap: 'wrap', marginBottom: 12 }}>
