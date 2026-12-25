@@ -10,6 +10,7 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 
 | Patch | sha256 | Base | Tree | Verdict |
 | --- | --- | --- | --- | --- |
+| #1014's new head `a76f6c2ec6d0` (one browser test more) and the third set's new head `e88b05442d71` (asked by the integrator) | n/a | `28507a816231` and `449684382f2a` | `696029594ccb` and `cc4bbafd5d65` (read here) | **TAKE, both.** #1014: 7 lines added to `testInClassJourneys.mjs`; the journey passes here, and with the phone fold taken out of the program three checks are red. Third set: the data map written again (its own check fails on the head before and passes now), and a merge of that same test change that is the automatic merge (hundred-and-twenty-second round) |
 | The third joined set, first part, `claude/pr-third-set-next`: what the joining could have broken (asked by the integrator) | head `449684382f2a` | the second set's head `28507a816231` | `fcad931debb5` (read here) | **TAKE for the joining.** 25 commits in a line, no merge. The Live Challenge part is the lane's newest cut (`d974ab974`), tree `0f468861d190` by my own apply; it differs from what I read only in two browser-test files, and that check passes here. Four test names gone, each replaced. Rules: `heldEvidenceEvents` and `questionRepairs` only, the same in the district draft. A repair does not release a held answer. 630 unit test files: 6,948 of 6,950, the two red also red on the base. Ledger 0, lint 0. One thing for the lanes: a repair empties a record but leaves its evidence, held or not (hundred-and-twenty-first round) |
 | The second joined set, one more: `692792e8d1e6..28507a816231`, the Work View rail's Submit is off when nothing is entered (asked by the integrator; two program lines, the integrator's) | head `28507a816231` on `claude/pr-second-set-next` | `692792e8d1e6` | `5510b7af0109` (read here) | **TAKE.** Two program lines and one test. No tool's own Check carries `aria-disabled` for another reason, and none is a focus-safe button. No loop: the observer's read changes state only when the words or the off state change. Each line put back turns the test red. Ledger 0, lint 0. **One note:** the rail's Submit, now off, is skipped by Tab; the tool's own Submit is still reached and still says why (hundred-and-twentieth round) |
 | New student view, the landing set at `211d1858c`, in place of `30b5ff738`: file 31 changed, one browser check | 31 `823a5f91d497…`; 41 `c5a12a9c2002…`, 42 `9513e823c88f…`, 44 `325317d62510…` (line numbers only); the rest as before | main `c87620a6588f` | groups 2 to 4 `7c1c4cad8279`, 5 `53c989196f05`, 6 `a2f216469837`, 7 `e2ceac04a1f8`, 8 `21d494666e6e`, 9 `6895cfe80152`, all as the README | **My words of the round before stand on these trees; file 31's change: TAKE.** The two end trees differ in one file, `tests/browser/newStudentViewQuestion.mjs`, 5 lines added, so no program line differs. The changed check passes 4 of 4; with the heading focus taken out of the program its two heading rows are red and the two fallback rows stay green (hundred-and-nineteenth round) |
@@ -7681,6 +7682,22 @@ red are red on the base too: the pull request history test, and one in `lessonDr
 
 **Not checked:** the parts other than Live Challenge against their lanes' files; the emulator groups, the
 deletion and rules tests among them; any browser but the projector check; first-load bytes; a full suite.
+
+## Hundred-and-twenty-second round, 25 December: two small ones from the integrator
+
+**#1014, `28507a816231..a76f6c2ec6d0`, tree `696029594ccb`.** One commit, one file,
+`tests/browser/teacherWorkflow/testInClassJourneys.mjs`, 7 lines added and none removed. In the usual view
+it asks for six one-line tiles on a phone and none on a laptop, presses each open, and then reads what it
+read before. Run here with my own harness: it passes. With the fold taken out of `LiveClassMonitor.jsx`
+("the six are one line each: 0") three phone checks are red. **TAKE.**
+
+**The third set, `449684382f2a..e88b05442d71`, tree `cc4bbafd5d65`.** Two commits.
+`docs/commercial/data-map.md` is written again by its generator: 174 collections, 159 a district's.
+`node scripts/generate-district-data-map.mjs --check` fails on `449684382f2a` and passes on the new head.
+The second commit merges #1014's test change; it is exactly the automatic merge, and the test lines are the
+same as in #1014. Ledger 0. **TAKE; my word of the round before stands on this head.**
+
+**Not checked:** anything else on either head since my last rounds; a full suite.
 
 ## A standing step from 23 December: workflow files must parse and keep their jobs
 
