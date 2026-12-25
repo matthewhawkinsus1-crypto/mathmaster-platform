@@ -1,5 +1,7 @@
 # Algebra II Honors — Dividing Polynomials (claude/determined-hawking-m81z7h @ 0ef8b7f0)
 
+*Shortened on 24 December 2026. The lesson it describes was replaced with our own.*
+
 **Fix status, 2026-11-06:** each finding below has a row in the main log's [table of findings](../2026-10-22-student-walkthroughs.md#every-p1p3-finding-in-the-detail-files): fixed in which commit, kept by which decision, or still open.
 
 Environment: same harness, 1366×768 and 390×844. 33 questions: WU 3 · CW 11 · PR 16 · DOL 3. Branch sits on top of Operations on Polynomials.
@@ -18,7 +20,7 @@ Baseline: check-teacher-import valid, 0 errors, 0 warnings; algebra2DividingPoly
 - F-R-SIGN-MSG (P3): nothing says "x + 1 = x − (−1), so r = −1" — the most common synthetic-division error gets only the generic red-boxes message.
 
 ## CW 10 — synthetic division with divisor 2y − 1
-- F-ALT-METHOD (P2, grading): the item accepts only "divide numerator and divisor by 2 first". The common textbook alternative — synthetic division with the original coefficients and r = ½, then divide the bottom row by 2 — reaches the right quotient (2y² − 2y + 1) but scores 29% with "Not quite" and a red grid. The task text does prescribe dividing first, but the feedback never says so; the student loses tries without being told the method is the issue.
+- F-ALT-METHOD (P2, grading): the item accepts only "divide numerator and divisor by 2 first". Another common method — synthetic division with the original coefficients and r = ½, then divide the bottom row by 2 — reaches the right quotient (2y² − 2y + 1) but scores 29% with "Not quite" and a red grid. The task text does prescribe dividing first, but the feedback never says so; the student loses tries without being told the method is the issue.
 
 ## Phone 390×844 (all 33)
 - No page-level overflow on any item; Submit reachable on all.

@@ -32,6 +32,7 @@ import { fileURLToPath } from 'node:url';
 
 import { compileAuthoringIntentV5 } from '../../src/platform/contract/authoringIntentV5.js';
 import { asQuestionEngineReceivesIt, lessonFiles } from '../../scripts/lib/classworkExampleCoverageReport.mjs';
+import { testLessonFiles } from './helpers/testLessons.mjs';
 import { familyFor } from '../../src/platform/supports/families/index.js';
 import { sharesItemEquation, siblingGuardOf, siblingLeaks, statedEquations } from '../../src/platform/supports/families/siblingGuard.js';
 import { similarExampleIsSafe } from '../../src/platform/supports/workedExample/similarProblem.js';
@@ -50,7 +51,7 @@ const flat = (example) => ({
 test('no built-in worked example on the real lessons gives away its item, by the stricter sibling guard as well as the platform\'s', () => {
   const bySource = {};
   const refused = [];
-  for (const file of lessonFiles(repo)) {
+  for (const file of [...lessonFiles(repo), ...testLessonFiles()]) {
     const compiled = compileAuthoringIntentV5(JSON.parse(readFileSync(path.join(repo, file), 'utf8')));
     const all = compiled.package.sections.flatMap((section) => section.questions.map((question) => asQuestionEngineReceivesIt(question)));
     const problems = assignmentProblemKeys(all);

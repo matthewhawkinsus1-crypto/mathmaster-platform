@@ -1,17 +1,17 @@
 /*
- * RECOVERY V2 — THE FAMILIES BEHIND ALGEBRA II HONORS "OPERATIONS ON
- * POLYNOMIALS".
+ * RECOVERY V2 — THE FAMILIES BEHIND "OPERATIONS ON POLYNOMIALS".
  *
- * The lesson's three Warm-Up and three DOL questions each stand on a platform
+ * The three Warm-Up and three DOL questions of our own test lesson
+ * (tests/fixtures/lessons/Polynomial_Operations.json) each stand on a platform
  * family (functions/shared/questionFamiliesPolynomials.mjs), so the lesson is
  * Recovery-ready from the day it is created:
  *
- *   opp-wu-1   polynomials.multiplyMonomials         (3x²)(−4x⁵), (−2a³b)(5ab²)
- *   opp-wu-2   polynomials.oppositeAndLikeTerms      −(a³ − 3a + 2); combine like terms
- *   opp-wu-3   polynomials.likeTermPairs             like terms, or not and why
- *   opp-dol-1  polynomials.subtractMissingTerm       cubic minus cubic, Workshop add & subtract
- *   opp-dol-2  polynomials.multiplyTrinomialBinomial  trinomial × binomial, Workshop area model
- *   opp-dol-3  polynomials.profitModel               profit = revenue − cost
+ *   polyops-wu-1   polynomials.multiplyMonomials         (−3m³)(−4m²), (6x²y²)(−2x³y)
+ *   polyops-wu-2   polynomials.oppositeAndLikeTerms      −(4x³ + 2x − 9); combine like terms
+ *   polyops-wu-3   polynomials.likeTermPairs             like terms, or not and why
+ *   polyops-dol-1  polynomials.subtractMissingTerm       cubic minus cubic, Workshop add & subtract
+ *   polyops-dol-2  polynomials.multiplyTrinomialBinomial  trinomial × binomial, Workshop area model
+ *   polyops-dol-3  polynomials.profitModel               profit = revenue − cost
  *
  * These tests hold each family to what a student is owed (every version is a
  * valid question its own key passes and a wrong answer fails, on the server;
@@ -35,17 +35,17 @@ import { simplifiedPolynomialProblem } from '../../functions/shared/simplifiedPo
 import { validateQuestionSemantics } from '../../src/platform/contract/semanticValidation.js';
 import { validateToolQuestion } from '../../src/tools/toolSchemas.js';
 
-const LESSON_FILE = 'teacher-import-jsons/algebra2-honors-module2/L1_Operations_on_Polynomials.json';
+const LESSON_FILE = 'tests/fixtures/lessons/Polynomial_Operations.json';
 const LESSON = compileTeacherImport(readFileSync(new URL(`../../${LESSON_FILE}`, import.meta.url), 'utf8'));
 const liveQuestion = (questionId) => LESSON.questions.find((question) => question.questionId === questionId);
 
 const BINDINGS = Object.freeze({
-  'opp-wu-1': 'polynomials.multiplyMonomials',
-  'opp-wu-2': 'polynomials.oppositeAndLikeTerms',
-  'opp-wu-3': 'polynomials.likeTermPairs',
-  'opp-dol-1': 'polynomials.subtractMissingTerm',
-  'opp-dol-2': 'polynomials.multiplyTrinomialBinomial',
-  'opp-dol-3': 'polynomials.profitModel',
+  'polyops-wu-1': 'polynomials.multiplyMonomials',
+  'polyops-wu-2': 'polynomials.oppositeAndLikeTerms',
+  'polyops-wu-3': 'polynomials.likeTermPairs',
+  'polyops-dol-1': 'polynomials.subtractMissingTerm',
+  'polyops-dol-2': 'polynomials.multiplyTrinomialBinomial',
+  'polyops-dol-3': 'polynomials.profitModel',
 });
 const NEW_FAMILIES = Object.values(BINDINGS);
 
@@ -194,9 +194,9 @@ for (const [questionId, familyId] of Object.entries(BINDINGS)) {
 test('a family recognizes only what it stands in for: the other Warm-Up and DOL questions, and unrelated mathematics, are refused', () => {
   const unrelated = [
     { questionId: 'num', type: 'multiAnswer', prompt: 'What is 3 + 4?', answerFields: [{ id: 'a', answer: '7' }] },
-    { questionId: 'add', type: 'polynomialWorkshop', mode: 'addSubtract', operation: 'add', firstPolynomial: '5x^3-2x^2+7', secondPolynomial: '2x^3+4x^2-3x+1' },
+    { questionId: 'add', type: 'polynomialWorkshop', mode: 'addSubtract', operation: 'add', firstPolynomial: '4n^3-n^2-2', secondPolynomial: '8n^3+6n^2-6n-8' },
     { questionId: 'binomials', type: 'polynomialWorkshop', mode: 'multiplyArea', leftBinomial: [2, 3], rightBinomial: [1, -4] },
-    { questionId: 'two-letters', type: 'polynomialWorkshop', mode: 'multiplyArea', leftFactor: 'x-y', rightFactor: 'x^2+2xy+y^2' },
+    { questionId: 'two-letters', type: 'polynomialWorkshop', mode: 'multiplyArea', leftFactor: '2a^2-ab+3b^2', rightFactor: 'a+4b' },
     { questionId: 'matrix', type: 'matrixLab', mode: 'operate', operation: 'add', left: 'A', right: 'B', matrices: { A: { rows: [[1, 2]] }, B: { rows: [[3, 4]] } } },
   ];
   NEW_FAMILIES.forEach((familyId) => {
@@ -236,14 +236,14 @@ for (const variant of ['standard', 'honors']) {
       trackers: [],
       at: '2026-10-22T15:00:00.000Z',
     });
-    assert.equal(TITLE, 'Algebra II Honors — Operations on Polynomials');
+    assert.equal(TITLE, 'Algebra II Honors — Building and Combining Polynomials');
     assert.deepEqual(report.changes.map((change) => `${change.label}:${change.questionId}:${change.action}:${change.family.id}`), [
-      'Warm-Up Q1:opp-wu-1:add:polynomials.multiplyMonomials',
-      'Warm-Up Q2:opp-wu-2:add:polynomials.oppositeAndLikeTerms',
-      'Warm-Up Q3:opp-wu-3:add:polynomials.likeTermPairs',
-      'DOL Q1:opp-dol-1:add:polynomials.subtractMissingTerm',
-      'DOL Q2:opp-dol-2:add:polynomials.multiplyTrinomialBinomial',
-      'DOL Q3:opp-dol-3:add:polynomials.profitModel',
+      'Warm-Up Q1:polyops-wu-1:add:polynomials.multiplyMonomials',
+      'Warm-Up Q2:polyops-wu-2:add:polynomials.oppositeAndLikeTerms',
+      'Warm-Up Q3:polyops-wu-3:add:polynomials.likeTermPairs',
+      'DOL Q1:polyops-dol-1:add:polynomials.subtractMissingTerm',
+      'DOL Q2:polyops-dol-2:add:polynomials.multiplyTrinomialBinomial',
+      'DOL Q3:polyops-dol-3:add:polynomials.profitModel',
     ]);
     assert.deepEqual(report.readiness.warmup.after, 'ready');
     assert.deepEqual(report.readiness.dol.after, 'ready');

@@ -90,11 +90,11 @@ test('each box setting that refuses an equal answer is the rule named, never the
   const cases = [
     [{ id: 'n', label: 'Value', answer: '58', inputProfile: 'number' }, '64-6', ['calculation'], 'this box asks for one number, not a calculation.'],
     [{ id: 'f', label: 'Factored', answer: '(x+2)(x+3)', gradingMode: 'factoredForm' }, 'x^2+5x+6', ['factored-form'], 'this box asks for factored form.'],
-    [{ id: 's', label: 'Simplified', answer: 'a^3+8a-9', answerForm: 'simplifiedPolynomial' }, '2a^3+5a-7-a^3+3a-2', ['simplified-polynomial'], 'this box asks for a simplified polynomial.'],
+    [{ id: 's', label: 'Simplified', answer: 'c^3+10c-9', answerForm: 'simplifiedPolynomial' }, '3c^3+6c-8-2c^3+4c-1', ['simplified-polynomial'], 'this box asks for a simplified polynomial.'],
     [{ id: 'r', label: 'As a fraction', answer: '1/25', inputProfile: 'number', answerForm: 'fraction' }, '0.04', ['fraction-form'], 'this box asks for a fraction.'],
     [{ id: 'z', label: 'Simplified complex number', answer: '6-9i', type: 'math', answerForm: 'complexStandardForm' }, '5+1-9i', ['complex-standard-form'], 'this box asks for one complex number in standard form, a + bi.'],
     [{ id: 'k', label: 'Equation', answer: 'y=2x+1', gradingMode: 'sidesAsKeyed' }, '2x+1=y', ['sides-as-keyed'], 'this box asks for the equation with its sides as the key has them.'],
-    [{ id: 'c', label: 'Simplest', type: 'choice', options: ['(2a^2b)(4a^3b)', '8a^5b^2'], answer: '8a^5b^2' }, '(2a^2b)(4a^3b)', ['choice-option'], 'it is a choice, and a choice is marked by the option picked.'],
+    [{ id: 'c', label: 'Simplest', type: 'choice', options: ['(3c^2d)(2c^4d)', '6c^6d^2'], answer: '6c^6d^2' }, '(3c^2d)(2c^4d)', ['choice-option'], 'it is a choice, and a choice is marked by the option picked.'],
   ];
   for (const [field, typed, rules, sentence] of cases) {
     const model = inspect({ question: multiAnswer([field]), response: fieldsResponse({ [field.id]: typed }) });

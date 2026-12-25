@@ -1,14 +1,9 @@
 /*
- * ALGEBRA II HONORS · MODULE 2 · LESSON 2 — DIVIDING POLYNOMIALS (A2.7C),
- * AS A TEACHER IMPORTS IT.
+ * DIVIDING POLYNOMIALS (A2.7C), A WHOLE LESSON AS A TEACHER IMPORTS IT.
  *
- * Built from the district's lesson slides (the Do Now; Example 1, dividing by
- * a monomial; Example 2, the division algorithm; Example 3, the test item
- * (a² − 5a + 3)(2 − a)⁻¹; Example 4, synthetic division; Example 5, a divisor
- * whose first coefficient is not 1; and each Check Your Progress) and
- * textbook Lesson 5-2 (Exercises 3, 6, 7, 10, 12, 15, 18, 19, 25, 32–34, 36,
- * 41, 43–47 and 49–51, the TEKS review example, Name the Math and the
- * Extension).
+ * The lesson is our own set of test questions
+ * (tests/fixtures/lessons/Polynomial_Division.json), so the import, the
+ * shared graders and the worked steps are tested on a full 90-minute file.
  *
  * Everything reads the file through the same chain a teacher's import uses
  * (scripts/check-teacher-import.mjs), and every verdict comes from the shared
@@ -33,7 +28,7 @@ import { answerLinesFromResolvedQuestion } from '../../src/platform/resources/as
 import { workedSolutionDepth } from '../../src/platform/preflight/solutionReviewPreflight.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const FILE = path.resolve(here, '../../teacher-import-jsons/algebra2-honors-module2/L2_Dividing_Polynomials.json');
+const FILE = path.resolve(here, '../fixtures/lessons/Polynomial_Division.json');
 const TEXT = fs.readFileSync(FILE, 'utf8');
 const LESSON = { raw: JSON.parse(TEXT), ...compileTeacherImport(TEXT) };
 const compiled = (id) => {
@@ -46,7 +41,7 @@ const workshop = (question, work) => gradeServerResponse({ question, response: b
 
 /* -------------------------------------------- independent arithmetic */
 
-// "a^3+8a-9", "−3x/(2 − a)", "(x^2+y^2)(x+y)" → a JavaScript function of its
+// "c^3+2c-9", "−3x/(2 − c)", "(x^2+4)(x+y)" → a JavaScript function of its
 // letters. Unicode minus and powers are read; implicit products written out;
 // a power is parenthesized (JavaScript refuses -x**2).
 const toJs = (text) => String(text)
@@ -55,11 +50,11 @@ const toJs = (text) => String(text)
   .replace(/([a-z]|\))\^(\d+)/g, '($1**$2)')
   .replace(/(\d|\))(?=[a-z(])/g, '$1*')
   .replace(/([a-z])(?=[a-z(\d])/g, '$1*');
-const LETTERS = 'abcgmnprtwxyz';
+const LETTERS = 'abcgkmnprtwxyz';
 const POINTS = [-3, -1.5, 0.5, 2, 3.25].map((value, index) => Object.fromEntries(LETTERS.split('').map((letter, k) => [letter, value + k * 0.37 + index * 0.11])));
 const evaluate = (text, point) => Function(...LETTERS, `return ${toJs(text)};`)(...LETTERS.split('').map((letter) => point[letter] ?? 0));
 const sameEverywhere = (original, key) => POINTS.every((point) => Math.abs(evaluate(original, point) - evaluate(key, point)) <= 1e-6 * Math.max(1, Math.abs(evaluate(original, point))));
-// Plain-text choices and labels ("4m²n⁶ + 9m⁶n³", "−x − 7 + 19/(4 − x)") as expressions.
+// Plain-text choices and labels ("4m² + 9n³", "x + 6 + 5/(x − 2)") as expressions.
 const SUPERSCRIPT = { '⁰': '0', '¹': '1', '²': '2', '³': '3', '⁴': '4', '⁵': '5', '⁶': '6', '⁷': '7', '⁸': '8', '⁹': '9' };
 const ascii = (text) => String(text).replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]+/g, (run) => `^${[...run].map((character) => SUPERSCRIPT[character]).join('')}`);
 
@@ -89,7 +84,7 @@ test('one 90-minute lesson in the four sections; the DOL is an exit ticket', () 
   // The term-by-term division writes its own worked steps
   // (kSteps_lessonWorkedSteps); the long and the synthetic division show their
   // tools'. The section shows them only once the exit ticket is submitted.
-  assert.deepEqual(dol.questions.filter((question) => question.solutionReview).map((question) => question.questionId), ['dp-dol-1']);
+  assert.deepEqual(dol.questions.filter((question) => question.solutionReview).map((question) => question.questionId), ['polydiv-dol-1']);
   for (const question of sections.slice(0, 3).flatMap((section) => section.questions)) {
     assert.ok(question.hints?.length >= 2, `${question.questionId} offers hints`);
     assert.doesNotMatch(question.hints.join(' '), /\$|\\[a-z]+/, `${question.questionId}: hints are plain Unicode, not LaTeX`);
@@ -101,40 +96,40 @@ test('one 90-minute lesson in the four sections; the DOL is an exit ticket', () 
 /* ------------------------------------- the rich tools carry the divisions */
 
 const TOOLS = Object.freeze({
-  'dp-cw-3': ['longDivision', 'x^2-2x-15', 'x-5'],
-  'dp-cw-4': ['longDivision', 'x^2+5x+6', 'x+3'],
-  'dp-cw-5': ['longDivision', 'x^3-4x+2', 'x+3'],
-  'dp-cw-6': ['longDivision', 'a^2-5a+3', '-a+2'],
-  'dp-cw-8': ['syntheticDivision', 'x^3-4x^2+6x-4', 'x-2'],
-  'dp-cw-9': ['syntheticDivision', 'x^2+8x+7', 'x+1'],
-  'dp-cw-10': ['syntheticDivision', '4y^3-6y^2+4y-1', '2y-1'],
-  'dp-pr-3': ['longDivision', 'x^2-6x-20', 'x+2'],
-  'dp-pr-4': ['syntheticDivision', 'g^4-3g^2-18', 'g-2'],
-  'dp-pr-6': ['longDivision', '12b^2+23b+15', '3b+8'],
-  'dp-pr-9': ['syntheticDivision', 't^3+9t^2+26t+24', 't+4'],
-  'dp-pr-14': ['longDivision', 'y^4-3y^3+2y^2-20', 'y^2+y-5'],
-  'dp-pr-15': ['syntheticDivision', '3x^4-4x^3+5x^2-7', 'x-2'],
-  'dp-dol-2': ['longDivision', '2x^3-5x^2+7', 'x-3'],
-  'dp-dol-3': ['syntheticDivision', 'x^4-5x^2+3x-4', 'x+2'],
+  'polydiv-cw-3': ['longDivision', 'x^2-3x-28', 'x-7'],
+  'polydiv-cw-4': ['longDivision', '3w^2+14w-5', 'w+5'],
+  'polydiv-cw-5': ['longDivision', 'n^3+4n^2-10', 'n+3'],
+  'polydiv-cw-7': ['longDivision', '-2r^2+11r-9', '-r+4'],
+  'polydiv-cw-8': ['syntheticDivision', '5y^2+13y-6', 'y+3'],
+  'polydiv-cw-9': ['syntheticDivision', '2x^3-7x^2-10x+24', 'x-4'],
+  'polydiv-cw-10': ['syntheticDivision', '4k^3+10k^2-14k+4', '2k-1'],
+  'polydiv-pr-2': ['longDivision', '4m^2-9m-1', 'm-3'],
+  'polydiv-pr-3': ['longDivision', '6t^2+7t-8', '3t-1'],
+  'polydiv-pr-4': ['syntheticDivision', '3c^3+14c^2+4c-16', 'c+4'],
+  'polydiv-pr-5': ['syntheticDivision', '2a^4-5a^3+6a-1', 'a-2'],
+  'polydiv-pr-6': ['syntheticDivision', 'g^4-12g^2+20', 'g+3'],
+  'polydiv-pr-9': ['longDivision', 'y^4-3y^3+8y^2-5y+7', 'y^2-y+2'],
+  'polydiv-dol-2': ['longDivision', '2x^3+6x-5', 'x+2'],
+  'polydiv-dol-3': ['syntheticDivision', '3n^4+2n^2-7n-1', 'n-2'],
 });
 
-// The quotient and remainder the slides and the textbook print — never computed here.
-const PRINTED = Object.freeze({
-  'dp-cw-3': ['x+3', '0'],
-  'dp-cw-4': ['x+2', '0'],
-  'dp-cw-5': ['x^2-3x+5', '-13'],
-  'dp-cw-6': ['-a+3', '-3'],
-  'dp-cw-8': ['x^2-2x+2', '0'],
-  'dp-cw-9': ['x+7', '0'],
-  'dp-cw-10': ['2y^2-2y+1', '0'],
-  'dp-pr-3': ['x-8', '-4'],
-  'dp-pr-4': ['g^3+2g^2+g+2', '-14'],
-  'dp-pr-6': ['4b-3', '39'],
-  'dp-pr-9': ['t^2+5t+6', '0'],
-  'dp-pr-14': ['y^2-4y+11', '-31y+35'],
-  'dp-pr-15': ['3x^3+2x^2+9x+18', '29'],
-  'dp-dol-2': ['2x^2+x+3', '16'],
-  'dp-dol-3': ['x^3-2x^2-x+5', '-14'],
+// The quotient and remainder of each, worked by hand — never computed here.
+const WORKED = Object.freeze({
+  'polydiv-cw-3': ['x+4', '0'],
+  'polydiv-cw-4': ['3w-1', '0'],
+  'polydiv-cw-5': ['n^2+n-3', '-1'],
+  'polydiv-cw-7': ['2r-3', '3'],
+  'polydiv-cw-8': ['5y-2', '0'],
+  'polydiv-cw-9': ['2x^2+x-6', '0'],
+  'polydiv-cw-10': ['2k^2+6k-4', '0'],
+  'polydiv-pr-2': ['4m+3', '8'],
+  'polydiv-pr-3': ['2t+3', '-5'],
+  'polydiv-pr-4': ['3c^2+2c-4', '0'],
+  'polydiv-pr-5': ['2a^3-a^2-2a+2', '3'],
+  'polydiv-pr-6': ['g^3-3g^2-3g+9', '-7'],
+  'polydiv-pr-9': ['y^2-2y+4', '3y-1'],
+  'polydiv-dol-2': ['2x^2-4x+14', '-33'],
+  'polydiv-dol-3': ['3n^3+6n^2+14n+21', '41'],
 });
 
 test('the rich tools carry every division: Workshop long and synthetic division, each drawn, reviewed and printed', () => {
@@ -148,10 +143,9 @@ test('the rich tools carry every division: Workshop long and synthetic division,
   }
 });
 
-test('every Workshop division is the textbook’s: dividend = divisor × printed quotient + remainder, and the key work is graded right', () => {
+test('every Workshop division holds: dividend = divisor × quotient worked by hand + remainder, and the key work is graded right', () => {
   for (const [id, [mode, dividend, divisor]] of Object.entries(TOOLS)) {
-    const [quotient, remainder] = PRINTED[id];
-    // For 2y − 1 the slides' remainder is over 2y − 1 too: plain arithmetic.
+    const [quotient, remainder] = WORKED[id];
     assert.ok(POINTS.every((point) => {
       const x = point.x;
       const value = (text) => evaluate(text.replace(/[a-z]/g, 'x'), { x });
@@ -159,7 +153,7 @@ test('every Workshop division is the textbook’s: dividend = divisor × printed
     }), `${id}: ${dividend} = (${divisor})(${quotient}) + ${remainder}`);
     const question = compiled(id);
     const work = divisionKeyWork(question);
-    assert.equal(work.quotient, quotient, `${id}: the key's quotient is the printed one`);
+    assert.equal(work.quotient, quotient, `${id}: the key's quotient is the one worked by hand`);
     if (mode === 'longDivision') assert.equal(work.remainder, remainder, `${id}: the key's remainder`);
     else assert.equal(question.divisor.startsWith('2') ? work.remainder : work.sums.at(-1), remainder, `${id}: the key's remainder`);
     assert.equal(workshop(question, work).isCorrect, true, `${id}: the key work is right`);
@@ -169,72 +163,70 @@ test('every Workshop division is the textbook’s: dividend = divisor × printed
 /* --------------------------------------------- the DOL shows the work */
 
 test('DOL Q2: every round is graded, so a quotient and remainder pasted from a solver earn 2 of 11', () => {
-  const question = compiled('dp-dol-2');
+  const question = compiled('polydiv-dol-2');
   const work = divisionKeyWork(question);
   assert.deepEqual(work, {
-    terms: ['2x^2', 'x', '3'],
-    products: ['2x^3-6x^2', 'x^2-3x', '3x-9'],
-    differences: ['x^2', '3x+7', '16'],
-    quotient: '2x^2+x+3',
-    remainder: '16',
+    terms: ['2x^2', '-4x', '14'],
+    products: ['2x^3+4x^2', '-4x^2-8x', '14x+28'],
+    differences: ['-4x^2+6x', '14x-5', '-33'],
+    quotient: '2x^2-4x+14',
+    remainder: '-33',
   });
   const pasted = workshop(question, { quotient: work.quotient, remainder: work.remainder });
   assert.equal(pasted.isCorrect, false);
   assert.ok(Math.abs(pasted.score - 2 / 11) < 1e-9, `the answer alone scores ${pasted.score}`);
-  // Leaving out the 0x placeholder costs nothing on screen — but bringing down
-  // nothing after the first subtraction is marked where it happens.
-  const slip = workshop(question, { ...work, differences: ['x^2+0x', '3x+7', '16'] });
-  assert.equal(slip.isCorrect, true);
+  // A 0x² written where the first subtraction left nothing costs nothing.
+  const placeholder = workshop(question, { ...work, differences: ['0x^3-4x^2+6x', '14x-5', '-33'] });
+  assert.equal(placeholder.isCorrect, true);
 });
 
 test('DOL Q3: r, every number of the table and the quotient are graded — a quotient pasted from a solver earns 1 of 16', () => {
-  const question = compiled('dp-dol-3');
+  const question = compiled('polydiv-dol-3');
   const work = divisionKeyWork(question);
-  assert.deepEqual(work, { r: '-2', coefficients: ['1', '0', '-5', '3', '-4'], products: ['-2', '4', '2', '-10'], sums: ['1', '-2', '-1', '5', '-14'], quotient: 'x^3-2x^2-x+5' });
+  assert.deepEqual(work, { r: '2', coefficients: ['3', '0', '2', '-7', '-1'], products: ['6', '12', '28', '42'], sums: ['3', '6', '14', '21', '41'], quotient: '3n^3+6n^2+14n+21' });
   const pasted = workshop(question, { quotient: work.quotient });
   assert.ok(Math.abs(pasted.score - 1 / 16) < 1e-9, `the quotient alone scores ${pasted.score}`);
-  // r = 2 for x + 2 (Jamal's mistake) is marked at r and in every column it reaches.
-  const wrongR = workshop(question, { ...divisionKeyWork({ ...question, divisor: 'x-2' }), quotient: work.quotient });
+  // r = −2 for n − 2 is marked at r and in every column it reaches.
+  const wrongR = workshop(question, { ...divisionKeyWork({ ...question, divisor: 'n+2' }), quotient: work.quotient });
   assert.ok(wrongR.parts.find((part) => part.id === 'r').isCorrect === false);
 });
 
 test('the DOL prompts do not print what they grade', () => {
-  for (const id of ['dp-dol-1', 'dp-dol-2', 'dp-dol-3']) {
+  for (const id of ['polydiv-dol-1', 'polydiv-dol-2', 'polydiv-dol-3']) {
     const prompt = compiled(id).prompt.replace(/\s/g, '');
-    assert.doesNotMatch(prompt, /2x\^2y-3x\+1|2x\^2\+x\+3|x\^3-2x\^2-x\+5|=16|-14/, `${id} does not print its answer`);
+    assert.doesNotMatch(prompt, /2xy\^2-7y-1|2x\^2-4x\+14|3n\^3\+6n\^2\+14n\+21|-33|=41/, `${id} does not print its answer`);
   }
 });
 
 /* ------------------------------------------- every key, independently */
 
-// The expression each typed polynomial simplifies, written out from the slide
-// or the textbook — never from the key.
+// The expression each typed polynomial simplifies, written out from the
+// question — never from the key.
 const ORIGINALS = {
-  'dp-wu-1.single': '(18x^5)/(3x^2)',
-  'dp-wu-1.double': '(-20m^4n^3)/(5m^2n)',
-  'dp-wu-2.trinomial': '7w(2w^2+8w-5)',
-  'dp-wu-2.binomial': '-3x(x+3)',
-  'dp-wu-3.general': '(10a^2-6ab+b^2)-(5a^2-2b^2)',
-  'dp-wu-3.division': '(-3x^2-4x)-(-3x^2-9x)',
-  'dp-cw-1.t1': '(5a^2b)/(5ab)',
-  'dp-cw-1.t2': '(-15ab^3)/(5ab)',
-  'dp-cw-1.t3': '(10a^3b^4)/(5ab)',
-  'dp-cw-1.quotient': '(5a^2b-15ab^3+10a^3b^4)/(5ab)',
-  'dp-cw-2.quotient': '(3x^2y+6x^5y^2-9x^7y^3)/(3x^2y)',
-  'dp-pr-1.p12': '(24a^3b^2-16a^2b^3)/(8ab)',
-  'dp-pr-1.p15': '(4a^3b-6ab+2ab^2)/(2ab)',
-  'dp-pr-2.energy': '(-b^2-600b)/b',
-  'dp-pr-2.polynomialPart': '(-w^2+16w+1000)/w-1000/w',
-  'dp-pr-8.base': '(6x^3+31x^2+53x+30)/(x+2)',
-  'dp-pr-8.other': '(6x^3+31x^2+53x+30)/((x+2)(2x+3))',
-  'dp-pr-10.expression': '7x+(x+40)',
-  'dp-pr-10.quotient': '(7x+(x+40))/(x+5)',
-  'dp-pr-16.p36': '(x^4-y^4)/(x-y)',
-  'dp-pr-16.p41quotient': '(3z^5+5z^4+z+5+13)/(z+2)',
-  'dp-dol-1.t1': '(12x^4y^2)/(6x^2y)',
-  'dp-dol-1.t2': '(-18x^3y)/(6x^2y)',
-  'dp-dol-1.t3': '(6x^2y)/(6x^2y)',
-  'dp-dol-1.quotient': '(12x^4y^2-18x^3y+6x^2y)/(6x^2y)',
+  'polydiv-wu-1.single': '(-9n^4)/(3n)',
+  'polydiv-wu-1.double': '(-35x^4y^5)/(7x^3y^2)',
+  'polydiv-wu-2.trinomial': '7w(4w^2-w+8)',
+  'polydiv-wu-2.binomial': '-3a^2(a-6)',
+  'polydiv-wu-3.general': '(6a^2+8ab+2b^2)-(7a^2-6b^2)',
+  'polydiv-wu-3.division': '(-4x^2-5x)-(-4x^2-2x)',
+  'polydiv-cw-1.t1': '(15a^4)/(5a^2)',
+  'polydiv-cw-1.t2': '(-10a^3)/(5a^2)',
+  'polydiv-cw-1.t3': '(35a^2)/(5a^2)',
+  'polydiv-cw-1.whole': '(15a^4-10a^3+35a^2)/(5a^2)',
+  'polydiv-cw-2.quotient': '(24m^5-40m^3+8m^2)/(8m^2)',
+  'polydiv-pr-1.first': '(18a^3b^2-27a^2b^3)/(9a^2b)',
+  'polydiv-pr-1.second': '(-14x^4y+7x^3y^2-21x^2y^2)/(-7x^2y)',
+  'polydiv-pr-10.powers': '(a^4-b^4)/(a-b)',
+  'polydiv-pr-10.quotient': '(a^4+3-4)/(a-1)',
+  'polydiv-pr-11.polynomialPart': '(4t^2+30t+120)/t-120/t',
+  'polydiv-pr-12.total': '(5p^2+13p)+(3p^2-p)',
+  'polydiv-pr-12.each': '((5p^2+13p)+(3p^2-p))/(4p)',
+  'polydiv-pr-13.endArea': '(2x^3+9x^2-2x-24)/(x+4)',
+  'polydiv-pr-13.height': '(2x^3+9x^2-2x-24)/((x+4)(x+2))',
+  'polydiv-dol-1.t1': '(8x^3y^3)/(4x^2y)',
+  'polydiv-dol-1.t2': '(-28x^2y^2)/(4x^2y)',
+  'polydiv-dol-1.t3': '(-4x^2y)/(4x^2y)',
+  'polydiv-dol-1.quotient': '(8x^3y^3-28x^2y^2-4x^2y)/(4x^2y)',
 };
 
 test('every typed polynomial key has the value of the expression it simplifies, and asks for simplest form', () => {
@@ -248,35 +240,36 @@ test('every typed polynomial key has the value of the expression it simplifies, 
   }
 });
 
-test('the numbers: remainders by plain arithmetic, the degree, c, the card trick and the exponent', () => {
+test('the numbers: remainders by plain arithmetic, the degree, k, the values in context and the exponent', () => {
   const at = (text, x) => evaluate(text, { x });
   // A remainder is the dividend's value where the divisor is 0.
-  assert.equal(field('dp-cw-7', 'remainder').answer, String(at('x^2-x-7', 3)));
-  assert.equal(field('dp-pr-5', 'remainder').answer, String(at('x^2+3x-9', 4)));
-  assert.equal(field('dp-pr-7', 'p50').answer, String(at('x^4+3x^2+x+6', -3)));
-  assert.equal(field('dp-pr-11', 'remainder').answer, String(at('2x^3-4x^2+3x-1', 3)));
-  assert.equal(at('2x^3-4x^2+3x-1', -3), -100, 'Jamal’s −100 is the remainder for x + 3');
-  assert.equal(field('dp-pr-8', 'remainder').answer, String(at('6x^3+31x^2+53x+30', -2)));
-  assert.equal(field('dp-pr-16', 'p41remainder').answer, String(at('3x^5+5x^4+x+5', -2)));
-  // 2y + 1: the dividend at −1/2, over 2y + 1; and over y + 1/2 it is half that.
-  const remainder = evaluate('8y^3-12y^2+4y+10', { y: -0.5 });
-  assert.equal(field('dp-cw-11', 'remainder').answer, String(remainder));
-  assert.equal(Number(field('dp-cw-11', 'tableRemainder').answer), remainder / 2);
-  assert.equal(field('dp-cw-11', 'r').answer, '-1/2');
-  assert.equal(field('dp-pr-12', 'degree').answer, String(4 - 2));
-  const c = Number(field('dp-pr-12', 'c').answer);
-  assert.equal(evaluate(`x^2+5x+${c}`, { x: -2 }), 3, 'x² + 5x + c leaves 3 over x + 2');
-  assert.equal(field('dp-pr-13', 'exponent').answer, '-2');
+  assert.equal(field('polydiv-cw-6', 'test').answer, String(at('(x^2+5x+1)/(x+3)', -4)));
+  assert.equal(field('polydiv-cw-11', 'remainder').answer, String(evaluate('3b^2-10b+12', { b: 2 })));
+  assert.equal(field('polydiv-pr-7', 'remainder').answer, String(at('x^3+2x^2-5x+4', -3)));
+  assert.equal(at('x^3+2x^2-5x+4', 3), 34, 'the 34 in the question is the remainder for x − 3');
+  assert.equal(field('polydiv-pr-10', 'remainder').answer, String(evaluate('a^4+3', { a: 1 })));
+  assert.equal(field('polydiv-pr-13', 'remainder').answer, String(at('2x^3+9x^2-2x-24', -4)));
+  assert.equal(field('polydiv-pr-16', 'left').answer, String(at('2x^2-5x+4', 3)));
+  // 3w + 2: the dividend at −2/3, over 3w + 2; and over w + 2/3 it is a third of that.
+  const remainder = Math.round(evaluate('9w^3-3w^2+12w+27', { w: -2 / 3 }) * 1e9) / 1e9;
+  assert.equal(field('polydiv-pr-8', 'remainder').answer, String(remainder));
+  assert.equal(Number(field('polydiv-pr-8', 'tableRemainder').answer), remainder / 3);
+  assert.equal(field('polydiv-pr-8', 'r').answer, '-2/3');
+  assert.equal(field('polydiv-pr-14', 'degree').answer, String(8 - 2));
+  const k = Number(field('polydiv-pr-14', 'k').answer);
+  assert.equal(at(`x^3-4x^2+${k}x+3`, 2), 9, 'x³ − 4x² + kx + 3 leaves 9 over x − 2');
+  assert.equal(field('polydiv-pr-11', 'lastTerm').answer, '120/t');
+  assert.equal(field('polydiv-pr-11', 'ten').answer, String(evaluate('(4t^2+30t+120)/t', { t: 10 })));
+  assert.equal(field('polydiv-pr-15', 'exponent').answer, '-2');
 });
 
 test('the choices: each right option is equal to the original by value, and the distractors are not', () => {
   const choices = {
-    'dp-cw-7.example3': '(a^2-5a+3)/(2-a)',
-    'dp-cw-7.cyp': '(x^2-x-7)/(x-3)',
-    'dp-cw-11.answer': '(8y^3-12y^2+4y+10)/(2y+1)',
-    'dp-pr-5.answer': '(x^2+3x-9)/(4-x)',
-    'dp-pr-7.p49': '(16m^4n^9+36m^8n^6+8m^6n^12)/(4m^2n^3)',
-    'dp-pr-7.p51': '(m^2-3m+7)/(m-5)',
+    'polydiv-cw-6.form': '(x^2+5x+1)/(x+3)',
+    'polydiv-cw-11.form': '(3b^2-10b+12)/(b-2)',
+    'polydiv-pr-8.answer': '(9w^3-3w^2+12w+27)/(3w+2)',
+    'polydiv-pr-16.single': '(9x^3-6x^2)/(3x^2)',
+    'polydiv-pr-16.fraction': '(x^2+2x-1)/(x+1)',
   };
   for (const [id, original] of Object.entries(choices)) {
     const [questionId, fieldId] = id.split('.');
@@ -286,22 +279,19 @@ test('the choices: each right option is equal to the original by value, and the 
   }
 });
 
-test('the TEKS items keep the textbook’s diagnosed choices, and each is the error it names', () => {
-  // 49 (Diagnose Student Errors): A divides the exponents, C subtracts the
-  // coefficients and divides the exponents, D subtracts the coefficients.
-  const [A, B, C, D] = field('dp-pr-7', 'p49').options.map(ascii);
-  assert.ok(sameEverywhere('4m^2n^6+9m^6n^3+2m^4n^9', B), 'B is the quotient');
-  assert.ok(sameEverywhere('(16/4)m^(4/2)n^(9/3)+(36/4)m^(8/2)n^(6/3)+(8/4)m^(6/2)n^(12/3)', A.replace(/\^(\d+)/g, '^($1)')), 'A divides the exponents');
-  assert.ok(sameEverywhere('(16-4)m^(4/2)n^(9/3)+(36-4)m^(8/2)n^(6/3)+(8-4)m^(6/2)n^(12/3)', C.replace(/\^(\d+)/g, '^($1)')), 'C subtracts coefficients, divides exponents');
-  assert.ok(sameEverywhere('(16-4)m^2n^6+(36-4)m^6n^3+(8-4)m^4n^9', D), 'D subtracts the coefficients');
-  assert.equal(field('dp-pr-7', 'p49').answer, field('dp-pr-7', 'p49').options[1]);
-  // 51: H is the quotient (the textbook's key).
-  assert.equal(field('dp-pr-7', 'p51').answer, 'm + 2 + 17/(m − 5)');
-  // The slides' Example 3 is D, its Check Your Progress B; the textbook's 7 is A.
-  assert.equal(field('dp-cw-7', 'example3').answer, field('dp-cw-7', 'example3').options[3]);
-  assert.equal(field('dp-cw-7', 'cyp').answer, field('dp-cw-7', 'cyp').options[1]);
-  assert.equal(field('dp-pr-5', 'answer').answer, field('dp-pr-5', 'answer').options[0]);
-  assert.equal(field('dp-cw-11', 'answer').answer, field('dp-cw-11', 'answer').options[1]);
+test('the choices are diagnosed: each wrong form of the full quotient is the error it names', () => {
+  const [A, B, C, D] = field('polydiv-pr-8', 'answer').options.map(ascii);
+  const quotient = '3w^2-3w+6';
+  assert.ok(sameEverywhere('(9w^3-3w^2+12w+27)/(3w+2)', B), 'B is the quotient');
+  assert.ok(sameEverywhere(`${quotient}+5/(3w+2)`, A), 'A: the table’s last number over the whole divisor');
+  assert.ok(sameEverywhere(`3(${quotient})+15/(3w+2)`, C), 'C: the polynomial part was tripled');
+  assert.ok(sameEverywhere(`${quotient}+15/(w+2/3)`, D), 'D: the remainder was tripled, the divisor was not');
+  assert.equal(field('polydiv-pr-8', 'answer').answer, field('polydiv-pr-8', 'answer').options[1]);
+  // The remainder over the divisor is not the remainder alone, nor the divisor over it.
+  const forms = field('polydiv-cw-6', 'form');
+  assert.equal(forms.answer, forms.options[2]);
+  assert.ok(sameEverywhere('x+2+5/(x+3)', ascii(forms.options[0])), 'the sign of the remainder was lost');
+  assert.ok(sameEverywhere('x+2-5', ascii(forms.options[1])), 'the divisor was left out');
 });
 
 test('every typed and chosen key is accepted by the shared grader, and a wrong answer is not', () => {
@@ -319,11 +309,11 @@ test('every typed and chosen key is accepted by the shared grader, and a wrong a
 
 test('simplest form is required: the right value, left unsimplified, is not the answer', () => {
   const unsimplified = {
-    'dp-wu-1.single': '18x^5/(3x^2)',
-    'dp-wu-2.trinomial': '7w*2w^2+7w*8w-7w*5',
-    'dp-cw-1.quotient': 'a^1-3b^2+2a^2b^3',
-    'dp-cw-2.quotient': '2x^3y-3x^5y^2+3x^2y/(3x^2y)',
-    'dp-dol-1.quotient': '2x^2y-3x+1x^0',
+    'polydiv-wu-1.single': '-9n^4/(3n)',
+    'polydiv-wu-2.trinomial': '7w*4w^2-7w*w+7w*8',
+    'polydiv-cw-1.whole': '3a^2-2a^1+7a^0',
+    'polydiv-cw-2.quotient': '3m^3-5m+8m^2/(8m^2)',
+    'polydiv-dol-1.quotient': '2xy^2-7y-1x^0',
   };
   for (const [id, typed] of Object.entries(unsimplified)) {
     const [questionId, fieldId] = id.split('.');
@@ -403,7 +393,6 @@ test('every practice-like item walks through steps after the last try, and every
     if (!review) continue;
     assert.ok(review.headline && review.commonError && review.reasoning.length >= 2, `${raw.questionId} has a headline, steps and the mistake it catches`);
     const chains = review.reasoning.flatMap(stepChains);
-    // Which one doesn't belong is read, not computed: one equation (5/x² = 5x⁻²).
     assert.ok(chains.length >= 1, `${raw.questionId}: its steps are checked (${chains.length} equations read)`);
     chains.forEach((chain) => assert.ok(holdsEverywhere(chain), `${raw.questionId}: ${chain.sides.join(' = ')} holds`));
     checked += chains.length;
@@ -412,7 +401,7 @@ test('every practice-like item walks through steps after the last try, and every
 });
 
 test('the step checker can fail: a false step is caught', () => {
-  assert.equal(stepChains('18x⁵ ÷ 3x²: 18 ÷ 3 = 6 and x⁵ ÷ x² = x⁵⁻² = x³.').every(holdsEverywhere), true);
-  assert.equal(stepChains('x⁵ ÷ x² = x⁷.').every(holdsEverywhere), false);
-  assert.equal(stepChains('So (x² − x − 7)(x − 3)⁻¹ = x + 2 + 1/(x − 3).').every(holdsEverywhere), false, 'the wrong sign on a remainder is caught');
+  assert.equal(stepChains('10x⁶ ÷ 2x²: 10 ÷ 2 = 5 and x⁶ ÷ x² = x⁶⁻² = x⁴.').every(holdsEverywhere), true);
+  assert.equal(stepChains('x⁶ ÷ x² = x⁸.').every(holdsEverywhere), false);
+  assert.equal(stepChains('So (x² + 5x + 1)(x + 3)⁻¹ = x + 2 + 5/(x + 3).').every(holdsEverywhere), false, 'the wrong sign on a remainder is caught');
 });

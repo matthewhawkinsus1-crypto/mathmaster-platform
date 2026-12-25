@@ -85,7 +85,7 @@ import learningSupportsLesson from '../platform/fixtures/learningSupportsLessonF
 import radicalEquationsLesson from '../../teacher-import-jsons/algebra2-polynomials-radicals-honors/5_Solving_Radical_Equations_Honors_Step_Algebra.json';
 import graphingInequalitiesLesson from '../../teacher-import-jsons/algebra1-module3/T2_L4_Graphing_Inequalities_in_Two_Variables.json';
 import graphingSystemsLesson from '../../teacher-import-jsons/algebra1-module3/T2_L1_Solving_Systems_by_Graphing.json';
-import dividingPolynomialsLesson from '../../teacher-import-jsons/algebra2-honors-module2/L2_Dividing_Polynomials.json';
+import dividingPolynomialsLesson from '../../tests/fixtures/lessons/Polynomial_Division.json';
 import remainderTheoremsLesson from '../../teacher-import-jsons/algebra2-polynomials-radicals/2_Remainder_and_Factor_Theorems.json';
 import rationalExponentsLesson from '../../teacher-import-jsons/algebra2-polynomials-radicals/4_Rational_Exponents.json';
 import inequalitySystemsLesson from '../../teacher-import-jsons/algebra1-module3/T2_L5_Systems_of_Linear_Inequalities.json';
@@ -320,18 +320,18 @@ const SYSTEM_QUESTIONS = { planesys: 'm3t2l1-cw-7', planeline: 'm3t2l1-wu-2', pl
 //   ?q=planethree  Practice, three inequalities                  (m3t2l5-p-6)
 const LINE_FORM_QUESTIONS = { planehz: 'l3-cw-8', planeps: 'l3-pr-6' };
 const INEQUALITY_SYSTEM_QUESTIONS = { planeaxis: 'm3t2l5-cw-8', planethree: 'm3t2l5-p-6' };
-// Two published Algebra II lessons answered in the Polynomial Workshop's
-// division views, for the division replay (WE-I):
-//   ?q=division      Classwork, synthetic division by x − 2     (dp-cw-8)
-//   ?q=division2     Classwork, the next on the skill (faded)   (dp-cw-9)
-//   ?q=divisionscale Classwork, a divisor 2y − 1: divide by 2   (dp-cw-10)
-//   ?q=divisionlong  Classwork, long division                   (dp-cw-3)
-//   ?q=divisionpr    Practice, synthetic division               (dp-pr-4)
-//   ?q=divisiondol   the DOL                                    (dp-dol-3)
+// Our own Polynomial Division test lesson and one published Algebra II lesson,
+// answered in the Polynomial Workshop's division views, for the division replay (WE-I):
+//   ?q=division      Classwork, synthetic division by y + 3     (polydiv-cw-8)
+//   ?q=division2     Classwork, the next on the skill (faded)   (polydiv-cw-9)
+//   ?q=divisionscale Classwork, a divisor 2k − 1: divide by 2   (polydiv-cw-10)
+//   ?q=divisionlong  Classwork, long division                   (polydiv-cw-3)
+//   ?q=divisionpr    Practice, synthetic division               (polydiv-pr-6)
+//   ?q=divisiondol   the DOL                                    (polydiv-dol-3)
 //   ?q=divisionthm   Classwork, the Remainder Theorem table     (rf-cw-1)
 // and one answer-box lesson for the built-in Algebra II generators:
 //   ?q=a2box         Classwork, the properties of exponents     (re-cw-1)
-const DIVISION_QUESTIONS = { division: 'dp-cw-8', division2: 'dp-cw-9', divisionscale: 'dp-cw-10', divisionlong: 'dp-cw-3', divisionpr: 'dp-pr-4', divisiondol: 'dp-dol-3' };
+const DIVISION_QUESTIONS = { division: 'polydiv-cw-8', division2: 'polydiv-cw-9', divisionscale: 'polydiv-cw-10', divisionlong: 'polydiv-cw-3', divisionpr: 'polydiv-pr-6', divisiondol: 'polydiv-dol-3' };
 const THEOREM_QUESTIONS = { divisionthm: 'rf-cw-1' };
 const ANSWER_BOX_QUESTIONS = { a2box: 're-cw-1' };
 const REPLAY_QUESTIONS = { replay: 'ls-cw-2', replay2: 'ls-cw-3', replaypr: 'ls-pr-1', replaydol: 'ls-dol-1', ...RADICAL_QUESTIONS, ...INEQUALITY_QUESTIONS, ...SYSTEM_QUESTIONS, ...DIVISION_QUESTIONS, ...THEOREM_QUESTIONS, ...ANSWER_BOX_QUESTIONS, ...LINE_FORM_QUESTIONS, ...INEQUALITY_SYSTEM_QUESTIONS };

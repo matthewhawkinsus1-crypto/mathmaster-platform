@@ -21,6 +21,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 
 import { asQuestionEngineReceivesIt, lessonFiles, measureClassworkExampleCoverage } from '../../scripts/lib/classworkExampleCoverageReport.mjs';
+import { testLessonFiles } from './helpers/testLessons.mjs';
 import { compileAuthoringIntentV5 } from '../../src/platform/contract/authoringIntentV5.js';
 import * as family from '../../src/platform/supports/families/algebra2AnswerBoxes.js';
 import { familyFor, ALL_FAMILY_MODULES } from '../../src/platform/supports/families/index.js';
@@ -34,7 +35,8 @@ import { evaluateMonomial, parseMonomialExpression } from '../../src/platform/su
 const ROOT = path.resolve(new URL('../..', import.meta.url).pathname);
 
 // Every question in the lessons as QuestionEngine receives it, with its section's role and its assignment.
-const LESSONS = lessonFiles(ROOT).map((file) => {
+const FILES = [...lessonFiles(ROOT), ...testLessonFiles()];
+const LESSONS = FILES.map((file) => {
   const compiled = compileAuthoringIntentV5(JSON.parse(readFileSync(path.join(ROOT, file), 'utf8')));
   const entries = (compiled?.package?.sections || []).flatMap((section) => (section.questions || []).map((raw) => {
     try { return { role: section.role || section.activityRole, question: asQuestionEngineReceivesIt(raw) }; } catch { return null; }
@@ -48,7 +50,7 @@ const EXPECTED_CLASSWORK = Object.freeze({
   rootVocabulary: ['a2r1-cw-1'],
   monomialRules: ['a2r3-cw-1', 'a2r3-cw-2', 're-cw-1', 'reh-cw-1'],
   rationalExponents: ['a2r3-cw-3', 'a2r3-cw-4', 'a2r3-cw-5', 're-cw-2', 're-cw-3', 're-cw-4'],
-  polynomialOverMonomial: ['dp-cw-1'],
+  polynomialOverMonomial: ['polydiv-cw-1'],
   rationalZeroChain: ['rf-cw-4', 'rf-cw-6', 'rf-cw-8', 'rfh-cw-4'],
   quadraticForm: ['fph-cw-3'],
   groupFourTerms: ['fph-cw-1'],
@@ -240,7 +242,7 @@ test('the family adds an example and nothing else: no hints, no back-up step, no
 // -------------------------------------------------------------- 5. coverage
 
 test('the coverage report counts every question listed as built in', () => {
-  const measured = measureClassworkExampleCoverage({ root: ROOT });
+  const measured = measureClassworkExampleCoverage({ root: ROOT, files: FILES });
   const byId = new Map(measured.lessons.flatMap((lesson) => lesson.questions.map((entry) => [`${lesson.file}#${entry.questionId}`, entry])));
   const expected = new Set(Object.values(EXPECTED_CLASSWORK).flat());
   const builtIn = [...byId.values()].filter((entry) => expected.has(entry.questionId));

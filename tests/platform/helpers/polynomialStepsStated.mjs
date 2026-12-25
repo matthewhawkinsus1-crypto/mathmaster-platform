@@ -12,11 +12,11 @@
  * by the inequality grader. Every box of this lesson is a polynomial, a number or a
  * choice:
  *   - a polynomial box is stated by any expression the sentence writes with the
- *     key's value that the problem does not show: "12x + 11(15 − x)" states
- *     x + 165, unsimplified;
+ *     key's value that the problem does not show: "9x + 4(20 − x)" states
+ *     5x + 80, unsimplified;
  *   - a number box is read as the leak guard reads it;
  *   - a choice is stated when the sentence writes its right option: by value when
- *     the option is mathematics ("7p(3p − 4)(2p²)" states 42p⁴ − 56p³), by the
+ *     the option is mathematics ("4p(5p − 2)(3p²)" states 60p⁴ − 24p³), by the
  *     leak guard when it is a number, by its words otherwise.
  *
  * A step is done when the sentence writes one of the step's results that the
@@ -25,7 +25,7 @@
  * the opposite of a polynomial subtracted, a product distributed, each product
  * of two terms and its letters, and the answer and its terms. A result counts as
  * written only in simplest form, as a whole or as one term of what the sentence
- * writes, so "What is 5c · 2c²?" asks and "10c³" tells; "7n − 9n" tells both
+ * writes, so "What is 4c · 3c²?" asks and "12c³" tells; "2n − 8n" tells both
  * middle products. A lone letter is a name, and a number is read only by the
  * box rules above.
  *
@@ -185,7 +185,7 @@ const lettersOf = (term) => {
   return [key, ...(powers.length > 1 ? powers : [])].map((letters) => new Map([[letters, 1]]));
 };
 
-/** "4(a^2+5a-6)-3(2a^3+4a-5)" → its signed products, each a list of factors as text (a power repeats its base). */
+/** "3(a^2+2a-7)-2(4a^3+3a-1)" → its signed products, each a list of factors as text (a power repeats its base). */
 const productsOf = (expression) => topLevelTerms(expression.replace(/\s+/g, '')).map((term) => {
   const negative = term.startsWith('-');
   const body = term.replace(/^-/, '');
@@ -258,7 +258,7 @@ export const stepResults = (work = []) => {
 /* ------------------------------------------------------------- verdicts */
 
 const same = (left, right) => Boolean(left && right) && samePolynomial(left, right);
-// A choice is mathematics when every word of it is ("42p⁴ − 56p³", "6"); words otherwise.
+// A choice is mathematics when every word of it is ("60p⁴ − 24p³", "6"); words otherwise.
 const isMathematics = (text) => String(text).trim().split(/\s+/).every((word) => isMathToken(asMath(word)));
 const words = (text) => asMath(text).toLowerCase().replace(/\s+/g, ' ').trim();
 
@@ -296,12 +296,12 @@ export const stepsDone = (sentence, question, work = []) => {
   writtenIn(sentence).forEach((piece) => {
     if (!piece.value || quoted(piece.text)) return;
     if (piece.simplest) {
-      // Written as a result: the whole of it ("−6a³ − 12a + 15", "x³", "−4y³").
+      // Written as a result: the whole of it ("−8a³ − 6a + 2", "x³", "−4y³").
       if (hasLetter(piece.text) && (piece.afterEquals || !bareLetters(piece.value))
         && results.some((result) => same(result, piece.value))) found.add(piece.text);
       return;
     }
-    // Left uncombined, each term is one already worked out ("7n − 9n").
+    // Left uncombined, each term is one already worked out ("2n − 8n").
     piece.terms.filter((term) => !quoted(term.text) && !bareLetters(term.value)
       && monomials.some((result) => same(result, term.value)))
       .forEach((term) => found.add(term.text));

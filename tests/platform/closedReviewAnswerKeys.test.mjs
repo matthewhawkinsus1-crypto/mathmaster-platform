@@ -2,7 +2,7 @@
  * A CLOSED REVIEW DRAWS EACH BOX'S KEY AS MATHEMATICS, NOT AS ITS SPELLING
  * (math-box-focus batch, item 4).
  *
- * Operations on Polynomials L1 PR 3's closed review showed "n^2-2n-63". Its
+ * A three-box product question's closed review showed "x^2+2x" with its caret. Its
  * keys are written the way an author types them, and the legacy worked
  * solution (src/SolutionReview.jsx) lists a multi-box question's answers as
  * "label: key" strings — on the page as bare text, the one place in the
@@ -28,6 +28,7 @@ import { generatePathInstanceWithRetries, hasPathGenerator } from '../../functio
 import {
   isMathSegment, normalizePlainMathTypography, splitMathSegments, splitProseFractionRuns,
 } from '../../src/components/common/mathSegments.js';
+import { testLessonFiles } from './helpers/testLessons.mjs';
 
 const repo = new URL('../../', import.meta.url);
 
@@ -38,24 +39,24 @@ before(async () => {
 });
 after(async () => { await vite?.close(); });
 
-const pr3 = () => {
-  const text = fs.readFileSync(new URL('teacher-import-jsons/algebra2-honors-module2/L1_Operations_on_Polynomials.json', repo), 'utf8');
-  const question = compileTeacherImport(text).questions.find((candidate) => candidate.questionId === 'opp-pr-3');
-  assert.ok(question, 'PR 3 compiles');
+const threeProducts = () => {
+  const text = fs.readFileSync(new URL('tests/fixtures/lessons/Polynomial_Operations.json', repo), 'utf8');
+  const question = compileTeacherImport(text).questions.find((candidate) => candidate.questionId === 'polyops-pr-5');
+  assert.ok(question, 'Practice 5 compiles');
   return question;
 };
 
-test('Operations on Polynomials L1 PR 3, closed after a right answer: no key shows its caret', async () => {
+test('three products in three boxes, closed after a right answer: no key shows its caret', async () => {
   const SolutionReviewPanel = (await vite.ssrLoadModule('/src/SolutionReviewPanel.jsx')).default;
-  const question = pr3();
-  assert.deepEqual(question.answerFields.map((field) => field.answer), ['n^2-2n-63', '8ab+10a', '3np^2-3pz'], 'the keys as authored');
+  const question = threeProducts();
+  assert.deepEqual(question.answerFields.map((field) => field.answer), ['-6x^5+21x^3', '15x^2+14x-8', '4x^2y-xy^3+6xy'], 'the keys as authored');
   // A right answer lists no parts of the student's (QuestionEngine's closedYourAnswer is empty).
   const html = renderToStaticMarkup(React.createElement(SolutionReviewPanel, { question, wasCorrect: true }));
   const list = html.slice(html.indexOf('data-answer-details'));
   assert.ok(html.includes('data-answer-details'), 'the review lists the answers');
   assert.doesNotMatch(list, /\^/, 'no caret on the page');
   // Each key beside its box's own label, each drawn as it is alone.
-  for (const [label, shown] of [['Multiply (n − 9)(n + 7)', 'n²-2n-63'], ['Multiply 2a(4b + 5)', '8ab+10a'], ['Multiply 3p(np − z)', '3np²-3pz']]) {
+  for (const [label, shown] of [['−3x³(2x² − 7)', '-6x⁵+21x³'], ['(5x − 2)(3x + 4)', '15x²+14x-8'], ['xy(4x − y² + 6)', '4x²y-xy³+6xy']]) {
     assert.match(list, new RegExp(`<span>${label.replace(/[()+]/g, '\\$&')}</span>: <span>${shown.replace(/[+]/g, '\\$&')}</span>`), `${label}: ${shown}`);
   }
 });
@@ -63,8 +64,8 @@ test('Operations on Polynomials L1 PR 3, closed after a right answer: no key sho
 test('Read aloud says the list as it did: each box\'s label and key, in order', async () => {
   const { legacySolutionReviewContent } = await vite.ssrLoadModule('/src/SolutionReview.jsx');
   const { buildClosedQuestionReview } = await vite.ssrLoadModule('/src/platform/supports/review/closedQuestionReview.js');
-  const review = buildClosedQuestionReview({ question: pr3(), wasCorrect: true, legacyContent: legacySolutionReviewContent });
-  assert.match(review.speechText, /Multiply \(n − 9\)\(n \+ 7\): n\^2-2n-63 Multiply 2a\(4b \+ 5\): 8ab\+10a Multiply 3p\(np − z\): 3np\^2-3pz/);
+  const review = buildClosedQuestionReview({ question: threeProducts(), wasCorrect: true, legacyContent: legacySolutionReviewContent });
+  assert.match(review.speechText, /−3x³\(2x² − 7\): -6x\^5\+21x\^3 \(5x − 2\)\(3x \+ 4\): 15x\^2\+14x-8 xy\(4x − y² \+ 6\): 4x\^2y-xy\^3\+6xy/);
   assert.doesNotMatch(review.speechText, /\[object Object\]/);
 });
 
@@ -79,7 +80,7 @@ const lessonFiles = (dir = new URL('teacher-import-jsons/', repo).pathname) => f
   .flatMap((entry) => (entry.isDirectory() ? lessonFiles(path.join(dir, entry.name)) : entry.name.endsWith('.json') ? [path.join(dir, entry.name)] : []));
 // Every "label: key" line the list draws, as SolutionReview.jsx builds it for
 // a multi-box question (the import copies a box's label and key as written).
-const everyAnswerLine = () => lessonFiles().flatMap((file) => JSON.parse(fs.readFileSync(file, 'utf8')).sections
+const everyAnswerLine = () => [...lessonFiles(), ...testLessonFiles().map((file) => new URL(file, repo).pathname)].flatMap((file) => JSON.parse(fs.readFileSync(file, 'utf8')).sections
   .flatMap((section) => section.questions || [])
   .flatMap((question) => {
     const shown = hasPathGenerator(question) ? generatePathInstanceWithRetries(question, 'answer-keys-0').question : question;

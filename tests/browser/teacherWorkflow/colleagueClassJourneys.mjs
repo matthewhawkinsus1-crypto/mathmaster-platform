@@ -46,7 +46,7 @@ else if (!process.env.PLAYWRIGHT_MODULE) launchOptions.executablePath = '/opt/pw
 const browser = await chromium.launch(launchOptions);
 
 const NAME = COLLEAGUE_CLASS.name;
-const LESSON = new URL('../../../teacher-import-jsons/algebra2-honors-module2/L2_Dividing_Polynomials.json', import.meta.url);
+const LESSON = new URL('../../fixtures/lessons/Polynomial_Division.json', import.meta.url);
 // Every change to a review re-runs its whole pre-flight on the page (see dol2ReviewHonorsJourneys.mjs).
 const REVIEW_MS = 300_000;
 const CONTROLS = /^(Close|Open|Reopen|Unlock)\b|\+1 attempt/;

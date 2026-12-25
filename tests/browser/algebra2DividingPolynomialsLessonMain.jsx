@@ -1,7 +1,7 @@
-// Algebra II Honors · Module 2 · Lesson 2 — Dividing Polynomials, as a
-// student receives it.
+// Our own Polynomial Division test lesson (Algebra II Honors), as a student
+// receives it.
 //
-//   ?q=<id>      open on one question (e.g. dp-cw-5)
+//   ?q=<id>      open on one question (e.g. polydiv-cw-5)
 //   ?run=<name>  a separate student, so drafts from one walkthrough never leak
 //                into the next
 //
@@ -19,7 +19,7 @@ import { parseAssignmentBlueprintText, validateAssignmentQuestions } from '../..
 import { buildPreflightReviewedAssignmentV5 } from '../../src/components/teacher/preflightV5Review.js';
 import { buildAssignmentV5PreflightModel } from '../../src/platform/preflight/assignmentV5PreflightModel.js';
 import { flattenV5Sections, rebuildV5SectionsFromQuestions } from '../../src/platform/contract/assignmentSchemaV5.js';
-import LESSON_TEXT from '../../teacher-import-jsons/algebra2-honors-module2/L2_Dividing_Polynomials.json?raw';
+import LESSON_TEXT from '../../tests/fixtures/lessons/Polynomial_Division.json?raw';
 import { MathfieldElement } from 'mathlive';
 import '../../src/index.css';
 import '../../src/App.css';

@@ -9,12 +9,12 @@
 // (`?questions=dividing`, the real teacher-import chain), as student 910002 on a
 // touch phone, at 390×844, 360×740, 344×882 and 320×640:
 //
-//   bracket   Classwork 5 (divisor x + 3) and Practice 14 (divisor y² + y − 5):
+//   bracket   Classwork 5 (divisor n + 3) and Practice 9 (divisor y² − y + 2):
 //             every cell holds its math, and no cell's math is drawn over
 //             another's (the divisor over the dividend at 360px and 344px,
 //             D-51). The bracket fits its box from 344px up; at 320px the
 //             quadratic one is wider than the box and scrolls inside it.
-//   table     Classwork 8 (four coefficients) and Practice 15 (five): the table
+//   table     Classwork 9 (four coefficients) and Practice 5 (five): the table
 //             fits its box, so it does not scroll, and the remainder box is
 //             inside the box and the screen (D-50).
 //   large     390×844 at 200% browser text: the five-coefficient table is wider
@@ -41,10 +41,10 @@ const PHONES = [
   { name: 'foldable 344×882', width: 344, height: 882 },
   { name: 'phone 320×640', width: 320, height: 640 },
 ];
-const BRACKETS = [['Classwork', 5, 'Classwork 5 (divisor x + 3)'], ['Practice', 14, 'Practice 14 (divisor y² + y − 5)']];
-const TABLES = [['Classwork', 8, 'Classwork 8 (four coefficients)'], ['Practice', 15, 'Practice 15 (five coefficients)']];
-// The box a bracket may not fit: the quadratic divisor's bracket is 277px wide and the box at 320px is 252px.
-const BRACKET_NEEDS_SCROLL = (phone, number) => number === 14 && phone.width < 344;
+const BRACKETS = [['Classwork', 5, 'Classwork 5 (divisor n + 3)'], ['Practice', 9, 'Practice 9 (divisor y² − y + 2)']];
+const TABLES = [['Classwork', 9, 'Classwork 9 (four coefficients)'], ['Practice', 5, 'Practice 5 (five coefficients)']];
+// The box a bracket may not fit: the quadratic divisor's bracket is wider than the box at 320px, which is 252px.
+const BRACKET_NEEDS_SCROLL = (phone, number) => number === 9 && phone.width < 344;
 
 const launch = { args: ['--no-sandbox'] };
 if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
@@ -191,10 +191,10 @@ for (const phone of PHONES) {
 {
   const phone = PHONES[0];
   const { context, page } = await openLesson(phone, 2);
-  await goTo(page, 'Practice', 15);
+  await goTo(page, 'Practice', 5);
   await bringIntoView(page, '.mm-synthetic-scroll', '.mm-synthetic-input');
   const table = await readTable(page);
-  const where = `${phone.name} at 200% text, Practice 15`;
+  const where = `${phone.name} at 200% text, Practice 5`;
   check(table.found && table.inputs >= 8, `${where}: the synthetic-division table is on screen`, `${table.inputs} boxes`);
   check(table.needs > table.boxWidth, `${where}: the table is wider than its box, so it scrolls inside it`, `${table.needs}px in a ${table.boxWidth}px box`);
   check(table.edges >= 4, `${where}: the box shows a soft edge on the side that has more`, `${table.edges} gradient layers`);
@@ -208,7 +208,7 @@ for (const phone of PHONES) {
     return rect.right <= Math.min(boxRect.right, innerWidth) + 0.5 && rect.left >= boxRect.left - 0.5;
   });
   check(reached, `${where}: scrolling the box brings the remainder box into view`);
-  if (SHOTS) await page.screenshot({ path: `${SHOTS}/table-390-200pct-practice-15.png` });
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/table-390-200pct-practice-5.png` });
   await context.close();
 }
 

@@ -1,9 +1,10 @@
 /*
  * NO STUDENT WORKSHEET PRINTS AN ANSWER, A KEY, A HINT OR A SOLUTION.
  *
- * Held over every question of every lesson in teacher-import-jsons/, brought in
- * by the platform's own importer and resolved by the worksheet's own builder,
- * for two made-up viewers (a Question Family gives each its own numbers).
+ * Held over every question of every lesson in teacher-import-jsons/ and of our
+ * own test lessons (tests/fixtures/lessons), brought in by the platform's own
+ * importer and resolved by the worksheet's own builder, for two made-up viewers
+ * (a Question Family gives each its own numbers).
  *
  *  1. The sheet does not depend on the key: a question with every key field
  *     taken out prints exactly the same sheet.
@@ -20,11 +21,13 @@ import { teacherWorksheetEntries } from '../../src/platform/resources/teacherAss
 import { printableQuestionFromResolved } from '../../src/platform/resources/assignmentWorksheetPdfModel.js';
 import { auditWorksheetPrintQuestion } from '../../src/platform/preflight/worksheetPrintPreflight.js';
 
-const LESSONS = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../teacher-import-jsons');
-const files = readdirSync(LESSONS, { recursive: true }).filter((name) => name.endsWith('.json')).sort();
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+const files = ['teacher-import-jsons', 'tests/fixtures/lessons'].flatMap((folder) => (
+  readdirSync(path.join(root, folder), { recursive: true }).filter((name) => name.endsWith('.json')).sort().map((name) => path.join(folder, name))
+));
 
 const everyQuestion = files.flatMap((name) => {
-  const { assignmentV5 } = parseAssignmentBlueprintText(readFileSync(path.join(LESSONS, name), 'utf8'));
+  const { assignmentV5 } = parseAssignmentBlueprintText(readFileSync(path.join(root, name), 'utf8'));
   return ['made-up-viewer-one', 'made-up-viewer-two'].flatMap((id) => (
     teacherWorksheetEntries({ assignment: { id: path.basename(name, '.json'), ...assignmentV5 }, student: { id } })
       .printableEntries.map(({ question, sourceIndex }) => ({ question, where: `${name} question ${question.questionId || sourceIndex} for ${id}` }))

@@ -2,7 +2,7 @@
  * DIVIDING POLYNOMIALS ON A PHONE: THE BRACKET IS READABLE AND THE REMAINDER IS
  * ON SCREEN (PH06; findings D-51, D-50).
  *
- * D-51: on a phone, Dividing PR 14 (divisor y² + y − 5) drew the divisor over
+ * D-51: on a phone, a division by a divisor of three terms drew it over
  * the dividend inside the long-division bracket. A phone's question container
  * gives every element `min-width: 0` (MathToolMobileLayout.css), which let the
  * bracket's `auto` tracks shrink below the divisor's math: 75px of math in a

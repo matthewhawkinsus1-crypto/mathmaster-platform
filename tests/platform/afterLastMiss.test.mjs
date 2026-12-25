@@ -47,6 +47,7 @@ import { auditAssignmentSolutionReviews, workedSolutionDepth } from '../../src/p
 import { ONE_TRY, ONE_TRY_WITH_HINT, chosenOptionReasons, oneTryNotice, optionRationale, optionRationaleProblems } from '../../src/platform/supports/feedback/oneTryChoice.js';
 import { buildReviewMyWorkModel } from '../../src/platform/student/reviewMyWorkModel.js';
 import { appFactorySource } from './helpers/appScreens.mjs';
+import { testLessonFiles } from './helpers/testLessons.mjs';
 
 const ROOT = new URL('../../', import.meta.url);
 const read = (path) => readFileSync(new URL(path, ROOT), 'utf8');
@@ -63,6 +64,7 @@ const lessonFiles = () => {
     .forEach((name) => files.push(join(imports, folder, name))));
   readdirSync(join(ROOT_PATH, 'docs/assignments')).filter((name) => name.endsWith('.json')).forEach((name) => files.push(join(ROOT_PATH, 'docs/assignments', name)));
   files.push(join(ROOT_PATH, 'SAMPLE_AUTHORING_INTENT_V5.json'));
+  testLessonFiles().forEach((file) => files.push(join(ROOT_PATH, file)));
   return files;
 };
 
@@ -384,8 +386,8 @@ test('HELP-11: Pre-Flight warns — never blocks — on answer-only worked solut
   assert.equal(workedSolutionDepth({ ...sumTemplate, solutionReview: { reasoning: ['{{a}} + 1 = {{v}}.'] } }), 'steps');
   // The real lessons: 1179 of 1191 practice-like items walk through steps —
   // 204 of 265 in the lessons before October 22 (199 before family slots
-  // were judged by a version), then every one in Operations on Polynomials
-  // and Dividing Polynomials (59), the Algebra I DOL #3 Review (13) and its
+  // were judged by a version), then every one in our own Polynomial
+  // Operations and Polynomial Division test lessons (59), the Algebra I DOL #3 Review (13) and its
   // Honors version (16), the Algebra II Honors DOL #2 review (33), Module 3
   // (144) and its Honors files (146), the Algebra II Polynomials and
   // Radicals lessons (132) and their Honors versions (137), and the Algebra I

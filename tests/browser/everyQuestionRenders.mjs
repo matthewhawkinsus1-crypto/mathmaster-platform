@@ -14,8 +14,8 @@
 //   --workers <n>    pages in parallel per screen (default 4)
 //   --json <path>    write every finding as JSON (default artifacts/everyQuestionRenders/findings.json)
 //
-// Every lesson file under teacher-import-jsons/ is compiled the way a teacher's
-// import reaches a student (tests/browser/everyQuestionRendersMain.jsx) and
+// Every lesson file under teacher-import-jsons/ and tests/fixtures/lessons/ is
+// compiled the way a teacher's import reaches a student (tests/browser/everyQuestionRendersMain.jsx) and
 // every question — Warm-Up, Classwork, Practice, DOL and Test, in the order
 // the lesson gives them — is mounted in the real QuestionEngine, as a student
 // sees it, at 1366×900 and on a 390×844 touch phone, in the light theme and

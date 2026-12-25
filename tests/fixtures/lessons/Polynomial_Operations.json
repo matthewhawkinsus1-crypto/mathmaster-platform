@@ -1,0 +1,1840 @@
+{
+  "schemaVersion": 5,
+  "assignment": {
+    "title": "Algebra II Honors — Building and Combining Polynomials",
+    "courseId": "algebra2",
+    "folder": "Algebra II Honors/Polynomials",
+    "instructionalPurpose": "lesson",
+    "gradingPurpose": "classwork"
+  },
+  "variantPolicy": {
+    "mode": "shared"
+  },
+  "sections": [
+    {
+      "id": "warmup",
+      "role": "warmup",
+      "title": "Warm-Up",
+      "recommendedMinutes": 8,
+      "feedbackMode": "immediate",
+      "hintsAllowed": true,
+      "attemptsAllowed": 3,
+      "variantPolicy": {
+        "mode": "shared"
+      },
+      "questions": [
+        {
+          "questionId": "polyops-wu-1",
+          "standard": "A2.7B",
+          "alignments": [
+            {
+              "framework": "teks",
+              "code": "A2.7B",
+              "role": "primary"
+            }
+          ],
+          "studentActions": [
+            "multipleResponses"
+          ],
+          "dok": 1,
+          "difficultyBand": 1,
+          "prompt": "Multiply each pair of terms. Write each answer as one term.",
+          "responses": [
+            {
+              "id": "single",
+              "label": "Multiply (−3m³)(−4m²)",
+              "answer": "12m^5",
+              "answerForm": "simplifiedPolynomial",
+              "inputProfile": "expression",
+              "requiredSymbols": [
+                "m",
+                "xⁿ"
+              ]
+            },
+            {
+              "id": "double",
+              "label": "Multiply (6x²y²)(−2x³y)",
+              "answer": "-12x^5y^3",
+              "answerForm": "simplifiedPolynomial",
+              "inputProfile": "expression",
+              "requiredSymbols": [
+                "x",
+                "y",
+                "xⁿ"
+              ]
+            }
+          ],
+          "hints": [
+            "In each pair, what do you do with the numbers, and what with the exponents?",
+            "Multiply the numbers with their signs. Then work on one letter at a time.",
+            "For the first pair, −3 times −4 is 12, and m³ · m² = m⁵."
+          ],
+          "scaffold": {
+            "prompt": "Let’s back up. What is y² · y⁴?",
+            "options": [
+              "y⁶",
+              "y⁸"
+            ],
+            "correct": "y⁶"
+          },
+          "solutionReview": {
+            "headline": "Multiply the numbers. Add the exponents of each letter.",
+            "reasoning": [
+              "Numbers in the first pair: (−3)(−4) = 12. Letters: m³ · m² = m⁵.",
+              "So (−3m³)(−4m²) = 12m⁵.",
+              "Numbers in the second pair: (6)(−2) = −12.",
+              "Letters: x² · x³ = x⁵; y² · y = y³.",
+              "So (6x²y²)(−2x³y) = −12x⁵y³."
+            ],
+            "commonError": "Multiplying the exponents. The exponents count factors, so when you multiply, they add."
+          }
+        },
+        {
+          "questionId": "polyops-wu-2",
+          "standard": "A2.7B",
+          "alignments": [
+            {
+              "framework": "teks",
+              "code": "A2.7B",
+              "role": "primary"
+            }
+          ],
+          "studentActions": [
+            "multipleResponses"
+          ],
+          "dok": 1,
+          "difficultyBand": 1,
+          "prompt": "Write each expression in simplest form.",
+          "responses": [
+            {
+              "id": "opposite",
+              "label": "The opposite: −(4x³ + 2x − 9)",
+              "answer": "-4x^3-2x+9",
+              "answerForm": "simplifiedPolynomial",
+              "inputProfile": "expression",
+              "requiredSymbols": [
+                "x",
+                "xⁿ"
+              ]
+            },
+            {
+              "id": "combine",
+              "label": "Combine like terms: 5x² + 9x − 4x² − 7x",
+              "answer": "x^2+2x",
+              "answerForm": "simplifiedPolynomial",
+              "inputProfile": "expression",
+              "requiredSymbols": [
+                "x",
+                "xⁿ"
+              ]
+            }
+          ],
+          "hints": [
+            "What does a minus sign in front of parentheses do to each term inside?",
+            "In the second box, find the terms that have the same power of x.",
+            "The opposite of 4x³ is −4x³. Change the other two signs in the same way."
+          ],
+          "scaffold": {
+            "prompt": "Let’s back up. What is the opposite of −6w?",
+            "options": [
+              "−6w",
+              "6w"
+            ],
+            "correct": "6w"
+          },
+          "solutionReview": {
+            "headline": "An opposite changes every sign. Like terms add by their coefficients.",
+            "reasoning": [
+              "Change every sign: −(4x³ + 2x − 9) = −4x³ − 2x + 9.",
+              "Combine the x² terms: 5x² − 4x² = x².",
+              "Combine the x terms: 9x − 7x = 2x.",
+              "So 5x² + 9x − 4x² − 7x = x² + 2x."
+            ],
+            "commonError": "Changing only the first sign. The minus sign belongs to the whole group."
+          }
+        },
+        {
+          "questionId": "polyops-wu-3",
+          "standard": "A2.7B",
+          "alignments": [
+            {
+              "framework": "teks",
+              "code": "A2.7B",
+              "role": "primary"
+            }
+          ],
+          "studentActions": [
+            "multipleResponses"
+          ],
+          "dok": 1,
+          "difficultyBand": 1,
+          "prompt": "Decide whether the two terms in each pair are like terms.",
+          "responses": [
+            {
+              "id": "pair1",
+              "label": "7x²y² and −3y²x²",
+              "type": "choice",
+              "options": [
+                "Like terms — same letters, same exponents",
+                "Not like terms — the exponents are different",
+                "Not like terms — the letters are different"
+              ],
+              "answer": "Like terms — same letters, same exponents"
+            },
+            {
+              "id": "pair2",
+              "label": "3m² and 3n²",
+              "type": "choice",
+              "options": [
+                "Not like terms — the exponents are different",
+                "Not like terms — the letters are different",
+                "Like terms — same letters, same exponents"
+              ],
+              "answer": "Not like terms — the letters are different"
+            },
+            {
+              "id": "pair3",
+              "label": "2x² and 2x",
+              "type": "choice",
+              "options": [
+                "Not like terms — the letters are different",
+                "Like terms — same letters, same exponents",
+                "Not like terms — the exponents are different"
+              ],
+              "answer": "Not like terms — the exponents are different"
+            }
+          ],
+          "hints": [
+            "What must match for two terms to be like terms?",
+            "Compare the letters first. Then compare the exponent on each letter.",
+            "In 7x²y² and −3y²x², both letters have exponent 2. Order does not matter."
+          ],
+          "scaffold": {
+            "prompt": "Let’s back up. Can you add 4k and 9k to get one term?",
+            "options": [
+              "Yes",
+              "No"
+            ],
+            "correct": "Yes"
+          },
+          "solutionReview": {
+            "headline": "Like terms have the same letters with the same exponents.",
+            "reasoning": [
+              "Order does not matter in a product: x²y² = y²x².",
+              "So the first pair can combine: 7x²y² − 3y²x² = 4x²y².",
+              "In the second pair, the letters m and n are different.",
+              "In the third pair, the exponents of x are 2 and 1."
+            ],
+            "commonError": "Looking only at the coefficients. The coefficients can differ; the letters and exponents cannot."
+          }
+        }
+      ]
+    },
+    {
+      "id": "classwork",
+      "role": "classwork",
+      "title": "Classwork",
+      "recommendedMinutes": 38,
+      "feedbackMode": "immediate",
+      "hintsAllowed": true,
+      "attemptsAllowed": 3,
+      "variantPolicy": {
+        "mode": "shared"
+      },
+      "questions": [
+        {
+          "questionId": "polyops-cw-1",
+          "standard": "A2.7B",
+          "alignments": [
+            {
+              "framework": "teks",
+              "code": "A2.7B",
+              "role": "primary"
+            }
+          ],
+          "studentActions": [
+            "matchFigures"
+          ],
+          "dok": 2,
+          "difficultyBand": 2,
+          "prompt": "Sort each expression by its number of terms. First check that it is a polynomial.",
+          "figures": [
+            {
+              "id": "c1",
+              "text": "5 − 2g³",
+              "category": "bi"
+            },
+            {
+              "id": "c2",
+              "text": "√(g + 6)",
+              "category": "none"
+            },
+            {
+              "id": "c3",
+              "text": "√7 · g²",
+              "category": "mono"
+            },
+            {
+              "id": "c4",
+              "text": "g² − 6gp + p²",
+              "category": "tri"
+            },
+            {
+              "id": "c5",
+              "text": "3/g + g²",
+              "category": "none"
+            },
+            {
+              "id": "c6",
+              "text": "12",
+              "category": "mono"
+            },
+            {
+              "id": "c7",
+              "text": "g⁻² + 4g − 7",
+              "category": "none"
+            },
+            {
+              "id": "c8",
+              "text": "g/4 − 9g²",
+              "category": "bi"
+            },
+            {
+              "id": "c9",
+              "text": "2g⁵ + g³ − 8g",
+              "category": "tri"
+            }
+          ],
+          "categories": [
+            {
+              "id": "mono",
+              "label": "Monomial"
+            },
+            {
+              "id": "bi",
+              "label": "Binomial"
+            },
+            {
+              "id": "tri",
+              "label": "Trinomial"
+            },
+            {
+              "id": "none",
+              "label": "Not a polynomial"
+            }
+          ],
+          "hints": [
+            "What must be true of the letters before you count the terms?",
+            "Take out the cards that are not polynomials first. Which cards divide by a letter?",
+            "The expression 3/g + g² has two terms, but it divides by g. It is not a binomial."
+          ],
+          "solutionReview": {
+            "headline": "Check that it is a polynomial. Then count the terms.",
+            "answerSummary": "Monomials: √7 · g² and 12. Binomials: 5 − 2g³ and g/4 − 9g². Trinomials: g² − 6gp + p² and 2g⁵ + g³ − 8g. Not polynomials: √(g + 6), 3/g + g² and g⁻² + 4g − 7.",
+            "reasoning": [
+              "In √(g + 6), the letter is under a root. It is not a polynomial.",
+              "In 3/g + g², the number 3 is divided by the letter.",
+              "A negative exponent also divides by the letter: g⁻² = 1/g².",
+              "In √7 · g², only a number is under the root. It is one term.",
+              "The number 12 is a monomial of degree 0.",
+              "Dividing by 4 is allowed: g/4 = (1/4)g. So g/4 − 9g² has two terms.",
+              "The expression 5 − 2g³ also has two terms.",
+              "Three terms each: g² − 6gp + p² and 2g⁵ + g³ − 8g."
+            ],
+            "commonError": "Counting terms before checking the letters. A two-term expression is a binomial only if it is a polynomial."
+          },
+          "guidedNotes": {
+            "steps": [
+              {
+                "title": "Check the letters",
+                "instruction": "A polynomial has no letter under a root or in a denominator."
+              },
+              {
+                "title": "Count the terms",
+                "instruction": "One term is a monomial. Two make a binomial, and three make a trinomial."
+              }
+            ]
+          }
+        },
+        {
+          "questionId": "polyops-cw-2",
+          "standard": "A2.7B",
+          "alignments": [
+            {
+              "framework": "teks",
+              "code": "A2.7B",
+              "role": "primary"
+            }
+          ],
+          "studentActions": [
+            "multipleResponses"
+          ],
+          "dok": 1,
+          "difficultyBand": 2,
+          "prompt": "Find the degree of each expression.",
+          "responses": [
+            {
+              "id": "d1",
+              "label": "Degree of 7x²y³",
+              "answer": "5"
+            },
+            {
+              "id": "d2",
+              "label": "Degree of 2m − m⁷ + 3m⁴",
+              "answer": "7"
+            },
+            {
+              "id": "d3",
+              "label": "Degree of a²b − 8ab³ + b²",
+              "answer": "4"
+            },
+            {
+              "id": "d4",
+              "label": "Degree of 12",
+              "answer": "0"
+            }
+          ],
+          "hints": [
+            "Does the degree come from the coefficients or from the exponents?",
+            "In a term with two letters, use both exponents. Then compare the terms.",
+            "For 7x²y³, add the exponents: 2 + 3. Remember that b has exponent 1."
+          ],
+          "scaffold": {
+            "prompt": "Let’s back up. Which number in 9k⁶ tells you its degree?",
+            "options": [
+              "The coefficient",
+              "The exponent"
+            ],
+            "correct": "The exponent"
+          },
+          "solutionReview": {
+            "headline": "Add the exponents in each term. The largest total is the degree.",
+            "reasoning": [
+              "For 7x²y³, add the exponents: 2 + 3 = 5.",
+              "In 2m − m⁷ + 3m⁴, the exponents are 1, 7 and 4. The largest is 7.",
+              "In a²b − 8ab³ + b², the totals are 3, 4 and 2. The largest is 4.",
+              "The number 12 has no letter, so its degree is 0."
+            ],
+            "commonError": "Using the first term or the coefficient. The degree is the largest exponent total."
+          },
+          "guidedNotes": {
+            "steps": [
+              {
+                "title": "Degree of a term",
+                "instruction": "Add the exponents of all the letters in the term."
+              },
+              {
+                "title": "Degree of a polynomial",
+                "instruction": "Find the degree of each term. The largest one is the degree of the polynomial."
+              }
+            ]
+          }
+        },
+        {
+          "questionId": "polyops-cw-3",
+          "standard": "A2.7B",
+          "alignments": [
+            {
+              "framework": "teks",
+              "code": "A2.7B",
+              "role": "primary"
+            }
+          ],
+          "studentActions": [
+            "addPolynomials"
+          ],
+          "dok": 1,
+          "difficultyBand": 2,
+          "prompt": "Add. $(4w^3-9w+2)+(-w^3+5w^2+3w)$",
+          "polynomial": {
+            "operation": "add",
+            "firstPolynomial": "4w^3-9w+2",
+            "secondPolynomial": "-w^3+5w^2+3w"
+          },
+          "hints": [
+            "Which powers of w appear in only one of the two polynomials?",
+            "Line up like terms in columns. Leave a gap where a power is missing.",
+            "In the w³ column, −w³ means −1 of them: 4w³ − w³ = 3w³."
+          ],
+          "guidedNotes": {
+            "steps": [
+              {
+                "title": "Columns",
+                "instruction": "Put like terms in the same column, highest power first."
+              },
+              {
+                "title": "A missing power",
+                "instruction": "If one polynomial has no term for a power, its coefficient there is 0."
+              }
+            ]
+          }
+        },
+        {
+          "questionId": "polyops-cw-4",
+          "standard": "A2.7B",
+          "alignments": [
+            {
+              "framework": "teks",
+              "code": "A2.7B",
+              "role": "primary"
+            }
+          ],
+          "studentActions": [
+            "subtractPolynomials"
+          ],
+          "dok": 1,
+          "difficultyBand": 2,
+          "prompt": "Subtract. $(7k^2-3k+4)-(2k^2-9k+10)$",
+          "polynomial": {
+            "operation": "subtract",
+            "firstPolynomial": "7k^2-3k+4",
+            "secondPolynomial": "2k^2-9k+10"
+          },
+          "hints": [
+            "Which of the two polynomials has signs that must change?",
+            "Subtracting is adding the opposite. Change all three signs before you combine.",
+            "The opposite of 2k² − 9k + 10 is −2k² + 9k − 10. Now add the columns."
+          ],
+          "guidedNotes": {
+            "steps": [
+              {
+                "title": "Opposite",
+                "instruction": "Change the sign of every term in the second polynomial."
+              },
+              {
+                "title": "Then add",
+                "instruction": "Add the opposite to the first polynomial, one column at a time."
+              }
+            ]
+          }
+        },
+        {
+          "questionId": "polyops-cw-5",
+          "standard": "A2.7B",
+          "alignments": [
+            {
+              "framework": "teks",
+              "code": "A2.7B",
+              "role": "primary"
+            }
+          ],
+          "studentActions": [
+            "multipleResponses"
+          ],
+          "dok": 2,
+          "difficultyBand": 2,
+          "prompt": "Subtract. Write each answer in simplest form.",
+          "responses": [
+            {
+              "id": "first",
+              "label": "(8x³ + 3x² − 6) − (x³ + 6x² − 4)",
+              "answer": "7x^3-3x^2-2",
+              "answerForm": "simplifiedPolynomial"
+            },
+            {
+              "id": "second",
+              "label": "(9 − 4x²) − (3x − x² + 2)",
+              "answer": "-3x^2-3x+7",
+              "answerForm": "simplifiedPolynomial"
+            }
+          ],
+          "hints": [
+            "What happens to −4 when you subtract the group it is in?",
+            "In the second box, the terms are not in order. Match them by power.",
+            "Without parentheses, the first one starts 8x³ + 3x² − 6 − x³ − 6x² + 4."
+          ],
+          "scaffold": {
+            "prompt": "Let’s back up. Which is the same as 8 − (c − 3)?",
+            "options": [
+              "8 − c + 3",
+              "8 − c − 3"
+            ],
+            "correct": "8 − c + 3"
+          },
+          "solutionReview": {
+            "headline": "Remove the parentheses, change the second group, then combine.",
+            "reasoning": [
+              "Change the second group: −(x³ + 6x² − 4) = −x³ − 6x² + 4.",
+              "Combine: 8x³ − x³ = 7x³; 3x² − 6x² = −3x²; −6 + 4 = −2.",
+              "For the second box: −(3x − x² + 2) = −3x + x² − 2.",
+              "Combine: −4x² + x² = −3x²; 9 − 2 = 7.",
+              "The x term has no partner. The answer is −3x² − 3x + 7."
+            ],
+            "commonError": "Keeping the minus on a term that was already negative. Subtracting a negative adds."
+          }
+        },
+        {
+          "questionId": "polyops-cw-6",
+          "standard": "A2.7B",
+          "alignments": [
+            {
+              "framework": "teks",
+              "code": "A2.7B",
+              "role": "primary"
+            }
+          ],
+          "studentActions": [
+            "multipleResponses"
+          ],
+          "dok": 3,
+          "difficultyBand": 3,
+          "prompt": "Nadia wrote $(4t^2-3t+6)-(2t^2-8t+1)=2t^2+5t+7$. Her answer is wrong. Choose the sentence that explains her mistake. Then write the correct answer.",
+          "responses": [
+            {
+              "id": "mistake",
+              "label": "What went wrong?",
+              "type": "choice",
+              "options": [
+                "The −8t should have stayed −8t.",
+                "The +1 should have become −1.",
+                "The t² terms should have been added."
+              ],
+              "answer": "The +1 should have become −1.",
+              "optionRationales": {
+                "The −8t should have stayed −8t.": "Its sign must change, and Nadia did change it.",
+                "The +1 should have become −1.": "Yes. Every sign in the second group changes, the last one too.",
+                "The t² terms should have been added.": "The problem subtracts, so 4t² and 2t² are not added."
+              }
+            },
+            {
+              "id": "correct",
+              "label": "The correct answer",
+              "answer": "2t^2+5t+5",
+              "answerForm": "simplifiedPolynomial"
+            }
+          ],
+          "hints": [
+            "Which of Nadia’s three terms can you check first?",
+            "Work out each column yourself. Compare your three signs with hers.",
+            "For the t terms, −3t − (−8t) = 5t, so that term is right."
+          ],
+          "scaffold": {
+            "prompt": "Let’s back up. How many signs change when you subtract a trinomial?",
+            "options": [
+              "All three",
+              "Only the first"
+            ],
+            "correct": "All three"
+          },
+          "solutionReview": {
+            "headline": "Check one column at a time to find the wrong sign.",
+            "reasoning": [
+              "The t² terms are right: 4t² − 2t² = 2t².",
+              "The t terms are right: −3t + 8t = 5t.",
+              "The numbers are wrong. Nadia added 1, but 6 − 1 = 5.",
+              "So (4t² − 3t + 6) − (2t² − 8t + 1) = 2t² + 5t + 5."
+            ],
+            "commonError": "Changing the first signs and forgetting the last one."
+          }
+        },
+        {
+          "questionId": "polyops-cw-7",
+          "standard": "A2.7B",
+          "alignments": [
+            {
+              "framework": "teks",
+              "code": "A2.7B",
+              "role": "primary"
+            }
+          ],
+          "studentActions": [
+            "multiplyPolynomials"
+          ],
+          "dok": 1,
+          "difficultyBand": 2,
+          "prompt": "Multiply with the area model. $-r^2(r^2-6r+3)$",
+          "polynomial": {
+            "leftFactor": "-r^2",
+            "rightFactor": "r^2-6r+3"
+          },
+          "hints": [
+            "What number is in front of r² in the factor −r²?",
+            "Multiply that one term by each term in the parentheses. Watch each sign.",
+            "For the middle box, two negatives make a positive: (−r²)(−6r) = 6r³."
+          ],
+          "guidedNotes": {
+            "steps": [
+              {
+                "title": "Hidden 1",
+                "instruction": "A minus sign in front of a letter means a coefficient of −1."
+              },
+              {
+                "title": "Every box",
+                "instruction": "The term outside multiplies every term inside, one box each."
+              }
+            ]
+          }
+        },
+        {
+          "questionId": "polyops-cw-8",
+          "standard": "A2.7B",
+          "alignments": [
+            {
+              "framework": "teks",
+              "code": "A2.7B",
+              "role": "primary"
+            }
+          ],
+          "studentActions": [
+            "multipleResponses"
+          ],
+          "dok": 2,
+          "difficultyBand": 2,
+          "prompt": "Multiply. Write each answer in simplest form.",
+          "responses": [
+            {
+              "id": "one",
+              "label": "4g²(3g² − 2g + 5)",
+              "answer": "12g^4-8g^3+20g^2",
+              "answerForm": "simplifiedPolynomial"
+            },
+            {
+              "id": "two",
+              "label": "−2ab²(a² + 3ab − 7b)",
+              "answer": "-2a^3b^2-6a^2b^3+14ab^3",
+              "answerForm": "simplifiedPolynomial"
+            }
+          ],
+          "hints": [
+            "How many terms will each answer have before you look for like terms?",
+            "Multiply the numbers. Then add exponents for each letter, one letter at a time.",
+            "For the first term in the second box, −2ab² · a² = −2a³b²."
+          ],
+          "scaffold": {
+            "prompt": "Let’s back up. Which exponent goes on b in b² · b?",
+            "options": [
+              "2",
+              "3"
+            ],
+            "correct": "3"
+          },
+          "solutionReview": {
+            "headline": "The outside term multiplies each inside term.",
+            "reasoning": [
+              "First box: 4g² · 3g² = 12g⁴; 4g² · (−2g) = −8g³; 4g² · 5 = 20g².",
+              "Second box, first two: −2ab² · a² = −2a³b²; −2ab² · 3ab = −6a²b³.",
+              "Second box, last one: −2ab² · (−7b) = 14ab³.",
+              "No like terms are left, so join the products with their signs."
+            ],
+            "commonError": "Forgetting that a letter with no exponent has exponent 1."
+          }
+        },
+        {
+          "questionId": "polyops-cw-9",
+          "standard": "A2.7B",
+          "alignments": [
+            {
+              "framework": "teks",
+              "code": "A2.7B",
+              "role": "primary"
+            }
+          ],
+          "studentActions": [
+            "multipleResponses"
+          ],
+          "dok": 3,
+          "difficultyBand": 3,
+          "prompt": "Four students simplified $(2m^2-5m+3)-4(m^2-2m-1)$. Only one is right. Test the expression with a number first.",
+          "responses": [
+            {
+              "id": "test",
+              "label": "The value of the expression above when m is 1",
+              "answer": "8"
+            },
+            {
+              "id": "right",
+              "label": "Which answer is right?",
+              "type": "choice",
+              "options": [
+                "−2m² − 13m − 1",
+                "6m² − 13m − 1",
+                "−2m² + 3m − 1",
+                "−2m² + 3m + 7"
+              ],
+              "answer": "−2m² + 3m + 7",
+              "optionRationales": {
+                "−2m² − 13m − 1": "The −4 reached only the first term in the parentheses.",
+                "6m² − 13m − 1": "This adds 4 times the group. The problem subtracts it.",
+                "−2m² + 3m − 1": "The last product lost its sign: −4 times −1 is positive.",
+                "−2m² + 3m + 7": "Yes. The −4 multiplied all three terms, with the right signs."
+              }
+            },
+            {
+              "id": "why",
+              "label": "Which mistake gives −2m² − 13m − 1?",
+              "type": "choice",
+              "options": [
+                "Only m² was multiplied by −4; the rest by +4.",
+                "The whole group was multiplied by +4, not −4.",
+                "Only the last term was multiplied by +4, not −4."
+              ],
+              "answer": "Only m² was multiplied by −4; the rest by +4.",
+              "optionRationales": {
+                "Only m² was multiplied by −4; the rest by +4.": "Yes. Then −5m − 8m and 3 − 4 give the wrong terms.",
+                "The whole group was multiplied by +4, not −4.": "That gives 6m² first, not −2m².",
+                "Only the last term was multiplied by +4, not −4.": "Then the middle term would be 3m, not −13m."
+              }
+            }
+          ],
+          "hints": [
+            "Which number multiplies the second group, 4 or −4?",
+            "The right answer must match your test value. Check the sign of each product too.",
+            "The last product is −4 · (−1) = 4. Find the middle one the same way."
+          ],
+          "scaffold": {
+            "prompt": "Let’s back up. What is the sign of (−3)(−5)?",
+            "options": [
+              "Positive",
+              "Negative"
+            ],
+            "correct": "Positive"
+          },
+          "solutionReview": {
+            "headline": "Multiply by −4, sign included. Then test the wrong answer.",
+            "reasoning": [
+              "With m = 1, (2m² − 5m + 3) − 4(m² − 2m − 1) = 0 + 8 = 8.",
+              "Distribute: −4(m² − 2m − 1) = −4m² + 8m + 4.",
+              "Combine: 2m² − 4m² = −2m²; −5m + 8m = 3m; 3 + 4 = 7.",
+              "So −2m² + 3m + 7 is right. With m = 1, −2m² + 3m + 7 = 8.",
+              "The wrong answer used +4 on two terms: −5m − 8m = −13m; 3 − 4 = −1."
+            ],
+            "commonError": "Letting the minus sign reach only the first term of the group."
+          }
+        },
+        {
+          "questionId": "polyops-cw-10",
+          "standard": "A2.7B",
+          "alignments": [
+            {
+              "framework": "teks",
+              "code": "A2.7B",
+              "role": "primary"
+            }
+          ],
+          "studentActions": [
+            "multiplyPolynomials"
+          ],
+          "dok": 2,
+          "difficultyBand": 3,
+          "prompt": "Multiply with the area model. $(n^2+3n-5)(n-4)$",
+          "polynomial": {
+            "leftFactor": "n^2+3n-5",
+            "rightFactor": "n-4"
+          },
+          "hints": [
+            "How many boxes does a three-by-two area model have?",
+            "Fill every box first. Then look for boxes that hold the same power of n.",
+            "Two boxes hold n² terms: −4n² and 3n². Together they make −n²."
+          ],
+          "guidedNotes": {
+            "steps": [
+              {
+                "title": "Area model",
+                "instruction": "Write one factor down the side and the other across the top."
+              },
+              {
+                "title": "Signs travel",
+                "instruction": "Each term takes its own sign into every box in its row or column."
+              },
+              {
+                "title": "Combine",
+                "instruction": "Add the boxes that hold like terms."
+              }
+            ]
+          }
+        },
+        {
+          "questionId": "polyops-cw-11",
+          "standard": "A2.7B",
+          "alignments": [
+            {
+              "framework": "teks",
+              "code": "A2.7B",
+              "role": "primary"
+            }
+          ],
+          "studentActions": [
+            "multipleResponses"
+          ],
+          "dok": 2,
+          "difficultyBand": 3,
+          "prompt": "Multiply $(2y^2-y+6)(y+3)$. Then count the products you made.",
+          "responses": [
+            {
+              "id": "product",
+              "label": "The product in simplest form",
+              "answer": "2y^3+5y^2+3y+18",
+              "answerForm": "simplifiedPolynomial"
+            },
+            {
+              "id": "count",
+              "label": "How many products are there before you combine like terms?",
+              "type": "choice",
+              "options": [
+                "5 products",
+                "6 products",
+                "4 products"
+              ],
+              "answer": "6 products",
+              "optionRationales": {
+                "5 products": "This adds 3 terms and 2 terms. Each term meets each other term.",
+                "6 products": "Yes. Each of 3 terms multiplies each of 2 terms.",
+                "4 products": "This counts the terms left after combining."
+              }
+            }
+          ],
+          "hints": [
+            "Which terms in the first factor does y multiply?",
+            "Use y on the whole first factor. Then do the same with 3.",
+            "Multiplying by y gives 2y³ − y² + 6y. Now multiply the first factor by 3."
+          ],
+          "scaffold": {
+            "prompt": "Let’s back up. In (a + b)(c + 5), does a multiply the 5?",
+            "options": [
+              "No",
+              "Yes"
+            ],
+            "correct": "Yes"
+          },
+          "solutionReview": {
+            "headline": "Each term of one factor multiplies each term of the other.",
+            "reasoning": [
+              "Multiply by y: y(2y² − y + 6) = 2y³ − y² + 6y.",
+              "Multiply by 3: 3(2y² − y + 6) = 6y² − 3y + 18.",
+              "That is 3 products and 3 more: 3 · 2 = 6.",
+              "Combine: −y² + 6y² = 5y²; 6y − 3y = 3y.",
+              "The product is 2y³ + 5y² + 3y + 18."
+            ],
+            "commonError": "Multiplying only first by first and last by last. Four products go missing."
+          }
+        }
+      ]
+    },
+    {
+      "id": "practice",
+      "role": "practice",
+      "title": "Practice",
+      "recommendedMinutes": 34,
+      "feedbackMode": "immediate",
+      "hintsAllowed": true,
+      "attemptsAllowed": 3,
+      "variantPolicy": {
+        "mode": "shared"
+      },
+      "questions": [
+        {
+          "questionId": "polyops-pr-1",
+          "standard": "A2.7B",
+          "alignments": [
+            {
+              "framework": "teks",
+              "code": "A2.7B",
+              "role": "primary"
+            }
+          ],
+          "studentActions": [
+            "subtractPolynomials"
+          ],
+          "dok": 2,
+          "difficultyBand": 2,
+          "prompt": "A radio station is copying its old tapes to computer files. After $t$ months it owns $3t^2+40t+200$ tapes. By then it has copied $2t^2+55t+35$ of them. Subtract to find how many tapes are not copied yet.",
+          "taskType": "application",
+          "polynomial": {
+            "operation": "subtract",
+            "firstPolynomial": "3t^2+40t+200",
+            "secondPolynomial": "2t^2+55t+35"
+          },
+          "hints": [
+            "Which amount is the whole collection, and which part is taken away?",
+            "Put the copied tapes second. Change every sign in that polynomial.",
+            "The opposite of the copied tapes is −2t² − 55t − 35. Add it to the collection."
+          ]
+        },
+        {
+          "questionId": "polyops-pr-2",
+          "standard": "A2.7B",
+          "alignments": [
+            {
+              "framework": "teks",
+              "code": "A2.7B",
+              "role": "primary"
+            }
+          ],
+          "studentActions": [
+            "multipleResponses"
+          ],
+          "dok": 2,
+          "difficultyBand": 2,
+          "prompt": "Subtract. Write each answer in simplest form.",
+          "responses": [
+            {
+              "id": "c",
+              "label": "(−2c³ + 6c) − (5c³ + 6c − c²)",
+              "answer": "-7c^3+c^2",
+              "answerForm": "simplifiedPolynomial"
+            },
+            {
+              "id": "z",
+              "label": "(z⁴ − 3z² − 8) − (−z⁴ + z² − 8z)",
+              "answer": "2z^4-4z^2+8z-8",
+              "answerForm": "simplifiedPolynomial"
+            }
+          ],
+          "hints": [
+            "Which terms in each problem have a like term in the other group?",
+            "A term with no partner still changes sign if it is in the second group.",
+            "In the first box, 6c − 6c = 0, so no c term is left."
+          ],
+          "scaffold": {
+            "prompt": "Let’s back up. What is −(−p⁴)?",
+            "options": [
+              "p⁴",
+              "−p⁴"
+            ],
+            "correct": "p⁴"
+          },
+          "solutionReview": {
+            "headline": "Change every sign in the second group. Then match powers.",
+            "reasoning": [
+              "First box: −(5c³ + 6c − c²) = −5c³ − 6c + c².",
+              "Combine: −2c³ − 5c³ = −7c³; 6c − 6c = 0. The c² term stays.",
+              "Second box: −(−z⁴ + z² − 8z) = z⁴ − z² + 8z.",
+              "Combine: z⁴ + z⁴ = 2z⁴; −3z² − z² = −4z².",
+              "The terms 8z and −8 are not like terms, so both stay."
+            ],
+            "commonError": "Combining 8z with −8. One has a letter and the other does not."
+          }
+        },
+        {
+          "questionId": "polyops-pr-3",
+          "standard": "A2.7B",
+          "alignments": [
+            {
+              "framework": "teks",
+              "code": "A2.7B",
+              "role": "primary"
+            }
+          ],
+          "studentActions": [
+            "matchFigures"
+          ],
+          "dok": 3,
+          "difficultyBand": 3,
+          "prompt": "Sort each statement about polynomials. Is it always, sometimes or never true? Each polynomial is in simplest form.",
+          "figures": [
+            {
+              "id": "s1",
+              "text": "Subtracting two polynomials in the opposite order gives the same answer.",
+              "category": "sometimes"
+            },
+            {
+              "id": "s2",
+              "text": "The sum of a polynomial and its opposite is 0.",
+              "category": "always"
+            },
+            {
+              "id": "s3",
+              "text": "The square of a binomial has exactly two terms.",
+              "category": "never"
+            },
+            {
+              "id": "s4",
+              "text": "The product of two nonzero polynomials has a degree equal to the sum of their degrees.",
+              "category": "always"
+            },
+            {
+              "id": "s5",
+              "text": "The product of two binomials has four terms.",
+              "category": "sometimes"
+            },
+            {
+              "id": "s6",
+              "text": "The difference of two polynomials of degree 3 has degree 4.",
+              "category": "never"
+            },
+            {
+              "id": "s7",
+              "text": "A nonzero polynomial and its opposite have the same degree.",
+              "category": "always"
+            },
+            {
+              "id": "s8",
+              "text": "If two polynomials each have a negative coefficient, so does their product.",
+              "category": "sometimes"
+            },
+            {
+              "id": "s9",
+              "text": "A nonzero monomial times a trinomial is a binomial.",
+              "category": "never"
+            }
+          ],
+          "categories": [
+            {
+              "id": "always",
+              "label": "Always true"
+            },
+            {
+              "id": "sometimes",
+              "label": "Sometimes true"
+            },
+            {
+              "id": "never",
+              "label": "Never true"
+            }
+          ],
+          "hints": [
+            "Can you find one example that is true and one that is false?",
+            "Start with short polynomials. Then change some signs and test again.",
+            "Try both orders: 3x − x = 2x, but x − 3x = −2x. Could the two answers ever match?"
+          ],
+          "solutionReview": {
+            "headline": "One example each way means sometimes. Always and never need a rule.",
+            "answerSummary": "Always: a sum with the opposite, the degree of a product, the degree of an opposite. Sometimes: subtracting in the opposite order, a product of binomials, a product with negative coefficients. Never: the square of a binomial, the difference of degree 3, a monomial times a trinomial.",
+            "reasoning": [
+              "Always, each term cancels with its opposite: (x² − 5x) + (−x² + 5x) = 0.",
+              "Always, the highest powers multiply, so degrees add: (x² + 1)(x³ + x) = x⁵ + 2x³ + x.",
+              "Always, an opposite changes signs, not exponents: −(x³ − 4x) = −x³ + 4x.",
+              "Order can change a difference: 3x − x = 2x; x − 3x = −2x.",
+              "It does not when the two polynomials are equal: x² − x² = 0.",
+              "Two binomials can give four terms: (x + 2)(y + 3) = xy + 3x + 2y + 6.",
+              "Or they can give three: (x + 2)(x + 3) = x² + 5x + 6.",
+              "Negatives can stay or go: (x − 1)(x − 2) = x² − 3x + 2; (−x)(−3x) = 3x².",
+              "Never, a square keeps its middle term: (x + 4)² = x² + 8x + 16.",
+              "Never, subtracting makes no higher power: 5x³ − 2x³ = 3x³.",
+              "Never, three unlike products stay apart: 2x(x² + x + 3) = 2x³ + 2x² + 6x."
+            ],
+            "commonError": "Choosing “always” after one example that works. Look for an example that fails."
+          }
+        },
+        {
+          "questionId": "polyops-pr-4",
+          "standard": "A2.7B",
+          "alignments": [
+            {
+              "framework": "teks",
+              "code": "A2.7B",
+              "role": "primary"
+            }
+          ],
+          "studentActions": [
+            "multipleResponses"
+          ],
+          "dok": 2,
+          "difficultyBand": 3,
+          "prompt": "Simplify $3(2b^2-b+4)-5(b^3+b^2-2)$.",
+          "responses": [
+            {
+              "id": "result",
+              "label": "The answer in simplest form",
+              "answer": "-5b^3+b^2-3b+22",
+              "answerForm": "simplifiedPolynomial"
+            }
+          ],
+          "hints": [
+            "What will you multiply the second group by, sign included?",
+            "Distribute both numbers first. Combine like terms only after that.",
+            "The first group becomes 6b² − 3b + 12. Now multiply the second group by −5."
+          ],
+          "scaffold": {
+            "prompt": "Let’s back up. Which product comes from −2(k − 6)?",
+            "options": [
+              "−2k + 12",
+              "−2k − 12"
+            ],
+            "correct": "−2k + 12"
+          },
+          "solutionReview": {
+            "headline": "Distribute 3 and −5. Then combine.",
+            "reasoning": [
+              "First group: 3(2b² − b + 4) = 6b² − 3b + 12.",
+              "Second group: −5(b³ + b² − 2) = −5b³ − 5b² + 10.",
+              "Combine: 6b² − 5b² = b²; 12 + 10 = 22.",
+              "The answer is −5b³ + b² − 3b + 22."
+            ],
+            "commonError": "Writing −10 at the end. The product of −5 and −2 is positive."
+          }
+        },
+        {
+          "questionId": "polyops-pr-5",
+          "standard": "A2.7B",
+          "alignments": [
+            {
+              "framework": "teks",
+              "code": "A2.7B",
+              "role": "primary"
+            }
+          ],
+          "studentActions": [
+            "multipleResponses"
+          ],
+          "dok": 2,
+          "difficultyBand": 3,
+          "prompt": "Multiply. Write each answer in simplest form.",
+          "responses": [
+            {
+              "id": "p1",
+              "label": "−3x³(2x² − 7)",
+              "answer": "-6x^5+21x^3",
+              "answerForm": "simplifiedPolynomial"
+            },
+            {
+              "id": "p2",
+              "label": "(5x − 2)(3x + 4)",
+              "answer": "15x^2+14x-8",
+              "answerForm": "simplifiedPolynomial"
+            },
+            {
+              "id": "p3",
+              "label": "xy(4x − y² + 6)",
+              "answer": "4x^2y-xy^3+6xy",
+              "answerForm": "simplifiedPolynomial"
+            }
+          ],
+          "hints": [
+            "Which of the three needs like terms combined at the end?",
+            "For two binomials, make four products. The middle two are like terms.",
+            "In the second box, the middle products are 20x and −6x."
+          ],
+          "scaffold": {
+            "prompt": "Let’s back up. What is n · 8n?",
+            "options": [
+              "9n",
+              "8n²"
+            ],
+            "correct": "8n²"
+          },
+          "solutionReview": {
+            "headline": "Multiply each pair of terms. Combine only like terms.",
+            "reasoning": [
+              "First box: −3x³ · 2x² = −6x⁵; −3x³ · (−7) = 21x³.",
+              "Second box: 5x · 3x = 15x²; 5x · 4 = 20x; −2 · 3x = −6x; −2 · 4 = −8.",
+              "Combine the middle terms: 20x − 6x = 14x.",
+              "Third box: xy · 4x = 4x²y; xy · (−y²) = −xy³; xy · 6 = 6xy."
+            ],
+            "commonError": "Combining 4x²y and 6xy. Their exponents on x are different."
+          }
+        },
+        {
+          "questionId": "polyops-pr-6",
+          "standard": "A2.7B",
+          "alignments": [
+            {
+              "framework": "teks",
+              "code": "A2.7B",
+              "role": "primary"
+            }
+          ],
+          "studentActions": [
+            "multiplyPolynomials"
+          ],
+          "dok": 2,
+          "difficultyBand": 3,
+          "prompt": "Multiply with the area model. Look at what happens to the middle terms. $(4k^2-6k+9)(2k+3)$",
+          "polynomial": {
+            "leftFactor": "4k^2-6k+9",
+            "rightFactor": "2k+3"
+          },
+          "hints": [
+            "Which boxes will hold the same power of k?",
+            "Fill all six boxes. Then add each pair of like terms, signs included.",
+            "The k² boxes hold 12k² and −12k², so they add to 0."
+          ]
+        },
+        {
+          "questionId": "polyops-pr-7",
+          "standard": "A2.7B",
+          "alignments": [
+            {
+              "framework": "teks",
+              "code": "A2.7B",
+              "role": "primary"
+            }
+          ],
+          "studentActions": [
+            "multiplyPolynomials"
+          ],
+          "dok": 2,
+          "difficultyBand": 3,
+          "prompt": "Multiply with the area model. $(2a^2-ab+3b^2)(a+4b)$",
+          "polynomial": {
+            "leftFactor": "2a^2-ab+3b^2",
+            "rightFactor": "a+4b"
+          },
+          "hints": [
+            "When are two terms with both a and b like terms?",
+            "Compare the exponent on a and the exponent on b in every box.",
+            "Two boxes hold a²b terms: 8a²b and −a²b. They add to 7a²b."
+          ]
+        },
+        {
+          "questionId": "polyops-pr-8",
+          "standard": "A2.7B",
+          "alignments": [
+            {
+              "framework": "teks",
+              "code": "A2.7B",
+              "role": "primary"
+            }
+          ],
+          "studentActions": [
+            "multipleResponses"
+          ],
+          "dok": 3,
+          "difficultyBand": 3,
+          "prompt": "Simplify $2a(3x+b)+b(5a-x)$. Here $a$, $b$ and $x$ are all variables.",
+          "responses": [
+            {
+              "id": "sum",
+              "label": "The answer in simplest form",
+              "answer": "6ax+7ab-bx",
+              "answerForm": "simplifiedPolynomial"
+            }
+          ],
+          "hints": [
+            "Are the terms ab and ba like terms?",
+            "Distribute 2a over the first group and b over the second. Write letters in order.",
+            "The first group gives 6ax + 2ab. The second group gives 5ab − bx."
+          ],
+          "scaffold": {
+            "prompt": "Let’s back up. Which pair has like terms?",
+            "options": [
+              "3ck and 8kc",
+              "3ck and 8cp"
+            ],
+            "correct": "3ck and 8kc"
+          },
+          "solutionReview": {
+            "headline": "Distribute each letter term. Then match the letters.",
+            "reasoning": [
+              "First product: 2a(3x + b) = 6ax + 2ab.",
+              "Second product: b(5a − x) = 5ab − bx.",
+              "Only the ab terms are like terms: 2ab + 5ab = 7ab.",
+              "The answer is 6ax + 7ab − bx."
+            ],
+            "commonError": "Combining 6ax with bx. They share x, but their other letters differ."
+          }
+        },
+        {
+          "questionId": "polyops-pr-9",
+          "standard": "A2.7B",
+          "alignments": [
+            {
+              "framework": "teks",
+              "code": "A2.7B",
+              "role": "primary"
+            }
+          ],
+          "studentActions": [
+            "multipleResponses"
+          ],
+          "dok": 3,
+          "difficultyBand": 4,
+          "prompt": "Find the square of $2w-3$. Then use it to find the cube.",
+          "responses": [
+            {
+              "id": "square",
+              "label": "(2w − 3)²",
+              "answer": "4w^2-12w+9",
+              "answerForm": "simplifiedPolynomial"
+            },
+            {
+              "id": "cube",
+              "label": "(2w − 3)³",
+              "answer": "8w^3-36w^2+54w-27",
+              "answerForm": "simplifiedPolynomial"
+            }
+          ],
+          "hints": [
+            "What two factors does the square stand for?",
+            "For the cube, multiply your square by the same binomial one more time.",
+            "The square is 4w² − 12w + 9. Multiply it by 2w, then by −3."
+          ],
+          "scaffold": {
+            "prompt": "Let’s back up. Which product is (c + 5)²?",
+            "options": [
+              "(c + 5)(c − 5)",
+              "(c + 5)(c + 5)"
+            ],
+            "correct": "(c + 5)(c + 5)"
+          },
+          "solutionReview": {
+            "headline": "Write the factors out. Multiply two, then multiply by the third.",
+            "reasoning": [
+              "Square: (2w − 3)(2w − 3) = 4w² − 6w − 6w + 9 = 4w² − 12w + 9.",
+              "Multiply by 2w: 2w(4w² − 12w + 9) = 8w³ − 24w² + 18w.",
+              "Multiply by −3: −3(4w² − 12w + 9) = −12w² + 36w − 27.",
+              "Combine: −24w² − 12w² = −36w²; 18w + 36w = 54w.",
+              "The cube is 8w³ − 36w² + 54w − 27."
+            ],
+            "commonError": "Squaring each term alone. That skips the two middle products."
+          }
+        },
+        {
+          "questionId": "polyops-pr-10",
+          "standard": "A2.7B",
+          "alignments": [
+            {
+              "framework": "teks",
+              "code": "A2.7B",
+              "role": "primary"
+            }
+          ],
+          "studentActions": [
+            "multipleResponses"
+          ],
+          "dok": 2,
+          "difficultyBand": 3,
+          "prompt": "A beekeeper weighs the honey in two hives for 10 weeks. After $t$ weeks, Hive A holds $0.4t^2+1.5t+12$ kilograms. Hive B holds $-0.1t^2+2.7t+9$ kilograms.",
+          "taskType": "application",
+          "responses": [
+            {
+              "id": "total",
+              "label": "The honey in both hives together, in kilograms",
+              "answer": "0.3t^2+4.2t+21",
+              "answerForm": "simplifiedPolynomial"
+            },
+            {
+              "id": "gap",
+              "label": "How much more Hive A holds than Hive B, in kilograms",
+              "answer": "0.5t^2-1.2t+3",
+              "answerForm": "simplifiedPolynomial"
+            }
+          ],
+          "hints": [
+            "Which box asks you to add, and which asks you to subtract?",
+            "For the second box, start with Hive A. Change every sign in Hive B.",
+            "The opposite of Hive B is 0.1t² − 2.7t − 9. Add it to Hive A."
+          ],
+          "scaffold": {
+            "prompt": "Let’s back up. What is 0.8 − (−0.3)?",
+            "options": [
+              "1.1",
+              "0.5"
+            ],
+            "correct": "1.1"
+          },
+          "solutionReview": {
+            "headline": "Add for the total. Subtract Hive B from Hive A for the gap.",
+            "reasoning": [
+              "Total, t² terms: 0.4t² − 0.1t² = 0.3t².",
+              "Total, the rest: 1.5t + 2.7t = 4.2t; 12 + 9 = 21.",
+              "Gap, t² terms: 0.4t² + 0.1t² = 0.5t².",
+              "Gap, the rest: 1.5t − 2.7t = −1.2t; 12 − 9 = 3."
+            ],
+            "commonError": "Subtracting 0.1t² in the second box. Hive B has −0.1t², so taking it away adds."
+          }
+        },
+        {
+          "questionId": "polyops-pr-11",
+          "standard": "A2.7B",
+          "alignments": [
+            {
+              "framework": "teks",
+              "code": "A2.7B",
+              "role": "primary"
+            }
+          ],
+          "studentActions": [
+            "multipleResponses"
+          ],
+          "dok": 3,
+          "difficultyBand": 3,
+          "prompt": "A print shop must make 90 posters. The old press uses 7 milliliters of ink for each poster. The new press uses 4 milliliters for each poster.",
+          "taskType": "application",
+          "responses": [
+            {
+              "id": "old",
+              "label": "Total ink, in milliliters, if the old press makes p posters",
+              "answer": "3p+360",
+              "answerForm": "simplifiedPolynomial"
+            },
+            {
+              "id": "fresh",
+              "label": "Total ink, in milliliters, if the new press makes n posters",
+              "answer": "-3n+630",
+              "answerForm": "simplifiedPolynomial"
+            }
+          ],
+          "hints": [
+            "If the old press makes some posters, how many are left for the new press?",
+            "Write the ink for each press. Then add the two amounts.",
+            "In the first box, the new press makes 90 − p posters. It uses 4(90 − p) milliliters."
+          ],
+          "scaffold": {
+            "prompt": "Let’s back up. A team of 20 has g goalies. How many are not goalies?",
+            "options": [
+              "20 − g",
+              "g − 20"
+            ],
+            "correct": "20 − g"
+          },
+          "solutionReview": {
+            "headline": "Write the other press as 90 minus the first. Then add the ink.",
+            "reasoning": [
+              "With p on the old press, the ink is 7p + 4(90 − p).",
+              "Simplify: 7p + 4(90 − p) = 7p + 360 − 4p = 3p + 360.",
+              "With n on the new press, the ink is 4n + 7(90 − n).",
+              "Simplify: 4n + 7(90 − n) = 4n + 630 − 7n = −3n + 630.",
+              "Each poster moved to the new press saves 3 milliliters: 7 − 4 = 3."
+            ],
+            "commonError": "Using 90 for both presses. The two presses share the 90 posters."
+          }
+        },
+        {
+          "questionId": "polyops-pr-12",
+          "standard": "A2.7B",
+          "alignments": [
+            {
+              "framework": "teks",
+              "code": "A2.7B",
+              "role": "primary"
+            }
+          ],
+          "studentActions": [
+            "multipleResponses"
+          ],
+          "dok": 3,
+          "difficultyBand": 3,
+          "prompt": "A drone flies 16 kilometers in all. Each kilometer into the wind uses 3.25% of its battery. Each kilometer with the wind uses 1.5%. The drone flies $x$ kilometers into the wind.",
+          "taskType": "application",
+          "responses": [
+            {
+              "id": "used",
+              "label": "Percent of the battery used, in terms of x",
+              "answer": "1.75x+24",
+              "answerForm": "simplifiedPolynomial"
+            },
+            {
+              "id": "six",
+              "label": "Percent of the battery used when x is 6",
+              "answer": "34.5"
+            }
+          ],
+          "hints": [
+            "How far does the drone fly with the wind?",
+            "Multiply each distance by its own rate. Then add the two parts.",
+            "The part with the wind uses 1.5(16 − x), which is 24 − 1.5x."
+          ],
+          "scaffold": {
+            "prompt": "Let’s back up. Which distance goes with the 1.5% rate?",
+            "options": [
+              "x",
+              "16 − x"
+            ],
+            "correct": "16 − x"
+          },
+          "solutionReview": {
+            "headline": "Each distance times its rate, added together.",
+            "reasoning": [
+              "The drone flies 16 − x kilometers with the wind.",
+              "Distribute: 1.5(16 − x) = 24 − 1.5x.",
+              "Combine: 3.25x + 24 − 1.5x = 1.75x + 24.",
+              "With x = 6, 1.75x + 24 = 10.5 + 24 = 34.5."
+            ],
+            "commonError": "Switching the two rates. The larger rate belongs to flying into the wind."
+          }
+        },
+        {
+          "questionId": "polyops-pr-13",
+          "standard": "A2.7B",
+          "alignments": [
+            {
+              "framework": "teks",
+              "code": "A2.7B",
+              "role": "primary"
+            }
+          ],
+          "studentActions": [
+            "multipleResponses"
+          ],
+          "dok": 3,
+          "difficultyBand": 3,
+          "prompt": "A robotics club sells $n$ sets of printed key caps. It takes in $18n-0.05n^2$ dollars, because large orders get a lower price. The sets cost $6n+0.01n^2+90$ dollars to make.",
+          "taskType": "application",
+          "responses": [
+            {
+              "id": "net",
+              "label": "The money the club keeps after costs, in dollars",
+              "answer": "-0.06n^2+12n-90",
+              "answerForm": "simplifiedPolynomial"
+            },
+            {
+              "id": "fifty",
+              "label": "The money kept, in dollars, when n is 50",
+              "answer": "360"
+            }
+          ],
+          "hints": [
+            "Which amount do you start with, and which do you take away?",
+            "Put the whole cost in parentheses. Subtract each of its three terms.",
+            "Subtracting the cost gives 18n − 0.05n² − 6n − 0.01n² − 90."
+          ],
+          "scaffold": {
+            "prompt": "Let’s back up. A stand takes in $40 and spends $25. What does it keep?",
+            "options": [
+              "$15",
+              "$65"
+            ],
+            "correct": "$15"
+          },
+          "solutionReview": {
+            "headline": "Money kept is money in minus the whole cost.",
+            "reasoning": [
+              "Combine the n² terms: −0.05n² − 0.01n² = −0.06n².",
+              "Combine the n terms: 18n − 6n = 12n.",
+              "The 90 is a cost, so it is subtracted: −0.06n² + 12n − 90.",
+              "With n = 50, −0.06n² + 12n − 90 = −150 + 600 − 90 = 360."
+            ],
+            "commonError": "Adding the 90. Every part of the cost is taken away, the fixed part too."
+          }
+        },
+        {
+          "questionId": "polyops-pr-14",
+          "standard": "A2.7B",
+          "alignments": [
+            {
+              "framework": "teks",
+              "code": "A2.7B",
+              "role": "primary"
+            }
+          ],
+          "studentActions": [
+            "multipleResponses"
+          ],
+          "dok": 2,
+          "difficultyBand": 3,
+          "prompt": "A soap maker pours one block of soap. It is $x$ centimeters high, $x+2$ centimeters wide and $2x-1$ centimeters long.",
+          "taskType": "application",
+          "responses": [
+            {
+              "id": "volume",
+              "label": "Which polynomial is the volume, in cubic centimeters?",
+              "type": "choice",
+              "options": [
+                "2x³ + 5x² − 2x",
+                "2x² + 3x − 2",
+                "2x³ + 3x² − 2x",
+                "2x³ − 2x"
+              ],
+              "answer": "2x³ + 3x² − 2x",
+              "optionRationales": {
+                "2x³ + 5x² − 2x": "The product of x and −1 is −x, so the middle is 4x − x.",
+                "2x² + 3x − 2": "This is only width times length. The height is missing.",
+                "2x³ + 3x² − 2x": "Yes. All three dimensions are multiplied.",
+                "2x³ − 2x": "The two middle products were left out."
+              }
+            },
+            {
+              "id": "three",
+              "label": "The volume, in cubic centimeters, when x is 3",
+              "answer": "75"
+            }
+          ],
+          "hints": [
+            "How many lengths do you multiply to find the volume of a block?",
+            "Multiply the width by the length first. Bring in the height last.",
+            "Width times length is 2x² − x + 4x − 2. Combine, then multiply by x."
+          ],
+          "scaffold": {
+            "prompt": "Let’s back up. Which product is the volume of a box 2 by 4 by k?",
+            "options": [
+              "6 + k",
+              "8k"
+            ],
+            "correct": "8k"
+          },
+          "solutionReview": {
+            "headline": "Volume is height times width times length.",
+            "reasoning": [
+              "Width times length: (x + 2)(2x − 1) = 2x² − x + 4x − 2 = 2x² + 3x − 2.",
+              "Times the height: x(2x² + 3x − 2) = 2x³ + 3x² − 2x.",
+              "With x = 3, 2x³ + 3x² − 2x = 54 + 27 − 6 = 75.",
+              "Check with the sides: 3 · 5 · 5 = 75."
+            ],
+            "commonError": "Stopping after two dimensions. That gives an area, not a volume."
+          }
+        },
+        {
+          "questionId": "polyops-pr-15",
+          "standard": "A2.7B",
+          "alignments": [
+            {
+              "framework": "teks",
+              "code": "A2.7B",
+              "role": "primary",
+              "evidenceLevel": "assessed"
+            },
+            {
+              "framework": "digitalSAT",
+              "domainId": "advancedMath",
+              "role": "primary",
+              "evidenceMode": "direct"
+            }
+          ],
+          "studentActions": [
+            "multipleResponses"
+          ],
+          "dok": 3,
+          "difficultyBand": 3,
+          "prompt": "In the equation $(kx+5)(2x-3)=8x^2-2x-15$, $k$ is a whole number. The equation is true for all values of $x$. Also, $(6x^3-x+2)-(2x^3-7x^2+5x)$ can be written as $ax^3+bx^2+cx+d$.",
+          "responses": [
+            {
+              "id": "k",
+              "label": "What is the value of k?",
+              "answer": "4"
+            },
+            {
+              "id": "coefficients",
+              "label": "What is the value of a + b + c + d?",
+              "answer": "7"
+            }
+          ],
+          "hints": [
+            "Which two terms on the left multiply to make the x² term on the right?",
+            "For the second part, simplify first. A plain number counts as d.",
+            "Match the x² terms: kx · 2x must equal 8x²."
+          ],
+          "scaffold": {
+            "prompt": "Let’s back up. In (3x + 1)(px + 2), which product makes the x² term?",
+            "options": [
+              "3x · px",
+              "1 · 2"
+            ],
+            "correct": "3x · px"
+          },
+          "solutionReview": {
+            "headline": "Match the x² terms. Then subtract and add the coefficients.",
+            "reasoning": [
+              "On the left, one product makes the x² term: kx · 2x = 2kx².",
+              "With k = 4, 2kx² = 8x². So k is 4.",
+              "Check: (4x + 5)(2x − 3) = 8x² − 12x + 10x − 15 = 8x² − 2x − 15.",
+              "Subtract: (6x³ − x + 2) − (2x³ − 7x² + 5x) = 4x³ + 7x² − 6x + 2.",
+              "Add the coefficients: 4 + 7 − 6 + 2 = 7."
+            ],
+            "commonError": "Leaving out the number at the end. It is one of the four values to add."
+          },
+          "assessmentContext": {
+            "framework": "digitalSAT",
+            "examStyle": true,
+            "domainId": "advancedMath"
+          }
+        }
+      ]
+    },
+    {
+      "id": "dol",
+      "role": "dol",
+      "title": "Exit Ticket",
+      "recommendedMinutes": 10,
+      "feedbackMode": "afterAssignmentSubmit",
+      "hintsAllowed": false,
+      "attemptsAllowed": 1,
+      "variantPolicy": {
+        "mode": "shared"
+      },
+      "questions": [
+        {
+          "questionId": "polyops-dol-1",
+          "standard": "A2.7B",
+          "alignments": [
+            {
+              "framework": "teks",
+              "code": "A2.7B",
+              "role": "primary"
+            }
+          ],
+          "studentActions": [
+            "subtractPolynomials"
+          ],
+          "dok": 2,
+          "difficultyBand": 2,
+          "prompt": "Subtract. $(4n^3-n^2-2)-(8n^3+6n^2-6n-8)$",
+          "polynomial": {
+            "operation": "subtract",
+            "firstPolynomial": "4n^3-n^2-2",
+            "secondPolynomial": "8n^3+6n^2-6n-8"
+          }
+        },
+        {
+          "questionId": "polyops-dol-2",
+          "standard": "A2.7B",
+          "alignments": [
+            {
+              "framework": "teks",
+              "code": "A2.7B",
+              "role": "primary"
+            }
+          ],
+          "studentActions": [
+            "multiplyPolynomials"
+          ],
+          "dok": 2,
+          "difficultyBand": 2,
+          "prompt": "Multiply with the area model. $(t^2-9t+4)(3t+2)$",
+          "polynomial": {
+            "leftFactor": "t^2-9t+4",
+            "rightFactor": "3t+2"
+          }
+        },
+        {
+          "questionId": "polyops-dol-3",
+          "standard": "A2.7B",
+          "alignments": [
+            {
+              "framework": "teks",
+              "code": "A2.7B",
+              "role": "primary"
+            }
+          ],
+          "studentActions": [
+            "multipleResponses"
+          ],
+          "dok": 3,
+          "difficultyBand": 3,
+          "prompt": "A small company sells $x$ phone stands. It takes in $R(x)=19x$ dollars. Its costs are $C(x)=0.002x^2+8x+550$ dollars.",
+          "responses": [
+            {
+              "id": "setup",
+              "label": "Which expression is the profit P(x) = R(x) − C(x)?",
+              "type": "choice",
+              "options": [
+                "(0.002x² + 8x + 550) − 19x",
+                "19x + (0.002x² + 8x + 550)",
+                "19x − (0.002x² + 8x + 550)",
+                "19x − 0.002x² + 8x + 550"
+              ],
+              "answer": "19x − (0.002x² + 8x + 550)"
+            },
+            {
+              "id": "profit",
+              "label": "The profit P(x) in simplest form",
+              "answer": "-0.002x^2+11x-550",
+              "answerForm": "simplifiedPolynomial",
+              "inputProfile": "expression",
+              "requiredSymbols": [
+                "x",
+                "xⁿ"
+              ]
+            },
+            {
+              "id": "value",
+              "label": "The profit, in dollars, when 700 units are sold",
+              "answer": "6170"
+            }
+          ],
+          "solutionReview": {
+            "headline": "Profit is money in minus the whole cost.",
+            "answerSummary": "P(x) = 19x − (0.002x² + 8x + 550), which simplifies to −0.002x² + 11x − 550. At 700 units the profit is $6,170.",
+            "reasoning": [
+              "Put the whole cost in parentheses, because every part is subtracted.",
+              "Subtract: 19x − (0.002x² + 8x + 550) = −0.002x² + 11x − 550.",
+              "With x = 700, 0.002x² = 980; 11x = 7700.",
+              "So the profit in dollars is −980 + 7700 − 550 = 6170."
+            ],
+            "commonError": "Leaving out the parentheses. Then only the first part of the cost is subtracted."
+          }
+        }
+      ]
+    }
+  ]
+}

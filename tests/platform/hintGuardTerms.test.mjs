@@ -3,8 +3,8 @@
  *
  * The leak guard (hintLeakGuard.js) read "5xy" as the number 5 and the word
  * "xy", so a hint that named the term 5xy was hidden whenever a box's answer
- * was 5: Operations on Polynomials CW 2 asks the degree of 5xy (2) beside the
- * degree of −4x²y³ (5), and its first hint had to call the term "xy". A number
+ * was 5. A question may ask the degree of 5xy (2) beside the degree of −4x²y³
+ * (5), and its first hint had to call the term "xy". A number
  * joined to letters, a power or a bracket is now read as part of its term, and
  * a term the student reads, quoted whole, is a quotation like "solve
  * 0 = 3x − 8" for g(x) = 3x − 8 (HELP-16). Every hint that states a box's
@@ -24,7 +24,7 @@ import { questionHintAudit, questionVisibleText } from '../../src/platform/suppo
 import { backUpStepFor } from '../../src/platform/supports/feedback/backUpStep.js';
 
 const lesson = (path) => compileTeacherImport(readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8')).questions;
-const OPERATIONS = lesson('teacher-import-jsons/algebra2-honors-module2/L1_Operations_on_Polynomials.json');
+const OPERATIONS = lesson('tests/fixtures/lessons/Polynomial_Operations.json');
 const byId = (questions, id) => {
   const question = questions.find((candidate) => candidate.questionId === id);
   assert.ok(question, `${id} is in the lesson`);
@@ -34,17 +34,17 @@ const stated = (hint, answer, visibleText = '') => statedAnswers(hint, { answers
 // The guard's verdict on each authored hint, in order: shown or hidden.
 const shownOf = (question, hints) => questionHintAudit({ ...question, hints }).filter((hint) => hint.source === 'authored').map((hint) => hint.shown);
 
-test('the walk\'s item: a hint that names the term 5xy beside the box "Degree of 5xy" is shown when another box\'s answer is 5', () => {
-  const cw2 = byId(OPERATIONS, 'opp-cw-2');
-  assert.deepEqual(cw2.answerFields.map((field) => `${field.label} = ${field.answer}`).slice(0, 2), ['Degree of 5xy = 2', 'Degree of −4x²y³ = 5']);
+test('a hint that names the term 7x²y³ beside the box "Degree of 7x²y³" is shown when another box\'s answer is 7', () => {
+  const cw2 = byId(OPERATIONS, 'polyops-cw-2');
+  assert.deepEqual(cw2.answerFields.map((field) => `${field.label} = ${field.answer}`).slice(0, 2), ['Degree of 7x²y³ = 5', 'Degree of 2m − m⁷ + 3m⁴ = 7']);
   assert.deepEqual(shownOf(cw2, [
-    'What is the degree of 5xy?',
-    'Is 5xy a monomial? How many terms does it have?',
-    'Add the exponents of 5xy: x is x¹ and y is y¹.',
+    'What is the degree of 7x²y³?',
+    'Is 7x²y³ a monomial? How many terms does it have?',
+    'Add the exponents of 7x²y³, not its coefficient.',
   ]), [true, true, true]);
   // The same box's answer, stated, is still hidden — and so is a term the
-  // student is not shown: 5ab is new, so its 5 is a coefficient the hint wrote.
-  assert.deepEqual(shownOf(cw2, ['The degree of −4x²y³ is 5.', 'Is 5ab a monomial?', 'The degree of 5xy is 2.']), [false, false, false]);
+  // student is not shown: 7ab is new, so its 7 is a coefficient the hint wrote.
+  assert.deepEqual(shownOf(cw2, ['The degree of 2m − m⁷ + 3m⁴ is 7.', 'Is 7ab a monomial?', 'The degree of 7x²y³ is 5.']), [false, false, false]);
 });
 
 test('letters, a power and a bracket joined to a number are all part of its term', () => {

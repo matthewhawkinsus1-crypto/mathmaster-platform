@@ -24,10 +24,11 @@ import { readFileSync } from 'node:fs';
 import {
   lessonAssignmentForCoverage,
   measureLessonRecovery,
-  measureRecoveryCoverage,
+  measureRecoveryCoverage, recoveryCoverageLessonFiles,
   renderRecoveryCoverageText,
 } from '../../scripts/recovery-coverage-report.mjs';
 import { recoveryCandidateFamilies } from '../../functions/shared/recoveryContentPlan.mjs';
+import { testLessonFiles } from './helpers/testLessons.mjs';
 
 // "now/prepared/questions status" for the Warm-Up, then the DOL. Measured on
 // 2026-10-25 with intervals.graphAndWrite (RC01) registered, and on 2026-11-05
@@ -97,8 +98,6 @@ const PINNED = Object.freeze({
   'teacher-import-jsons/algebra2-honors-module1/L3_Inverse_Linear_Functions.json': ['0/1/3 ready', '0/3/3 ready'],
   'teacher-import-jsons/algebra2-honors-module1/L4_Operations_on_Functions_Composition.json': ['0/3/3 ready', '0/2/3 unavailable'],
   'teacher-import-jsons/algebra2-honors-module1/T2_L3_Solving_Systems_with_Matrices.json': ['0/3/3 ready', '0/3/3 ready'],
-  'teacher-import-jsons/algebra2-honors-module2/L1_Operations_on_Polynomials.json': ['0/3/3 ready', '0/3/3 ready'],
-  'teacher-import-jsons/algebra2-honors-module2/L2_Dividing_Polynomials.json': ['0/3/3 ready', '0/3/3 ready'],
   'teacher-import-jsons/algebra2-polynomials-radicals-honors/1_Factoring_Polynomials_Honors.json': ['3/3/3 ready', '3/3/3 ready'],
   'teacher-import-jsons/algebra2-polynomials-radicals-honors/2_Remainder_and_Factor_Theorems_Honors.json': ['3/3/3 ready', '3/3/3 ready'],
   'teacher-import-jsons/algebra2-polynomials-radicals-honors/3_Radical_Expressions_Honors.json': ['3/3/3 ready', '3/3/3 ready'],
@@ -119,6 +118,9 @@ const PINNED = Object.freeze({
   'teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet_Honors.json': ['0/0/0 notPresent', '0/0/0 notPresent'],
   // The Algebra II Honors Thanksgiving packet is eleven Classwork sections and a Practice section: no Warm-Up, no DOL.
   'teacher-import-jsons/thanksgiving-packet/Algebra2_Honors_Thanksgiving_Packet.json': ['0/0/0 notPresent', '0/0/0 notPresent'],
+  // Our own test lessons.
+  'tests/fixtures/lessons/Polynomial_Operations.json': ['0/3/3 ready', '0/3/3 ready'],
+  'tests/fixtures/lessons/Polynomial_Division.json': ['0/3/3 ready', '0/3/3 ready'],
 });
 
 const TOTALS = Object.freeze({
@@ -145,11 +147,14 @@ const WITHOUT_RECOVERY_BY_SHAPE = Object.freeze([
 const DAY_ONE = 'teacher-import-jsons/algebra2-honors-module1/L1_Day1_Interval_Domain_Range.json';
 const DAY_TWO = 'teacher-import-jsons/algebra2-honors-module1/L1_Day2_Function_Attributes_Relations.json';
 
-const REPORT = measureRecoveryCoverage();
+// Every lesson file the report reads, and our own test lessons.
+const FILES = [...recoveryCoverageLessonFiles(), ...testLessonFiles()].sort();
+const measure = (options = {}) => measureRecoveryCoverage({ files: FILES, ...options });
+const REPORT = measure();
 const row = (section) => `${section.now}/${section.prepared}/${section.questions} ${section.status}`;
 const rowsOf = (report) => Object.fromEntries(report.lessons.map((lesson) => [lesson.file, [row(lesson.warmup), row(lesson.dol)]]));
 
-test('every lesson file in teacher-import-jsons/ and docs/assignments/ is measured and read', () => {
+test('every lesson file in teacher-import-jsons/ and docs/assignments/, and our own test lessons, is measured and read', () => {
   assert.deepEqual(REPORT.lessons.filter((lesson) => lesson.error).map((lesson) => `${lesson.file}: ${lesson.error}`), []);
   // A new lesson file, or one that went missing, changes this list: add it
   // to the table above (or remove it) with its counts.
@@ -180,7 +185,7 @@ test('the interval family is what changed: without it the five number-line quest
   const families = recoveryCandidateFamilies();
   const without = families.filter((family) => family.id !== 'intervals.graphAndWrite');
   assert.equal(without.length, families.length - 1, 'the family is a Recovery candidate');
-  const before = measureRecoveryCoverage({ families: without });
+  const before = measure({ families: without });
   const beforeRows = rowsOf(before);
   const afterRows = rowsOf(REPORT);
   const moved = Object.keys(afterRows).filter((file) => JSON.stringify(afterRows[file]) !== JSON.stringify(beforeRows[file]));
@@ -234,7 +239,7 @@ test('version 2 of the representation families is what changed next: without it 
     'linear.multipleRepresentations@2',
     'linear.representationSort@2',
   ], 'each is a Recovery candidate at version 2, the first that recognizes');
-  const before = measureRecoveryCoverage({ families: without });
+  const before = measure({ families: without });
   const beforeRows = rowsOf(before);
   const afterRows = rowsOf(REPORT);
   const moved = Object.keys(afterRows).filter((file) => JSON.stringify(afterRows[file]) !== JSON.stringify(beforeRows[file]));
@@ -262,7 +267,7 @@ test('the parent-function transformation families are what changed next: without
   const families = recoveryCandidateFamilies();
   const without = families.filter((family) => !ids.has(family.id));
   assert.equal(without.length, families.length - 3, 'each is a Recovery candidate');
-  const before = measureRecoveryCoverage({ families: without });
+  const before = measure({ families: without });
   const beforeRows = rowsOf(before);
   const afterRows = rowsOf(REPORT);
   const moved = Object.keys(afterRows).filter((file) => JSON.stringify(afterRows[file]) !== JSON.stringify(beforeRows[file]));
@@ -289,7 +294,7 @@ test('relations.mappingDiagram is what changed next: without it the four Mapping
   const families = recoveryCandidateFamilies();
   const without = families.filter((family) => family.id !== 'relations.mappingDiagram');
   assert.equal(without.length, families.length - 1, 'the family is a Recovery candidate');
-  const before = measureRecoveryCoverage({ families: without });
+  const before = measure({ families: without });
   const beforeRows = rowsOf(before);
   const afterRows = rowsOf(REPORT);
   const moved = Object.keys(afterRows).filter((file) => JSON.stringify(afterRows[file]) !== JSON.stringify(beforeRows[file]));
@@ -321,7 +326,7 @@ test('functions.domainRangeFromGraph is what changed next: without it Lesson 1 D
   const families = recoveryCandidateFamilies();
   const without = families.filter((family) => family.id !== 'functions.domainRangeFromGraph');
   assert.equal(without.length, families.length - 1, 'the family is a Recovery candidate');
-  const before = measureRecoveryCoverage({ families: without });
+  const before = measure({ families: without });
   const beforeRows = rowsOf(before);
   const afterRows = rowsOf(REPORT);
   const moved = Object.keys(afterRows).filter((file) => JSON.stringify(afterRows[file]) !== JSON.stringify(beforeRows[file]));
@@ -343,7 +348,7 @@ test('the function-values families are what changed next: without them Lesson 4\
   const families = recoveryCandidateFamilies();
   const without = families.filter((family) => !ids.has(family.id));
   assert.equal(without.length, families.length - 2, 'both are Recovery candidates');
-  const before = measureRecoveryCoverage({ families: without });
+  const before = measure({ families: without });
   const beforeRows = rowsOf(before);
   const afterRows = rowsOf(REPORT);
   assert.deepEqual(Object.keys(afterRows).filter((file) => JSON.stringify(afterRows[file]) !== JSON.stringify(beforeRows[file])), [COMPOSITION_LESSON]);
@@ -360,7 +365,7 @@ test('the inverse families are what changed next: without them Lesson 3 has no R
   const families = recoveryCandidateFamilies();
   const without = families.filter((family) => !ids.has(family.id));
   assert.equal(without.length, families.length - 4, 'all four are Recovery candidates');
-  const before = measureRecoveryCoverage({ families: without });
+  const before = measure({ families: without });
   const beforeRows = rowsOf(before);
   const afterRows = rowsOf(REPORT);
   assert.deepEqual(Object.keys(afterRows).filter((file) => JSON.stringify(afterRows[file]) !== JSON.stringify(beforeRows[file])), [INVERSE_LESSON, COMPOSITION_LESSON]);
@@ -384,7 +389,7 @@ test('the graphed-intervals and filling-tank families are what changed next: wit
   const families = recoveryCandidateFamilies();
   const without = families.filter((family) => !ids.has(family.id));
   assert.equal(without.length, families.length - 2, 'both are Recovery candidates');
-  const before = measureRecoveryCoverage({ families: without });
+  const before = measure({ families: without });
   const beforeRows = rowsOf(before);
   const afterRows = rowsOf(REPORT);
   assert.deepEqual(Object.keys(afterRows).filter((file) => JSON.stringify(afterRows[file]) !== JSON.stringify(beforeRows[file])), [DAY_TWO]);
@@ -405,7 +410,7 @@ test('the transformations bridge lesson\'s transformation families are what chan
   const families = recoveryCandidateFamilies();
   const without = families.filter((family) => !ids.has(family.id));
   assert.equal(without.length, families.length - 4, 'all four are Recovery candidates');
-  const before = measureRecoveryCoverage({ families: without });
+  const before = measure({ families: without });
   const beforeRows = rowsOf(before);
   const afterRows = rowsOf(REPORT);
   assert.deepEqual(Object.keys(afterRows).filter((file) => JSON.stringify(afterRows[file]) !== JSON.stringify(beforeRows[file])), [TRANSFORMATIONS_BRIDGE]);
@@ -422,7 +427,7 @@ test('the function-operation families are what changed next: without them Lesson
   const families = recoveryCandidateFamilies();
   const without = families.filter((family) => !ids.has(family.id));
   assert.equal(without.length, families.length - 2, 'both are Recovery candidates');
-  const before = measureRecoveryCoverage({ families: without });
+  const before = measure({ families: without });
   const beforeRows = rowsOf(before);
   const afterRows = rowsOf(REPORT);
   assert.deepEqual(Object.keys(afterRows).filter((file) => JSON.stringify(afterRows[file]) !== JSON.stringify(beforeRows[file])), [COMPOSITION_LESSON]);
@@ -440,7 +445,7 @@ test('the graph-recognition families are what changed next: without them the rev
   const families = recoveryCandidateFamilies();
   const without = families.filter((family) => !ids.has(family.id));
   assert.equal(without.length, families.length - 3, 'all three are Recovery candidates');
-  const before = measureRecoveryCoverage({ families: without });
+  const before = measure({ families: without });
   const beforeRows = rowsOf(before);
   const afterRows = rowsOf(REPORT);
   assert.deepEqual(Object.keys(afterRows).filter((file) => JSON.stringify(afterRows[file]) !== JSON.stringify(beforeRows[file])), [DOL_ONE_REVIEW]);

@@ -101,12 +101,12 @@ test('a reference that carries its value, or is not a reference at all, is left 
     // A drawing, named again: what was graphed is in the prompt.
     'Describe the key characteristics of g(x) = 3x − 8, the line you just graphed.',
     'Describe the transformation that maps f(x) = x onto four of the functions you just graphed.',
-    // The story's own question, a step, a textbook citation, a section title.
+    // The story's own question, a step, a numbered exercise, a section title.
     '{{situation}} Write a system of equations for the situation, solve it by substitution, and answer the last question.',
     'Solve the system, then reread the last question before you answer it.',
     'Kai’s last step divides both sides by a negative number. Is he right?',
     'In the previous step you isolated x. Now check it.',
-    'Use long division to find $(x^2 - 6x - 20) \\div (x + 2)$ (Exercise 3).',
+    'Use long division to find $(x^2 - 5x - 11) \\div (x + 3)$ (Exercise 3).',
     'On DOL #2 you will graph lines. Graph y = 2x + 1.',
     // Not a pointer: a verb with its own object, a story, a heading, a quoted claim.
     'If you found the slope correctly, the line rises.',

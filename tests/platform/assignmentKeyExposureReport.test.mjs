@@ -10,6 +10,7 @@ import {
 } from '../../scripts/report-assignment-key-exposure.mjs';
 import { executableSource } from './helpers/sourceContract.mjs';
 import { splitAssignment } from '../../functions/shared/assignmentKeySplit.mjs';
+import { testLessonFiles } from './helpers/testLessons.mjs';
 
 /*
  * D10 Phase 0, P0-4: the read-only exposure report
@@ -113,6 +114,7 @@ const lessonFiles = () => {
   };
   visit(path.join(repo, 'teacher-import-jsons'));
   visit(path.join(repo, 'docs/assignments'));
+  testLessonFiles().forEach((file) => files.push(path.join(repo, file)));
   return files;
 };
 
@@ -128,9 +130,10 @@ const designCountedFiles = () => {
     .map(([, name]) => path.join(repo, name.startsWith('docs/') ? name : path.join('teacher-import-jsons', name)));
 };
 
-// Lessons added after the design counted its 16 files, each with its own rows.
+// Lessons added after the design counted its 16 files, our own test lessons
+// among them, each with its own rows.
 const AFTER_THE_DESIGN = Object.freeze({
-  'L1_Operations_on_Polynomials.json': {
+  'Polynomial_Operations.json': {
     warmup: { questions: 3, withStoredKey: 3, serverGradable: 3, familySlots: 0, deviceOnly: 0, withHints: 3 },
     classwork: { questions: 11, withStoredKey: 7, serverGradable: 11, familySlots: 0, deviceOnly: 0, withHints: 11 },
     practice: { questions: 15, withStoredKey: 12, serverGradable: 15, familySlots: 0, deviceOnly: 0, withHints: 15 },
@@ -138,7 +141,7 @@ const AFTER_THE_DESIGN = Object.freeze({
   },
   // The Workshop's long and synthetic division items keep their key in the
   // tool's own fields (dividend, divisor), not a stored answer.
-  'L2_Dividing_Polynomials.json': {
+  'Polynomial_Division.json': {
     warmup: { questions: 3, withStoredKey: 3, serverGradable: 3, familySlots: 0, deviceOnly: 0, withHints: 3 },
     classwork: { questions: 11, withStoredKey: 4, serverGradable: 11, familySlots: 0, deviceOnly: 0, withHints: 11 },
     practice: { questions: 16, withStoredKey: 10, serverGradable: 16, familySlots: 0, deviceOnly: 0, withHints: 16 },

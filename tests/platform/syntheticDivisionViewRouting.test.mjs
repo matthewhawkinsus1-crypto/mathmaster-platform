@@ -1,6 +1,6 @@
 // TWO SYNTHETIC-DIVISION VIEWS SHARE ONE V5 ACTION.
 //
-// Dividing Polynomials (ax + b, divide through by a first) and the Remainder
+// A polynomial division lesson (ax + b, divide through by a first) and the Remainder
 // and Factor Theorems (x − r, then P(r), the quotient, is it a factor) both
 // author `studentActions: ["syntheticDivision"]` with no mode. They were built
 // on separate branches; merged, the action has to open the view each lesson
@@ -11,13 +11,13 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { compileAuthoringIntentV5 } from '../../src/platform/contract/authoringIntentV5.js';
 
-// A real lesson (so every required field is there) with one synthetic
+// A whole lesson (so every required field is there) with one synthetic
 // division item's polynomial swapped for the shape under test.
-const DIVIDING = 'teacher-import-jsons/algebra2-honors-module2/L2_Dividing_Polynomials.json';
+const DIVIDING = 'tests/fixtures/lessons/Polynomial_Division.json';
 const compiledMode = (polynomial) => {
   const intent = JSON.parse(readFileSync(DIVIDING, 'utf8'));
-  const probe = JSON.stringify(intent).includes('"dp-cw-8"') ? 'dp-cw-8' : null;
-  assert.ok(probe, 'the Dividing lesson still has dp-cw-8');
+  const probe = JSON.stringify(intent).includes('"polydiv-cw-8"') ? 'polydiv-cw-8' : null;
+  assert.ok(probe, 'the division lesson still has polydiv-cw-8');
   const visit = (node) => {
     if (Array.isArray(node)) node.forEach(visit);
     else if (node && typeof node === 'object') {
@@ -30,16 +30,16 @@ const compiledMode = (polynomial) => {
   return compiled.package.sections.flatMap((section) => section.questions).find((question) => question.questionId === probe).mode;
 };
 
-test('text opens Dividing Polynomials\' view; coefficient arrays or a candidate root open the Remainder and Factor Theorems\' view', () => {
-  assert.equal(compiledMode({ dividend: 'x^3-4x^2+6x-4', divisor: 'x-2' }), 'syntheticDivision');
-  assert.equal(compiledMode({ dividend: '4y^3-6y^2+4y-1', divisor: '2y-1' }), 'syntheticDivision');
+test('text opens the divide-through view; coefficient arrays or a candidate root open the Remainder and Factor Theorems\' view', () => {
+  assert.equal(compiledMode({ dividend: '5y^2+13y-6', divisor: 'y+3' }), 'syntheticDivision');
+  assert.equal(compiledMode({ dividend: '4k^3+10k^2-14k+4', divisor: '2k-1' }), 'syntheticDivision');
   assert.equal(compiledMode({ dividend: [1, 6, 2], candidateRoot: 4, ask: ['value', 'quotient'] }), 'synthetic');
   assert.equal(compiledMode({ dividend: [1, 8, 17, 10], divisor: [1, 2] }), 'synthetic', 'x + 2 as coefficients (rf-cw-5)');
 });
 
-test('every real lesson item lands on the view it was written for', () => {
+test('every lesson item lands on the view it was written for', () => {
   const lessons = [
-    ['teacher-import-jsons/algebra2-honors-module2', 'syntheticDivision'],
+    ['tests/fixtures/lessons', 'syntheticDivision'],
     ['teacher-import-jsons/algebra2-polynomials-radicals', 'synthetic'],
     ['teacher-import-jsons/algebra2-polynomials-radicals-honors', 'synthetic'],
   ];

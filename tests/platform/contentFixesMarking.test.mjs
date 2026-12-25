@@ -76,7 +76,7 @@ const CASES = [
   ['T2_L2_Solving_Systems_by_Substitution', 'm3t2l2-cw-3', 'potatoes', ['25', '24', '26'], ['23', '27', '20']],
   ['T2_L2_Solving_Systems_by_Substitution_Honors', 'm3t2l2h-pr-10', 'value', ['8x+12y=190', '8x+12y=9.5(x+y)', '9.5(x+y)=8x+12y'], ['8x+12y=9.5', '12x+8y=9.5(x+y)', 'x+y=20']],
   ['T1_L1-2_Properties_of_Integer_Exponents', 'm4t1l1-pr-8', 'simplified', ['x/2', '0.5x'], ['2x', '0.5x^2', 'x']],
-  ['L2_Dividing_Polynomials', 'dp-cw-11', 'remainder', ['4', '4/(2y+1)'], ['2', '2/(2y+1)', '8']],
+  ['Polynomial_Division', 'polydiv-pr-8', 'remainder', ['15', '15/(3w+2)'], ['5', '5/(3w+2)', '45']],
   [DOL2, 'dol2r-wu-4', 'compare', ['s=3c', 's/c=3'], ['s/c=2', 'c/s=3', 'c=3s']],
   [DOL2, 'dol2r-pr-15', 'angleB', ['y=3x', 'y/x=3'], ['y/x=2', 'x/y=3', 'x=3y']],
   ['L3_Rational_Exponents', 'a2r3-p-10', 'reduced', ['√(2xy^3)', '√(2y^3x)', 'y√(2xy)'], ['√(2x^3y)', '√(2xy)', '√(2xy^2)']],
