@@ -4,6 +4,8 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
+| **On `28507a816231`:** chance failures, D5 `093d2450c456…`, tree `6d7552e4c02c`, and D7 `58072d77b664…`, tree `106044c4e502`, tests only | **TAKE**, both. D5 mends "the saved words are today's" and says it does not mend "as many integrity events". D7 finds no cause and says so |
+| **On `28507a816231`:** survey lane, COMPARE-ROBOTS-UNIT `8100db9699ef…`, tree `a0f44fa506ca` | **TAKE**, once the owner says yes (N57: one label a student reads, and "3 feet" marked right). **It and the regression patch do not go on together as cut:** both write the Path release's name. Whichever is second needs a new cut |
 | **On `28507a816231`:** question screen, SET-OF-FIFTEEN `83136ce69e2b…`, tree `2c1041b7286d`, and ONE-SUBMIT-IN-WORK-VIEW `7f7c1913cb9e…`, tree `b12f4cda2cb9` | **CONFIRMED: TAKE**, once its browser jobs are green and the owner has answered on the four. Both my changes are in. Replaces `35d47925a1e7` and `23c42c90662f` |
 | **On `28507a816231`:** question screen, SET-OF-ELEVEN `7a7205889ec4…`, the same file, tree `c3348112db7b` | **CONFIRMED: TAKE**, once its browser jobs are green there |
 | **On the second joined set `692792e8d1e6`:** contacts and follow-ups `acd0b7073d8a…`, tree `1cc36835faf1` | **CONFIRMED: TAKE**, once its jobs are green. My change is in, as I stated it. Replaces `188b0b0d653d` |
@@ -230,6 +232,21 @@ Seen in local builds with made-up data, at 1366x768, drawn in Inter. Newest firs
 - First load by content, measured here: 0, 0, 0.
 - **The eleven** (`7a7205889ec4`): the lane's five browser jobs are green on `92c7fee40ce2`. The base has since changed Work View's side list, which the set's own style lines share a screen with, so I ask for `polish-screens` on `28507a816231` itself. The other four need not be run again for my word.
 - **Not run:** the lane's other jobs.
+
+### D5 and D7: TAKE, both; the robots' label: TAKE once the owner says yes
+
+**D5. Covers:** `claude/lane-chance-failures` at `376529504`, sha256 `093d2450c456b2a2eb9d0bce7bc4ca022c5329962fade93ebaeefa08ddf1dd94`, on `28507a816231`: my tree `6d7552e4c02c`. Ledger 0. The secure Test comparison of the two student views now waits, 15 seconds at most, for a passing notice to go before it reads either view. What it compares is the same and whole; that the notice comes is still a check of its own; a notice that never goes is read. Its count of integrity events is unchanged, and a red now lists what the browser said. I ran the driver at 1366 on this tree in my sealed network: 84 of 84. My two faults, a shorter wait and a comparison that always passes, are red. Near tests 17, 0 fail.
+
+**D7. Covers:** the same branch, `58072d77b6649e1a3b822a4843399d13194649895a1c0295b8e9a2980a2affa3`, my tree `106044c4e502` (the lane's `020b554c0766` is on `692792e8d1e6`). Ledger 0. It only listens to presses and adds to the words of five findings; each check asks what it asked. My three faults are red. Near tests 19, 0 fail. I did not run the rush driver: it needs the emulators, and the lane ran one scenario of it.
+
+**COMPARE-ROBOTS-UNIT. Covers:** `claude/lane-answer-checker-survey` at `7b318e3dc`, sha256 `8100db9699ef7ec79cade3bdb7d1a2aa23e759ced8284084d8d5deb48e47a155`, on `28507a816231`: my tree `a0f44fa506ca`. Ledger 0.
+- One label of one new grade 8 question: "Feet more each second" becomes "Feet more each second (feet)". The marking takes a number with the unit its label shows, so "3 feet" and "3 ft" are now right. "3 meters", "4" and "4 feet" stay wrong. No marking line changes.
+- Its test makes 40 versions and works the answer out from the graph and the words; with the old label it is red. Both copies of the bank are the same file, and the release's checksum is that file's. The choice boxes and every test naming the release: 39, 0 fail.
+- `familyVersion` stays 1. That is right only while the question is not yet given to anyone, so it should go out with or before the release that brings the question.
+- **With the regression patch** (`f08f0574a3c7`) the release's name and its records clash. The second of the two needs a cut, by the release's own build.
+- **In plain words, for the owner (N57):** on one grade 8 question, may the box say "Feet more each second (feet)", so that a student who types "3 feet" is marked right?
+
+**Not run:** the lanes' jobs.
 
 ## On the second joined set `28507a816231`, 25 December, 21:35 UTC
 
