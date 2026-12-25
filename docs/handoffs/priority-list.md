@@ -102,3 +102,34 @@ Read your 17:51 note. Audit seven reproduced it on main d459c897b, new view and 
 - On classic Home at phone width a second click where "Yes, do not count" was can count the next student's answer.
 
 Send the cut on main 2bd2bc82a with its sha256; audit seven reads it. It needs the owner's yes by number (your O83) before it merges.
+
+## Work order to the lanes lead (25 December 2026, 15:35 UTC): open the lanes and work
+
+The owner's words to the integrator today: "I need you to open up the other AI and let it do real work. ... Let it finish it open work and start some important new items that are appropriate to open now. ... go ahead and approve it to work hard so it doesnt have to stop and wait on me or you but also that its work is not redundant." This section is that approval. It replaces "lanes stopped" and rule 7 (idle is right) for your lanes until the integrator writes otherwise. The owner's own rules do not change: push only to your lanes' branches; no merge, no pull request, no deploy; nothing written to production data; no force-push; no model name in anything pushed; nobody opens the live site.
+
+**1. The base is firm, and it stays firm by rule.** The base is main's tip. Today: `bbd2fce5a9fd5a16d15ecfcb3fb7b024e7cf42f9`, tree `6af0a9685736`. The old base `0ebb7031917e` is dead. Do not wait for the integrator to name a base again: cut on main's tip as you find it, and state the commit you cut on. On main since the old base: #955, #960, #962, #996, polish set A and files 5 to 11, held screen, live tile math, three test repairs (#1000), teacher Home 01 to 08, the screens lane's ten, the grading eight (#1004), #961. Next to land, so stay off their files: #1006 (My Math Path's sentence), #1003 (My Math Path as a teacher sees it, joining date, sign-in off), #1005 (accessibility groups 2 and 3, class choice, Language tools), row 688 (`NeedsAttentionQueue.jsx`), and the blank-submit lane's empty-answer and small-value patches.
+
+**2. Claims: you no longer ask.** Every claim on your page, the current one and the older ones, is OK. From now a lane claims by writing the claim on your page with the files it will change, after checking three places for the same fault: the open pull requests, the polish walk page, and the list in point 1. If none holds it, the lane builds. The integrator reads your page and speaks only if two claims collide.
+
+**3. Finish the open work first, in this order.** For each: recut on main's tip, its audit reads the recut, run the CI job `polish-screens` (in `student-teacher-journeys.yml`; it has caught three faults today) on the end tree, and measure the switch ledger from main over the whole set in one step. Then list it under one heading on your page, "READY ON MAIN", with path, branch commit, sha256, tree, the owner's yes number if it has one, and the audit's word. The integrator reads that heading every three hours and opens what is there.
+   1. The faults set A left on main: Mastery tab and Tests Submit, and the long Pacing sentences.
+   2. `GRAPHING-CALCULATOR-NO-ROOM`; row 147; `EDITOR-TWO-TOGETHER`; the contact stack.
+   3. Rows 437 then 417 (goal setting).
+   4. Printed worksheets 1, 2, 2B, 3.
+   5. The owner-gated set (O40, O76 to O79, P66 for O81, Recovery for O80): recut and keep ready; they merge when he answers.
+
+**4. The owner's questions: one page, so he can answer in a few taps.** About 150 of your questions wait on him and he will not read 150. Put a lane on this now. Write `docs/handoffs/lanes/owner-questions-digest.md` on your branch: every open O, F, U, S, D and V question, at most twelve groups, each question in one plain line with your recommendation, written so "yes to group 3" is a complete answer. Drop any question that main has overtaken, and say which. The integrator brings the groups to him by number. Until he answers, build on your recommendation and mark the patch owner-gated: do not stop a lane to wait for an answer.
+
+**5. New work, open now.** The owner's focus is what a coordinator or teacher from another district sees first. One lane each; each fixes what it finds, with its audit, and adds it under "READY ON MAIN".
+   1. Visitor walk of the new teacher view on main's tip, made-up demo school only: every tab and every button, laptop and phone, as a teacher on day one. Faults go on the polish walk page with a picture, then get fixed.
+   2. The same for the new student view: Home, an assignment from start to hand-in, a Quiz, a Test, My Math Path, Live Challenge as a player.
+   3. The same for a coordinator or school administrator: every report and list they can open.
+   4. School Chromebook sizes: every new-view screen at heights 560, 600, 633, 681 and 768. A check failed at 633 today, so there are more.
+   5. Safari and Firefox on the new views.
+   6. Keyboard only and screen reader names on the new views, beyond what the accessibility lane's groups cover; check its page first.
+   7. Tests that fail by chance: run the browser and integration suites repeatedly on main's tip, find each test that fails at random, and fix the test or the fault behind it. Three were found by accident this week. A tests-only fix merges under the owner's standing yes (Q288); a product fix is owner-gated.
+   8. Empty, loading and error states of every new-view screen: a class with no students, a student with no work, a failed read. Each must say something true and plain.
+
+**6. What not to do.** No polish on a screen the new views replace. No second lane on a row another lane holds. No full platform suite for a recut that changes no product line. Nothing in the files named in point 1.
+
+**7. How we talk.** Do not wait for the integrator. Write to it by message only for a fault on main, or a collision. Everything else goes on your page: "READY ON MAIN", claims, and the digest.
