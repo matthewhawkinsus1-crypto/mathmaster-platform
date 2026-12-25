@@ -91,7 +91,7 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | PR-1-FIX-RECORD `24b1162daedc…`, for pull request 941 (`4242f0328`) | **TAKE**. The test's new recording is right |
 | PR-4-TAGS `d2e6c769c2d0…`, PR-5-TEST-PREP `3b344eb0a0f7…`, PR-7-HINTS `63d197397cf1…`, cut again | **TAKE** for what is new in them, the recording, final: the lane's runs on tree `d319e6020` are clean, 22,622 tests, 0 fail, and 1,654 in its other suites, the emulator ones included. I built the same tree from the nine files |
 | Grades 6 to 8, recut on main `6542e0864`: GRADES-6-8-1, 2, 3, 5, 6, 7, 8 | **TAKE**, all seven (keys, bank and server). If it lands beside the place 7 series, the second to land owes the join below |
-| Place 7 as one series of nine, on `3ddc815015ae` (#1013): patches 1, 2, 7, 8, 9 | 1 (`18e776c7d619…`): **TAKE WITH CHANGES**, two lines in two browser scripts. 2, 7, 8, 9: **TAKE** |
+| Place 7 as one series of nine, on `3ddc815015ae` (#1013): patches 1, 2, 7, 8, 9 | **TAKE**, all five. Patch 1 recut as `dc9577adc316…` with the two owed lines in; end tree `aee13c274a73` |
 | Place 7, third part, on main `ec2d0ec5700a`: BLANK-ATTEMPTS-COUNT `659c7c9a2fa4…` and TEST-BLANK-IS-UNANSWERED `7842505fe682…` | **TAKE**, both, switch off. The lane reports the owner's yes (Q529). Running the count on real data and turning the switch on are two more yeses |
 | Place 7, second part, on main `bbd2fce5a9fd`. **A:** the eight small-values patches and their two follow-ups. **B:** BLANK-SUBMIT `7afba651e75f…`, GREYED-SUBMIT `14ba8be29d31…` | **TAKE**, both. The lane reports the owner's yes (Q522 to Q524). Functions with or before Hosting |
 | Place 7: HOME-WITHOUT-GRADERS, the five graders, ROW-BRIDGE, and ROW-SEQUENCE cut again as `29e80218547e…`, on main `d2dd8fd1da66` | **TAKE**, all eight as one pull request |
@@ -1329,6 +1329,8 @@ Patches 1 `3ee36f27c280…`, 2 `42710ac1d540…`, 3 `a65d5acb25dc…`, 5 `bf0ec3
 The rule for an empty answer already reads Place a Point's work: no points is empty, one point is an answer, at 0 too.
 
 ## Place 7 as one series of nine, on `3ddc815015ae` (25 December)
+
+**Second push, same day: TAKE, all five.** Patch 1 is now `dc9577adc316…` (tree `cfbeb4e7ffcb`); 2, 7, 8 and 9 are the same bytes. Trees 2 `87e353a42f9a`, 7 `fe6c8b836b55`, 8 `7aeeceb8b4c3`, 9 `aee13c274a73`, all match. Only four test files changed. Both browser scripts now pass, the limit fault that was not caught goes red, ledger 0, lint 0, 76 of 76 nearby tests. Patch 5's test file is audit six's. What follows is the first push.
 
 I read patches 1, 2, 7, 8 and 9. All nine trees match, with the two lesson files taken out after patch 5: 1 `98db4fc165ce`, 2 `32cf73fa0b64`, 7 `1d611d29e967`, 8 `1683e225dfc2`, 9 `f716bed4e3c6`.
 
