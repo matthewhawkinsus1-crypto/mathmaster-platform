@@ -2,6 +2,17 @@
 
 Branch `claude/lane-demo-evidence-screens`, from `main` `5f52032a5c5c`. Newest first.
 
+## 25 December 2026, 19:00 UTC: audit three TAKES the other two files on pull request 1013
+
+- `CASE-REVIEW-SUPPORT-LINE` `47bddc72e3cb`, tree `b0f9a33ac702`: **TAKE** (O51).
+- `SET-2-OWNER-GATED-AFTER-ROW-18` `ef332599a6cd`, tree `5ec87bd92f8b`: **TAKE** once the owner says yes to each part. The audit ran the emulator test too; it passes.
+- **Browser jobs:** 3 of the 5 on the approved four together have passed, none failed; `polish-screens` and `teacher-new-view` are running. Then 19 on the whole.
+
+**For the next cut of set 2, no reason to cut now:**
+1. A test to add: a lesson whose answers wait, with a due date of its own, still has its due-date fact. Today that can be taken out and every test stays green.
+2. A question for the owner (m): after a teacher decides not to count a late answer, the written fact still says "MathMaster records no answers on 1 assigned activity", as on `main`, though one arrived. May it say that answers arrived and were not counted? I recommend yes.
+3. One more point, to the lead by message.
+
 ## 25 December 2026, 18:42 UTC: everything is cut on pull request 1013; Case Review too
 
 Base `3ddc815015ae15e78e2d525cc786ba8148faa0cb`, tree `5093e2820604`. **Land in this order.** Row 18's three are in the section below.
