@@ -4,9 +4,9 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
+| **On #1013's head:** chance failures, D4, second cut `bc55ca198373…`, tree `f849ea97352e`, tests only | **TAKE.** My change is in, in a better shape: the second missed press in a run stops it red at once. Replaces `0a33402f8d96` |
 | **On #1013's head:** question screen, SET-OF-ELEVEN `eb9784258a54…`, tree `4030d2a2fabd` | **TAKE**, once its browser jobs are green on that tree, one step apart: `newStudentViewSecureTest.mjs` is red on the base alone too, and not by this set |
 | Chance failures, D3, the TEAMS Unlink journey, `ab985cbd55e3…`, tests only | **TAKE.** Nothing is loosened. What it waits for is a small fault of the app's, below: real, but no person's hand is quick enough at any speed I tried |
-| Chance failures, D4, the practice "Check" press, `0a33402f8d96…`, tests only | **TAKE WITH CHANGES** (one, tried): it must go red if presses are missed more than once in a run. As sent it lets a real fault of the app through |
 | **On #1013's head:** solver lane, QUESTION-DIALOG-AFTER-LEAVING `47461b52ad77…`, START-OVER `210c6bc80c3b…`, and the board words `134aee050bd2…` | **CONFIRMED**, records only. The first: **TAKE**. The second: TAKE, once first load is in and the owner has settled the button's word. The third is set E's second part |
 | **SET E, marks (Q544),** read as a whole on #1013's head `3ddc815015ae`: five files, end tree `1375e8140c48` | **TAKE**, once the lane's counts are in: its test files, eleven emulator suites and browser jobs on the end tree. The joining changed records only. Two conditions at the release, below |
 | **On #1013's head `3ddc815015ae`:** contacts and follow-ups `c01f18eaad5c…`; question screen, SET-OF-ELEVEN `eb9784258a54…` and SET-OF-FIFTEEN `dcc2ee5ef3c2…` | **CONFIRMED**, all three, records only. Contacts: **TAKE**, once its jobs are green on this tree. The eleven: **wait** for the red the lane reports in a secure Test check. The fifteen: also for the owner's word on four |
@@ -177,6 +177,16 @@ Seen in local builds with made-up data, at 1366x768, drawn in Inter. Newest firs
 | The same screen, after one scroll | Slices of the page show between the top bar, the question bar and the pinned task: half of "Transformations Lab" and half of the "Open Work View" button | yes | student | not known | the same |
 | Transformations Lab after a wrong Submit (one-question test page, not the app) | Two messages under each other say the same thing: "Not yet", then "Not quite" in a red box | no | student | `src/tools/transformations/TransformationsLab.jsx`, `feedbackBlock`; the red box's file is not known | one made-up match question |
 | Transformations Lab, Grab the Graph on, as the question opens | The names "vertex" and "arm" sit on the axis numbers and the target line | no | student | `src/tools/transformations/grab/GrabTheGraph.jsx`, `place` in `handle` (on the lane's branch) | the same |
+
+## D4, second cut: TAKE
+
+**Covers:** branch `claude/lane-chance-failures` at `c85d280c1`, `slice-patches/practice-check-press-that-missed-is-made-again-2.patch`, sha256 `bc55ca198373cd507696af470d6196a9e654181e0422579342cc503f135f7e72`, on commit `3ddc815015ae`. My tree `f849ea97352e`, the lane's. Ledger 0. Tests only.
+
+- One presser is made for the whole run. It lets one missed press be made again; the second, on any page, is an error. The unit test holds that there is one presser, with its one miss, and that the marks are checked as before.
+- **In the browser, the whole driver, on the new base:** no fault, 328 pass, exit 0. The app's button made to move away under the first press on every page, the fault that passed before: **red at the second miss, exit 1.**
+- Unit tests 5 of 5. That a button which hears and marks nothing goes red I saw on the first cut, and that part has not changed.
+
+**Verdict: TAKE.**
 
 ## The set of eleven: the secure Test reds are not its own. TAKE
 
