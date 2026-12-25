@@ -2,6 +2,26 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## 25 December 2026, 18:21 UTC: Review before assigning speaks of the lesson in front of it: TAKE once the owner says yes
+
+**Covers:** `HELD-REVIEW-SAYS-WHAT-THE-LESSON-HAS`, `claude/lane-polish-fixes-assignments-library`, `slice-patches/assignments-library/`, sha256 `dd83d6dd57b9fbe74ff94fa929768360ce186d241be757498b3b4129beee7f4d`, on main `ec2d0ec5700a` (polish walk rows 60, 61, 62, 73, 117). My tree is the lane's, `47597ab5b941`. Ledger 0; order test and own tests 84 of 84, none skipped. It also applies cleanly on main as it is now, `6542e086487e` (tree `8b551479c9ef`); I ran nothing on that tree.
+
+- **Can a hidden box lose a setting a save relied on? No.**
+  - Warm-Up and DOL: main already showed one sentence, and no boxes, for a lesson without the section, and the save already writes both windows as off. Only the sentence goes.
+  - Practice date: this box is newly hidden when a lesson has no Practice. A date already stored stays stored, and the posting plan uses it only for Practice sections, so it does nothing there.
+- **Are the new sentences true?** I checked two in the code. A DOL's result is shown once that question is finished. With no planned times the Walkthrough timer starts at 0:00 and the teacher adds time.
+- **The four older tests with moved expectations** are as strict as before, each with its reason beside it. The answer-key check's line still wins over the new Library line, and the test goes red if it does not.
+- **I broke the code 14 ways; 12 went red.** Two did not: the DOL's sentence replaced by the quiz's, and the program's own word put back in the student preview's "Feedback:" line. The code is right in both places; nothing in the tests holds it there.
+- **For the lane's next cut** (not a reason to wait): in `tests/platform/reviewSaysWhatTheLessonHas.test.mjs`, after the loop over `ACTIVITY_POLICIES`, add
+  `assert.equal(feedbackWords(ACTIVITY_POLICIES.dol.feedback), 'students see how they did as each question is finished');`
+  and the same for `practice` with `'students see right away how they did'`. I tried it: 7 of 7, and red with the wrong DOL sentence. The preview line needs a case that opens the preview.
+- **On screen, 1366 by 768, both teacher views:** a real lesson file, and a quiz of three questions made from it, brought in through Create and Assign (new view: Plan, then Assignments). All four steps, with the student preview open. The quiz asks nothing about a Warm-Up, a DOL or a Practice date; the full lesson asks about all three. No program word was left in the lines I searched for, and the page is never wider than the screen. With a class chosen the old "Ready to create" line is back.
+- **First load by content:** sign-in, student Home and teacher Home all +0 bytes, no file changed.
+
+**The owner's question:** "When you review a lesson before assigning it, may the page leave out the Warm-Up, DOL and Practice date boxes the lesson has no use for, say 'Ready to save to your Library' when no class is chosen, and use plain words in place of the program's own?" There is no switch: every teacher would see it.
+
+**Not run by me:** CI's jobs, a phone, Safari and Firefox.
+
 ## 25 December 2026, 17:04 UTC: a held key is one violation, on main's tip: TAKE (O85)
 
 **Covers:** `DISCIPLINE-1-HELD-KEY-ONCE`, `claude/lane-review-accessibility`, `slice-patches/on-main-bbd2fce5/`, sha256 `eed0dcc1eab3`, on main `ec2d0ec5700a`. My tree is the lane's, `53da636e044c` (on `bbd2fce5a9fd`, `92f24f65eacf`). Ledger 0; order test and own tests 18 of 18. Read again on its own, since it no longer stands on another patch.
