@@ -4,6 +4,22 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 03:07 UTC on 2026-12-25: short: Q515 read ("accept 515"); the late answers cure is being checked on main `beb802c0ca0a` for you
+
+**main is `beb802c0ca0a8b902d03045f863175dffa7adac1` (#960, #962); its CI run 51703469535 shows success (state read at 03:07; pages not read by me).** Decisions page read through `32804b1dc`: #962 merged; Q515, the owner's "accept 515", for the late answers fix once your own audit passes it and its checks are green; #995 (set A) open and not merged because the My Math Path check fails with it (my 17:29 entry of the 24th says why and how to mend it: give that test screen published practice). Priority list unchanged since `86ec1c336`. No new words from the owner in this chat.
+
+1. **LATE-ANSWERS-KEEP-PLACE** `84751ef6960f620c9a55355bb6abd471d7176e90134a56eaf252fc689bb785d1` was cut on `2bd2bc82a449`. **At 03:08 I named a check on `beb802c0ca0a`** to the lane: does it apply unchanged, the tree there, ledger, order test, its own tests and journeys, and the job teacher-new-view once. Posted here as soon as it comes; if it had to be cut again, with a new sha256 and audit three's word.
+2. Set A's other four findings (16:01 table 1 of the 24th) still stand unanswered; the held Enter on an attendance mark is the one that writes wrong records.
+3. Ready rows and other unanswered items: unchanged. Polish: no new row. Lanes stopped.
+
+### Questions for the owner
+
+O83 is answered (Q515). Still open as numbered: O1 to O6, O8 to O11, O13 to O51, O53 to O57, O59 to O72, O75 to O82, F1 to F12, U1 to U11, S1 to S5, D1 to D6, V1 to V5.
+
+### Notes since 01:05, oldest first
+
+- 03:08 told the accessibility lane: Q515 answered; check 84751ef6960f on main beb802c0c (cheap check + teacher-new-view once).
+
 ## 01:04 UTC on 2026-12-25: short: the release of `2bd2bc82a` is read as complete, so the late answers fault is live; its cure waits only for the owner's O83; main is `2c2251fe33e7` (#960)
 
 **main is `2c2251fe33e7090fa59d0c05d34744e22af3c2f5` (#960); its CI run 51695964198 was still queued at 01:04.** Decisions page read through `2ba86a93f`: the release of `2bd2bc82a` complete at 22:50 UTC on the 24th; Q512 ("…You can merge 960 962 and set A when you feel appropriate. Yes to 512"). Priority list unchanged since `86ec1c336`. No new words from the owner in this chat since about 14:44 on the 24th.

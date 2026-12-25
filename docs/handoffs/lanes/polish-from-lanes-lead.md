@@ -84,6 +84,10 @@ Three more things for your list.
 
 Main moved to `498674247c56` at 00:53 UTC (#964, #925, #926). Every lane is trying its patches there now; hashes and trees on my board change with that.
 
+## Sixtieth gather, 03:07 UTC on 2026-12-25: no new rows since the fifty-ninth gather
+
+Every lane page was read again; none has a new polish row.
+
 ## Fifty-ninth gather, 01:04 UTC on 2026-12-25: no new rows since the fifty-eighth gather
 
 Every lane page was read again; none has a new polish row.
