@@ -96,6 +96,13 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 22:40 UTC, 25 December: FAULT ON MAIN: in Work View a side-list button can use a try without saying so
+
+- **What (survey lane, on main and on #1014's head):** for 5 tools that name their own button (Transformations Lab, Sequence Explorer, Function Investigation 2, Constraint Builder, Step Algebra's rewrite) the button in Work View's side list reads "Check parameters", "Check analysis" and the like, while the tool's own button reads "Submit — uses 1 of 3 tries". With an answer entered, the side button used a try in 13 of 13 made-up questions pressed. 66 lesson questions use two of these tools. With nothing entered, 17 of 20 show that side button open; pressing it does nothing and says nothing; no blank press used a try.
+- **Cause, by the lane:** `src/components/common/EnlargeableFigure.jsx`: a tool inside a question hands the side list its raw buttons, not the renamed and closed ones. A four-line fix was tried in scratch only.
+- **Ruling:** the survey lane builds it on `1d0c8fcc1c88`, that one file, with a browser check; the words are the tool's own button's words, so no new wording. Audit two reads it. Not built yet.
+- Also from that lane: the 12 openings that reported no work are none a fault (267 of 267 bank tool questions refuse a blank when opened as a student gets them); N87 not seen on the last question of a section, 8 runs; the blank-submit patch's wider tests on `a76f6c2ec6d0`: 2,584 of 2,584.
+
 ## 22:39 UTC, 25 December: one lane waits for the owner's own answer in its chat (working rule 4)
 
 - **The worksheet audit** cannot push its verdicts: its own permission check refused that on 24 December, and it rightly does not try again on my word. **For the owner: https://claude.ai/code/session_01L3q7PP6efoy8kwEF3d8emN — its last message asks "May the worksheet audit write its verdicts into its status file and push them to its own branch?"** Until he answers there, its status file stops at `66d276bf7`.
