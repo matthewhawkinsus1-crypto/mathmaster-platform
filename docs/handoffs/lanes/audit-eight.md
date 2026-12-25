@@ -295,6 +295,16 @@ From `claude/lane-student-view-question-frame` at `8adeb4599`, sha256 `c968b6b2d
 - **Built files that differ:** `checkpointShape`, `PathSessionPlayer`, the test cycles model, and the manifest. Nothing a student is graded on changes.
 - **Not covered, as the lane says:** a step finished in Step Algebra on those screens still moves the cursor to the box.
 
+### `SECURE-ONE-SLIP-TEST`, for #978 (question frame lane)
+
+sha256 `f86399c50070`. #978 (`0bbef6a25`) merged with main `ec2d0ec5700a`: tree `1f8016102b5e`; with this, `802b647c421d`; with `SECURE-ONE-SLIP-2` (`0fedc7699972`), `e7bb9f158f44`. **TAKE.**
+
+- **It does not loosen the test.** It asks for the same three slips and the same pause. The old 300 ms was the fault: under the owner's 750 ms rule (Q403) those are one slip.
+- **It still catches faults:** on the end tree the script is red with the old timing, with a sandbox that pauses at four, and with a logger that counts nothing for 5 seconds.
+- **No other browser script sends leaving events too close together and expects a count.** The only other one that leaves and counts is `secureExamNavigation.mjs`, which waits 900 ms or more between.
+- **Run on the end tree:** the whole script, 192 of 192; ledger from main in one step 0; lint 0.
+- **Not run:** `secureExamNavigation` and the lane's other checks on this tree, the full suite. **Not looked into:** the lane's one chance failure on main's own logger, one more integrity event in one view before the changed step.
+
 ### #1005 joined with #1003 (with #1006) and #1009
 
 Bundle `99c7011f65a9`, commit `e519719ca7ba`, tree `78e30907634a`; it holds #1005's `1cea3328f2d0`, #1003's `4aef67535806` and #1009's `efb3dbd13526`. **TAKE for the two files joined by hand**, nothing owed.
