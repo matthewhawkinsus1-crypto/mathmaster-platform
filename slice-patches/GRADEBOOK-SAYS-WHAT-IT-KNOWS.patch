@@ -1,0 +1,301 @@
+From c50951754950c7820ddbb8d858950db3a9c2af26 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 16:14:51 +0000
+Subject: [PATCH 1/2] The Gradebook and Case review say what they know, no more
+ and no less
+
+Claude-Session: https://claude.ai/code/session_01L3q7PPa99SVXNGavpporeK
+---
+ .../notes/gradebook-says-what-it-knows.md     | 17 +++++
+ src/app/teacher/gradebookTabView.jsx          |  9 ++-
+ src/platform/caseReview/errorPatterns.js      |  8 +-
+ .../teacher/gradebookEvidenceWords.js         | 31 ++++++++
+ .../gradebookSaysWhatItKnows.test.mjs         | 76 +++++++++++++++++++
+ 5 files changed, 136 insertions(+), 5 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/gradebook-says-what-it-knows.md
+ create mode 100644 src/platform/teacher/gradebookEvidenceWords.js
+ create mode 100644 tests/platform/gradebookSaysWhatItKnows.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/gradebook-says-what-it-knows.md b/docs/plans/switch-ledger/notes/gradebook-says-what-it-knows.md
+new file mode 100644
+index 0000000000..ce9da92e35
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/gradebook-says-what-it-knows.md
+@@ -0,0 +1,17 @@
++# The Gradebook and Case review say what they know, no more and no less (lane: demo evidence screens)
++
++Box **a**, a visible change with no switch. Rows 648, 621, 616 and part of row 9 of the polish walk. **It waits for the owner's own yes.**
++
++**For the owner, in one sentence:** may the Gradebook give the time it has, say "not checked yet" before anyone has checked, and may Case review stop counting an answer box's label as a kind of mistake?
++
++| Where | Today | Proposed |
++| --- | --- | --- |
++| Gradebook, a student's Details, when the assignment's own clock has no time but the questions do | Engagement time not recorded (see the support evidence report…) | Time on the questions below 12m 4s |
++| Gradebook, the class's list, the same case | Time not recorded | On questions 12m 4s |
++| Gradebook, over the scores, before anybody presses "Check delivered rigor" | RIGOR UNKNOWN · Not enough delivery history to say whether these scores came from the same rigor. | NOT CHECKED YET · MathMaster has not yet checked whether these students were given equally hard questions, so whether their scores compare. |
++| The same line, checked, with a record for fewer than two students | The same words | TOO FEW TO COMPARE · MathMaster has a record of what was given for fewer than two of these students, so there is nothing to compare yet. |
++| Case review, Questions & attempts, parts marked not correct | "Your number" marked not correct on 11 questions | That line is gone. "Slope", "Domain" and other named parts stay |
++
++**Not changed:** every grade, every time stored, what "Check delivered rigor" reads, and the lines "SAME RIGOR" and "RIGOR VARIED". On its own question, Case review still says which box was marked not correct.
++
++Held by `tests/platform/gradebookSaysWhatItKnows.test.mjs`.
+diff --git a/src/app/teacher/gradebookTabView.jsx b/src/app/teacher/gradebookTabView.jsx
+index 0f87f165ba..e99582077a 100644
+--- a/src/app/teacher/gradebookTabView.jsx
++++ b/src/app/teacher/gradebookTabView.jsx
+@@ -24,6 +24,7 @@ import { getStoredAssignmentQuestions } from '../../platform/contract/storedAssi
+ import { normalizeQuestionWeight } from '../../platform/grading/questionWeights.js';
+ import { splitGrade, splitGradesBySection, COMPARABILITY, explainGrade } from '../../platform/teacher/gradeEvidence.js';
+ import { describeDeliveredRigor } from '../../platform/teacher/deliveredRigor.js';
++import { rigorWords, secondsOnQuestions } from '../../platform/teacher/gradebookEvidenceWords.js';
+ import { assignmentGradeOverrideFor, canonicalPresentedAssignmentGrade, projectedAssignmentTrackerFor } from '../../platform/grading/canonicalGradeProjection.js';
+ import { assignmentFeedbackWasReleased, assignmentUsesTeacherReleasePolicy, formatTimeStamp } from '../student/assignmentRuntimeHelpers.js';
+ import { QuestionSignalNotes, WorkedExamplesBySkill } from './teacherPanels.js';
+@@ -210,9 +211,9 @@ export function renderGradebookTab(scope) {
+               {selectedAssignment && !gradebookFilter.student && (
+                 <div style={{ marginBottom: 16, padding: '11px 14px', borderRadius: 9, border: '1px solid var(--mm-border)', background: gradebookRigor.state === COMPARABILITY.VARIED ? 'var(--mm-accent-subtle)' : 'var(--mm-surface-sunken)', display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap' }}>
+                   <span style={{ padding: '3px 8px', borderRadius: 999, fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900, background: gradebookRigor.state === COMPARABILITY.VARIED ? 'var(--mm-accent-soft)' : gradebookRigor.state === COMPARABILITY.IDENTICAL ? 'var(--mm-success-bg)' : 'var(--mm-surface-control)', color: gradebookRigor.state === COMPARABILITY.VARIED ? 'var(--mm-accent-text)' : gradebookRigor.state === COMPARABILITY.IDENTICAL ? 'var(--mm-success-text)' : 'var(--mm-text-muted)' }}>
+-                    {gradebookRigor.state === COMPARABILITY.VARIED ? 'RIGOR VARIED' : gradebookRigor.state === COMPARABILITY.IDENTICAL ? 'SAME RIGOR' : 'RIGOR UNKNOWN'}
++                    {rigorWords({ rigor: gradebookRigor, evidenceByStudentId: classEvidenceByStudentId, students: selectedClassStudents }).chip}
+                   </span>
+-                  <span style={{ flex: 1, minWidth: 220, textAlign: 'left', color: 'var(--mm-text)', fontSize: 'calc(12.5 * var(--mm-px))', lineHeight: 1.45 }}>{gradebookRigor.note}</span>
++                  <span style={{ flex: 1, minWidth: 220, textAlign: 'left', color: 'var(--mm-text)', fontSize: 'calc(12.5 * var(--mm-px))', lineHeight: 1.45 }}>{rigorWords({ rigor: gradebookRigor, evidenceByStudentId: classEvidenceByStudentId, students: selectedClassStudents }).note}</span>
+                   {gradebookRigor.state === COMPARABILITY.UNKNOWN && (
+                     <button
+                       type="button"
+@@ -249,7 +250,7 @@ export function renderGradebookTab(scope) {
+                       )}
+                     </div>
+                   )}
+-                  {gradeExplanation && <div style={{ marginTop: 4, fontSize: 'calc(11 * var(--mm-px))', color: 'var(--mm-text-muted)', lineHeight: 1.4, minWidth: 136, maxWidth: 280 }}>{gradeExplanation}</div>}</td><td style={{ fontSize: 'calc(12 * var(--mm-px))', fontWeight: 800 }}>{sectionGrades.warmup.attempted ? `${sectionGrades.warmup.score}%` : '—'}{recoveredMark('warmup')}</td><td style={{ fontSize: 'calc(12 * var(--mm-px))', fontWeight: 800 }}>{sectionGrades.classwork.attempted ? `${sectionGrades.classwork.score}%` : '—'}</td><td style={{ fontSize: 'calc(12 * var(--mm-px))', fontWeight: 800 }}>{sectionGrades.practice?.excused ? <span title="The student used a Practice Pass: Practice is excused — not scored and not required." style={{ color: 'var(--mm-accent-text)' }}>Excused (Pass)</span> : sectionGrades.practice.attempted ? `${sectionGrades.practice.score}%` : '—'}</td><td style={{ fontSize: 'calc(12 * var(--mm-px))', fontWeight: 800 }}>{sectionGrades.dol.attempted ? `${sectionGrades.dol.score}%` : '—'}{recoveredMark('dol')}</td><td style={{ fontSize: 'calc(12 * var(--mm-px))' }}>{modified ? `Modified: ${(usage.modifications || []).join(', ')}` : (usage.accommodations || []).length ? `Accommodated: ${usage.accommodations.join(', ')}` : 'Standard'}</td><td style={{ fontSize: 'calc(12 * var(--mm-px))', lineHeight: 1.45 }}>{activity.totalTimeSeconds ? <>Total {formatTime(activity.totalTimeSeconds)}<br />On time {formatTime(activity.onTimeSeconds || 0)} · Late {formatTime(activity.lateSeconds || 0)}</> : activity.lastActiveBeforeDue || activity.lastActiveLate ? 'Time not recorded' : '—'}{activity.lastActiveBeforeDue ? <><br />Last on-time: {formatTimeStamp(activity.lastActiveBeforeDue)}</> : null}{activity.lastActiveLate ? <><br />Last late: {formatTimeStamp(activity.lastActiveLate)}</> : null}</td><td><button id={`gradebook-details-${student.id}`} aria-label={`Details for ${formatStudentName(student)}`} onClick={() => setGradebookFilter((current) => ({ ...current, student }))} style={{ padding: '8px 12px', border: 0, borderRadius: '6px', background: '#1a73e8', color: '#fff', fontWeight: 'bold' }}>Details</button></td></tr>; })}</tbody></table></div>
++                  {gradeExplanation && <div style={{ marginTop: 4, fontSize: 'calc(11 * var(--mm-px))', color: 'var(--mm-text-muted)', lineHeight: 1.4, minWidth: 136, maxWidth: 280 }}>{gradeExplanation}</div>}</td><td style={{ fontSize: 'calc(12 * var(--mm-px))', fontWeight: 800 }}>{sectionGrades.warmup.attempted ? `${sectionGrades.warmup.score}%` : '—'}{recoveredMark('warmup')}</td><td style={{ fontSize: 'calc(12 * var(--mm-px))', fontWeight: 800 }}>{sectionGrades.classwork.attempted ? `${sectionGrades.classwork.score}%` : '—'}</td><td style={{ fontSize: 'calc(12 * var(--mm-px))', fontWeight: 800 }}>{sectionGrades.practice?.excused ? <span title="The student used a Practice Pass: Practice is excused — not scored and not required." style={{ color: 'var(--mm-accent-text)' }}>Excused (Pass)</span> : sectionGrades.practice.attempted ? `${sectionGrades.practice.score}%` : '—'}</td><td style={{ fontSize: 'calc(12 * var(--mm-px))', fontWeight: 800 }}>{sectionGrades.dol.attempted ? `${sectionGrades.dol.score}%` : '—'}{recoveredMark('dol')}</td><td style={{ fontSize: 'calc(12 * var(--mm-px))' }}>{modified ? `Modified: ${(usage.modifications || []).join(', ')}` : (usage.accommodations || []).length ? `Accommodated: ${usage.accommodations.join(', ')}` : 'Standard'}</td><td style={{ fontSize: 'calc(12 * var(--mm-px))', lineHeight: 1.45 }}>{activity.totalTimeSeconds ? <>Total {formatTime(activity.totalTimeSeconds)}<br />On time {formatTime(activity.onTimeSeconds || 0)} · Late {formatTime(activity.lateSeconds || 0)}</> : secondsOnQuestions(grades) ? `On questions ${formatTime(secondsOnQuestions(grades))}` : activity.lastActiveBeforeDue || activity.lastActiveLate ? 'Time not recorded' : '—'}{activity.lastActiveBeforeDue ? <><br />Last on-time: {formatTimeStamp(activity.lastActiveBeforeDue)}</> : null}{activity.lastActiveLate ? <><br />Last late: {formatTimeStamp(activity.lastActiveLate)}</> : null}</td><td><button id={`gradebook-details-${student.id}`} aria-label={`Details for ${formatStudentName(student)}`} onClick={() => setGradebookFilter((current) => ({ ...current, student }))} style={{ padding: '8px 12px', border: 0, borderRadius: '6px', background: '#1a73e8', color: '#fff', fontWeight: 'bold' }}>Details</button></td></tr>; })}</tbody></table></div>
+               )}
+ 
+               {/* Per skill: who opened a worked example, and how the next question on it was marked (WE-G). A name opens that student's results, where the worth-a-conversation notes are. */}
+@@ -260,7 +261,7 @@ export function renderGradebookTab(scope) {
+               {/* Calculator techniques, each stage for the class (ClassTechniqueStages.jsx), under the worked examples: only in a build with the switch on, for an assignment with a technique question, and only where this expression draws nothing (no student chosen). While off it folds to the student's view alone. */}
+               {globalThis.__CALCULATOR_TECHNIQUES__ && ClassTechniqueStagesPanel && selectedGradebookPeriod && selectedAssignment && !gradebookFilter.student && activeClass?.classId && getStoredAssignmentQuestions(selectedAssignment).some((question) => question?.type === 'calculatorTechnique' || question?.toolId === 'calculatorTechnique' || Boolean(question?.calculatorTechnique))
+                 ? <ClassTechniqueStagesPanel assignment={selectedAssignment} classId={activeClass.classId} />
+-                : gradebookFilter.student && selectedAssignment && (() => { const student = allStudents.find((entry) => entry.id === gradebookFilter.student.id) || gradebookFilter.student; const studentGrades = projectedAssignmentTrackerFor({ student, assignment: selectedAssignment }) || {}; const assignmentOverride = assignmentGradeOverrideFor(student, selectedAssignment.id); const drillRequired = studentRequiredQuestions({ assignment: selectedAssignment, profile: student.profile || null, tracker: student.gradesByAssignment?.[selectedAssignment.id] || null }); const drillOmitted = new Set(drillRequired.omitted); const displayedAssignmentScore = assignmentOverride ? assignmentOverride.score : Object.keys(studentGrades).length ? calculateGrade(studentGrades, selectedAssignment, { supportProfile: student.profile || null }) : null; const usage = student.supportUsageByAssignment?.[selectedAssignment.id] || {}; const activity = student.assignmentActivity?.[selectedAssignment.id] || {}; return <div><div style={{ display: 'flex', justifyContent: 'space-between', gap: '15px', flexWrap: 'wrap', alignItems: 'center', padding: '16px', marginBottom: '18px', background: usage.modified ? 'var(--mm-accent-soft)' : 'var(--mm-primary-soft)', borderRadius: '10px' }}><div style={{ minWidth: 0 }}><h3 ref={takeKeyboard} tabIndex={-1} style={{ margin: 0 }}>{formatStudentName(student)} · {selectedAssignment.title}</h3><div style={{ marginTop: 6 }}><StudentPerformanceBadge profile={teacherLearningProfiles[student.id]} size="small" studentName={formatStudentName(student)} /></div><div style={{ marginTop: 3, color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))' }}>Student ID {student.id}</div><div style={{ marginTop: '5px' }}>Score: <strong>{displayedAssignmentScore === null ? '—' : `${displayedAssignmentScore}%`}</strong> {usage.modified && <span style={{ marginLeft: '7px', padding: '3px 7px', borderRadius: '999px', background: '#6f2da8', color: '#fff', fontWeight: 900 }}>MOD</span>}</div><div style={{ marginTop: '5px', fontSize: 'calc(13 * var(--mm-px))' }}>{activity.totalTimeSeconds ? `Total engagement ${formatTime(activity.totalTimeSeconds)} · Late engagement ${formatTime(activity.lateSeconds || 0)}` : 'Engagement time not recorded (see the support evidence report for server-timed minutes)'}</div><AssignmentGradeOverrideControls student={student} assignment={selectedAssignment} onChanged={showClassList} /><StudentExtraTimeControl assignment={selectedAssignment} student={student} classId={student.classId || activeClass?.classId || null} studentName={formatStudentName(student)} /><SectionRecoveryAuditTrail student={student} assignment={selectedAssignment} />{selectedAssignment?.dol?.enabled && <StudentDolRecoveryRow db={db} assignment={selectedAssignment} student={student} classId={student.classId || activeClass?.classId || null} viewer={{ email: user.email, isRootAdmin: user.isRootAdmin === true }} busy={dolAttemptGrantBusyKey === `${selectedAssignment.id}:students:${student.id}`} onGrant={() => handleGrantDOLAttemptForStudents(selectedAssignment, [student])} />}{(() => { const delivered = describeDeliveredRigor(classEvidenceByStudentId[student.id] || [], selectedAssignment.id); if (!delivered) return null; return <div style={{ marginTop: 8, padding: '9px 11px', borderRadius: 8, background: 'var(--mm-surface)', border: '1px solid var(--mm-border)' }}><div style={{ fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900, letterSpacing: '.06em', textTransform: 'uppercase', color: 'var(--mm-text-muted)' }}>What this student was given</div><div style={{ marginTop: 3, fontSize: 'calc(12.5 * var(--mm-px))', color: 'var(--mm-text-strong)' }}>{delivered.summary}</div>{delivered.reasons.map((reason) => <div key={reason} style={{ marginTop: 4, fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-text-muted)', lineHeight: 1.45 }}>{reason}</div>)}</div>; })()}</div><button onClick={() => openIEPReport(student)} style={{ padding: '10px 15px', border: '1px solid #6f2da8', borderRadius: '7px', background: 'var(--mm-surface)', color: 'var(--mm-accent-text)', fontWeight: 900 }}>Support evidence report</button></div><WorkedExamplesBySkill single assignment={selectedAssignment} students={[{ id: student.id, name: formatStudentName(student), tracker: studentGrades, omitted: drillRequired.omitted }]} /><div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 250px), 1fr))', gap: '14px' }}>{drillRequired.workload?.status === 'applied' && <div data-reduced-workload-summary style={{ gridColumn: '1 / -1', padding: '9px 11px', borderRadius: 8, background: 'var(--mm-info-bg)', color: 'var(--mm-info-text)', fontSize: 'calc(12.5 * var(--mm-px))', fontWeight: 700 }}>Fewer items, same rigor: {describeWorkloadSummary(drillRequired.workload)}</div>}{getStoredAssignmentQuestions(selectedAssignment).map((question, index) => { if (!questionIsIncluded(question)) return null; if (drillOmitted.has(index)) return <article key={index} data-not-required-question={index} style={{ padding: '16px', borderRadius: '9px', background: 'var(--mm-surface)', border: '1px dashed var(--mm-border)', textAlign: 'left', color: 'var(--mm-text-muted)' }}><strong>Question {index + 1} · {question.type}</strong><div style={{ margin: '8px 0', fontSize: 'calc(15 * var(--mm-px))', fontWeight: 800 }}>Not required for this student</div><div style={{ fontSize: 'calc(12 * var(--mm-px))' }}>Fewer items, same rigor — not counted in the score.</div></article>; const record = normalizeQuestionRecord(studentGrades[index]); const credit = Math.round(getQuestionCredit(record) * 100); return <article key={index} style={{ padding: '16px', borderRadius: '9px', background: record.status === 'correct' ? 'var(--mm-success-bg)' : record.status === 'expired' && credit < 50 ? 'var(--mm-error-bg)' : credit >= 50 ? 'var(--mm-warning-soft)' : 'var(--mm-surface-control)', border: '1px solid rgba(0,0,0,.12)', textAlign: 'left' }}><strong>Question {index + 1} · {question.type} · Grade ×{normalizeQuestionWeight(question)}</strong><GradesQuestionText question={question} /><div style={{ margin: '8px 0', fontSize: 'calc(20 * var(--mm-px))', fontWeight: 900 }}>{record.teacherGradeOverrideDisplay?.active ? (credit >= 100 ? 'Teacher assigned · Correct ✓' : `Teacher assigned · ${credit}%`) : record.status === 'correct' ? 'Correct ✓' : record.status === 'expired' ? credit >= 50 ? `Almost · ${credit}%` : `Incorrect · ${credit}%` : `${credit}% credit`}</div><div style={{ fontSize: 'calc(12 * var(--mm-px))' }}>Attempts: {record.totalAttempts} · Time: {formatTime(record.timeSpent || 0)}</div>{record.partGrades?.length > 0 && <div style={{ marginTop: '10px' }}>{record.partGrades.map((part) => <div key={part.id} style={{ fontSize: 'calc(12 * var(--mm-px))', color: part.isCorrect ? 'var(--mm-success-text)' : 'var(--mm-error-text)' }}>{part.isCorrect ? '✓' : '●'} {part.label}</div>)}</div>}<button type="button" onClick={() => openTeacherScratchpad(student.id, selectedAssignment.id, index)} style={{ marginTop: '12px', padding: '8px 11px', border: '1px solid var(--mm-border-strong)', borderRadius: '6px', background: 'var(--mm-surface)', color: 'var(--mm-primary-text)', fontWeight: 'bold' }}>View Student Work</button>{studentGrades[index] && <button type="button" onClick={() => setResponseInspectorTarget({ studentId: student.id, assignmentId: selectedAssignment.id, questionIndex: index })} style={{ marginTop: '8px', marginLeft: '8px', padding: '8px 11px', border: '1px solid #1a73e8', borderRadius: '6px', background: 'var(--mm-primary-soft)', color: 'var(--mm-primary-text)', fontWeight: 'bold' }}>Inspect Response / Override Grade</button>}<QuestionSignalNotes studentId={student.id} assignmentId={selectedAssignment.id} questionIndex={index} teacherEmail={user?.role === 'teacher' ? user.email || '' : ''} /></article>; })}</div></div>; })()}
++                : gradebookFilter.student && selectedAssignment && (() => { const student = allStudents.find((entry) => entry.id === gradebookFilter.student.id) || gradebookFilter.student; const studentGrades = projectedAssignmentTrackerFor({ student, assignment: selectedAssignment }) || {}; const assignmentOverride = assignmentGradeOverrideFor(student, selectedAssignment.id); const drillRequired = studentRequiredQuestions({ assignment: selectedAssignment, profile: student.profile || null, tracker: student.gradesByAssignment?.[selectedAssignment.id] || null }); const drillOmitted = new Set(drillRequired.omitted); const displayedAssignmentScore = assignmentOverride ? assignmentOverride.score : Object.keys(studentGrades).length ? calculateGrade(studentGrades, selectedAssignment, { supportProfile: student.profile || null }) : null; const usage = student.supportUsageByAssignment?.[selectedAssignment.id] || {}; const activity = student.assignmentActivity?.[selectedAssignment.id] || {}; return <div><div style={{ display: 'flex', justifyContent: 'space-between', gap: '15px', flexWrap: 'wrap', alignItems: 'center', padding: '16px', marginBottom: '18px', background: usage.modified ? 'var(--mm-accent-soft)' : 'var(--mm-primary-soft)', borderRadius: '10px' }}><div style={{ minWidth: 0 }}><h3 ref={takeKeyboard} tabIndex={-1} style={{ margin: 0 }}>{formatStudentName(student)} · {selectedAssignment.title}</h3><div style={{ marginTop: 6 }}><StudentPerformanceBadge profile={teacherLearningProfiles[student.id]} size="small" studentName={formatStudentName(student)} /></div><div style={{ marginTop: 3, color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))' }}>Student ID {student.id}</div><div style={{ marginTop: '5px' }}>Score: <strong>{displayedAssignmentScore === null ? '—' : `${displayedAssignmentScore}%`}</strong> {usage.modified && <span style={{ marginLeft: '7px', padding: '3px 7px', borderRadius: '999px', background: '#6f2da8', color: '#fff', fontWeight: 900 }}>MOD</span>}</div><div style={{ marginTop: '5px', fontSize: 'calc(13 * var(--mm-px))' }}>{activity.totalTimeSeconds ? `Total engagement ${formatTime(activity.totalTimeSeconds)} · Late engagement ${formatTime(activity.lateSeconds || 0)}` : secondsOnQuestions(studentGrades) ? `Time on the questions below ${formatTime(secondsOnQuestions(studentGrades))}` : 'Engagement time not recorded (see the support evidence report for server-timed minutes)'}</div><AssignmentGradeOverrideControls student={student} assignment={selectedAssignment} onChanged={showClassList} /><StudentExtraTimeControl assignment={selectedAssignment} student={student} classId={student.classId || activeClass?.classId || null} studentName={formatStudentName(student)} /><SectionRecoveryAuditTrail student={student} assignment={selectedAssignment} />{selectedAssignment?.dol?.enabled && <StudentDolRecoveryRow db={db} assignment={selectedAssignment} student={student} classId={student.classId || activeClass?.classId || null} viewer={{ email: user.email, isRootAdmin: user.isRootAdmin === true }} busy={dolAttemptGrantBusyKey === `${selectedAssignment.id}:students:${student.id}`} onGrant={() => handleGrantDOLAttemptForStudents(selectedAssignment, [student])} />}{(() => { const delivered = describeDeliveredRigor(classEvidenceByStudentId[student.id] || [], selectedAssignment.id); if (!delivered) return null; return <div style={{ marginTop: 8, padding: '9px 11px', borderRadius: 8, background: 'var(--mm-surface)', border: '1px solid var(--mm-border)' }}><div style={{ fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900, letterSpacing: '.06em', textTransform: 'uppercase', color: 'var(--mm-text-muted)' }}>What this student was given</div><div style={{ marginTop: 3, fontSize: 'calc(12.5 * var(--mm-px))', color: 'var(--mm-text-strong)' }}>{delivered.summary}</div>{delivered.reasons.map((reason) => <div key={reason} style={{ marginTop: 4, fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-text-muted)', lineHeight: 1.45 }}>{reason}</div>)}</div>; })()}</div><button onClick={() => openIEPReport(student)} style={{ padding: '10px 15px', border: '1px solid #6f2da8', borderRadius: '7px', background: 'var(--mm-surface)', color: 'var(--mm-accent-text)', fontWeight: 900 }}>Support evidence report</button></div><WorkedExamplesBySkill single assignment={selectedAssignment} students={[{ id: student.id, name: formatStudentName(student), tracker: studentGrades, omitted: drillRequired.omitted }]} /><div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 250px), 1fr))', gap: '14px' }}>{drillRequired.workload?.status === 'applied' && <div data-reduced-workload-summary style={{ gridColumn: '1 / -1', padding: '9px 11px', borderRadius: 8, background: 'var(--mm-info-bg)', color: 'var(--mm-info-text)', fontSize: 'calc(12.5 * var(--mm-px))', fontWeight: 700 }}>Fewer items, same rigor: {describeWorkloadSummary(drillRequired.workload)}</div>}{getStoredAssignmentQuestions(selectedAssignment).map((question, index) => { if (!questionIsIncluded(question)) return null; if (drillOmitted.has(index)) return <article key={index} data-not-required-question={index} style={{ padding: '16px', borderRadius: '9px', background: 'var(--mm-surface)', border: '1px dashed var(--mm-border)', textAlign: 'left', color: 'var(--mm-text-muted)' }}><strong>Question {index + 1} · {question.type}</strong><div style={{ margin: '8px 0', fontSize: 'calc(15 * var(--mm-px))', fontWeight: 800 }}>Not required for this student</div><div style={{ fontSize: 'calc(12 * var(--mm-px))' }}>Fewer items, same rigor — not counted in the score.</div></article>; const record = normalizeQuestionRecord(studentGrades[index]); const credit = Math.round(getQuestionCredit(record) * 100); return <article key={index} style={{ padding: '16px', borderRadius: '9px', background: record.status === 'correct' ? 'var(--mm-success-bg)' : record.status === 'expired' && credit < 50 ? 'var(--mm-error-bg)' : credit >= 50 ? 'var(--mm-warning-soft)' : 'var(--mm-surface-control)', border: '1px solid rgba(0,0,0,.12)', textAlign: 'left' }}><strong>Question {index + 1} · {question.type} · Grade ×{normalizeQuestionWeight(question)}</strong><GradesQuestionText question={question} /><div style={{ margin: '8px 0', fontSize: 'calc(20 * var(--mm-px))', fontWeight: 900 }}>{record.teacherGradeOverrideDisplay?.active ? (credit >= 100 ? 'Teacher assigned · Correct ✓' : `Teacher assigned · ${credit}%`) : record.status === 'correct' ? 'Correct ✓' : record.status === 'expired' ? credit >= 50 ? `Almost · ${credit}%` : `Incorrect · ${credit}%` : `${credit}% credit`}</div><div style={{ fontSize: 'calc(12 * var(--mm-px))' }}>Attempts: {record.totalAttempts} · Time: {formatTime(record.timeSpent || 0)}</div>{record.partGrades?.length > 0 && <div style={{ marginTop: '10px' }}>{record.partGrades.map((part) => <div key={part.id} style={{ fontSize: 'calc(12 * var(--mm-px))', color: part.isCorrect ? 'var(--mm-success-text)' : 'var(--mm-error-text)' }}>{part.isCorrect ? '✓' : '●'} {part.label}</div>)}</div>}<button type="button" onClick={() => openTeacherScratchpad(student.id, selectedAssignment.id, index)} style={{ marginTop: '12px', padding: '8px 11px', border: '1px solid var(--mm-border-strong)', borderRadius: '6px', background: 'var(--mm-surface)', color: 'var(--mm-primary-text)', fontWeight: 'bold' }}>View Student Work</button>{studentGrades[index] && <button type="button" onClick={() => setResponseInspectorTarget({ studentId: student.id, assignmentId: selectedAssignment.id, questionIndex: index })} style={{ marginTop: '8px', marginLeft: '8px', padding: '8px 11px', border: '1px solid #1a73e8', borderRadius: '6px', background: 'var(--mm-primary-soft)', color: 'var(--mm-primary-text)', fontWeight: 'bold' }}>Inspect Response / Override Grade</button>}<QuestionSignalNotes studentId={student.id} assignmentId={selectedAssignment.id} questionIndex={index} teacherEmail={user?.role === 'teacher' ? user.email || '' : ''} /></article>; })}</div></div>; })()}
+ 
+               {/*
+                 Settings and the separate weekly Path grade stay one click
+diff --git a/src/platform/caseReview/errorPatterns.js b/src/platform/caseReview/errorPatterns.js
+index 7578dcab72..306fcb41ef 100644
+--- a/src/platform/caseReview/errorPatterns.js
++++ b/src/platform/caseReview/errorPatterns.js
+@@ -51,6 +51,9 @@ export const describeMisconceptionEntry = (entry) => {
+ const list = (value) => (Array.isArray(value) ? value : []);
+ const clean = (value) => String(value ?? '').trim();
+ const GENERIC_PART = /^(?:part|field|answer|response|blank|input|box|step|question|item)\s*[#-]?\s*\d*$/i;
++// A label that says where an answer goes, not what was asked: "Your number", "(b)", "Graph c", "x =". On its own question it
++// tells which box; counted across questions that ask different things it reads as a kind of mistake, and is none.
++const BOX_LABEL = /^(?:(?:choose |type |enter )?(?:your |the )?(?:correct )?(?:part|field|answer|response|blank|input|box|step|question|item|number|value|choice|work)s?\s*[#-]?\s*\d*|(?:part|card|graph|table|point|choice|option|figure)\s+[a-z]|\(?[a-z]\)?)\s*[=:]?$/i;
+ const UNSCORED = new Set([QUESTION_OUTCOME.NOT_ATTEMPTED, QUESTION_OUTCOME.SKIPPED]);
+ 
+ export const isNamedPart = (label) => {
+@@ -58,6 +61,9 @@ export const isNamedPart = (label) => {
+   return Boolean(text) && !GENERIC_PART.test(text) && text.length <= 60;
+ };
+ 
++/** A named part that may be counted across questions. */
++export const isNamedAcrossQuestions = (label) => isNamedPart(label) && !BOX_LABEL.test(clean(label));
++
+ /** The error-pattern answer for one question row. */
+ export const errorPatternForQuestion = (row) => {
+   // Registry codes only: a code this build does not know is not shown.
+@@ -140,7 +146,7 @@ export const analyzeErrorPatterns = ({ questions = [], recoveryEvidence = [], re
+   notCorrect.forEach((row) => {
+     const seen = new Set();
+     list(row.latestParts).forEach((part) => {
+-      if (part.isCorrect || !part.isComplete || !isNamedPart(part.label)) return;
++      if (part.isCorrect || !part.isComplete || !isNamedAcrossQuestions(part.label)) return;
+       const key = clean(part.label).toLowerCase();
+       if (seen.has(key)) return;
+       seen.add(key);
+diff --git a/src/platform/teacher/gradebookEvidenceWords.js b/src/platform/teacher/gradebookEvidenceWords.js
+new file mode 100644
+index 0000000000..e9996ea343
+--- /dev/null
++++ b/src/platform/teacher/gradebookEvidenceWords.js
+@@ -0,0 +1,31 @@
++/*
++ * WHAT THE GRADEBOOK SAYS IT DOES NOT KNOW, SAID ONLY WHERE IT DOES NOT.
++ *
++ * Read by the Gradebook alone, so apart from gradeEvidence.js, which every student's first load carries.
++ */
++import { COMPARABILITY } from './gradeEvidence.js';
++
++/**
++ * Seconds on the questions themselves. The assignment's own clock is a separate record, and a student can have the one
++ * without the other: "not recorded" stood above six questions that each showed a time.
++ */
++export const secondsOnQuestions = (records) => Math.round(Object.values(records || {})
++  .reduce((total, record) => total + (Math.max(0, Number(record?.timeSpent)) || 0), 0));
++
++const NOT_CHECKED = Object.freeze({
++  chip: 'NOT CHECKED YET',
++  note: 'MathMaster has not yet checked whether these students were given equally hard questions, so whether their scores compare.',
++});
++const TOO_FEW = Object.freeze({
++  chip: 'TOO FEW TO COMPARE',
++  note: 'MathMaster has a record of what was given for fewer than two of these students, so there is nothing to compare yet.',
++});
++
++/** The chip and the sentence over the class's scores. `students` are the class on the screen. */
++export const rigorWords = ({ rigor, evidenceByStudentId, students }) => {
++  if (rigor?.state === COMPARABILITY.VARIED) return { chip: 'RIGOR VARIED', note: rigor.note };
++  if (rigor?.state === COMPARABILITY.IDENTICAL) return { chip: 'SAME RIGOR', note: rigor.note };
++  // Nothing is read until the teacher asks. Until then "not enough" would be a finding nobody made.
++  const checked = (students || []).length > 0 && students.every((student) => Object.hasOwn(evidenceByStudentId || {}, student.id));
++  return checked ? TOO_FEW : NOT_CHECKED;
++};
+diff --git a/tests/platform/gradebookSaysWhatItKnows.test.mjs b/tests/platform/gradebookSaysWhatItKnows.test.mjs
+new file mode 100644
+index 0000000000..0b71811c52
+--- /dev/null
++++ b/tests/platform/gradebookSaysWhatItKnows.test.mjs
+@@ -0,0 +1,76 @@
++// THE GRADEBOOK AND CASE REVIEW DO NOT SAY MORE, OR LESS, THAN THEY KNOW.
++//
++// Details said "Engagement time not recorded" over questions that each showed a time. The class's line said "RIGOR
++// UNKNOWN: not enough delivery history" before anybody had looked. Case review counted "Your number", the label of an
++// answer box, as if it were a kind of mistake.
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import { analyzeErrorPatterns, isNamedAcrossQuestions, isNamedPart } from '../../src/platform/caseReview/errorPatterns.js';
++import { QUESTION_OUTCOME } from '../../src/platform/caseReview/attemptAnalysis.js';
++import { rigorComparability } from '../../src/platform/teacher/gradeEvidence.js';
++import { rigorWords, secondsOnQuestions } from '../../src/platform/teacher/gradebookEvidenceWords.js';
++import { RERENDERING_SHIM, startRerenderingLoader } from './helpers/rerenderingComponent.mjs';
++
++let loader;
++before(async () => { loader = await startRerenderingLoader(); await loader.ssrLoadModule(RERENDERING_SHIM); });
++after(async () => { await loader?.close(); });
++
++const words = (node) => (Array.isArray(node) ? node.map(words).join('') : node && typeof node === 'object' ? words(node.props?.children) : typeof node === 'string' || typeof node === 'number' ? String(node) : '');
++const none = () => null;
++const draw = async ({ records, activity, evidence = {}, open = false }) => {
++  const { renderGradebookTab } = await loader.ssrLoadModule('/src/app/teacher/gradebookTabView.jsx');
++  const lesson = { id: 'l1', title: 'Lesson', schemaVersion: 5, sections: [{ id: 'cw', role: 'classwork', title: 'Classwork', questions: [{ type: 'freeResponse', prompt: 'One.' }, { type: 'freeResponse', prompt: 'Two.' }] }] };
++  const student = { id: 's1', firstName: 'Made', lastName: 'Up', gradesByAssignment: { l1: records }, assignmentActivity: { l1: activity } };
++  const other = { id: 's2', firstName: 'Also', lastName: 'Made', gradesByAssignment: {} };
++  return words(renderGradebookTab({
++    AssignmentGradeOverrideControls: none, GradebookAssignmentBar: none, GradebookClassChooser: none, MarkingPeriodSettings: none,
++    SectionRecoveryAuditTrail: none, StudentDolRecoveryRow: none, WeeklyPathGradePanel: none, activeClass: {}, allStudents: [student, other],
++    assignmentsForSelectedClass: [lesson], calculateGrade: () => 0, classes: [], classesById: {}, formatTime: (seconds) => `${seconds}s`,
++    gradebookFilter: { student: open ? student : null, assignmentId: 'l1', classPeriod: 'Period 1' }, gradebookVisibleStudents: [student, other],
++    gradebookRigor: rigorComparability({ evidenceByStudentId: evidence, assignmentId: 'l1' }), gradingPeriodSettings: {}, selectedGradebookPeriod: 'Period 1',
++    selectedAssignment: lesson, selectedClassStudents: [student, other], teacherLearningProfiles: {}, user: {}, now: 0, classEvidenceByStudentId: evidence, teacherWeeklyGoalsByStudent: {}, weeklyPathCompletionsByStudent: {}, gradebookHasPracticePass: () => false,
++  }));
++};
++const tried = (timeSpent) => ({ status: 'correct', totalAttempts: 1, attemptCount: 1, timeSpent });
++
++test('where the assignment\'s own clock has nothing, the time on its questions is given', async () => {
++  assert.equal(secondsOnQuestions({ 0: tried(40), 1: tried(25.4), 2: 'correct', 3: tried(-5), 4: { timeSpent: 'x' } }), 65);
++  assert.equal(secondsOnQuestions(null), 0);
++  const records = { 0: tried(40), 1: tried(25) };
++  const details = await draw({ records, activity: {}, open: true });
++  assert.match(details, /Time on the questions below 65s/);
++  assert.doesNotMatch(details, /not recorded/);
++  const list = await draw({ records, activity: { lastActiveBeforeDue: '2026-12-01T15:00:00Z' } });
++  assert.match(list, /On questions 65s/);
++  assert.doesNotMatch(list, /Time not recorded/);
++});
++
++test('the assignment\'s own clock is used where it ran, and nothing recorded still says so', async () => {
++  const records = { 0: tried(40) };
++  assert.match(await draw({ records, activity: { totalTimeSeconds: 90, lateSeconds: 10 }, open: true }), /Total engagement 90s · Late engagement 10s/);
++  assert.match(await draw({ records: { 0: tried(0) }, activity: {}, open: true }), /Engagement time not recorded/);
++  assert.match(await draw({ records: { 0: tried(0) }, activity: { lastActiveBeforeDue: '2026-12-01T15:00:00Z' } }), /Time not recorded/);
++});
++
++test('before anybody has looked, the line says not checked; after, what was found', async () => {
++  const event = (band) => ({ source: { assignmentId: 'l1' }, questionSnapshot: { difficultyBand: band, dok: 2 } });
++  const records = { 0: tried(40) };
++  const before = await draw({ records, activity: {} });
++  assert.match(before, /NOT CHECKED YET.*has not yet checked/);
++  assert.match(before, /Check delivered rigor/);
++  assert.doesNotMatch(before, /RIGOR UNKNOWN|Not enough delivery history/);
++  assert.match(await draw({ records, activity: {}, evidence: { s1: [event(2)] } }), /NOT CHECKED YET/, 'one student read is not the class');
++  assert.match(await draw({ records, activity: {}, evidence: { s1: [event(2)], s2: [] } }), /TOO FEW TO COMPARE.*fewer than two/);
++  assert.match(await draw({ records, activity: {}, evidence: { s1: [event(2)], s2: [event(2)] } }), /SAME RIGOR/);
++  assert.match(await draw({ records, activity: {}, evidence: { s1: [event(2)], s2: [event(3)] } }), /RIGOR VARIED/);
++  assert.equal(rigorWords({}).chip, 'NOT CHECKED YET');
++});
++
++test('an answer box\'s own label is not counted across questions as a kind of mistake', () => {
++  for (const label of ['Your number', 'Your answer', 'Choose the correct answer', 'Number', 'Value', '(b)', 'Graph c', 'Card A', 'x', 'x =', 'k =']) assert.equal(isNamedAcrossQuestions(label), false, label);
++  for (const label of ['y-intercept', 'Slope', 'Domain', 'Number of solutions', 'Value of x', 'No solution', 'Factored form', 'Graph of the inverse']) assert.equal(isNamedAcrossQuestions(label), true, label);
++  assert.equal(isNamedPart('Your number'), true, 'on its own question it still tells which box');
++  const row = (storageIndex, labels) => ({ assignmentId: 'a1', storageIndex, required: true, finalResult: 'incorrect', outcome: QUESTION_OUTCOME.EXHAUSTED, latestParts: labels.map((label) => ({ label, isCorrect: false, isComplete: true })) });
++  const found = analyzeErrorPatterns({ questions: [row(0, ['Your number', 'Slope']), row(1, ['Your number']), row(2, ['Slope'])] });
++  assert.deepEqual(found.notCorrectParts.map((entry) => [entry.label, entry.questions]), [['Slope', 2]]);
++});
+-- 
+2.43.0
+
+
+From 57117ece9d5529f83cd6646475e25611b9eb8db1 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 16:14:55 +0000
+Subject: [PATCH 2/2] Ledger: The Gradebook and Case review say what they know,
+ no more and no less
+
+Claude-Session: https://claude.ai/code/session_01L3q7PPa99SVXNGavpporeK
+---
+ .../src/app/teacher/gradebookTabView.jsx.json              | 7 ++++++-
+ .../src/platform/caseReview/errorPatterns.js.json          | 5 +++++
+ .../src/platform/teacher/gradebookEvidenceWords.js.json    | 3 +++
+ 3 files changed, 14 insertions(+), 1 deletion(-)
+ create mode 100644 docs/plans/switch-ledger/src/platform/caseReview/errorPatterns.js.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/teacher/gradebookEvidenceWords.js.json
+
+diff --git a/docs/plans/switch-ledger/src/app/teacher/gradebookTabView.jsx.json b/docs/plans/switch-ledger/src/app/teacher/gradebookTabView.jsx.json
+index baf129ab9d..39ad0d985b 100644
+--- a/docs/plans/switch-ledger/src/app/teacher/gradebookTabView.jsx.json
++++ b/docs/plans/switch-ledger/src/app/teacher/gradebookTabView.jsx.json
+@@ -4,7 +4,9 @@
+ {"key":"2e31130883eaea2d","at":"+229","box":"a","what":"Joined with the accessibility fixes of #928 on the same lines; the words and looks are each approved patch's own"},
+ {"key":"33037687fdf6f076","at":"+19","box":"a","what":"NEEDS THE OWNER'S YES. F7: flushSync, so the target is drawn before it is focused"},
+ {"key":"360d1994fefda36f","at":"+66","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
++{"key":"3b6ae6908ba86a07","at":"+214","box":"a","what":"The Gradebook and Case review say what they know, no more and no less; for the owner's yes (notes/gradebook-says-what-it-knows.md)"},
+ {"key":"404e1efb0afae294","at":"+155","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
++{"key":"469d743d039d63ed","at":"+253","box":"a","what":"The Gradebook and Case review say what they know, no more and no less; for the owner's yes (notes/gradebook-says-what-it-knows.md)"},
+ {"key":"52467256a064393e","at":"+119,8","box":"a","what":"NEEDS THE OWNER'S YES. F7: Back draws the list, then focuses the student's own Details button (WCAG 2.4.3)"},
+ {"key":"561f566e916f805c","at":"+75","box":"a","what":"Grades opens on a lesson the class has begun, for the owner's yes (notes/grades-opens-on-work.md)"},
+ {"key":"74890a09fe809297","at":"+225","box":"a","what":"The gradebook's table can be read, for the owner's yes (notes/gradebook-table.md)"},
+@@ -17,5 +19,8 @@
+ {"key":"a90a57bdc5845ad0","at":"+34","box":"a","what":"Grades shows each question's text on a student's page, for the owner's yes (notes/grades-details-question-text.md)"},
+ {"key":"de0e3723ae43c18d","at":"+139","box":"a","what":"Grades opens on a lesson the class has begun, for the owner's yes (notes/grades-opens-on-work.md)"},
+ {"key":"e32e3478b611db67","at":"+251","box":"a","what":"Joined with the accessibility fixes of #928 on the same lines; the words and looks are each approved patch's own"},
+-{"key":"ea2f7d3b4cfc8a00","at":"+179","box":"a","what":"NEEDS THE OWNER'S YES. F7: Back does too"}
++{"key":"ea2f7d3b4cfc8a00","at":"+179","box":"a","what":"NEEDS THE OWNER'S YES. F7: Back does too"},
++{"key":"ea626733cd7c96d2","at":"+264","box":"a","what":"The Gradebook and Case review say what they know, no more and no less; for the owner's yes (notes/gradebook-says-what-it-knows.md)"},
++{"key":"ed6dd264034f9b84","at":"+27","box":"a","what":"The Gradebook and Case review say what they know, no more and no less; for the owner's yes (notes/gradebook-says-what-it-knows.md)"},
++{"key":"eed44601e9fae2d6","at":"+216","box":"a","what":"The Gradebook and Case review say what they know, no more and no less; for the owner's yes (notes/gradebook-says-what-it-knows.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/caseReview/errorPatterns.js.json b/docs/plans/switch-ledger/src/platform/caseReview/errorPatterns.js.json
+new file mode 100644
+index 0000000000..dabaa7368b
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/caseReview/errorPatterns.js.json
+@@ -0,0 +1,5 @@
++[
++{"key":"35d2a228d5193847","at":"+149","box":"a","what":"The Gradebook and Case review say what they know, no more and no less; for the owner's yes (notes/gradebook-says-what-it-knows.md)"},
++{"key":"66ff1cae2b88d306","at":"+64,3","box":"a","what":"The Gradebook and Case review say what they know, no more and no less; for the owner's yes (notes/gradebook-says-what-it-knows.md)"},
++{"key":"d9aca2b75364fc9f","at":"+54,3","box":"a","what":"The Gradebook and Case review say what they know, no more and no less; for the owner's yes (notes/gradebook-says-what-it-knows.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/teacher/gradebookEvidenceWords.js.json b/docs/plans/switch-ledger/src/platform/teacher/gradebookEvidenceWords.js.json
+new file mode 100644
+index 0000000000..521408f733
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/teacher/gradebookEvidenceWords.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"4a8eb5ec2948cc87","at":"+1,31 (added)","box":"a","what":"The Gradebook and Case review say what they know, no more and no less; for the owner's yes (notes/gradebook-says-what-it-knows.md)"}
++]
+-- 
+2.43.0
+

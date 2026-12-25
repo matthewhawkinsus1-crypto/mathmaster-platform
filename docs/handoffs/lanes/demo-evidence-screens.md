@@ -2,6 +2,26 @@
 
 Branch `claude/lane-demo-evidence-screens`, from `main` `5f52032a5c5c`. Newest first.
 
+## 25 December 2026, 16:18 UTC: the owner's yes to O64, O50 and O51; three files in place of two; one new patch
+
+All on `main` `bbd2fce5a9fd5a16d15ecfcb3fb7b024e7cf42f9`. **Nothing here is READY: the browser jobs and the audit's word are owed.** Browser jobs so far: 2 of set 1's 12 have passed, none has failed.
+
+| File in `slice-patches/`, in landing order | sha256 | Tree after | For the owner |
+| --- | --- | --- | --- |
+| `SET-1-ROW-37-AND-EXPORT-BUTTON` | `23cc225cf6d870eb5a78a802fb8ed9f30ce4570b15c3ab8f465d185658ad4882` | `3f0146d1bc2e` | Yes: Q347 |
+| `SET-1B-ACTION-CENTER-SENTENCE`, on set 1 | `f72d06e5f02204b62f617c3ab84895fdbaa1131d37e9e22c7f9f2ae89dcb6058` | `03e5af589e9e` | Yes: **O64**, in the lanes lead's chat, 16:00 UTC, group 2 |
+| `SET-2-OWNER-GATED-ON-SET-1`, on both | `9abf23668c9370a07d812371ef2c11e86e8a103c7b6262bd5bd103bbd59c6aa2` | `1c9f719ec405` | **OWNER-GATED**, the six questions below; the sentence has left it |
+| `GRADEBOOK-SAYS-WHAT-IT-KNOWS`, alone on `main` | `32159c3d37951650aac50c9194e5cd099568df2f791dd2a36c9f252e89bfdd82` | `dc3df8086cef` | **OWNER-GATED**, new |
+
+`212e662bd06e` is void. Its code is the same; two notes and one record's reason changed. Ledger from `main` exit 0 at each tree.
+
+**`GRADEBOOK-SAYS-WHAT-IT-KNOWS`: rows 648, 621, 616 and part of row 9.** Checked first: the open pull requests, the polish walk page and the other lanes' patches; none holds these.
+- **The question:** may the Gradebook give the time it has, say "not checked yet" before anyone has checked, and may Case review stop counting an answer box's label ("Your number") as a kind of mistake? I recommend yes.
+- **Ran:** its 4 tests pass and seven planted faults are red; 1,609 of 1,609 platform tests in the 133 files that name a changed file, `TeacherWorkspace` or `gradeEvidence`; ledger and lint exit 0; first load 0 by content. **Not run:** any browser.
+- **Meets** `TEACHER-SCREEN-WORDS` (teacher data lane) on one line of `src/app/teacher/gradebookTabView.jsx`. The two do not repeat each other; whichever lands second is cut again.
+
+**Case Review and the owner's answers.** O51 is the support line as cut. O50 gives two of the words in `CASE-REVIEW-ANSWERS-WAITING`: "Answers waiting for a decision" and "No answer counted". The patch also shows a sentence above every tab, a tile on Summary and on Completion, a sentence in the narrative, and "No answers counted" for a section. **Those are not in the digest's line, so they still wait for him.**
+
 ## 25 December 2026, 16:03 UTC: set 2 cut again, its two bytes are out
 
 **Set 2 is now `212e662bd06e4745b6e911eb4f275fca4a92377323d93749596a844e0ce9f167`,** tree `aeb5ce4712904bfe02cfbb0d08a22ff98002c49a`, on set 1. `155d0ed43037` is void. **It adds 0 to the first load,** by content, at sign-in and on both Homes.

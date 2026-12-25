@@ -1,7 +1,7 @@
-From 82675d8aa4f54f7d36a3d853f2913e1e39d0d81b Mon Sep 17 00:00:00 2001
+From 4f94dcc0a04361d0732a57bc35d196065d41ff00 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 05:46:53 +0000
-Subject: [PATCH 01/14] CCMR Readiness counts the exam-style questions a class
+Subject: [PATCH 01/12] CCMR Readiness counts the exam-style questions a class
  answered in its lessons
 
 Nothing passed on which exam a question was written for, so the screen said nobody had met one.
@@ -385,10 +385,10 @@ index 9780b1d2e6..d9d06262b8 100644
 2.43.0
 
 
-From e761385c56151d2ca6ff8d4ed9f65a7f267a775c Mon Sep 17 00:00:00 2001
+From a79b1a8346503c9d3c7eb7547300e41c757ff4a1 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Fri, 25 Dec 2026 15:55:36 +0000
-Subject: [PATCH 02/14] Ledger: CCMR Readiness counts exam-style questions
+Date: Fri, 25 Dec 2026 16:10:37 +0000
+Subject: [PATCH 02/12] Ledger: CCMR Readiness counts exam-style questions
  answered in lessons
 
 Claude-Session: https://claude.ai/code/session_01L3q7PPa99SVXNGavpporeK
@@ -452,10 +452,10 @@ index 0000000000..5d7b5b7b1b
 2.43.0
 
 
-From 4069467714e0ff4f29c9a01ff9bb1eed9b26e977 Mon Sep 17 00:00:00 2001
+From 14a05926dad0a6ba325b5247e2312113e8b7b95c Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 03:08:09 +0000
-Subject: [PATCH 03/14] TEKS & Mastery counts what a student submitted, not
+Subject: [PATCH 03/12] TEKS & Mastery counts what a student submitted, not
  what they have only started
 
 No grade changes; mastery and Item Analysis stop counting a question a student has only started.
@@ -735,10 +735,10 @@ index 0000000000..f5e85d8431
 2.43.0
 
 
-From f6fde38add689f2d229f32bc135bafacb270dd9e Mon Sep 17 00:00:00 2001
+From 0a711fe16ea85adb89deeab079b81982f68d9a1d Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Fri, 25 Dec 2026 15:55:44 +0000
-Subject: [PATCH 04/14] Ledger: TEKS & Mastery counts what a student submitted
+Date: Fri, 25 Dec 2026 16:10:44 +0000
+Subject: [PATCH 04/12] Ledger: TEKS & Mastery counts what a student submitted
 
 Claude-Session: https://claude.ai/code/session_01L3q7PPa99SVXNGavpporeK
 ---
@@ -785,10 +785,10 @@ index 0000000000..e18901c686
 2.43.0
 
 
-From 79da41b9aca49c27a152146033672d3bf78e9d56 Mon Sep 17 00:00:00 2001
+From d8afa5e8dcd7eff42ebde84744e767894f157e56 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 06:23:13 +0000
-Subject: [PATCH 05/14] The class page counts every student with supports
+Subject: [PATCH 05/12] The class page counts every student with supports
 
 Claude-Session: https://claude.ai/code/session_01L3q7PPa99SVXNGavpporeK
 ---
@@ -878,10 +878,10 @@ index 0000000000..e74826fbf2
 2.43.0
 
 
-From a027f2923fc04c52ef12396508b30271d6c7e390 Mon Sep 17 00:00:00 2001
+From 78e6cb74b6233ed4bc94bb5446fbf33c945bc5fd Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Fri, 25 Dec 2026 15:55:52 +0000
-Subject: [PATCH 06/14] Ledger: The class page counts every student with
+Date: Fri, 25 Dec 2026 16:10:52 +0000
+Subject: [PATCH 06/12] Ledger: The class page counts every student with
  supports
 
 Claude-Session: https://claude.ai/code/session_01L3q7PPa99SVXNGavpporeK
@@ -931,10 +931,10 @@ index f9da5394ba..256e011558 100644
 2.43.0
 
 
-From 9e760e475adcd993ffd4ed863e7eb603a4eee652 Mon Sep 17 00:00:00 2001
+From 2c375f97a8d4ffcfbb9f6f2b43c2808a63e284ad Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 06:23:42 +0000
-Subject: [PATCH 07/14] Grade Export says how much of what it can export has
+Subject: [PATCH 07/12] Grade Export says how much of what it can export has
  been exported
 
 Claude-Session: https://claude.ai/code/session_01L3q7PPa99SVXNGavpporeK
@@ -1021,10 +1021,10 @@ index 0000000000..a700959d49
 2.43.0
 
 
-From a2708ee3e46844bee80eee9c37ba262431020495 Mon Sep 17 00:00:00 2001
+From 05aa316ba05fc544e3e4ba68205ce71b055f8b0a Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Fri, 25 Dec 2026 15:56:00 +0000
-Subject: [PATCH 08/14] Ledger: Grade Export says how much of what it can
+Date: Fri, 25 Dec 2026 16:10:59 +0000
+Subject: [PATCH 08/12] Ledger: Grade Export says how much of what it can
  export went out already
 
 Claude-Session: https://claude.ai/code/session_01L3q7PPa99SVXNGavpporeK
@@ -1087,10 +1087,10 @@ index 7a6bf55ffd..fe2f78f1ed 100644
 2.43.0
 
 
-From 377d39f1df8e2bff79963d79e8087f4904fedec8 Mon Sep 17 00:00:00 2001
+From d34130ff8df9be11c0a487721121a2f377018bc5 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 01:19:04 +0000
-Subject: [PATCH 09/14] An Honors class sees the mix of its recent lessons
+Subject: [PATCH 09/12] An Honors class sees the mix of its recent lessons
 
 The mix was counted from an older list of questions that today's lessons do not carry.
 
@@ -1205,10 +1205,10 @@ index 0000000000..e594d1de99
 2.43.0
 
 
-From 087c6af1b9254f483b548620ce33523135b45c67 Mon Sep 17 00:00:00 2001
+From a1102a34f2ae6a02b622527fefb1194e346856dc Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Fri, 25 Dec 2026 15:56:08 +0000
-Subject: [PATCH 10/14] Ledger: an Honors class sees the mix of its recent
+Date: Fri, 25 Dec 2026 16:11:06 +0000
+Subject: [PATCH 10/12] Ledger: an Honors class sees the mix of its recent
  lessons
 
 Claude-Session: https://claude.ai/code/session_01L3q7PPa99SVXNGavpporeK
@@ -1231,10 +1231,10 @@ index 0000000000..293ea32f6d
 2.43.0
 
 
-From f50a14626c66ddd94f1a30f4b0db4dafe934bb37 Mon Sep 17 00:00:00 2001
+From ed0ce4c6be5bcd5bbcd4ad467a20884826181d0f Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 06:28:26 +0000
-Subject: [PATCH 11/14] What a student received counts questions, not tries
+Subject: [PATCH 11/12] What a student received counts questions, not tries
 
 Claude-Session: https://claude.ai/code/session_01L3q7PPa99SVXNGavpporeK
 ---
@@ -1389,10 +1389,10 @@ index 0000000000..082759e0bc
 2.43.0
 
 
-From 7bb541773e99a664d062787d22e44a42ab7deaba Mon Sep 17 00:00:00 2001
+From 3e3539af3c10f15f4c2c01928ebb50f53786b277 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Fri, 25 Dec 2026 15:56:16 +0000
-Subject: [PATCH 12/14] Ledger: What a student received counts questions, not
+Date: Fri, 25 Dec 2026 16:11:13 +0000
+Subject: [PATCH 12/12] Ledger: What a student received counts questions, not
  tries
 
 Claude-Session: https://claude.ai/code/session_01L3q7PPa99SVXNGavpporeK
@@ -1416,131 +1416,6 @@ index 0000000000..36fa7439b9
 +{"key":"8d14cde1309f1f18","at":"+49,2","box":"a","what":"What a student received counts questions, not tries, for the owner's yes (notes/received-counts-questions.md)"},
 +{"key":"9858579bc9985c98","at":"+76,5","box":"a","what":"What a student received counts questions, not tries, for the owner's yes (notes/received-counts-questions.md)"},
 +{"key":"c076ee0d378aed49","at":"+31,2","box":"a","what":"What a student received counts questions, not tries, for the owner's yes (notes/received-counts-questions.md)"}
-+]
--- 
-2.43.0
-
-
-From 6e5aad4eea8e899bfb7974a24c44b648f00132ca Mon Sep 17 00:00:00 2001
-From: Claude <noreply@anthropic.com>
-Date: Fri, 25 Dec 2026 15:42:02 +0000
-Subject: [PATCH 13/14] The Action Center's sentence calls Grade Export by its
- name
-
-Claude-Session: https://claude.ai/code/session_01L3q7PPa99SVXNGavpporeK
----
- .../action-center-grade-export-button.md      |  2 +-
- .../action-center-grade-export-sentence.md    | 11 +++++++
- src/platform/teacher/teacherActionCenter.js   |  2 +-
- .../actionCenterGradeExportName.test.mjs      | 31 +++++++++++++++++++
- 4 files changed, 44 insertions(+), 2 deletions(-)
- create mode 100644 docs/plans/switch-ledger/notes/action-center-grade-export-sentence.md
- create mode 100644 tests/platform/actionCenterGradeExportName.test.mjs
-
-diff --git a/docs/plans/switch-ledger/notes/action-center-grade-export-button.md b/docs/plans/switch-ledger/notes/action-center-grade-export-button.md
-index f99fda31eb..d1fed54e3a 100644
---- a/docs/plans/switch-ledger/notes/action-center-grade-export-button.md
-+++ b/docs/plans/switch-ledger/notes/action-center-grade-export-button.md
-@@ -4,7 +4,7 @@ Box **a**, a visible change with no switch. The owner's yes: **Q347**, which nam
- 
- **In one sentence:** the Action Center's button said "Open Grade Transfer", which is not the name of that page or its menu item; it now says "Open Grade Export", as both do.
- 
--**This is the button alone.** The sentence above it still says "Finalized grades are ready in Grade Transfer." until the owner answers for it (O64). `ACTION-CENTER-GRADE-EXPORT-NAME` changes both: **land one of the two patches, never both.** If this one lands first and the answer is yes, the sentence is cut again on top.
-+**This is the button alone.** The sentence above it still says "Finalized grades are ready in Grade Transfer." until the owner answers for it (O64).
- 
- | Today | With this patch |
- | --- | --- |
-diff --git a/docs/plans/switch-ledger/notes/action-center-grade-export-sentence.md b/docs/plans/switch-ledger/notes/action-center-grade-export-sentence.md
-new file mode 100644
-index 0000000000..52d4d7604b
---- /dev/null
-+++ b/docs/plans/switch-ledger/notes/action-center-grade-export-sentence.md
-@@ -0,0 +1,11 @@
-+# The Action Center's sentence calls Grade Export by its name (lane: demo evidence screens)
-+
-+Box **a**, a visible change with no switch. **It waits for the owner's own yes (O64).** It goes on top of `action-center-grade-export-button.md`, whose yes named the button only.
-+
-+| Today | Proposed |
-+| --- | --- |
-+| Finalized grades are ready in Grade Transfer. | Finalized grades are ready in Grade Export. |
-+
-+**Not changed:** which rows show, where the button goes, and other places that say "Grade Transfer".
-+
-+Held by `tests/platform/actionCenterGradeExportName.test.mjs`.
-diff --git a/src/platform/teacher/teacherActionCenter.js b/src/platform/teacher/teacherActionCenter.js
-index f671e4ea6e..a44a4b7e17 100644
---- a/src/platform/teacher/teacherActionCenter.js
-+++ b/src/platform/teacher/teacherActionCenter.js
-@@ -185,7 +185,7 @@ export const buildTeacherActionItems = ({
-       studentId: null, studentName: '', classId: classIdOf(unit) || null,
-       classLabel: text(unit.classLabel || classById.get(classIdOf(unit))?.name || classIdOf(unit)), assignmentId: text(unit.assignmentId) || null,
-       title: unit.state === TRANSFER_STATE.EXPORTED ? 'Upload grade package' : 'Prepare grade export',
--      summary: unit.state === TRANSFER_STATE.EXPORTED ? 'Exported package still needs upload acknowledgement.' : 'Finalized grades are ready in Grade Transfer.',
-+      summary: unit.state === TRANSFER_STATE.EXPORTED ? 'Exported package still needs upload acknowledgement.' : 'Finalized grades are ready in Grade Export.',
-       priority: 'normal', createdAt: unit.createdAt || unit.ordinaryDeadline || null, dueAt: unit.ordinaryDeadline || null,
-       sourceType: 'gradeTransfer', sourceId: text(unit.key), status: 'open', availableActions: ['openGradeTransfer'] });
-   });
-diff --git a/tests/platform/actionCenterGradeExportName.test.mjs b/tests/platform/actionCenterGradeExportName.test.mjs
-new file mode 100644
-index 0000000000..38be5404eb
---- /dev/null
-+++ b/tests/platform/actionCenterGradeExportName.test.mjs
-@@ -0,0 +1,31 @@
-+// THE ACTION CENTER CALLS GRADE EXPORT BY THE NAME ON ITS MENU.
-+//
-+// It said "Finalized grades are ready in Grade Transfer" and "Open Grade Transfer". The page and its menu item are named Grade Export.
-+import test, { after, before } from 'node:test';
-+import assert from 'node:assert/strict';
-+import { readFileSync } from 'node:fs';
-+import { TRANSFER_STATE } from '../../src/platform/gradeTransfer/gradeTransferModel.js';
-+import { buildTeacherActionItems } from '../../src/platform/teacher/teacherActionCenter.js';
-+import { RERENDERING_SHIM, startRerenderingLoader } from './helpers/rerenderingComponent.mjs';
-+
-+let loader;
-+let mount;
-+let ActionCenter;
-+before(async () => {
-+  loader = await startRerenderingLoader();
-+  ({ mount } = await loader.ssrLoadModule(RERENDERING_SHIM));
-+  ActionCenter = (await loader.ssrLoadModule('/src/components/teacher/TeacherActionCenter.jsx')).default;
-+});
-+after(async () => { await loader?.close(); });
-+
-+const words = (node) => (Array.isArray(node) ? node.map(words).join(' ') : node && typeof node === 'object' ? words(node.props?.children) : typeof node === 'string' || typeof node === 'number' ? String(node) : '');
-+
-+test('the row and its button use the name on the menu', () => {
-+  const [, menuName] = readFileSync(new URL('../../src/TeacherSidebar.jsx', import.meta.url), 'utf8').match(/gradeTransfer: '([^']+)'/);
-+  const classes = [{ classId: 'c1', name: 'Made-up class' }];
-+  const items = buildTeacherActionItems({ classes, gradeTransferUnits: [{ key: 'c1__a', classId: 'c1', assignmentId: 'a', state: TRANSFER_STATE.READY_TO_EXPORT }] });
-+  assert.equal(items[0].summary, `Finalized grades are ready in ${menuName}.`);
-+  const text = words(mount(ActionCenter, { projectedItems: items, classes }).output);
-+  assert.ok(text.includes(`Open ${menuName}`), text);
-+  assert.doesNotMatch(text, /Grade Transfer/);
-+});
--- 
-2.43.0
-
-
-From 702aabb0d322518894a048393d00d94fe7ed6346 Mon Sep 17 00:00:00 2001
-From: Claude <noreply@anthropic.com>
-Date: Fri, 25 Dec 2026 15:42:05 +0000
-Subject: [PATCH 14/14] Ledger: The Action Center's sentence calls Grade Export
- by its name
-
-Claude-Session: https://claude.ai/code/session_01L3q7PPa99SVXNGavpporeK
----
- .../src/platform/teacher/teacherActionCenter.js.json           | 3 +++
- 1 file changed, 3 insertions(+)
- create mode 100644 docs/plans/switch-ledger/src/platform/teacher/teacherActionCenter.js.json
-
-diff --git a/docs/plans/switch-ledger/src/platform/teacher/teacherActionCenter.js.json b/docs/plans/switch-ledger/src/platform/teacher/teacherActionCenter.js.json
-new file mode 100644
-index 0000000000..21d61d1ed8
---- /dev/null
-+++ b/docs/plans/switch-ledger/src/platform/teacher/teacherActionCenter.js.json
-@@ -0,0 +1,3 @@
-+[
-+{"key":"55619ac09bb8d2b7","at":"+188","box":"a","what":"The Action Center's sentence calls Grade Export by its name, for the owner's yes, O64 (notes/action-center-grade-export-sentence.md)"}
 +]
 -- 
 2.43.0
