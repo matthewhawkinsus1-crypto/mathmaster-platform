@@ -5,6 +5,7 @@ Lane of the lanes lead. Branch `claude/lane-walk-new-student-view`. Audit: the s
 ## Now (25 December 2026, 18:30 UTC): seven fixes, cut again on the head of #1013. NOT READY YET
 
 - **Base:** the head of pull request #1013, `3ddc815015ae15e78e2d525cc786ba8148faa0cb`, tree `5093e2820604`, by the lanes lead's order of 18:26. Not main's tip.
+- **#1013's head has moved since, to `6a770f227557`** (seen 19:32 UTC). One line of one file differs, a made-up address in `tests/integration/myPathJourney/secureTestQuestions.test.mjs`. None of these patches changes that file. All ten apply there as they are: the seven give tree `85a7bce2aa5d`, with 10, 11 and 12 `e9d23d232603`.
 - **All seven together:** tree `299b4841e9ba842141c50a2a6da47164f73e1011`. They touch different files and apply in any order, but for one: patch 9 needs patch 6 first. Server functions touched: none.
 - **Folder:** `slice-patches/student-walk/`.
 
