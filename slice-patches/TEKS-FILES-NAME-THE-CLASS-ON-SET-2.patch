@@ -1,0 +1,177 @@
+From 3c563b7bd6c27cc2fc29408af289f9ca0eec37e4 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 16:23:26 +0000
+Subject: [PATCH 1/2] The files from TEKS & Mastery name the class
+
+Claude-Session: https://claude.ai/code/session_01L3q7PPa99SVXNGavpporeK
+---
+ .../notes/teks-files-name-the-class.md        | 16 ++++++
+ src/TexasStandardsDashboard.jsx               | 11 +++-
+ tests/platform/teksFilesNameTheClass.test.mjs | 55 +++++++++++++++++++
+ 3 files changed, 80 insertions(+), 2 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/teks-files-name-the-class.md
+ create mode 100644 tests/platform/teksFilesNameTheClass.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/teks-files-name-the-class.md b/docs/plans/switch-ledger/notes/teks-files-name-the-class.md
+new file mode 100644
+index 0000000000..aa43a029a6
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/teks-files-name-the-class.md
+@@ -0,0 +1,16 @@
++# The files from TEKS & Mastery name the class (lane: demo evidence screens)
++
++Box **a**, a visible change with no switch. Row 376 of the polish walk, in part. **It waits for the owner's own yes.**
++
++**For the owner, in one sentence:** may the two student files from TEKS & Mastery end with one more column, the class's name? Today they say "Period 3" for every class that meets in period 3, so two classes in one file cannot be told apart.
++
++| File | Added, after the last column |
++| --- | --- |
++| Export TEKS CSV | Class Name |
++| Export Matrix | Class Name |
++
++**Not changed:** every column there is today, its name, its place and its values; Export Items and the full file, which hold no student rows by class. The cell is empty where the student's class is not one of the teacher's.
++
++**Not added: the student's name.** The files carry the student ID only. A name would put more about a student into a file that leaves MathMaster, and that is the owner's to decide by itself.
++
++Held by `tests/platform/teksFilesNameTheClass.test.mjs`.
+diff --git a/src/TexasStandardsDashboard.jsx b/src/TexasStandardsDashboard.jsx
+index 5f2136bfb2..af2088cacb 100644
+--- a/src/TexasStandardsDashboard.jsx
++++ b/src/TexasStandardsDashboard.jsx
+@@ -242,6 +242,13 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments
+     setSelectedPathwayCode(standard.code, getTexasStandardsForCourse(standard.courseId).length ? standard.courseId : selectedCourseId);
+   };
+ 
++  // "Class" in these files is the period, and two classes can meet in one. The name goes last: no column a teacher's own
++  // spreadsheet reads has moved. The first cell of a row is the student's id.
++  const withClassName = ([heads, ...rows]) => [[...heads, 'Class Name'], ...rows.map((row) => {
++    const { classId: studentClassId } = students.find((student) => student.id === row[0]);
++    return [...row, classOptions.find((entry) => entry.classId === studentClassId)?.name || ''];
++  })];
++
+   const exportStudentTeks = () => {
+     const rows = [['Student ID', 'Class', 'Course', 'TEKS', 'Classification', 'Reporting Category', 'Items', 'Weighted Score', 'Estimated Instructional Performance', 'Confidence', 'First Attempt Correct', 'Eventual Correct', 'Recommended Band', 'Modified Evidence Items', ...SERVER_RECORD_EXPORT_HEADERS]];
+     students.forEach((student) => {
+@@ -271,7 +278,7 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments
+         ...serverRecordExportCells(record),
+       ]));
+     });
+-    download('mathmaster_student_texas_math_teks_report.csv', csv(rows), 'text/csv;charset=utf-8');
++    download('mathmaster_student_texas_math_teks_report.csv', csv(withClassName(rows)), 'text/csv;charset=utf-8');
+   };
+ 
+   const exportMatrix = () => {
+@@ -292,7 +299,7 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments
+         ...recordCodes.map((code) => serverRecordCellText(serverRecordFor(serverRecords, student.id, code)) || '—'),
+       ]);
+     });
+-    download(`mathmaster_${selectedCourseId}_teks_matrix.csv`, csv(rows), 'text/csv;charset=utf-8');
++    download(`mathmaster_${selectedCourseId}_teks_matrix.csv`, csv(withClassName(rows)), 'text/csv;charset=utf-8');
+   };
+ 
+   const exportItems = () => {
+diff --git a/tests/platform/teksFilesNameTheClass.test.mjs b/tests/platform/teksFilesNameTheClass.test.mjs
+new file mode 100644
+index 0000000000..53abcd18bd
+--- /dev/null
++++ b/tests/platform/teksFilesNameTheClass.test.mjs
+@@ -0,0 +1,55 @@
++// THE FILES FROM TEKS & MASTERY NAME THE CLASS.
++//
++// They said "Period 3" for every class that meets in period 3, so two classes in one file could not be told apart. The column is added last: a teacher's own spreadsheet reads the others by their place.
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import { RERENDERING_SHIM, findElement, startRerenderingLoader } from './helpers/rerenderingComponent.mjs';
++
++let loader;
++let mount;
++let Dashboard;
++before(async () => {
++  loader = await startRerenderingLoader();
++  ({ mount } = await loader.ssrLoadModule(RERENDERING_SHIM));
++  Dashboard = (await loader.ssrLoadModule('/src/TexasStandardsDashboard.jsx')).default;
++});
++after(async () => { await loader?.close(); });
++
++const right = { status: 'correct', totalAttempts: 1, attemptCount: 1 };
++const lesson = { id: 'lesson', title: 'Lesson', schemaVersion: 5, sections: [{ id: 'cw', role: 'classwork', questions: [{ questionId: 'q1', type: 'literal', prompt: 'Solve.', dok: 2, alignments: [{ framework: 'teks', code: 'A.5A', role: 'primary' }] }] }] };
++const student = (id, classId, extra = {}) => ({ id, classId, classPeriod: 'Period 3', gradesByAssignment: { lesson: { 0: right } }, ...extra });
++const classes = [{ classId: 'c1', name: 'Algebra I, Period 3', period: 'Period 3' }, { classId: 'c2', name: 'Algebra II, Period 3', period: 'Period 3' }];
++const students = [student('s1', 'c1'), student('s2', 'c2'), student('s3', 'gone'), student('s4', 'gone', { classPeriod: '' })];
++
++// One student has MathMaster's own record on a standard no lesson covers: a row of its own in the first file.
++const records = [{ studentId: 's2', profiles: { 'A.3C': { mastery: { estimate: 80, status: 'mastered' }, accumulator: { eligibleEvents: 4 } } } }];
++
++const fileFrom = async (button) => {
++  let saved = null;
++  const { createObjectURL, revokeObjectURL } = URL;
++  Object.assign(URL, { createObjectURL: (blob) => { saved = blob; return 'blob:made-up'; }, revokeObjectURL: () => {} });
++  globalThis.document = { createElement: () => ({ click() {}, remove() {} }), body: { appendChild() {} }, documentElement: { dataset: {} } };
++  try {
++    const screen = mount(Dashboard, { classes, loadServerMastery: async () => records, assignments: [lesson], allStudents: students });
++    await new Promise((done) => { setTimeout(done, 20); });
++    findElement(screen.output, (node) => node.type === 'button' && node.props.children === button).props.onClick();
++  } finally {
++    Object.assign(URL, { createObjectURL, revokeObjectURL });
++    delete globalThis.document;
++  }
++  return (await saved.text()).trim().split('\n').map((line) => line.slice(1, -1).split('","'));
++};
++
++test('both files end with the class by its name, and every column before it is where it was', async () => {
++  for (const button of ['Export TEKS CSV', 'Export Matrix']) {
++    const [heads, ...rows] = await fileFrom(button);
++    assert.deepEqual([...heads.slice(0, 3), heads.at(-1)], ['Student ID', 'Class', 'Course', 'Class Name'], button);
++    assert.deepEqual([heads.length, heads.indexOf('Class Name')], [button === 'Export Matrix' ? 9 : 18, heads.length - 1], button);
++    for (const row of rows) assert.equal(row.length, heads.length, `${button}: ${row}`);
++    assert.deepEqual([...new Set(rows.map((row) => [row[0], row[1], row.at(-1)].join(' | ')))], [
++      's1 | Period 3 | Algebra I, Period 3', 's2 | Period 3 | Algebra II, Period 3', 's3 | Period 3 | ', 's4 | Unassigned | ',
++    ], button);
++  }
++  const own = (await fileFrom('Export TEKS CSV')).filter((row) => row[0] === 's2' && row[3] === 'A.3C');
++  assert.deepEqual(own.map((row) => row.at(-1)), ['Algebra II, Period 3'], 'the row only MathMaster\'s record has');
++});
+-- 
+2.43.0
+
+
+From 6220d167d9086223323d656118eb8347c8839aa0 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 16:23:31 +0000
+Subject: [PATCH 2/2] Ledger: The files from TEKS & Mastery name the class
+
+Claude-Session: https://claude.ai/code/session_01L3q7PPa99SVXNGavpporeK
+---
+ docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json b/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
+index 4db849aaed..170f8df0c1 100644
+--- a/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
++++ b/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
+@@ -2,6 +2,7 @@
+ {"key":"0065f40c89c906bf","at":"+323","box":"a","what":"TEKS & Mastery counts submitted work, not work only started, for the owner's yes (notes/teks-counts-submitted-work.md)"},
+ {"key":"0624d14236e9323d","at":"+365","box":"a","what":"TEKS & Mastery wears the product's own buttons, for the owner's yes (notes/teks-screen-buttons.md)"},
+ {"key":"098540bf7e84e752","at":"+26","box":"a","what":"TEKS & Mastery opens on the course of the class it shows, for the owner's yes (notes/teks-opens-on-class-course.md)"},
++{"key":"0f21e30fc0b6d853","at":"+302","box":"a","what":"The files from TEKS & Mastery name the class, for the owner's yes (notes/teks-files-name-the-class.md)"},
+ {"key":"186f719f775fcc7c","at":"+530","box":"a","what":"CCMR Readiness counts exam-style questions answered in lessons, for the owner's yes (notes/ccmr-counts-lesson-exam-questions.md)"},
+ {"key":"1ea215610cc2a02e","at":"+22","box":"a","what":"The mastery matrix says its percentages are weighted, for the owner's yes (notes/mastery-matrix-says-weighted.md)"},
+ {"key":"224d389a5adde336","at":"+324,10","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
+@@ -13,12 +14,14 @@
+ {"key":"4a7ef48ac63084bc","at":"+357,2","box":"a","what":"The new view only (html[data-teacher-view]): the page is titled as its tab; the classic view keeps its title"},
+ {"key":"4b93550456f4aeff","at":"+519,4","box":"a","what":"Item Analysis shows a dash where nobody has answered, for the owner's yes (notes/teks-item-analysis-no-false-zero.md)"},
+ {"key":"4cc603818c52a5cc","at":"+227,0","box":"a","what":"TEKS & Mastery opens on the course of the class it shows, for the owner's yes (notes/teks-opens-on-class-course.md)"},
++{"key":"4fc72522fb266b68","at":"+245,7","box":"a","what":"The files from TEKS & Mastery name the class, for the owner's yes (notes/teks-files-name-the-class.md)"},
+ {"key":"66845018766a8833","at":"+156,2","box":"a","what":"TEKS & Mastery opens on the course of the class it shows, for the owner's yes (notes/teks-opens-on-class-course.md)"},
+ {"key":"6718472ff69b01c6","at":"+178,2","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
+ {"key":"6a4dedb7e0a38418","at":"+158,0","box":"a","what":"TEKS & Mastery opens on the course of the class it shows, for the owner's yes (notes/teks-opens-on-class-course.md)"},
+ {"key":"6f59c4a6d28dba36","at":"+348,4","box":"a","what":"TEKS & Mastery wears the product's own buttons, for the owner's yes (notes/teks-screen-buttons.md)"},
+ {"key":"6f861e41e5f79bdc","at":"+1","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
+ {"key":"7769dcea33095a71","at":"+344,3","box":"a","what":"The class grid and TEKS & Mastery say what a blank question does (polish walk row N69); waits for the owner's yes; notes/blank-questions-said.md"},
++{"key":"88d453f1d8e47be4","at":"+281","box":"a","what":"The files from TEKS & Mastery name the class, for the owner's yes (notes/teks-files-name-the-class.md)"},
+ {"key":"90ff439ee8e4d2fd","at":"+229","box":"a","what":"TEKS & Mastery opens on the course of the class it shows, for the owner's yes (notes/teks-opens-on-class-course.md)"},
+ {"key":"99296abf43def6c8","at":"+417","box":"a","what":"The mastery matrix says its percentages are weighted, for the owner's yes (notes/mastery-matrix-says-weighted.md)"},
+ {"key":"995cc06426bd4cf1","at":"+19","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
+-- 
+2.43.0
+

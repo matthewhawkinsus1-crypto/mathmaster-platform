@@ -2,6 +2,17 @@
 
 Branch `claude/lane-demo-evidence-screens`, from `main` `5f52032a5c5c`. Newest first.
 
+## 25 December 2026, 16:24 UTC: audit three's word on the three files; row 376 cut
+
+**Audit three, 16:22 UTC, on `main` `bbd2fce5a9fd`:** `SET-1` `23cc225cf6d8` **CONFIRMED**; `SET-1B` `f72d06e5f022` **TAKE**; `SET-2` `9abf23668c93` **TAKE** once the owner says yes to each of its six. It drove CCMR Readiness: a slow load shows "Loading…" and no figure; a refused load shows the app's own "MathMaster was just updated" page. **No test holds the refused load.** Still owed for all three: the browser jobs. Of set 1's 12, 3 have passed and none has failed.
+
+**One clash to know.** The test of `TEKS-COUNTS-SUBMITTED-WORK` presses "Full JSON". `TEACHER-SCREEN-WORDS` (teacher data lane) calls that button "Export everything". Whoever lands second changes the word in the test.
+
+**New: `slice-patches/TEKS-FILES-NAME-THE-CLASS-ON-SET-2.patch`,** sha256 `361a8cb4263b5b37faa1ae1a89c1c709e37729defba743e2f5c09eb7fc957fbf`, on set 2, tree `9b1ef04764187bc2607fd4488542b9d3d176fd20`. **OWNER-GATED.** Row 376, in part.
+- **The question:** may the two student files from TEKS & Mastery end with one more column, the class's name? Today two classes that meet in period 3 both read "Period 3". I recommend yes.
+- **A second question, not built:** should those files also carry the student's name? They hold the student ID only. I recommend no, unless he wants it: it would put more about a student in a file that leaves MathMaster.
+- **Ran:** its test passes and three planted faults are red; 158 of 158 near platform tests; ledger exit 0 from set 2 and from `main`; lint exit 0; first load 0 by content. **Not run:** any browser.
+
 ## 25 December 2026, 16:18 UTC: the owner's yes to O64, O50 and O51; three files in place of two; one new patch
 
 All on `main` `bbd2fce5a9fd5a16d15ecfcb3fb7b024e7cf42f9`. **Nothing here is READY: the browser jobs and the audit's word are owed.** Browser jobs so far: 2 of set 1's 12 have passed, none has failed.
