@@ -30,3 +30,14 @@ Apply in this order with `git am`. Files 1 to 3 also apply to main by themselves
 - The whole unit suite on the end tree: running. Not run here: the emulator suites.
 
 **With row 37** (`MASTERY-MATRIX-SAYS-WEIGHTED`, another lane): it applies on top of patch 2 with `git am -3`, and the ledger stays at 0.
+
+## NOT-SENT-YET.patch (Q531), a fifth file, its merge a separate yes
+
+On main `6542e086487e` plus the four above, whose lines it shares: it does not apply without them.
+
+- sha256 `25f47045f8a0e99243b583e4c07a23327c9515b87518029d82481c3d0bbbe281`, tree `2b73d4b0d292a0701536d76a24ca46c52ba56a2e`. On that main the four end at `e2807c320277bdf8b4c5f29bd3a0ad550fa482ce`.
+- A teacher sees: "Not sent yet. It will be sent when the internet is back. Keep this page open." when a change waits for the internet. Picture: `slice-patches/pictures/not-sent-yet.jpg` (before, after).
+- First load, gzip, over the four: sign-in +2 bytes, student Home +30, teacher Home +176. Against main itself with all five: +4, -10, +114.
+- Ledger from main over the five in one step: 0. Lint 0, theme colors pass, build and first-load budget pass.
+- `refusedControlsInWordsJourneys.mjs` clean; its new check fails on the old code.
+- Not run on it yet: the whole unit suite and `polish-screens`.

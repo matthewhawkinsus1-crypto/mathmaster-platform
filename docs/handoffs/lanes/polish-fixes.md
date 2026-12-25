@@ -313,7 +313,7 @@ Set A, files 5 to 11, the held screen line and the live tile maths are on main (
 2. **Row 586, MASTERY-LEAVES-OUT-UNANSWERED, built, audited, ready.** The words are Q463's. It no longer waits for row 37: the two go together.
 3. **Row 241, REFUSED-SETTINGS-IN-WORDS, built, audited, ready.** Owner-gated. The files are in `src/app/teacher/controls/`; no open pull request has them, and the top twenty lane's held patch for contacts does not touch them.
 4. **BELL-SCHEDULE-SAYS-NOT-SAVED, built, audited, ready.** A refused "Save A/B Schedule" said nothing, so the new times looked saved. Owner-gated, its title included.
-5. **A save that waits for the internet says so (Q531, words approved), building.** On `after-997`, whose lines it shares. One line each in `src/App.jsx` for three controls: #1005 has that file, but not those lines.
+5. **A save that waits for the internet says so (Q531, words approved), built, with audit nine: `after-997/NOT-SENT-YET.patch`.** On `after-997`, whose lines it shares. One line each in `src/App.jsx` for three controls: #1005 has that file, but not those lines.
 6. **My Math Path, when the check of what is published fails (Q532, words approved), next.** It waits for #1003, which rewrites the line the weekly card says this on.
 ## For the owner
 
