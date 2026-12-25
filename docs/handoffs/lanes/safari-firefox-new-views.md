@@ -12,6 +12,8 @@ Branch `claude/lane-safari-firefox-new-views`. Made-up demo school only, sealed 
 
 **Near platform tests, all four on the third set (`4cbec8781c62`):** 5,332 tests, 5,332 pass, 0 fail, 0 skipped. `student-runtime` is running; `student` and `polish-screens` follow.
 
+**First load, by content, against the third set:** SAFARI-KEEPS-THE-DOWNLOAD with SAFARI-DRAG-SELECTS-NO-WORDS: sign-in 0, student Home 0, teacher Home 0, no file changed. All four patches: 0, 12, 12 bytes more, the 12 from NO-COUNTDOWN-IS-KEPT, as before.
+
 ## 2026-12-25, 22:41 UTC: THE BASE IS THE THIRD SET, `1d0c8fcc1c88`; the four open patches there
 
 | Patch | File | sha256 | Tree, alone | State |
