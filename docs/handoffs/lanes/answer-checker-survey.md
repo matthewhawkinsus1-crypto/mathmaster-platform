@@ -101,6 +101,12 @@ Where they are: Algebra I bank 103, Algebra II bank 209, the district DOL 2 test
 
 ## Latest, newest first (UTC from the clock)
 
+- **2026-12-25 20:02 UTC: the new base is the integrator's second joined set,** `92c7fee40ce24baabbc5dcf44386c213a37c425c`, tree `4332f4695177`. #1013 is merged.
+  - **In it, checked by taking each out again:** set E, all five files, and the secure Test pair, whole. **Delivered: similar-problem, labels, Live Challenge, the secure Test pair. Typed words is on main.**
+  - **Regression (O10) is cut again;** only the bank's release identity clashed. `slice-patches/PATH-BANK-REGRESSION-TOLERANCE.on-second-set.patch`, `f08f0574a3c7b8bcd5bb09c1d3074eff9acd797f3a4af78f394b53f3eeb746c2`, tree `4315e3f118bca173185d9f1a2cff78ef86885020`. Ledger in one step 0, so it needs no join file; the two older cuts and both joins are not to be used. The settings lines are the ones audit two took. Order test and near tests 55 of 55.
+  - Its run on set E's tree was stopped by me when the base moved: 1,341 tests of the files that read the bank 0 fail, plain checks clean, `secured-tool-browser-contract` passed; `polish-screens` was not finished. The run starts again on the new tree.
+  - **The typed-words CI file is still in no base:** no CI job runs `tests/browser/numberBoxWords.mjs`. `NUMBER-BOX-KEEPS-TYPED-WORDS-CI.patch`, `f3568bda…`, applies here unchanged.
+
 - **2026-12-25 19:46 UTC: SET E IS READY (Q544).** `slice-patches/set-e/`, five files. Audit two: TAKE as a whole (18:43), once the counts are in. They are.
   - **Base: #1013's head has moved to `6a770f227557ea267ca523c3c31ac6e0cc39773e`,** tree `cb866d289f51`: one line of one test file. The five files apply unchanged: end tree `91623ab092aeea0a1351f63ed927efb79754015f`, ledger in one step 0. What ran below ran on the head before it, end tree `1375e8140c48`, unless said.
   - Near tests, 446 files: 4,275, 0 fail. Tools 2,161, 0 fail; 16 plain checks and lint exit 0.

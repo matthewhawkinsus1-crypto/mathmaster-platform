@@ -1,0 +1,496 @@
+diff --git a/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/algebra1_pathQuestionBank_seed.json.json b/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/algebra1_pathQuestionBank_seed.json.json
+index cacd81ad6..269a5db0e 100644
+--- a/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/algebra1_pathQuestionBank_seed.json.json
++++ b/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/algebra1_pathQuestionBank_seed.json.json
+@@ -675,6 +675,10 @@
+ {"key":"d4cfa4217816311f","at":"+22054","box":"d","what":"mm_A_9E_v2_exponential-regression-growth: a fix from the content review: explanations that solve the question. No grader changes."},
+ {"key":"d507852364072285","at":"+18529","box":"d","what":"mm_A_8A_v2_error-missing-plus-minus: a fix from the content review: numbers written the way a textbook writes them. No grader changes."},
+ {"key":"d542b89ac6bbf2cc","at":"+11259","box":"d","what":"mm_A_4A_v2_correlation-scattered: the prompt states the cut-offs that mark strong, moderate and weak."},
++{"key":"d5bb090ff620ff9b","at":"+12264,3","box":"a","what":"Marks more strictly; the owner's yes is O10, in the lanes lead's chat, 25 December 2026, and the yes to merge is asked by number. Tool settings only, in the Algebra I seed built from drafts/fidelity-v2/algebra1/A.4C.json. The four linear-regression families that say to use all the data carry slope 0.03, intercept 0.05 and prediction 0.15, as the seven-point version already did, so the line through only the first and last points is refused."},
++{"key":"d5bb090ff620ff9b#2","at":"+12442,3","box":"a","what":"Marks more strictly; the owner's yes is O10, in the lanes lead's chat, 25 December 2026, and the yes to merge is asked by number. Tool settings only, in the Algebra I seed built from drafts/fidelity-v2/algebra1/A.4C.json. The four linear-regression families that say to use all the data carry slope 0.03, intercept 0.05 and prediction 0.15, as the seven-point version already did, so the line through only the first and last points is refused."},
++{"key":"d5bb090ff620ff9b#3","at":"+12531,3","box":"a","what":"Marks more strictly; the owner's yes is O10, in the lanes lead's chat, 25 December 2026, and the yes to merge is asked by number. Tool settings only, in the Algebra I seed built from drafts/fidelity-v2/algebra1/A.4C.json. The four linear-regression families that say to use all the data carry slope 0.03, intercept 0.05 and prediction 0.15, as the seven-point version already did, so the line through only the first and last points is refused."},
++{"key":"d5bb090ff620ff9b#4","at":"+12620,3","box":"a","what":"Marks more strictly; the owner's yes is O10, in the lanes lead's chat, 25 December 2026, and the yes to merge is asked by number. Tool settings only, in the Algebra I seed built from drafts/fidelity-v2/algebra1/A.4C.json. The four linear-regression families that say to use all the data carry slope 0.03, intercept 0.05 and prediction 0.15, as the seven-point version already did, so the line through only the first and last points is refused."},
+ {"key":"d5d27fcc32b7cd2a","at":"+7455","box":"d","what":"mm_A_3B_v2_recover-change: a fix from the content review: wording a student can read. No grader changes."},
+ {"key":"d5d2aa403ed69c2d","at":"+8985","box":"d","what":"mm_A_3E_v2_reflection-slope: a box, option or hint used a letter the question never names; it now uses the numbers."},
+ {"key":"d5ef75c92924a964","at":"+10855","box":"d","what":"a fix from the content review: a hint of its own in place of a sentence shared by many. No grader changes."},
+diff --git a/docs/plans/switch-ledger/notes/path-bank-regression-tolerance.md b/docs/plans/switch-ledger/notes/path-bank-regression-tolerance.md
+new file mode 100644
+index 000000000..c9a07427a
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/path-bank-regression-tolerance.md
+@@ -0,0 +1,37 @@
++# Path bank: the boxes of PATH-BANK-REGRESSION-TOLERANCE
++
++Tool settings in the Algebra I bank only: no grader or other product code changes. The hunks under `functions/seeds/` are box **(a)**: they change what is marked right, and mark more strictly. The owner's yes is O10, given in the lanes lead's chat on 25 December 2026; the yes to merge is asked by number. The hunk pair in `src/platform/path/pathReleaseManifest.generated.js` is box **(c)**: the release identity the build writes when the bank changes.
++
++Found by the content-quality review (row M47) and confirmed by the answer-checker lane's own check. `tests/platform/pathRegressionUsesEveryPoint.test.mjs` grades every version of the four families through the server's own functions.
++
++## Why one pinned number in another test moves from 40 to 20
++
++**One existing expectation is edited:** `tests/platform/similarProblemAvoidsAnswerFraction.test.mjs`, in the first test's last assertion, `withheld: 40` becomes `withheld: 20`. It is as strict as before: the same exact count.
++
++`tests/platform/similarProblemAvoidsAnswerFraction.test.mjs` counts the worked examples that are withheld beside a regression question. It pinned 40 of 1,800. With this patch the right number is 20.
++
++**The tolerance reaches the examples on purpose.** The guard that picks a worked example (`src/platform/supports/families/dataAndModels.js`, `nearAnAnswer`) refuses one whose answer states any number the question beside it would accept. To know what the question accepts, it reads the question's own tolerances. These four families had none, so it used wide defaults: slope 0.2 or 12%, intercept 0.8, prediction 0.5 or 8%. The settings are narrower now, so fewer numbers count as answers and fewer examples are refused. No code changed.
++
++**The 20 that are shown now** are the five examples beside each of four questions:
++
++| Question (draw) | Its slope, intercept, prediction | Shown again when |
++| --- | --- | --- |
++| noisy, draws 2, 21 and 22 (the same data) | 3.9, 5.4, 32.7 | the slope or the intercept setting is narrowed, either one |
++| error-two-points, draw 40 | 4.8, 11.8, 40.6 | any one of the three is narrowed |
++
++With the old settings no example the guard tried for these four was safe, so there was none to show.
++
++**The 20 still withheld** are four questions of the `clean` family, whose settings this patch does not touch.
++
++**20 is right, by the server's own marking.** I gave the server every number stated in the answer of every example shown beside the four families (1,200 examples), as the slope, the intercept and the prediction of the question beside it. It accepts none. `tests/platform/pathRegressionUsesEveryPoint.test.mjs` now holds that. It is red when the intercept setting is taken away and when the guard ignores the tolerances.
++
++| Families of this patch, 1,200 examples | Withheld | Shown with a number that My Math Path's marking accepts |
++| --- | --- | --- |
++| Before, old settings and old marking | 20 | 95 |
++| After, new settings and new marking | 0 | 0 |
++
++**It closes no gap that a student could meet.** An earlier cut of this note said that it did, and was wrong. The 95 were counted with My Math Path's marking, and My Math Path shows no worked examples. Where examples are shown, in Classwork and Practice, another grader marks: it accepted none of the 1,455 examples tried.
++
++**Other examples change too.** 856 of the 1,200 are a different example than before: the search stops at the first safe one, and an earlier one is safe now.
++
++**What a student sees:** nothing in My Math Path. Its player shows no worked examples of this kind, and the tolerances are not sent to the browser. Lesson files are not touched.
+diff --git a/docs/plans/switch-ledger/src/platform/path/pathReleaseManifest.generated.js.json b/docs/plans/switch-ledger/src/platform/path/pathReleaseManifest.generated.js.json
+index a1260999e..dda193c9d 100644
+--- a/docs/plans/switch-ledger/src/platform/path/pathReleaseManifest.generated.js.json
++++ b/docs/plans/switch-ledger/src/platform/path/pathReleaseManifest.generated.js.json
+@@ -6,7 +6,9 @@
+ {"key":"850648b4b5ff28e7","at":"+19,2","box":"c","what":"The question counts of the Path release, written by npm run release:path:build because the bank changed (Q29, Q363, set E). Only the administrator release panel reads them; publishing is a separate step."},
+ {"key":"880b2d37cc601531","at":"+20","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."},
+ {"key":"932b93260ba6c92b","at":"+13,2","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."},
++{"key":"af2494f6487a0171","at":"+20","box":"c","what":"The browser Path release identity, regenerated by npm run release:path:build because the bank content changed (release id, content hash and build time only). No behaviour change beyond naming the new release."},
+ {"key":"b033d2d3372ce2ba","at":"+20","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."},
++{"key":"b11e4663868a9a69","at":"+13,2","box":"c","what":"The browser Path release identity, regenerated by npm run release:path:build because the bank content changed (release id, content hash and build time only). No behaviour change beyond naming the new release."},
+ {"key":"d2319d0df476b9e8","at":"+20","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."},
+ {"key":"d6298d8fe809f7c8","at":"+13,2","box":"c","what":"The Path release identity, written by npm run release:path:build because the bank changed (Q29, Q363, set E). Publishing it is a separate step."},
+ {"key":"e252cfab07642178","at":"+13,2","box":"d","what":"CONTENT-FIXES-PATH: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed. It names the new release; publishing it is a separate step."}
+diff --git a/drafts/algebra1.json b/drafts/algebra1.json
+index 19b770656..57a711e2a 100644
+--- a/drafts/algebra1.json
++++ b/drafts/algebra1.json
+@@ -12257,6 +12257,9 @@
+         }
+       ],
+       "predictionX": 7,
++      "slopeTolerance": 0.03,
++      "interceptTolerance": 0.05,
++      "predictionTolerance": 0.15,
+       "solutionReview": {
+         "headline": "Find the regression equation first. Then use it to predict.",
+         "reasoning": [
+@@ -12432,6 +12435,9 @@
+         }
+       ],
+       "predictionX": 2.5,
++      "slopeTolerance": 0.03,
++      "interceptTolerance": 0.05,
++      "predictionTolerance": 0.15,
+       "context": {
+         "title": "Calibration data"
+       },
+@@ -12518,6 +12524,9 @@
+         }
+       ],
+       "predictionX": 8,
++      "slopeTolerance": 0.03,
++      "interceptTolerance": 0.05,
++      "predictionTolerance": 0.15,
+       "context": {
+         "title": "School trend data"
+       },
+@@ -12604,6 +12613,9 @@
+         }
+       ],
+       "predictionX": 6,
++      "slopeTolerance": 0.03,
++      "interceptTolerance": 0.05,
++      "predictionTolerance": 0.15,
+       "solutionReview": {
+         "headline": "Find the regression equation first. Then use it to predict.",
+         "reasoning": [
+diff --git a/drafts/fidelity-v2/algebra1/A.4C.json b/drafts/fidelity-v2/algebra1/A.4C.json
+index 1b99064df..2529db330 100644
+--- a/drafts/fidelity-v2/algebra1/A.4C.json
++++ b/drafts/fidelity-v2/algebra1/A.4C.json
+@@ -129,6 +129,9 @@
+         }
+       ],
+       "predictionX": 7,
++      "slopeTolerance": 0.03,
++      "interceptTolerance": 0.05,
++      "predictionTolerance": 0.15,
+       "solutionReview": {
+         "headline": "Find the regression equation first. Then use it to predict.",
+         "reasoning": [
+@@ -304,6 +307,9 @@
+         }
+       ],
+       "predictionX": 2.5,
++      "slopeTolerance": 0.03,
++      "interceptTolerance": 0.05,
++      "predictionTolerance": 0.15,
+       "context": {
+         "title": "Calibration data"
+       },
+@@ -390,6 +396,9 @@
+         }
+       ],
+       "predictionX": 8,
++      "slopeTolerance": 0.03,
++      "interceptTolerance": 0.05,
++      "predictionTolerance": 0.15,
+       "context": {
+         "title": "School trend data"
+       },
+@@ -476,6 +485,9 @@
+         }
+       ],
+       "predictionX": 6,
++      "slopeTolerance": 0.03,
++      "interceptTolerance": 0.05,
++      "predictionTolerance": 0.15,
+       "solutionReview": {
+         "headline": "Find the regression equation first. Then use it to predict.",
+         "reasoning": [
+diff --git a/functions-path-admin/release/coursePathReleaseV2.manifest.json b/functions-path-admin/release/coursePathReleaseV2.manifest.json
+index f60a87e4a..39bfe9b88 100644
+--- a/functions-path-admin/release/coursePathReleaseV2.manifest.json
++++ b/functions-path-admin/release/coursePathReleaseV2.manifest.json
+@@ -2,8 +2,8 @@
+   "schemaVersion": 1,
+   "compilerSchemaVersion": 2,
+   "releaseLine": "course",
+-  "releaseId": "course-path-v2-65a44afd38ab611f",
+-  "contentHash": "65a44afd38ab611f17abf0622382ace868bfa134d51f820dfb00b665b1c49482",
++  "releaseId": "course-path-v2-c5e9fdbd4f7a3672",
++  "contentHash": "c5e9fdbd4f7a367218799fff2979cb750a7a341727969081e7a4c653c051318f",
+   "questionCount": 1178,
+   "courses": [
+     "grade6",
+@@ -42,8 +42,8 @@
+     {
+       "courseId": "algebra1",
+       "file": "algebra1_pathQuestionBank_seed.json",
+-      "sha256": "b8a38f7494965fb01e924e3d85847fd508e539ba27e84e869fd3ff9bcb7591af",
+-      "bytes": 964723
++      "sha256": "7f01781243367ea1e9172c7a3ce3625beeaa82fe92f07476e472391e7c4f21f6",
++      "bytes": 965119
+     },
+     {
+       "courseId": "algebra2",
+@@ -2864,28 +2864,28 @@
+       "id": "mm_A_4C_v2_linear-regression-context-extrapolation",
+       "familyId": "mathmaster:A.4C:v2-linear-regression-context-extrapolation",
+       "courseId": "algebra1",
+-      "contentHash": "4891c5b686acef25175b742e0a5653c984bb950e412e9b84011f96a1d0163e15",
++      "contentHash": "cf85e3c0e8acddd5752cb75e41f21a0bc58b82333b6ef8fb04aac73a54dfe0d0",
+       "samples": 12
+     },
+     {
+       "id": "mm_A_4C_v2_linear-regression-error-two-points",
+       "familyId": "mathmaster:A.4C:v2-linear-regression-error-two-points",
+       "courseId": "algebra1",
+-      "contentHash": "dff11b672d790d8483b1e252f49f29f1034cca8e5a7e63b2bfb4c45bf51d41bf",
++      "contentHash": "f12c28e78009124ef29c496613d8aa45554bdf6ab485ba3cbf6ce2f5497ed13a",
+       "samples": 12
+     },
+     {
+       "id": "mm_A_4C_v2_linear-regression-interpolation",
+       "familyId": "mathmaster:A.4C:v2-linear-regression-interpolation",
+       "courseId": "algebra1",
+-      "contentHash": "6f59b5cc7c68cfd774615aec07345691be4658fb7519c0d100f9bf0db14f655b",
++      "contentHash": "7130a0668483063a88705d3f408626190239c367f0103036e670ce9eb70e5234",
+       "samples": 12
+     },
+     {
+       "id": "mm_A_4C_v2_linear-regression-noisy",
+       "familyId": "mathmaster:A.4C:v2-linear-regression-noisy",
+       "courseId": "algebra1",
+-      "contentHash": "3b4baa36f08390b96eb88c803d039b89bb13b0cd6fbedd0221181ef2eced09e5",
++      "contentHash": "b0a555d2b3dd39b26b268eddd1d2ef21da0ccf3e36ee9a28ae235f650cf300b6",
+       "samples": 12
+     },
+     {
+@@ -8301,10 +8301,10 @@
+     }
+   ],
+   "build": {
+-    "builtAt": "2026-12-25T19:47:27.487Z",
++    "builtAt": "2026-12-25T20:00:35.157Z",
+     "builtBy": "scripts/build-course-path-release-v2.mjs",
+-    "gitCommit": "2f2e932ce8b23daf699e3ea31d1b4e091c8b33c0",
+-    "nodeVersion": "v22.23.5",
+-    "certificationMs": 1154
++    "gitCommit": "92c7fee40ce24baabbc5dcf44386c213a37c425c",
++    "nodeVersion": "v22.24.0",
++    "certificationMs": 1554
+   }
+ }
+diff --git a/functions/seeds/pathQuestionBank/algebra1_pathQuestionBank_seed.json b/functions/seeds/pathQuestionBank/algebra1_pathQuestionBank_seed.json
+index 415d78fc4..6b2d6baff 100644
+--- a/functions/seeds/pathQuestionBank/algebra1_pathQuestionBank_seed.json
++++ b/functions/seeds/pathQuestionBank/algebra1_pathQuestionBank_seed.json
+@@ -12261,6 +12261,9 @@
+         }
+       ],
+       "predictionX": 7,
++      "slopeTolerance": 0.03,
++      "interceptTolerance": 0.05,
++      "predictionTolerance": 0.15,
+       "solutionReview": {
+         "headline": "Find the regression equation first. Then use it to predict.",
+         "reasoning": [
+@@ -12436,6 +12439,9 @@
+         }
+       ],
+       "predictionX": 2.5,
++      "slopeTolerance": 0.03,
++      "interceptTolerance": 0.05,
++      "predictionTolerance": 0.15,
+       "context": {
+         "title": "Calibration data"
+       },
+@@ -12522,6 +12528,9 @@
+         }
+       ],
+       "predictionX": 8,
++      "slopeTolerance": 0.03,
++      "interceptTolerance": 0.05,
++      "predictionTolerance": 0.15,
+       "context": {
+         "title": "School trend data"
+       },
+@@ -12608,6 +12617,9 @@
+         }
+       ],
+       "predictionX": 6,
++      "slopeTolerance": 0.03,
++      "interceptTolerance": 0.05,
++      "predictionTolerance": 0.15,
+       "solutionReview": {
+         "headline": "Find the regression equation first. Then use it to predict.",
+         "reasoning": [
+diff --git a/seed/pathQuestionBank/algebra1_pathQuestionBank_seed.json b/seed/pathQuestionBank/algebra1_pathQuestionBank_seed.json
+index 415d78fc4..6b2d6baff 100644
+--- a/seed/pathQuestionBank/algebra1_pathQuestionBank_seed.json
++++ b/seed/pathQuestionBank/algebra1_pathQuestionBank_seed.json
+@@ -12261,6 +12261,9 @@
+         }
+       ],
+       "predictionX": 7,
++      "slopeTolerance": 0.03,
++      "interceptTolerance": 0.05,
++      "predictionTolerance": 0.15,
+       "solutionReview": {
+         "headline": "Find the regression equation first. Then use it to predict.",
+         "reasoning": [
+@@ -12436,6 +12439,9 @@
+         }
+       ],
+       "predictionX": 2.5,
++      "slopeTolerance": 0.03,
++      "interceptTolerance": 0.05,
++      "predictionTolerance": 0.15,
+       "context": {
+         "title": "Calibration data"
+       },
+@@ -12522,6 +12528,9 @@
+         }
+       ],
+       "predictionX": 8,
++      "slopeTolerance": 0.03,
++      "interceptTolerance": 0.05,
++      "predictionTolerance": 0.15,
+       "context": {
+         "title": "School trend data"
+       },
+@@ -12608,6 +12617,9 @@
+         }
+       ],
+       "predictionX": 6,
++      "slopeTolerance": 0.03,
++      "interceptTolerance": 0.05,
++      "predictionTolerance": 0.15,
+       "solutionReview": {
+         "headline": "Find the regression equation first. Then use it to predict.",
+         "reasoning": [
+diff --git a/src/platform/path/pathReleaseManifest.generated.js b/src/platform/path/pathReleaseManifest.generated.js
+index 830887d81..64e1ab93e 100644
+--- a/src/platform/path/pathReleaseManifest.generated.js
++++ b/src/platform/path/pathReleaseManifest.generated.js
+@@ -10,14 +10,14 @@
+ // rather than silently publishing against stale assumptions.
+ 
+ export const DEPLOYED_COURSE_PATH_RELEASE = Object.freeze({
+-  releaseId: "course-path-v2-65a44afd38ab611f",
+-  contentHash: "65a44afd38ab611f17abf0622382ace868bfa134d51f820dfb00b665b1c49482",
++  releaseId: "course-path-v2-c5e9fdbd4f7a3672",
++  contentHash: "c5e9fdbd4f7a367218799fff2979cb750a7a341727969081e7a4c653c051318f",
+   schemaVersion: 1,
+   compilerSchemaVersion: 2,
+   questionCount: 1178,
+   courses: Object.freeze(["grade6","grade7","grade8","algebra1","algebra2"]),
+   courseCounts: Object.freeze({"grade6":241,"grade7":218,"grade8":234,"algebra1":245,"algebra2":240}),
+-  builtAt: "2026-12-25T19:47:27.487Z",
++  builtAt: "2026-12-25T20:00:35.157Z",
+ });
+ 
+ export default DEPLOYED_COURSE_PATH_RELEASE;
+diff --git a/tests/platform/pathRegressionUsesEveryPoint.test.mjs b/tests/platform/pathRegressionUsesEveryPoint.test.mjs
+new file mode 100644
+index 000000000..ec5cd5a2d
+--- /dev/null
++++ b/tests/platform/pathRegressionUsesEveryPoint.test.mjs
+@@ -0,0 +1,128 @@
++// "Use ALL the data": four Algebra I regression families refuse the line
++// through only the first and last points, and take the least-squares line
++// (the content-quality check, 2026-12-22, row M47). Without tolerances of
++// their own the families had the lab's typed-fit defaults (slope 0.2 or 12%,
++// intercept 0.8, prediction 8%), wide enough to take the very line that
++// error-two-points exists to correct.
++//
++// EVERY version is graded, not a sample: each value of each parameter of the
++// template, through the server's own issue and grading functions. The two lines
++// are worked out here from the points the item shows.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { createRequire } from 'node:module';
++
++import { buildSimilarWorkedExample } from '../../src/platform/supports/workedExample/similarProblem.js';
++
++const require = createRequire(import.meta.url);
++const mathPath = require('../../functions/lib/mathPath.js');
++const parsed = require('../../functions/seeds/pathQuestionBank/algebra1_pathQuestionBank_seed.json');
++const documents = Array.isArray(parsed) ? parsed : parsed.documents || parsed.items || parsed.questions;
++
++const FAMILIES = ['noisy', 'interpolation', 'context-extrapolation', 'error-two-points']
++  .map((name) => `mm_A_4C_v2_linear-regression-${name}`);
++
++/** One template per authored variant (or the family itself), each version of it pinned. */
++const everyVersion = (template) => (template.variants?.length ? template.variants : [{}]).flatMap((variant) => {
++  const { variants: unused, ...base } = template;
++  const one = { ...base, ...variant };
++  return Object.entries(one.generator.parameters).reduce((rows, [name, { type, min, max }]) => {
++    assert.equal(type, 'int', `${one.id}: ${name} is a range of whole numbers`);
++    return rows.flatMap((row) => Array.from({ length: max - min + 1 }, (_, step) => ({ ...row, [name]: { type, min: min + step, max: min + step } })));
++  }, [{}]).map((parameters) => ({ ...one, generator: { ...one.generator, parameters } }));
++});
++
++const leastSquares = (points) => {
++  const n = points.length;
++  const [mx, my] = [0, 1].map((at) => points.reduce((sum, point) => sum + point[at], 0) / n);
++  const m = points.reduce((sum, [x, y]) => sum + (x - mx) * (y - my), 0) / points.reduce((sum, [x]) => sum + (x - mx) ** 2, 0);
++  return { m, b: my - m * mx };
++};
++const throughEnds = (points) => {
++  const [[x0, y0], [x1, y1]] = [points[0], points.at(-1)];
++  const m = (y1 - y0) / (x1 - x0);
++  return { m, b: y0 - m * x0 };
++};
++const tenth = (value) => Number(value.toFixed(1));
++const hundredth = (value) => Number(value.toFixed(2));
++
++for (const id of FAMILIES) {
++  test(`${id}: every version refuses the two-point line and takes the regression line`, async () => {
++    const template = documents.find((document) => document.id === id);
++    assert.ok(template, `${id} is in the bank`);
++    const versions = everyVersion(template);
++    assert.ok(versions.length >= 80, `${versions.length} versions`);
++    for (const version of versions) {
++      const { question } = await mathPath.instantiateQuestion(version, 'one');
++      assert.ok(question, `${id} draws ${JSON.stringify(version.generator.parameters)}`);
++      const plan = await mathPath.buildIssuePlan(question);
++      assert.ok(plan.issuable, plan.reason);
++      const points = question.points.map((point) => (Array.isArray(point) ? point : [point.x, point.y]).map(Number));
++      const x = Number(question.predictionX);
++      const xs = points.map(([value]) => value);
++      const predictionType = x < Math.min(...xs) || x > Math.max(...xs) ? 'extrapolation' : 'interpolation';
++      const grade = ({ m, b }, y = m * x + b) => mathPath.gradePathToolResponse(plan.privateGrading, {
++        raw: { m: String(m), b: String(b), predictionX: String(x), predictionY: String(y), predictionType },
++      });
++      const at = `${id} ${JSON.stringify(points)}`;
++      const fitted = leastSquares(points);
++      const ends = throughEnds(points);
++      assert.ok(Math.abs(fitted.m - ends.m) > 0.09 || Math.abs(fitted.b - ends.b) > 0.09, `the two lines differ: ${at}`);
++
++      const wrong = await grade(ends);
++      assert.equal(wrong.isCorrect, false, `the line through the first and last points: ${at}`);
++      assert.equal(wrong.parts.fit, false, `the fit itself is refused: ${at}`);
++
++      assert.equal((await grade(fitted)).isCorrect, true, `the regression line: ${at}`);
++      // Each of the three settings on its own: one number off, the others right.
++      const y = fitted.m * x + fitted.b;
++      assert.equal((await grade({ m: fitted.m + 0.1, b: fitted.b }, y)).parts.fit, false, `slope 0.1 off: ${at}`);
++      assert.equal((await grade({ m: fitted.m, b: fitted.b + 0.1 }, y)).parts.fit, false, `intercept 0.1 off: ${at}`);
++      assert.equal((await grade(fitted, y + 0.3)).parts.prediction, false, `prediction 0.3 off: ${at}`);
++      // As a student writes it: coefficients to the hundredth, and to the tenth
++      // where the calculator shows no more; the prediction to the tenth.
++      const rounded = { m: hundredth(fitted.m), b: hundredth(fitted.b) };
++      assert.equal((await grade(rounded)).isCorrect, true, `to the hundredth: ${at}`);
++      assert.equal((await grade(rounded, tenth(rounded.m * x + rounded.b))).isCorrect, true, `prediction to the tenth: ${at}`);
++      if (points.length === 5) assert.equal((await grade({ m: tenth(fitted.m), b: tenth(fitted.b) })).isCorrect, true, `to the tenth: ${at}`);
++    }
++  });
++}
++
++// The tolerances also decide which worked examples may stand beside a question:
++// one whose answer states a number the question accepts is withheld. Narrower
++// tolerances withhold fewer, so each example shown is held to the server's marking.
++test('no number in a worked example\'s answer is accepted as an answer to the question beside it', async () => {
++  let shown = 0;
++  for (const id of FAMILIES) {
++    const template = documents.find((document) => document.id === id);
++    for (let draw = 0; draw < 60; draw += 1) {
++      const { question } = await mathPath.instantiateQuestion(template, `similar-fraction|${id}|${draw}`);
++      const { privateGrading } = await mathPath.buildIssuePlan(question);
++      const points = question.points.map((point) => (Array.isArray(point) ? point : [point.x, point.y]).map(Number));
++      const x = Number(question.predictionX);
++      const { m, b } = leastSquares(points);
++      const xs = points.map(([value]) => value);
++      const predictionType = x < Math.min(...xs) || x > Math.max(...xs) ? 'extrapolation' : 'interpolation';
++      const partsOf = async (raw) => (await mathPath.gradePathToolResponse(privateGrading, {
++        raw: { m: String(m), b: String(b), predictionX: String(x), predictionY: String(m * x + b), predictionType, ...raw },
++      })).parts;
++      const right = await partsOf({});
++      assert.ok(right.fit && right.prediction, `${id} draw ${draw}: the question's own answers are accepted`);
++      const numbers = new Set();
++      for (let seed = 1; seed <= 5; seed += 1) {
++        const example = buildSimilarWorkedExample(question, { seed });
++        assert.ok(example, `${id} draw ${draw} seed ${seed}: an example`);
++        shown += 1;
++        for (const [found] of example.answer.matchAll(/\d+(?:\.\d+)?/g)) [found, `-${found}`].forEach((number) => numbers.add(number));
++      }
++      for (const number of numbers) {
++        const at = `${id} draw ${draw}: ${number}`;
++        assert.equal((await partsOf({ m: number })).fit, false, `${at} as the slope`);
++        assert.equal((await partsOf({ b: number })).fit, false, `${at} as the intercept`);
++        assert.equal((await partsOf({ predictionY: number })).prediction, false, `${at} as the prediction`);
++      }
++    }
++  }
++  assert.equal(shown, 1200);
++});
+diff --git a/tests/platform/similarProblemAvoidsAnswerFraction.test.mjs b/tests/platform/similarProblemAvoidsAnswerFraction.test.mjs
+index 2962425e6..60f08e811 100644
+--- a/tests/platform/similarProblemAvoidsAnswerFraction.test.mjs
++++ b/tests/platform/similarProblemAvoidsAnswerFraction.test.mjs
+@@ -63,7 +63,12 @@ test('no worked sibling of a regression question matches the fraction spelling o
+     }
+   }
+   assert.deepEqual(matched.slice(0, 5), [], `${matched.length} siblings match`);
+-  assert.deepEqual(seen, { siblings: 1800, withheld: 40, withFraction: 240 });
++  // 40 before the four Algebra I regression families got tolerances of their own
++  // (docs/plans/switch-ledger/notes/path-bank-regression-tolerance.md). A sibling
++  // is withheld when its answer states a number this question would accept. Four
++  // questions accept fewer numbers now, so their 20 siblings are safe to show. The
++  // 20 left are four questions of the clean family, whose settings did not change.
++  assert.deepEqual(seen, { siblings: 1800, withheld: 20, withFraction: 240 });
+ });
+ 
+ test('nor the fraction spelling of an intercept or a prediction', () => {
