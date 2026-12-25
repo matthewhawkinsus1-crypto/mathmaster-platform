@@ -37,6 +37,8 @@
 //   C7  the teacher's next steps come back after the case review is closed
 //       and after a reload (printed and exported), clear on request, never
 //       reach another account using the tab, and leave with sign-out
+//   C8  a lesson that opens in two days is not called assigned or released yet,
+//       and the count of assigned work says what is open and what is not open yet
 //
 // At phone width (390x844 is in the default run; 344x882 on request) every
 // screen is also checked for what a phone teacher meets: nothing scrolls
@@ -654,6 +656,29 @@ const journeys = {
     await page.getByRole('button', { name: 'Log Out', exact: true }).first().click();
     await settle(async () => (await drafts()).length === 0);
     expect('C7', (await drafts()).length === 0, `signing out leaves no draft in the tab (${(await drafts()).join(', ')})`);
+  },
+
+  async C8(page) {
+    await page.evaluate(() => {
+      const inDays = (days) => new Date(Date.now() + days * 24 * 60 * 60 * 1000).toISOString();
+      const { id: _id, ...today } = JSON.parse(JSON.stringify(Object.fromEntries(JSON.parse(localStorage.getItem('mm-teacher-workflow-harness-db-v1')))['assignments/a-today']));
+      window.__mmHarnessStore.set('assignments/a-soon', { ...today, title: 'Opens In Two Days', releaseAt: inDays(2), dueAt: inDays(3), lateDueAt: inDays(5) });
+    });
+    const review = await openCaseReview(page);
+    await build(page, review, { period: 'all' });
+    await tab(page, review, 'Timeline');
+    const timeline = await text(panel(review, 'timeline'));
+    expect('C8', /Lesson 3: Elimination assigned/.test(timeline), 'a lesson that has opened is listed as assigned');
+    expect('C8', !/Opens In Two Days assigned/.test(timeline), 'a lesson that has not opened is not');
+    await panel(review, 'timeline').getByText(/class due date/).last().scrollIntoViewIfNeeded();
+    await shot(page, 'not-open-timeline');
+    await tab(page, review, 'Narrative facts');
+    const fact = await text(panel(review, 'facts').locator('[data-fact-key="completion.assigned-completed"] .cr-fact__text'));
+    expect('C8', /^The student was assigned 5 .* and completed \d\. Of the 5 assigned, \d (is|are) still open and 1 is not open yet\.$/.test(fact), `the count says what is still open (${fact})`);
+    await shot(page, 'still-open-fact');
+    await tab(page, review, 'Grades');
+    const weights = await panel(review, 'grades').locator('.cr-note', { hasText: 'question weight' }).first().textContent();
+    expect('C8', /its category and weight are set in the official gradebook, not in MathMaster\.$/.test(weights.trim()), `the gradebook is called the official one (${weights})`);
   },
 
   async C6(page) {

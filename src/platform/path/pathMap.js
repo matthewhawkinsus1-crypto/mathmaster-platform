@@ -15,11 +15,17 @@
 // Recommended for You is built from — that is what makes it impossible for the
 // panel and the map to disagree about the same skill.
 
+// The standards' official wording, which this shows (platform/path/standardsText.js).
+import '../../texasStandards.js';
 import { STATUS, explainForStudent, explainRecommendationEvidence } from './recommendationEngine.js';
 import { describeSkill, teksCodeFromSkillId, teksSkillId } from './skillGraph.js';
 import { RETENTION_CHECK_ACTION_LABEL } from './pathSessionLaunch.js';
 import { districtUnitForSkill } from './districtUnits.js';
 import { toDisplayCode } from '../../utils/teksUtils.js';
+
+// The Path map's words for a skill with no published practice yet; the weekly
+// cards say the same (WeeklyPathGoalPanel.jsx).
+export const PRACTICE_BEING_PREPARED = 'Practice for this skill is being prepared. Your teacher can see when it is ready.';
 
 export const PATH_MARK = Object.freeze({
   [STATUS.REQUIRED]: { symbol: '★', label: 'Assigned', tone: '#a50e0e' },
@@ -197,7 +203,7 @@ const withCoverage = (node, isCovered) => {
     symbol: CONTENT_PENDING_MARK.symbol,
     statusLabel: CONTENT_PENDING_MARK.label,
     tone: CONTENT_PENDING_MARK.tone,
-    reason: 'Practice for this skill is being prepared. Your teacher can see when it is ready.',
+    reason: PRACTICE_BEING_PREPARED,
     // Nothing to practise means nothing is being recommended, so no evidence
     // for a recommendation either.
     evidence: [],

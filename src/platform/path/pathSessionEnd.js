@@ -76,7 +76,7 @@ export const describeWeeklySessionEnd = ({
   const done = new Set(progress.matchedCompletions.map((entry) => Number(entry.matchedSlot)));
   const counted = Boolean(finished) && progress.matchedCompletions
     .some((entry) => String(entry?.sessionId || '') === finished.sessionId);
-  const nextSession = goal.sessions.find((session) => !done.has(Number(session?.slot))) || null;
+  const nextSession = goal.sessions.find((session) => !done.has(Number(session?.slot)) && session?.practiceReady !== false) || null;
   return {
     status: 'ready',
     counted,

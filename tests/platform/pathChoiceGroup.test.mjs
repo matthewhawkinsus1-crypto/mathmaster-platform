@@ -55,6 +55,17 @@ test('a card chosen: it is the Tab stop, checked, and marked with a ✓ that is 
   assert.doesNotMatch(readableText(radios[1]), /✓/);
 });
 
+test('a chosen card marked wrong carries a ✗, never the ✓ of a chosen one (polish walk, row 498)', async () => {
+  const shown = async (wasRight) => {
+    const { root, markup } = await render({ values: { pick: 'b' }, wasRight: () => wasRight });
+    const [group] = findAll(root, (node) => node.attrs.role === 'radiogroup');
+    return [(markup.match(/[✓✗]/g) || []).join(''), group.attrs['aria-invalid']];
+  };
+  assert.deepEqual(await shown(null), ['✓', undefined], 'not checked');
+  assert.deepEqual(await shown(true), ['✓', undefined], 'right');
+  assert.deepEqual(await shown(false), ['✗', 'true'], 'wrong');
+});
+
 test('the group is named by its legend, and each card by its own words (the letter badge is decoration)', async () => {
   const { markup, root } = await render();
   const [group] = findAll(root, (node) => node.attrs.role === 'radiogroup');

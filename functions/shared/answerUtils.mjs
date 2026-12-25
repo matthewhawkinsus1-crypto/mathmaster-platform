@@ -27,6 +27,7 @@ import { exactConstantValue } from './exactConstantValue.mjs';
 import { fieldRequiresSimplifiedPolynomial, isSimplifiedPolynomial } from './simplifiedPolynomialForm.mjs';
 import { refusesTypedEntry, withoutTrailingFullStop } from './typedEntryGuard.mjs';
 import { answerWithoutFieldUnit } from './fieldUnits.mjs';
+import { pairKeyReader } from './pairKeyReader.mjs';
 
 export const normalizeMathAnswer = normalizeAnswer;
 export const parseNumericAnswer = asNumber;
@@ -526,6 +527,7 @@ export const orderedPairKey = (value) => {
   const coordinates = parts.map(readableCoordinate);
   return coordinates.every((coordinate) => coordinate !== null) ? coordinates : null;
 };
+pairKeyReader.read = orderedPairKey;
 
 /** Is a student's response written as two coordinates in brackets? (Not whether they are right.) */
 export const looksLikeOrderedPair = (value) => {

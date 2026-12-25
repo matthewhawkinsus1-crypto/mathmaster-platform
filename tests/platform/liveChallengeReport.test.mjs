@@ -8,7 +8,7 @@ import {
   summarizeRounds,
   summarizeStandards,
 } from '../../functions/shared/liveChallengeReport.mjs';
-import { watchReportUntilWritten } from '../../src/platform/liveChallenge/challengeReportWatch.js';
+import { askUntilWritten, watchGameReport, watchReportUntilWritten } from '../../src/platform/liveChallenge/challengeReportWatch.js';
 import { executableSource, region } from './helpers/sourceContract.mjs';
 import { functionsBackendSource, topLevelDeclarationsBetween } from './helpers/functionsBackendSource.mjs';
 
@@ -296,10 +296,68 @@ test('the console follows a finished room\'s report from its own effect, and no 
   assert.match(effect, /setReport\(null\);\s*if \(room\?\.status !== 'finished' \|\| !finishedRoomId\) return undefined;\s*return watchChallengeReport\(\s*finishedRoomId,\s*setReport,/, 'followed from the moment the room finishes, closed by the effect when the room is left');
   assert.doesNotMatch(teacher, /readChallengeReport/);
   const service = executableSource(readFileSync('src/platform/liveChallenge/liveChallengeService.js', 'utf8'));
-  const watch = region(service, 'export const watchChallengeReport = (roomId, onValue, onError = console.warn) => {', '\n};', 'the service watch');
+  const watch = region(service, 'export const watchChallengeReport = (roomId, onValue, onError = console.warn, askServer = getLiveChallengeHostRoster) => {', '\n};', 'the service watch');
   assert.match(watch, /import\('\.\/challengeReportWatch\.js'\)/, 'loaded with the first watch, off the student first load');
-  assert.match(watch, /stop = watchReportUntilWritten\(\{/);
-  assert.match(watch, /return onSnapshot\(\s*doc\(db, 'liveChallengeReports', id\),\s*\(snapshot\) => next\(snapshot\.exists\(\) \? snapshot\.data\(\) : null\),\s*fail,\s*\);/, 'the report\'s own document, nothing while it is not written');
+  assert.match(watch, /if \(!cancelled\) stop = watchGameReport\(id, onValue, onError, askServer\);/);
+  assert.doesNotMatch(service, /'liveChallengeReports'/, 'no browser reads the stored report itself');
   assert.match(watch, /return \(\) => \{\s*cancelled = true;\s*stop\?\.\(\);\s*\};/, 'closed whether the room is left before or after the module loads');
   assert.doesNotMatch(service, /readChallengeReport/);
+});
+
+test('the server is asked until the report is written, less and less often, and not after the room is left', async () => {
+  // A clock the test turns: each wait is kept, and run when the test says so.
+  const clock = () => {
+    const waits = [];
+    return {
+      waits, wait: (run, ms) => { const entry = { run, ms }; waits.push(entry); return entry; },
+      cancel: (entry) => { entry.cancelled = true; },
+      turn: async () => { const entry = waits.at(-1); if (!entry.cancelled) await entry.run(); },
+    };
+  };
+  const report = buildChallengeReport(base);
+  const answers = [null, new Error('offline'), new Error('offline'), report];
+  let time = clock();
+  const shown = [];
+  const errors = [];
+  let asked = 0;
+  const ask = async () => { const answer = answers[asked]; asked += 1; if (answer instanceof Error) throw answer; return answer; };
+  askUntilWritten({ ask, next: (value) => shown.push(value), fail: (error) => errors.push(error.message), ...time });
+  await Promise.resolve(); await Promise.resolve();
+  await time.turn(); await time.turn(); await time.turn();
+  assert.deepEqual(shown, [null, report]);
+  assert.deepEqual(errors, ['offline'], 'a dropped connection is said once, and asked again');
+  assert.deepEqual([asked, time.waits.length], [4, 3], 'and nothing is asked once it is written');
+
+  time = clock();
+  let left = 0;
+  const leave = askUntilWritten({ ask: async () => { left += 1; return null; }, next() {}, ...time });
+  await Promise.resolve(); await Promise.resolve();
+  leave();
+  await time.turn();
+  assert.equal(left, 1, 'leaving the room stops it');
+
+  time = clock();
+  const refused = [];
+  askUntilWritten({ ask: async () => { throw Object.assign(new Error('no'), { code: 'functions/permission-denied' }); }, next() {}, fail: (error) => refused.push(error.message), ...time });
+  await Promise.resolve(); await Promise.resolve();
+  assert.deepEqual([refused, time.waits.length], [['no'], 0], 'a refusal is final');
+
+  time = clock();
+  let count = 0;
+  askUntilWritten({ ask: async () => { count += 1; return null; }, next() {}, ...time });
+  await Promise.resolve(); await Promise.resolve();
+  for (let turn = 0; turn < 100; turn += 1) { const before = time.waits.length; await time.turn(); if (time.waits.length === before) break; }
+  assert.ok(count > 10 && count < 50, `it ends by itself (asked ${count} times)`);
+  assert.ok(time.waits.reduce((sum, entry) => sum + entry.ms, 0) <= 15 * 60 * 1000);
+});
+
+test('a room\'s report is asked of the server by its room, and shown once', async () => {
+  const report = buildChallengeReport(base);
+  const asked = [];
+  const shown = [];
+  const stop = watchGameReport('room-1', (value) => shown.push(value), assert.fail, async (payload) => { asked.push(payload); return { roomId: 'room-1', report }; });
+  await new Promise((resolve) => { setImmediate(resolve); });
+  stop();
+  assert.deepEqual(asked, [{ roomId: 'room-1', report: true }]);
+  assert.deepEqual(shown, [report]);
 });

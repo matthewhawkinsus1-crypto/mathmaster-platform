@@ -25,6 +25,7 @@ import {
   buildServiceLogEntry, buildStaffEvidenceEvent, buildStudentEvidenceEvent, engagementDocId, epochMinuteOf, utcDayOf,
 } from '../../../functions/shared/supportEvidenceModel.mjs';
 import { WORKSPACE_DRAFT_SCHEMA_VERSION, workspaceDraftDocumentId } from '../../../functions/shared/workspaceDraftSchema.mjs';
+import { CURATED_STUDENT_LABELS } from '../../../functions/shared/pathSkillLabels.mjs';
 import { disciplineDateKey } from '../../../functions/shared/disciplineTracker.mjs';
 import {
   OVERRIDE_MIGRATION_ID,
@@ -576,6 +577,11 @@ export const buildTeacherWorkflowFixture = ({ now = Date.now(), Timestamp, param
   // two of them open again in the marking period's reopen window
   // (teamsGradesFixture.js; the grades are fakeMyTeamsGradesService.js's).
   if (params?.get?.('teamsGrades')) addTeamsGradesScenario({ fixture, now, lesson, mode: params.get('teamsGrades') });
+  // Opt-in (`&practice=published`): Algebra II's Path practice is published for every skill, so My Math Path's week
+  // offers its Start buttons. Without it none is: the week's cards say the practice is being prepared.
+  if (params?.get?.('practice') === 'published') {
+    fixture['pathCoverage/algebra2'] = { courseId: 'algebra2', skills: Object.fromEntries(Object.keys(CURATED_STUDENT_LABELS).map((code) => [code, { studentReady: true }])) };
+  }
   // Opt-in (`&toReview=1`, teacherViewMeasure.mjs): open integrity reviews in three classes, for the new
   // teacher view's Grading → To review. Invented students; nothing else in the school changes.
   if (params?.get?.('toReview') === '1') {

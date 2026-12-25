@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 
 import { buildStudentCaseReview, trendOf } from '../../src/platform/caseReview/studentCaseReview.js';
 import { narrativeViolations } from '../../src/platform/caseReview/narrativeGuard.js';
-import { TEMPLATES } from '../../src/platform/caseReview/narrativeFacts.js';
+import { TEMPLATES, buildNarrativeFacts } from '../../src/platform/caseReview/narrativeFacts.js';
 import { CASE_PROVENANCE } from '../../src/platform/caseReview/caseProvenance.js';
 import { QUESTION_OUTCOME } from '../../src/platform/caseReview/attemptAnalysis.js';
 import { RECONCILIATION_STATUS } from '../../src/platform/caseReview/sisReconciliation.js';
@@ -26,7 +26,7 @@ test('only the student\'s real assignment instances, with the exact grade contri
   assert.deepEqual(l1.sections.map((section) => section.key), ['warmup', 'classwork', 'practice', 'dol']);
   assert.deepEqual(l1.gradeItems.map((item) => [item.key, item.grade]), [['warmup', 100], ['classwork', 100], ['practice', 100], ['dol', 0]]);
   assert.equal(l1.points.possible, 8);
-  assert.match(l1.weightPolicy, /set in the gradebook/);
+  assert.match(l1.weightPolicy, /its category and weight are set in the official gradebook, not in MathMaster\.$/);
   assert.equal(entry('L2').changedSinceExport, true, 'L2 Classwork was exported at 70 and is now 80');
   assert.equal(entry('L2').gradeItems.find((item) => item.key === 'classwork').exportStatus.state, 'changed-since-export');
 });
@@ -126,7 +126,7 @@ test('every narrative fact has provenance, sources where it claims a record, and
     assert.doesNotMatch(fact.text, /undefined|NaN|null/, fact.key);
   });
   const texts = model.narrativeFacts.map((fact) => fact.text);
-  assert.ok(texts.includes('The student was assigned 6 MathMaster activities during the selected period and completed 4.'));
+  assert.ok(texts.includes('The student was assigned 6 MathMaster activities during the selected period and completed 4. Of the 6 assigned, 1 is still open.'));
   assert.ok(texts.some((text) => /^Classwork: \d+ of \d+ answered items were correct by the final attempt \(\d+%\)\.$/.test(text)));
   assert.ok(texts.some((text) => /initially incorrect grade-level questions? (?:was|were) corrected on a later attempt\./.test(text)));
   assert.ok(texts.some((text) => /^On Modified work, 8 of 8 scored questions were correct on the first attempt\.$/.test(text)), 'Modified work in its own sentence');
@@ -135,6 +135,19 @@ test('every narrative fact has provenance, sources where it claims a record, and
   assert.ok(texts.some((text) => /^Historical active time is not available for \d+ assignments? because that telemetry was not recorded\.$/.test(text)));
   assert.ok(texts.some((text) => /^The platform records calculator use on 1 assignment\.$/.test(text)));
   assert.ok(texts.some((text) => text.startsWith('MathMaster does not contain a record establishing whether')));
+});
+
+test('the count of assigned work says how much is still open or not open yet', () => {
+  const said = (...statuses) => {
+    const assignments = statuses.map((status, index) => ({ assignmentId: `a${index}`, status }));
+    const snapshot = { assigned: statuses.length, completed: statuses.filter((status) => status === 'completed').length };
+    return buildNarrativeFacts({ assignments, summary: { snapshot } })[0].text;
+  };
+  const start = (assigned, completed) => `The student was assigned ${assigned} MathMaster activit${assigned === 1 ? 'y' : 'ies'} during the selected period and completed ${completed}.`;
+  assert.equal(said('missing', 'missing', 'in-progress', ...Array(5).fill('not-started'), 'scheduled'), `${start(9, 0)} Of the 9 assigned, 6 are still open and 1 is not open yet.`);
+  assert.equal(said('completed', 'in-progress'), `${start(2, 1)} Of the 2 assigned, 1 is still open.`);
+  assert.equal(said('completed', 'scheduled', 'scheduled'), `${start(3, 1)} Of the 3 assigned, 2 are not open yet.`);
+  assert.equal(said('completed', 'missing', 'closed-incomplete', 'excused'), start(4, 1), 'with nothing open, the sentence is as it was');
 });
 
 test('what needs attention: ordered, recoverable work named, and no diagnosis', () => {

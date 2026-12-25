@@ -122,7 +122,7 @@ test('what still says TEAMS on the screen: the sync tabs\' titles, and the two s
   assert.equal(lines.length, 4, lines.join('\n'));
   assert.ok(lines[0].startsWith('const TEAMS_VIEW_TITLE = '));
   assert.ok(lines[1].includes("{TEAMS_VIEW_TITLE[view] || 'TEAMS'}"));
-  assert.ok(lines.slice(2).every((line) => line.includes('Final grades as Frontline TEAMS files')));
+  assert.ok(lines.slice(2).every((line) => line.includes(`{HAS_SYNC ? "Final grades as files for the district's gradebook (TEAMS format)" : 'Final grades as CSV files'}: one folder per lesson`)));
 });
 
 test('the words come from the profile alone, and the connector catalog is fetched only when a file is made', () => {

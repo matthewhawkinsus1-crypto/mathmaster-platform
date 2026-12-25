@@ -1,0 +1,39 @@
+/* The adaptive preview is a table of six columns. On a phone (a screen
+   too narrow for it) each question is a card instead: a 630px table in a 324px
+   screen showed its first two columns and cut the rest. */
+.adaptive-preview-table {
+  min-width: 620px;
+}
+
+@media (max-width: 767px) {
+  .adaptive-preview-table {
+    min-width: 0;
+  }
+
+  .adaptive-preview-table,
+  .adaptive-preview-table tbody,
+  .adaptive-preview-table tr,
+  .adaptive-preview-table td {
+    display: block;
+  }
+
+  .adaptive-preview-table td {
+    max-width: none !important;
+    padding: 5px 11px !important;
+    white-space: normal !important;
+  }
+
+  .adaptive-preview-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .adaptive-preview-table td[data-label]::before {
+    content: attr(data-label) ': ';
+    font-weight: 800;
+    color: var(--mm-text-strong);
+  }
+}

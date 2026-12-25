@@ -76,6 +76,7 @@ for (const [file, why] of [
   ['src/platform/classroom/teacherTopicStyle.js', 'a teacher\'s saved Classroom topic style is read by the teacher kit and the Classroom Manager only (TT07)'],
   ['src/platform/teacher/studentSupportSignals.js', 'App reads only the event kinds (teacher/supportEventKinds.js) and the live rapid-correct summary (teacher/rapidCorrectness.js)'],
   ['src/platform/path/weeklyPathProgressRefresh.js', 'only a teacher\'s screens keep weekly Path completion fresh (teacher kit)'],
+  ['src/app/teacher/needsAttentionInputs.js', 'only a teacher\'s Home builds the needs-attention queue (teacher kit)'],
   ['src/app/teacher/weeklyPathProgress.js', 'only a teacher\'s screens follow weekly Path completion (teacher kit)'],
 ]) {
   test(`${path.basename(file)} is not in the first load: ${why}`, () => {
@@ -175,7 +176,7 @@ test('the needs-attention queue and the Action Center wait for the kit (and the 
   assert.ok(positionalHookSeam('useTeacherAnalytics').passed.includes('teacherKit'));
   assert.ok(positionalHookSeam('useTeacherActionCenterData').passed.includes('teacherKit'));
   const queue = region(analyticsCode, 'const needsAttentionQueue = useMemo(() => {', '\n  ]);', 'needs-attention memo');
-  assert.match(queue, /if \(!teacherKit \|\| !\['home', 'classesWorkspace'\]\.includes\(teacherTab\)\) return \[\];/);
+  assert.match(queue, /if \(!teacherKit \|\| !\['home', 'classesWorkspace', 'actionCenter'\]\.includes\(teacherTab\)\) return \[\];/);
   assert.match(queue, /return teacherKit\.buildNeedsAttentionQueue\(\{/);
   assert.match(queue, /\bteacherKit,\s*$/, 'the memo depends on the kit');
   // The Action Center's own items are not the kit's: its model

@@ -578,6 +578,7 @@ export default function StudentDashboardView({
           opportunities={(recoveryOpportunities || []).filter((opportunity) => !(
             nextAction?.opensResult && opportunity.assignmentId === nextAction.assignment?.id
           ))}
+          shownAbove={(recoveryOpportunities || []).filter((opportunity) => nextAction?.opensResult && opportunity.assignmentId === nextAction.assignment?.id).length}
           studentId={student?.id || null}
           onOpen={onOpenRecovery}
         />

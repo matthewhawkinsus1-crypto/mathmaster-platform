@@ -45,9 +45,12 @@ export default function LiteralGrader({ question, onStateChange, onUndoStateChan
     <div>
       <h2 className="mathmaster-grader-heading" style={{ color: 'var(--mm-text-strong)', marginTop: 0 }}>Literal Equations</h2>
       <QuestionPrompt>{prompt || (displayedSolveFor ? `Given the formula below, solve for $${displayedSolveFor}$.` : 'Given the formula below, rearrange it as the question asks.')}</QuestionPrompt>
-      <div style={{ fontSize: 'calc(28 * var(--mm-px))', fontWeight: 'bold', margin: '28px auto', color: 'var(--mm-primary)', background: 'var(--mm-surface-sunken)', padding: '18px 24px', borderRadius: '10px', width: 'fit-content', maxWidth: '100%', boxSizing: 'border-box' }}>
-        <MathDisplay value={displayedFormula} format={formulaLatex ? 'latex' : 'ascii-math'} ariaLabel={`Formula ${formula || formulaLatex || ''}`} />
-      </div>
+      {/* Only a question with a formula of its own: with none, this drew an empty pale square. */}
+      {displayedFormula ? (
+        <div style={{ fontSize: 'calc(28 * var(--mm-px))', fontWeight: 'bold', margin: '28px auto', color: 'var(--mm-primary)', background: 'var(--mm-surface-sunken)', padding: '18px 24px', borderRadius: '10px', width: 'fit-content', maxWidth: '100%', boxSizing: 'border-box' }}>
+          <MathDisplay value={displayedFormula} format={formulaLatex ? 'latex' : 'ascii-math'} ariaLabel={`Formula ${formula || formulaLatex || ''}`} />
+        </div>
+      ) : null}
       <QuestionVisual question={question} />
       <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', alignItems: 'center', gap: '15px', marginTop: '20px' }}>
         {displayedSolveFor ? (
@@ -55,7 +58,11 @@ export default function LiteralGrader({ question, onStateChange, onUndoStateChan
             <MathDisplay value={`${displayedSolveFor} =`} format={solveForLatex ? 'latex' : 'ascii-math'} inline ariaLabel={`${variable || displayedSolveFor} equals`} />
           </div>
         ) : null}
-        <MathInput value={answer} onChange={setAnswer} placeholder={variable ? `type expression for ${variable}` : 'type your answer'} ariaLabel={variable ? `${variable} =` : 'Your answer'} onUndoStateChange={onUndoStateChange} inputStatus={lastPart ? (lastPart.isCorrect ? 'correct' : 'incorrect') : 'neutral'} />
+        {/* A box of its own: the field's automatic margins would push the
+            "y =" before it to the far left of the row. */}
+        <div style={{ flex: '0 1 540px', minWidth: 0 }}>
+          <MathInput value={answer} onChange={setAnswer} placeholder={variable ? `type expression for ${variable}` : 'type your answer'} ariaLabel={variable ? `${variable} =` : 'Your answer'} onUndoStateChange={onUndoStateChange} inputStatus={lastPart ? (lastPart.isCorrect ? 'correct' : 'incorrect') : 'neutral'} />
+        </div>
       </div>
       <TypedEntryNotice message={entryProblem} entry={answer} style={{ margin: '12px auto 0', width: 'fit-content', maxWidth: '100%' }} />
     </div>

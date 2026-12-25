@@ -5,6 +5,7 @@ import CoordinatePlane from '../shared/CoordinatePlane';
 import { round } from '../shared/toolMath';
 import useToolSubmission from '../shared/useToolSubmission';
 import { useRevealAnswers, SubmitText } from '../shared/ToolRuntimeContext';
+import NumberFormsLine from '../shared/NumberFormsLine.jsx';
 import { gradeToolCheck } from '../shared/sharedToolGrading.js';
 import useReportToolWork from '../shared/useReportToolWork.js';
 import useFieldUndoHistory from '../shared/useFieldUndoHistory.js';
@@ -23,6 +24,12 @@ import {
   rotateByPowerOfI,
   toComplex,
 } from './complexMath';
+
+// As a student writes it: 3 + i, not 3 + 1i.
+const complexText = (value) => formatComplex(value).replace(/(^|[^\d.])1i$/, '$1i');
+// i, i², i³: the power as a raised number, as the hints write it, and no power on a plain i.
+const powerOfI = (power) => (power === 1 ? 'i' : `i${String(power).replace(/[-\d]/g, (mark) => (mark === '-' ? '⁻' : '⁰¹²³⁴⁵⁶⁷⁸⁹'[Number(mark)]))}`);
+const COMPLEX_AXES = { x: 'Re', y: 'Im' };
 
 const inputStyle = { width: '100%', padding: 9, border: '1px solid var(--mm-tint-border)', borderRadius: 8, boxSizing: 'border-box' };
 const actionStyle = { marginTop: 14, padding: '10px 16px', border: 0, borderRadius: 8, background: '#1a73e8', color: '#fff', fontWeight: 800, cursor: 'pointer' };
@@ -70,6 +77,7 @@ function ComplexVisual({ values = [], title = 'Complex plane' }) {
   const bound = Math.min(20, Math.ceil(largest + 2));
   return <Panel title={title}>
     <CoordinatePlane
+      axisNames={COMPLEX_AXES}
       xMin={-bound}
       xMax={bound}
       yMin={-bound}
@@ -80,7 +88,7 @@ function ComplexVisual({ values = [], title = 'Complex plane' }) {
     >
       {({ sx, sy }) => <>{items.map((item) => <line key={item.label} x1={sx(0)} y1={sy(0)} x2={sx(item.value.re)} y2={sy(item.value.im)} stroke={item.color} strokeWidth="2" opacity="0.7" data-mm-plane-part="line" />)}</>}
     </CoordinatePlane>
-    <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 10 }}>{items.map((item) => <span key={item.label} style={{ color: item.color, fontWeight: 800 }}>{item.label} = {formatComplex(item.value)}</span>)}</div>
+    <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 10 }}>{items.map((item) => <span key={item.label} style={{ color: item.color, fontWeight: 800 }}>{item.label} = {complexText(item.value)}</span>)}</div>
   </Panel>;
 }
 
@@ -114,8 +122,9 @@ function Features({ questionData, feedback, submit, onAction }) {
     <ToolGrid min={340}>
       <ComplexVisual values={[{ value: z, label: 'z' }, { value: conjugate, label: 'z̄', color: '#8a3ffc', isAnswer: true }]} title="z and its conjugate" />
       <Panel title="Analyze z">
-        <p><strong>z = {formatComplex(z)}</strong></p>
+        <p><strong>z = {complexText(z)}</strong></p>
         <p style={{ color: 'var(--mm-text-muted)' }}>Its direction angle is approximately {Number.isFinite(angle) ? `${round(angle, 1)}°` : 'undefined at the origin'}. The conjugate reflects z across the real axis.</p>
+        <NumberFormsLine />
         <label>|z|<input value={magnitudeAnswer} onChange={(event) => setMagnitudeAnswer(event.target.value)} style={inputStyle} /></label>
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginTop: 10 }}><label>Re(z̄)<input value={conjugateRe} onChange={(event) => setConjugateRe(event.target.value)} style={inputStyle} /></label><label>Im(z̄)<input value={conjugateIm} onChange={(event) => setConjugateIm(event.target.value)} style={inputStyle} /></label></div>
         <button data-mm-enter-action="submit" type="button" onClick={check} style={actionStyle}><SubmitText>Check features</SubmitText></button>
@@ -146,11 +155,12 @@ function Operations({ questionData, feedback, submit, onAction }) {
     <ToolGrid min={340}>
       <ComplexVisual values={[{ value: z, label: 'z' }, { value: w, label: 'w', color: '#d93025' }, { value: expected, label: 'result', color: '#137333', isAnswer: true }]} title="Operands + result geometry" />
       <Panel title="Compute the result">
-        <p style={{ fontSize: 'calc(20 * var(--mm-px))', fontWeight: 900 }}>({formatComplex(z)}) {symbol} ({formatComplex(w)})</p>
+        <p style={{ fontSize: 'calc(20 * var(--mm-px))', fontWeight: 900 }}>({complexText(z)}) {symbol} ({complexText(w)})</p>
         {operation === 'multiply' ? <p style={{ color: 'var(--mm-text-muted)' }}>Use i² = −1 when combining the cross-products.</p> : null}
+        <NumberFormsLine />
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}><label>Real part<input value={real} onChange={(event) => setReal(event.target.value)} style={inputStyle} /></label><label>Imaginary part<input value={imaginary} onChange={(event) => setImaginary(event.target.value)} style={inputStyle} /></label></div>
         <button data-mm-enter-action="submit" type="button" onClick={check} style={actionStyle}><SubmitText>Check operation</SubmitText></button>
-        {feedback ? <div style={{ marginTop: 12 }}><ResultPill ok={feedback.isCorrect}>{feedback.isCorrect ? `Result: ${formatComplex(expected)}.` : 'Keep real terms and imaginary terms organized; replace i² with −1.'}</ResultPill></div> : null}
+        {feedback ? <div style={{ marginTop: 12 }}><ResultPill ok={feedback.isCorrect}>{feedback.isCorrect ? `Result: ${complexText(expected)}.` : 'Keep real terms and imaginary terms organized; replace i² with −1.'}</ResultPill></div> : null}
               <HintPanel {...hintProps(onAction, ['Treat i like a variable while you expand, and only afterwards use the fact that i² = −1.', 'For (a + bi)(c + di), the four products are ac, adi, bci and bd·i².', 'bd·i² becomes −bd, which moves into the real part.'])} />
       </Panel>
     </ToolGrid>
@@ -177,11 +187,12 @@ function Division({ questionData, feedback, submit, onAction }) {
     <ToolGrid min={330}>
       <ComplexVisual values={[{ value: z, label: 'numerator' }, { value: w, label: 'denominator', color: '#d93025' }, { value: quotient, label: 'quotient', color: '#137333', isAnswer: true }]} title="Division on the complex plane" />
       <Panel title="Rationalize and divide">
-        <p style={{ fontSize: 'calc(19 * var(--mm-px))', fontWeight: 900 }}>({formatComplex(z)}) ÷ ({formatComplex(w)})</p>
+        <p style={{ fontSize: 'calc(19 * var(--mm-px))', fontWeight: 900 }}>({complexText(z)}) ÷ ({complexText(w)})</p>
         <p style={{ color: 'var(--mm-text-muted)' }}>Multiply numerator and denominator by the denominator’s conjugate. Then w·w̄ = |w|² is real.</p>
+        <NumberFormsLine />
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}><label>Re(w̄)<input value={conjugateRe} onChange={(event) => setConjugateRe(event.target.value)} style={inputStyle} /></label><label>Im(w̄)<input value={conjugateIm} onChange={(event) => setConjugateIm(event.target.value)} style={inputStyle} /></label><label>Quotient real part<input value={real} onChange={(event) => setReal(event.target.value)} style={inputStyle} /></label><label>Quotient imaginary part<input value={imaginary} onChange={(event) => setImaginary(event.target.value)} style={inputStyle} /></label></div>
         <button data-mm-enter-action="submit" type="button" onClick={check} style={actionStyle}><SubmitText>Check division</SubmitText></button>
-        {feedback ? <div style={{ marginTop: 12 }}><ResultPill ok={feedback.isCorrect}>{feedback.isCorrect ? `The quotient is ${formatComplex(quotient)}.` : 'First conjugate the divisor correctly, then divide both real and imaginary numerator parts by |w|².'}</ResultPill></div> : null}
+        {feedback ? <div style={{ marginTop: 12 }}><ResultPill ok={feedback.isCorrect}>{feedback.isCorrect ? `The quotient is ${complexText(quotient)}.` : 'First conjugate the divisor correctly, then divide both real and imaginary numerator parts by |w|².'}</ResultPill></div> : null}
               <HintPanel {...hintProps(onAction, ['Dividing by a complex number is awkward, so we turn the denominator into a real number first.', 'Multiplying w by its own conjugate gives |w|², which has no i in it at all.', 'Whatever you multiply the bottom by, you must also multiply the top by, so the value does not change.'])} />
       </Panel>
     </ToolGrid>
@@ -207,12 +218,13 @@ function Powers({ questionData, feedback, submit, onAction }) {
     <ToolGrid min={330}>
       <ComplexVisual values={[{ value: z, label: 'z' }, { value: expected, label: `z^${exponent}`, color: '#137333', isAnswer: true }]} title="Base and power" />
       <Panel title={`Compute z^${exponent}`}>
-        <p style={{ fontSize: 'calc(20 * var(--mm-px))', fontWeight: 900 }}>z = {formatComplex(z)}</p>
+        <p style={{ fontSize: 'calc(20 * var(--mm-px))', fontWeight: 900 }}>z = {complexText(z)}</p>
         <p style={{ color: 'var(--mm-text-muted)' }}>For integer powers, multiply complex factors carefully. Magnitudes multiply too: |zⁿ| = |z|ⁿ.</p>
+        <NumberFormsLine />
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}><label>Real part<input value={real} onChange={(event) => setReal(event.target.value)} style={inputStyle} /></label><label>Imaginary part<input value={imaginary} onChange={(event) => setImaginary(event.target.value)} style={inputStyle} /></label></div>
         <label style={{ display: 'block', marginTop: 10 }}>|z<sup>{exponent}</sup>|<input value={magnitude} onChange={(event) => setMagnitude(event.target.value)} style={inputStyle} /></label>
         <button data-mm-enter-action="submit" type="button" onClick={check} style={actionStyle}><SubmitText>Check power</SubmitText></button>
-        {feedback ? <div style={{ marginTop: 12 }}><ResultPill ok={feedback.isCorrect}>{feedback.isCorrect ? `Power and magnitude agree: ${formatComplex(expected)}.` : 'Check the repeated multiplication and then verify the result’s distance from the origin.'}</ResultPill></div> : null}
+        {feedback ? <div style={{ marginTop: 12 }}><ResultPill ok={feedback.isCorrect}>{feedback.isCorrect ? `Power and magnitude agree: ${complexText(expected)}.` : 'Check the repeated multiplication and then verify the result’s distance from the origin.'}</ResultPill></div> : null}
               <HintPanel {...hintProps(onAction, ['A power just means repeated multiplication — do it one step at a time rather than all at once.', 'After each multiplication, tidy the result back into a + bi form before multiplying again.', 'Magnitudes multiply: |zⁿ| = |z|ⁿ, so you can check your answer independently.'])} />
       </Panel>
     </ToolGrid>
@@ -236,12 +248,13 @@ function Rotation({ questionData, feedback, submit, onAction }) {
   return <ToolShell title="Complex Plane Lab" subtitle="Explore what multiplying by powers of i does to a point." badge="Algebra II · Multiplication as Rotation">
     <TaskCard question={questionData} task='Multiply by the power of i, give the result, and name the net rotation.' steps={['Reduce the exponent on i modulo 4.', 'Apply that many 90° counterclockwise quarter-turns to the point.', 'Enter the new coordinates and pick the matching rotation.']} />
     <ToolGrid min={330}>
-      <ComplexVisual values={[{ value: z, label: 'z' }, { value: expected, label: `i^${quarterTurns}z`, color: '#8a3ffc', isAnswer: true }]} title="Before and after rotation" />
-      <Panel title={`Multiply by i^${quarterTurns}`}>
-        <p><strong>Starting point:</strong> {formatComplex(z)}</p>
+      <ComplexVisual values={[{ value: z, label: 'z' }, { value: expected, label: `${powerOfI(quarterTurns)}z`, color: '#8a3ffc', isAnswer: true }]} title="Before and after rotation" />
+      <Panel title={`Multiply by ${powerOfI(quarterTurns)}`}>
+        <p><strong>Starting point:</strong> {complexText(z)}</p>
         {/* The rule the item measures ("powers of i cycle every four turns") is not
             written on the work: the task card's steps carry the method, and are
             withheld where the method is (R-10; owner decision 2026-12-03). */}
+        <NumberFormsLine />
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}><label>Result real part<input value={real} onChange={(event) => setReal(event.target.value)} style={inputStyle} /></label><label>Result imaginary part<input value={imaginary} onChange={(event) => setImaginary(event.target.value)} style={inputStyle} /></label></div>
         <label style={{ display: 'block', marginTop: 10 }}>Net rotation<select value={rotation} onChange={(event) => setRotation(event.target.value)} style={inputStyle}><option value="">Choose…</option><option value="0">No net rotation</option><option value="1">90° counterclockwise</option><option value="2">180°</option><option value="3">90° clockwise</option></select></label>
         <button data-mm-enter-action="submit" type="button" onClick={check} style={actionStyle}><SubmitText>Check rotation</SubmitText></button>
@@ -273,6 +286,7 @@ function QuadraticRoots({ questionData, feedback, submit, onAction }) {
         <p style={{ fontSize: 'calc(20 * var(--mm-px))', fontWeight: 900 }}>{quadratic.a}x² {quadratic.b >= 0 ? '+' : '−'} {Math.abs(quadratic.b)}x {quadratic.c >= 0 ? '+' : '−'} {Math.abs(quadratic.c)} = 0</p>
         <p><strong>Discriminant:</strong> {discriminant}</p>
         <p style={{ color: 'var(--mm-text-muted)' }}>Enter both roots as a + bi. Their order does not matter.</p>
+        <NumberFormsLine />
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}><label>Root 1 real<input value={r1Re} onChange={(event) => setR1Re(event.target.value)} style={inputStyle} /></label><label>Root 1 imaginary<input value={r1Im} onChange={(event) => setR1Im(event.target.value)} style={inputStyle} /></label><label>Root 2 real<input value={r2Re} onChange={(event) => setR2Re(event.target.value)} style={inputStyle} /></label><label>Root 2 imaginary<input value={r2Im} onChange={(event) => setR2Im(event.target.value)} style={inputStyle} /></label></div>
         <button data-mm-enter-action="submit" type="button" onClick={check} style={actionStyle}><SubmitText>Check both roots</SubmitText></button>
         {feedback ? <div style={{ marginTop: 12 }}><ResultPill ok={feedback.isCorrect}>{feedback.isCorrect ? 'Both quadratic roots are correct.' : 'Use √(−d) = i√d and keep the ± pair; root order does not matter.'}</ResultPill></div> : null}

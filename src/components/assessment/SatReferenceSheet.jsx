@@ -46,6 +46,7 @@ const LAUNCHER = {
 };
 
 const CLOSE = {
+  flex: 'none',
   minWidth: 44,
   minHeight: 44,
   padding: '0 12px',

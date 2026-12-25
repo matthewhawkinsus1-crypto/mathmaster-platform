@@ -2060,7 +2060,8 @@ body:has(.staar-shell) .mathmaster-warmup-banner.is-in-assignment {
     padding: 4px 8px;
     font-size: calc(12 * var(--mm-px));
     white-space: normal;
-    max-width: 76px;
+    /* Grows with the text: at 200% "progress" ran off the screen. */
+    max-width: calc(76 * var(--mm-px));
     line-height: 1.1;
   }
 
@@ -2733,7 +2734,7 @@ body:has(.staar-shell) .mathmaster-warmup-banner.is-in-assignment {
   max-width: 860px;
   margin: 0 auto 12px;
   padding: 8px 14px;
-  border-radius: 999px;
+  border-radius: 24px;
   font-size: calc(13 * var(--mm-px));
   font-weight: 700;
 }

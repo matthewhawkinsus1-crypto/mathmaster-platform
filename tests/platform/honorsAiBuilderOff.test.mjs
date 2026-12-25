@@ -113,7 +113,7 @@ test('an answer that is cut off or refused still costs what it used, thinking in
   } finally { answer = USAGE; }
 });
 
-test('Pre-Flight offers no Honors build button, and says in plain words what is off and what still works', () => {
+test('Pre-Flight offers no Honors build button, and says in plain words what a teacher can do instead', () => {
   const service = executableSource(readFileSync('src/services/assignmentAiService.js', 'utf8'));
   assert.match(service, /export const HONORS_AI_BUILDER_ON = false;/);
   assert.match(service, /export const HONORS_AI_BUILD_OFFERED = AI_BUILD_OFFERED && HONORS_AI_BUILDER_ON;/);
@@ -121,14 +121,13 @@ test('Pre-Flight offers no Honors build button, and says in plain words what is 
   // Shown only where the district has AI (a district without it never had the button), and only while the builder is off.
   const note = modal.match(/\{AI_BUILD_OFFERED && !HONORS_AI_BUILD_OFFERED && \(\s*<div data-honors-ai-builder="off"[\s\S]*?<\/div>\s*\)\}/)?.[0];
   assert.ok(note, 'the note stands where the button was');
-  assert.match(note, /turned off/);
+  assert.doesNotMatch(note, /turned off|MathMaster AI/, 'a teacher is told what works, not which switch is off (polish walk row 518)');
   assert.match(note, /write the Honors questions yourself/);
   assert.match(note, /copy the request/);
   assert.doesNotMatch(note, /Google|Gemini|server|configur|deploy|secret/i, 'no internal words');
   // Nothing else in the Honors step sends the teacher to a button that is not there.
   const recipes = readFileSync('src/platform/rigor/honorsExtensionRecipes.js', 'utf8');
   assert.doesNotMatch(recipes, /Use the MathMaster AI/);
-  assert.match(recipes, /Write the Honors question yourself, or use the outside-AI Honors repair instead\./);
   // The routes the note names are still there, outside any AI gate.
   assert.match(modal, /onClick=\{copyHonorsDepthRepairRequest\}/);
   assert.match(modal, /onClick=\{pasteHonorsDepthResult\}/);

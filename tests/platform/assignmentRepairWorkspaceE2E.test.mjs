@@ -62,7 +62,7 @@ const healthyAssignment = () => ({
       id: 'dol',
       role: 'dol',
       title: 'DOL',
-      questions: [question('q-dol-1', 'Solve x + 1 = 4.', 'dol')],
+      questions: [{ ...question('q-dol-1', 'Solve x + 1 = 4.', 'dol'), equation: 'x + 1 = 4' }],
     },
   ],
 });

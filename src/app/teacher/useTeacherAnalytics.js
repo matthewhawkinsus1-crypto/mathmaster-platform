@@ -17,16 +17,16 @@ import { buildStudentLearningProfile } from '../../platform/profile/studentLearn
 import { adaptLegacyMasteryToPhase5 } from '../../platform/profile/legacyMasteryAdapter.js';
 import { overridesForClassContext, storedPacingForClassContext, storedWeeklyGoalForClassContext } from '../../platform/path/pathStore.js';
 import { buildWeeklyPathPlan } from '../../platform/path/weeklyPathPlan.js';
-import { buildTeacherWeeklyView, dueAtFor, weekKeyFor, weekStartsOnFor, weeklyPlanClassInputs } from '../../platform/path/weeklyPathGoal.js';
-import { resolveStudentCourseContext, studentsInClass, unplaceableStudents } from '../../../functions/shared/classModel.mjs';
+import { buildTeacherWeeklyView, dueAtFor, normalizeWeeklyGoalConfig, weekKeyFor, weekStartsOnFor, weeklyPlanClassInputs } from '../../platform/path/weeklyPathGoal.js';
+import { resolveStudentCourseContext, studentsInClass } from '../../../functions/shared/classModel.mjs';
 
 export function useTeacherAnalytics(
   user, teacherTab, classes, activeClass, setActiveClass, assignments, allStudents, teacherRosterSummaries,
   profileDrawerStudentDetail, setProfileDrawerStudentDetail, studentSupportEvents, teacherKit,
   studentSessionSummaries, pacingByClass, skillOverrides, weeklyGoalsByClass, weeklyPathCompletionsByStudent,
   profileDrawerStudentId, profileSupportHistory, setProfileSupportHistory, weeklyPathTruncated, setQuickSearchOpen,
-  weeklyPathProgressLoadedFor, now, courseProfiles, classesById, teacherLearningProfiles, teacherWeeklyRoster,
-  teacherWeeklyGoalsByStudent, setGradebookFilter,
+  weeklyPathProgressLoadedFor, now, courseProfiles, classesById, teacherLearningProfiles,
+  weeklyPathGoalSnapshotsByStudent, setGradebookFilter,
 ) {
   // Students in the class the teacher is working in.
   //
@@ -93,48 +93,31 @@ export function useTeacherAnalytics(
   const queueDayStart = useMemo(() => new Date(now).setHours(0, 0, 0, 0), [Math.floor(now / 3_600_000)]);
 
   const needsAttentionQueue = useMemo(() => {
-    if (!teacherKit || !['home', 'classesWorkspace'].includes(teacherTab)) return [];
-    const scoped = activeClass.classId ? studentsInActiveClass : allStudents;
-    const weeklyLoaded = Boolean(activeClass.classId) && weeklyPathProgressLoadedFor === activeClass.classId;
-    const weeklyByStudentId = !weeklyLoaded ? {} : Object.fromEntries(buildTeacherWeeklyView(
-      teacherWeeklyRoster.map((student) => ({
-        studentId: student.id,
-        studentName: formatStudentName(student, { lastFirst: false }),
-        goal: teacherWeeklyGoalsByStudent[student.id] || null,
-        completions: weeklyPathCompletionsByStudent[student.id] || [],
-      })).filter((entry) => entry.goal),
-      { now: queueDayStart },
-    ).map((row) => [row.studentId, row]));
-
-    const classSizes = Object.fromEntries(classes.map((entry) => [
-      entry.classId,
-      studentsInClass({ students: allStudents, classes, classId: entry.classId }).length,
-    ]));
-
-    // How far through the week we are, so nobody is told on Monday morning that
-    // a student has not finished the week's work. The week runs Monday to Sunday
-    // and closes at midnight Sunday night, so Monday is 0 and Sunday is 1 — the
-    // weekend is still working time, not a week already gone.
-    const day = new Date(queueDayStart).getDay();
-    const weekFraction = Math.min(1, Math.max(0, ((day + 6) % 7) / 6));
-
+    if (!teacherKit || !['home', 'classesWorkspace', 'actionCenter'].includes(teacherTab)) return [];
+    // What the queue is built from is worked out in the kit (./needsAttentionInputs.js).
     return teacherKit.buildNeedsAttentionQueue({
-      students: scoped.map((student) => ({ ...student, displayName: formatStudentName(student) })),
+      ...teacherKit.needsAttentionInputs({
+        students: activeClass.classId ? studentsInActiveClass : allStudents,
+        allStudents, classes, classesById,
+        weekKey: weeklyPathWeekKey,
+        weeklyLoaded: Boolean(activeClass.classId) && weeklyPathProgressLoadedFor === activeClass.classId,
+        goals: weeklyPathGoalSnapshotsByStudent,
+        completions: weeklyPathCompletionsByStudent,
+        truncated: weeklyPathTruncated,
+        today: queueDayStart,
+        settings: normalizeWeeklyGoalConfig(
+          storedWeeklyGoalForClassContext(weeklyGoalsByClass, activeClass) || {},
+          { honors: String(classesById[activeClass.classId]?.courseLevel || '').toLowerCase() === 'honors' },
+        ),
+        weekRows: buildTeacherWeeklyView,
+      }),
       profilesByStudentId: teacherLearningProfiles,
-      weeklyByStudentId,
-      classSizes,
-      unplaceable: unplaceableStudents({ students: allStudents, classes: Object.values(classesById) })
-        .map((student) => ({ ...student, displayName: formatStudentName(student) })),
-      weeklyProgressTruncated: weeklyPathTruncated,
-      // The school's: "no classes have been created" is not "you teach none".
-      classCount: Object.values(classesById).filter((entry) => entry?.status !== 'archived').length,
-      weekFraction,
       supportEvents: studentSupportEvents,
       now: queueDayStart,
     });
   }, [
-    activeClass.classId, studentsInActiveClass, allStudents, classes,
-    teacherLearningProfiles, teacherWeeklyRoster, teacherWeeklyGoalsByStudent,
+    activeClass, studentsInActiveClass, allStudents, classes, weeklyPathWeekKey,
+    classesById, teacherLearningProfiles, weeklyGoalsByClass, weeklyPathGoalSnapshotsByStudent,
     weeklyPathCompletionsByStudent, weeklyPathTruncated, weeklyPathProgressLoadedFor, queueDayStart, studentSupportEvents,
     teacherTab, teacherKit,
   ]);

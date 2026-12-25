@@ -20,7 +20,7 @@ import {
 import {
   normalizeOrdinaryResponse,
   responseIsBlank,
-} from '../../../functions/shared/ordinaryResponseGrading.mjs';
+} from '../../../functions/shared/ordinaryResponse.mjs';
 // The LIGHT half of the shared grading registry: declarations only, so the
 // main bundle can ask "can the server mark this?" without loading graders.
 import { serverResponseGradingSupport } from '../../../functions/shared/serverGrading/gradingSupport.mjs';

@@ -158,7 +158,11 @@ const withAdjustedAnswerCounts = (options, serverProfiles) => {
   });
   if (!counts.size || !options || typeof options !== 'object') return options;
   const annotate = (rows) => rows.map((row) => (
-    row && counts.has(row.skillId) ? { ...row, modifiedEvidenceCount: counts.get(row.skillId) } : row
+    // A row's label reads the standard's wording when asked (recommendationEngine.js),
+    // so the row is copied with that intact, not with the label as it reads now.
+    row && counts.has(row.skillId)
+      ? Object.assign(Object.defineProperties({}, Object.getOwnPropertyDescriptors(row)), { modifiedEvidenceCount: counts.get(row.skillId) })
+      : row
   ));
   return Object.fromEntries(Object.entries(options).map(([key, value]) => [
     key,

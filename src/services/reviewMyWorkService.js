@@ -10,8 +10,12 @@ import { functions } from '../firebase.js';
 // `choice`: `{ latePass }`, 'ask' (the page's first call: when a Late Pass
 // could still reopen the work, the server answers `{ latePassChoice }` and
 // shows nothing) or 'seeSolutions' (the student chose "See the solutions
-// anyway"). ReviewMyWork.jsx always sends one.
+// anyway"). ReviewMyWork.jsx always sends one, with `lateAnswers: 'ask'`: it can
+// ask first while a late answer waits (`{ lateAnswersWaiting }`).
 export const loadMyReviewWork = async (assignmentId, choice) => {
+  // This device's own answers go in first. Loaded here, not with Home's first load.
+  const { sendMyAnswersFirst } = await import('./answersBeforeSolutionsService.js');
+  await sendMyAnswersFirst(assignmentId);
   const result = await httpsCallable(functions, 'loadMyReviewWork')({ assignmentId, ...choice });
   return result.data;
 };

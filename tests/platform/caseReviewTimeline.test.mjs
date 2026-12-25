@@ -52,6 +52,12 @@ test('without attempt events, only the last answer per question is dated — and
   assert.equal(workDays[0].provenance, 'derived');
 });
 
+test('a lesson that has not opened is not listed as assigned; once it opens it is', () => {
+  const kinds = (nowMs) => buildCaseTimeline({ assignments: [{ row }], nowMs }).entries.map((item) => item.kind);
+  assert.deepEqual(kinds(row.releaseAtMs - 1), ['due', 'individual-due'], 'its due dates stay');
+  assert.deepEqual(kinds(row.releaseAtMs), ['assigned', 'due', 'individual-due']);
+});
+
 test('the selected window bounds the timeline', () => {
   const timeline = buildCaseTimeline({ assignments: [{ row, questions, events: [] }], fromMs: T0 + DAY / 2, toMs: T0 + 3 * DAY });
   assert.ok(timeline.entries.every((item) => item.atMs >= T0 + DAY / 2 && item.atMs <= T0 + 3 * DAY));

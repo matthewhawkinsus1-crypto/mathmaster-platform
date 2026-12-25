@@ -1,3 +1,5 @@
+// The standards' official wording, which this shows (platform/path/standardsText.js).
+import '../../texasStandards.js';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Dialog from '../../ui/Dialog.jsx';
 import {

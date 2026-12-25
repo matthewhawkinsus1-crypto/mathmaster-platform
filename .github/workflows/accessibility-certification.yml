@@ -66,6 +66,15 @@ jobs:
           PLAYWRIGHT_MODULE: playwright
           AUDIT_ORIGIN: "http://127.0.0.1:5199"
         run: node tests/browser/accessibilityKeyboardReachSelfTest.mjs
+      # One browser case for each accessibility fault fixed (docs/handoffs/lanes/accessibility-fixes.md): by keyboard,
+      # by the tree a screen reader is given, or by a computed contrast. About a minute.
+      - name: The accessibility fixes hold
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+          AUDIT_ORIGIN: "http://127.0.0.1:5199"
+          TEACHER_HARNESS_ORIGIN: "http://127.0.0.1:5188"
+        run: node tests/browser/accessibilityFixes.mjs
       - name: Keep the report and screenshots
         if: always()
         uses: actions/upload-artifact@v4

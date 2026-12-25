@@ -69,8 +69,8 @@ test('the shape comes from what the student reads, never the key; an author\'s p
     assert.equal(describeBoxPlaceholder(field, { prompt: 'Solve the inequality.' }).example, ONE, key);
   }
   // A box whose kind implies an inequality (MultiAnswerGrader's inferred format) reads the same way.
-  assert.deepEqual(describeBoxPlaceholder({ id: 'answer', label: 'Inequality' }, { inferredFormat: 'inequality', prompt }), { placeholder: TWO, example: TWO });
-  assert.deepEqual(describeBoxPlaceholder({ id: 'answer', label: 'Inequality' }, { inferredFormat: 'inequality' }), { placeholder: ONE, example: ONE });
+  assert.deepEqual(describeBoxPlaceholder({ id: 'answer', label: 'Inequality' }, { inferredFormat: 'inequality', prompt }), { placeholder: '', example: TWO });
+  assert.deepEqual(describeBoxPlaceholder({ id: 'answer', label: 'Inequality' }, { inferredFormat: 'inequality' }), { placeholder: '', example: ONE });
   assert.deepEqual(describeBoxPlaceholder({ id: 'answer', answerFormat: 'inequality', placeholder: 'y ≥ 3x + 5' }, { prompt }), { placeholder: 'y ≥ 3x + 5', example: '' });
   // Other shapes have one example whatever the student reads.
   assert.equal(describeBoxPlaceholder({ id: 'answer', answerFormat: 'orderedPair' }, { prompt }).example, '(2, -5)');

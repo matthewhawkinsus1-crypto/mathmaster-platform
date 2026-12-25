@@ -7,6 +7,83 @@
     "instructionalPurpose": "lesson",
     "gradingPurpose": "classwork"
   },
+  "lessonSupports": {
+    "examples": [
+      {
+        "id": "ex-elimination-3x3",
+        "source": "authored",
+        "roles": [
+          "classwork",
+          "practice"
+        ],
+        "problem": "Solve by elimination: (1) $x + y + z = 19$, (2) $2x + y - z = 7$, (3) $x + 3y + z = 33$.",
+        "steps": [
+          {
+            "show": "Look at the z-terms: +z, −z, +z.",
+            "why": "+z and −z add to 0, so z is easy to cancel."
+          },
+          {
+            "show": "Add (1) and (2): $3x + 2y = 26$. Call this A.",
+            "why": "The z is gone. Two letters are left."
+          },
+          {
+            "show": "Add (2) and (3): $3x + 4y = 40$. Call this B.",
+            "why": "Use a new pair, but cancel z again."
+          },
+          {
+            "show": "Subtract A from B: $2y = 14$, so $y = 7$.",
+            "why": "Both have 3x, so subtracting cancels x."
+          },
+          {
+            "show": "Put 7 in for y in A: $3x + 14 = 26$, so $x = 4$.",
+            "why": "Subtract 14 from both sides. Then divide by 3."
+          },
+          {
+            "show": "Put 4 and 7 into (1): $4 + 7 + z = 19$, so $z = 8$.",
+            "why": "Go back to an equation that still has z."
+          },
+          {
+            "show": "Check (2): $8 + 7 - 8 = 7$. Check (3): $4 + 21 + 8 = 33$.",
+            "why": "A solution must make every equation true."
+          },
+          {
+            "show": "The solution is $(4, 7, 8)$.",
+            "why": "Write the values in order: x, y, z."
+          }
+        ]
+      },
+      {
+        "id": "ex-elimination-2x2",
+        "source": "authored",
+        "roles": [
+          "practice"
+        ],
+        "problem": "Solve by elimination: (1) $x + y = 9$, (2) $3x - y = 19$.",
+        "steps": [
+          {
+            "show": "Add (1) and (2): $4x = 28$.",
+            "why": "+y and −y add to 0, so y is gone."
+          },
+          {
+            "show": "Divide both sides by 4: $x = 7$.",
+            "why": "Now one letter is known."
+          },
+          {
+            "show": "Put 7 in for x in (1): $7 + y = 9$, so $y = 2$.",
+            "why": "Go back to an equation that still has y."
+          },
+          {
+            "show": "Check (2): $21 - 2 = 19$.",
+            "why": "A solution must make both equations true."
+          },
+          {
+            "show": "The solution is $(7, 2)$.",
+            "why": "Write the values in order: x, y."
+          }
+        ]
+      }
+    ]
+  },
   "sections": [
     {
       "id": "warmup",
@@ -132,9 +209,9 @@
               "inputProfile": "choice",
               "label": "What does a solution to all three equations represent?",
               "options": [
-                "A point that lies on all three planes.",
                 "A different point on each plane.",
                 "Three separate intercepts.",
+                "A point that lies on all three planes.",
                 "A point that only has to lie on two planes."
               ],
               "answer": "A point that lies on all three planes."
@@ -176,7 +253,11 @@
             "z"
           ],
           "requireVerification": true,
-          "prompt": "Solve the 3×3 system by elimination with your teacher. Choose the variable to eliminate, choose two different equation pairs, complete any needed scaling and cancellation, solve the reduced 2×2 system, back-substitute, and verify the ordered triple in all three original equations."
+          "prompt": "Solve the 3×3 system by elimination with your teacher. Choose the variable to eliminate, choose two different equation pairs, complete any needed scaling and cancellation, solve the reduced 2×2 system, back-substitute, and verify the ordered triple in all three original equations.",
+          "supportHints": [
+            "Find a letter you can cancel by adding two equations. Then cancel the same letter in another pair."
+          ],
+          "example": "ex-elimination-3x3"
         },
         {
           "questionId": "3x3-d1-cw-3",
@@ -223,13 +304,16 @@
               "inputProfile": "choice",
               "label": "Which statement best explains the connection?",
               "options": [
-                "The ordered triple satisfies all three equations, so the point lies on all three planes.",
                 "Each coordinate belongs to a different plane.",
+                "The ordered triple satisfies all three equations, so the point lies on all three planes.",
                 "The ordered triple only needs to satisfy two equations.",
                 "The ordered triple gives the three y-intercepts."
               ],
               "answer": "The ordered triple satisfies all three equations, so the point lies on all three planes."
             }
+          ],
+          "supportHints": [
+            "Pick the point where all three planes meet. Ask what it does in each equation."
           ]
         }
       ]
@@ -273,7 +357,10 @@
             "z"
           ],
           "requireVerification": true,
-          "prompt": "Solve the system by elimination. Choose the variable and the equation pairs yourself, reduce to a 2×2 system, back-substitute, and verify your ordered triple."
+          "prompt": "Solve the system by elimination. Choose the variable and the equation pairs yourself, reduce to a 2×2 system, back-substitute, and verify your ordered triple.",
+          "supportHints": [
+            "Compare the z-terms in equations 1 and 2. What happens when you add those equations?"
+          ]
         },
         {
           "questionId": "3x3-d1-pr-2",
@@ -305,7 +392,10 @@
             "z"
           ],
           "requireVerification": true,
-          "prompt": "Solve the 3×3 system. Choose substitution or elimination based on the structure you see, then verify the ordered triple in the original equations."
+          "prompt": "Solve the 3×3 system. Choose substitution or elimination based on the structure you see, then verify the ordered triple in the original equations.",
+          "supportHints": [
+            "The z-terms are 2z, −z and 2z. What could you multiply equation 2 by so they cancel?"
+          ]
         },
         {
           "questionId": "3x3-d1-pr-3",
@@ -337,7 +427,10 @@
             "z"
           ],
           "requireVerification": true,
-          "prompt": "Solve the system by elimination. This system requires thoughtful scaling. Enter the multipliers, distribute them across the equations, mark the cancelling terms, build the reduced equations, and complete the solve."
+          "prompt": "Solve the system by elimination. You may need to multiply an equation by a number before you add. Then check your ordered triple in all three equations.",
+          "supportHints": [
+            "Equation 1 has −z. Multiply it so its z-term cancels with the 2z in equation 2."
+          ]
         },
         {
           "questionId": "3x3-d1-pr-4",
@@ -384,13 +477,16 @@
               "inputProfile": "choice",
               "label": "What does the model show?",
               "options": [
-                "The three planes share one common point.",
                 "The three planes share no common point.",
                 "All three planes are the same plane.",
-                "The planes only intersect the coordinate axes."
+                "The planes only intersect the coordinate axes.",
+                "The three planes share one common point."
               ],
               "answer": "The three planes share one common point."
             }
+          ],
+          "supportHints": [
+            "Hide and show one plane at a time. Look for a place that is on every plane."
           ]
         },
         {
@@ -423,7 +519,10 @@
             "z"
           ],
           "requireVerification": true,
-          "prompt": "Solve the system. Choose an efficient elimination path instead of following a prescribed pair order, then verify the ordered triple."
+          "prompt": "Solve the system by elimination. Start with the variable you think is easiest to cancel. Then check your ordered triple in all three equations.",
+          "supportHints": [
+            "Equation 3 has −z. Try adding it to each of the other two equations."
+          ]
         },
         {
           "questionId": "3x3-d1-pr-6-ccmr-bridge",
@@ -453,7 +552,11 @@
             "y"
           ],
           "requireVerification": true,
-          "prompt": "College-readiness transfer: solve the two-variable system x + y = 11 and 2x - y = 4. Use the same elimination reasoning you rely on inside a 3×3 system, then verify the ordered pair."
+          "prompt": "Use elimination to solve x + y = 11 and 2x - y = 4. Then check your ordered pair in both equations.",
+          "supportHints": [
+            "One equation has +y and the other has −y. What happens when you add them?"
+          ],
+          "example": "ex-elimination-2x2"
         }
       ]
     },
@@ -513,7 +616,7 @@
               "code": "A2.3A"
             }
           ],
-          "purpose": "geometric interpretation of a solved three-variable system",
+          "purpose": "test a point against the three planes",
           "type": "systemsWorkspace",
           "mode": "spatial",
           "studentActions": [
@@ -535,20 +638,20 @@
             "kind": "threePlanes",
             "allowSolutionReveal": false
           },
-          "prompt": "Use the 3D model of this system. Rotate the three planes. When all three planes pass through one common point, what does that point mean algebraically?",
+          "prompt": "Test the point (5, −3, 1) in all three equations. Rotate the model if it helps. Where is this point?",
           "answerFields": [
             {
               "id": "geometry",
               "type": "choice",
               "inputProfile": "choice",
-              "label": "Choose the correct interpretation.",
+              "label": "Choose the statement that is true.",
               "options": [
-                "Its coordinates make all three equations true at the same time.",
-                "Each coordinate names a different plane.",
-                "Its coordinates only have to make two of the three equations true.",
-                "Its coordinates are three separate intercepts."
+                "On all three planes, so it is the solution.",
+                "On planes 1 and 2 only, so it is not a solution.",
+                "On planes 1 and 2 only, so it is a solution.",
+                "On plane 3 only, so it is not a solution."
               ],
-              "answer": "Its coordinates make all three equations true at the same time."
+              "answer": "On planes 1 and 2 only, so it is not a solution."
             }
           ]
         }

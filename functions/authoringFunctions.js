@@ -242,7 +242,7 @@ function translateAssignmentAiError(error, context = {}) {
   if (/OPENAI_API_KEY\s+is not configured/i.test(rawMessage)) {
     return new HttpsError(
       "failed-precondition",
-      "MathMaster Assignment AI is not configured on this Firebase deployment. Set OPENAI_API_KEY in Firebase Secret Manager and redeploy authorAssignmentWithAI.",
+      assignmentAi.AI_NOT_SET_UP_MESSAGE,
     );
   }
   return new HttpsError(
@@ -715,7 +715,7 @@ exports.previewAssignmentContentUpgrade = onCall(withCallerDistrict("previewAssi
     });
     throw new HttpsError(
       "unavailable",
-      "MathMaster could not preview this Content V2 upgrade. Nothing was changed. The server logged the failure; retry after the Content V2 preview function is redeployed.",
+      "MathMaster could not show what this update would change. Nothing was changed. Try again later, and tell your MathMaster administrator if it keeps happening.",
       { reason: "content-upgrade-preview-failed" }
     );
   }
@@ -1342,7 +1342,7 @@ exports.previewTeacherQuestionRepair = onCall(withCallerDistrict("previewTeacher
     });
     throw new HttpsError(
       "unavailable",
-      "MathMaster could not preview this question repair. Nothing was changed. The server logged the failure; retry after the preview function is redeployed.",
+      "MathMaster could not show what this question repair would change. Nothing was changed. Try again later, and tell your MathMaster administrator if it keeps happening.",
       { reason: "teacher-question-repair-preview-failed" }
     );
   }

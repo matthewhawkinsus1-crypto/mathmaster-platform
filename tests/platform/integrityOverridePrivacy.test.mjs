@@ -196,13 +196,14 @@ test('an override whose incident is missing gets a teacher-only incident created
     teacherGradeOverridesByAssignment: { A1: { __assignment: legacyAssignmentZero({ incidentId: undefined }) } },
   };
   delete gradeData.teacherGradeOverridesByAssignment.A1.__assignment.incidentId;
-  const plan = planIntegrityOverrideNoteMigration({ studentId: 'S1', gradeData, incidentsById: {}, nowIso: NOW });
+  const plan = planIntegrityOverrideNoteMigration({ studentId: 'S1', gradeData, incidentsById: {}, currentTeachers: ['now@example.test'], nowIso: NOW });
   const id = migratedIncidentId({ studentId: 'S1', assignmentId: 'A1', groupKey: 'assignment' });
   assert.equal(plan.incidentWrites.length, 1);
   const created = plan.incidentWrites[0];
   assert.equal(created.op, 'create');
   assert.equal(created.incidentId, id);
-  assert.deepEqual(created.data.authorizedTeacherEmails, ['teacher@example.test'], 'only the teacher who acted may read it');
+  assert.deepEqual(created.data.authorizedTeacherEmails, ['now@example.test'], 'the student\'s teacher now reads it, not whoever gave the zero');
+  assert.equal(created.data.createdByEmail, 'teacher@example.test', 'who gave it stays on record');
   assert.equal(created.data.studentId, 'S1');
   assert.equal(created.data.note, NOTE);
   assert.equal(created.data.evidence.participantRole, 'received');
@@ -379,6 +380,21 @@ test('a dry run writes nothing; --execute strips the grade doc and fills the inc
   const rerun = await runIntegrityOverrideNoteMigration({ db: live, FieldPath: FakeFieldPath, mode: 'execute', actor: 'ops@example.test', now: () => NOW });
   assert.equal(rerun.counts.gradeDocsToChange, 0);
   assert.equal(live.writes.length, writesBefore, 'nothing is written the second time');
+});
+
+test('an incident the migration creates is read by the student\'s teacher now: a moved student, one in no class, a combined account', async () => {
+  const zero = legacyAssignmentZero();
+  delete zero.incidentId;
+  const overrides = () => ({ teacherGradeOverridesByAssignment: { A1: { __assignment: structuredClone(zero) } } });
+  const live = fakeDb({
+    'classes/c-now': { teacherOfRecord: 'now@example.test' },
+    'grades/moved': { classId: 'c-now', assignedTeacherEmail: 'teacher@example.test', ...overrides() },
+    'grades/none': overrides(),
+    'grades/combined': { classId: 'c-now', mergedInto: 'moved', ...overrides() },
+  });
+  await runIntegrityOverrideNoteMigration({ db: live, FieldPath: FakeFieldPath, mode: 'execute', actor: 'ops@example.test', now: () => NOW });
+  const readers = (studentId) => live.store[`studentSupportEvents/${migratedIncidentId({ studentId, assignmentId: 'A1', groupKey: 'assignment' })}`].authorizedTeacherEmails;
+  assert.deepEqual([readers('moved'), readers('none'), readers('combined')], [['now@example.test'], [], []]);
 });
 
 test('one malformed grade doc is reported and skipped; every other student is still migrated', async () => {

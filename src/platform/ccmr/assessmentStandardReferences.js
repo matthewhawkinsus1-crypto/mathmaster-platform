@@ -462,9 +462,22 @@ export const matchesAssessmentReferenceSearch = (item, query) => {
   const q = normalizeSearch(query);
   if (!q) return true;
   const haystack = assessmentReferenceSearchText(item);
+  // An ACT number ("F 502", "F502") is one name: "AF 502" is another, and so are
+  // the F of "F 602" and the 502 of "AF 502" on the same skill.
+  const numbers = [...q.matchAll(/\b([a-z]{1,2}) ?(\d{3})\b/g)];
+  if (numbers.some(([, letters, digits]) => !` ${haystack} `.includes(` ${letters} ${digits} `))) return false;
   if (haystack.includes(q)) return true;
   const compact = compactSearch(query);
-  return compact.length >= 2 && compactSearch(haystack).includes(compact);
+  const packed = compactSearch(haystack);
+  if (compact.length >= 2 && packed.includes(compact)) return true;
+  // Several words ("ASVAB MK", "SAT nonlinear functions") need not stand side by
+  // side, or in that order: every one of them has to be there. A short one is a
+  // code ("AR"), so it is a whole word, never the start of another ("area").
+  const words = q.split(' ');
+  if (words.length < 2) return false;
+  const there = haystack.split(' ');
+  return words.every((word) => there.some((entry) => (word.length > 2 ? entry.startsWith(word) : entry === word))
+    || (/\d/.test(word) && word.length > 2 && packed.includes(word)));
 };
 
 export const referenceLabel = (reference) => {

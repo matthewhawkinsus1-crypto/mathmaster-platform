@@ -1,8 +1,15 @@
 [
 {"key":"0331496f0eee4175","at":"+13","box":"c","what":"No behaviour change: an option no caller set is a constant, and two needless steps are gone"},
+{"key":"090f23f5286ca9fe","at":"+74,2","box":"a","what":"Home and the class page do not explain the program (notes/plain-home-words.md)"},
+{"key":"0bfc1bf146861ae6","at":"+115,2","box":"a","what":"Home and the class page do not explain the program, for the owner's yes (notes/plain-home-words.md)"},
 {"key":"0e315d654bf491f5","at":"+82,0","box":"c","what":"No behaviour change: an option no caller set is a constant, and two needless steps are gone"},
 {"key":"1101f99719515b6c","at":"+104","box":"c","what":"No behaviour change: an option no caller set is a constant, and two needless steps are gone"},
+{"key":"479282bc49b36565","at":"+93,2","box":"a","what":"PROPOSED, Q349: after the sentence that says what Home does not check (polish set A's words, kept), the box on Home says what was and was not checked of this week's learning path: no class chosen, still reading, could not be read, too early in the week, or no one behind"},
+{"key":"784dde88ae4ced58","at":"+111","box":"a","what":"Home and the class page do not explain the program, for the owner's yes (notes/plain-home-words.md)"},
+{"key":"b5f45ef796701b76","at":"+157","box":"a","what":"PROPOSED, Q349: after the sentence that says what Home does not check (polish set A's words, kept), the box on Home says what was and was not checked of this week's learning path: no class chosen, still reading, could not be read, too early in the week, or no one behind"},
 {"key":"bf73a677b1e0f9c9","at":"+142","box":"c","what":"No behaviour change: an option no caller set is a constant, and two needless steps are gone"},
+{"key":"c5fc4989f52a5bf6","at":"+119","box":"a","what":"PROPOSED, Q349: after the sentence that says what Home does not check (polish set A's words, kept), the box on Home says what was and was not checked of this week's learning path: no class chosen, still reading, could not be read, too early in the week, or no one behind"},
+{"key":"cfc87a7ba49f2240","at":"+157","box":"a","what":"Home and the class page do not explain the program, for the owner's yes (notes/plain-home-words.md)"},
 {"key":"d3ab3a183dd0e843","at":"+266","box":"c","what":"No behaviour change: an option no caller set is a constant, and two needless steps are gone"},
 {"key":"f102182cceb0bf26","at":"+72,3","box":"c","what":"No behaviour change: an option no caller set is a constant, and two needless steps are gone"}
 ]

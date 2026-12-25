@@ -1,7 +1,12 @@
 [
+{"key":"011223e5d29f6bf4","at":"+76,3","box":"a","what":"Marking attendance keeps your place; holding Enter is one press (notes/attendance-keeps-place.md)"},
+{"key":"016554d2ee5b58bd","at":"+311,4","box":"a","what":"Marking attendance keeps your place; holding Enter is one press (notes/attendance-keeps-place.md)"},
 {"key":"75b7b6c9d652cbaa","at":"+76","box":"a","what":"NEEDS THE OWNER'S YES. Hands its place to the new view's Attendance when that view is on; with it off it draws the same screen from the same props"},
 {"key":"a254ba3e31ff965c","at":"+333,44","box":"a","what":"NEEDS THE OWNER'S YES. Hands its place to the new view's Attendance when that view is on; with it off it draws the same screen from the same props"},
+{"key":"a25eabc9188929e6","at":"+2","box":"a","what":"Both attendance lists use the order Students uses, for the owner's yes (notes/attendance-by-last-name.md)"},
+{"key":"aa5dab45d3b16277","at":"+314","box":"a","what":"The keyboard stays on the mark just pressed, for the owner's yes (notes/attendance-keeps-place.md)"},
 {"key":"c13f9bfa75e8860d","at":"+4,2","box":"a","what":"NEEDS THE OWNER'S YES. Hands its place to the new view's Attendance when that view is on; with it off it draws the same screen from the same props"},
 {"key":"c1d630451726337f","at":"+1","box":"a","what":"NEEDS THE OWNER'S YES. Hands its place to the new view's Attendance when that view is on; with it off it draws the same screen from the same props"},
-{"key":"f47283b6c73e83c4","at":"+15,4","box":"a","what":"NEEDS THE OWNER'S YES. Hands its place to the new view's Attendance when that view is on; with it off it draws the same screen from the same props"}
+{"key":"f47283b6c73e83c4","at":"+15,4","box":"a","what":"NEEDS THE OWNER'S YES. Hands its place to the new view's Attendance when that view is on; with it off it draws the same screen from the same props"},
+{"key":"fca3e0ae2e797650","at":"+163,2","box":"a","what":"Both attendance lists use the order Students uses, for the owner's yes (notes/attendance-by-last-name.md)"}
 ]

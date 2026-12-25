@@ -32,6 +32,7 @@ const TOOL = EXAM_TOOL_IDS.REFERENCE_SHEET;
 const NO_ROOM = { current: null };
 
 const CLOSE = {
+  flex: 'none',
   minWidth: 44,
   minHeight: 44,
   padding: '0 12px',

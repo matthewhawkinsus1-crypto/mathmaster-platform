@@ -19,6 +19,8 @@
 //
 // It never ranks, classifies or decides anything. Pure: no React, no Firestore.
 
+// The standards' official wording, which this shows (platform/path/standardsText.js).
+import '../../texasStandards.js';
 import { STATUS } from './recommendationEngine.js';
 import { explainPacing, pathNodeForRow } from './pathMap.js';
 import { describeSkill, teksCodeFromSkillId, teksSkillId } from './skillGraph.js';

@@ -1,0 +1,13 @@
+/* The comparison and its Submit stay in view, just under the sticky task, while
+   the student plots beside them: plotting takes more than one Chromebook screen,
+   and at its foot Submit had gone up behind the task card. Not in Work View,
+   whose surface is its own scroller with no sticky task above it, and not where
+   the panels stack in one column. */
+@media (min-width: 1000px) {
+  .mm-sequence-compare { align-self: start; }
+
+  html:not([data-work-view-open="true"]) .mathmaster-desktop-question-content .mm-sequence-compare {
+    position: sticky;
+    top: calc(var(--mm-sticky-task-top, 0px) + var(--mm-sticky-task-height, 0px) + 8px);
+  }
+}

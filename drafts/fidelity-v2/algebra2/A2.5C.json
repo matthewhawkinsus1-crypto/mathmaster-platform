@@ -130,7 +130,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.5C:v2-symbolic-expression-role-map",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -139,7 +139,7 @@
       "difficultyBand": 3,
       "dok": 3,
       "taskType": "representationTranslation",
-      "prompt": "Rewrite the symbolic exponential relationship ${{b}}^{x-({{h}})}=y$ in logarithmic form. Keep the entire exponent expression together; do not solve for x.",
+      "prompt": "Rewrite the symbolic exponential relationship ${{b}}^{x{{neg_h|term}}}=y$ in logarithmic form. Keep the entire exponent expression together; do not solve for x.",
       "stimulus": {
         "kind": "table",
         "title": "Role map",
@@ -155,7 +155,7 @@
             ],
             [
               "Exponent",
-              "$x-({{h}})$"
+              "$x{{neg_h|term}}$"
             ],
             [
               "Result",
@@ -177,9 +177,9 @@
         "reasoning": [
           "The base remains {{b}}.",
           "The exponential result y becomes the logarithm argument.",
-          "The complete exponent $x-({{h}})$ becomes the logarithm value."
+          "The complete exponent $x{{neg_h|term}}$ becomes the logarithm value."
         ],
-        "answerSummary": "$\\log_{{{b}}}(y)=x-({{h}})$"
+        "answerSummary": "$\\log_{{{b}}}(y)=x{{neg_h|term}}$"
       },
       "attemptFeedback": [
         "Do not split the exponent expression or move only part of it."
@@ -199,6 +199,9 @@
             "min": -5,
             "max": 5
           }
+        },
+        "derived": {
+          "neg_h": "-h"
         }
       }
     },
@@ -210,7 +213,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.5C:v2-common-natural-log-pair",
-      "familyVersion": 3,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -374,12 +377,13 @@
             }
           ],
           "solutionReview": {
-            "headline": "Harder routine work comes from preserving roles across several symbolic relationships.",
+            "headline": "The base stays the base, and the exponent becomes the value of the logarithm.",
             "reasoning": [
-              "The exponent expression remains intact as the logarithm value.",
-              "The logarithm base becomes the exponential base in the reverse direction.",
-              "No variable needs to be solved to establish equivalence."
-            ]
+              "An exponent becomes the value of a logarithm: $e^{2t-1}={{q}}$ is $\\ln({{q}})=2t-1$.",
+              "In the other direction, $\\log_{10}({{n}})=r$ is $10^r={{n}}$.",
+              "The same rule works for base {{b}}: $\\log_{{{b}}}(y)=x+2$ and ${{b}}^{u-1}=z$."
+            ],
+            "answerSummary": "$\\ln({{q}})=2t-1$; $10^r={{n}}$; $\\log_{{{b}}}(y)=x+2$; ${{b}}^{u-1}=z$"
           },
           "generator": {
             "parameters": {
@@ -402,6 +406,34 @@
             "derived": {
               "q": "pow(2,2*t-1)",
               "n": "pow(10,r)"
+            }
+          },
+          "stimulus": {
+            "kind": "table",
+            "title": "Four relationships to rewrite",
+            "table": {
+              "headers": [
+                "Given form",
+                "Rewrite as"
+              ],
+              "rows": [
+                [
+                  "$e^{2t-1}={{q}}$",
+                  "logarithmic"
+                ],
+                [
+                  "$\\log_{10}({{n}})=r$",
+                  "exponential"
+                ],
+                [
+                  "${{b}}^{x+2}=y$",
+                  "logarithmic"
+                ],
+                [
+                  "$\\log_{{{b}}}(z)=u-1$",
+                  "exponential"
+                ]
+              ]
             }
           }
         }

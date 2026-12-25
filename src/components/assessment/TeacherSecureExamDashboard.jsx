@@ -5,10 +5,11 @@ import { createSecureExamSession } from '../../services/secureExamService.js';
 import { EXAM_TYPES } from '../../platform/assessment/examDomainRegistry.js';
 import { getExamPolicy } from '../../platform/policies/examPolicyResolver.js';
 import { describePracticeTestTime } from '../../platform/assessment/secureExamResultsModel.js';
+import { studentsInClass } from '../../../functions/shared/classModel.mjs';
 import { compareStudentsByName, formatStudentLabel } from '../../platform/studentName.js';
 
 const fieldLabel = { fontWeight: 800, fontSize: 'calc(13 * var(--mm-px))', color: 'var(--mm-text)' };
-const fieldControl = { display: 'block', width: '100%', minHeight: 44, marginTop: 5, boxSizing: 'border-box' };
+const fieldControl = { display: 'block', width: '100%', minHeight: 44, marginTop: 5, boxSizing: 'border-box', padding: '0 9px', border: '1px solid var(--mm-border)', borderRadius: 8, background: 'var(--mm-input-bg)', color: 'var(--mm-input-text)' };
 
 /*
  * The teacher side of "Tests & Exams" holds the same two things the student
@@ -37,7 +38,11 @@ export const TeacherSecureExamDashboard = ({ students = [], classes = [], teache
       || String(right.dueAt || right.dueDate || '').localeCompare(String(left.dueAt || left.dueDate || '')));
   }, [testCycleAssignments, showArchivedCycles, focusedTestCycleAssignmentId, classId]);
   const archivedCount = testCycleAssignments.filter((assignment) => assignment.archived).length;
-  const [studentId, setStudentId] = useState(students[0]?.id || '');
+  // The class at the top of the page is whose students a practice test is made for: the box lists them and starts on
+  // one of them. A choice from another class is not carried over, so a test is never made for a student not shown.
+  const classStudents = useMemo(() => (classId ? studentsInClass({ students, classes, classId }) : students), [students, classes, classId]);
+  const [chosenId, setStudentId] = useState(null);
+  const studentId = chosenId === '' || classStudents.some((student) => student.id === chosenId) ? chosenId : classStudents[0]?.id || '';
   const [examType, setExamType] = useState(EXAM_TYPES.DIGITAL_SAT);
   const [questionCount, setQuestionCount] = useState(10);
   const [accommodationsConfirmed, setAccommodationsConfirmed] = useState(false);
@@ -56,7 +61,7 @@ export const TeacherSecureExamDashboard = ({ students = [], classes = [], teache
   const canCreate = Boolean(studentId) && timing.questionCount !== null && !creating;
   // Picker options and the confirmation name each student, or say
   // "Name unavailable · ID x" so two nameless students are told apart.
-  const pickerStudents = useMemo(() => [...students].sort(compareStudentsByName), [students]);
+  const pickerStudents = useMemo(() => [...classStudents].sort(compareStudentsByName), [classStudents]);
   const create = async (event) => {
     event.preventDefault();
     if (!canCreate) return;

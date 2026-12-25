@@ -1,5 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+// The standards' official wording, as every screen that draws this panel has it before it draws
+// (standardsTextAfterFirstPaint.test.mjs holds them to that). The panel's own module does not bring it.
+import '../../src/texasStandards.js';
 import { MAX_CHOICES, curateStudentPanel, resolveChoiceState } from '../../src/platform/path/studentPanel.js';
 import { getStudentPathOptions } from '../../src/platform/path/recommendationEngine.js';
 import { staticMapProvider } from '../../src/platform/path/curriculumPacing.js';

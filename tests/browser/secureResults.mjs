@@ -503,6 +503,29 @@ for (const device of DEVICES) {
     check(await scope.locator('[data-secure-answer-editor]').count() === 0, at('corrections step: no answer box before the step'));
     check(await scope.locator('form button[type="submit"]').isDisabled(), at('corrections step: Submit waits for the step'));
     const press = async (...keys) => { for (const key of keys) { await page.keyboard.press(key); await new Promise((resolve) => { setTimeout(resolve, 30); }); } };
+    // An accepted step, (0, 4) and (1, 7), whose run is typed again as 12, key by
+    // key: the box opens at the 1 and leaves the cursor in the step.
+    await stepBox.locator('svg[data-mm-plane]').focus();
+    await press('ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowUp', 'Enter', 'ArrowRight', 'ArrowUp', 'ArrowUp', 'ArrowUp', 'Enter');
+    await stepBox.locator('[data-step-entry="rise"]').fill('3');
+    await stepBox.locator('[data-step-entry="run"]').fill('1');
+    await stepBox.locator('[data-step-check]').click();
+    await scope.locator('[data-secure-answer-editor]').first().waitFor({ state: 'visible', timeout: 8000 });
+    await page.waitForTimeout(400);
+    check(await page.evaluate(() => Boolean(document.activeElement?.closest?.('[data-secure-answer-editor]'))), at('corrections step: Check my step puts the cursor in the box it opens'));
+    await stepBox.locator('[data-step-entry="run"]').focus();
+    await press('Control+A', 'Backspace');
+    await page.keyboard.type('12', { delay: 180 });
+    await page.waitForTimeout(400);
+    const again = await page.evaluate(() => ({
+      run: document.querySelector('[data-step-entry="run"]')?.value,
+      cursor: document.activeElement?.getAttribute('data-step-entry') || document.activeElement?.tagName,
+    }));
+    check(again.run === '12' && again.cursor === 'run', at('corrections step: an accepted step typed again as a longer number stays in its own box'), JSON.stringify(again));
+    await stepBox.getByRole('button', { name: 'Clear my points' }).click();
+    // Back to the origin, where the next points are counted from.
+    await stepBox.locator('svg[data-mm-plane]').focus();
+    await press('ArrowLeft', ...Array(7).fill('ArrowDown'));
     // (0, 4) and (1, 5): the second is off y = 3x + 4.
     await stepBox.locator('svg[data-mm-plane]').focus();
     await press('ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowUp', 'Enter', 'ArrowRight', 'ArrowUp', 'Enter');
@@ -674,6 +697,28 @@ for (const device of DEVICES) {
       at('teacher: the box decides releasePolicy, the count is what was shown'), JSON.stringify(created));
     await shot(page, device, 'teacher-created');
     noErrors(errors, at('teacher form'));
+    await page.close();
+  }
+
+  /* --- a Test on hold: the teacher reads it before their students ask (polish walk row 519) --- */
+  for (const hold of ['1', 'more']) {
+    const { page, errors } = await openPage(context, `scene=teacher&hold=${hold}`);
+    await page.getByRole('button', { name: 'Hide results' }).waitFor({ timeout: 15000 });
+    await page.getByText(/This Test is on hold until its questions have new numbers/).first().waitFor({ timeout: 15000 });
+    const notice = page.locator('[data-test-on-hold]');
+    const said = await notice.count() ? await text(notice) : '';
+    check(/^No student can start this Test right now This Test is on hold until its questions have new numbers/.test(said) && /No student can start it or its Retest/.test(said), at(`hold ${hold}: the notice says that no student can start, and why`), said);
+    const panel = await text(page.locator('[data-test-cycle-teacher="held-test"]'));
+    check(/On hold — students cannot start/i.test(panel), at(`hold ${hold}: the Test is marked on hold beside its name`));
+    check(panel.split('This Test is on hold until').length === 2, at(`hold ${hold}: it is said once`));
+    check(hold === 'more'
+      ? /Cannot be assigned securely yet/.test(panel) && /Question target 3 has no retest version/.test(panel)
+      : /Cannot be assigned while it is on hold/.test(panel) && !/Cannot be assigned securely yet/.test(panel),
+    at(`hold ${hold}: any other problem is still listed, and only then`), panel.slice(0, 600));
+    check(await notice.count() === 1 && await notice.evaluate((element) => element.getBoundingClientRect().bottom <= window.innerHeight), at(`hold ${hold}: the notice is on the first screen`));
+    await layout(page, at(`hold ${hold}`), []);
+    await shot(page, device, `teacher-hold-${hold}`);
+    noErrors(errors, at(`hold ${hold}`));
     await page.close();
   }
 

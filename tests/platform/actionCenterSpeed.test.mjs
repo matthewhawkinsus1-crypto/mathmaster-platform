@@ -141,7 +141,10 @@ test('while grade exports are checked, the screen says so and the badge keeps it
   assert.match(executableSource(read('src/app/teacher/TeacherWorkspace.jsx')), /gradeExportsStale=\{actionGradeScope\.stale === true\}/);
   // It does not say there is nothing while grade exports may still add rows
   // to what is filtered (open rows, of every kind or grade exports).
-  assert.match(screen, /\{!visible\.length \? \(gradeExportsLoading && status === 'open' && \(!kind \|\| kind === TEACHER_ACTION_KIND\.GRADE_UPLOAD\) \? null : <p>No \{status\} actions match these filters\.<\/p>\) : <div/);
+  // Words changed (action-center-empty-words): with no filter chosen the empty
+  // screen says "No open actions to show right now."; the wait before either
+  // sentence is the same, and first.
+  assert.match(screen, /\{!visible\.length \? \(gradeExportsLoading && status === 'open' && \(!kind \|\| kind === TEACHER_ACTION_KIND\.GRADE_UPLOAD\) \? null : !classId && !kind && status === 'open' \? <p>No open actions to show right now\.<\/p> : <p>No \{status\} actions match these filters\.<\/p>\) : <div/);
 });
 
 // Reopened (2026-11-29, live): leaving the Action Center lets its export

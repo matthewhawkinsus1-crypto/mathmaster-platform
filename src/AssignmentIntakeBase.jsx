@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import { saysLeftOut } from './platform/contract/leftOutOfTheLesson.js';
 import {
   CONTRACT_SCHEMA_NAME,
   buildAuthoringContract,
@@ -227,7 +228,9 @@ export default function AssignmentIntake({
         });
       } else if (result?.ok) {
         const repairCount = Array.isArray(result.repairs) ? result.repairs.length : 0;
-        toastSuccess?.(
+        const leftOut = (result.warnings || []).filter(saysLeftOut);
+        if (leftOut.length) toastError?.('Assignment read, but something is missing', leftOut.join(' '));
+        else toastSuccess?.(
           'Assignment read',
           repairCount
             ? `MathMaster repaired ${repairCount} authoring detail${repairCount === 1 ? '' : 's'} automatically. Review the assignment in Preflight.`

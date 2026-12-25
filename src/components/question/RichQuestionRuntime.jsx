@@ -299,7 +299,9 @@ const FieldItem = ({ question, policy, calculatorPolicy, studentSupportProfile, 
   const stepOf = (field) => (closed ? null : checkpointOf(field));
   const stepIsOpen = (field) => everyPartAtOnce || !stepOf(field) || answeredOnOpen.has(field.id) || stepStatus[field.id]?.open === true;
   const reportStep = useCallback((id, status) => setStepStatus((current) => (
-    current[id]?.open === status.open && current[id]?.done === status.done ? current : { ...current, [id]: status }
+    current[id]?.open === status.open && current[id]?.done === status.done ? current
+      // Settled as the box opens: an open box never asks for the cursor later.
+      : { ...current, [id]: current[id]?.open && status.open ? { ...status, takesCursor: current[id].takesCursor } : status }
   )), []);
   const complete = fields.every((field) => String(responses[field.id] ?? '').trim() && stepIsOpen(field)) && !Object.values(entryProblems).some(Boolean);
 
@@ -491,7 +493,7 @@ const FieldItem = ({ question, policy, calculatorPolicy, studentSupportProfile, 
                       value={responses[field.id] ?? ''}
                       onChange={(next) => updateResponse(field.id, next)}
                       readOnly={locked}
-                      autoFocus={walkFields ? (walk.focus === 0 && field.id === openFieldId) : fieldIndex === 0}
+                      autoFocus={stepStatus[field.id]?.takesCursor !== false && (walkFields ? (walk.focus === 0 && field.id === openFieldId) : fieldIndex === 0)}
                       // Part by part: Enter in the open box is Next part once
                       // it has an answer (the math editor routes Enter only
                       // to a handler it is given). Otherwise nothing, as before.

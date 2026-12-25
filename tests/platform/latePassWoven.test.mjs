@@ -269,6 +269,23 @@ test('Review My Work: the lock is written only after "See the solutions anyway"'
   assert.equal(again.questions.length, 1);
 });
 
+test('the first opening is kept and the latest is written each time, into the unlock too', async () => {
+  const db = rmwWorld();
+  const see = (now) => reviewMyWork.loadMyReviewWorkHandler({
+    db, auth: { uid: 'u1', studentId: 's1' }, data: { assignmentId: 'a1', latePass: 'seeSolutions' }, now, latePassCheck: cannot,
+  });
+  await see(RMW_NOW);
+  assert.deepEqual(db.store.get(LOCK), { assignmentId: 'a1', firstOpenedAtMs: RMW_NOW, lastOpenedAtMs: RMW_NOW });
+  await see(RMW_NOW + HOUR);
+  assert.deepEqual(db.store.get(LOCK), { assignmentId: 'a1', firstOpenedAtMs: RMW_NOW, lastOpenedAtMs: RMW_NOW + HOUR });
+  await reviewMyWork.recordClosedPracticeHandler({ db, auth: { uid: 'u1', studentId: 's1' }, data: { assignmentId: 'a1' }, now: RMW_NOW + 2 * HOUR });
+  assert.equal(db.store.get(LOCK).lastOpenedAtMs, RMW_NOW + 2 * HOUR);
+  const passDb = memoryDb(world({ [LOCK]: db.store.get(LOCK) }));
+  await allow(passDb);
+  const [entry] = passDb.store.get(UNLOCK).unlocks;
+  assert.deepEqual([entry.solutionsFirstOpenedAtMs, entry.solutionsLastOpenedAtMs], [RMW_NOW, RMW_NOW + 2 * HOUR]);
+});
+
 test('Review My Work: a page from before the choice is refused in words, never locked silently', async () => {
   const db = rmwWorld();
   await assert.rejects(loadReview(db, {}, canReopen), (error) => {
@@ -491,15 +508,20 @@ test('Review My Work: the page only asks; the solutions are asked for by the stu
   const source = executableSource(read('src/components/student/ReviewMyWork.jsx'));
   assert.match(source, /useEffect\(\(\) => \{\s*fetchRows\('ask'\);/);
   assert.match(source, /if \(result\?\.latePassChoice\) setState\(\{ status: 'choice'/);
-  const choice = region(source, "{state.status === 'choice' && !reopened && (", '{reopened &&', 'the choice');
+  const choice = region(source, "{state.status === 'choice' && !reopened && (", "{state.status === 'lateChoice' && (", 'the choice');
   assert.match(choice, /LATE_PASS_OFFER\.solutionsWarning/);
   assert.match(choice, /onClick=\{\(\) => fetchRows\('seeSolutions'\)\}>\{LATE_PASS_OFFER\.solutionsAnywayLabel\}/);
   assert.match(choice, /onClick=\{\(\) => setLatePassOpen\(true\)\}/);
+  // The question asked while a late answer waits: its own press, and no other way.
+  const lateChoice = region(source, "{state.status === 'lateChoice' && (", "{state.status === 'lateNotNow' && (", 'the late answers choice');
+  assert.match(lateChoice, /onClick=\{\(\) => \{ headingRef\.current\?\.focus\(\); fetchRows\('seeSolutions'\); \}\}>\{LATE_ANSWER_CHOICE\.seeLabel\}/);
   // 'seeSolutions' is sent from nowhere else.
-  assert.equal(source.split("fetchRows('seeSolutions')").length - 1, 1);
+  assert.equal(choice.split("fetchRows('seeSolutions')").length - 1, 1);
+  assert.equal(lateChoice.split("fetchRows('seeSolutions')").length - 1, 1);
+  assert.equal(source.split("fetchRows('seeSolutions')").length - 1, 2);
   const service = executableSource(read('src/services/reviewMyWorkService.js'));
   assert.match(service, /\(\{ assignmentId, \.\.\.choice \}\)/);
-  assert.match(source, /load\(assignmentId, \{ latePass: choice === 'seeSolutions' \? 'seeSolutions' : 'ask' \}\)/);
+  assert.match(source, /load\(assignmentId, \{ latePass: choice === 'seeSolutions' \? 'seeSolutions' : 'ask', lateAnswers: 'ask' \}\)/);
   // "Use a Late Pass instead" opens the confirm step with the server's own callables.
   assert.match(source, /onCheck: \(\{ assignmentId \}\) => checkLatePassUse\(\{ assignmentId \}\)/);
   assert.match(choice, /latePass\?\.onCheck && latePass\?\.onUse/);

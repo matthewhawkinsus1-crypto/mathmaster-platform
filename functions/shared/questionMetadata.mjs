@@ -1,4 +1,4 @@
-import { getTexasStandard, normalizeTeksCode } from './texasStandards.mjs';
+import { getTexasStandard, normalizeTeksCode } from './texasStandardFacts.mjs';
 
 export const DOK_LEVELS = [
   { level: 1, label: 'DOK 1 — Recall & Reproduction' },

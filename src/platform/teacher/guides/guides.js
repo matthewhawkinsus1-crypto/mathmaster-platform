@@ -102,7 +102,7 @@ export const GUIDES = Object.freeze([
     after: 'The lesson is now in {screen.assignments}. The one in the Library stays, so you can use it again.',
     wrong: [
       { see: 'You press {library.assign} and nothing seems to happen.', fix: 'One class was chosen at the top left. Choose {bar.allClasses} and press it again.' },
-      { see: 'It says Google Classroom needs a mapping.', fix: 'Your students have the lesson in MathMaster. It was only not posted in Google Classroom, because that class is not linked to one.' },
+      { see: 'It says the lesson was not posted in Google Classroom.', fix: 'Your students have the lesson in MathMaster. That class is not linked to a Google Classroom class.' },
       { see: '{review.create} will not press.', fix: 'Read the line beside it. Most often a class or a due date is missing.' },
     ],
     usual: 'In the menu it is {usual.library}. The steps are the same.',

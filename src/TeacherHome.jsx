@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { withLeftLessons } from './platform/teacher/leftTheLesson.js';
 import { setRoomProjected as shareRoomProjected } from './platform/teacher/roomProjection.js';
+import { liveToday, startOfDay } from './platform/teacher/liveAttendance.js';
 import {
   CLASS_PERIODS,
   assignmentIsForStudent,
@@ -11,7 +13,7 @@ import NeedsAttentionQueue from './components/teacher/NeedsAttentionQueue';
 import StudentSupportDashboard from './components/teacher/StudentSupportDashboard';
 // Submission recovery's panel, drawn once a class and an assignment are chosen
 // in its fold: on demand (app/teacher/teacherPanels.js, teacher's first load).
-import { StudentPersistenceRecoveryPanel } from './app/teacher/teacherPanels.js';
+import { LateAnswersPanel, StudentPersistenceRecoveryPanel } from './app/teacher/teacherPanels.js';
 import ClassLessonControls from './components/teacher/ClassLessonControls.jsx';
 import StudentQuestionsPanel from './components/teacher/StudentQuestionsPanel.jsx';
 import { projectClassLessons } from './platform/teacher/classLessonControls.js';
@@ -33,7 +35,7 @@ const greetingFor = (date) => {
 // Landing tab for teachers: today's classes at a glance, so a period's
 // status and roster are one click away instead of hunting through the
 // class-period dropdown on Grades or scrolling the full Classes grid.
-export default function TeacherHome({ allStudents = [], studentIdentityIndex = null, assignments = [], classSchedule, nowValue = Date.now(), presenceById = {}, onSelectPeriod, onOpenStudent, onUnlockDOL = null, dolUnlockBusyKey = null, onGrantDOLAttempt = null, dolAttemptGrantBusyKey = null, onToggleWarmup = null, warmupControlBusyKey = null, onToggleSectionAccess = null, sectionAccessBusyKey = null, needsAttention = [], needsAttentionCompletionCoverage = true, needsAttentionAcademicCoverage = true, onOpenWeeklyPath = null, onOpenAdministration = null, learningProfilesByStudentId = {}, activeClassId = null, classes = [], noClassOfTheirs = false, teacherUid = '', teacherEmail = '', teacherLabel = 'Your teacher', isRootAdmin = false, studentSupportEvents = [], studentSessionSummaries = [], onRecordStudentSupportEvent = null, onRecommendPersonalPath = null, pathInterventionBusyStudentId = null, liveTeachingSession = null, onTeachAssignment = null, onResumeTeaching = null, onEndLiveTeaching = null, onDolControl = null, dolControlBusyKey = null, onOpenAssignment = null, onSelectClass = null, liveFocus = null, gradingPeriodSettings = null, onLiveClassChange = null, onInspectResponse = null }) {
+export default function TeacherHome({ allStudents = [], studentIdentityIndex = null, assignments = [], classSchedule, nowValue = Date.now(), presenceById = {}, onSelectPeriod, onOpenStudent, onUnlockDOL = null, dolUnlockBusyKey = null, onGrantDOLAttempt = null, dolAttemptGrantBusyKey = null, onToggleWarmup = null, warmupControlBusyKey = null, onToggleSectionAccess = null, sectionAccessBusyKey = null, needsAttention = [], needsAttentionCompletionCoverage = true, needsAttentionAcademicCoverage = true, needsAttentionWeeklyLine = '', onOpenWeeklyPath = null, onOpenAdministration = null, learningProfilesByStudentId = {}, activeClassId = null, classes = [], noClassOfTheirs = false, teacherUid = '', teacherEmail = '', teacherLabel = 'Your teacher', isRootAdmin = false, studentSupportEvents = [], studentSessionSummaries = [], onRecordStudentSupportEvent = null, onRecommendPersonalPath = null, pathInterventionBusyStudentId = null, liveTeachingSession = null, onTeachAssignment = null, onResumeTeaching = null, onEndLiveTeaching = null, onDolControl = null, dolControlBusyKey = null, onOpenAssignment = null, onSelectClass = null, liveFocus = null, gradingPeriodSettings = null, onLiveClassChange = null, onInspectResponse = null }) {
   const now = nowValue instanceof Date ? nowValue : new Date(nowValue);
   const [recoveryClassId, setRecoveryClassId] = useState('');
   // The live tiles are on the projector (LiveClassMonitor's Large room tiles).
@@ -48,8 +50,10 @@ export default function TeacherHome({ allStudents = [], studentIdentityIndex = n
   useEffect(() => () => shareRoomProjected(false), []);
   const [recoveryAssignmentId, setRecoveryAssignmentId] = useState('');
 
+  // A new teacher, before their first class: no room to watch, no periods to choose. The class bar says so.
+  const noClassYet = !allStudents.length && !classes.some((entry) => entry?.status !== 'archived');
   // Period labels stand in for classes only in a school that has none.
-  const classOptions = classes.length || noClassOfTheirs
+  const classOptions = classes.length || noClassOfTheirs || noClassYet
     ? classes.filter((entry) => entry?.status !== 'archived')
     : CLASS_PERIODS.map((period) => ({ classId: null, name: period, period }));
 
@@ -63,6 +67,7 @@ export default function TeacherHome({ allStudents = [], studentIdentityIndex = n
     Boolean(entry?.classId)
     && (isRootAdmin || recoveryAllowedClassIds.has(entry.classId))
   ));
+  const lateClassIds = classIdsForTeacher(classOptions, teacherEmail).filter(Boolean).slice(0, 30);
   const todaysClasses = classOptions
     .map((classRecord) => {
       const period = classRecord.period;
@@ -153,10 +158,13 @@ export default function TeacherHome({ allStudents = [], studentIdentityIndex = n
   // presence document still appears, as "Not started".
   // Memoized so the identity lookups below (studentIdentityIndexFor caches one
   // index per roster array) are not rebuilt on renders that changed nothing.
-  const monitoredStudents = useMemo(() => allStudents.map((student) => ({
+  const classStartMs = currentClass?.window ? currentClass.window.start.getTime() : null;
+  // A record left from an earlier day is not today's (platform/teacher/liveAttendance.js).
+  const dayStartMs = startOfDay(nowValue);
+  const monitoredStudents = useMemo(() => withLeftLessons(allStudents.map((student) => ({
     ...student,
-    liveStatus: presenceById[student.id] || null,
-  })), [allStudents, presenceById]);
+    liveStatus: liveToday(presenceById[student.id], dayStartMs),
+  })), studentSessionSummaries, classStartMs), [allStudents, presenceById, dayStartMs, studentSessionSummaries, classStartMs]);
   const hasClassInSession = Boolean(currentClass);
   const supportRoster = useMemo(() => (hasClassInSession
     ? studentsInClass({
@@ -188,8 +196,10 @@ export default function TeacherHome({ allStudents = [], studentIdentityIndex = n
   const attentionQueue = (
     <NeedsAttentionQueue
       queue={needsAttention}
-      completionCoverage={needsAttentionCompletionCoverage}
+      // With no class of their own there is no path completion to wait for, and no class to choose.
+      completionCoverage={needsAttentionCompletionCoverage || noClassOfTheirs}
       academicCoverage={needsAttentionAcademicCoverage}
+      weeklyLine={needsAttentionWeeklyLine}
       onOpenStudent={onOpenStudent}
       onOpenWeeklyPath={onOpenWeeklyPath}
       onOpenAdministration={onOpenAdministration}
@@ -253,6 +263,13 @@ export default function TeacherHome({ allStudents = [], studentIdentityIndex = n
         onOpenStudent={onOpenStudent}
       />
 
+      {/* Answers that arrived after their assignment closed, for this teacher's
+          own classes (and the administrator's students in no class): drawn only
+          when some wait, and never to the room. */}
+      {!teachingNow && !roomProjected && (lateClassIds.length > 0 || isRootAdmin) && (
+        <LateAnswersPanel quiet classIds={lateClassIds} noClass={isRootAdmin} students={allStudents} classes={classes} identityIndex={identityIndex} assignments={assignments} />
+      )}
+
       {currentClass ? (
         <section aria-labelledby="home-class-now" className="tw-card" style={{ marginBottom: 16, padding: '14px 16px' }}>
           <div className="tw-row" style={{ justifyContent: 'space-between', marginBottom: 10 }}>
@@ -311,7 +328,7 @@ export default function TeacherHome({ allStudents = [], studentIdentityIndex = n
             }}
           />
         </section>
-      ) : (
+      ) : (!noClassYet || noClassOfTheirs) && (
         <div className="tw-card tw-card--muted" style={{ marginBottom: 16 }}>
           <strong>No class is in session right now.</strong>
           {noClassOfTheirs ? <div className="tw-small tw-muted">{NO_CLASS_OF_YOUR_OWN}</div> : <div className="tw-small tw-muted">Choose a class above to open its page, or pick one in the class bar to see its lessons and live room here.</div>}
@@ -322,7 +339,7 @@ export default function TeacherHome({ allStudents = [], studentIdentityIndex = n
           period this is the thing the teacher is actually looking at. An
           assignment's "Live view" lands here, scrolled into view and focused. */}
       <div ref={liveRef} id="home-live-class" style={{ scrollMarginTop: 12 }}>
-        <LiveClassMonitor
+        {!noClassYet && <LiveClassMonitor
           students={monitoredStudents}
           assignments={assignments.filter((assignment) => getAssignmentLifecycle(assignment, nowValue).isOpen)}
           timerAssignments={assignments}
@@ -353,7 +370,7 @@ export default function TeacherHome({ allStudents = [], studentIdentityIndex = n
           // A student's current question in the Response Inspector, as the
           // gradebook opens it (TeacherWorkspace's one inspector).
           onInspectResponse={onInspectResponse}
-        />
+        />}
       </div>
 
       {teachingNow && attentionQueue}
@@ -363,6 +380,7 @@ export default function TeacherHome({ allStudents = [], studentIdentityIndex = n
           students={supportRoster}
           profilesByStudentId={learningProfilesByStudentId}
           needsAttention={needsAttention}
+          academicCoverage={needsAttentionAcademicCoverage}
           supportEvents={studentSupportEvents}
           sessionSummaries={studentSessionSummaries}
           classId={classIdInSession}

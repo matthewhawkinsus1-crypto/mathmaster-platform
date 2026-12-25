@@ -30,11 +30,19 @@ export default function ClassesWorkspace({ classes = [], allStudents = [], assig
   onLoadDeliveredRigor = null, rigorLoading = false, academicDataLoaded = true }) {
   const classOptions = classes.length
     ? classes.filter((entry) => entry?.status !== 'archived').map((entry) => ({ ...entry, key: entry.classId }))
-    : CLASS_PERIODS.map((period) => ({ key: period, classId: '', name: period, period }));
+    // No class records: only the periods students are in. An empty one is a class that does not exist.
+    : CLASS_PERIODS.filter((period) => allStudents.some((student) => student?.classPeriod === period)).map((period) => ({ key: period, classId: '', name: period, period }));
   const initialKey = initialClassId
     || classOptions.find((entry) => entry.period === initialPeriod)?.key
     || null;
   const [selectedClassKey, setSelectedClassKey] = useState(() => initialKey);
+  // The class bar above this page chooses a class too. Follow it: read only as the
+  // page opened, a class chosen there left this page on the list, or on another class.
+  const [followedClassId, setFollowedClassId] = useState(initialClassId);
+  if (followedClassId !== initialClassId) {
+    setFollowedClassId(initialClassId);
+    setSelectedClassKey(initialClassId);
+  }
   const selectedClass = classOptions.find((entry) => entry.key === selectedClassKey) || null;
   // The choice is lifted, not just held here. This component unmounts whenever
   // the teacher visits another tab, so a class kept only in local state is a
@@ -51,6 +59,7 @@ export default function ClassesWorkspace({ classes = [], allStudents = [], assig
     return (
       <div style={{ textAlign: 'left' }}>
         <h2 style={{ marginTop: 0 }}>Classes</h2>
+        {classOptions.length === 0 && <p><strong>No classes yet.</strong> Rosters, pacing, grades and weekly goals all belong to a class. Only an administrator can create one.</p>}
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 190px), 1fr))', gap: '14px' }}>
           {classOptions.map((classRecord) => {
             const period = classRecord.period;
@@ -64,7 +73,7 @@ export default function ClassesWorkspace({ classes = [], allStudents = [], assig
                 onClick={() => chooseClass(classRecord.key)}
                 style={{ textAlign: 'left', padding: '18px', borderRadius: '12px', border: '1px solid var(--mm-border)', background: 'var(--mm-surface)', cursor: 'pointer' }}
               >
-                <div style={{ fontWeight: 900, fontSize: 'calc(16 * var(--mm-px))', color: 'var(--mm-text-strong)' }}>{classRecord.name || period}</div><div style={{ marginTop: 2, color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))' }}>{period}</div>
+                <div style={{ fontWeight: 900, fontSize: 'calc(16 * var(--mm-px))', color: 'var(--mm-text-strong)' }}>{classRecord.name || period}</div>{!classRecord.name?.includes(period) && <div style={{ marginTop: 2, color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))' }}>{period}</div>}
                 <div style={{ marginTop: '8px', color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))' }}>{periodStudents.length} student{periodStudents.length === 1 ? '' : 's'}</div>
                 <div style={{ marginTop: '3px', color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))' }}>{openCount} active assignment{openCount === 1 ? '' : 's'}</div>
               </button>
@@ -117,7 +126,7 @@ export default function ClassesWorkspace({ classes = [], allStudents = [], assig
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px', marginBottom: '18px' }}>
         <div>
           <button type="button" onClick={() => chooseClass(null)} style={{ border: 'none', background: 'transparent', color: 'var(--mm-primary)', fontWeight: 'bold', cursor: 'pointer', padding: 0, marginBottom: '6px' }}>&larr; All Classes</button>
-          <h2 style={{ margin: 0 }}>{selectedClass.name || selectedPeriod}</h2><div style={{ marginTop: 3, color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))' }}>{selectedPeriod}</div>
+          <h2 style={{ margin: 0 }}>{selectedClass.name || selectedPeriod}</h2>{!selectedClass.name?.includes(selectedPeriod) && <div style={{ marginTop: 3, color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))' }}>{selectedPeriod}</div>}
         </div>
         <div className="tw-row">
           {onOpenLive && <button type="button" className="tw-btn" onClick={() => onOpenLive(classContext)}>Live view</button>}
@@ -156,10 +165,9 @@ export default function ClassesWorkspace({ classes = [], allStudents = [], assig
         />
       ) : (
         <section style={{ border: '1px solid var(--mm-border)', borderRadius: 11, background: 'var(--mm-surface-sunken)', marginBottom: 20, padding: '14px 16px' }}>
-          <strong>Live class mode</strong>
+          <strong>Class right now</strong>
           <p style={{ margin: '5px 0 0', color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.5 }}>
-            This screen stays lightweight during class and does not keep every student&apos;s historical grade record in memory.
-            Live presence and class controls are current. Open the full Gradebook for academic-history analysis.
+            This page shows who is here now. For grades, gaps and past work, open the full Gradebook.
           </p>
         </section>
       )}

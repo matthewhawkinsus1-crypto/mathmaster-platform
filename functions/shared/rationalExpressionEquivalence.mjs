@@ -9,6 +9,7 @@
 import { agreesOnFunctionValues } from './functionNotation.mjs';
 import {
   normalizeAlgebraicText,
+  parseMonomial,
   parsePolynomial,
   polynomialDegree,
   samePolynomial,
@@ -65,6 +66,10 @@ const isZeroPolynomial = (poly, tolerance) => {
   return Boolean(poly && zero && samePolynomial(poly, zero, tolerance));
 };
 
+/** The highest power of letters in one term. A function (`ln(3)`, one name to the reader) is no letter. */
+const letterDegree = (poly) => Math.max(0, ...[...poly.keys()].map((key) => (
+  [...parseMonomial(key)].reduce((total, [name, power]) => total + (name[0] === '{' ? 0 : power), 0))));
+
 /**
  * Compare two reduced rational expressions by polynomial cross-products.
  *
@@ -73,7 +78,7 @@ const isZeroPolynomial = (poly, tolerance) => {
  * - numerator and denominator on each side must be readable polynomials;
  * - expected and submitted numerator degrees must match;
  * - expected and submitted denominator degrees must match;
- * - degree above 6 is refused;
+ * - degree above 6 is refused, counted in letters: cln(3)^3 is of degree 1;
  * - extra canceling polynomial factors are therefore rejected.
  */
 const sameRationalExpressionAsProducts = (left, right, tolerance = 1e-6) => {
@@ -97,7 +102,7 @@ const sameRationalExpressionAsProducts = (left, right, tolerance = 1e-6) => {
     polynomialDegree(bn),
     polynomialDegree(bd),
   ];
-  if (degrees.some((degree) => degree > 6)) return false;
+  if ([an, ad, bn, bd].some((poly) => letterDegree(poly) > 6)) return false;
   if (degrees[0] !== degrees[2] || degrees[1] !== degrees[3]) return false;
 
   const leftCross = parsePolynomial(`(${a.numerator})*(${b.denominator})`);

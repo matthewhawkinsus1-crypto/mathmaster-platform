@@ -93,13 +93,9 @@ function buildMergedSessionSummary({
   const observedCorrect = hasSessionCounts ? Math.max(0, finite(live.correctCount)) : counts.correct;
   const assignedTeacherEmail = clean(gradeData.assignedTeacherEmail).toLowerCase();
   const classId = clean(live.classId || gradeData.classId) || null;
-  const previousAuthorized = Array.isArray(previous.authorizedTeacherEmails)
-    ? previous.authorizedTeacherEmails.map((value) => clean(value).toLowerCase()).filter(Boolean)
-    : [];
-  const authorizedTeacherEmails = [...new Set([
-    ...previousAuthorized,
-    assignedTeacherEmail,
-  ].filter(Boolean))].sort();
+  // The student's teacher now, replacing whoever was named before
+  // (functions/shared/authorizationContext.mjs).
+  const authorizedTeacherEmails = assignedTeacherEmail ? [assignedTeacherEmail] : [];
 
   const answered = Math.max(finite(previous.answered), observedAnswered);
   const correct = Math.max(finite(previous.correct), observedCorrect);

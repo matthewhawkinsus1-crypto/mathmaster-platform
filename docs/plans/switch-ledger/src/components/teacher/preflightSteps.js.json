@@ -3,8 +3,13 @@
 {"key":"332e538d5943f3ee","at":"+184","box":"d","what":"A review of an existing lesson is held only by what it changes; no new words. Tests: setupReviewStandingBlockers.test.mjs, setupGuardJourneys.mjs G5 and G6"},
 {"key":"4ee6d18d4245d6b4","at":"+167","box":"d","what":"A review of an existing lesson is held only by what it changes; no new words. Tests: setupReviewStandingBlockers.test.mjs, setupGuardJourneys.mjs G5 and G6"},
 {"key":"5073660750e8c06b","at":"+211,38","box":"d","what":"A review of an existing lesson is held only by what it changes; no new words. Tests: setupReviewStandingBlockers.test.mjs, setupGuardJourneys.mjs G5 and G6"},
+{"key":"530feb94fd6d5835","at":"+177","box":"a","what":"NEEDS THE OWNER'S YES. F15b: names the late due date"},
 {"key":"59eef2c0ca3dba19","at":"+32","box":"d","what":"A review of an existing lesson is held only by what it changes; no new words. Tests: setupReviewStandingBlockers.test.mjs, setupGuardJourneys.mjs G5 and G6"},
 {"key":"8d5feea264c02d3f","at":"+157","box":"d","what":"A review of an existing lesson is held only by what it changes; no new words. Tests: setupReviewStandingBlockers.test.mjs, setupGuardJourneys.mjs G5 and G6"},
+{"key":"9277db4affff1562","at":"+159","box":"a","what":"NEEDS THE OWNER'S YES. F15b: names the title"},
 {"key":"a36be91799c5c6de","at":"+204","box":"d","what":"A review of an existing lesson is held only by what it changes; no new words. Tests: setupReviewStandingBlockers.test.mjs, setupGuardJourneys.mjs G5 and G6"},
-{"key":"ce32e6c92fd6cd18","at":"+192","box":"d","what":"A review of an existing lesson is held only by what it changes; no new words. Tests: setupReviewStandingBlockers.test.mjs, setupGuardJourneys.mjs G5 and G6"}
+{"key":"a3ce8e9a33387bab","at":"+32,3","box":"a","what":"NEEDS THE OWNER'S YES. F15b: a blocker may name its box, beside the check that stopped it; words and rules unchanged"},
+{"key":"ace783b288059b1b","at":"+186","box":"a","what":"NEEDS THE OWNER'S YES. F15b: names the release time"},
+{"key":"ce32e6c92fd6cd18","at":"+192","box":"d","what":"A review of an existing lesson is held only by what it changes; no new words. Tests: setupReviewStandingBlockers.test.mjs, setupGuardJourneys.mjs G5 and G6"},
+{"key":"fad07704ca656753","at":"+169","box":"a","what":"NEEDS THE OWNER'S YES. F15b: names the due date"}
 ]

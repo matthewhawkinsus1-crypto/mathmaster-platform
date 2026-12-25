@@ -11,7 +11,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.2A:v2-bounded-range",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -20,7 +20,7 @@
       "assessedConstruct": "A.2A",
       "taskType": "procedural",
       "representation": "symbolic",
-      "prompt": "For $f(x)={{m}}x{{b|signed}}$ on the domain ${{lo}}\\le x\\le {{hi}}$, write the range as a compound inequality in $y$.",
+      "prompt": "For $f(x)={{m|coef}}x{{b|term}}$ on the domain ${{lo}}\\le x\\le {{hi}}$, write the range as a compound inequality in $y$.",
       "responseFields": [
         {
           "id": "answer",
@@ -84,7 +84,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.2A:v2-context-domain-range",
-      "familyVersion": 4,
+      "familyVersion": 6,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -93,7 +93,7 @@
       "assessedConstruct": "A.2A",
       "taskType": "application",
       "representation": "context",
-      "prompt": "A service charges ${{fee}} dollars plus ${{rate}} dollars per hour and can be booked from 0 through {{maxh}} hours. Write BOTH the reasonable domain of $h$ and the corresponding range of the cost $C$ as inequalities.",
+      "prompt": "A service charges {{fee}} dollars plus {{rate}} dollars per hour and can be booked from 0 through {{maxh}} hours. Write BOTH the reasonable domain of $h$ and the corresponding range of the cost $C$ as inequalities.",
       "responseFields": [
         {
           "id": "domain",
@@ -236,7 +236,7 @@
           "coverageKey": "adaptive-d2b4-two-representations-decreasing-bounded-range",
           "dok": 2,
           "difficultyBand": 4,
-          "prompt": "For the decreasing linear function $f(x)=-{{mag}}x{{b|signed}}$ restricted to ${{lo}}\\le x\\le {{hi}}$, evaluate both endpoint outputs, identify which endpoint gives the minimum output, and write the range as a compound inequality in $y$.",
+          "prompt": "For the decreasing linear function $f(x)=-{{mag|coef}}x{{b|term}}$ restricted to ${{lo}}\\le x\\le {{hi}}$, evaluate both endpoint outputs, identify which endpoint gives the minimum output, and write the range as a compound inequality in $y$.",
           "responseFields": [
             {
               "id": "left-output",
@@ -507,11 +507,11 @@
             "headline": "The context determines both the model and the meaningful graph window.",
             "reasoning": [
               "Time is the input, so t belongs on the x-axis. The amount of water depends on time, so V belongs on the y-axis.",
-              "The tank begins at {{start}} gallons and gains {{rate}} gallons each minute, giving $V={{rate}}t+{{start}}$.",
+              "The tank begins at {{start}} gallons and gains {{rate}} gallons each minute, giving $V={{rate|coef}}t{{start|term}}$.",
               "The meaningful interval is $0\\le t\\le {{maxT}}$, which produces ${{start}}\\le V\\le {{maxV}}$.",
               "Water can change throughout the time interval, so the model is continuous and increasing."
             ],
-            "answerSummary": "Independent: t; dependent: V; $V={{rate}}t+{{start}}$; domain $0\\le t\\le {{maxT}}$; range ${{start}}\\le V\\le {{maxV}}$; continuous and increasing."
+            "answerSummary": "Independent: t; dependent: V; $V={{rate|coef}}t{{start|term}}$; domain $0\\le t\\le {{maxT}}$; range ${{start}}\\le V\\le {{maxV}}$; continuous and increasing."
           },
           "attemptFeedback": [
             "Use the context to decide what can be chosen first (time) and what changes because of it (water amount). Then use the start value and rate to build every coordinate."
@@ -828,7 +828,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.2A:v2-decreasing-range-error",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -837,7 +837,7 @@
       "assessedConstruct": "A.2A",
       "taskType": "errorAnalysis",
       "representation": "verbal",
-      "prompt": "For $p(x)=-{{mag}}x{{b|signed}}$ on ${{lo}}\\le x\\le {{hi}}$, a student writes ${{yleft}}\\le y\\le {{yright}}$ by keeping the endpoint outputs in left-to-right input order. Correct the range inequality.",
+      "prompt": "For $p(x)=-{{mag|coef}}x{{b|term}}$ on ${{lo}}\\le x\\le {{hi}}$, a student writes ${{yleft}}\\le y\\le {{yright}}$ by keeping the endpoint outputs in left-to-right input order. Correct the range inequality.",
       "responseFields": [
         {
           "id": "answer",
@@ -903,7 +903,7 @@
           "coverageKey": "adaptive-d3b3-endpoint-reasoning-range-audit",
           "dok": 3,
           "difficultyBand": 3,
-          "prompt": "For $p(x)=-{{mag}}x{{b|signed}}$ on ${{lo}}\\le x\\le {{hi}}$, Student A says the range is ${{yleft}}\\le y\\le {{yright}}$ because those outputs came from the left and right endpoints in that order. Student B says the smaller output must be the lower bound. Decide which reasoning is valid, use the endpoint outputs to justify it, and give the correct range inequality.",
+          "prompt": "For $p(x)=-{{mag|coef}}x{{b|term}}$ on ${{lo}}\\le x\\le {{hi}}$, Student A says the range is ${{yleft}}\\le y\\le {{yright}}$ because those outputs came from the left and right endpoints in that order. Student B says the smaller output must be the lower bound. Decide which reasoning is valid, use the endpoint outputs to justify it, and give the correct range inequality.",
           "responseFields": [
             {
               "id": "left-output",

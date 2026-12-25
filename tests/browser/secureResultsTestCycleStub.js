@@ -17,6 +17,7 @@
  * Corrections: like issueTestCycleCorrectionQuestion, an open question is
  * handed back as the SAME instance until an answer closes it.
  */
+import { TEST_ON_HOLD } from '../../functions/shared/heldSecureQuestions.mjs';
 import { buildTestCyclePhaseStatus, testCycleGradeBreakdown } from '../../src/platform/assessment/testCycle.js';
 
 const POLICY = { mode: 'testCycle' };
@@ -135,7 +136,15 @@ export const submitTestCycleCorrectionResponse = async ({ responsePayload } = {}
   return { success: true, isCorrect: true, attemptsUsed: 1, progress: { total: 2, complete: 1 }, correctionsComplete: false };
 };
 export const assignTestCycleSessions = async () => ({ success: true, createdSessions: 0, reusedSessions: 0, students: [] });
-export const preflightTestCycleAssignment = async () => ({ success: true, preflight: { errors: [], warnings: [], checks: [], blocked: false } });
+// ?hold=1: a Test whose questions are the published ones, as the server's preflight reports it (testHoldMessage); ?hold=more
+// has another problem beside it.
+const HOLD = new URLSearchParams(window.location.search).get('hold');
+export const preflightTestCycleAssignment = async () => ({ success: true, preflight: {
+  errors: [...(HOLD ? [TEST_ON_HOLD] : []), ...(HOLD === 'more' ? ['Question target 3 has no retest version.'] : [])],
+  warnings: [],
+  checks: HOLD ? [{ id: 'blueprint', label: 'The secure blueprint is published', passed: true }] : [],
+  blocked: Boolean(HOLD),
+} });
 export const preflightTestCycleCandidate = async () => ({ success: true, testCycle: false, preflight: null });
 export const listTeacherTestCycleRecords = async () => ({ success: true, rows: [] });
 export const getTeacherTestCyclePlans = async () => ({ success: true, record: null, corrections: null, retest: null });

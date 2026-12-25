@@ -17,7 +17,7 @@
 //
 //   R1  First open, from Home: whenever it shows no rows yet it says grade
 //       exports are being checked, and it never says "No open actions…"
-//       before its grade-export rows come.
+//       (either sentence) before its grade-export rows come.
 //   R2  Back to Home and in again: the same rows are on the screen the moment
 //       it opens, under "Updating grade exports…"; then the same rows, checked.
 //   R3  Grade Export -> Grades -> Action Center -> Students: the one listener
@@ -88,13 +88,13 @@ const watchOpening = (page) => page.evaluate(() => {
     if (!heading) return null;
     const section = heading.closest('section');
     const status = section.querySelector('[data-action-grade-exports-loading]');
-    const none = [...section.querySelectorAll('p')].some((p) => /No open actions match these filters/.test(p.textContent));
+    const none = [...section.querySelectorAll('p')].some((p) => /No open actions match these filters|No open actions to show right now/.test(p.textContent));
     const rows = [...section.querySelectorAll('[aria-label="Teacher actions"] tbody tr')]
       .map((row) => [...row.children].slice(1, 3).map((cell) => cell.textContent.replace(/\s+/g, ' ').trim()).join(' | '));
     return { checking: status ? status.textContent.trim() : '', none, rows };
   };
   // first: the screen when its heading first appeared. none: it said "No open
-  // actions…" at some point. unexplained: no rows and no word of checking.
+  // actions…", either sentence, at some point. unexplained: no rows and no word of checking.
   const seen = { first: null, none: false, unexplained: false };
   window.__mmActionCenterOpening = seen;
   const observer = new MutationObserver(() => {
@@ -137,7 +137,7 @@ const run = async (page) => {
   const checked = gradeRows(first.rows);
   expect('R1', checked.length >= 5, `grade-export rows once checked (${checked.length})`);
   expect('R1', !first.unexplained, 'whenever it shows no rows yet, it says grade exports are being checked');
-  expect('R1', !first.none, 'it never says "No open actions match these filters." before its grade-export rows come');
+  expect('R1', !first.none, 'it never says "No open actions to show right now." or "No open actions match these filters." before its grade-export rows come');
 
   // R2: back to Home, and in again.
   await sidebar(page, 'Home');

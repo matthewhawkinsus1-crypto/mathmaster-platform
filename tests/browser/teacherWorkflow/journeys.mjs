@@ -25,6 +25,7 @@
 //   I  the file is lost: download the exact file again
 //   J  export selected classes, not every class
 //   K  an assignment's "Export grades" arrives pre-scoped
+//   L  every action of an assignment's ⋮ menu is on the screen
 //   +  a partial save failure stops the download and retries safely
 //
 // Exit code 1 on any finding. Screenshots in
@@ -387,8 +388,51 @@ const journeys = {
     await settle(async () => await libraryGroup.count() === 0);
     expect('L', await libraryGroup.count() === 0 && await card.count() === 0, 'after Cancel the class view leaves the unassigned lesson out again');
     await begin();
+    // Saved with no class ticked (polish walk row 517): the teacher is told, the boxes stay, and nothing is stored.
+    const libraryCopy = () => page.evaluate(() => JSON.stringify(window.__mmHarnessStore.get('assignments/a-library')));
+    const untouched = await libraryCopy();
+    await card.getByRole('button', { name: 'Save Dates' }).click();
+    const told = page.getByText('Choose a class', { exact: true });
+    await settle(async () => await told.isVisible().catch(() => false));
+    expect('L', await told.isVisible().catch(() => false), 'Save Dates with no class ticked says to choose a class');
+    expect('L', await classBox.isVisible().catch(() => false), 'and the class and date boxes stay open');
+    expect('L', await libraryCopy() === untouched, 'and the Library copy is not changed');
+    if (!(await classBox.isVisible().catch(() => false))) return;
     await classBox.check();
     expect('L', await classBox.isChecked() && await card.getByRole('button', { name: 'Save Dates' }).isEnabled(), 'a class can be chosen and saved');
+  },
+
+  // The ⋮ menu opened wherever 260 px were free, so on a laptop it ran past the bottom of the window, or
+  // cut its own last actions off (Delete among them). Its place is worked out in cardMenuPlacement.js.
+  async M(page) {
+    const { width } = page.viewportSize();
+    await page.setViewportSize({ width, height: 768 });
+    await sidebar(page, 'Assignments');
+    const buttons = page.getByRole('button', { name: /^More actions for/ });
+    await buttons.first().waitFor();
+    const count = await buttons.count();
+    expect('M', count >= 3, `there are assignments to open the menu on (${count})`);
+    for (let index = 0; index < count; index += 1) {
+      for (const block of ['start', 'center', 'end']) {
+        await buttons.nth(index).evaluate((element, place) => element.scrollIntoView({ block: place }), block);
+        await buttons.nth(index).click();
+        const menu = page.locator('[data-assignment-menu]');
+        await menu.waitFor();
+        const cut = () => menu.evaluate((element) => {
+          const box = element.getBoundingClientRect();
+          return [...element.querySelectorAll('[role="menuitem"]')].filter((item) => {
+            const { top, bottom } = item.getBoundingClientRect();
+            return top < Math.max(0, box.top) || bottom > Math.min(window.innerHeight, box.bottom);
+          }).map((item) => item.innerText.trim());
+        });
+        await settle(async () => (await cut()).length === 0);
+        const missing = await cut();
+        // One is enough to fail on: each more would wait its ten seconds.
+        if (!expect('M', missing.length === 0, `lesson ${index + 1}, button at the ${block}: every action is on the screen (not: ${missing.join(', ')})`)) return;
+        await page.keyboard.press('Escape');
+        await settle(async () => await menu.count() === 0);
+      }
+    }
   },
 
   async retry(page) {

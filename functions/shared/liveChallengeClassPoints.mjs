@@ -345,7 +345,7 @@ async function deliverClassPointsAward(db, award) {
     const accountSnap = await transaction.get(accountRef);
     const existingAccount = accountSnap.exists ? accountSnap.data() : null;
     const baseAccount = existingAccount || emptyAccount({ studentId, classId });
-    const authContext = classPointsAuthorizationContext({ classRecord: roster.classRecord, existingRecord: existingAccount });
+    const authContext = classPointsAuthorizationContext({ classRecord: roster.classRecord, existingRecord: existingAccount, studentRecord: roster.gradeData });
 
     const transactionData = {
       schemaVersion: CLASS_POINTS_SCHEMA_VERSION,
@@ -401,7 +401,7 @@ async function deliverGrantAward(db, award, { nowMs = Date.now() } = {}) {
     const roster = await readRosterInTransaction(transaction, db, { classId, studentId });
     if (!roster.valid) return { outcome: AWARD_OUTCOME.SKIPPED, skipReason: roster.reason };
 
-    const authContext = classPointsAuthorizationContext({ classRecord: roster.classRecord, existingRecord: null });
+    const authContext = classPointsAuthorizationContext({ classRecord: roster.classRecord, existingRecord: null, studentRecord: roster.gradeData });
     const awardedAt = new Date(nowMs).toISOString();
     const days = Number(award.expiresInDays);
     const expiresAt = Number.isInteger(days) && days > 0 ? new Date(nowMs + days * 86400000).toISOString() : null;
@@ -607,6 +607,7 @@ export async function removeStudentFromAchievementJob(db, ref, studentId, { onJo
   return { deleted: changed.deleted };
 }
 
+const JOBS_AT_ONCE = 10;
 /** Permanent student deletion lifecycle hook: the student out of every job that lists them. */
 export async function cleanupStudentLiveChallengeAchievements(db, studentId, { onJob = null } = {}) {
   if (!db || !studentId) return { jobsUpdated: 0, jobsDeleted: 0 };
@@ -617,12 +618,15 @@ export async function cleanupStudentLiveChallengeAchievements(db, studentId, { o
   let jobsUpdated = 0;
   let jobsDeleted = 0;
 
-  for (const { ref } of jobsSnap.docs) {
+  // Several jobs at a time, each in its own transaction.
+  for (let start = 0; start < jobsSnap.docs.length; start += JOBS_AT_ONCE) {
     // eslint-disable-next-line no-await-in-loop
-    const changed = await removeStudentFromAchievementJob(db, ref, studentId, { onJob });
-    if (!changed) continue;
-    if (changed.deleted) jobsDeleted += 1;
-    else jobsUpdated += 1;
+    const done = await Promise.allSettled(jobsSnap.docs.slice(start, start + JOBS_AT_ONCE)
+      .map(({ ref }) => removeStudentFromAchievementJob(db, ref, studentId, { onJob })));
+    const failed = done.find(({ status }) => status === 'rejected');
+    if (failed) throw failed.reason;
+    jobsDeleted += done.filter(({ value }) => value?.deleted === true).length;
+    jobsUpdated += done.filter(({ value }) => value?.deleted === false).length;
   }
   return { jobsUpdated, jobsDeleted };
 }

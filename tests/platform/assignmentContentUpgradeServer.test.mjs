@@ -233,7 +233,7 @@ test('preview wraps the full server path and logs unexpected failures instead of
   const firstFirestoreRead = preview.indexOf('db.collection("assignments")');
   assert.ok(tryIndex >= 0 && firstFirestoreRead > tryIndex, 'preview should enter try/catch before Firestore reads');
   assert.match(preview, /logger\.error\("Content V2 upgrade preview failed"/);
-  assert.match(preview, /MathMaster could not preview this Content V2 upgrade/);
+  assert.match(preview, /MathMaster could not show what this update would change/);
 });
 
 
