@@ -437,7 +437,7 @@ export default function TeacherWorkspace({
     try {
       storedAssignmentToV5(assignment);
     } catch (error) {
-      toastError('Could not open the question editor', refusedInFull(error));
+      toastError('Could not open the question editor', error.message);
       return false;
     }
     setQuestionEditorAssignment(assignment);

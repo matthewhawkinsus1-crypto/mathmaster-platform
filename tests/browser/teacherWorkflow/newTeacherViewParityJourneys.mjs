@@ -383,6 +383,33 @@ const JOURNEYS = [
     if (await page.getByRole('button', { name: /^Save/ }).count()) throw new Error('with no connection, a setting that was not read can be saved');
     if (await stored() !== kept) throw new Error('a setting changed with no connection');
   }],
+  ['weeklyGoalOfItsClass', 'Weekly Path shows and saves the chosen class\'s own goal', async (page, done) => {
+    const goal = (id) => page.evaluate((classId) => window.__mmHarnessStore.get('settings/weeklyPathGoals')?.byClass?.[classId] || null, id);
+    const saved = (id) => page.waitForFunction((classId) => window.__mmHarnessStore.get('settings/weeklyPathGoals')?.byClass?.[classId], id, { timeout: WAIT });
+    const chooser = page.locator('.tn-class__select');
+    await place(page, 'plan');
+    await tab(page, 'Weekly Path');
+    const due = page.locator('select').filter({ hasText: 'Tuesday' }).first();
+    const sessions = page.getByRole('button', { name: '6', exact: true });
+    await due.waitFor({ timeout: WAIT });
+    const first = await chooser.inputValue();
+    const second = await chooser.locator('option').evaluateAll((options, not) => options.map((option) => option.value).find((value) => !['__all__', not].includes(value)), first);
+    const before = await due.inputValue();
+    await due.selectOption({ index: 4 });
+    await sessions.click();
+    await page.waitForFunction((id) => window.__mmHarnessStore.get('settings/weeklyPathGoals')?.byClass?.[id]?.sessions === 6, first, { timeout: WAIT });
+    const changed = await goal(first);
+    await chooser.selectOption(second);
+    if (await due.inputValue() !== before) throw new Error('the goal on screen is not the chosen class\'s');
+    await done('weekly-goal-second-class');
+    await page.getByRole('checkbox', { name: /Intervention mode/ }).click();
+    await saved(second);
+    const own = await goal(second);
+    if (own.sessions === 6 || String(own.dueDayOfWeek) === String(changed.dueDayOfWeek)) throw new Error('the goal saved is not the chosen class\'s');
+    if (JSON.stringify(await goal(first)) !== JSON.stringify(changed)) throw new Error('the first class\'s goal changed');
+    await chooser.selectOption(first);
+    if (await due.inputValue() !== String(changed.dueDayOfWeek)) throw new Error('the first class\'s own goal is not shown again');
+  }],
   ['savesRefused', 'A save that was refused says so in plain words, and the screen shows what is stored', async (page, done) => {
     const faults = (set) => page.evaluate((lists) => window.__mmHarnessStore.faults.set(lists), set);
     const plain = async (where) => {
@@ -398,20 +425,12 @@ const JOURNEYS = [
     await page.getByText('The weekly goal is what it was. Try again.').waitFor({ timeout: WAIT });
     if (await due.inputValue() !== before) throw new Error('a refused weekly goal stays on screen as if it had been saved');
     await done('refused-goal');
-    // A change made in one class stays in that class.
-    const goals = () => page.evaluate(() => window.__mmHarnessStore.get('settings/weeklyPathGoals')?.byClass || {});
-    const chooser = page.locator('.tn-class__select');
-    const first = await chooser.inputValue();
-    const second = await chooser.locator('option').evaluateAll((options, not) => options.map((option) => option.value).find((value) => !['__all__', not].includes(value)), first);
-    await faults({});
+    // Two changes before either is answered, both refused: back to what is stored, not to the first of them.
+    await faults({ holdWrites: ['*'], refuseWrites: ['*'] });
+    await due.selectOption({ index: 3 });
     await due.selectOption({ index: 4 });
-    await page.waitForFunction((id) => window.__mmHarnessStore.get('settings/weeklyPathGoals')?.byClass?.[id], first, { timeout: WAIT });
-    await chooser.selectOption(second);
-    if (await due.inputValue() !== before) throw new Error('a class\'s weekly goal is not its own');
-    await page.getByRole('checkbox', { name: /Intervention mode/ }).click();
-    await page.waitForFunction((id) => window.__mmHarnessStore.get('settings/weeklyPathGoals')?.byClass?.[id], second, { timeout: WAIT });
-    if (String((await goals())[second].dueDayOfWeek ?? '') === String((await goals())[first].dueDayOfWeek)) throw new Error('a class\'s weekly goal is not its own');
-    await chooser.selectOption(first);
+    await page.evaluate(() => window.__mmHarnessStore.faults.release());
+    await page.waitForFunction(([select, value]) => select.value === value, [await due.elementHandle(), before], { timeout: WAIT });
     await faults({ refuseWrites: ['*'] });
     await place(page, 'class');
     await tab(page, 'Attendance');
@@ -465,6 +484,28 @@ const JOURNEYS = [
     await room.getByRole('button', { name: 'Try again' }).click();
     await counts.waitFor({ timeout: WAIT });
   }, BASE.replace('&p3Over=1', '&holdReads=presence')],
+  ['assignmentsUnread', 'Signed in with no connection and nothing kept: the assignments are "not read", never "none yet"', async (page, done) => {
+    await page.goto(page.url().replace(/\?.*/, '?p3Over=1&cacheReads=assignments'), { waitUntil: 'load' });
+    const said = page.getByText('Your assignments could not be read, so none are shown.');
+    await said.waitFor({ timeout: 60_000 });
+    const never = async (where) => {
+      const wrong = /No assignments (yet|here yet|match)/.exec(await page.locator('main').innerText());
+      if (wrong) throw new Error(`${where} says "${wrong[0]}" of assignments nobody read`);
+      if (!await said.isVisible()) throw new Error(`${where} does not say they were not read`);
+    };
+    await place(page, 'plan');
+    await tab(page, 'Library');
+    await page.getByText('Your assignments could not be read.', { exact: true }).waitFor({ timeout: WAIT });
+    await never('Library');
+    await done('assignments-unread-library');
+    await tab(page, 'Assignments');
+    await page.getByText('Your assignments could not be read', { exact: true }).waitFor({ timeout: WAIT });
+    await never('Assignments');
+    await page.evaluate(() => window.__mmHarnessStore.faults.set({}));
+    await page.getByRole('alert').filter({ hasText: 'Your assignments' }).getByRole('button', { name: 'Try again' }).click();
+    await said.waitFor({ state: 'detached', timeout: WAIT });
+    await page.locator('[data-assignment-card]').first().waitFor({ timeout: WAIT });
+  }],
   ['reviewUnread', 'To review and Home say what could not be read, and Try again asks for all of it', async (page, done) => {
     await place(page, 'students');
     await page.locator('.tn-home').waitFor({ state: 'detached', timeout: WAIT });

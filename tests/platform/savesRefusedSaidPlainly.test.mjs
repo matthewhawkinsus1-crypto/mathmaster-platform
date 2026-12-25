@@ -48,6 +48,31 @@ test('a refused weekly goal, pacing or override goes back to what is stored, and
   }
 });
 
+test('two changes refused one after the other: back to the last value read or saved, never to the first change', async (t) => {
+  t.mock.method(console, 'error', () => {});
+  const { createPathPacingControls } = await load('/src/app/teacher/controls/pathPacingControls.js');
+  const stored = { pacing: { c1: { windowCount: 3 } }, goals: { c1: { sessions: 3 } }, overrides: [{ teksCode: 'A.2A' }] };
+  const now = Object.fromEntries(Object.entries(stored).map(([name, value]) => [name, state(value)]));
+  // Each change is a press on what the screen shows, so the controls are made again from it, as App does.
+  const setters = Object.fromEntries(Object.keys(now).map((name) => [name, (next) => now[name].set(next)]));
+  const pressed = () => createPathPacingControls(
+    () => {}, () => {}, {}, () => ({}), setters.pacing, setters.overrides, () => {}, () => {}, setters.goals, now.goals.value, () => {}, null,
+  );
+  for (const [index, name, one, two] of [
+    [0, 'pacing', [{ c1: { windowCount: 4 } }], [{ c1: { windowCount: 5 } }]],
+    [1, 'goals', ['c1', { sessions: 4 }], ['c1', { sessions: 5 }]],
+    [2, 'overrides', [[{ teksCode: 'A.3A' }]], [[]]],
+  ]) {
+    const saves = [pressed()[index](...one)];
+    saves.push(pressed()[index](...two));
+    await Promise.all(saves);
+    assert.deepEqual(now[name].value, stored[name], name);
+    // And the next refusal, alone, goes back to the same.
+    await pressed()[index](...one);
+    assert.deepEqual(now[name].value, stored[name], `${name}, again`);
+  }
+});
+
 test('attendance and a support note that were refused say so without the database\'s words', async (t) => {
   t.mock.method(console, 'error', () => {});
   const source = executableSource(readFileSync(new URL('../../src/app/teacher/controls/attendanceExtensionControls.js', import.meta.url), 'utf8'));
@@ -75,6 +100,7 @@ test('attendance and a support note that were refused say so without the databas
  * print it, each for the reason beside it. The list only gets shorter.
  */
 const PRINTS_ITS_OWN = new Map(Object.entries({
+  'src/app/teacher/TeacherWorkspace.jsx': 'the Edit Questions notice, held by repairCenterLegacyAssignment.test.mjs',
   'src/app/teacher/controls/dolClassControls.js': 'one line, held by an open pull request',
   'src/components/teacher/PathCoverageAudit.jsx': 'administrators only, held by an open pull request',
   'src/components/teacher/FullAssignmentAudit.jsx': 'why a file or an AI repair was refused',

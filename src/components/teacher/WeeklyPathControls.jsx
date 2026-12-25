@@ -84,7 +84,7 @@ export default function WeeklyPathControls({
   const activeClass = classes.find((entry) => entry.classId === selectedClassId) || classes[0] || null;
   const honors = String(activeClass?.courseLevel || '').toLowerCase() === 'honors';
   const stored = goalsByClass?.[activeClass?.classId] || null;
-  // The chosen class's own goal, always: the workspace shows a change at once and puts a refused one back.
+  // The chosen class's own goal, always.
   const config = useMemo(
     () => normalizeWeeklyGoalConfig(stored || {}, { honors }),
     [stored, honors],

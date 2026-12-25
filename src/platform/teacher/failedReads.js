@@ -7,6 +7,7 @@
  * that works. 'studentRecords': every student's grades. 'retests': the Retest
  * and Recovery follow-ups. 'presence': who is working now, refused for every
  * student; 'presence:waiting' until each student's has answered once.
+ * 'assignments': the assignments, on a device with no connection and none kept.
  * 'setting:…': a shared setting read at sign-in (App.jsx). One that was not read
  * is shown as not read, and is never saved over (app/teacher/unreadSetting.js).
  */

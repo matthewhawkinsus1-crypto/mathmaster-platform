@@ -11,18 +11,30 @@ import { SUPPORT_EVENT_KIND, SUPPORT_EVENT_STAGE } from '../../../platform/teach
 import { refusedInWords } from '../refusedInWords.js';
 
 /*
- * The new value shows at once, and a REFUSED save puts the old one back and
- * says so: the pop-up goes away, and a value left on screen reads as saved.
- * Not put back if something newer replaced it in the meantime.
+ * The new value shows at once, and a REFUSED save puts back the last value READ
+ * OR SAVED and says so: the pop-up goes away, and a value left on screen reads
+ * as saved. With two changes on their way at once, that is not the value before
+ * the last press, which may itself have been refused.
  */
+const onTheirWay = new WeakMap();
 const showUntilRefused = (setValue, next) => {
-  let before;
-  let known = false;
+  const held = onTheirWay.get(setValue) || { count: 0, known: false, stored: undefined };
+  onTheirWay.set(setValue, held);
+  held.count += 1;
   setValue((current) => {
-    if (!known) { before = current; known = true; }
+    if (!held.known) { held.stored = current; held.known = true; }
     return next;
   });
-  return () => { if (known) setValue((current) => (current === next ? before : current)); };
+  const settled = () => { held.count -= 1; if (!held.count) onTheirWay.delete(setValue); };
+  return {
+    saved: () => { held.stored = next; held.known = true; settled(); },
+    refused: () => {
+      const { known, stored } = held;
+      // Something newer is on screen: its own answer decides.
+      if (known) setValue((current) => (current === next ? stored : current));
+      settled();
+    },
+  };
 };
 
 export function createPathPacingControls(
@@ -32,12 +44,13 @@ export function createPathPacingControls(
 ) {
   const handleSavePacing = async (next) => {
     if (refusedAsUnread('path', toastError)) return;
-    const putBack = showUntilRefused(setPacingByClass, next);
+    const change = showUntilRefused(setPacingByClass, next);
     setPacingBusy(true);
     try {
       await saveClassPacing(next);
+      change.saved();
     } catch (error) {
-      putBack();
+      change.refused();
       toastError('Pacing not saved', 'Pacing is what it was. Try again.');
       console.error(error);
     } finally {
@@ -51,12 +64,13 @@ export function createPathPacingControls(
     // see it move immediately; a failed write puts the old
     // value back and says so, never silently.
     const next = { ...weeklyGoalsByClass, [classId]: config };
-    const putBack = showUntilRefused(setWeeklyGoalsByClass, next);
+    const change = showUntilRefused(setWeeklyGoalsByClass, next);
     setWeeklyGoalBusy(true);
     try {
       await saveWeeklyGoalSettings(next);
+      change.saved();
     } catch (error) {
-      putBack();
+      change.refused();
       toastError('Weekly goal not saved', 'The weekly goal is what it was. Try again.');
       console.error(error);
     } finally {
@@ -66,12 +80,13 @@ export function createPathPacingControls(
 
   const handleSaveOverrides = async (next) => {
     if (refusedAsUnread('path', toastError)) return;
-    const putBack = showUntilRefused(setSkillOverrides, next);
+    const change = showUntilRefused(setSkillOverrides, next);
     setPacingBusy(true);
     try {
       await saveSkillOverrides(next);
+      change.saved();
     } catch (error) {
-      putBack();
+      change.refused();
       toastError('Override not saved', 'The skill overrides are what they were. Try again.');
       console.error(error);
     } finally {

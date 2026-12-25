@@ -3,6 +3,7 @@ import { formatDateTime } from '../../assignmentLifecycle.js';
 import { groupAssignmentsByGradingPeriod } from '../../platform/student/gradingPeriods.js';
 import { orderClassesForGradebook, suggestGradebookAssignmentId } from '../../platform/teacher/gradebookScope.js';
 import { PASSING_DISPLAY_THRESHOLD } from '../../platform/teacher/assignmentProgress.js';
+import { useAssignmentsUnread } from './AssignmentsUnread.jsx';
 import './teacherWorkspace.css';
 
 /*
@@ -98,6 +99,7 @@ export default function GradebookAssignmentBar({
   ] : [];
 
   // Said when a filter is pressed, not when a score arrives: the table changes far from the button.
+  const assignmentsUnread = useAssignmentsUnread();
   const [said, setSaid] = useState('');
   const filterBy = (key) => {
     const { value, label } = stats.find((stat) => stat.key === key);
@@ -118,7 +120,7 @@ export default function GradebookAssignmentBar({
             disabled={disabled}
             onChange={(event) => onSelectAssignment?.(event.target.value || null)}
           >
-            <option value="">{assignments.length ? 'Choose an assignment…' : 'No assignments yet'}</option>
+            <option value="">{assignments.length ? 'Choose an assignment…' : assignmentsUnread ? 'Assignments not read' : 'No assignments yet'}</option>
             {groups.map((group) => (
               <optgroup key={group.period.id} label={`${group.period.isCurrent ? 'Current · ' : ''}${group.period.label}${group.period.archived ? ' (closed)' : ''}`}>
                 {group.assignments.map((assignment) => (

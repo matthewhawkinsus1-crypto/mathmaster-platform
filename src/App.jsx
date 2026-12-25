@@ -1840,6 +1840,8 @@ function App() {
     // Asks by district with the role-wide lists' switch on (the same query as
     // the held sign-in listener below and the live list, useAssignmentListeners.js).
     const querySnapshot = await getDocs((globalThis.__QUERIES_ASK_BY_DISTRICT__ ? query(collection(db, 'assignments'), ...db.callerDistrictWhere()) : collection(db, 'assignments')));
+    // None, from a device with no connection and nothing kept, is not "no assignments".
+    if (querySnapshot.empty && querySnapshot.metadata?.fromCache) readFailed('assignments', fetchAssignments); else readSettled('assignments');
     const fetchedAssignments = [];
     querySnapshot.forEach((assignmentDoc) => {
       fetchedAssignments.push({ id: assignmentDoc.id, ...assignmentDoc.data() });

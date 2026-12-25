@@ -2,31 +2,32 @@
 
 Branch `claude/lane-empty-loading-error-states`. Audit: audit one. What every screen of the new teacher view and the new student view says when there is nothing, when a read is slow, refused, or has no connection, and when a save fails. Newest entry on top.
 
-## 25 December 2026, 17:24 UTC: the settings guard cut alone, to land first; four more on top of it. In their checks, NOT READY yet
+## 25 December 2026, 18:02 UTC: the settings guard, then the weekly goal, each cut alone to land first; four more on top. NOT READY yet: browser jobs running
 
-**All five were cut again in a new order; use only the hashes below.** The guard needs none of the others. It now also holds with no connection at sign-in (audit one's finding). In the other four, two near-test failures are cured: listeners asked again are released by their own effect (`listenerLifecycleGuard`), and a TEAMS sentence another check holds is `main`'s again (`teamsSyncRemovalBatch`).
+**Audit one:** the guard: take, and first. Of the others it asked three things, all done here. The weekly goal is its own patch. A refused weekly goal, pacing or override goes back to the last value read or saved, also when two changes were on their way; a unit test and the journey hold it, and the unit test fails with the earlier code. Assignments that were not read (signed in with no connection, nothing kept) are said to be not read. The Edit Questions notice is `main`'s again (`repairCenterLegacyAssignment.test.mjs`). The guard's own bytes have not changed since the audit read them.
 
 Base: `main` `ec2d0ec5700ad47fd8972fba3ffc81d9eded20b2`. They apply in this order.
 
 | Patch | sha256 | Tree after |
 | --- | --- | --- |
 | `slice-patches/SETTINGS-NOT-SAVED-OVER.patch` (the settings guard: detail with the owner. **Alone, first**) | `1a13690c45ffed7a0a53ca827329aac3533a89f849342a1f8f6de72365346893` | `b5ed3469bee23489cbd384036229c7711f570b45` |
-| `slice-patches/NOT-READ-IS-NOT-NONE.patch` (teacher's screens) | `9d6d73b9a2fb1c66af78ed30e6a87184800153f6939ce330c8316df9cec82200` | `879626eed25bcc6c426c1cf36746825be352aa80` |
-| `slice-patches/STUDENT-NOT-READ-IS-NOT-NONE.patch` (student's screens, sign-in) | `fea1b79b3ba15e53f5b8e8de323142c6c12be2b210f013a75f5285b7fbf7d9d5` | `92fca714cb1f2f83d0c442580c5dcd63280651df` |
-| `slice-patches/REFUSED-SAVES-SAID-PLAINLY.patch` (refused saves, each class's own weekly goal, no connection) | `e58c70cf6a5a9c2c4b88089662eda3610aa51592371075633b4de77fccc414c5` | `5aa197b8aea298dfa36a8f11c9f358789100b644` |
-| `slice-patches/EMPTY-SCHOOL-SENTENCES.patch` (empty Library and Gradebook) | `50a51e6a2fccc18024a149b3f485d6737c8c306a7e3f9ff581856a7e2aa99b6d` | `61299ec1c8041e55d8f0f235800f6333a0269df9` |
+| `slice-patches/WEEKLY-GOAL-OF-ITS-CLASS.patch` (Weekly Path shows and saves the chosen class's own goal. **Alone, second**) | `eb77134d2569103d0b74926e014e74dcd10178512349317f2d38fc25d3407004` | `ea4a7a60b8a86521ed037d626cedd5a90c5b41d1` |
+| `slice-patches/NOT-READ-IS-NOT-NONE.patch` (teacher's screens) | `8fd382a338ad4780939ba3ec74835bc1a4ee25c4b6e95004940ab2c33bb927bb` | `8c8ee0c1f462edfbef992ff70d9968969a6b81e1` |
+| `slice-patches/STUDENT-NOT-READ-IS-NOT-NONE.patch` (student's screens, sign-in) | `fea1b79b3ba15e53f5b8e8de323142c6c12be2b210f013a75f5285b7fbf7d9d5` | `2b76db03936e5572d09f799e7c58d19b03c5819c` |
+| `slice-patches/REFUSED-SAVES-SAID-PLAINLY.patch` (refused saves, no connection) | `4b666d3a20b3350e105594467d75f9ef2fc5c6dd411daf56677e708fe5445dd1` | `452e4157d68e5720ca81c1dea43e688876b19261` |
+| `slice-patches/EMPTY-SCHOOL-SENTENCES.patch` (empty Library and Gradebook, assignments not read) | `a61769cd52ed0b7de6abfb787af8d63f5b5e07fc24df11537b6db9f64d2f2e86` | `95a497a971c19b5fc21a52e7171ee8a604ce63d2` |
 
-**What ran:** the five applied in order on `main`'s tip give exactly those trees. Switch ledger over the whole set in one step: exit 0, 46 hunks in 9 files for the guard alone and 331 in 73 for all five, none unexplained; `switchLedger.test.mjs` 14 of 14. Lint 0. Theme colours audit passed. The new browser journeys `savesRefused` and `presenceUnread` passed at 1366 and 390. The new unit tests of the first four patches, 16 of them, are all red on `main`.
+**What ran:** the six applied in order on `main`'s tip give exactly those trees. Switch ledger over the whole set in one step: exit 0, 46 hunks in 9 files for the guard alone, 51 in 10 with the weekly goal, 344 in 76 for all six, none unexplained; `switchLedger.test.mjs` 14 of 14. Lint 0. Theme colours audit passed. The new browser journeys `savesRefused` and `presenceUnread` passed at 1366 and 390. The new unit tests of the first four patches, 16 of them, are all red on `main`.
 
 **First load, `npm run budget:exact`, `main` then the end tree of the first four:** sign-in 134.0, 134.2 KB; student Home 649.8, 650.8 KB; teacher Home 763.6, 766.2 KB. Within the baseline.
 
-**Still running or owed:** on the guard's tree alone, the near platform tests, then CI's `polish-screens` and `teacher-new-view`; after them the same on the whole set; the audit's word. The guard's own journey `settingsUnread` passed at 1366 and 390 on its tree, and fails with the no-connection fix taken out.
+**The guard's tree:** near platform tests, 765 files, none failed. **Still running or owed:** `polish-screens` and `teacher-new-view` on the guard's tree, then on the weekly goal's; the near tests and seven browser jobs on the whole set; the audit's word on the weekly goal and on the last four.
 
 **One check edited (named up front):** `tests/platform/teamsSyncPanel.test.mjs` line 121. Old: `ready={stateLoaded}`. New: `ready={stateLoaded && recordsRead}`. Stricter: nothing is sent to TEAMS before the students' grades are read, as well as the export history. `main`'s own copy of that check is red on the patched app at that one line.
 
 **No server function, rule or index is touched.** Files other open work also changes: `TeacherWorkspace.jsx` (#1003, #1005), `App.jsx`, `StudentDashboardView.jsx`, `StudentIdentityBar.jsx` and `StudentRewardsCenter.jsx` (#1005). The lines are different ones, but a join is likely if they land first.
 
-### Questions for the owner (all five patches are OWNER-GATED)
+### Questions for the owner (all six patches are OWNER-GATED)
 
 | # | Question | Recommendation |
 | --- | --- | --- |
@@ -64,6 +65,7 @@ Base: `main` `ec2d0ec5700ad47fd8972fba3ffc81d9eded20b2`. They apply in this orde
 | Under the new view's top bar | "No internet connection. What you see may be out of date, and a change is not saved until the connection is back." |
 | Home and Live room, statuses on their way | "Checking who is working…", after 12 seconds "Still loading who is working…" |
 | Library and Gradebook, nothing in them | "No assignments yet. Create one under Assignments and it shows here.", "No assignments yet", "This class has no students yet." |
+| Every teacher screen, the assignments not read | "Your assignments could not be read, so none are shown. Try again"; in the lists "Your assignments could not be read", "They show here once they are read.", "Assignments not read" |
 
 ## Polish notes
 
@@ -94,7 +96,7 @@ Pictures: `docs/handoffs/lanes/empty-loading-error-states/pictures/`. All on `ma
 | 21. Students, a teacher with classes and no student (`17`) | "No students match that search." Nobody searched. Not fixed: `StudentsRoster.jsx` is #1003's until it lands | yes | teacher | StudentsRoster.jsx | an emptied school |
 | 22. Students, the grades refused or on their way | "Establishing Baseline" beside every student. Not fixed, for the same reason | yes | teacher | StudentsRoster.jsx | Algebra II, Period 3 |
 | 23. Student, My Path, no connection | "0 of 48 skills mastered" under "Can't reach MathMaster right now". Not touched: #1003 and #1006 hold those files | yes | student | MyMathPathApp.jsx | Oakley Garza |
-| 24. Plan, Weekly Path, choosing another class | The chosen class's own goal is not what shows. Detail with the lanes lead. **Fixed**, fourth | yes | teacher | WeeklyPathControls.jsx | the test school |
+| 24. Plan, Weekly Path, choosing another class | After a class's weekly goal is changed, another class shows a goal that is not its own. The rule: a class's goal is only ever its own. **Fixed**, alone | yes | teacher | WeeklyPathControls.jsx | the test school |
 | 25. Attendance, support notes, Contact, a save refused (`20`, `22`) | "Missing or insufficient permissions." The same could show on some 30 other teacher screens. **Fixed**, fourth, with a test that lists the eight files that still print an error's own text and why | yes | teacher | attendanceExtensionControls.js, ParentContactCenter.jsx and others | every write refused |
 | 26. Weekly Path, Pacing, a save refused (`21`) | "The change is showing locally but did not reach the server", and the new value stays on screen as if saved. **Fixed**, fourth | yes | teacher | pathPacingControls.js | the same |
 | 27. Contact, Save contact with no answer yet (`23`) | Nothing says it is being saved, and nothing stops a second press, which writes a second contact (read in the code, not pressed). **Fixed**, fourth | yes | teacher | ParentContactCenter.jsx | writes held |
@@ -102,4 +104,5 @@ Pictures: `docs/handoffs/lanes/empty-loading-error-states/pictures/`. All on `ma
 | 29. Home in class, the statuses only slow (`24`; refused, `25`) | "0 working, 8 not started" of students at work. **Fixed**, fourth | yes | teacher | next/NewTeacherHome.jsx | the class in session, reads held |
 | 30. Student, no connection, work not sent yet | "Offline, your work is saved on this device and will send when you reconnect" (as `main` says it). True; not changed | no | student | saveStatusModel.js | read in the code, not walked |
 | 31. Plan, Library, a school with no assignments (`26`) | "No assignments match this filter." No filter is on. The Gradebook's chooser asks for an assignment when there is none. **Fixed**, fifth | yes | teacher | AssignmentLibraryBase.jsx 371, GradebookAssignmentBar.jsx 121, 152 | the test school with its assignments taken out |
+| 33. Library, Assignments, Gradebook, signed in with no connection and nothing kept (`27`) | "No assignments yet" of assignments nobody read (audit one's finding, in this lane's own new words). **Fixed**, last | yes | teacher | AssignmentLibraryBase.jsx, assignmentsTabView.jsx, GradebookAssignmentBar.jsx | the assignments' read answered by an empty cache |
 | 32. Home, the class list refused at sign-in | "No classes yet… Only an administrator can create one." of a teacher who has four. It does add "If you should have a class, reload this page." Not touched: that screen is the first-hour lane's | yes | teacher | next/NewTeacherHome.jsx | the classes read refused |
