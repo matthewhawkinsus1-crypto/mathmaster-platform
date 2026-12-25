@@ -10,6 +10,7 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 
 | Patch | sha256 | Base | Tree | Verdict |
 | --- | --- | --- | --- | --- |
+| ROW-641-NOT-STARTED-ONE-LINE, second cut (grades 6 to 8 lane, at `21f277109`) | `585b6dc61e6e05f8…` | main `ec2d0ec5700a` | `02dbd91abc9f` (matches) | **TAKE; the owner's Q504, and his yes to the bytes: teacher Home +596, student Home +11, sign-in 0 (my measure; the lane's is +593 and +10).** My change is made: the rule is in a teacher file. The press-height check now asks for 44 px. The Home badge check that failed in the lane's run fails four at a time on main's own code here too, 12 of 12, and passes alone: load, not this patch. Ledger 0, lint 0 |
 | Public pages lane's second cuts of rows 655, 659 and 669, over ROW-665 (`cf6e4985e811…`, unchanged), at `353734f89` | `5aa87d4edc1e…`, `19039e2a0590…`, `00f45b66c52a…` | main `ec2d0ec5700a` then row 665 (`997656c72ac8`); also main alone | `822c968d4fd3`, `7cbbae9a5552`, `95dd836b1dc1`; without 665 `90b09986e890`, `9c3e7898157f`, `bdbac79df091` (all match) | **655: TAKE once the owner says yes. 659: TAKE once the owner says yes; the dangling colon is gone and a test holds it. 669: TAKE once the owner says yes to the line and its bytes, now stated (+462 teacher Home, +18 student Home).** One program line differs from the cut I read. Ledger from main 0, lint 0 |
 | ROW-609-ON-MAIN, row 609 alone (new courses lane, at `253b82004`); MASTERY-PAGE-ON-MAIN is withdrawn and the public pages lane keeps row 665 | `434ef7a624d8…` | main `ec2d0ec5700a` | `732e37d1beb2` (matches); with ROW-665 (`cf6e4985e811…`) in either order `0b2e16927e4b` | **TAKE; the owner's Q502. The clash is settled.** Its program lines are those of the join I took, and with row 665 the two program files are the same blobs as before. Ledger 0 alone and with row 665; lint 0 |
 | Live Challenge lane's recut on main `ec2d0ec5700a`, `slice-patches/ready/` at `0db812610`: files 1 to 7 and 10 (8 and 9 are audit nine's) | `b749ee942c9e…`, `dcaccf312ef4…`, `1e69f9f0ecf7…`, `45e257297a42…`, `5108cb4612db…`, `740f555167d4…`, `38b0264d02bd…`, 10: `b990179b6d0a…` | main `ec2d0ec5700a` | `990b3adf1673`, `d0941243e12c`, `ef85328da2fb`, `46860fe21264`, `5a1bf001d262`, `05267f3bd6d6`, `18b751981060`; after 8, 9, 10: `76f605ac17ce` (all match) | **Files 1 to 7: the lane's comparison is right; my TAKEs stand, with the owner's yes where the lane's table names it. File 10: TAKE once the owner says yes to the words.** No program line differs from the cuts I took. Ledger from main in one step 0. Lint 0. One test title reworded, none lost. Five browser checks pass on the end tree (hundred-and-tenth round) |
@@ -7167,6 +7168,50 @@ The five changed platform test files: 132 of 132.
 
 **Not checked again:** the browser checks, the faults put back and the bytes; they were done on the first
 cut, and the one line that changed is held by a unit test. No full suite.
+
+## Row 641, second cut, 25 December
+
+Grades 6 to 8 lane at `21f277109`, `585b6dc61e6e05f8…`. On main `ec2d0ec5700a` it gives `02dbd91abc9f`, as
+stated. Ledger 0. Lint 0.
+
+**Against the first cut:** `onlyNotStarted` moved, word for word, from `src/livePresence.js` to the new
+`src/platform/teacher/onlyNotStarted.js`, read only by the live monitor. The line's style lost
+`minHeight: 44` and `boxSizing` and its padding went from 8 to 9 px. The journey now asks for 44 px or more.
+The unit test reads the rule from its new file. Nothing else in the program changed. Unit tests 18 of 18;
+the new journey 34 of 34.
+
+**Bytes** (fixed stamps, gzip, names normalised), from main:
+
+| | Main | Second cut | |
+| --- | --- | --- | --- |
+| Sign-in | 135,626 | 135,626 | 0 |
+| Student Home | 654,613 | 654,624 | **+11** |
+| Teacher Home | 767,128 | 767,724 | **+596** |
+
+The first cut was +65 and +640. No file a student loads holds the rule. I did not find where the 11 come
+from; a shared file naming two more of its parts for the new file is my guess, not proved. The lane measures
++10 and +593.
+
+**The Home badge check** (`homeBadgeSaysOnlyWhatIsKnownJourneys.mjs`, not touched by this patch). The lane
+saw it fail once in polish-screens run four at a time. Here, one folder and one harness, only the program
+files swapped:
+
+| Program files | Alone | Four at a time, three rounds |
+| --- | --- | --- |
+| the patch | passes | 12 of 12 fail |
+| main's own | | 12 of 12 fail |
+| the patch again | | 12 of 12 fail |
+
+The failures are the same on both: "the class's students are there", after the check's fixed waits. It is
+the check under load, not the patch. My machine is slower under four than the lane's, so the rate differs.
+
+**For whoever keeps the walks, one line:** `homeBadgeSaysOnlyWhatIsKnownJourneys.mjs` waits fixed times
+(2.5, 3, 2 and 1.5 seconds) and fails when the machine is busy; on main too.
+
+**TAKE.** The owner's Q504 for the change; his yes by number is still needed for the bytes.
+
+**Not checked again:** the six faults of the first cut (the rule is word for word the same); the three
+changed journeys; the join with row 48; a full suite.
 
 ## A standing step from 23 December: workflow files must parse and keep their jobs
 
