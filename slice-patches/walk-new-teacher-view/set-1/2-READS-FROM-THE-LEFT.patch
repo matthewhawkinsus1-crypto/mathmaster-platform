@@ -1,0 +1,77 @@
+From 2be2024282a85a201d7b77634fe936541bcad003 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 15:53:21 +0000
+Subject: [PATCH 2/3] 2-READS-FROM-THE-LEFT
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNRBcnozzdFbfnRuob
+---
+ .../switch-ledger/notes/walk-reads-from-the-left.md   |  7 +++++++
+ .../src/components/teacher/next/teacherNext.css.json  |  3 ++-
+ src/components/teacher/next/teacherNext.css           |  5 ++---
+ .../teacherWorkflow/newTeacherViewParityJourneys.mjs  | 11 +++++++++++
+ 4 files changed, 22 insertions(+), 4 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/walk-reads-from-the-left.md
+
+diff --git a/docs/plans/switch-ledger/notes/walk-reads-from-the-left.md b/docs/plans/switch-ledger/notes/walk-reads-from-the-left.md
+new file mode 100644
+index 000000000..4739cb1fc
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/walk-reads-from-the-left.md
+@@ -0,0 +1,7 @@
++# Every screen of the new teacher view reads from the left (polish walk row 64)
++
++Box **a**, for the owner's yes: a visible change, in the new teacher view only. No words change.
++
++Live Challenge, Google Classroom, Math Tools, Schedule and the Gradebook before a class is chosen centred their titles and paragraphs; every other screen starts at the left. One rule replaces the two that did this for the Gradebook's table, Tests and Mastery.
++
++Held by the `left` journey in `tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs`.
+diff --git a/docs/plans/switch-ledger/src/components/teacher/next/teacherNext.css.json b/docs/plans/switch-ledger/src/components/teacher/next/teacherNext.css.json
+index 85965b3fd..fcd552f9d 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/next/teacherNext.css.json
++++ b/docs/plans/switch-ledger/src/components/teacher/next/teacherNext.css.json
+@@ -6,5 +6,6 @@
+ {"key":"70aa0f523ee26043","at":"+302,159","box":"a","what":"The new view only, and only where the system asks for less motion: Opening shows at once"},
+ {"key":"805c2d1a37aee137","at":"+15,3","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. On an upright iPad every screen starts at the top, and the tabs are all in sight up to 1240px"},
+ {"key":"cc4735338bb2c4ec","at":"+272","box":"a","what":"The new view only: whole grid headings, the note on Home, the Opening line, and no menus on paper"},
+-{"key":"d6e54342a0c1e82c","at":"+123","box":"a","what":"NEEDS THE OWNER'S YES. New view only (tn- class): the build line in the account menu"}
++{"key":"d6e54342a0c1e82c","at":"+123","box":"a","what":"NEEDS THE OWNER'S YES. New view only (tn- class): the build line in the account menu"},
++{"key":"f23100766c8b0a53","at":"+427,2","box":"a","what":"For the owner's yes. New teacher view only: every screen reads from the left (notes/walk-reads-from-the-left.md)"}
+ ]
+diff --git a/src/components/teacher/next/teacherNext.css b/src/components/teacher/next/teacherNext.css
+index b3d84cba9..9517d9629 100644
+--- a/src/components/teacher/next/teacherNext.css
++++ b/src/components/teacher/next/teacherNext.css
+@@ -424,9 +424,8 @@ html[data-teacher-view='new'] article[data-lesson-group] > .tw-stack { gap: 0 !i
+ .tn-needs__more > section { margin-bottom: 0; }
+ 
+ /* ------------------------------------------------------------ Gradebook, Tests and Mastery, tidied */
+-/* The same tables and tools as the classic view. These three read from the left, as every other screen here does. */
+-html[data-teacher-view='new'] .mm-dashboard-content:has([aria-label='Gradebook scores by student']) { text-align: left; }
+-html[data-teacher-view='new'] .mm-dashboard-content:has([data-screen]) { text-align: left; }
++/* The same tables and tools as the classic view. Every screen here reads from the left. */
++html[data-teacher-view='new'] .mm-dashboard-content { text-align: left; }
+ /* A gradebook row: the name and its band on one line where they fit, the ID under them; the activity's three facts on three lines. */
+ html[data-teacher-view='new'] [aria-label='Gradebook scores by student'] th { padding: 6px 8px !important; line-height: 1.25; font-size: calc(12.5 * var(--mm-px)); text-align: left; }
+ html[data-teacher-view='new'] [aria-label='Gradebook scores by student'] td { padding: 5px 8px !important; }
+diff --git a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
+index 8be46256e..47d1ee3bb 100644
+--- a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
++++ b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
+@@ -80,6 +80,17 @@ const JOURNEYS = [
+     await inSight('Mastery');
+     await done('tab-in-sight');
+   }],
++  ['left', 'every screen reads from the left: titles and paragraphs start at one edge', async (page, done) => {
++    for (const [at, name, title] of [['class', 'Live Challenge', 'Live Challenge'], ['setup', 'Google Classroom', /Google Classroom/], ['setup', 'Math Tools', /Math Tools/], ['setup', 'Schedule', /Schedule/], ['grading', 'Gradebook', /Gradebook/]]) {
++      await place(page, at);
++      await tab(page, name);
++      const heading = page.locator('.mm-dashboard-content').getByRole('heading', { name: title, level: 2 }).first();
++      await heading.waitFor({ timeout: WAIT });
++      const centred = await page.locator('.mm-dashboard-content').evaluate((root) => [...root.querySelectorAll('h2, h3, h4, p')].filter((node) => node.checkVisibility() && node.innerText.trim() && getComputedStyle(node).textAlign === 'center').map((node) => node.innerText.trim().slice(0, 40)));
++      if (centred.length) throw new Error(`${name} centres ${JSON.stringify(centred)}`);
++    }
++    await done('left');
++  }],
+   ['build', 'the account menu says which build this browser runs', async (page, done) => {
+     await page.locator('.tn-menu > summary').click();
+     await page.locator('.tn-menu [data-mathmaster-build]').filter({ hasText: /^Build \w+/ }).waitFor({ timeout: WAIT });
