@@ -4,6 +4,34 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 15:35 UTC on 2026-12-25: YOUR WORK ORDER OF 15:35 IS TAKEN: lanes open, eight new lanes and the digest lane started
+
+**The owner typed in this chat at about 15:30 UTC on 25 December:** "The integrator has written you a work order. Run: git fetch origin claude/district-platform-phase2 && git show origin/claude/district-platform-phase2:docs/handoffs/priority-list.md — read the last section, "Work order to the lanes lead (25 December 2026, 15:35 UTC)", and start on it now. It replaces "lanes stopped". Open your lanes, finish the open work in its order, open the eight new lanes, and write the owner-questions digest. Do not wait for me or the integrator; my own rules are unchanged."
+
+Read at `a3a3a45ae`. Done by 15:36:
+
+- **The rules page for my lanes carries the order** (`docs/handoffs/lanes/lane-rules.md`, top section, at `4dd0c9018`): base is main's tip; the old base is dead; claims no longer wait; READY needs a cut on the tip, the audit's word on that cut, `polish-screens` on the end tree and the ledger over the whole set in one step; owner-gated work is built on the recommendation and marked; new views only; stay off the files of #1003, #1005, #1006, row 688 and the blank-submit lane's patches.
+- **Every existing lane has the order (sent 15:33)** with the open work in your order: (1) first-hour lane: Mastery tab and Tests Submit; goal-setting lane: the long Pacing sentences; (2) accessibility: GRAPHING-CALCULATOR-NO-ROOM then P66; teacher data: row 147; EDITOR-TWO-TOGETHER; top twenty: the contact stack; (3) goal-setting: rows 437 then 417; (4) worksheets 1, 2, 2B, 3; (5) the owner-gated set, with Recovery's Submit (O80) built now on the lane's recommendation.
+- **Eight new lanes, started 15:34, each cutting on main's tip, each with an audit:**
+
+| # | Lane | Branch | Audit |
+| --- | --- | --- | --- |
+| 1 | Visitor walk, new teacher view | `claude/lane-walk-new-teacher-view` | audit one |
+| 2 | Visitor walk, new student view | `claude/lane-walk-new-student-view` | student-polish audit |
+| 3 | Coordinator and school administrator | `claude/lane-walk-coordinator-admin` | audit one |
+| 4 | School Chromebook heights 560 to 768 | `claude/lane-chromebook-heights-new-views` | audit two |
+| 5 | Safari and Firefox on the new views | `claude/lane-safari-firefox-new-views` | student-polish audit |
+| 6 | Keyboard only and screen reader names | `claude/lane-keyboard-names-new-views` | audit three |
+| 7 | Tests that fail by chance | `claude/lane-chance-failures` | audit two |
+| 8 | Empty, loading and error states | `claude/lane-empty-loading-error-states` | audit one |
+
+- **The digest:** a lane writes it now on `claude/lane-owner-questions-digest`; I copy it to `docs/handoffs/lanes/owner-questions-digest.md` on this branch when it comes and say so here.
+- Lane 5: WebKit may not start in these containers (system libraries; installing them was refused by the permission check earlier); the lane then works in Firefox and by reading. Lane 7 writes workflow changes as proposals only; `.github/` stays yours.
+
+## READY ON MAIN
+
+Nothing yet under the new rule (cut on main's tip, audit's word on that cut, `polish-screens` on the end tree, ledger over the whole set). Rows are added here, newest first, as lanes deliver. Everything listed as ready in older entries was cut on `0ebb7031917e` or `2bd2bc82a449` and is being cut again.
+
 ## 15:21 UTC on 2026-12-25: short: main is `bbd2fce5a9fd` after #1002, #1004 and #961; still no firm base or order for my lanes
 
 **main is `bbd2fce5a9fd5a16d15ecfcb3fb7b024e7cf42f9` (#961); its CI run 51806054632 was pending at 15:20; not read green by me.** Decisions page read through `0e6b33c9f` (#1002, #1004 merged; Q518 to Q524 open with the owner; #961's merge is not on the page yet). Priority list unchanged since `86ec1c336`. No new words from the owner in this chat.
