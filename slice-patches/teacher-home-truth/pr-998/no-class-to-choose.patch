@@ -1,0 +1,114 @@
+diff --git a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
+index c3622d149..e8a0bee2a 100644
+--- a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
++++ b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
+@@ -45,7 +45,6 @@
+ {"key":"91de7e1e6a670a03","at":"+907","box":"a","what":"A teacher with no class is told who can give one (lesson review, student page); a refused save of a lesson says so; a class unticked and ticked again keeps its place"},
+ {"key":"940ac124cce1b35b","at":"+1252","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+ {"key":"9916619111849b2a","at":"+1046","box":"a","what":"NEEDS THE OWNER'S YES. F23: every way to a screen from the navigation goes through the transition (WCAG 2.4.3)"},
+-{"key":"9bec48488d60d298","at":"+707,5","box":"a","what":"PROPOSED, Q349: the box on Home says what was and was not checked of this week's learning path: no class chosen, still reading, could not be read, too early in the week, or no one behind"},
+ {"key":"9e11ac2f8057c9ef","at":"+739","box":"a","what":"NEEDS THE OWNER'S YES. F23: a class chosen while a screen opens is that screen's class, not the one's before it"},
+ {"key":"9f3b424dd7127a68","at":"+329","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
+ {"key":"a04b3cf120b3aa6f","at":"+746,2","box":"a","what":"NEEDS THE OWNER'S YES. Hands Assignments and the Library the new view's values (null with it off), the shared filter among them"},
+@@ -68,6 +67,7 @@
+ {"key":"d500c09d1f9293be","at":"+1378","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
+ {"key":"d500c09d1f9293be#2","at":"+1596","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
+ {"key":"d5418bf81975a593","at":"+523","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
++{"key":"d7a1c2d907bb3f24","at":"+721,5","box":"a","what":"Owner's yes Q349, Q491: the box on Home says what was and was not checked of this week's learning path: no class chosen, still reading, could not be read, too early in the week, or no one behind. A teacher with no class to choose is not asked to choose one"},
+ {"key":"dac028bf44b35d11","at":"+761","box":"a","what":"NEEDS THE OWNER'S YES. F23: every way to a screen from the navigation goes through the transition (WCAG 2.4.3)"},
+ {"key":"e40196165c06f3ea","at":"+306,2","box":"a","what":"NEEDS THE OWNER'S YES. F23: a tab change is a transition (WCAG 2.4.3); a class for the screen on its way"},
+ {"key":"e73b04259e33d048","at":"+498","box":"a","what":"Edit Setup says the title once, for the owner's yes (notes/setup-title-once.md)"},
+diff --git a/docs/plans/switch-ledger/src/platform/teacher/needsAttention.js.json b/docs/plans/switch-ledger/src/platform/teacher/needsAttention.js.json
+index 5bbe99a20..aa5050d95 100644
+--- a/docs/plans/switch-ledger/src/platform/teacher/needsAttention.js.json
++++ b/docs/plans/switch-ledger/src/platform/teacher/needsAttention.js.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"dc92cc89b4025054","at":"+95,27","box":"a","what":"PROPOSED, Q349: the box on Home says what was and was not checked of this week's learning path: no class chosen, still reading, could not be read, too early in the week, or no one behind"}
++{"key":"e3cce3e06b72737c","at":"+95,28","box":"a","what":"Owner's yes Q349, Q491: the box on Home says what was and was not checked of this week's learning path: no class chosen, still reading, could not be read, too early in the week, or no one behind. A teacher with no class to choose is not asked to choose one"}
+ ]
+diff --git a/src/app/teacher/TeacherWorkspace.jsx b/src/app/teacher/TeacherWorkspace.jsx
+index 0896d4fa1..7f04fe348 100644
+--- a/src/app/teacher/TeacherWorkspace.jsx
++++ b/src/app/teacher/TeacherWorkspace.jsx
+@@ -719,7 +719,7 @@ export default function TeacherWorkspace({
+       needsAttention={needsAttentionQueue}
+       needsAttentionCompletionCoverage={Boolean(activeClass.classId) && weeklyPathProgressLoadedFor === activeClass.classId}
+       needsAttentionWeeklyLine={weeklyPathLine({
+-        classChosen: Boolean(activeClass.classId), now,
++        hasClasses: classes.length > 0, classChosen: Boolean(activeClass.classId), now,
+         weekKey: weeklyPathWeekKey,
+         loaded: weeklyPathProgressLoadedFor === activeClass.classId, loading: weeklyPathProgressLoading,
+       })}
+diff --git a/src/platform/teacher/needsAttention.js b/src/platform/teacher/needsAttention.js
+index b1507ccd3..0518542a5 100644
+--- a/src/platform/teacher/needsAttention.js
++++ b/src/platform/teacher/needsAttention.js
+@@ -107,9 +107,10 @@ const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday',
+ /**
+  * What Home says about the chosen class's learning path when no row says it:
+  * why there is none. Never "no one is behind" before the read has answered, or
+- * before the day the rule starts to speak.
++ * before the day the rule starts to speak. Nothing to a teacher with no class to choose.
+  */
+-export const weeklyPathLine = ({ classChosen = false, loaded = false, loading = false, weekKey, now = Date.now() } = {}) => {
++export const weeklyPathLine = ({ hasClasses = true, classChosen = false, loaded = false, loading = false, weekKey, now = Date.now() } = {}) => {
++  if (!hasClasses) return '';
+   if (!classChosen) return 'This week’s learning path is checked once you choose a class.';
+   if (loading && !loaded) return 'Checking this week’s learning path…';
+   if (!loaded) return 'This week’s learning path could not be read for this class.';
+diff --git a/tests/browser/teacherWorkflow/noClassToChooseJourneys.mjs b/tests/browser/teacherWorkflow/noClassToChooseJourneys.mjs
+index b0453cb94..3834db541 100644
+--- a/tests/browser/teacherWorkflow/noClassToChooseJourneys.mjs
++++ b/tests/browser/teacherWorkflow/noClassToChooseJourneys.mjs
+@@ -6,10 +6,9 @@
+ //   (TEACHER_HARNESS_ORIGIN, PLAYWRIGHT_MODULE, CHROMIUM_PATH as in journeys.mjs;
+ //   SHOTS=<dir> keeps the pictures.)
+ //
+-// Home's attention card ended "Choose a class above to include this week's
+-// learning-path completion" for a teacher whose class bar says "No classes
+-// yet." On a laptop and a phone: a teacher with classes still reads it; a
+-// teacher who teaches none of the school's classes does not, and the card itself
++// Home's attention card ended by asking a teacher to choose a class for this
++// week's learning path, also when the class bar says "No classes yet." On a laptop
++// and a phone: a teacher with classes still reads it; a teacher who teaches none of the school's classes does not, and the card itself
+ // stays. In a school with no class at all the card lists that as an alert and
+ // never asked; it is held here so that it never does.
+ //
+@@ -32,7 +31,8 @@ const check = (ok, label) => {
+   if (!ok) failures.push(label);
+ };
+ const STORE = 'mm-teacher-workflow-harness-db-v1';
+-const ASKED = 'Choose a class above to include this week’s learning-path completion.';
++const ASKED = 'This week’s learning path is checked once you choose a class.';
++const asks = (said) => /choose a class/i.test(said);
+ 
+ for (const [width, height] of [[1366, 768], [390, 844]]) {
+   const label = width > 640 ? 'laptop' : 'phone';
+@@ -62,12 +62,12 @@ for (const [width, height] of [[1366, 768], [390, 844]]) {
+   }, STORE);
+   await school.page.goto(PAGE, { waitUntil: 'domcontentloaded' });
+   await school.page.getByText('No classes yet.').waitFor({ timeout: 60000 });
+-  check(!(await read(school.page, 'no-class-at-all')).includes('Choose a class'), `${label}: with no class in the school, nobody is asked to choose one`);
++  check(!asks(await read(school.page, 'no-class-at-all')), `${label}: with no class in the school, nobody is asked to choose one`);
+   await school.context.close();
+ 
+   const theirs = await open('&colleague=all');
+   await theirs.page.getByText('No classes yet.').waitFor({ timeout: 60000 });
+-  check(!(await read(theirs.page, 'none-of-theirs')).includes('Choose a class'), `${label}: a teacher who teaches none of the classes is not asked to choose one`);
++  check(!asks(await read(theirs.page, 'none-of-theirs')), `${label}: a teacher who teaches none of the classes is not asked to choose one`);
+   await theirs.context.close();
+ }
+ await browser.close();
+diff --git a/tests/platform/teacherHomePathLine.test.mjs b/tests/platform/teacherHomePathLine.test.mjs
+index bc082be2b..c8ecaaf2f 100644
+--- a/tests/platform/teacherHomePathLine.test.mjs
++++ b/tests/platform/teacherHomePathLine.test.mjs
+@@ -101,6 +101,7 @@ test('the line about the week: one true sentence for each case', async () => {
+   const { weeklyPathLine } = await load('/src/platform/teacher/needsAttention.js');
+   const line = (given) => weeklyPathLine({ classChosen: true, loaded: true, weekKey: '2026-10-19', now: THURSDAY, ...given });
+   assert.equal(line({ classChosen: false }), 'This week’s learning path is checked once you choose a class.');
++  assert.equal(line({ hasClasses: false, classChosen: false }), '', 'nobody is asked to choose a class when there is none to choose');
+   assert.equal(line({ loaded: false, loading: true }), 'Checking this week’s learning path…');
+   assert.equal(line({ loaded: false }), 'This week’s learning path could not be read for this class.');
+   assert.equal(line({ now: at(19) }), 'This week’s learning path is checked from Thursday.');
