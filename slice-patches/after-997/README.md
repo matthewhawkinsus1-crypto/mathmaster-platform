@@ -1,0 +1,36 @@
+# The ten waiting patches on main after #997
+
+Base: main `2c5031b6bc7047caecb3b5410c79b22c8d2b42b9`, tree `a1bfe0eb6799` (25 December). This replaces `after-set-a/`.
+
+**Order:** row 459 first, then the seven that were before it, then rows 663 and 664. These nine may go in one pull request: ledger 0 over the nine together. **Test tiles is its own pull request, opened after row 459 is on main.**
+
+| Patch, in order | sha256 | Tree after it | |
+|---|---|---|---|
+| `ROW-459-morning-after-a-lesson.patch` | `366f2f101755dc1b2996803ade1548ec04cb9c3ecf349d26bca4824a0dc9a6b0` | `0e14b102e1ea2210033d7d9d02706711fdb85aea` | recut |
+| `ROW-405-timing-off-stays-open.patch` | `ecfbc0f61a608c4d33311fc7ac95e33917ffc2b87ca39335b39e5418d6ba34ee` | `421d32b588e0c7fac95c1c8d1f85530fff4c9b16` | as cut |
+| `STANDARDS-TEXT-AFTER-FIRST-PAINT.patch` | `fa9ccfaeba19851ccb504b4e2f3375bf89d78a44750d97541d8d9ee0c52830ae` | `ad3443eb0bb2c22393678c4eb5ff866ad5278f95` | as cut |
+| `ROW-236-233-connection-words.patch` | `a1d08d808afc40a1573ebebdb1a98906a64cdb5a8d176f8630dabe9e992c2a3f` | `19f3acde369d39f636ae195aa0ee8ee4a0818c5a` | as cut |
+| `ROW-480-college-and-career-search.patch` | `95a267c2e2bf52a7f2c9ccc48d772e99b5d4b834970e75892ec4b671f6d3aeee` | `545f1a584ee95126ac4da0c943fb7eba3acaa45c` | as cut |
+| `QUESTION-BENCH-LESSONS.patch` | `66bed292a4c756d1d5d8314b52002e5fa5b30e782761a82ae224081a270fdb8f` | `cfc77128cf27e90fea8caafd1e23bfd36c31994a` | recut |
+| `EXAM-SKILL-CARDS-FIT.patch` | `3bcfaccea1650dad07d6c8d65b0fa18624a1575127532584136d6ced415512e3` | `527c8023735080ee80908ee2e8e50482b4b021f5` | as cut |
+| `YOUR-SCHOOL-FIRST-SLICE.patch` | `9d0e68d012f7263710e753a72c5167490f2351b5c6232c5d626b02f806a73801` | `752423cdcff9491d144cc22a4f59c0c67c287b4a` | as cut |
+| `ROWS-663-664-STANDARDS-PAGE.patch` | `ab3217921bc57bc279f4861223c3239be101e330442d4b17b3337d6a3ce797ba` | `d93cc15ec2284490b169614bee3236e4a0ff5266` | recut |
+| `TEST-IN-CLASS-TILES.patch` | `c84db499a7b73f87cb4e15b2c195466219f75c0d94f1dbab396ec6daf471cba8` | `c0005b0172b5e2d0a08f135d80fa19aaf003c8e6` | recut |
+
+"As cut" is the same file, byte for byte, as in `after-set-a/`. In all ten, every line added or removed under `src` and `functions` is the line audit eleven read. No product file clashed.
+
+## The four cut again
+
+- **Row 459:** main moved the CI steps beside its walk to the `app-urls` job; its step follows them. One ledger record keeps both sides.
+- **Question bench:** git merges it; only places moved.
+- **Rows 663 and 664:** it now goes in before Test tiles; one list of walks (`pass3BrowserDriversInCi.test.mjs`) keeps both sides.
+- **Test tiles:** its CI step follows row 459's; one ledger record and the list of walks keep both sides.
+
+## Checks
+
+- Ledger 0 and lint 0 on each of the ten. Each file, applied to its base, gives its tree.
+- At the top (`c0005b0172b5`): 1,913 tests in 157 related files pass, 0 fail.
+- Walks pass: morningAfter 52, testInClass 72, leftTheLesson 12, standardsPage 20, liveTileMath 18, questionBench 64.
+- Test names lost: 0. One test in the standards' wording patch is rewritten under its own name, as audited before.
+- Teacher Home's first load, file names out: row 459 adds 268 bytes (the owner's limit is 282). Student Home: 4 bytes.
+- Not run: a full suite on this base (no product code was recut), and the "Your school" walk.
