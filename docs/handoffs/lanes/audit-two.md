@@ -4,8 +4,8 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
+| **On main, on top of QUESTION-DIALOG-AFTER-LEAVING:** START-OVER-ASKS-IN-OUR-DIALOG, third cut `d3ab1ebb1f1f…`, tree `6fe82666e6c0` | **CONFIRMED: TAKE**, once the owner has said "Keep my work" (his yes so far) or "Cancel" (as built), and the lane's jobs are green. The only cut to use |
 | **On main:** solver lane, QUESTION-DIALOG-AFTER-LEAVING `7cfd30dd199f…`, tree `7e3fa8cbcdd9`: lost work on main | **TAKE**, once the lane's test counts, first load and browser jobs are in. It mends the fault in the row below; no word or look changes |
-| **On main:** solver lane, START-OVER-ASKS-IN-OUR-DIALOG, second cut `73a1c36a15c6…`, tree `0d6be92ae6af` | **My first change is in. TAKE**, once the owner has said which word the other button has, "Keep my work" (his yes so far) or "Cancel" (as built), and the lane's jobs are green. Replaces `860ebfbd5648` |
 | **A fault on main, driven:** "Start this question over?" (`src/QuestionEngine.jsx`) | A student who leaves the question while it asks, and then presses Start over on the dialog that stays, comes back to a cleared question. Both student views |
 | **On main:** chance failures, private-controls-says-what-a-page-that-never-opened-showed `566ca184d98d…`, tests only, tree `db7450367d05` | **TAKE.** It does not cure the chance failure and says so: it makes the next one readable. Nothing is retried or loosened |
 | **On main `ec2d0ec5700a`:** question screen, SET-OF-FIFTEEN, second cut `154b03351d92…`, tree `11ef363d140e`, and ONE-SUBMIT-IN-WORK-VIEW `4db7ac52c47f…` | **TAKE**, once the lane's browser jobs are green on that tree **and the owner has answered on the four that show more than their lines** |
@@ -171,6 +171,16 @@ Seen in local builds with made-up data, at 1366x768, drawn in Inter. Newest firs
 | The same screen, after one scroll | Slices of the page show between the top bar, the question bar and the pinned task: half of "Transformations Lab" and half of the "Open Work View" button | yes | student | not known | the same |
 | Transformations Lab after a wrong Submit (one-question test page, not the app) | Two messages under each other say the same thing: "Not yet", then "Not quite" in a red box | no | student | `src/tools/transformations/TransformationsLab.jsx`, `feedbackBlock`; the red box's file is not known | one made-up match question |
 | Transformations Lab, Grab the Graph on, as the question opens | The names "vertex" and "arm" sit on the axis numbers and the target line | no | student | `src/tools/transformations/grab/GrabTheGraph.jsx`, `place` in `handle` (on the lane's branch) | the same |
+
+## "Start over" in the app's dialog, third cut: CONFIRMED
+
+**Covers:** branch `claude/lane-solver-anywhere-design` at `e04c446e3`, the same file, sha256 `d3ab1ebb1f1fca6ec718afc6c4e1930bcf8e26f7434a75ace5481b1ef39822f6`, on main `bbd2fce5a9fd` with `7cfd30dd199f…` under it. My tree `6fe82666e6c0`, the lane's; both also apply on `ec2d0ec5700a` (`bb3348aca1ea`). Ledger 0 on its parent, and over both in one step from main.
+
+- The app's lines, the unit test and the note are those of the second cut, line for line; so are the reasons in the records. Only the browser journey changed: it uses the helpers of the patch under it, and it asks everything it asked before.
+- That journey in the new student view, laptop and phone: all green here. The two unit tests with the order test: 19 of 19.
+- The lane says that it has also driven the closed case on main: a teacher closes the section while "Start this question over?" is open, the student presses Start over, and the step on the closed question is gone. With `7cfd30dd199f…` it stays. I did not drive that one.
+
+Not run: the lane's jobs, first load.
 
 ## A question's dialog, answered after the student has left it: TAKE
 
