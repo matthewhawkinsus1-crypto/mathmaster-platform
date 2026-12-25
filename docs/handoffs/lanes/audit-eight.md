@@ -313,7 +313,7 @@ sha256 `a7d476b460c7`, on main `c87620a6588f` with the places lane's landing fil
 - **Owed:** that or as good, and a check in full screen with the reopened words, at 1200 and 1366, with larger text.
 - **Good:** out of full screen the strip wraps, and nothing leaves the window at 1366, 1280 or 1200. At 1024, 768, 390 and 320 the patch changes nothing I measured. The new check passes on this machine's Chromium and on CI's 140, 6 of 6, and is red at 1200 without the line.
 - **How:** I wrote the words into the status on the page; the lesson itself was not reopened. The browser's own full screen was refused, so the frame gave the question the whole window.
-- **Run:** ledger from file 68 0; lint 0. From main it is 1, with 23 hunks without a box: the same 23 without this patch, so they belong to the landing set. **Not run:** the rest of `newStudentViewQuestion` and `newStudentViewFrame`, and the switched-off build.
+- **Run:** ledger from file 68 0; lint 0. From main it is 1, with 23 hunks without a box: the same 23 without this patch. That is expected: the set lands one pull request a group, and each group's records are cut against the group before. Group 6 (files 61 to 68) measured from group 5's end tree `53c989196f05` exits 0 here. **Not run:** the rest of `newStudentViewQuestion` and `newStudentViewFrame`, and the switched-off build.
 
 ### Grades 6 to 8, the set recut on main `6542e0864` (25 December)
 
