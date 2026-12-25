@@ -26,7 +26,7 @@
 
 import { agreesOnFunctionValues } from './functionNotation.mjs';
 import { countingCapitals } from './capitalLetters.mjs';
-import { normalizeAlgebraicText, parsePolynomial, polynomialDegree, samePolynomial } from './algebraicForm.mjs';
+import { normalizeAlgebraicText, parseMonomial, parsePolynomial, polynomialDegree, readFunctionAt, samePolynomial } from './algebraicForm.mjs';
 
 const MAX_FACTOR_DEGREE = 8;
 const MAX_POWER = 12;
@@ -52,8 +52,7 @@ const readExponent = (text, index) => {
 
 // The degree-ordered first term, so (4 − 3a) and (3a − 4) normalize alike and
 // (y − x) and (x − y) do too.
-const termDegree = (key) => [...key.matchAll(/[a-z](?:\^(\d+))?/g)]
-  .reduce((total, match) => total + (match[1] ? Number(match[1]) : 1), 0);
+const termDegree = (key) => [...parseMonomial(key).values()].reduce((total, power) => total + power, 0);
 const leadingCoefficient = (polynomial) => {
   const keys = [...polynomial.keys()].sort((a, b) => (termDegree(b) - termDegree(a)) || (a < b ? -1 : a > b ? 1 : 0));
   return keys.length ? polynomial.get(keys[0]) : 0;
@@ -65,8 +64,8 @@ const letterFactor = (name) => new Map([[name, 1]]);
 const splitMonomial = (polynomial) => {
   const [[key, coefficient]] = [...polynomial];
   const letters = [];
-  for (const [, name, exponent] of key.matchAll(/([a-z])(?:\^(\d+))?/g)) {
-    for (let copy = 0; copy < (exponent ? Number(exponent) : 1); copy += 1) letters.push(letterFactor(name));
+  for (const [name, power] of parseMonomial(key)) {
+    for (let copy = 0; copy < power; copy += 1) letters.push(letterFactor(name));
   }
   return { coefficient, letters };
 };
@@ -129,7 +128,8 @@ export const parseFactoredProduct = (value) => {
       if (!group) return null;
       atom = { polynomial: parsePolynomial(group.inner), end: group.end };
     } else if (/[a-z]/i.test(char)) {
-      atom = { polynomial: letterFactor(char.toLowerCase()), end: index + 1 };
+      // A function with its argument is one factor, never its name's letters.
+      atom = readFunctionAt(text, index) || { polynomial: letterFactor(char.toLowerCase()), end: index + 1 };
     } else {
       const number = /^\d*\.?\d+/.exec(text.slice(index));
       if (!number) return null; // a top-level + or −: a sum, not a product
@@ -159,7 +159,9 @@ export const parseFactoredProduct = (value) => {
 
   // A factored-form answer must actually contain a product of factors: two
   // factors with letters, or a number other than 1 times one.
-  if (!factors.length || (factors.length < 2 && scalar === 1)) return null;
+  // (A lone function, `sin(x)`, is taken as it always was.)
+  const oneFunction = factors.length === 1 && [...factors[0].keys()].some((key) => key.startsWith('{'));
+  if (!factors.length || (factors.length < 2 && scalar === 1 && !oneFunction)) return null;
   return { scalar, factors };
 };
 

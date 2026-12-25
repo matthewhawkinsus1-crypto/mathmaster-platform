@@ -28,7 +28,7 @@ const EPSILON = 1e-9;
 // A polynomial is a map from a monomial key to a coefficient. The key is the
 // variables in sorted order with their powers ("" is the constant term, "x" is
 // x, "x^2" is x², "xy" is xy), which makes equality a matter of comparing two
-// small maps.
+// small maps. A function with its argument is one variable, `{sin:2x*1}`.
 
 const constantPoly = (value) => new Map(value === 0 ? [] : [['', value]]);
 const variablePoly = (name) => new Map([[name, 1]]);
@@ -44,11 +44,17 @@ const addPoly = (left, right, sign = 1) => {
   return prune(out);
 };
 
-const parseMonomial = (key) => {
+export const parseMonomial = (key) => {
   const powers = new Map();
   if (!key) return powers;
-  for (const [, name, exponent] of key.matchAll(/([a-z])(?:\^(\d+))?/g)) {
-    powers.set(name, (powers.get(name) || 0) + (exponent ? Number(exponent) : 1));
+  for (let at = 0; at < key.length;) {
+    let end = at + 1;
+    // A function's own key may hold another function's, so its braces are counted.
+    for (let depth = key[at] === '{' ? 1 : 0; depth; end += 1) depth += { '{': 1, '}': -1 }[key[end]] || 0;
+    const name = key.slice(at, end);
+    const exponent = /^\^(\d+)/.exec(key.slice(end));
+    powers.set(name, (powers.get(name) || 0) + (exponent ? Number(exponent[1]) : 1));
+    at = end + (exponent ? exponent[0].length : 0);
   }
   return powers;
 };
@@ -100,7 +106,8 @@ export const polynomialDegree = (poly) => {
   let degree = 0;
   for (const key of poly.keys()) {
     let total = 0;
-    for (const power of parseMonomial(key).values()) total += power;
+    // A function is never of degree one: no line, and no linear equation, holds one.
+    for (const [name, power] of parseMonomial(key)) total += name[0] === '{' ? 2 * power : power;
     degree = Math.max(degree, total);
   }
   return degree;
@@ -209,10 +216,92 @@ export const normalizeAlgebraicText = (value) => {
   return text;
 };
 
+/*
+ * A FUNCTION'S NAME IS A NAME (GRADER-READER-KNOWS-FUNCTIONS). `sin(2x)` was
+ * read as s·i·n·(2x), so `2sin(x)`, `2log(x)` for `log(2x)` and even `six n`
+ * for `sin(x)` were right. A name below, with its argument, is one thing.
+ *
+ * Every other run of letters is a product of letters, as it always was: `xy`,
+ * `2ab`, `cost(` … and a name with nothing after it (`2ln`). In `xsin(x)` the
+ * letters before the name multiply it.
+ *
+ * With no brackets the argument is the product written next to it, as in a
+ * textbook: `sin2x` is sin(2x), `sinxy` is sin(xy), `sinx^2` is sin(x^2) and
+ * `lnx/2` is ln(x)/2, and `sin 6^2` is sin(6^2).
+ * A name inside a longer word is not read: answers are words too, and `total
+ * cost` keeps every verdict it had.
+ *
+ * What it calls the same is only ever less than before, but for the two
+ * spellings of a power, `sin^2(x)` and `sin(x)^2`.
+ */
+const TRIG = 'sin|cos|tan|csc|sec|cot';
+const BRACKETED_FUNCTION = new RegExp(`^(arc(?:${TRIG})|${TRIG}|log|ln|sqrt|cbrt|abs|exp)(?:\\^(-1|\\d|\\((?:-1|\\d)\\)))?(?=\\()`, 'i');
+// `Sin x`, `EXP 2x`: a name without brackets, in any capitals.
+const BARE_NAME = `arc(?:${TRIG})|${TRIG}|log|ln|exp|abs|sqrt|cbrt`;
+const BARE_FUNCTION = new RegExp(`^(${BARE_NAME})(?:\\^(-1|\\d(?!\\d)|\\((?:-1|\\d)\\)))?(?=[\\da-z.])`, 'i');
+const BARE_ARGUMENT = new RegExp(`^(?:\\d*\\.?\\d+(?:\\^\\d+)?)?(?:(?!(?:${BARE_NAME})[\\d.a-z(^])[a-z](?:\\^(?:\\d+|\\(\\d+\\)))?)*`, 'i');
+// f(-u) = -f(u), so `sin(-x)` stays the `-sin(x)` it always was.
+const ODD_FUNCTION = /^(?:sin|tan|csc|cot|arcsin|arctan|arccsc|cbrt)$/;
+
+/** Whether the letters round `index` are a word, `totalcost`, and not `xsinxcosy` or `xysinxy`. */
+const insideAWord = (text, index) => {
+  const run = `${/[a-z]*$/i.exec(text.slice(0, index))[0]}${/^[a-z]*/i.exec(text.slice(index))[0]}`;
+  const letters = run.split(new RegExp(BARE_NAME, 'i'));
+  return letters.join('').length > 3 && (letters[0].length > 2 || letters.some((part) => part.length > 3));
+};
+
+/** The function starting at `index`, { name, power, inner, end }, or null. */
+const functionAt = (text, index) => {
+  const rest = text.slice(index);
+  const bracketed = BRACKETED_FUNCTION.exec(rest);
+  const match = bracketed || (insideAWord(text, index) ? null : BARE_FUNCTION.exec(rest));
+  if (!match) return null;
+  let name = match[1].toLowerCase();
+  let power = match[2] ? Number(match[2].replace(/[()]/g, '')) : 1;
+  if (power === -1) {
+    if (!new RegExp(`^(?:${TRIG})$`).test(name)) return null;
+    name = `arc${name}`;
+    power = 1;
+  }
+  const start = index + match[0].length;
+  if (!bracketed) {
+    const inner = BARE_ARGUMENT.exec(text.slice(start))[0];
+    // `sinh(x)` holds no sin: letters, as before. `cos x(2x+1)` is cos(x) times the bracket.
+    return inner && !(text[start + inner.length] === '(' && /^h$/i.test(inner)) ? { name, power, inner, end: start + inner.length } : null;
+  }
+  let depth = 0;
+  for (let at = start; at < text.length; at += 1) {
+    if (text[at] === '(') depth += 1;
+    else if (text[at] === ')') { depth -= 1; if (depth === 0) return { name, power, inner: text.slice(start + 1, at), end: at + 1 }; }
+  }
+  return null;
+};
+
+/** One function of a polynomial, as a polynomial. */
+const functionPoly = (name, argument) => {
+  const keys = [...argument.keys()].sort();
+  const lead = keys.length ? argument.get(keys[keys.length - 1]) : 0;
+  // The factors these functions let out, and no others: |2x| is 2|x|.
+  const factor = ODD_FUNCTION.test(name) ? Math.sign(lead) : name === 'abs' ? Math.abs(lead) : 1;
+  if (!keys.length && /^(?:sin|tan|arcsin|arctan|abs|sqrt|cbrt)$/.test(name)) return constantPoly(0);
+  const written = keys.map((key) => `${key}*${Number((argument.get(key) / (factor || 1)).toPrecision(10))}`).join(',');
+  return new Map([[`{${name}:${written}}`, factor || 1]]);
+};
+
 const tokenize = (text) => {
   const tokens = [];
   for (let index = 0; index < text.length;) {
     const char = text[index];
+    const named = /[a-z]/i.test(char) ? functionAt(text, index) : null;
+    if (named) {
+      const inside = tokenize(named.inner);
+      const argument = inside?.length ? parseTokens(inside) : null;
+      const value = argument && powerPoly(functionPoly(named.name, argument), constantPoly(named.power));
+      if (!value) return null;
+      tokens.push({ kind: 'function', value });
+      index = named.end;
+      continue;
+    }
     if (/\d|\./.test(char)) {
       const match = /^\d*\.?\d+/.exec(text.slice(index));
       if (!match) return null;
@@ -243,7 +332,7 @@ const parseTokens = (tokens) => {
   const peek = () => tokens[position] || null;
   const startsAtom = () => {
     const token = peek();
-    return Boolean(token) && (token.kind === 'number' || token.kind === 'name' || token.kind === '(');
+    return Boolean(token) && (token.kind === 'number' || token.kind === 'name' || token.kind === 'function' || token.kind === '(');
   };
 
   let parseExpression;
@@ -253,6 +342,7 @@ const parseTokens = (tokens) => {
     if (!token) return null;
     if (token.kind === 'number') { position += 1; return constantPoly(token.value); }
     if (token.kind === 'name') { position += 1; return variablePoly(token.value); }
+    if (token.kind === 'function') { position += 1; return token.value; }
     if (token.kind === '(') {
       position += 1;
       const inner = parseExpression();
@@ -324,13 +414,22 @@ const parseTokens = (tokens) => {
   return result && position === tokens.length ? result : null;
 };
 
+// Text already normalized. Normalized twice, the root in `xsqrt(2)` was lost.
+const readTokens = (text) => {
+  const tokens = tokenize(text);
+  return tokens?.length ? parseTokens(tokens) : null;
+};
+
+/** The function written at `index` of normalized text, `{ polynomial, end }`, or null. */
+export const readFunctionAt = (text, index) => {
+  const named = functionAt(text, index);
+  return named && { polynomial: readTokens(text.slice(index, named.end)), end: named.end };
+};
+
 /** One side of an equation as a polynomial, or null when it cannot be read. */
 export const parsePolynomial = (value) => {
   const text = normalizeAlgebraicText(value);
-  if (!text) return null;
-  const tokens = tokenize(text);
-  if (!tokens || !tokens.length) return null;
-  return parseTokens(tokens);
+  return text ? readTokens(text) : null;
 };
 
 /** `left = right`, split at the single top-level equals sign. */
