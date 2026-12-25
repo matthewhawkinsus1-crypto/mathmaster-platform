@@ -92,7 +92,7 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
-## 2026-12-25 21:33 UTC: for the integrator: the survey lane's second pass over what is new on #1014 (one small fault), and three more things
+## 2026-12-25 21:28 UTC: for the integrator: the survey lane's second pass over what is new on #1014 (one small fault), and three more things
 
 **The survey lane read #1014's head `28507a816231` with its marking survey (made-up data, emulators only; page and scripts on `claude/lane-answer-checker-survey`). No wrong answer is taken anywhere it pressed.**
 1. **The 25 grade 6 to 8 questions (`a3fc7631e`):** 296,270 answers on 10,632 versions, worked out from what the student is sent. **One fault, a right answer refused:** `mm_gen_8_8_4B_compare-graph-and-words` asks "How many more feet does it move each second?" and refuses "3 feet" and "3 ft"; plain "3" is right; its label shows no unit the marking can read. Cure tried by the lane: unit "feet" on that one box; then both are taken and "3 meters" and "4 feet" are still refused. The box would read "Feet more each second (feet)": new words, asked of the owner (N57). The files are yours (`drafts/grade8.json`, its two seed copies, the Path release identity and its records); the lane builds it only if you or the owner say so.
