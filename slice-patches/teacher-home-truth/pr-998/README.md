@@ -12,3 +12,5 @@
 First load against main, as written / as downloaded: sign-in 0 / 0, student Home -406 / -81, teacher Home -2,585 / -640. The fix itself is 43 / 24 of that. Ledger from main, in one step: 0. Lint 0. No test removed.
 
 **Home 05 to 08 on top:** the same four files apply unchanged. Trees: `8587fa5747d3`, `d216e19907eb`, `f51aa2a67a18`, `b2094b5a4e67`. In one step from the fixed 01 to 04: ledger 0. `09-one-ledger-record.patch` is not needed this way.
+
+**The whole CI job polish-screens, run here on 25 December:** 54 of 54 journeys pass on the fixed 01 to 04, and 54 of 54 on 01 to 08. 1,454 related tests passed, 0 failed. **Audit eleven: take.**
