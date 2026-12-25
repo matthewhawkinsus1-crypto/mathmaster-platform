@@ -1,6 +1,6 @@
 # Polish row 665: the student's card stays beside the pressed name
 
-**Withdrawn on 25 December: the new courses lane's `MASTERY-PAGE-ON-MAIN.patch` carries this fix and its tests, with the owner's yes (Q500). See `polish-rows-655-659-669.md`. What follows is the record of the three cuts on the firm base of 24 December and audit eleven's verdicts on them.**
+**The patch that stands is the cut of 25 December: see `polish-rows-655-659-665-669.md`. What follows is the record of the three cuts on the firm base of 24 December and audit eleven's verdicts on them.**
 
 **Third cut on the firm base: audit eleven's ledger record, and the integrator's ask that CI runs the browser check. Audit eleven: TAKE, with the owner's yes. Not merged.**
 
