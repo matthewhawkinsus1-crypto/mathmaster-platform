@@ -2,6 +2,23 @@
 
 Branch `claude/lane-safari-firefox-new-views`. Made-up demo school only, sealed rig (`claude/lane-safari-firefox-walk` @ 308fa23a5), CI's fonts. Newest first.
 
+## 2026-12-25, 21:29 UTC: THE LAST TWO ARE READY
+
+**READY on `claude/pr-second-set-25-december` at `28507a816231`** (it moved from `92c7fee40ce2`; both apply unchanged, same files in `slice-patches/on-second-set/`). Audit: TAKE. Nobody has seen either in a real Safari or Firefox.
+
+| Patch | sha256 | Tree after, alone |
+|---|---|---|
+| `SAFARI-KEEPS-THE-DOWNLOAD.patch` | `9ae72bf613118a245c113f87a977b3192c9cef81efe8633b0555804aec53c369` | `856a541ab495` |
+| `SAFARI-DRAG-SELECTS-NO-WORDS.patch` | `1e4860baa07a98705efb8720915fad906e89465131ef1ac7f7393c0c30797c84` | `bdd49b244d7a` |
+
+Both together: `57c9a401d271`, ledger 0.
+
+- **CI's browser jobs, asked 15, ran 15, passed 15, on two trees.** On `b1e14e818e8e` (the two on `92c7fee40ce2`), 9: `polish-screens`, `teacher`, `teacher-case-review`, `student-representations`, `honors-ccmr`, `step-algebra-operand`, `radical-step-algebra` solves, versions and misses; 84 commands, every one exit 0, no alarm; an 85th is for the nightly only. On `a76dcb98a92a` (all six on #1013), 6: `pass3-live-challenge-shell`, `student-runtime-2`, `-3`, `-4`, `pass3-student-screens-2`, `pass3-secure-screens`.
+- **Platform tests:** 500 files on `b1e14e818e8e`, 5,026 of 5,035, the nine reds the base's own. The integrator has mended those since: the same six files and my two, on the new tip, 54 of 54. The 500 files were not run again there.
+- **First load by content,** on `92c7fee40ce2`: 0, 0 and 0.
+- **Not run on `28507a816231`:** the browser jobs. It changes two lines of the Work View's Submit and tests, none in my files.
+- **Not run at all:** the rest of CI's browser jobs and the emulator suites.
+
 ## 2026-12-25, 20:02 UTC: FOUR ARE IN THE SECOND JOINED SET; THE OTHER TWO CUT ON IT
 
 **In `claude/pr-second-set-25-december` at `92c7fee40ce2`:** SAFARI-ROW-PRESS, IPHONE-BOX-ZOOM, TEACHER-RAIL-SCROLLS and ATTENDANCE-NO-DAY-TO-COME. Their files and tests are there as I cut them, but for `StudentNextAssignments.jsx`, where another lane's late-answers lines stand beside mine; the row's press is as I wrote it.
