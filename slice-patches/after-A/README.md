@@ -101,3 +101,18 @@ Audit nine, 24 December 2026: files 5 to 11 (`ef8d3cc98643`) TAKE, nothing owed;
 | `LIVE-TILE-MATH` | TAKE once a full run ends clean; it has | Merge, with 6 bytes on teacher Home: Q496 |
 
 Later, on the lead's word, once `LIVE-TILE-MATH` is on main: the 191 of 10,276 prompts that still show a sign as code (`toPlainMath` in `mathSegments.js`). A new claim, with the places whose words change and the bytes.
+
+# A-FIX-FOR-995, tests and workflow only (25 December 2026)
+
+`slice-patches/after-962/A-FIX-FOR-995.patch`, sha256 `9bc34d67ea829ad76fbbadb194e21746d489db45e59155ea46de48d274c5c3bf`, 1 commit on top of #995's head `95a8dae798bf`, gives `1a21e25d386ca5c537e467b17123228c0e2932ff`. No file under `src` or `functions` changes.
+
+1. `myMathPathLandmarks` found no "Start session 1 of 4". The harness's school publishes no Path practice; since set A a weekly card says so and offers no Start (before, a press on it was refused). The Path's certified scene now opens the school with practice published, so axe, forced colors, contrast, large text and the dark theme read the Start buttons too.
+2. `app-urls` ran out of its 25 minutes with 19 checks unrun. 54 of its 70 checks move, unchanged, to a new job, `polish-screens`.
+
+| Then | Tree |
+|---|---|
+| Files 5 to 11, as cut | `e7a3965445220f3ad41d3f2d3a10c5cafb5003a6` |
+| `HELD-SCREEN-IS-THE-SAME` | `755932464c313bf38e3f8754b8da145ca15bdc92` |
+| `LIVE-TILE-MATH` | `da9278780e704701e481a9984715be87598b2e54` |
+
+These replace the trees given above for the same patches.

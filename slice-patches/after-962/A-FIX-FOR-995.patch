@@ -1,0 +1,388 @@
+From bd887ae9c9fb05594682d1331357e18e10ff6b7e Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 03:00:57 +0000
+Subject: [PATCH] Set A: My Math Path's checks read a week that can be started,
+ and the new screen checks get their own runner
+
+The harness's school publishes no Path practice. Since set A a weekly card says so and offers no Start, so
+myMathPathLandmarks found none. The app is right: a Start there was only ever refused. The Path's certified scene,
+the drivers that use it and the dark theme's now open the school with practice published (&practice=published).
+
+app-urls ran out of its 25 minutes with nineteen checks unrun. 54 of its checks move, unchanged, to polish-screens.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
+---
+ .../workflows/student-teacher-journeys.yml    |  80 +++++++------
+ tests/browser/accessibilityCertification.mjs  |   9 +-
+ tests/browser/darkModeCertification.mjs       |   3 +-
+ tests/browser/teacherWorkflow/fixture.js      |   6 +
+ tests/platform/harnessRealQuestions.test.mjs  |  15 +++
+ .../platform/pass3BrowserDriversInCi.test.mjs | 108 +++++++++---------
+ 6 files changed, 133 insertions(+), 88 deletions(-)
+
+diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
+index 68418b83f..a180630f5 100644
+--- a/.github/workflows/student-teacher-journeys.yml
++++ b/.github/workflows/student-teacher-journeys.yml
+@@ -800,12 +800,12 @@ jobs:
+           THROTTLE: "4,6"
+         run: node tests/browser/teacherWorkflow/stepAlgebraOperandDraftJourneys.mjs
+ 
+-  # Its own runner: the teacher job is near its time limit. A few minutes:
+-  # every student screen reloaded, on a Chromebook and a phone.
+-  app-urls:
+-    if: ${{ !inputs.only || contains(format(',{0},', inputs.only), ',app-urls,') }}
++  # Teacher and student screens the polish walk mended, on their own runner:
++  # with these in app-urls, its 25 minutes ran out with nineteen checks unrun.
++  polish-screens:
++    if: ${{ !inputs.only || contains(format(',{0},', inputs.only), ',polish-screens,') }}
+     runs-on: ubuntu-24.04
+-    timeout-minutes: 25
++    timeout-minutes: 30
+     steps:
+       - uses: actions/checkout@v6
+       - uses: ./.github/actions/setup
+@@ -815,33 +815,6 @@ jobs:
+           npx vite --config tests/browser/teacherWorkflow/vite.config.mjs >/tmp/teacher-harness.log 2>&1 &
+           for i in {1..120}; do curl -fsS http://127.0.0.1:5188/tests/browser/teacherWorkflow/index.html >/dev/null && exit 0; sleep 1; done
+           cat /tmp/teacher-harness.log; exit 1
+-      - name: Real URLs — refresh, Back/Forward, deep links, and what an address may reach
+-        env:
+-          PLAYWRIGHT_MODULE: playwright
+-          VIEWPORTS: "1366x768,390x844"
+-        run: node tests/browser/teacherWorkflow/appUrlJourneys.mjs
+-      # Student pass 3 (NAV-3, NAV-9, NAV-13, NAV-15): focus and the spoken
+-      # name on every screen change, one main per screen, Back by origin,
+-      # the one-row phone nav, Assignments' filters kept for Back.
+-      - name: Screen changes, landmarks and the phone nav
+-        if: ${{ !cancelled() }}
+-        env:
+-          PLAYWRIGHT_MODULE: playwright
+-          VIEWPORTS: "1366x768,390x844"
+-        run: node tests/browser/teacherWorkflow/studentScreenChange.mjs
+-      # NV14: a Recovery, Corrections, a Test review and a practice test each
+-      # keep the student's place through Back, Forward and a reload.
+-      - name: Back and a reload inside Recovery, Corrections, a Test review and Tests & Exams
+-        if: ${{ !cancelled() }}
+-        env:
+-          PLAYWRIGHT_MODULE: playwright
+-          VIEWPORTS: "1366x768,390x844"
+-        run: node tests/browser/teacherWorkflow/innerScreenBackJourneys.mjs
+-      - name: A class control that is refused says so in words
+-        if: ${{ !cancelled() }}
+-        env:
+-          PLAYWRIGHT_MODULE: playwright
+-        run: node tests/browser/teacherWorkflow/refusedControlsInWordsJourneys.mjs
+       - name: The Google Classroom page counts its steps in order
+         if: ${{ !cancelled() }}
+         env:
+@@ -1112,6 +1085,49 @@ jobs:
+         env:
+           PLAYWRIGHT_MODULE: playwright
+         run: node tests/browser/teacherWorkflow/plainHomeWordsJourneys.mjs
++
++  # Its own runner: the teacher job is near its time limit. A few minutes:
++  # every student screen reloaded, on a Chromebook and a phone.
++  app-urls:
++    if: ${{ !inputs.only || contains(format(',{0},', inputs.only), ',app-urls,') }}
++    runs-on: ubuntu-24.04
++    timeout-minutes: 25
++    steps:
++      - uses: actions/checkout@v6
++      - uses: ./.github/actions/setup
++        with: { browser: "true" }
++      - name: Start the teacher harness
++        run: |
++          npx vite --config tests/browser/teacherWorkflow/vite.config.mjs >/tmp/teacher-harness.log 2>&1 &
++          for i in {1..120}; do curl -fsS http://127.0.0.1:5188/tests/browser/teacherWorkflow/index.html >/dev/null && exit 0; sleep 1; done
++          cat /tmp/teacher-harness.log; exit 1
++      - name: Real URLs — refresh, Back/Forward, deep links, and what an address may reach
++        env:
++          PLAYWRIGHT_MODULE: playwright
++          VIEWPORTS: "1366x768,390x844"
++        run: node tests/browser/teacherWorkflow/appUrlJourneys.mjs
++      # Student pass 3 (NAV-3, NAV-9, NAV-13, NAV-15): focus and the spoken
++      # name on every screen change, one main per screen, Back by origin,
++      # the one-row phone nav, Assignments' filters kept for Back.
++      - name: Screen changes, landmarks and the phone nav
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++          VIEWPORTS: "1366x768,390x844"
++        run: node tests/browser/teacherWorkflow/studentScreenChange.mjs
++      # NV14: a Recovery, Corrections, a Test review and a practice test each
++      # keep the student's place through Back, Forward and a reload.
++      - name: Back and a reload inside Recovery, Corrections, a Test review and Tests & Exams
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++          VIEWPORTS: "1366x768,390x844"
++        run: node tests/browser/teacherWorkflow/innerScreenBackJourneys.mjs
++      - name: A class control that is refused says so in words
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++        run: node tests/browser/teacherWorkflow/refusedControlsInWordsJourneys.mjs
+       - name: Grades opens on a lesson the class has begun
+         if: ${{ !cancelled() }}
+         env:
+diff --git a/tests/browser/accessibilityCertification.mjs b/tests/browser/accessibilityCertification.mjs
+index 142c5d1bc..aa7b837aa 100644
+--- a/tests/browser/accessibilityCertification.mjs
++++ b/tests/browser/accessibilityCertification.mjs
+@@ -101,6 +101,13 @@ const openStudentApp = async (page, origins) => {
+   await page.locator('nav[aria-label="Student navigation"]').first().waitFor({ timeout: 180_000 });
+ };
+ 
++// My Math Path's week offers a Start only for a skill with published practice, so its screen opens with it published
++// (fixture.js `&practice=published`): the scene reads the Start buttons, not only the cards that say it is on its way.
++const openStudentAppWithPractice = async (page, origins) => {
++  await page.goto(`${appUrl(origins)}&practice=published`, { timeout: 180_000 });
++  await page.locator('nav[aria-label="Student navigation"]').first().waitFor({ timeout: 180_000 });
++};
++
+ // The student nav, clicked programmatically as darkModeCertification does
+ // (on a phone the nav can sit under a sticky bar).
+ const studentTab = (name, ready) => async (page) => {
+@@ -241,7 +248,7 @@ export const SCREENS = [
+       { id: 'math-box-placeholder', run: openMathBoxPlaceholder },
+     ],
+   },
+-  studentAppScreen('my-math-path', 'My Math Path', 'Your Weekly Math Path'),
++  { ...studentAppScreen('my-math-path', 'My Math Path', 'Your Weekly Math Path'), open: openStudentAppWithPractice },
+   {
+     id: 'secure-exam',
+     harness: 'audit',
+diff --git a/tests/browser/darkModeCertification.mjs b/tests/browser/darkModeCertification.mjs
+index 94544a154..cfcfffe45 100644
+--- a/tests/browser/darkModeCertification.mjs
++++ b/tests/browser/darkModeCertification.mjs
+@@ -384,7 +384,8 @@ const certify = async ({ role, steps, viewport, theme }) => {
+   // The student's lessons with questions the student app renders (`?questions=real`): the default lesson's are
+   // `freeResponse`, and its finished section's question read "This question could not be displayed".
+   const query = { student: '?reset=1&as=student&studentId=910002&questions=real', admin: '?reset=1&rootAdmin=1' }[role] || '?reset=1';
+-  await page.goto(`${appOrigin}/tests/browser/teacherWorkflow/index.html${query}`);
++  // With Path practice published, My Math Path's week shows its Start buttons.
++  await page.goto(`${appOrigin}/tests/browser/teacherWorkflow/index.html${query}${role === 'student' ? '&practice=published' : ''}`);
+   if (role !== 'student') await page.getByRole('heading', { name: 'Live Class', exact: true }).waitFor({ timeout: 90_000 });
+   else await page.locator('nav[aria-label="Student navigation"]').first().waitFor({ timeout: 90_000 });
+   const resolved = await page.evaluate(() => ({
+diff --git a/tests/browser/teacherWorkflow/fixture.js b/tests/browser/teacherWorkflow/fixture.js
+index ecf8feab9..3fe3693d6 100644
+--- a/tests/browser/teacherWorkflow/fixture.js
++++ b/tests/browser/teacherWorkflow/fixture.js
+@@ -25,6 +25,7 @@ import {
+   buildServiceLogEntry, buildStaffEvidenceEvent, buildStudentEvidenceEvent, engagementDocId, epochMinuteOf, utcDayOf,
+ } from '../../../functions/shared/supportEvidenceModel.mjs';
+ import { WORKSPACE_DRAFT_SCHEMA_VERSION, workspaceDraftDocumentId } from '../../../functions/shared/workspaceDraftSchema.mjs';
++import { CURATED_STUDENT_LABELS } from '../../../functions/shared/pathSkillLabels.mjs';
+ import { disciplineDateKey } from '../../../functions/shared/disciplineTracker.mjs';
+ import {
+   OVERRIDE_MIGRATION_ID,
+@@ -576,6 +577,11 @@ export const buildTeacherWorkflowFixture = ({ now = Date.now(), Timestamp, param
+   // two of them open again in the marking period's reopen window
+   // (teamsGradesFixture.js; the grades are fakeMyTeamsGradesService.js's).
+   if (params?.get?.('teamsGrades')) addTeamsGradesScenario({ fixture, now, lesson, mode: params.get('teamsGrades') });
++  // Opt-in (`&practice=published`): Algebra II's Path practice is published for every skill, so My Math Path's week
++  // offers its Start buttons. Without it none is: the week's cards say the practice is being prepared.
++  if (params?.get?.('practice') === 'published') {
++    fixture['pathCoverage/algebra2'] = { courseId: 'algebra2', skills: Object.fromEntries(Object.keys(CURATED_STUDENT_LABELS).map((code) => [code, { studentReady: true }])) };
++  }
+   // Opt-in (`&toReview=1`, teacherViewMeasure.mjs): open integrity reviews in three classes, for the new
+   // teacher view's Grading → To review. Invented students; nothing else in the school changes.
+   if (params?.get?.('toReview') === '1') {
+diff --git a/tests/platform/harnessRealQuestions.test.mjs b/tests/platform/harnessRealQuestions.test.mjs
+index cf87e926a..83ffcf47c 100644
+--- a/tests/platform/harnessRealQuestions.test.mjs
++++ b/tests/platform/harnessRealQuestions.test.mjs
+@@ -58,3 +58,18 @@ test('each check that opens a lesson question opens its student in the real less
+     for (const reset of resets) assert.match(reset, /\$\{asStudent\}/, `${file}: ${reset}`);
+   }
+ });
++
++// A week's card offers its Start only for a skill with published practice, and the harness's school publishes none by
++// default. A check of My Math Path that reads that school reads four cards with no button.
++test('the checks that open My Math Path open it with its practice published, so its Start buttons are read', async () => {
++  const { buildTeacherWorkflowFixture } = await import('../browser/teacherWorkflow/fixture.js');
++  const { isSkillLaunchable } = await import('../../functions/shared/pathCoverageLookup.mjs');
++  const Timestamp = { fromMillis: (ms) => ({ toMillis: () => ms }), fromDate: (date) => date };
++  const school = (query) => buildTeacherWorkflowFixture({ now: Date.UTC(2026, 9, 14, 15), Timestamp, params: new URLSearchParams(query) })['pathCoverage/algebra2'];
++  assert.equal(school(''), undefined, 'none by default');
++  assert.equal(isSkillLaunchable(school('practice=published'), 'A2.8A'), true);
++  const certification = read('tests/browser/accessibilityCertification.mjs');
++  assert.match(region(certification, 'const openStudentAppWithPractice = async', '};', 'the Path\'s opener'), /&practice=published/);
++  assert.match(certification, /studentAppScreen\('my-math-path',[^\n]*open: openStudentAppWithPractice/);
++  assert.match(read('tests/browser/darkModeCertification.mjs'), /role === 'student' \? '&practice=published' : ''/);
++});
+diff --git a/tests/platform/pass3BrowserDriversInCi.test.mjs b/tests/platform/pass3BrowserDriversInCi.test.mjs
+index 7d7da0128..293ef7e14 100644
+--- a/tests/platform/pass3BrowserDriversInCi.test.mjs
++++ b/tests/platform/pass3BrowserDriversInCi.test.mjs
+@@ -92,113 +92,113 @@ const DRIVERS = [
+   // Create and Assign speaks to a teacher, first try included.
+   ['student-teacher-journeys.yml', 'teacher-case-review', 'teacher', ['teacherWorkflow/createAndAssignWordsJourneys']],
+   // The Google Classroom page counts its steps in order.
+-  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/classroomStepsJourneys']],
++  ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/classroomStepsJourneys']],
+   // Polish walk: A content upgrade says it saved once.
+-  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/contentUpgradeSaidOnceJourneys']],
++  ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/contentUpgradeSaidOnceJourneys']],
+   // Polish walk: A notice never covers a dialog's buttons.
+-  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/noticesAboveFooterJourneys']],
++  ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/noticesAboveFooterJourneys']],
+   // Polish walk: Published comes first after Create & Assign.
+-  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/publishedComesFirstJourneys']],
++  ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/publishedComesFirstJourneys']],
+   // Polish walk: Too few questions reads as too few questions.
+-  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/matrixTooFewQuestionsJourneys']],
++  ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/matrixTooFewQuestionsJourneys']],
+   // Polish walk: Home before a teacher's first class.
+-  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/homeBeforeFirstClassJourneys']],
++  ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/homeBeforeFirstClassJourneys']],
+   // Polish walk: The Math Tools list is never under the tool.
+-  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/mathToolsListStaysPutJourneys']],
++  ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/mathToolsListStaysPutJourneys']],
+   // The demo school names the skill.
+-  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/demoPathNamedJourneys']],
++  ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/demoPathNamedJourneys']],
+   // The upgrade dialog shows questions, not the lesson file.
+-  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/upgradeNamesTheQuestionJourneys']],
++  ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/upgradeNamesTheQuestionJourneys']],
+   // Classes & rosters names a tab that is there.
+-  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/accountsTabNamedJourneys']],
++  ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/accountsTabNamedJourneys']],
+   // In View as Student, Teacher review lay on Submit.
+-  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/teacherReviewClearsSubmitJourneys']],
++  ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/teacherReviewClearsSubmitJourneys']],
+   // My Math Path told a new student how their recent work went.
+-  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/reviewClaimsNoRecentWorkJourneys']],
++  ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/reviewClaimsNoRecentWorkJourneys']],
+   // A skill the class had not reached was called Review.
+-  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/notReachedIsNotReviewJourneys']],
++  ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/notReachedIsNotReviewJourneys']],
+   // A refused My Math Path read is said in words.
+-  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/noDatabaseTextJourneys']],
++  ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/noDatabaseTextJourneys']],
+   // A finished Recovery says its limit
+-  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/recoverySaysTheCapJourneys']],
++  ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/recoverySaysTheCapJourneys']],
+   // A TEAMS tab is never a blank page
+-  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/teamsTabWithoutClassesJourneys']],
++  ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/teamsTabWithoutClassesJourneys']],
+   // A closed lesson's Recovery is not "Ready"
+-  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/closedRecoveryNotReadyJourneys']],
++  ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/closedRecoveryNotReadyJourneys']],
+   // Set to 5 or 6, no student could start the week.
+-  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/weeklyCountAsSetJourneys']],
++  ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/weeklyCountAsSetJourneys']],
+   // Home told the teacher to check the device of a student who had finished.
+-  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/leftTheLessonJourneys']],
++  ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/leftTheLessonJourneys']],
+   // A refused Delete said why 2,500 pixels above the window.
+-  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/adminAnswerInSightJourneys']],
++  ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/adminAnswerInSightJourneys']],
+   // Six solid colors that meant nothing.
+-  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/oneColourMenuJourneys']],
++  ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/oneColourMenuJourneys']],
+   // 238 pixels stood between "y =" and its answer box.
+-  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/labelBesideItsBoxJourneys']],
++  ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/labelBesideItsBoxJourneys']],
+   // "31 finalized grades · No finalized grade could be produced yet".
+-  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/needsReviewAgreesJourneys']],
++  ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/needsReviewAgreesJourneys']],
+   // A student's My Math Path, opened by a teacher, is headed with their name in reading order
+-  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/pathGreetsByNameJourneys']],
++  ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/pathGreetsByNameJourneys']],
+   // The page read the chosen class only as it opened.
+-  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/classPageFollowsTheBarJourneys']],
++  ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/classPageFollowsTheBarJourneys']],
+   // "No students match that search" on an empty roster nobody had searched.
+-  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/noSearchNoMatchJourneys']],
++  ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/noSearchNoMatchJourneys']],
+   // Find looked for the "&" as a word.
+-  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/findWithAndJourneys']],
++  ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/findWithAndJourneys']],
+   // Each mark dropped the keyboard's place.
+-  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/attendanceKeepsPlaceJourneys']],
++  ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/attendanceKeepsPlaceJourneys']],
+   // Two attendance lists went by first name, the rest of the product by last.
+-  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/attendanceByLastNameJourneys']],
++  ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/attendanceByLastNameJourneys']],
+   // "Algebra II — Period 3", then "Period 3" again.
+-  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/classesSaidOnceJourneys']],
++  ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/classesSaidOnceJourneys']],
+   // A button that did nothing for a teacher.
+-  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/classMembershipIsTextJourneys']],
++  ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/classMembershipIsTextJourneys']],
+   // The Mac shortcut was shown on a Chromebook.
+-  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/findKeyForThisComputerJourneys']],
++  ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/findKeyForThisComputerJourneys']],
+   // "Algebra II — Period 3 · Period 3"
+-  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/periodOnceInChoicesJourneys']],
++  ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/periodOnceInChoicesJourneys']],
+   // A press on the words saved 3 sessions.
+-  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/sessionsPerWeekNamedJourneys']],
++  ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/sessionsPerWeekNamedJourneys']],
+   // The times stayed on the other day.
+-  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/bellTimesFollowTheDayJourneys']],
++  ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/bellTimesFollowTheDayJourneys']],
+   // Award turned into Retry when nothing had been sent.
+-  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/awardButtonSaysAwardJourneys']],
++  ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/awardButtonSaysAwardJourneys']],
+   // "Nothing from Ellis, Gray's attempts"
+-  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/conversationNamesTheStudentJourneys']],
++  ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/conversationNamesTheStudentJourneys']],
+   // The status looked indented.
+-  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/statusUnderItsHeadingJourneys']],
++  ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/statusUnderItsHeadingJourneys']],
+   // A menu with no name.
+-  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/previewSectionNamedJourneys']],
++  ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/previewSectionNamedJourneys']],
+   // Edit Questions: the arrows offer only a move that Save keeps.
+-  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/reorderWithinTheSectionJourneys']],
++  ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/reorderWithinTheSectionJourneys']],
+   // Curriculum Pacing: the preview shows no score and no confidence level.
+-  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/pacingPreviewInWordsJourneys']],
++  ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/pacingPreviewInWordsJourneys']],
+   // The new view, Families: Failure notices is titled once.
+-  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/failureNoticesTitledOnceJourneys']],
++  ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/failureNoticesTitledOnceJourneys']],
+   // Case review, Grades: the last column is not cut on a laptop.
+-  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/gradesTableFitsJourneys']],
++  ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/gradesTableFitsJourneys']],
+   // Combine accounts: from and to only when the district ID changes.
+-  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/combineSameNumberJourneys']],
++  ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/combineSameNumberJourneys']],
+   // Teacher review: what staging says is under its button.
+-  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/repairAnswerBesideButtonJourneys']],
++  ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/repairAnswerBesideButtonJourneys']],
+   // Row 550: Home asks for a class only when there is one to choose
+-  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/noClassToChooseJourneys']],
++  ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/noClassToChooseJourneys']],
+   // Polish walk, row 415: a closed question has one Next button, in the bar, and Enter still goes on.
+-  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/oneNextButtonJourneys']],
++  ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/oneNextButtonJourneys']],
+   // Polish walk, row 498: on My Math Path a choice marked wrong shows a ✗, not the ✓ of a chosen one.
+-  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/pathMarkedChoiceJourneys']],
++  ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/pathMarkedChoiceJourneys']],
+   // Polish walk, row 477: Home and the live room do not load levels, so they no longer call every student Establishing Baseline.
+-  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/homeBadgeSaysOnlyWhatIsKnownJourneys']],
++  ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/homeBadgeSaysOnlyWhatIsKnownJourneys']],
+   // Polish walk, row 482: the button that closes the reference sheet is as wide as its words.
+-  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/referenceCloseFitsJourneys']],
++  ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/referenceCloseFitsJourneys']],
+   // Polish walk, row 442: one student counted reads student, not students.
+-  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/oneUniqueStudentJourneys']],
++  ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/oneUniqueStudentJourneys']],
+   // Polish walk, row 462: Inspect Response shows a teacher's result and history only after a teacher changed the grade.
+-  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/inspectorSaysWhoGradedJourneys']],
++  ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/inspectorSaysWhoGradedJourneys']],
+   // Polish walk, row 378: the Discipline Tracker names no district's own form.
+-  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/conductFormWordsJourneys']],
++  ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/conductFormWordsJourneys']],
+   // Home and the class page do not explain the program.
+-  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/plainHomeWordsJourneys']],
++  ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/plainHomeWordsJourneys']],
+   // Polish walk, row 439: with nothing chosen, Grades opens on the first lesson that anyone in the class has begun.
+   ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/gradesOpensOnWorkJourneys']],
+   // Polish walk, row 157: opening words at the left, no code in ordinary letters, a period once, and no repeat of the teacher's own email.
