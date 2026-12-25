@@ -1,0 +1,227 @@
+diff --git a/docs/plans/switch-ledger/notes/teks-pathway-words.md b/docs/plans/switch-ledger/notes/teks-pathway-words.md
+new file mode 100644
+index 0000000000..09fac4d78c
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/teks-pathway-words.md
+@@ -0,0 +1,28 @@
++# TEKS Pathway speaks a teacher's words (lane: accessibility review, P53)
++
++Box **a**, a visible change of words with no switch. **The owner's yes: Q356, row 377** (24 December 2026).
++
++**Where:** TEKS & Mastery, TEKS Pathway. The rest of the screen's words are in `teks-words.md` and the STAAR wording lane's patch.
++
++| Today | Proposed |
++| --- | --- |
++| No linked TEKS loaded. | No linked TEKS. |
++| Texas mathematics course / grade navigator | Choose a course or grade |
++| Navigation order is not a prerequisite chain. Course prerequisites are shown on each card. | The arrows follow the grades. “After” on a card names the courses a student needs first. |
++| TEKS loaded / planned registry | Standards ready / Not available yet |
++| Prereq: Alg I | After: Alg I |
++| Trace a TEKS vertically | Follow one TEKS from course to course |
++| Prior TEKS are support targets. They never replace the current-course TEKS being taught. | Earlier TEKS are for support. They never replace the TEKS you are teaching. |
++| PRIOR-COURSE SUPPORT | EARLIER COURSES |
++| CURRENT INSTRUCTIONAL TARGET | THE TEKS YOU CHOSE |
++| Keep this TEKS as the grade-level/course target | Keep teaching this TEKS |
++| NEXT CONNECTED TEKS | LATER COURSES |
++| Auto-differentiation may change generator band or recommend prerequisite practice, but MathMaster preserves this current TEKS as the evidence target unless the teacher explicitly changes it. | MathMaster may change how hard the questions are, or suggest practice from an earlier course. It still measures this TEKS unless you change it. |
++| Multi-level prerequisite support ladder | Support, one course back at a time |
++| Level 1 is the first support recommendation. Lower levels are a diagnostic roadmap only; MathMaster does not automatically skip a student down multiple grades without evidence from the intervening prerequisite level. | The first step back is the first support MathMaster suggests. It never skips a step: a student goes further back only when their work shows the step before is weak too. |
++| CURRENT TARGET / SUPPORT DEPTH 1 | THE TEKS YOU CHOSE / 1 STEP BACK |
++| How MathMaster moves between levels: insufficient evidence stays at the current course and Band 3; Did Not Meet/Approaches evidence can trigger the immediate prior-course TEKS recommendation; MathMaster only moves deeper when evidence shows that prerequisite level is also weak; successful prerequisite work is stored as support evidence and never masquerades as mastery of the current-course TEKS. | How MathMaster chooses the level: With too little work to judge, a student stays in this course, at Band 3. Work at Did Not Meet or Approaches can bring support from the course before. MathMaster goes further back only when that work is weak too. Support work is saved as support. It never counts as mastery of this course’s TEKS. |
++
++**For the owner to look at first:** "Not available yet" stands under Geometry and Precalculus, where it said "planned registry". It makes no promise of a date. "Band 3" stays: it is the product's name for the middle level.
++
++Nothing but the words changes. Held by `tests/platform/teksPathwayWords.test.mjs`.
+diff --git a/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json b/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
+index c5877f0814..9f9ea83b0c 100644
+--- a/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
++++ b/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
+@@ -1,13 +1,21 @@
+ [
+ {"key":"0624d14236e9323d","at":"+365","box":"a","what":"TEKS & Mastery wears the product's own buttons, for the owner's yes (notes/teks-screen-buttons.md)"},
+ {"key":"098540bf7e84e752","at":"+26","box":"a","what":"TEKS & Mastery opens on the course of the class it shows, for the owner's yes (notes/teks-opens-on-class-course.md)"},
++{"key":"0a42929ffa5671e9","at":"+592,2","box":"a","what":"TEKS Pathway speaks a teacher's words (accessibility review, P53). The owner's yes: Q356, row 377; notes/teks-pathway-words.md"},
++{"key":"12f706c10842e5d1","at":"+118","box":"a","what":"TEKS Pathway speaks a teacher's words (accessibility review, P53). The owner's yes: Q356, row 377; notes/teks-pathway-words.md"},
++{"key":"1d5dd0e312a79ed1","at":"+626,2","box":"a","what":"TEKS Pathway speaks a teacher's words (accessibility review, P53). The owner's yes: Q356, row 377; notes/teks-pathway-words.md"},
++{"key":"1f948fad40490798","at":"+634","box":"a","what":"TEKS Pathway speaks a teacher's words (accessibility review, P53). The owner's yes: Q356, row 377; notes/teks-pathway-words.md"},
+ {"key":"224d389a5adde336","at":"+324,10","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
+ {"key":"24587d3bb1ed317e","at":"+369,7","box":"a","what":"TEKS & Mastery wears the product's own buttons, for the owner's yes (notes/teks-screen-buttons.md)"},
+ {"key":"34d9f9197338c9c5","at":"+427,4","box":"a","what":"Too few questions reads as too few questions, for the owner's yes (notes/matrix-too-few.md)"},
+ {"key":"3649d1b910c0e618","at":"+405,3","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
++{"key":"3c85ed8fe6d450e1","at":"+604,2","box":"a","what":"TEKS Pathway speaks a teacher's words (accessibility review, P53). The owner's yes: Q356, row 377; notes/teks-pathway-words.md"},
++{"key":"46d784b59d6fa360","at":"+652","box":"a","what":"TEKS Pathway speaks a teacher's words (accessibility review, P53). The owner's yes: Q356, row 377; notes/teks-pathway-words.md"},
++{"key":"4732640bb2f15967","at":"+581","box":"a","what":"TEKS Pathway speaks a teacher's words (accessibility review, P53). The owner's yes: Q356, row 377; notes/teks-pathway-words.md"},
+ {"key":"4a7ef48ac63084bc","at":"+357,2","box":"a","what":"The new view only (html[data-teacher-view]): the page is titled as its tab; the classic view keeps its title"},
+ {"key":"4b93550456f4aeff","at":"+519,4","box":"a","what":"Item Analysis shows a dash where nobody has answered, for the owner's yes (notes/teks-item-analysis-no-false-zero.md)"},
+ {"key":"4cc603818c52a5cc","at":"+227,0","box":"a","what":"TEKS & Mastery opens on the course of the class it shows, for the owner's yes (notes/teks-opens-on-class-course.md)"},
++{"key":"5efc8dff39074377","at":"+666","box":"a","what":"TEKS Pathway speaks a teacher's words (accessibility review, P53). The owner's yes: Q356, row 377; notes/teks-pathway-words.md"},
+ {"key":"66845018766a8833","at":"+156,2","box":"a","what":"TEKS & Mastery opens on the course of the class it shows, for the owner's yes (notes/teks-opens-on-class-course.md)"},
+ {"key":"6718472ff69b01c6","at":"+178,2","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
+ {"key":"6a4dedb7e0a38418","at":"+158,0","box":"a","what":"TEKS & Mastery opens on the course of the class it shows, for the owner's yes (notes/teks-opens-on-class-course.md)"},
+@@ -18,6 +26,9 @@
+ {"key":"995cc06426bd4cf1","at":"+19","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
+ {"key":"99a0207f7c1f56f6","at":"+234","box":"a","what":"TEKS & Mastery opens on the course of the class it shows, for the owner's yes (notes/teks-opens-on-class-course.md)"},
+ {"key":"a73d8188e83127e7","at":"+337","box":"c","what":"An attribute only the new view's styles read; nothing is drawn differently in Classic"},
++{"key":"ae84465dc6ddcbef","at":"+645","box":"a","what":"TEKS Pathway speaks a teacher's words (accessibility review, P53). The owner's yes: Q356, row 377; notes/teks-pathway-words.md"},
++{"key":"b7a7fb3c7bb1ad7e","at":"+629","box":"a","what":"TEKS Pathway speaks a teacher's words (accessibility review, P53). The owner's yes: Q356, row 377; notes/teks-pathway-words.md"},
++{"key":"c264bf76906d6c15","at":"+643","box":"a","what":"TEKS Pathway speaks a teacher's words (accessibility review, P53). The owner's yes: Q356, row 377; notes/teks-pathway-words.md"},
+ {"key":"c50c88b95e91020e","at":"+508","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
+ {"key":"c68f9a30ff8a65ac","at":"+137","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
+ {"key":"c7cfdabd511960d3","at":"+184,2","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
+@@ -25,6 +36,7 @@
+ {"key":"e3f62f8b93dee77c","at":"+150","box":"a","what":"TEKS & Mastery wears the product's own buttons, for the owner's yes (notes/teks-screen-buttons.md)"},
+ {"key":"e5757e1696c45b1a","at":"+175,11","box":"a","what":"TEKS & Mastery opens on the course of the class it shows, for the owner's yes (notes/teks-opens-on-class-course.md)"},
+ {"key":"ec2177a4a35850c9","at":"+455","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
++{"key":"ee5e8570cccd3def","at":"+619","box":"a","what":"TEKS Pathway speaks a teacher's words (accessibility review, P53). The owner's yes: Q356, row 377; notes/teks-pathway-words.md"},
+ {"key":"f187fa17a182b3a3","at":"+367","box":"a","what":"TEKS & Mastery wears the product's own buttons, for the owner's yes (notes/teks-screen-buttons.md)"},
+ {"key":"f57f6e0e9d08e98f","at":"+316","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
+ {"key":"fb878989078cee49","at":"+354","box":"a","what":"The new view only (html[data-teacher-view]): the page is titled as its tab; the classic view keeps its title"}
+diff --git a/src/TexasStandardsDashboard.jsx b/src/TexasStandardsDashboard.jsx
+index 536d38f58b..0d47c34a84 100644
+--- a/src/TexasStandardsDashboard.jsx
++++ b/src/TexasStandardsDashboard.jsx
+@@ -115,7 +115,7 @@ const PathwayCard = ({ standard, label, emphasis = false, onSelect }) => {
+     return (
+       <div style={{ minHeight: '118px', padding: '12px', border: '1px dashed var(--mm-border)', borderRadius: '10px', background: 'var(--mm-surface-sunken)' }}>
+         <strong style={{ color: 'var(--mm-text-muted)' }}>{label}</strong>
+-        <div style={{ marginTop: '12px', color: 'var(--mm-text-subtle)', fontSize: 'calc(12 * var(--mm-px))' }}>No linked TEKS loaded.</div>
++        <div style={{ marginTop: '12px', color: 'var(--mm-text-subtle)', fontSize: 'calc(12 * var(--mm-px))' }}>No linked TEKS.</div>
+       </div>
+     );
+   }
+@@ -578,7 +578,7 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments
+       {view === 'pathway' && (
+         <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: '14px' }}>
+           <section style={{ padding: '13px', border: '1px solid var(--mm-border-soft)', borderRadius: '10px', background: 'var(--mm-surface-sunken)' }}>
+-            <div style={{ fontWeight: 900, marginBottom: '3px' }}>Texas mathematics course / grade navigator</div><div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(11 * var(--mm-px))', marginBottom: '9px' }}>Navigation order is not a prerequisite chain. Course prerequisites are shown on each card.</div>
++            <div style={{ fontWeight: 900, marginBottom: '3px' }}>Choose a course or grade</div><div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(11 * var(--mm-px))', marginBottom: '9px' }}>The arrows follow the grades. “After” on a card names the courses a student needs first.</div>
+             <div style={{ display: 'flex', gap: '7px', alignItems: 'stretch', overflowX: 'auto', paddingBottom: '4px' }}>
+               {[...TEXAS_MATH_COURSES].sort((a, b) => a.order - b.order).map((course, index, ordered) => (
+                 <div key={course.id} style={{ display: 'flex', alignItems: 'center', flex: '0 0 auto' }}>
+@@ -589,8 +589,8 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments
+                     style={{ minWidth: '112px', padding: '10px', borderRadius: '9px', border: selectedCourseId === course.id ? '2px solid #1a73e8' : '1px solid var(--mm-border)', background: selectedCourseId === course.id ? 'var(--mm-primary-soft)' : 'var(--mm-surface)', color: course.registryStatus === 'active' ? 'var(--mm-text-strong)' : 'var(--mm-text-subtle)', cursor: course.registryStatus === 'active' ? 'pointer' : 'default' }}
+                   >
+                     <strong>{course.label}</strong>
+-                    <div style={{ fontSize: 'calc(10 * var(--mm-px))', marginTop: '4px', color: course.registryStatus === 'active' ? 'var(--mm-success-text)' : 'var(--mm-text-subtle)' }}>{course.registryStatus === 'active' ? 'TEKS loaded' : 'planned registry'}</div>
+-                    {getTexasCoursePrerequisites(course.id).length > 0 && <div style={{ fontSize: 'calc(9 * var(--mm-px))', marginTop: '4px', color: 'var(--mm-text-muted)' }}>Prereq: {getTexasCoursePrerequisites(course.id).map((item) => item.shortLabel).join(', ')}</div>}
++                    <div style={{ fontSize: 'calc(10 * var(--mm-px))', marginTop: '4px', color: course.registryStatus === 'active' ? 'var(--mm-success-text)' : 'var(--mm-text-subtle)' }}>{course.registryStatus === 'active' ? 'Standards ready' : 'Not available yet'}</div>
++                    {getTexasCoursePrerequisites(course.id).length > 0 && <div style={{ fontSize: 'calc(9 * var(--mm-px))', marginTop: '4px', color: 'var(--mm-text-muted)' }}>After: {getTexasCoursePrerequisites(course.id).map((item) => item.shortLabel).join(', ')}</div>}
+                   </button>
+                   {index < ordered.length - 1 && <span style={{ padding: '0 5px', color: 'var(--mm-text-subtle)', fontWeight: 900 }}>→</span>}
+                 </div>
+@@ -601,8 +601,8 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments
+           <section style={{ padding: '13px', border: '1px solid var(--mm-tint-border)', borderRadius: '10px', background: 'var(--mm-surface)' }}>
+             <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'end' }}>
+               <div>
+-                <div style={{ fontWeight: 900 }}>Trace a TEKS vertically</div>
+-                <div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(11 * var(--mm-px))', marginTop: '3px' }}>Prior TEKS are support targets. They never replace the current-course TEKS being taught.</div>
++                <div style={{ fontWeight: 900 }}>Follow one TEKS from course to course</div>
++                <div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(11 * var(--mm-px))', marginTop: '3px' }}>Earlier TEKS are for support. They never replace the TEKS you are teaching.</div>
+               </div>
+               <select value={pathwayStandard?.code || ''} onChange={(event) => setSelectedPathwayCode(event.target.value)} aria-label="TEKS to trace" style={{ minWidth: '320px', maxWidth: '100%' }}>
+                 {selectedRegistry.filter((standard) => !search.trim() || `${standard.code} ${standard.description}`.toLowerCase().includes(search.trim().toLowerCase())).map((standard) => <option key={standard.code} value={standard.code}>{standard.code} — {standard.description}</option>)}
+@@ -616,22 +616,22 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments
+               teacher-teks/pathway, phone). */}
+           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 220px), 1fr))', gap: '11px' }}>
+             <section>
+-              <div style={{ fontWeight: 900, marginBottom: '7px', color: 'var(--mm-text-muted)' }}>PRIOR-COURSE SUPPORT</div>
++              <div style={{ fontWeight: 900, marginBottom: '7px', color: 'var(--mm-text-muted)' }}>EARLIER COURSES</div>
+               <div style={{ display: 'grid', gap: '8px' }}>
+                 {pathway.prior.length ? pathway.prior.map((standard) => <PathwayCard key={standard.code} standard={standard} label="Prerequisite support" onSelect={handlePathwayStandardSelect} />) : <PathwayCard label="Prerequisite support" />}
+               </div>
+             </section>
+ 
+             <section>
+-              <div style={{ fontWeight: 900, marginBottom: '7px', color: 'var(--mm-primary-text)' }}>CURRENT INSTRUCTIONAL TARGET</div>
+-              <PathwayCard standard={pathway.current || pathwayStandard} label="Keep this TEKS as the grade-level/course target" emphasis />
++              <div style={{ fontWeight: 900, marginBottom: '7px', color: 'var(--mm-primary-text)' }}>THE TEKS YOU CHOSE</div>
++              <PathwayCard standard={pathway.current || pathwayStandard} label="Keep teaching this TEKS" emphasis />
+               <div style={{ marginTop: '9px', padding: '10px', borderRadius: '8px', background: 'var(--mm-success-bg)', color: 'var(--mm-success-text)', fontSize: 'calc(11 * var(--mm-px))' }}>
+-                Auto-differentiation may change generator band or recommend prerequisite practice, but MathMaster preserves this current TEKS as the evidence target unless the teacher explicitly changes it.
++                MathMaster may change how hard the questions are, or suggest practice from an earlier course. It still measures this TEKS unless you change it.
+               </div>
+             </section>
+ 
+             <section>
+-              <div style={{ fontWeight: 900, marginBottom: '7px', color: 'var(--mm-text-muted)' }}>NEXT CONNECTED TEKS</div>
++              <div style={{ fontWeight: 900, marginBottom: '7px', color: 'var(--mm-text-muted)' }}>LATER COURSES</div>
+               <div style={{ display: 'grid', gap: '8px' }}>
+                 {pathway.next.length ? pathway.next.map((standard) => <PathwayCard key={standard.code} standard={standard} label="Next connection" onSelect={handlePathwayStandardSelect} />) : <PathwayCard label="Next connection" />}
+               </div>
+@@ -640,16 +640,16 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments
+ 
+           {priorPath.length > 1 && (
+             <section style={{ padding: '12px', border: '1px solid var(--mm-tint-border)', borderRadius: '10px', background: 'var(--mm-surface)' }}>
+-              <div style={{ fontWeight: 900, marginBottom: '5px' }}>Multi-level prerequisite support ladder</div>
++              <div style={{ fontWeight: 900, marginBottom: '5px' }}>Support, one course back at a time</div>
+               <div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(11 * var(--mm-px))', marginBottom: '10px' }}>
+-                Level 1 is the first support recommendation. Lower levels are a diagnostic roadmap only; MathMaster does not automatically skip a student down multiple grades without evidence from the intervening prerequisite level.
++                The first step back is the first support MathMaster suggests. It never skips a step: a student goes further back only when their work shows the step before is weak too.
+               </div>
+               <div role="region" aria-label="Prerequisite support levels" tabIndex={0} style={{ display: 'flex', gap: '8px', alignItems: 'stretch', overflowX: 'auto', paddingBottom: '4px' }}>
+                 {priorPath.map((level, index) => (
+                   <div key={`${level.depth}-${level.courseId}`} style={{ display: 'flex', alignItems: 'center', flex: '0 0 auto' }}>
+                     <div style={{ minWidth: '205px', maxWidth: '280px', padding: '10px', borderRadius: '9px', border: index === 0 ? '2px solid #1a73e8' : '1px solid var(--mm-border)', background: index === 0 ? 'var(--mm-primary-subtle)' : 'var(--mm-surface-sunken)' }}>
+                       <div style={{ fontSize: 'calc(10 * var(--mm-px))', fontWeight: 900, color: index === 0 ? 'var(--mm-primary-text)' : 'var(--mm-text-muted)' }}>
+-                        {index === 0 ? 'CURRENT TARGET' : `SUPPORT DEPTH ${level.depth}`} · {getTexasCourse(level.courseId)?.label || level.courseId}
++                        {index === 0 ? 'THE TEKS YOU CHOSE' : `${level.depth} ${level.depth === 1 ? 'STEP' : 'STEPS'} BACK`} · {getTexasCourse(level.courseId)?.label || level.courseId}
+                       </div>
+                       <div style={{ marginTop: '6px', fontSize: 'calc(11 * var(--mm-px))', color: 'var(--mm-text)', lineHeight: 1.45 }}>
+                         {level.standards.map((standard) => standard.code).join(', ')}
+@@ -663,7 +663,7 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments
+           )}
+ 
+           <section style={{ padding: '12px', border: '1px solid var(--mm-border-soft)', borderRadius: '10px', background: 'var(--mm-surface)', fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-text)' }}>
+-            <strong>How MathMaster moves between levels:</strong> insufficient evidence stays at the current course and Band 3; Did Not Meet/Approaches evidence can trigger the immediate prior-course TEKS recommendation; MathMaster only moves deeper when evidence shows that prerequisite level is also weak; successful prerequisite work is stored as support evidence and never masquerades as mastery of the current-course TEKS.
++            <strong>How MathMaster chooses the level:</strong> With too little work to judge, a student stays in this course, at Band 3. Work at Did Not Meet or Approaches can bring support from the course before. MathMaster goes further back only when that work is weak too. Support work is saved as support. It never counts as mastery of this course’s TEKS.
+           </section>
+         </div>
+       )}
+diff --git a/tests/platform/teksPathwayWords.test.mjs b/tests/platform/teksPathwayWords.test.mjs
+new file mode 100644
+index 0000000000..cacb4e07ae
+--- /dev/null
++++ b/tests/platform/teksPathwayWords.test.mjs
+@@ -0,0 +1,42 @@
++// TEKS PATHWAY SPEAKS A TEACHER'S WORDS (accessibility review, P53).
++//
++// It told a teacher about registries being loaded, generator bands and evidence targets. This reads every word the view
++// draws, for a standard with earlier and later ones, and refuses the program's own.
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import { RERENDERING_SHIM, findElement, startRerenderingLoader } from './helpers/rerenderingComponent.mjs';
++
++let loader;
++let Dashboard;
++let mount;
++before(async () => {
++  loader = await startRerenderingLoader();
++  Dashboard = (await loader.ssrLoadModule('/src/TexasStandardsDashboard.jsx')).default;
++  ({ mount } = await loader.ssrLoadModule(RERENDERING_SHIM));
++});
++after(async () => { await loader?.close(); });
++
++const loadServerMastery = async () => [];
++
++/** Every word drawn, the cards' own output included. */
++const words = (node) => {
++  if (Array.isArray(node)) return node.map(words).join(' ');
++  if (typeof node === 'string' || typeof node === 'number') return String(node);
++  if (!node || typeof node !== 'object') return '';
++  if (typeof node.type === 'function' && node.type.name === 'PathwayCard') return words(node.type(node.props));
++  return words(node.props?.children);
++};
++
++test('no word of the program\'s own is on TEKS Pathway', () => {
++  const view = mount(Dashboard, { loadServerMastery });
++  findElement(view.output, (element) => element.type === 'button' && element.props.children === 'TEKS Pathway').props.onClick();
++  // One with earlier standards, whatever the screen opens on.
++  findElement(view.output, (element) => element.type === 'select' && element.props['aria-label'] === 'TEKS to trace').props.onChange({ target: { value: 'A2.4F' } });
++  // This view's own words: from its first heading on.
++  const all = words(view.output);
++  const pathway = all.slice(all.indexOf('Choose a course or grade'));
++  assert.match(pathway, /Follow one TEKS from course to course/, 'the view is read');
++  assert.match(pathway, /1 STEP BACK/, 'the steps back are read');
++  assert.match(pathway, /Not available yet/, 'a course with no standards is read');
++  assert.doesNotMatch(pathway, /registry|loaded|generator|evidence target|differentiation|diagnostic roadmap|masquerade|vertically|DEPTH/i);
++});

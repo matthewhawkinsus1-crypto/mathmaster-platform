@@ -2141,6 +2141,32 @@ Each at five spots on the button, both views, 1366 and 390.
 - **Left as on main (audit three):** with a slow server, a click between the save and the reload changes the words to "1 answer changed nothing: already decided". The answer stays as decided.
 - **Not run on this cut:** the whole suite, Safari, Firefox, a screen reader.
 
+# Part 42: the work order of 25 December: cuts on main's tip `bbd2fce5a9fd` (25 December, 15:50 UTC)
+
+**On main now:** LATE-ANSWERS-KEEP-PLACE (#996), and the guard against a held Enter on attendance marks (P75), so P61, P63, P74, P76, P77 and P75 are closed.
+
+**The calculator, both files unchanged, both apply as they are (#961 is in):**
+
+| Patch | sha256 | Tree on `bbd2fce5a9fd` | State |
+|---|---|---|---|
+| GRAPHING-CALCULATOR-NO-ROOM | `11b07af5167e` | `fa2197099a18` | audit three took this file on the old base; its browser jobs are running here |
+| GRAPHING-CALCULATOR-LINE-IN-SIGHT, on top (P66) | `58f5c0f75980` | `6db98c03d49a` | OWNER-GATED, O81; its jobs are running here |
+
+Ledger over the two in one step 0; 699 and 701 related platform tests pass; lint and colours pass.
+
+**The four of the owner's yes (Q347, Q356), one stack in this order,** `slice-patches/on-main-bbd2fce5/`:
+
+| File | Row | sha256 | What moved |
+|---|---|---|---|
+| `01-ATTENDANCE-FIRST-MARK-WORDS` | 469 | `fae199d92c6a` | nothing |
+| `02-ADD-A-REWARD-NOT-IN-ERROR` | N78 | `2c47b79b1801` | nothing but git's own index line |
+| `03-TEKS-PATHWAY-WORDS` | 377 | `5e02d0244cac` | ledger records only |
+| `04-ATTENDANCE-MARKS-ONE-MESSAGE` | 521 | `a02ac66b017f` | import lines and a comment beside set A's, in the two attendance panels; records. It is cut on 01, so the old join file is not needed |
+
+Tree of all four `5b55bb420995`. Ledger from main over the set 0 (22 owner-approved, 8 fixes); order test and their own tests 30 of 30; 582 related platform tests; lint. The jobs `polish-screens`, `private-controls` and `teacher-new-view` are queued.
+
+**No longer needed:** LIVE-ATTENDANCE-KEEPS-PLACE and ATTENDANCE-HISTORY-KEEPS-PLACE (set A and its guard do it).
+
 # Comparison, all parts
 
 ## Against the conformance report draft
