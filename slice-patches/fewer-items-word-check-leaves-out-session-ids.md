@@ -26,7 +26,8 @@ too), other ids such as a question id, and a string that holds a banned word
 beside the id.
 
 One more check than asked: the fourth use, on the student's own grade record,
-goes through it too. It reads the same kind of record and had the same fault.
+goes through it too. That record could hold a session id; in audit four's run
+it held none, so the fault was not seen there. The change is harmless there.
 
 ## Checks
 
@@ -46,3 +47,13 @@ every id left out, any key that mentions a session, key names unchecked, the
 word taken off the list, a check dropped, a check back on the bare text.
 
 Not run: any full suite.
+
+## Audit four: TAKE, nothing owed
+
+In a real run the helper removed one 20-character session id from each of
+three payloads and nothing from the grade record. A real "skipped" on the card
+is still red.
+
+A limit of the platform test, found by audit four and left: it counts the four
+checks but does not read what each is given, so a check handed an empty object,
+or `sessionWords` dropping a further field, would pass it.
