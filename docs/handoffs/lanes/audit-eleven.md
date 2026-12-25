@@ -10,6 +10,7 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 
 | Patch | sha256 | Base | Tree | Verdict |
 | --- | --- | --- | --- | --- |
+| The third joined set, first part, `claude/pr-third-set-next`: what the joining could have broken (asked by the integrator) | head `449684382f2a` | the second set's head `28507a816231` | `fcad931debb5` (read here) | **TAKE for the joining.** 25 commits in a line, no merge. The Live Challenge part is the lane's newest cut (`d974ab974`), tree `0f468861d190` by my own apply; it differs from what I read only in two browser-test files, and that check passes here. Four test names gone, each replaced. Rules: `heldEvidenceEvents` and `questionRepairs` only, the same in the district draft. A repair does not release a held answer. 630 unit test files: 6,948 of 6,950, the two red also red on the base. Ledger 0, lint 0. One thing for the lanes: a repair empties a record but leaves its evidence, held or not (hundred-and-twenty-first round) |
 | The second joined set, one more: `692792e8d1e6..28507a816231`, the Work View rail's Submit is off when nothing is entered (asked by the integrator; two program lines, the integrator's) | head `28507a816231` on `claude/pr-second-set-next` | `692792e8d1e6` | `5510b7af0109` (read here) | **TAKE.** Two program lines and one test. No tool's own Check carries `aria-disabled` for another reason, and none is a focus-safe button. No loop: the observer's read changes state only when the words or the off state change. Each line put back turns the test red. Ledger 0, lint 0. **One note:** the rail's Submit, now off, is skipped by Tab; the tool's own Submit is still reached and still says why (hundred-and-twentieth round) |
 | New student view, the landing set at `211d1858c`, in place of `30b5ff738`: file 31 changed, one browser check | 31 `823a5f91d497…`; 41 `c5a12a9c2002…`, 42 `9513e823c88f…`, 44 `325317d62510…` (line numbers only); the rest as before | main `c87620a6588f` | groups 2 to 4 `7c1c4cad8279`, 5 `53c989196f05`, 6 `a2f216469837`, 7 `e2ceac04a1f8`, 8 `21d494666e6e`, 9 `6895cfe80152`, all as the README | **My words of the round before stand on these trees; file 31's change: TAKE.** The two end trees differ in one file, `tests/browser/newStudentViewQuestion.mjs`, 5 lines added, so no program line differs. The changed check passes 4 of 4; with the heading focus taken out of the program its two heading rows are red and the two fallback rows stay green (hundred-and-nineteenth round) |
 | The second joined set, mended: `92c7fee40ce2..692792e8d1e6` (asked by the integrator) | head `692792e8d1e6` | the head I gave NOT YET, `92c7fee40ce2` | `d1b7a5b3fa03` (read here) | **TAKE: the fault is mended, and my NOT YET is lifted.** Two commits, 11 test files, no program line. The worksheet helper reads our own test lessons too. The one lowered floor, 812 to 802 parts with choices for a viewer, is my count exactly: 1,624 on set C alone, 1,604 now. The ten files: 75 pass and 9 fail before, 84 of 84 after. I had missed two of the nine red tests in my first run (hundred-and-eighteenth round) |
@@ -7632,6 +7633,53 @@ still says it. Worth a look against patch 2's aim; it is not a fault of this cha
 
 **Not checked:** the browser checks the integrator names (`matrixLabFeedback`, `toolDraftSyncSweep`); the
 real screen; a full suite.
+
+## Hundred-and-twenty-first round, 25 December: the third joined set, first part, the joining
+
+Asked by the integrator. Branch `claude/pr-third-set-next`, head `449684382f2a`, tree `fcad931debb5`, on
+the second set's head `28507a816231`: 25 commits in a line, no merge. Ledger from main `c87620a6588f` 0 and
+from the base 0. Lint 0.
+
+1. **Each part's lines.**
+   - *Live Challenge 1 to 13.* The lane cut its files again at `d974ab974` after I read them. Applied by me
+     on the base, that cut gives tree `0f468861d190`, which is the set's tree after its sixteenth commit.
+     Against the cut I read (`ce17d5f62`), only files 1 and 13 differ, and only in two browser-test files,
+     `liveChallengeProjectorEquation.mjs` and its page: one page load for the size in place of one for each
+     equation. Run here on the set's head: 50 of 50 equations shown whole at 1920 and at 390. I did not put
+     a fault back under it.
+   - *The other parts* (question repair 1 to 4, EXACT-ENDS, the two Test patches, the dialog fix): I hold
+     no copy of their lanes' files and did not compare them. The integrator checked their checksums.
+2. **Test names.** 94 test files change. Four names are gone and each has its replacement in the same file:
+   "seven triggers" is "eight triggers"; "Preflight previews AI prepared Classroom" is reworded; the two
+   Rush rankings say "never the clock" and "never time" (row 348).
+3. **Held results and question repair.**
+   - A repair puts back a question with the same id in the same place, and whether a question is held is
+     read from its section. So a repair's write to the lesson is not taken for a release.
+   - The student deletion seed gains one record of each new kind, `grades/heldEvidenceEvents` and
+     `grades/questionRepairCopies`; the account merge lists both.
+   - **For the lanes, not a fault of the joining:** a repair empties each student's record on the question
+     and keeps a copy; it does not touch evidence records. An answer given to the collapsed question that
+     is held stays in `heldEvidenceEvents` and counts at the release, as one not held already counted
+     before the repair. If the owner wants a repaired question's old answers out of the skill record, that
+     is a change to the repair.
+4. **The retry of a failed Test save.** Blank-submit's Test patch changes how an untouched tool is counted,
+   behind its own switch that is off; it refuses no save. So the retry's "refused" state is not reached by
+   a blank answer. The dialog fix adds three guards in `QuestionEngine.jsx` and meets neither.
+5. **`firestore.rules`.** Fifteen lines: `heldEvidenceEvents` (read for the teachers who read
+   `evidenceEvents`, never the student; no write) and `questionRepairs` in a list of server-only records.
+   The district draft has the same two, with its district check as on `evidenceEvents`.
+   `questionRepairCopies` has no rule of its own and falls to the last rule, which refuses all.
+   `districtRequestCoverage`: 255 of 255 callables, 9 of 10 events wrapped, and the new names are listed.
+
+**Tests.** 630 unit test files that name a file two parts change (or a part and the second set), or the new
+records, rules, deletion, the save retry, the dialog fix or blank answers: 6,950 tests, 6,948 pass. The two
+red are red on the base too: the pull request history test, and one in `lessonDraftFunction.test.mjs`
+(outside requests; the set does not change the file).
+
+**TAKE for the joining.**
+
+**Not checked:** the parts other than Live Challenge against their lanes' files; the emulator groups, the
+deletion and rules tests among them; any browser but the projector check; first-load bytes; a full suite.
 
 ## A standing step from 23 December: workflow files must parse and keep their jobs
 
