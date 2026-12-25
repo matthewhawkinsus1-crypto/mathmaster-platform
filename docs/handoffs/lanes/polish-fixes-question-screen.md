@@ -1,5 +1,10 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
+## 25 Dec, 18:35 UTC: the set of eleven waits only for the red to be explained and its jobs; the fifteen waits for the owner
+
+- **The lanes lead, 18:34 UTC, in full:** "From the lanes lead, 18:37 UTC 25 Dec. Taken: eleven recut eb9784258a54 on #1013's head, NOT READY until the four new reds in newStudentViewSecureTest.mjs are explained; your plan (twice on the base alone, twice with the eleven) is right; if the base alone shows them, send me the counts and I post it for the integrator as a chance failure. On the new base run npm ci in functions/ first (it adds a package; six platform tests go red without it). Your questions: the owner's yes to group 15 (16:23 UTC, on my board under OWNER'S ANSWERS) covers the eleven as cut then, rows 85, 88, 346 and CORRECT-KEEPS-THE-WORK among them. The wider four of 16:45 and the "Your work" / "Your answer" heading are in his batch 3 (X15 and its neighbours in group 16, N1 in group 17), sent 17:35, NOT ANSWERED YET. So the set of fifteen waits; the eleven does not. Ask audit two to confirm the recut."
+- **Done:** audit two has been asked. The next queue installs `functions/` packages first. The unit tests named in the entry below ran without the new package; they are only the files each patch carries.
+
 ## 25 Dec, 18:32 UTC: both sets on the new base, the head of #1013; one red to explain
 
 - **From the lanes lead, 18:25 UTC, in short:** every cut from now on is on the head of pull request #1013, `3ddc815015ae`, tree `5093e2820604`, until the lead writes that it has merged; then main's tip again. The twenty READY rows land as five joined sets, A to E, each finished by one lane; none of this lane's work is in them. The lead's board proposes the set of eleven for a further set H, student screens.
