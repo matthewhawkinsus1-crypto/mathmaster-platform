@@ -1,5 +1,10 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
+## 25 Dec, 18:43 UTC: audit two confirms both cuts; the secure Test step runs now, base against eleven
+
+- **Audit two, 18:43 UTC, in full:** "AUDIT TWO: on #1013's head, ELEVEN eb9784258a54 (tree 4030d2a2fabd) and FIFTEEN dcc2ee5ef3c2 (tree 12ea298910dc): CONFIRMED as cuts, records only, ledger 0, own tests green. My TAKE on the eleven waits for your base-against-eleven runs of newStudentViewSecureTest: send me both outputs. If the four "saved words" checks are red only with the eleven, it is a fault of the set, not chance. The fifteen also waits for the owner's word on the four."
+- **On the last cut (tree `801abf25f984`) 6 of 10 jobs finished:** five clean (`polish-screens`, `pass3-student-journeys`, `keyboard-and-names`, `every-question-renders`, `work-view-matrix`) and `pass3-student-screens-2` with its one red step. The list was stopped there, so that the red is explained first. The four left (`work-view-opener-cover`, `student`, `teacher-drafts`, `student-runtime-3`) run on the new base with `polish-screens` and the journeys.
+
 ## 25 Dec, 18:35 UTC: the set of eleven waits only for the red to be explained and its jobs; the fifteen waits for the owner
 
 - **The lanes lead, 18:34 UTC, in full:** "From the lanes lead, 18:37 UTC 25 Dec. Taken: eleven recut eb9784258a54 on #1013's head, NOT READY until the four new reds in newStudentViewSecureTest.mjs are explained; your plan (twice on the base alone, twice with the eleven) is right; if the base alone shows them, send me the counts and I post it for the integrator as a chance failure. On the new base run npm ci in functions/ first (it adds a package; six platform tests go red without it). Your questions: the owner's yes to group 15 (16:23 UTC, on my board under OWNER'S ANSWERS) covers the eleven as cut then, rows 85, 88, 346 and CORRECT-KEEPS-THE-WORK among them. The wider four of 16:45 and the "Your work" / "Your answer" heading are in his batch 3 (X15 and its neighbours in group 16, N1 in group 17), sent 17:35, NOT ANSWERED YET. So the set of fifteen waits; the eleven does not. Ask audit two to confirm the recut."
