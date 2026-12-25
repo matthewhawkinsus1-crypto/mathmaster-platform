@@ -2,6 +2,16 @@
 
 Branch `claude/lane-worksheet-whole`, from `main` at `870b3d78159b`. Newest first. Every patch here **waits for the owner's yes**.
 
+## 2026-12-25, 21:08 UTC: second pass of the printed sheets on the second joined set
+
+Every built-in lesson, three sheets each, laid out in a browser on `692792e8d1e6` and compared with the pages the audit took (`b83311d74d2b`, on `ec2d0ec5700a`). **Nothing that prints has moved but the lessons' own words.**
+
+- 165 sheets are in both. **147 are the same page for page, to the letter.** 18, of 6 lessons, differ only where a lesson was reworded ("in x and y", "in terms of x", the ticket-booth question's labels); one of them, the honors substitution lesson's student sheet, goes from 27 pages to 28.
+- 6 sheets are new: the two lessons of our own, 12 to 17 pages each. No box over the foot, nothing too wide, no part without its picture.
+- Over all 171: no question crosses the foot, none runs wide. Read by the layout, not looked at one by one.
+
+**The question row is cut on the row 167 lane's new cut** (`dc63cf64e4c1`, which mends its own red): `NEW-VIEW-SAYS-WHERE-AT-LARGER-TEXT.patch` is now `eff158cdb04e2522d4b6a109e5ce72ece4d77107bdfad08f227d6116cae96554`, tree `689f83f03416` on `692792e8d1e6`; the join is the same bytes, now `JOIN-WITH-dc63cf64`, tree `070070904558`. The files at the end are the same as before.
+
 ## 2026-12-25, 20:45 UTC: the tests' cure, and the question row at larger text
 
 **Set C is in the integrator's second joined set,** `92c7fee40ce2`. Its last browser jobs ended: 7 asked, 7 ran, 7 passed, on `1320d464eb1e`.
