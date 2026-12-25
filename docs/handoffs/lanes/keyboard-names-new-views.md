@@ -8,21 +8,26 @@ Apply in this order. 1, 2 and 3 also apply alone; 4 needs 1 under it. No server 
 
 | File in `slice-patches/` | What it does | sha256 | Tree after it |
 | --- | --- | --- | --- |
-| `1-NEW-VIEWS-KEEP-KEYBOARD-PLACE.patch` | K1 to K4 below: a press that takes its own button away leaves the keyboard on what stands there now, never on another button; the student's skip link comes first | `9a22a740e54636a86c339a4aac1eb2909203a6bd39a73653d165b3da93932f64` | `9aace88051e9` |
-| `2-NEW-VIEWS-NAMES-SAY-WHO.patch` | K5 to K11: repeated buttons say which class, lesson, student or skill | `f1c3a3239776a4bef49fa9d41f8a15790dd67a5298d74feb2e6ba26c50057844` | `d0252f733445` |
-| `3-NEW-VIEWS-FIND-HEARD.patch` | K12: Find can be used by ear | `cc392a1d52b8f6af9aaebfbef4b729d50b13fa7d94971eb7545abc3d4dff7850` | `c87c6a7cb787` |
-| `4-NEW-TEACHER-VIEW-PAGE-TITLES.patch` | K13: the browser tab's title is the open tab's own name | `fc70c9baa0ea46b2615b7242dbe2706147ad5c473c7d39b63f29d06c220a69e4` | `7ef3b93eced5` |
+| `1-NEW-VIEWS-KEEP-KEYBOARD-PLACE.patch` | K1 to K4 below: a press that takes its own button away leaves the keyboard on what stands there now, never on another button; the student's skip link comes first | `f886e72f55b654df777540099ddded15b8045ddaacd73492f7748a0c135cfbfb` | `70dd797fdff0` |
+| `2-NEW-VIEWS-NAMES-SAY-WHO.patch` | K5 to K11: repeated buttons say which class, lesson, student or skill | `f1c3a3239776a4bef49fa9d41f8a15790dd67a5298d74feb2e6ba26c50057844` | `e47d62dce8d4` |
+| `3-NEW-VIEWS-FIND-HEARD.patch` | K12: Find can be used by ear | `cc392a1d52b8f6af9aaebfbef4b729d50b13fa7d94971eb7545abc3d4dff7850` | `7384eb844601` |
+| `4-NEW-TEACHER-VIEW-PAGE-TITLES.patch` | K13: the browser tab's title is the open tab's own name | `fc70c9baa0ea46b2615b7242dbe2706147ad5c473c7d39b63f29d06c220a69e4` | `ebd80d7159d6` |
 
-**Ran, on tree `a5eb5c7bae29`, which differs from `7ef3b93eced5` only in one added unit test:**
+**Ran, on tree `a5eb5c7bae29`. The end tree `ebd80d7159d6` differs from it in one added unit test and in where two style rules stand in their files:**
 
 - The platform tests that name a changed file, the new student view's and the switch ledger's: 906 of 906. The added test then: 14 of 14 in its file.
 - The switch ledger command from main over the whole set: exit 0, nothing unexplained. Lint 0. Colour audit 0.
 - The watcher broken in 11 ways: 10 were caught, 1 was not (landing on the next button). A test was added for it, and it is red without that line.
 - The new cases in `accessibilityFixes.mjs`, in the sealed rig, CI's fonts, run on the working copy before the ring's rule was narrowed to the two views: 11 of 11 pass. **On main alone: 10 of the 11 fail; the title case could not finish there in the time given, so its red is not shown yet.**
 
+- On the end tree itself: the switch ledger's, both new views' and the watcher's platform tests, 206 of 206; ledger command 0.
+- **Other lanes' patches on the same files, main then theirs then all four of mine, code only (`docs/` left out, so the ledger records were not tried):** walk-new-teacher-view's whole set, first-hour's button look, IPHONE-BOX-ZOOM, TEACHER-RAIL-SCROLLS, SAFARI-ROW-PRESS, TEACHER-ACCOUNTS-FIRST, MASTERY-BAND-NEEDS-WORK, teacher-view-standard's names and buttons, NEW-VIEWS-SCHOOL-HEIGHTS: each joins. Each was tried alone with mine, not all together. The first cut of patch 1 (`9a22a740e546`, void) did not join with IPHONE-BOX-ZOOM.
+
 **Not run yet:** `polish-screens`, `teacher-new-view`, the accessibility jobs, `private-controls`, the student frame's keyboard check inside `newStudentViewBarText.mjs` (new), first-load bytes, tests/tools. No screen reader was used: "heard" means what the page gives one.
 
 **A check extended, not loosened:** `newStudentViewBarText.mjs` (CI's `pass3-student-screens-2`) gains four keyboard steps. No expectation of main's was changed.
+
+**Patch 4 and teacher-view-standard's Q503:** that lane's cut (`landing-after-1003/owner-gated/4-new-view-names-and-buttons.patch`) changes the headings on the page. It does not touch the browser tab's title, and no page of that lane or of the walk lane claims it. So patch 4 is kept.
 
 ## Questions for the owner
 

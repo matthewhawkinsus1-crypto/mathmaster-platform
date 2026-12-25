@@ -32,12 +32,13 @@ index a2480dbde..809ec8ea0 100644
  ]
 diff --git a/docs/plans/switch-ledger/src/components/student/next/studentNext.css.json b/docs/plans/switch-ledger/src/components/student/next/studentNext.css.json
 new file mode 100644
-index 000000000..2a47af9d0
+index 000000000..f733776c5
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/student/next/studentNext.css.json
-@@ -0,0 +1,3 @@
+@@ -0,0 +1,4 @@
 +[
-+{"key":"83b0778f2d44ab6a","at":"+161,6","box":"a","what":"NEEDS THE OWNER'S YES. New views only: a press that takes its own button away leaves the keyboard on what stands there now; the student's skip link comes before the places (rows N30, N81, N88)"}
++{"key":"d3b2243d7d077609","at":"+69,2","box":"a","what":"NEEDS THE OWNER'S YES. New views only: a press that takes its own button away leaves the keyboard on what stands there now; the student's skip link comes before the places (rows N30, N81, N88)"},
++{"key":"eb5c4d47039a55e1","at":"+163,3","box":"a","what":"NEEDS THE OWNER'S YES. New views only: a press that takes its own button away leaves the keyboard on what stands there now; the student's skip link comes before the places (rows N30, N81, N88)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/next/TeacherTopBar.jsx.json b/docs/plans/switch-ledger/src/components/teacher/next/TeacherTopBar.jsx.json
 index 139aaa21b..b6e47832a 100644
@@ -54,17 +55,15 @@ index 139aaa21b..b6e47832a 100644
 +{"key":"efdab41e857349e1","at":"+51,2","box":"a","what":"NEEDS THE OWNER'S YES. New views only: a press that takes its own button away leaves the keyboard on what stands there now; the student's skip link comes before the places (rows N30, N81, N88)"}
  ]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/next/teacherNext.css.json b/docs/plans/switch-ledger/src/components/teacher/next/teacherNext.css.json
-index 85965b3fd..725ddcae2 100644
+index 85965b3fd..ca32c9f59 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/next/teacherNext.css.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/next/teacherNext.css.json
-@@ -3,6 +3,7 @@
+@@ -1,4 +1,5 @@
+ [
++{"key":"0fac1fcc25a935d1","at":"+196,2","box":"a","what":"NEEDS THE OWNER'S YES. New views only: a press that takes its own button away leaves the keyboard on what stands there now; the student's skip link comes before the places (rows N30, N81, N88)"},
+ {"key":"145e686805c262ad","at":"+266","box":"a","what":"The new view only: whole grid headings, the note on Home, the Opening line, and no menus on paper"},
  {"key":"1c256aa4ce3b8e2b","at":"+268","box":"a","what":"The new view only: whole grid headings, the note on Home, the Opening line, and no menus on paper"},
  {"key":"1fa6ecd8310daad5","at":"+109,7","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. On an upright iPad every screen starts at the top, and the tabs are all in sight up to 1240px"},
- {"key":"269254bee724a936","at":"+19","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. On an upright iPad every screen starts at the top, and the tabs are all in sight up to 1240px"},
-+{"key":"68b3d203641141bb","at":"+472,3","box":"a","what":"NEEDS THE OWNER'S YES. New views only: a press that takes its own button away leaves the keyboard on what stands there now; the student's skip link comes before the places (rows N30, N81, N88)"},
- {"key":"70aa0f523ee26043","at":"+302,159","box":"a","what":"The new view only, and only where the system asks for less motion: Opening shows at once"},
- {"key":"805c2d1a37aee137","at":"+15,3","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. On an upright iPad every screen starts at the top, and the tabs are all in sight up to 1240px"},
- {"key":"cc4735338bb2c4ec","at":"+272","box":"a","what":"The new view only: whole grid headings, the note on Home, the Opening line, and no menus on paper"},
 diff --git a/docs/plans/switch-ledger/src/platform/interaction/keyboardPlace.js.json b/docs/plans/switch-ledger/src/platform/interaction/keyboardPlace.js.json
 new file mode 100644
 index 000000000..99afe4841
@@ -112,19 +111,25 @@ index bfc21b3c8..fe82d3a11 100644
      h('div', { className: 'sv-pinned', 'data-student-frame-pinned': '' }),
      !view.phone && places('rail'),
 diff --git a/src/components/student/next/studentNext.css b/src/components/student/next/studentNext.css
-index 123f6836c..429cf3e30 100644
+index 123f6836c..185799e6c 100644
 --- a/src/components/student/next/studentNext.css
 +++ b/src/components/student/next/studentNext.css
-@@ -158,3 +158,9 @@ html[data-student-layout='phone'] .sv-crumbs { display: none; }
+@@ -66,6 +66,8 @@ html[data-student-layout='phone'] .sv-pinned { grid-column: 1; }
+ .sv-place:hover { background: var(--mm-surface-hover); color: var(--mm-text-strong); }
+ .sv-place[aria-current='page'] { background: var(--mm-primary-soft); color: var(--mm-primary-text); }
+ .sv-place:focus-visible { outline: 3px solid var(--mm-focus); outline-offset: -2px; }
++/* Where the keyboard is put when a press took its own button away (platform/interaction/keyboardPlace.js). */
++html[data-student-view='new'] [data-keyboard-place]:focus-visible { outline: 3px solid var(--mm-focus); outline-offset: 2px; border-radius: 6px; }
+ .sv-badge {
+   position: absolute; top: 5px; right: 10px; min-width: 18px; min-height: calc(18 * var(--mm-px)); padding: 0 5px; box-sizing: border-box;
+   border-radius: 999px; background: var(--mm-danger); color: var(--mm-on-primary);
+@@ -158,3 +160,6 @@ html[data-student-layout='phone'] .sv-crumbs { display: none; }
  
  /* The frame has no animation it needs: nothing here slides. */
  @media (prefers-reduced-motion: reduce) { .sv-rail *, .sv-top *, .sv-bar * { transition: none !important; animation: none !important; } }
 +
 +/* The frame's own "Skip to main content" stands first on the page; today's, which comes after the places, is not drawn beside it. */
 +.sv-skip ~ * .mm-skip-link { display: none; }
-+
-+/* Where the keyboard is put when a press took its own button away (platform/interaction/keyboardPlace.js). */
-+html[data-student-view='new'] [data-keyboard-place]:focus-visible { outline: 3px solid var(--mm-focus); outline-offset: 2px; border-radius: 6px; }
 diff --git a/src/components/teacher/next/TeacherTopBar.jsx b/src/components/teacher/next/TeacherTopBar.jsx
 index c723b5e1f..4f60bcbd8 100644
 --- a/src/components/teacher/next/TeacherTopBar.jsx
@@ -147,16 +152,18 @@ index c723b5e1f..4f60bcbd8 100644
      const close = (event) => {
        const menu = menuRef.current;
 diff --git a/src/components/teacher/next/teacherNext.css b/src/components/teacher/next/teacherNext.css
-index b3d84cba9..53d60dc57 100644
+index b3d84cba9..525197cf9 100644
 --- a/src/components/teacher/next/teacherNext.css
 +++ b/src/components/teacher/next/teacherNext.css
-@@ -469,3 +469,6 @@ html[data-teacher-view='new'] [data-screen='mastery'] [aria-label='Student maste
- 
- /* Work not due yet: the score so far, not a grade to act on. */
- .tn-grid__cell[data-tone='open'] .tn-grid__score { color: var(--mm-text-muted); font-weight: 500; font-style: italic; }
-+
+@@ -193,6 +193,8 @@ html[data-teacher-view='new'] { scroll-padding-top: 80px; }
+ }
+ .tn-job:hover { border-color: var(--mm-focus); box-shadow: var(--mm-shadow-sm); }
+ .tn-job:focus-visible { outline: 3px solid var(--mm-focus); outline-offset: 2px; }
 +/* Where the keyboard is put when a press took its own button away (platform/interaction/keyboardPlace.js). */
 +html[data-teacher-view='new'] [data-keyboard-place]:focus-visible { outline: 3px solid var(--mm-focus); outline-offset: 2px; border-radius: 6px; }
+ .tn-job__label { font-size: calc(12 * var(--mm-px)); font-weight: 900; letter-spacing: 0.05em; text-transform: uppercase; color: var(--mm-text-muted); }
+ .tn-job__line { font-size: calc(16 * var(--mm-px)); font-weight: 900; color: var(--mm-text-strong); }
+ .tn-job__hint { font-size: calc(12.5 * var(--mm-px)); color: var(--mm-text-muted); line-height: 1.4; }
 diff --git a/src/platform/interaction/keyboardPlace.js b/src/platform/interaction/keyboardPlace.js
 new file mode 100644
 index 000000000..2fb2bb1bd
