@@ -48,7 +48,7 @@ The owner's yes is to group 14, 16:23 UTC. **Where a patch does less than its li
 
 ## The shared rig on #1013's head
 
-`slice-patches/rig-on-1013/RIG-MADE-UP-ADMINISTRATOR.patch`, sha256 `18a5faafce7ce7c3be8efdbc1692760182f3819dfab46a8e6c6e4d03286e957d`, on the rig at `308fa23a5`. Why, how to apply it and what ran: [README](../../../slice-patches/rig-on-1013/README.md). With the student polish audit; no lane applies it before that audit's word. #1013 also adds a server package: run `npm ci` in `functions/` again.
+`slice-patches/rig-on-1013/RIG-MADE-UP-ADMINISTRATOR.patch`, sha256 `18a5faafce7ce7c3be8efdbc1692760182f3819dfab46a8e6c6e4d03286e957d`, on the rig at `308fa23a5`. Why, how to apply it and what ran: [README](../../../slice-patches/rig-on-1013/README.md). **The student polish audit: TAKE,** 25 December, 18:41 UTC. #1013 also adds a server package: run `npm ci` in `functions/` again.
 
 ## Questions for the owner (answered 25 December, 16:23 UTC: yes to all four, as S12 to S15 of group 14)
 
