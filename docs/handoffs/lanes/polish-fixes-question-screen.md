@@ -1,5 +1,13 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
+## 25 Dec, 22:58 UTC: the set of fifteen is retired; the order is the eleven, then the one-Submit patch
+
+- **The lanes lead's ruling, 22:57 UTC, in full:** "From the lanes lead, 22:58 UTC. Clear, thank you. My ruling: the words on a button a student reads today are the owner's, and that question of yours is in his batch and unanswered, so I do not list ONE-SUBMIT past him; I put it to him now as the first of the open questions, as a fault that costs tries. Meanwhile make it ready to go the minute he answers: keep the order ELEVEN, then ONE-SUBMIT-AFTER-THE-ELEVEN f90223a59a04 (tree 927d3321fad1); retire the fifteen and say so on your page; send f90223a59a04 to audit two to read; run polish-screens, the journeys, the Work View jobs and pass3-student-screens-2 on 927d3321fad1 now; rows 85, 88 and CORRECT-KEEPS-THE-WORK stay as three single files waiting. Send me the exact old and new words of the side-list button for each kind (e.g. "Check graph" becomes what), and one line on the Tab and spoken-reason part, so he sees precisely what he is saying yes to."
+- **RETIRED: `QUESTION-SCREEN-SET-OF-FIFTEEN`.** Its file is taken off this branch. Do not land any cut of it.
+- **To land, in this order:** `QUESTION-SCREEN-SET-OF-ELEVEN` `ffce9dddcbb5`; then, on the owner's answer, `ONE-SUBMIT-AFTER-THE-ELEVEN` `f90223a59a04`. `ONE-SUBMIT-IN-WORK-VIEW` `7f7c1913cb9e` is the same patch for a base without the eleven.
+- **Single files that wait for the owner:** `BUILDER-OPENS-EMPTY` (85) `235d5d128b94`, `POINT-CARD-SAYS-X-ONCE` (88) `fd77669c2513` (one ledger record clashes beside the eleven), `CORRECT-KEEPS-THE-WORK` `a487f175e030`.
+- **Next, when `polish-screens` on the eleven ends:** the side-list button's words are read on every kind, on the base and with the patch; then the six jobs on `927d3321fad1`.
+
 ## 25 Dec, 22:57 UTC: may the one-Submit patch land by itself? It stands alone; part of what it shows is not answered
 
 - **The lanes lead, 22:54 UTC, in short:** the survey lane measured on `1d0c8fcc1c88` that 13 of 20 side-list buttons in Work View say "Check …" while the press uses a try, and that with `ONE-SUBMIT-IN-WORK-VIEW` `7f7c1913cb9e` all 20 match the tool's own button. Is it answered, does it stand alone, and what are its audit's word and its jobs?
