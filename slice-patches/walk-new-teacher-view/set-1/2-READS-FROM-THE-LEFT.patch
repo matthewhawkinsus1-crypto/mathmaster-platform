@@ -1,30 +1,45 @@
-From 2be2024282a85a201d7b77634fe936541bcad003 Mon Sep 17 00:00:00 2001
+From 66149621e57cbbe32ab7c56d314ad4d86faaddd1 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Fri, 25 Dec 2026 15:53:21 +0000
-Subject: [PATCH 2/3] 2-READS-FROM-THE-LEFT
+Date: Fri, 25 Dec 2026 16:28:27 +0000
+Subject: [PATCH 2/7] 2-READS-FROM-THE-LEFT
 
 Claude-Session: https://claude.ai/code/session_01L3q7PNRBcnozzdFbfnRuob
 ---
- .../switch-ledger/notes/walk-reads-from-the-left.md   |  7 +++++++
- .../src/components/teacher/next/teacherNext.css.json  |  3 ++-
- src/components/teacher/next/teacherNext.css           |  5 ++---
- .../teacherWorkflow/newTeacherViewParityJourneys.mjs  | 11 +++++++++++
- 4 files changed, 22 insertions(+), 4 deletions(-)
+ .../notes/walk-reads-from-the-left.md         |  9 +++++++++
+ .../teacher/ClassScheduleSettings.jsx.json    |  1 +
+ .../teacher/next/teacherNext.css.json         |  3 ++-
+ .../teacher/ClassScheduleSettings.jsx         |  4 +---
+ src/components/teacher/next/teacherNext.css   |  5 ++---
+ .../newTeacherViewParityJourneys.mjs          | 19 +++++++++++++++++++
+ 6 files changed, 34 insertions(+), 7 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/walk-reads-from-the-left.md
 
 diff --git a/docs/plans/switch-ledger/notes/walk-reads-from-the-left.md b/docs/plans/switch-ledger/notes/walk-reads-from-the-left.md
 new file mode 100644
-index 000000000..4739cb1fc
+index 000000000..2d8ec6f84
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/walk-reads-from-the-left.md
-@@ -0,0 +1,7 @@
+@@ -0,0 +1,9 @@
 +# Every screen of the new teacher view reads from the left (polish walk row 64)
 +
 +Box **a**, for the owner's yes: a visible change, in the new teacher view only. No words change.
 +
 +Live Challenge, Google Classroom, Math Tools, Schedule and the Gradebook before a class is chosen centred their titles and paragraphs; every other screen starts at the left. One rule replaces the two that did this for the Gradebook's table, Tests and Mastery.
 +
++The bell times' three headings now say that they are centred. A browser did it for them only while nothing around them said left. They look the same as before, in both views.
++
 +Held by the `left` journey in `tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs`.
+diff --git a/docs/plans/switch-ledger/src/components/teacher/ClassScheduleSettings.jsx.json b/docs/plans/switch-ledger/src/components/teacher/ClassScheduleSettings.jsx.json
+index d5737c939..7cd3dc6f0 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/ClassScheduleSettings.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/ClassScheduleSettings.jsx.json
+@@ -2,5 +2,6 @@
+ {"key":"6f7729eee401e564","at":"+87,8","box":"a","what":"A second class of one name and period is asked about; half a period’s times are not saved (polish walk row 452); waits for the owner's yes; notes/class-twin-and-bell-times.md"},
+ {"key":"a34ba8d9a0656373","at":"+10","box":"a","what":"A second class of one name and period is asked about; half a period’s times are not saved (polish walk row 452); waits for the owner's yes; notes/class-twin-and-bell-times.md"},
+ {"key":"ae68364b1e11e859","at":"+250,2","box":"a","what":"A second class of one name and period is asked about; half a period’s times are not saved (polish walk row 452); waits for the owner's yes; notes/class-twin-and-bell-times.md"},
++{"key":"d98f76abe9b17ec9","at":"+37","box":"c","what":"No visible change: the bell times' headings are centred by their own word, as they were by the browser's (notes/walk-reads-from-the-left.md)"},
+ {"key":"de866f5cb241a677","at":"+91,8","box":"a","what":"After Use B Day Today the times shown are for B Day, for the owner's yes (notes/bell-times-follow-the-day.md)"}
+ ]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/next/teacherNext.css.json b/docs/plans/switch-ledger/src/components/teacher/next/teacherNext.css.json
 index 85965b3fd..fcd552f9d 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/next/teacherNext.css.json
@@ -37,6 +52,21 @@ index 85965b3fd..fcd552f9d 100644
 +{"key":"d6e54342a0c1e82c","at":"+123","box":"a","what":"NEEDS THE OWNER'S YES. New view only (tn- class): the build line in the account menu"},
 +{"key":"f23100766c8b0a53","at":"+427,2","box":"a","what":"For the owner's yes. New teacher view only: every screen reads from the left (notes/walk-reads-from-the-left.md)"}
  ]
+diff --git a/src/components/teacher/ClassScheduleSettings.jsx b/src/components/teacher/ClassScheduleSettings.jsx
+index 64ba5d37c..6972baf36 100644
+--- a/src/components/teacher/ClassScheduleSettings.jsx
++++ b/src/components/teacher/ClassScheduleSettings.jsx
+@@ -34,9 +34,7 @@ const PeriodTable = ({ periods, classPeriods, onChange }) => (
+       <thead>
+         <tr style={{ background: 'var(--mm-surface-sunken)' }}>
+           <th style={{ padding: 11, textAlign: 'left' }}>Period</th>
+-          <th>Meets</th>
+-          <th>Start</th>
+-          <th>End</th>
++          {['Meets', 'Start', 'End'].map((label) => <th key={label} style={{ textAlign: 'center' }}>{label}</th>)}
+         </tr>
+       </thead>
+       <tbody>
 diff --git a/src/components/teacher/next/teacherNext.css b/src/components/teacher/next/teacherNext.css
 index b3d84cba9..9517d9629 100644
 --- a/src/components/teacher/next/teacherNext.css
@@ -54,10 +84,10 @@ index b3d84cba9..9517d9629 100644
  html[data-teacher-view='new'] [aria-label='Gradebook scores by student'] th { padding: 6px 8px !important; line-height: 1.25; font-size: calc(12.5 * var(--mm-px)); text-align: left; }
  html[data-teacher-view='new'] [aria-label='Gradebook scores by student'] td { padding: 5px 8px !important; }
 diff --git a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
-index 8be46256e..47d1ee3bb 100644
+index 8be46256e..1f651eca4 100644
 --- a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
-@@ -80,6 +80,17 @@ const JOURNEYS = [
+@@ -80,6 +80,25 @@ const JOURNEYS = [
      await inSight('Mastery');
      await done('tab-in-sight');
    }],
@@ -69,6 +99,14 @@ index 8be46256e..47d1ee3bb 100644
 +      await heading.waitFor({ timeout: WAIT });
 +      const centred = await page.locator('.mm-dashboard-content').evaluate((root) => [...root.querySelectorAll('h2, h3, h4, p')].filter((node) => node.checkVisibility() && node.innerText.trim() && getComputedStyle(node).textAlign === 'center').map((node) => node.innerText.trim().slice(0, 40)));
 +      if (centred.length) throw new Error(`${name} centres ${JSON.stringify(centred)}`);
++      // A column's heading stays over its boxes: a browser centres one by itself only while nothing around it says left.
++      if (name !== 'Schedule') continue;
++      const apart = await page.getByRole('region', { name: 'Class period schedule' }).first().evaluate((box) => {
++        const middle = (cell) => { const range = document.createRange(); range.selectNodeContents(cell); const at = range.getBoundingClientRect(); return (at.left + at.right) / 2; };
++        const cells = box.querySelectorAll('tbody tr:first-child td');
++        return [...box.querySelectorAll('thead th')].slice(1).map((head, index) => Math.round(Math.abs(middle(head) - middle(cells[index + 1]))));
++      });
++      if (apart.some((gap) => gap > 4)) throw new Error(`the bell times' headings stand ${apart} pixels from their boxes`);
 +    }
 +    await done('left');
 +  }],

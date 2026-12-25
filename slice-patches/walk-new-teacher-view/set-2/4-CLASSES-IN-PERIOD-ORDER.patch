@@ -1,0 +1,169 @@
+From 20ed6680914ed0d54c20ba34411123725c7e8d41 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 16:32:12 +0000
+Subject: [PATCH 4/7] 4-CLASSES-IN-PERIOD-ORDER
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNRBcnozzdFbfnRuob
+---
+ .../notes/walk-classes-in-period-order.md     |  5 +++
+ .../src/ClassesWorkspace.jsx.json             |  2 ++
+ .../teacher/GradeTransferCenter.jsx.json      |  2 ++
+ .../src/platform/teacher/classOrder.js.json   |  3 ++
+ src/ClassesWorkspace.jsx                      |  3 +-
+ .../teacher/GradeTransferCenter.jsx           |  3 +-
+ src/platform/teacher/classOrder.js            | 11 +++++++
+ tests/platform/classesInPeriodOrder.test.mjs  | 31 +++++++++++++++++++
+ 8 files changed, 58 insertions(+), 2 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/walk-classes-in-period-order.md
+ create mode 100644 docs/plans/switch-ledger/src/platform/teacher/classOrder.js.json
+ create mode 100644 src/platform/teacher/classOrder.js
+ create mode 100644 tests/platform/classesInPeriodOrder.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/walk-classes-in-period-order.md b/docs/plans/switch-ledger/notes/walk-classes-in-period-order.md
+new file mode 100644
+index 000000000..a61a6fbbf
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/walk-classes-in-period-order.md
+@@ -0,0 +1,5 @@
++# A teacher's classes stand in the order of the day
++
++Box **a**, for the owner's yes: a visible change, in both views. The class page and Grade Export (TEAMS) listed classes in the order they were stored, so Period 3 could stand before Period 1. They now go by period, then by name, as Home and the class chooser do. A class with no period comes last. No words change, and no class is added or left out.
++
++Held by `tests/platform/classesInPeriodOrder.test.mjs`.
+diff --git a/docs/plans/switch-ledger/src/ClassesWorkspace.jsx.json b/docs/plans/switch-ledger/src/ClassesWorkspace.jsx.json
+index f9da5394b..029de85ef 100644
+--- a/docs/plans/switch-ledger/src/ClassesWorkspace.jsx.json
++++ b/docs/plans/switch-ledger/src/ClassesWorkspace.jsx.json
+@@ -1,8 +1,10 @@
+ [
+ {"key":"2efa9edd83d4976c","at":"+38,7","box":"a","what":"Choosing a class in the bar shows that class, for the owner's yes (notes/class-page-follows-the-bar.md)"},
++{"key":"2f404f3cb176c2d0","at":"+33","box":"a","what":"For the owner's yes: classes are listed by period, then name (notes/walk-classes-in-period-order.md)"},
+ {"key":"457bb2020bfbc47d","at":"+33,2","box":"a","what":"PROPOSED, needs the owner's yes (N10), Classic too: a school with no classes is told so, and shown only the periods that have students in them, not eight empty ones"},
+ {"key":"4da8762ca37dce33","at":"+159","box":"a","what":"Home and the class page do not explain the program, for the owner's yes (notes/plain-home-words.md)"},
+ {"key":"63a2da1f9ed8550f","at":"+55","box":"a","what":"PROPOSED, needs the owner's yes (N10), Classic too: a school with no classes is told so, and shown only the periods that have students in them, not eight empty ones"},
++{"key":"672bb13653869251","at":"+15","box":"a","what":"For the owner's yes: classes are listed by period, then name (notes/walk-classes-in-period-order.md)"},
+ {"key":"7462299851cb974a","at":"+120","box":"a","what":"A class card does not repeat its period, for the owner's yes (notes/classes-said-once.md)"},
+ {"key":"a2fd941146af07dc","at":"+161","box":"a","what":"Home and the class page do not explain the program, for the owner's yes (notes/plain-home-words.md)"},
+ {"key":"b538de128ff802b5","at":"+67","box":"a","what":"A class card does not repeat its period, for the owner's yes (notes/classes-said-once.md)"}
+diff --git a/docs/plans/switch-ledger/src/components/teacher/GradeTransferCenter.jsx.json b/docs/plans/switch-ledger/src/components/teacher/GradeTransferCenter.jsx.json
+index cd02904f8..de0f2b9c1 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/GradeTransferCenter.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/GradeTransferCenter.jsx.json
+@@ -6,6 +6,7 @@
+ {"key":"1d714957bab6d977","at":"+492","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. Files (CSV) says which lessons the sync has; the loading line shows only on the tab that lists lessons"},
+ {"key":"2576142b26791add","at":"+54,2","box":"a","what":"The new view's Files tab only: the rule for In TEAMS by the sync is asked of filesModel.js; nothing changes on screen"},
+ {"key":"36b7f77803b23d36","at":"+118","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. Files (CSV) says which lessons the sync has; the loading line shows only on the tab that lists lessons"},
++{"key":"5bdb38ea181196ce","at":"+281","box":"a","what":"For the owner's yes: classes are listed by period, then name (notes/walk-classes-in-period-order.md)"},
+ {"key":"620f34572a271af2","at":"+882,2","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. Files (CSV) says which lessons the sync has; the loading line shows only on the tab that lists lessons"},
+ {"key":"6b940f1f4488f333","at":"+917","box":"a","what":"The new view only (view is null in the classic one): the same words on the TEAMS tabs"},
+ {"key":"6f2fb670335a3637","at":"+470,17","box":"a","what":"The new view's Files tab only: the rule for In TEAMS by the sync is asked of filesModel.js; nothing changes on screen"},
+@@ -16,6 +17,7 @@
+ {"key":"a15ec41e00c37f0e","at":"+918","box":"c","what":"Today's district has the sync: every view and every word is the same. A district without it opens on its grade files"},
+ {"key":"a3fd9ca132d04fd6","at":"+921","box":"a","what":"Grade Export says what its files are for (notes/grade-export-words.md); joined with the CSV wording"},
+ {"key":"bc7013c49cb982ac","at":"+237,2","box":"c","what":"Today's district has the sync: every view and every word is the same. A district without it opens on its grade files"},
++{"key":"c03b867c6aeaab6d","at":"+1","box":"a","what":"For the owner's yes: classes are listed by period, then name (notes/walk-classes-in-period-order.md)"},
+ {"key":"dde460bc72361d3f","at":"+91,3","box":"c","what":"Today's district has the sync: every view and every word is the same. A district without it opens on its grade files"},
+ {"key":"dece60ba258d5d4b","at":"+494,2","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. Files (CSV) says which lessons the sync has; the loading line shows only on the tab that lists lessons"},
+ {"key":"deefaa09642f12e9","at":"+911","box":"c","what":"Today's district has the sync: every view and every word is the same. A district without it opens on its grade files"},
+diff --git a/docs/plans/switch-ledger/src/platform/teacher/classOrder.js.json b/docs/plans/switch-ledger/src/platform/teacher/classOrder.js.json
+new file mode 100644
+index 000000000..fa06dc943
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/teacher/classOrder.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"ec40b9bb067c5430","at":"+1,11 (added)","box":"a","what":"For the owner's yes: classes are listed by period, then name (notes/walk-classes-in-period-order.md)"}
++]
+diff --git a/src/ClassesWorkspace.jsx b/src/ClassesWorkspace.jsx
+index 28b0c0967..c5df9ca35 100644
+--- a/src/ClassesWorkspace.jsx
++++ b/src/ClassesWorkspace.jsx
+@@ -12,6 +12,7 @@ import { studentsInClass } from '../functions/shared/classModel.mjs';
+ import ClassOverviewPanel from './components/teacher/ClassOverviewPanel.jsx';
+ import ClassLessonControls from './components/teacher/ClassLessonControls.jsx';
+ import { projectClassLessons } from './platform/teacher/classLessonControls.js';
++import { inPeriodOrder } from './platform/teacher/classOrder.js';
+ import { groupAssignmentList } from './platform/teacher/assignmentListGroups.js';
+ import './components/teacher/teacherWorkspace.css';
+ 
+@@ -29,7 +30,7 @@ export default function ClassesWorkspace({ classes = [], allStudents = [], assig
+   needsAttentionCount = 0, onOpenStudent = null,
+   onLoadDeliveredRigor = null, rigorLoading = false, academicDataLoaded = true }) {
+   const classOptions = classes.length
+-    ? classes.filter((entry) => entry?.status !== 'archived').map((entry) => ({ ...entry, key: entry.classId }))
++    ? inPeriodOrder(classes.filter((entry) => entry?.status !== 'archived')).map((entry) => ({ ...entry, key: entry.classId }))
+     // No class records: only the periods students are in. An empty one is a class that does not exist.
+     : CLASS_PERIODS.filter((period) => allStudents.some((student) => student?.classPeriod === period)).map((period) => ({ key: period, classId: '', name: period, period }));
+   const initialKey = initialClassId
+diff --git a/src/components/teacher/GradeTransferCenter.jsx b/src/components/teacher/GradeTransferCenter.jsx
+index 7b561c7c4..ef571002d 100644
+--- a/src/components/teacher/GradeTransferCenter.jsx
++++ b/src/components/teacher/GradeTransferCenter.jsx
+@@ -1,3 +1,4 @@
++import { inPeriodOrder } from '../../platform/teacher/classOrder.js';
+ import { memo, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
+ import {
+   authoritativeSisStudentId,
+@@ -277,7 +278,7 @@ export default function GradeTransferCenter({
+   }, [scopeKey]);
+ 
+   const authorizedClasses = useMemo(
+-    () => projectGradeTransferUnits({ classes, teacherEmail, isRootAdmin }).authorizedClasses,
++    () => inPeriodOrder(projectGradeTransferUnits({ classes, teacherEmail, isRootAdmin }).authorizedClasses),
+     [classes, teacherEmail, isRootAdmin],
+   );
+   const authorizedClassIds = useMemo(
+diff --git a/src/platform/teacher/classOrder.js b/src/platform/teacher/classOrder.js
+new file mode 100644
+index 000000000..e723266dd
+--- /dev/null
++++ b/src/platform/teacher/classOrder.js
+@@ -0,0 +1,11 @@
++/*
++ * A teacher's classes, in the order of the day: by period, then by name. The class lists come in the order they
++ * were stored, so Period 3 could stand before Period 1. A class with no period number comes last.
++ */
++const periodNumber = (entry) => Number(/\d+/.exec(String(entry?.period || ''))?.[0] ?? Infinity);
++
++export const inPeriodOrder = (classes = []) => [...classes].sort((a, b) => {
++  const [first, second] = [periodNumber(a), periodNumber(b)];
++  if (first !== second) return first < second ? -1 : 1;
++  return String(a?.name || '').localeCompare(String(b?.name || ''), undefined, { numeric: true });
++});
+diff --git a/tests/platform/classesInPeriodOrder.test.mjs b/tests/platform/classesInPeriodOrder.test.mjs
+new file mode 100644
+index 000000000..b13eb25a9
+--- /dev/null
++++ b/tests/platform/classesInPeriodOrder.test.mjs
+@@ -0,0 +1,31 @@
++/* A teacher's classes stand in the order of the day on the class page and in TEAMS (docs/handoffs/lanes/walk-new-teacher-view.md, row 14). */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { createElement } from 'react';
++import { renderToStaticMarkup } from 'react-dom/server';
++import { createServer } from 'vite';
++import { inPeriodOrder } from '../../src/platform/teacher/classOrder.js';
++
++const STORED = [
++  { classId: 'c', name: 'Algebra II', period: 'Period 3' },
++  { classId: 'n', name: 'Advisory', period: '' },
++  { classId: 'l', name: 'Algebra II Lab', period: 'Period 3' },
++  { classId: 't', name: 'Geometry', period: 'Period 10' },
++  { classId: 'a', name: 'Algebra I', period: 'Period 1' },
++];
++
++test('by period, then name; no period last; the list given is not changed', () => {
++  const before = STORED.map((entry) => entry.classId);
++  assert.deepEqual(inPeriodOrder(STORED).map((entry) => entry.classId), ['a', 'c', 'l', 't', 'n']);
++  assert.deepEqual(STORED.map((entry) => entry.classId), before);
++});
++
++test('the class page lists them so', async (t) => {
++  const vite = await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'silent' });
++  t.after(() => vite.close());
++  const Page = (await vite.ssrLoadModule('/src/ClassesWorkspace.jsx')).default;
++  const html = renderToStaticMarkup(createElement(Page, { classes: STORED, classSchedule: {}, nowValue: 0 }));
++  const listed = STORED.map((entry) => [html.indexOf(`>${entry.name}<`), entry.classId]);
++  assert.ok(listed.every(([at]) => at > 0), 'each class is on the page');
++  assert.deepEqual(listed.sort((a, b) => a[0] - b[0]).map(([, id]) => id), ['a', 'c', 'l', 't', 'n']);
++});

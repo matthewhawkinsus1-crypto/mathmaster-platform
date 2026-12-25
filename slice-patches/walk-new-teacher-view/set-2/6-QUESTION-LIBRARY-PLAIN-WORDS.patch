@@ -1,0 +1,108 @@
+From a3888d997b1b032d6de6f9b2d628b6c82e3268ab Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 16:32:30 +0000
+Subject: [PATCH 6/7] 6-QUESTION-LIBRARY-PLAIN-WORDS
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNRBcnozzdFbfnRuob
+---
+ .../walk-question-library-plain-words.md      |  5 ++++
+ .../ChallengeQuestionLibrary.jsx.json         |  6 +++++
+ .../ChallengeQuestionLibrary.jsx              | 23 +++++++++++--------
+ .../questionLibraryPlainWords.test.mjs        | 22 ++++++++++++++++++
+ 4 files changed, 47 insertions(+), 9 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/walk-question-library-plain-words.md
+ create mode 100644 docs/plans/switch-ledger/src/components/liveChallenge/ChallengeQuestionLibrary.jsx.json
+ create mode 100644 tests/platform/questionLibraryPlainWords.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/walk-question-library-plain-words.md b/docs/plans/switch-ledger/notes/walk-question-library-plain-words.md
+new file mode 100644
+index 000000000..724e19b45
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/walk-question-library-plain-words.md
+@@ -0,0 +1,5 @@
++# Live Challenge's Question Library speaks to a teacher first
++
++Box **a**, for the owner's yes: words change, in both views. The open text named a file field and seven tool codes. It now says what a teacher can do. The codes are kept, word for word, under "If you write question files yourself", closed until pressed. What can be added, and how it is checked, does not change.
++
++Held by `tests/platform/questionLibraryPlainWords.test.mjs`.
+diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/ChallengeQuestionLibrary.jsx.json b/docs/plans/switch-ledger/src/components/liveChallenge/ChallengeQuestionLibrary.jsx.json
+new file mode 100644
+index 000000000..b8f521659
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/liveChallenge/ChallengeQuestionLibrary.jsx.json
+@@ -0,0 +1,6 @@
++[
++{"key":"1a471e1e3397bb03","at":"+107","box":"a","what":"For the owner's yes: the Question Library's open text is for a teacher; file codes are one press away (notes/walk-question-library-plain-words.md)"},
++{"key":"59dd7867233c6735","at":"+113,2","box":"a","what":"For the owner's yes: the Question Library's open text is for a teacher; file codes are one press away (notes/walk-question-library-plain-words.md)"},
++{"key":"c0cf03d9135c4261","at":"+116,3","box":"a","what":"For the owner's yes: the Question Library's open text is for a teacher; file codes are one press away (notes/walk-question-library-plain-words.md)"},
++{"key":"d12257181a97467a","at":"+120,8","box":"a","what":"For the owner's yes: the Question Library's open text is for a teacher; file codes are one press away (notes/walk-question-library-plain-words.md)"}
++]
+diff --git a/src/components/liveChallenge/ChallengeQuestionLibrary.jsx b/src/components/liveChallenge/ChallengeQuestionLibrary.jsx
+index fca642b76..e1e141b79 100644
+--- a/src/components/liveChallenge/ChallengeQuestionLibrary.jsx
++++ b/src/components/liveChallenge/ChallengeQuestionLibrary.jsx
+@@ -104,22 +104,27 @@ export default function ChallengeQuestionLibrary({ assignments = [], onImported
+     <details style={{ ...box, marginTop: 14 }}>
+       <summary style={{ cursor: 'pointer', fontWeight: 900, fontSize: 'calc(16 * var(--mm-px))' }}>Question Library</summary>
+       <p style={{ color: 'var(--mm-text-muted)', lineHeight: 1.55, marginBottom: 12 }}>
+-        Add questions here without leaving Live Challenge. This uses the same secure My Math Path bank and the same server validator as normal Path imports—there is not a second answer bank to maintain.
++        Add questions here without leaving Live Challenge. They join the same question bank My Math Path uses, and are checked the same way.
+       </p>
+ 
+       {/* WHAT MAKES A QUESTION INTERACTIVE.
+           A teacher opens this because "Interactive tools only" came up short,
+           and uploading more typed-answer questions does not fix that. The one
+-          field that decides it is `pathToolId`, so it is named here rather
+-          than left to be discovered. */}
++          field that decides it is `pathToolId`: named for whoever writes the
++          file, one press away, so a teacher is not met by it. */}
+       <p style={{ color: 'var(--mm-text)', lineHeight: 1.55, marginBottom: 12, fontSize: 'calc(13 * var(--mm-px))' }}>
+-        Most of the secure bank is typed or chosen answers, so <strong>Interactive tools only</strong> draws from a
+-        small pool. Give a question a <code>pathToolId</code> — <code>stepAlgebra</code>, <code>graphing2</code>,{' '}
+-        <code>systemsWorkspace</code>, <code>intervalNumberLine</code>, <code>relationMapping</code>,{' '}
+-        <code>dataModelingLab</code>, <code>functionInvestigation</code> — and it becomes an interactive round here.
+-        Released SAT, ACT, TSIA2 and ASVAB content is refused on purpose; that moves only through its own release
+-        refresh.
++        Most questions in the bank are typed or chosen answers, so <strong>Interactive tools only</strong> has fewer to
++        draw from. To add to it, use questions a student answers with a tool, such as a graph or a number line.
++        Released SAT, ACT, TSIA2 and ASVAB questions cannot be added here.
+       </p>
++      <details style={{ marginBottom: 12, color: 'var(--mm-text)', lineHeight: 1.55, fontSize: 'calc(13 * var(--mm-px))' }}>
++        <summary style={{ cursor: 'pointer', fontWeight: 800 }}>If you write question files yourself</summary>
++        <p style={{ margin: '6px 0 0' }}>
++          A question with a <code>pathToolId</code> becomes an interactive round: <code>stepAlgebra</code>, <code>graphing2</code>,{' '}
++          <code>systemsWorkspace</code>, <code>intervalNumberLine</code>, <code>relationMapping</code>,{' '}
++          <code>dataModelingLab</code>, <code>functionInvestigation</code>.
++        </p>
++      </details>
+ 
+       <div role="tablist" aria-label="Question library import method" style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+         <button type="button" role="tab" aria-selected={tab === 'upload'} onClick={() => setTab('upload')} style={{ ...button, background: tab === 'upload' ? 'var(--mm-primary-soft)' : 'var(--mm-surface)' }}>Upload JSON</button>
+diff --git a/tests/platform/questionLibraryPlainWords.test.mjs b/tests/platform/questionLibraryPlainWords.test.mjs
+new file mode 100644
+index 000000000..027131cd8
+--- /dev/null
++++ b/tests/platform/questionLibraryPlainWords.test.mjs
+@@ -0,0 +1,22 @@
++/*
++ * Live Challenge's Question Library speaks to a teacher first (docs/handoffs/lanes/walk-new-teacher-view.md, row 13).
++ * The names a question file uses are there for whoever writes one, inside a part that is closed until pressed.
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { createElement } from 'react';
++import { renderToStaticMarkup } from 'react-dom/server';
++import { createServer } from 'vite';
++
++test('no file field or tool code stands in the open text; both are one press away', async (t) => {
++  const loader = await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'silent' });
++  t.after(() => loader.close());
++  const Library = (await loader.ssrLoadModule('/src/components/liveChallenge/ChallengeQuestionLibrary.jsx')).default;
++  const html = renderToStaticMarkup(createElement(Library, { assignments: [] }));
++  const inner = /<details[^>]*>\s*<summary[^>]*>If you write question files yourself<\/summary>[\s\S]*?<\/details>/.exec(html)?.[0];
++  assert.ok(inner, 'the part for a file writer is there');
++  assert.doesNotMatch(inner.slice(0, inner.indexOf('>') + 1), /\bopen\b/, 'and closed');
++  assert.match(inner, /pathToolId/);
++  assert.match(inner, /graphing2/);
++  assert.doesNotMatch(html.replace(inner, ''), /<code>|pathToolId|validator/);
++});

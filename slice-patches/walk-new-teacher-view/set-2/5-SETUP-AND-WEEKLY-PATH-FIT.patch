@@ -1,0 +1,198 @@
+From d95cb8a919d5d26c3aa22cd77139463c325c1783 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 16:32:21 +0000
+Subject: [PATCH 5/7] 5-SETUP-AND-WEEKLY-PATH-FIT
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNRBcnozzdFbfnRuob
+---
+ .../notes/walk-setup-and-weekly-path-fit.md   | 11 ++++++++
+ .../teacher/ClassCourseSettings.jsx.json      |  6 +++++
+ .../teacher/ClassScheduleSettings.jsx.json    |  1 +
+ .../teacher/WeeklyPathControls.jsx.json       |  3 +++
+ .../teacher/ClassCourseSettings.jsx           | 17 +++++++------
+ .../teacher/ClassScheduleSettings.jsx         |  2 +-
+ src/components/teacher/WeeklyPathControls.jsx |  6 ++---
+ .../newTeacherViewParityJourneys.mjs          | 25 +++++++++++++++++++
+ 8 files changed, 60 insertions(+), 11 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/walk-setup-and-weekly-path-fit.md
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/ClassCourseSettings.jsx.json
+
+diff --git a/docs/plans/switch-ledger/notes/walk-setup-and-weekly-path-fit.md b/docs/plans/switch-ledger/notes/walk-setup-and-weekly-path-fit.md
+new file mode 100644
+index 000000000..57bf3914f
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/walk-setup-and-weekly-path-fit.md
+@@ -0,0 +1,11 @@
++# Schedule fits a phone, and Weekly Path's choices stand in line
++
++Box **a**, for the owner's yes: visible changes, in both views, and some words.
++
++- **Course & rigor by class.** One sentence stood in all eight rows, "Students can still receive individual enrichment when evidence shows advanced readiness." It is said once, above the table: "In a Standard class, a student can still receive enrichment when evidence shows advanced readiness." The column "Meaning" is there only when a period is Honors, and is called "Honors sequence". On a phone the table now fits; before, the level could not be seen without sliding. With an Honors period it still slides.
++- **Special bell schedule for today:** "for today only, Wednesday, December 16." instead of "for 2026-12-16 only."
++- **Weekly Path:** the four choices in the top row start at one height, and the numbers are round.
++
++Not mended: the bell times table still slides on a phone.
++
++Held by the `setupFits` and `pathRow` journeys in `tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs`.
+diff --git a/docs/plans/switch-ledger/src/components/teacher/ClassCourseSettings.jsx.json b/docs/plans/switch-ledger/src/components/teacher/ClassCourseSettings.jsx.json
+new file mode 100644
+index 000000000..fe76fcdc9
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/ClassCourseSettings.jsx.json
+@@ -0,0 +1,6 @@
++[
++{"key":"3943e2f5997d5bd8","at":"+27,4","box":"a","what":"For the owner's yes: Schedule fits a phone and says a line once; Weekly Path's choices stand in line (notes/walk-setup-and-weekly-path-fit.md)"},
++{"key":"cfc40840b96c45d6","at":"+18,3","box":"a","what":"For the owner's yes: Schedule fits a phone and says a line once; Weekly Path's choices stand in line (notes/walk-setup-and-weekly-path-fit.md)"},
++{"key":"d8e7e5717ab87b20","at":"+12","box":"a","what":"For the owner's yes: Schedule fits a phone and says a line once; Weekly Path's choices stand in line (notes/walk-setup-and-weekly-path-fit.md)"},
++{"key":"e873c2323f9125c8","at":"+4,2","box":"a","what":"For the owner's yes: Schedule fits a phone and says a line once; Weekly Path's choices stand in line (notes/walk-setup-and-weekly-path-fit.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/ClassScheduleSettings.jsx.json b/docs/plans/switch-ledger/src/components/teacher/ClassScheduleSettings.jsx.json
+index 7cd3dc6f0..cc499cf30 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/ClassScheduleSettings.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/ClassScheduleSettings.jsx.json
+@@ -1,5 +1,6 @@
+ [
+ {"key":"6f7729eee401e564","at":"+87,8","box":"a","what":"A second class of one name and period is asked about; half a period’s times are not saved (polish walk row 452); waits for the owner's yes; notes/class-twin-and-bell-times.md"},
++{"key":"99b26e8e02974dfd","at":"+242","box":"a","what":"For the owner's yes: Schedule fits a phone and says a line once; Weekly Path's choices stand in line (notes/walk-setup-and-weekly-path-fit.md)"},
+ {"key":"a34ba8d9a0656373","at":"+10","box":"a","what":"A second class of one name and period is asked about; half a period’s times are not saved (polish walk row 452); waits for the owner's yes; notes/class-twin-and-bell-times.md"},
+ {"key":"ae68364b1e11e859","at":"+250,2","box":"a","what":"A second class of one name and period is asked about; half a period’s times are not saved (polish walk row 452); waits for the owner's yes; notes/class-twin-and-bell-times.md"},
+ {"key":"d98f76abe9b17ec9","at":"+37","box":"c","what":"No visible change: the bell times' headings are centred by their own word, as they were by the browser's (notes/walk-reads-from-the-left.md)"},
+diff --git a/docs/plans/switch-ledger/src/components/teacher/WeeklyPathControls.jsx.json b/docs/plans/switch-ledger/src/components/teacher/WeeklyPathControls.jsx.json
+index 669b53148..91a4ff61d 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/WeeklyPathControls.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/WeeklyPathControls.jsx.json
+@@ -1,6 +1,9 @@
+ [
++{"key":"050740bb1e4b8022","at":"+58","box":"a","what":"For the owner's yes: Schedule fits a phone and says a line once; Weekly Path's choices stand in line (notes/walk-setup-and-weekly-path-fit.md)"},
++{"key":"115de3d217a0422e","at":"+153","box":"a","what":"For the owner's yes: Schedule fits a phone and says a line once; Weekly Path's choices stand in line (notes/walk-setup-and-weekly-path-fit.md)"},
+ {"key":"63ca2f7349a74852","at":"+62","box":"a","what":"The words Sessions per week no longer press the first button, for the owner's yes (notes/sessions-per-week-named.md)"},
+ {"key":"7d8f97e84fc4c138","at":"+54,3","box":"a","what":"The words Sessions per week no longer press the first button, for the owner's yes (notes/sessions-per-week-named.md)"},
+ {"key":"8b9884083a3fa35c","at":"+58","box":"a","what":"The words Sessions per week no longer press the first button, for the owner's yes (notes/sessions-per-week-named.md)"},
++{"key":"9c2727cbfa30a9fb","at":"+144","box":"a","what":"For the owner's yes: Schedule fits a phone and says a line once; Weekly Path's choices stand in line (notes/walk-setup-and-weekly-path-fit.md)"},
+ {"key":"f20dad21878fa5ab","at":"+140","box":"a","what":"The words Sessions per week no longer press the first button, for the owner's yes (notes/sessions-per-week-named.md)"}
+ ]
+diff --git a/src/components/teacher/ClassCourseSettings.jsx b/src/components/teacher/ClassCourseSettings.jsx
+index 49d3db70d..7718ce8b3 100644
+--- a/src/components/teacher/ClassCourseSettings.jsx
++++ b/src/components/teacher/ClassCourseSettings.jsx
+@@ -1,30 +1,33 @@
+ import { COURSE_OPTIONS, summarizeRigorSequence } from '../../platform/rigor/courseRigor.js';
+ 
+ export default function ClassCourseSettings({ classPeriods = [], courseProfiles = {}, assignments = [], onChange, onSave, saving = false }) {
++  // What Honors means here is a line per Honors period. With none, there is no such column.
++  const anyHonors = classPeriods.some((period) => courseProfiles[period]?.courseLevel === 'honors');
+   return (
+     <section style={{ marginBottom: 24, padding: 18, border: '1px solid var(--mm-border)', borderRadius: 11, background: 'var(--mm-surface)', textAlign: 'left' }}>
+       <div style={{ display: 'flex', justifyContent: 'space-between', gap: 14, alignItems: 'flex-start', flexWrap: 'wrap', marginBottom: 14 }}>
+         <div>
+           <h3 style={{ margin: 0 }}>Course & rigor by class</h3>
+           <p style={{ margin: '5px 0 0', color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))', maxWidth: 760, lineHeight: 1.5 }}>
+-            Honors is a class-level promise of rigor. Advanced readiness remains evidence-driven for each student and does not change course placement.
++            Honors is a class-level promise of rigor. Advanced readiness remains evidence-driven for each student and does not change course placement. In a Standard class, a student can still receive enrichment when evidence shows advanced readiness.
+           </p>
+         </div>
+         <button type="button" onClick={onSave} disabled={saving} style={{ padding: '9px 14px', border: 0, borderRadius: 8, background: '#1a73e8', color: '#fff', fontWeight: 900, opacity: saving ? 0.6 : 1 }}>{saving ? 'Saving…' : 'Save Course Settings'}</button>
+       </div>
+       <div role="region" aria-label="Course for each class period" tabIndex={0} style={{ overflowX: 'auto' }}>
+-        <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+-          <thead><tr style={{ background: 'var(--mm-surface-control)' }}><th style={{ textAlign: 'left', padding: 10 }}>Class period</th><th style={{ textAlign: 'left' }}>Course</th><th style={{ textAlign: 'left' }}>Course level</th><th style={{ textAlign: 'left' }}>Meaning</th></tr></thead>
++        {/* Three short columns fit a phone, so this table does not take the 640px every wide one keeps (App.css). */}
++        <table style={{ width: '100%', minWidth: anyHonors ? undefined : 0, borderCollapse: 'collapse' }}>
++          <thead><tr style={{ background: 'var(--mm-surface-control)' }}><th style={{ textAlign: 'left', padding: '10px 8px' }}>Period</th><th style={{ textAlign: 'left' }}>Course</th><th style={{ textAlign: 'left' }}>Course level</th>{anyHonors && <th style={{ textAlign: 'left' }}>Honors sequence</th>}</tr></thead>
+           <tbody>
+             {classPeriods.map((period) => {
+               const profile = courseProfiles[period] || { course: 'algebra1', courseLevel: 'standard' };
+               const sequence = profile.courseLevel === 'honors' ? summarizeRigorSequence(assignments, period) : null;
+               return (
+                 <tr key={period} style={{ borderBottom: '1px solid var(--mm-border-soft)' }}>
+-                  <td style={{ padding: 10, fontWeight: 900 }}>{period}</td>
+-                  <td><select value={profile.course || 'algebra1'} onChange={(event) => onChange(period, { course: event.target.value })} aria-label={`${period} course`} style={{ minWidth: 145, padding: 8, border: '1px solid var(--mm-border)', borderRadius: 7 }}>{COURSE_OPTIONS.map((course) => <option key={course.id} value={course.id}>{course.label}</option>)}</select></td>
+-                  <td><select value={profile.courseLevel || 'standard'} onChange={(event) => onChange(period, { courseLevel: event.target.value })} aria-label={`${period} course level`} style={{ minWidth: 130, padding: 8, border: '1px solid var(--mm-border)', borderRadius: 7 }}><option value="standard">Standard</option><option value="honors">Honors</option></select></td>
+-                  <td style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))', lineHeight: 1.45 }}>{profile.courseLevel === 'honors' ? <>{sequence?.totalQuestions ? <>Recent sequence: <strong>{sequence.percentages.core}% core · {sequence.percentages.prerequisite}% prerequisite · {sequence.percentages.ccmr}% CCMR</strong><br /></> : null}<span>Rolling planning target: ~75% core · 10% prerequisite · 15% CCMR. Short Warm-Ups/DOLs can stay narrow.</span></> : 'Students can still receive individual enrichment when evidence shows advanced readiness.'}</td>
++                  <td style={{ padding: '10px 8px', fontWeight: 900 }}>{period}</td>
++                  <td><select value={profile.course || 'algebra1'} onChange={(event) => onChange(period, { course: event.target.value })} aria-label={`${period} course`} style={{ width: '100%', maxWidth: 190, padding: 8, border: '1px solid var(--mm-border)', borderRadius: 7 }}>{COURSE_OPTIONS.map((course) => <option key={course.id} value={course.id}>{course.label}</option>)}</select></td>
++                  <td><select value={profile.courseLevel || 'standard'} onChange={(event) => onChange(period, { courseLevel: event.target.value })} aria-label={`${period} course level`} style={{ width: '100%', maxWidth: 150, padding: 8, border: '1px solid var(--mm-border)', borderRadius: 7 }}><option value="standard">Standard</option><option value="honors">Honors</option></select></td>
++                  {anyHonors && <td style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))', lineHeight: 1.45 }}>{profile.courseLevel === 'honors' ? <>{sequence?.totalQuestions ? <>Recent sequence: <strong>{sequence.percentages.core}% core · {sequence.percentages.prerequisite}% prerequisite · {sequence.percentages.ccmr}% CCMR</strong><br /></> : null}<span>Rolling planning target: ~75% core · 10% prerequisite · 15% CCMR. Short Warm-Ups/DOLs can stay narrow.</span></> : null}</td>}
+                 </tr>
+               );
+             })}
+diff --git a/src/components/teacher/ClassScheduleSettings.jsx b/src/components/teacher/ClassScheduleSettings.jsx
+index 6972baf36..9c334288a 100644
+--- a/src/components/teacher/ClassScheduleSettings.jsx
++++ b/src/components/teacher/ClassScheduleSettings.jsx
+@@ -239,7 +239,7 @@ export default function ClassScheduleSettings({
+           <summary style={{ padding: 14, cursor: 'pointer', fontWeight: 900, color: 'var(--mm-warning-text)' }}>Special bell schedule for today (optional)</summary>
+           <div style={{ padding: '0 14px 14px' }}>
+             <p style={{ color: 'var(--mm-text-muted)', lineHeight: 1.5, fontSize: 'calc(13 * var(--mm-px))' }}>
+-              Use this only for an assembly, testing day, early release, or another one-day bell-time change. It overrides the selected A/B schedule for {todayKey} only.
++              Use this only for an assembly, testing day, early release, or another one-day bell-time change. It overrides the selected A/B schedule for today only, {today.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })}.
+             </p>
+             {!todayOverride ? (
+               <button type="button" onClick={createTodayModifiedSchedule} style={{ ...buttonBase, border: '1px solid #f9ab00', background: 'var(--mm-warning-soft)', color: 'var(--mm-warning-text)' }}>Create Today&apos;s Special Times</button>
+diff --git a/src/components/teacher/WeeklyPathControls.jsx b/src/components/teacher/WeeklyPathControls.jsx
+index c5dcd03ff..15089c734 100644
+--- a/src/components/teacher/WeeklyPathControls.jsx
++++ b/src/components/teacher/WeeklyPathControls.jsx
+@@ -55,7 +55,7 @@ const CCMR_LABEL = {
+ function Field({ label, hint, children, group = false }) {
+   const Tag = group ? 'div' : 'label';
+   return (
+-    <Tag {...(group ? { role: 'group', 'aria-label': label } : null)} style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 5 }}>
++    <Tag {...(group ? { role: 'group', 'aria-label': label } : null)} style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', alignContent: 'start', gap: 5 }}>
+       <span style={{ fontSize: 'calc(12.5 * var(--mm-px))', fontWeight: 800, color: 'var(--mm-text)' }}>{label}</span>
+       {children}
+       {hint && <span style={{ fontSize: 'calc(11.5 * var(--mm-px))', color: 'var(--mm-text-muted)', lineHeight: 1.5 }}>{hint}</span>}
+@@ -141,7 +141,7 @@ export default function WeeklyPathControls({
+             label="Sessions per week"
+             hint="A commitment about the student's time. It is not a number of standards — a standard is never used up."
+           >
+-            <div style={{ display: 'flex', gap: 7, flexWrap: 'wrap' }}>
++            <div style={{ display: 'flex', gap: 7, flexWrap: 'wrap', alignItems: 'center', minHeight: 44 }}>
+               {Array.from(
+                 { length: WEEKLY_GOAL.MAXIMUM - WEEKLY_GOAL.MINIMUM + 1 },
+                 (_, index) => WEEKLY_GOAL.MINIMUM + index,
+@@ -150,7 +150,7 @@ export default function WeeklyPathControls({
+                   key={count}
+                   type="button"
+                   onClick={() => update({ sessions: count })}
+-                  style={chipButton(config.sessions === count)}
++                  style={{ ...chipButton(config.sessions === count), width: 40, height: 40, padding: 0 }}
+                   aria-pressed={config.sessions === count}
+                 >
+                   {count}
+diff --git a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
+index ab3f78861..fea4e0f21 100644
+--- a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
++++ b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
+@@ -113,6 +113,31 @@ const JOURNEYS = [
+     await page.locator('.tn-tabs [aria-current="page"]', { hasText: 'Sync' }).waitFor({ timeout: WAIT });
+     await page.locator('[data-teams-sync-class]').filter({ hasText: 'Not linked to TEAMS' }).first().getByRole('textbox').waitFor({ timeout: WAIT });
+   }],
++  ['setupFits', 'Schedule: the course table fits the screen, a phone too, and today\'s special times name the day in words', async (page, done) => {
++    await place(page, 'setup');
++    await tab(page, 'Schedule');
++    const table = page.getByRole('region', { name: 'Course for each class period' });
++    await table.waitFor({ timeout: WAIT });
++    const over = await table.evaluate((box) => box.scrollWidth - box.clientWidth);
++    if (over > 0) throw new Error(`the course table is ${over}px wider than its place`);
++    await page.getByText('Special bell schedule for today (optional)').click();
++    const said = await page.getByText(/^Use this only for an assembly/).innerText();
++    if (/\d{4}-\d{2}-\d{2}/.test(said) || !/for today only, \w+day, \w+ \d+\./.test(said)) throw new Error(`it says: ${said}`);
++    await done('setup-fits');
++  }],
++  ['pathRow', 'Weekly Path: the choices in the top row stand at one height', async (page, done) => {
++    await place(page, 'plan');
++    await tab(page, 'Weekly Path');
++    const due = page.getByRole('combobox', { name: /^Due day/ });
++    await due.waitFor({ timeout: WAIT });
++    const boxes = await Promise.all([due, page.getByRole('combobox', { name: /^Who selects/ }), page.getByRole('combobox', { name: /^College/ })].map((field) => field.boundingBox()));
++    // On a phone they stand one above the other: only their heights are compared.
++    if (page.viewportSize().width > 600 && new Set(boxes.map((box) => Math.round(box.y))).size > 1) throw new Error(`they start at ${boxes.map((box) => Math.round(box.y))}`);
++    if (new Set(boxes.map((box) => Math.round(box.height))).size > 1) throw new Error(`they are ${boxes.map((box) => Math.round(box.height))} high`);
++    const number = await page.getByRole('group', { name: 'Sessions per week' }).getByRole('button').first().boundingBox();
++    if (Math.abs(number.width - number.height) > 1) throw new Error(`a number is ${number.width} by ${number.height}`);
++    await done('path-row');
++  }],
+   ['build', 'the account menu says which build this browser runs', async (page, done) => {
+     await page.locator('.tn-menu > summary').click();
+     await page.locator('.tn-menu [data-mathmaster-build]').filter({ hasText: /^Build \w+/ }).waitFor({ timeout: WAIT });

@@ -1,0 +1,561 @@
+diff --git a/docs/plans/switch-ledger/notes/walk-classes-in-period-order.md b/docs/plans/switch-ledger/notes/walk-classes-in-period-order.md
+new file mode 100644
+index 000000000..a61a6fbbf
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/walk-classes-in-period-order.md
+@@ -0,0 +1,5 @@
++# A teacher's classes stand in the order of the day
++
++Box **a**, for the owner's yes: a visible change, in both views. The class page and Grade Export (TEAMS) listed classes in the order they were stored, so Period 3 could stand before Period 1. They now go by period, then by name, as Home and the class chooser do. A class with no period comes last. No words change, and no class is added or left out.
++
++Held by `tests/platform/classesInPeriodOrder.test.mjs`.
+diff --git a/docs/plans/switch-ledger/notes/walk-panel-and-rename.md b/docs/plans/switch-ledger/notes/walk-panel-and-rename.md
+new file mode 100644
+index 000000000..51cd7f6df
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/walk-panel-and-rename.md
+@@ -0,0 +1,8 @@
++# A student's panel reads from the left; the Path Simulator renames on the page
++
++Box **a**, for the owner's yes: visible changes, in both views.
++
++- **A student's panel:** the name and the three facts were centred over lines that start at the left.
++- **Path Simulator, Rename:** the browser's own question box is gone. A box "New name" opens under the buttons, with "Save name" and "Cancel".
++
++Held by the `panelLeft` and `rename` journeys in `tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs`.
+diff --git a/docs/plans/switch-ledger/notes/walk-question-library-plain-words.md b/docs/plans/switch-ledger/notes/walk-question-library-plain-words.md
+new file mode 100644
+index 000000000..724e19b45
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/walk-question-library-plain-words.md
+@@ -0,0 +1,5 @@
++# Live Challenge's Question Library speaks to a teacher first
++
++Box **a**, for the owner's yes: words change, in both views. The open text named a file field and seven tool codes. It now says what a teacher can do. The codes are kept, word for word, under "If you write question files yourself", closed until pressed. What can be added, and how it is checked, does not change.
++
++Held by `tests/platform/questionLibraryPlainWords.test.mjs`.
+diff --git a/docs/plans/switch-ledger/notes/walk-setup-and-weekly-path-fit.md b/docs/plans/switch-ledger/notes/walk-setup-and-weekly-path-fit.md
+new file mode 100644
+index 000000000..57bf3914f
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/walk-setup-and-weekly-path-fit.md
+@@ -0,0 +1,11 @@
++# Schedule fits a phone, and Weekly Path's choices stand in line
++
++Box **a**, for the owner's yes: visible changes, in both views, and some words.
++
++- **Course & rigor by class.** One sentence stood in all eight rows, "Students can still receive individual enrichment when evidence shows advanced readiness." It is said once, above the table: "In a Standard class, a student can still receive enrichment when evidence shows advanced readiness." The column "Meaning" is there only when a period is Honors, and is called "Honors sequence". On a phone the table now fits; before, the level could not be seen without sliding. With an Honors period it still slides.
++- **Special bell schedule for today:** "for today only, Wednesday, December 16." instead of "for 2026-12-16 only."
++- **Weekly Path:** the four choices in the top row start at one height, and the numbers are round.
++
++Not mended: the bell times table still slides on a phone.
++
++Held by the `setupFits` and `pathRow` journeys in `tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs`.
+diff --git a/docs/plans/switch-ledger/src/ClassesWorkspace.jsx.json b/docs/plans/switch-ledger/src/ClassesWorkspace.jsx.json
+index f9da5394b..029de85ef 100644
+--- a/docs/plans/switch-ledger/src/ClassesWorkspace.jsx.json
++++ b/docs/plans/switch-ledger/src/ClassesWorkspace.jsx.json
+@@ -1,8 +1,10 @@
+ [
+ {"key":"2efa9edd83d4976c","at":"+38,7","box":"a","what":"Choosing a class in the bar shows that class, for the owner's yes (notes/class-page-follows-the-bar.md)"},
++{"key":"2f404f3cb176c2d0","at":"+33","box":"a","what":"For the owner's yes: classes are listed by period, then name (notes/walk-classes-in-period-order.md)"},
+ {"key":"457bb2020bfbc47d","at":"+33,2","box":"a","what":"PROPOSED, needs the owner's yes (N10), Classic too: a school with no classes is told so, and shown only the periods that have students in them, not eight empty ones"},
+ {"key":"4da8762ca37dce33","at":"+159","box":"a","what":"Home and the class page do not explain the program, for the owner's yes (notes/plain-home-words.md)"},
+ {"key":"63a2da1f9ed8550f","at":"+55","box":"a","what":"PROPOSED, needs the owner's yes (N10), Classic too: a school with no classes is told so, and shown only the periods that have students in them, not eight empty ones"},
++{"key":"672bb13653869251","at":"+15","box":"a","what":"For the owner's yes: classes are listed by period, then name (notes/walk-classes-in-period-order.md)"},
+ {"key":"7462299851cb974a","at":"+120","box":"a","what":"A class card does not repeat its period, for the owner's yes (notes/classes-said-once.md)"},
+ {"key":"a2fd941146af07dc","at":"+161","box":"a","what":"Home and the class page do not explain the program, for the owner's yes (notes/plain-home-words.md)"},
+ {"key":"b538de128ff802b5","at":"+67","box":"a","what":"A class card does not repeat its period, for the owner's yes (notes/classes-said-once.md)"}
+diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/ChallengeQuestionLibrary.jsx.json b/docs/plans/switch-ledger/src/components/liveChallenge/ChallengeQuestionLibrary.jsx.json
+new file mode 100644
+index 000000000..b8f521659
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/liveChallenge/ChallengeQuestionLibrary.jsx.json
+@@ -0,0 +1,6 @@
++[
++{"key":"1a471e1e3397bb03","at":"+107","box":"a","what":"For the owner's yes: the Question Library's open text is for a teacher; file codes are one press away (notes/walk-question-library-plain-words.md)"},
++{"key":"59dd7867233c6735","at":"+113,2","box":"a","what":"For the owner's yes: the Question Library's open text is for a teacher; file codes are one press away (notes/walk-question-library-plain-words.md)"},
++{"key":"c0cf03d9135c4261","at":"+116,3","box":"a","what":"For the owner's yes: the Question Library's open text is for a teacher; file codes are one press away (notes/walk-question-library-plain-words.md)"},
++{"key":"d12257181a97467a","at":"+120,8","box":"a","what":"For the owner's yes: the Question Library's open text is for a teacher; file codes are one press away (notes/walk-question-library-plain-words.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/ClassCourseSettings.jsx.json b/docs/plans/switch-ledger/src/components/teacher/ClassCourseSettings.jsx.json
+new file mode 100644
+index 000000000..fe76fcdc9
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/ClassCourseSettings.jsx.json
+@@ -0,0 +1,6 @@
++[
++{"key":"3943e2f5997d5bd8","at":"+27,4","box":"a","what":"For the owner's yes: Schedule fits a phone and says a line once; Weekly Path's choices stand in line (notes/walk-setup-and-weekly-path-fit.md)"},
++{"key":"cfc40840b96c45d6","at":"+18,3","box":"a","what":"For the owner's yes: Schedule fits a phone and says a line once; Weekly Path's choices stand in line (notes/walk-setup-and-weekly-path-fit.md)"},
++{"key":"d8e7e5717ab87b20","at":"+12","box":"a","what":"For the owner's yes: Schedule fits a phone and says a line once; Weekly Path's choices stand in line (notes/walk-setup-and-weekly-path-fit.md)"},
++{"key":"e873c2323f9125c8","at":"+4,2","box":"a","what":"For the owner's yes: Schedule fits a phone and says a line once; Weekly Path's choices stand in line (notes/walk-setup-and-weekly-path-fit.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/ClassScheduleSettings.jsx.json b/docs/plans/switch-ledger/src/components/teacher/ClassScheduleSettings.jsx.json
+index 7cd3dc6f0..cc499cf30 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/ClassScheduleSettings.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/ClassScheduleSettings.jsx.json
+@@ -1,5 +1,6 @@
+ [
+ {"key":"6f7729eee401e564","at":"+87,8","box":"a","what":"A second class of one name and period is asked about; half a period’s times are not saved (polish walk row 452); waits for the owner's yes; notes/class-twin-and-bell-times.md"},
++{"key":"99b26e8e02974dfd","at":"+242","box":"a","what":"For the owner's yes: Schedule fits a phone and says a line once; Weekly Path's choices stand in line (notes/walk-setup-and-weekly-path-fit.md)"},
+ {"key":"a34ba8d9a0656373","at":"+10","box":"a","what":"A second class of one name and period is asked about; half a period’s times are not saved (polish walk row 452); waits for the owner's yes; notes/class-twin-and-bell-times.md"},
+ {"key":"ae68364b1e11e859","at":"+250,2","box":"a","what":"A second class of one name and period is asked about; half a period’s times are not saved (polish walk row 452); waits for the owner's yes; notes/class-twin-and-bell-times.md"},
+ {"key":"d98f76abe9b17ec9","at":"+37","box":"c","what":"No visible change: the bell times' headings are centred by their own word, as they were by the browser's (notes/walk-reads-from-the-left.md)"},
+diff --git a/docs/plans/switch-ledger/src/components/teacher/GradeTransferCenter.jsx.json b/docs/plans/switch-ledger/src/components/teacher/GradeTransferCenter.jsx.json
+index cd02904f8..de0f2b9c1 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/GradeTransferCenter.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/GradeTransferCenter.jsx.json
+@@ -6,6 +6,7 @@
+ {"key":"1d714957bab6d977","at":"+492","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. Files (CSV) says which lessons the sync has; the loading line shows only on the tab that lists lessons"},
+ {"key":"2576142b26791add","at":"+54,2","box":"a","what":"The new view's Files tab only: the rule for In TEAMS by the sync is asked of filesModel.js; nothing changes on screen"},
+ {"key":"36b7f77803b23d36","at":"+118","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. Files (CSV) says which lessons the sync has; the loading line shows only on the tab that lists lessons"},
++{"key":"5bdb38ea181196ce","at":"+281","box":"a","what":"For the owner's yes: classes are listed by period, then name (notes/walk-classes-in-period-order.md)"},
+ {"key":"620f34572a271af2","at":"+882,2","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. Files (CSV) says which lessons the sync has; the loading line shows only on the tab that lists lessons"},
+ {"key":"6b940f1f4488f333","at":"+917","box":"a","what":"The new view only (view is null in the classic one): the same words on the TEAMS tabs"},
+ {"key":"6f2fb670335a3637","at":"+470,17","box":"a","what":"The new view's Files tab only: the rule for In TEAMS by the sync is asked of filesModel.js; nothing changes on screen"},
+@@ -16,6 +17,7 @@
+ {"key":"a15ec41e00c37f0e","at":"+918","box":"c","what":"Today's district has the sync: every view and every word is the same. A district without it opens on its grade files"},
+ {"key":"a3fd9ca132d04fd6","at":"+921","box":"a","what":"Grade Export says what its files are for (notes/grade-export-words.md); joined with the CSV wording"},
+ {"key":"bc7013c49cb982ac","at":"+237,2","box":"c","what":"Today's district has the sync: every view and every word is the same. A district without it opens on its grade files"},
++{"key":"c03b867c6aeaab6d","at":"+1","box":"a","what":"For the owner's yes: classes are listed by period, then name (notes/walk-classes-in-period-order.md)"},
+ {"key":"dde460bc72361d3f","at":"+91,3","box":"c","what":"Today's district has the sync: every view and every word is the same. A district without it opens on its grade files"},
+ {"key":"dece60ba258d5d4b","at":"+494,2","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. Files (CSV) says which lessons the sync has; the loading line shows only on the tab that lists lessons"},
+ {"key":"deefaa09642f12e9","at":"+911","box":"c","what":"Today's district has the sync: every view and every word is the same. A district without it opens on its grade files"},
+diff --git a/docs/plans/switch-ledger/src/components/teacher/PathSimulator.jsx.json b/docs/plans/switch-ledger/src/components/teacher/PathSimulator.jsx.json
+index d5218580d..5ebe326e0 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/PathSimulator.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/PathSimulator.jsx.json
+@@ -1,11 +1,16 @@
+ [
+ {"key":"02c4677fc9593b63","at":"+14","box":"a","what":"owner's yes to Q397, 24 December: the Path Simulator's Question bench opens lessons, never a Test, and counts a typed answer (notes/question-bench-lessons.md)"},
+ {"key":"2c1041d428ecf79f","at":"+171,2","box":"a","what":"owner's yes to Q397, 24 December: the Path Simulator's Question bench opens lessons, never a Test, and counts a typed answer (notes/question-bench-lessons.md)"},
++{"key":"2f2f50192ab4dc37","at":"+660","box":"a","what":"For the owner's yes: a student's panel reads from the left; the Path Simulator renames on the page (notes/walk-panel-and-rename.md)"},
+ {"key":"6bcb7fba5df03a5b","at":"+114","box":"a","what":"owner's yes to Q397, 24 December: the Path Simulator's Question bench opens lessons, never a Test, and counts a typed answer (notes/question-bench-lessons.md)"},
+ {"key":"897172b32c010dbc","at":"+1135","box":"a","what":"owner's yes to Q405, 24 December: a skill card ends where its panel does; the Path Simulator's search examples fit a phone (notes/exam-skill-cards-fit.md)"},
+ {"key":"8f3fae7896dcb85f","at":"+970","box":"a","what":"owner's yes to Q397, 24 December: the Path Simulator's Question bench opens lessons, never a Test, and counts a typed answer (notes/question-bench-lessons.md)"},
++{"key":"a89169da5c617fd6","at":"+653","box":"a","what":"For the owner's yes: a student's panel reads from the left; the Path Simulator renames on the page (notes/walk-panel-and-rename.md)"},
+ {"key":"bbd5e590b88a9144","at":"+496","box":"a","what":"Both views, every teacher: any other system, not a vendor's name. The owner's yes"},
+ {"key":"c319729fe3be64f3","at":"+111","box":"a","what":"owner's yes to Q397, 24 December: the Path Simulator's Question bench opens lessons, never a Test, and counts a typed answer (notes/question-bench-lessons.md)"},
++{"key":"c8e01dc34d1206cf","at":"+62,2","box":"a","what":"For the owner's yes: a student's panel reads from the left; the Path Simulator renames on the page (notes/walk-panel-and-rename.md)"},
++{"key":"cac06fd65ba39347","at":"+117,2","box":"a","what":"For the owner's yes: a student's panel reads from the left; the Path Simulator renames on the page (notes/walk-panel-and-rename.md)"},
++{"key":"eea4b81262ccfff6","at":"+663,19","box":"a","what":"For the owner's yes: a student's panel reads from the left; the Path Simulator renames on the page (notes/walk-panel-and-rename.md)"},
+ {"key":"f72d1063b9ae3140","at":"+705","box":"a","what":"owner's yes to Q397, 24 December: the Path Simulator's Question bench opens lessons, never a Test, and counts a typed answer (notes/question-bench-lessons.md)"},
+ {"key":"f8b1d392ea29b312","at":"+916,2","box":"a","what":"owner's yes to Q397, 24 December: the Path Simulator's Question bench opens lessons, never a Test, and counts a typed answer (notes/question-bench-lessons.md)"},
+ {"key":"fe8aefbe9b445a3b","at":"+203,6","box":"a","what":"owner's yes to Q397, 24 December: the Path Simulator's Question bench opens lessons, never a Test, and counts a typed answer (notes/question-bench-lessons.md)"}
+diff --git a/docs/plans/switch-ledger/src/components/teacher/StudentProfileDrawer.jsx.json b/docs/plans/switch-ledger/src/components/teacher/StudentProfileDrawer.jsx.json
+index 1dc6f8584..cb8b71ad9 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/StudentProfileDrawer.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/StudentProfileDrawer.jsx.json
+@@ -1,4 +1,5 @@
+ [
+ {"key":"38e1debd8c22947b","at":"+191","box":"a","what":"A teacher with no class is told who can give one (lesson review, student page); a refused save of a lesson says so; a class unticked and ticked again keeps its place"},
++{"key":"84ea7e691be8ba20","at":"+54,2","box":"a","what":"For the owner's yes: a student's panel reads from the left; the Path Simulator renames on the page (notes/walk-panel-and-rename.md)"},
+ {"key":"a22e5263fced0f94","at":"+75","box":"a","what":"A teacher with no class is told who can give one (lesson review, student page); a refused save of a lesson says so; a class unticked and ticked again keeps its place"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/WeeklyPathControls.jsx.json b/docs/plans/switch-ledger/src/components/teacher/WeeklyPathControls.jsx.json
+index 669b53148..91a4ff61d 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/WeeklyPathControls.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/WeeklyPathControls.jsx.json
+@@ -1,6 +1,9 @@
+ [
++{"key":"050740bb1e4b8022","at":"+58","box":"a","what":"For the owner's yes: Schedule fits a phone and says a line once; Weekly Path's choices stand in line (notes/walk-setup-and-weekly-path-fit.md)"},
++{"key":"115de3d217a0422e","at":"+153","box":"a","what":"For the owner's yes: Schedule fits a phone and says a line once; Weekly Path's choices stand in line (notes/walk-setup-and-weekly-path-fit.md)"},
+ {"key":"63ca2f7349a74852","at":"+62","box":"a","what":"The words Sessions per week no longer press the first button, for the owner's yes (notes/sessions-per-week-named.md)"},
+ {"key":"7d8f97e84fc4c138","at":"+54,3","box":"a","what":"The words Sessions per week no longer press the first button, for the owner's yes (notes/sessions-per-week-named.md)"},
+ {"key":"8b9884083a3fa35c","at":"+58","box":"a","what":"The words Sessions per week no longer press the first button, for the owner's yes (notes/sessions-per-week-named.md)"},
++{"key":"9c2727cbfa30a9fb","at":"+144","box":"a","what":"For the owner's yes: Schedule fits a phone and says a line once; Weekly Path's choices stand in line (notes/walk-setup-and-weekly-path-fit.md)"},
+ {"key":"f20dad21878fa5ab","at":"+140","box":"a","what":"The words Sessions per week no longer press the first button, for the owner's yes (notes/sessions-per-week-named.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/teacher/classOrder.js.json b/docs/plans/switch-ledger/src/platform/teacher/classOrder.js.json
+new file mode 100644
+index 000000000..fa06dc943
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/teacher/classOrder.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"ec40b9bb067c5430","at":"+1,11 (added)","box":"a","what":"For the owner's yes: classes are listed by period, then name (notes/walk-classes-in-period-order.md)"}
++]
+diff --git a/src/ClassesWorkspace.jsx b/src/ClassesWorkspace.jsx
+index 28b0c0967..c5df9ca35 100644
+--- a/src/ClassesWorkspace.jsx
++++ b/src/ClassesWorkspace.jsx
+@@ -12,6 +12,7 @@ import { studentsInClass } from '../functions/shared/classModel.mjs';
+ import ClassOverviewPanel from './components/teacher/ClassOverviewPanel.jsx';
+ import ClassLessonControls from './components/teacher/ClassLessonControls.jsx';
+ import { projectClassLessons } from './platform/teacher/classLessonControls.js';
++import { inPeriodOrder } from './platform/teacher/classOrder.js';
+ import { groupAssignmentList } from './platform/teacher/assignmentListGroups.js';
+ import './components/teacher/teacherWorkspace.css';
+ 
+@@ -29,7 +30,7 @@ export default function ClassesWorkspace({ classes = [], allStudents = [], assig
+   needsAttentionCount = 0, onOpenStudent = null,
+   onLoadDeliveredRigor = null, rigorLoading = false, academicDataLoaded = true }) {
+   const classOptions = classes.length
+-    ? classes.filter((entry) => entry?.status !== 'archived').map((entry) => ({ ...entry, key: entry.classId }))
++    ? inPeriodOrder(classes.filter((entry) => entry?.status !== 'archived')).map((entry) => ({ ...entry, key: entry.classId }))
+     // No class records: only the periods students are in. An empty one is a class that does not exist.
+     : CLASS_PERIODS.filter((period) => allStudents.some((student) => student?.classPeriod === period)).map((period) => ({ key: period, classId: '', name: period, period }));
+   const initialKey = initialClassId
+diff --git a/src/components/liveChallenge/ChallengeQuestionLibrary.jsx b/src/components/liveChallenge/ChallengeQuestionLibrary.jsx
+index fca642b76..e1e141b79 100644
+--- a/src/components/liveChallenge/ChallengeQuestionLibrary.jsx
++++ b/src/components/liveChallenge/ChallengeQuestionLibrary.jsx
+@@ -104,22 +104,27 @@ export default function ChallengeQuestionLibrary({ assignments = [], onImported
+     <details style={{ ...box, marginTop: 14 }}>
+       <summary style={{ cursor: 'pointer', fontWeight: 900, fontSize: 'calc(16 * var(--mm-px))' }}>Question Library</summary>
+       <p style={{ color: 'var(--mm-text-muted)', lineHeight: 1.55, marginBottom: 12 }}>
+-        Add questions here without leaving Live Challenge. This uses the same secure My Math Path bank and the same server validator as normal Path imports—there is not a second answer bank to maintain.
++        Add questions here without leaving Live Challenge. They join the same question bank My Math Path uses, and are checked the same way.
+       </p>
+ 
+       {/* WHAT MAKES A QUESTION INTERACTIVE.
+           A teacher opens this because "Interactive tools only" came up short,
+           and uploading more typed-answer questions does not fix that. The one
+-          field that decides it is `pathToolId`, so it is named here rather
+-          than left to be discovered. */}
++          field that decides it is `pathToolId`: named for whoever writes the
++          file, one press away, so a teacher is not met by it. */}
+       <p style={{ color: 'var(--mm-text)', lineHeight: 1.55, marginBottom: 12, fontSize: 'calc(13 * var(--mm-px))' }}>
+-        Most of the secure bank is typed or chosen answers, so <strong>Interactive tools only</strong> draws from a
+-        small pool. Give a question a <code>pathToolId</code> — <code>stepAlgebra</code>, <code>graphing2</code>,{' '}
+-        <code>systemsWorkspace</code>, <code>intervalNumberLine</code>, <code>relationMapping</code>,{' '}
+-        <code>dataModelingLab</code>, <code>functionInvestigation</code> — and it becomes an interactive round here.
+-        Released SAT, ACT, TSIA2 and ASVAB content is refused on purpose; that moves only through its own release
+-        refresh.
++        Most questions in the bank are typed or chosen answers, so <strong>Interactive tools only</strong> has fewer to
++        draw from. To add to it, use questions a student answers with a tool, such as a graph or a number line.
++        Released SAT, ACT, TSIA2 and ASVAB questions cannot be added here.
+       </p>
++      <details style={{ marginBottom: 12, color: 'var(--mm-text)', lineHeight: 1.55, fontSize: 'calc(13 * var(--mm-px))' }}>
++        <summary style={{ cursor: 'pointer', fontWeight: 800 }}>If you write question files yourself</summary>
++        <p style={{ margin: '6px 0 0' }}>
++          A question with a <code>pathToolId</code> becomes an interactive round: <code>stepAlgebra</code>, <code>graphing2</code>,{' '}
++          <code>systemsWorkspace</code>, <code>intervalNumberLine</code>, <code>relationMapping</code>,{' '}
++          <code>dataModelingLab</code>, <code>functionInvestigation</code>.
++        </p>
++      </details>
+ 
+       <div role="tablist" aria-label="Question library import method" style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+         <button type="button" role="tab" aria-selected={tab === 'upload'} onClick={() => setTab('upload')} style={{ ...button, background: tab === 'upload' ? 'var(--mm-primary-soft)' : 'var(--mm-surface)' }}>Upload JSON</button>
+diff --git a/src/components/teacher/ClassCourseSettings.jsx b/src/components/teacher/ClassCourseSettings.jsx
+index 49d3db70d..7718ce8b3 100644
+--- a/src/components/teacher/ClassCourseSettings.jsx
++++ b/src/components/teacher/ClassCourseSettings.jsx
+@@ -1,30 +1,33 @@
+ import { COURSE_OPTIONS, summarizeRigorSequence } from '../../platform/rigor/courseRigor.js';
+ 
+ export default function ClassCourseSettings({ classPeriods = [], courseProfiles = {}, assignments = [], onChange, onSave, saving = false }) {
++  // What Honors means here is a line per Honors period. With none, there is no such column.
++  const anyHonors = classPeriods.some((period) => courseProfiles[period]?.courseLevel === 'honors');
+   return (
+     <section style={{ marginBottom: 24, padding: 18, border: '1px solid var(--mm-border)', borderRadius: 11, background: 'var(--mm-surface)', textAlign: 'left' }}>
+       <div style={{ display: 'flex', justifyContent: 'space-between', gap: 14, alignItems: 'flex-start', flexWrap: 'wrap', marginBottom: 14 }}>
+         <div>
+           <h3 style={{ margin: 0 }}>Course & rigor by class</h3>
+           <p style={{ margin: '5px 0 0', color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))', maxWidth: 760, lineHeight: 1.5 }}>
+-            Honors is a class-level promise of rigor. Advanced readiness remains evidence-driven for each student and does not change course placement.
++            Honors is a class-level promise of rigor. Advanced readiness remains evidence-driven for each student and does not change course placement. In a Standard class, a student can still receive enrichment when evidence shows advanced readiness.
+           </p>
+         </div>
+         <button type="button" onClick={onSave} disabled={saving} style={{ padding: '9px 14px', border: 0, borderRadius: 8, background: '#1a73e8', color: '#fff', fontWeight: 900, opacity: saving ? 0.6 : 1 }}>{saving ? 'Saving…' : 'Save Course Settings'}</button>
+       </div>
+       <div role="region" aria-label="Course for each class period" tabIndex={0} style={{ overflowX: 'auto' }}>
+-        <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+-          <thead><tr style={{ background: 'var(--mm-surface-control)' }}><th style={{ textAlign: 'left', padding: 10 }}>Class period</th><th style={{ textAlign: 'left' }}>Course</th><th style={{ textAlign: 'left' }}>Course level</th><th style={{ textAlign: 'left' }}>Meaning</th></tr></thead>
++        {/* Three short columns fit a phone, so this table does not take the 640px every wide one keeps (App.css). */}
++        <table style={{ width: '100%', minWidth: anyHonors ? undefined : 0, borderCollapse: 'collapse' }}>
++          <thead><tr style={{ background: 'var(--mm-surface-control)' }}><th style={{ textAlign: 'left', padding: '10px 8px' }}>Period</th><th style={{ textAlign: 'left' }}>Course</th><th style={{ textAlign: 'left' }}>Course level</th>{anyHonors && <th style={{ textAlign: 'left' }}>Honors sequence</th>}</tr></thead>
+           <tbody>
+             {classPeriods.map((period) => {
+               const profile = courseProfiles[period] || { course: 'algebra1', courseLevel: 'standard' };
+               const sequence = profile.courseLevel === 'honors' ? summarizeRigorSequence(assignments, period) : null;
+               return (
+                 <tr key={period} style={{ borderBottom: '1px solid var(--mm-border-soft)' }}>
+-                  <td style={{ padding: 10, fontWeight: 900 }}>{period}</td>
+-                  <td><select value={profile.course || 'algebra1'} onChange={(event) => onChange(period, { course: event.target.value })} aria-label={`${period} course`} style={{ minWidth: 145, padding: 8, border: '1px solid var(--mm-border)', borderRadius: 7 }}>{COURSE_OPTIONS.map((course) => <option key={course.id} value={course.id}>{course.label}</option>)}</select></td>
+-                  <td><select value={profile.courseLevel || 'standard'} onChange={(event) => onChange(period, { courseLevel: event.target.value })} aria-label={`${period} course level`} style={{ minWidth: 130, padding: 8, border: '1px solid var(--mm-border)', borderRadius: 7 }}><option value="standard">Standard</option><option value="honors">Honors</option></select></td>
+-                  <td style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))', lineHeight: 1.45 }}>{profile.courseLevel === 'honors' ? <>{sequence?.totalQuestions ? <>Recent sequence: <strong>{sequence.percentages.core}% core · {sequence.percentages.prerequisite}% prerequisite · {sequence.percentages.ccmr}% CCMR</strong><br /></> : null}<span>Rolling planning target: ~75% core · 10% prerequisite · 15% CCMR. Short Warm-Ups/DOLs can stay narrow.</span></> : 'Students can still receive individual enrichment when evidence shows advanced readiness.'}</td>
++                  <td style={{ padding: '10px 8px', fontWeight: 900 }}>{period}</td>
++                  <td><select value={profile.course || 'algebra1'} onChange={(event) => onChange(period, { course: event.target.value })} aria-label={`${period} course`} style={{ width: '100%', maxWidth: 190, padding: 8, border: '1px solid var(--mm-border)', borderRadius: 7 }}>{COURSE_OPTIONS.map((course) => <option key={course.id} value={course.id}>{course.label}</option>)}</select></td>
++                  <td><select value={profile.courseLevel || 'standard'} onChange={(event) => onChange(period, { courseLevel: event.target.value })} aria-label={`${period} course level`} style={{ width: '100%', maxWidth: 150, padding: 8, border: '1px solid var(--mm-border)', borderRadius: 7 }}><option value="standard">Standard</option><option value="honors">Honors</option></select></td>
++                  {anyHonors && <td style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))', lineHeight: 1.45 }}>{profile.courseLevel === 'honors' ? <>{sequence?.totalQuestions ? <>Recent sequence: <strong>{sequence.percentages.core}% core · {sequence.percentages.prerequisite}% prerequisite · {sequence.percentages.ccmr}% CCMR</strong><br /></> : null}<span>Rolling planning target: ~75% core · 10% prerequisite · 15% CCMR. Short Warm-Ups/DOLs can stay narrow.</span></> : null}</td>}
+                 </tr>
+               );
+             })}
+diff --git a/src/components/teacher/ClassScheduleSettings.jsx b/src/components/teacher/ClassScheduleSettings.jsx
+index 6972baf36..9c334288a 100644
+--- a/src/components/teacher/ClassScheduleSettings.jsx
++++ b/src/components/teacher/ClassScheduleSettings.jsx
+@@ -239,7 +239,7 @@ export default function ClassScheduleSettings({
+           <summary style={{ padding: 14, cursor: 'pointer', fontWeight: 900, color: 'var(--mm-warning-text)' }}>Special bell schedule for today (optional)</summary>
+           <div style={{ padding: '0 14px 14px' }}>
+             <p style={{ color: 'var(--mm-text-muted)', lineHeight: 1.5, fontSize: 'calc(13 * var(--mm-px))' }}>
+-              Use this only for an assembly, testing day, early release, or another one-day bell-time change. It overrides the selected A/B schedule for {todayKey} only.
++              Use this only for an assembly, testing day, early release, or another one-day bell-time change. It overrides the selected A/B schedule for today only, {today.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })}.
+             </p>
+             {!todayOverride ? (
+               <button type="button" onClick={createTodayModifiedSchedule} style={{ ...buttonBase, border: '1px solid #f9ab00', background: 'var(--mm-warning-soft)', color: 'var(--mm-warning-text)' }}>Create Today&apos;s Special Times</button>
+diff --git a/src/components/teacher/GradeTransferCenter.jsx b/src/components/teacher/GradeTransferCenter.jsx
+index 7b561c7c4..ef571002d 100644
+--- a/src/components/teacher/GradeTransferCenter.jsx
++++ b/src/components/teacher/GradeTransferCenter.jsx
+@@ -1,3 +1,4 @@
++import { inPeriodOrder } from '../../platform/teacher/classOrder.js';
+ import { memo, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
+ import {
+   authoritativeSisStudentId,
+@@ -277,7 +278,7 @@ export default function GradeTransferCenter({
+   }, [scopeKey]);
+ 
+   const authorizedClasses = useMemo(
+-    () => projectGradeTransferUnits({ classes, teacherEmail, isRootAdmin }).authorizedClasses,
++    () => inPeriodOrder(projectGradeTransferUnits({ classes, teacherEmail, isRootAdmin }).authorizedClasses),
+     [classes, teacherEmail, isRootAdmin],
+   );
+   const authorizedClassIds = useMemo(
+diff --git a/src/components/teacher/PathSimulator.jsx b/src/components/teacher/PathSimulator.jsx
+index 94f7eb192..d413e5011 100644
+--- a/src/components/teacher/PathSimulator.jsx
++++ b/src/components/teacher/PathSimulator.jsx
+@@ -59,6 +59,8 @@ const FEEDBACK_CATEGORIES = [
+ 
+ const panel = { border: '1px solid var(--mm-border)', borderRadius: 12, background: 'var(--mm-surface)', padding: 16, marginBottom: 16 };
+ const heading = { margin: '0 0 10px', fontSize: 'calc(15 * var(--mm-px))', fontWeight: 900, color: 'var(--mm-primary-text)' };
++// One function, so the box takes the cursor as it opens and never again.
++const takeFocus = (field) => field?.focus();
+ const smallButton = {
+   minHeight: 40, padding: '8px 12px', borderRadius: 8, border: '1px solid var(--mm-tint-border)',
+   background: 'var(--mm-surface)', color: 'var(--mm-primary-text)', fontWeight: 800, fontSize: 'calc(13 * var(--mm-px))', cursor: 'pointer',
+@@ -112,6 +114,8 @@ export default function PathSimulator({ assignments = [], teacherId = 'teacher',
+ 
+   const [assignmentId, setAssignmentId] = useState(() => runnableAssignments[0]?.id || '');
+   const [chosenQuestionIndex, setQuestionIndex] = useState(0);
++  // The simulation's new name while it is being typed; null when it is not being renamed.
++  const [newName, setNewName] = useState(null);
+   const [simulationCourseId, setSimulationCourseId] = useState('algebra1');
+   const courseWheelTeks = useMemo(() => getWheelTeksForCourse(simulationCourseId), [simulationCourseId]);
+   const [simulationTargetTeks, setSimulationTargetTeks] = useState(() => getWheelTeksForCourse('algebra1')[0] || '');
+@@ -646,16 +650,35 @@ export default function PathSimulator({ assignments = [], teacherId = 'teacher',
+             <h3 aria-level={2} style={heading}>Teacher controls</h3>
+ 
+             <label style={{ fontWeight: 800, fontSize: 'calc(13 * var(--mm-px))', display: 'block' }}>Simulation
+-              <select value={activeSlot.id} onChange={(event) => setActiveSlotId(event.target.value)} style={input}>
++              <select value={activeSlot.id} onChange={(event) => { setActiveSlotId(event.target.value); setNewName(null); }} style={input}>
+                 {slots.map((slot) => <option key={slot.id} value={slot.id}>{slot.name}</option>)}
+               </select>
+             </label>
+             <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', margin: '8px 0 14px' }}>
+               <button type="button" onClick={addSlot} style={smallButton}>New</button>
+               <button type="button" onClick={() => { const copied = duplicateSlot(slots, activeSlot.id); setSlots(copied); setActiveSlotId(copied[copied.indexOf(copied.find((slot) => slot.name.endsWith('(copy)')))]?.id || activeSlot.id); }} style={smallButton}>Duplicate</button>
+-              <button type="button" onClick={() => { const name = window.prompt('Rename this simulation', activeSlot.name); if (name) setSlots((current) => renameSlot(current, activeSlot.id, name)); }} style={smallButton}>Rename</button>
++              <button type="button" aria-expanded={newName !== null} onClick={() => setNewName(newName === null ? activeSlot.name : null)} style={smallButton}>Rename</button>
+               <button type="button" onClick={() => { const next = removeSlot(slots, activeSlot.id); setSlots(next); setActiveSlotId(next[0].id); }} style={smallButton}>Delete</button>
+             </div>
++            {newName !== null && (
++              <form
++                onSubmit={(event) => {
++                  event.preventDefault();
++                  if (!newName.trim()) return;
++                  setSlots((current) => renameSlot(current, activeSlot.id, newName.trim()));
++                  setNewName(null);
++                }}
++                style={{ margin: '0 0 14px' }}
++              >
++                <label style={{ fontWeight: 800, fontSize: 'calc(13 * var(--mm-px))', display: 'block' }}>New name
++                  <input ref={takeFocus} value={newName} onChange={(event) => setNewName(event.target.value)} style={input} />
++                </label>
++                <div style={{ display: 'flex', gap: 6, marginTop: 8 }}>
++                  <button type="submit" disabled={!newName.trim()} style={smallButton}>Save name</button>
++                  <button type="button" onClick={() => setNewName(null)} style={smallButton}>Cancel</button>
++                </div>
++              </form>
++            )}
+ 
+             <label style={{ fontWeight: 800, fontSize: 'calc(13 * var(--mm-px))', display: 'block' }}>Course
+               <select
+diff --git a/src/components/teacher/StudentProfileDrawer.jsx b/src/components/teacher/StudentProfileDrawer.jsx
+index a21ea1273..59c467b17 100644
+--- a/src/components/teacher/StudentProfileDrawer.jsx
++++ b/src/components/teacher/StudentProfileDrawer.jsx
+@@ -51,6 +51,8 @@ const PANEL = {
+   display: 'flex',
+   flexDirection: 'column',
+   overflow: 'hidden',
++  // Drawn outside the page's own content, so it says for itself that it reads from the left.
++  textAlign: 'left',
+ };
+ 
+ // The student page: the same panel, as wide as the screen allows, centred.
+diff --git a/src/components/teacher/WeeklyPathControls.jsx b/src/components/teacher/WeeklyPathControls.jsx
+index c5dcd03ff..15089c734 100644
+--- a/src/components/teacher/WeeklyPathControls.jsx
++++ b/src/components/teacher/WeeklyPathControls.jsx
+@@ -55,7 +55,7 @@ const CCMR_LABEL = {
+ function Field({ label, hint, children, group = false }) {
+   const Tag = group ? 'div' : 'label';
+   return (
+-    <Tag {...(group ? { role: 'group', 'aria-label': label } : null)} style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 5 }}>
++    <Tag {...(group ? { role: 'group', 'aria-label': label } : null)} style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', alignContent: 'start', gap: 5 }}>
+       <span style={{ fontSize: 'calc(12.5 * var(--mm-px))', fontWeight: 800, color: 'var(--mm-text)' }}>{label}</span>
+       {children}
+       {hint && <span style={{ fontSize: 'calc(11.5 * var(--mm-px))', color: 'var(--mm-text-muted)', lineHeight: 1.5 }}>{hint}</span>}
+@@ -141,7 +141,7 @@ export default function WeeklyPathControls({
+             label="Sessions per week"
+             hint="A commitment about the student's time. It is not a number of standards — a standard is never used up."
+           >
+-            <div style={{ display: 'flex', gap: 7, flexWrap: 'wrap' }}>
++            <div style={{ display: 'flex', gap: 7, flexWrap: 'wrap', alignItems: 'center', minHeight: 44 }}>
+               {Array.from(
+                 { length: WEEKLY_GOAL.MAXIMUM - WEEKLY_GOAL.MINIMUM + 1 },
+                 (_, index) => WEEKLY_GOAL.MINIMUM + index,
+@@ -150,7 +150,7 @@ export default function WeeklyPathControls({
+                   key={count}
+                   type="button"
+                   onClick={() => update({ sessions: count })}
+-                  style={chipButton(config.sessions === count)}
++                  style={{ ...chipButton(config.sessions === count), width: 40, height: 40, padding: 0 }}
+                   aria-pressed={config.sessions === count}
+                 >
+                   {count}
+diff --git a/src/platform/teacher/classOrder.js b/src/platform/teacher/classOrder.js
+new file mode 100644
+index 000000000..e723266dd
+--- /dev/null
++++ b/src/platform/teacher/classOrder.js
+@@ -0,0 +1,11 @@
++/*
++ * A teacher's classes, in the order of the day: by period, then by name. The class lists come in the order they
++ * were stored, so Period 3 could stand before Period 1. A class with no period number comes last.
++ */
++const periodNumber = (entry) => Number(/\d+/.exec(String(entry?.period || ''))?.[0] ?? Infinity);
++
++export const inPeriodOrder = (classes = []) => [...classes].sort((a, b) => {
++  const [first, second] = [periodNumber(a), periodNumber(b)];
++  if (first !== second) return first < second ? -1 : 1;
++  return String(a?.name || '').localeCompare(String(b?.name || ''), undefined, { numeric: true });
++});
+diff --git a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
+index ab3f78861..aa56cd088 100644
+--- a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
++++ b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
+@@ -113,6 +113,55 @@ const JOURNEYS = [
+     await page.locator('.tn-tabs [aria-current="page"]', { hasText: 'Sync' }).waitFor({ timeout: WAIT });
+     await page.locator('[data-teams-sync-class]').filter({ hasText: 'Not linked to TEAMS' }).first().getByRole('textbox').waitFor({ timeout: WAIT });
+   }],
++  ['setupFits', 'Schedule: the course table fits the screen, a phone too, and today\'s special times name the day in words', async (page, done) => {
++    await place(page, 'setup');
++    await tab(page, 'Schedule');
++    const table = page.getByRole('region', { name: 'Course for each class period' });
++    await table.waitFor({ timeout: WAIT });
++    const over = await table.evaluate((box) => box.scrollWidth - box.clientWidth);
++    if (over > 0) throw new Error(`the course table is ${over}px wider than its place`);
++    await page.getByText('Special bell schedule for today (optional)').click();
++    const said = await page.getByText(/^Use this only for an assembly/).innerText();
++    if (/\d{4}-\d{2}-\d{2}/.test(said) || !/for today only, \w+day, \w+ \d+\./.test(said)) throw new Error(`it says: ${said}`);
++    await done('setup-fits');
++  }],
++  ['pathRow', 'Weekly Path: the choices in the top row stand at one height', async (page, done) => {
++    await place(page, 'plan');
++    await tab(page, 'Weekly Path');
++    const due = page.getByRole('combobox', { name: /^Due day/ });
++    await due.waitFor({ timeout: WAIT });
++    const boxes = await Promise.all([due, page.getByRole('combobox', { name: /^Who selects/ }), page.getByRole('combobox', { name: /^College/ })].map((field) => field.boundingBox()));
++    // On a phone they stand one above the other: only their heights are compared.
++    if (page.viewportSize().width > 600 && new Set(boxes.map((box) => Math.round(box.y))).size > 1) throw new Error(`they start at ${boxes.map((box) => Math.round(box.y))}`);
++    if (new Set(boxes.map((box) => Math.round(box.height))).size > 1) throw new Error(`they are ${boxes.map((box) => Math.round(box.height))} high`);
++    const number = await page.getByRole('group', { name: 'Sessions per week' }).getByRole('button').first().boundingBox();
++    if (Math.abs(number.width - number.height) > 1) throw new Error(`a number is ${number.width} by ${number.height}`);
++    await done('path-row');
++  }],
++  ['panelLeft', 'a student\'s panel reads from the left: the name starts where the line under it does', async (page, done) => {
++    await place(page, 'students');
++    await page.locator('.mm-dashboard-content table').getByRole('button').first().click();
++    const panel = page.getByRole('dialog').first();
++    await panel.waitFor({ timeout: WAIT });
++    const centred = await panel.evaluate((root) => [...root.querySelectorAll('h2, h3, h4, p, div')].filter((node) => node.checkVisibility() && !node.children.length && node.innerText.trim() && getComputedStyle(node).textAlign === 'center').map((node) => node.innerText.trim().slice(0, 40)));
++    if (centred.length) throw new Error(`it centres ${JSON.stringify(centred)}`);
++    await done('panel-left');
++  }],
++  ['rename', 'the Path Simulator asks for a new name on the page, not in the browser\'s box', async (page, done) => {
++    page.on('dialog', (dialog) => { findings.push(`rename: the browser asked "${dialog.message()}"`); dialog.dismiss(); });
++    await place(page, 'setup');
++    await tab(page, 'Path Simulator');
++    await page.getByRole('button', { name: 'Rename', exact: true }).click();
++    const box = page.getByRole('textbox', { name: 'New name' });
++    await box.waitFor({ timeout: WAIT });
++    if (!await box.evaluate((node) => node === document.activeElement)) throw new Error('the box does not have the cursor');
++    await done('rename');
++    await box.fill('A student who is ahead');
++    await page.keyboard.press('Enter');
++    await box.waitFor({ state: 'detached', timeout: WAIT });
++    const chosen = await page.getByRole('combobox', { name: 'Simulation' }).evaluate((list) => list.selectedOptions[0].textContent);
++    if (chosen !== 'A student who is ahead') throw new Error(`the list says ${chosen}`);
++  }],
+   ['build', 'the account menu says which build this browser runs', async (page, done) => {
+     await page.locator('.tn-menu > summary').click();
+     await page.locator('.tn-menu [data-mathmaster-build]').filter({ hasText: /^Build \w+/ }).waitFor({ timeout: WAIT });
+diff --git a/tests/platform/classesInPeriodOrder.test.mjs b/tests/platform/classesInPeriodOrder.test.mjs
+new file mode 100644
+index 000000000..b13eb25a9
+--- /dev/null
++++ b/tests/platform/classesInPeriodOrder.test.mjs
+@@ -0,0 +1,31 @@
++/* A teacher's classes stand in the order of the day on the class page and in TEAMS (docs/handoffs/lanes/walk-new-teacher-view.md, row 14). */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { createElement } from 'react';
++import { renderToStaticMarkup } from 'react-dom/server';
++import { createServer } from 'vite';
++import { inPeriodOrder } from '../../src/platform/teacher/classOrder.js';
++
++const STORED = [
++  { classId: 'c', name: 'Algebra II', period: 'Period 3' },
++  { classId: 'n', name: 'Advisory', period: '' },
++  { classId: 'l', name: 'Algebra II Lab', period: 'Period 3' },
++  { classId: 't', name: 'Geometry', period: 'Period 10' },
++  { classId: 'a', name: 'Algebra I', period: 'Period 1' },
++];
++
++test('by period, then name; no period last; the list given is not changed', () => {
++  const before = STORED.map((entry) => entry.classId);
++  assert.deepEqual(inPeriodOrder(STORED).map((entry) => entry.classId), ['a', 'c', 'l', 't', 'n']);
++  assert.deepEqual(STORED.map((entry) => entry.classId), before);
++});
++
++test('the class page lists them so', async (t) => {
++  const vite = await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'silent' });
++  t.after(() => vite.close());
++  const Page = (await vite.ssrLoadModule('/src/ClassesWorkspace.jsx')).default;
++  const html = renderToStaticMarkup(createElement(Page, { classes: STORED, classSchedule: {}, nowValue: 0 }));
++  const listed = STORED.map((entry) => [html.indexOf(`>${entry.name}<`), entry.classId]);
++  assert.ok(listed.every(([at]) => at > 0), 'each class is on the page');
++  assert.deepEqual(listed.sort((a, b) => a[0] - b[0]).map(([, id]) => id), ['a', 'c', 'l', 't', 'n']);
++});
+diff --git a/tests/platform/questionLibraryPlainWords.test.mjs b/tests/platform/questionLibraryPlainWords.test.mjs
+new file mode 100644
+index 000000000..027131cd8
+--- /dev/null
++++ b/tests/platform/questionLibraryPlainWords.test.mjs
+@@ -0,0 +1,22 @@
++/*
++ * Live Challenge's Question Library speaks to a teacher first (docs/handoffs/lanes/walk-new-teacher-view.md, row 13).
++ * The names a question file uses are there for whoever writes one, inside a part that is closed until pressed.
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { createElement } from 'react';
++import { renderToStaticMarkup } from 'react-dom/server';
++import { createServer } from 'vite';
++
++test('no file field or tool code stands in the open text; both are one press away', async (t) => {
++  const loader = await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'silent' });
++  t.after(() => loader.close());
++  const Library = (await loader.ssrLoadModule('/src/components/liveChallenge/ChallengeQuestionLibrary.jsx')).default;
++  const html = renderToStaticMarkup(createElement(Library, { assignments: [] }));
++  const inner = /<details[^>]*>\s*<summary[^>]*>If you write question files yourself<\/summary>[\s\S]*?<\/details>/.exec(html)?.[0];
++  assert.ok(inner, 'the part for a file writer is there');
++  assert.doesNotMatch(inner.slice(0, inner.indexOf('>') + 1), /\bopen\b/, 'and closed');
++  assert.match(inner, /pathToolId/);
++  assert.match(inner, /graphing2/);
++  assert.doesNotMatch(html.replace(inner, ''), /<code>|pathToolId|validator/);
++});

@@ -1,7 +1,7 @@
-From 19a6c06d3d6ea5d08af1325db7c5ff1e635e72e3 Mon Sep 17 00:00:00 2001
+From 2b98f9b5547901cd692cfbb966e2c74cbd86f420 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Fri, 25 Dec 2026 15:53:30 +0000
-Subject: [PATCH 3/3] 3-WORDS-THAT-LEAD-SOMEWHERE
+Date: Fri, 25 Dec 2026 16:28:27 +0000
+Subject: [PATCH 3/7] 3-WORDS-THAT-LEAD-SOMEWHERE
 
 Claude-Session: https://claude.ai/code/session_01L3q7PNRBcnozzdFbfnRuob
 ---
@@ -143,10 +143,10 @@ index 1b83c8511..97de7c018 100644
          <details data-teams-sync-outlook open={startsOpen('outlook') || undefined} onToggle={toggled('outlook', setOutlookOpen)}>
            <summary className="tw-small tw-link tw-strong" style={{ display: 'inline' }}>
 diff --git a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
-index 47d1ee3bb..9c84dabcd 100644
+index 1f651eca4..ab3f78861 100644
 --- a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
-@@ -91,6 +91,20 @@ const JOURNEYS = [
+@@ -99,6 +99,20 @@ const JOURNEYS = [
      }
      await done('left');
    }],
