@@ -34,3 +34,14 @@ Base: main `2c5031b6bc7047caecb3b5410c79b22c8d2b42b9`, tree `a1bfe0eb6799` (25 D
 - Test names lost: 0. One test in the standards' wording patch is rewritten under its own name, as audited before.
 - Teacher Home's first load, file names out: row 459 adds 268 bytes (the owner's limit is 282). Student Home: 4 bytes.
 - Not run: a full suite on this base (no product code was recut), and the "Your school" walk.
+
+## Joined to teacher Home 01 to 08 (prepared; #999 waits for that main)
+
+Base: the teacher view lane's tree after Home 08, `0e3b30ac59f6`. All nine on it: tree `aa1471d16336`. `NINE-ON-HOME-01-08.patch` (sha256 starts `281e91030a73`) is the whole difference and gives that tree. Test tiles goes on top unchanged: tree `c4e5bed1af72`, ledger 0.
+
+Merging that tree into #999 clashes in three files; both sides are kept in each:
+
+- `src/components/teacher/next/NewTeacherHome.jsx`: two neighbouring lines of the settings Home is given. Our side adds `gradingPeriodSettings`, Home 01 adds `needsAttentionWeeklyLine`; take the first line from #999 and the second from main.
+- Ledger records of `NewTeacherHome.jsx` and `TeacherWorkspace.jsx`.
+
+Checked on the joined tree: ledger 0, lint 0, 2,184 related tests pass; walks morningAfter 52, leftTheLesson 12, standardsPage 20, studentName 7, and the two Homes compared, 108 journeys. The product lines are those of #999, none changed. If Home lands with its `09` ledger file, or anything else lands first, the tree differs and the join is made again.
