@@ -10,19 +10,19 @@ index 000000000..033d7fd06
 +
 +On a phone the first column of the Depth of Knowledge table on a student's Learning Profile is narrow, and "DOK 1" broke after "DOK". The two now stay together; the word after them may still go to the next line.
 diff --git a/docs/plans/switch-ledger/src/components/teacher/StudentLearningProfileView.jsx.json b/docs/plans/switch-ledger/src/components/teacher/StudentLearningProfileView.jsx.json
-index 85cca6bb3..0923ace3f 100644
+index 5f08adb85..ba9afb634 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/StudentLearningProfileView.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/StudentLearningProfileView.jsx.json
-@@ -4,6 +4,7 @@
- {"key":"4fb52e8fcf8127ed","at":"+206,4","box":"d","what":"A fix: the list on the Learning Profile and the student drawer is planned now, and says so instead of 'This week' (for the owner's yes)."},
+@@ -8,6 +8,7 @@
+ {"key":"5bb3f04a96451811","at":"+120","box":"a","what":"NEEDS THE OWNER'S YES: This week, said to the teacher (row 321)"},
  {"key":"700f1de0961b3475","at":"+25,2","box":"d","what":"a fix, no switch: the learning profile fits a phone (notes/learning-profile-fits-a-phone.md)"},
  {"key":"804a3ff5434f4a81","at":"+204","box":"d","what":"A fix: the list on the Learning Profile and the student drawer is planned now, and says so instead of 'This week' (for the owner's yes)."},
 +{"key":"8e557d31e514ec70","at":"+65,2","box":"d","what":"a fix, no switch: DOK and its number stay on one line (notes/dok-number-on-one-line.md)"},
- {"key":"b930a9cc76de4187","at":"+188,4","box":"d","what":"a fix, no switch: the learning profile fits a phone (notes/learning-profile-fits-a-phone.md)"},
- {"key":"bf82da1b2115bc5c","at":"+131,2","box":"d","what":"a fix, no switch: the learning profile fits a phone (notes/learning-profile-fits-a-phone.md)"}
+ {"key":"b930a9cc76de4187","at":"+210,4","box":"d","what":"a fix, no switch: the learning profile fits a phone (notes/learning-profile-fits-a-phone.md)"},
+ {"key":"bf82da1b2115bc5c","at":"+159,2","box":"d","what":"a fix, no switch: the learning profile fits a phone (notes/learning-profile-fits-a-phone.md)"}
  ]
 diff --git a/src/components/teacher/StudentLearningProfileView.jsx b/src/components/teacher/StudentLearningProfileView.jsx
-index 6f4d1a2eb..0133ca807 100644
+index 3dff36d93..0e34d82ce 100644
 --- a/src/components/teacher/StudentLearningProfileView.jsx
 +++ b/src/components/teacher/StudentLearningProfileView.jsx
 @@ -62,8 +62,8 @@ function DokTable({ dokProfile }) {

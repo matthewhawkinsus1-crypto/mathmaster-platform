@@ -2,6 +2,15 @@
 
 Branch `claude/lane-coordinator-reports-design`, from `main` at `3c11bfcef`. Reports to the lanes lead. Newest first.
 
+## 25 December 2026, 15:40 UTC: the lanes are open again; four patches recut on `bbd2fce5a9fd`
+
+**The lanes lead's work order,** in short: "LANES STOPPED" IS OVER. The base is `main`'s tip; claims no longer wait for an answer; owner-gated work is built on the lane's recommendation and marked; READY needs a cut on `main`'s tip, the audit's word on that cut, CI's job `polish-screens` on the end tree, and the ledger over the whole set in one step; no full suite for a recut that changes no product line; new views only. For this lane: "recut what you still hold that is not on main, new views first; check #999, #1002, #1004 and set A before each, much of yours may be in". The whole order is on `docs/handoffs/lanes/lane-rules.md` on `claude/lanes-lead`.
+
+- **Is any of mine in already? No.** `main`'s Learning Profile still has the 640-pixel table and "DOK" apart from its number, and Demo Experience has no District tab.
+- **Recut:** row 508, `DOK-NUMBER-ON-ONE-LINE`, CR-1, CR-1-VITE. Hashes and trees: `slice-patches/README.md`. Outside the ledger records, the first two are line for line what the audit passed.
+- **EV-1 waits for #1003.** That pull request changes `StudentsRoster.jsx`, which EV-1 must change too, and the order says to stay off its files until it lands.
+- **Running,** the rig at `308fa23a5`: builds and first load; both own browser checks; 11 CI jobs on row 508 with `DOK`, `polish-screens` among them; 7 on CR-1 switched on, `polish-screens` among them.
+
 ## 24 December 2026, 16:01 UTC: save usage; this lane sends nothing until written to
 
 **The lanes lead, to every lane** (shortened), on the owner's word to conserve usage:

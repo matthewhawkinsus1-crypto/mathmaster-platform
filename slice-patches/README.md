@@ -2,22 +2,22 @@
 
 **HELD. Nothing here is on `main` or in a pull request.** Each needs the owner's yes by number.
 
-## As it stands, 24 December 2026, on `main` `8397800f19fea62024cdef9401ab31f10c8258f4` (tree `e27e20318380`; its CI had only started at 13:12 UTC). The `main` before it, `45f9341d7e24`, is green
+## As it stands, 25 December 2026: cut on `main` `bbd2fce5a9fd5a16d15ecfcb3fb7b024e7cf42f9` (tree `6af0a9685736`)
 
-Apply with `git apply --index`, in the order given.
-
-**On the firm base for waiting cuts (`0ebb70319`, tree `62ee00308b54`) row 508, `DOK-NUMBER` and `CR-1` each need a new cut:** the first two for one ledger file only, `CR-1` for its lines in `DemoExperience.jsx`. Not started; see the status page.
+Apply with `git apply --index`, in the order given. **Each row that applies: switch ledger from `main` over the whole set in one step exit 0, and `switchLedger.test.mjs` passes.**
 
 | Patch | sha256 | Tree after it | State |
 | --- | --- | --- | --- |
-| `LEARNING-PROFILE-FITS-A-PHONE` (row 508) | `22f8627507e37a54c17cfd78a52331ee607c4309c7301aa62e1f382845ed9aae` | `8c3f9663173dc579174f8a7c686441440d8bba57` | **Audited: TAKE, on the owner's yes (O35).** Cut on `498674247c56`; audited on `df50a21a8c9c`, tree `f5152cfae762` there |
-| `DOK-NUMBER-ON-ONE-LINE`, on row 508 | `e4471fcd2c04692216027e6473eae35d74544d976fe7f4ca29a6d24824dcc645` | `cc52ec012a17f26b44803de50c7f0fa9967d5f21` | **Audited: TAKE with row 508.** Held for the owner's yes, asked together with row 508 (O35). Cut on row 508 on `96734c77e0d3`, tree `fb8083ec9b11` there |
-| `CR-1` | `fc6886e5d53a99a938a042755b39c34b1b448410504d3397505869638d83fde3` | `2a3c75abc8936baec4dac80f893e8271140eeaa3` | Audited, held off. Same bytes as audited |
-| `CR-1-VITE`, on `CR-1` | `e8536a47ae077122ae0647abf125ee801ec8e265ddbab32deaa0e71b7711e010` | `8b06cff6d8013b8e49b6788376179e4f2ab20059` | The same |
-| All four: `CR-1`, `CR-1-VITE`, row 508, `DOK-NUMBER` | | `fde2d710ad5812bcea1578c3a1603401086f95a5` | |
-| `EV-1`, `EV-1-VITE`, `EV-1C` | below | | **Do not use.** `EV-1` and `EV-1C` no longer apply. They are cut again once, after the owner's answer on `EV-1`'s words, and go back to audit |
+| `LEARNING-PROFILE-FITS-A-PHONE` (row 508) | `361d9b948e39b307378ddf03ab71a982eb447f630114d0a89b2c809b2b0acfce` | `c037108f20e10aa3edec5b6276ee9a7bc5f752e6` | OWNER-GATED (O35). Recut, **the ledger record only**; the audit passed the same code as `22f8627507e3` |
+| `DOK-NUMBER-ON-ONE-LINE`, on row 508 | `33c8543595dd74d19ad82a85bf1bbae6cd99173a3adab1ed787a687e057647d9` | `42d3eac38db1b98860e7065fcb543ec11ef915a2` | OWNER-GATED (O35, the same question). Recut, **the ledger record only**; passed as `e4471fcd2c04` |
+| `CR-1` | `9ed141a306b76f12ab9ecbdab2611b5b5056de9262944ca4108d3435003ca8f8` | `fc071650befb5a6b7c2e8186b339c6b25ae02998` | Switch off. Recut: the same four changes in `DemoExperience.jsx`, on lines `main` has reworded; its ledger file joined with `main`'s |
+| `CR-1-VITE`, on `CR-1` | `537bb239039e464ac9f08bf50d0ae5bede83a4d6e21cedf7206a6cc6a64f2f4f` | `1a02cd0cec37179f8e870c08b5bda61784f11bbf` | Recut: the same lines, moved |
+| All four: `CR-1`, `CR-1-VITE`, row 508, `DOK-NUMBER` | | `0be64874c115e946ee51bcb97691714a64102767` | 41 platform tests pass |
+| `EV-1`, `EV-1-VITE`, `EV-1C` | below | | **Do not use.** They need a new cut, made after #1003 lands: it changes `StudentsRoster.jsx` too |
 
-Switch ledger and `switchLedger.test.mjs`: exit 0 for each row above that applies.
+**The owner's question, O35:** "On a phone, may a student's Learning Profile fit the screen, with DOK and its number on one line?" Recommended: yes.
+
+The results of these cuts are on the [status page](../docs/handoffs/lanes/coordinator-reports-design.md). What follows was run on the earlier cuts, of the same product lines.
 
 ### Row 508: a student's Learning Profile fits a phone
 
