@@ -4,7 +4,7 @@ Lane `chromebook-heights-new-views`, branch `claude/lane-chromebook-heights-new-
 
 ## 25 December 2026, 16:23 UTC: first cut, ready for its audit to read
 
-**What was done.** Every tab of the new teacher view, every different button on each (330 presses), and the new student view's Home, Assignments, assignment page, Grades, Rewards, Tests, Recovery, Test Cycle card, corrections and 90-odd questions with their tools, at 1366 wide and 768, 681, 633, 600 and 560 tall. In CI's fonts, on main's own made-up school, built as production is, inside the sealed rig (`proved`). Five faults found, all five fixed.
+**What was done.** Every tab of the new teacher view; 330 of their buttons, each pressed once (at most nine of one kind on a tab); and the new student view's Home, Assignments, assignment page, Grades, Rewards, Tests, Recovery, Test Cycle card and corrections, and every open question of ten made-up lessons, with the tools opened on the first two of each, at 1366 wide and 768, 681, 633, 600 and 560 tall. In CI's fonts, on main's own made-up school, built as production is, inside the sealed rig (`proved`). Five faults found, all five fixed.
 
 | | |
 | --- | --- |
@@ -36,7 +36,7 @@ Lane `chromebook-heights-new-views`, branch `claude/lane-chromebook-heights-new-
 
 | Where: screen and how to reach it | What a visitor sees | Embarrassing in a demo | Who sees it | File and line, if known | Made-up data used |
 | --- | --- | --- | --- | --- | --- |
-| **1.** New student view, any question with tools, 600 to 768 tall: Shift+Tab back up the question ([picture, before and after](chromebook-heights-new-views/shots/01-button-under-the-task-card-600.jpg)) | The button the keyboard is on is hidden under the pinned task card. **Fixed in this cut** | no | student | `src/components/student/next/studentNext.css:23` | Systems lesson, Classwork Q2, student 910002 |
+| **1.** New student view, any question with tools, 600 to 768 tall: Shift+Tab back up the question ([picture, before and after](chromebook-heights-new-views/shots/01-button-under-the-task-card-600.jpg)) | The button the keyboard is on (here "Check boundary") is hidden under the pinned task card. **Fixed in this cut** | no | student | `src/components/student/next/studentNext.css:23` | Systems lesson, Classwork Q2, student 910002 |
 | **2.** A question, Calculator, 600 and 560 tall, both student views ([picture](chromebook-heights-new-views/shots/02-calculator-560.jpg)) | Its top is under the name bar; at 560 the row with 0 and = is cut in half. At any height it could be dragged under the bar, out of reach of the mouse. **Fixed in this cut** | yes | student | `src/components/CalculatorPanel.jsx:588` | Classwork Q1, student 910002 |
 | **3.** New student view with "Larger text", every screen (row N35 of the walk) ([picture](chromebook-heights-new-views/shots/03-assignments-on-the-rail.jpg)) | "Assignments" runs off both sides of the rail and loses its first letter. **Fixed in this cut** (N35's phone part is not) | yes | student | `studentNext.css:147` | student 910005 |
 | **4.** New teacher view, Setup, Path Simulator, Start as fresh student, every height ([picture](chromebook-heights-new-views/shots/04-path-simulator-560.jpg)) | "Teacher controls" is pinned and about three windows tall: its lower half shows only at the very end of the page. **Fixed in this cut** | yes | teacher | `src/components/teacher/PathSimulator.jsx:645` | the simulator's own learner |
