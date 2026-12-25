@@ -1,0 +1,305 @@
+diff --git a/docs/plans/switch-ledger/functions/functionsCommon.js.json b/docs/plans/switch-ledger/functions/functionsCommon.js.json
+index 6fce151ab..5c6a99b4e 100644
+--- a/docs/plans/switch-ledger/functions/functionsCommon.js.json
++++ b/docs/plans/switch-ledger/functions/functionsCommon.js.json
+@@ -5,6 +5,7 @@
+ {"key":"249ff227e8506bf3","at":"+1119,17","box":"a","what":"The owner's hold of 23 December 2026 (and Q274): a Test whose questions are the published ones cannot be given or started until they have new numbers"},
+ {"key":"4eca9a1876311342","at":"+28","box":"d","what":"Secure Test questions stay out of practice and live games: they are imported to, and read from, a collection no client reads"},
+ {"key":"52159d139ca2da7a","at":"+224","box":"d","what":"Whose Test it is goes by the records that name a class, and by the server's log of class changes"},
++{"key":"596287da3f6e1549","at":"+221","box":"a","what":"PROPOSED, CT5: a refused pause, archive or delete says who may do it, not that generated resources may not be published (notes/a-lesson-two-teachers-share.md)"},
+ {"key":"5c327e4b12961d0a","at":"+1394,4","box":"d","what":"Whose Test it is goes by the records that name a class, and by the server's log of class changes"},
+ {"key":"6c590d406207a06a","at":"+1065","box":"c","what":"The same two files of secure questions, given one name so the hold reads the same list"},
+ {"key":"83128e10ddc0661f","at":"+1044,2","box":"d","what":"Secure Test questions stay out of practice and live games: they are imported to, and read from, a collection no client reads"},
+diff --git a/docs/plans/switch-ledger/notes/a-lesson-two-teachers-share.md b/docs/plans/switch-ledger/notes/a-lesson-two-teachers-share.md
+new file mode 100644
+index 000000000..21398b893
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/a-lesson-two-teachers-share.md
+@@ -0,0 +1,10 @@
++# A lesson two teachers share (lane: build-gate-rider, the co-teacher walk)
++
++Box **a**, visible, no switch. **Waits for the owner's yes**, one line each (CT2 to CT5). Found by walking the new teacher view as a second teacher, on the real rules and server functions.
++
++- **CT2, both views:** Grades in a lesson's menu opened its first class, whoever teaches it, and so said "0 students" of a lesson four of the teacher's own students had. It opens the chosen class, or the first of the teacher's own. A lesson that only other teachers' classes have offers neither Grades nor Export grades.
++- **CT3, both views:** such a lesson's details said that it was "not assigned to a class yet". They name the class and say another teacher has it.
++- **CT4, both views:** a lesson has one due date. The sentence beside a shared lesson's dates now says that new dates are for the other teacher's class too.
++- **CT5:** the server's refusal to pause, archive or delete a lesson spoke of "generated resources". The same words answer every action that asks for a teacher of all the lesson's classes. Words only: who is refused has not changed.
++
++Held by `tests/platform/teacherScreenClasses.test.mjs` and C13 to C15 of `tests/browser/teacherWorkflow/colleagueClassJourneys.mjs`.
+diff --git a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
+index 52a79d491..bf70d4dfb 100644
+--- a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
++++ b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
+@@ -6,6 +6,7 @@
+ {"key":"0728aa446e0537da","at":"+467","box":"a","what":"owner's yes to Q315, 23 December: Assignment Review no longer stores exit ticket timing off when nobody chose it (notes/exit-ticket-timing-never-set.md). Tests: exitTicketTimingNeverSet.test.mjs, exitTicketTimingNeverSet.mjs"},
+ {"key":"0797bf14775218cd","at":"+1650","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
+ {"key":"0829fea1fec26e0a","at":"+785,4","box":"a","what":"A content upgrade says it saved once, for the owner's yes (notes/upgrade-says-it-once.md)"},
++{"key":"0b4d399d13903a0c","at":"+893","box":"a","what":"PROPOSED, CT3: hands a lesson's details the whole school's classes (notes/a-lesson-two-teachers-share.md)"},
+ {"key":"0dd684ef5647ec6b","at":"+1601","box":"a","what":"NEEDS THE OWNER'S YES. Hands Assignments and the Library the new view's values (null with it off), the shared filter among them"},
+ {"key":"169479b2cb8adba8","at":"+408","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"246d1f69afdc2aae","at":"+647,4","box":"a","what":"NEEDS THE OWNER'S YES. F23: a tab change as a transition, so the old screen and the navigation stay while the new one loads (WCAG 2.4.3); it takes the class to open on, and the class bar tells it"},
+diff --git a/docs/plans/switch-ledger/src/app/teacher/assignmentsTabView.jsx.json b/docs/plans/switch-ledger/src/app/teacher/assignmentsTabView.jsx.json
+index 04f6a65c5..b97646acd 100644
+--- a/docs/plans/switch-ledger/src/app/teacher/assignmentsTabView.jsx.json
++++ b/docs/plans/switch-ledger/src/app/teacher/assignmentsTabView.jsx.json
+@@ -1,5 +1,6 @@
+ [
+ {"key":"02a90ae2f492204a","at":"+32","box":"a","what":"NEEDS THE OWNER'S YES. G6: the keyboard goes to an assignment's dates and classes when they open, and back by the lesson when they close (WCAG 2.4.3)"},
++{"key":"0cc88a33ef185dd5","at":"+19","box":"a","what":"PROPOSED, CT2: a shared lesson's Grades opens this teacher's own class, and a lesson none of their classes has offers no grades (notes/a-lesson-two-teachers-share.md)"},
+ {"key":"0d67fd8462fcff4b","at":"+19","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+ {"key":"1145f569c042b182","at":"+283","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on: the shared filter, and plain words in place of internal badges. nv is null in the classic view, which draws the same card and filter line as before"},
+ {"key":"12b2eb47de9b9df4","at":"+132","box":"a","what":"NEEDS THE OWNER'S YES. G6: the keyboard goes to an assignment's dates and classes when they open, and back by the lesson, or to the list's heading when the lesson has left the list, when they close (WCAG 2.4.3)"},
+@@ -7,6 +8,7 @@
+ {"key":"2190ff2ff0ba34db","at":"+345","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+ {"key":"281ce392a9ab0105","at":"+52","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+ {"key":"2c7843a5c6d73a00","at":"+255","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on: the shared filter, and plain words in place of internal badges. nv is null in the classic view, which draws the same card and filter line as before"},
++{"key":"491d2baf1d809dee","at":"+271,3","box":"a","what":"PROPOSED, CT2: a shared lesson's Grades opens this teacher's own class, and a lesson none of their classes has offers no grades (notes/a-lesson-two-teachers-share.md)"},
+ {"key":"4a8740e4ba0e4153","at":"+27","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on: the shared filter, and plain words in place of internal badges. nv is null in the classic view, which draws the same card and filter line as before"},
+ {"key":"4edb3e874d94b588","at":"+239,3","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on: the shared filter, and plain words in place of internal badges. nv is null in the classic view, which draws the same card and filter line as before"},
+ {"key":"5596c889eb27a5d8","at":"+205,2","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+diff --git a/docs/plans/switch-ledger/src/components/teacher/AssignmentHub.jsx.json b/docs/plans/switch-ledger/src/components/teacher/AssignmentHub.jsx.json
+index ceb02d826..509d25358 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/AssignmentHub.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/AssignmentHub.jsx.json
+@@ -1,5 +1,6 @@
+ [
+ {"key":"1f6b5e65b954cc5a","at":"+408,2","box":"d","what":"The assignment hub's grade read leaves out and counts a student who has moved to another teacher, instead of failing the class (CLASS-GRADES-ONE-MOVED). Test: classGradeRead.test.mjs."},
++{"key":"2ad4635b7ce959db","at":"+396,2","box":"a","what":"PROPOSED, CT3: a lesson only other teachers' classes have says whose it is, not that it is assigned to no class (notes/a-lesson-two-teachers-share.md)"},
+ {"key":"2b2500eaf224ab9e","at":"+543","box":"d","what":"The assignment hub's grade read leaves out and counts a student who has moved to another teacher, instead of failing the class (CLASS-GRADES-ONE-MOVED). Test: classGradeRead.test.mjs."},
+ {"key":"30c3fb7c7a94f349","at":"+8","box":"d","what":"The assignment hub's grade read leaves out and counts a student who has moved to another teacher, instead of failing the class (CLASS-GRADES-ONE-MOVED). Test: classGradeRead.test.mjs."},
+ {"key":"324b53b0064b4fb5","at":"+261","box":"d","what":"The assignment hub's grade read leaves out and counts a student who has moved to another teacher, instead of failing the class (CLASS-GRADES-ONE-MOVED). Test: classGradeRead.test.mjs."},
+@@ -7,9 +8,12 @@
+ {"key":"49189bdecf423728","at":"+184,6","box":"a","what":"A closed lesson's Recovery reads \"Closed\", for the owner's yes (notes/closed-recovery-not-ready.md)"},
+ {"key":"51b3a3b1818e3a79","at":"+189,2","box":"d","what":"The assignment hub's grade read leaves out and counts a student who has moved to another teacher, instead of failing the class (CLASS-GRADES-ONE-MOVED). Test: classGradeRead.test.mjs."},
+ {"key":"5e7e016e056e4632","at":"+590","box":"d","what":"The assignment hub's grade read leaves out and counts a student who has moved to another teacher, instead of failing the class (CLASS-GRADES-ONE-MOVED). Test: classGradeRead.test.mjs."},
++{"key":"8e57f2d62906c8d5","at":"+8","box":"a","what":"PROPOSED, CT3: a lesson only other teachers' classes have says whose it is, not that it is assigned to no class (notes/a-lesson-two-teachers-share.md)"},
+ {"key":"c58e49db41290efe","at":"+241","box":"a","what":"A closed lesson's Recovery reads \"Closed\", for the owner's yes (notes/closed-recovery-not-ready.md)"},
+ {"key":"d89335c2c2ce0e1b","at":"+131,2","box":"d","what":"The assignment hub's grade read leaves out and counts a student who has moved to another teacher, instead of failing the class (CLASS-GRADES-ONE-MOVED). Test: classGradeRead.test.mjs."},
++{"key":"eb09a4d6a99d91d9","at":"+297,2","box":"a","what":"PROPOSED, CT3: a lesson only other teachers' classes have says whose it is, not that it is assigned to no class (notes/a-lesson-two-teachers-share.md)"},
+ {"key":"f4e40b88fc97e7dd","at":"+333","box":"d","what":"The assignment hub's grade read leaves out and counts a student who has moved to another teacher, instead of failing the class (CLASS-GRADES-ONE-MOVED). Test: classGradeRead.test.mjs."},
+ {"key":"f5aa0c4c64d4ec52","at":"+201","box":"d","what":"The assignment hub's grade read leaves out and counts a student who has moved to another teacher, instead of failing the class (CLASS-GRADES-ONE-MOVED). Test: classGradeRead.test.mjs."},
++{"key":"fbe79cb0487f5961","at":"+513,2","box":"a","what":"PROPOSED, CT3: a lesson only other teachers' classes have says whose it is, not that it is assigned to no class (notes/a-lesson-two-teachers-share.md)"},
+ {"key":"fd4489b9afebcb4c","at":"+239","box":"a","what":"A closed lesson's Recovery reads \"Closed\", for the owner's yes (notes/closed-recovery-not-ready.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/teacher/teacherScreenClasses.js.json b/docs/plans/switch-ledger/src/platform/teacher/teacherScreenClasses.js.json
+index c593cfd71..f152646e3 100644
+--- a/docs/plans/switch-ledger/src/platform/teacher/teacherScreenClasses.js.json
++++ b/docs/plans/switch-ledger/src/platform/teacher/teacherScreenClasses.js.json
+@@ -1,3 +1,5 @@
+ [
+-{"key":"f28018de6a5ebd62","at":"+1,44 (added)","box":"a","what":"A teacher's screens keep the whole school's answer on a shared period, so a student with no class record is still named as on no roster; the review keeps a lesson's first class first"}
++{"key":"98d2d4ea01fc0152","at":"+44,12","box":"a","what":"PROPOSED, CT2 to CT4: the sentences for a lesson another teacher's class has, and which class its grades open on (notes/a-lesson-two-teachers-share.md)"},
++{"key":"f28018de6a5ebd62","at":"+1,44 (added)","box":"a","what":"A teacher's screens keep the whole school's answer on a shared period, so a student with no class record is still named as on no roster; the review keeps a lesson's first class first"},
++{"key":"fbb22fa2cd18e065","at":"+41","box":"a","what":"PROPOSED, CT2 to CT4: the sentences for a lesson another teacher's class has, and which class its grades open on (notes/a-lesson-two-teachers-share.md)"}
+ ]
+diff --git a/functions/functionsCommon.js b/functions/functionsCommon.js
+index a4bfe3193..bc8647204 100644
+--- a/functions/functionsCommon.js
++++ b/functions/functionsCommon.js
+@@ -220,7 +220,7 @@ async function assertTeacherMayManageAssignment(request, assignmentSnap) {
+   if (!ownsEveryClass) {
+     throw new HttpsError(
+       "permission-denied",
+-      "Only the teacher of record for every assigned class may publish this lesson's generated resources."
++      "Only a teacher who teaches every class this lesson is assigned to can do that."
+     );
+   }
+   await assertTestRecordsAreOfTheirs(db, assignmentSnap, teacherEmail);
+diff --git a/src/app/teacher/TeacherWorkspace.jsx b/src/app/teacher/TeacherWorkspace.jsx
+index 0ec4d8530..5d3ab632d 100644
+--- a/src/app/teacher/TeacherWorkspace.jsx
++++ b/src/app/teacher/TeacherWorkspace.jsx
+@@ -888,6 +888,7 @@ export default function TeacherWorkspace({
+         assignment={assignmentHubTarget ? assignments.find((entry) => entry.id === assignmentHubTarget.assignmentId) || null : null}
+         initialClassId={assignmentHubTarget?.classId || null}
+         classes={classes}
++        allClasses={allClasses}
+         students={allStudents}
+         presenceById={presenceById}
+         classSchedule={classSchedule}
+diff --git a/src/app/teacher/assignmentsTabView.jsx b/src/app/teacher/assignmentsTabView.jsx
+index fcfecbbf6..0b8b41f2c 100644
+--- a/src/app/teacher/assignmentsTabView.jsx
++++ b/src/app/teacher/assignmentsTabView.jsx
+@@ -16,7 +16,7 @@
+  * `scope` too: ../lazyScreens.js imported here as well would leave App's chunk
+  * for a chunk of its own on every student's first load.
+  */
+-import { otherTeachersClasses, otherTeachersClassesSentence } from '../../platform/teacher/teacherScreenClasses.js';
++import { lessonClassToOpen, otherTeachersClasses, otherTeachersClassesSentence } from '../../platform/teacher/teacherScreenClasses.js';
+ import { getAssignmentLifecycle, getCurrentContentQuestionIndices } from '../../assignmentLifecycle';
+ import { resolveQuestionActivityRole } from '../../platform/policies/activityPolicies';
+ import { SMART_VIEWS } from '../../assignmentSmartViews';
+@@ -269,8 +269,9 @@ export function renderAssignmentsTab(scope) {
+                         ariaLabel={`More actions for ${assignment.title}`}
+                         items={[
+                           { key: 'details', label: 'Open assignment details', onClick: () => openAssignmentHub(assignment.id) },
+-                          ...(!isLibraryAssignment(assignment) && (assignment.assignedClassIds || []).length ? [
+-                            { key: 'grades', label: 'Grades', onClick: () => openGradebookFor((assignment.assignedClassIds || []).includes(activeClass.classId) ? activeClass.classId : assignment.assignedClassIds[0], assignment.id) },
++                          // A lesson only other teachers' classes have has no grades to show this teacher.
++                          ...(!isLibraryAssignment(assignment) && lessonClassToOpen({ assignedClassIds: assignment.assignedClassIds, classes }) ? [
++                            { key: 'grades', label: 'Grades', onClick: () => openGradebookFor(lessonClassToOpen({ assignedClassIds: assignment.assignedClassIds, classes, activeClassId: activeClass.classId }), assignment.id) },
+                             { key: 'export-grades', label: 'Export grades', onClick: () => openGradeExport({ classIds: (assignment.assignedClassIds || []).includes(activeClass.classId) ? [activeClass.classId] : [], assignmentId: assignment.id }) },
+                           ] : []),
+                           ...(isTestCycleAssignment(assignment) ? [{
+diff --git a/src/components/teacher/AssignmentHub.jsx b/src/components/teacher/AssignmentHub.jsx
+index 2935ef3af..6eeaa550b 100644
+--- a/src/components/teacher/AssignmentHub.jsx
++++ b/src/components/teacher/AssignmentHub.jsx
+@@ -5,6 +5,7 @@ import { formatStudentLabel } from '../../platform/studentName.js';
+ import { projectCurrentAssignmentContent } from '../../platform/assignments/currentContentProjection.js';
+ import { resolveAssignmentGradingPeriod } from '../../platform/student/gradingPeriods.js';
+ import { describeClassLesson } from '../../platform/teacher/classLessonControls.js';
++import { assignedElsewhereSentence, otherTeachersClasses } from '../../platform/teacher/teacherScreenClasses.js';
+ import { notOpenedSentence } from '../../platform/assignments/classGradeRead.js';
+ import { classGradeProgress, classLiveProgress, PASSING_DISPLAY_THRESHOLD } from '../../platform/teacher/assignmentProgress.js';
+ import { AssignmentLessonRows } from './ClassLessonControls.jsx';
+@@ -293,6 +294,8 @@ export default function AssignmentHub({
+   assignment = null,
+   initialClassId = null,
+   classes = [],
++  // Every class of the school: a lesson only other teachers' classes have is not one "not assigned yet".
++  allClasses = [],
+   students = [],
+   presenceById = {},
+   classSchedule,
+@@ -390,7 +393,8 @@ export default function AssignmentHub({
+   const classContext = classRecord ? { classId: classRecord.classId, classPeriod: classRecord.period || null } : null;
+   const classLabel = classRecord ? (classRecord.name || classRecord.period) : '';
+   const lifecycle = getAssignmentLifecycle(assignment, nowValue);
+-  const status = statusPill(lifecycle, assignedClasses.length > 0);
++  const elsewhere = assignedClasses.length ? '' : assignedElsewhereSentence(otherTeachersClasses({ assignedClassIds: assignment.assignedClassIds, classes, allClasses }));
++  const status = statusPill(lifecycle, assignedClasses.length > 0 || Boolean(elsewhere));
+   const period = resolveAssignmentGradingPeriod(assignment, gradingPeriodSettings || {});
+   const roleCounts = projectCurrentAssignmentContent(assignment).entries.reduce((counts, entry) => ({ ...counts, [entry.logicalRole]: (counts[entry.logicalRole] || 0) + 1 }), {});
+   const sections = SECTION_ORDER.filter(([key]) => roleCounts[key]).map(([key, label]) => `${label} ${roleCounts[key]}`);
+@@ -506,7 +510,8 @@ export default function AssignmentHub({
+             </details>
+           </nav>
+ 
+-          {!assignedClasses.length && (
++          {elsewhere && <div className="tw-notice">{elsewhere}</div>}
++          {!assignedClasses.length && !elsewhere && (
+             <div className="tw-notice">This is a Library copy — it is not assigned to a class yet, so there are no students, grades or live activity. Use “Dates &amp; classes” to assign it.</div>
+           )}
+ 
+diff --git a/src/platform/teacher/teacherScreenClasses.js b/src/platform/teacher/teacherScreenClasses.js
+index c8baafb21..4d5c89f5d 100644
+--- a/src/platform/teacher/teacherScreenClasses.js
++++ b/src/platform/teacher/teacherScreenClasses.js
+@@ -38,7 +38,19 @@ export const otherTeachersClasses = ({ assignedClassIds = [], classes = [], allC
+ 
+ /** What a class picker says about them; empty when there are none. */
+ export const otherTeachersClassesSentence = (records) => (list(records).length
+-  ? `Also assigned to ${list(records).map((entry) => entry.name || entry.period || 'a class').join(', ')}, taught by another teacher. Saving here keeps ${list(records).length === 1 ? 'that class' : 'those classes'} on this assignment.`
++  ? `Also assigned to ${list(records).map((entry) => entry.name || entry.period || 'a class').join(', ')}, taught by another teacher. Saving here keeps ${list(records).length === 1 ? 'that class' : 'those classes'} on this assignment, and new dates are for ${list(records).length === 1 ? 'that class' : 'those classes'} too.`
+   : '');
+ 
++/** What a lesson's details say when only other teachers' classes have it; empty when none has. */
++export const assignedElsewhereSentence = (records) => (list(records).length
++  ? `Assigned to ${list(records).map((entry) => entry.name || entry.period || 'a class').join(', ')}, taught by another teacher. Its students, grades and live activity show to that teacher.`
++  : '');
++
++/** The class whose grades a lesson opens on: the one chosen, or the first of its classes that these screens offer. */
++export const lessonClassToOpen = ({ assignedClassIds = [], classes = [], activeClassId = null } = {}) => {
++  const offered = new Set(list(classes).map((entry) => entry?.classId));
++  const taught = list(assignedClassIds).filter((classId) => offered.has(classId));
++  return taught.includes(activeClassId) ? activeClassId : taught[0] || null;
++};
++
+ export const NO_CLASS_OF_YOUR_OWN = 'You are not the teacher of any class yet. Ask your administrator to give you your class.';
+diff --git a/tests/browser/teacherWorkflow/colleagueClassJourneys.mjs b/tests/browser/teacherWorkflow/colleagueClassJourneys.mjs
+index 030788ad2..8de29e49c 100644
+--- a/tests/browser/teacherWorkflow/colleagueClassJourneys.mjs
++++ b/tests/browser/teacherWorkflow/colleagueClassJourneys.mjs
+@@ -27,6 +27,10 @@
+ //   C11 a student with no class record, in a period a colleague teaches too, is
+ //       on no roster: the bar says so, and so does the new view's Home
+ //   C12 "Release Feedback" on a Quiz both teach names the colleague's class, not its id
++//   C13 "Grades" on a lesson whose first class is a colleague's opens this teacher's own class
++//   C14 a lesson only the colleague's class has says whose it is, not that it is assigned to no
++//       class, and offers no grades
++//   C15 where a lesson is shared, the dates say that they are for the colleague's class too
+ //
+ // Exit code 1 on any finding. Screenshots in tests/browser/artifacts/colleagueClass/.
+ import { mkdirSync, readFileSync } from 'node:fs';
+@@ -299,7 +303,42 @@ for (const [query, isRoot] of [['', false], ['&rootAdmin=1', true]]) {
+   await shot(page, 'c12-release');
+   await context.close();
+ }
++{
++  const { context, page } = await open('&colleague=1');
++  await page.evaluate(() => {
++    const key = 'mm-teacher-workflow-harness-db-v1';
++    const db = JSON.parse(localStorage.getItem(key));
++    const lesson = db.find(([path]) => path === 'assignments/a-shared')[1];
++    lesson.assignedClassIds.reverse();
++    lesson.assignedClassPeriods.reverse();
++    localStorage.setItem(key, JSON.stringify(db));
++  });
++  const lessons = async (title, item) => {
++    await page.goto(`${PAGE.replace('?reset=1', '?')}&colleague=1`);
++    await page.getByRole('heading', { name: 'Instructor Dashboard' }).waitFor({ timeout: 90_000 });
++    await page.waitForTimeout(2500);
++    await go(page, 'Assignments');
++    await page.getByRole('button', { name: `More actions for ${title}` }).click();
++    const offered = await page.getByRole('menuitem').allInnerTexts();
++    if (item) await page.getByRole('menuitem', { name: item }).click();
++    await page.waitForTimeout(1500);
++    return offered;
++  };
++  await lessons('Shared Lesson', /^Grades$/);
++  const grades = await main(page);
++  expect('C13', grades.includes('Assignment · Algebra I — Period 1') && /\b6\s+STUDENTS/i.test(grades), `Grades on a shared lesson shows ${JSON.stringify(grades.slice(0, 300))}`);
++  await shot(page, 'c13-grades');
++  const offered = await lessons('Colleague Lesson', 'Open assignment details');
++  const details = await page.getByRole('dialog').innerText();
++  expect('C14', !offered.includes('Grades') && !offered.includes('Export grades'), `the colleague's lesson offers ${offered.join(' | ')}`);
++  expect('C14', details.includes(`Assigned to ${NAME}, taught by another teacher.`) && !/not assigned/i.test(details), `its details read ${JSON.stringify(details.slice(0, 400))}`);
++  await shot(page, 'c14-details');
++  await lessons('Shared Lesson', 'Dates & Classes');
++  expect('C15', (await main(page)).includes('and new dates are for that class too.'), 'the dates do not say whose they are');
++  await shot(page, 'c15-dates');
++  await context.close();
++}
+ await browser.close();
+ findings.forEach((finding) => console.log(`FINDING ${finding}`));
+-console.log(findings.length ? `${findings.length} finding(s)` : 'C1 to C12 passed');
++console.log(findings.length ? `${findings.length} finding(s)` : 'C1 to C15 passed');
+ process.exit(findings.length ? 1 : 0);
+diff --git a/tests/platform/teacherScreenClasses.test.mjs b/tests/platform/teacherScreenClasses.test.mjs
+index 6fe046854..ce0adca3b 100644
+--- a/tests/platform/teacherScreenClasses.test.mjs
++++ b/tests/platform/teacherScreenClasses.test.mjs
+@@ -7,7 +7,7 @@ import { studentsInClass } from '../../functions/shared/classModel.mjs';
+ import { inLessonClassOrder, lessonClassesAfterPick, lessonSaveRefusal } from '../../src/platform/teacher/lessonClassSave.js';
+ import { readFile } from 'node:fs/promises';
+ 
+-import { classesOnTeacherScreens, otherTeachersClasses, otherTeachersClassesSentence, teachesNoClass } from '../../src/platform/teacher/teacherScreenClasses.js';
++import { assignedElsewhereSentence, classesOnTeacherScreens, lessonClassToOpen, otherTeachersClasses, otherTeachersClassesSentence, teachesNoClass } from '../../src/platform/teacher/teacherScreenClasses.js';
+ import { buildDestinationGroups } from '../../src/assignmentDestinations.js';
+ import { executableSource } from './helpers/sourceContract.mjs';
+ 
+@@ -40,6 +40,22 @@ test('a shared lesson names the class the picker leaves out, and saving resolves
+   assert.throws(() => buildDestinationGroups({ assignedClassIds: ['mine', 'theirs'], classes: [mine] }), 'the premise: the short list refuses the save');
+ });
+ 
++test('a shared lesson says new dates are for the other class too; one of theirs alone says whose it is', () => {
++  assert.match(otherTeachersClassesSentence([theirs]), /and new dates are for that class too\.$/);
++  assert.match(otherTeachersClassesSentence([theirs, nobodys]), /and new dates are for those classes too\.$/);
++  assert.match(assignedElsewhereSentence([theirs]), /^Assigned to Theirs, taught by another teacher\./);
++  assert.equal(assignedElsewhereSentence([]), '');
++});
++
++test('a lesson\'s grades open on a class this teacher has, whoever\'s class comes first', () => {
++  const open = (assignedClassIds, activeClassId = null) => lessonClassToOpen({ assignedClassIds, classes: [mine, nobodys], activeClassId });
++  assert.equal(open(['theirs', 'mine']), 'mine');
++  assert.equal(open(['mine', 'nobodys'], 'nobodys'), 'nobodys', 'the chosen class, when it has the lesson');
++  assert.equal(open(['mine'], 'nobodys'), 'mine');
++  assert.equal(open(['theirs'], 'mine'), null, 'none of theirs: no grades to offer');
++  assert.equal(open(undefined), null);
++});
++
+ test('App scopes the one list its screens read, and hands the saves the whole one', async () => {
+   const app = await read('App.jsx');
+   assert.match(app, /const classes = useMemo\(\(\) => \(user\?\.role === 'teacher'\s*\? classesOnTeacherScreens\(\{ classes: allClasses, teacherEmail: user\.email, isRootAdmin: user\.isRootAdmin === true \}\)\s*: allClasses\)/);
