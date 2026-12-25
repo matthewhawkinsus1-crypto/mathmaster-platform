@@ -1,8 +1,8 @@
-Off-means-off ledger: 92a6aceb against the merge base 7d661f43 (7d661f434847a4f6ebd46ef37bfde67db3a959f1), stamp call and request wrapper taken out.
-1 files, 3 hunks.
+Off-means-off ledger: 977917ee against the merge base c5a29b84 (c5a29b84), stamp call and request wrapper taken out.
+3 files, 6 hunks.
   (a) owner-approved visible change: 1
   (b) behind a switch that is off, or loaded by nothing: 0
-  (c) no behaviour change for today's district: 2
+  (c) no behaviour change for today's district: 5
   (d) a fix: 0
   (e) unexplained: 0
   without a box: 0
@@ -97,26 +97,27 @@ ON THE BASE: src/platform/liveChallenge/challengeFinalRepair.js +1,107 (added) [
 ON THE BASE: src/platform/liveChallenge/challengeFinalStandingsRead.js +1,39 (added) [4fb8aa6ab8c72c80] is the merge base's entry, not this branch's: it boxes nothing here. Move it to docs/plans/switch-ledger/on-main/ with its pull request's other records.
 ON THE BASE: src/platform/student/studentErrorWords.js +16,12 [7650bf34432ca6ef] is the merge base's entry, not this branch's: it boxes nothing here. Move it to docs/plans/switch-ledger/on-main/ with its pull request's other records.
 
-### The answer: `92a6aceb` against the merge base `7d661f43` (7d661f434847a4f6ebd46ef37bfde67db3a959f1)
+### The answer: `977917ee` against the merge base `c5a29b84` (c5a29b84)
 
-**3 hunks in 1 file under `functions/` and `src/` are not yet on `main`, and none is unexplained.**
+**6 hunks in 3 files under `functions/` and `src/` are not yet on `main`, and none is unexplained.**
 
 | | Hunks |
 | --- | --- |
 | (a) owner-approved visible change | 1 |
 | (b) behind a switch that is off, or loaded by nothing | 0 |
-| (c) no behaviour change for today's district | 2 |
+| (c) no behaviour change for today's district | 5 |
 | (d) a fix | 0 |
 | **(e) unexplained** | **0** |
-| Total, `functions/` and `src/` | 3 |
+| Total, `functions/` and `src/` | 6 |
 
 ### Per file
 
 | File | (a) | (b) | (c) | (d) | (e) |
 | --- | --- | --- | --- | --- | --- |
+| `functions/lib/districtRecords.js` |  |  | 2 |  |  |
+| `functions/lib/districtRequest.js` |  |  | 1 |  |  |
 | `functions/shared/districtTenancy.mjs` | 1 |  | 2 |  |  |
 
 90 entries are the merge base's, not this branch's (to move to `docs/plans/switch-ledger/on-main/`).
 
 Every hunk has a box, none is unexplained, and none of this branch's recorded hunks is gone.
-exit 0

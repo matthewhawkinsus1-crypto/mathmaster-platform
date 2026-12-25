@@ -12,8 +12,8 @@ Branch `claude/lane-last-three-switches`, cut from `main` `e281c2f33`. Nothing h
 | **R6-T** | tests only, one commit on R6: the seven scoped walks' indexes are in `firestore.indexes.json`, and the answer history reduction is held scoped (audit four's two findings on R6, row `72586b2b7`) | **GATED GREEN.** [`r6t-on-630dbeb6/R6-T.patch`](r6t-on-630dbeb6/R6-T.patch), sha256 `05e60127…87c1`, tree `e979f806…`. Record: "R6-T on `630dbeb6`" below |
 | **Guard** | RELEASE-REFUSES-WITHOUT-READINESS: the release that turns `claimRequired` on is refused without the readiness report; readiness line 25. Tools and tests only, one commit on R6-T | **GATED GREEN; audit four: TAKE, nothing owed (23 December, 01:18 UTC).** Re-cut after its TAKE WITH CHANGES on the first cut. sha256 `aab91903…2ec2`, tree `9ac1cac7…`; the first cut (`527983bd…`) is superseded. [`guard-on-630dbeb6/RELEASE-REFUSES-WITHOUT-READINESS.patch`](guard-on-630dbeb6/RELEASE-REFUSES-WITHOUT-READINESS.patch), sha256 `527983bd…8345`, tree `9c30a83f…`. Record: "RELEASE-REFUSES-WITHOUT-READINESS on `630dbeb6`" below |
 | **BASE-SEEDS** | tests only, one commit on the guard: nine class seeds in eight test files carry the district | **GATED GREEN.** [`base-seeds-on-630dbeb6/BASE-SEEDS.patch`](base-seeds-on-630dbeb6/BASE-SEEDS.patch), sha256 `d9a023ab…5c97`, tree `15ec8eb9…`. **Audit four: TAKE, nothing owed** (2026-12-23, 07:29 UTC). One driver finding is left that fails in our containers and passes in CI on `main` (below). |
-| **R5** | `claimRequired` on, one commit on BASE-SEEDS | **GATED GREEN, JOURNEYS RUN (2026-12-25); with audit four.** [`r5-on-base-seeds/R5.patch`](r5-on-base-seeds/R5.patch), sha256 `03931ea6…492e`, tree `76f6f8e9…`. Record: "R5 and R7 on BASE-SEEDS" below |
-| **R7** | `knownDistrictsFromRecords` on, one commit on R5 | **GATED GREEN, JOURNEYS RUN (2026-12-25); with audit four.** [`r7-on-r5/R7.patch`](r7-on-r5/R7.patch), sha256 `8c6476f3…7f11`, tree `a5bea93b…`. Record: "R5 and R7 on BASE-SEEDS" below |
+| **R5** | `claimRequired` on, one commit on BASE-SEEDS | **GATED GREEN, JOURNEYS RUN (2026-12-25); audit four: TAKE WITH CHANGES, the changes made in this cut.** [`r5-on-base-seeds/R5.patch`](r5-on-base-seeds/R5.patch), sha256 `5033b5c5…b7af`, tree `ba397126…`. Record: "R5 and R7 on BASE-SEEDS" below |
+| **R7** | `knownDistrictsFromRecords` on, one commit on R5 | **GATED GREEN, JOURNEYS RUN (2026-12-25); audit four: TAKE WITH CHANGES, the changes made in this cut.** [`r7-on-r5/R7.patch`](r7-on-r5/R7.patch), sha256 `7f6c3725…e8d9`, tree `fba7186c…`. Record: "R5 and R7 on BASE-SEEDS" below |
 
 **A gap in this lane's gate (found 22 December on the lead's question).** The gate runs the platform tests and the 38 emulator suites of `full-platform-suite.yml`. It does not run the browser drivers of the other workflows, nor `tests/platform/retroactiveAccommodationEmulator.test.mjs` under its emulator (only the journeys workflow does; in the platform run its two cases are skipped). Measured on the emulator: the base 1 pass 1 fail (a class seeded with no district; the readiness lane's to fix), R6 the same, **R5 and R7 0 pass 2 fail**: the test's caller carries no district, so `claimRequired` refuses it. That is a test seed, not a product fault. By the lead's ruling: R5 carries the caller's re-pin on the next claims tip; 27 drivers that load server code, five browser scripts run through `npm run`, and that test are run once on the new base and once on R7's tip; **R5 and R7 are marked "gate green, journeys not run" until then, not gated.** R6 adds nothing to that test's red and stands as gated. The claims tip moves once more (seed fixes only); the four patches are re-applied on it.
 
@@ -90,24 +90,24 @@ These are the current R5 and R7. Every earlier R5 and R7 record below is superse
 | | R5 | R7 |
 | --- | --- | --- |
 | Switch turned on, and nothing else | `claimRequired` | `knownDistrictsFromRecords` |
-| Base, said exactly | `claude/pr-district-claims` `630dbeb6e4e1ddaf59cb32d6a12ba9ff9cbc18e7`, then this lane's four in order: R6 `517a571b`, R6-T `01f58d7a`, the guard `cda2ee95`, BASE-SEEDS `2e77236bc31e043c98341930a2a5593b2dc85024` | R5 below (`46c51edd538353120d5737da2aae1586da786ecc`) |
+| Base, said exactly | `claude/pr-district-claims` `630dbeb6e4e1ddaf59cb32d6a12ba9ff9cbc18e7`, then this lane's four in order: R6 `517a571b`, R6-T `01f58d7a`, the guard `cda2ee95`, BASE-SEEDS `2e77236bc31e043c98341930a2a5593b2dc85024` | R5 below (`c5a29b84fb1cf0ba9b5e81844f7ba8e4877e297c`) |
 | Must not be merged without | R6, R6-T, the guard, BASE-SEEDS | all of those and R5 |
 | Switches it assumes on | R1 to R4's (as in the R6 record), and `scopeJobWalks` (R6) | the same, and `claimRequired` (R5) |
-| Patch | [`r5-on-base-seeds/R5.patch`](r5-on-base-seeds/R5.patch), one commit, 176 files | [`r7-on-r5/R7.patch`](r7-on-r5/R7.patch), one commit, 48 files |
-| Commit | `46c51edd538353120d5737da2aae1586da786ecc` | `253352824b0e59defdea5c1501bb12102c93025c` |
-| Tree after it | `76f6f8e95bdacf0bc229d85b3d2350f92b4b78d4` | `a5bea93b222816c2481bcd19452eaad0a7c82153` |
-| sha256 of the patch | `03931ea62df61e39d253977309aa11e1c925c5437f39d07b73c9947cee32492e` | `8c6476f30fd6d964b6987edfb29334b68bfbda48ec8f2b10923deffdd0977f11` |
+| Patch | [`r5-on-base-seeds/R5.patch`](r5-on-base-seeds/R5.patch), one commit, 176 files | [`r7-on-r5/R7.patch`](r7-on-r5/R7.patch), one commit, 52 files |
+| Commit | `c5a29b84fb1cf0ba9b5e81844f7ba8e4877e297c` | `977917ee6754bb1f0c4c6e9b15871710816dc450` |
+| Tree after it | `ba3971268e1721697e313e5dcae29033951c6bef` | `fba7186cb4f68efba372f3fb20145c9a14fbd453` |
+| sha256 of the patch | `5033b5c555c5e0181b6c8094b7ef022444a722eb42155b83d3ad19934ab8b7af` | `7f6c372506882da77bf45d27b66fda040d8ef09a36076247557e5c1623b4e8d9` |
 | Rebuild | on the base: `git am --committer-date-is-author-date R5.patch` | on R5: `git am --committer-date-is-author-date R7.patch` |
 
 `refuseInactiveDistrict` is not turned on (the owner's answer to Q88); what it would add is in the R7 record below, as a question for the owner.
 
 ### What a person in the current single district sees change
 
-Nothing, for either, once the readiness report reads READY on the lines each record below names (for R5 that includes the root administrator's lines 23 and 24 and the hand check of the first teachers' addresses; for R7 the district's own record active and valid). The measurements are those of the records below, made again by this gate's tests.
+Nothing, for either, once the readiness report reads READY on the lines each record below names (for R5 that includes the root administrator's lines 23 and 24 and the hand check of the first teachers' addresses; for R7 lines 1, 9 and 22: the district's own record active and valid, the scheduled jobs with a district to run for, and every assignment in no class carrying its district while the rules' flag reads enforced). The measurements are those of the records below, made again by this gate's tests.
 
 ### The gate, with numbers
 
-The full gate ran on the cut before the last change (R5 `7d661f43`, R7 `92a6aceb`). The delivered commits differ from those by nine browser driver files and nothing else (see "The journeys"); the gate was not run a second time, the checks listed after the table were.
+The full gate ran on the cut before the last change (R5 `7d661f43`, R7 `92a6aceb`). The delivered commits differ from those by nine browser driver files in R5 (see "The journeys") and, in R7, by words only: its note, two comments in `functions/lib` and their three ledger lines (audit four's four points). The gate was not run a second time (audit four: not needed for this); the checks listed after the table were.
 
 | | R5 | R7 |
 | --- | --- | --- |
@@ -119,13 +119,13 @@ The full gate ran on the cut before the last change (R5 `7d661f43`, R7 `92a6aceb
 | Ledger, against its parent | 0 ([`ledger-against-parent.txt`](r5-on-base-seeds/ledger-against-parent.txt)) | 0 ([`ledger-against-parent.txt`](r7-on-r5/ledger-against-parent.txt)) |
 | Emulator suites (`test:rules` among them) | 38 of 38 clean, 1,574 tests, 0 fail ([`emulators.txt`](r5-on-base-seeds/emulators.txt)) | 38 of 38 clean, 1,577 tests, 0 fail ([`emulators.txt`](r7-on-r5/emulators.txt)) |
 
-On the delivered commits: the 64 unit files that read the nine drivers or the stand-in helper, 894 tests, 0 fail; lint of `tests/browser` 100, as before; each patch rebuilt from its file to the same tree.
+On the delivered commits: the 99 unit files that read the nine drivers, the stand-in helper, `districtRecords`, `districtRequest.js` or R7's note, 1,211 tests, 0 fail; lint 700, as before; ledger 0 against each parent; each patch rebuilt from its file to the same tree.
 
 ### The journeys (the 33 items the gate does not run), once on R7's tip
 
 [`r7-on-r5/journeys.txt`](r7-on-r5/journeys.txt). 31 of 33 pass. The two that do not are red on the base as well: `graphFeatureRushGame` (one finding, a prompt's line count on phones) and `test:draft-persistence` (its server's port is the harness's own).
 
-The first run showed a gap in R5 as first cut: seven drivers that hand the server a caller with no district label were refused ("This account is not assigned to a district."), which is the switch doing its work on a fixture that predates it. R5 now holds the same test-only answer it gives some 130 test files: nine drivers under `tests/browser` stand `claimRequired` in as off, by name ([`the-nine-drivers.diff`](r5-on-base-seeds/the-nine-drivers.diff); six lines each, no product line). Run again on the delivered tree, the seven pass. A first attempt at this run, on a worktree whose modules were a link, is not counted: its failures were the dev server refusing fonts outside its folder.
+The first run showed a gap in R5 as first cut: seven drivers that hand the server a caller with no district label were refused ("This account is not assigned to a district."), which is the switch doing its work on a fixture that predates it. On audit four's read, eight drivers under `tests/browser` now give every caller the district's label, as a real sign-in carries since R2 (three lines a file: the id from `functions/shared/districtProfile.mjs`, put in both tokens), so they measure the server as R5 ships it; `classRewardsQa`, which calls a store outside any request, stands `claimRequired` in as off by name, as R5's unit files of that kind do ([`the-nine-drivers.diff`](r5-on-base-seeds/the-nine-drivers.diff); no product line). The seven run again on the delivered tree: the last block of `journeys.txt`. `testCycleSecureWorkflowQa`, which is not one of the 33, is among the eight; audit four ran it labelled (66 checks, then a window-size error that `main` has too). A first attempt at this run, on a worktree whose modules were a link, is not counted: its failures were the dev server refusing fonts outside its folder.
 
 ### Mutations
 
@@ -1222,6 +1222,7 @@ node scripts/district-readiness.mjs --district <id> --project <project-id> --exp
 - **Line 2, other districts' records** (`scripts/lib/districtReadiness.mjs:9`, printed at `:244`): "no other district has a record". If it lists another record, stop and take it to the owner: R7 makes that district live.
 - **Line 8, known to the server** (`scripts/lib/districtReadiness.mjs:24`, printed at `:335`): "a sign-in labelled with this district is accepted by the server (this checkout's code)".
 - **Line 9, the scheduled jobs** (`scripts/lib/districtReadiness.mjs:30`, printed at `:352`). With this switch on, a district of the program's own list without an active, valid record makes it NOT READY: "every scheduled job's run would fail" (`:33-36`).
+- **Line 22, assignments in no class** (`scripts/lib/districtReadiness.mjs:92`, judged at `:703` on the R7 commit): READY only when none is in no class, or every one of them carries its district AND the rules' flag reads enforced. With R7 on, any other is refused by every trigger on it: its stale per-student fields are not absorbed into private storage, it is never stamped, its answer-key shadow is not written, and a release of one whose classes were all removed queues no Classroom passback. **Nothing but this line stops the release:** the release guard covers `claimRequired` only.
 - **Lines 3, 10 and 11** as for R6.
 - **The judged switch line** that `--expect knownDistrictsFromRecords=true` adds (`scripts/lib/districtReadiness.mjs:59`).
 
@@ -1235,7 +1236,7 @@ node scripts/district-readiness.mjs --district <id> --project <project-id> --exp
 
 3. **Should a district's record be able to switch that district off (`refuseInactiveDistrict`)?** Today nothing reads a district's status to refuse anyone. With this switch, marking a district's record "suspended" or "ended" locks out every teacher and student of that district at their next request. That is the tool for ending a district's use. It is also a way to lock out the current district by mistake, with one edit to one document. **Recommendation:** not now. Leave it off through R7. Turn it on in its own release, after R7 has run for a while, in the same release that checks the current district's record reads active, and only when there is a second district that might need to be ended.
 
-4. **R7 cannot go on for the current district while it has any assignment in no class. What should happen first?** With `knownDistrictsFromRecords` on, the server's triggers skip an assignment that is in no class (a library item, a content release, one whose classes were all removed): its answer key is not copied to the private shadow, stale per-student fields are not moved to private storage, and a release queues no Classroom passback. That is a change the current district would see, and a privacy step that stops running. The first-release lane found it and added readiness line 22, which reads NOT READY for R7 while one such assignment exists; a district that uses the library always has some. **Recommendation:** do not release R7 until the triggers can tell which district such an assignment belongs to (a server-written author on every save path, as the readiness line itself says). That is new code on `main`, not part of a one-switch patch, so it needs its own lane. This lane will measure the case in R7's gate and write the failing test, and will not widen R7.
+4. **ANSWERED (the owner's choice (C), Q93), and built.** The question was what should happen to an assignment in no class before R7. The answer is on `main` in `functions/lib/districtRequest.js` (`assignmentAnchorsDistrict`): with `knownDistrictsFromRecords` on, such an assignment runs as its own district when it carries one and the rules' flag reads enforced; otherwise every trigger on it is refused. Readiness line 22 judges exactly that, and is in the operator's list above. Nothing is left open here.
 
 ## PARKED: SIGN-IN-NO-DISTRICT-WORDS (not gated, not delivered)
 

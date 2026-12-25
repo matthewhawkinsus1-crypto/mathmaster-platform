@@ -16,138 +16,210 @@ index 133fb259..346b80c5 100644
  const API_PORT = Number(process.env.CLASS_REWARDS_QA_API_PORT || 5298);
  const EMULATOR = process.env.FIRESTORE_EMULATOR_HOST || 'localhost:8182';
 diff --git a/tests/browser/graphFeatureRushGame.mjs b/tests/browser/graphFeatureRushGame.mjs
-index dc40d28d..fcc4b093 100644
+index dc40d28d..48667772 100644
 --- a/tests/browser/graphFeatureRushGame.mjs
 +++ b/tests/browser/graphFeatureRushGame.mjs
-@@ -53,6 +53,12 @@ const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/
+@@ -53,6 +53,10 @@ const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/
  
  const here = path.dirname(fileURLToPath(import.meta.url));
  const repo = path.resolve(here, '../..');
 +
-+// R5 (claimRequired on as shipped): the callers this driver hands the server carry no district label, and its
-+// database holds no record that names their district, so before R5 the server read them as the current
-+// district's. This driver measures its own subject, not the claim: claimRequired is stood in as off, by name,
-+// and every check is as it was (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
-+(await import(path.join(repo, 'tests/platform/helpers/claimNotRequired.mjs'))).standInClaimNotRequired();
++// R5 (claimRequired on as shipped): every caller this driver hands the server carries the district's label, as a
++// real sign-in does since R2, so the driver measures the server as R5 ships it.
++const QA_DISTRICT = (await import(path.join(repo, 'functions/shared/districtProfile.mjs'))).resolveDistrictProfile().id;
  // The project the browsers' emulator module (emulator/firebaseEmulator.js) uses.
  const PROJECT = 'mathmaster-game-harness';
  const EMULATOR = process.env.FIRESTORE_EMULATOR_HOST || 'localhost:8182';
+@@ -138,8 +142,8 @@ const { unitX, unitY } = await import(path.join(repo, 'src/platform/liveChalleng
+ const { rushLockoutMs } = await import(path.join(repo, 'functions/shared/graphFeatureRushRules.mjs'));
+ 
+ const authFor = (identity = {}) => (identity.as === 'teacher'
+-  ? { uid: `${identity.email}-uid`, token: { role: 'teacher', email: identity.email, email_verified: true } }
+-  : { uid: `${identity.studentId}-uid`, token: { role: 'student', studentId: identity.studentId, email: `${identity.studentId}@example.com`, email_verified: true } });
++  ? { uid: `${identity.email}-uid`, token: { district: QA_DISTRICT, role: 'teacher', email: identity.email, email_verified: true } }
++  : { uid: `${identity.studentId}-uid`, token: { district: QA_DISTRICT, role: 'student', studentId: identity.studentId, email: `${identity.studentId}@example.com`, email_verified: true } });
+ 
+ const bridgeCalls = [];
+ // The calls the server refused, with what it said (see the bridge's catch): the
 diff --git a/tests/browser/lineGraphGame.mjs b/tests/browser/lineGraphGame.mjs
-index 2bde2339..9d859482 100644
+index 2bde2339..e12aaf42 100644
 --- a/tests/browser/lineGraphGame.mjs
 +++ b/tests/browser/lineGraphGame.mjs
-@@ -59,6 +59,12 @@ const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/
+@@ -59,6 +59,10 @@ const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/
  
  const here = path.dirname(fileURLToPath(import.meta.url));
  const repo = path.resolve(here, '../..');
 +
-+// R5 (claimRequired on as shipped): the callers this driver hands the server carry no district label, and its
-+// database holds no record that names their district, so before R5 the server read them as the current
-+// district's. This driver measures its own subject, not the claim: claimRequired is stood in as off, by name,
-+// and every check is as it was (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
-+(await import(path.join(repo, 'tests/platform/helpers/claimNotRequired.mjs'))).standInClaimNotRequired();
++// R5 (claimRequired on as shipped): every caller this driver hands the server carries the district's label, as a
++// real sign-in does since R2, so the driver measures the server as R5 ships it.
++const QA_DISTRICT = (await import(path.join(repo, 'functions/shared/districtProfile.mjs'))).resolveDistrictProfile().id;
  const PROJECT = 'mathmaster-game-harness';
  const EMULATOR = process.env.FIRESTORE_EMULATOR_HOST || 'localhost:8182';
  const VITE_PORT = Number(process.env.LINE_VITE_PORT || 5197);
+@@ -140,8 +144,8 @@ const { lineGraphFormatOfMode, lineLockoutMs } = await import(path.join(repo, 'f
+ const { unitX, unitY } = await import(path.join(repo, 'src/platform/liveChallenge/lineGraphModel.js'));
+ 
+ const authFor = (identity = {}) => (identity.as === 'teacher'
+-  ? { uid: `${identity.email}-uid`, token: { role: 'teacher', email: identity.email, email_verified: true } }
+-  : { uid: `${identity.studentId}-uid`, token: { role: 'student', studentId: identity.studentId, email: `${identity.studentId}@example.com`, email_verified: true } });
++  ? { uid: `${identity.email}-uid`, token: { district: QA_DISTRICT, role: 'teacher', email: identity.email, email_verified: true } }
++  : { uid: `${identity.studentId}-uid`, token: { district: QA_DISTRICT, role: 'student', studentId: identity.studentId, email: `${identity.studentId}@example.com`, email_verified: true } });
+ 
+ const bridgeCalls = [];
+ // When the teacher ended each game (the bridge's clock). A student's request
 diff --git a/tests/browser/liveChallengeProjectorPrivacyQa.mjs b/tests/browser/liveChallengeProjectorPrivacyQa.mjs
-index 66b0f5b8..b52e8e99 100644
+index 66b0f5b8..fe3cad61 100644
 --- a/tests/browser/liveChallengeProjectorPrivacyQa.mjs
 +++ b/tests/browser/liveChallengeProjectorPrivacyQa.mjs
-@@ -68,6 +68,12 @@ const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || 'playwright')
+@@ -68,6 +68,10 @@ const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || 'playwright')
  
  const here = path.dirname(fileURLToPath(import.meta.url));
  const repo = path.resolve(here, '../..');
 +
-+// R5 (claimRequired on as shipped): the callers this driver hands the server carry no district label, and its
-+// database holds no record that names their district, so before R5 the server read them as the current
-+// district's. This driver measures its own subject, not the claim: claimRequired is stood in as off, by name,
-+// and every check is as it was (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
-+(await import(path.join(repo, 'tests/platform/helpers/claimNotRequired.mjs'))).standInClaimNotRequired();
++// R5 (claimRequired on as shipped): every caller this driver hands the server carries the district's label, as a
++// real sign-in does since R2, so the driver measures the server as R5 ships it.
++const QA_DISTRICT = (await import(path.join(repo, 'functions/shared/districtProfile.mjs'))).resolveDistrictProfile().id;
  const PROJECT = 'mathmaster-game-harness';
  const EMULATOR = process.env.FIRESTORE_EMULATOR_HOST || 'localhost:8182';
  const VITE_PORT = Number(process.env.PROJECTOR_QA_VITE_PORT || 5198);
+@@ -146,8 +150,8 @@ const { isMathSegment, splitMathSegments } = await import(path.join(repo, 'src/c
+ const { boardHoldingAnswers } = await import(path.join(here, 'emulator/liveChallengeBoards.mjs'));
+ 
+ const authFor = (identity = {}) => (identity.as === 'teacher'
+-  ? { uid: `${identity.email}-uid`, token: { role: 'teacher', email: identity.email, email_verified: true } }
+-  : { uid: `${identity.studentId}-uid`, token: { role: 'student', studentId: identity.studentId, email: `${identity.studentId}@example.com`, email_verified: true } });
++  ? { uid: `${identity.email}-uid`, token: { district: QA_DISTRICT, role: 'teacher', email: identity.email, email_verified: true } }
++  : { uid: `${identity.studentId}-uid`, token: { district: QA_DISTRICT, role: 'student', studentId: identity.studentId, email: `${identity.studentId}@example.com`, email_verified: true } });
+ 
+ const bridgeCalls = [];
+ // The console configures a room right after it creates one (Create Lobby and
 diff --git a/tests/browser/liveChallengeShellQa.mjs b/tests/browser/liveChallengeShellQa.mjs
-index 5c6faff8..4e1845f5 100644
+index 5c6faff8..dfa8631d 100644
 --- a/tests/browser/liveChallengeShellQa.mjs
 +++ b/tests/browser/liveChallengeShellQa.mjs
-@@ -84,6 +84,12 @@ const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/
+@@ -84,6 +84,10 @@ const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/
  
  const here = path.dirname(fileURLToPath(import.meta.url));
  const repo = path.resolve(here, '../..');
 +
-+// R5 (claimRequired on as shipped): the callers this driver hands the server carry no district label, and its
-+// database holds no record that names their district, so before R5 the server read them as the current
-+// district's. This driver measures its own subject, not the claim: claimRequired is stood in as off, by name,
-+// and every check is as it was (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
-+(await import(path.join(repo, 'tests/platform/helpers/claimNotRequired.mjs'))).standInClaimNotRequired();
++// R5 (claimRequired on as shipped): every caller this driver hands the server carries the district's label, as a
++// real sign-in does since R2, so the driver measures the server as R5 ships it.
++const QA_DISTRICT = (await import(path.join(repo, 'functions/shared/districtProfile.mjs'))).resolveDistrictProfile().id;
  const PROJECT = 'mathmaster-game-harness';
  const EMULATOR = process.env.FIRESTORE_EMULATOR_HOST || 'localhost:8182';
  const VITE_PORT = Number(process.env.SHELL_QA_VITE_PORT || 5198);
+@@ -173,8 +177,8 @@ const { unitX, unitY } = await import(path.join(repo, 'src/platform/liveChalleng
+ const { awaitSettledSubmission } = await import(path.join(here, 'support/submissionSettled.mjs'));
+ 
+ const authFor = (identity = {}) => (identity.as === 'teacher'
+-  ? { uid: `${identity.email}-uid`, token: { role: 'teacher', email: identity.email, email_verified: true } }
+-  : { uid: `${identity.studentId}-uid`, token: { role: 'student', studentId: identity.studentId, email: `${identity.studentId}@example.com`, email_verified: true } });
++  ? { uid: `${identity.email}-uid`, token: { district: QA_DISTRICT, role: 'teacher', email: identity.email, email_verified: true } }
++  : { uid: `${identity.studentId}-uid`, token: { district: QA_DISTRICT, role: 'student', studentId: identity.studentId, email: `${identity.studentId}@example.com`, email_verified: true } });
+ 
+ const bridgeCalls = [];
+ const bridge = http.createServer(async (request, response) => {
 diff --git a/tests/browser/liveChallengeTeachingQa.mjs b/tests/browser/liveChallengeTeachingQa.mjs
-index 79842b44..beb04bfb 100644
+index 79842b44..e6c6ed4f 100644
 --- a/tests/browser/liveChallengeTeachingQa.mjs
 +++ b/tests/browser/liveChallengeTeachingQa.mjs
-@@ -60,6 +60,12 @@ const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || 'playwright')
+@@ -60,6 +60,10 @@ const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || 'playwright')
  
  const here = path.dirname(fileURLToPath(import.meta.url));
  const repo = path.resolve(here, '../..');
 +
-+// R5 (claimRequired on as shipped): the callers this driver hands the server carry no district label, and its
-+// database holds no record that names their district, so before R5 the server read them as the current
-+// district's. This driver measures its own subject, not the claim: claimRequired is stood in as off, by name,
-+// and every check is as it was (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
-+(await import(path.join(repo, 'tests/platform/helpers/claimNotRequired.mjs'))).standInClaimNotRequired();
++// R5 (claimRequired on as shipped): every caller this driver hands the server carries the district's label, as a
++// real sign-in does since R2, so the driver measures the server as R5 ships it.
++const QA_DISTRICT = (await import(path.join(repo, 'functions/shared/districtProfile.mjs'))).resolveDistrictProfile().id;
  const PROJECT = 'mathmaster-game-harness';
  const EMULATOR = process.env.FIRESTORE_EMULATOR_HOST || 'localhost:8182';
  const VITE_PORT = Number(process.env.TEACHING_QA_VITE_PORT || 5198);
+@@ -135,8 +139,8 @@ const mathPath = require(path.join(repo, 'functions/lib/mathPath.js'));
+ const challenge = await import(path.join(repo, 'functions/shared/liveChallenge.mjs'));
+ 
+ const authFor = (identity = {}) => (identity.as === 'teacher'
+-  ? { uid: `${identity.email}-uid`, token: { role: 'teacher', email: identity.email, email_verified: true } }
+-  : { uid: `${identity.studentId}-uid`, token: { role: 'student', studentId: identity.studentId, email: `${identity.studentId}@example.com`, email_verified: true } });
++  ? { uid: `${identity.email}-uid`, token: { district: QA_DISTRICT, role: 'teacher', email: identity.email, email_verified: true } }
++  : { uid: `${identity.studentId}-uid`, token: { district: QA_DISTRICT, role: 'student', studentId: identity.studentId, email: `${identity.studentId}@example.com`, email_verified: true } });
+ 
+ const bridge = http.createServer(async (request, response) => {
+   response.setHeader('access-control-allow-origin', '*');
 diff --git a/tests/browser/testCycleLifecycleQa.mjs b/tests/browser/testCycleLifecycleQa.mjs
-index 3ff1fe3b..b3b02f91 100644
+index 3ff1fe3b..bb73ceca 100644
 --- a/tests/browser/testCycleLifecycleQa.mjs
 +++ b/tests/browser/testCycleLifecycleQa.mjs
-@@ -59,6 +59,12 @@ const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/
+@@ -59,6 +59,10 @@ const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/
  
  const here = path.dirname(fileURLToPath(import.meta.url));
  const repo = path.resolve(here, '../..');
 +
-+// R5 (claimRequired on as shipped): the callers this driver hands the server carry no district label, and its
-+// database holds no record that names their district, so before R5 the server read them as the current
-+// district's. This driver measures its own subject, not the claim: claimRequired is stood in as off, by name,
-+// and every check is as it was (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
-+(await import(path.join(repo, 'tests/platform/helpers/claimNotRequired.mjs'))).standInClaimNotRequired();
++// R5 (claimRequired on as shipped): every caller this driver hands the server carries the district's label, as a
++// real sign-in does since R2, so the driver measures the server as R5 ships it.
++const QA_DISTRICT = (await import(path.join(repo, 'functions/shared/districtProfile.mjs'))).resolveDistrictProfile().id;
  const PROJECT = 'mathmaster-game-harness';
  const EMULATOR = process.env.FIRESTORE_EMULATOR_HOST || 'localhost:8182';
  const VITE_PORT = Number(process.env.QA_VITE_PORT || 5196);
+@@ -133,8 +137,8 @@ const db = admin.firestore();
+ const fixture = await import(path.join(repo, 'tests/fixtures/testCycleCertificationFixture.mjs'));
+ 
+ const authFor = (identity = {}) => (identity.as === 'teacher'
+-  ? { uid: `${identity.email}-uid`, token: { role: 'teacher', email: identity.email, email_verified: true } }
+-  : { uid: `${identity.studentId}-uid`, token: { role: 'student', studentId: identity.studentId } });
++  ? { uid: `${identity.email}-uid`, token: { district: QA_DISTRICT, role: 'teacher', email: identity.email, email_verified: true } }
++  : { uid: `${identity.studentId}-uid`, token: { district: QA_DISTRICT, role: 'student', studentId: identity.studentId } });
+ 
+ const bridge = http.createServer(async (request, response) => {
+   response.setHeader('access-control-allow-origin', '*');
 diff --git a/tests/browser/testCycleRichToolQa.mjs b/tests/browser/testCycleRichToolQa.mjs
-index 6b688e7e..cbf01410 100644
+index 6b688e7e..d7ffeb09 100644
 --- a/tests/browser/testCycleRichToolQa.mjs
 +++ b/tests/browser/testCycleRichToolQa.mjs
-@@ -57,6 +57,12 @@ const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/
+@@ -57,6 +57,10 @@ const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/
  
  const here = path.dirname(fileURLToPath(import.meta.url));
  const repo = path.resolve(here, '../..');
 +
-+// R5 (claimRequired on as shipped): the callers this driver hands the server carry no district label, and its
-+// database holds no record that names their district, so before R5 the server read them as the current
-+// district's. This driver measures its own subject, not the claim: claimRequired is stood in as off, by name,
-+// and every check is as it was (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
-+(await import(path.join(repo, 'tests/platform/helpers/claimNotRequired.mjs'))).standInClaimNotRequired();
++// R5 (claimRequired on as shipped): every caller this driver hands the server carries the district's label, as a
++// real sign-in does since R2, so the driver measures the server as R5 ships it.
++const QA_DISTRICT = (await import(path.join(repo, 'functions/shared/districtProfile.mjs'))).resolveDistrictProfile().id;
  const PROJECT = 'mathmaster-game-harness';
  const EMULATOR = process.env.FIRESTORE_EMULATOR_HOST || 'localhost:8182';
  const VITE_PORT = Number(process.env.QA_VITE_PORT || 5198);
+@@ -131,8 +135,8 @@ const { readStoredItem } = require(path.join(repo, 'functions/lib/secureItemStor
+ const { payloadHasWork } = require(path.join(repo, 'functions/lib/secureItems.js'));
+ 
+ const authFor = (identity = {}) => (identity.as === 'teacher'
+-  ? { uid: `${identity.email}-uid`, token: { role: 'teacher', email: identity.email, email_verified: true } }
+-  : { uid: `${identity.studentId}-uid`, token: { role: 'student', studentId: identity.studentId } });
++  ? { uid: `${identity.email}-uid`, token: { district: QA_DISTRICT, role: 'teacher', email: identity.email, email_verified: true } }
++  : { uid: `${identity.studentId}-uid`, token: { district: QA_DISTRICT, role: 'student', studentId: identity.studentId } });
+ 
+ const bridge = http.createServer(async (request, response) => {
+   response.setHeader('access-control-allow-origin', '*');
 diff --git a/tests/browser/testCycleSecureWorkflowQa.mjs b/tests/browser/testCycleSecureWorkflowQa.mjs
-index ae66737c..ae47f598 100644
+index ae66737c..d01a4d40 100644
 --- a/tests/browser/testCycleSecureWorkflowQa.mjs
 +++ b/tests/browser/testCycleSecureWorkflowQa.mjs
-@@ -50,6 +50,12 @@ const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/
+@@ -50,6 +50,10 @@ const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/
  
  const here = path.dirname(fileURLToPath(import.meta.url));
  const repo = path.resolve(here, '../..');
 +
-+// R5 (claimRequired on as shipped): the callers this driver hands the server carry no district label, and its
-+// database holds no record that names their district, so before R5 the server read them as the current
-+// district's. This driver measures its own subject, not the claim: claimRequired is stood in as off, by name,
-+// and every check is as it was (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
-+(await import(path.join(repo, 'tests/platform/helpers/claimNotRequired.mjs'))).standInClaimNotRequired();
++// R5 (claimRequired on as shipped): every caller this driver hands the server carries the district's label, as a
++// real sign-in does since R2, so the driver measures the server as R5 ships it.
++const QA_DISTRICT = (await import(path.join(repo, 'functions/shared/districtProfile.mjs'))).resolveDistrictProfile().id;
  const PROJECT = 'mathmaster-game-harness';
  const EMULATOR = process.env.FIRESTORE_EMULATOR_HOST || 'localhost:8182';
  const VITE_PORT = Number(process.env.QA_VITE_PORT || 5198);
+@@ -126,8 +130,8 @@ const { SCHOOL_TIME_ZONE } = await import(path.join(repo, 'functions/shared/sect
+ 
+ const TEACHER = 'qa.teacher@desotoisd.org';
+ const authFor = (identity = {}) => (identity.as === 'teacher'
+-  ? { uid: `${identity.email}-uid`, token: { role: 'teacher', email: identity.email, email_verified: true } }
+-  : { uid: `${identity.studentId}-uid`, token: { role: 'student', studentId: identity.studentId } });
++  ? { uid: `${identity.email}-uid`, token: { district: QA_DISTRICT, role: 'teacher', email: identity.email, email_verified: true } }
++  : { uid: `${identity.studentId}-uid`, token: { district: QA_DISTRICT, role: 'student', studentId: identity.studentId } });
+ const asTeacher = (name, data) => functionsIndex[name].run({ auth: authFor({ as: 'teacher', email: TEACHER }), data, rawRequest: { headers: {} } });
+ const asStudent = (name, studentId, data) => functionsIndex[name].run({ auth: authFor({ as: 'student', studentId }), data, rawRequest: { headers: {} } });
+ 

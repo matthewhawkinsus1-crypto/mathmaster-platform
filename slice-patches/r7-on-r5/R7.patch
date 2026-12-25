@@ -1,4 +1,4 @@
-From 4dcdc697f031e26f440331cfb65e35488364cd14 Mon Sep 17 00:00:00 2001
+From 80cafbf97c78cb446821262fdf4762fe4f5d3f2e Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 16:39:46 +0000
 Subject: [PATCH] R7: knownDistrictsFromRecords on
@@ -13,8 +13,12 @@ owner's "Start lanes on the rules promotion and last three switches"
 https://claude.ai/code/session_01CM3eFjjsJQhWVUsvc1Jruc
 ---
  ...2-11-what-changes-with-every-switch-off.md |   2 +-
+ .../functions/lib/districtRecords.js.json     |   4 +
+ .../functions/lib/districtRequest.js.json     |   1 +
  .../functions/shared/districtTenancy.mjs.json |   3 +
- .../notes/r7-known-districts-from-records.md  |  39 ++++++
+ .../notes/r7-known-districts-from-records.md  |  45 +++++++
+ functions/lib/districtRecords.js              |  11 +-
+ functions/lib/districtRequest.js              |   4 +-
  functions/shared/districtTenancy.mjs          |  19 ++-
  .../assignmentNoClassKeyShadow.test.mjs       |  22 +++-
  .../classroomReconcileRuns.test.mjs           |   7 ++
@@ -60,7 +64,8 @@ https://claude.ai/code/session_01CM3eFjjsJQhWVUsvc1Jruc
  .../studentDistrictFromClass.test.mjs         |  28 ++++-
  tests/platform/studentSignInDistrict.test.mjs |  54 ++++++--
  .../weeklyPathClassroomSyncRuns.test.mjs      |   7 ++
- 48 files changed, 884 insertions(+), 164 deletions(-)
+ 52 files changed, 904 insertions(+), 170 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/functions/lib/districtRecords.js.json
  create mode 100644 docs/plans/switch-ledger/notes/r7-known-districts-from-records.md
  create mode 100644 tests/platform/helpers/districtsFromTheList.mjs
 
@@ -77,6 +82,28 @@ index e1df713e..dc71e6b7 100644
  | `DISTRICT_TENANCY.readDistrictSettings` | same | off | read a district's own copy of a settings document, falling back to the shared one | `sharedSettingsStep3.test.mjs` ("SWITCHES OFF"), `tests/integration/districtSettingsRead` |
  | `DISTRICT_TENANCY.dualWriteDistrictSettings` | same | on (R1, with `stampNewWrites`) | write a settings document to the district's copy and the shared one | It writes a second copy nobody reads while `readDistrictSettings` is off. Off, the undo, stays proven: `sharedSettingsStep3.test.mjs` ("SWITCHES OFF", run with it set off), `tests/integration/districtSettingsRead` |
  | `DISTRICT_TENANCY.refuseInactiveDistrict` | same (moved from `functions/lib/districtRecords.js` in round 29) | off | refuse a sign-in, and every request, for a district whose record is not active | `districtKnownFromRecords.test.mjs` ("as shipped the switch is off"), `districtRecords.test.mjs` ("the switch is in one place only") |
+diff --git a/docs/plans/switch-ledger/functions/lib/districtRecords.js.json b/docs/plans/switch-ledger/functions/lib/districtRecords.js.json
+new file mode 100644
+index 00000000..c13a5d61
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/lib/districtRecords.js.json
+@@ -0,0 +1,4 @@
++[
++{"key":"785cfc4a16434743","at":"+30,6","box":"c","what":"R7: the head of the file says knownDistrictsFromRecords is on since R7 and refuseInactiveDistrict off; a comment only"},
++{"key":"de4ef75883b05b80","at":"+24","box":"c","what":"R7: the head of the file, its heading: one switch on since R7, one off; a comment only"}
++]
+diff --git a/docs/plans/switch-ledger/functions/lib/districtRequest.js.json b/docs/plans/switch-ledger/functions/lib/districtRequest.js.json
+index dda81ec4..765559b1 100644
+--- a/docs/plans/switch-ledger/functions/lib/districtRequest.js.json
++++ b/docs/plans/switch-ledger/functions/lib/districtRequest.js.json
+@@ -13,6 +13,7 @@
+ {"key":"7f10c4328a92bfcf","at":"+874,5","box":"b","what":"R2, option (b) on audit four's cross-district row (the lead's ruling): the refusals and helpers exported, STUDENT_CLASS_TAUGHT_BY_ANOTHER added; used only with an R2 switch on"},
+ {"key":"8b36a586f04000af","at":"+754","box":"b","what":"R2, the assignment in no class (the lead's ruling of 2026-12-21): the log names \"no class\" where an assignment has no anchor; inside the requestDistrictFromAccount branch"},
+ {"key":"94970a82e389fc85","at":"+155,2","box":"b","what":"R2, audit four's addendum: a failed read of the caller's own record answers unavailable; the decide step no longer reads; same answer off"},
++{"key":"9b07dcff9a719047","at":"+803,2","box":"c","what":"R7: currentDistrictOnly's comment says the off state is what every release before R7 shipped; a comment only"},
+ {"key":"a353f2c7cfcf4688","at":"+758","box":"b","what":"R2, the assignment in no class (the lead's ruling of 2026-12-21): the log names \"no class\" where an assignment has no anchor; inside the requestDistrictFromAccount branch"},
+ {"key":"b681017293df2fc4","at":"+477","box":"b","what":"R2, option (b) on audit four's cross-district row (the lead's ruling): anchorEntry's teachers start empty (none for a staff record or an account); reached only with an R2 switch on"},
+ {"key":"c3df759e4e68bfa4","at":"+483,2","box":"b","what":"R2, option (b) on audit four's cross-district row (the lead's ruling): the anchor read is kept whole so a class's teachers come from the same read; the district answer is unchanged; reached only with an R2 switch on"},
 diff --git a/docs/plans/switch-ledger/functions/shared/districtTenancy.mjs.json b/docs/plans/switch-ledger/functions/shared/districtTenancy.mjs.json
 index 3fb2c786..84cbc05e 100644
 --- a/docs/plans/switch-ledger/functions/shared/districtTenancy.mjs.json
@@ -95,10 +122,10 @@ index 3fb2c786..84cbc05e 100644
  {"key":"cffbf29b80518a7b","at":"+53","box":"c","what":"R5: a comment only, the shipped switches' comment names claimRequired, on since release R5"},
 diff --git a/docs/plans/switch-ledger/notes/r7-known-districts-from-records.md b/docs/plans/switch-ledger/notes/r7-known-districts-from-records.md
 new file mode 100644
-index 00000000..ae2d3033
+index 00000000..08df54a4
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/r7-known-districts-from-records.md
-@@ -0,0 +1,39 @@
+@@ -0,0 +1,45 @@
 +# R7: the server knows a district from its record (`knownDistrictsFromRecords` on)
 +
 +Cut by the last-three-switches lane on the owner's "Start lanes on the rules promotion and last three switches" (2026-12-20). Cutting is not a yes to merge or to release. One switch changes value: `DISTRICT_TENANCY.knownDistrictsFromRecords`, `false` to `true`. It assumes releases R1 to R6 are on. `refuseInactiveDistrict` stays off: it is a separate question for the owner.
@@ -113,7 +140,7 @@ index 00000000..ae2d3033
 +
 +## What a person in the current district sees change
 +
-+Nothing, once the current district's own record is active and valid (readiness line 1). Measured:
++Nothing, once three lines of the readiness report read READY: the current district's own record is active and valid (line 1), the scheduled jobs have a district to run for (line 9), and every assignment in no class carries its district while the rules' flag reads enforced (line 22). Measured:
 +
 +- Every case of every wrapped server function (callables, triggers and jobs) is run twice more over its own database, every record stamped and the district's record active: the districts known from the list only, then from the records too (`tests/platform/helpers/wrappedFunctionsProof.mjs`, "RELEASE R7"). The answer, the database after, the outside calls, the sign-in accounts and the writes are the same in every case. The only difference allowed is the switch's own reading of the records, made before the request begins: at most three reads (the query, the district's record, its settings).
 +- The PIN sign-in, call by call: the same calls and answers as R5 shipped, after that reading (`tests/platform/studentSignInDistrict.test.mjs`, "AS SHIPPED (release R7").
@@ -131,6 +158,12 @@ index 00000000..ae2d3033
 +
 +Every scheduled job fails, every run, until the record is active and valid: "No active, valid district record for <id>, of the program's own list; no district's pass was run." Requests are still served (the current district is known from the list). That is why readiness line 1 and line 9 must read READY first.
 +
++## What it costs if an assignment in no class has no district, or the rules are not enforced
++
++An assignment in no class (a library item, the server's own content release, one whose classes were all removed) has no class to say whose it is. With this switch on, it runs as its own district only when it carries one AND the rules' flag reads enforced (`functions/lib/districtRequest.js`, `assignmentAnchorsDistrict`; the owner's choice (C), Q93). Otherwise every trigger on it is refused and logged: its stale per-student fields are not absorbed into private storage, it is never stamped, its answer-key shadow is not written, and a release of one whose classes were all removed queues no Classroom passback. That is a privacy step that stops, and nobody is told on a screen.
++
++Readiness line 22 counts them and reads NOT READY for this release while any carries no district or the flag does not read enforced (`scripts/lib/districtReadiness.mjs`). **Nothing else stops the release:** the release guard refuses only a release that turns `claimRequired` on without the report; it does not look at this switch. So the operator reads line 22 READY, with `--expect knownDistrictsFromRecords=true`, before this is released, or it is not released.
++
 +## What it turns on for another district
 +
 +A record written for another district is inert until this switch is on (`scripts/write-district-record.mjs`). With R7 on, an active, valid record for another district makes that district live: its labelled sign-ins are accepted and every job runs a pass for it. Readiness line 2 ("no other district has a record") must be read before the release.
@@ -138,6 +171,48 @@ index 00000000..ae2d3033
 +## The way back
 +
 +A release with `knownDistrictsFromRecords` off: the server knows a district only from the program's own list again, reads no record, and every job runs for the current district alone. `tests/platform/districtKnownFromRecords.test.mjs` ("OFF (R7's undo)"), `tests/platform/districtRequest.test.mjs` and `tests/platform/districtFeatureGate.test.mjs` hold it, and every test that runs a job or a request with no district record stands the switch in as off by name (`tests/platform/helpers/districtsFromTheList.mjs`). The switch writes nothing, so there is nothing to undo in the data.
+diff --git a/functions/lib/districtRecords.js b/functions/lib/districtRecords.js
+index 66977a29..47860166 100644
+--- a/functions/lib/districtRecords.js
++++ b/functions/lib/districtRecords.js
+@@ -21,15 +21,18 @@
+  *   activeDistrictProfiles()     { id: profile } for the ids listActiveDistrictIds
+  *                                gives, each built by buildDistrictProfile
+  *
+- * LOADED ONLY BEHIND TWO SWITCHES THAT ARE OFF. The request wrapper
++ * LOADED BEHIND TWO SWITCHES: ONE ON SINCE RELEASE R7, ONE OFF. The request wrapper
+  * (functions/lib/districtRequest.js) requires this file only while
+  * DISTRICT_TENANCY.knownDistrictsFromRecords is on (activeDistrictProfiles;
+  * the callers' district design, piece 5) or DISTRICT_TENANCY.refuseInactiveDistrict
+  * is on (districtAllowsSignIn, at sign-in and before each request; gap 12;
+  * the switch lived here as DISTRICT_RECORD_SWITCHES), and nothing else in
+- * functions/ does (tests/platform/districtRecords.test.mjs holds it). Turning
+- * either on is the owner's go-ahead. With them off nothing here runs in
+- * production and nothing anyone sees changes.
++ * functions/ does (tests/platform/districtRecords.test.mjs holds it). Release
++ * R7 turned knownDistrictsFromRecords on: the records marked active are read
++ * before each wrapped request and before a scheduled job's passes, and kept a
++ * minute. refuseInactiveDistrict is off, and turning it on is the owner's
++ * go-ahead: while it is off districtAllowsSignIn is never called, and no
++ * district's status refuses anyone.
+  *
+  * A SHORT CACHE. Each answer is kept for CACHE_MS (60 seconds) per server
+  * instance, so a sign-in does not read two documents every time, and a
+diff --git a/functions/lib/districtRequest.js b/functions/lib/districtRequest.js
+index a994ffdf..c64091da 100644
+--- a/functions/lib/districtRequest.js
++++ b/functions/lib/districtRequest.js
+@@ -800,8 +800,8 @@ function withRecordDistrict(name, handler) {
+  * whose record is active and valid (functions/lib/districtRecords.js, one read of the records per run, kept a
+  * minute), and a read that fails fails the run. The records marked active but left out are logged. A district
+  * of the program's own list (programDistrictIds()) with no active, valid record (none, "setup", suspended,
+- * ended or malformed) fails the run, logged: no other district's pass runs without it. Off (as shipped): the
+- * one current district, as before.
++ * ended or malformed) fails the run, logged: no other district's pass runs without it. Off (as every
++ * release before R7 shipped): the one current district, as before.
+  */
+ let readDistrictRecordProblems = async () => require("./districtRecords").listDistrictRecordProblems();
+ let readProgramDistrictIds = async () => (await loadProfiles()).programDistrictIds();
 diff --git a/functions/shared/districtTenancy.mjs b/functions/shared/districtTenancy.mjs
 index 7b9ff3c2..6f1bd762 100644
 --- a/functions/shared/districtTenancy.mjs
