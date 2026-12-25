@@ -112,6 +112,8 @@ const NOT_HELD_UNMERGED = Object.freeze({
   "functions/shared/studentAssignmentOverrideStore.mjs :: eventRef(db, id, absorption.eventId)": [{ count: 1, kind: 'under', parent: "grades/{studentId}", parentHeld: 'same-transaction' }],
   "functions/shared/studentAssignmentOverrideStore.mjs :: eventRef(db, id, plan.eventId)": [{ count: 1, kind: 'under', parent: "grades/{studentId}", parentHeld: 'same-transaction' }],
   "functions/shared/studentAssignmentOverrideStore.mjs :: overrideRef(db, id, aid)": [{ count: 1, kind: 'none', who: 'bulk', why: "snapshot only inside plan() (privateSnaps is local to it, not returned in entries); handing it needs plan to return it" }],
+  // The parent is teacherTeachingSettings/{email} for "all my classes": held the same way.
+  "functions/shared/teachingSettingsStore.mjs :: lineRef": [{ count: 1, kind: 'under', parent: "classTeachingSettings/{classId}", parentHeld: 'same-transaction' }],
   "functions/testCycleFunctions.js :: db.collection(TEST_CYCLE_RECORDS).doc(normalized.recordId)": [{ count: 1, kind: 'none', who: 'bulk', why: "snapshot only in the caller (mutateTestCycleRecord); needs a parameter, and the id comes from normalized.recordId" }],
   "functions/testCycleFunctions.js :: db.collection(TEST_CYCLE_RETEST_PLANS).doc(current.recordId)": [{ count: 2, kind: 'none', who: 'bulk' }],
   "functions/testCycleFunctions.js :: eventRef": [{ count: 1, kind: 'under', parent: "grades/{studentId}", parentHeld: 'no' }],

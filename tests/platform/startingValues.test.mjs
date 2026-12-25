@@ -33,9 +33,9 @@ test('a new lesson takes the values of its class, on the calendar of the day it 
   assert.deepEqual(record.sectionAccessDefaults, { classwork: 'open', practice: 'closed' });
   assert.deepEqual([record.warmupMinutesBeforeStart, record.warmupCloseMinutesAfterStart, record.dolMinutesBeforeEnd, record.dolCloseMinutesBeforeEnd], [7, 12, 8, 5]);
   assert.equal(record.title, 'Made up');
-  assert.deepEqual(filledSettings(last, today, ALL), ['dueDays', 'lateDays', 'practiceDoor', 'warmupClosesAfter', 'exitTicketMinutes']);
+  assert.deepEqual(filledSettings(record, last, today, ALL), ['dueDays', 'lateDays', 'practiceDoor', 'warmupClosesAfter', 'exitTicketMinutes']);
   // A section the lesson does not have is not spoken of.
-  assert.deepEqual(filledSettings(last, today, ['classwork']), ['dueDays', 'lateDays']);
+  assert.deepEqual(filledSettings(record, last, today, ['classwork']), ['dueDays', 'lateDays']);
 });
 
 test('no late work leaves the last late day blank', () => {
@@ -46,10 +46,13 @@ test('a box the teacher changed is theirs, before and after another class is cho
   const typed = draft({ dueAt: '2026-10-09T15:00', dolMinutesBeforeEnd: '6' });
   const once = fillReview(typed, today, reviewFilling(first, NOW));
   assert.deepEqual([once.record.dueAt, once.record.dolMinutesBeforeEnd, once.record.lateDueAt], ['2026-10-09T15:00', '6', '2026-10-17T23:59']);
-  assert.ok(!filledSettings(once.last, today, ALL).includes('dueDays'));
+  assert.ok(!filledSettings(once.record, once.last, today, ALL).includes('dueDays'));
   // Changed after it was filled: still theirs.
   const twice = fillReview({ ...once.record, lateDueAt: '2026-10-20T23:59' }, once.last, reviewFilling(second, NOW));
   assert.deepEqual([twice.record.dueAt, twice.record.lateDueAt], ['2026-10-09T15:00', '2026-10-20T23:59']);
+  // And no longer said to be filled in.
+  assert.ok(filledSettings(once.record, once.last, today, ALL).includes('lateDays'));
+  assert.ok(!filledSettings(twice.record, twice.last, today, ALL).includes('lateDays'));
   // Untouched ones follow the new class, and go back to today's.
   assert.equal(twice.record.warmupCloseMinutesAfterStart, 10);
   assert.equal(twice.record.sectionAccessDefaults.practice, 'open');
@@ -59,7 +62,7 @@ test("going back to MathMaster's usual values undoes only what was filled", () =
   const filled = fillReview(draft(), today, reviewFilling(first, NOW));
   const back = fillReview({ ...filled.record, dolMinutesBeforeEnd: 4 }, filled.last, today);
   assert.deepEqual(back.record, { ...draft({ dolMinutesBeforeEnd: 4 }), warmupCloseMinutesAfterStart: 10 });
-  assert.deepEqual(filledSettings(back.last, today, ['warmup', 'classwork', 'practice']), []);
+  assert.deepEqual(filledSettings(back.record, back.last, today, ['warmup', 'classwork', 'practice']), []);
 });
 
 test('Create and Assign starts with the sections, questions and versions chosen', () => {

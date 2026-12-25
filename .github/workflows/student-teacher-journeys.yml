@@ -435,6 +435,16 @@ jobs:
           npx vite --config tests/browser/teacherWorkflow/yourSchool.vite.config.mjs --host 127.0.0.1 --port 5293 --strictPort >/tmp/your-school-harness.log 2>&1 &
           for i in {1..120}; do curl -fsS http://127.0.0.1:5293/tests/browser/teacherWorkflow/index.html >/dev/null && break; sleep 1; done
           node tests/browser/teacherWorkflow/yourSchoolJourneys.mjs || { cat /tmp/your-school-harness.log; exit 1; }
+      # Its switch is off in the app, so it has a server of its own with the switch on.
+      - name: How new lessons start, switched on, fills a new lesson and changes no other
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+          TEACHER_HARNESS_ORIGIN: http://127.0.0.1:5294
+        run: |
+          npx vite --config tests/browser/teacherWorkflow/startingValues.vite.config.mjs --host 127.0.0.1 --port 5294 --strictPort >/tmp/starting-values-harness.log 2>&1 &
+          for i in {1..120}; do curl -fsS http://127.0.0.1:5294/tests/browser/teacherWorkflow/index.html >/dev/null && break; sleep 1; done
+          node tests/browser/teacherWorkflow/startingValuesJourneys.mjs || { cat /tmp/starting-values-harness.log; exit 1; }
       - name: Held Recovery — a question MathMaster could not grade
         if: ${{ !cancelled() }}
         env:

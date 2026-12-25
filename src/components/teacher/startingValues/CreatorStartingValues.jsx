@@ -30,22 +30,22 @@ export default function CreatorStartingValues({ classes = [], activeClassId = nu
     });
   }, [settings, classId, setPlan]);
   return (
-    <div className="sv-strip" data-starting-values="creator">
-      <div className="sv-strip__line">
+    <div className="nls-strip" data-starting-values="creator">
+      <div className="nls-strip__line">
         <label>
           Start this lesson the way you do for
-          <select className="sv-input" value={classId} disabled={!settings} onChange={(event) => setPicked(event.target.value)}>
+          <select className="nls-input" value={classId} disabled={!settings} onChange={(event) => setPicked(event.target.value)}>
             <option value="">All my classes</option>
             {choices.map((entry) => <option key={entry.classId} value={entry.classId}>{className(entry)}</option>)}
           </select>
         </label>
         <OpenStartingValues classes={classes} classId={classId || null} assignments={assignments} onChanged={reload} />
       </div>
-      {!settings && status === 'loading' && <p role="status" className="sv-text">Loading how your lessons start…</p>}
+      {!settings && status === 'loading' && <p role="status" className="nls-text">Loading how your lessons start…</p>}
       {!settings && status === 'error' && (
-        <p role="alert" className="sv-bad">Your choices could not load. The sections below have MathMaster’s usual values. <button type="button" className="tw-btn" onClick={reload}>Try again</button></p>
+        <p role="alert" className="nls-bad">Your choices could not load. The sections below have MathMaster’s usual values. <button type="button" className="tw-btn" onClick={reload}>Try again</button></p>
       )}
-      {settings && <p className="sv-text">The sections and questions below start with these. Change any of them for this lesson.</p>}
+      {settings && <p className="nls-text">The sections and questions below start with these. Change any of them for this lesson.</p>}
     </div>
   );
 }

@@ -90,9 +90,9 @@ const fill = (boxes, record, last, next) => {
 export const fillPlan = (plan, last, next) => fill(PLAN_BOXES, plan, last, next);
 export const fillReview = (draft, last, next) => fill(REVIEW_BOXES, draft, last, next);
 
-/** The settings a review was filled with that differ from today's, for the sections the lesson has. */
-export const filledSettings = (last, today, roles = []) => REVIEW_BOXES
-  .filter(({ setting, role }) => (!role || roles.includes(role)) && last[setting] !== today[setting])
+/** The settings that filled a box differently from today, where the box still holds it, for the sections the lesson has. */
+export const filledSettings = (draft, last, today, roles = []) => REVIEW_BOXES
+  .filter(({ path, setting, role }) => (!role || roles.includes(role)) && last[setting] !== today[setting] && String(at(draft, path)) === String(last[setting]))
   .map(({ setting }) => setting);
 
 /** The classes on a lesson that start differently from the first, in the boxes this lesson has. */

@@ -8,7 +8,7 @@ import OpenStartingValues from '../startingValues/OpenStartingValues.jsx';
 export default function ClassSettingsWithStartingValues({ classes = [], assignments = [], classRecord = null, onOpenTab }) {
   return (
     <>
-      <section aria-labelledby="tn-settings-starting-values" className="tn-needs" style={{ marginBottom: 16 }}>
+      <section aria-labelledby="tn-settings-starting-values" className="tn-needs" style={{ marginBottom: 16, textAlign: 'left' }}>
         <h2 id="tn-settings-starting-values" className="tn-needs__title">New lessons</h2>
         <ul className="tn-needs__list">
           <li className="tn-needs__row">
@@ -16,7 +16,7 @@ export default function ClassSettingsWithStartingValues({ classes = [], assignme
               <strong>How new lessons start</strong>
               <span className="tw-muted"> · Due date, late work, sections, questions, and Warm-Up and exit ticket minutes</span>
             </span>
-            <OpenStartingValues classes={classes} classId={classRecord?.classId || null} assignments={assignments} className="tw-btn tw-btn--sm">Choose</OpenStartingValues>
+            <OpenStartingValues classes={classes} classId={classRecord?.classId || null} assignments={assignments}>Choose</OpenStartingValues>
           </li>
         </ul>
       </section>

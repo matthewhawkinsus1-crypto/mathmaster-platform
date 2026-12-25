@@ -32,16 +32,16 @@ function SettingBox({ entry, shown, chosen, elsewhere, edited, disabled, onChang
   const problem = edited !== undefined && edited !== null && !teachingSettingAllows(entry.id, edited);
   const value = edited === undefined || edited === null ? shown : edited;
   return (
-    <div className={`sv-row ${chosen ? 'sv-row--chosen' : ''}`} data-setting={entry.id}>
+    <div className={`nls-row ${chosen ? 'nls-row--chosen' : ''}`} data-setting={entry.id}>
       <label htmlFor={id}>{entry.name}</label>
       <span id={`${id}-what`} className="tw-muted tw-small">
         {entry.sentence}{entry.kind === 'number' && entry.zero ? ` 0 means ${entry.zero}.` : ''}{entry.touchesGrade ? ' This can change grades on new lessons.' : ''}
       </span>
-      <span className="sv-control">
+      <span className="nls-control">
         {entry.kind === 'number' ? (
           <>
             <input
-              id={id} className="sv-input" type="number" inputMode="numeric" min={entry.min} max={entry.max} step="1" value={value} disabled={disabled}
+              id={id} className="nls-input" type="number" inputMode="numeric" min={entry.min} max={entry.max} step="1" value={value} disabled={disabled}
               aria-describedby={`${id}-what ${id}-from${problem ? ` ${id}-bad` : ''}`} aria-invalid={problem || undefined}
               onChange={(event) => onChange(event.target.value.trim() === '' ? '' : Number(event.target.value))}
             />
@@ -49,14 +49,14 @@ function SettingBox({ entry, shown, chosen, elsewhere, edited, disabled, onChang
           </>
         ) : (
           <select
-            id={id} className="sv-input" value={String(value)} disabled={disabled} aria-describedby={`${id}-what ${id}-from`}
+            id={id} className="nls-input" value={String(value)} disabled={disabled} aria-describedby={`${id}-what ${id}-from`}
             onChange={(event) => onChange(entry.options.find((option) => String(option.value) === event.target.value).value)}
           >
             {entry.options.map((option) => <option key={String(option.value)} value={String(option.value)}>{option.label}</option>)}
           </select>
         )}
       </span>
-      {problem && <p id={`${id}-bad`} className="sv-bad tw-small">Choose {teachingSettingAllowedWords(entry.id)}.</p>}
+      {problem && <p id={`${id}-bad`} className="nls-bad tw-small">Choose {teachingSettingAllowedWords(entry.id)}.</p>}
       <span id={`${id}-from`} className="tw-muted tw-small">{chosen ? 'Your choice.' : elsewhere.from}</span>
       {chosen && (
         <button type="button" className="tw-btn tw-btn--sm" disabled={disabled} onClick={onReset} aria-label={`${entry.name}: go back to ${elsewhere.words}`}>
@@ -97,10 +97,10 @@ function Changes({ target, classIds, assignments, revision, disabled, onUndone }
 
   return (
     <>
-      {state.status === 'loading' && <p role="status" className="sv-text">Loading the changes…</p>}
-      {state.status === 'error' && <p role="alert" className="sv-bad">The changes could not load. Close this list and open it again.</p>}
-      {state.status === 'ready' && !state.changes.length && <p className="sv-text">Nothing has been changed yet.</p>}
-      {message && <p role={message.ok ? 'status' : 'alert'} className={message.ok ? 'sv-text' : 'sv-bad'}>{message.text}</p>}
+      {state.status === 'loading' && <p role="status" className="nls-text">Loading the changes…</p>}
+      {state.status === 'error' && <p role="alert" className="nls-bad">The changes could not load. Close this list and open it again.</p>}
+      {state.status === 'ready' && !state.changes.length && <p className="nls-text">Nothing has been changed yet.</p>}
+      {message && <p role={message.ok ? 'status' : 'alert'} className={message.ok ? 'nls-text' : 'nls-bad'}>{message.text}</p>}
       <ul>
         {state.changes.map((change) => {
           const what = change.changes.map(({ id, from, to }) => `${teachingSetting(id).name}: ${settingWords(id, from)} → ${settingWords(id, to)}`).join('. ');
@@ -180,37 +180,37 @@ export default function StartingValuesPage({ classes = [], initialClassId = null
   useEffect(() => { if (leaving) leaveRef.current?.focus(); }, [leaving]);
 
   return (
-    <div className="sv-backdrop">
-      <Dialog as="section" className="sv-page" aria-labelledby={titleId} onClose={close} closeOnEscape={!busy}>
-        <div className="sv-head">
+    <div className="nls-backdrop">
+      <Dialog as="section" className="nls-page" aria-labelledby={titleId} onClose={close} closeOnEscape={!busy}>
+        <div className="nls-head">
           <div>
             <h2 id={titleId}>How new lessons start</h2>
-            <p className="sv-text">A new lesson begins with these. You can still change every one of them on the lesson. Lessons already made do not change.</p>
+            <p className="nls-text">A new lesson begins with these. You can still change every one of them on the lesson. Lessons already made do not change.</p>
           </div>
           <button type="button" className="tw-btn" onClick={close} disabled={busy}>Close</button>
         </div>
-        <div className="sv-body" ref={bodyRef}>
+        <div className="nls-body" ref={bodyRef}>
           {!settings && status === 'loading' && <p role="status">Loading your choices…</p>}
           {!settings && status === 'error' && (
-            <p role="alert" className="sv-bad">Your choices could not load. <button type="button" className="tw-btn" onClick={reload}>Try again</button></p>
+            <p role="alert" className="nls-bad">Your choices could not load. <button type="button" className="tw-btn" onClick={reload}>Try again</button></p>
           )}
           {settings && (
             <>
               <label htmlFor={`${titleId}-for`} style={{ fontWeight: 800 }}>These are for</label>
               <select
-                id={`${titleId}-for`} className="sv-input" data-autofocus="" style={{ maxWidth: 360, display: 'block', marginTop: 4 }} value={classId} disabled={busy || editing}
+                id={`${titleId}-for`} className="nls-input" data-autofocus="" style={{ maxWidth: 360, display: 'block', marginTop: 4 }} value={classId} disabled={busy || editing}
                 aria-describedby={`${titleId}-for-note`} onChange={(event) => { setPicked(event.target.value); setMessage(null); }}
               >
                 <option value={ALL}>All my classes</option>
                 {choices.map((entry) => <option key={entry.classId} value={entry.classId}>{className(entry)}</option>)}
               </select>
-              <p id={`${titleId}-for-note`} className="sv-text">
+              <p id={`${titleId}-for-note`} className="nls-text">
                 {editing ? 'Save or cancel your changes to choose another class.' : classId ? 'What you choose for one class is used before what you choose for all your classes.' : 'A class with its own choice keeps it.'}
               </p>
               {TEACHING_SETTING_GROUPS.map((group) => (
-                <fieldset key={group.id} className="sv-group">
+                <fieldset key={group.id} className="nls-group">
                   <legend>{group.title}</legend>
-                  <div className="sv-rows">
+                  <div className="nls-rows">
                     {TEACHING_SETTINGS_LIST.filter((entry) => entry.group === group.id).map((entry) => {
                       const from = teachingSettingLevel(entry.id, above);
                       const usual = from === 'teacher' ? above.teacher[entry.id] : TODAY[entry.id];
@@ -226,7 +226,7 @@ export default function StartingValuesPage({ classes = [], initialClassId = null
                   </div>
                 </fieldset>
               ))}
-              <details className="sv-changes" onToggle={(event) => setChangesOpen(event.currentTarget.open)}>
+              <details className="nls-changes" onToggle={(event) => setChangesOpen(event.currentTarget.open)}>
                 <summary>What changed, and undo</summary>
                 {changesOpen && (
                   <Changes
@@ -239,17 +239,17 @@ export default function StartingValuesPage({ classes = [], initialClassId = null
           )}
         </div>
         {settings && (
-          <div className="sv-foot">
+          <div className="nls-foot">
             {leaving ? (
               <>
-                <p role="alert" className="sv-bad">Your changes are not saved.</p>
+                <p role="alert" className="nls-bad">Your changes are not saved.</p>
                 <button type="button" className="tw-btn tw-btn--primary" ref={leaveRef} onClick={save} disabled={busy || Boolean(problem)}>Save</button>
                 <button type="button" className="tw-btn" onClick={onClose} disabled={busy}>Leave without saving</button>
               </>
             ) : (
               <>
                 {problem || (message && !message.ok)
-                  ? <p role="alert" className="sv-bad">{problem || message.text}</p>
+                  ? <p role="alert" className="nls-bad">{problem || message.text}</p>
                   : <p role="status" className="tw-small">{message ? message.text : editing ? `Not saved yet: ${Object.keys(edits).length} ${Object.keys(edits).length === 1 ? 'change' : 'changes'} for ${forWhom}.` : ''}</p>}
                 {editing && <button type="button" className="tw-btn" onClick={() => { setEdits({}); setMessage(null); }} disabled={busy}>Cancel changes</button>}
                 <button type="button" className="tw-btn tw-btn--primary" onClick={save} disabled={busy || !editing || Boolean(problem)}>{busy ? 'Saving…' : 'Save'}</button>

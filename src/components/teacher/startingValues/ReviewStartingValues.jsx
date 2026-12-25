@@ -35,20 +35,20 @@ export default function ReviewStartingValues({ classes = [], draft, setDraft, ro
   const nameOf = (classId) => className(classes.find((entry) => entry.classId === classId) || { name: 'another class' });
   const held = draft.startingValues;
   const values = settings ? startingValuesFor(settings, first) : TODAY;
-  const filled = held && !usual ? filledSettings(held.last, reviewFilling(TODAY, held.now), roles) : [];
+  const filled = held && !usual ? filledSettings(draft, held.last, reviewFilling(TODAY, held.now), roles) : [];
   const different = settings && !usual ? classesStartingDifferently(classIds, (id) => startingValuesFor(settings, id), roles).map(nameOf) : [];
   const setUsual = (value) => setDraft((current) => ({ ...current, startingValues: { ...current.startingValues, usual: value } }));
   const whose = first ? nameOf(first) : 'all your classes';
   if (!settings && status === 'error') {
     return (
-      <div className="sv-strip" data-starting-values="review" style={{ marginTop: 14 }}>
-        <p role="alert" className="sv-bad" style={{ margin: 0 }}>How your lessons start could not load. This one has MathMaster’s usual dates and minutes. <button type="button" className="tw-btn" onClick={reload}>Try again</button></p>
+      <div className="nls-strip" data-starting-values="review" style={{ marginTop: 14 }}>
+        <p role="alert" className="nls-bad" style={{ margin: 0 }}>How your lessons start could not load. This one has MathMaster’s usual dates and minutes. <button type="button" className="tw-btn" onClick={reload}>Try again</button></p>
       </div>
     );
   }
   if (settings && !usual && !filled.length && !different.length) return null;
   return (
-    <div className="sv-strip" data-starting-values="review" role="status" style={{ marginTop: 14 }}>
+    <div className="nls-strip" data-starting-values="review" role="status" style={{ marginTop: 14 }}>
       {!settings && <p style={{ margin: 0 }}>Loading how your lessons start…</p>}
       {settings && usual && <p style={{ margin: 0 }}>This lesson has MathMaster’s usual dates and minutes.</p>}
       {filled.length > 0 && (
@@ -58,7 +58,7 @@ export default function ReviewStartingValues({ classes = [], draft, setDraft, ro
         </>
       )}
       {different.length > 0 && (
-        <p className="sv-text">{different.join(', ')} {different.length === 1 ? 'starts' : 'start'} differently. This lesson uses {whose}’s values for every class. Change any box you need to, or give {different.length === 1 ? 'that class' : 'those classes'} a lesson of {different.length === 1 ? 'its' : 'their'} own.</p>
+        <p className="nls-text">{different.join(', ')} {different.length === 1 ? 'starts' : 'start'} differently. This lesson uses {whose}’s values for every class. Change any box you need to, or give {different.length === 1 ? 'that class' : 'those classes'} a lesson of {different.length === 1 ? 'its' : 'their'} own.</p>
       )}
       {settings && (usual || filled.length > 0) && (
         <p style={{ margin: '8px 0 0' }}>

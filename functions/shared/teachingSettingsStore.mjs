@@ -109,8 +109,8 @@ export async function listTeachingSettingsChanges(db, { level, classId, teacher 
 }
 
 /** Write the new values and their line in the record. `null` takes a choice away. */
-const write = (transaction, { at, email, stored, changes, nowMs, undoes = null }) => {
-  const record = stored.exists ? stored.data() || {} : {};
+const write = (transaction, { at, email, stored: held, changes, nowMs, undoes = null }) => {
+  const record = held.exists ? held.data() || {} : {};
   const values = cleanValues(record);
   changes.forEach(({ id, to }) => { if (to === null) delete values[id]; else values[id] = to; });
   const revision = (Number(record.revision) || 0) + 1;
@@ -123,7 +123,7 @@ const write = (transaction, { at, email, stored, changes, nowMs, undoes = null }
     revision,
     updatedAt: when,
     updatedByEmail: email,
-  }, { stored }));
+  }, { stored: held }));
   const lineRef = at.ref.collection(TEACHING_SETTINGS_CHANGES).doc(changeId(revision));
   transaction.set(lineRef, stamp(lineRef, {
     schemaVersion: 1, level: at.level, classId: at.classId, revision, at: when, byEmail: email, how: 'byHand', changes, undoes, undoneBy: null,
