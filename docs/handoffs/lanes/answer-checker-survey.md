@@ -101,6 +101,14 @@ Where they are: Algebra I bank 103, Algebra II bank 209, the district DOL 2 test
 
 ## Latest, newest first (UTC from the clock)
 
+- **2026-12-25 21:16 UTC: READY: regression (O10).** `slice-patches/PATH-BANK-REGRESSION-TOLERANCE.on-second-set.patch`, `f08f0574a3c7b8bcd5bb09c1d3074eff9acd797f3a4af78f394b53f3eeb746c2`. The owner's yes to the change: O10, 25 December, 16:22. **Its merge question is still to be asked.** Audit two: CONFIRMED, TAKE once the run is green. It is.
+  - **On #1014's head `28507a81623173748716a248d06902c7a150eeb3`** it applies unchanged: tree `af262df020de320e6783d688cda5009d30a5e722`, ledger in one step 0, order test 14 of 14, and the 134 test files that read the bank: 1,762 tests, 0 fail.
+  - **The run** was on `92c7fee40ce2`, tree `4315e3f118bc`: browser 4 jobs asked for, 4 ran, 4 pass, 71 commands, rig `308fa23a5`, no alarm (`polish-screens`, `secured-tool-browser-contract`, `student-teaching`, `every-question-renders`); tools 2,165, 0 fail; 16 plain checks and lint exit 0.
+  - First load, against `28507a816231`: sign-in 0, student Home +3, teacher Home -5 bytes. The two builds differ by #1014's newest commits too.
+  - **At the release:** data only: `npm run deploy:path-admin`, then "Publish certified course Path release". Questions already given keep their old settings. No server function, rule or index.
+  - `CHOICE-BOX-COUNTS.on-second-set.patch` is **withdrawn**: the integrator made the same change in #1014 (`1b6a5121d`), 88 and 104.
+  - **The lane's list is empty,** but for the typed-words CI file, which needs the integrator's word.
+
 - **2026-12-25 20:11 UTC: audit two CONFIRMED regression `f08f0574…`, TAKE once its run is green. And a tests-only cure for a red in the second set.**
   - `tests/platform/choiceBoxKeysAreOptions.test.mjs` came with the secure Test pair and pins how many choice boxes each bank holds. It is red on `92c7fee40ce2` without any patch of mine: the set's new grade 6 and grade 8 questions bring eight more boxes.
   - **The cure:** `slice-patches/CHOICE-BOX-COUNTS.on-second-set.patch`, `1538e344a162370e00fd43a379e3cfb7e20fbb316259599e6e1fae3e10e956cd`, tree `aade9c09eedda32d115c6581d2640808e6cab7b1`. Two numbers: grade 6 from 85 to 88, grade 8 from 99 to 104. Still exact. 3 of 3 pass, ledger 0.
