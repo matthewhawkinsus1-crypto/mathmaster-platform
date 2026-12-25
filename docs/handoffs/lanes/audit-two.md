@@ -4,6 +4,7 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
+| **On `28507a816231` and the lane's three patches (`d6dc3208d876`):** school heights, WARM-UP-BANNER-CLEARS-FOCUS `ab85d17bb927…`, tree `ae58cbf9604a`; then LEFT-BOX-STAYS-PUT `35c58b42586a…`, tree `3638fd1b72f7` | **TAKE**, both, once the lane's jobs are green. The first is in the new view only, which is off, and goes in with NEW-VIEWS-SCHOOL-HEIGHTS. The second also once the owner says yes: it changes today's view too. **All in one pull request needs a records file first:** each is 0 against the one before it, but the five together from the base are ledger 1 |
 | **On `28507a816231`:** chance failures, D5 `093d2450c456…`, tree `6d7552e4c02c`, and D7 `58072d77b664…`, tree `106044c4e502`, tests only | **TAKE**, both. D5 mends "the saved words are today's" and says it does not mend "as many integrity events". D7 finds no cause and says so |
 | **On `28507a816231`:** survey lane, COMPARE-ROBOTS-UNIT `8100db9699ef…`, tree `a0f44fa506ca` | **TAKE**, once the owner says yes (N57: one label a student reads, and "3 feet" marked right). **It and the regression patch do not go on together as cut:** both write the Path release's name. Whichever is second needs a new cut |
 | **On `28507a816231`:** question screen, SET-OF-FIFTEEN `83136ce69e2b…`, tree `2c1041b7286d`, and ONE-SUBMIT-IN-WORK-VIEW `7f7c1913cb9e…`, tree `b12f4cda2cb9` | **CONFIRMED: TAKE**, once its browser jobs are green and the owner has answered on the four. Both my changes are in. Replaces `35d47925a1e7` and `23c42c90662f` |
@@ -247,6 +248,25 @@ Seen in local builds with made-up data, at 1366x768, drawn in Inter. Newest firs
 - **In plain words, for the owner (N57):** on one grade 8 question, may the box say "Feet more each second (feet)", so that a student who types "3 feet" is marked right?
 
 **Not run:** the lanes' jobs.
+
+## Two more from the school heights lane: TAKE, both
+
+**Covers:** `claude/lane-chromebook-heights-new-views` at `b46401939`, on `28507a816231` with the three patches of the lane I took (tree `d6dc3208d876`): WARM-UP-BANNER-CLEARS-FOCUS sha256 `ab85d17bb9279d418ea258994d1ebc2d30077d23bcfb47e5fb5685add0c2ead3`, tree `ae58cbf9604a`; then LEFT-BOX-STAYS-PUT `35c58b42586ab442fb1aa16ca474bb6ddb92b09bb08019a6217b8b6c00f5d835`, tree `3638fd1b72f7`. My trees, the lane's. Neither applies without the patches under it.
+
+**The ledger, first.** Against the patch before it, each is 0. The five together, from the base in one step, are **1**: two hunks have no box, in `CalculatorPanel.jsx` and `studentNext.css`, because two patches touch the same lines. If they land in one pull request, a records-only file must go on last.
+
+**In the browser,** 1366 wide, the real app as a student, my sealed network, nothing reached a real host.
+- The lane's two new journeys at 768, 681, 633, 600 and 560: 15 of 15 pass. With the two patches taken off, at 633 and 560: the banner covers what the keyboard stops on, on Grades and on a question, at both; and "Open Work View" slides 17 pixels under the task card at 633.
+- **The banner's fixed room,** which the lane asked me to look at hard. I put the longest title of our 55 built-in lessons in it (80 letters: "Algebra I Honors — Slopes of Perpendicular Lines and Horizontal & Vertical Lines"), with a student who has larger text. At 1366 it wraps to 102 pixels and nothing is covered. On an upright tablet (768 by 1024) it is 169 and 8 of the places the keyboard stops are partly under it; on a phone 196, and 3. With the harness's own title nothing is covered at any of the six sizes. So it holds on the Chromebooks this lane is for, and is better than before elsewhere, but not for every title. The room could be measured, as the name bar's is. Not a condition.
+- **Typing is as it was.** In both views, clicking into an answer box, scrolling away and typing puts the page in the same places with the patch and without. The keypad's keys do not take the keyboard from the box, so the box still asks to be seen when a key is pressed.
+
+**The changed import in `pinchZoomTyping.test.mjs`** only follows the function to its new file; what the test asks is the same, and a new test is added. My three faults in the rule are red. A fourth is not: the phone's room set to 0 leaves both test files green. Small: a line for it would hold it.
+
+**First load by content:** the first, 0, 0, 0; both, −34, −41, −40. 492 platform tests in the files that read a changed file, 0 fail.
+
+**In plain words, for the owner (the second patch):** when a student goes back out of an answer box by keyboard, may the page stay where it is, instead of jumping back so that the next button is under the task card?
+
+**Not run:** the lane's five jobs; `pinchZoomTyping.mjs`, which the lane ran.
 
 ## On the second joined set `28507a816231`, 25 December, 21:35 UTC
 
