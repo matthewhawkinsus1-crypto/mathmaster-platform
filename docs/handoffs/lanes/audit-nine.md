@@ -30,6 +30,18 @@ Raised only; none of these holds a patch unless its row says so.
 | Grades → Details, each question's card | "Question 1 · freeResponse · Grade ×1" | The program's own name for a kind of question | Every teacher who opens Details |
 | Lesson review, closed with Escape after Save | The keyboard is left on nothing and starts from the top of the page. Same before and after patch W | The place is lost | A teacher who works by keyboard |
 
+## Holding Enter on an attendance button, for #995, `2df652e0e404`: TAKE
+
+One commit on #995's head `502724be6c69`; tree after it `9b1c61229f94`. It mends a fault of set A, which I took without seeing it: the attendance buttons kept the keyboard while a mark saved, so a held Enter saved a new record after every save.
+
+**Owed:** nothing.
+
+**Ran:** without the change, a three-second hold saves 30 records, in the live room and on Attendance History, on a laptop and a phone (8 findings). With it, one, in two runs of two. With the line taken off Attendance History alone, 4 findings. 1,114 tests that read attendance, lint, build and first load exit 0; the ledger exits 0 against main. No test name or workflow job lost.
+
+**The lane's list is right.** Set A changes `disabled` to `aria-disabled` in those two panels only. I also looked for places where set A moves the keyboard itself: the one, the late answers panel, moves it to the message and already ignores a held Enter. None in files 5 to 11 or the live tile.
+
+**Not run:** the full suite.
+
 ## The fix for #995, `9bc34d67ea82`: TAKE
 
 One commit on #995's head `95a8dae798bf`; tree after it `1a21e25d386c`. Tests and one workflow only; nothing under `src` or `functions`.
