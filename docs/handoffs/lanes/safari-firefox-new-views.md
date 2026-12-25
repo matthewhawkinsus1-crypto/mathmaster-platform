@@ -8,12 +8,12 @@ This table replaces every hash and tree further down. All six together: tree `fc
 
 | Patch under `slice-patches/` | sha256 | Tree after, alone | What it does | App files | Audit |
 |---|---|---|---|---|---|
-| `SAFARI-ROW-PRESS.patch` | `301f8dabe6fd38fb7b77cae722eb93bc95e04e15cc31b389e930d5cf2dd2288a` | `92066f6044c8` | New student view, Assignments: a press on a row opens that row | `StudentNextAssignments.jsx`, `studentNextScreens.css` | TAKE WITH CHANGE, made; new cut not read yet |
-| `SAFARI-KEEPS-THE-DOWNLOAD.patch` | `88014b01e57d6f1e3bee7ae30851a3735927bfb28b7787198625cdc9a13824c8` | `494ad3f71c63` | Exports and printed sheets: the file's address is kept 40 seconds | seven screens, one line each | TAKE on the first cut; new cut not read yet |
-| `IPHONE-BOX-ZOOM.patch` | `25ab563ef4ec901e1219a9b5dca984bb7ec6cd8779b236e5960faf036a1e907b` | `ca97109a742b` | New teacher view on an iPhone: boxes are 16px, so a tap does not zoom the page. Owner's yes, O86 | `teacherNext.css`, `next/TeacherRail.jsx` | TAKE WITH CHANGE; made another way; new cut not read yet |
-| `TEACHER-RAIL-SCROLLS.patch` | `af6c6926e4df498de6ee1083fe4987c12906f8da970c61cce7502ca9c3286c24` | `530e5b8adc9c` | New teacher view: Plan and Setup are reached on a phone held sideways | `teacherNext.css` | TAKE; unchanged |
-| `ATTENDANCE-NO-DAY-TO-COME.patch` | `9179a1b2cc54a0d982312992e2c19f561a8175e8a1ac31a21d0d8d2357618aab` | `8318137a7c52` | New teacher view, Attendance: a day after today shows no students to mark. Owner's yes, O87 | `next/ClassAttendance.jsx` | TAKE; unchanged |
-| `SAFARI-DRAG-SELECTS-NO-WORDS.patch` | `6d671893d12b3149ec6313fb8e2985fa7fced6e6df8bc155e3421b6dc966d974` | `bb0e7a5a8069` | A drag on a graph or calculator selects no words in Safari | five components, one word each | TAKE; unchanged |
+| `SAFARI-ROW-PRESS.patch` | `301f8dabe6fd38fb7b77cae722eb93bc95e04e15cc31b389e930d5cf2dd2288a` | `92066f6044c8` | New student view, Assignments: a press on a row opens that row | `StudentNextAssignments.jsx`, `studentNextScreens.css` | TAKE |
+| `SAFARI-KEEPS-THE-DOWNLOAD.patch` | `88014b01e57d6f1e3bee7ae30851a3735927bfb28b7787198625cdc9a13824c8` | `494ad3f71c63` | Exports and printed sheets: the file's address is kept 40 seconds | seven screens, one line each | TAKE |
+| `IPHONE-BOX-ZOOM.patch` | `25ab563ef4ec901e1219a9b5dca984bb7ec6cd8779b236e5960faf036a1e907b` | `ca97109a742b` | New teacher view on an iPhone: boxes are 16px, so a tap does not zoom the page. Owner's yes, O86 | `teacherNext.css`, `next/TeacherRail.jsx` | TAKE |
+| `TEACHER-RAIL-SCROLLS.patch` | `af6c6926e4df498de6ee1083fe4987c12906f8da970c61cce7502ca9c3286c24` | `530e5b8adc9c` | New teacher view: Plan and Setup are reached on a phone held sideways | `teacherNext.css` | TAKE |
+| `ATTENDANCE-NO-DAY-TO-COME.patch` | `9179a1b2cc54a0d982312992e2c19f561a8175e8a1ac31a21d0d8d2357618aab` | `8318137a7c52` | New teacher view, Attendance: a day after today shows no students to mark. Owner's yes, O87 | `next/ClassAttendance.jsx` | TAKE |
+| `SAFARI-DRAG-SELECTS-NO-WORDS.patch` | `6d671893d12b3149ec6313fb8e2985fa7fced6e6df8bc155e3421b6dc966d974` | `bb0e7a5a8069` | A drag on a graph or calculator selects no words in Safari | five components, one word each | TAKE |
 
 If IPHONE-BOX-ZOOM lands before the rail patch, use `TEACHER-RAIL-SCROLLS-AFTER-IPHONE-BOX-ZOOM.patch` (`2cb4ce1c83a095a584b2a2f65d381b485da996220732cfd9f6f6f831e7d407a4`): the same change, both ledger records kept.
 
@@ -23,7 +23,7 @@ If IPHONE-BOX-ZOOM lands before the rail patch, use `TEACHER-RAIL-SCROLLS-AFTER-
 2. **IPHONE-BOX-ZOOM leaves every iPad alone,** at any window width. A width cannot tell a narrow iPad window from a phone, so the page is marked by the device's own name instead. In Chromium under each name, one window size: iPhone 16px on every box, iPad as today (`newTeacherViewPhoneBoxes.mjs`, 0 findings; on `main`, 3). CI does not run that file. **Limit:** an iPhone asked for the "desktop website" calls itself a Mac and still zooms.
 3. **SAFARI-ROW-PRESS** has the audit's line 28. What a person sees in Chromium is as before: the first cut's one difference, the Open button not turning grey with a pointed-at row, is undone.
 
-**Ran:** ledger from `main` over all six in one step, exit 0; lint, exit 0; eleven test files nearest the change, 121 of 121 (on the tree before `main` moved; it moved by one file, My Math Path's, which no patch touches). **On `fc25d0f2b513`:** the 414 platform test files that read a changed file or the whole source: 4,160 tests, 4,160 pass. CI's `browser-accessibility-new-teacher-view`: pass. **Still running there:** `pass3-student-screens-2`, `teacher-new-view` and `polish-screens`. **Nothing is READY until they end and the audit has read the three new cuts.**
+**Ran:** ledger from `main` over all six in one step, exit 0; lint, exit 0; eleven test files nearest the change, 121 of 121 (on the tree before `main` moved; it moved by one file, My Math Path's, which no patch touches). **On `fc25d0f2b513`:** the 414 platform test files that read a changed file or the whole source: 4,160 tests, 4,160 pass. CI's `browser-accessibility-new-teacher-view`: pass. **Still running there:** `pass3-student-screens-2`, `teacher-new-view` and `polish-screens`. **The student-polish audit has read all six on this tree: TAKE** (its page, `ddffd8474`). **Nothing is READY until the browser jobs end.**
 
 ## 2026-12-25, 16:23 UTC: the audit's word; two patches cut again
 
