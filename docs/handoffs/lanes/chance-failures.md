@@ -27,7 +27,7 @@ On the base before (`3ddc815015ae`) with D1 to D4: 3,591 near tests pass, 0 fail
 - **THIS DOES NOT FIND THE CAUSE** of the red on main on 18 December (`pass3-graph-feature-rush`, "Finish & Show Final Standings did not finish the game"; 1 of 115 runs). Its report shows one "advance" call fewer than a passing run and no refused call, so the press sent nothing. Not reproduced: 0 of 20 presses, the CPU slowed up to 20 times.
 - **What it does:** that finding also says what the last press landed on, whether the button was disabled then and is now, any alert on the screen, and the server's last calls. It only listens. Presses, waits and checks are unchanged.
 - **Proof in a real browser** (one scenario, `kinds-on-phones`): as it is, exit 0; the button made to do nothing, exit 1, saying the button heard the press. After that run the pages' routine clock checks were taken out of the list of calls; that change has a unit test, not a browser run.
-- **What ran:** five unit tests, five planted breaks each red; the platform tests that name the driver; lint and ledger 0. **Not run:** the whole rush job with the patch. **Owner:** Q288.
+- **What ran:** five unit tests, four planted breaks each red; with the platform tests that name the driver, 260 pass; lint and ledger 0. **Not run:** the whole rush job with the patch. **Owner:** Q288.
 
 ### D5, 25 December 2026, 20:30: both student views of a secure Test are read once the passing notice has gone (tests only)
 
