@@ -4,6 +4,29 @@ The audit lane for the student polish patches. It builds nothing and fixes nothi
 
 ## Verdicts
 
+### 25 Dec 15:55 UTC: row 167's new cuts on main `bbd2fce5a9fd`
+
+Branch `claude/lane-polish-row-167-action-center-phone`, commit `cc5d508e2882`, `slice-patches/`.
+
+- **A, B and Bell Schedule, end tree `69f24fe557d8`: TAKE** (approved), once the browser jobs the lane is running, `polish-screens` among them, are green on that tree.
+- **L, or C, after A: TAKE once the owner says yes** (one of the two, not both), with the same jobs green on its end tree.
+
+| | sha256 | Tree |
+| --- | --- | --- |
+| A | `93a52f511063` | `431f724af846` |
+| B, same file as before | `185975bf8859` | alone `38d0fdcad667` |
+| Bell Schedule | `bf81076676f3` | alone `a94c69640a7e` |
+| L after A | `feba3ac3464c` | `5966dd64221e`; after A, B and Bell `ee8170640005` |
+| C after A | `2817b7868fdb` | `f98d2b2fc4b1` |
+
+**Read:** in each new cut the code, tests and note, and every ledger key, box and reason, are those of the cut I passed. Only main's rows round them moved.
+
+**Against main's green "Correct"** (a right answer the student comes back to): I drew the question's HTML on the tree with A, B, Bell and L. The right answer keeps main's green ground, words and edge. "Incorrect" and "Almost" take A's colours. A question opened again, right or wrong, has no word added by L. C acts only when a result has just come and the closed card is there, so not on coming back. B still works only from the closed card. This is markup, not a picture of the screen.
+
+**Bell Schedule** beside main's change (the times follow the day chosen for today): different lines, and the patch passes the same values on. Read, not seen on a screen.
+
+**Ran:** ledger 0 at each step and from main over each whole set; order test and own tests, no failure on any of the five chains. **Not run by me:** any browser check, `polish-screens`, any full suite.
+
 ### 25 Dec 15:48 UTC: student screens' nine on main `bbd2fce5a9fd`
 
 Branch `claude/lane-polish-student-screens`, commit `d1f246d872f8`, `slice-patches/student-screens/on-bbd2fce5/`, in number order.
