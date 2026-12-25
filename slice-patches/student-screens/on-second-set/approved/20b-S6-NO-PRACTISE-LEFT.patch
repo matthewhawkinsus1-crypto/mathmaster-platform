@@ -1,4 +1,4 @@
-From 68c94376465981b15a5f5873737004d2a6e35263 Mon Sep 17 00:00:00 2001
+From 568abd450c13d4b3e26cee764fc01242deffba04 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 21:02:24 +0000
 Subject: [PATCH] The last "practise" a student reads, and a test that keeps it
@@ -7,11 +7,11 @@ Subject: [PATCH] The last "practise" a student reads, and a test that keeps it
 Claude-Session: https://claude.ai/code/session_01L3q7PNrjX5RPPPVm3uWqWv
 ---
  .../functions/shared/weeklyPathGrade.mjs.json |  3 +
- .../notes/student-screens-last-practise.md    | 13 +++
+ .../notes/student-screens-last-practise.md    | 17 ++++
  functions/shared/weeklyPathGrade.mjs          |  2 +-
  .../studentWordsAmericanSpelling.test.mjs     | 80 +++++++++++++++++++
  tests/platform/weeklyGoalSlotCount.test.mjs   |  2 +-
- 5 files changed, 98 insertions(+), 2 deletions(-)
+ 5 files changed, 102 insertions(+), 2 deletions(-)
  create mode 100644 docs/plans/switch-ledger/functions/shared/weeklyPathGrade.mjs.json
  create mode 100644 docs/plans/switch-ledger/notes/student-screens-last-practise.md
  create mode 100644 tests/platform/studentWordsAmericanSpelling.test.mjs
@@ -27,11 +27,13 @@ index 000000000..c11dafbec
 +]
 diff --git a/docs/plans/switch-ledger/notes/student-screens-last-practise.md b/docs/plans/switch-ledger/notes/student-screens-last-practise.md
 new file mode 100644
-index 000000000..1d7a77c87
+index 000000000..cc29d3750
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/student-screens-last-practise.md
-@@ -0,0 +1,13 @@
-+# The last "practise" a student reads, and a test that keeps it so (lane: polish student screens)
+@@ -0,0 +1,17 @@
++# One word of one sentence changes in a file that also holds the week's grade; no line a grade is computed from changes (lane: polish student screens)
++
++The last "practise" a student reads, and a test that keeps it so.
 +
 +Box **a**, a visible change with no switch. The owner's yes: group 14, S6, 25 December 2026.
 +
@@ -41,7 +43,9 @@ index 000000000..1d7a77c87
 +| --- | --- |
 +| Every session is done. Anything else you practise this week is extra. | Every session is done. Anything else you practice this week is extra. |
 +
-+**What does not change:** any number, any rule, and the week's grade. The sentence stands in `functions/shared/weeklyPathGrade.mjs`, which the server also loads; only the student's page asks for it, so it reaches students with the site alone.
++**What does not change:** any number, any rule, and the week's grade.
++
++**What it needs at release: the website alone.** The sentence stands in `functions/shared/weeklyPathGrade.mjs`, which the website and the server both load. It is made only by `describeWeeklyGradeForStudent`, and only the student's page calls that (`WeeklyPathGoalPanel.jsx`); no server function does, and none sends or stores the sentence. The website's own bundle carries it. So it shows as soon as the website is released, with or without the functions, and nobody reads two spellings.
 +
 +Held by `tests/platform/studentWordsAmericanSpelling.test.mjs`, which reads every sentence the student's screens hold, and `tests/platform/weeklyGoalSlotCount.test.mjs`.
 diff --git a/functions/shared/weeklyPathGrade.mjs b/functions/shared/weeklyPathGrade.mjs
