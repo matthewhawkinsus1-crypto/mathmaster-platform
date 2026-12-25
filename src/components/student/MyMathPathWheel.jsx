@@ -80,6 +80,7 @@ export const MyMathPathWheel = ({
   // alternative and its labels: forty-odd unlabelled wedges are otherwise a
   // picture a student has to hover one slice at a time to read.
   showLegend = true,
+  teacherView = false,
 }) => {
   const [focusedTeks, setFocusedTeks] = useState(null);
   // A hovered or focused skill's name and status replace "My Math Path" in the
@@ -222,7 +223,7 @@ export const MyMathPathWheel = ({
       {showLegend && (
         <section aria-labelledby={`${legendId}-title`} data-wheel-legend style={{ marginTop: 14, textAlign: 'left' }}>
           <h3 id={`${legendId}-title`} style={{ margin: '0 0 8px', fontSize: 'calc(14 * var(--mm-px))', fontWeight: 900, color: 'var(--mm-text-strong)' }}>
-            Topics on your wheel
+            {teacherView ? 'Topics on the wheel' : 'Topics on your wheel'}
           </h3>
           <ol style={{ margin: 0, padding: 0, listStyle: 'none', display: 'grid', gap: 6 }}>
             {strandArcs.map((arc) => {

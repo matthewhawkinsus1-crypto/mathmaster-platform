@@ -164,6 +164,8 @@ export const MyMathPathExperience = ({
   onSimulationController = null,
   onSimulationEvent = null,
   readOnly = false,
+  // Opens the teacher's Path Simulator, from a teacher's read-only view (Q459).
+  onOpenPathSimulator = null,
   initialTab = 'path',
   // The exam a practice test's "Practise this skill" starts on launchTeksCode
   // (MP14), or null for ordinary course practice.
@@ -866,6 +868,13 @@ export const MyMathPathExperience = ({
       )}
       {activeTab === 'path' && (
         <>
+          {readOnly && (
+            <p style={{ maxWidth: '940px', boxSizing: 'border-box', margin: '16px auto 0', padding: '0 16px', color: 'var(--mm-text)', fontSize: 'calc(14 * var(--mm-px))', lineHeight: 1.5, textAlign: 'left' }}>
+              Only the student can start practice. To try the questions yourself, open {onOpenPathSimulator
+                ? <button type="button" onClick={onOpenPathSimulator} style={{ minHeight: 24, padding: 0, border: 0, background: 'transparent', color: 'var(--mm-primary-text)', font: 'inherit', fontWeight: 800, textDecoration: 'underline', cursor: 'pointer' }}>Path Simulator</button>
+                : 'Path Simulator'}.
+            </p>
+          )}
           {weeklyGoal && (
             <div style={{ maxWidth: '940px', margin: '0 auto', padding: '20px 16px 0' }}>
               <WeeklyPathGoalPanel
@@ -903,6 +912,7 @@ export const MyMathPathExperience = ({
               const code = teksCodeFromSkillId(skillId);
               if (code) startSession(code, { framework });
             }}
+            teacherView={readOnly}
           />
         </>
       )}
@@ -940,12 +950,13 @@ export const MyMathPathExperience = ({
             ? 'The student sees their past weekly goals and grades here. Past weekly grades go to Google Classroom when publishing is on.'
             : undefined}
           onOpenPath={readOnly ? null : () => setActiveTab('path')}
+          teacherView={readOnly}
         />
       )}
       {/* "See the solution" asks the student's own review callable, so it is
           offered only on the student's own live Path (MP18): never in a
           teacher's read-only view or the simulator. */}
-      {activeTab === 'history' && <StudentPracticeHistory evidenceEvents={evidenceEvents} availableTeks={availableTeks} loading={loading} error={historyError} eventLimit={PRACTICE_HISTORY_EVENT_LIMIT} loadSessionRecap={readOnly || sessionProvider ? null : fetchPathSessionRecap} />}
+      {activeTab === 'history' && <StudentPracticeHistory evidenceEvents={evidenceEvents} availableTeks={availableTeks} loading={loading} error={historyError} eventLimit={PRACTICE_HISTORY_EVENT_LIMIT} loadSessionRecap={readOnly || sessionProvider ? null : fetchPathSessionRecap} teacherView={readOnly} />}
       </ScreenBody>
       {/* Keyed per launch: "Start session N of M" from the end screen opens a
           fresh container instead of carrying the last review into it. */}
@@ -985,7 +996,6 @@ export const MyMathPathApp = (props) => {
 
   const loadState = useCallback(async () => {
     setLoading(true);
-    setError(null);
     const [masteryResult, historyResult, passProgressResult] = await Promise.allSettled([
       fetchStudentMasteryState(studentId, { assignments }),
       // The same limit Practice History states ("your 300 most recent answers").
@@ -994,7 +1004,9 @@ export const MyMathPathApp = (props) => {
       // (the callable refuses a teacher), and shows no pass badges, as before.
       readOnly ? null : fetchMyMathPathSkillProgress(),
     ]);
-    if (masteryResult.status === 'fulfilled') setMasteryData(masteryResult.value);
+    // The sentence about a refused read stays until a read is answered: cleared at the start of each re-read, the
+    // alert left the page for as long as the read took and came back, and a screen reader heard it again.
+    if (masteryResult.status === 'fulfilled') { setMasteryData(masteryResult.value); setError(null); }
     else {
       // The database's own words ("evaluation error at L1204") are for support, not for the page.
       console.error('Could not load the mastery state:', masteryResult.reason);

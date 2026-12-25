@@ -7,7 +7,7 @@
 const crypto = require("crypto");
 const { getSharedSetting } = require("./lib/sharedSettings");
 const { getAuth } = require("firebase-admin/auth");
-const { getFirestore, FieldPath, FieldValue } = require("firebase-admin/firestore");
+const { getFirestore, FieldPath, FieldValue, Timestamp } = require("firebase-admin/firestore");
 const { withCallerDistrict, withEachDistrict, withRecordDistrict } = require("./lib/districtRequest");
 const { jobWalkDistrict } = require("./lib/jobWalkScope");
 const { requestDistrictFromAccountOn, settleRequestDistrictFromRecord, settleFirstSignInFromRecord, currentDistrictRequest } = require("./lib/districtSignIn");
@@ -1050,6 +1050,8 @@ exports.createStudentAccount = onCall(withCallerDistrict("createStudentAccount",
     sisStudentIdVerifiedAt: FieldValue.serverTimestamp(),
     sisStudentIdVerifiedBy: actor.email,
     classId: membership.classId,
+    // When the student joined this class (F2): a new account placed in one.
+    ...model.classJoinFields({ previousClassId: null, nextClassId: membership.classId, at: FieldValue.serverTimestamp() }),
     classPeriod,
     status: model.ACCOUNT_STATUS.ACTIVE,
     assignedTeacherEmail,
@@ -1351,6 +1353,8 @@ exports.migrateClassesFromPeriods = onCall(withCallerDistrict("migrateClassesFro
       const batch = db.batch();
       chunk.forEach((update) => {
         const storedStudent = rosterById.get(update.studentId);
+        // No classJoinedAt here: the migration places the students already in a period into
+        // that period's class; they did not join it (classModel.classJoinFields).
         batch.set(db.collection("grades").doc(update.studentId), stamp("grades", {
           ...update.fields,
           updatedAt: FieldValue.serverTimestamp(),
@@ -2061,13 +2065,26 @@ exports.setStudentClass = onCall(withCallerDistrict("setStudentClass", async (re
     }
   }
 
-  const previous = studentSnapshot.data() || {};
-  await accessMoves.commitRosterMove(db, studentRef, {
+  // A student with a period and no class is shown in the one class of that period (studentsInClass): the class a move takes them out of.
+  const listed = studentSnapshot.data() || {};
+  let periodClassId = null;
+  if (!listed.classId && listed.classPeriod && listed.classPeriod !== model.UNASSIGNED_PERIOD) {
+    const samePeriod = (await loadClasses(db, await listingDistrictFor(request.auth)))
+      .filter((entry) => entry.status !== model.CLASS_STATUS.ARCHIVED && entry.period === listed.classPeriod);
+    if (samePeriod.length === 1) periodClassId = samePeriod[0].classId;
+  }
+
+  const at = Timestamp.now();
+  // Read and written together, so two moves at once both keep the class they left.
+  const previous = await accessMoves.commitRosterMove(db, studentRef, (before) => ({
     // membershipFieldsFor carries assignedTeacherEmail, so the roster record
     // and the security rule it feeds can never disagree with the class.
     ...model.membershipFieldsFor(classRecord),
+    // When the student joined this class (F2), and the class they left (Q445).
+    ...model.classMoveFields({ previous: before, periodClassId, nextClass: classRecord, at }),
     updatedAt: FieldValue.serverTimestamp(),
-  }, { teacher: classRecord?.teacherOfRecord || null, auth: request.auth, storedRow: studentSnapshot });
+  }), { teacher: classRecord?.teacherOfRecord || null, auth: request.auth });
+  if (!previous) throw new HttpsError("not-found", "That student account is not present in MathMaster.");
 
   // The student's existing evidence, mastery and scratchpads move with them.
   // Without this the new teacher would hold a roster row for a child whose
@@ -2226,11 +2243,24 @@ exports.setStudentAccountStatus = onCall(withCallerDistrict("setStudentAccountSt
   }
   const stamp = await districtStampFor(request.auth);
 
-  await studentRef.set(stamp(studentRef, {
-    status: active ? model.ACCOUNT_STATUS.ACTIVE : model.ACCOUNT_STATUS.DISABLED,
-    deactivatedAt: active ? null : FieldValue.serverTimestamp(),
-    updatedAt: FieldValue.serverTimestamp(),
-  }, { stored: studentSnapshot }), { merge: true });
+  const at = Timestamp.now();
+  // Read and written together, so two presses at once keep one time away, and a row deleted meanwhile is not made again.
+  const written = await db.runTransaction(async (transaction) => {
+    const snapshot = await transaction.get(studentRef);
+    if (!snapshot.exists) return false;
+    const before = snapshot.data() || {};
+    // Off already: the day it was first turned off stays.
+    const offSince = before.status === model.ACCOUNT_STATUS.DISABLED ? before.deactivatedAt : null;
+    transaction.set(studentRef, stamp(studentRef, {
+      status: active ? model.ACCOUNT_STATUS.ACTIVE : model.ACCOUNT_STATUS.DISABLED,
+      deactivatedAt: active ? null : offSince || FieldValue.serverTimestamp(),
+      // When sign-in was off (Q475), kept as it is turned back on.
+      ...(active ? model.signInBackOnFields({ previous: before, at }) : {}),
+      updatedAt: FieldValue.serverTimestamp(),
+    }, { stored: snapshot }), { merge: true });
+    return true;
+  });
+  if (!written) throw new HttpsError("not-found", "That student account is not present in MathMaster.");
 
   await writeAdminAudit(db, actor, active ? "student_account_reactivated" : "student_account_deactivated", studentId, {
     sessionsRevoked, accountsNotChanged,

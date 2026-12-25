@@ -201,6 +201,84 @@ export const membershipFieldsFor = (classRecord) => (classRecord ? {
 });
 
 /**
+ * WHEN A STUDENT JOINED THEIR CLASS (F2; the owner, 2026-12-12: "new joiners
+ * count from the next week"). The server stamps `classJoinedAt` on
+ * the roster row (the server's own time, a Firestore timestamp) when it puts the student into a class they were not already
+ * in: a new account placed in a class, or a move to another class. Nothing
+ * else changes it: a class's own restamp (saveClass), a merge's kept account,
+ * and the period-to-class migration (the same students, the same period) keep
+ * whatever is there. A row without it counts as joined before any week, so
+ * every student already on a roster is graded as before. No browser writes it.
+ */
+export const CLASS_JOINED_AT_FIELD = 'classJoinedAt';
+export const classJoinFields = ({ previousClassId = null, nextClassId = null, at } = {}) => {
+  const next = String(nextClassId || '').trim();
+  const previous = String(previousClassId || '').trim();
+  if (!next || next === previous) return {};
+  // `at`: the server's own time of the write (FieldValue.serverTimestamp()), as the row's other times are.
+  if (at === undefined || at === null) throw new Error('classJoinFields: at is required');
+  return { [CLASS_JOINED_AT_FIELD]: at };
+};
+
+/**
+ * THE CLASSES A STUDENT WAS IN BEFORE (Q445: a lesson both classes were given
+ * still counts after a move). A move saves its time over the old joining time,
+ * so the class that was left is kept beside it: `pastClasses` on the roster
+ * row, [{ classId, from, to }], newest last. `from` is the joining time that
+ * was replaced; null when there was none, which means from the start.
+ */
+export const PAST_CLASSES_FIELD = 'pastClasses';
+export const PAST_CLASSES_KEPT = 20;
+
+/**
+ * What a move (or a removal, `nextClass` null) saves about joining and leaving.
+ *
+ * `periodClassId`: for a student with a period and no class, the one active
+ * class of that period, where every screen shows them (studentsInClass). Given
+ * a class of the SAME period they were already in it, so nothing is saved, as
+ * in the period-to-class migration. Given another, they joined it, and left
+ * the class their period showed them in.
+ *
+ * `at` stands inside a list, where Firestore takes no serverTimestamp(): it is
+ * the server's own clock (Timestamp.now()), and the same for both fields.
+ */
+export const classMoveFields = ({ previous = {}, periodClassId = null, nextClass = null, at } = {}) => {
+  const own = String(previous?.classId || '').trim();
+  const left = own || String(periodClassId || '').trim();
+  const next = String(nextClass?.classId || '').trim();
+  const period = previous?.classPeriod || UNASSIGNED_PERIOD;
+  const samePeriod = !own && Boolean(next) && period !== UNASSIGNED_PERIOD && nextClass.period === period;
+  if (left === next || samePeriod) return {};
+  if (at === undefined || at === null) throw new Error('classMoveFields: at is required');
+  const kept = Array.isArray(previous?.[PAST_CLASSES_FIELD]) ? previous[PAST_CLASSES_FIELD] : [];
+  const entry = { classId: left, from: (own && previous?.[CLASS_JOINED_AT_FIELD]) || null, to: at };
+  return {
+    ...classJoinFields({ previousClassId: left, nextClassId: next, at }),
+    ...(left ? { [PAST_CLASSES_FIELD]: [...kept, entry].slice(-PAST_CLASSES_KEPT) } : {}),
+  };
+};
+
+/**
+ * WHEN A STUDENT'S SIGN-IN WAS OFF (Q475: a lesson due in that time is left
+ * out). Turning it back on clears `deactivatedAt`, so the time away is kept
+ * beside it: `signInOff` on the roster row, [{ from, to }], newest last.
+ */
+export const SIGN_IN_OFF_FIELD = 'signInOff';
+export const SIGN_IN_OFF_KEPT = 20;
+
+/**
+ * What turning sign-in back on saves. Nothing when it was not off, or when no
+ * time was saved for when it was turned off: no day is guessed. `at` is the
+ * server's own clock, as in classMoveFields.
+ */
+export const signInBackOnFields = ({ previous = {}, at } = {}) => {
+  if (previous?.status !== ACCOUNT_STATUS.DISABLED || !previous.deactivatedAt) return {};
+  if (at === undefined || at === null) throw new Error('signInBackOnFields: at is required');
+  const kept = Array.isArray(previous[SIGN_IN_OFF_FIELD]) ? previous[SIGN_IN_OFF_FIELD] : [];
+  return { [SIGN_IN_OFF_FIELD]: [...kept, { from: previous.deactivatedAt, to: at }].slice(-SIGN_IN_OFF_KEPT) };
+};
+
+/**
  * Plan the period-to-class migration, and say exactly what it found.
  *
  * Pure, so the plan can be inspected and the counts asserted before anything is

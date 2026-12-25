@@ -28,7 +28,7 @@ import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 
-import { membershipFieldsFor, normalizeClassInput } from '../../functions/shared/classModel.mjs';
+import { classJoinFields, membershipFieldsFor, normalizeClassInput } from '../../functions/shared/classModel.mjs';
 import { validateStudentNameInput } from '../../functions/shared/studentIdentity.mjs';
 // The server's own rule for when two ids are one student (leading zeros: createStudentAccount's checks).
 import { districtStudentIdVariants } from '../../functions/shared/studentDistrictId.mjs';
@@ -110,7 +110,7 @@ export const rosterShape = ({ studentId, firstName, lastName, displayName, klass
   return {
     firstName, lastName, displayName,
     sisStudentId: studentId, sisStudentIdVerifiedAt: at, sisStudentIdVerifiedBy: byEmail,
-    classId: membership.classId, classPeriod: membership.classPeriod, status: 'active',
+    classId: membership.classId, ...classJoinFields({ previousClassId: null, nextClassId: membership.classId, at }), classPeriod: membership.classPeriod, status: 'active',
     assignedTeacherEmail: membership.assignedTeacherEmail,
     profile: {}, gradesByAssignment: {}, assignmentActivity: {}, dolGradesByAssignment: {}, classworkGradesByAssignment: {}, supportUsageByAssignment: {},
     createdAt: at, createdBy: by,

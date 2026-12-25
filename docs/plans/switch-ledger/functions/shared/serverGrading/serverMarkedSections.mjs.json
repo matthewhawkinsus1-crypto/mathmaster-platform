@@ -1,3 +1,4 @@
 [
+{"key":"01a1d32ddcf81d79","at":"+15","box":"c","what":"HOME-WITHOUT-GRADERS: the helpers the answer-saving code uses are in ordinaryResponse.mjs, with no grader; no behaviour change"},
 {"key":"d511ee102a1b56aa","at":"+1,69 (added)","box":"a","what":"DOL-QUIZ-SERVER-MARKED-ONLY, the owner's Q235 (yes relayed by the lead, 2026-12-22): Pre-Flight refuses a DOL or Quiz question MathMaster cannot mark itself, and says what to use instead"}
 ]

@@ -5,6 +5,7 @@ import { FRAMEWORK_LABELS } from '../../platform/ccmr/assessmentCrosswalk.js';
 import { describeWeeklyGradeForStudent, publishedWeeklyGoal } from '../../platform/path/weeklyPathGoal.js';
 import { PRACTICE_BEING_PREPARED } from '../../platform/path/pathMap.js';
 import { weeklyStartLabel } from '../../platform/path/pathSessionLaunch.js';
+import StudentReads from './StudentReads.jsx';
 
 // The student's week is a commitment the platform can count, not a vague list
 // of topics. This panel is intentionally shared by Path and Mastery Overview so
@@ -264,7 +265,7 @@ function SessionCard({ session, done, active = null, onStart, onChoose, disabled
       }}>
         {highlighted && (
           <div style={{ fontSize: 'calc(10.5 * var(--mm-px))', fontWeight: 950, letterSpacing: '.08em', textTransform: 'uppercase', color: 'var(--mm-primary-text)' }}>
-            Do this next
+            {teacherView ? 'Next for the student' : 'Do this next'}
           </div>
         )}
         <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
@@ -295,13 +296,15 @@ function SessionCard({ session, done, active = null, onStart, onChoose, disabled
           {choice.chose ? `${teacherView ? 'The student' : 'You'} chose this instead of ${choice.recommendedLabel}` : teacherView ? 'Recommended' : 'Recommended for you'}
         </div>}
 
-        <div data-clutter={notReady ? undefined : 'hide'} style={MUTED}>{notReady ? PRACTICE_BEING_PREPARED : session.studentExplanation}</div>
+        <StudentReads on={teacherView && (notReady || Boolean(session.studentExplanation))}>
+          <div data-clutter={notReady ? undefined : 'hide'} style={MUTED}>{notReady ? PRACTICE_BEING_PREPARED : session.studentExplanation}</div>
+        </StudentReads>
 
         {done ? (
           <div style={{ color: 'var(--mm-success-text)', fontSize: 'calc(12.5 * var(--mm-px))', fontWeight: 800 }}>
             This session counted toward {teacherView ? 'the' : 'your'} weekly target.
           </div>
-        ) : notReady ? null : (
+        ) : !notReady && !teacherView && (
           <button
             type="button"
             onClick={() => onStart?.(session)}

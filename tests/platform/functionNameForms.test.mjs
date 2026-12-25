@@ -94,3 +94,16 @@ test('a box that keeps the key\'s sides keeps them', () => {
   assert.equal(sameValue('t=\\ln7', 'ln(7)=t', 1e-6, { typed: true, sidesAsKeyed: true }), false);
   assert.equal(sameValue('\\ln7=t', 'ln(7)=t', 1e-6, { typed: true, sidesAsKeyed: true }), true);
 });
+
+test('a power over a power on a function is refused, whichever it means', async () => {
+  await all(false, [['sin(x)^6', '\\sin^2(x)^3'], ['sin^2(x^3)', '\\sin^2(x)^3']]);
+});
+
+test('an answer that already has the letter a function is read as', async () => {
+  for (const letter of ['q', 'w', 'u', 'v', 'z']) {
+    await all(true, [[`sin(x)+${letter}`, `\\sin x+${letter}`, `${letter}+\\sin x`]]);
+    await all(false, [[`sin(x)+${letter}`, `2${letter}`, `2\\sin x`, `\\sin ${letter}+x`]]);
+    // Read as the same letter, these two would each be right.
+    await all(false, [[`sin(x)/${letter}`, `\\frac{${letter}}{\\sin x}`], ['ln(x)-ln(x)', `\\ln x-${letter}`]]);
+  }
+});

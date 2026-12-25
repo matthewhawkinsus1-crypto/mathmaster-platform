@@ -42,86 +42,21 @@ import {
 import { numericSetCredit } from './numericSetCredit.mjs';
 import { withLineFormPolicy } from './lineFormPolicy.mjs';
 import { withImproperFractionPolicy } from './improperFractionPolicy.mjs';
-import { TYPED_ANSWER_WIRE_LENGTH, refusesTypedEntry, withoutTrailingFullStop } from './typedEntryGuard.mjs';
-import { stepFieldsFromAnswers } from './showTheStepFields.mjs';
+import { refusesTypedEntry, withoutTrailingFullStop } from './typedEntryGuard.mjs';
+import { responseIsBlank, serverGradingSupport, systemKeyCandidates, tableIsFilled } from './ordinaryResponse.mjs';
+
+// What a response is, and whether the server can mark it, are in a file with no
+// grader in it: a student's Home saves answers with them.
+export {
+  ORDINARY_GRADEABLE_QUESTION_TYPES,
+  SERVER_GRADEABLE_QUESTION_TYPES,
+  normalizeOrdinaryResponse,
+  responseIsBlank,
+  serverGradingSupport,
+} from './ordinaryResponse.mjs';
 
 const text = (value) => String(value ?? '');
-const filled = (value) => text(value).trim() !== '';
 const list = (value) => (Array.isArray(value) ? value : []);
-
-/*
- * WHICH QUESTIONS THE SERVER CAN MARK WITHOUT THE BROWSER.
- *
- * A deadline finalizer has the STORED question, not the question the student
- * actually saw. Those are the same document only while delivery is an identity
- * transform. They stop being the same as soon as the question is generated,
- * has variants to choose between, or carries auto-differentiation band
- * profiles that can replace the answer key — so those are excluded rather than
- * guessed at. See docs/handoffs/RESPONSE_CHECKPOINT_COMPATIBILITY.md.
- */
-export const SERVER_GRADEABLE_QUESTION_TYPES = Object.freeze([
-  'literal',
-  'multiAnswer',
-  'orderedPair',
-  'system',
-  'table',
-]);
-
-/** Types this module can mark at all, including ones only the browser uses. */
-export const ORDINARY_GRADEABLE_QUESTION_TYPES = Object.freeze([
-  ...SERVER_GRADEABLE_QUESTION_TYPES,
-  'fraction',
-  'numberLine',
-]);
-
-const hasAnswerKey = (question = {}) => {
-  switch (question?.type) {
-    case 'literal':
-      return list(question.acceptedAnswers).length > 0;
-    case 'multiAnswer':
-      return list(question.answerFields).some((field) => field?.id);
-    case 'orderedPair': {
-      // A key stored as pair text, '(2,3)', is a key too (orderedPairKey,
-      // student pass 3 wave 7): without this the server never marked it.
-      const pair = question.answer || question.solution;
-      return Array.isArray(pair) || Boolean(orderedPairKey(pair));
-    }
-    case 'system':
-      return Boolean(systemSolutionKey(question));
-    case 'table':
-      return Object.keys(question?.table?.answers || {}).length > 0;
-    default:
-      return false;
-  }
-};
-
-/**
- * Can the deadline finalizer mark this authored question on the server?
- *
- * Fails closed with a machine-readable reason, which the checkpoint writer
- * records and the compatibility matrix documents.
- */
-export const serverGradingSupport = (question) => {
-  if (!question || typeof question !== 'object') return { supported: false, reason: 'missing-question' };
-  if (question.secure === true) return { supported: false, reason: 'secure-question' };
-  if (question.teacherExcluded === true) return { supported: false, reason: 'teacher-excluded' };
-  const type = text(question.type);
-  if (!SERVER_GRADEABLE_QUESTION_TYPES.includes(type)) return { supported: false, reason: `unsupported-type:${type || 'unknown'}` };
-  // A generated question is instantiated per student from a seed the server
-  // does not re-run. Marking the template against an instance answer is worse
-  // than not marking it at all.
-  if (question.generator && typeof question.generator === 'object') return { supported: false, reason: 'generated-question' };
-  // A Question Family slot is a template too: what the student answered is
-  // the instance rebuilt from their delivery pin (questionFamilyGrading.mjs),
-  // never whatever key the template itself may carry.
-  if (question.questionFamily && typeof question.questionFamily === 'object') return { supported: false, reason: 'family-template' };
-  if (list(question.variants).length > 0) return { supported: false, reason: 'variant-selection' };
-  // `auto` differentiation swaps in a band profile that may carry its own
-  // answer key, so the stored question is not the delivered question.
-  if (text(question?.differentiation?.mode) === 'auto') return { supported: false, reason: 'adaptive-band-profile' };
-  if (!hasAnswerKey(question)) return { supported: false, reason: 'no-answer-key' };
-  return { supported: true, reason: null };
-};
 
 /* ---------------------------------------------------------------------------
  * Per-type contracts. Each takes the authored question and the raw response,
@@ -239,11 +174,8 @@ export const gradeOrderedPairResponse = (question = {}, rawAnswer) => {
  * array, an { x, y } record or pair text.
  */
 export const systemSolutionKey = (question = {}) => {
-  for (const key of [question.solution, question.answer]) {
-    const pairOf = key && typeof key === 'object' && !Array.isArray(key) && key.x !== undefined && key.y !== undefined
-      ? [key.x, key.y]
-      : key;
-    const pair = orderedPairKey(pairOf);
+  for (const candidate of systemKeyCandidates(question)) {
+    const pair = orderedPairKey(candidate);
     if (pair) return pair;
   }
   return null;
@@ -363,7 +295,7 @@ export const gradeTableResponse = (question = {}, responsesByKey = {}) => {
     };
   });
   const gradedParts = parts.filter((part) => part.graded);
-  const isComplete = parts.length > 0 && parts.every((part) => part.isComplete);
+  const isComplete = tableIsFilled(parts.map((part) => part.id), responsesByKey);
   // Correctness is claimed only for the cells this contract holds a key for.
   // A table with no keys reports itself complete and stays silent about
   // correct, rather than reporting a filled-in table as wrong.
@@ -375,59 +307,9 @@ export const gradeTableResponse = (question = {}, responsesByKey = {}) => {
   };
 };
 
-/* ---------------------------------------------------------------------------
- * The normalized checkpoint response.
- *
- * This is what crosses the durable boundary. It is the student's raw work and
- * the structure needed to reproduce marking — never an answer key, never a
- * verdict. `fields` keeps the part identity multipart questions need; it holds
- * the response only.
- * ------------------------------------------------------------------------- */
-
-const SCALAR_TYPES = new Set(['literal', 'fraction', 'orderedPair', 'system', 'numberLine']);
-const FIELD_TYPES = new Set(['multiAnswer', 'table']);
-
-export const normalizeOrdinaryResponse = ({ question, answerState } = {}) => {
-  const type = text(question?.type);
-  const parts = list(answerState?.parts);
-  if (FIELD_TYPES.has(type)) {
-    return {
-      kind: 'fields',
-      type,
-      value: '',
-      fields: [
-        ...parts.map((part, index) => ({
-          id: text(part?.id ?? `part-${index + 1}`),
-          // One past the limit, so that the server can refuse an over-long box
-          // (typedEntryGuard.mjs TYPED_ANSWER_WIRE_LENGTH).
-          value: text(part?.response).slice(0, TYPED_ANSWER_WIRE_LENGTH),
-          isComplete: part?.isComplete === true,
-        })),
-        // SP-4: the step a part's checkpoint asked for, as the student left
-        // it. Work for a teacher to see; no grader reads it
-        // (showTheStepFields.mjs).
-        ...(type === 'multiAnswer' ? stepFieldsFromAnswers(question, answerState?.responseKey) : []),
-      ],
-    };
-  }
-  return {
-    kind: SCALAR_TYPES.has(type) ? 'scalar' : 'opaque',
-    type,
-    value: text(answerState?.responseKey).slice(0, 2000),
-    fields: [],
-  };
-};
-
 const responsesFromFields = (response = {}) => Object.fromEntries(
   list(response.fields).map((field) => [text(field?.id), text(field?.value)]),
 );
-
-/** True when a normalized response carries no student work at all. */
-export const responseIsBlank = (response) => {
-  if (!response || typeof response !== 'object') return true;
-  if (response.kind === 'fields') return !list(response.fields).some((field) => filled(field?.value));
-  return !filled(response.value);
-};
 
 /**
  * Mark a checkpointed response against the AUTHORITATIVE question.

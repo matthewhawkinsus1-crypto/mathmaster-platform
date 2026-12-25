@@ -117,3 +117,13 @@ test('a function named by a capital is still one when the key uses its small let
     assert.ok((await rightIn(key, typed)).includes('equivalentExpression'), `${typed} for ${key}`);
   }
 });
+
+test('the g in xlog(x) is the end of a logarithm, not a function g', async () => {
+  for (const [key, typed] of [
+    ['xlog(x)', 'log(x)*x'], ['xlog(x)', 'x\\log(x)'], ['xlog(x)', 'x\\log\\left(x\\right)'], ['xlog(x)', 'x log(x)'], ['xlog(x)+1', '1+x\\log(x)'],
+    ['nlog(2)', 'n\\log(2)'], ['2xlog(5)', '2x\\log(5)'], ['y=xlog(2)', 'y=x\\log(2)'], ['xlog(x)f(x)', 'f(x)*xlog(x)'], ['tlog(x)g(x)', 'tLog(x)g(x)'], ['ylog(3t)+g(x)', 'ylOg(3t)+g(x)'], ['tlog(x)g(x)', 'tLOG(x)g(x)'], ['xf(x)log(x)', 'x\\log(x)f(x)'],
+  ]) assert.equal((await verdicts(key, typed)).plain, true, `${typed} for ${key}`);
+  for (const [key, typed] of [['xlog(x)', 'log(x)'], ['xlog(x)', 'xlog(2x)'], ['xlog(x)', 'x+\\log(x)'], ['xlog(x)f(-x)', '-xlog(x)f(x)'], ['xg(-x)', '-xg(x)'], ['dog(-x)', '-dog(x)']]) {
+    assert.equal((await verdicts(key, typed)).plain, false, `${typed} for ${key}`);
+  }
+});

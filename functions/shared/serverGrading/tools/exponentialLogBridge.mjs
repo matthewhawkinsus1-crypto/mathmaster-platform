@@ -8,7 +8,8 @@
  * 2^(2x − 1) = 16; solveLogarithmic log₃(2x + 1) = 2 — base 3, not 2;
  * inverse and composition on f(x) = 2^x with x = 2 and x = 1, and y = f(x + 1)
  * unless `y` or `inverseSeedX` is authored), the same exponential/log
- * mathematics (exponentialLogMath.mjs), the same 0.01 tolerance on a decimal,
+ * mathematics (exponentialLogMath.mjs), the same 0.01 tolerance on a decimal
+ * (a twentieth of the value where that is less: 0 was right for 5^-3),
  * and the same score — the share of checks that are right. A decimal is read
  * with Number(); a fraction or a root is right when it equals the key
  * (toolMath/shared/exactEntry.mjs). The bridge used to mark both wrong.
@@ -20,7 +21,7 @@ import declaration from '../declarations/exponentialLogBridge.mjs';
 import { bindToolGrader } from '../toolGraderDefinition.mjs';
 import { gradedResult, ungradedResult } from '../gradingResult.mjs';
 import { exactEntryEquals } from '../../toolMath/shared/exactEntry.mjs';
-import { nearlyEqual } from '../../toolMath/shared/toolMath.mjs';
+import { decimalTolerance, nearlyEqual } from '../../toolMath/shared/toolMath.mjs';
 import {
   composeForwardAfterInverse,
   composeInverseAfterForward,
@@ -39,13 +40,16 @@ const TOLERANCE = 0.01;
 const entry = (value) => (typeof value === 'string' || typeof value === 'number' ? String(value) : '');
 const filled = (value) => entry(value).trim() !== '';
 
+// For a key that is known exactly (a power, a number the question gives): only zero itself is zero.
+const exactly = (value) => decimalTolerance(value, TOLERANCE, 0);
+
 // A blank box never matches. A decimal is read with Number() inside
 // nearlyEqual, an exact form by exactEntryEquals.
-const numberPart = (id, label, value, expected) => ({
+const numberPart = (id, label, value, expected, tolerance = decimalTolerance(expected, TOLERANCE)) => ({
   id,
   label,
   isComplete: filled(value),
-  isCorrect: filled(value) && (nearlyEqual(entry(value), expected, TOLERANCE) || exactEntryEquals(value, expected)),
+  isCorrect: filled(value) && (nearlyEqual(entry(value), expected, tolerance) || exactEntryEquals(value, expected)),
   response: entry(value),
 });
 
@@ -78,7 +82,7 @@ const equivalentForms = (question, work) => withKey(
   (values) => gradedResult({
     parts: [
       numberPart('logarithm', 'Logarithmic form', work.logAnswer, values.exponent),
-      numberPart('power', 'Exponential form', work.expAnswer, values.value),
+      numberPart('power', 'Exponential form', work.expAnswer, values.value, exactly(values.value)),
     ],
   }),
 );
@@ -108,7 +112,7 @@ const solveLogarithmic = (question, work) => withKey(
   }),
   (solution) => gradedResult({
     parts: [
-      numberPart('argument', 'Required argument value', work.argumentAnswer, solution.argumentValue),
+      numberPart('argument', 'Required argument value', work.argumentAnswer, solution.argumentValue, exactly(solution.argumentValue)),
       numberPart('x', 'x', work.xAnswer, solution.x),
     ],
   }),
@@ -123,7 +127,7 @@ const inverse = (question, work) => withKey(
     return gradedResult({
       parts: [
         // f⁻¹(f(x₀)) is the original input x₀.
-        numberPart('inverse-value', 'Inverse value', work.inverseAnswer, sampleX),
+        numberPart('inverse-value', 'Inverse value', work.inverseAnswer, sampleX, exactly(sampleX)),
         numberPart('asymptote', 'Inverse vertical asymptote', work.asymptote, features.logarithmVerticalAsymptote),
         {
           id: 'domain-side',
@@ -144,12 +148,12 @@ const composition = (question, work) => withKey(
     const defaultY = transformedExponentialValue(spec, Number(question.inverseSeedX ?? x + 1));
     const y = Number(question.y ?? defaultY);
     // A y outside the logarithm's domain composes to NaN: no box matches it.
-    return { expectedX: composeInverseAfterForward(spec, x), expectedY: composeForwardAfterInverse(spec, y) };
+    return { x, y, expectedX: composeInverseAfterForward(spec, x), expectedY: composeForwardAfterInverse(spec, y) };
   },
-  ({ expectedX, expectedY }) => gradedResult({
+  ({ x, y, expectedX, expectedY }) => gradedResult({
     parts: [
-      numberPart('inverse-after-forward', 'f⁻¹(f(x))', work.inverseAfterForward, expectedX),
-      numberPart('forward-after-inverse', 'f(f⁻¹(y))', work.forwardAfterInverse, expectedY),
+      numberPart('inverse-after-forward', 'f⁻¹(f(x))', work.inverseAfterForward, expectedX, exactly(x)),
+      numberPart('forward-after-inverse', 'f(f⁻¹(y))', work.forwardAfterInverse, expectedY, decimalTolerance(y, TOLERANCE, 1e-12)),
     ],
   }),
 );
