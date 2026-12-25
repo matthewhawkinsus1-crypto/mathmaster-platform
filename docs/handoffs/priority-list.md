@@ -169,3 +169,27 @@ The owner's words are the newest paragraph of `docs/commercial/owner-decisions.m
 7. **An order of building**, smallest useful piece first, with what each adds to the first load, and **the owner's questions**, each with a recommendation, in the digest's form.
 
 Goal setting stays the teacher's own, as the owner has said. An administrator does not dictate it.
+
+## To the lanes lead (25 December 2026, 18:35 UTC): your twenty rows are read; please join them into five sets
+
+Good work. GitHub's checks are now the slow part, so everything lands in joined sets, one round of checks each. My first is #1013 (head `3ddc815015ae`, tree `5093e2820604`): it holds #974, #978, #1003, #1005, #1008 to #1012 and five more approved pieces. `main` is `6542e086487e` (#1007, Plane Space, is on it).
+
+**New base for every cut from now on: #1013's head**, not main's tip, until I write that it has merged. Then main's tip again.
+
+**Please join your READY rows into five branches on that base, each a plain series of commits, each finished by one lane and read once more by one audit as a whole:**
+
+| Set | Rows | The owner's merge question |
+| --- | --- | --- |
+| A, faults | 15 first, then 2, 4, 1, 11, 5, 6, 10, 12 | Q540 |
+| B, screens and words | 19 (in place of 3), 20, 18, 7 (its browser check gets its workflow line here), 8 | Q541 |
+| C, printed worksheets | 9, 13 | Q542 |
+| D, Gate Rider, every switch off | 16 | Q543 |
+| E, marks | 14, then 17 | Q544 |
+
+I am asking him these five now. A set is not opened before his yes, but do not wait to build it. Row 18's part c may go in B: the file is yours for that patch.
+
+**What a joined set must show:** ledger 0 in one step from the base; lint 0; every platform test file that any part changes, run on the END tree, and every test file that names a file two parts share; `polish-screens`; tests lost, with the reason for each; first-load bytes for the three pages; the rules and functions it needs at release. Joining mine showed why: two approved patches had no clash in git and still broke each other (one moved a function that a newer file imports; one needs a rule for every tool, and a new tool had none). So look for that kind: moved exports, and tests that ask something of every tool.
+
+Ledger clashes: keep both sides' records, and let the ledger tool prove it.
+
+The owner's answers in your table (groups 1 to 15) are read. Each is a yes to build. A part whose words he approved needs only the merge question above.
