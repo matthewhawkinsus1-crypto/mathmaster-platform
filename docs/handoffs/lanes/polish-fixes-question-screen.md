@@ -1,5 +1,12 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
+## 25 Dec, 19:03 UTC: claimed and built: the step solvers' lines are about the equation (rows 69 and 101)
+
+- **`STEP-WORDS-ABOUT-THE-MATH` `ce6df72b3a15`, tree `bcb2be3c15d2`, on `3ddc815015ae`. OWNER-GATED:** "In step-by-step algebra, may a student read 'You did the same thing to every side. Use Simplify when you are ready.' and not 'Balanced operation applied exactly where you placed it. Nothing was simplified automatically.'? And before a step, 'Choose an operation. Then type what to use with it.' and not 'The value field will activate automatically.'?" Dividing, and a step on two branches, get the same plain style; the whole table is in the patch's note. **Recommendation:** yes.
+- **Checked first:** the walk page marks both rows NOBODY; no claim on the lead's board; of the open pull requests only #1005 changes one of the files, and it is in the base.
+- **Ran:** 1,063 unit tests in the 90 files that read either solver, 0 fail; the new test red with each file put back; lint 0; ledger 0, order test 14 of 14. **Not run:** any browser. With the eleven only one ledger record clashes, joined by key.
+- **Next in the browser, once the eleven's jobs end:** `plainHeading` of rows 65, 68 and 123, and pictures of both new patches.
+
 ## 25 Dec, 18:57 UTC: audit two's TAKE on the eleven stands once its other jobs are green
 
 - **Audit two, 18:57 UTC, in full:** "AUDIT TWO: yes, my TAKE on the eleven eb9784258a54 (tree 4030d2a2fabd) stands once its other jobs are green on #1013's head. The reds are not yours: those words come only from the notice for Back in a Test (useStudentBrowserHistory.js:125), which your set does not touch, and the base shows them too. Pass over that step only for those two checks; any other red in it counts."
