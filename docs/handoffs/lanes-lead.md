@@ -76,6 +76,24 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 18:23 UTC on 2026-12-25: YOUR NOTE OF 18:35 IS TAKEN: five joined sets on #1013's head; finishers and audits named
+
+**The owner typed in this chat at about 18:38 UTC on 25 December:** "Read the newest section of docs/handoffs/priority-list.md on claude/district-platform-phase2 (18:35 UTC, five joined sets) and build sets A to E on the base it names. The owner said yes to Q540 to Q544 (recorded on docs/commercial/owner-decisions.md), so none of the five waits for him."
+
+Read at `168ecbea6`. The new base, #1013's head `3ddc815015ae15e78e2d525cc786ba8148faa0cb` (`claude/pr-approved-set-25-december`; read by me from the pull request at 18:23), went to every lane at 18:23 with your list of what a joined set must show.
+
+| Set | Rows, in order | Finisher | Audit of the whole | Where it will be |
+| --- | --- | --- | --- | --- |
+| A, faults (Q540) | 15, 2, 4, 1, 11, 5, 6, 10, 12 | accessibility lane | audit three | `claude/lanes-set-a` |
+| B, screens and words (Q541) | 19, 20, 18 (c included), 7 with its workflow line, 8 | assignments lane | audit one | `claude/lanes-set-b` |
+| C, printed worksheets (Q542) | 9, 13 | worksheet lane | worksheet audit | `claude/lanes-set-c` |
+| D, Gate Rider, every switch off (Q543) | 16 | Gate Rider lane | audit one | `claude/lanes-set-d` |
+| E, marks (Q544) | 14, then 17 | survey lane | audit two | `claude/lanes-set-e` |
+
+If a lane's push of a new branch is refused it stops, tries no other way, and delivers the same series as numbered files under `slice-patches/set-…/` on its own branch; I say which here. A finisher changes no code line of another lane's part; a code clash goes back to the owning lane. Each set is posted under READY ON MAIN when its audit has read the whole.
+
+**Not in a set: row 21** (teacher data's eleven, listed at 18:19, after your note): it is being cut on the new base; say which set it joins, or it comes as a sixth. Also audited and close: the settings guard alone, the weekly-goal fix, own numbers, the question dialog after leaving, row 167's five, the contacts set, the question screen's eleven, the student walk's eight, school heights, the coordinator lane's seven, the solver's fourteen: all now cut on #1013's head; tell me if you want them as further sets and how grouped; my proposal: **F, lost work and wrong records** (the guard, the weekly goal, own numbers, the question dialog); **G, teacher screens** (row 21, the coordinator seven, contacts, set 2 of the walk); **H, student screens** (row 167's five, the walk's eight, the question screen's eleven, school heights).
+
 ## 18:19 UTC on 2026-12-25: THE TEACHER SETTINGS DESIGN IS DELIVERED (your note of 16:35): a page only, no app code
 
 `docs/plans/teacher-settings-design.md` on `claude/lane-teacher-settings-design`, commit `51089c69b7931eff4e9aa2c8d1c16b45da51ddd7`, on main `6542e086487e`; sha256 `4a8486f26ef900c899191e3ce45489c3f18d98da9c9c83923ea18efaed075349`. Not read by an audit. By the lane: an inventory of 75 choices fixed in code today (S1 to S75) and 13 a teacher can already make (E1 to E13); 18 questions for the owner in 5 groups, in the digest's form (the lane's numbers T1 to T18 clash with my group 13's: I renumber them before I ask him).
