@@ -28,7 +28,7 @@ before(async () => {
         return code.replace(/export const loadClassPracticePassKeys = [\s\S]*?\n\};/, 'export const loadClassPracticePassKeys = (classId) => globalThis.practicePassKeysAsked(classId);');
       }
       // The same tab reads the student's delivery history from Firestore: never from a test.
-      if (id.endsWith('/history/evidencePersistence.js')) return 'export const fetchStudentEvidenceEvents = async () => [];';
+      if (id.endsWith('/history/evidencePersistence.js')) return 'export const fetchEvidenceEventsForTeacher = async () => [];';
       return null;
     },
   }] });

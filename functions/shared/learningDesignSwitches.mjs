@@ -51,6 +51,20 @@ export const MOVING_EXPLANATIONS = false;
  */
 export const CLASSWORK_NOTES = false;
 
+/*
+ * HELD_RESULTS_WAIT: the evidence record of an answer to a Quiz or Test
+ * question whose results the teacher still holds waits for the release, then
+ * counts (functions/lib/heldResults.js; the owner's Q482, 2026-12-24). OFF as
+ * shipped. The server asks heldResultsWaitOn; the teacher's pages, which then
+ * read the waiting records too, ask globalThis.__HELD_RESULTS_WAIT__, which
+ * vite.config.js defines from it. Off, no answer waits and no page reads more
+ * than it did. Records already written are never moved by turning it on.
+ * tests/platform/heldResults.test.mjs and tests/integration/heldResults.test.mjs
+ * hold both states.
+ */
+export const HELD_RESULTS_WAIT = false;
+export const heldResultsWaitOn = () => (globalThis.__HELD_RESULTS_WAIT__ ?? HELD_RESULTS_WAIT) === true;
+
 /** For server code and tests (never folded by a build): is the feature on? */
 export const calculatorTechniquesOn = () => (globalThis.__CALCULATOR_TECHNIQUES__ ?? CALCULATOR_TECHNIQUES) === true;
 

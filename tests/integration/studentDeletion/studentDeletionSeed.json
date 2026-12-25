@@ -746,6 +746,46 @@
    "type": "override"
   }
  },
+ "grades/zz-probe-7731/heldEvidenceEvents/ev_hb6a86070a8cb3bf27817": {
+  "collection": "grades/heldEvidenceEvents",
+  "data": {
+   "alignmentKeys": [
+    "A.5A"
+   ],
+   "authorizedTeacherEmails": [
+    "zzp.teacher@district.example.test"
+   ],
+   "classId": "zzp-class-1",
+   "eventKey": "ev_hb6a86070a8cb3bf27817",
+   "masteryEvidenceKeys": [
+    "A.5A"
+   ],
+   "occurredAt": "h3aaafa16260601c5f8a1",
+   "originClassId": "zzp-class-1",
+   "originTeacherEmail": "zzp.teacher@district.example.test",
+   "performance": {
+    "attemptNumber": 1,
+    "isCorrect": true,
+    "isMathematicallyIndependent": true,
+    "score": 1,
+    "status": "finalized"
+   },
+   "questionSnapshot": {
+    "questionId": "Q1",
+    "questionInstanceId": "qi_1"
+   },
+   "schemaVersion": 1,
+   "source": {
+    "activityRole": "quiz",
+    "activitySessionId": "SESSION_ID",
+    "kind": "assignment"
+   },
+   "studentId": "zz-probe-7731",
+   "supportUsage": {
+    "isMathematicallyIndependent": true
+   }
+  }
+ },
  "grades/zz-probe-7731/latePassSolutionUnlocks/zzp-assign-1": {
   "collection": "grades/latePassSolutionUnlocks",
   "data": {

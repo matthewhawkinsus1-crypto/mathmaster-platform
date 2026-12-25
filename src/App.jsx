@@ -150,6 +150,7 @@ import {
 // The tools' parsed-workspace cache alone, not the draft hook: that loads with
 // the tools (PF01, tools/shared/toolDraftCache.js).
 import { buildStudentMasteryProfile, collectStudentEvidence } from './masteryEngine.js';
+import { pageGradesForSkills } from '../functions/shared/heldResults.mjs';
 import {
   getEffectiveActivityPolicy,
   resolveQuestionActivityRole,
@@ -956,18 +957,20 @@ function App() {
   const [selectedAssignmentIds, setSelectedAssignmentIds] = useState(() => new Set());
   const [bulkBusy, setBulkBusy] = useState(false);
 
+  // What the student's skills read: without the Quiz and Test answers that wait for their release (HELD_RESULTS_WAIT).
+  const skillTracker = globalThis.__HELD_RESULTS_WAIT__ ? pageGradesForSkills(tracker, assignments) : tracker;
   const currentStudentMasteryProfile = useMemo(() => {
     if (user?.role !== 'student') return null;
     return buildStudentMasteryProfile({
       student: {
         id: user.id,
         classPeriod: user.classPeriod,
-        gradesByAssignment: tracker,
+        gradesByAssignment: skillTracker,
         supportUsageByAssignment,
       },
       assignments,
     });
-  }, [user, tracker, supportUsageByAssignment, assignments]);
+  }, [user, skillTracker, supportUsageByAssignment, assignments]);
 
   // Overrides, then a Live Challenge Warm-Up result, then any completed
   // Practice-based Recovery — the same order every teacher surface, Grade
@@ -1308,7 +1311,7 @@ function App() {
     const student = {
       id: user.id,
       classPeriod: user.classPeriod,
-      gradesByAssignment: tracker,
+      gradesByAssignment: skillTracker,
       supportUsageByAssignment,
     };
     const rows = collectStudentEvidence({ student, assignments });
@@ -1320,7 +1323,7 @@ function App() {
         ? adaptLegacyMasteryToPhase5({ legacyProfile: currentStudentMasteryProfile, evidenceRows: rows })
         : {},
     });
-  }, [user, tracker, supportUsageByAssignment, assignments, currentStudentMasteryProfile]);
+  }, [user, skillTracker, supportUsageByAssignment, assignments, currentStudentMasteryProfile]);
 
   const adaptiveStudentProfile = useMemo(() => {
     if (user?.role !== 'student') return null;

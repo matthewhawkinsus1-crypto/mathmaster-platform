@@ -8,7 +8,7 @@ import { db } from '../../../firebase';
 import { joinResponseDetail } from '../../../platform/grades/responseDetailStore.js';
 import { normalizeStudentProfile } from '../../../studentSupport';
 import { readClassGradeRecords } from '../../../platform/assignments/classGradeRead.js';
-import { fetchStudentEvidenceEvents } from '../../../platform/history/evidencePersistence.js';
+import { fetchEvidenceEventsForTeacher } from '../../../platform/history/evidencePersistence.js';
 import { studentsInClass } from '../../../../functions/shared/classModel.mjs';
 
 export function createGradebookNavigation(
@@ -102,7 +102,7 @@ export function createGradebookNavigation(
     try {
       // Settled, not all: one student with an unreadable history must not cost
       // the teacher the answer for the other twenty-nine.
-      const results = await Promise.allSettled(ids.map((id) => fetchStudentEvidenceEvents(id)));
+      const results = await Promise.allSettled(ids.map((id) => fetchEvidenceEventsForTeacher(id)));
       setClassEvidenceByStudentId(Object.fromEntries(results.map((result, index) => [
         ids[index],
         result.status === 'fulfilled' ? result.value : [],

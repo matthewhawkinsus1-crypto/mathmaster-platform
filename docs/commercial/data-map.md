@@ -6,8 +6,8 @@ This page lists every collection (a kind of record) in the MathMaster database. 
 
 ## Summary
 
-- **172 collections** in all: **157 belong to a district** and **15 belong to the platform**.
-- **110 of the district's collections hold a student's personal data.** By kind: a student's name or email in 26; a student identifier in 107; student work or activity in 34; grades, scores or points in 52; messages or free-text notes in 19.
+- **173 collections** in all: **158 belong to a district** and **15 belong to the platform**.
+- **111 of the district's collections hold a student's personal data.** By kind: a student's name or email in 26; a student identifier in 108; student work or activity in 35; grades, scores or points in 53; messages or free-text notes in 19.
 - **No platform collection holds a student's personal data.** A test fails if that stops being true.
 - A district's collections are what a district export contains and what a district deletion removes. The platform's are in neither. See [data-export-and-deletion.md](data-export-and-deletion.md).
 
@@ -18,7 +18,7 @@ This page lists every collection (a kind of record) in the MathMaster database. 
 - **(to confirm)** after a name means the description was read from the security rules or a code comment, not from the code that writes the record. It errs on the side of saying data is present.
 - **Kept how long** says what the software does today. It is not a promise to a district; the agreement with the district is.
 
-## A district's collections (157)
+## A district's collections (158)
 
 | Collection | What one record is | Student data | Other personal or sensitive data | Kept how long |
 | --- | --- | --- | --- | --- |
@@ -86,6 +86,7 @@ This page lists every collection (a kind of record) in the MathMaster database. 
 | `grades/engagementMinutes` | A tally of one student's active minutes on one assignment on one day. Record id: ledger id (assignment + UTC day). | ID, work | none | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
 | `grades/evidenceEvents` | One immutable piece of attempt evidence: how a student did on one question (assignment, Path, challenge, lab or exam). Record id: event key (hash of source ids). | ID, work, grades | authorised teacher emails | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
 | `grades/gradeOverrideAudits` | The audit record of one teacher correction to a student's grade or recovery, with the teacher's note. Record id: random id. | ID, grades, messages | acting teacher identity; teacher note | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
+| `grades/heldEvidenceEvents` | The same record as evidenceEvents for one Quiz or Test answer whose results the teacher has not released yet. The student cannot read it. It moves to evidenceEvents at the release. Record id: event key (hash of source ids). | ID, work, grades | authorised teacher emails | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
 | `grades/latePassSolutionUnlocks` | A record that a teacher let one student use a Late Pass on one assignment after its solutions were opened. Record id: assignment id (slashes replaced). | ID, work | teacher email of who allowed it; when the student first opened the solutions | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
 | `grades/misconceptionEvidence` | A misconception code observed in a student's answer to a recovery question, kept as teacher evidence. Record id: event key. | ID, work | none | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
 | `grades/responseDetail` | The detailed record of one student's answers on one assignment: parts, steps, last response and support flags. Record id: assignment id. | ID, work, grades | none | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |

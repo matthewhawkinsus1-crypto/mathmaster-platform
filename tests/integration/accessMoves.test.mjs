@@ -38,7 +38,7 @@ const classFields = (classId, teacher) => ({ name: classId, course: 'algebra1', 
 /** Every record a teacher reads by its list, as teacher A's class left it. */
 const recordsOf = (studentId) => {
   const context = { studentId, classId: CLASS_A, originClassId: CLASS_A, originTeacherEmail: A, authorizedTeacherEmails: [A] };
-  const child = ['supportProfileRevisions', 'supportEvidence', 'supportServiceLog', 'sisGradebookSnapshots', 'attendanceExtensionGrants', 'evidenceEvents', 'scratchpads', 'assignmentOverrideEvents'];
+  const child = ['supportProfileRevisions', 'supportEvidence', 'supportServiceLog', 'sisGradebookSnapshots', 'attendanceExtensionGrants', 'evidenceEvents', 'heldEvidenceEvents', 'scratchpads', 'assignmentOverrideEvents'];
   const byField = ['studentSupportEvents', 'studentSessionSummaries', 'parentContactLogs', 'studentAssignmentOverrides', 'classPointAccounts', 'classPointTransactions', 'classRewardRequests', 'rewardGrants', 'latePassUses'];
   const direct = ['studentMasteryProfiles', 'studentRetentionSchedules', 'studentMasteryHistory', 'studentCcmrPlans'];
   return Object.fromEntries([
@@ -392,8 +392,8 @@ test('the rewrite of stored lists, as an operator types it: a plan, a named yes,
 
     const dry = run();
     const plan = planOf(dry);
-    assert.match(dry.stdout, /Records of students no longer on the roster that still name a teacher: 22\./);
-    assert.match(dry.stdout, /Would queue the move job for 2 students and set 22 records/);
+    assert.match(dry.stdout, /Records of students no longer on the roster that still name a teacher: 23\./);
+    assert.match(dry.stdout, /Would queue the move job for 2 students and set 23 records/);
     assert.doesNotMatch(dry.stdout, /left-behind|settled|gone|@|class-/, 'numbers only');
 
     // Not without the whole yes, not with another plan, not once something has changed.
@@ -415,7 +415,7 @@ test('the rewrite of stored lists, as an operator types it: a plan, a named yes,
     const gone = new Set(Object.keys(recordsOf('gone')));
     assert.deepEqual(rest, Object.fromEntries(Object.entries(before).map(([where, data]) => [where, gone.has(where) ? { ...data, ...(where.startsWith('askTeacherQuestions/') ? { teacherEmail: null } : { authorizedTeacherEmails: [] }) } : data])), 'one job, and the lists of the student off the roster; nothing else');
     assert.equal(job.keepRecommendation, true);
-    assert.match(done.stdout, /Queued 1 students' jobs \(1 were already waiting, 0 left the roster since\)\. Set 22 records to nobody\./);
+    assert.match(done.stdout, /Queued 1 students' jobs \(1 were already waiting, 0 left the roster since\)\. Set 23 records to nobody\./);
     const receiptText = fs.readFileSync(path.join(work, 'done', 'record-readers-receipt.json'), 'utf8');
     const receipt = JSON.parse(receiptText);
     assert.equal(receipt.status, 'done');

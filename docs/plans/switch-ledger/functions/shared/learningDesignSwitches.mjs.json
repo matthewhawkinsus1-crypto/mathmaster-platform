@@ -1,5 +1,6 @@
 [
 {"key":"030ae89df18373af","at":"+57,22","box":"b","what":"The two switches, both false, and their readers. Off is main byte for byte: masteredNeedsHarderRight.test.mjs."},
 {"key":"2dc1bbcfec5fbfa7","at":"+33,21","box":"b","what":"CLASSWORK_NOTES (off as shipped): +export const MOVING_EXPLANATIONS = false;"},
-{"key":"5875b18e1a314e8e","at":"+65,28","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The switch itself, planeSpaceOn() and isPlaneSpaceItem(); nothing reads them to change behaviour while off except ingestion's hold. This hunk: +export const PLANE_SPACE = false; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."}
+{"key":"5875b18e1a314e8e","at":"+65,28","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The switch itself, planeSpaceOn() and isPlaneSpaceItem(); nothing reads them to change behaviour while off except ingestion's hold. This hunk: +export const PLANE_SPACE = false; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+{"key":"85f23668f19c99aa","at":"+54,14","box":"b","what":"HELD_RESULTS_WAIT (off as shipped): the switch itself"}
 ]

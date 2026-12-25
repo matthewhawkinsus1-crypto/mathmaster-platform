@@ -8,6 +8,7 @@ import { TEACHER_GUIDES } from './src/platform/teacher/guides/teacherGuidesSwitc
 import { YOUR_SCHOOL } from './src/platform/admin/yourSchoolSwitch.js'
 import { MOVING_EXPLANATIONS } from './functions/shared/learningDesignSwitches.mjs'
 import { CLASSWORK_NOTES } from './functions/shared/learningDesignSwitches.mjs'
+import { HELD_RESULTS_WAIT } from './functions/shared/learningDesignSwitches.mjs'
 import { BROWSER_CARRIES_DISTRICT, QUERIES_ASK_BY_DISTRICT } from './src/platform/district/browserCarriesDistrict.js'
 import { COURSE_CALCULATOR_RULE } from './src/platform/policies/courseCalculatorSwitch.js'
 import { NEW_STUDENT_VIEW } from './src/platform/student/newStudentViewSwitch.js'
@@ -87,6 +88,8 @@ export default defineConfig(() => {
       // Mastered needs a harder question right (the same module), both OFF as shipped.
       'globalThis.__RECORD_RIGHT_BY_DOK__': JSON.stringify(RECORD_RIGHT_BY_DOK),
       'globalThis.__MASTERED_NEEDS_HARDER_RIGHT__': JSON.stringify(MASTERED_NEEDS_HARDER_RIGHT),
+      // Held Quiz and Test results wait for the release (the same module), OFF as shipped: folded out.
+      'globalThis.__HELD_RESULTS_WAIT__': JSON.stringify(HELD_RESULTS_WAIT),
     },
     build: {
       // dist/.vite/manifest.json: what each chunk loads, for the student

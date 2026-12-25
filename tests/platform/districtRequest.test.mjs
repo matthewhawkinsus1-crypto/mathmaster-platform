@@ -528,7 +528,7 @@ test('K2, switch on: a published assignment is decided by its classes (and every
   const restore = standInDistrictTenancyForTest({ requestDistrictFromAccount: true, stampNewWrites: true });
   const event = (data) => ({ document: 'assignments/p1', data: { before: snapshot(null), after: snapshot(data) } });
   const STAMPING = 'absorbSharedStudentControls';
-  const OTHERS = ['queueReleasedAssessmentGrades', 'expediteCheckpointsOnSectionClose', 'shadowAssignmentKeys'];
+  const OTHERS = ['queueReleasedAssessmentGrades', 'expediteCheckpointsOnSectionClose', 'countReleasedResults', 'shadowAssignmentKeys'];
   const runs = (name) => withRecordDistrict(name, async () => currentDistrictRequest().district);
   try {
     for (const name of [STAMPING, ...OTHERS]) {

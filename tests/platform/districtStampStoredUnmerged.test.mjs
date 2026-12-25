@@ -61,8 +61,8 @@ const NOT_HELD_UNMERGED = Object.freeze({
   "functions/gradingFunctions.js :: await studentOverrideEventRef(db, studentId, plan.eventId)": [{ count: 1, kind: 'under', parent: "grades/{studentId}", parentHeld: 'same-transaction' }],
   "functions/gradingFunctions.js :: db.collection(\"teamsSyncLedger\").doc(teamsSyncDocId(authority.classId, key))": [{ count: 1, kind: 'none', who: 'named' }],
   "functions/gradingFunctions.js :: db.collection(\"teamsSyncTargets\").doc(teamsSyncDocId(classId, target.key))": [{ count: 1, kind: 'none', who: 'bulk', why: "read outside the transaction that writes" }],
-  "functions/gradingFunctions.js :: gradeRef.collection(\"evidenceEvents\").doc(String(built.evidenceEvent.eventKey))": [{ count: 1, kind: 'under', parent: "grades/{studentId}", parentHeld: 'same-transaction' }],
-  "functions/gradingFunctions.js :: gradeRef.collection(\"evidenceEvents\").doc(String(finalization.evidenceEvent.eventKey))": [{ count: 1, kind: 'under', parent: "grades/{studentId}", parentHeld: 'same-transaction' }],
+  // The two answer writers' evidence record: evidenceEvents, or heldEvidenceEvents beside it (functions/lib/heldResults.js).
+  "functions/gradingFunctions.js :: evidenceRef": [{ count: 2, kind: 'under', parent: "grades/{studentId}", parentHeld: 'same-transaction' }],
   "functions/gradingFunctions.js :: gradeRef.collection(RESPONSE_INSPECTION_EVIDENCE_COLLECTION) .doc(String(built.gradingEvidenceDocumentId))": [{ count: 1, kind: 'under', parent: "grades/{studentId}", parentHeld: 'same-transaction' }],
   "functions/gradingFunctions.js :: gradeRef.collection(RESPONSE_INSPECTION_EVIDENCE_COLLECTION) .doc(String(finalization.gradingEvidenceDocumentId))": [{ count: 1, kind: 'under', parent: "grades/{studentId}", parentHeld: 'same-transaction' }],
   "functions/gradingFunctions.js :: gradeRef.collection(service.MISCONCEPTION_EVIDENCE_COLLECTION).doc(evidenceRecord.eventKey)": [{ count: 1, kind: 'under', parent: "grades/{studentId}", parentHeld: 'same-transaction' }],

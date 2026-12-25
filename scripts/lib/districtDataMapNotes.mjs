@@ -551,6 +551,14 @@ export const COLLECTION_DATA_NOTES = Object.freeze({
     readFrom: 'functions/testCycleFunctions.js, firestore.rules',
     confirmed: true,
   },
+  'grades/heldEvidenceEvents': {
+    holds: 'The same record as evidenceEvents for one Quiz or Test answer whose results the teacher has not released yet. The student cannot read it. It moves to evidenceEvents at the release.',
+    keyedBy: 'event key (hash of source ids)',
+    studentData: ['ids', 'work', 'grades'],
+    other: 'authorised teacher emails',
+    readFrom: 'functions/lib/heldResults.js, firestore.rules',
+    confirmed: true,
+  },
   'grades/gradeOverrideAudits': {
     holds: 'The audit record of one teacher correction to a student\'s grade or recovery, with the teacher\'s note.',
     keyedBy: 'random id',

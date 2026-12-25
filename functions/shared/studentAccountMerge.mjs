@@ -151,6 +151,8 @@ export const ASSIGNMENT_WORK_SUBCOLLECTIONS = Object.freeze([
   workSubcollection('responseDetail', null),
   // Immutable attempt evidence (attemptEvidenceEvent.mjs).
   workSubcollection('evidenceEvents', 'source.assignmentId'),
+  // The same, for Quiz and Test answers waiting for their release (lib/heldResults.js).
+  workSubcollection('heldEvidenceEvents', 'source.assignmentId'),
   // Exact submitted responses and grader snapshots (Response Inspector).
   workSubcollection('responseInspectionEvidence', 'assignmentId'),
   // The audit of each teacher grade correction.

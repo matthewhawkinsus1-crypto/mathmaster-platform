@@ -10,7 +10,7 @@ import StudentPerformanceBadge from '../common/StudentPerformanceBadge.jsx';
 import StudentNameLink from '../common/StudentNameLink.jsx';
 import StudentLearningProfileView from './StudentLearningProfileView.jsx';
 import AdaptationReport from './AdaptationReport.jsx';
-import { fetchStudentEvidenceEvents } from '../../platform/history/evidencePersistence.js';
+import { fetchEvidenceEventsForTeacher } from '../../platform/history/evidencePersistence.js';
 import { buildWeeklyPathPlan } from '../../platform/path/weeklyPathPlan.js';
 import { compareStudentsByName, formatStudentName, studentSearchText } from '../../platform/studentName';
 import MyMathPathApp from '../student/MyMathPathApp.jsx';
@@ -151,7 +151,7 @@ export default function StudentsRoster({
     if (detailEvidence.studentId === selectedId && !detailEvidence.error) return undefined;
     let cancelled = false;
     setDetailEvidence({ studentId: selectedId, events: [], loading: true, error: null });
-    fetchStudentEvidenceEvents(selectedId)
+    fetchEvidenceEventsForTeacher(selectedId)
       .then((events) => {
         if (!cancelled) setDetailEvidence({ studentId: selectedId, events, loading: false, error: null });
       })

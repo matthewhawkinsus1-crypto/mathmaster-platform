@@ -1299,6 +1299,15 @@ service cloud.firestore {
         allow create, update, delete: if false;
       }
 
+      // The same records for Quiz and Test answers waiting for the teacher's
+      // release (functions/lib/heldResults.js). The teachers who may read
+      // evidenceEvents may read these; the student may not. The server moves
+      // each one to evidenceEvents at the release.
+      match /heldEvidenceEvents/{eventId} {
+        allow read: if (adminOfParent(/databases/$(database)/documents/grades/$(studentId)) || authorizedTeacher()) && (rosterInCallerDistrict(studentId));
+        allow write: if false;
+      }
+
       // Misconception evidence from Section Recovery and Recovery Practice
       // items (functions/shared/misconceptionEvidenceSites.mjs). Teacher
       // evidence, never a grade: written only by the advanceSectionRecovery

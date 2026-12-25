@@ -118,6 +118,7 @@ const TRIGGERS = Object.freeze([
   { name: 'absorbSharedStudentControls', collection: 'assignments', control: [ASSIGNMENT, { ...ASSIGNMENT, studentOverrides: { 'u-ada': { lateDueAt: '2026-12-15' } } }] },
   { name: 'queueReleasedAssessmentGrades', collection: 'assignments', control: [{ ...ASSIGNMENT, feedbackReleased: false, feedbackReleasedAt: null }, ASSIGNMENT] },
   { name: 'expediteCheckpointsOnSectionClose', collection: 'assignments', control: [ASSIGNMENT, { ...ASSIGNMENT, warmup: { closedByClassId: { 'alg1-p3': { closedAt: '2026-12-02T14:00:00.000Z' } } } }] },
+  { name: 'countReleasedResults', collection: 'assignments', control: [{ ...ASSIGNMENT, feedbackReleased: false, feedbackReleasedAt: null }, ASSIGNMENT] },
 ]);
 const paramsFor = (collection) => (collection === 'grades' ? { studentId: 'u-ada' } : { assignmentId: 'a1' });
 
@@ -126,11 +127,11 @@ test('the triggers that could be woken by a backfill are exactly the ones this t
   const firestoreTriggers = deployed.filter((entry) => !['callable', 'schedule', 'https', 'request'].includes(entry.trigger)).map((entry) => entry.name).sort();
   // Every deployed function that is neither called nor scheduled is a document trigger.
   assert.deepEqual(firestoreTriggers, [
-    'absorbSharedStudentControls', 'archiveStudentPresenceSession', 'expediteCheckpointsOnSectionClose', 'queueReleasedAssessmentGrades',
+    'absorbSharedStudentControls', 'archiveStudentPresenceSession', 'countReleasedResults', 'expediteCheckpointsOnSectionClose', 'queueReleasedAssessmentGrades',
     'shadowAssignmentKeys', 'stampCreatedAskTeacherQuestion',
     'syncGradeToClassroom', 'syncSectionGradeToClassroom', 'updateMyMathPathMasteryFromEvidence',
   ], 'a new document trigger: run it here on a stamp-only write before any backfill of its collection');
-  // Six run on any write (an update included). They are the five below and the answer-key shadow.
+  // Seven run on any write (an update included). They are the six below and the answer-key shadow.
   const onAnyWrite = [...TRIGGERS.map((entry) => entry.name), 'shadowAssignmentKeys'].sort();
   const source = (file) => readFileSync(path.join(repoRoot, 'functions', file), 'utf8');
   const written = ['accountsFunctions.js', 'classroomFunctions.js', 'classroomSectionEntry.js', 'entry.js', 'gradingFunctions.js', 'mathPathFunctions.js', 'platformFunctions.js']

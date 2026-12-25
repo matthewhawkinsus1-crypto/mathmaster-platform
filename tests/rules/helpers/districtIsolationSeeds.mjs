@@ -165,6 +165,7 @@ export const ISOLATION_SEEDS = Object.freeze({
     update: () => ({ strokes: [{ x: 1, y: 2 }] }),
   }),
   'grades/evidenceEvents': record({ parent: 'grades/S_A', id: 'evidence-event-a', data: () => ({ ...owned, assignmentId: ASSIGNMENT_A, kind: 'answered' }) }),
+  'grades/heldEvidenceEvents': record({ parent: 'grades/S_A', id: 'held-evidence-event-a', data: () => ({ ...owned, assignmentId: ASSIGNMENT_A, kind: 'answered' }) }),
   'grades/gradeOverrideAudits': generic(SERVER_ONLY),
   'grades/responseInspectionEvidence': generic(SERVER_ONLY),
   'grades/misconceptionEvidence': generic(SERVER_ONLY),

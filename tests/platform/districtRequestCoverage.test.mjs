@@ -91,8 +91,8 @@ export const WRAPPED = Object.freeze([
   'queueClassroomGradeCheckpoints', 'queueReleasedAssessmentGrades', 'removeAssignmentClassroomPackage', 'repairClassroomAssignmentPublications',
   'retryAllClassroomGradeSyncs', 'retryClassroomGradeSync', 'saveClassroomCourseMapping', 'storeLessonNotesPdf', 'syncGradeToClassroom',
   'updateAssignmentClassroomPublications',
-  // functions/gradingFunctions.js: forty-two callables, the section-close trigger and two scheduled jobs.
-  'advanceSectionRecovery', 'applyStudentAttendanceExtension', 'applyWorkspaceDraftRecovery', 'confirmGradeTransferUploaded', 'expediteCheckpointsOnSectionClose',
+  // functions/gradingFunctions.js: forty-two callables, the section-close and release triggers and two scheduled jobs.
+  'advanceSectionRecovery', 'applyStudentAttendanceExtension', 'applyWorkspaceDraftRecovery', 'confirmGradeTransferUploaded', 'countReleasedResults', 'expediteCheckpointsOnSectionClose',
   'familyOutreach', 'finalizeStudentResponseCheckpoints', 'getClassTeamsOutlook', 'getMyTeamsGrades', 'getStudentPersistenceRecoveryReport',
   'getStudentTeamsGrades', 'getTeamsSyncMirror', 'getTeamsSyncState', 'ingestStudentSubmissions', 'inspectStudentResponse',
   'listClassTechniqueStages', 'listGradeTransferState', 'loadMyExtensionReasons', 'loadMyReviewWork', 'loadStudentCaseEvidence', 'overrideStudentAssignmentGrade',
@@ -190,7 +190,7 @@ test('every deployed function, its kind, and whether it runs under the request w
   });
   assert.deepEqual(byKind, {
     callable: { functions: 254, wrapped: 254 },
-    event: { functions: 9, wrapped: 8 },
+    event: { functions: 10, wrapped: 9 },
     schedule: { functions: 17, wrapped: 17 },
     https: { functions: 3, wrapped: 1 },
   });

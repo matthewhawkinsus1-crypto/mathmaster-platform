@@ -640,7 +640,9 @@ test('the finalization transaction persists every projection it derived', () => 
   const start = functionsSource.indexOf('async function finalizeOneResponseCheckpoint');
   const block = functionsSource.slice(start, functionsSource.indexOf('exports.finalizeStudentResponseCheckpoints'));
   // The question record: its summary on this path and its detail beside it (functions/lib/gradeDetailStore.js).
-  assert.match(block, /\.\.\.await questionRecordUpdates\(\{\s*writer: transaction, gradeRef, studentId: gradeRef\.id, assignmentId,\s*questionKey: String\(checkpoint\.questionIndex\), record: finalization\.record,/);
+  // The finalized record, marked when its results are held (functions/lib/heldResults.js), is the one stored.
+  assert.match(block, /const storedRecord = await heldResults\.gradeEntryFor\(\{\s*assignment, question, questionIndex: checkpoint\.questionIndex, record: finalization\.record, /);
+  assert.match(block, /\.\.\.await questionRecordUpdates\(\{\s*writer: transaction, gradeRef, studentId: gradeRef\.id, assignmentId,\s*questionKey: String\(checkpoint\.questionIndex\), record: storedRecord,/);
   assert.match(block, /new FieldPath\("supportUsageByAssignment", assignmentId\)/);
   assert.match(block, /new FieldPath\("classworkGradesByAssignment", assignmentId\)/);
   assert.match(block, /new FieldPath\("dolGradesByAssignment", assignmentId, finalization\.dolDateKey\)/);

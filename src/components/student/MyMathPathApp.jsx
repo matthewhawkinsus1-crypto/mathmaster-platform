@@ -11,7 +11,7 @@ import { fetchStudentMasteryState } from '../../services/masteryStateService.js'
 import { buildUnifiedMasteryProfiles } from '../../platform/mastery/unifiedMastery.js';
 import { studentErrorSentence } from '../../platform/student/studentErrorWords.js';
 import { fetchMyMathPathSkillProgress, fetchPathSessionRecap } from '../../services/pathSessionService.js';
-import { fetchStudentEvidenceEvents } from '../../platform/history/evidencePersistence.js';
+import { fetchEvidenceEventsForTeacher, fetchStudentEvidenceEvents } from '../../platform/history/evidencePersistence.js';
 import { toCanonicalKey, toDisplayCode } from '../../utils/teksUtils.js';
 import { fetchSessionPathCoverage } from '../../platform/path/pathCoverageService.js';
 import {
@@ -131,6 +131,8 @@ export const MyMathPathExperience = ({
   // screen reads it to show the skills a session moved once the trigger lands.
   serverMasteryProfiles = null,
   evidenceEvents = [],
+  // What Practice History lists; a teacher's view may hold more than the Path beside it reads.
+  historyEvents = evidenceEvents,
   skillProgressByTEKS = {},
   // The Teacher Path Simulator forces assessment evidence directly — "what
   // does this student's SAT wheel look like at 45%?" — so it supplies the
@@ -956,7 +958,7 @@ export const MyMathPathExperience = ({
       {/* "See the solution" asks the student's own review callable, so it is
           offered only on the student's own live Path (MP18): never in a
           teacher's read-only view or the simulator. */}
-      {activeTab === 'history' && <StudentPracticeHistory evidenceEvents={evidenceEvents} availableTeks={availableTeks} loading={loading} error={historyError} eventLimit={PRACTICE_HISTORY_EVENT_LIMIT} loadSessionRecap={readOnly || sessionProvider ? null : fetchPathSessionRecap} teacherView={readOnly} />}
+      {activeTab === 'history' && <StudentPracticeHistory evidenceEvents={historyEvents} availableTeks={availableTeks} loading={loading} error={historyError} eventLimit={PRACTICE_HISTORY_EVENT_LIMIT} loadSessionRecap={readOnly || sessionProvider ? null : fetchPathSessionRecap} teacherView={readOnly} />}
       </ScreenBody>
       {/* Keyed per launch: "Start session N of M" from the end screen opens a
           fresh container instead of carrying the last review into it. */}
@@ -987,6 +989,7 @@ export const MyMathPathApp = (props) => {
   const readOnly = Boolean(props.readOnly);
   const [masteryData, setMasteryData] = useState({ masteryProfilesByTEKS: {}, retentionSchedulesByTEKS: {} });
   const [evidenceEvents, setEvidenceEvents] = useState([]);
+  const [teacherHistoryEvents, setTeacherHistoryEvents] = useState(null);
   const [skillProgressByTEKS, setSkillProgressByTEKS] = useState({});
   const [loading, setLoading] = useState(true);
   // The student whose Path has loaded: only their first load says "Loading …".
@@ -999,7 +1002,10 @@ export const MyMathPathApp = (props) => {
     const [masteryResult, historyResult, passProgressResult] = await Promise.allSettled([
       fetchStudentMasteryState(studentId, { assignments }),
       // The same limit Practice History states ("your 300 most recent answers").
-      fetchStudentEvidenceEvents(studentId, { maxEvents: PRACTICE_HISTORY_EVENT_LIMIT }),
+      // A teacher's view also has the Quiz and Test answers that wait for their release (HELD_RESULTS_WAIT).
+      globalThis.__HELD_RESULTS_WAIT__ && readOnly
+        ? fetchEvidenceEventsForTeacher(studentId, { maxEvents: PRACTICE_HISTORY_EVENT_LIMIT })
+        : fetchStudentEvidenceEvents(studentId, { maxEvents: PRACTICE_HISTORY_EVENT_LIMIT }),
       // The caller's own pass progress: a teacher's view has none to ask for
       // (the callable refuses a teacher), and shows no pass badges, as before.
       readOnly ? null : fetchMyMathPathSkillProgress(),
@@ -1012,7 +1018,12 @@ export const MyMathPathApp = (props) => {
       console.error('Could not load the mastery state:', masteryResult.reason);
       setError(studentErrorSentence(masteryResult.reason, 'Mastery data is unavailable.'));
     }
-    if (historyResult.status === 'fulfilled') { setEvidenceEvents(historyResult.value); setHistoryError(null); }
+    if (historyResult.status === 'fulfilled') {
+      // The waiting ones are for Practice History alone: the Path here is the student's own, which they have not reached.
+      setEvidenceEvents(globalThis.__HELD_RESULTS_WAIT__ ? historyResult.value.filter((event) => !event.waitsForRelease) : historyResult.value);
+      if (globalThis.__HELD_RESULTS_WAIT__) setTeacherHistoryEvents(readOnly ? historyResult.value : null);
+      setHistoryError(null);
+    }
     else {
       console.error('Could not load the practice history:', historyResult.reason);
       setHistoryError(studentErrorSentence(historyResult.reason, 'Practice history is temporarily unavailable.'));
@@ -1141,6 +1152,7 @@ export const MyMathPathApp = (props) => {
       {...props}
       masteryData={liveMasteryData}
       evidenceEvents={evidenceEvents}
+      historyEvents={globalThis.__HELD_RESULTS_WAIT__ && teacherHistoryEvents ? teacherHistoryEvents : evidenceEvents}
       skillProgressByTEKS={skillProgressByTEKS}
       loading={loading}
       firstLoad={loadedStudentId !== studentId}

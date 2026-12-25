@@ -16,6 +16,7 @@ import { buildStudentMasteryProfile } from '../../masteryEngine.js';
 import { buildUnifiedMasteryProfiles, masteryBySkillFromProfiles } from '../mastery/unifiedMastery.js';
 import { MASTERED_NEEDS_HARDER_RIGHT, RECORD_RIGHT_BY_DOK } from '../../../functions/shared/learningDesignSwitches.mjs';
 import { MASTERY_STATUS, classifyMasteryStatus } from '../../../functions/shared/masteryRule.mjs';
+import { studentForSkills } from '../mastery/unifiedMastery.js';
 
 // Weighted evidence at which the path engine treats mastery as trustworthy.
 // Matches CONFIDENT_ATTEMPTS in the recommendation engine.
@@ -172,7 +173,7 @@ export const favourableMasteryBySkill = ({ legacy = {}, unified = {} } = {}) => 
  * studentMasteryProfiles map; a simulated learner has none and passes nothing.
  */
 export const buildMasteryBySkillForStudent = ({ student, assignments = [], serverProfiles = {} }) => favourableMasteryBySkill({
-  legacy: buildMasteryBySkill(buildStudentMasteryProfile({ student, assignments })),
+  legacy: buildMasteryBySkill(buildStudentMasteryProfile({ student: studentForSkills(student, assignments), assignments })),
   unified: masteryBySkillFromProfiles(buildUnifiedMasteryProfiles({ student, assignments, serverProfiles })),
 });
 

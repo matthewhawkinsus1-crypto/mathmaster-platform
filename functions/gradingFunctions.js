@@ -17,6 +17,7 @@ const { runtimeIncludedQuestionIndices, runtimeIncludedQuestionIndicesForSection
 const { weightedQuestionTotals } = require("./lib/questionWeights");
 const authLib = require("./lib/auth");
 const { studentsTaughtNow } = require("./lib/currentTeacher");
+const heldResults = require("./lib/heldResults");
 const mathPath = require("./lib/mathPath");
 /* =========================================================================
  * SERVER INGESTION OF ORDINARY STUDENT SUBMISSIONS.
@@ -345,12 +346,17 @@ async function finalizeOneResponseCheckpoint({ db, ref, schedule, classPeriodCac
       });
     }
 
+    // A held Quiz or Test answer says in its entry that it waits (lib/heldResults.js).
+    const entries = gradeData?.gradesByAssignment?.[assignmentId];
+    const storedRecord = await heldResults.gradeEntryFor({
+      assignment, question, questionIndex: checkpoint.questionIndex, record: finalization.record, previous: entries?.[String(checkpoint.questionIndex)],
+    });
     const gradeUpdates = [
       // The record here, whole or (by the policy above) as its summary with
       // the detail beside it (responseDetail), one detailRef.
       ...await questionRecordUpdates({
         writer: transaction, gradeRef, studentId: gradeRef.id, assignmentId,
-        questionKey: String(checkpoint.questionIndex), record: finalization.record, policy: recordPolicy,
+        questionKey: String(checkpoint.questionIndex), record: storedRecord, policy: recordPolicy,
       }),
       new FieldPath("supportUsageByAssignment", assignmentId),
       finalization.supportUsage,
@@ -393,10 +399,9 @@ async function finalizeOneResponseCheckpoint({ db, ref, schedule, classPeriodCac
       // The event key is deterministic for this exact attempt, so a retry after
       // a partial failure repeats the same write rather than appending a second
       // evidence record.
-      transaction.set(
-        gradeRef.collection("evidenceEvents").doc(String(finalization.evidenceEvent.eventKey)),
-        stamp(gradeRef.collection("evidenceEvents").doc(String(finalization.evidenceEvent.eventKey)), finalization.evidenceEvent),
-      );
+      // Held Quiz and Test results wait (lib/heldResults.js).
+      const evidenceRef = gradeRef.collection(await heldResults.evidenceCollectionFor({ assignment, question })).doc(String(finalization.evidenceEvent.eventKey));
+      transaction.set(evidenceRef, stamp(evidenceRef, finalization.evidenceEvent));
     }
     retire(decision.status, decision.reason, {
       cutoff: decision.cutoff ? new Date(decision.cutoff) : null,
@@ -784,6 +789,37 @@ exports.expediteCheckpointsOnSectionClose = onDocumentWritten(
         assignmentId, classId: entry.classId, activityRole: entry.activityRole, count: outstanding.size,
       });
     }
+  }),
+);
+
+/**
+ * Quiz and Test answers that waited for the teacher's release count from it
+ * (lib/heldResults.js): their evidence records move to evidenceEvents when the
+ * lesson is released, or when their question stops being held for any other
+ * reason. It asks nothing on any other change to a lesson, and it runs
+ * whatever HELD_RESULTS_WAIT says, so turning that off strands no answer.
+ * Retried until it finishes; each run goes on with what still waits.
+ */
+exports.countReleasedResults = onDocumentWritten(
+  { document: "assignments/{assignmentId}", timeoutSeconds: 540, retry: true },
+  withRecordDistrict("countReleasedResults", async (event) => {
+    const after = event.data?.after?.exists ? event.data.after.data() || {} : null;
+    if (!after) return;
+    const before = event.data?.before?.exists ? event.data.before.data() || {} : {};
+    if (!await heldResults.resultsMayHaveBeenReleased(before, after)) return;
+    const { assignmentId } = event.params;
+    const stamp = await districtStampFor();
+    let result;
+    try {
+      result = await heldResults.countWaitingResults(getFirestore(), assignmentId, { stamp });
+    } catch (error) {
+      // Its index is not there yet (code 9): until the switch is on, nothing can be waiting, so there is nothing to retry for.
+      const { heldResultsWaitOn } = await import("./shared/learningDesignSwitches.mjs");
+      if (Number(error?.code) !== 9 || heldResultsWaitOn()) throw error;
+      logger.warn("Waiting Quiz and Test results were not looked for: the index is missing", { assignmentId });
+      return;
+    }
+    if (result.found) logger.info("Quiz and Test results counted at release", { assignmentId, ...result });
   }),
 );
 
@@ -1255,12 +1291,16 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
       });
     }
 
+    // A held Quiz or Test answer says in its entry that it waits (lib/heldResults.js).
+    const storedRecord = await heldResults.gradeEntryFor({
+      assignment, question, questionIndex: envelope.questionIndex, record: built.record, previous: canonicalRecord,
+    });
     const updates = [
       // The record here, whole or (by the policy above) as its summary with
       // the detail beside it (responseDetail), one detailRef.
       ...await questionRecordUpdates({
         writer: transaction, gradeRef, studentId, assignmentId,
-        questionKey: String(envelope.questionIndex), record: built.record, policy: recordPolicy,
+        questionKey: String(envelope.questionIndex), record: storedRecord, policy: recordPolicy,
       }),
       new FieldPath("supportUsageByAssignment", assignmentId),
       built.supportUsage,
@@ -1299,10 +1339,9 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
     if (built.evidenceEvent?.eventKey) {
       // Deterministic for this exact attempt, so a retry after a partial
       // failure repeats the same write rather than appending a second record.
-      transaction.set(
-        gradeRef.collection("evidenceEvents").doc(String(built.evidenceEvent.eventKey)),
-        stamp(gradeRef.collection("evidenceEvents").doc(String(built.evidenceEvent.eventKey)), built.evidenceEvent),
-      );
+      // Held Quiz and Test results wait (lib/heldResults.js).
+      const evidenceRef = gradeRef.collection(await heldResults.evidenceCollectionFor({ assignment, question })).doc(String(built.evidenceEvent.eventKey));
+      transaction.set(evidenceRef, stamp(evidenceRef, built.evidenceEvent));
     }
 
     // THE EXPLICIT SUBMISSION IS NEWER AUTHORITY THAN ITS OWN CHECKPOINT.
@@ -2230,13 +2269,18 @@ exports.loadStudentCaseEvidence = onCall(withCallerDistrict("loadStudentCaseEvid
   const draftRefs = assignmentIds.map((assignmentId) => db
     .collection(WORKSPACE_DRAFT_COLLECTION)
     .doc(workspaceDraftDocumentId({ studentId, assignmentId })));
-  const [eventSnapshots, receiptSnapshots, draftSnapshots, auditSnapshot, misconceptionSnapshots] = await Promise.all([
-    // By assignment (single-field indexes only), so My Math Path and Live
-    // Challenge events never crowd out the assignments asked about.
-    Promise.all(chunks.map((ids) => gradeRef.collection("evidenceEvents")
-      .where("source.assignmentId", "in", ids)
-      .limit(Math.ceil(limits.maxEvents / chunks.length))
-      .get())),
+  // By assignment (single-field indexes only), so My Math Path and Live
+  // Challenge events never crowd out the assignments asked about.
+  const eventsIn = (name) => Promise.all(chunks.map((ids) => gradeRef.collection(name)
+    .where("source.assignmentId", "in", ids)
+    .limit(Math.ceil(limits.maxEvents / chunks.length))
+    .get()));
+  // Quiz and Test answers still waiting for the release (lib/heldResults.js) are the teacher's to see. Read first:
+  // one that is released meanwhile is then found in both places, never in neither.
+  const { heldResultsWaitOn } = await import("./shared/learningDesignSwitches.mjs");
+  const waitingSnapshots = heldResultsWaitOn() ? await eventsIn(heldResults.HELD_EVIDENCE_EVENTS) : [];
+  const [countedSnapshots, receiptSnapshots, draftSnapshots, auditSnapshot, misconceptionSnapshots] = await Promise.all([
+    eventsIn(heldResults.EVIDENCE_EVENTS),
     Promise.all(chunks.map((ids) => db.collection(SUBMISSION_RECEIPT_COLLECTION)
       .where("studentId", "==", studentId)
       .where("assignmentId", "in", ids)
@@ -2252,13 +2296,14 @@ exports.loadStudentCaseEvidence = onCall(withCallerDistrict("loadStudentCaseEvid
       .get())),
   ]);
 
+  const eventSnapshots = [...waitingSnapshots, ...countedSnapshots];
   const drafts = {};
   draftSnapshots.forEach((snapshot, index) => {
     if (snapshot.exists) drafts[assignmentIds[index]] = snapshot.data() || {};
   });
   const response = caseEvidence.buildCaseEvidenceResponse({
     request: validation.request,
-    events: eventSnapshots.flatMap((snapshot) => snapshot.docs.map((entry) => ({ id: entry.id, data: entry.data() || {} }))),
+    events: [...new Map(eventSnapshots.flatMap((snapshot) => snapshot.docs.map((entry) => [entry.id, { id: entry.id, data: entry.data() || {} }]))).values()],
     receipts: receiptSnapshots.flatMap((snapshot) => snapshot.docs.map((entry) => entry.data() || {})),
     drafts,
     audits: auditSnapshot.docs.map((entry) => entry.data() || {}),

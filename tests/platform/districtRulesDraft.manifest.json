@@ -95,6 +95,8 @@
     "/grades/{studentId}/evidenceEvents/{eventId} create,update,delete: nobody",
     "/grades/{studentId}/evidenceEvents/{eventId} get,list: checked",
     "/grades/{studentId}/gradeOverrideAudits/{auditId} get,list,create,update,delete: nobody",
+    "/grades/{studentId}/heldEvidenceEvents/{eventId} create,update,delete: nobody",
+    "/grades/{studentId}/heldEvidenceEvents/{eventId} get,list: checked",
     "/grades/{studentId}/misconceptionEvidence/{recordId} get,list,create,update,delete: nobody",
     "/grades/{studentId}/responseDetail/{assignmentId} create,update: checked",
     "/grades/{studentId}/responseDetail/{assignmentId} delete: nobody",

@@ -108,6 +108,8 @@ async function studentDistrictIds() {
 // get() per document and Firestore caps that at ten per query.
 const AUTHORIZED_CHILD_COLLECTIONS = Object.freeze([
   { path: (studentId) => `grades/${studentId}/evidenceEvents`, label: "evidenceEvents" },
+  // Quiz and Test answers waiting for their release (lib/heldResults.js).
+  { path: (studentId) => `grades/${studentId}/heldEvidenceEvents`, label: "heldEvidenceEvents" },
   { path: (studentId) => `grades/${studentId}/scratchpads`, label: "scratchpads" },
   // The history of a student's assignment controls (studentAssignmentOverrides.mjs).
   { path: (studentId) => `grades/${studentId}/assignmentOverrideEvents`, label: "assignmentOverrideEvents" },

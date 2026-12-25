@@ -118,6 +118,8 @@ export const TENANCY_COLLECTIONS = Object.freeze({
   'grades/engagementMinutes': 'district',
   'grades/evidenceEvents': 'district',
   'grades/gradeOverrideAudits': 'district',
+  // Not in 2.5 (added by the owner's Q482): evidenceEvents waiting for a Quiz's or Test's release.
+  'grades/heldEvidenceEvents': 'district',
   // Not in 2.5 (added by the closed-work Late Pass): one student's unlock of one assignment's solutions.
   'grades/latePassSolutionUnlocks': 'district',
   'grades/misconceptionEvidence': 'district',
@@ -310,7 +312,7 @@ export const TENANCY_FUNCTIONS = Object.freeze({
     authorAssignmentWithAI authorHonorsAssignmentWithGemini awardClassPoints awardRewardGrant
     backfillRecordAuthorization calibrateLiveChallengeClock cancelLiveChallenge checkLatePassUse
     checkPracticePassUse closeLiveChallengeRound closeOverdueLiveChallengeRounds combineStudentAccounts
-    commitAssignmentContentUpgrade commitFullAssignmentRepair commitRecoveryContentUpgrade
+    commitAssignmentContentUpgrade commitFullAssignmentRepair commitRecoveryContentUpgrade countReleasedResults
     commitTeacherQuestionRepair configureLiveChallengeExperience confirmGradeTransferUploaded
     createAssignmentContentVersion createChallengeDryRun createLiveChallenge createSecureExamSession
     createStudentAccount deleteExpiredStudentSpotlightFrames diagnosePathSkill discardChallengeDryRun discardLessonImport draftAssignmentFromLesson
