@@ -136,7 +136,7 @@ export default function ParentContactCenter({ students = [], classes = [], assig
   };
 
   const viewTabs = <div role="group" aria-label="Parent Contact" style={{ display: 'flex', gap: 8, flexWrap: 'wrap', margin: '0 0 16px' }}>
-    {VIEWS.map(([value, text]) => <button key={value} type="button" aria-pressed={view === value} onClick={() => setView(value)} style={{ ...button, ...(view === value ? { background: 'var(--mm-primary)', borderColor: 'var(--mm-primary)', color: 'var(--mm-on-primary)' } : {}) }}>{text}</button>)}
+    {VIEWS.map(([value, text]) => <button key={value} type="button" className={value === 'failureNotices' ? 'mm-classic-only' : undefined} aria-pressed={view === value} onClick={() => setView(value)} style={{ ...button, ...(view === value ? { background: 'var(--mm-primary)', borderColor: 'var(--mm-primary)', color: 'var(--mm-on-primary)' } : {}) }}>{text}</button>)}
   </div>;
   if (view === 'message') {
     return <section aria-labelledby="contact-center-heading" style={{ padding: 22, textAlign: 'left' }}>

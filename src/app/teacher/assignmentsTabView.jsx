@@ -182,7 +182,7 @@ export function renderAssignmentsTab(scope) {
                       return next;
                     })}
                   />
-                  Select all {visibleAssignmentIds.length}{assignmentListIsFiltered ? ' shown' : ' (including folded groups)'}
+                  <span>Select all {visibleAssignmentIds.length}{assignmentListIsFiltered ? ' shown' : <span className="mm-beside"> (including folded groups)</span>}</span>
                 </label>
               )}
 

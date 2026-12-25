@@ -60,6 +60,75 @@ const JOURNEYS = [
     await page.locator('.tn-menu [data-mathmaster-build]').filter({ hasText: /^Build \w+/ }).waitFor({ timeout: WAIT });
     await done('menu');
   }],
+  ['names', 'a page is titled as its tab, with no picture characters, no button that repeats a tab, and this view\'s buttons; the classic view keeps its own', async (page, done) => {
+    const main = page.locator('.mm-dashboard-content');
+    const titled = async (title) => {
+      await main.getByRole('heading', { name: title, exact: true, level: 2 }).first().waitFor({ timeout: WAIT });
+      const old = (await main.getByRole('heading').allInnerTexts()).filter((text) => /Gradebook and Evidence|Texas Math|Bell Schedule Settings/.test(text));
+      if (old.length) throw new Error(`${title} also says ${old}`);
+    };
+    const pictures = async (where) => {
+      const found = await main.evaluate((root) => [...root.querySelectorAll('h1, h2, h3, p, span, div')].filter((node) => node.getClientRects().length
+        && !node.closest('button, details') && [...node.childNodes].some((child) => child.nodeType === 3 && /\p{Extended_Pictographic}/u.test(child.data))).map((node) => node.textContent.trim().slice(0, 60)));
+      if (found.length) throw new Error(`${where} still draws ${JSON.stringify(found)}`);
+    };
+    // The page's plain button: `like` is one of this view's own, drawn beside it for the comparison.
+    const plain = (button, like) => button.evaluate((node, className) => {
+      const own = document.createElement('button'); own.className = className; document.querySelector('.mm-dashboard-content').append(own);
+      const look = (entry) => ['backgroundColor', 'color', 'borderTopColor', 'borderTopWidth', 'borderTopLeftRadius'].map((key) => getComputedStyle(entry)[key]).join(' ');
+      const pair = [look(node), look(own)]; own.remove(); return pair;
+    }, like).then(([is, wants]) => { if (is !== wants) throw new Error(`a button is ${is}; this view's is ${wants}`); });
+
+    await place(page, 'families');
+    await tab(page, 'Contact');
+    const ways = main.getByRole('group', { name: 'Parent Contact' }).getByRole('button');
+    await ways.first().waitFor({ timeout: WAIT });
+    if ((await ways.allInnerTexts()).join('|') !== 'Contacts|Message a family') throw new Error(`Contact offers ${await ways.allInnerTexts()}`);
+    await tab(page, 'Points & passes');
+    await chooseClass(page, 'c-alg2-p3');
+    await main.getByRole('heading', { name: /^Class rewards/ }).waitFor({ timeout: WAIT });
+    await main.getByText(/Late Passes this marking period/).waitFor({ timeout: WAIT });
+    await pictures('Points & passes');
+    await plain(main.getByRole('button', { name: 'Add a reward' }), 'tw-btn');
+    await plain(main.getByRole('button', { name: 'Save rewards' }), 'tw-btn tw-btn--primary');
+    await done('names-points');
+    await place(page, 'grading');
+    await tab(page, 'Gradebook');
+    await titled('Gradebook');
+    const details = main.getByRole('button', { name: /Details/ }).first();
+    await details.waitFor({ timeout: WAIT });
+    await main.getByText(/Late Passes this marking period/).waitFor({ timeout: WAIT });
+    await pictures('the Gradebook');
+    await plain(details, 'tw-btn');
+    await done('names-gradebook');
+    await tab(page, 'Mastery');
+    await titled('Mastery');
+    await place(page, 'setup');
+    await tab(page, 'Schedule');
+    await titled('Schedule');
+    await place(page, 'plan');
+    await tab(page, 'Assignments');
+    const all = main.locator('label', { hasText: 'Select all' });
+    await all.waitFor({ timeout: WAIT });
+    const [label, beside] = await all.evaluate((node) => [node, node.querySelector('.mm-beside')].map((entry) => parseFloat(getComputedStyle(entry).fontWeight)));
+    if (!(beside < label)) throw new Error('the words beside "Select all" are as loud as it');
+    await pictures('Assignments');
+    await main.getByPlaceholder(/Search assignments/).fill('zzz');
+    await main.getByText(/No assignments match/).waitFor({ timeout: WAIT });
+    await pictures('an empty search');
+    await done('names-assignments');
+
+    // The classic view keeps its titles, its pictures and its three Contact buttons.
+    await page.locator('summary[aria-label="Account menu"]').click();
+    await page.getByRole('button', { name: 'Classic view', exact: true }).click();
+    const open = (name) => page.locator('nav, aside').getByRole('button', { name }).first().evaluate((button) => button.click());
+    await open(/Parent Contacts$/);
+    await main.getByRole('group', { name: 'Parent Contact' }).getByRole('button', { name: 'Failure notices' }).waitFor({ timeout: WAIT });
+    await open(/TEKS & Mastery$/);
+    await main.getByRole('heading', { name: 'Texas Math TEKS & Mastery', exact: true }).waitFor({ timeout: WAIT });
+    await open(/Grades$/);
+    await main.getByRole('heading', { name: 'Gradebook and Evidence', exact: true }).waitFor({ timeout: WAIT });
+  }],
   ['productivity', 'To review reads the class\'s sessions: the quiet one is listed, and Dismiss settles it', async (page, done) => {
     await place(page, 'grading');
     await tab(page, 'To review');

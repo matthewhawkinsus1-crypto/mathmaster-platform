@@ -116,6 +116,10 @@ export default function NewViewScreens({ w, part = null, given = null }) {
   const openStudentWork = (classId, assignmentId, studentId) => handOff.openGradebookFor(classId, assignmentId, studentId);
   return (
     <Suspense fallback={<p role="status" className="tn-opening">Opening…</p>}>
+      {/* The Gradebook and Schedule are the classic screens, drawn after this by the workspace. This title hides theirs (teacherNext.css .tn-tab-title). */}
+      {teacherTab === 'grades' && !screen && <h2 className="tn-tab-title">Gradebook</h2>}
+      {teacherTab === 'classes' && !screen && <h2 className="tn-tab-title">Schedule</h2>}
+
       {screen === 'home' && w.home && (
         <NewTeacherHome
           homeProps={w.home}
