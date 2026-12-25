@@ -2,6 +2,26 @@
 
 Branch `claude/lane-keyboard-names-new-views`. Audit: audit three. Newest entry on top.
 
+## 25 December 2026, 21:11 UTC: the four on `92c7fee40ce2` have run everything asked. They wait for the owner (KN1 to KN5), and `app-urls` is red on that base without them
+
+Files, hashes and trees: the table in the next entry, unchanged. **Audit three CONFIRMED all four there, 20:13 UTC,** the mended title case among them (end tree `6a760ca4498a`).
+
+| Ran on tree `6a760ca4498a`, sealed rig, no alarm | Result |
+| --- | --- |
+| `polish-screens` | pass |
+| `browser-accessibility-ratchet` | pass; 76 of 76 cases in `accessibilityFixes.mjs`, this lane's 11 among them |
+| `teacher-new-view` | pass |
+| `app-urls` | **FAIL, one command of its 19: `testInClassJourneys.mjs`, 3 of 72 steps. Not these patches': the base alone fails the same 3 steps** |
+| tests/tools | 2,165 of 2,165 |
+| Near platform tests; ledger; lint | 924 of 924; 0; 0 |
+| First load by content | sign-in 0, student Home 0, teacher Home **+16 bytes** (18 on the earlier base); the budget check passes |
+
+**The red on the base.** `51d521e87` ("On a phone, one who has not started is one line in the live room", row 641) folds each such student's card on a phone. Main's `testInClassJourneys.mjs`, line 85, counts "Check the device" six times in the usual view and finds it folded away: "phone, usual view" with no class time set, open for four days, and the day after the Test. Nothing here was changed for it. It belongs to whoever holds row 641 and that check.
+
+**Passed on the cut before (tree `6d1be7be6276`, base `3ddc815015ae`) and not run again on this base:** `teacher`, `private-controls`, `browser-accessibility-new-teacher-view`, `browser-accessibility-keyboard-and-names`, `pass3-student-screens-2`. `app-urls` passed there in full too. The planner names more jobs for these files than the nine this lane ran; the rest (large text, keyboard sweeps, themes, Work View and others) were not run.
+
+**Not run:** the whole platform suite, CI's plain checks beyond those named, Safari, Firefox, a screen reader.
+
 ## 25 December 2026, 20:05 UTC: all four on the second joined set, `92c7fee40ce24baabbc5dcf44386c213a37c425c` (tree `4332f4695177`), at the lanes lead's word. NOT READY YET: four browser jobs run on this tree next, first load on this base and tests/tools are owed, the owner has not answered
 
 | File in `slice-patches/` | sha256 | Tree after it | Audit three, on `3ddc815015ae` |
@@ -101,7 +121,7 @@ Apply in this order. 1, 2 and 3 also apply alone; 4 needs 1 under it. No server 
 | KN2 | 2 (OWNER-GATED) | May a screen reader hear "Reset PIN for" with the student's name, "Send now for" with the class, and so on, where it now hears the same words many times? Nothing on the screen changes; it reaches both teacher views | Yes |
 | KN3 | 3 (OWNER-GATED) | May Find tell a screen reader how many results there are and which one is chosen? Nothing on the screen changes; both teacher views | Yes |
 | KN4 | 4 (OWNER-GATED) | In the new teacher view, may the browser tab say "Contact" and "Outlook", as the screen does, in place of "Parent Contacts" and "Grade Transfer"? | Yes |
-| KN5 | 2 (OWNER-GATED) | May teacher Home be 18 bytes larger to open, so a screen reader says which lesson each group of buttons is for? | Yes |
+| KN5 | 2 (OWNER-GATED) | May teacher Home be 16 bytes larger to open, so a screen reader says which lesson each group of buttons is for? | Yes |
 
 ## Polish notes
 
