@@ -896,6 +896,41 @@ Ledger from the base in one step: 0 after 20, 0 after 24; order test 14 of 14 at
 - Running: every student-screen browser gate, because a driver that submits one wrong answer twice would now meet the question.
 - Pictures: `on-second-set/pictures/row-514-today-second-press-used-a-try.jpg` (a laptop, after the second press) and `row-514-proposed-it-asks.jpg` (a phone).
 
+### On the third set, `1d0c8fcc1c88` (25 December, 22:52 UTC): all twenty-six apply, nine cut again for ledger records only
+
+Base by the lanes lead's note of 22:38 UTC: `claude/pr-third-set-25-december` (#1015), commit `1d0c8fcc1c88495a7b2b5031a8b34150ae78fa4a`, tree `8ef06aa10ad9`. **Folder `slice-patches/student-screens/on-third-set/`; it takes the place of `on-second-set/`.** 17 and 18 land together. In the nine cut again, code, note and test lines are the same as before.
+
+| File | sha256 | | Tree after it |
+| --- | --- | --- | --- |
+| 01-ROW-24-YOUR-ANSWER | `8f0e85e6a60ae542dcf0029dd3c47a33854784e16da39ba6c0710d1b0404f7bc` | unchanged | `e96f8b664b78` |
+| 02-ROW-246-RADICAL-FACTORS | `fa65b270749c2e68115bafd0c9d5ad127116d8f35417e90191daf6d14cf2302e` | unchanged | `36ebb7829751` |
+| 03-INTERVAL-KEEPS-BOTH-ENDS | `b56985893d5c43bf123b2d8369c8b93cef7dfecbeba01506d906805ad3f026f4` | unchanged | `0d53791f04cc` |
+| 04-ROW-235-PATH-COULD-NOT | `81375b6e167264355a9d02ff436737208889a9011870782e0508c03ec930d8c8` | unchanged | `69fda69a96ea` |
+| 05-ROW-266-TEST-NOT-TAKEN | `74e09b6e55379baf9a13f1319fed645abd9fe7ef720276ec929a16373bf104b9` | unchanged | `adf274f37246` |
+| 06-F57-TAB-WHILE-LOADING | `48d8d8abd227bf430bdd74655a9df2f97301ac818f4859db41aa063fb6da19bf` | unchanged | `734c6e3bd123` |
+| 07-BLANK-POWER-RAISED-AFTER-INTERVAL | `b198799a048aef88329176090a9a0d8af5ed221d01605f65ab4a6e004d5d01b4` | unchanged | `c21683baa91e` |
+| 08-REWARDS-WAITING-BUTTON | `714d5f27a9a7caf69f0bdbff8a4ab53d5c697d30a2ca4d644d4ff04398a39063` | unchanged | `990e90e7c096` |
+| 09-S6-PRACTICE-IN-RECOVERY | `873af2e4cda873804802df2849088217ed0363f63092ce44cc5670fba8d58591` | unchanged | `df74023a38ba` |
+| 10-N96-SECTION-NAMES-WHOLE | `e4e4fb2c4c4a4574abc5bba15b647601cc4c36863e5a23852faf08b23ee7b919` | unchanged | `190892049e7e` |
+| 11-FOCUS-ON-ONE-BOX | `88f536f0345bcfbdc6f333646f9ce85bfd29cfe7aa2e26fb120df7b283e3bd6b` | cut again, ledger records | `f82e80aa766f` |
+| 12-ROW-180-WAITING-BUTTONS | `c60c4e57986ecdb5198e9c4ec8df772e1332c779483e6d9021d42945f59d3eb0` | cut again, ledger records | `2603dcffe494` |
+| 13-PHONE-TASK-FRACTION | `43249d140afb2d30b00b8288d809162c8e82e14015b278e01b0ae60e870a84e2` | unchanged | `fbb9082c056b` |
+| 14-ROW-109-LIVE-NOT-CORRECT | `f900fea51e0d5c548afd524222743138dfe3ca7365b522d6647be21bea4b9a3d` | cut again, ledger records | `361794677796` |
+| 15-ROW-368-PATH-SAYS-NOT-CORRECT | `dc7f2fab4fe42389e45b649c0422881a1a6e7918bccb88109fd98607ba94e554` | unchanged | `9e9f90974563` |
+| 16-ROW-23-ONE-CONTINUE | `e6202e9eb9692f1aa65efc5009e22183b4d066e6a5c968344ab39d1b5eeb6394` | cut again, ledger records | `29aecd859fe4` |
+| 17-PATH-MENU-AT-THE-LEFT | `7c99d11da0199f72a6f90c23ba4500a95c98b21c674fed8dbd188a025ddc63ce` | cut again, ledger records | `7505304e644d` |
+| 18-ROW-416-PATH-TABS-ONE-ROW | `65e27c52e1cd87f66123bfe032c4d45adbdb8d6634ff20339af5351c93eab97e` | cut again, ledger records | `d784e91938fd` |
+| 19-HISTORY-NO-ANSWERS-YET | `4850dd54b8a3dea85547b0154b9241d9ee46cf943919905168bcab84dee13406` | unchanged | `35c7f1233b96` |
+| 20-ROW-212-PRACTICE-SPELLING | `1cefc7bcc2e6c8fa86c428bdbc5cccc4aee8fbda10002d9d0fde6f7c39571ee2` | cut again, ledger records | `ca0747b13ee9` |
+| 20b-S6-NO-PRACTISE-LEFT | `dab5e2eb5452e9da8e217c921962f1e11244117afb13772a9fb9b572fb3b80a8` | unchanged | `1c0363866915` |
+| 21-WORDS-START-AT-THE-LEFT | `4d723cd3c82748f06bf84d5081cf78b6988d3c45cdd4ee66f503d66e704c8c69` | unchanged | `2f5624536c14` |
+| 22-ROW-210-ROUND-NOT-DRAWN | `59badf4c630d3b2f0540553cba2ae897b33da7ffb7eca6f54fab179e6f53e18a` | cut again, ledger records | `f57e924c8833` |
+| 23-ROW-286-NO-GRAPH-PRAISED | `417cd606735000fb3bae350b04df4563d40236a5fef4b3555e346104a3847a7f` | unchanged | `d07545c20cb3` |
+| 24-ROW-261-PHONE-DIGIT-PAD | `8317c03542f311722ca6be4b60b84163fd8fb6c1a094be19004fb81695da42d8` | unchanged | `1fe68353be1f` |
+| 25-ROW-514-UNCHANGED-ANSWER-ASKS-AFTER-HELD-ENTER | `7d25e450b8668363e30e48e1f96b41694498efbbcada811801d06f67441e3d60` | cut again, ledger records | `837bb637d176` |
+
+25 does not stand on 21 to 24: it goes on after approved 20b and the accessibility lane's held-Enter patch (`c03a0d89f754` for this base). Ledger from the base in one step: 0 after 20b, after 24, and after 25; order test 14 of 14 after each. The nearby platform tests are running on `1fe68353be1f`.
+
 ## Polish notes
 
 | where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |

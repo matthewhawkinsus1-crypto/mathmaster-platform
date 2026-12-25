@@ -1,0 +1,239 @@
+From 47c34fb082dc59cd7441d824cf0c58b78cc260ef Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 22:44:25 +0000
+Subject: [PATCH] One Continue button when a section is finished
+
+Cut again on 1d0c8fcc1c88; its ledger records joined with main's.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNrjX5RPPPVm3uWqWv
+---
+ .../notes/student-screens-one-continue.md     | 16 +++++++++++++
+ docs/plans/switch-ledger/src/App.css.json     |  2 ++
+ .../switch-ledger/src/QuestionEngine.jsx.json |  2 ++
+ .../interaction/closedQuestionEnter.js.json   |  1 +
+ src/App.css                                   | 23 -------------------
+ src/QuestionEngine.jsx                        |  8 +++----
+ .../interaction/closedQuestionEnter.js        |  1 -
+ .../submitAndFinishJourneys.mjs               |  4 ++++
+ .../sectionCompletionAchievement.test.mjs     |  6 ++++-
+ tests/platform/submitAndFinish.test.mjs       | 19 ++++++++++++++-
+ 10 files changed, 51 insertions(+), 31 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/student-screens-one-continue.md
+
+diff --git a/docs/plans/switch-ledger/notes/student-screens-one-continue.md b/docs/plans/switch-ledger/notes/student-screens-one-continue.md
+new file mode 100644
+index 000000000..fc107f767
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/student-screens-one-continue.md
+@@ -0,0 +1,16 @@
++# One Continue button when a section is finished (lane: polish student screens, walk rows 23 and 256)
++
++Box **a**, a visible change with no switch. **Waits for the owner's yes.**
++
++**Where:** the gold card a student gets when they finish a Warm-Up, Classwork, Practice or Exit Ticket.
++
++| | Today | Proposed |
++| --- | --- | --- |
++| On the gold card | a blue "Continue to Classwork →" button, with the same button in the bar just below | the words "Next: Classwork"; the bar keeps the one button |
++| A section of one question | You completed all 1 Warm-Up question. | You finished the Warm-Up question. |
++
++**What does not change:** the bar's button, where it goes, Enter to continue and the line that says so, the card itself, and the words for two or more questions.
++
++**The big blue "Next Question" card** between questions is also a second copy of the bar's button. It is not touched here.
++
++Held by `tests/platform/submitAndFinish.test.mjs` and `tests/browser/teacherWorkflow/submitAndFinishJourneys.mjs`.
+diff --git a/docs/plans/switch-ledger/src/App.css.json b/docs/plans/switch-ledger/src/App.css.json
+index ddee8c4e2..ff8684687 100644
+--- a/docs/plans/switch-ledger/src/App.css.json
++++ b/docs/plans/switch-ledger/src/App.css.json
+@@ -2,12 +2,14 @@
+ {"key":"0986ddd6d4f5d784","at":"+352,0","box":"a","what":"NEEDS THE OWNER'S YES. F37: the wrapper's own 120%, which the question never read, goes"},
+ {"key":"0af6b0345b33e6da","at":"+2053,2","box":"a","what":"A phone’s “Show progress” grows with its words (polish walk row 412); waits for the owner's yes; notes/show-progress-at-large-text.md"},
+ {"key":"3068db8a6c412ab1","at":"+1046,0","box":"c","what":"Styles of an old compact menu's parts, which no screen draws, are removed"},
++{"key":"5986edadee0f95cf","at":"+2432,0","box":"a","what":"NEEDS THE OWNER'S YES: the finished-section card says what is next and leaves the one Continue button to the bar (notes/student-screens-one-continue.md)"},
+ {"key":"643e06a65e1b9885","at":"+1970,6","box":"a","what":"The Warm-Up band no longer covers the navigator, for the owner's yes (notes/warmup-band-covers-nothing.md)"},
+ {"key":"6c0f40df297530e8","at":"+363,11","box":"a","what":"NEEDS THE OWNER'S YES. F39: the edges are the theme's strongest colour, not black in both themes (WCAG 1.4.11)"},
+ {"key":"8192f5058d043c3f","at":"+2670","box":"a","what":"The pinned task card and work bar have clean edges, for the owner's yes (notes/pinned-bars-clean-edges.md)"},
+ {"key":"84c6cd19f40ab083","at":"+2735","box":"a","what":"A closed section’s answer box looks closed (polish walk row 322); waits for the owner's yes; notes/closed-section-looks-closed.md"},
+ {"key":"a13b5f86d2f948b3","at":"+1107,0","box":"c","what":"Styles of an old compact menu's parts, which no screen draws, are removed"},
+ {"key":"a3ef2ba257454043","at":"+1982,6","box":"a","what":"NEEDS THE OWNER'S YES. F6: \"More\" does not shrink (WCAG 1.4.4)"},
++{"key":"baf3fb5ba540052c","at":"+2392,0","box":"a","what":"NEEDS THE OWNER'S YES: the finished-section card says what is next and leaves the one Continue button to the bar (notes/student-screens-one-continue.md)"},
+ {"key":"bfc379e1a968402a","at":"+1977","box":"a","what":"The Warm-Up band no longer covers the navigator, for the owner's yes (notes/warmup-band-covers-nothing.md)"},
+ {"key":"c50b89d28ee1ccf6","at":"+881,2","box":"a","what":"The pinned task card and work bar have clean edges, for the owner's yes (notes/pinned-bars-clean-edges.md)"},
+ {"key":"d2f6ad3fa92e76df","at":"+2694,0","box":"a","what":"The pinned task card and work bar have clean edges, for the owner's yes (notes/pinned-bars-clean-edges.md)"},
+diff --git a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
+index 9e316218a..8b22ad719 100644
+--- a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
++++ b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
+@@ -5,6 +5,7 @@
+ {"key":"0977152ac8a1f848","at":"+2632,2","box":"a","what":"NEEDS THE OWNER'S YES: the focus line is named only where there is another part to rule out (notes/student-screens-focus-on.md)"},
+ {"key":"0c8bf20423f336ca","at":"+2085","box":"d","what":"A question's dialog (start over, start fresh, new problem), answered after the student has left the question, clears nothing: it cleared the work they had left (notes/question-dialog-after-leaving.md)"},
+ {"key":"122a0c8a275b6482","at":"+4154","box":"a","what":"A closed section’s answer box looks closed (polish walk row 322); waits for the owner's yes; notes/closed-section-looks-closed.md"},
++{"key":"123fdffa64bc3977","at":"+3809","box":"a","what":"NEEDS THE OWNER'S YES: the finished-section card says what is next and leaves the one Continue button to the bar (notes/student-screens-one-continue.md)"},
+ {"key":"19be1ece0cc775e4","at":"+4069","box":"a","what":"No stamp over a right answer, and \"Correct\" on coming back, approved by the owner (Q347, Q384; notes/no-stamp-over-answer.md)"},
+ {"key":"1df9e3ed4f1f5ddd","at":"+4238,3","box":"a","what":"One Next button on a closed question, for the owner's yes (notes/one-next-button.md)"},
+ {"key":"1e2ab30ab30a9b5a","at":"+3616,7","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
+@@ -39,6 +40,7 @@
+ {"key":"c46347f56f433397","at":"+2128,5","box":"a","what":"owner's yes to Q319, 23 December: a saved scratchpad drawing is there when it is opened again in My Math Path, Corrections and Recovery (notes/scratchpad-kept.md). Tests: scratchpadKept.test.mjs, scratchpadKept.mjs"},
+ {"key":"ccc2aa304f756847","at":"+3842","box":"a","what":"One Next button on a closed question, for the owner's yes (notes/one-next-button.md)"},
+ {"key":"d56131cb1ecc600c","at":"+3320","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
++{"key":"d5804daee16488d3","at":"+3813,2","box":"a","what":"NEEDS THE OWNER'S YES: the finished-section card says what is next and leaves the one Continue button to the bar (notes/student-screens-one-continue.md)"},
+ {"key":"d780d06c7d9183f7","at":"+2018,8","box":"d","what":"A question's dialog (start over, start fresh, new problem), answered after the student has left the question, clears nothing: it cleared the work they had left (notes/question-dialog-after-leaving.md)"},
+ {"key":"dad7366c6c20e4e8","at":"+385,0","box":"a","what":"One Next button on a closed question, for the owner's yes (notes/one-next-button.md)"},
+ {"key":"db41f903e2c57a05","at":"+3628,2","box":"a","what":"no tilted Correct over the student's answer, for the owner's yes (notes/no-stamp-over-answer.md)"},
+diff --git a/docs/plans/switch-ledger/src/platform/interaction/closedQuestionEnter.js.json b/docs/plans/switch-ledger/src/platform/interaction/closedQuestionEnter.js.json
+index 04fadb958..f2debb919 100644
+--- a/docs/plans/switch-ledger/src/platform/interaction/closedQuestionEnter.js.json
++++ b/docs/plans/switch-ledger/src/platform/interaction/closedQuestionEnter.js.json
+@@ -1,3 +1,4 @@
+ [
++{"key":"652cd5540a50c964","at":"+17,0","box":"a","what":"NEEDS THE OWNER'S YES: the finished-section card says what is next and leaves the one Continue button to the bar (notes/student-screens-one-continue.md)"},
+ {"key":"7154d69b18fa4638","at":"+16,0","box":"a","what":"One Next button on a closed question, for the owner's yes (notes/one-next-button.md)"}
+ ]
+diff --git a/src/App.css b/src/App.css
+index 9e67f4874..6f6bfd16e 100644
+--- a/src/App.css
++++ b/src/App.css
+@@ -2368,28 +2368,6 @@ body:has(.staar-shell) .mathmaster-warmup-banner.is-in-assignment {
+   font-weight: 750;
+ }
+ 
+-.mathmaster-section-completion-continue {
+-  min-height: 50px;
+-  padding: 10px 14px;
+-  display: inline-flex;
+-  align-items: center;
+-  justify-content: center;
+-  gap: 10px;
+-  border: 2px solid #174ea6;
+-  border-radius: 12px;
+-  background: #1a73e8;
+-  color: #fff;
+-  font-size: calc(14 * var(--mm-px));
+-  font-weight: 950;
+-  cursor: pointer;
+-  box-shadow: 0 5px 14px rgba(26, 115, 232, 0.24);
+-}
+-
+-.mathmaster-section-completion-continue span:last-child {
+-  font-size: calc(23 * var(--mm-px));
+-  line-height: 1;
+-}
+-
+ .mathmaster-section-completion-done {
+   max-width: 190px;
+   padding: 8px 10px;
+@@ -2430,7 +2408,6 @@ body:has(.staar-shell) .mathmaster-warmup-banner.is-in-assignment {
+     font-size: calc(18 * var(--mm-px));
+   }
+ 
+-  .mathmaster-section-completion-continue,
+   .mathmaster-section-completion-done {
+     grid-column: 1 / -1;
+     width: 100%;
+diff --git a/src/QuestionEngine.jsx b/src/QuestionEngine.jsx
+index 2f96bb6ba..bf6775c77 100644
+--- a/src/QuestionEngine.jsx
++++ b/src/QuestionEngine.jsx
+@@ -3905,14 +3905,12 @@ function QuestionEngineBody({
+           <div className="mathmaster-section-completion-copy">
+             <span>Section milestone</span>
+             <strong>{String(sectionLabel || 'Section').toUpperCase()} COMPLETE</strong>
+-            <small>You completed all {sectionQuestionCount || ''} {sectionLabel || 'section'} question{Number(sectionQuestionCount) === 1 ? '' : 's'}.</small>
++            <small>{Number(sectionQuestionCount) === 1 ? `You finished the ${sectionLabel || 'section'} question.` : `You completed all ${sectionQuestionCount || ''} ${sectionLabel || 'section'} questions.`}</small>
+           </div>
+           {typeof onContinueSection === 'function' ? (
+             <div className="mathmaster-section-completion-actions">
+-              <button type="button" onClick={onContinueSection} aria-keyshortcuts="Enter" className="mathmaster-section-completion-continue">
+-                <span>Continue to {continueSectionLabel || 'next section'}</span>
+-                <span aria-hidden="true">→</span>
+-              </button>
++              {/* The one Continue button is in the action bar, where Submit was; a phone's says only "Continue". */}
++              <strong>Next: {continueSectionLabel || 'next section'}</strong>
+               <small style={{ display: 'block', marginTop: 6, color: 'var(--mm-text-muted)', fontWeight: 750, textAlign: 'center' }}>{ENTER_TO_CONTINUE_HINT}</small>
+             </div>
+           ) : (
+diff --git a/src/platform/interaction/closedQuestionEnter.js b/src/platform/interaction/closedQuestionEnter.js
+index b9129b19f..960980f5b 100644
+--- a/src/platform/interaction/closedQuestionEnter.js
++++ b/src/platform/interaction/closedQuestionEnter.js
+@@ -14,7 +14,6 @@
+  */
+ export const CLOSED_QUESTION_WAY_ON_SELECTOR = [
+   '.mathmaster-bar-continue',
+-  '.mathmaster-section-completion-continue',
+   '.mathmaster-go-back-question',
+ ].join(', ');
+ 
+diff --git a/tests/browser/teacherWorkflow/submitAndFinishJourneys.mjs b/tests/browser/teacherWorkflow/submitAndFinishJourneys.mjs
+index 1b1974636..5cd75375f 100644
+--- a/tests/browser/teacherWorkflow/submitAndFinishJourneys.mjs
++++ b/tests/browser/teacherWorkflow/submitAndFinishJourneys.mjs
+@@ -252,6 +252,10 @@ for (const device of DEVICES) {
+   await page.screenshot({ path: path.join(ARTIFACTS, `${device.name}-came-back.png`) });
+   const toResults = visibleButton(page, 'Continue to your results →');
+   check(await toResults.count() === 1, `${device.name}: the last open question done: Continue to your results`);
++  // Polish walk, row 23: one Continue button. The card above it says where it goes.
++  check(await page.getByRole('button', { name: /^Continue to your results/ }).filter({ visible: true }).count() === 1, `${device.name}: one Continue button on a finished section`, String(await page.getByRole('button', { name: /^Continue to your results/ }).filter({ visible: true }).count()));
++  const finishedCard = (await page.locator('.mathmaster-section-completion-card:visible').first().innerText()).replace(/\s+/g, ' ');
++  check(/Next: your results/.test(finishedCard) && !/all 1 /.test(finishedCard), `${device.name}: the finished card says what is next`, finishedCard);
+   await page.screenshot({ path: path.join(ARTIFACTS, `${device.name}-finished.png`) });
+   if (await toResults.count()) await toResults.click();
+   await settle(page, 2000);
+diff --git a/tests/platform/sectionCompletionAchievement.test.mjs b/tests/platform/sectionCompletionAchievement.test.mjs
+index 0d46f78c5..60a359587 100644
+--- a/tests/platform/sectionCompletionAchievement.test.mjs
++++ b/tests/platform/sectionCompletionAchievement.test.mjs
+@@ -51,7 +51,11 @@ test('completed section tabs communicate completion without color alone', () =>
+ test('finishing a section shows a milestone card and next available section action', () => {
+   assert.match(engine, /mathmaster-section-completion-card/);
+   assert.match(engine, /SECTION.*COMPLETE/i);
+-  assert.match(engine, /Continue to \{continueSectionLabel \|\| 'next section'\}/);
++  // The way on is the action bar's one button, named for where it goes; the card says what is next and has no second
++  // copy of the button (polish walk, row 23). Rendered: submitAndFinish.test.mjs.
++  assert.match(region(engine, 'const closedQuestionWayOn =', ': null;', 'the way on from a closed question'), /sectionComplete && typeof onContinueSection === 'function'\s*\? \{ kind: 'continue', label: `Continue to \$\{continueSectionLabel \|\| 'next section'\} →`, onClick: onContinueSection \}/);
++  assert.match(engine, /const barContinueAction = closedQuestionWayOn;/);
++  assert.match(engine, /<strong>Next: \{continueSectionLabel \|\| 'next section'\}<\/strong>/);
+   assert.match(app, /nextAvailableIncompleteSection/);
+   // The action continues to the next section with work left, or — with none
+   // left — hands off to Up next / results (assignmentHandoff.js); it is wired
+diff --git a/tests/platform/submitAndFinish.test.mjs b/tests/platform/submitAndFinish.test.mjs
+index e82cb872f..36faa7d2f 100644
+--- a/tests/platform/submitAndFinish.test.mjs
++++ b/tests/platform/submitAndFinish.test.mjs
+@@ -378,6 +378,23 @@ test('a section that ends on a miss gets its complete card, after the worked sol
+   assert.match(decode(html), /class="mathmaster-bar-continue" data-way-on="continue" aria-label="Continue to your results →"/);
+   const cardTag = html.slice(html.lastIndexOf('<section', card), html.indexOf('>', card));
+   assert.doesNotMatch(cardTag, /role="status"/, 'not a second live region');
++  // One way on (polish walk, row 23): the bar's button. The card says where it goes and has no button of its own.
++  const cardHtml = decode(html.slice(card, html.indexOf('</section>', card))).replace(/<!-- -->/g, '');
++  assert.doesNotMatch(cardHtml, /<button/);
++  assert.match(cardHtml, /Next: your results</);
++});
++
++test('the complete card counts one question as one', async () => {
++  const words = async (sectionQuestionCount) => {
++    const { html } = await renderEngine({
++      role: 'practice',
++      record: { status: 'expired', attemptCount: 3, totalAttempts: 3 },
++      props: { ...closedProps, sectionComplete: true, sectionQuestionCount, onContinueSection: () => {} },
++    });
++    return decode(html).replace(/<!-- -->/g, '');
++  };
++  assert.match(await words(1), /You finished the Practice question\./);
++  assert.match(await words(4), /You completed all 4 Practice questions\./);
+ });
+ 
+ test('nothing ahead and a question skipped: the bar and a card offer the way back, with the Enter shortcut', async () => {
+@@ -574,7 +591,7 @@ test('Enter on a closed question goes on only from the page or plain content; ev
+     'contenteditable': el('div', { attrs: { contenteditable: 'true' } }),
+   };
+   for (const [name, target] of Object.entries(kept)) assert.equal(closedQuestionEnterAction(target), 'control', name);
+-  for (const className of ['mathmaster-bar-continue', 'mathmaster-section-completion-continue', 'mathmaster-go-back-question']) {
++  for (const className of ['mathmaster-bar-continue', 'mathmaster-go-back-question']) {
+     assert.equal(closedQuestionEnterAction(el('button', { className })), 'own', `${className}: its own click goes on, once`);
+     assert.equal(closedQuestionEnterAction(el('span', { parent: el('button', { className }) })), 'own');
+   }
+-- 
+2.43.0
+

@@ -1,0 +1,87 @@
+From 44b428e5aed0bf207e0dd3a3828c92ca29a10d6d Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 22:47:47 +0000
+Subject: [PATCH] Live Challenge: a round that cannot be drawn speaks to the
+ student
+
+Cut again on 6dadec98742e; its ledger records joined with main's.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNrjX5RPPPVm3uWqWv
+---
+ .../notes/student-screens-round-not-drawn.md     | 16 ++++++++++++++++
+ .../LiveChallengeFieldQuestion.jsx.json          |  2 ++
+ .../liveChallenge/LiveChallengeFieldQuestion.jsx |  3 +--
+ .../liveChallengeChoiceRadioGroup.test.mjs       |  7 +++++++
+ 4 files changed, 26 insertions(+), 2 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/student-screens-round-not-drawn.md
+
+diff --git a/docs/plans/switch-ledger/notes/student-screens-round-not-drawn.md b/docs/plans/switch-ledger/notes/student-screens-round-not-drawn.md
+new file mode 100644
+index 000000000..19afcbe5f
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/student-screens-round-not-drawn.md
+@@ -0,0 +1,16 @@
++# Live Challenge: a round the screen cannot draw (lane: polish student screens, walk row 210)
++
++Box **a**, a visible change with no switch. **Waits for the owner's yes.**
++
++**Where:** a student's screen in Live Challenge, only if a round holds a question it has no way to answer. The questions Live Challenge picks itself never reach this.
++
++| Today | Proposed |
++| --- | --- |
++| This question cannot be answered safely in Live Challenge. Replace this round before students play. | This question can’t be answered here. Tell your teacher. |
++| a red label, "Invalid for Live Challenge" | no label |
++
++Today's words are for a teacher. Only students see this screen.
++
++**What does not change:** when it is shown, the question's own words above it, and the round.
++
++Held by `tests/platform/liveChallengeChoiceRadioGroup.test.mjs`.
+diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeFieldQuestion.jsx.json b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeFieldQuestion.jsx.json
+index bb389ac58..58175716e 100644
+--- a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeFieldQuestion.jsx.json
++++ b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeFieldQuestion.jsx.json
+@@ -1,4 +1,6 @@
+ [
++{"key":"043bd719703e65e1","at":"+267,0","box":"a","what":"NEEDS THE OWNER'S YES: words for a student, not a teacher (notes/student-screens-round-not-drawn.md)"},
++{"key":"061173575658a5b2","at":"+273","box":"a","what":"NEEDS THE OWNER'S YES: words for a student, not a teacher (notes/student-screens-round-not-drawn.md)"},
+ {"key":"a9004964d4f63696","at":"+330","box":"a","what":"NEEDS THE OWNER'S YES: a waiting button is dark grey on pale grey, not white (notes/student-screens-waiting-buttons.md)"},
+ {"key":"e2e76238f11b194d","at":"+4","box":"d","what":"Live Challenge: the student screen, projector and console draw the question's table, graph, steps or equation"},
+ {"key":"fa1cdd733b55551d","at":"+290,3","box":"d","what":"Live Challenge: the student screen, projector and console draw the question's table, graph, steps or equation"}
+diff --git a/src/components/liveChallenge/LiveChallengeFieldQuestion.jsx b/src/components/liveChallenge/LiveChallengeFieldQuestion.jsx
+index c2a37bd97..a7c651b96 100644
+--- a/src/components/liveChallenge/LiveChallengeFieldQuestion.jsx
++++ b/src/components/liveChallenge/LiveChallengeFieldQuestion.jsx
+@@ -266,13 +266,12 @@ function LiveChallengeFieldQuestionView({ question, disabled, onSubmit }) {
+       <section style={{ padding: 20, borderRadius: 14, background: 'var(--mm-surface)', border: '2px solid #d93025', textAlign: 'left' }}>
+         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+           <div style={{ color: 'var(--mm-primary-text)', fontSize: 'calc(12 * var(--mm-px))', fontWeight: 900, textTransform: 'uppercase' }}>{question?.teksCode || 'Live Challenge'}</div>
+-          <ResponseBadge readiness={readiness} />
+         </div>
+         <MathText as="h2" style={{ margin: '8px 0 14px', whiteSpace: 'pre-wrap', lineHeight: 1.45, fontSize: 'calc(22 * var(--mm-px))' }}>
+           {question?.prompt}
+         </MathText>
+         <div role="alert" style={{ padding: 13, borderRadius: 9, background: 'var(--mm-error-bg)', color: 'var(--mm-error-text)', fontWeight: 900 }}>
+-          This question cannot be answered safely in Live Challenge. Replace this round before students play.
++          This question can’t be answered here. Tell your teacher.
+         </div>
+       </section>
+     );
+diff --git a/tests/platform/liveChallengeChoiceRadioGroup.test.mjs b/tests/platform/liveChallengeChoiceRadioGroup.test.mjs
+index a6517f2ca..3d5517cd3 100644
+--- a/tests/platform/liveChallengeChoiceRadioGroup.test.mjs
++++ b/tests/platform/liveChallengeChoiceRadioGroup.test.mjs
+@@ -94,3 +94,10 @@ test('after Lock In, focus goes to the "locked in" note, not <body>', () => {
+   const note = region(view, 'data-mm-lock-status', '</p>', 'the lock note');
+   assert.doesNotMatch(note, /correct|wrong|incorrect|answer is \{|solution/i);
+ });
++
++// Polish walk, row 210: only a student sees this card, and it told them to replace the round.
++test('a round the screen cannot draw speaks to the student, not to the teacher', () => {
++  const card = region(executableSource(componentSource('src/components/liveChallenge/LiveChallengeFieldQuestion.jsx')), 'if (!readiness.eligible) {', '</section>', 'the card for a round with no way to answer');
++  assert.match(card, /role="alert"[^>]*>\s*This question can’t be answered here\. Tell your teacher\.\s*</);
++  assert.doesNotMatch(card, /Replace this round|safely|ResponseBadge/);
++});
+-- 
+2.43.0
+
