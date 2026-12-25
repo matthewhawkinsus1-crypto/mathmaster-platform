@@ -4,7 +4,11 @@ Newest first. Rows are numbered as on the polish walk (`docs/handoffs/lanes/poli
 
 ## READY ON MAIN
 
-Nothing yet. Next, on the second joined set's head, `692792e8d1e6`: `slice-patches/polish-top-twenty/on-second-set/`, two commits, end tree `6758b274e758`. CI's jobs are running on the end tree; audit two has the new lines of the first. Audit three: the second CONFIRMED.
+Nothing yet. Next, on #1015's head `1d0c8fcc1c88`: `slice-patches/polish-top-twenty/on-third-set/`, two commits, end tree `46e151464815`. Three groups of CI's jobs are running there.
+
+## 2026-12-25, 22:43 UTC: on the third set
+
+The contacts set applies unchanged (`acd0b7073d8a`); rows 34 to 36 cut again for ledger records only (`c384ed976a26`). On the second set: five of six CI jobs PASS; `app-urls` red in one journey, which that set's next commit mends. Table and proof: `on-third-set/README.md`.
 
 ## 2026-12-25, 20:06 UTC: on the second joined set; a collision mended
 
