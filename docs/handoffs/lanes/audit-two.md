@@ -4,6 +4,8 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
+| **On #1013's head:** NEW-VIEWS-SCHOOL-HEIGHTS, third cut `8007ad2559e0…`, and its CI step `e6f8ed5dc936…` | **CONFIRMED: TAKE**, once the owner says yes (one question) and the lane's jobs are green; the CI step with the integrator's word. The only cuts to use |
+| **On #1013's head:** LIVE-CHALLENGE-LOCK-IN-SIGHT `2206bc0e6ad0…` | **NOT YET.** It helps, but in the app itself the button is still cut at 560 under a question of one line: the lane measured on a page without the student's name bar |
 | **On #1013's head:** chance failures, D4, second cut `bc55ca198373…`, tree `f849ea97352e`, tests only | **TAKE.** My change is in, in a better shape: the second missed press in a run stops it red at once. Replaces `0a33402f8d96` |
 | **On #1013's head:** question screen, SET-OF-ELEVEN `eb9784258a54…`, tree `4030d2a2fabd` | **TAKE**, once its browser jobs are green on that tree, one step apart: `newStudentViewSecureTest.mjs` is red on the base alone too, and not by this set |
 | Chance failures, D3, the TEAMS Unlink journey, `ab985cbd55e3…`, tests only | **TAKE.** Nothing is loosened. What it waits for is a small fault of the app's, below: real, but no person's hand is quick enough at any speed I tried |
@@ -18,7 +20,6 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 | **On main `ec2d0ec5700a`:** question screen, SET-OF-ELEVEN `e5b1e6dcc462…`, tree `801abf25f984` | **TAKE**, once the lane's browser jobs are green on that tree. All eleven have the owner's yes, and none shows more than its line |
 | **On main:** question screen, SET-OF-FIFTEEN, first cut `72f8933fe1d6…`, and ONE-SUBMIT-IN-WORK-VIEW `2703a335369f…` and `c2b3e6382b1d…` | **NOT YET.** One of main's own browser checks goes red. My CONFIRMED on `c2b3e6382b1d` is withdrawn. Replaced by `154b03351d92` and `4db7ac52c47f` |
 | **On main `ec2d0ec5700a`:** top twenty, ALL-contacts-and-follow-ups, third cut `3ee3e99925c4…`, tree `c256a11dc500` | **CONFIRMED: TAKE**, once the lane's jobs are green on that tree. The only cut to use; replaces `d0a27522bdd8` |
-| **On main `ec2d0ec5700a`:** NEW-VIEWS-SCHOOL-HEIGHTS, second cut `defc0d4e1638…`, tree `b97e65d9f73e` | **TAKE**, once the owner says yes (one question, below) and the lane's jobs are green. Its CI step `b47838eede86…` changes a workflow file: **TAKE**, with the integrator's word |
 | **On main:** chance failures, grader-fuzz-screen-applies-the-answer-form `6f25abf7efde…`, tests only, tree `94d861762ab7` | **TAKE.** It mends a false alarm and still goes red on a real disagreement |
 | **On main:** survey lane, PATH-BANK-REGRESSION-TOLERANCE `535ffcd67190…`, and its records join `34180721fdf1…` | **TAKE**, once the lane's jobs are green; the owner's yes is O10. The join only if it shares a pull request with the labels. Replaces `050909196cae` |
 | **On main:** the LETTER pair, `7dcef7d59c60…` then `7dd52be29e40…`, tree `fc48cf5e9e0d` | **CONFIRMED: TAKE**, once the lane's jobs and emulator suites are in. The owner's yes to the rule is O9, 25 December |
@@ -177,6 +178,38 @@ Seen in local builds with made-up data, at 1366x768, drawn in Inter. Newest firs
 | The same screen, after one scroll | Slices of the page show between the top bar, the question bar and the pinned task: half of "Transformations Lab" and half of the "Open Work View" button | yes | student | not known | the same |
 | Transformations Lab after a wrong Submit (one-question test page, not the app) | Two messages under each other say the same thing: "Not yet", then "Not quite" in a red box | no | student | `src/tools/transformations/TransformationsLab.jsx`, `feedbackBlock`; the red box's file is not known | one made-up match question |
 | Transformations Lab, Grab the Graph on, as the question opens | The names "vertex" and "arm" sit on the axis numbers and the target line | no | student | `src/tools/transformations/grab/GrabTheGraph.jsx`, `place` in `handle` (on the lane's branch) | the same |
+
+## School Chromebook heights on #1013's head: one confirmed, one not yet
+
+**Covers:** branch `claude/lane-chromebook-heights-new-views` at `ff8762b3e`. **#1013's head has moved,** from `3ddc815015ae` to `6a770f227557` (one line of one integration test). I applied everything on both.
+
+### NEW-VIEWS-SCHOOL-HEIGHTS, third cut: CONFIRMED
+
+`8007ad2559e096a421e0f3083703c878cb28f11ecf8f4a4342004e622efdb78f`: tree `30a32f5e80c4` on `3ddc815015ae`, the lane's; `de49c810b406` on `6a770f227557`. With the CI step `e6f8ed5dc936dc795bd2ed378e88793383660f76c757919c65fb951acb4b094c`: `0e52e7b48d51`, the lane's; `ef21238f9eff`.
+
+- No line of code, test or note differs from the cut I took. All 19 records keep key, box and reason. Ledger 0.
+- In the browser, with the new head's larger text: all 30 checks at the five heights pass.
+- **TAKE**, once the owner says yes to the question on the lane's page and the lane's jobs are green on this base.
+
+### LIVE-CHALLENGE-LOCK-IN-SIGHT: NOT YET
+
+`2206bc0e6ad0a3d993cdc7e586180c87aec390f1337e11738a95f324494eebb6`: tree `7bd7a4fe6955` on `3ddc815015ae`, the lane's; `2488ced11706` on `6a770f227557`. Ledger 0. Spacing only, in windows 640 tall or less and 769 wide or more.
+
+**It is a real fault and a real help. But what it says is not yet true in the app.** The lane measured on its test page, which draws the challenge alone. In the app the student's name bar, 39 pixels, stands above it. I opened a round in the app's own student screen, made-up school, outside addresses refused, and measured where "Lock In Answer" ends:
+
+| Question | 640 tall | 600 tall | 560 tall | Main, any height |
+| --- | --- | --- | --- | --- |
+| One line | 568, in sight | 568, in sight | **568, cut by 8** | 660 |
+| A question with a fraction | 582, in sight | 582, in sight | **582, cut by 22** | 671 |
+| Three lines | 625, in sight | 625, cut by 25 | 625, wholly below | 724 |
+
+By the lane's own figures (527 and 555) with the bar added, two lines would end at about 594 at 560: mostly out of sight.
+
+**What I ask for:**
+1. The spacing given back once more, about 10 pixels for one line and 35 for two, or the promise made smaller: in the note, the record, the picture and the owner's question, say what holds at 560 and what holds from 600.
+2. The driver's three checks made with the name bar on the page, or in the app's own screen (`tests/browser/liveChallengeChoiceKeyboard.mjs` opens a round there with no emulator), so that they go red on this cut at 560.
+
+**Nothing else wrong found:** no choice is cut and none overlaps another or the button, at ordinary text and at text a quarter larger; choices are never under 40 pixels; at 641 and 768 nothing moves. Today's student view only; I did not open the new one, the typed questions, or the emulator run.
 
 ## D4, second cut: TAKE
 
