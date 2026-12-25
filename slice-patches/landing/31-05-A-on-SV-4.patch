@@ -1,5 +1,5 @@
 diff --git a/.github/workflows/student-runtime-browser-gates.yml b/.github/workflows/student-runtime-browser-gates.yml
-index 52e1c51cf..049d73e15 100644
+index 96a5b268d..9b6423a7f 100644
 --- a/.github/workflows/student-runtime-browser-gates.yml
 +++ b/.github/workflows/student-runtime-browser-gates.yml
 @@ -677,6 +677,11 @@ jobs:
@@ -12,8 +12,8 @@ index 52e1c51cf..049d73e15 100644
 +          PLAYWRIGHT_MODULE: playwright
 +        run: node tests/browser/newStudentViewQuestion.mjs
  
-   # The secure screens (results, navigation, access parity, the tools' Tab
-   # round) against stubbed services. secureResults and secureExamNavigation
+       - name: Submit on an untouched tool spends no try (both student views and the teacher's preview, keyboard only)
+         if: ${{ !cancelled() }}
 diff --git a/docs/handoffs/lanes/student-view-question-frame-calculator.jpg b/docs/handoffs/lanes/student-view-question-frame-calculator.jpg
 new file mode 100644
 index 0000000000000000000000000000000000000000..51f6023eba955fc6352d5cd62398b8e756623ea6
@@ -4248,7 +4248,7 @@ index b9d233f7e..a08e0e1ca 100644
  {"key":"d90c81d4f1502281","at":"+240,2","box":"b","what":"Administration's Your school page, behind YOUR_SCHOOL (off, folded out of the build; notes/your-school.md). Owner's yes to build it: Q343"},
  {"key":"f3c9c7928ebfe772","at":"+13","box":"b","what":"mounts slice 3's screens in folded statements: with NEW_STUDENT_VIEW off they, and this import, are dropped"}
 diff --git a/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json b/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
-index 81d41a7ad..9f16a30f1 100644
+index 1f3f2c9e3..9596091ec 100644
 --- a/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
 +++ b/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
 @@ -1,5 +1,7 @@
@@ -4258,7 +4258,7 @@ index 81d41a7ad..9f16a30f1 100644
 +{"key":"37b23e06f32a82f5","at":"+1434,17","box":"b","what":"Slice 5, the question frame: the two imports and one folded branch in the ordinary question's stage, `globalThis.__NEW_STUDENT_VIEW__ && !preview && !staarSectionShown && studentViewOptedIn(user?.id)`, drawn before the teacher's answers and the question. NEW_STUDENT_VIEW is false: the branch folds to the answers alone and both imports drop (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs; staarShell.test.mjs and askMyTeacherAnswersBack.test.mjs pass unchanged"},
  {"key":"42c588be2021c4b3","at":"+1152","box":"a","what":"NEEDS THE OWNER'S YES. F5: the closing tag of the first chooser"},
  {"key":"4dc7484b891c29f6","at":"+1052","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
- {"key":"56f596ede5940363","at":"+1615","box":"a","what":"A closed section’s answer box looks closed (polish walk row 322); waits for the owner's yes; notes/closed-section-looks-closed.md"},
+ {"key":"5598c8e95ec44f96","at":"+1532","box":"a","what":"The owner's yes Q217, words only: a closed Warm-Up no longer says the teacher closed it when its time ran out (warmup-closed-words, finding 21)"},
 diff --git a/docs/plans/switch-ledger/src/app/student/next/StudentQuestionFrame.jsx.json b/docs/plans/switch-ledger/src/app/student/next/StudentQuestionFrame.jsx.json
 new file mode 100644
 index 000000000..b6652786b
@@ -4324,16 +4324,22 @@ index e7ffc941f..c8fc3e96b 100644
  {"key":"fcaf3981486ece34","at":"+321,14","box":"a","what":"NEEDS THE OWNER'S YES. While the keypad calculator is open, Escape pressed on the button that opened it closes the calculator; before, that Escape did nothing until focus had moved into it (WCAG 2.1.1). No switch."}
  ]
 diff --git a/docs/plans/switch-ledger/src/components/assessment/GraphingCalculatorPanel.jsx.json b/docs/plans/switch-ledger/src/components/assessment/GraphingCalculatorPanel.jsx.json
-index 572960ccd..dcc4289b4 100644
+index fa61ca28c..0c5fdedd3 100644
 --- a/docs/plans/switch-ledger/src/components/assessment/GraphingCalculatorPanel.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/assessment/GraphingCalculatorPanel.jsx.json
-@@ -1,6 +1,9 @@
- [
- {"key":"64c9d7fda9a11184","at":"+426,3","box":"a","what":"NEEDS THE OWNER'S YES, with the Escape change below. On a question the graphing calculator opens in the same drawing as the press on its button, not a moment later, so an Escape pressed next finds it open. The secure exam passes no open state, so this does nothing there. No switch."},
- {"key":"776947f77dcc49c4","at":"+1239","box":"c","what":"The panel's own Escape handler, moved unchanged into closeOnEscape above so the button can share it."},
+@@ -11,12 +11,15 @@
+ {"key":"877aac1271ec0b2b","at":"+1608","box":"d","what":"What the page shows goes by the board itself, as before: no room is not Loading the graph. (graphing-calculator-no-room)"},
+ {"key":"8fed9f18bc41869a","at":"+814,0","box":"d","what":"Moved below the check for room: the last size with room is kept, and with it the scale. (graphing-calculator-no-room)"},
+ {"key":"95a0b0b5b0b9e1bf","at":"+807","box":"d","what":"The view is not set on a board without room, which threw. (graphing-calculator-no-room)"},
 +{"key":"98c115a4bd466b0d","at":"+1208","box":"b","what":"Slice 5, where a calculator opens in the question frame: asked of the frame on globalThis (questionCalculatorPlace.js), only inside a globalThis.__NEW_STUDENT_VIEW__ fold. NEW_STUDENT_VIEW is false: the build drops it and the calculator is as before (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"},
+ {"key":"a9e3c5d6229d7aa9","at":"+816,3","box":"d","what":"Moved from above the check for room, and the board takes up each new size here. (graphing-calculator-no-room)"},
  {"key":"afa212cfee090b39","at":"+1101,22","box":"a","what":"NEEDS THE OWNER'S YES. On a question, while the graphing calculator is open, Escape pressed on the button that opened it closes it; before, that Escape did nothing until focus had moved into it (WCAG 2.1.1). The secure exam's toolbar button is as it was. No switch."},
+ {"key":"b60b527c3d3ac8ea","at":"+667,12","box":"d","what":"boardToDraw: no board while the graph has no size; one of another size than its box is given that size and the view first. (graphing-calculator-no-room)"},
+ {"key":"c7400abb410e911f","at":"+1674","box":"d","what":"What the page shows goes by the board itself, as before: no room is not Loading the graph. (graphing-calculator-no-room)"},
+ {"key":"dbacfbcfe804ab43","at":"+1601","box":"d","what":"What the page shows goes by the board itself, as before: no room is not Loading the graph. (graphing-calculator-no-room)"},
+ {"key":"e7f50f5202b9be36","at":"+594,2","box":"d","what":"The panel alone sizes the board: the library's own watch dropped the second of two quick changes, and the graph was drawn for another size. (graphing-calculator-no-room)"},
 +{"key":"f12e3c3e63712a38","at":"+993,6","box":"b","what":"Slice 5, where a calculator opens in the question frame: asked of the frame on globalThis (questionCalculatorPlace.js), only inside a globalThis.__NEW_STUDENT_VIEW__ fold. NEW_STUDENT_VIEW is false: the build drops it and the calculator is as before (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"},
+ {"key":"f2307dc689f35e3c","at":"+356","box":"d","what":"The name of the state the board itself is in; graphState is worked out from it and the size. (graphing-calculator-no-room)"},
 +{"key":"fea73ccbf476eacb","at":"+1003","box":"b","what":"Slice 5, where a calculator opens in the question frame: asked of the frame on globalThis (questionCalculatorPlace.js), only inside a globalThis.__NEW_STUDENT_VIEW__ fold. NEW_STUDENT_VIEW is false: the build drops it and the calculator is as before (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"},
  {"key":"ff649347b8a89f32","at":"+649,4","box":"d","what":"A closed graphing calculator is not ready, so a reopened one draws its lines (graph-calculator-redraws-on-reopen)"}
  ]
@@ -4347,11 +4353,13 @@ index 000000000..95a8309fc
 +{"key":"a97fdab8164ea43d","at":"+510,4","box":"b","what":"Slice 5, the phone's dock: the upright phone's tools are drawn in the component the question slot leaves on globalThis, in one folded statement before the return; off, the build drops it (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"}
 +]
 diff --git a/docs/plans/switch-ledger/src/components/student/next/studentNextScreens.css.json b/docs/plans/switch-ledger/src/components/student/next/studentNextScreens.css.json
-index 05772653b..4f1550ca5 100644
+index bb8a2b386..130524c67 100644
 --- a/docs/plans/switch-ledger/src/components/student/next/studentNextScreens.css.json
 +++ b/docs/plans/switch-ledger/src/components/student/next/studentNextScreens.css.json
-@@ -1,5 +1,5 @@
+@@ -1,7 +1,7 @@
  [
+ {"key":"0358ce2820303fa9","at":"+91,0","box":"b","what":"reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build. The row itself takes the press; no button is stretched over it"},
+ {"key":"1198c3d22bd7c6a8","at":"+86,5","box":"b","what":"reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build. The row itself takes the press; no button is stretched over it"},
 -{"key":"363a15eefd731bb3","at":"+169,4","box":"b","what":"Changed by SV-4-2b-estimate, inside what is boxed as: a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"},
 +{"key":"363a15eefd731bb3","at":"+169,4","box":"b","what":"Changed by 05-A-on-SV-4, inside what is boxed as: a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"},
  {"key":"857e395788f039b9","at":"+1,155 (added)","box":"b","what":"a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"},
@@ -4380,13 +4388,13 @@ index dc9ec18cf..30553550d 100644
  {"key":"d03b4006757a864e","at":"+1,48 (added)","box":"b","what":"a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"}
  ]
 diff --git a/scripts/lib/ciAreas.mjs b/scripts/lib/ciAreas.mjs
-index 1950bc7d3..b7dfa9ebd 100644
+index ed4d18bf3..d7841f034 100644
 --- a/scripts/lib/ciAreas.mjs
 +++ b/scripts/lib/ciAreas.mjs
-@@ -320,6 +320,9 @@ export const CI_AREAS = {
-     // Its Assignments list and assignment page (slice 3), on the same harness.
-     // Its Home, Assignments list and assignment page (slices 3 and 4), on the same harness.
+@@ -321,6 +321,9 @@ export const CI_AREAS = {
      'tests/browser/newStudentViewScreens.mjs',
+     // Submit on an untouched tool, both student views and the teacher's preview, on the same harness.
+     'tests/browser/blankSubmit.mjs',
 +    // Its question frame by keyboard, every answer format and tool (the same job), and the lesson it answers.
 +    'tests/browser/newStudentViewQuestion.mjs',
 +    'tests/browser/teacherWorkflow/questionFormatsLesson.js',
@@ -4394,7 +4402,7 @@ index 1950bc7d3..b7dfa9ebd 100644
      'functions/shared/**',
      'tests/browser/mathEntryContract*',
 diff --git a/src/app/student/assignmentWorkspaceView.jsx b/src/app/student/assignmentWorkspaceView.jsx
-index 26c4e36a1..2604273f5 100644
+index f4e040745..707864fd5 100644
 --- a/src/app/student/assignmentWorkspaceView.jsx
 +++ b/src/app/student/assignmentWorkspaceView.jsx
 @@ -55,6 +55,8 @@ import QuestionChooser from './QuestionChooser.jsx';
@@ -5006,10 +5014,10 @@ index 719d5f294..3b49ae081 100644
        const panel = panelRef.current;
        if (!panel) return;
 diff --git a/src/components/assessment/GraphingCalculatorPanel.jsx b/src/components/assessment/GraphingCalculatorPanel.jsx
-index 51f9cd562..5495eede1 100644
+index 74c862d5d..bd1821fd5 100644
 --- a/src/components/assessment/GraphingCalculatorPanel.jsx
 +++ b/src/components/assessment/GraphingCalculatorPanel.jsx
-@@ -995,13 +995,17 @@ export default function GraphingCalculatorPanel({
+@@ -1016,13 +1016,17 @@ export default function GraphingCalculatorPanel({
    const sized = expanded
      ? { width: Math.max(0, viewportSize.width - 2 * GRAPHING_PANEL_SIZE.margin), height: Math.max(0, viewportSize.height - 2 * GRAPHING_PANEL_SIZE.margin) }
      : clampCalculatorSize({ ...(panelSize || GRAPHING_PANEL_SIZE), ...window_ });
@@ -5030,7 +5038,7 @@ index 51f9cd562..5495eede1 100644
      ? clampCalculatorPosition({ ...position, ...panelDimensions() })
      : calculatorCornerPosition(expanded ? 'bottom-left' : firstCorner, { ...panelDimensions(), margin: expanded ? GRAPHING_PANEL_SIZE.margin : 16 });
    // A focused answer box (or anything else focused outside the panel) is never left behind it (WCAG 2.4.11): the
-@@ -1228,7 +1232,7 @@ export default function GraphingCalculatorPanel({
+@@ -1249,7 +1253,7 @@ export default function GraphingCalculatorPanel({
            role="dialog"
            aria-labelledby={`${baseId}-title`}
            tabIndex={-1}
@@ -5947,7 +5955,7 @@ index 000000000..28231a328
 +console.log(`${checks - failures.length} of ${checks} checks passed`);
 +process.exit(failures.length ? 1 : 0);
 diff --git a/tests/browser/teacherWorkflow/fakeFirestore.js b/tests/browser/teacherWorkflow/fakeFirestore.js
-index cd3192760..7bca9fa52 100644
+index c6bc2ddef..4f21af1ff 100644
 --- a/tests/browser/teacherWorkflow/fakeFirestore.js
 +++ b/tests/browser/teacherWorkflow/fakeFirestore.js
 @@ -249,7 +249,9 @@ const lessonFixtures = ['matrices', 'dividing', 'radicals'].includes(requestedLe
@@ -6187,10 +6195,10 @@ index 000000000..7d284c996
 +  return JSON.parse(JSON.stringify(compiled));
 +};
 diff --git a/tests/platform/forcedColorsStylesheet.test.mjs b/tests/platform/forcedColorsStylesheet.test.mjs
-index 2f74770a0..deec6f661 100644
+index 60ea6c802..455eec571 100644
 --- a/tests/platform/forcedColorsStylesheet.test.mjs
 +++ b/tests/platform/forcedColorsStylesheet.test.mjs
-@@ -511,6 +511,7 @@ const NOT_A_DRAWING = [
+@@ -512,6 +512,7 @@ const NOT_A_DRAWING = [
    ['src/tools/responseFormats/ResponseFormats.jsx', 'viewBox="0 0 10 14"', 'a drop-down\'s up/down chevron beside its words, in currentColor'],
    ['src/components/calculator/graphing/calcIcons.jsx', 'data-gc-icon', 'the graphing calculator\'s button icons, in currentColor; each button has its name'],
    ['src/app/student/next/StudentFrameParts.jsx', 'className="sv-icon"', 'the new student view\'s place icons, in currentColor, aria-hidden beside each place\'s name'],

@@ -1,8 +1,8 @@
 diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
-index a2b523a7f..b28e41790 100644
+index b178f9052..0cc49ef33 100644
 --- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
 +++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
-@@ -160,7 +160,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
+@@ -161,7 +161,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
  | `BROWSER_CARRIES_DISTRICT` | `src/platform/district/browserCarriesDistrict.js` (the build defines `globalThis.__BROWSER_CARRIES_DISTRICT__` from it, `vite.config.js`) | off | add `district`, from the signed-in person's own token claim, to the browser's 22 creates and whole saves of the 17 collections (design section 3), and make the async ones wait for the token first | `browserCarriesDistrict.test.mjs` ("the switch is off as shipped", "off, each site writes exactly today's record"); `browserCarriesDistrictRules.test.mjs`; off, the first load is the same files at the same raw sizes as without the switch (slice N, measured with `npm run budget:exact`) |
  | `QUERIES_ASK_BY_DISTRICT` | `src/platform/district/browserCarriesDistrict.js` (the build defines `globalThis.__QUERIES_ASK_BY_DISTRICT__` from it, `vite.config.js`) | off | add `where('district', '==', …)`, from the signed-in person's own token claim, to the browser's seven role-wide lists (`districtListQueries.mjs` rows 1-5, 7 and 8), and make session hydration wait for the token first | `queriesAskByDistrict.test.mjs` (platform: "the switch is off as shipped", each off branch is today's query; rules: off, today's query is refused under the draft rules, on, it lists only the caller's district); off, the first load is the same files at the same raw sizes as without the switch (slice N, measured with `npm run budget:exact`) |
  | `COURSE_CALCULATOR_RULE` | `src/platform/policies/courseCalculatorSwitch.js` (the build defines `globalThis.__COURSE_CALCULATOR_RULE__` from it, `vite.config.js`) | on | a student in a Grade 6 or Grade 7 class gets no calculator on assignments, My Math Path, practice and course tests and STAAR mode, whatever a teacher, assignment, question or exam preset says, unless the student has a calculator accommodation (a computation item also needs `calculator-override-computation`); keyed to the class's course (no class: the legacy period course on record; none: no rule); browser only, no server function (the owner, 2026-12-17: "ships switched on"; surfaces changed and unchanged are listed in `docs/plans/switch-ledger/notes/challenge-solver-faults-nocalc.md`) | `courseCalculatorRule.test.mjs` (both states of the switch, every surface, grades 6, 7, 8 and no course, with and without an accommodation); off, the rule's step does not run, but the context and the `course` argument stay, so the build is not byte for byte today's (first load measured with `npm run check:first-load`: +0.4 KB gzip) |
@@ -12,10 +12,10 @@ index a2b523a7f..b28e41790 100644
  | `LATE_PASS_FINISH` | `functions/shared/latePass.mjs` (LP2, "I'm done with this Late Pass"; owner 2026-12-18, "Build finishLatePass") | off | let a student end their own open Late Pass window early: the callable `finishLatePass` ends it in one transaction (the use, the override, the shared copy, the history line) and queues the Google Classroom return; My Rewards draws "End my Late Pass" with the owner's confirm step | `latePassFinish.test.mjs` ("the switch is off as shipped", "off: the store refuses before it reads anything, and writes nothing", "off: the callable refuses every caller before anything is read"); off, My Rewards draws no button |
  | `ANTHROPIC_KEY_BOUND` | `functions/lib/config.js`, with the server's own setting `platformSettings/aiProvider` (`functions/lib/aiProvider.js`; the owner's AI-13, 2026-12-22) | off | give the AI functions the `ANTHROPIC_API_KEY` secret, so that, once an operator also sets `provider: "anthropic"`, every teacher AI request goes to Anthropic instead of today's two providers (`docs/plans/switch-ledger/notes/provider-move.md`) | `anthropicProvider.test.mjs` ("as shipped nothing goes to Anthropic", which also checks that no function names the secret), `lessonDraftFunction.test.mjs` ("with no provider setting today's provider is asked"). Off, each request reads the setting once |
 diff --git a/docs/plans/switch-ledger/src/App.jsx.json b/docs/plans/switch-ledger/src/App.jsx.json
-index cd5e42611..66f4cd09d 100644
+index 2ea2bda52..61c9a1dce 100644
 --- a/docs/plans/switch-ledger/src/App.jsx.json
 +++ b/docs/plans/switch-ledger/src/App.jsx.json
-@@ -11,6 +11,7 @@
+@@ -17,6 +17,7 @@
  {"key":"4aa1d1a8c62d3a64","at":"+3386","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
  {"key":"4d285117914d1679","at":"+4563,7","box":"a","what":"Visible to today's students, the owner's yes to Q189, 22 December: the navigation above Tests & Exams is not drawn while a practice test (SAT, ACT, TSIA2, ASVAB) is in progress or paused. It was a way out of the test with nothing asked and no integrity event. tests/browser/newStudentViewSecureTest.mjs"},
  {"key":"4fb0db3b3588ebcf","at":"+2141","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
@@ -35,21 +35,25 @@ index 3ae73665f..899ca6f02 100644
  {"key":"d90c81d4f1502281","at":"+240,2","box":"b","what":"Administration's Your school page, behind YOUR_SCHOOL (off, folded out of the build; notes/your-school.md). Owner's yes to build it: Q343"},
  {"key":"f3c9c7928ebfe772","at":"+13","box":"b","what":"mounts slice 3's screens in folded statements: with NEW_STUDENT_VIEW off they, and this import, are dropped"}
 diff --git a/docs/plans/switch-ledger/src/components/student/StudentDashboardView.jsx.json b/docs/plans/switch-ledger/src/components/student/StudentDashboardView.jsx.json
-index 46c765977..325d1b314 100644
+index a690890f0..c9b6f277f 100644
 --- a/docs/plans/switch-ledger/src/components/student/StudentDashboardView.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/student/StudentDashboardView.jsx.json
-@@ -1,4 +1,5 @@
+@@ -1,6 +1,7 @@
  [
  {"key":"1a3c461f4b51efc0","at":"+461","box":"a","what":"NEEDS THE OWNER'S YES. F37: the wrapper's 120% goes, so nothing grows twice"},
+ {"key":"2844acab48add891","at":"+385","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"},
 +{"key":"32622dd9fcc68c62","at":"+460,4","box":"b","what":"one folded statement before today's return: with NEW_STUDENT_VIEW off it is dropped"},
- {"key":"432059c867eb569a","at":"+581","box":"a","what":"Home says a Recovery once (polish walk row 237); waits for the owner's yes; notes/recovery-counted-once.md"}
- ]
+ {"key":"3561210073c516e5","at":"+389","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"},
+ {"key":"432059c867eb569a","at":"+581","box":"a","what":"Home says a Recovery once (polish walk row 237); waits for the owner's yes; notes/recovery-counted-once.md"},
+ {"key":"593f6630480654c6","at":"+193,3","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"},
 diff --git a/docs/plans/switch-ledger/src/components/student/next/studentNextScreens.css.json b/docs/plans/switch-ledger/src/components/student/next/studentNextScreens.css.json
-index 07c5d00b1..b5b6c6702 100644
+index b963068d0..d7acf81f4 100644
 --- a/docs/plans/switch-ledger/src/components/student/next/studentNextScreens.css.json
 +++ b/docs/plans/switch-ledger/src/components/student/next/studentNextScreens.css.json
-@@ -1,5 +1,5 @@
+@@ -1,7 +1,7 @@
  [
+ {"key":"0358ce2820303fa9","at":"+91,0","box":"b","what":"reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build. The row itself takes the press; no button is stretched over it"},
+ {"key":"1198c3d22bd7c6a8","at":"+86,5","box":"b","what":"reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build. The row itself takes the press; no button is stretched over it"},
 -{"key":"363a15eefd731bb3","at":"+169,4","box":"b","what":"Changed by SV-4-1-screen, inside what is boxed as: a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"},
 +{"key":"363a15eefd731bb3","at":"+169,4","box":"b","what":"Changed by SV-4-2-mount-after-TV-1, inside what is boxed as: a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"},
  {"key":"857e395788f039b9","at":"+1,155 (added)","box":"b","what":"a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"},
@@ -69,22 +73,22 @@ index d090d504a..966229107 100644
  {"key":"d03b4006757a864e","at":"+1,48 (added)","box":"b","what":"a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"}
  ]
 diff --git a/scripts/lib/ciAreas.mjs b/scripts/lib/ciAreas.mjs
-index 9a44df905..1950bc7d3 100644
+index dabf287f0..ed4d18bf3 100644
 --- a/scripts/lib/ciAreas.mjs
 +++ b/scripts/lib/ciAreas.mjs
-@@ -318,6 +318,7 @@ export const CI_AREAS = {
+@@ -317,6 +317,7 @@ export const CI_AREAS = {
      'tests/browser/teacherWorkflow/fakeTestCycleService.js',
      'tests/browser/teacherWorkflow/innerScreensFixture.js',
      // Its Assignments list and assignment page (slice 3), on the same harness.
 +    // Its Home, Assignments list and assignment page (slices 3 and 4), on the same harness.
      'tests/browser/newStudentViewScreens.mjs',
-     'tests/browser/teacherWorkflow/newStudentView.vite.config.mjs',
-     'functions/shared/**',
+     // Submit on an untouched tool, both student views and the teacher's preview, on the same harness.
+     'tests/browser/blankSubmit.mjs',
 diff --git a/src/App.jsx b/src/App.jsx
-index 629882f51..9aceaf3d6 100644
+index d24433fc0..6953d3786 100644
 --- a/src/App.jsx
 +++ b/src/App.jsx
-@@ -4657,6 +4657,7 @@ function App() {
+@@ -4662,6 +4662,7 @@ function App() {
            pathOptions: studentPathOptionsNow(),
            onChooseSkill: handleChooseSkill,
          }}
@@ -107,10 +111,10 @@ index 2c067e639..134179f47 100644
  
  /*
 diff --git a/src/components/student/StudentDashboardView.jsx b/src/components/student/StudentDashboardView.jsx
-index d3241a65a..bec833956 100644
+index 97724c6b8..e6293ad7d 100644
 --- a/src/components/student/StudentDashboardView.jsx
 +++ b/src/components/student/StudentDashboardView.jsx
-@@ -457,6 +457,10 @@ export default function StudentDashboardView({
+@@ -472,6 +472,10 @@ export default function StudentDashboardView({
    const openGrades = onNavigate ? () => onNavigate(STUDENT_DESTINATION.GRADES) : null;
    const raiseCount = Number(waysToRaise?.count) || 0;
  
@@ -122,7 +126,7 @@ index d3241a65a..bec833956 100644
      <div className={`${supportPresentation.highContrast ? 'mathmaster-support-high-contrast' : ''} ${supportPresentation.largeText ? 'mathmaster-support-large-text' : ''}`} style={{ fontFamily: '"Segoe UI", sans-serif', backgroundColor: supportPresentation.highContrast ? 'var(--mm-surface)' : 'var(--mm-surface-control)', minHeight: '100vh', padding: 'clamp(16px, 4vw, 34px) clamp(12px, 3vw, 20px)' }}>
        <div style={{ maxWidth: '920px', margin: '0 auto' }}>
 diff --git a/tests/browser/newStudentViewScreens.mjs b/tests/browser/newStudentViewScreens.mjs
-index 46e0da5bd..974887d9e 100644
+index 0ddbe8bc3..738e64a2d 100644
 --- a/tests/browser/newStudentViewScreens.mjs
 +++ b/tests/browser/newStudentViewScreens.mjs
 @@ -1,16 +1,17 @@
@@ -198,7 +202,26 @@ index 46e0da5bd..974887d9e 100644
    await inspect('assignments');
    await page.getByRole('tab', { name: /Can reopen/ }).click();
    await inspect('assignments-can-reopen');
-@@ -132,15 +144,16 @@ const look = async (size) => {
+@@ -132,14 +144,16 @@ const look = async (size) => {
+ 
+ // A press on a laptop row opens that row, and the row's button covers nothing else. Safari gives "position: relative" on
+ // a <tr> no box to stand in, so the same is asked with that taken away: one button once lay over the whole page there.
+-const rowPress = async (safari) => {
++const rowPress = async (safari, screen) => {
+   const { page, context } = await open({ width: 1366, height: 768, query: '&teamsGrades=latePass' });
++  if (screen === 'assignments') await openList(page);
++  await row(page, 'a-today').waitFor({ timeout: 20000 });
+   if (safari) await page.addStyleTag({ content: 'tr { position: static !important; }' });
+   const under = await page.evaluate(() => [...document.querySelectorAll('[data-student-next] :is([role="tab"], input, select, button)')].filter((element) => {
+     const box = element.getBoundingClientRect();
+     return !element.contains(document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2));
+   }).map((element) => element.id || element.getAttribute('aria-label')));
+-  const as = safari ? ', rows placed as Safari does' : '';
++  const as = `, ${screen}${safari ? ', rows placed as Safari does' : ''}`;
+   check(`row: nothing lies over a tab, a field or a button${as}`, under.length === 0, under.join('; '));
+   await row(page, 'a-today').locator('th').click();
+   const opened = await page.locator('[data-student-next="assignment"] h1').textContent({ timeout: 9000 }).catch(() => 'another page');
+@@ -149,15 +163,16 @@ const rowPress = async (safari) => {
  
  const keyboard = async () => {
    const { page, context } = await open({ width: 1366, height: 768 });
@@ -217,7 +240,7 @@ index 46e0da5bd..974887d9e 100644
    const first = row(page, 'a-yesterday').locator('.svn-button--open');
    await first.focus();
    const ring = await first.evaluate((element) => getComputedStyle(element).outlineStyle);
-@@ -158,6 +171,7 @@ const keyboard = async () => {
+@@ -175,6 +190,7 @@ const keyboard = async () => {
  const latePass = async () => {
    const view = await open({ width: 1366, height: 768, query: '&teamsGrades=latePass' });
    const { page, context } = view;
@@ -225,7 +248,7 @@ index 46e0da5bd..974887d9e 100644
    await page.getByRole('tab', { name: /Can reopen/ }).click();
    await page.getByRole('button', { name: /^Use a Late Pass: Slope/ }).click();
    const dialog = page.getByRole('dialog');
-@@ -173,8 +187,54 @@ const latePass = async () => {
+@@ -190,8 +206,54 @@ const latePass = async () => {
    await context.close();
  };
  
@@ -276,12 +299,12 @@ index 46e0da5bd..974887d9e 100644
 +};
 +
  // Three at a time: each page runs the whole app.
--const jobs = [...SIZES.map((size) => [size.name, () => look(size)]), ['keyboard', keyboard], ['late pass', latePass]];
-+const jobs = [...SIZES.map((size) => [size.name, () => look(size)]), ['keyboard', keyboard], ['home', homeJourney], ['home after paint', homeAfterPaint], ['late pass', latePass]];
+-const jobs = [...SIZES.map((size) => [size.name, () => look(size)]), ['keyboard', keyboard], ['row', () => rowPress(false)], ['row, as Safari', () => rowPress(true)], ['late pass', latePass]];
++const jobs = [...SIZES.map((size) => [size.name, () => look(size)]), ['keyboard', keyboard], ...['assignments', 'home'].flatMap((screen) => [[`row, ${screen}`, () => rowPress(false, screen)], [`row, ${screen}, as Safari`, () => rowPress(true, screen)]]), ['home', homeJourney], ['home after paint', homeAfterPaint], ['late pass', latePass]];
  const worker = async () => {
    for (let job = jobs.shift(); job; job = jobs.shift()) {
      const [name, run] = job;
-@@ -187,5 +247,5 @@ if (failures.length) {
+@@ -204,5 +266,5 @@ if (failures.length) {
    console.error(`\n${failures.length} failure(s):\n${failures.map((failure) => `  ${failure}`).join('\n')}`);
    process.exit(1);
  }

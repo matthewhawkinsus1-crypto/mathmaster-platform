@@ -11,11 +11,13 @@ index 80af12211..dca2a7b6c 100644
  {"key":"d90c81d4f1502281","at":"+240,2","box":"b","what":"Administration's Your school page, behind YOUR_SCHOOL (off, folded out of the build; notes/your-school.md). Owner's yes to build it: Q343"},
  {"key":"f3c9c7928ebfe772","at":"+13","box":"b","what":"mounts slice 3's screens in folded statements: with NEW_STUDENT_VIEW off they, and this import, are dropped"}
 diff --git a/docs/plans/switch-ledger/src/components/student/next/studentNextScreens.css.json b/docs/plans/switch-ledger/src/components/student/next/studentNextScreens.css.json
-index 08757afa6..ea090ecca 100644
+index 8080009e8..84d9d73db 100644
 --- a/docs/plans/switch-ledger/src/components/student/next/studentNextScreens.css.json
 +++ b/docs/plans/switch-ledger/src/components/student/next/studentNextScreens.css.json
-@@ -1,5 +1,5 @@
+@@ -1,7 +1,7 @@
  [
+ {"key":"0358ce2820303fa9","at":"+91,0","box":"b","what":"reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build. The row itself takes the press; no button is stretched over it"},
+ {"key":"1198c3d22bd7c6a8","at":"+86,5","box":"b","what":"reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build. The row itself takes the press; no button is stretched over it"},
 -{"key":"363a15eefd731bb3","at":"+169,4","box":"b","what":"Changed by 05-F-follow-ups, inside what is boxed as: a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"},
 +{"key":"363a15eefd731bb3","at":"+169,4","box":"b","what":"Changed by 05-H-three-owed-checks, inside what is boxed as: a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"},
  {"key":"857e395788f039b9","at":"+1,155 (added)","box":"b","what":"a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"},
@@ -35,7 +37,7 @@ index 33f4b744e..63b5dfaa1 100644
  {"key":"d03b4006757a864e","at":"+1,48 (added)","box":"b","what":"a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"}
  ]
 diff --git a/tests/browser/newStudentViewQuestion.mjs b/tests/browser/newStudentViewQuestion.mjs
-index 71c19e161..50fea8001 100644
+index c9f165350..ab6ed4ccc 100644
 --- a/tests/browser/newStudentViewQuestion.mjs
 +++ b/tests/browser/newStudentViewQuestion.mjs
 @@ -548,6 +548,30 @@ const frame = () => [

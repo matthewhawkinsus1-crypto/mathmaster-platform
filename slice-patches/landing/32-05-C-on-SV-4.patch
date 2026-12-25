@@ -23,11 +23,13 @@ index a2480dbde..8f183c3f4 100644
 +{"key":"ac98234e6aa121ea","at":"+128","box":"b","what":"Slice 5: the top bar's Up place is the open question's own way out while a question frame is drawn (questionFrameStore.js), and as before otherwise. A later file fetched only by the slot's folded lazy(); off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/browser/newStudentViewQuestion.mjs"}
  ]
 diff --git a/docs/plans/switch-ledger/src/components/student/next/studentNextScreens.css.json b/docs/plans/switch-ledger/src/components/student/next/studentNextScreens.css.json
-index 4f1550ca5..dadf1d915 100644
+index 130524c67..b4fae7a39 100644
 --- a/docs/plans/switch-ledger/src/components/student/next/studentNextScreens.css.json
 +++ b/docs/plans/switch-ledger/src/components/student/next/studentNextScreens.css.json
-@@ -1,5 +1,5 @@
+@@ -1,7 +1,7 @@
  [
+ {"key":"0358ce2820303fa9","at":"+91,0","box":"b","what":"reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build. The row itself takes the press; no button is stretched over it"},
+ {"key":"1198c3d22bd7c6a8","at":"+86,5","box":"b","what":"reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build. The row itself takes the press; no button is stretched over it"},
 -{"key":"363a15eefd731bb3","at":"+169,4","box":"b","what":"Changed by 05-A-on-SV-4, inside what is boxed as: a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"},
 +{"key":"363a15eefd731bb3","at":"+169,4","box":"b","what":"Changed by 05-C-on-SV-4, inside what is boxed as: a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"},
  {"key":"857e395788f039b9","at":"+1,155 (added)","box":"b","what":"a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"},

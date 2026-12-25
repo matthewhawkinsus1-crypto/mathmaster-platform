@@ -11,20 +11,22 @@ index 899ca6f02..b9d233f7e 100644
  {"key":"d90c81d4f1502281","at":"+240,2","box":"b","what":"Administration's Your school page, behind YOUR_SCHOOL (off, folded out of the build; notes/your-school.md). Owner's yes to build it: Q343"},
  {"key":"f3c9c7928ebfe772","at":"+13","box":"b","what":"mounts slice 3's screens in folded statements: with NEW_STUDENT_VIEW off they, and this import, are dropped"}
 diff --git a/docs/plans/switch-ledger/src/components/student/next/StudentNextHome.jsx.json b/docs/plans/switch-ledger/src/components/student/next/StudentNextHome.jsx.json
-index 38368c001..c76726e3a 100644
+index a3dcbce7b..36654af58 100644
 --- a/docs/plans/switch-ledger/src/components/student/next/StudentNextHome.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/student/next/StudentNextHome.jsx.json
 @@ -1,3 +1,3 @@
  [
--{"key":"48b4e27d96451e88","at":"+1,293 (added)","box":"b","what":"a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"}
-+{"key":"d7e95bb3106ac076","at":"+1,294 (added)","box":"b","what":"a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"}
+-{"key":"90c88a4ce1591ce3","at":"+1,293 (added)","box":"b","what":"Changed by SV-4-1-screen, inside what is boxed as: a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"}
++{"key":"542c3ed744def011","at":"+1,294 (added)","box":"b","what":"Changed by SV-4-2b-estimate, inside what is boxed as: a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"}
  ]
 diff --git a/docs/plans/switch-ledger/src/components/student/next/studentNextScreens.css.json b/docs/plans/switch-ledger/src/components/student/next/studentNextScreens.css.json
-index b5b6c6702..05772653b 100644
+index d7acf81f4..bb8a2b386 100644
 --- a/docs/plans/switch-ledger/src/components/student/next/studentNextScreens.css.json
 +++ b/docs/plans/switch-ledger/src/components/student/next/studentNextScreens.css.json
-@@ -1,5 +1,5 @@
+@@ -1,7 +1,7 @@
  [
+ {"key":"0358ce2820303fa9","at":"+91,0","box":"b","what":"reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build. The row itself takes the press; no button is stretched over it"},
+ {"key":"1198c3d22bd7c6a8","at":"+86,5","box":"b","what":"reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build. The row itself takes the press; no button is stretched over it"},
 -{"key":"363a15eefd731bb3","at":"+169,4","box":"b","what":"Changed by SV-4-2-mount-after-TV-1, inside what is boxed as: a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"},
 +{"key":"363a15eefd731bb3","at":"+169,4","box":"b","what":"Changed by SV-4-2b-estimate, inside what is boxed as: a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"},
  {"key":"857e395788f039b9","at":"+1,155 (added)","box":"b","what":"a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"},
@@ -44,7 +46,7 @@ index 966229107..dc9ec18cf 100644
  {"key":"d03b4006757a864e","at":"+1,48 (added)","box":"b","what":"a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"}
  ]
 diff --git a/src/components/student/next/StudentNextHome.jsx b/src/components/student/next/StudentNextHome.jsx
-index aa5ad8f3b..72daec64c 100644
+index c9b34dc9c..3d7754701 100644
 --- a/src/components/student/next/StudentNextHome.jsx
 +++ b/src/components/student/next/StudentNextHome.jsx
 @@ -117,8 +117,9 @@ export default function StudentNextHome({
@@ -59,10 +61,10 @@ index aa5ad8f3b..72daec64c 100644
    const numbers = grade && (
      <span className="svn-numbers">
 diff --git a/tests/browser/newStudentViewScreens.mjs b/tests/browser/newStudentViewScreens.mjs
-index 974887d9e..005b83254 100644
+index 738e64a2d..d44e36ab1 100644
 --- a/tests/browser/newStudentViewScreens.mjs
 +++ b/tests/browser/newStudentViewScreens.mjs
-@@ -233,8 +233,20 @@ const homeAfterPaint = async () => {
+@@ -252,8 +252,20 @@ const homeAfterPaint = async () => {
    await context.close();
  };
  
@@ -79,13 +81,13 @@ index 974887d9e..005b83254 100644
 +};
 +
  // Three at a time: each page runs the whole app.
--const jobs = [...SIZES.map((size) => [size.name, () => look(size)]), ['keyboard', keyboard], ['home', homeJourney], ['home after paint', homeAfterPaint], ['late pass', latePass]];
-+const jobs = [...SIZES.map((size) => [size.name, () => look(size)]), ['keyboard', keyboard], ['home', homeJourney], ['home after paint', homeAfterPaint], ['estimate', estimate], ['late pass', latePass]];
+-const jobs = [...SIZES.map((size) => [size.name, () => look(size)]), ['keyboard', keyboard], ...['assignments', 'home'].flatMap((screen) => [[`row, ${screen}`, () => rowPress(false, screen)], [`row, ${screen}, as Safari`, () => rowPress(true, screen)]]), ['home', homeJourney], ['home after paint', homeAfterPaint], ['late pass', latePass]];
++const jobs = [...SIZES.map((size) => [size.name, () => look(size)]), ['keyboard', keyboard], ...['assignments', 'home'].flatMap((screen) => [[`row, ${screen}`, () => rowPress(false, screen)], [`row, ${screen}, as Safari`, () => rowPress(true, screen)]]), ['home', homeJourney], ['home after paint', homeAfterPaint], ['estimate', estimate], ['late pass', latePass]];
  const worker = async () => {
    for (let job = jobs.shift(); job; job = jobs.shift()) {
      const [name, run] = job;
 diff --git a/tests/platform/studentNextHome.test.mjs b/tests/platform/studentNextHome.test.mjs
-index 7c40e55b7..4ec5e2db5 100644
+index dbec25d4b..492ec6598 100644
 --- a/tests/platform/studentNextHome.test.mjs
 +++ b/tests/platform/studentNextHome.test.mjs
 @@ -185,7 +185,7 @@ test('Home reads the student\'s own Late Pass uses once, after it has painted, n

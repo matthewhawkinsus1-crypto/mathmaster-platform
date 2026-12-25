@@ -26,19 +26,21 @@ index f2351bba2..0b2ec8636 100644
 +`useReopenedWork.js` already asks for.
 diff --git a/docs/plans/switch-ledger/src/components/student/next/StudentNextHome.jsx.json b/docs/plans/switch-ledger/src/components/student/next/StudentNextHome.jsx.json
 new file mode 100644
-index 000000000..38368c001
+index 000000000..a3dcbce7b
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/student/next/StudentNextHome.jsx.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"48b4e27d96451e88","at":"+1,293 (added)","box":"b","what":"a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"}
++{"key":"90c88a4ce1591ce3","at":"+1,293 (added)","box":"b","what":"Changed by SV-4-1-screen, inside what is boxed as: a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"}
 +]
 diff --git a/docs/plans/switch-ledger/src/components/student/next/studentNextScreens.css.json b/docs/plans/switch-ledger/src/components/student/next/studentNextScreens.css.json
-index e03da7150..07c5d00b1 100644
+index b79ab2f88..b963068d0 100644
 --- a/docs/plans/switch-ledger/src/components/student/next/studentNextScreens.css.json
 +++ b/docs/plans/switch-ledger/src/components/student/next/studentNextScreens.css.json
-@@ -1,3 +1,5 @@
+@@ -1,5 +1,7 @@
  [
+ {"key":"0358ce2820303fa9","at":"+91,0","box":"b","what":"reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build. The row itself takes the press; no button is stretched over it"},
+ {"key":"1198c3d22bd7c6a8","at":"+86,5","box":"b","what":"reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build. The row itself takes the press; no button is stretched over it"},
 -{"key":"857e395788f039b9","at":"+1,155 (added)","box":"b","what":"a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"}
 +{"key":"363a15eefd731bb3","at":"+169,4","box":"b","what":"Changed by SV-4-1-screen, inside what is boxed as: a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"},
 +{"key":"857e395788f039b9","at":"+1,155 (added)","box":"b","what":"a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"},
@@ -65,7 +67,7 @@ index 000000000..92b37e141
 +]
 diff --git a/src/components/student/next/StudentNextHome.jsx b/src/components/student/next/StudentNextHome.jsx
 new file mode 100644
-index 000000000..aa5ad8f3b
+index 000000000..c9b34dc9c
 --- /dev/null
 +++ b/src/components/student/next/StudentNextHome.jsx
 @@ -0,0 +1,293 @@
@@ -306,13 +308,13 @@ index 000000000..aa5ad8f3b
 +                <thead><tr><th scope="col">Assignment</th><th scope="col">Status</th><th scope="col">Done</th><th scope="col" className="svn-num">Grade so far</th><th scope="col"><span className="svn-sr">Open</span></th></tr></thead>
 +                <tbody>
 +                  {week.rows.map((row) => (
-+                    <tr key={row.assignmentId} className="svn-row" data-next-row={row.assignmentId}>
++                    <tr key={row.assignmentId} className="svn-row" data-next-row={row.assignmentId} onClick={(event) => { if (!event.target.closest('button')) onOpenResult?.(row.assignmentId); }}>
 +                      <th scope="row" className="svn-title">{row.title}</th>
 +                      <td><NextChip chip={row.phoneChip} /></td>
 +                      <td className="svn-muted svn-nowrap">{row.doneText}</td>
 +                      <td className="svn-num"><NextGrade grade={row.grade} hidden={hidden} /></td>
 +                      <td className="svn-actions">
-+                        {row.action && <button type="button" className="svn-button svn-button--above" aria-label={`${row.action.label}: ${row.title}`} onClick={() => pressRow(row)}>{row.action.label}</button>}
++                        {row.action && <button type="button" className="svn-button" aria-label={`${row.action.label}: ${row.title}`} onClick={() => pressRow(row)}>{row.action.label}</button>}
 +                        <button type="button" className="svn-button svn-button--open" aria-label={`Open ${row.title}`} onClick={() => onOpenResult?.(row.assignmentId)}><span aria-hidden="true">›</span></button>
 +                      </td>
 +                    </tr>
@@ -363,7 +365,7 @@ index 000000000..aa5ad8f3b
 +  );
 +}
 diff --git a/src/components/student/next/studentNextScreens.css b/src/components/student/next/studentNextScreens.css
-index 2d23f0262..bd943d146 100644
+index 80c788750..1c90f581e 100644
 --- a/src/components/student/next/studentNextScreens.css
 +++ b/src/components/student/next/studentNextScreens.css
 @@ -120,6 +120,33 @@ html[data-student-layout='wide'] .svn-split { grid-template-columns: minmax(0, 1
@@ -622,10 +624,10 @@ index 000000000..add578ce3
 +};
 diff --git a/tests/platform/studentNextHome.test.mjs b/tests/platform/studentNextHome.test.mjs
 new file mode 100644
-index 000000000..7c40e55b7
+index 000000000..dbec25d4b
 --- /dev/null
 +++ b/tests/platform/studentNextHome.test.mjs
-@@ -0,0 +1,267 @@
+@@ -0,0 +1,279 @@
 +// THE NEW STUDENT VIEW'S HOME (the student view build, slice 4): what it says
 +// (src/platform/student/nextView/studentNextHome.js) and what it draws
 +// (src/components/student/next/StudentNextHome.jsx).
@@ -761,7 +763,7 @@ index 000000000..7c40e55b7
 +  try {
 +    await React.act(async () => { reactRoot.render(React.createElement(Home, props)); });
 +    await React.act(async () => { await new Promise((resolve) => { setTimeout(resolve, 20); }); });
-+    await run({ container, calls, press: (node) => { assert.ok(node, 'there is such a button'); return React.act(async () => { propsOf(node).onClick({}); }); } });
++    await run({ container, calls, press: (node, event = {}) => { assert.ok(node, 'there is such a button'); return React.act(async () => { propsOf(node).onClick(event); }); } });
 +  } finally {
 +    await React.act(async () => { reactRoot.unmount(); });
 +    document.body.removeChild(container);
@@ -834,6 +836,18 @@ index 000000000..7c40e55b7
 +    Object.assign(window, { requestAnimationFrame: held.frame, cancelAnimationFrame: held.cancelFrame, requestIdleCallback: held.idle, cancelIdleCallback: held.cancelIdle });
 +    store.resetMyTeamsGrades();
 +  }
++});
++
++test('a press anywhere on a laptop row of Home opens that row\'s page, and a button in it keeps its own press', async () => {
++  await drawn({}, async ({ container, calls, press }) => {
++    const row = find(container, 'data-next-row', 'due-today')[0];
++    assert.equal(row.localName, 'tr');
++    const on = (nearestButton) => ({ target: { closest: (selector) => { assert.equal(selector, 'button'); return nearestButton; } } });
++    await press(row, on(null));
++    assert.deepEqual(calls, [['open', 'due-today']]);
++    await press(row, on({}));
++    assert.deepEqual(calls, [['open', 'due-today']]);
++  });
 +});
 +
 +test('a student who sees no countdowns sees none on Home', async () => {

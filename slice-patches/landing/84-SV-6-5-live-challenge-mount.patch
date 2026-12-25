@@ -1,8 +1,8 @@
 diff --git a/docs/plans/switch-ledger/src/App.jsx.json b/docs/plans/switch-ledger/src/App.jsx.json
-index 71889267d..3def7c49f 100644
+index 265b83f9e..2e0fef4bb 100644
 --- a/docs/plans/switch-ledger/src/App.jsx.json
 +++ b/docs/plans/switch-ledger/src/App.jsx.json
-@@ -5,7 +5,7 @@
+@@ -10,7 +10,7 @@
  {"key":"217e9b18a14d6247","at":"+1167","box":"a","what":"Home says a Recovery once (polish walk row 237); waits for the owner's yes; notes/recovery-counted-once.md"},
  {"key":"244973b6d2af11bf","at":"+373","box":"a","what":"The timed-section pop-ups close on arrival, for the owner's yes (notes/timed-notices-close.md)"},
  {"key":"2f5ddbac59c54696","at":"+4226","box":"a","what":"For Grading, To review only: App hands the workspace the students' extensions and excusals it already follows. Nothing is drawn from it in Classic"},
@@ -76,17 +76,17 @@ index 982469d0a..a3c5acd0b 100644
  {"key":"f29dc034b2626d8d","at":"+1,59 (added)","box":"b","what":"a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"}
  ]
 diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json
-index 9a5036645..30625e6dd 100644
+index 7b1d530f9..f07bc399d 100644
 --- a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json
-@@ -9,6 +9,7 @@
- {"key":"2bb810863319c56d","at":"+776","box":"a","what":"NEEDS THE OWNER'S YES. F10: the time-up card uses the shared words, takes focus only if it was lost, and is spoken by the status line"},
- {"key":"3a0e153212ac8f23","at":"+791,6","box":"a","what":"NEEDS THE OWNER'S YES. F12: the ring on Read aloud is white on the banner (WCAG 1.4.11)"},
+@@ -12,6 +12,7 @@
  {"key":"3d9df46404763478","at":"+1260,3","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
+ {"key":"4f9484fc4b440d33","at":"+736,2","box":"d","what":"Student countdown: the card is as tall as its words"},
+ {"key":"56cbe35ec962357f","at":"+466,9","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: a refused blank reopens the round"},
 +{"key":"5a2ca06eefc87d53","at":"+1500","box":"b","what":"Slice 6: a folded spread on today's way out, for the top bar's Up to press (two exact builds, diff -r). tests/platform/newStudentViewPlaces.test.mjs"},
+ {"key":"6019c052cf5e0ffb","at":"+564","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: a refused blank reopens the round"},
+ {"key":"6262668956278e0c","at":"+520","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: a refused blank reopens the round"},
  {"key":"63fc1eecbc0c6fee","at":"+287,2","box":"d","what":"A Pace Race with no deadline is no longer drawn as its last ten seconds (red, pulsing); a timed round is as it was. Test: tests/platform/liveChallengePaceRaceBanner.test.mjs."},
- {"key":"66fd0fc3fdcc34f4","at":"+291","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
- {"key":"6ab6cd6bb4069e67","at":"+612","box":"a","what":"NEEDS THE OWNER'S YES. F10: the always-mounted status line (WCAG 4.1.3)"},
 diff --git a/src/app/lazyScreens.js b/src/app/lazyScreens.js
 index fe949871c..f0daffb7a 100644
 --- a/src/app/lazyScreens.js
@@ -103,10 +103,10 @@ index fe949871c..f0daffb7a 100644
  // exam player, the calculator and all of MathLive with it — about 1 MB that a
  // static import put in front of every sign-in.
 diff --git a/src/components/liveChallenge/LiveChallengeStudent.jsx b/src/components/liveChallenge/LiveChallengeStudent.jsx
-index 0e719452f..f71e4f437 100644
+index 35c0d16e4..3c147a4c6 100644
 --- a/src/components/liveChallenge/LiveChallengeStudent.jsx
 +++ b/src/components/liveChallenge/LiveChallengeStudent.jsx
-@@ -1508,6 +1508,7 @@ export default function LiveChallengeStudent({ invite, studentProfile = {}, onEx
+@@ -1524,6 +1524,7 @@ export default function LiveChallengeStudent({ invite, studentProfile = {}, onEx
                {soundOn ? 'Sound on' : 'Sound off'}
              </button>
              <button

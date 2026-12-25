@@ -1,5 +1,5 @@
 diff --git a/.github/workflows/student-runtime-browser-gates.yml b/.github/workflows/student-runtime-browser-gates.yml
-index face0a4c2..a270a1147 100644
+index 2777e39fe..94d65af8e 100644
 --- a/.github/workflows/student-runtime-browser-gates.yml
 +++ b/.github/workflows/student-runtime-browser-gates.yml
 @@ -692,6 +692,11 @@ jobs:
@@ -12,8 +12,8 @@ index face0a4c2..a270a1147 100644
 +          PLAYWRIGHT_MODULE: playwright
 +        run: node tests/browser/newStudentViewPlaces.mjs
  
-   # The secure screens (results, navigation, access parity, the tools' Tab
-   # round) against stubbed services. secureResults and secureExamNavigation
+       - name: Submit on an untouched tool spends no try (both student views and the teacher's preview, keyboard only)
+         if: ${{ !cancelled() }}
 diff --git a/docs/plans/switch-ledger/notes/student-view-places.md b/docs/plans/switch-ledger/notes/student-view-places.md
 new file mode 100644
 index 000000000..f475229f6
@@ -100,10 +100,10 @@ index 000000000..76abdf322
 +{"key":"88253c879b9c552a","at":"+1,85 (added)","box":"b","what":"Slice 6, a new file: what a place marks for the frame. Off, it is not in the build (two exact builds, diff -r). tests/platform/newStudentViewPlaces.test.mjs"}
 +]
 diff --git a/scripts/lib/ciAreas.mjs b/scripts/lib/ciAreas.mjs
-index 895c182c7..1942acb8c 100644
+index f57623868..e55754ee3 100644
 --- a/scripts/lib/ciAreas.mjs
 +++ b/scripts/lib/ciAreas.mjs
-@@ -325,6 +325,10 @@ export const CI_AREAS = {
+@@ -326,6 +326,10 @@ export const CI_AREAS = {
      'tests/browser/teacherWorkflow/questionFormatsLesson.js',
      'tests/browser/newStudentViewFrame.mjs',
      'tests/browser/newStudentViewGrades.mjs',

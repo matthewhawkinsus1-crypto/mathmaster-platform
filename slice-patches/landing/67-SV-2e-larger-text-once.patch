@@ -26,15 +26,16 @@ index 63e687572..8333f9dce 100644
  {"key":"ed39e0280cf695f8","at":"+23","box":"b","what":"Slice 1c: the frame's stylesheet: the pinned top bar, the notice rows, the More sheet, and today's bar, navigation and Warm-Up banner hidden only where the frame's top bar is drawn. A later file, imported only by the chrome; every rule is an sv- class or under html[data-student-view='new']; off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameStyles.test.mjs, tests/browser/newStudentViewFrame.mjs"}
  ]
 diff --git a/docs/plans/switch-ledger/src/components/student/next/studentNextScreens.css.json b/docs/plans/switch-ledger/src/components/student/next/studentNextScreens.css.json
-index c5bb32328..a1b57a102 100644
+index 9f440e7d1..31940bca7 100644
 --- a/docs/plans/switch-ledger/src/components/student/next/studentNextScreens.css.json
 +++ b/docs/plans/switch-ledger/src/components/student/next/studentNextScreens.css.json
-@@ -1,4 +1,5 @@
+@@ -1,5 +1,6 @@
  [
+ {"key":"0358ce2820303fa9","at":"+91,0","box":"b","what":"reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build. The row itself takes the press; no button is stretched over it"},
 +{"key":"0cf36190da3303b0","at":"+176,2","box":"b","what":"Changed by SV-2e-larger-text-once, inside what is boxed as: a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"},
- {"key":"27bc5f26ebdd2123","at":"+142,5","box":"b","what":"Changed by SV-2b-join-hide, inside what is boxed as: a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"},
+ {"key":"1198c3d22bd7c6a8","at":"+86,5","box":"b","what":"reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build. The row itself takes the press; no button is stretched over it"},
  {"key":"363a15eefd731bb3","at":"+169,4","box":"b","what":"Changed by 05-H-three-owed-checks, inside what is boxed as: a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"},
- {"key":"857e395788f039b9","at":"+1,155 (added)","box":"b","what":"a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"},
+ {"key":"7c3d0c59e8e18462","at":"+142,5","box":"b","what":"Changed by SV-2b-join-hide, inside what is boxed as: a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"},
 diff --git a/src/components/student/next/studentGradesNext.css b/src/components/student/next/studentGradesNext.css
 index 423a911fa..8967c67f8 100644
 --- a/src/components/student/next/studentGradesNext.css
@@ -77,7 +78,7 @@ index 6fc4ed377..a41da79c7 100644
  .mathmaster-support-high-contrast .sv-sheet__words > span,
  .mathmaster-support-high-contrast .sv-build,
 diff --git a/src/components/student/next/studentNextScreens.css b/src/components/student/next/studentNextScreens.css
-index 6e54cca1f..f2d349aca 100644
+index 6483cf49c..ff08dccdd 100644
 --- a/src/components/student/next/studentNextScreens.css
 +++ b/src/components/student/next/studentNextScreens.css
 @@ -173,13 +173,8 @@ html[data-student-layout='phone'] .svn-page .svn-headrow { align-items: center;
@@ -231,7 +232,7 @@ index 0c2804afd..d5e792a83 100644
    for (const part of ['.sv-rail', '.sv-top', '.sv-bar']) {
      assert.ok(contrast.some((rule) => rule.selectors.includes(`${part}.${STUDENT_FRAME_SUPPORT_CLASS.highContrast}`) && rule.declarations['border-color']), part);
 diff --git a/tests/platform/studentNextScreensStyles.test.mjs b/tests/platform/studentNextScreensStyles.test.mjs
-index d1ac61f10..34f7feac4 100644
+index 98d617b41..21554655c 100644
 --- a/tests/platform/studentNextScreensStyles.test.mjs
 +++ b/tests/platform/studentNextScreensStyles.test.mjs
 @@ -2,7 +2,7 @@

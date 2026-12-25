@@ -107,18 +107,19 @@ index 31784c54b..f00df60f1 100644
  {"key":"f7e8a5553df02486","at":"+69","box":"a","what":"The results pages, the review of answers and Grades say when a late answer waits, and the review asks before the solutions (Q471, Q472)"}
  ]
 diff --git a/docs/plans/switch-ledger/src/components/student/next/StudentNextAssignments.jsx.json b/docs/plans/switch-ledger/src/components/student/next/StudentNextAssignments.jsx.json
-index aaf22ba14..9a2a35f81 100644
+index f35803a75..071f5adaf 100644
 --- a/docs/plans/switch-ledger/src/components/student/next/StudentNextAssignments.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/student/next/StudentNextAssignments.jsx.json
-@@ -1,5 +1,6 @@
+@@ -1,6 +1,7 @@
  [
  {"key":"2e38b4066091f540","at":"+38","box":"b","what":"Changed by SV-2b-join-hide, inside what is boxed as: a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"},
  {"key":"370f4518ec1c7278","at":"+1,164 (added)","box":"b","what":"a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"},
 +{"key":"48514a98df8ba902","at":"+10,2","box":"b","what":"Changed by SV-4-4-first-load, inside what is boxed as: a new view file, reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"},
- {"key":"5d49f82febb919fb","at":"+6","box":"b","what":"Changed by SV-2b-join-hide, inside what is boxed as: a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"}
- ]
+ {"key":"4d1a343a4ff9500f","at":"+34","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"},
+ {"key":"5d49f82febb919fb","at":"+6","box":"b","what":"Changed by SV-2b-join-hide, inside what is boxed as: a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"},
+ {"key":"6226f531cf87b9d2","at":"+32","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"},
 diff --git a/docs/plans/switch-ledger/src/components/student/next/StudentNextHome.jsx.json b/docs/plans/switch-ledger/src/components/student/next/StudentNextHome.jsx.json
-index 7b3be19a7..ff02daeff 100644
+index b8c2a9fd0..a64b630c5 100644
 --- a/docs/plans/switch-ledger/src/components/student/next/StudentNextHome.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/student/next/StudentNextHome.jsx.json
 @@ -1,9 +1,17 @@
@@ -129,14 +130,14 @@ index 7b3be19a7..ff02daeff 100644
  {"key":"1da0104f0dff8dd8","at":"+116,0","box":"b","what":"Changed by SV-2b-join-hide, inside what is boxed as: a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"},
 +{"key":"222b2f149f68032a","at":"+58,2","box":"b","what":"Changed by SV-4-4-first-load, inside what is boxed as: a new view file, reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"},
 +{"key":"292097088f4acead","at":"+46","box":"b","what":"Changed by SV-4-4-first-load, inside what is boxed as: a new view file, reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"},
+ {"key":"542c3ed744def011","at":"+1,294 (added)","box":"b","what":"Changed by SV-4-2b-estimate, inside what is boxed as: a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"},
 +{"key":"5a040b21cac5726a","at":"+55","box":"b","what":"Changed by SV-4-4-first-load, inside what is boxed as: a new view file, reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"},
  {"key":"63340dba9f3b938c","at":"+47","box":"b","what":"Changed by SV-2b-join-hide, inside what is boxed as: a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"},
  {"key":"84fea58b78830a72","at":"+261","box":"b","what":"Changed by SV-2b-join-hide, inside what is boxed as: a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"},
 +{"key":"884d578dba066489","at":"+187,2","box":"b","what":"Changed by SV-4-4-first-load, inside what is boxed as: a new view file, reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"},
  {"key":"ae25b9a27b2963bd","at":"+7","box":"b","what":"Changed by SV-2b-join-hide, inside what is boxed as: a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"},
- {"key":"ae38ad570fa914bc","at":"+145","box":"b","what":"Changed by SV-2b-join-hide, inside what is boxed as: a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"},
--{"key":"d7e95bb3106ac076","at":"+1,294 (added)","box":"b","what":"a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"}
-+{"key":"d7e95bb3106ac076","at":"+1,294 (added)","box":"b","what":"a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"},
+-{"key":"ae38ad570fa914bc","at":"+145","box":"b","what":"Changed by SV-2b-join-hide, inside what is boxed as: a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"}
++{"key":"ae38ad570fa914bc","at":"+145","box":"b","what":"Changed by SV-2b-join-hide, inside what is boxed as: a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"},
 +{"key":"dea1ddd131a332f7","at":"+1,0","box":"b","what":"Changed by SV-4-4-first-load, inside what is boxed as: a new view file, reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"},
 +{"key":"e3c21bdcbb56c853","at":"+8,0","box":"b","what":"Changed by SV-4-4-first-load, inside what is boxed as: a new view file, reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"}
  ]
@@ -202,24 +203,30 @@ index 000000000..8eb46615e
 +{"key":"62633d95b0eb9ba9","at":"+1,104 (added)","box":"b","what":"a new view file, reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"}
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/student/nextView/studentNextWork.js.json b/docs/plans/switch-ledger/src/platform/student/nextView/studentNextWork.js.json
-index 3fd6cf2a6..582b6a70c 100644
+index ae66e25dd..81f49942e 100644
 --- a/docs/plans/switch-ledger/src/platform/student/nextView/studentNextWork.js.json
 +++ b/docs/plans/switch-ledger/src/platform/student/nextView/studentNextWork.js.json
-@@ -1,3 +1,14 @@
+@@ -1,10 +1,21 @@
  [
--{"key":"dca708a0e26bc6e3","at":"+1,338 (added)","box":"b","what":"a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"}
+ {"key":"096fecddb63da0ee","at":"+28","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"},
 +{"key":"28b40df70898f7b5","at":"+29,0","box":"b","what":"Changed by SV-4-4-first-load, inside what is boxed as: a new view file, reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"},
+ {"key":"43b390ddbce70226","at":"+118","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"},
+ {"key":"48c295acbac579e3","at":"+108","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"},
+ {"key":"5b917f8f0e1cdfc5","at":"+208","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"},
 +{"key":"669699862662f4ee","at":"+101","box":"b","what":"Changed by SV-4-4-first-load, inside what is boxed as: a new view file, reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"},
 +{"key":"8520f5772f5f7ee8","at":"+2","box":"b","what":"Changed by SV-4-4-first-load, inside what is boxed as: a new view file, reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"},
 +{"key":"898cfaa70a699d75","at":"+31","box":"b","what":"Changed by SV-4-4-first-load, inside what is boxed as: a new view file, reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"},
+ {"key":"920bca9ffa991cfd","at":"+218","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"},
 +{"key":"a6eb5f342389ec45","at":"+251,0","box":"b","what":"Changed by SV-4-4-first-load, inside what is boxed as: a new view file, reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"},
 +{"key":"c0467cf359e589fb","at":"+98","box":"b","what":"Changed by SV-4-4-first-load, inside what is boxed as: a new view file, reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"},
 +{"key":"ced6e5af1b37658b","at":"+16,3","box":"b","what":"Changed by SV-4-4-first-load, inside what is boxed as: a new view file, reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"},
 +{"key":"d0612615c4712527","at":"+26,0","box":"b","what":"Changed by SV-4-4-first-load, inside what is boxed as: a new view file, reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"},
 +{"key":"dca3cd64d161cdfe","at":"+79","box":"b","what":"Changed by SV-4-4-first-load, inside what is boxed as: a new view file, reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"},
-+{"key":"dca708a0e26bc6e3","at":"+1,338 (added)","box":"b","what":"a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"},
+ {"key":"dca708a0e26bc6e3","at":"+1,338 (added)","box":"b","what":"a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"},
 +{"key":"dd888244adbeb353","at":"+164","box":"b","what":"Changed by SV-4-4-first-load, inside what is boxed as: a new view file, reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"},
-+{"key":"e7a45d190f3dbb40","at":"+158,4","box":"b","what":"Changed by SV-4-4-first-load, inside what is boxed as: a new view file, reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"}
++{"key":"e7a45d190f3dbb40","at":"+158,4","box":"b","what":"Changed by SV-4-4-first-load, inside what is boxed as: a new view file, reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"},
+ {"key":"eb2e6d0670e358aa","at":"+105,2","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"},
+ {"key":"f7a68019d5bc8509","at":"+221,2","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"}
  ]
 diff --git a/scripts/lib/studentHomeOnDemand.mjs b/scripts/lib/studentHomeOnDemand.mjs
 index 25a685780..c4149a317 100644
@@ -464,11 +471,11 @@ index 1a782505b..9b85be909 100644
    ].filter(Boolean);
  
 diff --git a/src/components/student/next/StudentNextAssignments.jsx b/src/components/student/next/StudentNextAssignments.jsx
-index cc1e8aa1d..3449d7163 100644
+index 13d26bc03..23e7770cd 100644
 --- a/src/components/student/next/StudentNextAssignments.jsx
 +++ b/src/components/student/next/StudentNextAssignments.jsx
-@@ -7,7 +7,8 @@ import { useGradesHidden } from '../../../platform/student/nextView/studentGrade
- import { NEXT_TAB, NEXT_TAB_EMPTY, NEXT_TAB_ORDER, buildNextAssignments } from '../../../platform/student/nextView/studentNextWork.js';
+@@ -8,7 +8,8 @@ import { NEXT_TAB, NEXT_TAB_EMPTY, NEXT_TAB_ORDER, buildNextAssignments } from '
+ import useMyLateAnswers from '../../../platform/student/useMyLateAnswers.js';
  import BuildStamp from '../BuildStamp.jsx';
  import useStudentNextLatePass from './useStudentNextLatePass.js';
 -import { NextChip, NextGrade, NextLatePassDialog, NextTabs, nextSupportClass } from './StudentNextParts.jsx';
@@ -478,7 +485,7 @@ index cc1e8aa1d..3449d7163 100644
  /*
   * ASSIGNMENTS, IN THE NEW STUDENT VIEW (design screens 02 and p02; the
 diff --git a/src/components/student/next/StudentNextHome.jsx b/src/components/student/next/StudentNextHome.jsx
-index da9e6a1b5..875f61e8e 100644
+index d6cacac43..802479231 100644
 --- a/src/components/student/next/StudentNextHome.jsx
 +++ b/src/components/student/next/StudentNextHome.jsx
 @@ -1,5 +1,4 @@
@@ -958,7 +965,7 @@ index 000000000..66c86aa3c
 +  };
 +});
 diff --git a/src/platform/student/nextView/studentNextWork.js b/src/platform/student/nextView/studentNextWork.js
-index be8c73e68..ea6498583 100644
+index 149cd4406..7918bc7af 100644
 --- a/src/platform/student/nextView/studentNextWork.js
 +++ b/src/platform/student/nextView/studentNextWork.js
 @@ -1,5 +1,5 @@
@@ -978,7 +985,7 @@ index be8c73e68..ea6498583 100644
   * Pure: no React, no Firestore, no clock of its own.
   */
  import { BUCKET } from '../../../studentDashboardModel.js';
-@@ -21,13 +24,11 @@ import {
+@@ -21,14 +24,12 @@ import {
    buildStudentAssignmentsCenter,
  } from '../studentAssignmentsCenterModel.js';
  import { STANDING } from '../assignmentStanding.js';
@@ -986,6 +993,7 @@ index be8c73e68..ea6498583 100644
  import { GRADE_STATUS } from '../studentGradeCenterModel.js';
  import { CLOSED_WORK, DUE_WORDS, SEE_RESULTS } from '../studentWords.js';
  import { formatWhenDate, formatWhenDateTime, formatWhenTime, toWhenDate } from '../studentWhen.js';
+ import { WAITING_FOR_TEACHER, lateAnswerWords } from '../lateAnswerWords.js';
 -import { LATE_PASS_OFFER } from '../../rewards/latePassCandidates.js';
  
 -const list = (value) => (Array.isArray(value) ? value : []);
@@ -993,7 +1001,7 @@ index be8c73e68..ea6498583 100644
  
  /* ------------------------------------------------------------------ Tabs */
  
-@@ -75,7 +76,7 @@ export const nextTabsFor = (row, { reopenable = new Set() } = {}) => {
+@@ -76,7 +77,7 @@ export const nextTabsFor = (row, { reopenable = new Set() } = {}) => {
  
  /* ------------------------------------------------------------------ Words */
  
@@ -1002,7 +1010,7 @@ index be8c73e68..ea6498583 100644
  
  /** The Due column: "Today 3:00 PM", "Was Tue, Dec 8", "Thu, Dec 17", or "No due date". */
  export const nextDueText = (dueAt, { nowValue = Date.now() } = {}) => {
-@@ -94,10 +95,10 @@ export const latePassLeftText = (window, { hideCountdowns = false, nowValue = Da
+@@ -95,10 +96,10 @@ export const latePassLeftText = (window, { hideCountdowns = false, nowValue = Da
  };
  
  // The Recovery phase as a list says it (studentRecoveryNotices.js RECOVERY_PHASE).
@@ -1015,7 +1023,7 @@ index be8c73e68..ea6498583 100644
  
  /**
   * The one chip that matters most on a row. `dueInChip`: a phone row has no Due
-@@ -154,9 +155,13 @@ export const nextGradeCell = (entry, value = entry?.displayGrade) => {
+@@ -157,9 +158,13 @@ export const nextGradeCell = (entry, value = entry?.displayGrade) => {
    return { kind: 'number', text: `${value}%` };
  };
  
@@ -1030,7 +1038,7 @@ index be8c73e68..ea6498583 100644
    if (tab === NEXT_TAB.CAN_REOPEN) return { kind: 'results', label: SEE_RESULTS };
    if (tab === NEXT_TAB.DONE) {
      if (row.canPractice) return { kind: 'tryAgain', label: 'Try again (no credit)' };
-@@ -244,95 +249,3 @@ export const buildNextAssignments = ({
+@@ -248,95 +253,3 @@ export const buildNextAssignments = ({
      visibleEntries: across || tabs.find((entry) => entry.id === activeTab).entries,
    };
  };
@@ -1147,7 +1155,7 @@ index 2e1860b5f..cf5b2e4eb 100644
    cacheDir: `${base.cacheDir}-new-student-view`,
  };
 diff --git a/tests/platform/appShellSplit.test.mjs b/tests/platform/appShellSplit.test.mjs
-index e7c5d7773..b4682b348 100644
+index 65b7ac49a..3a59f7d25 100644
 --- a/tests/platform/appShellSplit.test.mjs
 +++ b/tests/platform/appShellSplit.test.mjs
 @@ -115,6 +115,8 @@ test('every screen in lazyScreens.js is a lazy import, so none joins the first l
@@ -1160,18 +1168,18 @@ index e7c5d7773..b4682b348 100644
  });
  
 diff --git a/tests/platform/classworkExampleCoverage.test.mjs b/tests/platform/classworkExampleCoverage.test.mjs
-index 9c177d0de..5a077afc2 100644
+index f0db6f537..62cb5e1e0 100644
 --- a/tests/platform/classworkExampleCoverage.test.mjs
 +++ b/tests/platform/classworkExampleCoverage.test.mjs
-@@ -40,6 +40,7 @@ import { workedExampleFor } from '../../src/platform/supports/workedExample/exam
- import { asQuestionEngineReceivesIt, lessonFiles, measureClassworkExampleCoverage } from '../../scripts/lib/classworkExampleCoverageReport.mjs';
+@@ -41,6 +41,7 @@ import { asQuestionEngineReceivesIt, lessonFiles, measureClassworkExampleCoverag
+ import { testLessonFiles } from './helpers/testLessons.mjs';
  import { componentSource, executableSource, region } from './helpers/sourceContract.mjs';
  import { chainTo, repo, teacherFirstLoadGraph } from './helpers/firstLoadGraph.mjs';
 +import { asShipped } from './helpers/newStudentScreens.mjs';
  
  /* --------------------------------------------------------------- fixtures */
  
-@@ -504,7 +505,7 @@ const filesUnder = (relative) => {
+@@ -505,7 +506,7 @@ const filesUnder = (relative) => {
  };
  
  test('no student-side entry loads the coverage module or its panel', () => {
@@ -1524,7 +1532,7 @@ index ba9b0d0f6..25296e9ce 100644
    }
  });
 diff --git a/tests/platform/studentNextHome.test.mjs b/tests/platform/studentNextHome.test.mjs
-index 58df3a3b0..5560ca146 100644
+index 7dca89989..2af756923 100644
 --- a/tests/platform/studentNextHome.test.mjs
 +++ b/tests/platform/studentNextHome.test.mjs
 @@ -100,10 +100,11 @@ test('My Math Path this week, from the week\'s own progress', () => {
@@ -1560,11 +1568,11 @@ index 58df3a3b0..5560ca146 100644
      await React.act(async () => { reactRoot.render(React.createElement(Home, props)); });
 -    await React.act(async () => { await new Promise((resolve) => { setTimeout(resolve, 20); }); });
 +    if (wait) await React.act(async () => { await new Promise((resolve) => { setTimeout(resolve, wait); }); });
-     await run({ container, calls, press: (node) => { assert.ok(node, 'there is such a button'); return React.act(async () => { propsOf(node).onClick({}); }); } });
+     await run({ container, calls, press: (node, event = {}) => { assert.ok(node, 'there is such a button'); return React.act(async () => { propsOf(node).onClick(event); }); } });
    } finally {
      await React.act(async () => { reactRoot.unmount(); });
-@@ -208,6 +210,68 @@ test('Home reads the student\'s own Late Pass uses once, after it has painted, n
-   }
+@@ -220,6 +222,68 @@ test('a press anywhere on a laptop row of Home opens that row\'s page, and a but
+   });
  });
  
 +test('what comes after Home (TEAMS, an open Late Pass, the build\'s stamp) is not waited for, is there at once on the way back, and Home is whole without it', async () => {
@@ -1633,10 +1641,10 @@ index 58df3a3b0..5560ca146 100644
    for (const phone of [false, true]) {
      await drawn({ dashboard: liveWeek, supportPresentation: { hideCountdowns: true } }, async ({ container }) => {
 diff --git a/tests/platform/studentNextScreens.test.mjs b/tests/platform/studentNextScreens.test.mjs
-index 50c746d9f..2476be73a 100644
+index 60ff58c80..4fddf4af8 100644
 --- a/tests/platform/studentNextScreens.test.mjs
 +++ b/tests/platform/studentNextScreens.test.mjs
-@@ -320,6 +320,22 @@ test('a closed assignment offers the Late Pass and the no-credit retry; an open
+@@ -321,6 +321,22 @@ test('a closed assignment offers the Late Pass and the no-credit retry; an open
    });
  });
  
@@ -1677,19 +1685,19 @@ index 43d33432a..443c3e2ec 100644
  const week = buildScreens();
  const candidatesFor = (input = {}) => latePassCandidates({ assignments: ASSIGNMENTS, classId: CLASS_ID, classPeriod: 'Period 1', nowValue: NOW, studentId: STUDENT_ID, ...input });
 diff --git a/vite.config.js b/vite.config.js
-index 8e0843902..63bfe933d 100644
+index ec4947c47..38c282c28 100644
 --- a/vite.config.js
 +++ b/vite.config.js
-@@ -10,7 +10,7 @@ import { CLASSWORK_NOTES } from './functions/shared/learningDesignSwitches.mjs'
- import { BROWSER_CARRIES_DISTRICT, QUERIES_ASK_BY_DISTRICT } from './src/platform/district/browserCarriesDistrict.js'
- import { COURSE_CALCULATOR_RULE } from './src/platform/policies/courseCalculatorSwitch.js'
- import { NEW_STUDENT_VIEW } from './src/platform/student/newStudentViewSwitch.js'
+@@ -15,7 +15,7 @@ import { NEW_STUDENT_VIEW } from './src/platform/student/newStudentViewSwitch.js
+ import { PATH_DATA_DISPLAYS } from './functions/shared/dataDisplaySwitch.mjs'
+ import { PLACE_A_POINT } from './functions/shared/placePointSwitch.mjs'
+ import { LIVE_CHALLENGE_CAREFUL_CLOCK, LIVE_CHALLENGE_FAIR_GUESSING, LIVE_CHALLENGE_PACE_SHOWN } from './functions/shared/liveChallengeSwitches.mjs'
 -import { STUDENT_HOME_ON_DEMAND } from './scripts/lib/studentHomeOnDemand.mjs'
 +import { NEW_STUDENT_VIEW_ON_DEMAND } from './scripts/lib/studentHomeOnDemand.mjs'
  import { CALCULATOR_TECHNIQUES } from './functions/shared/learningDesignSwitches.mjs'
  import { PLANE_SPACE } from './functions/shared/learningDesignSwitches.mjs'
- 
-@@ -95,7 +95,7 @@ export default defineConfig(() => {
+ import { MASTERED_NEEDS_HARDER_RIGHT, RECORD_RIGHT_BY_DOK } from './functions/shared/learningDesignSwitches.mjs'
+@@ -114,7 +114,7 @@ export default defineConfig(() => {
        alias: [
          { find: /^re2js$/, replacement: fileURLToPath(new URL('./src/platform/runtime/re2jsNotBundled.js', import.meta.url)) },
          // With the new student view on, today's Home is not in the first load. Off, there is no such alias.
