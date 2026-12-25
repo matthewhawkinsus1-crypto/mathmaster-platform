@@ -18,6 +18,7 @@ import { buildStudentPathOptions } from '../../platform/path/studentPathOptions.
 import { overridesForClassContext, storedPacingForClassContext } from '../../platform/path/pathStore.js';
 import { assignmentIsForStudent } from '../../assignmentLifecycle.js';
 import StudentAssignmentsList from './StudentAssignmentsList.jsx';
+import { useClassPracticePasses } from '../../platform/rewards/useClassPracticePasses.js';
 import { tabKeyTarget } from '../../platform/interaction/tabListKeys.js';
 import './teacherWorkspace.css';
 
@@ -187,6 +188,8 @@ export default function StudentsRoster({
     });
   }, [students, search, sort]);
   const selected = students.find((student) => student.id === selectedId) || null;
+  // Where Practice is excused by a Practice Pass: asked once for the class, when a student's Assignments are opened.
+  const hasPracticePass = useClassPracticePasses(selected?.classId || null, detailTab === 'assignments');
   const recordToOpen = useSyncExternalStore(recordToOpenStore?.subscribe || noSubscription, () => recordToOpenStore?.read() || null);
   const recordHeadingRef = useRef(null);
   useEffect(() => {
@@ -339,6 +342,7 @@ export default function StudentsRoster({
               <StudentAssignmentsList
                 student={selected}
                 assignments={selectedAssignments}
+                excusedAssignmentIds={new Set(selectedAssignments.filter((assignment) => hasPracticePass(selected, assignment)).map((assignment) => assignment.id))}
                 gradingPeriodSettings={gradingPeriodSettings}
                 onOpenAssignment={onOpenAssignment}
                 onOpenStudentWork={onOpenStudentWork}
