@@ -208,6 +208,17 @@ test('an answer line drawn taller than its type has air, whatever makes it tall'
   for (const [kind, line] of Object.entries(plain)) assert.equal(await paddingOf(line), '0', kind);
 });
 
+test('a formula measured for its air is put back as it was', async () => {
+  // It is measured with no line height. Left so, a line of the answer would close up on the next.
+  const model = await modelOf([], PRINT_OUTPUT_MODES.ANSWER_KEY);
+  const answerLines = ['$x = \\sqrt{15a}$', '$x = 2$', '$\\frac{1}{8}$'];
+  const pages = await print({ ...model, sections: [{ label: 'Practice', questions: [{ number: 1, type: 'multiAnswer', prompt: 'Find x.', answerLines }] }] });
+  const rows = pages.flatMap((page) => all(page)).filter(({ children, style }) => style.lineHeight === '1.45' && children[0]?.style.display === 'inline');
+  const formulas = rows.flatMap((row) => all(row)).filter(({ html }) => html);
+  assert.equal(formulas.length, answerLines.length);
+  assert.deepEqual(formulas.map(({ style }) => style.lineHeight || 'its own'), answerLines.map(() => 'its own'));
+});
+
 test('an inequality typed with ">=" is printed with its sign', async () => {
   const model = await modelOf([]);
   const pages = await print({ ...model, sections: [{ label: 'Practice', questions: [{ number: 1, type: 'literalEquation', prompt: 'Solve.', givens: ['Inequality: $3x + 2 >= 11$', 'Inequality: $-x <= 4$'] }] }] });
