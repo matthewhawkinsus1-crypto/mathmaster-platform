@@ -51,7 +51,7 @@
  * or x/y/z, studentChoice, verification required).
  */
 import { gradedResult, ungradedResult } from '../../gradingResult.mjs';
-import { matchesNumericAnswer } from '../../../toolMath/shared/toolMath.mjs';
+import { matchesSolutionValue } from '../../../toolMath/systemsWorkspace/solutionValue.mjs';
 import {
   algebraicSystemDimension,
   degenerateStatementTruth,
@@ -168,7 +168,7 @@ const specialCaseChoice = (work, field) => {
  */
 const valueMatches = (value, target, exact) => (exact
   ? value !== null && reductionValueMatches(value, target)
-  : matchesNumericAnswer(value, target, 0.05));
+  : matchesSolutionValue(value, target));
 
 const gradeOrderedPair = (config, expected, work, { exact = false } = {}) => {
   const { variables, equations } = config;
