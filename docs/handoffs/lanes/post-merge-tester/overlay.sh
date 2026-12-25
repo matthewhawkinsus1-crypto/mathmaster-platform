@@ -26,6 +26,10 @@ import re, sys
 path = sys.argv[1]
 def both(match):
     ours, theirs = match[1], match[2]
+    # The stand-in database: where main already declares all the demo's names, main's block is the newer one.
+    declared = re.findall(r'^export const (\w+)', theirs, re.M)
+    if path.endswith('fakeFirestore.js') and declared and all(re.search(r'^export const %s\b' % name, ours, re.M) for name in declared):
+        return ours
     # main now has a stand-in of the same name as one of the demo's: the demo's replaces it.
     if any(re.search(r'\b%s:\s*\(' % key, ours) for key in re.findall(r'^  (\w+):\s*\(', theirs, re.M)):
         return theirs
