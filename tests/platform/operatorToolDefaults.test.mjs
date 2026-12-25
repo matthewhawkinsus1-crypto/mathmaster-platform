@@ -66,6 +66,7 @@ export const OPERATOR_TOOLS = Object.freeze({
   'scripts/report-legacy-step-queue.mjs': 'refuses',
   'scripts/report-literal-questions-without-a-key.mjs': 'refuses',
   'scripts/report-live-path-bank-drift.mjs': 'refuses',
+  'scripts/report-mastered-without-harder-right.mjs': 'refuses',
   'scripts/report-ordered-pair-text-keys.mjs': 'refuses',
   'scripts/report-path-choice-id-regrade.mjs': 'refuses',
   'scripts/report-practice-pass-teams-changes.mjs': 'refuses',
