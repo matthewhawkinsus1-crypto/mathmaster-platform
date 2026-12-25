@@ -1,0 +1,184 @@
+diff --git a/docs/plans/switch-ledger/notes/discipline-undo-keeps-place.md b/docs/plans/switch-ledger/notes/discipline-undo-keeps-place.md
+new file mode 100644
+index 0000000000..b7fc380808
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/discipline-undo-keeps-place.md
+@@ -0,0 +1,9 @@
++# Undo in the list of violations keeps the keyboard's place (lane: accessibility review, found with F59)
++
++Box **d (a fix)**. No new words. It goes on top of `DISCIPLINE-PRESS-SAID.patch`.
++
++**What was wrong:** pressing "Undo" in the list under a student's buttons removes that line, and the button with it. Focus fell to the top of the page, so the next Tab started again from the menu.
++
++**What changes:** focus goes to that student's group of violation buttons ("Record a violation for ..."), as the Undo beside the button already does; on an earlier day, which has no buttons, to the student's row. Never to a violation button, so a key still held down records nothing. With the mouse the page does not move.
++
++Held by `tests/platform/disciplineUndoKeepsPlace.test.mjs` (red without the change).
+diff --git a/docs/plans/switch-ledger/src/components/teacher/DisciplineTracker.jsx.json b/docs/plans/switch-ledger/src/components/teacher/DisciplineTracker.jsx.json
+index bccb3744a0..5899e36cd6 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/DisciplineTracker.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/DisciplineTracker.jsx.json
+@@ -3,6 +3,7 @@
+ {"key":"0d673c9453630674","at":"+135,4","box":"a","what":"A violation press on the Discipline Tracker is said, its button's name carries the count, and its Undo is the next Tab stop (accessibility review, F59). Nothing recorded changes. Waits for the owner's yes; notes/discipline-press-said.md"},
+ {"key":"19912889f5bff41d","at":"+394","box":"a","what":"The Discipline Tracker says the district's conduct form, for the owner's yes (notes/conduct-form-words.md)"},
+ {"key":"28cd38fb90d21ff3","at":"+226","box":"a","what":"A violation press on the Discipline Tracker is said, its button's name carries the count, and its Undo is the next Tab stop (accessibility review, F59). Nothing recorded changes. Waits for the owner's yes; notes/discipline-press-said.md"},
++{"key":"3f99bdfb99214215","at":"+97,13","box":"a","what":"Each Undo says whose violation it takes back (F59, waits for the owner's yes; notes/discipline-press-said.md), and Undo in the list keeps the keyboard's place (notes/discipline-undo-keeps-place.md): one change where the two patches meet"},
+ {"key":"46fa03d149b8d475","at":"+393","box":"a","what":"The new view only (html[data-teacher-view]): the page is titled as its tab; the classic view keeps its title"},
+ {"key":"556ac267fce7dfe8","at":"+221,4","box":"a","what":"A violation press on the Discipline Tracker is said, its button's name carries the count, and its Undo is the next Tab stop (accessibility review, F59). Nothing recorded changes. Waits for the owner's yes; notes/discipline-press-said.md"},
+ {"key":"6d9e761778afa053","at":"+82,6","box":"a","what":"A key held down on a violation button on the Discipline Tracker records once (accessibility review, F62). Waits for the owner's yes; notes/discipline-held-key-once.md"},
+@@ -10,9 +11,8 @@
+ {"key":"74f6007a5027f4c7","at":"+465,2","box":"a","what":"A violation press on the Discipline Tracker is said, its button's name carries the count, and its Undo is the next Tab stop (accessibility review, F59). Nothing recorded changes. Waits for the owner's yes; notes/discipline-press-said.md"},
+ {"key":"79b69b1fd125c1d3","at":"+234","box":"a","what":"A violation press on the Discipline Tracker is said, its button's name carries the count, and its Undo is the next Tab stop (accessibility review, F59). Nothing recorded changes. Waits for the owner's yes; notes/discipline-press-said.md"},
+ {"key":"91f923e3c65fd108","at":"+100,3","box":"a","what":"The new view only (html[data-teacher-view]): the page is titled as its tab; the classic view keeps its title"},
+-{"key":"9e250b2b9ffddc72","at":"+524","box":"a","what":"A violation press on the Discipline Tracker is said, its button's name carries the count, and its Undo is the next Tab stop (accessibility review, F59). Nothing recorded changes. Waits for the owner's yes; notes/discipline-press-said.md"},
++{"key":"955e10a70c4c857e","at":"+535","box":"a","what":"Each Undo says whose violation it takes back (F59, waits for the owner's yes; notes/discipline-press-said.md), and Undo in the list keeps the keyboard's place (notes/discipline-undo-keeps-place.md): one change where the two patches meet"},
+ {"key":"a49208c005287218","at":"+461","box":"a","what":"A key held down on a violation button on the Discipline Tracker records once (accessibility review, F62). Waits for the owner's yes; notes/discipline-held-key-once.md"},
+ {"key":"ac329cbb262c69fc","at":"+388","box":"a","what":"The new view only (html[data-teacher-view]): the page is titled as its tab; the classic view keeps its title"},
+-{"key":"ba28d2b31db6da62","at":"+97,2","box":"a","what":"A violation press on the Discipline Tracker is said, its button's name carries the count, and its Undo is the next Tab stop (accessibility review, F59). Nothing recorded changes. Waits for the owner's yes; notes/discipline-press-said.md"},
+ {"key":"e5a2de8ab20c79b8","at":"+484","box":"a","what":"A violation press on the Discipline Tracker is said, its button's name carries the count, and its Undo is the next Tab stop (accessibility review, F59). Nothing recorded changes. Waits for the owner's yes; notes/discipline-press-said.md"}
+ ]
+diff --git a/src/components/teacher/DisciplineTracker.jsx b/src/components/teacher/DisciplineTracker.jsx
+index 3fdd9f8fab..be3e1846e6 100644
+--- a/src/components/teacher/DisciplineTracker.jsx
++++ b/src/components/teacher/DisciplineTracker.jsx
+@@ -96,6 +96,17 @@ const QUEUE_WORDS = {
+ 
+ const undoName = (incident, name) => `Undo ${violationLabel(incident)} for ${name} at ${disciplineTime(incident.occurredAtMs)}`;
+ 
++// An Undo in the list goes with its violation, and the keyboard's place with it. It goes to that student's group of
++// buttons (the row itself on an earlier day, which has none).
++// A mouse press leaves the page where it is.
++const keepPlaceInRow = (button, byMouse) => {
++  const row = button.closest('[data-discipline-student]');
++  const place = row?.querySelector('[role="group"]') || row;
++  if (!place) return;
++  place.tabIndex = -1;
++  place.focus({ preventScroll: byMouse });
++};
++
+ const copyText = async (value) => {
+   try {
+     await navigator.clipboard.writeText(value);
+@@ -521,7 +532,7 @@ export default function DisciplineTracker({
+                         <button type="button" className="tw-link" onClick={() => resolve(incident, 'resubmit')}>Send again</button>
+                         <button type="button" className="tw-link" onClick={() => resolve(incident, 'markSubmitted')}>It was recorded</button>
+                       </>}
+-                      {!incident.saving && <button type="button" className="tw-link" aria-label={undoName(incident, name)} onClick={() => undo(incident)}>Undo</button>}
++                      {!incident.saving && <button type="button" className="tw-link" aria-label={undoName(incident, name)} onClick={(event) => { keepPlaceInRow(event.currentTarget, event.detail > 0); undo(incident); }}>Undo</button>}
+                     </li>
+                   );
+                 })}
+diff --git a/tests/platform/disciplineUndoKeepsPlace.test.mjs b/tests/platform/disciplineUndoKeepsPlace.test.mjs
+new file mode 100644
+index 0000000000..bf0575d578
+--- /dev/null
++++ b/tests/platform/disciplineUndoKeepsPlace.test.mjs
+@@ -0,0 +1,109 @@
++// UNDO IN THE LIST OF VIOLATIONS KEEPS THE KEYBOARD'S PLACE (accessibility review; WCAG 2.4.3).
++//
++// The line that is undone goes, and its button with it, so focus fell to the top of the page. It goes to that student's
++// group of buttons now, or to the row on an earlier day, which has no buttons.
++import test, { after, afterEach, before, beforeEach } from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import path from 'node:path';
++import { createServer } from 'vite';
++import { RERENDERING_SHIM, findElement } from './helpers/rerenderingComponent.mjs';
++import { disciplineDateKey } from '../../functions/shared/disciplineTracker.mjs';
++
++const root = path.resolve(import.meta.dirname, '../..');
++const calls = [];
++const store = {
++  listDisciplineIncidents: async () => ({ incidents: [], hasDistrictForm: true }),
++  getDisciplineSettings: async () => ({}),
++  recordDisciplineIncident: async (sent) => {
++    calls.push(['record', sent]);
++    const at = Date.now();
++    return { id: `${sent.classId}_${sent.tapId}`, classId: sent.classId, studentId: sent.studentId, type: sent.type, detail: '', occurredAtMs: at, dateKey: disciplineDateKey(at), form: { state: 'pending' } };
++  },
++  voidDisciplineIncident: async (sent) => {
++    calls.push(['void', sent]);
++    const [classId] = sent.incidentId.split('_');
++    return { id: sent.incidentId, classId, studentId: 'u-ada', type: 'tardy', occurredAtMs: Date.now(), dateKey: disciplineDateKey(Date.now()), voidedAtMs: Date.now() };
++  },
++};
++globalThis.__undoPlaceStore = store;
++
++let loader;
++let Tracker;
++let mount;
++before(async () => {
++  loader = await createServer({
++    configFile: false, root, server: { middlewareMode: true, hmr: false, watch: null }, appType: 'custom', logLevel: 'silent',
++    optimizeDeps: { noDiscovery: true, include: [] }, esbuild: { jsx: 'automatic' },
++    resolve: { alias: [{ find: /^react(?:\/jsx-(?:dev-)?runtime)?$/, replacement: RERENDERING_SHIM }] },
++    // The browser's calls to the server, and nothing else, are stood in for.
++    plugins: [{
++      name: 'discipline-store', enforce: 'pre',
++      load: (id) => (id.endsWith('/platform/teacher/disciplineStore.js')
++        ? [...readFileSync(id, 'utf8').matchAll(/export const (\w+)/g)].map(([, name]) => `export const ${name} = (...args) => globalThis.__undoPlaceStore.${name}(...args);`).join('\n')
++        : null),
++    }],
++  });
++  Tracker = (await loader.ssrLoadModule('/src/components/teacher/DisciplineTracker.jsx')).default;
++  ({ mount } = await loader.ssrLoadModule(RERENDERING_SHIM));
++});
++after(async () => { await loader?.close(); delete globalThis.__undoPlaceStore; });
++beforeEach(() => { calls.length = 0; });
++// The screen looks again every minute while a violation waits, so each is closed, or a failed test would never end.
++const opened = [];
++afterEach(() => { opened.splice(0).forEach((view) => view.unmount()); });
++
++const settle = () => new Promise((resolve) => { setTimeout(resolve, 5); });
++const every = (node, match, out = []) => {
++  if (Array.isArray(node)) node.forEach((child) => every(child, match, out));
++  else if (node && typeof node === 'object') { if (match(node)) out.push(node); every(node.props?.children, match, out); }
++  return out;
++};
++const open = async () => {
++  const view = mount(Tracker, {
++    classes: [{ classId: 'c1', name: 'Algebra I', period: 'Period 1', teacherOfRecord: 'pat@school.example' }],
++    students: [{ id: 'u-ada', classId: 'c1', firstName: 'Ada', lastName: 'Rivera' }, { id: 'u-ben', classId: 'c1', firstName: 'Ben', lastName: 'Sato' }],
++    teacherEmail: 'pat@school.example',
++  });
++  opened.push(view);
++  await settle();
++  const group = () => findElement(view.output, (element) => element.props['aria-label'] === 'Record a violation for Rivera, Ada');
++  const buttons = () => every(group().props.children, (element) => element.type === 'button');
++  return {
++    shown: () => every(view.output, (element) => element.props['data-discipline-incident']).length,
++    press: async (index = 0) => { buttons()[index].props.onClick(); await settle(); },
++    undo: () => findElement(view.output, (element) => element.props.className === 'tw-link' && element.props.children === 'Undo'),
++  };
++};
++
++/** The Undo in the list, pressed in a row that is stood in for: `today` has the group of buttons. */
++const undoInRow = async (page, { today, detail = 0 }) => {
++  const focused = [];
++  const place = (name) => ({ name, focus(how) { focused.push([this.name, this.tabIndex, how?.preventScroll ? 'page still' : 'into view']); } });
++  const group = place('group');
++  const row = { ...place('row'), querySelector: (what) => (today && what === '[role="group"]' ? group : null) };
++  page.undo().props.onClick({ detail, currentTarget: { closest: (what) => (what === '[data-discipline-student]' ? row : null) } });
++  await settle();
++  return focused;
++};
++
++test('focus goes to the student\'s group of buttons, and that violation is undone', async () => {
++  const page = await open();
++  await page.press();
++  assert.deepEqual(await undoInRow(page, { today: true }), [['group', -1, 'into view']]);
++  assert.deepEqual(calls.at(-1), ['void', { incidentId: `c1_${calls[0][1].tapId}` }]);
++  assert.equal(page.shown(), 0);
++});
++
++test('pressed with the mouse, the page does not move', async () => {
++  const page = await open();
++  await page.press();
++  assert.deepEqual(await undoInRow(page, { today: true, detail: 1 }), [['group', -1, 'page still']]);
++});
++
++test('on an earlier day, which has no buttons, it goes to the row', async () => {
++  const page = await open();
++  await page.press();
++  assert.deepEqual(await undoInRow(page, { today: false }), [['row', -1, 'into view']]);
++  assert.equal(page.shown(), 0);
++});

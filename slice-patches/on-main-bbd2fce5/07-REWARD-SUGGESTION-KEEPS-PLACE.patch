@@ -1,0 +1,200 @@
+diff --git a/docs/plans/switch-ledger/notes/reward-suggestion-keeps-place.md b/docs/plans/switch-ledger/notes/reward-suggestion-keeps-place.md
+new file mode 100644
+index 0000000000..31a31ab95a
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/reward-suggestion-keeps-place.md
+@@ -0,0 +1,11 @@
++# Adding a suggested reward keeps the keyboard's place (lane: accessibility review, the rest of F61)
++
++Box **d (a fix)**. No new words. It goes on top of `ADD-A-REWARD-NOT-IN-ERROR.patch`.
++
++**What was wrong:** "Add" on a suggestion moves it to the class's list, and the button goes with it. Focus fell to the top of the page, so adding a second one meant tabbing down from the menu again.
++
++**What changes:** once the new reward is drawn, focus goes to the next suggestion's "Add" and brings it into view, or the one before after the last; to the heading when none is left or the list is full. With the mouse the page does not move. A key held down adds one suggestion, not the next ones too.
++
++**Not in this patch:** nothing says the reward was added (a screen reader hears the next button's name). That would need new words.
++
++Held by `tests/platform/rewardSuggestionKeepsPlace.test.mjs` (red without the change).
+diff --git a/docs/plans/switch-ledger/src/components/rewards/ClassRewardCatalogEditor.jsx.json b/docs/plans/switch-ledger/src/components/rewards/ClassRewardCatalogEditor.jsx.json
+index c88b00ebe5..8b184e7786 100644
+--- a/docs/plans/switch-ledger/src/components/rewards/ClassRewardCatalogEditor.jsx.json
++++ b/docs/plans/switch-ledger/src/components/rewards/ClassRewardCatalogEditor.jsx.json
+@@ -4,7 +4,11 @@
+ {"key":"3b7eb75336c42e5f","at":"+192,5","box":"d","what":"Add a reward does not open already in error, and its name takes the keyboard (accessibility review, F61 and P57); notes/add-a-reward-not-in-error.md"},
+ {"key":"6fac9e800f6899a9","at":"+46,2","box":"d","what":"Add a reward does not open already in error, and its name takes the keyboard (accessibility review, F61 and P57); notes/add-a-reward-not-in-error.md"},
+ {"key":"8c7b1b02fe613c5d","at":"+66,2","box":"d","what":"Add a reward does not open already in error, and its name takes the keyboard (accessibility review, F61 and P57); notes/add-a-reward-not-in-error.md"},
++{"key":"96da7cad5fc92a54","at":"+285","box":"d","what":"Adding a suggested reward keeps the keyboard's place (accessibility review, F61); notes/reward-suggestion-keeps-place.md"},
+ {"key":"c28f24c52eb709e7","at":"+116","box":"d","what":"Add a reward does not open already in error, and its name takes the keyboard (accessibility review, F61 and P57); notes/add-a-reward-not-in-error.md"},
++{"key":"d9313cf026f16fd8","at":"+148,13","box":"d","what":"Adding a suggested reward keeps the keyboard's place (accessibility review, F61); notes/reward-suggestion-keeps-place.md"},
+ {"key":"e6832b459d081677","at":"+50","box":"d","what":"Add a reward does not open already in error, and its name takes the keyboard (accessibility review, F61 and P57); notes/add-a-reward-not-in-error.md"},
++{"key":"efb3005d336c1e60","at":"+292","box":"d","what":"Adding a suggested reward keeps the keyboard's place (accessibility review, F61); notes/reward-suggestion-keeps-place.md"},
++{"key":"f1f4d7826a18f439","at":"+175,8","box":"d","what":"Adding a suggested reward keeps the keyboard's place (accessibility review, F61); notes/reward-suggestion-keeps-place.md"},
+ {"key":"f3ffae65c3f7d088","at":"+251","box":"d","what":"Add a reward does not open already in error, and its name takes the keyboard (accessibility review, F61 and P57); notes/add-a-reward-not-in-error.md"}
+ ]
+diff --git a/src/components/rewards/ClassRewardCatalogEditor.jsx b/src/components/rewards/ClassRewardCatalogEditor.jsx
+index 3f107b11b3..aac75c68eb 100644
+--- a/src/components/rewards/ClassRewardCatalogEditor.jsx
++++ b/src/components/rewards/ClassRewardCatalogEditor.jsx
+@@ -145,6 +145,19 @@ export default function ClassRewardCatalogEditor({ classId, className = '', owne
+   return <ClassCatalogEditorBody key={classId || 'no-class'} classId={classId} className={className} ownerUid={ownerUid} />;
+ }
+ 
++// A suggestion goes once it is added, and the keyboard's place with it. It goes to the next suggestion's Add (the one
++// before, after the last), or to the heading when no suggestion is left to add.
++const placeAfterAdding = (button, lastOne) => {
++  const row = button.closest('li');
++  const next = lastOne ? null : (row?.nextElementSibling || row?.previousElementSibling)?.querySelector('button');
++  if (next) return next;
++  const heading = button.closest('section')?.querySelector('h2') || null;
++  if (heading) heading.tabIndex = -1;
++  return heading;
++};
++// Enter held down repeats, and each repeat would add the suggestion that has just taken the keyboard.
++const pressHeldKeyOnce = (event) => { if (event.repeat && event.key === 'Enter') event.preventDefault(); };
++
+ function ClassCatalogEditorBody({ classId, className, ownerUid }) {
+   const { catalog, loaded, unavailable, save } = useClassRewardCatalog({ classId, enabled: Boolean(classId) });
+   // Unsaved edits from an earlier visit to this class come back, and say so.
+@@ -159,6 +172,14 @@ function ClassCatalogEditorBody({ classId, className, ownerUid }) {
+   const [justAddedId, setJustAddedId] = useState(null);
+   const inFlight = useRef(false);
+   const savedRevision = useRef(0);
++  const nextPlace = useRef(null);
++  const byMouse = useRef(false);
++  // Once the new row is drawn: it pushes the suggestions down, and focus brings its place back into view. A mouse press
++  // leaves the page where it is.
++  useEffect(() => {
++    nextPlace.current?.focus({ preventScroll: byMouse.current });
++    nextPlace.current = null;
++  }, [draft]);
+ 
+   // The server's list replaces the draft only while the teacher has not
+   // started editing; otherwise their work is kept and Save will say if the
+@@ -261,14 +282,14 @@ function ClassCatalogEditorBody({ classId, className, ownerUid }) {
+           {starters.length > 0 && !full && (
+             <details className="rw-disclosure" open={startersOpen} onToggle={(event) => setStartersOpen(event.currentTarget.open)}>
+               <summary>Suggestions you can add in one click</summary>
+-              <ul className="rw-list">
++              <ul className="rw-list" onKeyDown={pressHeldKeyOnce}>
+                 {starters.map((starter) => (
+                   <li key={starter.itemId} className="rw-row">
+                     <span className="rw-row__main">
+                       <span className="rw-row__title">{starter.label}</span>
+                       <span className="rw-muted" style={{ display: 'block' }}>{starter.cost} points · {limitText(starter.weeklyLimitPerStudent)}</span>
+                     </span>
+-                    <button type="button" className="rw-button rw-button--secondary rw-button--small" disabled={busy} onClick={() => addStarter(starter)} aria-label={`Add ${starter.label}`}>
++                    <button type="button" className="rw-button rw-button--secondary rw-button--small" disabled={busy} onClick={(event) => { byMouse.current = event.detail > 0; nextPlace.current = placeAfterAdding(event.currentTarget, catalogIsFull([...draft, starter])); addStarter(starter); }} aria-label={`Add ${starter.label}`}>
+                       Add
+                     </button>
+                   </li>
+diff --git a/tests/platform/rewardSuggestionKeepsPlace.test.mjs b/tests/platform/rewardSuggestionKeepsPlace.test.mjs
+new file mode 100644
+index 0000000000..5a0bbf068b
+--- /dev/null
++++ b/tests/platform/rewardSuggestionKeepsPlace.test.mjs
+@@ -0,0 +1,105 @@
++// ADDING A SUGGESTED REWARD KEEPS THE KEYBOARD'S PLACE (accessibility review, the rest of F61; WCAG 2.4.3).
++//
++// The suggestion goes once it is added, and its button with it, so focus fell to the top of the page. It goes to the
++// next suggestion now, and a key still held down does not add that one too.
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import path from 'node:path';
++import { createServer } from 'vite';
++import { RERENDERING_SHIM, findElement } from './helpers/rerenderingComponent.mjs';
++
++let loader;
++let Editor;
++let mount;
++before(async () => {
++  globalThis.__rewardCatalog = { revision: 1, items: [] };
++  globalThis.window = { addEventListener() {}, removeEventListener() {} }; // unsaved changes ask before the page is left
++  loader = await createServer({
++    configFile: false, root: path.resolve(import.meta.dirname, '../..'), appType: 'custom', logLevel: 'silent',
++    server: { middlewareMode: true, hmr: false, watch: null }, optimizeDeps: { noDiscovery: true, include: [] }, esbuild: { jsx: 'automatic' },
++    resolve: { alias: [{ find: /^react(?:\/jsx-(?:dev-)?runtime)?$/, replacement: RERENDERING_SHIM }] },
++    // The saved list is stood in for; nothing here saves one.
++    plugins: [{ name: 'no-database', enforce: 'pre', load: (id) => (id.endsWith('/platform/rewards/useClassRewards.js') ? 'export const useClassRewardCatalog = () => ({ catalog: globalThis.__rewardCatalog, loaded: true, unavailable: false, save: async () => ({}) });' : null) }],
++  });
++  Editor = (await loader.ssrLoadModule('/src/components/rewards/ClassRewardCatalogEditor.jsx')).default;
++  ({ mount } = await loader.ssrLoadModule(RERENDERING_SHIM));
++});
++after(async () => { await loader?.close(); delete globalThis.__rewardCatalog; delete globalThis.window; });
++
++const every = (node, match, out = []) => {
++  if (Array.isArray(node)) node.forEach((child) => every(child, match, out));
++  else if (node && typeof node === 'object') { if (match(node)) out.push(node); every(node.props?.children, match, out); }
++  return out;
++};
++const open = (items = []) => {
++  globalThis.__rewardCatalog = { revision: 1, items };
++  const outer = mount(Editor, { classId: 'c1' }).output;
++  const view = mount(outer.type, outer.props);
++  const adds = () => every(view.output, (element) => element.type === 'button' && String(element.props['aria-label']).startsWith('Add '));
++  const update = () => findElement(view.output, (element) => element.type?.name === 'ItemEditor').props.onChange(0, { cost: 60 });
++  return {
++    names: () => adds().map((button) => button.props['aria-label']),
++    rewards: () => every(view.output, (element) => element.type?.name === 'ItemEditor').length,
++    list: () => findElement(view.output, (element) => element.type === 'ul' && element.props['aria-label'] === undefined),
++    /** Press the suggestion at `index`, on a page stood in for, and say what took focus. */
++    press: (index, detail = 0) => {
++      const names = adds().map((button) => button.props['aria-label']);
++      const focused = [];
++      const still = (how) => (how?.preventScroll ? ', page still' : '');
++      const heading = { focus(how) { focused.push(`heading ${this.tabIndex}${still(how)}`); } };
++      const rows = names.map((name) => ({ querySelector: () => ({ focus(how) { focused.push(name + still(how)); } }) }));
++      rows.forEach((row, at) => { row.nextElementSibling = rows[at + 1] || null; row.previousElementSibling = rows[at - 1] || null; });
++      adds()[index].props.onClick({ detail, currentTarget: { closest: (what) => (what === 'li' ? rows[index] : { querySelector: (inside) => (inside === 'h2' ? heading : null) }) } });
++      const added = [...focused];
++      update();
++      assert.deepEqual(focused, added, 'moved once, and not again on a later change');
++      return focused;
++    },
++  };
++};
++
++test('focus goes to the next suggestion, and the reward is added', () => {
++  const page = open();
++  const names = page.names();
++  assert.deepEqual(page.press(1), [names[2]]);
++  assert.equal(page.rewards(), 1);
++  assert.deepEqual(page.names(), names.filter((name) => name !== names[1]));
++});
++
++test('after the last suggestion, to the one before; when none is left, to the heading', () => {
++  const page = open();
++  const start = page.names();
++  assert.ok(start.length > 1);
++  for (let left = start.length; left > 1; left -= 1) {
++    const names = page.names();
++    assert.equal(names.length, left);
++    assert.deepEqual(page.press(names.length - 1), [names.at(-2)]);
++  }
++  assert.deepEqual(page.press(0), ['heading -1']);
++  assert.deepEqual(page.names(), []);
++});
++
++test('pressed with the mouse, the page does not move; with a key after it, the place comes into view', () => {
++  const page = open();
++  const names = page.names();
++  assert.deepEqual(page.press(0, 1), [`${names[1]}, page still`]);
++  assert.deepEqual(page.press(0), [names[2]]);
++});
++
++test('when that fills the list the suggestions go, so to the heading', () => {
++  const page = open(Array.from({ length: 11 }, (_, at) => ({ itemId: `own-${at}`, label: `Reward ${at}`, description: '', cost: 50, active: true, weeklyLimitPerStudent: 1 })));
++  assert.deepEqual(page.press(0), ['heading -1']);
++  assert.deepEqual(page.names(), []);
++});
++
++test('a key held down adds one, not the next one too', () => {
++  const page = open();
++  const held = (key, repeat) => {
++    let prevented = false;
++    page.list().props.onKeyDown({ key, repeat, preventDefault: () => { prevented = true; } });
++    return prevented;
++  };
++  assert.equal(held('Enter', true), true);
++  assert.equal(held('Enter', false), false, 'a press of its own adds, as before');
++  assert.equal(held('Tab', true), false);
++});

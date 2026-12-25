@@ -2165,6 +2165,18 @@ Ledger over the two in one step 0; 699 and 701 related platform tests pass; lint
 
 Tree of all four `5b55bb420995`. Ledger from main over the set 0 (22 owner-approved, 8 fixes); order test and their own tests 30 of 30; 582 related platform tests; lint. The jobs `polish-screens`, `private-controls` and `teacher-new-view` are queued.
 
+**Three fixes on top of the four,** nobody's yes needed, no new words: `05-TEKS-COURSE-CHOSEN-SAID` (F55) `1d1a5d8eac69`, `06-TEKS-PATHWAY-KEEPS-PLACE` (F56) `bce39120ecd1`, `07-REWARD-SUGGESTION-KEEPS-PLACE` (F61) `e56f2f25f2a6`. Only ledger records moved. Tree of all seven `7833f41a34b6`; ledger from main 0; 301 related platform tests, lint. No browser job yet.
+
+**The Discipline Tracker, its own stack on main, OWNER-GATED:**
+
+| File | sha256 | One-line question |
+|---|---|---|
+| `DISCIPLINE-1-HELD-KEY-ONCE` (F62), **now alone on main** | `eed0dcc1eab3` | When a teacher holds Enter down on a violation button, may it count once, and not once for every repeat of the key? |
+| `DISCIPLINE-2-PRESS-SAID` (F59) | `680b6d1a8b56` | May a screen reader be told what a violation press recorded, for whom, and the count? |
+| `DISCIPLINE-3-UNDO-KEEPS-PLACE` | `69faf1616c31` | none of its own; it needs 2 |
+
+**On main, one held key writes one violation for each repeat** (shown on the emulators on an earlier main: five records from one press; the code on `bbd2fce5a9fd` still has no guard, by reading). Two of a kind in five school days puts a student on the principal's report.
+
 **No longer needed:** LIVE-ATTENDANCE-KEEPS-PLACE and ATTENDANCE-HISTORY-KEEPS-PLACE (set A and its guard do it).
 
 # Comparison, all parts

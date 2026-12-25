@@ -1,0 +1,147 @@
+diff --git a/docs/plans/switch-ledger/notes/teks-pathway-keeps-place.md b/docs/plans/switch-ledger/notes/teks-pathway-keeps-place.md
+new file mode 100644
+index 0000000000..442f16aebd
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/teks-pathway-keeps-place.md
+@@ -0,0 +1,9 @@
++# TEKS Pathway keeps the keyboard's place (lane: accessibility review, F56)
++
++Box **d (a fix)**. Nothing changes for a mouse except that the middle card has focus after a card is chosen.
++
++**What was wrong:** choosing an earlier or a next standard draws all the cards anew. The card that was pressed was gone, focus fell to the page, and the next Tab landed on some other standard. Nothing was said.
++
++**What changes:** focus goes to the middle card, which is the standard just chosen, so a screen reader reads its name. Choosing a standard from the list above keeps focus on the list, as before.
++
++Held by `tests/platform/teksPathwayKeepsPlace.test.mjs` (red without the change).
+diff --git a/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json b/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
+index bd751c2ad0..75d25f0b96 100644
+--- a/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
++++ b/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
+@@ -7,6 +7,7 @@
+ {"key":"1f948fad40490798","at":"+634","box":"a","what":"TEKS Pathway speaks a teacher's words (accessibility review, P53). The owner's yes: Q356, row 377; notes/teks-pathway-words.md"},
+ {"key":"224d389a5adde336","at":"+324,10","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
+ {"key":"24587d3bb1ed317e","at":"+369,7","box":"a","what":"TEKS & Mastery wears the product's own buttons, for the owner's yes (notes/teks-screen-buttons.md)"},
++{"key":"30d448aa4d68aac2","at":"+136,3","box":"d","what":"TEKS Pathway keeps the keyboard's place after a card is chosen (accessibility review, F56); notes/teks-pathway-keeps-place.md"},
+ {"key":"34d9f9197338c9c5","at":"+427,4","box":"a","what":"Too few questions reads as too few questions, for the owner's yes (notes/matrix-too-few.md)"},
+ {"key":"3649d1b910c0e618","at":"+405,3","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
+ {"key":"39989515052504c4","at":"+590","box":"d","what":"TEKS & Mastery says which course is chosen, not by colour alone (accessibility review, F55); notes/teks-course-chosen-said.md"},
+@@ -23,6 +24,7 @@
+ {"key":"6f59c4a6d28dba36","at":"+348,4","box":"a","what":"TEKS & Mastery wears the product's own buttons, for the owner's yes (notes/teks-screen-buttons.md)"},
+ {"key":"6f861e41e5f79bdc","at":"+1","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
+ {"key":"7769dcea33095a71","at":"+344,3","box":"a","what":"The class grid and TEKS & Mastery say what a blank question does (polish walk row N69); waits for the owner's yes; notes/blank-questions-said.md"},
++{"key":"7935b6de9143392a","at":"+114,10","box":"d","what":"TEKS Pathway keeps the keyboard's place after a card is chosen (accessibility review, F56); notes/teks-pathway-keeps-place.md"},
+ {"key":"90ff439ee8e4d2fd","at":"+229","box":"a","what":"TEKS & Mastery opens on the course of the class it shows, for the owner's yes (notes/teks-opens-on-class-course.md)"},
+ {"key":"995cc06426bd4cf1","at":"+19","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
+ {"key":"99a0207f7c1f56f6","at":"+234","box":"a","what":"TEKS & Mastery opens on the course of the class it shows, for the owner's yes (notes/teks-opens-on-class-course.md)"},
+diff --git a/src/TexasStandardsDashboard.jsx b/src/TexasStandardsDashboard.jsx
+index b8c1ba4fb4..9d81e88339 100644
+--- a/src/TexasStandardsDashboard.jsx
++++ b/src/TexasStandardsDashboard.jsx
+@@ -111,6 +111,16 @@ const getCourseProfile = (profile, courseId) => {
+   };
+ };
+ 
++// Choosing a card draws every card anew, so the one pressed is gone and the keyboard's place with it. It goes to where
++// that standard is now, the middle card, as that card is drawn (WCAG 2.4.3). Only a card does this: the list and the
++// course buttons stay put.
++let cardJustChosen = false;
++const takeChosenPlace = (button) => {
++  if (!button || !cardJustChosen) return;
++  cardJustChosen = false;
++  button.focus();
++};
++
+ const PathwayCard = ({ standard, label, emphasis = false, onSelect }) => {
+   if (!standard) {
+     return (
+@@ -123,7 +133,9 @@ const PathwayCard = ({ standard, label, emphasis = false, onSelect }) => {
+   return (
+     <button
+       type="button"
+-      onClick={() => onSelect?.(standard)}
++      // A new function each time, so it is called each time the card is drawn.
++      ref={emphasis ? (button) => takeChosenPlace(button) : undefined}
++      onClick={() => { cardJustChosen = Boolean(onSelect); onSelect?.(standard); }}
+       style={{ minHeight: '118px', width: '100%', textAlign: 'left', padding: '12px', border: emphasis ? '2px solid #1a73e8' : '1px solid var(--mm-tint-border)', borderRadius: '10px', background: emphasis ? 'var(--mm-primary-subtle)' : 'var(--mm-surface)', cursor: onSelect ? 'pointer' : 'default' }}
+     >
+       <div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(10 * var(--mm-px))', fontWeight: 900, textTransform: 'uppercase' }}>{label}</div>
+diff --git a/tests/platform/teksPathwayKeepsPlace.test.mjs b/tests/platform/teksPathwayKeepsPlace.test.mjs
+new file mode 100644
+index 0000000000..0627a8a10a
+--- /dev/null
++++ b/tests/platform/teksPathwayKeepsPlace.test.mjs
+@@ -0,0 +1,74 @@
++// TEKS PATHWAY KEEPS THE KEYBOARD'S PLACE (accessibility review, F56; WCAG 2.4.3).
++//
++// Choosing an earlier or a next standard draws every card anew. The card that was pressed went, focus fell to the page,
++// and the next Tab landed on some other standard. It goes to the middle card now: the standard just chosen.
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import { RERENDERING_SHIM, findElement, startRerenderingLoader } from './helpers/rerenderingComponent.mjs';
++
++let loader;
++let Dashboard;
++let mount;
++before(async () => {
++  loader = await startRerenderingLoader();
++  Dashboard = (await loader.ssrLoadModule('/src/TexasStandardsDashboard.jsx')).default;
++  ({ mount } = await loader.ssrLoadModule(RERENDERING_SHIM));
++});
++after(async () => { await loader?.close(); });
++
++const loadServerMastery = async () => [];
++
++const cards = (node, out = []) => {
++  if (Array.isArray(node)) node.forEach((child) => cards(child, out));
++  else if (node && typeof node === 'object') {
++    if (typeof node.type === 'function' && node.type.name === 'PathwayCard') out.push(node);
++    cards(node.props?.children, out);
++  }
++  return out;
++};
++
++/** TEKS Pathway open, with its middle card drawn too, and told of each change as React would tell it. */
++const openPathway = () => {
++  const screen = mount(Dashboard, { loadServerMastery });
++  findElement(screen.output, (element) => element.type === 'button' && element.props.children === 'TEKS Pathway').props.onClick();
++  const list = () => findElement(screen.output, (element) => element.type === 'select' && element.props['aria-label'] === 'TEKS to trace');
++  list().props.onChange({ target: { value: 'A2.4F' } }); // one with earlier standards, whatever the screen opens on
++  const middle = () => cards(screen.output).find((card) => card.props.emphasis);
++  const drawn = mount(middle().type, middle().props);
++  let focused = 0;
++  // The hook shim draws no page, so the button is stood in for here, and handed over at each drawing as React does.
++  const draw = () => { drawn.update(middle().props); drawn.output.props.ref?.({ focus: () => { focused += 1; } }); };
++  draw();
++  return {
++    code: () => middle().props.standard.code,
++    others: () => cards(screen.output).filter((card) => card.props.standard && !card.props.emphasis),
++    press: (card) => { mount(card.type, card.props).output.props.onClick(); draw(); },
++    pressMiddle: () => { drawn.output.props.onClick(); draw(); },
++    pickFromList: (code) => {
++      list().props.onChange({ target: { value: code } });
++      draw();
++    },
++    focused: () => focused,
++  };
++};
++
++test('choosing a card moves focus to the middle card, which is the standard chosen, every time', () => {
++  const page = openPathway();
++  assert.equal(page.focused(), 0, 'opening the view moves nothing');
++  for (const times of [1, 2]) {
++    const card = page.others()[0];
++    page.press(card);
++    assert.equal(page.code(), card.props.standard.code);
++    assert.equal(page.focused(), times);
++  }
++});
++
++test('a standard picked from the list leaves focus on the list, also after the middle card is pressed', () => {
++  const page = openPathway();
++  const [first, second] = page.others().map((card) => card.props.standard.code);
++  page.pickFromList(first);
++  assert.equal(page.code(), first);
++  page.pressMiddle();
++  page.pickFromList(second);
++  assert.equal(page.focused(), 0);
++});
