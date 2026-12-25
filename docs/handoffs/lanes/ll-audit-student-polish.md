@@ -4,6 +4,18 @@ The audit lane for the student polish patches. It builds nothing and fixes nothi
 
 ## Verdicts
 
+### 25 Dec 18:41 UTC: the shared rig's cure for the new base: TAKE
+
+`RIG-MADE-UP-ADMINISTRATOR.patch`, sha256 `18a5faafce7ce7c3be8efdbc1692760182f3819dfab46a8e6c6e4d03286e957d`, `claude/lane-walk-new-student-view` at `224afacb6`, `slice-patches/rig-on-1013/`; on the rig at `308fa23a5`. Applied and run by me on a checkout of `3ddc815015ae` and on one of main `6542e086487e`.
+
+- **The seal is as strong as before.** None of its files is changed, and the new file is loaded after the Node guard. With the patch in, on the new base: all 15 proof lines ok, "proved". Then my own tries at real Firebase hosts and at an outside address, from a page, from a program with the rig's guards, from one with both preloads as the emulators have, and from one with no guard at all: every one refused, and the page's were logged.
+- **Nothing real is named or reached.** The only address in the patch is made up, on a reserved name. Every emulator process runs under the project `demo-browser-walk`. The logs of my run on the new base hold no address but made-up ones.
+- **Only the emulators know the made-up administrator.** I read the settings of every process in the sealed network: the emulators have it, the proxy and the file server do not. A program run through `in.sh` does not take that address for the administrator.
+- **No file of the checkout is written.** After `stop` both checkouts were clean.
+- **Without the patch** the rig stops on the new base at "Sign in first", as the lane said. **On main,** which still names an address, it changes nothing: 15 of 15, "proved".
+
+**Every lane:** run `npm ci` in `functions/` of the new base first. The last line of `start.sh` must still be "proved" each time. **Not run by me:** `PREVIEW`, `SCHOOL`, `DRIVERS`, Firefox, WebKit, and `ci.mjs`, which does not use this patch.
+
 ### 25 Dec 18:37 UTC: the student walk's seven on the new base `3ddc815015ae`: the TAKE stands
 
 `claude/lane-walk-new-student-view` at `58cfce75967b`; the seven together `299b4841e9ba`.
