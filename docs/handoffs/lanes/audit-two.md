@@ -4,6 +4,8 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
+| **On main `bbd2fce5a9fd`:** the contact stack `1ba65e9eb8b9…`; then O76 `2e9b7ce17b69…`; then O82 `7b15ef197e51…` | **CONFIRMED: TAKE** the first, once the lane's polish-screens job is green. The other two the same, once the owner says yes to each. They replace every earlier contact cut |
+| **On main `bbd2fce5a9fd`:** the secure Test pair, `ddd534692132…` then `619a18daa34b…` | **CONFIRMED: TAKE**, both, once the lane's polish-screens and Test Cycle jobs are green. The same files I took before; owner's yes Q152 and Q204 |
 | CONTACT-REFUSED-ELSEWHERE, second cut `1a525ef7476e…`, on the three contact-form patches, `62ee00308b54` | **TAKE**, once the owner says yes (O82) and the lane's platform suite and CI's browser jobs are in; after the other three. The only cut to use |
 | The three contact-form patches, cut again on the firm base, tree `62ee00308b54`: `6eb84675e965…`, `220321e2bc94…`, `0095829a2357…` | **CONFIRMED: TAKE**, each, in that order, once the lane's platform suite and CI's browser jobs are in; **the third also waits for the owner's yes (O76)**. The only cuts to use |
 | Rows 437 `60d4868a6cd9…` and 417 `201bfb1fadaf…`, cut again on the firm base, tree `62ee00308b54` | **CONFIRMED: TAKE**, each, once CI's checks are in; 437 first. The owner's yes is Q347 and Q388. They replace `55ed974b8c05` and `cc3e8a2cb0be` |
@@ -154,6 +156,34 @@ Seen in local builds with made-up data, at 1366x768, drawn in Inter. Newest firs
 | The same screen, after one scroll | Slices of the page show between the top bar, the question bar and the pinned task: half of "Transformations Lab" and half of the "Open Work View" button | yes | student | not known | the same |
 | Transformations Lab after a wrong Submit (one-question test page, not the app) | Two messages under each other say the same thing: "Not yet", then "Not quite" in a red box | no | student | `src/tools/transformations/TransformationsLab.jsx`, `feedbackBlock`; the red box's file is not known | one made-up match question |
 | Transformations Lab, Grab the Graph on, as the question opens | The names "vertex" and "arm" sit on the axis numbers and the target line | no | student | `src/tools/transformations/grab/GrabTheGraph.jsx`, `place` in `handle` (on the lane's branch) | the same |
+
+## The contact stack on main's tip: CONFIRMED
+
+**Covers:** branch `claude/lane-polish-top-twenty` at `1a94814ee`, folder `slice-patches/polish-top-twenty/first-hour/on-main`, applied from scratch in order on main `bbd2fce5a9fd5a16d15ecfcb3fb7b024e7cf42f9`, tree `6af0a9685736`. The three trees are the lane's.
+
+| Patch | sha256 | Tree |
+| --- | --- | --- |
+| 1-contact-stack | `1ba65e9eb8b92d9eff3c8b30fc491a828f48bc48d84330881157c2006aba46e5` | `5b991fc741a9` |
+| 2-O76-contact-form-empties-at-the-press | `2e9b7ce17b69f0add6bed0127d1f90ce95107b081032e8a7108c62d5aee98482` | `f470f1b38980` |
+| 3-O82-contact-refused-elsewhere | `7b15ef197e51c83202c2b106d817d173e03afa1746685133be9599b5868d775f` | `77eca6dc3591` |
+
+- **The first is my four TAKEs and nothing else.** I applied `3ca14b47114b`, `f280d896f381`, `6eb84675e965` and `220321e2bc94` one after another without their records: outside the ledger records the two trees are the same. Where two of the four changed one place there is one record now, and its words are true of both.
+- **The other two** have the same code, test and note lines as the cuts I took (158 and 215). Their records differ only in naming O76 and O82, both as still waiting. Right.
+- **Ledger:** the first, 0 from main. The second and third, 0 on the one before, but **1 from main in one step** (2 hunks without a box, then 4). So the first can go in alone. If the owner says yes before it has merged and all are to go in together, one joined cut of the records is needed.
+- Order test 14 of 14 on each. The patches' own tests with my three cases: 20 of 20 on the first, 42 of 42 on the third.
+- **Browser** at 1366 by 768, outside addresses refused, both views. On the first: the two double-click checks and the slow answer, 0 wrong; the faults O76 and O82 are for are still there, as they should be (4 and 12). On the third: all five checks, 0 wrong.
+
+Not run: the lane's polish-screens job, CI, the first load on this base (0, 0, 0 for these lines yesterday).
+
+## The secure Test pair on main's tip: CONFIRMED
+
+**Covers:** branch `claude/lane-answer-checker-survey`, `slice-patches/SECURE-TEST-FACTORED-FORM-ACCEPTED.patch`, sha256 `ddd53469213270466bf09906bbabb8481cb795f3d6fb38364f12f5f6654f0a63`, then `SECURE-TEST-FACTOR-BOX-KEY.after-959.patch`, sha256 `619a18daa34b6c5bdb8dc1a159d4c050ac4fd81ba1dfef1060f20a301752355f`. On main `bbd2fce5a9fd`, tree `6af0a9685736`. My tree `3d30855edb67`, the lane's.
+
+- Both are byte for byte the files I took. None of the source, test or data files they change has moved on main since the last base.
+- Ledger 0 from main over both in one step, order test 14 of 14. Their tests with those that share their files: 40 of 40.
+- The owner's answers are the right ones: Q152 is the factored form, data only, with issued Tests keeping their old grading; Q204 is the factor box fix.
+
+Not run again: my marking sweep, because no line it read has moved. Not run: the lane's jobs, CI.
 
 ## CONTACT-REFUSED-ELSEWHERE, second cut: TAKE, once the owner says yes
 
