@@ -2,11 +2,30 @@
 
 Newest first.
 
+## 2026-12-25, 22:04 UTC: SET B IS READY
+
+**Audit one, 20:37 UTC, told by the lead at 22:01:** it took set B AS A WHOLE on `e52967820af1`: by script every line is the set it passed; 4,010 of 4,011 tests, the one red the base's own.
+
+**`slice-patches/set-b-on-92c7fee/`, 50 commits, on #1014's head `a76f6c2ec6d0`:** all apply unchanged; end tree `3f77c1a6dad83da0abdb823210f41fb8129f0c98`; ledger 0 in one step. No file is changed both there and in the set. 385 of 385 tests there.
+
+| | On `e52967820af1` | On `772cf6f344e3`, the first end tree |
+| --- | --- | --- |
+| Near tests | 6,393 of 6,396; the 3 reds are the bare base's, mended on the newer head | 5,977 of 5,977 |
+| First load | 0, +3, +3 bytes | 0, +4, +4 bytes |
+| Browser jobs passed | `polish-screens`, `browser-accessibility-keyboard-and-names`, `pass3-student-screens-2`, `radical-workshop` | `polish-screens`, `teacher`, `teacher-new-view`, `teacher-case-review`, `question-editor`, `submit-and-finish`, `restored-draft-focus` |
+| Still going | `app-urls`; then `teacher-new-view` | |
+
+**Not run:** the full platform suite, the emulator suites, any browser job on `a76f6c2ec6d0`.
+
+**Open:** the owner's answer on the 3 bytes a page; X6, that a pasted reply cannot mark an exit ticket (if the answer is no, commits 19 to 23 need a new cut); audit three's word on the button cure's new cut.
+
+**The three pieces after set B** (`875cbdf8eceb`) apply unchanged on that end tree too: `67b96ecad20e67c6175604c29c4e2f907d11b1da`, ledger 0.
+
 ## 2026-12-25, 20:47 UTC: SET B on the new base: three reds, all the base's own, mended there already
 
 - **On `e52967820af1`: 6,393 of 6,396 tests, in 597 files.** The three reds count the app's built-in questions (`answerKeyAnswersEveryQuestion`, `choiceBoxKeysAreOptions`, `worksheetPrintsCards`). **The base `92c7fee40ce2` alone fails the same three:** its new lessons and the grade 6 and 8 questions changed the counts.
 - **The integrator's branch has mended them:** its head is now `692792e8d1e6` (tree `d1b7a5b3fa03`), two commits on, eleven test files, nothing else. **Set B's 50 files apply there unchanged: end tree `feaf0d2828da2d09e32976bdddbd82d45d4bd521`, ledger 0 in one step.** The three pass there, and so does every test file those two commits change.
-- **First load by content on the new base:** sign-in 0; student Home and teacher Home 3 to 4 bytes more, from the same two row 8 files as before.
+- **First load by content on the new base:** sign-in 0; student Home and teacher Home 3 bytes more, from the same two row 8 files as before.
 - **Running on `e52967820af1`:** six browser jobs. The newest head differs from it in tests only, so they count for it too.
 
 ## 2026-12-25, 20:25 UTC: SET B: 7 of 7 browser jobs pass on the end tree over #1013
