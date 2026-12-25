@@ -4,6 +4,32 @@ The audit lane for the student polish patches. It builds nothing and fixes nothi
 
 ## Verdicts
 
+### 25 Dec 21:13 UTC: student walk on `92c7fee40ce2`
+
+| Patch | sha256 | Verdict |
+| --- | --- | --- |
+| 1, a phone row says when it is due | `842632059494` | TAKE. Its code meets the late-answers work: a row waiting for the teacher is unchanged, and only unfinished work gains the due words |
+| 2, 4, 5, 6, 7, 9 | as before | TAKE. The seven end at `fbe36d0a7827` |
+| 10, exit ticket | `ec9cc858a554` | TAKE once the owner says yes |
+| 11, endpoint example | `1359e0b5453a` (ledger record only) | TAKE once the owner says yes |
+| 12, keypad labels whole | `35532248eafe`; after row 261 `cdbe115b66a0` | TAKE once the owner says yes. Cuts `3a795f7d8e92`, `0a1fcdd020c5` and `6aed2accd15f` are dead |
+
+All ten: tree `356a189222de`, ledger 0 over the whole. 9 rewrites a record of 6, so it goes in one step with 6.
+
+**12, measured** on the base and with the patch: 120 keypads (six sizes from 1366 to 320, five kinds of box, both text sizes, inside a question and out of one). A key was cut in 54 before and in none after. Height, columns and which keys need scrolling are identical in all 120. No existing test is edited, so my earlier changes to it (a test line, a line about scrolling) fall away.
+
+| Key | Before | After | Before, larger text | After, larger text |
+| --- | --- | --- | --- | --- |
+| "f⁻¹(x)" | 18px | 14px | 21.6px | 16.8px |
+| "move out →" | 15px | 15px | 18px | 15.6px |
+| the others | 18px | 18px | 21.6px | 21.6px |
+
+I looked at both: readable, the raised −1 included. For the owner's question: with larger text on, "move out →" becomes only slightly bigger than without. **Broke its test:** the old key, a renamed key and growing columns each turn it red. `mathKeypadToolbar.mjs` passes. **Not run:** Safari's own engine, a real iPhone, the lane's CI jobs on the end tree (asked 17, none finished when it wrote).
+
+### The base `92c7fee40ce2` has nine red tests of its own
+
+With no lane patch on it. Two Polynomial lesson files left `teacher-import-jsons` and the grades 6 to 8 questions came in, and six test files count both: `answerKeyAnswersEveryQuestion` (1), `choiceBoxKeysAreOptions` (1), `worksheetDrawsEveryPart` (1), `worksheetPagesAsRead` (4), `worksheetPrintsCards` (1), `worksheetPrintsWhole` (1). With the count let through in a throwaway copy, the first passes whole; the second stops only at its counts. In the other seven the lines after the count have not run. The new numbers belong to whoever owns the join. I ran the source-wide and near tests, not the full suite, so there may be more.
+
 ### 25 Dec 20:04 UTC: row 167's six on the newest base `92c7fee40ce2`: TAKE
 
 L is `1d0622f4e983`: only its ledger record moved; code, tests, note, keys, boxes and reasons are as I read them. The other five are the same files. End tree `544b0e45f5d4`, confirmed at each step. **Ran:** ledger 0 at each step and over the six; order test, own tests and the font-size scan, 72 of 72. **By the lane's word:** first load adds nothing; four of its ten jobs on `e0787f437bfe` have passed, none red. **Owed:** the other six jobs, `polish-screens` among them if it is not yet in.
