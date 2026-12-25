@@ -1,0 +1,61 @@
+diff --git a/docs/plans/switch-ledger/notes/break-it-down-in-sight.md b/docs/plans/switch-ledger/notes/break-it-down-in-sight.md
+new file mode 100644
+index 000000000..e3ce48120
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/break-it-down-in-sight.md
+@@ -0,0 +1,5 @@
++# The steps of Break it down are in sight on a phone
++
++OWNER-GATED: the owner has not been asked yet when this is written, and it does not land without his yes.
++
++The task card is a quarter of the screen on a phone. The steps are drawn open, last in the card, and lay under its edge: at 390x844, 0 of 2 and 0 of 3 in sight. The card already grows to at most 60% while Vocabulary, Translate or Read a part is open; the rule now covers the steps. Box (d), a fix that a student with that support sees; nobody else does.
+diff --git a/docs/plans/switch-ledger/src/components/student/MathToolMobileLayout.css.json b/docs/plans/switch-ledger/src/components/student/MathToolMobileLayout.css.json
+index 1221a1cfe..b0a8b5cc9 100644
+--- a/docs/plans/switch-ledger/src/components/student/MathToolMobileLayout.css.json
++++ b/docs/plans/switch-ledger/src/components/student/MathToolMobileLayout.css.json
+@@ -1,5 +1,6 @@
+ [
+ {"key":"33ce9a0c2dffc005","at":"+1112,8","box":"a","what":"PROPOSED, needs the owner's yes: on a phone the Language tools sit 6 px below a task that has mathematics in it, not hard against its fraction (notes/tools-clear-of-a-fraction.md)"},
++{"key":"78c90e0bb0203eec","at":"+290,5","box":"d","what":"a fix, OWNER-GATED: his yes is not given yet. On a phone held upright, a student with Break it down sees the open steps: the task card takes the room an open Vocabulary list already does, until Hide steps is pressed. No other student's screen changes"},
+ {"key":"7c927857a0cc671e","at":"+269,7","box":"a","what":"NEEDS THE OWNER'S YES: every key of the keypad shows its whole label (notes/walk-keypad-labels-whole.md)"},
+ {"key":"8b3f544a8f512be2","at":"+505,8","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
+ {"key":"d459e2e2e964d3af","at":"+931,4","box":"a","what":"NEEDS THE OWNER'S YES. G3: a main heading for a screen reader where the header is not drawn (WCAG 1.3.1, 2.4.6)"}
+diff --git a/src/components/student/MathToolMobileLayout.css b/src/components/student/MathToolMobileLayout.css
+index 6b4ef4fd7..6fdc76f4d 100644
+--- a/src/components/student/MathToolMobileLayout.css
++++ b/src/components/student/MathToolMobileLayout.css
+@@ -294,8 +294,11 @@
+      a quarter of the screen (211px at 844) for the task's own text. The open
+      Vocabulary list is 320px: 23px of it showed, the rest behind a scroll in a
+      scroll. While a panel is open the card may take up to 60% of the screen,
+-     so the student reads it; the work gets its room back when it is closed. */
+-  .mathmaster-question-container.mode-portrait .question-prompt-panel:has(.mathmaster-support-tray [role="region"]) {
++     so the student reads it; the work gets its room back when it is closed.
++     "Break it down" as well: its steps are drawn open, last in the card, and lay
++     under its edge; "Hide steps" gives the room back. */
++  .mathmaster-question-container.mode-portrait .question-prompt-panel:has(.mathmaster-support-tray [role="region"]),
++  .mathmaster-question-container.mode-portrait .question-prompt-panel:has([data-support-steps] > [aria-expanded="true"]) {
+     max-height: 60dvh;
+   }
+ 
+diff --git a/tests/platform/taskCardRoom.test.mjs b/tests/platform/taskCardRoom.test.mjs
+index 23d3cbb9f..8e3d470df 100644
+--- a/tests/platform/taskCardRoom.test.mjs
++++ b/tests/platform/taskCardRoom.test.mjs
+@@ -45,6 +45,16 @@ test('the card keeps its quarter of the screen, and takes up to 60% while a supp
+   assert.equal(declared(css, open, 'max-height', { media: null }), null);
+ });
+ 
++test('"Break it down" gets the same room while its steps are open, and gives it back when they are hidden', () => {
++  // Its steps are drawn open, last in the card: at a quarter of a 390x844 phone none of them was in sight (0 of 2, 0 of 3).
++  const steps = `${CARD}:has([data-support-steps] > [aria-expanded="true"])`;
++  const panel = `${CARD}:has(.mathmaster-support-tray [role="region"])`;
++  assert.equal(declared(css, steps, 'max-height', PORTRAIT)?.value, declared(css, panel, 'max-height', PORTRAIT)?.value);
++  assert.equal(declared(css, steps, 'max-height', { media: null }), null, 'only a phone held upright');
++  // The box the tray really draws: its own button, a child of the box, says whether the steps are open.
++  assert.match(tray, /<div data-support-steps [^>]*>\s*<button type="button" onClick=\{onToggle\} aria-expanded=\{open\}/);
++});
++
+ test('the selector finds the panel the tray really draws', () => {
+   // `.mathmaster-support-tray` is the tray's own class and an open tool is `role="region"` inside it.
+   assert.match(tray, /<div className=\{`mathmaster-support-tray\$\{className \? ` \$\{className\}` : ''\}`\}/);
