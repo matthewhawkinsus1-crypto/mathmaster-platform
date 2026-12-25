@@ -2,25 +2,25 @@
 
 Branch `claude/lane-empty-loading-error-states`. Audit: audit one. What every screen of the new teacher view and the new student view says when there is nothing, when a read is slow, refused, or has no connection, and when a save fails. Newest entry on top.
 
-## 25 December 2026, 16:47 UTC: five patches cut, in their checks, NOT READY yet
+## 25 December 2026, 17:24 UTC: the settings guard cut alone, to land first; four more on top of it. In their checks, NOT READY yet
 
-**Patches 3 and 4 were cut again.** Use only the hashes below, not any earlier one. Patch 3 as first pushed was red on `appSplitForbiddenPatterns.test.mjs`; the last recut changes wording only (comments, notes, test titles and one notice).
+**All five were cut again in a new order; use only the hashes below.** The guard needs none of the others. It now also holds with no connection at sign-in: "no such setting" from a device's empty cache is not an answer (audit one's finding). In the other four, two near-test failures are cured: listeners asked again are released by their own effect (`listenerLifecycleGuard`), and a TEAMS sentence another check holds is `main`'s again (`teamsSyncRemovalBatch`).
 
 Base: `main` `ec2d0ec5700ad47fd8972fba3ffc81d9eded20b2`. They apply in this order.
 
 | Patch | sha256 | Tree after |
 | --- | --- | --- |
-| `slice-patches/NOT-READ-IS-NOT-NONE.patch` (teacher's screens) | `ca2638017901228a2d3fc390757d5bc9d871b8735332ea645f9d67ae6e999066` | `96a22cee66c2d1dca7114351e68b507473d2f508` |
-| `slice-patches/STUDENT-NOT-READ-IS-NOT-NONE.patch` (student's screens, sign-in) | `fea1b79b3ba15e53f5b8e8de323142c6c12be2b210f013a75f5285b7fbf7d9d5` | `af5fbbc340bba71b7b4bf177aab30a1c06a5f89b` |
-| `slice-patches/SETTINGS-NOT-SAVED-OVER.patch` (the settings guard: detail with the owner) | `c46b4d0a1ec974310ae9f3b6014a754bfe730a73318913354ae436c9054c1f5e` | `cdd3086630134a5ff3b9010d118b3c4f3e976a85` |
-| `slice-patches/REFUSED-SAVES-SAID-PLAINLY.patch` (refused saves, each class's own weekly goal, no connection) | `6a3cb1d368fa6a073f88882ba0e838d436a208cbf22571187914a3a1d21bfbeb` | `71cf0b105e0f4f5e18bbdacaa1e696d162de3b4e` |
-| `slice-patches/EMPTY-SCHOOL-SENTENCES.patch` (empty Library and Gradebook) | `50a51e6a2fccc18024a149b3f485d6737c8c306a7e3f9ff581856a7e2aa99b6d` | `f8150cc26e5f7fa977c962ece3ae2b57027c4939` |
+| `slice-patches/SETTINGS-NOT-SAVED-OVER.patch` (the settings guard: detail with the owner. **Alone, first**) | `1a13690c45ffed7a0a53ca827329aac3533a89f849342a1f8f6de72365346893` | `b5ed3469bee23489cbd384036229c7711f570b45` |
+| `slice-patches/NOT-READ-IS-NOT-NONE.patch` (teacher's screens) | `9d6d73b9a2fb1c66af78ed30e6a87184800153f6939ce330c8316df9cec82200` | `879626eed25bcc6c426c1cf36746825be352aa80` |
+| `slice-patches/STUDENT-NOT-READ-IS-NOT-NONE.patch` (student's screens, sign-in) | `fea1b79b3ba15e53f5b8e8de323142c6c12be2b210f013a75f5285b7fbf7d9d5` | `92fca714cb1f2f83d0c442580c5dcd63280651df` |
+| `slice-patches/REFUSED-SAVES-SAID-PLAINLY.patch` (refused saves, each class's own weekly goal, no connection) | `e58c70cf6a5a9c2c4b88089662eda3610aa51592371075633b4de77fccc414c5` | `5aa197b8aea298dfa36a8f11c9f358789100b644` |
+| `slice-patches/EMPTY-SCHOOL-SENTENCES.patch` (empty Library and Gradebook) | `50a51e6a2fccc18024a149b3f485d6737c8c306a7e3f9ff581856a7e2aa99b6d` | `61299ec1c8041e55d8f0f235800f6333a0269df9` |
 
-**What ran:** the five applied in order on `main`'s tip give exactly those trees. Switch ledger over the whole set in one step: exit 0, 332 hunks in 74 files, none unexplained; `switchLedger.test.mjs` 14 of 14. Lint 0. Theme colours audit passed. The new browser journeys `savesRefused` and `presenceUnread` passed at 1366 and 390. The new unit tests of the first four patches, 16 of them, are all red on `main`.
+**What ran:** the five applied in order on `main`'s tip give exactly those trees. Switch ledger over the whole set in one step: exit 0, 46 hunks in 9 files for the guard alone and 331 in 73 for all five, none unexplained; `switchLedger.test.mjs` 14 of 14. Lint 0. Theme colours audit passed. The new browser journeys `savesRefused` and `presenceUnread` passed at 1366 and 390. The new unit tests of the first four patches, 16 of them, are all red on `main`.
 
 **First load, `npm run budget:exact`, `main` then the end tree of the first four:** sign-in 134.0, 134.2 KB; student Home 649.8, 650.8 KB; teacher Home 763.6, 766.2 KB. Within the baseline.
 
-**Still running or owed:** the near platform tests and CI's jobs `polish-screens`, `teacher-new-view`, `live-challenge-option-b/browser`, `pass3-secure-screens`, `teacher-case-review`, `district-id` and `teams-family-emails`, all on the end tree; the audit's word. On the end tree of the first three patches, before patch 3 was cut again, `live-challenge-option-b/browser` and `pass3-secure-screens` passed and `polish-screens` had 19 commands at exit 0 when it was stopped for this cut.
+**Still running or owed:** on the guard's tree alone, the near platform tests, then CI's `polish-screens` and `teacher-new-view`; after them the same on the whole set; the audit's word. The guard's own journey `settingsUnread` passed at 1366 and 390 on its tree, and fails with the no-connection fix taken out.
 
 **One check edited (named up front):** `tests/platform/teamsSyncPanel.test.mjs` line 121. Old: `ready={stateLoaded}`. New: `ready={stateLoaded && recordsRead}`. Stricter: nothing is sent to TEAMS before the students' grades are read, as well as the export history. `main`'s own copy of that check is red on the patched app at that one line.
 
@@ -85,8 +85,8 @@ Pictures: `docs/handoffs/lanes/empty-loading-error-states/pictures/`. All on `ma
 | 12. Setup, Google Classroom (`08`) | "Connection status: … \| Saved course mappings: … \| Published assignments: …" on one line, "Not connected · ACTION NEEDED", "No grades have been sent yet." **Fixed**, first | yes | teacher | ClassroomManagerV2.jsx | the test teacher |
 | 13. Class, Conduct (`09`) | "0 violations · 0 sent to the form", "0 repeat offenders", under its own error. **Fixed**, first | yes | teacher | DisciplineTracker.jsx | Algebra II, Period 3 |
 | 14. Grading, Tests; Families, Contact | "No secure exam sessions yet." and "No contacts recorded yet." of lists that were not read. **Fixed**, first | yes | teacher | ProctorLiveMonitor.jsx, ParentContactCenter.jsx | the same |
-| 15. Setup, Weekly Path, Pacing, Library, marking periods (`11`, `12`) | The settings guard: detail with the owner. The rule enforced: a setting that was not read is shown as not read and is never saved over. **Fixed**, third | yes | teacher | app/teacher/unreadSetting.js | the test school |
-| 16. The bell schedule or a Library folder, a save that is refused | Nothing at all. **Fixed**, third | yes | teacher | classSettingsControls.js, assignmentLibraryControls.js | the same |
+| 15. Setup, Weekly Path, Pacing, Library, marking periods (`11`, `12`) | The settings guard: detail with the owner. The rule enforced: a setting that was not read is shown as not read and is never saved over. **Fixed**, the guard | yes | teacher | app/teacher/unreadSetting.js | the test school |
+| 16. The bell schedule or a Library folder, a save that is refused | Nothing at all. **Fixed**, the guard | yes | teacher | classSettingsControls.js, assignmentLibraryControls.js | the same |
 | 17. Student, Rewards, not read (`13`) | "0 available", "100 more to go", and "Temporarily unavailable" while it is only slow. **Fixed** in the second patch | yes | student | StudentRewardsCenter.jsx | Oakley Garza |
 | 18. Student, Tests, not read (`14`) | "Nothing here yet." twice, under an error line that can be a programmer's. **Fixed**, second | yes | student | StudentSecureExamDashboard.jsx | the same |
 | 19. Student in no class (`15`, `16`) | "No assignments have been given to your class yet", "Period Unassigned", Class Points "Temporarily unavailable… check back soon" for good. **Fixed**, second | yes | student | StudentDashboardView.jsx, StudentIdentityBar.jsx | the same |

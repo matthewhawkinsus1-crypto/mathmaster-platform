@@ -76,18 +76,20 @@ export function useTeacherPresence(user, teacherPreviewRuntimeActive, teacherTab
       },
     ];
     const unsubs = rosterIds.map((studentId) => onSnapshot(doc(db, 'presence', studentId), ...hear(studentId)));
+    let again = [];
     const askAgain = () => {
       readSettled('presence');
       refused.clear();
       rosterIds.forEach((studentId) => unheard.add(studentId));
       readFailed('presence:waiting', () => {});
       // The refused listeners have ended by themselves.
-      unsubs.push(...rosterIds.map((studentId) => onSnapshot(doc(db, 'presence', studentId), ...hear(studentId))));
+      again = rosterIds.map((studentId) => onSnapshot(doc(db, 'presence', studentId), ...hear(studentId)));
     };
 
     return () => {
       presenceBuffer.cancel();
       unsubs.forEach((unsubscribe) => unsubscribe());
+      again.forEach((unsubscribe) => unsubscribe());
       readSettled('presence');
       readSettled('presence:waiting');
     };

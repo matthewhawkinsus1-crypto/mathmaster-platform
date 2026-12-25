@@ -2063,6 +2063,8 @@ function App() {
       db,
       'classSchedule',
       (snapshot) => {
+        // With no connection, "no document" is this device's empty cache speaking, not the school's answer.
+        if (!snapshot.exists() && snapshot.metadata?.fromCache) return;
         const value = normalizeSchedule(snapshot.exists() ? snapshot.data() : DEFAULT_CLASS_SCHEDULE);
         setClassSchedule(value);
         readSettled('setting:classSchedule');

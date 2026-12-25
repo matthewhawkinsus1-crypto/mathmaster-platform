@@ -70,7 +70,8 @@ export function useTeacherRosterData(
       setAllStudents(studentData);
       setTeacherStudentDataMode('full');
     };
-    const listen = () => onSnapshot(
+    let stopGrades = () => {};
+    const listen = () => { stopGrades = onSnapshot(
       studentGradeSourceForViewer(viewer),
       (snapshot) => {
         // No connection, and none of it kept on this device: nothing was read yet, which is not "no students".
@@ -101,11 +102,11 @@ export function useTeacherRosterData(
           readSettled('studentRecords');
           setTeacherStudentDataMode('loading-full');
           stopGrades();
-          stopGrades = listen();
+          listen();
         });
       },
-    );
-    let stopGrades = listen();
+    ); };
+    listen();
     return () => {
       stopGrades();
       stopDetailRoster();

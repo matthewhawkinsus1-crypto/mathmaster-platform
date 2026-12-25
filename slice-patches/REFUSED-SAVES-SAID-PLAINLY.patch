@@ -35,13 +35,13 @@ index 8138925a8..dab3de86b 100644
  {"key":"e7767bdc498f1de5","at":"+765","box":"a","what":"The Google Classroom page counts its steps in order, for the owner's yes (notes/classroom-steps-in-order.md)"}
  ]
 diff --git a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
-index 5cdf47046..d9d080268 100644
+index d4eb84b09..c76b123f0 100644
 --- a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
 +++ b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
 @@ -37,6 +37,7 @@
  {"key":"55c7165acadf2aa0","at":"+705","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
  {"key":"638b9e51686ca8e3","at":"+325","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
- {"key":"6851e6f0dc8bb168","at":"+1554","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
+ {"key":"6851e6f0dc8bb168","at":"+1555","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
 +{"key":"694a78fba8a4773d","at":"+66","box":"a","what":"NEEDS THE OWNER'S YES: a refused save is said plainly, and the screen shows what is stored (notes/refused-saves-said-plainly.md)"},
  {"key":"6a427b12627a6a48","at":"+53","box":"a","what":"\"Open full student record\", for the owner's yes (notes/open-full-student-record.md)"},
  {"key":"6bf87ec9c7f971cd","at":"+1319,2","box":"a","what":"\"Open full student record\", for the owner's yes (notes/open-full-student-record.md)"},
@@ -54,10 +54,10 @@ index 5cdf47046..d9d080268 100644
  {"key":"9916619111849b2a","at":"+1046","box":"a","what":"NEEDS THE OWNER'S YES. F23: every way to a screen from the navigation goes through the transition (WCAG 2.4.3)"},
  {"key":"9e11ac2f8057c9ef","at":"+739","box":"a","what":"NEEDS THE OWNER'S YES. F23: a class chosen while a screen opens is that screen's class, not the one's before it"},
  {"key":"9f3b424dd7127a68","at":"+329","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
-@@ -88,6 +90,7 @@
+@@ -89,6 +91,7 @@
  {"key":"dac028bf44b35d11","at":"+761","box":"a","what":"NEEDS THE OWNER'S YES. F23: every way to a screen from the navigation goes through the transition (WCAG 2.4.3)"},
  {"key":"e40196165c06f3ea","at":"+306,2","box":"a","what":"NEEDS THE OWNER'S YES. F23: a tab change is a transition (WCAG 2.4.3); a class for the screen on its way"},
- {"key":"e454106554147181","at":"+1664","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
+ {"key":"e454106554147181","at":"+1665","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
 +{"key":"e47efea861b638f5","at":"+440","box":"a","what":"NEEDS THE OWNER'S YES: a refused save is said plainly, and the screen shows what is stored (notes/refused-saves-said-plainly.md)"},
  {"key":"e73b04259e33d048","at":"+498","box":"a","what":"Edit Setup says the title once, for the owner's yes (notes/setup-title-once.md)"},
  {"key":"e7aedeacaa22a896","at":"+997","box":"a","what":"NEEDS THE OWNER'S YES. F23: the sidebar's change is wrapped; it takes the class to open on"},
@@ -75,16 +75,16 @@ index 000000000..3794b41af
 +{"key":"db021040b77c02f9","at":"+69","box":"a","what":"NEEDS THE OWNER'S YES: a refused save is said plainly, and the screen shows what is stored (notes/refused-saves-said-plainly.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/app/teacher/controls/assignmentLibraryControls.js.json b/docs/plans/switch-ledger/src/app/teacher/controls/assignmentLibraryControls.js.json
-index 249d5aee6..f1cc16897 100644
+index cd12b0b4b..ae22f4c82 100644
 --- a/docs/plans/switch-ledger/src/app/teacher/controls/assignmentLibraryControls.js.json
 +++ b/docs/plans/switch-ledger/src/app/teacher/controls/assignmentLibraryControls.js.json
 @@ -8,8 +8,10 @@
- {"key":"6bd3948424d15718","at":"+65","box":"a","what":"NEEDS THE OWNER'S YES: a school setting that was not read is not saved over (notes/settings-not-saved-over.md)"},
- {"key":"6bd3948424d15718#2","at":"+70","box":"a","what":"NEEDS THE OWNER'S YES: a school setting that was not read is not saved over (notes/settings-not-saved-over.md)"},
- {"key":"75c9f2828d7fa79e","at":"+47,9","box":"a","what":"NEEDS THE OWNER'S YES: a school setting that was not read is not saved over (notes/settings-not-saved-over.md)"},
+ {"key":"6bd3948424d15718","at":"+65","box":"a","what":"NEEDS THE OWNER'S YES: the settings guard (notes/settings-not-saved-over.md)"},
+ {"key":"6bd3948424d15718#2","at":"+70","box":"a","what":"NEEDS THE OWNER'S YES: the settings guard (notes/settings-not-saved-over.md)"},
+ {"key":"75c9f2828d7fa79e","at":"+47,9","box":"a","what":"NEEDS THE OWNER'S YES: the settings guard (notes/settings-not-saved-over.md)"},
 +{"key":"853d16b856dc507e","at":"+101","box":"a","what":"NEEDS THE OWNER'S YES: a refused save is said plainly, and the screen shows what is stored (notes/refused-saves-said-plainly.md)"},
- {"key":"9b517bef10ad98c5","at":"+23","box":"a","what":"NEEDS THE OWNER'S YES: a school setting that was not read is not saved over (notes/settings-not-saved-over.md)"},
- {"key":"ba73fae8d0324529","at":"+58,5","box":"a","what":"NEEDS THE OWNER'S YES: a school setting that was not read is not saved over (notes/settings-not-saved-over.md)"},
+ {"key":"9b517bef10ad98c5","at":"+23","box":"a","what":"NEEDS THE OWNER'S YES: the settings guard (notes/settings-not-saved-over.md)"},
+ {"key":"ba73fae8d0324529","at":"+58,5","box":"a","what":"NEEDS THE OWNER'S YES: the settings guard (notes/settings-not-saved-over.md)"},
  {"key":"c73c7caac06abed4","at":"+14","box":"a","what":"A refused control says so in words, not the database's, for the owner's yes (notes/refused-controls-in-words.md)"},
 +{"key":"c8c772f9d0d39894","at":"+120","box":"a","what":"NEEDS THE OWNER'S YES: a refused save is said plainly, and the screen shows what is stored (notes/refused-saves-said-plainly.md)"},
  {"key":"f2a500ef9fd0e20e","at":"+286","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."}
@@ -103,15 +103,15 @@ index 69b3fad8e..daaef2908 100644
  {"key":"d41efd079cbe8ffe","at":"+18","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."}
  ]
 diff --git a/docs/plans/switch-ledger/src/app/teacher/controls/classSettingsControls.js.json b/docs/plans/switch-ledger/src/app/teacher/controls/classSettingsControls.js.json
-index d7c4566d2..fb11c72af 100644
+index 99a8eab1e..904fc37db 100644
 --- a/docs/plans/switch-ledger/src/app/teacher/controls/classSettingsControls.js.json
 +++ b/docs/plans/switch-ledger/src/app/teacher/controls/classSettingsControls.js.json
 @@ -2,5 +2,6 @@
- {"key":"0123f1d957a0567f","at":"+94","box":"a","what":"NEEDS THE OWNER'S YES: a school setting that was not read is not saved over (notes/settings-not-saved-over.md)"},
- {"key":"51f8c1e638d49b4d","at":"+60,15","box":"a","what":"NEEDS THE OWNER'S YES: a school setting that was not read is not saved over (notes/settings-not-saved-over.md)"},
- {"key":"76eeefbc55cbdcf1","at":"+13,2","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/settings-not-saved-over.md)"},
--{"key":"ce3c8a99962f83fb","at":"+85","box":"a","what":"NEEDS THE OWNER'S YES: a school setting that was not read is not saved over (notes/settings-not-saved-over.md)"}
-+{"key":"ce3c8a99962f83fb","at":"+85","box":"a","what":"NEEDS THE OWNER'S YES: a school setting that was not read is not saved over (notes/settings-not-saved-over.md)"},
+ {"key":"0123f1d957a0567f","at":"+94","box":"a","what":"NEEDS THE OWNER'S YES: the settings guard (notes/settings-not-saved-over.md)"},
+ {"key":"51f8c1e638d49b4d","at":"+60,15","box":"a","what":"NEEDS THE OWNER'S YES: the settings guard (notes/settings-not-saved-over.md)"},
+ {"key":"76eeefbc55cbdcf1","at":"+13,2","box":"a","what":"NEEDS THE OWNER'S YES: the settings guard (notes/settings-not-saved-over.md)"},
+-{"key":"ce3c8a99962f83fb","at":"+85","box":"a","what":"NEEDS THE OWNER'S YES: the settings guard (notes/settings-not-saved-over.md)"}
++{"key":"ce3c8a99962f83fb","at":"+85","box":"a","what":"NEEDS THE OWNER'S YES: the settings guard (notes/settings-not-saved-over.md)"},
 +{"key":"e0bb4fcf563e996e","at":"+40","box":"a","what":"NEEDS THE OWNER'S YES: a refused save is said plainly, and the screen shows what is stored (notes/refused-saves-said-plainly.md)"}
  ]
 diff --git a/docs/plans/switch-ledger/src/app/teacher/controls/classroomPublishingControls.js.json b/docs/plans/switch-ledger/src/app/teacher/controls/classroomPublishingControls.js.json
@@ -125,21 +125,21 @@ index 000000000..4957c5128
 +{"key":"fa6ed96627864be4","at":"+206","box":"a","what":"NEEDS THE OWNER'S YES: a refused save is said plainly, and the screen shows what is stored (notes/refused-saves-said-plainly.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/app/teacher/controls/pathPacingControls.js.json b/docs/plans/switch-ledger/src/app/teacher/controls/pathPacingControls.js.json
-index 9103bbb1f..99ea2a224 100644
+index 182e5656f..5fce47982 100644
 --- a/docs/plans/switch-ledger/src/app/teacher/controls/pathPacingControls.js.json
 +++ b/docs/plans/switch-ledger/src/app/teacher/controls/pathPacingControls.js.json
 @@ -1,6 +1,13 @@
  [
--{"key":"01fd9219d2eb9c68","at":"+18","box":"a","what":"NEEDS THE OWNER'S YES: a school setting that was not read is not saved over (notes/settings-not-saved-over.md)"},
--{"key":"01fd9219d2eb9c68#2","at":"+50","box":"a","what":"NEEDS THE OWNER'S YES: a school setting that was not read is not saved over (notes/settings-not-saved-over.md)"},
+-{"key":"01fd9219d2eb9c68","at":"+18","box":"a","what":"NEEDS THE OWNER'S YES: the settings guard (notes/settings-not-saved-over.md)"},
+-{"key":"01fd9219d2eb9c68#2","at":"+50","box":"a","what":"NEEDS THE OWNER'S YES: the settings guard (notes/settings-not-saved-over.md)"},
 +{"key":"00f3e5f105ba1c4b","at":"+51,2","box":"a","what":"NEEDS THE OWNER'S YES: a refused save is said plainly, and the screen shows what is stored (notes/refused-saves-said-plainly.md)"},
 +{"key":"216b3e4da7803bce","at":"+154","box":"a","what":"NEEDS THE OWNER'S YES: a refused save is said plainly, and the screen shows what is stored (notes/refused-saves-said-plainly.md)"},
- {"key":"23abdb3e04da2743","at":"+9","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/settings-not-saved-over.md)"},
--{"key":"acb235bf0dfe7889","at":"+32","box":"a","what":"NEEDS THE OWNER'S YES: a school setting that was not read is not saved over (notes/settings-not-saved-over.md)"}
+ {"key":"23abdb3e04da2743","at":"+9","box":"a","what":"NEEDS THE OWNER'S YES: the settings guard (notes/settings-not-saved-over.md)"},
+-{"key":"acb235bf0dfe7889","at":"+32","box":"a","what":"NEEDS THE OWNER'S YES: the settings guard (notes/settings-not-saved-over.md)"}
 +{"key":"3ee6f2d422fe736e","at":"+68,2","box":"a","what":"NEEDS THE OWNER'S YES: a refused save is said plainly, and the screen shows what is stored (notes/refused-saves-said-plainly.md)"},
 +{"key":"83a1c2636d1d4f13","at":"+74,2","box":"a","what":"NEEDS THE OWNER'S YES: a refused save is said plainly, and the screen shows what is stored (notes/refused-saves-said-plainly.md)"},
 +{"key":"8b8374dfbf784e54","at":"+59,2","box":"a","what":"NEEDS THE OWNER'S YES: a refused save is said plainly, and the screen shows what is stored (notes/refused-saves-said-plainly.md)"},
-+{"key":"acb235bf0dfe7889","at":"+32","box":"a","what":"NEEDS THE OWNER'S YES: a school setting that was not read is not saved over (notes/settings-not-saved-over.md)"},
++{"key":"acb235bf0dfe7889","at":"+32","box":"a","what":"NEEDS THE OWNER'S YES: the settings guard (notes/settings-not-saved-over.md)"},
 +{"key":"b35fb4c4ee4c9727","at":"+34,2","box":"a","what":"NEEDS THE OWNER'S YES: a refused save is said plainly, and the screen shows what is stored (notes/refused-saves-said-plainly.md)"},
 +{"key":"bf3661fc6d9a7626","at":"+40,2","box":"a","what":"NEEDS THE OWNER'S YES: a refused save is said plainly, and the screen shows what is stored (notes/refused-saves-said-plainly.md)"},
 +{"key":"d8a2888a79401540","at":"+11,16","box":"a","what":"NEEDS THE OWNER'S YES: a refused save is said plainly, and the screen shows what is stored (notes/refused-saves-said-plainly.md)"},
@@ -167,33 +167,24 @@ index 9c7d9b1ca..e535aec62 100644
 +{"key":"83beca3a467adf86","at":"+20,3","box":"a","what":"NEEDS THE OWNER'S YES: a refused save is said plainly, and the screen shows what is stored (notes/refused-saves-said-plainly.md)"},
 +{"key":"bfb8f5a1cd9d38d3","at":"+12","box":"a","what":"NEEDS THE OWNER'S YES: a refused save is said plainly, and the screen shows what is stored (notes/refused-saves-said-plainly.md)"}
  ]
-diff --git a/docs/plans/switch-ledger/src/app/teacher/unreadSetting.js.json b/docs/plans/switch-ledger/src/app/teacher/unreadSetting.js.json
-index 6a3558269..55f3fc0b7 100644
---- a/docs/plans/switch-ledger/src/app/teacher/unreadSetting.js.json
-+++ b/docs/plans/switch-ledger/src/app/teacher/unreadSetting.js.json
-@@ -1,3 +1,3 @@
- [
--{"key":"36716d15cf29f2e5","at":"+1,16 (added)","box":"a","what":"NEEDS THE OWNER'S YES: the settings guard (notes/settings-not-saved-over.md)"}
-+{"key":"36716d15cf29f2e5","at":"+1,16 (added)","box":"a","what":"NEEDS THE OWNER'S YES: a refused save is said plainly, and the screen shows what is stored (notes/refused-saves-said-plainly.md)"}
- ]
 diff --git a/docs/plans/switch-ledger/src/app/teacher/useTeacherPresence.js.json b/docs/plans/switch-ledger/src/app/teacher/useTeacherPresence.js.json
-index f7f992817..1c9c872d6 100644
+index e01d821e7..d27508e76 100644
 --- a/docs/plans/switch-ledger/src/app/teacher/useTeacherPresence.js.json
 +++ b/docs/plans/switch-ledger/src/app/teacher/useTeacherPresence.js.json
 @@ -1,8 +1,9 @@
  [
  {"key":"1bcc5eb921ffa5aa","at":"+9","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
--{"key":"24186c7fc7a09da8","at":"+80","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
+-{"key":"56437dcf52428017","at":"+68,9","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
 -{"key":"74092f29f4f684e4","at":"+65,2","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
 -{"key":"9d70f9725396f008","at":"+58","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
--{"key":"e28842a3f654b80c","at":"+54,3","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
--{"key":"f42133006667cdef","at":"+68,8","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"}
+-{"key":"c4a644784f69238f","at":"+81,2","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
+-{"key":"e28842a3f654b80c","at":"+54,3","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"}
 +{"key":"238ca3e2fd06fac8","at":"+72,4","box":"a","what":"NEEDS THE OWNER'S YES: a refused save is said plainly, and the screen shows what is stored (notes/refused-saves-said-plainly.md)"},
 +{"key":"5e74ada84a9faf60","at":"+52,4","box":"a","what":"NEEDS THE OWNER'S YES: a refused save is said plainly, and the screen shows what is stored (notes/refused-saves-said-plainly.md)"},
 +{"key":"7cb8a73c4c72c667","at":"+57,6","box":"a","what":"NEEDS THE OWNER'S YES: a refused save is said plainly, and the screen shows what is stored (notes/refused-saves-said-plainly.md)"},
++{"key":"a03ffcda3038faaa","at":"+92,3","box":"a","what":"NEEDS THE OWNER'S YES: a refused save is said plainly, and the screen shows what is stored (notes/refused-saves-said-plainly.md)"},
 +{"key":"a7b74abb7d6c4cb9","at":"+64,2","box":"a","what":"NEEDS THE OWNER'S YES: a refused save is said plainly, and the screen shows what is stored (notes/refused-saves-said-plainly.md)"},
-+{"key":"f46c40cc7b00f6e4","at":"+91,2","box":"a","what":"NEEDS THE OWNER'S YES: a refused save is said plainly, and the screen shows what is stored (notes/refused-saves-said-plainly.md)"},
-+{"key":"fd144dc4a1259ad9","at":"+77,10","box":"a","what":"NEEDS THE OWNER'S YES: a refused save is said plainly, and the screen shows what is stored (notes/refused-saves-said-plainly.md)"}
++{"key":"aed1b325daaa7c11","at":"+77,11","box":"a","what":"NEEDS THE OWNER'S YES: a refused save is said plainly, and the screen shows what is stored (notes/refused-saves-said-plainly.md)"}
  ]
 diff --git a/docs/plans/switch-ledger/src/app/teacher/workspaceAssignmentActions.js.json b/docs/plans/switch-ledger/src/app/teacher/workspaceAssignmentActions.js.json
 index 7031f56c8..4c61910c1 100644
@@ -492,15 +483,6 @@ index 000000000..ddaed2376
 +{"key":"99a509874739f213","at":"+72","box":"a","what":"NEEDS THE OWNER'S YES: a refused save is said plainly, and the screen shows what is stored (notes/refused-saves-said-plainly.md)"},
 +{"key":"d4cedb154f585083","at":"+11","box":"a","what":"NEEDS THE OWNER'S YES: a refused save is said plainly, and the screen shows what is stored (notes/refused-saves-said-plainly.md)"}
 +]
-diff --git a/docs/plans/switch-ledger/src/components/teacher/SettingUnread.jsx.json b/docs/plans/switch-ledger/src/components/teacher/SettingUnread.jsx.json
-index b14152427..47f05e52f 100644
---- a/docs/plans/switch-ledger/src/components/teacher/SettingUnread.jsx.json
-+++ b/docs/plans/switch-ledger/src/components/teacher/SettingUnread.jsx.json
-@@ -1,3 +1,3 @@
- [
--{"key":"f9986380397a90e8","at":"+1,21 (added)","box":"a","what":"NEEDS THE OWNER'S YES: the settings guard (notes/settings-not-saved-over.md)"}
-+{"key":"f9986380397a90e8","at":"+1,21 (added)","box":"a","what":"NEEDS THE OWNER'S YES: a refused save is said plainly, and the screen shows what is stored (notes/refused-saves-said-plainly.md)"}
- ]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/SimulatedStudentExperience.jsx.json b/docs/plans/switch-ledger/src/components/teacher/SimulatedStudentExperience.jsx.json
 new file mode 100644
 index 000000000..8f9c86b7c
@@ -661,19 +643,19 @@ index bf14cfafd..f86f8a9ad 100644
  {"key":"ffb3ad92d98f104c","at":"+174","box":"a","what":"owner's yes to Q280, 23 December: saving an emptied TEAMS section box asks before it unlinks the class, and with nothing linked saves nothing. Tests: teamsUnlinkAsks.test.mjs, teamsRemovalJourneys.mjs T1"}
  ]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/WeeklyPathControls.jsx.json b/docs/plans/switch-ledger/src/components/teacher/WeeklyPathControls.jsx.json
-index 406a16844..85147ec4b 100644
+index 406a16844..f3e69ccbb 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/WeeklyPathControls.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/WeeklyPathControls.jsx.json
 @@ -1,9 +1,14 @@
  [
-+{"key":"0b9dee9dfc7489cf","at":"+90,2","box":"a","what":"NEEDS THE OWNER'S YES: a refused save is said plainly, and the screen shows what is stored (notes/refused-saves-said-plainly.md)"},
++{"key":"0b9dee9dfc7489cf","at":"+89,2","box":"a","what":"NEEDS THE OWNER'S YES: a refused save is said plainly, and the screen shows what is stored (notes/refused-saves-said-plainly.md)"},
 +{"key":"54d92d47861493bb","at":"+1","box":"a","what":"NEEDS THE OWNER'S YES: a refused save is said plainly, and the screen shows what is stored (notes/refused-saves-said-plainly.md)"},
  {"key":"63ca2f7349a74852","at":"+62","box":"a","what":"The words Sessions per week no longer press the first button, for the owner's yes (notes/sessions-per-week-named.md)"},
  {"key":"7d8f97e84fc4c138","at":"+54,3","box":"a","what":"The words Sessions per week no longer press the first button, for the owner's yes (notes/sessions-per-week-named.md)"},
  {"key":"8b9884083a3fa35c","at":"+58","box":"a","what":"The words Sessions per week no longer press the first button, for the owner's yes (notes/sessions-per-week-named.md)"},
 +{"key":"a6db8bc52e90dc94","at":"+83,0","box":"a","what":"NEEDS THE OWNER'S YES: a refused save is said plainly, and the screen shows what is stored (notes/refused-saves-said-plainly.md)"},
  {"key":"a9d6af37ac6778a8","at":"+8","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
-+{"key":"b1c0782c3fcf71b0","at":"+95,0","box":"a","what":"NEEDS THE OWNER'S YES: a refused save is said plainly, and the screen shows what is stored (notes/refused-saves-said-plainly.md)"},
++{"key":"b1c0782c3fcf71b0","at":"+94,0","box":"a","what":"NEEDS THE OWNER'S YES: a refused save is said plainly, and the screen shows what is stored (notes/refused-saves-said-plainly.md)"},
  {"key":"d484d59b6c1796c7","at":"+80,2","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
  {"key":"dac748ebea0dcf99","at":"+265","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
 -{"key":"f20dad21878fa5ab","at":"+140","box":"a","what":"The words Sessions per week no longer press the first button, for the owner's yes (notes/sessions-per-week-named.md)"}
@@ -714,14 +696,14 @@ index 000000000..d53bd65de
 +{"key":"2ba918a4d2fa6810","at":"+55","box":"a","what":"NEEDS THE OWNER'S YES: a refused save is said plainly, and the screen shows what is stored (notes/refused-saves-said-plainly.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/next/NewTeacherHome.jsx.json b/docs/plans/switch-ledger/src/components/teacher/next/NewTeacherHome.jsx.json
-index 5166630a0..8bc445d46 100644
+index 9628d6022..c6ace0dfb 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/next/NewTeacherHome.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/next/NewTeacherHome.jsx.json
 @@ -1,8 +1,8 @@
  [
  {"key":"04562f27f8a89c84","at":"+75","box":"a","what":"NEEDS THE OWNER'S YES: the morning after a lesson, with nothing for the class to open, Home shows no earlier day's record and calls nobody late, in both teacher views (notes/morning-after-a-lesson.md)"},
+-{"key":"11b35aa79435de99","at":"+77,2","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
  {"key":"12a493f0768f0415","at":"+37,4","box":"a","what":"The new teacher view's Home has one row, and the Grading card a count, when late answers wait; needs the owner's yes"},
--{"key":"15abff739a127cb9","at":"+77,2","box":"a","what":"NEEDS THE OWNER'S YES: a school setting that was not read is not saved over (notes/settings-not-saved-over.md)"},
  {"key":"16a096cbc81e6b4b","at":"+30","box":"a","what":"NEEDS THE OWNER'S YES to merge (built on Q456, 24 December): while a class sits a Test in its class time, teacher Home calls nobody late and one line says why, in both views (notes/test-in-class-tiles.md)"},
 +{"key":"16d2384a77864f86","at":"+330","box":"a","what":"NEEDS THE OWNER'S YES: a refused save is said plainly, and the screen shows what is stored (notes/refused-saves-said-plainly.md)"},
  {"key":"1f52dc29aeba56ee","at":"+100,5","box":"a","what":"In the new view the Live room, alert list and questions panel arrive when first drawn; offline the Live room says it is waiting"},
@@ -731,7 +713,7 @@ index 5166630a0..8bc445d46 100644
  {"key":"320b5d7dd8802cb5","at":"+258","box":"d","what":"A fix: \"+ Points\" in the new teacher view (off until a teacher presses \"Try the new teacher view\") names the student instead of \"Name unavailable\". Tests: newViewAwardNames.test.mjs, studentNameJourneys.mjs N5"},
  {"key":"34ab9b2aefba41ec","at":"+122","box":"a","what":"The new teacher view's Home has one row, and the Grading card a count, when late answers wait; needs the owner's yes"},
  {"key":"3551a67540560592","at":"+306","box":"a","what":"NEEDS THE OWNER'S YES to merge (built on Q456, 24 December): while a class sits a Test in its class time, teacher Home calls nobody late and one line says why, in both views (notes/test-in-class-tiles.md)"},
--{"key":"3554093a87e165a1","at":"+194","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
+-{"key":"3554093a87e165a1","at":"+196","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
  {"key":"3bd69cacb70c11f9","at":"+332","box":"a","what":"The new view only: Home before a class, or its bell times, exist"},
  {"key":"40fdeda4cfe96797","at":"+63","box":"a","what":"PROPOSED, Q349, seen in the new view: 'See who' on Home says what was not checked of this week's learning path"},
  {"key":"427885c43ce686d1","at":"+214","box":"a","what":"The new view only: Home before a class, or its bell times, exist"},
@@ -739,17 +721,22 @@ index 5166630a0..8bc445d46 100644
  {"key":"551607a41f8eb59d","at":"+355,2","box":"a","what":"The new teacher view's Home has one row, and the Grading card a count, when late answers wait; needs the owner's yes"},
  {"key":"5ac1d921e5f4505b","at":"+95,2","box":"a","what":"NEEDS THE OWNER'S YES to merge (built on Q456, 24 December): while a class sits a Test in its class time, teacher Home calls nobody late and one line says why, in both views (notes/test-in-class-tiles.md)"},
  {"key":"5e59b066fd60d10f","at":"+61,3","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. The classic list of who needs a check, under its line on Home; and every class, for the not-on-a-roster row only"},
-@@ -29,18 +29,18 @@
+@@ -24,23 +24,23 @@
+ {"key":"6640850f4bfb818d","at":"+136,3","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
+ {"key":"6c0900521a343b61","at":"+300","box":"a","what":"NEEDS THE OWNER'S YES. New view only, Home: draws the not-on-a-roster row, and its button"},
+ {"key":"6dd7f35773bd6518","at":"+392","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
+-{"key":"6f0c4372c33372c7","at":"+42,2","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
+ {"key":"70bbe7a257c3edbe","at":"+96,15","box":"a","what":"The new teacher view's Home has one row, and the Grading card a count, when late answers wait; needs the owner's yes"},
+ {"key":"718e158c66699602","at":"+28","box":"a","what":"The new view only: Home before a class, or its bell times, exist"},
  {"key":"7761ff4518dcb214","at":"+50,9","box":"a","what":"In the new view the Live room, alert list and questions panel arrive when first drawn; offline the Live room says it is waiting"},
  {"key":"7ec3eb4529c2b028","at":"+359","box":"a","what":"The list at the foot of Home has a name of its own; owner Q474 (notes/home-foot-list-has-its-own-name.md)"},
  {"key":"8577a14a437b459b","at":"+33","box":"a","what":"A student who answered in this class and left the lesson reads No assignment open with the number answered, not Not started, for the owner's yes (notes/left-the-lesson.md)"},
--{"key":"8976445b79800168","at":"+42,2","box":"a","what":"NEEDS THE OWNER'S YES: a school setting that was not read is not saved over (notes/settings-not-saved-over.md)"},
 +{"key":"8c1179f92fb14a3c","at":"+77,5","box":"a","what":"NEEDS THE OWNER'S YES: a refused save is said plainly, and the screen shows what is stored (notes/refused-saves-said-plainly.md)"},
  {"key":"93e47bfc18de2138","at":"+380,2","box":"a","what":"The new view only: Home before a class, or its bell times, exist"},
- {"key":"9beefa00f93e1f0d","at":"+239,6","box":"a","what":"NEEDS THE OWNER'S YES: a school setting that was not read is not saved over (notes/settings-not-saved-over.md)"},
+ {"key":"9beefa00f93e1f0d","at":"+234,6","box":"a","what":"NEEDS THE OWNER'S YES: the settings guard (notes/settings-not-saved-over.md)"},
  {"key":"9d6c3907444000aa","at":"+96,3","box":"a","what":"In the new view the Live room, alert list and questions panel arrive when first drawn; offline the Live room says it is waiting"},
  {"key":"a3a95d8c1aa7a21e","at":"+111,2","box":"a","what":"The new view only: Home says it does not know the held Recoveries"},
--{"key":"ada939e455248929","at":"+318","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
+-{"key":"ada939e455248929","at":"+326","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
  {"key":"b8337566c35b5fe4","at":"+18,2","box":"a","what":"The new teacher view's Home has one row, and the Grading card a count, when late answers wait; needs the owner's yes"},
  {"key":"b86e57c5a31b41af","at":"+23","box":"a","what":"In the new view the Live room, alert list and questions panel arrive when first drawn; offline the Live room says it is waiting"},
  {"key":"b9c9e91801546e4e","at":"+187,10","box":"a","what":"The new view only: Home before a class, or its bell times, exist"},
@@ -757,8 +744,8 @@ index 5166630a0..8bc445d46 100644
  {"key":"c21db514d55f1cac","at":"+362","box":"a","what":"PROPOSED, Q349, seen in the new view: 'See who' on Home says what was not checked of this week's learning path"},
  {"key":"c26d87e45afd9e72","at":"+218,20","box":"a","what":"The new view only: Home before a class, or its bell times, exist"},
 +{"key":"cfcb7c83e4000168","at":"+42,2","box":"a","what":"NEEDS THE OWNER'S YES: a refused save is said plainly, and the screen shows what is stored (notes/refused-saves-said-plainly.md)"},
- {"key":"d44d80ae32c0c8f2","at":"+358","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
- {"key":"d61ab8b3f7b5ca33","at":"+262","box":"a","what":"NEEDS THE OWNER'S YES: a school setting that was not read is not saved over (notes/settings-not-saved-over.md)"},
+ {"key":"d44d80ae32c0c8f2","at":"+366","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
+ {"key":"d61ab8b3f7b5ca33","at":"+257","box":"a","what":"NEEDS THE OWNER'S YES: the settings guard (notes/settings-not-saved-over.md)"},
  {"key":"dac5edb6e548178f","at":"+63","box":"a","what":"A student who answered in this class and left the lesson reads No assignment open with the number answered, not Not started, for the owner's yes (notes/left-the-lesson.md)"},
 diff --git a/docs/plans/switch-ledger/src/components/teacher/next/TeacherTopBar.jsx.json b/docs/plans/switch-ledger/src/components/teacher/next/TeacherTopBar.jsx.json
 index 139aaa21b..f4b03ab93 100644
@@ -785,16 +772,6 @@ index 85965b3fd..1833a2ac1 100644
  {"key":"805c2d1a37aee137","at":"+15,3","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. On an upright iPad every screen starts at the top, and the tabs are all in sight up to 1240px"},
  {"key":"cc4735338bb2c4ec","at":"+272","box":"a","what":"The new view only: whole grid headings, the note on Home, the Opening line, and no menus on paper"},
  {"key":"d6e54342a0c1e82c","at":"+123","box":"a","what":"NEEDS THE OWNER'S YES. New view only (tn- class): the build line in the account menu"}
-diff --git a/docs/plans/switch-ledger/src/platform/gradeTransfer/teamsSyncPanelModel.js.json b/docs/plans/switch-ledger/src/platform/gradeTransfer/teamsSyncPanelModel.js.json
-new file mode 100644
-index 000000000..29246e07b
---- /dev/null
-+++ b/docs/plans/switch-ledger/src/platform/gradeTransfer/teamsSyncPanelModel.js.json
-@@ -0,0 +1,4 @@
-+[
-+{"key":"59b3fff720051ce5","at":"+7","box":"a","what":"NEEDS THE OWNER'S YES: a refused save is said plainly, and the screen shows what is stored (notes/refused-saves-said-plainly.md)"},
-+{"key":"6fb993bc1c72b777","at":"+360","box":"a","what":"NEEDS THE OWNER'S YES: a refused save is said plainly, and the screen shows what is stored (notes/refused-saves-said-plainly.md)"}
-+]
 diff --git a/docs/plans/switch-ledger/src/platform/teacher/failedReads.js.json b/docs/plans/switch-ledger/src/platform/teacher/failedReads.js.json
 index f07ed6dfd..9608b86a5 100644
 --- a/docs/plans/switch-ledger/src/platform/teacher/failedReads.js.json
@@ -836,7 +813,7 @@ index 8e25ff14d..9aff00690 100644
        setBusy(false);
      }
 diff --git a/src/app/teacher/TeacherWorkspace.jsx b/src/app/teacher/TeacherWorkspace.jsx
-index 275f0851e..d725e561d 100644
+index a24be8d1d..8dabc6727 100644
 --- a/src/app/teacher/TeacherWorkspace.jsx
 +++ b/src/app/teacher/TeacherWorkspace.jsx
 @@ -63,6 +63,7 @@ import { recordToOpenStore } from '../../platform/teacher/recordToOpen.js';
@@ -1131,7 +1108,7 @@ index 7a3f710e3..1629ebaf7 100644
 +/** For a check of ours that can say more than one short sentence (which class, which question): its words whole; any other error, refusedInWords. */
 +export const refusedInFull = (error, fallback) => (error?.name === 'Error' && !error.code ? error.message : refusedInWords(error, fallback));
 diff --git a/src/app/teacher/useTeacherPresence.js b/src/app/teacher/useTeacherPresence.js
-index f517259d5..26e78130c 100644
+index deac9f98d..9b3c96249 100644
 --- a/src/app/teacher/useTeacherPresence.js
 +++ b/src/app/teacher/useTeacherPresence.js
 @@ -49,13 +49,20 @@ export function useTeacherPresence(user, teacherPreviewRuntimeActive, teacherTab
@@ -1165,18 +1142,18 @@ index f517259d5..26e78130c 100644
          if (refused.size === rosterIds.length) readFailed('presence', askAgain);
        },
      ];
-@@ -70,6 +79,8 @@ export function useTeacherPresence(user, teacherPreviewRuntimeActive, teacherTab
+@@ -71,6 +80,8 @@ export function useTeacherPresence(user, teacherPreviewRuntimeActive, teacherTab
      const askAgain = () => {
        readSettled('presence');
        refused.clear();
 +      rosterIds.forEach((studentId) => unheard.add(studentId));
 +      readFailed('presence:waiting', () => {});
        // The refused listeners have ended by themselves.
-       unsubs.push(...rosterIds.map((studentId) => onSnapshot(doc(db, 'presence', studentId), ...hear(studentId))));
+       again = rosterIds.map((studentId) => onSnapshot(doc(db, 'presence', studentId), ...hear(studentId)));
      };
-@@ -78,6 +89,7 @@ export function useTeacherPresence(user, teacherPreviewRuntimeActive, teacherTab
-       presenceBuffer.cancel();
+@@ -80,6 +91,7 @@ export function useTeacherPresence(user, teacherPreviewRuntimeActive, teacherTab
        unsubs.forEach((unsubscribe) => unsubscribe());
+       again.forEach((unsubscribe) => unsubscribe());
        readSettled('presence');
 +      readSettled('presence:waiting');
      };
@@ -2330,28 +2307,32 @@ index a7fe9b4f5..0ac21d977 100644
        setCompleting('');
      }
 diff --git a/src/components/teacher/next/NewTeacherHome.jsx b/src/components/teacher/next/NewTeacherHome.jsx
-index e4062d75e..3bc5023be 100644
+index 771f809c5..3bc5023be 100644
 --- a/src/components/teacher/next/NewTeacherHome.jsx
 +++ b/src/components/teacher/next/NewTeacherHome.jsx
-@@ -39,7 +39,7 @@ import { db } from '../../../firebase.js';
+@@ -39,8 +39,8 @@ import { db } from '../../../firebase.js';
  import { watchWaitingQuestions } from '../../../platform/teacher/nextView/waitingReads.js';
  import useWaitingRead, { useServerRead } from './useWaitingRead.js';
  import useWaitedTooLong from './useWaitedTooLong.js';
--import PresenceNote, { usePresenceFailed } from '../PresenceNote.jsx';
 +import PresenceNote, { usePresenceFailed, usePresenceWaiting } from '../PresenceNote.jsx';
  import { useUnreadSetting } from '../SettingUnread.jsx';
+-import PresenceNote, { usePresenceFailed } from '../PresenceNote.jsx';
  import { listLateAnswers } from '../../../services/persistenceRecoveryService.js';
  import { lateAnswerStudentIds, lateWorkWaiting } from '../../../platform/teacher/lateAnswers.js';
-@@ -75,6 +75,9 @@ export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork
+ import useRetestFollowUps from './useRetestFollowUps.js';
+@@ -74,8 +74,11 @@ export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork
+     warmupControlBusyKey, sectionAccessBusyKey, dolUnlockBusyKey, dolAttemptGrantBusyKey, dolControlBusyKey,
    } = homeProps;
    const now = nowValue instanceof Date ? nowValue : new Date(nowValue);
+-  const readBellsAgain = useUnreadSetting('classSchedule');
    const askPresenceAgain = usePresenceFailed();
 +  const presenceWaiting = usePresenceWaiting();
 +  const presenceSlow = useWaitedTooLong(presenceWaiting ? 'loading' : 'ready');
 +  const presenceLine = presenceWaiting && !askPresenceAgain ? <p role="status" className="tn-empty">{presenceSlow ? 'Still loading who is working…' : 'Checking who is working…'}</p> : null;
-   const readBellsAgain = useUnreadSetting('classSchedule');
++  const readBellsAgain = useUnreadSetting('classSchedule');
    const [room, setRoom] = useState(Boolean(liveFocus?.nonce));
    const [filter, setFilter] = useState(ROOM_FILTER.NEEDS_YOU);
+   const [showAllNeeds, setShowAllNeeds] = useState(false);
 @@ -194,6 +197,7 @@ export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork
            <span className="tw-small tw-muted">Live room</span>
          </div>
@@ -2403,27 +2384,6 @@ index b3d84cba9..afbb6f011 100644
  .tn-top__place { margin: 0; font-size: calc(17 * var(--mm-px)); font-weight: 800; letter-spacing: normal; color: var(--mm-text-strong); white-space: nowrap; }
  .tn-tabs { display: flex; gap: 2px; min-width: 0; overflow-x: auto; scrollbar-width: none; }
  .tn-tabs::-webkit-scrollbar { display: none; }
-diff --git a/src/platform/gradeTransfer/teamsSyncPanelModel.js b/src/platform/gradeTransfer/teamsSyncPanelModel.js
-index 6ca424c17..297b95b95 100644
---- a/src/platform/gradeTransfer/teamsSyncPanelModel.js
-+++ b/src/platform/gradeTransfer/teamsSyncPanelModel.js
-@@ -4,6 +4,7 @@
- 
- import { TeamsSyncInputError, normalizeTeamsSections } from '../../../functions/shared/teamsSyncServer.mjs';
- import { TEAMS_EXCEPTION } from '../../../functions/shared/teamsSyncEngine.mjs';
-+import { teacherErrorSentence } from '../teacher/teacherErrorWords.js';
- 
- const text = (value) => String(value ?? '').trim();
- 
-@@ -356,7 +357,7 @@ export const describeRemovalBatchResult = ({ action = 'remove', requested = [],
- /** A save the server never answered (offline, a server error): nothing is assumed saved. */
- export const describeRemovalBatchFailure = ({ action = 'remove', requested = [], error = null } = {}) => ({
-   tone: 'danger',
--  text: `Not saved: ${error?.message || 'the server could not be reached'}. ${requested.length === 1 ? requested[0].name : lessons(requested.length)} ${requested.length === 1 ? 'was' : 'were'} not ${action === 'restore' ? 'sent to TEAMS again' : action === 'confirm' ? 'confirmed' : 'removed'}.${action === 'remove' ? ' Still ticked below: press Remove to try again.' : ' Try again.'}`,
-+  text: `Not saved: ${teacherErrorSentence(error, 'the server could not be reached').replace(/\.+$/, '')}. ${requested.length === 1 ? requested[0].name : lessons(requested.length)} ${requested.length === 1 ? 'was' : 'were'} not ${action === 'restore' ? 'sent to TEAMS again' : action === 'confirm' ? 'confirmed' : 'removed'}.${action === 'remove' ? ' Still ticked below: press Remove to try again.' : ' Try again.'}`,
-   failed: requested.map((item) => ({ key: item.key, name: item.name, error: error?.message || '' })),
-   doneKeys: [],
- });
 diff --git a/src/platform/teacher/failedReads.js b/src/platform/teacher/failedReads.js
 index 752de14c9..2b8cc3af5 100644
 --- a/src/platform/teacher/failedReads.js
@@ -2438,12 +2398,12 @@ index 752de14c9..2b8cc3af5 100644
   * is shown as not read, and is never saved over (app/teacher/unreadSetting.js).
   */
 diff --git a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
-index 7f331283d..8bf01dd23 100644
+index a06a4f054..69e5e013c 100644
 --- a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
-@@ -373,6 +373,88 @@ const JOURNEYS = [
-     await page.getByText('Course settings saved').first().waitFor({ timeout: WAIT });
-     if (await page.evaluate(() => window.__mmHarnessStore.get('settings/courseProfiles').profiles['Period 5'].courseLevel) !== 'honors') throw new Error('the course level is not what the school has');
+@@ -383,6 +383,88 @@ const JOURNEYS = [
+     if (await page.getByRole('button', { name: /^Save/ }).count()) throw new Error('with no connection, a setting that was not read can be saved');
+     if (await stored() !== kept) throw new Error('a setting changed with no connection');
    }],
 +  ['savesRefused', 'A save that was refused says so in plain words, and the screen shows what is stored', async (page, done) => {
 +    const faults = (set) => page.evaluate((lists) => window.__mmHarnessStore.faults.set(lists), set);

@@ -372,6 +372,16 @@ const JOURNEYS = [
     await page.getByRole('button', { name: 'Save Course Settings' }).click();
     await page.getByText('Course settings saved').first().waitFor({ timeout: WAIT });
     if (await page.evaluate(() => window.__mmHarnessStore.get('settings/courseProfiles').profiles['Period 5'].courseLevel) !== 'honors') throw new Error('the course level is not what the school has');
+    // No connection at sign-in: "no such setting" from this device's empty cache is not an answer.
+    const kept = await stored();
+    await page.goto(page.url().replace(/\?.*/, '?p3Over=1&cacheReads=settings'), { waitUntil: 'load' });
+    await page.locator('.tn-home').waitFor({ timeout: 60_000 });
+    await page.waitForTimeout(1500);
+    await page.getByText('The bell schedule could not be read, so today\'s classes are not shown.').waitFor({ timeout: WAIT });
+    await place(page, 'setup');
+    await page.getByText('The bell schedule could not be read, so it is not shown').waitFor({ timeout: WAIT });
+    if (await page.getByRole('button', { name: /^Save/ }).count()) throw new Error('with no connection, a setting that was not read can be saved');
+    if (await stored() !== kept) throw new Error('a setting changed with no connection');
   }],
   ['savesRefused', 'A save that was refused says so in plain words, and the screen shows what is stored', async (page, done) => {
     const faults = (set) => page.evaluate((lists) => window.__mmHarnessStore.faults.set(lists), set);

@@ -95,3 +95,12 @@ test('every setting read at sign-in says when it could not be read', () => {
     assert.match(body.slice(0, body.indexOf('catch')), new RegExp(`readSettled\\('setting:${name}'\\)`), reader);
   }
 });
+
+test('the live bell schedule: "no document" from this device\'s empty cache is not an answer', () => {
+  const app = executableSource(readFileSync(new URL('../../src/App.jsx', import.meta.url), 'utf8'));
+  const from = app.indexOf('watchSharedSetting(');
+  const heard = app.slice(from, app.indexOf('return unsubscribe;', from));
+  const refused = heard.indexOf('if (!snapshot.exists() && snapshot.metadata?.fromCache) return;');
+  assert.ok(refused > 0, 'it is left unread');
+  assert.ok(refused < heard.indexOf('setClassSchedule(value)') && refused < heard.indexOf("readSettled('setting:classSchedule')"), 'before the defaults are shown or the setting counted as read');
+});
