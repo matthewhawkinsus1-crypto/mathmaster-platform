@@ -2,6 +2,23 @@
 
 Lane `chromebook-heights-new-views`, branch `claude/lane-chromebook-heights-new-views`. Newest entry on top.
 
+## 25 December 2026, 23:10 UTC: the CI step moves to a shorter job; five of five jobs pass
+
+**CI's browser jobs on `a76f6c2ec6d0` with all six files, tree `773b70548a06`: 5 of 5 pass.** `browser-focus-not-obscured`, `browser-accessibility-keyboard-and-names`, `student-runtime-4`, `pass3-student-screens-2` (with the new check in it), `polish-screens`.
+
+**Why the step moves.** `pass3-student-screens-2` stops at 35 minutes and already takes 27 on GitHub without this check, which takes 3. `pass3-student-screens`, the same kind of job, takes 9. The step is now its last one. Nothing else in the file changed.
+
+| File, on `1d0c8fcc1c88`, in this order | sha256 | Tree after |
+| --- | --- | --- |
+| `NEW-VIEWS-SCHOOL-HEIGHTS` | unchanged, `b95dcbfd36c4` | `ac6fab2aebf66a2d40dea6ec518469b1e979a1dc` |
+| `NEW-VIEWS-SCHOOL-HEIGHTS-CI-STEP` (WORKFLOW), **new** | `a41064b233fc7a5ea0d950d902b9d179cf9f6351be3f2834057c174a83efb279` | `50959eb66acc1f53e70b104d0b0abda90fae3628` |
+| `LIVE-CHALLENGE-LOCK-IN-SIGHT` | unchanged, `c18df4f7d70e` | `adb2fdddd4199ecd56f79bf102f1508ca732a4a2` |
+| `WARM-UP-BANNER-CLEARS-FOCUS` | unchanged, `ff81bd0b8241` | `d404816fa054c9b43a17cfb0109e4f8c47360788` |
+| `LEFT-BOX-STAYS-PUT` | unchanged, `34b7d8504221` | `5de7be3e5a1e872b09cb4f0b1a477b244635cc57` |
+| `HEIGHTS-RECORDS-LAST` | unchanged, `2e3114020055` | `cd7ad3d90b7434c5ee46ebc900b2e5b8f67e218b` |
+
+Ledger 0 in one step; 431 tests in the files that read the workflows or `ciAreas.mjs` pass. **Running or queued on this base:** the four jobs of the entry below (tree `5c7d57d1ccff`, the step in its old place), then `pass3-student-screens` with the step in its new place (tree `cd7ad3d90b74`). **Owed:** audit two's word on the CI step; the owner's answers (N20, N36, N61).
+
 ## 25 December 2026, 22:46 UTC: all six files on the third joined set
 
 Base: #1015's head `1d0c8fcc1c88495a7b2b5031a8b34150ae78fa4a`, tree `8ef06aa10ad9`. All six apply **unchanged**, in this order (the hashes are those of the two entries below):

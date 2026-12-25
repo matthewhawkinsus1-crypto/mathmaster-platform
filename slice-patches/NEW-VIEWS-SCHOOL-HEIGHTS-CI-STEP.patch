@@ -1,21 +1,21 @@
 diff --git a/.github/workflows/student-runtime-browser-gates.yml b/.github/workflows/student-runtime-browser-gates.yml
-index 012cf4de462e08f8a04996912515908d3fb25b7b..c7f0020a132c1d2bd43d14b7e91429127ead091b 100644
+index 96a5b268d9300fab3d50724df38acf0fbb470f4e..ba84b7f83bfaac9c644bb99d7edd2b34524d98d9 100644
 --- a/.github/workflows/student-runtime-browser-gates.yml
 +++ b/.github/workflows/student-runtime-browser-gates.yml
-@@ -677,6 +677,11 @@ jobs:
-         env:
+@@ -546,6 +546,11 @@ jobs:
            PLAYWRIGHT_MODULE: playwright
-         run: node tests/browser/newStudentViewSecureTest.mjs
+           AUDIT_ORIGIN: "http://127.0.0.1:5199"
+         run: node tests/browser/day2NonuniqueJourneys.mjs
 +      - name: Both new views on a school Chromebook, 560 to 768 tall
 +        if: ${{ !cancelled() }}
 +        env:
 +          PLAYWRIGHT_MODULE: playwright
 +        run: node tests/browser/newViewsSchoolHeights.mjs
  
-       - name: Submit on an untouched tool spends no try (both student views and the teacher's preview, keyboard only)
-         if: ${{ !cancelled() }}
+   # Student pass 3's drivers, continued (see pass3-student-screens).
+   pass3-student-screens-2:
 diff --git a/scripts/lib/ciAreas.mjs b/scripts/lib/ciAreas.mjs
-index 71c47cfdae56e05056948cb97745e3b514f0cfcd..2d4fd818ffdca993f513ceb2b40253ecde15b4ad 100644
+index dabf287f057b0d5176d827488e21049b165ef318..891046702f112e3606f44954c0df6cde62586c63 100644
 --- a/scripts/lib/ciAreas.mjs
 +++ b/scripts/lib/ciAreas.mjs
 @@ -320,6 +320,8 @@ export const CI_AREAS = {
