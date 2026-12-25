@@ -13,7 +13,7 @@ import { studentErrorSentence } from '../../platform/student/studentErrorWords.j
 import { fetchMyMathPathSkillProgress, fetchPathSessionRecap } from '../../services/pathSessionService.js';
 import { fetchEvidenceEventsForTeacher, fetchStudentEvidenceEvents } from '../../platform/history/evidencePersistence.js';
 import { toCanonicalKey, toDisplayCode } from '../../utils/teksUtils.js';
-import { fetchSessionPathCoverage } from '../../platform/path/pathCoverageService.js';
+import { fetchSessionPathCoverage, sessionPathCoverageFailed } from '../../platform/path/pathCoverageService.js';
 import {
   frameworkCoverageKnown,
   isFrameworkSkillLaunchable,
@@ -21,7 +21,7 @@ import {
 } from '../../../functions/shared/pathCoverage.mjs';
 import { curateStudentPanel } from '../../platform/path/studentPanel.js';
 import { teksCodeFromSkillId, teksSkillId } from '../../platform/path/skillGraph.js';
-import { statusForSkill } from '../../platform/path/pathMap.js';
+import { PRACTICE_NOT_CHECKED, statusForSkill } from '../../platform/path/pathMap.js';
 import { buildStudentLearningProfile } from '../../platform/profile/studentLearningProfile.js';
 import { buildWeeklyPathPlan } from '../../platform/path/weeklyPathPlan.js';
 import { createWeeklyFreezeAttempts } from '../../platform/path/weeklyFreezeAttempts.js';
@@ -313,9 +313,13 @@ export const MyMathPathExperience = ({
   // bank cannot issue. Read once a session per course (pathCoverageService.js).
   const [coverage, setCoverage] = useState(() => coverageOverride || null);
   const [coverageLoaded, setCoverageLoaded] = useState(() => Boolean(coverageOverride));
+  // The check itself failed: every skill stays closed, and the screen says that
+  // rather than that the practice is not there.
+  const [coverageFailed, setCoverageFailed] = useState(false);
   useEffect(() => {
     if (coverageOverride) {
       setCoverage(coverageOverride);
+      setCoverageFailed(false);
       setCoverageLoaded(true);
       return undefined;
     }
@@ -324,6 +328,7 @@ export const MyMathPathExperience = ({
     fetchSessionPathCoverage(courseId).then((index) => {
       if (cancelled) return;
       setCoverage(index);
+      setCoverageFailed(sessionPathCoverageFailed(courseId));
       setCoverageLoaded(true);
     });
     return () => { cancelled = true; };
@@ -548,9 +553,10 @@ export const MyMathPathExperience = ({
       sessions: goal.sessions.map((session) => ({
         ...session,
         practiceReady: weeklyAlternativeLaunchable(session.teksCode || teksCodeFromSkillId(session.skillId), session.context),
+        practiceNotChecked: coverageFailed,
       })),
     };
-  }, [weeklyGoal, weeklyChoices, weeklyInProgress, weeklyCompletions, coverageLoaded, weeklyAlternativeLaunchable]);
+  }, [weeklyGoal, weeklyChoices, weeklyInProgress, weeklyCompletions, coverageLoaded, coverageFailed, weeklyAlternativeLaunchable]);
 
   // The session that just finished, so its end screen can offer the next
   // weekly session (or say the week is done) from the week WITH it counted.
@@ -672,6 +678,10 @@ export const MyMathPathExperience = ({
       return;
     }
 
+    if (coverageFailed) {
+      setCoverageNotice(PRACTICE_NOT_CHECKED);
+      return;
+    }
     const skillName = studentLabelForTeks(teksCode) || 'That skill';
     const requestedFramework = options.framework && options.framework !== 'course'
       ? options.framework
@@ -901,7 +911,7 @@ export const MyMathPathExperience = ({
             // student clicks it. `startSession` still fails closed on top of
             // this; a student should simply never reach that path.
             isCovered={coverageLoaded
-              ? (skillId) => isSkillLaunchable(coverage, teksCodeFromSkillId(skillId))
+              ? (skillId) => (coverageFailed ? null : isSkillLaunchable(coverage, teksCodeFromSkillId(skillId)))
               : null}
             freeChoiceLocked={weeklyFreeChoiceLocked}
             freeChoiceMessage={weeklyFreeChoiceMessage}
@@ -925,6 +935,7 @@ export const MyMathPathExperience = ({
             assessmentEvidence={assessmentContext.assessmentEvidence}
             directIndex={assessmentContext.directIndex}
             coverage={coverage}
+            notChecked={coverageFailed}
             goals={assessmentContext.goals}
             plan={visibleCcmrPlan}
             planStatus={ccmrPlanStatus}

@@ -65,12 +65,19 @@ export const fetchPathCoverage = async (courseId) => {
  * next visit reads again.
  */
 const sessionCoverage = new Map();
+// The courses whose last read failed. Null closes every skill either way, but
+// "not published" and "could not check" are different sentences to a student.
+const failedChecks = new Set();
+
+export const sessionPathCoverageFailed = (courseId) => failedChecks.has(String(courseId));
 
 export const fetchSessionPathCoverage = (courseId) => {
   if (!courseId) return Promise.resolve(null);
   const key = String(courseId);
   if (!sessionCoverage.has(key)) {
+    failedChecks.delete(key);
     const reading = readCoverageIndex(key).catch((error) => {
+      failedChecks.add(key);
       if (sessionCoverage.get(key) === reading) sessionCoverage.delete(key);
       return failClosed(error);
     });

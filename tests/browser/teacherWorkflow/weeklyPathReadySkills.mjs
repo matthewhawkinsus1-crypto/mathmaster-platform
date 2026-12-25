@@ -6,6 +6,8 @@
 //     and offers no Start and no "Recommended for you"
 //   - every Start on the page opens a session, never the refusal
 //   - with no practice published at all, no card claims to be next
+//   - when the check of what is published fails, the page says that, on every
+//     tab, never that the practice is missing
 //
 // On a laptop and a phone, in the real App. HOW TO RUN: as liveTileMath.mjs,
 // with TEACHER_HARNESS_ORIGIN on the teacherWorkflow server.
@@ -34,8 +36,8 @@ for (const [name, options] of [['laptop', { viewport: { width: 1366, height: 100
   const context = await newSchoolContext(browser, { ...options, deviceScaleFactor: 2 });
   await context.route('**/*', (route) => (/^https?:\/\/(localhost|127\.0\.0\.1)[:/]/.test(route.request().url()) || !/^https?:/.test(route.request().url()) ? route.continue() : route.abort()));
   const page = await context.newPage();
-  const openPath = async (coverage) => {
-    await page.goto(`${ORIGIN}/tests/browser/teacherWorkflow/index.html?reset=1&as=student&studentId=910002`, { timeout: 180_000 });
+  const openPath = async (coverage, more = '') => {
+    await page.goto(`${ORIGIN}/tests/browser/teacherWorkflow/index.html?reset=1&as=student&studentId=910002${more}`, { timeout: 180_000 });
     await page.getByText('Log Out').first().waitFor({ timeout: 180_000 });
     if (coverage) {
       // Home reads the index once a session, so the app is opened again on it.
@@ -77,6 +79,22 @@ for (const [name, options] of [['laptop', { viewport: { width: 1366, height: 100
   await openPath(null);
   const none = await cards();
   check(none.length === 4 && none.every((card) => card.text.includes(PREPARED) && card.start === 0 && !card.next), `${name}: with no practice published, no card claims to be next or offers a Start`);
+
+  // The check itself fails.
+  const NOT_CHECKED = 'We could not check which practice is ready. Open this page again.';
+  const said = () => page.locator('body').innerText();
+  await openPath(null, '&pathCoverageFails=1');
+  const unchecked = await cards();
+  check(unchecked.length === 4 && unchecked.every((card) => card.text.includes(NOT_CHECKED) && card.start === 0 && !card.next), `${name}: when the check fails every weekly card says so and offers no Start`);
+  check(!/being prepared|Coming soon/i.test(await said()), `${name}: and nothing on the page says the practice is missing`);
+  if (process.env.SCREENSHOTS) {
+    await page.getByText('Weekly session 1 of 4').first().evaluate((node) => window.scrollTo(0, node.getBoundingClientRect().top + window.scrollY - 330));
+    await page.waitForTimeout(300);
+    await page.screenshot({ path: `${process.env.SCREENSHOTS}/unchecked-${name}.png` });
+  }
+  await page.getByRole('button', { name: 'CCMR', exact: true }).or(page.getByRole('tab', { name: 'CCMR', exact: true })).first().evaluate((node) => node.click());
+  await page.waitForTimeout(1000);
+  check((await said()).includes(NOT_CHECKED) && !/None of the skills you are ready for/.test(await said()), `${name}: the CCMR tab says so too, not that no skill matches`);
   await context.close();
 }
 await browser.close();

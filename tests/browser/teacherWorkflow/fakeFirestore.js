@@ -459,6 +459,8 @@ const isStudentControlsQuery = (target) => target?.type === 'query' && target.co
 
 export const getDoc = async (ref) => {
   traceCall('getDoc', ref.path);
+  // `?pathCoverageFails=1`: the check of which practice is published fails (weeklyPathReadySkills.mjs).
+  if (harnessParams.get('pathCoverageFails') && ref.path.startsWith('pathCoverage/')) throw Object.assign(new Error('Failed to get document because the client is offline.'), { code: 'unavailable' });
   await draftNetwork(ref.path);
   // `?weeklySettingsMs=N`: the class's weekly Path settings answer late (weeklyCountAsSetJourneys.mjs).
   if (ref.path === 'settings/weeklyPathGoals') await new Promise((done) => { setTimeout(done, Number(harnessParams.get('weeklySettingsMs')) || 0); });
