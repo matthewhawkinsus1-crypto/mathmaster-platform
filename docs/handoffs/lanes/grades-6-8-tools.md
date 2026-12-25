@@ -6,7 +6,7 @@ The owner's words: "Yes open the 6-8 tools lane." Build now, behind switches; de
 
 ## Where each piece stands
 
-**Recut on 25 December** on `main` `6542e0864`: patches 1, 2, 3, 5, 6, 7 and 8, in that order. Audit eight takes all seven recut patches; audit ten is checking what changed. Patch 1 needs only the owner's yes (Q29). The rest stay off or inactive. Patch 8 also needs a person's check of its facts before any question is switched on.
+**Recut on 25 December** on `main` `6542e0864`: patches 1, 2, 3, 5, 6, 7 and 8, in that order. **READY ON MAIN `6542e0864`: audits eight and ten both take all seven.** End tree `6d63752b1b67`. First load, against `main`: 0 bytes for sign-in, student Home and teacher Home. Patch 1 needs only the owner's yes (Q29). The rest stay off or inactive. Patch 8 also needs a person's check of its facts before any question is switched on.
 
 | | Piece | State | Patch and note |
 |---|---|---|---|
@@ -82,6 +82,12 @@ Then:
 7. The root administrator publishes the course Path release. Until then, students keep the questions they have.
 
 ## With other lanes
+
+**Join with the blank-submit lane's nine patches (audit ten, 25 December).** Whichever lands second owes:
+
+1. `functions/shared/serverGrading/tools/intervalNumberLine.mjs`: `bindToolGrader` from `toolGraderBinding.mjs`, and keep the two place-a-point imports.
+2. `PlacePointLine.jsx`: `<SubmitText>Check</SubmitText>` in place of `useSubmitLabel`, or `blankSubmitSpendsNoTry.test.mjs` fails.
+3. Rebuild the Path release manifest, its generated copy and the ledger records with their scripts. Do not merge them by hand.
 
 - **Geometry patches (new courses lane):** patches 2 and 3 and GEOMETRY-A change the same lines of `vite.config.js`. Whichever lands second is recut.
 - **Shapes on the plane (8.10C):** the new courses lane builds the tool, and will give it a switch of its own, off. This lane builds no second one. It wrote ten drafts (piece 5). My Math Path's quality check does not know the tool yet, so the bank build would refuse them; that lane has been told.
