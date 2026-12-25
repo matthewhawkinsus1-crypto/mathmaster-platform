@@ -1,5 +1,5 @@
 diff --git a/docs/plans/switch-ledger/notes/worksheet-whole.md b/docs/plans/switch-ledger/notes/worksheet-whole.md
-index 0c95e255251502c8fa0ac174f44e4e18bb851b51..c9d8f394b7a97817e00723fc08259cb42e655f55 100644
+index 0c95e255251502c8fa0ac174f44e4e18bb851b51..56334161ebb3fb51bbb5ef70a4104b99fd2afcef 100644
 --- a/docs/plans/switch-ledger/notes/worksheet-whole.md
 +++ b/docs/plans/switch-ledger/notes/worksheet-whole.md
 @@ -104,3 +104,5 @@ A graph that goes on past its window has an arrowhead there, as on screen. The s
@@ -7,7 +7,7 @@ index 0c95e255251502c8fa0ac174f44e4e18bb851b51..c9d8f394b7a97817e00723fc08259cb4
  
  **Patch 23, paper speaks of paper** (on top of patch 13). Every hunk is box (d), a fix with the owner's yes to build (O57, 25 December 2026). 44 built-in questions told the student, on paper, to use a button, click a cell or write "in the tool". `worksheetPaperWords.js` says those sentences for paper on every sheet; the lesson and the screen are not changed. Each rule is for one kind of question. Held by `tests/platform/worksheetPaperWords.test.mjs`, on every built-in question.
 +
-+**Patch 24, nine more sentences** (on top of patch 23). Every hunk is box (d) and **waits for the owner's yes**. 17 built-in questions speak of the screen in words that were not in the table he read; the table is on the lane's status page. On paper four are left out ("Now use the Systems Workspace.", "Select a choice to see it drawn.", "the lab tells you …", "(The grid snaps to halves.)") and five are said for paper ("Undo …", "before you write it", "write how far", "Simplify …", twice). Held by `tests/platform/worksheetPaperWords.test.mjs`.
++**Patch 24, nine more sentences** (on top of patch 23). Every hunk is box (d) and **waits for the owner's yes**. 16 built-in questions speak of the screen in words that were not in the table he read; the table is on the lane's status page. On paper four are left out ("Now use the Systems Workspace.", "Select a choice to see it drawn.", "the lab tells you …", "(The grid snaps to halves.)") and five are said for paper ("Undo …", "before you write it", "write how far", "Simplify …", twice). Held by `tests/platform/worksheetPaperWords.test.mjs`.
 diff --git a/docs/plans/switch-ledger/src/platform/resources/worksheetPaperWords.js.json b/docs/plans/switch-ledger/src/platform/resources/worksheetPaperWords.js.json
 index 94635806a39dddbaa2f98c6acbc5e765dc7ce568..8ac0847b5fe0ca8810a1170ffccee4d6e70bc3d5 100644
 --- a/docs/plans/switch-ledger/src/platform/resources/worksheetPaperWords.js.json
@@ -50,7 +50,7 @@ index 2b32ab3e3a24a5bf2402892cadf7325de66f2a09..426ccca554f86e75b6b4688dfcd06095
  };
  
 diff --git a/tests/platform/worksheetPaperWords.test.mjs b/tests/platform/worksheetPaperWords.test.mjs
-index 14e97832b295f7b8a65a803ef770914c75c8ec63..133aabb37bd6dd4f2144b45a4b09e42dd8874fe8 100644
+index d233004d4f55b299a1f610c66f1334e481156abd..9aa64785b9cb9268fc81ff5d51f77a7d53d9ec34 100644
 --- a/tests/platform/worksheetPaperWords.test.mjs
 +++ b/tests/platform/worksheetPaperWords.test.mjs
 @@ -32,6 +32,19 @@ test('each sentence the owner read is said for paper', () => {
@@ -73,21 +73,21 @@ index 14e97832b295f7b8a65a803ef770914c75c8ec63..133aabb37bd6dd4f2144b45a4b09e42d
  test('a teacher’s own words are left alone', () => {
    ['Drills in the tool box cost $5 and saws $9. Graph the constraint.', 'Enter the park at gate A. Which tool in the tool shed is heavier?', 'Enter your name. The hammer in the tool belt weighs 2 lb.'].forEach((prompt) => assert.equal(on('systemsWorkspace', prompt), prompt));
    assert.equal(on('multiAnswer', 'Which bolt in the tool, A or B, is longer?'), 'Which bolt in the tool, A or B, is longer?');
-@@ -43,7 +56,7 @@ test('no built-in question is left speaking of the tool or a button, and only th
-   assert.ok(every.length >= 1729);
+@@ -44,7 +57,7 @@ test('no built-in question is left speaking of the tool or a button, and only th
    const entries = every.map(({ question }) => ({ question }));
    const { questions } = (await buildAssignmentWorksheetModel({ entries })).sections[0];
--  const speaks = /\bin the tool\b|\bbutton\b|\b(?:click|tap)\b|\bpress\b|\bUse the workspace\b/i;
-+  const speaks = /\bin the tool\b|\bbutton\b|\b(?:click|tap)\b|\bpress\b|\bUse the (?:inverse )?workspace\b|\bSystems Workspace\b|\bthe lab tells\b|\bto see it drawn\b|\bbefore you enter it\b|\btype how far\b|\bthe workshop\b|\bRadical Workshop\b|\bsnaps to\b/i;
+   // "The old press uses 7 milliliters of ink" is a printing press, not a button.
+-  const speaks = /\bin the tool\b|\bbutton\b|\b(?:click|tap)\b|(?<!\b(?:old|new) )\bpress\b|\bUse the workspace\b/i;
++  const speaks = /\bin the tool\b|\bbutton\b|\b(?:click|tap)\b|(?<!\b(?:old|new) )\bpress\b|\bUse the (?:inverse )?workspace\b|\bSystems Workspace\b|\bthe lab tells\b|\bto see it drawn\b|\bbefore you enter it\b|\btype how far\b|\bthe workshop\b|\bRadical Workshop\b|\bsnaps to\b/i;
    const changed = questions.filter((question, index) => {
      const { prompt, ...rest } = askedOnPaper(question);
      assert.doesNotMatch(prompt, speaks, every[index].where);
-@@ -54,7 +67,7 @@ test('no built-in question is left speaking of the tool or a button, and only th
+@@ -55,7 +68,7 @@ test('no built-in question is left speaking of the tool or a button, and only th
      assert.deepEqual(prompt.match(/\d+(?:\.\d+)?/g), before.match(/\d+(?:\.\d+)?/g), every[index].where);
      return prompt !== before;
    });
 -  assert.equal(changed.length, 2 * 44);
-+  assert.equal(changed.length, 2 * (44 + 16));
++  assert.equal(changed.length, 2 * (44 + 15));
  });
  
  test('the finished page has the paper’s words, on the sheet, the teacher copy and the key', async () => {

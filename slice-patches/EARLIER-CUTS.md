@@ -2,6 +2,10 @@
 
 Nothing here is to be used: the files and trees are in `README.md`. What was found, run and measured on the way stays written down.
 
+## 25 December 2026 (UTC): 24, 4D and 22 are cut for the second joined set
+
+Withdrawn: 24 (`a2c67e5f`; its test names two expressions the integrator's cure moved, and one question left with a lesson), 4D (`c7ac5b25`) and 22.R7 (`d0707729`), ledger records and note only. Withdrawn too: `WORKSHEET-TESTS-READ-OUR-OWN-LESSONS` (`1045f838`): the integrator's own two commits do it, with a stricter rule for the word "press" than this lane's.
+
 ## 25 December 2026 (UTC): 22 goes on 4D, before the shuffle
 
 By the lead's word. Withdrawn: `22.ON-4C.R6` (`ed95d787`). Same code.
