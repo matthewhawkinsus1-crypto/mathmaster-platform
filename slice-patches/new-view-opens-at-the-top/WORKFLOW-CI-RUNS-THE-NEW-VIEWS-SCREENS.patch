@@ -1,5 +1,5 @@
 diff --git a/.github/workflows/student-runtime-browser-gates.yml b/.github/workflows/student-runtime-browser-gates.yml
-index 012cf4de462e08f8a04996912515908d3fb25b7b..4f81e22325e64b86a7342e16962ecb17adf85d6a 100644
+index 96a5b268d9300fab3d50724df38acf0fbb470f4e..b25fbe8e05b2795d2fb2f3516473150d3d0f25b3 100644
 --- a/.github/workflows/student-runtime-browser-gates.yml
 +++ b/.github/workflows/student-runtime-browser-gates.yml
 @@ -503,8 +503,9 @@ jobs:
@@ -44,7 +44,7 @@ index 012cf4de462e08f8a04996912515908d3fb25b7b..4f81e22325e64b86a7342e16962ecb17
          if: ${{ !cancelled() }}
          env:
 diff --git a/scripts/lib/ciAreas.mjs b/scripts/lib/ciAreas.mjs
-index 71c47cfdae56e05056948cb97745e3b514f0cfcd..2f24b7fd5f504d571dbf5216743984f36a8587d8 100644
+index dabf287f057b0d5176d827488e21049b165ef318..3b00a4a35ddd14fae7cf1c001489334825288e53 100644
 --- a/scripts/lib/ciAreas.mjs
 +++ b/scripts/lib/ciAreas.mjs
 @@ -309,15 +309,18 @@ export const CI_AREAS = {
@@ -70,7 +70,7 @@ index 71c47cfdae56e05056948cb97745e3b514f0cfcd..2f24b7fd5f504d571dbf5216743984f3
      'tests/browser/blankSubmit.mjs',
      'tests/browser/teacherWorkflow/newStudentView.vite.config.mjs',
 diff --git a/tests/platform/pass3BrowserDriversInCi.test.mjs b/tests/platform/pass3BrowserDriversInCi.test.mjs
-index 337fd553a78c943fa13aea45e365c3a28002f349..e99a21eda3c9848dd30fe50b3f3ecedfbb78d245 100644
+index dd48957c2aa90b9c03ed22ffcc28aa423e9f5aab..a7435ed3bb0cafdae558234cb76041791a8e5724 100644
 --- a/tests/platform/pass3BrowserDriversInCi.test.mjs
 +++ b/tests/platform/pass3BrowserDriversInCi.test.mjs
 @@ -37,7 +37,7 @@ const SERVERS = {
@@ -85,13 +85,13 @@ index 337fd553a78c943fa13aea45e365c3a28002f349..e99a21eda3c9848dd30fe50b3f3ecedf
 @@ -57,6 +57,8 @@ const DRIVERS = [
      'ccmrPlanHub',
    ]],
-   ['student-runtime-browser-gates.yml', 'pass3-secure-screens', 'self', ['secureResults', 'secureExamNavigation']],
+   ['student-runtime-browser-gates.yml', 'pass3-secure-screens', 'self', ['secureResults', 'secureExamNavigation', 'secureSaveRetry']],
 +  // The new student view's bar and screens, each on its own server. The screens' check had stood only among the files that start jobs.
 +  ['student-runtime-browser-gates.yml', 'pass3-student-screens', 'self', ['newStudentViewBarText', 'newStudentViewScreens']],
    // CI10: the M2 T2 lessons' every question, laptop and phone, and their tries.
    ['student-runtime-browser-gates.yml', 'student-runtime-2', 'plain', ['algebra1Module2Topic2']],
    // WCAG 1.4.13: the plane's hover readout and the wheels' detail close on Escape.
-@@ -384,6 +386,10 @@ test('a pull request that changes one of these drivers, or a page it opens, runs
+@@ -390,6 +392,10 @@ test('a pull request that changes one of these drivers, or a page it opens, runs
      'functions/shared/pathSessionRecap.mjs'].forEach((file) => {
      assert.ok(runsOnPullRequest(gates, file), `a change to ${file} runs the gates`);
    });

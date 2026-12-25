@@ -2,9 +2,26 @@
 
 Branch `claude/lane-worksheet-whole`, from `main` at `870b3d78159b`. Newest first. Every patch here **waits for the owner's yes**.
 
+## 2026-12-25, 22:55 UTC: everything on the third set, `1d0c8fcc1c88` (pull request 1015)
+
+| Patch | On `1d0c8fcc1c88` |
+| --- | --- |
+| Question row: `dc63cf64`, then `eff158cd`, then the join | same files; tree `492425702e2f`, ledger 0 |
+| `NEW-VIEW-PAGE-OPENS-AT-ITS-TOP` `98b28ce6` | same file; tree `75052d9279f7`, ledger 0 |
+| `WORKFLOW-CI-RUNS-THE-NEW-VIEWS-SCREENS` | **cut again**, `6bbeeda570dc536fe150cd35f49921050735123ece9ae5d2982fb50d4ca5f3f5`, tree `96a0117f512a`: a neighbouring row of its test had a name more. 404 tests, 0 fail |
+| `WHY-THIS-STEP-INSIDE-ITS-BOX` `8998b952` | same file; tree `c79dad8f8337`, ledger 0 |
+| 24.R2 `680fbd93` | same file; tree `8a7e8be16246`, ledger 0 |
+| 4D `382750f9`, 22.R8 `c6e06b67` | apply, trees `ce2eeb4056dc`, `5feca9ff61f3`, ledger 0; **not to land yet:** the interval display they stand on is not in this set |
+
+The five patches for the student's screens, laid together: tree `07ee6e7c5f5f`, ledger 0 in one step.
+
+**The job in its new form,** `pass3-student-screens`, ran once on the second set (tree `5fc6d5d43ccb`): 1,275 s here, of which the bar check 532 and the screens 150. Both passed. The job was red by one older step, `matrixLabFeedback`; it is red on `692792e8d1e6` by itself, and green on `1d0c8fcc1c88` by itself. The job runs again on the third set with everything in.
+
+**"Why this step?":** the whole browser file 456 of 456; 300 platform files, 3,027 tests, 0 fail; first load 0 bytes.
+
 ## 2026-12-25, 22:10 UTC: "Why this step?" inside its box (walk row N27); N87 is not there any more
 
-`why-this-step-heading/WHY-THIS-STEP-INSIDE-ITS-BOX.OWNER-GATED.patch`, `8998b952f05c7ce393ce3253ac319eb25e5c99a6deb6da10dbfb9764c0eb4dcf`, tree `603b66d8661c` on `692792e8d1e6`. **OWNER-GATED:** students see this box today, on Classwork, in both views; the walk page has it as the new view's only. No words change. The heading is the box's legend, which a browser draws across the edge. Red without the change on a laptop and a phone. Running: the whole browser file, near tests, first load.
+`why-this-step-heading/WHY-THIS-STEP-INSIDE-ITS-BOX.OWNER-GATED.patch`, `8998b952f05c7ce393ce3253ac319eb25e5c99a6deb6da10dbfb9764c0eb4dcf`, tree `603b66d8661c` on `692792e8d1e6`. **OWNER-GATED:** students see this box today, on Classwork, in both views; the walk page has it as the new view's only. No words change. The heading is the box's legend, which a browser draws across the edge. Red without the change on a laptop and a phone.
 
 ![Before and after, on a phone](worksheet-whole/why-this-step-before-after.png)
 
