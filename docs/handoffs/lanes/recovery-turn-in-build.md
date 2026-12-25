@@ -6,7 +6,7 @@ Newest first. Branch `claude/lane-recovery-turn-in-build`. Each entry names its 
 
 **CLAIM:** N95, by the lead's yes of 22:19 UTC. Placement only, no words. File: `src/components/teacher/next/TeacherTopBar.jsx`, one effect of its own.
 
-`on-1014-a76f6c2ec/N95-teacher-tab-in-sight.patch`, sha256 `f52e08fdec797f39a3f4611cf7c1acbc0bc805fceab6dc372b4f455e94e3e4a8`. Base: #1014's head `a76f6c2ec6d0`; tree `93804c86b397`. **It lands after the keyboard lane's 1 (`e1c5cc10da1c`) and 4 (`7f79afa95021`),** which change the same file, and changes none of their lines: on its 1 to 4 it applies plain, tree `7d5185c8493c`. Ledger 0 both ways.
+`on-1014-a76f6c2ec/N95-teacher-tab-in-sight.patch`, sha256 `f52e08fdec797f39a3f4611cf7c1acbc0bc805fceab6dc372b4f455e94e3e4a8`. Base: #1014's head `a76f6c2ec6d0`; tree `93804c86b397`. **It lands after the keyboard lane's 1 (`e1c5cc10da1c`) and 4 (`7f79afa95021`),** which change the same file, and changes none of their lines. On its 1 to 4 (tree `7d5185c8493c`) the code fits and one ledger record clashes, so there is a joined form: `N95-teacher-tab-in-sight-AFTER-THE-KEYBOARD-LANES-1-TO-4.patch`, sha256 `66763d56e5d63eaca402cb8594469984f487520d6ee3696775886aab59b97cc3`, tree `d00d3415808d`, same code by patch-id. Ledger 0 for both. (Corrected: this entry first said that it applies plain there.)
 
 - **Not proved:** its browser check ("tab-in-sight" in `newTeacherViewParityJourneys.mjs`) waits for the rig; related tests and first load are owed; not with the audit yet.
 
