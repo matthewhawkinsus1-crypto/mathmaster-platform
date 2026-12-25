@@ -22,17 +22,9 @@ End tree `358db69c33f2c051a84e56676451f1509ccc4e6d`.
 
 The tool sample lane's patches, as cut. Only 09 is recut (it was `5d7f6a0e4595`): one ledger record joined with 07's.
 
-## Second: `2-empty-answers`
+## Second: empty answers
 
-End tree `5fa479adbb5961f94449c1f014b7c4bd74ad0bf6`.
-
-| Patch | sha256 | Tree after it | The owner's yes |
-| --- | --- | --- | --- |
-| `1-BLANK-SUBMIT-SPENDS-NO-TRY` | `7afba651e75f34c86b8e5f0f383df3e31258071298eec435d3f724d84225784f` | `d813449e90a5` | Q522 |
-| `2-GREYED-SUBMIT-IS-REACHABLE` | `14ba8be29d31e5f17c57ad5218bd41e47f73cf3abfea93940fba357472b29c78` | `5fa479adbb59` | Q522 |
-
-Recut from `../after-polish-set-a/` (`107da5381af0`, `ae11036766a5`): ledger records only. Every other added or removed
-line is the same.
+Recut in [place-7-series](../place-7-series/README.md).
 
 ## Checks
 
