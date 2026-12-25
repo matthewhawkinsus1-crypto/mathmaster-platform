@@ -2,6 +2,49 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## 25 December 2026, 22:49 UTC: one hold of Enter is one submit: TAKE WITH CHANGES
+
+**Covers:** `HELD-ENTER-ONE-SUBMIT`, `claude/lane-review-accessibility`, sha256 `fc8fde11630680d9f4e8c4ee4ec957f5ee5bf4ad1b8e35a1e524c5b4373e92a3` on `28507a816231`, and its cut on the third set, `c03a0d89f754f1ac80ba6327cb153b3d8cf1ad8c8b8797ebe3cff4a3351c484d` on `1d0c8fcc1c88` (same code, test and note lines). My trees are the lane's, `489dbbb4ea87` and `cae9bed9c8aa`. Ledger 0 for each; 18 of 18 on the first.
+
+**The fault on main is real.** I held a real key (a headed browser on a virtual screen, the system's own key repeat, two seconds, about 34 repeats). On the base, one hold used all three tries of a relation mapping, and one hold in the last box of an exit ticket used its only try.
+
+**The cure works on a quiet machine and not on a busy one.** It clears its mark on a timer of 0, trusting that the button's press comes inside the same key event. With a real key it does not: the browser is told of the key and then of its character, as two events, and the button is pressed on the second. On a busy machine the timer runs between them and the repeat gets through. The lane's browser test cannot see this, because its tool sends the two as one.
+
+One two-second hold each, tries used:
+
+| | wanted | the patch, quiet | the patch, processors busy | with my change, busy |
+|---|---|---|---|---|
+| Submit of a relation mapping, 8 holds | 1 | 1 in all (6 holds) | 3, 3, 3, 3, 2, 2, 2, 3 | 1 in all |
+| the same, page slowed four times | 1 | 1 in all (6 holds) | 1 in seven, 2 in one | 1 in all |
+| Last box of an exit ticket, 8 holds | 0 | 0 in all (6 holds) | 0, 0, 1, 1, 0, 1, 1, 1 | 0 in all |
+| the same, page slowed four times | 0 | 0 in all (6 holds) | 0 in all | 0 in all |
+
+**The change.** In `src/platform/interaction/answerEntryUx.js`, `watchHeldEnter`:
+
+```js
+  let held = false;
+  let timer = null;
+  const letGo = () => { clearTimeout(timer); held = false; };
+  return {
+    see: (event) => {
+      letGo();
+      if (!event?.repeat || event.key !== 'Enter') return;
+      held = true;
+      timer = setTimeout(letGo, 500);
+    },
+    letGo,
+    repeating: () => held,
+  };
+```
+
+In `src/QuestionEngine.jsx`, under `onPointerDownCapture={markStudentInteraction}` (which a test of main's pins as it is), add `onMouseDownCapture={heldEnter.letGo}`. So any new key or a mouse press clears the mark at once, and half a second clears it if nothing else does. The comment above the function says the press happens inside the same event; it must say what is true instead. The unit test's "a click or a new press afterwards" must ask for: still held 5 ms after a repeat; cleared by a fresh Enter, by a fresh Space and by `letGo`; cleared by itself after 600 ms; and the engine's new line. The browser test should send the key and its character as two events with 5 ms between them (`Input.dispatchKeyEvent`, `rawKeyDown` then `char`): sent so, the patch as it stands uses 3 tries every time, on a quiet machine too, and with the change 1.
+
+**What I tried with the change.** The table's last column; straight after a hold, a click, an Enter and a Space each submit once; `afterLastMiss.mjs` whole, 334 checks, exit 0; 3,142 of 3,142 platform tests that name these files. Six breaks of my own go red; a seventh, the mouse line taken out, stayed green until I added the check named above. First load +0 on all three pages, no file changed. These ran on `28507a816231`; the change also applies on the new cut.
+
+**The lane's five places.** 1: the check on the first run only is right. 2: this is the fault. 3: a hold on "Submit the same answers" uses one try and the box closes; a hold on Submit with unchanged answers uses none. 4: other hosts use the same two functions; read, not driven. 5: the nine tools hand over by the same function; read, not driven.
+
+**Not run by me:** a real Chromebook, whose keyboard may space the two events differently; the lane's other browser jobs.
+
 ## 25 December 2026, 21:27 UTC: the new views' fifth patch, heard: TAKE WITH CHANGES, then the owner's yes
 
 **Covers:** `5-NEW-VIEWS-STUDENT-HEARD`, `claude/lane-keyboard-names-new-views`, sha256 `2d291370400e50fe2f83d6a480f8c9fa862b0ef4cc8ebef574253796c78e48c3`, on the lane's four on `92c7fee40ce2`. My tree is the lane's, `222ae8825554`. Ledger 0 on its own parent; order test 14 of 14. All five also apply on pull request #1014's head as it is now, `28507a8162`.
