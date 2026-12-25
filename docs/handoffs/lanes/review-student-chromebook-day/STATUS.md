@@ -1,7 +1,23 @@
 # Status: the Chromebook-day review lane
 
-As of 2026-12-25 16:32 UTC. Findings: `../review-student-chromebook-day.md` (29). Patches are files under `slice-patches/`,
+As of 2026-12-25 18:27 UTC. Findings: `../review-student-chromebook-day.md` (29). Patches are files under `slice-patches/`,
 applied nowhere. Audit three: own numbers `8e74bf19423f` **TAKE**; the late-answer slices **CONFIRMED** as cut on `480698680928` (`on-0d0883f2/` differs by ledger rows and one note paragraph).
+
+## On the head of pull request #1013, 25 December 2026
+
+The base for new cuts is `3ddc815015ae` (tree `5093e2820604`), by the lanes lead's order. All six are cut on it in `slice-patches/on-3ddc8150/`. Every line of code, test and note is the same as in `on-bbd2fce5/`; only ledger rows moved. Ledger 0 for each.
+
+| Patch | sha256 | Tree | Where it stands |
+|---|---|---|---|
+| `PATH-KEEPS-TYPED-ANSWER` | `2ca300b1261e` | `e88a6988951a` | Row 5 of joined set A; the listed file `36ea9a13352c` meets this base in one ledger record |
+| `WARMUP-CLOSED-WORDS` | `e76809147721` | `569867085c44` | Row 6 of joined set A; the listed file `20f4c3c8146d` meets this base in one ledger record |
+| `HELD-OWN-NUMBERS-KEEP-THE-ANSWER` | `2ce175e1709d` | `de6e1305a0a6` | Released; browser jobs running |
+| `TEST-TIME-WARNING-WORDS` | `ea364b36bb45` | `d33c55b4b935` | Browser jobs running |
+| `RETRY-A-FAILED-TEST-SAVE` | `f3651fb894cb` | `8869370ba49f` | Browser jobs running; audit three is reading |
+| `BELL-OFFLINE-ANSWER-WORDS` | `91bd58f5c5a8` | `06b26f1e70b8` | Held: one matter with the owner |
+
+- **Own numbers, Test time and the retry together** (tree `82996ccf6e5f`, ledger 0): the browser jobs run on this tree.
+- **Own numbers alone, on `ec2d0ec5700a`** (tree `f677b243e81d`): stopped when the base changed. Of its list 53 commands ran and 53 passed: student-runtime 12, -2 7, -3 7, -4 7, pass3-student-screens 4, -2 13, response-formats 1, submit-and-finish 1, restored-draft-focus 1 (of 2). Its own browser test there: clean. On `bbd2fce5a9fd`: platform tests naming the question screen, 2,656 of 2,656.
 
 ## On main, 25 December 2026
 
