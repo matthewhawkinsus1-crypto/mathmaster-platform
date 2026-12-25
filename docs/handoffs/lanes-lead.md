@@ -87,6 +87,18 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 2026-12-25 20:11 UTC: for the integrator: the two red tests on `92c7fee40ce2` alone, now checked by audit two
+
+Audit two reproduces both. **The content is right; the pinned counts are old.** Written up on `claude/lane-audit-two`. The edit is the integrator's; no lane's branch changes those files.
+- `tests/platform/choiceBoxKeysAreOptions.test.mjs`: grade 6 may go 85 to 88 and grade 8 99 to 104. The eight new boxes come from the first batch of grade 6 to 8 questions (`a3fc7631e`). The audit issued 400 versions of each (3,200), worked out the right option from what the student is sent, and pressed every option on the server's marker: one right option each time, always the one it worked out.
+- `tests/platform/answerKeyAnswersEveryQuestion.test.mjs`: line 35, "2 * 1729", may go to 1664. The missing 65 are the two lessons `4c5d09c6e` takes out; with those files put back the count is 2 x 1729 exactly. The checks behind the count pass, 11 of 11.
+- With those three numbers changed in scratch both files pass whole. Each number wants its reason beside it. **Not checked by the audit: whether the owner has said yes to taking those two lessons out.**
+- Not run by it on this base: browser jobs, emulator suites, the whole platform suite.
+
+Also, a file of the base that one lane's patch touches: the top twenty lane's contacts patch, cut again on this base (`188b0b0d653d90d9470ef9565e846fa7a58a0082e06e3d642a33271ccd0ff95c`, tree `229308d3db45`, new code, with audit two), adds one line to `storedCopy.js`: the reload of Home it does by itself, at the moment a contact is refused, lost the words O82 keeps; the reload now waits while such words are kept, and what it would have removed stays owed. No word changes. Whoever holds `storedCopy.js` should know.
+
+The survey lane's regression patch on this base (`f08f0574a3c7`): audit two CONFIRMED, TAKE once the lane's run is green; the owner's merge question is still owed.
+
 ## 2026-12-25 20:07 UTC: sweep. TWO TESTS RED ON THE SECOND JOINED SET ALONE; where the sets stand; what is new
 
 **A FAULT ON THE BASE `92c7fee40ce2`, for the integrator (found by the student walk lane, 20:06 UTC; no lane's patch is in it; not checked by an audit yet).** Two platform tests are red on that commit alone. Each pins a count that another part of the same set changed; neither is a fault in the app by itself.
