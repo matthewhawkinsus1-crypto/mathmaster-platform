@@ -2,6 +2,12 @@
 
 Branch `claude/lane-walk-new-teacher-view`. A visitor walk of the NEW teacher view, made-up demo school only. Newest entry on top.
 
+## 2026-12-25 19:31 UTC: CI passed on all four sets; #1013's head moved and nothing had to change
+
+- **`polish-screens` and `teacher-new-view` pass on the end tree `1fe2f79f9cd5`** (all 12 patches on `3ddc815015ae`): 2 of 2 jobs, 61 of 61 commands exit 0.
+- **#1013's head is now `6a770f227557`.** It changes one line in one test file that none of my patches touches. The same patch files, same sha256, apply to it. Trees there: after set 1 `c3f1de29245e`, set 2 `1f56e42df132`, set 3 `6b594f52644c`, set 4 `855200d04aa6`. Ledger from that head over all 12: exit 0. CI's two jobs were not run again for that one line.
+- **Now:** a second pass of the walk: the dark theme, tab by tab, and the buttons the first pass missed.
+
 ## 2026-12-25 19:00 UTC: all four sets are cut on pull request #1013; set 4 is new
 
 Base: the head of #1013, `3ddc815015ae15e78e2d525cc786ba8148faa0cb`, as the lanes lead ordered at 18:40. All files are in `slice-patches/walk-new-teacher-view/on-1013/`. The older cuts stay valid for the bases they name.
