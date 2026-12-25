@@ -2,6 +2,26 @@
 
 Branch `claude/lane-worksheet-whole`, from `main` at `870b3d78159b`. Newest first. Every patch here **waits for the owner's yes**.
 
+## 2026-12-25, 19:26 UTC: SET C, the printed worksheets as one series (Q542)
+
+**READY.** Rows 9 and 13: 29 commits in `slice-patches/set-c/`, numbered for `git am`; this lane pushes to its own branch only, so there is no branch `claude/lanes-set-c`. Every commit is the file its audit took, unchanged. Audit's word on the whole: TAKE.
+
+| | |
+| --- | --- |
+| Base | head of pull request 1013. Laid and tested on `3ddc815015ae`; goes on unchanged at `6a770f227557` (one line of one integration test) |
+| End tree | `1320d464eb1e` on the first, `91439f693a5f` on the second |
+| Order | 2, 2B, 3 (row 9); 4, 6, 4T, 4E, P, PT, 5, 5B, 7, 7G, 8, 9, 10, 11, 12, 14, 15, 16, 18, 19, 20, 21, 17, 13, 23.R2 (row 13); the join, records only |
+| Ledger | 0 from the base in one step, on both; 0 for each on its parent; order test 0; lint 0 |
+| Platform tests, end tree | 325 files that the set changes, that name its files or that scan the source: 3,278 tests, 0 fail, 0 skipped |
+| `tests/tools`, plain checks | 2,161 of 2,161; 17 of 17 exit 0 |
+| First load | 0 bytes by content on sign-in, student Home and teacher Home |
+| Tests lost | none; every test name of the base is still there |
+| Files shared with 1013 | `vite.config.js` only, two lines of ours in their own hunks |
+| At release | no function, rule, index or workflow |
+| Browser (rig `308fa23a5`, alarm proved, CI's fonts) | 7 asked: `teacher`, `question-editor`, `polish-screens` passed; `app-urls`, `every-question-renders`, `student-representations`, `teacher-new-view` still running. The audit ran five of its own |
+
+**After set B, which brings `INTERVAL-KEEPS-BOTH-ENDS`:** 4D, then 22.R7, both at TAKE. **24** is at TAKE and OWNER-GATED.
+
 ## 2026-12-25, 16:27 UTC: the owner's yes to the rest; the whole order on `main` `ec2d0ec5700a`; 23, new
 
 The owner said yes in the lanes lead's chat at 16:02 UTC to group 6: O61, O8, O57, O60, O27. So every patch here has a yes to build, and the merge is asked by number.
