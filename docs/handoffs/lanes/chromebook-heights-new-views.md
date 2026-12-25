@@ -2,7 +2,27 @@
 
 Lane `chromebook-heights-new-views`, branch `claude/lane-chromebook-heights-new-views`. Newest entry on top.
 
-## 25 December 2026, 16:23 UTC: first cut, ready for its audit to read
+## 25 December 2026, 16:30 UTC: cut again on main's new tip, three rulings of the lanes lead met
+
+| | |
+| --- | --- |
+| Patch | `slice-patches/NEW-VIEWS-SCHOOL-HEIGHTS.patch`, **OWNER-GATED** (question 1 below) |
+| sha256 | `defc0d4e16385c91d3a4335d1171e40493d1e997a9e856e112bf87c693995849` |
+| Base | main `ec2d0ec5700ad47fd8972fba3ffc81d9eded20b2` |
+| Tree after | `b97e65d9f73e26f96bfd9d4d6acd71caef4e131d` |
+| WORKFLOW patch, on top | `slice-patches/NEW-VIEWS-SCHOOL-HEIGHTS-CI-STEP.patch`, sha256 `b47838eede86b0520243b74fb37ed391bee4d2261df36fee2235c5d184446032`, tree after both `582731bbb421c7a68a10997b16d5e28685ab6a5d` |
+| Audit's word | none yet on this cut (audit two was given the first cut, `3fb2eadf6b31`, which is dead) |
+| First load, by content | **0 on sign-in, student Home and teacher Home** |
+| Switch ledger | exit 0; 20 hunks, 19 in box (a), the new student view's one in box (b) |
+| Server functions touched | none |
+
+**What changed since the first cut.** The calculator's rule moved from a new stylesheet into the question screen's own (`MathToolMobileLayout.css`): the 22 bytes were that file's name in each Home's lists. The hunk in `teacherNext.css` is one block of its own and edits no line of another lane's. Fault 3 ("Assignments" on the rail) is out: `8-SIDE-MENU-AT-LARGER-TEXT` of the new student view's walk is the same repair with a wider test, so theirs stays. Its picture is removed here.
+
+**What ran on this cut:** `tests/browser/newViewsSchoolHeights.mjs`, five journeys at five heights: 0 failures of 30 checks with the patch, 18 of 30 on main alone (`bbd2fce5a`; the one merge since changes only My Math Path). 1,087 platform tests in the 106 files that read a changed file: all pass, the ledger's among them. Build and first-load budget pass. **Running now:** 15 of CI's browser jobs, `polish-screens` first. **Then:** `tests/tools` and CI's plain checks; Live Challenge as a player. **Not run:** the emulator suites.
+
+**TEAMS tabs of a linked class** were added to the walk: nothing found, but the made-up school holds no grades back from TEAMS, so their tables were not seen full.
+
+## 25 December 2026, 16:23 UTC: first cut (dead: see above)
 
 **What was done.** Every tab of the new teacher view; 330 of their buttons, each pressed once (at most nine of one kind on a tab); and the new student view's Home, Assignments, assignment page, Grades, Rewards, Tests, Recovery, Test Cycle card and corrections, and every open question of ten made-up lessons, with the tools opened on the first two of each, at 1366 wide and 768, 681, 633, 600 and 560 tall. In CI's fonts, on main's own made-up school, built as production is, inside the sealed rig (`proved`). Five faults found, all five fixed.
 
@@ -30,7 +50,7 @@ Lane `chromebook-heights-new-views`, branch `claude/lane-chromebook-heights-new-
 
 ### Questions for the owner
 
-1. On a short Chromebook screen, may the calculator's keys be a little shorter so its last row shows whole, the calculator stay below the name bar, and the other four repairs below go in with it? Nothing changes on a taller screen except that the calculator can no longer be dragged under the name bar. **Recommended: yes.**
+1. On a short Chromebook screen, may the calculator stay below the name bar with slightly shorter keys so its last row shows whole, and may the Print window and the Path Simulator's controls scroll so every button can be reached? Nothing changes on a taller screen except that the calculator can no longer be dragged under the name bar. **Recommended: yes.**
 
 ## Polish notes
 
@@ -38,7 +58,7 @@ Lane `chromebook-heights-new-views`, branch `claude/lane-chromebook-heights-new-
 | --- | --- | --- | --- | --- | --- |
 | **1.** New student view, any question with tools, 600 to 768 tall: Shift+Tab back up the question ([picture, before and after](chromebook-heights-new-views/shots/01-button-under-the-task-card-600.jpg)) | The button the keyboard is on (here "Check boundary") is hidden under the pinned task card. **Fixed in this cut** | no | student | `src/components/student/next/studentNext.css:23` | Systems lesson, Classwork Q2, student 910002 |
 | **2.** A question, Calculator, 600 and 560 tall, both student views ([picture](chromebook-heights-new-views/shots/02-calculator-560.jpg)) | Its top is under the name bar; at 560 the row with 0 and = is cut in half. At any height it could be dragged under the bar, out of reach of the mouse. **Fixed in this cut** | yes | student | `src/components/CalculatorPanel.jsx:588` | Classwork Q1, student 910002 |
-| **3.** New student view with "Larger text", every screen (row N35 of the walk) ([picture](chromebook-heights-new-views/shots/03-assignments-on-the-rail.jpg)) | "Assignments" runs off both sides of the rail and loses its first letter. **Fixed in this cut** (N35's phone part is not) | yes | student | `studentNext.css:147` | student 910005 |
+| **3.** New student view with "Larger text", every screen (row N35 of the walk) | "Assignments" runs off both sides of the rail and loses its first letter. Left to `8-SIDE-MENU-AT-LARGER-TEXT`, the same repair | yes | student | `studentNext.css:147` | student 910005 |
 | **4.** New teacher view, Setup, Path Simulator, Start as fresh student, every height ([picture](chromebook-heights-new-views/shots/04-path-simulator-560.jpg)) | "Teacher controls" is pinned and about three windows tall: its lower half shows only at the very end of the page. **Fixed in this cut** | yes | teacher | `src/components/teacher/PathSimulator.jsx:645` | the simulator's own learner |
 | **5.** Plan, Assignments, More actions, Print / Answer Key, 600 and 560 tall, both teacher views ([picture](chromebook-heights-new-views/shots/05-print-window-560.jpg)) | Cancel and Export are off the bottom. At 560 nothing can bring them into sight. **Fixed in this cut** | yes | teacher | `src/components/teacher/TeacherAssignmentPdfDialog.jsx:53` | Systems lesson 2 |
 | STAAR view, a question just opened, 768 to 633 tall | The "Language tools" row is half under the task card until the page is scrolled. Not fixed: the STAAR view is not one of the new views | no | student | not looked for | STAAR lesson, Practice Q4 |
