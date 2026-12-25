@@ -1,0 +1,49 @@
+# The 33 journeys on R7's tip (R6, R6-T, guard, BASE-SEEDS, R5, R7), on a worktree with its own npm ci.
+# First 14 and last 19 ran on the tree before the nine drivers stood claimRequired off; the eight that then failed for want of a district label were run again on the tree with them (the delivered tree).
+## first 14 (before)
+retroactiveAccommodationEmulator exit=0 secs=16
+accommodationReviewQa exit=0 secs=13
+algebra2RadicalStepAlgebra exit=0 secs=968
+graphFeatureRushGame exit=1 secs=205
+lineGraphGame exit=1 secs=184
+liveChallengeShellQa exit=1 secs=318
+mathEntryContract exit=0 secs=67
+questionFamilyCases exit=0 secs=858
+radicalWorkshop exit=0 secs=99
+responseFormats exit=0 secs=219
+secureAccessParity exit=0 secs=134
+systemsBackSubstitution exit=0 secs=145
+askMyTeacherJourneys exit=0 secs=147
+districtListsJourneys exit=0 secs=29
+DRIVERS DONE
+## last 19 (before)
+familyPinCrossDeviceJourneys exit=0 secs=48
+honorsCcmrJourneys exit=0 secs=215
+practicePassSwitchJourneys exit=0 secs=45
+prerequisiteEarlyJourneys exit=0 secs=50
+radicalServerGradingJourneys exit=0 secs=81
+recoveryHoldJourneys exit=0 secs=212
+teamsGradeJourneys exit=0 secs=97
+teamsNextStepsJourneys exit=0 secs=190
+teamsOutlookJourneys exit=0 secs=57
+warmupReopenJourneys exit=0 secs=329
+teamsReportCardPage exit=0 secs=2
+testCycleLifecycleQa exit=1 secs=72
+testCycleRichToolQa exit=1 secs=9
+toolKeyboardDataModelingAndSystemsCss exit=0 secs=81
+test_class-rewards-browser exit=1 secs=55
+test_live-challenge-teaching-browser exit=1 secs=3
+test_live-challenge-projector-privacy-browser exit=1 secs=39
+test_test-cycle-device exit=0 secs=19
+test_draft-persistence exit=1 secs=1
+DRIVERS DONE
+## the eight again, on the delivered tree
+lineGraphGame exit=0 secs=307
+liveChallengeShellQa exit=0 secs=596
+graphFeatureRushGame exit=1 secs=393
+testCycleLifecycleQa exit=0 secs=92
+testCycleRichToolQa exit=0 secs=222
+test_class-rewards-browser exit=0 secs=8
+test_live-challenge-teaching-browser exit=0 secs=59
+test_live-challenge-projector-privacy-browser exit=0 secs=232
+DRIVERS DONE

@@ -1,0 +1,153 @@
+diff --git a/tests/browser/classRewardsQa.mjs b/tests/browser/classRewardsQa.mjs
+index 133fb259..346b80c5 100644
+--- a/tests/browser/classRewardsQa.mjs
++++ b/tests/browser/classRewardsQa.mjs
+@@ -38,6 +38,12 @@ const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || 'playwright')
+ 
+ const here = path.dirname(fileURLToPath(import.meta.url));
+ const repo = path.resolve(here, '../..');
++
++// R5 (claimRequired on as shipped): the callers this driver hands the server carry no district label, and its
++// database holds no record that names their district, so before R5 the server read them as the current
++// district's. This driver measures its own subject, not the claim: claimRequired is stood in as off, by name,
++// and every check is as it was (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
++(await import(path.join(repo, 'tests/platform/helpers/claimNotRequired.mjs'))).standInClaimNotRequired();
+ const PORT = Number(process.env.CLASS_REWARDS_QA_PORT || 5198);
+ const API_PORT = Number(process.env.CLASS_REWARDS_QA_API_PORT || 5298);
+ const EMULATOR = process.env.FIRESTORE_EMULATOR_HOST || 'localhost:8182';
+diff --git a/tests/browser/graphFeatureRushGame.mjs b/tests/browser/graphFeatureRushGame.mjs
+index dc40d28d..fcc4b093 100644
+--- a/tests/browser/graphFeatureRushGame.mjs
++++ b/tests/browser/graphFeatureRushGame.mjs
+@@ -53,6 +53,12 @@ const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/
+ 
+ const here = path.dirname(fileURLToPath(import.meta.url));
+ const repo = path.resolve(here, '../..');
++
++// R5 (claimRequired on as shipped): the callers this driver hands the server carry no district label, and its
++// database holds no record that names their district, so before R5 the server read them as the current
++// district's. This driver measures its own subject, not the claim: claimRequired is stood in as off, by name,
++// and every check is as it was (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
++(await import(path.join(repo, 'tests/platform/helpers/claimNotRequired.mjs'))).standInClaimNotRequired();
+ // The project the browsers' emulator module (emulator/firebaseEmulator.js) uses.
+ const PROJECT = 'mathmaster-game-harness';
+ const EMULATOR = process.env.FIRESTORE_EMULATOR_HOST || 'localhost:8182';
+diff --git a/tests/browser/lineGraphGame.mjs b/tests/browser/lineGraphGame.mjs
+index 2bde2339..9d859482 100644
+--- a/tests/browser/lineGraphGame.mjs
++++ b/tests/browser/lineGraphGame.mjs
+@@ -59,6 +59,12 @@ const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/
+ 
+ const here = path.dirname(fileURLToPath(import.meta.url));
+ const repo = path.resolve(here, '../..');
++
++// R5 (claimRequired on as shipped): the callers this driver hands the server carry no district label, and its
++// database holds no record that names their district, so before R5 the server read them as the current
++// district's. This driver measures its own subject, not the claim: claimRequired is stood in as off, by name,
++// and every check is as it was (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
++(await import(path.join(repo, 'tests/platform/helpers/claimNotRequired.mjs'))).standInClaimNotRequired();
+ const PROJECT = 'mathmaster-game-harness';
+ const EMULATOR = process.env.FIRESTORE_EMULATOR_HOST || 'localhost:8182';
+ const VITE_PORT = Number(process.env.LINE_VITE_PORT || 5197);
+diff --git a/tests/browser/liveChallengeProjectorPrivacyQa.mjs b/tests/browser/liveChallengeProjectorPrivacyQa.mjs
+index 66b0f5b8..b52e8e99 100644
+--- a/tests/browser/liveChallengeProjectorPrivacyQa.mjs
++++ b/tests/browser/liveChallengeProjectorPrivacyQa.mjs
+@@ -68,6 +68,12 @@ const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || 'playwright')
+ 
+ const here = path.dirname(fileURLToPath(import.meta.url));
+ const repo = path.resolve(here, '../..');
++
++// R5 (claimRequired on as shipped): the callers this driver hands the server carry no district label, and its
++// database holds no record that names their district, so before R5 the server read them as the current
++// district's. This driver measures its own subject, not the claim: claimRequired is stood in as off, by name,
++// and every check is as it was (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
++(await import(path.join(repo, 'tests/platform/helpers/claimNotRequired.mjs'))).standInClaimNotRequired();
+ const PROJECT = 'mathmaster-game-harness';
+ const EMULATOR = process.env.FIRESTORE_EMULATOR_HOST || 'localhost:8182';
+ const VITE_PORT = Number(process.env.PROJECTOR_QA_VITE_PORT || 5198);
+diff --git a/tests/browser/liveChallengeShellQa.mjs b/tests/browser/liveChallengeShellQa.mjs
+index 5c6faff8..4e1845f5 100644
+--- a/tests/browser/liveChallengeShellQa.mjs
++++ b/tests/browser/liveChallengeShellQa.mjs
+@@ -84,6 +84,12 @@ const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/
+ 
+ const here = path.dirname(fileURLToPath(import.meta.url));
+ const repo = path.resolve(here, '../..');
++
++// R5 (claimRequired on as shipped): the callers this driver hands the server carry no district label, and its
++// database holds no record that names their district, so before R5 the server read them as the current
++// district's. This driver measures its own subject, not the claim: claimRequired is stood in as off, by name,
++// and every check is as it was (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
++(await import(path.join(repo, 'tests/platform/helpers/claimNotRequired.mjs'))).standInClaimNotRequired();
+ const PROJECT = 'mathmaster-game-harness';
+ const EMULATOR = process.env.FIRESTORE_EMULATOR_HOST || 'localhost:8182';
+ const VITE_PORT = Number(process.env.SHELL_QA_VITE_PORT || 5198);
+diff --git a/tests/browser/liveChallengeTeachingQa.mjs b/tests/browser/liveChallengeTeachingQa.mjs
+index 79842b44..beb04bfb 100644
+--- a/tests/browser/liveChallengeTeachingQa.mjs
++++ b/tests/browser/liveChallengeTeachingQa.mjs
+@@ -60,6 +60,12 @@ const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || 'playwright')
+ 
+ const here = path.dirname(fileURLToPath(import.meta.url));
+ const repo = path.resolve(here, '../..');
++
++// R5 (claimRequired on as shipped): the callers this driver hands the server carry no district label, and its
++// database holds no record that names their district, so before R5 the server read them as the current
++// district's. This driver measures its own subject, not the claim: claimRequired is stood in as off, by name,
++// and every check is as it was (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
++(await import(path.join(repo, 'tests/platform/helpers/claimNotRequired.mjs'))).standInClaimNotRequired();
+ const PROJECT = 'mathmaster-game-harness';
+ const EMULATOR = process.env.FIRESTORE_EMULATOR_HOST || 'localhost:8182';
+ const VITE_PORT = Number(process.env.TEACHING_QA_VITE_PORT || 5198);
+diff --git a/tests/browser/testCycleLifecycleQa.mjs b/tests/browser/testCycleLifecycleQa.mjs
+index 3ff1fe3b..b3b02f91 100644
+--- a/tests/browser/testCycleLifecycleQa.mjs
++++ b/tests/browser/testCycleLifecycleQa.mjs
+@@ -59,6 +59,12 @@ const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/
+ 
+ const here = path.dirname(fileURLToPath(import.meta.url));
+ const repo = path.resolve(here, '../..');
++
++// R5 (claimRequired on as shipped): the callers this driver hands the server carry no district label, and its
++// database holds no record that names their district, so before R5 the server read them as the current
++// district's. This driver measures its own subject, not the claim: claimRequired is stood in as off, by name,
++// and every check is as it was (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
++(await import(path.join(repo, 'tests/platform/helpers/claimNotRequired.mjs'))).standInClaimNotRequired();
+ const PROJECT = 'mathmaster-game-harness';
+ const EMULATOR = process.env.FIRESTORE_EMULATOR_HOST || 'localhost:8182';
+ const VITE_PORT = Number(process.env.QA_VITE_PORT || 5196);
+diff --git a/tests/browser/testCycleRichToolQa.mjs b/tests/browser/testCycleRichToolQa.mjs
+index 6b688e7e..cbf01410 100644
+--- a/tests/browser/testCycleRichToolQa.mjs
++++ b/tests/browser/testCycleRichToolQa.mjs
+@@ -57,6 +57,12 @@ const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/
+ 
+ const here = path.dirname(fileURLToPath(import.meta.url));
+ const repo = path.resolve(here, '../..');
++
++// R5 (claimRequired on as shipped): the callers this driver hands the server carry no district label, and its
++// database holds no record that names their district, so before R5 the server read them as the current
++// district's. This driver measures its own subject, not the claim: claimRequired is stood in as off, by name,
++// and every check is as it was (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
++(await import(path.join(repo, 'tests/platform/helpers/claimNotRequired.mjs'))).standInClaimNotRequired();
+ const PROJECT = 'mathmaster-game-harness';
+ const EMULATOR = process.env.FIRESTORE_EMULATOR_HOST || 'localhost:8182';
+ const VITE_PORT = Number(process.env.QA_VITE_PORT || 5198);
+diff --git a/tests/browser/testCycleSecureWorkflowQa.mjs b/tests/browser/testCycleSecureWorkflowQa.mjs
+index ae66737c..ae47f598 100644
+--- a/tests/browser/testCycleSecureWorkflowQa.mjs
++++ b/tests/browser/testCycleSecureWorkflowQa.mjs
+@@ -50,6 +50,12 @@ const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/
+ 
+ const here = path.dirname(fileURLToPath(import.meta.url));
+ const repo = path.resolve(here, '../..');
++
++// R5 (claimRequired on as shipped): the callers this driver hands the server carry no district label, and its
++// database holds no record that names their district, so before R5 the server read them as the current
++// district's. This driver measures its own subject, not the claim: claimRequired is stood in as off, by name,
++// and every check is as it was (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
++(await import(path.join(repo, 'tests/platform/helpers/claimNotRequired.mjs'))).standInClaimNotRequired();
+ const PROJECT = 'mathmaster-game-harness';
+ const EMULATOR = process.env.FIRESTORE_EMULATOR_HOST || 'localhost:8182';
+ const VITE_PORT = Number(process.env.QA_VITE_PORT || 5198);

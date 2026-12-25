@@ -1,0 +1,2268 @@
+From 4dcdc697f031e26f440331cfb65e35488364cd14 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 16:39:46 +0000
+Subject: [PATCH] R7: knownDistrictsFromRecords on
+
+One switch changes value: DISTRICT_TENANCY.knownDistrictsFromRecords, false to
+true. The server learns which districts exist from their records, and a
+scheduled job runs once for each district whose record is active and valid.
+Assumes releases R1 to R6 are on. refuseInactiveDistrict stays off. Cut on the
+owner's "Start lanes on the rules promotion and last three switches"
+(2026-12-20); cutting is not a yes to merge or to release.
+
+https://claude.ai/code/session_01CM3eFjjsJQhWVUsvc1Jruc
+---
+ ...2-11-what-changes-with-every-switch-off.md |   2 +-
+ .../functions/shared/districtTenancy.mjs.json |   3 +
+ .../notes/r7-known-districts-from-records.md  |  39 ++++++
+ functions/shared/districtTenancy.mjs          |  19 ++-
+ .../assignmentNoClassKeyShadow.test.mjs       |  22 +++-
+ .../classroomReconcileRuns.test.mjs           |   7 ++
+ .../refusedBeforeReading.test.mjs             |  35 +++++-
+ .../callableIsolationRunner.mjs               |   7 +-
+ .../demoPeopleWriter.test.mjs                 |  22 ++--
+ .../districtJobs/districtJobs.test.mjs        |  67 ++++++++--
+ .../districtReadiness.test.mjs                |   4 +-
+ tests/integration/dolExtraTimeServer.test.mjs |   7 ++
+ .../integration/gradeWritesPerSubmit.test.mjs |   7 ++
+ .../lineGraphLaunchCertification.test.mjs     |   7 ++
+ .../integration/liveChallengeEngine.test.mjs  |   7 ++
+ .../liveChallengeServerSweep.test.mjs         |   7 ++
+ .../myPathJourney/classWeek.test.mjs          |   7 ++
+ .../secureExamAutoFinalize.test.mjs           |   7 ++
+ .../studentAnswerHistoryReduction.test.mjs    |   7 ++
+ .../twoDistrictRehearsal.rehearsal.mjs        |  70 ++++++-----
+ .../warmupReopenServerLifecycle.test.mjs      |   7 ++
+ .../classroomCheckpointScans.test.mjs         |   7 ++
+ .../classroomGradePushCapacity.test.mjs       |   7 ++
+ .../classroomSectionReconcileCases.test.mjs   |   7 ++
+ tests/platform/classroomTimeOnTask.test.mjs   |  11 +-
+ tests/platform/disciplineFormBatch.test.mjs   |   7 ++
+ tests/platform/districtFeatureGate.test.mjs   |  29 ++++-
+ .../platform/districtInactiveRefusal.test.mjs |  41 +++++-
+ .../platform/districtJobWalksSwitch.test.mjs  |  28 ++++-
+ .../districtKnownFromRecords.test.mjs         |  52 ++++++--
+ tests/platform/districtRequest.test.mjs       |  52 +++++---
+ .../platform/districtRequestDistrict.test.mjs |  35 ++++--
+ tests/platform/districtStamping.test.mjs      |  13 +-
+ .../districtWrappedClassroom.test.mjs         |  11 +-
+ .../districtWrappedFunctions.test.mjs         |  27 +++-
+ .../platform/districtWrappedGrading.test.mjs  |  12 +-
+ .../districtWrappedLiveChallenge.test.mjs     |  12 +-
+ .../platform/districtWrappedMathPath.test.mjs |  12 +-
+ .../districtWrappedTestCycle.test.mjs         |  29 +++--
+ .../platform/helpers/districtsFromTheList.mjs |  39 ++++++
+ .../helpers/wrappedFunctionsProof.mjs         | 118 +++++++++++++++++-
+ tests/platform/jobWalkScope.test.mjs          |  11 +-
+ tests/platform/lessonImportFunctions.test.mjs |   7 ++
+ tests/platform/platformHealthService.test.mjs |   7 ++
+ tests/platform/sharedSettingsStep3.test.mjs   |  25 +++-
+ .../studentDistrictFromClass.test.mjs         |  28 ++++-
+ tests/platform/studentSignInDistrict.test.mjs |  54 ++++++--
+ .../weeklyPathClassroomSyncRuns.test.mjs      |   7 ++
+ 48 files changed, 884 insertions(+), 164 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/r7-known-districts-from-records.md
+ create mode 100644 tests/platform/helpers/districtsFromTheList.mjs
+
+diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+index e1df713e..dc71e6b7 100644
+--- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
++++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+@@ -145,7 +145,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
+ | `DISTRICT_TENANCY.issueDistrictClaim` | same | on (R2: cut on the lead's order "Cut R2", 2026-12-19; cutting is not a yes to merge or release, and its release is the owner's go-ahead, docs/plans/2026-12-10-district-claims-design.md) | put `district` on the claims every sign-in path writes | It writes to sign-in accounts as people sign in: each account's claims gain `district`, once. With the claim present, the rules' `districtKeyIsCallers()` lets a browser write `district` on its six whole-written records, only as its own. Off, the undo (a release with it off), stays proven: `districtSignInClaims.test.mjs`, with it set off, the claims are exactly those given; the labels already written stay |
+ | `DISTRICT_TENANCY.claimRequired` | same | on (R5: cut on the owner's "Start lanes on the rules promotion and last three switches", 2026-12-20; cutting is not a yes to merge or release) | refuse a caller whose sign-in carries no district | It refuses only a caller with nothing that says their district: no label on the sign-in, and no district on their own staff record or on their class. After R1 to R4 and their backfills, the current district has none: every account is labelled at its next sign-in, and every staff record, class and class code carries the district (readiness lines 3, 6 and 13 before the release). A staff record with no district is a teacher who cannot sign in, and the sign-in does not stamp it: `tests/integration/callableBoundaries/claimRequiredStaffRecord.test.mjs`. Off, the undo (a release with it off), stays proven: `districtRequestDistrict.test.mjs`, `districtSignInClaims.test.mjs` and every proof that stands it in as off by name |
+ | `DISTRICT_TENANCY.requestDistrictFromAccount` | same | on (R2, with `issueDistrictClaim`) | read a caller's district from their own staff or roster record | Each request of a caller with no label reads their own record once (kept a minute per server instance), and the request is in that record's district; with one district that is the current district, as before. Off, the undo, stays proven: `districtRequestDistrict.test.mjs`, `studentSignInDistrict.test.mjs`, with it set off, the same calls as before |
+-| `DISTRICT_TENANCY.knownDistrictsFromRecords` | same | off | also accept a district whose record is active, with the profile built from its record | `districtRequestDistrict.test.mjs`, `districtKnownFromRecords.test.mjs` ("OFF: the wrappers do not load the records reader at all"): off, only the checked-in list |
++| `DISTRICT_TENANCY.knownDistrictsFromRecords` | same | on (R7: cut on the owner's "Start lanes on the rules promotion and last three switches", 2026-12-20; cutting is not a yes to merge or release) | also accept a district whose record is active, with the profile built from its record; a scheduled job told no list runs for every district whose record is active and valid, and its run fails while a district of the program's own list has no such record | It went on only with the current district's own record active and valid (the readiness report). With that, one district sees nothing change: one pass per job, as before, and one read of the district records a minute for each server instance (`studentSignInDistrict.test.mjs` "AS SHIPPED (release R7", `districtRequest.test.mjs` "withEachDistrict told no list", `districtKnownFromRecords.test.mjs` "AS SHIPPED (release R7"). Off, the undo, stays proven: `districtKnownFromRecords.test.mjs` ("OFF (R7's undo): the wrappers do not load the records reader at all"), `districtRequest.test.mjs`, `districtFeatureGate.test.mjs`: off, only the checked-in list, and nothing read |
+ | `DISTRICT_TENANCY.readDistrictSettings` | same | off | read a district's own copy of a settings document, falling back to the shared one | `sharedSettingsStep3.test.mjs` ("SWITCHES OFF"), `tests/integration/districtSettingsRead` |
+ | `DISTRICT_TENANCY.dualWriteDistrictSettings` | same | on (R1, with `stampNewWrites`) | write a settings document to the district's copy and the shared one | It writes a second copy nobody reads while `readDistrictSettings` is off. Off, the undo, stays proven: `sharedSettingsStep3.test.mjs` ("SWITCHES OFF", run with it set off), `tests/integration/districtSettingsRead` |
+ | `DISTRICT_TENANCY.refuseInactiveDistrict` | same (moved from `functions/lib/districtRecords.js` in round 29) | off | refuse a sign-in, and every request, for a district whose record is not active | `districtKnownFromRecords.test.mjs` ("as shipped the switch is off"), `districtRecords.test.mjs` ("the switch is in one place only") |
+diff --git a/docs/plans/switch-ledger/functions/shared/districtTenancy.mjs.json b/docs/plans/switch-ledger/functions/shared/districtTenancy.mjs.json
+index 3fb2c786..84cbc05e 100644
+--- a/docs/plans/switch-ledger/functions/shared/districtTenancy.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/districtTenancy.mjs.json
+@@ -3,8 +3,11 @@
+ {"key":"2c0900ac245def9e","at":"+63","box":"a","what":"R2: issueDistrictClaim on, G4 \"Switch on the district label on every sign-in\" (not yet asked; cut on the lead's order \"Cut R2\", 2026-12-19, held until the owner's yes); docs/plans/switch-ledger/notes/r2-sign-in-district.md"},
+ {"key":"2ff63dd1db1486c9","at":"+140","box":"a","what":"R6: scopeJobWalks on (cut on the owner's \"Start lanes on the rules promotion and last three switches\", 2026-12-20; cutting is not a yes to merge or release). Each scheduled job's pass walks only its own district's records; with one district and every walked record stamped it finds the same records and changes the same ones (wrappedFunctionsProof.mjs RELEASE R6; districtJobs.test.mjs \"as shipped (R6)\"); readiness lines 3, 9, 10 and 11 read READY first; docs/plans/switch-ledger/notes/r6-scope-job-walks.md"},
+ {"key":"4d26a52dadfd6559","at":"+9,2","box":"c","what":"R1: a comment only, the module header says the switch is on since release R1"},
++{"key":"76c6588c3e6dd7b5","at":"+53","box":"c","what":"R7: a comment only, the shipped switches' comment names knownDistrictsFromRecords, on since release R7"},
+ {"key":"8ac553135df64e88","at":"+53","box":"c","what":"R6: a comment only, the shipped switches' comment names scopeJobWalks, on since release R6"},
++{"key":"8c6df3ac0045fa31","at":"+88,13","box":"c","what":"R7: a comment only, the switch's comment says what the scheduled jobs do with it on, what had to be true first, the way back and which tests hold it off"},
+ {"key":"9cad4dc634a9a5e0","at":"+100","box":"a","what":"R1: dualWriteDistrictSettings on, with stampNewWrites (runbook 5b; the owner's answer to question 11, G1, 2026-12-10, after G2; \"Cut R1\", 2026-12-18); docs/plans/switch-ledger/notes/r1-stamping.md"},
++{"key":"a8b4cfec0b13684c","at":"+102","box":"a","what":"R7: knownDistrictsFromRecords on (cut on the owner's \"Start lanes on the rules promotion and last three switches\", 2026-12-20; cutting is not a yes to merge or release). The server also knows a district whose record is active and valid, and a scheduled job told no list runs for every such district; with the one current district's record active and valid, every request answers the same and every job makes its one pass (wrappedFunctionsProof.mjs RELEASE R7; studentSignInDistrict.test.mjs \"AS SHIPPED (release R7\"), and each server instance reads the district records once a minute; a job's run fails while the current district has no such record, so readiness lines 1, 2, 8 and 9 read READY first; refuseInactiveDistrict stays off; docs/plans/switch-ledger/notes/r7-known-districts-from-records.md"},
+ {"key":"ab9c2eb744a1b80d","at":"+64,9","box":"a","what":"R5: claimRequired on, with its comment (cut on the owner's \"Start lanes on the rules promotion and last three switches\", 2026-12-20; cutting is not a yes to merge or release). A caller whose sign-in carries the district's label, or whose own record names it, sees nothing change; a caller or a record with nothing that says its district is refused, so readiness lines 3, 6 and 13 read READY first; docs/plans/switch-ledger/notes/r5-claim-required.md"},
+ {"key":"cfcf028b9465bdb2","at":"+136,3","box":"c","what":"R6: a comment only, the switch's comment says the way back is a release with it off and which tests hold it off"},
+ {"key":"cffbf29b80518a7b","at":"+53","box":"c","what":"R5: a comment only, the shipped switches' comment names claimRequired, on since release R5"},
+diff --git a/docs/plans/switch-ledger/notes/r7-known-districts-from-records.md b/docs/plans/switch-ledger/notes/r7-known-districts-from-records.md
+new file mode 100644
+index 00000000..ae2d3033
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/r7-known-districts-from-records.md
+@@ -0,0 +1,39 @@
++# R7: the server knows a district from its record (`knownDistrictsFromRecords` on)
++
++Cut by the last-three-switches lane on the owner's "Start lanes on the rules promotion and last three switches" (2026-12-20). Cutting is not a yes to merge or to release. One switch changes value: `DISTRICT_TENANCY.knownDistrictsFromRecords`, `false` to `true`. It assumes releases R1 to R6 are on. `refuseInactiveDistrict` stays off: it is a separate question for the owner.
++
++- **a:** `functions/shared/districtTenancy.mjs`, `knownDistrictsFromRecords: true`.
++- **c:** two comments, on the switch and on the shipped switches' summary line.
++
++## What the switch does
++
++1. Before each wrapped request, the server reads the district records marked active (`functions/lib/districtRecords.js`), and keeps the answer one minute per server instance. A district whose record is active and valid is known, with the profile built from its record. A district in the program's own list keeps the list's profile, whatever its record says.
++2. A scheduled job that is told no list of districts runs once for every district whose record is active and valid. **If a district of the program's own list has no such record, or the records cannot be read, the job's run fails and no pass runs.**
++
++## What a person in the current district sees change
++
++Nothing, once the current district's own record is active and valid (readiness line 1). Measured:
++
++- Every case of every wrapped server function (callables, triggers and jobs) is run twice more over its own database, every record stamped and the district's record active: the districts known from the list only, then from the records too (`tests/platform/helpers/wrappedFunctionsProof.mjs`, "RELEASE R7"). The answer, the database after, the outside calls, the sign-in accounts and the writes are the same in every case. The only difference allowed is the switch's own reading of the records, made before the request begins: at most three reads (the query, the district's record, its settings).
++- The PIN sign-in, call by call: the same calls and answers as R5 shipped, after that reading (`tests/platform/studentSignInDistrict.test.mjs`, "AS SHIPPED (release R7").
++- A job told no list makes its one pass for the current district, as before (`tests/platform/districtRequest.test.mjs`, `tests/platform/jobWalkScope.test.mjs`).
++- In the emulators, over one district with its record active and every record stamped, every scheduled job asks the district records for the active ones once, before its pass, and its one pass asks the same queries, changes the same records and makes the same outside calls as R6 shipped (`tests/integration/districtJobs/districtJobs.test.mjs`, "as shipped (R7)").
++
++## What is different, and is not seen by a person
++
++- **Cost.** Each server instance reads the district records once a minute while it serves requests: one query and, for each active record, two documents.
++- **A call refused for who the caller is** (signed out, or the wrong role) used to touch nothing. On a server instance that has not read the district records in the last minute, that reading now comes before the refusal: one query of the district records, the same whatever the request names, and the answer is the same refusal (`tests/integration/callableBoundaries/refusedBeforeReading.test.mjs`, "as shipped (R7)", in the emulators).
++- **A scheduled job behind a feature switch that is off** still asks the records which districts to run for before it checks its own switch (`tests/platform/districtFeatureGate.test.mjs`). It then does nothing, as before.
++- **With the database down** a scheduled job fails at that first read, with the same error as before, and logs "the list of districts could not be read; nothing was done". A callable or trigger is not stopped: the read fails, is logged as a warning, and the request goes on with the districts known before. The proofs name each such case (`expectFromRecordsFindings` in six files).
++
++## What it costs if the current district's record is missing
++
++Every scheduled job fails, every run, until the record is active and valid: "No active, valid district record for <id>, of the program's own list; no district's pass was run." Requests are still served (the current district is known from the list). That is why readiness line 1 and line 9 must read READY first.
++
++## What it turns on for another district
++
++A record written for another district is inert until this switch is on (`scripts/write-district-record.mjs`). With R7 on, an active, valid record for another district makes that district live: its labelled sign-ins are accepted and every job runs a pass for it. Readiness line 2 ("no other district has a record") must be read before the release.
++
++## The way back
++
++A release with `knownDistrictsFromRecords` off: the server knows a district only from the program's own list again, reads no record, and every job runs for the current district alone. `tests/platform/districtKnownFromRecords.test.mjs` ("OFF (R7's undo)"), `tests/platform/districtRequest.test.mjs` and `tests/platform/districtFeatureGate.test.mjs` hold it, and every test that runs a job or a request with no district record stands the switch in as off by name (`tests/platform/helpers/districtsFromTheList.mjs`). The switch writes nothing, so there is nothing to undo in the data.
+diff --git a/functions/shared/districtTenancy.mjs b/functions/shared/districtTenancy.mjs
+index 7b9ff3c2..6f1bd762 100644
+--- a/functions/shared/districtTenancy.mjs
++++ b/functions/shared/districtTenancy.mjs
+@@ -50,7 +50,7 @@ import { isPlatformAdminClaims, roleSwitches, signInRoleClaims } from './platfor
+ 
+ export { DISTRICT_FIELD };
+ 
+-/** The tenancy switches as shipped. R1 turns on stampNewWrites and dualWriteDistrictSettings; R2 turns on issueDistrictClaim and requestDistrictFromAccount (each sign-in is given its district, and a request is in its caller's own record's district); R5 turns on claimRequired (a caller whose sign-in and own record name no district is refused); R6 turns on scopeJobWalks (each scheduled job's pass walks only its own district's records); the rest are off. */
++/** The tenancy switches as shipped. R1 turns on stampNewWrites and dualWriteDistrictSettings; R2 turns on issueDistrictClaim and requestDistrictFromAccount (each sign-in is given its district, and a request is in its caller's own record's district); R5 turns on claimRequired (a caller whose sign-in and own record name no district is refused); R6 turns on scopeJobWalks (each scheduled job's pass walks only its own district's records); R7 turns on knownDistrictsFromRecords (a district whose record is active and valid is known, and the scheduled jobs list their districts from the records); the rest are off. */
+ export const DISTRICT_TENANCY = Object.freeze({
+   /** Add `district` to the records the wired writers create. */
+   stampNewWrites: true,
+@@ -85,10 +85,21 @@ export const DISTRICT_TENANCY = Object.freeze({
+    * it is in the checked-in list (the design's "known", piece 5). The request
+    * wrapper reads the active records (functions/lib/districtRecords.js, kept a
+    * minute) and hands their profiles to districtProfileOf. A district in the
+-   * checked-in list keeps the list's profile. Off: only the list, and nothing
+-   * is read.
++   * checked-in list keeps the list's profile. A scheduled job told no list
++   * runs for every district whose record is active and valid
++   * (functions/lib/districtRequest.js currentDistrictOnly), and its run FAILS,
++   * with no pass run, while a district of the program's own list has no such
++   * record. ON since release R7 (it shipped off before), after releases R1 to
++   * R6: so it goes on only after the current district's own record is active
++   * and valid (the readiness report's district-record and jobs lines). With
++   * that true, one district sees nothing change: its jobs make their one pass,
++   * and each server instance reads the district records once a minute. Off,
++   * the undo (a release with it off): only the list, nothing is read, and
++   * every job runs for the current district alone again
++   * (tests/platform/districtKnownFromRecords.test.mjs and
++   * tests/platform/districtRequest.test.mjs hold it off).
+    */
+-  knownDistrictsFromRecords: false,
++  knownDistrictsFromRecords: true,
+   /**
+    * Refuse a district whose record says it is not active (being set up,
+    * suspended, ended): at sign-in (functions/lib/districtClaims.js, before any
+diff --git a/tests/integration/assignmentNoClassKeyShadow.test.mjs b/tests/integration/assignmentNoClassKeyShadow.test.mjs
+index a46a4b53..7ae2994a 100644
+--- a/tests/integration/assignmentNoClassKeyShadow.test.mjs
++++ b/tests/integration/assignmentNoClassKeyShadow.test.mjs
+@@ -35,7 +35,9 @@ import { fileURLToPath } from 'node:url';
+ import { parseAssignmentBlueprintText } from '../../src/assignmentBlueprint.js';
+ import { repairKnownFirestoreNestedArrays } from '../../src/platform/persistence/firestoreAssignmentSafety.js';
+ import { ASSIGNMENT_KEYS_COLLECTION } from '../../functions/shared/assignmentKeySplit.mjs';
+-import { DISTRICT_FIELD, districtTenancy, standInDistrictTenancyForTest } from '../../functions/shared/districtTenancy.mjs';
++import { DISTRICT_FIELD, DISTRICT_TENANCY, districtTenancy } from '../../functions/shared/districtTenancy.mjs';
++import { standInOver } from '../platform/helpers/claimNotRequired.mjs';
++import { standInDistrictsFromTheList } from '../platform/helpers/districtsFromTheList.mjs';
+ import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
+ import { STUDENT_ASSIGNMENT_OVERRIDES_COLLECTION, studentAssignmentOverrideId } from '../../functions/shared/studentAssignmentOverrides.mjs';
+ 
+@@ -48,6 +50,13 @@ assert.ok(
+   'FIRESTORE_EMULATOR_HOST must be set — run this through firebase emulators:exec, never against a real project.',
+ );
+ 
++// R7 (knownDistrictsFromRecords on as shipped): the cases below that measure an assignment in no class UNDER R2
++// stand knownDistrictsFromRecords in as off, by name: release R7's undo, with every assertion as it was. The last
++// two cases stand it back on, over this, and measure what R7 ships (the owner's choice (C), Q93). Every stand-in
++// in this file is made over this one (standInOver), so it is still there when a case's own is undone.
++// Not undone: this file runs as its own process.
++standInDistrictsFromTheList();
++
+ const entry = require(path.join(repo, 'functions/entry.js'));
+ const admin = require(path.join(repo, 'functions/node_modules', 'firebase-admin'));
+ const districtRequest = require(path.join(repo, 'functions/lib/districtRequest.js'));
+@@ -105,7 +114,7 @@ const keyDocument = async (id) => {
+  * before R2's (with it on and requestDistrictFromAccount off, a trigger has no district and its shadow is not stored).
+  */
+ const onMainSwitches = async (run) => {
+-  const restore = standInDistrictTenancyForTest({ issueDistrictClaim: false, requestDistrictFromAccount: false, claimRequired: false });
++  const restore = standInOver({ issueDistrictClaim: false, requestDistrictFromAccount: false, claimRequired: false });
+   try { return await run(); } finally { restore(); }
+ };
+ /** The student ids queued for Classroom passback of one assignment. */
+@@ -125,11 +134,12 @@ test.before(async () => {
+   }
+ });
+ 
+-test('as shipped: requestDistrictFromAccount and stampNewWrites on, knownDistrictsFromRecords off, one district in the program\'s list', async () => {
++test('as shipped: requestDistrictFromAccount and stampNewWrites on, one district in the program\'s list; knownDistrictsFromRecords on since release R7, and named off for this file\'s R2 cases', async () => {
+   assert.equal(districtTenancy().requestDistrictFromAccount, true);
+   assert.equal(districtTenancy().issueDistrictClaim, true);
+   assert.equal(districtTenancy().stampNewWrites, true);
+-  assert.equal(districtTenancy().knownDistrictsFromRecords, false);
++  assert.equal(DISTRICT_TENANCY.knownDistrictsFromRecords, true, 'as shipped since release R7');
++  assert.equal(districtTenancy().knownDistrictsFromRecords, false, 'named off for this file (above)');
+   const { programDistrictIds } = await import('../../functions/shared/districtProfile.mjs');
+   assert.deepEqual(programDistrictIds(), [DISTRICT]);
+ });
+@@ -231,7 +241,7 @@ test('an assignment IN a class naming a teacher whose account gives no district:
+ });
+ 
+ test('with knownDistrictsFromRecords on (R7), a library item still gets no key shadow: R7\'s precondition (readiness line 22)', async () => {
+-  const restore = standInDistrictTenancyForTest({ knownDistrictsFromRecords: true });
++  const restore = standInOver({ knownDistrictsFromRecords: true });
+   try {
+     await assignmentRef('akn-r7-library').set(storedLesson());
+     await fireShadow('akn-r7-library');
+@@ -249,7 +259,7 @@ test('with knownDistrictsFromRecords on (R7) and the rules enforced, a library i
+     await assignmentRef('akn-main-r7-stamped').set(stamped());
+     await fireShadow('akn-main-r7-stamped');
+   });
+-  const restore = standInDistrictTenancyForTest({ knownDistrictsFromRecords: true });
++  const restore = standInOver({ knownDistrictsFromRecords: true });
+   const restoreProfiles = districtRequest.standInDistrictRecordProfilesForTest(async () => ({ [DISTRICT]: {} }));
+   try {
+     // Not enforced: no flag, then the flag saying false. Refused, as before.
+diff --git a/tests/integration/callableBoundaries/classroomReconcileRuns.test.mjs b/tests/integration/callableBoundaries/classroomReconcileRuns.test.mjs
+index a082b56b..b47d9522 100644
+--- a/tests/integration/callableBoundaries/classroomReconcileRuns.test.mjs
++++ b/tests/integration/callableBoundaries/classroomReconcileRuns.test.mjs
+@@ -39,6 +39,7 @@ import path from 'node:path';
+ 
+ import { standInClaimNotRequired, standInOver } from '../../platform/helpers/claimNotRequired.mjs';
+ import { standInJobWalksNotScoped } from '../../platform/helpers/jobWalksNotScoped.mjs';
++import { standInDistrictsFromTheList } from '../../platform/helpers/districtsFromTheList.mjs';
+ 
+ // R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
+ // that names their district, so before R5 the server read them as the current district's. These cases measure
+@@ -54,6 +55,12 @@ standInClaimNotRequired();
+ // stand scopeJobWalks in as off, by name: release R6's undo, with every assertion as it was
+ // (tests/platform/helpers/jobWalksNotScoped.mjs says where R6 as shipped is measured). Not undone, as above.
+ standInJobWalksNotScoped();
++// R7 (knownDistrictsFromRecords on as shipped): the scheduled jobs run here have no district record in this
++// file's database, and as shipped a job told no list fails before any pass when the current district has no
++// active, valid record. These cases measure their own subject, not which districts are known, so they stand
++// knownDistrictsFromRecords in as off, by name: release R7's undo, with every assertion as it was
++// (tests/platform/helpers/districtsFromTheList.mjs says where R7 as shipped is measured). Not undone, as above.
++standInDistrictsFromTheList();
+ 
+ const {
+   FieldPath, answerGoogle, db, fns, refusalOf, repo, shutdown, signedIn,
+diff --git a/tests/integration/callableBoundaries/refusedBeforeReading.test.mjs b/tests/integration/callableBoundaries/refusedBeforeReading.test.mjs
+index 7c8f95ba..7855c2aa 100644
+--- a/tests/integration/callableBoundaries/refusedBeforeReading.test.mjs
++++ b/tests/integration/callableBoundaries/refusedBeforeReading.test.mjs
+@@ -34,6 +34,9 @@ installTouchCounter(repo);
+ const { standInAccountRecordReaderForTest } = createRequire(path.join(repo, 'functions/package.json'))('./lib/districtRequest.js');
+ // The wrapper keeps a caller's record a minute: forgotten, so each measured call reads it afresh.
+ const forgetKeptAccountRecords = () => standInAccountRecordReaderForTest(async () => null)();
++// Since release R7 (knownDistrictsFromRecords on) the wrapper also reads the active district records before a
++// request decides anything, and a server instance keeps that answer a minute (functions/lib/districtRecords.js).
++const districtRecords = createRequire(path.join(repo, 'functions/package.json'))('./lib/districtRecords.js');
+ 
+ const EXISTING = 'refused-before-reading-assignment';
+ const MISSING = 'refused-before-reading-no-such-assignment';
+@@ -79,7 +82,13 @@ after(async () => {
+ // the wrapper's, outside the handler, and the same whatever assignment the request names. Here it is answered from
+ // this database, read just before the counting starts, so the count is what the handler touched. The last test
+ // holds the wrapper's own read as shipped, counted.
+-const refusedAndTouched = async (caller, name, data, { wrapperReadCounted = false } = {}) => {
++//
++// Since release R7 the wrapper reads the active district records too, once a minute per server instance. Here the
++// instance has read them just before the counting starts (as any instance already serving has), so the count is
++// still what the handler touched; `districtRecordsForgotten` measures an instance that has not, in the last test.
++const refusedAndTouched = async (caller, name, data, { wrapperReadCounted = false, districtRecordsForgotten = false } = {}) => {
++  districtRecords.clearDistrictRecordCache();
++  if (!districtRecordsForgotten) await districtRecords.activeDistrictProfiles();
+   const known = new Map();
+   for (const place of [caller.claims?.studentId && `grades/${caller.claims.studentId}`, caller.email && `teacherDirectory/${caller.email.toLowerCase()}`].filter(Boolean)) {
+     // eslint-disable-next-line no-await-in-loop
+@@ -135,3 +144,27 @@ test('as shipped (R2): the one thing a refused call touches is the wrapper\'s re
+   }
+   assert.deepEqual(changesBetween(before, await projectSnapshot()), NOTHING_CHANGED);
+ });
++
++test('as shipped (R7): on an instance that has not read the district records this minute, a refused call touches one thing more, the wrapper\'s one query of the district records, the same for an assignment that exists and one that does not', async () => {
++  assert.equal(DISTRICT_TENANCY.knownDistrictsFromRecords, true, 'as shipped: the districts are known from their records');
++  const name = 'previewAssignmentContentUpgrade';
++  const request = CALLABLES[name];
++  const before = await projectSnapshot();
++  const { refusal: existing, touched: touchedExisting } = await refusedAndTouched(signedOut, name, request(EXISTING), { wrapperReadCounted: true, districtRecordsForgotten: true });
++  const { refusal: missing, touched: touchedMissing } = await refusedAndTouched(signedOut, name, request(MISSING), { wrapperReadCounted: true, districtRecordsForgotten: true });
++  for (const touched of [touchedExisting, touchedMissing]) {
++    assert.deepEqual({ reads: touched.reads, writes: touched.writes, auth: touched.auth }, { reads: 1, writes: 0, auth: 0 }, touched.touched.join(', '));
++    assert.equal(touched.touched.length, 1, touched.touched.join(', '));
++    assert.match(touched.touched[0], /^query districts /, 'the district records, and no assignment');
++  }
++  assert.equal(existing.code, 'functions/unauthenticated', existing.message);
++  assert.deepEqual(missing, existing, 'a missing assignment is answered as an existing one');
++  // The same call again within the minute: the instance keeps its answer, and nothing is touched.
++  districtRecords.clearDistrictRecordCache();
++  await districtRecords.activeDistrictProfiles();
++  startCounting({ caller: [signedOut.uid, signedOut.email, undefined] });
++  await refusalOf(signedOut.call(name, request(EXISTING)));
++  const again = await stopCounting();
++  assert.deepEqual({ reads: again.reads, writes: again.writes, auth: again.auth }, { reads: 0, writes: 0, auth: 0 }, again.touched.join(', '));
++  assert.deepEqual(changesBetween(before, await projectSnapshot()), NOTHING_CHANGED);
++});
+diff --git a/tests/integration/callableIsolation/callableIsolationRunner.mjs b/tests/integration/callableIsolation/callableIsolationRunner.mjs
+index cf317ac3..1ad14abd 100644
+--- a/tests/integration/callableIsolation/callableIsolationRunner.mjs
++++ b/tests/integration/callableIsolation/callableIsolationRunner.mjs
+@@ -195,7 +195,12 @@ export const harness = Object.freeze({
+ // Since release R5 claimRequired is on as shipped: "every switch off as before R1" names it off too. With it on
+ // and R2's switches off, no caller of this baseline has anything that says their district, and every one,
+ // the owners too, is refused: that answers nothing this baseline asks either.
+-export const SWITCHES_MEASURED = Object.freeze({ stampNewWrites: false, dualWriteDistrictSettings: false, issueDistrictClaim: false, requestDistrictFromAccount: false, claimRequired: false });
++// Since release R7 knownDistrictsFromRecords is on as shipped: "every switch off as before R1" names it off too.
++// With it on the request wrapper reads the district records once a minute per server instance, before whichever
++// call comes next, refused or not: a read of the wrapper's, not of any callable's, which would land on a
++// different call of this baseline every run. As shipped it is measured, counted, in
++// tests/integration/callableBoundaries/refusedBeforeReading.test.mjs ("as shipped (R7)").
++export const SWITCHES_MEASURED = Object.freeze({ stampNewWrites: false, dualWriteDistrictSettings: false, issueDistrictClaim: false, requestDistrictFromAccount: false, claimRequired: false, knownDistrictsFromRecords: false });
+ 
+ export const runCallableIsolation = async ({ cases, onCallable = () => {} }) => {
+   const restoreSwitches = standInDistrictTenancyForTest(SWITCHES_MEASURED);
+diff --git a/tests/integration/demoPeopleWriter/demoPeopleWriter.test.mjs b/tests/integration/demoPeopleWriter/demoPeopleWriter.test.mjs
+index fcd5d50c..5c854bf5 100644
+--- a/tests/integration/demoPeopleWriter/demoPeopleWriter.test.mjs
++++ b/tests/integration/demoPeopleWriter/demoPeopleWriter.test.mjs
+@@ -156,7 +156,7 @@ test.before(async () => {
+   firstDistrictAtStart = await firstDistrictDocs();
+ });
+ 
+-test('the command line, with this checkout\'s switches as shipped, refuses and writes nothing', async () => {
++test('the command line, with this checkout\'s switches as shipped (release R7: every switch the tool asks for is on), is not refused for a switch, and its dry run writes nothing to the database', async () => {
+   const before = await dump();
+   const work = tmp('cli');
+   const input = path.join(work, 'input.json');
+@@ -167,17 +167,15 @@ test('the command line, with this checkout\'s switches as shipped, refuses and w
+     'scripts/write-demo-people.mjs', '--input', input, '--project', PROJECT, '--confirm-project', PROJECT,
+     '--operator-email', 'operator@example.org', '--readiness', readiness, '--out', path.join(work, 'out'),
+   ], { cwd: repo, encoding: 'utf8', env: { ...process.env } });
+-  assert.equal(result.status, 1, result.stderr);
+-  // Release R5 turned claimRequired on, so the tool no longer names it (before R5 its first reason was
+-  // "claimRequired is off in this checkout"; tests/platform/demoPeopleWriter.test.mjs holds that with the switch
+-  // stood in as off). Release R6 turned scopeJobWalks on, so it no longer names that either. It still refuses,
+-  // for the scheduled jobs' rule for two districts: the districts are not yet listed from their records (R7 is
+-  // not on).
+-  assert.doesNotMatch(result.stderr, /claimRequired is off in this checkout/);
+-  assert.doesNotMatch(result.stderr, /scopeJobWalks is off/);
+-  assert.match(result.stderr, /REFUSED\. Nothing was written:/);
+-  assert.match(result.stderr, /The scheduled jobs' rule for two districts says: 2 districts are active, and knownDistrictsFromRecords is off/);
+-  assert.equal(fs.existsSync(path.join(work, 'out', 'demo-people-plan.json')), false, 'a refused dry run writes no plan');
++  // Release R5 turned claimRequired on, R6 scopeJobWalks and R7 knownDistrictsFromRecords: the tool's own rule
++  // (scripts/lib/demoPeopleWriter.mjs switchProblems) names none of them any more, and the scheduled jobs' rule
++  // for two districts is met. Before R7 this run was refused, "2 districts are active, and
++  // knownDistrictsFromRecords is off"; tests/platform/demoPeopleWriter.test.mjs holds each refusal with its
++  // switch stood in as off. The dry run still writes nothing to the database.
++  assert.equal(result.status, 0, result.stderr);
++  assert.doesNotMatch(result.stderr, /REFUSED/);
++  assert.doesNotMatch(result.stderr, /is off in this checkout|knownDistrictsFromRecords is off|scopeJobWalks is off/);
++  assert.equal(fs.existsSync(path.join(work, 'out', 'demo-people-plan.json')), true, 'the dry run writes its plan');
+   assert.deepEqual(await dump(), before);
+ });
+ 
+diff --git a/tests/integration/districtJobs/districtJobs.test.mjs b/tests/integration/districtJobs/districtJobs.test.mjs
+index 551a2837..3e2a7a9a 100644
+--- a/tests/integration/districtJobs/districtJobs.test.mjs
++++ b/tests/integration/districtJobs/districtJobs.test.mjs
+@@ -373,19 +373,24 @@ const worldFor = async (nowMs, { oneDistrict = false } = {}) => {
+ // off a job's pass has no district to be asked for at all. What R5 ships is the last test of this file.
+ // Since release R6 scopeJobWalks is on as shipped. Every set below that is "before R6" names it off too: SCOPED
+ // turns it on by name over two districts, and what R6 ships over one district is the last test of this file.
+-const R1_OFF = Object.freeze({ stampNewWrites: false, dualWriteDistrictSettings: false, issueDistrictClaim: false, requestDistrictFromAccount: false, claimRequired: false, scopeJobWalks: false });
++// Since release R7 knownDistrictsFromRecords is on as shipped. Every set below that is "before R7" names it off
++// too; every measured run turns it on by name (SWITCHES_OFF), as it always did. What R7 ships over one district
++// is the last test of this file.
++const R1_OFF = Object.freeze({ stampNewWrites: false, dualWriteDistrictSettings: false, issueDistrictClaim: false, requestDistrictFromAccount: false, claimRequired: false, scopeJobWalks: false, knownDistrictsFromRecords: false });
+ // R2's two switches off, R1's on: the switches as R1 shipped them.
+-const AS_R1_SHIPPED = Object.freeze({ issueDistrictClaim: false, requestDistrictFromAccount: false, claimRequired: false, scopeJobWalks: false });
++const AS_R1_SHIPPED = Object.freeze({ issueDistrictClaim: false, requestDistrictFromAccount: false, claimRequired: false, scopeJobWalks: false, knownDistrictsFromRecords: false });
+ // R5's switch off, R1's and R2's on: the switches as R2 shipped them.
+-const AS_R2_SHIPPED = Object.freeze({ claimRequired: false, scopeJobWalks: false });
++const AS_R2_SHIPPED = Object.freeze({ claimRequired: false, scopeJobWalks: false, knownDistrictsFromRecords: false });
+ // R6's switch off, the earlier releases' on: the switches as R5 shipped them.
+-const AS_R5_SHIPPED = Object.freeze({ scopeJobWalks: false });
++const AS_R5_SHIPPED = Object.freeze({ scopeJobWalks: false, knownDistrictsFromRecords: false });
++// R7's switch off, the earlier releases' on: the switches as R6 shipped them.
++const AS_R6_SHIPPED = Object.freeze({ knownDistrictsFromRecords: false });
+ // Every measured run lists the districts from their records (the lister's switch); BEFORE_R1 is every switch off.
+ const BEFORE_R1 = R1_OFF;
+ const SWITCHES_OFF = { ...R1_OFF, knownDistrictsFromRecords: true };
+ const TWO_DISTRICTS = { ...SWITCHES_OFF, requestDistrictFromAccount: true, stampNewWrites: true };
+ // Every switch as shipped (R1: stampNewWrites and dualWriteDistrictSettings on; R2: issueDistrictClaim and
+-// requestDistrictFromAccount on; R5: claimRequired on; R6: scopeJobWalks on).
++// requestDistrictFromAccount on; R5: claimRequired on; R6: scopeJobWalks on; R7: knownDistrictsFromRecords on).
+ const AS_SHIPPED = null;
+ // The lead's decision of 2026-12-11 (docs/plans/2026-12-11-jobs-walk-their-own-district.md): under
+ // scopeJobWalks each walk takes only its own district's records. The key is the rehearsal lane's to add;
+@@ -968,14 +973,15 @@ test('as R5 shipped it (R6\'s switch stood in as off), two active districts with
+   assert.deepEqual(jobWalksReadiness({ switches: asR5Shipped, activeDistricts: 1 }), { ready: true, problems: [] }, 'one active district: ready');
+ });
+ 
+-// As shipped (release R6): the walks are scoped. The rule is the R6 guard: one district is ready only with the
++// As release R6 shipped (R7's switch stood in as off): the walks are scoped. The rule is the R6 guard: one district is ready only with the
+ // browser carrying its district and every walked collection counted at zero records without a district; with
+ // no count it is not ready. Two districts no longer cross, and still need the districts listed from their
+ // records (knownDistrictsFromRecords, release R7).
+-test('as shipped (R6), scopeJobWalks is on: one district is ready only with the browser\'s switch on and every walked collection counted at zero; two still need the districts listed from their records', () => {
+-  assert.deepEqual([DISTRICT_TENANCY.stampNewWrites, DISTRICT_TENANCY.requestDistrictFromAccount, DISTRICT_TENANCY.scopeJobWalks, DISTRICT_TENANCY.knownDistrictsFromRecords], [true, true, true, false], 'as shipped: stamping, the request\'s district and scopeJobWalks on; the districts not yet listed from records');
++test('as R6 shipped it (R7\'s switch stood in as off), scopeJobWalks is on: one district is ready only with the browser\'s switch on and every walked collection counted at zero; two still need the districts listed from their records', () => {
++  const asR6Shipped = { ...DISTRICT_TENANCY, ...AS_R6_SHIPPED };
++  assert.deepEqual([asR6Shipped.stampNewWrites, asR6Shipped.requestDistrictFromAccount, asR6Shipped.scopeJobWalks, asR6Shipped.knownDistrictsFromRecords], [true, true, true, false], 'as R6 shipped: stamping, the request\'s district and scopeJobWalks on; the districts not yet listed from records');
+   const counted = Object.fromEntries(JOB_WALKED_COLLECTIONS.map((collection) => [collection, 0]));
+-  const shipped = { ...DISTRICT_TENANCY, BROWSER_CARRIES_DISTRICT: true };
++  const shipped = { ...asR6Shipped, BROWSER_CARRIES_DISTRICT: true };
+   assert.deepEqual(jobWalksReadiness({ switches: shipped, activeDistricts: 1, unstamped: counted }), { ready: true, problems: [] }, 'one district, every walked record stamped: ready');
+   const uncounted = jobWalksReadiness({ switches: shipped, activeDistricts: 1 });
+   assert.equal(uncounted.ready, false, 'no count of records without a district: not ready');
+@@ -987,6 +993,17 @@ test('as shipped (R6), scopeJobWalks is on: one district is ready only with the
+   assert.deepEqual(jobWalksReadiness({ switches: shipped, activeDistricts: 2, unstamped: counted }).problems, ['2 districts are active, and knownDistrictsFromRecords is off: every scheduled job runs for the current district only, and no other district\'s pass is run.']);
+ });
+ 
++// As shipped (release R7): the districts are listed from their records, so the rule's last reason is gone.
++test('as shipped (R7), knownDistrictsFromRecords is on: two active districts are ready with the browser\'s switch on and every walked collection counted at zero; one walked record without a district is still not ready', () => {
++  assert.deepEqual([DISTRICT_TENANCY.stampNewWrites, DISTRICT_TENANCY.requestDistrictFromAccount, DISTRICT_TENANCY.scopeJobWalks, DISTRICT_TENANCY.knownDistrictsFromRecords], [true, true, true, true], 'as shipped: stamping, the request\'s district, scopeJobWalks and the districts from their records');
++  const counted = Object.fromEntries(JOB_WALKED_COLLECTIONS.map((collection) => [collection, 0]));
++  const shipped = { ...DISTRICT_TENANCY, BROWSER_CARRIES_DISTRICT: true };
++  assert.deepEqual(jobWalksReadiness({ switches: shipped, activeDistricts: 1, unstamped: counted }), { ready: true, problems: [] }, 'one district: ready');
++  assert.deepEqual(jobWalksReadiness({ switches: shipped, activeDistricts: 2, unstamped: counted }), { ready: true, problems: [] }, 'two districts: ready');
++  assert.equal(jobWalksReadiness({ switches: shipped, activeDistricts: 2, unstamped: { ...counted, presence: 1 } }).ready, false, 'one walked record without a district: not ready');
++  assert.equal(jobWalksReadiness({ switches: shipped, activeDistricts: 2 }).ready, false, 'no count: not ready');
++});
++
+ /*
+  * One active district, as production has it: A's records alone (some carry A, some no district), and
+  * no record of B. Every job, as R1 shipped it and as shipped (R2), runs one pass, the current district's, and
+@@ -1049,7 +1066,7 @@ test('as R5 shipped it (R6\'s switch stood in as off), one active district, ever
+ });
+ 
+ /*
+- * AS SHIPPED (release R6: scopeJobWalks on). The same world: one active district, every record stamped. Each
++ * AS RELEASE R6 SHIPPED (scopeJobWalks on; R7's switch stood in as off). The same world: one active district, every record stamped. Each
+  * job's one pass is the current district's, does its work with no error, and changes exactly the records it
+  * changes with the walks not scoped (as R5 shipped). Its queries are the same queries, each walk asking for its
+  * own district by a where and reading the district field with what it selects: with that taken out they are
+@@ -1062,12 +1079,12 @@ const withoutScope = (query) => query
+   .replace(/( select [^ ]*?),district$/, '$1');
+ const getAllOf = (query) => query.startsWith('getAll ');
+ 
+-test('as shipped (R6), one active district, every record stamped: every job\'s one pass changes exactly what it changes with the walks not scoped, and asks the same queries with its own district added', async () => {
+-  assert.deepEqual([DISTRICT_TENANCY.stampNewWrites, DISTRICT_TENANCY.issueDistrictClaim, DISTRICT_TENANCY.requestDistrictFromAccount, DISTRICT_TENANCY.claimRequired, DISTRICT_TENANCY.scopeJobWalks], [true, true, true, true, true], 'as shipped: stamping, R2, the claim and scopeJobWalks on');
++test('as R6 shipped it (R7\'s switch stood in as off), one active district, every record stamped: every job\'s one pass changes exactly what it changes with the walks not scoped, and asks the same queries with its own district added', async () => {
++  assert.deepEqual([DISTRICT_TENANCY.stampNewWrites, DISTRICT_TENANCY.issueDistrictClaim, DISTRICT_TENANCY.requestDistrictFromAccount, DISTRICT_TENANCY.claimRequired, DISTRICT_TENANCY.scopeJobWalks], [true, true, true, true, true], 'as R6 shipped: stamping, R2, the claim and scopeJobWalks on');
+   const scopedSomewhere = [];
+   for (const name of Object.keys(JOBS)) {
+     // eslint-disable-next-line no-await-in-loop
+-    const shipped = await runJob(name, { switches: AS_SHIPPED, oneDistrict: true, prepare: stampEveryRecord });
++    const shipped = await runJob(name, { switches: AS_R6_SHIPPED, oneDistrict: true, prepare: stampEveryRecord });
+     // eslint-disable-next-line no-await-in-loop
+     const unscoped = await runJob(name, { switches: AS_R5_SHIPPED, oneDistrict: true, prepare: stampEveryRecord });
+     assert.equal(shipped.outcome, 'done', `${name}: done`);
+@@ -1086,3 +1103,27 @@ test('as shipped (R6), one active district, every record stamped: every job\'s o
+   // eslint-disable-next-line no-console
+   console.log(`# jobs whose walk asked for its own district: ${scopedSomewhere.join(', ')}`);
+ });
++
++/*
++ * AS SHIPPED (release R7: knownDistrictsFromRecords on, no switch stood in). The same world: one active
++ * district, its record active and valid, every record stamped. Before its pass each job asks the district
++ * records for the active ones, once, outside the pass; then its one pass, the current district's, asks the
++ * same queries, changes the same records and makes the same calls outside the database as R6 shipped, which
++ * read no district record at all.
++ */
++test('as shipped (R7), one active district, every record stamped: every job lists the districts from their records once, before its pass, and its one pass asks and changes exactly what it did as R6 shipped', async () => {
++  assert.deepEqual([DISTRICT_TENANCY.stampNewWrites, DISTRICT_TENANCY.issueDistrictClaim, DISTRICT_TENANCY.requestDistrictFromAccount, DISTRICT_TENANCY.claimRequired, DISTRICT_TENANCY.scopeJobWalks, DISTRICT_TENANCY.knownDistrictsFromRecords], [true, true, true, true, true, true], 'as shipped: every switch of R1 to R7 on');
++  for (const name of Object.keys(JOBS)) {
++    // eslint-disable-next-line no-await-in-loop
++    const shipped = await runJob(name, { switches: AS_SHIPPED, oneDistrict: true, prepare: stampEveryRecord });
++    // eslint-disable-next-line no-await-in-loop
++    const fromTheList = await runJob(name, { switches: AS_R6_SHIPPED, oneDistrict: true, prepare: stampEveryRecord });
++    assert.equal(shipped.outcome, 'done', `${name}: done`);
++    assert.deepEqual(shipped.passes.map((pass) => [pass.district, pass.error]), [[A, null]], `${name}: one pass, the current district's, with no error`);
++    assert.deepEqual(shipped.listing, [LISTING], `${name}: the active records were asked for once, outside the pass`);
++    assert.deepEqual(fromTheList.listing, [], `${name}: as R6 shipped, the district records are not read`);
++    shipped.passes.forEach((pass) => assert.ok(!pass.queries.some((query) => query.startsWith('districts ')), `${name}: the pass does not ask for the district records`));
++    assert.deepEqual(onlyA(shipped), onlyA(fromTheList), `${name}: the same queries and the same records changed as R6 shipped`);
++    assert.deepEqual(shipped.network, fromTheList.network, `${name}: the same calls outside the database`);
++  }
++});
+diff --git a/tests/integration/districtReadiness/districtReadiness.test.mjs b/tests/integration/districtReadiness/districtReadiness.test.mjs
+index 319682de..858aed8a 100644
+--- a/tests/integration/districtReadiness/districtReadiness.test.mjs
++++ b/tests/integration/districtReadiness/districtReadiness.test.mjs
+@@ -159,10 +159,10 @@ test('1. the current district before it is ready: exit 1, and each line says exa
+   assert.match(lines['accounts: students'].why, /^1 carry the district's label; 0 belong to it by their record and do not;/);
+   assert.equal(lines['switches (this checkout)'].status, 'noted');
+   // Release R1: stampNewWrites and dualWriteDistrictSettings on in this checkout; release R2: issueDistrictClaim and
+-  // requestDistrictFromAccount on as well; release R5: claimRequired on; release R6: scopeJobWalks on; the rest off. (The tool reads the checkout's
++  // requestDistrictFromAccount on as well; release R5: claimRequired on; release R6: scopeJobWalks on; release R7: knownDistrictsFromRecords on; the rest off. (The tool reads the checkout's
+   // switches: no stand-in reaches it.)
+   assert.match(lines['switches (this checkout)'].why, /DISTRICT_TENANCY: stampNewWrites on, issueDistrictClaim on, .*requestDistrictFromAccount on, .*refuseInactiveDistrict off, readDistrictSettings off, dualWriteDistrictSettings on[^.]*\. OUTSIDE_ID_SWITCHES: lookup off\. SCHOOL_SWITCHES: records off\. This is the code in this checkout, NOT what is deployed\./);
+-  assert.deepEqual(Object.entries(DISTRICT_TENANCY).filter(([, value]) => value === true).map(([name]) => name), ['stampNewWrites', 'issueDistrictClaim', 'claimRequired', 'requestDistrictFromAccount', 'dualWriteDistrictSettings', 'scopeJobWalks']);
++  assert.deepEqual(Object.entries(DISTRICT_TENANCY).filter(([, value]) => value === true).map(([name]) => name), ['stampNewWrites', 'issueDistrictClaim', 'claimRequired', 'requestDistrictFromAccount', 'knownDistrictsFromRecords', 'dualWriteDistrictSettings', 'scopeJobWalks']);
+   for (const [name, value] of Object.entries(DISTRICT_TENANCY)) assert.ok(lines['switches (this checkout)'].why.includes(`${name} ${value ? 'on' : 'off'}`), name);
+   assert.deepEqual([lines['rules flag'].status, lines['rules flag'].why], ['noted', 'platformFlags/districtTenancy does not exist (the rules do not enforce districts)']);
+   assert.equal(lines['known to the server'].status, 'ready');
+diff --git a/tests/integration/dolExtraTimeServer.test.mjs b/tests/integration/dolExtraTimeServer.test.mjs
+index c9d1fb6c..3267f7aa 100644
+--- a/tests/integration/dolExtraTimeServer.test.mjs
++++ b/tests/integration/dolExtraTimeServer.test.mjs
+@@ -45,6 +45,7 @@ import {
+ import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
+ import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
+ import { standInClaimNotRequired } from '../platform/helpers/claimNotRequired.mjs';
++import { standInDistrictsFromTheList } from '../platform/helpers/districtsFromTheList.mjs';
+ 
+ // R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
+ // that names their district, so before R5 the server read them as the current district's. These cases measure
+@@ -53,6 +54,12 @@ import { standInClaimNotRequired } from '../platform/helpers/claimNotRequired.mj
+ // Not undone: this file runs as its own process, and a hook that undoes it can run before tests registered
+ // after a top-level await.
+ standInClaimNotRequired();
++// R7 (knownDistrictsFromRecords on as shipped): the scheduled jobs run here have no district record in this
++// file's database, and as shipped a job told no list fails before any pass when the current district has no
++// active, valid record. These cases measure their own subject, not which districts are known, so they stand
++// knownDistrictsFromRecords in as off, by name: release R7's undo, with every assertion as it was
++// (tests/platform/helpers/districtsFromTheList.mjs says where R7 as shipped is measured). Not undone, as above.
++standInDistrictsFromTheList();
+ 
+ const require = createRequire(import.meta.url);
+ const { rosterLinkDocumentId } = require(path.join(repo, 'functions/lib/publication.js'));
+diff --git a/tests/integration/gradeWritesPerSubmit.test.mjs b/tests/integration/gradeWritesPerSubmit.test.mjs
+index 522a4ca3..39be74ec 100644
+--- a/tests/integration/gradeWritesPerSubmit.test.mjs
++++ b/tests/integration/gradeWritesPerSubmit.test.mjs
+@@ -59,6 +59,7 @@ import { FieldPath as ClientFieldPath, doc, runTransaction, serverTimestamp, upd
+ import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
+ import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
+ import { standInClaimNotRequired } from '../platform/helpers/claimNotRequired.mjs';
++import { standInDistrictsFromTheList } from '../platform/helpers/districtsFromTheList.mjs';
+ 
+ // R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
+ // that names their district, so before R5 the server read them as the current district's. These cases measure
+@@ -67,6 +68,12 @@ import { standInClaimNotRequired } from '../platform/helpers/claimNotRequired.mj
+ // Not undone: this file runs as its own process, and a hook that undoes it can run before tests registered
+ // after a top-level await.
+ standInClaimNotRequired();
++// R7 (knownDistrictsFromRecords on as shipped): the scheduled jobs run here have no district record in this
++// file's database, and as shipped a job told no list fails before any pass when the current district has no
++// active, valid record. These cases measure their own subject, not which districts are known, so they stand
++// knownDistrictsFromRecords in as off, by name: release R7's undo, with every assertion as it was
++// (tests/platform/helpers/districtsFromTheList.mjs says where R7 as shipped is measured). Not undone, as above.
++standInDistrictsFromTheList();
+ 
+ const PROJECT = 'mathmaster-grade-writes';
+ assert.ok(process.env.FIRESTORE_EMULATOR_HOST, 'FIRESTORE_EMULATOR_HOST must be set: this suite must never reach a real project.');
+diff --git a/tests/integration/lineGraphLaunch/lineGraphLaunchCertification.test.mjs b/tests/integration/lineGraphLaunch/lineGraphLaunchCertification.test.mjs
+index 4a68d795..363d7c38 100644
+--- a/tests/integration/lineGraphLaunch/lineGraphLaunchCertification.test.mjs
++++ b/tests/integration/lineGraphLaunch/lineGraphLaunchCertification.test.mjs
+@@ -51,6 +51,7 @@ import { writeFileSync } from 'node:fs';
+ import path from 'node:path';
+ import { fileURLToPath } from 'node:url';
+ import { standInClaimNotRequired } from '../../platform/helpers/claimNotRequired.mjs';
++import { standInDistrictsFromTheList } from '../../platform/helpers/districtsFromTheList.mjs';
+ 
+ // R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
+ // that names their district, so before R5 the server read them as the current district's. These cases measure
+@@ -59,6 +60,12 @@ import { standInClaimNotRequired } from '../../platform/helpers/claimNotRequired
+ // Not undone: this file runs as its own process, and a hook that undoes it can run before tests registered
+ // after a top-level await.
+ standInClaimNotRequired();
++// R7 (knownDistrictsFromRecords on as shipped): the scheduled jobs run here have no district record in this
++// file's database, and as shipped a job told no list fails before any pass when the current district has no
++// active, valid record. These cases measure their own subject, not which districts are known, so they stand
++// knownDistrictsFromRecords in as off, by name: release R7's undo, with every assertion as it was
++// (tests/platform/helpers/districtsFromTheList.mjs says where R7 as shipped is measured). Not undone, as above.
++standInDistrictsFromTheList();
+ 
+ const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
+ const require = createRequire(import.meta.url);
+diff --git a/tests/integration/liveChallengeEngine.test.mjs b/tests/integration/liveChallengeEngine.test.mjs
+index 20c344ef..6959b934 100644
+--- a/tests/integration/liveChallengeEngine.test.mjs
++++ b/tests/integration/liveChallengeEngine.test.mjs
+@@ -18,6 +18,7 @@ import { fileURLToPath } from 'node:url';
+ import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
+ import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
+ import { standInClaimNotRequired } from '../platform/helpers/claimNotRequired.mjs';
++import { standInDistrictsFromTheList } from '../platform/helpers/districtsFromTheList.mjs';
+ 
+ // R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
+ // that names their district, so before R5 the server read them as the current district's. These cases measure
+@@ -26,6 +27,12 @@ import { standInClaimNotRequired } from '../platform/helpers/claimNotRequired.mj
+ // Not undone: this file runs as its own process, and a hook that undoes it can run before tests registered
+ // after a top-level await.
+ standInClaimNotRequired();
++// R7 (knownDistrictsFromRecords on as shipped): the scheduled jobs run here have no district record in this
++// file's database, and as shipped a job told no list fails before any pass when the current district has no
++// active, valid record. These cases measure their own subject, not which districts are known, so they stand
++// knownDistrictsFromRecords in as off, by name: release R7's undo, with every assertion as it was
++// (tests/platform/helpers/districtsFromTheList.mjs says where R7 as shipped is measured). Not undone, as above.
++standInDistrictsFromTheList();
+ 
+ const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+ const require = createRequire(import.meta.url);
+diff --git a/tests/integration/liveChallengeServerSweep.test.mjs b/tests/integration/liveChallengeServerSweep.test.mjs
+index 1a32f33b..6a44085a 100644
+--- a/tests/integration/liveChallengeServerSweep.test.mjs
++++ b/tests/integration/liveChallengeServerSweep.test.mjs
+@@ -26,6 +26,7 @@ import { fileURLToPath } from 'node:url';
+ import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
+ import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
+ import { standInClaimNotRequired } from '../platform/helpers/claimNotRequired.mjs';
++import { standInDistrictsFromTheList } from '../platform/helpers/districtsFromTheList.mjs';
+ 
+ // R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
+ // that names their district, so before R5 the server read them as the current district's. These cases measure
+@@ -34,6 +35,12 @@ import { standInClaimNotRequired } from '../platform/helpers/claimNotRequired.mj
+ // Not undone: this file runs as its own process, and a hook that undoes it can run before tests registered
+ // after a top-level await.
+ standInClaimNotRequired();
++// R7 (knownDistrictsFromRecords on as shipped): the scheduled jobs run here have no district record in this
++// file's database, and as shipped a job told no list fails before any pass when the current district has no
++// active, valid record. These cases measure their own subject, not which districts are known, so they stand
++// knownDistrictsFromRecords in as off, by name: release R7's undo, with every assertion as it was
++// (tests/platform/helpers/districtsFromTheList.mjs says where R7 as shipped is measured). Not undone, as above.
++standInDistrictsFromTheList();
+ 
+ const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+ const require = createRequire(import.meta.url);
+diff --git a/tests/integration/myPathJourney/classWeek.test.mjs b/tests/integration/myPathJourney/classWeek.test.mjs
+index e0da7af2..b79e97c7 100644
+--- a/tests/integration/myPathJourney/classWeek.test.mjs
++++ b/tests/integration/myPathJourney/classWeek.test.mjs
+@@ -19,6 +19,7 @@
+ import test from 'node:test';
+ import assert from 'node:assert/strict';
+ import { standInClaimNotRequired } from '../../platform/helpers/claimNotRequired.mjs';
++import { standInDistrictsFromTheList } from '../../platform/helpers/districtsFromTheList.mjs';
+ 
+ // R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
+ // that names their district, so before R5 the server read them as the current district's. These cases measure
+@@ -27,6 +28,12 @@ import { standInClaimNotRequired } from '../../platform/helpers/claimNotRequired
+ // Not undone: this file runs as its own process, and a hook that undoes it can run before tests registered
+ // after a top-level await.
+ standInClaimNotRequired();
++// R7 (knownDistrictsFromRecords on as shipped): the scheduled jobs run here have no district record in this
++// file's database, and as shipped a job told no list fails before any pass when the current district has no
++// active, valid record. These cases measure their own subject, not which districts are known, so they stand
++// knownDistrictsFromRecords in as off, by name: release R7's undo, with every assertion as it was
++// (tests/platform/helpers/districtsFromTheList.mjs says where R7 as shipped is measured). Not undone, as above.
++standInDistrictsFromTheList();
+ 
+ const h = await import('./journeyHarness.mjs');
+ const grade = await import('../../../functions/shared/weeklyPathGrade.mjs');
+diff --git a/tests/integration/secureExamAutoFinalize/secureExamAutoFinalize.test.mjs b/tests/integration/secureExamAutoFinalize/secureExamAutoFinalize.test.mjs
+index 0eb4e544..06355cdb 100644
+--- a/tests/integration/secureExamAutoFinalize/secureExamAutoFinalize.test.mjs
++++ b/tests/integration/secureExamAutoFinalize/secureExamAutoFinalize.test.mjs
+@@ -46,6 +46,7 @@ import {
+ import { DISTRICT_FIELD } from '../../../functions/shared/districtTenancy.mjs';
+ import { resolveDistrictProfile } from '../../../functions/shared/districtProfile.mjs';
+ import { standInClaimNotRequired } from '../../platform/helpers/claimNotRequired.mjs';
++import { standInDistrictsFromTheList } from '../../platform/helpers/districtsFromTheList.mjs';
+ 
+ // R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
+ // that names their district, so before R5 the server read them as the current district's. These cases measure
+@@ -54,6 +55,12 @@ import { standInClaimNotRequired } from '../../platform/helpers/claimNotRequired
+ // Not undone: this file runs as its own process, and a hook that undoes it can run before tests registered
+ // after a top-level await.
+ standInClaimNotRequired();
++// R7 (knownDistrictsFromRecords on as shipped): the scheduled jobs run here have no district record in this
++// file's database, and as shipped a job told no list fails before any pass when the current district has no
++// active, valid record. These cases measure their own subject, not which districts are known, so they stand
++// knownDistrictsFromRecords in as off, by name: release R7's undo, with every assertion as it was
++// (tests/platform/helpers/districtsFromTheList.mjs says where R7 as shipped is measured). Not undone, as above.
++standInDistrictsFromTheList();
+ 
+ const { createRequire } = await import('node:module');
+ const require = createRequire(import.meta.url);
+diff --git a/tests/integration/studentAnswerHistoryReduction.test.mjs b/tests/integration/studentAnswerHistoryReduction.test.mjs
+index 7dc2644a..97ed9803 100644
+--- a/tests/integration/studentAnswerHistoryReduction.test.mjs
++++ b/tests/integration/studentAnswerHistoryReduction.test.mjs
+@@ -31,6 +31,7 @@ import assert from 'node:assert/strict';
+ import { createRequire } from 'node:module';
+ import path from 'node:path';
+ import { standInClaimNotRequired, standInOver } from '../platform/helpers/claimNotRequired.mjs';
++import { standInDistrictsFromTheList } from '../platform/helpers/districtsFromTheList.mjs';
+ 
+ // R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
+ // that names their district, so before R5 the server read them as the current district's. These cases measure
+@@ -39,6 +40,12 @@ import { standInClaimNotRequired, standInOver } from '../platform/helpers/claimN
+ // Not undone: this file runs as its own process, and a hook that undoes it can run before tests registered
+ // after a top-level await.
+ standInClaimNotRequired();
++// R7 (knownDistrictsFromRecords on as shipped): the scheduled jobs run here have no district record in this
++// file's database, and as shipped a job told no list fails before any pass when the current district has no
++// active, valid record. These cases measure their own subject, not which districts are known, so they stand
++// knownDistrictsFromRecords in as off, by name: release R7's undo, with every assertion as it was
++// (tests/platform/helpers/districtsFromTheList.mjs says where R7 as shipped is measured). Not undone, as above.
++standInDistrictsFromTheList();
+ 
+ const { db, fns, repo } = await import('./canonicalPersistenceHarness.mjs');
+ const require = createRequire(import.meta.url);
+diff --git a/tests/integration/twoDistrictRehearsal/twoDistrictRehearsal.rehearsal.mjs b/tests/integration/twoDistrictRehearsal/twoDistrictRehearsal.rehearsal.mjs
+index 2051996b..88ed2090 100644
+--- a/tests/integration/twoDistrictRehearsal/twoDistrictRehearsal.rehearsal.mjs
++++ b/tests/integration/twoDistrictRehearsal/twoDistrictRehearsal.rehearsal.mjs
+@@ -249,7 +249,9 @@ const browserRead = async (firestore, docPath) => {
+  * four on.
+  */
+ // (scopeJobWalks, on as shipped since release R6, is one of them: off today.)
+-const TODAY_SWITCHES = Object.freeze({ stampNewWrites: false, dualWriteDistrictSettings: false, issueDistrictClaim: false, requestDistrictFromAccount: false, scopeJobWalks: false });
++// Release R7 turned knownDistrictsFromRecords on as shipped: "today" names it off too, and the step that turns it
++// on does so by name, as it always did.
++const TODAY_SWITCHES = Object.freeze({ stampNewWrites: false, dualWriteDistrictSettings: false, issueDistrictClaim: false, requestDistrictFromAccount: false, scopeJobWalks: false, knownDistrictsFromRecords: false });
+ let restoreSwitches = () => {};
+ const switches = (set) => { restoreSwitches(); restoreSwitches = standInOver({ ...TODAY_SWITCHES, ...set }); };
+ 
+@@ -583,44 +585,54 @@ test('3b. once B has a record, A\'s typed backfill is refused, naming the anchor
+   saw('3b tools for A after B', { backfill: 'refused: names --district-from-anchors', claims: 'refused' });
+ });
+ 
+-test('3b2. the readiness report (read only): A ready after its backfill; B not ready, and exactly why', async () => {
++test('3b2. the readiness report (read only): A ready after its backfill; B ready since release R7 (known from its record); with the districts from the list only, B not ready, and exactly why', async () => {
+   const readiness = (district) => {
+     const run = tool('scripts/district-readiness.mjs', ['--district', district, '--project', PROJECT, '--json']);
+     return { status: run.status, report: JSON.parse(run.stdout), stderr: run.stderr };
+   };
+   const before = await everything();
+-  // The report judges this checkout's switches (line 9 included), not the test hook. Since release R1 the checkout
+-  // stamps new records, so with two active districts line 9 (the scheduled jobs) is not ready, for A and for B,
+-  // with exactly the switches' own rule's reasons (jobWalksReadiness). Since release R6 the checkout scopes the
+-  // jobs' walks (scopeJobWalks on), so the rule no longer says that every pass walks every district's records
+-  // (it did from R1 until R6: 'Stamping is on with 2 active districts, and scopeJobWalks is off: ...'); what is
+-  // left is that the jobs do not list their districts from the records. Every other line of A's is ready or
+-  // noted, as it was with stamping off in the checkout.
++  // The report judges this checkout's switches (line 9 included), not the test hook. From release R1 the checkout
++  // stamped new records, so with two active districts line 9 (the scheduled jobs) was not ready, for A and for B:
++  // until R6 because every pass walked every district's records, and from R6 until R7 because the jobs did not
++  // list their districts from the records ('2 districts are active, and knownDistrictsFromRecords is off: ...').
++  // Since release R7 the checkout learns the districts from their records (knownDistrictsFromRecords on), so the
++  // switches' rule for the scheduled jobs holds with two active districts, and line 9 reads ready. Every line of
++  // A's is ready or noted.
+   assert.equal(DISTRICT_TENANCY.stampNewWrites, true);
+   assert.equal(DISTRICT_TENANCY.scopeJobWalks, true);
+-  const SCHEDULED_JOBS = ['scheduled jobs', '2 districts are active, and knownDistrictsFromRecords is off: every scheduled job runs for the current district only, and no other district\'s pass is run.'];
++  assert.equal(DISTRICT_TENANCY.knownDistrictsFromRecords, true);
++  const notReady = (report) => report.lines.filter((entry) => entry.status === 'not ready').map((entry) => [entry.topic, entry.why]);
+   const forA = readiness(A);
+-  assert.equal(forA.status, 1, forA.stderr);
+-  assert.equal(forA.report.ready, false);
+-  assert.deepEqual(forA.report.lines.filter((entry) => entry.status === 'not ready').map((entry) => [entry.topic, entry.why]), [SCHEDULED_JOBS]);
++  assert.equal(forA.status, 0, forA.stderr);
++  assert.equal(forA.report.ready, true);
++  assert.deepEqual(notReady(forA.report), []);
++  assert.deepEqual([9].map((number) => { const line = forA.report.lines.find((entry) => entry.number === number); return [line.topic, line.status, line.why]; }), [['scheduled jobs', 'ready', 'the switches\' rule for the scheduled jobs holds (2 active districts)']]);
++  // B has a sound, active record, and nothing of its own yet. Since release R7 the server knows it from that
++  // record (line 8), and the scheduled jobs run for it: nothing stops it.
+   const forB = readiness(B);
+-  assert.equal(forB.status, 1);
+-  const notReadyB = forB.report.lines.filter((entry) => entry.status === 'not ready');
+-  // B has a sound, active record, and nothing of its own yet: what stops it is that the server does not know it,
+-  // and, as for A, the scheduled jobs.
+-  assert.deepEqual(notReadyB.map((entry) => [entry.topic, entry.why]), [[
+-    'known to the server',
+-    'a sign-in labelled with this district is refused by the server (this checkout\'s code: This account is not assigned to a district.); '
+-      + 'the server knows a district only from the program\'s own list until it learns districts from records (knownDistrictsFromRecords)',
+-  ], SCHEDULED_JOBS]);
++  assert.equal(forB.status, 0, forB.stderr);
++  assert.equal(forB.report.ready, true);
++  assert.deepEqual(notReady(forB.report), []);
++  const line8B = forB.report.lines.find((entry) => entry.number === 8);
++  assert.deepEqual([line8B.topic, line8B.status], ['known to the server', 'ready'], line8B.why);
+   assert.equal(forB.report.lines.find((entry) => entry.topic === 'record').status, 'ready');
+   assert.equal(forB.report.lines.find((entry) => entry.topic === `other record ${A}`).status, 'ready');
+   assert.deepEqual(await everything(), before, 'the report wrote nothing');
+ 
+-  // A second run, with knownDistrictsFromRecords on (the rehearsal lane's piece 5, through the test hook): the
+-  // report's own library in this process, since the tool's process cannot be given a test switch. B's record is
+-  // active, so the server knows B, and line 8 reads READY. The run above is unchanged. Line 9 still judges this
+-  // checkout's switches (stamping on since release R1, knownDistrictsFromRecords off), as above.
++  // A second run, with knownDistrictsFromRecords OFF by name (release R7's undo; every release before R7), through
++  // the test hook: the report's own library in this process, since the tool's process cannot be given a test
++  // switch. The server then knows only the program's own list, and line 8 says so for B. Line 9 still judges this
++  // checkout's switches, as above.
++  switches({ stampNewWrites: true, issueDistrictClaim: true });
++  const listOnlyB = readinessReport(await gatherReadiness({ db, auth: adminAuth, district: B, project: PROJECT }));
++  assert.deepEqual(notReady(listOnlyB), [[
++    'known to the server',
++    'a sign-in labelled with this district is refused by the server (this checkout\'s code: This account is not assigned to a district.); '
++      + 'the server knows a district only from the program\'s own list until it learns districts from records (knownDistrictsFromRecords)',
++  ]], 'with the districts from the list only, B is not known to the server');
++  assert.equal(listOnlyB.ready, false);
++  // And on, by name (as shipped since R7; the rehearsal lane's piece 5): B's record is active, so the server knows
++  // B, and line 8 reads READY.
+   switches({ stampNewWrites: true, issueDistrictClaim: true, knownDistrictsFromRecords: true });
+   let knownB;
+   try {
+@@ -630,8 +642,8 @@ test('3b2. the readiness report (read only): A ready after its backfill; B not r
+   }
+   const line8 = knownB.lines.find((entry) => entry.number === 8);
+   assert.deepEqual([line8.topic, line8.status], ['known to the server', 'ready'], line8.why);
+-  assert.deepEqual(knownB.lines.filter((entry) => entry.status === 'not ready').map((entry) => [entry.topic, entry.why]), [SCHEDULED_JOBS], 'with B known, only the scheduled jobs stop it');
+-  assert.equal(knownB.ready, false);
++  assert.deepEqual(notReady(knownB), [], 'with B known, nothing stops it');
++  assert.equal(knownB.ready, true);
+   // Line 23 for B (LINE23B, the switches lane's finding): the root administrator's staff record carries A, their
+   // own, a sound active district. For B it is not judged: NOTED, never READY, and with claimRequired on as well
+   // (before LINE23B it read NOT READY there, and could never clear: one administrator, one record). For A, READY.
+@@ -654,7 +666,7 @@ test('3b2. the readiness report (read only): A ready after its backfill; B not r
+   assert.deepEqual(line23(requiredB), [ADMIN_TOPIC, 'noted', ELSEWHERE], 'claimRequired on: B does not judge the administrator');
+   assert.deepEqual(line23(requiredA).slice(0, 2), [ADMIN_TOPIC, 'ready'], 'claimRequired on: A does, and it is ready');
+   assert.deepEqual(await everything(), before, 'the second run wrote nothing either');
+-  saw('3b2 readiness', { A: 'not ready: scheduled jobs', B: `not ready: ${notReadyB.map((entry) => entry.topic).join(', ')}`, BWithKnownDistrictsFromRecords: 'not ready: scheduled jobs (line 8 ready)' });
++  saw('3b2 readiness', { A: 'ready', B: 'ready (line 8 ready: known from its record since release R7)', BWithTheDistrictsFromTheListOnly: `not ready: ${notReady(listOnlyB).map(([topic]) => topic).join(', ')}` });
+ });
+ 
+ test('3c. onboarding B through the administrator\'s own tools: the teacher, the class and a student all land in district A', async () => {
+diff --git a/tests/integration/warmupReopen/warmupReopenServerLifecycle.test.mjs b/tests/integration/warmupReopen/warmupReopenServerLifecycle.test.mjs
+index 5091ff63..39bb1874 100644
+--- a/tests/integration/warmupReopen/warmupReopenServerLifecycle.test.mjs
++++ b/tests/integration/warmupReopen/warmupReopenServerLifecycle.test.mjs
+@@ -60,6 +60,7 @@ import {
+   warmupStateAt,
+ } from '../../platform/helpers/warmupServerLifecycle.mjs';
+ import { standInJobWalksNotScoped } from '../../platform/helpers/jobWalksNotScoped.mjs';
++import { standInDistrictsFromTheList } from '../../platform/helpers/districtsFromTheList.mjs';
+ 
+ // R6 (scopeJobWalks on as shipped): the scheduled jobs run here walk records this file writes itself, with no
+ // district on them (in production the server's writers and, since release R3, the browser stamp them). A scoped
+@@ -68,6 +69,12 @@ import { standInJobWalksNotScoped } from '../../platform/helpers/jobWalksNotScop
+ // (tests/platform/helpers/jobWalksNotScoped.mjs says where R6 as shipped is measured). Not undone: this file
+ // runs as its own process, and a hook that undoes it can run before tests registered after a top-level await.
+ standInJobWalksNotScoped();
++// R7 (knownDistrictsFromRecords on as shipped): the scheduled jobs run here have no district record in this
++// file's database, and as shipped a job told no list fails before any pass when the current district has no
++// active, valid record. These cases measure their own subject, not which districts are known, so they stand
++// knownDistrictsFromRecords in as off, by name: release R7's undo, with every assertion as it was
++// (tests/platform/helpers/districtsFromTheList.mjs says where R7 as shipped is measured). Not undone, as above.
++standInDistrictsFromTheList();
+ 
+ const TEACHER = 'warmup.reopen.teacher@desotoisd.org';
+ const STUDENT = 'wreopen-student-a';
+diff --git a/tests/platform/classroomCheckpointScans.test.mjs b/tests/platform/classroomCheckpointScans.test.mjs
+index fa47c18f..21fadcb1 100644
+--- a/tests/platform/classroomCheckpointScans.test.mjs
++++ b/tests/platform/classroomCheckpointScans.test.mjs
+@@ -29,6 +29,13 @@ import { region } from './helpers/sourceContract.mjs';
+ import { functionsBackendSource } from './helpers/functionsBackendSource.mjs';
+ import { standInOver } from './helpers/claimNotRequired.mjs';
+ import { standInJobWalksNotScoped } from './helpers/jobWalksNotScoped.mjs';
++import { standInDistrictsFromTheList } from './helpers/districtsFromTheList.mjs';
++
++// R7 (knownDistrictsFromRecords on as shipped): nothing here holds a district's record, and these cases measure
++// their own subject, not which districts are known: knownDistrictsFromRecords is stood in as off, by name, and
++// every assertion is as it was (tests/platform/helpers/districtsFromTheList.mjs says where R7 as shipped is
++// measured).
++test.after(standInDistrictsFromTheList());
+ 
+ // R6 (scopeJobWalks on as shipped): these cases measure a job's walk as it was before R6 (its queries, fields
+ // and pages, over records that name no district, the job's body often called outside any district's pass), not
+diff --git a/tests/platform/classroomGradePushCapacity.test.mjs b/tests/platform/classroomGradePushCapacity.test.mjs
+index 02390bd4..bad54606 100644
+--- a/tests/platform/classroomGradePushCapacity.test.mjs
++++ b/tests/platform/classroomGradePushCapacity.test.mjs
+@@ -26,6 +26,13 @@ import { fileURLToPath } from 'node:url';
+ import { listDeployableFunctions } from '../../scripts/lib/functionsInventory.mjs';
+ import { checkpointSchedulerFirestore } from './helpers/checkpointSchedulerFirestore.mjs';
+ import { standInJobWalksNotScopedAndClaimNotRequired } from './helpers/jobWalksNotScoped.mjs';
++import { standInDistrictsFromTheList } from './helpers/districtsFromTheList.mjs';
++
++// R7 (knownDistrictsFromRecords on as shipped): nothing here holds a district's record, and these cases measure
++// their own subject, not which districts are known: knownDistrictsFromRecords is stood in as off, by name, and
++// every assertion is as it was (tests/platform/helpers/districtsFromTheList.mjs says where R7 as shipped is
++// measured).
++test.after(standInDistrictsFromTheList());
+ 
+ // R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
+ // that names their district, so before R5 the server read them as the current district's. These cases measure
+diff --git a/tests/platform/classroomSectionReconcileCases.test.mjs b/tests/platform/classroomSectionReconcileCases.test.mjs
+index c00046fe..17cc72dc 100644
+--- a/tests/platform/classroomSectionReconcileCases.test.mjs
++++ b/tests/platform/classroomSectionReconcileCases.test.mjs
+@@ -39,6 +39,13 @@ import {
+ } from './helpers/sectionPassbackHarness.mjs';
+ import { canonicalPresentedSectionGrade } from '../../src/platform/grading/canonicalGradeProjection.js';
+ import { standInJobWalksNotScopedAndClaimNotRequired } from './helpers/jobWalksNotScoped.mjs';
++import { standInDistrictsFromTheList } from './helpers/districtsFromTheList.mjs';
++
++// R7 (knownDistrictsFromRecords on as shipped): nothing here holds a district's record, and these cases measure
++// their own subject, not which districts are known: knownDistrictsFromRecords is stood in as off, by name, and
++// every assertion is as it was (tests/platform/helpers/districtsFromTheList.mjs says where R7 as shipped is
++// measured).
++test.after(standInDistrictsFromTheList());
+ 
+ // R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
+ // that names their district, so before R5 the server read them as the current district's. These cases measure
+diff --git a/tests/platform/classroomTimeOnTask.test.mjs b/tests/platform/classroomTimeOnTask.test.mjs
+index 195d3506..9cb4871e 100644
+--- a/tests/platform/classroomTimeOnTask.test.mjs
++++ b/tests/platform/classroomTimeOnTask.test.mjs
+@@ -28,7 +28,14 @@ import assert from 'node:assert/strict';
+ import { PERMISSION_DENIED, fakeGoogle, passbackFirestore, requireFromFunctions, writeGrades } from './helpers/sectionPassbackHarness.mjs';
+ import { buildSupportProjection } from '../../functions/shared/supportProfileModel.mjs';
+ import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
+-import { standInDistrictTenancyForTest } from '../../functions/shared/districtTenancy.mjs';
++import { standInOver } from './helpers/claimNotRequired.mjs';
++import { standInDistrictsFromTheList } from './helpers/districtsFromTheList.mjs';
++
++// R7 (knownDistrictsFromRecords on as shipped): nothing here holds a district's record, and these cases measure
++// their own subject, not which districts are known: knownDistrictsFromRecords is stood in as off, by name, and
++// every assertion is as it was (tests/platform/helpers/districtsFromTheList.mjs says where R7 as shipped is
++// measured).
++test.after(standInDistrictsFromTheList());
+ 
+ const { gradeSyncDocumentId, rosterLinkDocumentId } = requireFromFunctions('./lib/publication.js');
+ const { trackerChangedBeyondTimeOnTask } = requireFromFunctions('./lib/classroomTrackerChange.js');
+@@ -129,7 +136,7 @@ test('as shipped (R2): a time-only write to a grade with no district stamps it o
+   const section = await runOnce({ grades: unstamped, change: timeOnly, triggers: ['section'] });
+   assert.deepEqual([section.db.reads, section.db.writes, section.google.calls], [[], [], []]);
+   // With both R2 switches off (the undo): nothing read, sent or written, as before R2.
+-  const restore = standInDistrictTenancyForTest({ issueDistrictClaim: false, requestDistrictFromAccount: false });
++  const restore = standInOver({ issueDistrictClaim: false, requestDistrictFromAccount: false });
+   try {
+     const off = await runOnce({ grades: unstamped, change: timeOnly, triggers: ['whole'] });
+     assert.deepEqual([off.db.reads, off.db.writes, off.google.calls], [[], [], []]);
+diff --git a/tests/platform/disciplineFormBatch.test.mjs b/tests/platform/disciplineFormBatch.test.mjs
+index af3e18fd..9f877647 100644
+--- a/tests/platform/disciplineFormBatch.test.mjs
++++ b/tests/platform/disciplineFormBatch.test.mjs
+@@ -8,6 +8,13 @@ import test from 'node:test';
+ import { readFileSync } from 'node:fs';
+ import { createRequire } from 'node:module';
+ import { requestDistrict, standInDistrictTenancyForTest } from '../../functions/shared/districtTenancy.mjs';
++import { standInDistrictsFromTheList } from './helpers/districtsFromTheList.mjs';
++
++// R7 (knownDistrictsFromRecords on as shipped): nothing here holds a district's record, and these cases measure
++// their own subject, not which districts are known: knownDistrictsFromRecords is stood in as off, by name, and
++// every assertion is as it was (tests/platform/helpers/districtsFromTheList.mjs says where R7 as shipped is
++// measured).
++test.after(standInDistrictsFromTheList());
+ 
+ const require = createRequire(import.meta.url);
+ const { submitDisciplineForms, districtDisciplineForm, newIncidentFormState, SENDING_STALE_MS, MAX_RETRIES } = require('../../functions/lib/disciplineFormBatch.js');
+diff --git a/tests/platform/districtFeatureGate.test.mjs b/tests/platform/districtFeatureGate.test.mjs
+index dc350173..8faeda30 100644
+--- a/tests/platform/districtFeatureGate.test.mjs
++++ b/tests/platform/districtFeatureGate.test.mjs
+@@ -82,10 +82,19 @@ Module._load = loadModule;
+ // which it loads only then, after the stand-in above is gone. Here it reads through this reader instead: it finds
+ // no record, so the caller is the current district's (claimRequired is off), as for a record with no district. It is
+ // the wrapper's read, outside the handler, so it is not counted in `touches`.
+-const { standInAccountRecordReaderForTest } = functionsRequire('./lib/districtRequest.js');
++const { standInAccountRecordReaderForTest, standInDistrictRecordProblemsForTest, standInDistrictRecordProfilesForTest } = functionsRequire('./lib/districtRequest.js');
+ const accountRecordReads = [];
+ const restoreAccountRecordReader = standInAccountRecordReaderForTest(async (place) => { accountRecordReads.push(place); return null; });
+ test.after(() => restoreAccountRecordReader());
++// With knownDistrictsFromRecords on (release R7, as shipped; no switch is stood in for it here), the wrapper reads
++// the active district records before each wrapped request, and a scheduled job told no list takes its districts
++// from them. They are the wrapper's reads too, through firebase-admin, outside the handler: here they go through
++// these readers instead, counted on their own and not in `touches`. The records name the one current district as
++// active and valid, which is what R7's release requires first (the readiness report).
++const districtRecordReads = { count: 0 };
++const restoreRecordProfiles = standInDistrictRecordProfilesForTest(async () => { districtRecordReads.count += 1; return { [resolveDistrictProfile().id]: {} }; });
++const restoreRecordProblems = standInDistrictRecordProblemsForTest(async () => []);
++test.after(() => { restoreRecordProblems(); restoreRecordProfiles(); });
+ 
+ const TEACHER = 'teacher@example.org';
+ const teacherAuth = { uid: 'uid-teacher', token: { role: 'teacher', email: TEACHER, email_verified: true } };
+@@ -257,6 +266,24 @@ test('a scheduled job behind a switch does nothing when it is off, and its work
+     assert.ok(on.touches > 0, `${name} does its work for the current district`);
+     assert.equal(on.error?.message, REACHED, name);
+   }
++  // What release R7 changed here, measured: a job told no list asks the district records which districts to run
++  // for BEFORE its pass, so before its feature switch is asked. With its switch off it still ends quietly and its
++  // own work touches nothing; the wrapper's read of the records is made all the same.
++  for (const { feature, name } of scheduled) {
++    districtRecordReads.count = 0;
++    const off = await withSwitches(allOnExcept(feature), () => outcome(() => backend[name].run({ scheduleTime: new Date().toISOString() })));
++    assert.deepEqual([off.error, off.touches], [null, 0], name);
++    assert.ok(districtRecordReads.count >= 1, `${name}: as shipped (R7) the district records are read before the pass`);
++    // R7's undo (the switch stood in as off, by name): no read of the records at all, as before R7.
++    const restore = standInOver({ knownDistrictsFromRecords: false });
++    try {
++      districtRecordReads.count = 0;
++      const before = await withSwitches(allOnExcept(feature), () => outcome(() => backend[name].run({ scheduleTime: new Date().toISOString() })));
++      assert.deepEqual([before.error, before.touches, districtRecordReads.count], [null, 0, 0], `${name}, with R7 off`);
++    } finally {
++      restore();
++    }
++  }
+ });
+ 
+ // WHOSE SWITCHES: THE CALLER'S DISTRICT'S (priorities item 29).
+diff --git a/tests/platform/districtInactiveRefusal.test.mjs b/tests/platform/districtInactiveRefusal.test.mjs
+index b272e9b6..8ea4f100 100644
+--- a/tests/platform/districtInactiveRefusal.test.mjs
++++ b/tests/platform/districtInactiveRefusal.test.mjs
+@@ -11,6 +11,13 @@
+ //     that names no district is refused by the claim before this switch is
+ //     asked anything. The R2 cases stand it in as off (BEFORE_R5: what shipped
+ //     from R2 until R5, R5's undo); what R5 ships is checked beside each;
++//   - since release R7 knownDistrictsFromRecords is on as shipped: the request
++//     wrapper reads the active records' profiles (a different read from this
++//     switch's, of the same collection) before each request. The cases written
++//     before it stand it in as off too (BEFORE_R7), so "the records reader is
++//     not loaded" still means what it says; what R7 ships is checked beside
++//     them: the profiles are read, and still no district is asked about or
++//     refused;
+ //   - ON: at sign-in (functions/lib/districtClaims.js, before any claim is set
+ //     or token minted) and at the request wrapper (before the handler), a
+ //     district whose record says it is being set up, suspended or ended is
+@@ -32,7 +39,7 @@ import { resolveDistrictProfile } from '../../functions/shared/districtProfile.m
+ const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+ const require = createRequire(import.meta.url);
+ const RECORDS_MODULE = path.join(repoRoot, 'functions/lib/districtRecords.js');
+-const { INACTIVE_DISTRICT_REFUSAL, refuseInactiveSignIn, standInAccountRecordReaderForTest, standInDistrictAnswerReaderForTest, withCallerDistrict } = require('../../functions/lib/districtRequest.js');
++const { INACTIVE_DISTRICT_REFUSAL, refuseInactiveSignIn, standInAccountRecordReaderForTest, standInDistrictAnswerReaderForTest, standInDistrictRecordProfilesForTest, withCallerDistrict } = require('../../functions/lib/districtRequest.js');
+ const { signInClaimsFor } = require('../../functions/lib/districtClaims.js');
+ 
+ const A = resolveDistrictProfile().id;
+@@ -76,14 +83,16 @@ const withAnswers = async (reader, run) => {
+   }
+ };
+ const call = (auth) => settle(withCallerDistrict('probe', async () => 'handled')({ auth, data: {} }));
+-/** The two switches release R2 turned on, stood in as off: before R2, as shipped. */
+-const BEFORE_R2 = { issueDistrictClaim: false, requestDistrictFromAccount: false, claimRequired: false };
++/** Release R7's one switch, stood in as off: what shipped from R5 until R7 (R7's undo). */
++const BEFORE_R7 = { knownDistrictsFromRecords: false };
++/** The two switches release R2 turned on, stood in as off, and R5's and R7's: before R2, as shipped. */
++const BEFORE_R2 = { issueDistrictClaim: false, requestDistrictFromAccount: false, claimRequired: false, ...BEFORE_R7 };
+ /**
+  * With requestDistrictFromAccount on, the wrapper reads a caller with no label's own record through firebase-admin,
+  * which has no app in a unit test. Here it reads `records` instead (the production read works); every read recorded.
+  */
+-/** Release R5's one switch, stood in as off: what shipped from R2 until R5 (R5's undo). */
+-const BEFORE_R5 = { claimRequired: false };
++/** Release R5's one switch, stood in as off, and R7's: what shipped from R2 until R5 (R5's undo). */
++const BEFORE_R5 = { claimRequired: false, ...BEFORE_R7 };
+ const NOT_ASSIGNED = { refused: 'permission-denied: This account is not assigned to a district.' };
+ const withAccountRecords = async (records, run) => {
+   const reads = [];
+@@ -131,7 +140,8 @@ test('OFF, with R5 off (release R2: a sign-in is given its district, a request\'
+   assert.equal(Object.hasOwn(require.cache, RECORDS_MODULE), false, 'the records reader is still never required');
+ });
+ 
+-test('OFF, as shipped (release R5: claimRequired on): a record that names no district is refused by the claim; still no district answer read and no inactive refusal', async () => {
++/** What release R5 ships and R7 keeps, each asserted under both: a record that names no district is refused by the claim; nothing asked of this switch. */
++const asR5Ships = async () => {
+   assert.equal(DISTRICT_TENANCY.claimRequired, true);
+   const reader = answers({ [B]: 'suspended', [A]: 'suspended' });
+   const { reads: accountReads } = await withAccountRecords({}, () => withAnswers(reader, async () => {
+@@ -146,9 +156,28 @@ test('OFF, as shipped (release R5: claimRequired on): a record that names no dis
+   }));
+   assert.deepEqual(reader.reads, [], 'no district answer is read with the switch off');
+   assert.deepEqual(accountReads, []);
++};
++
++test('OFF, as R5 shipped (claimRequired on; R7 stood in as off, its undo): a record that names no district is refused by the claim; still no district answer read, no inactive refusal, and the records reader not loaded', async () => {
++  await withSwitches(BEFORE_R7, asR5Ships);
+   assert.equal(Object.hasOwn(require.cache, RECORDS_MODULE), false, 'the records reader is still never required');
+ });
+ 
++test('OFF, as shipped (release R7, no switch stood in): the wrapper reads the active records\' profiles before each request, and this switch still asks about no district and refuses none', async () => {
++  assert.equal(DISTRICT_TENANCY.knownDistrictsFromRecords, true);
++  assert.equal(DISTRICT_TENANCY.refuseInactiveDistrict, false);
++  let profileReads = 0;
++  // The production read goes through firebase-admin, which has no app in a unit test: it reads this instead.
++  // A record that says B is SUSPENDED is not among the active records' profiles, so nothing here knows B.
++  const restore = standInDistrictRecordProfilesForTest(async () => { profileReads += 1; return {}; });
++  try {
++    await asR5Ships();
++  } finally {
++    restore();
++  }
++  assert.ok(profileReads >= 3, `R7's own read, once per wrapped request here (${profileReads})`);
++});
++
+ test('ON, at the wrapper: a district being set up, suspended or ended is refused before the handler; active, no record and not valid are not', async () => {
+   const codes = { 'd-setup': 'setup', 'd-suspended': 'suspended', 'd-ended': 'ended', 'd-active': 'active', 'd-none': 'no-record', 'd-broken': 'malformed' };
+   await withAnswers(answers(codes), () => withSwitches({ refuseInactiveDistrict: true }, async () => {
+diff --git a/tests/platform/districtJobWalksSwitch.test.mjs b/tests/platform/districtJobWalksSwitch.test.mjs
+index 92f518e4..1d05d06d 100644
+--- a/tests/platform/districtJobWalksSwitch.test.mjs
++++ b/tests/platform/districtJobWalksSwitch.test.mjs
+@@ -25,8 +25,12 @@ const ALL_ZERO = Object.fromEntries(JOB_WALKED_COLLECTIONS.map((name) => [name,
+ const on = (switches) => ({ ...DISTRICT_TENANCY, ...switches });
+ // The browser carrying its district, from a token that carries one: the scoped walks need both (the saved-whole collections).
+ const CARRIES = Object.freeze({ BROWSER_CARRIES_DISTRICT: true, issueDistrictClaim: true });
+-// scopeJobWalks is on as shipped since release R6. A case about the walks NOT scoped names it off: release R6's undo.
+-const unscoped = (switches = {}) => on({ scopeJobWalks: false, ...switches });
++// knownDistrictsFromRecords is on as shipped since release R7. A case about the jobs NOT listing their districts
++// from the records names it off: release R7's undo, which is what releases R6 and before shipped.
++const LISTED_ONLY = Object.freeze({ knownDistrictsFromRecords: false });
++// scopeJobWalks is on as shipped since release R6. A case about the walks NOT scoped names it off: release R6's
++// undo, which comes after R7's, so the districts are from the program's own list there too.
++const unscoped = (switches = {}) => on({ scopeJobWalks: false, ...LISTED_ONLY, ...switches });
+ 
+ test('as shipped (release R6) the switch is on: the rule is ready only when handed the browser\'s switch and a zero count for every walked collection', () => {
+   assert.equal(DISTRICT_TENANCY.scopeJobWalks, true, 'on as shipped (release R6)');
+@@ -83,13 +87,13 @@ test('stamping on with two or more active districts needs the walks scoped; with
+ 
+ test('with two or more active districts the jobs need the districts listed from their records (knownDistrictsFromRecords)', () => {
+   const LISTER = (count) => `${count} districts are active, and knownDistrictsFromRecords is off: every scheduled job runs for the current district only, and no other district's pass is run.`;
+-  const scoped = on({ requestDistrictFromAccount: true, stampNewWrites: true, scopeJobWalks: true, ...CARRIES });
++  const scoped = on({ requestDistrictFromAccount: true, stampNewWrites: true, scopeJobWalks: true, ...CARRIES, ...LISTED_ONLY });
+   for (const activeDistricts of [2, 3]) {
+     assert.deepEqual(jobWalksReadiness({ switches: scoped, activeDistricts, unstamped: ALL_ZERO }), { ready: false, problems: [LISTER(activeDistricts)] });
+     assert.deepEqual(jobWalksReadiness({ switches: { ...scoped, knownDistrictsFromRecords: true }, activeDistricts, unstamped: ALL_ZERO }), { ready: true, problems: [] });
+   }
+   // Scoped with stamping off (itself not ready): the lister is named too.
+-  assert.ok(jobWalksReadiness({ switches: on({ requestDistrictFromAccount: true, stampNewWrites: false, scopeJobWalks: true, ...CARRIES }), activeDistricts: 2, unstamped: ALL_ZERO }).problems.includes(LISTER(2)));
++  assert.ok(jobWalksReadiness({ switches: on({ requestDistrictFromAccount: true, stampNewWrites: false, scopeJobWalks: true, ...CARRIES, ...LISTED_ONLY }), activeDistricts: 2, unstamped: ALL_ZERO }).problems.includes(LISTER(2)));
+   // One district: the current district's pass is every pass there is.
+   assert.deepEqual(jobWalksReadiness({ switches: scoped, activeDistricts: 1, unstamped: ALL_ZERO }), { ready: true, problems: [] });
+   // Nothing stamped and nothing scoped: no pass of another district has anything of its own to do yet.
+@@ -107,11 +111,23 @@ test('with knownDistrictsFromRecords on, a district of the program\'s own list w
+       assert.deepEqual(jobWalksReadiness({ switches, activeDistricts, unstamped: ALL_ZERO }), { ready: true, problems: [] }, 'none named: none missing');
+     }
+   }
+-  // knownDistrictsFromRecords off (as shipped), the jobs never read the records: a missing record changes nothing.
+-  assert.deepEqual(jobWalksReadiness({ switches: on({ BROWSER_CARRIES_DISTRICT: true }), activeDistricts: 1, unstamped: ALL_ZERO, withoutActiveRecord: ['tx-desoto'] }), { ready: true, problems: [] });
++  // knownDistrictsFromRecords off (release R7's undo), the jobs never read the records: a missing record changes nothing.
++  assert.deepEqual(jobWalksReadiness({ switches: on({ BROWSER_CARRIES_DISTRICT: true, ...LISTED_ONLY }), activeDistricts: 1, unstamped: ALL_ZERO, withoutActiveRecord: ['tx-desoto'] }), { ready: true, problems: [] });
+   assert.deepEqual(jobWalksReadiness({ switches: unscoped(), activeDistricts: 1, withoutActiveRecord: ['tx-desoto'] }), { ready: true, problems: [] });
+ });
+ 
++test('as shipped (release R7) knownDistrictsFromRecords is on: the rule is ready with one district or two, and not ready while the current district has no active, valid record', () => {
++  assert.equal(DISTRICT_TENANCY.knownDistrictsFromRecords, true, 'on as shipped (release R7)');
++  assert.equal(DISTRICT_TENANCY.refuseInactiveDistrict, false, 'not turned on by release R7');
++  // What the readiness report hands in: the shipped switches and the browser's (release R3), every walked collection at zero.
++  const shipped = on({ BROWSER_CARRIES_DISTRICT: true });
++  const OWN = 'knownDistrictsFromRecords is on, and tx-desoto, of the program\'s own list, has no active, valid record: every scheduled job\'s run fails, and no district\'s pass is run.';
++  for (const activeDistricts of [1, 2, 3]) {
++    assert.deepEqual(jobWalksReadiness({ switches: shipped, activeDistricts, unstamped: ALL_ZERO, withoutActiveRecord: [] }), { ready: true, problems: [] });
++    assert.deepEqual(jobWalksReadiness({ switches: shipped, activeDistricts, unstamped: ALL_ZERO, withoutActiveRecord: ['tx-desoto'] }), { ready: false, problems: [OWN] });
++  }
++});
++
+ test('the switch on needs every walked collection counted, each at zero records without a district', () => {
+   const scoped = on({ requestDistrictFromAccount: true, stampNewWrites: true, scopeJobWalks: true, ...CARRIES });
+   const missing = jobWalksReadiness({ switches: scoped, activeDistricts: 1, unstamped: { ...ALL_ZERO, presence: undefined } });
+diff --git a/tests/platform/districtKnownFromRecords.test.mjs b/tests/platform/districtKnownFromRecords.test.mjs
+index b03a1ed0..22eb38a8 100644
+--- a/tests/platform/districtKnownFromRecords.test.mjs
++++ b/tests/platform/districtKnownFromRecords.test.mjs
+@@ -2,10 +2,14 @@
+ // docs/plans/2026-12-11-callers-district-design.md; gap 5 of the two-district
+ // rehearsal).
+ //
+-//   - switch knownDistrictsFromRecords OFF (as shipped): the request wrapper
+-//     reads nothing and does not even load the records reader
+-//     (functions/lib/districtRecords.js); a district is known only from the
+-//     checked-in list, whatever profiles were handed in;
++//   - RELEASE R7 TURNED knownDistrictsFromRecords ON. What it ships is the "ON"
++//     cases below, and the case marked AS SHIPPED measures it with no switch
++//     stood in;
++//   - switch knownDistrictsFromRecords OFF (as shipped until R7, and R7's
++//     undo; stood in by name here): the request wrapper reads nothing and does
++//     not even load the records reader (functions/lib/districtRecords.js); a
++//     district is known only from the checked-in list, whatever profiles were
++//     handed in;
+ //   - ON: before each wrapped request, the active records' profiles are handed
+ //     to districtProfileOf, so a district with an active, valid record is known
+ //     and judged by its own profile; a district in the checked-in list keeps the
+@@ -20,7 +24,7 @@ import path from 'node:path';
+ import { fileURLToPath } from 'node:url';
+ 
+ import {
+-  DISTRICT_FIELD, DISTRICT_TENANCY, callerDistrictId, districtProfileOf, requestDistrict, stampDistrict, standInDistrictTenancyForTest, setDistrictRecordProfiles,
++  DISTRICT_FIELD, DISTRICT_TENANCY, callerDistrictId, districtProfileOf, districtTenancy, requestDistrict, stampDistrict, standInDistrictTenancyForTest, setDistrictRecordProfiles,
+ } from '../../functions/shared/districtTenancy.mjs';
+ import { buildDistrictProfile, resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
+ import { districtRecordFromProfile } from '../../functions/shared/districtRecord.mjs';
+@@ -73,12 +77,15 @@ const insideEachWrapper = async (auth, ask) => ({
+   job: await withEachDistrict('probe', async () => [B], async () => ask(null))({}).catch((refusal) => ({ jobRefused: refusal.message })),
+ });
+ 
+-test('as shipped the switch is off, and the inactive-district switch now lives beside it, off', () => {
+-  assert.equal(DISTRICT_TENANCY.knownDistrictsFromRecords, false);
++/** Release R7's one switch, stood in as off: what shipped until R7, and R7's undo. */
++const BEFORE_R7 = { knownDistrictsFromRecords: false };
++
++test('as shipped (release R7) the switch is on, and the inactive-district switch beside it is still off', () => {
++  assert.equal(DISTRICT_TENANCY.knownDistrictsFromRecords, true);
+   assert.equal(DISTRICT_TENANCY.refuseInactiveDistrict, false);
+ });
+ 
+-test('OFF: the wrappers do not load the records reader at all, and B is not known whatever was handed in', async () => {
++test('OFF (R7\'s undo): the wrappers do not load the records reader at all, and B is not known whatever was handed in', () => withSwitches(BEFORE_R7, async () => {
+   // Every wrapper, with the real reader in place: nothing loads districtRecords.js.
+   await insideEachWrapper(teacherOf(A), (auth) => outcome(() => requestDistrict(auth)));
+   assert.equal(Object.hasOwn(require.cache, RECORDS_MODULE), false, 'with the switch off the records reader is never required');
+@@ -93,11 +100,12 @@ test('OFF: the wrappers do not load the records reader at all, and B is not know
+     assert.equal(districtProfileOf(A), resolveDistrictProfile(), 'A is the checked-in profile, the very object');
+   });
+   assert.equal(reader.state.reads, 0, 'nothing is read with the switch off');
+-});
++}));
+ 
+-test('ON: a district whose record is active is known inside every wrapper, by its own profile, and stamped as itself; one with no record is still refused', async () => {
++/** A district whose record is active is known inside every wrapper; one with no record is refused. Run under `under(run)`. */
++const knownInsideEveryWrapper = async (under) => {
+   const reader = recordsReader(() => ({ [B]: profileB }));
+-  await withRecords(reader, () => withSwitches({ knownDistrictsFromRecords: true, stampNewWrites: true }, async () => {
++  await withRecords(reader, () => under(async () => {
+     const seen = await insideEachWrapper(teacherOf(B), (auth) => outcome(() => ({
+       caller: auth ? callerDistrictId(auth) : null,
+       timeZone: districtProfileOf(B).settings.timeZone,
+@@ -113,6 +121,25 @@ test('ON: a district whose record is active is known inside every wrapper, by it
+     const unknown = await withCallerDistrict('probe', async (request) => outcome(() => callerDistrictId(request.auth)))({ auth: teacherOf(C), data: {} });
+     assert.deepEqual(unknown, { refused: 'permission-denied: This account is not assigned to a district.' });
+   }));
++  return reader;
++};
++
++test('ON: a district whose record is active is known inside every wrapper, by its own profile, and stamped as itself; one with no record is still refused', async () => {
++  await knownInsideEveryWrapper((run) => withSwitches({ knownDistrictsFromRecords: true, stampNewWrites: true }, run));
++});
++
++test('AS SHIPPED (release R7, no switch stood in): the same; and the current district is known from the list with no record at all, by the list\'s own profile', async () => {
++  assert.equal(districtTenancy(), DISTRICT_TENANCY, 'no switch is stood in');
++  await knownInsideEveryWrapper((run) => run());
++  // The current district with NO record anywhere (the reader answers none): every wrapped request still knows it, as before R7.
++  const none = recordsReader(() => ({}));
++  await withRecords(none, async () => {
++    const seen = await withCallerDistrict('probe', async (request) => outcome(() => ({ caller: callerDistrictId(request.auth), profile: districtProfileOf(A) })))({ auth: teacherOf(A), data: {} });
++    assert.equal(seen.district.caller, A);
++    assert.equal(seen.district.profile, resolveDistrictProfile(), 'the checked-in profile, the very object');
++    assert.throws(() => districtProfileOf(B), /No district profile/, 'B, with no active record, is not known');
++  });
++  assert.equal(none.state.reads, 1, 'one read of the records for the one request');
+ });
+ 
+ test('ON: a district in the checked-in list keeps the list\'s profile, even when its record says otherwise', async () => {
+@@ -147,7 +174,8 @@ test('the switch turned off again: what was known from records is no longer cons
+   const reader = recordsReader(() => ({ [B]: profileB }));
+   await withRecords(reader, async () => {
+     await withSwitches({ knownDistrictsFromRecords: true }, () => withCallerDistrict('probe', async () => null)({ auth: teacherOf(B), data: {} }));
+-    assert.throws(() => districtProfileOf(B), /No district profile/);
++    assert.equal(districtProfileOf(B), profileB, 'known while the switch is on (as shipped)');
++    await withSwitches(BEFORE_R7, async () => { assert.throws(() => districtProfileOf(B), /No district profile/); });
+   });
+ });
+ 
+diff --git a/tests/platform/districtRequest.test.mjs b/tests/platform/districtRequest.test.mjs
+index 61a4f040..1f89e5e0 100644
+--- a/tests/platform/districtRequest.test.mjs
++++ b/tests/platform/districtRequest.test.mjs
+@@ -29,7 +29,7 @@ import path from 'node:path';
+ import { fileURLToPath } from 'node:url';
+ 
+ import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
+-import { DISTRICT_FIELD, standInDistrictProfilesForTest, standInDistrictTenancyForTest } from '../../functions/shared/districtTenancy.mjs';
++import { DISTRICT_FIELD, DISTRICT_TENANCY, districtTenancy, standInDistrictProfilesForTest, standInDistrictTenancyForTest } from '../../functions/shared/districtTenancy.mjs';
+ import { executableSource } from './helpers/sourceContract.mjs';
+ 
+ const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+@@ -153,7 +153,7 @@ test('withRecordDistrict, as shipped (release R2): one district\'s records run a
+   assert.deepEqual(logged, [['onGrade: the record names "north-district", which is not a known active district; the trigger did not run.', { name: 'onGrade', district: 'north-district', path: null }]]);
+ });
+ 
+-test('withEachDistrict: once per district, in turn, each its own request; a failure in one does not skip the next, and the job fails at the end', async () => {
++test('withEachDistrict: once per district, in turn, each its own request; a failure in one does not skip the next, and the job fails at the end', async (t) => {
+   const seen = [];
+   const event = { scheduleTime: '2026-12-10T08:00:00Z' };
+   const job = withEachDistrict('nightly', async () => ['district-a', 'district-b'], async (received) => {
+@@ -191,7 +191,12 @@ test('withEachDistrict: once per district, in turn, each its own request; a fail
+   }));
+   assert.deepEqual(ran, ['district-a', 'district-b']);
+   assert.deepEqual(logged.map(([, details]) => details.district), ['district-a'], 'the failed district is logged');
+-  // Not told which districts: the one current district.
++  // Not told which districts: the one current district. As shipped since release R7 the list is read from the
++  // records, so the records here name the one current district as active (what R7's release requires first:
++  // the readiness report's line for the current district's record); no switch is stood in.
++  const restoreReader = standInDistrictRecordProfilesForTest(async () => ({ [CURRENT]: {} }));
++  const restoreProblems = standInDistrictRecordProblemsForTest(async () => []);
++  t.after(() => { restoreProblems(); restoreReader(); });
+   const defaulted = [];
+   await withEachDistrict('nightly', undefined, async () => { defaulted.push(currentDistrictRequest().district); })(event);
+   assert.deepEqual(defaulted, [CURRENT]);
+@@ -226,7 +231,7 @@ test('withEachDistrict: an empty list of districts is a logged error and a faile
+   assert.deepEqual(quiet, []);
+ });
+ 
+-test('withEachDistrict told no list: the current district as shipped; with knownDistrictsFromRecords on, every active record\'s district, sorted', async () => {
++test('withEachDistrict told no list: with knownDistrictsFromRecords off (R7\'s undo), the current district; as shipped (release R7, no stand-in), every active record\'s district, sorted, and the one current district alone when it is the one active record', async () => {
+   const event = { scheduleTime: '2026-12-11T00:00:00Z' };
+   const ranFor = async () => {
+     const ran = [];
+@@ -239,23 +244,38 @@ test('withEachDistrict told no list: the current district as shipped; with known
+   const restoreReader = standInDistrictRecordProfilesForTest(async () => { reads += 1; return { 'district-b': {}, [CURRENT]: {}, 'district-a': {} }; });
+   const restoreProblems = standInDistrictRecordProblemsForTest(async () => { problemReads += 1; return []; });
+   try {
+-    assert.deepEqual(await ranFor(), [CURRENT], 'as shipped: the current district alone, whatever the records say');
+-    assert.equal(reads, 0, 'as shipped: the records are not read');
+-    assert.equal(problemReads, 0, 'as shipped: the records\' problems are not read');
+-    const restore = standInDistrictTenancyForTest({ knownDistrictsFromRecords: true });
++    const restoreOff = standInDistrictTenancyForTest({ knownDistrictsFromRecords: false });
+     try {
+-      let ran;
+-      const logged = await loggedErrors(async () => { ran = await ranFor(); });
+-      assert.deepEqual(ran, ['district-a', 'district-b', CURRENT].sort(), 'switch on: each active record\'s district, in order');
+-      assert.ok(reads >= 1, 'switch on: the records were read');
+-      assert.deepEqual(logged, [], 'no problem, nothing logged');
++      assert.deepEqual(await ranFor(), [CURRENT], 'switch off: the current district alone, whatever the records say');
++      assert.equal(reads, 0, 'switch off: the records are not read');
++      assert.equal(problemReads, 0, 'switch off: the records\' problems are not read');
+     } finally {
+-      restore();
++      restoreOff();
+     }
++    // As shipped (release R7): no switch stood in.
++    assert.equal(districtTenancy(), DISTRICT_TENANCY);
++    let ran;
++    const logged = await loggedErrors(async () => { ran = await ranFor(); });
++    assert.deepEqual(ran, ['district-a', 'district-b', CURRENT].sort(), 'as shipped: each active record\'s district, in order');
++    assert.ok(reads >= 1, 'as shipped: the records were read');
++    assert.ok(problemReads >= 1, 'as shipped: the records\' problems were read');
++    assert.deepEqual(logged, [], 'no problem, nothing logged');
+   } finally {
+     restoreProblems();
+     restoreReader();
+   }
++  // As shipped, ONE district (today's case): its record active and valid, no other. The same one pass as with the switch off.
++  const restoreOne = standInDistrictRecordProfilesForTest(async () => ({ [CURRENT]: {} }));
++  const restoreNone = standInDistrictRecordProblemsForTest(async () => []);
++  try {
++    let ran;
++    const logged = await loggedErrors(async () => { ran = await ranFor(); });
++    assert.deepEqual(ran, [CURRENT]);
++    assert.deepEqual(logged, []);
++  } finally {
++    restoreNone();
++    restoreOne();
++  }
+ });
+ 
+ test('withEachDistrict told no list, switch on: records that cannot be read, or no active record, fail the run, logged, and no pass runs', async () => {
+@@ -479,7 +499,9 @@ test('withRecordDistrict, switch on: a grade or an assignment is decided by what
+   const anchors = { 'classes/c1': { [DISTRICT_FIELD]: 'district-a' }, 'classes/c-none': { name: 'no district yet' }, 'teacherDirectory/t@example.test': { [DISTRICT_FIELD]: 'district-a' } };
+   const asked = [];
+   const restoreReader = standInRecordAnchorReaderForTest(async (where) => { asked.push(where); return anchors[where] ?? null; });
+-  const restore = standInDistrictTenancyForTest({ requestDistrictFromAccount: true });
++  // knownDistrictsFromRecords off, by name (release R7 ships it on): this case's last part is the lead's ruling for
++  // that switch off; the next two cases hold it on.
++  const restore = standInDistrictTenancyForTest({ requestDistrictFromAccount: true, knownDistrictsFromRecords: false });
+   const trigger = withRecordDistrict('onRecord', async () => currentDistrictRequest().district);
+   const event = (document, data) => ({ document, data: { before: snapshot(null), after: snapshot(data) } });
+   try {
+diff --git a/tests/platform/districtRequestDistrict.test.mjs b/tests/platform/districtRequestDistrict.test.mjs
+index b3565d57..f76b644f 100644
+--- a/tests/platform/districtRequestDistrict.test.mjs
++++ b/tests/platform/districtRequestDistrict.test.mjs
+@@ -27,7 +27,7 @@ import { CALLERS, CURRENT, TEACHER, UNKNOWN, studentAccount } from './helpers/wr
+ 
+ const require = createRequire(import.meta.url);
+ const {
+-  ACCOUNT_RECORD_CACHE_LIMIT, STUDENT_CLASS_HAS_NO_DISTRICT, STUDENT_ROSTER_DISAGREES, accountRecordsKeptForTest, standInAccountRecordReaderForTest, standInRecordAnchorReaderForTest, withCallerDistrict, withEachDistrict, withRecordDistrict,
++  ACCOUNT_RECORD_CACHE_LIMIT, STUDENT_CLASS_HAS_NO_DISTRICT, STUDENT_ROSTER_DISAGREES, accountRecordsKeptForTest, standInAccountRecordReaderForTest, standInRecordAnchorReaderForTest, withCallerDistrict, withEachDistrict, withRecordDistrict, standInDistrictRecordProblemsForTest, standInDistrictRecordProfilesForTest,
+ } = require('../../functions/lib/districtRequest.js');
+ const { districtStampFor } = require('../../functions/lib/districtStamp.js');
+ 
+@@ -72,14 +72,15 @@ const withReader = async (reader, run) => {
+   }
+ };
+ /** requestDistrictFromAccount off, stood in: on as shipped since release R2. */
+-// claimRequired (on as shipped since release R5) is stood in as off with it: R5's undo comes before R2's.
+-const OFF = { requestDistrictFromAccount: false, claimRequired: false };
++// claimRequired (on as shipped since release R5) is stood in as off with it: R5's undo comes before R2's. So is
++// knownDistrictsFromRecords (on as shipped since release R7): R7's undo comes before both.
++const OFF = { requestDistrictFromAccount: false, claimRequired: false, knownDistrictsFromRecords: false };
+ /**
+  * The request's district on, with claimRequired (on as shipped since release R5) stood in as off: what shipped from
+  * R2 until R5. The cases under it hold that a caller, a record or a request that names no district is the current
+  * district's; as shipped since R5 each of those is refused instead (the test "AS SHIPPED (release R5)" below).
+  */
+-const ON_BEFORE_R5 = { requestDistrictFromAccount: true, claimRequired: false };
++const ON_BEFORE_R5 = { requestDistrictFromAccount: true, claimRequired: false, knownDistrictsFromRecords: false };
+ /** Callers' own records as they are before the backfill: none names a district (here, none is found). */
+ const NO_RECORDS = () => recordsReader();
+ /** What requestDistrict and callerDistrictId answer inside a callable wrapped for `auth`. */
+@@ -87,9 +88,9 @@ const insideCallable = (auth) => withCallerDistrict('probe', (request) => ({
+   asked: outcome(() => requestDistrict(request.auth)), today: outcome(() => callerDistrictId(request.auth)),
+ }))({ auth, data: {} });
+ 
+-test('as shipped (release R2) the request\'s district is from the account; knownDistrictsFromRecords is still off', () => {
++test('as shipped the request\'s district is from the account (release R2), and districts are known from their records (release R7)', () => {
+   assert.equal(DISTRICT_TENANCY.requestDistrictFromAccount, true);
+-  assert.equal(DISTRICT_TENANCY.knownDistrictsFromRecords, false);
++  assert.equal(DISTRICT_TENANCY.knownDistrictsFromRecords, true);
+ });
+ 
+ test('OFF: for each of the nine callers, inside a wrapped callable and outside any request, requestDistrict is callerDistrictId; nothing is read', async () => {
+@@ -561,7 +562,23 @@ test('AS SHIPPED (release R5), one district: a caller with this district\'s labe
+   // district's, and a job's pass is its district's.
+   const fromTrigger = await withRecordDistrict('probe', async () => outcome(() => requestDistrict()))({ data: { before: snapshot(null), after: snapshot({ a: 1 }) } });
+   assert.deepEqual(fromTrigger, { district: CURRENT });
+-  const fromJob = [];
+-  await withEachDistrict('probe', undefined, () => { fromJob.push(outcome(() => requestDistrict())); })({});
+-  assert.deepEqual(fromJob, [{ district: CURRENT }]);
++  // SINCE RELEASE R7 (knownDistrictsFromRecords on, no switch stood in) a job told no list reads its districts from
++  // the records: with the current district's record active and valid (what R7's release requires first), one pass,
++  // the current district's, as before.
++  let restoreProfiles = standInDistrictRecordProfilesForTest(async () => ({ [CURRENT]: {} }));
++  const restoreProblems = standInDistrictRecordProblemsForTest(async () => []);
++  try {
++    const fromJob = [];
++    await withEachDistrict('probe', undefined, () => { fromJob.push(outcome(() => requestDistrict())); })({});
++    assert.deepEqual(fromJob, [{ district: CURRENT }]);
++    // And with NO active record for the current district, the job's run fails and no pass runs: R7's own hazard.
++    restoreProfiles();
++    restoreProfiles = standInDistrictRecordProfilesForTest(async () => ({}));
++    const ran = [];
++    await assert.rejects(withEachDistrict('probe', undefined, () => { ran.push(1); })({}), new RegExp(`No active, valid district record for ${CURRENT}, of the program's own list; no district's pass was run\\.`));
++    assert.deepEqual(ran, []);
++  } finally {
++    restoreProblems();
++    restoreProfiles();
++  }
+ });
+diff --git a/tests/platform/districtStamping.test.mjs b/tests/platform/districtStamping.test.mjs
+index 0c0ce8fc..447c17ec 100644
+--- a/tests/platform/districtStamping.test.mjs
++++ b/tests/platform/districtStamping.test.mjs
+@@ -43,7 +43,7 @@ const STAMPING = { stampNewWrites: true, claimRequired: false };
+ // Stamping off: the undo of release R1 (a release with the switch off), which must stay proven.
+ const NOT_STAMPING = { stampNewWrites: false, claimRequired: false };
+ 
+-test('as shipped stamping is on and the shared settings are written twice (R1), sign-ins carry their district and a request\'s district is read from the account (R2), the district claim is required (R5), each scheduled pass walks only its own district (R6), every other switch off, and nothing in the program can change them at run time', () => {
++test('as shipped stamping is on and the shared settings are written twice (R1), sign-ins carry their district and a request\'s district is read from the account (R2), the district claim is required (R5), each scheduled pass walks only its own district (R6), districts are known from their records (R7), every other switch off, and nothing in the program can change them at run time', () => {
+   // Turning stamping on writes a new field on live records. Before it did:
+   //   1. no rule refuses the browser's next save of a stamped document (held below, and in the emulator by
+   //      tests/rules/districtStampRules.test.mjs: it needed no rules change);
+@@ -58,8 +58,13 @@ test('as shipped stamping is on and the shared settings are written twice (R1),
+   // `issueDistrictClaim` (the district on sign-in claims) is on since release R2: it writes to sign-in
+   // accounts and has its own test, tests/platform/districtSignInClaims.test.mjs.
+   // `requestDistrictFromAccount` (which district a request is in:
+-  // docs/plans/2026-12-11-callers-district-design.md) is on in the same release; `knownDistrictsFromRecords` is
+-  // off. Their own test is tests/platform/districtRequestDistrict.test.mjs.
++  // docs/plans/2026-12-11-callers-district-design.md) is on in the same release. Its own test is
++  // tests/platform/districtRequestDistrict.test.mjs.
++  // `knownDistrictsFromRecords` (a district whose record is active and valid is known, and the scheduled jobs
++  // list their districts from the records) is on since release R7. Before it went on: the current district's
++  // record was active and valid (the readiness report), because with it on a job told no list fails its run
++  // when a district of the program's own list has no such record. Its own tests are
++  // tests/platform/districtKnownFromRecords.test.mjs and tests/platform/districtRequest.test.mjs.
+   // `refuseInactiveDistrict` (moved here from functions/lib/districtRecords.js; gap 12) is off too; its own test is
+   // tests/platform/districtRecords.test.mjs.
+   // `scopeJobWalks` (each scheduled job's pass walks only its own district) is on since release R6. A scoped walk
+@@ -73,7 +78,7 @@ test('as shipped stamping is on and the shared settings are written twice (R1),
+   // names none is refused and nothing stamps it (tests/platform/signInUnderClaimRequired.test.mjs, as shipped;
+   // tests/integration/callableBoundaries/claimRequiredStaffRecord.test.mjs in the emulators).
+   const SHIPPED = {
+-    stampNewWrites: true, issueDistrictClaim: true, claimRequired: true, requestDistrictFromAccount: true, knownDistrictsFromRecords: false,
++    stampNewWrites: true, issueDistrictClaim: true, claimRequired: true, requestDistrictFromAccount: true, knownDistrictsFromRecords: true,
+     refuseInactiveDistrict: false, readDistrictSettings: false, dualWriteDistrictSettings: true, scopeJobWalks: true,
+   };
+   assert.deepEqual(DISTRICT_TENANCY, SHIPPED);
+diff --git a/tests/platform/districtWrappedClassroom.test.mjs b/tests/platform/districtWrappedClassroom.test.mjs
+index 550b2091..d41c9522 100644
+--- a/tests/platform/districtWrappedClassroom.test.mjs
++++ b/tests/platform/districtWrappedClassroom.test.mjs
+@@ -18,7 +18,7 @@ import { createRequire } from 'node:module';
+ 
+ import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
+ import { documentDb, loadFunctionsModule, runOnce } from './helpers/wrappedFunctionsHarness.mjs';
+-import { AS_SHIPPED_DIFFERENCES, asShippedWithClassUnstamped, AS_SHIPPED_RUNS, CALLERS, CURRENT, RAN, TEACHER, UNKNOWN, WROTE, asShippedSummaryOf, callerRequest, compareCase, dumpStore, proveIdentical, standInR2SwitchesOff, stateAfter, studentAccount, tableOf, uidOf, unknownDistrictCasesNotRefused, expectClaimRequiredFindings } from './helpers/wrappedFunctionsProof.mjs';
++import { AS_SHIPPED_DIFFERENCES, asShippedWithClassUnstamped, AS_SHIPPED_RUNS, CALLERS, CURRENT, RAN, TEACHER, UNKNOWN, WROTE, asShippedSummaryOf, callerRequest, compareCase, dumpStore, proveIdentical, standInR2SwitchesOff, stateAfter, studentAccount, tableOf, uidOf, unknownDistrictCasesNotRefused, expectClaimRequiredFindings, expectFromRecordsFindings } from './helpers/wrappedFunctionsProof.mjs';
+ 
+ // "Exactly as before" is the module before R2: R2's two switches (issueDistrictClaim, requestDistrictFromAccount)
+ // stood in as off for every test here, whatever ships. Each case is also run once more, wrapped, with them as
+@@ -239,6 +239,15 @@ const states = async () => {
+ // none had the link written and the claim then refused; the class decides now, and the case is as with R5 off.)
+ expectClaimRequiredFindings({});
+ 
++// RELEASE R7 (knownDistrictsFromRecords on): the cases of this file that break the rule in wrappedFunctionsProof.mjs.
++// Each is a scheduled job with THE DATABASE DOWN. Since R7 a job told no list reads its districts from the
++// district records first: that read fails, so the run fails there ("the list of districts could not be read;
++// nothing was done", logged) before any pass. The job fails with the same error as before, and writes nothing,
++// as before; what differs is where it stopped, so what it logged and which reads it reached.
++expectFromRecordsFindings({
++  'queueClassroomGradeCheckpoints, the database down': 'the database is unavailable Wrote nothing. Differs: log, requests.',
++});
++
+ test('classroomFunctions: the twenty-six callables, wrapped, behave exactly as before', async () => {
+   const s = await states();
+   // Each side starts from the state and no Google call; the calls each side made are compared.
+diff --git a/tests/platform/districtWrappedFunctions.test.mjs b/tests/platform/districtWrappedFunctions.test.mjs
+index d7399f05..f94e6b21 100644
+--- a/tests/platform/districtWrappedFunctions.test.mjs
++++ b/tests/platform/districtWrappedFunctions.test.mjs
+@@ -18,7 +18,7 @@ import crypto from 'node:crypto';
+ 
+ import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
+ import { documentDb, runOnce } from './helpers/wrappedFunctionsHarness.mjs';
+-import { AS_SHIPPED_DIFFERENCES, AS_SHIPPED_RUNS, CALLERS, CURRENT, NOT_IN_A_DISTRICT, RAN, WROTE, asShippedSummaryOf, compareCase, dumpStore, modulesOf, proveIdentical, standInR2SwitchesOff, standInSwitches, tableOf, unknownDistrictCasesAsShipped, unknownDistrictCasesNotRefused } from './helpers/wrappedFunctionsProof.mjs';
++import { AS_SHIPPED_DIFFERENCES, AS_SHIPPED_RUNS, CALLERS, CURRENT, NOT_IN_A_DISTRICT, RAN, WROTE, asShippedSummaryOf, compareCase, dumpStore, modulesOf, proveIdentical, standInR2SwitchesOff, standInSwitches, tableOf, unknownDistrictCasesAsShipped, unknownDistrictCasesNotRefused, expectFromRecordsFindings } from './helpers/wrappedFunctionsProof.mjs';
+ import { buildInfoRequest } from '../../scripts/lib/releasePlan.mjs';
+ import { at, CLASS_ID, TEXT, queue, world } from './helpers/teamsNoticeWorld.mjs';
+ // What a caller is told when the wrapper cannot read their own record (functions/lib/districtRequest.js, audit four).
+@@ -43,6 +43,31 @@ const withJob = async () => {
+   return db;
+ };
+ 
++// RELEASE R7 (knownDistrictsFromRecords on): the cases of this file that break the rule in wrappedFunctionsProof.mjs.
++// All but one are THE DATABASE DOWN. A scheduled job told no list reads its districts from the district records
++// first: that read fails, so the run fails there ("the list of districts could not be read; nothing was done",
++// logged) before any pass, with the same error as before. A callable or a trigger is not stopped: the wrapper's
++// read of the records fails, is logged ("District records could not be read; the districts known before are
++// kept."), and the request goes on to the answer it gave before. Nothing is written in any of them, as before.
++// The one other case is the first of the TEAMS notices' cases, whose database stand-in counts a query as two
++// reads: the same three reads of the district records as everywhere else, counted as four.
++expectFromRecordsFindings({
++  'archiveStudentPresenceSession, the database down': 'the database is unavailable Wrote nothing. Differs: log.',
++  'deleteExpiredStudentSpotlightFrames, the database down': 'the database is unavailable Wrote nothing. Differs: log, requests.',
++  'expireStaleStudentPresence, the database down': 'the database is unavailable Wrote nothing. Differs: log, requests.',
++  'prepareTeamsNotices the class, no sign-in': 'Sign in before making this change. Wrote nothing. Differs: reads (4 more).',
++  'prunePlatformHealth, the database down': 'the database is unavailable Wrote nothing. Differs: log.',
++  'reportClientCrashes a crash, the database down, another teacher': "Your account's record could not be read just now. Try again. Wrote nothing. Differs: log.",
++  'reportClientCrashes a crash, the database down, no sign-in': 'Sign in before reporting. Wrote nothing. Differs: log.',
++  'reportClientCrashes a crash, the database down, root administrator': "Your account's record could not be read just now. Try again. Wrote nothing. Differs: log.",
++  'reportClientCrashes a crash, the database down, root administrator, unknown district': 'the database is unavailable Wrote nothing. Differs: log.',
++  'reportClientCrashes a crash, the database down, student': 'the database is unavailable Wrote nothing. Differs: log.',
++  'reportClientCrashes a crash, the database down, student, unknown district': 'the database is unavailable Wrote nothing. Differs: log.',
++  'reportClientCrashes a crash, the database down, teacher': "Your account's record could not be read just now. Try again. Wrote nothing. Differs: log.",
++  'reportClientCrashes a crash, the database down, teacher, this district': 'the database is unavailable Wrote nothing. Differs: log.',
++  'reportClientCrashes a crash, the database down, teacher, unknown district': 'the database is unavailable Wrote nothing. Differs: log.',
++});
++
+ test('parentNoticeFunctions: the seven TEAMS email callables, wrapped, behave exactly as before', async () => {
+   const cases = {
+     prepareTeamsNotices: [{ 'the class': { classId: CLASS_ID, kind: 'failure' }, 'no class': {} }, world],
+diff --git a/tests/platform/districtWrappedGrading.test.mjs b/tests/platform/districtWrappedGrading.test.mjs
+index 725d2dd5..3312e7df 100644
+--- a/tests/platform/districtWrappedGrading.test.mjs
++++ b/tests/platform/districtWrappedGrading.test.mjs
+@@ -20,7 +20,7 @@ import assert from 'node:assert/strict';
+ 
+ import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
+ import { documentDb } from './helpers/wrappedFunctionsHarness.mjs';
+-import { AS_SHIPPED_DIFFERENCES, CALLERS, CURRENT, RAN, TEACHER, UNKNOWN, WROTE, asShippedSummaryOf, callerRequest, compareCase, isUnknownDistrictCase, proveIdentical, standInR2SwitchesOff, stateAfter, studentAccount, tableOf, uidOf, unknownDistrictCasesNotRefused, expectClaimRequiredFindings } from './helpers/wrappedFunctionsProof.mjs';
++import { AS_SHIPPED_DIFFERENCES, CALLERS, CURRENT, RAN, TEACHER, UNKNOWN, WROTE, asShippedSummaryOf, callerRequest, compareCase, isUnknownDistrictCase, proveIdentical, standInR2SwitchesOff, stateAfter, studentAccount, tableOf, uidOf, unknownDistrictCasesNotRefused, expectFromRecordsFindings, expectClaimRequiredFindings } from './helpers/wrappedFunctionsProof.mjs';
+ import { buildWorkspaceDraftPatch, mergeWorkspaceDraftDocument } from '../../functions/shared/workspaceDraftSchema.mjs';
+ import { buildQuestionDraftKey } from '../../src/questionDraftStorage.js';
+ import { recordAssignmentActivity } from '../../src/assignmentLifecycle.js';
+@@ -178,6 +178,16 @@ expectClaimRequiredFindings({
+   'applyWorkspaceDraftRecovery, commit': 'Answered. Wrote nothing. Differs: answer, database, log, requests, touches.',
+ });
+ 
++// RELEASE R7 (knownDistrictsFromRecords on): the cases of this file that break the rule in wrappedFunctionsProof.mjs.
++// Each is a scheduled job with THE DATABASE DOWN. Since R7 a job told no list reads its districts from the
++// district records first: that read fails, so the run fails there ("the list of districts could not be read;
++// nothing was done", logged) before any pass. The job fails with the same error as before, and writes nothing,
++// as before; what differs is where it stopped, so what it logged and which reads it reached.
++expectFromRecordsFindings({
++  'finalizeStudentResponseCheckpoints, the database down': 'the database is unavailable Wrote nothing. Differs: log, requests.',
++  'publishTeamsSyncTargetsOnSchedule, the database down': 'the database is unavailable Wrote nothing. Differs: log, requests.',
++});
++
+ test('gradingFunctions: the forty-two callables, wrapped, behave exactly as before', async () => {
+   assert.equal(GRADING_CALLABLES.length, 42);
+   const tables = {};
+diff --git a/tests/platform/districtWrappedLiveChallenge.test.mjs b/tests/platform/districtWrappedLiveChallenge.test.mjs
+index 87543c55..4c8ca235 100644
+--- a/tests/platform/districtWrappedLiveChallenge.test.mjs
++++ b/tests/platform/districtWrappedLiveChallenge.test.mjs
+@@ -15,7 +15,7 @@ import { createRequire } from 'node:module';
+ 
+ import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
+ import { documentDb } from './helpers/wrappedFunctionsHarness.mjs';
+-import { AS_SHIPPED_DIFFERENCES, asShippedWithClassUnstamped, AS_SHIPPED_RUNS, CALLERS, CURRENT, NOT_IN_A_DISTRICT, RAN, TEACHER, UNKNOWN, WROTE, callerRequest, compareCase, isUnknownDistrictCase, proveIdentical, standInR2SwitchesOff, stateAfter, studentAccount, tableOf, unknownDistrictCasesAsShipped, unknownDistrictCasesNotRefused } from './helpers/wrappedFunctionsProof.mjs';
++import { AS_SHIPPED_DIFFERENCES, asShippedWithClassUnstamped, AS_SHIPPED_RUNS, CALLERS, CURRENT, NOT_IN_A_DISTRICT, RAN, TEACHER, UNKNOWN, WROTE, callerRequest, compareCase, isUnknownDistrictCase, proveIdentical, standInR2SwitchesOff, stateAfter, studentAccount, tableOf, unknownDistrictCasesAsShipped, unknownDistrictCasesNotRefused, expectFromRecordsFindings } from './helpers/wrappedFunctionsProof.mjs';
+ // The words a student whose class names no district is refused with (functions/lib/districtRequest.js studentRecordFromClass).
+ const { STUDENT_CLASS_HAS_NO_DISTRICT } = createRequire(import.meta.url)('../../functions/lib/districtRequest.js');
+ 
+@@ -108,6 +108,16 @@ const states = async () => {
+   return built;
+ };
+ 
++// RELEASE R7 (knownDistrictsFromRecords on): the cases of this file that break the rule in wrappedFunctionsProof.mjs.
++// Each is a scheduled job with THE DATABASE DOWN. Since R7 a job told no list reads its districts from the
++// district records first: that read fails, so the run fails there ("the list of districts could not be read;
++// nothing was done", logged) before any pass. The job fails with the same error as before, and writes nothing,
++// as before; what differs is where it stopped, so what it logged and which reads it reached.
++expectFromRecordsFindings({
++  'closeOverdueLiveChallengeRounds, the database down': 'the database is unavailable Wrote nothing. Differs: log, requests.',
++  'retryLiveChallengeAchievementJobs, the database down': 'the database is unavailable Wrote nothing. Differs: log, requests, reads (-1 more).',
++});
++
+ test('liveChallengeFunctions: the twenty-seven callables, wrapped, behave exactly as before', async () => {
+   const s = await states();
+   const from = (seed) => () => documentDb(seed);
+diff --git a/tests/platform/districtWrappedMathPath.test.mjs b/tests/platform/districtWrappedMathPath.test.mjs
+index 50263577..ebd7b7f2 100644
+--- a/tests/platform/districtWrappedMathPath.test.mjs
++++ b/tests/platform/districtWrappedMathPath.test.mjs
+@@ -12,7 +12,7 @@ import { createRequire } from 'node:module';
+ 
+ import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
+ import { documentDb } from './helpers/wrappedFunctionsHarness.mjs';
+-import { AS_SHIPPED_DIFFERENCES, asShippedWithClassUnstamped, CALLERS, CURRENT, NOT_IN_A_DISTRICT, RAN, TEACHER, UNKNOWN, WROTE, asShippedSummaryOf, callerRequest, compareCase, isUnknownDistrictCase, proveIdentical, standInR2SwitchesOff, stateAfter, studentAccount, tableOf, uidOf, unknownDistrictCasesAsShipped, unknownDistrictCasesNotRefused } from './helpers/wrappedFunctionsProof.mjs';
++import { AS_SHIPPED_DIFFERENCES, asShippedWithClassUnstamped, CALLERS, CURRENT, NOT_IN_A_DISTRICT, RAN, TEACHER, UNKNOWN, WROTE, asShippedSummaryOf, callerRequest, compareCase, isUnknownDistrictCase, proveIdentical, standInR2SwitchesOff, stateAfter, studentAccount, tableOf, uidOf, unknownDistrictCasesAsShipped, unknownDistrictCasesNotRefused, expectFromRecordsFindings } from './helpers/wrappedFunctionsProof.mjs';
+ import { normalizeLabDefinition } from '../../src/platform/labs/labDefinitionSchema.js';
+ // The words a student whose class names no district is refused with (functions/lib/districtRequest.js studentRecordFromClass).
+ const { STUDENT_CLASS_HAS_NO_DISTRICT } = createRequire(import.meta.url)('../../functions/lib/districtRequest.js');
+@@ -45,6 +45,16 @@ const BASE = Object.freeze({
+   ...Object.fromEntries(algebra1.documents.map((question) => [`pathQuestionBank/${question.id}`, question])),
+ });
+ 
++// RELEASE R7 (knownDistrictsFromRecords on): the cases of this file that break the rule in wrappedFunctionsProof.mjs.
++// Each is a scheduled job with THE DATABASE DOWN. Since R7 a job told no list reads its districts from the
++// district records first: that read fails, so the run fails there ("the list of districts could not be read;
++// nothing was done", logged) before any pass. The job fails with the same error as before, and writes nothing,
++// as before; what differs is where it stopped, so what it logged and which reads it reached.
++expectFromRecordsFindings({
++  'expireAskTeacherQuestions, the database down': 'the database is unavailable Wrote nothing. Differs: log, requests.',
++  'publishWeeklyPathGrades, the database down': 'the database is unavailable Wrote nothing. Differs: log, requests.',
++});
++
+ test('mathPathFunctions: the twenty-seven callables, wrapped, behave exactly as before', async () => {
+   const started = await stateAfter(MATH_PATH, 'startMyMathPathSession', { data: { sessionKind: 'practice', targetAlignmentKey: 'texas:A.2A', assessmentFramework: 'algebra1' }, auth: STUDENTS['student of the class'] }, BASE);
+   const sessionId = started.outcome.answered?.session?.sessionId ?? null;
+diff --git a/tests/platform/districtWrappedTestCycle.test.mjs b/tests/platform/districtWrappedTestCycle.test.mjs
+index dca9932f..f42bc5eb 100644
+--- a/tests/platform/districtWrappedTestCycle.test.mjs
++++ b/tests/platform/districtWrappedTestCycle.test.mjs
+@@ -20,7 +20,7 @@ import { createRequire } from 'node:module';
+ import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
+ import { buildSupportProjection } from '../../functions/shared/supportProfileModel.mjs';
+ import { documentDb } from './helpers/wrappedFunctionsHarness.mjs';
+-import { AS_SHIPPED_DIFFERENCES, asShippedWithClassUnstamped, CALLERS, CURRENT, NOT_IN_A_DISTRICT, RAN, TEACHER, UNKNOWN, WROTE, callerRequest, compareCase, proveIdentical, standInR2SwitchesOff, stateAfter, studentAccount, tableOf, unknownDistrictCasesAsShipped, unknownDistrictCasesNotRefused, expectClaimRequiredFindings } from './helpers/wrappedFunctionsProof.mjs';
++import { AS_SHIPPED_DIFFERENCES, asShippedWithClassUnstamped, CALLERS, CURRENT, NOT_IN_A_DISTRICT, RAN, TEACHER, UNKNOWN, WROTE, callerRequest, compareCase, proveIdentical, standInR2SwitchesOff, stateAfter, studentAccount, tableOf, unknownDistrictCasesAsShipped, unknownDistrictCasesNotRefused, expectFromRecordsFindings, expectClaimRequiredFindings } from './helpers/wrappedFunctionsProof.mjs';
+ // The words a student whose class names no district is refused with (functions/lib/districtRequest.js studentRecordFromClass).
+ const { STUDENT_CLASS_HAS_NO_DISTRICT } = createRequire(import.meta.url)('../../functions/lib/districtRequest.js');
+ import {
+@@ -34,15 +34,6 @@ let restoreR2Switches = () => {};
+ before(() => { restoreR2Switches = standInR2SwitchesOff(); });
+ after(() => { restoreR2Switches(); });
+ 
+-// RELEASE R5 (claimRequired on): the cases of this file that break the rule in wrappedFunctionsProof.mjs. Both
+-// are a caller whose label names a district the platform does not have, adding a class to a Test's audience: as
+-// release R2 shipped the class is added before the district is first asked for; with claimRequired on the call is
+-// refused first and nothing is written (R5-PRE2, tests/platform/callerWithoutDistrictWritesNothing.test.mjs).
+-expectClaimRequiredFindings({
+-  'updateTestCycleAudience another class, teacher, unknown district': 'This account is not assigned to a district. Wrote nothing. Differs: answer, database, touches.',
+-  'updateTestCycleAudience another class, root administrator, unknown district': 'This account is not assigned to a district. Wrote nothing. Differs: answer, database, touches.',
+-});
+-
+ const NOW = Date.parse('2026-12-04T15:00:00.000Z');
+ const TEST_CYCLE = { file: 'testCycleFunctions.js', nowMs: NOW, fresh: true, firstDraw: (db) => db.dump().length * 1000 };
+ const ADA = studentAccount('u-ada');
+@@ -171,6 +162,24 @@ const states = async () => {
+   return built;
+ };
+ 
++// RELEASE R5 (claimRequired on): the cases of this file that break the rule in wrappedFunctionsProof.mjs. Both
++// are a caller whose label names a district the platform does not have, adding a class to a Test's audience: as
++// release R2 shipped the class is added before the district is first asked for; with claimRequired on the call is
++// refused first and nothing is written (R5-PRE2, tests/platform/callerWithoutDistrictWritesNothing.test.mjs).
++expectClaimRequiredFindings({
++  'updateTestCycleAudience another class, teacher, unknown district': 'This account is not assigned to a district. Wrote nothing. Differs: answer, database, touches.',
++  'updateTestCycleAudience another class, root administrator, unknown district': 'This account is not assigned to a district. Wrote nothing. Differs: answer, database, touches.',
++});
++
++// RELEASE R7 (knownDistrictsFromRecords on): the cases of this file that break the rule in wrappedFunctionsProof.mjs.
++// Each is a scheduled job with THE DATABASE DOWN. Since R7 a job told no list reads its districts from the
++// district records first: that read fails, so the run fails there ("the list of districts could not be read;
++// nothing was done", logged) before any pass. The job fails with the same error as before, and writes nothing,
++// as before; what differs is where it stopped, so what it logged and which reads it reached.
++expectFromRecordsFindings({
++  'finalizeAbandonedSecureExams, the database down': 'the database is unavailable Wrote nothing. Differs: log, requests.',
++});
++
+ test('testCycleFunctions: the thirty-two callables, wrapped, behave exactly as before', async () => {
+   const s = await states();
+   const from = (seed) => () => documentDb(seed);
+diff --git a/tests/platform/helpers/districtsFromTheList.mjs b/tests/platform/helpers/districtsFromTheList.mjs
+new file mode 100644
+index 00000000..89df9b54
+--- /dev/null
++++ b/tests/platform/helpers/districtsFromTheList.mjs
+@@ -0,0 +1,39 @@
++// RELEASE R7 TURNED knownDistrictsFromRecords ON (functions/shared/districtTenancy.mjs).
++//
++// As shipped, the server learns which districts exist from their records: before each wrapped request it reads
++// the active district records (kept a minute per server instance), and a scheduled job told no list runs once
++// for every district whose record is active and valid. A job fails, before any pass, when a district of the
++// program's own list has no such record, or when the records cannot be read.
++//
++// Many proofs run a job or a request over a database that holds no district record at all, or with no database
++// behind the records reader. Such a proof measures something else (a deadline, a form, a grade push), not which
++// districts are known. It stands knownDistrictsFromRecords in as OFF, by name, through this helper, and every
++// assertion in it stays exactly as it was. That is also the proof that the undo, a release with
++// knownDistrictsFromRecords off, behaves as before R7: the districts are the program's own list, nothing is read.
++//
++// What R7 ships is measured where the known districts are the subject:
++//   tests/platform/districtStamping.test.mjs (the shipped switches),
++//   tests/platform/districtKnownFromRecords.test.mjs (the wrappers and the reader, as shipped and off),
++//   tests/platform/districtRequest.test.mjs (withEachDistrict told no list, as shipped),
++//   tests/platform/districtRequestDistrict.test.mjs ("AS SHIPPED (release R5)": a job with and without the record),
++//   tests/platform/districtJobWalksSwitch.test.mjs (the readiness rule with the switch as shipped),
++//   tests/platform/studentSignInDistrict.test.mjs ("AS SHIPPED (release R7": the PIN sign-in, call by call),
++//   tests/platform/districtFeatureGate.test.mjs (a scheduled job behind a feature switch),
++//   tests/platform/districtInactiveRefusal.test.mjs and sharedSettingsStep3.test.mjs (the wrapper's own read),
++//   the last two runs of every case of the wrapped modules' proofs (helpers/wrappedFunctionsProof.mjs, RELEASE
++//   R7: one district, its record active, the districts from the list and then from the records), and
++//   tests/integration/districtJobs/districtJobs.test.mjs (the emulators: every job, the districts listed from
++//   their records, one district and two).
++
++import { standInOver } from './claimNotRequired.mjs';
++
++/** knownDistrictsFromRecords off, by name: what every release before R7 shipped. */
++export const DISTRICTS_FROM_THE_LIST = Object.freeze({ knownDistrictsFromRecords: false });
++
++/**
++ * Stand knownDistrictsFromRecords in as off over whatever is in force now (other switches stood in stay), until
++ * the returned function is called. A file whose cases hold no district record calls it once, before its first
++ * test:
++ *   test.after(standInDistrictsFromTheList());
++ */
++export const standInDistrictsFromTheList = () => standInOver(DISTRICTS_FROM_THE_LIST);
+diff --git a/tests/platform/helpers/wrappedFunctionsProof.mjs b/tests/platform/helpers/wrappedFunctionsProof.mjs
+index 5c8e235a..b86f2b9c 100644
+--- a/tests/platform/helpers/wrappedFunctionsProof.mjs
++++ b/tests/platform/helpers/wrappedFunctionsProof.mjs
+@@ -23,6 +23,7 @@ import { isDeepStrictEqual } from 'node:util';
+ import { appendFileSync } from 'node:fs';
+ 
+ import { resolveDistrictProfile } from '../../../functions/shared/districtProfile.mjs';
++import { districtRecordFromProfile } from '../../../functions/shared/districtRecord.mjs';
+ import { requiresRootAdmin } from '../../../functions/shared/rolePolicy.mjs';
+ import { DISTRICT_FIELD, DISTRICT_TENANCY, districtTenancy, placeIsStamped, standInDistrictTenancyForTest } from '../../../functions/shared/districtTenancy.mjs';
+ import { documentDb, forgetKeptCaptureSwitch, loadFunctionsModule, runOnce } from './wrappedFunctionsHarness.mjs';
+@@ -76,7 +77,9 @@ export const modulesOf = (spec) => {
+     const required = load(spec, true);
+     const unscoped = load(spec, true);
+     const scoped = load(spec, true);
+-    return { wrapped, shipped, required, unscoped, scoped, unwrapped: load(spec, false) };
++    const listed = load(spec, true);
++    const fromRecords = load(spec, true);
++    return { wrapped, shipped, required, unscoped, scoped, listed, fromRecords, unwrapped: load(spec, false) };
+   }
+   if (!spec.modules) {
+     const wrapped = load(spec, true);
+@@ -84,7 +87,9 @@ export const modulesOf = (spec) => {
+     const required = load(spec, true);
+     const unscoped = load(spec, true);
+     const scoped = load(spec, true);
+-    spec.modules = { wrapped, shipped, required, unscoped, scoped, unwrapped: load(spec, false) };
++    const listed = load(spec, true);
++    const fromRecords = load(spec, true);
++    spec.modules = { wrapped, shipped, required, unscoped, scoped, listed, fromRecords, unwrapped: load(spec, false) };
+   }
+   return spec.modules;
+ };
+@@ -102,8 +107,13 @@ export const modulesOf = (spec) => {
+  * in as off with the other two (R5's undo comes before R2's), and the
+  * as-shipped-R2 run keeps it off, so what R2 changed stays pinned as it was.
+  * What R5 changes is the fourth run of each case (THE RULE, further down).
++ *
++ * Since releases R6 and R7 scopeJobWalks and knownDistrictsFromRecords are on
++ * as shipped too, and "as before" stands them in as off the same way (their
++ * undo comes before R5's). What each changes is its own pair of runs of each
++ * case (RELEASE R6 and RELEASE R7, further down).
+  */
+-export const R2_SWITCHES_OFF = Object.freeze({ issueDistrictClaim: false, requestDistrictFromAccount: false, claimRequired: false, scopeJobWalks: false });
++export const R2_SWITCHES_OFF = Object.freeze({ issueDistrictClaim: false, requestDistrictFromAccount: false, claimRequired: false, scopeJobWalks: false, knownDistrictsFromRecords: false });
+ const R2_SWITCHES_AS_SHIPPED = Object.freeze({
+   issueDistrictClaim: DISTRICT_TENANCY.issueDistrictClaim,
+   requestDistrictFromAccount: DISTRICT_TENANCY.requestDistrictFromAccount,
+@@ -269,6 +279,25 @@ export const compareCase = async (spec, name, input, setup, expected, where, { d
+   };
+   const unscoped = await walks('unscoped', false);
+   const scoped = await walks('scoped', true);
++  // The same case twice more, wrapped, with the switches of release R6 as shipped, over that stamped database
++  // holding this district's own record, active and valid (what release R7 requires first): the districts known
++  // from the program's own list only, then from the records as well (release R7).
++  const recordedSetUp = async () => {
++    const restoreSetUp = standInSwitches({ claimRequired: false, scopeJobWalks: false, knownDistrictsFromRecords: false });
++    try { return await withThisDistrictsRecord(await stampEveryRecord(await setup())); } finally { restoreSetUp(); }
++  };
++  const lists = async (copy, knownDistrictsFromRecords) => {
++    const restoreLists = standInSwitches({ ...R2_SWITCHES_AS_SHIPPED, claimRequired: true, scopeJobWalks: true, knownDistrictsFromRecords });
++    try {
++      forgetKeptCaptureSwitch();
++      const ran = await runOnce(modules[copy], name, input, { ...options, makeDb: recordedSetUp });
++      return { ran, ranExtra: extra ? extra() : null };
++    } finally {
++      restoreLists();
++    }
++  };
++  const listed = await lists('listed', false);
++  const fromRecords = await lists('fromRecords', true);
+   assert.deepEqual(wrapped.outcome, unwrapped.outcome, `${where}: the same answer or the same error`);
+   if (wrapped.outcome.failed) assert.equal(wrapped.outcome.failed.class, unwrapped.outcome.failed.class, `${where}: the same kind of error`);
+   assert.deepEqual(wrapped.after, unwrapped.after, `${where}: the same database after`);
+@@ -306,6 +335,7 @@ export const compareCase = async (spec, name, input, setup, expected, where, { d
+   }
+   noteClaimRequiredRun(where, input, { shipped, shippedExtra, required, requiredExtra });
+   noteScopedRun(where, { unscoped, scoped });
++  noteFromRecordsRun(where, { listed, fromRecords });
+   return { ...wrapped, extra: wrappedExtra };
+ };
+ 
+@@ -403,6 +433,88 @@ const stampEveryRecord = async (db) => {
+   return db;
+ };
+ 
++/*
++ * RELEASE R7: knownDistrictsFromRecords ON (functions/shared/districtTenancy.mjs). Each case is run twice more,
++ * wrapped, with the switches of release R6 as shipped, over the case's own database with every record stamped (as
++ * for R6) and holding this district's own record, active and valid, which is what the readiness report asks for
++ * before the switch may go on: once with the districts known from the program's own list only, once from the
++ * records as well. THE RULE, held for every case of every file of these proofs (the `after` below):
++ *
++ *   one district, its record active and valid: NOTHING differs between the two in the answer, the database
++ *   after, the log, the outside calls, the sign-in accounts, the request each touch of the database is made in,
++ *   or the number of writes, for a callable, a trigger and a scheduled job alike. The one thing the switch adds
++ *   is its own reading of the district records, made before the request begins: never fewer reads, and at most
++ *   FROM_RECORDS_MOST_READS more (the query for the active records, this district's record, and its settings).
++ *
++ * A case that breaks the rule is a FINDING. A file names each of its findings, and why, with
++ * expectFromRecordsFindings; a finding not named, or a named one that no longer occurs, fails the file.
++ */
++const FROM_RECORDS_FINDINGS = new Map();
++const FROM_RECORDS_EXTRA_READS = new Map();
++let fromRecordsCases = 0;
++let expectedFromRecordsFindings = {};
++/** The most reads the switch may add to one case (measured: see fromRecordsExtraReads). */
++export const FROM_RECORDS_MOST_READS = 3;
++/** How many cases were run with the districts known from the records (a file may assert its proof was not empty). */
++export const fromRecordsCasesRun = () => fromRecordsCases;
++/** How many more reads each case made with the switch on: extra reads -> how many cases. */
++export const fromRecordsExtraReads = () => Object.fromEntries([...FROM_RECORDS_EXTRA_READS].sort(([a], [b]) => a - b));
++/** The findings so far: `${where}` -> what it answers with the districts known from the records, and what differs. */
++export const fromRecordsFindings = () => Object.fromEntries(FROM_RECORDS_FINDINGS);
++/** Name this file's findings (see THE RULE): `${where}` -> exactly what fromRecordsFindings() gives for it. */
++export const expectFromRecordsFindings = (findings) => { expectedFromRecordsFindings = { ...expectedFromRecordsFindings, ...findings }; };
++after(() => {
++  if (process.env.PRINT_FROM_RECORDS_READS === '1') console.log(`FROM_RECORDS_READS ${JSON.stringify(fromRecordsExtraReads())} cases ${fromRecordsCases}`);
++  assert.deepEqual(fromRecordsFindings(), expectedFromRecordsFindings, 'with knownDistrictsFromRecords on (release R7): the cases that break the rule in wrappedFunctionsProof.mjs, each named by its file');
++});
++
++/** This district's own record, active and valid, as scripts/write-district-record.mjs writes it from the checked-in profile. */
++const THIS_DISTRICTS_RECORD = districtRecordFromProfile(resolveDistrictProfile());
++/** A test's database, holding this district's record (the record and its settings document). */
++const withThisDistrictsRecord = async (db) => {
++  // The records reader asks the database for a document by its whole path (db.doc, which the Admin SDK has). A
++  // database stand-in without it is given it here, in terms of its own collection(name).doc(id).
++  if (db && typeof db.doc !== 'function' && typeof db.collection === 'function') {
++    db.doc = (docPath) => {
++      const [collection, id, ...rest] = docPath.split('/');
++      let found = db.collection(collection).doc(id);
++      for (let index = 0; index < rest.length; index += 2) found = found.collection(rest[index]).doc(rest[index + 1]);
++      return found;
++    };
++  }
++  const documents = [[`districts/${CURRENT}`, THIS_DISTRICTS_RECORD.record], [`districts/${CURRENT}/settings/policy`, THIS_DISTRICTS_RECORD.settings]];
++  for (const [docPath, data] of documents) {
++    if (db?.store instanceof Map) db.store.set(docPath, structuredClone(data));
++    else await db.doc(docPath).set(structuredClone(data));
++  }
++  return db;
++};
++
++const noteFromRecordsRun = (where, { listed, fromRecords }) => {
++  fromRecordsCases += 1;
++  const same = isDeepStrictEqual;
++  const reads = [listed.ran.touched?.reads ?? null, fromRecords.ran.touched?.reads ?? null];
++  const extraReads = reads[0] === null || reads[1] === null ? null : reads[1] - reads[0];
++  if (extraReads !== null) FROM_RECORDS_EXTRA_READS.set(extraReads, (FROM_RECORDS_EXTRA_READS.get(extraReads) ?? 0) + 1);
++  const ownReads = Math.max(0, fromRecords.ran.requests.length - listed.ran.requests.length);
++  const differs = [
++    ['answer', !same(fromRecords.ran.outcome, listed.ran.outcome) || fromRecords.ran.outcome.failed?.class !== listed.ran.outcome.failed?.class],
++    ['database', !same(fromRecords.ran.after, listed.ran.after)],
++    ['log', !same(withoutTestFrames(fromRecords.ran.logged), withoutTestFrames(listed.ran.logged))],
++    ['outside calls', !same(fromRecords.ranExtra, listed.ranExtra)],
++    ['sign-in accounts', !same(fromRecords.ran.auth, listed.ran.auth)],
++    // Each touch of the database is noted with the request it was made in. The switch's own reading of the
++    // district records is made by the wrapper BEFORE the request begins (in no request), so those notes come
++    // first; everything after them is the request's own, and must be the same.
++    ['requests', !same(fromRecords.ran.requests.slice(ownReads), listed.ran.requests) || fromRecords.ran.requests.slice(0, ownReads).some((seen) => seen !== null)],
++    ['writes', !same(fromRecords.ran.touched?.writes ?? null, listed.ran.touched?.writes ?? null)],
++    [`reads (${extraReads} more)`, extraReads !== null && (extraReads < 0 || extraReads > FROM_RECORDS_MOST_READS)],
++  ].filter(([, different]) => different).map(([part]) => part);
++  if (!differs.length) return;
++  const now = fromRecords.ran.outcome.failed ? fromRecords.ran.outcome.failed.message : 'Answered.';
++  FROM_RECORDS_FINDINGS.set(where, `${now} ${fromRecords.ran.wrote ? 'Wrote.' : 'Wrote nothing.'} Differs: ${differs.join(', ')}.`);
++};
++
+ const noteScopedRun = (where, { unscoped, scoped }) => {
+   scopedWalkCases += 1;
+   const same = isDeepStrictEqual;
+diff --git a/tests/platform/jobWalkScope.test.mjs b/tests/platform/jobWalkScope.test.mjs
+index 8dead779..9135b924 100644
+--- a/tests/platform/jobWalkScope.test.mjs
++++ b/tests/platform/jobWalkScope.test.mjs
+@@ -11,7 +11,7 @@ import { DISTRICT_TENANCY, requestDistrict, standInDistrictProfilesForTest, stan
+ 
+ const require = createRequire(import.meta.url);
+ const { jobWalkDistrict, withDistrictField } = require('../../functions/lib/jobWalkScope.js');
+-const { currentDistrictRequest, withEachDistrict } = require('../../functions/lib/districtRequest.js');
++const { currentDistrictRequest, standInDistrictRecordProblemsForTest, standInDistrictRecordProfilesForTest, withEachDistrict } = require('../../functions/lib/districtRequest.js');
+ // The made-up second district: a pass runs only for a district the server knows.
+ standInDistrictProfilesForTest({ 'north-district': { name: 'North District', shortName: 'North', state: 'TX' } });
+ 
+@@ -39,12 +39,17 @@ test('off (release R6\'s undo, stood in): no walk is scoped, and a selection is
+   assert.equal(withDistrictField(fields, null), fields);
+ });
+ 
+-test('as shipped (release R6, no stand-in): each pass walks its own district, and a walk outside a pass is refused', async () => {
++test('as shipped (releases R6 and R7, no switch stood in): each pass walks its own district, and a walk outside a pass is refused', async (t) => {
+   assert.equal(DISTRICT_TENANCY.scopeJobWalks, true);
++  assert.equal(DISTRICT_TENANCY.knownDistrictsFromRecords, true);
+   const seen = [];
+   await withEachDistrict('aJob', async () => ['north-district', 'tx-desoto'], async () => { seen.push(await jobWalkDistrict()); })();
+   assert.deepEqual(seen, ['north-district', 'tx-desoto']);
+-  // The one current district, the list every job is given as shipped (knownDistrictsFromRecords off).
++  // The list every job is given as shipped since release R7: the districts whose records are active and valid.
++  // Here the one current district's record is (what R7's release requires first), so its one pass runs, as before.
++  const restoreProfiles = standInDistrictRecordProfilesForTest(async () => ({ 'tx-desoto': {} }));
++  const restoreProblems = standInDistrictRecordProblemsForTest(async () => []);
++  t.after(() => { restoreProblems(); restoreProfiles(); });
+   const current = [];
+   await withEachDistrict('aJob', undefined, async () => { current.push(await jobWalkDistrict()); })();
+   assert.deepEqual(current, ['tx-desoto']);
+diff --git a/tests/platform/lessonImportFunctions.test.mjs b/tests/platform/lessonImportFunctions.test.mjs
+index 88fab713..3bac481e 100644
+--- a/tests/platform/lessonImportFunctions.test.mjs
++++ b/tests/platform/lessonImportFunctions.test.mjs
+@@ -16,6 +16,7 @@ import { standInDistrictFeaturesForTest } from '../../functions/shared/districtF
+ import { DISTRICT_FEATURE_IDS } from '../../functions/shared/districtFeatures.mjs';
+ import { LESSON_IMPORT_LIMITS, monthDocId } from '../../functions/shared/aiLessonImportPolicy.mjs';
+ import { standInClaimNotRequired } from './helpers/claimNotRequired.mjs';
++import { standInDistrictsFromTheList } from './helpers/districtsFromTheList.mjs';
+ 
+ // R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
+ // that names their district, so before R5 the server read them as the current district's. These cases measure
+@@ -23,6 +24,12 @@ import { standInClaimNotRequired } from './helpers/claimNotRequired.mjs';
+ // (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
+ test.after(standInClaimNotRequired());
+ 
++// R7 (knownDistrictsFromRecords on as shipped): nothing here holds a district's record, and these cases measure
++// their own subject, not which districts are known: knownDistrictsFromRecords is stood in as off, by name, and
++// every assertion is as it was (tests/platform/helpers/districtsFromTheList.mjs says where R7 as shipped is
++// measured).
++test.after(standInDistrictsFromTheList());
++
+ const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+ const require = createRequire(import.meta.url);
+ const functionsRequire = createRequire(path.join(repoRoot, 'functions/index.js'));
+diff --git a/tests/platform/platformHealthService.test.mjs b/tests/platform/platformHealthService.test.mjs
+index 446500d3..4933ae3f 100644
+--- a/tests/platform/platformHealthService.test.mjs
++++ b/tests/platform/platformHealthService.test.mjs
+@@ -19,6 +19,13 @@ import test from 'node:test';
+ import { CRASH_REPORT_LIMITS, crashBucketId, normalizeCrashBucket } from '../../functions/shared/crashReport.mjs';
+ import { documentDb, loadFunctionsModule, runOnce } from './helpers/wrappedFunctionsHarness.mjs';
+ import { standInClaimNotRequired } from './helpers/claimNotRequired.mjs';
++import { standInDistrictsFromTheList } from './helpers/districtsFromTheList.mjs';
++
++// R7 (knownDistrictsFromRecords on as shipped): nothing here holds a district's record, and these cases measure
++// their own subject, not which districts are known: knownDistrictsFromRecords is stood in as off, by name, and
++// every assertion is as it was (tests/platform/helpers/districtsFromTheList.mjs says where R7 as shipped is
++// measured).
++test.after(standInDistrictsFromTheList());
+ 
+ // R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
+ // that names their district, so before R5 the server read them as the current district's. These cases measure
+diff --git a/tests/platform/sharedSettingsStep3.test.mjs b/tests/platform/sharedSettingsStep3.test.mjs
+index 830fa443..9d599fe4 100644
+--- a/tests/platform/sharedSettingsStep3.test.mjs
++++ b/tests/platform/sharedSettingsStep3.test.mjs
+@@ -43,7 +43,14 @@ import { DISTRICT_TENANCY } from '../../functions/shared/districtTenancy.mjs';
+ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+ const serverRequire = createRequire(path.join(root, 'functions/lib/sharedSettings.js'));
+ const wrapper = serverRequire('./sharedSettings.js');
+-const { withCallerDistrict, withRecordDistrict } = serverRequire('./districtRequest.js');
++const { standInDistrictRecordProfilesForTest, withCallerDistrict, withRecordDistrict } = serverRequire('./districtRequest.js');
++// SINCE RELEASE R7 (knownDistrictsFromRecords on as shipped) the wrapper reads the active district records'
++// profiles before each wrapped request, through firebase-admin, which has no app in a unit test (the read would
++// fail, be logged, and the districts known before kept). Here it reads this instead, every read counted: no
++// district beyond the checked-in list has an active record, as today. The cases that stand the switch in as off
++// (R7's undo) hold that nothing is read at all.
++const recordProfileReads = { count: 0 };
++standInDistrictRecordProfilesForTest(async () => { recordProfileReads.count += 1; return {}; });
+ const logger = serverRequire('firebase-functions/logger');
+ 
+ // ---------------------------------------------------------------------------------------------------------
+@@ -255,8 +262,10 @@ test('SWITCHES OFF: every server reference makes exactly today\'s calls and gets
+   await wrapper.sharedSettingsBound();
+   assert.notEqual(districtTenancy().readDistrictSettings, true, 'shipped off');
+   assert.equal(districtTenancy().dualWriteDistrictSettings, true, 'shipped on (release R1)');
+-  // R2's two switches (on as shipped since release R2) named off as well: every switch off, as the title says.
+-  const BEFORE_R2 = { issueDistrictClaim: false, requestDistrictFromAccount: false };
++  // R2's two switches (on as shipped since release R2) named off as well, and R7's (knownDistrictsFromRecords, on
++  // as shipped since release R7): every switch off, as the title says.
++  const BEFORE_R2 = { issueDistrictClaim: false, requestDistrictFromAccount: false, knownDistrictsFromRecords: false };
++  const readsBefore = recordProfileReads.count;
+   const conditions = [
+     ['the dual write set false, in a district\'s request', (run) => withSwitches({ ...BEFORE_R2, dualWriteDistrictSettings: false }, () => inDistrict('district-a', run))],
+     ['the dual write set false, outside any request', (run) => withSwitches({ ...BEFORE_R2, dualWriteDistrictSettings: false }, run)],
+@@ -276,6 +285,7 @@ test('SWITCHES OFF: every server reference makes exactly today\'s calls and gets
+       assert.deepEqual([lines.info, lines.warn, lines.error], [[], [], []], 'nothing logged');
+     }
+   }
++  assert.equal(recordProfileReads.count, readsBefore, 'with knownDistrictsFromRecords off the district records are never read');
+ });
+ 
+ test('AS SHIPPED (dual write on, read off): every read is today\'s; every write is one batch of the current district\'s copy and the shared document', async () => {
+@@ -292,13 +302,15 @@ test('AS SHIPPED (dual write on, read off): every read is today\'s; every write
+     // (claimRequired, on as shipped since release R5, is stood in as off with requestDistrictFromAccount: R5's undo
+     // comes before R2's. Outside any request it decides alone: off, the current district, as from R2 until R5; as
+     // shipped, there is no district, and the write is refused; that is the last assertion of this test.)
+-    ['before R2, in a district\'s request', (run) => withSwitches({ requestDistrictFromAccount: false, claimRequired: false }, () => inDistrict('district-a', run)), current],
+-    ['before R2, outside any request', (run) => withSwitches({ requestDistrictFromAccount: false, claimRequired: false }, run), current],
++    // (knownDistrictsFromRecords, on as shipped since release R7, is stood in as off with them: R7's undo comes first.)
++    ['before R2, in a district\'s request', (run) => withSwitches({ requestDistrictFromAccount: false, claimRequired: false, knownDistrictsFromRecords: false }, () => inDistrict('district-a', run)), current],
++    ['before R2, outside any request', (run) => withSwitches({ requestDistrictFromAccount: false, claimRequired: false, knownDistrictsFromRecords: false }, run), current],
+     ['as shipped, in the current district\'s request', (run) => inDistrict(current, run), current],
+     ['with R5 off, outside any request', (run) => withSwitches({ claimRequired: false }, run), current],
+     ['as shipped, in another district\'s request', (run) => inDistrict('district-a', run), 'district-a'],
+   ];
+   let writes = 0;
++  const readsBefore = recordProfileReads.count;
+   for (const reference of serverReferences()) {
+     for (const [condition, around, district] of conditions) {
+       const db = recordingDb();
+@@ -325,6 +337,9 @@ test('AS SHIPPED (dual write on, read off): every read is today\'s; every write
+       assert.deepEqual([lines.info, lines.warn, lines.error], [[], [], []], 'nothing logged');
+     }
+   }
++  // What release R7 adds, as shipped: the wrapper's own read of the district records before each wrapped request
++  // (the two "in a district's request" conditions that stand no switch in); the settings calls above are unchanged.
++  assert.ok(recordProfileReads.count - readsBefore >= 2 * serverReferences().length, 'R7: the district records are read before each wrapped request');
+   assert.equal(writes, conditions.length * serverReferences().filter(({ op }) => op === 'set').length);
+   assert.ok(writes > 0, 'the server\'s writes were run');
+   // As shipped since release R5, outside any request: a write has no district to be written for. It is refused,
+diff --git a/tests/platform/studentDistrictFromClass.test.mjs b/tests/platform/studentDistrictFromClass.test.mjs
+index 702530f5..0d738464 100644
+--- a/tests/platform/studentDistrictFromClass.test.mjs
++++ b/tests/platform/studentDistrictFromClass.test.mjs
+@@ -39,7 +39,7 @@ import { createRequire } from 'node:module';
+ import { FakeFirestore, authLib, fakeAdminAuth, runServerCallable } from './helpers/serverCallableHarness.mjs';
+ import { CURRENT_DISTRICT_ID, DISTRICT_PROFILE_DATA } from '../../functions/shared/districtProfileData.mjs';
+ import { DISTRICT_FIELD, DISTRICT_TENANCY, districtTenancy, requestDistrict, standInDistrictProfilesForTest, standInDistrictTenancyForTest } from '../../functions/shared/districtTenancy.mjs';
+-import { programDistrictIds, resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
++import { buildDistrictProfile, programDistrictIds, resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
+ import { standInOver } from './helpers/claimNotRequired.mjs';
+ 
+ const require = createRequire(import.meta.url);
+@@ -601,7 +601,7 @@ test('both R2 switches off: the audit\'s cross-district row signs in exactly as
+ // AUDIT FOUR, ON THE WRAPPER: the caller's own record is read in its own step. A read that fails is "unavailable"
+ // (a transient error, nothing kept: the next call reads again), never "not assigned to a district"; a refusal of
+ // studentRecordFromClass reaches the caller as it is; only the decision itself throwing is a request in no district.
+-const { ACCOUNT_RECORD_UNAVAILABLE, accountRecordsKeptForTest } = require('../../functions/lib/districtRequest.js');
++const { ACCOUNT_RECORD_UNAVAILABLE, accountRecordsKeptForTest, standInDistrictRecordProfilesForTest } = require('../../functions/lib/districtRequest.js');
+ 
+ test('the wrapper, as shipped: a failing read of the caller\'s own record is "unavailable", nothing kept, and the next call with a working read is served', async () => {
+   const teacher = { auth: { uid: 'uid-t', token: { role: 'teacher', email: TEACHER, email_verified: true } }, data: {} };
+@@ -666,11 +666,16 @@ const FORGED = Object.freeze({ klass: B, classTeacher: B_TEACHER, rowTeacher: B_
+ test('audit four\'s forged row, as shipped and with NO district stood in: naming district B\'s class and B\'s teacher, the PIN sign-in, the linked Google sign-in and the Google link are refused "not assigned to a district", nothing written, no claims, never district B', async () => {
+   assert.equal(DISTRICT_TENANCY.issueDistrictClaim, true, 'R2 ships the district claim on');
+   assert.equal(DISTRICT_TENANCY.requestDistrictFromAccount, true, 'R2 ships the request\'s district from the account on');
+-  assert.equal(DISTRICT_TENANCY.knownDistrictsFromRecords, false, 'the server learns no district from records');
++  // Release R7: the server learns the districts from their ACTIVE records as well as the program's own list. B has
++  // no record here (the records reader answers none), so B is as unknown as it was before R7, and the forged row
++  // is refused exactly as before. What R7 changes is held at the end of this case.
++  assert.equal(DISTRICT_TENANCY.knownDistrictsFromRecords, true, 'release R7 ships the districts known from their records on');
++  const restoreNoRecords = standInDistrictRecordProfilesForTest(async () => ({}));
++  try {
+   assert.deepEqual(programDistrictIds(), [HERE], 'the program\'s own list is one district, the profile\'s');
+   assert.equal(resolveDistrictProfile().id, HERE);
+   assert.notEqual(B, HERE);
+-  // No district is stood in, and none is known from records: the switches in force are the shipped ones.
++  // No district is stood in, and no record makes one known: the switches in force are the shipped ones.
+   assert.deepEqual(districtTenancy(), DISTRICT_TENANCY);
+   for (const row of [undefined, B]) {
+     const where = `row ${row}`;
+@@ -706,4 +711,19 @@ test('audit four\'s forged row, as shipped and with NO district stood in: naming
+     const auth = fakeAdminAuth();
+     assert.deepEqual(tokenClaims(await pinSignIn(school(FORGED), auth)), claimsOf(B), 'the audit\'s probe, with B stood in');
+   });
++  } finally {
++    restoreNoRecords();
++  }
++  // WHAT RELEASE R7 CHANGES HERE, held so that nobody reads the refusal above as R7's: once B's RECORD is active,
++  // the server knows B with nothing stood in, and the same forged row IS signed into B. From R7 on, the forged row
++  // is closed by the lead's second ruling alone (docs/plans/switch-ledger/notes/r2-sign-in-district.md): no second
++  // district's record is made active while the rules' flag does not read enforced (the record writer and the end
++  // mark's undo refuse it, scripts/lib/districtSecondActive.mjs; readiness line 20).
++  const restoreRecordOfB = standInDistrictRecordProfilesForTest(async () => ({ [B]: buildDistrictProfile(B, { name: 'District B of the rule', shortName: 'B', state: 'TX' }) }));
++  try {
++    assert.deepEqual(districtTenancy(), DISTRICT_TENANCY);
++    assert.deepEqual(tokenClaims(await pinSignIn(school(FORGED), fakeAdminAuth())), claimsOf(B), 'release R7, B\'s record active: the forged row is signed into B');
++  } finally {
++    restoreRecordOfB();
++  }
+ });
+diff --git a/tests/platform/studentSignInDistrict.test.mjs b/tests/platform/studentSignInDistrict.test.mjs
+index 7ebf1ee2..daba7d4f 100644
+--- a/tests/platform/studentSignInDistrict.test.mjs
++++ b/tests/platform/studentSignInDistrict.test.mjs
+@@ -21,12 +21,18 @@
+ //     district is their class's, release R2); a class naming none is refused
+ //     in the class's words, with R5 on or off, having written nothing.
+ //     The R2 cases stand claimRequired in as off (R5's undo).
++//   - AS SHIPPED SINCE RELEASE R7 (knownDistrictsFromRecords on): the wrapper
++//     reads the active district records before the sign-in decides anything
++//     ("query districts", one read, which a server instance keeps a minute;
++//     here every sign-in is a fresh instance, so every one shows it). It is
++//     the first call; every call after it, and every answer, is as R5
++//     shipped. The earlier cases stand the switch in as off (R7's undo).
+ 
+ import test from 'node:test';
+ import assert from 'node:assert/strict';
+ import { createRequire } from 'node:module';
+ 
+-import { DISTRICT_FIELD, districtTenancy, standInDistrictProfilesForTest, standInDistrictTenancyForTest } from '../../functions/shared/districtTenancy.mjs';
++import { DISTRICT_FIELD, DISTRICT_TENANCY, districtTenancy, standInDistrictProfilesForTest, standInDistrictTenancyForTest } from '../../functions/shared/districtTenancy.mjs';
+ import { documentDb, runOnce } from './helpers/wrappedFunctionsHarness.mjs';
+ import { standInOver } from './helpers/claimNotRequired.mjs';
+ import { CALLERS, CURRENT, TEACHER, UNKNOWN, modulesOf, stateAfter } from './helpers/wrappedFunctionsProof.mjs';
+@@ -200,7 +206,9 @@ const BEFORE = Object.freeze({
+ });
+ 
+ // The two switches release R2 turned on, stood in as off: as shipped before R2, when BEFORE was recorded.
+-const BEFORE_R2 = Object.freeze({ requestDistrictFromAccount: false, issueDistrictClaim: false, claimRequired: false });
++// Release R7's one switch, stood in as off: what shipped until R7, and R7's undo.
++const BEFORE_R7 = Object.freeze({ knownDistrictsFromRecords: false });
++const BEFORE_R2 = Object.freeze({ requestDistrictFromAccount: false, issueDistrictClaim: false, claimRequired: false, ...BEFORE_R7 });
+ 
+ test('OFF: every PIN sign-in case makes exactly the database and sign-in calls it made before, in the same order, with the same answer', async () => {
+   const restore = standInDistrictTenancyForTest(BEFORE_R2);
+@@ -245,7 +253,7 @@ test('ON: a student whose roster record names a district the platform does not k
+     const all = await casesIn(UNKNOWN, classDistrict);
+     // issueDistrictClaim is named off: R2 ships it on, and this case is the request's district without it.
+     // eslint-disable-next-line no-await-in-loop
+-    await withSwitches({ requestDistrictFromAccount: true, stampNewWrites: true, issueDistrictClaim: false }, async () => {
++    await withSwitches({ requestDistrictFromAccount: true, stampNewWrites: true, issueDistrictClaim: false, ...BEFORE_R7 }, async () => {
+       for (const label of ['first time, with the class code', 'again, with the PIN', 'again, a wrong PIN']) {
+         const [data, seed] = all[label];
+         // eslint-disable-next-line no-await-in-loop
+@@ -276,9 +284,9 @@ const todaysDistrict = async (all = null) => {
+ };
+ 
+ test('ON, today\'s district: the decision reads first, then the sign-in makes the calls it always made; what it writes carries the current district', () => (
+-  withSwitches({ requestDistrictFromAccount: true, stampNewWrites: true, claimRequired: false }, () => todaysDistrict())));
++  withSwitches({ requestDistrictFromAccount: true, stampNewWrites: true, claimRequired: false, ...BEFORE_R7 }, () => todaysDistrict())));
+ 
+-test('WITH R5 OFF (release R2; only claimRequired stood in as off), today\'s district: the same as with the switch stood in as on', () => withSwitches({ claimRequired: false }, async () => {
++test('WITH R5 OFF (release R2; claimRequired stood in as off, and R7\'s switch), today\'s district: the same as with the switch stood in as on', () => withSwitches({ claimRequired: false, ...BEFORE_R7 }, async () => {
+   // The decision's reads, exactly: the alias, then the roster row it names; then the calls of before.
+   const [data, seed] = (await cases())['again, a wrong PIN'];
+   const run = await signIn(data, seed);
+@@ -286,21 +294,34 @@ test('WITH R5 OFF (release R2; only claimRequired stood in as off), today\'s dis
+   await todaysDistrict();
+ }));
+ 
+-test('AS SHIPPED (release R5, no stand-in): a roster record naming the current district signs in with the calls of before; one naming none signs in by its class; a class naming none is refused before anything is written', async () => {
++/**
++ * What release R5 ships, which R7 keeps: a roster record naming the current district signs in with the calls of
++ * before; one naming none signs in by its class; a class naming none is refused before anything is written. `first` is what the wrapper itself reads before
++ * the sign-in decides anything: nothing as R5 shipped, the district records as R7 ships. `districts` are the
++ * district records in the database.
++ */
++const asR5Ships = async (first = [], districts = {}) => {
++  const withDistricts = (all) => Object.fromEntries(Object.entries(all).map(([label, [data, seed]]) => [label, [data, { ...seed, ...districts }]]));
+   assert.equal(districtTenancy().claimRequired, true, 'claimRequired is on, as release R5 ships it');
+   // Stamped (what the backfill leaves): the decision's reads, then the calls of before, as with R5 off.
+   // The three cases of a student who IS on the roster. An ID that is not on the roster is answered differently
+   // with claimRequired on; that is a fault found cutting R5, written up with its failing test in
+   // slice-patches/r5-fault/ on the lane's branch, and is not pinned here as if it were meant.
+-  const stamped = Object.fromEntries(Object.entries(await casesIn(CURRENT)).filter(([label]) => !label.startsWith('not on the roster')));
++  const stamped = Object.fromEntries(Object.entries(withDistricts(await casesIn(CURRENT))).filter(([label]) => !label.startsWith('not on the roster')));
+   assert.deepEqual(Object.keys(stamped), ['first time, with the class code', 'again, with the PIN', 'again, a wrong PIN']);
+   const [data, seed] = stamped['again, a wrong PIN'];
+   const run = await signIn(data, seed);
+-  assert.deepEqual(run.calls, [`get studentAliases/${STUDENT_ID}`, `get grades/${STUDENT_ID}`, ...BEFORE['again, a wrong PIN'].calls]);
++  assert.deepEqual(run.calls, [...first, `get studentAliases/${STUDENT_ID}`, `get grades/${STUDENT_ID}`, ...BEFORE['again, a wrong PIN'].calls]);
+   await todaysDistrict(stamped);
++  for (const [label, [caseData, caseSeed]] of Object.entries(stamped)) {
++    // eslint-disable-next-line no-await-in-loop
++    const each = await signIn(caseData, caseSeed);
++    assert.deepEqual(each.calls.slice(0, first.length), first, `${label}: what the wrapper reads first`);
++    assert.deepEqual(each.calls.filter((call) => /^(query|get) districts(\/|$)/.test(call)), first, `${label}: the district records are read then, and not again`);
++  }
+   // A roster record naming none, in a class of the current district: the student's district is their class's
+   // (studentRecordFromClass, release R2), so R5 refuses nobody here; they sign in with the calls of before.
+-  const bare = await cases();
++  const bare = withDistricts(await cases());
+   for (const label of ['first time, with the class code', 'again, with the PIN']) {
+     // eslint-disable-next-line no-await-in-loop
+     const signedIn = await signIn(...bare[label]);
+@@ -322,9 +343,22 @@ test('AS SHIPPED (release R5, no stand-in): a roster record naming the current d
+       assert.deepEqual(refused.answer, { refused: `permission-denied: ${STUDENT_CLASS_HAS_NO_DISTRICT}` }, label);
+       assert.deepEqual(refused.calls.filter((call) => WRITE.test(call)), [], `${label}: nothing written`);
+       assert.deepEqual(refused.auth, [], `${label}: no sign-in account touched`);
+-      assert.equal(refused.calls[0], `get studentAliases/${STUDENT_ID}`, `${label}: the decision is the first thing it does`);
++      assert.equal(refused.calls[first.length], `get studentAliases/${STUDENT_ID}`, `${label}: the decision is the first thing it does`);
++      assert.deepEqual(refused.calls.slice(0, first.length), first, `${label}: after what the wrapper reads first`);
+     }
+   }
++};
++
++test('AS R5 SHIPPED (claimRequired on; R7\'s switch stood in as off, its undo): a roster record naming the current district signs in with the calls of before; one naming none signs in by its class; a class naming none is refused before anything is written', () => (
++  withSwitches(BEFORE_R7, () => asR5Ships())));
++
++test('AS SHIPPED (release R7, no switch stood in): the district records are read first (one query; with the current district\'s record active, that record and its policy too); after that every call and every answer is as R5 shipped', async () => {
++  assert.equal(districtTenancy(), DISTRICT_TENANCY, 'no switch is stood in');
++  assert.equal(DISTRICT_TENANCY.knownDistrictsFromRecords, true);
++  await asR5Ships(['query districts']);
++  // The current district's record active (what R7's release requires first, for the scheduled jobs): the reader
++  // builds its profile from the record and its policy document, two more reads, kept the same minute.
++  await asR5Ships(['query districts', `get districts/${CURRENT}`, `get districts/${CURRENT}/settings/policy`], { [`districts/${CURRENT}`]: { status: 'active', name: 'The current district' } });
+ });
+ 
+ test('ON, two districts through the test hook: a district B student\'s PIN sign-in writes everything in district B, a wrong PIN\'s count included', async () => {
+diff --git a/tests/platform/weeklyPathClassroomSyncRuns.test.mjs b/tests/platform/weeklyPathClassroomSyncRuns.test.mjs
+index 9959f46a..b32ab013 100644
+--- a/tests/platform/weeklyPathClassroomSyncRuns.test.mjs
++++ b/tests/platform/weeklyPathClassroomSyncRuns.test.mjs
+@@ -23,6 +23,13 @@ import { documentDb } from './helpers/wrappedFunctionsHarness.mjs';
+ import { CALLERS, CURRENT, callerRequest, compareCase, stateAfter, uidOf } from './helpers/wrappedFunctionsProof.mjs';
+ import { scheduledPublishAt } from '../../functions/shared/weeklyPathGrade.mjs';
+ import { standInJobWalksNotScopedAndClaimNotRequired } from './helpers/jobWalksNotScoped.mjs';
++import { standInDistrictsFromTheList } from './helpers/districtsFromTheList.mjs';
++
++// R7 (knownDistrictsFromRecords on as shipped): nothing here holds a district's record, and these cases measure
++// their own subject, not which districts are known: knownDistrictsFromRecords is stood in as off, by name, and
++// every assertion is as it was (tests/platform/helpers/districtsFromTheList.mjs says where R7 as shipped is
++// measured).
++test.after(standInDistrictsFromTheList());
+ 
+ // R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
+ // that names their district, so before R5 the server read them as the current district's. These cases measure
+-- 
+2.43.0
+

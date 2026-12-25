@@ -1,4 +1,4 @@
-6a4b9e9f1438a06cbf6d9c90d2c8b2623df9b8263036a4a5455ba0d11c705f6b  ./README.md
+0dd648359ebbf73f7124a262aafb180bf313df4abed4f82f243e21dd35f2cf3e  ./README.md
 461860fdd6615a242c22c35f3f41927fe31de275371b76f0fdac56f433ad90e1  ./assignment-read-scope/COUNT-READ-SCOPE-STUDENTS.patch
 1a27f6b8c6a477b8a343d10b3df395261fa7c97968fa7b0981fccdd46249c4dc  ./assignment-read-scope/READ-ASSIGNMENT-READ-SCOPE.patch
 a500bff95e4201d15c820127572cf6baba519c1b693d3a371d23d8a9ea49ab9a  ./assignment-read-scope/REAL-RULES-BROWSER-HARNESS.patch
@@ -37,6 +37,10 @@ b955f578d5befe7b0aa8cbfebbf79baddaa1889cf9c165005a8cdbf930b2fc32  ./r5-fault/res
 87afa6907594ddafba368a6b6a1e814f877bd0652521f059bbbe65791b7f7a72  ./r5-fault/studentIdNotOnRosterUnderClaimRequired.test.mjs
 870c59e29b3e073342adb4a25d9653d9070e18aac5ca2e6ee737145943479ec3  ./r5-measurement/claimRequiredStaffRecord.test.mjs
 1e52d6c3cc3fdbc860f8ad995dda8e052fb736757c28076391b122d83fc5596c  ./r5-measurement/result.txt
+03931ea62df61e39d253977309aa11e1c925c5437f39d07b73c9947cee32492e  ./r5-on-base-seeds/R5.patch
+79548efdee8bf87e8502339c646f7c54b2ed6960a2c7d306710f320943f56466  ./r5-on-base-seeds/emulators.txt
+8f18ab1c1ce83eb4730d58e345a6d7a9ee202b21c6e43f96af7d46b7b8c4172d  ./r5-on-base-seeds/ledger-against-parent.txt
+f37dd0b3939e6ecbc7d0e1aa056a0f4108c5d3cd336e41446c9d19288a570e6d  ./r5-on-base-seeds/the-nine-drivers.diff
 dc29750dc66e919bd2d26be7e6f67e81728095cd503f87da989af62fe1b9f50f  ./r5-on-claims-tip/R5.patch
 4edd3921d4c50cccbaaf49e1a3d80bfac232882a36b79ee3a808c860ec05f61d  ./r5-on-claims-tip/emulators.txt
 5718eec929c7d73d5224b6a2af8a574b454db9873e522d62c93fd13590d8edd9  ./r5-on-claims-tip/first-gate-29-failures.txt
@@ -108,5 +112,9 @@ bb4996a8f1b99f9bb2ec433d023b3a4fad750629a898ffa93dbabdbc8ef17a74  ./r6-q107-meas
 23cfc437058746f5704ecc91f9f6888c783f22738d3bcaea56b407398e9e6886  ./r6t-on-630dbeb6/emulators.txt
 e1084c63cf22b69a7a7575e260dc2980e99665bca5621e0160c6e53a5c7634fb  ./r6t-on-630dbeb6/ledger-against-parent.txt
 a1597316504604b08b3ba4a8fa6b2e613a4aa5c89b056b4fcc6fec295005afab  ./r6t-on-630dbeb6/mutations.txt
+8c6476f30fd6d964b6987edfb29334b68bfbda48ec8f2b10923deffdd0977f11  ./r7-on-r5/R7.patch
+b20f3cc6bf78ae5767ee4196e70126b5b449bdd2dee95f5d9b3ab6b51244763b  ./r7-on-r5/emulators.txt
+e05d3df5978f9ed6d8140120b9fe62f490dafb560ad052ffc109bc362f42f3a3  ./r7-on-r5/journeys.txt
+c741e5c60c2390383fa66054db6a8e63c84fd900ee6bd306318479c397b7ac40  ./r7-on-r5/ledger-against-parent.txt
 b837e39da789256212274847ab89cfd81f6d93f118c831305ad69bf205a93fa2  ./rebuild/build-base.sh
 a71ead8c524177fa2b90299353355e724328c7fecf58512c5cfd985d2e488a84  ./rebuild/union-ledger.py
