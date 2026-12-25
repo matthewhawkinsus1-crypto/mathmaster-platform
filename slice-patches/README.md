@@ -191,14 +191,14 @@ Base: the firm base `0ebb7031917e`, then the places lane's files 21 to 45 at its
 - Audit eight, raised only, there before 46: Enter held down on Calculator can go on into the Scratchpad.
 - The join with the accessibility groups clashes in `newStudentViewBarText.mjs` and two ledger records: whichever lands second is cut again.
 
-## READY WHEN AUDITED: one slip in a secure Test, on main `ec2d0ec5700a` (25 December)
+## READY ON MAIN: one slip in a secure Test, on main `ec2d0ec5700a` (25 December)
 
 In this order, all in #978:
 
 | Step | sha256 | Tree after it | Yes, audit |
 | --- | --- | --- | --- |
 | #978 (`0bbef6a25`) merged with main, no clash | - | `1f8016102b5eeee49d6bc784d51fbc55bb9ac282` | Q403; audit eight TAKE |
-| `SECURE-ONE-SLIP-TEST.patch`, one browser test's timing | `f86399c5007008ddac73cc59ad3a40e00b07552c620c41d3ff35e982def524a3` | `802b647c421d627ad5d42fc87b4c8794e3cab2ff` | tests only (Q288); at audit eight |
+| `SECURE-ONE-SLIP-TEST.patch`, one browser test's timing | `f86399c5007008ddac73cc59ad3a40e00b07552c620c41d3ff35e982def524a3` | `802b647c421d627ad5d42fc87b4c8794e3cab2ff` | tests only (Q288); audit eight TAKE |
 | `SECURE-ONE-SLIP-2.patch` | `0fedc7699972744c2bd3d06e13db0bf11c9d14cf5ef75d2c844450c8918080b2` | `e7bb9f158f44ce0f6c543e1bf03b7df93d06d299` | Q447; audit eight TAKE |
 
 - #978's CI was red in `newStudentViewSecureTest.mjs`, and this lane had not run that script on it: the check sends "window lost focus" 300 ms apart and expects
