@@ -1342,7 +1342,6 @@ export default function TeacherWorkspace({
               // above, so nothing a teacher could see before is unreachable.
               students={activeClass.classId ? studentsInActiveClass : allStudents}
               classes={classes}
-              classPeriods={CLASS_PERIODS}
               courseProfiles={courseProfiles}
               masteryProfilesByStudentId={teacherMasteryProfilesByStudentId}
               assignments={assignments}
@@ -1353,6 +1352,7 @@ export default function TeacherWorkspace({
               onSupportProfileSaved={handleSupportProfileSaved}
               onGenerateIEPReport={openIEPReport}
               isRootAdmin={rootAdminUiEligible}
+              onSelectTab={openTeacherTab}
               onOpenAdministration={() => setTeacherWorkspaceMode('administration')}
               onOpenProfileDrawer={setProfileDrawerStudentId}
               onOpenAssignment={openAssignmentHub}

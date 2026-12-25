@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { buildTopicBrowser, TOPIC_GROUPING } from '../../platform/path/topicBrowser.js';
 import { MASTERY_STATUS_FILLS } from '../../platform/mastery/strandConfig.js';
 import { toneTextColor } from '../../theme/themeColorRoles.js';
+import StudentReads from './StudentReads.jsx';
 
 // BROWSE ALL TOPICS.
 //
@@ -38,14 +39,16 @@ const badge = {
   fontSize: 'calc(13 * var(--mm-px))', fontWeight: 900,
 };
 
-function TopicSkill({ skill, grouping, onChooseSkill, disabled }) {
+function TopicSkill({ skill, grouping, onChooseSkill, disabled, teacherView = false }) {
   // The grouping not chosen, as a line under the name — unless the evidence
   // below already names the unit, which would say it twice.
   const unitInEvidence = Boolean(skill.unitTitle) && skill.evidence.some((item) => item.text.includes(skill.unitTitle));
   const other = grouping === TOPIC_GROUPING.UNIT
     ? (skill.topicTitle ? `Topic · ${skill.topicTitle}` : null)
     : (skill.unitTitle && !unitInEvidence ? `Class unit · ${skill.unitTitle}` : null);
+  // Only the student starts practice (Q459).
   const canStart = skill.launchable && typeof onChooseSkill === 'function';
+  const saysWhy = skill.launchable ? skill.evidence.length > 0 || Boolean(skill.reason) : Boolean(skill.whyNot);
   return (
     <li data-topic-skill={skill.skillId} data-path-state={skill.pathState} style={{ listStyle: 'none', padding: '12px 14px', borderTop: '1px solid var(--mm-border-soft)' }}>
       <div style={{ display: 'flex', gap: 12, alignItems: 'flex-start', flexWrap: 'wrap' }}>
@@ -67,6 +70,7 @@ function TopicSkill({ skill, grouping, onChooseSkill, disabled }) {
             {skill.passCompletedLabel && <span style={{ ...chip, color: 'var(--mm-success-text)' }}>{skill.passCompletedLabel}</span>}
           </div>
           {other && <p style={{ margin: '6px 0 0', fontSize: 'calc(12 * var(--mm-px))', lineHeight: 1.45, color: 'var(--mm-text-muted)', fontWeight: 700 }}>{other}</p>}
+          <StudentReads on={teacherView && saysWhy}>
           {skill.launchable ? (
             skill.evidence.length ? (
               // Named as the map names it: a mastered skill's list is what
@@ -81,6 +85,10 @@ function TopicSkill({ skill, grouping, onChooseSkill, disabled }) {
             <p data-why-not style={{ margin: '6px 0 0', fontSize: 'calc(12.5 * var(--mm-px))', color: skill.blockedBy === 'pacing' ? 'var(--mm-primary-text)' : 'var(--mm-text)', fontWeight: 650, lineHeight: 1.5 }}>
               {skill.whyNot}
             </p>
+          )}
+          </StudentReads>
+          {teacherView && skill.strengthen && (
+            <p style={{ margin: '6px 0 0', fontSize: 'calc(12.5 * var(--mm-px))', color: 'var(--mm-text)', fontWeight: 700 }}>To strengthen first: {skill.strengthen.title}</p>
           )}
         </div>
         {canStart && (
@@ -122,6 +130,7 @@ export function MyMathPathTopicBrowser({
   onChooseSkill = null,
   onBack = null,
   disabled = false,
+  teacherView = false,
 }) {
   const [query, setQuery] = useState('');
   const [groupBy, setGroupBy] = useState(null);
@@ -135,8 +144,8 @@ export function MyMathPathTopicBrowser({
   useEffect(() => { headingRef.current?.focus(); }, []);
 
   const browser = useMemo(() => buildTopicBrowser({
-    courseId, pathOptions, masteryProfilesByTEKS, skillProgressByTEKS, isCovered, groupBy, query,
-  }), [courseId, pathOptions, masteryProfilesByTEKS, skillProgressByTEKS, isCovered, groupBy, query]);
+    courseId, pathOptions, masteryProfilesByTEKS, skillProgressByTEKS, isCovered, groupBy, query, audience: teacherView ? 'teacher' : 'student',
+  }), [courseId, pathOptions, masteryProfilesByTEKS, skillProgressByTEKS, isCovered, groupBy, query, teacherView]);
 
   if (!browser) return null;
 
@@ -155,14 +164,14 @@ export function MyMathPathTopicBrowser({
           onClick={onBack}
           style={{ minHeight: 44, padding: '9px 14px', marginBottom: 12, borderRadius: 9, border: '1px solid var(--mm-border)', background: 'var(--mm-surface)', color: 'var(--mm-primary-text)', fontWeight: 850, cursor: 'pointer' }}
         >
-          ← Back to your path
+          ← Back to {teacherView ? <>the student&apos;s</> : 'your'} path
         </button>
       )}
       <h2 id="topic-browser-title" ref={headingRef} tabIndex={-1} style={{ margin: 0, fontSize: 'calc(24 * var(--mm-px))', color: 'var(--mm-text-strong)', outline: 'none' }}>
         All topics in {browser.courseLabel}
       </h2>
       <p style={{ margin: '4px 0 0', color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.55 }}>
-        Every skill in your course{browser.grouping === TOPIC_GROUPING.UNIT ? ', in the order your class meets each unit' : ', grouped by topic'}.
+        Every skill in {teacherView ? 'the' : 'your'} course{browser.grouping === TOPIC_GROUPING.UNIT ? `, in the order ${teacherView ? 'the' : 'your'} class meets each unit` : ', grouped by topic'}.
         {' '}Open skills can be practised now; the others say why they are not open yet.
       </p>
 
@@ -240,7 +249,7 @@ export function MyMathPathTopicBrowser({
               {open && (
                 <ul id={panelId} style={{ margin: 0, padding: 0 }}>
                   {group.skills.map((skill) => (
-                    <TopicSkill key={skill.skillId} skill={skill} grouping={browser.grouping} onChooseSkill={onChooseSkill} disabled={disabled} />
+                    <TopicSkill key={skill.skillId} skill={skill} grouping={browser.grouping} onChooseSkill={teacherView ? null : onChooseSkill} disabled={disabled} teacherView={teacherView} />
                   ))}
                 </ul>
               )}

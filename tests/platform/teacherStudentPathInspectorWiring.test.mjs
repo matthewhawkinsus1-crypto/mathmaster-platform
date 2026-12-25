@@ -28,3 +28,9 @@ test('teacher read-only mode keeps the CCMR explorer but prevents writes and pra
   assert.match(pathApp, /const visibleTabs = TABS/);
   assert.match(pathApp, /<CCMRHub[\s\S]*readOnly=\{readOnly\}/);
 });
+
+test('the line on the Path tab opens the workspace\'s own Path Simulator screen (Q459)', () => {
+  assert.match(app, /<StudentsRoster[^>]*?(?:=>[^>]*?)*\bonSelectTab=\{openTeacherTab\}/);
+  assert.match(roster, /onOpenPathSimulator=\{onSelectTab \? \(\) => onSelectTab\('simulator'\) : null\}/);
+  assert.match(app, /teacherTab === 'simulator' && \(/);
+});

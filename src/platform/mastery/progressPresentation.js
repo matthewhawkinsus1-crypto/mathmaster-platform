@@ -55,20 +55,24 @@ const changeTile = ({ key, label, now, previous, change, unit = '', note = null 
  *        'starting' — only this week on record: current numbers, no comparison
  *        'ready'    — a comparison, with the baseline it was made against
  */
-export const describeGrowthForStudent = ({ history = null, now = Date.now(), weeksBack = 4 } = {}) => {
+export const describeGrowthForStudent = ({ history = null, now = Date.now(), weeksBack = 4, audience = 'student' } = {}) => {
+  // A teacher reading the student's progress is told the same, about the student (Q459).
+  const teacher = audience === 'teacher';
   const growth = compareMasteryGrowth({ history, now, weeksBack });
   if (!growth.available) {
     if (growth.reason === 'no_history') {
       return {
         state: 'empty',
-        title: 'Your progress over time',
-        message: 'Your progress starts with your next answer. Each week MathMaster keeps a snapshot of your skills, so you can see how far you have come.',
+        title: teacher ? 'Progress over time' : 'Your progress over time',
+        message: teacher
+          ? 'Progress starts with the student\'s next answer. Each week MathMaster keeps a snapshot of their skills, which shows how far they have come.'
+          : 'Your progress starts with your next answer. Each week MathMaster keeps a snapshot of your skills, so you can see how far you have come.',
       };
     }
     const current = growth.current || {};
     return {
       state: 'starting',
-      title: 'Your progress so far',
+      title: teacher ? 'Progress so far' : 'Your progress so far',
       message: 'Check back next week to see how this week compares.',
       tiles: [
         changeTile({ key: 'mastered', label: 'Skills mastered', now: current.mastered ?? 0, previous: null, change: null }),
@@ -90,7 +94,7 @@ export const describeGrowthForStudent = ({ history = null, now = Date.now(), wee
     noRecentPractice: growth.noRecentPractice,
     // Only possible against a weeks-ago baseline: the newest snapshot is that old.
     message: growth.noRecentPractice
-      ? `No practice has been recorded in the last ${growth.weeksBack} weeks. Your next session picks up from here.`
+      ? `No practice has been recorded in the last ${growth.weeksBack} weeks. ${teacher ? 'The student\'s' : 'Your'} next session picks up from here.`
       : null,
     tiles: [
       changeTile({
@@ -103,7 +107,7 @@ export const describeGrowthForStudent = ({ history = null, now = Date.now(), wee
         // Like for like, and saying so: a skill started since then begins low
         // and would otherwise read as going backwards.
         note: growth.sameSkills.count
-          ? `On the ${plural(growth.sameSkills.count, 'skill')} you had started by then`
+          ? `On the ${plural(growth.sameSkills.count, 'skill')} ${teacher ? 'the student' : 'you'} had started by then`
           : null,
       }),
       changeTile({
@@ -121,6 +125,8 @@ export const describeGrowthForStudent = ({ history = null, now = Date.now(), wee
     newSkills: growth.newSkills.map((code) => ({ code, label: studentLabelForTeks(code) })),
   };
 };
+
+export const describeGrowthForTeacher = (input) => describeGrowthForStudent({ ...input, audience: 'teacher' });
 
 const weekStatus = (week) => {
   if (!week.hasGoal) return { key: 'noGoal', label: week.current ? 'Not set yet' : 'No goal' };

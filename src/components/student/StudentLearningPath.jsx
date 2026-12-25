@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { buildPathMap, explainPacing } from '../../platform/path/pathMap.js';
 import PracticeAsMenu from './PracticeAsMenu.jsx';
+import StudentReads from './StudentReads.jsx';
 import MyMathPathTopicBrowser from './MyMathPathTopicBrowser.jsx';
 import {
   describeCoursePathPass,
@@ -57,9 +58,10 @@ const whyLabel = (blockedBy) => (
         : 'Why this comes first'
 );
 
-function PathNode({ node, onChoose, practiceAs, disabled = false, passProgress = null }) {
+function PathNode({ node, onChoose, practiceAs, disabled = false, passProgress = null, teacherView = false }) {
   const [showWhy, setShowWhy] = useState(false);
-  const clickable = node.selectable && typeof onChoose === 'function' && !disabled;
+  // Only the student starts practice: a teacher's view of their Path draws no Start (Q459).
+  const clickable = !teacherView && node.selectable && typeof onChoose === 'function' && !disabled;
   // A retention check is a two-question check, not a practice round, so its
   // card carries no Level badge and its button says what it starts.
   const retentionCheck = Boolean(node.isRetentionCheck);
@@ -117,7 +119,8 @@ function PathNode({ node, onChoose, practiceAs, disabled = false, passProgress =
         </div>
       )}
 
-      {!pass.hasCompletedPass && pass.levelLabel && node.selectable && !disabled && (
+      {/* A teacher's view does not read the student's levels, so it names none. */}
+      {!teacherView && !pass.hasCompletedPass && pass.levelLabel && node.selectable && !disabled && (
         <div style={{ margin: '4px 0 9px', color: 'var(--mm-primary-text)', fontSize: 'calc(11.5 * var(--mm-px))', fontWeight: 850 }}>
           {pass.levelLabel}
         </div>
@@ -136,6 +139,7 @@ function PathNode({ node, onChoose, practiceAs, disabled = false, passProgress =
           list restates the engine's reason with what drove it, so it replaces
           the reason rather than repeating it. Blocked cards keep their reason
           and their own "why" disclosure; a retention check keeps its own. */}
+      <StudentReads on={teacherView}>
       {showEvidence ? (
         <div data-recommendation-evidence style={{ margin: '0 0 10px' }}>
           {/* A mastered card is not suggested: its heading says what the
@@ -181,7 +185,17 @@ function PathNode({ node, onChoose, practiceAs, disabled = false, passProgress =
           {node.strengthen.leadIn}
         </p>
       )}
-      {node.strengthen && (
+      </StudentReads>
+      {node.strengthen && teacherView && (
+        <div style={{ ...cardStyle(node.strengthen.tone, false), marginBottom: 8, padding: '10px 12px' }}>
+          <span aria-hidden="true">{node.strengthen.symbol}</span>{' '}
+          <strong>{node.strengthen.title}</strong>{' '}
+          <span style={{ fontSize: 'calc(11 * var(--mm-px))', fontWeight: 800, color: toneTextColor(node.strengthen.tone), textTransform: 'uppercase' }}>
+            {node.strengthen.statusLabel}
+          </span>
+        </div>
+      )}
+      {node.strengthen && !teacherView && (
         // The repair, not the blocked skill: the student cannot work on the
         // blocked one, so offering it would be an invitation to fail.
         <button
@@ -227,7 +241,7 @@ function PathNode({ node, onChoose, practiceAs, disabled = false, passProgress =
   );
 }
 
-function PathSection({ title, note, nodes, onChoose, practiceAs, disabled = false, skillProgressByTEKS = {}, footer = null }) {
+function PathSection({ title, note, nodes, onChoose, practiceAs, disabled = false, skillProgressByTEKS = {}, footer = null, teacherView = false }) {
   if (!nodes.length) return null;
   return (
     <section style={section}>
@@ -242,6 +256,7 @@ function PathSection({ title, note, nodes, onChoose, practiceAs, disabled = fals
             practiceAs={practiceAs}
             disabled={disabled}
             passProgress={skillProgressByTEKS[node.code] || null}
+            teacherView={teacherView}
           />
         ))}
       </div>
@@ -300,6 +315,8 @@ export const StudentLearningPath = ({
   // their evidence from these ("58% from 6 questions"), and the topic browser
   // shows each skill's mastery status from them.
   masteryProfilesByTEKS = null,
+  // A teacher is looking at this student's Path: it speaks to them, and offers no Start (Q459).
+  teacherView = false,
 }) => {
   // The map is a handful of nearby cards; "Browse all topics" is the rest of
   // the course, in the same tab and through the same launcher.
@@ -343,10 +360,11 @@ export const StudentLearningPath = ({
   if (!pathOptions) {
     return (
       <section style={{ ...section, maxWidth: 940, margin: '24px auto' }}>
-        <h3 style={sectionHeading}>Your path</h3>
+        <h3 style={sectionHeading}>{teacherView ? <>The student&apos;s path</> : 'Your path'}</h3>
         <p style={{ margin: 0, color: 'var(--mm-text-muted)', fontSize: 'calc(14 * var(--mm-px))', lineHeight: 1.6 }}>
-          MathMaster is still resolving your course and learning path. If this remains here, your class assignment needs
-          to be checked by your teacher or administrator.
+          {teacherView
+            ? <>MathMaster is still working out this student&apos;s course and learning path. If this stays here, check which class the student is in.</>
+            : 'MathMaster is still resolving your course and learning path. If this remains here, your class assignment needs to be checked by your teacher or administrator.'}
         </p>
       </section>
     );
@@ -372,6 +390,7 @@ export const StudentLearningPath = ({
         isCovered={isCovered}
         onChooseSkill={choose}
         disabled={freeChoiceLocked}
+        teacherView={teacherView}
         onBack={() => { returningFromBrowser.current = true; setView('path'); }}
       />
     );
@@ -391,10 +410,11 @@ export const StudentLearningPath = ({
   if (!map || map.isEmpty) {
     return (
       <section style={{ ...section, maxWidth: 940, margin: '24px auto' }}>
-        <h3 style={sectionHeading}>Your path</h3>
+        <h3 style={sectionHeading}>{teacherView ? <>The student&apos;s path</> : 'Your path'}</h3>
         <p style={{ margin: '0 0 12px', color: 'var(--mm-text-muted)', fontSize: 'calc(14 * var(--mm-px))', lineHeight: 1.6 }}>
-          Nothing is open on your path just yet. Try a practice session from your mastery overview to build some
-          evidence, or browse every topic in your course to see what is coming.
+          {teacherView
+            ? <>Nothing is open on the student&apos;s path just yet. Browse every topic in the course to see what is coming.</>
+            : 'Nothing is open on your path just yet. Try a practice session from your mastery overview to build some evidence, or browse every topic in your course to see what is coming.'}
         </p>
         {browseButton}
       </section>
@@ -405,13 +425,13 @@ export const StudentLearningPath = ({
     <div style={{ maxWidth: 940, margin: '0 auto', padding: '20px 16px 40px' }}>
       <header style={{ textAlign: 'left', marginBottom: 14, display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'flex-start', justifyContent: 'space-between' }}>
         <div style={{ flex: '1 1 260px', minWidth: 0 }}>
-          <h2 style={{ margin: 0, fontSize: 'calc(24 * var(--mm-px))', color: 'var(--mm-text-strong)' }}>Your path</h2>
+          <h2 style={{ margin: 0, fontSize: 'calc(24 * var(--mm-px))', color: 'var(--mm-text-strong)' }}>{teacherView ? <>The student&apos;s path</> : 'Your path'}</h2>
           <p style={{ margin: '4px 0 0', color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.55 }}>
             <strong>{map.masteredCount} of {map.totalSkills}</strong> skills mastered.
             {passSummary.totalCompletedPasses > 0 && (
               <> · <strong>{passSummary.totalCompletedPasses}</strong> practice {passSummary.totalCompletedPasses === 1 ? 'round' : 'rounds'} done across <strong>{passSummary.completedSkillCount}</strong> {passSummary.completedSkillCount === 1 ? 'skill' : 'skills'}.</>
             )}
-            {map.pacingIsProvisional ? ' Your class position is provisional, so timing may shift.' : ''}
+            {map.pacingIsProvisional ? ` ${teacherView ? 'The' : 'Your'} class position is provisional, so timing may shift.` : ''}
           </p>
         </div>
         {browseButton}
@@ -436,15 +456,17 @@ export const StudentLearningPath = ({
         practiceAs={practiceAs}
         disabled={freeChoiceLocked}
         skillProgressByTEKS={skillProgressByTEKS}
+        teacherView={teacherView}
       />
       <PathSection
-        title="Also open to you"
-        note={'Pick any of these. They stay open even when something else needs work first.'}
+        title={teacherView ? 'Also open to the student' : 'Also open to you'}
+        note={teacherView ? 'The student can pick any of these, even when something else needs work first.' : 'Pick any of these. They stay open even when something else needs work first.'}
         nodes={map.branches}
         onChoose={choose}
         practiceAs={practiceAs}
         disabled={freeChoiceLocked}
         skillProgressByTEKS={skillProgressByTEKS}
+        teacherView={teacherView}
       />
       <PathSection
         title="Needs support"
@@ -454,6 +476,7 @@ export const StudentLearningPath = ({
         practiceAs={practiceAs}
         disabled={freeChoiceLocked}
         skillProgressByTEKS={skillProgressByTEKS}
+        teacherView={teacherView}
       />
       <PathSection
         title="Coming up next"
@@ -462,36 +485,40 @@ export const StudentLearningPath = ({
         practiceAs={practiceAs}
         disabled={freeChoiceLocked}
         skillProgressByTEKS={skillProgressByTEKS}
+        teacherView={teacherView}
       />
       <PathSection
         title="Challenge"
-        note="Ahead of your class, and earned."
+        note={`Ahead of ${teacherView ? 'the' : 'your'} class, and earned.`}
         nodes={map.challenge}
         onChoose={choose}
         practiceAs={practiceAs}
         disabled={freeChoiceLocked}
         skillProgressByTEKS={skillProgressByTEKS}
+        teacherView={teacherView}
       />
       {/* Retention sits between "mastered" and "current": it is work on a skill
           the student has already shown, offered briefly and with a reason, so it
           does not read as the platform having forgotten. */}
       <PathSection
         title="Quick retention check"
-        note="You have already shown these. A couple of questions is enough to keep them counted."
+        note={`${teacherView ? 'The student has' : 'You have'} already shown these. A couple of questions is enough to keep them counted.`}
         nodes={map.retentionDue}
         onChoose={choose}
         practiceAs={practiceAs}
         disabled={freeChoiceLocked}
         skillProgressByTEKS={skillProgressByTEKS}
+        teacherView={teacherView}
       />
       <PathSection
         title="Mastered"
-        note={'Yours already. You can practise any of them again whenever you want to.'}
+        note={teacherView ? 'Mastered already. The student can practise any of them again.' : 'Yours already. You can practise any of them again whenever you want to.'}
         nodes={masteredView.visible}
         onChoose={choose}
         practiceAs={practiceAs}
         disabled={freeChoiceLocked}
         skillProgressByTEKS={skillProgressByTEKS}
+        teacherView={teacherView}
         footer={<MasteredToggle view={masteredView} onToggle={() => setShowAllMastered((current) => !current)} />}
       />
     </div>

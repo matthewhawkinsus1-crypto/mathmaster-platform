@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import MyMathPathWheel, { RETENTION_CHECK_RECOMMENDED, levelOf } from './MyMathPathWheel.jsx';
 import { wheelSwatchStyle } from './wheelFills.js';
 import SkillDetailCardModal from './SkillDetailCardModal.jsx';
+import StudentReads from './StudentReads.jsx';
 import RetentionQuickCheckBanner from './RetentionQuickCheckBanner.jsx';
 import { evaluateStudentRetentionSchedule } from '../../platform/retention/retentionScheduler.js';
 import { DEFAULT_MASTERY_COURSE_ID, MASTERY_STATUS_COLORS, masteryCourseLabel } from '../../platform/mastery/strandConfig.js';
@@ -77,7 +78,7 @@ export const MyMathPathDashboard = ({
         <p style={{ margin: '5px 0 0', color: 'var(--mm-text-muted)' }}>{teacherView ? courseLabel : `Your ${courseLabel}`} skills, and what to work on next.</p>
       </header>
 
-      <RetentionQuickCheckBanner pendingProbes={report.pendingProbes} onLaunchQuickCheck={onStartSession} />
+      <RetentionQuickCheckBanner pendingProbes={report.pendingProbes} onLaunchQuickCheck={onStartSession} teacherView={teacherView} />
 
       {/* THE WEEK COMES FIRST. A student opening MathMaster asks one question —
           what should I do now — and the skills map, useful as it is, answers a
@@ -112,7 +113,7 @@ export const MyMathPathDashboard = ({
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 300px), 1fr))', gap: '22px', alignItems: 'start' }}>
         <div style={{ minWidth: 0, padding: '18px', border: '1px solid var(--mm-border)', borderRadius: '12px', background: 'var(--mm-surface)' }}>
           <h2 style={{ margin: '0 0 10px', fontSize: 'calc(18 * var(--mm-px))', color: 'var(--mm-text)', textAlign: 'left' }}>{teacherView ? 'Skills map' : 'Your skills map'}</h2>
-          <MyMathPathWheel masteryProfilesByTEKS={masteryProfilesByTEKS} skillProgressByTEKS={skillProgressByTEKS} onSelectTEKS={setSelectedTeks} courseId={courseId} />
+          <MyMathPathWheel masteryProfilesByTEKS={masteryProfilesByTEKS} skillProgressByTEKS={skillProgressByTEKS} onSelectTEKS={setSelectedTeks} courseId={courseId} teacherView={teacherView} />
         </div>
 
         <div style={{ display: 'grid', gap: '13px' }}>
@@ -126,18 +127,22 @@ export const MyMathPathDashboard = ({
                     sentence the Path map's retention card uses. A hand-written
                     fallback here would be a second voice explaining a decision
                     it did not make. */}
-                <p style={{ margin: '0 0 16px', color: 'var(--mm-text-muted)', fontSize: 'calc(14 * var(--mm-px))' }}>
+                <StudentReads on={teacherView}>
+                <p style={{ margin: teacherView ? 0 : '0 0 16px', color: 'var(--mm-text-muted)', fontSize: 'calc(14 * var(--mm-px))' }}>
                   {focus.isRetentionCheck
                     ? (focus.concern ? RETENTION_REASON.concern : RETENTION_REASON.due)
                     : activeProfile?.recommendation?.reason
                       || focusReason
                       || 'Practice here builds the evidence your path is waiting on.'}
                 </p>
-                <button type="button" onClick={() => onStartSession?.(focus.teksCode, focus.launch)} style={{ width: '100%', minHeight: 44, padding: '11px 15px', border: 0, borderRadius: '7px', background: '#1a73e8', color: '#fff', fontWeight: 900, cursor: 'pointer' }}>{focus.buttonLabel}</button>
+                </StudentReads>
+                {!teacherView && <button type="button" onClick={() => onStartSession?.(focus.teksCode, focus.launch)} style={{ width: '100%', minHeight: 44, padding: '11px 15px', border: 0, borderRadius: '7px', background: '#1a73e8', color: '#fff', fontWeight: 900, cursor: 'pointer' }}>{focus.buttonLabel}</button>}
               </>
             ) : (
               <p style={{ margin: '7px 0 0', color: 'var(--mm-text-muted)', fontSize: 'calc(14 * var(--mm-px))' }}>
-                Choose any part of the wheel to practise. Your Path will suggest a focus once your class position is set.
+                {teacherView
+                  ? 'Choose any part of the wheel to see its skills. A focus is suggested once the class position is set.'
+                  : 'Choose any part of the wheel to practise. Your Path will suggest a focus once your class position is set.'}
               </p>
             )}
           </div>
@@ -179,6 +184,7 @@ export const MyMathPathDashboard = ({
           pathOptions={pathOptions}
           assessmentContext={assessmentContext}
           onPracticeAs={onPracticeAs}
+          teacherView={teacherView}
           onClose={() => setSelectedTeks(null)}
           onStartPractice={(code, options) => { setSelectedTeks(null); onStartSession?.(code, options); }}
         />
