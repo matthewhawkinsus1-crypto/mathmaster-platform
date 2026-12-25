@@ -4,6 +4,33 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## OWNER'S ANSWERS
+
+The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.md`), given in the lanes lead's chat on 2026-12-25 by pressing a button on each question; the words in quotation marks are the button he pressed, verbatim, and each question was shown to him with the digest's lines. By the integrator's note of 15:55: a yes here is a yes to BUILD; the yes to merge is still asked by the integrator, by number, once the work is green. Rows are added as he answers; times are UTC from the clock when the answer came back.
+
+| Group or question | Time | His words | What it covers |
+| --- | --- | --- | --- |
+| 1 | 15:59 UTC 25 Dec | "Yes to group 1 (Recommended)" (button) | O32, O18, O33, O38: yes |
+| 2 | 16:00 UTC 25 Dec | "Yes to group 2 (Recommended)" (button) | O77, O64, O67, O66, O35, O70, O68, O50, O51, O71, O69, O26 (four parts), O44, O28 (four sentences), O13, O45, O4, O23, O25: yes |
+| 3 | 16:00 UTC 25 Dec | "Yes to group 3 (Recommended)" (button) | O76, O82, O63, O65, O62, O49, O48, O47, O75, O30, O16, O46: yes |
+| 4 | 16:00 UTC 25 Dec | "Yes to group 4 (Recommended)" (button) | O40, O80, O79, O78, O2, O81, O6 (not its strip), O20, O59, O31, O22, O43, O72, O15: yes |
+| 5 | 16:02 UTC 25 Dec | "Yes to group 5 (Recommended)" (button) | O42, O5, O41, O11, O34 first half, O53, O9 second half (solver setting locked once students have work), O37: yes |
+| O9, first half | 16:02 UTC 25 Dec | "1·w not finished (Recommended)" (button), to: "an equation should count as solved only when the letter stands alone (so w + 0 = 5, w/1 = 5 and -(-w) = 5 are not finished yet). Should 1 times the letter (1·w = 5) also count as not finished yet?" | the LETTER pair as first cut: yes |
+| 6 | 16:02 UTC 25 Dec | "Yes to group 6 (Recommended)" (button) | O61, O8, O57, O60 (once its audit passes), O27: yes |
+| 7 | 16:02 UTC 25 Dec | "Yes to group 7 (Recommended)" (button) | U1 to U10 as recommended (U2: lessons already due; U9: build now; U10: later, last column) |
+| 8 | 16:03 UTC 25 Dec | "Yes to group 8 (Recommended)" (button) | F1 to F7, F10, F11, F12 as recommended |
+| 9 | 16:03 UTC 25 Dec | "Yes to group 9 (Recommended)" (button) | S1, S2, S5, D1 to D6, V2, V3, V5 as recommended; a lawyer still reads the papers |
+| 10 | 16:06 UTC 25 Dec | "Yes, leave all six (Recommended)" (button) | U11, F8, F9, O26 last part, S3, S4: leave as it is |
+| 11, O21 | 16:06 UTC 25 Dec | "Put it in the line (Recommended)" (button) | patch L, not C |
+| 11, O6 the strip | 16:06 UTC 25 Dec | "Keep the sheet, no strip" (button) | no strip |
+| 11, O28 one word | 16:06 UTC 25 Dec | "\"question pattern\" (Recommended)" (button) | "question pattern" |
+| 11, O36 | 16:08 UTC 25 Dec | "Leave it, as row 417 says" (button) | the choice stays on the list and points to Curriculum Pacing, as approved for row 417 |
+| 11, O29 | 16:08 UTC 25 Dec | "Show it" (button) | the STAAR review lesson may be shown in demos and films as it is |
+| O84 (new) | 16:08 UTC 25 Dec | "Yes to O84 (Recommended)" (button), to: "…May we merge the fix that keeps Submit on and the scratchpad open? Nothing else a person sees changes." | own numbers keep the answer: yes |
+| O85 (new) | 16:08 UTC 25 Dec | "Yes to O85 (Recommended)" (button), to: "…May a held key count as one violation? Two separate presses still count as two." | Discipline Tracker held key: yes |
+
+Not yet asked: O86 (new: boxes of 16px on an iPhone in the new teacher view); the new lanes' own questions (the coordinator lane's four, the teacher-view walk's W1 and W2, and others as they come); the three ASVAB fixes without a number and O23's four smaller points; and group 12, seven private questions (O1, O10, O17, O24, O34's second half, O39, V1), which are asked in chat and whose answers are recorded here by number only.
+
 ## 15:41 UTC on 2026-12-25: THE OWNER-QUESTIONS DIGEST IS HERE: `docs/handoffs/lanes/owner-questions-digest.md` on this branch
 
 Twelve groups, 108 questions, written so "yes to group 3" is a complete answer; 7 dropped as answered or overtaken by main (O3, O14, O19, O54, O55, O56, V4), each with its reason at the foot. Groups 1 to 9 are yes-groups; group 10 is "leave as it is"; group 11 is "one or the other" (no recommendation was on my board for O6's strip, O29 and O36, so "yes" there means the cautious side, and the page says so); **group 12 is seven private questions by number only (O1, O10, O17, O24, O34's second half, O39, V1), which I ask the owner in this chat, not on a page.** Checked by its lane against the decisions page through Q524 and main `bbd2fce5a9fd`; not every question was searched on main. Source: `claude/lane-owner-questions-digest` at `c1f9ab0c4ee4`. My lanes build on the recommendations meanwhile and mark each patch owner-gated.
