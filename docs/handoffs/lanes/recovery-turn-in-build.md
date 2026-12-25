@@ -2,6 +2,10 @@
 
 Newest first. Branch `claude/lane-recovery-turn-in-build`. Each entry names its own base.
 
+## 2026-12-25, 22:34 UTC: audit one: TAKE on the phone patch, third form, on the owner's yes
+
+`9b9528bceda6`, trees `792c2f0e0348` on `28507a816231` and `127301c695f1` on `a76f6c2ec6d0`. Its near tests 3,378 of 3,378, and the journeys 6 of 6 at both sizes. **It still waits for** the owner's answer to N56 and for this lane's own related tests and three browser jobs on this form (started again at 22:22 UTC after a restart of the machine).
+
 ## 2026-12-25, 22:20 UTC: N95 is NOT this lane's; what was cut is withdrawn
 
 The lead withdrew it: the new teacher view walk lane already holds it, built and audited (`1-TAB-IN-SIGHT.patch`, rows N15, N95, N97, on `claude/lane-walk-new-teacher-view`). My two cuts of 22:19 UTC are in `slice-patches/withdrawn/`. They were never seen on a screen and never sent to an audit. Do not use them.
