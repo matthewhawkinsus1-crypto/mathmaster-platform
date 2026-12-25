@@ -1,4 +1,8 @@
 [
+{"key":"10c697fec3e90ba1","at":"+30","box":"c","what":"Worksheet lane, patch 7: the lines a sort card's graph is drawn from move, word for word, to sortCardGraph.js, so the board and the printed sheet draw from one place. The board is the same. Test: openSortStudentClarity.test.mjs."},
 {"key":"2d643db4e272fa93","at":"+13","box":"a","what":"GREYED-SUBMIT-IS-REACHABLE, on BLANK-SUBMIT-SPENDS-NO-TRY (docs/plans/switch-ledger/notes/greyed-submit-is-reachable.md): with nothing entered Submit is closed, can be reached by Tab and says why"},
-{"key":"c703da811458a2b1","at":"+517","box":"a","what":"GREYED-SUBMIT-IS-REACHABLE, on BLANK-SUBMIT-SPENDS-NO-TRY (docs/plans/switch-ledger/notes/greyed-submit-is-reachable.md): with nothing entered Submit is closed, can be reached by Tab and says why"}
+{"key":"72713ca35531de41","at":"+5,0","box":"c","what":"Worksheet lane, patch 7: the lines a sort card's graph is drawn from move, word for word, to sortCardGraph.js, so the board and the printed sheet draw from one place. The board is the same. Test: openSortStudentClarity.test.mjs."},
+{"key":"956f4e893f6c1b66","at":"+34,0","box":"c","what":"Worksheet lane, patch 7: the lines a sort card's graph is drawn from move, word for word, to sortCardGraph.js, so the board and the printed sheet draw from one place. The board is the same. Test: openSortStudentClarity.test.mjs."},
+{"key":"c703da811458a2b1","at":"+517","box":"a","what":"GREYED-SUBMIT-IS-REACHABLE, on BLANK-SUBMIT-SPENDS-NO-TRY (docs/plans/switch-ledger/notes/greyed-submit-is-reachable.md): with nothing entered Submit is closed, can be reached by Tab and says why"},
+{"key":"e33c5d3efe825093","at":"+36,0","box":"c","what":"Worksheet lane, patch 7: the lines a sort card's graph is drawn from move, word for word, to sortCardGraph.js, so the board and the printed sheet draw from one place. The board is the same. Test: openSortStudentClarity.test.mjs."}
 ]

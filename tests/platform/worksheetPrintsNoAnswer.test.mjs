@@ -18,7 +18,13 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseAssignmentBlueprintText } from '../../src/assignmentBlueprint.js';
 import { teacherWorksheetEntries } from '../../src/platform/resources/teacherAssignmentWorksheetExport.js';
-import { printableQuestionFromResolved } from '../../src/platform/resources/assignmentWorksheetPdfModel.js';
+import { assignmentWorksheetModel, printableQuestionFromResolved } from '../../src/platform/resources/assignmentWorksheetPdfModel.js';
+import { printedParts } from '../../src/platform/resources/assignmentWorksheetParts.js';
+import { printedModels } from '../../src/platform/resources/assignmentWorksheetModels.js';
+import { printedCards } from '../../src/platform/resources/assignmentWorksheetCards.js';
+import { withShuffledSortCards } from '../../src/platform/workflow/sortCardOrder.js';
+import { printedWorkspaces } from '../../src/platform/resources/assignmentWorksheetWorkspaces.js';
+import { executableSource } from './helpers/sourceContract.mjs';
 import { auditWorksheetPrintQuestion } from '../../src/platform/preflight/worksheetPrintPreflight.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
@@ -60,15 +66,26 @@ test('every built-in lesson is read', () => {
   assert.ok(everyQuestion.length >= 2 * 1729, `${everyQuestion.length} questions`);
 });
 
+// The screen settles the order of a sort's cards before anything is drawn. It
+// keeps the written order where any of the question's words, its worked
+// solution's too, name a card by number, so the order is settled first here.
+const asOnScreen = (question) => {
+  const { workflow, ...rest } = withShuffledSortCards(question);
+  return workflow ? { ...rest, workflow: workflow.map((stage) => ({ ...stage, cardOrder: 'shuffled' })) } : question;
+};
+
 test('a student sheet is the same with the whole key taken out of the question', () => {
   const leaks = [];
   const noKey = [];
-  everyQuestion.forEach(({ question, where }) => {
+  everyQuestion.forEach(({ question: written, where }) => {
+    const question = asOnScreen(written);
     const removed = [];
     const blind = withoutKey(question, removed);
     if (!removed.length && !KEY_IS_WORKED_OUT.has(question.type)) noKey.push(where);
     try {
-      assert.deepEqual(printableQuestionFromResolved(question), printableQuestionFromResolved(blind));
+      // A transformation question's screen draws its function or target, so the sheet does (worksheetGivesRoomToDraw.test.mjs holds which).
+      const whole = { partsOf: (asked) => ({ ...printedParts(asked), ...printedCards(asked), ...printedModels(asked) }), ...(question.type === 'transformationsLab' ? {} : { workspacesOf: printedWorkspaces }) };
+      assert.deepEqual(printableQuestionFromResolved(question, whole), printableQuestionFromResolved(blind, whole));
     } catch {
       leaks.push(where);
     }
@@ -83,6 +100,19 @@ const SHOWN_ON_SCREEN = new Set(['stepAlgebra', 'systemsWorkspace', 'matrixLab']
 const plain = (text) => String(text ?? '')
   .replace(/[−–]/g, '-').replace(/\\le(?:q)?(?![a-z])/g, '≤').replace(/\\ge(?:q)?(?![a-z])/g, '≥')
   .replace(/\\left|\\right/g, '').replace(/[\s$\\{}*]/g, '').toLowerCase();
+
+test('a "Given" box says each relation once, and calls an inequality one', () => {
+  let inequalities = 0;
+  everyQuestion.forEach(({ question, where }) => {
+    const givens = printableQuestionFromResolved(question).givens.map((line) => /^([A-Za-z]+(?: \d+)?): (.*)$/.exec(line)?.slice(1) || ['', line]);
+    assert.equal(new Set(givens.map(([, relation]) => plain(relation))).size, givens.length, `${where}: ${givens.join(' | ')}`);
+    givens.forEach(([name, relation]) => {
+      if (/^Equation$|^Inequality$/.test(name)) assert.equal(name === 'Inequality', /[<>≤≥]/.test(plain(relation)), `${where}: ${name}: ${relation}`);
+      if (name === 'Inequality') inequalities += 1;
+    });
+  });
+  assert.ok(inequalities >= 2 * 42, `${inequalities} inequalities`);
+});
 
 test('a "Given" line says only what the student is given', () => {
   const unsaid = [];
@@ -104,4 +134,15 @@ test('a number line question that leaves its inequality to the student still pas
   // An inequality to solve is still printed, and still required by the check.
   const solve = { type: 'stepAlgebra', prompt: 'Solve the inequality.', inequalityText: '2x + 1 < 7' };
   assert.deepEqual(printableQuestionFromResolved(solve).givens, ['Inequality: $2x + 1 < 7$']);
+  // The sheet always prints that line, so no question can show the check still
+  // asks for it: only its own words can.
+  const check = executableSource(readFileSync(new URL('../../src/platform/preflight/worksheetPrintPreflight.js', import.meta.url), 'utf8'));
+  assert.match(check, /\|\| \(clean\(question\.inequalityText \|\| question\.inequality\) && !isNumberLineType\(/);
+});
+
+test('a finished student sheet holds no answer and no solution line, whatever its questions hold', () => {
+  const question = { type: 'algebra', prompt: 'Solve.', expected: 'ANSWER', workedSolution: ['SOLUTION'], solutionReview: { answerSummary: 'ANSWER', reasoning: ['SOLUTION'] } };
+  const sheet = (outputMode) => JSON.stringify(assignmentWorksheetModel({ entries: [{ question }], outputMode }));
+  assert.doesNotMatch(sheet('student'), /ANSWER|SOLUTION|answerLines|solutionLines/);
+  assert.match(sheet('teacher'), /ANSWER.*SOLUTION/);
 });

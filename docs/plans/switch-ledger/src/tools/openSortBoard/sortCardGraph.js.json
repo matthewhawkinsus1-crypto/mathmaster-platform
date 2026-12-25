@@ -1,0 +1,3 @@
+[
+{"key":"a2277f6cc032959a","at":"+1,40 (added)","box":"c","what":"Worksheet lane, patch 7: the lines a sort card's graph is drawn from move, word for word, to sortCardGraph.js, so the board and the printed sheet draw from one place. The board is the same. Test: openSortStudentClarity.test.mjs."}
+]

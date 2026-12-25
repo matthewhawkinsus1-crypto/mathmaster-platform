@@ -274,7 +274,8 @@ export const structuredGivenLinesFromResolvedQuestion = (question = {}) => {
   // with no equation to solve. A generated equation is engine text with
   // explicit products, `(5/4) * x`; paper shows `(5/4)x`.
   const equation = clean(question.equation || question.equationLatex).replace(/\s*\*\s*(?=[A-Za-z(])/g, '');
-  if (equation) add(mathLine('Equation', equation));
+  // An inequality is called one; it was printed twice, once as an equation.
+  if (equation) add(mathLine(/[<>≤≥]|\\(?:l|g)(?:e|eq|t)(?![a-zA-Z])/.test(equation) ? 'Inequality' : 'Equation', equation));
   if (question.expression && question.expression !== question.equation) add(mathLine('Expression', question.expression));
   // A Matrix Lab modeling question hides its system (showEquations: false):
   // writing it from the words is the task, so the paper never prints it.
@@ -357,7 +358,8 @@ const graphHasDrawing = (graph = {}) => (
 );
 
 const graphBounds = (question = {}) => {
-  const graph = isObject(question.graph) ? question.graph : {};
+  // Graphing2's window is its `graphBounds`; the others write theirs in `graph`.
+  const graph = isObject(question.graph) ? question.graph : isObject(question.graphBounds) ? question.graphBounds : {};
   return {
     xMin: Number.isFinite(Number(graph.xMin)) ? Number(graph.xMin) : -10,
     xMax: Number.isFinite(Number(graph.xMax)) ? Number(graph.xMax) : 10,
@@ -392,7 +394,7 @@ export const printableVisualsFromResolvedQuestion = (question = {}, { includeAns
   if (isObject(question.figure)) visuals.push({ kind: 'figure', figure: question.figure });
 
   const table = safeTable(question.table);
-  if (table) visuals.push({ kind: 'table', table });
+  if (table) visuals.push({ kind: 'table', table, ...(clean(question.tableCaption) ? { caption: clean(question.tableCaption) } : {}) });
   // The named matrices a question shows (a Matrix Lab question, or any
   // question carrying `matrices`), drawn with their brackets and labels.
   const matrixItems = readDisplayMatrices(question);
@@ -411,7 +413,8 @@ export const printableVisualsFromResolvedQuestion = (question = {}, { includeAns
     visuals.push(includeAnswers && graphHasDrawing(solved)
       ? { kind: 'graph', graph: solved, label: 'Solved graph' }
       : { kind: 'blankGraph', bounds: graphBounds(question), label: 'Graphing workspace' });
-  } else if (['relationshipmodel','modelinglab'].includes(type)) {
+  // A relationship model's plane is its graph step's (assignmentWorksheetWorkspaces.js): not every one has the step.
+  } else if (type === 'modelinglab') {
     visuals.push({ kind: 'blankGraph', bounds: graphBounds(question), label: 'Model graph workspace' });
   } else if (type === 'relationmapping') {
     const mapping = mappingVisual(question, includeAnswers);
@@ -446,6 +449,15 @@ export const printableVisualsFromResolvedQuestion = (question = {}, { includeAns
   return visuals;
 };
 
+// The question's own pictures, then what its screen gives. A graph the screen draws or orders by its own rule (`given`) stands in for the sheet's reading of it.
+const visualsOf = (question, { includeAnswers, includeSolutions, workspacesOf }) => {
+  const given = workspacesOf(question).filter((visual) => !visual.givesRoom || !includeAnswers || includeSolutions);
+  // An answer key has nothing to draw on.
+  const own = printableVisualsFromResolvedQuestion(question, { includeAnswers }).filter(({ kind }) => kind !== 'blankGraph' || !includeAnswers || includeSolutions);
+  const replaced = new Set(given.filter((visual) => visual.given).map(({ kind }) => kind));
+  return [...own.filter(({ kind }) => !replaced.has(kind)), ...given];
+};
+
 export const printableQuestionFromResolved = (question = {}, {
   sourceIndex = 0,
   number = 1,
@@ -453,6 +465,9 @@ export const printableQuestionFromResolved = (question = {}, {
   sectionLabel = 'Practice',
   includeAnswers = false,
   includeSolutions = false,
+  answerLinesFor = answerLinesFromResolvedQuestion,
+  partsOf = () => ({}),
+  workspacesOf = () => [],
 } = {}) => ({
   sourceIndex,
   number,
@@ -464,17 +479,24 @@ export const printableQuestionFromResolved = (question = {}, {
   scenario: scenarioText(question),
   givens: structuredGivenLinesFromResolvedQuestion(question),
   choices: visibleChoices(question),
-  visuals: printableVisualsFromResolvedQuestion(question, { includeAnswers }),
+  visuals: visualsOf(question, { includeAnswers, includeSolutions, workspacesOf }),
+  ...partsOf(question),
   workspace: clean(question.printWorkspace ?? question.workspaceHint ?? ''),
-  ...(includeAnswers ? { answerLines: answerLinesFromResolvedQuestion(question) } : {}),
+  ...(includeAnswers ? { answerLines: answerLinesFor(question) } : {}),
   ...(includeSolutions ? { solutionLines: solutionLinesFromResolvedQuestion(question) } : {}),
 });
 
-export const buildAssignmentWorksheetModel = ({
+/** The sheet's model. `partsOf` states a question's parts (assignmentWorksheetParts.js, assignmentWorksheetCards.js, assignmentWorksheetModels.js), `workspacesOf` where the student draws (assignmentWorksheetWorkspaces.js). */
+export const assignmentWorksheetModel = ({
   assignment = {},
   student = {},
   entries = [],
   outputMode = PRINT_OUTPUT_MODES.STUDENT,
+  // The teacher's export hands in assignmentAnswerKeyLines.js. It is not
+  // imported here, because the student's own worksheet export loads this file.
+  answerLinesFor,
+  partsOf,
+  workspacesOf,
 } = {}) => {
   const mode = Object.values(PRINT_OUTPUT_MODES).includes(outputMode) ? outputMode : PRINT_OUTPUT_MODES.STUDENT;
   const includeAnswers = mode !== PRINT_OUTPUT_MODES.STUDENT;
@@ -499,6 +521,9 @@ export const buildAssignmentWorksheetModel = ({
       sectionLabel: label,
       includeAnswers,
       includeSolutions,
+      answerLinesFor,
+      partsOf,
+      workspacesOf,
     }));
   });
 
@@ -514,6 +539,14 @@ export const buildAssignmentWorksheetModel = ({
     includeSolutions,
     sections,
   };
+};
+
+/** The same, for the exports (pdfLoaders.js): the code of the parts and workspaces loads with the sheet, not with the page. */
+export const buildAssignmentWorksheetModel = async (options = {}) => {
+  const [{ printedParts }, { printedCards }, { printedModels }, { printedWorkspaces }] = await Promise.all([
+    import('./assignmentWorksheetParts.js'), import('./assignmentWorksheetCards.js'), import('./assignmentWorksheetModels.js'), import('./assignmentWorksheetWorkspaces.js'),
+  ]);
+  return assignmentWorksheetModel({ ...options, partsOf: (...asked) => ({ ...printedParts(...asked), ...printedCards(...asked), ...printedModels(...asked) }), workspacesOf: printedWorkspaces });
 };
 
 const filePart = (value, fallback) => {
