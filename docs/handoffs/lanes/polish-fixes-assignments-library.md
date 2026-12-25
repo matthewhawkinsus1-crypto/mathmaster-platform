@@ -2,6 +2,12 @@
 
 Newest first.
 
+## 2026-12-25, 23:38 UTC: THE FOURTH SET on #1015's newest head; the runs so far
+
+- **#1015's head is `07714767a9ef`** (tree `8ef84cfa0259`): `1d0c8fcc1c88` and two browser test files. **The 82 files apply there unchanged: end tree `442ccc9a7ae16339287f13b2d4e6866b5c5bc235`, ledger 0 in one step.** One of the two files, `teacherScreensA11ySweep.mjs`, is also changed by commit 58; the changes are in different places, and I read them together.
+- **Shared out, all on `1b5c06bf98b3`:** the teacher data lane runs 43 emulator suites (CI's 39 and four more) and first load; the Gate Rider lane ran the Math Tools Lab's three accessibility jobs: 3 asked, 3 ran, 3 pass, no alarm.
+- **This lane:** the whole unit suite is at about 18,400 passed and none red. Then the tools tests, `polish-screens`, 17 more browser jobs, and two suites that open a browser under the real rules (`real-rules-browser`, `stored-copy-browser`). Last, on `442ccc9a7ae1`: the teacher accessibility sweep, because commit 58 changes its driver.
+
 ## 2026-12-25, 22:59 UTC: THE FOURTH SET IS JOINED: 82 commits; everything runs on its end tree
 
 **`slice-patches/fourth-set/`, end tree `1b5c06bf98b357fd32366fe046db5f6afef8f5aa`** on `1d0c8fcc1c88`; ledger 0 in one step, lint 0, built again from the files. The README says what each commit is, what changed since its audit (50 and 59), and what the release needs.
