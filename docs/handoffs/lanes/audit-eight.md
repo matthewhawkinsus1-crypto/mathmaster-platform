@@ -297,6 +297,14 @@ From `claude/lane-student-view-question-frame` at `8adeb4599`, sha256 `c968b6b2d
 
 ### New student view: the strip's status is whole (`48-05-J`, question frame lane, switch off)
 
+**The second cut, `03c02fbcd403` (tree `ae5b6218933c`, same base): TAKE, nothing owed.** What follows it is about the first cut, `a7d476b460c7`, which is void.
+
+- **In full screen the row wraps now.** At 1366, 1280 and 1200, with and without larger text, with four statuses (the reopened words with " +1" among them): the status is whole, every control is in the window, nothing overlaps, and "Exit full screen" stays at the same place at the right. Seen in pictures too. Nothing leaves the window at 1024, 768, 390 or 320.
+- **The lane's own two lines are right:** without the button's margin it jumps to the left of the second line.
+- **The new check catches both faults I planted:** no wrap, and no margin; 3 of 3 red each time.
+- **Run:** the frame checks, 160 of 160 on this machine's Chromium and again on CI's 140; the switched-off build is main's (813 files); ledger from file 68 0; lint 0. Not run: the other parts of the question script, and `newStudentViewFrame`.
+- **Raised, not of this patch:** on an upright phone the reopened status is still cut at its end, where the date is: at 390 with larger text, and at 320. Pressing it opens a panel with the whole line in its title (read in the code).
+
 sha256 `a7d476b460c7`, on main `c87620a6588f` with the places lane's landing files up to 68 (tree `a2f216469837`): tree `8effa3f4d90a`. **TAKE WITH CHANGES: one thing is owed, in full screen.**
 
 - **The fault:** in full screen the strip is one row that does not wrap. The status can no longer shrink, so a long one pushes "Exit full screen" out of the window. A reopened lesson has such a status, in the app's own words: "Reopened: earn up to 85 until Fri, Jan 16, 11:59 PM".
