@@ -10,6 +10,7 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 
 | Patch | sha256 | Base | Tree | Verdict |
 | --- | --- | --- | --- | --- |
+| ROW-641-NOT-STARTED-ONE-LINE (grades 6 to 8 lane, at `203d413ad`) | `a66e29e124f17017…` | main `bbd2fce5a9fd` as stated; also today's main `ec2d0ec5700a` | `bf2097b9d654` on the stated base (matches); `20ecc60ab7c4` on today's main | **TAKE WITH ONE CHANGE; the owner's Q504.** The change: the bytes are not stated exactly and have no yes by number. Measured: teacher Home **+640**, student Home **+65**, sign-in 0. The student's 65 are a teacher-only rule placed in `src/livePresence.js`, which students load; in a teacher file it would be 0. The rest is sound: 6 of 7 faults red, four journeys pass, ledger 0, lint 0 (hundred-and-seventh round) |
 | MASTERY-PAGE-ON-MAIN: rows 665 and 609 in one file (new courses lane, at `610b8be96`) | `ce3df96c7406…` | main `bbd2fce5a9fd` | `cd683db0cd1a` (matches) | **TAKE; the owner's Q500 and Q502.** Both program files are byte for byte those of the join I took (`8ace17da3158`). What is new: the row 665 check is a step in the CI job polish-screens (26 jobs to 26, 246 steps to 247), with its rows in the check list and `ciAreas.mjs`, and one ledger file. On the teacher harness the check is 33 of 33, and red with main's own page. Ledger 0, lint 0, test names removed 0 (hundred-and-sixth round) |
 | Teacher view lane's `slice-patches/landing-after-1003/` at `fc564b531`: row 688, row 22, row 46, then owner-gated 4-new-view-names-and-buttons | `4535b530f3f30011…`, `3f9ce90ed1584572…`, `9898904652b8804c…`, `2a9b3b46a7971a13…` | main `bbd2fce5a9fd`; and #1003's head merged with #1006's head (`53169f18b45c`) | on main `9dc25f6fcd65`, `ed15c8b4b53d`, `01a6dd6993f2`, `e30057c641a3`; after both `82d5b0b5ce5b`, `6952e719ca65`, `f69d5ba9bb9d`, `8e48b1079843` (all eight match) | **Trees confirmed; my TAKEs stand.** The first three are the files I took, by checksum. The fourth has every line of the cut I took, in 18 files; only where a ledger record sits has moved; it still waits for the owner to see the pictures. Ledger 0 in one step over three and over four, on both bases. Lint 0. The merge of #1003 with #1006 gives `53169f18b45c`, as the lane expects (hundred-and-fifth round) |
 | pr-1003-join: #1003's head `92e4b3f32242` merged with main `bbd2fce5a9fd` (teacher view lane, at `961579769`) | bundle `d2680299ff41fa89…`, commit `79ad369848b9` | parents `92e4b3f32242` and `bbd2fce5a9fd` | `714ff446d76d` (matches; my own merge gives the same) | **TAKE.** No conflict; no file changed on both sides. #1003's head has the tree I took, `21a2ca9f2010`. Ledger from main 0 |
@@ -6940,6 +6941,68 @@ ninety-fifth rounds.
 
 **Not checked:** the other 54 polish-screens walks (the lane reports all 55 pass); bytes on this base (the
 program files are the ones measured before: 0 for row 665); a full suite.
+
+## Hundred-and-seventh round, 25 December: row 641, "Not started" is one line on a phone
+
+Grades 6 to 8 lane at `203d413ad`, `slice-patches/ROW-641-NOT-STARTED-ONE-LINE.patch`, `a66e29e124f17017…`.
+On the stated base `bbd2fce5a9fd` it gives `bf2097b9d654`, as stated. Main has since moved to `ec2d0ec5700a`
+(#1006); there it applies unchanged and gives `20ecc60ab7c4`. All below is on today's main. Ledger 0. Lint 0.
+The workflow parses: 26 jobs to 26, none with fewer steps, 246 steps to 247. Test names removed: 0.
+
+**The owner's word.** Spine: "Q504: in the Live room on a phone a student whose only flag is 'Not started'
+is one line, and a press opens today's card."
+
+### What I read
+
+- `onlyNotStarted(row, integritySignal)` in `src/livePresence.js`: activity is "not started", not "worked
+  and left", not "nothing open", no integrity signal, and no flag other than "not started".
+- `LiveClassMonitor.jsx`: a `details` line around the card, folded only at phone width (600 px and under)
+  and never on the large room tiles. The line has the name and the card's own headline. The card inside is
+  the same component with the same settings.
+- The card keeps no state of its own, so a student who starts while their card is open loses nothing when
+  the line becomes a card again.
+
+### Faults put back
+
+| Fault | Unit test | The new journey |
+| --- | --- | --- |
+| An integrity signal is folded away | red | green |
+| "Worked and left" is folded away | red | green |
+| "Nothing open" is folded away | red | green |
+| Any other flag is folded away | red | green |
+| Folded on a laptop too | green | red, 2 |
+| Folded on the large room tiles | green | red, 2 |
+| The line's least height 44 px to 20 px | green | green |
+
+The last is not held: the journey asks for 40 px or more and the line is that tall from its padding alone.
+A small gap in the test, not a fault in the product.
+
+### In a browser (teacher harness, the lane's journeys)
+
+New journey 34 of 34. The three changed ones: conversation names the student 2 of 2, left the lesson 12 of
+12, morning after 54 of 54. Each of the three now presses the line first at phone size; none lost a check.
+
+### Bytes (fixed stamps, gzip, names normalised), main `ec2d0ec5700a` to the patch
+
+| | Before | After | |
+| --- | --- | --- | --- |
+| Sign-in | 135,626 | 135,626 | 0 |
+| Student Home | 654,613 | 654,678 | **+65** |
+| Teacher Home | 767,128 | 767,768 | **+640** |
+
+As built: +1, +50 and +665. Budget within baseline. The delivery note says "+0.1 KB" and "+0.6 KB".
+
+### Verdict: TAKE WITH ONE CHANGE
+
+1. **Bytes.** Each byte on the first load needs the owner's yes by number, with the exact count. Q504 as
+   written on the spine does not name one. State +640 for teacher Home. The +65 on student Home is the
+   teacher's rule sitting in a file students load; moved to a teacher file it should be 0, which is better
+   than asking for it.
+
+**For the polish lane, one line:** the "tall enough to press" check allows 40 px where the rule is 44.
+
+**Not checked:** `ROW-641-JOIN-WITH-ROW-48.patch` (two browser checks; row 48 is not on main); the pictures
+by eye; the other polish-screens walks; a full suite (the lane did not run one either).
 
 ## A standing step from 23 December: workflow files must parse and keep their jobs
 
