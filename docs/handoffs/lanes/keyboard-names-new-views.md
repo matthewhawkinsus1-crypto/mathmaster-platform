@@ -2,6 +2,20 @@
 
 Branch `claude/lane-keyboard-names-new-views`. Audit: audit three. Newest entry on top.
 
+## 25 December 2026, 22:44 UTC: all five on the third set, pull request #1015's head `1d0c8fcc1c88495a7b2b5031a8b34150ae78fa4a` (tree `8ef06aa10ad9`). Patches 1 to 4 unchanged; 5 cut again, ledger records only
+
+| File in `slice-patches/` | sha256 | Tree after it | Audit three |
+| --- | --- | --- | --- |
+| `1-NEW-VIEWS-KEEP-KEYBOARD-PLACE.patch` | `e1c5cc10da1cb784b4db53e87292c4b3ee9ac24fb06e90c9babb0344eec88cd7` | `5a0991a6ba5c` | CONFIRMED on `92c7fee40ce2` |
+| `2-NEW-VIEWS-NAMES-SAY-WHO.patch` | `b51307dd9a93e6331c98266a058614e7c23dc5f6897f4aae8a04714c3b4c3749` | `37ba073289b3` | CONFIRMED there |
+| `3-NEW-VIEWS-FIND-HEARD.patch` | `e2de1f7093a021f534523bbefcfddc8bd8ed4d73497981d5a0922a7b56f75434` | `7a3fd373e214` | CONFIRMED there |
+| `4-NEW-TEACHER-VIEW-PAGE-TITLES.patch` | `7f79afa9502166f00d9d066bfdd58588b34b5f1ec5df005fa3a27e2f5dfd031c` | `e5a0f0149e2a` | CONFIRMED there |
+| `5-NEW-VIEWS-STUDENT-HEARD.patch` | `a55402e6b621214a4c01e6a5b0e256a3717cf3947a137784b076d42ce4ba3eaa` | `18b3c3704fc6` | TAKE WITH CHANGES on the first cut; the change is made; to read (`b9f1d0c363de` had the same lines outside the ledger) |
+
+- **On this base:** 2,399 of 2,399 platform tests that name a changed file; ledger 0 in one step.
+- **Patch 5's jobs on the cut before (tree `1b0888452445`, base `92c7fee40ce2`), no alarm:** `pass3-secure-screens`, `pass3-student-screens-2`, `pass3-test-cycle-lifecycle`, `pass3-test-cycle-rich-tools` pass. `polish-screens` and `student` were still running when this was written.
+- **Owed on this base:** the browser jobs, which run next, first load, tests/tools; the owner's answers (KN1 to KN6).
+
 ## 25 December 2026, 21:57 UTC: patch 5 with audit three's change. NOT READY: back with the audit, its browser jobs are running
 
 `slice-patches/5-NEW-VIEWS-STUDENT-HEARD.patch`, sha256 `b9f1d0c363de23cf71f727f26958738fbce28173f482f9e496e529f30bdb1b99`, on top of the four on `92c7fee40ce2`; tree after it `1b0888452445`. `2d291370400e` is VOID. Owner-gated (KN6).

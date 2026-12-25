@@ -14,35 +14,46 @@ index 000000000..344e01730
 +
 +Held by the keyboard steps at the end of `tests/browser/newStudentViewBarText.mjs`, each red on the code before it, and by the start screen step of `newStudentViewSecureTest.mjs`.
 diff --git a/docs/plans/switch-ledger/src/components/assessment/SecureExamContainer.jsx.json b/docs/plans/switch-ledger/src/components/assessment/SecureExamContainer.jsx.json
-index 0e042aa7d..1e1f59dcc 100644
+index 175d58086..28a40eb9e 100644
 --- a/docs/plans/switch-ledger/src/components/assessment/SecureExamContainer.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/assessment/SecureExamContainer.jsx.json
-@@ -1,11 +1,16 @@
+@@ -1,5 +1,7 @@
  [
-+{"key":"01c36942bcdb69e9","at":"+1111","box":"a","what":"NEEDS THE OWNER'S YES. By ear and by keyboard only: a test's start screen takes the keyboard to its name, the question's number is said when it changes, and My Math Path says which view is open"},
-+{"key":"19ae2b8ea51b1df3","at":"+1263,2","box":"a","what":"NEEDS THE OWNER'S YES. By ear and by keyboard only: a test's start screen takes the keyboard to its name, the question's number is said when it changes, and My Math Path says which view is open"},
++{"key":"01c36942bcdb69e9","at":"+1205","box":"a","what":"NEEDS THE OWNER'S YES. By ear and by keyboard only: a test's start screen takes the keyboard to its name, the question's number is said when it changes, and My Math Path says which view is open"},
+ {"key":"0527121f39c23771","at":"+721","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
++{"key":"19ae2b8ea51b1df3","at":"+1360,2","box":"a","what":"NEEDS THE OWNER'S YES. By ear and by keyboard only: a test's start screen takes the keyboard to its name, the question's number is said when it changes, and My Math Path says which view is open"},
  {"key":"1f9240cc70e92730","at":"+1092","box":"a","what":"NEEDS THE OWNER'S YES. F13: the \"Test submitted\" heading takes focus (WCAG 2.4.3)"},
-+{"key":"63a1f1f50c398dd0","at":"+1128","box":"a","what":"NEEDS THE OWNER'S YES. By ear and by keyboard only: a test's start screen takes the keyboard to its name, the question's number is said when it changes, and My Math Path says which view is open"},
- {"key":"7afaa410b9eb9efe","at":"+198,3","box":"a","what":"owner's yes to Q342, 23 December: plain words instead of a code word when the connection drops (notes/connection-lost-words.md)"},
- {"key":"99c9128250db3037","at":"+1096,2","box":"a","what":"owner's yes to Q322, 23 December: a paused test says it is paused and that its timer is stopped, and does not offer Resume (notes/paused-test-says-so.md)"},
- {"key":"a03b97e85eac966e","at":"+722","box":"d","what":"a fix: a move in a secure Test waits for the answer on screen to be reported before it is saved and left (chromebook-day finding 22, secure-test-next-saves-what-is-shown)"},
- {"key":"a87d192cd4941f65","at":"+744","box":"a","what":"owner's yes to Q342, 23 December: plain words instead of a code word when the connection drops (notes/connection-lost-words.md)"},
+ {"key":"2312a284f22f401d","at":"+1146","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
+ {"key":"2d11ae4d974131f5","at":"+1130","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
+@@ -11,6 +13,7 @@
+ {"key":"4a4186996d974ecb","at":"+211,2","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
+ {"key":"551879fb7c429714","at":"+188,5","box":"a","what":"the save line's words when a save failed; the owner said yes, O24 (retry-a-failed-save)"},
+ {"key":"5bd79c48aef2379f","at":"+718,2","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
++{"key":"63a1f1f50c398dd0","at":"+1222","box":"a","what":"NEEDS THE OWNER'S YES. By ear and by keyboard only: a test's start screen takes the keyboard to its name, the question's number is said when it changes, and My Math Path says which view is open"},
+ {"key":"668246ec5f1c8edb","at":"+684","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
+ {"key":"6c6053c8f03d7278","at":"+1050,2","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
+ {"key":"764f35143205c317","at":"+961","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
+@@ -30,9 +33,11 @@
  {"key":"b01cf0f550f81b83","at":"+1067","box":"a","what":"owner's yes to Q342, 23 December: plain words instead of a code word when the connection drops (notes/connection-lost-words.md)"},
-+{"key":"bfe27e6a288230b4","at":"+1113,2","box":"a","what":"NEEDS THE OWNER'S YES. By ear and by keyboard only: a test's start screen takes the keyboard to its name, the question's number is said when it changes, and My Math Path says which view is open"},
+ {"key":"b7579a88d2f3b3e8","at":"+547,32","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
+ {"key":"bec13e2cc6627fda","at":"+523","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
++{"key":"bfe27e6a288230b4","at":"+1207,2","box":"a","what":"NEEDS THE OWNER'S YES. By ear and by keyboard only: a test's start screen takes the keyboard to its name, the question's number is said when it changes, and My Math Path says which view is open"},
  {"key":"c31a3ec157d73d9d","at":"+227,8","box":"a","what":"NEEDS THE OWNER'S YES. F13: the \"Test submitted\" heading takes focus (WCAG 2.4.3)"},
-+{"key":"da59642baab9a59d","at":"+309,2","box":"a","what":"NEEDS THE OWNER'S YES. By ear and by keyboard only: a test's start screen takes the keyboard to its name, the question's number is said when it changes, and My Math Path says which view is open"},
+ {"key":"c6802df01d20a9c1","at":"+574","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
+ {"key":"cb06c8e4ccf5f73a","at":"+783","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
++{"key":"da59642baab9a59d","at":"+326,2","box":"a","what":"NEEDS THE OWNER'S YES. By ear and by keyboard only: a test's start screen takes the keyboard to its name, the question's number is said when it changes, and My Math Path says which view is open"},
  {"key":"debedc67a8e5ce79","at":"+657,34","box":"d","what":"a fix: a move in a secure Test waits for the answer on screen to be reported before it is saved and left (chromebook-day finding 22, secure-test-next-saves-what-is-shown)"},
  {"key":"dfeadd31ae57c365","at":"+1111","box":"a","what":"owner's yes to Q322, 23 December: a paused test says it is paused and that its timer is stopped, and does not offer Resume (notes/paused-test-says-so.md)"},
- {"key":"f37c097be8b1ae0e","at":"+701","box":"d","what":"a fix: a move in a secure Test waits for the answer on screen to be reported before it is saved and left (chromebook-day finding 22, secure-test-next-saves-what-is-shown)"},
+ {"key":"e1bde6c0f96f496a","at":"+675","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
 diff --git a/docs/plans/switch-ledger/src/components/student/MyMathPathApp.jsx.json b/docs/plans/switch-ledger/src/components/student/MyMathPathApp.jsx.json
-index d52f1c797..0faafde7e 100644
+index 2a257f4f3..db7e955e4 100644
 --- a/docs/plans/switch-ledger/src/components/student/MyMathPathApp.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/student/MyMathPathApp.jsx.json
-@@ -3,6 +3,7 @@
+@@ -4,6 +4,7 @@
  {"key":"0a76de6d92eff7b3","at":"+348","box":"a","what":"A student app reads the class's sessions per week and the day the week starts, so the week is set as the teacher asked, for the owner's yes (notes/weekly-count-as-set.md)"},
  {"key":"0c98a45530cf3100","at":"+987,0","box":"d","what":"My Math Path keeps its sentence about a refused mastery read on the page until a read is answered, instead of taking it away for as long as each re-read lasts and putting it back; nothing else about the page changes (notes/ci-repair.md)"},
  {"key":"0ffb0fa4132e2bdc","at":"+519,11","box":"a","what":"A weekly session with no published practice says so and offers no Start, for the owner's yes (notes/weekly-path-ready-skills.md)"},
-+{"key":"11d5b756aa5b6fab","at":"+850","box":"a","what":"NEEDS THE OWNER'S YES. By ear and by keyboard only: a test's start screen takes the keyboard to its name, the question's number is said when it changes, and My Math Path says which view is open"},
++{"key":"11d5b756aa5b6fab","at":"+862","box":"a","what":"NEEDS THE OWNER'S YES. By ear and by keyboard only: a test's start screen takes the keyboard to its name, the question's number is said when it changes, and My Math Path says which view is open"},
  {"key":"203c950507ac8d00","at":"+996,3","box":"d","what":"My Math Path keeps its sentence about a refused mastery read on the page until a read is answered, instead of taking it away for as long as each re-read lasts and putting it back; nothing else about the page changes (notes/ci-repair.md)"},
  {"key":"20bc8625e63c32a0","at":"+774,3","box":"a","what":"NEEDS THE OWNER'S YES. The Path tab tells the week's box that a teacher is reading, and its free-choice line speaks about the student. Seen in both teacher views. The student's page is unchanged."},
  {"key":"24f184c81e679bf9","at":"+1064,15","box":"a","what":"A student app reads the class's sessions per week and the day the week starts, so the week is set as the teacher asked, for the owner's yes (notes/weekly-count-as-set.md)"},
@@ -58,10 +69,10 @@ index d5c1b280a..572b63e2a 100644
  {"key":"c69bfabdb02235d7","at":"+500,10","box":"a","what":"Start Test wears the primary colour, and Secure is a plain label, for the owner's yes (notes/start-test-calm.md)"},
  {"key":"d515743975589348","at":"+129","box":"a","what":"Start Test wears the primary colour, and Secure is a plain label, for the owner's yes (notes/start-test-calm.md)"}
 diff --git a/src/components/assessment/SecureExamContainer.jsx b/src/components/assessment/SecureExamContainer.jsx
-index 492a965f0..66a61565c 100644
+index e10ad844d..fa63b8e2b 100644
 --- a/src/components/assessment/SecureExamContainer.jsx
 +++ b/src/components/assessment/SecureExamContainer.jsx
-@@ -306,6 +306,8 @@ export const SecureExamContainer = ({
+@@ -323,6 +323,8 @@ export const SecureExamContainer = ({
    startLabel = null,
    delivery = null,
    exitLabel = null,
@@ -70,7 +81,7 @@ index 492a965f0..66a61565c 100644
    // What the student's list already knew about this session before it was
    // opened (question count, time, how results are released): start screen only.
    sessionPreview = null,
-@@ -1106,8 +1108,10 @@ export const SecureExamContainer = ({
+@@ -1200,8 +1202,10 @@ export const SecureExamContainer = ({
      const resuming = Boolean(startPreview?.status) && startPreview.status !== EXAM_RUNTIME_STATES.NOT_STARTED;
      // Nothing resumes until the teacher continues it: the open test shows the pause, and goes on by itself when they do.
      const startPaused = Boolean(pauseKind(startPreview?.status, startPreview?.clockPaused === true));
@@ -82,7 +93,7 @@ index 492a965f0..66a61565c 100644
          <section style={{ width: 'min(600px,100%)', textAlign: 'left', padding: 'clamp(18px, 5vw, 30px)', border: '1px solid var(--mm-border)', borderRadius: 14, background: 'var(--mm-surface)', boxSizing: 'border-box' }}>
            <h1 style={{ marginTop: 0, fontSize: 'clamp(calc(20 * var(--mm-px)), calc(5vw * var(--mm-text-scale, 1)), calc(26 * var(--mm-px)))', lineHeight: 1.25, color: 'var(--mm-text-strong)' }}>{examTitle}</h1>
            <h2 style={{ margin: '0 0 8px', fontSize: 'calc(16 * var(--mm-px))', color: 'var(--mm-text-strong)' }}>How this test works</h2>
-@@ -1121,7 +1125,7 @@ export const SecureExamContainer = ({
+@@ -1215,7 +1219,7 @@ export const SecureExamContainer = ({
            {error && <p role="alert" style={{ color: 'var(--mm-error-text)' }}>{error}</p>}
            <button type="button" disabled={busy || (previewPending && !loadedPreview)} onClick={start} style={primaryButton(!busy && !(previewPending && !loadedPreview))}>{busy ? 'Opening…' : (startPaused ? 'Open paused test' : startLabel || (resuming ? 'Resume test' : 'Start test'))}</button>
          </section>
@@ -91,7 +102,7 @@ index 492a965f0..66a61565c 100644
      );
    }
  
-@@ -1259,6 +1263,8 @@ export const SecureExamContainer = ({
+@@ -1353,6 +1357,8 @@ export const SecureExamContainer = ({
          />
        )}
        {session.watermarkEnabled !== false && <div aria-hidden="true" style={{ position: 'fixed', inset: 0, pointerEvents: 'none', display: 'grid', placeItems: 'center', opacity: .025, fontSize: 'clamp(calc(36 * var(--mm-px)),calc(10vw * var(--mm-text-scale, 1)),calc(100 * var(--mm-px)))', fontWeight: 900, transform: 'rotate(-20deg)' }}>MATHMASTER SECURE</div>}
@@ -101,10 +112,10 @@ index 492a965f0..66a61565c 100644
        {clock?.timeUp && <div role="status" data-secure-module-time-up={clock.number} style={bannerStyle('info')}>{moduleTimeUpNotice(clock.number)}</div>}
        {error && <div role="alert" style={bannerStyle('error')}>{error}</div>}
 diff --git a/src/components/student/MyMathPathApp.jsx b/src/components/student/MyMathPathApp.jsx
-index 79d6b83f3..b08b63b8f 100644
+index 48bd43d3e..cb90825f2 100644
 --- a/src/components/student/MyMathPathApp.jsx
 +++ b/src/components/student/MyMathPathApp.jsx
-@@ -847,7 +847,7 @@ export const MyMathPathExperience = ({
+@@ -859,7 +859,7 @@ export const MyMathPathExperience = ({
                />
              )}
              <nav aria-label="My Math Path navigation" style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
