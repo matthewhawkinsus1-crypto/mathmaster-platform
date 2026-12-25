@@ -43,20 +43,20 @@ They go on after files 1 to 7 of that lane's ready list, which are audit eleven'
 
 **Ran:** the ledger from main in one step, 0, and 0 after each of the nine files; lint, build, first load, four plain checks, 0; 2,101 related tests; the emulator and rules tests of both; the two switches together, on the page's code and through the real server functions. **Not run:** the full suite and the lane's three browser jobs, which are still to end.
 
-## Four from polish fixes on main `bbd2fce5a9fd`, third cut: math signs, unanswered questions, refused settings, bell schedule
+## Four from polish fixes on main `ec2d0ec5700a`, fourth cut: math signs, unanswered questions, refused settings, bell schedule
 
-Applied in order; the trees match, end tree `705dc1b5f7e5`. Each waits for the owner's own yes.
+Applied in order; the trees match, end tree `74ecfbd78bc0`. Each waits for the owner's own yes.
 
 | Patch | Verdict | Owed |
 | --- | --- | --- |
 | MATH-SIGNS-IN-WORDS `cda053e95450` | **TAKE** | Nothing. The first cut, `9a93e21a2e31`, left `\%` as code on 20 of 3,583 bank prompts; now none |
 | MASTERY-LEAVES-OUT-UNANSWERED `d2a62e52a7bf` | **TAKE** | Nothing. The sentence is true of both numbers in the matrix |
-| REFUSED-SETTINGS-IN-WORDS `decac7f47f42` | **TAKE** | Nothing. The first cut, `dc4b0c4b2fa2`, left the raw error text when several assignments are archived at once; mended |
+| REFUSED-SETTINGS-IN-WORDS `850aa27aa2a3` | **TAKE** | Nothing. The cut I took before it, `decac7f47f42`, broke one of main's tests (`feedbackReleaseHold.test.mjs`), and I missed it: that test does not name the file it reads in a way my search found. The lane found it. Only that test differs, and it now checks more. The first cut, `dc4b0c4b2fa2`, left the raw error text when several assignments are archived at once; mended |
 | BELL-SCHEDULE-SAYS-NOT-SAVED `617be66eabce` | **TAKE** | Nothing |
 
 **Corrected in the third cut, notes only:** both notes said that with no internet the pop-up says "Can't reach MathMaster". Where the screen writes to the database directly (course settings, marking periods, attendance marks, support notes, the bell schedule), the write waits and does not fail, so nothing is said. The notes now say so. The lane has claimed the waiting save as its next row.
 
-**Ran:** the ledger from main over the four in one step, 0; on the second cut, whose code is the same: lint, build, first load, 0; 637 related unit tests; three browser journeys; seven faults of mine, all caught. **Not run:** the full suite, the emulator suites, polish-screens (the lane's own run is still to end).
+**Ran:** the ledger from main over the four in one step, 0; 787 related unit tests on this cut; on the second, whose code is the same: lint, build, first load, 0; 637 related unit tests; three browser journeys; seven faults of mine, all caught. **Not run:** the full suite, the emulator suites, polish-screens (the lane's own run is still to end).
 
 ## Two accessibility patches cut again for main `d2dd8fd1da66`: TAKE both
 
