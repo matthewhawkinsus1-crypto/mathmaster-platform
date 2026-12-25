@@ -550,11 +550,14 @@ const mappingVisual = (visual = {}) => {
   return wrap;
 };
 
+/** Small graphs side by side: three to a row where that fills the rows, else two. */
+export const graphsAcross = (count) => (count === 3 || count > 4 ? 3 : 2);
+
 const graphChoicesVisual = (visual = {}) => {
   const wrap = make('div', {
     marginTop: '11px',
     display: 'grid',
-    gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+    gridTemplateColumns: `repeat(${graphsAcross(visual.graphs?.length)}, minmax(0, 1fr))`,
     gap: '9px',
     alignItems: 'start',
   });

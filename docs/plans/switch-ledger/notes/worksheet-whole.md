@@ -58,3 +58,10 @@ A graph that goes on past its window has an arrowhead there, as on screen. The s
 - Box (d), `assignmentWorksheetPdf.js`: a fraction in plain words with an exponent of two characters or more ("n²/n¹⁰", "1/x⁻⁴") printed as n^2 over n^1^0, on the teacher copy and the answer key. It is set as powers.
 - Box (c), `OpenSortBoard.jsx` and `sortCardGraph.js` (new): the lines a sort card's graph is drawn from move to a file of their own, word for word, so the board and the sheet draw from one place. The board is the same.
 - Held by `tests/platform/worksheetPrintsCards.test.mjs`, and that the paper, the screen and the answer key mean the same figure by "Figure 2". One test of `openSortStudentClarity.test.mjs` read those lines in the board's file; it reads them where they are now, says the same of them, and holds that the board uses them.
+
+**Patch 7G, a question's parts stay with their graph** (on top of patch 7, before patch 8). Every hunk is box (d) and **waits for the owner's yes**.
+
+- `assignmentWorksheetPdf.js` and `worksheetPageFlow.js`: a graph stands beside the parts asked about it, and any piece of the question on another page has it again; so has a small table, a matrix or one row of graphs. Never a table or plane the student fills in. On a teacher's copy the answer stays with the graph too.
+- `assignmentWorksheetPdf.js`: a question that goes on to another page says there how it begins, so nothing stands without its question.
+- `assignmentWorksheetVisuals.js`: three, five or six small graphs stand three to a row.
+- Held by `tests/platform/worksheetPagesAsRead.test.mjs` (new), which lays out all 171 sheets of the built-in lessons and reads their pages.

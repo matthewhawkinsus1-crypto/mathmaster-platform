@@ -5,7 +5,7 @@ import { isMathSegment, splitMathSegments, normalizePlainMathTypography, splitPr
 import { braceScriptGroups, latexEllipsis, latexFunctionNames, resolveMathDisplayFormat, unicodeSubscriptsToMathMarkup, unicodeSuperscriptsToMathMarkup } from '../../mathDisplayFormat.js';
 import { stackDivisions } from '../../../functions/shared/stackDivisions.mjs';
 import { PRINT_OUTPUT_MODES, worksheetFileName } from './assignmentWorksheetPdfModel.js';
-import { renderWorksheetVisual } from './assignmentWorksheetVisuals.js';
+import { graphsAcross, renderWorksheetVisual } from './assignmentWorksheetVisuals.js';
 import { flowQuestionsOntoPages, fontsArrived } from './worksheetPageFlow.js';
 
 const PAGE_WIDTH = 816;
@@ -96,7 +96,7 @@ const choiceList = (list, several = false) => {
 // The things a student sorts, chooses from or fills in (assignmentWorksheetCards.js), empty for a pencil.
 const cardsNode = (cards) => {
   const pictures = cards.some((card) => card.graph);
-  const across = pictures || cards.some((card) => String(card.text?.text ?? '').length > 60) ? 2 : 3;
+  const across = cards.every((card) => card.graph) ? graphsAcross(cards.length) : pictures || cards.some((card) => String(card.text?.text ?? '').length > 60) ? 2 : 3;
   const grid = el('div', { marginTop: '11px', display: 'grid', gridTemplateColumns: `repeat(${across}, minmax(0, 1fr))`, gap: '8px', alignItems: 'stretch' });
   grid.dataset.flowLead = '0';
   cards.forEach((card) => {
@@ -226,7 +226,24 @@ const cardShell = (question, title = 'Question') => {
   return card;
 };
 
-const continuedCard = (question) => cardShell(question, 'Question · continued');
+// How the question begins, over each piece of it on a further page: whole words, whole formulas.
+const REMINDER = 90;
+const reminderOf = (prompt) => {
+  let words = '';
+  for (const segment of splitMathSegments(String(prompt ?? '').replace(/\s+/g, ' ').trim())) {
+    for (const piece of isMathSegment(segment) ? [segment] : segment.split(/(?<=\s)/)) {
+      if (words && words.length + piece.length > REMINDER) return `${words.trim()} …`;
+      words += piece;
+    }
+  }
+  return words;
+};
+const continuedCard = (question) => {
+  const card = cardShell(question, 'Question · continued');
+  const reminder = reminderOf(question.prompt);
+  if (reminder) Object.assign(appendRichText(card.lastElementChild.lastElementChild, reminder, { size: 11, weight: 400 }).style, { display: 'inline', marginLeft: '8px', textTransform: 'none', letterSpacing: 'normal' });
+  return card;
+};
 
 // In place of a question that could not be drawn or fitted (worksheetPageFlow.js).
 const noticeCard = (question) => {
@@ -236,6 +253,44 @@ const noticeCard = (question) => {
 };
 
 const hasRoomBeside = (visual) => visual?.kind === 'blankGraph' && visual.givesRoom === true;
+
+// WHAT A QUESTION'S PARTS ARE ASKED ABOUT GOES WITH THEM. A graph stands beside its parts, and any piece of the question on
+// another page has it again (`flowLead`), so nothing is asked away from it. A small table, matrices or one row of graphs to
+// match stand over them, and come again the same way. Never a plane or table the student fills in: there would be two.
+const SHORT = 400;
+const isShort = ({ label, choices = [], graph, ...part }) => !graph && !FILLED_IN.some(([name]) => name !== 'tiles' && part[name])
+  && [label, ...choices].every((words) => String(words?.text ?? '').length <= SHORT) && choices.length <= 8;
+const comesAgain = (visual) => visual?.kind === 'matrices'
+  || (visual?.kind === 'graphChoices' && visual.graphs?.length <= 3)
+  || (visual?.kind === 'table' && visual.table?.rows?.length <= 8 && !visual.table.rows.some((row) => Object.values(row).some((cell) => String(cell?.text ?? cell ?? '').trim() === '')));
+/** `{ graph }` or `{ over }`, the pictures that go with the parts, and the parts that are asked about them. Null for any other question. */
+const askedAbout = (visuals, parts) => {
+  const [first, ...others] = parts;
+  // A graph its author gave as the first thing in the question, with no words of its own.
+  if (!visuals.length && first?.graph && first.told && !first.label && others.length && others.every(isShort)) return { graph: { kind: 'graph', graph: first.graph }, parts: others };
+  if (visuals.length !== 1 || !parts.length || !parts.every(isShort)) return null;
+  if (visuals[0].kind === 'graph') return { graph: visuals[0], parts };
+  return comesAgain(visuals[0]) ? { over: visuals[0], parts } : null;
+};
+// This few, and the room for the work fills the column under them; of more, those below the graph take the card's width.
+const FEW_PARTS = 4;
+const askedNode = ({ graph, over, parts }, room) => {
+  const wrap = el('div', room
+    ? { display: 'grid', gridTemplateColumns: '360px minmax(0, 1fr)', gridTemplateRows: `repeat(${parts.length}, auto) minmax(84px, 1fr)`, columnGap: '16px' }
+    : { display: 'flow-root' });
+  wrap.dataset.flowLead = '1';
+  wrap.dataset.flowStart = 'true';
+  const figure = renderWorksheetVisual(graph || over);
+  const nodes = parts.map(partNode);
+  if (room) {
+    Object.assign(figure.style, { gridColumn: '1', gridRow: `1 / span ${parts.length + 1}`, justifyContent: 'flex-start' });
+    [...nodes, room].forEach((node) => { node.style.gridColumn = '2'; });
+    room.style.height = 'auto';
+    nodes.push(room);
+  } else if (graph) Object.assign(figure.style, { float: 'left', width: '360px', margin: '11px 16px 6px 0' });
+  wrap.append(figure, ...nodes);
+  return wrap;
+};
 
 const questionNode = (question, outputMode = PRINT_OUTPUT_MODES.STUDENT) => {
   question = { ...question, outputMode };
@@ -282,7 +337,14 @@ const questionNode = (question, outputMode = PRINT_OUTPUT_MODES.STUDENT) => {
   }
 
   const visuals = Array.isArray(question.visuals) ? question.visuals : [];
-  visuals.forEach((visual) => {
+  const parts = outputMode === PRINT_OUTPUT_MODES.ANSWER_KEY ? [] : question.parts || [];
+  const asked = askedAbout(visuals, parts);
+  const answerLines = Array.isArray(question.answerLines) ? question.answerLines.filter(Boolean) : [];
+  const roomInColumn = Boolean(asked?.graph && !answerLines.length && asked.parts.length <= FEW_PARTS);
+  // On a teacher's copy the answer is one more thing that stays with the graph.
+  const withAnswer = asked && !roomInColumn ? askedNode(asked, null) : card;
+  if (asked) card.appendChild(roomInColumn ? askedNode(asked, linedWorkspace(0)) : withAnswer);
+  else visuals.forEach((visual) => {
     const node = renderWorksheetVisual(visual);
     if (!node) return;
     if (!hasRoomBeside(visual)) { card.appendChild(node); return; }
@@ -297,35 +359,33 @@ const questionNode = (question, outputMode = PRINT_OUTPUT_MODES.STUDENT) => {
   });
 
   // Each part is a block of its own, so a long question parts between them.
-  const parts = outputMode === PRINT_OUTPUT_MODES.ANSWER_KEY ? [] : question.parts || [];
-  parts.forEach((part) => card.appendChild(partNode(part)));
+  if (!asked) parts.forEach((part) => card.appendChild(partNode(part)));
 
-  const answerLines = Array.isArray(question.answerLines) ? question.answerLines.filter(Boolean) : [];
   const solutionLines = Array.isArray(question.solutionLines) ? question.solutionLines.filter(Boolean) : [];
   if (answerLines.length) {
     const answerBox = el('div', {
       marginTop: '12px', padding: '10px 12px', border: '1px solid #81c995', borderRadius: '8px',
-      background: '#e6f4ea', color: '#137333',
+      background: '#e6f4ea', color: '#137333', display: 'flow-root',
     });
     answerBox.dataset.flowLead = '1';
     answerBox.appendChild(el('div', { fontWeight: '900', fontSize: '11px', textTransform: 'uppercase', letterSpacing: '.06em', marginBottom: '5px' }, 'Answer'));
     answerLines.forEach((line) => appendRichText(answerBox, line, { size: 13, weight: 700 }));
-    card.appendChild(answerBox);
+    withAnswer.appendChild(answerBox);
   }
   if (solutionLines.length) {
     const solutionBox = el('div', {
       marginTop: '9px', padding: '10px 12px', border: '1px solid #c5d5ef', borderRadius: '8px',
-      background: '#f8fbff', color: '#3c4043',
+      background: '#f8fbff', color: '#3c4043', display: 'flow-root',
     });
     solutionBox.dataset.flowLead = '1';
     solutionBox.appendChild(el('div', { fontWeight: '900', fontSize: '11px', textTransform: 'uppercase', letterSpacing: '.06em', marginBottom: '5px', color: '#174ea6' }, 'Solution / explanation'));
     solutionLines.forEach((line, index) => appendRichText(solutionBox, `${index + 1}. ${line}`, { size: 12, weight: 500 }));
-    card.appendChild(solutionBox);
+    withAnswer.appendChild(solutionBox);
   }
 
   if (parts.length) {
     // A sort is done on its own lines.
-    if (!parts.some((part) => part.cards)) card.appendChild(linedWorkspace(72));
+    if (!roomInColumn && !parts.some((part) => part.cards)) card.appendChild(linedWorkspace(72));
   } else if (question.outputMode !== PRINT_OUTPUT_MODES.ANSWER_KEY) {
     const type = String(question.type || '').toLowerCase();
     const visualKinds = new Set(visuals.map((visual) => visual?.kind).filter(Boolean));
