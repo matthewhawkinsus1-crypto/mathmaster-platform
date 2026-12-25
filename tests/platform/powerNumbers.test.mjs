@@ -77,3 +77,14 @@ test('what is rewritten, and what is left as it came', () => {
   assert.equal(numbersOfPowers('(0.1234567891)^t'), '(0.1234567891)^t', 'too long to trust');
   assert.equal(numbersOfPowers(undefined), '');
 });
+
+test('the question\'s own rules still hold on the second reading', async () => {
+  const { sameValue } = await import('../../functions/shared/answerEquivalence.mjs');
+  const kept = { typed: true, sidesAsKeyed: true };
+  assert.equal(sameValue('y=.5^t', 'y=(0.5)^t', 1e-6, kept), true);
+  assert.equal(sameValue('.5^t=y', 'y=(0.5)^t', 1e-6, { typed: true }), true);
+  assert.equal(sameValue('.5^t=y', 'y=(0.5)^t', 1e-6, kept), false, 'a field that keeps the key\'s sides');
+  const swapped = ['15\\ge|(.5)^t|', '|(0.5)^t|\\le15', 1e-6];
+  assert.equal(sameValue(...swapped, { typed: true }), true);
+  assert.equal(sameValue(...swapped, { typed: true, swappedAbsoluteInequality: true }), false);
+});
