@@ -14,23 +14,25 @@ index 000000000..f09ceab38
 +
 +Held by `tests/browser/accessibilityFixes/cases/new-views-titles.mjs`, each case red on the code before it.
 diff --git a/docs/plans/switch-ledger/src/components/teacher/next/TeacherTopBar.jsx.json b/docs/plans/switch-ledger/src/components/teacher/next/TeacherTopBar.jsx.json
-index b6e47832a..6b5e99592 100644
+index b02962b89..7abfc5806 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/next/TeacherTopBar.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/next/TeacherTopBar.jsx.json
-@@ -2,8 +2,8 @@
+@@ -3,10 +3,10 @@
  {"key":"0e22047a9cf21e60","at":"+27","box":"c","what":"The same name in the account menu, worked out here from the user instead of in the workspace"},
  {"key":"20810ff389747018","at":"+25","box":"c","what":"The same name in the account menu, worked out here from the user instead of in the workspace"},
  {"key":"2b2085ab17fbfc33","at":"+16","box":"a","what":"NEEDS THE OWNER'S YES. New view only: the account menu says which build this browser runs"},
 -{"key":"3655bf2fdd52c77f","at":"+18","box":"a","what":"NEEDS THE OWNER'S YES. New views only: a press that takes its own button away leaves the keyboard on what stands there now; the student's skip link comes before the places (rows N30, N81, N88)"},
-+{"key":"5985b4b8d1313af8","at":"+51,10","box":"a","what":"NEEDS THE OWNER'S YES. New teacher view only: the browser tab's title is the open tab's own name"},
+ {"key":"4cca9be7e5ba3fdc","at":"+66,13","box":"a","what":"New teacher view only: on a phone the row of tabs slides to the chosen one (notes/walk-tab-in-sight.md)"},
++{"key":"5985b4b8d1313af8","at":"+52,10","box":"a","what":"NEEDS THE OWNER'S YES. New teacher view only: the browser tab's title is the open tab's own name"},
+ {"key":"63271ec4a9a766b0","at":"+99","box":"a","what":"New teacher view only: on a phone the row of tabs slides to the chosen one (notes/walk-tab-in-sight.md)"},
  {"key":"9f0e779ab390d022","at":"+28","box":"a","what":"NEEDS THE OWNER'S YES. New view only: the account menu says which build this browser runs"},
 -{"key":"bb10cae5321757f1","at":"+114,2","box":"a","what":"NEEDS THE OWNER'S YES. New view only: the account menu says which build this browser runs"},
--{"key":"efdab41e857349e1","at":"+51,2","box":"a","what":"NEEDS THE OWNER'S YES. New views only: a press that takes its own button away leaves the keyboard on what stands there now; the student's skip link comes before the places (rows N30, N81, N88)"}
+-{"key":"efdab41e857349e1","at":"+52,2","box":"a","what":"NEEDS THE OWNER'S YES. New views only: a press that takes its own button away leaves the keyboard on what stands there now; the student's skip link comes before the places (rows N30, N81, N88)"}
 +{"key":"b96c084a34bf5ddb","at":"+17,2","box":"a","what":"NEEDS THE OWNER'S YES. New teacher view only: the browser tab's title is the open tab's own name"},
 +{"key":"bb10cae5321757f1","at":"+114,2","box":"a","what":"NEEDS THE OWNER'S YES. New view only: the account menu says which build this browser runs"}
  ]
 diff --git a/src/components/teacher/next/TeacherTopBar.jsx b/src/components/teacher/next/TeacherTopBar.jsx
-index 4f60bcbd8..4be3c7686 100644
+index 670eaa570..5353d04b3 100644
 --- a/src/components/teacher/next/TeacherTopBar.jsx
 +++ b/src/components/teacher/next/TeacherTopBar.jsx
 @@ -14,7 +14,7 @@
@@ -42,7 +44,7 @@ index 4f60bcbd8..4be3c7686 100644
  import { startKeyboardPlace } from '../../../platform/interaction/keyboardPlace.js';
  import '../teacherWorkspace.css';
  import './teacherNext.css';
-@@ -48,6 +48,14 @@ export default function TeacherTopBar({
+@@ -49,6 +49,14 @@ export default function TeacherTopBar({
      if (menuRef.current) menuRef.current.open = false;
      action();
    };

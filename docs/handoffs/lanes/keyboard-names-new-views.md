@@ -2,6 +2,24 @@
 
 Branch `claude/lane-keyboard-names-new-views`. Audit: audit three. Newest entry on top.
 
+## 25 December 2026, 23:54 UTC: all five cut to land AFTER the fourth set and two other lanes' patches, at the lanes lead's word (23:47)
+
+**What they stand on, in order:** `1d0c8fcc1c88`; the fourth set's 82 commits (end tree `1b5c06bf98b3`, rebuilt and equal); row 167's sixth, `NEW-VIEW-SAYS-WHERE-ON-A-QUESTION-2` `dc63cf64e4c1`; the worksheet lane's `NEW-VIEW-SAYS-WHERE-AT-LARGER-TEXT` `eff158cdb04e` (tree `d402bd605178`).
+
+| File in `slice-patches/` | sha256 | Tree after it |
+| --- | --- | --- |
+| `0-JOIN-THE-TWO-QUESTION-ROW-RECORDS.patch` (records only, no code, not this lane's fault) | `3c808d98261a31f67bdd622f1348851f566d95aa357820a8e486e4fe83fe0ba7` | `e331dfd1f9a4` |
+| `1-NEW-VIEWS-KEEP-KEYBOARD-PLACE.patch` | `deb5e7c6e04f39deabd2723ad69b0fcf987dc4b3b694fed6e387cc388d533468` | `9dd42fc21421` |
+| `2-NEW-VIEWS-NAMES-SAY-WHO.patch` | `a5a14b2c51a60a1bb61518e2fa834c80902c61ff466653f8e92e4ad1f8a6b52e` | `1517138c2b3d` |
+| `3-NEW-VIEWS-FIND-HEARD.patch` (same file) | `e2de1f7093a021f534523bbefcfddc8bd8ed4d73497981d5a0922a7b56f75434` | `4bbeba23571b` |
+| `4-NEW-TEACHER-VIEW-PAGE-TITLES.patch` | `1e7936bec3a6db6b325ac7a06ca45fede27783158f1a0c0bfbef99655ed05399` | `ca00643e2301` |
+| `5-NEW-VIEWS-STUDENT-HEARD.patch` | `44f5359acce4fdf889b8d82b383cf5631c5305f981535e8f076134c87970f420` | `1d9189854a0e` |
+
+- **No added or removed line of code or test differs from the cuts before;** only ledger records, and where the steps stand in `newStudentViewBarText.mjs`: mine come after the two lanes' "where a student is" steps, every one of which is kept. The cuts for `1d0c8fcc1c88` alone are in this branch at `33c6a696f`.
+- **Why there is a file 0:** `dc63cf64e4c1` and `eff158cdb04e` each pass the ledger, and together they do not, before any patch of this lane: their two style changes stand side by side and become one. The join puts both lanes' reasons on the one record. Ledger 1 without it, 0 with it. If those lanes or the integrator join the records another way, patch 1 is cut once more.
+- **Ran on the end tree:** ledger 0 in one step from `1d0c8fcc1c88`; order test 14 of 14; 2,456 of 2,456 near platform tests; lint 0. **Not run yet:** the three keyboard groups in the joined `newStudentViewBarText.mjs`; six browser jobs, that one among them, start next.
+- **Watch the clock:** `pass3-student-screens-2`, which runs that file, has 35 minutes on CI and took 31 here before the other two lanes' steps were in it.
+
 ## 25 December 2026, 22:44 UTC: all five on the third set, pull request #1015's head `1d0c8fcc1c88495a7b2b5031a8b34150ae78fa4a` (tree `8ef06aa10ad9`). Patches 1 to 4 unchanged; 5 cut again, ledger records only
 
 | File in `slice-patches/` | sha256 | Tree after it | Audit three |

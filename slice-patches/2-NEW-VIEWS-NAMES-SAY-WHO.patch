@@ -58,7 +58,7 @@ index 3d916d18d..527a5f6b1 100644
  {"key":"af7996c1445ee2fb","at":"+454,2","box":"a","what":"Student Access reads as a list, for the owner's yes (notes/student-access-reads-left.md)"},
  {"key":"c642712409059ffb","at":"+288","box":"a","what":"The new view only (html[data-teacher-view]): the page is titled as its tab; the classic view keeps its title"},
 diff --git a/docs/plans/switch-ledger/src/components/student/next/StudentNextAssignment.jsx.json b/docs/plans/switch-ledger/src/components/student/next/StudentNextAssignment.jsx.json
-index 7ed66f974..985f67da1 100644
+index 47afac471..c4d3a49bc 100644
 --- a/docs/plans/switch-ledger/src/components/student/next/StudentNextAssignment.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/student/next/StudentNextAssignment.jsx.json
 @@ -2,6 +2,7 @@
@@ -68,7 +68,7 @@ index 7ed66f974..985f67da1 100644
 +{"key":"9aa5917698f1664a","at":"+297","box":"a","what":"NEEDS THE OWNER'S YES. Only the name a screen reader is given: a repeated button, or the group it is in, says which class, lesson, student or skill it is for"},
  {"key":"a6ecb4fb6ed4b2ae","at":"+93","box":"a","what":"The results pages, the review of answers and Grades say when a late answer waits, and the review asks before the solutions (Q471, Q472)"},
  {"key":"bbb3b4f04a6ae8f7","at":"+227","box":"a","what":"The results pages, the review of answers and Grades say when a late answer waits, and the review asks before the solutions (Q471, Q472)"},
- {"key":"f79463f41de53f2c","at":"+197","box":"a","what":"The results pages, the review of answers and Grades say when a late answer waits, and the review asks before the solutions (Q471, Q472)"},
+ {"key":"e0fb011f766c22cc","at":"+304","box":"b","what":"New student view, switch off: a section's name stays on one line (notes/student-screens-section-names-whole.md)"},
 diff --git a/docs/plans/switch-ledger/src/components/student/next/StudentNextAssignments.jsx.json b/docs/plans/switch-ledger/src/components/student/next/StudentNextAssignments.jsx.json
 index 8cdaa241f..9b35919d5 100644
 --- a/docs/plans/switch-ledger/src/components/student/next/StudentNextAssignments.jsx.json
@@ -103,13 +103,13 @@ index 111bd5592..c50c047e8 100644
  {"key":"d271d7bfb22844be","at":"+155,3","box":"a","what":"NEEDS THE OWNER'S YES: a second lesson on the same day is one line the teacher opens, in both teacher views. The other hunks here draw the same controls from shared pieces"}
  ]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/ClassScheduleSettings.jsx.json b/docs/plans/switch-ledger/src/components/teacher/ClassScheduleSettings.jsx.json
-index d5737c939..c250977f5 100644
+index 7cd3dc6f0..e5841b19c 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/ClassScheduleSettings.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/ClassScheduleSettings.jsx.json
 @@ -1,4 +1,6 @@
  [
-+{"key":"547c8d62fd36dc44","at":"+188","box":"a","what":"NEEDS THE OWNER'S YES. Only the name a screen reader is given: a repeated button, or the group it is in, says which class, lesson, student or skill it is for"},
-+{"key":"631dc270a74fc56a","at":"+173","box":"a","what":"NEEDS THE OWNER'S YES. Only the name a screen reader is given: a repeated button, or the group it is in, says which class, lesson, student or skill it is for"},
++{"key":"547c8d62fd36dc44","at":"+186","box":"a","what":"NEEDS THE OWNER'S YES. Only the name a screen reader is given: a repeated button, or the group it is in, says which class, lesson, student or skill it is for"},
++{"key":"631dc270a74fc56a","at":"+171","box":"a","what":"NEEDS THE OWNER'S YES. Only the name a screen reader is given: a repeated button, or the group it is in, says which class, lesson, student or skill it is for"},
  {"key":"6f7729eee401e564","at":"+87,8","box":"a","what":"A second class of one name and period is asked about; half a period’s times are not saved (polish walk row 452); waits for the owner's yes; notes/class-twin-and-bell-times.md"},
  {"key":"a34ba8d9a0656373","at":"+10","box":"a","what":"A second class of one name and period is asked about; half a period’s times are not saved (polish walk row 452); waits for the owner's yes; notes/class-twin-and-bell-times.md"},
  {"key":"ae68364b1e11e859","at":"+250,2","box":"a","what":"A second class of one name and period is asked about; half a period’s times are not saved (polish walk row 452); waits for the owner's yes; notes/class-twin-and-bell-times.md"},
@@ -137,18 +137,21 @@ index ab91eeecc..565e80b91 100644
  {"key":"9a82a66f10df68f9","at":"+271","box":"a","what":"Curriculum Pacing's new words, for the owner's yes (notes/pacing-plain-words.md)"},
  {"key":"9ed9eb8fe04b6c19","at":"+253","box":"a","what":"Curriculum Pacing's new words, for the owner's yes (notes/pacing-plain-words.md)"},
 diff --git a/docs/plans/switch-ledger/src/components/teacher/TeamsSyncClassCard.jsx.json b/docs/plans/switch-ledger/src/components/teacher/TeamsSyncClassCard.jsx.json
-index bf14cfafd..e4a75146b 100644
+index c3f9c20d8..fa38a492a 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/TeamsSyncClassCard.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/TeamsSyncClassCard.jsx.json
-@@ -1,6 +1,10 @@
+@@ -1,9 +1,13 @@
  [
-+{"key":"37b6f39337ee3677","at":"+373","box":"a","what":"NEEDS THE OWNER'S YES. Only the name a screen reader is given: a repeated button, or the group it is in, says which class, lesson, student or skill it is for"},
-+{"key":"5fa777d965259ed3","at":"+354","box":"a","what":"NEEDS THE OWNER'S YES. Only the name a screen reader is given: a repeated button, or the group it is in, says which class, lesson, student or skill it is for"},
++{"key":"37b6f39337ee3677","at":"+375","box":"a","what":"NEEDS THE OWNER'S YES. Only the name a screen reader is given: a repeated button, or the group it is in, says which class, lesson, student or skill it is for"},
+ {"key":"43b97d354691bb8a","at":"+381","box":"a","what":"For the owner's yes: a line that led nowhere names what to do, or where a lesson stands (notes/walk-words-that-lead-somewhere.md)"},
++{"key":"5fa777d965259ed3","at":"+356","box":"a","what":"NEEDS THE OWNER'S YES. Only the name a screen reader is given: a repeated button, or the group it is in, says which class, lesson, student or skill it is for"},
+ {"key":"6ab0802c88c0f7b1","at":"+433,7","box":"a","what":"For the owner's yes: a line that led nowhere names what to do, or where a lesson stands (notes/walk-words-that-lead-somewhere.md)"},
+ {"key":"8830e3f41a858f72","at":"+316,2","box":"a","what":"For the owner's yes: a line that led nowhere names what to do, or where a lesson stands (notes/walk-words-that-lead-somewhere.md)"},
  {"key":"89ad10f8051425d6","at":"+181,21","box":"a","what":"owner's yes to Q280, 23 December: saving an emptied TEAMS section box asks before it unlinks the class, and with nothing linked saves nothing. Tests: teamsUnlinkAsks.test.mjs, teamsRemovalJourneys.mjs T1"},
-+{"key":"a0d59284f01a5935","at":"+349","box":"a","what":"NEEDS THE OWNER'S YES. Only the name a screen reader is given: a repeated button, or the group it is in, says which class, lesson, student or skill it is for"},
++{"key":"a0d59284f01a5935","at":"+351","box":"a","what":"NEEDS THE OWNER'S YES. Only the name a screen reader is given: a repeated button, or the group it is in, says which class, lesson, student or skill it is for"},
  {"key":"a30d719188116c44","at":"+27","box":"a","what":"owner's yes to Q280, 23 December: saving an emptied TEAMS section box asks before it unlinks the class, and with nothing linked saves nothing. Tests: teamsUnlinkAsks.test.mjs, teamsRemovalJourneys.mjs T1"},
  {"key":"da18803be0076bd1","at":"+443","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. Routes & make-ups is one short line a lesson"},
-+{"key":"e6827444c80a9c13","at":"+331","box":"a","what":"NEEDS THE OWNER'S YES. Only the name a screen reader is given: a repeated button, or the group it is in, says which class, lesson, student or skill it is for"},
++{"key":"e6827444c80a9c13","at":"+333","box":"a","what":"NEEDS THE OWNER'S YES. Only the name a screen reader is given: a repeated button, or the group it is in, says which class, lesson, student or skill it is for"},
  {"key":"ffb3ad92d98f104c","at":"+174","box":"a","what":"owner's yes to Q280, 23 December: saving an emptied TEAMS section box asks before it unlinks the class, and with nothing linked saves nothing. Tests: teamsUnlinkAsks.test.mjs, teamsRemovalJourneys.mjs T1"}
  ]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/next/ToReview.jsx.json b/docs/plans/switch-ledger/src/components/teacher/next/ToReview.jsx.json
@@ -213,7 +216,7 @@ index ecf5479cb..042c51cf6 100644
                        onClick={() =>
                          runAction(
 diff --git a/src/components/student/next/StudentNextAssignment.jsx b/src/components/student/next/StudentNextAssignment.jsx
-index 6b6b43c75..c4850da96 100644
+index fbc5726a7..d574d895e 100644
 --- a/src/components/student/next/StudentNextAssignment.jsx
 +++ b/src/components/student/next/StudentNextAssignment.jsx
 @@ -294,7 +294,7 @@ export default function StudentNextAssignment({
@@ -266,10 +269,10 @@ index 5b5a9cda2..25ceafab0 100644
            action.timer ? (
              <span key={action.id} className="tw-row" style={{ gap: 4 }}>
 diff --git a/src/components/teacher/ClassScheduleSettings.jsx b/src/components/teacher/ClassScheduleSettings.jsx
-index 64ba5d37c..d4dafca4d 100644
+index 6972baf36..435c8dbb4 100644
 --- a/src/components/teacher/ClassScheduleSettings.jsx
 +++ b/src/components/teacher/ClassScheduleSettings.jsx
-@@ -170,7 +170,7 @@ export default function ClassScheduleSettings({
+@@ -168,7 +168,7 @@ export default function ClassScheduleSettings({
  
        <div style={{ padding: 18 }}>
          <section style={{ padding: 15, borderRadius: 10, background: todayState.dayType ? 'var(--mm-primary-soft)' : 'var(--mm-warning-soft)', border: `1px solid ${todayState.dayType ? 'var(--mm-primary-border)' : '#f9ab00'}` }}>
@@ -278,7 +281,7 @@ index 64ba5d37c..d4dafca4d 100644
              {dayName}: {todayState.dayType ? `${todayState.dayType} Day` : 'A/B day needs to be selected'}
            </strong>
            <p style={{ margin: '6px 0 10px', color: 'var(--mm-text)', fontSize: 'calc(13 * var(--mm-px))' }}>
-@@ -185,6 +185,7 @@ export default function ClassScheduleSettings({
+@@ -183,6 +183,7 @@ export default function ClassScheduleSettings({
                <button
                  key={dayType}
                  type="button"
@@ -312,10 +315,10 @@ index fcef2b4cc..47be35577 100644
                        {ACTION_LABEL[action]}
                      </button>
 diff --git a/src/components/teacher/TeamsSyncClassCard.jsx b/src/components/teacher/TeamsSyncClassCard.jsx
-index 1b83c8511..186838be0 100644
+index 97de7c018..b1dabd815 100644
 --- a/src/components/teacher/TeamsSyncClassCard.jsx
 +++ b/src/components/teacher/TeamsSyncClassCard.jsx
-@@ -328,6 +328,7 @@ function TeamsSyncClassCard({
+@@ -330,6 +330,7 @@ function TeamsSyncClassCard({
        className="tw-btn tw-btn--sm tw-btn--primary"
        disabled={!linked || !ready || isWorking}
        title={!ready ? 'Waiting for the export history to load' : undefined}
@@ -323,7 +326,7 @@ index 1b83c8511..186838be0 100644
        onClick={sendGrades}
      >
        {working === 'send' ? 'Sending…' : 'Send now'}
-@@ -345,11 +346,12 @@ function TeamsSyncClassCard({
+@@ -347,11 +348,12 @@ function TeamsSyncClassCard({
            style={{ width: '100%', minWidth: 0, boxSizing: 'border-box' }}
            value={draft ?? ''}
            placeholder="e.g. 15001/05"
@@ -337,7 +340,7 @@ index 1b83c8511..186838be0 100644
          {working === 'sections' ? 'Saving…' : 'Save sections'}
        </button>
        {!compact && sendButton}
-@@ -368,7 +370,7 @@ function TeamsSyncClassCard({
+@@ -370,7 +372,7 @@ function TeamsSyncClassCard({
            and is open already for a class that still needs its TEAMS section. */}
        {compact ? (
          <details data-teams-sync-setup open={state && !linked ? true : undefined}>

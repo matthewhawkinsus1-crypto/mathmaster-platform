@@ -137,10 +137,10 @@ index 0b92a4410..4d32dd528 100644
          examType="courseTest"
          studentSupportProfile={studentProfile}
 diff --git a/tests/browser/newStudentViewBarText.mjs b/tests/browser/newStudentViewBarText.mjs
-index 608a8efd8..642d1564c 100644
+index d1f3fc2c7..38e7df072 100644
 --- a/tests/browser/newStudentViewBarText.mjs
 +++ b/tests/browser/newStudentViewBarText.mjs
-@@ -170,6 +170,31 @@ for (const [who, studentId, scales] of STUDENTS) for (const [width, height] of P
+@@ -234,6 +234,31 @@ for (const [who, studentId] of [['default', '910001'], ['large-text', '910005']]
    await page.keyboard.press('Enter');
    await page.waitForFunction(() => /Elimination/.test(document.title) && document.activeElement?.closest('main'), null, { timeout: 12000 }).catch(() => {});
    check('an assignment opened leaves the keyboard on it', await page.evaluate(() => /Elimination/.test(document.title) && Boolean(document.activeElement?.closest('main'))), await focused());
