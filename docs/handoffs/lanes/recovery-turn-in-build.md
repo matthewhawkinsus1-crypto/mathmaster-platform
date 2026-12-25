@@ -2,6 +2,23 @@
 
 Newest first. Branch `claude/lane-recovery-turn-in-build`. Each entry names its own base.
 
+## 2026-12-25, 17:20 UTC: O78, O79 and O2 are PROVED; they wait only for audit one
+
+On the three together, tree `dfc04353ce47` on main `bbd2fce5a9fd`. No red in the product.
+
+| What ran | Result |
+|---|---|
+| Related platform tests, 259 files | 3,211 of 3,211 (exit 0) |
+| Recovery server tests, 5 files | 39 of 39 (exit 0) |
+| District jobs and rules emulators, on the earlier end tree `b281b74f0e86` | 15 of 15 and 483 of 483; no server file has changed since |
+| Browser jobs, asked / ran / passed | 4 / 4 / 4: `teacher`, `polish-screens`, `teacher-case-review`, `pass3-student-journeys`. Rig `4d671f00d`, alarm proved first, no alarm in any log |
+| Lint, build | exit 0 |
+| First load, names still, compressed | sign-in 6 bytes smaller, student Home 282 smaller, teacher Home 278 smaller |
+
+- The platform run first stopped before any test (exit 97): my list named O80's test, which is not in this tree. With that name out it ran once.
+- **Main is now `ec2d0ec5700a`** (#1006). It touches none of these files. The same patch files apply, ledger 0: O78 tree `55c415dce96d`, O79 `dc0770c8192f`, the two as one `cf307da84810`, the three as one `eccd6e2d41fd`.
+- **Everything this lane holds joined, O80 too** (tree `6c723fef6db5`): 6,909 of 6,909 related tests, first load nothing added. Five browser jobs on it have started.
+
 ## 2026-12-25, 16:20 UTC: the owner said yes to O78, O79, O80 and O2; O80's fault is fixed; new cuts of all four
 
 **His yes:** "Yes to group 4 (Recommended)", the lanes lead's chat, 25 December, 16:00 UTC, as written on the lead's board (`claude/lanes-lead`, `docs/handoffs/lanes-lead.md`, OWNER'S ANSWERS). Read there, not heard here. The ledger rows and notes now say so. The yes to merge is still asked by number.
