@@ -11,9 +11,10 @@ import { normalizeStudentProfile } from '../../../studentSupport';
 import { normalizeCourseProfiles } from '../../../platform/rigor/courseProfiles.js';
 import { sharedSettingRef, writeSharedSetting } from '../../../platform/district/districtSettings.js';
 import { refusedInWords } from '../refusedInWords.js';
+import { sayIfNotSent } from '../sayIfNotSent.js';
 
 export function createClassSettingsControls(
-  toastError, toastSuccess, setTeacherTab, classesRef, setActiveClass, setHomeNavigationPeriod, setAllStudents,
+  toastError, toastInfo, toastSuccess, setTeacherTab, classesRef, setActiveClass, setHomeNavigationPeriod, setAllStudents,
   setTeacherRosterSummaries, classSchedule, setClassSchedule, courseProfiles, setCourseProfiles,
   setCourseProfilesSaving, fetchTeacherRosterSummaries,
 ) {
@@ -63,7 +64,7 @@ export function createClassSettingsControls(
       // only after its class met is never read as missed.
       const saved = await getDoc(scheduleRef);
       const normalized = withDayTypeSetAt(saved.exists() ? saved.data() : null, normalizeSchedule(classSchedule), serverTimestamp());
-      await setDoc(scheduleRef, normalized);
+      await sayIfNotSent(toastInfo, setDoc(scheduleRef, normalized));
       setClassSchedule(normalized);
       toastSuccess('A/B schedule saved', 'DOL windows now use the selected A/B day and any date-specific bell schedule.');
     } catch (error) {
@@ -83,7 +84,7 @@ export function createClassSettingsControls(
     setCourseProfilesSaving(true);
     try {
       const normalized = normalizeCourseProfiles(courseProfiles, CLASS_PERIODS);
-      await writeSharedSetting(db, 'courseProfiles', { profiles: normalized, updatedAt: new Date().toISOString() });
+      await sayIfNotSent(toastInfo, writeSharedSetting(db, 'courseProfiles', { profiles: normalized, updatedAt: new Date().toISOString() }));
       setCourseProfiles(normalized);
       toastSuccess('Course settings saved', 'Honors preflight now follows these class designations.');
     } catch (error) {

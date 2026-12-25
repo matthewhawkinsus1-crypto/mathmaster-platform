@@ -3392,7 +3392,7 @@ function App() {
   const [attendanceReviewBusyKey, setAttendanceReviewBusyKey] = useState(null);
 
   const [handleKeepAttendanceExtension, handleApplyShorterAttendanceExtension, handleRecordStudentSupportEvent] = teacherKit ? teacherKit.createAttendanceExtensionControls(
-    toastError, toastSuccess, user, allClasses, assignments, requireTeacherKit, classSchedule,
+    toastError, toastInfo, toastSuccess, user, allClasses, assignments, requireTeacherKit, classSchedule,
     teacherStudentIdentityIndex, setAttendanceReviewBusyKey,
   ) : NO_TEACHER_CONTROLS;
 
@@ -3782,7 +3782,7 @@ function App() {
     handleGoToClassFromHome, handleChangeClassPeriod, handleSupportProfileSaved, handleSaveClassSchedule,
     handleUpdateCourseProfile, handleSaveCourseProfiles,
   ] = teacherKit ? teacherKit.createClassSettingsControls(
-    toastError, toastSuccess, setTeacherTab, classesRef, setActiveClass, setHomeNavigationPeriod, setAllStudents,
+    toastError, toastInfo, toastSuccess, setTeacherTab, classesRef, setActiveClass, setHomeNavigationPeriod, setAllStudents,
     setTeacherRosterSummaries, classSchedule, setClassSchedule, courseProfiles, setCourseProfiles,
     setCourseProfilesSaving, fetchTeacherRosterSummaries,
   ) : NO_TEACHER_CONTROLS;
@@ -3794,7 +3794,7 @@ function App() {
     handleCreateGradingPeriod, handleSetCurrentGradingPeriod, handleSetGradingPeriodArchived,
     handleMoveSelectedAssignmentsToGradingPeriod, handleLinkWarmupChallenge, beginEditAssignmentDates,
   ] = teacherKit ? teacherKit.createAssignmentLibraryControls(
-    confirmAction, toastError, toastSuccess, allClasses, assignments, setEditingAssignmentId, setEditingAssignmentDates,
+    confirmAction, toastError, toastInfo, toastSuccess, allClasses, assignments, setEditingAssignmentId, setEditingAssignmentDates,
     assignmentFolderPaths, setAssignmentFolderPaths, gradingPeriodSettings, setGradingPeriodSettings,
     setGradingPeriodBusy, selectedAssignmentIds, setSelectedAssignmentIds, setBulkBusy, fetchAssignments,
   ) : NO_TEACHER_CONTROLS;

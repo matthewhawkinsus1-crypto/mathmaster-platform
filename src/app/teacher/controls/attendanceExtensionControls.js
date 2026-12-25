@@ -14,9 +14,10 @@ import { LIVE_ATTENDANCE_EVENT_KIND } from '../../../platform/teacher/liveAttend
 import { ATTENDANCE_HISTORY_EVENT_KIND } from '../../../../functions/shared/attendanceDay.mjs';
 import { applyStudentAttendanceExtension } from '../../../platform/attendance/extensionClient.js';
 import { refusedInWords } from '../refusedInWords.js';
+import { sayIfNotSent } from '../sayIfNotSent.js';
 
 export function createAttendanceExtensionControls(
-  toastError, toastSuccess, user, allClasses, assignments, requireTeacherKit, classSchedule, teacherStudentIdentityIndex,
+  toastError, toastInfo, toastSuccess, user, allClasses, assignments, requireTeacherKit, classSchedule, teacherStudentIdentityIndex,
   setAttendanceReviewBusyKey,
 ) {
   /*
@@ -120,7 +121,7 @@ export function createAttendanceExtensionControls(
     if (user?.role !== 'teacher' || !user.email) return;
     setAttendanceReviewBusyKey(reviewKey);
     try {
-      await requireTeacherKit().recordStudentSupportEvent({
+      await sayIfNotSent(toastInfo, requireTeacherKit().recordStudentSupportEvent({
         db, teacherEmail: user.email,
         event: requireTeacherKit().buildAttendanceCorrectionReviewEvent({
           studentId: student.id || student.studentId,
@@ -132,7 +133,7 @@ export function createAttendanceExtensionControls(
           assignmentId: assignment.id, assignmentTitle: assignment.title, classId, classPeriod,
           existing: resolution.existing, proposed: resolution.proposed, resolution: 'kept', actorEmail: user.email,
         }),
-      });
+      }));
       toastSuccess('Extension kept', 'The existing extension stays in place; the review is resolved.');
     } catch (error) {
       console.error(error);
@@ -154,7 +155,7 @@ export function createAttendanceExtensionControls(
     const studentId = student.id || student.studentId;
     setAttendanceReviewBusyKey(reviewKey);
     try {
-      await requireTeacherKit().recordStudentSupportEvent({
+      await sayIfNotSent(toastInfo, requireTeacherKit().recordStudentSupportEvent({
         db, teacherEmail: user.email,
         event: requireTeacherKit().buildAttendanceCorrectionReviewEvent({
           studentId,
@@ -166,7 +167,7 @@ export function createAttendanceExtensionControls(
           assignmentId: assignment.id, assignmentTitle: assignment.title, classId, classPeriod,
           existing: resolution.existing, proposed: resolution.proposed, resolution: 'shortened', actorEmail: user.email,
         }),
-      });
+      }));
       await applyStudentAttendanceExtension({
         classId, studentId, assignmentId: assignment.id,
         proposedLateDueAtMs: resolution.proposed.dueAt instanceof Date
@@ -202,11 +203,11 @@ export function createAttendanceExtensionControls(
     if (user?.role !== 'teacher' || !user.email) return null;
     const isAttendanceEvent = ATTENDANCE_EVENT_KINDS.includes(event?.kind);
     try {
-      const record = await requireTeacherKit().recordStudentSupportEvent({
+      const record = await sayIfNotSent(toastInfo, requireTeacherKit().recordStudentSupportEvent({
         db,
         teacherEmail: user.email,
         event,
-      });
+      }));
 
       if (isAttendanceEvent && !reconcile) return record;
       if (isAttendanceEvent) {

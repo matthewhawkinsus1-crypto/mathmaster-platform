@@ -604,6 +604,15 @@ const updatePayload = (args) => (args[0] instanceof FieldPath || typeof args[0] 
   ]))
   : args[0] || {});
 
+// harnessStore.holdWrites(true): with no internet a write neither lands nor fails; it waits, and is sent when the
+// connection returns, holdWrites(false).
+let sendHeld = null;
+let held = null;
+const holdWrites = (on) => {
+  if (on) { held = held || new Promise((resolve) => { sendHeld = resolve; }); return; }
+  held = null;
+  sendHeld?.();
+};
 // harnessStore.refuseNextWrite('settings/'): the next setDoc or addDoc there is refused, as the rules refuse one.
 let refuseWrite = '';
 const refusedWrite = (path) => {
@@ -612,16 +621,18 @@ const refusedWrite = (path) => {
   throw Object.assign(new Error('Missing or insufficient permissions.'), { name: 'FirebaseError', code: 'permission-denied' });
 };
 export const setDoc = async (ref, data, options) => {
+  await held;
   refusedWrite(ref.path);
   recordClientWrite('set', ref.path, data); writeSet(ref, data, options); notify();
 };
 // harnessStore.refuseNextUpdate: the next updateDoc is refused, as the rules refuse one.
 let refuseUpdate = false;
 export const updateDoc = async (ref, ...args) => {
+  await held;
   if (refuseUpdate) { refuseUpdate = false; throw Object.assign(new Error('Missing or insufficient permissions.'), { name: 'FirebaseError', code: 'permission-denied' }); }
   recordClientWrite('update', ref.path, updatePayload(args)); writeUpdate(ref, args); notify();
 };
-export const addDoc = async (collectionRef, data) => { const ref = doc(collectionRef); refusedWrite(ref.path); recordClientWrite('add', ref.path, data); writeSet(ref, data); notify(); return ref; };
+export const addDoc = async (collectionRef, data) => { await held; const ref = doc(collectionRef); refusedWrite(ref.path); recordClientWrite('add', ref.path, data); writeSet(ref, data); notify(); return ref; };
 export const deleteDoc = async (ref) => { recordClientWrite('delete', ref.path); remove(ref.path); notify(); };
 
 // harnessStore.failNextBatchCommit: the next batch commit is rejected, as
@@ -634,6 +645,7 @@ export const writeBatch = () => {
     update: (ref, ...args) => { ops.push(() => { recordClientWrite('update', ref.path, updatePayload(args)); writeUpdate(ref, args); }); },
     delete: (ref) => { ops.push(() => { recordClientWrite('delete', ref.path); remove(ref.path); }); },
     commit: async () => {
+      await held;
       if (failingBatchCommits.length) throw failingBatchCommits.shift();
       ops.forEach((op) => op());
       notify();
@@ -699,6 +711,7 @@ export const harnessStore = {
   },
   resetStats: () => { Object.values(stats).forEach((map) => map.clear()); clientWrites.length = 0; },
   refuseNextUpdate: () => { refuseUpdate = true; },
+  holdWrites,
   refuseNextWrite: (path) => { refuseWrite = path; },
   failNextBatchCommit: (message = 'The harness rejected this batch.', code = 'unavailable') => {
     failingBatchCommits.push(Object.assign(new Error(message), { name: 'FirebaseError', code }));

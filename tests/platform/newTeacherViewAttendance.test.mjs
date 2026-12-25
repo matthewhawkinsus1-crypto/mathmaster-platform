@@ -215,7 +215,7 @@ test('"Shorten it" ends the extension on the day the corrected mark earns: the r
     studentOverrides: { s1: { lateDueAt: existingCutoff.toISOString(), extension: { dateKey: '2026-12-11', meetingsGranted: 3 } } },
   };
   const [keep, shorten] = createAttendanceExtensionControls(
-    (...words) => said.push(['error', ...words]), (...words) => said.push(['success', ...words]), { role: 'teacher', email: TEACHER }, CLASSES, [assignment],
+    (...words) => said.push(['error', ...words]), (...words) => said.push(['info', ...words]), (...words) => said.push(['success', ...words]), { role: 'teacher', email: TEACHER }, CLASSES, [assignment],
     () => ({ buildAttendanceCorrectionReviewEvent, recordStudentSupportEvent: async ({ event }) => { order.push('review'); events.push(event); } }),
     SCHEDULE, null, (key) => busy.push(key),
   );

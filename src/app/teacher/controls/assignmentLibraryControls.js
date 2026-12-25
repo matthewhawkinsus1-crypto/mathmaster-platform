@@ -12,15 +12,16 @@ import { GRADING_PERIOD_SETTINGS_DOC, gradingPeriodAssignmentPatch, normalizeGra
 import { defaultAssignmentDateInputs } from '../../../platform/assignments/assignmentDateDefaults.js';
 import { writeSharedSetting } from '../../../platform/district/districtSettings.js';
 import { refusedInWords } from '../refusedInWords.js';
+import { sayIfNotSent } from '../sayIfNotSent.js';
 
 export function createAssignmentLibraryControls(
-  confirmAction, toastError, toastSuccess, allClasses, assignments, setEditingAssignmentId, setEditingAssignmentDates,
+  confirmAction, toastError, toastInfo, toastSuccess, allClasses, assignments, setEditingAssignmentId, setEditingAssignmentDates,
   assignmentFolderPaths, setAssignmentFolderPaths, gradingPeriodSettings, setGradingPeriodSettings,
   setGradingPeriodBusy, selectedAssignmentIds, setSelectedAssignmentIds, setBulkBusy, fetchAssignments,
 ) {
   const saveAssignmentFolderPaths = async (paths) => {
     const normalized = normalizeFolderPaths(paths);
-    await writeSharedSetting(db, 'assignmentFolders', { paths: normalized });
+    await sayIfNotSent(toastInfo, writeSharedSetting(db, 'assignmentFolders', { paths: normalized }));
     setAssignmentFolderPaths(normalized);
     return normalized;
   };
@@ -37,7 +38,7 @@ export function createAssignmentLibraryControls(
       affected.slice(startIndex, startIndex + chunkSize).forEach((assignment) => {
         batch.update(doc(db, 'assignments', assignment.id), { folder: updateAssignmentFolder(assignment) });
       });
-      await batch.commit();
+      await sayIfNotSent(toastInfo, batch.commit());
     }
     await fetchAssignments();
   };
@@ -57,7 +58,7 @@ export function createAssignmentLibraryControls(
   };
 
   const handleMoveAssignmentToFolder = async (assignmentId, folderPath) => {
-    await updateDoc(doc(db, 'assignments', assignmentId), { folder: folderPath ? normalizeFolderPath(folderPath) : null });
+    await sayIfNotSent(toastInfo, updateDoc(doc(db, 'assignments', assignmentId), { folder: folderPath ? normalizeFolderPath(folderPath) : null }));
     await fetchAssignments();
   };
 
@@ -134,7 +135,7 @@ export function createAssignmentLibraryControls(
         ids.slice(start, start + 400).forEach((assignmentId) => {
           batch.update(doc(db, 'assignments', assignmentId), patch);
         });
-        await batch.commit();
+        await sayIfNotSent(toastInfo, batch.commit());
       }
       await fetchAssignments();
       clearAssignmentSelection();
@@ -205,11 +206,11 @@ export function createAssignmentLibraryControls(
     const normalized = normalizeGradingPeriodSettings(next);
     setGradingPeriodBusy(true);
     try {
-      await writeSharedSetting(db, GRADING_PERIOD_SETTINGS_DOC, {
+      await sayIfNotSent(toastInfo, writeSharedSetting(db, GRADING_PERIOD_SETTINGS_DOC, {
         periods: normalized.periods,
         currentPeriodId: normalized.currentPeriodId,
         updatedAt: new Date().toISOString(),
-      });
+      }));
       setGradingPeriodSettings(normalized);
       if (successMessage) toastSuccess(successMessage);
       return normalized;
@@ -266,12 +267,12 @@ export function createAssignmentLibraryControls(
   // dates, the per-class closures — is untouched.
   const handleLinkWarmupChallenge = async (assignmentId, options = {}) => {
     if (!assignmentId) return;
-    await updateDoc(doc(db, 'assignments', assignmentId), {
+    await sayIfNotSent(toastInfo, updateDoc(doc(db, 'assignments', assignmentId), {
       'warmup.liveChallenge.enabled': true,
       'warmup.liveChallenge.roundCount': Math.max(3, Math.min(20, Number(options.roundCount) || 5)),
       'warmup.liveChallenge.roundSeconds': Math.max(15, Math.min(120, Number(options.roundSeconds) || 30)),
       'warmup.liveChallenge.standardCode': String(options.standardCode || 'mixed'),
-    });
+    }));
   };
 
   const beginEditAssignmentDates = (assignment) => {

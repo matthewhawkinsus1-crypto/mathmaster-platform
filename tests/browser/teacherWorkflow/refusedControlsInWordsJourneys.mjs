@@ -11,7 +11,8 @@
 // "Missing or insufficient permissions." Here each control on Home, the
 // feedback release in Grades, a bulk move in Assignments, the course settings and
 // an attendance mark are each refused once:
-// the pop-up has the app's own sentence. Then the control works.
+// the pop-up has the app's own sentence. Then the control works. With no
+// internet a change waits, and the page says that it is not sent yet.
 //
 // Exit code 1 on any finding.
 import { mkdirSync } from 'node:fs';
@@ -101,6 +102,20 @@ for (const [label, width, height] of [['laptop', 1366, 768], ['phone', 390, 844]
     await saveDays.click();
     await page.locator('.mm-toast', { hasText: 'A/B schedule saved' }).waitFor({ timeout: 15000 }).catch(() => {});
     check(await page.locator('.mm-toast', { hasText: 'A/B schedule saved' }).count() === 1, `${label}: the next try saves the bell schedule`);
+    await clear();
+    // With no internet the change is neither saved nor refused: it waits, and the page says so until it is sent.
+    const NOT_SENT = 'It will be sent when the internet is back. Keep this page open.';
+    const offline = async (on) => { await context.setOffline(on); await page.evaluate((value) => window.__mmHarnessStore.holdWrites(value), on); };
+    await offline(true);
+    await saveDays.click();
+    const waiting = page.locator('.mm-toast', { hasText: 'Not sent yet.' });
+    await waiting.waitFor({ timeout: 15000 }).catch(() => {});
+    check((await waiting.allInnerTexts()).join().includes(NOT_SENT), `${label}: with no internet the bell schedule says it is not sent yet`);
+    check(await page.locator('.mm-toast', { hasText: 'A/B schedule saved' }).count() === 0, `${label}: and does not say it is saved`);
+    if (SHOTS) { await page.waitForTimeout(600); await page.screenshot({ path: path.join(SHOTS, 'not-sent.png') }); }
+    await offline(false);
+    await page.locator('.mm-toast', { hasText: 'A/B schedule saved' }).waitFor({ timeout: 15000 }).catch(() => {});
+    check(await page.locator('.mm-toast', { hasText: 'A/B schedule saved' }).count() === 1, `${label}: when the internet is back it is saved, and says so`);
     await clear();
     await go(/Attendance History/);
     const late = page.locator('main').getByRole('button', { name: 'Late', exact: true }).first();
