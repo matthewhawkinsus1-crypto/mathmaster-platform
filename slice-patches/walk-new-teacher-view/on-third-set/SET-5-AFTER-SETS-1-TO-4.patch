@@ -1,0 +1,611 @@
+diff --git a/docs/plans/switch-ledger/notes/walk-math-tool-on-screen.md b/docs/plans/switch-ledger/notes/walk-math-tool-on-screen.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..b768bd3b8a438f23a1fe43f449e265f37065b6bc
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/walk-math-tool-on-screen.md
+@@ -0,0 +1,9 @@
++# Math Tools: the tool you press is on the screen
++
++Box **a**, for the owner's yes: a visible change, in both views. New words: "Opening the tool…", while a tool loads.
++
++- On a phone the tools' list is two screens long and the tool opens under it. For ten of the 27 tools nothing seemed to happen: the page even jumped back to its top. (The other 17 open themselves over the whole screen.)
++- The jump: a tool is fetched when it is first pressed, and while it was fetched the whole page was taken away. Now only the tool's own place waits.
++- Then the page moves so that the tool is at the top of the screen. If the tool can be seen already, nothing moves.
++
++Held by the `toolSeen` journey in `tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs` and by `tests/platform/partOnScreen.test.mjs`.
+diff --git a/docs/plans/switch-ledger/notes/walk-own-buttons.md b/docs/plans/switch-ledger/notes/walk-own-buttons.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..93036ab95986f8e8fa4800d99b532c85e5fc396b
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/walk-own-buttons.md
+@@ -0,0 +1,10 @@
++# Buttons and boxes that were the browser's own
++
++Box **a**, for the owner's yes: a visible change, in both views. No words change.
++
++- **Review / Edit Setup** and the assignment review: Cancel, Back, Back to Creator, Previous, Next, Select all, Clear, Retry and two buttons of a Test's preview were the browser's grey buttons beside the app's own. They have the app's shape now. "Save Setup" stays on one line on a laptop.
++- The same for Close, Cancel, Done and the rest in: the content upgrade, the Recovery upgrade, a test's item analysis, the standards form of a question, and the full assignment audit.
++- **Families, Failure notices:** the Subject and Message boxes have the edge every other box has.
++- **Path Simulator:** an open "New name" form closes when New, Duplicate or Delete changes the simulation under it. Before, it would have given the old name to another one.
++
++Held by the `ownButtons` journey in `tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs` (Review / Edit Setup and Failure notices). The other screens' buttons, and the Path Simulator's form, are not held by a test.
+diff --git a/docs/plans/switch-ledger/src/QuestionStandardsEditor.jsx.json b/docs/plans/switch-ledger/src/QuestionStandardsEditor.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..c63103a6d8e8a78de91b4e4d02e2a62140036821
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/QuestionStandardsEditor.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"a727bd1621cd0d50","at":"+190","box":"a","what":"For the owner's yes: buttons and boxes that were the browser's own look like the app's; words unchanged (notes/walk-own-buttons.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/AssignmentContentUpgradeModal.jsx.json b/docs/plans/switch-ledger/src/components/teacher/AssignmentContentUpgradeModal.jsx.json
+index f4abbfd9e2667b6493087c111f84fbd0db60d2fa..74013548a18b3ddde4bd9614050bd0820db25002 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/AssignmentContentUpgradeModal.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/AssignmentContentUpgradeModal.jsx.json
+@@ -1,4 +1,5 @@
+ [
++{"key":"04694c6ae20756c1","at":"+179","box":"a","what":"For the owner's yes: buttons and boxes that were the browser's own look like the app's; words unchanged (notes/walk-own-buttons.md)"},
+ {"key":"398002e4acfa466a","at":"+223","box":"a","what":"A content upgrade shows questions a teacher can read, for the owner's yes (notes/upgrade-names-the-question.md)"},
+ {"key":"856223eeca78575c","at":"+22","box":"a","what":"Where the built-in AI cannot run, a teacher reads who to ask, for the owner's yes (notes/ai-not-set-up-plain-words.md)"},
+ {"key":"8d8550d7e51810f6","at":"+235","box":"a","what":"A content upgrade shows questions a teacher can read, for the owner's yes (notes/upgrade-names-the-question.md)"},
+@@ -8,5 +9,6 @@
+ {"key":"b13020896150922c","at":"+18,14","box":"a","what":"A content upgrade shows questions a teacher can read, for the owner's yes (notes/upgrade-names-the-question.md)"},
+ {"key":"c3cf953c221bf94b","at":"+103","box":"a","what":"A content upgrade says it saved once, for the owner's yes (notes/upgrade-says-it-once.md)"},
+ {"key":"c9f1e2b67f3efb84","at":"+262","box":"a","what":"A content upgrade shows questions a teacher can read, for the owner's yes (notes/upgrade-names-the-question.md)"},
+-{"key":"d716ad4735364f27","at":"+230","box":"a","what":"A content upgrade shows questions a teacher can read, for the owner's yes (notes/upgrade-names-the-question.md)"}
++{"key":"d716ad4735364f27","at":"+230","box":"a","what":"A content upgrade shows questions a teacher can read, for the owner's yes (notes/upgrade-names-the-question.md)"},
++{"key":"f2264dfceb51a6d3","at":"+301","box":"a","what":"For the owner's yes: buttons and boxes that were the browser's own look like the app's; words unchanged (notes/walk-own-buttons.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/FullAssignmentAudit.jsx.json b/docs/plans/switch-ledger/src/components/teacher/FullAssignmentAudit.jsx.json
+index 580e5e775586726f8dba8c72d6858c51a9b472c0..69f76c3dc0bcf0164304fd5a1dbe65a007951e62 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/FullAssignmentAudit.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/FullAssignmentAudit.jsx.json
+@@ -1,7 +1,11 @@
+ [
+ {"key":"24fb4a189da83d82","at":"+14","box":"a","what":"PROPOSED, Q349: the full audit (administrators and repairers) asks the server whether any student has worked on the lesson, once its answer is open, and says so. No answer: the same caution as before"},
+ {"key":"31ab3ee67313acf2","at":"+22,4","box":"a","what":"PROPOSED, Q349: the full audit (administrators and repairers) asks the server whether any student has worked on the lesson, once its answer is open, and says so. No answer: the same caution as before"},
++{"key":"6b1ba69a586dc7fc","at":"+104,2","box":"a","what":"For the owner's yes: buttons and boxes that were the browser's own look like the app's; words unchanged (notes/walk-own-buttons.md)"},
+ {"key":"714a99252cd0f242","at":"+49","box":"a","what":"PROPOSED, Q349: the full audit (administrators and repairers) asks the server whether any student has worked on the lesson, once its answer is open, and says so. No answer: the same caution as before"},
+ {"key":"84df8dd16eaafba1","at":"+8","box":"a","what":"PROPOSED, Q349: the full audit (administrators and repairers) asks the server whether any student has worked on the lesson, once its answer is open, and says so. No answer: the same caution as before"},
+-{"key":"af0e4f75790becf4","at":"+35,9","box":"a","what":"PROPOSED, Q349: the full audit (administrators and repairers) asks the server whether any student has worked on the lesson, once its answer is open, and says so. No answer: the same caution as before"}
++{"key":"906382438bb15910","at":"+98,3","box":"a","what":"For the owner's yes: buttons and boxes that were the browser's own look like the app's; words unchanged (notes/walk-own-buttons.md)"},
++{"key":"af0e4f75790becf4","at":"+35,9","box":"a","what":"PROPOSED, Q349: the full audit (administrators and repairers) asks the server whether any student has worked on the lesson, once its answer is open, and says so. No answer: the same caution as before"},
++{"key":"ce72636e903d866b","at":"+112,2","box":"a","what":"For the owner's yes: buttons and boxes that were the browser's own look like the app's; words unchanged (notes/walk-own-buttons.md)"},
++{"key":"e12faee6fc576f69","at":"+119","box":"a","what":"For the owner's yes: buttons and boxes that were the browser's own look like the app's; words unchanged (notes/walk-own-buttons.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json b/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
+index 2a61743b68fc59e0fc1e8e3214732f503c73b050..03844a767fb79be7d12a009ddf73c9659e9c9322 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
+@@ -2,15 +2,20 @@
+ {"key":"03bcb853db205d52","at":"+288,2","box":"a","what":"Leaving a new lesson that is not saved asks first; the owner's Q489 (notes/leaving-an-unsaved-lesson.md)"},
+ {"key":"066aa6cf1b178c03","at":"+78,2","box":"b","what":"web links in a lesson wait for the teacher, behind LESSON_LINK_CHECK, off (notes/lesson-links.md)"},
+ {"key":"067ad54b4ba590cd","at":"+2783,2","box":"a","what":"On a phone the review shows its whole table, and a live tile its whole lesson name (polish walk row 485); waits for the owner's yes; notes/review-on-a-phone.md"},
++{"key":"08da93fdfe917a88","at":"+2912","box":"a","what":"For the owner's yes: buttons and boxes that were the browser's own look like the app's; words unchanged (notes/walk-own-buttons.md)"},
+ {"key":"0abb86c3d0447a05","at":"+2455","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"0f02bdf778945bc9","at":"+2871","box":"a","what":"Leaving a new lesson that is not saved asks first; the owner's Q489 (notes/leaving-an-unsaved-lesson.md)"},
++{"key":"1a05a9780c656a6c","at":"+2135,2","box":"a","what":"For the owner's yes: buttons and boxes that were the browser's own look like the app's; words unchanged (notes/walk-own-buttons.md)"},
+ {"key":"1b066663b8a0645f","at":"+2038","box":"a","what":"The new teacher view only (html[data-teacher-view]): the lesson review lists each question's TEKS, read-only; the classic view draws as before"},
+ {"key":"1e002c15f65fb516","at":"+865","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"1e8f33e95a3c5f7d","at":"+72","box":"a","what":"Leaving a new lesson that is not saved asks first; the owner's Q489 (notes/leaving-an-unsaved-lesson.md)"},
+ {"key":"1f0d5567bc507b44","at":"+100,2","box":"a","what":"A teacher's screens keep the whole school's answer on a shared period, so a student with no class record is still named as on no roster; the review keeps a lesson's first class first"},
++{"key":"22250615d405f412","at":"+2098","box":"a","what":"For the owner's yes: buttons and boxes that were the browser's own look like the app's; words unchanged (notes/walk-own-buttons.md)"},
+ {"key":"2276205b714ca510","at":"+2122,3","box":"a","what":"The review's title, dates and classes come before its advice, for the owner's yes (notes/review-asks-first.md)"},
++{"key":"2301f98cace9a960","at":"+2862","box":"a","what":"For the owner's yes: buttons and boxes that were the browser's own look like the app's; words unchanged (notes/walk-own-buttons.md)"},
+ {"key":"245ba472b6f4942b","at":"+341,2","box":"a","what":"Leaving a new lesson that is not saved asks first; the owner's Q489 (notes/leaving-an-unsaved-lesson.md)"},
+ {"key":"24c86f7f7c825cc5","at":"+1635","box":"a","what":"the Honors build button gives way to words (AI-12; notes/honors-builder-off.md): -              {AI_BUILD_OFFERED && ("},
++{"key":"32f85c0578c55ef7","at":"+2871","box":"a","what":"For the owner's yes: buttons and boxes that were the browser's own look like the app's; words unchanged (notes/walk-own-buttons.md)"},
+ {"key":"35905732354578b5","at":"+253","box":"a","what":"NEEDS THE OWNER'S YES. F15b: each problem has an id its box points to"},
+ {"key":"3752c7af000c21d3","at":"+2124,15","box":"a","what":"The new teacher view only (html[data-teacher-view]): the lesson review lists each question's TEKS, read-only; the classic view draws as before"},
+ {"key":"378cb5b6cdf3914c","at":"+2786","box":"a","what":"Leaving a new lesson that is not saved asks first; the owner's Q489 (notes/leaving-an-unsaved-lesson.md)"},
+@@ -31,6 +36,7 @@
+ {"key":"6a113312d3e479ba","at":"+980","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"6c61154700d3920d","at":"+1641","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"730723d3cf21bea6","at":"+261,3","box":"a","what":"A teacher with no class is told who can give one (lesson review, student page); a refused save of a lesson says so; a class unticked and ticked again keeps its place"},
++{"key":"7308afe7309e466b","at":"+2103","box":"a","what":"For the owner's yes: buttons and boxes that were the browser's own look like the app's; words unchanged (notes/walk-own-buttons.md)"},
+ {"key":"749422a9c4b8c64d","at":"+691,18","box":"d","what":"A review of an existing lesson is held only by what it changes; no new words. Tests: setupReviewStandingBlockers.test.mjs, setupGuardJourneys.mjs G5 and G6"},
+ {"key":"75233d852b5fa0af","at":"+1807","box":"a","what":"the visible name Tips, for the owner's yes (docs/plans/2026-12-22-guided-notes-design.md, question 9): -                  <option value=\"authoredOnly\">Only when meaningful notes are authored</option>"},
+ {"key":"76e7abb1ef1bebe3","at":"+271,5","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
+@@ -42,18 +48,22 @@
+ {"key":"937d3a2d77b50480","at":"+1454,0","box":"a","what":"Joined with the accessibility fixes of #928 on the same lines; the words and looks are each approved patch's own"},
+ {"key":"96b784186f02b5d5","at":"+1629,5","box":"a","what":"the Honors build button gives way to words (AI-12; notes/honors-builder-off.md): +            {AI_BUILD_OFFERED && !HONORS_AI_BUILD_OFFERED && ("},
+ {"key":"9bb387d10ba21388","at":"+45","box":"a","what":"the Honors build button gives way to words (AI-12; notes/honors-builder-off.md): +  HONORS_AI_BUILD_OFFERED,"},
++{"key":"a2299247a389b5e3","at":"+2856","box":"a","what":"For the owner's yes: buttons and boxes that were the browser's own look like the app's; words unchanged (notes/walk-own-buttons.md)"},
+ {"key":"a6d79c5367c64625","at":"+782","box":"d","what":"DATA-MODEL-IS-NAMED (owner decision Q238): Pre-Flight stops a new assignment, or a question being added or changed, when a data question is marked by a model family its author did not name; anything else already saved gets a warning. Always on, for authors only; marking is unchanged and nothing stored is marked again. Tests: tests/platform/dataModelIsNamed.test.mjs."},
+ {"key":"ada17df3151b5b6b","at":"+2744,6","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"adcf4143a958e37e","at":"+1589","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+ {"key":"b0099c8827549b77","at":"+1654","box":"a","what":"owner's yes to Q322, 23 December: Honors review says in plain words that there is no ready-made question (notes/honors-no-ready-made-question.md)"},
+ {"key":"b06fa1e68a6e5536","at":"+1796,12","box":"b","what":"classwork notes, CLASSWORK_NOTES off: +      {globalThis.__CLASSWORK_NOTES__ && activityRoles.includes('classwork') ? ("},
++{"key":"b3862cbe23d1d639","at":"+1625,2","box":"a","what":"For the owner's yes: buttons and boxes that were the browser's own look like the app's; words unchanged (notes/walk-own-buttons.md)"},
+ {"key":"be983e2394c5f506","at":"+1578","box":"a","what":"A class tick box does not repeat its period, for the owner's yes (notes/period-once-in-choices.md)"},
+ {"key":"bfec095e95371f03","at":"+735","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"c1c9e187ec1c3138","at":"+732","box":"b","what":"web links in a lesson wait for the teacher, behind LESSON_LINK_CHECK, off (notes/lesson-links.md)"},
+ {"key":"c9f94ee90da84200","at":"+2792","box":"a","what":"On a phone the review shows its whole table, and a live tile its whole lesson name (polish walk row 485); waits for the owner's yes; notes/review-on-a-phone.md"},
++{"key":"cafe7c4222337b74","at":"+2868","box":"a","what":"For the owner's yes: buttons and boxes that were the browser's own look like the app's; words unchanged (notes/walk-own-buttons.md)"},
+ {"key":"cdb9cb55c29c84fe","at":"+902","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"cf04b3188b925dc9","at":"+378,21","box":"b","what":"web links in a lesson wait for the teacher, behind LESSON_LINK_CHECK, off (notes/lesson-links.md)"},
+ {"key":"d3dc0ffb221a22b8","at":"+2685","box":"a","what":"NEEDS THE OWNER'S YES. F8: Close's ring is white on the blue bar (WCAG 2.4.7)"},
++{"key":"d64e4f2e6aea84b2","at":"+2925","box":"a","what":"For the owner's yes: buttons and boxes that were the browser's own look like the app's; words unchanged (notes/walk-own-buttons.md)"},
+ {"key":"e178cd2cdc0ed7f3","at":"+1416","box":"a","what":"NEEDS THE OWNER'S YES. F15b: the title box is marked"},
+ {"key":"e5320605cb38df47","at":"+2646","box":"a","what":"NEEDS THE OWNER'S YES. F15b: the ids on the last step's list"},
+ {"key":"e58a11e8cdf2b122","at":"+71","box":"a","what":"A notice never covers a dialog's buttons, for the owner's yes (notes/notices-above-the-buttons.md)"},
+diff --git a/docs/plans/switch-ledger/src/components/teacher/PathSimulator.jsx.json b/docs/plans/switch-ledger/src/components/teacher/PathSimulator.jsx.json
+index 5ebe326e0bb3d459c9c866c8a617f3b0f8e74f1e..9eb6ef0eba292c089914fc280b956873e10d106c 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/PathSimulator.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/PathSimulator.jsx.json
+@@ -1,11 +1,11 @@
+ [
+ {"key":"02c4677fc9593b63","at":"+14","box":"a","what":"owner's yes to Q397, 24 December: the Path Simulator's Question bench opens lessons, never a Test, and counts a typed answer (notes/question-bench-lessons.md)"},
+ {"key":"2c1041d428ecf79f","at":"+171,2","box":"a","what":"owner's yes to Q397, 24 December: the Path Simulator's Question bench opens lessons, never a Test, and counts a typed answer (notes/question-bench-lessons.md)"},
+-{"key":"2f2f50192ab4dc37","at":"+660","box":"a","what":"For the owner's yes: a student's panel reads from the left; the Path Simulator renames on the page (notes/walk-panel-and-rename.md)"},
+ {"key":"6bcb7fba5df03a5b","at":"+114","box":"a","what":"owner's yes to Q397, 24 December: the Path Simulator's Question bench opens lessons, never a Test, and counts a typed answer (notes/question-bench-lessons.md)"},
+ {"key":"897172b32c010dbc","at":"+1135","box":"a","what":"owner's yes to Q405, 24 December: a skill card ends where its panel does; the Path Simulator's search examples fit a phone (notes/exam-skill-cards-fit.md)"},
+ {"key":"8f3fae7896dcb85f","at":"+970","box":"a","what":"owner's yes to Q397, 24 December: the Path Simulator's Question bench opens lessons, never a Test, and counts a typed answer (notes/question-bench-lessons.md)"},
+ {"key":"a89169da5c617fd6","at":"+653","box":"a","what":"For the owner's yes: a student's panel reads from the left; the Path Simulator renames on the page (notes/walk-panel-and-rename.md)"},
++{"key":"b1a42e069f719aef","at":"+658,4","box":"a","what":"For the owner's yes: buttons and boxes that were the browser's own look like the app's; words unchanged (notes/walk-own-buttons.md)"},
+ {"key":"bbd5e590b88a9144","at":"+496","box":"a","what":"Both views, every teacher: any other system, not a vendor's name. The owner's yes"},
+ {"key":"c319729fe3be64f3","at":"+111","box":"a","what":"owner's yes to Q397, 24 December: the Path Simulator's Question bench opens lessons, never a Test, and counts a typed answer (notes/question-bench-lessons.md)"},
+ {"key":"c8e01dc34d1206cf","at":"+62,2","box":"a","what":"For the owner's yes: a student's panel reads from the left; the Path Simulator renames on the page (notes/walk-panel-and-rename.md)"},
+diff --git a/docs/plans/switch-ledger/src/components/teacher/RecoveryUpgradeModal.jsx.json b/docs/plans/switch-ledger/src/components/teacher/RecoveryUpgradeModal.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..51d7e32a6d63cec78e5d003a0b63d5a3cd3fc937
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/RecoveryUpgradeModal.jsx.json
+@@ -0,0 +1,5 @@
++[
++{"key":"4d1f0713b4a53f2c","at":"+113","box":"a","what":"For the owner's yes: buttons and boxes that were the browser's own look like the app's; words unchanged (notes/walk-own-buttons.md)"},
++{"key":"ad00ac42b397963b","at":"+224","box":"a","what":"For the owner's yes: buttons and boxes that were the browser's own look like the app's; words unchanged (notes/walk-own-buttons.md)"},
++{"key":"c0b239c8e067df88","at":"+130","box":"a","what":"For the owner's yes: buttons and boxes that were the browser's own look like the app's; words unchanged (notes/walk-own-buttons.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/TestItemAnalysis.jsx.json b/docs/plans/switch-ledger/src/components/teacher/TestItemAnalysis.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..2d958c5719eec96d1b6664b5994560b53c13dc3a
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/TestItemAnalysis.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"8c4a90d35302b85d","at":"+143","box":"a","what":"For the owner's yes: buttons and boxes that were the browser's own look like the app's; words unchanged (notes/walk-own-buttons.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/teamsFailureNotices.css.json b/docs/plans/switch-ledger/src/components/teacher/teamsFailureNotices.css.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..33ae3b9a4839762aad19c08c11f94f0b60b74480
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/teamsFailureNotices.css.json
+@@ -0,0 +1,3 @@
++[
++{"key":"139e49b6175250e2","at":"+29","box":"a","what":"For the owner's yes: buttons and boxes that were the browser's own look like the app's; words unchanged (notes/walk-own-buttons.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/dev/MathToolsLab.jsx.json b/docs/plans/switch-ledger/src/dev/MathToolsLab.jsx.json
+index f3fff6ce821628ffd636c85ca90ed05694ba39f9..2778081a8920d48d49a1fc7551a779375f972e04 100644
+--- a/docs/plans/switch-ledger/src/dev/MathToolsLab.jsx.json
++++ b/docs/plans/switch-ledger/src/dev/MathToolsLab.jsx.json
+@@ -1,8 +1,16 @@
+ [
+ {"key":"06ac7539cf79e884","at":"+151","box":"a","what":"The new view only (html[data-teacher-view]): the bench opens on its list of tools; the classic view opens on the first tool, as before"},
+ {"key":"0b0ef9e55a155f21","at":"+139,2","box":"a","what":"The new view only (html[data-teacher-view]): the bench opens on its list of tools; the classic view opens on the first tool, as before"},
++{"key":"464eefc966dc11aa","at":"+4","box":"a","what":"For the owner's yes: on a phone the math tool you press is on the screen, and the page no longer jumps away while it loads (notes/walk-math-tool-on-screen.md)"},
+ {"key":"5156fe1925711dd5","at":"+136","box":"a","what":"The opening tool follows the view; the classic view opens on its first tool as always"},
++{"key":"560baa54d9c0dc78","at":"+149","box":"a","what":"For the owner's yes: on a phone the math tool you press is on the screen, and the page no longer jumps away while it loads (notes/walk-math-tool-on-screen.md)"},
+ {"key":"65a7558c5396a776","at":"+109,2","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: +  ...((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) ? { planeSpace: planeSpaceLabSample() } : null), Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
++{"key":"7dfdf7375b0853db","at":"+144","box":"a","what":"For the owner's yes: on a phone the math tool you press is on the screen, and the page no longer jumps away while it loads (notes/walk-math-tool-on-screen.md)"},
++{"key":"9148188b1dd8e9cb","at":"+122,3","box":"a","what":"For the owner's yes: on a phone the math tool you press is on the screen, and the page no longer jumps away while it loads (notes/walk-math-tool-on-screen.md)"},
+ {"key":"afea4b4ef2df0c12","at":"+112,4","box":"a","what":"The opening tool follows the view; the classic view opens on its first tool as always"},
+-{"key":"ce3390395f96dadd","at":"+5,2","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: +import { PLANE_SPACE } from '../../functions/shared/learningDesignSwitches.mjs'; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."}
++{"key":"b2b069e5eb0b39a4","at":"+119,2","box":"a","what":"For the owner's yes: on a phone the math tool you press is on the screen, and the page no longer jumps away while it loads (notes/walk-math-tool-on-screen.md)"},
++{"key":"ce3390395f96dadd","at":"+5,2","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: +import { PLANE_SPACE } from '../../functions/shared/learningDesignSwitches.mjs'; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
++{"key":"d831c6fbeeefe8af","at":"+159","box":"a","what":"For the owner's yes: on a phone the math tool you press is on the screen, and the page no longer jumps away while it loads (notes/walk-math-tool-on-screen.md)"},
++{"key":"de6f67304e0776e8","at":"+153,3","box":"a","what":"For the owner's yes: on a phone the math tool you press is on the screen, and the page no longer jumps away while it loads (notes/walk-math-tool-on-screen.md)"},
++{"key":"e2d440a178a2cf21","at":"+1","box":"a","what":"For the owner's yes: on a phone the math tool you press is on the screen, and the page no longer jumps away while it loads (notes/walk-math-tool-on-screen.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/layout/partOnScreen.js.json b/docs/plans/switch-ledger/src/platform/layout/partOnScreen.js.json
+index 4695e066f29de04093fee8a2c822e9921ca246f7..5627949a05aa2c6caee538f55596eb0553b5de76 100644
+--- a/docs/plans/switch-ledger/src/platform/layout/partOnScreen.js.json
++++ b/docs/plans/switch-ledger/src/platform/layout/partOnScreen.js.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"d8ee467455fcdb00","at":"+1,23 (added)","box":"a","what":"For the owner's yes: on a phone the part of Mastery asked for is on the screen; Edit name's buttons stand together (notes/walk-mastery-and-names-on-a-phone.md)"}
++{"key":"527e3af9fa688c07","at":"+1,33 (added)","box":"a","what":"For the owner's yes: on a phone the math tool you press is on the screen, and the page no longer jumps away while it loads (notes/walk-math-tool-on-screen.md)"}
+ ]
+diff --git a/src/QuestionStandardsEditor.jsx b/src/QuestionStandardsEditor.jsx
+index a48f15d140150f29e1bbf3c4dd89ced421859724..0d3ae139fcdfaaf6331d75da021351ca99193d0a 100644
+--- a/src/QuestionStandardsEditor.jsx
++++ b/src/QuestionStandardsEditor.jsx
+@@ -187,7 +187,7 @@ export default function QuestionStandardsEditor({ question, onApply, onCancel })
+       </div>
+ 
+       <div style={{ display: 'flex', gap: '8px', justifyContent: 'flex-end', marginTop: '14px' }}>
+-        <button type="button" onClick={onCancel}>Cancel</button>
++        <button type="button" className="tw-btn" onClick={onCancel}>Cancel</button>
+         <button type="button" onClick={apply} style={{ background: '#1a73e8', color: '#fff', border: 0, borderRadius: '7px', padding: '9px 13px', fontWeight: 800 }}>Apply Standards</button>
+       </div>
+     </section>
+diff --git a/src/components/teacher/AssignmentContentUpgradeModal.jsx b/src/components/teacher/AssignmentContentUpgradeModal.jsx
+index c7303082da2f7977b98137bd73e8586d55690d07..093590f4b634c66664b2fa1b576c94e86b286bdc 100644
+--- a/src/components/teacher/AssignmentContentUpgradeModal.jsx
++++ b/src/components/teacher/AssignmentContentUpgradeModal.jsx
+@@ -176,7 +176,7 @@ export default function AssignmentContentUpgradeModal({
+             <h2 style={{ margin: 0 }}>Upgrade to Content V{targetAssignment.contentLineage?.version || '?'}</h2>
+             <p style={{ margin: '7px 0 0', color: 'var(--mm-text-muted)' }}>{assignment.title}</p>
+           </div>
+-          <button type="button" disabled={committing} onClick={onClose}>
++          <button type="button" className="tw-btn" disabled={committing} onClick={onClose}>
+             {success ? 'Done' : 'Close'}
+           </button>
+         </div>
+@@ -298,7 +298,7 @@ export default function AssignmentContentUpgradeModal({
+               </button>
+             ) : (
+               <>
+-                <button type="button" disabled={committing} onClick={onClose}>Cancel</button>
++                <button type="button" className="tw-btn" disabled={committing} onClick={onClose}>Cancel</button>
+                 {preview && !preview.alreadyCurrent && (
+                   <button
+                     type="button"
+diff --git a/src/components/teacher/FullAssignmentAudit.jsx b/src/components/teacher/FullAssignmentAudit.jsx
+index 085aae57fefa417a9cfd9d3c3d341798ab445147..d7dfed4151b430daced1d8c67b3a4d1c517eb024 100644
+--- a/src/components/teacher/FullAssignmentAudit.jsx
++++ b/src/components/teacher/FullAssignmentAudit.jsx
+@@ -95,28 +95,28 @@ export default function FullAssignmentAudit({ assignmentV5, repairCenterModel, a
+ 
+   return <section aria-label="Full Assignment Audit" style={{ marginTop: 14, padding: 14, border: '2px solid #7b1fa2', borderRadius: 12, background: 'var(--mm-surface)' }}>
+     <h3 style={{ margin: 0, color: 'var(--mm-accent-text)' }}>Full Assignment Audit · elevated maintenance</h3>
+-    {step === 'idle' && <button type="button" onClick={() => setStep('warning1')} style={{ marginTop: 10 }}>Full Assignment Audit</button>}
+-    {step === 'warning1' && <div role="alertdialog" aria-label="Full Assignment Repair warning"><h4>Full Assignment Repair</h4><p>This tool can inspect and propose changes to every question in this assignment, including questions that have not been flagged by a teacher.</p><p>You are operating as an Administrator or Designated Repairer. Changes may affect an assignment used by other teachers and classes.</p><p>The audit will not automatically modify the assignment. You will review proposed changes before they can be committed.</p><button type="button" onClick={copyPackage}>Continue to Full Audit</button> <button type="button" onClick={() => setStep('idle')}>Cancel</button></div>}
+-    {['handoff', 'review'].includes(step) && <><button type="button" onClick={copyPackage}>Copy Full Assignment Audit Package</button> <button type="button" onClick={() => fileRef.current?.click()}>Import Full Audit JSON</button><input ref={fileRef} hidden type="file" accept=".json,application/json" onChange={importResult} /></>}
++    {step === 'idle' && <button type="button" className="tw-btn" onClick={() => setStep('warning1')} style={{ marginTop: 10 }}>Full Assignment Audit</button>}
++    {step === 'warning1' && <div role="alertdialog" aria-label="Full Assignment Repair warning"><h4>Full Assignment Repair</h4><p>This tool can inspect and propose changes to every question in this assignment, including questions that have not been flagged by a teacher.</p><p>You are operating as an Administrator or Designated Repairer. Changes may affect an assignment used by other teachers and classes.</p><p>The audit will not automatically modify the assignment. You will review proposed changes before they can be committed.</p><button type="button" className="tw-btn" onClick={copyPackage}>Continue to Full Audit</button> <button type="button" className="tw-btn" onClick={() => setStep('idle')}>Cancel</button></div>}
++    {['handoff', 'review'].includes(step) && <><button type="button" className="tw-btn" onClick={copyPackage}>Copy Full Assignment Audit Package</button> <button type="button" className="tw-btn" onClick={() => fileRef.current?.click()}>Import Full Audit JSON</button><input ref={fileRef} hidden type="file" accept=".json,application/json" onChange={importResult} /></>}
+     {step === 'review' && response && <section aria-label="Full audit response review" style={{ marginTop: 12 }}>
+       {activityStatus === 'present' ? <div role="alert" style={{ padding: 12, background: 'var(--mm-error-bg)', border: '2px solid #d93025', fontWeight: 800 }}>Students have already worked on this assignment.<br /><span style={{ fontWeight: 500 }}>Repairs preserve question identity. Changes affect future behavior and must not reinterpret historical answers.</span></div> : activityStatus === 'unavailable' && <div role="alert" style={{ padding: 10, background: 'var(--mm-warning-bg)' }}>Student activity status unavailable — proceed cautiously.</div>}
+       <p><strong>{summary.total}</strong> audited · {summary.passed} passed · {summary.assignmentIssue} assignment issues · {summary.platformIssue} platform issues · {summary.unclear} unclear · {summary.proposedReplacements} proposed replacements · {summary.globalFindings} global findings</p>
+-      <div>{['All', 'Proposed Repairs', 'Platform Issues', 'Unclear', 'Passed'].map((label) => <button type="button" aria-pressed={filter === label} onClick={() => setFilter(label)} key={label}>{label}</button>)}</div>
+-      <p><button type="button" onClick={() => setSelected(new Set(response.replacements.map((entry) => entry.questionId)))}>Select all proposed assignment repairs</button> <button type="button" onClick={() => setSelected(new Set())}>Select none</button></p>
++      <div>{['All', 'Proposed Repairs', 'Platform Issues', 'Unclear', 'Passed'].map((label) => <button type="button" className="tw-btn" aria-pressed={filter === label} onClick={() => setFilter(label)} key={label}>{label}</button>)}</div>
++      <p><button type="button" className="tw-btn" onClick={() => setSelected(new Set(response.replacements.map((entry) => entry.questionId)))}>Select all proposed assignment repairs</button> <button type="button" className="tw-btn" onClick={() => setSelected(new Set())}>Select none</button></p>
+       {rows.map((result) => { const replacement = response.replacements.find((entry) => entry.questionId === result.questionId); const before = questionIds.includes(result.questionId) && (assignmentV5.sections || []).flatMap((section) => section.questions || []).find((question) => question.questionId === result.questionId); return <article key={result.questionId} style={{ borderTop: '1px solid var(--mm-border)', padding: 8 }}>
+         {result.classification === 'assignmentIssue' && <input aria-label={`Select repair ${result.questionId}`} type="checkbox" checked={selected.has(result.questionId)} onChange={(event) => setSelected((current) => { const next = new Set(current); if (event.target.checked) next.add(result.questionId); else next.delete(result.questionId); return next; })} />}
+         <strong>{result.questionId} · {result.classification}</strong><p>{result.reason}</p>{result.classification === 'platformIssue' && <p><strong>Platform issue — question left unchanged</strong></p>}{replacement && <details><summary>Before / proposed repair</summary><pre>{JSON.stringify({ before, after: replacement.question }, null, 2)}</pre></details>}
+       </article>; })}
+       {(response.globalFindings || []).length > 0 && <details><summary>Global findings</summary><pre>{JSON.stringify(response.globalFindings, null, 2)}</pre></details>}
+       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+-        <button type="button" disabled={!selected.size} onClick={() => setStep('warning2')}>Review commit warning</button>
+-        <button type="button" disabled={!selected.size || creatingVersion} onClick={createCorrectedRelease}>
++        <button type="button" className="tw-btn" disabled={!selected.size} onClick={() => setStep('warning2')}>Review commit warning</button>
++        <button type="button" className="tw-btn" disabled={!selected.size || creatingVersion} onClick={createCorrectedRelease}>
+           {creatingVersion ? 'Creating corrected content…' : 'Create Corrected Content Version'}
+         </button>
+       </div>
+       <p style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))' }}>Creating a corrected content version makes a new unassigned Library release. It does not silently rewrite copies students already received.</p>
+     </section>}
+-    {step === 'warning2' && <div role="alertdialog" aria-label="Apply Repairs warning"><h4>Apply Repairs to Shared Library Assignment?</h4><p>You are about to change the shared MathMaster Library version of this assignment.</p><ul><li>Only assignment issues change authored questions.</li><li>Platform issues remain unchanged and are sent to Platform Issues.</li><li>Existing student work and historical grades are not rewritten.</li><li>A new assignment revision and question-level repair history will be created.</li><li>Other teachers may receive the corrected version under existing update rules.</li></ul><button type="button" onClick={commit}>Apply Selected Repairs</button> <button type="button" onClick={() => setStep('review')}>Cancel and Review</button></div>}
++    {step === 'warning2' && <div role="alertdialog" aria-label="Apply Repairs warning"><h4>Apply Repairs to Shared Library Assignment?</h4><p>You are about to change the shared MathMaster Library version of this assignment.</p><ul><li>Only assignment issues change authored questions.</li><li>Platform issues remain unchanged and are sent to Platform Issues.</li><li>Existing student work and historical grades are not rewritten.</li><li>A new assignment revision and question-level repair history will be created.</li><li>Other teachers may receive the corrected version under existing update rules.</li></ul><button type="button" className="tw-btn" onClick={commit}>Apply Selected Repairs</button> <button type="button" className="tw-btn" onClick={() => setStep('review')}>Cancel and Review</button></div>}
+     {message && <p role="status">{message}</p>}
+   </section>;
+ }
+diff --git a/src/components/teacher/LessonPreflightModal.jsx b/src/components/teacher/LessonPreflightModal.jsx
+index 3eebaf71de8a78ba5714855bfb186507f4cfa4be..1eca0bfc4fd238157652575b8a9a2fd65678b960 100644
+--- a/src/components/teacher/LessonPreflightModal.jsx
++++ b/src/components/teacher/LessonPreflightModal.jsx
+@@ -1625,8 +1625,8 @@ export const LessonPreflightModal = ({
+       <fieldset style={{ ...fieldsetStyle, marginTop: 0 }}>
+         <legend style={legendStyle}>Assign to MathMaster classes</legend>
+         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 11 }}>
+-          <button type="button" onClick={() => setSelectedClassIds(activeClassChoices.map((entry) => entry.classId))} disabled={!activeClassChoices.length} style={{ minHeight: 44, padding: '7px 13px' }}>Select all</button>
+-          <button type="button" onClick={() => setSelectedClassIds([])} style={{ minHeight: 44, padding: '7px 13px' }}>Clear</button>
++          <button type="button" className="tw-btn" onClick={() => setSelectedClassIds(activeClassChoices.map((entry) => entry.classId))} disabled={!activeClassChoices.length} style={{ minHeight: 44, padding: '7px 13px' }}>Select all</button>
++          <button type="button" className="tw-btn" onClick={() => setSelectedClassIds([])} style={{ minHeight: 44, padding: '7px 13px' }}>Clear</button>
+           <span style={{ alignSelf: 'center', color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))' }}>{(draft.assignedClassIds || []).length} selected</span>
+         </div>
+         {!activeClassChoices.length && (
+@@ -2098,12 +2098,12 @@ export const LessonPreflightModal = ({
+             </div>
+           ))}
+           {testCyclePreview.state.stage === 'test' && testCyclePreview.state.canEnter && <div role="status">Test unlocked — your Review is complete. Start Test</div>}
+-          <button type="button" onClick={() => setPreviewReviewComplete((value) => !value)}>
++          <button type="button" className="tw-btn" onClick={() => setPreviewReviewComplete((value) => !value)}>
+             {previewReviewComplete ? 'Reset Review preview' : 'Simulate Review complete'}
+           </button>
+           <small>This preview is isolated. It does not create or update student Test Cycle records, and secure questions are not loaded here.</small>
+           {testCycleCandidate && (
+-            <button type="button" onClick={() => setCyclePreviewOpen(true)} style={{ justifySelf: 'start', minHeight: 44 }}>
++            <button type="button" className="tw-btn" onClick={() => setCyclePreviewOpen(true)} style={{ justifySelf: 'start', minHeight: 44 }}>
+               Sit the secure Test, Corrections and Retest as a student →
+             </button>
+           )}
+@@ -2135,8 +2135,8 @@ export const LessonPreflightModal = ({
+             executionScope="teacherPreview"
+           />
+           <div style={{ marginTop: 18, display: 'flex', justifyContent: 'space-between', gap: 8 }}>
+-            <button type="button" disabled={demoQuestionIndex === 0} onClick={() => setDemoQuestionIndex((value) => value - 1)} style={{ minHeight: 44, padding: '8px 16px' }}>Previous</button>
+-            <button type="button" disabled={demoQuestionIndex >= questions.length - 1} onClick={() => setDemoQuestionIndex((value) => value + 1)} style={{ minHeight: 44, padding: '8px 16px' }}>Next</button>
++            <button type="button" className="tw-btn" disabled={demoQuestionIndex === 0} onClick={() => setDemoQuestionIndex((value) => value - 1)} style={{ minHeight: 44, padding: '8px 16px' }}>Previous</button>
++            <button type="button" className="tw-btn" disabled={demoQuestionIndex >= questions.length - 1} onClick={() => setDemoQuestionIndex((value) => value + 1)} style={{ minHeight: 44, padding: '8px 16px' }}>Next</button>
+           </div>
+         </>
+       )}
+@@ -2856,19 +2856,19 @@ export const LessonPreflightModal = ({
+               ? preflightReadyLine({ isUpdateMode, gate: answerFormGate })
+               : `${readiness.total} thing${readiness.total === 1 ? '' : 's'} still to fix${readiness.firstBlockedStep && readiness.firstBlockedStep !== activeStep ? ` — see step ${stepIndex(readiness.firstBlockedStep) + 1}` : ''}.`}
+             {readiness.total === 0 && answerFormGate.retry && (
+-              <button type="button" onClick={retryAnswerForms} style={{ marginLeft: 8, minHeight: 44, padding: '6px 14px' }}>Retry</button>
++              <button type="button" onClick={retryAnswerForms} className="tw-btn" style={{ marginLeft: 8, minHeight: 44, padding: '6px 14px' }}>Retry</button>
+             )}
+           </span>}
+ 
+           <div style={{ display: 'flex', gap: 10 }}>
+             {isNarrow && currentIndex > 0 && (
+-              <button type="button" onClick={() => goToStep(PREFLIGHT_STEPS[currentIndex - 1].id)} disabled={busy} style={{ flex: 1, minHeight: 48, padding: '10px 16px', fontWeight: 700 }}>Back</button>
++              <button type="button" className="tw-btn" onClick={() => goToStep(PREFLIGHT_STEPS[currentIndex - 1].id)} disabled={busy} style={{ flex: 1, minHeight: 48, padding: '10px 16px', fontWeight: 700 }}>Back</button>
+             )}
+             {isNarrow && currentIndex === 0 && (
+-              <button type="button" onClick={leaveReview} disabled={busy} style={{ flex: 1, minHeight: 48, padding: '10px 16px', fontWeight: 700 }}>Cancel</button>
++              <button type="button" className="tw-btn" onClick={leaveReview} disabled={busy} style={{ flex: 1, minHeight: 48, padding: '10px 16px', fontWeight: 700 }}>Cancel</button>
+             )}
+             {!isNarrow && (
+-              <button type="button" onClick={leaveReview} disabled={busy} style={{ minHeight: 44, padding: '9px 16px' }}>{isUpdateMode ? 'Cancel' : 'Back to Creator'}</button>
++              <button type="button" className="tw-btn" onClick={leaveReview} disabled={busy} style={{ minHeight: 44, padding: '9px 16px' }}>{isUpdateMode ? 'Cancel' : 'Back to Creator'}</button>
+             )}
+ 
+             {isNarrow && !isLastStep ? (
+@@ -2912,7 +2912,7 @@ export const LessonPreflightModal = ({
+                     honorsCandidate: honorsCandidateCurrent ? honorsCandidate : null,
+                   });
+                 }}
+-                style={{ flex: isNarrow ? 2 : undefined, minHeight: isNarrow ? 48 : 44, padding: '10px 20px', border: 'none', borderRadius: 8, background: canCreate ? '#1a73e8' : '#dadce0', color: '#fff', fontWeight: 800 }}
++                style={{ flex: isNarrow ? 2 : undefined, whiteSpace: isNarrow ? undefined : 'nowrap', minHeight: isNarrow ? 48 : 44, padding: '10px 20px', border: 'none', borderRadius: 8, background: canCreate ? '#1a73e8' : '#dadce0', color: '#fff', fontWeight: 800 }}
+               >
+                 {busy ? 'Saving…' : isUpdateMode ? 'Save Setup' : isNarrow ? (action.mode === 'library' ? 'Save' : 'Assign') : action.action}
+               </button>
+@@ -2925,7 +2925,7 @@ export const LessonPreflightModal = ({
+             <p role={answerFormGate.retry ? 'alert' : 'status'} style={{ margin: '8px 0 0', color: answerFormGate.retry ? 'var(--mm-error-text)' : 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.5, textAlign: isNarrow ? 'center' : 'right' }}>
+               {answerFormGate.message}
+               {answerFormGate.retry && (
+-                <button type="button" onClick={retryAnswerForms} style={{ marginLeft: 8, minHeight: 44, padding: '6px 14px' }}>Retry</button>
++                <button type="button" onClick={retryAnswerForms} className="tw-btn" style={{ marginLeft: 8, minHeight: 44, padding: '6px 14px' }}>Retry</button>
+               )}
+             </p>
+           )}
+diff --git a/src/components/teacher/PathSimulator.jsx b/src/components/teacher/PathSimulator.jsx
+index d413e5011c0a91513a8f311f69b072f4ff6c8d04..e7eb40687e3732efc1427ef2a2337ecfee01304c 100644
+--- a/src/components/teacher/PathSimulator.jsx
++++ b/src/components/teacher/PathSimulator.jsx
+@@ -655,10 +655,10 @@ export default function PathSimulator({ assignments = [], teacherId = 'teacher',
+               </select>
+             </label>
+             <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', margin: '8px 0 14px' }}>
+-              <button type="button" onClick={addSlot} style={smallButton}>New</button>
+-              <button type="button" onClick={() => { const copied = duplicateSlot(slots, activeSlot.id); setSlots(copied); setActiveSlotId(copied[copied.indexOf(copied.find((slot) => slot.name.endsWith('(copy)')))]?.id || activeSlot.id); }} style={smallButton}>Duplicate</button>
++              <button type="button" onClick={() => { addSlot(); setNewName(null); }} style={smallButton}>New</button>
++              <button type="button" onClick={() => { const copied = duplicateSlot(slots, activeSlot.id); setSlots(copied); setActiveSlotId(copied[copied.indexOf(copied.find((slot) => slot.name.endsWith('(copy)')))]?.id || activeSlot.id); setNewName(null); }} style={smallButton}>Duplicate</button>
+               <button type="button" aria-expanded={newName !== null} onClick={() => setNewName(newName === null ? activeSlot.name : null)} style={smallButton}>Rename</button>
+-              <button type="button" onClick={() => { const next = removeSlot(slots, activeSlot.id); setSlots(next); setActiveSlotId(next[0].id); }} style={smallButton}>Delete</button>
++              <button type="button" onClick={() => { const next = removeSlot(slots, activeSlot.id); setSlots(next); setActiveSlotId(next[0].id); setNewName(null); }} style={smallButton}>Delete</button>
+             </div>
+             {newName !== null && (
+               <form
+diff --git a/src/components/teacher/RecoveryUpgradeModal.jsx b/src/components/teacher/RecoveryUpgradeModal.jsx
+index 1150943075e27430328f74c8df952706a624212f..e7e392a8cacbd50a671fde70f1e9f32ad480c5ac 100644
+--- a/src/components/teacher/RecoveryUpgradeModal.jsx
++++ b/src/components/teacher/RecoveryUpgradeModal.jsx
+@@ -110,7 +110,7 @@ export default function RecoveryUpgradeModal({ assignment, onClose, onUpgraded }
+             <h2 id="recovery-upgrade-title" style={{ margin: 0 }}>Prepare Recovery</h2>
+             <p style={{ margin: '6px 0 0', color: 'var(--mm-text-muted)', overflowWrap: 'anywhere' }}>{assignment.title}</p>
+           </div>
+-          <button type="button" disabled={committing} onClick={onClose} style={{ minHeight: 40 }}>
++          <button type="button" className="tw-btn" disabled={committing} onClick={onClose} style={{ minHeight: 40 }}>
+             {result ? 'Done' : 'Close'}
+           </button>
+         </div>
+@@ -127,7 +127,7 @@ export default function RecoveryUpgradeModal({ assignment, onClose, onUpgraded }
+             {alertWords.code && <div style={{ marginTop: 4, fontSize: 'calc(12 * var(--mm-px))' }}>Error code: {alertWords.code}</div>}
+             {(error.planChanged || !preview) && !loading && (
+               <div style={{ marginTop: 8 }}>
+-                <button type="button" onClick={loadPreview} style={{ minHeight: 40 }}>Check again</button>
++                <button type="button" className="tw-btn" onClick={loadPreview} style={{ minHeight: 40 }}>Check again</button>
+               </div>
+             )}
+           </div>
+@@ -221,7 +221,7 @@ export default function RecoveryUpgradeModal({ assignment, onClose, onUpgraded }
+             <button type="button" onClick={onClose} style={{ minHeight: 44, background: 'var(--mm-primary)', color: 'var(--mm-on-primary)', border: 0, borderRadius: 8, padding: '10px 18px', fontWeight: 900 }}>Done</button>
+           ) : (
+             <>
+-              <button type="button" disabled={committing} onClick={onClose} style={{ minHeight: 44 }}>Cancel</button>
++              <button type="button" className="tw-btn" disabled={committing} onClick={onClose} style={{ minHeight: 44 }}>Cancel</button>
+               {report?.changed && (
+                 <button
+                   type="button"
+diff --git a/src/components/teacher/TestItemAnalysis.jsx b/src/components/teacher/TestItemAnalysis.jsx
+index 8e210000e0543d95be641324f9bf125c63cd312c..f16e7f4584f4dcb85abf5f4f2f723e4ad751e485 100644
+--- a/src/components/teacher/TestItemAnalysis.jsx
++++ b/src/components/teacher/TestItemAnalysis.jsx
+@@ -140,7 +140,7 @@ export default function TestItemAnalysis({ assignmentId, stage, stageLabel, clas
+     >
+       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'baseline', justifyContent: 'space-between' }}>
+         <h4 style={{ margin: 0, fontSize: '1rem' }}>{stageLabel} item analysis</h4>
+-        <button type="button" onClick={onClose} style={{ minHeight: 44, padding: '0 12px' }}>Close</button>
++        <button type="button" className="tw-btn" onClick={onClose} style={{ minHeight: 44, padding: '0 12px' }}>Close</button>
+       </div>
+       {loading && <p role="status">Counting released results…</p>}
+       {error && <p role="alert" style={{ color: 'var(--mm-error-text)' }}>{error}</p>}
+diff --git a/src/components/teacher/teamsFailureNotices.css b/src/components/teacher/teamsFailureNotices.css
+index 2e1a8fd9dda6ad459b0389a3400a27d1d278da86..a03a70ce88cde4d8ac416df4b2a269da99de373b 100644
+--- a/src/components/teacher/teamsFailureNotices.css
++++ b/src/components/teacher/teamsFailureNotices.css
+@@ -26,7 +26,7 @@
+ .mm-notices__head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; align-items: center; }
+ .mm-notices__message { display: grid; gap: 10px; }
+ .mm-notices__message label { display: grid; gap: 4px; font-weight: 700; }
+-.mm-notices__message input, .mm-notices__message textarea { width: 100%; min-height: 24px; box-sizing: border-box; padding: 8px; font: inherit; font-weight: 400; }
++.mm-notices__message input, .mm-notices__message textarea { width: 100%; min-height: 24px; box-sizing: border-box; padding: 8px; border: 1px solid var(--mm-control-border); border-radius: 8px; background: var(--mm-surface); color: var(--mm-text); font: inherit; font-weight: 400; }
+ .mm-notices__message textarea { min-height: 220px; line-height: 1.45; }
+ .mm-notices__buttons { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+ .mm-notices__button { padding: 9px 12px; border: 1px solid var(--mm-border); border-radius: 8px; background: var(--mm-surface); color: var(--mm-text); font-weight: 800; cursor: pointer; }
+diff --git a/src/dev/MathToolsLab.jsx b/src/dev/MathToolsLab.jsx
+index abcc8a27960a4b09d94442bad1df34e201579911..41d3912fbfe11fafa3b49ec33a15dbe6f6557260 100644
+--- a/src/dev/MathToolsLab.jsx
++++ b/src/dev/MathToolsLab.jsx
+@@ -1,6 +1,7 @@
+-import React, { useMemo, useState } from 'react';
++import React, { Suspense, useEffect, useMemo, useRef, useState } from 'react';
+ import { getToolDefinition, listTools } from '../tools/toolRegistry';
+ import { ToolRuntimeProvider } from '../tools/shared/ToolRuntimeContext';
++import { bringPartOnScreen } from '../platform/layout/partOnScreen.js';
+ import './MathToolsLab.css';
+ import { PLANE_SPACE } from '../../functions/shared/learningDesignSwitches.mjs';
+ import { planeSpaceLabSample } from '../tools/planeSpace/planeSpaceToolLoader.js';
+@@ -115,9 +116,12 @@ export default function MathToolsLab() {
+   const [toolId, setToolId] = useState('transformationsLab');
+   // The new teacher view opens on the list: the first tool opens itself full screen, over the menu, before
+   // anyone asked for one (first-hour review, row 40). The classic view opens on it, as always.
+-  const [picked, setPicked] = useState(false);
+-  const chosen = picked || typeof document === 'undefined' || document.documentElement.dataset.teacherView !== 'new';
++  const [picks, setPicks] = useState(0);
++  const chosen = picks > 0 || typeof document === 'undefined' || document.documentElement.dataset.teacherView !== 'new';
+   const [eventLog, setEventLog] = useState([]);
++  // On a phone the tool is under the list, two screens down: a tool just chosen is brought on to the screen.
++  const toolRef = useRef(null);
++  useEffect(() => { if (picks > 0) bringPartOnScreen(toolRef.current); }, [picks]);
+   const definition = getToolDefinition(toolId);
+   const Tool = definition.component;
+   const onAction = (type, payload) => setEventLog((log) => [{ type, payload, at:new Date().toLocaleTimeString() }, ...log].slice(0, 8));
+@@ -137,18 +141,22 @@ export default function MathToolsLab() {
+     <div style={{ maxWidth:1180, margin:'0 auto', padding:24, display:'flex', flexWrap:'wrap', alignItems:'flex-start', gap:20 }}>
+       <aside className="mm-tools-lab-list" style={{ flex:'1 1 260px', maxWidth:'100%', background:'var(--mm-surface)', border:'1px solid var(--mm-tint-border)', borderRadius:16, padding:14, height:'fit-content', position:'sticky', top:16, boxSizing:'border-box' }}>
+         <h2 style={{fontSize:'calc(15 * var(--mm-px))',margin:'4px 6px 10px'}}>Tools</h2>
+-        <div style={{display:'grid',gap:6}}>{tools.map((tool)=><button key={tool.toolId} type="button" onClick={()=>{setPicked(true);setToolId(tool.toolId);setEventLog([]);}} style={{textAlign:'left',padding:'10px 11px',borderRadius:9,border:chosen&&toolId===tool.toolId?'1px solid #1a73e8':'1px solid transparent',background:chosen&&toolId===tool.toolId?'var(--mm-primary-subtle)':'transparent',color:'var(--mm-text)',fontWeight:chosen&&toolId===tool.toolId?800:600,cursor:'pointer'}}>{tool.label}</button>)}</div>
++        <div style={{display:'grid',gap:6}}>{tools.map((tool)=><button key={tool.toolId} type="button" onClick={()=>{setPicks((count)=>count+1);setToolId(tool.toolId);setEventLog([]);}} style={{textAlign:'left',padding:'10px 11px',borderRadius:9,border:chosen&&toolId===tool.toolId?'1px solid #1a73e8':'1px solid transparent',background:chosen&&toolId===tool.toolId?'var(--mm-primary-subtle)':'transparent',color:'var(--mm-text)',fontWeight:chosen&&toolId===tool.toolId?800:600,cursor:'pointer'}}>{tool.label}</button>)}</div>
+       </aside>
+       {/* The tool and what the bench says about it: the accessibility certification audits each tool here
+           (tests/browser/accessibilityTeacherScreens.mjs, the Lab's other tools). */}
+       {!chosen && <p style={{flex:'999 1 420px', minWidth:0, margin:0, padding:16}}>Choose a tool from the list to try it.</p>}
+-      {chosen && <section className="mm-tools-lab-tool" style={{flex:'999 1 420px', minWidth:0}}>
++      {chosen && <section className="mm-tools-lab-tool" style={{flex:'999 1 420px', minWidth:0}} ref={toolRef}>
+         <div style={{display:'flex',gap:8,flexWrap:'wrap',marginBottom:12}}>{definition.courses.map(course=><span key={course} style={{padding:'6px 9px',borderRadius:999,background:'var(--mm-surface)',border:'1px solid var(--mm-tint-border)',fontSize:'calc(12 * var(--mm-px))',fontWeight:800}}>{course}</span>)}</div>
+         {/* The teacher bench is the one surface that may show worked answers:
+             it exists to inspect a tool, not to be graded by it. */}
++        {/* A tool is fetched when it is first chosen. It waits in its own place: waiting further out emptied the whole
++            page, which threw it back to its top. The place is tall, so the page can stand with the tool at its top. */}
++        <Suspense fallback={<p role="status" style={{minHeight:'100vh',margin:0,padding:16}}>Opening the tool…</p>}>
+         <ToolRuntimeProvider showImmediateFeedback revealAnswers>
+           <Tool questionData={SAMPLE_SPECS[toolId] || {}} onAction={onAction} attemptRecord={{isCorrect:false,attemptNumber:2,score:.5,response:{sample:'student response'}}} />
+         </ToolRuntimeProvider>
++        </Suspense>
+         <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit, minmax(min(100%, 280px), 1fr))',gap:16,marginTop:18}}>
+           <div style={{background:'var(--mm-surface)',border:'1px solid var(--mm-tint-border)',borderRadius:14,padding:16}}><h3 style={{marginTop:0,fontSize:'calc(15 * var(--mm-px))'}}>Capability Contract</h3><pre style={{whiteSpace:'pre-wrap',fontSize:'calc(12 * var(--mm-px))',margin:0}}>{JSON.stringify(definition.capabilities,null,2)}</pre></div>
+           <div style={{background:'var(--mm-surface)',border:'1px solid var(--mm-tint-border)',borderRadius:14,padding:16}}><h3 style={{marginTop:0,fontSize:'calc(15 * var(--mm-px))'}}>Attempt Event Preview</h3>{eventLog.length?eventLog.map((event,i)=><div key={i} style={{padding:'7px 0',borderBottom:'1px solid var(--mm-tint-border)',fontSize:'calc(12 * var(--mm-px))'}}><strong>{event.type}</strong> · {event.at}</div>):<p style={{color:'var(--mm-text-muted)',fontSize:'calc(13 * var(--mm-px))'}}>Interact with the tool and submit a response to inspect its contract event.</p>}</div>
+diff --git a/src/platform/layout/partOnScreen.js b/src/platform/layout/partOnScreen.js
+index aae32d907b60e42784acda502cbfb31b2f9982de..f7d52c3b5ae34ca1f5945b89a003d5c840f05c5e 100644
+--- a/src/platform/layout/partOnScreen.js
++++ b/src/platform/layout/partOnScreen.js
+@@ -21,3 +21,13 @@ export const keepPartOnScreen = (row, win = window) => {
+   moveToTop(row, win);
+   return true;
+ };
++
++/* A part that was just opened somewhere else on the page: when its top is off the screen or under the bar, or so low
++ * that little of it shows, the page moves so that it starts at the top. */
++export const bringPartOnScreen = (part, win = typeof window === 'undefined' ? null : window) => {
++  if (!part?.getBoundingClientRect || !win) return false;
++  const { top } = part.getBoundingClientRect();
++  if (top >= barFoot(win) && win.innerHeight - top >= ROOM) return false;
++  moveToTop(part, win);
++  return true;
++};
+diff --git a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
+index 2c638c3e12c8073a0f125762b43a7e19ac05e15f..272cdb6633509f36ba25fd1bafefb26baed9206d 100644
+--- a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
++++ b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
+@@ -30,6 +30,7 @@ const VIEWPORTS = (process.env.VIEWPORTS || '1366x768,390x844').split(',').map((
+ const SCHEMES = (process.env.SCHEMES || 'light,dark').split(',');
+ // Twenty minutes into class, with a class of 30.
+ const AT_SCALE = BASE.replace(/\?.*/, '?reset=1&weeklyPath=ok&gradeExport=scale&p3Over=1');
++const REAL_LESSONS = BASE.replace(/\?.*/, '?reset=1&questions=real');
+ const IN_CLASS = BASE.replace(/\?.*/, '?reset=1&gradeExport=scale&fullClass=1&p3StartMin=20');
+ const TEKS_LESSON = path.resolve(here, '../../../docs/assignments/Algebra_II_Honors_3x3_Systems_Day1_V5_FINAL.json');
+ const SWITCH_KEY = 'mathmaster:newTeacherView:harness-teacher-uid';
+@@ -257,6 +258,53 @@ const JOURNEYS = [
+       }
+     }
+   }],
++  ['toolSeen', 'Math Tools: the tool that was chosen is on the screen, and the page does not jump away', async (page, done) => {
++    await place(page, 'setup');
++    await tab(page, 'Math Tools');
++    await page.locator('.mm-tools-lab-list').waitFor({ timeout: WAIT });
++    // The list stays while a tool is fetched: taken away even for a moment, the page is emptied and falls to its top.
++    await page.evaluate(() => {
++      const list = document.querySelector('.mm-tools-lab-list');
++      window.__toolsListLeft = false;
++      new MutationObserver(() => { if (!list.isConnected || !list.checkVisibility()) window.__toolsListLeft = true; })
++        .observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['style', 'class', 'hidden'] });
++    });
++    // One near the top of the list and one at its foot; none of them opens itself over the whole screen at this size.
++    for (const name of ['Systems Workspace', 'Solution Review']) {
++      await page.locator('.mm-tools-lab-list').getByRole('button', { name, exact: true }).click();
++      await page.locator('.mm-tools-lab-tool .mathmaster-tool-panel, .mm-tools-lab-tool h2').first().waitFor({ timeout: WAIT });
++      await page.waitForTimeout(400);
++      const top = (await page.locator('.mm-tools-lab-tool').boundingBox()).y;
++      if (top < 0 || top > page.viewportSize().height - 200) throw new Error(`${name}: the tool starts at ${Math.round(top)}`);
++      if (await page.evaluate(() => window.__toolsListLeft)) throw new Error(`${name}: the list was taken away while the tool was fetched`);
++    }
++    await done('tool-seen');
++  }],
++  ['ownButtons', 'Review / Edit Setup and Failure notices: no button and no box is the browser\'s own', async (page, done) => {
++    const bare = () => page.evaluate(() => [...document.querySelectorAll('#root button, #root input, #root textarea, dialog button, [role="dialog"] button')]
++      .filter((node) => node.checkVisibility() && /outset|inset/.test(getComputedStyle(node).borderTopStyle)).map((node) => (node.getAttribute('aria-label') || node.innerText || node.placeholder || node.tagName).trim().slice(0, 40)));
++    const fault = async (where) => { const found = [...new Set(await bare())]; if (found.length) throw new Error(`${where}: ${found.join(', ')}`); };
++    await place(page, 'families');
++    await tab(page, 'Failure notices');
++    await page.locator('.mm-notices__message textarea').waitFor({ timeout: WAIT });
++    await fault('Failure notices');
++    // The made-up lesson is given the course the review asks for, as in noticesAboveFooterJourneys.mjs.
++    await page.evaluate((key) => localStorage.setItem(key, JSON.stringify(JSON.parse(localStorage.getItem(key)).map(([where, data]) => (where !== 'assignments/a-today' ? [where, data] : [where, {
++      ...data, courseId: 'algebra2', standards: ['A2.6E'],
++      sections: data.sections.map((section) => ({ ...section, questions: section.questions.map((question) => (question.type === 'literal' ? { ...question, answer: question.acceptedAnswers[0] } : question)) })),
++    }])))), 'mm-teacher-workflow-harness-db-v1');
++    await page.goto(REAL_LESSONS.replace('reset=1&', ''), { waitUntil: 'load' });
++    await page.getByRole('heading', { name: /^Good (morning|afternoon|evening)$/ }).waitFor({ timeout: 60_000 });
++    await place(page, 'plan');
++    await tab(page, 'Assignments');
++    await page.getByRole('button', { name: /^More actions for .*Elimination/ }).first().click();
++    await page.getByRole('menuitem', { name: 'Review / Edit Setup' }).click();
++    const review = page.getByRole('dialog', { name: 'Lesson pre-flight review' });
++    await review.locator('footer').getByRole('button', { name: 'Cancel', exact: true }).waitFor({ timeout: 60_000 });
++    await fault('Review / Edit Setup');
++    if (page.viewportSize().width > 1000 && (await review.getByRole('button', { name: 'Save Setup' }).boundingBox()).height > 50) throw new Error('Save Setup stands on two lines');
++    await done('own-buttons');
++  }, REAL_LESSONS],
+   ['nameForm', 'Accounts, Edit name: Save and Cancel stand side by side, and the two names are of one width', async (page, done) => {
+     await place(page, 'setup');
+     await tab(page, 'Accounts');
+diff --git a/tests/platform/partOnScreen.test.mjs b/tests/platform/partOnScreen.test.mjs
+index f8de8e82a4ef7d062f51b4937061c06eaf7a290e..9dcb640129993c395ec9aae1df11916d0ecb2fa5 100644
+--- a/tests/platform/partOnScreen.test.mjs
++++ b/tests/platform/partOnScreen.test.mjs
+@@ -2,7 +2,7 @@
+  * when it is there already (docs/handoffs/lanes/walk-new-teacher-view.md, row 26). */
+ import test from 'node:test';
+ import assert from 'node:assert/strict';
+-import { keepPartOnScreen } from '../../src/platform/layout/partOnScreen.js';
++import { bringPartOnScreen, keepPartOnScreen } from '../../src/platform/layout/partOnScreen.js';
+ 
+ // A page whose own scroll-padding is 116 pixels, and a bar that reaches down to `bar`.
+ const page = ({ top, height = 100, bar = 0 }) => {
+@@ -38,3 +38,18 @@ test('with room under it, or no row, nothing moves', () => {
+   assert.deepEqual(high.asked, []);
+   assert.equal(keepPartOnScreen(null, high.win), false);
+ });
++
++test('a part opened out of sight, below, above or under the bar, is brought to the top', () => {
++  for (const top of [1810, 700, -200, 60]) {
++    const away = page({ top, bar: 159 });
++    assert.equal(bringPartOnScreen(away.part, away.win), true, `at ${top}`);
++    assert.equal(away.top(), 167);
++  }
++});
++
++test('a part that can be seen, or none, moves nothing', () => {
++  const seen = page({ top: 427, bar: 80 });
++  assert.equal(bringPartOnScreen(seen.part, seen.win), false);
++  assert.deepEqual(seen.asked, []);
++  assert.equal(bringPartOnScreen(null, seen.win), false);
++});

@@ -2,6 +2,25 @@
 
 Branch `claude/lane-walk-new-teacher-view`. A visitor walk of the NEW teacher view, made-up demo school only. Newest entry on top.
 
+## 2026-12-25 22:41 UTC: all six sets on the integrator's third set
+
+Base: `1d0c8fcc1c88495a7b2b5031a8b34150ae78fa4a` (#1015), as the lanes lead ordered at 22:38. Files are in `slice-patches/walk-new-teacher-view/on-third-set/`. **They replace every older cut.**
+
+| Patch | Tree after it | What changed | sha256 |
+| --- | --- | --- | --- |
+| `SET-1.patch` | `c864f1931b21` | same file as on main; by itself | `200d031e394778a107afc91fba1f4eb4412e11cdb8f5debfb5fb4c12e7fda542` |
+| `SET-2-AFTER-SET-1.patch` | `32431b8a81ea` | same file | `ec95d5bfa16c34408232908092679b1ebc681273f0f3154bb7b2ef334bb19422` |
+| `SET-3-AFTER-SETS-1-AND-2.patch` | `934bc3dc4c44` | same file as on main | `48d442cc3419a76479704305d2cba36359ce94a911d8a7cf2e9c8d35d4132275` |
+| `SET-4-AFTER-SETS-1-TO-3.patch` | `879695a2130a` | cut again: ledger rows of `StudentsRoster.jsx` joined; no line of code differs | `cbad60bac16be6e8aaea250c11fab2d3c49eb6d740775158e1f34b450996c705` |
+| `SET-5-AFTER-SETS-1-TO-4.patch` | `89d7468bed43` | cut again: see below | `d47ffc6793d4c0b8d4a5f554901b034cc93fe78c5a6485b7ed093c4f7fa55463` |
+| `SET-6-AFTER-SETS-1-TO-5.patch` | `539a6250b4e5` | cut again: only the lines around it moved | `2c2f43129fb9b7e949d4eb618f13e6bc3f76d750ee0a87d376ec8e006dc8e836` |
+| `SETS-2-TO-5-AFTER-SET-1.patch` | `89d7468bed43` | the four in one file | `013ecd7ecc9ba63b3889457d8191348888a299bfbb58a7f2290ae2edb8afb67e` |
+| `ALL-FIVE-SETS.patch` | `89d7468bed43` | the five in one file | `cd644c8370e21edccc95f69239837dff18f8823a0ed10a7ea8586f07e92b14fd` |
+
+- **The one join in code, patch 14:** #1015 makes Cancel and Back to Creator in the assignment review call `leaveReview` (it asks first). Those two buttons keep that and take the app's look from mine.
+- **Ledger, one step each, all exit 0:** set 1 alone; sets 2 to 5 on a made-up merge of set 1; sets 2 to 6 on the same; all six.
+- **Running now, on `main`'s tree and not on this base:** `polish-screens` and `teacher-new-view` on set 1 alone, tree `2ebffaeaca03`. **Not run on this base yet:** any test or browser job.
+
 ## 2026-12-25 22:39 UTC: set 1 can land by itself; all sets are cut on main; set 6 is new
 
 Base: `main` `e079f93ece87` (#1014, the integrator's second set). Files are in `slice-patches/walk-new-teacher-view/on-main-e079f93/`. **They replace every older cut.**
