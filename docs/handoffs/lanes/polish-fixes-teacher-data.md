@@ -2,6 +2,14 @@
 
 Newest first.
 
+## 2026-12-25, 18:19 UTC: rows 376 and 569 are WITHDRAWN: other lanes hold them; the eleven are on the lead's READY ON MAIN list
+
+**Lanes lead, 18:17 UTC:** the eleven are READY ON MAIN, row 21 of its board. "DROP BOTH NEW CLAIMS, they repeat held work": row 376 is the evidence lane's `TEKS-FILES-NAME-THE-CLASS-ON-SET-2` (`361a8cb4263b`), which adds the class's name; the student's name is put to the owner as NOT added, since the file leaves MathMaster. Row 569 is the coordinator walk lane's `STUDENT-RECORDS-IN-WORDS` (`7acdeef33bf1`).
+
+- **`TEKS-FILES-NAME-THE-STUDENT` (`3f53e21072c7`): DO NOT USE.** The file is taken off this branch's folder (it stands in commit `847a0aac2`), its browser run is stopped with no result.
+- **This lane's mistake:** it read NOBODY on the polish walk page and did not check the lead's board and the other lanes' branches. It checks all three before a claim from now on, and waits a moment for a collision before it builds.
+- **Before anything on rows N1 and N3** for Readiness and Mastery: the teacher-view walk and the keyboard lane first.
+
 ## 2026-12-25, 18:19 UTC: rows 376 and 569 built, owner-gated; claimed first, both had NOBODY
 
 `slice-patches/TEKS-FILES-NAME-THE-STUDENT.patch`, sha256 `3f53e21072c79fd3173ab0651627520effcebb04cdb1be5a91bf4306ef75e5e5`, on main `6542e0864870` alone, tree `4ebbbd9b81b9`. **OWNER-GATED:** "On Mastery, may the files that Export TEKS CSV and Export Matrix save also carry the student's name and the class's name?" Recommended: yes. It holds only students the teacher already sees there.
