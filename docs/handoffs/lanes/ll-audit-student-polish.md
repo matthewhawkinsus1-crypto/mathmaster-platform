@@ -4,6 +4,13 @@ The audit lane for the student polish patches. It builds nothing and fixes nothi
 
 ## Verdicts
 
+### 25 Dec 17:08 UTC: student screens' READY set of eight, on main `ec2d0ec5700a`: TAKE
+
+The nine I read, without 06 (ROW-210, held for an owner's question): the same eight files, end tree `7102028dccbe`. The `polish-screens` count this set owed is in, by the lane's word: asked 1, ran 1, passed 1 (54 commands) on this tree, and the same on both earlier end trees.
+
+- **Ran by me:** ledger from main over the eight; order and own tests. Both clean.
+- **Not run by me:** `polish-screens`, any browser on this tree, any full suite.
+
 ### 25 Dec 16:52 UTC: both walk lanes on main `ec2d0ec5700a` (#1006 landed): all TAKE
 
 This replaces the hashes and trees of the entries below for these two lanes. Each set still needs its lane's CI jobs green on its end tree, `polish-screens` among them.
