@@ -68,3 +68,10 @@ test('the screen prints a small value so that a copy of it is marked right', asy
     await server.close();
   }
 });
+
+test('the worked solution says the point the screen shows', () => {
+  const note = (point) => buildParabolaGeometryLabReview({ type: 'parabolaGeometryLab', mode: 'equidistance', h: 0, k: 0, p: 2, point }).note;
+  assert.equal(note([0.0032, 1.28]), null, 'the screen shows this point exactly');
+  assert.match(note([1 / 64, 1]), /The lab shows P rounded, as \(0\.01563, 1\)/);
+  assert.match(note([1.234, 0.5]), /The lab shows P rounded to two decimal places, as \(1\.23, 0\.5\)/);
+});

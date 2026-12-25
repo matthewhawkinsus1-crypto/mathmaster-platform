@@ -181,7 +181,8 @@ const radicalSolve = (question, work) => withKey(
       const sides = radicalSolveSides(key.equation, value);
       // A rounded candidate (0.667 for 2/3) moves a side off 0; the 0 the exact
       // candidate gives is still right there.
-      const exact = key.candidates.find((candidate) => sameRadicalValueSet([value], [candidate]));
+      const exact = key.candidates.filter((candidate) => sameRadicalValueSet([value], [candidate]))
+        .sort((a, b) => Math.abs(a - value) - Math.abs(b - value))[0];
       const exactSides = exact === undefined ? sides : radicalSolveSides(key.equation, exact);
       const sideMatches = (typed, side) => matchesNumericAnswer(entry(typed), sides[side], 0.01)
         && [sides, exactSides].some((at) => at[side] !== null && matchesNumericAnswer(entry(typed), at[side], decimalTolerance(at[side])));

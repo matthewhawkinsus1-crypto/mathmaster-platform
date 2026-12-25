@@ -71,3 +71,10 @@ test('the screen prints a small value so that a copy of it is marked right', asy
     await server.close();
   }
 });
+
+test('the worked solution names the inverse box as the screen does', () => {
+  // 25^-2 is 0.0016, which three places make 0.002.
+  const label = (base) => buildInverseCompositionLabReview({ type: 'inverseCompositionLab', mode: 'inverse', f: { type: 'exponential', a: 1, h: 0, k: 0, base }, x: -2 }).items[0].label;
+  assert.equal(label(25), 'f⁻¹(0.0016)');
+  assert.equal(label(3), 'f⁻¹(0.111)');
+});

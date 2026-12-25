@@ -326,10 +326,11 @@ const equidistanceReview = (question) => {
   ];
   const why = `A parabola is exactly the set of points the same distance from the focus as from the directrix, so comparing the two distances decides it. Check with the equation $${symbolicForm(vertical)}$, here $${standardForm(exact)}$: at P, ${check.text} — ${onCurve ? 'the same, so P is on the parabola.' : 'not the same, so P is not on the parabola.'}`;
 
-  const shown = [round(P.floats[0], 2), round(P.floats[1], 2)];
+  const shown = P.floats.map((value) => Number(rounded(value)));
+  const places = shown.every((value, index) => value === round(P.floats[index], 2)) ? ' to two decimal places' : '';
   const roundedOnScreen = !agrees(P.x, shown[0]) || !agrees(P.y, shown[1]);
   const note = roundedOnScreen
-    ? `The lab shows P rounded to two decimal places, as (${plain(String(shown[0]))}, ${plain(String(shown[1]))}); the work above uses the exact point (${plain(typed(P.x))}, ${plain(typed(P.y))}).`
+    ? `The lab shows P rounded${places}, as (${plain(String(shown[0]))}, ${plain(String(shown[1]))}); the work above uses the exact point (${plain(typed(P.x))}, ${plain(typed(P.y))}).`
     : null;
   return {
     work: { focusDistance: focusTyped, directrixDistance: typed(toDirectrix), onCurve: onCurve ? 'yes' : 'no' },

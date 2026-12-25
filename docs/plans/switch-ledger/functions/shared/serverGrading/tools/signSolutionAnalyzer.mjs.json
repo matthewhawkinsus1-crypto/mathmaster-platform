@@ -1,7 +1,7 @@
 [
 {"key":"14ff98726b0b5451","at":"+166","box":"d","what":"a small value is right only within a twentieth of it, so 0 is no longer right for 0.008; signSolutionAnalyzerSmallValues.test.mjs"},
+{"key":"1615aa2512391f14","at":"+182,8","box":"d","what":"a small value is right only within a twentieth of it, so 0 is no longer right for 0.008, and a rounded candidate stands for the nearest exact one; signSolutionAnalyzerSmallValues.test.mjs"},
 {"key":"498a1fa456e2aafa","at":"+156,4","box":"d","what":"a small value is right only within a twentieth of it, so 0 is no longer right for 0.008; signSolutionAnalyzerSmallValues.test.mjs"},
-{"key":"8671666e73f67b13","at":"+182,7","box":"d","what":"a small value is right only within a twentieth of it, so 0 is no longer right for 0.008; signSolutionAnalyzerSmallValues.test.mjs"},
 {"key":"898ba2db1f82d68c","at":"+192","box":"d","what":"a small value is right only within a twentieth of it, so 0 is no longer right for 0.008; signSolutionAnalyzerSmallValues.test.mjs"},
 {"key":"a12aeeab9e2361c0","at":"+142,2","box":"d","what":"a small value is right only within a twentieth of it, so 0 is no longer right for 0.008; signSolutionAnalyzerSmallValues.test.mjs"},
 {"key":"b4ab34d01db244c9","at":"+30,2","box":"d","what":"a small value is right only within a twentieth of it, so 0 is no longer right for 0.008; signSolutionAnalyzerSmallValues.test.mjs"}
