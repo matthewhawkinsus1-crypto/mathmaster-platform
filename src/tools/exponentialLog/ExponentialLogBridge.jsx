@@ -2,7 +2,7 @@ import React, { useMemo } from 'react';
 import usePersistentToolState from '../shared/usePersistentToolState.js';
 import ToolShell, { Panel, ToolGrid, ResultPill, TaskCard, HintPanel } from '../shared/ToolShell';
 import CoordinatePlane from '../shared/CoordinatePlane';
-import { roundForScreen } from '../shared/toolMath';
+import { screenNumberText } from '../shared/toolMath';
 import useToolSubmission from '../shared/useToolSubmission';
 import useReportToolWork from '../shared/useReportToolWork.js';
 import useFieldUndoHistory from '../shared/useFieldUndoHistory.js';
@@ -21,9 +21,7 @@ import { SubmitText } from '../shared/ToolRuntimeContext';
 
 const inputStyle = { width: '100%', padding: 9, border: '1px solid var(--mm-tint-border)', borderRadius: 8, boxSizing: 'border-box' };
 const actionStyle = { marginTop: 14, padding: '10px 16px', border: 0, borderRadius: 8, background: '#1a73e8', color: '#fff', fontWeight: 800, cursor: 'pointer' };
-// 0.0000001, not the 1e-7 the language writes.
-const plainDigits = (number) => Math.abs(number) < 1e-6 && number !== 0 ? number.toFixed(18).replace(/0+$/, '') : number;
-const displayNumber = (value) => Number.isFinite(Number(value)) ? plainDigits(roundForScreen(value)) : 'undefined';
+const displayNumber = (value) => Number.isFinite(Number(value)) ? screenNumberText(value) : 'undefined';
 
 const expSpecFromQuestion = (questionData = {}) => normalizeExponentialSpec(questionData.function || questionData.exponential || {
   a: questionData.a ?? 1,

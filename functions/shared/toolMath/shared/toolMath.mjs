@@ -241,4 +241,10 @@ export const roundForScreen = (value) => {
   return size < 0.1 && size >= 1e-12 ? Number(number.toPrecision(4)) : round(number, 4);
 };
 
+/** That number's text: 0.0000001, not the 1e-7 the language writes. */
+export const screenNumberText = (value) => {
+  const number = roundForScreen(value);
+  return Math.abs(number) < 1e-6 && number !== 0 ? number.toFixed(18).replace(/0+$/, '') : `${number}`;
+};
+
 export const isBlankAnswer = (value) => parseNumericAnswer(value) == null;

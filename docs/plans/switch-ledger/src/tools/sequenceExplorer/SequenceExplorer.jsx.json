@@ -1,4 +1,6 @@
 [
+{"key":"22213c34e1851fa7","at":"+49","box":"a","what":"the Sequence Explorer prints a term under 0.1 to four significant figures: 0.0001524, not 0.0002"},
+{"key":"2518379e443feef1","at":"+8","box":"a","what":"the Sequence Explorer prints a term under 0.1 to four significant figures: 0.0001524, not 0.0002"},
 {"key":"2f4bed9693ee504c","at":"+5","box":"a","what":"The comparison and its Submit stay in view while the student plots (waits for the owner's yes) (notes/sequence-comparison-in-view.md)"},
 {"key":"539df3bb4b88d7ad","at":"+819","box":"a","what":"The comparison and its Submit stay in view while the student plots (waits for the owner's yes) (notes/sequence-comparison-in-view.md)"},
 {"key":"cf90e75524ce4776","at":"+814","box":"a","what":"The comparison and its Submit stay in view while the student plots (waits for the owner's yes) (notes/sequence-comparison-in-view.md)"}
