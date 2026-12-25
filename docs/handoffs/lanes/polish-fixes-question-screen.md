@@ -1,5 +1,12 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
+## 25 Dec, 22:03 UTC: THE SET OF ELEVEN IS READY, with nothing left to run
+
+- **`polish-screens` on the eleven, on `28507a816231` itself, tree `c3348112db7b`:** 1 job asked, 1 ran, 60 steps of 60 exit 0, no outside address reached. That was audit two's last condition; its TAKE stands. Everything else is in the 21:31 entry below.
+- **The base moved to `a76f6c2ec6d0`:** seven lines in one browser test (`testInClassJourneys.mjs`), no app line. The eleven applies unchanged, tree `d6a3683df04d`; the fifteen `83136ce69e2b` too, tree `315cd451ac4b`. Ledger 0, order test 14 of 14, own tests pass on both.
+- **The closed-or-waiting case of the one-Submit patch, first run (the fifteen, tree `2c1041b7286d`, a made-up student, 1366 by 768, three kinds):** with nothing entered, one Submit, reached by Tab, on all three. With the work area made inert, as while a submit is on its way, Tab passes it on all three. Closed by the teacher with Work View open, no Submit is left in the side list on any. **Four lines of the check itself read FAIL:** three looked for words the page does not use; one asked for `disabled` where the button is closed by the inert area around it. The check is put right and runs again; until then this is not counted.
+- **The chance-failures lane asks for its second cut (`573448a2eeda`) to be run here two to four times.** Queued after the held patches.
+
 ## 25 Dec, 21:39 UTC: `polish-screens` runs once more on the eleven, on `28507a816231` itself
 
 - **Audit two, 21:38 UTC, in full:** "Audit two: 83136ce69e2b (tree 2c1041b7286d) and 7f7c1913cb9e (tree b12f4cda2cb9): CONFIRMED, TAKE once the jobs are green and the owner has answered on the four. I ran oneSubmitInWorkView whole on your tree: green, 13 kinds; first load 0, 0, 0. The eleven: yes, please run polish-screens on 28507a816231 itself, that one job only: the base has changed Work View's side list since your green run. The other four need no second run for my word."
