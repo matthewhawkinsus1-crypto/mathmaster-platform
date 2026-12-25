@@ -2,6 +2,28 @@
 
 Branch `claude/lane-safari-firefox-new-views`. Made-up demo school only, sealed rig (`claude/lane-safari-firefox-walk` @ 308fa23a5), CI's fonts. Newest first.
 
+## 2026-12-25, 23:59 UTC: BREAK-IT-DOWN-IN-SIGHT is cut again; the keypad keeps its room
+
+`slice-patches/supports-walk/BREAK-IT-DOWN-IN-SIGHT.patch`, sha256 `fff11353f6e8b8b0be667d2f287cef39e3398b14ed76031217e12c344ff8157e`, tree alone on `07714767a9ef` `627550a1b971`. **OWNER-GATED (N58), waiting for the audit's reading. The first cut, `71355b85b17a`, is void.** Ledger 0, `switchLedger.test.mjs` 14 of 14, lint 0.
+
+The audit's form: while the keypad is open the card with open steps is back at its quarter, half a second after the press. Held by `taskCardRoom.test.mjs` and by a new phone journey, S4, in `supportEvidenceJourneys.mjs` (CI's `teacher` job). S4 is red without the rule, red without the half second (the tap typed "3"), and red on the base (0 of 2 steps in sight).
+
+**What the audit asked me to drive** (Chromium, today's view, touch, finger down 80 ms):
+
+| Case | Seen |
+|---|---|
+| A first key, nine moments from 0.15 to 0.9 s after the tap, at 360x740, 375x667, 390x844 | Right in 22 of 27. **A wrong key, "-" for "7", in 2: the finger was down just as the card moved, about 0.4 s after the tap.** Nothing typed in 3, all at 375x667 before the card moved |
+| Submit pressed while the keypad is open, three sizes | Heard, 3 of 3; the card does not move, because the keypad stays |
+| The √x button, a short press and a long one, three sizes | Heard, 6 of 6; the card grows after the finger is up |
+| A question with eight boxes, from one box to another and back, two sizes | The right box, 4 of 4; nothing typed; the card stays at its quarter |
+
+- **Not cured:** that wrong key, in a window of about a tenth of a second. The student sees it and can take it back.
+- **What it costs that student:** the answer box starts 71 to 162 px lower on arrival (the audit's measure), and on a phone about 667 high or less it can start out of sight below the steps, until the student scrolls or presses "Hide steps".
+
+**`polish-screens` on the earlier four together (`4cbec8781c62`): pass, 1,456 s.** With `student-runtime` that is two of its four jobs passed, `pass3-live-challenge-shell` red by the base's own line and passed with it, and `student` not run there: it runs on the new tree instead.
+
+**Running on all four together on `07714767a9ef` (tree `c464d4ba19ad`, ledger 0):** the near platform tests; `student-runtime`, `pass3-student-screens-2`, `student`, `teacher`, `polish-screens`.
+
 ## 2026-12-25, 23:38 UTC: the third set is at `07714767a9ef`; the Live Challenge line is in it
 
 Two commits on `1d0c8fcc1c88`, two browser test files, no app line. One is the offered line, letter for letter; that patch is spent. The open patches apply unchanged, same files and sha256. Trees, each alone: SAFARI-KEEPS-THE-DOWNLOAD `a7417e76d118`, SAFARI-DRAG-SELECTS-NO-WORDS `8b2cf64ebe6b` (both READY), NO-COUNTDOWN-IS-KEPT `09b66f973ba5` (owner-gated, N59); these three together `f9f08aadf535`. Nothing was run again there. BREAK-IT-DOWN-IN-SIGHT is not to be taken as cut.
