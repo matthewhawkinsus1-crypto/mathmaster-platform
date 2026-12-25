@@ -30,6 +30,19 @@ Raised only; none of these holds a patch unless its row says so.
 | Grades → Details, each question's card | "Question 1 · freeResponse · Grade ×1" | The program's own name for a kind of question | Every teacher who opens Details |
 | Lesson review, closed with Escape after Save | The keyboard is left on nothing and starts from the top of the page. Same before and after patch W | The place is lost | A teacher who works by keyboard |
 
+## Two from Live Challenge cut again for main `ec2d0ec5700a`: TAKE both
+
+They go on after files 1 to 7 of that lane's ready list, which are audit eleven's. All nine sha256s and trees match. Both stay switched off.
+
+| File | Verdict | What differs from the cut I took |
+| --- | --- | --- |
+| `8-MASTERED` `26f9d33ae07b` | **TAKE** | One test's fingerprint of main. I made it again on main's own code: the same, `85063411808c` |
+| `9-HELD-RESULTS-WAIT` `6369d0732f38` (held Quiz and Test results and the skill record) | **TAKE** | One import line, one name in a test |
+
+**Owed before both switches are on together, not before the merge:** one test of the two together. They work together; nothing yet holds it. The detail is with the lane by message. **Before the second one's switch goes on:** a browser look at a student's My Math Path, as before.
+
+**Ran:** the ledger from main in one step, 0, and 0 after each of the nine files; lint, build, first load, four plain checks, 0; 2,101 related tests; the emulator and rules tests of both; the two switches together, on the page's code and through the real server functions. **Not run:** the full suite and the lane's three browser jobs, which are still to end.
+
 ## Four from polish fixes on main `bbd2fce5a9fd`, third cut: math signs, unanswered questions, refused settings, bell schedule
 
 Applied in order; the trees match, end tree `705dc1b5f7e5`. Each waits for the owner's own yes.
