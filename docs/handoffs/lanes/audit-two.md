@@ -4,6 +4,7 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
+| **On `1d0c8fcc1c88`:** solver lane, PATH-UNREAD-IS-NOT-ZERO `2ec3197a21fa…`, tree `15393e91c13b` (row 711) | **TAKE**, once the owner says yes and the lane's jobs are in. Both student views and the teacher's read-only view |
 | **On `1d0c8fcc1c88`:** goal lane, in this order: row 437 `60d4868a6cd9…`, row 417 `201bfb1fadaf…`, TEACHER-SEES-NO-COUNT `92e732f06b3f…`, PACING-TWO-SHORT-SENTENCES `fdff737600b1…`. Trees `8bed31d000ed`, `b34056421261`, `0e10b38c38e8`, `d03c17a21d79` | 437 and 417: **my words stand. Row 417 needs no cut: I was wrong to say so,** I had put it on without 437. The third: **CONFIRMED, TAKE** once its jobs are green (owner's yes O44). The fourth: **TAKE**, once the owner says yes to the words and its jobs are green |
 | **On `1d0c8fcc1c88`:** ONE-SUBMIT-AFTER-THE-ELEVEN `f90223a59a04…`, on the eleven, tree `927d3321fad1` | **CONFIRMED: TAKE**, once a browser job has run on that tree. Only a ledger file differs from `7f7c1913cb9e`; use this form after the eleven, that one without it |
 | **On `1d0c8fcc1c88`:** survey lane's records file for the regression and the robots' label, `2c5251dd8e2c…`, tree `178f53dc841a` with both | **TAKE**, last, only if both are in one pull request: ledger 0 in one step |
@@ -298,6 +299,21 @@ Seen in local builds with made-up data, at 1366x768, drawn in Inter. Newest firs
 - Every code and test line of LOADING-THE-TOOL is in both sets. It is for a case where neither set goes in.
 - Own tests on this base: the eleven 98, the fifteen 173, LOADING-THE-TOOL 27, 0 fail. Of the app files these sets change, the base moved only `QuestionEngine.jsx`, by 11 lines: the lost-work fix.
 - **Not run:** any browser on these trees. The lane runs polish-screens again on the eleven.
+
+### PATH-UNREAD-IS-NOT-ZERO: TAKE once the owner says yes
+
+**Covers:** `claude/lane-solver-anywhere-design` at `ead1bea81`, sha256 `2ec3197a21fa2cb64774b28fc64c582580e7d2fb4a7ff6d9ee5b7689a34543d9`, on `1d0c8fcc1c88`: my tree `15393e91c13b`. Ledger 0. I read this one because it is new on the branch; the lane has not sent it yet and its queue is still running.
+
+**The fault is real.** When My Math Path cannot read a student's record it says so, and under that says "0 of 48 skills mastered". With the patch those counts, the empty wheel and "You haven't practised this yet." are left out until a read has answered. No sentence is new.
+
+- **In the browser,** the record refused, my sealed network, nothing reached a real host: the lane's journey green in today's view and in the new one, for the student and for the teacher looking on. With the base's screens put back it is red on four things for each of the two.
+- **Trying again after a failure** does not bring the zeros back while the read is under way: the page's own sentence stays until a read answers, and so does this. A read that fails after one that worked keeps what was read.
+- My four faults in the new lines are red. The 770 platform tests in the files that name these screens, 0 fail.
+- **Seen beside it, and not this patch's:** with no practice history read, Practice History says "Answers 0" and "Correct 0%", and My Progress "0 weeks in a row". In my run only the mastery record was refused, so those may have been true there. When nothing can be read they would be the same kind of claim. For the lane to look at.
+
+**In plain words, for the owner:** when My Math Path cannot read a student's record, may it leave out "0 of 48 skills mastered", the empty skills wheel and "You haven't practised this yet.", so that finished work does not look lost?
+
+**Not run:** first load; the lane's jobs; the page with no internet at all.
 
 ## Six files on the third set, 25 December, 23:25 UTC
 
