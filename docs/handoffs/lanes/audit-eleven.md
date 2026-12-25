@@ -10,6 +10,8 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 
 | Patch | sha256 | Base | Tree | Verdict |
 | --- | --- | --- | --- | --- |
+| pr-1003-join: #1003's head `92e4b3f32242` merged with main `bbd2fce5a9fd` (teacher view lane, at `961579769`) | bundle `d2680299ff41fa89…`, commit `79ad369848b9` | parents `92e4b3f32242` and `bbd2fce5a9fd` | `714ff446d76d` (matches; my own merge gives the same) | **TAKE.** No conflict; no file changed on both sides. #1003's head has the tree I took, `21a2ca9f2010`. Ledger from main 0 |
+| ROW-688 line-above-the-list (teacher view lane) | `4535b530f3f30011…` | main `bbd2fce5a9fd` (tree `6af0a9685736`), and the join above | `9dc25f6fcd65` on main, `e998879c29c6` on the join (both match) | **TAKE; the owner's Q519, choice A, and his words match.** One file of program, three lines. 3 faults put back, 3 red. Teacher Home +15 bytes with names normalised (+31 as built); sign-in and student Home 0. Ledger 0, lint 0. The new line with students in the list was seen in the unit test only, not in my browser (hundred-and-fourth round) |
 | Teacher view lane's four for main `d2dd8fd1da66` (tree `84ecd22acf8f`), `slice-patches/landing-on-d2dd8fd1/`: 1-my-path-words, 2-joining-date-steps-1-and-2a, 3-sign-in-off-server, 4-one-ledger-record | `4140f4b25e8648ee…`, `2cbfc54dbff14091…`, `6a27bb1791a76cbe…`, `0db690be1e13d5bd…` | main `d2dd8fd1da66` | `c06824732914`, `0b4cd2522493`, `e032b49a949d`, `21a2ca9f2010` (all match) | **TAKE, all four, as one pull request.** 2 and 3 are the files I took, by checksum. 1 differs from the cut I took only in one ledger file, which now keeps main's record beside its seven. 4 changes two ledger files, no program line. Ledger from main over all four 0 (three hunks without a record if 4 is left out). Lint 0. Test names removed 0. 2 and 3 are live only with a functions release the owner approves (hundred-and-third round) |
 | JOINED-999: #999's nine joined to main `470f01536d1c` (tree `5c33df1349b0`, Home 01 to 08 and #1000), commit `18901e21044d`; then TEST-IN-CLASS-TILES-ON-JOINED-999 (screens lane) | bundle ref `joined-999`; tiles `5b1d8cd63025…` | parents `0ea69e82bf52` and `470f01536d1c` | `03b4897354a5`, then `84ecd22acf8f` (both match) | **TAKE, both.** I made the same merge: three files conflict, the rest of the join equals the automatic merge. The one program line keeps both sides. No ledger record lost or invented. Program lines equal #999's and my last Test tiles read. Ledger 0, lint 0. Four journeys pass in a browser on the end tree (hundred-and-second round) |
 | pr-998/no-class-to-choose, the fix for #998's red polish-screens check (teacher view lane) | `d2bfc3522c90e3fd…` | #998's head `f2bbfc0f01d0` (tree `ea033bbf3670`, Home 04 as I took it) | `e12a8e9d95f5` (matches) | **TAKE.** A real fault in Home 01, which I missed: it asked a teacher with no class to choose one. The fix says nothing when there is no class to choose, in both views. The journey passes with it (6 of 6) and has 4 findings without it. Ledger from main 0, lint 0. Home 05 to 08 apply unchanged on top, ending `b2094b5a4e67`. Test names removed: 0 (hundred-and-first round) |
@@ -6857,6 +6859,40 @@ the tree is the one I confirmed for them. Lane folder `slice-patches/landing-on-
 
 **Not checked:** the polish-screens job (the lane is running it); any walk or build on this base; the
 functions emulator; a full suite. The lane reports 2,170 related tests passed.
+
+## Hundred-and-fourth round, 25 December: #1003 joined to main, and row 688
+
+Main is `bbd2fce5a9fd`, tree `6af0a9685736` (read here). Lane at `961579769`.
+
+### The join of #1003
+
+`slice-patches/pr-1003-join/join.bundle`, `d2680299ff41fa89…`: commit `79ad369848b9`, parents #1003's head
+`92e4b3f32242` and main, tree `714ff446d76d`. I made the same merge: no conflict, the same tree, and no file
+is changed on both sides. #1003's head has tree `21a2ca9f2010`, the four I took in the hundred-and-third
+round. Ledger from main 0. **TAKE.**
+
+### Row 688, the grey line above a list
+
+`4535b530f3f30011…` gives `9dc25f6fcd65` on main and `e998879c29c6` on the join, as stated. Ledger 0 on
+both, lint 0.
+
+- **The owner's word.** Spine, `owner-decisions.md`: "Yes all, Q519 A". Choice A: when the list has
+  students the grey line reads "Grades and skills are not checked on Home: open Students to see them."; the
+  empty box keeps his Q491 words; the new view and Classic both change. The patch's words are these.
+- **The change.** `NeedsAttentionQueue.jsx`, three lines. The old line above a list that names students
+  behind said "Students who are falling behind are not checked on Home", which denied the list under it.
+  Both views draw this one component. The new view's own empty line (`homeModel.js`) is not touched.
+- **Tests.** 122 of 122 in 7 files. Faults put back: the old words above a list, red; the new words in the
+  empty box, red; the line dropped where grades were not read, red.
+- **Bytes** (fixed stamps, gzip, names normalised): sign-in 135,626 to 135,626; student Home 654,613 to
+  654,613; teacher Home 767,128 to 767,143, **+15**. As built: +4, +3 and +31. Budget within baseline.
+- **In a browser,** 1366 and 390 wide, both views, the harness's own school: the empty box still reads the
+  Q491 words; no sideways scroll.
+
+**TAKE.**
+
+**Not checked:** the new line on a screen with students in the list (the harness's school has none; the
+unit test mounts the list and reads it); polish-screens (the lane is running it); a full suite.
 
 ## A standing step from 23 December: workflow files must parse and keep their jobs
 
