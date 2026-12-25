@@ -2,6 +2,50 @@
 
 Branch `claude/lane-walk-new-teacher-view`. A visitor walk of the NEW teacher view, made-up demo school only. Newest entry on top.
 
+## 2026-12-25 19:00 UTC: all four sets are cut on pull request #1013; set 4 is new
+
+Base: the head of #1013, `3ddc815015ae15e78e2d525cc786ba8148faa0cb`, as the lanes lead ordered at 18:40. All files are in `slice-patches/walk-new-teacher-view/on-1013/`. The older cuts stay valid for the bases they name.
+
+| Patch | Tree after it | Stands | sha256 |
+| --- | --- | --- | --- |
+| **`SET-1.patch`** | `dddef582df20` | ready on main; W1, W2 answered yes | `3a26402f1e997a78d514dd2bc0a33174924d648b01217c91bb9ec5c8eb8c45c8` |
+| **`SET-2-AFTER-SET-1.patch`** | `847c390673ed` | audit one: take, on the old base; W3 to W6 wait | `ec95d5bfa16c34408232908092679b1ebc681273f0f3154bb7b2ef334bb19422` |
+| **`SET-3-AFTER-SETS-1-AND-2.patch`** | `9d73c5f89293` | waits for audit one, W7, W8 | `14a72a336d3d4701239e8ae0a25208e7b5eb4013f61ab378e3ae899ee9ecfeae` |
+| **`SET-4-AFTER-SETS-1-TO-3.patch`** | `1fe2f79f9cd5` | new; waits for audit one, W9 to W11 | `439d2eafdbc39b7d7b707c089feab707afa4f35b714f9c388a1210bd0b2d8cfd` |
+| part `1-TAB-IN-SIGHT.patch` | | | `04e7cf6c7bea9ce7300bbe18c6c074016647c8963254d645fc313abada1561f9` |
+| part `2-READS-FROM-THE-LEFT.patch` | | | `963a30b68918245a39d7ab2477050958fe496819731f94241455b8109578e5ca` |
+| part `3-WORDS-THAT-LEAD-SOMEWHERE.patch` | | | `99887e1245e20e6b6c5ddb9f8564bac37aef44d12d1e15d61b7ad69a790825a2` |
+| part `4-CLASSES-IN-PERIOD-ORDER.patch` | | | `864a5218505569df84e25261b4e67a7e88a35e42b4719b792fbc26d5538cef99` |
+| part `5-SETUP-AND-WEEKLY-PATH-FIT.patch` | | | `1b81ae9052e0e6da33bc2e35b7b72e0b8e11a1408cf41f3bae32da6bd6598caf` |
+| part `6-QUESTION-LIBRARY-PLAIN-WORDS.patch` | | | `2d6ac63ae4d8622effc5991d54a243ca53e36742153ec8e3a4510b6863081845` |
+| part `7-PANEL-LEFT-AND-RENAME.patch` | | | `89ec30b9afe79dfad1f3e1098810e705e86d040d7efaf8f4a2071684f52b89b4` |
+| part `8-TABLES-ON-A-PHONE.patch` | | | `c08ab42b00c6929e07170f8f0c04dc133a9670bab4bbf1a26794afd3203e6a5f` |
+| part `9-QUESTION-EDITOR-LEFT.patch` | | | `542e26fe871d8619c81a23960e451768dac36b083fce1b238b2573c2f5d5ffc5` |
+| part `10-LESSON-CARD-WORDS.patch` | | | `78d0b5bd1d25348d64315d5fdccc4101bc1680ea92309bf94fbfcf5785efd250` |
+| part `11-STUDENT-ACCOUNT-TAB.patch` | | | `1f797199c25e336211aa82458147c061613fe75cb1186c515b8954c48f2cec4d` |
+| part `12-MASTERY-AND-NAMES-ON-A-PHONE.patch` | | | `d260c4da8b55b3d08e36bbc7c2f8a068f2e9c1e63c2adbbe50ac0ec44c61a45b` |
+
+**Set 4** (rows 6, 20, 22, 25, 26, 27; pictures are in the questions table):
+
+- **10, lesson card:** the badge says ACTIVE, LATE WINDOW, SCHEDULED or CLOSED, not ONTIME; the three date boxes look like every other box; the message over the tabs is one short line.
+- **11, a student's Account tab:** one sentence and a button that opens the page it speaks of.
+- **12, on a phone:** the part of Mastery you press comes on to the screen (new view only); Save name and Cancel stand together (both views).
+
+**ONE EXISTING CHECK IS EDITED, in patch 10.** `tests/platform/assignmentLibrary.test.mjs`, line 191, the last line of its test. Old: `/publish the saved Google Classroom post, notes, resources, and grade-passback settings/`. New: `/'Choose the class and dates',\s*'The lesson stays in the Library, to use again\.'/`. It asks for the title and the whole message, where the old one asked for part of the message. The base's own copy of the file fails at that line only. The change of words is question W9.
+
+**What joined by hand:** patch 8 and #1013 both add to `teacherNext.css`: both sides are kept. Set 1 meets #1013 only in ledger record files.
+
+**Ran on the end tree `1fe2f79f9cd5`:**
+
+- Journeys `lessonCard`, `account`, `masteryPart`, `nameForm`, light and dark, 1366 and 390: 16 of 16 pass, in a rig proved on this same tree. On the base alone, light only, 6 of 8 fail: `lessonCard` and `account` at both sizes, the other two on the phone.
+- The 153 platform and tools test files that name a changed file, and the new ones: 1,467 tests, 0 fail. The first run found 6 failures, all mine: five were in patch 12, which is wired another way now, and one was the check named above.
+- Ledger from the base over all 12 patches: exit 0. `switchLedger.test.mjs`: 14 pass. Build 0, first-load within baseline.
+- **The rig** needed the student-view walk lane's cure for its made-up administrator (sha256 begins `18a5faafce7c`). Before that cure existed I ran some pages in a rig that had not ended in "proved". That run counts for nothing and was done again in a proved one.
+
+**Running now:** `polish-screens` and `teacher-new-view` on this tree. **Not run:** the other browser jobs the planner names, `tests/tools` as a whole, CI's plain checks, the whole platform suite. Sets 1 to 3 were not run one by one on this base, only all together with set 4.
+
+**Set 3 on its own cut** (`447e5bef5509`, `main` `6542e0864`): both CI jobs passed, 57 of 57 commands, no alarm.
+
 ## 2026-12-25 18:10 UTC: set 1 is READY ON MAIN; set 3 is cut again for audit one
 
 - **Set 1:** the lanes lead lists it as ready on `main` (its row 20). **Set 2:** waits for audit one and W3 to W6.
@@ -131,6 +175,9 @@ The lanes lead's order: the first-hour lane's `teacherNext.css` cure, then the a
 | W6 | May a student's panel start at the left, and may Rename in the Path Simulator use a box on the page instead of the browser's own? Both views. [Panel](walk-new-teacher-view/set2-09-panel-after.jpg), [Rename](walk-new-teacher-view/set2-17-rename-after.jpg) | Yes |
 | W7 | On a phone, in the new teacher view, may a table that is wider than the screen be shaded at the side where it goes on, and may the bell times leave out the small clock so Start and End both fit? [Students](walk-new-teacher-view/set3-07-students-phone.jpg), [bell times](walk-new-teacher-view/set3-24-bell-times-phone.jpg) | Yes |
 | W8 | May the question editor start at the left, and may the buttons on each question have one shape, with words that can be read in the dark theme? Both views. [Picture](walk-new-teacher-view/set3-21-question-editor.jpg) | Yes |
+| W9 | In Assignments, may a lesson's badge say Active, Late window, Scheduled or Closed instead of "ONTIME", may its date boxes look like the other boxes, and may the message after "Assign to class" be one line: "The lesson stays in the Library, to use again."? Both views. [Laptop](walk-new-teacher-view/set4-06-lesson-card-laptop.jpg), [phone](walk-new-teacher-view/set4-06-lesson-card-phone.jpg) | Yes |
+| W10 | On a student's Account tab, may it say "A student's PIN and Google sign-in are set on the Accounts page." with a button "Open Accounts"? In the classic view both name that view's page, Student Access. [Laptop](walk-new-teacher-view/set4-25-account-laptop.jpg), [phone](walk-new-teacher-view/set4-25-account-phone.jpg) | Yes |
+| W11 | On a phone, may the page move so that the part of Mastery you press is on the screen (new view), and may Save name and Cancel stand together (both views)? [Mastery](walk-new-teacher-view/set4-26-mastery-phone.jpg), [Edit name](walk-new-teacher-view/set4-27-edit-name-phone.jpg) | Yes |
 
 ## How it was walked
 
@@ -148,28 +195,28 @@ The lanes lead's order: the first-hour lane's `teacherNext.css` cure, then the a
 | 3. TEAMS: Differences, Routes & make-ups, Outlook, TEAMS gradebook, classes not linked (1366, 390) | Each card says "Enter this class's TEAMS section to start" with no box, then sends you to another tab with nothing to press. [Picture](walk-new-teacher-view/03-teams-not-linked.jpg). Fixed in set 1 | yes | teacher, visitor | src/components/teacher/TeamsSyncClassCard.jsx:431 | all four classes |
 | 4. Gradebook, All classes (1366, 390) | Names pages this view does not have: "Classes", "Grades", "Grade Export". [Picture](walk-new-teacher-view/04-gradebook-choice.jpg). Fixed in set 1 | yes | teacher, visitor | src/components/teacher/GradebookAssignmentBar.jsx:36 | demo school |
 | 5. Plan, Library (1366, 390) | "onTime" under each lesson, even one given to no class. [Picture](walk-new-teacher-view/05-library.jpg). Fixed in set 1 | yes | teacher, visitor | src/AssignmentLibraryBase.jsx:434 | six lessons |
-| 6. Plan, Assignments (1366, 390) | A green badge "ONTIME" on each lesson. [Picture](walk-new-teacher-view/06-assignments-ontime.jpg). Waits: the file is in #1005 | yes | teacher, visitor | src/app/teacher/assignmentsTabView.jsx:253 | four lessons |
-| 7. Students, on a phone (390) | The Mastery column is cut: "Establishing Basel". The other columns and Open are out of sight, and nothing says the table slides. [Picture](walk-new-teacher-view/07-students-phone-cut.jpg) | yes | teacher, visitor | src/components/teacher/StudentsRoster.jsx | whole school |
-| 8. Setup, Schedule, on a phone (390) | "Course leve" is cut at the edge. [Picture](walk-new-teacher-view/08-schedule-phone-cut.jpg) | yes | teacher, visitor | src/components/teacher/ClassScheduleSettings.jsx | none needed |
-| 9. Any student's name, the side panel (1366) | The name is centred over a line that starts at the left. [Picture](walk-new-teacher-view/09-student-panel-centred.jpg) | no | teacher, visitor | src/components/teacher/StudentProfileDrawer.jsx | Kai Adler |
-| 10. Setup, Schedule, Special bell schedule for today (1366) | "…for 2026-12-16 only": a computer's date. [Picture](walk-new-teacher-view/10-special-bells-date.jpg) | no | teacher, visitor | src/components/teacher/ClassScheduleSettings.jsx:244 | none needed |
+| 6. Plan, Assignments (1366, 390) | A green badge "ONTIME" on each lesson. [Picture](walk-new-teacher-view/06-assignments-ontime.jpg). Fixed in set 4 | yes | teacher, visitor | src/app/teacher/assignmentsTabView.jsx:253 | four lessons |
+| 7. Students, on a phone (390) | The Mastery column is cut: "Establishing Basel". The other columns and Open are out of sight, and nothing says the table slides. [Picture](walk-new-teacher-view/07-students-phone-cut.jpg). Fixed in set 3 | yes | teacher, visitor | src/components/teacher/StudentsRoster.jsx | whole school |
+| 8. Setup, Schedule, on a phone (390) | "Course leve" is cut at the edge. [Picture](walk-new-teacher-view/08-schedule-phone-cut.jpg). Fixed in set 2 | yes | teacher, visitor | src/components/teacher/ClassScheduleSettings.jsx | none needed |
+| 9. Any student's name, the side panel (1366) | The name is centred over a line that starts at the left. [Picture](walk-new-teacher-view/09-student-panel-centred.jpg). Fixed in set 2 | no | teacher, visitor | src/components/teacher/StudentProfileDrawer.jsx | Kai Adler |
+| 10. Setup, Schedule, Special bell schedule for today (1366) | "…for 2026-12-16 only": a computer's date. [Picture](walk-new-teacher-view/10-special-bells-date.jpg). Fixed in set 2 | no | teacher, visitor | src/components/teacher/ClassScheduleSettings.jsx:244 | none needed |
 | 11. Gradebook, a lesson, press "0 Complete" (1366) | Headings with no row and no word under them. Seen before, first-hour walk row 11. [Picture](walk-new-teacher-view/11-gradebook-empty-filter.jpg) | yes | teacher, visitor | src/app/teacher/gradebookTabView.jsx | Algebra II, Period 3 |
-| 12. Plan, Weekly Path (1366) | Four boxes in one row at three heights; the round numbers are drawn as tall ovals. [Picture](walk-new-teacher-view/12-weekly-path-boxes.jpg) | no | teacher, visitor | src/components/teacher/WeeklyPathControls.jsx:138 | Algebra I, Period 1 |
-| 13. Live Challenge, open Question Library (1366) | A programmer's text: "Give a question a pathToolId", seven code names, "Upload JSON". [Picture](walk-new-teacher-view/13-question-library-codes.jpg) | yes | teacher, visitor | src/components/liveChallenge/ | none needed |
-| 14. Class page, All classes (1366, 390) | Period 3, Period 3, Period 1, Period 5. Home and the chooser go by period. The Sync tab has the same mixed order. [Picture](walk-new-teacher-view/14-class-order.jpg) | no | teacher, visitor | src/ClassesWorkspace.jsx | four classes |
+| 12. Plan, Weekly Path (1366) | Four boxes in one row at three heights; the round numbers are drawn as tall ovals. [Picture](walk-new-teacher-view/12-weekly-path-boxes.jpg). Fixed in set 2 | no | teacher, visitor | src/components/teacher/WeeklyPathControls.jsx:138 | Algebra I, Period 1 |
+| 13. Live Challenge, open Question Library (1366) | A programmer's text: "Give a question a pathToolId", seven code names, "Upload JSON". [Picture](walk-new-teacher-view/13-question-library-codes.jpg). Fixed in set 2 | yes | teacher, visitor | src/components/liveChallenge/ | none needed |
+| 14. Class page, All classes (1366, 390) | Period 3, Period 3, Period 1, Period 5. Home and the chooser go by period. The Sync tab has the same mixed order. [Picture](walk-new-teacher-view/14-class-order.jpg). Fixed in set 2 | no | teacher, visitor | src/ClassesWorkspace.jsx | four classes |
 | 15. Grading, Readiness (1366, 390) | "n=0 evidence-qualified", "2 unique students". [Picture](walk-new-teacher-view/15-readiness-n0.jpg) | yes | teacher, administrator, visitor | src/components/analytics/DistrictAnalyticsView.jsx:9 | Algebra II, Period 3 |
 | 16. Assignments, on a phone (390) | Each lesson's tick box has a line to itself. Seen before, row 251. [Picture](walk-new-teacher-view/16-assignments-phone.jpg) | no | teacher, visitor | src/app/teacher/assignmentsTabView.jsx | four lessons |
-| 17. Setup, Path Simulator, Rename (1366; read in the code) | The browser's own grey question box, not one of the app's | no | teacher, visitor | src/components/teacher/PathSimulator.jsx:656 | none needed |
+| 17. Setup, Path Simulator, Rename (1366; read in the code) | The browser's own grey question box, not one of the app's. Fixed in set 2 | no | teacher, visitor | src/components/teacher/PathSimulator.jsx:656 | none needed |
 | 18. Setup, Math Tools (1366, 390) | Two titles for one page, "Math Tools Lab" and "Math Tools Preview Bench". On a phone the second title's two lines touch. Picture: row 2, phone | no | teacher, visitor | src/dev/MathToolsLab.jsx:127 | none needed |
 | 19. Assignments, a lesson's menu, Review / Edit Setup (1366, 390) | A red message: "…names no lessonSupports.examples entry". The review does not open. **The demo's data, not the app:** see the entry on the preview's patch. Seen on `main` with the demo's files; the preview as it stands does not have it. The app's message is still in a programmer's words, for a lesson that really is broken. [Picture](walk-new-teacher-view/19-review-setup-program-words.jpg) | yes, once the preview takes `main` | visitor | tests/browser/teacherWorkflow/demoSchoolSeed.js:242; src/platform/assignments/libraryAssignmentReuse.js:49 | 3×3 Systems |
-| 20. Library, Assign to class, on a phone (390) | A long message covers the class box, Find and the tabs. Waits: the files it needs are in #1005. [Picture](walk-new-teacher-view/20-message-over-tabs-phone.jpg) | yes | teacher, visitor | src/ui/Toast.jsx | Two-Step Equations |
-| 21. Assignments, Edit Questions (1366, 390) | Title and paragraph centred, buttons at the right; "Existing question IDs and indexes are protected". [Picture](walk-new-teacher-view/21-question-editor-centred.jpg) | yes | teacher, visitor | src/AssignmentQuestionEditorBase.jsx | 3×3 Systems |
-| 22. Assignments, Dates & Classes; Library, Assign to class (1366, 390) | Three date boxes with the browser's grey sunken edge, unlike every other box. [Picture](walk-new-teacher-view/22-date-boxes-bare.jpg). Waits: the file is in #1005 | no | teacher, visitor | src/app/teacher/assignmentsTabView.jsx | 3×3 Systems |
+| 20. Library, Assign to class, on a phone (390) | A long message covers the class box, Find and the tabs. [Picture](walk-new-teacher-view/20-message-over-tabs-phone.jpg). Fixed in set 4 | yes | teacher, visitor | src/ui/Toast.jsx | Two-Step Equations |
+| 21. Assignments, Edit Questions (1366, 390) | Title and paragraph centred, buttons at the right; "Existing question IDs and indexes are protected". [Picture](walk-new-teacher-view/21-question-editor-centred.jpg). Fixed in set 3 | yes | teacher, visitor | src/AssignmentQuestionEditorBase.jsx | 3×3 Systems |
+| 22. Assignments, Dates & Classes; Library, Assign to class (1366, 390) | Three date boxes with the browser's grey sunken edge, unlike every other box. [Picture](walk-new-teacher-view/22-date-boxes-bare.jpg). Fixed in set 4 | no | teacher, visitor | src/app/teacher/assignmentsTabView.jsx | 3×3 Systems |
 | 23. Gradebook, Details (1366, 390) | "Back to class list" is a bare grey browser button. Held: polish walk row 352, top twenty lane. [Picture](walk-new-teacher-view/23-back-button-bare.jpg) | no | teacher, visitor | src/app/teacher/gradebookTabView.jsx | Logan Dunn |
-| 24. Setup, Schedule, bell times, on a phone (390) | The End box is out of sight and nothing says the table slides. [Picture](walk-new-teacher-view/24-bell-times-phone.jpg) | yes | teacher | src/components/teacher/ClassScheduleSettings.jsx | none needed |
-| 25. A student's page, Account (1366, 390) | One sentence, "Student PIN and Google-link support is available from Student Access.", with nothing to press. The new view calls that page Accounts. Seen before, rows 90 and N91. [Picture](walk-new-teacher-view/25-student-account.jpg). Waits: the file is in #1003 | yes | teacher, visitor | src/components/teacher/StudentsRoster.jsx | Oakley Garza |
-| 26. Mastery, press TEKS Registry or another part, on a phone (390) | What was asked for opens below the screen, so little or nothing seems to happen. [Picture](walk-new-teacher-view/26-mastery-part-below-phone.jpg) | yes | teacher, visitor | src/TexasStandardsDashboard.jsx | Algebra II, Period 3 |
-| 27. Setup, Accounts, Edit name, on a phone (390) | "Last name" shares its line with Save name, and Cancel drops alone below. [Picture](walk-new-teacher-view/27-edit-name-phone.jpg) | no | teacher | src/SignInAccess.jsx | Kai Adler |
-| 28. Weekly Path, the table, on a phone (390) | Academic profile is cut, and the grade and engagement are out of sight. The same fault as row 7. [Picture](walk-new-teacher-view/28-weekly-path-phone.jpg) | yes | teacher, visitor | src/App.css:388 (every table keeps 640 pixels) | Algebra II, Period 3 |
+| 24. Setup, Schedule, bell times, on a phone (390) | The End box is out of sight and nothing says the table slides. [Picture](walk-new-teacher-view/24-bell-times-phone.jpg). Fixed in set 3 | yes | teacher | src/components/teacher/ClassScheduleSettings.jsx | none needed |
+| 25. A student's page, Account (1366, 390) | One sentence, "Student PIN and Google-link support is available from Student Access.", with nothing to press. The new view calls that page Accounts. Seen before, rows 90 and N91. [Picture](walk-new-teacher-view/25-student-account.jpg). Fixed in set 4 | yes | teacher, visitor | src/components/teacher/StudentsRoster.jsx | Oakley Garza |
+| 26. Mastery, press TEKS Registry or another part, on a phone (390) | What was asked for opens below the screen, so little or nothing seems to happen. [Picture](walk-new-teacher-view/26-mastery-part-below-phone.jpg). Fixed in set 4 | yes | teacher, visitor | src/TexasStandardsDashboard.jsx | Algebra II, Period 3 |
+| 27. Setup, Accounts, Edit name, on a phone (390) | "Last name" shares its line with Save name, and Cancel drops alone below. [Picture](walk-new-teacher-view/27-edit-name-phone.jpg). Fixed in set 4 | no | teacher | src/SignInAccess.jsx | Kai Adler |
+| 28. Weekly Path, the table, on a phone (390) | Academic profile is cut, and the grade and engagement are out of sight. The same fault as row 7. [Picture](walk-new-teacher-view/28-weekly-path-phone.jpg). Fixed in set 3 | yes | teacher, visitor | src/App.css:388 (every table keeps 640 pixels) | Algebra II, Period 3 |
 
 **Left to others:** page titles, picture characters, the repeated Failure notices button (teacher-view-standard lane, Q503); Mastery's six buttons (first-hour lane); the attendance messages (rows 469, 521); "Compact roster first" and "canonical student ID" (polish-fixes-teacher-data).

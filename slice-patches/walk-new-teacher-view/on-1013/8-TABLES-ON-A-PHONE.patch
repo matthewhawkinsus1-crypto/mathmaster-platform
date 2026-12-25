@@ -1,0 +1,118 @@
+diff --git a/docs/plans/switch-ledger/notes/walk-tables-on-a-phone.md b/docs/plans/switch-ledger/notes/walk-tables-on-a-phone.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..7284dda5c90b1dc86aca11461143ebf0ce421ff1
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/walk-tables-on-a-phone.md
+@@ -0,0 +1,8 @@
++# On a phone, a table that slides says so, and the bell times fit
++
++Box **a**, for the owner's yes: a visible change, in the new teacher view only, on a phone only. No words change.
++
++- **A table wider than the screen** (Students, Gradebook, Weekly Path, Mastery and the rest) was cut at the edge with no sign that it goes on. The side with more of it is now shaded, until its end is reached.
++- **Schedule, bell times:** Start and End are both in sight. The small clock in each time box is left out on a phone, which opens its own when the box is pressed.
++
++Held by the `slides` and `setupFits` journeys in `tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs`.
+diff --git a/docs/plans/switch-ledger/src/components/teacher/next/teacherNext.css.json b/docs/plans/switch-ledger/src/components/teacher/next/teacherNext.css.json
+index f0f85ee50c654cca24aa816c21044f4c9454e5c5..72652655b1df922dc160f2b5496e0781e04c633a 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/next/teacherNext.css.json
++++ b/docs/plans/switch-ledger/src/components/teacher/next/teacherNext.css.json
+@@ -7,6 +7,7 @@
+ {"key":"71ec545ff7bdf173","at":"+446,15","box":"a","what":"Q503, new teacher view only (classic is unchanged): old words and picture characters are hidden and the buttons are this view's own; notes/new-view-names-and-buttons.md"},
+ {"key":"805c2d1a37aee137","at":"+15,3","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. On an upright iPad every screen starts at the top, and the tabs are all in sight up to 1240px"},
+ {"key":"9e5eee662ae191a1","at":"+437","box":"a","what":"Q503, new teacher view only (classic is unchanged): old words and picture characters are hidden and the buttons are this view's own; notes/new-view-names-and-buttons.md"},
++{"key":"abfcb76130385122","at":"+445,23","box":"a","what":"For the owner's yes. New teacher view, phone only: a table that slides is shaded where it goes on; the bell times fit (notes/walk-tables-on-a-phone.md)"},
+ {"key":"cc4735338bb2c4ec","at":"+272","box":"a","what":"The new view only: whole grid headings, the note on Home, the Opening line, and no menus on paper"},
+ {"key":"d6e54342a0c1e82c","at":"+123","box":"a","what":"NEEDS THE OWNER'S YES. New view only (tn- class): the build line in the account menu"},
+ {"key":"f23100766c8b0a53","at":"+427,2","box":"a","what":"For the owner's yes. New teacher view only: every screen reads from the left (notes/walk-reads-from-the-left.md)"}
+diff --git a/src/components/teacher/next/teacherNext.css b/src/components/teacher/next/teacherNext.css
+index a4d6daac3574b51fd44e2490c028a82fe35d0e28..51018cf1ec47fd3e63fe206aa68a9de398325ab7 100644
+--- a/src/components/teacher/next/teacherNext.css
++++ b/src/components/teacher/next/teacherNext.css
+@@ -457,6 +457,29 @@ html[data-teacher-view='new'] .rw-button:not([class*='rw-button--']),
+ html[data-teacher-view='new'] .rw-button--small:not(.rw-button--secondary):not(.rw-button--quiet):not(.rw-button--danger) { border-color: var(--mm-primary); background: var(--mm-primary); color: var(--mm-on-primary); }
+ html[data-teacher-view='new'] .rw-button--secondary { border-color: var(--mm-border); background: var(--mm-surface-raised); color: var(--mm-text-strong); }
+ 
++/* On a phone a table wider than its place slides, and was cut with no sign that it goes on. The side with more of it is
++ * shaded. Two covers in the page's colour move with the table and hide the shade at the end that has been reached, so
++ * a table on another colour is left out: the bell times, which fit (below). */
++@media (max-width: 760px) {
++  html[data-teacher-view='new'] .mm-dashboard-content [role='region'][tabindex='0']:not([aria-label='Class period schedule']) {
++    --tn-shade: color-mix(in srgb, var(--mm-text-strong) 34%, transparent);
++    background:
++      linear-gradient(to right, var(--mm-surface) 40%, transparent) left / 40px 100% no-repeat local,
++      linear-gradient(to left, var(--mm-surface) 40%, transparent) right / 40px 100% no-repeat local,
++      linear-gradient(to right, var(--tn-shade), transparent) left / 14px 100% no-repeat scroll,
++      linear-gradient(to left, var(--tn-shade), transparent) right / 14px 100% no-repeat scroll;
++  }
++}
++/* The bell times fit a phone. Their boxes would cover the shade, and End was out of sight. The clock is left out there:
++ * a phone opens its own when the box is pressed. */
++@media (max-width: 760px) {
++  html[data-teacher-view='new'] [aria-label='Class period schedule'] table { min-width: 0 !important; }
++  html[data-teacher-view='new'] [aria-label='Class period schedule'] th,
++  html[data-teacher-view='new'] [aria-label='Class period schedule'] td { padding: 6px 2px !important; font-size: calc(14 * var(--mm-px)); }
++  html[data-teacher-view='new'] [aria-label='Class period schedule'] input[type='time'] { box-sizing: border-box; width: 92px; padding: 6px 4px !important; }
++  html[data-teacher-view='new'] [aria-label='Class period schedule'] input[type='time']::-webkit-calendar-picker-indicator { display: none; }
++}
++
+ /* Home runs the class in session; the top bar is on another. */
+ .tn-elsewhere {
+   display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; margin: 0 0 12px; padding: 9px 12px; text-align: left;
+diff --git a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
+index ae160002c4866b05fce9f10b5770bbfbdc60d39a..281bdf36ff579832fbbc055d095a5fe199dc8c6b 100644
+--- a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
++++ b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
+@@ -121,6 +121,14 @@ const JOURNEYS = [
+     const over = await table.evaluate((box) => box.scrollWidth - box.clientWidth);
+     if (over > 0) throw new Error(`the course table is ${over}px wider than its place`);
+     await page.getByText('Special bell schedule for today (optional)').click();
++    const times = page.getByRole('region', { name: 'Class period schedule' });
++    for (const box of await times.all()) {
++      const cut = await box.evaluate((node) => node.scrollWidth - node.clientWidth);
++      if (cut > 0) throw new Error(`the bell times are ${cut}px wider than their place`);
++      // And no time is cut inside its own box.
++      const tight = await box.locator('input[type="time"]').evaluateAll((fields) => fields.filter((field) => field.scrollWidth > field.clientWidth + 1).length);
++      if (tight) throw new Error(`${tight} times do not fit their boxes`);
++    }
+     const said = await page.getByText(/^Use this only for an assembly/).innerText();
+     if (/\d{4}-\d{2}-\d{2}/.test(said) || !/for today only, \w+day, \w+ \d+\./.test(said)) throw new Error(`it says: ${said}`);
+     await done('setup-fits');
+@@ -162,6 +170,38 @@ const JOURNEYS = [
+     const chosen = await page.getByRole('combobox', { name: 'Simulation' }).evaluate((list) => list.selectedOptions[0].textContent);
+     if (chosen !== 'A student who is ahead') throw new Error(`the list says ${chosen}`);
+   }],
++  ['slides', 'on a phone a table that goes on past its edge is shaded there, until its end is reached', async (page, done) => {
++    // How dark the last pixels before a box's right edge are, beside the middle of the box, on a line with no words.
++    const edge = async (box) => {
++      const at = await box.boundingBox();
++      const picture = (await page.screenshot({ clip: { x: at.x, y: Math.max(at.y, 110), width: at.width, height: Math.min(at.height, 300) } })).toString('base64');
++      return page.evaluate(async (data) => {
++        const image = new Image(); image.src = `data:image/png;base64,${data}`; await image.decode();
++        const canvas = Object.assign(document.createElement('canvas'), { width: image.width, height: image.height });
++        const pen = canvas.getContext('2d'); pen.drawImage(image, 0, 0);
++        const inset = 3 * devicePixelRatio;
++        const { data: strip } = pen.getImageData(image.width - inset - 2, 0, 2, image.height);
++        const tones = []; for (let i = 0; i < strip.length; i += 4) tones.push(strip[i] + strip[i + 1] + strip[i + 2]);
++        return tones.sort((a, b) => a - b)[Math.floor(tones.length / 2)] / 3;
++      }, picture);
++    };
++    for (const [at, name, table] of [['students', null, 'Students'], ['plan', 'Weekly Path', 'Weekly path goals by student']]) {
++      await place(page, at);
++      if (name) await tab(page, name);
++      const box = page.getByRole('region', { name: table }).first();
++      await box.waitFor({ timeout: WAIT });
++      await box.scrollIntoViewIfNeeded();
++      const more = await box.evaluate((node) => node.scrollWidth - node.clientWidth);
++      if (more < 20) { if (page.viewportSize().width < 600) throw new Error(`${table} does not slide on a phone, so nothing was checked`); continue; }
++      const before = await edge(box);
++      await box.evaluate((node) => { node.scrollLeft = node.scrollWidth; });
++      await page.waitForTimeout(300);
++      const after = await edge(box);
++      if (Math.abs(after - before) < 15) throw new Error(`${table}: its edge is ${Math.round(before)} while it goes on and ${Math.round(after)} at its end`);
++      await box.evaluate((node) => { node.scrollLeft = 0; });
++      await done(`slides-${at}`);
++    }
++  }],
+   ['build', 'the account menu says which build this browser runs', async (page, done) => {
+     await page.locator('.tn-menu > summary').click();
+     await page.locator('.tn-menu [data-mathmaster-build]').filter({ hasText: /^Build \w+/ }).waitFor({ timeout: WAIT });
