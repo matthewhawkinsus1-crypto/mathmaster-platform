@@ -295,6 +295,30 @@ From `claude/lane-student-view-question-frame` at `8adeb4599`, sha256 `c968b6b2d
 - **Built files that differ:** `checkpointShape`, `PathSessionPlayer`, the test cycles model, and the manifest. Nothing a student is graded on changes.
 - **Not covered, as the lane says:** a step finished in Step Algebra on those screens still moves the cursor to the box.
 
+### Grades 6 to 8, the set recut on main `6542e0864` (25 December)
+
+From `claude/lane-grades-6-8-tools` at `3a10995f5`. **TAKE for all seven,** with one condition before the drafts of patches 3 and 7 are switched on. The earlier cuts are void. Patch 8 still waits for a person's fact check (Q363).
+
+| Patch | sha256 | Tree |
+| --- | --- | --- |
+| 1, first batch (live) | `3ee36f27c280` | `c711f0ead5cd` |
+| 2, data displays (off) | `42710ac1d540` | `b51a22d64a1d` |
+| 3, place a point (off) | `a65d5acb25dc` | `b266589f5ed1` |
+| 5, circle graphs (off) | `bf0ec32511e6` | `0d348dd3f4e9` |
+| 6, drawn pictures (drafts) | `389a752144a5` | `a939f87ab16a` |
+| 7, pictures (off) | `024271ce325a` | `bff728084ae3` |
+| 8, money (drafts) | `c38ea3eea1fd` | `6d63752b1b67` |
+
+- **What changed since I took them is what the lane says.** The 27 drafts have a new version number and nothing else, but for the one sentence about the poster. That sentence was wrong before: it called the mode a sport. The code is the same, but for counts and the release id.
+- **Patch 1, the only one students get now:** 17 new and 8 rewritten. The other 24 are as I took them, and main had moved none of the 8. The tank story differs from what I took only in its id and version. No question of main's is lost, and main's own repair of 8.8C `table-check` stays.
+- **Built from patch 1 and from patch 8:** the same 812 files, no real difference, so patches 2 to 8 change nothing in the app while off.
+- **27 drafts against main's new questions.** 25 are still better: main can now describe a picture well, but these show it. Two should be a **new question beside main's**, not a replacement:
+  - 6.2C `ordered-three`. Main took out the words that gave the answer away, so it is a fair ordering question now, and the only one in 6.2C. The draft asks for placing, which three other 6.2C drafts ask for too.
+  - 8.2A `rational-decimal`. Main asks why a decimal is rational, with the common mistake ("it has a decimal point") as a choice. The draft only asks for a region, like the other two drafts beside it.
+- **Suggested, not owed:** the two ratio drafts in 7.6G ask for a fraction and mark `6:8` wrong. Main's bar graph question now takes `a:b` and `a to b`.
+- **Run:** ledger from main 0 after every patch; lint 0; the set's own tests, 431 of 431; the same 98 jobs; no test name lost but for changed counts.
+- **Not run:** the full suite, the browser checks, the screens by eye.
+
 ### #1005's F3 again: the cure that holds on CI's own Chrome
 
 Bundle `00ce09d5d1b0`, commit `9021f5f255f5`, tree `873c357fd4b3`, on the join `e519719ca7ba`. **TAKE.**
