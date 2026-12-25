@@ -12,7 +12,7 @@ Merged: [LATE-ANSWERS-ON-RESULTS](../../../slice-patches/LATE-ANSWERS-ON-RESULTS
 
 ## Questions for the owner
 
-Each is built, audited, and applies after the two above. None merges before a yes.
+Each is built and audited. 1 and 2 apply after the two above as cut. None merges before a yes.
 
 1. May student Home and the Assignments lists say "Waiting for your teacher" too, while a late answer waits? They still
    say "Closed" or "Missing" where the results page (Q471) does not. It adds 249 bytes to student Home. The warning
@@ -25,9 +25,11 @@ Each is built, audited, and applies after the two above. None merges before a ye
 3. May the count of stored empty attempts (read only) and the secure Test rule (switch off) merge? No screen changes.
    I recommend yes. Patches 3 and 4 in [the older set](../../../slice-patches/after-polish-set-a/README.md); they need
    their ledger records joined again.
+4. May five tools stop calling a part right after a miss when it was not marked right? No mark, score or try changes; the
+   words do (last row of the table below). I recommend yes. TOOL-FEEDBACK-SAYS-WHAT-IS-TRUE (`blank-submit/0001-…patch`,
+   audit ten: take). It needs its ledger records joined after the two above; no program line clashes.
 
 First load, downloaded, patch 1 over main `df50a21a8`: student Home 835 bytes less, teacher Home 850 less, sign in 12 more.
-TOOL-FEEDBACK-SAYS-WHAT-IS-TRUE is not part of this stack.
 
 | | Before | After |
 | --- | --- | --- |
