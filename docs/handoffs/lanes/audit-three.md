@@ -2,6 +2,12 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## 25 December 2026, 19:16 UTC: EV-1 with the test I asked for: CONFIRMED, switched off
+
+**Covers:** `EV-1`, `claude/lane-coordinator-reports-design`, sha256 `38937b6fd0b466bdc3893a721d54b7d721c0398cf5a70fced9618dc799e455e3` (replaces `ae343c1e5988`), on `3ddc815015ae` after `361d9b948e39` and `33c8543595dd`. My tree is the lane's, `8ffd64220bbd`; with `EV-1-VITE` and `EV-1C`, the same files as before, `fa3755ae5ffe` and `21b6b0615900`. Ledger 0 each, own tests pass, none skipped.
+
+One file differs, `tests/platform/lessonWorkLeavesPathAlone.test.mjs`: it opens the Progress tab with the switch off and on. The break that had stayed green is now red. Nothing is owed from my reading. The full suite and the CI jobs are the lane's.
+
 ## 25 December 2026, 19:12 UTC: teachers' screens count lessons (EV-1), on the new base: TAKE, switched off
 
 **Covers:** `claude/lane-coordinator-reports-design` at `e7ff079d55`, `slice-patches/`, on `3ddc815015ae` after `LEARNING-PROFILE-FITS-A-PHONE` `361d9b948e39` and `DOK-NUMBER-ON-ONE-LINE` `33c8543595dd`, which I did not audit here. Every tree is the lane's. Ledger 0 for each and in one step; own tests pass, none skipped.
