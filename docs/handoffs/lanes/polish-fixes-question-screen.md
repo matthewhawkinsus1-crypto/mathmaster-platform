@@ -1,5 +1,31 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
+## 25 Dec, 16:32 UTC: the owner's yes to ten more; all fifteen approved items are one file on main `ec2d0ec5700a`
+
+- **From the lanes lead, 16:24 UTC:** the owner said yes to group 15 at 16:23 UTC, Q1 to Q11 being this lane's eleven, row 492 cut down to what row 226 leaves out. A patch that shows a person exactly its line is no longer owner-gated. **Each of the ten shows exactly its line.** The yes to merge is still asked by the integrator.
+- **Main moved to `ec2d0ec5700a`** (#1006, five files, none of them mine). Every patch is on it. The ten are cut again only so that their notes and ledger words name the yes.
+- **To land: `QUESTION-SCREEN-SET-OF-FIFTEEN.patch` `72f8933fe1d6`, tree `ce5ba0015f40`:** the fourteen files below in this order, ledger rows joined by key. Ledger 0 over the whole set in one step, order test 14 of 14, own 159 of 159. Each file also stands alone on main, ledger 0:
+
+  | Row | File | sha256 | Tree alone | The owner's yes |
+  | --- | --- | --- | --- | --- |
+  | 491 | `STAAR-ANSWER-BOX-COLOURS` | `ffab5fb68a09` | `8ba12f6169d2` | Q356, item 4 |
+  | 148, 229 | `ROWS-148-229` | `c781892be483` | `da3f25894f6a` | Q347 |
+  | 285 | `STAAR-TASK-CARD-PINNED` | `1ae88e50de51` | `5377cffef94c` | Q3, group 15 |
+  | O75 | `FUNCTION-CARDS-IN-THE-LAB` | `79fd49b388d3` | `c19440aaf31a` | O75, group 3 |
+  | none | `CORRECT-KEEPS-THE-WORK` | `a487f175e030` | `0dbe2984d15d` | Q9, group 15 |
+  | 295 | `MAPPING-CIRCLES-IN-THE-OVAL` | `77bb781b386d` | `198db28e6d85` | Q4, group 15 |
+  | 85 | `BUILDER-OPENS-EMPTY` | `8161a7c5332a` | `56d562a822da` | Q1, group 15 |
+  | 88 | `POINT-CARD-SAYS-X-ONCE` | `fd77669c2513` | `df75a5f4727f` | Q2, group 15 |
+  | 326 | `CALCULATOR-POINT-HINT` | `12648c06e45f` | `f865e74f33c6` | Q5, group 15 |
+  | 557 | `STEP-SOLVER-KEEPS-THE-KEYBOARD` | `7fa98202b589` | `bde8f6084143` | Q8, group 15 |
+  | none | `COMPLEX-PLANE-POWERS-NOTATION` | `c0122184518a` | `326e5cc0c358` | Q10, group 15 |
+  | 346 | `ONE-SUBMIT-IN-WORK-VIEW` | `2703a335369f` | `4b76095e7475` | Q6, group 15 |
+  | 13 | `EXAMPLE-ABOVE-IS-HEARD` | `31bc8abf5349` | `81bc787e7f91` | O72, group 4 |
+  | 356 | `LOADING-THE-TOOL` | `7d45cbf1edcc` | `57f9a8b2d630` | Q7, group 15 |
+
+- **Still OWNER-GATED:** `QUESTION-HEADING-NOT-TOOL-NAME` `02552e6cdcd2`, tree `0c42d024e260` (rows 65, 68, 123). Row 492's files stay here only until row 226 is cut.
+- **Not run on the set yet:** the browser jobs (next, `polish-screens` among them) and first load by content.
+
 ## 25 Dec, 16:23 UTC: row 492 waits for row 226
 
 - **The lanes lead, 16:13 UTC, in full:** "Row 492: the accessibility lane's row 226 is the owner's (O31, yes at 16:00) and lands on top of your 491; then you cut 492 down to what 226 leaves out, and that remainder is a new owner question (your line 11), which I ask him now with your other ten. Tell the accessibility lane's branch state you cut against in the patch note."

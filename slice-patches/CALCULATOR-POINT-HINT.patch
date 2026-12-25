@@ -1,4 +1,4 @@
-From 22dee64fd4ab8d362bece36f8e6d6b33d8662c8f Mon Sep 17 00:00:00 2001
+From 844dfa0f64fc205b088c1cbbe2dcedf1aecc046f Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 15:44:45 +0000
 Subject: [PATCH 1/2] The calculator says "Tap a point", not "a gray point"
@@ -15,13 +15,13 @@ Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
 
 diff --git a/docs/plans/switch-ledger/notes/calculator-point-hint.md b/docs/plans/switch-ledger/notes/calculator-point-hint.md
 new file mode 100644
-index 000000000..dd783dbce
+index 000000000..5827cae45
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/calculator-point-hint.md
 @@ -0,0 +1,18 @@
 +# The calculator says "Tap a point", not "a gray point" (lane: polish fixes, question screen; polish walk row 326)
 +
-+Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
++Box **a**, a visible change with no switch. The owner's yes: Q5, group 15, in the lanes lead's chat, 25 December 2026, 16:23 UTC.
 +
 +**What was wrong:** the graphing calculator says "Tap a gray point on line 1". A STAAR colour choice, such as Yellow on Blue, draws the points in that colour.
 +
@@ -117,7 +117,7 @@ index beb5b23d0..d805f6332 100644
 2.43.0
 
 
-From 38fd4c1c5d9be518ba044314922756c41abf4877 Mon Sep 17 00:00:00 2001
+From 588d60e994ba6d3bb5505218433ad2ccd6689e1b Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 15:44:45 +0000
 Subject: [PATCH 2/2] Ledger: The calculator says "Tap a point", not "a gray
@@ -131,12 +131,12 @@ Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
 
 diff --git a/docs/plans/switch-ledger/src/platform/assessment/graphingCalculatorPoints.js.json b/docs/plans/switch-ledger/src/platform/assessment/graphingCalculatorPoints.js.json
 new file mode 100644
-index 000000000..396c0ae63
+index 000000000..ae7f9673c
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/assessment/graphingCalculatorPoints.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"1a96e3288727f704","at":"+210","box":"a","what":"The calculator says \"Tap a point\", not \"a gray point\" (waits for the owner's yes) (notes/calculator-point-hint.md)"}
++{"key":"1a96e3288727f704","at":"+210","box":"a","what":"The calculator says \"Tap a point\", not \"a gray point\" (the owner's yes, Q5) (notes/calculator-point-hint.md)"}
 +]
 -- 
 2.43.0

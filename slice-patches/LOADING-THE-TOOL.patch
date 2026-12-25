@@ -1,11 +1,11 @@
-From ea750af2caa30bd455d4fe17d213d126dd9b2549 Mon Sep 17 00:00:00 2001
+From 1f672bc03af7b94336d96589919a3d22c48f3d1d Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Fri, 25 Dec 2026 15:38:59 +0000
-Subject: [PATCH 1/2] =?UTF-8?q?=3D=3FUTF-8=3Fq=3FA=3D20tool=3D20that=3D20i?=
- =?UTF-8?q?s=3D20loading=3D20says=3D20"Lo=3F=3D=20=3D=3FUTF-8=3Fq=3Fading?=
- =?UTF-8?q?=3D20the=3D20tool=3DE2=3D80=3DA6"=3F=3D=20MIME-Version:=201.0?=
- =?UTF-8?q?=20Content-Type:=20text/plain;=20charset=3DUTF-8=20Content-Tran?=
- =?UTF-8?q?sfer-Encoding:=208bit?=
+Date: Fri, 25 Dec 2026 16:31:37 +0000
+Subject: [PATCH 1/2] =?UTF-8?q?A=20tool=20that=20is=20loading=20says=20"Lo?=
+ =?UTF-8?q?ading=20the=20tool=E2=80=A6"?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
 
 Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
 ---
@@ -27,13 +27,13 @@ Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
 
 diff --git a/docs/plans/switch-ledger/notes/loading-the-tool.md b/docs/plans/switch-ledger/notes/loading-the-tool.md
 new file mode 100644
-index 000000000..277443c6f
+index 000000000..e53d350f6
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/loading-the-tool.md
 @@ -0,0 +1,17 @@
 +# A tool that is loading says "Loading the tool…" (lane: polish fixes, question screen; polish walk row 356)
 +
-+Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
++Box **a**, a visible change with no switch. The owner's yes: Q7, group 15, in the lanes lead's chat, 25 December 2026, 16:23 UTC.
 +
 +**What was wrong:** while any tool loads, the page said "Opening Work View…", though no Work View was opening.
 +
@@ -284,14 +284,14 @@ index 525718d75..af1af265b 100644
 2.43.0
 
 
-From 3dba6f9fc53a76ab6a4498d1df314c9e40ea2e94 Mon Sep 17 00:00:00 2001
+From 5cfe38d14307593e64c86d718d5fa6a837ba3e46 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Fri, 25 Dec 2026 15:38:59 +0000
-Subject: [PATCH 2/2] =?UTF-8?q?=3D=3FUTF-8=3Fq=3FLedger:=3D20A=3D20tool=3D?=
- =?UTF-8?q?20that=3D20is=3D20loading=3D20=3F=3D=20=3D=3FUTF-8=3Fq=3Fsays?=
- =?UTF-8?q?=3D20"Loading=3D20the=3D20tool=3DE2=3D80=3DA6",=3D20box=3D20a?=
- =?UTF-8?q?=3F=3D=20MIME-Version:=201.0=20Content-Type:=20text/plain;=20ch?=
- =?UTF-8?q?arset=3DUTF-8=20Content-Transfer-Encoding:=208bit?=
+Date: Fri, 25 Dec 2026 16:31:37 +0000
+Subject: [PATCH 2/2] =?UTF-8?q?Ledger:=20A=20tool=20that=20is=20loading=20?=
+ =?UTF-8?q?says=20"Loading=20the=20tool=E2=80=A6",=20box=20a?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
 
 Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
 ---
@@ -299,7 +299,7 @@ Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
  1 file changed, 2 insertions(+), 1 deletion(-)
 
 diff --git a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
-index 5a669340a..89e8b2abd 100644
+index 5a669340a..1a35e944f 100644
 --- a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
 +++ b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
 @@ -27,5 +27,6 @@
@@ -308,7 +308,7 @@ index 5a669340a..89e8b2abd 100644
  {"key":"e5a0a66d2eeb8d69","at":"+4248","box":"a","what":"One Next button on a closed question, for the owner's yes (notes/one-next-button.md)"},
 -{"key":"ef973cd8060e255b","at":"+344,2","box":"b","what":"CLASSWORK_NOTES (off as shipped): +  classworkNotes = null,"}
 +{"key":"ef973cd8060e255b","at":"+344,2","box":"b","what":"CLASSWORK_NOTES (off as shipped): +  classworkNotes = null,"},
-+{"key":"f1b86232884ce8e8","at":"+2822","box":"a","what":"A tool that is loading says \"Loading the tool…\" (waits for the owner's yes) (notes/loading-the-tool.md)"}
++{"key":"f1b86232884ce8e8","at":"+2822","box":"a","what":"A tool that is loading says \"Loading the tool…\" (the owner's yes, Q7) (notes/loading-the-tool.md)"}
  ]
 -- 
 2.43.0

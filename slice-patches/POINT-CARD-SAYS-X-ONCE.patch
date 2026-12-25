@@ -1,4 +1,4 @@
-From cb9c7c27ad11406630caaf8cad37007544f3aaf7 Mon Sep 17 00:00:00 2001
+From 7ffd2b3d1652301b5ee76e738acd371ec50c109d Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 15:38:57 +0000
 Subject: [PATCH 1/2] A point card says its x once
@@ -14,13 +14,13 @@ Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
 
 diff --git a/docs/plans/switch-ledger/notes/point-card-says-x-once.md b/docs/plans/switch-ledger/notes/point-card-says-x-once.md
 new file mode 100644
-index 000000000..3e0f31a39
+index 000000000..c3403e3d2
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/point-card-says-x-once.md
 @@ -0,0 +1,19 @@
 +# A point card says its x once (lane: polish fixes, question screen; polish walk row 88)
 +
-+Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
++Box **a**, a visible change with no switch. The owner's yes: Q2, group 15, in the lanes lead's chat, 25 December 2026, 16:23 UTC.
 +
 +**What was wrong:** "Plot the point where x = 2: x = 2".
 +
@@ -139,7 +139,7 @@ index 4b3172d62..95ed1b94b 100644
 2.43.0
 
 
-From e249d4b33dc0741934d3c3f6dd3fe8bc7a41013b Mon Sep 17 00:00:00 2001
+From fddd30ca0024a7baec320f20dfff13f9242e1499 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 15:38:57 +0000
 Subject: [PATCH 2/2] Ledger: A point card says its x once, box a
@@ -150,17 +150,17 @@ Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
  1 file changed, 4 insertions(+), 1 deletion(-)
 
 diff --git a/docs/plans/switch-ledger/src/InteractiveGraphWorkspace.jsx.json b/docs/plans/switch-ledger/src/InteractiveGraphWorkspace.jsx.json
-index 52b34d6b0..675d93213 100644
+index 52b34d6b0..3e3bbe455 100644
 --- a/docs/plans/switch-ledger/src/InteractiveGraphWorkspace.jsx.json
 +++ b/docs/plans/switch-ledger/src/InteractiveGraphWorkspace.jsx.json
 @@ -1,4 +1,7 @@
  [
-+{"key":"06d6360f0e312ee7","at":"+67,3","box":"a","what":"A point card says its x once (waits for the owner's yes) (notes/point-card-says-x-once.md)"},
-+{"key":"0a183890c9a0a943","at":"+1589","box":"a","what":"A point card says its x once (waits for the owner's yes) (notes/point-card-says-x-once.md)"},
++{"key":"06d6360f0e312ee7","at":"+67,3","box":"a","what":"A point card says its x once (the owner's yes, Q2) (notes/point-card-says-x-once.md)"},
++{"key":"0a183890c9a0a943","at":"+1589","box":"a","what":"A point card says its x once (the owner's yes, Q2) (notes/point-card-says-x-once.md)"},
  {"key":"5b0f66925f0aa5ab","at":"+274,2","box":"d","what":"EMPTY-BOX-IS-EMPTY (polish walk row 13): an answer box no longer repeats the example that the line above it gives, because it looked like an answer already typed. No mark and no words change. Tests: tests/platform/answerPlaceholderFits.test.mjs."},
 -{"key":"6123dd18c8731072","at":"+1690,2","box":"d","what":"EMPTY-BOX-IS-EMPTY (polish walk row 13): an answer box no longer repeats the example that the line above it gives, because it looked like an answer already typed. No mark and no words change. Tests: tests/platform/answerPlaceholderFits.test.mjs."}
 +{"key":"6123dd18c8731072","at":"+1690,2","box":"d","what":"EMPTY-BOX-IS-EMPTY (polish walk row 13): an answer box no longer repeats the example that the line above it gives, because it looked like an answer already typed. No mark and no words change. Tests: tests/platform/answerPlaceholderFits.test.mjs."},
-+{"key":"67be7034646a01d5","at":"+1577","box":"a","what":"A point card says its x once (waits for the owner's yes) (notes/point-card-says-x-once.md)"}
++{"key":"67be7034646a01d5","at":"+1577","box":"a","what":"A point card says its x once (the owner's yes, Q2) (notes/point-card-says-x-once.md)"}
  ]
 -- 
 2.43.0

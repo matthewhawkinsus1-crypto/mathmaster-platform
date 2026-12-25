@@ -1,4 +1,4 @@
-From 8159c3c0fbf13e5c7becdeaa624101f07840b788 Mon Sep 17 00:00:00 2001
+From 93339ecbb5e61a335862f88e41a03ac674241d6b Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 15:39:03 +0000
 Subject: [PATCH] Work View has one Submit
@@ -52,13 +52,13 @@ Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
 
 diff --git a/docs/plans/switch-ledger/notes/one-submit-in-work-view.md b/docs/plans/switch-ledger/notes/one-submit-in-work-view.md
 new file mode 100644
-index 000000000..07c361b06
+index 000000000..5d5d70b09
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/one-submit-in-work-view.md
 @@ -0,0 +1,29 @@
 +# Work View has one Submit (lane: polish fixes, question screen; polish walk row 346)
 +
-+Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
++Box **a**, a visible change with no switch. The owner's yes: Q6, group 15, in the lanes lead's chat, 25 December 2026, 16:23 UTC.
 +
 +**What was wrong:** in Work View, 23 of 51 kinds of question had Submit twice, in the side list and in the work. The Modeling Lab patch (`MODELING-LAB-SUBMIT-IN-WORK-VIEW`) makes a twenty-fourth, and the rule covers it.
 +
@@ -87,130 +87,130 @@ index 000000000..07c361b06
 +Held by `oneSubmitInWorkView` in `tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs`.
 diff --git a/docs/plans/switch-ledger/src/components/common/EnlargeableFigure.jsx.json b/docs/plans/switch-ledger/src/components/common/EnlargeableFigure.jsx.json
 new file mode 100644
-index 000000000..36c595c2e
+index 000000000..66be14de4
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/common/EnlargeableFigure.jsx.json
 @@ -0,0 +1,6 @@
 +[
-+{"key":"3ad0cc4e5223d065","at":"+214","box":"a","what":"Work View has one Submit (waits for the owner's yes) (notes/one-submit-in-work-view.md)"},
-+{"key":"57f7782119238f2c","at":"+259,0","box":"a","what":"Work View has one Submit (waits for the owner's yes) (notes/one-submit-in-work-view.md)"},
-+{"key":"b04f8d5508e044c5","at":"+258,0","box":"a","what":"Work View has one Submit (waits for the owner's yes) (notes/one-submit-in-work-view.md)"},
-+{"key":"f828d7a7a0c7ead4","at":"+200,8","box":"a","what":"Work View has one Submit (waits for the owner's yes) (notes/one-submit-in-work-view.md)"}
++{"key":"3ad0cc4e5223d065","at":"+214","box":"a","what":"Work View has one Submit (the owner's yes, Q6) (notes/one-submit-in-work-view.md)"},
++{"key":"57f7782119238f2c","at":"+259,0","box":"a","what":"Work View has one Submit (the owner's yes, Q6) (notes/one-submit-in-work-view.md)"},
++{"key":"b04f8d5508e044c5","at":"+258,0","box":"a","what":"Work View has one Submit (the owner's yes, Q6) (notes/one-submit-in-work-view.md)"},
++{"key":"f828d7a7a0c7ead4","at":"+200,8","box":"a","what":"Work View has one Submit (the owner's yes, Q6) (notes/one-submit-in-work-view.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/components/common/WorkViewShell.css.json b/docs/plans/switch-ledger/src/components/common/WorkViewShell.css.json
-index 1d13a2103..853727ba4 100644
+index 1d13a2103..eeb1e998a 100644
 --- a/docs/plans/switch-ledger/src/components/common/WorkViewShell.css.json
 +++ b/docs/plans/switch-ledger/src/components/common/WorkViewShell.css.json
 @@ -1,3 +1,4 @@
  [
 -{"key":"67666abd7a1d7d6e","at":"+1289,18","box":"a","what":"A question's own graph fits between the pinned bars on a laptop (waits for the owner's yes) (notes/question-graph-seen-whole.md)"}
 +{"key":"67666abd7a1d7d6e","at":"+1289,18","box":"a","what":"A question's own graph fits between the pinned bars on a laptop (waits for the owner's yes) (notes/question-graph-seen-whole.md)"},
-+{"key":"bb0f079f789ad780","at":"+516,20","box":"a","what":"Work View has one Submit (waits for the owner's yes) (notes/one-submit-in-work-view.md)"}
++{"key":"bb0f079f789ad780","at":"+516,20","box":"a","what":"Work View has one Submit (the owner's yes, Q6) (notes/one-submit-in-work-view.md)"}
  ]
 diff --git a/docs/plans/switch-ledger/src/platform/interaction/answerEntryUx.js.json b/docs/plans/switch-ledger/src/platform/interaction/answerEntryUx.js.json
 new file mode 100644
-index 000000000..5d76e216b
+index 000000000..9949a9df8
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/interaction/answerEntryUx.js.json
 @@ -0,0 +1,4 @@
 +[
-+{"key":"156f220a24d6a6a0","at":"+111,3","box":"a","what":"Work View has one Submit (waits for the owner's yes) (notes/one-submit-in-work-view.md)"},
-+{"key":"34adccf5031fae6c","at":"+167,7","box":"a","what":"Work View has one Submit (waits for the owner's yes) (notes/one-submit-in-work-view.md)"}
++{"key":"156f220a24d6a6a0","at":"+111,3","box":"a","what":"Work View has one Submit (the owner's yes, Q6) (notes/one-submit-in-work-view.md)"},
++{"key":"34adccf5031fae6c","at":"+167,7","box":"a","what":"Work View has one Submit (the owner's yes, Q6) (notes/one-submit-in-work-view.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/tools/graphing2/Graphing2.jsx.json b/docs/plans/switch-ledger/src/tools/graphing2/Graphing2.jsx.json
 new file mode 100644
-index 000000000..08faf0235
+index 000000000..2484b3573
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/tools/graphing2/Graphing2.jsx.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"6faca266bfadc6cf","at":"+530","box":"a","what":"Work View has one Submit (waits for the owner's yes) (notes/one-submit-in-work-view.md)"}
++{"key":"6faca266bfadc6cf","at":"+530","box":"a","what":"Work View has one Submit (the owner's yes, Q6) (notes/one-submit-in-work-view.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/tools/stepAlgebra2/RewriteLinearForm.jsx.json b/docs/plans/switch-ledger/src/tools/stepAlgebra2/RewriteLinearForm.jsx.json
 new file mode 100644
-index 000000000..fd06101e5
+index 000000000..88db6746d
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/tools/stepAlgebra2/RewriteLinearForm.jsx.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"aa595878de744803","at":"+236","box":"a","what":"Work View has one Submit (waits for the owner's yes) (notes/one-submit-in-work-view.md)"}
++{"key":"aa595878de744803","at":"+236","box":"a","what":"Work View has one Submit (the owner's yes, Q6) (notes/one-submit-in-work-view.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/tools/stepAlgebra2/StepAlgebra2.jsx.json b/docs/plans/switch-ledger/src/tools/stepAlgebra2/StepAlgebra2.jsx.json
 new file mode 100644
-index 000000000..dc6cf9287
+index 000000000..53ea3fef6
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/tools/stepAlgebra2/StepAlgebra2.jsx.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"d0e94b4e3f5b3cb6","at":"+250","box":"a","what":"Work View has one Submit (waits for the owner's yes) (notes/one-submit-in-work-view.md)"}
++{"key":"d0e94b4e3f5b3cb6","at":"+250","box":"a","what":"Work View has one Submit (the owner's yes, Q6) (notes/one-submit-in-work-view.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/tools/systemsWorkspace/AlgebraicSystemMode.jsx.json b/docs/plans/switch-ledger/src/tools/systemsWorkspace/AlgebraicSystemMode.jsx.json
 new file mode 100644
-index 000000000..64ba67a82
+index 000000000..76827088a
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/tools/systemsWorkspace/AlgebraicSystemMode.jsx.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"d9723b3958a49719","at":"+2203","box":"a","what":"Work View has one Submit (waits for the owner's yes) (notes/one-submit-in-work-view.md)"}
++{"key":"d9723b3958a49719","at":"+2203","box":"a","what":"Work View has one Submit (the owner's yes, Q6) (notes/one-submit-in-work-view.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/tools/systemsWorkspace/EliminationReductionMode.jsx.json b/docs/plans/switch-ledger/src/tools/systemsWorkspace/EliminationReductionMode.jsx.json
 new file mode 100644
-index 000000000..0096b1227
+index 000000000..e8a436697
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/tools/systemsWorkspace/EliminationReductionMode.jsx.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"52980d07fcc9f5eb","at":"+620","box":"a","what":"Work View has one Submit (waits for the owner's yes) (notes/one-submit-in-work-view.md)"}
++{"key":"52980d07fcc9f5eb","at":"+620","box":"a","what":"Work View has one Submit (the owner's yes, Q6) (notes/one-submit-in-work-view.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/tools/systemsWorkspace/EquationByEquationMode.jsx.json b/docs/plans/switch-ledger/src/tools/systemsWorkspace/EquationByEquationMode.jsx.json
 new file mode 100644
-index 000000000..0327ea55d
+index 000000000..7650c4cae
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/tools/systemsWorkspace/EquationByEquationMode.jsx.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"1ce52e01cc46ddc9","at":"+253","box":"a","what":"Work View has one Submit (waits for the owner's yes) (notes/one-submit-in-work-view.md)"}
++{"key":"1ce52e01cc46ddc9","at":"+253","box":"a","what":"Work View has one Submit (the owner's yes, Q6) (notes/one-submit-in-work-view.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/tools/systemsWorkspace/SubstitutionReductionMode.jsx.json b/docs/plans/switch-ledger/src/tools/systemsWorkspace/SubstitutionReductionMode.jsx.json
 new file mode 100644
-index 000000000..662266abb
+index 000000000..dd2351d64
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/tools/systemsWorkspace/SubstitutionReductionMode.jsx.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"334c1c24f06bdfb9","at":"+838","box":"a","what":"Work View has one Submit (waits for the owner's yes) (notes/one-submit-in-work-view.md)"}
++{"key":"334c1c24f06bdfb9","at":"+838","box":"a","what":"Work View has one Submit (the owner's yes, Q6) (notes/one-submit-in-work-view.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/tools/systemsWorkspace/SystemsWorkspace.jsx.json b/docs/plans/switch-ledger/src/tools/systemsWorkspace/SystemsWorkspace.jsx.json
-index f07915e20..f5c0d652b 100644
+index f07915e20..762705766 100644
 --- a/docs/plans/switch-ledger/src/tools/systemsWorkspace/SystemsWorkspace.jsx.json
 +++ b/docs/plans/switch-ledger/src/tools/systemsWorkspace/SystemsWorkspace.jsx.json
 @@ -1,3 +1,6 @@
  [
 -{"key":"b2e07f59544d426e","at":"+631","box":"d","what":"PLANE-STEP-PER-AXIS: an axis may have its own plotting step. Without xSnapStep or ySnapStep every plane snaps, draws and describes itself as before."}
-+{"key":"137880383557bb87","at":"+900","box":"a","what":"Work View has one Submit (waits for the owner's yes) (notes/one-submit-in-work-view.md)"},
-+{"key":"ac04c633e80c20cd","at":"+489","box":"a","what":"Work View has one Submit (waits for the owner's yes) (notes/one-submit-in-work-view.md)"},
++{"key":"137880383557bb87","at":"+900","box":"a","what":"Work View has one Submit (the owner's yes, Q6) (notes/one-submit-in-work-view.md)"},
++{"key":"ac04c633e80c20cd","at":"+489","box":"a","what":"Work View has one Submit (the owner's yes, Q6) (notes/one-submit-in-work-view.md)"},
 +{"key":"b2e07f59544d426e","at":"+631","box":"d","what":"PLANE-STEP-PER-AXIS: an axis may have its own plotting step. Without xSnapStep or ySnapStep every plane snaps, draws and describes itself as before."},
-+{"key":"f1729884d57772fc","at":"+680","box":"a","what":"Work View has one Submit (waits for the owner's yes) (notes/one-submit-in-work-view.md)"}
++{"key":"f1729884d57772fc","at":"+680","box":"a","what":"Work View has one Submit (the owner's yes, Q6) (notes/one-submit-in-work-view.md)"}
  ]
 diff --git a/docs/plans/switch-ledger/src/tools/systemsWorkspace/ThreePlaneWorkspace.jsx.json b/docs/plans/switch-ledger/src/tools/systemsWorkspace/ThreePlaneWorkspace.jsx.json
 new file mode 100644
-index 000000000..a9a9d408c
+index 000000000..b9bcd57da
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/tools/systemsWorkspace/ThreePlaneWorkspace.jsx.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"fad825b546452f11","at":"+623","box":"a","what":"Work View has one Submit (waits for the owner's yes) (notes/one-submit-in-work-view.md)"}
++{"key":"fad825b546452f11","at":"+623","box":"a","what":"Work View has one Submit (the owner's yes, Q6) (notes/one-submit-in-work-view.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/tools/transformations/TransformationsLab.jsx.json b/docs/plans/switch-ledger/src/tools/transformations/TransformationsLab.jsx.json
-index 19c7b2010..88635a6f8 100644
+index 19c7b2010..797c6e99c 100644
 --- a/docs/plans/switch-ledger/src/tools/transformations/TransformationsLab.jsx.json
 +++ b/docs/plans/switch-ledger/src/tools/transformations/TransformationsLab.jsx.json
 @@ -3,5 +3,7 @@
  {"key":"64a87d5fbf73042b","at":"+233,3","box":"a","what":"The lab's graph has equal units, for the owner's yes (notes/lab-graph-equal-units.md)"},
  {"key":"79ed42475b27351e","at":"+370","box":"a","what":"The lab's graph has equal units, for the owner's yes (notes/lab-graph-equal-units.md)"},
  {"key":"7a991e54153fb91d","at":"+367","box":"a","what":"The lab's graph has equal units, for the owner's yes (notes/lab-graph-equal-units.md)"},
-+{"key":"de2908d2d0d7ca96","at":"+344","box":"a","what":"Work View has one Submit (waits for the owner's yes) (notes/one-submit-in-work-view.md)"},
-+{"key":"de31c37fb0d31be9","at":"+351","box":"a","what":"Work View has one Submit (waits for the owner's yes) (notes/one-submit-in-work-view.md)"},
++{"key":"de2908d2d0d7ca96","at":"+344","box":"a","what":"Work View has one Submit (the owner's yes, Q6) (notes/one-submit-in-work-view.md)"},
++{"key":"de31c37fb0d31be9","at":"+351","box":"a","what":"Work View has one Submit (the owner's yes, Q6) (notes/one-submit-in-work-view.md)"},
  {"key":"f2272c1eee3311e9","at":"+15","box":"a","what":"The lab's graph has equal units, for the owner's yes (notes/lab-graph-equal-units.md)"}
  ]
 diff --git a/src/components/common/EnlargeableFigure.jsx b/src/components/common/EnlargeableFigure.jsx

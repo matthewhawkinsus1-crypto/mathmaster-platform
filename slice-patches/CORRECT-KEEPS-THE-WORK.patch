@@ -1,4 +1,4 @@
-From 858a2b3e0d4d2202e09e646627458c27734a94bb Mon Sep 17 00:00:00 2001
+From 402522d44d30d95fb3f8bbb5c58197a4e20edf0f Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 15:38:52 +0000
 Subject: [PATCH 1/2] After a correct answer the page stops at the tool's own
@@ -15,13 +15,13 @@ Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
 
 diff --git a/docs/plans/switch-ledger/notes/correct-keeps-the-work.md b/docs/plans/switch-ledger/notes/correct-keeps-the-work.md
 new file mode 100644
-index 000000000..7461e2ba9
+index 000000000..152bb4b5e
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/correct-keeps-the-work.md
 @@ -0,0 +1,11 @@
 +# After a correct answer the page stops at the tool's own "Correct" (lane: polish fixes, question screen)
 +
-+Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
++Box **a**, a visible change with no switch. The owner's yes: Q9, group 15, in the lanes lead's chat, 25 December 2026, 16:23 UTC.
 +
 +**What was wrong:** a student who matched a graph and pressed Check was scrolled past it. The page went on to the platform's "Correct! This question is complete.", which is under the whole tool, and none of the graph was left on the screen.
 +
@@ -183,7 +183,7 @@ index 5dda1ee21..3009bebab 100644
 2.43.0
 
 
-From 086d7057b42b692066a08ede9af549496385b8c0 Mon Sep 17 00:00:00 2001
+From 0d27189e3b896c43dbcbcab2e239e41c67c467f8 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 15:38:52 +0000
 Subject: [PATCH 2/2] Ledger: After a correct answer the page stops at the
@@ -197,14 +197,14 @@ Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
 
 diff --git a/docs/plans/switch-ledger/src/platform/student/attemptResultsReveal.js.json b/docs/plans/switch-ledger/src/platform/student/attemptResultsReveal.js.json
 new file mode 100644
-index 000000000..b22d842eb
+index 000000000..d437acfe4
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/student/attemptResultsReveal.js.json
 @@ -0,0 +1,5 @@
 +[
-+{"key":"30ba81a0c8771438","at":"+13,7","box":"a","what":"After a correct answer the page stops at the tool's own verdict, so the finished work stays in view (waits for the owner's yes) (notes/correct-keeps-the-work.md)"},
-+{"key":"6c44989100715fb1","at":"+35,14","box":"a","what":"After a correct answer the page stops at the tool's own verdict, so the finished work stays in view (waits for the owner's yes) (notes/correct-keeps-the-work.md)"},
-+{"key":"c1f950774824edd4","at":"+58","box":"a","what":"After a correct answer the page stops at the tool's own verdict, so the finished work stays in view (waits for the owner's yes) (notes/correct-keeps-the-work.md)"}
++{"key":"30ba81a0c8771438","at":"+13,7","box":"a","what":"After a correct answer the page stops at the tool's own verdict, so the finished work stays in view (the owner's yes, Q9) (notes/correct-keeps-the-work.md)"},
++{"key":"6c44989100715fb1","at":"+35,14","box":"a","what":"After a correct answer the page stops at the tool's own verdict, so the finished work stays in view (the owner's yes, Q9) (notes/correct-keeps-the-work.md)"},
++{"key":"c1f950774824edd4","at":"+58","box":"a","what":"After a correct answer the page stops at the tool's own verdict, so the finished work stays in view (the owner's yes, Q9) (notes/correct-keeps-the-work.md)"}
 +]
 -- 
 2.43.0

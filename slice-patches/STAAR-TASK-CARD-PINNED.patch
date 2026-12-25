@@ -1,4 +1,4 @@
-From bb1c8165dc1239f6ec35af6e19504040cdc9d4c3 Mon Sep 17 00:00:00 2001
+From 8190fd088e1a0bd1c0dfd698416ee181edbd69c3 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 15:39:06 +0000
 Subject: [PATCH 1/3] A STAAR question's task card is pinned right under the
@@ -14,13 +14,13 @@ Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
 
 diff --git a/docs/plans/switch-ledger/notes/staar-task-card-pinned.md b/docs/plans/switch-ledger/notes/staar-task-card-pinned.md
 new file mode 100644
-index 000000000..492c98dd0
+index 000000000..9cadd78d0
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/staar-task-card-pinned.md
 @@ -0,0 +1,15 @@
 +# A STAAR question's task card is pinned right under the question's header (lane: polish fixes, question screen; polish walk row 285)
 +
-+Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
++Box **a**, a visible change with no switch. The owner's yes: Q3, group 15, in the lanes lead's chat, 25 December 2026, 16:23 UTC.
 +
 +**What was wrong:** in STAAR view the task card stayed 45 pixels below the question's header as a student scrolled, and the work slid past in the gap.
 +
@@ -106,7 +106,7 @@ index ed739854e..ddbec1ad6 100644
 2.43.0
 
 
-From ec8681caa0b34b7c6bb6a442b7c0291c6484ec82 Mon Sep 17 00:00:00 2001
+From 4b011932fc77fa84c9378b53fb627fe84d976228 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 15:39:07 +0000
 Subject: [PATCH 2/3] Ledger: A STAAR question's task card is pinned right
@@ -118,21 +118,21 @@ Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
  1 file changed, 3 insertions(+), 1 deletion(-)
 
 diff --git a/docs/plans/switch-ledger/src/components/staar/StaarShell.css.json b/docs/plans/switch-ledger/src/components/staar/StaarShell.css.json
-index b3cc908f1..2f1861c25 100644
+index b3cc908f1..9b51585dc 100644
 --- a/docs/plans/switch-ledger/src/components/staar/StaarShell.css.json
 +++ b/docs/plans/switch-ledger/src/components/staar/StaarShell.css.json
 @@ -1,3 +1,5 @@
  [
 -{"key":"3f978f2a248a5252","at":"+310,3","box":"a","what":"The STAAR question menu opens over the question, for the owner's yes (notes/staar-question-menu.md)"}
 +{"key":"3f978f2a248a5252","at":"+310,3","box":"a","what":"The STAAR question menu opens over the question, for the owner's yes (notes/staar-question-menu.md)"},
-+{"key":"3f978f2a248a5252","at":"+317,3","box":"a","what":"A STAAR question's task card is pinned right under the question's header (waits for the owner's yes) (notes/staar-task-card-pinned.md)"},
-+{"key":"7dd14acbb848d99f","at":"+298,7","box":"a","what":"A STAAR question's task card is pinned right under the question's header (waits for the owner's yes) (notes/staar-task-card-pinned.md)"}
++{"key":"3f978f2a248a5252","at":"+317,3","box":"a","what":"A STAAR question's task card is pinned right under the question's header (the owner's yes, Q3) (notes/staar-task-card-pinned.md)"},
++{"key":"7dd14acbb848d99f","at":"+298,7","box":"a","what":"A STAAR question's task card is pinned right under the question's header (the owner's yes, Q3) (notes/staar-task-card-pinned.md)"}
  ]
 -- 
 2.43.0
 
 
-From 2884fb689d6bd63447658a20e470e7f64de33c1f Mon Sep 17 00:00:00 2001
+From 87e1152979d3533295232168383607439bfe1e9e Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 15:39:07 +0000
 Subject: [PATCH 3/3] Ledger: main already has the header's place over the task
@@ -144,14 +144,14 @@ Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
  1 file changed, 1 deletion(-)
 
 diff --git a/docs/plans/switch-ledger/src/components/staar/StaarShell.css.json b/docs/plans/switch-ledger/src/components/staar/StaarShell.css.json
-index 2f1861c25..033f690b2 100644
+index 9b51585dc..b36435d27 100644
 --- a/docs/plans/switch-ledger/src/components/staar/StaarShell.css.json
 +++ b/docs/plans/switch-ledger/src/components/staar/StaarShell.css.json
 @@ -1,5 +1,4 @@
  [
  {"key":"3f978f2a248a5252","at":"+310,3","box":"a","what":"The STAAR question menu opens over the question, for the owner's yes (notes/staar-question-menu.md)"},
--{"key":"3f978f2a248a5252","at":"+317,3","box":"a","what":"A STAAR question's task card is pinned right under the question's header (waits for the owner's yes) (notes/staar-task-card-pinned.md)"},
- {"key":"7dd14acbb848d99f","at":"+298,7","box":"a","what":"A STAAR question's task card is pinned right under the question's header (waits for the owner's yes) (notes/staar-task-card-pinned.md)"}
+-{"key":"3f978f2a248a5252","at":"+317,3","box":"a","what":"A STAAR question's task card is pinned right under the question's header (the owner's yes, Q3) (notes/staar-task-card-pinned.md)"},
+ {"key":"7dd14acbb848d99f","at":"+298,7","box":"a","what":"A STAAR question's task card is pinned right under the question's header (the owner's yes, Q3) (notes/staar-task-card-pinned.md)"}
  ]
 -- 
 2.43.0

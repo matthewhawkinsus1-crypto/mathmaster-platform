@@ -1,4 +1,4 @@
-From fa000c919e2b4675bbb648d00c462f129513c4d1 Mon Sep 17 00:00:00 2001
+From 00eb798ccddcc8195e40c8f9101418fb9d0e0a29 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 00:34:03 +0000
 Subject: [PATCH 1/2] =?UTF-8?q?Complex=20Plane's=20Powers=20panel=20writes?=
@@ -17,13 +17,13 @@ Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
 
 diff --git a/docs/plans/switch-ledger/notes/complex-plane-powers-notation.md b/docs/plans/switch-ledger/notes/complex-plane-powers-notation.md
 new file mode 100644
-index 000000000..3a18380ef
+index 000000000..4dbea9233
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/complex-plane-powers-notation.md
 @@ -0,0 +1,13 @@
 +# Complex Plane's Powers panel writes z² and z³ (lane: polish fixes, question screen)
 +
-+Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
++Box **a**, a visible change with no switch. The owner's yes: Q10, group 15, in the lanes lead's chat, 25 December 2026, 16:23 UTC.
 +
 +Follows COMPLEX-PLANE-NOTATION, so the whole tool has one notation.
 +
@@ -111,7 +111,7 @@ index ed739854e..f14d1432e 100644
 2.43.0
 
 
-From f07b258cb01a651bce2dc815df7397d1ae0b3091 Mon Sep 17 00:00:00 2001
+From 5549cc659fc34b23afb408567aeac5d82d6aedfd Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 00:34:04 +0000
 Subject: [PATCH 2/2] =?UTF-8?q?Ledger:=20Complex=20Plane's=20Powers=20pane?=
@@ -126,19 +126,19 @@ Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
  1 file changed, 3 insertions(+)
 
 diff --git a/docs/plans/switch-ledger/src/tools/complexPlane/ComplexPlaneLab.jsx.json b/docs/plans/switch-ledger/src/tools/complexPlane/ComplexPlaneLab.jsx.json
-index 71def1d61..0675e20c0 100644
+index 71def1d61..b075c5cef 100644
 --- a/docs/plans/switch-ledger/src/tools/complexPlane/ComplexPlaneLab.jsx.json
 +++ b/docs/plans/switch-ledger/src/tools/complexPlane/ComplexPlaneLab.jsx.json
 @@ -12,9 +12,12 @@
  {"key":"42681118059d58d2","at":"+217","box":"a","what":"Complex Plane writes complex numbers and its axes as a textbook does (waits for the owner's yes) (notes/complex-plane-notation.md)"},
  {"key":"48dad525038cb57f","at":"+79","box":"a","what":"Complex Plane writes complex numbers and its axes as a textbook does (waits for the owner's yes) (notes/complex-plane-notation.md)"},
  {"key":"6dfe91b43200f47b","at":"+8","box":"d","what":"EXACT-FORM-IS-RIGHT (owner decision Q243): the student is told the forms the box takes: \"Write a decimal, a fraction or a square root.\" No mark changes here. Tests: tests/tools/exactFormIsRight.test.mjs."},
-+{"key":"881ea1bf02da1f79","at":"+246,2","box":"a","what":"Complex Plane's Powers panel writes a raised number (waits for the owner's yes) (notes/complex-plane-powers-notation.md)"},
-+{"key":"8eb3c87c5b32d795","at":"+215,2","box":"a","what":"Complex Plane's Powers panel writes a raised number (waits for the owner's yes) (notes/complex-plane-powers-notation.md)"},
++{"key":"881ea1bf02da1f79","at":"+246,2","box":"a","what":"Complex Plane's Powers panel writes a raised number (the owner's yes, Q10) (notes/complex-plane-powers-notation.md)"},
++{"key":"8eb3c87c5b32d795","at":"+215,2","box":"a","what":"Complex Plane's Powers panel writes a raised number (the owner's yes, Q10) (notes/complex-plane-powers-notation.md)"},
  {"key":"9711770c39459354","at":"+187","box":"a","what":"Complex Plane writes complex numbers and its axes as a textbook does (waits for the owner's yes) (notes/complex-plane-notation.md)"},
  {"key":"a67ae18302364000","at":"+222","box":"a","what":"Complex Plane writes complex numbers and its axes as a textbook does (waits for the owner's yes) (notes/complex-plane-notation.md)"},
  {"key":"a6b391e86800e44d","at":"+246,3","box":"a","what":"Complex Plane writes complex numbers and its axes as a textbook does (waits for the owner's yes) (notes/complex-plane-notation.md)"},
-+{"key":"b0e0dde19f02bcb3","at":"+29,2","box":"a","what":"Complex Plane's Powers panel writes a raised number (waits for the owner's yes) (notes/complex-plane-powers-notation.md)"},
++{"key":"b0e0dde19f02bcb3","at":"+29,2","box":"a","what":"Complex Plane's Powers panel writes a raised number (the owner's yes, Q10) (notes/complex-plane-powers-notation.md)"},
  {"key":"bc15d1af5d98fd6b","at":"+156","box":"a","what":"Complex Plane writes complex numbers and its axes as a textbook does (waits for the owner's yes) (notes/complex-plane-notation.md)"},
  {"key":"f9ca3b004e7809bc","at":"+27,6","box":"a","what":"Complex Plane writes complex numbers and its axes as a textbook does (waits for the owner's yes) (notes/complex-plane-notation.md)"}
  ]
