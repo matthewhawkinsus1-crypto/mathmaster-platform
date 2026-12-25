@@ -10,10 +10,10 @@ index 000000000..bb325f8cf
 +
 +Signed in with no connection and nothing kept on the device, the assignments were not read either: the top bar, Library, Assignments and the Gradebook say so, with Try again (audit one's finding).
 diff --git a/docs/plans/switch-ledger/src/App.jsx.json b/docs/plans/switch-ledger/src/App.jsx.json
-index 9acfc8c49..2b48e0042 100644
+index df26061dd..cb74e542d 100644
 --- a/docs/plans/switch-ledger/src/App.jsx.json
 +++ b/docs/plans/switch-ledger/src/App.jsx.json
-@@ -32,6 +32,7 @@
+@@ -33,6 +33,7 @@
  {"key":"a9c352cfe3a2a778","at":"+173,0","box":"c","what":"the skill \"Practice this skill\" opens is worked out by the result page, from the same assignment, question and section: the same button for the same assignments"},
  {"key":"ab20b91a7260b658","at":"+2301","box":"a","what":"Administration is offered on the server's answer at sign-in, not by comparing an address in the browser; the server's own checks are unchanged (tests/platform/administratorFromServer.test.mjs)"},
  {"key":"b170b01f9d27a1d3","at":"+3451","box":"a","what":"A Recovery question has one Submit (polish walk row 238); waits for the owner's yes; notes/recovery-one-submit.md"},
@@ -123,7 +123,7 @@ index 9608b86a5..5f6a337a6 100644
 +{"key":"a1f702bbbe62e9b3","at":"+1,27 (added)","box":"a","what":"NEEDS THE OWNER'S YES: an empty list says it is empty, not that a filter matched nothing (notes/empty-school-sentences.md)"}
  ]
 diff --git a/src/App.jsx b/src/App.jsx
-index 4b7b9cc63..c6c65211d 100644
+index ae0e012be..ad153ba54 100644
 --- a/src/App.jsx
 +++ b/src/App.jsx
 @@ -1842,6 +1842,8 @@ function App() {

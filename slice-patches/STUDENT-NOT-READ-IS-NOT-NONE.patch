@@ -67,16 +67,22 @@ index 000000000..5caf9a8ef
 +{"key":"441a29c0a6b53b59","at":"+18,2","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/student-not-read-is-not-none.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/components/student/StudentDashboardView.jsx.json b/docs/plans/switch-ledger/src/components/student/StudentDashboardView.jsx.json
-index 46c765977..e6afb3e1c 100644
+index a690890f0..977154d06 100644
 --- a/docs/plans/switch-ledger/src/components/student/StudentDashboardView.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/student/StudentDashboardView.jsx.json
-@@ -1,4 +1,6 @@
- [
- {"key":"1a3c461f4b51efc0","at":"+461","box":"a","what":"NEEDS THE OWNER'S YES. F37: the wrapper's 120% goes, so nothing grows twice"},
--{"key":"432059c867eb569a","at":"+581","box":"a","what":"Home says a Recovery once (polish walk row 237); waits for the owner's yes; notes/recovery-counted-once.md"}
-+{"key":"432059c867eb569a","at":"+581","box":"a","what":"Home says a Recovery once (polish walk row 237); waits for the owner's yes; notes/recovery-counted-once.md"},
-+{"key":"5154d0a31b0fcda7","at":"+604,2","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/student-not-read-is-not-none.md)"},
-+{"key":"b933191082391003","at":"+607,3","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/student-not-read-is-not-none.md)"}
+@@ -3,10 +3,12 @@
+ {"key":"2844acab48add891","at":"+385","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"},
+ {"key":"3561210073c516e5","at":"+389","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"},
+ {"key":"432059c867eb569a","at":"+581","box":"a","what":"Home says a Recovery once (polish walk row 237); waits for the owner's yes; notes/recovery-counted-once.md"},
++{"key":"5154d0a31b0fcda7","at":"+625,2","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/student-not-read-is-not-none.md)"},
+ {"key":"593f6630480654c6","at":"+193,3","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"},
+ {"key":"69e71a6890efb797","at":"+179,7","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"},
+ {"key":"6ab2b9084701c069","at":"+337,2","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"},
+ {"key":"78011f3b1714e32a","at":"+549,6","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"},
+ {"key":"99839744bcf67668","at":"+410","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"},
+-{"key":"b7264bc2fa81b679","at":"+42,2","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"}
++{"key":"b7264bc2fa81b679","at":"+42,2","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"},
++{"key":"b933191082391003","at":"+628,3","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/student-not-read-is-not-none.md)"}
  ]
 diff --git a/docs/plans/switch-ledger/src/components/student/StudentIdentityBar.jsx.json b/docs/plans/switch-ledger/src/components/student/StudentIdentityBar.jsx.json
 index cb7698898..af9aefab0 100644
@@ -268,10 +274,10 @@ index 3e255cf3b..f0c2522f4 100644
              <>
                <div className="rw-count rw-count--points">{totals.balance}<small>points</small></div>
 diff --git a/src/components/student/StudentDashboardView.jsx b/src/components/student/StudentDashboardView.jsx
-index d3241a65a..a6bd78c41 100644
+index 97724c6b8..60d78214d 100644
 --- a/src/components/student/StudentDashboardView.jsx
 +++ b/src/components/student/StudentDashboardView.jsx
-@@ -601,9 +601,12 @@ export default function StudentDashboardView({
+@@ -622,9 +622,12 @@ export default function StudentDashboardView({
  
          {visibleAssignments.length === 0 ? (
            <EmptyState
@@ -396,7 +402,7 @@ index 70f855d09..87a538d41 100644
          </div>
  
 diff --git a/tests/browser/newStudentViewScreens.mjs b/tests/browser/newStudentViewScreens.mjs
-index 46e0da5bd..5416ee9d6 100644
+index 0ddbe8bc3..aeb2b4a0a 100644
 --- a/tests/browser/newStudentViewScreens.mjs
 +++ b/tests/browser/newStudentViewScreens.mjs
 @@ -16,7 +16,8 @@
@@ -409,7 +415,7 @@ index 46e0da5bd..5416ee9d6 100644
   *
   *   node tests/browser/newStudentViewScreens.mjs [--shots=<dir>]
   *
-@@ -173,8 +174,40 @@ const latePass = async () => {
+@@ -190,8 +191,40 @@ const latePass = async () => {
    await context.close();
  };
  
@@ -446,8 +452,8 @@ index 46e0da5bd..5416ee9d6 100644
 +};
 +
  // Three at a time: each page runs the whole app.
--const jobs = [...SIZES.map((size) => [size.name, () => look(size)]), ['keyboard', keyboard], ['late pass', latePass]];
-+const jobs = [...SIZES.map((size) => [size.name, () => look(size)]), ['keyboard', keyboard], ['late pass', latePass], ['unread', unread]];
+-const jobs = [...SIZES.map((size) => [size.name, () => look(size)]), ['keyboard', keyboard], ['row', () => rowPress(false)], ['row, as Safari', () => rowPress(true)], ['late pass', latePass]];
++const jobs = [...SIZES.map((size) => [size.name, () => look(size)]), ['keyboard', keyboard], ['row', () => rowPress(false)], ['row, as Safari', () => rowPress(true)], ['late pass', latePass], ['unread', unread]];
  const worker = async () => {
    for (let job = jobs.shift(); job; job = jobs.shift()) {
      const [name, run] = job;

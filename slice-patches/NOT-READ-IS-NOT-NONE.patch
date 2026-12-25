@@ -105,67 +105,67 @@ index 3d916d18d..026851b38 100644
 +{"key":"f47e3d45492809fb","at":"+98,2","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"}
  ]
 diff --git a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
-index 51cf6ceee..4d2dc7d15 100644
+index 280f3aa5d..230d92c2d 100644
 --- a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
 +++ b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
 @@ -6,6 +6,7 @@
  {"key":"0728aa446e0537da","at":"+467","box":"a","what":"owner's yes to Q315, 23 December: Assignment Review no longer stores exit ticket timing off when nobody chose it (notes/exit-ticket-timing-never-set.md). Tests: exitTicketTimingNeverSet.test.mjs, exitTicketTimingNeverSet.mjs"},
  {"key":"0797bf14775218cd","at":"+1650","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
  {"key":"0829fea1fec26e0a","at":"+785,4","box":"a","what":"A content upgrade says it saved once, for the owner's yes (notes/upgrade-says-it-once.md)"},
-+{"key":"0a360caf37558649","at":"+1679","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
++{"key":"0a360caf37558649","at":"+1687","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
  {"key":"0dd684ef5647ec6b","at":"+1601","box":"a","what":"NEEDS THE OWNER'S YES. Hands Assignments and the Library the new view's values (null with it off), the shared filter among them"},
  {"key":"169479b2cb8adba8","at":"+408","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
  {"key":"246d1f69afdc2aae","at":"+647,4","box":"a","what":"NEEDS THE OWNER'S YES. F23: a tab change as a transition, so the old screen and the navigation stay while the new one loads (WCAG 2.4.3); it takes the class to open on, and the class bar tells it"},
 @@ -22,9 +23,12 @@
- {"key":"3a2866ca13c40485#2","at":"+1236","box":"a","what":"NEEDS THE OWNER'S YES: the settings guard (notes/settings-not-saved-over.md)"},
+ {"key":"3a2866ca13c40485#2","at":"+1244","box":"a","what":"NEEDS THE OWNER'S YES: the settings guard (notes/settings-not-saved-over.md)"},
  {"key":"3a2fe65de03a72eb","at":"+1170","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
  {"key":"3a691883d6f46644","at":"+541,2","box":"a","what":"Grades opens on a lesson the class has begun, for the owner's yes (notes/grades-opens-on-work.md)"},
-+{"key":"3e31dd2dcafd38a9","at":"+1626","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
++{"key":"3e31dd2dcafd38a9","at":"+1634","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
  {"key":"40834356a72ac9f7","at":"+1350","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: the link on the Path tab opens the Path Simulator"},
- {"key":"454e66f94cd20a5a","at":"+1541","box":"a","what":"NEEDS THE OWNER'S YES: the settings guard (notes/settings-not-saved-over.md)"},
+ {"key":"454e66f94cd20a5a","at":"+1549","box":"a","what":"NEEDS THE OWNER'S YES: the settings guard (notes/settings-not-saved-over.md)"},
  {"key":"4729c7a30106a569","at":"+1096,2","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
-+{"key":"4bd2acda85901ffa","at":"+1219","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
-+{"key":"4bd2acda85901ffa#2","at":"+1643","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
++{"key":"4bd2acda85901ffa","at":"+1227","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
++{"key":"4bd2acda85901ffa#2","at":"+1651","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
  {"key":"4c5dc58995cd16f8","at":"+29","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
  {"key":"4ed5cb4978c3821f","at":"+35","box":"b","what":"Administration's Your school page, behind YOUR_SCHOOL (off, folded out of the build; notes/your-school.md). Owner's yes to build it: Q343"},
  {"key":"508216c92457de3d","at":"+1127","box":"a","what":"NEEDS THE OWNER'S YES. F23: the status line: opening, then open (WCAG 4.1.3)"},
-@@ -33,6 +37,7 @@
- {"key":"551221c0d99c8853","at":"+530,2","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
- {"key":"55c7165acadf2aa0","at":"+705","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+@@ -35,6 +39,7 @@
+ {"key":"5a6b1ebc24cba36d","at":"+605","box":"d","what":"Administration's Log Out goes through the same sign-out"},
+ {"key":"5eb5a17ce8cc5f92","at":"+1061","box":"d","what":"the new view's Log Out goes through the same sign-out"},
  {"key":"638b9e51686ca8e3","at":"+325","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
-+{"key":"6851e6f0dc8bb168","at":"+1554","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
++{"key":"6851e6f0dc8bb168","at":"+1562","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
  {"key":"6a427b12627a6a48","at":"+53","box":"a","what":"\"Open full student record\", for the owner's yes (notes/open-full-student-record.md)"},
  {"key":"6bf87ec9c7f971cd","at":"+1319,2","box":"a","what":"\"Open full student record\", for the owner's yes (notes/open-full-student-record.md)"},
  {"key":"6cb18033628fe9f8","at":"+18","box":"a","what":"PROPOSED, Q349: the box on Home says what was and was not checked of this week's learning path: no class chosen, still reading, could not be read, too early in the week, or no one behind"},
-@@ -50,7 +55,6 @@
+@@ -52,7 +57,6 @@
  {"key":"848a38301eed0a56","at":"+783","box":"a","what":"A content upgrade says it saved once, for the owner's yes (notes/upgrade-says-it-once.md)"},
  {"key":"851da03042c646f8","at":"+1003,2","box":"a","what":"NEEDS THE OWNER'S YES. F23: a class chosen while a screen opens is that screen's class, not the one's before it"},
  {"key":"8774abfeae0f1872","at":"+656","box":"a","what":"NEEDS THE OWNER'S YES. F23: a class chosen while a screen opens is that screen's class, not the one's before it"},
 -{"key":"89d231c02cd27588","at":"+50","box":"a","what":"NEEDS THE OWNER'S YES: the settings guard (notes/settings-not-saved-over.md)"},
  {"key":"8a4a5a8c5cba2aad","at":"+704","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
  {"key":"8b8a6db8efe9577e","at":"+1090,2","box":"a","what":"A teacher with no class is told who can give one (lesson review, student page); a refused save of a lesson says so; a class unticked and ticked again keeps its place"},
- {"key":"9069a360d57176ff","at":"+1346","box":"a","what":"NEEDS THE OWNER'S YES. Tells Attendance the new view is on (null with it off, which draws the classic screen)"},
-@@ -77,6 +81,7 @@
+ {"key":"8d63ed0fbeaed80b","at":"+318,8","box":"d","what":"a teacher's sign-out, and a student who has left, delete the records this browser keeps for them (storedCopy.js), but never over anything typed on this visit to Home; a student's browser is as it was"},
+@@ -81,6 +85,7 @@
  {"key":"b5854f133b51cc50","at":"+1192","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
  {"key":"b93f15b82b369b22","at":"+52","box":"a","what":"Grades opens on a lesson the class has begun, for the owner's yes (notes/grades-opens-on-work.md)"},
  {"key":"b9ceec5c1ba29401","at":"+56,0","box":"a","what":"Administration is offered on the server's answer at sign-in, not by comparing an address in the browser; the server's own checks are unchanged (tests/platform/administratorFromServer.test.mjs)"},
 +{"key":"b9e769a3a19114bd","at":"+50,2","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
- {"key":"bc7ac57c4ce65d43","at":"+1534,2","box":"a","what":"NEEDS THE OWNER'S YES: the settings guard (notes/settings-not-saved-over.md)"},
+ {"key":"bc7ac57c4ce65d43","at":"+1542,2","box":"a","what":"NEEDS THE OWNER'S YES: the settings guard (notes/settings-not-saved-over.md)"},
  {"key":"bcfa67dcb2312714","at":"+1690","box":"a","what":"Administration is offered on the server's answer at sign-in, not by comparing an address in the browser; the server's own checks are unchanged (tests/platform/administratorFromServer.test.mjs)"},
  {"key":"be85bc3edd9cf4f4","at":"+611,2","box":"b","what":"Administration's Your school page, behind YOUR_SCHOOL (off, folded out of the build; notes/your-school.md). Owner's yes to build it: Q343"},
-@@ -91,12 +96,15 @@
+@@ -96,12 +101,15 @@
  {"key":"dac028bf44b35d11","at":"+761","box":"a","what":"NEEDS THE OWNER'S YES. F23: every way to a screen from the navigation goes through the transition (WCAG 2.4.3)"},
  {"key":"df6f5838a2fde08f","at":"+1195","box":"a","what":"Administration is offered on the server's answer at sign-in, not by comparing an address in the browser; the server's own checks are unchanged (tests/platform/administratorFromServer.test.mjs)"},
  {"key":"e40196165c06f3ea","at":"+306,2","box":"a","what":"NEEDS THE OWNER'S YES. F23: a tab change is a transition (WCAG 2.4.3); a class for the screen on its way"},
-+{"key":"e454106554147181","at":"+1664","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
++{"key":"e454106554147181","at":"+1672","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
  {"key":"e73b04259e33d048","at":"+498","box":"a","what":"Edit Setup says the title once, for the owner's yes (notes/setup-title-once.md)"},
  {"key":"e7aedeacaa22a896","at":"+997","box":"a","what":"NEEDS THE OWNER'S YES. F23: the sidebar's change is wrapped; it takes the class to open on"},
  {"key":"e7d62d926a78a2b9","at":"+1470","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
  {"key":"e7d62d926a78a2b9#2","at":"+1475","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
  {"key":"e7d62d926a78a2b9#3","at":"+1480","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
  {"key":"e8e718e65c148c05","at":"+1530","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
-+{"key":"ebb1ef5ef9edf55d","at":"+1675","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
-+{"key":"ebb1ef5ef9edf55d#2","at":"+1684","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
++{"key":"ebb1ef5ef9edf55d","at":"+1683","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
++{"key":"ebb1ef5ef9edf55d#2","at":"+1692","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
  {"key":"f06ccff05a104b51","at":"+455","box":"b","what":"CLASSWORK_NOTES (off as shipped): +        ...(globalThis.__CLASSWORK_NOTES__ && assignment.classworkNotes ? { classworkNotes: assignment.classworkNotes } : {}),"},
  {"key":"f26f5bfdb7fd0046","at":"+1486","box":"a","what":"NEEDS THE OWNER'S YES. The classic Schedule stands aside for the new view's Class settings; nv is null in the classic view, which draws it always"},
  {"key":"f7d278250a2963f2","at":"+1024","box":"c","what":"The same view, read from the object already made: no behaviour change"},
@@ -243,26 +243,28 @@ index b3b9fd5fd..0e56f09a4 100644
  {"key":"e1d5f25941388816","at":"+5,2","box":"a","what":"owner's yes to Q280, 23 December: the proctor monitor's Submit asks first, naming the test and the student. What Submit does is unchanged. Tests: proctorSubmitAsks.test.mjs, proctorSubmitJourneys.mjs"}
  ]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/DisciplineTracker.jsx.json b/docs/plans/switch-ledger/src/components/teacher/DisciplineTracker.jsx.json
-index 31bb9b7e7..cdf1e228b 100644
+index c82b94dc0..8f2926a38 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/DisciplineTracker.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/DisciplineTracker.jsx.json
-@@ -1,6 +1,16 @@
+@@ -1,8 +1,18 @@
  [
-+{"key":"069634ec19352669","at":"+146,2","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
++{"key":"069634ec19352669","at":"+152,2","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
  {"key":"19912889f5bff41d","at":"+394","box":"a","what":"The Discipline Tracker says the district's conduct form, for the owner's yes (notes/conduct-form-words.md)"},
-+{"key":"31349a793ebff1cf","at":"+125,3","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
++{"key":"31349a793ebff1cf","at":"+131,3","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
  {"key":"46fa03d149b8d475","at":"+393","box":"a","what":"The new view only (html[data-teacher-view]): the page is titled as its tab; the classic view keeps its title"},
-+{"key":"581cc9daebb52c24","at":"+157","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
-+{"key":"5ad361344d8ef859","at":"+455,7","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
-+{"key":"6261a8a79e071b83","at":"+138,3","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
-+{"key":"691e5803b756a540","at":"+159,2","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
++{"key":"581cc9daebb52c24","at":"+163","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
++{"key":"5ad361344d8ef859","at":"+461,7","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
++{"key":"6261a8a79e071b83","at":"+144,3","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
++{"key":"691e5803b756a540","at":"+165,2","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
+ {"key":"6d9e761778afa053","at":"+82,6","box":"a","what":"A key held down on a violation button on the Discipline Tracker records once (accessibility review, F62). Waits for the owner's yes; notes/discipline-held-key-once.md"},
  {"key":"91f923e3c65fd108","at":"+100,3","box":"a","what":"The new view only (html[data-teacher-view]): the page is titled as its tab; the classic view keeps its title"},
++{"key":"9d7b33552d6e9c10","at":"+436","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
+ {"key":"a49208c005287218","at":"+461","box":"a","what":"A key held down on a violation button on the Discipline Tracker records once (accessibility review, F62). Waits for the owner's yes; notes/discipline-held-key-once.md"},
 -{"key":"ac329cbb262c69fc","at":"+388","box":"a","what":"The new view only (html[data-teacher-view]): the page is titled as its tab; the classic view keeps its title"}
-+{"key":"9d7b33552d6e9c10","at":"+430","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
 +{"key":"ac329cbb262c69fc","at":"+388","box":"a","what":"The new view only (html[data-teacher-view]): the page is titled as its tab; the classic view keeps its title"},
 +{"key":"c8c9ca3a20d217fd","at":"+51","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
-+{"key":"daf634b9d59916f2","at":"+619","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
-+{"key":"dde4af97e8ada28c","at":"+526","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"}
++{"key":"daf634b9d59916f2","at":"+625","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
++{"key":"dde4af97e8ada28c","at":"+532","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"}
  ]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/GradeTransferCenter.jsx.json b/docs/plans/switch-ledger/src/components/teacher/GradeTransferCenter.jsx.json
 index cd02904f8..5af2f6461 100644
@@ -358,14 +360,16 @@ index 15b5e7669..42143c271 100644
  {"key":"f20dad21878fa5ab","at":"+140","box":"a","what":"The words Sessions per week no longer press the first button, for the owner's yes (notes/sessions-per-week-named.md)"}
  ]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/next/ClassAttendance.jsx.json b/docs/plans/switch-ledger/src/components/teacher/next/ClassAttendance.jsx.json
-index 3954cc472..6771e5564 100644
+index 985cbb27c..4492e5852 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/next/ClassAttendance.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/next/ClassAttendance.jsx.json
-@@ -1,3 +1,4 @@
- [
--{"key":"2139162f372edaa6","at":"+1,252 (added)","box":"a","what":"The new view only: Attendance offers the classes on the page"}
-+{"key":"2139162f372edaa6","at":"+1,252 (added)","box":"a","what":"The new view only: Attendance offers the classes on the page"},
-+{"key":"f95ceed9ecd90957","at":"+105,2","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"}
+@@ -2,5 +2,6 @@
+ {"key":"2139162f372edaa6","at":"+1,252 (added)","box":"a","what":"The new view only: Attendance offers the classes on the page"},
+ {"key":"762aa5a850fae791","at":"+193","box":"d","what":"a fix: a day after today, typed or given by an iPhone's picker past the box's own limit, shows no students to mark and says the day has not come. Today and past days are as before"},
+ {"key":"b5314661eb436767","at":"+70","box":"d","what":"a fix: a day after today, typed or given by an iPhone's picker past the box's own limit, shows no students to mark and says the day has not come. Today and past days are as before"},
+-{"key":"e297051ce6208df0","at":"+62,2","box":"d","what":"a fix: a day after today, typed or given by an iPhone's picker past the box's own limit, shows no students to mark and says the day has not come. Today and past days are as before"}
++{"key":"e297051ce6208df0","at":"+62,2","box":"d","what":"a fix: a day after today, typed or given by an iPhone's picker past the box's own limit, shows no students to mark and says the day has not come. Today and past days are as before"},
++{"key":"f95ceed9ecd90957","at":"+107,2","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"}
  ]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/next/GradebookGrid.jsx.json b/docs/plans/switch-ledger/src/components/teacher/next/GradebookGrid.jsx.json
 index 16d4fb9eb..33ecc0a9c 100644
@@ -685,7 +689,7 @@ index ecf5479cb..26d4f1d5b 100644
  
          {!loading && namelessCount > 0 && (
 diff --git a/src/app/teacher/TeacherWorkspace.jsx b/src/app/teacher/TeacherWorkspace.jsx
-index 815b1c725..82046253a 100644
+index 35f6c0892..22a29f65b 100644
 --- a/src/app/teacher/TeacherWorkspace.jsx
 +++ b/src/app/teacher/TeacherWorkspace.jsx
 @@ -48,6 +48,7 @@ import { teacherTabOn } from '../../platform/district/districtProfile.js';
@@ -696,7 +700,7 @@ index 815b1c725..82046253a 100644
  import { compareStudentsByName, formatStudentName } from '../../platform/studentName';
  import { isTestCycleAssignment } from '../../platform/assessment/testCycle.js';
  import { practicePassesAllowed } from '../../platform/rewards/practicePassPolicy.js';
-@@ -1215,6 +1216,7 @@ export default function TeacherWorkspace({
+@@ -1223,6 +1224,7 @@ export default function TeacherWorkspace({
                learningProfilesByStudentId={teacherLearningProfiles}
                progressLoading={weeklyPathProgressLoading}
                progressTruncated={weeklyPathTruncated}
@@ -704,7 +708,7 @@ index 815b1c725..82046253a 100644
                onChange={handleSaveWeeklyGoal}
                onOpenStudent={setProfileDrawerStudentId}
                saving={weeklyGoalBusy}
-@@ -1549,7 +1551,7 @@ export default function TeacherWorkspace({
+@@ -1557,7 +1559,7 @@ export default function TeacherWorkspace({
                {/* "Late Passes this marking period: 12 used, 9 finished in time." (plan phase 4) */}
                {selectedGradebookClass?.classId && <LatePassClassLine classId={selectedGradebookClass.classId} />}
  
@@ -713,7 +717,7 @@ index 815b1c725..82046253a 100644
                  AssignmentGradeOverrideControls,
                  GradebookAssignmentBar,
                  GradebookClassChooser,
-@@ -1621,7 +1623,7 @@ export default function TeacherWorkspace({
+@@ -1629,7 +1631,7 @@ export default function TeacherWorkspace({
                        : 'Opening the gradebook…'}
                    </p>
                  </div>
@@ -722,7 +726,7 @@ index 815b1c725..82046253a 100644
              </div>
            )}
  
-@@ -1638,6 +1640,7 @@ export default function TeacherWorkspace({
+@@ -1646,6 +1648,7 @@ export default function TeacherWorkspace({
                classes={classes}
                assignments={assignments}
                students={allStudents}
@@ -730,7 +734,7 @@ index 815b1c725..82046253a 100644
                teacherUid={auth.session?.uid || user.uid || ''}
                teacherEmail={user.email || ''}
                isRootAdmin={isRootAdmin}
-@@ -1658,7 +1661,7 @@ export default function TeacherWorkspace({
+@@ -1666,7 +1669,7 @@ export default function TeacherWorkspace({
              />
            )}
            {teacherTab === 'standards' && (
@@ -739,7 +743,7 @@ index 815b1c725..82046253a 100644
                // Scoped by the class bar. A mastery picture averaged across
                // five different classes is not a picture of anything a teacher
                // can act on.
-@@ -1669,16 +1672,16 @@ export default function TeacherWorkspace({
+@@ -1677,16 +1680,16 @@ export default function TeacherWorkspace({
                courseLevelByStudentId={courseLevelByStudentId}
                onOpenStudent={setProfileDrawerStudentId}
                activeClassId={activeClass.classId}
@@ -973,7 +977,7 @@ index 15a9eff65..55f585ee2 100644
  
  export default ProctorLiveMonitor;
 diff --git a/src/components/teacher/DisciplineTracker.jsx b/src/components/teacher/DisciplineTracker.jsx
-index 716b90c6c..8552abb59 100644
+index e06a3ae66..4ab171257 100644
 --- a/src/components/teacher/DisciplineTracker.jsx
 +++ b/src/components/teacher/DisciplineTracker.jsx
 @@ -48,6 +48,7 @@ import {
@@ -984,7 +988,7 @@ index 716b90c6c..8552abb59 100644
  import './teacherWorkspace.css';
  import './disciplineTracker.css';
  
-@@ -121,7 +122,9 @@ export default function DisciplineTracker({
+@@ -127,7 +128,9 @@ export default function DisciplineTracker({
    // messages, and nothing on this screen speaks of a form.
    const [hasForm, setHasForm] = useState(true);
    const [formTitle, setFormTitle] = useState('');
@@ -995,7 +999,7 @@ index 716b90c6c..8552abb59 100644
    const [search, setSearch] = useState('');
    const [message, setMessage] = useState(null);
    const [busy, setBusy] = useState(false);
-@@ -132,11 +135,16 @@ export default function DisciplineTracker({
+@@ -138,11 +141,16 @@ export default function DisciplineTracker({
    const [switchDraft, setSwitchDraft] = useState(null);
  
    const isToday = dateKey === today;
@@ -1012,7 +1016,7 @@ index 716b90c6c..8552abb59 100644
        const listed = result.incidents || [];
        const listedIds = new Set(listed.map((entry) => entry.id));
        // A tap still saving is kept: a refresh must not drop it mid-save.
-@@ -146,9 +154,10 @@ export default function DisciplineTracker({
+@@ -152,9 +160,10 @@ export default function DisciplineTracker({
        setFormTitle(result.hasDistrictForm === false ? '' : (result.districtFormTitle || 'district'));
        setFamilyMessages(result.familyMessages || []);
        setMessaging(result.familyMessaging || { mode: 'off', testDistrictIds: [] });
@@ -1025,7 +1029,7 @@ index 716b90c6c..8552abb59 100644
      }
    };
    useEffect(() => { load(); }, [dateKey]);
-@@ -418,7 +427,7 @@ export default function DisciplineTracker({
+@@ -424,7 +433,7 @@ export default function DisciplineTracker({
        <div className="tw-row tw-small" data-discipline-summary>
          <strong>{disciplineLongDay(dateKey)}</strong>
          <span className="tw-muted">
@@ -1034,7 +1038,7 @@ index 716b90c6c..8552abb59 100644
            {summary.needsYou > 0 && <> · <strong style={{ color: 'var(--mm-warning-text)' }}>{summary.needsYou} need you</strong></>}
          </span>
          <span className="tw-spacer" />
-@@ -443,7 +452,13 @@ export default function DisciplineTracker({
+@@ -449,7 +458,13 @@ export default function DisciplineTracker({
      )}
      {/* One status, always in the page, so a screen reader announces the text put in it: a status mounted with its
          text already in it is not announced by every one (a11y sweep 2026-11-28). Hidden while it has nothing to say. */}
@@ -1049,7 +1053,7 @@ index 716b90c6c..8552abb59 100644
  
      <div className="tw-stack" style={{ gap: 0 }} role="list" aria-label={`${classLabel} roster`}>
        {visibleRoster.map((student) => {
-@@ -508,7 +523,7 @@ export default function DisciplineTracker({
+@@ -514,7 +529,7 @@ export default function DisciplineTracker({
      <details className="tw-disclosure" data-discipline-families>
        <summary>
          Messages to families
@@ -1058,7 +1062,7 @@ index 716b90c6c..8552abb59 100644
        </summary>
        <div className="tw-disclosure__body tw-stack" style={{ gap: 12 }}>
          <p className="tw-small tw-muted" style={{ margin: 0 }}>
-@@ -601,7 +616,7 @@ export default function DisciplineTracker({
+@@ -607,7 +622,7 @@ export default function DisciplineTracker({
      <details className="tw-disclosure" data-discipline-principal>
        <summary>
          Principal report
@@ -1318,10 +1322,10 @@ index 11855789b..4e645d470 100644
              <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 'calc(13.5 * var(--mm-px))' }}>
                <thead>
 diff --git a/src/components/teacher/next/ClassAttendance.jsx b/src/components/teacher/next/ClassAttendance.jsx
-index f4ed742dc..6a781c559 100644
+index d02df7eff..2f00b8ee6 100644
 --- a/src/components/teacher/next/ClassAttendance.jsx
 +++ b/src/components/teacher/next/ClassAttendance.jsx
-@@ -102,7 +102,8 @@ export default function ClassAttendance({
+@@ -104,7 +104,8 @@ export default function ClassAttendance({
      setBusy(key);
      setFailed('');
      try {
