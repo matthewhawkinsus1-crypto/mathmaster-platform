@@ -1,0 +1,25 @@
+diff --git a/tests/browser/teacherWorkflow/morningAfterJourneys.mjs b/tests/browser/teacherWorkflow/morningAfterJourneys.mjs
+index a1686e953..de6e65402 100644
+--- a/tests/browser/teacherWorkflow/morningAfterJourneys.mjs
++++ b/tests/browser/teacherWorkflow/morningAfterJourneys.mjs
+@@ -109,7 +109,6 @@ for (const [width, height] of [[1366, 768], [390, 844]]) {
+       // On a phone each of them is one line; a press opens the card.
+       const lines = room.locator('[data-not-started-line] > summary');
+       check(await lines.count() === (label.startsWith('phone') ? 8 : 0), `${label}: one line each on a phone, the whole card on a laptop`, String(await lines.count()));
+-      for (const line of await lines.all()) await line.click();
+       const said = flat(await room.innerText());
+       check(/8 need a look/.test(said) && (said.match(/not started/gi) || []).length === 8, `${label}: a lesson opens, and a student who has not started is somebody to see`, said.slice(0, 300));
+       check(!/Disconnected/.test(said), `${label}: yesterday's record is still not today's`, said.slice(0, 300));
+diff --git a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
+index 474b7d793..2dfdbc3d5 100644
+--- a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
++++ b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
+@@ -384,6 +384,8 @@ const JOURNEYS = [
+     await page.locator('.tn-now button', { hasText: 'Live room' }).first().click();
+     await page.waitForFunction(() => /[1-9]\d* of \d+ present students working/.test(document.body.innerText), null, { timeout: WAIT });
+     const calm = page.locator('[data-live-tile]', { hasText: 'Not started' }).first();
++    // On a phone, one who has not started is one line; a press opens the card.
++    if (page.viewportSize().width < 500) await page.locator('[data-not-started-line] > summary').first().click();
+     await calm.waitFor({ timeout: WAIT });
+     await done('settling');
+     // Its colour is the page's quiet one, not an alarm's; a mark drawn in that colour beside it says which that is.

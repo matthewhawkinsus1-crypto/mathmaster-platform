@@ -20,12 +20,12 @@ The owner's words: "Yes open the 6-8 tools lane." Build now, behind switches; de
 | 8 | Five new kinds of picture (set diagram, number line, shaded grid, chips, squares on a right triangle), and 24 questions | Built, off (`PATH_DATA_DISPLAYS`); lands after patch 6; both audits take it, full run clean | `slice-patches/GRADES-6-8-7-pictures-delivery.md` |
 | 9 | 60 questions for the 12 money standards (Q363) | Built, off (every question marked inactive); lands after patch 7; both audits take it, full run clean. Facts for a person to check: `grades-6-8-money-facts.md` | `slice-patches/GRADES-6-8-8-money-delivery.md` |
 
-## Polish row 641: the Live room on a phone (held since 24 December, nothing built)
+## Polish row 641: the live room on a phone (built 25 December, with audit eleven)
 
-- **Seen in both views.** Classic Home, and the new view's "Live room": 16.6 screens at 390 wide with 26 students. New Home itself is 4.3.
-- **Cause.** `LiveClassMonitor.jsx` gives every student who has not started a full card of about 400 pixels.
-- **Partly fixed already** by the teacher view lane's rows 46 and 48, which are now in the landing order (place 4, after Home 08): 12.8 screens with both.
-- **Proposed, after row 48 lands:** on a phone, a student whose only flag is "Not started" is one line that opens to the card. About 7.2 screens, by a trial in the page. On hold: built only after the owner's yes to the look and after row 48 is on `main`.
+- **Claim:** row 641, `src/components/teacher/LiveClassMonitor.jsx`, `src/livePresence.js`. Checked first: the open pull requests, the polish walk page and the priority list. Nobody else holds it.
+- **Owner's yes:** Q504. On a phone, a student whose only flag is "Not started" is one line, and a press opens the card.
+- **Measured:** the new view's Live room goes from 16.6 phone screens to 7.6.
+- **Patch:** `slice-patches/ROW-641-NOT-STARTED-ONE-LINE.patch`, on `main` bbd2fce5a9fd. [Delivery note](../../../slice-patches/ROW-641-NOT-STARTED-ONE-LINE-delivery.md), with the small join that row 48 needs.
 
 ## Five teacher faults
 
