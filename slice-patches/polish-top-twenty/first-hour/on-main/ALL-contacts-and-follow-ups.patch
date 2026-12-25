@@ -1,6 +1,6 @@
-From 2f38ce160e2a6c1be0a731cd7ed54c040b309955 Mon Sep 17 00:00:00 2001
+From c0417e8fa27480ac164995907e81ec7b4b74e4a0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Fri, 25 Dec 2026 16:38:20 +0000
+Date: Fri, 25 Dec 2026 16:43:02 +0000
 Subject: [PATCH] Parent contacts and follow-ups: nothing lost, nothing in the
  wrong record
 
@@ -31,26 +31,26 @@ Claude-Session: https://claude.ai/code/session_01L3q7PP4H3o3fhM6ZCjQWoY
  .../teacher/StudentSupportDashboard.jsx.json  |  10 ++
  .../teacher/gradebookLastLesson.js.json       |   3 +
  .../platform/teacher/unsavedContacts.js.json  |   3 +
- src/app/teacher/TeacherWorkspace.jsx          |  11 +-
+ src/app/teacher/TeacherWorkspace.jsx          |  10 +-
  src/app/teacher/gradebookTabView.jsx          |   8 +
  src/app/teacher/teacherPanelPrefetch.js       |   4 +-
  src/app/teacher/teacherPanels.js              |   2 +
  .../teacher/GradebookKeepsLesson.jsx          |  12 ++
- .../teacher/ParentContactCenter.jsx           |  90 +++++++++-
+ .../teacher/ParentContactCenter.jsx           |  92 +++++++++-
  src/components/teacher/ParentFollowUpRows.jsx |  44 +++++
  .../teacher/StudentSupportDashboard.jsx       |  73 +++-----
  src/platform/teacher/gradebookLastLesson.js   |  18 ++
  src/platform/teacher/unsavedContacts.js       |  12 ++
- tests/platform/contactClosesFollowUp.test.mjs | 149 +++++++++++++++++
+ tests/platform/contactClosesFollowUp.test.mjs | 163 ++++++++++++++++++
  .../contactFormEmptiesAtThePress.test.mjs     | 125 ++++++++++++++
  .../contactFormKeepsNextWords.test.mjs        |  59 +++++++
- .../platform/contactRefusedElsewhere.test.mjs | 157 ++++++++++++++++++
+ .../platform/contactRefusedElsewhere.test.mjs | 157 +++++++++++++++++
  .../platform/gradebookKeepsItsLesson.test.mjs |  46 +++++
  tests/platform/markContactedOnce.test.mjs     |  35 ++++
- tests/platform/parentFollowUpUndo.test.mjs    |  93 +++++++++++
+ tests/platform/parentFollowUpUndo.test.mjs    |  93 ++++++++++
  tests/platform/saveContactOnce.test.mjs       |  61 +++++++
- .../platform/supportCardsDoubleClick.test.mjs |  75 +++++++++
- 38 files changed, 1207 insertions(+), 63 deletions(-)
+ .../platform/supportCardsDoubleClick.test.mjs |  75 ++++++++
+ 38 files changed, 1222 insertions(+), 63 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/polish-top-twenty-contact-closes-its-follow-up.md
  create mode 100644 docs/plans/switch-ledger/notes/polish-top-twenty-contact-form-empties-at-the-press.md
  create mode 100644 docs/plans/switch-ledger/notes/polish-top-twenty-contact-form-keeps-the-next-words.md
@@ -278,7 +278,7 @@ index 000000000..d3e6c385b
 +
 +**In the code:** the card's rows load on demand, so teacher Home's first load does not grow. That brings one new sentence, seen only if the device goes offline before they have come: "This device is offline. The list shows when it is back online."
 diff --git a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
-index d5368c88e..1f470a1d1 100644
+index d5368c88e..003c8a982 100644
 --- a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
 +++ b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
 @@ -28,11 +28,13 @@
@@ -295,7 +295,11 @@ index d5368c88e..1f470a1d1 100644
  {"key":"79fc4ec7faa5de58","at":"+883","box":"c","what":"A handler passed as it is, where a function only passed its arguments on: no behaviour change, and it pays for the new prop in the first load"},
  {"key":"7b2cd94dd415eb82","at":"+33","box":"a","what":"owner's yes to Q315, 23 December: Assignment Review no longer stores exit ticket timing off when nobody chose it (notes/exit-ticket-timing-never-set.md). Tests: exitTicketTimingNeverSet.test.mjs, exitTicketTimingNeverSet.mjs"},
  {"key":"7e7cd094349ab93f","at":"+742,2","box":"a","what":"NEEDS THE OWNER'S YES. Hands Assignments and the Library the new view's values (null with it off), the shared filter among them"},
-@@ -50,6 +52,7 @@
+@@ -47,9 +49,11 @@
+ {"key":"9069a360d57176ff","at":"+1346","box":"a","what":"NEEDS THE OWNER'S YES. Tells Attendance the new view is on (null with it off, which draws the classic screen)"},
+ {"key":"9069a360d57176ff#2","at":"+1349","box":"a","what":"NEEDS THE OWNER'S YES. Hands Assignments and the Library the new view's values (null with it off), the shared filter among them"},
+ {"key":"90a80cb9550372b9","at":"+836","box":"a","what":"NEEDS THE OWNER'S YES. F23: every way to a screen from the navigation goes through the transition (WCAG 2.4.3)"},
++{"key":"91771ad18e10b2e0","at":"+1451,0","box":"a","what":"The owner's yes to build, 25 December, 16:00 UTC, group 3 (O65): a contact saved for a follow-up closes it, and only that one"},
  {"key":"91de7e1e6a670a03","at":"+907","box":"a","what":"A teacher with no class is told who can give one (lesson review, student page); a refused save of a lesson says so; a class unticked and ticked again keeps its place"},
  {"key":"940ac124cce1b35b","at":"+1252","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
  {"key":"9916619111849b2a","at":"+1046","box":"a","what":"NEEDS THE OWNER'S YES. F23: every way to a screen from the navigation goes through the transition (WCAG 2.4.3)"},
@@ -303,11 +307,10 @@ index d5368c88e..1f470a1d1 100644
  {"key":"9e11ac2f8057c9ef","at":"+739","box":"a","what":"NEEDS THE OWNER'S YES. F23: a class chosen while a screen opens is that screen's class, not the one's before it"},
  {"key":"9f3b424dd7127a68","at":"+329","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
  {"key":"a04b3cf120b3aa6f","at":"+746,2","box":"a","what":"NEEDS THE OWNER'S YES. Hands Assignments and the Library the new view's values (null with it off), the shared filter among them"},
-@@ -61,6 +64,8 @@
+@@ -61,6 +65,7 @@
  {"key":"a71d49343542a32d","at":"+914","box":"a","what":"\"Open full student record\", for the owner's yes (notes/open-full-student-record.md)"},
  {"key":"a9d718a0f0da4433","at":"+1058","box":"a","what":"A Chromebook reads Ctrl K, not the Mac key, for the owner's yes (notes/find-key-for-this-computer.md)"},
  {"key":"aa435f26f303d55a","at":"+1309","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
-+{"key":"aafd50041abd3d0f","at":"+1452","box":"a","what":"The owner's yes to build, 25 December, 16:00 UTC, group 3 (O65): a contact saved for a follow-up closes it, and only that one"},
 +{"key":"acabb0ced0f07f11","at":"+953","box":"a","what":"The owner's yes to build, 25 December, 16:00 UTC, group 3 (O65): a contact saved for a follow-up closes it, and only that one"},
  {"key":"b0b6dfac4cb03dae","at":"+1149","box":"a","what":"NEEDS THE OWNER'S YES. F23: a class chosen while a screen opens is that screen's class, not the one's before it"},
  {"key":"b247c66c297f9024","at":"+65","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
@@ -373,7 +376,7 @@ index 000000000..41082951e
 +{"key":"ea1edfb038c12db7","at":"+1,12 (added)","box":"a","what":"The owner's yes to build, 25 December, 16:00 UTC, group 3 (O62): the Gradebook keeps the lesson a teacher chose"}
 +]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/ParentContactCenter.jsx.json b/docs/plans/switch-ledger/src/components/teacher/ParentContactCenter.jsx.json
-index 440bf6d76..221d3f59c 100644
+index 440bf6d76..ba7a239a8 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/ParentContactCenter.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/ParentContactCenter.jsx.json
 @@ -1,8 +1,20 @@
@@ -386,8 +389,8 @@ index 440bf6d76..221d3f59c 100644
 +{"key":"424ec1757576b3fd","at":"+211","box":"a","what":"The owner's yes to build, 25 December, 16:00 UTC, group 3 (O76): the contact form empties when Save is pressed, so one family's notes never go into the next family's record"},
 +{"key":"446e51efbcf93763","at":"+118,4","box":"a","what":"The owner's yes to build, 25 December, 16:00 UTC, group 3 (O76, O82, O65), with two faults mended: no family's notes go into another's record, a refused contact is told and kept, and a contact closes its follow-up"},
  {"key":"6ac73071acc84356","at":"+163,7","box":"a","what":"Parent Contacts' form lines up, for the owner's yes (notes/parent-contacts-form.md)"},
++{"key":"7696379b7d477f3c","at":"+123,23","box":"a","what":"The owner's yes to build, 25 December, 16:00 UTC, group 3 (O65): a contact saved for a follow-up closes it, and only that one"},
 +{"key":"8110e0a5993701f4","at":"+160,5","box":"a","what":"The owner's yes to build, 25 December, 16:00 UTC, group 3 (O65): a contact saved for a follow-up closes it, and only that one"},
-+{"key":"9f2772e371ea1fd8","at":"+123,21","box":"a","what":"The owner's yes to build, 25 December, 16:00 UTC, group 3 (O76, O82, O65), with two faults mended: no family's notes go into another's record, a refused contact is told and kept, and a contact closes its follow-up"},
  {"key":"addb4353349c06a0","at":"+181","box":"a","what":"Parent Contacts' form lines up, for the owner's yes (notes/parent-contacts-form.md)"},
 +{"key":"b1ad6f21ed26423f","at":"+2","box":"a","what":"The owner's yes to build, 25 December, 16:00 UTC, group 3 (O65): a contact saved for a follow-up closes it, and only that one"},
  {"key":"b91a89787ad30e2b","at":"+142","box":"a","what":"Parent Contacts' form lines up, for the owner's yes (notes/parent-contacts-form.md)"},
@@ -446,7 +449,7 @@ index 000000000..40a988051
 +{"key":"40fff1556cfa0ddd","at":"+1,12 (added)","box":"a","what":"The owner's yes to build, 25 December, 16:00 UTC, group 3 (O82): a contact the server refuses is told on the screen the teacher is on, and what was written is kept beside the contact form"}
 +]
 diff --git a/src/app/teacher/TeacherWorkspace.jsx b/src/app/teacher/TeacherWorkspace.jsx
-index a662b1a9d..9602820c4 100644
+index a662b1a9d..ff9f38898 100644
 --- a/src/app/teacher/TeacherWorkspace.jsx
 +++ b/src/app/teacher/TeacherWorkspace.jsx
 @@ -682,7 +682,7 @@ export default function TeacherWorkspace({
@@ -467,7 +470,7 @@ index a662b1a9d..9602820c4 100644
            setProfileDrawerStudentId(null);
            if (student) handOff.handleViewClassGradebook(student.classId || student.classPeriod || '', student);
          }}
-@@ -1444,15 +1444,16 @@ export default function TeacherWorkspace({
+@@ -1444,15 +1444,15 @@ export default function TeacherWorkspace({
                  if (contact.sourceEventId) {
                    await handleRecordStudentSupportEvent({
                      kind: SUPPORT_EVENT_KIND.RESOLVED, stage: SUPPORT_EVENT_STAGE.RESOLVED,
@@ -479,7 +482,6 @@ index a662b1a9d..9602820c4 100644
 -                    summary: 'Parent follow-up completed by recorded parent contact.',
                    });
 -                  setParentContactSourceAction(null);
-+                  setParentContactSourceAction((now) => (now?.sourceId === contact.sourceEventId ? null : now));
                  }
                  return recorded;
                }}
@@ -567,7 +569,7 @@ index 000000000..c5830278b
 +  return null;
 +}
 diff --git a/src/components/teacher/ParentContactCenter.jsx b/src/components/teacher/ParentContactCenter.jsx
-index dd1aeb3a6..e73abed37 100644
+index dd1aeb3a6..2ebd30eef 100644
 --- a/src/components/teacher/ParentContactCenter.jsx
 +++ b/src/components/teacher/ParentContactCenter.jsx
 @@ -1,5 +1,5 @@
@@ -649,7 +651,7 @@ index dd1aeb3a6..e73abed37 100644
    // This is the PR 263 attendance authority, not a second reminder engine.
    const returnCheckIns = useMemo(() => classes.flatMap((classRecord) => resolveReturnCheckIns({
      roster: students.filter((entry) => entry.classId === (classRecord.classId || classRecord.id)), supportEvents, assignments,
-@@ -78,8 +115,32 @@ export default function ParentContactCenter({ students = [], classes = [], assig
+@@ -78,8 +115,34 @@ export default function ParentContactCenter({ students = [], classes = [], assig
    const owed = sourceAction?.completesContactId && String(sourceAction.studentId) === studentId && onCompleteFollowUp
      ? contacts.find((entry) => entry.id === sourceAction.completesContactId && !entry.followUpCompleted) || null : null;
    const record = async (payload, completes = null) => {
@@ -680,10 +682,12 @@ index dd1aeb3a6..e73abed37 100644
 +      }
 +      return;
 +    } finally { if (press.saving === same) press.saving = null; }
++    // Answered: the form is no longer open for it. Another follow-up may have been opened since, and that one stays.
++    if (payload.sourceEventId) onClose?.((now) => (now?.sourceId === payload.sourceEventId ? null : now));
      if (completes) {
        try { await onCompleteFollowUp(completes); } catch (reason) {
          setError(`The contact was recorded. The earlier follow-up could not be marked complete (${reason.message}): press Mark complete on it in the history.`);
-@@ -88,9 +149,19 @@ export default function ParentContactCenter({ students = [], classes = [], assig
+@@ -88,9 +151,19 @@ export default function ParentContactCenter({ students = [], classes = [], assig
      // One save, whatever the answer: the hand-off is over.
      sourceAction?.done?.();
    };
@@ -704,7 +708,7 @@ index dd1aeb3a6..e73abed37 100644
      const errors = validateContactDraft(payload);
      if (errors.length) return setError(errors.join(' '));
      setError('');
-@@ -168,6 +239,15 @@ export default function ParentContactCenter({ students = [], classes = [], assig
+@@ -168,6 +241,15 @@ export default function ParentContactCenter({ students = [], classes = [], assig
          <label style={field}>Outcome<textarea required value={draft.outcome} onChange={(e) => setDraft({ ...draft, outcome: e.target.value })} maxLength={1000} style={{ ...box, minHeight: 55 }} /></label>
          <label style={field}>Optional follow-up date<input type="date" value={draft.followUpDate} onChange={(e) => setDraft({ ...draft, followUpDate: e.target.value })} style={box} /></label>
          {error && <p role="alert" style={{ color: 'var(--mm-error-text)' }}>{error}</p>}
@@ -720,7 +724,7 @@ index dd1aeb3a6..e73abed37 100644
          {owed && !asking && <p data-contact-hand-off style={{ margin: '10px 0 0' }}>For the follow-up due {owed.followUpDate}. <button type="button" style={button} onClick={() => sourceAction.done?.()}>Not for this follow-up</button></p>}
          {asking && <div role="group" aria-label="Complete the follow-up?" data-contact-completes style={{ marginTop: 12, padding: 10, borderRadius: 9, background: 'var(--mm-warning-bg)' }}>
            <strong>Does this contact complete the follow-up due {owed?.followUpDate || 'earlier'}?</strong>
-@@ -177,7 +257,7 @@ export default function ParentContactCenter({ students = [], classes = [], assig
+@@ -177,7 +259,7 @@ export default function ParentContactCenter({ students = [], classes = [], assig
              <button type="button" style={button} onClick={() => setAsking(null)}>Back</button>
            </div>
          </div>}
@@ -948,10 +952,10 @@ index 000000000..6b550cb33
 +export const watchUnsavedContacts = (watcher) => { watchers.add(watcher); return () => watchers.delete(watcher); };
 diff --git a/tests/platform/contactClosesFollowUp.test.mjs b/tests/platform/contactClosesFollowUp.test.mjs
 new file mode 100644
-index 000000000..75a40e0a0
+index 000000000..920ce5160
 --- /dev/null
 +++ b/tests/platform/contactClosesFollowUp.test.mjs
-@@ -0,0 +1,149 @@
+@@ -0,0 +1,163 @@
 +/*
 + * A CONTACT RECORDED FOR A PARENT FOLLOW-UP CLOSES IT.
 + *
@@ -993,32 +997,24 @@ index 000000000..75a40e0a0
 +  .find((entry) => entry.kind === 'parentFollowUp' && entry.studentId === 's-1');
 +
 +/** Saves a contact as the form does, opened from `sourceAction`; what the support log then holds. */
-+const saveContact = async (studentId, sourceAction, openBy = sourceAction) => {
-+  written.length = 0; const cleared = [];
++const saveContact = async (studentId, sourceAction) => {
++  written.length = 0;
 +  const names = {
 +    parentContactStore: async () => ({ recordParentContact: async ({ contact }) => contact }), db: {}, user: { email: 'pat@example.org' },
 +    handleRecordStudentSupportEvent: (event) => recordStudentSupportEvent({ db: {}, teacherEmail: 'pat@example.org', event }),
-+    SUPPORT_EVENT_KIND, SUPPORT_EVENT_STAGE, setParentContactSourceAction: (change) => cleared.push(change(openBy)),
++    SUPPORT_EVENT_KIND, SUPPORT_EVENT_STAGE,
 +  };
 +  await new Function(...Object.keys(names), `return ${save}`)(...Object.values(names))({ studentId, classId: 'c-1', sourceEventId: answers(sourceAction, studentId) || null });
-+  return { events: written.map((event, index) => ({ id: `r${index + 1}`, ...event })), cleared };
++  return { events: written.map((event, index) => ({ id: `r${index + 1}`, ...event })) };
 +};
 +
 +test('the follow-up it was opened from is closed, by what is really saved', async () => {
 +  const opened = item([followUp]);
 +  assert.equal(opened.status, 'open');
-+  const { events, cleared } = await saveContact('s-1', opened);
++  const { events } = await saveContact('s-1', opened);
 +  assert.equal(events.length, 1);
 +  assert.ok(WAITING_EVENT_KINDS.includes(events[0].kind), 'a kind the new view asks the server for');
 +  assert.equal(item([...events, followUp]).status, 'completed');
-+  assert.deepEqual(cleared, [null]);
-+});
-+
-+test('another follow-up opened before the answer came is still what the form is open for', async () => {
-+  const next = { ...item([followUp]), sourceId: 'f-2', studentId: 's-2' };
-+  const { events, cleared } = await saveContact('s-1', item([followUp]), next);
-+  assert.equal(item([...events, followUp]).status, 'completed');
-+  assert.deepEqual(cleared, [next]);
 +});
 +
 +test('a second follow-up for the same student stays owed', async () => {
@@ -1029,10 +1025,9 @@ index 000000000..75a40e0a0
 +});
 +
 +test('a contact for another student, chosen in the form, closes nothing', async () => {
-+  const { events, cleared } = await saveContact('s-2', item([followUp]));
++  const { events } = await saveContact('s-2', item([followUp]));
 +  assert.deepEqual(events, []);
 +  assert.equal(item([...events, followUp]).status, 'open');
-+  assert.deepEqual(cleared, [], 'the follow-up is still the one the form was opened for');
 +});
 +
 +test('the form hands over what it worked out', () => {
@@ -1077,8 +1072,8 @@ index 000000000..75a40e0a0
 +  globalThis.window = { alert() {} };
 +  t.after(() => { delete globalThis.window; });
 +  const sent = [];
-+  const open = (sourceAction) => {
-+    const view = mount(Form, { students: [{ id: 's-1', displayName: 'Arden Fernhill', classId: 'c-1' }, { id: 's-2', displayName: 'Oakley Garza', classId: 'c-1' }], classes: [{ classId: 'c-1' }], sourceAction, onRecordContact: (contact) => new Promise((done, failed) => { sent.push({ contact, done, failed }); }) });
++  const open = (sourceAction, onClose) => {
++    const view = mount(Form, { onClose, students: [{ id: 's-1', displayName: 'Arden Fernhill', classId: 'c-1' }, { id: 's-2', displayName: 'Oakley Garza', classId: 'c-1' }], classes: [{ classId: 'c-1' }], sourceAction, onRecordContact: (contact) => new Promise((done, failed) => { sent.push({ contact, done, failed }); }) });
 +    const find = (match) => { let found = null; findElement(view.output, (node) => { if (!found && match(node)) found = node; return false; }); return found; };
 +    return {
 +      leave: () => view.unmount(),
@@ -1100,6 +1095,29 @@ index 000000000..75a40e0a0
 +  const fifth = again.save(); again.leave(); sent[4].failed(new Error('No connection.')); await fifth;
 +  const later = open(null); later.putBack(); later.choose('s-2'); later.save();
 +  assert.deepEqual([sent[5].contact.studentId, sent[5].contact.sourceEventId], ['s-2', null]);
++});
++
++test('once saved, the form is no longer open for that follow-up; one opened before the answer came stays', async (t) => {
++  const loader = await startAppModuleLoader({ components: true });
++  t.after(() => loader.close());
++  const Form = (await loader.ssrLoadModule('/src/components/teacher/ParentContactCenter.jsx')).default;
++  const { mount } = await loader.ssrLoadModule(RERENDERING_SHIM);
++  const first = { studentId: 's-1', sourceId: 'f-1' }, second = { studentId: 's-2', sourceId: 'f-2' };
++  const students = [{ id: 's-1', displayName: 'Arden Fernhill', classId: 'c-1' }, { id: 's-2', displayName: 'Oakley Garza', classId: 'c-1' }];
++  const saved = async (openedMeanwhile, { from = first, choose = null, fails = false } = {}) => {
++    let openFor = from; let answer; let refuse;
++    const props = () => ({ students, classes: [{ classId: 'c-1' }], sourceAction: openFor, onClose: (change) => { openFor = change(openFor); }, onRecordContact: () => new Promise((done, failed) => { answer = done; refuse = failed; }) });
++    const view = mount(Form, props());
++    if (choose) findElement(view.output, (node) => node?.type === 'select').props.onChange({ target: { value: choose } });
++    const saving = findElement(view.output, (node) => node?.type === 'form').props.onSubmit({ preventDefault() {} });
++    if (openedMeanwhile) { openFor = openedMeanwhile; view.update(props()); }
++    if (fails) refuse(new Error('No connection.')); else answer({});
++    await saving; return openFor;
++  };
++  assert.equal(await saved(null), null);
++  assert.equal(await saved(second), second);
++  assert.equal(await saved(null, { choose: 's-2' }), first, 'a contact with another family does not end it');
++  assert.equal(await saved(null, { fails: true }), first, 'nor one that was not saved');
 +});
 diff --git a/tests/platform/contactFormEmptiesAtThePress.test.mjs b/tests/platform/contactFormEmptiesAtThePress.test.mjs
 new file mode 100644
