@@ -10,6 +10,7 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 
 | Patch | sha256 | Base | Tree | Verdict |
 | --- | --- | --- | --- | --- |
+| The second joined set, mended: `92c7fee40ce2..692792e8d1e6` (asked by the integrator) | head `692792e8d1e6` | the head I gave NOT YET, `92c7fee40ce2` | `d1b7a5b3fa03` (read here) | **TAKE: the fault is mended, and my NOT YET is lifted.** Two commits, 11 test files, no program line. The worksheet helper reads our own test lessons too. The one lowered floor, 812 to 802 parts with choices for a viewer, is my count exactly: 1,624 on set C alone, 1,604 now. The ten files: 75 pass and 9 fail before, 84 of 84 after. I had missed two of the nine red tests in my first run (hundred-and-eighteenth round) |
 | Live Challenge files 1 to 13 on the second joined set (lane at `ce17d5f62`) | 1 `444f871377a6`, 2 `a4b09980c6a6`, 3 `998af891bf09`, 4 `a079afd795d2`, 5 `b5ebaea716a2`, 6 `33479f0c04c0`, 7 `f1ceb84a925d`, 8 `208655baea42`, 9 `67c334803c71`, 10 `1c4b4ef28e46`, 11 `eb9889927008`, 12 `d02e7c593435`, 13 `470cb1043755` | the second set's head `92c7fee40ce2` (tree `4332f4695177`) | every tree as the lane's table; end `75f9d7295739` | **TAKEs stand for 1 to 7, 10, 11 and 12; 13 (tags with a name, "of the 4 who answered"): TAKE.** Only one test in file 2 differs from the cuts I held. Ledger 0 after each file and over all. Lint 0. Gzip first load, files 1 to 12 together: student Home +94, teacher Home +378, sign-in 0; file 13 adds 0. The base itself is NOT YET by my hundred-and-fifteenth round, for a fault that is not this lane's (hundred-and-seventeenth round) |
 | New student view, the landing set cut again (places lane at `30b5ff738`): 31 patches, groups 2 to 9 | every sha256 as the lane's README; new: 67 `2199082be251…`, 68 `e6dd6acc9d1a…`, `950-join.diff` `13f01749aa8b…` | main `c87620a6588f` | every tree as the README: group 2 to 4 `cc4a79aa62f9`, 5 `63292a93cef4`, 6 `5234a010926b`, 7 `2c7e64fac0d5`, 8 `93855fded529`, 9 `ecb54cbe2cd4` | **Groups 2 to 4: TAKE stands** (46 and 47 audit eight's). **67: TAKE. 68: TAKE, with a note: no check goes red if its rule comes back.** Groups 5 and 7 to 9: same lines as I took. Switched-off build identical to main (813 files) after group 4 and after group 9. Ledger 0 group by group, not from main after group 5 (hundred-and-sixteenth round) |
 | The second joined set of 25 December, `claude/pr-second-set-25-december`: what the joining could have broken (asked by the integrator) | head `92c7fee40ce2` | #1013's head `6a770f227557` | `4332f4695177` (read here) | **NOT YET: one fault from the joining.** Seven tests in four of set C's worksheet test files are red on the joined tree and green on set C alone (38 of 38). Blank-submit's patch 5 removes two lesson files from `teacher-import-jsons/` (their replacements are in `tests/fixtures/lessons/`), and set C's tests count sheets and questions from that folder: 165 sheets where 171 are asked, 89 questions where 91. The rest of the joining is right (hundred-and-fifteenth round) |
@@ -7540,6 +7541,34 @@ per file and in bytes before compression; I did not measure file by file.
 **Not checked:** files 8 and 9 (not mine); a browser on this base, file 13's class screen among them; the
 emulator; a full suite. The base is NOT YET by my round above, for seven worksheet tests that are not this
 lane's.
+
+## Hundred-and-eighteenth round, 25 December: the second joined set, mended
+
+Asked by the integrator: the difference `92c7fee40ce2..692792e8d1e6` on
+`claude/pr-second-set-25-december`, tree `d1b7a5b3fa03`. Two commits, 11 files, all under `tests/platform/`;
+no program line and no test title changes. Ledger from #1013's head 0; eslint 0 on the 11 files.
+
+1. **`everyQuestionIn` takes several folders.** The helper is unchanged but for that. The ten callers name
+   `teacher-import-jsons` and `tests/fixtures/lessons`. No other floor in those files moves.
+2. **`worksheetPrintsWhole`, 812 to 802.** My own count, by raising the floor out of reach and reading what
+   the test says: 1,624 parts with choices on set C's own tree, which is 2 x 812; 1,604 on the mended tree,
+   which is 2 x 802. The floor is still the exact count, so it is moved with the lessons, not loosened.
+3. **`worksheetPaperWords`, "old press".** Across both folders "press" comes twice: "The old press uses 7
+   milliliters of ink", and "press Enter" in an instruction, which the pattern still catches. "new press"
+   comes nowhere; the pattern lets it by too, which is a little wider than today's lessons need and still
+   narrow.
+4. **`choiceBoxKeysAreOptions`, grade 6 85 to 88 and grade 8 99 to 104.** Raised, and the test passes with
+   them.
+
+**Tests.** The ten test files changed: 75 pass and 9 fail on `92c7fee40ce2`; 84 of 84 on the mended head.
+Every worksheet, answer key and printed-page test file: 130 of 130.
+
+**My miss.** Nine tests were red on the head I read, not seven: `answerKeyAnswersEveryQuestion` and
+`choiceBoxKeysAreOptions` were not in the files my first run chose. The Live Challenge lane named them.
+
+**TAKE.** With this the joining of the second set has my word.
+
+**Not checked:** anything beyond this difference since round 115; the emulator; a browser; a full suite.
 
 ## A standing step from 23 December: workflow files must parse and keep their jobs
 
