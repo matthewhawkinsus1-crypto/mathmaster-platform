@@ -5,14 +5,34 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { RELEASE_FILE_PATHS, writeCourseReleaseFiles } from '../../scripts/build-course-path-release-v2.mjs';
 import { buildLengths, renderLengths } from '../../scripts/build-live-challenge-lengths.mjs';
 import { QUESTION_CLOCKS, SOLVER_RACE_CLOCKS } from '../../src/platform/liveChallenge/challengeLengths.js';
 import { challengeLengthLine } from '../../src/platform/liveChallenge/challengeLength.js';
 
 test('the table is the one the banks and the clock make today', () => {
   assert.equal(readFileSync(new URL('../../src/platform/liveChallenge/challengeLengths.js', import.meta.url), 'utf8'), renderLengths(buildLengths()),
-    'run node scripts/build-live-challenge-lengths.mjs');
+    'run npm run release:path:build (or, for the table alone, node scripts/build-live-challenge-lengths.mjs)');
+});
+
+test('the build every question-bank change needs brings the table up to date, and writes it only when it changed', () => {
+  // A bank change that ran its own build went red here on a table its author had never heard of.
+  assert.equal(RELEASE_FILE_PATHS.challengeLengths, fileURLToPath(new URL('../../src/platform/liveChallenge/challengeLengths.js', import.meta.url)));
+  const dir = mkdtempSync(join(tmpdir(), 'challenge-lengths-'));
+  try {
+    const paths = Object.fromEntries(['manifest', 'documents', 'browserManifest', 'challengeLengths'].map((name) => [name, join(dir, name)]));
+    writeFileSync(paths.challengeLengths, '// yesterday\'s table\n');
+    const build = () => writeCourseReleaseFiles({ manifest: { releaseId: 'r', courses: [], courseCounts: {} }, documents: [], freshBuildMetadata: () => ({ builtAt: 'now' }), paths });
+    assert.ok(build().written.includes(paths.challengeLengths));
+    assert.equal(readFileSync(paths.challengeLengths, 'utf8'), renderLengths(buildLengths()));
+    assert.ok(build().kept.includes(paths.challengeLengths), 'a deploy runs this build too: nothing new, nothing written');
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });
 
 test('Algebra II, ten questions, Regular: the owner\'s own words', () => {

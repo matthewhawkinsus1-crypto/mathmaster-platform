@@ -7,11 +7,12 @@
  *   node scripts/build-live-challenge-lengths.mjs          write the table
  *   node scripts/build-live-challenge-lengths.mjs --check  fail if it is stale
  *
- * tests/platform/liveChallengeLength.test.mjs runs the check, so a new bank or
- * a new rule for the clock cannot leave the table behind.
+ * `npm run release:path:build`, which every change to the question bank already
+ * needs, brings the table up to date too. tests/platform/liveChallengeLength.test.mjs
+ * runs the check, so a new rule for the clock cannot leave the table behind either.
  */
 import './lib/operatorLoadGuard.mjs';
-import { readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { carefulClockSecondsFor } from '../functions/shared/liveChallengeRoundTiming.mjs';
 import { liveChallengeEligible } from '../functions/shared/liveChallenge.mjs';
@@ -19,7 +20,7 @@ import { fitsTimedRound } from '../functions/shared/liveChallengeDifficulty.mjs'
 import { PACE_LABEL, PACE_SETTING_SECONDS } from '../functions/shared/liveChallengePace.mjs';
 import { SOLVER_RACE_DIFFICULTIES, SOLVER_RACE_FOCUS, planSolverRace } from '../functions/shared/solverRace.mjs';
 
-const OUT = fileURLToPath(new URL('../src/platform/liveChallenge/challengeLengths.js', import.meta.url));
+export const OUT = fileURLToPath(new URL('../src/platform/liveChallenge/challengeLengths.js', import.meta.url));
 const COURSES = ['algebra1', 'algebra2'];
 const PLANS = 8;
 
@@ -61,10 +62,17 @@ ${table('QUESTION_CLOCKS', courses)}
 ${table('SOLVER_RACE_CLOCKS', solverRace)}`;
 };
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
+/** Bring the table up to date. Writes only when it changed, so a deploy's predeploy never dirties the tree. */
+export const refreshLengths = (out = OUT) => {
   const next = renderLengths(buildLengths());
-  if (!process.argv.includes('--check')) writeFileSync(OUT, next);
-  else if (readFileSync(OUT, 'utf8') !== next) {
+  if (existsSync(out) && readFileSync(out, 'utf8') === next) return false;
+  writeFileSync(out, next);
+  return true;
+};
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  if (!process.argv.includes('--check')) refreshLengths();
+  else if (readFileSync(OUT, 'utf8') !== renderLengths(buildLengths())) {
     console.error('src/platform/liveChallenge/challengeLengths.js is stale. Run node scripts/build-live-challenge-lengths.mjs.');
     process.exit(1);
   }
