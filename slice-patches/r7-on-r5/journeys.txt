@@ -37,7 +37,7 @@ test_live-challenge-projector-privacy-browser exit=1 secs=39
 test_test-cycle-device exit=0 secs=19
 test_draft-persistence exit=1 secs=1
 DRIVERS DONE
-## the eight again, on the delivered tree
+## the eight again, with the stand-in (the cut before audit four's read; superseded by the last block)
 lineGraphGame exit=0 secs=307
 liveChallengeShellQa exit=0 secs=596
 graphFeatureRushGame exit=1 secs=393
@@ -47,3 +47,15 @@ test_class-rewards-browser exit=0 secs=8
 test_live-challenge-teaching-browser exit=0 secs=59
 test_live-challenge-projector-privacy-browser exit=0 secs=232
 DRIVERS DONE
+## the eight with a real district label, class rewards with its stand-in, and testCycleSecureWorkflowQa (not one of the 33), on the delivered tree (R7 977917ee)
+lineGraphGame exit=0 secs=334
+liveChallengeShellQa exit=0 secs=586
+graphFeatureRushGame exit=1 secs=398
+testCycleLifecycleQa exit=0 secs=95
+testCycleRichToolQa exit=0 secs=226
+test_class-rewards-browser exit=0 secs=13
+test_live-challenge-teaching-browser exit=0 secs=68
+test_live-challenge-projector-privacy-browser exit=0 secs=238
+testCycleSecureWorkflowQa exit=1 secs=21
+DRIVERS DONE
+# graphFeatureRushGame: its one base finding (inequality-phones). testCycleSecureWorkflowQa: 66 checks pass, then page.setViewportSize window error, as on main.
