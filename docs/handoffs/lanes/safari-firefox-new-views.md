@@ -19,6 +19,8 @@ If the zoom patch lands before the rail patch, use `TEACHER-RAIL-SCROLLS-AFTER-I
 
 **Ran on that tree:** ledger from the base over the set, exit 0; lint, exit 0; eleven test files nearest the change, 121 of 121; first load by content, 0, 0 and 0. The 483 platform test files that read a changed file or the whole source: 4,798 tests, 4,798 pass. **Running:** 15 of CI's browser jobs, `polish-screens` among them.
 
+**#1013's head moved to `6a770f227557`** (25 December, 19:12 UTC): one line of one integration test, `secureTestQuestions.test.mjs`, which none of my patches touches. All six apply there unchanged, same sha256; trees, each alone: row press `c7f7361753c8`, zoom `d3eb2013d1f6`, rail `8d092a9a627a`, attendance `7d222efcca95`, download `a93ebb03027d`, drag `260e9c1ccd9e`; all six `282cff86aa4e`, ledger 0. Nothing else was run again there; the browser jobs finish on `a76dcb98a92a`. Passed so far: `pass3-live-challenge-shell`, `student-runtime-2`.
+
 **The first four are row 11 of set A** (finisher: the accessibility lane). **The student-polish audit has read all six on this base: TAKE** (25 December, 18:33 UTC, by message). **The last two are not READY:** their jobs are running. The jobs that were running for them on `main` were stopped with this change of base; of those nine, `pass3-live-challenge-shell`, `student-runtime-4` and `teacher` had passed on `fc25d0f2b513`. `PastedRosterDialog.jsx` is still left to #885.
 
 ## NOBODY HAS SEEN ANY OF THESE PATCHES IN A REAL SAFARI OR FIREFOX (25 December, 18:13 UTC)
