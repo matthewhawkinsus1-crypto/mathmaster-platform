@@ -2,6 +2,12 @@
 
 Newest first.
 
+## 2026-12-25, 16:25 UTC: the owner said yes to the last three; all eleven apply on main `ec2d0ec5700a`
+
+**Owner's answers, 16:22 UTC, group 13** (the lanes lead's board): **T12** Home's Grading card counts own retests (`03-HOME-CARD-OWN-RETESTS`); **T13** Grade Export "No final grade yet" and "This grade needs your review" (`GRADE-EXPORT-REASON-WORDS`, row 197); **T14** the line over the live monitor, with "to a timed one" (`PROCTOR-MONITOR-WORDS`, row 195). Each patch shows exactly its line. **Nothing of this lane is owner-gated any more;** the words "OWNER-GATED" in three notes are from before the answers.
+
+**Main is `ec2d0ec5700ad47fd8972fba3ffc81d9eded20b2`** (#1006, three files, none of this lane's). All eleven patches apply with the same sha256; ledger 0 each. The end tree with all eleven: `ff5a2553539e`, ledger 0 in one step, 340 own tests pass. **The browser list starts again on it;** the one before had only begun and counts for nothing. On `c1800e1ff8af`, the same ten patches on `bbd2fce5a9fd`: 2,783 of 2,783 tests of the 248 files that read a changed file.
+
 ## 2026-12-25, 16:22 UTC: audit three: all ten stand
 
 **Audit three, 16:22 UTC, in full:** "main bbd2fce5a9fd: all ten stand; table at the top of my page. "Question pattern" is no more than each check tests, and truer than "kind of question". The edited browser checks: new copies pass, main's copies are red only at the words, and my breaks turn the new ones red. HOME-CARD-OWN-RETESTS 85a25395d651: TAKE once the owner says yes. GRADE-EXPORT-REASON-WORDS waits for him too. Two things: the evidence lane's SET-2 test presses "Full JSON"; whichever of you lands second changes that word. HEADINGS must land with WHAT-SET-A-LEAVES. Still yours: the CI jobs."
