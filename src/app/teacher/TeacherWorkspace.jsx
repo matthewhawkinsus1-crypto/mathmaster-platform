@@ -32,6 +32,7 @@ import { assignmentFolderMatches, titleOrFolderMatches } from '../../assignmentF
 import { isLibraryAssignment } from '../../assignmentDestinations';
 import { getStoredSectionVariantModes, storedAssignmentToV5 } from '../../platform/contract/storedAssignmentV5.js';
 import { exitTicketTimingShown } from '../../platform/assessment/exitTicketTimingSetting.js';
+import { YourSchoolFacts } from '../../platform/admin/yourSchoolFacts.js';
 import { rigorComparability } from '../../platform/teacher/gradeEvidence.js';
 import { toDateTimeLocalInputValue } from '../student/assignmentRuntimeHelpers.js';
 import { CLASS_SCOPED_TABS } from '../screenScopes.js';
@@ -587,7 +588,7 @@ export default function TeacherWorkspace({
   if (teacherWorkspaceMode === 'administration' && rootAdminUiEligible) {
     if (administration.failure) throw administration.failure;
     if (administration.module) {
-      return administration.module.renderAdministration({
+      const administrationScreen = administration.module.renderAdministration({
       AssignmentAiHealth,
       ClassesAdmin,
       PathCoverageAudit,
@@ -616,6 +617,8 @@ export default function TeacherWorkspace({
       setWeeklyPathGoalSnapshotsByStudent,
       user,
       });
+      if (globalThis.__YOUR_SCHOOL__) return <YourSchoolFacts value={{ classSchedule, gradingPeriodSettings, now }}>{administrationScreen}</YourSchoolFacts>;
+      return administrationScreen;
     }
     return (
       <div style={{ fontFamily: '"Segoe UI", sans-serif', backgroundColor: 'var(--mm-surface-control)', minHeight: '100vh', padding: '20px' }}>

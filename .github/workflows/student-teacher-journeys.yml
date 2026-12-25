@@ -420,6 +420,16 @@ jobs:
         env:
           PLAYWRIGHT_MODULE: playwright
         run: node tests/browser/teacherWorkflow/questionBenchJourneys.mjs
+      # Its switch is off in the app, so it has a server of its own with the switch on.
+      - name: Administration's "Your school", switched on, shows facts and counts and nobody
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+          TEACHER_HARNESS_ORIGIN: http://127.0.0.1:5293
+        run: |
+          npx vite --config tests/browser/teacherWorkflow/yourSchool.vite.config.mjs --host 127.0.0.1 --port 5293 --strictPort >/tmp/your-school-harness.log 2>&1 &
+          for i in {1..120}; do curl -fsS http://127.0.0.1:5293/tests/browser/teacherWorkflow/index.html >/dev/null && break; sleep 1; done
+          node tests/browser/teacherWorkflow/yourSchoolJourneys.mjs || { cat /tmp/your-school-harness.log; exit 1; }
       - name: Held Recovery — a question MathMaster could not grade
         if: ${{ !cancelled() }}
         env:

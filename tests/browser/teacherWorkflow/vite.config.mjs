@@ -42,6 +42,8 @@ export default defineConfig({
       // The student's own TEAMS grades, from the contract's fixture, when a
       // page asks for them with `&teamsGrades=` (fakeMyTeamsGradesService.js).
       [path.join(root, 'src/services/myTeamsGradesService.js'), path.join(here, 'fakeMyTeamsGradesService.js')],
+      // The demo school's name, for `&demo=1` ("Your school", in Administration).
+      [path.join(root, 'src/platform/admin/schoolIdentity.js'), path.join(here, 'fakeSchoolIdentity.js')],
       // What the current district has, for `&district=plain` (plainDistrict.js).
       [path.join(root, 'src/platform/district/districtProfile.js'), path.join(here, 'plainDistrictSwitches.js')],
       [path.join(root, 'src/platform/district/districtLaterScreens.js'), path.join(here, 'plainDistrictLater.js')],

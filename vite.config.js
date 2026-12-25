@@ -4,6 +4,7 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { preloadOnlyWhatIsMissing } from './scripts/lib/modulePreload.mjs'
 import { TEACHER_GUIDES } from './src/platform/teacher/guides/teacherGuidesSwitch.js'
+import { YOUR_SCHOOL } from './src/platform/admin/yourSchoolSwitch.js'
 import { MOVING_EXPLANATIONS } from './functions/shared/learningDesignSwitches.mjs'
 import { CLASSWORK_NOTES } from './functions/shared/learningDesignSwitches.mjs'
 import { BROWSER_CARRIES_DISTRICT, QUERIES_ASK_BY_DISTRICT } from './src/platform/district/browserCarriesDistrict.js'
@@ -58,6 +59,8 @@ export default defineConfig(() => {
       'globalThis.__NEW_STUDENT_VIEW__': JSON.stringify(NEW_STUDENT_VIEW),
       // Teacher help (src/platform/teacher/guides/teacherGuidesSwitch.js), OFF as shipped.
       'globalThis.__TEACHER_GUIDES__': JSON.stringify(TEACHER_GUIDES),
+      // Administration's "Your school" page (src/platform/admin/yourSchoolSwitch.js), OFF as shipped.
+      'globalThis.__YOUR_SCHOOL__': JSON.stringify(YOUR_SCHOOL),
       // Calculator technique items (functions/shared/learningDesignSwitches.mjs), OFF
       // as shipped: the tool and every technique branch fold out of the build.
       'globalThis.__CALCULATOR_TECHNIQUES__': JSON.stringify(CALCULATOR_TECHNIQUES),
