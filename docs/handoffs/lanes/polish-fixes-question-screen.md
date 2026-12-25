@@ -1,5 +1,9 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
+## 25 Dec, 18:57 UTC: audit two's TAKE on the eleven stands once its other jobs are green
+
+- **Audit two, 18:57 UTC, in full:** "AUDIT TWO: yes, my TAKE on the eleven eb9784258a54 (tree 4030d2a2fabd) stands once its other jobs are green on #1013's head. The reds are not yours: those words come only from the notice for Back in a Test (useStudentBrowserHistory.js:125), which your set does not touch, and the base shows them too. Pass over that step only for those two checks; any other red in it counts."
+
 ## 25 Dec, 18:57 UTC: the shared rig's cure on the new base is not needed for these jobs
 
 - **From the lanes lead, 18:44 UTC, in short:** on `3ddc815015ae` run `npm ci` in `functions/` first (done here before any browser job), and the shared rig needs `RIG-MADE-UP-ADMINISTRATOR.patch` (sha256 `18a5faafce7c`) to start its emulators.
