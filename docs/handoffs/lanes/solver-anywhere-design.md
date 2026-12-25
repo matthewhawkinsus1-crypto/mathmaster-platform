@@ -11,6 +11,12 @@ Deliverable: `docs/plans/2026-12-20-solver-on-any-question-design.md` and static
 
 **The lead's question: the third skipped test in my platform runs.** It is `tests/platform/kGrading_classroomRegradePlan.test.mjs:507`, "the stored shapes and the old verdicts are the pre-K code's own". It is skipped with "commit 4dc216e is not in this clone": it checks its fixtures against that old commit (`PRE_K_COMMIT`, `tests/platform/helpers/classroomRegradeFixtures.mjs:34`), and this container's clone is shallow (`git rev-parse --is-shallow-repository` is `true`; `git cat-file -t 4dc216e` fails). It is the environment, not the slice: the same three skips appear in every one of my runs (3a, 3b and slice 4). The other two are `real callable transaction: approved grade, canonical export, receipt, reversal and denial agree` and `real callable uses canonical Challenge credit without attempts and preserves a fully waived missing grade`, which are presumably the two your runs also skip.
 
+## CLAIM, 25 Dec, 22:32 UTC: polish row 711, "0 of 48 skills mastered" under "Can't reach MathMaster right now"
+
+- **CLAIM: row 711,** My Math Path when the student's record cannot be read. Files: `src/components/student/MyMathPathApp.jsx`, `StudentLearningPath.jsx`, and the Mastery Overview and Progress tabs if they say the same. Shared by both student views and by the teacher's read-only view. The polish fixes lane's `PRACTICE-NOT-CHECKED` changes other lines of the first file; this is built to sit beside it.
+- **Looked at first and left: row 713** (typed mathematics in worked solutions). The cause is the text in the question bank, not the screen: by a rough count, 89 of 364 Algebra I and 171 of 332 Algebra II worked solutions have a line of mathematics typed as plain letters, and up to 75 and 116 many-part questions have an answer line that gives fewer parts than were asked. The answer-checker survey lane has patches waiting on those files, and the bank must be published again. It is a content piece for one lane, in batches.
+- **Also asked by the lead, 22:20:** `app-urls` (with `testInClassJourneys`) and `polish-screens` with the fourteen on `a76f6c2ec6d0`, tree `5507d0f83f22`: running since 22:19, `$S/ci/rig-14.log`.
+
 ## BASE NOW, 25 Dec, 20:00 UTC: `92c7fee40ce2` (the second joined set), by the lead's word
 
 - **The letter pair is in it** (set E). #1013 has merged; main is `c87620a6588f`.
