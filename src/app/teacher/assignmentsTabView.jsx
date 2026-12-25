@@ -23,6 +23,7 @@ import { SMART_VIEWS } from '../../assignmentSmartViews';
 import { isLibraryAssignment } from '../../assignmentDestinations';
 import { getStoredAssignmentQuestions, getStoredAssignmentTypeProjection, getStoredAssignmentVariantMode, getStoredSectionVariantModes } from '../../platform/contract/storedAssignmentV5.js';
 import { contentVersionOf, contentVersionLabel, latestCurrentLibraryRelease } from '../../platform/assignments/assignmentContentVersion.js';
+import { questionRepairLines } from '../../platform/assignments/repairedLessonStudents.js';
 import { formatDueDate, formatLateDueDate } from '../student/assignmentRuntimeHelpers.js';
 import { isTestCycleAssignment } from '../../platform/assessment/testCycle.js';
 import NewViewPart from './newViewPart.jsx';
@@ -264,6 +265,10 @@ export function renderAssignmentsTab(scope) {
                         <div style={{ marginTop: '7px', color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.55 }}>{includedQuestionIndices.length} included question{includedQuestionIndices.length === 1 ? '' : 's'}{canonicalQuestions.length !== includedQuestionIndices.length ? ` · ${canonicalQuestions.length - includedQuestionIndices.length} excluded` : ''} · {isLibraryAssignment(assignment) ? 'Not assigned to a class' : `Classes: ${(assignment.assignedClassIds || []).map((classId) => classesById[classId]?.name || classesById[classId]?.period).filter(Boolean).join(', ') || (assignment.assignedClassPeriods || []).join(', ')}`}<br />{isLibraryAssignment(assignment) ? 'No due date yet' : `Due ${formatDueDate(assignment)} · Late close ${formatLateDueDate(assignment)}`} · {affectedStudents === null
                           ? 'progress, grades and live activity in its details'
                           : `${affectedStudents} student record${affectedStudents === 1 ? '' : 's'}`}{nv && contentVersionOf(assignment) > 1 && ` · version ${contentVersionOf(assignment)}`}{nv && hasSectionVersions && ' · different by class level'}</div>
+                        {/* Every teacher of the lesson reads who repaired a question, when and for how many (Q415). */}
+                        {questionRepairLines(assignment).map((line) => (
+                          <div key={line.key} data-question-repair-line={assignment.id} style={{ marginTop: '5px', color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.55, overflowWrap: 'anywhere' }}>{line.text}</div>
+                        ))}
                       </div>
                       <AssignmentCardMenu
                         ariaLabel={`More actions for ${assignment.title}`}

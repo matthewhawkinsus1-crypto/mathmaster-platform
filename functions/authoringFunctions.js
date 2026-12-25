@@ -1884,6 +1884,8 @@ exports.repairCollapsedQuestions = onCall(withCallerDistrict("repairCollapsedQue
     throw new HttpsError("permission-denied", "A verified teacher email is required to repair a live assignment.");
   }
   const isRoot = Boolean(authLib.isRootAdminEmail(actorEmail));
+  const spokenName = String(request.auth?.token?.name || "").replace(/\s+/g, " ").trim().slice(0, 80);
+  const repairerName = spokenName && !spokenName.includes("@") ? spokenName : null;
   const db = getFirestore();
   const shared = await collapsedQuestionRepair();
   const eventRef = db.collection("assignmentVersionEvents").doc();
@@ -1984,6 +1986,8 @@ exports.repairCollapsedQuestions = onCall(withCallerDistrict("repairCollapsedQue
           eventId: eventRef.id,
           at: repairedAt,
           byUid: request.auth.uid,
+          // The name on the sign-in, for the line the lesson's other teacher reads; never an address.
+          byName: repairerName,
           sourceAssignmentId,
           questionIds: repairedQuestionIds,
           questionIndices: repairedQuestionIndices,

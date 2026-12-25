@@ -66,6 +66,26 @@ works as it does without the line, and the record could be altered by a
 teacher who can edit the lesson. `tests/rules/questionRepairRecordRules.test.mjs`
 holds both files: with the line taken out of either, it fails.
 
+## What the lesson's other teacher reads (the owner's Q415)
+
+The record on the lesson now carries the name on the repairer's sign-in
+(`byName`; never an address: a name that holds one is stored as none), beside
+the sign-in id. The Assignments list says it under the lesson, to every teacher
+who sees the lesson there: "A question was repaired from the original on
+Dec 20, 2026, 9:04 AM by Ms. Lee. 3 students had work on this assignment and
+got fresh attempts on that question." A record with no name says "a teacher of
+this lesson"; with no student, "No student had work on this assignment."
+(`questionRepairLines`, `src/platform/assignments/repairedLessonStudents.js`).
+The time is in the reader's own time zone. These are new words on a screen:
+owner-gated. The module is still loaded only with code asked for on demand.
+
+Three things the line does not know. A lesson created with a made-up record
+(see the known limits) would show that record's made-up name. After the way
+back is run, the line still says the students got fresh attempts: the record
+of the run is not changed by putting the copies back. And when the root
+administrator runs it from a sign-in with no name, "a teacher of this lesson"
+is not quite true.
+
 ## What the check is worth
 
 It is a check of shape, not of history. A teacher who may edit the lesson can
@@ -133,8 +153,9 @@ newer functions: it makes its own two writes and never calls the new one.
 - A student's record stored as a list is written back as a map by the same
   numbers, every answer in it; a stored value that is no record at all is
   left as it is and not counted.
-- The record on the lesson can be read by anyone who can read the lesson. It
-  holds a sign-in id, not a name or address.
+- The record on the lesson can be read by anyone who can read the lesson, a
+  student of it included. It holds a sign-in id and the repairer's name, never
+  an address.
 - The in-place question keeps every other field of the lesson exactly as
   stored. The browser's older path rewrote the whole lesson in its normal
   form; this one changes only the repaired questions.

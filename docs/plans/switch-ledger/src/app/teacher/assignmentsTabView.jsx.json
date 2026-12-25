@@ -21,5 +21,7 @@
 {"key":"c344a58e7493e872","at":"+187","box":"a","what":"NEEDS THE OWNER'S YES, not yet given: a visible change. Library, Assign to class, with a class selected: the lesson being assigned stays in the Assignments list until its class and date boxes are closed, and is counted there; before, the list was empty. Test: tests/browser/teacherWorkflow/journeys.mjs, journey L"},
 {"key":"c9291a8ba950f630","at":"+184","box":"a","what":"Q503, new teacher view only (classic is unchanged): \"Select all\" is plain, with the folded groups small beside it; notes/new-view-names-and-buttons.md"},
 {"key":"cfb2bb48978f4f02","at":"+368","box":"a","what":"NEEDS THE OWNER'S YES, not yet given: a visible change. Library, Assign to class, with a class selected: the lesson being assigned stays in the Assignments list until its class and date boxes are closed, and is counted there; before, the list was empty. Test: tests/browser/teacherWorkflow/journeys.mjs, journey L"},
+{"key":"d381915e0a58ad66","at":"+267,4","box":"a","what":"Question repair, Q415: the Assignments list says who repaired a question, when and for how many, under the lesson. The owner's yes to Q550"},
+{"key":"d52ec1485d2dfa89","at":"+26","box":"d","what":"Question repair, Q415: the import of the line's words"},
 {"key":"d860a607c523aada","at":"+138,3","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on: the shared filter, and plain words in place of internal badges. nv is null in the classic view, which draws the same card and filter line as before"}
 ]

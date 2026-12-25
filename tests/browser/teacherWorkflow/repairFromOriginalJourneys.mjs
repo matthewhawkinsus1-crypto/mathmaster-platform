@@ -15,6 +15,7 @@
 //       work on every other lesson
 //   P4  a student of the lesson with no work on it is not written to
 //   P5  the screen asks the server once, naming only the lesson and its source, and writes nothing itself
+//   P6  the lesson's row says who ran the repair, when and for how many students
 //
 // Exit code 1 on any finding. Screenshots in tests/browser/artifacts/repairFromOriginal/.
 import { mkdirSync } from 'node:fs';
@@ -137,10 +138,17 @@ expect('P4', after.untouchedNow === seeded.untouchedBefore, 'a student with no w
 expect('P5', JSON.stringify(after.requests) === JSON.stringify([{ assignmentId: 'a-collapsed', sourceAssignmentId: 'a-original' }]), `the server was asked ${JSON.stringify(after.requests)}`);
 expect('P5', after.screenWrites.length === 0, `the screen itself wrote ${JSON.stringify(after.screenWrites)}`);
 
+// P6 ----------------------------------------------------------------------
+// The lesson's row says who ran it, when and for how many, to whoever opens the list (the owner's Q415).
+const repairLine = await page.locator('[data-question-repair-line="a-collapsed"]').allInnerTexts();
+expect('P6', repairLine.length === 1 && /^A question was repaired from the original on .+ by Ms\. Harness\. 1 student had work on this assignment and got fresh attempts on that question\.$/.test(repairLine[0] || ''),
+  `the lesson's row says ${JSON.stringify(repairLine)}`);
+expect('P6', (await page.locator('[data-question-repair-line="a-original"]').count()) === 0, 'the original, never repaired, says a repair');
+
 await browser.close();
 if (findings.length) {
   console.log(`${findings.length} finding(s):`);
   for (const finding of findings) console.log(`  ${finding}`);
   process.exit(1);
 }
-console.log('"Repair Corrupted Question from Original" clears the repaired question for the student who had work on it: P1 to P5 passed.');
+console.log('"Repair Corrupted Question from Original" clears the repaired question for the student who had work on it: P1 to P6 passed.');

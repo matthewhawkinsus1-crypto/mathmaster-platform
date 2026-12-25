@@ -123,7 +123,9 @@ const refusedAndNothingWritten = async (world, request, code, pattern) => {
 test('a shared lesson: the teacher of one class repairs it for every student of the lesson', async () => {
   const world = await seed('shared');
   const before = await stored(world);
-  const result = await call(teacherRequest(data(world), T1));
+  const named = teacherRequest(data(world), T1);
+  named.auth.token.name = '  Ms.   Ada  Lee ';
+  const result = await call(named);
   assert.deepEqual({ ...result, eventId: 'x' }, {
     applied: true, assignmentId: world.lessonId, sourceAssignmentId: world.sourceId, eventId: 'x', assignmentRevision: 4, repairedQuestionIds: ['g1'], affectedStudentCount: 2,
   });
@@ -140,7 +142,7 @@ test('a shared lesson: the teacher of one class repairs it for every student of 
   // The record its other teacher can read: who (a sign-in id), when, how many. No address, no student.
   assert.equal(after.lesson.questionRepairs.length, 1);
   const record = after.lesson.questionRepairs[0];
-  assert.deepEqual({ ...record, at: 'x' }, { eventId: result.eventId, at: 'x', byUid: `uid-${T1}`, sourceAssignmentId: world.sourceId, questionIds: ['g1'], questionIndices: [1], students: 2 });
+  assert.deepEqual({ ...record, at: 'x' }, { eventId: result.eventId, at: 'x', byUid: `uid-${T1}`, byName: 'Ms. Ada Lee', sourceAssignmentId: world.sourceId, questionIds: ['g1'], questionIndices: [1], students: 2 });
   assert.ok(Date.parse(record.at) > 0);
   assert.doesNotMatch(JSON.stringify(record), /cqr-shared-s-|[Ee]mail/);
   assert.doesNotMatch(JSON.stringify({ ...record, byUid: '' }), /@/, 'no address (this harness makes a sign-in id from one; the record holds the id only)');
@@ -183,6 +185,21 @@ test('a shared lesson: the teacher of one class repairs it for every student of 
 
   // A second run finds nothing collapsed: refused, and no record is emptied twice.
   await refusedAndNothingWritten(world, teacherRequest(data(world), T2), 'failed-precondition', /No question of this assignment is the collapsed form/);
+});
+
+test('the name on the record is the sign-in\'s name and never an address: no name, or an address given as a name, stores none', async () => {
+  const stored = async (name, given) => {
+    const world = await seed(name);
+    const request = teacherRequest(data(world), T1);
+    if (given !== undefined) request.auth.token.name = given;
+    await call(request);
+    return (await db.collection('assignments').doc(world.lessonId).get()).data().questionRepairs[0];
+  };
+  assert.equal((await stored('no-name')).byName, null);
+  const address = await stored('address-name', T1);
+  assert.equal(address.byName, null);
+  assert.doesNotMatch(JSON.stringify({ ...address, byUid: '' }), /@/);
+  assert.equal((await stored('long-name', 'A'.repeat(200))).byName.length, 80);
 });
 
 test('the colleague may run it as well, and so may the root administrator', async () => {

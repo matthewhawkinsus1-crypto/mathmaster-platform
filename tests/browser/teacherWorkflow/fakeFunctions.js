@@ -369,7 +369,7 @@ const handlers = {
     harnessStore.update(`assignments/${data.assignmentId}`, {
       sections: lessonWithRepairs(lesson, repairs),
       assignmentRevision: Number(lesson.assignmentRevision || 1) + 1,
-      questionRepairs: [...(lesson.questionRepairs || []), { eventId: `fake-${Date.now()}`, at: new Date().toISOString(), byUid: 'harness-teacher', sourceAssignmentId: data.sourceAssignmentId, questionIds: repairs.map((repair) => repair.questionId), questionIndices: indices, students: rows.length }],
+      questionRepairs: [...(lesson.questionRepairs || []), { eventId: `fake-${Date.now()}`, at: new Date().toISOString(), byUid: 'harness-teacher', byName: 'Ms. Harness', sourceAssignmentId: data.sourceAssignmentId, questionIds: repairs.map((repair) => repair.questionId), questionIndices: indices, students: rows.length }],
     });
     rows.forEach(({ key, row }) => {
       const classwork = { ...row.classworkGradesByAssignment };
