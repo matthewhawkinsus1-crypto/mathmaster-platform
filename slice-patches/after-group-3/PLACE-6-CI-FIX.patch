@@ -1,0 +1,101 @@
+diff --git a/docs/plans/switch-ledger/src/MathInput.jsx.json b/docs/plans/switch-ledger/src/MathInput.jsx.json
+index 2891b189a4e78b213db4597ef21e9e1522b12e91..85fd4d93cb536f29e4348a56a7875c74785ebfde 100644
+--- a/docs/plans/switch-ledger/src/MathInput.jsx.json
++++ b/docs/plans/switch-ledger/src/MathInput.jsx.json
+@@ -1,5 +1,6 @@
+ [
++{"key":"96a4e8006cb9a553","at":"+878","box":"a","what":"THE OWNER'S YES IS Q476. F39: the answer box's edge is a name high contrast can change"},
++{"key":"bb5e218b5b97e365","at":"+899","box":"a","what":"THE OWNER'S YES IS Q476. F39: that name's own colour, the blue the edge has always had"},
+ {"key":"d33951c0c57e1246","at":"+30","box":"a","what":"Waits for the owner: a box with the number keypad keeps the words typed in it (row 335)."},
+-{"key":"dce1aa62fe345c2b","at":"+876","box":"a","what":"NEEDS THE OWNER'S YES. The same change as the rest of this file"},
+ {"key":"fafb936cfcef66fc","at":"+534,2","box":"a","what":"Waits for the owner: a box with the number keypad keeps the words typed in it (row 335)."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/student/PathSessionPlayer.jsx.json b/docs/plans/switch-ledger/src/components/student/PathSessionPlayer.jsx.json
+index 2d0ff221b16b3839cd04c3f5e1f2df2af45140cd..ee5f42f13f376106ff07edd5a9f8d80a4b0c17b2 100644
+--- a/docs/plans/switch-ledger/src/components/student/PathSessionPlayer.jsx.json
++++ b/docs/plans/switch-ledger/src/components/student/PathSessionPlayer.jsx.json
+@@ -9,6 +9,7 @@
+ {"key":"988adedf91e97250","at":"+750","box":"a","what":"A wrong choice on My Math Path has no tick, for the owner's yes (notes/path-marked-choice.md)"},
+ {"key":"ababd8299398401d","at":"+140","box":"a","what":"A skill the class has not reached is Extra practice, not Review, the owner's words, Q451 (notes/not-reached-is-not-review.md)"},
+ {"key":"b248fac96f5563be","at":"+767,3","box":"a","what":"NEEDS THE OWNER'S YES. F3: room below the result when it is scrolled to, the height of the button bar over it"},
++{"key":"b294a01c88e3262c","at":"+522,4","box":"a","what":"THE OWNER'S YES IS Q476. F3: the result is scrolled clear of the button in an older Chrome too, which left the room for it out when it moved the keyboard there"},
+ {"key":"caedffcd1b3bde0a","at":"+436,2","box":"a","what":"NEEDS THE OWNER'S YES. F37: on My Math Path the server's list asks for the same root size"},
+ {"key":"cb5d933ea08403cb","at":"+88,2","box":"a","what":"The demo school names the skill, for the owner's yes (notes/demo-path-named.md)"},
+ {"key":"fa9e92b42166098f","at":"+640,7","box":"a","what":"A wrong choice on My Math Path has no tick, for the owner's yes (notes/path-marked-choice.md)"}
+diff --git a/src/MathInput.jsx b/src/MathInput.jsx
+index 6ba2fc041366dc4d76225f28e8680ff17244e418..cbcb263870f3cbc4846f75514b292ce735f4a1bc 100644
+--- a/src/MathInput.jsx
++++ b/src/MathInput.jsx
+@@ -875,7 +875,7 @@ export default function MathInput({
+     ? '#d93025'
+     : inputStatus === 'correct'
+       ? '#188038'
+-      : 'var(--mm-math-edge, #1a73e8)';
++      : 'var(--mm-math-edge)';
+ 
+   return (
+     <div
+@@ -896,6 +896,7 @@ export default function MathInput({
+         if (typingElsewhere) setFieldActive(false);
+       }}
+       style={{
++        '--mm-math-edge': '#1a73e8', // The field's own edge; high contrast gives the field another (App.css).
+         width: `min(100%, ${maxWidth}px)`,
+         maxWidth: '100%',
+         minWidth: 0,
+diff --git a/src/components/student/PathSessionPlayer.jsx b/src/components/student/PathSessionPlayer.jsx
+index 3811add407d2e4883bf92d8b546d6f8cb568fd78..c1dee4f2de408d74ea594df87b0f93ba43890104 100644
+--- a/src/components/student/PathSessionPlayer.jsx
++++ b/src/components/student/PathSessionPlayer.jsx
+@@ -519,7 +519,10 @@ export const PathSessionPlayer = ({
+   // short, and a student who submitted at the bottom of the card should not
+   // have to hunt for what the platform said back.
+   useEffect(() => {
+-    if (lastFeedback || lastGradingResult) feedbackRef.current?.focus?.();
++    if (!lastFeedback && !lastGradingResult) return;
++    // An older Chrome's own scroll on focus leaves out the room kept for the button when the words are already in the window.
++    feedbackRef.current?.focus?.({ preventScroll: true });
++    feedbackRef.current?.scrollIntoView?.({ block: 'nearest' });
+   }, [lastFeedback, lastGradingResult]);
+ 
+   // Once a response is correct, Enter becomes the same deliberate continue
+diff --git a/tests/browser/accessibilityFixes/cases/math-path.mjs b/tests/browser/accessibilityFixes/cases/math-path.mjs
+index ebb5578961a411540eaa99ec82f7c9103f393892..d950e2d3d9c6226ab45466000e3c1a6c1d05e9e6 100644
+--- a/tests/browser/accessibilityFixes/cases/math-path.mjs
++++ b/tests/browser/accessibilityFixes/cases/math-path.mjs
+@@ -30,7 +30,20 @@ export default [
+       const heights = [560, 600, 633, 681, 768];
+       const covered = [];
+       for (const height of heights) covered.push(await read(height));
+-      return [covered.every((part) => part === 0), heights.map((height, index) => `${covered[index]}% hidden at ${height}`).join(', ')];
++      // An older Chrome (140, as in CI) does not scroll on focus when the words are in the window already, button over them or not.
++      await page.addInitScript(() => {
++        /* eslint-disable no-undef */
++        const { focus } = HTMLElement.prototype;
++        HTMLElement.prototype.focus = function focusAsBefore(options) {
++          const box = this.getBoundingClientRect();
++          focus.call(this, box.top >= 0 && box.bottom <= innerHeight ? { ...options, preventScroll: true } : options);
++        };
++        /* eslint-enable no-undef */
++      });
++      const older = [];
++      for (const height of heights) older.push(await read(height));
++      const said = (parts) => heights.map((height, index) => `${parts[index]}% hidden at ${height}`).join(', ');
++      return [[...covered, ...older].every((part) => part === 0), `${said(covered)}; as an older Chrome scrolls: ${said(older)}`];
+     }),
+   },
+   {
+diff --git a/tests/browser/teacherWorkflow/familyListReloadJourneys.mjs b/tests/browser/teacherWorkflow/familyListReloadJourneys.mjs
+index 87df317362a6e85cab4386c6d1bc394bfde83c58..cd4be047c60f3d1384295bb242b5f44abddc2464 100644
+--- a/tests/browser/teacherWorkflow/familyListReloadJourneys.mjs
++++ b/tests/browser/teacherWorkflow/familyListReloadJourneys.mjs
+@@ -294,7 +294,8 @@ const journeyChoice = async (viewport, tag) => {
+ };
+ 
+ const journeySpent = async (viewport, tag) => {
+-  const student = '910005';
++  // Not 910005: that student is marked for inclusion, so their screen is decluttered and has no number buttons.
++  const student = '910004';
+   const { context, page, unimplemented } = await openStudent(`spent ${tag}`, student, viewport);
+   await page.goto(`${ORIGIN}/assignments/${ASSIGNMENT}/classwork/1?${studentQuery(student)}`, { timeout: 180000 });
+   await page.waitForFunction(() => /Find the slope/.test(document.querySelector('.mathmaster-question-stage')?.innerText || ''), null, { timeout: 60000 });
