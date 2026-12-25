@@ -12,22 +12,17 @@
 // role lives in a custom claim rather than in a Firestore document the client
 // could race, or a field in the payload.
 
+import identity from './rolePolicyIdentity.cjs';
+
 export const ROLE = Object.freeze({ STUDENT: 'student', TEACHER: 'teacher' });
 
 /**
- * The one account that may administer the platform.
- *
- * Declared here rather than in two hard-coded literals — `functions/lib/auth.js`
- * and `src/App.jsx` each carried their own copy — because the identity that
- * decides who can administer MathMaster must not be able to disagree with
- * itself. Deliberately not read from an environment variable: unsetting a
- * variable after rollout must never strand the platform with no administrator.
+ * Whether this is the address of the one account that may administer the
+ * platform. The identity is declared once, in rolePolicyIdentity.cjs, as a
+ * fingerprint. The browser does not load this module: it goes by the server's
+ * answer at sign-in (src/auth/administrator.js).
  */
-export const ROOT_ADMIN_EMAIL = 'matthew.hawkins@desotoisd.org';
-
-export const isRootAdminEmail = (value) => (
-  String(value ?? '').trim().toLowerCase() === ROOT_ADMIN_EMAIL
-);
+export const isRootAdminEmail = (value) => identity.isRootAdminEmail(value);
 
 /** Signed in at all. */
 export const isAuthenticated = (auth) => Boolean(auth && auth.uid);
@@ -45,16 +40,16 @@ export const isStudent = (auth) => (
  * The root administrator.
  *
  * Four things must agree, and the last one is the important one: the caller's
- * verified email must be the configured root administrator. Without it, anyone
+ * verified email must be the root administrator's. Without it, anyone
  * who ever obtained an `admin: true` claim — a stale token, a mistaken grant,
  * a bug in a future callable — would keep administrative power. With it, the
  * claims are a necessary condition and the identity is the sufficient one.
  */
-export const isRootAdmin = (auth, { rootAdminEmail }) => (
+export const isRootAdmin = (auth) => (
   isTeacher(auth)
   && auth.token?.admin === true
   && auth.token?.rootAdmin === true
-  && normalizeEmail(auth.token?.email) === normalizeEmail(rootAdminEmail)
+  && isRootAdminEmail(auth.token?.email)
 );
 
 const normalizeEmail = (value) => String(value ?? '').trim().toLowerCase();
@@ -71,8 +66,8 @@ export const ownsStudentRecord = (auth, studentId) => (
  * in the classes they are teacher of record for — and a student with no class
  * belongs to no teacher, so nobody but an administrator sees them.
  */
-export const canReadStudent = (auth, { student, classes = [], rootAdminEmail }) => {
-  if (isRootAdmin(auth, { rootAdminEmail })) return true;
+export const canReadStudent = (auth, { student, classes = [] }) => {
+  if (isRootAdmin(auth)) return true;
   if (ownsStudentRecord(auth, student?.studentId ?? student?.id)) return true;
   if (!isTeacher(auth)) return false;
   const classRecord = classes.find((entry) => entry.classId === student?.classId);
@@ -148,9 +143,9 @@ export const requiresRootAdmin = (operation) => ADMIN_ONLY_OPERATIONS.includes(o
  * Returns a reason rather than a boolean so the caller can map it onto the
  * right error code, and so a test can assert WHY something was refused.
  */
-export const authorizeRootAdmin = (auth, { rootAdminEmail }) => {
+export const authorizeRootAdmin = (auth) => {
   if (!isAuthenticated(auth)) return { allowed: false, reason: 'unauthenticated' };
-  if (!isRootAdmin(auth, { rootAdminEmail })) return { allowed: false, reason: 'not_root_admin' };
+  if (!isRootAdmin(auth)) return { allowed: false, reason: 'not_root_admin' };
   return { allowed: true, reason: null };
 };
 
@@ -161,7 +156,7 @@ export const authorizeRootAdmin = (auth, { rootAdminEmail }) => {
  * declared administrative is refused rather than quietly permitted — a new
  * callable has to be added to `ADMIN_ONLY_OPERATIONS` deliberately.
  */
-export const authorizeAdminOperation = (auth, { operation, rootAdminEmail }) => {
+export const authorizeAdminOperation = (auth, { operation }) => {
   if (!requiresRootAdmin(operation)) return { allowed: false, reason: 'unknown_operation' };
-  return authorizeRootAdmin(auth, { rootAdminEmail });
+  return authorizeRootAdmin(auth);
 };

@@ -566,14 +566,12 @@ async function requireRootAdmin(request) {
   // same place rather than trusting a value threaded through, so there is one
   // decision point and one definition of who the administrator is.
   const auth = request.auth ? { ...request.auth, token: { ...(request.auth.token || {}), email } } : null;
-  const decision = (await rolePolicy()).authorizeRootAdmin(auth, {
-    rootAdminEmail: authLib.ROOT_ADMIN_EMAIL,
-  });
+  const decision = (await rolePolicy()).authorizeRootAdmin(auth);
   if (!decision.allowed) {
     if (decision.reason === "unauthenticated") {
       throw new HttpsError("unauthenticated", "Sign in before making this administrative change.");
     }
-    // Name both addresses. The gate itself is unchanged — this is refused for
+    // Name the account they are on. The gate itself is unchanged — this is refused for
     // exactly the same reasons it always was — but "restricted to the root
     // administrator" gave someone on a second account no way to tell whether
     // they were on the wrong account or holding a stale token, so the honest
@@ -582,7 +580,7 @@ async function requireRootAdmin(request) {
     const signedInAs = email ? `You are signed in as ${email}.` : "You are signed in without a verified email address.";
     throw new HttpsError(
       "permission-denied",
-      `This action is restricted to the MathMaster root administrator (${authLib.ROOT_ADMIN_EMAIL}). ${signedInAs}`,
+      `This action is restricted to the MathMaster root administrator. ${signedInAs} Sign in with the administrator's account.`,
     );
   }
   return { uid: request.auth.uid, email };
@@ -1397,7 +1395,7 @@ async function requireClassTeacher(request, classId) {
   if (!classSnapshot.exists) throw new HttpsError("not-found", "That class no longer exists.");
   const email = callerEmail(request);
   const teacherOfRecord = String(classSnapshot.data()?.teacherOfRecord || "").trim().toLowerCase();
-  if (email !== authLib.ROOT_ADMIN_EMAIL && (!email || teacherOfRecord !== email)) {
+  if (!authLib.isRootAdminEmail(email) && (!email || teacherOfRecord !== email)) {
     throw new HttpsError("permission-denied", "Only the teacher of record for this class can review its persistence records.");
   }
   return { classSnapshot, email };

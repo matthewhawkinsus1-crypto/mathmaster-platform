@@ -22,12 +22,12 @@
 // Every switch is off as shipped; the first test holds that nothing here
 // changes then.
 
+import { ROOT_ADMIN_EMAIL } from '../support/standInAdministrator.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 
 import { FakeFirestore, fakeAdminAuth, runServerCallable } from './helpers/serverCallableHarness.mjs';
-import { ROOT_ADMIN_EMAIL } from '../../functions/shared/rolePolicy.mjs';
 import { CURRENT_DISTRICT_ID, DISTRICT_PROFILE_DATA } from '../../functions/shared/districtProfileData.mjs';
 import { DISTRICT_FIELD, accountRecordPathFor, standInDistrictProfilesForTest, standInDistrictTenancyForTest } from '../../functions/shared/districtTenancy.mjs';
 

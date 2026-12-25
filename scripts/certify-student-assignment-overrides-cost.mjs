@@ -31,6 +31,7 @@
 // real client modules, as 30/60 student devices and a teacher, under the real
 // rules — is measured by scripts/certify-student-controls-client-cost.mjs.
 import './lib/operatorLoadGuard.mjs';
+import { ROOT_ADMIN_EMAIL } from '../tests/support/standInAdministrator.mjs';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';
@@ -50,7 +51,6 @@ assert.ok(process.env.FIRESTORE_EMULATOR_HOST, 'Run this through firebase emulat
 const require = createRequire(path.join(repo, 'functions/index.js'));
 const harness = await import(pathToFileURL(path.join(repo, 'tests/integration/canonicalPersistenceHarness.mjs')).href);
 const { db, fns, runClassroomSync, studentRequest, teacherRequest } = harness;
-const { ROOT_ADMIN_EMAIL } = require('./shared/rolePolicyIdentity.cjs');
 const { rosterLinkDocumentId } = require('./lib/publication.js');
 const { buildDolAttemptGrant } = await import(pathToFileURL(path.join(repo, 'src/platform/assessment/assessmentRecovery.js')).href);
 // The measured class and lessons are this checkout's, whichever functions run.

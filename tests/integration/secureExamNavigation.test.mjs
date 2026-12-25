@@ -23,6 +23,7 @@
  *     reopening anything it already recorded.
  */
 
+import { ROOT_ADMIN_EMAIL } from '../support/standInAdministrator.mjs';
 import test, { after, before } from 'node:test';
 import assert from 'node:assert/strict';
 
@@ -35,7 +36,6 @@ import {
 } from './testCycleCertificationHarness.mjs';
 import { createRequire } from 'node:module';
 
-const { ROOT_ADMIN_EMAIL } = createRequire(import.meta.url)('../../functions/shared/rolePolicyIdentity.cjs');
 
 // This file's own copy of the certification fixture (CI08). `npm run
 // test:challenge-finish` runs it beside testCycleCertification, which owns the

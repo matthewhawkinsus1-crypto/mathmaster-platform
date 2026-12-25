@@ -12,6 +12,7 @@
 //   - in a wired file every create and set goes through the stamp, so a new
 //     write added there cannot forget it.
 
+import { ROOT_ADMIN_EMAIL } from '../support/standInAdministrator.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
@@ -455,7 +456,6 @@ test('the rules that list a document\'s keys on update are these four, and the b
 
 // THE ACCOUNTS MODULE, through the harness that runs a callable as written against a stand-in database.
 const { FakeFirestore, runServerCallable, teacherRequest } = await import('./helpers/serverCallableHarness.mjs');
-const { ROOT_ADMIN_EMAIL } = await import('../../functions/shared/rolePolicy.mjs');
 const accountsDb = () => new FakeFirestore({
   classes: { 'class-alg1': { name: 'Algebra 1', period: 'Period 3', teacherOfRecord: 'teacher@example.org', status: 'active' } },
   teacherDirectory: { 'teacher@example.org': { email: 'teacher@example.org', active: true } },

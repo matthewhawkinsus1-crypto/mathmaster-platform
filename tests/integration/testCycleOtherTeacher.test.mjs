@@ -8,6 +8,7 @@
  * is changed here directly, as if no rule had stopped it. Real callables.
  * Synthetic identities only.
  */
+import { ROOT_ADMIN_EMAIL } from '../support/standInAdministrator.mjs';
 import test, { afterEach, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
@@ -18,7 +19,6 @@ import {
   db, fns, readGradeDoc, refusal, repo, teacherRequest, OTHER_TEACHER_EMAIL, TEACHER_EMAIL,
 } from './testCycleCertificationHarness.mjs';
 
-const { ROOT_ADMIN_EMAIL } = createRequire(import.meta.url)(path.join(repo, 'functions/shared/rolePolicyIdentity.cjs'));
 const { Timestamp } = createRequire(path.join(repo, 'functions/package.json'))('firebase-admin/firestore');
 const CLASS_A = 'otherteacher-class-a';
 const CLASS_A2 = 'otherteacher-class-a2';

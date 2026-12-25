@@ -13,6 +13,7 @@
 //     otherwise exactly as before;
 //   - nothing is written.
 
+import { ROOT_ADMIN_EMAIL } from '../support/standInAdministrator.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
@@ -79,7 +80,6 @@ Module._load = function load(request, ...rest) {
 };
 const backend = functionsRequire('./platformEntry.js');
 Module._load = loadModule;
-const { ROOT_ADMIN_EMAIL } = functionsRequire('./lib/auth.js');
 
 // ---- the world: one Test given to two of Ms Ruiz's classes and one of Mr Vo's ----
 const CURRENT = resolveDistrictProfile().id;

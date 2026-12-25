@@ -1,3 +1,4 @@
+import { ROOT_ADMIN_EMAIL } from '../support/standInAdministrator.mjs';
 import test, { after, before } from 'node:test';
 import assert from 'node:assert/strict';
 import {
@@ -10,7 +11,6 @@ import {
 import { classRoundSummary, publicRoundSummary } from '../../functions/shared/liveChallengeResults.mjs';
 import { buildStandingsProjection, PROJECTION_KIND } from '../../functions/shared/liveChallengeStandingsProjection.mjs';
 import { roundSummaryEntries, finalSummaryEntries, PLAYER_SUMMARY_SCHEMA_VERSION } from '../../functions/shared/liveChallengePlayerSummary.mjs';
-import { ROOT_ADMIN_EMAIL } from '../../functions/shared/rolePolicy.mjs';
 
 // LIVE CHALLENGE: NOBODY'S PLACE IS READABLE BY A CLASSMATE (product decision
 // 7, functions/shared/liveChallengePrivacy.mjs), through the real Security

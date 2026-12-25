@@ -8,6 +8,7 @@
  * it listed them (docs/handoffs/lanes/review-teacher-boundaries.md, finding 2).
  * Real callable. Synthetic identities only.
  */
+import { ROOT_ADMIN_EMAIL } from '../support/standInAdministrator.mjs';
 import test, { after, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
@@ -15,7 +16,6 @@ import path from 'node:path';
 
 import { db, fns, repo, teacherRequest, OTHER_TEACHER_EMAIL, TEACHER_EMAIL } from './testCycleCertificationHarness.mjs';
 
-const { ROOT_ADMIN_EMAIL } = createRequire(import.meta.url)(path.join(repo, 'functions/shared/rolePolicyIdentity.cjs'));
 const LESSON = 'monitor-shared-lesson';
 const CLASS = { a: 'monitor-class-a', b: 'monitor-class-b' };
 const STUDENT = { a: 'MONITOR_STUDENT_A', b: 'MONITOR_STUDENT_B', gone: 'MONITOR_STUDENT_GONE' };

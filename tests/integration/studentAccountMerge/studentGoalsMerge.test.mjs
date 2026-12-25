@@ -6,6 +6,7 @@
 // deleted: after a merge none is left. The kept account's goals and words are untouched. The dry run names the goal
 // collections among what stays only when goals are on for the caller's district: off, its list is today's exactly.
 
+import { ROOT_ADMIN_EMAIL } from '../../support/standInAdministrator.mjs';
 import test, { after, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
@@ -33,7 +34,6 @@ const NOW = Date.now();
 let fns;
 let db;
 let Timestamp;
-let ROOT_ADMIN_EMAIL;
 let merge;
 let gate;
 let features;
@@ -107,7 +107,6 @@ before(async () => {
   fns = require(path.join(repo, 'functions/index.js'));
   db = fromFunctions('firebase-admin').firestore();
   ({ Timestamp } = fromFunctions('firebase-admin/firestore'));
-  ({ ROOT_ADMIN_EMAIL } = require(path.join(repo, 'functions/shared/rolePolicyIdentity.cjs')));
   merge = await import('../../../functions/shared/studentAccountMerge.mjs');
   gate = await import('../../../functions/shared/districtFeatureGate.mjs');
   features = await import('../../../functions/shared/districtFeatures.mjs');

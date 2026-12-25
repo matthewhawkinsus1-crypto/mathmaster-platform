@@ -12,6 +12,7 @@
  * An in-memory Firestore stand-in that counts reads and writes. Synthetic
  * identities only.
  */
+import { ROOT_ADMIN_EMAIL } from '../support/standInAdministrator.mjs';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import test from 'node:test';
@@ -21,7 +22,6 @@ import { documentDb, loadFunctionsModule, runOnce } from './helpers/wrappedFunct
 
 const require = createRequire(import.meta.url);
 const { createPlatformHealthService } = require('../../functions/lib/platformHealth.js');
-const { ROOT_ADMIN_EMAIL } = require('../../functions/shared/rolePolicyIdentity.cjs');
 
 class HttpsError extends Error {
   constructor(code, message) { super(message); this.code = code; }

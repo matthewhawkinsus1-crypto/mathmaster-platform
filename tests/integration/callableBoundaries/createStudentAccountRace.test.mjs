@@ -16,6 +16,7 @@
  * before either writes. Every caller is a real Auth emulator account calling
  * over the callable protocol (callableHost.mjs).
  */
+import { ROOT_ADMIN_EMAIL } from '../../support/standInAdministrator.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
@@ -35,7 +36,6 @@ import {
 
 const requireFromFunctions = createRequire(path.join(repo, 'functions/package.json'));
 const { WriteBatch } = requireFromFunctions('@google-cloud/firestore');
-const { ROOT_ADMIN_EMAIL } = requireFromFunctions('./shared/rolePolicyIdentity.cjs');
 
 const TAKEN = 'That student ID already exists in MathMaster. Refresh the account list before creating it again.';
 

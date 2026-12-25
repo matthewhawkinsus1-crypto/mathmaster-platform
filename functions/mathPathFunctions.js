@@ -1685,7 +1685,7 @@ exports.getTeacherWeeklyPathCompletions = onCall(withCallerDistrict("getTeacherW
   const classRecord = { classId, ...classSnapshot.data() };
   const email = callerEmail(request);
   const teacherOfRecord = String(classRecord.teacherOfRecord || "").trim().toLowerCase();
-  const isRoot = Boolean(email && email === authLib.ROOT_ADMIN_EMAIL);
+  const isRoot = authLib.isRootAdminEmail(email);
   if (!isRoot && (!email || teacherOfRecord !== email)) {
     throw new HttpsError("permission-denied", "Only the teacher of record for this class can view its Weekly Path progress.");
   }

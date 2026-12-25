@@ -45,7 +45,6 @@ export const LOADS_BY_A_COMPUTED_NAME = Object.freeze({
   'scripts/audit-interval-infinity-brackets.mjs': 'imports the repository\'s own modules by path',
   'scripts/build-course-path-release-v2.mjs': 'loads the repository\'s own Path compiler by path',
   'scripts/certify-student-assignment-overrides-cost.mjs': 'emulator only: counts reads at the Firestore SDK\'s own files',
-  'scripts/certify-student-controls-client-cost.mjs': 'loads the repository\'s own role policy by path',
   'scripts/check-emulator-journey-paths.mjs': 'loads the repository\'s own vite by path',
   'scripts/check-family-version-bumps.mjs': 'loads the repository\'s own Path shape by path',
   'scripts/check-live-site.mjs': 'loads Playwright, by the name in PLAYWRIGHT_MODULE when set',
@@ -59,7 +58,6 @@ export const LOADS_BY_A_COMPUTED_NAME = Object.freeze({
   'scripts/lib/pathToolParity.mjs': 'imports the repository\'s own modules by path',
   'scripts/lib/textPinnedTests.mjs': 'finds a module among candidate paths',
   'scripts/profile-live-challenge-standings.mjs': 'emulator only (refuses without FIRESTORE_EMULATOR_HOST): profiles standings',
-  'scripts/rehearse-student-assignment-overrides-migration.mjs': 'loads the repository\'s own role policy by path',
   'scripts/run-draft-persistence-certification.mjs': 'loads Playwright, by the name in PLAYWRIGHT_MODULE when set',
   'scripts/run-durable-outbox-certification.mjs': 'loads Playwright, by the name in PLAYWRIGHT_MODULE when set',
   'scripts/sweep-equivalence-verdicts.mjs': 'imports the repository\'s own modules by path',
@@ -355,7 +353,7 @@ test('the re-check of c64d500b: each way round the literal scan is seen', () => 
 });
 
 test('the re-check of 1afd2ede: the lists are pinned by number, so one grows only with this test', () => {
-  assert.deepEqual([OLDER_TOOLS_THAT_OPEN_THE_SDK, EMULATOR_ONLY_THROUGH_A_HARNESS, LOADS_BY_A_COMPUTED_NAME, REACHES_A_COMPUTED_LOADER, REACHES_GOOGLEAPIS_ONLY_THROUGH_DEPLOYED_CODE].map((list) => Object.keys(list).length), [25, 7, 23, 15, 1]);
+  assert.deepEqual([OLDER_TOOLS_THAT_OPEN_THE_SDK, EMULATOR_ONLY_THROUGH_A_HARNESS, LOADS_BY_A_COMPUTED_NAME, REACHES_A_COMPUTED_LOADER, REACHES_GOOGLEAPIS_ONLY_THROUGH_DEPLOYED_CODE].map((list) => Object.keys(list).length), [25, 7, 21, 15, 1]);
 });
 
 test('every relative load from a file under scripts/ resolves, by Node\'s own resolver: none is left unread', () => {

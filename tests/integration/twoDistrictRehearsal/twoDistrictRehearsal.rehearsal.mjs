@@ -30,6 +30,7 @@
 //
 // Made-up people on reserved domains. Nothing here can reach a real project.
 
+import { ROOT_ADMIN_EMAIL } from '../../support/standInAdministrator.mjs';
 import test, { after } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
@@ -57,7 +58,6 @@ import { STUDENT_ASSIGNMENT_OVERRIDES_COLLECTION, studentAssignmentOverrideId } 
 const requireFunctions = createRequire(path.join(repo, 'functions/package.json'));
 const { districtRecordsFor, clearDistrictRecordCache } = requireFunctions('./lib/districtRecords.js');
 const { INACTIVE_DISTRICT_REFUSAL } = requireFunctions('./lib/districtRequest.js');
-const { ROOT_ADMIN_EMAIL } = requireFunctions('./shared/rolePolicyIdentity.cjs');
 const authLib = requireFunctions('./lib/auth.js');
 
 const PROJECT = process.env.GCLOUD_PROJECT;
@@ -117,7 +117,8 @@ const newOut = (name) => path.join(work, `${name}-${outCount += 1}`);
 
 /** A tool run as an operator types it. `env` adds the emulator-only switch variables. */
 const tool = (script, args, env = {}) => spawnSync(process.execPath, [script, ...args], {
-  cwd: repo, encoding: 'utf8', env: { ...process.env, ...env },
+  // The tools know the same made-up administrator as this rehearsal.
+  cwd: repo, encoding: 'utf8', env: { ...process.env, NODE_OPTIONS: `--import ${path.join(repo, 'tests/support/standInAdministrator.mjs')}`, ...env },
 });
 const backfill = (collection, { stamping = true, district = A } = {}) => {
   const out = newOut(`backfill-${collection}`);

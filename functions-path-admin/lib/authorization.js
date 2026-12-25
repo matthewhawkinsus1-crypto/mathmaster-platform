@@ -6,9 +6,7 @@
 // copy too many.
 
 const { HttpsError } = require("firebase-functions/v2/https");
-const { requireRuntime, importRuntime } = require("./runtime");
-
-const ROOT_ADMIN_EMAIL = requireRuntime("shared/rolePolicyIdentity.cjs").ROOT_ADMIN_EMAIL;
+const { importRuntime } = require("./runtime");
 
 function normalizedEmail(value) {
   return String(value ?? "").trim().toLowerCase();
@@ -34,7 +32,7 @@ async function requireRootAdmin(request) {
     ? { ...request.auth, token: { ...request.auth.token, email } }
     : null;
   const rolePolicy = await importRuntime("shared/rolePolicy.mjs");
-  const decision = rolePolicy.authorizeRootAdmin(auth, { rootAdminEmail: ROOT_ADMIN_EMAIL });
+  const decision = rolePolicy.authorizeRootAdmin(auth);
   if (!decision.allowed) {
     if (decision.reason === "unauthenticated") {
       throw new HttpsError("unauthenticated", "Sign in before making this administrative change.");
@@ -42,10 +40,10 @@ async function requireRootAdmin(request) {
     const signedInAs = email ? `You are signed in as ${email}.` : "You are signed in without a verified email address.";
     throw new HttpsError(
       "permission-denied",
-      `This action is restricted to the MathMaster root administrator (${ROOT_ADMIN_EMAIL}). ${signedInAs}`,
+      `This action is restricted to the MathMaster root administrator. ${signedInAs} Sign in with the administrator's account.`,
     );
   }
   return { uid: request.auth.uid, email };
 }
 
-module.exports = { requireRootAdmin, callerEmail, ROOT_ADMIN_EMAIL };
+module.exports = { requireRootAdmin, callerEmail };

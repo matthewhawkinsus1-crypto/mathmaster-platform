@@ -11,6 +11,7 @@
 // (tests/platform/helpers/wrappedFunctionsHarness.mjs fakeAdminAuth), and
 // every call is compared side by side in every case of this file.
 
+import { ROOT_ADMIN_EMAIL } from '../support/standInAdministrator.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
@@ -20,7 +21,6 @@ import { documentDb, runOnce } from './helpers/wrappedFunctionsHarness.mjs';
 import { CALLERS, CURRENT, RAN, TEACHER, UNKNOWN, WROTE, callerRequest, compareCase, modulesOf, proveIdentical, stateAfter, studentAccount, tableOf, uidOf } from './helpers/wrappedFunctionsProof.mjs';
 
 const require = createRequire(import.meta.url);
-const { ROOT_ADMIN_EMAIL } = require('../../functions/shared/rolePolicyIdentity.cjs');
 
 const NOW = Date.parse('2026-12-04T15:00:00.000Z');
 const STUDENT_ID = '1500101';

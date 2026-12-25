@@ -1,3 +1,4 @@
+import { ROOT_ADMIN_EMAIL } from '../support/standInAdministrator.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -5,7 +6,7 @@ import Module, { createRequire } from 'node:module';
 import test from 'node:test';
 
 import { syncPathAdminRuntime, vendorDrift, vendoredFilePairs } from '../../scripts/sync-path-admin-runtime.mjs';
-import { ADMIN_ONLY_OPERATIONS, authorizeRootAdmin, ROOT_ADMIN_EMAIL } from '../../functions/shared/rolePolicy.mjs';
+import { ADMIN_ONLY_OPERATIONS, authorizeRootAdmin } from '../../functions/shared/rolePolicy.mjs';
 import { executableSource } from './helpers/sourceContract.mjs';
 import { functionsBackendSource } from './helpers/functionsBackendSource.mjs';
 
@@ -226,27 +227,25 @@ test('every path-admin callable refuses everyone but the root administrator, bef
   // The gate is the shared decision function the mature backend uses, not a
   // second copy of the rule.
   const authorizationSource = read('functions-path-admin/lib/authorization.js');
-  assert.match(authorizationSource, /rolePolicy\.authorizeRootAdmin\(auth, \{ rootAdminEmail: ROOT_ADMIN_EMAIL \}\)/);
-  assert.match(authorizationSource, /shared\/rolePolicyIdentity\.cjs/);
+  assert.match(authorizationSource, /rolePolicy\.authorizeRootAdmin\(auth\)/);
   assert.match(authorizationSource, /token\.email_verified === false/);
 });
 
 test('the authorization decision admits the root administrator and refuses everyone else', () => {
-  const context = { rootAdminEmail: ROOT_ADMIN_EMAIL };
   const token = (extra) => ({ uid: 'uid', token: extra });
 
   assert.deepEqual(
-    authorizeRootAdmin(token({ role: 'teacher', admin: true, rootAdmin: true, email: ROOT_ADMIN_EMAIL }), context),
+    authorizeRootAdmin(token({ role: 'teacher', admin: true, rootAdmin: true, email: ROOT_ADMIN_EMAIL })),
     { allowed: true, reason: null },
   );
 
   // A student. A teacher. An administrator who is not the root administrator.
-  assert.equal(authorizeRootAdmin(token({ role: 'student', studentId: 'S1' }), context).allowed, false);
-  assert.equal(authorizeRootAdmin(token({ role: 'teacher', email: 'teacher@example.com' }), context).allowed, false);
-  assert.equal(authorizeRootAdmin(token({ role: 'teacher', admin: true, email: 'teacher@example.com' }), context).allowed, false);
-  assert.equal(authorizeRootAdmin(token({ role: 'teacher', admin: true, rootAdmin: true, email: 'someone@else.org' }), context).allowed, false);
-  assert.equal(authorizeRootAdmin(null, context).reason, 'unauthenticated');
-  assert.equal(authorizeRootAdmin(token({ role: 'student' }), context).reason, 'not_root_admin');
+  assert.equal(authorizeRootAdmin(token({ role: 'student', studentId: 'S1' })).allowed, false);
+  assert.equal(authorizeRootAdmin(token({ role: 'teacher', email: 'teacher@example.com' })).allowed, false);
+  assert.equal(authorizeRootAdmin(token({ role: 'teacher', admin: true, email: 'teacher@example.com' })).allowed, false);
+  assert.equal(authorizeRootAdmin(token({ role: 'teacher', admin: true, rootAdmin: true, email: 'someone@else.org' })).allowed, false);
+  assert.equal(authorizeRootAdmin(null).reason, 'unauthenticated');
+  assert.equal(authorizeRootAdmin(token({ role: 'student' })).reason, 'not_root_admin');
 });
 
 test('the shared Path runtime travels with the deployment and never forks', () => {
@@ -256,6 +255,8 @@ test('the shared Path runtime travels with the deployment and never forks', () =
 
   // The declared closure must cover everything path-admin actually loads.
   const vendored = new Set(vendoredFilePairs().map((pair) => pair.relative.split(path.sep).join('/')));
+  // rolePolicy.mjs answers from it: without it the administrator would be locked out of this codebase.
+  assert.ok(vendored.has('shared/rolePolicyIdentity.cjs'));
   const loaded = ['releaseStore.js', 'releaseArtifact.js', 'coverage.js', 'authorization.js', 'releaseService.js', 'deployProvenance.js']
     .flatMap((file) => [...read(`functions-path-admin/lib/${file}`).matchAll(/(?:requireRuntime|importRuntime)\("([^"]+)"\)/g)])
     .map((match) => match[1]);

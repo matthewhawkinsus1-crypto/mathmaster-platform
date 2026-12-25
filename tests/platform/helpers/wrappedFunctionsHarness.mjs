@@ -158,7 +158,8 @@ const shared = requireWithStandIns(path.join(functionsRoot, 'lib/districtRequest
 
 /** Loads functions/<file> as written, wrapped or not (options: requireWithStandIns). Returns its exports. */
 export function loadFunctionsModule(file, { wrapped, realFieldValue = false, standIns = {} }) {
-  for (const key of Object.keys(Module._cache)) if (ownModule(key)) delete Module._cache[key];
+  // The administrator's identity stays as the test set it (tests/support/standInAdministrator.mjs).
+  for (const key of Object.keys(Module._cache)) if (ownModule(key) && !key.endsWith('rolePolicyIdentity.cjs')) delete Module._cache[key];
   const options = { wrapped, realFieldValue, standIns };
   const loaded = requireWithStandIns(path.join(functionsRoot, file), options);
   loadedWith.set(loaded, options);
