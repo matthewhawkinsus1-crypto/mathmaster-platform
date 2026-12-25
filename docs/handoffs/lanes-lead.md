@@ -96,6 +96,11 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 22:50 UTC, 25 December: the held-Enter fix needs a change before it can be listed
+
+- Audit three on `HELD-ENTER-ONE-SUBMIT` (`c03a0d89f754…` on `1d0c8fcc1c88`, the same code as `fc8fde116306…`): **TAKE WITH CHANGES.** The fault on main is confirmed with a real held key (one hold used all three tries of a tool, and an exit ticket's only try). The patch stops it on a quiet machine but not on a busy one, where up to 3 tries still went in one hold. The change, about five lines, is with the lane; with it every hold used one try. No words change; first load 0. **Neither hash is to be taken; a new cut follows.**
+- Rows 27 and 31 apply unchanged on `1d0c8fcc1c88` (in the rows).
+
 ## 22:46 UTC, 25 December: the listed rows on the third set's head `1d0c8fcc1c88`
 
 Each row now says in its first words how it stands there. In short:
