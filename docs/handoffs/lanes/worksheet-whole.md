@@ -2,21 +2,21 @@
 
 Branch `claude/lane-worksheet-whole`, from `main` at `870b3d78159b`. Newest first. Every patch here **waits for the owner's yes**.
 
-## 2026-12-25, 16:35 UTC: the owner's yes to the rest; the whole order on `main` `ec2d0ec5700a`; 23, new
+## 2026-12-25, 16:27 UTC: the owner's yes to the rest; the whole order on `main` `ec2d0ec5700a`; 23, new
 
 The owner said yes in the lanes lead's chat at 16:02 UTC to group 6: O61, O8, O57, O60, O27. So every patch here has a yes to build, and the merge is asked by number.
 
 - **4 to 21, 17, 13 and 4D are cut again,** ledger records only, as polish set A brought a ledger file they all write. 4E no longer brings the title's colour: `main` has it. Every patch: ledger 0 on its parent, order test 0. Three new joins; from `main` over 2 to 23 in one step the ledger is 0. First load: 0 bytes by content on all three pages, `ec2d0ec5700a` against the tree after 23.
 - **23, paper speaks of paper (O57).** The seven sentences in the table further down, in 44 built-in questions, are said for paper on the sheet, the teacher copy and the key. The lesson and the screen do not change. Four tests, ten planted faults, all red. No other word of any built-in question changes.
-- **Not in that table, so left as they are and the owner's to decide:**
+- **24, OWNER-GATED: five more sentences,** in 12 built-in questions, that were not in the table he read. The audit found the last one. Built on 23, five tests, six more planted faults, all red.
 
-| On paper today | How many | Proposed |
+| On paper today | How many | In 24 |
 | --- | --- | --- |
-| After you select one, the lab tells you which width and size that element counts. | 1 | Leave it out |
-| Now use the Systems Workspace. | 2 | Leave it out |
+| Select a choice to see it drawn. (or ", then decide.") | 6 | Left out |
+| Now use the Systems Workspace. | 2 | Left out |
+| After you select one, the lab tells you which width and size that element counts. | 1 | Left out |
 | Use the inverse workspace to undo f(x) = … | 2 | Undo f(x) = … |
-| … explain each answer to yourself before you enter it. | 1 | … before you write it |
-| Use technology to decide …: enter the product G · H from the matrix calculator | 1 | Leave it as it is: a handheld calculator does this |
+| … explain each answer to yourself before you enter it. | 1 | … before you write it. |
 
 - **4B, 4C and 22 wait** for the choice-shuffle pair on this `main`.
 - **Owed before READY:** the audit's word; CI's browser jobs on the end tree.
