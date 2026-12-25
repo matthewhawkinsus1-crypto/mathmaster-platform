@@ -4,21 +4,37 @@ Lane of the lanes lead. Branch `claude/lane-chance-failures`. Audit: audit two. 
 
 ## Deliveries
 
-**THE BASE NOW (from 20:00): `claude/pr-second-set-25-december`, `92c7fee40ce24baabbc5dcf44386c213a37c425c`** (tree `4332f4695177`).
+**THE BASE NOW (from 22:38): the integrator's third set, #1015, `1d0c8fcc1c88495a7b2b5031a8b34150ae78fa4a`** (tree `8ef06aa10ad9`). **D1 and D2 are on main** since #1014.
 
-| Patch | sha256 | On that base | Audit two |
-|---|---|---|---|
-| D1 nightly grader fuzz | `6f25abf7efde…` | **Already in it, line for line** (`77a7d2d3c`) | TAKE |
-| D2 private-controls stop report | `566ca184d98d…` | **Already in it, line for line** (`b2af4baed`) | TAKE |
-| D3 `teams-unlink-journey-waits-for-focus-to-settle.patch` | `ab985cbd55e3…` | Applies unchanged, tree `fd18a45a7bf7` | TAKE |
-| D4 `practice-check-press-that-missed-is-made-again-2.patch` | `bc55ca198373…` | Applies unchanged, tree `a839935f57ce` | TAKE |
-| D5 `secure-test-views-read-after-the-notice-has-gone-2.patch` | `573448a2eeda…` | Cut on it, tree `07a3c9ac229c` | Second cut, not read yet |
-| D6 `work-view-turn-finding-names-what-changed.patch` | `d20ac2f2205d…` | Applies unchanged, tree `b81b5a247d99` | Not read yet |
-| D7 `rush-finish-that-ended-no-game-says-what-was-heard.patch` | `58072d77b664…` | Cut on the set's later tip `692792e8d1e6`, tree `020b554c0766` | Not read yet |
+| Patch | sha256 | Tree on that base, alone | Audit two | State |
+|---|---|---|---|---|
+| D3 `teams-unlink-journey-waits-for-focus-to-settle.patch` | `ab985cbd55e3…` | `c9f52b1a2533` | TAKE | **READY** |
+| D4 `practice-check-press-that-missed-is-made-again-2.patch` | `bc55ca198373…` | `ae3b83640c17` | TAKE | **READY** |
+| D5 `secure-test-views-read-after-the-notice-has-gone-2.patch` | `573448a2eeda…` | `922782f6cedb` | Not read yet | Also waits for the question screen lane's four runs |
+| D6 `work-view-turn-finding-names-what-changed.patch` | `d20ac2f2205d…` | `bd56c0647f8a` | Not read yet | |
+| D7 `rush-finish-that-ended-no-game-says-what-was-heard.patch` | `58072d77b664…` | `92f43a66c7a9` | Not read yet | |
+| D8 `notices-journey-holds-its-notice-open.patch` | `e2aec1a8308f…` | `fcae098d83e0` | Not read yet | |
 
-D3, D4 and D6 together: tree `cb9a0891d1aed8b7ac32c6f20fe3a116deb162b4`; lint and ledger 0. **CI's jobs on that tree, 20:29 to 21:00, all green:** `pass3-student-screens-2`, `district-id`, `polish-screens`, `certify/android-landscape`. **D3 and D4 are READY.** D5's whole job, `pass3-student-screens-2`, is green with its FIRST cut (tree `951466137431`, D3 to D6 together, 192 of 192 checks in its own step). D5, D6 and D7 wait for audit two. The near tests are in: 3,637 pass, 0 fail.
+**D3 to D7 together on it** (tree `c6237f720008a560af64da31006d3972ad878276`): near platform and tools tests 3,610 pass, 0 fail; lint and ledger 0; `pass3-graph-feature-rush`, `pass3-student-screens-2`, `district-id` green; `polish-screens` and `certify/android-landscape` still running. Before that on `92c7fee40ce2` with D3, D4 and D6: 3,637 near tests pass; `pass3-student-screens-2`, `district-id`, `polish-screens`, `certify/android-landscape` green.
 
-On the base before (`3ddc815015ae`) with D1 to D4: 3,591 near tests pass, 0 fail (D4's first cut); `district-id`, `private-controls` and `polish-screens` green (D4's first cut); `pass3-student-screens-2` green with the first cut and with the second.
+### D8, 25 December 2026, 23:35: the notices journey holds its notice open with the event the app hears (tests only)
+
+- **Patch:** `slice-patches/notices-journey-holds-its-notice-open.patch`, sha256 `e2aec1a8308fd58192be844a8f19da43038d0f6161aa19f6ec56de2b993c862a`. Base: `1d0c8fcc1c88`. Tree after: `fcae098d83e0bf2e9b3e6ceb70ff1b9a6a6efa21`. It applies unchanged on main `e079f93ece87` too.
+- **Files:** `tests/browser/teacherWorkflow/noticesAboveFooterJourneys.mjs` (one line and its comment), `tests/platform/noticeHeldByPointer.test.mjs` (new).
+- **The failure:** job `polish-screens`, "why nothing was saved, and the buttons under it, are clear of a notice", at 1366 and 1024: no notice on the page. Seen by the teacher walk lane on a loaded machine.
+- **Why:** the check depends on a notice that leaves after 5 s. It meant to hold it open ("the pointer rests on the notice, so it stays") but sent `mouseover`. The app's notices listen for the mouse's pointer event (`ui/Toast.jsx`, `onPointerEnter`), so nothing was held, and the check passed only when the machine got there in time.
+- **The cure:** it sends the pointer event. No wait and no check is changed; the notice must still be there.
+- **Proof in a real browser, at 1366 and 1024:**
+
+| Run | Exit | Red of 8 |
+|---|---|---|
+| As it was | 0 | 0 |
+| As it was, 4 s of delay added; 12 s added | 1, 1 | 2 each, the two the other lane saw, with no notice found |
+| With the patch; 12 s added; 25 s added | 0, 0, 0 | 0 |
+| With the patch, 12 s added, the notice laid low over the dialog (planted) | 1 | 2 |
+
+- **What ran:** its unit test, red with the old event; lint and ledger 0. **Not run:** the whole `polish-screens` job with this patch. **Owner:** Q288.
+- **For the owner, see the question below.** The notice in this check has 28 words of instructions and stays 5 s.
 
 ### D7, 25 December 2026, 21:35: a rush "Finish" press that ended no game says what the page heard (tests only)
 
@@ -130,6 +146,7 @@ On the base before (`3ddc815015ae`) with D1 to D4: 3,591 near tests pass, 0 fail
 | `workViewCertification.mjs`, android-landscape, `dataModelingLab` | 1 of 115 (23 December) | 0 of 64, in three kinds of trial | Not found | D6 names what changed next time; the cause stays open |
 | `afterLastMiss.mjs`, `phone factorings: wrong answers are marked ✗` | 0 of 115 (seen once by the rig's lane) | 1 of 100 presses with the CPU slowed | The page moved during the press, so the button never heard it | D4 |
 | `graphFeatureRushGame.mjs`, "Finish & Show Final Standings did not finish the game" | 1 of 115 (18 December) | 0 of 20 presses, the CPU slowed up to 20 times | Not found. That run's report shows the server never got the command, so the press did nothing. It may be a missed press, as in D4: not shown | D7 makes the next one readable; the cause stays open |
+| `noticesAboveFooterJourneys.mjs`, the notice beside Save Setup | 0 of 115 | red every time with 4 s of delay added; green without | The check never really held its notice open, so a slow machine read the page after it had gone | D8 |
 | `secureExamNavigation.mjs`, "the record keeps the points beside the answers" | 0 of 115 | | The answer box took the cursor while the test typed | Mended on main by #961 |
 | `testCycleLifecycleQa.mjs`, "Try a fresh question" | 1 of 115 (24 December) | green 2 of 2 | The page takes the button away by itself | Mended on main by #1000 |
 | "Graph the Line at class scale" | 1 of 115, and 6 pull request runs | | | Held by #953, open |
@@ -142,11 +159,13 @@ On the base before (`3ddc815015ae`) with D1 to D4: 3,591 near tests pass, 0 fail
 
 | where | what a visitor sees | embarrassing in a demo | who sees it | file and line | made-up data used |
 |---|---|---|---|---|---|
-| none yet | | | | | |
+| Question editor, Copy AI Weight Review (or Copy Safe Repair Pack Prompt) | 28 to 29 words of instructions that leave after 5 seconds | yes | teacher | `src/AssignmentQuestionEditorBase.jsx:160`, `:491`; the times are in `src/ui/Toast.jsx:23` | the teacher harness's made-up lessons |
 
 ## Questions for the owner
 
-None yet.
+| No. | Question | Recommendation |
+|---|---|---|
+| 1 | In the question editor, "AI Weight Review copied" and "Repair request copied" show 28 and 29 words of instructions and leave after 5 seconds. Reading them at an ordinary pace takes 7 to 9. May these instruction notices stay 10 seconds, as other information notices do? | Yes. Resting the mouse on a notice already keeps it, but nothing says so. The words stay the same. Nothing is built yet |
 
 ## Repeated browser jobs, here
 
