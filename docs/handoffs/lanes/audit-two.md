@@ -4,7 +4,8 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
-| **On main:** solver lane, START-OVER-ASKS-IN-OUR-DIALOG `860ebfbd5648…` (row 433, first half), tree `8f3b83d7c131` | **TAKE WITH CHANGES**, two, both tried: nothing is cleared once the question has left the page; and the button's words are the ones the owner said yes to |
+| **On main:** solver lane, START-OVER-ASKS-IN-OUR-DIALOG, second cut `73a1c36a15c6…`, tree `0d6be92ae6af` | **My first change is in. TAKE**, once the owner has said which word the other button has, "Keep my work" (his yes so far) or "Cancel" (as built), and the lane's jobs are green. Replaces `860ebfbd5648` |
+| **A fault on main, driven:** "Start this question over?" (`src/QuestionEngine.jsx`) | A student who leaves the question while it asks, and then presses Start over on the dialog that stays, comes back to a cleared question. Both student views |
 | **On main:** chance failures, private-controls-says-what-a-page-that-never-opened-showed `566ca184d98d…`, tests only, tree `db7450367d05` | **TAKE.** It does not cure the chance failure and says so: it makes the next one readable. Nothing is retried or loosened |
 | **On main `ec2d0ec5700a`:** question screen, SET-OF-FIFTEEN, second cut `154b03351d92…`, tree `11ef363d140e`, and ONE-SUBMIT-IN-WORK-VIEW `4db7ac52c47f…` | **TAKE**, once the lane's browser jobs are green on that tree **and the owner has answered on the four that show more than their lines** |
 | **On main `ec2d0ec5700a`:** question screen, SET-OF-ELEVEN `e5b1e6dcc462…`, tree `801abf25f984` | **TAKE**, once the lane's browser jobs are green on that tree. All eleven have the owner's yes, and none shows more than its line |
@@ -169,6 +170,15 @@ Seen in local builds with made-up data, at 1366x768, drawn in Inter. Newest firs
 | The same screen, after one scroll | Slices of the page show between the top bar, the question bar and the pinned task: half of "Transformations Lab" and half of the "Open Work View" button | yes | student | not known | the same |
 | Transformations Lab after a wrong Submit (one-question test page, not the app) | Two messages under each other say the same thing: "Not yet", then "Not quite" in a red box | no | student | `src/tools/transformations/TransformationsLab.jsx`, `feedbackBlock`; the red box's file is not known | one made-up match question |
 | Transformations Lab, Grab the Graph on, as the question opens | The names "vertex" and "arm" sit on the axis numbers and the target line | no | student | `src/tools/transformations/grab/GrabTheGraph.jsx`, `place` in `handle` (on the lane's branch) | the same |
+
+## "Start over" in the app's dialog, second cut; and the same gap on main
+
+**Covers:** branch `claude/lane-solver-anywhere-design` at `c3a93d2c5`, the same file, sha256 `73a1c36a15c61383fa2403359e66df4f9edc7a4f8f4ad3f10d668c0559d5f016`, on main `bbd2fce5a9fd`. My tree `0d6be92ae6af`, the lane's; `f9c60a7a31f4` on `ec2d0ec5700a`. Ledger 0.
+
+- Change 1 is in as I wrote it. The new unit case goes red when either half is taken out. The new browser case leaves the question by the browser's own Forward while the dialog is open, presses Start over, comes back, and finds the step: green here in the new student view, laptop and phone.
+- Change 2 stands open with the owner. Nothing else in the app moved.
+
+**The fault on main, which I had only read, is real.** The question's own "Start this question over?", under More, does the same. On main `bbd2fce5a9fd`, made-up school: one step done, open that dialog, browser Forward, the question is gone and the dialog stays, press Start over, browser Back. The step is gone and the question is at its beginning. Laptop and phone, both student views, four of four. The student did press "Start over", so it is a small loss, but the question it speaks of was no longer on the screen. No tries or grades change. The mend is the same small one, in `handleResetQuestion`: ask again, after the answer, whether the question is still on the page and still open. Main's later commits do not touch that file.
 
 ## "Start over" asks in the app's own dialog: TAKE WITH CHANGES
 
