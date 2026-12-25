@@ -528,6 +528,32 @@ for (const device of [DESKTOP, PHONE]) {
   check(opened, `${where}: and the box opens`);
   await context.close();
 }
+// A part answered in words has its own box (WordField), with its own line that
+// says whether it takes the cursor: the same two answers as the math editor.
+for (const device of [DESKTOP, PHONE]) {
+  const { page, context } = await openPath(device, 'kind=pickPoints&box=words');
+  const where = `${device.name} path, an answer in words`;
+  const inWordBox = () => page.evaluate(() => document.activeElement?.id === 'path-field-slope');
+  await step(page).locator('svg[data-mm-plane]').focus();
+  await pickFromOrigin(page, [0, 3]);
+  await pickFromOrigin(page, [1, 1], [0, 3]);
+  await step(page).locator('[data-step-entry="rise"]').fill('-2');
+  await step(page).locator('[data-step-entry="run"]').fill('1');
+  await step(page).locator('[data-step-check]').click();
+  await page.locator('#path-field-slope').waitFor({ timeout: 5000 });
+  await page.waitForTimeout(400);
+  check(await inWordBox(), `${where}: after Check my step the word box takes the cursor`);
+  await step(page).locator('[data-step-entry="run"]').click();
+  await page.keyboard.press('End');
+  await page.keyboard.type('2');
+  await page.locator('#path-field-slope').waitFor({ state: 'detached', timeout: 5000 });
+  await page.keyboard.press('Backspace');
+  await page.locator('#path-field-slope').waitFor({ timeout: 5000 });
+  await page.waitForTimeout(400);
+  const run = step(page).locator('[data-step-entry="run"]');
+  check(await run.evaluate((node) => document.activeElement === node) && await run.inputValue() === '1', `${where}: a digit typed and taken back leaves the cursor in the step`, await page.evaluate(() => document.activeElement?.id || document.activeElement?.tagName));
+  await context.close();
+}
 {
   const { page, context } = await openPath(DESKTOP, 'kind=pickPoints&supports=everyPart');
   const where = 'desktop path, See every part at once';

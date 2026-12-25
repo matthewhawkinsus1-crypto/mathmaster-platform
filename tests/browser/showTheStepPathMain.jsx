@@ -6,6 +6,7 @@
  * slope is -2, the y-intercept 3.
  *
  *   ?kind=pickPoints|stepMoves   the step (points on the plane, or moves)
+ *   ?box=words                  the first answer is a plain word box, not the math editor
  *   ?supports=everyPart          the student's See every part at once support
  *   ?run=…                       a fresh local draft
  *
@@ -41,6 +42,7 @@ const QUESTIONS = {
   },
 };
 const authored = QUESTIONS[kind];
+if (params.get('box') === 'words') authored.responseFields[0].inputProfile = 'text';
 const studentProfile = params.get('supports') === 'everyPart' ? { accommodations: ['every-part-at-once'] } : {};
 
 function Path() {
