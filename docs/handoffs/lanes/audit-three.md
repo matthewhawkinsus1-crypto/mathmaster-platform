@@ -2,6 +2,34 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## 25 December 2026, 19:50 UTC: one hold of Enter is one press, cut again: TAKE; the accessibility lane's seven on the new base: CONFIRMED
+
+### `ONE-HOLD-IS-ONE-PRESS-TEACHER`: TAKE
+
+**Covers:** `claude/lane-review-accessibility`, `slice-patches/`, sha256 `3ce4f99cabd55f86ea9f25ff2df1b4462584c1261711dd84a08809ec628cd884` (replaces `4a7b37ad0655`), on `6a770f227557`. My tree is the lane's, `e2b6c833addf`. Ledger 0; order test and own tests 16 of 16. It also applies on set A's end tree.
+
+- **Both changes I asked for are in, and it works. I drove it.** Home's "Close", "Close Classwork" and "Open now", Enter held for 20 repeats, 1366 by 768, both teacher views: the "Are you sure?" box opens once and stays open, on Cancel. With the guard taken out, 11 times. The journey `heldEnter` passes at laptop and phone size, and fails at both without the guard.
+- **Not in the place I named, and better:** in `DistrictConnectorBridges.jsx`, for every district. **First load +0 bytes on all three pages**, so there is no longer a question for the owner about size.
+- **The lane's three points.** It starts a moment after the workspace, and if that file never loads a held key does what it does on main today: no worse. Administration is not covered; the note says so. The bridges are drawn in both of the workspace's ways of drawing itself, so no other teacher screen is without it.
+
+### The seven, on `6a770f227557`: CONFIRMED
+
+**Covers:** `slice-patches/on-1013/` 01 to 07, applied in order. End tree `f3f5c8f647ab`, the lane's. Code, tests and notes have the lines I took; every record keeps its box and reason. Ledger 0 for the seven in one step; own tests pass, none skipped.
+
+| # | Patch | sha256 | Tree after it |
+|---|---|---|---|
+| 1 | `ATTENDANCE-FIRST-MARK-WORDS` | `ea9999dbfab0` | `17024e33b64d` |
+| 2 | `ADD-A-REWARD-NOT-IN-ERROR` | `9a0652aaaea7` | `fe692f710f85` |
+| 3 | `TEKS-PATHWAY-WORDS` | `fd081a095e8c` | `1ac52828a05b` |
+| 4 | `ATTENDANCE-MARKS-ONE-MESSAGE` | `0ff027725f74` | `b119690ba5a1` |
+| 5 | `TEKS-COURSE-CHOSEN-SAID` | `7bd8f8e59aa0` | `ab39f9416ce5` |
+| 6 | `TEKS-PATHWAY-KEEPS-PLACE` | `26be613021e9` | `90fe89a4f480` |
+| 7 | `REWARD-SUGGESTION-KEEPS-PLACE` | `1503d33237b3` | `f3f5c8f647ab` |
+
+**04 shows ledger 1 on its own parent,** because it rewrites lines that 01 adds: they land together, in this order.
+
+**Not run by me:** browser jobs on this base for the seven.
+
 ## 25 December 2026, 19:44 UTC: joined set A, faults, read as a whole: TAKE
 
 **Covers:** `slice-patches/set-a/`, 14 commits, `claude/lane-review-accessibility` at `1a7bf82bef`, on the head of pull request #1013, `6a770f227557` (one server test's import differs from `3ddc815015ae`, nothing else). Applied by me with `git am` in order. **My end tree is the lane's, `9a30a5d3f4f508818ff731d9818bac6eb9ee9873`.** Ledger 0 in one step. The owner's yes: Q540.
