@@ -4,6 +4,12 @@ The audit lane for the student polish patches. It builds nothing and fixes nothi
 
 ## Verdicts
 
+### 25 Dec 18:26 UTC: row 167's five, the jobs are in; a new cut is owed
+
+- **By the lane's word, on `22d5d217f3b9`:** browser jobs asked 10, ran 10, passed 10, `polish-screens` among them. Nothing was owed on that tree after this.
+- **On main `6542e086487e`** the same five files give `3eba075b5a5f`: confirmed by me, apply only.
+- **The base is now `3ddc815015ae`** (the head of #1013), by the lanes lead's order. There A and L clash in one ledger record, `QuestionEngine.jsx.json`; every line of code and test of the five goes on. So the set is TAKE as read, and needs one new cut for that record, which I then compare.
+
 ### 25 Dec 18:11 UTC: student screens' set three, read on `ec2d0ec5700a` and on main's newest `6542e086487e`
 
 Branch `claude/lane-polish-student-screens`, commit `5c21917338a2`, `slice-patches/student-screens/set-three-ec2d0ec5/`, in number order. The same files go on both.
