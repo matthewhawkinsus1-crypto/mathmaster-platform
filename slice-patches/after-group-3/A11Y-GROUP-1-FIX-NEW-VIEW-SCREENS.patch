@@ -1,37 +1,37 @@
 diff --git a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
-index a803ed35d930f49bbe9d9926107e35bb8e02ab35..8789f56f9aae76a56e6c1bb5fb393205df0babaf 100644
+index d5368c88edeb99427269ab08a1f228d1e43a6097..79bf2481b17afb3daf8e538662fe1913b47857ad 100644
 --- a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
 +++ b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
-@@ -31,6 +31,7 @@
+@@ -35,6 +35,7 @@
  {"key":"7996c8fd1c381ad6","at":"+880","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
  {"key":"79fc4ec7faa5de58","at":"+883","box":"c","what":"A handler passed as it is, where a function only passed its arguments on: no behaviour change, and it pays for the new prop in the first load"},
  {"key":"7b2cd94dd415eb82","at":"+33","box":"a","what":"owner's yes to Q315, 23 December: Assignment Review no longer stores exit ticket timing off when nobody chose it (notes/exit-ticket-timing-never-set.md). Tests: exitTicketTimingNeverSet.test.mjs, exitTicketTimingNeverSet.mjs"},
-+{"key":"7d8d826f45881edf","at":"+1588","box":"a","what":"NEEDS THE OWNER'S YES. Both teacher views. F23: a class chosen in the gradebook while another screen opens is that screen's class (WCAG 2.4.3)"},
++{"key":"7d8d826f45881edf","at":"+1588","box":"a","what":"THE OWNER'S YES IS Q487. Both teacher views. F23: a class chosen in the gradebook while another screen opens is that screen's class (WCAG 2.4.3)"},
  {"key":"7e7cd094349ab93f","at":"+742,2","box":"a","what":"NEEDS THE OWNER'S YES. Hands Assignments and the Library the new view's values (null with it off), the shared filter among them"},
  {"key":"7eab4a5093b7a01f","at":"+916","box":"a","what":"\"Open full student record\", for the owner's yes (notes/open-full-student-record.md)"},
- {"key":"848a38301eed0a56","at":"+783","box":"a","what":"A content upgrade says it saved once, for the owner's yes (notes/upgrade-says-it-once.md)"},
-@@ -61,6 +62,7 @@
- {"key":"b5854f133b51cc50","at":"+1192","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+ {"key":"821bd4ae533a8f39","at":"+582","box":"b","what":"Administration's Your school page, behind YOUR_SCHOOL (off, folded out of the build; notes/your-school.md). Owner's yes to build it: Q343"},
+@@ -68,6 +69,7 @@
  {"key":"b93f15b82b369b22","at":"+52","box":"a","what":"Grades opens on a lesson the class has begun, for the owner's yes (notes/grades-opens-on-work.md)"},
+ {"key":"be85bc3edd9cf4f4","at":"+611,2","box":"b","what":"Administration's Your school page, behind YOUR_SCHOOL (off, folded out of the build; notes/your-school.md). Owner's yes to build it: Q343"},
  {"key":"c965fc614a7a385a","at":"+1316","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
-+{"key":"cb399cdfc53882ae","at":"+761","box":"a","what":"NEEDS THE OWNER'S YES. F23: a class chosen on one of the new view's screens while another opens is that screen's class (WCAG 2.4.3)"},
++{"key":"cb399cdfc53882ae","at":"+761","box":"a","what":"THE OWNER'S YES IS Q487. F23: a class chosen on one of the new view's screens while another opens is that screen's class (WCAG 2.4.3)"},
  {"key":"d053333662628607","at":"+1448","box":"a","what":"NEEDS THE OWNER'S YES. F23: a class chosen while a screen opens is that screen's class, not the one's before it"},
  {"key":"d16db3467a9d678a","at":"+706","box":"a","what":"NEEDS THE OWNER'S YES. Hands the new view's Home every class, for its not-on-a-roster row only; the classic Home does not read it"},
  {"key":"d500c09d1f9293be","at":"+1378","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
 diff --git a/src/app/teacher/TeacherWorkspace.jsx b/src/app/teacher/TeacherWorkspace.jsx
-index 8cf7d2151ba82ee0c3e523dc4b9e3dad2642d3a8..c1dce4016d61d3a280f7caf420262e918b4ff496 100644
+index a662b1a9d607584711b7ae28aa637ad6a331e56a..7f1ff6f6e9267275fee933b295b49c37196476f0 100644
 --- a/src/app/teacher/TeacherWorkspace.jsx
 +++ b/src/app/teacher/TeacherWorkspace.jsx
-@@ -764,7 +764,7 @@ export default function TeacherWorkspace({
+@@ -774,7 +774,7 @@ export default function TeacherWorkspace({
    // WHAT THE NEW VIEW'S SCREENS READ, by the workspace's own names (null with the switch off). Which
    // screen is drawn, and what each is given, is ./newViewScreens.jsx's, fetched with the switch.
    const nv = newView.on ? {
 -    view: newView.viewOf(teacherTab), teacherTab, home: classicHome?.props, handOff, selectTeacherTab: openTeacherTab, setActiveClass, activeClass,
 +    view: newView.viewOf(teacherTab), teacherTab, home: classicHome?.props, handOff, selectTeacherTab: openTeacherTab, setActiveClass: chooseClass, activeClass,
-     classes, allStudents, assignments, user, now, studentsInActiveClass, gradingPeriodSettings, teacherStudentDataMode,
+     classes, allStudents, assignments, user, now, studentsInActiveClass, gradingPeriodSettings, teacherStudentDataMode, teacherClassControls,
      gradebookHasPracticePass, setProfileDrawerStudentId, openAssignmentHub, beginEditAssignmentSetup, teacherActionItems,
      actionGradeScope, openActionWorkflow, studentSupportEvents, parentContacts, setParentContactSourceAction, completeParentFollowUp,
-@@ -1587,7 +1587,7 @@ export default function TeacherWorkspace({
+@@ -1597,7 +1597,7 @@ export default function TeacherWorkspace({
                  selectedClassStudents,
                  selectedGradebookClass,
                  selectedGradebookPeriod,

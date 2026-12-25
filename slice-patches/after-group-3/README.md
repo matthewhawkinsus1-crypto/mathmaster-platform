@@ -1,4 +1,18 @@
-# A fix for group 1, group 1 on top of #926, and patch W
+# After groups 2 and 3: W, the class choice, the Language tools
+
+**Cut for main of 25 December, commit `d2dd8fd1da66`, tree `84ecd22acf8f92c7b02a262e89d643bbcb0367eb`, on groups 2 and 3** (tree `abac1df446a6bac16a34c174878dc2e61332be21`). In this order:
+
+| Patch | sha256 | Tree after it | The owner's yes |
+| --- | --- | --- | --- |
+| `A11Y-W-ASSIGN-FROM-LIBRARY.patch` | `68d6505c2f75cb7b85e0f60088700a2c4055b5db7533b3320d2593c549f8abc3` | `50da826d810cc7609bd0c8ae0f12ded3510ee6bb` | Q476 |
+| `A11Y-GROUP-1-FIX-NEW-VIEW-SCREENS.patch` | `3484fbed2c6c8f3a8ee4aa828cd434cc21e0321bcad23b7fde8633d4868f6afe` | `ec6839da76930fbc2370a0bfa9db7abf583068a3` | Q487 |
+| `TOOLS-CLEAR-OF-FRACTION.patch` | `f34c8ab0158a6a2ba8f0509991292e60151a081f233199ac3f7d622ed9138b31` | `296e466caef2e5ac1ebca62d329cf4ec47640a05` | Q499 |
+
+**Against the cuts the audits took** (`5d256f4012ef`, `d6b134733968`, `19b14d0047ec`): no added or removed line outside the ledger differs. W differs in blob names only. The class choice: main changed the end of one line beside it in `TeacherWorkspace.jsx`; its two ledger records now name Q487. The Language tools patch is the question frame lane's: its one ledger record joins group 3's two in `MathToolMobileLayout.css.json`.
+
+The ledger, measured once from main over all five patches: exit 0. Everything below this line is the record of earlier cuts.
+
+## Earlier: a fix for group 1, group 1 on top of #926, and patch W
 
 ## 0. The finished merge of #928, for main `df50a21a8`
 

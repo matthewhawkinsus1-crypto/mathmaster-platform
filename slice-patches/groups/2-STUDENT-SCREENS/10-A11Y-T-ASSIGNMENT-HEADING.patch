@@ -25,10 +25,10 @@ index 6ed206f9ae4d25d86d5a4590b0797c2681b06a6d..48145f34a543bbc074d10278d521db02
  {"key":"f8e586276815879a","at":"+2665,3","box":"a","what":"The pinned task card and work bar have clean edges, for the owner's yes (notes/pinned-bars-clean-edges.md)"},
  {"key":"fa5e09544cb81f2a","at":"+858,15","box":"a","what":"The pinned task card and work bar have clean edges, for the owner's yes (notes/pinned-bars-clean-edges.md)"}
 diff --git a/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json b/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
-index fd66614fea016b503c62c0da5fa6621ba80a8d7b..058fb335a3c41513eb6c82c489ba06219ff9da3d 100644
+index db6246cd7dcbf605c3b6c950a65c54f70f9869c7..55d516d378508afb1f7e70bd646ee32128f9b4f7 100644
 --- a/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
 +++ b/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
-@@ -9,6 +9,7 @@
+@@ -10,6 +10,7 @@
  {"key":"9beba456857f2a3f","at":"+1524","box":"a","what":"A closed section’s answer box looks closed (polish walk row 322); waits for the owner's yes; notes/closed-section-looks-closed.md"},
  {"key":"a69ac5c60d57d028","at":"+535,0","box":"a","what":"One Next button on a closed question, for the owner's yes (notes/one-next-button.md)"},
  {"key":"af863de14e6cd7be","at":"+13,2","box":"b","what":"CLASSWORK_NOTES (off as shipped): -import { buildQuestionDraftKey } from '../../questionDraftStorage';"},
@@ -71,7 +71,7 @@ index 2e3887cdf124e81070807cb6ccf365dd63a710cf..35b0b7f6244e4fc74faabb3f6c9de860
      display: block;
    }
 diff --git a/src/app/student/assignmentWorkspaceView.jsx b/src/app/student/assignmentWorkspaceView.jsx
-index 20a8e0f20a7f7967489e10ce6d6d9da738747df8..1f1d99136ba2f7b93e2844ef19bed7436e29a01c 100644
+index d286c61f3d9fa956b85688178022c6a854e48e6b..57f4c4f57bb724c0e2da94109e0c6659a7a0e11a 100644
 --- a/src/app/student/assignmentWorkspaceView.jsx
 +++ b/src/app/student/assignmentWorkspaceView.jsx
 @@ -1014,6 +1014,8 @@ export function createAssignmentWorkspaceView(

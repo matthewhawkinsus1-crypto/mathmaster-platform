@@ -17,7 +17,7 @@ index 0000000000000000000000000000000000000000..528038d0f9fe4be3ea9a54720a991712
 +
 +With a class selected, a Library lesson leaves the list as the form closes (#922), and its group with it: the keyboard then goes to the list's heading. Held by case G6-class.
 diff --git a/docs/plans/switch-ledger/src/app/teacher/assignmentsTabView.jsx.json b/docs/plans/switch-ledger/src/app/teacher/assignmentsTabView.jsx.json
-index 317aed4c5ec8d0a166039f86b7682d7e079df284..c9129102d689376aa9a1ca9640ab33c1e808b028 100644
+index 770f8d21e48382138b699896f47e1bb83025cf80..eb6befcce6eab2ab40effe6866a95c5f02d87d37 100644
 --- a/docs/plans/switch-ledger/src/app/teacher/assignmentsTabView.jsx.json
 +++ b/docs/plans/switch-ledger/src/app/teacher/assignmentsTabView.jsx.json
 @@ -1,6 +1,8 @@
@@ -47,7 +47,7 @@ index 0000000000000000000000000000000000000000..3581af0c75a9b036f3c06d9f3945504e
 +{"key":"6f658a184465b6d5","at":"+1,23 (added)","box":"a","what":"NEEDS THE OWNER'S YES. G6: the keyboard goes to an assignment's dates and classes when they open, and back by the lesson, or to the list's heading when the lesson has left the list, when they close (WCAG 2.4.3)"}
 +]
 diff --git a/src/app/teacher/assignmentsTabView.jsx b/src/app/teacher/assignmentsTabView.jsx
-index dcb520051b4f2fe73a7f4c86f81263047f9524be..17d4945994def4f439dda65f066e7d823e03916b 100644
+index c0a5df8204b3224c8cb850e1d3cc8fac5b2d6674..aa3f76f311bf3bf748efba39080fdb2fb4c0a9cc 100644
 --- a/src/app/teacher/assignmentsTabView.jsx
 +++ b/src/app/teacher/assignmentsTabView.jsx
 @@ -30,6 +30,7 @@ import AssignmentCardMenu from '../../AssignmentCardMenu';

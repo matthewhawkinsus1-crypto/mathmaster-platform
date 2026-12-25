@@ -35,10 +35,10 @@ index 48145f34a543bbc074d10278d521db02df988ebb..2c84793a0fc1f07086887ae543fb55a2
  {"key":"643e06a65e1b9885","at":"+1970,6","box":"a","what":"The Warm-Up band no longer covers the navigator, for the owner's yes (notes/warmup-band-covers-nothing.md)"},
  {"key":"8192f5058d043c3f","at":"+2670","box":"a","what":"The pinned task card and work bar have clean edges, for the owner's yes (notes/pinned-bars-clean-edges.md)"},
 diff --git a/docs/plans/switch-ledger/src/App.jsx.json b/docs/plans/switch-ledger/src/App.jsx.json
-index efefe405f93e158014ce869fdfd089f314320bb6..d3503dff9de78431ea66cf0b9ebd2cf8fd4924d4 100644
+index f83bf983079c93884a0c30379765341fa1d21c12..c1419aec0469e3a05fc7abca1829e537931796c2 100644
 --- a/docs/plans/switch-ledger/src/App.jsx.json
 +++ b/docs/plans/switch-ledger/src/App.jsx.json
-@@ -20,8 +20,10 @@
+@@ -22,8 +22,10 @@
  {"key":"b170b01f9d27a1d3","at":"+3451","box":"a","what":"A Recovery question has one Submit (polish walk row 238); waits for the owner's yes; notes/recovery-one-submit.md"},
  {"key":"bd51eafcee792cdc","at":"+3949","box":"a","what":"The Warm-Up band no longer covers the navigator, for the owner's yes (notes/warmup-band-covers-nothing.md)"},
  {"key":"c83d6538ee37fafa","at":"+1345,2","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
@@ -51,11 +51,11 @@ index efefe405f93e158014ce869fdfd089f314320bb6..d3503dff9de78431ea66cf0b9ebd2cf8
 +{"key":"fe3bab348e6a9209","at":"+36","box":"a","what":"NEEDS THE OWNER'S YES. F37: the signed-in student's setting is put on the page's root"}
  ]
 diff --git a/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json b/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
-index 058fb335a3c41513eb6c82c489ba06219ff9da3d..1ddacef9e28330de17c754a0a72cc8298e180e5c 100644
+index 55d516d378508afb1f7e70bd646ee32128f9b4f7..eb0327884ef5e71e4cbadada9a57eabd880d9346 100644
 --- a/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
 +++ b/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
-@@ -16,6 +16,7 @@
- {"key":"bf1d29290f1cd4c2","at":"+194","box":"a","what":"NEEDS THE OWNER'S YES: a Warm-Up or exit ticket that closed unanswered is not counted as done and claims no saved response (notes/closed-unanswered.md)"},
+@@ -18,6 +18,7 @@
+ {"key":"c2bdd052e0ff397b","at":"+1636","box":"a","what":"owner's yes to Q342, 23 December: plain words instead of a code word when the connection drops (notes/connection-lost-words.md)"},
  {"key":"cfff80ff506561e5","at":"+1571,0","box":"a","what":"One Next button on a closed question, for the owner's yes (notes/one-next-button.md)"},
  {"key":"d63f2e1584e55c7a","at":"+1520","box":"b","what":"CLASSWORK_NOTES (off as shipped): +              classworkNotes={classworkNotes}"},
 +{"key":"e291f45498548881","at":"+875,0","box":"a","what":"NEEDS THE OWNER'S YES. F37: the wrapper's 120% goes, so nothing grows twice"},
@@ -63,14 +63,15 @@ index 058fb335a3c41513eb6c82c489ba06219ff9da3d..1ddacef9e28330de17c754a0a72cc829
  {"key":"eebe995e375b2ab3","at":"+52","box":"a","what":"NEEDS THE OWNER'S YES. F5: the import"},
  {"key":"fcead606d0b5711e","at":"+1260","box":"a","what":"NEEDS THE OWNER'S YES. F5: the closing tag of the second chooser"},
 diff --git a/docs/plans/switch-ledger/src/components/student/PathSessionPlayer.jsx.json b/docs/plans/switch-ledger/src/components/student/PathSessionPlayer.jsx.json
-index be8b0c01eee1c5db56e2fd2dc2c0613b2422b1c7..01f3092210c91b2802194d878bdbc679611dca8f 100644
+index 3061abd2a85752ceb1eb6f0de582c39891920f75..2d0ff221b16b3839cd04c3f5e1f2df2af45140cd 100644
 --- a/docs/plans/switch-ledger/src/components/student/PathSessionPlayer.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/student/PathSessionPlayer.jsx.json
-@@ -2,11 +2,13 @@
+@@ -2,12 +2,14 @@
  {"key":"1b38eacd933e5d46","at":"+700","box":"a","what":"A skill the class has not reached is Extra practice, not Review, the owner's words, Q451 (notes/not-reached-is-not-review.md)"},
  {"key":"221ae7a133e9c651","at":"+110","box":"a","what":"A skill the class has not reached is Extra practice, not Review, the owner's words, Q451 (notes/not-reached-is-not-review.md)"},
  {"key":"50d1094e0dfd9a7c","at":"+354,7","box":"a","what":"A wrong choice on My Math Path has no tick, for the owner's yes (notes/path-marked-choice.md)"},
 +{"key":"52ffccbc7b3ad0cc","at":"+16,2","box":"a","what":"NEEDS THE OWNER'S YES. F37: on My Math Path the server's list asks for the same root size"},
+ {"key":"6a84a06819185bdf","at":"+1,2","box":"a","what":"owner's yes to Q339, 23 December: both Homes fetch the standards' wording after they draw; nothing visible changes (notes/standards-text-after-first-paint.md)"},
  {"key":"75f06a8324bba73b","at":"+568","box":"a","what":"A skill the class has not reached is Extra practice, not Review, the owner's words, Q451 (notes/not-reached-is-not-review.md)"},
  {"key":"939604f25220e38b","at":"+328","box":"a","what":"A skill the class has not reached is Extra practice, not Review, the owner's words, Q451 (notes/not-reached-is-not-review.md)"},
  {"key":"988adedf91e97250","at":"+750","box":"a","what":"A wrong choice on My Math Path has no tick, for the owner's yes (notes/path-marked-choice.md)"},
@@ -183,7 +184,7 @@ index 35b0b7f6244e4fc74faabb3f6c9de8609b45d3c3..72cc3f55e2cde1b75fe0d5e193dbad1e
    color: var(--mm-text-strong);
    background: var(--mm-surface) !important;
 diff --git a/src/App.jsx b/src/App.jsx
-index 1b079456ef1209187472addb16653564923f4feb..ff84646159481d2901d9fc3c1a986eb35498788c 100644
+index 4e48a25f4b0a829100ae988367b5573325051935..85928e37614725fa548c56f8f022584c48f697ca 100644
 --- a/src/App.jsx
 +++ b/src/App.jsx
 @@ -33,6 +33,7 @@ import { readWorkspaceDeliveryPins, readWorkspaceDraftEntries, selectRestorableD
@@ -204,7 +205,7 @@ index 1b079456ef1209187472addb16653564923f4feb..ff84646159481d2901d9fc3c1a986eb3
    const [sessionHydrating, setSessionHydrating] = useState(false);
    const [sessionHydrationError, setSessionHydrationError] = useState(null);
 diff --git a/src/app/student/assignmentWorkspaceView.jsx b/src/app/student/assignmentWorkspaceView.jsx
-index 1f1d99136ba2f7b93e2844ef19bed7436e29a01c..40430cd25478df04a358bb1517fb1e20a7efae03 100644
+index 57f4c4f57bb724c0e2da94109e0c6659a7a0e11a..6c353c0e4a5e285b4b6c60cffccdf8aaf7e6043c 100644
 --- a/src/app/student/assignmentWorkspaceView.jsx
 +++ b/src/app/student/assignmentWorkspaceView.jsx
 @@ -899,7 +899,6 @@ export function createAssignmentWorkspaceView(
@@ -216,10 +217,10 @@ index 1f1d99136ba2f7b93e2844ef19bed7436e29a01c..40430cd25478df04a358bb1517fb1e20
        >
          {/*
 diff --git a/src/components/student/PathSessionPlayer.jsx b/src/components/student/PathSessionPlayer.jsx
-index df314af119204917f1a58aa5922adc9f0e01e757..d15910ae67fb9b2d2dbeda908be6fc2de397222e 100644
+index e1624ec1d990d1adb923047b6bba0c0abea2e943..3811add407d2e4883bf92d8b546d6f8cb568fd78 100644
 --- a/src/components/student/PathSessionPlayer.jsx
 +++ b/src/components/student/PathSessionPlayer.jsx
-@@ -13,6 +13,8 @@ import PathSolutionReview from './PathSolutionReview.jsx';
+@@ -15,6 +15,8 @@ import PathSolutionReview from './PathSolutionReview.jsx';
  import { getEffectiveActivityPolicy, isActivityRole } from '../../platform/policies/activityPolicies.js';
  import { resolveCalculatorPolicy } from '../../platform/policies/calculatorPolicy.js';
  import { useRuleCourse } from '../../platform/policies/courseRuleContext.js';
@@ -228,7 +229,7 @@ index df314af119204917f1a58aa5922adc9f0e01e757..d15910ae67fb9b2d2dbeda908be6fc2d
  import PathSupportBar, { speechTextFor, supportPresentationStyle } from './PathSupportBar.jsx';
  import { questionFromToolPayload } from '../../platform/path/pathToolResponses.js';
  import { foldPathDelivery, pathUniversalDesignRole, toolsEntitlementFromPath } from '../../platform/language/supportToolsEntitlement.js';
-@@ -441,6 +443,8 @@ export const PathSessionPlayer = ({
+@@ -443,6 +445,8 @@ export const PathSessionPlayer = ({
      return speechTextFor(parts.filter(Boolean).join('. '));
    }, [questionInstance]);
  

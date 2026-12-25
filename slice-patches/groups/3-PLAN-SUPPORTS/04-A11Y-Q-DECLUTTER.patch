@@ -24,10 +24,10 @@ index 0000000000000000000000000000000000000000..170e100a58ef61062b0af586388c2f90
 +
 +Held by `tests/browser/accessibilityFixes/cases/declutter.mjs`, red on the code before it.
 diff --git a/docs/plans/switch-ledger/src/App.jsx.json b/docs/plans/switch-ledger/src/App.jsx.json
-index d3503dff9de78431ea66cf0b9ebd2cf8fd4924d4..4be8ac636844f13cd586fbacd69ae6b060320e58 100644
+index c1419aec0469e3a05fc7abca1829e537931796c2..03962d7a790f0e397bb5e681728eff96fb28a3c9 100644
 --- a/docs/plans/switch-ledger/src/App.jsx.json
 +++ b/docs/plans/switch-ledger/src/App.jsx.json
-@@ -12,6 +12,7 @@
+@@ -13,6 +13,7 @@
  {"key":"4fb0db3b3588ebcf","at":"+2141","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
  {"key":"6d6f6d5248be8450","at":"+367,4","box":"a","what":"NEEDS THE OWNER'S YES. F23: a teacher's one empty tracker"},
  {"key":"6e5bb387d019a081","at":"+4685,3","box":"c","what":"the skill \"Practice this skill\" opens is worked out by the result page, from the same assignment, question and section: the same button for the same assignments"},
@@ -35,7 +35,7 @@ index d3503dff9de78431ea66cf0b9ebd2cf8fd4924d4..4be8ac636844f13cd586fbacd69ae6b0
  {"key":"755b58c776a41ad8","at":"+4054","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
  {"key":"8788803bf1aad485","at":"+3749","box":"a","what":"The question before Release Feedback names another teacher's class on the lesson by its name, and never shows an id"},
  {"key":"a18a093f97097426","at":"+4405","box":"a","what":"A student app reads the class's sessions per week and the day the week starts, so the week is set as the teacher asked, for the owner's yes (notes/weekly-count-as-set.md)"},
-@@ -20,10 +21,9 @@
+@@ -22,10 +23,9 @@
  {"key":"b170b01f9d27a1d3","at":"+3451","box":"a","what":"A Recovery question has one Submit (polish walk row 238); waits for the owner's yes; notes/recovery-one-submit.md"},
  {"key":"bd51eafcee792cdc","at":"+3949","box":"a","what":"The Warm-Up band no longer covers the navigator, for the owner's yes (notes/warmup-band-covers-nothing.md)"},
  {"key":"c83d6538ee37fafa","at":"+1345,2","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
@@ -94,10 +94,10 @@ index f2197a94a165fbd39549118580f3219834bdd405..03b6244a5cab40b5d04270987f1e2a83
  {"key":"ef973cd8060e255b","at":"+344,2","box":"b","what":"CLASSWORK_NOTES (off as shipped): +  classworkNotes = null,"}
  ]
 diff --git a/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json b/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
-index 1ddacef9e28330de17c754a0a72cc8298e180e5c..e6f1280d1deb60452eab480968f0614ffd7d492e 100644
+index eb0327884ef5e71e4cbadada9a57eabd880d9346..81d41a7ad25746062b2a7602e053d9603732e52d 100644
 --- a/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
 +++ b/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
-@@ -1,11 +1,15 @@
+@@ -1,12 +1,16 @@
  [
  {"key":"233415955119fd27","at":"+190","box":"a","what":"NEEDS THE OWNER'S YES: a Warm-Up or exit ticket that closed unanswered is not counted as done and claims no saved response (notes/closed-unanswered.md)"},
  {"key":"42c588be2021c4b3","at":"+1152","box":"a","what":"NEEDS THE OWNER'S YES. F5: the closing tag of the first chooser"},
@@ -105,6 +105,7 @@ index 1ddacef9e28330de17c754a0a72cc8298e180e5c..e6f1280d1deb60452eab480968f0614f
  {"key":"56f596ede5940363","at":"+1615","box":"a","what":"A closed section’s answer box looks closed (polish walk row 322); waits for the owner's yes; notes/closed-section-looks-closed.md"},
  {"key":"6246aae001f8d646","at":"+1253","box":"a","what":"NEEDS THE OWNER'S YES. F5: the closing tag of the first chooser"},
 +{"key":"66bffff8de4fc5c9","at":"+1017","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
+ {"key":"6ae53f2b5d4ab0b6","at":"+1634","box":"a","what":"owner's yes to Q342, 23 December: plain words instead of a code word when the connection drops (notes/connection-lost-words.md)"},
 +{"key":"702dc8fb5bebf97a","at":"+1226","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
  {"key":"74f9cd94d46b85b5","at":"+898,0","box":"a","what":"The Warm-Up band no longer covers the navigator, for the owner's yes (notes/warmup-band-covers-nothing.md)"},
  {"key":"79c91b604a8ad396","at":"+78","box":"a","what":"The Warm-Up band no longer covers the navigator, for the owner's yes (notes/warmup-band-covers-nothing.md)"},
@@ -204,7 +205,7 @@ index d27d5a3e191a465df5da32ad6ee8cfceb5eb1c56..da0ac253735de84242fb317bbeb40541
 +{"key":"f1adf029b1c5bb3a","at":"+203,4","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"}
  ]
 diff --git a/src/App.jsx b/src/App.jsx
-index ff84646159481d2901d9fc3c1a986eb35498788c..d5a2ca794141261148dc123df3d06bc04889e5ee 100644
+index 85928e37614725fa548c56f8f022584c48f697ca..766830b9f97f25c12000b556c06ae6cb6330f83c 100644
 --- a/src/App.jsx
 +++ b/src/App.jsx
 @@ -33,6 +33,7 @@ import { readWorkspaceDeliveryPins, readWorkspaceDraftEntries, selectRestorableD
@@ -334,7 +335,7 @@ index 3da69a779ce03ce30ab7261668322d85ae46fbf9..c74bb9a0cdb8b3691e7463e7626aa7e1
            grading vocabulary ("records the daily DOL grade during the active
            class window"), louder than the task it sat under. */}
 diff --git a/src/app/student/assignmentWorkspaceView.jsx b/src/app/student/assignmentWorkspaceView.jsx
-index 40430cd25478df04a358bb1517fb1e20a7efae03..621b738a2394fe13cf0f3fd0bba986dd043b3e28 100644
+index 6c353c0e4a5e285b4b6c60cffccdf8aaf7e6043c..26c4e36a1e97a15ad28e4626097cb571b8917659 100644
 --- a/src/app/student/assignmentWorkspaceView.jsx
 +++ b/src/app/student/assignmentWorkspaceView.jsx
 @@ -1041,9 +1041,9 @@ export function createAssignmentWorkspaceView(

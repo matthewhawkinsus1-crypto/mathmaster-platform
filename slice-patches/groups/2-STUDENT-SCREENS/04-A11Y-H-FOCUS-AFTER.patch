@@ -16,18 +16,21 @@ index 0000000000000000000000000000000000000000..47ec87acc82c922e4338396ee4474ae6
 +
 +Held by `tests/browser/accessibilityFixes/cases/focus-after.mjs`, each case red on the code before it.
 diff --git a/docs/plans/switch-ledger/src/components/assessment/SecureExamContainer.jsx.json b/docs/plans/switch-ledger/src/components/assessment/SecureExamContainer.jsx.json
-index 6dabd538ed68ba61e7852edc1ea45fdf9dbdbb9e..922712d6421a2040a7826c2e655b6ecde124054b 100644
+index 843ebacc9a79fc863500c1254df27594e40e6d85..0e042aa7d08b4348e8795bca649f375237f107a7 100644
 --- a/docs/plans/switch-ledger/src/components/assessment/SecureExamContainer.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/assessment/SecureExamContainer.jsx.json
-@@ -1,6 +1,8 @@
+@@ -1,9 +1,11 @@
  [
 +{"key":"1f9240cc70e92730","at":"+1092","box":"a","what":"NEEDS THE OWNER'S YES. F13: the \"Test submitted\" heading takes focus (WCAG 2.4.3)"},
+ {"key":"7afaa410b9eb9efe","at":"+198,3","box":"a","what":"owner's yes to Q342, 23 December: plain words instead of a code word when the connection drops (notes/connection-lost-words.md)"},
  {"key":"99c9128250db3037","at":"+1096,2","box":"a","what":"owner's yes to Q322, 23 December: a paused test says it is paused and that its timer is stopped, and does not offer Resume (notes/paused-test-says-so.md)"},
  {"key":"a03b97e85eac966e","at":"+722","box":"d","what":"a fix: a move in a secure Test waits for the answer on screen to be reported before it is saved and left (chromebook-day finding 22, secure-test-next-saves-what-is-shown)"},
+ {"key":"a87d192cd4941f65","at":"+744","box":"a","what":"owner's yes to Q342, 23 December: plain words instead of a code word when the connection drops (notes/connection-lost-words.md)"},
+ {"key":"b01cf0f550f81b83","at":"+1067","box":"a","what":"owner's yes to Q342, 23 December: plain words instead of a code word when the connection drops (notes/connection-lost-words.md)"},
 +{"key":"c31a3ec157d73d9d","at":"+227,8","box":"a","what":"NEEDS THE OWNER'S YES. F13: the \"Test submitted\" heading takes focus (WCAG 2.4.3)"},
  {"key":"debedc67a8e5ce79","at":"+657,34","box":"d","what":"a fix: a move in a secure Test waits for the answer on screen to be reported before it is saved and left (chromebook-day finding 22, secure-test-next-saves-what-is-shown)"},
  {"key":"dfeadd31ae57c365","at":"+1111","box":"a","what":"owner's yes to Q322, 23 December: a paused test says it is paused and that its timer is stopped, and does not offer Resume (notes/paused-test-says-so.md)"},
- {"key":"f37c097be8b1ae0e","at":"+701","box":"d","what":"a fix: a move in a secure Test waits for the answer on screen to be reported before it is saved and left (chromebook-day finding 22, secure-test-next-saves-what-is-shown)"}
+ {"key":"f37c097be8b1ae0e","at":"+701","box":"d","what":"a fix: a move in a secure Test waits for the answer on screen to be reported before it is saved and left (chromebook-day finding 22, secure-test-next-saves-what-is-shown)"},
 diff --git a/docs/plans/switch-ledger/src/components/staar/StaarShell.jsx.json b/docs/plans/switch-ledger/src/components/staar/StaarShell.jsx.json
 index c8f20a9eeb00ae4d886fb15cb04ebeedd64e7cd3..6e7d60ba8e596b3cbe669888599fdf0db97312d8 100644
 --- a/docs/plans/switch-ledger/src/components/staar/StaarShell.jsx.json
@@ -51,10 +54,10 @@ index 0000000000000000000000000000000000000000..7bd12a5c1c5337dc805c9bbedce85b07
 +{"key":"21fefd8b9253df5f","at":"+1278,8","box":"a","what":"NEEDS THE OWNER'S YES. G1: after a step change, if focus is nowhere or on a dead button, go to the step's heading (WCAG 2.4.3)"}
 +]
 diff --git a/src/components/assessment/SecureExamContainer.jsx b/src/components/assessment/SecureExamContainer.jsx
-index 6d3b6e7bc7802db671fd0d4aaeafeb2ce1d3079f..a844f6777d4e6421ee211c601945bde77afaef03 100644
+index 3a14aed501222ab4bf8e13ec14bb0a4d055e838f..492a965f04dbbaa2e588aa042aacf43db7946b0f 100644
 --- a/src/components/assessment/SecureExamContainer.jsx
 +++ b/src/components/assessment/SecureExamContainer.jsx
-@@ -224,6 +224,14 @@ const bannerStyle = (tone) => ({
+@@ -227,6 +227,14 @@ const bannerStyle = (tone) => ({
  // The finished and pause screens' titles wrap on a phone: sized like the
  // start screen's, with a line height of their own (the root's is a fixed
  // pixel value, and two lines of a large title overlapped under it).
@@ -69,7 +72,7 @@ index 6d3b6e7bc7802db671fd0d4aaeafeb2ce1d3079f..a844f6777d4e6421ee211c601945bde7
  const screenTitle = { marginTop: 0, fontSize: 'clamp(calc(24 * var(--mm-px)), calc(6vw * var(--mm-text-scale, 1)), calc(32 * var(--mm-px)))', lineHeight: 1.2 };
  // On the dark pause screen the title takes the screen's own white: a bare <h1>
  // takes the page's heading colour (index.css), which in the light theme is
-@@ -1118,7 +1126,7 @@ export const SecureExamContainer = ({
+@@ -1121,7 +1129,7 @@ export const SecureExamContainer = ({
      const summary = finishedSummary(session, { courseTest });
      const showResults = summary.canSeeResults && typeof onOpenResults === 'function';
      return (

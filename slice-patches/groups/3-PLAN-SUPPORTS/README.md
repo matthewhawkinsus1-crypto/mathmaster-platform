@@ -1,15 +1,15 @@
 # Group 3: one commit per fix
 
-**Ready to merge.** Audit eight, 24 December: TAKE on `e24ada3aaa0e`, nothing owed. The owner's yes: Q476.
+**The owner's yes: Q476.** Audit eight, 24 December: TAKE on `e24ada3aaa0e`, the cut before this one. Five ledger pages were joined again (`App.css`, `QuestionEngine.jsx`, `assignmentWorkspaceView.jsx`, `PathSessionPlayer.jsx`, `index.css`). Every line outside the ledger is the same.
 
-**Cut for the firm base of 24 December, commit `0ebb7031917e`, tree `62ee00308b54f8d055a51159b085b55af858cb23` (main after polish set A), on group 2.** Every tree below is on it.
+**Cut for main of 25 December, commit `d2dd8fd1da66`, tree `84ecd22acf8f92c7b02a262e89d643bbcb0367eb`.** Every tree below is on it.
 
 **Against the cut audit eight took (`fb148c0fe2df`): one browser file changed, `declutter.mjs` in `04` (Q); nothing else.** F41-more failed once on a machine loaded by two full suites: it waited a fixed 1.5 seconds for the tries left, and now waits for the words. F41 also checks that the reason for a skill is hidden, as audit eight suggested; it is red when it is not.
 
-Base: the last tree of group 2 in `../2-STUDENT-SCREENS`, `6d1deff789f46e333ee41745fd8d91409867c2ba`. Apply these in order, one commit each; or `../A11Y-GROUP-3-PLAN-SUPPORTS.patch` for all of them at once. Both give tree `98a0776913a0ea627f2423c646611deaf541715e`.
+Base: the last tree of group 2 in `../2-STUDENT-SCREENS`, `70dc87e98a7f77487d7a0254b0be0e9cc2625397`. Apply these in order, one commit each; or `../A11Y-GROUP-3-PLAN-SUPPORTS.patch` for all of them at once. Both give tree `abac1df446a6bac16a34c174878dc2e61332be21`.
 What each one changes, with pictures: `docs/handoffs/lanes/accessibility-fixes/delivery.md`, section by letter.
 
-The one-file patch: sha256 `e24ada3aaa0eb468882217dcb9f81fe197e3148f7b73641a7595ab7f0db82022`.
+The one-file patch: sha256 `be67c36ac7d3f778e832d76ace7539a68555d119c2bf64b3837e653e1f4bf7e2`.
 
 **Joined on 24 December, 14:00 UTC, for the new order (tree `3641bbfb520f`).** LATE-ANSWERS-ON-RESULTS and `01` (M) both add records to two ledger files, `StudentAssignmentResult.jsx.json` and `StudentGradeCenter.jsx.json`; all records are kept. Every changed line outside the ledger is the same as in `112062bee0e0`, the cut for the order before (tree `c8c7f3daa0b0`), which audit eight read. "Main after set A" below is that earlier tree.
 
@@ -48,9 +48,9 @@ First load as written, added by groups 1, 2 and 3 with group 1's fix, over main 
 
 | | Commit message | File | sha256 | Bytes | Tree after it |
 | --- | --- | --- | --- | --- | --- |
-| 1 | Larger text grows every word, not only the buttons | `01-A11Y-M-LARGER-TEXT.patch` | `1e6363633bbe5ca6fb62572283572d1c0c0147dab872cb30379490579522aad0` | 41079 | `9bae1db4f0e61a4f96ec069fe8ed4c0936e96ee1` |
-| 2 | A new record of larger text says the whole question grew | `02-A11Y-N-LARGER-TEXT-RECORD.patch` | `b967de1e58edcd0433a4e8345821b3054bc53eeeef49d6076778d1460a3fa371` | 11106 | `113a2015a0cc7f295a0fc93aa9070510ab7dbb24` |
-| 3 | High contrast: edges that can be seen in the dark theme | `03-A11Y-O-HIGH-CONTRAST.patch` | `f905e9f3799131fffc8dc5ecbaa16a0b491a311a93e1f62e4e7b93af1f65cd11` | 7027 | `bc05eaaddf6b7a899635da2f713b7436819d20ff` |
-| 4 | Decluttered interface hides its list, and a new record says so | `04-A11Y-Q-DECLUTTER.patch` | `4b020c4efb4419345ae361dd0ea9a5406fa35f17bf4e84947f6a4a99a41dae1d` | 63143 | `be29a0790960c9cddef4dddc226d933bce415cc9` |
-| 5 | Earlier records of three supports say what they gave | `05-A11Y-R-EARLIER-RECORDS.patch` | `af7b9132b736275504b2f273b2ed8f36c30f18b47fc34a32d2c81668a3300444` | 29804 | `d0574f183f611e05d6070c88f60895e645eef6b7` |
-| 6 | A notice with large text leaves the page room | `06-A11Y-V-NOTICE-ROOM.patch` | `fecaf24513234f8531d807eb9e36011f555a9a94a55a6f41d10439a6bca4e225` | 5123 | `98a0776913a0ea627f2423c646611deaf541715e` |
+| 1 | Larger text grows every word, not only the buttons | `01-A11Y-M-LARGER-TEXT.patch` | `13a6f714946c2c0df855a81f240f66e7afb9e0e347fca81a61f84177619c914b` | 41275 | `451c910147823b96ce76588ef54980825aa776dc` |
+| 2 | A new record of larger text says the whole question grew | `02-A11Y-N-LARGER-TEXT-RECORD.patch` | `b967de1e58edcd0433a4e8345821b3054bc53eeeef49d6076778d1460a3fa371` | 11106 | `4053751df28c7913883f0186dea9c2ee9e6b0c1d` |
+| 3 | High contrast: edges that can be seen in the dark theme | `03-A11Y-O-HIGH-CONTRAST.patch` | `f905e9f3799131fffc8dc5ecbaa16a0b491a311a93e1f62e4e7b93af1f65cd11` | 7027 | `0d245af871fab716894f7775785f1c0c3bc67445` |
+| 4 | Decluttered interface hides its list, and a new record says so | `04-A11Y-Q-DECLUTTER.patch` | `7dc33f98302149d2296a0a9a9e3eadcbda15ddf3c8ef99057038ce8d57d974c8` | 63332 | `94b132f591589393121db27b70fd9f4f4e67efcc` |
+| 5 | Earlier records of three supports say what they gave | `05-A11Y-R-EARLIER-RECORDS.patch` | `af7b9132b736275504b2f273b2ed8f36c30f18b47fc34a32d2c81668a3300444` | 29804 | `de11a676e6abe4e298153e32a5b00a2d54e2c0c3` |
+| 6 | A notice with large text leaves the page room | `06-A11Y-V-NOTICE-ROOM.patch` | `fecaf24513234f8531d807eb9e36011f555a9a94a55a6f41d10439a6bca4e225` | 5123 | `abac1df446a6bac16a34c174878dc2e61332be21` |
