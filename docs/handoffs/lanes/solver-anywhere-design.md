@@ -14,8 +14,8 @@ Deliverable: `docs/plans/2026-12-20-solver-on-any-question-design.md` and static
 ## NEW BASE, 25 Dec, 18:25 UTC: `3ddc815015ae` (#1013), by the lead's word, until it merges
 
 - The letter pair is row 14 of joined set E (finisher: the survey lane; audit two). On the new base: `slice-patches/on-3ddc8150/`; the second file is a new cut, `134aee050bd2`, one ledger record joined. The lost-work fix `47461b52ad77` and Start over `210c6bc80c3b` too, the same way. No code, test or note line changed.
-- The fourteen: being cut on it. 3A clashes in code there.
-- The runs under way on `bbd2fce5a9fd` go on.
+- The fourteen: `slice-patches/restack-3ddc8150/`. New files: 3A `8a43ebb5ec64` (one import line's place, and two test cases audit three had asked for), 5C, 5D and the alternative records (places and records only); the other eleven are the same. With audit three. Trees `4f07c8935b19`, in one step `10d588799014`. Own tests 292 of 292.
+- **End tree of everything: `ce687444e279`.** Queue `$S/ci/chain24.sh`, log `chain24.progress`. Two browser jobs begun on `bbd2fce5a9fd` finish there; the emulator suites not yet begun moved here.
 
 ## NOW, 25 Dec, 16:30 UTC: the stop is lifted; three pieces, all on main `bbd2fce5a9fd`
 
