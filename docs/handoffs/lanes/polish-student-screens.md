@@ -881,7 +881,7 @@ Ledger from the base in one step: 0 after 20, 0 after 24; order test 14 of 14 at
 - **On #1014's newest head, `692792e8d1e6`** (tests only since `92c7fee40ce2`): all apply, same sha256; approved with 20b `ea20effda395`, all twenty-five `3bb6fd5443cb`, ledger 0 in one step.
 - **Platform and tools tests that name a changed file or quote its words,** 517 files on `c761c81f606c`: 5,521 run, 5,520 passed, 1 failed: `worksheetPrintsCards.test.mjs`, which is red on `92c7fee40ce2` alone too, 2 of 2, and is mended on `692792e8d1e6`. For 20b: 372 of 372.
 - **First load, against `92c7fee40ce2`,** names held still, gzip: sign-in 0, student Home 77 bytes smaller, teacher Home 77 smaller; the same with the approved twenty-one and with all twenty-five.
-- **Browser, on `0259d51a73b3`** (all twenty-four on #1013's head): 5 asked, 5 ran, 5 passed, 118 commands, `polish-screens` among them; no alarm. `polish-screens` is running on `f200398b0e99`, which is `ea20effda395` with an older note in 20b.
+- **Browser, on `0259d51a73b3`** (all twenty-four on #1013's head): 5 asked, 5 ran, 5 passed, 118 commands, `polish-screens` among them; no alarm. On `f200398b0e99` (approved with 20b on `692792e8d1e6`; `ea20effda395` is the same but for 20b's note): 2 asked, 2 ran, 2 passed, 60 commands: `polish-screens` 59, `submit-and-finish` 1; no alarm.
 - **The audit (20:02 UTC): TAKE on 24 (row 261) as `8317c03542f3`, once the owner says yes.**
 
 ## Polish notes
