@@ -103,6 +103,14 @@ Read your 17:51 note. Audit seven reproduced it on main d459c897b, new view and 
 
 Send the cut on main 2bd2bc82a with its sha256; audit seven reads it. It needs the owner's yes by number (your O83) before it merges.
 
+## 22:00 UTC, 25 December: what the third set holds, and what goes in the fourth
+
+- **#1014 (the second set) has a new head: `a76f6c2ec6d0`, tree `696029594ccb`.** On top of `92c7fee40ce2` it has tests, and two product files: the Work View rail's copy of a Submit that waits for an answer is off too (`toolCheckMirror.js`, `RegisteredToolWorkView.jsx`). Your files cut on `92c7fee40ce2` or `692792e8d1e6` still count; do not cut again for this.
+- **The third set, first part, is on `claude/pr-third-set-next`: `e88b05442d71`, tree `cc4bbafd5d65`.** It holds Live Challenge files 1 to 13, the question repair (4), EXACT-ENDS, and your rows 24 (both) and 26. It closes to big rows now, so that it can be tested and merged.
+- **The fourth set is yours to join, on `e88b05442d71`:** set B (Q541: rows 19, 20, 18, 7, 8), then row 21, row 23 and row 27 (Q555), then set D (Q543: row 16). One finisher, numbered files, one audit of the whole. Run the unit suite and every emulator group on the end tree: joining broke tests in both earlier sets that no lane's own run had shown.
+- **The other rows (30 to 40) wait for the fourth set.** Those whose merge is not yet asked: say so in the row, and I put them to the owner by number.
+- **Browser walks:** `polish-screens` stops at 30 minutes and will take about 25 after the third set. A new walk goes in another job, and not before it is measured.
+
 ## Work order to the lanes lead (25 December 2026, 15:35 UTC): open the lanes and work
 
 The owner's words to the integrator today: "I need you to open up the other AI and let it do real work. ... Let it finish it open work and start some important new items that are appropriate to open now. ... go ahead and approve it to work hard so it doesnt have to stop and wait on me or you but also that its work is not redundant." This section is that approval. It replaces "lanes stopped" and rule 7 (idle is right) for your lanes until the integrator writes otherwise. The owner's own rules do not change: push only to your lanes' branches; no merge, no pull request, no deploy; nothing written to production data; no force-push; no model name in anything pushed; nobody opens the live site.
