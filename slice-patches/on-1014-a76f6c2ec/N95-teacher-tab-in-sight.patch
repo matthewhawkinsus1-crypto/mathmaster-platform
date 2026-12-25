@@ -1,0 +1,124 @@
+diff --git a/docs/plans/switch-ledger/notes/teacher-tab-in-sight.md b/docs/plans/switch-ledger/notes/teacher-tab-in-sight.md
+new file mode 100644
+index 000000000..4a712981b
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/teacher-tab-in-sight.md
+@@ -0,0 +1,8 @@
++# New teacher view: the chosen tab is on the screen
++
++Polish row N95. On a phone the tabs of a place are one strip, wider than the screen. The strip stayed where it was left, so the chosen tab could be off the edge: Grading, Mastery showed "M"; TEAMS, opened after Grading, Readiness, hid "Sync".
++
++- When the screen changes, the strip moves so that the chosen tab is in its middle, or as near as it goes. Only the strip moves, not the page. Where all the tabs fit, nothing changes.
++- Box (a): placement only, no words; the new teacher view alone.
++- **Order:** it applies on its own, and after the keyboard lane's `1-NEW-VIEWS-KEEP-KEYBOARD-PLACE` and `4-NEW-TEACHER-VIEW-PAGE-TITLES`, which change the same file. It changes none of their lines; they land first.
++- Tests: `tests/platform/teacherTabInSight.test.mjs`; "tab-in-sight" in `tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs`.
+diff --git a/docs/plans/switch-ledger/src/components/teacher/next/TeacherTopBar.jsx.json b/docs/plans/switch-ledger/src/components/teacher/next/TeacherTopBar.jsx.json
+index 139aaa21b..6ab6adda3 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/next/TeacherTopBar.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/next/TeacherTopBar.jsx.json
+@@ -2,6 +2,8 @@
+ {"key":"0e22047a9cf21e60","at":"+27","box":"c","what":"The same name in the account menu, worked out here from the user instead of in the workspace"},
+ {"key":"20810ff389747018","at":"+25","box":"c","what":"The same name in the account menu, worked out here from the user instead of in the workspace"},
+ {"key":"2b2085ab17fbfc33","at":"+16","box":"a","what":"NEEDS THE OWNER'S YES. New view only: the account menu says which build this browser runs"},
++{"key":"4855cdde4c11acdc","at":"+65,11","box":"a","what":"new teacher view only, placement, no words: the chosen tab is brought into the strip of tabs (polish row N95; the lanes lead's yes, 25 December; tests/platform/teacherTabInSight.test.mjs)"},
++{"key":"63271ec4a9a766b0","at":"+96","box":"a","what":"new teacher view only, placement, no words: the chosen tab is brought into the strip of tabs (polish row N95; the lanes lead's yes, 25 December; tests/platform/teacherTabInSight.test.mjs)"},
+ {"key":"9f0e779ab390d022","at":"+28","box":"a","what":"NEEDS THE OWNER'S YES. New view only: the account menu says which build this browser runs"},
+ {"key":"bb10cae5321757f1","at":"+114,2","box":"a","what":"NEEDS THE OWNER'S YES. New view only: the account menu says which build this browser runs"}
+ ]
+diff --git a/src/components/teacher/next/TeacherTopBar.jsx b/src/components/teacher/next/TeacherTopBar.jsx
+index c723b5e1f..b9517c2b6 100644
+--- a/src/components/teacher/next/TeacherTopBar.jsx
++++ b/src/components/teacher/next/TeacherTopBar.jsx
+@@ -62,6 +62,17 @@ export default function TeacherTopBar({
+     return () => events.forEach((name) => window.removeEventListener(name, close));
+   }, []);
+ 
++  // Where the tabs are one strip wider than the screen (a phone), the strip stays where it was left, and the chosen tab
++  // could be off either edge. It is brought to the middle, sideways only: the page itself never moves.
++  const tabsRef = useRef(null);
++  useEffect(() => {
++    const strip = tabsRef.current;
++    const chosen = strip?.querySelector('[aria-current]')?.getBoundingClientRect();
++    if (!chosen) return;
++    const seen = strip.getBoundingClientRect();
++    strip.scrollLeft += chosen.left + chosen.width / 2 - (seen.left + seen.width / 2);
++  }, [activeTab, activeView]);
++
+   return (
+     <header className="tn-top">
+       <label className="tn-class">
+@@ -82,7 +93,7 @@ export default function TeacherTopBar({
+ 
+       <h1 className="tn-top__place">{place.label}</h1>
+       {place.tabs.length > 1 && (
+-        <nav aria-label={`${place.label} screens`} className="tn-tabs">
++        <nav ref={tabsRef} aria-label={`${place.label} screens`} className="tn-tabs">
+           {place.tabs.map((entry) => (
+             <button
+               key={entry.key}
+diff --git a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
+index 81ca3c06e..c4eb620d0 100644
+--- a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
++++ b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
+@@ -60,6 +60,40 @@ const JOURNEYS = [
+     await page.locator('.tn-menu [data-mathmaster-build]').filter({ hasText: /^Build \w+/ }).waitFor({ timeout: WAIT });
+     await done('menu');
+   }],
++  ['tab-in-sight', 'the chosen tab of every place is on the screen, however the strip of tabs was left', async (page, done) => {
++    for (const id of ['plan', 'grading', 'teams', 'families', 'setup']) {
++      if (!await page.locator(`nav[aria-label="Teacher places"] button[data-place="${id}"]`).count()) continue;
++      await place(page, id);
++      await page.locator('.tn-tabs').waitFor({ timeout: WAIT });
++      const names = await page.locator('.tn-tabs .tn-tab').allInnerTexts();
++      // Last to first and back: each press leaves the strip at one end or the other.
++      for (const name of [names.at(-1), names[0], names[Math.floor(names.length / 2)]]) {
++        await page.locator('.tn-tabs').getByRole('button', { name, exact: true }).evaluate((button) => {
++          const strip = button.closest('.tn-tabs');
++          strip.scrollLeft = button.previousElementSibling ? 0 : strip.scrollWidth;
++          button.click();
++        });
++        await page.waitForTimeout(250);
++        const at = await page.evaluate(() => {
++          const chosen = document.querySelector('.tn-tabs [aria-current="page"]')?.getBoundingClientRect();
++          const strip = document.querySelector('.tn-tabs').getBoundingClientRect();
++          return chosen && { left: Math.round(chosen.left - strip.left), right: Math.round(strip.right - chosen.right), page: Math.round(window.scrollX) };
++        });
++        if (!at || at.left < -1 || at.right < -1 || at.page !== 0) throw new Error(`${id}, ${name}: the chosen tab is off the edge ${JSON.stringify(at)}`);
++      }
++    }
++    // Come from the far end of one place to a place whose chosen tab is its first (Grading, Readiness, then TEAMS).
++    await place(page, 'grading');
++    await page.locator('.tn-tabs .tn-tab').last().click();
++    await place(page, 'teams');
++    await page.waitForTimeout(250);
++    const [left, right] = await page.evaluate(() => {
++      const chosen = document.querySelector('.tn-tabs [aria-current="page"]').getBoundingClientRect(); const strip = document.querySelector('.tn-tabs').getBoundingClientRect();
++      return [chosen.left - strip.left, strip.right - chosen.right];
++    });
++    if (left < -1 || right < -1) throw new Error(`TEAMS after Grading: the chosen tab is off the edge (${left}, ${right})`);
++    await done('tab-in-sight');
++  }],
+   ['names', 'a page is titled as its tab, with no picture characters, no button that repeats a tab, and this view\'s buttons; the classic view keeps its own', async (page, done) => {
+     const main = page.locator('.mm-dashboard-content');
+     const titled = async (title) => {
+diff --git a/tests/platform/teacherTabInSight.test.mjs b/tests/platform/teacherTabInSight.test.mjs
+new file mode 100644
+index 000000000..e6bb5a7c3
+--- /dev/null
++++ b/tests/platform/teacherTabInSight.test.mjs
+@@ -0,0 +1,15 @@
++// The chosen tab of a place is on the screen, on a phone too (polish row N95).
++// On the real bar: newTeacherViewParityJourneys.mjs, "tab-in-sight".
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { executableSource, region } from './helpers/sourceContract.mjs';
++
++test('the strip of tabs moves to the chosen one when the screen changes, and only the strip moves', () => {
++  const bar = executableSource(readFileSync(new URL('../../src/components/teacher/next/TeacherTopBar.jsx', import.meta.url), 'utf8'));
++  const effect = region(bar, 'const strip = tabsRef.current;', '}, [activeTab, activeView]);');
++  assert.match(effect, /querySelector\('\[aria-current\]'\)/);
++  assert.match(effect, /strip\.scrollLeft \+=/);
++  assert.doesNotMatch(effect, /scrollIntoView|window\.scroll/, 'the page stays where the teacher left it');
++  assert.match(bar, /<nav ref=\{tabsRef\}[^>]*className="tn-tabs">/);
++});

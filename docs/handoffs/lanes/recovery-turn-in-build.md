@@ -2,6 +2,14 @@
 
 Newest first. Branch `claude/lane-recovery-turn-in-build`. Each entry names its own base.
 
+## 2026-12-25, 22:19 UTC: CLAIM and first cut: polish row N95, the chosen tab in sight (new teacher view, a phone)
+
+**CLAIM:** N95, by the lead's yes of 22:19 UTC. Placement only, no words. File: `src/components/teacher/next/TeacherTopBar.jsx`, one effect of its own.
+
+`on-1014-a76f6c2ec/N95-teacher-tab-in-sight.patch`, sha256 `f52e08fdec797f39a3f4611cf7c1acbc0bc805fceab6dc372b4f455e94e3e4a8`. Base: #1014's head `a76f6c2ec6d0`; tree `93804c86b397`. **It lands after the keyboard lane's 1 (`e1c5cc10da1c`) and 4 (`7f79afa95021`),** which change the same file, and changes none of their lines: on its 1 to 4 it applies plain, tree `7d5185c8493c`. Ledger 0 both ways.
+
+- **Not proved:** its browser check ("tab-in-sight" in `newTeacherViewParityJourneys.mjs`) waits for the rig; related tests and first load are owed; not with the audit yet.
+
 ## 2026-12-25, 22:17 UTC: a Recovery fits a phone, third form
 
 `on-1014-28507a816/OWNER-GATED-recovery-fits-a-phone-THIRD-AFTER-O80-AND-TEST-ONLY.patch`, sha256 `9b9528bceda6b06083b9d59a18bc5666aa3485ef635cc63d4a2b7b114feaf82c`, tree `792c2f0e0348`, same base and order. Ledger 0. **`1016e0c6dc61` is void.**
