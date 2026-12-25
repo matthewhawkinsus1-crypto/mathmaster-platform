@@ -1,0 +1,139 @@
+diff --git a/docs/plans/switch-ledger/notes/teacher-held-enter-once.md b/docs/plans/switch-ledger/notes/teacher-held-enter-once.md
+new file mode 100644
+index 0000000000..31f591adc9
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/teacher-held-enter-once.md
+@@ -0,0 +1,13 @@
++# One hold of Enter is one press on the teacher's screens (lane: accessibility review)
++
++Box **d (a fix)**. No switch, no word on the screen changes.
++
++**What was wrong:** the browser presses a button again at every repeat of a held Enter key. "Close period" and "Reopen period" stand on the same button, so a held key closed and reopened the marking period over and over, and it ended open or closed by chance. The same for automatic publishing and for the skills on Curriculum Pacing. "Create code" and "Export again" asked the server at every repeat. Found by holding Enter on 285 buttons of the new teacher view.
++
++**What changes:** a held Enter counts once, on every button and every fold of the teacher's workspace, the new view and the classic one.
++
++**What does not:** two separate presses are two. Space, the mouse and touch are as they were. A held Enter in a text box still makes new lines. Administration has its own screen and is not covered.
++
++The guards that some screens have already (attendance marks, late answers, the Discipline Tracker) stay; they do no harm.
++
++Held by `tests/platform/teacherHeldEnterOncePerButton.test.mjs` and the journey `heldEnter` of `tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs`, which CI runs (both red without the change).
+diff --git a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
+index d5368c88ed..7370729592 100644
+--- a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
++++ b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
+@@ -7,6 +7,7 @@
+ {"key":"0797bf14775218cd","at":"+1650","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
+ {"key":"0829fea1fec26e0a","at":"+785,4","box":"a","what":"A content upgrade says it saved once, for the owner's yes (notes/upgrade-says-it-once.md)"},
+ {"key":"0dd684ef5647ec6b","at":"+1601","box":"a","what":"NEEDS THE OWNER'S YES. Hands Assignments and the Library the new view's values (null with it off), the shared filter among them"},
++{"key":"1639391db77dfd9b","at":"+794","box":"d","what":"One hold of Enter is one press on every button of the teacher's screens; notes/teacher-held-enter-once.md"},
+ {"key":"169479b2cb8adba8","at":"+408","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"246d1f69afdc2aae","at":"+647,4","box":"a","what":"NEEDS THE OWNER'S YES. F23: a tab change as a transition, so the old screen and the navigation stay while the new one loads (WCAG 2.4.3); it takes the class to open on, and the class bar tells it"},
+ {"key":"259688f494c67742","at":"+1436","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
+@@ -75,6 +76,7 @@
+ {"key":"d5418bf81975a593","at":"+523","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
+ {"key":"d7a1c2d907bb3f24","at":"+721,5","box":"a","what":"Owner's yes Q349, Q491: the box on Home says what was and was not checked of this week's learning path: no class chosen, still reading, could not be read, too early in the week, or no one behind. A teacher with no class to choose is not asked to choose one"},
+ {"key":"dac028bf44b35d11","at":"+761","box":"a","what":"NEEDS THE OWNER'S YES. F23: every way to a screen from the navigation goes through the transition (WCAG 2.4.3)"},
++{"key":"dca8266605496c6a","at":"+81,4","box":"d","what":"One hold of Enter is one press on every button of the teacher's screens; notes/teacher-held-enter-once.md"},
+ {"key":"e40196165c06f3ea","at":"+306,2","box":"a","what":"NEEDS THE OWNER'S YES. F23: a tab change is a transition (WCAG 2.4.3); a class for the screen on its way"},
+ {"key":"e73b04259e33d048","at":"+498","box":"a","what":"Edit Setup says the title once, for the owner's yes (notes/setup-title-once.md)"},
+ {"key":"e7aedeacaa22a896","at":"+997","box":"a","what":"NEEDS THE OWNER'S YES. F23: the sidebar's change is wrapped; it takes the class to open on"},
+diff --git a/src/app/teacher/TeacherWorkspace.jsx b/src/app/teacher/TeacherWorkspace.jsx
+index a662b1a9d6..15f161d983 100644
+--- a/src/app/teacher/TeacherWorkspace.jsx
++++ b/src/app/teacher/TeacherWorkspace.jsx
+@@ -78,6 +78,10 @@ const ASSIGNMENT_ACTIONS = Object.freeze([
+ // the time a contact is recorded. Every write still returns its promise.
+ const parentContactStore = () => import('../../platform/teacher/parentContactStore.js');
+ 
++// Enter held down presses a button again at every repeat of the key: "Close period" closed and reopened it, over and
++// over. One hold is one press, on every button of these screens. (Space already works so.)
++const oneHoldIsOnePress = (event) => { if (event.repeat && event.key === 'Enter' && event.target.closest?.('button, summary')) event.preventDefault(); };
++
+ export default function TeacherWorkspace({
+   SCHOOL_NON_INSTRUCTIONAL_KEYS,
+   V5_COMPILER_PLUMBING_ERROR,
+@@ -787,7 +791,7 @@ export default function TeacherWorkspace({
+   const studentPage = nv && profileDrawerStudent ? { actions: <NewViewScreens w={nv} part="studentActions" />, sections: <NewViewScreens w={nv} part="studentSections" /> } : null;
+ 
+   return (
+-    <div style={{ fontFamily: '"Segoe UI", sans-serif', backgroundColor: 'var(--mm-surface-sunken)', minHeight: '100vh', padding: '20px' }}>
++    <div onKeyDownCapture={oneHoldIsOnePress} style={{ fontFamily: '"Segoe UI", sans-serif', backgroundColor: 'var(--mm-surface-sunken)', minHeight: '100vh', padding: '20px' }}>
+       {/* The first Tab stop: past the navigation (the collapse button and 22 destinations) and the
+           header's Find and Log Out, to the screen. The dialogs below are siblings of the shell. */}
+       <SkipToContent />
+diff --git a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
+index 74084ef573..4e972aa376 100644
+--- a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
++++ b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
+@@ -55,6 +55,34 @@ const JOURNEYS = [
+     await page.getByRole('main').getByText(/Quill Unplaced|Unplaced, Quill/).first().waitFor({ timeout: WAIT });
+     await done('students');
+   }],
++  ['heldEnter', 'Enter held down on a button is one press: a marking period closes once and stays closed, and two presses are two', async (page, done) => {
++    await chooseClass(page, 'c-alg2-p3');
++    await place(page, 'grading');
++    await tab(page, 'Gradebook');
++    const close = page.getByRole('button', { name: 'Close period', exact: true }).first();
++    await close.waitFor({ state: 'attached', timeout: WAIT });
++    await page.evaluate(() => document.querySelectorAll('main details').forEach((part) => { part.open = true; }));
++    const saves = () => page.evaluate(() => window.__mmHarnessStore.stats().clientWrites.length);
++    const before = await saves();
++    await close.evaluate((button) => { window.__heldButton = button; });
++    const words = () => page.evaluate(() => window.__heldButton.innerText.trim());
++    await close.focus();
++    // An even and an odd number of repeats: a switch pressed at each would end the wrong way after one of them.
++    for (const repeats of [12, 13]) {
++      const was = await words();
++      await page.keyboard.down('Enter');
++      for (let n = 0; n < repeats; n += 1) { await page.waitForTimeout(40); await page.keyboard.down('Enter'); }
++      await page.keyboard.up('Enter');
++      await page.waitForTimeout(600);
++      if (await words() === was) throw new Error(`Enter held for ${repeats} repeats left "${was}" as it was`);
++    }
++    if (await saves() !== before + 2) throw new Error(`two holds saved ${await saves() - before} times`);
++    await page.keyboard.press('Enter');
++    await page.keyboard.press('Enter');
++    await page.waitForTimeout(600);
++    if (await saves() !== before + 4) throw new Error(`two separate presses saved ${await saves() - before - 2} times`);
++    await done('held-enter');
++  }],
+   ['build', 'the account menu says which build this browser runs', async (page, done) => {
+     await page.locator('.tn-menu > summary').click();
+     await page.locator('.tn-menu [data-mathmaster-build]').filter({ hasText: /^Build \w+/ }).waitFor({ timeout: WAIT });
+diff --git a/tests/platform/teacherHeldEnterOncePerButton.test.mjs b/tests/platform/teacherHeldEnterOncePerButton.test.mjs
+new file mode 100644
+index 0000000000..9d6239b689
+--- /dev/null
++++ b/tests/platform/teacherHeldEnterOncePerButton.test.mjs
+@@ -0,0 +1,31 @@
++// ONE HOLD OF ENTER IS ONE PRESS, ON EVERY BUTTON OF THE TEACHER'S SCREENS.
++//
++// The browser presses a button again at every repeat of a held Enter: a marking period closed and reopened, over and
++// over, and ended either way. newTeacherViewParityJourneys.mjs (`heldEnter`, CI) holds the key in a real browser; this
++// holds what the guard stops and lets through, and that it stands over the whole workspace, dialogs too.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { executableSource } from './helpers/sourceContract.mjs';
++
++const code = executableSource(readFileSync(new URL('../../src/app/teacher/TeacherWorkspace.jsx', import.meta.url), 'utf8'));
++const guard = new Function(`return ${code.match(/const oneHoldIsOnePress = (\(event\) => \{[^\n]*\});/)?.[1]};`)();
++const stops = (event) => {
++  let stopped = false;
++  const inside = event.on || 'button';
++  guard({ repeat: false, key: 'Enter', ...event, target: { closest: (selector) => (selector.split(', ').includes(inside) ? {} : null) }, preventDefault: () => { stopped = true; } });
++  return stopped;
++};
++
++test('only a repeat of Enter on a button is stopped', () => {
++  assert.equal(stops({ repeat: true }), true);
++  assert.equal(stops({ repeat: true, on: 'summary' }), true);
++  assert.equal(stops({ repeat: false }), false, 'the press itself counts, and so does the next one');
++  assert.equal(stops({ repeat: true, on: 'textarea' }), false, 'a held Enter in a text box makes new lines');
++  assert.equal(stops({ repeat: true, key: 'ArrowDown' }), false);
++  assert.equal(stops({ repeat: true, key: 'Backspace' }), false);
++});
++
++test('it stands over the whole workspace, before any part of it can stop the key', () => {
++  assert.match(code, /return \(\s*<div onKeyDownCapture=\{oneHoldIsOnePress\}[^>]*>\s*(?:\{\s*\}\s*)?<SkipToContent \/>/);
++});

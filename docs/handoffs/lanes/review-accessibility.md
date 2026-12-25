@@ -2194,6 +2194,24 @@ Each has ledger 0 from main, the order test and every Discipline platform test. 
 
 **The held key on the Discipline Tracker, driven on main** (17:00 UTC, main `bbd2fce5a9fd`, new view, Class, Conduct, 1366 wide, made-up class): Enter held on "Tardy" for 3 seconds, the key sent 37 times, wrote **37 violations** for one student, each marked "Sends after class" ([main](review-accessibility/discipline-held-key/main-new-view.png)). With DISCIPLINE-1: the key sent 72 times, **1 violation**; two separate presses after it, 2 ([with the guard](review-accessibility/discipline-held-key/guard-new-view.png)). Rig `ea9fbd901`, no alarm.
 
+## P78: Enter held down on the teacher's other buttons (walked on main `ec2d0ec5700a` with DISCIPLINE-1, 18:22 UTC)
+
+285 buttons, one of each kind on 32 screens of the new teacher view, made-up school: Enter held for about a second. 17 saved or asked the server at every repeat. Rig `ea9fbd901`, no alarm. 16 buttons were not reached (14 in the Library); dialogs, a student's page and buttons that appear only later were not walked.
+
+| Button | One press | Held: 12 repeats, then 13 | |
+|---|---|---|---|
+| Grading, Gradebook, "Close period" / "Reopen period" | 1 save | 13 and 14 saves; **ends closed, then ends OPEN** | **the wrong way by chance** |
+| Gradebook, "Turn on automatic publishing" | on | 13 and 14 calls; **ends on, then ends OFF** | the same |
+| Plan, Pacing: "Hide", "Open now", "Make priority", "Recommend" | 1 save | 13 and 14 saves of two different states | the same, by the saves |
+| Setup, Accounts, "Create code" | 1 call | 13 and 14 calls | asks for a new class code each time |
+| Grade files, "Export again" | not caught in the count | 24 calls | |
+| Save buttons (settings, schedule, notices, goal), "Preview this week" | 1 | 13 | the same thing saved again: no harm |
+| Live Challenge, "Create Lobby" | | 13 calls | not a fault: the test school has no such function; the real button switches off |
+
+"Log as sent" on Conduct (found by audit three, by reading) was not reached: no draft waited in that made-up day.
+
+**The fix, one for all:** `slice-patches/ONE-HOLD-IS-ONE-PRESS-TEACHER.patch`, sha256 `4a7b37ad0655019e9f19f8844ea65f43a99bd112cb55d6a12dda11a1a777f5e8`, on main `ec2d0ec5700a`, tree `0cb04e700d17`. One guard over the whole teacher workspace: a held Enter is one press, two presses are two. Administration is not covered. A platform test, and a journey `heldEnter` in a driver CI runs. Ledger 0, 1,120 related platform tests, lint. Its browser checks have not run yet; it adds a line to the teacher's first load, to be measured.
+
 # Comparison, all parts
 
 ## Against the conformance report draft
