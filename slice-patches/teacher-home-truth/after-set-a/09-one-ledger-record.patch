@@ -1,0 +1,16 @@
+diff --git a/docs/plans/switch-ledger/src/app/teacher/useTeacherAnalytics.js.json b/docs/plans/switch-ledger/src/app/teacher/useTeacherAnalytics.js.json
+index 10a11afd2..e488c2268 100644
+--- a/docs/plans/switch-ledger/src/app/teacher/useTeacherAnalytics.js.json
++++ b/docs/plans/switch-ledger/src/app/teacher/useTeacherAnalytics.js.json
+@@ -2,10 +2,9 @@
+ {"key":"1d7a9a0a34de715a","at":"+20,2","box":"a","what":"PROPOSED, Q349: Home, in Classic and in the new view, names students behind on this week's learning path once a class is chosen and half its week has gone. The read was already made and its answer dropped"},
+ {"key":"39ad6bdc557374bc","at":"+114,0","box":"a","what":"PROPOSED, Q349: Home, in Classic and in the new view, names students behind on this week's learning path once a class is chosen and half its week has gone. The read was already made and its answer dropped"},
+ {"key":"3d30556356fb36de","at":"+126","box":"a","what":"A teacher's screens keep the whole school's answer on a shared period, so a student with no class record is still named as on no roster; the review keeps a lesson's first class first"},
++{"key":"5e24be841530b0fb","at":"+96,2","box":"a","what":"Two changes on neighbouring lines, owner's yes Q349, Q491 and Q508. (1) Home, in Classic and in the new view, names students behind on this week's learning path once a class is chosen and half its week has gone. (2) In Grading, To review, Suggested Small Groups can show a group"},
+ {"key":"7517b04f48b680f6","at":"+28,2","box":"a","what":"PROPOSED, Q349: Home, in Classic and in the new view, names students behind on this week's learning path once a class is chosen and half its week has gone. The read was already made and its answer dropped"},
+-{"key":"9effb65234710e4e","at":"+96","box":"a","what":"PROPOSED, needs the owner's yes: in Grading, To review, Suggested Small Groups can show a group. The screen had the grades but was never given the list groups are made from"},
+ {"key":"a167ad13e9b76db2","at":"+99,15","box":"a","what":"PROPOSED, Q349: Home, in Classic and in the new view, names students behind on this week's learning path once a class is chosen and half its week has gone. The read was already made and its answer dropped"},
+-{"key":"a1ff42184f222168","at":"+97","box":"a","what":"PROPOSED, Q349: Home, in Classic and in the new view, names students behind on this week's learning path once a class is chosen and half its week has gone. The read was already made and its answer dropped"},
+ {"key":"c4727494f59763e0","at":"+119,2","box":"a","what":"PROPOSED, Q349: Home, in Classic and in the new view, names students behind on this week's learning path once a class is chosen and half its week has gone. The read was already made and its answer dropped"},
+ {"key":"ccd4a129f073a03c","at":"+129,2","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."}
+ ]

@@ -4,6 +4,8 @@
 
 **On main `2c5031b6bc70` (tree `a1bfe0eb6799`, 25 December): all eight files apply as cut, in order.** Trees after 01 to 08: `8da419c8f86b`, `174d81fb6d74`, `794fe1313400`, `ea033bbf3670`, `dfbce7de59b4`, `b51c4bdd2223`, `741aba1f0fdd`, `0e3b30ac59f6`. Ledger 0 after each, measured from the patch before it; lint 0; 6,204 related tests passed, 0 failed, 0 skipped. No test removed. No full run, as none was recut. The trees in the table below are for the older base.
 
+**As ONE pull request: 01 to 08, then `09-one-ledger-record.patch`** (`d75b814551bcedbe`, tree `7530f9fa03d3`). Patches 1 and 5 change neighbouring lines of `useTeacherAnalytics.js`, so measured in one step they are one hunk, which neither patch's own record covers. 09 replaces those two records with one that says both. Nothing else changes. One step from main: ledger 0. Use 09 only when all eight go in together: measured alone, from 08, it exits 1. Without it, two pull requests also work: 01 to 04 (`ea033bbf3670`), then 05 to 08 (`0e3b30ac59f6`), ledger 0 each.
+
 These were first cut and read on the base before #992 (`c8c7f3daa0b0`). Seven files are the same; **06 is a new cut**: one ledger record, `src/App.jsx.json`, was joined, and no code line changed. Trees on the old base are in brackets.
 
 | File | sha256 (first 16) | Tree after |
