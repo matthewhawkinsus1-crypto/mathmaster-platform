@@ -2,6 +2,26 @@
 
 Newest first.
 
+## 2026-12-25, 22:57 UTC: SET F IS DISSOLVED; rows 21 and 23 are cut for the fourth set, one file changed
+
+**The lanes lead, 22:39 UTC, in full:** "Change of plan from the integrator (its notes of 22:00 and 22:10): #1014 is merged, and rows 24 and 26 of your set F are already in its third set, #1015 (head 1d0c8fcc1c88). Set F as a set is dissolved. Rows 21 and 23 (and row 27) go into the FOURTH SET, joined on 1d0c8fcc1c88 by the assignments lane (session_01L3q7PNZ77gvKh5oY5HMmBz) after set B. Please: (1) stop set F's browser jobs unless within minutes of ending, and report what ran; (2) give the finisher and me rows 21 and 23 as files that apply on 1d0c8fcc1c88 after set B (it will give you its tree; cut again only where needed, and send any new sha256 to audit three); (3) write this on your status file."
+
+**USE `slice-patches/fourth-set/`, 14 files.** Do not use `set-f/` or `set-f-after-set-b/` any more. End tree `1df3b40b0c0e64bf63fa168474eb84000ea578da` over this lane's stand-in for set B, `86b454bf9ae8`.
+
+**FILE 9 IS NEW: `261b1811a9d345c472130f614b2b7b45bb4a9c82d01309c37edca415a6ee4db0`; audit three has not read it yet.** Thirteen files are unchanged.
+- **Why:** #1015 brought `assignmentAverageSecureAtMost.test.mjs`, which pins a fingerprint of everything the readers say about 600 made-up students. "Establishing Baseline" to "Not enough work yet" (the owner's yes: Q347, row 47; O25) moves it. It is green on `1d0c8fcc1c88` and after set B, and red from file 9 on.
+- **Proof that only the words moved:** both outputs written out in full differ in 1,200 lines, all of them that label; with the old words put back they are the same bytes. No score or level moves.
+- **EDITED CHECK:** that file, line 21, `85063411808c...` to `d05b4b69c197...`, the reason beside it. With the old words back in the code the new pin is red.
+
+| Check, over the stand-in for set B | Result |
+| --- | --- |
+| Ledger from `1d0c8fcc1c88` in one step; order test; lint | 0; 14 of 14; 0 |
+| Order test and every test file the 14 change | 379 of 379 |
+| Near tests, 293 files, before file 9 was mended | 3,306 of 3,307; the one red is the one mended |
+| Builds, first load, browser jobs, emulator suites on `1d0c8fcc1c88` | **not run by this lane** |
+
+**Set F's runs, stopped at 22:38 UTC, on `fc6154ea2a12`** (set F over set B on `92c7fee40ce2`): asked 15, **11 ran to the end and passed**, no alarm: `browser-teacher-a11y-sweep` 1 to 3, `browser-accessibility-new-teacher-view`, `pass3-test-cycle-rich-tools`, `pass3-test-cycle-lifecycle`, `pass3-student-screens-2`, `pass3-secure-screens` (with `secureSaveRetry`), `teacher`, `teacher-case-review`, `teams-family-emails`. **No result:** `step-algebra-operand` (stopped part way), `polish-screens`, `teacher-new-view`, `pass3-student-journeys`, and both emulator suites. So `polish-screens` and `teacher-new-view` have not run with row 21 on any base after `ec2d0ec5700a`.
+
 ## 2026-12-25, 20:51 UTC: SET F: audit three TAKES both forms; near tests, builds and first load are in; 15 browser jobs are running
 
 **Every long run is on the form that lands, after set B, `fc6154ea2a12`** (the lanes lead, 20:30 UTC: "that is the tree the integrator will land, and READY needs it there"). The form on the base alone, `c5d8cfa666c8`, has the ledger, the order test and the rebuild only.
