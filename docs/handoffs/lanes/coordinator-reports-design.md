@@ -2,6 +2,16 @@
 
 Branch `claude/lane-coordinator-reports-design`, from `main` at `3c11bfcef`. Reports to the lanes lead. Newest first.
 
+## 25 December 2026, 17:20 UTC: next piece, the administrator's walk as a second school
+
+**The lanes lead:**
+
+> Your pair is READY ON MAIN (row 7); O23's three points go to the owner now. NEXT PIECE, as a CLAIM line first: the administrator's walk as a SECOND SCHOOL (the integrator's point 5d): Students, a student's page, Mastery's four views, Readiness, CCMR Readiness and Demo Experience, for a school with other courses, few students and no history; faults in Polish notes with pictures, then fixes, audit one. Before each fix check the coordinator walk lane (claude/lane-walk-coordinator-admin), the teacher data lane and the evidence lane: they hold many rows on those files.
+
+**Claimed at 17:21.** The made-up school is a small middle school: Grade 7 with two students, Grade 8 Honors with one, Grade 6 with none; no lesson, then one lesson one student has done. The new teacher view, signed in as the administrator, at 1366 by 768 and 390 by 844, behind the rig. It starts when CR-1's browser jobs end: one rig at a time.
+
+**O23's smaller points, sent for the owner:** (a) under 3 answers at the course's own level, "Not enough work yet to show a level" and not "Below Level"; (b) CCMR Readiness's course column counts finished lessons too; (c) the SAT, ACT and TSIA2 cards stay blank until he chooses how many exam-style questions fill them. I recommend yes to each.
+
 ## READY ON MAIN: row 508 with `DOK-NUMBER-ON-ONE-LINE` (25 December 2026, 16:52 UTC)
 
 Two patches, in this order. Owner's yes to build: O35, group 2, 25 December, 16:00 UTC. Audit one: CONFIRMED, 15:45 UTC, "TAKE on O35 when your 11 CI jobs are in". They are in.
