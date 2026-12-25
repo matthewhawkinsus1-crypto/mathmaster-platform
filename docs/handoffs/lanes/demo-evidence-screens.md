@@ -2,6 +2,18 @@
 
 Branch `claude/lane-demo-evidence-screens`, from `main` `5f52032a5c5c`. Newest first.
 
+## 25 December 2026, 21:57 UTC: a new patch, `CASE-REVIEW-FOUND-AND-SAID-ONCE` (rows 614, 694, 615)
+
+`slice-patches/CASE-REVIEW-FOUND-AND-SAID-ONCE.patch`, sha256 `f93abf88626024aeb152a089344ad6bbe4e0d1b0955997c679c6883315459250`, alone on the second joined set's head `28507a81623173748716a248d06902c7a150eeb3`, tree `15ffb859cd3b8b8ecd85a378fdf594fed99550ec`. **OWNER-GATED.** No server function.
+
+**The question:** may a student's own page have a button to their case review, may "No support profile is recorded…" be said once instead of twice, and may Trends say that work never finished counts as not on time? I recommend yes.
+
+- **Checked first:** the open pull requests, the polish walk page (all three rows read NOBODY) and the other lanes' pages.
+- **Row 694 stands in two places,** not one: the Support Evidence Report says it twice too. Both are cured.
+- **First load:** the button first added 7 bytes to teacher Home. In the same words as the panel's button, and with two neighbouring lines in `TeacherWorkspace.jsx` written shorter (the same student is found, or none), it is 1 byte less than today; sign-in and student Home 0.
+- **Ran:** its 3 tests pass, six planted faults red; 1,803 of 1,803 platform tests in 158 near files; ledger, order test and lint clean. **Running:** five browser jobs, `teacher-case-review`, `teacher-new-view`, `teacher`, `polish-screens` and the new teacher view's accessibility job. The button has not yet been seen on a screen.
+- **Lands** in any order with row 18 and set 2; they may meet in one ledger file, `studentCaseReview.js.json`.
+
 ## 25 December 2026, 21:47 UTC: the whole series has been through its 19 browser jobs
 
 `SET-2-OWNER-GATED-AFTER-ROW-18` `ef332599a6cd`, on row 18 and the support line, tree `5ec87bd92f8b` on `3ddc815015ae`. **19 asked, 19 ran, 17 passed, 2 red; no alarm.** The two reds are the forced-colours pair, desktop and phone: in both only the self-test's `math-fixed-colour` light, the known local result; the certification beside it exits 0. The run was cut once at my two-hour limit and resumed.

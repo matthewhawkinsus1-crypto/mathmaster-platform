@@ -1,0 +1,347 @@
+From a8fc6fd83c67449abca357f1979576cc05b9796a Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 21:49:14 +0000
+Subject: [PATCH 1/2] Case review is found from the student's page, and says a
+ thing once
+
+Claude-Session: https://claude.ai/code/session_01L3q7PPa99SVXNGavpporeK
+---
+ .../notes/case-review-found-and-said-once.md  | 15 +++++
+ src/app/teacher/TeacherWorkspace.jsx          |  9 +--
+ src/components/teacher/StudentsRoster.jsx     |  2 +
+ .../teacher/SupportEvidenceReportView.jsx     |  4 +-
+ .../teacher/caseReview/CaseSupportTab.jsx     |  3 +-
+ src/platform/caseReview/studentCaseReview.js  |  2 +-
+ .../supportEvidence/supportEvidenceReport.js  |  3 +
+ .../caseReviewFoundAndSaidOnce.test.mjs       | 60 +++++++++++++++++++
+ 8 files changed, 88 insertions(+), 10 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/case-review-found-and-said-once.md
+ create mode 100644 tests/platform/caseReviewFoundAndSaidOnce.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/case-review-found-and-said-once.md b/docs/plans/switch-ledger/notes/case-review-found-and-said-once.md
+new file mode 100644
+index 0000000000..bf6c7df9c3
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/case-review-found-and-said-once.md
+@@ -0,0 +1,15 @@
++# Case review is found from the student's page, and says a thing once (lane: demo evidence screens)
++
++Box **a**, a visible change with no switch. Rows 614, 694 and 615 of the polish walk. **It waits for the owner's own yes.**
++
++**For the owner, in one sentence:** may a student's own page have a button to their case review, may "No support profile is recorded…" be said once instead of twice, and may Trends say that work never finished counts as not on time?
++
++| Where | Today | Proposed |
++| --- | --- | --- |
++| Students → a student, at the top | Support evidence report | Case review, then Support evidence report |
++| Case review → Supports, and the Support Evidence Report, for a student with no support profile | "No support profile is recorded in MathMaster for this period." twice, the second time as a warning | Once |
++| Case review → Summary → Trends, and in print, the line under them | …a difference of 10 points or more is "higher" or "lower". Trends describe the records… | …"higher" or "lower". An assignment never finished counts as not completed on time. Trends describe the records… |
++
++**Not changed:** who may open a case review (the same rule as in the panel behind a student's name), every figure, every other notice about a support profile, and the files the report saves.
++
++Held by `tests/platform/caseReviewFoundAndSaidOnce.test.mjs`.
+diff --git a/src/app/teacher/TeacherWorkspace.jsx b/src/app/teacher/TeacherWorkspace.jsx
+index 4484deced6..30e193f5a7 100644
+--- a/src/app/teacher/TeacherWorkspace.jsx
++++ b/src/app/teacher/TeacherWorkspace.jsx
+@@ -977,9 +977,7 @@ export default function TeacherWorkspace({
+       {/* Above the drawer it was opened from (closing it returns to the
+           student) and below the Support Evidence Report, which it can open. */}
+       {(() => {
+-        const caseStudent = caseReviewStudentId
+-          ? allStudents.find((entry) => entry.id === caseReviewStudentId) || null
+-          : null;
++        const caseStudent = caseReviewStudentId && allStudents.find((entry) => entry.id === caseReviewStudentId);
+         if (!caseStudent) return null;
+         return (
+           <Suspense fallback={null}>
+@@ -1001,9 +999,7 @@ export default function TeacherWorkspace({
+       })()}
+ 
+       {(() => {
+-        const reportStudent = supportReportStudentId
+-          ? allStudents.find((entry) => entry.id === supportReportStudentId) || null
+-          : null;
++        const reportStudent = supportReportStudentId && allStudents.find((entry) => entry.id === supportReportStudentId);
+         return (
+           <SupportEvidenceReportView
+             open={Boolean(reportStudent)}
+@@ -1364,6 +1360,7 @@ export default function TeacherWorkspace({
+               onOpenProfileDrawer={setProfileDrawerStudentId}
+               onOpenAssignment={openAssignmentHub}
+               onOpenStudentWork={handOff.openGradebookFor}
++              onOpenCaseReview={user?.role === 'teacher' ? (studentId) => setCaseReviewStudentId(studentId) : null}
+               gradingPeriodSettings={gradingPeriodSettings}
+               recordToOpenStore={recordToOpenStore}
+               onSelectClass={setActiveClass}
+diff --git a/src/components/teacher/StudentsRoster.jsx b/src/components/teacher/StudentsRoster.jsx
+index e3ace463f6..a725a2f02c 100644
+--- a/src/components/teacher/StudentsRoster.jsx
++++ b/src/components/teacher/StudentsRoster.jsx
+@@ -129,6 +129,7 @@ export default function StudentsRoster({
+   // hub, and "Work" opens this student's own responses in the gradebook.
+   onOpenAssignment = null,
+   onOpenStudentWork = null,
++  onOpenCaseReview = null,
+   gradingPeriodSettings = null,
+   // The student whose record to open, asked for from outside this screen (platform/teacher/recordToOpen.js).
+   recordToOpenStore = null,
+@@ -309,6 +310,7 @@ export default function StudentsRoster({
+             ) : (
+               <span style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))' }}>Class membership is managed in Administration</span>
+             )}
++            {onOpenCaseReview && <button type="button" className="tw-btn" onClick={() => onOpenCaseReview(selected.id)}>Case review</button>}
+             <button type="button" onClick={() => onGenerateIEPReport(selected)} style={{ padding: '9px 13px', border: '1px solid #6f2da8', borderRadius: 8, background: 'var(--mm-surface)', color: 'var(--mm-accent-text)', fontWeight: 900 }}>Support evidence report</button>
+           </div>
+         </div>
+diff --git a/src/components/teacher/SupportEvidenceReportView.jsx b/src/components/teacher/SupportEvidenceReportView.jsx
+index 9968fff4ba..e62b249697 100644
+--- a/src/components/teacher/SupportEvidenceReportView.jsx
++++ b/src/components/teacher/SupportEvidenceReportView.jsx
+@@ -8,7 +8,7 @@ import { fetchStudentSupportHistory } from '../../platform/teacher/studentSuppor
+ import { loadTeacherGradeTransferState } from '../../platform/gradeTransfer/gradeTransferStore.js';
+ import { fetchStudentGradeRecord, loadStudentSupportRecords } from '../../platform/supportEvidence/supportEvidenceStore.js';
+ import {
+-  buildSupportEvidenceReport, selectReportAssignments, supportHeadline, supportReportCsv, supportReportFileName, supportReportJson,
++  buildSupportEvidenceReport, noticesUnderProfile, selectReportAssignments, supportHeadline, supportReportCsv, supportReportFileName, supportReportJson,
+ } from '../../platform/supportEvidence/supportEvidenceReport.js';
+ import Dialog from '../../ui/Dialog.jsx';
+ import { SupportClassificationTag } from './SupportProfileEditor.jsx';
+@@ -291,7 +291,7 @@ export default function SupportEvidenceReportView({
+                   )}
+                 </div>
+               ) : <div className="tw-small">No support profile is recorded in MathMaster for this period.</div>}
+-              {report.profile.warnings.map((warning) => <div key={`${warning.code}-${warning.message}`} className="tw-notice" data-tone="warning" style={{ marginTop: 6 }}>{warning.message}</div>)}
++              {noticesUnderProfile(report.profile).map((warning) => <div key={`${warning.code}-${warning.message}`} className="tw-notice" data-tone="warning" style={{ marginTop: 6 }}>{warning.message}</div>)}
+             </section>
+ 
+             <section aria-labelledby="report-summary">
+diff --git a/src/components/teacher/caseReview/CaseSupportTab.jsx b/src/components/teacher/caseReview/CaseSupportTab.jsx
+index da008f1453..5926e0d9c8 100644
+--- a/src/components/teacher/caseReview/CaseSupportTab.jsx
++++ b/src/components/teacher/caseReview/CaseSupportTab.jsx
+@@ -1,6 +1,7 @@
+ import { supportLabel } from '../../../../functions/shared/supportCatalog.mjs';
+ import { PROVENANCE_LABEL } from '../../../../functions/shared/supportEvidenceModel.mjs';
+ import { SupportClassificationTag } from '../SupportProfileEditor.jsx';
++import { noticesUnderProfile } from '../../../platform/supportEvidence/supportEvidenceReport.js';
+ import { fromSupportProvenance } from '../../../platform/caseReview/caseProvenance.js';
+ import { ConditionTag, EmptyNote, Prov, day, when } from './CaseReviewParts.jsx';
+ 
+@@ -28,7 +29,7 @@ export default function CaseSupportTab({ model, onOpenSupportReport = null }) {
+             <p style={{ margin: 0, fontSize: 'calc(13 * var(--mm-px))' }}><strong>Modifications:</strong> {current.modifications.length ? current.modifications.map((entry) => entry.label).join('; ') : 'None — grade-level expectations'}</p>
+           </div>
+         ) : <EmptyNote>No support profile is recorded in MathMaster for this period.</EmptyNote>}
+-        {profile.warnings.map((warning) => <div key={`${warning.code}-${warning.message}`} className="tw-notice" data-tone="warning">{warning.message}</div>)}
++        {noticesUnderProfile(profile).map((warning) => <div key={`${warning.code}-${warning.message}`} className="tw-notice" data-tone="warning">{warning.message}</div>)}
+         {onOpenSupportReport && <div><button type="button" className="tw-btn tw-btn--sm" onClick={() => onOpenSupportReport(model.meta.studentId)}>Open the full Student Support Evidence Report</button></div>}
+       </section>
+ 
+diff --git a/src/platform/caseReview/studentCaseReview.js b/src/platform/caseReview/studentCaseReview.js
+index 0742b807dc..8a0445568d 100644
+--- a/src/platform/caseReview/studentCaseReview.js
++++ b/src/platform/caseReview/studentCaseReview.js
+@@ -424,7 +424,7 @@ export const buildStudentCaseReview = ({
+     firstAttempt: trendOf(entries
+       .filter((entry) => entry.condition.value !== 'modified' && entry.attemptSummary.firstAttemptKnown >= 3)
+       .map((entry) => ({ atMs: datedBy(entry), value: entry.attemptSummary.firstAttemptAccuracy }))),
+-    note: 'Grade-level (Standard) work only. Earlier half of the period compared with the later half, by due date; a difference of 10 points or more is "higher" or "lower". Trends describe the records; they do not explain them.',
++    note: 'Grade-level (Standard) work only. Earlier half of the period compared with the later half, by due date; a difference of 10 points or more is "higher" or "lower". An assignment never finished counts as not completed on time. Trends describe the records; they do not explain them.',
+   };
+ 
+   // --- Evidence gaps and data sources -----------------------------------------------------------
+diff --git a/src/platform/supportEvidence/supportEvidenceReport.js b/src/platform/supportEvidence/supportEvidenceReport.js
+index dbecc95b1f..dce7e135ba 100644
+--- a/src/platform/supportEvidence/supportEvidenceReport.js
++++ b/src/platform/supportEvidence/supportEvidenceReport.js
+@@ -267,6 +267,9 @@ const describeEntries = (entries) => list(entries).map((entry) => {
+   };
+ });
+ 
++/** The notices under a support profile. That there is none is already what stands in its place, so it is not said again. */
++export const noticesUnderProfile = (profile) => list(profile?.warnings).filter((warning) => warning.code !== 'none');
++
+ const profileSection = ({ revisions, profile, fromDateKey, toDateKey }) => {
+   const legacy = !list(revisions).length ? legacyProfileToRevision(profile) : null;
+   const timeline = list(revisions).length ? sortRevisionTimeline(revisions) : (legacy ? [legacy] : []);
+diff --git a/tests/platform/caseReviewFoundAndSaidOnce.test.mjs b/tests/platform/caseReviewFoundAndSaidOnce.test.mjs
+new file mode 100644
+index 0000000000..40521d89c5
+--- /dev/null
++++ b/tests/platform/caseReviewFoundAndSaidOnce.test.mjs
+@@ -0,0 +1,60 @@
++// CASE REVIEW IS FOUND FROM THE STUDENT'S OWN PAGE, AND SAYS A THING ONCE.
++//
++// It opened only from the panel behind a name. Its Supports tab said "No support profile is recorded…" twice, one under
++// the other. Its Trends said on-time work was "lower by 50 points" beside "0 completed after the due date", and not why.
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { buildStudentCaseReview } from '../../src/platform/caseReview/studentCaseReview.js';
++import { noticesUnderProfile } from '../../src/platform/supportEvidence/supportEvidenceReport.js';
++import { caseInputs } from './helpers/caseReviewFixture.mjs';
++import { RERENDERING_SHIM, findElement, startRerenderingLoader } from './helpers/rerenderingComponent.mjs';
++
++let loader;
++let mount;
++let Roster;
++let Supports;
++let Summary;
++before(async () => {
++  loader = await startRerenderingLoader();
++  ({ mount } = await loader.ssrLoadModule(RERENDERING_SHIM));
++  Roster = (await loader.ssrLoadModule('/src/components/teacher/StudentsRoster.jsx')).default;
++  Supports = (await loader.ssrLoadModule('/src/components/teacher/caseReview/CaseSupportTab.jsx')).default;
++  Summary = (await loader.ssrLoadModule('/src/components/teacher/caseReview/CaseSummaryTab.jsx')).default;
++});
++after(async () => { await loader?.close(); });
++const words = (node) => (Array.isArray(node) ? node.map(words).join(' ')
++  : node && typeof node === 'object' ? (typeof node.type === 'function' ? words(node.type(node.props)) : words(node.props?.children))
++    : typeof node === 'string' || typeof node === 'number' ? String(node) : '').replace(/\s+/g, ' ');
++const source = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
++
++const page = (given) => {
++  const students = ['s1', 's2'].map((id) => ({ id, studentId: id, firstName: id, lastName: 'Test', classId: 'c1', classPeriod: 'Period 3', status: 'active', gradesByAssignment: {}, assignmentActivity: {} }));
++  const CLASS = { classId: 'c1', name: 'Algebra II', period: 'Period 3', status: 'active', courseId: 'algebra2' };
++  let asking = { id: 's2' };
++  const view = mount(Roster, { students, classes: [CLASS], classesById: { c1: CLASS }, assignments: [], recordToOpenStore: { subscribe: () => () => {}, read: () => asking, ask: (next) => { asking = next; } }, ...given });
++  return findElement(view.output, (node) => node.type === 'button' && node.props.children === 'Case review');
++};
++
++test('a student\'s page opens that student\'s case review, for whoever may open one', () => {
++  const opened = [];
++  page({ onOpenCaseReview: (id) => opened.push(id) }).props.onClick();
++  assert.deepEqual(opened, ['s2']);
++  assert.equal(page({}), null, 'nobody else sees the button');
++  // The same rule as the panel behind a name.
++  assert.equal(source('src/app/teacher/TeacherWorkspace.jsx').match(/onOpenCaseReview=\{user\?\.role === 'teacher' \? \(studentId\) => setCaseReviewStudentId\(studentId\) : null\}/g).length, 2);
++});
++
++test('with no support profile it is said once, and every other notice is still given', () => {
++  const inputs = caseInputs();
++  const none = buildStudentCaseReview({ ...inputs, revisions: [], student: { ...inputs.student, profile: null, supportProfile: null } });
++  assert.equal(none.supportEvidence.profile.current, null, 'the made-up student has none');
++  assert.equal(words(mount(Supports, { model: none }).output).match(/No support profile is recorded/g).length, 1);
++  assert.deepEqual(noticesUnderProfile({ warnings: [{ code: 'none', message: 'a' }, { code: 'starts-late', message: 'b' }, { code: 'expired', message: 'c' }] }).map((notice) => notice.message), ['b', 'c']);
++  assert.deepEqual(noticesUnderProfile(null), []);
++  assert.match(source('src/components/teacher/SupportEvidenceReportView.jsx'), /noticesUnderProfile\(report\.profile\)\.map/);
++});
++
++test('Trends say that an assignment never finished is not on time', () => {
++  assert.match(words(mount(Summary, { model: buildStudentCaseReview(caseInputs()), onOpenTab() {}, onOpenAssignment() {} }).output), /An assignment never finished counts as not completed on time\./);
++});
+-- 
+2.43.0
+
+
+From bb4847d722e2c068dd4a8ac885f59b389047ec2d Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 21:54:16 +0000
+Subject: [PATCH 2/2] Ledger: Case review is found from the student's page, and
+ says a thing once
+
+Claude-Session: https://claude.ai/code/session_01L3q7PPa99SVXNGavpporeK
+---
+ .../switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json   | 3 +++
+ .../src/components/teacher/StudentsRoster.jsx.json            | 2 ++
+ .../src/components/teacher/SupportEvidenceReportView.jsx.json | 4 +++-
+ .../src/components/teacher/caseReview/CaseSupportTab.jsx.json | 4 +++-
+ .../src/platform/caseReview/studentCaseReview.js.json         | 3 ++-
+ .../platform/supportEvidence/supportEvidenceReport.js.json    | 1 +
+ 6 files changed, 14 insertions(+), 3 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
+index c407f01cca..f31850f92c 100644
+--- a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
++++ b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
+@@ -25,6 +25,7 @@
+ {"key":"4c5dc58995cd16f8","at":"+29","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+ {"key":"4ed5cb4978c3821f","at":"+35","box":"b","what":"Administration's Your school page, behind YOUR_SCHOOL (off, folded out of the build; notes/your-school.md). Owner's yes to build it: Q343"},
+ {"key":"508216c92457de3d","at":"+1127","box":"a","what":"NEEDS THE OWNER'S YES. F23: the status line: opening, then open (WCAG 4.1.3)"},
++{"key":"51da4a27e4708293","at":"+980","box":"a","what":"Case review is found from the student's page, and says a thing once; for the owner's yes (notes/case-review-found-and-said-once.md)"},
+ {"key":"5294f7a9a0865d0e","at":"+985","box":"c","what":"The same view, read from the object already made: no behaviour change"},
+ {"key":"551221c0d99c8853","at":"+530,2","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+ {"key":"55c7165acadf2aa0","at":"+705","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+@@ -64,6 +65,7 @@
+ {"key":"a213bdcc3cbd03cd","at":"+919","box":"a","what":"\"Open full student record\", for the owner's yes (notes/open-full-student-record.md)"},
+ {"key":"a24946a3a57f3e0d","at":"+469,0","box":"a","what":"owner's yes to Q315, 23 December: Assignment Review no longer stores exit ticket timing off when nobody chose it (notes/exit-ticket-timing-never-set.md). Tests: exitTicketTimingNeverSet.test.mjs, exitTicketTimingNeverSet.mjs"},
+ {"key":"a2abe7296e738a2c","at":"+1091","box":"d","what":"the classic header's Log Out goes through the same sign-out"},
++{"key":"a4a0f625f802e017","at":"+1002","box":"a","what":"Case review is found from the student's page, and says a thing once; for the owner's yes (notes/case-review-found-and-said-once.md)"},
+ {"key":"a630878cd6cb7316","at":"+1020","box":"a","what":"NEEDS THE OWNER'S YES. F23: the end of the wrapped change"},
+ {"key":"a6597a97949e3be3","at":"+1147,3","box":"a","what":"A teacher's screens keep the whole school's answer on a shared period, so a student with no class record is still named as on no roster; the review keeps a lesson's first class first"},
+ {"key":"a71d49343542a32d","at":"+914","box":"a","what":"\"Open full student record\", for the owner's yes (notes/open-full-student-record.md)"},
+@@ -89,6 +91,7 @@
+ {"key":"dac028bf44b35d11","at":"+761","box":"a","what":"NEEDS THE OWNER'S YES. F23: every way to a screen from the navigation goes through the transition (WCAG 2.4.3)"},
+ {"key":"df6f5838a2fde08f","at":"+1195","box":"a","what":"Administration is offered on the server's answer at sign-in, not by comparing an address in the browser; the server's own checks are unchanged (tests/platform/administratorFromServer.test.mjs)"},
+ {"key":"e40196165c06f3ea","at":"+306,2","box":"a","what":"NEEDS THE OWNER'S YES. F23: a tab change is a transition (WCAG 2.4.3); a class for the screen on its way"},
++{"key":"e611d2b16b9990cc","at":"+1363","box":"a","what":"Case review is found from the student's page, and says a thing once; for the owner's yes (notes/case-review-found-and-said-once.md)"},
+ {"key":"e73b04259e33d048","at":"+498","box":"a","what":"Edit Setup says the title once, for the owner's yes (notes/setup-title-once.md)"},
+ {"key":"e7aedeacaa22a896","at":"+997","box":"a","what":"NEEDS THE OWNER'S YES. F23: the sidebar's change is wrapped; it takes the class to open on"},
+ {"key":"e7d62d926a78a2b9","at":"+1470","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
+diff --git a/docs/plans/switch-ledger/src/components/teacher/StudentsRoster.jsx.json b/docs/plans/switch-ledger/src/components/teacher/StudentsRoster.jsx.json
+index 0867c39984..ccb9556c89 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/StudentsRoster.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/StudentsRoster.jsx.json
+@@ -1,6 +1,7 @@
+ [
+ {"key":"01c3a9dc695f9977","at":"+21","box":"a","what":"PROPOSED, Q349: Students, a student, Assignments marks a lesson whose Practice was excused by a Practice Pass, as the student drawer does. One question to the server for the class, when that tab opens"},
+ {"key":"376ba2203517d81c","at":"+279","box":"a","what":"Class membership is managed in Administration is a line of text, for the owner's yes (notes/class-membership-is-text.md)"},
++{"key":"4202131faf1df813","at":"+132","box":"a","what":"Case review is found from the student's page, and says a thing once; for the owner's yes (notes/case-review-found-and-said-once.md)"},
+ {"key":"485d2d81256f9b03","at":"+233","box":"a","what":"The Students list says \"Establishing baseline\" once a row, for the owner's yes (notes/students-list-reads-clear.md)"},
+ {"key":"5f44d1a5e9545e1e","at":"+300","box":"a","what":"\"Open full student record\", for the owner's yes (notes/open-full-student-record.md)"},
+ {"key":"649dbebcbb079986","at":"+106,2","box":"a","what":"\"Open full student record\", for the owner's yes (notes/open-full-student-record.md)"},
+@@ -12,6 +13,7 @@
+ {"key":"a4d47b2f69da2f2b","at":"+190,20","box":"a","what":"\"Open full student record\", for the owner's yes (notes/open-full-student-record.md)"},
+ {"key":"b5a9035ec2061615","at":"+344","box":"a","what":"PROPOSED, Q349: Students, a student, Assignments marks a lesson whose Practice was excused by a Practice Pass, as the student drawer does. One question to the server for the class, when that tab opens"},
+ {"key":"c62de3463f6afeaf","at":"+353","box":"a","what":"The Students list says \"Establishing baseline\" once a row, for the owner's yes (notes/students-list-reads-clear.md)"},
++{"key":"e0a10f485f121148","at":"+313","box":"a","what":"Case review is found from the student's page, and says a thing once; for the owner's yes (notes/case-review-found-and-said-once.md)"},
+ {"key":"e0a556fe6b95cc33","at":"+236,2","box":"a","what":"The Students list says \"Establishing baseline\" once a row, for the owner's yes (notes/students-list-reads-clear.md)"},
+ {"key":"e1f9326b9978379a","at":"+360","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: the link on the Path tab opens the Path Simulator"},
+ {"key":"e2a40c8f8b67801d","at":"+191,2","box":"a","what":"PROPOSED, Q349: Students, a student, Assignments marks a lesson whose Practice was excused by a Practice Pass, as the student drawer does. One question to the server for the class, when that tab opens"},
+diff --git a/docs/plans/switch-ledger/src/components/teacher/SupportEvidenceReportView.jsx.json b/docs/plans/switch-ledger/src/components/teacher/SupportEvidenceReportView.jsx.json
+index bba4740bb4..6c85775901 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/SupportEvidenceReportView.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/SupportEvidenceReportView.jsx.json
+@@ -1,4 +1,6 @@
+ [
+ {"key":"6022d81425fe5b90","at":"+325","box":"a","what":"NEEDS THE OWNER'S YES. Q184: the owner's words beside an earlier record, where it is read; no stored record is changed"},
+-{"key":"cc3e169d052c2d72","at":"+61","box":"a","what":"NEEDS THE OWNER'S YES. Q184: the owner's words beside an earlier record, where it is read; no stored record is changed"}
++{"key":"cc3e169d052c2d72","at":"+61","box":"a","what":"NEEDS THE OWNER'S YES. Q184: the owner's words beside an earlier record, where it is read; no stored record is changed"},
++{"key":"dc4ef228603a3299","at":"+294","box":"a","what":"Case review is found from the student's page, and says a thing once; for the owner's yes (notes/case-review-found-and-said-once.md)"},
++{"key":"fe9b097db2c56650","at":"+11","box":"a","what":"Case review is found from the student's page, and says a thing once; for the owner's yes (notes/case-review-found-and-said-once.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/caseReview/CaseSupportTab.jsx.json b/docs/plans/switch-ledger/src/components/teacher/caseReview/CaseSupportTab.jsx.json
+index ba071b0d6a..27e92382e6 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/caseReview/CaseSupportTab.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/caseReview/CaseSupportTab.jsx.json
+@@ -1,3 +1,5 @@
+ [
+-{"key":"8f4becd7536d0fd2","at":"+45","box":"a","what":"NEEDS THE OWNER'S YES. Q184: the owner's words beside an earlier record, where it is read; no stored record is changed"}
++{"key":"69b9855ce7da744b","at":"+32","box":"a","what":"Case review is found from the student's page, and says a thing once; for the owner's yes (notes/case-review-found-and-said-once.md)"},
++{"key":"8f4becd7536d0fd2","at":"+45","box":"a","what":"NEEDS THE OWNER'S YES. Q184: the owner's words beside an earlier record, where it is read; no stored record is changed"},
++{"key":"9f509384e948d0fd","at":"+4","box":"a","what":"Case review is found from the student's page, and says a thing once; for the owner's yes (notes/case-review-found-and-said-once.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/caseReview/studentCaseReview.js.json b/docs/plans/switch-ledger/src/platform/caseReview/studentCaseReview.js.json
+index d78945bc87..dd9e4c9340 100644
+--- a/docs/plans/switch-ledger/src/platform/caseReview/studentCaseReview.js.json
++++ b/docs/plans/switch-ledger/src/platform/caseReview/studentCaseReview.js.json
+@@ -1,4 +1,5 @@
+ [
+ {"key":"53bd8327816cb735","at":"+488","box":"a","what":"The case timeline leaves a lesson out until it opens; the owner's ask, Q462 (notes/case-timeline-waits-for-the-day.md)"},
+-{"key":"65f804e9000f6498","at":"+69","box":"a","what":"The case review says the official gradebook; owner Q481 (notes/case-review-names-no-gradebook.md)"}
++{"key":"65f804e9000f6498","at":"+69","box":"a","what":"The case review says the official gradebook; owner Q481 (notes/case-review-names-no-gradebook.md)"},
++{"key":"7d499325811ee9a5","at":"+427","box":"a","what":"Case review is found from the student's page, and says a thing once; for the owner's yes (notes/case-review-found-and-said-once.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/supportEvidence/supportEvidenceReport.js.json b/docs/plans/switch-ledger/src/platform/supportEvidence/supportEvidenceReport.js.json
+index 4a563fdd46..caac24abe4 100644
+--- a/docs/plans/switch-ledger/src/platform/supportEvidence/supportEvidenceReport.js.json
++++ b/docs/plans/switch-ledger/src/platform/supportEvidence/supportEvidenceReport.js.json
+@@ -1,5 +1,6 @@
+ [
+ {"key":"1c12c92fa4519d8c","at":"+513,2","box":"a","what":"NEEDS THE OWNER'S YES. Q184: the owner's words beside an earlier record, where it is read; no stored record is changed"},
++{"key":"3e9224cba4ca11cb","at":"+270,3","box":"a","what":"Case review is found from the student's page, and says a thing once; for the owner's yes (notes/case-review-found-and-said-once.md)"},
+ {"key":"47eb8b1f07915a9e","at":"+562","box":"a","what":"NEEDS THE OWNER'S YES. Q184: the owner's words beside an earlier record, where it is read; no stored record is changed"},
+ {"key":"668e61de5500c269","at":"+376","box":"a","what":"NEEDS THE OWNER'S YES. Q184: the owner's words beside an earlier record, where it is read; no stored record is changed"},
+ {"key":"7ae5c94681c19738","at":"+66,26","box":"a","what":"NEEDS THE OWNER'S YES. Q184: the owner's words beside an earlier record, where it is read; no stored record is changed"},
+-- 
+2.43.0
+
