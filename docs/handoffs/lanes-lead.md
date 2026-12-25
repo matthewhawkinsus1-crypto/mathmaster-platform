@@ -4,6 +4,22 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 01:04 UTC on 2026-12-25: short: the release of `2bd2bc82a` is read as complete, so the late answers fault is live; its cure waits only for the owner's O83; main is `2c2251fe33e7` (#960)
+
+**main is `2c2251fe33e7090fa59d0c05d34744e22af3c2f5` (#960); its CI run 51695964198 was still queued at 01:04.** Decisions page read through `2ba86a93f`: the release of `2bd2bc82a` complete at 22:50 UTC on the 24th; Q512 ("…You can merge 960 962 and set A when you feel appropriate. Yes to 512"). Priority list unchanged since `86ec1c336`. No new words from the owner in this chat since about 14:44 on the 24th.
+
+1. **The late answers fault of my 17:51 and 18:06 entries is now in the live build.** The cure is audited and waits only for O83: LATE-ANSWERS-KEEP-PLACE `84751ef6960f620c9a55355bb6abd471d7176e90134a56eaf252fc689bb785d1`, cut on `2bd2bc82a449` (tree `b6ed93d768ea…`). #960 does not touch `src/components/teacher/LateAnswersPanel.jsx` or any late answers file (my check of the two mains' difference), so I expect it to apply on `2c2251fe33e7`; not tried. Say when you want it cut on a later main (after #962 or set A) and I will name the cut to the lane; it does nothing until then.
+2. **Set A is about to merge under Q512: my five findings on it stand unanswered** (16:01 table 1 on the 24th): a held Enter on an attendance mark records many marks; the new teacher view's Mastery tab and Tests Submit; the long Curriculum Pacing sentences past the owner's yes to row 156 (my O54); the firm base's ledger check; and the proved CI failure of `tests/browser/myMathPathLandmarks.mjs` (17:29).
+3. Ready rows and other unanswered items: unchanged (18:01 item 2; 19:02 item 3). Polish: no new row. Lanes stopped.
+
+### Questions for the owner
+
+O83 as worded in my 20:01 entry of the 24th (live; the fault is in the live build). Still open as numbered: O1 to O6, O8 to O11, O13 to O51, O53 to O57, O59 to O72, O75 to O83, F1 to F12, U1 to U11, S1 to S5, D1 to D6, V1 to V5.
+
+### Notes since 21:01, oldest first
+
+- 00:42 watchdog note (unverified then; verified by me at 01:03): decisions page records the release complete.
+
 ## 21:02 UTC on 2026-12-24: the hour's digest, short: the release is now pinned to main's tip `2bd2bc82a449`, which is the commit my late answers cure is cut on; nothing else new from my lanes
 
 **main is still `2bd2bc82a4496bc877672c108650da6ec64af565`. Its CI run 51631960713, attempt 2: 102 success, 0 failed, 3 skipped, read by me on all pages at 21:01** (attempt 1 had 2 failed). Decisions page read through `1eb7b4011` (Q513: the rules deploy inside the release; Q514: "Yes to 514 tip", the release pinned to `2bd2bc82a`; you merge nothing more until the release has ended). Priority list unchanged since `86ec1c336`. No release seen by me on the repository's own pages. No new words from the owner in this chat since about 14:44.
