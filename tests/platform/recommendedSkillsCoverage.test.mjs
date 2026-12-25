@@ -8,13 +8,12 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 
 import { practisableOptions, skillIsPractisable } from '../../src/platform/path/recommendedCoverage.js';
 import { curateStudentPanel } from '../../src/platform/path/studentPanel.js';
 import { teksSkillId } from '../../src/platform/path/skillGraph.js';
 import { coverageKey } from '../../functions/shared/pathCoverage.mjs';
-import { executableSource, region } from './helpers/sourceContract.mjs';
+import { RERENDERING_SHIM, findElement, startRerenderingLoader } from './helpers/rerenderingComponent.mjs';
 
 const row = (code, extra = {}) => ({ skillId: teksSkillId(code), score: 1, reasons: [], ...extra });
 const coverageFor = (codes) => ({ skills: Object.fromEntries(codes.map((code) => [coverageKey(code), { studentReady: true }])) });
@@ -51,14 +50,26 @@ test('no coverage index fails closed; the teacher\'s assigned skills stay', () =
   assert.deepEqual(panel.required.map((card) => card.skillId), [teksSkillId('A.2A')]);
 });
 
-test('the panel filters through coverage before it picks cards, and waits for the index', () => {
-  const source = executableSource(readFileSync(new URL('../../src/components/student/RecommendedSkills.jsx', import.meta.url), 'utf8'));
-  assert.match(source, /import \{ practisableOptions \} from '\.\.\/\.\.\/platform\/path\/recommendedCoverage\.js';/);
-  // The course's index, as a session reads it (once per course: sessionPathCoverage.test.mjs).
-  assert.match(source, /import \{ fetchSessionPathCoverage \} from '\.\.\/\.\.\/platform\/path\/pathCoverageService\.js';/);
-  const options = region(source, 'const options = useMemo(() => {', '}, [coverage,', 'options');
-  assert.match(options, /if \(coverage === undefined\) return null;/);
-  assert.match(options, /return practisableOptions\(pathOptions \|\| buildStudentPathOptions\(/);
-  assert.match(source, /fetchSessionPathCoverage\(courseId\)\.then\(/);
-  assert.match(source, /const panel = useMemo\(\(\) => \(options \? curateStudentPanel\(options\) : null\), \[options\]\);/);
+test('the panel filters through coverage before it picks cards, and waits for the index', async (t) => {
+  const loader = await startRerenderingLoader();
+  t.after(() => loader.close());
+  const Panel = (await loader.ssrLoadModule('/src/components/student/RecommendedSkills.jsx')).default;
+  const { mount } = await loader.ssrLoadModule(RERENDERING_SHIM);
+  // The standards' wording, which the panel also waits for (standardsTextAfterFirstPaint.test.mjs).
+  await loader.ssrLoadModule('/src/texasStandards.js');
+  const cards = (view) => {
+    const found = [];
+    findElement(view.output, (node) => { if (node.props?.card) found.push(node.props.card.skillId); return false; });
+    return found;
+  };
+
+  const covered = mount(Panel, { pathOptions: options, coverage: coverageFor(['A.2C', 'A.2B', 'A.2H']) });
+  assert.deepEqual(new Set(cards(covered)), new Set(['A.2A', 'A.2C', 'A.2B', 'A.2H'].map(teksSkillId)), 'the assigned skill, and the three with practice');
+
+  // No index given: the panel reads the course's own. With no course to read
+  // one for, the read answers "no index" (pathCoverageService.js).
+  const reading = mount(Panel, { pathOptions: options, courseId: '' });
+  assert.equal(reading.output, null, 'nothing is offered while the index is being read');
+  await new Promise((resolve) => { setTimeout(resolve, 0); });
+  assert.deepEqual(cards(reading), [teksSkillId('A.2A')], 'no index: only what the teacher assigned');
 });

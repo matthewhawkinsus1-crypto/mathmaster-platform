@@ -1,3 +1,5 @@
+// The standards' official wording, which this shows (platform/path/standardsText.js).
+import '../../texasStandards.js';
 import { useMemo, useState } from 'react';
 import { CLASS_PERIODS, assignmentIsForStudent } from '../../assignmentLifecycle';
 import { getSkillGraph, describeSkill } from '../../platform/path/skillGraph';

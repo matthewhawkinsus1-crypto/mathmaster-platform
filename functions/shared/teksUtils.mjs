@@ -1,4 +1,4 @@
-import { normalizeTeksCode } from './texasStandards.mjs';
+import { normalizeTeksCode } from './texasStandardFacts.mjs';
 
 const HAS_NAMESPACE = /^[a-z][a-z0-9_-]*:/i;
 
