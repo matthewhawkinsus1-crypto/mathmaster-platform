@@ -411,6 +411,7 @@ Raised only; none of these holds a patch.
 | LATE-ANSWERS-KEEP-PLACE | `84751ef6960f` | `c53791334af1` on main `beb802c0ca0a` | TAKE. 144 of 144 click cases of my own, on both teacher views, laptop and phone. |
 | LATE-ANSWERS-ON-LISTS and PRACTICE-WHILE-LATE-ANSWERS-WAIT, recut for place 7 | `e32cf74fb915`, `3f82ed27308c` | `6d79e16a2858`, `155c9526a419` on `91fc4cd254de` | TAKE both. One ledger record differs from the cuts taken before; an empty late answer is never counted as waiting. |
 | Administrator set (#974 with main merged in, then files 2 and 3) | `0e133ef4813c` (bundle) | `00dabb13b18e`, `7a6452c5eb02`, `9e2ee655230e` on main `ec2d0ec5700a` | TAKE each. The joins made by hand are right; files 2 and 3 carry the same lines as the cuts taken before. |
+| The two late-answer patches again, place-7-series 3 and 4 | `2568e6061438`, `20de1b3083bc` | `560709f8c425`, `71afa3dc37ac` on `3ddc815015ae` (#1013) | TAKE both, to merge together. One ledger file joined with main's record, nothing lost. |
 
 **Tests lost in #988** (`45f9341d7` to `8397800f1`, everything under `tests/`): the two above, and one check left without a test,
 now FT-11. I had approved the patch that dropped them. Every other test or assertion removed there has an equal or stronger one in its place.
