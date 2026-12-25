@@ -15,7 +15,9 @@ Lane of the lanes lead. Branch `claude/lane-chance-failures`. Audit: audit two. 
 | D7 `rush-finish-that-ended-no-game-says-what-was-heard.patch` | `58072d77b664…` | `92f43a66c7a9` | Not read yet | |
 | D8 `notices-journey-holds-its-notice-open.patch` | `e2aec1a8308f…` | `fcae098d83e0` | Not read yet | |
 
-**D3 to D7 together on it** (tree `c6237f720008a560af64da31006d3972ad878276`): near platform and tools tests 3,610 pass, 0 fail; lint and ledger 0; `pass3-graph-feature-rush`, `pass3-student-screens-2`, `district-id` green; `polish-screens` and `certify/android-landscape` still running. Before that on `92c7fee40ce2` with D3, D4 and D6: 3,637 near tests pass; `pass3-student-screens-2`, `district-id`, `polish-screens`, `certify/android-landscape` green.
+**D3 to D7 together on it** (tree `c6237f720008a560af64da31006d3972ad878276`): near platform and tools tests 3,610 pass, 0 fail; lint and ledger 0; CI's jobs `pass3-graph-feature-rush`, `pass3-student-screens-2`, `district-id`, `polish-screens` and `certify/android-landscape` all green, 22:45 to 23:50. Before that on `92c7fee40ce2` with D3, D4 and D6: 3,637 near tests pass; `pass3-student-screens-2`, `district-id`, `polish-screens`, `certify/android-landscape` green.
+
+**#1015's head since 23:38 is `07714767a9ef`** (two test files changed, neither of them mine). Trees there, each alone: D3 `a9ebdc4683bb`, D4 `0991c56e0651`, D5 `d61445e23ca2`, D6 `2a6c14544b17`, D7 `646855129d2f`, D8 `efdc618f36f9`; all six together `c75cbe291f1c7ee845389fc0ab24fc2be9de4955`, lint and ledger 0. Running on it: `polish-screens` with all six in.
 
 ### D8, 25 December 2026, 23:31: the notices journey holds its notice open with the event the app hears (tests only)
 
