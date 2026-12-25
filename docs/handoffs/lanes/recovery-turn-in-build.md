@@ -2,6 +2,27 @@
 
 Newest first. Branch `claude/lane-recovery-turn-in-build`. Each entry names its own base.
 
+## 2026-12-25, 18:26 UTC: everything is cut on the new base, the head of #1013
+
+By the lead's order of 18:40. Base `3ddc815015ae` (tree `5093e2820604`). Folder `slice-patches/on-1013-3ddc81501/`. Ledger 0 for each on its own base.
+
+| Patch | sha256 | Tree after |
+|---|---|---|
+| `O78-O79-AND-O2-row-10-of-set-A.patch` | `b9b858214764c50a8200083a03c973362628060f3492ca66949bdde2de663f32` | `079daaa3ce9e` |
+| `O80-recovery-unsaved-answer.patch` | `abd88070e22f389f5c0137b87d5a649c83f4c0a039c5cb0b1a17d404be22a20f` | `cdcfe5f7c19c` |
+| `O80-ON-TOP-OF-row-10.patch` | `4fad46bf9410929a39f25ad398f671dc35f699ee3df4511f32f95abcca7638f9` | `4f0ce97c50a4` |
+| `OWNER-GATED-assignment-page-working-now.patch` | `5b36523844b6bb04f8c74dc2d02f1db251f3cfa79ab33402d31ecfa09d9707a5` | `6026cddf51f1` |
+| `OWNER-GATED-gradebook-words.patch` | `7a4d494c2446ed0b73e8c5c56f30b1ce4d1c69d9d41581c672d02b9fe68c6f17` | `609a6bbff63b` |
+| `OWNER-GATED-recovery-plain-words.patch` | `595c1140bde087d5a5ba86822120f175d24be6f8e150a5177f69f73ef2342554` | `3cbaacf6e582` |
+| `OWNER-GATED-sign-in-asks-first-ON-TOP-OF-reset-pin-looks-off.patch` | `5cae516dc32b474f3bcede66a397fdee483e2b0a82610d500dff2bda5e401b84` | `bf91e96b8335` |
+
+- **No line of code, test or server file differs from what audit one read** (compared by patch-id for each). Only ledger records were joined. Sign-in asks first has not been audited yet.
+- **Row 10 of set A** (O78, O79, O2): its first form, `0165d2fe8c65`, fails a plain apply on this base in one ledger file (`src/QuestionEngine.jsx.json`), because #1005 is in. The form above has it joined.
+- **O80 no longer waits for #1005.** It fits beside row 10 (its own form) and alone.
+- **All joined:** tree `c693cdeef71d`. Its runs have started: 718 test files, the Recovery server tests, first load, five browser jobs.
+- **On the old base, joined tree `6c723fef6db5`:** `teacher`, `teacher-case-review`, `polish-screens` and `app-urls` passed; `pass3-student-journeys` is still running.
+- **Row 177 on the old base:** 2,541 of 2,541 related tests. Its screen check waits for that browser run.
+
 ## 2026-12-25, 17:34 UTC: polish row 177: "Reset PIN" and "Unlink Google" ask first (built, not proved)
 
 `slice-patches/held/OWNER-GATED-SIGN-IN-ASKS-FIRST-ON-TOP-OF-reset-pin-looks-off-ON-ec2d0ec57.patch`, sha256 `731d8e384773ed057b46529338f312f4e997f8309a97db4315475b07f216e326`. Base: main `ec2d0ec5700a` with the top twenty lane's `reset-pin-looks-off` (`6a3e619d6f07`); tree after `5093cb586ac1`. Ledger 0. No server change.

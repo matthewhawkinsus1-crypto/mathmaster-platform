@@ -1,0 +1,782 @@
+diff --git a/docs/plans/switch-ledger/notes/recovery-unsaved-answer.md b/docs/plans/switch-ledger/notes/recovery-unsaved-answer.md
+new file mode 100644
+index 000000000..1b2c2062c
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/recovery-unsaved-answer.md
+@@ -0,0 +1,15 @@
++# A Recovery's Submit hands in a finished answer the student did not save
++
++**The owner's yes to O80,** in the lanes lead's chat, 25 December 2026, 16:00 UTC, group 4, to: "In a Recovery, a finished answer the student typed but did not save is lost and counts as wrong. Should Submit turn it in?"
++
++- **The loss, on `main`.** Three right answers in a Recovery, two saved. Submit warned "1 question has no saved answer and will count as incorrect", and "Submit anyway" stored the third, right and on the screen, as unanswered: 70%.
++- **Box (a), a visible change with no switch and no new words.** Submit first saves a finished answer that is on the screen, then goes on as before. Leaving a question for another, or the page going out of sight, saves a finished answer too, so its number turns green.
++- **An unfinished answer is still not handed in,** and Submit still warns about it. One that was finished and then emptied is not handed in, unless the page had already saved it for the student (they left the question, or the page went out of sight) and they had saved nothing of their own before; then it is handed in, where nothing would count 0.
++- **What is handed in is what is on the screen.** A saved answer changed to another finished one: the changed one. Changed, and changed back to the saved one: the saved one, also where the page had gone out of sight in between and saved the other. The first form of this patch got that wrong (audit one, 25 December); the question now tells the Recovery page when the submitted answer is on the screen again (`onSubmittedResponseShown` in `QuestionEngine.jsx`, optional; an ordinary lesson passes nothing, and what it reports is unchanged).
++- **A newer answer from another Chromebook is never written over** by one typed here before it: the answer saved for the student is dated when they typed it.
++- **Leaving the Recovery by Back** saves a finished answer too: the page's saving stops just after the question's last report, not just before it.
++- **After the final submission date nothing is saved this way.**
++- **How it knows:** the question already reports a finished, changed answer to an ordinary lesson (`onResponseCheckpoint`), never one the student only opened. It does so 1.2 seconds after the last keystroke, so Submit waits 1.3 seconds first.
++- No marking code and no server function changes. The answer is saved as "Save answer" saves it and marked by the server as before.
++- **Still not known to Submit:** a finished answer that was already in the box, unsaved, when the Recovery opened (a page that ended with no warning, or one from before this change). It is treated as today: the student presses Save answer, or changes it.
++- Tests: `tests/platform/recoveryUnsavedAnswer.test.mjs`; "unsaved" and "unsavedBack" in `tests/browser/teacherWorkflow/recoveryDraftCrossDeviceJourneys.mjs`.
+diff --git a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
+index d2aee8081..1455d7abe 100644
+--- a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
++++ b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
+@@ -17,6 +17,7 @@
+ {"key":"630cc6856796b625","at":"+3096,9","box":"b","what":"Classwork notes: -  const lessonNotesAvailable = (pinnedCards.length > 0 && !noBuiltInCards) || guidedNotesAvailable;"},
+ {"key":"71bce8114d84dac4","at":"+1020,2","box":"a","what":"No stamp over a right answer, and \"Correct\" on coming back, approved by the owner (Q347, Q384; notes/no-stamp-over-answer.md)"},
+ {"key":"806aed80925c7bc3","at":"+131,2","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
++{"key":"909369eec850e070","at":"+1119,3","box":"c","what":"an optional signal, passed by the Recovery page alone (O80); every other host passes nothing, and what a question reports is unchanged (tests/platform/recoveryUnsavedAnswer.test.mjs)"},
+ {"key":"90adfb0958e59633","at":"+3625","box":"a","what":"NEEDS THE OWNER'S YES. F29: the words after a miss use the error text colour (WCAG 1.4.3)"},
+ {"key":"90b573a35a3fc55b","at":"+1711,13","box":"d","what":"Acts once the answer state has held still for two renders (submit-grades-what-is-shown)"},
+ {"key":"948c4dada222b89b","at":"+3334","box":"a","what":"In a secure Test, \"Notes\" is called \"How to use this tool\", for the owner's yes (notes/test-tool-directions-named.md)"},
+@@ -28,6 +29,7 @@
+ {"key":"b522509b7b0367c4","at":"+4072","box":"a","what":"No stamp over a right answer, and \"Correct\" on coming back, approved by the owner (Q347, Q384; notes/no-stamp-over-answer.md)"},
+ {"key":"bb039a7c7dc03513","at":"+111,2","box":"a","what":"In a secure Test, \"Notes\" is called \"How to use this tool\", for the owner's yes (notes/test-tool-directions-named.md)"},
+ {"key":"c46347f56f433397","at":"+2128,5","box":"a","what":"owner's yes to Q319, 23 December: a saved scratchpad drawing is there when it is opened again in My Math Path, Corrections and Recovery (notes/scratchpad-kept.md). Tests: scratchpadKept.test.mjs, scratchpadKept.mjs"},
++{"key":"c8b35a921d11c139","at":"+417,3","box":"c","what":"an optional signal, passed by the Recovery page alone (O80); every other host passes nothing, and what a question reports is unchanged (tests/platform/recoveryUnsavedAnswer.test.mjs)"},
+ {"key":"ccc2aa304f756847","at":"+3842","box":"a","what":"One Next button on a closed question, for the owner's yes (notes/one-next-button.md)"},
+ {"key":"d56131cb1ecc600c","at":"+3320","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
+ {"key":"dad7366c6c20e4e8","at":"+385,0","box":"a","what":"One Next button on a closed question, for the owner's yes (notes/one-next-button.md)"},
+diff --git a/docs/plans/switch-ledger/src/components/student/SectionRecoveryRunner.jsx.json b/docs/plans/switch-ledger/src/components/student/SectionRecoveryRunner.jsx.json
+index 03808b17d..9766c9bd8 100644
+--- a/docs/plans/switch-ledger/src/components/student/SectionRecoveryRunner.jsx.json
++++ b/docs/plans/switch-ledger/src/components/student/SectionRecoveryRunner.jsx.json
+@@ -1,16 +1,28 @@
+ [
++{"key":"0286b354807bbe26","at":"+717,4","box":"a","what":"owner's yes to O80 in the lanes lead's chat, 25 December, 16:00 UTC, group 4: in a Recovery turned in as a whole, a finished answer the student did not save is handed in, as it stands on the screen; no new words, no marking change (tests/platform/recoveryUnsavedAnswer.test.mjs)"},
+ {"key":"157881a47d9aba7c","at":"+219,3","box":"a","what":"A Recovery question has one Submit (polish walk row 238); waits for the owner's yes; notes/recovery-one-submit.md"},
++{"key":"27e8f5b569995594","at":"+43","box":"c","what":"the import"},
++{"key":"2f7d3b74a131c2ed","at":"+688","box":"a","what":"owner's yes to O80 in the lanes lead's chat, 25 December, 16:00 UTC, group 4: in a Recovery turned in as a whole, a finished answer the student did not save is saved when they leave the question or submit, instead of being stored as unanswered; no new words, no marking change (tests/platform/recoveryUnsavedAnswer.test.mjs)"},
+ {"key":"2fd3b5a49a96ac30","at":"+763","box":"a","what":"visible wording. The owner's yes Q347 (row 420) covers one sentence, \"A Recovery counts up to 90%.\" The same sentence with another number, 85% for a Warm-Up: the owner's yes to O2, 25 December, 16:00 UTC, group 4, in the lanes lead's chat. No score changes (tests/platform/recoveryLimitSaid.test.mjs)"},
+ {"key":"3d3c4cf389dcf92f","at":"+592,17","box":"a","what":"Q196: the page knows when time ends; the owner's yes to the words: O78, 25 December, 16:00 UTC, group 4, in the lanes lead's chat"},
+ {"key":"4a145e58ce48d6c7","at":"+900","box":"a","what":"owner's yes to Q319, 23 December: a saved scratchpad drawing is there when it is opened again in My Math Path, Corrections and Recovery (notes/scratchpad-kept.md). Tests: scratchpadKept.test.mjs, scratchpadKept.mjs"},
+ {"key":"5278056f8de5d82b","at":"+267,2","box":"a","what":"owner's yes to Q319, 23 December: a saved scratchpad drawing is there when it is opened again in My Math Path, Corrections and Recovery (notes/scratchpad-kept.md). Tests: scratchpadKept.test.mjs, scratchpadKept.mjs"},
+ {"key":"663b96c66e97aba0","at":"+219,3","box":"a","what":"owner's yes to Q319, 23 December: a saved scratchpad drawing is there when it is opened again in My Math Path, Corrections and Recovery (notes/scratchpad-kept.md). Tests: scratchpadKept.test.mjs, scratchpadKept.mjs"},
++{"key":"675f6e92b1303802","at":"+691","box":"a","what":"owner's yes to O80 in the lanes lead's chat, 25 December, 16:00 UTC, group 4: in a Recovery turned in as a whole, a finished answer the student did not save is saved when they leave the question or submit, instead of being stored as unanswered; no new words, no marking change (tests/platform/recoveryUnsavedAnswer.test.mjs)"},
++{"key":"6c2212c1d34f539c","at":"+707","box":"a","what":"owner's yes to O80 in the lanes lead's chat, 25 December, 16:00 UTC, group 4: in a Recovery turned in as a whole, a finished answer the student did not save is saved when they leave the question or submit, instead of being stored as unanswered; no new words, no marking change (tests/platform/recoveryUnsavedAnswer.test.mjs)"},
++{"key":"7030122ef4d39d5f","at":"+669,13","box":"a","what":"owner's yes to O80 in the lanes lead's chat, 25 December, 16:00 UTC, group 4: in a Recovery turned in as a whole, a finished answer the student did not save is handed in, as it stands on the screen; no new words, no marking change (tests/platform/recoveryUnsavedAnswer.test.mjs)"},
+ {"key":"766816d0dbfae0d5","at":"+593","box":"a","what":"owner's yes to Q319, 23 December: a saved scratchpad drawing is there when it is opened again in My Math Path, Corrections and Recovery (notes/scratchpad-kept.md). Tests: scratchpadKept.test.mjs, scratchpadKept.mjs"},
+ {"key":"8b409e8d6de2f007","at":"+54,5","box":"c","what":"imports the words and the five minutes"},
+ {"key":"9b2df41a0c0ebc43","at":"+640,2","box":"a","what":"Q196: the page knows when time ends, and when the server has had its minutes"},
++{"key":"bbe580922d163755","at":"+59","box":"c","what":"the import"},
++{"key":"bed5bc988b0b38a0","at":"+226,3","box":"a","what":"owner's yes to O80 in the lanes lead's chat, 25 December, 16:00 UTC, group 4: in a Recovery turned in as a whole, a finished answer the student did not save is handed in, as it stands on the screen; no new words, no marking change (tests/platform/recoveryUnsavedAnswer.test.mjs)"},
+ {"key":"c8eb42acfbfa8168","at":"+812,17","box":"a","what":"Q196: time up replaces the questions, only for a Recovery the server turns in (tests/platform/sectionRecoveryTurnIn.test.mjs); the owner's yes to the words: O78, 25 December, 16:00 UTC, group 4, in the lanes lead's chat"},
++{"key":"ce34ecb01712c22c","at":"+951,2","box":"a","what":"owner's yes to O80 in the lanes lead's chat, 25 December, 16:00 UTC, group 4: in a Recovery turned in as a whole, a finished answer the student did not save is handed in, as it stands on the screen; no new words, no marking change (tests/platform/recoveryUnsavedAnswer.test.mjs)"},
+ {"key":"d72ec0fa64b66d64","at":"+283","box":"a","what":"A Recovery question has one Submit (polish walk row 238); waits for the owner's yes; notes/recovery-one-submit.md"},
++{"key":"d985968495a59504","at":"+274,2","box":"a","what":"owner's yes to O80 in the lanes lead's chat, 25 December, 16:00 UTC, group 4: in a Recovery turned in as a whole, a finished answer the student did not save is handed in, as it stands on the screen; no new words, no marking change (tests/platform/recoveryUnsavedAnswer.test.mjs)"},
+ {"key":"db54eedd8c00bd5d","at":"+905,16","box":"a","what":"Q196: the screen shows the closing time, on the row of the question count so the Submit button stays in sight on a laptop (tests/platform/sectionRecoveryTurnIn.test.mjs); the owner's yes to the words: O78, 25 December, 16:00 UTC, group 4, in the lanes lead's chat"},
++{"key":"e23494c9d58e2774","at":"+705","box":"a","what":"owner's yes to O80 in the lanes lead's chat, 25 December, 16:00 UTC, group 4: in a Recovery turned in as a whole, a finished answer the student did not save is saved when they leave the question or submit, instead of being stored as unanswered; no new words, no marking change (tests/platform/recoveryUnsavedAnswer.test.mjs)"},
+ {"key":"e66d6645f698006b","at":"+668","box":"a","what":"A Recovery question has one Submit (polish walk row 238); waits for the owner's yes; notes/recovery-one-submit.md"},
++{"key":"e73a0585ae9a53ac","at":"+758","box":"a","what":"owner's yes to O80 in the lanes lead's chat, 25 December, 16:00 UTC, group 4: in a Recovery turned in as a whole, a finished answer the student did not save is saved when they leave the question or submit, instead of being stored as unanswered; no new words, no marking change (tests/platform/recoveryUnsavedAnswer.test.mjs)"},
+ {"key":"f3803c3f2607f6d4","at":"+920","box":"a","what":"A Recovery question has one Submit (polish walk row 238); waits for the owner's yes; notes/recovery-one-submit.md"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/student/useRecoveryAnswerDrafts.js.json b/docs/plans/switch-ledger/src/components/student/useRecoveryAnswerDrafts.js.json
+new file mode 100644
+index 000000000..035f69bf0
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/student/useRecoveryAnswerDrafts.js.json
+@@ -0,0 +1,7 @@
++[
++{"key":"21b4ca82d687d891","at":"+180,7","box":"a","what":"owner's yes to O80 in the lanes lead's chat, 25 December, 16:00 UTC, group 4: in a Recovery turned in as a whole, a finished answer the student did not save is handed in, as it stands on the screen; no new words, no marking change (tests/platform/recoveryUnsavedAnswer.test.mjs)"},
++{"key":"32b5736a6771bf7e","at":"+177","box":"a","what":"owner's yes to O80 in the lanes lead's chat, 25 December, 16:00 UTC, group 4: in a Recovery turned in as a whole, a finished answer the student did not save is handed in, as it stands on the screen; no new words, no marking change (tests/platform/recoveryUnsavedAnswer.test.mjs)"},
++{"key":"6bcb0a6483748554","at":"+173,2","box":"a","what":"owner's yes to O80 in the lanes lead's chat, 25 December, 16:00 UTC, group 4: in a Recovery turned in as a whole, a finished answer the student did not save is handed in, as it stands on the screen; no new words, no marking change (tests/platform/recoveryUnsavedAnswer.test.mjs)"},
++{"key":"cf31398578e04753","at":"+214","box":"a","what":"owner's yes to O80 in the lanes lead's chat, 25 December, 16:00 UTC, group 4: in a Recovery turned in as a whole, a finished answer the student did not save is handed in, as it stands on the screen; no new words, no marking change (tests/platform/recoveryUnsavedAnswer.test.mjs)"},
++{"key":"ed859f0438d2e408","at":"+133,8","box":"a","what":"owner's yes to O80 in the lanes lead's chat, 25 December, 16:00 UTC, group 4: in a Recovery turned in as a whole, a finished answer the student did not save is handed in, as it stands on the screen; no new words, no marking change (tests/platform/recoveryUnsavedAnswer.test.mjs)"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/recovery/recoveryAnswerDrafts.js.json b/docs/plans/switch-ledger/src/platform/recovery/recoveryAnswerDrafts.js.json
+index bdee4136a..d37c03bad 100644
+--- a/docs/plans/switch-ledger/src/platform/recovery/recoveryAnswerDrafts.js.json
++++ b/docs/plans/switch-ledger/src/platform/recovery/recoveryAnswerDrafts.js.json
+@@ -1,5 +1,7 @@
+ [
+ {"key":"164ba27e7aaf9bb4","at":"+39,32","box":"c","what":"the moved reading half, imported and exported again under the same names (tests/platform/recoveryAnswerDrafts.test.mjs)"},
++{"key":"37108951bc4e9fd5","at":"+520,5","box":"a","what":"owner's yes to O80 in the lanes lead's chat, 25 December, 16:00 UTC, group 4: in a Recovery turned in as a whole, a finished answer the student did not save is handed in, as it stands on the screen; no new words, no marking change (tests/platform/recoveryUnsavedAnswer.test.mjs)"},
+ {"key":"6320e347a92a65b1","at":"+37","box":"c","what":"the import of the moved half"},
++{"key":"e05317c66aef918c","at":"+509,6","box":"a","what":"owner's yes to O80 in the lanes lead's chat, 25 December, 16:00 UTC, group 4: in a Recovery turned in as a whole, a finished answer the student did not save is handed in, as it stands on the screen; no new words, no marking change (tests/platform/recoveryUnsavedAnswer.test.mjs)"},
+ {"key":"fe6fc43d1ef0a32a","at":"+98,0","box":"c","what":"moved to functions/shared/recoveryAnswerDraft.mjs"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/recovery/unsavedRecoveryAnswers.js.json b/docs/plans/switch-ledger/src/platform/recovery/unsavedRecoveryAnswers.js.json
+new file mode 100644
+index 000000000..baf17d447
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/recovery/unsavedRecoveryAnswers.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"af87e7c15f5e3c37","at":"+1,69 (added)","box":"a","what":"owner's yes to O80 in the lanes lead's chat, 25 December, 16:00 UTC, group 4: in a Recovery turned in as a whole, a finished answer the student did not save is handed in, as it stands on the screen; no new words, no marking change (tests/platform/recoveryUnsavedAnswer.test.mjs)"}
++]
+diff --git a/src/QuestionEngine.jsx b/src/QuestionEngine.jsx
+index da7649231..c8af91c19 100644
+--- a/src/QuestionEngine.jsx
++++ b/src/QuestionEngine.jsx
+@@ -416,6 +416,9 @@ function QuestionEngineBody({
+   // A closed or locked question still says so.
+   showTriesCount = true,
+   onResponseCheckpoint = null,
++  // Optional: the answer on screen is the submitted one again, which no
++  // checkpoint says. For a host that keeps unsubmitted answers (Recovery).
++  onSubmittedResponseShown = null,
+   // Set when this mount only shows work a server copy restored after the
+   // question had opened (App.jsx): { position } — where the student's cursor
+   // was, from answerFocusPosition. Such a mount is not an opening.
+@@ -1115,6 +1118,9 @@ function QuestionEngineBody({
+   const responseAlreadySubmitted = Boolean(answerState.responseKey)
+     && (answerState.responseKey === lastSubmittedResponseKey
+       || answerState.responseKey === record.lastResponseKey);
++  useEffect(() => {
++    if (responseAlreadySubmitted) onSubmittedResponseShown?.();
++  }, [responseAlreadySubmitted, onSubmittedResponseShown]);
+   const checkpointAllowed = Boolean(onResponseCheckpoint)
+     && !serverGrading
+     && !locked
+diff --git a/src/components/student/SectionRecoveryRunner.jsx b/src/components/student/SectionRecoveryRunner.jsx
+index 05d8bcb7d..0048b53f4 100644
+--- a/src/components/student/SectionRecoveryRunner.jsx
++++ b/src/components/student/SectionRecoveryRunner.jsx
+@@ -40,7 +40,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+ import QuestionEngine from '../../QuestionEngine.jsx';
+ import useActionBarFocusReveal from '../common/useActionBarFocusReveal.js';
+ import { buildQuestionDraftKey } from '../../questionDraftStorage.js';
+-import { normalizeCheckpointResponse } from '../../platform/performance/responseCheckpoint.js';
++import { CHECKPOINT_DEBOUNCE_MS, normalizeCheckpointResponse } from '../../platform/performance/responseCheckpoint.js';
+ import { ACTIVITY_POLICIES } from '../../platform/policies/activityPolicies.js';
+ import { recordQuestionStep } from '../../attemptPolicy.js';
+ import { useToast } from '../../ui/Toast.jsx';
+@@ -61,6 +61,7 @@ import { QUESTION_RESOLUTION_FAILURE, recoveryForFailure } from '../../platform/
+ import { normalizeDeliveryPin } from '../../../functions/shared/questionGenerationIdentity.mjs';
+ import { RECOVERY_ANSWER_SAVED_WHERE, describeSavedRecoveryAnswer } from '../../platform/recovery/recoveryAnswerDrafts.js';
+ import { readRecoveryStepRecords, readRecoveryUnavailable } from '../../platform/recovery/recoveryDeviceRecords.js';
++import { createUnsavedAnswers } from '../../platform/recovery/unsavedRecoveryAnswers.js';
+ import { recordClientDiagnostic } from '../../platform/runtime/clientDiagnostics.js';
+ import useRecoveryAnswerDrafts from './useRecoveryAnswerDrafts.js';
+ import { RECOVERY_PRACTICE_ANSWERS, RECOVERY_PRACTICE_ONE_ANSWER, recoveryAttemptLimit } from '../../platform/recovery/recoveryPracticeAttempts.js';
+@@ -227,6 +228,9 @@ function PinnedQuestion({
+   // The Recovery that is turned in as a whole: here the question's button
+   // only saves, so it says that, never "Submit — your only try".
+   submitLabel = null,
++  // Told of a finished answer the student has not saved, `leaving` as the question goes.
++  onUnsavedAnswer = null,
++  onSavedAnswerShown = null,
+ }) {
+   // A stored plan item whose pin did not survive normalizeRecoveryRecord (a
+   // pin from another build, a damaged record) is null here. Reading
+@@ -272,6 +276,8 @@ function PinnedQuestion({
+       resolutionTechnicalDetails={false}
+       onGrade={onGrade}
+       onStepGrade={onStepGrade}
++      onResponseCheckpoint={onUnsavedAnswer}
++      onSubmittedResponseShown={onSavedAnswerShown}
+       onLoadScratchpad={async () => scratchpads?.current[pin.fingerprint] || null}
+       onSaveScratchpad={async (pages) => { if (scratchpads) scratchpads.current[pin.fingerprint] = { pages }; }}
+       questionRecord={questionRecord}
+@@ -684,6 +690,19 @@ function AssessmentRunner({ assignment, entry, studentId, studentProfile, onExit
+ 
+   const { saveAnswer, closeItem } = drafts;
+   const currentClosed = Boolean(current && drafts.closed[current.itemId]);
++  const [unsaved] = useState(createUnsavedAnswers);
++  // Turned in from this page, or past the close: the question's last report, as it goes, saves nothing.
++  const turnedInRef = useRef(new Set());
++  const mayStillSave = (item) => !(entry.endsAtMs && Date.now() > entry.endsAtMs) && !turnedInRef.current.has(item.itemId) && !submittedIds.has(item.itemId) && !itemOver(item.itemId);
++  const copyOf = (item) => ({
++    stored: () => drafts.storedAnswer(item),
++    save: (response, typedAt) => mayStillSave(item) && Boolean(saveAnswer(item, response, typedAt)),
++  });
++  const hearUnsaved = (item, state, { reason } = {}) => {
++    const rendered = renderedRef.current[item.pin.fingerprint];
++    const response = state?.isComplete && rendered ? normalizeCheckpointResponse(rendered, state) : null;
++    unsaved.heard({ itemId: item.itemId, response, leaving: reason === 'page-lifecycle', copy: copyOf(item) });
++  };
+   const handleGrade = useCallback(async (unusedLocalVerdict, unusedDetails, parts, unusedSupportUsage, responseKey, attemptMetadata = {}) => {
+     if (!current) return null;
+     if (isOver(stepRecords[current.itemId]) || currentClosed) return null;
+@@ -695,9 +714,10 @@ function AssessmentRunner({ assignment, entry, studentId, studentProfile, onExit
+     if (!saveAnswer(current, response)) {
+       return { blocked: true, message: 'MathMaster could not save that answer. Check it and press Save answer again.' };
+     }
++    unsaved.forget(current.itemId);
+     // Nothing about correctness: the Recovery is marked once, on submit.
+     return { isCorrect: false, status: 'attempted', attemptCount: 0, remainingAttempts: maximumAttempts, expired: false };
+-  }, [current, currentClosed, maximumAttempts, saveAnswer, stepRecords]);
++  }, [current, currentClosed, maximumAttempts, saveAnswer, stepRecords, unsaved]);
+ 
+   // Rejected steps spend tries exactly as in the original section; an item
+   // whose tries are used up is over and counts as incorrect.
+@@ -711,13 +731,17 @@ function AssessmentRunner({ assignment, entry, studentId, studentProfile, onExit
+     });
+     // Over on every device: the saved answer is dropped there too, and no
+     // other Chromebook offers fresh tries.
+-    if (isOver(next.record)) closeItem(current);
++    if (isOver(next.record)) { unsaved.forget(current.itemId); closeItem(current); }
+     return next.result;
+-  }, [closeItem, current, maximumAttempts, stepRecords, stepsKey]);
++  }, [closeItem, current, maximumAttempts, stepRecords, stepsKey, unsaved]);
+ 
+   const submitAll = async () => {
+     if (submitting) return;
+     setSubmitting(true);
++    // A finished answer on the screen counts, saved or not: the question
++    // reports it this long after the last keystroke.
++    await new Promise((resolve) => { setTimeout(resolve, CHECKPOINT_DEBOUNCE_MS + 100); });
++    unsaved.saveAll();
+     // Every answer saved on any Chromebook: the save on its way lands, then
+     // the server's newest copy is read (useRecoveryAnswerDrafts.js).
+     const latest = await drafts.prepareSubmit();
+@@ -760,6 +784,7 @@ function AssessmentRunner({ assignment, entry, studentId, studentProfile, onExit
+         .filter(([itemId]) => !sendable[itemId] && !submittedIds.has(itemId))
+         .map(([itemId, classification]) => [itemId, { classification }]));
+       const result = await submitSectionRecovery({ assignmentId: assignment.id, section: entry.section, responses: sendable, unavailableItems });
++      items.forEach((item) => turnedInRef.current.add(item.itemId));
+       if (result?.record) onRecord(entry.section, result.record);
+       drafts.clearLocal();
+       clearSaved(responsesKey);
+@@ -973,6 +998,8 @@ function AssessmentRunner({ assignment, entry, studentId, studentProfile, onExit
+             markShown(current.itemId);
+           }}
+           submitLabel="Save answer"
++          onUnsavedAnswer={(state, meta) => hearUnsaved(current, state, meta)}
++          onSavedAnswerShown={() => unsaved.back({ itemId: current.itemId, copy: copyOf(current) })}
+           onUnavailable={markUnavailable}
+           onGrade={handleGrade}
+           onStepGrade={handleStepGrade}
+diff --git a/src/components/student/useRecoveryAnswerDrafts.js b/src/components/student/useRecoveryAnswerDrafts.js
+index 2848976b6..b0117e854 100644
+--- a/src/components/student/useRecoveryAnswerDrafts.js
++++ b/src/components/student/useRecoveryAnswerDrafts.js
+@@ -130,10 +130,14 @@ export default function useRecoveryAnswerDrafts({ studentId, assignmentId, secti
+       cancelled = true;
+       window.removeEventListener('online', online);
+       document.removeEventListener('visibilitychange', visible);
+-      sync.stop();
+-      // A read no save took ends without writing.
+-      drafts.release();
+-      if (syncRef.current === sync) syncRef.current = null;
++      // The open question reports its last answer as it closes, after this
++      // clean-up (a parent's runs first): the sync takes that one too.
++      queueMicrotask(() => {
++        sync.stop();
++        // A read no save took ends without writing.
++        drafts.release();
++        if (syncRef.current === sync) syncRef.current = null;
++      });
+     };
+   // `items` is read only to date legacy answers when the Recovery opens.
+   // eslint-disable-next-line react-hooks/exhaustive-deps
+@@ -166,12 +170,20 @@ export default function useRecoveryAnswerDrafts({ studentId, assignmentId, secti
+   // `version` is what changes when the sync does.
+   const view = useMemo(() => computeView(), [computeView, version]);
+ 
+-  const saveAnswer = useCallback((item, response) => {
++  // `typedAt`: saved for the student later than they typed it, so it is dated then.
++  const saveAnswer = useCallback((item, response, typedAt = null) => {
+     const value = buildRecoveryAnswerValue({ itemId: item.itemId, fingerprint: item?.pin?.fingerprint || '', response });
+     if (!value || !projectRecoveryAnswer(response)) return false;
+-    return syncRef.current?.save(keyFor(item.itemId), value) || false;
++    return syncRef.current?.save(keyFor(item.itemId), value, typedAt) || false;
+   }, [keyFor]);
+ 
++  /** What is saved for one question now, and a mark that changes with every save. */
++  const storedAnswer = useCallback((item) => {
++    const entry = syncRef.current?.entry(keyFor(item.itemId));
++    const response = computeView().responses[item.itemId];
++    return entry && response ? { response, savedAt: entry.savedAt, mark: `${entry.writer}:${entry.revision}:${entry.savedAt}` } : null;
++  }, [computeView, keyFor]);
++
+   // Every try is used: the question is over on every device, with no answer.
+   const closeItem = useCallback((item) => {
+     const value = buildRecoveryAnswerValue({ itemId: item.itemId, fingerprint: item?.pin?.fingerprint || '', closed: true });
+@@ -199,5 +211,5 @@ export default function useRecoveryAnswerDrafts({ studentId, assignmentId, secti
+   /** Submitted: this device's fallback copy is history. */
+   const clearLocal = useCallback(() => { removeLocal(localKey); }, [localKey]);
+ 
+-  return { ...view, serverRead, saveAnswer, closeItem, prepareSubmit, clearLocal, SAVED_WHERE: RECOVERY_ANSWER_SAVED_WHERE };
++  return { ...view, serverRead, saveAnswer, storedAnswer, closeItem, prepareSubmit, clearLocal, SAVED_WHERE: RECOVERY_ANSWER_SAVED_WHERE };
+ }
+diff --git a/src/platform/recovery/recoveryAnswerDrafts.js b/src/platform/recovery/recoveryAnswerDrafts.js
+index ac364be7a..3fa051b96 100644
+--- a/src/platform/recovery/recoveryAnswerDrafts.js
++++ b/src/platform/recovery/recoveryAnswerDrafts.js
+@@ -333,15 +333,22 @@ export const createRecoveryAnswerSync = ({
+       else onChange();
+       if (pendingKeys().length) kick();
+     },
+-    /** The student saved (or cleared) one question's answer. */
+-    save(key, value) {
++    /**
++     * The student saved (or cleared) one question's answer. `typedAt`: it is
++     * saved for them, after they typed it, and is dated when they did, so a
++     * newer answer from another Chromebook still wins over it on the server.
++     */
++    save(key, value, typedAt = null) {
+       if (stopped) return false;
+       const clean = readRecoveryAnswerValue(value);
+       if (!clean) return false;
+       revision += 1;
+       // After this page's last save and after any server copy it has seen.
+-      lastStamp = Math.max(now(), lastStamp + 1, (serverSavedAt.get(key) || 0) + 1);
+-      entries.set(key, { key, value: clean, savedAt: lastStamp, writer, revision, synced: false, refused: false, origin: 'here' });
++      const savedAt = typedAt === null
++        ? Math.max(now(), lastStamp + 1, (serverSavedAt.get(key) || 0) + 1)
++        : Math.max(typedAt, (entries.get(key)?.savedAt || 0) + 1, (serverSavedAt.get(key) || 0) + 1);
++      lastStamp = Math.max(lastStamp, savedAt);
++      entries.set(key, { key, value: clean, savedAt, writer, revision, synced: false, refused: false, origin: 'here' });
+       changed();
+       kick();
+       return true;
+diff --git a/src/platform/recovery/unsavedRecoveryAnswers.js b/src/platform/recovery/unsavedRecoveryAnswers.js
+new file mode 100644
+index 000000000..a67af4d1d
+--- /dev/null
++++ b/src/platform/recovery/unsavedRecoveryAnswers.js
+@@ -0,0 +1,69 @@
++/*
++ * A FINISHED ANSWER THE STUDENT DID NOT SAVE.
++ *
++ * A Recovery turned in as a whole saves an answer when "Save answer" is
++ * pressed. One typed and not saved stood on the screen while Submit handed in
++ * the rest: it was stored as unanswered, and counted 0. This keeps the newest
++ * finished answer the student typed and saves it when they leave the
++ * question, or when they submit.
++ *
++ * What is handed in must be what is on the screen, so it also goes back:
++ *   - the student returns to the answer they saved themself, or empties the
++ *     question: the one kept here is dropped, and if it was already saved for
++ *     them, the answer they had saved is put back;
++ *   - a newer answer from another Chromebook or tab is never written over by
++ *     one typed here before it.
++ *
++ * The page gives each call its `copy` of what is saved for the item:
++ *   `copy.stored()` → { response, savedAt, mark } or null; `mark` changes with
++ *   every save. `copy.save(response, typedAt)` → whether it was saved.
++ * No marking here.
++ */
++export const createUnsavedAnswers = ({ now = () => Date.now() } = {}) => {
++  // itemId -> { copy, response, text, at, mark, forStudent, own }
++  //   response    typed and not yet saved
++  //   text        the last answer reported, saved or not
++  //   forStudent  what is stored was saved here, not by the student
++  //   own         what the student had saved before that
++  const items = new Map();
++
++  const hand = (entry) => {
++    if (!entry.response) return;
++    const stored = entry.copy.stored();
++    if (stored && stored.mark !== entry.mark && stored.savedAt > entry.at) { entry.response = null; return; }
++    const own = entry.forStudent ? entry.own : stored?.response || null;
++    if (!entry.copy.save(entry.response, entry.at)) return;
++    Object.assign(entry, { response: null, forStudent: true, own });
++  };
++
++  return {
++    /** What the question reports: its newest finished answer, or none when it is no longer finished. */
++    heard({ itemId, response = null, leaving = false, copy }) {
++      if (!response) { this.back({ itemId, copy }); return; }
++      const entry = items.get(itemId) || {};
++      items.set(itemId, entry);
++      entry.copy = copy;
++      const text = JSON.stringify(response);
++      // Reported again as the page goes: the same answer is not a newer one.
++      if (entry.text !== text) Object.assign(entry, { response, text, at: now(), mark: copy.stored()?.mark ?? null });
++      if (leaving) hand(entry);
++    },
++    /** The question shows the student's saved answer again, or no finished answer. */
++    back({ itemId, copy }) {
++      const entry = items.get(itemId);
++      if (!entry) return;
++      if (entry.forStudent && entry.own && !copy.save(entry.own)) {
++        // Tried again at Submit.
++        Object.assign(entry, { copy, response: entry.own, text: null, at: now(), mark: copy.stored()?.mark ?? null });
++        return;
++      }
++      // Saved for them with nothing of their own before it: it stays, and is never taken for theirs.
++      if (entry.forStudent && !entry.own) Object.assign(entry, { response: null, text: null });
++      else items.delete(itemId);
++    },
++    /** The student saved this one themself, or its tries are used up. */
++    forget(itemId) { items.delete(itemId); },
++    /** Submit: every one not saved yet. One that cannot be saved stays unanswered, and Submit says so. */
++    saveAll() { items.forEach(hand); },
++  };
++};
+diff --git a/tests/browser/teacherWorkflow/recoveryDraftCrossDeviceJourneys.mjs b/tests/browser/teacherWorkflow/recoveryDraftCrossDeviceJourneys.mjs
+index 9cf529043..ecfc36ddf 100644
+--- a/tests/browser/teacherWorkflow/recoveryDraftCrossDeviceJourneys.mjs
++++ b/tests/browser/teacherWorkflow/recoveryDraftCrossDeviceJourneys.mjs
+@@ -31,6 +31,13 @@
+ //   offline  a Chromebook whose draft server is out of reach answers Q1: "saved
+ //            on this device only", never "saved to your account"; back online
+ //            it syncs, says so, and the server copy has it.
++//   unsaved  he never presses Save answer. Going on to Q2 saves a finished Q1.
++//            Q2 finished, then emptied, is not handed in: Submit warns about it.
++//            Q3 finished and Submit pressed at once: all three are handed in,
++//            with no warning, 100%.
++//   unsavedBack  Q1 and Q2 saved, changed to 99, changed back: the saved
++//            answer is marked (Q2's 99 had been saved for him as the page went
++//            out of sight). Q3 finished and left by Back is saved.
+ //
+ // At every viewport nothing scrolls sideways and the page raises no errors.
+ // Exit code 1 on any failure. Screenshots in
+@@ -42,7 +49,7 @@ import { fileURLToPath } from 'node:url';
+ 
+ import { watchUnimplementedCallables } from './journeyChecks.mjs';
+ import { newSchoolContext } from './schoolClock.mjs';
+-import { answerParts } from '../support/partByPart.mjs';
++import { answerParts, openPart, partBox } from '../support/partByPart.mjs';
+ import {
+   CROSS_DEVICE_STUDENT_ID,
+   RECOVERY_CROSS_DEVICE_ASSIGNMENT_ID,
+@@ -196,7 +203,18 @@ const openRunner = async (page) => {
+ // (SHOWING_THE_PROCESS.md P1), so each part is answered, then Next part
+ // (tests/browser/support/partByPart.mjs). Returns what each box then holds —
+ // what the student typed, as the app reads it.
+-const answerQuestion = async (page, runner, answers) => {
++const setAnswerBox = async (input, value) => {
++  if (await input.evaluate((element) => element.tagName === 'MATH-FIELD')) {
++    await input.evaluate((element, text) => {
++      element.setValue(text);
++      element.dispatchEvent(new Event('input', { bubbles: true }));
++    }, value);
++  } else {
++    await input.fill(value);
++  }
++};
++const RUNNER_ROOT = '[data-recovery-runner="assessment"]';
++const answerQuestion = async (page, runner, answers, { save = true } = {}) => {
+   await runner.locator('.mathmaster-multipart-fields > div').first().waitFor({ timeout: 30000 });
+   const root = `[data-recovery-runner="${await runner.getAttribute('data-recovery-runner')}"]`;
+   const typed = [];
+@@ -204,19 +222,12 @@ const answerQuestion = async (page, runner, answers) => {
+     root,
+     type: async (input, value) => {
+       await input.waitFor({ timeout: 10000 });
+-      if (await input.evaluate((element) => element.tagName === 'MATH-FIELD')) {
+-        await input.evaluate((element, text) => {
+-          element.setValue(text);
+-          element.dispatchEvent(new Event('input', { bubbles: true }));
+-        }, value);
+-      } else {
+-        await input.fill(value);
+-      }
++      await setAnswerBox(input, value);
+       typed.push(await input.evaluate((element) => element.value));
+       await page.waitForTimeout(150);
+     },
+   });
+-  await runner.locator('.mathmaster-bar-submit').click();
++  if (save) await runner.locator('.mathmaster-bar-submit').click();
+   return typed;
+ };
+ const itemButton = (runner, itemId) => runner.locator(`[data-recovery-item="${itemId}"]`);
+@@ -388,6 +399,99 @@ const journeys = {
+     await shot(page, 'offline-synced');
+     await closeDevice(device);
+   },
++
++  async unsaved(viewport) {
++    const device = await openDevice(`unsaved ${viewport.width}x${viewport.height}`, { viewport });
++    const { where, page } = device;
++    const before = await harnessDb(page);
++    const { items } = recoveryRecord(before).plan;
++    const answers = items.map((item) => recoveryFieldAnswers(assignmentFrom(before), item));
++    const runner = await openRunner(page);
++    const submit = () => runner.getByRole('button', { name: /^Submit Exit ticket Recovery/ }).click();
++    const warning = page.getByText(/no saved answer and will count as incorrect/);
++
++    await itemButton(runner, items[0].itemId).click();
++    await answerQuestion(page, runner, answers[0], { save: false });
++    check(where, await itemState(runner, items[0].itemId) === 'open', 'Q1 is finished and not saved');
++    await itemButton(runner, items[1].itemId).click();
++    await waitForState(runner, items[0].itemId, 'saved').catch(() => {});
++    check(where, await itemState(runner, items[0].itemId) === 'saved', 'going on to Q2 saves it', await itemState(runner, items[0].itemId));
++
++    await answerQuestion(page, runner, answers[1], { save: false });
++    await page.waitForTimeout(1600); // long enough for the question to report it
++    await openPart(page, 1, { root: RUNNER_ROOT });
++    await setAnswerBox(partBox(page, 1, { root: RUNNER_ROOT }), '');
++    await submit();
++    await warning.waitFor({ timeout: 15000 });
++    check(where, /^2 questions have/.test(squash(await warning.innerText())), 'Q2, emptied again, is not handed in: Submit warns about Q2 and Q3', squash(await warning.innerText()));
++    await page.getByRole('button', { name: 'Keep working' }).click();
++    check(where, await itemState(runner, items[1].itemId) === 'open', 'and it was not saved', await itemState(runner, items[1].itemId));
++    await setAnswerBox(partBox(page, 1, { root: RUNNER_ROOT }), answers[1][1].value);
++
++    await itemButton(runner, items[2].itemId).click();
++    await answerQuestion(page, runner, answers[2], { save: false });
++    await shot(page, 'unsaved-3-before-submit');
++    await submit();
++    const complete = page.locator('[data-recovery-runner="complete"]');
++    await Promise.race([complete.waitFor({ timeout: 30000 }), warning.waitFor({ timeout: 30000 })]).catch(() => {});
++    const warned = await warning.count() > 0;
++    check(where, !warned, 'Submit pressed at once on a finished Q3 does not warn', warned ? squash(await warning.innerText()) : '');
++    if (warned) await page.getByRole('button', { name: 'Submit anyway' }).click();
++    await complete.waitFor({ timeout: 30000 });
++    const after = recoveryRecord(await harnessDb(page));
++    check(where, after?.rawScore === 100, 'all three are handed in: Recovery score 100', `${after?.rawScore} ${items.map((item) => after?.results?.[item.itemId]?.status).join()}`);
++    await page.waitForTimeout(1500);
++    const kept = await page.evaluate(() => Object.keys(localStorage).filter((key) => /^mathmaster:recovery-answer/.test(key)));
++    check(where, kept.length === 0, 'nothing is saved again once it is turned in', kept.join());
++    await closeDevice(device);
++  },
++
++  async unsavedBack(viewport) {
++    const device = await openDevice(`unsavedBack ${viewport.width}x${viewport.height}`, { viewport });
++    const { where, page } = device;
++    const before = await harnessDb(page);
++    const { items } = recoveryRecord(before).plan;
++    const answers = items.map((item) => recoveryFieldAnswers(assignmentFrom(before), item));
++    let runner = await openRunner(page);
++    const sight = (state) => page.evaluate((value) => {
++      Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => value });
++      document.dispatchEvent(new Event('visibilitychange'));
++    }, state);
++    // Saved, changed to a wrong answer the question reports, changed back.
++    for (const [index, outOfSight] of [[0, false], [1, true]]) {
++      const last = answers[index].length - 1; // Q1 has one box, Q2 two parts
++      const box = () => (last ? partBox(page, last, { root: RUNNER_ROOT }) : runner.locator('.mathmaster-multipart-fields').locator('math-field, input[type="text"]').first());
++      await itemButton(runner, items[index].itemId).click();
++      await answerQuestion(page, runner, answers[index]);
++      await waitForState(runner, items[index].itemId, 'saved');
++      // Still the open part once saved, or a line to press Change on.
++      if (last && !(await box().count())) await openPart(page, last, { root: RUNNER_ROOT });
++      await setAnswerBox(box(), '99');
++      await page.waitForTimeout(1600);
++      if (outOfSight) { await sight('hidden'); await page.waitForTimeout(400); await sight('visible'); }
++      await setAnswerBox(box(), answers[index][last].value);
++      check(where, await box().evaluate((element) => element.value) === answers[index][last].value, `Q${index + 1} shows the saved answer again${outOfSight ? ', after the page went out of sight on 99' : ''}`);
++    }
++    // Finished, and out of the Recovery by Back at once.
++    await itemButton(runner, items[2].itemId).click();
++    await answerQuestion(page, runner, answers[2], { save: false });
++    await runner.getByRole('button', { name: 'Back', exact: true }).click();
++    runner = await openRunner(page);
++    await waitForState(runner, items[2].itemId, 'saved').catch(() => {});
++    check(where, await itemState(runner, items[2].itemId) === 'saved', 'Q3, finished and left by Back, is saved', await itemState(runner, items[2].itemId));
++    await shot(page, 'unsavedBack-before-submit');
++    await runner.getByRole('button', { name: /^Submit Exit ticket Recovery/ }).click();
++    const warning = page.getByText(/no saved answer and will count as incorrect/);
++    const complete = page.locator('[data-recovery-runner="complete"]');
++    await Promise.race([complete.waitFor({ timeout: 30000 }), warning.waitFor({ timeout: 30000 })]).catch(() => {});
++    const warned = await warning.count() > 0;
++    check(where, !warned, 'Submit does not warn');
++    if (warned) await page.getByRole('button', { name: 'Submit anyway' }).click();
++    await complete.waitFor({ timeout: 30000 });
++    const after = recoveryRecord(await harnessDb(page));
++    check(where, after?.rawScore === 100, 'what is on the screen is what is marked: Recovery score 100', `${after?.rawScore} ${items.map((item) => after?.results?.[item.itemId]?.status).join()}`);
++    await closeDevice(device);
++  },
+ };
+ 
+ const started = Date.now();
+diff --git a/tests/platform/recoveryUnsavedAnswer.test.mjs b/tests/platform/recoveryUnsavedAnswer.test.mjs
+new file mode 100644
+index 000000000..ca2597667
+--- /dev/null
++++ b/tests/platform/recoveryUnsavedAnswer.test.mjs
+@@ -0,0 +1,207 @@
++// A RECOVERY HANDS IN A FINISHED ANSWER THE STUDENT DID NOT SAVE.
++//
++// Three right answers, the third typed and not saved: Submit stored it as
++// unanswered and the Recovery scored 70%. In the browser:
++// recoveryDraftCrossDeviceJourneys.mjs, "unsaved".
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { createUnsavedAnswers } from '../../src/platform/recovery/unsavedRecoveryAnswers.js';
++import { buildRecoveryAnswerValue, createRecoveryAnswerSync, newerRecoveryEntry, recoveryAnswerKey } from '../../src/platform/recovery/recoveryAnswerDrafts.js';
++import { executableSource, region } from './helpers/sourceContract.mjs';
++
++// A page over one saved copy per question. `now` is the clock; `elsewhere` is
++// a save made on another Chromebook and already read by this page.
++const page = () => {
++  const stored = {};
++  let clock = 1000;
++  let mark = 0;
++  const refuse = new Set();
++  const put = (id, response, savedAt) => { mark += 1; stored[id] = { response, savedAt, mark }; };
++  const answers = createUnsavedAnswers({ now: () => clock });
++  const copyOf = (id) => ({
++    stored: () => stored[id] || null,
++    save: (response, typedAt = clock) => { if (refuse.has(id)) return false; put(id, response, typedAt); return true; },
++  });
++  return {
++    refuse,
++    saved: (id = 'q1') => stored[id]?.response ?? null,
++    savedAt: (id = 'q1') => stored[id]?.savedAt,
++    later: () => { clock += 1000; },
++    press: (response, id = 'q1') => { put(id, response, clock); answers.forget(id); answers.back({ itemId: id, copy: copyOf(id) }); },
++    elsewhere: (response, id = 'q1', at = clock) => put(id, response, at),
++    types: (response, id = 'q1') => answers.heard({ itemId: id, response, copy: copyOf(id) }),
++    leaves: (response, id = 'q1') => answers.heard({ itemId: id, response, leaving: true, copy: copyOf(id) }),
++    showsSaved: (id = 'q1') => answers.back({ itemId: id, copy: copyOf(id) }),
++    triesUsed: (id = 'q1') => answers.forget(id),
++    submit: () => answers.saveAll(),
++  };
++};
++
++test('Submit saves the newest finished answer on the screen, once', () => {
++  const p = page();
++  p.types('2');
++  p.types('3');
++  assert.equal(p.saved(), null, 'typing alone saves nothing');
++  p.submit();
++  assert.equal(p.saved(), '3');
++  p.later();
++  p.elsewhere('5');
++  p.submit();
++  assert.equal(p.saved(), '5', 'not written a second time');
++});
++
++test('back to the answer the student saved: that one is handed in, not the one between', () => {
++  const p = page();
++  p.press('3');
++  p.types('99');
++  p.showsSaved();
++  p.submit();
++  assert.equal(p.saved(), '3');
++});
++
++test('the same when the page went out of sight, or Submit was called off, while the other answer stood', () => {
++  [(p) => p.leaves('99'), (p) => { p.types('99'); p.submit(); }].forEach((savedForThem) => {
++    const p = page();
++    p.press('3');
++    p.later();
++    savedForThem(p);
++    assert.equal(p.saved(), '99');
++    p.showsSaved();
++    assert.equal(p.saved(), '3', 'put back at once: the tab may close next');
++    p.submit();
++    assert.equal(p.saved(), '3');
++  });
++});
++
++test('the saved answer that could not be put back is put back at Submit', () => {
++  const p = page();
++  p.press('3');
++  p.leaves('99');
++  p.refuse.add('q1');
++  p.showsSaved();
++  p.refuse.clear();
++  p.submit();
++  assert.equal(p.saved(), '3');
++});
++
++test('two answers saved for the student: what is put back is still the one they saved', () => {
++  const p = page();
++  p.press('3');
++  p.leaves('98');
++  p.leaves('99');
++  p.types(null);
++  assert.equal(p.saved(), '3');
++});
++
++test('an answer saved for the student is never put back as if it were theirs', () => {
++  const p = page();
++  p.leaves('98');
++  p.types(null);
++  p.leaves('99');
++  p.types(null);
++  assert.equal(p.saved(), '99');
++});
++
++test('a saved answer dated ahead by another Chromebook\'s clock does not stop a later one typed here', () => {
++  const p = page();
++  p.elsewhere('5', 'q1', 90_000);
++  p.types('3');
++  p.submit();
++  assert.equal(p.saved(), '3');
++});
++
++test('going to another question saves the one left', () => {
++  const p = page();
++  p.leaves('3');
++  assert.equal(p.saved(), '3');
++});
++
++test('an answer that is no longer finished is not handed in, nor one whose tries are used up', () => {
++  const p = page();
++  p.types('3');
++  p.types(null);
++  p.types('1', 'q2');
++  p.triesUsed('q2');
++  p.submit();
++  assert.deepEqual([p.saved('q1'), p.saved('q2')], [null, null]);
++});
++
++test('a newer answer from another Chromebook is not written over: at Submit, or as this page closes again', () => {
++  const p = page();
++  p.types('99');
++  p.later();
++  p.elsewhere('3');
++  p.submit();
++  assert.equal(p.saved(), '3');
++
++  const q = page();
++  q.leaves('99'); // the lid closed on it
++  q.later();
++  q.elsewhere('3');
++  q.leaves('99'); // opened, and closed again: the same answer, not a new one
++  assert.equal(q.saved(), '3');
++  q.types('4');
++  q.submit();
++  assert.equal(q.saved(), '4', 'an answer typed after it is the newest');
++});
++
++test('it is dated when it was typed, and one that could not be saved on leaving is tried again at Submit', () => {
++  const p = page();
++  p.refuse.add('q1');
++  p.leaves('3');
++  p.later();
++  p.refuse.clear();
++  p.submit();
++  assert.equal(p.saved(), '3');
++  assert.equal(p.savedAt(), 1000);
++});
++
++test('on the server too: an answer dated when it was typed loses to a newer one this page never read', async () => {
++  const KEY = recoveryAnswerKey({ section: 'dol', opportunity: 1, itemId: 'q1' });
++  const value = (text) => buildRecoveryAnswerValue({ itemId: 'q1', fingerprint: 'f', response: { kind: 'scalar', type: 'literal', value: text, fields: [] } });
++  const sent = [];
++  const sync = createRecoveryAnswerSync({ studentId: 's', assignmentId: 'a', writer: 'here', now: () => 9000, flush: async (patch) => { sent.push(...patch.entries); return patch.entries; } });
++  sync.save(KEY, value('99'), 5000);
++  await sync.whenIdle();
++  assert.equal(sent[0].savedAt, 5000);
++  const there = { ...sent[0], writer: 'there', revision: 1, savedAt: 7000 };
++  assert.equal(newerRecoveryEntry(there, sent[0]), there);
++  sync.save(KEY, value('3'), 4000);
++  assert.ok(sync.entry(KEY).savedAt > 5000, 'and still after what this page saved before it');
++  sync.save(KEY, value('4'));
++  assert.equal(sync.entry(KEY).savedAt, 9000);
++});
++
++test('the page: every report reaches it, and Submit waits for the last one before it reads what is saved', () => {
++  const runner = executableSource(readFileSync(new URL('../../src/components/student/SectionRecoveryRunner.jsx', import.meta.url), 'utf8'));
++  const [practice, assessment] = runner.split('<PinnedQuestion').slice(1).map((part) => part.slice(0, part.indexOf('/>')));
++  assert.match(assessment, /onUnsavedAnswer=\{\(state, meta\) => hearUnsaved\(current, state, meta\)\}/);
++  assert.doesNotMatch(practice, /onUnsavedAnswer/, 'Practice is marked at each Submit');
++  assert.match(runner, /onResponseCheckpoint=\{onUnsavedAnswer\}/);
++  assert.match(assessment, /onSavedAnswerShown=\{\(\) => unsaved\.back\(\{ itemId: current\.itemId, copy: copyOf\(current\) \}\)\}/);
++  assert.match(runner, /onSubmittedResponseShown=\{onSavedAnswerShown\}/);
++  const hear = region(runner, 'const mayStillSave =', 'const handleGrade = useCallback');
++  assert.match(hear, /!\(entry\.endsAtMs && Date\.now\(\) > entry\.endsAtMs\)/, 'nothing is saved after the close');
++  assert.match(hear, /!turnedInRef\.current\.has\(item\.itemId\) && !submittedIds\.has\(item\.itemId\) && !itemOver\(item\.itemId\)/);
++  assert.match(hear, /state\?\.isComplete && rendered \? normalizeCheckpointResponse\(rendered, state\) : null/);
++  assert.match(hear, /leaving: reason === 'page-lifecycle'/);
++  const own = region(runner, 'const handleGrade = useCallback(async (unusedLocalVerdict, unusedDetails, parts, unusedSupportUsage, responseKey', 'const submitAll = async');
++  assert.equal(own.match(/unsaved\.forget\(current\.itemId\)/g)?.length, 2, 'saved by the student; its tries used up');
++  const submit = region(runner, 'const submitAll = async', 'const latestOver =');
++  assert.match(submit, /setTimeout\(resolve, CHECKPOINT_DEBOUNCE_MS \+ 100\);[\s\S]*unsaved\.saveAll\(\);[\s\S]*drafts\.prepareSubmit\(\)/);
++  assert.match(runner, /items\.forEach\(\(item\) => turnedInRef\.current\.add\(item\.itemId\)\);[\s\S]*onRecord\(entry\.section, result\.record\)/);
++});
++
++test('the question says when the saved answer is on the screen again, and only the Recovery page asks', () => {
++  const engine = executableSource(readFileSync(new URL('../../src/QuestionEngine.jsx', import.meta.url), 'utf8'));
++  assert.match(engine, /if \(responseAlreadySubmitted\) onSubmittedResponseShown\?\.\(\);\s*\}, \[responseAlreadySubmitted, onSubmittedResponseShown\]\)/);
++  assert.match(engine, /onSubmittedResponseShown = null/, 'an ordinary lesson passes nothing');
++  const app = executableSource(readFileSync(new URL('../../src/App.jsx', import.meta.url), 'utf8'));
++  assert.doesNotMatch(app, /onSubmittedResponseShown/);
++});
++
++test('leaving the Recovery: the question\'s last report comes after the page\'s own clean-up, and is still saved', () => {
++  const hook = executableSource(readFileSync(new URL('../../src/components/student/useRecoveryAnswerDrafts.js', import.meta.url), 'utf8'));
++  assert.match(region(hook, 'return () => {', '}, [studentId'), /queueMicrotask\(\(\) => \{\s*sync\.stop\(\);/);
++});

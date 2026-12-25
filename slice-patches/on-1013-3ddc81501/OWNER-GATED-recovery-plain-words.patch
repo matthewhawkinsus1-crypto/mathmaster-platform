@@ -1,0 +1,452 @@
+diff --git a/docs/plans/switch-ledger/functions/shared/recoveryContentPlan.mjs.json b/docs/plans/switch-ledger/functions/shared/recoveryContentPlan.mjs.json
+new file mode 100644
+index 000000000..e68fa90ef
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/recoveryContentPlan.mjs.json
+@@ -0,0 +1,3 @@
++[
++{"key":"636fc89620c85669","at":"+334,2","box":"a","what":"visible wording: the owner's yes is asked for and not given yet. Recovery said in plain words, and the export screen by its menu name; no check, status or grade changes (tests/platform/recoveryPlainWords.test.mjs)"}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/sectionRecoveryReadiness.mjs.json b/docs/plans/switch-ledger/functions/shared/sectionRecoveryReadiness.mjs.json
+new file mode 100644
+index 000000000..165ec5c15
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/sectionRecoveryReadiness.mjs.json
+@@ -0,0 +1,6 @@
++[
++{"key":"6e45455f2a0eeac8","at":"+15","box":"a","what":"visible wording: the owner's yes is asked for and not given yet. Recovery said in plain words, and the export screen by its menu name; no check, status or grade changes (tests/platform/recoveryPlainWords.test.mjs)"},
++{"key":"7cdf1f887a4d8b33","at":"+58","box":"a","what":"visible wording: the owner's yes is asked for and not given yet. Recovery said in plain words, and the export screen by its menu name; no check, status or grade changes (tests/platform/recoveryPlainWords.test.mjs)"},
++{"key":"8ecf10f05c6320c9","at":"+62","box":"a","what":"visible wording: the owner's yes is asked for and not given yet. Recovery said in plain words, and the export screen by its menu name; no check, status or grade changes (tests/platform/recoveryPlainWords.test.mjs)"},
++{"key":"a3620654fb1878b9","at":"+60","box":"a","what":"visible wording: the owner's yes is asked for and not given yet. Recovery said in plain words, and the export screen by its menu name; no check, status or grade changes (tests/platform/recoveryPlainWords.test.mjs)"}
++]
+diff --git a/docs/plans/switch-ledger/notes/recovery-plain-words.md b/docs/plans/switch-ledger/notes/recovery-plain-words.md
+new file mode 100644
+index 000000000..7c1c83427
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/recovery-plain-words.md
+@@ -0,0 +1,13 @@
++# Recovery in plain words, where a teacher reads it
++
++Polish rows 114 and 91 (the Recovery sentence). A teacher reviewing a lesson read "none of its 2 questions reference a generator-backed Question Family", "ready — its own Question Family" and "not a kind of question any certified Recovery family can recognize yet". Those are names from our own code.
++
++- They now read what MathMaster can and cannot do: "ready — MathMaster makes fresh versions of this question", "MathMaster cannot make fresh versions of DOL Q1 yet."
++- In Review, "Recovery is not available" says it once. It no longer adds the same reason again for each question. Another reason (the question changed after its Recovery was prepared) is still added.
++- Four Recovery notes on a student's Details called the export screen "Grade Transfer". They say "Grade Export", as the menu does.
++- What the AI is sent is unchanged: `questionFamily` is the name of a field.
++- No check, status or grade changes; words only.
++- **An expectation moved to the new words, and nothing loosened:** `questionGenerationPreflight.test.mjs` (two; one now asks for the whole sentence), `sectionRecovery.test.mjs`, `recoveryV2Certification.test.mjs`, and `recoveryHoldJourneys.mjs` (it also refuses "Grade Transfer").
++- The words in `functions/shared` are read in the browser for Review. The server's own reply to Prepare Recovery keeps the old words until that function is released.
++- **Box (a): the words need the owner's yes, which is not given yet.**
++- Test: `tests/platform/recoveryPlainWords.test.mjs`.
+diff --git a/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json b/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
+index f99442e75..e83078979 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
+@@ -10,6 +10,7 @@
+ {"key":"35905732354578b5","at":"+253","box":"a","what":"NEEDS THE OWNER'S YES. F15b: each problem has an id its box points to"},
+ {"key":"3752c7af000c21d3","at":"+2124,15","box":"a","what":"The new teacher view only (html[data-teacher-view]): the lesson review lists each question's TEKS, read-only; the classic view draws as before"},
+ {"key":"39112a225d7e474e","at":"+1988,2","box":"a","what":"The Section menu is tied to its word, for the owner's yes (notes/preview-section-named.md)"},
++{"key":"3edbae229bace338","at":"+839","box":"a","what":"visible wording: the owner's yes is asked for and not given yet. Recovery said in plain words, and the export screen by its menu name; no check, status or grade changes (tests/platform/recoveryPlainWords.test.mjs)"},
+ {"key":"3fba6a4d365c4c23","at":"+534,3","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+ {"key":"406abfcfe95e92df","at":"+940","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"4140f2ff675e3513","at":"+1395,7","box":"a","what":"Joined with the accessibility fixes of #928 on the same lines; the words and looks are each approved patch's own"},
+@@ -38,6 +39,7 @@
+ {"key":"a6d79c5367c64625","at":"+782","box":"d","what":"DATA-MODEL-IS-NAMED (owner decision Q238): Pre-Flight stops a new assignment, or a question being added or changed, when a data question is marked by a model family its author did not name; anything else already saved gets a warning. Always on, for authors only; marking is unchanged and nothing stored is marked again. Tests: tests/platform/dataModelIsNamed.test.mjs."},
+ {"key":"ada17df3151b5b6b","at":"+2744,6","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"adcf4143a958e37e","at":"+1589","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
++{"key":"afc6c7c154e1e896","at":"+2162","box":"a","what":"visible wording: the owner's yes is asked for and not given yet. Recovery said in plain words, and the export screen by its menu name; no check, status or grade changes (tests/platform/recoveryPlainWords.test.mjs)"},
+ {"key":"b0099c8827549b77","at":"+1654","box":"a","what":"owner's yes to Q322, 23 December: Honors review says in plain words that there is no ready-made question (notes/honors-no-ready-made-question.md)"},
+ {"key":"b06fa1e68a6e5536","at":"+1796,12","box":"b","what":"classwork notes, CLASSWORK_NOTES off: +      {globalThis.__CLASSWORK_NOTES__ && activityRoles.includes('classwork') ? ("},
+ {"key":"be983e2394c5f506","at":"+1578","box":"a","what":"A class tick box does not repeat its period, for the owner's yes (notes/period-once-in-choices.md)"},
+diff --git a/docs/plans/switch-ledger/src/components/teacher/RecoveryUpgradeModal.jsx.json b/docs/plans/switch-ledger/src/components/teacher/RecoveryUpgradeModal.jsx.json
+new file mode 100644
+index 000000000..6856b23e1
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/RecoveryUpgradeModal.jsx.json
+@@ -0,0 +1,5 @@
++[
++{"key":"b619668e038914f2","at":"+202","box":"a","what":"visible wording: the owner's yes is asked for and not given yet. Recovery said in plain words, and the export screen by its menu name; no check, status or grade changes (tests/platform/recoveryPlainWords.test.mjs)"},
++{"key":"b9af2695692a69f1","at":"+169","box":"a","what":"visible wording: the owner's yes is asked for and not given yet. Recovery said in plain words, and the export screen by its menu name; no check, status or grade changes (tests/platform/recoveryPlainWords.test.mjs)"},
++{"key":"d23a728b8d35b906","at":"+183","box":"a","what":"visible wording: the owner's yes is asked for and not given yet. Recovery said in plain words, and the export screen by its menu name; no check, status or grade changes (tests/platform/recoveryPlainWords.test.mjs)"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/preflight/questionGenerationPreflight.js.json b/docs/plans/switch-ledger/src/platform/preflight/questionGenerationPreflight.js.json
+index d72b59b3e..ce0be5305 100644
+--- a/docs/plans/switch-ledger/src/platform/preflight/questionGenerationPreflight.js.json
++++ b/docs/plans/switch-ledger/src/platform/preflight/questionGenerationPreflight.js.json
+@@ -1,7 +1,12 @@
+ [
++{"key":"100dfa880519a1b0","at":"+567","box":"a","what":"visible wording: the owner's yes is asked for and not given yet. Recovery said in plain words, and the export screen by its menu name; no check, status or grade changes (tests/platform/recoveryPlainWords.test.mjs)"},
+ {"key":"41801eaf6482ddc3","at":"+664,9","box":"a","what":"a question in review is read with its numbers in, for the owner's yes (notes/review-filled-example.md)"},
++{"key":"4984e037db173c99","at":"+569,2","box":"a","what":"visible wording: the owner's yes is asked for and not given yet. Recovery said in plain words, and the export screen by its menu name; no check, status or grade changes (tests/platform/recoveryPlainWords.test.mjs)"},
++{"key":"96841804156c1dc4","at":"+575","box":"a","what":"visible wording: the owner's yes is asked for and not given yet. Recovery said in plain words, and the export screen by its menu name; no check, status or grade changes (tests/platform/recoveryPlainWords.test.mjs)"},
+ {"key":"98ccc08326f92d07","at":"+371,0","box":"a","what":"DOL-QUIZ-SERVER-MARKED-ONLY, the owner's Q235 (yes relayed by the lead, 2026-12-22): Pre-Flight refuses a DOL or Quiz question MathMaster cannot mark itself, and says what to use instead"},
++{"key":"aff0cc505e2d9050","at":"+605","box":"a","what":"visible wording: the owner's yes is asked for and not given yet. Recovery said in plain words, and the export screen by its menu name; no check, status or grade changes (tests/platform/recoveryPlainWords.test.mjs)"},
+ {"key":"b1dd02de72d179ea","at":"+413,3","box":"a","what":"DOL-QUIZ-SERVER-MARKED-ONLY, the owner's Q235 (yes relayed by the lead, 2026-12-22): Pre-Flight refuses a DOL or Quiz question MathMaster cannot mark itself, and says what to use instead"},
++{"key":"bba284d339535624","at":"+564,2","box":"a","what":"visible wording: the owner's yes is asked for and not given yet. Recovery said in plain words, and the export screen by its menu name; no check, status or grade changes (tests/platform/recoveryPlainWords.test.mjs)"},
+ {"key":"cd9483d0a7ee3fed","at":"+54","box":"a","what":"DOL-QUIZ-SERVER-MARKED-ONLY, the owner's Q235 (yes relayed by the lead, 2026-12-22): Pre-Flight refuses a DOL or Quiz question MathMaster cannot mark itself, and says what to use instead"},
+ {"key":"f2ecd039dc984934","at":"+457,2","box":"a","what":"DOL-QUIZ-SERVER-MARKED-ONLY, the owner's Q235 (yes relayed by the lead, 2026-12-22): Pre-Flight refuses a DOL or Quiz question MathMaster cannot mark itself, and says what to use instead"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/recovery/recoveryReadinessCopy.js.json b/docs/plans/switch-ledger/src/platform/recovery/recoveryReadinessCopy.js.json
+index e9b22aa57..3e4839aaf 100644
+--- a/docs/plans/switch-ledger/src/platform/recovery/recoveryReadinessCopy.js.json
++++ b/docs/plans/switch-ledger/src/platform/recovery/recoveryReadinessCopy.js.json
+@@ -1,5 +1,6 @@
+ [
+ {"key":"0ffa3f6efb8c2024","at":"+19,7","box":"a","what":"A closed lesson's Recovery reads \"Closed\", for the owner's yes (notes/closed-recovery-not-ready.md)"},
++{"key":"2dc0fa5bbf865406","at":"+40","box":"a","what":"visible wording: the owner's yes is asked for and not given yet. Recovery said in plain words, and the export screen by its menu name; no check, status or grade changes (tests/platform/recoveryPlainWords.test.mjs)"},
+ {"key":"6eaf660780ba1cf8","at":"+16","box":"a","what":"A closed lesson's Recovery reads \"Closed\", for the owner's yes (notes/closed-recovery-not-ready.md)"},
+ {"key":"ad590de1d21f81b5","at":"+71","box":"a","what":"A closed lesson's Recovery reads \"Closed\", for the owner's yes (notes/closed-recovery-not-ready.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/recovery/teacherRecoveryAudit.js.json b/docs/plans/switch-ledger/src/platform/recovery/teacherRecoveryAudit.js.json
+new file mode 100644
+index 000000000..810689d1e
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/recovery/teacherRecoveryAudit.js.json
+@@ -0,0 +1,5 @@
++[
++{"key":"c3c6c79bcf70e8ed","at":"+169,2","box":"a","what":"visible wording: the owner's yes is asked for and not given yet. Recovery said in plain words, and the export screen by its menu name; no check, status or grade changes (tests/platform/recoveryPlainWords.test.mjs)"},
++{"key":"d26799a8769f7431","at":"+187","box":"a","what":"visible wording: the owner's yes is asked for and not given yet. Recovery said in plain words, and the export screen by its menu name; no check, status or grade changes (tests/platform/recoveryPlainWords.test.mjs)"},
++{"key":"f668570c3414f53b","at":"+321","box":"a","what":"visible wording: the owner's yes is asked for and not given yet. Recovery said in plain words, and the export screen by its menu name; no check, status or grade changes (tests/platform/recoveryPlainWords.test.mjs)"}
++]
+diff --git a/functions/shared/recoveryContentPlan.mjs b/functions/shared/recoveryContentPlan.mjs
+index 38378147a..3be00228c 100644
+--- a/functions/shared/recoveryContentPlan.mjs
++++ b/functions/shared/recoveryContentPlan.mjs
+@@ -331,8 +331,8 @@ export const planAssignmentRecoveryContent = ({
+         ? prepared.issues
+         : [{
+           code: 'no-certified-family',
+-          message: `${where} is not a kind of question any certified Recovery family can recognize yet, so MathMaster cannot make fresh versions of it.`,
+-          fix: 'Give it a Question Family: "Fix for Recovery" in Pre-Flight, or Edit Questions before students start it.',
++          message: `MathMaster cannot make fresh versions of ${where} yet.`,
++          fix: 'Use "Fix for Recovery" when you review the lesson, or Edit Questions before students start it.',
+         }];
+       if (source.kind === RECOVERY_SOURCE_KIND.STALE) {
+         row.issues.unshift({
+diff --git a/functions/shared/sectionRecoveryReadiness.mjs b/functions/shared/sectionRecoveryReadiness.mjs
+index 399201ba1..721924f63 100644
+--- a/functions/shared/sectionRecoveryReadiness.mjs
++++ b/functions/shared/sectionRecoveryReadiness.mjs
+@@ -12,7 +12,7 @@
+  *
+  *   DOL      every included DOL question must be ready. One static question
+  *            makes automatic DOL Recovery unavailable, and Pre-Flight says so
+- *            ("DOL Q3 does not reference a generator-backed Question Family")
++ *            ("MathMaster cannot make fresh versions of DOL Q3")
+  *            instead of the platform silently claiming otherwise.
+  *   Warm-Up  at least one Warm-Up question must be ready; Recovery draws its
+  *            2-3 questions from the ready ones. Static Warm-Up questions are
+@@ -55,11 +55,11 @@ const SECTION_LABEL = Object.freeze({ warmup: 'Warm-Up', dol: 'DOL' });
+ const issueMessage = (code, label, detail = '') => {
+   switch (code) {
+     case RECOVERY_READINESS_ISSUE.STATIC_QUESTION:
+-      return `${label} does not reference a generator-backed Question Family.`;
++      return `MathMaster cannot make fresh versions of ${label}.`;
+     case RECOVERY_READINESS_ISSUE.FAMILY_UNRESOLVED:
+-      return `${label} references a Question Family that cannot generate questions${detail ? ` (${detail})` : ''}.`;
++      return `MathMaster could not make a fresh version of ${label}${detail ? ` (${detail})` : ''}.`;
+     case RECOVERY_READINESS_ISSUE.NOT_RECOVERY_ELIGIBLE:
+-      return `${label} uses a Question Family that is not marked eligible for Recovery.`;
++      return `${label} is a kind of question that is not used in Recovery.`;
+     case RECOVERY_READINESS_ISSUE.TOOL_NOT_SERVER_GRADABLE:
+       return `${label} uses a tool (${detail}) whose answers the server cannot mark, so a Recovery grade could not be verified.`;
+     case RECOVERY_READINESS_ISSUE.INSUFFICIENT_VARIANTS:
+diff --git a/src/components/teacher/LessonPreflightModal.jsx b/src/components/teacher/LessonPreflightModal.jsx
+index d70e4725d..7621d0b35 100644
+--- a/src/components/teacher/LessonPreflightModal.jsx
++++ b/src/components/teacher/LessonPreflightModal.jsx
+@@ -859,7 +859,7 @@ export const LessonPreflightModal = ({
+         .find((entry) => entry.storageIndex === repairTargetIndex);
+       if (!row || row.status === 'unavailable') {
+         const why = row?.issues?.[0]?.message || 'MathMaster still cannot prepare a Recovery for it.';
+-        throw new Error(`The replacement is valid, but it still has no certified Recovery: ${why} Nothing was changed.`);
++        throw new Error(`The replacement is valid, but it is still not ready for Recovery: ${why} Nothing was changed.`);
+       }
+     }
+     setWorkingAssignmentV5(candidateModel.assignmentV5);
+@@ -2182,7 +2182,7 @@ export const LessonPreflightModal = ({
+         sections={preflightModel.questionGeneration?.recovery}
+         fullyReady={preflightModel.questionGeneration?.recoveryReadiness?.fullyReady ?? null}
+         title={honorsRecoveryModel ? 'Warm-Up and DOL Recovery — Standard' : 'Warm-Up and DOL Recovery'}
+-        intro="MathMaster pairs each Warm-Up and DOL question with a checked Question Family, so a student who needs Recovery gets fresh, equivalent, server-graded questions. You do not write Recovery questions; the questions here stay exactly as they are."
++        intro="MathMaster makes fresh versions of the Warm-Up and DOL questions, so a student who needs Recovery gets new questions of the same kind, graded by MathMaster. You do not write Recovery questions; the questions here stay exactly as they are."
+         onRepair={allowQuestionRepair ? (row) => beginQuestionRepair(row.storageIndex, 'recovery') : null}
+         renderRepairControls={repairPurpose === 'recovery' ? renderRepairControls : null}
+         repairTargetIndex={repairPurpose === 'recovery' ? repairTargetIndex : null}
+diff --git a/src/components/teacher/RecoveryUpgradeModal.jsx b/src/components/teacher/RecoveryUpgradeModal.jsx
+index 115094307..90a17d932 100644
+--- a/src/components/teacher/RecoveryUpgradeModal.jsx
++++ b/src/components/teacher/RecoveryUpgradeModal.jsx
+@@ -166,7 +166,7 @@ export default function RecoveryUpgradeModal({ assignment, onClose, onUpgraded }
+                   {report.changes.map((change) => (
+                     <li key={change.questionId} style={{ marginBottom: 6 }}>
+                       <strong>{change.label}</strong>
+-                      {change.describes ? <> ({change.describes})</> : null}: {change.action === 'replace' ? 'its Recovery is refreshed to match the question as it stands' : 'Recovery versions are added'} — {change.family?.title || 'a checked Question Family'}.
++                      {change.describes ? <> ({change.describes})</> : null}: {change.action === 'replace' ? 'its Recovery is refreshed to match the question as it stands' : 'Recovery versions are added'}{change.family?.title ? ` — ${change.family.title}` : ''}.
+                       <div style={{ fontSize: 'calc(12.5 * var(--mm-px))', color: 'var(--mm-text-muted)' }}>{recoveryChangeDetail(change)}</div>
+                     </li>
+                   ))}
+@@ -180,7 +180,7 @@ export default function RecoveryUpgradeModal({ assignment, onClose, onUpgraded }
+                 <ul style={{ margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.5 }}>
+                   {report.notReady.map((row) => (
+                     <li key={row.questionId || row.label}>
+-                      <strong>{row.label}</strong>: {row.issues?.[0]?.message || 'No checked Recovery family recognizes it yet.'}
++                      <strong>{row.label}</strong>: {row.issues?.[0]?.message || 'MathMaster cannot make fresh versions of it yet.'}
+                     </li>
+                   ))}
+                 </ul>
+@@ -199,7 +199,7 @@ export default function RecoveryUpgradeModal({ assignment, onClose, onUpgraded }
+               <div role="status" style={{ padding: 12, borderRadius: 8, background: 'var(--mm-surface-sunken)' }}>
+                 {report.fullyReadyAfter
+                   ? 'Recovery is already prepared for this assignment. There is nothing to approve.'
+-                  : 'There is nothing MathMaster can add right now. The questions listed under "Still not ready" need a Question Family before they can be recovered.'}
++                  : 'There is nothing MathMaster can add right now. MathMaster cannot make fresh versions of the questions listed under "Still not ready".'}
+               </div>
+             )}
+ 
+diff --git a/src/platform/preflight/questionGenerationPreflight.js b/src/platform/preflight/questionGenerationPreflight.js
+index b93829076..7693411f6 100644
+--- a/src/platform/preflight/questionGenerationPreflight.js
++++ b/src/platform/preflight/questionGenerationPreflight.js
+@@ -561,15 +561,18 @@ export const auditAssignmentQuestionGeneration = (assignment = {}, questions = [
+     const prepared = rows.filter((row) => [RECOVERY_PLAN_ROW.ADD, RECOVERY_PLAN_ROW.REPLACE, RECOVERY_PLAN_ROW.KEPT].includes(row.status));
+     const unprepared = rows.filter((row) => row.status === RECOVERY_PLAN_ROW.UNAVAILABLE);
+     // Why each static question could not be paired, in the planner's words.
+-    const reasons = unprepared
+-      .map((row) => String(row.issues[0]?.message || `${row.label}: no certified Recovery family recognizes it`).replace(/[.\s]+$/, ''))
++    const reasonsFor = (listed) => listed
++      .map((row) => String(row.issues[0]?.message || `MathMaster cannot make fresh versions of ${row.label}`).replace(/[.\s]+$/, ''))
+       .slice(0, 3);
++    const reasons = reasonsFor(unprepared);
+     if (!anyFamilyBacked && !prepared.length) {
++      // The note says "cannot make fresh versions" itself; only another reason is added.
++      const others = reasonsFor(unprepared.filter((row) => row.issues[0] && row.issues[0].code !== 'no-certified-family'));
+       // A section MathMaster could not pair with any certified family. Not an
+       // authoring mistake — every legacy lesson is here — so it is a note,
+       // and the readiness panel says exactly why and offers a repair.
+       recovery[section] = { status: 'notConfigured', readyQuestions: 0, totalQuestions: entries.length, rows };
+-      notes.push(`${label} is not available: ${entries.length === 1 ? 'this question does' : `none of its ${entries.length} questions`} ${entries.length === 1 ? 'not reference' : 'reference'} a generator-backed Question Family, so students will not be offered an automatic Recovery.${reasons.length ? ` MathMaster could not prepare one automatically — ${reasons.join('; ')}.` : ''}`);
++      notes.push(`${label} is not available: MathMaster cannot make fresh versions of ${entries.length === 1 ? 'its question' : `any of its ${entries.length} questions`}, so students will not be offered a Recovery.${others.length ? ` ${others.join('; ')}.` : ''}`);
+       return;
+     }
+     // A section the author opted in (some question is a family slot): the
+@@ -599,7 +602,7 @@ export const auditAssignmentQuestionGeneration = (assignment = {}, questions = [
+         ? (entries.length === 1 ? 'The question was' : `All ${entries.length} questions were`)
+         : `${boundCount} question${boundCount === 1 ? ' was' : 's were'}`;
+       const preparedNote = boundCount
+-        ? ` ${pairedWho} paired automatically with a certified Recovery family; the questions themselves are unchanged.`
++        ? ` ${pairedWho} prepared for Recovery automatically; the questions themselves are unchanged.`
+         : '';
+       notes.push(section === 'dol'
+         ? `${label} ready: each of the ${entries.length} DOL question${entries.length === 1 ? '' : 's'} can generate fresh, server-graded versions (unlocks after ${policy.mastery.requiredCorrect} of the last ${policy.mastery.windowSize} Practice questions correct; counts up to ${policy.dol.maxRecordedScore}%; open until the final submission date).${preparedNote}`
+diff --git a/src/platform/recovery/recoveryReadinessCopy.js b/src/platform/recovery/recoveryReadinessCopy.js
+index 9e4d81c0e..909ee5713 100644
+--- a/src/platform/recovery/recoveryReadinessCopy.js
++++ b/src/platform/recovery/recoveryReadinessCopy.js
+@@ -37,7 +37,7 @@ export const recoveryRowLabel = (row = {}, context = 'authoring') => {
+   const live = context === 'live';
+   switch (row.status) {
+     case 'family':
+-      return 'ready — its own Question Family';
++      return 'ready — MathMaster makes fresh versions of this question';
+     case 'kept':
+       return 'ready — prepared Recovery versions';
+     case 'add':
+diff --git a/src/platform/recovery/teacherRecoveryAudit.js b/src/platform/recovery/teacherRecoveryAudit.js
+index c15863bb8..8594ca55a 100644
+--- a/src/platform/recovery/teacherRecoveryAudit.js
++++ b/src/platform/recovery/teacherRecoveryAudit.js
+@@ -166,8 +166,8 @@ const recommendedActionFor = ({ record, items, actions, awaitingStudent = false,
+       'keep the original score',
+     ].join(', or ');
+     return windowEnded
+-      ? `The final submission date passed before the student answered the replacement question. To release it, ${decide}. Until then no Recovery score counts, and Classroom and Grade Transfer wait.`
+-      : `The student can answer the replacement question until their final submission date. You can also ${decide} now. Until then no Recovery score counts, and Classroom and Grade Transfer wait.`;
++      ? `The final submission date passed before the student answered the replacement question. To release it, ${decide}. Until then no Recovery score counts, and Classroom and Grade Export wait.`
++      : `The student can answer the replacement question until their final submission date. You can also ${decide} now. Until then no Recovery score counts, and Classroom and Grade Export wait.`;
+   }
+   const failing = items.filter((item) => !item.supersededBy && (item.status === RECOVERY_ITEM_STATUS.PLATFORM_UNAVAILABLE || item.status === RECOVERY_ITEM_STATUS.NEEDS_REVIEW));
+   const contentProblem = failing.filter((item) => CONTENT_FAILURES.has(item.classification));
+@@ -184,7 +184,7 @@ const recommendedActionFor = ({ record, items, actions, awaitingStudent = false,
+   ];
+   const lead = record.hold?.reason === RECOVERY_HOLD_REASON.NEEDS_REVIEW ? 'Review it, then ' : 'To release it, ';
+   const last = options.pop();
+-  return `${lead}${options.length ? `${options.join(', ')}, or ${last}` : last}. Until then no Recovery score counts, and Classroom and Grade Transfer wait.`;
++  return `${lead}${options.length ? `${options.join(', ')}, or ${last}` : last}. Until then no Recovery score counts, and Classroom and Grade Export wait.`;
+ };
+ 
+ export const LEGACY_CORRECTION_LABEL = 'Re-score without the questions MathMaster could not reproduce';
+@@ -318,7 +318,7 @@ export const buildTeacherRecoveryAudit = ({ student = null, assignment = null, n
+       evidenceSummary: hasUngraded ? evidenceSummaryOf(record, items) : null,
+       recommendedAction: legacyUncorrected
+         ? (actions.length
+-          ? 'To correct it, re-score it without the questions MathMaster could not reproduce. The change is recorded with your name and sent on to Classroom and Grade Transfer.'
++          ? 'To correct it, re-score it without the questions MathMaster could not reproduce. The change is recorded with your name and sent on to Classroom and Grade Export.'
+           : 'MathMaster graded none of its other questions, so there is nothing to re-score from; the original score is what counts.')
+         : held ? recommendedActionFor({ record, items, actions, awaitingStudent, windowEnded }) : null,
+       actions,
+diff --git a/tests/browser/recoveryReadinessMain.jsx b/tests/browser/recoveryReadinessMain.jsx
+index 0a413a418..9219a3910 100644
+--- a/tests/browser/recoveryReadinessMain.jsx
++++ b/tests/browser/recoveryReadinessMain.jsx
+@@ -45,7 +45,7 @@ function Harness() {
+       <RecoveryReadinessPanel
+         sections={l2.questionGeneration.recovery}
+         fullyReady={l2.questionGeneration.recoveryReadiness.fullyReady}
+-        intro="MathMaster pairs each Warm-Up and DOL question with a checked Question Family, so a student who needs Recovery gets fresh, equivalent, server-graded questions."
++        intro="MathMaster makes fresh versions of the Warm-Up and DOL questions, so a student who needs Recovery gets new questions of the same kind, graded by MathMaster."
+       />
+     ),
+     'live-l2': (
+diff --git a/tests/browser/teacherWorkflow/recoveryHoldJourneys.mjs b/tests/browser/teacherWorkflow/recoveryHoldJourneys.mjs
+index 4ba669a3f..ecd114c06 100644
+--- a/tests/browser/teacherWorkflow/recoveryHoldJourneys.mjs
++++ b/tests/browser/teacherWorkflow/recoveryHoldJourneys.mjs
+@@ -435,7 +435,7 @@ const journeys = {
+     expect(where, items[2]?.status === 'platform-unavailable' && /DOL Q3/.test(items[2].text) && /not counted against the student/.test(items[2].text) && /The question was changed after this Recovery started/.test(items[2].text), `Q3: what happened and why, in plain words (${items[2]?.text})`);
+     expect(where, items[0].text.startsWith('Recovery question 1 (DOL Q1): Correct') && items[1].text.startsWith('Recovery question 2 (DOL Q2): Correct'), 'the graded questions keep their grading');
+     const next = squash(await audit.locator('[data-recovery-next-step="dol"]').innerText());
+-    expect(where, /issue a replacement question/.test(next) && /finalize from the 2 questions MathMaster could grade/.test(next) && /keep the original score/.test(next) && /Classroom and Grade Transfer wait/.test(next), `the next step (${next})`);
++    expect(where, /issue a replacement question/.test(next) && /finalize from the 2 questions MathMaster could grade/.test(next) && /keep the original score/.test(next) && /Classroom and Grade Export wait/.test(next) && !/Grade Transfer/.test(next), `the next step (${next})`);
+     const actions = await audit.locator('[data-held-recovery-action]').evaluateAll((nodes) => nodes.map((node) => node.dataset.heldRecoveryAction));
+     expect(where, actions.join() === 'issueReplacement,finalizeGraded,keepOriginal', `what the teacher can do (${actions.join()})`);
+     await touchTargets(where, page, '[data-held-recovery-action]');
+diff --git a/tests/platform/questionGenerationPreflight.test.mjs b/tests/platform/questionGenerationPreflight.test.mjs
+index 1b53a797a..68d5a036d 100644
+--- a/tests/platform/questionGenerationPreflight.test.mjs
++++ b/tests/platform/questionGenerationPreflight.test.mjs
+@@ -60,7 +60,7 @@ test('a static question in a family-backed DOL blocks Recovery, in the words tea
+   ];
+   const model = buildAssignmentV5PreflightModel(assignmentWith(dol), { classSize: 28 });
+   assert.ok(
+-    model.warnings.includes('Recovery generation unavailable: DOL Q3 does not reference a generator-backed Question Family. (Question 4)'),
++    model.warnings.includes('Recovery generation unavailable: MathMaster cannot make fresh versions of DOL Q3. (Question 4)'),
+     model.warnings.join('\n'),
+   );
+   assert.ok(model.warnings.some((warning) => /DOL is set to give students different versions, but Q3 does not vary/.test(warning)));
+@@ -82,7 +82,7 @@ test('a legacy DOL is told Recovery is not configured — a note, not an error',
+   const model = buildAssignmentV5PreflightModel(assignment);
+   assert.equal(model.isValid, true, model.errors.join('\n'));
+   assert.equal(model.questionGeneration.recovery.dol.status, 'notConfigured');
+-  assert.ok(model.questionGeneration.notes.some((note) => /DOL Recovery is not available: none of its 2 questions reference a generator-backed Question Family/.test(note)));
++  assert.ok(model.questionGeneration.notes.some((note) => note === 'DOL Recovery is not available: MathMaster cannot make fresh versions of any of its 2 questions, so students will not be offered a Recovery.'));
+   assert.equal(model.questionGeneration.warnings.length, 0, 'a shared legacy DOL raises nothing to fix');
+ });
+ 
+diff --git a/tests/platform/recoveryPlainWords.test.mjs b/tests/platform/recoveryPlainWords.test.mjs
+new file mode 100644
+index 000000000..0c4111a78
+--- /dev/null
++++ b/tests/platform/recoveryPlainWords.test.mjs
+@@ -0,0 +1,85 @@
++/*
++ * THE WORDS A TEACHER READS ABOUT RECOVERY ARE PLAIN ONES.
++ *
++ * "Question Family", "generator-backed" and "certified Recovery family" are
++ * names from our own code. A teacher reads what MathMaster can and cannot do:
++ * make fresh versions of a question. And the export screen has one name, the
++ * menu's: Grade Export. (The words sent to the AI keep "questionFamily": it
++ * is the name of a field.)
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++
++import { buildTeacherRecoveryAudit } from '../../src/platform/recovery/teacherRecoveryAudit.js';
++import { recoveryRowLabel } from '../../src/platform/recovery/recoveryReadinessCopy.js';
++import { auditAssignmentQuestionGeneration } from '../../src/platform/preflight/questionGenerationPreflight.js';
++import { planAssignmentRecoveryContent } from '../../functions/shared/recoveryContentPlan.mjs';
++import { assessSectionRecoveryReadiness } from '../../functions/shared/sectionRecoveryReadiness.mjs';
++import { executableSource } from './helpers/sourceContract.mjs';
++
++const OURS = /question famil|recovery famil|generator-backed|certified/i;
++const CLOSE = Date.parse('2026-12-22T22:01:00.000Z');
++const AFTER = CLOSE + 30_000;
++const question = (id) => ({ questionId: id, activityRole: 'dol', type: 'multiAnswer', prompt: 'Find the zeros.', questionFamily: { id: 'functions.identifyZeros' } });
++const assignment = {
++  id: 'asn', schemaVersion: 5, assignedClassIds: ['c'], releaseAt: '2026-12-10T15:00:00.000Z', dueAt: '2026-12-19T22:00:00.000Z', lateDueAt: new Date(CLOSE).toISOString(),
++  dol: { instructionDate: '2026-12-18' }, sections: [{ id: 'dol', role: 'dol', title: 'DOL', questions: [question('d1'), question('d2')] }],
++};
++const wrong = { status: 'expired', partialCredit: 0, attemptCount: 1, totalAttempts: 1 };
++const base = { section: 'dol', type: 'recovery', cap: 90, opportunitiesUsed: 1, plan: { opportunity: 1, items: [{ itemId: 'r1', storageIndex: 0, pin: null }] }, results: {}, history: [] };
++const teacherSees = (record, nowValue) => buildTeacherRecoveryAudit({ student: { id: 's', gradesByAssignment: { asn: { 0: wrong, 1: wrong } }, sectionRecoveryByAssignment: { asn: { dol: { ...base, ...record } } } }, assignment, nowValue })[0];
++
++const plain = (id, answer) => ({ questionId: id, type: 'multiAnswer', prompt: 'What is 3 + 4?', answerFields: [{ id: 'a', label: 'Answer', inputProfile: 'number', answer }] });
++const lesson = (dol) => ({ id: 'l', schemaVersion: 5, title: 'T', sections: [{ id: 'd', role: 'dol', title: 'DOL', questions: dol }] });
++
++test('a question with fresh versions is said in plain words, in Review and on the assignment', () => {
++  ['authoring', 'live'].forEach((context) => {
++    assert.equal(recoveryRowLabel({ status: 'family' }, context), 'ready — MathMaster makes fresh versions of this question');
++  });
++});
++
++test('a question MathMaster cannot make again says so, and what to do', () => {
++  const row = planAssignmentRecoveryContent({ assignment: lesson([plain('q1', '7')]) }).sections.dol.rows[0];
++  assert.equal(row.issues[0].message, 'MathMaster cannot make fresh versions of DOL Q1 yet.');
++  assert.match(row.issues[0].fix, /^Use "Fix for Recovery" when you review the lesson/);
++});
++
++test('Review says it once: the note is not followed by the same reason for each question', () => {
++  const notes = (questions) => auditAssignmentQuestionGeneration(lesson(questions), questions.map((question) => ({ ...question, activityRole: 'dol' }))).notes.filter((note) => /Recovery is not available/.test(note));
++  assert.deepEqual(notes([plain('q1', '7'), plain('q2', '8')]), ['DOL Recovery is not available: MathMaster cannot make fresh versions of any of its 2 questions, so students will not be offered a Recovery.']);
++  assert.deepEqual(notes([plain('q1', '7')]), ['DOL Recovery is not available: MathMaster cannot make fresh versions of its question, so students will not be offered a Recovery.']);
++});
++
++test('every reason a question is not ready is in plain words', () => {
++  const reasons = [plain('q1', '7'), { ...plain('q2', '7'), questionFamily: { id: 'linear.doesNotExist' } }]
++    .map((question) => assessSectionRecoveryReadiness({ assignmentId: 'l', section: 'dol', entries: [{ question, storageIndex: 0 }] }).blockers[0].message);
++  assert.equal(reasons[0], 'MathMaster cannot make fresh versions of DOL Q1.');
++  assert.match(reasons[1], /^MathMaster could not make a fresh version of DOL Q1/);
++  // The rest of the reasons, and the two screens, by their source: none can be drawn here.
++  const drawn = (path) => executableSource(readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8'));
++  ['functions/shared/sectionRecoveryReadiness.mjs', 'functions/shared/recoveryContentPlan.mjs', 'src/components/teacher/RecoveryUpgradeModal.jsx', 'src/components/teacher/LessonPreflightModal.jsx']
++    .forEach((path) => (drawn(path).match(/(`[^`]*`|'[^'\n]*'|"[^"\n]*"|>[^<>{}]+<)/g) || [])
++      .filter((words) => /\s\S+\s/.test(words))
++      .forEach((words) => assert.doesNotMatch(words, OURS, `${path}: ${words.slice(0, 120)}`)));
++});
++
++test('a Recovery that waits, or is corrected, names the export screen as the teacher\'s menu does: Grade Export', () => {
++  const pin = { fingerprint: 'f' };
++  const plan = { opportunity: 1, items: [{ itemId: 'r1', storageIndex: 0, pin }, { itemId: 'r2', storageIndex: 1, pin }] };
++  const right = { status: 'correct', credit: 1, isCorrect: true, graded: true, weight: 1 };
++  const failed = { status: 'platform-unavailable', credit: null, graded: false, weight: 1, classification: 'grader-unavailable' };
++  const held = { status: 'held', plan, results: { r1: right, r2: failed }, hold: { reason: 'skill-without-evidence', itemIds: ['r2'], resolution: null } };
++  const waiting = { ...held, hold: { ...held.hold, resolution: { action: 'issueReplacement' } } };
++  // Scored before the rule that leaves a question MathMaster could not show out of the score.
++  const older = { status: 'completed', rawScore: 50, plan, results: { r1: right, r2: { isCorrect: false, credit: 0, graded: false, reason: 'question-unavailable', weight: 1 } } };
++  const wait = /Until then no Recovery score counts, and Classroom and Grade Export wait\.$/;
++  for (const [why, record, now, says] of [
++    ['held', held, CLOSE - 1, wait], ['a replacement issued', waiting, CLOSE - 1, wait], ['the same, past the final date', waiting, AFTER, wait],
++    ['scored under the older rule', older, CLOSE - 1, /sent on to Classroom and Grade Export\.$/],
++  ]) {
++    const { recommendedAction } = teacherSees(record, now);
++    assert.match(recommendedAction, says, why);
++    assert.doesNotMatch(recommendedAction, /Grade Transfer/, why);
++  }
++});
+diff --git a/tests/platform/recoveryV2Certification.test.mjs b/tests/platform/recoveryV2Certification.test.mjs
+index c16430481..490bf66a1 100644
+--- a/tests/platform/recoveryV2Certification.test.mjs
++++ b/tests/platform/recoveryV2Certification.test.mjs
+@@ -370,7 +370,7 @@ test('Pre-Flight reports the L2 lesson fully Recovery-ready without a single war
+   assert.equal(l2.recovery.warmup.status, 'ready');
+   assert.equal(l2.recovery.dol.status, 'ready');
+   assert.equal(l2.warnings.filter((warning) => /Recovery/.test(warning)).length, 0);
+-  assert.ok(l2.notes.some((note) => /paired automatically with a certified Recovery family; the questions themselves are unchanged/.test(note)));
++  assert.ok(l2.notes.some((note) => /prepared for Recovery automatically; the questions themselves are unchanged/.test(note)));
+   const l3 = buildAssignmentV5PreflightModel(UNPAIRABLE.assignmentV5).questionGeneration;
+   assert.equal(l3.recoveryReadiness.fullyReady, false);
+   assert.equal(l3.warnings.filter((warning) => /Recovery/.test(warning)).length, 0, 'a legacy lesson is not turned into one that needs review');
+diff --git a/tests/platform/sectionRecovery.test.mjs b/tests/platform/sectionRecovery.test.mjs
+index 8b020744b..5fbe50428 100644
+--- a/tests/platform/sectionRecovery.test.mjs
++++ b/tests/platform/sectionRecovery.test.mjs
+@@ -362,7 +362,7 @@ test('a DOL with no generator-backed question cannot recover — it says why ins
+   const readiness = assessSectionRecoveryReadiness({ assignmentId: assignment.id, section: 'dol', entries: sectionEntriesFor(assignment, 'dol') });
+   assert.equal(readiness.ready, false);
+   assert.equal(readiness.reason, 'static-question');
+-  assert.equal(readiness.blockers[0].message, 'DOL Q1 does not reference a generator-backed Question Family.');
++  assert.equal(readiness.blockers[0].message, 'MathMaster cannot make fresh versions of DOL Q1.');
+ });
+ 
+ test('a Live Challenge Warm-Up never produces a Warm-Up Recovery, whatever the authored Warm-Up score says', () => {
