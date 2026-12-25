@@ -2,6 +2,12 @@
 
 Branch `claude/lane-coordinator-reports-design`, from `main` at `3c11bfcef`. Reports to the lanes lead. Newest first.
 
+## 25 December 2026, 15:45 UTC: both phone recuts CONFIRMED by audit one
+
+> both recuts on main bbd2fce5a9fd are CONFIRMED: 361d9b948e39 (c037108f20e1) and 33c8543595dd (42d3eac38db1). Only the record moved, no reason changed, main's changes to the profile do not meet yours. Your check here 188 of 188, nearest tests 361 of 361, ledger 0 in one step. TAKE on O35 when your 11 CI jobs are in.
+
+On `bbd2fce5a9fd`, in so far: row 508 with `DOK`, own check 188 of 188, first load 0 bytes. CR-1, own check 90 of 90; switched off the site is `main`'s byte for byte. The 11 CI jobs are running.
+
 ## 25 December 2026, 15:40 UTC: the lanes are open again; four patches recut on `bbd2fce5a9fd`
 
 **The lanes lead's work order,** in short: "LANES STOPPED" IS OVER. The base is `main`'s tip; claims no longer wait for an answer; owner-gated work is built on the lane's recommendation and marked; READY needs a cut on `main`'s tip, the audit's word on that cut, CI's job `polish-screens` on the end tree, and the ledger over the whole set in one step; no full suite for a recut that changes no product line; new views only. For this lane: "recut what you still hold that is not on main, new views first; check #999, #1002, #1004 and set A before each, much of yours may be in". The whole order is on `docs/handoffs/lanes/lane-rules.md` on `claude/lanes-lead`.
