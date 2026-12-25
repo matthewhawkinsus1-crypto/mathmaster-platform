@@ -2,6 +2,14 @@
 
 Branch `claude/lane-worksheet-whole`, from `main` at `870b3d78159b`. Newest first. Every patch here **waits for the owner's yes**.
 
+## 2026-12-25, 22:10 UTC: "Why this step?" inside its box (walk row N27); N87 is not there any more
+
+`why-this-step-heading/WHY-THIS-STEP-INSIDE-ITS-BOX.OWNER-GATED.patch`, `8998b952f05c7ce393ce3253ac319eb25e5c99a6deb6da10dbfb9764c0eb4dcf`, tree `603b66d8661c` on `692792e8d1e6`. **OWNER-GATED:** students see this box today, on Classwork, in both views; the walk page has it as the new view's only. No words change. The heading is the box's legend, which a browser draws across the edge. Red without the change on a laptop and a phone. Running: the whole browser file, near tests, first load.
+
+![Before and after, on a phone](worksheet-whole/why-this-step-before-after.png)
+
+**N87, "Question complete" half under the lesson strip: not seen.** Reopened finished questions at three sizes, and one finished by a real Submit at four, in both student views: the label is whole and uncovered. Not tried: the last question of a section. Nothing built.
+
 ## 2026-12-25, 21:15 UTC: a page of the new student view opens at its top (polish walk row N38)
 
 `new-view-opens-at-the-top/NEW-VIEW-PAGE-OPENS-AT-ITS-TOP.patch`, `98b28ce663ed042aa555f059214286b5184cbfa9450b9520e71a0434c6f24372`, tree `fb00b162378a` on `692792e8d1e6`. Behind `NEW_STUDENT_VIEW`, which is off; no new words.

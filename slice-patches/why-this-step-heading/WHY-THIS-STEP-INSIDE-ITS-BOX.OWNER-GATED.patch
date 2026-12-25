@@ -1,0 +1,72 @@
+diff --git a/docs/plans/switch-ledger/notes/why-this-step-heading.md b/docs/plans/switch-ledger/notes/why-this-step-heading.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..a53a2a192b23236b6542b536c1addf714defb764
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/why-this-step-heading.md
+@@ -0,0 +1,9 @@
++# "Why this step?" stands inside its box (lane: worksheets; polish walk row N27)
++
++Box **a**: students see this box today, on Classwork, in both student views. No switch. **It waits for the owner's yes.**
++
++**What was wrong:** the heading "Why this step? Pick the reason before it plays." is the box's legend, and a browser draws a legend across the box's edge. On a phone the edge ran between its two lines; on a laptop it ran beside the words.
++
++**What changes:** the heading is inside the box, above "The next step". No word changes, and a screen reader is told the same.
++
++Held by `tests/browser/workedExamplePlayer.mjs`, which CI runs, and `tests/platform/workedExampleChecks.test.mjs`.
+diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/WorkedExamplePlayer.jsx.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/WorkedExamplePlayer.jsx.json
+index 6abc7f591d9fdc20ee1a6ce2e3fcaa231e20fdee..10705948fa7c37b6a140e2800a3e61da7c072f65 100644
+--- a/docs/plans/switch-ledger/src/platform/supports/workedExample/WorkedExamplePlayer.jsx.json
++++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/WorkedExamplePlayer.jsx.json
+@@ -1,4 +1,5 @@
+ [
++{"key":"126e530d9a70c226","at":"+148,2","box":"a","what":"\"Why this step?\" stands inside its box and not across its edge; no words change. A visible change, for the owner's yes (notes/why-this-step-heading.md)"},
+ {"key":"12be20c73972d241","at":"+453","box":"b","what":"MOVING_EXPLANATIONS: +  const moving = useMoving({ slides, position, forward: direction === 'next', asking: whyOpenAt !== null });"},
+ {"key":"25e14421c5fa6216","at":"+32","box":"b","what":"MOVING_EXPLANATIONS: +import { MovingBoard, MovingControls, MovingPlay, useMovingExample } from './MovingBoard.jsx';"},
+ {"key":"3e8fdbc646c85171","at":"+589,10","box":"b","what":"MOVING_EXPLANATIONS: +      {globalThis.__MOVING_EXPLANATIONS__ && moving.offered ? ("},
+diff --git a/src/platform/supports/workedExample/WorkedExamplePlayer.jsx b/src/platform/supports/workedExample/WorkedExamplePlayer.jsx
+index c9d5f5de6cc999949baabe6f2fe38641ce5a0f35..3a1a284037dda5143358e1ee401fc69bda9468f0 100644
+--- a/src/platform/supports/workedExample/WorkedExamplePlayer.jsx
++++ b/src/platform/supports/workedExample/WorkedExamplePlayer.jsx
+@@ -145,7 +145,8 @@ export function WhyThisStep({ MathText, check, answer, onChoose, onSkip }) {
+   const feedback = answer?.choice ? (answer.choice.right ? WHY_THIS_STEP_RIGHT : WHY_THIS_STEP_OTHER) : '';
+   return (
+     <fieldset data-why-this-step="" data-why-answered={answer ? '' : undefined} style={checkBox}>
+-      <legend style={{ padding: 0, fontWeight: 800, color: 'var(--mm-primary-text)' }}>{WHY_THIS_STEP_PROMPT}</legend>
++      {/* Floated: a legend is drawn across its box's edge, and on a phone the edge ran between this one's two lines. */}
++      <legend style={{ float: 'left', padding: 0, fontWeight: 800, color: 'var(--mm-primary-text)' }}>{WHY_THIS_STEP_PROMPT}</legend>
+       <p data-why-next-step="" style={{ margin: 0, lineHeight: 1.55, overflowWrap: 'anywhere' }}><strong>{WHY_THIS_STEP_NEXT}: </strong><MathText>{check.nextStep}</MathText></p>
+       {answer ? null : (
+         <>
+diff --git a/tests/browser/workedExamplePlayer.mjs b/tests/browser/workedExamplePlayer.mjs
+index 75e5a6a4bc6b19244fe9b13817d939b84ba93274..47c973334ee41a42ff1105d5320b52fff8f3ac37 100644
+--- a/tests/browser/workedExamplePlayer.mjs
++++ b/tests/browser/workedExamplePlayer.mjs
+@@ -752,6 +752,15 @@ for (const device of DEVICES) {
+   if (spoken) check(/Why this step\?/.test(spoken) && /Choice 3:/.test(spoken), `${where}: Read aloud reads the question and its choices`, spoken.slice(0, 160));
+   // Choose by keyboard: the answer is said politely, and focus goes to Next.
+   await whyOf(page).locator('[data-why-choice]').first().focus();
++  // Its heading is inside its box, on every line: a legend is drawn across the box's edge, which it broke in two on a phone.
++  const heading = await whyOf(page).first().evaluate((box) => {
++    const words = document.createRange();
++    words.selectNodeContents(box.querySelector('legend'));
++    const [outer, inner] = [box.getBoundingClientRect(), words.getBoundingClientRect()];
++    const next = box.querySelector('[data-why-next-step]').getBoundingClientRect();
++    return { above: Math.round(outer.top + box.clientTop - inner.top), over: Math.round(inner.bottom - next.top), wide: inner.right > outer.right };
++  });
++  check(heading.above <= -4 && heading.over <= 0 && !heading.wide, `${where}: its heading is inside its box`, JSON.stringify(heading));
+   await page.keyboard.press('Enter');
+   await page.waitForTimeout(150);
+   // The player in the work (Work View's Help drawer keeps one of its own, closed).
+diff --git a/tests/platform/workedExampleChecks.test.mjs b/tests/platform/workedExampleChecks.test.mjs
+index 4273580502520fb8075db69a7ce50e881c871c6e..ffacfa2c0b4b58e44ba32df4b66fd180b2aaff17 100644
+--- a/tests/platform/workedExampleChecks.test.mjs
++++ b/tests/platform/workedExampleChecks.test.mjs
+@@ -533,6 +533,8 @@ test('the player asks Why this step? on Classwork with buttons and Skip, and dra
+     const check = whyThisStepFor(exampleSlides(example));
+     const asking = renderToStaticMarkup(React.createElement(WhyThisStep, { MathText, check, answer: null, onChoose: () => {}, onSkip: () => {} }));
+     assert.match(asking, /<fieldset data-why-this-step=""[^>]*><legend[^>]*>Why this step\? Pick the reason before it plays\.<\/legend>/);
++    // Floated, or the box's edge runs through it (measured in workedExamplePlayer.mjs).
++    assert.match(asking, /<legend style="float:left;/);
+     assert.equal((asking.match(/data-why-choice="/g) || []).length, 3);
+     assert.match(asking, /<button type="button" data-why-skip=""[^>]*>Skip<\/button>/);
+     assert.match(asking, /data-why-next-step=""/);
