@@ -51,6 +51,7 @@
 {"key":"9cdb9517a107e421","at":"+4920","box":"a","what":"class-wide operations: counts of everyone, names only of this teacher's students (tests/integration/studentMovedTest.test.mjs)"},
 {"key":"a0a5af45d84c30c2","at":"+3753","box":"a","what":"the Test's table and its answers release show a teacher the students they have now; others are counted, not named (tests/integration/studentMovedTest.test.mjs, secureExamNavigation.test.mjs)"},
 {"key":"a8db65d449000c71","at":"+4914","box":"a","what":"class-wide operations: counts of everyone, names only of this teacher's students (tests/integration/studentMovedTest.test.mjs)"},
+{"key":"a8fa489e3c77fb6d","at":"+642,6","box":"c","what":"The exam simulation names the lowest level, so it issues exactly the version it issued before no level stopped meaning level 0."},
 {"key":"ad32bda09d9aae17","at":"+5819,2","box":"a","what":"a class-wide action leaves a student who has another teacher now as they are, and does not name them (tests/integration/studentMovedTest.test.mjs)"},
 {"key":"ae5b0b7504f0e889","at":"+2043,17","box":"a","what":"one student's Test is opened and changed by the teacher they have now, for that student only, or by the Test's teacher for a student who is theirs (tests/integration/studentMovedTest.test.mjs)"},
 {"key":"aedca23239934c78","at":"+2039,3","box":"a","what":"one student's Test is opened and changed by the teacher they have now, for that student only, or by the Test's teacher for a student who is theirs (tests/integration/studentMovedTest.test.mjs)"},

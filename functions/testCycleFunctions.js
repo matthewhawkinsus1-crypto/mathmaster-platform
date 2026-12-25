@@ -660,7 +660,12 @@ async function buildSimulationExamItem({ examSessionId, session, position, runti
   if (!candidates.length) throw new HttpsError("failed-precondition", `No unused secure ${session.examType} exam items are available.`);
   const authored = secureExamNavigation.seededOrder(`${examSessionId}|${position}`, candidates, (question) => question?.id)[0];
   const questionInstanceId = mathPath.runtimeId("examq");
-  const instantiated = await mathPath.instantiateQuestion(authored, `${examSessionId}|${questionInstanceId}`);
+  // The lowest level, named: a simulation keeps issuing each family's easiest
+  // version, as it always has (a call with no level now means a random version).
+  const instantiated = await mathPath.instantiateQuestion(authored, `${examSessionId}|${questionInstanceId}`, {
+    preferredDok: 0,
+    preferredDifficultyBand: 0,
+  });
   if (!instantiated.question) throw new HttpsError("failed-precondition", "This secure exam item could not be generated.");
   const issuedQuestion = instantiated.question;
   const issuePlan = await mathPath.buildIssuePlan(issuedQuestion);
