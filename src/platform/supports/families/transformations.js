@@ -131,9 +131,9 @@ const ORIGIN_FEATURES = Object.freeze({
 // Families whose graph fixes a, h and k once b = 1.
 const READABLE_FAMILIES = new Set(['quadratic', 'absolute', 'cubic', 'cubeRoot', 'squareRoot', 'rational', 'logarithmic']);
 const FEATURE_WHERE = Object.freeze({
-  vertex: 'the point where the graph turns',
-  'inflection point': 'the point where the graph changes the way it bends',
-  endpoint: 'the point where the graph starts',
+  vertex: 'where the graph turns',
+  'inflection point': 'where the graph changes its bend',
+  endpoint: 'where the graph starts',
 });
 const FAMILY_LABELS = Object.freeze({
   linear: 'linear',
@@ -850,25 +850,25 @@ const featureHints = (model, subject) => {
   const parentP = parentPlain(type);
   if (type === 'rational') {
     return [
-      [`The parent ${parentN} has the asymptotes x = 0 and y = 0. Find the two asymptotes of ${subject}: the vertical line it never reaches and the horizontal line it approaches far to each side.`,
-        `The asymptotes of ${parentP} are the two axes. Find the two asymptotes of ${subject}: the vertical line it never reaches and the horizontal line it approaches far to each side.`],
-      [null, `The vertical asymptote of ${subject} is the line x = h and its horizontal asymptote is the line y = k.`],
+      [`The parent ${parentN} has asymptotes x = 0 and y = 0. Find both asymptotes of ${subject}.`,
+        `The asymptotes of ${parentP} are the two axes. Find both asymptotes of ${subject}.`],
+      [null, `The vertical asymptote of ${subject} is x = h. The horizontal one is y = k.`],
     ];
   }
   if (type === 'logarithmic') {
     return [
-      [`The parent ${parentN} has the vertical asymptote x = 0 and passes through (1, 0). Find the vertical asymptote of ${subject} first.`,
+      [`The parent ${parentN} has the vertical asymptote x = 0. Find the vertical asymptote of ${subject} first.`,
         `${parentP[0].toUpperCase()}${parentP.slice(1)} has the y-axis as its vertical asymptote. Find the vertical asymptote of ${subject} first.`],
-      [`The vertical asymptote of ${subject} is x = h. One unit to its right the parent log is 0, so the height of ${subject} there is k.`,
-        `The vertical asymptote of ${subject} is the line x = h. One unit to its right the parent logarithm is zero, so the height of ${subject} there is k.`],
+      [null,
+        `The vertical asymptote of ${subject} is x = h. One unit to its right, the height is k.`],
     ];
   }
   if (type === 'exponential') {
     return [
-      [`The parent ${parentN} has the horizontal asymptote y = 0. Find the horizontal asymptote of ${subject} first: it is the line y = k.`,
-        `${parentP[0].toUpperCase()}${parentP.slice(1)} has the x-axis as its horizontal asymptote. Find the horizontal asymptote of ${subject} first: it is the line y = k.`],
-      [`The parent's point (0, 1) sits one unit above its asymptote; it lands at (h, a + k). Choose h and a so that point is on ${subject}, then compare one more point.`,
-        `The parent's point where the exponent is zero sits one unit above its asymptote, and it lands at (h, a + k). Choose h and a so that point is on ${subject}, then compare one more point.`],
+      [`The parent ${parentN} has the horizontal asymptote y = 0. Find the horizontal asymptote of ${subject}: y = k.`,
+        `${parentP[0].toUpperCase()}${parentP.slice(1)} has the x-axis as its horizontal asymptote. Find the horizontal asymptote of ${subject}: y = k.`],
+      [`The parent's point (0, 1) lands at (h, a + k). Choose h and a to put it on ${subject}.`,
+        `The parent's point one unit above its asymptote lands at (h, a + k). Put it on ${subject}.`],
     ];
   }
   if (type === 'linear') {
@@ -879,9 +879,9 @@ const featureHints = (model, subject) => {
   }
   const { feature } = model;
   return [
-    [`The parent ${parentN} has its ${feature} at (0, 0). Find the ${feature} of ${subject}: ${FEATURE_WHERE[feature]}.`,
-      `The parent ${parentP} has its ${feature} at the origin. Find the ${feature} of ${subject}: ${FEATURE_WHERE[feature]}.`],
-    [null, `The ${feature} moves from the origin to (h, k): read h across and k vertically, signs included.`],
+    [`Find the ${feature} of ${subject}, ${FEATURE_WHERE[feature]}. The parent's is at (0, 0).`,
+      `Find the ${feature} of ${subject}, ${FEATURE_WHERE[feature]}. The parent's is at the origin.`],
+    [null, `The ${feature} moves to (h, k). Read h across and k vertically, with their signs.`],
   ];
 };
 
@@ -889,18 +889,18 @@ const featureHints = (model, subject) => {
 const scaleHint = (model, subject) => {
   const { type, base } = model;
   if (type === 'rational') {
-    return [`On the parent, at x = 1 (one unit right of its vertical asymptote) the graph is at y = 1, one unit above its horizontal asymptote. One unit right of the vertical asymptote of ${subject}, measure how far it is above or below its horizontal asymptote: that signed distance is a.`,
-      `One unit right of its vertical asymptote the parent is one unit above its horizontal asymptote. One unit right of the vertical asymptote of ${subject}, measure how far it is above or below its horizontal asymptote: that signed distance is a.`];
+    return [null,
+      `Go one unit right of the vertical asymptote of ${subject}. The signed height above the horizontal asymptote is a.`];
   }
   if (type === 'logarithmic') {
     const B = base ? show(base) : null;
-    return [B ? `${B} units right of its asymptote the parent log is 1. Go ${B} units right of the asymptote of ${subject} and measure how far its height is from k: that signed change is a.` : null,
-      `As many units right of its asymptote as the base, the parent logarithm is one. Go that far right of the asymptote of ${subject} and measure how far its height is from k: that signed change is a.`];
+    return [B ? `Go ${B} units right of the asymptote of ${subject}. The signed change in height from k is a.` : null,
+      `Go right of the asymptote of ${subject} by the base. The signed change in height from k is a.`];
   }
   if (type === 'exponential' || type === 'linear') return null;
   const { feature } = model;
-  return [`On the parent, one unit right of the ${feature} the graph is at (1, 1), one unit above it. Go one unit right of the ${feature} of ${subject} and measure how far the graph is above or below the ${feature}: that signed change is a.`,
-    `On the parent, one unit right of the ${feature} the graph is one unit higher. Go one unit right of the ${feature} of ${subject} and measure how far the graph is above or below the ${feature}: that signed change is a.`];
+  return [null,
+    `Go one unit right of the ${feature} of ${subject}. The signed change in height is a.`];
 };
 
 const labHints = (model) => {
@@ -911,14 +911,14 @@ const labHints = (model) => {
     const [first, second] = featureHints(model, 'the target');
     const scale = scaleHint(model, 'the target');
     const out = [
-      [`Your graph is ${form}, where f is the parent ${label} function ${parentNumbered(type, model.base)}. Put it in place first with h and k, then shape it with a${model.showB ? ' and b' : ''}.`,
-        `Your graph is ${form}, where f is the parent ${label} function. Put it in place first with h and k, then shape it with a${model.showB ? ' and b' : ''}.`],
+      [null,
+        `Your graph is ${form}. Place it with h and k; shape it with a${model.showB ? ' and b' : ''}.`],
       first,
       second,
     ];
     if (scale && !model.showB) out.push(scale);
-    else if (model.showB) out.push([null, 'With a b box, a and b can trade off: several settings draw the same graph, and any of them that lands on the target is accepted. Compare two points of the target.']);
-    else out.push([null, 'Check: when your solid graph lies on the dashed target everywhere in the window, every setting that draws it is accepted.']);
+    else if (model.showB) out.push([null, 'With a b box, several settings can draw the same graph. Any that land on the target count.']);
+    else out.push([null, 'Check: your solid graph should lie on the dashed target everywhere in the window.']);
     return out;
   }
   if (mode === 'identify') {
@@ -927,7 +927,7 @@ const labHints = (model) => {
       first,
       second,
       scaleHint(model, 'the graph'),
-      [null, `Check: put your a, h and k into ${FORM} and test one more point you can read exactly on the graph.`],
+      [null, `Check: put a, h and k into ${FORM}. Test one more point from the graph.`],
     ];
   }
   if (mode === 'describe') {
@@ -935,14 +935,14 @@ const labHints = (model) => {
     // from the equation; the graph confirms the shifts.
     // ("to its right" would name a verdict word: the log shift says "past".)
     const shifts = type === 'logarithmic'
-      ? [null, 'The vertical asymptote of the graph is the line x = h. Where x is one unit past the asymptote, the parent logarithm is zero, so the height of the graph there is k.']
+      ? [null, 'The vertical asymptote is x = h. The height of the graph one unit past the asymptote is k.']
       : featureHints(model, 'the graph')[1];
     return [
-      [`Compare ${model.equation.display} with ${FORM_B}: a factor in front and a number added at the end act on y; what is inside, with x, acts on x. The horizontal shift is h and the vertical shift is k, and the sign of each gives its direction.`,
-        `Compare the equation in the prompt with ${FORM_B}: a factor in front and a number added at the end act on y; what is inside, with x, acts on x. The horizontal shift is h and the vertical shift is k, and the sign of each gives its direction.`],
+      [`Compare ${model.equation.display} with ${FORM_B}. h shifts it sideways; k shifts it vertically.`,
+        `Compare the equation in the prompt with ${FORM_B}. h shifts it sideways; k shifts it vertically.`],
       shifts,
-      [null, 'Outside, y’s tell the truth: the sign of a decides a reflection across the x-axis, and |a| compared with one decides the vertical scale and its factor.'],
-      [null, 'Inside, x’s act the opposite way: the sign of b decides a reflection across the y-axis, and the horizontal scale factor is the reciprocal of |b|. Look for a number multiplying x inside.'],
+      [null, 'Outside, a acts on y. A negative a reflects across the x-axis; |a| is the vertical scale.'],
+      [null, 'Inside, b acts on x. A negative b reflects across the y-axis; the reciprocal of |b| is the horizontal scale.'],
     ];
   }
   if (mode === 'pointMap') {
@@ -950,22 +950,22 @@ const labHints = (model) => {
     const [first] = featureHints(model, 'the transformed graph');
     return [
       first,
-      [`Handle the two coordinates of ${pt(model.parentPoint)} separately: inside changes (b and h) act on x, outside changes (a and k) act on y.`,
-        'Handle the two coordinates of the parent point separately: inside changes (b and h) act on x, outside changes (a and k) act on y.'],
-      [`New x: divide the parent x-coordinate, ${show(px)}, by b and then add h. New y: multiply the parent y-coordinate, ${show(py)}, by a and then add k.`,
-        'New x: divide the parent x-coordinate by b and then add h. New y: multiply the parent y-coordinate by a and then add k.'],
-      [null, 'Check: your point must lie on the transformed graph — put its x into the transformation and you should get its y.'],
+      [`Move ${pt(model.parentPoint)} one coordinate at a time. b and h change x; a and k change y.`,
+        'Move the parent point one coordinate at a time. b and h change x; a and k change y.'],
+      [`New x: divide ${show(px)} by b, then add h. New y: multiply ${show(py)} by a, then add k.`,
+        'New x: divide x by b, then add h. New y: multiply y by a, then add k.'],
+      [null, 'Check: put your point’s x into the transformation. You should get its y.'],
     ];
   }
   if (mode === 'plotTransform') {
     const [sx, sy] = model.sources[0];
     return [
-      [null, `Write the transformation in the form ${FORM_B} and name its a, b, h and k. Where the prompt writes f(…) with no number in front, a is one; with nothing added at the end, k is zero.`],
-      [`Move one point at a time. The first source point is ${pt(model.sources[0])}: its new x is ${show(sx)} divided by b, plus h.`,
-        'Move one point at a time, starting with the first source point: its new x is its x-coordinate divided by b, plus h.'],
-      [`Its new y is a times ${show(sy)}, plus k. Then do the same for each source point in order: each new point is the image of the source point with the same number.`,
-        'Its new y is a times its y-coordinate, plus k. Then do the same for each source point in order: each new point is the image of the source point with the same number.'],
-      [null, 'Check one image by undoing it: subtract h and multiply by b for x; subtract k and divide by a for y. You should land back on the source point.'],
+      [null, `Write it as ${FORM_B}. With no a, a is one; with no k, k is zero.`],
+      [`Start with ${pt(model.sources[0])}. Its new x is ${show(sx)} divided by b, plus h.`,
+        'Start with the first source point. Its new x is its x divided by b, plus h.'],
+      [`Its new y is a times ${show(sy)}, plus k. Then move the other points the same way, in order.`,
+        'Its new y is a times its y, plus k. Then move the other points the same way, in order.'],
+      [null, 'Check one image by undoing it. For x, subtract h, times b; for y, subtract k, divide by a.'],
     ];
   }
   // anchor
@@ -992,21 +992,23 @@ const HORIZONTAL_ROLES = ['H', 'HS', 'HR', 'R', 'T', 'KIND', 'FACTOR'];
 
 const describeHints = (model) => {
   const { display, abs, roles } = model;
-  const holder = abs ? 'the absolute value bars' : 'f( )';
+  const short = abs ? 'the bars' : 'f( )';
   const inside = abs ? /\|(.+)\|/.exec(display)?.[1] : /f\((.+)\)/.exec(display)?.[1];
   const out = [
-    [`Compare ${display} with y = a·f(b(x − h)) + k: what is outside ${holder} — a factor in front, a number added at the end — acts on y; what is inside, with x, acts on x.`,
-      `Compare the new function with y = a·f(b(x − h)) + k: what is outside ${holder} — a factor in front, a number added at the end — acts on y; what is inside, with x, acts on x.`],
+    [`Compare ${display} with y = a·f(b(x − h)) + k. What is outside ${short} acts on y; what is inside, on x.`,
+      `Compare it with y = a·f(b(x − h)) + k. What is outside ${short} acts on y; what is inside, on x.`],
   ];
   if ([...roles].some((role) => HORIZONTAL_ROLES.includes(role))) {
-    out.push([inside ? `Inside ${holder}, ${inside} acts on x the opposite way to how it looks: a shift goes against the sign you see next to x, and a number multiplying x scales the graph horizontally by its reciprocal (a negative multiplier flips the graph from side to side).` : null,
-      `Inside ${holder}, x’s act the opposite way to how they look: a shift goes against the sign you see next to x, and a number multiplying x scales the graph horizontally by its reciprocal (a negative multiplier flips the graph from side to side).`]);
+    out.push([inside ? `Inside ${short}, ${inside} acts in reverse. Shift against the sign, scale by the reciprocal, flip sideways for a minus.` : null,
+      `Inside ${short}, x acts in reverse. Shift against the sign, scale by the reciprocal, flip sideways for a minus.`]);
   }
-  out.push([null, `Outside ${holder}, y’s tell the truth: the number added at the end moves the graph vertically the way its sign says, and a factor in front scales it vertically by its size (a negative factor turns the graph upside down).`]);
+  out.push([null, `Outside ${short}, trust the signs. The end number shifts it vertically; the front one scales or flips it.`]);
   if (roles.has('VERTEX') || roles.has('RANGE')) {
-    out.push([null, `The parent |x| has its vertex at the origin. Reflections and stretches leave the vertex where it is; only the shifts move it${roles.has('RANGE') ? '. For the range, the vertex is the highest or lowest point: the sign of the factor in front decides which' : ''}.`]);
+    out.push([null, roles.has('RANGE')
+      ? 'The vertex is the highest or lowest point. The sign in front decides which, and only shifts move it.'
+      : 'The parent |x| has its vertex at the origin. Only the shifts move it.']);
   } else {
-    out.push([null, 'Check: take a point (p, q) of y = f(x) and find where the new function sends it; the move from (p, q) to its image should agree with every choice you made.']);
+    out.push([null, 'Check one point (p, q) of y = f(x). Its move to the new graph should match every choice.']);
   }
   return out;
 };

@@ -24,9 +24,9 @@ const DAY2 = lesson('algebra2-honors-module1/L1_Day2_Function_Attributes_Relatio
 const DISTRICT = lesson('algebra1-dol1/District_DOL1_Technology_Graph_Analysis_Review.json');
 const familyHints = (question) => buildQuestionHints(question).filter((hint) => hint.source === 'family').map((hint) => hint.text);
 
-const LISTED = 'Which inputs belong to this relation: every number between the listed values, or only the listed ones? If only the listed inputs belong, the graph is separate points; if every value between them belongs too, it is one connected piece.';
-const LISTED_GRAPH = 'Plot each (x, y) pair from your table; connect the points only if the inputs between them belong to the relation too.';
-const SITUATION = /one and a half of the input/;
+const LISTED = 'Do inputs between the listed values belong? If not, draw separate points; if so, connect them.';
+const LISTED_GRAPH = 'Plot each (x, y) pair from your table. Connect them only if inputs between them belong.';
+const SITUATION = /an input of one and a half/;
 
 test('a rule over listed inputs asks which inputs belong, not whether one and a half makes sense', () => {
   const listed = DAY2.filter((question) => /over x ∈ \{/.test(question.prompt || ''));

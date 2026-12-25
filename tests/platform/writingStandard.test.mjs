@@ -5,6 +5,9 @@ import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { WRITING_KIND, WRITING_LIMITS, faultInWords, sentencesOf, wordCount, writingFaults } from '../../scripts/lib/writingStandard.mjs';
 import { FIRST_LIST_FILE, LONG_LIST_FILE, allExplanations, compareWithList, explanationKey, listContents, listedEntries, longExplanations, withoutQuotedProblem } from '../../scripts/lib/writingStandardSurvey.mjs';
+import { PLATFORM_FAMILY_IDS, defaultFamilyVersion, getPlatformQuestionFamily } from '../../functions/shared/questionFamilyRegistry.mjs';
+import { resolveFamilyPreviewInstance } from '../../functions/shared/questionFamilyInstance.mjs';
+import { buildQuestionHints } from '../../src/platform/supports/hints/questionHints.js';
 
 /*
  * SHORT EXPLANATIONS STAY SHORT
@@ -138,4 +141,38 @@ test('a platform hint is not blamed for the problem it quotes, and a new wording
   assert.equal(wordCount(school), 7);
   // Only the problem's own words are left out: any other quotation is the hint's.
   assert.equal(withoutQuotedProblem('Say “rise over run” aloud.', { prompt: 'Find the slope.' }), 'Say “rise over run” aloud.');
+});
+
+// The four hints the owner kept word for word on 24 December 2026 (Q354), because the short ones said less. They are
+// over the limit, they are the only ones, and each is whole: a fifth, or one of these cut or grown, is not let by.
+const KEPT_LONG = Object.freeze({
+  'a system whose variables can both cancel': / decide whether the statement that is left is true or false: that tells you how many solutions the system has\.$/,
+  'the turning point belongs to neither interval': /^Find the x-value where the graph turns around; on each side of it, decide whether the graph rises or falls as x increases\. The turning x-value itself belongs to neither open interval\.(?: (?:Solve [^:“]+? = 0 to find|Find) where the graph meets the x-axis; then test one x-value in each piece to see whether the graph is above or below the axis there\.| (?:An x-intercept|The y-intercept|The vertex|The center) [^.]+\.)?$/,
+  'an absolute value equal to zero': /^If .+ equals a positive number, split it into two equations: .+ equals .+, or .+ equals .+\. \(If it equals zero, there is only one equation\.\) Solve each one\.$/,
+  'the story, said again': /^Reread the situation: “[^”]+” What is the smallest input that makes sense, and what is the largest the situation allows\?$/,
+});
+const keptLong = (value) => Object.keys(KEPT_LONG).find((name) => KEPT_LONG[name].test(value));
+
+test('the platform writes no other hint or tip over a limit: none is on the list, and none is dealt with a question it draws', () => {
+  const listedLong = long.filter((entry) => entry.from === 'platform' && ['hint', 'tip'].includes(entry.kind));
+  assert.deepEqual(listedLong.filter((entry) => entry.kind !== 'hint' || !keptLong(entry.text)).map((entry) => entry.text), []);
+  // Each of the four is still said to a student somewhere.
+  const said = new Set(explanations.filter((entry) => entry.kind === 'hint' && entry.from === 'platform').map((entry) => keptLong(entry.text)).filter(Boolean));
+  assert.deepEqual([...said].sort(), Object.keys(KEPT_LONG).sort());
+  let drawn = 0;
+  const over = new Set();
+  for (const id of PLATFORM_FAMILY_IDS) {
+    for (const tool of Object.keys(getPlatformQuestionFamily(id).tools || {})) {
+      for (let index = 0; index < 8; index += 1) {
+        const { question } = resolveFamilyPreviewInstance({ questionId: `length-${id}`, type: tool, questionFamily: { id, version: defaultFamilyVersion(id), tool } }, { index });
+        for (const hint of question ? buildQuestionHints(question) : []) {
+          if (hint.source === 'authored') continue;
+          drawn += 1;
+          if (writingFaults(WRITING_KIND.HINT, hint.text).length && !keptLong(hint.text)) over.add(`${id}: ${hint.text}`);
+        }
+      }
+    }
+  }
+  assert.ok(drawn > 500, `${drawn} hints measured`);
+  assert.deepEqual([...over], []);
 });

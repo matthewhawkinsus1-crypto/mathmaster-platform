@@ -1,0 +1,4 @@
+[
+{"key":"2b1f92715aee532d","at":"+1058,2","box":"a","what":"shorter wording of the platform's own hints and tips (owner's yes needed): -    [`Look at all ${n} points, from ${span}, before you move the line.`, 'Look at every point before you move the line.'],"},
+{"key":"dab08fc1ce82c6ed","at":"+1115","box":"a","what":"shorter wording of the platform's own hints and tips (owner's yes needed): -    out.push([null, 'Check: your model’s value at one of the data’s x-values should be close to the y-value recorded there.']);"}
+]

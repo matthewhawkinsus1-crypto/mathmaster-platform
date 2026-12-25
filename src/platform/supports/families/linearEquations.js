@@ -1091,7 +1091,7 @@ const numericMoveHint = (move, model, { own, first }) => {
       // (x + 3) + 2, or 1·(6x − 24) once 7 has cleared (6x − 24)/7: there is
       // no number in front to multiply by.
       if (move.groups.every((term) => equals(term.mult, ONE))) {
-        return [`${lead('Remove the parentheses')}: with no number in front of them, every term inside keeps its sign.`];
+        return [`${lead('Remove the parentheses')}. With no number in front, every term keeps its sign.`];
       }
       const plain = `${lead('Distribute')}: multiply the number in front of the parentheses by each term inside them.`;
       if (move.groups.length === 1 && visible(group.mult) && insideVisible(group.inner)) {
@@ -1104,18 +1104,18 @@ const numericMoveHint = (move, model, { own, first }) => {
       const [name, terms] = sides[0];
       const xs = terms.filter((term) => term.kind === 'x');
       const like = xs.length > 1 ? xs : terms.filter((term) => term.kind === 'c');
-      const plain = `${lead('Combine like terms on each side')}: add the $${v}$-terms together and the constants together.`;
+      const plain = `${lead('Combine like terms on each side')}. Add the $${v}$-terms, then the constants.`;
       if (sides.length > 1 || !like.every((term) => visible(termValue(term)))) return [plain];
       const named = like.map((term) => `$${termsLatex([term], v, style)}$`).join(' and ');
       return [`${lead(`Combine like terms on the ${name} side`)}: ${named} are like terms.`, plain];
     }
     case 'collect': {
-      const plain = `${lead(`Get the $${v}$-terms on one side`)}: remove the $${v}$-term from the right side by doing the opposite operation to both sides.`;
+      const plain = `${lead(`Get the $${v}$-terms on one side`)}. Use the opposite operation on both sides.`;
       if (!visible(move.coef)) return [plain];
       return [`${lead(`Get the $${v}$-terms on one side`)}: ${addOrSubtract(move.coef, xMagnitude(move.coef, v, style))}.`, plain];
     }
     case 'constant': {
-      const plain = `${lead(`Undo the constant term on the $${v}$ side`)} by doing the opposite operation to both sides.`;
+      const plain = `${lead(`Undo the constant on the $${v}$ side`)}. Do the opposite to both sides.`;
       if (!visible(move.value)) return [plain];
       return [`${lead(`Undo the $${sign(move.value) > 0 ? '+' : '-'} ${show(move.value)}$ on the $${v}$ side`)}: ${addOrSubtract(move.value, show(move.value))}.`, plain];
     }
@@ -1137,22 +1137,22 @@ const numericHintVariants = (model) => {
   const own = new Set(originalMagnitudes([...model.leftTerms, ...model.rightTerms]));
   const moves = numericMoves(model.leftTerms, model.rightTerms, { style: model.style }).filter((move) => move.kind !== 'swap');
   const out = [[
-    `Start from $${eq}$: what is being done to $${v}$, and in what order? Undo those operations in reverse order, doing the same thing to both sides.`,
-    `Look at what is being done to $${v}$ in the equation, and in what order. Undo those operations in reverse order, doing the same thing to both sides.`,
+    `Start from $${eq}$: what is done to $${v}$, and in what order? Undo it in reverse, on both sides.`,
+    `Look at what is done to $${v}$, and in what order. Undo it in reverse, on both sides.`,
   ]];
   const [first, second] = moves;
   if (model.relation) {
     // Any case: the sentences may not depend on which one this is.
     if (first && AGNOSTIC_MOVES.has(first.kind)) out.push(numericMoveHint(first, model, { own, first: true }));
-    out.push([`Then collect the $${v}$-terms on one side and the constants on the other, doing the same thing to both sides.`]);
-    out.push([`If $${v}$ is still in the equation, divide both sides by its coefficient. If the $${v}$-terms cancel, decide whether the statement that is left is always true or never true.`]);
+    out.push([`Then collect the $${v}$-terms on one side and the constants on the other. Do the same to both sides.`]);
+    out.push([`If $${v}$ is still there, divide by its coefficient. If not, is what is left always true or never true?`]);
     return out.filter(Boolean);
   }
   if (first && first.kind !== 'special') out.push(numericMoveHint(first, model, { own, first: true }));
   if (second && second.kind !== 'special') out.push(numericMoveHint(second, model, { own, first: false }));
   out.push([
-    `Check your value: substitute it into $${eq}$ and make sure both sides come out equal.`,
-    'Check your value: substitute it into the original equation and make sure both sides come out equal.',
+    `Check your value: substitute it into $${eq}$. Both sides must come out equal.`,
+    'Check your value: substitute it into the original equation. Both sides must come out equal.',
   ]);
   return out.filter(Boolean);
 };
@@ -1259,7 +1259,7 @@ const literalHintVariants = (model) => {
 const GENERIC_LINEAR_HINTS = Object.freeze([
   'Look at what is being done to the variable, and in what order. Undo those operations in reverse order.',
   'Whatever you do to one side of the equation, do the same thing to the other side.',
-  'Check your value: substitute it into the original equation and make sure both sides come out equal.',
+  'Check your value: substitute it into the original equation. Both sides must come out equal.',
 ]);
 
 export const hints = (question) => {

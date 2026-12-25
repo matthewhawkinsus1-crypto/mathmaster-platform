@@ -823,18 +823,18 @@ const labHints = (model) => {
   const out = [];
   if (model.parts.includes('fog')) {
     out.push([
-      `In (f ∘ g)(${X}), g acts on ${X} first and f acts on g’s output; in (g ∘ f)(${X}) the order is reversed.`,
-      'In (f ∘ g), g acts on the input first and f acts on g’s output; in (g ∘ f) the order is reversed.',
+      `In (f ∘ g)(${X}), g acts first. In (g ∘ f)(${X}), f acts first, so the results can differ.`,
+      'In (f ∘ g), g acts first. In (g ∘ f), f acts first, so the results can differ.',
     ]);
     out.push([
-      `For (f ∘ g)(${X}), find g(${X}) with ${g} first, then use that output as the input of ${f}.`,
-      `For (f ∘ g), put the given input into ${g} first, then use that output as the input of ${f}.`,
-      'For (f ∘ g), put the given input into g first, then use that output as the input of f.',
+      `For (f ∘ g)(${X}), find g(${X}) with ${g}. Put that into ${f}.`,
+      `For (f ∘ g), put the input into ${g}. Put the result into ${f}.`,
+      'For (f ∘ g), put the input into g. Put the result into f.',
     ]);
     out.push([
-      `For (g ∘ f)(${X}), start with f(${X}) using ${f}, then put that output into ${g}. The two orders do not have to give the same number.`,
-      `For (g ∘ f), put the given input into ${f} first, then use that output as the input of ${g}. The two orders do not have to give the same number.`,
-      'For (g ∘ f), f acts first and g second. The two orders do not have to give the same number.',
+      `For (g ∘ f)(${X}), find f(${X}) with ${f}. Put that into ${g}.`,
+      `For (g ∘ f), put the input into ${f}. Put the result into ${g}.`,
+      'For (g ∘ f), put the input into f. Put the result into g.',
     ]);
   }
   if (model.parts.includes('restriction')) {
@@ -852,8 +852,8 @@ const labHints = (model) => {
   if (model.parts.includes('inverse')) {
     const moves = undoMoves(model.f);
     out.push([
-      moves.length ? `To undo ${f}, reverse its steps in the opposite order: ${sentence(moves)}.` : null,
-      'To undo f, reverse its steps in the opposite order: the last thing f does is the first thing you undo.',
+      moves.length ? `To undo ${f}, reverse its steps: ${sentence(moves)}.` : null,
+      'To undo f, reverse its steps. The last thing f does is the first thing you undo.',
     ]);
     out.push([
       Number.isFinite(model.fx) ? `Find f(${X}) first, then apply your undo steps to that output.` : null,
@@ -871,7 +871,7 @@ const deriveHints = (model) => {
   if (model.a !== 1) moves.push(`divide both sides by ${numText(model.a)}`);
   return [
     [`Write y = ${rule}, then swap x and y: x = ${swapped}.`, 'Write the rule as y = f(x), then swap x and y.'],
-    [moves.length ? `Now solve x = ${swapped} for y: ${sentence(moves)}.` : null, 'Now solve for y by undoing the steps in reverse order: the added number first, then the multiplication.'],
+    [moves.length ? `Now solve x = ${swapped} for y. ${sentence(moves).replace(/^./, (letter) => letter.toUpperCase())}.` : null, 'Now solve for y. Undo the added number first, then the multiplication.'],
     ['Check your rule by composing: f(f⁻¹(x)) should simplify back to x.'],
   ];
 };
@@ -884,13 +884,13 @@ const operationHint = (op, fRule, gRule, { composeOrder = 'fOfG', label, degree 
   if (op === 'sum') return [`For ${L}, add (${fRule}) + (${gRule}) and combine like terms.`, `For ${L}, add f(x) and g(x) and combine like terms.`];
   if (op === 'difference') {
     return [
-      `For ${L}, write (${fRule}) ${MINUS} (${gRule}) and change the sign of every term of g before combining like terms.`,
-      `For ${L}, subtract all of g(x): change the sign of every term of g before combining like terms.`,
+      `Write ${L} as (${fRule}) ${MINUS} (${gRule}). Change the sign of every term of g.`,
+      `For ${L}, subtract all of g(x). Change the sign of every term of g.`,
     ];
   }
   if (op === 'product') {
-    const tail = degree ? ' The highest power of x that remains gives the degree.' : '';
-    return [`For ${L}, multiply each term of ${fRule} by each term of ${gRule}, then combine like terms.${tail}`, `For ${L}, multiply each term of f(x) by each term of g(x), then combine like terms.${tail}`];
+    if (degree) return ['Multiply each term of f(x) by each term of g(x). Combine like terms; the highest power gives the degree.'];
+    return [`For ${L}, multiply each term of ${fRule} by each term of ${gRule}. Then combine like terms.`, `For ${L}, multiply each term of f(x) by each term of g(x). Then combine like terms.`];
   }
   if (op === 'quotient') {
     return [
@@ -911,7 +911,7 @@ const operationHint = (op, fRule, gRule, { composeOrder = 'fOfG', label, degree 
 
 const opsHints = (model) => {
   const out = [[
-    `Write f(x) = ${model.fRule} and g(x) = ${model.gRule}, and keep like terms together: x² with x², x with x, numbers with numbers.`,
+    `Write f(x) = ${model.fRule} and g(x) = ${model.gRule}. Keep like terms together.`,
     'Write f(x) and g(x) one under the other and keep like terms together.',
   ]];
   const ops = model.operations.length > 3 ? model.operations.filter((op) => op !== 'sum') : model.operations;
@@ -933,19 +933,19 @@ const multiHints = (model) => {
       if (model.a !== 1) moves.push(`divide both sides by ${numText(model.a)}`);
       if (ownLetter) {
         out.push([`Write y = ${def.rule}, then swap x and y: x = ${swapped}.`, `Write ${name}(x) as y = …, then swap x and y: the input and the output trade places.`]);
-        out.push([moves.length ? `Now solve x = ${swapped} for y: ${sentence(moves)}.` : null, 'Now solve for y: undo the added number first, then the multiplication.']);
+        out.push([moves.length ? `Now solve x = ${swapped} for y. ${sentence(moves).replace(/^./, (letter) => letter.toUpperCase())}.` : null, 'Now solve for y. Undo the added number first, then the multiplication.']);
       } else {
         const v = def.variable;
-        out.push([`Let x stand for the output of ${name}: write x = ${def.rule} and solve it for ${v}.`, `Let x stand for the output of ${name}, and solve the rule for ${v}.`]);
-        out.push([moves.length ? `To get ${v} alone in x = ${def.rule}: ${sentence(moves)}.` : null, `To get ${v} alone: undo the added number first, then the multiplication.`]);
+        out.push([`Let x stand for the output of ${name}. Write x = ${def.rule}, then solve for ${v}.`, `Let x stand for the output of ${name}, and solve the rule for ${v}.`]);
+        out.push([moves.length ? `Get ${v} alone in x = ${def.rule}. ${sentence(moves).replace(/^./, (letter) => letter.toUpperCase())}.` : null, `Get ${v} alone. Undo the added number first, then the multiplication.`]);
       }
       roles('contextValue').forEach((entry) => out.push([
-        `For ${text(entry.field.label).replace(/^./, (c) => c.toLowerCase())}, use ${numText(entry.amount)} as the input of your inverse rule, or solve ${def.rule} = ${numText(entry.amount)} for ${def.variable}.`,
+        `Use ${numText(entry.amount)} as the input of your inverse rule. Or solve ${def.rule} = ${numText(entry.amount)} for ${def.variable}.`,
         `For the value in the last part, put the given total into your inverse rule.`,
       ]));
       roles('inverseCheck').forEach((entry) => out.push([
-        `${entry.name}(${numText(entry.input)}) = ${numText(entry.output)} puts the pair (${numText(entry.input)}, ${numText(entry.output)}) on ${entry.name}; ${entry.name}⁻¹ has the same two numbers with the input and the output exchanged.`,
-        `A statement ${entry.name}(a) = b puts the pair (a, b) on ${entry.name}; ${entry.name}⁻¹ has the same two numbers with the input and the output exchanged.`,
+        `${entry.name}(${numText(entry.input)}) = ${numText(entry.output)} puts (${numText(entry.input)}, ${numText(entry.output)}) on ${entry.name}. ${entry.name}⁻¹ swaps the input and the output.`,
+        `A statement ${entry.name}(a) = b puts (a, b) on ${entry.name}. ${entry.name}⁻¹ swaps the input and the output.`,
       ]));
       if (roles('inverseSlope').length) out.push([`Once y is alone, the slope of ${name}⁻¹ is the number multiplying x.`]);
       if (!roles('compositionCheck').length && out.length < 4) out.push([`Check your rule: ${name}(${name}⁻¹(x)) should simplify back to x.`]);
@@ -953,15 +953,14 @@ const multiHints = (model) => {
     }
     case 'inverseRelation': {
       const pairs = model.pairs;
-      const shown = model.relation ? setText(pairs) : pairText(pairs[0]);
       out.push([
-        `In ${shown}, the first number of each pair is an input and the second is an output. What does an inverse relation do with the inputs and the outputs?`,
-        'In each ordered pair, the first number is an input and the second is an output. What does an inverse relation do with them?',
+        `An ordered pair, such as ${pairText(pairs[0])}, is (input, output). What does an inverse relation do with them?`,
+        'An ordered pair is (input, output). What does an inverse relation do with them?',
       ]);
       if (model.relation) {
         out.push([
-          `Work one pair at a time, starting with ${pairText(pairs[0])}: which of its numbers is the input of the inverse relation?`,
-          'Work one pair at a time: which number of each pair is the input of the inverse relation?',
+          `Start with ${pairText(pairs[0])}. Which of its numbers is the input of the inverse relation?`,
+          'Take one pair at a time. Which of its numbers is the input of the inverse relation?',
         ]);
       }
       roles('evalDef').forEach((entry) => out.push([
@@ -969,9 +968,9 @@ const multiHints = (model) => {
         `For the function value, replace ${entry.variable} with the given input in the rule.`,
       ]));
       if (roles('isFunction').length) {
-        out.push(['For the function question, look at the inputs of the inverse relation: a relation is a function when each input is paired with only one output.']);
+        out.push(['A relation is a function when each input has only one output. Check the inputs of the inverse.']);
       }
-      if (model.relation) out.push(['Check every pair, not only the first: each pair of the original needs a partner in your answer.']);
+      if (model.relation) out.push(['Check every pair, not only the first. Each one needs a partner in your answer.']);
       break;
     }
     case 'inverseProperty': {
@@ -979,27 +978,27 @@ const multiHints = (model) => {
         const { name, input, output } = model.given;
         out.push([
           `${name}(${numText(input)}) = ${numText(output)} says that ${name} takes the input ${numText(input)} to the output ${numText(output)}.`,
-          `Read the statement you are given in words: which number goes into ${name}, and which number comes out?`,
+          `Read the statement in words. Which number goes into ${name}, and which comes out?`,
         ]);
-        out.push([`${name}⁻¹ runs ${name} backwards: what comes out of ${name} goes into ${name}⁻¹, and what went into ${name} comes out of ${name}⁻¹.`]);
+        out.push([`${name}⁻¹ runs ${name} backwards. What comes out of ${name} goes into ${name}⁻¹.`]);
       } else {
         out.push(['A point on the line y = x has two equal coordinates.']);
-        out.push(['If a point is on the graph of f, its first coordinate is an input and its second coordinate is f of that input.']);
+        out.push(['A point on the graph of f is (input, output). Its second number is f of its first.']);
         out.push(['f⁻¹ has every point of f with its coordinates exchanged. What happens to a point whose two coordinates are equal?']);
       }
       break;
     }
     case 'inverseGraph': {
       out.push(['The graph of f⁻¹ has every point (a, b) of f moved to (b, a).']);
-      out.push(['Plot a point and its swapped partner, such as (2, 5) and (5, 2): where does the line y = x sit between them?']);
-      if (roles('lineSlope').length) out.push(['For the slope of y = x, compare the rise with the run between two of its points, such as (0, 0) and (3, 3).']);
+      out.push(['Plot a point and its swapped partner, such as (2, 5) and (5, 2). Where is the line y = x?']);
+      if (roles('lineSlope').length) out.push(['Take two points of y = x, such as (0, 0) and (3, 3). Compare the rise with the run.']);
       break;
     }
     case 'operations': {
       const f = model.defs.get('f') || model.f;
       const g = model.defs.get('g') || model.g;
       out.push([
-        `Write f(x) = ${f.rule} and g(x) = ${g.rule}, and keep like terms together: x² with x², x with x, numbers with numbers.`,
+        `Write f(x) = ${f.rule} and g(x) = ${g.rule}. Keep like terms together.`,
         'Write f(x) and g(x) one under the other and keep like terms together.',
       ]);
       const degree = roles('degree').length > 0;
@@ -1021,10 +1020,10 @@ const multiHints = (model) => {
         const a = numText(Number(entry.arg));
         const symbol = { sum: '+', difference: MINUS, product: '·', quotient: '÷' }[entry.op];
         const right = valueOf(model, entry.right, Number(entry.arg));
-        const negativeNote = entry.op === 'difference' && right < 0 ? ` Subtracting a negative output is the same as adding its opposite.` : '';
+        const next = entry.op === 'difference' && right < 0 ? 'Subtracting a negative means adding its opposite.' : 'Combine the two outputs you are given.';
         out.push([
-          `${text(entry.field.label)} means ${entry.left}(${a}) ${symbol} ${entry.right}(${a}): combine the two outputs you are given.${negativeNote}`,
-          `${OP_SYMBOL[entry.op] ? `(${entry.left} ${OP_SYMBOL[entry.op]} ${entry.right})` : 'The operation'} at an input means: find ${entry.left} and ${entry.right} at that input, then combine the two outputs.${negativeNote}`,
+          `${text(entry.field.label)} means ${entry.left}(${a}) ${symbol} ${entry.right}(${a}). ${next}`,
+          `${OP_SYMBOL[entry.op] ? `(${entry.left} ${OP_SYMBOL[entry.op]} ${entry.right})` : 'The operation'} means finding ${entry.left} and ${entry.right} at the same input. ${next}`,
         ]);
       });
       break;
@@ -1034,8 +1033,8 @@ const multiHints = (model) => {
       const nested = roles('nested');
       const first = nested[0];
       out.push([
-        `In ${first.outer}(${first.inner}(${numText(first.arg)})), work from the inside out: ${first.inner} acts first, and its output is the input of ${first.outer}.`,
-        `Work from the inside out: the inner function acts first, and its output is the input of the outer function.`,
+        `In ${first.outer}(${first.inner}(${numText(first.arg)})), work from the inside out. The output of ${first.inner} is the input of ${first.outer}.`,
+        'Work from the inside out. The output of the inner function is the input of the outer one.',
       ]);
       nested.forEach((entry) => {
         const innerDef = model.defs.get(entry.inner);
@@ -1043,13 +1042,13 @@ const multiHints = (model) => {
         const label = `${entry.outer}(${entry.inner}(${numText(entry.arg)}))`;
         if (innerDef && outerDef) {
           out.push([
-            `For ${label}, find ${entry.inner}(${numText(entry.arg)}) with ${entry.inner}(${innerDef.variable}) = ${innerDef.rule} first, then put that result into ${entry.outer}(${outerDef.variable}) = ${outerDef.rule}.`,
+            `For ${label}, find ${entry.inner}(${numText(entry.arg)}) with ${entry.inner}(${innerDef.variable}) = ${innerDef.rule} first. Put that result into ${entry.outer}(${outerDef.variable}) = ${outerDef.rule}.`,
             `For ${label}, apply ${entry.inner} first, then ${entry.outer}.`,
           ]);
         } else {
           out.push([
-            `For ${label}, find ${entry.inner}(${numText(entry.arg)}) among the statements you are given; then look for the statement that uses that number as the input of ${entry.outer}.`,
-            `Find the inner value among the statements you are given, then look for the statement that uses it as the input of ${entry.outer}.`,
+            `For ${label}, find ${entry.inner}(${numText(entry.arg)}) among the statements you are given. Then find ${entry.outer} of that number.`,
+            `Find the inner value among the statements you are given. Then find ${entry.outer} of that number.`,
           ]);
         }
       });
@@ -1059,8 +1058,8 @@ const multiHints = (model) => {
     case 'compositionSymbolic': {
       const { f, g } = model;
       out.push(['(f ∘ g)(x) means f(g(x)): g acts first, so its whole rule goes inside f.']);
-      out.push([`For (f ∘ g)(x), replace every x in ${f.rule} with ${wrap(g.rule)}, then expand and combine like terms.`, 'For (f ∘ g)(x), put all of g(x), in parentheses, in place of every x in f(x); then expand.']);
-      out.push([`For (g ∘ f)(x), it is the other way around: replace every x in ${g.rule} with ${wrap(f.rule)}.`, 'For (g ∘ f)(x), it is the other way around: put all of f(x) in place of every x in g(x).']);
+      out.push([`For (f ∘ g)(x), replace every x in ${f.rule} with ${wrap(g.rule)}. Then expand and combine like terms.`, 'For (f ∘ g)(x), put all of g(x), in parentheses, for every x in f(x). Then expand.']);
+      out.push([`For (g ∘ f)(x), replace every x in ${g.rule} with ${wrap(f.rule)}.`, 'For (g ∘ f)(x), put all of f(x), in parentheses, for every x in g(x).']);
       // The power to expand is f's own: a cubic f needs (g)³, not (g)².
       const power = P.degree(f.poly);
       if ((power === 2 || power === 3) && P.degree(g.poly) === 1) {
@@ -1073,14 +1072,14 @@ const multiHints = (model) => {
       // verdict word, whichever verdict is right. The rules are shown in u.
       const fU = withLetter(model.f.rule, model.f.variable, 'u');
       const gU = withLetter(model.g.rule, model.g.variable, 'u');
-      out.push(['Two functions are inverses only when each undoes the other: both f(g(u)) and g(f(u)) must simplify to u.']);
+      out.push(['Each function must undo the other. Both f(g(u)) and g(f(u)) must simplify to u.']);
       out.push([
-        `Write the rules with a letter like u: f(u) = ${fU} and g(u) = ${gU}. To build f(g(u)), put ${wrap(gU)} in place of every u in ${fU}, then simplify.`,
-        'To build f(g(u)), put the whole rule of g, in parentheses, in place of every u in the rule of f, then simplify.',
+        `To build f(g(u)), put ${wrap(gU)} for every u in ${fU}. Then simplify.`,
+        'To build f(g(u)), put the whole rule of g for every u in f. Then simplify.',
       ]);
       out.push([
-        `Then build g(f(u)): put ${wrap(fU)} in place of every u in ${gU}, and simplify that too.`,
-        'Then build g(f(u)) the same way, the other way around, and simplify that too.',
+        `To build g(f(u)), put ${wrap(fU)} for every u in ${gU}. Then simplify.`,
+        'Then build g(f(u)) the same way, the other way around. Simplify that too.',
       ]);
       break;
     }

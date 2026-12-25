@@ -42,8 +42,11 @@ test('the log question in Algebra II Honors L2 Day 1 draws its hints and review 
     return [...buildQuestionHints(question).map((hint) => hint.text), ...(review?.steps || []), ...(review?.speechParts || []).map((part) => part.text)];
   }).map(String).filter((line) => line.includes('log_0.5'));
   // The family still writes the words it wrote (Translate's lines match them).
-  assert.ok(lines.some((line) => line.startsWith('In f(x) = log_0.5(x), which values of x can a logarithm accept')), lines.join('\n'));
-  assert.ok(lines.length >= 3, `${lines.length} lines`);
+  // Both, word for word: the second hint, and the closed review's first reason.
+  assert.deepEqual(lines, [
+    'In f(x) = log_0.5(x), which x-values can the logarithm accept? The graph never touches its vertical asymptote.',
+    'f(x) = log_0.5(x) needs x > 0, so it has the vertical asymptote x = 0; it falls from left to right.',
+  ]);
   for (const line of lines) {
     const shown = drawn(line);
     assert.match(shown, /\[\\log_\{0\.5\}\(x\)\]/, line);

@@ -1085,25 +1085,26 @@ const absHints = (model) => {
   if (!equals(model.A, ONE)) steps.push(`divide both sides by ${num(model.A)}`);
   if (steps.length) {
     out.push([
-      `Get ${abs} alone first: in ${equation}, ${steps.join(', then ')}.`,
-      'Get the absolute value alone first: undo the number added or subtracted outside the bars, then divide by the number multiplying the bars.',
+      `Get ${abs} alone in ${equation}. ${steps.join(', then ').replace(/^./, (letter) => letter.toUpperCase())}.`,
+      'Get the absolute value alone first. Undo the number added outside the bars, then the one multiplying.',
     ]);
   } else {
     out.push([
-      `${abs} is already alone on one side of ${equation}. Before you split it, look at the number it equals.`,
-      'The absolute value is already alone on one side. Before you split it, look at the number it equals.',
+      `${abs} is already alone in ${equation}. Before you split it, look at the number it equals.`,
+      'The absolute value is already alone. Before you split it, look at the number it equals.',
     ]);
   }
   out.push([
-    'An absolute value measures a distance, so it is never negative. Once it is alone, check the sign of the number it equals before you split anything.',
-    'An absolute value measures a distance, so it is never negative. Once it is alone, check the sign of the number it equals before you split anything.',
+    'An absolute value is a distance, so it is never negative. Check its number before you split.',
+    'An absolute value is a distance, so it is never negative. Check its number before you split.',
   ]);
   out.push([
+    // Word for word as it was, with its zero case (the owner, 24 December 2026).
     `If ${abs} equals a positive number, split it into two equations: ${inside} equals that number, or ${inside} equals its opposite. (If it equals zero, there is only one equation.) Solve each one.`,
     'If the absolute value equals a positive number, split it into two equations: the expression inside the bars equals that number, or it equals the opposite of that number. (If it equals zero, there is only one equation.) Solve each one.',
   ]);
   out.push([
-    `Check every value you find by substituting it into the original equation ${equation}.`,
+    `Check every value by substituting it into ${equation}.`,
     'Check every value you find by substituting it into the original equation.',
   ]);
   return out;
@@ -1131,8 +1132,8 @@ const vertexHints = (model) => {
   }
   const equation = vertexEquationText(model);
   return [
-    [`Read the coefficients of ${equation} from y = ax² + bx + c: a = ${num(model.a)}, b = ${num(model.b)} and c = ${num(model.c)}.`, 'Read a, b and c from the form y = ax² + bx + c.'],
-    [`The vertex lies on the axis of symmetry x = -b/(2a). Use b = ${num(model.b)} and a = ${num(model.a)}.`, 'The vertex lies on the axis of symmetry: its x-coordinate is the opposite of b divided by twice a, with this equation’s a and b.'],
+    [`In ${equation}, a = ${num(model.a)}, b = ${num(model.b)} and c = ${num(model.c)}.`, 'Read a, b and c from the form y = ax² + bx + c.'],
+    [`The vertex lies on the axis of symmetry x = -b/(2a). Use b = ${num(model.b)} and a = ${num(model.a)}.`, 'The vertex is on the axis of symmetry. Its x-coordinate is the opposite of b, divided by twice a.'],
     [`Substitute that x-value into ${equation} to get the y-coordinate of the vertex.`, 'Substitute that x-value into the equation to get the y-coordinate of the vertex.'],
     ['Write the vertex as an ordered pair (x, y), with the x-coordinate first.', 'Write the vertex as an ordered pair (x, y), with the x-coordinate first.'],
   ];
@@ -1142,7 +1143,7 @@ const zerosHints = (model) => {
   const poly = polyText([model.a, model.b, model.c]);
   const out = [[
     `The zeros are the x-values where f(x) = 0, so solve ${poly} = 0.`,
-    'The zeros are the x-values that make f(x) equal to zero, so set the expression equal to zero and solve.',
+    'The zeros are where f(x) is zero. Set the expression equal to zero and solve.',
   ]];
   // "Every term shares the factor a" is said only when it is TRUE: a divides b and c
   // (2x² - x - 3 does not share the factor 2). Otherwise the move is the ac method on
@@ -1153,44 +1154,44 @@ const zerosHints = (model) => {
   if (equals(model.a, ONE) || sharesLead) {
     if (!equals(model.a, ONE)) {
       out.push([
-        `Every term of ${poly} shares the factor ${num(model.a)}: factor it out first, so the quadratic left inside starts with x².`,
-        'Every term shares the leading coefficient as a factor: factor it out first, so the quadratic left inside starts with x².',
+        `Every term of ${poly} shares the factor ${num(model.a)}: factor it out first.`,
+        'Every term shares the leading coefficient as a factor. Factor it out first.',
       ]);
     }
     out.push([
       equals(model.a, ONE) ? `Look for two numbers whose product is ${num(model.c)} and whose sum is ${num(model.b)}.` : '',
-      'Look for two numbers whose product is the constant term and whose sum is the coefficient of x, in the quadratic that starts with x².',
+      equals(model.a, ONE) ? 'Look for two numbers. Their product is the constant term; their sum is the coefficient of x.' : 'In what is left, find two numbers. Their product is the constant term; their sum is the coefficient of x.',
     ]);
   } else if (isZero(model.c)) {
     out.push([
-      `Every term of ${poly} contains x: factor x out first, then set each factor equal to zero.`,
-      'There is no constant term, so every term contains x: factor x out first, then set each factor equal to zero.',
+      `Every term of ${poly} contains x: factor x out first. Then set each factor equal to zero.`,
+      'Every term contains x: factor x out first. Then set each factor equal to zero.',
     ]);
   } else if (integral) {
     out.push([
-      `The leading coefficient ${num(model.a)} does not divide every term, so use the ac method: a × c = ${num(multiply(model.a, model.c))}. Look for two numbers whose product is ${num(multiply(model.a, model.c))} and whose sum is ${num(model.b)}.`,
-      'The leading coefficient does not divide every term, so use the ac method: multiply the leading coefficient by the constant term, then look for two numbers whose product is that number and whose sum is the coefficient of x.',
+      `The leading coefficient ${num(model.a)} does not divide every term, so use the ac method. Find two numbers with product ${num(multiply(model.a, model.c))} and sum ${num(model.b)}.`,
+      'Use the ac method: multiply a by c. Find two numbers with that product whose sum is b.',
     ]);
     out.push(isZero(model.b) ? [
-      `${poly} has no x-term: write it as 0x, split 0x into two x-terms with those two numbers as coefficients, then factor by grouping.`,
-      'There is no x-term: write it as 0x, split 0x into two x-terms with those two numbers as coefficients, then factor by grouping.',
+      `${poly} has no x-term, so write it as 0x. Split 0x using those two numbers, then factor by grouping.`,
+      'There is no x-term, so write it as 0x. Split 0x using those two numbers, then factor by grouping.',
     ] : [
-      `Split the middle term of ${poly} into two x-terms with those two numbers as coefficients, then factor by grouping.`,
-      'Split the middle term into two x-terms with those two numbers as coefficients, then factor by grouping.',
+      `Split the middle term of ${poly} into two x-terms, using those two numbers. Then factor by grouping.`,
+      'Split the middle term into two x-terms, using those two numbers. Then factor by grouping.',
     ]);
   } else {
     out.push([
-      `Divide every term of ${poly} = 0 by ${num(model.a)}: the zeros do not change, and the quadratic then starts with x².`,
-      'Divide every term of the equation by the leading coefficient: the zeros do not change, and the quadratic then starts with x².',
+      `Divide every term of ${poly} = 0 by ${num(model.a)}. The zeros do not change.`,
+      'Divide every term of the equation by the leading coefficient. The zeros do not change.',
     ]);
     out.push([
       '',
-      'Look for two numbers whose product is the constant term and whose sum is the coefficient of x, in the quadratic that starts with x².',
+      'In what is left, find two numbers. Their product is the constant term; their sum is the coefficient of x.',
     ]);
   }
   out.push([
-    `Write the quadratic as a product of two factors, set each factor equal to zero and solve; check each zero by substituting it into f(x) = ${poly}.`,
-    'Write the quadratic as a product of two factors, set each factor equal to zero and solve; check each zero by substituting it into f(x).',
+    `Set each factor equal to zero and solve. Check each zero in f(x) = ${poly}.`,
+    'Set each factor equal to zero and solve. Check each zero by substituting it into f(x).',
   ]);
   return out;
 };
@@ -1201,29 +1202,28 @@ const factorZeroHints = (model) => {
   const factor = factorText(model.r);
   return [
     [`Substitute x = ${r} into P(x) = ${poly}: replace every x with (${r}).`, 'Substitute the test value for every x in P(x), with parentheses around it.'],
-    [`Work one term at a time: raise ${paren(model.r)} to each power first, multiply by the coefficient, then add the terms.`, 'Work one term at a time: powers first, then multiply by each coefficient, then add the terms.'],
-    [`The Factor Theorem: ${factor} is a factor of P(x) exactly when P(${r}) comes out to zero.`, 'The Factor Theorem: (x - r) is a factor of P(x) exactly when P(r) comes out to zero.'],
-    [`Check your arithmetic another way, for example with synthetic division by ${r}: the last number of the bottom row is P(${r}).`, 'Check your arithmetic another way, for example with synthetic division: the last number of the bottom row is the value of P at the test value.'],
+    [`Work one term at a time. Raise ${paren(model.r)} to its power, multiply, then add the terms.`, 'Work one term at a time. Use the power first, then multiply, then add the terms.'],
+    [`The Factor Theorem: ${factor} is a factor exactly when P(${r}) is zero.`, 'The Factor Theorem: (x - r) is a factor exactly when P(r) is zero.'],
+    [`Check with synthetic division by ${r}. The last number in the bottom row is P(${r}).`, 'Check with synthetic division. The last number in the bottom row is the value of P.'],
   ];
 };
 
 const binomialText = (pair) => polyText(pair);
 const areaHints = (model) => {
-  const product2 = `(${binomialText(model.left)})(${binomialText(model.right)})`;
   return [
     [`Each cell is one row term times one column term: the rows are ${monomial(model.left[0], 1)} and ${num(model.left[1])}, the columns are ${monomial(model.right[0], 1)} and ${num(model.right[1])}.`, 'Each cell of the area model is one row term times one column term.'],
-    ['Multiply the numbers and the x-parts separately: x times x gives x², x times a number gives x, and two numbers give a constant.', 'Multiply the numbers and the x-parts separately: x times x gives x², x times a number gives x, and two numbers give a constant.'],
-    ['The two cells that hold x-terms are like terms: add their coefficients to get the single x-coefficient of the product.', 'The two cells that hold x-terms are like terms: add their coefficients to get the single x-coefficient of the product.'],
-    [`Enter the coefficients from x² down to the constant. Check by substituting any value of x into both ${product2} and your polynomial: the results must match.`, 'Enter the coefficients from x² down to the constant. Check by substituting any value of x into both the original product and your polynomial: the results must match.'],
+    ['Multiply the numbers and the x-parts separately. For example, x times x gives x².', 'Multiply the numbers and the x-parts separately. For example, x times x gives x².'],
+    ['The two cells with x-terms are like terms. Add their coefficients.', 'The two cells with x-terms are like terms. Add their coefficients.'],
+    ['Enter the coefficients from x² down to the constant. Check by trying one x-value in both forms.', 'Enter the coefficients from x² down to the constant. Check by trying one x-value in both forms.'],
   ];
 };
 
 const factorQuadraticHints = (model) => {
   const poly = polyText([ONE, model.b, model.c]);
   return [
-    [`You need two numbers p and q with p + q = ${num(model.b)} and p × q = ${num(model.c)}, because (x + p)(x + q) = x² + (p + q)x + pq.`, 'You need two numbers p and q whose sum is the x-coefficient and whose product is the constant term, because (x + p)(x + q) = x² + (p + q)x + pq.'],
+    [`Find p and q with p + q = ${num(model.b)} and p × q = ${num(model.c)}. They give (x + p)(x + q).`, 'Find p and q. Their sum is the x-coefficient; their product is the constant term.'],
     [`List the factor pairs of ${num(model.c)}, including the pairs of negative numbers.`, 'List the factor pairs of the constant term, including the pairs of negative numbers.'],
-    ['If the constant term is negative, p and q have opposite signs; if it is positive, they have the same sign as the x-coefficient.', 'If the constant term is negative, p and q have opposite signs; if it is positive, they have the same sign as the x-coefficient.'],
+    ['A negative constant means p and q have opposite signs. A positive one means both match the x-coefficient.', 'A negative constant means p and q have opposite signs. A positive one means both match the x-coefficient.'],
     [`Check by multiplying (x + p)(x + q) back out: it must give ${poly} exactly.`, 'Check by multiplying (x + p)(x + q) back out: it must give the original quadratic exactly.'],
   ];
 };
@@ -1232,10 +1232,10 @@ const divisionHints = (model) => {
   const dividend = polyText(model.dividend);
   const divisor = polyText(model.divisor);
   return [
-    [`Divide the leading term of ${dividend} by the leading term of ${divisor}: that gives the first term of the quotient.`, 'Divide the leading term of the dividend by the leading term of the divisor: that gives the first term of the quotient.'],
-    [`Multiply that term by the whole divisor ${divisor}, subtract the result from the dividend, and bring down the next term.`, 'Multiply that term by the whole divisor, subtract the result, and bring down the next term.'],
-    ['Keep a place for every power of x: a missing power gets a coefficient of zero, so the columns line up.', 'Keep a place for every power of x: a missing power gets a coefficient of zero, so the columns line up.'],
-    [`Stop when what is left has a lower degree than ${divisor}: that is the remainder. Check: divisor × quotient + remainder must give back ${dividend}.`, 'Stop when what is left has a lower degree than the divisor: that is the remainder. Check: divisor × quotient + remainder must give back the dividend.'],
+    [`Divide the leading term of ${dividend} by that of ${divisor}. That starts the quotient.`, 'Divide the leading term of the dividend by that of the divisor. That starts the quotient.'],
+    [`Multiply that term by the whole divisor ${divisor}. Subtract, then bring down the next term.`, 'Multiply that term by the whole divisor. Subtract, then bring down the next term.'],
+    ['Keep a place for every power of x. A missing power gets a coefficient of zero.', 'Keep a place for every power of x. A missing power gets a coefficient of zero.'],
+    [null, 'Stop when the degree is lower than the divisor’s. Check: divisor × quotient + remainder gives the dividend.'],
   ];
 };
 

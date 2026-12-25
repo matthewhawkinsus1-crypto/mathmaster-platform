@@ -871,7 +871,7 @@ const graphLineHints = (model) => {
       [`Start from ${display}: it is in slope-intercept form y = mx + b.`, 'The equation is in slope-intercept form y = mx + b.'],
       [null, 'Plot the y-intercept first: the point on the y-axis that b gives you.'],
       [`From that point, use the slope as rise over run: ${riseRunText(line.m)}.`, 'From that point, use the slope m as rise over run to find a second point.'],
-      [null, 'Check: one more rise-and-run step from your second point should land on the same straight line.'],
+      [null, 'Check: one more rise-and-run step should land on the same straight line.'],
     ];
   }
   if (mode === 'throughPoints') {
@@ -889,12 +889,12 @@ const graphLineHints = (model) => {
     const perpendicular = model.reference.relation === 'perpendicular';
     return [
       [null, perpendicular
-        ? 'Perpendicular lines have slopes that are negative reciprocals: flip the given line’s slope over and change its sign.'
+        ? 'Slopes of perpendicular lines are negative reciprocals. Flip the given slope over and change its sign.'
         : 'Parallel lines have the same slope.'],
       perpendicular
-        ? [`Read the slope of ${given}: the number multiplied by x. Then use the rule to find the slope of your line.`, 'Read the given line’s slope: the number multiplied by x. Then use the rule to find the slope of your line.']
+        ? [`Read the slope of ${given}: the number multiplied by x. Use the rule to find yours.`, 'Read the given line’s slope: the number multiplied by x. Use the rule to find yours.']
         : [`Read the slope of ${given}: the number multiplied by x. Your line uses that same slope.`, 'Read the given line’s slope: the number multiplied by x. Your line uses that same slope.'],
-      [`Start at the given point ${pt(model.point)}: use your slope as rise over run to step to a second point.`, 'Start at the given point: use your slope as rise over run to step to a second point.'],
+      [`Start at the given point ${pt(model.point)}. Use your slope as rise over run to a second point.`, 'Start at the given point. Use your slope as rise over run to a second point.'],
       [null, perpendicular ? 'Check: your line should cross the given line at a right angle.' : 'Check: your line and the given line should never meet.'],
     ];
   }
@@ -902,8 +902,8 @@ const graphLineHints = (model) => {
     const slope = model.printed[2];
     return [
       [`Start at the given point ${pt(model.point)}: plot it first.`, 'Start at the given point: plot it first.'],
-      [`The slope ${show(slope)} is rise over run: ${riseRunText(slope)}. From ${pt(model.point)}, make that move to reach a second point.`, 'Use the slope as rise over run to move from the given point to a second point.'],
-      [null, 'Check: a positive slope goes up from left to right, and a negative slope goes down.'],
+      [`The slope ${show(slope)} is rise over run: ${riseRunText(slope)}. From ${pt(model.point)}, make that move.`, 'Use the slope as rise over run to move from the given point to a second point.'],
+      [null, 'Check: a positive slope goes up from left to right; a negative one goes down.'],
     ];
   }
   if (mode === 'standardForm') {
@@ -914,9 +914,9 @@ const graphLineHints = (model) => {
       ];
     }
     return [
-      [`Start from ${display}: an equation in standard form is quickest to graph from its intercepts.`, 'An equation in standard form Ax + By = C is quickest to graph from its intercepts.'],
-      [`For the point on the y-axis, replace x with 0 in ${display} and solve for y.`, 'For the point on the y-axis, replace x with zero and solve for y.'],
-      [`For the point on the x-axis, replace y with 0 in ${display} and solve for x.`, 'For the point on the x-axis, replace y with zero and solve for x.'],
+      [`Start from ${display}. In standard form, the intercepts are the quickest points to graph.`, 'In standard form Ax + By = C, the intercepts are the quickest points to graph.'],
+      [`For the y-axis point, replace x with 0 in ${display}. Solve for y.`, 'For the point on the y-axis, replace x with zero and solve for y.'],
+      [`For the x-axis point, replace y with 0 in ${display}. Solve for x.`, 'For the point on the x-axis, replace y with zero and solve for x.'],
       [`Check: a third point that makes ${display} true should lie on your line.`, 'Check: a third point that makes the equation true should lie on your line.'],
     ];
   }
@@ -932,7 +932,7 @@ const graphLineHints = (model) => {
   const named = vertical ? 'x' : 'y';
   const free = vertical ? 'y' : 'x';
   return [
-    [`In ${display} only ${named} is named: every point on the line has the same ${named}-coordinate, and ${free} can be anything.`, `Only ${named} is named in the equation: every point on the line has the same ${named}-coordinate, and ${free} can be anything.`],
+    [`In ${display} only ${named} is named. Every point has that ${named}-coordinate, and ${free} can be anything.`, `Only ${named} is named in the equation. Every point has that ${named}-coordinate, and ${free} can be anything.`],
     [null, `Plot two different points that share that ${named}-coordinate, then draw the line through them.`],
     [null, vertical ? 'Check: a vertical line goes straight up and down.' : 'Check: a horizontal line goes straight across.'],
   ];
@@ -943,19 +943,19 @@ const tableHints = (model) => {
   const firstPair = `x = ${xs[0]} and x = ${xs[1]}`;
   if (model.kind === 'tableRate') {
     return [
-      [`Pick two rows, such as ${firstPair}. How much does y change between them, and how much does x change?`, 'Pick two rows. How much does y change between them, and how much does x change?'],
-      [null, 'The rate between two rows is (change in y) ÷ (change in x). Subtract in the same order on the top and the bottom.'],
-      [`Do the same for another pair, such as x = ${xs[1]} and x = ${xs[2]}, and compare the two rates.`, 'Do the same for another pair of rows and compare the two rates.'],
-      [`If every rate you find is the same, the rate of change is constant; if any two differ, it is not. Check at least ${model.required} different pairs before you decide.`, 'If every rate you find is the same, the rate of change is constant; if any two differ, it is not. Check several different pairs before you decide.'],
+      [`Pick two rows, such as ${firstPair}. How much do y and x each change?`, 'Pick two rows. How much do y and x each change?'],
+      [null, 'The rate is (change in y) ÷ (change in x). Subtract in the same order both times.'],
+      [`Do the same for another pair, such as x = ${xs[1]} and x = ${xs[2]}. Compare the two rates.`, 'Do the same for another pair of rows and compare the two rates.'],
+      [`If every rate you find is the same, the rate of change is constant. Check at least ${model.required} pairs.`, 'If every rate you find is the same, the rate of change is constant. Check several pairs.'],
     ];
   }
   if (model.kind === 'tableEquation') {
     const row = sortedRows(model.rows).find((entry) => !isZero(entry.x));
     return [
-      [`Find the rate between two rows, such as ${firstPair}: (change in y) ÷ (change in x). That rate is the slope m.`, 'Find the rate between two rows: (change in y) ÷ (change in x). That rate is the slope m.'],
+      [`Compare two rows, such as ${firstPair}. The slope m is (change in y) ÷ (change in x).`, 'Compare two rows. The slope m is (change in y) ÷ (change in x).'],
       [null, 'Check that a different pair of rows gives the same rate.'],
-      [row ? `b is the value of y when x is zero. Start from the row x = ${show(row.x)}, y = ${show(row.y)} and undo the slope: b = y − m·x.` : null, 'b is the value of y when x is zero. Start from any row and undo the slope: b = y − m·x.'],
-      [null, 'Write y = mx + b with your m and b, then check it by substituting a row of the table.'],
+      [row ? `b is the value of y when x is zero. Put x = ${show(row.x)} and y = ${show(row.y)} into b = y − m·x.` : null, 'b is the value of y when x is zero. Put any row into b = y − m·x.'],
+      [null, 'Write y = mx + b with your m and b. Check it with a row of the table.'],
     ];
   }
   return [
@@ -980,23 +980,23 @@ const multiRepHints = (model) => {
   const display = model.display;
   let first;
   if (model.given === 'standardForm') {
-    first = [display ? `Start from the given ${display}: replace x with 0 to find where the line meets the y-axis, and y with 0 to find where it meets the x-axis.` : null, 'Start from the given standard form: replace x with zero to find where the line meets the y-axis, and y with zero to find where it meets the x-axis.'];
+    first = [display ? `In ${display}, let x be 0 to meet the y-axis. Let y be 0 to meet the x-axis.` : null, 'In the standard form, let x be zero to meet the y-axis. Let y be zero to meet the x-axis.'];
   } else if (model.given === 'slopeIntercept') {
-    first = [display ? `Start from the given ${display}: in the form y = mx + b you can read the slope and the y-intercept straight off it.` : null, 'Start from the given slope-intercept equation: in the form y = mx + b you can read the slope and the y-intercept straight off it.'];
+    first = [display ? `Start from ${display}. In y = mx + b, m is the slope and b is the y-intercept.` : null, 'Start from the given equation. In y = mx + b, m is the slope and b is the y-intercept.'];
   } else if (model.given === 'pointSlope') {
-    first = [display ? `Start from the given ${display}: the form y − y₁ = m(x − x₁) shows one point on the line and the slope.` : null, 'Start from the given point-slope equation: the form y − y₁ = m(x − x₁) shows one point on the line and the slope.'];
+    first = [display ? `Start from ${display}. The form y − y₁ = m(x − x₁) shows one point and the slope.` : null, 'Start from the given equation. The form y − y₁ = m(x − x₁) shows one point and the slope.'];
   } else if ((model.given === 'twoPoints' || model.given === 'graph') && model.points) {
-    first = [`Start from ${pt(model.points[0])} and ${pt(model.points[1])}: the slope is (change in y) ÷ (change in x) between them.`, 'Start from the two given points: the slope is (change in y) ÷ (change in x) between them.'];
+    first = [`Start from ${pt(model.points[0])} and ${pt(model.points[1])}. The slope is (change in y) ÷ (change in x).`, 'Start from the two given points. The slope is (change in y) ÷ (change in x).'];
   } else if (model.given === 'table' && model.rows) {
     const xs = xValuesOf(model.rows);
     first = [`Start from the table: pick two rows, such as x = ${xs[0]} and x = ${xs[1]}, and find (change in y) ÷ (change in x).`, 'Start from the table: pick two rows and find (change in y) ÷ (change in x).'];
   } else {
-    first = [null, 'Start from the situation: what amount do you begin with, and how much does it change each step? On the graph those are the y-intercept and the slope.'];
+    first = [null, 'The starting amount is the y-intercept. The change each step is the slope.'];
   }
   return [
     first,
-    [null, 'Once you have the slope m and the y-intercept b, write y = mx + b. Every other card can be built from that equation.'],
-    [null, 'For the x-intercept, set y to zero in your equation and solve for x. For standard form, move the x-term to the left side and clear any fractions.'],
+    [null, 'Once you have m and b, write y = mx + b. Build every other card from it.'],
+    [null, 'For the x-intercept, set y to zero and solve for x. For standard form, move the x-term and clear fractions.'],
     [null, 'Check: every card must describe the same line. Test one point from your table in each equation.'],
   ];
 };
@@ -1005,9 +1005,9 @@ const slopeHints = (model) => {
   const [[x1, y1], [x2, y2]] = model.points;
   return [
     [`Label ${pt(model.points[0])} as (x₁, y₁) and ${pt(model.points[1])} as (x₂, y₂).`, 'Label one point (x₁, y₁) and the other (x₂, y₂).'],
-    [null, 'Slope = (y₂ − y₁) ÷ (x₂ − x₁): the change in y over the change in x, with both subtractions in the same order.'],
-    [`How much does y change from ${show(y1)} to ${show(y2)}? How much does x change from ${show(x1)} to ${show(x2)}?`, 'Find how much y changes from the first point to the second, and how much x changes.'],
-    [null, 'Simplify the fraction, and check the sign: if y goes down while x goes up, the slope is negative.'],
+    [null, 'Slope = (y₂ − y₁) ÷ (x₂ − x₁). Subtract in the same order both times.'],
+    [`How much does y change from ${show(y1)} to ${show(y2)}? How much does x change from ${show(x1)} to ${show(x2)}?`, 'From the first point to the second, how much does y change? How much does x change?'],
+    [null, 'Simplify the fraction and check the sign. If y goes down while x goes up, the slope is negative.'],
   ];
 };
 
@@ -1019,8 +1019,8 @@ const twoPointsHints = (model) => {
   const at = ([x, y]) => `(${num(x)}, ${num(y)})`;
   return [
     [`Label ${at(first)} as (x₁, y₁) and ${at(second)} as (x₂, y₂).`, 'Label one point (x₁, y₁) and the other (x₂, y₂).'],
-    [null, 'Slope = (y₂ − y₁) ÷ (x₂ − x₁): the change in y over the change in x, with both subtractions in the same order.'],
-    [`For the y-intercept, substitute your slope and one point, such as ${at(first)}, into y = mx + b and solve for b.`, 'For the y-intercept, substitute your slope and one of the points into y = mx + b and solve for b.'],
+    [null, 'Slope = (y₂ − y₁) ÷ (x₂ − x₁). Subtract in the same order both times.'],
+    [`For the y-intercept, substitute your slope and one point, such as ${at(first)}, into y = mx + b. Solve for b.`, 'For the y-intercept, substitute your slope and one of the points into y = mx + b. Solve for b.'],
     asksZero
       ? [null, 'For the x-intercept, set y to zero in your equation and solve for x.']
       : [null, 'Check: both points must make y = mx + b true with your m and b.'],
@@ -1028,10 +1028,10 @@ const twoPointsHints = (model) => {
 };
 
 const interceptHints = (model) => [
-  [`The x-intercept of ${model.display} is where the line crosses the x-axis, so its y-coordinate is 0.`, 'The x-intercept is where the line crosses the x-axis, so its y-coordinate is zero.'],
+  [`At the x-intercept of ${model.display}, the line crosses the x-axis. Its y-coordinate is 0.`, 'The x-intercept is where the line crosses the x-axis, so its y-coordinate is zero.'],
   [`To find it, replace y with 0 in ${model.display} and solve for x.`, 'To find it, replace y with zero and solve for x.'],
   [`For the y-intercept, replace x with 0 in ${model.display} and solve for y.`, 'For the y-intercept, replace x with zero and solve for y.'],
-  [null, 'Write each intercept as an ordered pair: the x-intercept has the form (x, 0) and the y-intercept has the form (0, y).'],
+  [null, 'Write each intercept as an ordered pair. The x-intercept is (x, 0); the y-intercept is (0, y).'],
 ];
 
 const HINTS = Object.freeze({

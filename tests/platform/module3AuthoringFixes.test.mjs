@@ -396,6 +396,6 @@ test('"Try one like this" checks a sibling inequality by its solution set', () =
 test('the substitution hint says "an x-term" and "a y-term"', () => {
   const system = (equations) => buildQuestionHints({ type: 'systemsWorkspace', toolId: 'systemsWorkspace', mode: 'algebraic', prompt: 'Solve the system by substitution.', equations, variables: ['x', 'y'], method: 'substitution' }).map((hint) => hint.text);
   const isolateX = system(['x + 2y = 7', '3x - y = 7']);
-  assert.ok(isolateX.includes('One equation has an $x$-term with no coefficient to divide by: solve that equation for $x$ first.'), isolateX.join('\n'));
+  assert.ok(isolateX.includes('One equation has an $x$-term with no coefficient. Solve that equation for $x$ first.'), isolateX.join('\n'));
   assert.ok(!isolateX.some((hint) => /\ba \$x\$-term/.test(hint)));
 });
