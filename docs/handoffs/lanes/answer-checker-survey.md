@@ -101,6 +101,20 @@ Where they are: Algebra I bank 103, Algebra II bank 209, the district DOL 2 test
 
 ## Latest, newest first (UTC from the clock)
 
+- **2026-12-25 17:41 UTC: READY ON MAIN: similar-problem, labels and Live Challenge, after the secure Test pair, in this order.** Each has the owner's yes and audit two's TAKE on tree `5749415b0323` (16:28). All in `slice-patches/`.
+
+    | | File | sha256 | Owner | Tree on main `ec2d0ec5700a`, each on the rows above |
+    | --- | --- | --- | --- | --- |
+    | 1 | the secure Test pair (entry below) | `ddd53469…`, `619a18da…` | Q152, Q204 | `726d9a2f6a9e6320d4eefe3e4139a84d37486a04` |
+    | 2 | `SIMILAR-PROBLEM-AVOIDS-ANSWER-FRACTION.on-8397800f1.patch` | `5b9519c8546ea30894a4714b531e3d33bc77bdef2371b8c329c884f7c7c050a5` | O37 | `f30ed78dc403dbd38edf0e9a140df32e7fd3b04e` |
+    | 3 | `PATH-BANK-DOMAIN-RANGE-LABELS-NAME-THE-LETTER.on-8397800f1.patch` | `cbe85810d6482a53dac92e859d6ecc813084c2630a0455f13950c8cba44e9d30` | O43 | `11c3682d87915a0dd8aa846b677c1837d1552add` |
+    | 4 | `LIVE-CHALLENGE-LEVEL-NOT-ASKED.on-8397800f1.patch`; needs row 3 | `9a361e8b0cd458e4e39d364dfa3fb2602f3d6ea74093521f5f1867a0e00a4d25` | O53 | `1a116c06e7a7060a26145de8573983bd8bff37a8` |
+
+  - **The run,** on the four rows together on main `bbd2fce5a9fd`, tree `5749415b0323d4cfc6a96acab39d273edcb74f1c`: 7 browser jobs asked for, 7 ran, 7 pass, 68 commands, rig `308fa23a5`, no alarm (`polish-screens`, `student-teaching`, `every-question-renders`, `live-challenge-option-b/browser`, `pass3-live-challenge-shell`, `pass3-test-cycle-rich-tools`, `pass3-test-cycle-lifecycle`). Emulator suites: `challenge-finish` 759, `live-challenge-launch` 11, `secure-exam-auto-finalize` 11, 0 fail. Tools 2,063 pass; 16 plain checks and lint exit 0.
+  - **Main has moved once since, to `ec2d0ec5700a` (#1006), 5 files, none of mine.** On it: ledger over all four rows in one step 0, `switchLedger.test.mjs` and near tests 89 of 89. The browser jobs did not run again. That main's CI is queued.
+  - **At the release:** row 3 changes the bank, so `npm run deploy:path-admin` and then "Publish certified course Path release". Row 4 changes server functions: no round and no dry run may be open at the deploy.
+  - **Regression (O10): not ready yet.** Audit two TAKE on `535ffcd6…` and on its join `34180721…` (16:37). On `ec2d0ec5700a`, after the four rows: ledger from its parent 0; with the join, over everything in one step 0, tree `314ccf55092f7064e677b7700821a0f8782bb599`. Its run is under way.
+
 - **2026-12-25 16:27 UTC: O10 is answered, yes (16:22, the lanes lead's board), and the regression patch is cut again.** The old cut, `05090919…`, is not to be taken.
   - `slice-patches/PATH-BANK-REGRESSION-TOLERANCE.on-bbd2fce5a.patch`, `535ffcd671907fe7b6347dae0dfc7cde594a5b9af1793a5cc9c46d5169c622be`. It goes after similar-problem and the labels. On those two alone: tree `7f2948beefeb`, ledger from its parent 0.
   - **What differs from the old cut:** its four bank records are box (a), with O10; one paragraph and one table heading of its note, which said the patch closes a gap, are put right; the release identity is rebuilt. Every setting is the audited one.
