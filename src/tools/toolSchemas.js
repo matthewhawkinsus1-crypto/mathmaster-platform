@@ -20,8 +20,9 @@ import { formAwareAnchorsForMode, resolveConstructionPolicy } from './graphing2/
 import { LINE_READOUT_VALUES } from './graphing2/lineReadoutPolicy.js';
 import { radicalSolveKey } from './signSolutionAnalyzer/signSolutionMath.js';
 import { SEQUENCE_NOTATIONS, sequenceWritesRules } from './sequenceExplorer/sequenceNotation.js';
-import { CALCULATOR_TECHNIQUES } from '../../functions/shared/learningDesignSwitches.mjs';
+import { CALCULATOR_TECHNIQUES, PLANE_SPACE } from '../../functions/shared/learningDesignSwitches.mjs';
 import { calculatorTechniqueItemProblems } from '../../functions/shared/calculatorTechniques/catalog.mjs';
+import { planeSpaceQuestionProblems } from '../../functions/shared/toolMath/planeSpace/planeSpaceMath.mjs';
 const TOOL_IDS = new Set([
   'dataModelingLab','regressionCalculator','inverseCompositionLab','functionOperationsLab','systemsWorkspace','parabolaGeometryLab','polynomialWorkshop',
   'signSolutionAnalyzer','sequenceExplorer','complexPlaneLab','exponentialLogBridge','transformationsLab',
@@ -31,6 +32,8 @@ const TOOL_IDS = new Set([
 ]);
 // Calculator technique items: only in a build with the switch on (functions/shared/learningDesignSwitches.mjs).
 if ((globalThis.__CALCULATOR_TECHNIQUES__ ?? CALCULATOR_TECHNIQUES)) TOOL_IDS.add('calculatorTechnique');
+// Plane Space: only in a build with its switch on (the same module).
+if ((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE)) TOOL_IDS.add('planeSpace');
 
 const isPositiveInteger = (value) => Number.isInteger(Number(value)) && Number(value) >= 1;
 const isValidLogBase = (value) => Number.isFinite(Number(value)) && Number(value) > 0 && Math.abs(Number(value) - 1) > 1e-6;
@@ -186,6 +189,11 @@ export const validateToolQuestion = (question = {}) => {
   // in TOOL_IDS, so the item is refused above as an unknown tool, on every import path.
   if ((globalThis.__CALCULATOR_TECHNIQUES__ ?? CALCULATOR_TECHNIQUES) && toolId === 'calculatorTechnique') {
     errors.push(...calculatorTechniqueItemProblems(question));
+  }
+  // A Plane Space item, checked against what the tool can show and the server can mark. Off, the id is
+  // not in TOOL_IDS, so the item is refused above as an unknown tool.
+  if ((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) && toolId === 'planeSpace') {
+    errors.push(...planeSpaceQuestionProblems(question));
   }
 
   if (toolId === 'dataModelingLab') {

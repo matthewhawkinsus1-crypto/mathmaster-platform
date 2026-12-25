@@ -2,6 +2,8 @@ import React, { useMemo, useState } from 'react';
 import { getToolDefinition, listTools } from '../tools/toolRegistry';
 import { ToolRuntimeProvider } from '../tools/shared/ToolRuntimeContext';
 import './MathToolsLab.css';
+import { PLANE_SPACE } from '../../functions/shared/learningDesignSwitches.mjs';
+import { planeSpaceLabSample } from '../tools/planeSpace/planeSpaceToolLoader.js';
 
 // Exported so the browser open-audit can mount every tool with the same
 // realistic spec a teacher sees on the preview bench.
@@ -104,6 +106,8 @@ export const SAMPLE_SPECS = {
       {id:'p3',label:'$(1, 1)$',correctColumn:'Not in the solution set'},
     ],
   },
+  // Plane Space: only while its switch is on.
+  ...((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) ? { planeSpace: planeSpaceLabSample() } : null),
 };
 
 export default function MathToolsLab() {

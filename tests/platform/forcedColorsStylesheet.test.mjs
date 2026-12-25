@@ -650,6 +650,7 @@ const CANVASES = {
   'src/InteractiveGraphWorkspace.jsx': 'the graph workspace\'s drag images: drawn in the theme\'s Highlight (forcedHeldColour)',
   'src/ScratchpadOverlay.jsx': 'the scratchpad: the student\'s paper and ink, kept as they are (white paper, saved as an image a teacher sees)',
   'src/platform/preflight/teacherReviewScreenshotCapture.js': 'a teacher\'s screenshot, captured and never drawn on a screen',
+  'src/tools/planeSpace/planeSpaceScene.js': 'the Plane Space picture: every colour is read from the page\'s theme each time it paints, so under a contrast theme the planes, axes and words are the theme\'s own CanvasText on Canvas (planeSpace.css)',
 };
 
 test('every canvas a screen paints is listed, and the graph workspace\'s drag images are drawn in the theme\'s Highlight', () => {

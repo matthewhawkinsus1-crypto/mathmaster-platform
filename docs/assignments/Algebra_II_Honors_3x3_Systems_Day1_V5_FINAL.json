@@ -201,6 +201,31 @@
           "spatialModel": {
             "kind": "threePlanes"
           },
+          "planeSpace": {
+            "activity": "build",
+            "goal": "onePoint",
+            "startPlanes": {
+              "A": [
+                0,
+                0,
+                1,
+                -3
+              ],
+              "B": [
+                0,
+                0,
+                1,
+                0
+              ],
+              "C": [
+                0,
+                0,
+                1,
+                3
+              ]
+            },
+            "prompt": "Build it. The three planes start out stacked like floors, so no point is on all three. Tilt and slide them until all three meet in exactly one point. That one point is what a solution to all three equations is."
+          },
           "prompt": "With your teacher, rotate the 3D model and show or hide the three planes. Before any coordinates are revealed, decide what a solution to all three equations must represent.",
           "answerFields": [
             {
@@ -468,6 +493,33 @@
           "spatialModel": {
             "kind": "threePlanes",
             "allowSolutionReveal": false
+          },
+          "planeSpace": {
+            "activity": "turn",
+            "system": {
+              "A": [
+                2,
+                3,
+                -1,
+                9
+              ],
+              "B": [
+                3,
+                -2,
+                2,
+                -3
+              ],
+              "C": [
+                1,
+                4,
+                3,
+                6
+              ]
+            },
+            "prompt": "Turn the planes. Add a multiple of one equation to another, one move at a time, until x, y and z each stand alone in an equation. Watch the picture as you work: each move turns one plane, and the point where all three meet never moves.",
+            "supportHints": [
+              "Look for an equation where one letter has no number in front of it. Add multiples of that equation to the other two until that letter is gone from them."
+            ]
           },
           "prompt": "Use the 3D model of this system. Rotate the three planes and study the lines where each pair of planes meets. What does the geometry show about the solutions of the system?",
           "answerFields": [

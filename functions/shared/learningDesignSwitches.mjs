@@ -62,3 +62,31 @@ export const isCalculatorTechniqueItem = (question) => Boolean(question) && type
   || question.type === CALCULATOR_TECHNIQUE_TOOL
   || (Boolean(question.calculatorTechnique) && typeof question.calculatorTechnique === 'object')
 );
+
+/*
+ * PLANE_SPACE is the switch for Plane Space (the `planeSpace` registry tool:
+ * "Build it" and "Turn the planes", docs/plans/2026-12-22-tools-reimagined.md,
+ * concept 1; the owner's yes of 22 December 2026). OFF as shipped. It is read
+ * exactly as CALCULATOR_TECHNIQUES above is: the server imports it, the build
+ * defines globalThis.__PLANE_SPACE__ from it (vite.config.js), and every
+ * registration of the tool asks `(globalThis.__PLANE_SPACE__ ?? PLANE_SPACE)`.
+ * Off, the tool is registered nowhere and is in no file of the build; an item
+ * naming it is refused by the tool schema as an unknown tool, and the server
+ * holds any submission of one for the teacher ('plane-space-off') instead of
+ * taking the browser's verdict.
+ *
+ * tests/platform/planeSpaceSwitch.test.mjs holds the build's define equal to
+ * this constant, and the off state; planeSpaceRegistration.test.mjs the on state.
+ */
+export const PLANE_SPACE = false;
+
+/** For server code and tests (never folded by a build): is Plane Space on? */
+export const planeSpaceOn = () => (globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) === true;
+
+export const PLANE_SPACE_TOOL = 'planeSpace';
+
+/** Is this question a Plane Space item, by its tool id or its type? */
+export const isPlaneSpaceItem = (question) => Boolean(question) && typeof question === 'object' && (
+  question.toolId === PLANE_SPACE_TOOL
+  || question.type === PLANE_SPACE_TOOL
+);

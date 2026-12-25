@@ -5,8 +5,9 @@ import { TOOL_CATALOG } from './toolCatalog';
 import { getMobileToolProfile } from '../platform/mobile/mobileToolProfiles.js';
 import RegisteredToolWorkView from './shared/RegisteredToolWorkView.jsx';
 import { STAGE_3D_WORK_VIEW_IDS } from './workViewInventory.js';
-import { CALCULATOR_TECHNIQUES } from '../../functions/shared/learningDesignSwitches.mjs';
+import { CALCULATOR_TECHNIQUES, PLANE_SPACE } from '../../functions/shared/learningDesignSwitches.mjs';
 import { calculatorTechniqueLoaders } from './calculatorTechnique/techniqueToolLoader.js';
+import { planeSpaceLoaders } from './planeSpace/planeSpaceToolLoader.js';
 
 const REGISTRY_WORK_VIEW_IDS = new Set([...STAGE_3D_WORK_VIEW_IDS, 'dataModelingLab', 'regressionCalculator']);
 
@@ -42,6 +43,8 @@ const TOOL_LOADERS = {
   responseFormats: () => import('./responseFormats/ResponseFormats.jsx'),
   // Calculator technique items: only with the switch on (functions/shared/learningDesignSwitches.mjs).
   ...((globalThis.__CALCULATOR_TECHNIQUES__ ?? CALCULATOR_TECHNIQUES) ? calculatorTechniqueLoaders() : null),
+  // Plane Space: only with its switch on (the same module).
+  ...((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) ? planeSpaceLoaders() : null),
 };
 
 const TOOL_COMPONENTS = Object.fromEntries(

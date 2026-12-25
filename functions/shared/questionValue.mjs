@@ -69,6 +69,7 @@ import {
 import { isProcessModeQuestion, lmrFactWorkKind } from './toolMath/representationBridge/lmrProcessModel.mjs';
 import { isFamilyBackedQuestion, resolveFamilyPreviewInstance } from './questionFamilyInstance.mjs';
 import { MIN_QUESTION_VALUE, MAX_QUESTION_VALUE, explicitQuestionValue } from './questionValueLimits.mjs';
+import { PLANE_SPACE } from './learningDesignSwitches.mjs';
 
 const isObject = (value) => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
 const list = (value) => (Array.isArray(value) ? value : []);
@@ -723,6 +724,8 @@ const SURFACE_WORK = Object.freeze({
     if (mode === 'matchTable') return select('Table row', Math.max(1, list(question?.rows).length));
     return select('Selection', Math.max(2, list(question?.correctChoices).length));
   },
+  // Plane Space (only while its switch is on): one thing built, or one system turned to its solved form.
+  ...((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) ? { planeSpace: (question, mode) => construct(mode === 'turn' ? 'Turn the planes to the solved form' : 'Build the three planes') } : null),
 });
 
 /** Surfaces the profiles cover, for the coverage test. */

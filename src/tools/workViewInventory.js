@@ -6,6 +6,8 @@
 // (useMathUndoHistory, directly or through useFieldUndoHistory). Since pass 3
 // (TOOL-2) every migrated tool does; tests/platform/workViewStage3D.test.mjs
 // holds each declaration to its source.
+import { PLANE_SPACE } from '../../functions/shared/learningDesignSwitches.mjs';
+
 export const WORK_VIEW_INVENTORY = Object.freeze({
   dataModelingLab: { status: 'migrated', stage: '1-2', capabilities: ['undo', 'numericControls', 'equationInput', 'tableData', 'task', 'help', 'primaryActions'] },
   regressionCalculator: { status: 'migrated', stage: '202', capabilities: ['undo', 'numericControls', 'tableData', 'instruction', 'task', 'help', 'primaryActions'] },
@@ -34,6 +36,8 @@ export const WORK_VIEW_INVENTORY = Object.freeze({
   radicalWorkshop: { status: 'migrated', stage: '3D', capabilities: ['undo', 'numericControls', 'equationInput', 'instruction', 'task', 'help'] },
   responseFormats: { status: 'migrated', stage: '3D', capabilities: ['undo', 'pointEditing', 'instruction', 'task', 'help'] },
   solutionReview2: { status: 'exempt', stage: '3D', capabilities: [], reason: 'Read-only post-submission review; it has no editable mathematical workspace to enlarge or undo.' },
+  // Plane Space: only while its switch is on (functions/shared/learningDesignSwitches.mjs).
+  ...((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) ? { planeSpace: { status: 'exempt', stage: 'planeSpace', capabilities: [], reason: 'It already fills the window with its picture beside its controls, sized to fit 1366 by 768; a second, enlarged copy has not been certified on the device matrix.' } } : null),
 });
 
 export const STAGE_3D_WORK_VIEW_IDS = Object.freeze(Object.entries(WORK_VIEW_INVENTORY)

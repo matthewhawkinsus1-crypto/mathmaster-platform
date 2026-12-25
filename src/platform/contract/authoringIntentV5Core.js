@@ -29,6 +29,7 @@ import { radicalReplayErrors } from '../supports/workedExample/radicalReplay.js'
 import { checkpointSourceErrors } from '../supports/showTheStep/checkpointSource.js';
 // Calculator technique items: compiled only with the switch on (functions/shared/learningDesignSwitches.mjs).
 import { CALCULATOR_TECHNIQUES } from '../../../functions/shared/learningDesignSwitches.mjs';
+import { PLANE_SPACE } from '../../../functions/shared/learningDesignSwitches.mjs';
 
 const asArray = (value) => Array.isArray(value) ? value : value == null ? [] : [value];
 const isObject = (value) => value && typeof value === 'object' && !Array.isArray(value);
@@ -1367,6 +1368,11 @@ const resolveIntentType = (q, actions) => {
   // A calculator technique item: the student solves on the question's own graphing calculator, by a
   // named routine (functions/shared/calculatorTechniques/catalog.mjs). Only with the switch on.
   if ((globalThis.__CALCULATOR_TECHNIQUES__ ?? CALCULATOR_TECHNIQUES) && actions.includes('solveByGraphingEachSide')) return 'calculatorTechnique';
+  // Plane Space: a question that carries a `planeSpace` block is given as that activity (the student
+  // builds three planes, or turns a system's planes one move at a time;
+  // functions/shared/toolMath/planeSpace/planeSpaceMath.mjs). Only with the switch on: with it off the
+  // block is not read, and the question is whatever the rest of it says, as it was before.
+  if ((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) && isObject(q.planeSpace)) return 'planeSpace';
   // Matrix work is its own lab. It is decided before the systems rules below,
   // which would otherwise send a system written as A·X = B to the Systems
   // Workspace or to a symbolic answer box.
@@ -2661,6 +2667,14 @@ const compileIntent = (q, index, repairs) => {
     default:
       if ((globalThis.__CALCULATOR_TECHNIQUES__ ?? CALCULATOR_TECHNIQUES) && type === 'calculatorTechnique') {
         out = copyCommon(q, { type, toolId: type, calculatorTechnique: q.calculatorTechnique });
+        break;
+      }
+      if ((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) && type === 'planeSpace') {
+        // The block's own words replace the question's, which were written for the form it has with the switch
+        // off: a hint about choosing an option, or a review of the right option, says nothing true here.
+        const planes = q.planeSpace;
+        const ownWords = Object.fromEntries(['example', 'scaffold', 'solutionReview', 'attemptFeedback', 'misconceptions', 'supportHints', 'hints', 'hint', 'translations', 'guidedNotes', 'guidedSteps', 'directionSteps', 'representSolution', 'solutionRepresentations', 'representationAsk', 'showEquation', 'figure'].map((key) => [key, planes[key]]));
+        out = copyCommon({ ...q, ...ownWords, prompt: planes.prompt || q.prompt }, { type, toolId: type, mode: planes.activity, goal: planes.goal, startPlanes: planes.startPlanes, throughPoint: planes.throughPoint, system: planes.system });
         break;
       }
       throw new Error(`V5 question ${index + 1} selected unsupported destination ${type}.`);
