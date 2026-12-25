@@ -6,6 +6,7 @@
 // same student response should receive the same verdict everywhere MathMaster
 // grades it.
 
+import { numbersOfPowers } from './powerNumbers.mjs';
 import { agreesOnFunctionValues } from './functionNotation.mjs';
 import {
   expandLatexShorthand,
@@ -2454,6 +2455,11 @@ const sameValueAsProducts = (typedValue, right, tolerance = 1e-6, { thousandsSep
   if (sameStandardFormMultiple(left, right, { sidesAsKeyed })) return true;
   if (sameCompoundInequality(left, right, tolerance)) return true;
   if (typed && sameFunctionNames(left, right, { sidesAsKeyed })) return true;
+  // `(.5)^t`, `(50/100)^t` and `(1/2)^t` for `(0.5)^t` (powerNumbers.mjs).
+  const leftNumbers = numbersOfPowers(left);
+  const rightNumbers = numbersOfPowers(right);
+  if ((leftNumbers !== String(left ?? '') || rightNumbers !== String(right ?? ''))
+    && sameValue(leftNumbers, rightNumbers, tolerance, { thousandsSeparators, exactNumber, arithmetic, anyLineForm, sidesAsKeyed, typed, orderedPair, swappedAbsoluteInequality })) return true;
   // A field that keeps the key's sides (GR17) stops here.
   if (sidesAsKeyed) return false;
   // Q30b: an absolute-value inequality with its sides swapped and its
