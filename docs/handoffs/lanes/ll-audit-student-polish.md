@@ -6,7 +6,7 @@ The audit lane for the student polish patches. It builds nothing and fixes nothi
 
 ### 25 Dec 19:18 UTC: row 167's five recut on `3ddc815015ae`, and one new patch: TAKE
 
-`claude/lane-polish-row-167-action-center-phone` at `51753dbacf`, `slice-patches/`.
+`claude/lane-polish-row-167-action-center-phone` at `51753dbac4`, `slice-patches/`.
 
 - **The five: TAKE.** A `04ab6a6cefc5` and L `fd6bce751797`: only their ledger record moved; code, tests, note, keys, boxes and reasons are as I read them. B `185975bf8859`, Bell Schedule `bf81076676f3` and the bar patch `039301c24a2d` are the same files. End tree `2aeb58497b34`.
 - **NEW-VIEW-SAYS-WHERE-ON-A-QUESTION, `85e273ffdf0b`: TAKE** (new student view only, switch off; no new word). After the five, end tree `e0787f437bfe`.
