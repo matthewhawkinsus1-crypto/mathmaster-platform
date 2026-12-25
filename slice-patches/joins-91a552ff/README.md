@@ -60,3 +60,7 @@ git push origin 8eee486df33b114226519743803816857358af0f:refs/heads/claude/pr-ro
 `JOINED-960.bundle` (sha256 `5e189550d70c`), ref `joined-960`: commit `6a98d86a6f8479995cdd857d764e1b3afb683d93`, tree `6595fe097495`. Parents: #960's head `a62ff0553c1a` and main `2bd2bc82a`. Ledger 0, lint 0, its 53 changed-file tests pass. No test is lost; #960 itself renames one (`honorsAiBuilderOff.test.mjs`, "... what a teacher can do instead").
 
 #962 was tried on top of it: tree `7843204b6d1a`, ledger 0, lint 0, 44 pass, no test name lost. Its bundle needs #960's real merge commit as a parent, so it is made when #960 lands.
+
+## #962 joined to main `2c2251fe3` (25 December)
+
+`JOINED-962.bundle` (sha256 `3f05d221b72b`), ref `joined-962`: commit `e277e6acb5a52b556a3687ff04860d92ffed7d32`, tree `7843204b6d1a`. Parents: #962's head `82f8ed19f3b1` and main `2c2251fe3`. Ledger 0, lint 0, the tests in its changed files pass, no test name lost. This is the last of the three joins.
