@@ -1,4 +1,4 @@
-From 664612338d517e0f9307db13bf81b1c1ad87fb3d Mon Sep 17 00:00:00 2001
+From 5c0d9c39be861ac462faeb7bee2072c77c816fbc Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 14:26:22 +0000
 Subject: [PATCH 1/2] HELD: a student's Learning Profile names the skills it
@@ -31,12 +31,12 @@ index 0000000000..a523f72a6d
 +
 +Held by `tests/platform/plannedSkillsAreNamed.test.mjs`.
 diff --git a/src/components/teacher/StudentLearningProfileView.jsx b/src/components/teacher/StudentLearningProfileView.jsx
-index c18a3871b2..75af51108c 100644
+index 3a0eaad1db..e8d59db3e3 100644
 --- a/src/components/teacher/StudentLearningProfileView.jsx
 +++ b/src/components/teacher/StudentLearningProfileView.jsx
-@@ -78,12 +78,15 @@ function DokTable({ dokProfile }) {
-   );
- }
+@@ -105,12 +105,15 @@ const WHY_THIS_LEVEL = Object.freeze({
+   core_expectation_at_stable_band: 'the level the student is steady at now',
+ });
  
 +/** A skill as My Math Path names it, after its code: "A.5A · Solving linear equations". The plan carries both. */
 +const skillName = ({ teksCode, studentLabel }) => [...new Set([teksCode, studentLabel])].filter(Boolean).join(' · ');
@@ -51,7 +51,7 @@ index c18a3871b2..75af51108c 100644
            <span style={{ ...MUTED, fontWeight: 700, marginLeft: 8 }}>{session.purposeLabel}</span>
          </div>
          <div style={{ ...MUTED, fontWeight: 700 }}>
-@@ -223,7 +226,7 @@ export default function StudentLearningProfileView({
+@@ -245,7 +248,7 @@ export default function StudentLearningProfileView({
            <ul style={{ margin: 0, paddingLeft: 18, display: 'grid', gap: 5 }}>
              {suppressed.slice(0, 8).map((entry) => (
                <li key={entry.skillId} style={{ ...MUTED, fontSize: 'calc(13 * var(--mm-px))' }}>
@@ -111,7 +111,7 @@ index 0000000000..d353353fe8
 2.43.0
 
 
-From 82c6c77decf356e31be6f887a463599b37b3816f Mon Sep 17 00:00:00 2001
+From ecaa7f69459a70e7d6609b6228de2b7c6f5c4665 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 14:26:25 +0000
 Subject: [PATCH 2/2] Switch ledger: HELD: a student's Learning Profile names
@@ -123,14 +123,18 @@ Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
  1 file changed, 4 insertions(+), 1 deletion(-)
 
 diff --git a/docs/plans/switch-ledger/src/components/teacher/StudentLearningProfileView.jsx.json b/docs/plans/switch-ledger/src/components/teacher/StudentLearningProfileView.jsx.json
-index 316fbdd934..df03f4868f 100644
+index 59f58f3785..0c688ec77e 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/StudentLearningProfileView.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/StudentLearningProfileView.jsx.json
-@@ -1,4 +1,7 @@
+@@ -1,8 +1,11 @@
  [
+ {"key":"015cf093b4fe87e0","at":"+123","box":"a","what":"NEEDS THE OWNER'S YES: This week, said to the teacher (row 321)"},
 +{"key":"2dc3ef93e660cc9b","at":"+89","box":"a","what":"A skill's name beside its code, for the owner's yes (notes/planned-skills-are-named.md)"},
+ {"key":"3f610fdc575cd388","at":"+201,0","box":"a","what":"The Foundation gaps tile is taken off, since nothing works the number out; the owner's ask, Q460 (notes/foundation-gaps-not-shown.md)"},
+ {"key":"44910f724ff7735e","at":"+81,27","box":"a","what":"Why MathMaster chose a session, said to the teacher (row 321), with no claim of recent work a student has not done, the owner's words, Q442 (notes/review-claims-no-recent-work.md)"},
 +{"key":"4ae4e6a3f8c638e2","at":"+81,3","box":"a","what":"A skill's name beside its code, for the owner's yes (notes/planned-skills-are-named.md)"},
  {"key":"4fb52e8fcf8127ed","at":"+206,4","box":"d","what":"A fix: the list on the Learning Profile and the student drawer is planned now, and says so instead of 'This week' (for the owner's yes)."},
+ {"key":"5bb3f04a96451811","at":"+120","box":"a","what":"NEEDS THE OWNER'S YES: This week, said to the teacher (row 321)"},
 -{"key":"804a3ff5434f4a81","at":"+204","box":"d","what":"A fix: the list on the Learning Profile and the student drawer is planned now, and says so instead of 'This week' (for the owner's yes)."}
 +{"key":"804a3ff5434f4a81","at":"+204","box":"d","what":"A fix: the list on the Learning Profile and the student drawer is planned now, and says so instead of 'This week' (for the owner's yes)."},
 +{"key":"f2933d6dd5d6d398","at":"+229","box":"a","what":"A skill's name beside its code, for the owner's yes (notes/planned-skills-are-named.md)"}

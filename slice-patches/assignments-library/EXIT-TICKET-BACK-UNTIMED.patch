@@ -1,4 +1,4 @@
-From 7169f063ea751fb0bbe8e92b21e6b38ff1960cec Mon Sep 17 00:00:00 2001
+From 46161f4796c8e339d20a40372ac58ae5ca51511d Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 04:03:10 +0000
 Subject: [PATCH 1/2] Putting an exit ticket back says its timing is still off
@@ -14,7 +14,7 @@ Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
 
 diff --git a/docs/plans/switch-ledger/notes/exit-ticket-back-untimed.md b/docs/plans/switch-ledger/notes/exit-ticket-back-untimed.md
 new file mode 100644
-index 000000000..cc739a249
+index 0000000000..cc739a2490
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/exit-ticket-back-untimed.md
 @@ -0,0 +1,11 @@
@@ -30,7 +30,7 @@ index 000000000..cc739a249
 +
 +Held by `tests/platform/exitTicketTimingAfterEdit.test.mjs`.
 diff --git a/docs/plans/switch-ledger/notes/exit-ticket-timing-ends.md b/docs/plans/switch-ledger/notes/exit-ticket-timing-ends.md
-index ebe08a895..40c1a8465 100644
+index ebe08a895c..40c1a84659 100644
 --- a/docs/plans/switch-ledger/notes/exit-ticket-timing-ends.md
 +++ b/docs/plans/switch-ledger/notes/exit-ticket-timing-ends.md
 @@ -10,4 +10,6 @@ The same on every save from the editor: also one that changes a grade weight or
@@ -41,10 +41,10 @@ index ebe08a895..40c1a8465 100644
 +
  Held by `tests/platform/exitTicketTimingAfterEdit.test.mjs`.
 diff --git a/src/app/teacher/workspaceAssignmentActions.js b/src/app/teacher/workspaceAssignmentActions.js
-index 3756b9310..131c177cb 100644
+index f0f9fcc878..a15268c228 100644
 --- a/src/app/teacher/workspaceAssignmentActions.js
 +++ b/src/app/teacher/workspaceAssignmentActions.js
-@@ -1025,6 +1025,11 @@ export function createAssignmentActions(scope) {
+@@ -1039,6 +1039,11 @@ export function createAssignmentActions(scope) {
      const exitTicketTimingEnds = questionEditorAssignment.dol?.enabled === true
        && hasExitTicket(questionEditorAssignment)
        && !hasExitTicket({ ...questionEditorAssignment, ...persistence });
@@ -56,7 +56,7 @@ index 3756b9310..131c177cb 100644
      const assignmentPatch = {
        ...persistence,
        'dol.questionIndex': dolIndex >= 0 && !exitTicketTimingEnds ? dolIndex : null,
-@@ -1243,6 +1248,12 @@ export function createAssignmentActions(scope) {
+@@ -1257,6 +1262,12 @@ export function createAssignmentActions(scope) {
          'This lesson no longer has an exit ticket (DOL), so its timing is turned off; if you add one back, turn the timing on again in Review / Edit Setup.',
        );
      }
@@ -70,7 +70,7 @@ index 3756b9310..131c177cb 100644
      setQuestionEditorAssignment(null);
      await fetchAssignments();
 diff --git a/tests/platform/exitTicketTimingAfterEdit.test.mjs b/tests/platform/exitTicketTimingAfterEdit.test.mjs
-index a22961415..483ac8101 100644
+index a229614153..483ac81010 100644
 --- a/tests/platform/exitTicketTimingAfterEdit.test.mjs
 +++ b/tests/platform/exitTicketTimingAfterEdit.test.mjs
 @@ -28,6 +28,8 @@ const recorder = path.join(here, 'helpers/recordingWritesFirebase.mjs');
@@ -117,7 +117,7 @@ index a22961415..483ac8101 100644
 2.43.0
 
 
-From 8a83545c169af389a93ce7a5124ae76cb80ed5b4 Mon Sep 17 00:00:00 2001
+From 6aa62bdc9a42e1848ac050b09152f173e72f21f6 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 04:03:12 +0000
 Subject: [PATCH 2/2] Switch ledger: Putting an exit ticket back says its
@@ -129,20 +129,24 @@ Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
  1 file changed, 2 insertions(+)
 
 diff --git a/docs/plans/switch-ledger/src/app/teacher/workspaceAssignmentActions.js.json b/docs/plans/switch-ledger/src/app/teacher/workspaceAssignmentActions.js.json
-index eece6622c..ee1f2ef4e 100644
+index 7031f56c8a..07c5feccd2 100644
 --- a/docs/plans/switch-ledger/src/app/teacher/workspaceAssignmentActions.js.json
 +++ b/docs/plans/switch-ledger/src/app/teacher/workspaceAssignmentActions.js.json
-@@ -10,8 +10,10 @@
- {"key":"48ac196d0b600ab3","at":"+1002,2","box":"a","what":"The save that takes out a lesson's last exit ticket turns its timing off and says so, for the owner's yes (notes/exit-ticket-timing-ends.md)"},
- {"key":"523a6a8190df00ca","at":"+403","box":"b","what":"CLASSWORK_NOTES (off as shipped): +        ...(globalThis.__CLASSWORK_NOTES__ && teacherReview.classworkNotes ? { classworkNotes: classworkNotesSetting(teacherReview.classwor"},
+@@ -25,12 +25,14 @@
  {"key":"6e49d08464f13e66","at":"+994,6","box":"a","what":"The save that takes out a lesson's last exit ticket turns its timing off and says so, for the owner's yes (notes/exit-ticket-timing-ends.md)"},
+ {"key":"7083b160f2f2b60f","at":"+264,3","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
+ {"key":"71ed99f696e207c2","at":"+1296","box":"a","what":"The review's heading says the title once, for the owner's yes (notes/review-title-once.md)"},
 +{"key":"7d2db684a2b7552a","at":"+1000,5","box":"a","what":"Saving a lesson that gets an exit ticket back while its timing is off tells the teacher that students can open it at any time, and where to turn the timing on"},
+ {"key":"846739fed4d0270a","at":"+974","box":"d","what":"DATA-MODEL-IS-NAMED (owner decision Q238): Pre-Flight stops a new assignment, or a question being added or changed, when a data question is marked by a model family its author did not name; anything else already saved gets a warning. Always on, for authors only; marking is unchanged and nothing stored is marked again. Tests: tests/platform/dataModelIsNamed.test.mjs."},
+ {"key":"861a36fb85728df5","at":"+966,5","box":"d","what":"DATA-MODEL-IS-NAMED (owner decision Q238): Pre-Flight stops a new assignment, or a question being added or changed, when a data question is marked by a model family its author did not name; anything else already saved gets a warning. Always on, for authors only; marking is unchanged and nothing stored is marked again. Tests: tests/platform/dataModelIsNamed.test.mjs."},
+ {"key":"880afb10d2150009","at":"+704","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
  {"key":"8a6f5665d81a1a74","at":"+952,6","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
  {"key":"9215d7a4cc51627d","at":"+41","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server whether any student, whoever teaches them now, has work before it changes a lesson's rules, classes or questions, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, studentWorkAnywhere.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"924a0ef6db01e2e5","at":"+713","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
 +{"key":"9cb6994a96e1d9ab","at":"+1223,6","box":"a","what":"Saving a lesson that gets an exit ticket back while its timing is off tells the teacher that students can open it at any time, and where to turn the timing on"},
+ {"key":"a2a970477f03519a","at":"+1429","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
+ {"key":"a2a970477f03519a#2","at":"+1466","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
  {"key":"b3a1efc3254dd65f","at":"+726","box":"a","what":"A teacher with no class is told who can give one (lesson review, student page); a refused save of a lesson says so; a class unticked and ticked again keeps its place"},
- {"key":"beacd63ea3cab780","at":"+34","box":"a","what":"The save that takes out a lesson's last exit ticket turns its timing off and says so, for the owner's yes (notes/exit-ticket-timing-ends.md)"},
- {"key":"c371fa44ce59a2cd","at":"+885,8","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
 -- 
 2.43.0
 

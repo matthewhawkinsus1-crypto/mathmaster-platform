@@ -2,6 +2,38 @@
 
 Newest first.
 
+## 2026-12-25, 15:58 UTC: work again; everything is cut on main
+
+**The lead, 15:40 UTC, for the owner through the integrator, in short:** "LANES STOPPED" is over. The base is main's tip, `bbd2fce5a9fd` (tree `6af0a9685736`); the old firm base is dead. Check what is on main, send one claim, build. Work that needs the owner is built on the lane's own recommendation, marked OWNER-GATED with a one-line question, and does not stop the lane. Ready means: cut on main's tip, the audit's word on that cut, CI's job `polish-screens` on the end tree, the switch ledger over the whole set in one step, own tests. This lane: EDITOR-TWO-TOGETHER first, then what it still holds. Stay off the files of #1003, #1005 and #1006, `NeedsAttentionQueue.jsx` and blank-submit's patches. The pacing sentences belong to the goal-setting lane now.
+
+**Claimed.** Nine of this lane's patches are on main already, through polish set A. `APPROVED-ELEVEN-AFTER-954` is withdrawn: do not land it.
+
+**1. `EDITOR-TWO-TOGETHER.patch`, the owner's yes (Q347; Q356 item 11).** The same file, sha256 `bd043224ca1d`, applies plain on this main: tree `cf808f73e534fd034dba3aba1d096d29fc9e427a`, ledger 0. **Running:** its tests, first load, and `polish-screens`, `question-editor`, `teacher-new-view`. Audit three is asked for its word on this cut.
+
+**2. OWNER-GATED, one file: `GATED-SET-ON-EDITOR-TWO.patch`,** sha256 `59e435ee13c6e339fbd10795ce6580a93d887de42e4ae0b7a75c3fe71bed46b9`. It goes on top of EDITOR-TWO-TOGETHER. End tree `71441b6f54b3`, ledger 0 over both files in one step. **Its tests, first load and browser jobs have not run yet.** Each part can also be taken alone on main; every one is ledger 0 alone. Code, tests and notes are line for line those of the old cuts; what changed is the ledger records and, for three, the lines beside them.
+
+| Part, alone | sha256 begins | Tree alone | The question for the owner |
+| --- | --- | --- | --- |
+| HELD-INSPECTOR-SAYS-WHAT-IT-COMPARES | `a27ef8f86e20` | `6ed0f763e46b` | O69: may the window where a grade is changed say what its two answers are? |
+| HELD-PLANNED-SKILLS-ARE-NAMED | `c11bc8488582` | `05966ff8454f` | O70: may a student's Learning Profile name the skills it plans, not only their codes? |
+| HELD-CASE-REVIEW-QUESTION-KINDS | `aea48957a333` | `a6bea8fa5f17` | O71: may the case review name each kind of question in words? |
+| LIBRARY-FILTERS-SAID | `e361a3d1669f` | `fdc623948ea1` | May the Library's filters say which one is on to a screen reader? |
+| HELD-CLIPBOARD-REFUSED-IN-WORDS | `0aa15bfea6f9` | `d6b2e7cbbcbc` | O45: may a blocked clipboard be said in a teacher's words? |
+| HELD-REPAIR-SAYS-WHAT-CHANGED | `390234dc2522` | `30d184e7cb77` | O45: may the Repair Center say which question a reply changes, and what? |
+| HELD-REPAIR-CENTER-PLAIN-WORDS | `9e92702f667a` | `2e4abeae94d7` | O45: may an unfinished upload's Repair Center drop its codes? |
+| PASTED-QUESTION-KEEPS-ITS-SECTION | `1b4a0502dc41` | `15aab142e710` | Question 3: may a pasted reply that moves a question be refused? |
+| the same with REPAIR-IMPORT-KEEPS-SECTION: `REPAIR-PAIR-TOGETHER` | `75d222ae997c` | `ca22498e0479` | Question 3, for the Repair Center too |
+| EXIT-TICKET-BACK-UNTIMED | `ad1ee8d6cef3` | `49743a0bda1a` | Question 4: may putting an exit ticket back say its timing is still off? |
+| HELD-EDITOR-NAMES-GRADE-EXPORT | `7b90a06f3607` | `06a59f0344fc` | O3: may the editor call the screen Grade Export, its name now? |
+
+**The recommendation is yes to each.**
+
+**3. OWNER-GATED, apart, because it needs a server release:** `HELD-EXIT-TICKET-TIMING-ENDS-UPGRADE`, `3b402f3b7b23`, tree `9c1d505fe3e6` alone, `d0f459ab1768` on top of the two files above; ledger 0 both ways. It changes `functions/authoringFunctions.js` and `functions/lib/assignmentContentVersion.js`.
+
+**4. Held back:** `HELD-LIBRARY-OPENS-ITS-LESSON` (question 5). #1005 changes the same file, `assignmentsTabView.jsx`; it is cut when that lands.
+
+**Checked again on this main:** main now chooses where a copied question goes. PASTED's fault is still there. In a lesson of Practice then Quiz that a class already has, a copy whose section and role were lost in a paste is stored before the Quiz, and moves every Quiz question's saved work one place on. Replayed with main's own placing and saving code, no browser.
+
 ## 2026-12-24, 15:27 UTC: EDITOR-TWO-TOGETHER is proved on the firm base; stopped
 
 **Audit three, 15:19 UTC, in full:** "EDITOR-TWO-TOGETHER bd043224ca1d on the firm base is CONFIRMED, tree cf50f2fe72f7 the same as yours. Lines, keys, boxes and reasons are the same as in the set I confirmed. First load and the two browser jobs are yours to report."

@@ -1,4 +1,4 @@
-From 83d10cb1df6e67d45a4840d7efb6b4fbe0da74b5 Mon Sep 17 00:00:00 2001
+From 520adaaf03616576aab72515bd34521a25786e6c Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 03:53:48 +0000
 Subject: [PATCH 1/2] HELD: a content upgrade that takes out the last exit
@@ -18,7 +18,7 @@ Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
 
 diff --git a/docs/plans/switch-ledger/notes/exit-ticket-timing-ends-upgrade.md b/docs/plans/switch-ledger/notes/exit-ticket-timing-ends-upgrade.md
 new file mode 100644
-index 000000000..3767a9b6a
+index 0000000000..3767a9b6a9
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/exit-ticket-timing-ends-upgrade.md
 @@ -0,0 +1,13 @@
@@ -36,7 +36,7 @@ index 000000000..3767a9b6a
 +
 +Held by `tests/platform/exitTicketTimingAfterContentUpgrade.test.mjs`. The tests' stand-in database (`tests/platform/helpers/wrappedFunctionsHarness.mjs`) now reads a dotted name in an update as a field inside a map, as Firestore does; it kept it as a field of that name.
 diff --git a/functions/authoringFunctions.js b/functions/authoringFunctions.js
-index d554fb531..4c8e27e01 100644
+index 13a2cf063e..ca5f10a98e 100644
 --- a/functions/authoringFunctions.js
 +++ b/functions/authoringFunctions.js
 @@ -870,6 +870,8 @@ exports.commitAssignmentContentUpgrade = onCall(withCallerDistrict("commitAssign
@@ -65,7 +65,7 @@ index d554fb531..4c8e27e01 100644
      });
    } catch (error) {
 diff --git a/functions/lib/assignmentContentVersion.js b/functions/lib/assignmentContentVersion.js
-index b7b2eb73b..546a90b9a 100644
+index b7b2eb73b5..546a90b9a1 100644
 --- a/functions/lib/assignmentContentVersion.js
 +++ b/functions/lib/assignmentContentVersion.js
 @@ -74,7 +74,7 @@ function prepareContentRelease({
@@ -107,10 +107,10 @@ index b7b2eb73b..546a90b9a 100644
    if (!liveAssignment?.id || !targetAssignment?.id) {
      throw new Error("Both the live assignment and target content release are required.");
 diff --git a/src/components/teacher/AssignmentContentUpgradeModal.jsx b/src/components/teacher/AssignmentContentUpgradeModal.jsx
-index e38a1767b..7dc465806 100644
+index c7303082da..7b25e34689 100644
 --- a/src/components/teacher/AssignmentContentUpgradeModal.jsx
 +++ b/src/components/teacher/AssignmentContentUpgradeModal.jsx
-@@ -39,6 +39,7 @@ export default function AssignmentContentUpgradeModal({
+@@ -55,6 +55,7 @@ export default function AssignmentContentUpgradeModal({
    const [committing, setCommitting] = useState(false);
    const [error, setError] = useState(null);
    const [success, setSuccess] = useState('');
@@ -118,7 +118,7 @@ index e38a1767b..7dc465806 100644
    const [fundamentalChoices, setFundamentalChoices] = useState({});
  
    useEffect(() => {
-@@ -46,6 +47,7 @@ export default function AssignmentContentUpgradeModal({
+@@ -62,6 +63,7 @@ export default function AssignmentContentUpgradeModal({
      setLoading(true);
      setError(null);
      setSuccess('');
@@ -126,15 +126,15 @@ index e38a1767b..7dc465806 100644
      teacherAdmin.previewAssignmentContentUpgrade({
        assignmentId: assignment.id,
        targetAssignmentId: targetAssignment.id,
-@@ -102,6 +104,7 @@ export default function AssignmentContentUpgradeModal({
+@@ -118,6 +120,7 @@ export default function AssignmentContentUpgradeModal({
            ? `Content V${version} was already saved on this assigned copy. No second upgrade was created.`
-           : `Upgrade complete. Content V${version} is saved on this assigned copy. Student work and Classroom links were preserved.`,
+           : `Content V${version} is saved on this assigned copy. Student work and Classroom links were preserved.`,
        );
 +      setExitTicketTimingTurnedOff(result?.exitTicketTimingTurnedOff === true);
  
        try {
          await onUpgraded?.(result);
-@@ -259,6 +262,12 @@ export default function AssignmentContentUpgradeModal({
+@@ -277,6 +280,12 @@ export default function AssignmentContentUpgradeModal({
            {success && (
              <div role="status" style={{ marginBottom: 10, padding: 12, background: 'var(--mm-success-bg)', color: 'var(--mm-success-text)', borderRadius: 8 }}>
                <strong>Upgrade complete.</strong> {success}
@@ -149,7 +149,7 @@ index e38a1767b..7dc465806 100644
            {preview && error && (
 diff --git a/tests/platform/exitTicketTimingAfterContentUpgrade.test.mjs b/tests/platform/exitTicketTimingAfterContentUpgrade.test.mjs
 new file mode 100644
-index 000000000..57acc2bf8
+index 0000000000..57acc2bf8a
 --- /dev/null
 +++ b/tests/platform/exitTicketTimingAfterContentUpgrade.test.mjs
 @@ -0,0 +1,153 @@
@@ -307,7 +307,7 @@ index 000000000..57acc2bf8
 +  assert.doesNotMatch(await statusAfter({ contentVersion: 2 }), /timing/i);
 +});
 diff --git a/tests/platform/helpers/wrappedFunctionsHarness.mjs b/tests/platform/helpers/wrappedFunctionsHarness.mjs
-index c32dc7537..ad91fc2ce 100644
+index c32dc7537a..ad91fc2cea 100644
 --- a/tests/platform/helpers/wrappedFunctionsHarness.mjs
 +++ b/tests/platform/helpers/wrappedFunctionsHarness.mjs
 @@ -392,7 +392,15 @@ export function documentDb(seed = {}, { failing = false } = {}) {
@@ -331,7 +331,7 @@ index c32dc7537..ad91fc2ce 100644
 2.43.0
 
 
-From 75d980fd53b45c7d194c596f16466d68e0e977fd Mon Sep 17 00:00:00 2001
+From a7f4b693a82dc54b354cf58db610d2f90dcf532e Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 03:53:49 +0000
 Subject: [PATCH 2/2] Switch ledger: HELD: a content upgrade that takes out the
@@ -339,30 +339,30 @@ Subject: [PATCH 2/2] Switch ledger: HELD: a content upgrade that takes out the
 
 Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
 ---
- .../switch-ledger/functions/authoringFunctions.js.json      | 3 +++
- .../functions/lib/assignmentContentVersion.js.json          | 4 ++++
- .../teacher/AssignmentContentUpgradeModal.jsx.json          | 6 ++++++
- 3 files changed, 13 insertions(+)
+ docs/plans/switch-ledger/functions/authoringFunctions.js.json | 3 +++
+ .../functions/lib/assignmentContentVersion.js.json            | 4 ++++
+ .../components/teacher/AssignmentContentUpgradeModal.jsx.json | 4 ++++
+ 3 files changed, 11 insertions(+)
  create mode 100644 docs/plans/switch-ledger/functions/lib/assignmentContentVersion.js.json
- create mode 100644 docs/plans/switch-ledger/src/components/teacher/AssignmentContentUpgradeModal.jsx.json
 
 diff --git a/docs/plans/switch-ledger/functions/authoringFunctions.js.json b/docs/plans/switch-ledger/functions/authoringFunctions.js.json
-index 5e81c8f69..0fc07f070 100644
+index 12bd76ce27..a96c07e183 100644
 --- a/docs/plans/switch-ledger/functions/authoringFunctions.js.json
 +++ b/docs/plans/switch-ledger/functions/authoringFunctions.js.json
-@@ -2,6 +2,7 @@
- {"key":"07bfb56a8eed965c","at":"+1983,11","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server whether any student, whoever teaches them now, has work before it changes a lesson's rules, classes or questions, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, studentWorkAnywhere.test.mjs, setupGuardJourneys.mjs"},
+@@ -3,6 +3,7 @@
+ {"key":"0824247d52d5274a","at":"+1366","box":"a","what":"Where the built-in AI cannot run, a teacher reads who to ask, for the owner's yes (notes/ai-not-set-up-plain-words.md)"},
  {"key":"2ac151c56e6604d1","at":"+428","box":"a","what":"SERVER-KEY-FORM-CHECK (Q51/Q52; the integrator's ruling, its lead page 2026-12-20 18:03 UTC, and the lanes lead's go): commitTeacherQuestionRepair, commitFullAssignmentRepair, createAssignmentContentVersion and seedPathQuestionBank refuse, before their first write, a NEW or CHANGED key written outside the form its box asks for, by the check Pre-Flight shares (functions/shared/answerFormKeyCheck.mjs); a stored key resent unchanged is never refused unless the box's setting itself is new or changed; a check that will not load refuses the call; a call with no answerForm answers, writes and reads as before. No switch: no guarded screen sends what it refuses. Tests: tests/platform/answerFormKeyCheck.test.mjs, tests/integration/callableBoundaries/answerFormKeyServer.test.mjs, answerFormKeyServerUnchanged.test.mjs."},
  {"key":"2ac151c56e6604d1#2","at":"+1645","box":"a","what":"SERVER-KEY-FORM-CHECK (Q51/Q52; the integrator's ruling, its lead page 2026-12-20 18:03 UTC, and the lanes lead's go): commitTeacherQuestionRepair, commitFullAssignmentRepair, createAssignmentContentVersion and seedPathQuestionBank refuse, before their first write, a NEW or CHANGED key written outside the form its box asks for, by the check Pre-Flight shares (functions/shared/answerFormKeyCheck.mjs); a stored key resent unchanged is never refused unless the box's setting itself is new or changed; a check that will not load refuses the call; a call with no answerForm answers, writes and reads as before. No switch: no guarded screen sends what it refuses. Tests: tests/platform/answerFormKeyCheck.test.mjs, tests/integration/callableBoundaries/answerFormKeyServer.test.mjs, answerFormKeyServerUnchanged.test.mjs."},
 +{"key":"36490e6528598b7b","at":"+866,2","box":"a","what":"HELD. Upgrading an assigned copy with Retire only, when that takes out its last exit ticket question, turns the exit ticket timing off, and the upgrade screen says so"},
  {"key":"5c5e06de3af3e3e4","at":"+1391","box":"a","what":"SERVER-KEY-FORM-CHECK (Q51/Q52; the integrator's ruling, its lead page 2026-12-20 18:03 UTC, and the lanes lead's go): commitTeacherQuestionRepair, commitFullAssignmentRepair, createAssignmentContentVersion and seedPathQuestionBank refuse, before their first write, a NEW or CHANGED key written outside the form its box asks for, by the check Pre-Flight shares (functions/shared/answerFormKeyCheck.mjs); a stored key resent unchanged is never refused unless the box's setting itself is new or changed; a check that will not load refuses the call; a call with no answerForm answers, writes and reads as before. No switch: no guarded screen sends what it refuses. Tests: tests/platform/answerFormKeyCheck.test.mjs, tests/integration/callableBoundaries/answerFormKeyServer.test.mjs, answerFormKeyServerUnchanged.test.mjs."},
  {"key":"5e4e4cd0fafb08c4","at":"+439,4","box":"a","what":"SERVER-KEY-FORM-CHECK (Q51/Q52; the integrator's ruling, its lead page 2026-12-20 18:03 UTC, and the lanes lead's go): commitTeacherQuestionRepair, commitFullAssignmentRepair, createAssignmentContentVersion and seedPathQuestionBank refuse, before their first write, a NEW or CHANGED key written outside the form its box asks for, by the check Pre-Flight shares (functions/shared/answerFormKeyCheck.mjs); a stored key resent unchanged is never refused unless the box's setting itself is new or changed; a check that will not load refuses the call; a call with no answerForm answers, writes and reads as before. No switch: no guarded screen sends what it refuses. Tests: tests/platform/answerFormKeyCheck.test.mjs, tests/integration/callableBoundaries/answerFormKeyServer.test.mjs, answerFormKeyServerUnchanged.test.mjs."},
  {"key":"6088281361abcc42","at":"+1977","box":"d","what":"Delete counts every student's work in the lesson, whoever teaches them now, so a lesson a moved student worked in is refused. No new words."},
-@@ -17,7 +18,9 @@
+@@ -19,8 +20,10 @@
  {"key":"b517c86407657ba0","at":"+1997,9","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server whether any student, whoever teaches them now, has work before it changes a lesson's rules, classes or questions, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, studentWorkAnywhere.test.mjs, setupGuardJourneys.mjs"},
  {"key":"b973141c947c8f16","at":"+1670,4","box":"a","what":"SERVER-KEY-FORM-CHECK (Q51/Q52; the integrator's ruling, its lead page 2026-12-20 18:03 UTC, and the lanes lead's go): commitTeacherQuestionRepair, commitFullAssignmentRepair, createAssignmentContentVersion and seedPathQuestionBank refuse, before their first write, a NEW or CHANGED key written outside the form its box asks for, by the check Pre-Flight shares (functions/shared/answerFormKeyCheck.mjs); a stored key resent unchanged is never refused unless the box's setting itself is new or changed; a check that will not load refuses the call; a call with no answerForm answers, writes and reads as before. No switch: no guarded screen sends what it refuses. Tests: tests/platform/answerFormKeyCheck.test.mjs, tests/integration/callableBoundaries/answerFormKeyServer.test.mjs, answerFormKeyServerUnchanged.test.mjs."},
  {"key":"c1e4df78707a61f7","at":"+1907,8","box":"d","what":"Delete counts every student's work in the lesson, whoever teaches them now, so a lesson a moved student worked in is refused. No new words."},
 +{"key":"db7b024cb2445535","at":"+920","box":"a","what":"HELD. Upgrading an assigned copy with Retire only, when that takes out its last exit ticket question, turns the exit ticket timing off, and the upgrade screen says so"},
+ {"key":"de6f2b17257ad43b","at":"+741","box":"a","what":"Where the built-in AI cannot run, a teacher reads who to ask, for the owner's yes (notes/ai-not-set-up-plain-words.md)"},
  {"key":"ea78318efed2f414","at":"+1926,0","box":"d","what":"Delete counts every student's work in the lesson, whoever teaches them now, so a lesson a moved student worked in is refused. No new words."},
 +{"key":"ec546263612727c2","at":"+989","box":"a","what":"HELD. Upgrading an assigned copy with Retire only, when that takes out its last exit ticket question, turns the exit ticket timing off, and the upgrade screen says so"},
  {"key":"ece5f7bb02172433","at":"+1915,10","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server whether any student, whoever teaches them now, has work before it changes a lesson's rules, classes or questions, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, studentWorkAnywhere.test.mjs, setupGuardJourneys.mjs"},
@@ -370,7 +370,7 @@ index 5e81c8f69..0fc07f070 100644
  ]
 diff --git a/docs/plans/switch-ledger/functions/lib/assignmentContentVersion.js.json b/docs/plans/switch-ledger/functions/lib/assignmentContentVersion.js.json
 new file mode 100644
-index 000000000..86ab9cbc0
+index 0000000000..86ab9cbc0b
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/lib/assignmentContentVersion.js.json
 @@ -0,0 +1,4 @@
@@ -379,17 +379,25 @@ index 000000000..86ab9cbc0
 +{"key":"b847c90bf5288ac1","at":"+77","box":"a","what":"HELD. Upgrading an assigned copy with Retire only, when that takes out its last exit ticket question, turns the exit ticket timing off, and the upgrade screen says so"}
 +]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/AssignmentContentUpgradeModal.jsx.json b/docs/plans/switch-ledger/src/components/teacher/AssignmentContentUpgradeModal.jsx.json
-new file mode 100644
-index 000000000..128c3639d
---- /dev/null
+index f4abbfd9e2..35c95fe571 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/AssignmentContentUpgradeModal.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/AssignmentContentUpgradeModal.jsx.json
-@@ -0,0 +1,6 @@
-+[
+@@ -1,11 +1,15 @@
+ [
 +{"key":"24281f68ed4dd6a8","at":"+50","box":"a","what":"HELD. Upgrading an assigned copy with Retire only, when that takes out its last exit ticket question, turns the exit ticket timing off, and the upgrade screen says so"},
+ {"key":"398002e4acfa466a","at":"+223","box":"a","what":"A content upgrade shows questions a teacher can read, for the owner's yes (notes/upgrade-names-the-question.md)"},
 +{"key":"6c6617362280b005","at":"+42","box":"a","what":"HELD. Upgrading an assigned copy with Retire only, when that takes out its last exit ticket question, turns the exit ticket timing off, and the upgrade screen says so"},
+ {"key":"856223eeca78575c","at":"+22","box":"a","what":"Where the built-in AI cannot run, a teacher reads who to ask, for the owner's yes (notes/ai-not-set-up-plain-words.md)"},
+ {"key":"8d8550d7e51810f6","at":"+235","box":"a","what":"A content upgrade shows questions a teacher can read, for the owner's yes (notes/upgrade-names-the-question.md)"},
+ {"key":"8f746341d7e93c4f","at":"+52,2","box":"a","what":"A content upgrade shows questions a teacher can read, for the owner's yes (notes/upgrade-names-the-question.md)"},
 +{"key":"a1c0ceb0ffa69785","at":"+265,6","box":"a","what":"HELD. Upgrading an assigned copy with Retire only, when that takes out its last exit ticket question, turns the exit ticket timing off, and the upgrade screen says so"},
-+{"key":"baba0b9994d775a4","at":"+107","box":"a","what":"HELD. Upgrading an assigned copy with Retire only, when that takes out its last exit ticket question, turns the exit ticket timing off, and the upgrade screen says so"}
-+]
+ {"key":"a27ff42333a1dadd","at":"+238,2","box":"a","what":"A content upgrade shows questions a teacher can read, for the owner's yes (notes/upgrade-names-the-question.md)"},
+ {"key":"b0efbd41b870f1a5","at":"+1","box":"a","what":"A content upgrade shows questions a teacher can read, for the owner's yes (notes/upgrade-names-the-question.md)"},
+ {"key":"b13020896150922c","at":"+18,14","box":"a","what":"A content upgrade shows questions a teacher can read, for the owner's yes (notes/upgrade-names-the-question.md)"},
++{"key":"baba0b9994d775a4","at":"+107","box":"a","what":"HELD. Upgrading an assigned copy with Retire only, when that takes out its last exit ticket question, turns the exit ticket timing off, and the upgrade screen says so"},
+ {"key":"c3cf953c221bf94b","at":"+103","box":"a","what":"A content upgrade says it saved once, for the owner's yes (notes/upgrade-says-it-once.md)"},
+ {"key":"c9f1e2b67f3efb84","at":"+262","box":"a","what":"A content upgrade shows questions a teacher can read, for the owner's yes (notes/upgrade-names-the-question.md)"},
+ {"key":"d716ad4735364f27","at":"+230","box":"a","what":"A content upgrade shows questions a teacher can read, for the owner's yes (notes/upgrade-names-the-question.md)"}
 -- 
 2.43.0
 

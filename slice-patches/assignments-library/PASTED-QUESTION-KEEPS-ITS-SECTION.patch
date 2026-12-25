@@ -1,4 +1,4 @@
-From 1142b7e529fb9dc5799b01c2ad8a6a1af4f9502a Mon Sep 17 00:00:00 2001
+From cfaf756b1f81da7ff184075008ebfcc7e1061f6a Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 06:08:10 +0000
 Subject: [PATCH 1/2] A pasted AI replacement keeps the question in its section
@@ -17,7 +17,7 @@ Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
 
 diff --git a/docs/plans/switch-ledger/notes/pasted-question-keeps-its-section.md b/docs/plans/switch-ledger/notes/pasted-question-keeps-its-section.md
 new file mode 100644
-index 000000000..72299e08f
+index 0000000000..72299e08fe
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/pasted-question-keeps-its-section.md
 @@ -0,0 +1,21 @@
@@ -43,18 +43,18 @@ index 000000000..72299e08f
 +
 +Held by `tests/platform/questionReplacementPlacement.test.mjs`.
 diff --git a/src/AssignmentQuestionEditorBase.jsx b/src/AssignmentQuestionEditorBase.jsx
-index 13d3ac2e5..0246459f8 100644
+index e0050f4403..2e9310b7ce 100644
 --- a/src/AssignmentQuestionEditorBase.jsx
 +++ b/src/AssignmentQuestionEditorBase.jsx
-@@ -29,6 +29,7 @@ import {
+@@ -30,6 +30,7 @@ import {
    withoutSupersessionLink,
  } from './platform/assignments/questionSupersession.js';
- import { placeQuestionCopy } from './platform/assignments/questionCopyPlacement.js';
+ import { placeQuestionCopy, savedSectionOf } from './platform/assignments/questionCopyPlacement.js';
 +import { keepQuestionPlacement } from './platform/assignments/questionReplacementPlacement.js';
  import { buildAssignmentV5PreflightModel } from './platform/preflight/assignmentV5PreflightModel.js';
  import { preflightClassSizeFor } from './platform/preflight/questionPreflightFindings.js';
  import useQuestionPreflightFindings from './components/teacher/useQuestionPreflightFindings.js';
-@@ -102,6 +103,13 @@ export default function AssignmentQuestionEditor({ assignment, hasLiveProtection
+@@ -109,6 +110,13 @@ export default function AssignmentQuestionEditor({ assignment, hasLiveProtection
    const [metadataEditingIndex, setMetadataEditingIndex] = useState(null);
    const [repairInstruction, setRepairInstruction] = useState('');
    const [repairBusy, setRepairBusy] = useState(false);
@@ -68,7 +68,7 @@ index 13d3ac2e5..0246459f8 100644
    const [weightReviewBusy, setWeightReviewBusy] = useState(false);
    const [weightReviewReasons, setWeightReviewReasons] = useState({});
    const repairPackInputRef = useRef(null);
-@@ -347,6 +355,7 @@ export default function AssignmentQuestionEditor({ assignment, hasLiveProtection
+@@ -354,6 +362,7 @@ export default function AssignmentQuestionEditor({ assignment, hasLiveProtection
          : '',
      );
      setError('');
@@ -76,7 +76,7 @@ index 13d3ac2e5..0246459f8 100644
    };
  
    const copyRepairRequest = async () => {
-@@ -371,18 +380,22 @@ export default function AssignmentQuestionEditor({ assignment, hasLiveProtection
+@@ -378,18 +387,22 @@ export default function AssignmentQuestionEditor({ assignment, hasLiveProtection
      }
    };
  
@@ -102,7 +102,7 @@ index 13d3ac2e5..0246459f8 100644
      const historicalQuestion = originalQuestionById.get(existing.questionId);
      let liveRepair = null;
      if (hasLiveProtection && historicalQuestion) {
-@@ -431,6 +444,7 @@ export default function AssignmentQuestionEditor({ assignment, hasLiveProtection
+@@ -439,6 +452,7 @@ export default function AssignmentQuestionEditor({ assignment, hasLiveProtection
      if (repairIndex == null) return;
      setRepairBusy(true);
      setError('');
@@ -110,7 +110,7 @@ index 13d3ac2e5..0246459f8 100644
      try {
        const request = buildQuestionRepairRequest({
          assignment,
-@@ -443,9 +457,9 @@ export default function AssignmentQuestionEditor({ assignment, hasLiveProtection
+@@ -451,9 +465,9 @@ export default function AssignmentQuestionEditor({ assignment, hasLiveProtection
      } catch (repairError) {
        if (assignmentAiFallbackRecommended(repairError)) {
          const diagnostics = assignmentAiDiagnostics(repairError);
@@ -122,7 +122,7 @@ index 13d3ac2e5..0246459f8 100644
        }
      } finally {
        setRepairBusy(false);
-@@ -456,6 +470,7 @@ export default function AssignmentQuestionEditor({ assignment, hasLiveProtection
+@@ -464,6 +478,7 @@ export default function AssignmentQuestionEditor({ assignment, hasLiveProtection
      if (repairIndex == null) return;
      setRepairBusy(true);
      setError('');
@@ -130,7 +130,7 @@ index 13d3ac2e5..0246459f8 100644
      try {
        if (!navigator.clipboard?.readText) {
          throw new Error('This browser cannot read the clipboard automatically. Allow clipboard access, then try again.');
-@@ -463,7 +478,7 @@ export default function AssignmentQuestionEditor({ assignment, hasLiveProtection
+@@ -471,7 +486,7 @@ export default function AssignmentQuestionEditor({ assignment, hasLiveProtection
        const text = await navigator.clipboard.readText();
        await acceptRepairReplacement(parseQuestionRepairResponse(text));
      } catch (repairError) {
@@ -139,7 +139,7 @@ index 13d3ac2e5..0246459f8 100644
      } finally {
        setRepairBusy(false);
      }
-@@ -886,6 +901,7 @@ export default function AssignmentQuestionEditor({ assignment, hasLiveProtection
+@@ -894,6 +909,7 @@ export default function AssignmentQuestionEditor({ assignment, hasLiveProtection
                              Cancel
                            </button>
                          </div>
@@ -149,7 +149,7 @@ index 13d3ac2e5..0246459f8 100644
                    )}
 diff --git a/src/platform/assignments/questionReplacementPlacement.js b/src/platform/assignments/questionReplacementPlacement.js
 new file mode 100644
-index 000000000..d663fdf59
+index 0000000000..d663fdf59b
 --- /dev/null
 +++ b/src/platform/assignments/questionReplacementPlacement.js
 @@ -0,0 +1,50 @@
@@ -205,7 +205,7 @@ index 000000000..d663fdf59
 +export default keepQuestionPlacement;
 diff --git a/tests/platform/questionReplacementPlacement.test.mjs b/tests/platform/questionReplacementPlacement.test.mjs
 new file mode 100644
-index 000000000..33dcae6dd
+index 0000000000..33dcae6dd3
 --- /dev/null
 +++ b/tests/platform/questionReplacementPlacement.test.mjs
 @@ -0,0 +1,157 @@
@@ -367,7 +367,7 @@ index 000000000..33dcae6dd
 +  assert.equal(sections.find((section) => section.role === 'dol').questions[0].prompt, 'Solve 4x = 12.');
 +});
 diff --git a/tests/platform/reducedMotionSites.test.mjs b/tests/platform/reducedMotionSites.test.mjs
-index 398d4ab03..6f8ea37f9 100644
+index 398d4ab034..6f8ea37f99 100644
 --- a/tests/platform/reducedMotionSites.test.mjs
 +++ b/tests/platform/reducedMotionSites.test.mjs
 @@ -71,8 +71,11 @@ const SAYS_NOTHING = {
@@ -387,7 +387,7 @@ index 398d4ab03..6f8ea37f9 100644
 2.43.0
 
 
-From e488e4e369f58be0728f4605b0abdf298f84fc41 Mon Sep 17 00:00:00 2001
+From cd0bc49c72811ad64773e1513d197561239db287 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 06:08:10 +0000
 Subject: [PATCH 2/2] Switch ledger: A pasted AI replacement keeps the question
@@ -395,35 +395,49 @@ Subject: [PATCH 2/2] Switch ledger: A pasted AI replacement keeps the question
 
 Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
 ---
- .../src/AssignmentQuestionEditorBase.jsx.json      | 14 ++++++++++++++
+ .../src/AssignmentQuestionEditorBase.jsx.json      | 14 +++++++++++++-
  .../questionReplacementPlacement.js.json           |  3 +++
- 2 files changed, 17 insertions(+)
- create mode 100644 docs/plans/switch-ledger/src/AssignmentQuestionEditorBase.jsx.json
+ 2 files changed, 16 insertions(+), 1 deletion(-)
  create mode 100644 docs/plans/switch-ledger/src/platform/assignments/questionReplacementPlacement.js.json
 
 diff --git a/docs/plans/switch-ledger/src/AssignmentQuestionEditorBase.jsx.json b/docs/plans/switch-ledger/src/AssignmentQuestionEditorBase.jsx.json
-new file mode 100644
-index 000000000..6c1ea53da
---- /dev/null
+index 928b93bb37..c8d563f24f 100644
+--- a/docs/plans/switch-ledger/src/AssignmentQuestionEditorBase.jsx.json
 +++ b/docs/plans/switch-ledger/src/AssignmentQuestionEditorBase.jsx.json
-@@ -0,0 +1,14 @@
-+[
+@@ -1,17 +1,29 @@
+ [
+ {"key":"026870d94b5fe51b","at":"+537","box":"a","what":"The question editor’s repair buttons say what they do (polish walk row 342); waits for the owner's yes; notes/question-editor-repair-words.md"},
 +{"key":"0c90e6d8351d5277","at":"+106,7","box":"a","what":"A pasted AI replacement stays in the section of the question it replaces; one that names another section is refused; why a replacement was not taken is shown where the teacher pressed"},
 +{"key":"1e98630b6574abb9","at":"+393,2","box":"a","what":"A pasted AI replacement stays in the section of the question it replaces; one that names another section is refused; why a replacement was not taken is shown where the teacher pressed"},
+ {"key":"1ec307a87275ead8","at":"+796,2","box":"a","what":"Batch twelve, for the owner's yes (notes/question-arrows-in-section.md)"},
+ {"key":"261fa78341ffce56","at":"+484,2","box":"a","what":"The question editor’s repair buttons say what they do (polish walk row 342); waits for the owner's yes; notes/question-editor-repair-words.md"},
 +{"key":"2dfa630f5caa4eae","at":"+462","box":"a","what":"A pasted AI replacement stays in the section of the question it replaces; one that names another section is refused; why a replacement was not taken is shown where the teacher pressed"},
+ {"key":"337366abfe76be93","at":"+6","box":"a","what":"A notice never covers a dialog's buttons, for the owner's yes (notes/notices-above-the-buttons.md)"},
+ {"key":"58f694a6d5520b61","at":"+693","box":"a","what":"The question editor’s repair buttons say what they do (polish walk row 342); waits for the owner's yes; notes/question-editor-repair-words.md"},
 +{"key":"601296fb8cb29f4e","at":"+398","box":"a","what":"A pasted AI replacement stays in the section of the question it replaces; one that names another section is refused; why a replacement was not taken is shown where the teacher pressed"},
+ {"key":"699b6e77dbd308e2","at":"+711","box":"a","what":"The question editor’s repair buttons say what they do (polish walk row 342); waits for the owner's yes; notes/question-editor-repair-words.md"},
 +{"key":"6a7aec177028eefc","at":"+904","box":"a","what":"A pasted AI replacement stays in the section of the question it replaces; one that names another section is refused; why a replacement was not taken is shown where the teacher pressed"},
+ {"key":"795ecceada8f7454","at":"+488","box":"a","what":"The question editor’s repair buttons say what they do (polish walk row 342); waits for the owner's yes; notes/question-editor-repair-words.md"},
+ {"key":"85287918996a2898","at":"+402,2","box":"d","what":"DATA-MODEL-IS-NAMED (owner decision Q238): Pre-Flight stops a new assignment, or a question being added or changed, when a data question is marked by a model family its author did not name; anything else already saved gets a warning. Always on, for authors only; marking is unchanged and nothing stored is marked again. Tests: tests/platform/dataModelIsNamed.test.mjs."},
 +{"key":"87bf3e435cfb1bbc","at":"+460","box":"a","what":"A pasted AI replacement stays in the section of the question it replaces; one that names another section is refused; why a replacement was not taken is shown where the teacher pressed"},
+ {"key":"9030009541eb4f8a","at":"+480","box":"a","what":"The question editor’s repair buttons say what they do (polish walk row 342); waits for the owner's yes; notes/question-editor-repair-words.md"},
+ {"key":"9a3d19a2c3070142","at":"+329","box":"a","what":"Batch twelve, for the owner's yes (notes/question-arrows-in-section.md)"},
 +{"key":"a6dcfb6116e26956","at":"+383,4","box":"a","what":"A pasted AI replacement stays in the section of the question it replaces; one that names another section is refused; why a replacement was not taken is shown where the teacher pressed"},
+ {"key":"b78077f72b462d43","at":"+709","box":"a","what":"The question editor’s repair buttons say what they do (polish walk row 342); waits for the owner's yes; notes/question-editor-repair-words.md"},
+ {"key":"bdebead9b9889926","at":"+31","box":"a","what":"Batch twelve, for the owner's yes (notes/question-arrows-in-section.md)"},
+ {"key":"be34d4eeafa02785","at":"+906","box":"a","what":"A notice never covers a dialog's buttons, for the owner's yes (notes/notices-above-the-buttons.md)"},
 +{"key":"c338c8254500a58c","at":"+481","box":"a","what":"A pasted AI replacement stays in the section of the question it replaces; one that names another section is refused; why a replacement was not taken is shown where the teacher pressed"},
+ {"key":"cbe9d0ac10593ad0","at":"+695","box":"a","what":"The question editor’s repair buttons say what they do (polish walk row 342); waits for the owner's yes; notes/question-editor-repair-words.md"},
+-{"key":"f5eb98d29776918b","at":"+101,6","box":"a","what":"Batch twelve, for the owner's yes (notes/question-arrows-in-section.md)"}
++{"key":"f5eb98d29776918b","at":"+101,6","box":"a","what":"Batch twelve, for the owner's yes (notes/question-arrows-in-section.md)"},
 +{"key":"fd0648f71145abac","at":"+358","box":"a","what":"A pasted AI replacement stays in the section of the question it replaces; one that names another section is refused; why a replacement was not taken is shown where the teacher pressed"},
 +{"key":"fd0648f71145abac#2","at":"+447","box":"a","what":"A pasted AI replacement stays in the section of the question it replaces; one that names another section is refused; why a replacement was not taken is shown where the teacher pressed"},
 +{"key":"fd0648f71145abac#3","at":"+473","box":"a","what":"A pasted AI replacement stays in the section of the question it replaces; one that names another section is refused; why a replacement was not taken is shown where the teacher pressed"},
 +{"key":"feeb27c184a1e997","at":"+32","box":"a","what":"A pasted AI replacement stays in the section of the question it replaces; one that names another section is refused; why a replacement was not taken is shown where the teacher pressed"}
-+]
+ ]
 diff --git a/docs/plans/switch-ledger/src/platform/assignments/questionReplacementPlacement.js.json b/docs/plans/switch-ledger/src/platform/assignments/questionReplacementPlacement.js.json
 new file mode 100644
-index 000000000..a2d151973
+index 0000000000..a2d1519736
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/assignments/questionReplacementPlacement.js.json
 @@ -0,0 +1,3 @@
