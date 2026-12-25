@@ -6,7 +6,7 @@
  */
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { ROOT_ADMIN_EMAIL } from '../../functions/shared/rolePolicy.mjs';
+import { ROOT_ADMIN_EMAIL } from '../support/standInAdministrator.mjs';
 import { SIGN_IN_OFF_KEPT } from '../../functions/shared/classModel.mjs';
 import { FakeFirestore, NOW_ON_THE_SERVER, runServerCallable, teacherRequest } from './helpers/serverCallableHarness.mjs';
 
