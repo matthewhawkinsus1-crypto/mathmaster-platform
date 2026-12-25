@@ -1,0 +1,54 @@
+diff --git a/docs/plans/switch-ledger/notes/weekly-path-names-last-first.md b/docs/plans/switch-ledger/notes/weekly-path-names-last-first.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..ef105e915d77ab9e2b0442d85a89627b4f460d2c
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/weekly-path-names-last-first.md
+@@ -0,0 +1,5 @@
++# The weekly path grade writes a name as the table above it does
++
++The rest of row 651 of the polish walk page. For the owner's yes.
++
++The gradebook writes "Ashdown, Nico", and the weekly path grade under it wrote "Nico Ashdown". Both now write the last name first. The order of the rows does not change. The grades sent to Google Classroom carry no name.
+diff --git a/docs/plans/switch-ledger/src/platform/path/weeklyPathGradebook.js.json b/docs/plans/switch-ledger/src/platform/path/weeklyPathGradebook.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..fd27389c8d664a7d4935d0f337e16a81a4f373fb
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/path/weeklyPathGradebook.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"63d19c008c1c3cd9","at":"+83,4","box":"a","what":"the weekly path grade writes names last name first, as the table above it; for the owner's yes (notes/weekly-path-names-last-first.md)"}
++]
+diff --git a/src/platform/path/weeklyPathGradebook.js b/src/platform/path/weeklyPathGradebook.js
+index f4a4de07fc4fd3ea2e35ea396f29f3ea0ea52fef..8416d6b9866db0f504a677bd7035fd0fa14d1291 100644
+--- a/src/platform/path/weeklyPathGradebook.js
++++ b/src/platform/path/weeklyPathGradebook.js
+@@ -80,9 +80,10 @@ export const weeklyPathGradebookRows = ({
+ } = {}) => buildTeacherWeeklyView(
+   list(students).map((student) => ({
+     studentId: student.id,
+-    // The resolved human name (googleName and first/last included), or
+-    // "Name unavailable" — never the id. The row keeps studentId beside it.
+-    studentName: formatStudentName(student, { lastFirst: false }),
++    // Last name first, as the assignment rows beside it write it. The resolved
++    // human name (googleName and first/last included), or "Name unavailable"
++    // — never the id. The row keeps studentId beside it.
++    studentName: formatStudentName(student),
+     goal: goalsByStudentId[student.id]
+       // A student whose plan has not been built yet still needs a row, so the
+       // teacher sees "not started" rather than a student who has vanished.
+diff --git a/tests/platform/teacherSurfaceStudentIdentity.test.mjs b/tests/platform/teacherSurfaceStudentIdentity.test.mjs
+index be7c2bf510df1afef19e99fbfa74a0c31fee2275..7e38528d00dabdd00546f9c6b83e3d3b8e92c604 100644
+--- a/tests/platform/teacherSurfaceStudentIdentity.test.mjs
++++ b/tests/platform/teacherSurfaceStudentIdentity.test.mjs
+@@ -129,8 +129,9 @@ test('a legacy snapshot that stored the id as the name reads as unavailable; a c
+ test('weekly Path gradebook rows name every student, including googleName-only ones', () => {
+   const rows = weeklyPathGradebookRows({ students: ROSTER, now: AFTER_DUE });
+   const nameOf = (id) => rows.find((row) => row.studentId === id).studentName;
+-  assert.equal(nameOf('900101'), 'Rowan Exampleton');
+-  assert.equal(nameOf('900102'), 'Quinn Samplewood');
++  // Last name first, as the assignment table above the panel writes them.
++  assert.equal(nameOf('900101'), 'Exampleton, Rowan');
++  assert.equal(nameOf('900102'), 'Samplewood, Quinn');
+   assert.equal(nameOf('900103'), STUDENT_NAME_UNAVAILABLE);
+   assert.equal(nameOf('900104'), STUDENT_NAME_UNAVAILABLE);
+   rows.forEach((row) => assertNotAnId(row.studentName, 'weekly Path row'));
