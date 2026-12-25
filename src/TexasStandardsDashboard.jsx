@@ -19,7 +19,7 @@ import { legacyPerformanceTone, toneChip } from './platform/profile/performanceT
 import { itemsForClass } from './platform/mastery/itemsForClass.js';
 import { compareStudentsByName, formatStudentName, studentIdLabel } from './platform/studentName.js';
 import {
-  SERVER_RECORD_EXPORT_HEADERS, SERVER_RECORD_LABEL, SERVER_RECORD_NAME, SERVER_RECORD_NOTE, SERVER_RECORD_SOURCES,
+  SERVER_RECORD_CELL_NAME, SERVER_RECORD_EXPORT_HEADERS, SERVER_RECORD_LABEL, SERVER_RECORD_NAME, SERVER_RECORD_NOTE, SERVER_RECORD_SOURCES,
   serverRecordCellText, serverRecordCodes, serverRecordExportCells, serverRecordFor, serverRecordsByStudentId,
 } from './platform/mastery/serverMasteryRecord.js';
 import { fetchTeacherServerMastery } from './platform/mastery/teacherServerMasteryReads.js';
@@ -458,7 +458,7 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments 
                           {/* The server's record (F4), its own line, never combined with the assignment number above. */}
                           {serverRecordFor(serverRecords, student.id, code) && (
                             <div data-mathmaster-record title={`${SERVER_RECORD_LABEL}: ${serverRecordCellText(serverRecordFor(serverRecords, student.id, code))}, ${serverRecordFor(serverRecords, student.id, code).items} items`} style={{ marginTop: 4, paddingTop: 3, borderTop: '1px dashed var(--mm-border-soft)', color: 'var(--mm-primary-text)', fontSize: 'calc(10 * var(--mm-px))', fontWeight: 700 }}>
-                              Record {serverRecordCellText(serverRecordFor(serverRecords, student.id, code))}
+                              {SERVER_RECORD_CELL_NAME}: {serverRecordCellText(serverRecordFor(serverRecords, student.id, code))}
                             </div>
                           )}
                         </td>
@@ -470,7 +470,10 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments 
             </table>
           </div>
 
-          <aside style={{ flex: '0 1 280px', minWidth: 'min(100%, 280px)', boxSizing: 'border-box', padding: '14px', border: '1px solid var(--mm-tint-border)', borderRadius: '10px', background: 'var(--mm-surface)' }}>
+          {/* The card stays on the screen beside whichever name is pressed: in a long class it sat beside the top
+              of the list, screens above the name, and pressing a name seemed to do nothing. Taller than the
+              screen, it scrolls inside itself. Under the matrix on a narrow screen it is where it was. */}
+          <aside data-selected-student-card style={{ position: 'sticky', top: '12px', maxHeight: 'calc(100vh - 24px)', overflowY: 'auto', flex: '0 1 280px', minWidth: 'min(100%, 280px)', boxSizing: 'border-box', padding: '14px', border: '1px solid var(--mm-tint-border)', borderRadius: '10px', background: 'var(--mm-surface)' }}>
             {selectedStudent ? (
               <>
                 <h3 style={{ margin: 0 }}>{formatStudentName(selectedStudent)}</h3>

@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 import {
-  SERVER_RECORD_EXPORT_HEADERS, SERVER_RECORD_LABEL, SERVER_RECORD_NOTE, SERVER_RECORD_SOURCES, serverRecordCellText, serverRecordCodes,
+  SERVER_RECORD_CELL_NAME, SERVER_RECORD_EXPORT_HEADERS, SERVER_RECORD_LABEL, SERVER_RECORD_NOTE, SERVER_RECORD_SOURCES, serverRecordCellText, serverRecordCodes,
   serverRecordExportCells, serverRecordFor, serverRecordsByStudentId,
 } from '../../src/platform/mastery/serverMasteryRecord.js';
 import { executableSource } from './helpers/sourceContract.mjs';
@@ -46,6 +46,9 @@ test('the dashboard loads the record itself, with the rules\' own query, and sho
   assert.match(dashboard, /loadServerMastery = fetchTeacherServerMastery/);
   // Its own line in each cell, under the assignment number; the record-only student named; its own card section.
   assert.match(dashboard, /data-mathmaster-record title=/);
+  // The line names the work it counts (row 609): "Record 100% · Secure" under "Insufficient Evidence" read as a second verdict.
+  assert.match(dashboard, /\{SERVER_RECORD_CELL_NAME\}: \{serverRecordCellText\(serverRecordFor\(serverRecords, student\.id, code\)\)\}/);
+  assert.equal(SERVER_RECORD_CELL_NAME, 'With My Path and tests');
   assert.match(dashboard, /No assignment evidence · \{SERVER_RECORD_NAME\} on \{recordCount\}/);
   assert.match(dashboard, /data-mathmaster-record-card/);
   // The three exports carry it, each as its own columns or section.
