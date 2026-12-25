@@ -302,7 +302,7 @@ On main `ec2d0ec5700a`, in this order, from `slice-patches/after-997/` on this b
 | --- | --- | --- | --- | --- |
 | `MATH-SIGNS-IN-WORDS.patch` | `cda053e954509b65f9edbc23eadcf5d26da404f7e4824e8b9075a6e92ce617b2` | `bad27741dc2f5777b947a99e7f5ee9c39fc5c09e` | Q530 | TAKE, nothing owed |
 | `MASTERY-LEAVES-OUT-UNANSWERED.patch` | `d2a62e52a7bf14bda81a7491ec36c61286f14dcc85b76493f94a9ba4de2040d4` | `1c600d52d0128c00422c6881552b85948c34bc68` | Q530 | TAKE, nothing owed |
-| `REFUSED-SETTINGS-IN-WORDS.patch` | `850aa27aa2a3c7dcbf96fce0fe859132e092d55baf4c5d936fa24ad2a4a6a4ef` | `1b01a2b711f3cb083dd074b51fe1adf3414d23ae` | Q530 | TAKE, nothing owed |
+| `REFUSED-SETTINGS-IN-WORDS.patch` | `850aa27aa2a3c7dcbf96fce0fe859132e092d55baf4c5d936fa24ad2a4a6a4ef` | `1b01a2b711f3cb083dd074b51fe1adf3414d23ae` | Q530 | TAKE on the cut before; the one test file changed since is not read yet |
 | `BELL-SCHEDULE-SAYS-NOT-SAVED.patch` | `617be66eabcea59859aa001315daa8ca8525733d78fb2e69d89ef044cccfef03` | `74ecfbd78bc09cd1d7386cd5c5b4562486ac84f8` | Q530 | TAKE, nothing owed |
 
 ## Claims, 25 December 2026 (main `bbd2fce5a9fd`)
