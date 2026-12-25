@@ -4,30 +4,22 @@
 
 **LATE-ANSWER-MOVES and HOME-SAYS-LATE-ANSWERS-WAIT are pull request #991.** The owner said yes to its merge (Q479, Q484).
 
-**Ready to open, two pull requests:** [small decimals in eight tools, then empty answers](../../../slice-patches/place-7-second/README.md),
-for main `bbd2fce5a9fd`. Audited; the owner's yes is Q522 to Q524.
+**In the landing order:** [small decimals in eight tools (#1010), then empty answers](../../../slice-patches/place-7-second/README.md)
+(Q522 to Q524).
+
+**Ready to open after them, three pull requests:** [late answers on Home and the lists, our own lessons, and the empty-answer
+records](../../../slice-patches/place-7-third/README.md) (Q527 to Q529). Audited.
 
 Merged: [LATE-ANSWERS-ON-RESULTS](../../../slice-patches/LATE-ANSWERS-ON-RESULTS.md) (#994) and
 [the first eight of place 7](../../../slice-patches/place-7/README.md) (#1004).
 
-## Questions for the owner
+## Question for the owner
 
-Each is built and audited. 1 and 2 apply after the two above as cut. None merges before a yes.
+Built and audited. It does not merge before a yes.
 
-1. May student Home and the Assignments lists say "Waiting for your teacher" too, while a late answer waits? They still
-   say "Closed" or "Missing" where the results page (Q471) does not. It adds 249 bytes to student Home. The warning
-   before "Practice anyway" (Q494) sits on top of it. I recommend yes.
-   [LATE-ANSWERS-ON-LISTS](../../../slice-patches/LATE-ANSWERS-ON-LISTS.md),
-   [PRACTICE-WHILE-LATE-ANSWERS-WAIT](../../../slice-patches/PRACTICE-WHILE-LATE-ANSWERS-WAIT.md). No full run yet.
-2. May the two lessons replaced with our own questions merge? I recommend yes.
-   [OWN-LESSON-QUESTIONS](../../../slice-patches/OWN-LESSON-QUESTIONS.md),
-   [OWN-LESSON-EXAMPLES](../../../slice-patches/OWN-LESSON-EXAMPLES.md).
-3. May the count of stored empty attempts (read only) and the secure Test rule (switch off) merge? No screen changes.
-   I recommend yes. Patches 3 and 4 in [the older set](../../../slice-patches/after-polish-set-a/README.md); they need
-   their ledger records joined again.
-4. May five tools stop calling a part right after a miss when it was not marked right? No mark, score or try changes; the
-   words do (last row of the table below). I recommend yes. TOOL-FEEDBACK-SAYS-WHAT-IS-TRUE (`blank-submit/0001-…patch`,
-   audit ten: take). It needs its ledger records joined after the two above; no program line clashes.
+May five tools stop calling a part right after a miss when it was not marked right? No mark, score or try changes; the
+words do (last row of the table below). I recommend yes. TOOL-FEEDBACK-SAYS-WHAT-IS-TRUE (`blank-submit/0001-…patch`,
+audit ten: take). It needs its ledger records joined after the two above; no program line clashes.
 
 First load, downloaded, patch 1 over main `df50a21a8`: student Home 835 bytes less, teacher Home 850 less, sign in 12 more.
 
