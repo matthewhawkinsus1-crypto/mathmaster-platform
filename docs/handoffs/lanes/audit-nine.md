@@ -82,7 +82,7 @@ From the last-three-switches lane, on tree `62ee00308b54`; tree after both `e5c3
 
 ## A teacher's lesson and another teacher's class: five commits, TAKE
 
-**On main `bbd2fce5a9fd`:** the five apply unchanged, end tree `29aa7e16994d`. **Owed before they land:** the switch ledger, measured from main over all five in one step, exits 1 (6 hunks with no box, 28 records gone). Measured one commit at a time, as I did before, it exits 0. The TAKE of the code stands; the records are the lane's to mend. The three patches of the two entries above this one also apply unchanged, end tree `d73bdcb8bb94`, and that ledger exits 0 in one step.
+**On main `bbd2fce5a9fd`:** the five apply unchanged, end tree `29aa7e16994d`. **Owed before they land:** the switch ledger, measured from main over all five in one step, exits 1 (6 hunks with no box, 28 records gone). Measured one commit at a time, as I did before, it exits 0. The TAKE of the code stands; the records are the lane's to mend. A sixth patch, `38c391fe386d` (tree `ddf48778ef01`, ledger files only), makes the one-step check exit 0: **TAKE WITH ONE CHANGE.** Its six records must be box (a) with the owner's decision numbers, as 18 of the records they replace were. The three patches of the two entries above this one also apply unchanged, end tree `d73bdcb8bb94`, and that ledger exits 0 in one step.
 
 From the last-three-switches lane, on tree `62ee00308b54`; tree after them `665b268097be`. The first four were TAKE WITH CHANGES; the fifth makes both changes. The detail is with the lane by message.
 
