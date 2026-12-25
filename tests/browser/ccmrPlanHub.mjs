@@ -215,6 +215,16 @@ for (const device of VIEWPORTS) {
     await page.waitForTimeout(150);
     if (/\b0 matching course skills/.test((await measure(page)).text)) searching.push(`the example "${example}" finds nothing`);
   }
+  // Each match keeps inside the panel the box is in.
+  const outside = await box.evaluate((input) => {
+    const panel = input.closest('section');
+    const style = getComputedStyle(panel);
+    const right = panel.getBoundingClientRect().right - parseFloat(style.borderRightWidth) - parseFloat(style.paddingRight);
+    const rows = [...panel.querySelectorAll('div')].filter((row) => row.style.minHeight === '60px');
+    return { rows: rows.length, most: Math.round(Math.max(0, ...rows.map((row) => row.getBoundingClientRect().right - right))) };
+  });
+  if (!outside.rows) searching.push('no match on screen to measure');
+  if (outside.most > 0) searching.push(`a match sticks out of its panel by ${outside.most}px`);
   seen = await measure(page);
   check(`${device.name}/student-search`, seen, {}, searching);
   await box.scrollIntoViewIfNeeded();

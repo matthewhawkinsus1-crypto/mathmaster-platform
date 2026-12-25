@@ -61,3 +61,10 @@ test('an ACT number finds the skills that carry that number, and no others', () 
   });
   assert.ok(itemsFor('algebra1').some((item) => carries(item, 'F 502')) && itemsFor('algebra2').some((item) => carries(item, 'AF 502')), 'both numbers are there to be told apart');
 });
+
+test("the Path Simulator's search gives the same examples", () => {
+  const placeholderOf = (file, start) => readFileSync(new URL(`../../src/components/${file}`, import.meta.url), 'utf8').match(start)?.[1];
+  const student = placeholderOf('student/CCMRHub.jsx', /placeholder="(Try [^"]+)"/);
+  assert.ok(student);
+  assert.equal(placeholderOf('teacher/PathSimulator.jsx', /setCcmrStandardSearch\(event\.target\.value\)\}\s+placeholder="([^"]+)"/), student);
+});

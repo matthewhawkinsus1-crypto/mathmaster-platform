@@ -198,7 +198,7 @@ function SkillRow({ item, onPractise, showFramework = false, readOnly = false })
   return (
     <div
       style={{
-        display: 'block', width: '100%', textAlign: 'left', minHeight: 60,
+        display: 'block', width: '100%', boxSizing: 'border-box', textAlign: 'left', minHeight: 60,
         padding: '12px 14px', borderRadius: 12, marginBottom: 8,
         border: `2px solid ${style.border}`, background: style.background,
       }}

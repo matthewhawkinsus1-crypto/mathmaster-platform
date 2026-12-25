@@ -1132,7 +1132,7 @@ export default function PathSimulator({ assignments = [], teacherId = 'teacher',
                 <input
                   value={ccmrStandardSearch}
                   onChange={(event) => setCcmrStandardSearch(event.target.value)}
-                  placeholder="ACT F 502, SAT nonlinear functions, TSIA2 Algebraic Reasoning, ASVAB MK, or A.12C"
+                  placeholder="Try ASVAB MK or equations"
                   style={input}
                 />
               </label>

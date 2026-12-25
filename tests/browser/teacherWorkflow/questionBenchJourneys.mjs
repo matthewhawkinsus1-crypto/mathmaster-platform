@@ -88,9 +88,20 @@ for (const device of [
     check(/from 1 item$/.test(await why.innerText()), `${device.name}: an answer typed here reaches the simulated student`, await why.innerText());
     await shot('answered');
     const search = page.getByLabel(/Search CCMR standards/);
-    await search.fill('ASVAB MK');
-    await page.waitForTimeout(500);
-    check(await search.locator('xpath=ancestor::label/..').getByRole('button').count() > 0, `${device.name}: the exam skill search can be reached and finds something`);
+    await search.scrollIntoViewIfNeeded();
+    await shot('search');
+    const hint = await search.evaluate((input) => {
+      const style = getComputedStyle(input);
+      const pen = document.createElement('canvas').getContext('2d');
+      pen.font = style.font;
+      return { text: input.placeholder, needs: Math.ceil(pen.measureText(input.placeholder).width), room: Math.floor(input.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight)) };
+    });
+    check(hint.needs <= hint.room, `${device.name}: the exam skill search's examples are not cut off`, `${hint.needs}px in ${hint.room}px`);
+    for (const example of hint.text.replace(/^Try /, '').split(/, or |, | or /)) {
+      await search.fill(example);
+      await page.waitForTimeout(500);
+      check(await search.locator('xpath=ancestor::label/..').getByRole('button').count() > 0, `${device.name}: "${example}" finds something`);
+    }
     check(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1), `${device.name}: no sideways scroll`);
     for (let at = 1; at < offered.length; at += 1) {
       await questions.selectOption({ index: at });
