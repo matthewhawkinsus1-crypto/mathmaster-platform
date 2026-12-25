@@ -1677,7 +1677,7 @@ index 43d33432a..443c3e2ec 100644
  const week = buildScreens();
  const candidatesFor = (input = {}) => latePassCandidates({ assignments: ASSIGNMENTS, classId: CLASS_ID, classPeriod: 'Period 1', nowValue: NOW, studentId: STUDENT_ID, ...input });
 diff --git a/vite.config.js b/vite.config.js
-index 7f2a3d7a5..e9878b0d8 100644
+index 8e0843902..63bfe933d 100644
 --- a/vite.config.js
 +++ b/vite.config.js
 @@ -10,7 +10,7 @@ import { CLASSWORK_NOTES } from './functions/shared/learningDesignSwitches.mjs'
@@ -1687,9 +1687,9 @@ index 7f2a3d7a5..e9878b0d8 100644
 -import { STUDENT_HOME_ON_DEMAND } from './scripts/lib/studentHomeOnDemand.mjs'
 +import { NEW_STUDENT_VIEW_ON_DEMAND } from './scripts/lib/studentHomeOnDemand.mjs'
  import { CALCULATOR_TECHNIQUES } from './functions/shared/learningDesignSwitches.mjs'
+ import { PLANE_SPACE } from './functions/shared/learningDesignSwitches.mjs'
  
- /*
-@@ -92,7 +92,7 @@ export default defineConfig(() => {
+@@ -95,7 +95,7 @@ export default defineConfig(() => {
        alias: [
          { find: /^re2js$/, replacement: fileURLToPath(new URL('./src/platform/runtime/re2jsNotBundled.js', import.meta.url)) },
          // With the new student view on, today's Home is not in the first load. Off, there is no such alias.

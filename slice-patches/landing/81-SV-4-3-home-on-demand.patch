@@ -1018,7 +1018,7 @@ index 000000000..cbbd38607
 +  assert.equal(studentViewMayOpen({ search: '', storage: { length: 1, key: () => { throw new Error('blocked'); } } }), false);
 +});
 diff --git a/vite.config.js b/vite.config.js
-index 63274fbab..7f2a3d7a5 100644
+index 288bcf571..8e0843902 100644
 --- a/vite.config.js
 +++ b/vite.config.js
 @@ -10,6 +10,7 @@ import { CLASSWORK_NOTES } from './functions/shared/learningDesignSwitches.mjs'
@@ -1027,9 +1027,9 @@ index 63274fbab..7f2a3d7a5 100644
  import { NEW_STUDENT_VIEW } from './src/platform/student/newStudentViewSwitch.js'
 +import { STUDENT_HOME_ON_DEMAND } from './scripts/lib/studentHomeOnDemand.mjs'
  import { CALCULATOR_TECHNIQUES } from './functions/shared/learningDesignSwitches.mjs'
+ import { PLANE_SPACE } from './functions/shared/learningDesignSwitches.mjs'
  
- /*
-@@ -90,6 +91,8 @@ export default defineConfig(() => {
+@@ -93,6 +94,8 @@ export default defineConfig(() => {
        // tests/platform/firstLoadRe2jsAlias.test.mjs).
        alias: [
          { find: /^re2js$/, replacement: fileURLToPath(new URL('./src/platform/runtime/re2jsNotBundled.js', import.meta.url)) },
