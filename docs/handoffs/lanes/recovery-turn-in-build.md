@@ -2,6 +2,32 @@
 
 Newest first. Branch `claude/lane-recovery-turn-in-build`. Each entry names its own base.
 
+## 2026-12-25, 16:20 UTC: the owner said yes to O78, O79, O80 and O2; O80's fault is fixed; new cuts of all four
+
+**His yes:** "Yes to group 4 (Recommended)", the lanes lead's chat, 25 December, 16:00 UTC, as written on the lead's board (`claude/lanes-lead`, `docs/handoffs/lanes-lead.md`, OWNER'S ANSWERS). Read there, not heard here. The ledger rows and notes now say so. The yes to merge is still asked by number.
+
+Base: main `bbd2fce5a9fd`. Folder `slice-patches/on-bbd2fce5a/`. **Not READY yet:** proving runs and the audit.
+
+| Patch | sha256 | Tree |
+|---|---|---|
+| `O78-recovery-turn-in-cut-1.patch` | `21a065e11162f0b7b06d061838d5edd32c259ff8fca45481229ce94d36f2f103` | `b7ee5bb51313` |
+| `O79-recovery-review-heading.patch` | `e122227e7285ed642bdd48deed9f1caa7b49d0ad16d4e43b7e3492e67cf058a5` | `2ab12101479d` |
+| `O78-AND-O79-ONE-PULL-REQUEST.patch` | `89c0f5f13170cbd44bf9b4a69dbe04acc37d5c62758b14c6490ddd32075b6ca2` | `8db86d2a7389` |
+| `O78-O79-AND-O2-ONE-PULL-REQUEST.patch` | `0165d2fe8c65f9a7c9c3a015fad9bca6adb0b06732275afaa56f7916d68cbff1` | `dfc04353ce47` |
+| `O2-recovery-limit-ON-TOP-OF-O78-AND-O79.patch` | `426cc3da6e23f5700dcb96e2865a79e2dc9381bfc65e233851ca61f17f47b157` | `dfc04353ce47` |
+| `O80-recovery-unsaved-answer-ALONE.patch` | `7a851a7230c0cbcc121b8bf781c8824828937b32d53fb15da589ac99d819ba3c` | `99c67b9b0840` |
+| `O80-recovery-unsaved-answer-ON-TOP-OF-O78-O79-AND-O2.patch` | `2f2f40c8c23d289f4661ac85610837b7f5420a15b8953450916930e169847ca4` | `6a5a6b4e5978` |
+
+**All older forms of these four are void,** moved to `held/older-form/`.
+
+- **O80 was wrong, and audit one found it.** Save 3, change to 99, change back to 3: 99 was handed in. And a finished answer left by Back was not saved. Both are fixed, and both are in a new browser journey, "unsavedBack": 16 of 16 checks at 1366 and 390 (rig `4d671f00d`; the script saves, types 99, waits 1.6 s, sets the page hidden and visible again for question 2, types the saved answer back, finishes question 3 and presses Back at once). With the old code back it goes red: 40, not 100.
+- **Also closed, found while fixing it:** an answer left on one Chromebook could have been written over a newer one saved on another, as the first page closed again. What is saved for the student is now dated when they typed it.
+- **How:** `QuestionEngine.jsx` gets one optional signal (the submitted answer is on the screen again) that only the Recovery page passes. 16 breaks of the code each turn a test red. The engine's own line numbers are outside #1005's.
+- **O80 waits for #1005 to land,** by the lead's ruling, and is then cut again. In one step together with O78 it needs one ledger record joined; that is done in that cut.
+- **O78 changed in its test only:** its server test cleaned up by an id that merely contains its prefix, which main has refused since today (`integrationCleanupOwnDocuments.test.mjs`). My earlier list of 258 files did not hold that test; a wider run found it. No product line changed.
+- **Emulators on the earlier end tree** `b281b74f0e86`: Recovery 39 of 39, district jobs 15 of 15, rules 483 of 483. No server file has changed since; Recovery's run again, because its test changed.
+- **Everything joined with cut 10, the gradebook words and the plain words** (3,913 tests): one red, the clean-up above; the rest passed. Those three are not in the digest, so they are still owner-gated.
+
 ## 2026-12-25, 15:53 UTC: the rest of what this lane held is on today's main: three more patches
 
 Base: main `bbd2fce5a9fd`. All in `slice-patches/held/`, all owner-gated (words), all sent to audit one. **Not READY yet:** the proving runs are going.
@@ -11,7 +37,7 @@ Base: main `bbd2fce5a9fd`. All in `slice-patches/held/`, all owner-gated (words)
 | Cut 10 (polish row 369): `OWNER-GATED-cut-10-assignment-page-working-now-ON-bbd2fce5a.patch` | `5b36523844b6bb04f8c74dc2d02f1db251f3cfa79ab33402d31ecfa09d9707a5` | `e500a4da1bdd` | May the assignment's panel say "Checking who is working now…" until it knows? |
 | Gradebook words, cuts 2, 4 and 5 as one: `OWNER-GATED-GRADEBOOK-WORDS-cuts-2-4-5-ONE-PULL-REQUEST-ON-bbd2fce5a.patch` | `7a4d494c2446ed0b73e8c5c56f30b1ce4d1c69d9d41581c672d02b9fe68c6f17` | `bfc3414fa166` | May a student's Details show their own answers after a Recovery, a closed lesson say "Closed", and each part of the lesson have a heading? |
 | **New:** Recovery in plain words (polish rows 114, and 91 for its Recovery sentence): `OWNER-GATED-RECOVERY-PLAIN-WORDS-ON-bbd2fce5a.patch` | `72b82d986ec05a4b8fbebaa0e44e76b80cda118f59160f067ef4b4003d1f97b1` | `4fe9a94e8505` | May "Question Family" read "MathMaster makes fresh versions of this question"? |
-| The same, for after the Recovery set and cut 6: `OWNER-GATED-RECOVERY-PLAIN-WORDS-ON-TOP-OF-THE-RECOVERY-SET-AND-CUT-6-ON-bbd2fce5a.patch` | `d8b99a1858d2d218a2d28a0653298a5b79b1c91d896b353bab8d01616dbf8080` | `27c4b7529075` | the same |
+| The same, for after the Recovery set and cut 6: `OWNER-GATED-RECOVERY-PLAIN-WORDS-ON-TOP-OF-O78-O79-AND-O2-ON-bbd2fce5a.patch` | `8051e0c3883130bd80ae206881c29588cfdbdba8bd24a9d1797705729e6a1452` | (cut again 25 December) | the same |
 
 - The first three go on main in any order, alone or together (together: tree `999c3a003117`). The first two also go on top of the Recovery set as they are. Everything this lane holds, joined: tree `db0d04d03815`; ledger from main in one step 0, order test and all 13 changed test files 144 of 144.
 - **What changed in the gradebook cuts since the last form:** joined on main's new table, and the mark for a waiting Recovery says "Grade Export", as the menu does.
