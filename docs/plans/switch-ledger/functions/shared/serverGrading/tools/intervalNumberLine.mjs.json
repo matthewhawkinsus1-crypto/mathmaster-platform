@@ -1,5 +1,4 @@
 [
 {"key":"3df15610dabbfb0d","at":"+91,11","box":"b","what":"Behind PLACE_A_POINT (functions/shared/placePointSwitch.mjs), false: Number Line and Intervals takes a place-a-point mode. Off, the server refuses the mode and the browser build has no new file and no new byte. No question in either bank uses it. Proof: tests/platform/placePointSwitchedOff.test.mjs and placePointOnTheLine.test.mjs."},
-{"key":"48064596d2427a3b","at":"+26","box":"c","what":"BLANK-SUBMIT: the code that binds a tool's graders moves to its own file, which loads with a question and not with Home"},
-{"key":"ea78f8254d3c4797","at":"+27,2","box":"b","what":"Behind PLACE_A_POINT (functions/shared/placePointSwitch.mjs), false: Number Line and Intervals takes a place-a-point mode. Off, the server refuses the mode and the browser build has no new file and no new byte. No question in either bank uses it. Proof: tests/platform/placePointSwitchedOff.test.mjs and placePointOnTheLine.test.mjs."}
+{"key":"ed1c8a07baceec51","at":"+26,3","box":"b","what":"Two parts meet in these lines. BLANK-SUBMIT: bindToolGrader comes from its own file, no behaviour change. Behind PLACE_A_POINT (functions/shared/placePointSwitch.mjs), false: Number Line and Intervals takes a place-a-point mode; off, the server refuses it. Proof: tests/platform/placePointSwitchedOff.test.mjs"}
 ]
