@@ -809,7 +809,13 @@ Folder `slice-patches/student-screens/set-three-ec2d0ec5/`, applied in number or
 - **Tests edited (01):** four expected sentences, "practise other skills" to "practice other skills": `sectionRecoveryDoor.test.mjs` line 183; `studentRecoveryDiscovery.test.mjs` lines 267, 484, 495.
 - **Left, with the reason:** rows 256 (exit ticket part) and 531 share files with #1005; row 325 is in code every page loads first.
 
-### On #1013's head, `3ddc815015ae` (25 December, 18:50 UTC): all that was left of this lane is cut. NOT READY YET
+### On #1013's head, `3ddc815015ae` (25 December, 18:50 UTC): all that was left of this lane is cut. APPROVED 01 TO 10: READY (19:50 UTC)
+
+**#1013's head moved to `6a770f227557` (one line of one integration test).** All twenty-four apply there with the same sha256, ledger 0 in one step. Trees on it: after the first eight `67497a5844ab`, after approved 10 `4919f94b5196`, then 11 `4311d0052dd0`, 12 `8c850c266fa1`, 13 `57357d4e0506`, 14 `0259d51a73b3`. The trees in the table are on `3ddc815015ae`.
+
+**The audit (19:40 UTC):** TAKE on approved 01 to 10; TAKE on 11, 12 and 13 once the owner has said yes to what each waits for; 14 goes back to it, because it was cut again. **07 and 08 land together:** one ledger record serves both, so 08's step alone fails the ledger and the whole set passes.
+
+**`polish-screens` and the jobs that open the changed screens, on `b87ba8ea9715`** (01 to 10 on the ten READY; since then one test file and one note changed, no product line): 6 asked, 6 ran, 6 passed, 112 commands: `polish-screens` 58, `browser-accessibility-keyboard-and-names` 25, `pass3-student-screens-2` 20, `student-teaching` 7, `submit-and-finish` 1, `pass3-test-cycle-lifecycle` 1. The rig was `308fa23a5` with the audited `RIG-MADE-UP-ADMINISTRATOR.patch`; no alarm.
 
 Base by the lanes lead's note of 18:40 UTC: pull request #1013, commit `3ddc815015ae15e78e2d525cc786ba8148faa0cb`, tree `5093e2820604`. It holds #1003 and #1005. **Order: the eight READY (`ready-ec2d0ec5/`), 01 and 02 of `set-three-ec2d0ec5/` (all ten with the same sha256; trees `8a5539e23fd2`, `e5b00751a1b6`), then `on-1013/approved/`, then `on-1013/waits-for-the-owner/`.** Ledger from the base over the ten and the ten approved, in one step: 0; over all twenty-four: 0; order test 14 of 14 after each.
 
@@ -828,14 +834,14 @@ Base by the lanes lead's note of 18:40 UTC: pull request #1013, commit `3ddc8150
 | 11-WORDS-START-AT-THE-LEFT | `4d723cd3c82748f06bf84d5081cf78b6988d3c45cdd4ee66f503d66e704c8c69` | `063e2a9adc84` | group 14, S8, but for 18px of space |
 | 12-ROW-210-ROUND-NOT-DRAWN | `c687f43bd5c39967aacb82b7ade691bc8699bb48b3e915beaa008f2a65429eab` | `dfefdf70079d` | group 14, S4, but for the red label |
 | 13-ROW-286-NO-GRAPH-PRAISED | `20400fba0d105b988325651f0e1214b10374053a077ef54436063ec70b98a09e` | `9423ffa6b9ff` | OWNER-GATED |
-| 14-ROW-261-PHONE-DIGIT-PAD | `fc69cdbfaf5ec0667e2810860548a3b5591ba5f4682426af44623229ccf959ed` | `092a42d59728` | OWNER-GATED |
+| 14-ROW-261-PHONE-DIGIT-PAD | `8317c03542f311722ca6be4b60b84163fd8fb6c1a094be19004fb81695da42d8` | `da33c2e79d29` | OWNER-GATED |
 
 - **Joined by hand:** 04 (the words are also what a screen reader is told now), 05 (its browser check only), 06 (one line of the Enter list, one test line), 10 (#1003's own sentences spelled the American way too). In 08 two ledger records became one. The rest: ledger records only.
 - **11, 12:** the owner said yes to S8 and S4; the lanes lead asks him about the one thing each does beyond its line. **13:** asked at 17:56 UTC.
-- **14, new, row 261:** on a phone held upright the keypad's digits run "7 8 9 4 5 6" on one row and "1 2 3 0" on the next. They become a number pad, three to a row, the other keys beside and under it. No key, name, size or order of keys changes. Question: "On a phone, may the number keys under an answer box stand as on a calculator: 7 8 9, 4 5 6, 1 2 3, 0? Yes or no." Pictures follow with its browser check.
+- **14, new, row 261, cut again at 19:50 UTC:** on a phone held upright the keypad's digits run "7 8 9 4 5 6" on one row and "1 2 3 0" on the next. They become 7 8 9 over 4 5 6 over 1 2 3, with 0, the point and the comma at the ends of those rows. The first cut put 0 under them; a picture at 360 by 740 showed it below the edge of the keypad, which scrolls there. Now 0 is in sight, and the keypad is as tall as today under all eight kinds of answer box at 390, 360 and 320 wide. One thing less good than today: ( and ) no longer always stand side by side. `mathKeypadToolbar.mjs` and `keyboardPhoneJourneys.mjs` exit 0. Pictures: `slice-patches/student-screens/on-1013/pictures/`. Question: "On a phone, may the number keys under an answer box stand as on a calculator: 7 8 9 over 4 5 6 over 1 2 3, with 0 beside the 3? Yes or no."
 - **10 was cut a second time (19:10 UTC), and 11 to 14 now stand on it.** The first cut turned `teacherReadsTheStudentsPath.test.mjs`, which came with #1003, red in two places. It quotes three sentences with "practise". **Test edited:** lines 125, 180 and 182, that word only, to "practice". Nothing else moved but this patch's own note: the product lines are those of `b87ba8ea9715`.
 - 428 platform and tools test files that name a changed file, on the first cut of all twenty-four (`7dbaf65239a8`): 4,633 run, 4,631 passed, those 2 failed. On the second cut the file passes, 7 of 7; the other 427 were not run again.
-- Running: `polish-screens` and five jobs that open the changed screens, on `b87ba8ea9715` (the same product lines as `008adc131e30`).
+- Running: `polish-screens` and four jobs on all twenty-four, on the new head, `0259d51a73b3`.
 
 ## Polish notes
 
