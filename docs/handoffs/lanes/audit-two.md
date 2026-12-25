@@ -275,6 +275,8 @@ Tried on this tree: the whole check green, 13 kinds pressed.
 
 Tried: green, and red with the comparison taken out.
 
+**Is anything done twice, now that the base closes the button too?** No. The base decides that the side list's copy is off; the patch only changes how it is off while nothing is entered, from skipped to reached and answering. The tool's own button is `visibility: hidden` in Work View, so Tab cannot land on it as well. The page then holds two places that can speak, one for each button, but on all 30 kinds a press was answered once, by one of them.
+
 My three other faults in the new lines are red as the tests stand. Near tests of the set 173, of ONE-SUBMIT 74, 0 fail. The grey of the closed button is now the base's look for the tool's own button, as I wrote before.
 
 **The eleven:** the same file. Near tests 98, 0 fail.
