@@ -1,0 +1,317 @@
+diff --git a/docs/plans/switch-ledger/notes/new-view-names-and-buttons.md b/docs/plans/switch-ledger/notes/new-view-names-and-buttons.md
+new file mode 100644
+index 000000000..67ca145b0
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/new-view-names-and-buttons.md
+@@ -0,0 +1,15 @@
++# The new teacher view's old pages take its names and buttons (polish walk rows N1 and N3)
++
++Box **a**: the owner said yes on 24 December 2026 (Q503), with pictures before a merge. Only the new teacher view changes.
++
++- The Gradebook, Mastery and Schedule are titled as their tabs. Contact's title waits: its file is being changed for a privacy fix.
++- Contact's second row of buttons no longer repeats the Failure notices tab. Contacts and Message a family stay.
++- No picture character on the headings and lines of Points & passes, the Gradebook and Assignments, or in the search box, which Library shares.
++- Points & passes' purple buttons and the Gradebook's blue Details are the view's own buttons.
++- "Select all 7", with "(including folded groups)" small beside it.
++
++The Gradebook and Schedule titles are drawn by the new view (`newViewScreens.jsx`), so nothing is added to a first load.
++
++The classic view keeps every word, picture and button: 36 of its screens, two sizes, light and dark, are the same pixel for pixel. The old words stay in the page for it, under `.mm-classic-only`, which the new view hides.
++
++Held by the `names` journey in `tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs`.
+diff --git a/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json b/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
+index c5877f081..3db89c813 100644
+--- a/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
++++ b/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
+@@ -8,6 +8,7 @@
+ {"key":"4a7ef48ac63084bc","at":"+357,2","box":"a","what":"The new view only (html[data-teacher-view]): the page is titled as its tab; the classic view keeps its title"},
+ {"key":"4b93550456f4aeff","at":"+519,4","box":"a","what":"Item Analysis shows a dash where nobody has answered, for the owner's yes (notes/teks-item-analysis-no-false-zero.md)"},
+ {"key":"4cc603818c52a5cc","at":"+227,0","box":"a","what":"TEKS & Mastery opens on the course of the class it shows, for the owner's yes (notes/teks-opens-on-class-course.md)"},
++{"key":"65b2bd94d9c214d5","at":"+345","box":"a","what":"Q503, new teacher view only (classic is unchanged): Mastery is titled as its tab; notes/new-view-names-and-buttons.md"},
+ {"key":"66845018766a8833","at":"+156,2","box":"a","what":"TEKS & Mastery opens on the course of the class it shows, for the owner's yes (notes/teks-opens-on-class-course.md)"},
+ {"key":"6718472ff69b01c6","at":"+178,2","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
+ {"key":"6a4dedb7e0a38418","at":"+158,0","box":"a","what":"TEKS & Mastery opens on the course of the class it shows, for the owner's yes (notes/teks-opens-on-class-course.md)"},
+diff --git a/docs/plans/switch-ledger/src/app/teacher/assignmentsTabView.jsx.json b/docs/plans/switch-ledger/src/app/teacher/assignmentsTabView.jsx.json
+index 770f8d21e..1b52d6842 100644
+--- a/docs/plans/switch-ledger/src/app/teacher/assignmentsTabView.jsx.json
++++ b/docs/plans/switch-ledger/src/app/teacher/assignmentsTabView.jsx.json
+@@ -16,6 +16,7 @@
+ {"key":"a60469f1b4a92ca3","at":"+339","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+ {"key":"c03d9008a4f2b142","at":"+72","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on: the shared filter, and plain words in place of internal badges. nv is null in the classic view, which draws the same card and filter line as before"},
+ {"key":"c344a58e7493e872","at":"+187","box":"a","what":"NEEDS THE OWNER'S YES, not yet given: a visible change. Library, Assign to class, with a class selected: the lesson being assigned stays in the Assignments list until its class and date boxes are closed, and is counted there; before, the list was empty. Test: tests/browser/teacherWorkflow/journeys.mjs, journey L"},
++{"key":"c9291a8ba950f630","at":"+184","box":"a","what":"Q503, new teacher view only (classic is unchanged): \"Select all\" is plain, with the folded groups small beside it; notes/new-view-names-and-buttons.md"},
+ {"key":"cfb2bb48978f4f02","at":"+368","box":"a","what":"NEEDS THE OWNER'S YES, not yet given: a visible change. Library, Assign to class, with a class selected: the lesson being assigned stays in the Assignments list until its class and date boxes are closed, and is counted there; before, the list was empty. Test: tests/browser/teacherWorkflow/journeys.mjs, journey L"},
+ {"key":"d860a607c523aada","at":"+138,3","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on: the shared filter, and plain words in place of internal badges. nv is null in the classic view, which draws the same card and filter line as before"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/app/teacher/newViewScreens.jsx.json b/docs/plans/switch-ledger/src/app/teacher/newViewScreens.jsx.json
+index 6522f842b..81d7f8d66 100644
+--- a/docs/plans/switch-ledger/src/app/teacher/newViewScreens.jsx.json
++++ b/docs/plans/switch-ledger/src/app/teacher/newViewScreens.jsx.json
+@@ -4,6 +4,7 @@
+ {"key":"29c3803b19f0edae","at":"+200,13","box":"a","what":"NEEDS THE OWNER'S YES. New view only: draws Setup, Class settings"},
+ {"key":"4d6266573b62d6be","at":"+138","box":"c","what":"The same Late Pass panels and class record, found by the screen that draws them instead of handed over by the workspace"},
+ {"key":"56f65c3429527990","at":"+163","box":"c","what":"The same Late Pass panels and class record, found by the screen that draws them instead of handed over by the workspace"},
++{"key":"5deefdbc7c7c1e2c","at":"+119,4","box":"a","what":"Q503, new teacher view only (classic is unchanged): the Gradebook and Schedule are titled as their tabs; notes/new-view-names-and-buttons.md"},
+ {"key":"655f40cabc68c5d3","at":"+32,4","box":"a","what":"NEEDS THE OWNER'S YES. New view only: draws the Assignments filter"},
+ {"key":"8e0d224d292d79a4","at":"+96","box":"a","what":"NEEDS THE OWNER'S YES. New view only: draws Class, Attendance"},
+ {"key":"9b8291be5cdbad7e","at":"+23","box":"a","what":"NEEDS THE OWNER'S YES. New view only: draws Setup, Class settings"},
+diff --git a/docs/plans/switch-ledger/src/components/rewards/ClassRewardCatalogEditor.jsx.json b/docs/plans/switch-ledger/src/components/rewards/ClassRewardCatalogEditor.jsx.json
+new file mode 100644
+index 000000000..7ba76bbb0
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/rewards/ClassRewardCatalogEditor.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"c4f2c240c36701f7","at":"+225","box":"a","what":"Q503, new teacher view only (classic is unchanged): no picture character on the heading or line; notes/new-view-names-and-buttons.md"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/rewards/LatePassClassLine.jsx.json b/docs/plans/switch-ledger/src/components/rewards/LatePassClassLine.jsx.json
+new file mode 100644
+index 000000000..35a6fd2ed
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/rewards/LatePassClassLine.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"d46ffb2d344af27d","at":"+28","box":"a","what":"Q503, new teacher view only (classic is unchanged): no picture character on the heading or line; notes/new-view-names-and-buttons.md"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/rewards/LatePassClassSettings.jsx.json b/docs/plans/switch-ledger/src/components/rewards/LatePassClassSettings.jsx.json
+new file mode 100644
+index 000000000..5a2122f42
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/rewards/LatePassClassSettings.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"e50be9515f4237c8","at":"+103","box":"a","what":"Q503, new teacher view only (classic is unchanged): no picture character on the heading or line; notes/new-view-names-and-buttons.md"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/ParentContactCenter.jsx.json b/docs/plans/switch-ledger/src/components/teacher/ParentContactCenter.jsx.json
+index 440bf6d76..37e9aa380 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/ParentContactCenter.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/ParentContactCenter.jsx.json
+@@ -4,5 +4,6 @@
+ {"key":"addb4353349c06a0","at":"+181","box":"a","what":"Parent Contacts' form lines up, for the owner's yes (notes/parent-contacts-form.md)"},
+ {"key":"b91a89787ad30e2b","at":"+142","box":"a","what":"Parent Contacts' form lines up, for the owner's yes (notes/parent-contacts-form.md)"},
+ {"key":"b91a89787ad30e2b#2","at":"+150","box":"a","what":"Parent Contacts' form lines up, for the owner's yes (notes/parent-contacts-form.md)"},
++{"key":"e6df69f9bb762020","at":"+139","box":"a","what":"Q503, new teacher view only (classic is unchanged): Contact's buttons do not repeat the Failure notices tab; notes/new-view-names-and-buttons.md"},
+ {"key":"f8fb4a0b5df6947c","at":"+27,3","box":"a","what":"Parent Contacts' form lines up, for the owner's yes (notes/parent-contacts-form.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/next/teacherNext.css.json b/docs/plans/switch-ledger/src/components/teacher/next/teacherNext.css.json
+index 85965b3fd..992c767e7 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/next/teacherNext.css.json
++++ b/docs/plans/switch-ledger/src/components/teacher/next/teacherNext.css.json
+@@ -4,7 +4,9 @@
+ {"key":"1fa6ecd8310daad5","at":"+109,7","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. On an upright iPad every screen starts at the top, and the tabs are all in sight up to 1240px"},
+ {"key":"269254bee724a936","at":"+19","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. On an upright iPad every screen starts at the top, and the tabs are all in sight up to 1240px"},
+ {"key":"70aa0f523ee26043","at":"+302,159","box":"a","what":"The new view only, and only where the system asks for less motion: Opening shows at once"},
++{"key":"71ec545ff7bdf173","at":"+446,15","box":"a","what":"Q503, new teacher view only (classic is unchanged): old words and picture characters are hidden and the buttons are this view's own; notes/new-view-names-and-buttons.md"},
+ {"key":"805c2d1a37aee137","at":"+15,3","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. On an upright iPad every screen starts at the top, and the tabs are all in sight up to 1240px"},
++{"key":"9e5eee662ae191a1","at":"+437","box":"a","what":"Q503, new teacher view only (classic is unchanged): old words and picture characters are hidden and the buttons are this view's own; notes/new-view-names-and-buttons.md"},
+ {"key":"cc4735338bb2c4ec","at":"+272","box":"a","what":"The new view only: whole grid headings, the note on Home, the Opening line, and no menus on paper"},
+ {"key":"d6e54342a0c1e82c","at":"+123","box":"a","what":"NEEDS THE OWNER'S YES. New view only (tn- class): the build line in the account menu"}
+ ]
+diff --git a/src/TexasStandardsDashboard.jsx b/src/TexasStandardsDashboard.jsx
+index 536d38f58..365cbaedc 100644
+--- a/src/TexasStandardsDashboard.jsx
++++ b/src/TexasStandardsDashboard.jsx
+@@ -356,7 +356,7 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments
+     <div data-screen="mastery" style={{ padding: '18px', border: '1px solid var(--mm-border-soft)', borderRadius: '12px', background: 'var(--mm-surface)' }}>
+       <div style={{ display: 'flex', justifyContent: 'space-between', gap: '14px', flexWrap: 'wrap', alignItems: 'flex-start' }}>
+         <div>
+-          <h2 style={{ margin: 0 }}>Texas Math TEKS & Mastery</h2>
++          <h2 style={{ margin: 0 }}><span className="mm-classic-only">Texas Math TEKS & </span>Mastery</h2>
+           <p style={{ margin: '5px 0 0', color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))', maxWidth: '720px' }}>
+             Course-aware TEKS evidence, DOK, instructional difficulty, vertical prerequisite support, and estimated instructional performance. Estimates are not official STAAR scores.
+           </p>
+diff --git a/src/app/teacher/assignmentsTabView.jsx b/src/app/teacher/assignmentsTabView.jsx
+index c0a5df820..c6d0d3083 100644
+--- a/src/app/teacher/assignmentsTabView.jsx
++++ b/src/app/teacher/assignmentsTabView.jsx
+@@ -181,7 +181,7 @@ export function renderAssignmentsTab(scope) {
+                       return next;
+                     })}
+                   />
+-                  Select all {visibleAssignmentIds.length}{assignmentListIsFiltered ? ' shown' : ' (including folded groups)'}
++                  <span>Select all {visibleAssignmentIds.length}{assignmentListIsFiltered ? ' shown' : <span className="mm-beside"> (including folded groups)</span>}</span>
+                 </label>
+               )}
+ 
+diff --git a/src/app/teacher/newViewScreens.jsx b/src/app/teacher/newViewScreens.jsx
+index 9411cffbe..1a1c6e69f 100644
+--- a/src/app/teacher/newViewScreens.jsx
++++ b/src/app/teacher/newViewScreens.jsx
+@@ -116,6 +116,10 @@ export default function NewViewScreens({ w, part = null, given = null }) {
+   const openStudentWork = (classId, assignmentId, studentId) => handOff.openGradebookFor(classId, assignmentId, studentId);
+   return (
+     <Suspense fallback={<p role="status" className="tn-opening">Opening…</p>}>
++      {/* The Gradebook and Schedule are the classic screens, drawn after this by the workspace. This title hides theirs (teacherNext.css .tn-tab-title). */}
++      {teacherTab === 'grades' && !screen && <h2 className="tn-tab-title">Gradebook</h2>}
++      {teacherTab === 'classes' && !screen && <h2 className="tn-tab-title">Schedule</h2>}
++
+       {screen === 'home' && w.home && (
+         <NewTeacherHome
+           homeProps={w.home}
+diff --git a/src/components/rewards/ClassRewardCatalogEditor.jsx b/src/components/rewards/ClassRewardCatalogEditor.jsx
+index 76846ff01..d6e178b88 100644
+--- a/src/components/rewards/ClassRewardCatalogEditor.jsx
++++ b/src/components/rewards/ClassRewardCatalogEditor.jsx
+@@ -222,7 +222,7 @@ function ClassCatalogEditorBody({ classId, className, ownerUid }) {
+ 
+   return (
+     <section aria-labelledby="class-reward-editor-heading" className="rw-card" data-qa="class-reward-editor">
+-      <h2 id="class-reward-editor-heading">🎁 Class rewards{className ? ` — ${className}` : ''}</h2>
++      <h2 id="class-reward-editor-heading"><span className="mm-classic-only">🎁 </span>Class rewards{className ? ` — ${className}` : ''}</h2>
+       <p className="rw-text">
+         Things you hand out in class that students buy with Class Points. They never change a grade or required work —
+         a reward that mentions homework, extra credit, a quiz or a test is refused. MathMaster checks the words you type,
+diff --git a/src/components/rewards/LatePassClassLine.jsx b/src/components/rewards/LatePassClassLine.jsx
+index ec65a317b..55d65e418 100644
+--- a/src/components/rewards/LatePassClassLine.jsx
++++ b/src/components/rewards/LatePassClassLine.jsx
+@@ -25,7 +25,7 @@ export default function LatePassClassLine({ classId }) {
+   if (!summary) return null;
+   return (
+     <p data-qa="late-pass-class-line" style={{ margin: '0 0 12px', color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))' }}>
+-      ⏰ {latePassClassLineWords(summary)}
++      {typeof document !== 'undefined' && document.documentElement.dataset.teacherView === 'new' ? latePassClassLineWords(summary) : <>⏰ {latePassClassLineWords(summary)}</>}
+     </p>
+   );
+ }
+diff --git a/src/components/rewards/LatePassClassSettings.jsx b/src/components/rewards/LatePassClassSettings.jsx
+index 81564170b..6241e248e 100644
+--- a/src/components/rewards/LatePassClassSettings.jsx
++++ b/src/components/rewards/LatePassClassSettings.jsx
+@@ -100,7 +100,7 @@ function SettingsBody({ classId, className, onSaved }) {
+ 
+   return (
+     <section aria-labelledby={`${formId}-heading`} className="rw-card" data-qa="late-pass-class-settings">
+-      <h2 id={`${formId}-heading`}>⏰ Late Passes{className ? ` — ${className}` : ''}</h2>
++      <h2 id={`${formId}-heading`}><span className="mm-classic-only">⏰ </span>Late Passes{className ? ` — ${className}` : ''}</h2>
+       <p className="rw-text">A Late Pass reopens one closed assignment for 24 hours. Never a quiz or test. Not sold for Class Points: passes come from you.</p>
+       {status === 'loading' && <p className="rw-muted" role="status">Loading…</p>}
+       {status === 'error' && <p className="rw-feedback rw-feedback--info" role="status">The Late Pass settings could not load. Check again in a minute.</p>}
+diff --git a/src/components/teacher/ParentContactCenter.jsx b/src/components/teacher/ParentContactCenter.jsx
+index dd1aeb3a6..92cc7d32c 100644
+--- a/src/components/teacher/ParentContactCenter.jsx
++++ b/src/components/teacher/ParentContactCenter.jsx
+@@ -136,7 +136,7 @@ export default function ParentContactCenter({ students = [], classes = [], assig
+   };
+ 
+   const viewTabs = <div role="group" aria-label="Parent Contact" style={{ display: 'flex', gap: 8, flexWrap: 'wrap', margin: '0 0 16px' }}>
+-    {VIEWS.map(([value, text]) => <button key={value} type="button" aria-pressed={view === value} onClick={() => setView(value)} style={{ ...button, ...(view === value ? { background: 'var(--mm-primary)', borderColor: 'var(--mm-primary)', color: 'var(--mm-on-primary)' } : {}) }}>{text}</button>)}
++    {VIEWS.map(([value, text]) => <button key={value} type="button" className={value === 'failureNotices' ? 'mm-classic-only' : undefined} aria-pressed={view === value} onClick={() => setView(value)} style={{ ...button, ...(view === value ? { background: 'var(--mm-primary)', borderColor: 'var(--mm-primary)', color: 'var(--mm-on-primary)' } : {}) }}>{text}</button>)}
+   </div>;
+   if (view === 'message') {
+     return <section aria-labelledby="contact-center-heading" style={{ padding: 22, textAlign: 'left' }}>
+diff --git a/src/components/teacher/next/teacherNext.css b/src/components/teacher/next/teacherNext.css
+index b3d84cba9..9027cc5f9 100644
+--- a/src/components/teacher/next/teacherNext.css
++++ b/src/components/teacher/next/teacherNext.css
+@@ -434,7 +434,7 @@ html[data-teacher-view='new'] [aria-label='Gradebook scores by student'] td:firs
+ @media (min-width: 761px) { html[data-teacher-view='new'] [aria-label='Gradebook scores by student'] td:first-child { white-space: nowrap; } }
+ html[data-teacher-view='new'] [aria-label='Gradebook scores by student'] td:first-child > div { margin: 0 !important; line-height: 1.3; }
+ html[data-teacher-view='new'] [aria-label='Gradebook scores by student'] td:nth-child(8) { font-size: calc(11.5 * var(--mm-px)) !important; line-height: 1.3 !important; white-space: nowrap; }
+-html[data-teacher-view='new'] [aria-label='Gradebook scores by student'] td:last-child button { padding: 6px 10px !important; }
++html[data-teacher-view='new'] [aria-label='Gradebook scores by student'] td:last-child button { padding: 6px 10px !important; border: 1px solid var(--mm-border) !important; border-radius: 8px !important; background: var(--mm-surface-raised) !important; color: var(--mm-text-strong) !important; }
+ /* Tests and Mastery: a control the screen leaves bare looks like one of this view's own. */
+ html[data-teacher-view='new'] [data-screen] button { border: 1px solid var(--mm-border); border-radius: 8px; padding: 6px 11px; background: var(--mm-surface); color: var(--mm-text); font: inherit; font-size: calc(12.5 * var(--mm-px)); font-weight: 700; line-height: 1.4; cursor: pointer; }
+ html[data-teacher-view='new'] [data-screen] select { border: 1px solid var(--mm-border); border-radius: 8px; padding: 6px 9px; background: var(--mm-surface); color: var(--mm-text); font: inherit; font-size: calc(13 * var(--mm-px)); }
+@@ -443,6 +443,21 @@ html[data-teacher-view='new'] [data-screen] section p { font-size: calc(13.5 * v
+ html[data-teacher-view='new'] [data-screen] th { font-size: calc(12.5 * var(--mm-px)); }
+ html[data-teacher-view='new'] [data-screen='mastery'] [aria-label='Student mastery matrix'] td { padding: 5px 10px !important; line-height: 1.35; }
+ 
++/* ------------------------------------------------------------ The classic screens, in this view's words and buttons */
++/* What only the classic view says: a title's old words, a picture character, a button that repeats a tab. */
++html[data-teacher-view='new'] .mm-classic-only { display: none !important; }
++/* The Gradebook and Schedule: this view's title, then the classic screen without its own (the first thing in it). */
++.tn-tab-title { margin-top: 0; }
++.tn-tab-title ~ div > h2:first-child { display: none; }
++html[data-teacher-view='new'] .mm-dashboard-content .mm-search__icon,
++html[data-teacher-view='new'] .mm-dashboard-content .mm-empty__icon { display: none; }
++html[data-teacher-view='new'] .mm-beside { font-size: calc(12 * var(--mm-px)); font-weight: 400; color: var(--mm-text-muted); }
++/* Points & passes: the wallet's purple is the students'; a teacher's buttons are this view's own (.tw-btn). */
++html[data-teacher-view='new'] .rw-button { border-width: 1px; border-radius: 8px; font-size: calc(13.5 * var(--mm-px)); font-weight: 800; }
++html[data-teacher-view='new'] .rw-button:not([class*='rw-button--']),
++html[data-teacher-view='new'] .rw-button--small:not(.rw-button--secondary):not(.rw-button--quiet):not(.rw-button--danger) { border-color: var(--mm-primary); background: var(--mm-primary); color: var(--mm-on-primary); }
++html[data-teacher-view='new'] .rw-button--secondary { border-color: var(--mm-border); background: var(--mm-surface-raised); color: var(--mm-text-strong); }
++
+ /* Home runs the class in session; the top bar is on another. */
+ .tn-elsewhere {
+   display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; margin: 0 0 12px; padding: 9px 12px; text-align: left;
+diff --git a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
+index 74084ef57..81ca3c06e 100644
+--- a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
++++ b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
+@@ -60,6 +60,75 @@ const JOURNEYS = [
+     await page.locator('.tn-menu [data-mathmaster-build]').filter({ hasText: /^Build \w+/ }).waitFor({ timeout: WAIT });
+     await done('menu');
+   }],
++  ['names', 'a page is titled as its tab, with no picture characters, no button that repeats a tab, and this view\'s buttons; the classic view keeps its own', async (page, done) => {
++    const main = page.locator('.mm-dashboard-content');
++    const titled = async (title) => {
++      await main.getByRole('heading', { name: title, exact: true, level: 2 }).first().waitFor({ timeout: WAIT });
++      const old = (await main.getByRole('heading').allInnerTexts()).filter((text) => /Gradebook and Evidence|Texas Math|Bell Schedule Settings/.test(text));
++      if (old.length) throw new Error(`${title} also says ${old}`);
++    };
++    const pictures = async (where) => {
++      const found = await main.evaluate((root) => [...root.querySelectorAll('h1, h2, h3, p, span, div')].filter((node) => node.getClientRects().length
++        && !node.closest('button, details') && [...node.childNodes].some((child) => child.nodeType === 3 && /\p{Extended_Pictographic}/u.test(child.data))).map((node) => node.textContent.trim().slice(0, 60)));
++      if (found.length) throw new Error(`${where} still draws ${JSON.stringify(found)}`);
++    };
++    // The page's plain button: `like` is one of this view's own, drawn beside it for the comparison.
++    const plain = (button, like) => button.evaluate((node, className) => {
++      const own = document.createElement('button'); own.className = className; document.querySelector('.mm-dashboard-content').append(own);
++      const look = (entry) => ['backgroundColor', 'color', 'borderTopColor', 'borderTopWidth', 'borderTopLeftRadius'].map((key) => getComputedStyle(entry)[key]).join(' ');
++      const pair = [look(node), look(own)]; own.remove(); return pair;
++    }, like).then(([is, wants]) => { if (is !== wants) throw new Error(`a button is ${is}; this view's is ${wants}`); });
++
++    await place(page, 'families');
++    await tab(page, 'Contact');
++    const ways = main.getByRole('group', { name: 'Parent Contact' }).getByRole('button');
++    await ways.first().waitFor({ timeout: WAIT });
++    if ((await ways.allInnerTexts()).join('|') !== 'Contacts|Message a family') throw new Error(`Contact offers ${await ways.allInnerTexts()}`);
++    await tab(page, 'Points & passes');
++    await chooseClass(page, 'c-alg2-p3');
++    await main.getByRole('heading', { name: /^Class rewards/ }).waitFor({ timeout: WAIT });
++    await main.getByText(/Late Passes this marking period/).waitFor({ timeout: WAIT });
++    await pictures('Points & passes');
++    await plain(main.getByRole('button', { name: 'Add a reward' }), 'tw-btn');
++    await plain(main.getByRole('button', { name: 'Save rewards' }), 'tw-btn tw-btn--primary');
++    await done('names-points');
++    await place(page, 'grading');
++    await tab(page, 'Gradebook');
++    await titled('Gradebook');
++    const details = main.getByRole('button', { name: /Details/ }).first();
++    await details.waitFor({ timeout: WAIT });
++    await main.getByText(/Late Passes this marking period/).waitFor({ timeout: WAIT });
++    await pictures('the Gradebook');
++    await plain(details, 'tw-btn');
++    await done('names-gradebook');
++    await tab(page, 'Mastery');
++    await titled('Mastery');
++    await place(page, 'setup');
++    await tab(page, 'Schedule');
++    await titled('Schedule');
++    await place(page, 'plan');
++    await tab(page, 'Assignments');
++    const all = main.locator('label', { hasText: 'Select all' });
++    await all.waitFor({ timeout: WAIT });
++    const [label, beside] = await all.evaluate((node) => [node, node.querySelector('.mm-beside')].map((entry) => parseFloat(getComputedStyle(entry).fontWeight)));
++    if (!(beside < label)) throw new Error('the words beside "Select all" are as loud as it');
++    await pictures('Assignments');
++    await main.getByPlaceholder(/Search assignments/).fill('zzz');
++    await main.getByText(/No assignments match/).waitFor({ timeout: WAIT });
++    await pictures('an empty search');
++    await done('names-assignments');
++
++    // The classic view keeps its titles, its pictures and its three Contact buttons.
++    await page.locator('summary[aria-label="Account menu"]').click();
++    await page.getByRole('button', { name: 'Classic view', exact: true }).click();
++    const open = (name) => page.locator('nav, aside').getByRole('button', { name }).first().evaluate((button) => button.click());
++    await open(/Parent Contacts$/);
++    await main.getByRole('group', { name: 'Parent Contact' }).getByRole('button', { name: 'Failure notices' }).waitFor({ timeout: WAIT });
++    await open(/TEKS & Mastery$/);
++    await main.getByRole('heading', { name: 'Texas Math TEKS & Mastery', exact: true }).waitFor({ timeout: WAIT });
++    await open(/Grades$/);
++    await main.getByRole('heading', { name: 'Gradebook and Evidence', exact: true }).waitFor({ timeout: WAIT });
++  }],
+   ['productivity', 'To review reads the class\'s sessions: the quiet one is listed, and Dismiss settles it', async (page, done) => {
+     await place(page, 'grading');
+     await tab(page, 'To review');
