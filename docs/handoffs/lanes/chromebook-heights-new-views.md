@@ -2,6 +2,27 @@
 
 Lane `chromebook-heights-new-views`, branch `claude/lane-chromebook-heights-new-views`. Newest entry on top.
 
+## 25 December 2026, 21:52 UTC: second walk, two faults, two small patches
+
+The second walk went over the second joined set `28507a81623173748716a248d06902c7a150eeb3` with this lane's three patches on it: every teacher tab, every student place, 83 questions and 181 button presses. It found two new faults, both by keyboard. **The three patches already audited are not touched.** These go on after them, in this order:
+
+| | WARM-UP-BANNER-CLEARS-FOCUS | LEFT-BOX-STAYS-PUT |
+| --- | --- | --- |
+| sha256 | `ab85d17bb9279d418ea258994d1ebc2d30077d23bcfb47e5fb5685add0c2ead3` | `35c58b42586ab442fb1aa16ca474bb6ddb92b09bb08019a6217b8b6c00f5d835` |
+| Base | tree `d6dc3208d876` (the set and the three patches) | tree after the one on the left |
+| Tree after | `ae58cbf9604ac4378d415fb4b06541158863128b` | `3638fd1b72f7c4f89e6e46e6923bb9ab59a99faa` |
+| The fault | With a Warm-Up open, going back up Grades, Rewards or a question stops on buttons under the yellow banner. At all five heights | With larger text, going back out of an answer box, "Open Work View" is reached and then the page slides it under the task card. 633 and 600 |
+| The cause | The page left room for the name bar, not for the banner | The math editor asks to be scrolled to as it loses focus too |
+| Who it changes | New student view only, off: box (b), **no owner's word needed for itself** | Both student views: box (a), **OWNER-GATED** (question 3) |
+| First load, by content | 0 on all three pages | 34 to 41 bytes less |
+| Its check without it | red at all five heights, on Grades and on a question | red at 633 and 600 |
+
+**Where they stand.** `tests/browser/newViewsSchoolHeights.mjs` has two new journeys. With both patches it passed 45 of 45; after that LEFT-BOX's function moved to a file of its own to keep it out of the first load, and the 30 student lines were run again and pass (the teacher lines and the "tab" line were not run again by hand; the CI job below runs all). With larger text the banner is clear at 320 by 640 and 768 by 1024 too. Typing while pinch-zoomed (`pinchZoomTyping.mjs`): 0 findings. 858 platform tests in the files that read a changed file pass; ledger exit 0; lint clean.
+
+WARM-UP needs NEW-VIEWS-SCHOOL-HEIGHTS under it (its check lives in that patch's file), so it waits for N20 with it.
+
+**Running, not finished:** `polish-screens`, `pass3-student-screens-2`, `browser-accessibility-keyboard-and-names`, `browser-focus-not-obscured`, `student-runtime-4`, on tree `3638fd1b72f7`. **Owed:** audit two's word on both.
+
 ## 25 December 2026, 21:11 UTC: everything is in but the owner's answers
 
 The three files and their sha256 are those of the entry below. They apply unchanged on the second set's newer head `28507a81623173748716a248d06902c7a150eeb3`, in the same order: trees `8d6a78f8e679`, `6c43be53a014`, `d6dc3208d876`.
@@ -132,6 +153,8 @@ It fits a question of one or two lines at 560 (the button's foot is at 527 and 5
 
 2. In a Live Challenge round on a short Chromebook screen, may the question and its choices sit closer together, so "Lock In Answer" is in sight without scrolling under a question of one line (two in most cases)? **Recommended: yes.**
 
+3. When a student goes back out of an answer box with the keyboard, may the page stay with the button they reached instead of sliding back to the box, in today's student view too? **Recommended: yes.**
+
 ## Polish notes
 
 | Where: screen and how to reach it | What a visitor sees | Embarrassing in a demo | Who sees it | File and line, if known | Made-up data used |
@@ -142,6 +165,8 @@ It fits a question of one or two lines at 560 (the button's foot is at 527 and 5
 | **4.** New teacher view, Setup, Path Simulator, Start as fresh student, every height ([picture](chromebook-heights-new-views/shots/04-path-simulator-560.jpg)) | "Teacher controls" is pinned and about three windows tall: its lower half shows only at the very end of the page. **Fixed in this cut** | yes | teacher | `src/components/teacher/PathSimulator.jsx:645` | the simulator's own learner |
 | **5.** Plan, Assignments, More actions, Print / Answer Key, 600 and 560 tall, both teacher views ([picture](chromebook-heights-new-views/shots/05-print-window-560.jpg)) | Cancel and Export are off the bottom. At 560 nothing can bring them into sight. **Fixed in this cut** | yes | teacher | `src/components/teacher/TeacherAssignmentPdfDialog.jsx:53` | Systems lesson 2 |
 | **6.** Live Challenge as a player, a multiple-choice round, 600 and 560 tall ([picture](chromebook-heights-new-views/shots/06-live-challenge-lock-in-560.jpg); on the right a second line was added to the question by the test, to show the longest that fits) | "Lock In Answer" is below the window while a 20-second clock runs: in the app wholly at 600 and 560, cut at 633. The placement half of walk row 82. **Fixed in LIVE-CHALLENGE-LOCK-IN-SIGHT** | yes | student | `src/components/liveChallenge/challengeShellCss.js` | the driver's made-up class of five |
+| **7.** New student view with a Warm-Up open, Grades, Rewards or a question, every height: End, then Shift+Tab ([picture](chromebook-heights-new-views/shots/08-grade-under-the-warm-up-banner-600.jpg)) | The grade the keyboard is on has its name under the yellow banner. **Fixed in WARM-UP-BANNER-CLEARS-FOCUS** | no | student | `src/components/student/next/studentNext.css` | student 910005 |
+| **8.** A question with "Larger text", 633 and 600 tall: Tab past the answer box, then Shift+Tab to Open Work View ([picture, before and after](chromebook-heights-new-views/shots/09-open-work-view-after-the-box-600.jpg)) | The button the keyboard is on slides under the task card. **Fixed in LEFT-BOX-STAYS-PUT** | no | student | `src/platform/layout/pinchZoomReveal.js:83` | student 910005, `questions=real`, Classwork Q1 |
 | STAAR view, a question just opened, 768 to 633 tall | The "Language tools" row is half under the task card until the page is scrolled. Not fixed: the STAAR view is not one of the new views | no | student | not looked for | STAAR lesson, Practice Q4 |
 | New student view, all six supports, a question | The tool row wraps to three lines and takes the room. Not ours: gone with pull request #1005 applied (measured) | yes | student | | student 910005 |
 
