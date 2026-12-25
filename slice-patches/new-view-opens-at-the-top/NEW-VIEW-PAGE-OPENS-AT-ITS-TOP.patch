@@ -115,7 +115,7 @@ index e1fe92f2aa84df1f53726660415f4bb5a9557dab..abc414cfb26f7ebf4b659698b6bd6fab
 +  return [route.surface, route.dashboardMode, route.assignmentId, route.recoverySection].map((part) => part ?? '').join(' ');
 +};
 diff --git a/tests/browser/newStudentViewScreens.mjs b/tests/browser/newStudentViewScreens.mjs
-index 0ddbe8bc3554ce064fe0c16f8bee9067dde2d76b..bdb0cb7e8cebc6efb51816a102127c9a8b3e5d95 100644
+index 0ddbe8bc3554ce064fe0c16f8bee9067dde2d76b..7ac8fc12a23fe141cfd38cff7348a84df259d99c 100644
 --- a/tests/browser/newStudentViewScreens.mjs
 +++ b/tests/browser/newStudentViewScreens.mjs
 @@ -18,6 +18,9 @@
@@ -146,7 +146,7 @@ index 0ddbe8bc3554ce064fe0c16f8bee9067dde2d76b..bdb0cb7e8cebc6efb51816a102127c9a
    return { context, page, phone, errors };
  };
  const row = (page, id) => page.locator(`[data-next-row="${id}"]`);
-@@ -172,6 +175,71 @@ const keyboard = async () => {
+@@ -172,6 +175,74 @@ const keyboard = async () => {
    await context.close();
  };
  
@@ -188,25 +188,28 @@ index 0ddbe8bc3554ce064fe0c16f8bee9067dde2d76b..bdb0cb7e8cebc6efb51816a102127c9a
 +};
 +
 +// The same for a result page opened from Grades, and for a Recovery opened over it: both opened past their titles.
-+const recoveryOpensAtItsTop = async (width, height) => {
++// `lesson` and `from`: which row of Grades, and its button. `opens` is the Recovery's own button on its result page.
++const PRACTICE = { lesson: 'Linear Relationships — DOL Recovery Check', from: 'Open Recovery', opens: 'Practice for Exit ticket Recovery', kind: 'practice' };
++const TIMED = { lesson: 'Zeros and Intercepts — DOL Recovery Check', from: 'See results', opens: 'Continue Exit ticket Recovery', kind: 'assessment' };
++const recoveryOpensAtItsTop = async (width, height, { lesson, from, opens, kind }) => {
 +  const { page, context } = await open({ width, height, student: '910975', query: '&recovery=p0&innerScreens=1', row: '[data-next-row]' });
-+  const name = `${width}x${height}`;
++  const name = `${kind}, ${width}x${height}`;
 +  const down = async (by) => { await page.evaluate((y) => window.scrollTo(0, y), by); await wait(200); return page.evaluate(() => Math.round(window.scrollY)); };
 +  // Pressed where it stands, as above.
-+  const press = (words) => page.evaluate((text) => [...document.querySelectorAll('button')].filter((button) => button.textContent.trim() === text && button.getClientRects().length).at(-1).click(), words);
++  const press = (words, inside = '') => page.evaluate(([text, title]) => [...document.querySelectorAll('button')].filter((button) => button.textContent.trim() === text && button.getClientRects().length && (!title || button.closest('article, li, tr')?.textContent.includes(title))).at(-1).click(), [words, inside]);
 +  const now = async () => { await wait(900); return page.evaluate(() => Math.round(window.scrollY)); };
 +  await page.locator('[data-place="grades"]').click();
-+  await page.getByRole('button', { name: 'Open Recovery' }).first().waitFor({ timeout: 60000 });
++  await page.getByRole('button', { name: from }).first().waitFor({ timeout: 60000 });
 +  let left = await down(900);
-+  await press('Open Recovery');
++  await press(from, lesson);
 +  await page.waitForSelector('[data-student-next="assignment"]');
 +  let at = await now();
 +  check(`top: a result page opened from Grades starts at its top, ${name} (left at ${left})`, left > 40 && at === 0, `${at}px down`);
 +  if (width < 600) await page.evaluate(() => [...document.querySelectorAll('button')].find((button) => /^Second chances/.test(button.textContent.trim()) && button.getAttribute('aria-expanded') === 'false')?.click());
-+  await page.getByRole('button', { name: 'Practice for Exit ticket Recovery' }).waitFor({ timeout: 30000 });
++  await page.getByRole('button', { name: opens }).waitFor({ timeout: 30000 });
 +  left = await down(9999);
-+  await press('Practice for Exit ticket Recovery');
-+  await page.waitForSelector('[data-recovery-runner]', { timeout: 60000 });
++  await press(opens);
++  await page.waitForSelector(`[data-recovery-runner="${kind}"]`, { timeout: 60000 });
 +  at = await now();
 +  check(`top: a Recovery opens at its top, ${name} (left at ${left})`, left > 40 && at === 0, `${at}px down`);
 +  await page.goBack();
@@ -218,14 +221,14 @@ index 0ddbe8bc3554ce064fe0c16f8bee9067dde2d76b..bdb0cb7e8cebc6efb51816a102127c9a
  const latePass = async () => {
    const view = await open({ width: 1366, height: 768, query: '&teamsGrades=latePass' });
    const { page, context } = view;
-@@ -191,7 +259,9 @@ const latePass = async () => {
+@@ -191,7 +262,9 @@ const latePass = async () => {
  };
  
  // Three at a time: each page runs the whole app.
 -const jobs = [...SIZES.map((size) => [size.name, () => look(size)]), ['keyboard', keyboard], ['row', () => rowPress(false)], ['row, as Safari', () => rowPress(true)], ['late pass', latePass]];
 +const jobs = [...SIZES.map((size) => [size.name, () => look(size)]), ['keyboard', keyboard], ['row', () => rowPress(false)], ['row, as Safari', () => rowPress(true)], ['late pass', latePass],
 +  ['top, a phone', () => opensAtItsTop(390, 844)], ['top, a tablet', () => opensAtItsTop(820, 1180)], ['top, a laptop', () => opensAtItsTop(1366, 768)],
-+  ['top, a Recovery on a phone', () => recoveryOpensAtItsTop(390, 844)], ['top, a Recovery on a laptop', () => recoveryOpensAtItsTop(1366, 640)]];
++  ...[PRACTICE, TIMED].flatMap((recovery) => [[390, 844], [1366, 640]].map(([width, height]) => [`top, a Recovery, ${recovery.kind} ${width}`, () => recoveryOpensAtItsTop(width, height, recovery)]))];
  const worker = async () => {
    for (let job = jobs.shift(); job; job = jobs.shift()) {
      const [name, run] = job;

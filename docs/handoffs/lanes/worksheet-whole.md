@@ -4,11 +4,11 @@ Branch `claude/lane-worksheet-whole`, from `main` at `870b3d78159b`. Newest firs
 
 ## 2026-12-25, 21:15 UTC: a page of the new student view opens at its top (polish walk row N38)
 
-`new-view-opens-at-the-top/NEW-VIEW-PAGE-OPENS-AT-ITS-TOP.patch`, `485f249255d4a238a15a9e4657f4e5124fe4c9a3c8fe931498fe5278e15bfa23`, tree `53831b9cef55` on `692792e8d1e6`. Behind `NEW_STUDENT_VIEW`, which is off; no new words.
+`new-view-opens-at-the-top/NEW-VIEW-PAGE-OPENS-AT-ITS-TOP.patch`, `98b28ce663ed042aa555f059214286b5184cbfa9450b9520e71a0434c6f24372`, tree `fb00b162378a` on `692792e8d1e6`. Behind `NEW_STUDENT_VIEW`, which is off; no new words.
 
 - **The fault is wider than the row:** a phone, a tablet and a laptop alike. Grades, Home and an assignment's page opened as far down as the page before had been left. The Recovery lane met it too: the result page after a press on Grades opened 157 to 259 px down, a Recovery 158 to 562. That lane leaves the scroll to this patch.
 - **The cure is in the view's own frame:** App writes one history entry for each page opened by a press, and the frame scrolls just after it. Scrolled before, Back would lose the student's place; the check caught that in the first try.
-- `newStudentViewScreens.mjs` whole: 70 of 70. 21 of its lines are new, for five sizes; without the change every "opens at its top" is red, and Back is green. Ledger, order test and lint 0.
+- `newStudentViewScreens.mjs` whole: 70 of 70 on the first cut; six lines more since, for the timed Recovery, run by themselves, 12 of 12 for Recovery. Three sizes, and two for a Recovery; without the change every "opens at its top" is red, and Back is green. Ledger, order test and lint 0.
 - **For the lead:** no workflow runs `newStudentViewScreens.mjs`; it only stands in `ciAreas.mjs` as a file that starts jobs. A line beside `newStudentViewBarText.mjs` in `student-runtime-browser-gates.yml` would hold it. `.github/` is not this lane's.
 
 ## 2026-12-25, 21:08 UTC: second pass of the printed sheets on the second joined set
