@@ -7546,7 +7546,7 @@ lane's.
 
 Asked by the integrator: the difference `92c7fee40ce2..692792e8d1e6` on
 `claude/pr-second-set-25-december`, tree `d1b7a5b3fa03`. Two commits, 11 files, all under `tests/platform/`;
-no program line and no test title changes. Ledger from #1013's head 0; eslint 0 on the 11 files.
+no program line and no test title changes. Ledger from #1013's head 0; `npm run lint` 0 on the mended head.
 
 1. **`everyQuestionIn` takes several folders.** The helper is unchanged but for that. The ten callers name
    `teacher-import-jsons` and `tests/fixtures/lessons`. No other floor in those files moves.
