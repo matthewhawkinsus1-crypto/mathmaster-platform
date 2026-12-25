@@ -30,6 +30,16 @@ Raised only; none of these holds a patch unless its row says so.
 | Grades → Details, each question's card | "Question 1 · freeResponse · Grade ×1" | The program's own name for a kind of question | Every teacher who opens Details |
 | Lesson review, closed with Escape after Save | The keyboard is left on nothing and starts from the top of the page. Same before and after patch W | The place is lost | A teacher who works by keyboard |
 
+## A change that waits for the internet says so, NOT-SENT-YET `25f47045f8a0`: code TAKE
+
+From polish fixes, on main `6542e086487e` with that lane's four below; tree after it `2b73d4b0d292`. The lane says the owner approved the words (Q531); the merge waits for the owner's yes.
+
+**What a teacher sees:** with no internet, a class, settings, attendance or library control says "Not sent yet. It will be sent when the internet is back. Keep this page open." What is saved does not change.
+
+**Owed, the note only:** its list of what is left as it is does not name the parent contact log or Live Class's request to show a student's work. With no internet these two still say nothing. No new audit if only the note changes.
+
+**Ran:** the ledger from main over the five in one step, 0; lint, build, first load, 0; 2,853 related unit tests; the lane's journey 3 of 3; three attendance marks made with no internet, on a laptop and a phone: one notice, then three saved; six faults of mine, all caught. **Not run:** the full suite and polish-screens, which are the lane's to end.
+
 ## Two from Live Challenge cut again for main `ec2d0ec5700a`: TAKE both
 
 They go on after files 1 to 7 of that lane's ready list, which are audit eleven's. All nine sha256s and trees match. Both stay switched off.
