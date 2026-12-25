@@ -2,6 +2,18 @@
 
 Lane `chromebook-heights-new-views`, branch `claude/lane-chromebook-heights-new-views`. Newest entry on top.
 
+## 25 December 2026, 20:04 UTC: all three patches on the second joined set
+
+Base: `claude/pr-second-set-25-december`, `92c7fee40ce24baabbc5dcf44386c213a37c425c`, tree `4332f4695177`, as the lanes lead asked at 20:00. In this order:
+
+| Patch | sha256 | Tree after | What changed |
+| --- | --- | --- | --- |
+| `NEW-VIEWS-SCHOOL-HEIGHTS` | `b95dcbfd36c46a1ffe88f32a2909b8afd5441e92719f2fd7c659f5a00afe1ced` | `025d53ee8709063a72153977f9dd3e127a27381a` | one ledger record joined (`teacherNext.css.json`); every code and test line is the one audit two confirmed |
+| `NEW-VIEWS-SCHOOL-HEIGHTS-CI-STEP` (WORKFLOW) | `e9df9fe90e849ce7ed195147845c0fe1424ba6828ae440422f69e7c43897d67a` | `579768049188e609fec9cc14c51832b4e5eeb7b4` | only the lines around it; the lines it adds are the same |
+| `LIVE-CHALLENGE-LOCK-IN-SIGHT` | `c18df4f7d70edd3132b6cdd54f70e856c8e1c7ce6fb26b1a7837d4d779ad51f6` | `b21533792a38b524ae4f52339ddf7aaa92bf95f4` after the other two; `fcee909862739372925d395a418753d9d0c19058` on its own | applies unchanged |
+
+**On this base:** ledger exit 0 with all three; 1,189 platform tests in the files that read a file of the heights patch pass; build and first-load budget pass, 0 bytes by content on the three pages. **Queued on the tree with all three:** `polish-screens`, `pass3-student-screens-2`, `teacher-new-view`, `live-challenge-option-b/browser`. **Owed:** the owner's answers (N20, and question 2), and audit two's word on the Live Challenge cut.
+
 ## 25 December 2026, 19:53 UTC: Live Challenge cut again inside the app; the heights patch is confirmed
 
 **NEW-VIEWS-SCHOOL-HEIGHTS** (`8007ad2559e0`, tree `30a32f5e80c4` on `3ddc815015ae`): audit two says TAKE, and TAKE for the CI step `e6f8ed5dc936`. Its four owed jobs pass on that tree with the CI step on: `polish-screens`, `pass3-student-screens-2` (which runs the new check), `teacher-new-view`, `pass3-student-journeys`; 4 of 4, 0 failed. Both apply unchanged on #1013's newer head `6a770f227557` (one integration test line): trees `de49c810b406` and `ef21238f9eff`. **Left: the owner's answer (N20).**

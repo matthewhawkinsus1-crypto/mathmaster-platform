@@ -87,17 +87,17 @@ index 0000000000000000000000000000000000000000..9c29862595988bc6162cf5030841b9bf
 +{"key":"f8d87f902ddfc654","at":"+60,2","box":"a","what":"NEEDS THE OWNER'S YES. Both teacher views: in a window too short for the Print window its choices scroll, and Cancel and Export stay in sight. In a taller window nothing changes."}
 +]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/next/teacherNext.css.json b/docs/plans/switch-ledger/src/components/teacher/next/teacherNext.css.json
-index 992c767e71744a8da366be3ad733368ede0ba692..897e8568d3d4960e520f3d2eb8c238487517b535 100644
+index 3c63b96be917c8b3007ebfa58397f5968f3685a9..cd418f051788f7334880f3aeb77bebb5e1657fec 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/next/teacherNext.css.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/next/teacherNext.css.json
-@@ -7,6 +7,7 @@
- {"key":"71ec545ff7bdf173","at":"+446,15","box":"a","what":"Q503, new teacher view only (classic is unchanged): old words and picture characters are hidden and the buttons are this view's own; notes/new-view-names-and-buttons.md"},
+@@ -10,6 +10,7 @@
  {"key":"805c2d1a37aee137","at":"+15,3","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. On an upright iPad every screen starts at the top, and the tabs are all in sight up to 1240px"},
+ {"key":"9b7a6181357459a8","at":"+487,10","box":"d","what":"a fix, on an iPhone only, by the device's own name: the new teacher view's boxes are 16px there, so a tap does not zoom the page. No other device's boxes change, an iPad's included"},
  {"key":"9e5eee662ae191a1","at":"+437","box":"a","what":"Q503, new teacher view only (classic is unchanged): old words and picture characters are hidden and the buttons are this view's own; notes/new-view-names-and-buttons.md"},
 +{"key":"ba13f6e642e8a6b8","at":"+33,3","box":"a","what":"NEEDS THE OWNER'S YES. New teacher view only: how far down, and how tall, a panel pinned beside the page may be (Path Simulator)."},
  {"key":"cc4735338bb2c4ec","at":"+272","box":"a","what":"The new view only: whole grid headings, the note on Home, the Opening line, and no menus on paper"},
+ {"key":"d040e447c0bc5d9b","at":"+216","box":"d","what":"a fix: the rail scrolls where its eight places are taller than the window (a phone held sideways, large text), and is as tall as what Safari shows. Where they fit, nothing changes"},
  {"key":"d6e54342a0c1e82c","at":"+123","box":"a","what":"NEEDS THE OWNER'S YES. New view only (tn- class): the build line in the account menu"}
- ]
 diff --git a/src/components/CalculatorPanel.jsx b/src/components/CalculatorPanel.jsx
 index 719d5f2944bab91c3068021f1509586cab3a6f1d..7dfb224009a0a8cd261f3c5f1b2bcafe1ffef595 100644
 --- a/src/components/CalculatorPanel.jsx
@@ -300,7 +300,7 @@ index 7b132985e8db3bc8b0131fa61490326cb6066e91..b8a0087faa57ef5aedbcf7bf4b0362c5
            <div style={{ display: 'grid', gap: 9 }}>
              {MODE_OPTIONS.map((mode) => {
 diff --git a/src/components/teacher/next/teacherNext.css b/src/components/teacher/next/teacherNext.css
-index 9027cc5f946a223f018a71ab85e16da88aef19d8..6e63e47662606918065fbc575ec84495091f85bf 100644
+index 3564c221c1e299f1026a1cc252f8685fd006e537..7098d53373bbec35a92b901774c8445836d3207a 100644
 --- a/src/components/teacher/next/teacherNext.css
 +++ b/src/components/teacher/next/teacherNext.css
 @@ -30,6 +30,9 @@ html[data-teacher-view='new'] .mm-dashboard-content {
