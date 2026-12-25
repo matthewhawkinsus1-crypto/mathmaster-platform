@@ -1,4 +1,4 @@
-From b0b3ffaa6fd962dd48e0cc53b1b683dd2127f5fa Mon Sep 17 00:00:00 2001
+From 9224792ec93f92dd168e3f4c6355a9a6ab23d3c6 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 05:46:53 +0000
 Subject: [PATCH 1/2] CCMR Readiness counts the exam-style questions a class
@@ -10,27 +10,25 @@ Claude-Session: https://claude.ai/code/session_01L3q7PPa99SVXNGavpporeK
 ---
  .../ccmr-counts-lesson-exam-questions.md      |  23 +++
  src/TexasStandardsDashboard.jsx               |   1 +
- src/components/teacher/CcmrDashboard.jsx      |  11 +-
- src/platform/mastery/examStyleTransfer.js     |  52 +++++++
+ src/components/teacher/CcmrDashboard.jsx      |  31 +++-
+ src/platform/mastery/examStyleTransfer.js     |  52 ++++++
  src/platform/teacher/ccmrReadiness.js         |  10 +-
- .../ccmrCountsLessonExamQuestions.test.mjs    | 146 ++++++++++++++++++
+ .../ccmrCountsLessonExamQuestions.test.mjs    | 151 ++++++++++++++++++
  tests/platform/ccmrReadiness.test.mjs         |   2 +-
- 7 files changed, 239 insertions(+), 6 deletions(-)
+ 7 files changed, 263 insertions(+), 7 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/ccmr-counts-lesson-exam-questions.md
  create mode 100644 src/platform/mastery/examStyleTransfer.js
  create mode 100644 tests/platform/ccmrCountsLessonExamQuestions.test.mjs
 
 diff --git a/docs/plans/switch-ledger/notes/ccmr-counts-lesson-exam-questions.md b/docs/plans/switch-ledger/notes/ccmr-counts-lesson-exam-questions.md
 new file mode 100644
-index 0000000000..ab0b1ef89a
+index 0000000000..ddcf43659d
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/ccmr-counts-lesson-exam-questions.md
 @@ -0,0 +1,23 @@
 +# CCMR Readiness counts the exam-style questions a class answered in its lessons (lane: demo evidence screens)
 +
 +**Best order: `EV-1`, `EV-1C`, then this.** `EV-1C`, with its switch on, fills the course column. If this lands first, the transfer and exam question columns fill, but the course column stays a dash, and a student with five or more exam-style answers still reads "Too little exam-style evidence", because there is nothing to compare them with.
-+
-+**Whichever lands second of this and `TEKS-COUNTS-SUBMITTED-WORK`:** both add `docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json`. Join the two lists, sorted by key. The product files merge.
 +
 +Box **a**, a visible change with no switch. It waits for the owner's own yes, by number, to merge.
 +
@@ -48,6 +46,8 @@ index 0000000000..ab0b1ef89a
 +
 +**What does not:** the evidence row, the learning profile, a student's own plan and week, the SAT, ACT and TSIA2 cards on Analytics, every grade and every stored record. The course column still shows a dash until the teachers' screens count today's lessons (`EV-1C`).
 +
++**What finds the exam loads when the tab is opened,** with "Loading…" on the screen until it comes, the first time only. Loaded with the page, it would add two bytes to every first load.
++
 +Held by `tests/platform/ccmrCountsLessonExamQuestions.test.mjs`.
 diff --git a/src/TexasStandardsDashboard.jsx b/src/TexasStandardsDashboard.jsx
 index 536d38f58b..66fc30c734 100644
@@ -62,18 +62,23 @@ index 536d38f58b..66fc30c734 100644
            courseLevelByStudentId={courseLevelByStudentId}
            onOpenStudent={onOpenStudent}
 diff --git a/src/components/teacher/CcmrDashboard.jsx b/src/components/teacher/CcmrDashboard.jsx
-index 2e9092bda5..e739620992 100644
+index 2e9092bda5..c48359a2b7 100644
 --- a/src/components/teacher/CcmrDashboard.jsx
 +++ b/src/components/teacher/CcmrDashboard.jsx
-@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
+@@ -1,4 +1,4 @@
+-import { useMemo, useState } from 'react';
++import { useEffect, useMemo, useState } from 'react';
  import {
    CCMR_STATE, CCMR_STATE_LABEL, buildCcmrView,
  } from '../../platform/teacher/ccmrReadiness.js';
-+import { profilesWithExamStyleTransfer } from '../../platform/mastery/examStyleTransfer.js';
- import StudentNameLink from '../common/StudentNameLink.jsx';
+@@ -38,19 +38,44 @@ const FRAMEWORKS = [
+   ['asvab', 'ASVAB'],
+ ];
  
- /*
-@@ -42,15 +43,21 @@ const pctOrDash = (value) => (value == null ? '—' : `${Math.round(value * 100)
++// Loaded when this view opens. Imported with the page, what it reads would be listed in every first load.
++let examStyleTransfer = null;
++
+ const pctOrDash = (value) => (value == null ? '—' : `${Math.round(value * 100)}%`);
  
  export default function CcmrDashboard({
    students = [],
@@ -83,17 +88,33 @@ index 2e9092bda5..e739620992 100644
    onOpenStudent = null,
  }) {
    const [framework, setFramework] = useState('');
++  const [reader, setReader] = useState(examStyleTransfer);
++  const [refused, setRefused] = useState(null);
++  useEffect(() => {
++    if (reader) return undefined;
++    let here = true;
++    import('../../platform/mastery/examStyleTransfer.js').then((loaded) => {
++      examStyleTransfer = loaded;
++      if (here) setReader(loaded);
++    }).catch((error) => { if (here) setRefused(error); });
++    return () => { here = false; };
++  }, [reader]);
  
 +  // Which exam a question was written for is not on the profiles: worked out here, for this view only.
 +  const profiles = useMemo(
-+    () => profilesWithExamStyleTransfer({ students, assignments, profilesByStudentId }),
-+    [students, assignments, profilesByStudentId],
++    () => (reader ? reader.profilesWithExamStyleTransfer({ students, assignments, profilesByStudentId }) : profilesByStudentId),
++    [reader, students, assignments, profilesByStudentId],
 +  );
    const view = useMemo(() => buildCcmrView({
 -    students, profilesByStudentId, courseLevelByStudentId, framework: framework || null,
 -  }), [students, profilesByStudentId, courseLevelByStudentId, framework]);
 +    students, profilesByStudentId: profiles, courseLevelByStudentId, framework: framework || null,
 +  }), [students, profiles, courseLevelByStudentId, framework]);
++
++  // As any part of the app that could not be loaded: the page's own notice takes it from here.
++  if (refused) throw refused;
++  // Until it is here nothing is said: "no exam-style question" would not be true yet.
++  if (!reader) return <p role="status">Loading…</p>;
  
    return (
      <section>
@@ -192,10 +213,10 @@ index a02ff43664..7e924f5ecd 100644
    }
 diff --git a/tests/platform/ccmrCountsLessonExamQuestions.test.mjs b/tests/platform/ccmrCountsLessonExamQuestions.test.mjs
 new file mode 100644
-index 0000000000..1aa245dee2
+index 0000000000..aa70c733d2
 --- /dev/null
 +++ b/tests/platform/ccmrCountsLessonExamQuestions.test.mjs
-@@ -0,0 +1,146 @@
+@@ -0,0 +1,151 @@
 +// CCMR READINESS COUNTS THE EXAM-STYLE QUESTIONS A CLASS ANSWERED IN ITS LESSONS.
 +//
 +// The evidence row does not say which exam a question was written for, so the transfer column was always a dash and
@@ -236,31 +257,36 @@ index 0000000000..1aa245dee2
 +
 +const words = (node) => (Array.isArray(node) ? node.map(words).join('') : node && typeof node === 'object' ? words(node.props?.children) : typeof node === 'string' || typeof node === 'number' ? String(node) : '');
 +// The view as a teacher opens it: TEKS & Mastery, then CCMR Readiness.
-+const open = (students, assignments, learningProfilesByStudentId = {}) => {
++const open = async (students, assignments, learningProfilesByStudentId = {}) => {
 +  const screen = mount(Dashboard, { classes: [], loadServerMastery: async () => [], assignments, allStudents: students, learningProfilesByStudentId });
 +  findElement(screen.output, (node) => node.type === 'button' && node.props.children === 'CCMR Readiness').props.onClick();
 +  const given = findElement(screen.output, (node) => node.props.courseLevelByStudentId).props;
 +  const view = mount(Ccmr, given);
++  if (!findElement(view.output, (node) => node.type === 'tbody')) {
++    // Its reader is on the way: no figure and no sentence until it comes.
++    assert.equal(words(view.output), 'Loading…');
++    for (let wait = 0; wait < 200 && words(view.output) === 'Loading…'; wait += 1) await new Promise((done) => { setTimeout(done, 25); });
++  }
 +  const cells = Object.fromEntries([findElement(view.output, (node) => node.type === 'tbody').props.children].flat(2).map((row) => [row.key ?? row.props.children[0].props.children.props.studentId, row.props.children.map(words)]));
 +  return { given, view, text: words(view.output), cells };
 +};
 +
-+test('six SAT-style questions in a lesson read as six, with their share right', () => {
-+  const { text, cells } = open([student('s1', [right, right, right, right, right, wrong])], [lesson(sat)], { s1: { courseMastery: 0.9 } });
++test('six SAT-style questions in a lesson read as six, with their share right', async () => {
++  const { text, cells } = await open([student('s1', [right, right, right, right, right, wrong])], [lesson(sat)], { s1: { courseMastery: 0.9 } });
 +  assert.doesNotMatch(text, /no exam-style question/);
 +  const [, , mastery, transfer, count] = cells.s1;
 +  assert.deepEqual([mastery, transfer, count], ['90%', '83%', '6']);
 +});
 +
-+test('a student with course questions only is still said to have answered none, and only that student', () => {
++test('a student with course questions only is still said to have answered none, and only that student', async () => {
 +  const mixed = [course('q1'), ...sat.slice(1)];
-+  const { text } = open([student('s1', [right]), student('s2', [right, right, right])], [lesson(mixed)]);
++  const { text } = await open([student('s1', [right]), student('s2', [right, right, right])], [lesson(mixed)]);
 +  assert.match(text, /1 student has answered no exam-style question in a lesson/);
 +  assert.match(text, /Practice tests and My Math Path are not counted here/);
 +});
 +
-+test('with one exam chosen from the menu, the sentences speak of that exam only', () => {
-+  const { given, view } = open([student('s1', [right, right])], [lesson(sat)]);
++test('with one exam chosen from the menu, the sentences speak of that exam only', async () => {
++  const { given, view } = await open([student('s1', [right, right])], [lesson(sat)]);
 +  const menu = () => findElement(view.output, (node) => node.type === 'select');
 +  const choices = [menu().props.children].flat(2).map((option) => [option.props.value, words(option)]);
 +  assert.deepEqual(choices.map(([value]) => value), ['', 'digitalSAT', 'act', 'tsia2', 'asvab']);
@@ -281,18 +307,18 @@ index 0000000000..1aa245dee2
 +
 +// A step-by-step question saves each step before Submit, with no try yet. No screen patch is needed for this view: the
 +// profile adapter takes no row without a try. Held here so that it stays so.
-+test('an exam-style question a student has only started is not counted, and counts once submitted', () => {
++test('an exam-style question a student has only started is not counted, and counts once submitted', async () => {
 +  const stepGrade = { earned: 1, possible: 1, productive: true, accepted: true, expectedTotalPoints: 3, equationBefore: 'a', equationAfter: 'b' };
 +  const started = recordQuestionStep({ record: null, occurredAt: 1, maximumAttempts: 3, stepGrade }).record;
 +  const submitted = recordQuestionAttempt({ record: started, isCorrect: false, occurredAt: 2 }).record;
 +  assert.deepEqual([started.status, started.totalAttempts], ['attempted', 0]);
-+  const { cells, text } = open([student('s1', [started]), student('s2', [submitted])], [lesson(sat)]);
++  const { cells, text } = await open([student('s1', [started]), student('s2', [submitted])], [lesson(sat)]);
 +  assert.deepEqual([cells.s1[4], cells.s2[4], cells.s2[3]], ['—', '1', '0%']);
 +  assert.match(text, /1 student has answered no exam-style question in a lesson/);
 +});
 +
-+test('when the class on the screen changes, so do the figures', () => {
-+  const { given, view } = open([student('s1', [right, right])], [lesson(sat)]);
++test('when the class on the screen changes, so do the figures', async () => {
++  const { given, view } = await open([student('s1', [right, right])], [lesson(sat)]);
 +  assert.doesNotMatch(words(view.output), /answered no /);
 +  view.update({ ...given, students: [student('s2', [])] });
 +  assert.match(words(view.output), /1 student has answered no exam-style question/);
@@ -301,9 +327,9 @@ index 0000000000..1aa245dee2
 +  assert.match(words(view.output), /50%/);
 +});
 +
-+test('each exam is counted apart, a question on two standards once, and one not answered not at all', () => {
++test('each exam is counted apart, a question on two standards once, and one not answered not at all', async () => {
 +  const questions = [exam('a', 'act'), exam('b', 'digitalSAT', { alignments: [teks('A.5A'), teks('A.3C')] }), exam('c')];
-+  const { given } = open([student('s1', [right, wrong])], [lesson(questions)]);
++  const { given } = await open([student('s1', [right, wrong])], [lesson(questions)]);
 +  assert.deepEqual(profilesWithExamStyleTransfer(given).s1.ccmrTransfer, {
 +    act: { attempts: 1, proficiency: 1, provisional: true }, digitalSAT: { attempts: 1, proficiency: 0, provisional: true },
 +  });
@@ -359,19 +385,19 @@ index 9780b1d2e6..d9d06262b8 100644
 2.43.0
 
 
-From 4401f567cc5b2accfa341462db737827bbbc7100 Mon Sep 17 00:00:00 2001
+From 41d6062f8ba2995c32ae602422feba4598066cd5 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Fri, 25 Dec 2026 15:37:25 +0000
+Date: Fri, 25 Dec 2026 15:56:57 +0000
 Subject: [PATCH 2/2] Ledger: CCMR Readiness counts exam-style questions
  answered in lessons
 
 Claude-Session: https://claude.ai/code/session_01L3q7PPa99SVXNGavpporeK
 ---
- .../switch-ledger/src/TexasStandardsDashboard.jsx.json      | 1 +
- .../src/components/teacher/CcmrDashboard.jsx.json           | 6 ++++++
- .../src/platform/mastery/examStyleTransfer.js.json          | 3 +++
- .../src/platform/teacher/ccmrReadiness.js.json              | 5 +++++
- 4 files changed, 15 insertions(+)
+ .../switch-ledger/src/TexasStandardsDashboard.jsx.json    | 1 +
+ .../src/components/teacher/CcmrDashboard.jsx.json         | 8 ++++++++
+ .../src/platform/mastery/examStyleTransfer.js.json        | 3 +++
+ .../src/platform/teacher/ccmrReadiness.js.json            | 5 +++++
+ 4 files changed, 17 insertions(+)
  create mode 100644 docs/plans/switch-ledger/src/components/teacher/CcmrDashboard.jsx.json
  create mode 100644 docs/plans/switch-ledger/src/platform/mastery/examStyleTransfer.js.json
  create mode 100644 docs/plans/switch-ledger/src/platform/teacher/ccmrReadiness.js.json
@@ -390,15 +416,17 @@ index c5877f0814..cf74a08f78 100644
  {"key":"34d9f9197338c9c5","at":"+427,4","box":"a","what":"Too few questions reads as too few questions, for the owner's yes (notes/matrix-too-few.md)"},
 diff --git a/docs/plans/switch-ledger/src/components/teacher/CcmrDashboard.jsx.json b/docs/plans/switch-ledger/src/components/teacher/CcmrDashboard.jsx.json
 new file mode 100644
-index 0000000000..e8dc3d28a9
+index 0000000000..0f3a4b0814
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/teacher/CcmrDashboard.jsx.json
-@@ -0,0 +1,6 @@
+@@ -0,0 +1,8 @@
 +[
-+{"key":"40d903d5edd229e9","at":"+59,2","box":"a","what":"CCMR Readiness counts exam-style questions answered in lessons, for the owner's yes (notes/ccmr-counts-lesson-exam-questions.md)"},
-+{"key":"87ee24b5fd1a6f31","at":"+5","box":"a","what":"CCMR Readiness counts exam-style questions answered in lessons, for the owner's yes (notes/ccmr-counts-lesson-exam-questions.md)"},
-+{"key":"90db18dbafd56a9f","at":"+46","box":"a","what":"CCMR Readiness counts exam-style questions answered in lessons, for the owner's yes (notes/ccmr-counts-lesson-exam-questions.md)"},
-+{"key":"b6a33829b7485d3c","at":"+53,5","box":"a","what":"CCMR Readiness counts exam-style questions answered in lessons, for the owner's yes (notes/ccmr-counts-lesson-exam-questions.md)"}
++{"key":"089b5569de7b6e74","at":"+41,3","box":"a","what":"CCMR Readiness counts exam-style questions answered in lessons, for the owner's yes (notes/ccmr-counts-lesson-exam-questions.md)"},
++{"key":"1ee56f8bbc394a05","at":"+66,5","box":"a","what":"CCMR Readiness counts exam-style questions answered in lessons, for the owner's yes (notes/ccmr-counts-lesson-exam-questions.md)"},
++{"key":"209eb4a48cc46325","at":"+54,11","box":"a","what":"CCMR Readiness counts exam-style questions answered in lessons, for the owner's yes (notes/ccmr-counts-lesson-exam-questions.md)"},
++{"key":"58bf946508db0c83","at":"+1","box":"a","what":"CCMR Readiness counts exam-style questions answered in lessons, for the owner's yes (notes/ccmr-counts-lesson-exam-questions.md)"},
++{"key":"660b15b45f691fcd","at":"+72,7","box":"a","what":"CCMR Readiness counts exam-style questions answered in lessons, for the owner's yes (notes/ccmr-counts-lesson-exam-questions.md)"},
++{"key":"90db18dbafd56a9f","at":"+48","box":"a","what":"CCMR Readiness counts exam-style questions answered in lessons, for the owner's yes (notes/ccmr-counts-lesson-exam-questions.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/mastery/examStyleTransfer.js.json b/docs/plans/switch-ledger/src/platform/mastery/examStyleTransfer.js.json
 new file mode 100644

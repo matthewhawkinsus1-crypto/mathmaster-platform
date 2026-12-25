@@ -2,6 +2,16 @@
 
 Branch `claude/lane-demo-evidence-screens`, from `main` `5f52032a5c5c`. Newest first.
 
+## 25 December 2026, 16:03 UTC: set 2 cut again, its two bytes are out
+
+**Set 2 is now `212e662bd06e4745b6e911eb4f275fca4a92377323d93749596a844e0ce9f167`,** tree `aeb5ce4712904bfe02cfbb0d08a22ff98002c49a`, on set 1. `155d0ed43037` is void. **It adds 0 to the first load,** by content, at sign-in and on both Homes.
+
+The two bytes came from `CCMR-COUNTS-LESSON-EXAM-QUESTIONS`. The TEKS & Mastery page read two more files, and every first load lists the files that page needs. What finds the exam now loads when CCMR Readiness is opened, in `src/components/teacher/CcmrDashboard.jsx`. "Loading…" shows until it comes, the first time only. Loading the whole view that way was tried first and added more, so it was not kept.
+
+Its test now waits for the view, and holds that nothing is said before the reader comes. Its 22 tests pass; four planted faults are red. The near tests, lint, build and ledger were run again on the new tree: 679 of 679, and exit 0 for each. The view has not yet been looked at in a browser in this form.
+
+**Case Review, against `CASE-REVIEW-READS-CLEAR` (`8d1a5702df5f`, coordinator and administrator walk lane): no row in common.** That patch holds rows 589, 591, 656, 657, 658 and 662. The five here hold answers waiting for the teacher, "not open yet", what is not finished, and the support line. On top of it the code of three of the four screen patches applies; `CASE-REVIEW-ANSWERS-WAITING` meets it on one line, the first import of `CasePrintView.jsx`.
+
 ## 25 December 2026, 15:50 UTC: the lane works again; two joined sets cut on `main` `bbd2fce5a9fd`
 
 Every patch below is cut on `main`'s tip `bbd2fce5a9fd5a16d15ecfcb3fb7b024e7cf42f9`, tree `6af0a9685736`. No server function in either set.
@@ -9,9 +19,9 @@ Every patch below is cut on `main`'s tip `bbd2fce5a9fd5a16d15ecfcb3fb7b024e7cf42
 | Set | sha256 | Tree after | For the owner |
 | --- | --- | --- | --- |
 | `slice-patches/SET-1-ROW-37-AND-EXPORT-BUTTON.patch` | `23cc225cf6d870eb5a78a802fb8ed9f30ce4570b15c3ab8f465d185658ad4882` | `3f0146d1bc2e522aa8e436080ed956f24808859b` | His yes **Q347** covers both |
-| `slice-patches/SET-2-OWNER-GATED-ON-SET-1.patch`, on set 1 | `155d0ed43037924c0ddf036ab3f9afcdc88cea1ce4ba5517b1d1f24c74f7a0c4` | `686d53d37588ea0a531600d7e411f390ae0d3a28` | **OWNER-GATED**, seven questions below |
+| `slice-patches/SET-2-OWNER-GATED-ON-SET-1.patch`, on set 1 | `212e662bd06e4745b6e911eb4f275fca4a92377323d93749596a844e0ce9f167` | `aeb5ce4712904bfe02cfbb0d08a22ff98002c49a` | **OWNER-GATED**, seven questions below |
 
-**What ran.** Switch ledger from `main` over both sets in one step: exit 0; from each parent: exit 0. `switchLedger.test.mjs` 14 of 14. The 69 platform test files that read a changed file, on the end tree of set 2: 679 of 679. Lint, build and first-load check: exit 0 on both trees. First load by content, names held still: set 1 adds 0; set 2 adds 0 at sign-in and 2 compressed bytes to each Home (the exam-style reader). Browser jobs of CI, `polish-screens` among them: running, 12 for set 1 and 18 for set 2. **NOT READY until they end and the audit has read these cuts.**
+**What ran.** Switch ledger from `main` over both sets in one step: exit 0; from each parent: exit 0. `switchLedger.test.mjs` 14 of 14. The 69 platform test files that read a changed file, on the end tree of set 2: 679 of 679. Lint, build and first-load check: exit 0 on both trees. First load by content, names held still: both sets add 0. Browser jobs of CI, `polish-screens` among them: running, 12 for set 1 and 18 for set 2. **NOT READY until they end and the audit has read these cuts.**
 
 **What moved in the new cuts.** Records' positions only, except in one patch. `TEKS-COUNTS-SUBMITTED-WORK` was joined by hand with rows 663 and 664 in `src/TexasStandardsDashboard.jsx`; its own changed lines are the same. One line of its test changed: with few questions `main` now writes the reason before the percent, so the test looks for the percent anywhere in the cell (`/\d+%/`, was `/^\d+%/`). The test was red on 3 of its 8 without that; five planted faults on the new cut are all red.
 
@@ -19,7 +29,7 @@ Every patch below is cut on `main`'s tip `bbd2fce5a9fd5a16d15ecfcb3fb7b024e7cf42
 
 | Patch in it | The question | Alone on `main`: sha256, tree |
 | --- | --- | --- |
-| `CCMR-COUNTS-LESSON-EXAM-QUESTIONS` (row 610) | May CCMR Readiness count exam-style questions a class answered in its lessons? Today it says nobody has met one. | `31093a527ea4`, `6eec009f48e4` |
+| `CCMR-COUNTS-LESSON-EXAM-QUESTIONS` (row 610) | May CCMR Readiness count exam-style questions a class answered in its lessons? Today it says nobody has met one. | `4f3dfe7205d1`, `b6def04ec63d` |
 | `TEKS-COUNTS-SUBMITTED-WORK` | May TEKS & Mastery leave out a question a student has only started? Today one right step reads as 33%. No grade changes. | `643634268d76`, `2974bd68d073` |
 | `CLASS-PAGE-COUNTS-ALL-SUPPORTS` | May the class page count every student with supports? | `e41bbe4c7f7a`, `03310c235a2b` |
 | `GRADE-EXPORT-ALREADY-EXPORTED` (row 440) | May Grade Export say how many of a class's exports went out before? | `7cf2f0cbfa3d`, `d7a24ffb897f` |
