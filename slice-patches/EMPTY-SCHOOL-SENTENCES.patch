@@ -98,21 +98,20 @@ index f86ba12bc..3113b885d 100644
  {"key":"e4540ba71f478da5","at":"+132","box":"a","what":"NEEDS THE OWNER'S YES. F17: each filter button says it"}
  ]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/next/TeacherTopBar.jsx.json b/docs/plans/switch-ledger/src/components/teacher/next/TeacherTopBar.jsx.json
-index f4b03ab93..4c1004989 100644
+index 8432b140c..7e8cca082 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/next/TeacherTopBar.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/next/TeacherTopBar.jsx.json
 @@ -1,9 +1,9 @@
  [
  {"key":"0e22047a9cf21e60","at":"+27","box":"c","what":"The same name in the account menu, worked out here from the user instead of in the workspace"},
-+{"key":"1355670332d035a7","at":"+122,2","box":"a","what":"NEEDS THE OWNER'S YES: an empty list says it is empty, not that a filter matched nothing (notes/empty-school-sentences.md)"},
+-{"key":"191c0acf570afb42","at":"+18","box":"a","what":"NEEDS THE OWNER'S YES: a refused save is said plainly, and the screen shows what is stored (notes/refused-saves-said-plainly.md)"},
  {"key":"20810ff389747018","at":"+25","box":"c","what":"The same name in the account menu, worked out here from the user instead of in the workspace"},
  {"key":"2b2085ab17fbfc33","at":"+16","box":"a","what":"NEEDS THE OWNER'S YES. New view only: the account menu says which build this browser runs"},
--{"key":"356f1c18518f570b","at":"+121","box":"a","what":"NEEDS THE OWNER'S YES: a refused save is said plainly, and the screen shows what is stored (notes/refused-saves-said-plainly.md)"},
--{"key":"86886178de79adb2","at":"+18","box":"a","what":"NEEDS THE OWNER'S YES: a refused save is said plainly, and the screen shows what is stored (notes/refused-saves-said-plainly.md)"},
  {"key":"9f0e779ab390d022","at":"+28","box":"a","what":"NEEDS THE OWNER'S YES. New view only: the account menu says which build this browser runs"},
--{"key":"bb10cae5321757f1","at":"+114,2","box":"a","what":"NEEDS THE OWNER'S YES. New view only: the account menu says which build this browser runs"}
-+{"key":"bb10cae5321757f1","at":"+114,2","box":"a","what":"NEEDS THE OWNER'S YES. New view only: the account menu says which build this browser runs"},
-+{"key":"fc2d85a0cd1444d8","at":"+18,2","box":"a","what":"NEEDS THE OWNER'S YES: an empty list says it is empty, not that a filter matched nothing (notes/empty-school-sentences.md)"}
+ {"key":"bb10cae5321757f1","at":"+114,2","box":"a","what":"NEEDS THE OWNER'S YES. New view only: the account menu says which build this browser runs"},
+-{"key":"e7e26ba725518922","at":"+121","box":"a","what":"NEEDS THE OWNER'S YES: a refused save is said plainly, and the screen shows what is stored (notes/refused-saves-said-plainly.md)"}
++{"key":"bd5a3c1781af2e4c","at":"+122,2","box":"a","what":"NEEDS THE OWNER'S YES: an empty list says it is empty, not that a filter matched nothing (notes/empty-school-sentences.md)"},
++{"key":"e145213f49565924","at":"+18,2","box":"a","what":"NEEDS THE OWNER'S YES: an empty list says it is empty, not that a filter matched nothing (notes/empty-school-sentences.md)"}
  ]
 diff --git a/docs/plans/switch-ledger/src/platform/teacher/failedReads.js.json b/docs/plans/switch-ledger/src/platform/teacher/failedReads.js.json
 index 9608b86a5..5f6a337a6 100644
@@ -278,7 +277,7 @@ index 9cec2604b..73f97020b 100644
              {progressFilter !== 'all' && <> Showing {stats.find((stat) => stat.key === progressFilter)?.label.toLowerCase()} only · <button type="button" className="tw-link" onClick={() => filterBy('all')}>show everyone</button></>}
            </div>
 diff --git a/src/components/teacher/next/TeacherTopBar.jsx b/src/components/teacher/next/TeacherTopBar.jsx
-index 681ef11fc..06041c7c4 100644
+index 01db02573..f69622759 100644
 --- a/src/components/teacher/next/TeacherTopBar.jsx
 +++ b/src/components/teacher/next/TeacherTopBar.jsx
 @@ -15,6 +15,7 @@
@@ -286,13 +285,13 @@ index 681ef11fc..06041c7c4 100644
  import { formatBuildStamp } from '../../../platform/runtime/buildInfo.js';
  import { classToOpenOn, orderClassesForChooser, placeForTab } from '../../../platform/teacher/nextView/teacherPlaces.js';
 +import AssignmentsUnread from '../AssignmentsUnread.jsx';
- import NoConnectionNote from '../../common/NoConnectionNote.jsx';
+ import NoConnectionLine from './NoConnectionLine.jsx';
  import '../teacherWorkspace.css';
  import './teacherNext.css';
 @@ -119,6 +120,7 @@ export default function TeacherTopBar({
          </details>
        </div>
-       <NoConnectionNote className="tn-offline" />
+       <NoConnectionLine activeTab={activeTab} />
 +      <AssignmentsUnread className="tn-offline" />
      </header>
    );
@@ -310,10 +309,10 @@ index 2b8cc3af5..75f7d3340 100644
   * is shown as not read, and is never saved over (app/teacher/unreadSetting.js).
   */
 diff --git a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
-index 6f9cd5b5d..58f34fe21 100644
+index 81bea8736..11eea3005 100644
 --- a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
-@@ -540,6 +540,28 @@ const JOURNEYS = [
+@@ -547,6 +547,28 @@ const JOURNEYS = [
      await room.getByRole('button', { name: 'Try again' }).click();
      await counts.waitFor({ timeout: WAIT });
    }, BASE.replace('&p3Over=1', '&holdReads=presence')],

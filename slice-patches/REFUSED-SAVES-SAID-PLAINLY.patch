@@ -1,6 +1,6 @@
 diff --git a/docs/plans/switch-ledger/notes/refused-saves-said-plainly.md b/docs/plans/switch-ledger/notes/refused-saves-said-plainly.md
 new file mode 100644
-index 000000000..62606f126
+index 000000000..52599b20f
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/refused-saves-said-plainly.md
 @@ -0,0 +1,9 @@
@@ -10,7 +10,7 @@ index 000000000..62606f126
 +
 +- The database's own words ("Missing or insufficient permissions.") are replaced on the teacher's screens and in the corner notices by what was not saved, or by the sentence MathMaster already uses ("Something went wrong on our side. Try again in a moment."). A sentence our server or our own checks wrote is kept.
 +- A weekly goal, pacing or skill override that was refused goes back to the last value read or saved, and the notice says so. It stayed on screen as if it had been saved.
-+- With no internet connection the new view's top bar says so.
++- With no internet connection the new view's top bar says so, on every screen but Home and Classes, which have their own line.
 +- An attendance mark says "Saving…" while it is being saved.
 +- Home and the live room do not count a student as "not started" before the students' statuses arrived.
 diff --git a/docs/plans/switch-ledger/src/ClassroomManagerV2.jsx.json b/docs/plans/switch-ledger/src/ClassroomManagerV2.jsx.json
@@ -185,15 +185,6 @@ index aaff52b3a..6787c6143 100644
  {"key":"e51c9284bce45665","at":"+84","box":"a","what":"The new view only (html[data-teacher-view]): the page is titled as its tab; the classic view keeps its title"},
  {"key":"ed8820f2339f6cf2","at":"+41,5","box":"a","what":"PROPOSED, needs the owner's yes (N51), Classic too: with a class chosen, the practice test's Student box lists and starts on that class's students. All classes is unchanged"},
  {"key":"ffcccc63ef1e8cf1","at":"+88","box":"a","what":"Administration is offered on the server's answer at sign-in, not by comparing an address in the browser; the server's own checks are unchanged (tests/platform/administratorFromServer.test.mjs)"}
-diff --git a/docs/plans/switch-ledger/src/components/common/NoConnectionNote.jsx.json b/docs/plans/switch-ledger/src/components/common/NoConnectionNote.jsx.json
-new file mode 100644
-index 000000000..bbca42638
---- /dev/null
-+++ b/docs/plans/switch-ledger/src/components/common/NoConnectionNote.jsx.json
-@@ -0,0 +1,3 @@
-+[
-+{"key":"163c90b4a03913b7","at":"+1,24 (added)","box":"a","what":"NEEDS THE OWNER'S YES: a refused save is said plainly, and the screen shows what is stored (notes/refused-saves-said-plainly.md)"}
-+]
 diff --git a/docs/plans/switch-ledger/src/components/rewards/PracticePassLimitSetting.jsx.json b/docs/plans/switch-ledger/src/components/rewards/PracticePassLimitSetting.jsx.json
 index 8c76f966e..5e787a13b 100644
 --- a/docs/plans/switch-ledger/src/components/rewards/PracticePassLimitSetting.jsx.json
@@ -496,6 +487,17 @@ index 000000000..649fe4f90
 +{"key":"b195841125106e88","at":"+376","box":"a","what":"NEEDS THE OWNER'S YES: a refused save is said plainly, and the screen shows what is stored (notes/refused-saves-said-plainly.md)"},
 +{"key":"c99d3cdddc0a68b7","at":"+342","box":"a","what":"NEEDS THE OWNER'S YES: a refused save is said plainly, and the screen shows what is stored (notes/refused-saves-said-plainly.md)"}
 +]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/TeacherOfflineNotice.jsx.json b/docs/plans/switch-ledger/src/components/teacher/TeacherOfflineNotice.jsx.json
+index b6ec39272..8f4a18554 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/TeacherOfflineNotice.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/TeacherOfflineNotice.jsx.json
+@@ -1,3 +1,5 @@
+ [
+-{"key":"727fa0e2e3074966","at":"+1,30 (added)","box":"a","what":"Offline, the teacher's Home and Classes say this computer is offline, for the owner's yes (notes/teacher-offline-notice.md)"}
++{"key":"5d8e0f08bb83187b","at":"+26,2","box":"a","what":"NEEDS THE OWNER'S YES: a refused save is said plainly, and the screen shows what is stored (notes/refused-saves-said-plainly.md)"},
++{"key":"727fa0e2e3074966","at":"+1,30 (added)","box":"a","what":"Offline, the teacher's Home and Classes say this computer is offline, for the owner's yes (notes/teacher-offline-notice.md)"},
++{"key":"9afc6d2e1dc9b914","at":"+29","box":"a","what":"NEEDS THE OWNER'S YES: a refused save is said plainly, and the screen shows what is stored (notes/refused-saves-said-plainly.md)"}
+ ]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/TeacherQuestionReviewPanel.jsx.json b/docs/plans/switch-ledger/src/components/teacher/TeacherQuestionReviewPanel.jsx.json
 index 6087de856..a19dc653c 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/TeacherQuestionReviewPanel.jsx.json
@@ -670,18 +672,29 @@ index 6931122b4..994320d20 100644
  {"key":"d44d80ae32c0c8f2","at":"+368","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
  {"key":"d61ab8b3f7b5ca33","at":"+259","box":"a","what":"NEEDS THE OWNER'S YES: the settings guard (notes/settings-not-saved-over.md)"},
  {"key":"dac5edb6e548178f","at":"+63","box":"a","what":"A student who answered in this class and left the lesson reads No assignment open with the number answered, not Not started, for the owner's yes (notes/left-the-lesson.md)"},
+diff --git a/docs/plans/switch-ledger/src/components/teacher/next/NoConnectionLine.jsx.json b/docs/plans/switch-ledger/src/components/teacher/next/NoConnectionLine.jsx.json
+new file mode 100644
+index 000000000..5bf76e8b9
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/next/NoConnectionLine.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"1887d2f11e17781c","at":"+1,19 (added)","box":"a","what":"NEEDS THE OWNER'S YES: a refused save is said plainly, and the screen shows what is stored (notes/refused-saves-said-plainly.md)"}
++]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/next/TeacherTopBar.jsx.json b/docs/plans/switch-ledger/src/components/teacher/next/TeacherTopBar.jsx.json
-index 139aaa21b..f4b03ab93 100644
+index 139aaa21b..8432b140c 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/next/TeacherTopBar.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/next/TeacherTopBar.jsx.json
-@@ -2,6 +2,8 @@
+@@ -1,7 +1,9 @@
+ [
  {"key":"0e22047a9cf21e60","at":"+27","box":"c","what":"The same name in the account menu, worked out here from the user instead of in the workspace"},
++{"key":"191c0acf570afb42","at":"+18","box":"a","what":"NEEDS THE OWNER'S YES: a refused save is said plainly, and the screen shows what is stored (notes/refused-saves-said-plainly.md)"},
  {"key":"20810ff389747018","at":"+25","box":"c","what":"The same name in the account menu, worked out here from the user instead of in the workspace"},
  {"key":"2b2085ab17fbfc33","at":"+16","box":"a","what":"NEEDS THE OWNER'S YES. New view only: the account menu says which build this browser runs"},
-+{"key":"356f1c18518f570b","at":"+121","box":"a","what":"NEEDS THE OWNER'S YES: a refused save is said plainly, and the screen shows what is stored (notes/refused-saves-said-plainly.md)"},
-+{"key":"86886178de79adb2","at":"+18","box":"a","what":"NEEDS THE OWNER'S YES: a refused save is said plainly, and the screen shows what is stored (notes/refused-saves-said-plainly.md)"},
  {"key":"9f0e779ab390d022","at":"+28","box":"a","what":"NEEDS THE OWNER'S YES. New view only: the account menu says which build this browser runs"},
- {"key":"bb10cae5321757f1","at":"+114,2","box":"a","what":"NEEDS THE OWNER'S YES. New view only: the account menu says which build this browser runs"}
+-{"key":"bb10cae5321757f1","at":"+114,2","box":"a","what":"NEEDS THE OWNER'S YES. New view only: the account menu says which build this browser runs"}
++{"key":"bb10cae5321757f1","at":"+114,2","box":"a","what":"NEEDS THE OWNER'S YES. New view only: the account menu says which build this browser runs"},
++{"key":"e7e26ba725518922","at":"+121","box":"a","what":"NEEDS THE OWNER'S YES: a refused save is said plainly, and the screen shows what is stored (notes/refused-saves-said-plainly.md)"}
  ]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/next/teacherNext.css.json b/docs/plans/switch-ledger/src/components/teacher/next/teacherNext.css.json
 index 992c767e7..d1dda7211 100644
@@ -1047,36 +1060,6 @@ index ccba77cb7..2162c0d3e 100644
      finally { setCreating(false); }
    };
    return (
-diff --git a/src/components/common/NoConnectionNote.jsx b/src/components/common/NoConnectionNote.jsx
-new file mode 100644
-index 000000000..1830d9281
---- /dev/null
-+++ b/src/components/common/NoConnectionNote.jsx
-@@ -0,0 +1,24 @@
-+/*
-+ * NO INTERNET CONNECTION, SAID ONCE FOR THE WHOLE SCREEN.
-+ *
-+ * Without one the screens go on showing what this device last read, and a
-+ * change waits: "Saving…" stayed on for as long as the connection was gone,
-+ * and nothing said why.
-+ */
-+import { useSyncExternalStore } from 'react';
-+
-+const EVENTS = ['online', 'offline'];
-+const subscribe = (listener) => {
-+  EVENTS.forEach((name) => window.addEventListener(name, listener));
-+  return () => EVENTS.forEach((name) => window.removeEventListener(name, listener));
-+};
-+export const useNoConnection = () => useSyncExternalStore(subscribe, () => navigator.onLine === false, () => false);
-+
-+export default function NoConnectionNote({ className = '', style }) {
-+  const gone = useNoConnection();
-+  return (
-+    <div role="status" data-no-connection={gone || undefined} style={gone ? style : undefined} className={gone ? className : undefined}>
-+      {gone && 'No internet connection. What you see may be out of date, and a change is not saved until the connection is back.'}
-+    </div>
-+  );
-+}
 diff --git a/src/components/rewards/PracticePassLimitSetting.jsx b/src/components/rewards/PracticePassLimitSetting.jsx
 index 9ace832ee..1ffe99cd5 100644
 --- a/src/components/rewards/PracticePassLimitSetting.jsx
@@ -1698,6 +1681,22 @@ index 31caad8f2..488b9b0ae 100644
      } finally {
        setSaving(false);
      }
+diff --git a/src/components/teacher/TeacherOfflineNotice.jsx b/src/components/teacher/TeacherOfflineNotice.jsx
+index 33b9ec4b9..03bc304a6 100644
+--- a/src/components/teacher/TeacherOfflineNotice.jsx
++++ b/src/components/teacher/TeacherOfflineNotice.jsx
+@@ -23,8 +23,10 @@ const subscribe = (onChange) => {
+ // A browser that cannot say counts as online: the line is never shown on a guess.
+ const isOffline = () => typeof navigator !== 'undefined' && navigator.onLine === false;
+ 
++export const useOffline = () => useSyncExternalStore(subscribe, isOffline, () => false);
++
+ export default function TeacherOfflineNotice() {
+-  const offline = useSyncExternalStore(subscribe, isOffline, () => false);
++  const offline = useOffline();
+   if (!offline) return null;
+   return <p className="tw-notice" data-tone="warning" data-teacher-offline role="status" style={{ margin: '0 0 12px' }}>{TEACHER_OFFLINE_WORDS}</p>;
+ }
 diff --git a/src/components/teacher/TeacherQuestionReviewPanel.jsx b/src/components/teacher/TeacherQuestionReviewPanel.jsx
 index 121eff3dd..a412f9c50 100644
 --- a/src/components/teacher/TeacherQuestionReviewPanel.jsx
@@ -2085,15 +2084,40 @@ index 1afe28646..c5b45249c 100644
            <div className="tn-counts" role="group" aria-label="Show students">
              {filters.map(([id, label, count, tone]) => (
                <button key={id} type="button" className="tn-count" data-tone={tone} aria-pressed={filter === id} onClick={() => setFilter(id)}>
+diff --git a/src/components/teacher/next/NoConnectionLine.jsx b/src/components/teacher/next/NoConnectionLine.jsx
+new file mode 100644
+index 000000000..9ed60a2e6
+--- /dev/null
++++ b/src/components/teacher/next/NoConnectionLine.jsx
+@@ -0,0 +1,19 @@
++/*
++ * NO INTERNET CONNECTION, SAID IN THE NEW VIEW'S TOP BAR.
++ *
++ * Home and Classes have their own line (../TeacherOfflineNotice.jsx). Every
++ * other screen went on showing what this device last read, a change waited at
++ * "Saving…" for as long as the connection was gone, and nothing said why.
++ */
++import { useOffline } from '../TeacherOfflineNotice.jsx';
++
++const SAY_IT_THEMSELVES = ['home', 'classesWorkspace'];
++
++export default function NoConnectionLine({ activeTab }) {
++  const said = useOffline() && !SAY_IT_THEMSELVES.includes(activeTab);
++  return (
++    <div role="status" className={said ? 'tn-offline' : undefined}>
++      {said && 'No internet connection. What you see may be out of date, and a change is not saved until the connection is back.'}
++    </div>
++  );
++}
 diff --git a/src/components/teacher/next/TeacherTopBar.jsx b/src/components/teacher/next/TeacherTopBar.jsx
-index c723b5e1f..681ef11fc 100644
+index c723b5e1f..01db02573 100644
 --- a/src/components/teacher/next/TeacherTopBar.jsx
 +++ b/src/components/teacher/next/TeacherTopBar.jsx
 @@ -15,6 +15,7 @@
  import { useEffect, useRef } from 'react';
  import { formatBuildStamp } from '../../../platform/runtime/buildInfo.js';
  import { classToOpenOn, orderClassesForChooser, placeForTab } from '../../../platform/teacher/nextView/teacherPlaces.js';
-+import NoConnectionNote from '../../common/NoConnectionNote.jsx';
++import NoConnectionLine from './NoConnectionLine.jsx';
  import '../teacherWorkspace.css';
  import './teacherNext.css';
  
@@ -2101,7 +2125,7 @@ index c723b5e1f..681ef11fc 100644
            </div>
          </details>
        </div>
-+      <NoConnectionNote className="tn-offline" />
++      <NoConnectionLine activeTab={activeTab} />
      </header>
    );
  }
@@ -2133,10 +2157,10 @@ index 752de14c9..2b8cc3af5 100644
   * is shown as not read, and is never saved over (app/teacher/unreadSetting.js).
   */
 diff --git a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
-index f993841e1..6f9cd5b5d 100644
+index f993841e1..81bea8736 100644
 --- a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
-@@ -479,6 +479,67 @@ const JOURNEYS = [
+@@ -479,6 +479,74 @@ const JOURNEYS = [
      await chooser.selectOption(first);
      if (await due.inputValue() !== String(changed.dueDayOfWeek)) throw new Error('the first class\'s own goal is not shown again');
    }],
@@ -2178,6 +2202,13 @@ index f993841e1..6f9cd5b5d 100644
 +    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
 +    if (!await line.evaluate((note) => { const box = note.getBoundingClientRect(); return box.height > 0 && box.top >= 0 && box.bottom <= window.innerHeight && box.right <= document.documentElement.clientWidth; })) throw new Error('the no-connection line is off the screen');
 +    await done('no-connection');
++    // Home and Classes say it themselves: once on each screen.
++    await place(page, 'home');
++    await page.locator('[data-teacher-offline]').waitFor({ timeout: WAIT });
++    if (await line.count() || await page.locator('[data-teacher-offline]').count() !== 1) throw new Error('Home says twice that there is no connection');
++    await place(page, 'plan');
++    await line.waitFor({ timeout: WAIT });
++    if (await page.locator('[data-teacher-offline]').count()) throw new Error('two lines about the connection on one screen');
 +    await page.context().setOffline(false);
 +    await line.waitFor({ state: 'detached', timeout: WAIT });
 +  }],
