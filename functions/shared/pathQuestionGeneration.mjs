@@ -595,7 +595,9 @@ export const hasPathGenerator = (question) => Boolean(
   || (Array.isArray(question?.variants) && question.variants.some((variant) => hasDirectPathGenerator(variant)))
 );
 
+// Null is "no preference", which Number(null) would read as level 0.
 const finitePreference = (value) => {
+  if (value == null) return null;
   const numeric = Number(value);
   return Number.isFinite(numeric) ? numeric : null;
 };

@@ -42,6 +42,7 @@ import { clientParserSteps, takeStepsWhenIdle, wholeIdlePeriod } from './platfor
 import { equationLatexOrText, expressionLatexOrText } from './platform/math/typedMathLatex.js';
 import { typedSideReadable, unreadableSidesMessage } from './platform/algebra/typedSide.js';
 import { simplificationSlipMessage } from './platform/algebra/simplificationSlipMessage.js';
+import { solvedBoardWords } from './platform/algebra/solvedBoardWords.js';
 import {
   chooseSimplifyPart,
   openSimplify,
@@ -123,6 +124,9 @@ const CANCEL_KEYS = 'Tab to one and press Enter';
 
 // Simplify's parts while Simplify is closed: none are shown.
 const NO_SIMPLIFY_PARTS = Object.freeze([]);
+
+// Never "not alone yet" over a closed question: it may have been finished before that rule, and nothing more can be done on it.
+const unlessClosed = (issue, closed) => (closed && issue?.kind === 'notAlone' ? null : issue);
 
 // A record that holds the student's saved equation (both sides).
 const recordHoldsEquation = (record) => {
@@ -1255,7 +1259,7 @@ export default function StepByStepAlgebra({
         setMessage({
           tone: 'neutral',
           text: nextSolved
-            ? 'The variable is isolated. Record your answer when you are ready.'
+            ? solvedBoardWords(nextEquation, { verdictsShown: false })
             : nextFinalFormIssue
               ? finalFormIssueMessage(nextFinalFormIssue)
               : 'Move applied. Continue from the equation shown.',
@@ -1265,7 +1269,7 @@ export default function StepByStepAlgebra({
       setMessage({
         tone: nextSolved ? 'success' : nextFinalFormIssue ? 'growth' : move.productive ? 'success' : 'growth',
         text: nextSolved
-          ? (equation.objective?.requireSimplifiedFinalForm ? 'The requested variable is isolated in simplified final form.' : 'The requested variable is isolated. The equation is solved; further simplification is optional.')
+          ? solvedBoardWords(nextEquation)
           : nextFinalFormIssue
             ? finalFormIssueMessage(nextFinalFormIssue)
             : resolution === 'keep'
@@ -2360,7 +2364,7 @@ export default function StepByStepAlgebra({
   }, [publishHints, strategicHint]);
   // An isolated variable whose side is not yet the final form this step
   // requires (finalFormIssue): what the board says in place of the idle rail.
-  const finalFormProblem = useMemo(() => (equation?.left && equation?.right ? finalFormIssue(equation) : null), [equation]);
+  const finalFormProblem = useMemo(() => (equation?.left && equation?.right ? unlessClosed(finalFormIssue(equation), disabled) : null), [equation, disabled]);
   // Placed after the last hook, so hook order stays identical whether or not
   // the blueprint parsed, and before anything below reads the equation. A
   // student can't repair the JSON, so this states what happened and points at

@@ -10,14 +10,14 @@
 // rather than silently publishing against stale assumptions.
 
 export const DEPLOYED_COURSE_PATH_RELEASE = Object.freeze({
-  releaseId: "course-path-v2-5a30980628e79df9",
-  contentHash: "5a30980628e79df9f07c8d44a93dba970eb572e9793561f9fd28eab0aefb1a34",
+  releaseId: "course-path-v2-65a44afd38ab611f",
+  contentHash: "65a44afd38ab611f17abf0622382ace868bfa134d51f820dfb00b665b1c49482",
   schemaVersion: 1,
   compilerSchemaVersion: 2,
   questionCount: 1178,
   courses: Object.freeze(["grade6","grade7","grade8","algebra1","algebra2"]),
   courseCounts: Object.freeze({"grade6":241,"grade7":218,"grade8":234,"algebra1":245,"algebra2":240}),
-  builtAt: "2026-12-25T19:14:23.412Z",
+  builtAt: "2026-12-25T19:47:27.487Z",
 });
 
 export default DEPLOYED_COURSE_PATH_RELEASE;
