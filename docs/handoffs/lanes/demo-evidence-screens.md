@@ -2,6 +2,38 @@
 
 Branch `claude/lane-demo-evidence-screens`, from `main` `5f52032a5c5c`. Newest first.
 
+## 25 December 2026, 18:42 UTC: everything is cut on pull request 1013; Case Review too
+
+Base `3ddc815015ae15e78e2d525cc786ba8148faa0cb`, tree `5093e2820604`. **Land in this order.** Row 18's three are in the section below.
+
+| File in `slice-patches/` | sha256 | Tree after | For the owner |
+| --- | --- | --- | --- |
+| Row 18: three files, in set B | below | `d53738780066` | Yes: Q347, O64, O50 |
+| `CASE-REVIEW-SUPPORT-LINE.patch`, on row 18 | `47bddc72e3cb94f18da9b01c60edfdb3c6b78688cf28793c4c6b12f1eab517e5` | `b0f9a33ac702` | Yes: **O51** |
+| `SET-2-OWNER-GATED-AFTER-ROW-18.patch`, on both: 23 commits | `ef332599a6cdfbe67899c5110a68397243b5740669c66d2afbd54d2cbcc2ac9e` | `5ec87bd92f8bbc538a4039e77384980d6abb4470` | **OWNER-GATED**, eleven questions |
+
+**In set 2, in order, each a commit and its ledger commit; the last commit joins one record.** The letters are the questions sent to the lead.
+1. Case review: a lesson not open yet is not "still open" (k).
+2. Case review: what is not finished, and what it is made of (l).
+3. Case review: the rest of it says that answers wait (a).
+4. CCMR Readiness counts exam-style questions in lessons (c, row 610).
+5. TEKS & Mastery leaves out what is only started (d).
+6. The class page counts every student with supports (e).
+7. Grade Export says how much went out before (f, row 440).
+8. The Honors mix reads today's lessons (g).
+9. What a student received counts questions (h).
+10. The TEKS files name the class (i, row 376).
+11. The Gradebook says what it knows (b, rows 648, 621, 616).
+
+**New code since the last audit, to audit three:**
+- `CASE-REVIEW-SUPPORT-LINE` met 1013 in code: 1013 adds a sentence under a support about an earlier record. Both are kept, and a new test holds it. Three planted faults red.
+- Commit 3 is what is left of `CASE-REVIEW-ANSWERS-WAITING` after O50. Named edits: `caseReviewWaitingWords.test.mjs` loses three expectations (status "missing", the summary's counts and the facts unchanged), because this commit changes just those; `caseReviewAnswersWaiting.test.mjs` holds the new ones. The unfinished line gains "waiting for a decision".
+- The rest: records' positions only.
+
+**Ran on the end tree:** ledger exit 0 from row 18, and from row 18 with the support line; from 1013 in one step it exits 1, because commit 3 rewrites lines row 18 records, so **set 2 is its own pull request, after row 18 has landed**. Order test 14 of 14; 1,020 of 1,020 platform tests in the 106 near files (before the last, records-only commit); callable-boundaries 153 of 153; lint exit 0; first load 0 by content, for both. **Running:** CI's browser jobs, 5 on the approved four together, then 19 on the whole.
+
+**Void or replaced:** set 2's earlier forms and the single files of its parts, which are taken out of `slice-patches/` and stay in the branch's history. The all-six browser run on `ec2d0ec5700a` was stopped by me when the base changed; it had 2 or more passes and no failure, and does not count.
+
 ## FOR SET B, ROW 18 (25 December 2026, 18:30 UTC): one of the three files is cut again
 
 **New base: pull request 1013, `3ddc815015ae15e78e2d525cc786ba8148faa0cb`,** tree `5093e2820604`. In this order:

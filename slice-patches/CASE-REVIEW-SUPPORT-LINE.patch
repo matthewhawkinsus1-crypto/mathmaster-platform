@@ -1,4 +1,4 @@
-From 9ce1d1a0842e8188b27c8848763d4be4cf723420 Mon Sep 17 00:00:00 2001
+From 6fd87004b07c45dc5716c5e3ff4e36c40b2b5223 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 06:56:46 +0000
 Subject: [PATCH 1/2] The case review's two places on supports say the same
@@ -6,23 +6,23 @@ Subject: [PATCH 1/2] The case review's two places on supports say the same
 
 Claude-Session: https://claude.ai/code/session_01L3q7PPa99SVXNGavpporeK
 ---
- .../notes/case-review-support-line.md         | 16 +++++++
+ .../notes/case-review-support-line.md         | 17 +++++++
  .../teacher/caseReview/CaseAttentionTab.jsx   |  2 +-
- src/platform/caseReview/attentionSummary.js   | 12 +++++-
- tests/platform/caseReviewSupportLine.test.mjs | 43 +++++++++++++++++++
- 4 files changed, 70 insertions(+), 3 deletions(-)
+ src/platform/caseReview/attentionSummary.js   | 12 ++++-
+ tests/platform/caseReviewSupportLine.test.mjs | 49 +++++++++++++++++++
+ 4 files changed, 77 insertions(+), 3 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/case-review-support-line.md
  create mode 100644 tests/platform/caseReviewSupportLine.test.mjs
 
 diff --git a/docs/plans/switch-ledger/notes/case-review-support-line.md b/docs/plans/switch-ledger/notes/case-review-support-line.md
 new file mode 100644
-index 0000000000..5da9cda6d3
+index 0000000000..11ecd32f03
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/case-review-support-line.md
-@@ -0,0 +1,16 @@
+@@ -0,0 +1,17 @@
 +# The case review's two places on supports say the same thing (lane: demo evidence screens)
 +
-+Box **a**, a visible change with no switch. A **draft, held**: it waits for the owner's own yes, by number, to merge.
++Box **a**, a visible change with no switch. The owner's yes: **O51**, 25 December 2026, 16:00 UTC, in the lanes lead's chat (group 2).
 +
 +**For the owner, in one sentence:** under "Support evidence that exists" the case review lists counts of zero, and a zero for things it cannot measure, while its Supports tab says "n/a"; it would list only what is on record.
 +
@@ -31,13 +31,14 @@ index 0000000000..5da9cda6d3
 +| What needs attention?, one support | Text-to-speech / read aloud · available on 0 · provided on 0 · 1 recorded use · 0 staff records | Text-to-speech / read aloud · 1 recorded use |
 +| The same, a support with more on record | · available on 1 · provided on 0 · 1 recorded use · 0 staff records | · available on 1 · 1 recorded use |
 +
++- **The sentence under a support** about what an earlier record gave (`providedNote`) stays where it is.
 +- **The Supports tab and the printed table do not change.** They keep every support, every zero and every "n/a".
 +- **A support with nothing on record** was not listed here, and still is not.
 +- **Not changed:** what is recorded, how it is counted, and the narrative facts.
 +
 +Held by `tests/platform/caseReviewSupportLine.test.mjs`.
 diff --git a/src/components/teacher/caseReview/CaseAttentionTab.jsx b/src/components/teacher/caseReview/CaseAttentionTab.jsx
-index 0d0be0c984..1bdc18c1f0 100644
+index 5f79fdc3b3..739db4eecb 100644
 --- a/src/components/teacher/caseReview/CaseAttentionTab.jsx
 +++ b/src/components/teacher/caseReview/CaseAttentionTab.jsx
 @@ -130,7 +130,7 @@ export default function CaseAttentionTab({ model, onOpenAssignment, onOpenQuesti
@@ -46,11 +47,11 @@ index 0d0be0c984..1bdc18c1f0 100644
                  <strong>{entry.label}</strong>
 -                <span className="cr-note"> · available on {entry.available || 0} · provided on {entry.provided || 0} · {entry.uses || 0} recorded use{entry.uses === 1 ? '' : 's'} · {entry.staffRecords || 0} staff record{entry.staffRecords === 1 ? '' : 's'}</span>
 +                <span className="cr-note"> · {entry.recorded}</span>
+                 {entry.providedNote && <div className="cr-note" data-provided-words>{entry.providedNote}</div>}
                </li>
              ))}
-           </ul>
 diff --git a/src/platform/caseReview/attentionSummary.js b/src/platform/caseReview/attentionSummary.js
-index 16e2c647a3..bba2758804 100644
+index fd0a2bc6e1..bf092dbecc 100644
 --- a/src/platform/caseReview/attentionSummary.js
 +++ b/src/platform/caseReview/attentionSummary.js
 @@ -94,10 +94,18 @@ export const buildAttentionSummary = (model, { nowValue = Date.now() } = {}) =>
@@ -68,18 +69,18 @@ index 16e2c647a3..bba2758804 100644
 +  ].filter(Boolean).join(' · ');
    const supportEvidencePresent = list(supportSummary.supports)
 -    .filter((support) => support.assignmentsAvailable || support.assignmentsProvided || support.uses || support.staffRecords)
--    .map((support) => ({ supportId: support.supportId, label: support.label, available: support.assignmentsAvailable, provided: support.assignmentsProvided, uses: support.uses, staffRecords: support.staffRecords }));
-+    .map((support) => ({ supportId: support.supportId, label: support.label, recorded: recorded(support) }))
+-    .map((support) => ({ supportId: support.supportId, label: support.label, available: support.assignmentsAvailable, provided: support.assignmentsProvided, uses: support.uses, staffRecords: support.staffRecords, providedNote: support.providedNote }));
++    .map((support) => ({ supportId: support.supportId, label: support.label, recorded: recorded(support), providedNote: support.providedNote }))
 +    .filter((support) => support.recorded);
  
    // Address first: concern standards by the stated ranking.
    const dolGap = new Map(list(model?.sectionComparison?.standardsWithDolGap).map((entry) => [entry.code, entry]));
 diff --git a/tests/platform/caseReviewSupportLine.test.mjs b/tests/platform/caseReviewSupportLine.test.mjs
 new file mode 100644
-index 0000000000..5ce90a2bd9
+index 0000000000..b0a46f6f73
 --- /dev/null
 +++ b/tests/platform/caseReviewSupportLine.test.mjs
-@@ -0,0 +1,43 @@
+@@ -0,0 +1,49 @@
 +// "SUPPORT EVIDENCE THAT EXISTS" SAYS WHAT THE SUPPORTS TAB SAYS, AND ONLY WHAT EXISTS.
 +//
 +// One support read "available on 0 · provided on 0 · 1 recorded use" here, and provided "n/a" on the Supports tab.
@@ -115,6 +116,12 @@ index 0000000000..5ce90a2bd9
 +  assert.deepEqual(lines({ measurable: ['configured'], assignmentsAvailable: 1, assignmentsProvided: 1, uses: 1 }, {}), []);
 +});
 +
++test('the sentence about an earlier record stays under its support', () => {
++  const summary = { supportEvidence: { summary: { supports: [support({ label: 'Larger text', measurable: ['provided'], assignmentsProvided: 1, providedNote: 'What it gave then.' })] } } };
++  const [entry] = buildAttentionSummary(summary).supportEvidencePresent;
++  assert.deepEqual([entry.recorded, entry.providedNote], ['provided on 1', 'What it gave then.']);
++});
++
 +test('on the tab, every number agrees with the Supports tab for that support', () => {
 +  const model = buildStudentCaseReview(caseInputs());
 +  const text = words(mount(Tab, { model, onOpenAssignment() {}, onOpenQuestion() {} }).output);
@@ -127,40 +134,39 @@ index 0000000000..5ce90a2bd9
 2.43.0
 
 
-From 1b0c15730c1cf33f004478756191d9d65b216853 Mon Sep 17 00:00:00 2001
+From 543730ffc5a599e4593e21cba5ac10f0bc27d4d3 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Thu, 24 Dec 2026 06:56:48 +0000
+Date: Fri, 25 Dec 2026 18:31:23 +0000
 Subject: [PATCH 2/2] Ledger: The case review's two places on supports say the
  same thing
 
 Claude-Session: https://claude.ai/code/session_01L3q7PPa99SVXNGavpporeK
 ---
- .../components/teacher/caseReview/CaseAttentionTab.jsx.json  | 3 +++
- .../src/platform/caseReview/attentionSummary.js.json         | 5 +++++
- 2 files changed, 8 insertions(+)
- create mode 100644 docs/plans/switch-ledger/src/components/teacher/caseReview/CaseAttentionTab.jsx.json
- create mode 100644 docs/plans/switch-ledger/src/platform/caseReview/attentionSummary.js.json
+ .../components/teacher/caseReview/CaseAttentionTab.jsx.json  | 1 +
+ .../src/platform/caseReview/attentionSummary.js.json         | 5 ++++-
+ 2 files changed, 5 insertions(+), 1 deletion(-)
 
 diff --git a/docs/plans/switch-ledger/src/components/teacher/caseReview/CaseAttentionTab.jsx.json b/docs/plans/switch-ledger/src/components/teacher/caseReview/CaseAttentionTab.jsx.json
-new file mode 100644
-index 0000000000..115402d7d3
---- /dev/null
+index 0cd3fe9c0f..1fc12f74ed 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/caseReview/CaseAttentionTab.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/caseReview/CaseAttentionTab.jsx.json
-@@ -0,0 +1,3 @@
-+[
-+{"key":"14ea1e281e33068d","at":"+133","box":"a","what":"Support evidence that exists lists only what is on record, for the owner's yes (notes/case-review-support-line.md)"}
-+]
+@@ -1,3 +1,4 @@
+ [
++{"key":"14ea1e281e33068d","at":"+133","box":"a","what":"Support evidence that exists lists only what is on record, for the owner's yes (notes/case-review-support-line.md)"},
+ {"key":"5cd7b117e978d9a0","at":"+134","box":"a","what":"NEEDS THE OWNER'S YES. Q184: the owner's words beside an earlier record, where it is read; no stored record is changed"}
+ ]
 diff --git a/docs/plans/switch-ledger/src/platform/caseReview/attentionSummary.js.json b/docs/plans/switch-ledger/src/platform/caseReview/attentionSummary.js.json
-new file mode 100644
-index 0000000000..723d9d5923
---- /dev/null
+index 2ddc65311e..ac31d979fc 100644
+--- a/docs/plans/switch-ledger/src/platform/caseReview/attentionSummary.js.json
 +++ b/docs/plans/switch-ledger/src/platform/caseReview/attentionSummary.js.json
-@@ -0,0 +1,5 @@
-+[
-+{"key":"0e61fa470239cb2c","at":"+107,2","box":"a","what":"Support evidence that exists lists only what is on record, for the owner's yes (notes/case-review-support-line.md)"},
+@@ -1,3 +1,6 @@
+ [
+-{"key":"e8748dd9d65b4122","at":"+100","box":"a","what":"NEEDS THE OWNER'S YES. Q184: the owner's words beside an earlier record, where it is read; no stored record is changed"}
 +{"key":"67357af1de86e4fc","at":"+97,2","box":"a","what":"Support evidence that exists lists only what is on record, for the owner's yes (notes/case-review-support-line.md)"},
++{"key":"e374a4ef3dd1b6e2","at":"+107,2","box":"a","what":"Support evidence that exists lists only what is on record, for the owner's yes (notes/case-review-support-line.md)"},
++{"key":"e8748dd9d65b4122","at":"+100","box":"a","what":"NEEDS THE OWNER'S YES. Q184: the owner's words beside an earlier record, where it is read; no stored record is changed"},
 +{"key":"fb746cb3ede6bbf7","at":"+100,6","box":"a","what":"Support evidence that exists lists only what is on record, for the owner's yes (notes/case-review-support-line.md)"}
-+]
+ ]
 -- 
 2.43.0
 
