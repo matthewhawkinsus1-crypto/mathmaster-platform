@@ -2,6 +2,17 @@
 
 Branch `claude/lane-safari-firefox-new-views`. Made-up demo school only, sealed rig (`claude/lane-safari-firefox-walk` @ 308fa23a5), CI's fonts. Newest first.
 
+## 2026-12-25, 22:41 UTC: THE BASE IS THE THIRD SET, `1d0c8fcc1c88`; the four open patches there
+
+| Patch | File | sha256 | Tree, alone | State |
+|---|---|---|---|---|
+| SAFARI-KEEPS-THE-DOWNLOAD | `slice-patches/on-third-set/` | `42eb71fdec0bfea7e35d9902d06df5d41afcfdb38227ee5f198811ede21d9e52` | `8efa055af8b0` | cut again: one ledger record; code and tests line for line. READY on the second set; its Live Challenge screen changed in this base, so that job runs again |
+| SAFARI-DRAG-SELECTS-NO-WORDS | `slice-patches/on-second-set/` | `1e4860baa07a98705efb8720915fad906e89465131ef1ac7f7393c0c30797c84` | `73312e7d660c` | the same file, READY |
+| BREAK-IT-DOWN-IN-SIGHT | `slice-patches/supports-walk/` | `71355b85b17a2ed1d10f3cc9e2999dc8cf21c826dd2bd44b547d37d643883d18` | `9aaca6e6792f` | the same file; owner-gated, N58 |
+| NO-COUNTDOWN-IS-KEPT | `slice-patches/supports-walk/` | `bbc020ed2e0afdcf8940020c00151b0f35feaa1509c2fc40c3c8bc747def29df` | `2695c548db4a` | the same file; owner-gated, N59 |
+
+All four together: tree `4cbec8781c62`, ledger 0, lint 0, seven nearest test files 42 of 42. **Running on that tree:** the near platform tests; then `polish-screens`, `student`, `student-runtime` and `pass3-live-challenge-shell`. First load is not measured again here. `BREAK-IT-DOWN-IN-SIGHT-ON-KEYPAD-12` does not apply on this base; it is cut again if the keypad patch lands first. On the older tree `8443ac35b402`, BREAK-IT-DOWN alone: `student-runtime` and `pass3-student-screens-2` passed, `polish-screens` is near its end.
+
 ## 2026-12-25, 21:59 UTC: the second joined set is at `a76f6c2ec6d0`; all four open patches apply unchanged
 
 It moved from `28507a816231` by seven lines of one browser test. Same files, same sha256. Trees, each alone: SAFARI-KEEPS-THE-DOWNLOAD `4930c2dc7729`, SAFARI-DRAG-SELECTS-NO-WORDS `23fe1c92d303` (both READY, not in the set yet), BREAK-IT-DOWN-IN-SIGHT `ed538c70ebbd`, NO-COUNTDOWN-IS-KEPT `3ec51264aabc` (both owner-gated). Nothing was run again there.
