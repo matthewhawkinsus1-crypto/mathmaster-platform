@@ -260,7 +260,7 @@ test('an answer line drawn taller than its type has air, whatever makes it tall'
     const pages = await print({ ...model, sections: [{ label: 'Practice', questions: [{ number: 1, type: 'multiAnswer', prompt: 'Find x.', answerLines: [line] }] }] });
     return pages.flatMap((page) => all(page)).find(({ children, style }) => style.lineHeight === '1.45' && children[0]?.style.display === 'inline').style.padding ?? '0';
   };
-  for (const [kind, line] of Object.entries(tall)) assert.equal(await paddingOf(line), '2px 0', kind);
+  for (const [kind, line] of Object.entries(tall)) assert.equal(await paddingOf(line), '4px 0', kind);
   for (const [kind, line] of Object.entries(plain)) assert.equal(await paddingOf(line), '0', kind);
 });
 

@@ -151,7 +151,7 @@ const airTallLines = (content) => {
   each('0');
   const tall = rows.map(({ formulas }) => formulas.some(({ formula }) => formula.getBoundingClientRect().height > 1.15 * parseFloat(formula.style.fontSize)));
   each('');
-  rows.forEach(({ row }, index) => { if (tall[index]) row.style.padding = '2px 0'; });
+  rows.forEach(({ row }, index) => { if (tall[index]) row.style.padding = '4px 0'; });
 };
 
 const choiceList = (list, several = false) => {
