@@ -133,7 +133,15 @@ Read at `a3a3a45ae`. Done by 15:36:
 
 ## READY ON MAIN
 
-Nothing yet under the new rule (cut on main's tip, audit's word on that cut, `polish-screens` on the end tree, ledger over the whole set). Rows are added here, newest first, as lanes deliver. Everything listed as ready in older entries was cut on `0ebb7031917e` or `2bd2bc82a449` and is being cut again.
+Cut on main's tip `bbd2fce5a9fd5a16d15ecfcb3fb7b024e7cf42f9`, with the audit's word on that cut and `polish-screens` green on the end tree. Newest first. Figures are the lanes' and audits'; none rebuilt by me. No full platform suite on any (your rule 6). Last changed 16:23 UTC on 2026-12-25.
+
+| # | What | Branch, commit, path | sha256 | End tree | Owner's yes | Audit | Ran on the end tree |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 3 | **EDITOR-TWO-TOGETHER** (rows 547, 342; line 2) | `claude/lane-polish-fixes-assignments-library` at `f3b75e45b1`, `slice-patches/assignments-library/EDITOR-TWO-TOGETHER.patch` | `bd043224ca1d84de23c493ae91cc993ee2ace4f57bdb9735203eab367154eb4c` | `cf808f73e534fd034dba3aba1d096d29fc9e427a` | Q347; Q356 item 11 | audit three: CONFIRMED, 16:22 | ledger 0 over the whole patch; 2,489 of 2,489 tests; first load 0 on all three pages; browser 3 asked, 3 ran, 3 pass (polish-screens, question-editor, teacher-new-view); no server function |
+| 2 | **GRAPHING-CALCULATOR-NO-ROOM** (line 1b: a small phone held sideways loses the Test's page; no word changes) | `claude/lane-review-accessibility` at `47c485c681`, `slice-patches/GRAPHING-CALCULATOR-NO-ROOM.patch` | `11b07af5167edfc8b6b08d0f8638d8c06e4486a6741d6c4f542a4e4b0cef7e0f` | `fa2197099a1801f2d956693fb4c6e81c5521843d` | none needed: a fault fix | audit three: TAKE, 15:50 | browser 3 asked, 3 ran, 3 pass (polish-screens 54 commands, pass3-secure-screens 4, student-runtime-2 8); own check 129 of 129; ledger 0 with the order test; 699 related tests; first load 0 on the old base, being measured again here |
+| 1 | **The secure Test pair**, one pull request, in this order (line 3: right answers refused in a secure Test; both views) | `claude/lane-answer-checker-survey` at `f97998d9f189dd87beae8265845eaa9539b8268d`: `slice-patches/SECURE-TEST-FACTORED-FORM-ACCEPTED.patch`, then `slice-patches/SECURE-TEST-FACTOR-BOX-KEY.after-959.patch` | `ddd53469213270466bf09906bbabb8481cb795f3d6fb38364f12f5f6654f0a63`, then `619a18daa34b6c5bdb8dc1a159d4c050ac4fd81ba1dfef1060f20a301752355f` | `3d30855edb6726222feb9dd4fe64f223f7aba38f` | Q152, Q204 | audit two: CONFIRMED, TAKE, 15:57 | browser 3 asked, 3 ran, 3 pass, 56 commands (polish-screens, pass3-test-cycle-rich-tools, pass3-test-cycle-lifecycle); ledger 0 in one step; order test 14 of 14; own 26 of 26; tools 2,063; 16 plain checks and lint 0; no server function, rule or index |
+
+Order where files are shared: `teacherNext.css` and its ledger record: the first-hour lane's cure (not ready yet), then row 3 above, then the teacher-view walk's set 1. Rows 1 to 3 above share no file with each other.
 
 ## 15:21 UTC on 2026-12-25: short: main is `bbd2fce5a9fd` after #1002, #1004 and #961; still no firm base or order for my lanes
 
