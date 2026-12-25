@@ -1,4 +1,4 @@
-From 0365c30dff3d15792e6bec817885581fa7661a4e Mon Sep 17 00:00:00 2001
+From 943cfad2d291fe00a17fc9a722eaeefb4685e6a1 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 18:00:28 +0000
 Subject: [PATCH] A change that waits for the internet says that it is not sent
@@ -38,7 +38,7 @@ Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
 
 diff --git a/docs/plans/switch-ledger/notes/not-sent-yet.md b/docs/plans/switch-ledger/notes/not-sent-yet.md
 new file mode 100644
-index 000000000..bfa010702
+index 000000000..8a69c5641
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/not-sent-yet.md
 @@ -0,0 +1,15 @@
@@ -48,13 +48,13 @@ index 000000000..bfa010702
 +
 +**What was wrong:** with no internet, a change such as new bell times or closing Classwork neither saves nor fails. It waits on the teacher's computer and is sent when the connection returns. The screen said nothing, so the teacher could not tell.
 +
-+**What changes, for a teacher:** a pop-up says "Not sent yet. It will be sent when the internet is back. Keep this page open." It comes at once when the computer knows it is offline, and after eight seconds when the Wi-Fi is on but nothing gets through. It stays ten seconds, like the other notices. Several changes made together get one notice. When the change is sent, the usual "saved" message comes.
++**What changes, for a teacher:** a pop-up says "Not sent yet. It will be sent when the internet is back. Keep this page open." It comes at once when the computer knows it is offline, and after eight seconds when the Wi-Fi is on but nothing gets through. For bell times it can come later than that, because the saved times are read first. It stays ten seconds, like the other notices. Several changes made together get one notice. When the change is sent, the usual "saved" message comes.
 +
 +**Where:** the Warm-Up, Classwork, Practice and DOL controls, "Release Feedback to Students", bell times, course settings, marking periods, folders, changing several lessons at once, attendance marks and support notes.
 +
 +**What does not:** what is saved and when, the message when a change is refused, and what a student sees.
 +
-+**Left as it is:** creating an assignment and editing its questions or dates, and the weekly goal and pacing settings.
++**Left as it is:** creating an assignment and editing its questions or dates, the weekly goal and pacing settings, the parent contact log, and Live Class's request to show a student's work. With no internet these still say nothing.
 +
 +Held by `tests/platform/sayIfNotSent.test.mjs` and `tests/browser/teacherWorkflow/refusedControlsInWordsJourneys.mjs`.
 diff --git a/docs/plans/switch-ledger/src/App.jsx.json b/docs/plans/switch-ledger/src/App.jsx.json

@@ -302,7 +302,7 @@ On main `ec2d0ec5700a`, in this order, from `slice-patches/after-997/` on this b
 | --- | --- | --- | --- | --- |
 | `MATH-SIGNS-IN-WORDS.patch` | `cda053e954509b65f9edbc23eadcf5d26da404f7e4824e8b9075a6e92ce617b2` | `bad27741dc2f5777b947a99e7f5ee9c39fc5c09e` | Q530 | TAKE, nothing owed |
 | `MASTERY-LEAVES-OUT-UNANSWERED.patch` | `d2a62e52a7bf14bda81a7491ec36c61286f14dcc85b76493f94a9ba4de2040d4` | `1c600d52d0128c00422c6881552b85948c34bc68` | Q530 | TAKE, nothing owed |
-| `REFUSED-SETTINGS-IN-WORDS.patch` | `850aa27aa2a3c7dcbf96fce0fe859132e092d55baf4c5d936fa24ad2a4a6a4ef` | `1b01a2b711f3cb083dd074b51fe1adf3414d23ae` | Q530 | TAKE on the cut before; the one test file changed since is not read yet |
+| `REFUSED-SETTINGS-IN-WORDS.patch` | `850aa27aa2a3c7dcbf96fce0fe859132e092d55baf4c5d936fa24ad2a4a6a4ef` | `1b01a2b711f3cb083dd074b51fe1adf3414d23ae` | Q530 | TAKE, nothing owed |
 | `BELL-SCHEDULE-SAYS-NOT-SAVED.patch` | `617be66eabcea59859aa001315daa8ca8525733d78fb2e69d89ef044cccfef03` | `74ecfbd78bc09cd1d7386cd5c5b4562486ac84f8` | Q530 | TAKE, nothing owed |
 
 ## Claims, 25 December 2026 (main `bbd2fce5a9fd`)
@@ -313,7 +313,7 @@ Set A, files 5 to 11, the held screen line and the live tile maths are on main (
 2. **Row 586, MASTERY-LEAVES-OUT-UNANSWERED, built, audited, ready.** The words are Q463's. It no longer waits for row 37: the two go together.
 3. **Row 241, REFUSED-SETTINGS-IN-WORDS, built, audited, ready.** Owner-gated. The files are in `src/app/teacher/controls/`; no open pull request has them, and the top twenty lane's held patch for contacts does not touch them.
 4. **BELL-SCHEDULE-SAYS-NOT-SAVED, built, audited, ready.** A refused "Save A/B Schedule" said nothing, so the new times looked saved. Owner-gated, its title included.
-5. **A save that waits for the internet says so (Q531, words approved), built, with audit nine: `after-997/NOT-SENT-YET.patch`.** On `after-997`, whose lines it shares. One line each in `src/App.jsx` for three controls: #1005 has that file, but not those lines.
+5. **A save that waits for the internet says so (Q531, words approved), built, audit nine TAKE for the code: `after-997/NOT-SENT-YET.patch`.** On `after-997`, whose lines it shares. One line each in `src/App.jsx` for three controls: #1005 has that file, but not those lines.
 6. **My Math Path, when the check of what is published fails (Q532, sentence approved), built, with audit nine: `after-997/PRACTICE-NOT-CHECKED.patch`.** On #1003, which rewrites the line the weekly card says this on.
 ## For the owner
 
