@@ -1,0 +1,83 @@
+diff --git a/tests/browser/teacherWorkflow/demoSchoolPage.js b/tests/browser/teacherWorkflow/demoSchoolPage.js
+index ba157cbd2..70ef39909 100644
+--- a/tests/browser/teacherWorkflow/demoSchoolPage.js
++++ b/tests/browser/teacherWorkflow/demoSchoolPage.js
+@@ -11,7 +11,7 @@ import SOLVING_TEXT from '../../../teacher-import-jsons/algebra1-module3/T1_L1_S
+ import REMAINDER_TEXT from '../../../teacher-import-jsons/algebra2-polynomials-radicals/2_Remainder_and_Factor_Theorems.json?raw';
+ import { TWO_STEP_LESSON, TWO_STEP_PRACTICE, compileLesson } from './demoSchoolLessons.js';
+ import { lessonSectionsFor as staarLessonSections } from './staarLesson.js';
+-import { addDemoSchoolScenario } from './demoSchoolSeed.js';
++import { addDemoSchoolScenario, supportsOf } from './demoSchoolSeed.js';
+ 
+ export const demoSchoolSections = () => ({
+   balance: compileLesson(TWO_STEP_LESSON),
+@@ -23,4 +23,4 @@ export const demoSchoolSections = () => ({
+ });
+ 
+ /** Fill in the demo school of a fixture fixture.js built under `&demo=1`. */
+-export const addDemoSchool = ({ fixture, now = Date.now(), Timestamp }) => addDemoSchoolScenario({ fixture, now, Timestamp, sections: demoSchoolSections() });
++export const addDemoSchool = ({ fixture, now = Date.now(), Timestamp }) => addDemoSchoolScenario({ fixture, now, Timestamp, sections: demoSchoolSections(), supports: supportsOf({ threeBy3: THREE_BY_3_TEXT, solving: SOLVING_TEXT, remainder: REMAINDER_TEXT }) });
+diff --git a/tests/browser/teacherWorkflow/demoSchoolSeed.js b/tests/browser/teacherWorkflow/demoSchoolSeed.js
+index dcbcee985..1a1e454b9 100644
+--- a/tests/browser/teacherWorkflow/demoSchoolSeed.js
++++ b/tests/browser/teacherWorkflow/demoSchoolSeed.js
+@@ -228,18 +228,23 @@ export const demoShotStudents = (fixture) => {
+   };
+ };
+ 
++/** Each lesson file's own worked examples and reference cards, for the lessons that have any. `texts`: the files, by DEMO_ASSIGNMENTS name. */
++export const supportsOf = (texts) => Object.fromEntries(Object.entries(texts)
++  .map(([name, text]) => [name, JSON.parse(text).lessonSupports]).filter(([, supports]) => supports));
++
+ /**
+  * Fill in a built demo fixture: each demo assignment's compiled sections
+  * (`sections`, by DEMO_ASSIGNMENTS name), the Algebra I class's work on the
+  * balance lesson and the Algebra II class's on theirs. `Timestamp`: the page's
+  * stored timestamps; node's callers need none.
+  */
+-export const addDemoSchoolScenario = ({ fixture, now, sections, Timestamp = { fromMillis: (ms) => ({ toMillis: () => ms }) } }) => {
++export const addDemoSchoolScenario = ({ fixture, now, sections, supports = {}, Timestamp = { fromMillis: (ms) => ({ toMillis: () => ms }) } }) => {
+   Object.entries(DEMO_ASSIGNMENTS).forEach(([name, id]) => {
+     const path = `assignments/${id}`;
+     if (!fixture[path]) fail(`${path} is not in the fixture (is this the demo school?)`);
+     if (!Array.isArray(sections[name]) || !sections[name].length) fail(`no compiled sections for ${name}`);
+-    fixture[path] = { ...fixture[path], sections: sections[name] };
++    // A lesson's own worked examples stand beside its sections (lessonSupportsV5.js). Left out, "Review / Edit Setup" refuses the lesson.
++    fixture[path] = { ...fixture[path], sections: sections[name], ...(supports[name] ? { lessonSupports: supports[name] } : {}) };
+   });
+ 
+   const questions = flatQuestions(sections.balance);
+diff --git a/tests/platform/demoSchoolSeed.test.mjs b/tests/platform/demoSchoolSeed.test.mjs
+index 0b6faa1b0..2fa70004c 100644
+--- a/tests/platform/demoSchoolSeed.test.mjs
++++ b/tests/platform/demoSchoolSeed.test.mjs
+@@ -29,7 +29,7 @@ const { DEMO_ASSIGNMENTS, DEMO_FORBIDDEN_WORDS, DEMO_SCHOOL, DEMO_TEACHER } = aw
+ const { buildTeacherWorkflowFixture } = await import('../browser/teacherWorkflow/fixture.js');
+ const { FEATURED_EQUATION, TWO_STEP_LESSON, TWO_STEP_PRACTICE, compileLesson } = await import('../browser/teacherWorkflow/demoSchoolLessons.js');
+ const { lessonSectionsFor: staarLessonSections } = await import('../browser/teacherWorkflow/staarLesson.js');
+-const { CLASS_WORK, addDemoSchoolScenario, demoShotStudents, playOnBoard } = await import('../browser/teacherWorkflow/demoSchoolSeed.js');
++const { CLASS_WORK, addDemoSchoolScenario, demoShotStudents, playOnBoard, supportsOf } = await import('../browser/teacherWorkflow/demoSchoolSeed.js');
+ const { projectGradeTransferUnits } = await import('../../src/platform/gradeTransfer/gradeTransferProjection.js');
+ const { getQuestionMetadataIssues, normalizeQuestionInstructionalMetadata } = await import('../../functions/shared/questionMetadata.mjs');
+ const { getSupportPolicy } = await import('../../functions/shared/algebra/algebraSupportLevels.mjs');
+@@ -54,11 +54,19 @@ const sections = () => ({
+ });
+ const school = () => {
+   const fixture = buildTeacherWorkflowFixture({ now: NOW, Timestamp, params: new URLSearchParams(window.location.search) });
+-  return addDemoSchoolScenario({ fixture, now: NOW, sections: sections() });
++  return addDemoSchoolScenario({ fixture, now: NOW, sections: sections(), supports: supportsOf({ threeBy3: THREE_BY_3, solving: SOLVING, remainder: REMAINDER }) });
+ };
+ const questionsOf = (assignment) => assignment.sections.flatMap((section) => section.questions);
+ const tracker = (fixture, studentId) => fixture[`grades/${studentId}`].gradesByAssignment[DEMO_ASSIGNMENTS.balance] || {};
+ 
++test('every lesson can be opened for review: the examples its questions name are with it', async () => {
++  const { prepareStoredAssignmentForReuse } = await import('../../src/platform/assignments/libraryAssignmentReuse.js');
++  const fixture = school();
++  Object.entries(DEMO_ASSIGNMENTS).forEach(([name, id]) => {
++    assert.doesNotThrow(() => prepareStoredAssignmentForReuse(fixture[`assignments/${id}`], { resetAssignmentKey: false }), name);
++  });
++});
++
+ test('every lesson in the Library is one of the demo\'s own, and no record speaks of a lesson that is not there', () => {
+   const fixture = school();
+   const lessons = Object.keys(fixture).filter((key) => /^assignments\/[^/]+$/.test(key)).map((key) => key.split('/')[1]);

@@ -2,6 +2,14 @@
 
 Branch `claude/lane-walk-new-teacher-view`. A visitor walk of the NEW teacher view, made-up demo school only. Newest entry on top.
 
+## 2026-12-25 16:41 UTC: the owner said yes to W1 and W2; one patch for the preview
+
+- **W1 and W2 are answered yes**, 16:22 UTC on 25 December, group 13, lines T1 to T4 on the lanes lead's board. Set 1 shows exactly those lines, so **patches 2 and 3 are no longer owner-gated.** The yes to merge is still the integrator's to ask. The patches' own notes still say "for the owner's yes": they were cut before it.
+- **For the preview's branch, not for `main`:** `slice-patches/walk-new-teacher-view/DEMO-LESSONS-KEEP-THEIR-EXAMPLES-for-the-preview.patch`, sha256 `e1c96d125e3a05d3cf2cf5379829195316d232b491bba5674e049cde9659d017`, cut on `claude/preview-new-student-view` `728cd6e16`. It cures row 19.
+  - The demo's set-up copies a lesson's sections and leaves out its worked examples. `main`'s newer copy of the 3×3 lesson names them, so Review / Edit Setup refuses it.
+  - **The preview does not show this today:** its copy of the lesson is older and names none. It would after the next time it takes `main`.
+  - The new test is red on `main` with the demo's files and green with the cure. On the preview as it stands it passes either way. All 11 tests of that file pass on the preview with the patch. Not seen in a browser.
+
 ## 2026-12-25 16:35 UTC: set 1 is cut again, and set 2 is cut on top of it
 
 **The set 1 hashes in the two entries below are void.** Patch 2 moved the bell times' headings ("Meets", "Start", "End" on Setup, Schedule) 46 to 114 pixels away from their boxes. I found it after CI's two jobs had passed. The headings now say that they are centred, and the `left` journey measures them. Patches 1 and 3 have the same code as before.
@@ -78,8 +86,8 @@ The lanes lead's order: the first-hour lane's `teacherNext.css` cure, then the a
 
 | No. | Question | My recommendation |
 | --- | --- | --- |
-| W1 | In the new teacher view, may every page start at the left edge? Today five pages centre their titles and paragraphs. | Yes |
-| W2 | May these lines change? (a) On four TEAMS tabs, for a class with no TEAMS section: "This screen fills in once the class has its TEAMS section." with a button "Add it on the Sync tab". (b) On the Gradebook, before a class is chosen: "The class you pick stays chosen as you move to other pages." (c) In the Library: "active", "late window", "scheduled", "closed" or "not assigned yet" instead of "onTime". (b) and (c) also show in the classic view. | Yes to all three |
+| W1 (yes, 25 Dec) | In the new teacher view, may every page start at the left edge? Today five pages centre their titles and paragraphs. | Yes |
+| W2 (yes, 25 Dec) | May these lines change? (a) On four TEAMS tabs, for a class with no TEAMS section: "This screen fills in once the class has its TEAMS section." with a button "Add it on the Sync tab". (b) On the Gradebook, before a class is chosen: "The class you pick stays chosen as you move to other pages." (c) In the Library: "active", "late window", "scheduled", "closed" or "not assigned yet" instead of "onTime". (b) and (c) also show in the classic view. | Yes to all three |
 | W3 | May the class page and Grade Export list classes by period, as Home does? Today they stand in the order they were stored. Both views. [Picture](walk-new-teacher-view/set2-14-class-order.jpg) | Yes |
 | W4 | On Schedule, may one sentence that stands in all eight rows be said once above the table, the "Meaning" column show only when a period is Honors (named "Honors sequence"), and today's special times say "Wednesday, December 16" instead of "2026-12-16"? And may Weekly Path's four choices stand in line? Both views. [Schedule](walk-new-teacher-view/set2-08-schedule-laptop.jpg), [Weekly Path](walk-new-teacher-view/set2-12-weekly-path.jpg) | Yes |
 | W5 | In Live Challenge's Question Library, may the file codes move under "If you write question files yourself", with plain words for a teacher in their place? Both views. [Picture](walk-new-teacher-view/set2-13-question-library.jpg) | Yes |
@@ -114,11 +122,11 @@ The lanes lead's order: the first-hour lane's `teacherNext.css` cure, then the a
 | 16. Assignments, on a phone (390) | Each lesson's tick box has a line to itself. Seen before, row 251. [Picture](walk-new-teacher-view/16-assignments-phone.jpg) | no | teacher, visitor | src/app/teacher/assignmentsTabView.jsx | four lessons |
 | 17. Setup, Path Simulator, Rename (1366; read in the code) | The browser's own grey question box, not one of the app's | no | teacher, visitor | src/components/teacher/PathSimulator.jsx:656 | none needed |
 | 18. Setup, Math Tools (1366, 390) | Two titles for one page, "Math Tools Lab" and "Math Tools Preview Bench". On a phone the second title's two lines touch. Picture: row 2, phone | no | teacher, visitor | src/dev/MathToolsLab.jsx:127 | none needed |
-| 19. Assignments, a lesson's menu, Review / Edit Setup (1366, 390) | A red message: "…names no lessonSupports.examples entry. Add lessonSupports.examples with { "id": "ex-elimination-3x3"…". The review does not open. The lesson is the demo's own, so part of this is the demo's data; the words are the app's. [Picture](walk-new-teacher-view/19-review-setup-program-words.jpg) | yes | teacher, visitor | not traced yet | 3×3 Systems |
-| 20. Library, Assign to class, on a phone (390) | A long message covers the class box, Find and the tabs. [Picture](walk-new-teacher-view/20-message-over-tabs-phone.jpg) | yes | teacher, visitor | src/ui/Toast.jsx | Two-Step Equations |
+| 19. Assignments, a lesson's menu, Review / Edit Setup (1366, 390) | A red message: "…names no lessonSupports.examples entry". The review does not open. **The demo's data, not the app:** see the entry on the preview's patch. Seen on `main` with the demo's files; the preview as it stands does not have it. The app's message is still in a programmer's words, for a lesson that really is broken. [Picture](walk-new-teacher-view/19-review-setup-program-words.jpg) | yes, once the preview takes `main` | visitor | tests/browser/teacherWorkflow/demoSchoolSeed.js:242; src/platform/assignments/libraryAssignmentReuse.js:49 | 3×3 Systems |
+| 20. Library, Assign to class, on a phone (390) | A long message covers the class box, Find and the tabs. Waits: the files it needs are in #1005. [Picture](walk-new-teacher-view/20-message-over-tabs-phone.jpg) | yes | teacher, visitor | src/ui/Toast.jsx | Two-Step Equations |
 | 21. Assignments, Edit Questions (1366, 390) | Title and paragraph centred, buttons at the right; "Existing question IDs and indexes are protected". [Picture](walk-new-teacher-view/21-question-editor-centred.jpg) | yes | teacher, visitor | src/AssignmentQuestionEditorBase.jsx | 3×3 Systems |
 | 22. Assignments, Dates & Classes; Library, Assign to class (1366, 390) | Three date boxes with the browser's grey sunken edge, unlike every other box. [Picture](walk-new-teacher-view/22-date-boxes-bare.jpg). Waits: the file is in #1005 | no | teacher, visitor | src/app/teacher/assignmentsTabView.jsx | 3×3 Systems |
-| 23. Gradebook, Details (1366, 390) | "Back to class list" is a bare grey browser button. [Picture](walk-new-teacher-view/23-back-button-bare.jpg) | no | teacher, visitor | src/app/teacher/gradebookTabView.jsx | Logan Dunn |
+| 23. Gradebook, Details (1366, 390) | "Back to class list" is a bare grey browser button. Held: polish walk row 352, top twenty lane. [Picture](walk-new-teacher-view/23-back-button-bare.jpg) | no | teacher, visitor | src/app/teacher/gradebookTabView.jsx | Logan Dunn |
 | 24. Setup, Schedule, bell times, on a phone (390) | The End box is out of sight and nothing says the table slides | yes | teacher | src/components/teacher/ClassScheduleSettings.jsx | none needed |
 
 **Left to others:** page titles, picture characters, the repeated Failure notices button (teacher-view-standard lane, Q503); Mastery's six buttons (first-hour lane); the attendance messages (rows 469, 521); "Compact roster first" and "canonical student ID" (polish-fixes-teacher-data).
