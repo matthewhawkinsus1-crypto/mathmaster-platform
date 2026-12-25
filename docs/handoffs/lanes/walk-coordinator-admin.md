@@ -2,6 +2,29 @@
 
 Branch `claude/lane-walk-coordinator-admin`. A walk of `main` as an instructional coordinator and as a school administrator from another district, at 1366 x 768 and 390 x 844. Audit: audit one.
 
+## 25 December 2026, 15:53 UTC: two more patches cut; not yet seen on a screen
+
+Cut on `main` `bbd2fce5a9fd5a16d15ecfcb3fb7b024e7cf42f9`, OWNER-GATED, waiting for the audit. The rig is busy with the first four, so neither has been opened in a browser and no browser job has run on them.
+
+| Patch, in `slice-patches/` | sha256 | Tree after, alone on that main | Rows |
+| --- | --- | --- | --- |
+| `ADMINISTRATION-READS-LEFT.patch` | `dae6ec61715da9bd57118e4c5e82f9333710b7845286eecc3646222103cd763c` | `cbb9ece938a3` | 10, 11 and 12 below |
+| `REPORT-EMPTY-WORDS.patch` | `6775a5d517e47f2706a81361324ffd72a4185b29e6c67aea008ff7bf8a981dd9` | `c649528d79aa` | 652, 666 |
+
+| What ran | `ADMINISTRATION-READS-LEFT` | `REPORT-EMPTY-WORDS` |
+| --- | --- | --- |
+| Its own test, with and without the fix | 3 pass; 3 fail | 2 pass; 2 fail |
+| Platform tests that name a changed file, its own included | 277 pass, 0 fail | 50 pass, 0 fail |
+| Switch ledger alone from `main`; `switchLedger.test.mjs` | exit 0; 14 of 14 | exit 0; 14 of 14 |
+| `npm run lint` | exit 0 | exit 0 |
+
+- **A conflict to know about.** `REPORT-EMPTY-WORDS` and the demo evidence lane's `CCMR-COUNTS-LESSON-EXAM-QUESTIONS` change the same lines of `src/platform/teacher/ccmrReadiness.js`. Whichever lands second is cut again.
+- My first cut of `ADMINISTRATION-READS-LEFT` took out a sentence that `pathCoverageArchitectureV2.test.mjs` protects. The sentence is back and the test is untouched.
+- The switch ledger over all six in one step: **not run yet**.
+
+5. **Administration: may its heading line up, and the coverage page explain itself in plain words?** I recommend yes.
+6. **CCMR Readiness and Marking periods: may an empty list say what is true of it?** For example, "Every assignment is in a marking period." I recommend yes.
+
 ## 25 December 2026, 15:50 UTC: four patches cut, waiting for the audit; CI's browser jobs are running
 
 All four are cut on `main` `bbd2fce5a9fd5a16d15ecfcb3fb7b024e7cf42f9`. No file is in two of them, so they land in any order. **All are OWNER-GATED**: each changes what a person sees. Not ready yet: the audit has not read them, and the browser jobs have not finished.
@@ -54,11 +77,11 @@ No existing test or check was edited.
 | 7. Case review, on a phone (row 662) | Fourteen tabs in five rows push the evidence to the lower half. [Picture](walk-coordinator-admin/04-case-phone-before-after.jpg). **Fixed, the same patch** | yes | teacher, visitor | `src/components/teacher/caseReview/caseReview.css:39` | Morgan Garza |
 | 8. Case review, heading and paper; and DOL vs instruction (rows 656, 657) | "2026-11-26 to 2026-12-16"; a tab called by a name it does not have. **Fixed, the same patch** | no | teacher, visitor | `src/components/teacher/caseReview/StudentCaseReviewView.jsx:437`; `CaseDolTab.jsx:49` | Morgan Garza |
 | 9. Administration, Accounts & sign-in (row 205) | Teacher accounts come after every student, about 10,000 pixels down; 27,399 pixels in all on a phone. [Picture](walk-coordinator-admin/06-accounts-before-after.jpg). **Order fixed in `TEACHER-ACCOUNTS-FIRST`.** The list is still as long; it has a search box | yes | administrator, visitor | `src/SignInAccess.jsx:596` | demo school, as root administrator |
-| 10. Administration, the dark heading | "ROOT ADMINISTRATOR" and the address are centered over a title that starts at the left | no | administrator, visitor | `src/app/teacher/administrationView.jsx` | the same |
-| 11. Administration, Classes & rosters, on a phone | The teacher's address breaks inside a word: "mathmasterlearning.or / g" | no | administrator, visitor | `src/components/admin/ClassesAdmin.jsx` | the same |
-| 12. Administration, Path content coverage | "the canonical Texas standards registry → the secure pathQuestionBank" | yes | administrator, visitor | `src/components/teacher/PathCoverageAudit.jsx` | the same |
-| 13. Families, Contact | "records stay connected by canonical student ID" | no | teacher, administrator, visitor | not looked up | demo school |
-| 14. Plan, Library | Each lesson says "onTime", a program word | yes | teacher, administrator, visitor | not looked up | demo school |
+| 10. Administration, the dark heading | "ROOT ADMINISTRATOR" and the address are centered over a title that starts at the left | no | administrator, visitor | `src/app/teacher/administrationView.jsx:80` | the same. **Cut in `ADMINISTRATION-READS-LEFT`** |
+| 11. Administration, Classes & rosters, on a phone | The teacher's address breaks inside a word: "mathmasterlearning.or / g" | no | administrator, visitor | `src/components/admin/ClassesAdmin.jsx:436` | the same. **Cut in the same patch** |
+| 12. Administration, Path content coverage | "the canonical Texas standards registry → the secure pathQuestionBank" | yes | administrator, visitor | `src/components/teacher/PathCoverageAudit.jsx:445` | the same. **Cut in the same patch** |
+| 13. Families, Contact (row 158, held in part by another lane) | "records stay connected by canonical student ID" | no | teacher, administrator, visitor | not looked up | demo school |
+| 14. Plan, Library (near row 25, another lane's) | Each lesson says "onTime", a program word | yes | teacher, administrator, visitor | not looked up | demo school |
 | 15. Case review, Supports, a student with no support | "No support profile is recorded in MathMaster for this period." twice, one under the other. The file is in open pull request #1005, so it waits | no | teacher, visitor | `src/components/teacher/caseReview/CaseSupportTab.jsx` | Morgan Garza |
 | 16. Setup, Schedule | The page title and the bell schedule are centered over tables that start at the left; "Period 1" is centered under a heading at the left | no | teacher, administrator, visitor | not looked up | demo school |
 | 17. Grading, Readiness, the cards | "n=0 evidence-qualified" (row 154, held in part by another lane) | yes | teacher, administrator, visitor | `src/components/analytics/DistrictAnalyticsView.jsx` | demo school |

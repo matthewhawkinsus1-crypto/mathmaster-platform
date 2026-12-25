@@ -1,0 +1,155 @@
+diff --git a/docs/plans/switch-ledger/notes/administration-reads-left.md b/docs/plans/switch-ledger/notes/administration-reads-left.md
+new file mode 100644
+index 000000000..869bdc563
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/administration-reads-left.md
+@@ -0,0 +1,9 @@
++# Administration reads left, and plainly (lane: walk-coordinator-admin)
++
++Box **a**, a visible change with no switch. New. For the owner's yes.
++
++- **The dark heading.** "ROOT ADMINISTRATOR" and the address were centered over a title that starts at the left. All three now start at the left.
++- **Classes & rosters on a phone.** A teacher's address broke inside a word. It now moves to the next line whole.
++- **Path content coverage.** Two boxes explained the page with a program's names: "the secure pathQuestionBank", "issuer/grader", "a browser wheel", "Crosswalk relevance". They now say the same in plain words. The table, the counts and the buttons do not change.
++
++Held by `tests/platform/administrationReadsLeft.test.mjs`.
+diff --git a/docs/plans/switch-ledger/src/app/teacher/administrationView.jsx.json b/docs/plans/switch-ledger/src/app/teacher/administrationView.jsx.json
+index d09980ee3..5699387ae 100644
+--- a/docs/plans/switch-ledger/src/app/teacher/administrationView.jsx.json
++++ b/docs/plans/switch-ledger/src/app/teacher/administrationView.jsx.json
+@@ -1,4 +1,5 @@
+ [
++{"key":"596741eab5139bab","at":"+80","box":"a","what":"Administration: heading at one left edge, addresses whole on a phone, coverage page in plain words; for the owner's yes (notes/administration-reads-left.md)"},
+ {"key":"5c5e83b96d4a15cd","at":"+105,6","box":"b","what":"Administration's Your school page, behind YOUR_SCHOOL (off, folded out of the build; notes/your-school.md). Owner's yes to build it: Q343"},
+ {"key":"cd12d5bf8b130f5a","at":"+27","box":"b","what":"Administration's Your school page, behind YOUR_SCHOOL (off, folded out of the build; notes/your-school.md). Owner's yes to build it: Q343"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/admin/ClassesAdmin.jsx.json b/docs/plans/switch-ledger/src/components/admin/ClassesAdmin.jsx.json
+index fb238fc3b..a0ac38942 100644
+--- a/docs/plans/switch-ledger/src/components/admin/ClassesAdmin.jsx.json
++++ b/docs/plans/switch-ledger/src/components/admin/ClassesAdmin.jsx.json
+@@ -1,6 +1,7 @@
+ [
+ {"key":"187e27b80a0eba5a","at":"+501","box":"a","what":"Classes & rosters names the right tab, for the owner's yes (notes/accounts-tab-named.md)"},
+ {"key":"2cbb4b44d9f63ec7","at":"+127,11","box":"a","what":"A second class of one name and period is asked about; half a period’s times are not saved (polish walk row 452); waits for the owner's yes; notes/class-twin-and-bell-times.md"},
++{"key":"31543ab03cf5659f","at":"+436","box":"a","what":"Administration: heading at one left edge, addresses whole on a phone, coverage page in plain words; for the owner's yes (notes/administration-reads-left.md)"},
+ {"key":"3181542585aec80f","at":"+3,2","box":"a","what":"A second class of one name and period is asked about; half a period’s times are not saved (polish walk row 452); waits for the owner's yes; notes/class-twin-and-bell-times.md"},
+ {"key":"39414881003b9382","at":"+8","box":"a","what":"The administration checks name the right next step (polish walk row 472); waits for the owner's yes; notes/administration-checks-name-the-next-step.md"},
+ {"key":"39d02beab859cbc5","at":"+1","box":"a","what":"An administration answer whose box is out of sight also comes in the corner notice, for the owner's yes (notes/admin-answer-in-sight.md)"},
+diff --git a/docs/plans/switch-ledger/src/components/teacher/PathCoverageAudit.jsx.json b/docs/plans/switch-ledger/src/components/teacher/PathCoverageAudit.jsx.json
+index 66498b067..90e6b63d0 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/PathCoverageAudit.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/PathCoverageAudit.jsx.json
+@@ -3,7 +3,10 @@
+ {"key":"134e9da1977928bd","at":"+369","box":"a","what":"NEEDS THE OWNER'S YES: What each kind of question offers, in an administrator's words (rows 152 and 160)"},
+ {"key":"147b5a71e36a5662","at":"+582","box":"a","what":"Path content coverage speaks an administrator’s words (polish walk row 426); waits for the owner's yes; notes/path-coverage-plain-words.md"},
+ {"key":"1d015b74067ec9d8","at":"+571","box":"a","what":"NEEDS THE OWNER'S YES: What each kind of question offers, in an administrator's words (rows 152 and 160)"},
++{"key":"263dca5e85d14689","at":"+445,2","box":"a","what":"Administration: heading at one left edge, addresses whole on a phone, coverage page in plain words; for the owner's yes (notes/administration-reads-left.md)"},
++{"key":"3141d4829e4a6612","at":"+463","box":"a","what":"Administration: heading at one left edge, addresses whole on a phone, coverage page in plain words; for the owner's yes (notes/administration-reads-left.md)"},
+ {"key":"321246d832ea819c","at":"+412","box":"a","what":"NEEDS THE OWNER'S YES: What each kind of question offers, in an administrator's words (rows 152 and 160)"},
++{"key":"4b224079cf842398","at":"+458,2","box":"a","what":"Administration: heading at one left edge, addresses whole on a phone, coverage page in plain words; for the owner's yes (notes/administration-reads-left.md)"},
+ {"key":"4d1aafdeddccfd7e","at":"+397","box":"a","what":"NEEDS THE OWNER'S YES: What each kind of question offers, in an administrator's words (rows 152 and 160)"},
+ {"key":"5101d54aa0da7903","at":"+113,17","box":"a","what":"NEEDS THE OWNER'S YES: What each kind of question offers, in an administrator's words (rows 152 and 160)"},
+ {"key":"603627ed43470186","at":"+392","box":"a","what":"NEEDS THE OWNER'S YES: What each kind of question offers, in an administrator's words (rows 152 and 160)"},
+@@ -14,5 +17,6 @@
+ {"key":"cf4a9632d0b83a50","at":"+555,2","box":"a","what":"Path content coverage speaks an administrator’s words (polish walk row 426); waits for the owner's yes; notes/path-coverage-plain-words.md"},
+ {"key":"e864d2eb1b3b3108","at":"+401","box":"a","what":"NEEDS THE OWNER'S YES: What each kind of question offers, in an administrator's words (rows 152 and 160)"},
+ {"key":"fc314056e898b9c0","at":"+542,3","box":"a","what":"Path content coverage speaks an administrator’s words (polish walk row 426); waits for the owner's yes; notes/path-coverage-plain-words.md"},
++{"key":"fdc8d81a5d3107ea","at":"+449,2","box":"a","what":"Administration: heading at one left edge, addresses whole on a phone, coverage page in plain words; for the owner's yes (notes/administration-reads-left.md)"},
+ {"key":"fe51895252b754e4","at":"+371,2","box":"a","what":"NEEDS THE OWNER'S YES: What each kind of question offers, in an administrator's words (rows 152 and 160)"}
+ ]
+diff --git a/src/app/teacher/administrationView.jsx b/src/app/teacher/administrationView.jsx
+index 6b6d4b527..f2cab895b 100644
+--- a/src/app/teacher/administrationView.jsx
++++ b/src/app/teacher/administrationView.jsx
+@@ -77,7 +77,7 @@ export function renderAdministration(scope) {
+         <SkipToContent />
+         <div style={{ maxWidth: 1260, margin: '0 auto', background: 'var(--mm-surface)', borderRadius: 12, boxShadow: '0 4px 12px rgba(0,0,0,.06)', overflow: 'hidden', overflowWrap: 'anywhere' }}>
+           <header style={{ padding: '22px clamp(14px, 4vw, 28px)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 14, flexWrap: 'wrap', borderBottom: '1px solid var(--mm-border-soft)', background: '#202124', color: '#fff' }}>
+-            <div><div style={{ fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900, letterSpacing: '.08em', color: '#c6dafc' }}>ROOT ADMINISTRATOR</div><h1 style={{ margin: '4px 0 0', fontSize: 'calc(25 * var(--mm-px))', color: 'inherit' }}>MathMaster Administration</h1><p style={{ margin: '4px 0 0', color: '#dadce0', fontSize: 'calc(13 * var(--mm-px))' }}>{user.email}</p></div>
++            <div style={{ textAlign: 'left' }}><div style={{ fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900, letterSpacing: '.08em', color: '#c6dafc' }}>ROOT ADMINISTRATOR</div><h1 style={{ margin: '4px 0 0', fontSize: 'calc(25 * var(--mm-px))', color: 'inherit' }}>MathMaster Administration</h1><p style={{ margin: '4px 0 0', color: '#dadce0', fontSize: 'calc(13 * var(--mm-px))' }}>{user.email}</p></div>
+             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}><div role="group" aria-label="Root administrator workspace" style={{ display: 'inline-flex', flexWrap: 'wrap', padding: 3, borderRadius: 9, background: '#3c4043', border: '1px solid #5f6368' }}><button type="button" aria-pressed="false" onClick={() => setTeacherWorkspaceMode('teacher')} style={{ padding: '6px 10px', border: 0, borderRadius: 6, background: 'transparent', color: '#e8eaed', fontWeight: 900 }}>Teacher View</button><button type="button" aria-pressed="true" style={{ padding: '6px 10px', border: 0, borderRadius: 6, background: 'var(--mm-surface)', color: 'var(--mm-text-strong)', fontWeight: 900 }}>Administration</button></div><button type="button" onClick={() => { setTeacherWorkspaceMode('teacher'); setTeacherTab('demo'); }} style={{ padding: '9px 13px', border: '1px solid var(--mm-accent-border)', borderRadius: 8, background: 'var(--mm-accent-subtle)', color: 'var(--mm-accent-text)', fontWeight: 900 }}>Open Demo Experience</button><button onClick={handleLogout} style={{ padding: '9px 13px', background: 'transparent', color: '#f28b82', border: '1px solid var(--mm-error-border-soft)', borderRadius: 8, fontWeight: 900 }}>Log Out</button></div>
+           </header>
+           <div role="tablist" aria-label="Administration sections" className="mm-admin-tabs" onKeyDown={moveBetweenAdminTabs} style={{ display: 'flex', gap: 8, padding: '14px clamp(14px, 4vw, 28px) 0', flexWrap: 'wrap' }}>
+diff --git a/src/components/admin/ClassesAdmin.jsx b/src/components/admin/ClassesAdmin.jsx
+index e5f4369de..cbf9a57cf 100644
+--- a/src/components/admin/ClassesAdmin.jsx
++++ b/src/components/admin/ClassesAdmin.jsx
+@@ -433,7 +433,7 @@ export default function ClassesAdmin() {
+                     <strong style={{ fontSize: 'calc(16 * var(--mm-px))' }}>{entry.name}</strong>
+                     <div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))', marginTop: 3 }}>
+                       {courseLabel(entry.course)} · {courseLevelLabel(entry.courseLevel)} · {entry.period} ·{' '}
+-                      {entry.teacherOfRecord || <span style={{ color: 'var(--mm-error-text)' }}>no teacher of record</span>} · {count} student{count === 1 ? '' : 's'}
++                      {entry.teacherOfRecord ? <span style={{ display: 'inline-block', maxWidth: '100%' }}>{entry.teacherOfRecord}</span> : <span style={{ color: 'var(--mm-error-text)' }}>no teacher of record</span>} · {count} student{count === 1 ? '' : 's'}
+                     </div>
+                   </div>
+                   <div style={{ display: 'flex', gap: 7, flexWrap: 'wrap', alignItems: 'center' }}>
+diff --git a/src/components/teacher/PathCoverageAudit.jsx b/src/components/teacher/PathCoverageAudit.jsx
+index c5d5e2991..96f73b3e2 100644
+--- a/src/components/teacher/PathCoverageAudit.jsx
++++ b/src/components/teacher/PathCoverageAudit.jsx
+@@ -442,13 +442,12 @@ export default function PathCoverageAudit({ courseIds = PATH_COVERAGE_COURSE_IDS
+       <section style={{ ...card, background: 'var(--mm-surface-tint)' }}>
+         <h3 aria-level={2} style={{ margin: 0 }}>What coverage means now</h3>
+         <p style={{ margin: '7px 0 0', color: 'var(--mm-text)', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.6, maxWidth: 820 }}>
+-          <strong>Teacher assignments do not create, remove, or map My Math Path coverage.</strong> The source of truth is:
+-          the canonical Texas standards registry → the secure <code>pathQuestionBank</code> → the same server issuer/grader that prepares a student question.
+-          This page only reports that server-owned result.
++          <strong>Teacher assignments do not create, remove, or map My Math Path coverage.</strong> A standard counts
++          as covered when the bank has a question on it that MathMaster can give a student and grade.
+         </p>
+         <p style={{ margin: '8px 0 0', color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))', lineHeight: 1.55, maxWidth: 820 }}>
+-          “Recompute” rebuilds the report from those three sources. It does not inspect class assignments, and it does not publish assignment questions into the Path bank.
+-          Grade 6, 7, 8, Algebra I, and Algebra II are mapped from the canonical standards registry on the server, not from a browser wheel.
++          “Recompute from bank” counts the questions again, for the Texas standards of Grade 6, 7, 8, Algebra I and Algebra II.
++          It reads no class’s assignments and adds no question to the bank.
+         </p>
+       </section>
+ 
+@@ -456,12 +455,12 @@ export default function PathCoverageAudit({ courseIds = PATH_COVERAGE_COURSE_IDS
+       <section style={{ ...card, background: !assessmentCoverageAudit.known ? 'var(--mm-warning-bg)' : assessmentCoverageAudit.rows.length ? 'var(--mm-warning-subtle)' : assessmentCoverageAudit.gaps?.length ? 'var(--mm-warning-bg)' : 'var(--mm-success-bg)' }}>
+         <h3 aria-level={2} style={{ margin: 0 }}>Assessment publication coverage</h3>
+         <p style={{ margin: '6px 0 10px', color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.55, maxWidth: 820 }}>
+-          Crosswalk relevance and published practice are checked separately. A student only gets an assessment launch when both agree.
+-          A hard mismatch means authored bank content disagrees with publication or mapping. Crosswalk-only relationships are tracked separately and do not fail the release.
++          A student can start practice for a test, such as the SAT or ACT, on a standard only when the standard is matched to that test
++          and practice for it is published. A mismatch means the two do not agree. A standard that is matched and has no practice yet is listed apart, and is not a fault.
+         </p>
+         {!assessmentCoverageAudit.known ? (
+           <p style={{ margin: 0, color: 'var(--mm-warning-text)', fontWeight: 800, fontSize: 'calc(13 * var(--mm-px))' }}>
+-            Recompute coverage from the secure bank to build the framework-aware publication audit.
++            Not checked yet. Press “Recompute from bank” below.
+           </p>
+         ) : (
+           <>
+diff --git a/tests/platform/administrationReadsLeft.test.mjs b/tests/platform/administrationReadsLeft.test.mjs
+new file mode 100644
+index 000000000..908c08f1c
+--- /dev/null
++++ b/tests/platform/administrationReadsLeft.test.mjs
+@@ -0,0 +1,26 @@
++// ADMINISTRATION READS LEFT, AND PLAINLY (docs/plans/switch-ledger/notes/administration-reads-left.md).
++// The screens are .jsx, which node cannot import: the statement that does the work is read.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { executableSource } from './helpers/sourceContract.mjs';
++
++const source = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
++
++test('the heading, the line over it and the address start at one left edge', () => {
++  const view = source('src/app/teacher/administrationView.jsx');
++  assert.match(view, /<div style=\{\{ textAlign: 'left' \}\}><div[^>]*>ROOT ADMINISTRATOR<\/div><h1/);
++});
++
++test('a teacher\'s address moves to the next line whole; it does not break inside a word', () => {
++  assert.match(source('src/components/admin/ClassesAdmin.jsx'), /<span style=\{\{ display: 'inline-block', maxWidth: '100%' \}\}>\{entry\.teacherOfRecord\}<\/span>/);
++});
++
++test('Path content coverage explains itself without a program\'s names', () => {
++  const page = executableSource(source('src/components/teacher/PathCoverageAudit.jsx'));
++  const from = page.indexOf('What coverage means now');
++  const words = page.slice(from, page.indexOf('assessmentCoverageAudit.rows.length === 0', from));
++  assert.ok(from > 0 && words.length > 400);
++  assert.doesNotMatch(words, /pathQuestionBank|canonical|registry|issuer|browser wheel|Crosswalk|framework-aware|source of truth/i);
++  assert.match(words, /counts\s+as covered when the bank has a question/);
++});

@@ -1,0 +1,113 @@
+diff --git a/docs/plans/switch-ledger/notes/report-empty-words.md b/docs/plans/switch-ledger/notes/report-empty-words.md
+new file mode 100644
+index 000000000..dc932082b
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/report-empty-words.md
+@@ -0,0 +1,8 @@
++# Two report sentences that were not true of the page (lane: walk-coordinator-admin)
++
++Box **a**, a visible change with no switch. Rows 652 and 666 of the polish walk. For the owner's yes.
++
++- **CCMR Readiness.** In a class with no exam-style work it spoke of "the lists above", and there were none. The words are there only when a list is. One student reads as one: "1 student has met", "knows", "transfers".
++- **Gradebook, Marking periods.** With every assignment filed it said "No assignments match this search and filter", though nothing was searched. It says "Every assignment is in a marking period."
++
++Held by `tests/platform/reportEmptyWords.test.mjs`.
+diff --git a/docs/plans/switch-ledger/src/components/teacher/MarkingPeriodSettings.jsx.json b/docs/plans/switch-ledger/src/components/teacher/MarkingPeriodSettings.jsx.json
+new file mode 100644
+index 000000000..d149eb772
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/MarkingPeriodSettings.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"79ba1707c320ae91","at":"+319","box":"a","what":"CCMR Readiness and Marking periods: an empty list says what is true; for the owner's yes (notes/report-empty-words.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/teacher/ccmrReadiness.js.json b/docs/plans/switch-ledger/src/platform/teacher/ccmrReadiness.js.json
+new file mode 100644
+index 000000000..54f05da92
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/teacher/ccmrReadiness.js.json
+@@ -0,0 +1,5 @@
++[
++{"key":"0dd156f48f3fd6e2","at":"+186","box":"a","what":"CCMR Readiness and Marking periods: an empty list says what is true; for the owner's yes (notes/report-empty-words.md)"},
++{"key":"1cf647aa9aa26837","at":"+196","box":"a","what":"CCMR Readiness and Marking periods: an empty list says what is true; for the owner's yes (notes/report-empty-words.md)"},
++{"key":"9aa24d97698eae5e","at":"+206,3","box":"a","what":"CCMR Readiness and Marking periods: an empty list says what is true; for the owner's yes (notes/report-empty-words.md)"}
++]
+diff --git a/src/components/teacher/MarkingPeriodSettings.jsx b/src/components/teacher/MarkingPeriodSettings.jsx
+index 3bdbb0ea8..e7ebe58ae 100644
+--- a/src/components/teacher/MarkingPeriodSettings.jsx
++++ b/src/components/teacher/MarkingPeriodSettings.jsx
+@@ -316,7 +316,7 @@ export default function MarkingPeriodSettings({
+           {!visibleAssignments.length ? (
+             <div style={{ padding: 18, textAlign: 'center', color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))' }}>
+               {assignments.length
+-                ? 'No assignments match this search and filter.'
++                ? (!search.trim() && periodFilter === 'fallback' ? 'Every assignment is in a marking period.' : 'No assignments match this search and filter.')
+                 : 'No assignments are available for the selected class.'}
+             </div>
+           ) : (
+diff --git a/src/platform/teacher/ccmrReadiness.js b/src/platform/teacher/ccmrReadiness.js
+index a02ff4366..5107a5357 100644
+--- a/src/platform/teacher/ccmrReadiness.js
++++ b/src/platform/teacher/ccmrReadiness.js
+@@ -183,7 +183,7 @@ export const buildCcmrView = ({
+   if (courseOnly.length) {
+     findings.push({
+       state: CCMR_STATE.COURSE_ONLY,
+-      headline: `${courseOnly.length} student${courseOnly.length === 1 ? '' : 's'} know the course but not the transfer`,
++      headline: `${courseOnly.length} student${courseOnly.length === 1 ? ' knows' : 's know'} the course but not the transfer`,
+       detail: 'Strong on the TEKS as the course assesses them, weak when the same mathematics appears in exam phrasing. This is the gap a gradebook cannot show, and it closes with unfamiliar contexts rather than with reteaching.',
+       students: courseOnly,
+     });
+@@ -193,7 +193,7 @@ export const buildCcmrView = ({
+   if (transferAhead.length) {
+     findings.push({
+       state: CCMR_STATE.TRANSFER_AHEAD,
+-      headline: `${transferAhead.length} student${transferAhead.length === 1 ? '' : 's'} transfer better than their course grade suggests`,
++      headline: `${transferAhead.length} student${transferAhead.length === 1 ? ' transfers' : 's transfer'} better than their course grade suggests`,
+       detail: 'Worth checking whether the course grade is measuring completion rather than mathematics for these students.',
+       students: transferAhead,
+     });
+@@ -203,8 +203,9 @@ export const buildCcmrView = ({
+   if (noEvidence.length) {
+     findings.push({
+       state: CCMR_STATE.NO_EVIDENCE,
+-      headline: `${noEvidence.length} student${noEvidence.length === 1 ? '' : 's'} have met no exam-style question`,
+-      detail: 'Nothing on this screen says anything about their college readiness, and no conclusion should be drawn from their absence from the lists above.',
++      headline: `${noEvidence.length} student${noEvidence.length === 1 ? ' has' : 's have'} met no exam-style question`,
++      // "the lists above" only when there is one.
++      detail: `Nothing on this screen says anything about their college readiness, and no conclusion should be drawn from their absence${findings.length ? ' from the lists above' : ''}.`,
+       students: noEvidence,
+     });
+   }
+diff --git a/tests/platform/reportEmptyWords.test.mjs b/tests/platform/reportEmptyWords.test.mjs
+new file mode 100644
+index 000000000..24e9b3053
+--- /dev/null
++++ b/tests/platform/reportEmptyWords.test.mjs
+@@ -0,0 +1,26 @@
++// TWO REPORT SENTENCES THAT WERE NOT TRUE OF THE PAGE (docs/plans/switch-ledger/notes/report-empty-words.md).
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { CCMR_STATE, buildCcmrView } from '../../src/platform/teacher/ccmrReadiness.js';
++
++const none = (view) => view.findings.find(({ state }) => state === CCMR_STATE.NO_EVIDENCE);
++const student = (id) => ({ id, firstName: 'Ana', lastName: `Reed${id}` });
++
++test('CCMR Readiness speaks of "the lists above" only when a list is above, and says one student as one', () => {
++  const alone = none(buildCcmrView({ students: [student('1')] }));
++  assert.equal(alone.headline, '1 student has met no exam-style question');
++  assert.match(alone.detail, /no conclusion should be drawn from their absence\.$/);
++  assert.equal(none(buildCcmrView({ students: [student('1'), student('2')] })).headline, '2 students have met no exam-style question');
++  const source = readFileSync(new URL('../../src/platform/teacher/ccmrReadiness.js', import.meta.url), 'utf8');
++  assert.match(source, /absence\$\{findings\.length \? ' from the lists above' : ''\}\./);
++});
++
++test('Marking periods: when nothing is left to file and nothing was searched, the empty list says so', () => {
++  const source = readFileSync(new URL('../../src/components/teacher/MarkingPeriodSettings.jsx', import.meta.url), 'utf8');
++  const said = /assignments\.length\s*\? \((.+)\)\s*:/.exec(source)[1];
++  const words = new Function('search', 'periodFilter', `return ${said};`);
++  assert.equal(words('', 'fallback'), 'Every assignment is in a marking period.');
++  assert.equal(words(' unit ', 'fallback'), 'No assignments match this search and filter.');
++  assert.equal(words('', 'mp2'), 'No assignments match this search and filter.');
++});
