@@ -183,7 +183,11 @@ const stated = (value) => {
   const [numerator, denominator] = exact(value).replace(MINUS, '-').split('/');
   return denominator === undefined ? Number(numerator) : Number(numerator) / Number(denominator);
 };
-const approx = (value, places = 2) => signed(String(clean(Number(Number(value).toFixed(places)))));
+// Never 0 for a value that is not 0: 1/300 prints as 0.0033, which is marked right, and 0 is not.
+const approx = (value, places = 2) => {
+  const fixed = clean(Number(Number(value).toFixed(places)));
+  return signed(String(fixed === 0 && Math.abs(value) >= 0.00005 ? Number(Number(value).toPrecision(2)) : fixed));
+};
 // Display only: exact where it can be, otherwise marked as rounded.
 const shown = (value) => exactOrNull(value) ?? `≈ ${approx(value)}`;
 // What goes in a decimal box (type="number"): exact when it has at most four

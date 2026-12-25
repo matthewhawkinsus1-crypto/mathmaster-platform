@@ -37,7 +37,7 @@
  */
 import inverseCompositionGrader from '../../../../functions/shared/serverGrading/tools/inverseCompositionLab.mjs';
 import { gradeWorkWithGrader } from '../../../../functions/shared/serverGrading/toolWorkGrading.mjs';
-import { round } from '../../../../functions/shared/toolMath/shared/toolMath.mjs';
+import { decimalTolerance, round, roundForScreen } from '../../../../functions/shared/toolMath/shared/toolMath.mjs';
 import {
   composeValue,
   evaluateSpecWithDomain,
@@ -422,8 +422,11 @@ const inverseWork = (f, x, xNumber) => {
   const branch = restriction === 'left' ? -1 : 1;
   const undo = undoMoves(f, fxNumber, x, xNumber, branch);
   if (!undo || !close(undo.value)) return null;
-  // The lab labels the box with f(x) rounded to 3 places.
-  const name = `f⁻¹(${signed(String(round(fxNumber, 3)))})`;
+  // The lab labels the box with f(x) at 3 places, or at four significant
+  // figures where 3 places would be marked wrong (0.0016, not 0.002).
+  const three = round(fxNumber, 3);
+  const onScreen = Math.abs(three - fxNumber) <= decimalTolerance(fxNumber) ? three : roundForScreen(fxNumber);
+  const name = `f⁻¹(${signed(String(onScreen))})`;
   // f's output by name when it shows rounded: f⁻¹(6.162) is not 10 — only
   // f⁻¹(f(10)) = f⁻¹(√10 + 3) is.
   const output = fx.exact ? fx.text : `f(${x.text})`;

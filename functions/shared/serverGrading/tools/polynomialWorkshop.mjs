@@ -8,7 +8,7 @@
  * views draw from), the same polynomial mathematics (polynomialMath.mjs), the
  * same number reading (matchesNumericAnswer / parseNumericAnswer: fractions
  * and the U+2212 minus; coefficient lists read with Number()), the same
- * tolerances (0.01 everywhere, 1e-9 for "P(r) is zero"), and the same score —
+ * tolerances (0.01 everywhere, or a twentieth of the value where that is less; 1e-9 for "P(r) is zero"), and the same score —
  * the share of checks that are right (factor pair and rational feature are
  * single all-or-nothing checks).
  *
@@ -32,7 +32,7 @@
 import declaration from '../declarations/polynomialWorkshop.mjs';
 import { bindToolGrader } from '../toolGraderDefinition.mjs';
 import { gradedResult, ungradedResult } from '../gradingResult.mjs';
-import { evaluatePolynomial, matchesNumericAnswer, parseNumericAnswer } from '../../toolMath/shared/toolMath.mjs';
+import { decimalTolerance, evaluatePolynomial, matchesNumericAnswer, nearlyEqual, parseNumericAnswer } from '../../toolMath/shared/toolMath.mjs';
 import { choicesAreOwn } from '../../toolMath/shared/judgmentChoices.mjs';
 import {
   POLYNOMIAL_WORKSHOP_DEFAULTS as DEFAULTS,
@@ -71,7 +71,7 @@ import {
   syntheticDivision as syntheticTable,
   syntheticRemainderDivisor,
 } from '../../toolMath/polynomialWorkshop/polynomialMath.mjs';
-import { parsePolynomial, samePolynomial } from '../../algebraicForm.mjs';
+import { parsePolynomial } from '../../algebraicForm.mjs';
 
 // A typed box holds a string (a number reads the same way). Any other type is
 // not something the workshop's inputs can produce, so it counts as no entry.
@@ -82,7 +82,7 @@ const numberPart = (id, label, value, expected) => ({
   id,
   label,
   isComplete: filled(value),
-  isCorrect: matchesNumericAnswer(entry(value), expected, 0.01),
+  isCorrect: matchesNumericAnswer(entry(value), expected, decimalTolerance(expected)),
   response: entry(value),
 });
 
@@ -425,6 +425,10 @@ const rationalFeatures = (question, work) => withKey(
  * remainder is 0. The quotient asked is the quotient for the divisor the
  * question names: for ax + b, the table's divided by a.
  */
+// Two polynomials coefficient by coefficient, each within decimalTolerance of the key's.
+const sameTypedPolynomial = (typed, expected) => [...new Set([...typed.keys(), ...expected.keys()])]
+  .every((key) => nearlyEqual(typed.get(key) || 0, expected.get(key) || 0, decimalTolerance(expected.get(key) || 0)));
+
 const quotientPolynomial = (coefficients) => new Map(coefficients
   .map((value, index) => {
     const degree = coefficients.length - 1 - index;
@@ -440,7 +444,7 @@ const rowPart = (id, label, cells, expected) => {
     id,
     label,
     isComplete: complete,
-    isCorrect: complete && expected.every((value, index) => matchesNumericAnswer(typed[index], value, 0.01)),
+    isCorrect: complete && expected.every((value, index) => matchesNumericAnswer(typed[index], value, decimalTolerance(value))),
     response: typed.join(', '),
   };
 };
@@ -472,7 +476,7 @@ const synthetic = (question, work) => withKey(
           id: 'quotient',
           label: 'Quotient',
           isComplete: filled(work.quotient),
-          isCorrect: Boolean(quotient) && samePolynomial(quotient, quotientPolynomial(quotientKey), 0.01),
+          isCorrect: Boolean(quotient) && sameTypedPolynomial(quotient, quotientPolynomial(quotientKey)),
           response: entry(work.quotient),
         }] : []),
         ...(asks.includes('factor') ? [choicePart('factor', 'Is (x − r) a factor?', work.factorChoice, YES_NO, Math.abs(key.remainder) < 1e-9 ? 'yes' : 'no')] : []),

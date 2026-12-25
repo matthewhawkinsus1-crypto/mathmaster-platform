@@ -1,4 +1,4 @@
-import { nearlyEqual, parseNumericAnswer } from '../shared/toolMath.mjs';
+import { decimalTolerance, nearlyEqual, parseNumericAnswer } from '../shared/toolMath.mjs';
 
 const uniqueSorted = (values = []) => [...new Set(values.map(Number).filter(Number.isFinite))].sort((a, b) => a - b);
 
@@ -219,10 +219,10 @@ export const parseRadicalValueList = (text, variable = 'x') => {
   return { kind: 'values', values: distinct.map(tidyZero) };
 };
 
-/** The same set of values, in any order, each within the tolerance. */
+/** The same set of values, in any order, each within the tolerance, or a twentieth of the value where that is less. */
 export const sameRadicalValueSet = (typed = [], expected = [], tolerance = 0.01) => typed.length === expected.length
-  && expected.every((value) => typed.some((entry) => Math.abs(entry - value) <= tolerance))
-  && typed.every((entry) => expected.some((value) => Math.abs(entry - value) <= tolerance));
+  && expected.every((value) => typed.some((entry) => nearlyEqual(entry, value, decimalTolerance(value, tolerance))))
+  && typed.every((entry) => expected.some((value) => nearlyEqual(entry, value, decimalTolerance(value, tolerance))));
 
 // "Not real" for the left side at a value where an even root is of a negative.
 const NOT_REAL_WORDS = /^(?:undefined|not real|non-?real|imaginary|no real (?:value|number)|not a real number|dne|does not exist)$/i;

@@ -5,6 +5,9 @@
 {"key":"4649f8e8b1dc075c","at":"+45","box":"d","what":"OWN-POINT-NOT-THE-MARKED-ONE: a point of the student's own may not be the one point the question marks, and the step says so before any check."},
 {"key":"60ae2ad20d701068","at":"+358","box":"d","what":"OWN-POINT-IS-GRADED: a question that asks for a point of the student's own now counts it, and one that asks for a solution takes only a solution."},
 {"key":"7ec7438a4f819a3d","at":"+463","box":"d","what":"OWN-POINT-IS-GRADED: a question that asks for a point of the student's own now counts it, and one that asks for a solution takes only a solution."},
+{"key":"8c45ece8998ab2bd","at":"+28,2","box":"d","what":"0 is right for a coordinate only where the coordinate is 0; the 0.05 allowance stays; systemsWorkspaceSmallValues.test.mjs"},
+{"key":"9cf2a856c1bc9c08","at":"+115","box":"d","what":"0 is right for a coordinate only where the coordinate is 0; the 0.05 allowance stays; systemsWorkspaceSmallValues.test.mjs"},
 {"key":"baaa7c6f6c798168","at":"+409,4","box":"d","what":"OWN-POINT-NOT-THE-MARKED-ONE: a point of the student's own may not be the one point the question marks, and the step says so before any check."},
-{"key":"d6851ecf0105cbef","at":"+433,3","box":"d","what":"OWN-POINT-IS-GRADED: a question that asks for a point of the student's own now counts it, and one that asks for a solution takes only a solution."}
+{"key":"d6851ecf0105cbef","at":"+433,3","box":"d","what":"OWN-POINT-IS-GRADED: a question that asks for a point of the student's own now counts it, and one that asks for a solution takes only a solution."},
+{"key":"f5316f89b935b0e7","at":"+158,3","box":"d","what":"0 is right for a coordinate only where the coordinate is 0; the 0.05 allowance stays; systemsWorkspaceSmallValues.test.mjs"}
 ]
