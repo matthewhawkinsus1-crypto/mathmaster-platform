@@ -4,6 +4,7 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
+| **On the third set `1d0c8fcc1c88`:** question screen, SET-OF-ELEVEN `ffce9dddcbb5…`, tree `5df24bbbb7d5`; SET-OF-FIFTEEN `6b4cad6aa25c…`, tree `aa3f15cc7ce9`; LOADING-THE-TOOL alone `65a0b4bef456…`, tree `95a7a2f97e33` | **CONFIRMED**, records only. The eleven: **TAKE**, once polish-screens is green on this tree. The fifteen: TAKE, once its jobs are green and the owner has answered on the four. LOADING-THE-TOOL is inside both: take it alone only if neither goes in. Replaces `7a7205889ec4` and `83136ce69e2b` |
 | **The base is now `1d0c8fcc1c88`** (the third set, #1015), tree `8ef06aa10ad9` | Of what I took and is not in it, **all applies unchanged but the question screen's eleven and fifteen**, where one ledger file clashes. The lost-work fix is in it, line for line. Row 417 still needs its cut. Trees below |
 | **On `a76f6c2ec6d0`:** survey lane, BLANK-SUBMIT-INEQUALITY-REWRITE `95e9757c70fc…`, tree `64515304585b` (`05f380424b0b` on `28507a816231`) | **TAKE**, once CI's own browser job is green. The rule is the one the owner said yes to (Q522). I found no real work it calls blank |
 | **On the regression patch:** survey lane, COMPARE-ROBOTS-UNIT, the form that follows it, `2efc2991dd0f…`, tree `922ee227687e` with both (`4946ec88ce99` on `28507a816231`) | **TAKE**, once the owner says yes (N57). **The two in one pull request are ledger 1:** a records-only file is owed first. Use this form after the regression; `8100db9699ef` only without it |
@@ -282,6 +283,15 @@ Seen in local builds with made-up data, at 1366x768, drawn in Inter. Newest firs
 - **The records file:** two ledger files, no code. All six in one step from the base: ledger 0. Its joined reasons keep both owner's questions as unanswered.
 - **In the browser,** on the tree with everything: the lane's journeys, 17 of 17. With our longest built-in title and larger text: nothing covered at 768 by 1024, 820 by 1180, 390 by 844, 320 by 640, on two phones held sideways, or at 1366 by 560. **One size is left:** at 1024 by 768 the banner wraps to 141 pixels and 9 of the places the keyboard stops are partly under it, by about 27 pixels. With the harness's own title nothing is covered there. Not a condition: no Chromebook of this school is that wide.
 - **Not run:** the lane's five jobs, which it has started again.
+
+### The question screen's sets on the third set: CONFIRMED
+
+**Covers:** `claude/lane-polish-fixes-question-screen` at `09d336f98`, on `1d0c8fcc1c88` (tree `8ef06aa10ad9`): SET-OF-ELEVEN `ffce9dddcbb5c4b4d685577eb8549e9597073495e474128837e834d5160f4af6`, tree `5df24bbbb7d5`; SET-OF-FIFTEEN `6b4cad6aa25c0ef747e21147b36c7ce61327ba07e6ad81e1655c716d48d03701`, tree `aa3f15cc7ce9`; LOADING-THE-TOOL `65a0b4bef45695867dbda831166d97456431db2eb22b349bfa645f12c281f36f`, tree `95a7a2f97e33`. ONE-SUBMIT-IN-WORK-VIEW `7f7c1913cb9e` unchanged, tree `9f6f1fb79b8d`. My trees, the lane's. Ledger 0 on each.
+
+- No line of code, test or note differs in either set from the cuts I took. The records are the same in number, box and reason: 33 and 71.
+- Every code and test line of LOADING-THE-TOOL is in both sets. It is for a case where neither set goes in.
+- Own tests on this base: the eleven 98, the fifteen 173, LOADING-THE-TOOL 27, 0 fail. Of the app files these sets change, the base moved only `QuestionEngine.jsx`, by 11 lines: the lost-work fix.
+- **Not run:** any browser on these trees. The lane runs polish-screens again on the eleven.
 
 ## What I took, on the third set, 25 December, 22:50 UTC
 
