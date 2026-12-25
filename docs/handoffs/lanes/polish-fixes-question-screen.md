@@ -1,5 +1,10 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
+## 25 Dec, 18:57 UTC: the shared rig's cure on the new base is not needed for these jobs
+
+- **From the lanes lead, 18:44 UTC, in short:** on `3ddc815015ae` run `npm ci` in `functions/` first (done here before any browser job), and the shared rig needs `RIG-MADE-UP-ADMINISTRATOR.patch` (sha256 `18a5faafce7c`) to start its emulators.
+- **Here:** the cure touches only how the rig seeds its emulators. This lane's jobs run CI's own harnesses through the rig's block and alarm, with no emulator; the alarm was proved on this base first, 58 of 58, last line "all as wanted". If I ever start the rig's emulators, the patch goes on first.
+
 ## 25 Dec, 18:57 UTC: the red is main's own: the base alone shows it too
 
 - **`newStudentViewSecureTest.mjs`, its step alone with nothing beside it, rig `ea9fbd901`, on #1013's head `3ddc815015ae` (tree `5093e2820604`) and with the eleven (tree `4030d2a2fabd`), turn about. Four runs asked for, four ran, each exit 1:**
