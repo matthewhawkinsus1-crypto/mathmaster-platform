@@ -84,5 +84,6 @@ test('the secure test saves through the serial saver, and stamps every answer dr
   const service = componentSource('src/services/secureExamService.js');
   const save = region(service, 'export const saveSecureExamDraft = async (', '\n};', 'service save');
   assert.match(save, /const stamp = hasPayload && typeof draftWriter === 'string' && Number\.isSafeInteger\(draftRevision\) \? \{ draftWriter, draftRevision \} : \{\};/);
-  assert.match(save, /call\('saveSecureExamDraft', \{ examSessionId, questionInstanceId, \.\.\.\(hasPayload \? \{ responsePayload, supportUsage \} : \{\}\), \.\.\.stamp, \.\.\.flag \}\)/);
+  // `seen` is there only on a save tried again (saveAttempt.js); the stamp goes with every answer draft, as before.
+  assert.match(save, /call\('saveSecureExamDraft', \{ examSessionId, questionInstanceId, \.\.\.\(hasPayload \? \{ responsePayload, supportUsage \} : \{\}\), \.\.\.stamp, \.\.\.seen, \.\.\.flag \}\)/);
 });

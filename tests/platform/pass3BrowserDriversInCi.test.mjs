@@ -56,7 +56,7 @@ const DRIVERS = [
     // College and Career's plan and search box (polish walk row 480), by hand only until then.
     'ccmrPlanHub',
   ]],
-  ['student-runtime-browser-gates.yml', 'pass3-secure-screens', 'self', ['secureResults', 'secureExamNavigation']],
+  ['student-runtime-browser-gates.yml', 'pass3-secure-screens', 'self', ['secureResults', 'secureExamNavigation', 'secureSaveRetry']],
   // CI10: the M2 T2 lessons' every question, laptop and phone, and their tries.
   ['student-runtime-browser-gates.yml', 'student-runtime-2', 'plain', ['algebra1Module2Topic2']],
   // WCAG 1.4.13: the plane's hover readout and the wheels' detail close on Escape.
