@@ -1,0 +1,67 @@
+diff --git a/docs/plans/switch-ledger/src/components/teacher/NeedsAttentionQueue.jsx.json b/docs/plans/switch-ledger/src/components/teacher/NeedsAttentionQueue.jsx.json
+index 365b6cd7f..aa0a11963 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/NeedsAttentionQueue.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/NeedsAttentionQueue.jsx.json
+@@ -4,7 +4,10 @@
+ {"key":"0bfc1bf146861ae6","at":"+115,2","box":"a","what":"Home and the class page do not explain the program, for the owner's yes (notes/plain-home-words.md)"},
+ {"key":"0e315d654bf491f5","at":"+82,0","box":"c","what":"No behaviour change: an option no caller set is a constant, and two needless steps are gone"},
+ {"key":"1101f99719515b6c","at":"+104","box":"c","what":"No behaviour change: an option no caller set is a constant, and two needless steps are gone"},
++{"key":"16e8e9b810a101a3","at":"+157","box":"a","what":"The owner's yes (Q519, choice A), new view and Classic: above a list of students the grey line says \"Grades and skills are not checked on Home: open Students to see them.\", so it no longer denies the list under it"},
+ {"key":"479282bc49b36565","at":"+93,2","box":"a","what":"PROPOSED, Q349: after the sentence that says what Home does not check (polish set A's words, kept), the box on Home says what was and was not checked of this week's learning path: no class chosen, still reading, could not be read, too early in the week, or no one behind"},
++{"key":"4a00b3e86bc08a9c","at":"+119","box":"c","what":"No behaviour change: the empty box says the owner's Q491 words exactly as before; its first words moved here from the shared constant"},
++{"key":"601d978ef4662e8c","at":"+75","box":"c","what":"No behaviour change by itself: the shared half of the two sentences (Q491 and Q519)"},
+ {"key":"784dde88ae4ced58","at":"+111","box":"a","what":"Home and the class page do not explain the program, for the owner's yes (notes/plain-home-words.md)"},
+ {"key":"b5f45ef796701b76","at":"+157","box":"a","what":"PROPOSED, Q349: after the sentence that says what Home does not check (polish set A's words, kept), the box on Home says what was and was not checked of this week's learning path: no class chosen, still reading, could not be read, too early in the week, or no one behind"},
+ {"key":"bf73a677b1e0f9c9","at":"+142","box":"c","what":"No behaviour change: an option no caller set is a constant, and two needless steps are gone"},
+diff --git a/src/components/teacher/NeedsAttentionQueue.jsx b/src/components/teacher/NeedsAttentionQueue.jsx
+index f301afe9f..0beece77a 100644
+--- a/src/components/teacher/NeedsAttentionQueue.jsx
++++ b/src/components/teacher/NeedsAttentionQueue.jsx
+@@ -72,7 +72,7 @@ const filterButton = (active) => ({
+ // Rows drawn before "Show all".
+ const MAX_VISIBLE = 6;
+ // Home reads who is in class, not each student's grades. The new view's words (homeModel.js).
+-const NOT_CHECKED_ON_HOME = 'Students who are falling behind are not checked on Home: open Students to see them.';
++const NOT_CHECKED_ON_HOME = 'are not checked on Home: open Students to see them.';
+ 
+ export default function NeedsAttentionQueue({
+   queue = [],
+@@ -116,7 +116,7 @@ export default function NeedsAttentionQueue({
+         <p style={{ margin: '6px 0 0', color: 'var(--mm-text-muted)', fontSize: 'calc(13.5 * var(--mm-px))' }}>
+           {academicCoverage
+             ? <>No prerequisite gaps, reasoning gaps, slipping retention{completionCoverage ? ' or overdue path work' : ''} above the reporting threshold.</>
+-            : `No alerts right now. ${NOT_CHECKED_ON_HOME} ${weeklyLine}`}
++            : `No alerts right now. Students who are falling behind ${NOT_CHECKED_ON_HOME} ${weeklyLine}`}
+         </p>
+       </section>
+     );
+@@ -154,7 +154,7 @@ export default function NeedsAttentionQueue({
+       <header style={{ padding: '15px 18px 12px', borderBottom: '1px solid var(--mm-border-soft)' }}>
+         {(!completionCoverage || !academicCoverage) && (
+           <p style={{ margin: '0 0 10px', padding: '8px 10px', borderRadius: 8, background: 'var(--mm-surface-control)', color: 'var(--mm-text)', fontSize: 'calc(12.5 * var(--mm-px))' }}>
+-            {`${academicCoverage ? '' : NOT_CHECKED_ON_HOME} ${completionCoverage ? '' : weeklyLine}`.trim()}
++            {`${academicCoverage ? '' : `Grades and skills ${NOT_CHECKED_ON_HOME}`} ${completionCoverage ? '' : weeklyLine}`.trim()}
+           </p>
+         )}
+         <div style={{ display: 'flex', alignItems: 'baseline', gap: 10, flexWrap: 'wrap' }}>
+diff --git a/tests/platform/teacherHomePathLine.test.mjs b/tests/platform/teacherHomePathLine.test.mjs
+index ddddbd061..e3efe6e47 100644
+--- a/tests/platform/teacherHomePathLine.test.mjs
++++ b/tests/platform/teacherHomePathLine.test.mjs
+@@ -115,6 +115,16 @@ test('an empty list says what Home does not read, then the line', async () => {
+   assert.equal(said, 'Needs your attentionNo alerts right now. Students who are falling behind are not checked on Home: open Students to see them. THE LINE.');
+ });
+ 
++test('above a list that names students who are behind, Home says what it does not check without denying them', async () => {
++  const NeedsAttentionQueue = (await load('/src/components/teacher/NeedsAttentionQueue.jsx')).default;
++  const queue = await queueOnHome();
++  const said = (academicCoverage) => words(mount(NeedsAttentionQueue, { queue, academicCoverage }).output);
++  assert.match(said(false), /behind on this week’s learning path/i);
++  assert.match(said(false), /^Grades and skills are not checked on Home: open Students to see them\./);
++  assert.doesNotMatch(said(false), /falling behind are not checked/);
++  assert.doesNotMatch(said(true), /not checked on Home/, 'where grades were read, nothing is said');
++});
++
+ test('a list with rows never adds "no one is behind" above them', async () => {
+   const NeedsAttentionQueue = (await load('/src/components/teacher/NeedsAttentionQueue.jsx')).default;
+   const queue = await queueOnHome();
