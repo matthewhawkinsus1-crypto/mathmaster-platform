@@ -23,7 +23,11 @@ If IPHONE-BOX-ZOOM lands before the rail patch, use `TEACHER-RAIL-SCROLLS-AFTER-
 2. **IPHONE-BOX-ZOOM leaves every iPad alone,** at any window width. A width cannot tell a narrow iPad window from a phone, so the page is marked by the device's own name instead. In Chromium under each name, one window size: iPhone 16px on every box, iPad as today (`newTeacherViewPhoneBoxes.mjs`, 0 findings; on `main`, 3). CI does not run that file. **Limit:** an iPhone asked for the "desktop website" calls itself a Mac and still zooms.
 3. **SAFARI-ROW-PRESS** has the audit's line 28. What a person sees in Chromium is as before: the first cut's one difference, the Open button not turning grey with a pointed-at row, is undone.
 
-**Ran:** ledger from `main` over all six in one step, exit 0; lint, exit 0; eleven test files nearest the change, 121 of 121 (on the tree before `main` moved; it moved by one file, My Math Path's, which no patch touches). **On `fc25d0f2b513`:** the 414 platform test files that read a changed file or the whole source: 4,160 tests, 4,160 pass. CI's `browser-accessibility-new-teacher-view`: pass. **Still running there:** `pass3-student-screens-2`, `teacher-new-view` and `polish-screens`. **The student-polish audit has read all six on this tree: TAKE** (its page, `ddffd8474`). **Nothing is READY until the browser jobs end.**
+**Ran:** ledger from `main` over all six in one step, exit 0; lint, exit 0; eleven test files nearest the change, 121 of 121 (on the tree before `main` moved; it moved by one file, My Math Path's, which no patch touches). **On `fc25d0f2b513`:** the 414 platform test files that read a changed file or the whole source: 4,160 tests, 4,160 pass. CI's browser jobs, asked 4, ran 4, passed 4: `polish-screens`, `teacher-new-view`, `pass3-student-screens-2`, `browser-accessibility-new-teacher-view`; 78 commands, every one exit 0, no alarm. **The student-polish audit has read all six on this tree: TAKE** (its page, `ddffd8474`). 
+
+**READY, 25 December, 17:34 UTC, `main` still `ec2d0ec5700a`:** SAFARI-ROW-PRESS, IPHONE-BOX-ZOOM (O86), TEACHER-RAIL-SCROLLS, ATTENDANCE-NO-DAY-TO-COME (O87).
+
+**NOT READY YET:** SAFARI-KEEPS-THE-DOWNLOAD and SAFARI-DRAG-SELECTS-NO-WORDS. The four jobs do not open all of their screens. Running for them: `teacher-case-review`, `teacher`, `pass3-live-challenge-shell`, `student-representations`, `honors-ccmr`, `student-runtime-4`. Not asked for: the rest of CI's browser jobs and the emulator suites.
 
 ## 2026-12-25, 16:23 UTC: the audit's word; two patches cut again
 
