@@ -15,13 +15,24 @@ Deliverable: `docs/plans/2026-12-20-solver-on-any-question-design.md` and static
 
 | Piece | File, sha256, tree | The owner | Audit | Checks |
 |---|---|---|---|---|
-| **1. The letter pair** (wrong marking) | `slice-patches/letter-alone/`: `7dcef7d59c60`, `3da6e44c72ec`; `7dd52be29e40`, `fc48cf5e9e0d` | yes, O9 first half, 16:02 | **audit two CONFIRMED, TAKE, 16:28**, once the jobs and emulator suites are in | 984 test files that read a changed file or scan the source: 10,932 tests, 10,930 pass, 0 fail, 2 skipped (main's own) (16:36); tool job 21 of 21, first load exit 0 (16:41); browser, emulators and click-through running, `$S/ci/chain19.sh` |
+| **1. The letter pair** (wrong marking) | `slice-patches/letter-alone/`: `7dcef7d59c60`, `3da6e44c72ec`; `7dd52be29e40`, `fc48cf5e9e0d` | yes, O9 first half, 16:02 | **audit two CONFIRMED, TAKE, 16:28** | **READY, 17:38; see below** |
 | **2. "Start over" asks in our own dialog** (polish row 433, first half) | `slice-patches/START-OVER-ASKS-IN-OUR-DIALOG.patch`, `3d3e5d599de9`, `7193a84d517b` | yes, group 15, 16:23, to the buttons "Start over" and "Keep my work"; **built with "Cancel", as the app's own question has it: that one word waits for him** | audit two, 17:32: TAKE WITH CHANGES. Change 1 is in: answered after the student has left the question, it clears nothing (it would have cleared their saved work); its browser run is queued. Change 2 is the word on the second button, which waits for the owner | unit 2 of 2, four breakages each red; **seen in the new student view and in today's, laptop and phone, 52 of 52 (17:10)**; main alone fails "asks in our own dialog" in all four; pictures: `slice-patches/start-over/`; near tests 2,781, 0 fail, 0 skipped (17:30) |
 | **3. The solver as a support, fourteen patches**, every switch off | `slice-patches/restack-bbd2fce5/` (README, `ROWS.txt`), thirteen `a63fa0735c63`, with the setting's lock `3299c8e3ab1c`, in one step `a48706f90970` | yes, O38, 15:59; O9 second half, 16:02 | **audit three TAKE, 16:47**, every tree the same, first load 0; the jobs are owed | queued, `chain21.sh` |
 
 - **End tree of all three:** `7b8fac93891d` (`$S/n8a`), ledger 0. `polish-screens` runs there.
-- **READY needs** the audit's word, `polish-screens` on the end tree and the counts. **None is READY yet.**
+- **READY needs** the audit's word, `polish-screens` on the end tree and the counts. **The letter pair is READY; the others are not.**
 - Row 687 of the walk page is already fixed on this main (read, `src/LiteralGrader.jsx`); told to the lead.
+
+## READY ON MAIN
+
+**The letter pair**, 25 December, 17:38 UTC. In this order: `slice-patches/letter-alone/LETTER-ALONE-FINISHES.patch`, sha256 `7dcef7d59c60d27e51607ca4da5723ca601b2cb1acbafc1055476c7d9453f523`, then `SOLVED-BOARD-WORDS-AFTER-LETTER-ALONE.patch`, sha256 `7dd52be29e406175a2f2bfea00798aa568a59b039c68c06ccc5ed1d5f3b9977d`.
+
+- **Trees:** on `bbd2fce5a9fd`, `3da6e44c72ec` then `fc48cf5e9e0d`; on main's tip `ec2d0ec5700a` (#1006, which shares no file), `64b1bb86a69c` then `fcc65a6c3d54`. Ledger 0 over both in one step, on each; own tests and the order test 80 of 80, on each.
+- **The owner:** yes to the rule, O9 first half, 16:02 UTC, 25 December. The yes to merge is asked by number. **Audit two:** CONFIRMED, TAKE, 16:28; it also applied both on `ec2d0ec5700a`.
+- **Ran on `fc48cf5e9e0d`:** 984 platform and tool test files that read a changed file or scan the source: 10,932 tests, 10,930 pass, 0 fail, 2 skipped (main's own). Tool job 21 of 21. First load exit 0. `polish-screens`: asked 1, ran 1, pass, 53 of 53 scripts, no alarm, rig `308fa23a5`. Nine emulator suites that load or run the marking: asked 9, ran 9, 994 tests, 0 fail (challenge-finish, callable-isolation, callable-boundaries, district-jobs, record-district, classroom-regrade-report, warmup-reopen, my-path-journey, secure-exam-auto-finalize). Click-through in today's student view: the board says what is left, one Simplify finishes it, credit 67% then 83%, no try spent (`board-laptop.png`, taken again).
+- **Not run on this base:** the other 29 emulator suites and the rest of the platform suite (they do not read a changed file), and the 38 browser jobs of 23 and 24 December, which passed 38 of 38 with these same two files' code on `60a4f37aa616` (old rig).
+- **LAND WHEN NO CLASS IS WORKING AND NOTHING IS DUE THAT NIGHT:** a page opened before still says "solved"; the server then does not mark it right and it spends a try.
+- **Grading code:** the first file changes `functions/shared/algebra/algebraAstEngine.mjs` and the website reads it too, so functions and website are released together.
 
 ## STOPPED BY THE LEAD, 24 Dec, 14:45 UTC (the owner's rules 5 and 7, as the lead gives them)
 
