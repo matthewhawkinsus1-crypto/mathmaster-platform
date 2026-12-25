@@ -2,7 +2,15 @@
 
 Newest first.
 
-## 2026-12-25, 16:14 UTC: the owner said yes to ten of these; twelve go in as one file
+## 2026-12-25, 16:23 UTC: EDITOR-TWO-TOGETHER is READY; the twelve are cut again for one word in a test
+
+**Audit three, 16:22 UTC, in full:** "Audit three, main bbd2fce5a9fd. EDITOR-TWO-TOGETHER bd043224ca1d: CONFIRMED. APPROVED-TWELVE-TOGETHER 55fc493961ec, my parts: TAKE WITH ONE CHANGE. Its own test tests/platform/clipboardRefusedInWords.test.mjs fails on this main: line 60 presses "Copy Safe Repair Pack Prompt", which main calls "Copy repair request for AI" since row 342. Change that word; I tried it, 7 of 7. The app needs nothing. First load 0 bytes. Send me the new hash and I confirm at once. HELD-EXIT-TICKET-TIMING 3b402f3b7b23 and EDITOR-NAMES 7b90a06f3607: same lines as before. Still yours: the CI jobs."
+
+**READY, sent to the lead: `EDITOR-TWO-TOGETHER.patch`,** `bd043224ca1d`, tree `cf808f73e534`, on `bbd2fce5a9fd`. 2,489 of 2,489 tests; first load 0 bytes on all three pages; 3 of 3 browser jobs (`polish-screens`, `question-editor`, `teacher-new-view`), no alarm. Not run: the full platform suite, the emulator suites.
+
+**`APPROVED-TWELVE-TOGETHER.patch` is now** sha256 `97f354020bd384558d4a0eaccafdaa2efa5df1f64203c811b9e4e40bf036fd6d`, end tree `0ca41edd5a87451aa3825bf327c97a619dbed82c`, ledger 0. **It replaces `55fc493961ec` and tree `e3088c49256b` below.** One line of one test moved, because main renamed the button that the test presses. The same test was red in this lane's own run. With the change it passes, 7 of 7; with the catch taken out of the editor, 6 of 7 are red. The same fix is in `APPROVED-SET-ON-EDITOR-TWO.patch` (`b2d9dd845b09`) and in `HELD-CLIPBOARD-REFUSED-IN-WORDS.patch` (`49ecd4a32158`, tree alone `fbe77acb56aa`). `HELD-EDITOR-NAMES-ON-THE-TWELVE` still applies on top, tree `471e0b7b2084`. `GATED-SET-ON-EDITOR-TWO` is taken away.
+
+## 2026-12-25, 16:11 UTC: the owner said yes to ten of these; twelve go in as one file
 
 **The owner's yes, in the lanes lead's chat, as the lead's page records it:** group 2 at 16:00 UTC (O45, O69, O70, O71) and group 3 at 16:00 UTC (O46, O47, O48, O49). It is a yes to build and to the words; the yes to merge is still asked by the integrator, by number.
 
@@ -14,7 +22,7 @@ Newest first.
 - `HELD-EDITOR-NAMES-ON-THE-TWELVE.patch`: the question editor's message about new weights says "Grade Transfer"; it would say "Grade Export". The owner's O64 is about the same words in the Action Center only. End tree `71441b6f54b3`, ledger 0.
 - `HELD-EXIT-TICKET-TIMING-ENDS-UPGRADE.patch` (server release); no number in the digest.
 
-**Next to cut:** O49, a lesson pressed in the Library opens in Assignments, when #1005 lands (open at 16:12 UTC).
+**Next to cut:** O49, a lesson pressed in the Library opens in Assignments, when #1005 lands (open at 16:11 UTC).
 
 **The lead, 16:12 UTC, in short:** a gated patch on an answered number goes to ready like approved work; anything a person sees that differs from the digest's line is to be told; new questions as one yes-or-no line with a recommendation. A lane that finishes does not go idle: a fault another walk found and nobody holds, then the next open row of the polish walk page on a new view, then a second pass of its own walk; each as a CLAIM line first.
 

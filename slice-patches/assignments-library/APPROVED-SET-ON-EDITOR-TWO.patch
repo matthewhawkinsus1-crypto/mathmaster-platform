@@ -1,4 +1,4 @@
-From b22e2033fb44d5c8d1ee7e7ea5a8ff2869db6f70 Mon Sep 17 00:00:00 2001
+From c9c94b1750f188f5d3617b08db2730e98ac2a8c1 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 11:36:12 +0000
 Subject: [PATCH 01/21] HELD: the window where a grade is changed says what it
@@ -92,7 +92,7 @@ index 0000000000000000000000000000000000000000..e793cb4e2282c763eff73748af56f418
 2.43.0
 
 
-From 981056d6ab1c578b531b54d4eb4610ba173bf35c Mon Sep 17 00:00:00 2001
+From df616ed4c09a07d05c7ef50f7c5f3ff614449f91 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 11:36:15 +0000
 Subject: [PATCH 02/21] Switch ledger: HELD: the window where a grade is
@@ -117,7 +117,7 @@ index 297ccf30a93da7d2898977628eba8021ddfb31d5..31daf9305dc28e34fe166521c49741a9
 2.43.0
 
 
-From 8cd8a5a984cd71ab82600aa6f2ce630e920a20c4 Mon Sep 17 00:00:00 2001
+From 5ed90f63bf2fc3a910215ea38f1c603ed9999ca6 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 14:26:22 +0000
 Subject: [PATCH 03/21] HELD: a student's Learning Profile names the skills it
@@ -230,7 +230,7 @@ index 0000000000000000000000000000000000000000..d353353fe84ad979f80ab18566df81ce
 2.43.0
 
 
-From 81c720afaf802a4f79d1f548e49424e7441a3e49 Mon Sep 17 00:00:00 2001
+From d7d4d595d7bc7a04a35f6f599efbbab14a105c2a Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 14:26:25 +0000
 Subject: [PATCH 04/21] Switch ledger: HELD: a student's Learning Profile names
@@ -262,7 +262,7 @@ index 59f58f37854f561329f3e75df42e4ba35168af24..0c688ec77e81e32b8a8f1176ee18f562
 2.43.0
 
 
-From 1c8471acdbaec6ff191fd567529db8010b890b85 Mon Sep 17 00:00:00 2001
+From 9d9462b1d9f4accd14624e7f5c0a566d609f13a3 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 11:36:28 +0000
 Subject: [PATCH 05/21] HELD: the case review names each kind of question
@@ -466,7 +466,7 @@ index 0000000000000000000000000000000000000000..70556fe1059ad2b0f031b7d243416eac
 2.43.0
 
 
-From 80d65d03c8deb6093b6ef2feaeb02c167f9000bb Mon Sep 17 00:00:00 2001
+From de75c4629ab1021876b4e365d7b924f67c5551c0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 11:36:31 +0000
 Subject: [PATCH 06/21] Switch ledger: HELD: the case review names each kind of
@@ -504,7 +504,7 @@ index 0000000000000000000000000000000000000000..4d1136b486773f15d7e73c9505e1f147
 2.43.0
 
 
-From 7dda91a9bff917157f74208622bba97ede499dad Mon Sep 17 00:00:00 2001
+From 70a9ad863f6f075b922af6c7b24cc531d94def84 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 06:00:28 +0000
 Subject: [PATCH 07/21] The Library's filters say which one is on
@@ -659,7 +659,7 @@ index 0000000000000000000000000000000000000000..a2f0dfca5dfaecbec835a75a96c27036
 2.43.0
 
 
-From e5286af697d578a1f36071f72b1d1f529b321cc6 Mon Sep 17 00:00:00 2001
+From 7a451f026557f001f657efa12639fab56520d6f3 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 06:00:29 +0000
 Subject: [PATCH 08/21] Switch ledger: The Library's filters say which one is
@@ -692,7 +692,7 @@ index 6d0d962f7fa12fa5a346511a003f7e6e7697fc8a..ce3f7fc5692e44ec603b42dd1990d3e4
 2.43.0
 
 
-From 813a68221ca769769adddaf7f287cf2dbf31a650 Mon Sep 17 00:00:00 2001
+From 6dae59549c97d9a4ce9499fc08cc4bdeb7c77ff8 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 07:27:36 +0000
 Subject: [PATCH 09/21] A blocked clipboard is said in a teacher's words
@@ -863,7 +863,7 @@ index b44d80513e46554b6b6e70dcc9c7ebe0b18857ab..c46418af42b9a75c5f4c3d58e54f8723
  export default parseExternalAiJson;
 diff --git a/tests/platform/clipboardRefusedInWords.test.mjs b/tests/platform/clipboardRefusedInWords.test.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..7622f3495f8d0c5bdfbc5dea43c8877c39d35950
+index 0000000000000000000000000000000000000000..666785a8394de0d094634d3e885fdaf9f49e4346
 --- /dev/null
 +++ b/tests/platform/clipboardRefusedInWords.test.mjs
 @@ -0,0 +1,80 @@
@@ -926,7 +926,7 @@ index 0000000000000000000000000000000000000000..7622f3495f8d0c5bdfbc5dea43c8877c
 +  }
 +};
 +
-+for (const [label, options] of [['Paste AI Replacement'], ['Copy AI Repair Request'], ['Paste AI Weight Review'], ['Copy AI Weight Review'], ['Copy Safe Repair Pack Prompt', { live: true }]]) {
++for (const [label, options] of [['Paste AI Replacement'], ['Copy AI Repair Request'], ['Paste AI Weight Review'], ['Copy AI Weight Review'], ['Copy repair request for AI', { live: true }]]) {
 +  test(`${label}: the refusal is said in plain words`, async () => {
 +    const said = await readAfter(label, options);
 +    assert.ok(said.includes(SAID), said.slice(-300));
@@ -951,7 +951,7 @@ index 0000000000000000000000000000000000000000..7622f3495f8d0c5bdfbc5dea43c8877c
 2.43.0
 
 
-From 8476e32578e9336adb98b411c080d4e9974ff1c9 Mon Sep 17 00:00:00 2001
+From 609ae50915987c314bad0d92ea111f994f3ef3a0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 07:27:37 +0000
 Subject: [PATCH 10/21] Switch ledger: A blocked clipboard is said in a
@@ -1030,7 +1030,7 @@ index 0000000000000000000000000000000000000000..7be4966bbc338206445468e7db2d0ccc
 2.43.0
 
 
-From 2db09d42274ea83c0d1c08ac66d42b48311e1d23 Mon Sep 17 00:00:00 2001
+From be251be87f225742c3bc7d6225d59447d99657d7 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 19:00:12 +0000
 Subject: [PATCH 11/21] The Repair Centers say which question a reply changes,
@@ -1386,7 +1386,7 @@ index 0000000000000000000000000000000000000000..7e0244779028fa506b15c0b0eab285ca
 2.43.0
 
 
-From 3e72c4e1476010cb1a7390b27ee6a209c3751da0 Mon Sep 17 00:00:00 2001
+From e48c42e8724e8a7caa23d4d2973af1d2b58898e2 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 19:00:14 +0000
 Subject: [PATCH 12/21] Switch ledger: The Repair Centers say which question a
@@ -1446,7 +1446,7 @@ index 0000000000000000000000000000000000000000..c5d666e4e43b42cdbc655fde4902a1ca
 2.43.0
 
 
-From f05ff4f4f5ad0c9e75b4ed9c5ab805167da260dd Mon Sep 17 00:00:00 2001
+From 188cd3902cb0538945050e47ced0ce207178c897 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 07:51:21 +0000
 Subject: [PATCH 13/21] An unfinished upload's Repair Center shows no codes
@@ -1574,7 +1574,7 @@ index 0000000000000000000000000000000000000000..7e81c56690abee2d028eabdb0d85a26b
 2.43.0
 
 
-From a9126784b12c4a946dedd35c93bca8274996775f Mon Sep 17 00:00:00 2001
+From 06939e50ef75852673df97c50a10b46f85bbd22c Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 07:51:22 +0000
 Subject: [PATCH 14/21] Switch ledger: An unfinished upload's Repair Center
@@ -1610,7 +1610,7 @@ index 0d90ac3fad95c1efa17cfb086375cbda4d1a85e1..61c9f79d1125e95ffc8083679a97597a
 2.43.0
 
 
-From bc856e006f9308dda3384d76ce8e09e678fde7a6 Mon Sep 17 00:00:00 2001
+From 3fd58925f20fde360aa3721df44e137ac0576073 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 06:08:10 +0000
 Subject: [PATCH 15/21] A pasted AI replacement keeps the question in its
@@ -2000,7 +2000,7 @@ index 398d4ab0341e0e9e899c8766ec109208ac6e021d..6f8ea37f990e902173188640daab7b12
 2.43.0
 
 
-From aacfff34d4d0a7ee6420c4cb6c198e2a062e94c1 Mon Sep 17 00:00:00 2001
+From 35f5ff8d06724127f0d3bea10290a416dd3b4731 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 06:08:10 +0000
 Subject: [PATCH 16/21] Switch ledger: A pasted AI replacement keeps the
@@ -2070,7 +2070,7 @@ index 0000000000000000000000000000000000000000..a2d15197368338240052afb3b3bd7915
 2.43.0
 
 
-From a4dab399fcc19d7d91c2c0f265f7d613dece7df5 Mon Sep 17 00:00:00 2001
+From bb563726d10efdf285bb0d2f6b5315c3c9e1a7c5 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 06:08:11 +0000
 Subject: [PATCH 17/21] The Repair Center's import refuses a reply that would
@@ -2283,7 +2283,7 @@ index 0000000000000000000000000000000000000000..c428e9771a06a7088913ffea6e2712fe
 2.43.0
 
 
-From c4894e77219797a065d5cd2668bf53855be96e48 Mon Sep 17 00:00:00 2001
+From ee938ff624cd21ba5e2a5b4bc2c5870c3024e171 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 06:08:12 +0000
 Subject: [PATCH 18/21] Switch ledger: The Repair Center's import refuses a
@@ -2325,7 +2325,7 @@ index c5d666e4e43b42cdbc655fde4902a1ca5218ea09..a2fcfc1a6421f77a32cd681986a048f5
 2.43.0
 
 
-From 4fe4eacefbe86dab9029ed866c18927ae7b37f9d Mon Sep 17 00:00:00 2001
+From 0ee39b34ca1f0435d49959d40420746d8493372f Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 11:35:19 +0000
 Subject: [PATCH 19/21] Switch ledger: the records of two stacked patches, for
@@ -2352,7 +2352,7 @@ index 5baaa02cd7ce100609be62c5a8f13315360fdb9e..e6e9a42db800631d9155cac06381ec15
 2.43.0
 
 
-From e013f2b770e3527d14da925896bb96f6252787ef Mon Sep 17 00:00:00 2001
+From 3d24fe1d26bf96b8b3e4b7281bdfb1c8cbfdc42f Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 04:03:10 +0000
 Subject: [PATCH 20/21] Putting an exit ticket back says its timing is still
@@ -2472,7 +2472,7 @@ index a22961415370e62c36868d68d366aa1226b2daec..483ac810101fed57cf9f47184cb34c71
 2.43.0
 
 
-From f51b427635f37269e48bbd4200043fe94d6dfe88 Mon Sep 17 00:00:00 2001
+From 0e54f2eab6c0c06b0b8489d21f2f35725765facf Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 04:03:12 +0000
 Subject: [PATCH 21/21] Switch ledger: Putting an exit ticket back says its
