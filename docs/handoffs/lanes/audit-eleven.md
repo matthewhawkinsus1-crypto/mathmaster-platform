@@ -7392,8 +7392,13 @@ request history here).
 **Verdict.** My TAKEs for files 1 to 7 and 10 stand on this base, file 10 still once the owner says yes;
 file 11 TAKE. Both hand joins are right.
 
-**Not checked:** file 9's generated lists (the data map and the rules listings differ from the earlier cut,
-as they must on a new base; file 9 was not mine); a browser on this base; the first loads (the lane now
+**A third join, in file 9, which the lane's message did not name.** File 9 is not mine, but it differs from
+the earlier cut in one program line, in `MyMathPathApp.jsx`: the Practice History line now also carries
+`teacherView={readOnly}`, which is #1013's, beside file 9's own `historyEvents`. Both sides are kept. Its
+other differences are the generated lists (the data map and the rules listing), as they must be on a new
+base.
+
+**Not checked:** the rest of file 9, and its generated lists against a fresh run of their scripts; a browser on this base; the first loads (the lane now
 gives file 6 as +57 bytes on teacher Home, not 26: I did not measure it, and that number is the owner's
 to approve); the two LATER files on this base; a full suite.
 
