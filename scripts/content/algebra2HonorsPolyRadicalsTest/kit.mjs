@@ -119,11 +119,13 @@ export const numberField = (id, label, expected) => ({ id, label, inputProfile: 
 export const setField = (id, label, expected) => ({
   id, label, inputProfile: 'set', equivalence: 'numericSet', expected, placeholder: '{value, value, …}',
 });
+const optionId = (option) => option.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+/** `expected` names the option as the student reads it; the key is stored as its id, which is what the server compares. */
 export const choiceField = (id, label, options, expected) => {
   if (!options.includes(expected)) fail(`${id}: "${expected}" is not an option.`);
   return {
-    id, label, inputProfile: 'choice', expected,
-    choices: options.map((option) => ({ id: option.toLowerCase().replace(/[^a-z0-9]+/g, '-'), label: option })),
+    id, label, inputProfile: 'choice', expected: optionId(expected),
+    choices: options.map((option) => ({ id: optionId(option), label: option })),
   };
 };
 

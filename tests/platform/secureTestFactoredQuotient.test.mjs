@@ -198,7 +198,8 @@ test('an item issued before the change keeps the grading it was issued with', as
 test('only the families whose grading changed moved to version 2, and no student is sent the list', () => {
   const lists = (family) => family.variants.some((variant) => variant.responseFields.some((field) => field.accepted));
   for (const family of bank) {
-    assert.equal(family.familyVersion, LISTING.includes(family.id) ? 2 : 1, family.id);
+    // a2h_pr_synthetic_quartic moved for its own reason: choiceBoxKeysAreOptions.test.mjs.
+    if (family.id !== 'a2h_pr_synthetic_quartic') assert.equal(family.familyVersion, LISTING.includes(family.id) ? 2 : 1, family.id);
     // a2h_pr_build_polynomial listed another arrangement of its answer before this change.
     if (family.id !== 'a2h_pr_build_polynomial') assert.equal(lists(family), LISTING.includes(family.id), family.id);
   }

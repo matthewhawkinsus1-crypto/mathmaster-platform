@@ -14685,7 +14685,7 @@
     {
       "id": "a2h_pr_synthetic_quartic",
       "familyId": "mathmaster:a2h-polynomials-radicals-test:a2h_pr_synthetic_quartic",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "courseId": "algebra2",
       "active": true,
       "validated": true,
@@ -14720,7 +14720,7 @@
           "id": "factor",
           "label": "Is x + 3 a factor of P(x)?",
           "inputProfile": "choice",
-          "expected": "No",
+          "expected": "no",
           "choices": [
             {
               "id": "yes",
@@ -14773,7 +14773,7 @@
               "id": "factor",
               "label": "Is x + 3 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "No",
+              "expected": "no",
               "choices": [
                 {
                   "id": "yes",
@@ -14826,7 +14826,7 @@
               "id": "factor",
               "label": "Is x + 3 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "No",
+              "expected": "no",
               "choices": [
                 {
                   "id": "yes",
@@ -14879,7 +14879,7 @@
               "id": "factor",
               "label": "Is x + 3 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "No",
+              "expected": "no",
               "choices": [
                 {
                   "id": "yes",
@@ -14932,7 +14932,7 @@
               "id": "factor",
               "label": "Is x + 3 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "No",
+              "expected": "no",
               "choices": [
                 {
                   "id": "yes",
@@ -14985,7 +14985,7 @@
               "id": "factor",
               "label": "Is x + 3 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "No",
+              "expected": "no",
               "choices": [
                 {
                   "id": "yes",
@@ -15038,7 +15038,7 @@
               "id": "factor",
               "label": "Is x + 3 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "No",
+              "expected": "no",
               "choices": [
                 {
                   "id": "yes",
@@ -15091,7 +15091,7 @@
               "id": "factor",
               "label": "Is x + 3 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "No",
+              "expected": "no",
               "choices": [
                 {
                   "id": "yes",
@@ -15144,7 +15144,7 @@
               "id": "factor",
               "label": "Is x + 3 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "No",
+              "expected": "no",
               "choices": [
                 {
                   "id": "yes",
@@ -15197,7 +15197,7 @@
               "id": "factor",
               "label": "Is x + 3 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "No",
+              "expected": "no",
               "choices": [
                 {
                   "id": "yes",
@@ -15250,7 +15250,7 @@
               "id": "factor",
               "label": "Is x + 3 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "No",
+              "expected": "no",
               "choices": [
                 {
                   "id": "yes",
@@ -15303,7 +15303,7 @@
               "id": "factor",
               "label": "Is x + 3 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "No",
+              "expected": "no",
               "choices": [
                 {
                   "id": "yes",
@@ -15356,7 +15356,7 @@
               "id": "factor",
               "label": "Is x + 3 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "No",
+              "expected": "no",
               "choices": [
                 {
                   "id": "yes",
@@ -15409,7 +15409,7 @@
               "id": "factor",
               "label": "Is x + 3 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "No",
+              "expected": "no",
               "choices": [
                 {
                   "id": "yes",
@@ -15462,7 +15462,7 @@
               "id": "factor",
               "label": "Is x + 3 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "No",
+              "expected": "no",
               "choices": [
                 {
                   "id": "yes",
@@ -15515,7 +15515,7 @@
               "id": "factor",
               "label": "Is x + 2 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "Yes",
+              "expected": "yes",
               "choices": [
                 {
                   "id": "yes",
@@ -15568,7 +15568,7 @@
               "id": "factor",
               "label": "Is x + 2 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "No",
+              "expected": "no",
               "choices": [
                 {
                   "id": "yes",
@@ -15621,7 +15621,7 @@
               "id": "factor",
               "label": "Is x + 2 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "No",
+              "expected": "no",
               "choices": [
                 {
                   "id": "yes",
@@ -15674,7 +15674,7 @@
               "id": "factor",
               "label": "Is x + 2 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "No",
+              "expected": "no",
               "choices": [
                 {
                   "id": "yes",
@@ -15727,7 +15727,7 @@
               "id": "factor",
               "label": "Is x + 2 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "No",
+              "expected": "no",
               "choices": [
                 {
                   "id": "yes",
@@ -15780,7 +15780,7 @@
               "id": "factor",
               "label": "Is x + 2 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "No",
+              "expected": "no",
               "choices": [
                 {
                   "id": "yes",
@@ -15833,7 +15833,7 @@
               "id": "factor",
               "label": "Is x + 2 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "Yes",
+              "expected": "yes",
               "choices": [
                 {
                   "id": "yes",
@@ -15886,7 +15886,7 @@
               "id": "factor",
               "label": "Is x + 2 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "No",
+              "expected": "no",
               "choices": [
                 {
                   "id": "yes",
@@ -15939,7 +15939,7 @@
               "id": "factor",
               "label": "Is x + 2 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "No",
+              "expected": "no",
               "choices": [
                 {
                   "id": "yes",
@@ -15992,7 +15992,7 @@
               "id": "factor",
               "label": "Is x + 2 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "No",
+              "expected": "no",
               "choices": [
                 {
                   "id": "yes",
@@ -16045,7 +16045,7 @@
               "id": "factor",
               "label": "Is x + 2 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "No",
+              "expected": "no",
               "choices": [
                 {
                   "id": "yes",
@@ -16098,7 +16098,7 @@
               "id": "factor",
               "label": "Is x + 2 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "No",
+              "expected": "no",
               "choices": [
                 {
                   "id": "yes",
@@ -16151,7 +16151,7 @@
               "id": "factor",
               "label": "Is x + 2 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "Yes",
+              "expected": "yes",
               "choices": [
                 {
                   "id": "yes",
@@ -16204,7 +16204,7 @@
               "id": "factor",
               "label": "Is x + 2 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "No",
+              "expected": "no",
               "choices": [
                 {
                   "id": "yes",
@@ -16257,7 +16257,7 @@
               "id": "factor",
               "label": "Is x + 2 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "No",
+              "expected": "no",
               "choices": [
                 {
                   "id": "yes",
@@ -16310,7 +16310,7 @@
               "id": "factor",
               "label": "Is x + 2 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "No",
+              "expected": "no",
               "choices": [
                 {
                   "id": "yes",
@@ -16363,7 +16363,7 @@
               "id": "factor",
               "label": "Is x + 2 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "Yes",
+              "expected": "yes",
               "choices": [
                 {
                   "id": "yes",
@@ -16416,7 +16416,7 @@
               "id": "factor",
               "label": "Is x + 2 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "Yes",
+              "expected": "yes",
               "choices": [
                 {
                   "id": "yes",
@@ -16469,7 +16469,7 @@
               "id": "factor",
               "label": "Is x + 1 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "No",
+              "expected": "no",
               "choices": [
                 {
                   "id": "yes",
@@ -16522,7 +16522,7 @@
               "id": "factor",
               "label": "Is x + 1 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "Yes",
+              "expected": "yes",
               "choices": [
                 {
                   "id": "yes",
@@ -16575,7 +16575,7 @@
               "id": "factor",
               "label": "Is x + 1 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "Yes",
+              "expected": "yes",
               "choices": [
                 {
                   "id": "yes",
@@ -16628,7 +16628,7 @@
               "id": "factor",
               "label": "Is x + 1 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "No",
+              "expected": "no",
               "choices": [
                 {
                   "id": "yes",
@@ -16681,7 +16681,7 @@
               "id": "factor",
               "label": "Is x + 1 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "No",
+              "expected": "no",
               "choices": [
                 {
                   "id": "yes",
@@ -16734,7 +16734,7 @@
               "id": "factor",
               "label": "Is x + 1 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "No",
+              "expected": "no",
               "choices": [
                 {
                   "id": "yes",
@@ -16787,7 +16787,7 @@
               "id": "factor",
               "label": "Is x + 1 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "Yes",
+              "expected": "yes",
               "choices": [
                 {
                   "id": "yes",
@@ -16840,7 +16840,7 @@
               "id": "factor",
               "label": "Is x + 1 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "No",
+              "expected": "no",
               "choices": [
                 {
                   "id": "yes",
@@ -16893,7 +16893,7 @@
               "id": "factor",
               "label": "Is x + 1 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "No",
+              "expected": "no",
               "choices": [
                 {
                   "id": "yes",
@@ -16946,7 +16946,7 @@
               "id": "factor",
               "label": "Is x + 1 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "Yes",
+              "expected": "yes",
               "choices": [
                 {
                   "id": "yes",
@@ -16999,7 +16999,7 @@
               "id": "factor",
               "label": "Is x + 1 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "Yes",
+              "expected": "yes",
               "choices": [
                 {
                   "id": "yes",
@@ -17052,7 +17052,7 @@
               "id": "factor",
               "label": "Is x + 1 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "No",
+              "expected": "no",
               "choices": [
                 {
                   "id": "yes",
@@ -17105,7 +17105,7 @@
               "id": "factor",
               "label": "Is x + 1 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "Yes",
+              "expected": "yes",
               "choices": [
                 {
                   "id": "yes",
@@ -17158,7 +17158,7 @@
               "id": "factor",
               "label": "Is x + 1 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "No",
+              "expected": "no",
               "choices": [
                 {
                   "id": "yes",
@@ -17211,7 +17211,7 @@
               "id": "factor",
               "label": "Is x + 1 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "Yes",
+              "expected": "yes",
               "choices": [
                 {
                   "id": "yes",
@@ -17264,7 +17264,7 @@
               "id": "factor",
               "label": "Is x + 1 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "Yes",
+              "expected": "yes",
               "choices": [
                 {
                   "id": "yes",
@@ -17317,7 +17317,7 @@
               "id": "factor",
               "label": "Is x + 1 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "No",
+              "expected": "no",
               "choices": [
                 {
                   "id": "yes",
@@ -17370,7 +17370,7 @@
               "id": "factor",
               "label": "Is x − 1 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "No",
+              "expected": "no",
               "choices": [
                 {
                   "id": "yes",
@@ -17423,7 +17423,7 @@
               "id": "factor",
               "label": "Is x − 1 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "No",
+              "expected": "no",
               "choices": [
                 {
                   "id": "yes",
@@ -17476,7 +17476,7 @@
               "id": "factor",
               "label": "Is x − 1 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "No",
+              "expected": "no",
               "choices": [
                 {
                   "id": "yes",
@@ -17529,7 +17529,7 @@
               "id": "factor",
               "label": "Is x − 1 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "No",
+              "expected": "no",
               "choices": [
                 {
                   "id": "yes",
@@ -17582,7 +17582,7 @@
               "id": "factor",
               "label": "Is x − 1 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "No",
+              "expected": "no",
               "choices": [
                 {
                   "id": "yes",
@@ -17635,7 +17635,7 @@
               "id": "factor",
               "label": "Is x − 1 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "Yes",
+              "expected": "yes",
               "choices": [
                 {
                   "id": "yes",
@@ -17688,7 +17688,7 @@
               "id": "factor",
               "label": "Is x − 1 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "No",
+              "expected": "no",
               "choices": [
                 {
                   "id": "yes",
@@ -17741,7 +17741,7 @@
               "id": "factor",
               "label": "Is x − 1 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "Yes",
+              "expected": "yes",
               "choices": [
                 {
                   "id": "yes",
@@ -17794,7 +17794,7 @@
               "id": "factor",
               "label": "Is x − 1 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "No",
+              "expected": "no",
               "choices": [
                 {
                   "id": "yes",
@@ -17847,7 +17847,7 @@
               "id": "factor",
               "label": "Is x − 1 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "No",
+              "expected": "no",
               "choices": [
                 {
                   "id": "yes",
@@ -17900,7 +17900,7 @@
               "id": "factor",
               "label": "Is x − 1 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "No",
+              "expected": "no",
               "choices": [
                 {
                   "id": "yes",
@@ -17953,7 +17953,7 @@
               "id": "factor",
               "label": "Is x − 1 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "No",
+              "expected": "no",
               "choices": [
                 {
                   "id": "yes",
@@ -18006,7 +18006,7 @@
               "id": "factor",
               "label": "Is x − 1 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "No",
+              "expected": "no",
               "choices": [
                 {
                   "id": "yes",
@@ -18059,7 +18059,7 @@
               "id": "factor",
               "label": "Is x − 1 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "No",
+              "expected": "no",
               "choices": [
                 {
                   "id": "yes",
@@ -18112,7 +18112,7 @@
               "id": "factor",
               "label": "Is x − 1 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "Yes",
+              "expected": "yes",
               "choices": [
                 {
                   "id": "yes",
@@ -18165,7 +18165,7 @@
               "id": "factor",
               "label": "Is x − 1 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "Yes",
+              "expected": "yes",
               "choices": [
                 {
                   "id": "yes",
@@ -18218,7 +18218,7 @@
               "id": "factor",
               "label": "Is x − 1 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "Yes",
+              "expected": "yes",
               "choices": [
                 {
                   "id": "yes",
@@ -18271,7 +18271,7 @@
               "id": "factor",
               "label": "Is x − 2 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "No",
+              "expected": "no",
               "choices": [
                 {
                   "id": "yes",
@@ -18324,7 +18324,7 @@
               "id": "factor",
               "label": "Is x − 2 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "No",
+              "expected": "no",
               "choices": [
                 {
                   "id": "yes",
@@ -18377,7 +18377,7 @@
               "id": "factor",
               "label": "Is x − 2 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "Yes",
+              "expected": "yes",
               "choices": [
                 {
                   "id": "yes",
@@ -18430,7 +18430,7 @@
               "id": "factor",
               "label": "Is x − 2 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "No",
+              "expected": "no",
               "choices": [
                 {
                   "id": "yes",
@@ -18483,7 +18483,7 @@
               "id": "factor",
               "label": "Is x − 2 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "No",
+              "expected": "no",
               "choices": [
                 {
                   "id": "yes",
@@ -18536,7 +18536,7 @@
               "id": "factor",
               "label": "Is x − 2 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "No",
+              "expected": "no",
               "choices": [
                 {
                   "id": "yes",
@@ -18589,7 +18589,7 @@
               "id": "factor",
               "label": "Is x − 2 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "Yes",
+              "expected": "yes",
               "choices": [
                 {
                   "id": "yes",
@@ -18642,7 +18642,7 @@
               "id": "factor",
               "label": "Is x − 2 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "No",
+              "expected": "no",
               "choices": [
                 {
                   "id": "yes",
@@ -18695,7 +18695,7 @@
               "id": "factor",
               "label": "Is x − 2 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "Yes",
+              "expected": "yes",
               "choices": [
                 {
                   "id": "yes",
@@ -18748,7 +18748,7 @@
               "id": "factor",
               "label": "Is x − 2 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "Yes",
+              "expected": "yes",
               "choices": [
                 {
                   "id": "yes",
@@ -18801,7 +18801,7 @@
               "id": "factor",
               "label": "Is x − 2 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "No",
+              "expected": "no",
               "choices": [
                 {
                   "id": "yes",
@@ -18854,7 +18854,7 @@
               "id": "factor",
               "label": "Is x − 2 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "Yes",
+              "expected": "yes",
               "choices": [
                 {
                   "id": "yes",
@@ -18907,7 +18907,7 @@
               "id": "factor",
               "label": "Is x − 2 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "No",
+              "expected": "no",
               "choices": [
                 {
                   "id": "yes",
@@ -18960,7 +18960,7 @@
               "id": "factor",
               "label": "Is x − 2 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "No",
+              "expected": "no",
               "choices": [
                 {
                   "id": "yes",
@@ -19013,7 +19013,7 @@
               "id": "factor",
               "label": "Is x − 2 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "No",
+              "expected": "no",
               "choices": [
                 {
                   "id": "yes",
@@ -19066,7 +19066,7 @@
               "id": "factor",
               "label": "Is x − 2 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "No",
+              "expected": "no",
               "choices": [
                 {
                   "id": "yes",
@@ -19119,7 +19119,7 @@
               "id": "factor",
               "label": "Is x − 2 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "No",
+              "expected": "no",
               "choices": [
                 {
                   "id": "yes",
@@ -19172,7 +19172,7 @@
               "id": "factor",
               "label": "Is x − 3 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "No",
+              "expected": "no",
               "choices": [
                 {
                   "id": "yes",
@@ -19225,7 +19225,7 @@
               "id": "factor",
               "label": "Is x − 3 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "Yes",
+              "expected": "yes",
               "choices": [
                 {
                   "id": "yes",
@@ -19278,7 +19278,7 @@
               "id": "factor",
               "label": "Is x − 3 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "No",
+              "expected": "no",
               "choices": [
                 {
                   "id": "yes",
@@ -19331,7 +19331,7 @@
               "id": "factor",
               "label": "Is x − 3 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "No",
+              "expected": "no",
               "choices": [
                 {
                   "id": "yes",
@@ -19384,7 +19384,7 @@
               "id": "factor",
               "label": "Is x − 3 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "Yes",
+              "expected": "yes",
               "choices": [
                 {
                   "id": "yes",
@@ -19437,7 +19437,7 @@
               "id": "factor",
               "label": "Is x − 3 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "No",
+              "expected": "no",
               "choices": [
                 {
                   "id": "yes",
@@ -19490,7 +19490,7 @@
               "id": "factor",
               "label": "Is x − 3 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "No",
+              "expected": "no",
               "choices": [
                 {
                   "id": "yes",
@@ -19543,7 +19543,7 @@
               "id": "factor",
               "label": "Is x − 3 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "No",
+              "expected": "no",
               "choices": [
                 {
                   "id": "yes",
@@ -19596,7 +19596,7 @@
               "id": "factor",
               "label": "Is x − 3 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "No",
+              "expected": "no",
               "choices": [
                 {
                   "id": "yes",
@@ -19649,7 +19649,7 @@
               "id": "factor",
               "label": "Is x − 3 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "No",
+              "expected": "no",
               "choices": [
                 {
                   "id": "yes",
@@ -19702,7 +19702,7 @@
               "id": "factor",
               "label": "Is x − 3 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "No",
+              "expected": "no",
               "choices": [
                 {
                   "id": "yes",
@@ -19755,7 +19755,7 @@
               "id": "factor",
               "label": "Is x − 3 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "No",
+              "expected": "no",
               "choices": [
                 {
                   "id": "yes",
@@ -19808,7 +19808,7 @@
               "id": "factor",
               "label": "Is x − 3 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "No",
+              "expected": "no",
               "choices": [
                 {
                   "id": "yes",

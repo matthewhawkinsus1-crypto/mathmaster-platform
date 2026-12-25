@@ -115,7 +115,7 @@ const CHECKS = {
     assert.ok(sameInX((x) => P({ x }), (x) => (x - r) * Q({ x }) + R), 'P = (x − r)Q + R');
     assert.ok(close(P({ x: r }), R), 'the remainder is P(r)');
     if (stateValue) assert.ok(close(Number(field(version, 'value')), P({ x: r })));
-    else assert.equal(field(version, 'factor'), R === 0 ? 'Yes' : 'No');
+    else assert.equal(field(version, 'factor'), R === 0 ? 'yes' : 'no', 'keyed by the option\'s id');
   },
   factorFindK(version) {
     const segments = segmentsOf(version.prompt);
@@ -314,7 +314,11 @@ test('the secure grader accepts every key and refuses the unfactored or unsimpli
     for (const { template } of generation.effectivePathVariants(family)) {
       const question = { ...template, id: family.id };
       const grading = mathPath.privateGradingDefinition(question);
-      const right = Object.fromEntries(question.responseFields.map((entry) => [entry.id, entry.expected]));
+      // A choice is answered with the id the server sends for the option, never with the stored key.
+      const sent = mathPath.buildSanitizedQuestion(question, { questionInstanceId: 'key' });
+      const right = Object.fromEntries(question.responseFields.map((entry, index) => [entry.id, entry.choices
+        ? sent.responseFields[index].choices[entry.choices.findIndex((choice) => choice.id === entry.expected)]?.id
+        : entry.expected]));
       const verdict = await mathPath.gradeResponse(grading, { responses: right });
       assert.equal(verdict.isCorrect, true, `${family.id}: ${question.prompt} → ${JSON.stringify(right)}`);
       for (const box of question.responseFields.filter((entry) => ['factoredForm', 'simplestRadicalForm'].includes(entry.equivalence))) {
