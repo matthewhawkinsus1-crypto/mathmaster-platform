@@ -96,7 +96,7 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
-## 23:45 UTC, 25 December: COLLISIONS found by a together tree: four files where audited patches of different lanes meet
+## 23:43 UTC, 25 December: COLLISIONS found by a together tree: four files where audited patches of different lanes meet
 
 The Chromebook lane rebuilt the fourth set's end tree `1b5c06bf98b3` and put every audited student-side fix of the lanes on it, changing no patch. 38 of 43 files join (tree `8eea5d13fa451e2ff97fe07f4ec5f791196c6f13`, ledger 0 in one step from `1d0c8fcc1c88`; 11 of them by ledger records only, as expected). Four do not, and a fifth waits on one of them. None of the four is a listed row; each owning lane now cuts its file to land after the other side, and its audit reads the new cut:
 1. **Product code, teacher side:** `src/components/teacher/ClassScheduleSettings.jsx`, the period table's heading row: the row 167 lane's `BELL-SCHEDULE-PHONE` `bf81076676f3` against the teacher walk's set 1, which is in the fourth set. The bell schedule patch is cut again after the fourth set.
