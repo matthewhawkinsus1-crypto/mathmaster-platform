@@ -16,7 +16,7 @@ Apply with `git apply --index`, in the order given. Every row: switch ledger fro
 | `CR-1`, alone | `9ed141a306b76f12ab9ecbdab2611b5b5056de9262944ca4108d3435003ca8f8` | `c622d34ae71a8f3bb7d9656c3df8391ed52328f2` | Audit three: CONFIRMED on this base. Switch off |
 | `CR-1-VITE`, on `CR-1` | `537bb239039e464ac9f08bf50d0ae5bede83a4d6e21cedf7206a6cc6a64f2f4f` | `b64874ccf4f9d1ae48fb7998a351300bfa935256` | The same |
 | `SECOND-SCHOOL-TRUE-WORDS`, alone | `dd827b9b89df384c4ae1db4270da5e578481bb0620d51295a5b913c62e923336` | `f839cf2e76487ea4600a1faa649ad3cf5d05754a` | OWNER-GATED (N31). Audit one: TAKE on the owner's yes. No switch. Recut from `27c63387b5ad`, one ledger record joined, no code line changed |
-| `READINESS-FITS-A-MIDDLE-SCHOOL`, alone | `2d924d54173b8d3aec229d4b82d66c6999e8c565ff5cd14667f4ce1b9a6d9bae` | `8d9955bf055270f5e9b8e7423185e3875b67073f` | OWNER-GATED, with audit one. No switch |
+| `READINESS-FITS-A-MIDDLE-SCHOOL`, alone | `2d924d54173b8d3aec229d4b82d66c6999e8c565ff5cd14667f4ce1b9a6d9bae` | `8d9955bf055270f5e9b8e7423185e3875b67073f` | OWNER-GATED (N32). Audit one: TAKE on the owner's yes. No switch |
 
 `EV-1-VITE` must land with `EV-1`, and `CR-1-VITE` with `CR-1`. `EV-1` goes on top of row 508, because row 508 now does for everyone the layout `EV-1` used to do behind its switch.
 

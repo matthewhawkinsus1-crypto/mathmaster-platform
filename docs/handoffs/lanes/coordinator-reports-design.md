@@ -2,6 +2,14 @@
 
 Branch `claude/lane-coordinator-reports-design`, from `main` at `3c11bfcef`. Reports to the lanes lead. Newest first.
 
+## 25 December 2026, 21:31 UTC: EV-1 is row 37; one more job asked for
+
+**The lanes lead:**
+
+> EV-1 with EV-1-VITE is READY row 37 on my board, switched off, after set B's row 7, with the .github line named for the integrator. Audit one's word on READINESS 2d924d54173b came at 20:21: TAKE on the owner's yes (the cards stay while any student's course is unknown; 1,781 of 1,781). So READINESS and SECOND-SCHOOL wait only for him (N31, N32) and their last four jobs. Run one browser job, polish-screens, with the switch on, on EV-1's tree on 92c7fee40ce2 when your machine is free, so the row has it on the base it lands on.
+
+It is queued behind the second-school patches' four.
+
 ## READY, switched off: EV-1 with EV-1-VITE (25 December 2026, 21:25 UTC)
 
 **They go after row 508 and `DOK`** (set B, row 7). No visitor sees a change while the switch is off. Turning it on is a separate question for the owner.
