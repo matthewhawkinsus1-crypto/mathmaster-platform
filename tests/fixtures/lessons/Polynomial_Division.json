@@ -1140,12 +1140,12 @@
           ],
           "dok": 3,
           "difficultyBand": 4,
-          "prompt": "First divide $a^4-b^4$ by $a-b$. Then divide $a^4+3$ by $a-1$. Neither divisor is zero.",
+          "prompt": "First divide $a^4-3a^2b^2-4b^4$ by $a-2b$. Then divide $a^4+3$ by $a-1$. Neither divisor is zero.",
           "responses": [
             {
               "id": "powers",
-              "label": "(a⁴ − b⁴) ÷ (a − b)",
-              "answer": "a^3+a^2b+ab^2+b^3",
+              "label": "(a⁴ − 3a²b² − 4b⁴) ÷ (a − 2b)",
+              "answer": "a^3+2a^2b+ab^2+2b^3",
               "answerForm": "simplifiedPolynomial"
             },
             {
@@ -1161,28 +1161,28 @@
             }
           ],
           "hints": [
-            "Which powers of a are missing from a⁴ − b⁴?",
+            "Which powers of a are missing from a⁴ − 3a²b² − 4b⁴?",
             "Write 0 for each missing power of a. Treat b like a number.",
-            "In the first division, a³ comes first. Subtracting a⁴ − a³b leaves a³b − b⁴."
+            "In the first division, a³ comes first. Subtracting a⁴ − 2a³b leaves 2a³b − 3a²b² − 4b⁴."
           ],
           "scaffold": {
-            "prompt": "Let’s back up. How many zero terms does k⁴ − 1 need as a dividend?",
+            "prompt": "Let’s back up. How many zero terms does k⁴ − 6k² + 5 need as a dividend?",
             "options": [
-              "3",
-              "1"
+              "1",
+              "2"
             ],
-            "correct": "3"
+            "correct": "2"
           },
           "solutionReview": {
             "headline": "Fill in the missing powers. Then divide as usual.",
             "reasoning": [
-              "Subtract the first product: a⁴ − b⁴ − a³(a − b) = a³b − b⁴.",
-              "Each round repeats: a³b ÷ a = a²b; a²b² ÷ a = ab²; ab³ ÷ a = b³.",
-              "Check: (a − b)(a³ + a²b + ab² + b³) = a⁴ − b⁴.",
+              "Subtract the first product: a⁴ − 3a²b² − 4b⁴ − a³(a − 2b) = 2a³b − 3a²b² − 4b⁴.",
+              "Later rounds: 2a³b ÷ a = 2a²b; a²b² ÷ a = ab²; 2ab³ ÷ a = 2b³.",
+              "Check: (a − 2b)(a³ + 2a²b + ab² + 2b³) = a⁴ − 3a²b² − 4b⁴.",
               "Next, r is 1. The bottom row is 1, 1, 1, 1, 4.",
               "Check: (a − 1)(a³ + a² + a + 1) + 4 = a⁴ + 3."
             ],
-            "commonError": "Writing only a³ and b³. The middle terms come from the missing powers."
+            "commonError": "Leaving no space for a³ and a. Terms land in the wrong columns, and the quotient comes out wrong."
           }
         },
         {

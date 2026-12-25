@@ -1,6 +1,7 @@
 [
 {"key":"4629b6ef1d73b203","at":"+24","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"},
 {"key":"4db0e24974453bdf","at":"+294","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"},
+{"key":"596b4438a8dff9d1","at":"+366","box":"c","what":"Wording only: an example in a comment or a maintainer's note is replaced with our own."},
 {"key":"6deb16be6d2ceebd","at":"+297","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"},
 {"key":"84ee72b37c782f72","at":"+391","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"},
 {"key":"c790eccfaf1c4fab","at":"+30","box":"c","what":"HOME-WITHOUT-GRADERS: the helpers the answer-saving code uses are in ordinaryResponse.mjs, with no grader; no behaviour change"},

@@ -216,7 +216,7 @@ const ORIGINALS = {
   'polydiv-cw-2.quotient': '(24m^5-40m^3+8m^2)/(8m^2)',
   'polydiv-pr-1.first': '(18a^3b^2-27a^2b^3)/(9a^2b)',
   'polydiv-pr-1.second': '(-14x^4y+7x^3y^2-21x^2y^2)/(-7x^2y)',
-  'polydiv-pr-10.powers': '(a^4-b^4)/(a-b)',
+  'polydiv-pr-10.powers': '(a^4-3a^2b^2-4b^4)/(a-2b)',
   'polydiv-pr-10.quotient': '(a^4+3-4)/(a-1)',
   'polydiv-pr-11.polynomialPart': '(4t^2+30t+120)/t-120/t',
   'polydiv-pr-12.total': '(5p^2+13p)+(3p^2-p)',

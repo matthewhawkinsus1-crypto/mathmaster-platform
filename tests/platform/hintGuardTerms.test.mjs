@@ -3,7 +3,7 @@
  *
  * The leak guard (hintLeakGuard.js) read "5xy" as the number 5 and the word
  * "xy", so a hint that named the term 5xy was hidden whenever a box's answer
- * was 5. A question may ask the degree of 5xy (2) beside the degree of −4x²y³
+ * was 5. A question may ask the degree of 5xy (2) beside the degree of −6x²y³
  * (5), and its first hint had to call the term "xy". A number
  * joined to letters, a power or a bracket is now read as part of its term, and
  * a term the student reads, quoted whole, is a quotation like "solve
@@ -55,8 +55,8 @@ test('letters, a power and a bracket joined to a number are all part of its term
   // reading stopped at the superscript and quoted "5x" from either.
   assert.deepEqual(stated('Name the term 5x² in the problem.', '5', 'Simplify 5x² + 2.'), []);
   assert.deepEqual(stated('Name the term 5x² in the problem.', '5', 'Simplify 5x³ + 2.'), ['5']);
-  assert.deepEqual(stated('Look at −4x²y³ first.', '-4', 'Degree of −4x²y³'), []);
-  assert.deepEqual(stated('Look at −4x²y first.', '-4', 'Degree of −4x²y³'), ['-4']);
+  assert.deepEqual(stated('Look at −6x²y³ first.', '-6', 'Degree of −6x²y³'), []);
+  assert.deepEqual(stated('Look at −6x²y first.', '-6', 'Degree of −6x²y³'), ['-6']);
   // A bracket.
   assert.deepEqual(stated('Distribute 5(x + 1) first.', '5', 'Expand 5(x + 1) − 2x.'), []);
   assert.deepEqual(stated('Distribute 5(x + 2) first.', '5', 'Expand 5(x + 1) − 2x.'), ['5']);

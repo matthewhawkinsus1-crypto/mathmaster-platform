@@ -967,21 +967,21 @@ const ITEMS = Object.freeze([
     questionId: 'polyops-dol-3',
     commonError: true,
     // Only the first term of the cost taken away, carried through: the slip its common error names.
-    slips: { profit: ['−0.002x² + 27x + 550'], value: ['18470'] },
-    parts: { setup: [1, '19x − (0.002x² + 8x + 550)'], profit: [1, '−0.002x² + 11x − 550'], value: [3, '6170'] },
-    define: ['C(x) = 0.002x^2 + 8x + 550', 'R(x) = 19x', 'P(x) = R(x) - C(x)'],
+    slips: { profit: ['−0.005x² + 26x + 640'], value: ['14440'] },
+    parts: { setup: [1, '19x − (0.005x² + 7x + 640)'], profit: [1, '−0.005x² + 12x − 640'], value: [3, '4760'] },
+    define: ['C(x) = 0.005x^2 + 7x + 640', 'R(x) = 19x', 'P(x) = R(x) - C(x)'],
     claims: [
-      [1, '19x − (0.002x² + 8x + 550) = −0.002x² + 11x − 550'],
-      [2, 'x = 700', [{ x: '700' }]], [2, '0.002x² = 980', [{ x: '700' }]], [2, '11x = 7700', [{ x: '700' }]],
-      [3, '−980 + 7700 − 550 = 6170'],
-      ['summary', 'P(x) = 19x − (0.002x² + 8x + 550)'],
+      [1, '19x − (0.005x² + 7x + 640) = −0.005x² + 12x − 640'],
+      [2, 'x = 600', [{ x: '600' }]], [2, '0.005x² = 1800', [{ x: '600' }]], [2, '12x = 7200', [{ x: '600' }]],
+      [3, '−1800 + 7200 − 640 = 4760'],
+      ['summary', 'P(x) = 19x − (0.005x² + 7x + 640)'],
     ],
-    summary: [['19x − (0.002x² + 8x + 550)', ['setup']], ['−0.002x² + 11x − 550', ['profit']], ['the profit is $6,170', ['value']]],
-    // The cost, the revenue and the 700 units are the item's, and the last line is P at 700.
+    summary: [['19x − (0.005x² + 7x + 640)', ['setup']], ['−0.005x² + 12x − 640', ['profit']], ['the profit is $4,760', ['value']]],
+    // The cost, the revenue and the 600 units are the item's, and the last line is P at 600.
     check: ({ item, question, review }) => {
-      assert.ok(question.prompt.includes('C(x)=0.002x^2+8x+550') && question.prompt.includes('R(x)=19x'), question.prompt);
-      assert.match(question.answerFields.find((field) => field.id === 'value').label, /when 700 units are sold/);
-      assert.ok(claimHolds('P(x) = −0.002x² + 11x − 550 = −980 + 7700 − 550', { define: item.define, at: [{ x: '700' }] }), review.reasoning[3]);
+      assert.ok(question.prompt.includes('C(x)=0.005x^2+7x+640') && question.prompt.includes('R(x)=19x'), question.prompt);
+      assert.match(question.answerFields.find((field) => field.id === 'value').label, /when 600 units are sold/);
+      assert.ok(claimHolds('P(x) = −0.005x² + 12x − 640 = −1800 + 7200 − 640', { define: item.define, at: [{ x: '600' }] }), review.reasoning[3]);
     },
   },
   {

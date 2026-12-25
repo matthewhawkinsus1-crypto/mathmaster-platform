@@ -108,7 +108,7 @@ const descending = (letter, coefficients) => coefficients.map((coefficient, inde
  * Reading a lesson's terms back, through the simplest-form reader.
  * ------------------------------------------------------------------------- */
 
-// A label is plain Unicode ("−20m⁴n³"); the reader takes ASCII powers.
+// A label is plain Unicode ("−35x⁴y⁵"); the reader takes ASCII powers.
 const asciiPowers = (text) => String(text ?? '').replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]+/g, (digits) => `^${digits.split('').map((digit) => SUPERSCRIPTS.indexOf(digit)).join('')}`);
 
 /** One simplified term: { coefficient, powers }, or null. */
@@ -305,7 +305,7 @@ export const divideMonomialsFamily = defineQuestionFamily({
  * polynomials.distributeMonomial — Warm-Up
  * ======================================================================== */
 
-// "Multiply 7w(2w² + 8w − 5)" → ['7w', '2w² + 8w − 5'].
+// "Multiply −3a²(a − 6)" → ['−3a²', 'a − 6'].
 const multiplyLabelParts = (label) => {
   const match = /^Multiply ([^()]+)\(([^()]+)\)$/.exec(clean(label));
   return match ? [match[1], match[2]] : null;
@@ -401,7 +401,7 @@ export const distributeMonomialFamily = defineQuestionFamily({
  * polynomials.subtractForDivision — Warm-Up
  * ======================================================================== */
 
-// "Subtract (10a² − 6ab + b²) − (5a² − 2b²)" → ['10a² − 6ab + b²', '5a² − 2b²'].
+// "Subtract (6a² + 8ab + 2b²) − (7a² − 6b²)" → ['6a² + 8ab + 2b²', '7a² − 6b²'].
 const subtractLabelParts = (label) => {
   const match = /^Subtract \(([^()]+)\) [−-] \(([^()]+)\)$/.exec(clean(label));
   return match ? [match[1], match[2]] : null;

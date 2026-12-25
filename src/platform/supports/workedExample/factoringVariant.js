@@ -202,7 +202,7 @@ const sizeLatex = (value, letters = lettersLatex) => {
 const termLatex = (value) => `${value.c < 0 ? '-' : ''}${sizeLatex(value)}`;
 /** A term as a factor after another: a negative one in brackets. */
 const factorLatex = (value) => (value.c < 0 ? `(${termLatex(value)})` : termLatex(value));
-/** Terms in the order given, "4y^2 + 2y - 3". */
+/** Terms in the order given, "3y^2 + 5y - 8". */
 const polyLatex = (terms) => (terms.length ? terms.map((entry, index) => (index === 0
   ? termLatex(entry)
   : `${entry.c < 0 ? ' - ' : ' + '}${sizeLatex(entry)}`)).join('') : '0');

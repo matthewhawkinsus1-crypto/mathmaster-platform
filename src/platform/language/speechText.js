@@ -323,8 +323,8 @@ const moreMathFollows = (offset, whole, match) => typeof whole === 'string'
   && /[^\s.,;:?!)\]]/.test(whole.slice(offset + match.length));
 
 /*
- * WHERE A QUANTITY ENDS (math-speech-2, item 10). "(0.002x\u00B2 + 4x + 350) \u2212 12x"
- * sounded the same as "(0.002x\u00B2 + 4x + 350 \u2212 12x)": where the bracket closed
+ * WHERE A QUANTITY ENDS (math-speech-2, item 10). "(0.4t\u00B2 + 1.5t + 12) \u2212 9t"
+ * sounded the same as "(0.4t\u00B2 + 1.5t + 12 \u2212 9t)": where the bracket closed
  * was never said. A bracket of more than one term that more of the expression
  * follows (a sign, "times", "over") now ends with "end quantity", as a
  * fraction, a root and the bars already end. One that ends the expression, or

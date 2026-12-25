@@ -1,9 +1,9 @@
 // Is a typed polynomial written in SIMPLEST FORM?
 //
 // THE GAP THIS CLOSES. A typed answer is graded by its value
-// (answerEquivalence.mjs sameValue), so on "Simplify (2a³ + 5a − 7) −
-// (a³ − 3a + 2)" a student who distributed and stopped —
-// `2a^3+5a-7-a^3+3a-2` — was marked right for `a^3+8a-9`, and a student who
+// (answerEquivalence.mjs sameValue), so on "Simplify (7k² − 3k + 4) −
+// (2k² − 9k + 10)" a student who distributed and stopped —
+// `7k^2-3k+4-2k^2+9k-10` — was marked right for `5k^2+6k-6`, and a student who
 // retyped the factors `(2a^2b)(4a^3b)` was marked right for `8a^5b^2`. When
 // the question is ABOUT simplifying, that is declining to assess the skill.
 //
@@ -23,7 +23,7 @@
 //   zeroTerm     no 0x terms
 //   likeTerms    no two terms with the same letters and powers
 //
-// The term ORDER is not checked: `8a + a^3 - 9` is simplified. A question that
+// The term ORDER is not checked: `6k + 5k^2 - 6` is simplified. A question that
 // needs descending order has to say so and grade it another way.
 //
 // The rules mirror the platform's Simplify control (src/platform/algebra/
@@ -393,7 +393,7 @@ const splitTerms = (tokens) => {
 /*
  * THE SAME POLYNOMIAL, SPELLED AS PLAIN TEXT (live classwork, 2026-11-02).
  *
- * The value grader reads `3y²+4y+3` as the editor's `3y^{2}+4y+3`
+ * The value grader reads `4w²-12w+9` as the editor's `4w^{2}-12w+9`
  * (answerEquivalence.mjs asEditorSpelling, GR35c), and so does the math box
  * when a superscript is TYPED. Text PASTED into the box is kept as written:
  * superscript digits, `·` and `×`, and the zero-width characters copied text
@@ -428,7 +428,7 @@ export const monomialSignature = (powers = {}) => Object.entries(powers)
  * order written. `problem` is null when it is in simplest form.
  *
  * `allowZeroTerms`: a 0x² written to hold a power's place is not a problem.
- * A line of long division is written that way on paper (x³ + 0x² − 4x + 2,
+ * A line of long division is written that way on paper (n³ + 4n² + 0n − 10,
  * 2x² + 0x); everything else about the line must still be simplified. Off by
  * default: an ANSWER with a zero term is not in simplest form.
  */

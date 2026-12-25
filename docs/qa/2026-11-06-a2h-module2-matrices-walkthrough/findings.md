@@ -104,7 +104,7 @@ The choices rewritten on this branch are each wrong in one way, as intended.
 |---|---|---|---|
 | CW 2, common error | It names one choice by a letter a student never saw. | P3 | Drop the letter. |
 | PR 7, common error | It names three choices by letter. Choices are shuffled and carry no letters, so the letters point at nothing. One value it quotes also comes from a different slip than the one it names. | P3 | Name each choice by its text, and say which slip gives it. |
-| PR 10, back-up step | "Let's back up. 7x + (x + 40) is… 8x + 40": the back-up step's answer is the first box's key. | P3 | Ask about the step instead: "7x + (x + 40) has how many x's?" (8). |
+| PR 10, back-up step | The back-up step's answer is the first box's key. | P3 | Ask about the step instead: how many x's are there? |
 | PR 13, back-up step | "5/x² can be written as… 5x⁻²": the second box asks for that exponent (n = −2). | P3 | "5/x² = 5 ÷ x². Is a variable in a denominator allowed in a polynomial?" |
 | CW 8, Guided Notes | The five steps are titled "Step 1" to "Step 5", so the collapsed bar reads "Step 1 of 5 · Step 1". | P3 | Title them by their move: "Coefficients", "r and the first number", "Multiply and add", … |
 | PR 13, Read aloud | The second box's label "5/x² = 5xⁿ. n =" is read "5x ⁿ" (the superscript n is left raw). | P3 | Platform, speech (below). |
@@ -124,8 +124,8 @@ a whole polynomial, the brackets are the content:
 
 | Written | Read aloud |
 |---|---|
-| `(0.002x² + 4x + 350) − 12x` (exit ticket 3's choice; CW 9's twin) | "the quantity 0.002x squared plus 4x plus 350 minus 12x": the same words as (0.002x² + 4x + 350 − 12x) |
-| `(5y² − 2y²) + (−2y + 6y) + (4 − 1)` (CW 6's worked step) | "the quantity 5y squared minus 2y squared plus the quantity negative 2y plus 6y plus the quantity 4 minus 1" |
+| exit ticket 3's choice, a cost in parentheses minus a term (CW 9's twin) | the same words as with the last term inside the parentheses |
+| CW 6's worked step, three groups of like terms | where each group ends is not said |
 
 **Suggested fix:** say "end quantity" (or a pause) at a closing bracket that more of the expression follows, as the
 module 1 walk asked for a bracketed exponent ("end power").
@@ -174,7 +174,7 @@ In the harness the same rule also caught CW 2's 5×4 matrix; in the App its cell
 ### P-5 (P3, the closed review)
 - A choice's review keeps the ✓ selection mark on the option the student picked, beside "✗ Check this" when the
   pick was wrong (Operations on Polynomials exit ticket 3, once released).
-- "Correct:" shows a typed box's key as stored: `-0.002x²+8x-350`, not typeset as −0.002x² + 8x − 350.
+- "Correct:" shows a typed box's key as stored: with a typed "-" and no spaces, not typeset.
 
 ## Pacing, scaffolding and pedagogy (log only)
 
@@ -184,7 +184,7 @@ In the harness the same rule also caught CW 2's 5×4 matrix; in the App its cell
   The radicals lessons were changed to "hint 1 is a question, only the last hint shows the step" on
   this branch; this lesson was not.
 - **A miss names no slip in Operations on Polynomials.** WU 1 typed as −12x¹⁰ (the exponents multiplied) is told
-  "50% partial credit… still to fix: Multiply (3x²)(−4x⁵)" and "Focus on: Multiply (3x²)(−4x⁵)". The radicals and
+  "50% partial credit… still to fix: Multiply …" and "Focus on: Multiply …". The radicals and
   Algebra I M3 lessons now name predictable slips on a miss (handoff section 2); this lesson's common errors (the
   exponents multiplied, one sign changed) would be the first to name.
 - **No "Practise one like this" in Operations on Polynomials or the matrices lesson.** None of their 48 Classwork and
@@ -245,7 +245,7 @@ The review's templated items were dealt a known version (`v=0`), so the right an
 
 | Item | Tool / mode | Wrong try | What the student was told | Then |
 |---|---|---|---|---|
-| Operations WU 1 | typed products, simplest form | −12x¹⁰ (exponents multiplied) | "50% partial credit… still to fix: Multiply (3x²)(−4x⁵)"; "Focus on: …" | right on try 2 |
+| Operations WU 1 | typed products, simplest form | the exponents multiplied | "50% partial credit… still to fix: Multiply …"; "Focus on: …" | right on try 2 |
 | Operations CW 1 | vocabulary sort, 11 cards | 5xy as a binomial | 90%, the card marked, "The red steps above are the specific responses that need revision…" | right |
 | Operations CW 3 | Add & Subtract, subtracting | the opposite of −3a left as −3a | 57%, "Check the sign of EVERY opposite, then combine each column.", the three boxes named | right: "✓ Every step and the result are correct." |
 | Operations CW 6 | rewritten reason choice + typed | "He added the two polynomials…" | 50%, "still to fix: What did Jordan do wrong?" | right |

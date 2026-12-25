@@ -504,7 +504,7 @@ export const HONORS_FAMILY_AUDIT = Object.freeze({
     algebra2: Object.freeze({
       status: BLOCKED,
       reason: 'Every version is two cubics in one letter, one with a missing term. The Polynomial Workshop\'s add & subtract mode lines up terms in several letters, but this family does not write them.',
-      missingCapability: 'A `letters: two` knob writing both polynomials in two letters (3a²b − 2ab² + …), which the Workshop\'s add & subtract mode already lines up by kind of term.',
+      missingCapability: 'A `letters: two` knob writing both polynomials in two letters (4c²d − 3cd² + …), which the Workshop\'s add & subtract mode already lines up by kind of term.',
       teacherReason: 'MathMaster\'s subtraction generator uses one letter, so it cannot yet build the several-letter work a built-in Honors extension needs.',
     }),
   }),

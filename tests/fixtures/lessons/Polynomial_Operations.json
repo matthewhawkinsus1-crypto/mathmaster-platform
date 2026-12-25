@@ -1791,24 +1791,24 @@
           ],
           "dok": 3,
           "difficultyBand": 3,
-          "prompt": "A small company sells $x$ phone stands. It takes in $R(x)=19x$ dollars. Its costs are $C(x)=0.002x^2+8x+550$ dollars.",
+          "prompt": "A small company sells $x$ phone stands. It takes in $R(x)=19x$ dollars. Its costs are $C(x)=0.005x^2+7x+640$ dollars.",
           "responses": [
             {
               "id": "setup",
               "label": "Which expression is the profit P(x) = R(x) − C(x)?",
               "type": "choice",
               "options": [
-                "(0.002x² + 8x + 550) − 19x",
-                "19x + (0.002x² + 8x + 550)",
-                "19x − (0.002x² + 8x + 550)",
-                "19x − 0.002x² + 8x + 550"
+                "(0.005x² + 7x + 640) − 19x",
+                "19x + (0.005x² + 7x + 640)",
+                "19x − (0.005x² + 7x + 640)",
+                "19x − 0.005x² + 7x + 640"
               ],
-              "answer": "19x − (0.002x² + 8x + 550)"
+              "answer": "19x − (0.005x² + 7x + 640)"
             },
             {
               "id": "profit",
               "label": "The profit P(x) in simplest form",
-              "answer": "-0.002x^2+11x-550",
+              "answer": "-0.005x^2+12x-640",
               "answerForm": "simplifiedPolynomial",
               "inputProfile": "expression",
               "requiredSymbols": [
@@ -1818,18 +1818,18 @@
             },
             {
               "id": "value",
-              "label": "The profit, in dollars, when 700 units are sold",
-              "answer": "6170"
+              "label": "The profit, in dollars, when 600 units are sold",
+              "answer": "4760"
             }
           ],
           "solutionReview": {
             "headline": "Profit is money in minus the whole cost.",
-            "answerSummary": "P(x) = 19x − (0.002x² + 8x + 550), which simplifies to −0.002x² + 11x − 550. At 700 units the profit is $6,170.",
+            "answerSummary": "P(x) = 19x − (0.005x² + 7x + 640), which simplifies to −0.005x² + 12x − 640. At 600 units the profit is $4,760.",
             "reasoning": [
               "Put the whole cost in parentheses, because every part is subtracted.",
-              "Subtract: 19x − (0.002x² + 8x + 550) = −0.002x² + 11x − 550.",
-              "With x = 700, 0.002x² = 980; 11x = 7700.",
-              "So the profit in dollars is −980 + 7700 − 550 = 6170."
+              "Subtract: 19x − (0.005x² + 7x + 640) = −0.005x² + 12x − 640.",
+              "With x = 600, 0.005x² = 1800; 12x = 7200.",
+              "So the profit in dollars is −1800 + 7200 − 640 = 4760."
             ],
             "commonError": "Leaving out the parentheses. Then only the first part of the cost is subtracted."
           }

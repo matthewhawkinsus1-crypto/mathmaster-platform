@@ -196,7 +196,7 @@ test('a point\'s primes and a mean\'s bar are said with their letter', () => {
 test('two letters side by side in a bracket with a sign are two variables', () => {
   assert.equal(speechTextFor('a³ + b³ = (a + b)(a² − ab + b²)'),
     'a cubed plus b cubed equals the quantity a plus b end quantity times the quantity a squared minus a b plus b squared');
-  assert.equal(speechTextFor('Multiply (−2a³b)(5ab²)'), 'Multiply the quantity negative 2a cubed b times the quantity 5ab squared');
+  assert.equal(speechTextFor('Multiply (−3c²d)(4cd³)'), 'Multiply the quantity negative 3c squared d times the quantity 4cd cubed');
   // Words in a bracket are prose, as before, two letters with no sign too;
   // as an aside they are said between pauses (math-speech-4).
   assert.equal(speechTextFor('Multiply (my answer) by 2'), 'Multiply, my answer, by 2');

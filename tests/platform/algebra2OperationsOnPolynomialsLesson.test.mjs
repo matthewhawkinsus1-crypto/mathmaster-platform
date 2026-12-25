@@ -146,7 +146,7 @@ const ORIGINALS = {
   'polyops-pr-11.fresh': '7(90-n)+4n',
   'polyops-pr-12.used': '3.25x+1.5(16-x)',
   'polyops-pr-13.net': '(18n-0.05n^2)-(6n+0.01n^2+90)',
-  'polyops-dol-3.profit': '19x-(0.002x^2+8x+550)',
+  'polyops-dol-3.profit': '19x-(0.005x^2+7x+640)',
 };
 
 test('every typed polynomial key has the value of the expression it simplifies, and asks for simplest form', () => {
@@ -164,7 +164,7 @@ test('the numbers: degrees, values in context and the SAT-style item', () => {
   assert.deepEqual(['d1', 'd2', 'd3', 'd4'].map((id) => field('polyops-cw-2', id).answer), ['5', '7', '4', '0']);
   const near = (id, fieldId, original, point) => assert.ok(Math.abs(Number(field(id, fieldId).answer) - evaluate(original, point)) < 1e-9, `${id}.${fieldId}`);
   near('polyops-cw-9', 'test', '(2m^2-5m+3)-4(m^2-2m-1)', { m: 1 });
-  near('polyops-dol-3', 'value', '19x-(0.002x^2+8x+550)', { x: 700 });
+  near('polyops-dol-3', 'value', '19x-(0.005x^2+7x+640)', { x: 600 });
   near('polyops-pr-12', 'six', '3.25x+1.5(16-x)', { x: 6 });
   near('polyops-pr-13', 'fifty', '(18n-0.05n^2)-(6n+0.01n^2+90)', { n: 50 });
   near('polyops-pr-14', 'three', 'x(x+2)(2x-1)', { x: 3 });
@@ -207,7 +207,7 @@ test('simplest form is required: the right value, distributed and left uncombine
     'polyops-cw-6.correct': '4t^2-3t+6-2t^2+8t-1',
     'polyops-cw-11.product': '2y^3+6y^2-y^2-3y+6y+18',
     'polyops-wu-1.double': '(6x^2y^2)(-2x^3y)',
-    'polyops-dol-3.profit': '19x-0.002x^2-8x-550',
+    'polyops-dol-3.profit': '19x-0.005x^2-7x-640',
   };
   for (const [id, typed] of Object.entries(unsimplified)) {
     const [questionId, fieldId] = id.split('.');

@@ -130,11 +130,11 @@ const work = (kind, label, count = 1) => {
   const times = Math.max(0, Math.floor(Number(count) || 0));
   return Array.from({ length: times }, () => Object.freeze({ kind, label }));
 };
-// The terms in a polynomial written as text ("a^2+3a-4" has 3): a sign that
+// The terms in a polynomial written as text ("n^2+3n-5" has 3): a sign that
 // opens a term, not one in an exponent or after a bracket. A count for the
 // workload, never a reading of the mathematics.
 const writtenTermCount = (value) => String(value ?? '').trim().replace(/^[+-]/, '').split(/(?<=[^^(*/])[+-]/).length;
-// The degree of a one-letter polynomial written as text ("x^3-4x+2" is 3): its
+// The degree of a one-letter polynomial written as text ("n^3-6n+5" is 3): its
 // largest exponent, 1 for a bare letter, 0 for a number. A count for the
 // workload, never a reading of the mathematics.
 // Capped: the workload lays out an item per round, and x^100000000 from a
