@@ -2,6 +2,20 @@
 
 Branch `claude/lane-demo-evidence-screens`, from `main` `5f52032a5c5c`. Newest first.
 
+## BASE: pull request 1015, `1d0c8fcc1c88` (25 December 2026, 22:49 UTC)
+
+The second set merged: `main` is `e079f93ece87`. The base for what is not delivered is 1015's head `1d0c8fcc1c88495a7b2b5031a8b34150ae78fa4a`. Set B, with row 18, is not in it. On it, for each file: ledger exit 0, order test 14 of 14, own tests green. **One file is cut again, for ledger records only.**
+
+| File | sha256 | Tree there |
+| --- | --- | --- |
+| Row 18, in order | `ff2571ef8708`, `f72d06e5f022`, `1cc54879a805`, unchanged | `0e5bcf7d611c`, `f0a9c3aef2dd`, `ae5ea6bca1d6` |
+| `CASE-REVIEW-SUPPORT-LINE`, on row 18; READY | `47bddc72e3cb`, unchanged | `0001dc709082` |
+| `TEKS-FILES-TEXT-COLUMNS`, alone; READY | `4c6ae39ee4dd`, unchanged | `8ad1f1755e1a` |
+| `SET-2-OWNER-GATED-AFTER-ROW-18`, on row 18 and the support line; not to land in this form | `ef332599a6cd`, unchanged | `f208336fccab` |
+| `CASE-REVIEW-FOUND-AND-SAID-ONCE`, alone; owner-gated | **`119b1cbe8a4da621010484b3eac8d7035d5614071773fdca119bb1c70e4c446f`**, was `f93abf886260` | `2025c780f871` |
+
+**`CASE-REVIEW-FOUND-AND-SAID-ONCE` in the browser,** in its first form, tree `15ffb859cd3b` on `28507a816231`: 5 jobs asked, 5 ran, 5 passed: `teacher`, `teacher-case-review`, `teacher-new-view`, `polish-screens`, the new teacher view's accessibility job; no alarm. **And seen by me,** in the repository's own teacher harness, sealed, in CI's fonts, both views, 1366 and 390 wide: the button stands beside Support evidence report ([picture](demo-evidence-screens/53-case-review-from-the-student.jpg)); it opens that student's case review; the sentence on Trends is there; "No support profile is recorded…" stands once; Close goes back to the student's page with the keyboard on the button; no page error. In the new cut no product or test line differs; 860 of 860 near platform tests, first load 0, 0 and 0.
+
 ## 25 December 2026, 21:57 UTC: a new patch, `CASE-REVIEW-FOUND-AND-SAID-ONCE` (rows 614, 694, 615)
 
 `slice-patches/CASE-REVIEW-FOUND-AND-SAID-ONCE.patch`, sha256 `f93abf88626024aeb152a089344ad6bbe4e0d1b0955997c679c6883315459250`, alone on the second joined set's head `28507a81623173748716a248d06902c7a150eeb3`, tree `15ffb859cd3b8b8ecd85a378fdf594fed99550ec`. **OWNER-GATED.** No server function.
