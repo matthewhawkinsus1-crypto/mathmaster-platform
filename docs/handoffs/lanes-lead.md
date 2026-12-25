@@ -96,6 +96,12 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 23:04 UTC, 25 December: the worksheet audit's verdicts, recorded here because it may not push its own page
+
+- **`WHY-THIS-STEP-INSIDE-ITS-BOX` `8998b952f05c7ce393ce3253ac319eb25e5c99a6deb6da10dbfb9764c0eb4dcf`** (worksheet lane; the heading "Why this step?" stands inside its box; no words change; students see it today in both views): **TAKE on the owner's yes** (asked as N65). Trees `c79dad8f8337` on `1d0c8fcc1c88`, ledger 0; it also applies on the fourth set's end tree. 779 near tests, 0 fail; its browser check tells old from new at 390 and 1366. The job student-teaching has its first 5 commands green; the rest has no result yet.
+- **Teacher walk, sets 2 to 6 on the fourth set's end tree** (`claude/lane-walk-new-teacher-view` at `8b75daf23`, `on-fourth-set/`): every tree equals the lane's, last `a6adaf3e2c67`; ledger 0 for 2 to 5 and 2 to 6; every added and removed line of source and tests is identical to the cut it read on `1d0c8fcc1c88`. Its verdict on sets 5 and 6 comes when six browser jobs and the near tests end on this tree.
+- **Row 45's new cut `6bbeeda570dc…`:** TAKE (in the row since 22:55).
+
 ## 23:00 UTC, 25 December: hourly sweep
 
 Read: the integrator's pages through `d598aa7aa` (nothing newer); main `e079f93ece87`; #1015 open at `1d0c8fcc1c88`.
