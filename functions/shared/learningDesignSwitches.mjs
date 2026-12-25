@@ -54,6 +54,28 @@ export const CLASSWORK_NOTES = false;
 /** For server code and tests (never folded by a build): is the feature on? */
 export const calculatorTechniquesOn = () => (globalThis.__CALCULATOR_TECHNIQUES__ ?? CALCULATOR_TECHNIQUES) === true;
 
+/*
+ * MASTERED NEEDS A HARDER QUESTION RIGHT (the owner, 2026-12-22;
+ * docs/handoffs/lanes/mastered-needs-right.md). Two switches, both OFF as
+ * shipped, each one line, read by the server and (vite.config.js) by the build.
+ *
+ *   RECORD_RIGHT_BY_DOK   the scorer also records how many questions were
+ *                         answered right at each DOK level. No level, number
+ *                         or screen changes.
+ *   MASTERED_NEEDS_HARDER_RIGHT   Mastered needs a DOK-3 question RIGHT, not
+ *                         only answered (masteryRule.mjs). It does nothing
+ *                         unless RECORD_RIGHT_BY_DOK is on too.
+ */
+export const RECORD_RIGHT_BY_DOK = false;
+export const MASTERED_NEEDS_HARDER_RIGHT = false;
+
+/** Is the scorer recording right answers by DOK level? */
+export const recordRightByDokOn = () => (globalThis.__RECORD_RIGHT_BY_DOK__ ?? RECORD_RIGHT_BY_DOK) === true;
+
+/** Does Mastered need a DOK-3 question right? Only ever with the recording on. */
+export const masteredNeedsHarderRightOn = () => (globalThis.__RECORD_RIGHT_BY_DOK__ ?? RECORD_RIGHT_BY_DOK) === true
+  && (globalThis.__MASTERED_NEEDS_HARDER_RIGHT__ ?? MASTERED_NEEDS_HARDER_RIGHT) === true;
+
 export const CALCULATOR_TECHNIQUE_TOOL = 'calculatorTechnique';
 
 /** Is this question a calculator technique item, whatever else it says? */

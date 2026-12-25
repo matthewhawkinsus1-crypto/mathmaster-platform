@@ -16,6 +16,7 @@ import { PLACE_A_POINT } from './functions/shared/placePointSwitch.mjs'
 import { LIVE_CHALLENGE_CAREFUL_CLOCK, LIVE_CHALLENGE_FAIR_GUESSING, LIVE_CHALLENGE_PACE_SHOWN } from './functions/shared/liveChallengeSwitches.mjs'
 import { CALCULATOR_TECHNIQUES } from './functions/shared/learningDesignSwitches.mjs'
 import { PLANE_SPACE } from './functions/shared/learningDesignSwitches.mjs'
+import { MASTERED_NEEDS_HARDER_RIGHT, RECORD_RIGHT_BY_DOK } from './functions/shared/learningDesignSwitches.mjs'
 
 /*
  * A BUILD MUST BE ABLE TO NAME ITSELF.
@@ -83,6 +84,9 @@ export default defineConfig(() => {
       'globalThis.__LIVE_CHALLENGE_CAREFUL_CLOCK__': JSON.stringify(LIVE_CHALLENGE_CAREFUL_CLOCK),
       'globalThis.__LIVE_CHALLENGE_FAIR_GUESSING__': JSON.stringify(LIVE_CHALLENGE_FAIR_GUESSING),
       'globalThis.__LIVE_CHALLENGE_PACE__': JSON.stringify(LIVE_CHALLENGE_PACE_SHOWN),
+      // Mastered needs a harder question right (the same module), both OFF as shipped.
+      'globalThis.__RECORD_RIGHT_BY_DOK__': JSON.stringify(RECORD_RIGHT_BY_DOK),
+      'globalThis.__MASTERED_NEEDS_HARDER_RIGHT__': JSON.stringify(MASTERED_NEEDS_HARDER_RIGHT),
     },
     build: {
       // dist/.vite/manifest.json: what each chunk loads, for the student

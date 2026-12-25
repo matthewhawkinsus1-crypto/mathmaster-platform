@@ -15,6 +15,8 @@
  * Pure: no Firestore. Shared by Cloud Functions and the browser.
  */
 
+import { MASTERED_NEEDS_HARDER_RIGHT, RECORD_RIGHT_BY_DOK } from './learningDesignSwitches.mjs';
+
 export const MASTERY_STATUS = Object.freeze({
   MASTERED: 'Mastered',
   SECURE: 'Secure',
@@ -39,6 +41,25 @@ export const MASTERY_RULE = Object.freeze({
 
 const num = (value) => (Number.isFinite(Number(value)) ? Number(value) : 0);
 const doks = (value) => (Array.isArray(value) ? value.map(Number).filter(Number.isFinite) : []);
+
+/*
+ * THE HARDER QUESTION MUST BE RIGHT (the owner, 2026-12-22), behind
+ * MASTERED_NEEDS_HARDER_RIGHT, OFF as shipped (learningDesignSwitches.mjs
+ * masteredNeedsHarderRightOn; written out below so a build with it off drops
+ * every branch). The scorer (masteryScoring.mjs)
+ * then marks each record it scores:
+ *   'required'  Mastered needs a recorded right answer at DOK 3 or above.
+ *   'kept'      the skill was already Mastered when the rule reached it. Its
+ *               record cannot say whether its DOK-3 answer was right, so the
+ *               old condition (one answered) stands until the skill slips.
+ * No mark: not scored since the switch, so it is read by the old condition and
+ * the switch alone never lowers it.
+ */
+export const HARDER_RIGHT = Object.freeze({ REQUIRED: 'required', KEPT: 'kept' });
+
+/** How many questions a record holds as right at the rule's DOK or above. */
+export const harderRightCount = (rightByDok) => Object.entries(rightByDok && typeof rightByDok === 'object' ? rightByDok : {})
+  .reduce((sum, [dok, count]) => (Number(dok) >= MASTERY_RULE.masteredDok ? sum + num(count) : sum), 0);
 
 // Lowest to highest. "Not Enough Evidence" sits lowest: it is never a reason
 // to raise a status, and the more favourable record never sets it.
@@ -77,6 +98,8 @@ export const classifyMasteryStatus = ({
   effectiveWeight = 0,
   independentSuccesses = 0,
   dokRepresented = [],
+  rightByDok = undefined,
+  harderRight = undefined,
   favourableRecord = null,
   // When the facts carry the more favourable record, the server's own number
   // and weight (masteryFactsFromProfile): each side is classified on its OWN
@@ -90,6 +113,8 @@ export const classifyMasteryStatus = ({
     effectiveWeight: serverEffectiveWeight === undefined ? effectiveWeight : serverEffectiveWeight,
     independentSuccesses,
     dokRepresented,
+    rightByDok,
+    harderRight,
   });
   const record = validRecord(favourableRecord);
   // The higher of the two statuses. Only a real status raises one: a record
@@ -97,7 +122,7 @@ export const classifyMasteryStatus = ({
   return record && masteryStatusRank(record.status) > Math.max(0, masteryStatusRank(earned)) ? record.status : earned;
 };
 
-const classifyEarnedStatus = ({ estimate, eligibleEvents, effectiveWeight, independentSuccesses, dokRepresented }) => {
+const classifyEarnedStatus = ({ estimate, eligibleEvents, effectiveWeight, independentSuccesses, dokRepresented, rightByDok, harderRight }) => {
   const rule = MASTERY_RULE;
   if (num(eligibleEvents) < rule.minimumEvents || num(effectiveWeight) < rule.minimumWeight) {
     return MASTERY_STATUS.NOT_ENOUGH_EVIDENCE;
@@ -108,6 +133,8 @@ const classifyEarnedStatus = ({ estimate, eligibleEvents, effectiveWeight, indep
     && num(eligibleEvents) >= rule.masteredEvents
     && num(independentSuccesses) >= rule.masteredIndependentSuccesses
     && doks(dokRepresented).some((value) => value >= rule.masteredDok)
+    && !((globalThis.__RECORD_RIGHT_BY_DOK__ ?? RECORD_RIGHT_BY_DOK) === true && (globalThis.__MASTERED_NEEDS_HARDER_RIGHT__ ?? MASTERED_NEEDS_HARDER_RIGHT) === true
+      && harderRight === HARDER_RIGHT.REQUIRED && harderRightCount(rightByDok) < 1)
   ) return MASTERY_STATUS.MASTERED;
   if (score >= rule.secureEstimate) return MASTERY_STATUS.SECURE;
   if (score >= rule.developingEstimate) return MASTERY_STATUS.DEVELOPING;
@@ -137,6 +164,9 @@ export const masteryFactsFromProfile = (profile = {}) => {
     eligibleEvents: events,
     independentSuccesses: num(profile?.accumulator?.independentSuccesses ?? profile?.dimensions?.independentSuccesses),
     dokRepresented: doks(profile?.dimensions?.dokRepresented),
+    ...((globalThis.__RECORD_RIGHT_BY_DOK__ ?? RECORD_RIGHT_BY_DOK) === true && (globalThis.__MASTERED_NEEDS_HARDER_RIGHT__ ?? MASTERED_NEEDS_HARDER_RIGHT) === true
+      ? { rightByDok: profile?.accumulator?.rightByDok, harderRight: profile?.accumulator?.harderRight }
+      : {}),
     // The questions the shown number rests on (the Path map's count).
     shownEvents: recordLeads && Number(record.items) > 0 ? num(record.items) : events,
     ...(record ? { favourableRecord: record, serverEstimate: own, serverEffectiveWeight: weight } : {}),
@@ -146,6 +176,14 @@ export const masteryFactsFromProfile = (profile = {}) => {
 export const isMasteredProfile = (profile) => (
   classifyMasteryStatus(masteryFactsFromProfile(profile)) === MASTERY_STATUS.MASTERED
 );
+
+// The checklist's DOK-3 line when the harder question must be right. Ticked by
+// a recorded right answer, or on a skill that is still Mastered by the old
+// condition. "Not yet" never says "wrong": an older record cannot tell.
+const harderRightItem = (facts) => {
+  const met = harderRightCount(facts.rightByDok) > 0 || classifyMasteryStatus({ ...facts, favourableRecord: null }) === MASTERY_STATUS.MASTERED;
+  return { key: 'dok3', label: 'Get a harder, multi-step question right (DOK 3)', met, progress: met ? 'Done' : 'Not yet' };
+};
 
 /**
  * "What's left to master this", straight from the rule. Every item is a fact
@@ -178,7 +216,7 @@ export const masteryChecklist = (profile = {}) => {
       met: facts.independentSuccesses >= rule.masteredIndependentSuccesses,
       progress: `${Math.min(facts.independentSuccesses, rule.masteredIndependentSuccesses)} of ${rule.masteredIndependentSuccesses}`,
     },
-    {
+    (globalThis.__RECORD_RIGHT_BY_DOK__ ?? RECORD_RIGHT_BY_DOK) === true && (globalThis.__MASTERED_NEEDS_HARDER_RIGHT__ ?? MASTERED_NEEDS_HARDER_RIGHT) === true ? harderRightItem(facts) : {
       key: 'dok3',
       label: 'Work a harder, multi-step question (DOK 3)',
       met: highestDok != null && highestDok >= rule.masteredDok,
