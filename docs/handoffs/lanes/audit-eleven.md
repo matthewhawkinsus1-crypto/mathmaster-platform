@@ -10,6 +10,7 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 
 | Patch | sha256 | Base | Tree | Verdict |
 | --- | --- | --- | --- | --- |
+| Teacher Home 09-one-ledger-record, so 01 to 08 go in as one pull request (teacher view lane) | `d75b814551bcedbe…` | Home 08 on main `2c5031b6bc70` | `7530f9fa03d3` (matches) | **TAKE.** One ledger file, no program line: two records become one that says both. Measured from main over all nine the ledger exits 0; without it, 1 (one hunk with no record). Lint 0 |
 | Screens lane's ten for main `2c5031b6bc70` (tree `a1bfe0eb6799`), `slice-patches/after-997/` at `6a64e88d3`, new order | as the lane's README; four recut: `366f2f101755…` (row 459), `66bed292a4c7…` (question bench), `ab3217921bc5…` (rows 663/664), `c84db499a7b7…` (Test tiles) | main `2c5031b6bc70` | all ten match the README, ending `d93cc15ec228` after nine and `c0005b0172b5` after ten | **Eight TAKE as they stood. ROWS-663-664: NOT YET, one line.** Its recut adds the Test-tiles walk's row to `pass3BrowserDriversInCi.test.mjs`, but that walk's CI step arrives only with Test tiles, which lands later as its own pull request. After the first nine that test is red (107 pass, 1 fail). Move the row to the Test tiles patch. No program line differs from the cuts I read (hundredth round) |
 | LC-Q489-LEAVE-UNSAVED-LESSON, polish row 623 (Live Challenge lane, at `78fac2420`) | `9db2395e9a54f7009208be76f41d67576be6bc33857a215f7e2b8f40de35b5ab` | Q490's tree | `2d47dac0f2e4` (matches) | **TAKE.** The owner's Q489 words, letter for letter. Escape asks too, which the owner's answer does not name: for the owner to know. Five faults red; the walk passes at laptop and phone and has 4 findings without the fix. Teacher Home first load **+26 bytes**, for the owner by number. One workflow step added, no job lost. Test names removed: 0 (ninety-ninth round) |
 | LC-Q490-WHO-WROTE-IT, polish row 612 | `1061aa9af91bc420ee2f66a71807eaee14e37df2b3af96d26e4c3324a0863fd9` | the firm base `0ebb7031917e` | `85a9e448e0ac` (matches) | **TAKE.** The review box reads as the owner's Q490, letter for letter. First load 0, 0, 0. One test name reworded, none lost. **One line still says "AI prepared":** the Google Classroom manager's status line. It is outside the three places Q490 names, and the new test does not see it |
@@ -6740,6 +6741,14 @@ checksum (06 is `81cfef75a4809d8a…`). Applied in order on main `2c5031b6bc70` 
 trees are `8da419c8f86b`, `174d81fb6d74`, `794fe1313400`, `ea033bbf3670`, `dfbce7de59b4`, `b51c4bdd2223`,
 `741aba1f0fdd`, `0e3b30ac59f6`, as the lane states. Ledger 0 after each. **Same patches, trees confirmed;
 the TAKE stands.** Nothing else was run again.
+
+## Teacher Home 09, one ledger record, 25 December
+
+`d75b814551bcedbe…` after Home 08 on main `2c5031b6bc70` gives `7530f9fa03d3`, as stated. It changes one file,
+`docs/plans/switch-ledger/src/app/teacher/useTeacherAnalytics.js.json`: patches 01 and 05 change neighbouring
+lines, so from main they are one hunk, and their two records are replaced by one that names both and the
+owner's Q349, Q491 and Q508. The ledger measured from main: with 01 to 08 only, one hunk has no record; with
+09, exit 0. Lint 0. **TAKE; 01 to 09 can go in as one pull request.** I did not read Q349 or Q508 again.
 
 ## A standing step from 23 December: workflow files must parse and keep their jobs
 
