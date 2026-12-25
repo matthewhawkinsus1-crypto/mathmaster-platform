@@ -10,7 +10,7 @@ Then `bash start.sh` as before. The last line must still be "proved".
 
 **Also, on this base:** #1013 adds a server package. Run `npm ci` in `functions/` again. With an older `node_modules`, five tests of `anthropicProvider.test.mjs` are red with "Cannot find module '@anthropic-ai/sdk'". That is the copy, not the base.
 
-- **Patch:** `RIG-MADE-UP-ADMINISTRATOR.patch`, sha256 `18a5faafce7ce7c3be8efdbc1692760182f3819dfab46a8e6c6e4d03286e957d`. One new file and four changed lines of two others.
+- **Patch:** `RIG-MADE-UP-ADMINISTRATOR.patch`, sha256 `18a5faafce7ce7c3be8efdbc1692760182f3819dfab46a8e6c6e4d03286e957d`. One new file, and 5 lines added and 2 removed in two others. **No audit has read it yet:** the lanes lead has asked the student polish audit to, and lanes wait for its word before they apply it.
 - **Why it stopped:** from #974 on, the app keeps a fingerprint of the administrator's address and not the address. `seed.mjs` asked for the address, got nothing, and signed in nobody: "resolveSignedInRole: Sign in first".
 - **What it does:** the rig's emulators, in memory, take a made-up address as the administrator, as the repository's own tests do (`tests/support/standInAdministrator.mjs`). No file of the checkout is written.
 - **What it does not touch:** the sealed network, the page block, the Node guard, the proxy, and `prove.mjs`. `ci.mjs` does not use it.

@@ -31,7 +31,7 @@ The owner's yes is to group 14, 16:23 UTC. **Where a patch does less than its li
 
 **Ran on this base, all seven together:** ledger exit 0 in one step, 23 hunks, none without a box; `switchLedger.test.mjs` and the patches' own platform tests, 76 of 76; `oxlint` 0; first load by content: sign-in 0, student Home 9 bytes fewer, teacher Home 9 bytes fewer.
 
-**Not finished here, so nothing is ready:** `polish-screens` and the 16 CI jobs that open the changed screens (asked 17, finished 0), the platform tests that read a changed file, and the audit's word on this base.
+**Not finished here, so nothing is ready:** `polish-screens` and the 16 CI jobs that open the changed screens (asked 17, finished 0), the platform tests that read a changed file (their first run lacked #1013's new server package, so five tests of `anthropicProvider.test.mjs` were red, as on the base alone; with the package that file is 13 of 13; the whole run is owed again), and the audit's word on this base.
 
 **Ran on main `ec2d0ec5700a`, all eight with patch 8 (`0cf5fe98b98c`). Evidence for that base only:**
 
@@ -43,6 +43,10 @@ The owner's yes is to group 14, 16:23 UTC. **Where a patch does less than its li
 **One expectation of main's own check is changed, in patch 5.** `tests/browser/liveChallengeShellQa.mjs`, the line that works out the sentence each results card must say. Old: the model's place sentence. New: the model's sentence, told whether the round earned nothing. It still asks for that exact sentence.
 
 **May meet another patch:** patch 1 and the blank-submit lane's `LATE-ANSWERS-ON-LISTS` both change `nextChipFor` in `studentNextWork.js`. Theirs goes first; this lane cuts again.
+
+## The shared rig on #1013's head
+
+`slice-patches/rig-on-1013/RIG-MADE-UP-ADMINISTRATOR.patch`, sha256 `18a5faafce7ce7c3be8efdbc1692760182f3819dfab46a8e6c6e4d03286e957d`, on the rig at `308fa23a5`. Why, how to apply it and what ran: [README](../../../slice-patches/rig-on-1013/README.md). With the student polish audit; no lane applies it before that audit's word. #1013 also adds a server package: run `npm ci` in `functions/` again.
 
 ## Questions for the owner (answered 25 December, 16:23 UTC: yes to all four, as S12 to S15 of group 14)
 
