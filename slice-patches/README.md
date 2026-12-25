@@ -46,7 +46,7 @@ Files 1 to 10 are audited on this main and ready. File 11 is a test only and wai
 - File 9's browser look at a student's own pages, on a laptop (1366) and a phone (390), with made-up work: done. A held Quiz: both pages read exactly as if there were no Quiz. After the release: they read exactly as with the switch off, and Mastery Overview shows the Quiz's skill as Secure. The marks stay stored throughout. Nothing was asked of any other machine.
 - File 9 and the last three switches lane's question repair: whichever lands second joins four places, `data-map.md`, `studentAccountMerge.mjs.json`, `studentDeletionSeed.json` and `districtRequestCoverage.test.mjs`.
 
-## Next: one more file, for after file 2 is on main
+## Next: two more files, for after file 2 is on main
 
 **CLAIM, row 348** of the polish walk page: two students with the same work and the same share right get different places. No open pull request, lane page or patch holds it (looked 25 December, 17:28 UTC). Files: `functions/shared/liveChallengeModes.mjs`, `functions/shared/lineGraphConfig.mjs`, the four set-up panels `GraphFeatureRushSetup`, `InequalityRushSetup`, `SystemsRushSetup` and `LineGraphSetup`, three pages in `docs/architecture/`, two tests.
 
@@ -61,6 +61,18 @@ It rewrites sentences that file 2 also rewrites, so its switch record is right o
 Checks: both tests fail on the old rule and pass on the new one; 3,088 related tests, 0 fail; 129 emulator tests of these games, 0 fail; lint 0; switch ledger from the file before, 0. Two test titles are reworded to say the new rule, none is lost.
 
 Not in it: Standard Challenge and Solver Race with championship points, where time still decides between two equal scores (row 79). Without it everybody who is right in a round would share first place there, so it belongs with the one points model (LC-1).
+
+**CLAIM, rows 76 and 381** of the polish walk page. No open pull request, lane page or patch holds them (looked 25 December, 18:00 UTC). Files: `src/platform/liveChallenge/liveChallengeProjectorModel.js`, `src/platform/liveChallenge/challengeStandingsModel.js`, `src/components/liveChallenge/LiveChallengeArenaProjector.jsx`, their two tests, and the browser check `liveChallengeProjectorEquation`.
+
+| File | What | Owner's yes | sha256 | Tree after it, on top of `LATER-ROW-348-TIES` | Audit |
+| --- | --- | --- | --- | --- | --- |
+| `ready/LATER-ROWS-76-381` | The class screen's small tags have names; a place says of how many who answered | **question 5 below** | `03d67f9c8a0a6b0d4a73e50851277e369881c0327497ab3fae6aeff60385b6f9` | `9540a4f3fcfa1569e222e04ddf1060ee68079765` | eleven: asked |
+
+5. **Question for the owner.** Over a question from the bank, the class screen shows two small tags, "6.2A" and "3". May they say the skill's name, such as "Solving linear equations", and "Level 3"? A standard with no short name would say "Standard 6.2A". And when six play and four answer, may a student read "You tied for 1st of the 4 who answered" in place of "You tied for 1st of 4"? Recommended: yes to both.
+
+Checks: 3,855 related tests, 0 fail; lint 0; switch ledger from the file before, 0; sign-in and Home load nothing more. Looked at on a laptop and a phone. The browser check now also shows the longest skill name at five sizes, passes, and fails when its tag cannot wrap. Nothing was asked of any other machine.
+
+Looked at and left: row 698 is the teacher walk's (its patch 6). Row 209 is in `LiveChallengeStudent.jsx`, which #1005 changes, so it waits for #1005.
 
 ## Older files
 
