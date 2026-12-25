@@ -1,0 +1,209 @@
+From fe160f0bc4fb5245b756c7501990a19d5d3cbed0 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 15:40:52 +0000
+Subject: [PATCH] The Gradebook keeps the lesson a teacher chose
+
+Coming back to the Gradebook from another screen opened it on the lesson it
+picks itself, and nothing said so. It now opens on the lesson the class was on.
+Coordinator's first hour, row 10. Waits for the owner's yes.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PP4H3o3fhM6ZCjQWoY
+---
+ ...h-top-twenty-gradebook-keeps-its-lesson.md | 15 ++++++
+ .../src/app/teacher/gradebookTabView.jsx.json |  4 +-
+ .../teacher/GradebookKeepsLesson.jsx.json     |  3 ++
+ .../teacher/gradebookLastLesson.js.json       |  3 ++
+ src/app/teacher/gradebookTabView.jsx          |  8 ++++
+ .../teacher/GradebookKeepsLesson.jsx          | 12 +++++
+ src/platform/teacher/gradebookLastLesson.js   | 18 ++++++++
+ .../platform/gradebookKeepsItsLesson.test.mjs | 46 +++++++++++++++++++
+ 8 files changed, 108 insertions(+), 1 deletion(-)
+ create mode 100644 docs/plans/switch-ledger/notes/polish-top-twenty-gradebook-keeps-its-lesson.md
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/GradebookKeepsLesson.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/teacher/gradebookLastLesson.js.json
+ create mode 100644 src/components/teacher/GradebookKeepsLesson.jsx
+ create mode 100644 src/platform/teacher/gradebookLastLesson.js
+ create mode 100644 tests/platform/gradebookKeepsItsLesson.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/polish-top-twenty-gradebook-keeps-its-lesson.md b/docs/plans/switch-ledger/notes/polish-top-twenty-gradebook-keeps-its-lesson.md
+new file mode 100644
+index 000000000..9850e08b6
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/polish-top-twenty-gradebook-keeps-its-lesson.md
+@@ -0,0 +1,15 @@
++# The Gradebook keeps the lesson a teacher chose (lane: polish top twenty)
++
++Box **a**, a visible change with no switch. **Waits for the owner's yes.** From row 10 of the coordinator's first hour.
++
++**Where:** Gradebook, both teacher views.
++
++**What was wrong:** A teacher chose a lesson, looked at Students or Export grades, and came back. The Gradebook was on another lesson, and nothing said so.
++
++| Today | Proposed |
++| --- | --- |
++| It opens on the lesson it picks itself, every time | It opens on the lesson this class was on when the teacher left it, until the page is loaded again |
++
++**What does not change:** No word, button or grade. The first time a class is opened, the Gradebook picks the lesson as before. Another class has its own lesson. A student who was open is closed, as before.
++
++**Two small things that follow:** pressing Grades while already on it, and choosing "Choose an assignment…" in the list, leave the lesson as it is. Today both go to the lesson the Gradebook picks.
+diff --git a/docs/plans/switch-ledger/src/app/teacher/gradebookTabView.jsx.json b/docs/plans/switch-ledger/src/app/teacher/gradebookTabView.jsx.json
+index baf129ab9..afd62ce5a 100644
+--- a/docs/plans/switch-ledger/src/app/teacher/gradebookTabView.jsx.json
++++ b/docs/plans/switch-ledger/src/app/teacher/gradebookTabView.jsx.json
+@@ -7,6 +7,7 @@
+ {"key":"404e1efb0afae294","at":"+155","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+ {"key":"52467256a064393e","at":"+119,8","box":"a","what":"NEEDS THE OWNER'S YES. F7: Back draws the list, then focuses the student's own Details button (WCAG 2.4.3)"},
+ {"key":"561f566e916f805c","at":"+75","box":"a","what":"Grades opens on a lesson the class has begun, for the owner's yes (notes/grades-opens-on-work.md)"},
++{"key":"5d588c0e4a22ce39","at":"+164,7","box":"a","what":"NEEDS THE OWNER'S YES: the Gradebook keeps the lesson a teacher chose (row 10)"},
+ {"key":"74890a09fe809297","at":"+225","box":"a","what":"The gradebook's table can be read, for the owner's yes (notes/gradebook-table.md)"},
+ {"key":"75569bd9a61d12f7","at":"+247","box":"a","what":"NEEDS THE OWNER'S YES. F16: Details names its student, and has an id to come back to (WCAG 2.4.6)"},
+ {"key":"8afc3732d9b0abe7","at":"+25,2","box":"a","what":"What a student was given counts each question once, not each try; for the owner's yes (notes/given-questions-counted-once.md)"},
+@@ -17,5 +18,6 @@
+ {"key":"a90a57bdc5845ad0","at":"+34","box":"a","what":"Grades shows each question's text on a student's page, for the owner's yes (notes/grades-details-question-text.md)"},
+ {"key":"de0e3723ae43c18d","at":"+139","box":"a","what":"Grades opens on a lesson the class has begun, for the owner's yes (notes/grades-opens-on-work.md)"},
+ {"key":"e32e3478b611db67","at":"+251","box":"a","what":"Joined with the accessibility fixes of #928 on the same lines; the words and looks are each approved patch's own"},
+-{"key":"ea2f7d3b4cfc8a00","at":"+179","box":"a","what":"NEEDS THE OWNER'S YES. F7: Back does too"}
++{"key":"ea2f7d3b4cfc8a00","at":"+179","box":"a","what":"NEEDS THE OWNER'S YES. F7: Back does too"},
++{"key":"fb0029ed423a9def","at":"+31","box":"a","what":"NEEDS THE OWNER'S YES: the Gradebook keeps the lesson a teacher chose (row 10)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/GradebookKeepsLesson.jsx.json b/docs/plans/switch-ledger/src/components/teacher/GradebookKeepsLesson.jsx.json
+new file mode 100644
+index 000000000..17840619b
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/GradebookKeepsLesson.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"ea1edfb038c12db7","at":"+1,12 (added)","box":"a","what":"NEEDS THE OWNER'S YES: the Gradebook keeps the lesson a teacher chose (row 10)"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/teacher/gradebookLastLesson.js.json b/docs/plans/switch-ledger/src/platform/teacher/gradebookLastLesson.js.json
+new file mode 100644
+index 000000000..1dc99e37c
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/teacher/gradebookLastLesson.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"19515a33c8c18015","at":"+1,18 (added)","box":"a","what":"NEEDS THE OWNER'S YES: the Gradebook keeps the lesson a teacher chose (row 10)"}
++]
+diff --git a/src/app/teacher/gradebookTabView.jsx b/src/app/teacher/gradebookTabView.jsx
+index 0f87f165b..a1d2b81cb 100644
+--- a/src/app/teacher/gradebookTabView.jsx
++++ b/src/app/teacher/gradebookTabView.jsx
+@@ -28,6 +28,7 @@ import { assignmentGradeOverrideFor, canonicalPresentedAssignmentGrade, projecte
+ import { assignmentFeedbackWasReleased, assignmentUsesTeacherReleasePolicy, formatTimeStamp } from '../student/assignmentRuntimeHelpers.js';
+ import { QuestionSignalNotes, WorkedExamplesBySkill } from './teacherPanels.js';
+ import { drawnPanel } from './onDemandCode.js';
++import GradebookKeepsLesson from '../../components/teacher/GradebookKeepsLesson.jsx';
+ import { formatStudentName } from '../../platform/studentName';
+ import { isTestCycleAssignment } from '../../platform/assessment/testCycle.js';
+ import { describeWorkloadSummary } from '../../../functions/shared/reducedWorkload.mjs';
+@@ -160,6 +161,13 @@ export function renderGradebookTab(scope) {
+                 onOpenLive={(assignmentId) => openLiveFor({ classId: gradebookFilter.classId || null, classPeriod: selectedGradebookPeriod || null }, assignmentId)}
+                 onOpenExport={(assignmentId) => openGradeExport({ classIds: gradebookFilter.classId ? [gradebookFilter.classId] : [], assignmentId })}
+               />
++              <GradebookKeepsLesson
++                classId={gradebookFilter.classId}
++                assignments={assignmentsForSelectedClass}
++                assignmentId={gradebookFilter.assignmentId}
++                student={gradebookFilter.student}
++                onReopen={(assignmentId) => setGradebookFilter((current) => ({ ...current, assignmentId }))}
++              />
+               {(!classes.length || gradebookFilter.student) && (
+               <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', marginBottom: '20px' }}>
+                 {/*
+diff --git a/src/components/teacher/GradebookKeepsLesson.jsx b/src/components/teacher/GradebookKeepsLesson.jsx
+new file mode 100644
+index 000000000..c5830278b
+--- /dev/null
++++ b/src/components/teacher/GradebookKeepsLesson.jsx
+@@ -0,0 +1,12 @@
++import { useEffect } from 'react';
++import { gradebookLessonToReopen } from '../../platform/teacher/gradebookLastLesson.js';
++
++// Draws nothing. Stands after GradebookAssignmentBar, so its answer is the later of the two:
++// the lesson this class was on when the teacher left it, before the one the bar suggests.
++export default function GradebookKeepsLesson({ classId, assignments, assignmentId, student, onReopen }) {
++  useEffect(() => {
++    const lesson = gradebookLessonToReopen({ classId, assignments, assignmentId, student });
++    if (lesson) onReopen(lesson);
++  });
++  return null;
++}
+diff --git a/src/platform/teacher/gradebookLastLesson.js b/src/platform/teacher/gradebookLastLesson.js
+new file mode 100644
+index 000000000..dd061bef2
+--- /dev/null
++++ b/src/platform/teacher/gradebookLastLesson.js
+@@ -0,0 +1,18 @@
++/*
++ * THE LESSON THE GRADEBOOK WAS LAST ON, FOR EACH CLASS.
++ *
++ * The navigation clears the Gradebook's lesson on every tab change, so a
++ * teacher who chose one, looked at another screen and came back was on the
++ * lesson the Gradebook picks itself, and nothing said so. Kept here, in the
++ * Gradebook's own code, until the page is loaded again: ids only.
++ */
++const last = new Map();
++
++// Told what the Gradebook shows; answers with the lesson to open again, or
++// null where one is open, none was, or it is no longer one of the class's.
++export const gradebookLessonToReopen = ({ classId, assignments, assignmentId, student }) => {
++  const has = (id) => assignments.some((assignment) => assignment.id === id);
++  if (!classId) return null;
++  if (has(assignmentId)) { last.set(classId, assignmentId); return null; }
++  return !student && has(last.get(classId)) ? last.get(classId) : null;
++};
+diff --git a/tests/platform/gradebookKeepsItsLesson.test.mjs b/tests/platform/gradebookKeepsItsLesson.test.mjs
+new file mode 100644
+index 000000000..30aca60ca
+--- /dev/null
++++ b/tests/platform/gradebookKeepsItsLesson.test.mjs
+@@ -0,0 +1,46 @@
++/*
++ * THE GRADEBOOK KEEPS THE LESSON A TEACHER CHOSE.
++ *
++ * Going to another screen and back opened the Gradebook on the lesson it picks
++ * itself, and nothing said so: a teacher reading one lesson's grades was then
++ * reading another's.
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { gradebookLessonToReopen } from '../../src/platform/teacher/gradebookLastLesson.js';
++
++const read = (file) => readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8');
++const one = [{ id: 'review' }, { id: 'roots' }];
++const two = [{ id: 'review' }, { id: 'solving' }];
++const shows = (classId, assignments, assignmentId, student = null) => gradebookLessonToReopen({ classId, assignments, assignmentId, student });
++
++test('back on the same class, the lesson it was on opens again', () => {
++  assert.equal(shows('c-1', one, null), null, 'nothing was open yet: the bar chooses, as before');
++  assert.equal(shows('c-1', one, 'review'), null, 'a lesson that is open is left alone');
++  assert.equal(shows('c-1', one, null), 'review');
++  assert.equal(shows('c-1', one, 'roots'), null);
++  assert.equal(shows('c-1', one, null), 'roots', 'the last one shown, not the first');
++});
++
++test('each class has its own: a lesson two classes share does not follow the teacher', () => {
++  shows('c-3', one, 'review');
++  assert.equal(shows('c-4', two, null), null);
++  shows('c-4', two, 'solving');
++  assert.equal(shows('c-3', one, null), 'review');
++  assert.equal(shows('', two, null), null, 'All classes has no lesson');
++});
++
++test('a lesson the class no longer has is not opened, nor any under one student', () => {
++  shows('c-5', one, 'review');
++  assert.equal(shows('c-5', [{ id: 'roots' }], null), null);
++  assert.equal(shows('c-5', one, null, { id: 's-1' }), null);
++});
++
++test('the Gradebook asks after its assignment bar, so the lesson kept is the one that stands', () => {
++  const view = read('src/app/teacher/gradebookTabView.jsx');
++  const bar = view.indexOf('<GradebookAssignmentBar'); const keeps = view.indexOf('<GradebookKeepsLesson');
++  assert.ok(bar > 0 && keeps > bar);
++  assert.match(view.slice(keeps, view.indexOf('/>', keeps)), /classId=\{gradebookFilter\.classId\}\s+assignments=\{assignmentsForSelectedClass\}\s+assignmentId=\{gradebookFilter\.assignmentId\}\s+student=\{gradebookFilter\.student\}/);
++  assert.match(read('src/components/teacher/GradebookKeepsLesson.jsx'), /if \(lesson\) onReopen\(lesson\);/);
++});
+-- 
+2.43.0
+

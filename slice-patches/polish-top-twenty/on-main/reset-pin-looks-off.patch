@@ -1,0 +1,81 @@
+From 2f7780b6fd6a8dc6be898f3eca0e12f7964b5400 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 15:41:12 +0000
+Subject: [PATCH] Reset PIN looks switched off when it is
+
+Claude-Session: https://claude.ai/code/session_01L3q7PP4H3o3fhM6ZCjQWoY
+---
+ .../polish-top-twenty-reset-pin-looks-off.md      | 11 +++++++++++
+ .../plans/switch-ledger/src/SignInAccess.jsx.json |  1 +
+ src/SignInAccess.jsx                              |  2 +-
+ tests/platform/resetPinLooksOff.test.mjs          | 15 +++++++++++++++
+ 4 files changed, 28 insertions(+), 1 deletion(-)
+ create mode 100644 docs/plans/switch-ledger/notes/polish-top-twenty-reset-pin-looks-off.md
+ create mode 100644 tests/platform/resetPinLooksOff.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/polish-top-twenty-reset-pin-looks-off.md b/docs/plans/switch-ledger/notes/polish-top-twenty-reset-pin-looks-off.md
+new file mode 100644
+index 000000000..527e079fd
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/polish-top-twenty-reset-pin-looks-off.md
+@@ -0,0 +1,11 @@
++# "Reset PIN" looks switched off when it is (lane: polish top twenty)
++
++Box **a**, a visible change with no switch. **Waits for the owner's yes.** From row AD-8.
++
++**Where:** Administration, Accounts & sign-in, and a teacher's Student Access: a student with no PIN.
++
++| Today | Proposed |
++| --- | --- |
++| The button is off but drawn like a live one | The button is off and drawn faded, as it is while a PIN is being reset |
++
++**What does not change:** When it is off, its words, and what it does.
+diff --git a/docs/plans/switch-ledger/src/SignInAccess.jsx.json b/docs/plans/switch-ledger/src/SignInAccess.jsx.json
+index 3d916d18d..3a170f448 100644
+--- a/docs/plans/switch-ledger/src/SignInAccess.jsx.json
++++ b/docs/plans/switch-ledger/src/SignInAccess.jsx.json
+@@ -14,6 +14,7 @@
+ {"key":"86810f083a417b6b","at":"+287","box":"a","what":"Student Access reads as a list, for the owner's yes (notes/student-access-reads-left.md)"},
+ {"key":"aec84f5f010cf24f","at":"+326,2","box":"a","what":"a made-up sample name, for the owner's yes (notes/sample-names.md)"},
+ {"key":"af7996c1445ee2fb","at":"+454,2","box":"a","what":"Student Access reads as a list, for the owner's yes (notes/student-access-reads-left.md)"},
++{"key":"b113d07a93a426f0","at":"+525","box":"a","what":"NEEDS THE OWNER'S YES: Reset PIN looks switched off when it is (AD-8)"},
+ {"key":"c642712409059ffb","at":"+288","box":"a","what":"The new view only (html[data-teacher-view]): the page is titled as its tab; the classic view keeps its title"},
+ {"key":"e7253a25a6f437f4","at":"+406","box":"a","what":"Both views, every teacher: two sentences say grade exports, with no vendor's name. The owner's yes"},
+ {"key":"f21c74c94e190f51","at":"+210","box":"d","what":"After a deletion the root administrator is told how many log entries still have the id in a text."}
+diff --git a/src/SignInAccess.jsx b/src/SignInAccess.jsx
+index ecf5479cb..78c73ef8c 100644
+--- a/src/SignInAccess.jsx
++++ b/src/SignInAccess.jsx
+@@ -522,7 +522,7 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
+ 
+                   <button
+                     type="button"
+-                    style={{ ...quietButton, opacity: resetting ? 0.6 : 1 }}
++                    style={{ ...quietButton, opacity: resetting || !student.hasPasscode ? 0.6 : 1 }}
+                     disabled={resetting || !student.hasPasscode}
+                     title={student.hasPasscode ? 'Clear this PIN so the student chooses a new one' : 'This student has no PIN to reset'}
+                     onClick={() =>
+diff --git a/tests/platform/resetPinLooksOff.test.mjs b/tests/platform/resetPinLooksOff.test.mjs
+new file mode 100644
+index 000000000..4da19f219
+--- /dev/null
++++ b/tests/platform/resetPinLooksOff.test.mjs
+@@ -0,0 +1,15 @@
++// "Reset PIN" looks switched off whenever it is (polish top twenty, AD-8).
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { executableSource, region } from './helpers/sourceContract.mjs';
++
++test('the Reset PIN button fades for the same reasons it is switched off', () => {
++  const source = executableSource(readFileSync(new URL('../../src/SignInAccess.jsx', import.meta.url), 'utf8'));
++  const start = source.lastIndexOf('<button', source.indexOf("'Reset PIN'"));
++  const button = region(source.slice(start), '<button', '</button>', 'the Reset PIN button');
++  const off = button.match(/disabled=\{([^}]+)\}/)?.[1];
++  const faded = button.match(/opacity: (.+?) \? 0\.6 : 1/)?.[1];
++  assert.ok(off?.includes('!student.hasPasscode'), 'it is off for a student with no PIN');
++  assert.equal(faded, off);
++});
+-- 
+2.43.0
+
