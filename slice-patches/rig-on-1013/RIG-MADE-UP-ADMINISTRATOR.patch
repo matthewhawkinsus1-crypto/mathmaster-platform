@@ -1,0 +1,50 @@
+diff --git a/docs/handoffs/lanes/safari-firefox-walk/rig/administrator.cjs b/docs/handoffs/lanes/safari-firefox-walk/rig/administrator.cjs
+new file mode 100644
+index 000000000..2477d32f2
+--- /dev/null
++++ b/docs/handoffs/lanes/safari-firefox-walk/rig/administrator.cjs
+@@ -0,0 +1,13 @@
++// THE RIG'S OWN ADMINISTRATOR, a made-up address, known only to the rig's emulators (inside.sh loads this there and
++// nowhere else). From #974 on, the app keeps a fingerprint of the real administrator's address and not the address, so
++// seed.mjs has nobody to sign in as. This puts the made-up address's fingerprint in its place, in memory, as the
++// repository's own tests do (tests/support/standInAdministrator.mjs). No file of the checkout is written. On an older
++// checkout, which still names an address, it does nothing.
++const crypto = require('node:crypto'); const fs = require('node:fs'); const path = require('node:path');
++const ADMINISTRATOR = 'administrator@school.example';
++const file = path.join(process.env.RIG_TREE || '', 'functions/shared/rolePolicyIdentity.cjs');
++if (process.env.RIG_ADMINISTRATOR === 'made-up' && process.env.RIG_TREE && fs.existsSync(file)) {
++  const identity = require(file);
++  if (identity.ROOT_ADMIN_FINGERPRINT) identity.ROOT_ADMIN_FINGERPRINT = crypto.createHash('sha256').update(ADMINISTRATOR).digest('hex');
++}
++module.exports = { ADMINISTRATOR };
+diff --git a/docs/handoffs/lanes/safari-firefox-walk/rig/inside.sh b/docs/handoffs/lanes/safari-firefox-walk/rig/inside.sh
+index 8683dbae1..612a11084 100755
+--- a/docs/handoffs/lanes/safari-firefox-walk/rig/inside.sh
++++ b/docs/handoffs/lanes/safari-firefox-walk/rig/inside.sh
+@@ -8,4 +8,6 @@ also node "$RIG/proxy.cjs"; also node "$RIG/serve.mjs" "$RIG_WORK/app" 5410 inde
+ if [ -n "${PREVIEW:-}" ]; then ( cd "$RIG_SCHOOL_TREE" && echo "$BASHPID" >> "$RIG_WORK/pids" && PORT=5430 HOST=127.0.0.1 CLOUD_SHELL= exec node scripts/demo-school.mjs --new-student-view ) > "$RIG_WORK/logs/preview.log" 2>&1 & fi
+ if [ -n "${DRIVERS:-}" ]; then also node_modules/.bin/vite --config "$RIG/school.dev.config.mjs" > "$RIG_WORK/logs/vite-school.log" 2>&1; also node_modules/.bin/vite --config "$RIG/school2.dev.config.mjs" > "$RIG_WORK/logs/vite-school2.log" 2>&1; also node_modules/.bin/vite --config "$RIG/plain.vite.config.mjs" > "$RIG_WORK/logs/vite-plain.log" 2>&1; also node_modules/.bin/vite --config "$RIG/stubbed.vite.config.mjs" > "$RIG_WORK/logs/vite-stubbed.log" 2>&1; fi
+ export GOOGLE_CLOUD_PROJECT=demo-browser-walk FIREBASE_CLI_DISABLE_UPDATE_CHECK=1
++# The emulators, and nothing else of the rig, know the made-up administrator seed.mjs signs in as (administrator.cjs).
++export RIG_ADMINISTRATOR=made-up NODE_OPTIONS="$NODE_OPTIONS --require $RIG/administrator.cjs"
+ exec node node_modules/.bin/firebase emulators:start --only auth,firestore,functions --project demo-browser-walk --config firebase.local-rig.json
+diff --git a/docs/handoffs/lanes/safari-firefox-walk/rig/seed.mjs b/docs/handoffs/lanes/safari-firefox-walk/rig/seed.mjs
+index 9983430e5..ee23fa92e 100644
+--- a/docs/handoffs/lanes/safari-firefox-walk/rig/seed.mjs
++++ b/docs/handoffs/lanes/safari-firefox-walk/rig/seed.mjs
+@@ -1,12 +1,13 @@
+ // The made-up school, made the way an administrator makes one: through the app's own server functions (the first-hour
+ // lane's idea). The emulators are emptied first. Every name and number is invented; the administrator's address is
+-// read from the app's own policy and never printed. Writes $RIG_WORK/school.json.
++// read from the app's own policy, where it still names one, and never printed. Writes $RIG_WORK/school.json.
+ import fs from 'node:fs'; import { createRequire } from 'node:module';
+ import { PROJECT, tree, work } from './where.mjs';
+ Object.assign(process.env, { GCLOUD_PROJECT: PROJECT, FIRESTORE_EMULATOR_HOST: '127.0.0.1:8382', FIREBASE_AUTH_EMULATOR_HOST: '127.0.0.1:9399' });
+ const need = createRequire(`${tree}/functions/package.json`); const admin = need('firebase-admin'); admin.initializeApp({ projectId: PROJECT });
+ for (const url of [`http://127.0.0.1:8382/emulator/v1/projects/${PROJECT}/databases/(default)/documents`, `http://127.0.0.1:9399/emulator/v1/projects/${PROJECT}/accounts`]) { const r = await fetch(url, { method: 'DELETE' }); if (!r.ok) throw new Error(`could not empty the emulator: ${r.status}`); }
+-const { ROOT_ADMIN_EMAIL } = need('./shared/rolePolicyIdentity.cjs'); const password = 'emulator-only-password'; const teacher = 'pat.sample@school.example';
++// An older checkout names the administrator's address; from #974 on there is only its fingerprint, and the rig's emulators know a made-up one (administrator.cjs).
++const ROOT_ADMIN_EMAIL = need('./shared/rolePolicyIdentity.cjs').ROOT_ADMIN_EMAIL || createRequire(import.meta.url)('./administrator.cjs').ADMINISTRATOR; const password = 'emulator-only-password'; const teacher = 'pat.sample@school.example';
+ const post = async (url, body, token) => (await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json', ...(token ? { authorization: `Bearer ${token}` } : {}) }, body: JSON.stringify(body) })).json();
+ const signIn = async (email) => (await post('http://127.0.0.1:9399/identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=demo', { email, password, returnSecureToken: true })).idToken;
+ const call = async (name, data, token) => { const { result, error } = await post(`http://127.0.0.1:5301/${PROJECT}/us-central1/${name}`, { data }, token); if (error) throw new Error(`${name}: ${error.message}`); return result; };
