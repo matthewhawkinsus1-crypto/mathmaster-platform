@@ -2,6 +2,23 @@
 
 Branch `claude/lane-worksheet-whole`, from `main` at `870b3d78159b`. Newest first. Every patch here **waits for the owner's yes**.
 
+## 2026-12-25, 20:45 UTC: the tests' cure, and the question row at larger text
+
+**Set C is in the integrator's second joined set,** `92c7fee40ce2`. Its last browser jobs ended: 7 asked, 7 ran, 7 passed, on `1320d464eb1e`.
+
+**`WORKSHEET-TESTS-READ-OUR-OWN-LESSONS.patch`** (`1045f838f732`, tree `b2e72a73a140` on `92c7fee40ce2`), tests only. Eight worksheet tests were red there: two built-in lessons had become test lessons (`4c5d09c6e`), and they account for all eight. The sweeps read `tests/fixtures/lessons` too, so 171 sheets and 1,729 questions still hold. One number moves, 812 to 802 parts with choices, and one floor is stricter. It is valid whether the two lessons stay out or come back. With the audit.
+
+**`new-view-question-row/`: the new student view, "Classwork, Question 3 of 4" under Previous** with the browser's own text at 150% or 200%. The view counts its layout in ems, so a tablet held upright, or a phone on its side, had the phone's layout and nobody's row: at 200% "Show progress" ran off the screen too. The row there is the tablet's now; a phone held upright keeps its own. Behind `NEW_STUDENT_VIEW`, which is off. On top of the row 167 lane's `85e273ffdf0b`.
+
+| | sha256 | Tree on `92c7fee40ce2` |
+| --- | --- | --- |
+| `NEW-VIEW-SAYS-WHERE-AT-LARGER-TEXT.patch` | `8c8bc58c0f3fd6016731a87b9cdb107825091a649696f8b5dfb092131bc2438a` | `7ef0c3e979df` on `85b3896e3396` |
+| `JOIN-WITH-85e273ff.RECORDS-ONLY.patch`, for one pull request | `c9e0228dff5dd8bc6f2d6bc5b2f341d038f724059d01d3ba7335c979df5d7e5a` | `ff8fb58001cf` |
+
+Ledger 0 on its parent, and 0 over the two with the join; order test and lint 0; 328 platform files that read these files or the browser checks, 3,294 tests, 0 fail. `newStudentViewBarText.mjs` whole: 84 of 84 lines, and red without the change. Three planted faults red. `85e273ffdf0b` by itself leaves `touchSurvivesScreenshots.test.mjs` red, by one screenshot in its browser check; this patch mends that line. Running: `polish-screens` and `pass3-student-screens-2`.
+
+![Before and after, a tablet held upright at 150% text](worksheet-whole/question-row-at-150-before-after.png)
+
 ## 2026-12-25, 19:26 UTC: SET C, the printed worksheets as one series (Q542)
 
 **READY.** Rows 9 and 13: 29 commits in `slice-patches/set-c/`, numbered for `git am`; this lane pushes to its own branch only, so there is no branch `claude/lanes-set-c`. Every commit is the file its audit took, unchanged. Audit's word on the whole: TAKE.
@@ -18,7 +35,7 @@ Branch `claude/lane-worksheet-whole`, from `main` at `870b3d78159b`. Newest firs
 | Tests lost | none; every test name of the base is still there |
 | Files shared with 1013 | `vite.config.js` only, two lines of ours in their own hunks |
 | At release | no function, rule, index or workflow |
-| Browser (rig `308fa23a5`, alarm proved, CI's fonts) | 7 asked: `teacher`, `question-editor`, `polish-screens` passed; `app-urls`, `every-question-renders`, `student-representations`, `teacher-new-view` still running. The audit ran five of its own |
+| Browser (rig `308fa23a5`, alarm proved, CI's fonts) | 7 asked: `teacher`, `question-editor`, `polish-screens` passed; `app-urls`, `every-question-renders`, `student-representations`, `teacher-new-view` passed as well, by 20:27. The audit ran five of its own |
 
 **After set B, which brings `INTERVAL-KEEPS-BOTH-ENDS`:** 4D, then 22.R7, both at TAKE. **24** is at TAKE and OWNER-GATED.
 

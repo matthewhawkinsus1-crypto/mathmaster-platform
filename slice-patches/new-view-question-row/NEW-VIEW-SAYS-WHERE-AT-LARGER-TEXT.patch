@@ -44,10 +44,18 @@ index 09a364019766890b9c8786832a3ab6382dd0e7c1..b79d0ca15ddb2f83d8d59681b8c27234
  .sv-pinned { grid-column: 2; grid-row: 1; min-width: 0; }
  .sv-pinned:empty { display: none; }
 diff --git a/tests/browser/newStudentViewBarText.mjs b/tests/browser/newStudentViewBarText.mjs
-index ecd710b61e973651c7bc6f6a8f1feae578db0dd1..fb8852f1dcd2a4fabe98cba4f16e91504343dca0 100644
+index ecd710b61e973651c7bc6f6a8f1feae578db0dd1..06bbdb86abe6cf17af3a2fc8e8e7f8780d54a37b 100644
 --- a/tests/browser/newStudentViewBarText.mjs
 +++ b/tests/browser/newStudentViewBarText.mjs
-@@ -162,15 +162,25 @@ const readWhere = () => {
+@@ -29,6 +29,7 @@ import { spawn } from 'node:child_process';
+ import { mkdirSync } from 'node:fs';
+ import path from 'node:path';
+ import { fileURLToPath } from 'node:url';
++import { screenshotKeepingTouch } from './support/touchEmulation.mjs';
+ import { newSchoolContext } from './teacherWorkflow/schoolClock.mjs';
+ 
+ const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+@@ -162,15 +163,25 @@ const readWhere = () => {
    const last = beside.at(-1).getBoundingClientRect();
    return { words, heard, spills: last.right > window.innerWidth + 0.5, sideways: document.documentElement.scrollWidth > window.innerWidth };
  };
@@ -75,12 +83,12 @@ index ecd710b61e973651c7bc6f6a8f1feae578db0dd1..fb8852f1dcd2a4fabe98cba4f16e9150
      await page.goto(`${ORIGIN}/assignments/a-today/${section}/${number}?${query}`, { waitUntil: 'load' });
      await page.waitForSelector('.mathmaster-collapsed-current-location', { timeout: 60000 }).catch(() => {});
      await page.evaluate(() => document.fonts.ready);
-@@ -189,7 +199,7 @@ for (const [who, studentId] of [['default', '910001'], ['large-text', '910005']]
+@@ -189,7 +200,7 @@ for (const [who, studentId] of [['default', '910001'], ['large-text', '910005']]
        if (!where.heard.startsWith(`${named} Question ${number} of `)) problems.push(`a screen reader hears "${where.heard}"`);
        if (where.spills || where.sideways) problems.push('the row is wider than the screen');
      }
 -    if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `where-${who}-${width}-${named.replace(/\W+/g, '-')}.png`), clip: { x: 0, y: 0, width, height: 260 } });
-+    if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `where-${who}-${scale * 100}-${width}-${named.replace(/\W+/g, '-')}.png`), clip: { x: 0, y: 0, width, height: 260 } });
++    if (SHOTS) await screenshotKeepingTouch(page, { path: path.join(SHOTS, `where-${who}-${scale * 100}-${width}-${named.replace(/\W+/g, '-')}.png`), clip: { x: 0, y: 0, width, height: 260 } });
      console.log(`${problems.length ? '✗' : '✓'} where a student is, ${name}${problems.length ? `: ${problems.join('; ')}` : ''}`);
      if (problems.length) failures.push(`${name}: ${problems.join('; ')}`);
    }
