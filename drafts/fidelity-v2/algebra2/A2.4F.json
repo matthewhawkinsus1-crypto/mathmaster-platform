@@ -212,7 +212,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.4F:v2-multistep-square-root",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -305,7 +305,10 @@
           "t2": "t*t",
           "b": "t*t-m*x",
           "r": "c+t"
-        }
+        },
+        "constraints": [
+          "c!=0"
+        ]
       },
       "variants": [
         {
@@ -394,7 +397,10 @@
               "b": "t*t-m*x",
               "qt": "q*t",
               "r": "c+q*t"
-            }
+            },
+            "constraints": [
+              "c!=0"
+            ]
           }
         }
       ]
@@ -492,7 +498,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.4F:v2-isolation-error-repair",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -603,7 +609,10 @@
           "r": "c+t",
           "c2": "c*c",
           "r2": "(c+t)*(c+t)"
-        }
+        },
+        "constraints": [
+          "b!=0"
+        ]
       },
       "variants": [
         {
@@ -691,7 +700,10 @@
               "t2": "t*t",
               "b": "t*t-x",
               "r": "c+t"
-            }
+            },
+            "constraints": [
+              "b!=0"
+            ]
           },
           "stimulus": {
             "kind": "steps",

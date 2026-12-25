@@ -45139,7 +45139,7 @@
    },
    "courseId": "algebra1",
    "familyId": "mathmaster:asvab:mk:A.2D:constant-taken-upside-down",
-   "familyVersion": 3,
+   "familyVersion": 4,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 3,
@@ -45206,7 +45206,7 @@
     },
     {
      "id": "choice-d",
-     "label": "The constant is right, but the two letters should be swapped.",
+     "label": "The constant is right, but it should be added to $x$, not multiplied.",
      "error": "ratioReversed"
     }
    ],

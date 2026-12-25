@@ -441,7 +441,7 @@
       ],
       "courseId": "grade7",
       "familyId": "mathmaster:7.3A:gen-subtract-tenths",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -482,12 +482,18 @@
           "a": {
             "type": "int",
             "min": -50,
-            "max": 50
+            "max": 50,
+            "exclude": [
+              0
+            ]
           },
           "b": {
             "type": "int",
             "min": -50,
-            "max": 50
+            "max": 50,
+            "exclude": [
+              0
+            ]
           }
         },
         "derived": {
@@ -7111,7 +7117,7 @@
       ],
       "courseId": "grade7",
       "familyId": "mathmaster:7.7:gen-predict-y",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -7124,7 +7130,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 2
       },
-      "prompt": "For $y={{m}}x+{{b}}$, find $y$ when $x={{x}}$.",
+      "prompt": "For $y={{m|coef}}x{{b|term}}$, find $y$ when $x={{x}}$.",
       "responseFields": [
         {
           "id": "answer",
@@ -7137,7 +7143,7 @@
         "headline": "A point belongs to a linear relationship when it satisfies the equation.",
         "reasoning": [
           "Substitute $x={{x}}$.",
-          "$y={{m}}({{x}})+{{b}}={{y}}$."
+          "$y={{m}}({{x}}){{b|signed}}={{y}}$."
         ],
         "answerSummary": "{{y}}"
       },
@@ -7181,7 +7187,7 @@
       ],
       "courseId": "grade7",
       "familyId": "mathmaster:7.7:gen-compare-representations",
-      "familyVersion": 2,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -7194,7 +7200,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 2
       },
-      "prompt": "Relationship A is $y={{ma}}x+{{b}}$. Relationship B has slope {{mb}} and the same intercept. Which has the greater rate of change?",
+      "prompt": "Relationship A is $y={{ma|coef}}x{{b|term}}$. Relationship B has slope {{mb}} and the same intercept. Which has the greater rate of change?",
       "choices": [
         {
           "id": "A",
@@ -9252,7 +9258,7 @@
       ],
       "courseId": "grade7",
       "familyId": "mathmaster:7.9C:gen-decomposition-choice",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -9291,8 +9297,8 @@
       "solutionReview": {
         "headline": "Model each component with its own area formula, then add.",
         "reasoning": [
-          "The rectangle contributes $wh$.",
-          "The triangle contributes $bt/2$, so the correct model adds those terms."
+          "The area of the rectangle is ${{w}}\\cdot{{h}}$.",
+          "The area of the triangle is half of ${{b}}\\cdot{{t}}$. Add the two areas."
         ],
         "answerSummary": "${{w}}\\cdot{{h}}+\\frac{ {{b}}\\cdot{{t}} }{2}$"
       },
@@ -10346,7 +10352,7 @@
       ],
       "courseId": "grade7",
       "familyId": "mathmaster:7.10B:gen-equation-point",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -10359,7 +10365,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 2
       },
-      "prompt": "Solve the symbolic equation ${{m}}x+{{b}}={{rhs}}$. Which coordinate would be the single solution point on a number line?",
+      "prompt": "Solve the symbolic equation ${{m|coef}}x{{b|term}}={{rhs}}$. Which coordinate would be the single solution point on a number line?",
       "responseFields": [
         {
           "id": "answer",
@@ -11150,7 +11156,7 @@
       ],
       "courseId": "grade7",
       "familyId": "mathmaster:7.11B:gen-equation-true",
-      "familyVersion": 2,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 1,
@@ -11163,7 +11169,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 2
       },
-      "prompt": "Which value makes ${{m}}x+{{b}}={{rhs}}$ true?",
+      "prompt": "Which value makes ${{m|coef}}x{{b|term}}={{rhs}}$ true?",
       "choices": [
         {
           "id": "low",
@@ -11238,7 +11244,7 @@
       ],
       "courseId": "grade7",
       "familyId": "mathmaster:7.11B:gen-inequality-test",
-      "familyVersion": 2,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -11251,7 +11257,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 2
       },
-      "prompt": "Which value makes ${{m}}x+{{b}}>{{cut}}$ true?",
+      "prompt": "Which value makes ${{m|coef}}x{{b|term}}>{{cut}}$ true?",
       "choices": [
         {
           "id": "true",
@@ -11398,7 +11404,7 @@
       ],
       "courseId": "grade7",
       "familyId": "mathmaster:7.11B:gen-find-false-value",
-      "familyVersion": 2,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -11411,7 +11417,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 2
       },
-      "prompt": "The solution to ${{m}}x+{{b}}\\ge{{rhs}}$ is $x\\ge{{v}}$. What number is {{d}} less than {{v}}? That number does not satisfy the inequality.",
+      "prompt": "The solution to ${{m|coef}}x{{b|term}}\\ge{{rhs}}$ is $x\\ge{{v}}$. What number is {{d}} less than {{v}}? That number does not satisfy the inequality.",
       "responseFields": [
         {
           "id": "answer",
@@ -11471,7 +11477,7 @@
       ],
       "courseId": "grade7",
       "familyId": "mathmaster:7.11B:gen-candidate-table",
-      "familyVersion": 2,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -11484,7 +11490,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 2
       },
-      "prompt": "Use the candidate table for ${{m}}x+{{b}}={{rhs}}$. Which candidate makes the equation true?",
+      "prompt": "Use the candidate table for ${{m|coef}}x{{b|term}}={{rhs}}$. Which candidate makes the equation true?",
       "choices": [
         {
           "id": "a",
@@ -11508,15 +11514,15 @@
           "rows": [
             [
               "{{a}}",
-              "${{m}}({{a}})+{{b}}$"
+              "${{m}}({{a}}){{b|signed}}$"
             ],
             [
               "{{v}}",
-              "${{m}}({{v}})+{{b}}$"
+              "${{m}}({{v}}){{b|signed}}$"
             ],
             [
               "{{c}}",
-              "${{m}}({{c}})+{{b}}$"
+              "${{m}}({{c}}){{b|signed}}$"
             ]
           ]
         }

@@ -228,9 +228,15 @@ for (const entry of ALGEBRA1_M3_INEQUALITY_LESSONS) {
  * is "y ≥ mx + b" now where the prompt and label name x and y, and "a ≤ x ≤ b"
  * elsewhere: inequalityExample.test.mjs). L4's graph items ask for one
  * inequality in x and y, so their boxes show one, and it is nobody's answer:
- * no key in any version accepts it, and no student builds its graph.
+ * no key in any version accepts it, and no student builds its graph. Practice
+ * 6's two boundaries are vertical and horizontal, so its answers have one letter
+ * and so does its example.
+ *
+ * No box carries an example of its own (polish row 13): "y ≥ 3x + 5" in an
+ * empty box looked like an answer already typed.
  */
-const GRAPH_ITEMS = ['cw-7', 'cw-12', 'cw-13', 'cw-17', 'p-6', 'p-10', 'p-12', 'p-15'];
+const GRAPH_ITEMS = ['cw-7', 'cw-12', 'cw-13', 'cw-17', 'p-10', 'p-12', 'p-15'];
+const ONE_LETTER_GRAPH_ITEM = 'p-6';
 
 for (const entry of ALGEBRA1_M3_INEQUALITY_LESSONS.filter((candidate) => lessonOf(candidate) === 'Lesson 4')) {
   const name = entry.lesson.assignment.title;
@@ -242,7 +248,17 @@ for (const entry of ALGEBRA1_M3_INEQUALITY_LESSONS.filter((candidate) => lessonO
     const boxes = questions
       .filter((question) => GRAPH_ITEMS.some((suffix) => question.questionId === `${P}-${suffix}`))
       .flatMap((question) => (question.answerFields || []).filter((field) => field.inputProfile === 'inequality').map((field) => ({ field, prompt: question.prompt })));
-    assert.ok(boxes.length >= 15, `${boxes.length} graph boxes`);
+    assert.ok(boxes.length >= 13, `${boxes.length} graph boxes`);
+    const oneLetter = questions.find((question) => question.questionId === `${P}-${ONE_LETTER_GRAPH_ITEM}`);
+    assert.deepEqual(
+      oneLetter.answerFields.map((field) => describeBoxPlaceholder(field, { inferredFormat: 'inequality', prompt: oneLetter.prompt })).map((box) => box.example || box.placeholder),
+      ['a ≤ x ≤ b', 'a ≤ x ≤ b'],
+    );
+    assert.deepEqual(
+      questions.flatMap((question) => versionsOf(question).flatMap((version) => (version.answerFields || []).filter((field) => field.placeholder).map((field) => `${version.questionId} ${field.id}: ${field.placeholder}`))),
+      [],
+      'a box with an example of its own',
+    );
     // The example above each box, or the author's own words in it, asked as MultiAnswerGrader asks it.
     const shown = new Set(boxes.map(({ field, prompt }) => describeBoxPlaceholder(field, { inferredFormat: 'inequality', prompt })).map((box) => box.example || box.placeholder));
     assert.equal(shown.size, 1, [...shown].join(' | '));
@@ -275,9 +291,9 @@ for (const entry of ALGEBRA1_M3_INEQUALITY_LESSONS.filter((candidate) => lessonO
  * and y in the prompt and the label to choose between "y ≥ mx + b" and the
  * one-variable "a ≤ x ≤ b". Nine boxes showed the one-variable shape: a label
  * that names only y ("With y alone", L4 Honors PR 16 and L5 CW 15), or a
- * graph's boundary whose prompt names neither letter (L5 PR 10). They carry
- * the two-variable example now (Y_ALONE_EXAMPLE), and no key in any version
- * accepts what any box shows.
+ * graph's boundary whose prompt names neither letter (L5 PR 10). Their
+ * prompts or labels name x and y now, so the platform shows its two-variable
+ * example, and no key in any version accepts what any box shows.
  */
 for (const entry of ALGEBRA1_M3_INEQUALITY_LESSONS.filter((candidate) => ['Lesson 4', 'Lesson 5'].includes(lessonOf(candidate)))) {
   const name = entry.lesson.assignment.title;

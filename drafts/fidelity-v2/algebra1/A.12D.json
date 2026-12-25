@@ -261,7 +261,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.12D:v2-error-analysis-n-minus-one",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -325,14 +325,19 @@
           "a": {
             "type": "int",
             "min": -10,
-            "max": 18
+            "max": 18,
+            "exclude": [
+              0
+            ]
           },
           "d": {
             "type": "int",
             "min": -6,
             "max": 6,
             "exclude": [
-              0
+              -1,
+              0,
+              1
             ]
           }
         },

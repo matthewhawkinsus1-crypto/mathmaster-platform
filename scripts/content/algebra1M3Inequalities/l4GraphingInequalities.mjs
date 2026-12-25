@@ -26,21 +26,19 @@ import '../../lib/operatorLoadGuard.mjs';
 import { auditedCcmrQuestion, backUp, choice, guidedNotes, inequality, number, review, teks } from '../lib/lessonKit.mjs';
 import {
   A2H, A3D, SLIP, computedChoice, graphSlips, inequalityBuild, inequalityFigure, keyedGraphs, otherInterceptSign, otherSymbols, restyled, slip,
-  symbolSlip, tex, turned, withOwnHint, Y_ALONE_EXAMPLE,
+  symbolSlip, tex, turned, withOwnHint,
 } from './shared.mjs';
 
 const FOLDER = 'Algebra I/Module 3/Topic 2/Lesson 4';
 
 /*
- * The example in an empty box that asks for the inequality a graph (or a
- * description of one) shows. The platform's example for any inequality box is
- * "0 ≤ x ≤ 4", a compound inequality in one variable, not one inequality in x
- * and y (F-GRAPH-IN-WORDS, docs/qa/2026-11-03-pr537-walkthrough/findings.md).
- * This one is no item's answer in any version, nor a graph a student builds in
- * this lesson (algebra1Module3InequalityLessons.test.mjs).
+ * A box that asks for the inequality a graph shows carries no example of its
+ * own: "y ≥ 3x + 5" inside an empty box looked like an answer already typed
+ * (polish row 13). The prompt or the label names x and y, so the platform gives
+ * its own, "y ≥ mx + b", which is no item's answer
+ * (algebra1Module3InequalityLessons.test.mjs).
  */
-const GRAPH_INEQUALITY_EXAMPLE = 'y ≥ 3x + 5';
-const graphInequality = (id, label, answer) => inequality(id, label, answer, { placeholder: GRAPH_INEQUALITY_EXAMPLE });
+const graphInequality = (id, label, answer) => inequality(id, label, answer);
 
 /*
  * The keys of the items that ask for the inequality a graph shows. Each graph
@@ -483,7 +481,7 @@ const classwork = (P) => [
     studentActions: ['multipleResponses'],
     dok: 2,
     difficultyBand: 3,
-    prompt: 'Worked example — write a linear inequality for the graph. Write the boundary’s equation pieces, choose the symbol, and check with a test point.',
+    prompt: 'Worked example — write a linear inequality in x and y for the graph. Write the boundary’s equation pieces, choose the symbol, and check with a test point.',
     graph: inequalityFigure([WORKED_EXAMPLE_KEY]),
     directionSteps: ['Find the slope of the boundary line.', 'Find its y-intercept.', 'Choose the symbol from the line style and the shaded side.', 'Write the inequality and check it with a test point.'],
     responses: [
@@ -515,7 +513,7 @@ const classwork = (P) => [
     studentActions: ['multipleResponses'],
     dok: 2,
     difficultyBand: 3,
-    prompt: 'Write a linear inequality for graphs a, b and c.',
+    prompt: 'Write a linear inequality in x and y for graphs a, b and c.',
     ...keyedGraphs(THREE_GRAPHS_KEYS, ['a', 'b', 'c']),
     directionSteps: ['Find each boundary line’s slope and y-intercept.', 'Choose each symbol from the line style and the shaded side.', 'Write each inequality.'],
     responses: [
@@ -907,7 +905,7 @@ const practiceRegular = (P) => [
     studentActions: ['multipleResponses'],
     dok: 3,
     difficultyBand: 3,
-    prompt: 'Write the inequality the graph shows. Find the slope of its boundary line first.',
+    prompt: 'Write the inequality in x and y shown by the graph. Find the slope of its boundary line first.',
     graph: inequalityFigure([NOT_THE_ORIGIN_KEY]),
     directionSteps: ['Find the boundary line.', 'Use a test point to choose the side.', 'Write the inequality.'],
     responses: [
@@ -973,7 +971,7 @@ const practiceHonors = (P) => [
     studentActions: ['multipleResponses'],
     dok: 3,
     difficultyBand: 4,
-    prompt: 'Honors extension — a boundary from two points. The boundary line passes through (−2, 5) and (4, −1), it is solid, and the shaded half-plane contains the origin. Write the inequality.',
+    prompt: 'Honors extension — a boundary from two points. The boundary line passes through (−2, 5) and (4, −1), it is solid, and the shaded half-plane contains the origin. Write the inequality in x and y.',
     directionSteps: ['Find the slope.', 'Find the y-intercept.', 'Use the origin to choose the symbol.', 'Write the inequality.'],
     responses: [
       number('slope', 'Slope', '-1'),
@@ -999,7 +997,7 @@ const practiceHonors = (P) => [
     directionSteps: ['Use the origin to choose the symbol in standard form.', 'Solve for y.', 'Explain why the symbol changes.'],
     responses: [
       inequality('standard', 'Standard form', '3x - 4y > 12'),
-      inequality('slopeIntercept', 'With y alone', 'y < 3/4x - 3', { placeholder: Y_ALONE_EXAMPLE }),
+      inequality('slopeIntercept', 'With y alone, in terms of x', 'y < 3/4x - 3'),
       choice('why', 'Why does the symbol change?', [
         'Dividing both sides by −4 reverses the inequality',
         'Subtracting 3x from both sides reverses the inequality',

@@ -7,7 +7,9 @@
  *     Exactly one is right, it is the keyed one, and no two read the same.
  *  2. Brackets pair up, and the page's own reader finds no LaTeX outside the
  *     mathematics and no sentence inside it.
- *  3. The graph questions that ask for an inverse are marked on the inverse a
+ *  3. The choices are shuffled, so no explanation calls one "the first" or
+ *     "choice B" when the question asks "Which equation ...?".
+ *  4. The graph questions that ask for an inverse are marked on the inverse a
  *     student types, worked out here from the graphed function, never from the key.
  */
 import test from 'node:test';
@@ -112,6 +114,34 @@ test('every option of every choice box, marked by the grader: one is right, it i
   }
   assert.deepEqual([...found], []);
   assert.ok(marked > 20000, `${marked} options marked`);
+});
+
+/** "Which list ...?" explained by "the first list", or an option named by its letter. */
+const namesAnOptionByPlace = (question, text) => {
+  const asked = [...String(question.prompt).matchAll(/\bwhich ([a-z]+)/gi)].map((match) => match[1].toLowerCase());
+  const place = /\b(?:first|second|third|fourth|last) ([a-z]+)/gi;
+  return [...text.matchAll(place)].some((match) => asked.includes(match[1].toLowerCase())) || /\b(?:choice|option) [A-D]\b/.test(text);
+};
+// These name a row, an interval, a time or a survey option in the question itself,
+// which keeps its place.
+const PLACE_IS_IN_THE_QUESTION = new Set([
+  'mm_asvab_ar_6_5C_which_two_match',
+  'mm_asvab_mk_8_2C_which_of_two_is_larger',
+  'mm_sat_A_3B_psda_ch3_interval-departure-from-trend_v21',
+  'mm_sat_A2_8C_ch2_exponential-capacity-decision_v21',
+  'mm_tsia2_psr_prob_5_v21',
+]);
+
+test('no explanation names a shuffled option by its place', () => {
+  assert.equal(namesAnOptionByPlace({ prompt: 'Which list shows a linear pattern?' }, 'The first list changes by 3 each step.'), true);
+  assert.equal(namesAnOptionByPlace({ prompt: 'Which equation fits every row?' }, 'The first row gives 4.'), false);
+  const found = new Set();
+  documents.forEach((document) => effectivePathVariants(document).forEach(({ template }) => {
+    if (!(template.responseFields || []).some((field) => field.inputProfile === 'choice')) return;
+    textsOf([template.solutionReview, template.supportHints, template.attemptFeedback])
+      .filter((text) => namesAnOptionByPlace(template, text)).forEach((text) => found.add(`${document.id} | ${text}`));
+  }));
+  assert.deepEqual([...found].filter((row) => !PLACE_IS_IN_THE_QUESTION.has(row.split(' | ')[0])), []);
 });
 
 const plus = (value) => (value === 0 ? '' : `${value < 0 ? '-' : '+'}${Math.abs(value)}`);

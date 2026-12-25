@@ -39,10 +39,18 @@ const numbers = (text) => (String(text).match(/-?\d+(?:\.\d+)?/g) || []).map(Num
 const tight = (text) => String(text).replace(/\s+/g, '');
 const swap = (key) => { const [a, b] = tight(key).match(/\([^()]*\)/g); return [a, b]; };
 
+// 4(3x+5) with its bracket the other way round, 4(5+3x): still factored.
+const factored = (key) => { const [, a, m, b] = tight(key).match(/^(\d+)\((\d*)x\+(\d+)\)$/); return [Number(a), Number(m || 1), Number(b)]; };
+const term = (m) => `${m === 1 ? '' : m}x`;
+const turned = (key) => { const [a, m, b] = factored(key); return [`${a}(${b}+${term(m)})`, `(${b}+${term(m)})${a}`, `(${b}+${term(m)})*${a}`, `${a}(${b}+x*${m})`]; };
+// The question typed back, 12x+20, is not factored. It was marked right before.
+// Nor is half of it, nor a bracket with 1 in front, nor half the common factor.
+const multipliedOut = (key) => { const [a, m, b] = factored(key); return [`${term(a * m)}+${a * b}`, `${a * b}+${term(a * m)}`, `${a}*${term(m)}+${a}*${b}`, `1(${term(a * m)}+${a * b})`, `1/2*${a}(${term(2 * m)}+${2 * b})`]; };
+
 // [bank, id, variant, box, right answers, wrong answers]
 const ROWS = [
-  ['grade6', 'mm_gen_6_6_7D_factor-gcf', 0, 'answer', (k) => { const [, a, b] = tight(k).match(/^(\d+)(\(.*\))$/); return [`${b}${a}`, `${b}*${a}`]; }, (k) => ['1', tight(k).replace('+', '-'), tight(k).replace(/^\d+/, '')]],
-  ['grade6', 'mm_gen_6_6_7C_reverse-factor', 0, 'answer', (k) => { const [, a, b] = tight(k).match(/^(\d+)(\(.*\))$/); return [`${b}${a}`]; }, (k) => ['1', tight(k).replace('+', '-'), tight(k).replace(/^\d+/, '')]],
+  ['grade6', 'mm_gen_6_6_7D_factor-gcf', 0, 'answer', (k) => { const [, a, b] = tight(k).match(/^(\d+)(\(.*\))$/); return [`${b}${a}`, `${b}*${a}`, ...turned(k)]; }, (k) => [...multipliedOut(k), '1', tight(k).replace('+', '-'), tight(k).replace(/^\d+/, '')]],
+  ['grade6', 'mm_gen_6_6_7C_reverse-factor', 0, 'answer', (k) => { const [, a, b] = tight(k).match(/^(\d+)(\(.*\))$/); return [`${b}${a}`, `${b}*${a}`, ...turned(k)]; }, (k) => [...multipliedOut(k), '1', tight(k).replace('+', '-'), tight(k).replace(/^\d+/, '')]],
   ['grade6', 'mm_gen_6_6_4C_ratio-from-total', 0, 'answer', (k) => [k.replace('/', ':'), k.replace('/', ' to ')], (k) => [k.split('/').reverse().join(':'), k.split('/').reverse().join('/'), '1']],
   ['grade7', 'mm_gen_7_7_6G_part-to-part', 0, 'answer', (k) => [k.replace('/', ':'), k.replace('/', ' to ')], (k) => [k.split('/').reverse().join(':'), k.split('/').reverse().join('/'), '1']],
   ['grade8', 'mm_gen_8_8_10C_reverse-rule', 0, 'answer', () => ['-1'], () => ['1', '0', '-2']],
@@ -247,5 +255,19 @@ test('an estimate read off a graph is right within 0.2, and wrong from 0.21 on',
         }
       }
     }
+  }
+});
+
+// "0 + √(5x - 6) = 3", with nothing to move, and "Inequality after subtracting 0".
+test('a step that asks a student to move a number never draws 0 for it', () => {
+  for (const [bank, id] of [['algebra2', 'mm_A2_4F_v2_multistep-square-root'], ['algebra1', 'mm_A_5B_v2_error-negative-division']]) {
+    const document = documentOf(bank, id);
+    generation.effectivePathVariants(document).forEach((_, variant) => {
+      for (let index = 0; index < 200; index += 1) {
+        const question = draw(document, variant, index);
+        assert.ok(question, `${id} variant ${variant} draw ${index}`);
+        assert.doesNotMatch([question.prompt, ...question.responseFields.map(({ label }) => label)].join(' # '), /\$0\s*[+-]|(subtracting|adding) \$?0\$?(?![.\d])/, `${id} variant ${variant}`);
+      }
+    });
   }
 });

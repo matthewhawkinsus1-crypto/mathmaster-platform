@@ -11,7 +11,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.5A:v2-balance-workspace",
-      "familyVersion": 6,
+      "familyVersion": 7,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -44,7 +44,7 @@
           },
           "c": {
             "type": "int",
-            "min": 1,
+            "min": 2,
             "max": 6
           },
           "x": {
@@ -63,7 +63,9 @@
           "ac": "a-c"
         },
         "constraints": [
-          "a!=c"
+          "a!=c",
+          "b!=0",
+          "d!=0"
         ]
       },
       "type": "stepAlgebra",

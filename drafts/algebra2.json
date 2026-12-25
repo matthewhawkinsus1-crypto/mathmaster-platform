@@ -13295,7 +13295,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.4F:v2-multistep-square-root",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -13388,7 +13388,10 @@
           "t2": "t*t",
           "b": "t*t-m*x",
           "r": "c+t"
-        }
+        },
+        "constraints": [
+          "c!=0"
+        ]
       },
       "variants": [
         {
@@ -13477,7 +13480,10 @@
               "b": "t*t-m*x",
               "qt": "q*t",
               "r": "c+q*t"
-            }
+            },
+            "constraints": [
+              "c!=0"
+            ]
           }
         }
       ]
@@ -13575,7 +13581,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.4F:v2-isolation-error-repair",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -13686,7 +13692,10 @@
           "r": "c+t",
           "c2": "c*c",
           "r2": "(c+t)*(c+t)"
-        }
+        },
+        "constraints": [
+          "b!=0"
+        ]
       },
       "variants": [
         {
@@ -13774,7 +13783,10 @@
               "t2": "t*t",
               "b": "t*t-x",
               "r": "c+t"
-            }
+            },
+            "constraints": [
+              "b!=0"
+            ]
           },
           "stimulus": {
             "kind": "steps",
@@ -13804,7 +13816,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.4G:v2-substitute-both-candidates",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -13927,7 +13939,7 @@
           "difficultyBand": 4,
           "taskType": "procedural",
           "representation": "symbolic",
-          "prompt": "Squaring $\\sqrt{4x{{C|term}}}=2x-{{twoK}}$ produces candidates $x={{u}}$ and $x={{v}}$. Substitute BOTH into the ORIGINAL scaled equation, compare both sides, and identify the extraneous candidate.",
+          "prompt": "Squaring $\\sqrt{4x{{C|term}}}=2x{{negTwoK|term}}$ produces candidates $x={{u}}$ and $x={{v}}$. Substitute BOTH into the ORIGINAL scaled equation, compare both sides, and identify the extraneous candidate.",
           "responseFields": [
             {
               "id": "u-lhs",
@@ -14030,7 +14042,8 @@
               "negTwoD": "-2*d",
               "vp": "d+1",
               "twoVp": "2*(d+1)",
-              "neg_k": "-k"
+              "neg_k": "-k",
+              "negTwoK": "-2*k"
             }
           }
         }
@@ -16311,7 +16324,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.5B:v2-growth-explicit-and-recursive",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -16336,7 +16349,15 @@
           "accepted": [
             "P(t)={{p0}}({{factor}})^t",
             "P={{p0}}(1+{{rate}})^t",
-            "P(t)={{p0}}(1+{{rate}})^t"
+            "P(t)={{p0}}(1+{{rate}})^t",
+            "P={{p0}}(1+{{rateNum}}/{{rateDen}})^t",
+            "P={{p0}}(1+0.{{rateTens}}{{rateOnes}})^t",
+            "P={{p0}}({{num}}/{{den}})^t",
+            "P={{p0}}({{whole}}.{{tens}}{{ones}})^t",
+            "P(t)={{p0}}(1+{{rateNum}}/{{rateDen}})^t",
+            "P(t)={{p0}}(1+0.{{rateTens}}{{rateOnes}})^t",
+            "P(t)={{p0}}({{num}}/{{den}})^t",
+            "P(t)={{p0}}({{whole}}.{{tens}}{{ones}})^t"
           ]
         },
         {
@@ -16354,7 +16375,13 @@
           "inputProfile": "equation",
           "expected": "P_n={{factor}}P_(n-1)",
           "accepted": [
-            "P_(n+1)={{factor}}P_n"
+            "P_(n+1)={{factor}}P_n",
+            "P_n=({{num}}/{{den}})P_(n-1)",
+            "P_n={{whole}}.{{tens}}{{ones}}P_(n-1)",
+            "P_(n+1)=({{num}}/{{den}})P_n",
+            "P_(n+1)={{whole}}.{{tens}}{{ones}}P_n",
+            "P_n=\\frac{{{num}}}{{{den}}}P_(n-1)",
+            "P_(n+1)=\\frac{{{num}}}{{{den}}}P_n"
           ]
         }
       ],
@@ -16394,7 +16421,16 @@
         },
         "derived": {
           "factor": "1+pct/100",
-          "rate": "pct/100"
+          "rate": "pct/100",
+          "whole": "floor(round(100*factor)/100)",
+          "tens": "floor((round(100*factor)-100*whole)/10)",
+          "ones": "round(100*factor)-100*whole-10*tens",
+          "rateTens": "floor(pct/10)",
+          "rateOnes": "pct-10*rateTens",
+          "num": "round(100*factor)/gcd(round(100*factor),100)",
+          "den": "100/gcd(round(100*factor),100)",
+          "rateNum": "pct/gcd(pct,100)",
+          "rateDen": "100/gcd(pct,100)"
         }
       }
     },
@@ -16406,7 +16442,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.5B:v2-decay-explicit-and-recursive",
-      "familyVersion": 5,
+      "familyVersion": 6,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -16431,7 +16467,15 @@
           "accepted": [
             "V(t)={{v0}}({{factor}})^t",
             "V={{v0}}(1-{{rate}})^t",
-            "V(t)={{v0}}(1-{{rate}})^t"
+            "V(t)={{v0}}(1-{{rate}})^t",
+            "V={{v0}}(1-{{rateNum}}/{{rateDen}})^t",
+            "V={{v0}}(1-0.{{rateTens}}{{rateOnes}})^t",
+            "V={{v0}}({{num}}/{{den}})^t",
+            "V={{v0}}({{whole}}.{{tens}}{{ones}})^t",
+            "V(t)={{v0}}(1-{{rateNum}}/{{rateDen}})^t",
+            "V(t)={{v0}}(1-0.{{rateTens}}{{rateOnes}})^t",
+            "V(t)={{v0}}({{num}}/{{den}})^t",
+            "V(t)={{v0}}({{whole}}.{{tens}}{{ones}})^t"
           ]
         },
         {
@@ -16449,7 +16493,13 @@
           "inputProfile": "equation",
           "expected": "V_n={{factor}}V_(n-1)",
           "accepted": [
-            "V_(n+1)={{factor}}V_n"
+            "V_(n+1)={{factor}}V_n",
+            "V_n=({{num}}/{{den}})V_(n-1)",
+            "V_n={{whole}}.{{tens}}{{ones}}V_(n-1)",
+            "V_(n+1)=({{num}}/{{den}})V_n",
+            "V_(n+1)={{whole}}.{{tens}}{{ones}}V_n",
+            "V_n=\\frac{{{num}}}{{{den}}}V_(n-1)",
+            "V_(n+1)=\\frac{{{num}}}{{{den}}}V_n"
           ]
         }
       ],
@@ -16490,7 +16540,16 @@
         "derived": {
           "retainPct": "100-pct",
           "factor": "1-pct/100",
-          "rate": "pct/100"
+          "rate": "pct/100",
+          "whole": "floor(round(100*factor)/100)",
+          "tens": "floor((round(100*factor)-100*whole)/10)",
+          "ones": "round(100*factor)-100*whole-10*tens",
+          "rateTens": "floor(pct/10)",
+          "rateOnes": "pct-10*rateTens",
+          "num": "round(100*factor)/gcd(round(100*factor),100)",
+          "den": "100/gcd(round(100*factor),100)",
+          "rateNum": "pct/gcd(pct,100)",
+          "rateDen": "100/gcd(pct,100)"
         }
       },
       "variants": [
@@ -16521,7 +16580,15 @@
               "accepted": [
                 "V(t)={{v0}}({{factor}})^(4t)",
                 "V={{v0}}(1-{{rate}})^(4t)",
-                "V(t)={{v0}}(1-{{rate}})^(4t)"
+                "V(t)={{v0}}(1-{{rate}})^(4t)",
+                "V={{v0}}(1-{{rateNum}}/{{rateDen}})^(4t)",
+                "V={{v0}}(1-0.{{rateTens}}{{rateOnes}})^(4t)",
+                "V={{v0}}({{num}}/{{den}})^(4t)",
+                "V={{v0}}({{whole}}.{{tens}}{{ones}})^(4t)",
+                "V(t)={{v0}}(1-{{rateNum}}/{{rateDen}})^(4t)",
+                "V(t)={{v0}}(1-0.{{rateTens}}{{rateOnes}})^(4t)",
+                "V(t)={{v0}}({{num}}/{{den}})^(4t)",
+                "V(t)={{v0}}({{whole}}.{{tens}}{{ones}})^(4t)"
               ]
             },
             {
@@ -16539,7 +16606,13 @@
               "inputProfile": "equation",
               "expected": "V_n={{factor}}V_(n-1)",
               "accepted": [
-                "V_(n+1)={{factor}}V_n"
+                "V_(n+1)={{factor}}V_n",
+                "V_n=({{num}}/{{den}})V_(n-1)",
+                "V_n={{whole}}.{{tens}}{{ones}}V_(n-1)",
+                "V_(n+1)=({{num}}/{{den}})V_n",
+                "V_(n+1)={{whole}}.{{tens}}{{ones}}V_n",
+                "V_n=\\frac{{{num}}}{{{den}}}V_(n-1)",
+                "V_(n+1)=\\frac{{{num}}}{{{den}}}V_n"
               ]
             }
           ],
@@ -16579,7 +16652,16 @@
             "derived": {
               "factor": "1-pct/100",
               "retainPct": "100-pct",
-              "rate": "pct/100"
+              "rate": "pct/100",
+              "whole": "floor(round(100*factor)/100)",
+              "tens": "floor((round(100*factor)-100*whole)/10)",
+              "ones": "round(100*factor)-100*whole-10*tens",
+              "rateTens": "floor(pct/10)",
+              "rateOnes": "pct-10*rateTens",
+              "num": "round(100*factor)/gcd(round(100*factor),100)",
+              "den": "100/gcd(round(100*factor),100)",
+              "rateNum": "pct/gcd(pct,100)",
+              "rateDen": "100/gcd(pct,100)"
             }
           }
         }
@@ -16823,7 +16905,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.5B:v2-growth-factor-error-repair",
-      "familyVersion": 5,
+      "familyVersion": 6,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -16884,7 +16966,15 @@
           "accepted": [
             "P(t)={{p0}}({{factor}})^t",
             "P={{p0}}(1+{{rate}})^t",
-            "P(t)={{p0}}(1+{{rate}})^t"
+            "P(t)={{p0}}(1+{{rate}})^t",
+            "P={{p0}}(1+{{rateNum}}/{{rateDen}})^t",
+            "P={{p0}}(1+0.{{rateTens}}{{rateOnes}})^t",
+            "P={{p0}}({{num}}/{{den}})^t",
+            "P={{p0}}({{whole}}.{{tens}}{{ones}})^t",
+            "P(t)={{p0}}(1+{{rateNum}}/{{rateDen}})^t",
+            "P(t)={{p0}}(1+0.{{rateTens}}{{rateOnes}})^t",
+            "P(t)={{p0}}({{num}}/{{den}})^t",
+            "P(t)={{p0}}({{whole}}.{{tens}}{{ones}})^t"
           ]
         },
         {
@@ -16902,7 +16992,13 @@
           "inputProfile": "equation",
           "expected": "P_n={{factor}}P_(n-1)",
           "accepted": [
-            "P_(n+1)={{factor}}P_n"
+            "P_(n+1)={{factor}}P_n",
+            "P_n=({{num}}/{{den}})P_(n-1)",
+            "P_n={{whole}}.{{tens}}{{ones}}P_(n-1)",
+            "P_(n+1)=({{num}}/{{den}})P_n",
+            "P_(n+1)={{whole}}.{{tens}}{{ones}}P_n",
+            "P_n=\\frac{{{num}}}{{{den}}}P_(n-1)",
+            "P_(n+1)=\\frac{{{num}}}{{{den}}}P_n"
           ]
         }
       ],
@@ -16943,7 +17039,16 @@
         "derived": {
           "wrongFactor": "pct/100",
           "factor": "1+pct/100",
-          "rate": "pct/100"
+          "rate": "pct/100",
+          "whole": "floor(round(100*factor)/100)",
+          "tens": "floor((round(100*factor)-100*whole)/10)",
+          "ones": "round(100*factor)-100*whole-10*tens",
+          "rateTens": "floor(pct/10)",
+          "rateOnes": "pct-10*rateTens",
+          "num": "round(100*factor)/gcd(round(100*factor),100)",
+          "den": "100/gcd(round(100*factor),100)",
+          "rateNum": "pct/gcd(pct,100)",
+          "rateDen": "100/gcd(pct,100)"
         }
       }
     },
@@ -20290,7 +20395,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.6B:v2-context-modeled-cube-root",
-      "familyVersion": 5,
+      "familyVersion": 6,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -20379,7 +20484,10 @@
           "r3": "r*r*r",
           "c": "r3-m*t",
           "target": "d+q*r"
-        }
+        },
+        "constraints": [
+          "c!=0"
+        ]
       }
     },
     {
@@ -21721,7 +21829,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.6D:v2-linear-reading-deviation",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -21773,7 +21881,10 @@
           "b": {
             "type": "int",
             "min": -10,
-            "max": 10
+            "max": 10,
+            "exclude": [
+              0
+            ]
           },
           "target": {
             "type": "int",
@@ -22761,7 +22872,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.6F:v2-negative-outside-and-interval",
-      "familyVersion": 6,
+      "familyVersion": 7,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -22826,7 +22937,10 @@
           "k": {
             "type": "int",
             "min": -5,
-            "max": 5
+            "max": 5,
+            "exclude": [
+              0
+            ]
           }
         },
         "derived": {
@@ -28180,7 +28294,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.7A:v2-add-components-standard-form",
-      "familyVersion": 5,
+      "familyVersion": 6,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -28231,22 +28345,38 @@
           "a": {
             "type": "int",
             "min": -9,
-            "max": 9
+            "max": 9,
+            "exclude": [
+              0
+            ]
           },
           "b": {
             "type": "int",
             "min": -9,
-            "max": 9
+            "max": 9,
+            "exclude": [
+              -1,
+              0,
+              1
+            ]
           },
           "c": {
             "type": "int",
             "min": -9,
-            "max": 9
+            "max": 9,
+            "exclude": [
+              0
+            ]
           },
           "d": {
             "type": "int",
             "min": -9,
-            "max": 9
+            "max": 9,
+            "exclude": [
+              -1,
+              0,
+              1
+            ]
           }
         },
         "derived": {
@@ -28255,7 +28385,8 @@
         },
         "constraints": [
           "re!=0",
-          "im!=0"
+          "im!=0",
+          "abs(im)!=1"
         ]
       }
     },
@@ -28267,7 +28398,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.7A:v2-subtract-pure-imaginary-edge",
-      "familyVersion": 6,
+      "familyVersion": 7,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -28341,24 +28472,38 @@
           "a": {
             "type": "int",
             "min": -8,
-            "max": 8
+            "max": 8,
+            "exclude": [
+              0
+            ]
           },
           "b": {
             "type": "int",
             "min": -10,
-            "max": 10
+            "max": 10,
+            "exclude": [
+              -1,
+              0,
+              1
+            ]
           },
           "d": {
             "type": "int",
             "min": -10,
-            "max": 10
+            "max": 10,
+            "exclude": [
+              -1,
+              0,
+              1
+            ]
           }
         },
         "derived": {
           "im": "b-d"
         },
         "constraints": [
-          "im!=0"
+          "im!=0",
+          "abs(im)!=1"
         ]
       }
     },
@@ -28370,7 +28515,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.7A:v2-multiply-general-components",
-      "familyVersion": 5,
+      "familyVersion": 6,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -28459,7 +28604,9 @@
             "min": -6,
             "max": 6,
             "exclude": [
-              0
+              -1,
+              0,
+              1
             ]
           },
           "c": {
@@ -28475,7 +28622,9 @@
             "min": -6,
             "max": 6,
             "exclude": [
-              0
+              -1,
+              0,
+              1
             ]
           }
         },
@@ -28485,7 +28634,8 @@
         },
         "constraints": [
           "re!=0",
-          "im!=0"
+          "im!=0",
+          "abs(im)!=1"
         ]
       }
     },
@@ -28497,7 +28647,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.7A:v2-conjugate-product-minus-real-pure-real",
-      "familyVersion": 6,
+      "familyVersion": 8,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -28538,7 +28688,7 @@
         "headline": "Conjugates multiply to a real number.",
         "reasoning": [
           "$({{a}}+{{b}}i)({{a}}-{{b}}i)=({{a}})^2+{{b}}^2={{product}}$ because $i^2=-1$.",
-          "Subtract {{c}} to get {{re}}.",
+          "Then ${{product}}-{{c|paren}}={{re}}$.",
           "The imaginary component is 0, so the final result is purely real."
         ],
         "answerSummary": "${{re}}$"
@@ -28561,13 +28711,16 @@
           },
           "b": {
             "type": "int",
-            "min": 1,
+            "min": 2,
             "max": 8
           },
           "c": {
             "type": "int",
             "min": -10,
-            "max": 20
+            "max": 20,
+            "exclude": [
+              0
+            ]
           }
         },
         "derived": {
@@ -28587,7 +28740,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.7A:v2-i-square-error-full-repair",
-      "familyVersion": 6,
+      "familyVersion": 7,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -28684,7 +28837,9 @@
             "min": -6,
             "max": 6,
             "exclude": [
-              0
+              -1,
+              0,
+              1
             ]
           },
           "c": {
@@ -28700,7 +28855,9 @@
             "min": -6,
             "max": 6,
             "exclude": [
-              0
+              -1,
+              0,
+              1
             ]
           }
         },
@@ -28717,7 +28874,8 @@
         "constraints": [
           "wrongRe!=re",
           "re!=0",
-          "im!=0"
+          "im!=0",
+          "abs(im)!=1"
         ]
       },
       "variants": [
@@ -28749,12 +28907,12 @@
               "b": {
                 "type": "choice",
                 "values": [
+                  -4,
                   -3,
                   -2,
-                  -1,
-                  1,
                   2,
-                  3
+                  3,
+                  4
                 ]
               },
               "c": {
@@ -28771,12 +28929,12 @@
               "d": {
                 "type": "choice",
                 "values": [
+                  -4,
                   -3,
                   -2,
-                  -1,
-                  1,
                   2,
-                  3
+                  3,
+                  4
                 ]
               }
             },
@@ -28793,7 +28951,8 @@
             "constraints": [
               "wrongRe!=re",
               "re!=0",
-              "im!=0"
+              "im!=0",
+              "abs(im)!=1"
             ]
           }
         }
@@ -36501,7 +36660,7 @@
         "texas:A2.8B"
       ],
       "courseId": "algebra2",
-      "familyVersion": 5,
+      "familyVersion": 6,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "graphing",
@@ -36514,7 +36673,7 @@
       "dok": 3,
       "taskType": "errorAnalysis",
       "mode": "quadraticFit",
-      "prompt": "A student runs quadratic regression on the five observations but records the x-term coefficient with the opposite sign, writing $y={{a|coef}}x^2{{wrongB|xterm}}{{c|term}}$. Re-run quadratic regression on the full data set and repair the complete fitted function by entering the actual a, b, and c.",
+      "prompt": "A student runs quadratic regression on the five observations and writes $y={{a|coef}}x^2{{wrongB|xterm}}{{c|term}}$. One of the three numbers was copied wrong. Run the regression again on all five points. Then repair the equation: enter the correct a, b, and c.",
       "points": [
         [
           -2,
@@ -36609,7 +36768,7 @@
           "difficultyBand": 3,
           "taskType": "errorAnalysis",
           "representation": "verbal",
-          "prompt": "A student runs quadratic regression on five observations and writes $y={{a|coef}}x^2{{wrongB|xterm}}{{c|term}}$. The sign of the x-term coefficient was copied wrong. Re-run the regression and enter the correct a, b, and c.",
+          "prompt": "A student runs quadratic regression on five observations and writes $y={{a|coef}}x^2{{wrongB|xterm}}{{c|term}}$. One of the three numbers was copied wrong. Run the regression again. Then repair the equation: enter the correct a, b, and c.",
           "generator": {
             "parameters": {
               "a": {

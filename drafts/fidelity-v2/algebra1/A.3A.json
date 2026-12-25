@@ -339,7 +339,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.3A:v2-point-slope-read",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -383,12 +383,18 @@
           "x1": {
             "type": "int",
             "min": -5,
-            "max": 5
+            "max": 5,
+            "exclude": [
+              0
+            ]
           },
           "y1": {
             "type": "int",
             "min": -7,
-            "max": 7
+            "max": 7,
+            "exclude": [
+              0
+            ]
           }
         }
       }
