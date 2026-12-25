@@ -45,3 +45,12 @@ Merging that tree into #999 clashes in three files; both sides are kept in each:
 - Ledger records of `NewTeacherHome.jsx` and `TeacherWorkspace.jsx`.
 
 Checked on the joined tree: ledger 0, lint 0, 2,184 related tests pass; walks morningAfter 52, leftTheLesson 12, standardsPage 20, studentName 7, and the two Homes compared, 108 journeys. The product lines are those of #999, none changed. If Home lands with its `09` ledger file, or anything else lands first, the tree differs and the join is made again.
+
+## The red check on #999 (25 December): chance, not one of the nine
+
+`tests/integration/testCycleFewerItems.test.mjs` asks that nothing sent to a student names an accommodation: `/fewer|reduc|accommodat|excus|support plan|skipp/i` over the whole payload, random session id included. In that run the id was `9pi`**`sKiPP`**`xlrZsNWgMv5o`. It is the only match in all four logged inputs; with the id taken out there is none. 688 and 689 follow from it: 688 checks the same id, and 689 needs the Test that 688 did not finish.
+
+- The same file passes on #999's tree here (exit 0).
+- On plain main `2c5031b6b`, with none of these patches: every exam session given an id starting `9pisKiPPxlrZsNWgMv`: the same three fail (and a fourth, whose session has such an id only because all do). With `sKaPP` in its place: 9 of 9 pass.
+- Rate: about 1 in 447,000 for each random id of 20 letters and digits.
+- A fix, not made here: leave the values of the session ids out of the check, and keep every other word in it.
