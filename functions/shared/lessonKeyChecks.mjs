@@ -54,30 +54,39 @@ const valueAt = (sides, scope) => {
     return null;
   }
 };
+// Far to both sides of zero, and not only 0, 1 and 2: x³ − 3x² + 3x − 5 = 0 sits on a straight line there, and is not one.
+const TEST_POINTS = Object.freeze([2, -1, -3.5, 7.25, -1009, 997]);
 const show = (value) => (Number.isInteger(value) ? String(value) : String(Number(value.toPrecision(10))));
+
+/** The one solution of a linear equation in one unknown, { unknown, value, residual }, or { reason } when this cannot say. */
+export const linearSolutionOf = (equation) => {
+  const sides = sidesOf(equation);
+  if (!sides) return { reason: 'the equation could not be read as two sides with an equals sign' };
+  const symbols = symbolsOf(equation);
+  if (symbols.length !== 1) return { reason: symbols.length === 0 ? 'the equation has no unknown' : 'the equation has more than one unknown' };
+  const [unknown] = symbols;
+  // Linear in the unknown: the difference of the sides lies on one line at every test point, so there is one solution.
+  const at = [0, 1, ...TEST_POINTS].map((point) => valueAt(sides, { [unknown]: point }));
+  if (at.some((value) => value === null)) return { unknown, reason: 'the equation could not be evaluated' };
+  const slope = at[1] - at[0];
+  if (!TEST_POINTS.every((point, index) => close(at[index + 2], at[0] + slope * point))) return { unknown, reason: 'the equation is not linear, so it may have more than one solution' };
+  if (close(slope, 0)) return { unknown, reason: close(at[0], 0) ? 'every value solves this equation' : 'no value solves this equation' };
+  return { unknown, value: -at[0] / slope, residual: (value) => valueAt(sides, { [unknown]: value }) };
+};
 
 /** One equation in one unknown, and the key a single number: checked by substitution, and by the equation being linear (one solution). */
 export const checkSolveEquation = ({ equation, answer }) => {
-  const sides = sidesOf(equation);
-  if (!sides) return UNCHECKED('the equation could not be read as two sides with an equals sign');
-  const symbols = symbolsOf(equation);
-  if (symbols.length !== 1) return UNCHECKED(symbols.length === 0 ? 'the equation has no unknown' : 'the equation has more than one unknown');
-  const [unknown] = symbols;
+  const solved = linearSolutionOf(equation);
+  if (!solved.unknown) return UNCHECKED(solved.reason);
+  const { unknown } = solved;
   const keyText = String(answer ?? '').replace(new RegExp(`^\\s*${unknown}\\s*=\\s*`), '');
   const key = readNumber(keyText);
   if (key === null) return UNCHECKED('the answer is not a single number or fraction');
-  // Linear in the unknown: the difference of the sides at three points lies on a line, so there is one solution.
-  const at = [0, 1, 2].map((point) => valueAt(sides, { [unknown]: point }));
-  if (at.some((value) => value === null)) return UNCHECKED('the equation could not be evaluated');
-  const linear = close(at[2] - at[1], at[1] - at[0]);
-  const slope = at[1] - at[0];
-  if (!linear) return UNCHECKED('the equation is not linear, so it may have more than one solution');
-  if (close(slope, 0)) return UNCHECKED(close(at[0], 0) ? 'every value solves this equation' : 'no value solves this equation');
-  const residual = valueAt(sides, { [unknown]: key });
+  if (solved.reason) return UNCHECKED(solved.reason);
+  const residual = solved.residual(key);
   if (residual === null) return UNCHECKED('the answer could not be put back into the equation');
   if (!close(residual, 0)) {
-    const solution = -at[0] / slope;
-    return FAILED(`${unknown} = ${show(key)} does not satisfy ${String(equation).trim()}; the solution of that equation is ${unknown} = ${show(solution)}`);
+    return FAILED(`${unknown} = ${show(key)} does not satisfy ${String(equation).trim()}; the solution of that equation is ${unknown} = ${show(solved.value)}`);
   }
   return CHECKED(`${unknown} = ${show(key)} satisfies ${String(equation).trim()}, which has exactly one solution`);
 };
@@ -102,8 +111,8 @@ const readSystemKey = (answer, unknowns) => {
   return null;
 };
 
-/** Two linear equations in two unknowns with exactly one solution, and a key that satisfies both. */
-export const checkSolveLinearSystem = ({ equations, answer }) => {
+/** The one solution of two linear equations in two unknowns, { unknowns, solution, parsed }, or { reason } when this cannot say. */
+export const linearSystemSolutionOf = (equations) => {
   if (!Array.isArray(equations) || equations.length !== 2) return UNCHECKED('only a system of two equations is checked');
   const parsed = equations.map((equation) => sidesOf(equation));
   if (parsed.some((sides) => !sides)) return UNCHECKED('an equation could not be read as two sides with an equals sign');
@@ -122,16 +131,31 @@ export const checkSolveLinearSystem = ({ equations, answer }) => {
     const a = f10 - f00;
     const b = f01 - f00;
     if (!close(f11 - f00, a + b) || !close(f20 - f10, a)) return UNCHECKED('an equation is not linear');
+    // The same far points for each unknown, and for both together.
+    const straight = TEST_POINTS.every((point) => [[point, 0], [0, point], [point, 2 - point], [point, point]].every(([x, y]) => {
+      const value = valueAt(sides, { [u]: x, [v]: y });
+      return value !== null && close(value, f00 + a * x + b * y);
+    }));
+    if (!straight) return UNCHECKED('an equation is not linear');
     coefficients.push({ a, b, c: -f00 });
   }
   const determinant = coefficients[0].a * coefficients[1].b - coefficients[1].a * coefficients[0].b;
   if (close(determinant, 0)) return UNCHECKED('the system does not have exactly one solution');
-  const key = readSystemKey(answer, unknowns);
-  if (!key) return UNCHECKED(`the answer is not a value for each of ${u} and ${v}`);
   const solution = {
     [u]: (coefficients[0].c * coefficients[1].b - coefficients[1].c * coefficients[0].b) / determinant,
     [v]: (coefficients[0].a * coefficients[1].c - coefficients[1].a * coefficients[0].c) / determinant,
   };
+  return { unknowns, solution, parsed };
+};
+
+/** Two linear equations in two unknowns with exactly one solution, and a key that satisfies both. */
+export const checkSolveLinearSystem = ({ equations, answer }) => {
+  const solved = linearSystemSolutionOf(equations);
+  if (!solved.solution) return solved;
+  const { unknowns, solution, parsed } = solved;
+  const [u, v] = unknowns;
+  const key = readSystemKey(answer, unknowns);
+  if (!key) return UNCHECKED(`the answer is not a value for each of ${u} and ${v}`);
   for (let index = 0; index < 2; index += 1) {
     const residual = valueAt(parsed[index], key);
     if (residual === null) return UNCHECKED('the answer could not be put back into the equations');
