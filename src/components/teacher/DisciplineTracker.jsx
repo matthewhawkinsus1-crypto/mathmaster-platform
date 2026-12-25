@@ -79,6 +79,12 @@ const SEND_METHODS = [
   { id: 'phone', label: 'Phone call', notes: 'Phone call' },
 ];
 
+// A key held down repeats itself, and Enter presses a button on every repeat: one held key recorded a violation each
+// time. Only the first counts; Space already works so.
+const pressHeldKeyOnce = (event) => {
+  if (event.repeat && event.key === 'Enter' && event.target?.closest?.('button')) event.preventDefault();
+};
+
 const QUEUE_WORDS = {
   testModeSkipped: 'not a test student',
   noDistrictId: 'no district ID',
@@ -452,7 +458,7 @@ export default function DisciplineTracker({
         const name = formatStudentName(student);
         const sis = authoritativeSisStudentId(student);
         return (
-          <div key={student.id} role="listitem" className="tw-discipline-row" data-discipline-student={student.id}>
+          <div key={student.id} role="listitem" className="tw-discipline-row" data-discipline-student={student.id} onKeyDown={pressHeldKeyOnce}>
             <div className="tw-discipline-row__who">
               <span className="tw-strong">{name}</span>
               <span className="tw-small tw-muted">
