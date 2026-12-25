@@ -101,6 +101,15 @@ Where they are: Algebra I bank 103, Algebra II bank 209, the district DOL 2 test
 
 ## Latest, newest first (UTC from the clock)
 
+- **2026-12-25 21:39 UTC: the one-box cure is cut and OFFERED. OWNER-GATED: N57. The files are the integrator's: take it or redo it.** `slice-patches/COMPARE-ROBOTS-UNIT.on-28507a816.patch`, `8100db9699ef7ec79cade3bdb7d1a2aa23e759ced8284084d8d5deb48e47a155`, base #1014's head `28507a816231`, tree `a0f44fa506cafb412780ec3462c89657f9588c92`.
+  - One label of `mm_gen_8_8_4B_compare-graph-and-words`: "Feet more each second" becomes "Feet more each second (feet)". The unit is written in the label, as the bank's money boxes write "(dollars)", and not in a `unit` field, which no question of grade 8 uses. What a student reads is what N57 says.
+  - New test, 40 versions: 3, "3 feet" and "3 ft" right; "3 meters", "3 seconds", 4, "4 feet", "feet" and an empty box wrong. Red without the change, at "3 feet".
+  - Ledger 0; order test and the test files that read the banks: 1,588 tests, 0 fail; lint, release check and family versions exit 0. `familyVersion` stays 1: the question is new in the same release. No browser job was run.
+  - It rebuilds the bank's release identity, as the regression patch does: whichever lands second is cut again.
+- **2026-12-25 21:39 UTC: the tools of the two own lessons, pressed. No fault.** Script `answer-checker-survey-second-pass/tools.mjs`.
+  - **24 polynomial tools** (8 long division, 7 synthetic, 4 add or subtract, 5 area models): each worked step by step by my own arithmetic and handed in as the tool hands it in, in three writings, long division also with every term brought down at once. All taken. Then one box wrong at a time, or the answer without its work: 1,128 pressed in all. No wrong step is taken, and one wrong box costs its own part only. The number box for r takes 0.5001 for 1/2: the tool's written tolerance is 0.01.
+  - **The two card sorts,** 9 cards each: my own sort is right in both; with one card in a wrong group or left out, 63 of 63 are refused.
+
 - **2026-12-25 21:27 UTC: second pass over what is new on #1014's head `28507a816231`. No wrong answer is taken. One small thing refuses a right answer.** Reading only; no file of the product changed. The scripts are in `answer-checker-survey-second-pass/`.
   - **The 25 grade 6 to 8 questions of `a3fc7631e`:** 296,270 answers on 10,632 versions; every version of 17 of them, about 500 each of the other 8. Each answer worked out from what the student is sent; the money questions in exact fractions.
     - **Refused, and right:** `mm_gen_8_8_4B_compare-graph-and-words` asks "How many more feet does it move each second?" and refuses "3 feet" and "3 ft"; "3" is right. Its label, "Feet more each second", does not show the unit in a way the marking reads. With `unit: "feet"` on the box both are taken, and "3 meters" and "4 feet" are still refused. The box would then read "Feet more each second (feet)": new words, so the owner's.
