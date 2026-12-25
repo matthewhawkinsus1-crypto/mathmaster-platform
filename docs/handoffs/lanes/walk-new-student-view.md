@@ -5,7 +5,8 @@ Lane of the lanes lead. Branch `claude/lane-walk-new-student-view`. Audit: the s
 ## Now (25 December 2026, 20:05 UTC): cut again on the SECOND JOINED SET. NOT READY YET
 
 - **Base:** `92c7fee40ce24baabbc5dcf44386c213a37c425c`, tree `4332f4695177`, the head of `claude/pr-second-set-25-december`, by the lanes lead's order of 20:00.
-- **The seven together:** tree `fbe36d0a78279d549faa37cd0b7b8faf7cb4b498`. **With 10, 11 and 12:** tree `356a189222de`. They apply in any order, but for one: patch 9 needs patch 6 first. Server functions touched: none.
+- **The seven together:** tree `fbe36d0a78279d549faa37cd0b7b8faf7cb4b498`. **With 10, 11 and 12:** tree `f3f1e099c998`. They apply in any order, but for one: patch 9 needs patch 6 first. Server functions touched: none.
+- **That branch's head has moved since, to `28507a816231`** (seen 21:39 UTC). By the lanes lead's rule the cut stays on the commit named above. All ten apply there as they are: the seven give tree `b4f153a6c3be`, all ten `2560c59fd2c1`.
 - **Folder:** `slice-patches/student-walk/`.
 
 | Patch | Full sha256 | Tree, alone | Owner |
@@ -22,7 +23,7 @@ The owner's yes is to group 14, 16:23 UTC. **Where a patch does less than its li
 
 **Only patch 1 changed in this cut.** The blank-submit lane's late answers are in this base and change the same comment and function. Joined by hand: one comment, which now says both things, and the ledger records. Its code and tests are those the audit took. The other six are byte for byte the same.
 
-**Ran on this tree:** ledger exit 0 in one step, 8 files, 23 hunks; the patches' own tests, `switchLedger.test.mjs` and `promptLineBreaks.test.mjs`, 64 of 64; the platform tests that read a changed file, 347 files, 3,745 of 3,747, and the two red are the base's own, named below; first load by content: sign-in 0, student Home and teacher Home 12 bytes fewer. **`pass3-live-challenge-shell`: PASS (20:27 UTC), run with nothing beside it, every scenario, `phone-round` among them.** It was red once on the base before this one while this lane's builds overloaded the machine; that run and this one are the only two of these patches on #1013's code or later. **Running or owed, so nothing is ready:** the other 16 CI jobs (asked 17, finished 1, passed 1); the audit's word on this base.
+**Ran on this tree:** ledger exit 0 in one step, 8 files, 23 hunks; the patches' own tests, `switchLedger.test.mjs` and `promptLineBreaks.test.mjs`, 64 of 64; the platform tests that read a changed file, 347 files, 3,745 of 3,747, and the two red are the base's own, named below; first load by content: sign-in 0, student Home and teacher Home 12 bytes fewer. **`pass3-live-challenge-shell`: PASS (20:27 UTC), run with nothing beside it, every scenario, `phone-round` among them.** It was red once on the base before this one while this lane's builds overloaded the machine; that run and this one are the only two of these patches on #1013's code or later. **Also passed on this tree:** `polish-screens`, `live-challenge-option-b`, `pass3-test-cycle-rich-tools`, `student-runtime` and `student-runtime-2`. **Running or owed, so nothing is ready:** the other 11 CI jobs (asked 17; at 21:39 UTC finished 6, passed 6); the audit's word on this base.
 
 **Two platform tests are red on this base alone,** with no patch of this lane: `answerKeyAnswersEveryQuestion.test.mjs` (asks for 3,458 questions, there are 3,328) and `choiceBoxKeysAreOptions.test.mjs` (pins 85 and 99 choice boxes, there are 88 and 104). Told to the lanes lead.
 
@@ -30,11 +31,13 @@ The owner's yes is to group 14, 16:23 UTC. **Where a patch does less than its li
 
 | Patch | Full sha256 | Tree, alone | Owner's question |
 | --- | --- | --- | --- |
-| `10-EXIT-TICKET-NOT-ALL-1` | `ec9cc858a5540576a2ef8843fe5b965c4ba81f5ebc241af5dcfe25c0227523fe` | `94d571f3d515` | N44, asked |
+| `10-EXIT-TICKET-NOT-ALL-1` | `0ed0667bb98da180009d35d7b05f0f406bee158d4cc29d5010b8a11343eae590` | `ac03cf6bd687` | N44, asked |
 | `11-ENDPOINT-EXAMPLE-FITS` | `1359e0b5453a46521d9cbb2f374d8fe08cdbeb568878a93b8d32d2fdfcc7ca4c` | `201c9a2e2cba` | N45, asked |
 | `12-KEYPAD-LABELS-WHOLE` | `35532248eafe614384f6b7f5295b1d8902f8bd1fb2aaefea92abb3be3eb872ce` | `3cf7c2badc6b` | N46, asked |
 
-**The student polish audit, 25 December, 19:40 UTC, on the base before this one: TAKE for 10 and 11 once the owner says yes.** It asked for one line in 11's note: the example is whole on phones 390 and 360 pixels wide, and about 11 pixels are still cut at 320. The line is in. On this base 10 is byte for byte the same; in 11 only the ledger records were joined.
+**The student polish audit, 25 December, 19:40 UTC, on the base before this one: TAKE for 10 and 11 once the owner says yes.** It asked for one line in 11's note: the example is whole on phones 390 and 360 pixels wide, and about 11 pixels are still cut at 320. The line is in. On this base, in 11 only the ledger records were joined.
+
+**Patch 10 has grown by one sentence since the audit's word,** at the lanes lead's request of 21:41 UTC: the banner above the question said "Answer all 1 question before the timer reaches zero." and now says "Answer 1 question before time runs out." It names no timer, so it is also true for a student whose plan hides countdowns. That is offered to the Safari lane, which holds the same line for that student, so that one patch serves both. Not audited yet in this form.
 
 **Patch 12 is a new cut; use no earlier one** (`3a795f7d8e92`, `0a1fcdd020c5`, `6aed2accd15f`). The first turned two of main's tests red, `inverseFunctionEquationAnswer.test.mjs` and `pxFontSizeRatchet.test.mjs`; it also made the keypad a row taller with larger text, as the audit measured, so that the backspace was reached by scrolling. This cut touches no column: only the two long labels have smaller letters, and a key has no space beside its label. Both tests pass unedited. Measured in a Live Challenge round at 1366, 390, 360 and 320 pixels wide, with and without larger text: one to four keys cut before, none after, and the keypad exactly as tall in all eight. Keypad, text-size and ledger tests: 121 of 121. Not audited yet.
 
@@ -83,7 +86,7 @@ Nearby platform tests on the base before this one: patch 10, 2,986 of 2,986; pat
 
 **New, 25 December, not answered yet:**
 
-5. **On a phone, the panel for an open exit ticket of one question says "Finish all 1 question before time runs out."** May it leave out the word "all"? Recommended: yes. (Patch 10)
+5. **On a phone, the panel for an open exit ticket of one question says "Finish all 1 question before time runs out."** May it leave out the word "all"? And may the banner above the question, "Answer all 1 question before the timer reaches zero.", say "Answer 1 question before time runs out."? Recommended: yes. (Patch 10)
 6. **On a phone, the number line's endpoint box shows its example cut to "Exact endpoint, e.g. -13".** May it read "Endpoint, e.g. -13/8", which fits? Recommended: yes. (Patch 11)
 7. **On an answer box's keypad, "f⁻¹(x)" is cut for every student, and "logₐ" and "move out →" for a student with larger text.** May the long labels have slightly smaller letters, so that every key shows its whole label? No key moves, and the keypad stays as tall. Recommended: yes. (Patch 12)
 

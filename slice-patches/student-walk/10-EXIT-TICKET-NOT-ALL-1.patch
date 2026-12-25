@@ -1,9 +1,9 @@
 diff --git a/docs/plans/switch-ledger/notes/walk-exit-ticket-one-question.md b/docs/plans/switch-ledger/notes/walk-exit-ticket-one-question.md
 new file mode 100644
-index 000000000..2c7aa1ae1
+index 000000000..b6b75d5c7
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/walk-exit-ticket-one-question.md
-@@ -0,0 +1,14 @@
+@@ -0,0 +1,23 @@
 +# An open exit ticket does not say "all 1 question" (lane: walk of the new student view, patch 10)
 +
 +Box **a**, a visible change with no switch. **Waits for the owner's yes.**
@@ -15,14 +15,29 @@ index 000000000..2c7aa1ae1
 +| The exit ticket has one question | Finish all 1 question before time runs out. | Finish 1 question before time runs out. |
 +| It has two or more | Finish all 4 questions before time runs out. | Finish 4 questions before time runs out. |
 +
-+**What does not change:** when the panel shows, its button, the timer and how the exit ticket is graded.
++**Also:** the banner above the question, "The exit ticket is open now", until the first try.
++
++| | Today | Proposed |
++| --- | --- | --- |
++| One question | Answer all 1 question before the timer reaches zero. | Answer 1 question before time runs out. |
++| Two or more | Answer all 4 questions before the timer reaches zero. | Answer 4 questions before time runs out. |
++
++A student whose plan hides countdowns sees no timer there, so the sentence does not speak of one.
++
++**What does not change:** when the panel and the banner show, their buttons, the timer and how the exit ticket is graded.
 +
 +Held by `tests/platform/exitTicketOneQuestion.test.mjs`.
 diff --git a/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json b/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
-index 81d41a7ad..a30582dbe 100644
+index 1f3f2c9e3..6da133ae8 100644
 --- a/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
 +++ b/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
-@@ -6,6 +6,7 @@
+@@ -1,4 +1,5 @@
+ [
++{"key":"222388aad12362d6","at":"+1009","box":"a","what":"NEEDS THE OWNER'S YES: the banner for an open exit ticket says \"Answer 1 question before time runs out\", not \"Answer all 1 question before the timer reaches zero\" (notes/walk-exit-ticket-one-question.md)"},
+ {"key":"233415955119fd27","at":"+190","box":"a","what":"NEEDS THE OWNER'S YES: a Warm-Up or exit ticket that closed unanswered is not counted as done and claims no saved response (notes/closed-unanswered.md)"},
+ {"key":"42c588be2021c4b3","at":"+1152","box":"a","what":"NEEDS THE OWNER'S YES. F5: the closing tag of the first chooser"},
+ {"key":"4dc7484b891c29f6","at":"+1052","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
+@@ -7,6 +8,7 @@
  {"key":"6246aae001f8d646","at":"+1253","box":"a","what":"NEEDS THE OWNER'S YES. F5: the closing tag of the first chooser"},
  {"key":"66bffff8de4fc5c9","at":"+1017","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
  {"key":"6ae53f2b5d4ab0b6","at":"+1634","box":"a","what":"owner's yes to Q342, 23 December: plain words instead of a code word when the connection drops (notes/connection-lost-words.md)"},
@@ -31,7 +46,7 @@ index 81d41a7ad..a30582dbe 100644
  {"key":"74f9cd94d46b85b5","at":"+898,0","box":"a","what":"The Warm-Up band no longer covers the navigator, for the owner's yes (notes/warmup-band-covers-nothing.md)"},
  {"key":"79c91b604a8ad396","at":"+78","box":"a","what":"The Warm-Up band no longer covers the navigator, for the owner's yes (notes/warmup-band-covers-nothing.md)"},
 diff --git a/src/app/student/assignmentWorkspaceView.jsx b/src/app/student/assignmentWorkspaceView.jsx
-index 26c4e36a1..91e72bd2a 100644
+index f4e040745..6d705b015 100644
 --- a/src/app/student/assignmentWorkspaceView.jsx
 +++ b/src/app/student/assignmentWorkspaceView.jsx
 @@ -668,7 +668,7 @@ export function createAssignmentWorkspaceView(
@@ -43,12 +58,21 @@ index 26c4e36a1..91e72bd2a 100644
          action: { label: `Go to the ${exitTicketInSentence}`, onClick: () => { setAssignmentStatusOpenFor(null); changeQuestion(dolSectionIndices[0]); } },
        },
        // Timed windows mean nothing in post-deadline practice.
+@@ -1006,7 +1006,7 @@ export function createAssignmentWorkspaceView(
+             <section className="mathmaster-assignment-banner" style={{ marginBottom: '16px', padding: '20px 22px', borderRadius: '14px', background: 'var(--mm-accent-soft)', border: '2px solid #9334e6', color: 'var(--mm-text)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '18px', flexWrap: 'wrap', textAlign: 'left' }}>
+               <div>
+                 <strong style={{ display: 'block', fontSize: 'calc(22 * var(--mm-px))' }}>The {exitTicketInSentence} is open now</strong>
+-                <span>Answer all {(dolState.questionIndices || [dolState.questionIndex]).length} question{(dolState.questionIndices || [dolState.questionIndex]).length === 1 ? '' : 's'} before the timer reaches zero.</span>
++                <span>Answer {(dolState.questionIndices || [dolState.questionIndex]).length} question{(dolState.questionIndices || [dolState.questionIndex]).length === 1 ? '' : 's'} before time runs out.</span>
+                 {!supportPresentation.hideCountdowns && <div style={{ marginTop: '7px', fontWeight: 900, fontSize: 'calc(18 * var(--mm-px))' }}><DOLCountdown endsAt={dolState.endsAt} /> remaining</div>}
+               </div>
+               <button type="button" onClick={() => changeQuestion((dolState.questionIndices || [dolState.questionIndex])[0])} style={{ padding: '12px 18px', border: 0, borderRadius: '10px', background: '#681da8', color: '#fff', fontWeight: 900, cursor: 'pointer' }}>Start the {exitTicketInSentence}</button>
 diff --git a/tests/platform/exitTicketOneQuestion.test.mjs b/tests/platform/exitTicketOneQuestion.test.mjs
 new file mode 100644
-index 000000000..8eaa51a71
+index 000000000..a0d0d1d0a
 --- /dev/null
 +++ b/tests/platform/exitTicketOneQuestion.test.mjs
-@@ -0,0 +1,15 @@
+@@ -0,0 +1,25 @@
 +// The phone's panel for an open exit ticket said "Finish all 1 question" (walk of the new student view, patch 10).
 +import assert from 'node:assert/strict';
 +import { readFileSync } from 'node:fs';
@@ -63,4 +87,14 @@ index 000000000..8eaa51a71
 +  assert.equal(sentence([7]), 'Finish 1 question before time runs out.');
 +  assert.equal(sentence([7, 8]), 'Finish 2 questions before time runs out.');
 +  assert.equal(sentence([7, 8, 9, 10]), 'Finish 4 questions before time runs out.');
++});
++
++test('the banner above the question does too, and names no timer, which a plan may hide', () => {
++  const lines = view.match(/^ *<span>Answer .*<\/span>$/gm) || [];
++  assert.equal(lines.length, 1, 'one sentence says it');
++  // The line's own words, with each {expression} worked out.
++  const words = (dolState) => lines[0].trim().replace(/<\/?span>/g, '')
++    .replace(/\{([^{}]+)\}/g, (_, expression) => new Function('dolState', `return ${expression};`)(dolState));
++  assert.equal(words({ questionIndex: 7 }), 'Answer 1 question before time runs out.');
++  assert.equal(words({ questionIndices: [7, 8, 9, 10] }), 'Answer 4 questions before time runs out.');
 +});
