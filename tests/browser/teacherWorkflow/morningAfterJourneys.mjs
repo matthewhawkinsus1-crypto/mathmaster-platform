@@ -105,6 +105,10 @@ for (const [width, height] of [[1366, 768], [390, 844]]) {
     await page.evaluate(openALesson);
     await page.waitForTimeout(1500);
     if (view === 'usual') {
+      // On a phone each of them is one line; a press opens the card.
+      const lines = room.locator('[data-not-started-line] > summary');
+      check(await lines.count() === (label.startsWith('phone') ? 8 : 0), `${label}: one line each on a phone, the whole card on a laptop`, String(await lines.count()));
+      for (const line of await lines.all()) await line.click();
       const said = flat(await room.innerText());
       check(/8 need a look/.test(said) && (said.match(/Has not started/g) || []).length === 8, `${label}: a lesson opens, and a student who has not started is somebody to see`, said.slice(0, 300));
       check(!/Disconnected/.test(said), `${label}: yesterday's record is still not today's`, said.slice(0, 300));

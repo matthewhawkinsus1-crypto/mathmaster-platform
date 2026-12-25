@@ -939,6 +939,11 @@ jobs:
         env:
           PLAYWRIGHT_MODULE: playwright
         run: node tests/browser/teacherWorkflow/leftTheLessonJourneys.mjs
+      - name: On a phone, one who has not started is one line
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+        run: node tests/browser/teacherWorkflow/notStartedIsOneLineJourneys.mjs
       - name: An administration answer is on the screen
         if: ${{ !cancelled() }}
         env:
