@@ -139,3 +139,9 @@ test('Pre-Flight offers no Honors build button, and says in plain words what a t
   assert.match(modal, /onClick=\{copyHonorsDepthRepairRequest\}/);
   assert.match(modal, /onClick=\{pasteHonorsDepthResult\}/);
 });
+
+test('the amount held is the right amount, worked out by hand', async () => {
+  // 3,000 letters are 1,000 tokens, plus 3,000 for the fixed instructions, at 3 millionths of a dollar: 12,000.
+  // The longest answer is 30,000 tokens at 15 millionths: 450,000. Together 462,000, which is 46.2 cents.
+  assert.equal(await assignmentAiReserveMicros(3000), 462_000);
+});

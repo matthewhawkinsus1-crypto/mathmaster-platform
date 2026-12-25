@@ -12,7 +12,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 
 import { buildAuthoringContract } from '../../src/platform/contract/authoringContract.js';
-import { AUTHORING_INTENT_V5_ACTIONS } from '../../src/platform/contract/authoringIntentV5Core.js';
+import { AUTHORING_INTENT_V5_ACTIONS } from '../../src/platform/contract/authoringIntentV5.js';
 import { ACTIVITY_ROLES } from '../../functions/shared/activityPolicies.mjs';
 import { NO_CALCULATOR_COURSES } from '../../functions/shared/courseCalculatorRule.mjs';
 import { executableSource } from './helpers/sourceContract.mjs';

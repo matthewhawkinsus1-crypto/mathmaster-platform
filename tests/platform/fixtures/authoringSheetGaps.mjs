@@ -12,8 +12,11 @@
 
 /** Names the compiler takes that the sheet's list of actions leaves out. */
 export const ACTIONS_NOT_LISTED = Object.freeze({
-  TO_SAY: ['analyzeGraph', 'findAsymptote', 'findAxisOfSymmetry', 'findZeros', 'matchFigures', 'readTable', 'stateDomain', 'stateRange'],
-  NOT_FOR_AI: { stepAlgebra2: 'A tool, not something a student does. The action is solveStepByStep.' },
+  TO_SAY: ['findAsymptote', 'findAxisOfSymmetry', 'findZeros', 'matchFigures', 'readTable', 'stateDomain', 'stateRange'],
+  NOT_FOR_AI: {
+    analyzeGraph: 'It names no feature, so it asks the student nothing. The author names the feature, such as findVertex.',
+    stepAlgebra2: 'A tool, not something a student does. The action is solveStepByStep.',
+  },
 });
 
 /** Actions the sheet names in its list and nowhere else: no field, no example. */
@@ -25,7 +28,7 @@ export const ACTIONS_ONLY_LISTED = Object.freeze([
   'connectRepresentations', 'constructLine', 'dividePolynomial', 'exponentialLogBridge', 'factorPolynomial', 'findInverse',
   'findMissingTerm', 'findRepresentationMismatch', 'findSequenceTerm', 'findXIntercepts', 'fitDataModel', 'fractionAnswer',
   'graphSystem', 'interpretExpressionMeaning', 'interpretPointInContext', 'investigateFunction', 'longDivision',
-  'matchGraphsToStories', 'modelingLab', 'multiplyPolynomials', 'partialSum', 'plotSequence', 'predictFromModel',
+  'matchGraphsToStories', 'modelingLab', 'multiplyPolynomials', 'operateOnFunctions', 'partialSum', 'plotSequence', 'predictFromModel',
   'proveConstantRate', 'rowReduce', 'solveExponential', 'solveInequality', 'solveInequalitySystem', 'solveLiteral',
   'solveLogarithmic', 'solveRadicalEquation', 'solveSystem', 'sortIntoCategories', 'sortIntoOwnGroups', 'stateOrderedPair',
   'writeExplicit', 'writeGraphStory', 'writeInterval', 'writeRecursive',
