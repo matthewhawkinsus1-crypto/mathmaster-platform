@@ -4,6 +4,7 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
+| **On main:** solver lane, QUESTION-DIALOG-AFTER-LEAVING `7cfd30dd199f…`, tree `7e3fa8cbcdd9`: lost work on main | **TAKE**, once the lane's test counts, first load and browser jobs are in. It mends the fault in the row below; no word or look changes |
 | **On main:** solver lane, START-OVER-ASKS-IN-OUR-DIALOG, second cut `73a1c36a15c6…`, tree `0d6be92ae6af` | **My first change is in. TAKE**, once the owner has said which word the other button has, "Keep my work" (his yes so far) or "Cancel" (as built), and the lane's jobs are green. Replaces `860ebfbd5648` |
 | **A fault on main, driven:** "Start this question over?" (`src/QuestionEngine.jsx`) | A student who leaves the question while it asks, and then presses Start over on the dialog that stays, comes back to a cleared question. Both student views |
 | **On main:** chance failures, private-controls-says-what-a-page-that-never-opened-showed `566ca184d98d…`, tests only, tree `db7450367d05` | **TAKE.** It does not cure the chance failure and says so: it makes the next one readable. Nothing is retried or loosened |
@@ -170,6 +171,18 @@ Seen in local builds with made-up data, at 1366x768, drawn in Inter. Newest firs
 | The same screen, after one scroll | Slices of the page show between the top bar, the question bar and the pinned task: half of "Transformations Lab" and half of the "Open Work View" button | yes | student | not known | the same |
 | Transformations Lab after a wrong Submit (one-question test page, not the app) | Two messages under each other say the same thing: "Not yet", then "Not quite" in a red box | no | student | `src/tools/transformations/TransformationsLab.jsx`, `feedbackBlock`; the red box's file is not known | one made-up match question |
 | Transformations Lab, Grab the Graph on, as the question opens | The names "vertex" and "arm" sit on the axis numbers and the target line | no | student | `src/tools/transformations/grab/GrabTheGraph.jsx`, `place` in `handle` (on the lane's branch) | the same |
+
+## A question's dialog, answered after the student has left it: TAKE
+
+**Covers:** branch `claude/lane-solver-anywhere-design` at `d9c9d6362`, `slice-patches/QUESTION-DIALOG-AFTER-LEAVING.patch`, sha256 `7cfd30dd199f95ad0639e365ffd99081f517c6ad7e9bf3f508468286a607baf1`, on main `bbd2fce5a9fd`. My tree `7e3fa8cbcdd9`, the lane's; `4cd7d9404e68` on `ec2d0ec5700a`. Ledger 0. One app file, `src/QuestionEngine.jsx`.
+
+- **What changes:** "Start this question over?", "Start this question fresh?" and "Start a new problem?" each look again, after the answer, at whether this question's work is still the one on the page. Starting over also looks at whether the question is still open. Answered on the question, each does what it did.
+- **Comparing the work, not only the screen, is right:** My Math Path keeps one screen and puts the next question in it. Places that keep no saved work (Live Challenge, the demo, the teacher's preview) go on as before.
+- **What the lane asked me to break: the same question drawn again while the dialog is open.** Redrawn on the same screen: Start over works. Left and come back to, so that it is a new screen, with the dialog still open over it: Start over closes the dialog and clears nothing, and the step is there. I drove that in both student views, laptop and phone. The student may wonder why nothing happened; pressing it again works. That is the safe way round.
+- **Six breaks of mine, each red:** each of the three guards taken out, the check that it is open, the clean-up, and remembering only the first question.
+- **In a browser,** outside addresses refused, both student views, laptop and phone: the lane's `leftasking` with my two steps in it, all green. Main's own code fails it: see the fault below, which I had driven myself.
+
+Its unit test with the order test: 17 of 17. Not run: first load, the lane's 268 near test files, its browser jobs. #1005 changes the same file, so it may need another cut once that lands.
 
 ## "Start over" in the app's dialog, second cut; and the same gap on main
 
