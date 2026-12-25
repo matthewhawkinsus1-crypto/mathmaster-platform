@@ -2,6 +2,16 @@
 
 Branch `claude/lane-coordinator-reports-design`, from `main` at `3c11bfcef`. Reports to the lanes lead. Newest first.
 
+## 25 December 2026, 22:02 UTC: both second-school patches have run; they wait only for the owner (N31, N32)
+
+`SECOND-SCHOOL-TRUE-WORDS` (`dd827b9b89df`) and `READINESS-FITS-A-MIDDLE-SCHOOL` (`2d924d54173b`) together on `92c7fee40ce2`, tree `78cbae9eb9d5`, rig `308fa23a5` with the made-up administrator:
+
+- **CI browser jobs:** 4 asked, 4 ran, 4 pass: `polish-screens`, `teacher`, `teacher-new-view`, `browser-accessibility-new-teacher-view`.
+- **First load,** by content with names held still: sign-in 0, Student Home 3 bytes fewer, Teacher Home 3 fewer. Lint 0.
+- **The walk again,** the teacher harness with its made-up data changed to a middle school, new view, at 1366 by 768 and at phone size, once with no work and once with one student's: Readiness shows Students and Students with supports and no exam cards. No page says "working on this now" or "steady at now".
+- **Still on that walk:** "Could not load weekly Path completions" in the console, from the harness's own stand-in for the server; and my script's press on the TEKS Pathway tab, which looks for an older name, so that tab was not opened.
+- **Not run on this cut:** the emulator suites, `tests/tools`, Safari, Firefox.
+
 ## 25 December 2026, 21:31 UTC: EV-1 is row 37; one more job asked for
 
 **The lanes lead:**
