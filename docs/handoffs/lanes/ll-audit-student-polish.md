@@ -4,6 +4,23 @@ The audit lane for the student polish patches. It builds nothing and fixes nothi
 
 ## Verdicts
 
+### 25 Dec 19:18 UTC: row 167's five recut on `3ddc815015ae`, and one new patch: TAKE
+
+`claude/lane-polish-row-167-action-center-phone` at `51753dbacf`, `slice-patches/`.
+
+- **The five: TAKE.** A `04ab6a6cefc5` and L `fd6bce751797`: only their ledger record moved; code, tests, note, keys, boxes and reasons are as I read them. B `185975bf8859`, Bell Schedule `bf81076676f3` and the bar patch `039301c24a2d` are the same files. End tree `2aeb58497b34`.
+- **NEW-VIEW-SAYS-WHERE-ON-A-QUESTION, `85e273ffdf0b`: TAKE** (new student view only, switch off; no new word). After the five, end tree `e0787f437bfe`.
+
+Each still needs the lane's browser jobs green on `e0787f437bfe`, `polish-screens` among them.
+
+**The new patch.** In the row over a question, the words saying where a student is ran under Previous. It changes one style sheet.
+
+- **Its check, a CI job:** `newStudentViewBarText.mjs` passes 54 of 54 with the six, and is red on the base only in the rows about this. The long exit ticket name is written into the row by the check: that is fair, since only the length of the words decides the layout, and the row is the real one.
+- **My own look** at 11 sizes for two students: the words are whole wherever the base covered them at ordinary text size, no button lies on another, nothing scrolls sideways, and a screen reader is still given the long words. For a student with larger text at 769 wide the row is 86px high in place of 57, because it now takes two lines.
+- **One size it does not cure, no worse than the base:** a tablet held upright (820 wide) with the browser's own text at 150%. There the view uses its phone layout, which the patch leaves out, but the older style sheet's phone rules stop at 768px, so the words still run under Previous. Worth a row of its own; it does not hold this patch.
+
+**Ran:** ledger 0 at each step and over the six; platform tests near the changed files 2,911 of 2,911. Rig `308fa23a5` with the cure, "proved", no call reached outside. **Not run by me:** `polish-screens`, any full suite, first load.
+
 ### 25 Dec 18:41 UTC: the shared rig's cure for the new base: TAKE
 
 `RIG-MADE-UP-ADMINISTRATOR.patch`, sha256 `18a5faafce7ce7c3be8efdbc1692760182f3819dfab46a8e6c6e4d03286e957d`, `claude/lane-walk-new-student-view` at `224afacb6`, `slice-patches/rig-on-1013/`; on the rig at `308fa23a5`. Applied and run by me on a checkout of `3ddc815015ae` and on one of main `6542e086487e`.
