@@ -2,6 +2,23 @@
 
 Newest first. Branch `claude/lane-recovery-turn-in-build`. Each entry names its own base.
 
+## 2026-12-25, 22:44 UTC: every held file on the third set (`1d0c8fcc1c88`, tree `8ef06aa10ad9`)
+
+Two files met another change in a ledger record and are cut again, in `slice-patches/on-1015-1d0c8fcc1/`. No product, test or note line of either differs (compared line by line, ledger records aside). The rest apply unchanged. Ledger exit 0 for each step and for the first three together from the base; order test 14 of 14.
+
+| File | sha256 | Tree on `1d0c8fcc1c88` |
+| --- | --- | --- |
+| **O80, CUT AGAIN** (record of `QuestionEngine.jsx`) | `68f3bab9b94901922b1fc9cd5abf742f06af0e03e0c86582d724007e81d7c4c0` | `cb4d1dfa2337` |
+| Test-only for O80, unchanged, after it | `0d5a87f3214b2899faebbc13fe9e13753edf1d935dc5f2fc6faa373281ddb452` | `a531fb92cfb6` |
+| Phone, third form, unchanged, after both | `9b9528bceda6b06083b9d59a18bc5666aa3485ef635cc63d4a2b7b114feaf82c` | `e7c25dbdf107` |
+| **Plain Recovery words, CUT AGAIN** (record of `LessonPreflightModal.jsx`) | `be1d796ce6a6a96d1c592ce36eb023f2234546a986bc19cf7799ec4c8da15c4b` | `4daf94fe075a` |
+| Who is working now, unchanged (`on-1013-3ddc81501/`) | `5b36523844b6` | `09f14fb5a6a3` |
+| Gradebook words, unchanged (`on-1013-3ddc81501/`) | `7a4d494c2446` | `7bd190c4ffa0` |
+| Sign-in asks first, unchanged, after the top-twenty lane's `6a3e619d6f07` (alone `ae9b7cd4aa92`) | `374fd5320529` | `07aeb3eb5460` |
+
+- **Phone patch, third form, so far** (tree `792c2f0e0348`, on `28507a816231`): lint, build 0; first load nothing added; related tests 4,446 of 4,446, exit 0. `teacher` and `polish-screens` running since 22:37 UTC, then `pass3-student-journeys`.
+- **Queued after it:** O80 on `cb4d1dfa2337`: lint, build, first load, related tests, `teacher`, `polish-screens`. The third set changes `QuestionEngine.jsx` too, so this is run and not assumed. Until then O80 on this base has only its ledger and near tests.
+
 ## 2026-12-25, 22:34 UTC: audit one: TAKE on the phone patch, third form, on the owner's yes
 
 `9b9528bceda6`, trees `792c2f0e0348` on `28507a816231` and `127301c695f1` on `a76f6c2ec6d0`. Its near tests 3,378 of 3,378, and the journeys 6 of 6 at both sizes. **It still waits for** the owner's answer to N56 and for this lane's own related tests and three browser jobs on this form (started again at 22:22 UTC after a restart of the machine).
