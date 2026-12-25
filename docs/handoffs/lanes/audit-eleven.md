@@ -10,6 +10,7 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 
 | Patch | sha256 | Base | Tree | Verdict |
 | --- | --- | --- | --- | --- |
+| #1015, the third set, three commits more: `e88b05442d71..1d0c8fcc1c88` (asked by the integrator) | WEEKLY-PATH-NAMES-LAST-FIRST `c53d63677975…` (mine); NOT-SENT-YET and PRACTICE-NOT-CHECKED are audit nine's | `e88b05442d71` | `8ef06aa10ad9` (read here) | **TAKE for the joining.** The weekly path commit has the lines I took. NOT-SENT-YET puts `toastInfo` into five control creators; each creator's parameters and its one call in `App.jsx` (and the one test that calls a creator) are in the same order. No record lost in the two joined ledger files. 545 unit test files, 5,743 of 5,743. Ledger 0, lint 0 (hundred-and-twenty-third round) |
 | #1014's new head `a76f6c2ec6d0` (one browser test more) and the third set's new head `e88b05442d71` (asked by the integrator) | n/a | `28507a816231` and `449684382f2a` | `696029594ccb` and `cc4bbafd5d65` (read here) | **TAKE, both.** #1014: 7 lines added to `testInClassJourneys.mjs`; the journey passes here, and with the phone fold taken out of the program three checks are red. Third set: the data map written again (its own check fails on the head before and passes now), and a merge of that same test change that is the automatic merge (hundred-and-twenty-second round) |
 | The third joined set, first part, `claude/pr-third-set-next`: what the joining could have broken (asked by the integrator) | head `449684382f2a` | the second set's head `28507a816231` | `fcad931debb5` (read here) | **TAKE for the joining.** 25 commits in a line, no merge. The Live Challenge part is the lane's newest cut (`d974ab974`), tree `0f468861d190` by my own apply; it differs from what I read only in two browser-test files, and that check passes here. Four test names gone, each replaced. Rules: `heldEvidenceEvents` and `questionRepairs` only, the same in the district draft. A repair does not release a held answer. 630 unit test files: 6,948 of 6,950, the two red also red on the base. Ledger 0, lint 0. One thing for the lanes: a repair empties a record but leaves its evidence, held or not (hundred-and-twenty-first round) |
 | The second joined set, one more: `692792e8d1e6..28507a816231`, the Work View rail's Submit is off when nothing is entered (asked by the integrator; two program lines, the integrator's) | head `28507a816231` on `claude/pr-second-set-next` | `692792e8d1e6` | `5510b7af0109` (read here) | **TAKE.** Two program lines and one test. No tool's own Check carries `aria-disabled` for another reason, and none is a focus-safe button. No loop: the observer's read changes state only when the words or the off state change. Each line put back turns the test red. Ledger 0, lint 0. **One note:** the rail's Submit, now off, is skipped by Tab; the tool's own Submit is still reached and still says why (hundred-and-twentieth round) |
@@ -7698,6 +7699,33 @@ The second commit merges #1014's test change; it is exactly the automatic merge,
 same as in #1014. Ledger 0. **TAKE; my word of the round before stands on this head.**
 
 **Not checked:** anything else on either head since my last rounds; a full suite.
+
+## Hundred-and-twenty-third round, 25 December: #1015, three commits more
+
+Asked by the integrator: `e88b05442d71..1d0c8fcc1c88`, tree `8ef06aa10ad9`, three commits in a line. Ledger
+from the head before 0; lint 0.
+
+- **WEEKLY-PATH-NAMES-LAST-FIRST.** Outside the ledger records the commit has exactly the lines of the patch
+  I took (`c53d63677975…`).
+- **NOT-SENT-YET beside the rest of `App.jsx`.** Its change in `App.jsx` is one more argument, `toastInfo`,
+  in three calls. That is where a slip would not show in git, so I matched all five control creators it
+  touches against their callers: each has one call in `App.jsx`, in the same order as its parameters, and
+  the one test that calls a creator directly was changed with it. `toastInfo` is in scope there. The lines
+  are far from Live Challenge file 6's leave-asks-first and from the question repair, which goes through a
+  server call and not through these writes. `sayIfNotSent` passes the write through unchanged.
+- **PRACTICE-NOT-CHECKED.** No file shared with another part of this set but `MyMathPathApp.jsx`, where git
+  joined the lines without a stop.
+- **The two joined ledger files** (`App.jsx.json`, `MyMathPathApp.jsx.json`): no record of the head before
+  is gone.
+- **Test names:** none removed; seven added.
+
+**Tests.** Every platform test file the three commits change or that names a file they change: 545 files,
+5,743 tests, all pass.
+
+**TAKE for the joining.**
+
+**Not checked:** NOT-SENT-YET and PRACTICE-NOT-CHECKED against audit nine's files; first-load bytes of the
+three; a browser; the emulator; a full suite.
 
 ## A standing step from 23 December: workflow files must parse and keep their jobs
 
