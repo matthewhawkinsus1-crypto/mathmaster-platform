@@ -2,6 +2,19 @@
 
 Branch `claude/lane-safari-firefox-new-views`. Made-up demo school only, sealed rig (`claude/lane-safari-firefox-walk` @ 308fa23a5), CI's fonts. Newest first.
 
+## 2026-12-25, 20:02 UTC: FOUR ARE IN THE SECOND JOINED SET; THE OTHER TWO CUT ON IT
+
+**In `claude/pr-second-set-25-december` at `92c7fee40ce2`:** SAFARI-ROW-PRESS, IPHONE-BOX-ZOOM, TEACHER-RAIL-SCROLLS and ATTENDANCE-NO-DAY-TO-COME. Their files and tests are there as I cut them, but for `StudentNextAssignments.jsx`, where another lane's late-answers lines stand beside mine; the row's press is as I wrote it.
+
+**Still to land, in `slice-patches/on-second-set/`,** cut on that base. Only their ledger records are cut again; code and tests are line for line what the audit took.
+
+| Patch | sha256 | Tree after, alone |
+|---|---|---|
+| `SAFARI-KEEPS-THE-DOWNLOAD.patch` | `9ae72bf613118a245c113f87a977b3192c9cef81efe8633b0555804aec53c369` | `5e6d1da15c40` |
+| `SAFARI-DRAG-SELECTS-NO-WORDS.patch` | `1e4860baa07a98705efb8720915fad906e89465131ef1ac7f7393c0c30797c84` | `15658c91d57b` |
+
+Both together: tree `b1e14e818e8e`. Ran there: ledger from the base, exit 0; lint, exit 0; eight test files, 50 of 50. **NOT READY:** the near platform tests run again there. Of the 15 browser jobs, 5 passed on `a76dcb98a92a` (`pass3-live-challenge-shell`, `student-runtime-2`, `-3`, `-4`, `pass3-student-screens-2`), `pass3-secure-screens` finishes there, and the other 9, `polish-screens` among them, run on `b1e14e818e8e`. First load is not measured again on this base.
+
 ## 2026-12-25, 18:29 UTC: CUTS FOR THE NEW BASE, #1013's head `3ddc815015ae`
 
 By the integrator's order. In `slice-patches/on-1013/`. The cuts one folder up are for `main` and stay as they were.
