@@ -63,7 +63,7 @@ for n in sys.argv[2:]:
             cur=sorted([x for x in cur if x['key'] not in gone],key=lambda x:x['key']);os.makedirs(os.path.dirname(T+'/'+f),exist_ok=True)
             open(T+'/'+f,'w').write('[\n'+',\n'.join(json.dumps(x,ensure_ascii=False,separators=(',',':')) for x in cur)+'\n]\n');g('add',f)
         subj=re.search(r'^Subject: (?:\[PATCH[^\]]*\] )?((?:.|\n )*)',open(p).read(),re.M).group(1).split('\n\n')[0].replace('\n','')
-        g('commit','-q','-m',f"{subj}\n\nCut again on main {M[:12]}; its ledger records joined with main's.\n\nClaude-Session: https://claude.ai/code/session_01L3q7PNrjX5RPPPVm3uWqWv")
+        g('commit','-q','-m',f"{subj}\n\nCut again on {M[:12]}; its ledger records joined with main's.\n\nClaude-Session: https://claude.ai/code/session_01L3q7PNrjX5RPPPVm3uWqWv")
         if True:
             _,x=ledger(M,n);G=re.findall(r'^GONE: (\S+) (.+?) \[(\w+)\]',x,re.M);N=re.findall(r'^NO BOX: (\S+) (.+?) \[(\w+)\]',x,re.M)
             if G or N:

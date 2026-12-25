@@ -1,0 +1,163 @@
+From f055716f5d8ca3500e526d3e41c35e2bdc135d59 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 18:31:40 +0000
+Subject: [PATCH] Live Challenge says when an answer is not correct
+
+Cut again on main 070f220c27a8; its ledger records joined with main's.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNrjX5RPPPVm3uWqWv
+---
+ ...dent-screens-live-challenge-not-correct.md | 16 ++++++++++++++
+ .../LiveChallengeStudent.jsx.json             |  3 +++
+ .../liveChallenge/LiveChallengeStudent.jsx    |  6 +++---
+ tests/browser/liveChallengeChoiceKeyboard.mjs | 21 +++++++++++++++++++
+ .../platform/liveChallengeGameRender.test.mjs |  7 ++++++-
+ 5 files changed, 49 insertions(+), 4 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/student-screens-live-challenge-not-correct.md
+
+diff --git a/docs/plans/switch-ledger/notes/student-screens-live-challenge-not-correct.md b/docs/plans/switch-ledger/notes/student-screens-live-challenge-not-correct.md
+new file mode 100644
+index 000000000..c96406bc2
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/student-screens-live-challenge-not-correct.md
+@@ -0,0 +1,16 @@
++# Live Challenge says when an answer is not correct (lane: polish student screens, walk row 109)
++
++Box **a**, a visible change with no switch. **Waits for the owner's yes.**
++
++**Where:** Live Challenge, a student's own result after a wrong answer.
++
++| | Today | Proposed |
++| --- | --- | --- |
++| Nothing right | 0% credit | Not correct |
++| Part right | 60% credit | 60% credit |
++
++The line of points under it stays as it is: "+0 points · Total 1,146". "Not correct" is what the end-of-game recap already says for the same round.
++
++**What does not change:** a right answer, the points, the standings, and the projector.
++
++Held by `tests/browser/liveChallengeChoiceKeyboard.mjs`; the words by `tests/platform/liveChallengeStudentModels.test.mjs`.
+diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json
+index 9a5036645..d685e4b9c 100644
+--- a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json
++++ b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json
+@@ -1,9 +1,11 @@
+ [
+ {"key":"01cec65e1a0965b6","at":"+643","box":"a","what":"NEEDS THE OWNER'S YES. F12: the ring on Read aloud is white on the banner (WCAG 1.4.11)"},
++{"key":"034248c7b7065fe6","at":"+514","box":"a","what":"NEEDS THE OWNER'S YES: \"Not correct\" in place of \"0% credit\" (notes/student-screens-live-challenge-not-correct.md)"},
+ {"key":"04100f1c8c6c18bc","at":"+288,2","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
+ {"key":"12afdfe82ec5a6e2","at":"+33","box":"a","what":"NEEDS THE OWNER'S YES. F24: the import"},
+ {"key":"147d611800ec21df","at":"+604,18","box":"a","what":"NEEDS THE OWNER'S YES. F12: the ring on Read aloud is white on the banner (WCAG 1.4.11)"},
+ {"key":"1d532f9674120f3c","at":"+649","box":"d","what":"A Pace Race with no deadline names its clock by the time elapsed, as it shows, not '0 seconds left' (screen readers); a timed round is as it was. Test: tests/platform/liveChallengePaceRaceClockName.test.mjs."},
++{"key":"1fa441c4d2fe6724","at":"+17","box":"a","what":"NEEDS THE OWNER'S YES: \"Not correct\" in place of \"0% credit\" (notes/student-screens-live-challenge-not-correct.md)"},
+ {"key":"226409f87d5f4e79","at":"+989","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
+ {"key":"286b7c9f3dadfca1","at":"+1571","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
+ {"key":"2bb810863319c56d","at":"+776","box":"a","what":"NEEDS THE OWNER'S YES. F10: the time-up card uses the shared words, takes focus only if it was lost, and is spoken by the status line"},
+@@ -17,6 +19,7 @@
+ {"key":"8ca78a531d0d743b","at":"+1275","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
+ {"key":"a42aa1fd4aa62ec1","at":"+974","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
+ {"key":"d170d85815871065","at":"+16","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
++{"key":"d7fce33d202da2eb","at":"+615","box":"a","what":"NEEDS THE OWNER'S YES: \"Not correct\" in place of \"0% credit\" (notes/student-screens-live-challenge-not-correct.md)"},
+ {"key":"d8c03d71dc271bef","at":"+1003","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
+ {"key":"e49e5e694cb2ee1c","at":"+244,2","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
+ {"key":"e4f1f37cc095642d","at":"+1023","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
+diff --git a/src/components/liveChallenge/LiveChallengeStudent.jsx b/src/components/liveChallenge/LiveChallengeStudent.jsx
+index 0e719452f..7eba97bd0 100644
+--- a/src/components/liveChallenge/LiveChallengeStudent.jsx
++++ b/src/components/liveChallenge/LiveChallengeStudent.jsx
+@@ -15,7 +15,7 @@ import { speakAloud, speechAvailable, stopSpeaking } from '../../platform/langua
+ import { projectionBoardRows, rewardSummaryLines, roundResultsView, scorePresentation, standingsRows } from '../../platform/liveChallenge/challengeStandingsModel.js';
+ import { deviceRoomKey, isAnotherStudentsKey } from '../../platform/liveChallenge/challengeDeviceKeys.js';
+ import { readLastSeenRound, roundsClosedWhileAway, seenRoundOf, missedRoundsNotice, writeLastSeenRound } from '../../platform/liveChallenge/challengeMissedRounds.js';
+-import { normalizeMatchRecap, recapHighlights, withOwnAnswers } from '../../platform/liveChallenge/challengeRecapModel.js';
++import { normalizeMatchRecap, recapHighlights, recapRoundResult, withOwnAnswers } from '../../platform/liveChallenge/challengeRecapModel.js';
+ import { keepOwnAnswer, recallOwnAnswers } from '../../platform/liveChallenge/challengeOwnAnswers.js';
+ import { readStoredChallengeResult, readStoredPendingAnswer } from '../../platform/liveChallenge/challengeRoundStore.js';
+ import { roomShowsFullStandings } from '../../../functions/shared/liveChallengePrivacy.mjs';
+@@ -516,7 +516,7 @@ export function ChallengeRound({
+         expired: false,
+         message: grading.isCorrect
+           ? `${grading.comebackBonus > 0 ? 'Comeback! ' : grading.secondChance ? 'Second chance · ' : ''}Correct · +${grading.pointsAwarded} points`
+-          : `${Number(grading.scorePercent) || 0}% credit · +${Number(grading.pointsAwarded) || 0} points`,
++          : `${recapRoundResult({ ...grading, answered: true }).text} · +${Number(grading.pointsAwarded) || 0} points`,
+       };
+     } catch (error) {
+       const outcome = classifyAnswerRefusal(error);
+@@ -612,7 +612,7 @@ export function ChallengeRound({
+   const timeUpWords = !expired || answerRecorded ? '' : liveShell
+     ? (lockedLong ? 'Time is up. Still counting everyone’s answers — this can take up to a minute. Keep this screen open.' : 'Time is up! The results are coming.')
+     : 'Time is up. Wait for your teacher to start the next round.';
+-  const resultWords = !result ? '' : result.isCorrect ? 'Correct!' : `${Number(result.scorePercent) || 0}% credit`;
++  const resultWords = !result ? '' : result.isCorrect ? 'Correct!' : recapRoundResult({ ...result, answered: true }).text;
+   const comebackWords = result?.comebackBonus > 0 ? `Comeback! You missed the last one and got this one. +${result.comebackBonus}` : '';
+   const secondChanceWords = result?.secondChance && result.recoveryPoints > 0 ? `Second chance — you got points back on this one. +${result.recoveryPoints}` : '';
+   const pointsWords = !result ? '' : perRoundScoring
+diff --git a/tests/browser/liveChallengeChoiceKeyboard.mjs b/tests/browser/liveChallengeChoiceKeyboard.mjs
+index f5b3b042e..2895ed9a5 100644
+--- a/tests/browser/liveChallengeChoiceKeyboard.mjs
++++ b/tests/browser/liveChallengeChoiceKeyboard.mjs
+@@ -24,6 +24,7 @@
+  * Exits non-zero on any failed check. Nothing leaves localhost.
+  */
+ import { SCREENS, VIEWPORTS } from './accessibilityCertification.mjs';
++import { screenshotKeepingTouch } from './support/touchEmulation.mjs';
+ 
+ const ORIGIN = process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188';
+ // The room's part of the key names the student too (challengeDeviceKeys.js);
+@@ -178,6 +179,26 @@ for (const viewport of VIEWPORTS) {
+   }
+ }
+ 
++// A WRONG ANSWER SAYS SO (polish walk, row 109). The round's result as this device keeps it, on the round it is of: a
++// refresh draws it from there (challengeRoundStore.js), so it is the same card a student gets when the server answers.
++for (const viewport of VIEWPORTS) {
++  const context = await browser.newContext({ viewport: { width: viewport.width, height: viewport.height }, isMobile: Boolean(viewport.isMobile), hasTouch: Boolean(viewport.hasTouch), reducedMotion: 'reduce' });
++  await context.route('**/*', (route) => (/^(https?|wss?):\/\/(localhost|127\.0\.0\.1)[:/]|^(data|blob):/.test(route.request().url()) ? route.continue() : route.abort()));
++  const page = await context.newPage();
++  try {
++    await screen.open(page, { app: ORIGIN });
++    await screen.scenes[0].run(page, { app: ORIGIN }, { first: false });
++    await page.evaluate(() => window.localStorage.setItem('live-challenge-result-a11y-room~910002-0-1', JSON.stringify({ isCorrect: false, scorePercent: 0, pointsAwarded: 0, totalScore: 1146 })));
++    await screen.scenes[1].run(page, { app: ORIGIN }, { first: false });
++    const words = (await page.locator('main, #root').first().innerText()).replace(/\s+/g, ' ');
++    check(viewport.id, 'a wrong answer says "Not correct"', /Not correct \+0 points · Total 1,146/.test(words) && !/0% credit/.test(words), words.match(/.{0,40}\+0 points.{0,30}/)?.[0] || words.slice(0, 200));
++    if (process.env.ARTIFACTS_DIR) await screenshotKeepingTouch(page, { path: `${process.env.ARTIFACTS_DIR}/live-wrong-${viewport.id}.png`, fullPage: true });
++  } catch (error) {
++    check(viewport.id, 'the round with a wrong answer opened', false, error.message.split('\n')[0]);
++  }
++  await context.close();
++}
++
+ await browser.close();
+ if (failures.length) {
+   console.error(`\n${failures.length} check(s) failed:`);
+diff --git a/tests/platform/liveChallengeGameRender.test.mjs b/tests/platform/liveChallengeGameRender.test.mjs
+index fc2cce61b..ff4fd6642 100644
+--- a/tests/platform/liveChallengeGameRender.test.mjs
++++ b/tests/platform/liveChallengeGameRender.test.mjs
+@@ -2,6 +2,7 @@ import test from 'node:test';
+ import assert from 'node:assert/strict';
+ import { readFileSync, readdirSync } from 'node:fs';
+ import { fileURLToPath } from 'node:url';
++import { recapRoundResult } from '../../src/platform/liveChallenge/challengeRecapModel.js';
+ 
+ const read = (rel) => readFileSync(new URL(rel, import.meta.url), 'utf8');
+ 
+@@ -69,9 +70,13 @@ test('a grading result missing a number cannot throw inside a live round', () =>
+   // to answer, for this round and every one after it.
+   assert.doesNotMatch(student, /result\.totalScore\.toLocaleString\(\)/);
+   assert.match(student, /\(Number\(result\.totalScore\) \|\| 0\)\.toLocaleString\(\)/);
+-  for (const field of ['pointsAwarded', 'scorePercent', 'basePoints', 'speedBonus', 'streakBonus']) {
++  for (const field of ['pointsAwarded', 'basePoints', 'speedBonus', 'streakBonus']) {
+     assert.match(student, new RegExp(`Number\\(result\\.${field}\\) \\|\\| 0`), `${field} must be read defensively`);
+   }
++  // The score is worded by the recap's own rule, which reads a missing or unreadable number as nothing earned.
++  assert.match(student, /recapRoundResult\(\{ \.\.\.result, answered: true \}\)\.text/);
++  assert.match(student, /recapRoundResult\(\{ \.\.\.grading, answered: true \}\)\.text/);
++  for (const scorePercent of [undefined, null, '', 'x', NaN, 0]) assert.equal(recapRoundResult({ isCorrect: false, scorePercent, answered: true }).text, 'Not correct');
+ });
+ 
+ /* ---------- the harness cannot reach production ---------- */
+-- 
+2.43.0
+

@@ -843,6 +843,39 @@ Base by the lanes lead's note of 18:40 UTC: pull request #1013, commit `3ddc8150
 - 428 platform and tools test files that name a changed file, on the first cut of all twenty-four (`7dbaf65239a8`): 4,633 run, 4,631 passed, those 2 failed. On the second cut the file passes, 7 of 7; the other 427 were not run again.
 - Running: `polish-screens` and four jobs on all twenty-four, on the new head, `0259d51a73b3`.
 
+### On the second joined set, `92c7fee40ce2` (25 December, 20:15 UTC): all twenty-four apply, seven cut again for ledger records only
+
+Base by the lanes lead's note of 20:00 UTC: `claude/pr-second-set-25-december`, commit `92c7fee40ce24baabbc5dcf44386c213a37c425c`, tree `4332f4695177`. #1013 has merged (main `c87620a6588f`). **Folder `slice-patches/student-screens/on-second-set/`, one numbering for the whole lane: `approved/` 01 to 20, then `waits-for-the-owner/` 21 to 24.** It takes the place of the older folders. 17 and 18 land together. In the seven cut again, code, note and test lines are the same as before.
+
+| File | sha256 | | Tree after it |
+| --- | --- | --- | --- |
+| 01-ROW-24-YOUR-ANSWER.patch | `8f0e85e6a60ae542dcf0029dd3c47a33854784e16da39ba6c0710d1b0404f7bc` | unchanged | `3f3c2601c485` |
+| 02-ROW-246-RADICAL-FACTORS.patch | `fa65b270749c2e68115bafd0c9d5ad127116d8f35417e90191daf6d14cf2302e` | cut again, ledger records | `d19a34baec37` |
+| 03-INTERVAL-KEEPS-BOTH-ENDS.patch | `b56985893d5c43bf123b2d8369c8b93cef7dfecbeba01506d906805ad3f026f4` | unchanged | `10f36936ec25` |
+| 04-ROW-235-PATH-COULD-NOT.patch | `81375b6e167264355a9d02ff436737208889a9011870782e0508c03ec930d8c8` | unchanged | `fd8f574a9548` |
+| 05-ROW-266-TEST-NOT-TAKEN.patch | `74e09b6e55379baf9a13f1319fed645abd9fe7ef720276ec929a16373bf104b9` | unchanged | `e2a48cc14b84` |
+| 06-F57-TAB-WHILE-LOADING.patch | `48d8d8abd227bf430bdd74655a9df2f97301ac818f4859db41aa063fb6da19bf` | unchanged | `b2a423fa7963` |
+| 07-BLANK-POWER-RAISED-AFTER-INTERVAL.patch | `b198799a048aef88329176090a9a0d8af5ed221d01605f65ab4a6e004d5d01b4` | unchanged | `c086fa7308eb` |
+| 08-REWARDS-WAITING-BUTTON.patch | `714d5f27a9a7caf69f0bdbff8a4ab53d5c697d30a2ca4d644d4ff04398a39063` | unchanged | `7617444a83ea` |
+| 09-S6-PRACTICE-IN-RECOVERY.patch | `873af2e4cda873804802df2849088217ed0363f63092ce44cc5670fba8d58591` | cut again, ledger records | `0c26e768b413` |
+| 10-N96-SECTION-NAMES-WHOLE.patch | `e4e4fb2c4c4a4574abc5bba15b647601cc4c36863e5a23852faf08b23ee7b919` | unchanged | `7236ccb8da98` |
+| 11-FOCUS-ON-ONE-BOX.patch | `d11c0a62840b07f4a453cd874da6069dc6008d7b5ce72c4d0925894f07691fc6` | unchanged | `b7a775e2bb0b` |
+| 12-ROW-180-WAITING-BUTTONS.patch | `2a580fbca947dbdf6494e942f9bdf74071e6dbe664d376190fa13dd0b84a2e87` | cut again, ledger records | `cfe602f99d17` |
+| 13-PHONE-TASK-FRACTION.patch | `43249d140afb2d30b00b8288d809162c8e82e14015b278e01b0ae60e870a84e2` | unchanged | `71fe32342be2` |
+| 14-ROW-109-LIVE-NOT-CORRECT.patch | `83ce39787d514496d63b29448239f4897fd0f9cb83d1dfb6cb69a470428671b9` | unchanged | `5b521d00c35e` |
+| 15-ROW-368-PATH-SAYS-NOT-CORRECT.patch | `dc7f2fab4fe42389e45b649c0422881a1a6e7918bccb88109fd98607ba94e554` | cut again, ledger records | `1261c6495ff1` |
+| 16-ROW-23-ONE-CONTINUE.patch | `599d5331648810ba0ff07f9ece5ac16c4e8f266a436e4b14d33334a7d9b655fb` | cut again, ledger records | `7e514c9cab14` |
+| 17-PATH-MENU-AT-THE-LEFT.patch | `82a77afdff0e793caae3d42fe5a29430d760bff706935f18ad2911c7fa015aa1` | unchanged | `f71938408ae1` |
+| 18-ROW-416-PATH-TABS-ONE-ROW.patch | `1bcb14168a33dacc2b24c161f09a0aaef032755675cc32d1a6ab66ff3ce154f8` | unchanged | `48c3a3ca09e1` |
+| 19-HISTORY-NO-ANSWERS-YET.patch | `4850dd54b8a3dea85547b0154b9241d9ee46cf943919905168bcab84dee13406` | unchanged | `d65a4727ed1b` |
+| 20-ROW-212-PRACTICE-SPELLING.patch | `d31bccc86c18f684defcc4ace5fb525ed913de1aa77c5c8a81dfab68e66e6ae3` | cut again, ledger records | `3d74af3249b2` |
+| 21-WORDS-START-AT-THE-LEFT.patch | `4d723cd3c82748f06bf84d5081cf78b6988d3c45cdd4ee66f503d66e704c8c69` | unchanged | `ba8449c63488` |
+| 22-ROW-210-ROUND-NOT-DRAWN.patch | `c687f43bd5c39967aacb82b7ade691bc8699bb48b3e915beaa008f2a65429eab` | unchanged | `3fe57dcc7df3` |
+| 23-ROW-286-NO-GRAPH-PRAISED.patch | `417cd606735000fb3bae350b04df4563d40236a5fef4b3555e346104a3847a7f` | cut again, ledger records | `f097baa2f1a5` |
+| 24-ROW-261-PHONE-DIGIT-PAD.patch | `8317c03542f311722ca6be4b60b84163fd8fb6c1a094be19004fb81695da42d8` | unchanged | `c761c81f606c` |
+
+Ledger from the base in one step: 0 after 20, 0 after 24; order test 14 of 14 at both. The platform tests that name a changed file are queued on this base.
+
 ## Polish notes
 
 | where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |

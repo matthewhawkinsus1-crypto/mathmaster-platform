@@ -1,0 +1,249 @@
+From a7990b8bfeb20f692928ac977b7e17bdc3ad7aa7 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 06:46:12 +0000
+Subject: [PATCH] An interval is drawn with both its ends
+
+Found by the worksheet audit. Its brackets are MathLive's own, so no choice stands out. Waits for the owner's yes.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNrjX5RPPPVm3uWqWv
+---
+ .../notes/student-screens-interval-ends.md    | 17 +++++
+ .../switch-ledger/src/MathDisplay.jsx.json    |  4 ++
+ .../src/mathDisplayFormat.js.json             |  3 +
+ src/MathDisplay.jsx                           |  4 +-
+ src/mathDisplayFormat.js                      | 35 ++++++++++
+ tests/browser/mathSpeech.mjs                  |  8 +++
+ tests/browser/mathSpeechMain.jsx              |  3 +
+ tests/platform/intervalEndsDisplay.test.mjs   | 67 +++++++++++++++++++
+ 8 files changed, 139 insertions(+), 2 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/student-screens-interval-ends.md
+ create mode 100644 docs/plans/switch-ledger/src/MathDisplay.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/mathDisplayFormat.js.json
+ create mode 100644 tests/platform/intervalEndsDisplay.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/student-screens-interval-ends.md b/docs/plans/switch-ledger/notes/student-screens-interval-ends.md
+new file mode 100644
+index 000000000..0f27a37a4
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/student-screens-interval-ends.md
+@@ -0,0 +1,17 @@
++# An interval keeps both its ends (lane: polish student screens; found by the worksheet audit)
++
++Box **a**: a fix that students and teachers see, with no switch. **Waits for the owner's yes.**
++
++**Where:** anywhere MathMaster draws an interval written in plain text, such as the choices of a domain and range question. Seen on Inverse Linear Functions, the third Warm-Up question.
++
++| Written in the lesson | Drawn today | Proposed |
++| --- | --- | --- |
++| [0, ∞) | 0, ∞) | [0, ∞) |
++| (−∞, 1] | (−∞, 1]) | (−∞, 1] |
++| [a, b] | an unknown command, in part | [a, b] |
++
++The brackets are the same face and weight as every other bracket on the page, so no choice in a list stands out.
++
++**What does not change:** intervals already drawn rightly, what Read aloud and a screen reader say (already right), the stored answers, and the marking.
++
++Held by `tests/platform/intervalEndsDisplay.test.mjs` and `tests/browser/mathSpeech.mjs`.
+diff --git a/docs/plans/switch-ledger/src/MathDisplay.jsx.json b/docs/plans/switch-ledger/src/MathDisplay.jsx.json
+new file mode 100644
+index 000000000..cdc91be4c
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/MathDisplay.jsx.json
+@@ -0,0 +1,4 @@
++[
++{"key":"58bd3959a66187d1","at":"+101","box":"a","what":"NEEDS THE OWNER'S YES: domain and range choices such as [0, ∞) keep both brackets"},
++{"key":"d5e0dae83e7766b1","at":"+5","box":"a","what":"NEEDS THE OWNER'S YES: domain and range choices such as [0, ∞) keep both brackets"}
++]
+diff --git a/docs/plans/switch-ledger/src/mathDisplayFormat.js.json b/docs/plans/switch-ledger/src/mathDisplayFormat.js.json
+new file mode 100644
+index 000000000..406a5b67f
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/mathDisplayFormat.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"4362bb0dd7c55ceb","at":"+204,35","box":"a","what":"NEEDS THE OWNER'S YES: domain and range choices such as [0, ∞) keep both brackets"}
++]
+diff --git a/src/MathDisplay.jsx b/src/MathDisplay.jsx
+index 95266c68b..0e0795c28 100644
+--- a/src/MathDisplay.jsx
++++ b/src/MathDisplay.jsx
+@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef } from 'react';
+ import './platform/math/mathliveRuntime.js';
+ import { ensureMathElementRenders } from './platform/math/ensureMathElementRenders.js';
+ import { stackDivisions } from '../functions/shared/stackDivisions.mjs';
+-import { braceScriptGroups, latexEllipsis, latexFunctionNames, resolveMathDisplayFormat, unicodeSubscriptsToMathMarkup, unicodeSuperscriptsToMathMarkup } from './mathDisplayFormat.js';
++import { braceScriptGroups, intervalEndsToMathMarkup, latexEllipsis, latexFunctionNames, resolveMathDisplayFormat, unicodeSubscriptsToMathMarkup, unicodeSuperscriptsToMathMarkup } from './mathDisplayFormat.js';
+ import { mathSpeechLabel } from './platform/language/mathSpeechLabel.js';
+ import { SR_ONLY_STYLE } from './ui/srOnly.js';
+ 
+@@ -98,7 +98,7 @@ export default function MathDisplay({
+   // In LaTeX a bracketed exponent raises the bracket alone, and a bare ln is
+   // two italic letters. MathLive reads Unicode sub- and superscripts (a₄, x¹⁸,
+   // ⁶√) as neither (mathDisplayFormat.js).
+-  const typesetValue = latexEllipsis(latexFunctionNames(braceScriptGroups(unicodeSuperscriptsToMathMarkup(unicodeSubscriptsToMathMarkup(cleanValue, resolvedFormat), resolvedFormat), resolvedFormat), resolvedFormat), resolvedFormat);
++  const typesetValue = intervalEndsToMathMarkup(latexEllipsis(latexFunctionNames(braceScriptGroups(unicodeSuperscriptsToMathMarkup(unicodeSubscriptsToMathMarkup(cleanValue, resolvedFormat), resolvedFormat), resolvedFormat), resolvedFormat), resolvedFormat), resolvedFormat);
+   const Element = inline ? 'math-span' : 'math-div';
+   // ONE SPOKEN COPY. MathLive exposes the LaTeX source and its own MathML
+   // under whatever label it is given, so a screen reader announced every
+diff --git a/src/mathDisplayFormat.js b/src/mathDisplayFormat.js
+index a8ca458a7..33fde18ea 100644
+--- a/src/mathDisplayFormat.js
++++ b/src/mathDisplayFormat.js
+@@ -201,6 +201,41 @@ export const braceScriptGroups = (value, format = 'latex') => {
+   return out;
+ };
+ 
++const BRACKET_COMMANDS = { '[': '\\lbrack', ']': '\\rbrack', '(': '\\lparen', ')': '\\rparen' };
++
++/*
++ * AN INTERVAL KEEPS BOTH ITS ENDS.
++ *
++ * MathLive's ASCIIMath reader wants brackets in matching pairs. "[0, ∞)" lost
++ * its "[" and "(−∞, 1]" gained a ")", so a domain question's right choice was
++ * drawn as something that is not an interval; and in "[a, b]" it ran the
++ * bracket's command into the letter (\\lbracka), an error in red. Such ends are
++ * written as the bracket commands themselves, in the same face as every other
++ * bracket, so no choice in a list looks different from the rest. Every pair it
++ * draws rightly, and a bracket with no partner, is left as written. Display
++ * only: nothing graded reads this.
++ */
++export const intervalEndsToMathMarkup = (value, format = 'ascii-math') => {
++  const text = String(value ?? '');
++  if (format !== 'ascii-math' || !/[[\]]/.test(text) || text.includes('"')) return text;
++  const out = text.split('');
++  const open = [];
++  out.forEach((character, index) => {
++    if (character === '[' || character === '(') open.push({ index, comma: false });
++    else if (character === ',' && open.length) open[open.length - 1].comma = true;
++    else if ((character === ']' || character === ')') && open.length) {
++      const start = open.pop();
++      const matched = (text[start.index] === '[') === (character === ']');
++      if (matched ? !/^\[\s*[A-Za-z]/.test(text.slice(start.index)) : !start.comma) return;
++      // An empty text keeps the command apart from a letter: MathLive drops the space, and \lbrack a became \lbracka.
++      const command = (at) => `${BRACKET_COMMANDS[text[at]]} ${/^\s*[A-Za-z]/.test(text.slice(at + 1)) ? '""' : ''}`;
++      out[start.index] = command(start.index);
++      out[index] = command(index);
++    }
++  });
++  return out.join('');
++};
++
+ // Verbatim groups: words, not math (`\text{log in}`).
+ const VERBATIM_GROUP = /\\(?:text|mathrm|operatorname|textrm|mbox)\s*\{/g;
+ const FUNCTION_NAME = /(?<![A-Za-z\\])(ln|log|sin|cos|tan|sec|csc|cot)(?=\s*(?:\(|\\left\(|_|\^))/g;
+diff --git a/tests/browser/mathSpeech.mjs b/tests/browser/mathSpeech.mjs
+index a27e17c1b..e4fc5778d 100644
+--- a/tests/browser/mathSpeech.mjs
++++ b/tests/browser/mathSpeech.mjs
+@@ -35,6 +35,9 @@ const EXPECTED = {
+   slope: 'y equals negative 2 over 3 x plus 4',
+   quadratic: 'x squared minus 5x plus 6 equals 0',
+   ascii: '3 over 4',
++  fromZero: 'the interval from 0 to infinity, including 0',
++  upToOne: 'the interval from negative infinity to 1, including 1',
++  letters: 'the interval from a to b, including a and b',
+   degrees: 'm angle A equals 30 degrees',
+ };
+ 
+@@ -63,6 +66,11 @@ for (const [width, height] of [[1366, 768], [390, 844]]) {
+       assert.equal(tree.split(spoken).length - 1, 3, `${at}: announced more than once per rendering`);
+     } catch (error) { failures.push(error.message); }
+   }
++  // And it is drawn with both its ends: "[0, ∞)" was drawn "0, ∞)", and "(−∞, 1]" with a second bracket.
++  for (const [id, value] of [['fromZero', '[0,∞)'], ['upToOne', '(−∞,1]'], ['letters', '[a,b]']]) {
++    const seen = await page.locator(`[data-sample="${id}"] :is(math-span, math-div)`).evaluateAll((all) => all.map((el) => el.shadowRoot.querySelector('[part="render"]').innerText.replace(/[\s\u200b]/g, '')));
++    if (seen.length !== 3 || seen.some((text) => text !== value)) failures.push(`${width}x${height} ${id}: drawn as ${JSON.stringify(seen)}, not ${value}`);
++  }
+   const authored = await page.locator('[data-sample="authored"]').ariaSnapshot();
+   if (authored !== '- text: x squared, authored') failures.push(`${width}x${height}: authored label not read (${authored})`);
+ 
+diff --git a/tests/browser/mathSpeechMain.jsx b/tests/browser/mathSpeechMain.jsx
+index 37d77ae02..995abdd86 100644
+--- a/tests/browser/mathSpeechMain.jsx
++++ b/tests/browser/mathSpeechMain.jsx
+@@ -19,6 +19,9 @@ export const SAMPLES = [
+   ['slope', 'y = -\\frac{2}{3}x + 4'],
+   ['quadratic', 'x^2 - 5x + 6 = 0'],
+   ['ascii', '3/4'],
++  ['fromZero', '[0, ∞)'],
++  ['upToOne', '(−∞, 1]'],
++  ['letters', '[a, b]'],
+   ['degrees', 'm\\angle A = 30^{\\circ}'],
+ ];
+ 
+diff --git a/tests/platform/intervalEndsDisplay.test.mjs b/tests/platform/intervalEndsDisplay.test.mjs
+new file mode 100644
+index 000000000..ff180c3a0
+--- /dev/null
++++ b/tests/platform/intervalEndsDisplay.test.mjs
+@@ -0,0 +1,67 @@
++// An interval is drawn with both its ends. MathLive's plain-text reader wants matching pairs: the choice "[0, ∞)" was
++// drawn "0, ∞)" and "(−∞, 1]" as "(−∞, 1])" on the domain and range questions. This reads what MathLive itself makes of
++// the markup MathDisplay hands it. The page is read by tests/browser/mathSpeech.mjs.
++import assert from 'node:assert/strict';
++import { readdirSync, readFileSync } from 'node:fs';
++import test from 'node:test';
++
++import { convertAsciiMathToLatex } from '../../node_modules/mathlive/mathlive-ssr.min.mjs';
++import { intervalEndsToMathMarkup } from '../../src/mathDisplayFormat.js';
++import { mathSpeechLabel } from '../../src/platform/language/mathSpeechLabel.js';
++
++const ends = (text) => text.replace(/[^[\]()]/g, '');
++// The brackets MathLive draws, in order.
++const drawn = (value) => ends(convertAsciiMathToLatex(intervalEndsToMathMarkup(value))
++  .replace(/\\(?:left|right)(?![A-Za-z])/g, '').replace(/\\([lr])(brack|paren)(?![A-Za-z])/g, (_, side, kind) => (kind === 'brack' ? '[]' : '()')[side === 'l' ? 0 : 1]));
++
++const PAIRS = ['[)', '(]', '[]', '()'];
++const LIMITS = [['0', '∞'], ['−∞', '1'], ['-oo', 'oo'], ['−3', '5'], ['0.5', '2.75'], ['a', 'b'], ['x_1', 'x_2'], ['√2', 'f(3)']];
++
++test('every form of interval keeps both its ends, alone, in a union and after words', () => {
++  for (const [open, close] of PAIRS) {
++    for (const [low, high] of LIMITS) {
++      const interval = `${open}${low}, ${high}${close}`;
++      for (const value of [interval, `x ∈ ${interval}`, `${interval} ∪ (8, 9]`, `[8, 9) ∪ ${interval}`, interval.replace(' ', '')]) {
++        assert.equal(drawn(value), ends(value), value);
++        // No bracket command runs into the letter after it.
++        assert.doesNotMatch(convertAsciiMathToLatex(intervalEndsToMathMarkup(value)), /\\[lr](?:brack|paren)[A-Za-z]/, value);
++        // Its brackets are MathLive's own, never words: a heavier bracket would point at one choice.
++        assert.doesNotMatch(convertAsciiMathToLatex(intervalEndsToMathMarkup(value)), /\\text\{[^}]/, value);
++      }
++    }
++  }
++});
++
++// MathLive's reader counts brackets, quoted ones too: with the ends written as quoted text the first two drew nothing.
++test('an interval inside round brackets keeps its ends, and so do the brackets round it', () => {
++  for (const value of ['(domain: [0, ∞))', '([0, 3) ∪ (5, 8])', '(x ∈ (0, 5])', 'f([a, b))', '((0, 1], 5)']) assert.equal(drawn(value), ends(value), value);
++});
++
++test('a letter after an interval stays apart from its bracket', () => {
++  for (const value of ['[0, 5) x', '(1, a]b']) assert.equal(drawn(value), ends(value), value);
++});
++
++test('what MathLive already draws rightly is left as written', () => {
++  for (const value of ['[0, 20]', '(0, 1)', '(−∞, ∞)', 'f(x) = 2(x + 1)', '(2, 3), (4, 5)', '(a + b]', '[2, 3', '3)', '"m [cm, in)"', '']) assert.equal(intervalEndsToMathMarkup(value), value, value);
++  assert.equal(intervalEndsToMathMarkup('[0, \\frac{1}{2})', 'latex'), '[0, \\frac{1}{2})');
++});
++
++test('every interval in a built-in lesson is drawn with its own ends', () => {
++  const found = new Set();
++  const root = new URL('../../teacher-import-jsons/', import.meta.url);
++  const walk = (value) => {
++    if (typeof value === 'string') { if (/^[[(][^[\](){}$\\]*,[^[\](){}$\\]*[\])]$/.test(value.trim())) found.add(value.trim()); } else if (value && typeof value === 'object') Object.values(value).forEach(walk);
++  };
++  for (const file of readdirSync(root, { recursive: true })) if (String(file).endsWith('.json')) walk(JSON.parse(readFileSync(new URL(String(file), root), 'utf8')));
++  assert.ok(found.has('[0, ∞)') && found.size > 20, `${found.size} intervals and pairs`);
++  for (const value of found) assert.equal(drawn(value), ends(value), value);
++});
++
++test('the words beside it say the same ends', () => {
++  assert.equal(mathSpeechLabel({ value: '[0, ∞)' }), 'the interval from 0 to infinity, including 0');
++  assert.equal(mathSpeechLabel({ value: '(−∞, 1]' }), 'the interval from negative infinity to 1, including 1');
++});
++
++test('MathDisplay mends the ends of what it typesets, after every other step', () => {
++  assert.match(readFileSync(new URL('../../src/MathDisplay.jsx', import.meta.url), 'utf8'), /const typesetValue = intervalEndsToMathMarkup\([^;\n]*\(cleanValue, resolvedFormat\)[^;\n]*, resolvedFormat\);/);
++});
+-- 
+2.43.0
+
