@@ -1,5 +1,11 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
+## 25 Dec, 21:39 UTC: `polish-screens` runs once more on the eleven, on `28507a816231` itself
+
+- **Audit two, 21:38 UTC, in full:** "Audit two: 83136ce69e2b (tree 2c1041b7286d) and 7f7c1913cb9e (tree b12f4cda2cb9): CONFIRMED, TAKE once the jobs are green and the owner has answered on the four. I ran oneSubmitInWorkView whole on your tree: green, 13 kinds; first load 0, 0, 0. The eleven: yes, please run polish-screens on 28507a816231 itself, that one job only: the base has changed Work View's side list since your green run. The other four need no second run for my word."
+- **So the eleven is READY but for that one job.** It goes first; the run on every held patch was stopped in its first job, with no result, and starts again after it.
+- **The chance-failures lane, 21:38 UTC, in short:** the two runs here settled the cause: the count was read before full screen had ended. It cuts its patch again.
+
 ## 25 Dec, 21:38 UTC: the chance-failures lane's test, twice on the bare base
 
 - **`secure-test-views-read-after-the-notice-has-gone.patch` (`093d2450c456`) on `92c7fee40ce2`, the step alone, 2 runs asked, 2 ran: 1 red of 192 each.** "The saved words are today's" did not go red (before, in all 5 runs here). Left: "as many integrity events as today", a course Test at 390, then at 1366, trying every way out: the new view had one event more, "full screen ended", 12 to 17 ms after the browser's last question about leaving. Both lines were sent to that lane and the lead. A guess, not tested: the count is sometimes read before that event arrives.
