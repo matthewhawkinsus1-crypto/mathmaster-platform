@@ -15,7 +15,7 @@ import { installMinimalDom } from './helpers/minimalDom.mjs';
 import { ASSIGNMENTS, CLASS_ID, NOW as WEEK_NOW, STUDENT_ID } from './fixtures/studentTodayScreens.mjs';
 import { buildStudentGradeCenter } from '../../src/platform/student/studentGradeCenterModel.js';
 import { buildReviewMyWorkModel } from '../../src/platform/student/reviewMyWorkModel.js';
-import { LATE_ANSWER_CHOICE } from '../../src/platform/student/lateAnswerReviewWords.js';
+import { LATE_ANSWER_CHOICE, LATE_ANSWER_PRACTICE } from '../../src/platform/student/lateAnswerReviewWords.js';
 import { homeLateAnswerWords } from '../../src/platform/student/homeLateAnswers.js';
 import { lateAnswerWords, waitingByAssignment } from '../../src/platform/student/lateAnswerWords.js';
 
@@ -475,5 +475,102 @@ test("the new view's Assignments list says it in the row's chip, in place of Mis
     await React.act(async () => { arrive({ [untouched.assignment.id]: 3 }); });
     assert.match(row(), /Waiting for your teacher/);
     assert.doesNotMatch(row(), /Missing/);
+  });
+});
+
+/* ---------------------------------- "Practice anyway" on the closed copy */
+
+const PRACTICE = 'Some of your answers arrived after this assignment closed, and your teacher has not decided yet. Those answers can still count. If you practice here now, you will see answers. Any answer that has not reached MathMaster yet will not count, and you cannot use a Late Pass on this assignment.';
+const ANYWAY = 'Practice anyway (no credit)';
+const ONLY_THE_PASS = 'If you practice here now, you will see answers. Then you cannot use a Late Pass to reopen this assignment.';
+
+test('the server counts what waits only until the solutions were opened, for the caller and this assignment, and writes nothing', async () => {
+  const count = (db, studentId = 's1', assignmentId = 'a1') => reviewMyWork.lateAnswersBeforePractice({ db, studentId, assignmentId });
+  const seed = { r1: receipt(1), r2: receipt(2), other: receipt(1, { studentId: 's2' }), elsewhere: receipt(1, { assignmentId: 'a2' }), decided: declined(0), counted: receipt(0, { disposition: 'accepted', reason: null }) };
+  const db = world(seed);
+  const before = db.store.size;
+  assert.equal(await count(db), 2);
+  assert.equal(db.store.size, before);
+  assert.equal(await count(world({ decided: declined(0) })), 0);
+  db.store.set(OPENED, { assignmentId: 'a1' });
+  assert.equal(await count(db), 0, 'the solutions were opened: nothing more to ask');
+  assert.deepEqual([await count(db, ''), await count(db, 's1', ''), await count(db, 's1', 'a1/b/c')], [0, 0, 0]);
+});
+
+test('the Late Pass check carries that count, only when something waits, and stands alone when it cannot be read', () => {
+  const source = readFileSync(path.join(root, 'functions/rewardsFunctions.js'), 'utf8');
+  const start = source.indexOf('async function checkLatePass(request) {');
+  const body = source.slice(start, source.indexOf('\n}\n', start));
+  assert.match(body, /runLatePass\(request, \{ check: true \}\)/);
+  assert.match(body, /lateAnswersBeforePractice\(\{/);
+  // Who asks is the token's student, settled before either read starts.
+  assert.match(body, /^async function checkLatePass\(request\) \{\s*const \{ studentId \} = requireStudent\(request\);/);
+  // A failed count is logged, by its code only, and the pass's answer stands alone.
+  assert.match(body, /\.catch\(\(error\) => \{\s*console\.warn\("[^"]+", \{ code: error\?\.code \|\| error\?\.name \|\| "unknown" \}\);\s*return 0;\s*\}\)/);
+  assert.match(body, /return lateAnswersWaiting > 0 \? \{ \.\.\.answer, lateAnswersWaiting \} : answer;/);
+  assert.match(source, /exports\.checkLatePassUse = onCall\(withCallerDistrict\("checkLatePassUse", checkLatePass\)\);/);
+});
+
+const closedCopy = async (answer, run) => {
+  const { forgetClosedWorkLatePassAnswers } = await server.ssrLoadModule('/src/components/student/ClosedWorkLatePass.jsx');
+  forgetClosedWorkLatePassAnswers();
+  const calls = [];
+  const props = {
+    assignmentId: 'a1', children: React.createElement('p', null, 'THE QUESTIONS'),
+    onCheck: async () => { calls.push('check'); return typeof answer === 'function' ? answer() : answer; },
+    onRecordPractice: async () => { calls.push('record'); },
+  };
+  await mounted('ClosedWorkLatePass', props, (screen) => run({ ...screen, calls, text: () => screen.container.textContent }));
+};
+
+test('without a usable pass, the practice copy asks first while a late answer waits', async () => {
+  assert.equal(LATE_ANSWER_PRACTICE.sentence, PRACTICE);
+  await closedCopy({ allowed: false, reason: 'no-pass', lateAnswersWaiting: 2 }, async ({ container, press, calls, text }) => {
+    assert.equal(text(), `Practice now?${PRACTICE}${ANYWAY}Not now`);
+    await press('Not now');
+    assert.equal(text(), ANYWAY, 'nothing shown, and the way back');
+    await press(ANYWAY);
+    assert.ok(text().includes(PRACTICE), 'asked again, not opened');
+    assert.deepEqual(calls, ['check'], 'nothing recorded yet');
+    await press(ANYWAY);
+    assert.deepEqual(calls, ['check', 'record']);
+    assert.equal(text(), 'THE QUESTIONS');
+    assert.deepEqual(buttons(container), []);
+  });
+});
+
+test('with a usable pass, the same words stand in its question', async () => {
+  const pass = { allowed: true, sentence: 'Classwork opens.', windowEndsWords: 'Thu 12:00 pm', passesHeld: 1 };
+  await closedCopy({ ...pass, lateAnswersWaiting: 1 }, async ({ container, text }) => {
+    assert.ok(text().includes('A Late Pass can reopen this assignment') && text().includes(PRACTICE));
+    assert.equal(text().includes(ONLY_THE_PASS), false);
+    assert.deepEqual(buttons(container), ['Use a Late Pass', ANYWAY]);
+  });
+  await closedCopy(pass, async ({ text }) => {
+    assert.ok(text().includes(ONLY_THE_PASS));
+    assert.equal(text().includes(PRACTICE), false);
+  });
+});
+
+test('nothing waits, or the check cannot be made: the practice copy opens as before', async () => {
+  for (const answer of [{ allowed: false, reason: 'no-pass' }, () => { throw new Error('offline'); }]) {
+    await closedCopy(answer, async ({ calls, text }) => {
+      assert.equal(text(), 'THE QUESTIONS');
+      assert.deepEqual(calls, ['check']);
+    });
+  }
+});
+
+test('when the server cannot record it, no question is shown', async () => {
+  const { forgetClosedWorkLatePassAnswers } = await server.ssrLoadModule('/src/components/student/ClosedWorkLatePass.jsx');
+  forgetClosedWorkLatePassAnswers();
+  await mounted('ClosedWorkLatePass', {
+    assignmentId: 'a1', children: React.createElement('p', null, 'THE QUESTIONS'),
+    onCheck: async () => ({ allowed: false, reason: 'no-pass', lateAnswersWaiting: 1 }),
+    onRecordPractice: async () => { throw new Error('offline'); },
+  }, async ({ container, press }) => {
+    await press(ANYWAY);
+    assert.equal(container.textContent.includes('THE QUESTIONS'), false);
+    assert.ok(container.textContent.includes('That did not work. Check your connection and try again.'));
   });
 });

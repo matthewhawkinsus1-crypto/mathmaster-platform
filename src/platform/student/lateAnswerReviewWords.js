@@ -1,6 +1,6 @@
 /*
- * What the review of a student's answers says while a late answer waits for
- * their teacher. The pages' own words are in lateAnswerWords.js, apart, so
+ * What the review of a student's answers, and the practice copy of closed
+ * work, say while a late answer waits for their teacher. The pages' own words are in lateAnswerWords.js, apart, so
  * Home does not load these.
  */
 /** What a question with no recorded answer says instead, by the server's word for it. */
@@ -16,5 +16,12 @@ export const LATE_ANSWER_CHOICE = Object.freeze({
   stillCount: STILL_COUNT,
   sentence: `${STILL_COUNT} If you look at the solutions now, any answer that has not reached MathMaster yet will not count, and you cannot use a Late Pass on this assignment.`,
   seeLabel: 'See the solutions',
+  notNowLabel: 'Not now',
+});
+
+/** Before the practice copy shows answers. Its button is "Practice anyway" (LATE_PASS_OFFER). */
+export const LATE_ANSWER_PRACTICE = Object.freeze({
+  title: 'Practice now?',
+  sentence: `${STILL_COUNT} If you practice here now, you will see answers. Any answer that has not reached MathMaster yet will not count, and you cannot use a Late Pass on this assignment.`,
   notNowLabel: 'Not now',
 });
