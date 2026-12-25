@@ -2,6 +2,43 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## 25 December 2026, 18:44 UTC: six lanes' cuts on the new base `3ddc815015ae`
+
+**Covers:** the cuts below, each applied from scratch in the lane's own order on `3ddc815015ae` (the head of pull request #1013, tree `5093e2820604`), except the two marked. Every tree is the lane's. Own tests pass, none skipped. Ledger 0, but for keyboard patch 4 on its own parent (it lands with patch 1; the set of four is 0 in one step).
+
+| Lane | Patch | sha256 | Tree | Verdict |
+|---|---|---|---|---|
+| Keyboard and names | 1 | `5db39dd1eeae` | `6c159f4a3581` | CONFIRMED |
+| | 2 | `16868678c8c1` | `20d980c5da35` | CONFIRMED; still once the owner accepts +18 bytes on teacher Home |
+| | 3 | `e2de1f7093a0` | `42d1141e33ad` | CONFIRMED: my stricter line is in, and passes |
+| | 4 | `fc70c9baa0ea` | `6d1be7be6276` | CONFIRMED; still once the owner says yes |
+| Evidence screens (set B, row 18) | `SET-1-ROW-37-AND-EXPORT-BUTTON` | `ff2571ef8708` | `50b92649de40` | CONFIRMED |
+| | `SET-1B` | `f72d06e5f022` | `9aa123a36c05` | CONFIRMED, same file |
+| | `CASE-REVIEW-WAITING-WORDS` | `1cc54879a805` | `d53738780066` | CONFIRMED, same file |
+| Polish top twenty | rows 34 to 36 | `a9a4302e2e0c` | `aaa30a58bd40` on the contacts set | CONFIRMED |
+| Solver | 3A | `8a43ebb5ec64` | `6f3a117fdae7` | TAKE, switched off |
+| | 5C, 5D, and the records for one step | `0611485aed5f`, `e16c69b59f51`, `9c4ae480dd4c` | `245fc814c69e`, `a2b9718ca93e`, `10d588799014` | CONFIRMED: places and records only |
+| | the other eleven | the same files | last tree `4f07c8935b19` | CONFIRMED |
+| Chromebook day | `HELD-OWN-NUMBERS-KEEP-THE-ANSWER` | `2ce175e1709d` | `de6e1305a0a6` | CONFIRMED |
+| | `PATH-KEEPS-TYPED-ANSWER` | `2ca300b1261e` | `e88a6988951a` | CONFIRMED |
+| | `WARMUP-CLOSED-WORDS` | `e76809147721` | `569867085c44` | CONFIRMED |
+| | `TEST-TIME-WARNING-WORDS` | `ea364b36bb45` | `d33c55b4b935` | CONFIRMED |
+| | `RETRY-A-FAILED-TEST-SAVE` | `f3651fb894cb` | `8869370ba49f` | CONFIRMED |
+| | own numbers, Test time and the retry together | | `82996ccf6e5f` | ledger 0 in one step |
+| Assignments and Library, on `6542e086487e` | `HELD-REVIEW-SAYS-WHAT-THE-LESSON-HAS` | `0e114b97c210` | `80d7a677a886` | CONFIRMED; still once the owner says yes |
+| on the fourteen there | `AFTER-THE-FOURTEEN-PLANE-SPACE-NAMED` | `79508610f3b8` | `555bb13a3170` | TAKE |
+
+**What I read beyond the records:**
+
+- **Keyboard.** #1013 rewrote the lesson card that patch 2 changes. On this base I ran the lane's seven browser cases again (7 of 7) and main's refused controls (14 of 14). My run of the new teacher view journeys was stopped early by me, so on this base they are the lane's.
+- **Evidence.** The one changed import joins both sides. The matrix now has three sentences above it, on the weights, on the server's record, and on unanswered questions. They do not contradict each other.
+- **Rows 34 to 36.** The code lines are the ones I took. The new podium for one or two players changes the columns, not the lines that cut a name. Not driven again.
+- **Solver 3A.** The import line is main's; the solver's own is unchanged under it. The two new held-work cases stop in two places the old ones did not reach (`unreadable-response`, `family-pin_mismatch`), and a break of mine at the second goes red. **Plane Space's hold: the lane is right.** I put a Plane Space question through the same test in scratch: held as `plane-space-off`, with nothing of the solver's added, whatever the flag. 306 of 306 tests on the end tree.
+- **The Test's save and the new focus on the finished screen.** The two do not meet: the focus moves once, when the finished screen appears, and what the retry tells that screen is set before it. 281 of 281 tests in every file that names this screen. The server keeps a device's verdict.
+- **Library.** Both of my breaks that had stayed green now go red. "Plane space" is seen only once that tool is switched on, and its test is red without the line.
+
+**Not run by me here:** first load on this base, CI's jobs, and the emulator suites.
+
 ## 25 December 2026, 18:31 UTC: keyboard patches 2 and 3, cut again: TAKE both, patch 2 once the owner accepts 18 bytes
 
 **Covers:** `claude/lane-keyboard-names-new-views` at `e7b60e148`, on main `6542e086487e`. My trees are the lane's:
