@@ -4,7 +4,11 @@ Newest first. Rows are numbered as on the polish walk (`docs/handoffs/lanes/poli
 
 ## READY ON MAIN
 
-Nothing yet. Next, on the head of #1013, `3ddc815015ae`: `slice-patches/polish-top-twenty/on-1013/`, two commits, end tree `aaa30a58bd40`. CI's jobs are running on the end tree.
+Nothing yet. Next, on the second joined set, `92c7fee40ce2`: `slice-patches/polish-top-twenty/on-second-set/`, two commits, end tree `71dd50ca5136`. CI's jobs are running on the end tree; audit two has the new lines of the first. Audit three: the second CONFIRMED.
+
+## 2026-12-25, 20:06 UTC: on the second joined set; a collision mended
+
+`1-contacts-and-follow-ups`, now `188b0b0d653d`: new code, because the base's own clean-up of a teacher's browser loaded the page again over words the form had just kept. Why, in that folder's README. `2-rows-34-35-36` applies unchanged. On #1013's head, before: this lane's browser checks 0 wrong, `polish-screens` PASS; the other jobs were stopped there when the base moved.
 
 ## 2026-12-25, 18:30 UTC: both cut again on the head of #1013
 
