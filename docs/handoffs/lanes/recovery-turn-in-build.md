@@ -2,6 +2,14 @@
 
 Newest first. Branch `claude/lane-recovery-turn-in-build`. Each entry names its own base.
 
+## 2026-12-25, 23:34 UTC: the phone patch's three browser jobs pass; row N98 measured on the third set
+
+**Phone patch, third form** (`9b9528bceda6`, tree `792c2f0e0348` on `28507a816231`; rig `308fa23a5` with the audited cure; the alarm proved first): `teacher`, `polish-screens` and `pass3-student-journeys`: 3 asked, 3 ran, 3 passed, exit 0; `recoveryDraftCrossDeviceJourneys` is in the first. With the related tests (4,446 of 4,446) and audit one's TAKE, **only the owner's answer to N56 is missing.** No browser job has run on its tree on `1d0c8fcc1c88` (`e7c25dbdf107`).
+
+**O80 on `cb4d1dfa2337`:** lint, build 0; first load nothing added. Related tests running, then `teacher` and `polish-screens`.
+
+**N98 (new teacher view, a phone, text at 200%), measured on `1d0c8fcc1c88`:** of the four places in the row, one is left. The search box on Plan, Assignments runs from 25 to 445 on a screen 390 wide. Library, Failure notices and Schedule have nothing past the edge now, nor has any other tab. How: a script opened every tab at 390 by 844 with the page's base text size set to 200% by a style, not in the browser's own settings, and listed each button, box, list, title and paragraph whose right side is past the screen and in no box that scrolls. Nothing was scrolled first. Made-up school only.
+
 ## 2026-12-25, 22:44 UTC: every held file on the third set (`1d0c8fcc1c88`, tree `8ef06aa10ad9`)
 
 Two files met another change in a ledger record and are cut again, in `slice-patches/on-1015-1d0c8fcc1/`. No product, test or note line of either differs (compared line by line, ledger records aside). The rest apply unchanged. Ledger exit 0 for each step and for the first three together from the base; order test 14 of 14.
