@@ -2252,6 +2252,16 @@ The browser jobs for the first two ran once, on the tree with both (`b545db4d40b
 
 # Part 44: a held Enter on Submit used every try (25 December, 21:56 UTC)
 
+**SECOND CUT, 25 December, 22:58 UTC. The first (`fc8fde116306`, and `c03a0d89f754` on the third set) is VOID: audit three found that it does not hold on a busy machine.** A real key reaches the page as two events, the key and then its character, and the button is pressed on the second. The first cut's mark was gone by then when the machine was busy: 8 of 8 real holds on a relation mapping used 2 or 3 tries, and 5 of 8 in an exit ticket's box used the only one. The browser test could not see it, as Playwright sends the two as one.
+
+| For | File | sha256 | Tree |
+|---|---|---|---|
+| main `e079f93ece87` | `slice-patches/HELD-ENTER-ONE-SUBMIT.patch` | `6f1cf6c962efaf0c5e3c6e60fb2106dbdf838dd8f4ae561ebf8753eb585038de` | `a6b5e5d8e8df` |
+| the third set `1d0c8fcc1c88` | `slice-patches/on-1015/HELD-ENTER-ONE-SUBMIT.patch` | `917bf5edc868d2b1fbd3ecc45883c5e8666f17c16acee18d0762cab011aca345` | `4ec853331d6f` |
+
+What changed, as the audit proposed: a repeat counts as held for half a second, not for its own event; a new key, the mouse or a finger ends it at once. The browser test now sends the key and its character apart, 5 ms between: with this cut 6 of 6; with the first cut 5 of the 6 fail, the same as with no fix. Eight deliberate breaks, each turns a platform test red. Ledger 0. **Not ready: the audit's word on this cut, the browser jobs and the tools' table are open.** The table and counts below are the FIRST cut's, with Playwright's own keyboard: the "before" columns stand, the "after" columns are being measured again.
+
+
 **A fault on main, lost tries, both student views.** The browser presses a button again at every repeat of a held Enter. A tool with its own Submit sent the same answer at each repeat: one long press on a relation mapping used all three tries and closed the question. The Submit in Work View's list did the same. And Enter held in the last answer box moved to Submit and then pressed it: on an exit ticket that used the student's only try.
 
 `slice-patches/HELD-ENTER-ONE-SUBMIT.patch`, sha256 `fc8fde11630680d9f4e8c4ee4ec957f5ee5bf4ad1b8e35a1e524c5b4373e92a3`, cut on `28507a816231`, tree `489dbbb4ea878f251d371ff0e42fc4be298299ee`. It applies unchanged on `a76f6c2ec6d0` (one test file further), tree `0ea3c6afc255`. **Not ready yet: the browser jobs are running and the audit has not read it.**
@@ -2293,7 +2303,7 @@ Main is `e079f93ece87` (the second set merged). What this lane has open, tried o
 
 | Patch | On `1d0c8fcc1c88` | Tree there |
 |---|---|---|
-| HELD-ENTER-ONE-SUBMIT | cut again: `on-1015/`, sha256 `c03a0d89f754`. One ledger record joined; no code or test line changed. The file in `slice-patches/` (`fc8fde116306`) is the one for main | `cae9bed9c8aa` |
+| HELD-ENTER-ONE-SUBMIT | see Part 44: `917bf5edc868` (`c03a0d89f754` is VOID) | `4ec853331d6f` |
 | The seven, 01 to 07 | cut again: `on-1015/`. Only 01 (`cee768f6f631`) and 04 (`69ac51e81315`) changed: their records, and one argument in each one's own test, as the base gave the attendance handler one more. No product line changed. 02, 03, 05, 06, 07 are the same files | `784b55404871` |
 | ONE-HOLD-IS-ONE-PRESS-TEACHER | applies unchanged; waits for the owner (N33) | `0c2d7e109af2` |
 | DISCIPLINE 2 and 3 | apply unchanged; OWNER-GATED | `1f3d9e676508` |
